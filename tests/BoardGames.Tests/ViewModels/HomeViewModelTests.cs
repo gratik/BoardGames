@@ -1,0 +1,193 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.JSInterop;
+using Moq;
+using BoardGames.App.Core.Interfaces;
+using BoardGames.App.Core.Models;
+using BoardGames.App.Core.Services;
+using BoardGames.App.Core.Services.Interfaces;
+using BoardGames.App.Core.Services.Strategies;
+using BoardGames.App.ViewModels;
+using Xunit;
+
+namespace BoardGames.Tests.ViewModels;
+
+public class HomeViewModelTests
+{
+    private readonly Mock<IStatsService> _statsServiceMock = new();
+    private readonly Mock<IJSRuntime> _jsMock = new();
+    private readonly Mock<ILogger<HomeViewModel>> _loggerMock = new();
+    private readonly Mock<ILogger<CvcScheduler>> _cvcLoggerMock = new();
+    private readonly Mock<ILogger<CameraOverlayManager>> _cameraLoggerMock = new();
+
+    private GameEngine CreateEngine()
+    {
+        var strategies = new IAiStrategy[]
+        {
+            new RandomStrategy(new Random(42)),
+            new WeightedStrategy(),
+            new MinimaxStrategy()
+        };
+        var rulesets = new IGameRules[]
+        {
+            new TicTacToeRules(),
+            new DraughtsRules(),
+            new TakeTheBrainRules(),
+            new ConnectFourRules(),
+            new OthelloRules(),
+            new ChessRules(),
+            new GomokuRules(),
+            new BreakthroughRules(),
+            new BattleshipRules(),
+            new CodeBreakerRules()
+        };
+        var ai = new AiPlayer(strategies);
+        var logger = Mock.Of<ILogger<GameEngine>>();
+        return new GameEngine(ai, rulesets, logger);
+    }
+
+    private HomeViewModel CreateViewModel(IGameEngine engine)
+    {
+        var aiPlayer = new AiPlayer(new IAiStrategy[]
+        {
+            new RandomStrategy(new Random(42)),
+            new WeightedStrategy(),
+            new MinimaxStrategy()
+        });
+
+        _statsServiceMock.Setup(s => s.IncrementWinAsync(It.IsAny<GameMode>())).Returns(Task.CompletedTask);
+        _statsServiceMock.Setup(s => s.IncrementLossAsync(It.IsAny<GameMode>())).Returns(Task.CompletedTask);
+        _statsServiceMock.Setup(s => s.IncrementDrawAsync(It.IsAny<GameMode>())).Returns(Task.CompletedTask);
+
+        return new HomeViewModel(
+            engine,
+            aiPlayer,
+            _statsServiceMock.Object,
+            _jsMock.Object,
+            _loggerMock.Object,
+            _cvcLoggerMock.Object,
+            _cameraLoggerMock.Object);
+    }
+
+    [Fact]
+    public async Task CvC_ContinuesPlayingMultipleMoves()
+    {
+        var engine = CreateEngine();
+        var vm = CreateViewModel(engine);
+        var stateChanges = 0;
+        engine.GameStateChanged += async () =>
+        {
+            stateChanges++;
+            await Task.CompletedTask;
+        };
+
+        await vm.HandleModeChangedAsync(GameMode.CvC);
+        Assert.True(stateChanges >= 1, $"Game should have started. State changes: {stateChanges}");
+
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while (engine.MoveHistory.Count < 2 && DateTime.UtcNow < deadline)
+            await Task.Delay(50);
+
+        Assert.True(stateChanges >= 2, $"Expected multiple state changes, got {stateChanges}.");
+        Assert.True(engine.MoveHistory.Count >= 2, $"Expected at least 2 moves, but got {engine.MoveHistory.Count}.");
+    }
+
+    [Fact]
+    public async Task InitializeAsync_StartsGameWithCurrentSettings()
+    {
+        // Arrange
+        var engine = CreateEngine();
+        _jsMock.Setup(j => j.InvokeAsync<string>("localStorage.getItem", It.IsAny<object[]>()))
+            .ReturnsAsync((string?)null);
+        var vm = CreateViewModel(engine);
+        
+        // Act
+        await vm.InitializeAsync();
+
+        // Assert
+        Assert.Equal(GameMode.PvP, vm.Mode);
+        Assert.True(engine.MoveHistory.Count == 0 || engine.Board.GetAvailableMoves().Count < engine.Board.CellCount);
+    }
+
+    [Fact]
+    public async Task StartNewGameAsync_TriggersResetAnimationAndStartsGame()
+    {
+        // Arrange
+        var engine = CreateEngine();
+        var vm = CreateViewModel(engine);
+        bool stateChangedRaised = false;
+        vm.StateChanged += () => stateChangedRaised = true;
+
+        // Act
+        await vm.StartNewGameAsync();
+
+        // Assert
+        Assert.True(stateChangedRaised);
+        Assert.Equal(GameResult.InProgress, engine.Result);
+    }
+
+    [Fact]
+    public async Task HandleHumanMoveAsync_CallsEngineMoveAndPlaysSound()
+    {
+        // Arrange
+        var engine = CreateEngine();
+        await engine.StartGame(GameType.TicTacToe, GameMode.PvP, Difficulty.Medium, BoardConfiguration.Default);
+        var vm = CreateViewModel(engine);
+
+        // Act
+        await vm.HandleHumanMoveAsync(4);
+
+        // Assert
+        Assert.Single(engine.MoveHistory);
+        _jsMock.Verify(j => j.InvokeAsync<object>("tttSound.play", It.Is<object[]>(a => a.Contains("move"))), Times.Once);
+    }
+
+    [Fact]
+    public async Task HandleHintRequested_SetsHintIndexAndExplanation()
+    {
+        // Arrange
+        var engine = CreateEngine();
+        var vm = CreateViewModel(engine);
+        await vm.HandleModeChangedAsync(GameMode.PvC);
+
+        // Act
+        vm.HandleHintRequested();
+
+        // Assert
+        Assert.NotNull(vm.HintIndex);
+        Assert.NotNull(vm.HintExplanation);
+    }
+
+    [Fact]
+    public async Task HandleHoverStart_SetsHoveredValidDestinations()
+    {
+        // Arrange
+        var engine = CreateEngine();
+        await engine.StartGame(GameType.TicTacToe, GameMode.PvP, Difficulty.Medium, BoardConfiguration.Default);
+        var vm = CreateViewModel(engine);
+
+        // Act
+        vm.HandleHoverStart(4);
+
+        // Assert
+        Assert.Equal(4, vm.HoveredIndex);
+        Assert.NotNull(vm.HoveredValidDestinations);
+        Assert.Contains(4, vm.HoveredValidDestinations);
+    }
+
+    [Fact]
+    public async Task HandleHoverEnd_ClearsHoveredState()
+    {
+        // Arrange
+        var engine = CreateEngine();
+        await engine.StartGame(GameType.TicTacToe, GameMode.PvP, Difficulty.Medium, BoardConfiguration.Default);
+        var vm = CreateViewModel(engine);
+        vm.HandleHoverStart(4);
+
+        // Act
+        vm.HandleHoverEnd();
+
+        // Assert
+        Assert.Null(vm.HoveredIndex);
+        Assert.Null(vm.HoveredValidDestinations);
+    }
+}

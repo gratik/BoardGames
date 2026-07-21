@@ -1,0 +1,196 @@
+@* Game mode, difficulty selectors, and new-game button. *@
+<div class="controls">
+    <div class="controls-main">
+        <div class="controls-actions">
+            @if (Mode == GameMode.PvC)
+            {
+                <button class="btn btn-outline" @onclick="() => OnHintRequested.InvokeAsync()" aria-label="Show AI hint">Hint</button>
+            }
+        </div>
+    </div>
+
+    <div class="controls-secondary">
+        <details class="customization-details">
+            <summary>Appearance & AI Visuals</summary>
+            <div class="customization-content">
+                <div class="player-customization">
+                    <div class="player-config">
+                        <div class="player-label">Player X</div>
+                        <div class="player-inputs">
+                            <input id="player-x-name" value="@PlayerXName" @oninput="HandlePlayerXNameInput" maxlength="12" class="name-input" placeholder="Name" />
+                            <input id="player-x-color" type="color" value="@PlayerXColor" @oninput="HandlePlayerXColorInput" class="color-input" title="X colour" />
+                        </div>
+                    </div>
+                    <div class="player-config">
+                        <div class="player-label">Player O</div>
+                        <div class="player-inputs">
+                            <input id="player-o-name" value="@PlayerOName" @oninput="HandlePlayerONameInput" maxlength="12" class="name-input" placeholder="Name" />
+                            <input id="player-o-color" type="color" value="@PlayerOColor" @oninput="HandlePlayerOColorInput" class="color-input" title="O colour" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ai-visuals">
+                    <div class="visual-toggle">
+                        <label class="checkbox-label">
+                            <input id="ai-visualization-toggle" type="checkbox" checked="@ShowAiVisualization" @onchange="OnAiVisualizationChangedHandler" />
+                            AI Evaluation Overlay
+                        </label>
+                    </div>
+                    @if (ShowAiVisualization)
+                    {
+                        <div class="visual-settings">
+                            <select id="ai-visualization-mode" value="@VisualizationMode" @onchange="OnVisualizationModeChangedHandler" class="select-sm">
+                                <option value="Heatmap">Heatmap</option>
+                                <option value="Step">Step-by-Step</option>
+                            </select>
+                            @if (VisualizationMode == "Step")
+                            {
+                                <div class="step-controls">
+                                    <button class="btn btn-ghost btn-xs" @onclick="OnStepPrev" aria-label="Previous step">&#8592;</button>
+                                    <span class="step-indicator">@StepIndexDisplay</span>
+                                    <button class="btn btn-ghost btn-xs" @onclick="OnStepNext" aria-label="Next step">&#8594;</button>
+                                    <button class="btn btn-ghost btn-xs" @onclick="OnStepPlayPause" aria-label="Play/Pause">@PlayPauseIcon</button>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                @if (IsPerspective)
+                {
+                    <div class="perspective-settings">
+                        <div class="settings-header">
+                            <span>Perspective View Settings</span>
+                            <button class="btn btn-link btn-xs" @onclick="() => OnPerspectiveReset.InvokeAsync()">Reset</button>
+                        </div>
+                        <div class="slider-group">
+                            <label>Rotate X: @PerspectiveRotationX°</label>
+                            <input type="range" min="0" max="90" value="@PerspectiveRotationX" @oninput="HandleRotationXInput" />
+                        </div>
+                        <div class="slider-group">
+                            <label>Rotate Z: @PerspectiveRotationZ°</label>
+                            <input type="range" min="-180" max="180" value="@PerspectiveRotationZ" @oninput="HandleRotationZInput" />
+                        </div>
+                        <div class="slider-group">
+                            <label>Spacing: @PerspectiveSpacing px</label>
+                            <input type="range" min="-300" max="0" value="@PerspectiveSpacing" @oninput="HandleSpacingInput" />
+                        </div>
+                    </div>
+                }
+            </div>
+        </details>
+    </div>
+</div>
+
+@code {
+    /// <summary>The currently selected game mode.</summary>
+    [Parameter] public GameMode Mode { get; set; }
+
+    /// <summary>The currently selected board size.</summary>
+    [Parameter] public int BoardSize { get; set; }
+
+    /// <summary>Whether 3D mode is enabled.</summary>
+    [Parameter] public bool Is3D { get; set; }
+
+    /// <summary>Whether 3D perspective view is enabled.</summary>
+    [Parameter] public bool IsPerspective { get; set; }
+    [Parameter] public int PerspectiveRotationX { get; set; } = 45;
+    [Parameter] public int PerspectiveRotationZ { get; set; } = -35;
+    [Parameter] public int PerspectiveSpacing { get; set; } = -140;
+
+    /// <summary>Raised when the user requests a hint (PvC only).</summary>
+    [Parameter] public EventCallback OnHintRequested { get; set; }
+
+    [Parameter] public string PlayerXName { get; set; } = "Player X";
+    [Parameter] public string PlayerOName { get; set; } = "Player O";
+    [Parameter] public string PlayerXColor { get; set; } = "#1976d2";
+    [Parameter] public string PlayerOColor { get; set; } = "#d32f2f";
+
+    [Parameter] public EventCallback<string> OnPlayerXNameChanged { get; set; }
+    [Parameter] public EventCallback<string> OnPlayerONameChanged { get; set; }
+    [Parameter] public EventCallback<string> OnPlayerXColorChanged { get; set; }
+    [Parameter] public EventCallback<string> OnPlayerOColorChanged { get; set; }
+
+    [Parameter] public bool ShowAiVisualization { get; set; }
+    [Parameter] public EventCallback<bool> OnShowAiVisualizationChanged { get; set; }
+
+    [Parameter] public string VisualizationMode { get; set; } = "Heatmap";
+    [Parameter] public EventCallback<string> OnVisualizationModeChanged { get; set; }
+
+    [Parameter] public int StepIndex { get; set; }
+    [Parameter] public EventCallback<int> OnStepIndexChanged { get; set; }
+
+    [Parameter] public bool StepPlay { get; set; }
+    [Parameter] public EventCallback<bool> OnStepPlayChanged { get; set; }
+
+    [Parameter] public EventCallback<int> OnPerspectiveRotationXChanged { get; set; }
+    [Parameter] public EventCallback<int> OnPerspectiveRotationZChanged { get; set; }
+    [Parameter] public EventCallback<int> OnPerspectiveSpacingChanged { get; set; }
+    [Parameter] public EventCallback OnPerspectiveReset { get; set; }
+
+    private async Task OnVisualizationModeChangedHandler(ChangeEventArgs e)
+    {
+        var mode = e.Value?.ToString() ?? "Heatmap";
+        await OnVisualizationModeChanged.InvokeAsync(mode);
+    }
+
+    private async Task OnStepPrev() => await OnStepIndexChanged.InvokeAsync(StepIndex - 1);
+    private async Task OnStepNext() => await OnStepIndexChanged.InvokeAsync(StepIndex + 1);
+    private async Task OnStepPlayPause() => await OnStepPlayChanged.InvokeAsync(!StepPlay);
+
+    private string StepIndexDisplay => (StepIndex + 1).ToString();
+    private string PlayPauseIcon => StepPlay ? "⏸" : "▶";
+
+    private async Task HandleRotationXInput(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var val))
+            await OnPerspectiveRotationXChanged.InvokeAsync(val);
+    }
+
+    private async Task HandleRotationZInput(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var val))
+            await OnPerspectiveRotationZChanged.InvokeAsync(val);
+    }
+
+    private async Task HandleSpacingInput(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var val))
+            await OnPerspectiveSpacingChanged.InvokeAsync(val);
+    }
+
+    private async Task HandlePlayerXNameInput(ChangeEventArgs e)
+    {
+        var value = e.Value?.ToString() ?? string.Empty;
+        await OnPlayerXNameChanged.InvokeAsync(value);
+    }
+
+    private async Task HandlePlayerXColorInput(ChangeEventArgs e)
+    {
+        var value = e.Value?.ToString() ?? "#1976d2";
+        await OnPlayerXColorChanged.InvokeAsync(value);
+    }
+
+    private async Task HandlePlayerONameInput(ChangeEventArgs e)
+    {
+        var value = e.Value?.ToString() ?? string.Empty;
+        await OnPlayerONameChanged.InvokeAsync(value);
+    }
+
+    private async Task HandlePlayerOColorInput(ChangeEventArgs e)
+    {
+        var value = e.Value?.ToString() ?? "#d32f2f";
+        await OnPlayerOColorChanged.InvokeAsync(value);
+    }
+
+    private async Task OnAiVisualizationChangedHandler(ChangeEventArgs e)
+    {
+        if (e.Value is bool b)
+            await OnShowAiVisualizationChanged.InvokeAsync(b);
+        else if (e.Value is string s && bool.TryParse(s, out var parsed))
+            await OnShowAiVisualizationChanged.InvokeAsync(parsed);
+        else
+            await OnShowAiVisualizationChanged.InvokeAsync(!ShowAiVisualization);
+    }
+}

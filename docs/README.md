@@ -1,0 +1,74 @@
+# BoardGames — Developer Documentation
+
+A multi-game board game platform built with **.NET 10** and **Blazor Server**. The app hosts ten games behind a shared rules engine, AI system, and UI shell. It evolved from a Tic-Tac-Toe project; legacy naming (`ttt_*` keys, JS globals) remains in places.
+
+## Quick start
+
+```bash
+# From TicTakToe.Blazor/
+dotnet build BoardGames.slnx
+dotnet run --project src/BoardGames.App
+```
+
+Open the URL shown in the terminal (typically `https://localhost:7xxx`).
+
+```bash
+dotnet test tests/BoardGames.Tests
+```
+
+## Documentation index
+
+| Document | Purpose |
+|----------|---------|
+| [Architecture](architecture.md) | Layers, data flow, DI, and design patterns |
+| [Project structure](project-structure.md) | Solution layout, key files, and folders |
+| [Adding a game](adding-a-game.md) | **Step-by-step guide** to implement and wire up a new game |
+| [Game engine & moves](game-engine-and-moves.md) | Turn flow, move encoding, undo, game modes, CvC |
+| [AI system](ai-system.md) | Strategies, difficulty, heuristics, hints |
+| [UI & components](ui-and-components.md) | Blazor components, ViewModel binding, rendering |
+| [Testing](testing.md) | Test organization, patterns, and how to add tests |
+| [Conventions & gotchas](conventions-and-gotchas.md) | Critical pitfalls, legacy quirks, known limitations |
+
+## Supported games
+
+| Game | Rules class | Move style | Default board |
+|------|-------------|------------|---------------|
+| Tic-Tac-Toe | `TicTacToeRules` | Placement | 3×3 (3D optional) |
+| Draughts | `DraughtsRules` | Movement | 8×8 |
+| Take the Brain | `TakeTheBrainRules` | Movement | 8×8 |
+| Connect Four | `ConnectFourRules` | Placement | 7×7 |
+| Othello | `OthelloRules` | Placement | 8×8 |
+| Chess | `ChessRules` | Movement | 8×8 |
+| Gomoku | `GomokuRules` | Placement | 15×15 |
+| Breakthrough | `BreakthroughRules` | Movement | 8×8 |
+| Battleship | `BattleshipRules` | Placement (shots) | 10×10 |
+| Code Breaker | `CodeBreakerRules` | Placement (pegs) | 11×11 |
+
+## Core concepts (read these first)
+
+1. **Plugin rules** — Each game implements `IGameRules`. The engine selects the active ruleset by `GameType`.
+2. **Placement vs movement** — Placement games use `from = -1` and return `[-1]` from `GetAvailableMoves`. Movement games return source cell indices.
+3. **Encoded moves** — History stores one `int` per move: `(from + 1) * 10000 + to`.
+4. **MVVM orchestration** — `HomeViewModel` coordinates UI, AI scheduling, persistence, and animations; components stay thin.
+5. **Scoped DI** — All game services are scoped per Blazor circuit (one browser session).
+
+## For AI assistants extending this codebase
+
+When asked to add or modify a game:
+
+1. Read [Adding a game](adding-a-game.md) end-to-end before writing code.
+2. Read [Conventions & gotchas](conventions-and-gotchas.md) — especially the `-1` sentinel rule and `GetValidDestinations` vs `GetAvailableMoves`.
+3. Match existing patterns in a similar game (placement → `TicTacToeRules`; movement → `DraughtsRules`).
+4. Register new rules in `Program.cs`, add UI options in `MainLayout.razor` and `HelpDialog.razor`.
+5. Add tests under `tests/BoardGames.Tests/Core/` and include the ruleset in integration test helpers.
+6. Do **not** iterate `GetAvailableMoves` directly for placement games — always resolve destinations via `GetValidDestinations(board, -1, player)`.
+
+## Tech stack
+
+| Item | Detail |
+|------|--------|
+| Runtime | .NET 10 (`net10.0`) |
+| UI | Blazor Server (Interactive Server) |
+| Tests | xUnit, bUnit, Moq |
+| Persistence | Browser `localStorage` via `IJSRuntime` |
+| Frontend assets | Bootstrap, custom CSS/JS in `wwwroot/` |

@@ -1,0 +1,353 @@
+@using BoardGames.App.Core.Models
+@implements IDisposable
+@inject BoardGames.App.ViewModels.HomeViewModel ViewModel
+
+@if (ViewModel.ShowHelp)
+{
+    <div class="modal-backdrop" @onclick="ViewModel.ToggleHelp">
+        <div class="modal-content" @onclick:stopPropagation>
+            <div class="modal-header">
+                <h3>Game Help & Instructions</h3>
+                <button class="btn-close" @onclick="ViewModel.ToggleHelp">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-container">
+                    <aside class="help-sidebar">
+                        <ul class="game-list">
+                            <li class="@(SelectedGame == GameType.TicTacToe ? "active" : "")" @onclick="() => SelectGame(GameType.TicTacToe)">
+                                <span>Tic-Tac-Toe</span>
+                            </li>
+                            <li class="@(SelectedGame == GameType.Draughts ? "active" : "")" @onclick="() => SelectGame(GameType.Draughts)">
+                                <span>Draughts</span>
+                            </li>
+                            <li class="@(SelectedGame == GameType.TakeTheBrain ? "active" : "")" @onclick="() => SelectGame(GameType.TakeTheBrain)">
+                                <span>Take the Brain</span>
+                            </li>
+                            <li class="@(SelectedGame == GameType.ConnectFour ? "active" : "")" @onclick="() => SelectGame(GameType.ConnectFour)">
+                                <span>Connect Four</span>
+                            </li>
+                            <li class="@(SelectedGame == GameType.Othello ? "active" : "")" @onclick="() => SelectGame(GameType.Othello)">
+                                <span>Othello</span>
+                            </li>
+                            <li class="@(SelectedGame == GameType.Chess ? "active" : "")" @onclick="() => SelectGame(GameType.Chess)">
+                                <span>Chess</span>
+                            </li>
+                            <li class="@(SelectedGame == GameType.Gomoku ? "active" : "")" @onclick="() => SelectGame(GameType.Gomoku)">
+                                <span>Gomoku</span>
+                            </li>
+                            <li class="@(SelectedGame == GameType.Breakthrough ? "active" : "")" @onclick="() => SelectGame(GameType.Breakthrough)">
+                                <span>Breakthrough</span>
+                            </li>
+                            <li class="@(SelectedGame == GameType.Battleship ? "active" : "")" @onclick="() => SelectGame(GameType.Battleship)">
+                                <span>Battleship</span>
+                            </li>
+                            <li class="@(SelectedGame == GameType.CodeBreaker ? "active" : "")" @onclick="() => SelectGame(GameType.CodeBreaker)">
+                                <span>Code Breaker</span>
+                            </li>
+                        </ul>
+                    </aside>
+                    <main class="help-main">
+                        @if (SelectedGame == GameType.TicTacToe)
+                        {
+                            <section>
+                                <h4>Tic-Tac-Toe</h4>
+                                <p>A classic strategy game where players take turns marking spaces in a grid.</p>
+                                
+                                <h5>Objective</h5>
+                                <div class="help-objective">
+                                    <div class="ttt-preview">
+                                        <svg viewBox="0 0 100 100" class="ttt-svg-help" style="--x-color: #1976d2">
+                                            <line x1="15" y1="15" x2="85" y2="85" stroke-linecap="round" stroke="#1976d2" stroke-width="12" />
+                                            <line x1="85" y1="15" x2="15" y2="85" stroke-linecap="round" stroke="#1976d2" stroke-width="12" />
+                                        </svg>
+                                        <svg viewBox="0 0 100 100" class="ttt-svg-help" style="--o-color: #d32f2f">
+                                            <circle cx="50" cy="50" r="35" fill="none" stroke="#d32f2f" stroke-width="12" />
+                                        </svg>
+                                    </div>
+                                    <p>Be the first to get the required number of marks (usually 3) in a horizontal, vertical, or diagonal row.</p>
+                                </div>
+
+                                <h5>3D Variant</h5>
+                                <p>In 3D mode, the game is played across multiple layers. Winning lines can occur within a single layer or span across multiple layers (e.g., a vertical line through the same cell in all layers, or a 3D diagonal).</p>
+                                
+                                <h5>Difficulty Levels</h5>
+                                <ul>
+                                    <li><strong>Easy:</strong> AI makes random moves.</li>
+                                    <li><strong>Medium:</strong> AI looks for immediate wins or blocks.</li>
+                                    <li><strong>Hard:</strong> AI uses Minimax algorithm with alpha-beta pruning to play optimally.</li>
+                                </ul>
+                            </section>
+                        }
+                        else if (SelectedGame == GameType.Draughts)
+                        {
+                            <section>
+                                <h4>Draughts (Checkers)</h4>
+                                <p>A movement-based strategy game played on an 8×8 board.</p>
+
+                                <h5>Objective</h5>
+                                <p>Capture all of your opponent's pieces or leave them with no valid moves.</p>
+
+                                <h5>Movement</h5>
+                                <ul>
+                                    <li>
+                                        <div class="piece-item-inline">
+                                            <div class="checker-piece checker-x checker-help-sm" style="--x-color: #1976d2"></div>
+                                            <span>Standard pieces move one square diagonally forward to an empty dark square.</span>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="piece-item-inline">
+                                            <div class="checker-piece checker-x checker-king checker-help-sm" style="--x-color: #1976d2">
+                                                <span class="king-crown-sm">♔</span>
+                                            </div>
+                                            <span>When a piece reaches the farthest row, it is promoted to a <strong>King</strong>.</span>
+                                        </div>
+                                    </li>
+                                    <li>Kings can move diagonally both forward and backward.</li>
+                                </ul>
+
+                                <h5>Capturing</h5>
+                                <ul>
+                                    <li>Capture an opponent's piece by jumping over it to an adjacent empty square.</li>
+                                    <li>Captured pieces are removed from the board.</li>
+                                    <li><strong>Mandatory Jumps:</strong> If a capture is available, it must be taken.</li>
+                                    <li>Multiple jumps in a single turn are possible if the landing square allows for another capture.</li>
+                                </ul>
+                            </section>
+                        }
+                        else if (SelectedGame == GameType.TakeTheBrain)
+                        {
+                            <section>
+                                <h4>Take the Brain</h4>
+                                <p>A unique strategic game featuring directional movement and specialized pieces.</p>
+
+                                <h5>Objective</h5>
+                                <p>Capture the opponent's <strong>Brain (🧠)</strong> piece.</p>
+
+                                <h5>The Pieces</h5>
+                                <div class="piece-grid">
+                                    <div class="piece-item">
+                                        <div class="piece-icon-container">
+                                            <img src="images/takethebrain/brain-blue.jpg" class="piece-img-help" alt="Brain" />
+                                        </div>
+                                        <div class="piece-info">
+                                            <strong>Brain:</strong> The most important piece. Moves exactly <strong>one square</strong> in any direction, regardless of pointers.
+                                        </div>
+                                    </div>
+                                    <div class="piece-item">
+                                        <div class="piece-icon-container">
+                                            <img src="images/takethebrain/numskull-blue.jpg" class="piece-img-help" alt="Numskull" />
+                                        </div>
+                                        <div class="piece-info">
+                                            <strong>Numskull:</strong> Powerful defender. Moves <strong>any number of squares</strong> in a straight line, but only in the directions indicated by the arrows.
+                                        </div>
+                                    </div>
+                                    <div class="piece-item">
+                                        <div class="piece-icon-container">
+                                            <img src="images/takethebrain/ninny-blue.jpg" class="piece-img-help" alt="Ninny" />
+                                        </div>
+                                        <div class="piece-info">
+                                            <strong>Ninny:</strong> Foot soldier. Moves exactly <strong>one square</strong> in the directions indicated by the arrows.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h5>Directional Pointers</h5>
+                                <p>Every square on the board has arrows (↑, ↗, →, etc.) that dictate where Ninnys and Numskulls can move from that position. Brains ignore these pointers.</p>
+
+                                <h5>Promotion</h5>
+                                <p>If a <strong>Ninny</strong> reaches one of the opponent's <strong>Numskull starting squares</strong>, it is immediately promoted to a Numskull.</p>
+
+                                <h5>Game End</h5>
+                                <ul>
+                                    <li>You win by capturing the opponent's Brain.</li>
+                                    <li>If only the two Brains are left on the board, the game ends in a draw.</li>
+                                </ul>
+                            </section>
+                        }
+                        else if (SelectedGame == GameType.ConnectFour)
+                        {
+                            <section>
+                                <h4>Connect Four</h4>
+                                <p>A vertical placement game where the goal is to connect four tokens.</p>
+
+                                <h5>Objective</h5>
+                                <p>Be the first player to form a horizontal, vertical, or diagonal line of four of your tokens.</p>
+
+                                <h5>How to Play</h5>
+                                <ul>
+                                    <li>Players take turns dropping one of their tokens into any of the columns.</li>
+                                    <li>The token falls to the lowest available space within the selected column.</li>
+                                    <li>The game ends when a player connects four or the board is full (draw).</li>
+                                </ul>
+                            </section>
+                        }
+                        else if (SelectedGame == GameType.Othello)
+                        {
+                            <section>
+                                <h4>Othello (Reversi)</h4>
+                                <p>A strategic board game of "flipping" opponent pieces.</p>
+
+                                <h5>Objective</h5>
+                                <p>Have the majority of your colored pieces on the board when the game ends.</p>
+
+                                <h5>How to Play</h5>
+                                <ul>
+                                    <li>The board starts with four pieces in the center.</li>
+                                    <li>On your turn, place a piece so that it "outflanks" one or more opponent pieces in a straight line (horizontal, vertical, or diagonal).</li>
+                                    <li>All outflanked opponent pieces are flipped to your color.</li>
+                                    <li>You MUST make a move that flips at least one piece. If no such move is available, your turn is skipped.</li>
+                                    <li>The game ends when neither player can make a move.</li>
+                                </ul>
+                            </section>
+                        }
+                        else if (SelectedGame == GameType.Chess)
+                        {
+                            <section>
+                                <h4>Chess</h4>
+                                <p>The classic game of kings and strategy.</p>
+
+                                <h5>Objective</h5>
+                                <p>Checkmate your opponent's king. The game ends when a king is in check and has no legal moves.</p>
+
+                                <h5>Pieces & Movement</h5>
+                                <ul>
+                                    <li><strong>King (♔/♚):</strong> Moves 1 square in any direction (cannot move into check).</li>
+                                    <li><strong>Queen (♕/♛):</strong> Moves any number of squares horizontally, vertically, or diagonally.</li>
+                                    <li><strong>Rook (♖/♜):</strong> Moves any number of squares horizontally or vertically.</li>
+                                    <li><strong>Bishop (♗/♝):</strong> Moves any number of squares diagonally.</li>
+                                    <li><strong>Knight (♘/♞):</strong> Moves in an 'L' shape and can jump over other pieces.</li>
+                                    <li><strong>Pawn (♙/♟):</strong> Moves forward 1 square (or 2 from its starting rank). Captures diagonally forward.</li>
+                                </ul>
+
+                                <h5>Special Rules</h5>
+                                <ul>
+                                    <li>Illegal moves that leave your king in check are not allowed.</li>
+                                    <li>Pawns are automatically promoted to queens when reaching the opposite side.</li>
+                                    <li>Castling and en passant are not supported in this version.</li>
+                                </ul>
+                            </section>
+                        }
+                        else if (SelectedGame == GameType.Gomoku)
+                        {
+                            <section>
+                                <h4>Gomoku</h4>
+                                <p>Also known as "Five in a Row", Gomoku is an abstract strategy board game.</p>
+
+                                <h5>Objective</h5>
+                                <p>Be the first player to form an unbroken chain of five marks horizontally, vertically, or diagonally.</p>
+
+                                <h5>Gameplay</h5>
+                                <ul>
+                                    <li>Players alternate turns placing a stone (X or O) on an empty square of the 15x15 grid.</li>
+                                    <li>Once placed, stones cannot be moved or removed from the board.</li>
+                                </ul>
+                            </section>
+                        }
+                        else if (SelectedGame == GameType.Breakthrough)
+                        {
+                            <section>
+                                <h4>Breakthrough</h4>
+                                <p>An abstract strategy game that is easy to learn but hard to master.</p>
+
+                                <h5>Objective</h5>
+                                <p>Be the first player to reach the opponent's home row with one of your pieces.</p>
+
+                                <h5>Movement</h5>
+                                <ul>
+                                    <li><strong>Forward:</strong> Move 1 square straight forward if the square is empty.</li>
+                                    <li><strong>Diagonal Forward:</strong> Move 1 square diagonally forward if the square is empty OR occupied by an opponent's piece (capture).</li>
+                                </ul>
+
+                                <h5>Victory</h5>
+                                <ul>
+                                    <li>Reach the opposite side of the board.</li>
+                                    <li>Alternatively, capture all of the opponent's pieces.</li>
+                                </ul>
+                            </section>
+                        }
+                        else if (SelectedGame == GameType.Battleship)
+                        {
+                            <section>
+                                <h4>Battleship</h4>
+                                <p>A classic naval combat game where players try to sink their opponent's fleet.</p>
+
+                                <h5>Objective</h5>
+                                <p>Sink all of the opponent's ships before they sink yours.</p>
+
+                                <h5>Gameplay</h5>
+                                <ul>
+                                    <li>The board is shared. Each player has a fleet of 5 ships placed randomly.</li>
+                                    <li>Players alternate taking "shots" at the board.</li>
+                                    <li><strong>Hit:</strong> If you shoot a square containing an opponent's ship, it is revealed and marked with 💥.</li>
+                                    <li><strong>Miss:</strong> If you shoot an empty square, it is marked with 🌊.</li>
+                                    <li>You cannot see the opponent's ships unless you hit them.</li>
+                                </ul>
+
+                                <h5>Fleet</h5>
+                                <ul>
+                                    <li>🛳️ Carrier (5 squares)</li>
+                                    <li>🚢 Battleship (4 squares)</li>
+                                    <li>🚤 Cruiser (3 squares)</li>
+                                    <li>🛶 Submarine (3 squares)</li>
+                                    <li>🚣 Destroyer (2 squares)</li>
+                                </ul>
+                            </section>
+                        }
+                        else if (SelectedGame == GameType.CodeBreaker)
+                        {
+                            <section>
+                                <h4>Code Breaker</h4>
+                                <p>A logic game where you must crack a secret color code.</p>
+
+                                <h5>Objective</h5>
+                                <p>Guess the secret 4-color code set by the AI within 10 attempts.</p>
+
+                                <h5>How to Play</h5>
+                                <ul>
+                                    <li>Click on cells in the current row to cycle through the 6 possible colors.</li>
+                                    <li>Click the checkmark (✓) button in the 5th column to submit your guess.</li>
+                                    <li>Once submitted, feedback pegs will appear in that row.</li>
+                                </ul>
+
+                                <h5>Feedback Pegs</h5>
+                                <ul>
+                                    <li>⚫ <strong>Black Peg:</strong> One of your colors is the correct color AND in the correct position.</li>
+                                    <li>⚪ <strong>White Peg:</strong> One of your colors is the correct color but in the WRONG position.</li>
+                                    <li>The order of the feedback pegs does not correspond to the order of your guess.</li>
+                                </ul>
+                            </section>
+                        }
+                    </main>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private GameType SelectedGame { get; set; } = GameType.TicTacToe;
+
+    protected override void OnInitialized()
+    {
+        ViewModel.StateChanged += HandleStateChanged;
+    }
+
+    protected override void OnParametersSet()
+    {
+        // Default to the currently selected game when opened
+        SelectedGame = ViewModel.SelectedGame;
+    }
+
+    private void HandleStateChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        ViewModel.StateChanged -= HandleStateChanged;
+    }
+
+    private void SelectGame(GameType game)
+    {
+        SelectedGame = game;
+    }
+}

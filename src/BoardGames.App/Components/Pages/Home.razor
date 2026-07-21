@@ -1,0 +1,131 @@
+@page "/"
+@using BoardGames.App.ViewModels
+@inject HomeViewModel ViewModel
+@implements IDisposable
+
+<PageTitle>Tic-Tac-Toe</PageTitle>
+
+<link href="css/result-banner.css" rel="stylesheet" />
+@if (ViewModel.Engine.Result == GameResult.XWins || ViewModel.Engine.Result == GameResult.OWins || ViewModel.Engine.Result == GameResult.Draw)
+{
+    <div class="result-banner @ViewModel.ResultBannerClass" @onclick="ViewModel.StartNewGameAsync" tabindex="0" role="status" aria-live="polite">
+        <span class="result-text">
+            @(ViewModel.Engine.Result == GameResult.XWins ? $"{ViewModel.PlayerXName} wins!" : ViewModel.Engine.Result == GameResult.OWins ? $"{ViewModel.PlayerOName} wins!" : "It's a draw!")
+        </span>
+        <button class="btn btn-primary play-again" @onclick:stopPropagation="true" @onclick="ViewModel.StartNewGameAsync">Play Again</button>
+    </div>
+}
+<div class="game-layout">
+    <div class="game-column">
+        <div class="card game-card @(ViewModel.ShowShake ? "shake" : null)">
+            <div class="camera-overlay @ViewModel.CameraOverlayClass" aria-hidden="@(!ViewModel.CameraOverlayActive)">
+                <span class="camera-overlay-text">@(ViewModel.CameraOverlayText ?? string.Empty)</span>
+            </div>
+            <div class="camera-cue" aria-live="polite">
+                @(ViewModel.CameraCueMessage ?? (ViewModel.Mode == GameMode.CvC ? "CvC cameras are ready." : "Switch to CvC to activate cinematic cues."))
+            </div>
+            <GameStatus Engine="ViewModel.Engine" IsAiThinking="@ViewModel.IsAiThinking" PlayerXName="@ViewModel.PlayerXName" PlayerOName="@ViewModel.PlayerOName" PlayerXColor="@ViewModel.PlayerXColor" PlayerOColor="@ViewModel.PlayerOColor" />
+            <GameBoard Engine="ViewModel.Engine"
+                       OnHumanMove="ViewModel.HandleHumanMoveAsync"
+                       OnHoverStart="ViewModel.HandleHoverStart"
+                       OnHoverEnd="ViewModel.HandleHoverEnd"
+                       HoveredValidDestinations="@ViewModel.HoveredValidDestinations"
+                       HintIndex="@ViewModel.HintIndex"
+                       SelectedSourceIndex="@ViewModel.SelectedSourceIndex"
+                       ValidDestinations="@ViewModel.ValidDestinations"
+                       PlayerXColor="@ViewModel.PlayerXColor"
+                       PlayerOColor="@ViewModel.PlayerOColor"
+                       ForkCells="@ViewModel.ForkCells"
+                       BlockCells="@ViewModel.BlockCells"
+                       DrawCells="@ViewModel.DrawCells"
+                       ShowResetAnim="@ViewModel.ShowResetAnim"
+                       AiMoveEvaluations="ViewModel.ShowAiVisualization ? ViewModel.AiMoveEvaluations : null"
+                       VisualizationMode="ViewModel.VisualizationMode"
+                       StepIndex="ViewModel.StepIndex"
+                       IsPerspective="ViewModel.IsPerspective"
+                       PerspectiveRotationX="ViewModel.PerspectiveRotationX"
+                       PerspectiveRotationZ="ViewModel.PerspectiveRotationZ"
+                       PerspectiveSpacing="ViewModel.PerspectiveSpacing" />
+            @if (ViewModel.HintIndex.HasValue && ViewModel.Mode == GameMode.PvC && ViewModel.Engine.Result == GameResult.InProgress)
+            {
+                <div class="hint-explanation">
+                    <strong>Hint:</strong> Cell @(ViewModel.HintIndex.Value + 1) — @ViewModel.HintExplanation
+                    <button class="btn btn-link" @onclick="ViewModel.ClearHint">Clear</button>
+                </div>
+            }
+            <GameControls Mode="ViewModel.Mode"
+                          BoardSize="ViewModel.BoardSize"
+                          Is3D="ViewModel.Is3D"
+                          IsPerspective="ViewModel.IsPerspective"
+                          PerspectiveRotationX="ViewModel.PerspectiveRotationX"
+                          PerspectiveRotationZ="ViewModel.PerspectiveRotationZ"
+                          PerspectiveSpacing="ViewModel.PerspectiveSpacing"
+                          OnPerspectiveRotationXChanged="ViewModel.HandlePerspectiveRotationXChanged"
+                          OnPerspectiveRotationZChanged="ViewModel.HandlePerspectiveRotationZChanged"
+                          OnPerspectiveSpacingChanged="ViewModel.HandlePerspectiveSpacingChanged"
+                          OnPerspectiveReset="ViewModel.HandlePerspectiveReset"
+                          OnHintRequested="ViewModel.HandleHintRequested"
+                          PlayerXName="@ViewModel.PlayerXName"
+                          PlayerOName="@ViewModel.PlayerOName"
+                          PlayerXColor="@ViewModel.PlayerXColor"
+                          PlayerOColor="@ViewModel.PlayerOColor"
+                          OnPlayerXNameChanged="ViewModel.SetPlayerXNameAsync"
+                          OnPlayerONameChanged="ViewModel.SetPlayerONameAsync"
+                          OnPlayerXColorChanged="ViewModel.SetPlayerXColorAsync"
+                          OnPlayerOColorChanged="ViewModel.SetPlayerOColorAsync"
+                          ShowAiVisualization="@ViewModel.ShowAiVisualization"
+                          OnShowAiVisualizationChanged="ViewModel.SetShowAiVisualization"
+                          VisualizationMode="@ViewModel.VisualizationMode"
+                          OnVisualizationModeChanged="ViewModel.HandleVisualizationModeChanged"
+                          StepIndex="@ViewModel.StepIndex"
+                          OnStepIndexChanged="ViewModel.HandleStepIndexChanged"
+                          StepPlay="@ViewModel.StepPlay"
+                          OnStepPlayChanged="ViewModel.HandleStepPlayChanged" />
+        </div>
+    </div>
+    <div class="stats-column">
+        <StatsPanel @ref="_statsPanel" ActiveMode="ViewModel.Mode" OnReset="StateHasChanged" />
+        <MoveHistory History="ViewModel.Engine.MoveHistory"
+                     PlayerXName="@ViewModel.PlayerXName"
+                     PlayerOName="@ViewModel.PlayerOName"
+                     PlayerXColor="@ViewModel.PlayerXColor"
+                     PlayerOColor="@ViewModel.PlayerOColor"
+                     Is3D="ViewModel.Is3D"
+                     BoardSize="ViewModel.BoardSize" />
+    </div>
+</div>
+
+@code {
+    private StatsPanel? _statsPanel;
+
+    protected override void OnInitialized()
+    {
+        ViewModel.StateChanged += HandleStateChanged;
+        ViewModel.StatsRefreshRequested += HandleStatsRefreshRequested;
+    }
+
+    private void HandleStateChanged() => InvokeAsync(StateHasChanged);
+    private Task HandleStatsRefreshRequested() => InvokeAsync(RefreshStats);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await ViewModel.LoadPlayerPrefsAsync();
+            await ViewModel.InitializeAsync();
+            StateHasChanged();
+        }
+    }
+
+    private async Task RefreshStats()
+    {
+        if (_statsPanel is not null)
+            await _statsPanel.RefreshAsync();
+    }
+
+    public void Dispose()
+    {
+        ViewModel.StateChanged -= HandleStateChanged;
+        ViewModel.StatsRefreshRequested -= HandleStatsRefreshRequested;
+    }
+}

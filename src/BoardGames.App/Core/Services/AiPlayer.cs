@@ -1,0 +1,49 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using BoardGames.App.Core.Interfaces;
+using BoardGames.App.Core.Models;
+using BoardGames.App.Core.Services.Interfaces;
+using BoardGames.App.Core.Services.Strategies;
+
+namespace BoardGames.App.Core.Services;
+
+/// <summary>
+/// Routes move selection to the correct <see cref="IAiStrategy"/> based on difficulty.
+/// </summary>
+public sealed class AiPlayer : IAiPlayer
+{
+    private readonly IReadOnlyDictionary<Difficulty, IAiStrategy> _strategies;
+
+    /// <summary>
+    /// Initialises a new <see cref="AiPlayer"/> with the provided strategies.
+    /// </summary>
+    /// <param name="strategies">All registered <see cref="IAiStrategy"/> implementations.</param>
+    public AiPlayer(IEnumerable<IAiStrategy> strategies)
+    {
+        _strategies = strategies.ToDictionary(s => s.Difficulty);
+        foreach (Difficulty d in Enum.GetValues<Difficulty>())
+        {
+            if (!_strategies.ContainsKey(d))
+                throw new ArgumentException($"No strategy registered for difficulty '{d}'.");
+        }
+    }
+
+    /// <inheritdoc/>
+    public int ChooseMove(Board board, Player player, Difficulty difficulty, IGameRules rules)
+    {
+        if (!_strategies.TryGetValue(difficulty, out var strategy))
+            throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, "Unknown difficulty.");
+
+        return strategy.ChooseMove(board, player, rules);
+    }
+
+    /// <inheritdoc/>
+    public IReadOnlyList<AiMoveEvaluation> GetMoveEvaluations(Board board, Player player, Difficulty difficulty, IGameRules rules)
+    {
+        if (!_strategies.TryGetValue(difficulty, out var strategy))
+            throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, "Unknown difficulty.");
+
+        return strategy.GetMoveEvaluations(board, player, rules);
+    }
+}

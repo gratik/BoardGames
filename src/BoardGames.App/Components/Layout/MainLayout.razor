@@ -1,0 +1,172 @@
+@inherits LayoutComponentBase
+@inject IJSRuntime js
+@inject BoardGames.App.ViewModels.HomeViewModel ViewModel
+@implements IDisposable
+
+<div class="app-shell">
+    <header class="app-header">
+        <div class="header-left">
+            <span class="app-title">Board Games</span>
+            <div class="header-game-controls">
+                <select class="select-sm" value="@ViewModel.SelectedGame" @onchange="HandleGameTypeChange">
+                    <option value="@GameType.TicTacToe">Tic-Tac-Toe</option>
+                    <option value="@GameType.Draughts">Draughts</option>
+                    <option value="@GameType.TakeTheBrain">Take Brain</option>
+                    <option value="@GameType.ConnectFour">Connect Four</option>
+                    <option value="@GameType.Othello">Othello</option>
+                    <option value="@GameType.Chess">Chess</option>
+                    <option value="@GameType.Gomoku">Gomoku</option>
+                    <option value="@GameType.Breakthrough">Breakthrough</option>
+                    <option value="@GameType.Battleship">Battleship</option>
+                    <option value="@GameType.CodeBreaker">Code Breaker</option>
+                </select>
+                <div class="header-separator"></div>
+                <select class="select-sm" value="@ViewModel.Mode" @onchange="HandleModeChange">
+                    <option value="@GameMode.PvP">PvP</option>
+                    <option value="@GameMode.PvC">PvC</option>
+                    <option value="@GameMode.CvC">CvC</option>
+                </select>
+                <select class="select-sm" value="@ViewModel.Difficulty" @onchange="HandleDifficultyChange"
+                        disabled="@(ViewModel.Mode == GameMode.PvP)" title="Difficulty">
+                    <option value="@Difficulty.Easy">Easy</option>
+                    <option value="@Difficulty.Medium">Med</option>
+                    <option value="@Difficulty.Hard">Hard</option>
+                </select>
+                @if (ViewModel.IsBoardSizeSupported || ViewModel.Is3DSupported)
+                {
+                    <div class="header-separator"></div>
+                    @if (ViewModel.IsBoardSizeSupported)
+                    {
+                        <select class="select-sm" value="@ViewModel.BoardSize" @onchange="HandleBoardSizeChange" title="Board Size">
+                            <option value="3">3×3</option>
+                            <option value="4">4×4</option>
+                            <option value="5">5×5</option>
+                            <option value="6">6×6</option>
+                            <option value="7">7×7</option>
+                            <option value="8">8×8</option>
+                        </select>
+                    }
+                    @if (ViewModel.Is3DSupported)
+                    {
+                        <label class="header-label" title="Toggle 3D Mode">
+                            <input type="checkbox" checked="@ViewModel.Is3D" @onchange="Handle3DToggled" />
+                            <span>3D</span>
+                        </label>
+                    }
+                }
+                @if (ViewModel.Is3D)
+                {
+                    <label class="header-label" title="Toggle Perspective View">
+                        <input type="checkbox" checked="@ViewModel.IsPerspective" @onchange="HandlePerspectiveToggled" />
+                        <span>Persp</span>
+                    </label>
+                }
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-sm btn-primary" @onclick="ViewModel.StartNewGameAsync">New Game</button>
+            <button class="btn btn-sm btn-outline" @onclick="ViewModel.HandleUndoMoveAsync" disabled="@(!ViewModel.Engine.CanUndo)" title="Undo move">Undo</button>
+            <div class="header-separator"></div>
+            <ThemeToggle />
+            <input type="color" class="accent-picker" title="Accent color" value="@_accent" @onchange="OnAccentChanged" />
+            <button class="btn btn-icon" @onclick="ViewModel.ToggleMuteAsync" title="@(ViewModel.Muted ? "Unmute" : "Mute")">
+                @(ViewModel.Muted ? "🔇" : "🔊")
+            </button>
+            <button class="btn btn-icon" @onclick="ViewModel.ToggleHelp" title="Help">
+                ❓
+            </button>
+        </div>
+    </header>
+    <main class="app-main">
+        @Body
+    </main>
+</div>
+
+@code {
+    private string _accent = "#1976d2";
+
+    protected override async Task OnInitializedAsync()
+    {
+        ViewModel.StateChanged += HandleStateChanged;
+
+        try
+        {
+            _accent = (await js.InvokeAsync<string>("localStorage.getItem", "ttt_accent")) ?? "#1976d2";
+        }
+        catch { }
+    }
+
+    private void HandleStateChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        ViewModel.StateChanged -= HandleStateChanged;
+    }
+
+    private async Task HandleModeChange(ChangeEventArgs e)
+    {
+        if (Enum.TryParse<GameMode>(e.Value?.ToString(), out var mode))
+            await ViewModel.HandleModeChangedAsync(mode);
+    }
+
+    private async Task HandleGameTypeChange(ChangeEventArgs e)
+    {
+        if (Enum.TryParse<GameType>(e.Value?.ToString(), out var type))
+            await ViewModel.HandleGameTypeChangedAsync(type);
+    }
+
+    private async Task HandleDifficultyChange(ChangeEventArgs e)
+    {
+        if (Enum.TryParse<Difficulty>(e.Value?.ToString(), out var diff))
+            await ViewModel.HandleDifficultyChangedAsync(diff);
+    }
+
+    private async Task HandleBoardSizeChange(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var size))
+            await ViewModel.HandleBoardSizeChangedAsync(size);
+    }
+
+    private async Task Handle3DToggled(ChangeEventArgs e)
+    {
+        if (e.Value is bool b)
+            await ViewModel.Handle3DToggledAsync(b);
+        else if (e.Value is string s && bool.TryParse(s, out var parsed))
+            await ViewModel.Handle3DToggledAsync(parsed);
+    }
+
+    private void HandlePerspectiveToggled(ChangeEventArgs e)
+    {
+        if (e.Value is bool b)
+            ViewModel.HandlePerspectiveToggled(b);
+        else if (e.Value is string s && bool.TryParse(s, out var parsed))
+            ViewModel.HandlePerspectiveToggled(parsed);
+    }
+
+    private async Task OnAccentChanged(ChangeEventArgs e)
+    {
+        if (e.Value is string color)
+        {
+            _accent = color;
+            await js.InvokeVoidAsync("localStorage.setItem", "ttt_accent", color);
+            await SetAccentCss(color);
+        }
+    }
+
+    private async Task SetAccentCss(string color)
+    {
+        try
+        {
+            await js.InvokeVoidAsync("eval", $"document.documentElement.style.setProperty('--accent', '{color}')");
+        }
+        catch { }
+    }
+}
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+<HelpDialog />

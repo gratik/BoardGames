@@ -1,0 +1,45 @@
+namespace BoardGames.App.Core.Models;
+
+/// <summary>Defines the type of piece on a board cell.</summary>
+public enum PieceType
+{
+    None,
+    /// <summary>Standard mark (X or O) for Tic-Tac-Toe.</summary>
+    Mark,
+    /// <summary>Standard piece for Draughts.</summary>
+    Pawn,
+    /// <summary>Promoted piece for Draughts.</summary>
+    King,
+    /// <summary>The target piece in 'Take the Brain'.</summary>
+    Brain,
+    /// <summary>High-value piece in 'Take the Brain'.</summary>
+    Numskull,
+    /// <summary>Standard piece in 'Take the Brain'.</summary>
+    Ninny,
+    /// <summary>Chess Queen.</summary>
+    Queen,
+    /// <summary>Chess Rook.</summary>
+    Rook,
+    /// <summary>Chess Bishop.</summary>
+    Bishop,
+    /// <summary>Chess Knight.</summary>
+    Knight,
+    /// <summary>Battleship Carrier (5).</summary>
+    Carrier,
+    /// <summary>Battleship (4).</summary>
+    Battleship,
+    /// <summary>Battleship Cruiser (3).</summary>
+    Cruiser,
+    /// <summary>Battleship Submarine (3).</summary>
+    Submarine,
+    /// <summary>Battleship Destroyer (2).</summary>
+    Destroyer,
+    /// <summary>A hit mark.</summary>
+    Hit,
+    /// <summary>A miss mark.</summary>
+    Miss,
+    /// <summary>Mastermind Black Peg.</summary>
+    BlackPeg,
+    /// <summary>Mastermind White Peg.</summary>
+    WhitePeg
+}

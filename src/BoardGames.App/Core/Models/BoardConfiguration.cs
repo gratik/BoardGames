@@ -1,0 +1,36 @@
+using System;
+
+namespace BoardGames.App.Core.Models;
+
+/// <summary>Describes the shape and winning line length for a Tic-Tac-Toe board.</summary>
+public sealed record BoardConfiguration
+{
+    public static BoardConfiguration Default => new(3, 3);
+    public static BoardConfiguration FourByFour => new(4, 4);
+    public static BoardConfiguration FiveByFive => new(5, 5);
+
+    public int Size { get; init; }
+    public int Depth { get; init; }
+    public int WinLength { get; init; }
+
+    public int CellCount => Size * Size * Depth;
+
+    public BoardConfiguration(int size, int winLength, int depth = 1)
+    {
+        if (size < 3)
+            throw new ArgumentOutOfRangeException(nameof(size), "Board size must be at least 3.");
+        if (depth < 1)
+            throw new ArgumentOutOfRangeException(nameof(depth), "Board depth must be at least 1.");
+        if (winLength < 3)
+            throw new ArgumentOutOfRangeException(nameof(winLength), "Win length must be at least 3.");
+        
+        // In 3D, we can have WinLength <= max(Size, Depth)
+        int maxDim = Math.Max(size, depth);
+        if (winLength > maxDim)
+            throw new ArgumentOutOfRangeException(nameof(winLength), $"Win length must be between 3 and the maximum dimension ({maxDim}).");
+
+        Size = size;
+        Depth = depth;
+        WinLength = winLength;
+    }
+}

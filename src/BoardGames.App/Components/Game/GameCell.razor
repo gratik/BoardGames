@@ -1,0 +1,314 @@
+@* A single board cell. Renders piece based on game type. *@
+@using BoardGames.App.Core.Models;
+<button class="cell @CssClass @AdditionalClasses"
+    @onclick="OnClick"
+    @onmouseenter="OnMouseEnter"
+    @onmouseleave="OnMouseLeave"
+    aria-disabled="@(IsClickable ? "false" : "true")"
+    aria-label="@AriaLabel"
+    data-index="@Index"
+    style="@CombinedStyle">
+    <span class="cell-mark" style="@(PieceStyle)">
+        @if (IsPieceVisible)
+        {
+            @if (CurrentGame == GameType.TakeTheBrain && Value != Player.None)
+            {
+                <img src="@GetPieceImage()" alt="@Piece.ToString()" class="@($"piece-img piece-{Value.ToString().ToLower()}")" />
+            }
+            else if (Piece == PieceType.Mark && Value != Player.None)
+            {
+                <div class="mark-container">
+                    @if (Value == Player.X)
+                    {
+                        <svg viewBox="0 0 100 100" class="ttt-svg">
+                            <line x1="15" y1="15" x2="85" y2="85" stroke-linecap="round" />
+                            <line x1="85" y1="15" x2="15" y2="85" stroke-linecap="round" />
+                        </svg>
+                    }
+                    else
+                    {
+                        <svg viewBox="0 0 100 100" class="ttt-svg">
+                            <circle cx="50" cy="50" r="35" fill="none" />
+                        </svg>
+                    }
+                </div>
+            }
+            else if ((CurrentGame == GameType.Draughts || CurrentGame == GameType.Breakthrough) && (Piece == PieceType.Pawn || Piece == PieceType.King) && Value != Player.None)
+            {
+                <div class="@($"checker-piece checker-{Value.ToString().ToLower()} {(Piece == PieceType.King ? "checker-king" : "")}")">
+                    @if (Piece == PieceType.King)
+                    {
+                        <span class="king-crown" aria-hidden="true">♔</span>
+                    }
+                </div>
+            }
+            else
+            {
+                @Symbol
+            }
+        }
+    </span>
+    @if (IsForkCell)
+    {
+        <span class="cell-fork-indicator" aria-hidden="true"></span>
+    }
+    @if (IsBlockCell)
+    {
+        <span class="cell-block-indicator" aria-hidden="true"></span>
+    }
+    @if (IsDrawCell)
+    {
+        <span class="cell-draw-indicator" aria-hidden="true"></span>
+    }
+    @if (Pointers != 0)
+    {
+        <div class="cell-pointers" aria-hidden="true">
+            @if ((Pointers & 1) != 0) { <span class="ptr ptr-n">↑</span> }
+            @if ((Pointers & 2) != 0) { <span class="ptr ptr-ne">↗</span> }
+            @if ((Pointers & 4) != 0) { <span class="ptr ptr-e">→</span> }
+            @if ((Pointers & 8) != 0) { <span class="ptr ptr-se">↘</span> }
+            @if ((Pointers & 16) != 0) { <span class="ptr ptr-s">↓</span> }
+            @if ((Pointers & 32) != 0) { <span class="ptr ptr-sw">↙</span> }
+            @if ((Pointers & 64) != 0) { <span class="ptr ptr-w">←</span> }
+            @if ((Pointers & 128) != 0) { <span class="ptr ptr-nw">↖</span> }
+        </div>
+    }
+    @if (AiEvaluation is not null && Value == Player.None)
+    {
+        <span class="cell-ai-eval" aria-hidden="true">
+            @if (!string.IsNullOrEmpty(AiEvaluation.Label))
+            {
+                <span class="cell-ai-label">@AiEvaluation.Label</span>
+            }
+            @if (AiEvaluation.Score is not null)
+            {
+                <span class="cell-ai-score">@AiEvaluation.Score</span>
+            }
+        </span>
+    }
+</button>
+@code {
+    [Parameter] public int Pointers { get; set; }
+    [Parameter] public AiMoveEvaluation? AiEvaluation { get; set; }
+    [Parameter] public IReadOnlyList<AiMoveEvaluation>? AllAiEvaluations { get; set; }
+    [Parameter] public string VisualizationMode { get; set; } = "Heatmap";
+
+    private string CombinedStyle => $"{HeatmapStyle}; --x-color: {PlayerXColor}; --o-color: {PlayerOColor};";
+
+    private string HeatmapStyle
+    {
+        get
+        {
+            if (VisualizationMode != "Heatmap" || AiEvaluation?.Score is null || AllAiEvaluations is null || AllAiEvaluations.Count == 0)
+                return string.Empty;
+            var scored = AllAiEvaluations.Where(e => e.Score is not null).ToList();
+            if (scored.Count == 0) return string.Empty;
+            int min = scored.Min(e => e.Score!.Value);
+            int max = scored.Max(e => e.Score!.Value);
+            int val = AiEvaluation.Score.Value;
+            double t = (max == min) ? 1.0 : (val - min) / (double)(max - min);
+            var color = HeatmapColor(t);
+            return $"background: linear-gradient(135deg, {color} 80%, transparent 100%);";
+        }
+    }
+    
+    private static string HeatmapColor(double t)
+    {
+        int r = (int)(0xe3 + t * (0xff - 0xe3));
+        int g = (int)(0xf2 + t * (0xe0 - 0xf2));
+        int b = (int)(0xfd + t * (0x66 - 0xfd));
+        return $"rgb({r},{g},{b})";
+    }
+
+    [Parameter] public GameType CurrentGame { get; set; } = GameType.TicTacToe;
+    [Parameter] public int Index { get; set; }
+    [Parameter] public Player Value { get; set; }
+    [Parameter] public PieceType Piece { get; set; } = PieceType.Mark;
+    [Parameter] public bool IsWinningCell { get; set; }
+    [Parameter] public bool IsHintCell { get; set; }
+    [Parameter] public bool IsForkCell { get; set; }
+    [Parameter] public bool IsBlockCell { get; set; }
+    [Parameter] public bool IsDrawCell { get; set; }
+    [Parameter] public bool IsSelected { get; set; }
+    [Parameter] public bool IsValidDestination { get; set; }
+    [Parameter] public bool IsClickable { get; set; }
+    [Parameter] public string PlayerXColor { get; set; } = "#1976d2";
+    [Parameter] public string PlayerOColor { get; set; } = "#d32f2f";
+    [Parameter] public EventCallback<int> OnHoverStart { get; set; }
+    [Parameter] public EventCallback OnHoverEnd { get; set; }
+    [Parameter] public int BoardSize { get; set; } = 3;
+    [Parameter] public EventCallback<int> OnCellClick { get; set; }
+    [Parameter] public Player CurrentPlayer { get; set; } = Player.None;
+    [Parameter] public GameMode Mode { get; set; } = GameMode.PvP;
+    [Parameter] public GameResult Result { get; set; } = GameResult.InProgress;
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private bool IsPieceVisible
+    {
+        get
+        {
+            if (Value == Player.None) return true;
+            if (Result != GameResult.InProgress) return true;
+            if (CurrentGame == GameType.CodeBreaker && Index >= 110) return false;
+            if (CurrentGame != GameType.Battleship) return true;
+            if (Piece == PieceType.Hit || Piece == PieceType.Miss) return true;
+            if (Mode == GameMode.CvC) return true;
+            return Value == CurrentPlayer;
+        }
+    }
+
+    private string GetPieceImage()
+    {
+        var side = Value == Player.X ? "blue" : "red";
+        var pieceName = Piece switch
+        {
+            PieceType.Brain => "brain",
+            PieceType.Numskull => "numskull",
+            PieceType.Ninny => "ninny",
+            _ => "ninny"
+        };
+        return $"images/takethebrain/{pieceName}-{side}.jpg";
+    }
+
+    private string Symbol
+    {
+        get
+        {
+            if (CurrentGame == GameType.CodeBreaker)
+            {
+                // Column 4 of active row is the submit button
+                if (Index % BoardSize == 4 && IsClickable) return "✓";
+                if (Piece == PieceType.BlackPeg) return "●";
+                if (Piece == PieceType.WhitePeg) return "○";
+                if (Piece != PieceType.None) return "●";
+                return "";
+            }
+
+            if (CurrentGame == GameType.Chess)
+            {
+                var white = Value == Player.X;
+                return Piece switch
+                {
+                    PieceType.Pawn => white ? "♙" : "♟",
+                    PieceType.Rook => white ? "♖" : "♜",
+                    PieceType.Knight => white ? "♘" : "♞",
+                    PieceType.Bishop => white ? "♗" : "♝",
+                    PieceType.Queen => white ? "♕" : "♛",
+                    PieceType.King => white ? "♔" : "♚",
+                    _ => ""
+                };
+            }
+
+            return Piece switch
+            {
+                PieceType.Mark => Value == Player.X ? "X" : (Value == Player.O ? "O" : ""),
+                PieceType.Pawn => "●",
+                PieceType.King => "♔",
+                PieceType.Brain => "🧠",
+                PieceType.Numskull => "🛡️",
+                PieceType.Ninny => "♟️",
+                PieceType.Carrier => "🛳️",
+                PieceType.Battleship => "🚢",
+                PieceType.Cruiser => "🚤",
+                PieceType.Submarine => "🛶",
+                PieceType.Destroyer => "🚣",
+                PieceType.Hit => "💥",
+                PieceType.Miss => "🌊",
+                PieceType.BlackPeg => "⚫",
+                PieceType.WhitePeg => "⚪",
+                _ => ""
+            };
+        }
+    }
+
+    private string PieceStyle
+    {
+        get
+        {
+            if (CurrentGame == GameType.CodeBreaker && Piece != PieceType.None)
+            {
+                var cbColor = Piece switch
+                {
+                    PieceType.Mark => "#e53935", // Red
+                    PieceType.Pawn => "#1e88e5", // Blue
+                    PieceType.King => "#43a047", // Green
+                    PieceType.Brain => "#fdd835", // Yellow
+                    PieceType.Numskull => "#fb8c00", // Orange
+                    PieceType.Ninny => "#8e24aa", // Purple
+                    PieceType.BlackPeg => "#212121",
+                    PieceType.WhitePeg => "#fafafa",
+                    _ => "inherit"
+                };
+                
+                if (Piece == PieceType.BlackPeg || Piece == PieceType.WhitePeg)
+                    return $"color: {cbColor}; font-size: 1.2rem; filter: drop-shadow(0 0 1px rgba(0,0,0,0.5));";
+                
+                return $"color: {cbColor}; font-size: 2.2rem; filter: drop-shadow(0 0 2px rgba(0,0,0,0.5));";
+            }
+
+            var color = Value == Player.X ? PlayerXColor : PlayerOColor;
+            if (Piece == PieceType.Pawn || Piece == PieceType.King || Piece == PieceType.Mark)
+                return $"color: {color}; font-size: 2.2rem;";
+            
+            // For emojis, we can add a subtle background or border if needed, 
+            // but let's try coloring them first (some systems support it)
+            // or just rely on the player's color for a small dot/indicator nearby.
+            // Actually, we'll use a text-shadow or color if supported.
+            return $"filter: drop-shadow(0 0 2px {color}); color: {color};";
+        }
+    }
+
+    private string AriaLabel
+    {
+        get
+        {
+            var layer = Index / (BoardSize * BoardSize);
+            var remaining = Index % (BoardSize * BoardSize);
+            var row = remaining / BoardSize + 1;
+            var col = remaining % BoardSize + 1;
+            var state = Value switch
+            {
+                Player.X => $", marked X ({Piece})",
+                Player.O => $", marked O ({Piece})",
+                _ => ", empty"
+            };
+            var pos = $"Row {row}, column {col}";
+            if (layer > 0) pos = $"Layer {layer + 1}, {pos}";
+            return $"{pos}{state}";
+        }
+    }
+
+    private string AdditionalClasses
+    {
+        get
+        {
+            if (AdditionalAttributes == null) return string.Empty;
+            if (AdditionalAttributes.TryGetValue("class", out var classVal))
+                return classVal?.ToString() ?? string.Empty;
+            return string.Empty;
+        }
+    }
+
+    private string CssClass
+    {
+        get
+        {
+            var classes = new List<string>();
+            if (Value == Player.X) classes.Add("cell-x");
+            if (Value == Player.O) classes.Add("cell-o");
+            if (IsWinningCell) classes.Add("cell-win");
+            if (IsHintCell) classes.Add("cell-hint");
+            if (IsForkCell) classes.Add("cell-fork");
+            if (IsBlockCell) classes.Add("cell-block");
+            if (IsDrawCell) classes.Add("cell-draw");
+            if (IsSelected) classes.Add("cell-selected");
+            if (IsValidDestination) classes.Add("cell-valid-dest");
+            if (IsClickable) classes.Add("cell-clickable");
+            return string.Join(" ", classes);
+        }
+    }
+
+    private void OnClick() => OnCellClick.InvokeAsync(Index);
+    private void OnMouseEnter() => OnHoverStart.InvokeAsync(Index);
+    private void OnMouseLeave() => OnHoverEnd.InvokeAsync();
+}

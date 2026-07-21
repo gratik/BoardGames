@@ -1,0 +1,319 @@
+# Adding a Game
+
+This guide walks through implementing a new board game from scratch. Follow every step; skipping UI registration or tests leaves the game unreachable or untested.
+
+## Overview checklist
+
+- [ ] Add value to `GameType` enum
+- [ ] Implement `IGameRules`
+- [ ] Register in `Program.cs`
+- [ ] Add UI option in `MainLayout.razor`
+- [ ] Add help section in `HelpDialog.razor`
+- [ ] Configure defaults in `HomeViewModel.HandleGameTypeChangedAsync`
+- [ ] Add `GameCell.razor` rendering if needed
+- [ ] Add unit tests
+- [ ] Verify PvP, PvC, and CvC modes
+
+---
+
+## Step 1: Choose a move model
+
+Every game is either **placement** or **movement** (or a hybrid requiring custom handling).
+
+### Placement games
+
+Examples: Tic-Tac-Toe, Connect Four, Othello, Gomoku.
+
+| Method | Return value |
+|--------|--------------|
+| `GetAvailableMoves` | `new[] { -1 }` — sentinel meaning "pick a destination" |
+| `GetValidDestinations(board, -1, player)` | List of empty/target cell indices |
+| `ExecuteMove(board, -1, to, player)` | Place piece at `to` |
+
+Reference implementation: `TicTacToeRules.cs`
+
+```csharp
+public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) => new[] { -1 };
+
+public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
+    => from == -1 ? board.GetAvailableMoves() : Array.Empty<int>();
+
+public void ExecuteMove(Board board, int from, int to, Player player)
+{
+    if (from != -1) throw new ArgumentException("Placement game requires from == -1.");
+    board.MakeMove(to, player, PieceType.Mark);
+}
+```
+
+The UI detects placement mode when `GetAvailableMoves()` contains `-1` and uses **single-click** interaction.
+
+### Movement games
+
+Examples: Draughts, Chess, Take the Brain, Breakthrough.
+
+| Method | Return value |
+|--------|--------------|
+| `GetAvailableMoves` | Indices of friendly pieces that can move |
+| `GetValidDestinations(board, from, player)` | Legal destination cells from `from` |
+| `ExecuteMove(board, from, to, player)` | Move/capture from `from` to `to` |
+
+Reference implementation: `DraughtsRules.cs`
+
+The UI uses **two-click** interaction: select source, then destination.
+
+### Special placement games
+
+Battleship and Code Breaker use the same placement sentinel as Tic-Tac-Toe (`GetAvailableMoves` → `[-1]`). Valid click targets are returned from `GetValidDestinations(board, -1, player)` — e.g. shootable cells for Battleship, active guess row cells for Code Breaker.
+
+---
+
+## Step 2: Add `GameType`
+
+```csharp
+// Core/Models/GameType.cs
+public enum GameType
+{
+    // ... existing values ...
+    YourGame
+}
+```
+
+---
+
+## Step 3: Implement `IGameRules`
+
+Create `Core/Services/YourGameRules.cs`:
+
+```csharp
+using BoardGames.App.Core.Interfaces;
+using BoardGames.App.Core.Models;
+
+namespace BoardGames.App.Core.Services;
+
+public sealed class YourGameRules : IGameRules
+{
+    public GameType Type => GameType.YourGame;
+
+    public void InitializeBoard(Board board)
+    {
+        // Set up starting position using board.MakeMove(index, player, pieceType)
+    }
+
+    public GameResult CheckResult(Board board)
+    {
+        // Return XWins, OWins, Draw, or InProgress
+    }
+
+    public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) { ... }
+
+    public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player) { ... }
+
+    public void ExecuteMove(Board board, int from, int to, Player player) { ... }
+
+    public int HeuristicEvaluate(Board board, Player maximizer)
+    {
+        // Return positive if good for maximizer, negative if bad
+        // Used by MinimaxStrategy at non-terminal nodes
+    }
+
+    public int[]? GetWinningLine(Board board) => null; // or indices of winning cells
+
+    public int GetPointers(int index) => 0; // bitmask for Take-the-Brain-style arrows
+}
+```
+
+### `IGameRules` member reference
+
+| Member | Purpose |
+|--------|---------|
+| `Type` | Which `GameType` this class implements |
+| `InitializeBoard` | Called once when a new game starts |
+| `CheckResult` | Evaluate win/loss/draw after each move |
+| `GetAvailableMoves` | Legal sources (or `[-1]` for placement) |
+| `GetValidDestinations` | Legal targets from a source |
+| `ExecuteMove` | Mutate the board |
+| `HeuristicEvaluate` | AI scoring for non-terminal positions |
+| `GetWinningLine` | Highlight cells on win (optional) |
+| `GetPointers` | Direction arrows on cells (Take the Brain only) |
+
+### Board API
+
+```csharp
+board[index]                    // Player at cell (None, X, O)
+board.GetPiece(index)           // PieceType at cell
+board.MakeMove(index, player, piece)
+board.UndoMove(index)
+board.Clone()
+board.GetAvailableMoves()       // Empty cells only (utility)
+board.Size, board.Depth, board.CellCount, board.WinLength
+```
+
+### Cell indexing
+
+For a board of `Size × Size` with `Depth` layers:
+
+```
+index = z * (Size * Size) + row * Size + col
+```
+
+2D boards use `Depth = 1`.
+
+### Piece types
+
+Reuse `PieceType` enum values where possible (`Mark`, `Pawn`, `King`, etc.). Add new enum values only when necessary — update `GameCell.razor` rendering accordingly.
+
+---
+
+## Step 4: Register in DI
+
+```csharp
+// Program.cs
+builder.Services.AddScoped<IGameRules, YourGameRules>();
+```
+
+Without this line, `GameEngine.StartGame` will throw when selecting your game type.
+
+---
+
+## Step 5: Wire up UI
+
+### MainLayout.razor
+
+Add an option to the game type dropdown:
+
+```html
+<option value="@GameType.YourGame">Your Game</option>
+```
+
+### HelpDialog.razor
+
+1. Add a sidebar list item with `@onclick="() => SelectGame(GameType.YourGame)"`
+2. Add a content section explaining rules and controls
+
+### HomeViewModel.HandleGameTypeChangedAsync
+
+Set default board size and disable unsupported features:
+
+```csharp
+else if (type == GameType.YourGame)
+{
+    BoardSize = 8;   // your default
+    Is3D = false;
+}
+```
+
+Also update `Is3DSupported` / `IsBoardSizeSupported` if your game should allow those toggles (currently Tic-Tac-Toe only).
+
+### GameCell.razor (if needed)
+
+Branch on `CurrentGame == GameType.YourGame` for custom symbols, images, or visibility rules. See existing branches for Take the Brain (images), Draughts (checkers), Code Breaker (hidden secret cells at index ≥ 110).
+
+---
+
+## Step 6: AI support
+
+All three AI strategies iterate moves like this:
+
+```csharp
+foreach (var from in rules.GetAvailableMoves(board, player))
+    foreach (var to in rules.GetValidDestinations(board, from, player))
+        // evaluate or pick randomly
+```
+
+Your rules **must** return consistent `(from, to)` pairs for AI to work.
+
+Implement `HeuristicEvaluate` with meaningful scores for Hard difficulty. Terminal wins/losses are detected via `CheckResult`; heuristics matter for mid-game decisions.
+
+Suggested heuristic patterns:
+
+- **Placement games**: count open lines, block threats (see `TicTacToeRules.HeuristicEvaluate`)
+- **Movement games**: material count, piece advancement, center control
+
+---
+
+## Step 7: Tests
+
+Create `tests/BoardGames.Tests/Core/YourGameRulesTests.cs`:
+
+```csharp
+public class YourGameRulesTests
+{
+    private readonly YourGameRules _rules = new();
+
+    [Fact]
+    public void InitializeBoard_SetsStartingPosition() { ... }
+
+    [Fact]
+    public void ExecuteMove_UpdatesBoard() { ... }
+
+    [Fact]
+    public void CheckResult_DetectsWin() { ... }
+
+    [Fact]
+    public void GetValidDestinations_ReturnsLegalMoves() { ... }
+}
+```
+
+Add your rules class to the ruleset list in `HomeViewModelTests.CreateEngine()` if you add integration tests.
+
+Run:
+
+```bash
+dotnet test --filter "YourGameRulesTests"
+```
+
+---
+
+## Step 8: Manual verification
+
+1. **PvP** — both players can move; game ends correctly
+2. **PvC** — human (X) moves, AI (O) responds automatically
+3. **CvC** — both sides play continuously until game ends, then auto-restarts
+4. **Undo** — reverses last move (PvC also removes AI reply)
+5. **New Game** — resets board
+6. **Page refresh** — game state restores from localStorage
+
+---
+
+## Minimal placement game template
+
+```csharp
+public sealed class ExamplePlacementRules : IGameRules
+{
+    public GameType Type => GameType.Example;
+
+    public void InitializeBoard(Board board) { /* empty board */ }
+
+    public GameResult CheckResult(Board board)
+    {
+        // Your win logic
+        return board.GetAvailableMoves().Count > 0
+            ? GameResult.InProgress
+            : GameResult.Draw;
+    }
+
+    public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) => new[] { -1 };
+
+    public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
+        => from == -1 ? board.GetAvailableMoves() : Array.Empty<int>();
+
+    public void ExecuteMove(Board board, int from, int to, Player player)
+    {
+        if (from != -1) throw new ArgumentException("Expected from == -1");
+        board.MakeMove(to, player, PieceType.Mark);
+    }
+
+    public int HeuristicEvaluate(Board board, Player maximizer) => 0;
+    public int[]? GetWinningLine(Board board) => null;
+    public int GetPointers(int index) => 0;
+}
+```
+
+---
+
+## Related docs
+
+- [Game engine & moves](game-engine-and-moves.md) — encoding, undo, turn switching
+- [AI system](ai-system.md) — strategy details and depth limits
+- [Conventions & gotchas](conventions-and-gotchas.md) — common mistakes
+- [UI & components](ui-and-components.md) — rendering and interaction flow

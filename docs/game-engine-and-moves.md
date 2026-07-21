@@ -1,0 +1,208 @@
+# Game Engine & Moves
+
+## GameEngine responsibilities
+
+`GameEngine` (`Core/Services/GameEngine.cs`) is the single authority for:
+
+- Active board and configuration
+- Current player and game result
+- Move history (encoded integers)
+- Mode (PvP / PvC / CvC) and difficulty
+- Delegating all rule checks to the active `IGameRules`
+
+The UI and ViewModel never call `IGameRules` directly for gameplay — they go through `IGameEngine`.
+
+## Public API
+
+| Method | Description |
+|--------|-------------|
+| `StartGame(type, mode, difficulty, config)` | New game; calls `InitializeBoard`, resets history |
+| `RestoreGame(type, mode, difficulty, config, history)` | Replay encoded moves to rebuild state |
+| `HumanMove(from, to)` | Apply human move (blocked in CvC) |
+| `TriggerAiMove()` | AI chooses and applies a move (blocked in PvP) |
+| `UndoMove()` | Replay history minus last move(s) |
+| `GetAvailableMoves()` | Delegates to rules for current player |
+| `GetValidDestinations(from)` | Delegates to rules for current player |
+
+## Move encoding
+
+Every move is stored as a single integer:
+
+```
+encoded = (from + 1) * 10000 + to
+```
+
+Decode:
+
+```
+from = (encoded / 10000) - 1
+to   = encoded % 10000
+```
+
+### Examples
+
+| Game | Action | from | to | encoded |
+|------|--------|------|-----|---------|
+| Tic-Tac-Toe | Place X in center | -1 | 4 | 4 |
+| Tic-Tac-Toe | Place X in corner | -1 | 0 | 0 |
+| Draughts | Move piece 10 → 17 | 10 | 17 | 100017 |
+| Chess | Move piece 12 → 28 | 12 | 28 | 100028 |
+
+Placement games always have `from = -1`, so encoded value equals `to`.
+
+Move history is serialized to localStorage for session persistence and used by undo.
+
+## Turn flow (`ApplyMoveAsync`)
+
+After every move (human or AI):
+
+1. `ExecuteMove(board, from, to, CurrentPlayer)`
+2. Append encoded move to history
+3. `Result = CheckResult(board)`
+4. If still in progress:
+   - Determine next player (toggle X ↔ O)
+   - Check if next player has legal moves
+   - **Placement special case**: if `GetAvailableMoves` contains `-1`, also verify `GetValidDestinations(-1, nextPlayer)` is non-empty
+   - If next player has no moves → skip turn (stay on current player) and re-check result
+5. Raise `GameStateChanged`
+
+Player **X always starts**. In PvC, X is the human and O is the AI.
+
+## Game modes
+
+| Mode | Human input | AI behavior |
+|------|-------------|-------------|
+| **PvP** | Both players click | None |
+| **PvC** | Human plays X only | AI plays O after human move |
+| **CvC** | Disabled | Both sides AI; auto-scheduled loop |
+
+### CvC scheduling
+
+Managed by `HomeViewModel` + `CvcScheduler`:
+
+1. `StartNewGameAsync` schedules the first AI move after a delay (`CvcStartDelay = 600ms`)
+2. After each move, `OnGameStateChanged` schedules the next move if game is still in progress
+3. When game ends, `ScheduleCvcRestart` pauses, starts a new game, and resumes
+4. Move delay decays each cycle (`CvcDecayFactor = 0.75`, minimum `CvcMinDelay = 30ms`)
+
+`CvcScheduler.Schedule` replaces any pending scheduled move (cancel + reschedule). Do not call `Schedule` re-entrantly without understanding this behavior.
+
+### Human move guards
+
+```csharp
+// GameEngine.HumanMove
+if (Mode == GameMode.CvC) return;
+if (!GetValidDestinations(from).Contains(to)) return;
+
+// HomeViewModel.HandleHumanMoveAsync
+if (Mode == GameMode.PvC && CurrentPlayer == Player.O) return;
+```
+
+## Undo
+
+Undo rebuilds the board by replaying history:
+
+```csharp
+var history = _moveHistory.Take(_moveHistory.Count - 1).ToList();
+// PvC: if CurrentPlayer == X after undo, drop one more move (AI reply)
+await RestoreGame(..., history);
+```
+
+**Limitations:**
+
+- No capture metadata — undo = full re-init + replay
+- Works reliably for placement games
+- Complex captures (multi-jump draughts) may not restore captured pieces correctly
+- Code Breaker secret code is re-randomized on full replay (only shot history is persisted for Battleship; fleet layout is deterministic on each `InitializeBoard`)
+
+## Board configuration
+
+```csharp
+public record BoardConfiguration(int Size, int WinLength, int Depth = 1)
+{
+    public int CellCount => Size * Size * Depth;
+}
+```
+
+Built in `HomeViewModel`:
+
+```csharp
+int winLength = SelectedGame == GameType.ConnectFour ? 4 : BoardSize;
+return new BoardConfiguration(BoardSize, winLength, Is3D ? BoardSize : 1);
+```
+
+| Game | Size | WinLength | Depth |
+|------|------|-----------|-------|
+| Tic-Tac-Toe | 3–8 (user choice) | Size | 1 or Size (3D) |
+| Connect Four | 7 | 4 | 1 |
+| Gomoku | 15 | 15 | 1 |
+| Most others | 8 or 10 | Size | 1 |
+
+3D mode is Tic-Tac-Toe only.
+
+## Persistence format
+
+Game state JSON (stored under `ttt_game_state`):
+
+```json
+{
+  "GameType": 0,
+  "Mode": 2,
+  "Difficulty": 1,
+  "Size": 3,
+  "WinLength": 3,
+  "Depth": 1,
+  "History": [4, 0, 8],
+  "IsPerspective": false,
+  "RotX": 45,
+  "RotZ": -35,
+  "Spacing": -140
+}
+```
+
+`History` is the list of encoded moves. On load, `RestoreGame` replays them in order.
+
+## Events
+
+```csharp
+public event Func<Task>? GameStateChanged;
+```
+
+Handlers are async and invoked in parallel. Exceptions in one handler are logged but do not block others.
+
+`HomeViewModel.OnGameStateChanged` handles:
+
+- Fork/block/draw highlights (`ComputeSpecialHighlights`)
+- Save game state to localStorage
+- AI move evaluations (if visualization enabled)
+- Stats persistence and confetti on game end
+- CvC next-move scheduling or restart
+
+**Important:** Any exception in `OnGameStateChanged` before CvC scheduling will stop the CvC loop. Always use `GetValidDestinations` (not raw `GetAvailableMoves`) when simulating moves in highlight logic.
+
+## IGameEngine interface
+
+```csharp
+public interface IGameEngine
+{
+    Board Board { get; }
+    Player CurrentPlayer { get; }
+    GameResult Result { get; }
+    GameMode Mode { get; }
+    GameType GameType { get; }
+    Difficulty Difficulty { get; }
+    bool CanUndo { get; }
+    BoardConfiguration CurrentConfiguration { get; }
+    IReadOnlyList<int> MoveHistory { get; }
+    IGameRules Rules { get; }
+    event Func<Task>? GameStateChanged;
+
+    Task StartGame(...);
+    Task RestoreGame(...);
+    Task HumanMove(int from, int to);
+    Task TriggerAiMove();
+    Task UndoMove();
+    IReadOnlyList<int> GetValidDestinations(int from);
+    IReadOnlyList<int> GetAvailableMoves();
+}
+```

@@ -1,0 +1,159 @@
+@* Renders the game board, supporting 2D or 3D layers. *@
+@inject IJSRuntime JSRuntime
+<div class="@ContainerClass" @ref="_boardContainer" tabindex="0">
+    @for (int layer = 0; layer < Engine.Board.Depth; layer++)
+    {
+        var currentLayer = layer;
+        <div class="board-layer" style="@LayerStyle">
+            @if (Engine.Board.Depth > 1)
+            {
+                <div class="layer-label">
+                    Layer @(currentLayer + 1)
+                </div>
+            }
+            <div class="board" role="grid" aria-label="@($"Game board layer {currentLayer + 1}")"
+                 style="@BoardGridStyle">
+                @for (int row = 0; row < Engine.Board.Size; row++)
+                {
+                    @for (int col = 0; col < Engine.Board.Size; col++)
+                    {
+                        var index = currentLayer * Engine.Board.Size * Engine.Board.Size + row * Engine.Board.Size + col;
+                        var resetClass = ShowResetAnim && Engine.Board[index] == Player.None ? "cell-reset" : string.Empty;
+                        AiMoveEvaluation? aiEval = GetAiEval(index);
+                        
+                        <GameCell Index="index"
+                                  CurrentGame="Engine.GameType"
+                                  Value="Engine.Board[index]"
+                                  Piece="Engine.Board.GetPiece(index)"
+                                  Pointers="Engine.Rules.GetPointers(index)"
+                                  IsWinningCell="@IsWinning(index)"
+                                  IsHintCell="@IsHint(index)"
+                                  IsForkCell="@IsFork(index)"
+                                  IsBlockCell="@IsBlock(index)"
+                                  IsDrawCell="@IsDraw(index)"
+                                  IsSelected="@(SelectedSourceIndex == index)"
+                                  IsValidDestination="@((ValidDestinations?.Contains(index) ?? false) || (HoveredValidDestinations?.Contains(index) ?? false))"
+                                  IsClickable="@IsHumanClickable(index)"
+                                  PlayerXColor="@PlayerXColor"
+                                  PlayerOColor="@PlayerOColor"
+                                  OnCellClick="HandleCellClick"
+                                  OnHoverStart="HandleHoverStart"
+                                  OnHoverEnd="HandleHoverEnd"
+                                  AiEvaluation="aiEval"
+                                  AllAiEvaluations="AiMoveEvaluations"
+                                  VisualizationMode="VisualizationMode"
+                                  BoardSize="Engine.Board.Size"
+                                  CurrentPlayer="Engine.CurrentPlayer"
+                                  Mode="Engine.Mode"
+                                  Result="Engine.Result"
+                                  class="@resetClass" />
+                    }
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IGameEngine Engine { get; set; } = default!;
+    [Parameter] public EventCallback<int> OnHumanMove { get; set; }
+    [Parameter] public EventCallback<int> OnHoverStart { get; set; }
+    [Parameter] public EventCallback OnHoverEnd { get; set; }
+    [Parameter] public string VisualizationMode { get; set; } = "Heatmap";
+    [Parameter] public int StepIndex { get; set; }
+    [Parameter] public IReadOnlyList<AiMoveEvaluation>? AiMoveEvaluations { get; set; }
+    [Parameter] public bool ShowResetAnim { get; set; }
+    [Parameter] public bool IsPerspective { get; set; }
+    [Parameter] public int PerspectiveRotationX { get; set; } = 45;
+    [Parameter] public int PerspectiveRotationZ { get; set; } = -35;
+    [Parameter] public int PerspectiveSpacing { get; set; } = -140;
+    [Parameter] public string PlayerXColor { get; set; } = "#1976d2";
+    [Parameter] public string PlayerOColor { get; set; } = "#d32f2f";
+    [Parameter] public int? HintIndex { get; set; }
+    [Parameter] public int? SelectedSourceIndex { get; set; }
+    [Parameter] public IReadOnlyList<int>? ValidDestinations { get; set; }
+    [Parameter] public IReadOnlyList<int>? ForkCells { get; set; }
+    [Parameter] public IReadOnlyList<int>? BlockCells { get; set; }
+    [Parameter] public IReadOnlyList<int>? DrawCells { get; set; }
+    [Parameter] public IReadOnlyList<int>? HoveredValidDestinations { get; set; }
+
+    private int[]? _winLine;
+    private ElementReference _boardContainer;
+
+    private string ContainerClass
+    {
+        get
+        {
+            var cls = Engine.Board.Depth > 1 ? "board-container board-3d" : "board-container board-2d";
+            if (IsPerspective) cls += " board-3d-perspective";
+            return cls;
+        }
+    }
+
+    private string BoardGridStyle => $"grid-template-columns: repeat({Engine.Board.Size}, 1fr);";
+
+    private string LayerStyle => IsPerspective
+        ? $"--rotation-x: {PerspectiveRotationX}deg; --rotation-z: {PerspectiveRotationZ}deg; --spacing: {PerspectiveSpacing}px;"
+        : string.Empty;
+
+    private bool IsWinning(int index) => _winLine?.Contains(index) ?? false;
+    private bool IsHint(int index) => HintIndex.HasValue && HintIndex.Value == index;
+    private bool IsFork(int index) => ForkCells?.Contains(index) ?? false;
+    private bool IsBlock(int index) => BlockCells?.Contains(index) ?? false;
+    private bool IsDraw(int index) => DrawCells?.Contains(index) ?? false;
+
+    private AiMoveEvaluation? GetAiEval(int index)
+    {
+        if (AiMoveEvaluations == null) return null;
+        if (VisualizationMode == "Heatmap")
+            return AiMoveEvaluations.FirstOrDefault(e => e.Index == index);
+        if (VisualizationMode == "Step" && StepIndex >= 0 && StepIndex < AiMoveEvaluations.Count)
+        {
+            var stepEval = AiMoveEvaluations[StepIndex];
+            return stepEval.Index == index ? stepEval : null;
+        }
+        return null;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender || _needsNavInit)
+        {
+            await JSRuntime.InvokeVoidAsync("tttNavigation.init", _boardContainer, Engine.Board.Size, Engine.Board.Depth);
+            _needsNavInit = false;
+        }
+    }
+
+    private bool _needsNavInit;
+
+    protected override void OnParametersSet()
+    {
+        _winLine = Engine.Result != GameResult.InProgress
+            ? Engine.Rules.GetWinningLine(Engine.Board)
+            : null;
+        _needsNavInit = true;
+    }
+
+    private bool IsHumanClickable(int index)
+    {
+        if (Engine.Result != GameResult.InProgress) return false;
+        if (Engine.Mode == GameMode.CvC) return false;
+        if (Engine.Mode == GameMode.PvC && Engine.CurrentPlayer == Player.O) return false;
+
+        var available = Engine.GetAvailableMoves();
+        if (available.Contains(-1))
+        {
+            var destinations = Engine.GetValidDestinations(-1);
+            return destinations?.Contains(index) ?? false;
+        }
+        else // Movement
+        {
+            // Can click own piece OR valid destination
+            return available.Contains(index) || (ValidDestinations?.Contains(index) ?? false);
+        }
+    }
+
+    private void HandleCellClick(int index) => OnHumanMove.InvokeAsync(index);
+    private void HandleHoverStart(int index) => OnHoverStart.InvokeAsync(index);
+    private void HandleHoverEnd() => OnHoverEnd.InvokeAsync();
+}

@@ -1,0 +1,212 @@
+# UI & Components
+
+## Page structure
+
+The app has a single main page (`/`) wrapped in `MainLayout`:
+
+```
+MainLayout.razor
+├── Header (game type, mode, difficulty, board size, new game, undo)
+└── @Body
+    └── Home.razor
+        ├── Result banner (win/draw overlay)
+        ├── Game card
+        │   ├── Camera overlay (CvC cinematic cues)
+        │   ├── GameStatus
+        │   ├── GameBoard
+        │   ├── Hint explanation (PvC)
+        │   └── GameControls
+        └── Stats column
+            ├── StatsPanel
+            └── MoveHistory
+```
+
+Both `MainLayout` and `Home` inject the scoped `HomeViewModel`.
+
+## HomeViewModel as UI hub
+
+`HomeViewModel` owns all interactive state. Components receive values and callbacks — they do not call `GameEngine` directly (except read-only display via `Engine` parameter).
+
+### Key properties exposed to UI
+
+| Property | Used by |
+|----------|---------|
+| `Engine` | GameBoard, GameStatus, MoveHistory |
+| `Mode`, `SelectedGame`, `Difficulty` | Controls, layout |
+| `IsAiThinking` | GameStatus (thinking indicator) |
+| `HintIndex`, `HintExplanation` | GameBoard, hint panel |
+| `SelectedSourceIndex`, `ValidDestinations` | Movement game selection |
+| `HoveredIndex`, `HoveredValidDestinations` | Hover preview |
+| `ForkCells`, `BlockCells`, `DrawCells` | Strategic highlights |
+| `ShowAiVisualization`, `AiMoveEvaluations` | AI heatmap overlay |
+| `PlayerXName`, `PlayerOName`, colors | Status, history, controls |
+| `CameraOverlayClass`, `CameraCueMessage` | CvC camera overlay |
+
+### Key methods (callbacks)
+
+| Method | Trigger |
+|--------|---------|
+| `HandleHumanMoveAsync(index)` | Cell click |
+| `HandleHoverStart/End(index)` | Mouse enter/leave |
+| `StartNewGameAsync()` | New Game button |
+| `HandleUndoMoveAsync()` | Undo button |
+| `HandleModeChangedAsync(mode)` | Mode dropdown |
+| `HandleGameTypeChangedAsync(type)` | Game dropdown |
+| `HandleDifficultyChangedAsync(diff)` | Difficulty dropdown |
+| `HandleHintRequested()` | Hint button (PvC) |
+| `ToggleHelp()` | Help button |
+
+## Component reference
+
+### GameBoard.razor
+
+Renders the cell grid for 2D or 3D boards.
+
+- Receives `IGameEngine` and highlight/hover parameters
+- Computes `IsHumanClickable` — false in CvC; false in PvC when AI's turn
+- Delegates clicks to `OnHumanMove`
+- Supports perspective 3D transforms for Tic-Tac-Toe
+
+### GameCell.razor
+
+Renders a single cell. Game-specific rendering branches:
+
+| Game | Rendering |
+|------|-----------|
+| Tic-Tac-Toe | SVG X / O marks |
+| Take the Brain | Piece images from `wwwroot/images/` |
+| Draughts / Breakthrough | Checker-style circles, crown for kings |
+| Chess | Unicode piece symbols |
+| Battleship | Ship/hit/miss markers |
+| Code Breaker | Color pegs; secret cells hidden (index ≥ 110) |
+| Default | Text symbol from piece type |
+
+Also renders:
+
+- Fork/block/draw highlight indicators
+- Direction pointers (Take the Brain) via `GetPointers` bitmask
+- AI evaluation overlay (heatmap / step mode)
+
+### GameStatus.razor
+
+Shows current player, result message, AI thinking spinner, and player names/colors.
+
+### GameControls.razor
+
+Player name/color editors, hint button, AI visualization toggle, step-through controls, perspective sliders (3D).
+
+### MoveHistory.razor
+
+Decodes and lists moves from `Engine.MoveHistory`. Shows player name and cell number per move.
+
+### MainLayout.razor
+
+Header toolbar with all global controls. Subscribes to `ViewModel.StateChanged` for re-renders.
+
+### HelpDialog.razor
+
+Modal with per-game rules. Selected game persists while dialog is open.
+
+### StatsPanel.razor
+
+Loads win/loss/draw stats per mode from `IStatsService`. Refreshes via `StatsRefreshRequested` event.
+
+## Interaction models
+
+### Placement games (single click)
+
+Detected when `Engine.GetAvailableMoves()` contains `-1`:
+
+```csharp
+// HomeViewModel.HandleHumanMoveAsync
+if (availableMoves.Contains(-1))
+    await _engine.HumanMove(-1, index);
+```
+
+### Movement games (two click)
+
+1. First click on own piece → sets `SelectedSourceIndex`, populates `ValidDestinations`
+2. Second click on destination → `HumanMove(source, dest)`, clears selection
+3. Clicking another own piece re-selects
+
+### CvC
+
+All human input disabled. `CvcScheduler` drives `TriggerAiMoveWithIndicatorAsync` in a loop.
+
+## State refresh pattern
+
+```csharp
+// Home.razor
+protected override void OnInitialized()
+{
+    ViewModel.StateChanged += HandleStateChanged;
+}
+
+private void HandleStateChanged() => InvokeAsync(StateHasChanged);
+```
+
+Never call `StateHasChanged` directly from background threads — always marshal via `InvokeAsync`.
+
+## JavaScript interop
+
+| Global | File | Purpose |
+|--------|------|---------|
+| `tttSound.play(name)` | `sound.js` | Move/win/draw sounds |
+| `tttEffects.triggerConfetti()` | `effects.js` | Win celebration |
+| `tttStorage.getItem/setItem/removeItem` | `localStorage.js` | Stats persistence |
+| `localStorage.getItem/setItem` | Direct | Game state, prefs, mute, accent |
+
+Interop calls happen in ViewModel methods, deferred to `OnAfterRenderAsync(firstRender)` for initial loads.
+
+## Styling
+
+- Global styles in `wwwroot/css/`
+- Scoped CSS: `GameCell.razor.css`, `HelpDialog.razor.css`
+- CSS variables: `--accent` (user-configurable theme color)
+- Animation classes: `shake`, `ShowResetAnim`, camera overlay transitions
+
+## Adding UI for a new game
+
+1. **Dropdown** — `MainLayout.razor` game select
+2. **Help** — `HelpDialog.razor` sidebar + content
+3. **Defaults** — `HomeViewModel.HandleGameTypeChangedAsync` (board size, 3D)
+4. **Cell rendering** — `GameCell.razor` if default symbol is insufficient
+5. **Click behavior** — if not standard placement/movement, extend `HandleHumanMoveAsync`
+6. **Visibility rules** — `GameCell.razor` `IsClickable` / `IsPieceVisible` if cells should be hidden
+
+## 3D Tic-Tac-Toe
+
+When `Is3D` is enabled:
+
+- `BoardConfiguration.Depth = BoardSize` (N×N×N cube)
+- `GameBoard` renders N layers with CSS 3D transforms
+- Optional perspective mode with user-adjustable rotation and spacing
+- Cell index: `z * size² + row * size + col`
+
+Only available for Tic-Tac-Toe (`Is3DSupported`).
+
+## Result banner
+
+Shown when `Engine.Result != InProgress`. Clicking anywhere starts a new game. Includes "Play Again" button.
+
+In CvC, game end triggers automatic restart after a pause — the banner may flash briefly.
+
+## Accessibility
+
+- Cells use `aria-label` describing position and occupancy
+- `aria-disabled` on non-clickable cells
+- Camera overlay uses `aria-hidden` when inactive
+- Result banner uses `aria-live="polite"`
+
+## Component testing (bUnit)
+
+See [Testing](testing.md). Component tests mock `IGameEngine` and register services in bUnit's `Services` collection.
+
+Example pattern from `HomeTests.cs`:
+
+```csharp
+JSInterop.Mode = JSRuntimeMode.Loose;
+Services.AddSingleton(engineMock.Object);
+Services.AddScoped<HomeViewModel>();
+var cut = Render<Home>();
+```

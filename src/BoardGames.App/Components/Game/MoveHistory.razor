@@ -1,0 +1,60 @@
+@using BoardGames.App.Core.Models
+@using BoardGames.App.Core.Services.Interfaces
+
+<div class="move-history card">
+    <div class="history-header">
+        <h3 class="history-title">Move History</h3>
+        <span class="history-count">@(History?.Count ?? 0) moves</span>
+    </div>
+    <div class="history-list">
+        @if (History == null || History.Count == 0)
+        {
+            <div class="history-empty">No moves yet.</div>
+        }
+        else
+        {
+            @for (int i = 0; i < History.Count; i++)
+            {
+                var moveNumber = i + 1;
+                var encodedMove = History[i];
+                int from = (encodedMove / 10000) - 1;
+                int to = encodedMove % 10000;
+                
+                var player = (i % 2 == 0) ? Player.X : Player.O;
+                var playerName = player == Player.X ? PlayerXName : PlayerOName;
+                var playerColor = player == Player.X ? PlayerXColor : PlayerOColor;
+
+                <div class="history-item">
+                    <span class="move-number">@moveNumber.</span>
+                    <span class="player-mark" style="color: @playerColor">@(player == Player.X ? "X" : "O")</span>
+                    <span class="player-info">
+                        <span class="player-name">@playerName</span>
+                        @if (from == -1)
+                        {
+                            <span class="move-detail">Cell @(to + 1)</span>
+                        }
+                        else
+                        {
+                            <span class="move-detail">@(from + 1) → @(to + 1)</span>
+                        }
+                    </span>
+                    @if (Is3D)
+                    {
+                        var layer = (to / (BoardSize * BoardSize)) + 1;
+                        <span class="move-layer" title="Layer @layer">L@layer</span>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<int> History { get; set; } = Array.Empty<int>();
+    [Parameter] public string PlayerXName { get; set; } = "Player X";
+    [Parameter] public string PlayerOName { get; set; } = "Player O";
+    [Parameter] public string PlayerXColor { get; set; } = "#1976d2";
+    [Parameter] public string PlayerOColor { get; set; } = "#d32f2f";
+    [Parameter] public bool Is3D { get; set; }
+    [Parameter] public int BoardSize { get; set; } = 3;
+}

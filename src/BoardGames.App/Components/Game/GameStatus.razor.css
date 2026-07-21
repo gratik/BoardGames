@@ -1,0 +1,94 @@
+/* Player avatar/initials circle */
+.player-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+    letter-spacing: 0.02em;
+    -webkit-user-select: none;
+    user-select: none;
+    border: 2px solid #fff3;
+    transition: all var(--transition);
+}
+
+.player-avatar-active {
+    transform: scale(1.15);
+    box-shadow: var(--shadow-md);
+    border-color: #fff8;
+    z-index: 2;
+}
+
+/* ── GameStatus ──────────────────────────────────────────────────── */
+.status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius);
+    font-size: 1.1rem;
+    font-weight: 700;
+    min-height: 3.5rem;
+    transition: all var(--transition);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--text-primary);
+}
+
+.status-icon { 
+    font-size: 1.25rem; 
+    line-height: 1; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.status-text {
+    flex: 1;
+    text-align: center;
+}
+
+.status-win {
+    border-color: var(--accent);
+    background: var(--cell-hover);
+    animation: status-pop 300ms cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+.status-win.status-x { color: var(--cell-x); border-color: var(--cell-x); }
+.status-win.status-o { color: var(--cell-o); border-color: var(--cell-o); }
+.status-draw { color: var(--text-secondary); }
+
+@keyframes status-pop {
+    from { transform: scale(0.9); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+}
+
+.thinking-dots {
+    display: inline-flex;
+    gap: 2px;
+    margin-left: 2px;
+}
+
+.thinking-dots span {
+    width: 4px;
+    height: 4px;
+    background: currentColor;
+    border-radius: 50%;
+    display: inline-block;
+    animation: bounce 1.4s infinite ease-in-out both;
+}
+
+.thinking-dots span:nth-child(1) { animation-delay: -0.32s; }
+.thinking-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes bounce {
+    0%, 80%, 100% { transform: scale(0); }
+    40% { transform: scale(1); }
+}

@@ -1,0 +1,96 @@
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Moq;
+using BoardGames.App.Components.Pages;
+using BoardGames.App.Core.Interfaces;
+using BoardGames.App.Core.Models;
+using BoardGames.App.Core.Services;
+using BoardGames.App.Core.Services.Interfaces;
+using BoardGames.App.ViewModels;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Xunit;
+
+namespace BoardGames.Tests.Components;
+
+public class HomeTests : BunitContext
+{
+    private Func<Task>? _capturedHandler;
+    private GameResult _engineResult = GameResult.InProgress;
+
+    private (Mock<IGameEngine> engine, Mock<IStatsService> stats) SetupServices(
+        Player currentPlayer = Player.X,
+        GameMode mode = GameMode.PvP)
+    {
+        _engineResult = GameResult.InProgress;
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var board = new Board();
+        var engineMock = new Mock<IGameEngine>();
+        engineMock.Setup(e => e.Board).Returns(board);
+        engineMock.Setup(e => e.Result).Returns(() => _engineResult);
+        engineMock.Setup(e => e.CurrentPlayer).Returns(currentPlayer);
+        engineMock.Setup(e => e.Mode).Returns(mode);
+        engineMock.Setup(e => e.Difficulty).Returns(Difficulty.Medium);
+        engineMock.Setup(e => e.CurrentConfiguration).Returns(BoardConfiguration.Default);
+        engineMock.Setup(e => e.Rules).Returns(new TicTacToeRules());
+        engineMock.Setup(e => e.GetAvailableMoves()).Returns(new[] { -1 });
+        engineMock.Setup(e => e.GetValidDestinations(-1)).Returns(board.GetAvailableMoves());
+        engineMock.SetupAdd(e => e.GameStateChanged += It.IsAny<Func<Task>>())
+            .Callback<Func<Task>>(h => _capturedHandler = h);
+        engineMock.SetupRemove(e => e.GameStateChanged -= It.IsAny<Func<Task>>());
+
+        var statsMock = new Mock<IStatsService>();
+        statsMock.Setup(s => s.GetStatsAsync(It.IsAny<GameMode>())).ReturnsAsync(GameStats.Empty);
+        statsMock.Setup(s => s.ResetAllAsync()).Returns(Task.CompletedTask);
+        statsMock.Setup(s => s.IncrementWinAsync(It.IsAny<GameMode>())).Returns(Task.CompletedTask);
+        statsMock.Setup(s => s.IncrementLossAsync(It.IsAny<GameMode>())).Returns(Task.CompletedTask);
+        statsMock.Setup(s => s.IncrementDrawAsync(It.IsAny<GameMode>())).Returns(Task.CompletedTask);
+
+        var aiPlayerMock = new Mock<IAiPlayer>();
+        aiPlayerMock.Setup(a => a.ChooseMove(It.IsAny<Board>(), It.IsAny<Player>(), It.IsAny<Difficulty>(), It.IsAny<IGameRules>()))
+            .Returns(0);
+        aiPlayerMock.Setup(a => a.GetMoveEvaluations(It.IsAny<Board>(), It.IsAny<Player>(), It.IsAny<Difficulty>(), It.IsAny<IGameRules>()))
+            .Returns(new List<AiMoveEvaluation>());
+
+        Services.AddSingleton(engineMock.Object);
+        Services.AddSingleton(statsMock.Object);
+        Services.AddSingleton(aiPlayerMock.Object);
+        Services.AddSingleton(Mock.Of<ILogger<Home>>());
+        Services.AddSingleton(Mock.Of<ILogger<HomeViewModel>>());
+        Services.AddSingleton(Mock.Of<ILogger<CvcScheduler>>());
+        Services.AddSingleton(Mock.Of<ILogger<CameraOverlayManager>>());
+        
+        Services.AddScoped<HomeViewModel>();
+
+        return (engineMock, statsMock);
+    }
+
+    private Task InvokeCapturedHandlerAsync() =>
+        _capturedHandler?.Invoke() ?? Task.CompletedTask;
+
+    [Fact]
+    public void OnInitialized_CallsStartGame_WithDefaultTypeModeAndDifficulty()
+    {
+        var (engine, _) = SetupServices();
+
+        Render<Home>();
+
+        engine.Verify(e => e.StartGame(GameType.TicTacToe, GameMode.PvP, Difficulty.Medium,
+            It.Is<BoardConfiguration>(c => c.Size == 3 && c.WinLength == 3)), Times.Once);
+    }
+
+    [Fact]
+    public void HandleHumanMove_CallsEngineHumanMove()
+    {
+        var (engine, _) = SetupServices();
+        var cut = Render<Home>();
+
+        cut.FindAll("button.cell")[4].Click();
+
+        engine.Verify(e => e.HumanMove(-1, 4), Times.Once);
+    }
+}

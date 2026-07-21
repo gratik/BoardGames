@@ -1,0 +1,276 @@
+/* Button polish and accessibility */
+.btn, button, input[type="button"], input[type="submit"] {
+    border-radius: var(--radius-sm, 0.5rem);
+    transition: box-shadow var(--transition, 0.18s cubic-bezier(0.4,0,0.2,1)), background var(--transition, 0.18s cubic-bezier(0.4,0,0.2,1)), color var(--transition, 0.18s cubic-bezier(0.4,0,0.2,1));
+    box-shadow: 0 1px 2px 0 #0001;
+    outline: none;
+    border: none;
+    background: var(--accent, #1976d2);
+    color: #fff;
+    font-weight: 600;
+    padding: 0.6em 1.3em;
+    cursor: pointer;
+    position: relative;
+    min-width: 44px;
+    min-height: 44px;
+}
+.btn:hover, button:hover, input[type="button"]:hover, input[type="submit"]:hover {
+    background: var(--accent-hover, #1565c0);
+    box-shadow: 0 2px 8px 0 #1976d244;
+}
+.btn:focus-visible, button:focus-visible, input[type="button"]:focus-visible, input[type="submit"]:focus-visible {
+    box-shadow: var(--focus-ring, 0 0 0 3px #1976d288);
+}
+
+select {
+    border-radius: var(--radius-sm, 0.5rem);
+    border: 1px solid var(--border, #d0d0d8);
+    background: var(--surface, #fff);
+    color: var(--text-primary, #1a1a2e);
+    font-size: 0.95rem;
+    padding: 0.45em 0.8em;
+    cursor: pointer;
+    outline: none;
+    min-height: 38px;
+    transition: border-color 0.15s;
+}
+select option {
+    background: var(--surface);
+    color: var(--text-primary);
+}
+select:focus-visible {
+    border-color: var(--accent, #1976d2);
+    box-shadow: var(--focus-ring, 0 0 0 3px #1976d288);
+}
+
+@media (max-width: 600px) {
+    .btn, button, input[type="button"], input[type="submit"] {
+        min-width: 48px;
+        min-height: 48px;
+        font-size: 1.1em;
+    }
+}
+/* ── GameControls ────────────────────────────────────────────────── */
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.controls-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.controls-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.config-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    margin-bottom: 0;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.controls-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+}
+
+.action-group {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-lg {
+    padding: 0.75rem 2rem;
+    font-size: 1rem;
+    flex: 1;
+    min-width: 160px;
+}
+
+/* ── Customization & AI ─────────────────────────────────────────── */
+.controls-secondary {
+    margin-top: 0.5rem;
+}
+
+.customization-details {
+    background: var(--surface-alt);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 1rem;
+}
+
+.customization-details summary {
+    padding: 0.5rem 0;
+    color: var(--text-primary);
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+}
+
+.customization-details summary:focus-visible {
+    color: var(--accent);
+}
+
+.customization-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--border);
+}
+
+.player-customization {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+.player-config {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.player-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+}
+
+.player-inputs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.name-input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    padding: 0.35rem 0.6rem;
+    font-size: 0.9rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.name-input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.color-input {
+    width: 2.2rem;
+    height: 2.2rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: none;
+    cursor: pointer;
+}
+
+.ai-visuals {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--border);
+}
+
+.visual-settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+
+.step-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    background: var(--surface);
+    padding: 2px 4px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+}
+
+.btn-xs {
+    padding: 0.2rem 0.4rem;
+    min-width: 30px;
+    min-height: 30px;
+    font-size: 0.75rem;
+}
+
+.step-indicator {
+    font-size: 0.8rem;
+    font-weight: 700;
+    min-width: 2.5rem;
+    text-align: center;
+}
+
+/* ── Perspective Settings ───────────────────────────────────────── */
+.perspective-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--border);
+}
+
+.settings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+}
+
+.slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.slider-group label {
+    font-size: 0.8rem;
+    color: var(--text-primary);
+}
+
+.slider-group input[type="range"] {
+    width: 100%;
+    cursor: pointer;
+}
+

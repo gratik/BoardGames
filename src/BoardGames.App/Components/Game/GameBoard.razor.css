@@ -1,0 +1,84 @@
+/* ── GameBoard ───────────────────────────────────────────────────── */
+.board-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.board-3d {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.board-layer {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.layer-label {
+    text-align: center;
+    margin-bottom: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.board {
+    display: grid;
+    gap: 0.6rem;
+    width: 550px; /* Base width to prevent collapse when empty */
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.board-3d .board {
+    width: 300px;
+    max-width: 100%;
+}
+
+/* ── 3D Perspective View ─────────────────────────────────────────── */
+.board-3d-perspective {
+    flex-direction: column !important;
+    perspective: 1500px;
+    padding: 3rem 0;
+    gap: 0 !important;
+}
+
+.board-3d-perspective .board-layer {
+    transform: rotateX(var(--rotation-x, 45deg)) rotateZ(var(--rotation-z, -35deg));
+    transform-style: preserve-3d;
+    margin-top: var(--spacing, -140px);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), margin 0.4s ease;
+    filter: drop-shadow(0 20px 30px rgba(0,0,0,0.2));
+}
+
+.board-3d-perspective .board-layer:first-child {
+    margin-top: 0;
+}
+
+.board-3d-perspective .board-layer:hover {
+    transform: rotateX(var(--rotation-x, 45deg)) rotateZ(var(--rotation-z, -35deg)) translateZ(30px);
+    z-index: 50;
+    filter: drop-shadow(0 30px 40px rgba(0,0,0,0.3));
+}
+
+.board-3d-perspective .layer-label {
+    background: var(--surface);
+    padding: 2px 8px;
+    border-radius: 4px;
+    box-shadow: var(--shadow-sm);
+    display: inline-block;
+    width: fit-content;
+    margin: 0 auto 0.5rem;
+}
+
+/* Adjust cell marks for perspective if needed */
+.board-3d-perspective .cell-mark {
+    transform: translateZ(10px);
+}
