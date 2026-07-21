@@ -3,7 +3,7 @@
 ## Solution layout
 
 ```
-TicTakToe.Blazor/
+BoardGames/
 ├── BoardGames.slnx              # Solution file
 ├── docs/                        # Developer documentation (this folder)
 ├── src/

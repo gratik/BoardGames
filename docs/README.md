@@ -5,7 +5,7 @@ A multi-game board game platform built with **.NET 10** and **Blazor Server**. T
 ## Quick start
 
 ```bash
-# From TicTakToe.Blazor/
+# From BoardGames/ (repository root)
 dotnet build BoardGames.slnx
 dotnet run --project src/BoardGames.App
 ```
