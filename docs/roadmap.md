@@ -25,7 +25,7 @@ Priority order, highest first. Tick items off as they land.
 - [x] **Chess rules gaps** — pick the promotion piece (queen, rook, bishop or knight) from buttons under the board; draws by stalemate, threefold repetition, the 50-move rule and insufficient material, with the reason shown in the status bar (`IPositionHistoryRules`, `IGameEngine.ResultReason`).
 - [x] **Line endings** — `.gitattributes` now has `* text=auto` (LF in the repository, native endings on checkout) and marks images as binary; the vendored libraries stay `-text` so their SRI hashes keep matching. The repository was already LF throughout, so nothing needed renormalising.
 - [x] **Game registry** — `GameCatalog.All` holds one `GameDescriptor` per game (name, rules class, board size, layers, win length, side names). The header, help sidebar, board set-up, "play as" labels and DI registration all read it, and each game's rules page is its own `Components/Help/{GameType}Help.razor`. Adding a game no longer touches the view model, `MainLayout`, `HelpDialog` or `Program.cs`.
-- [ ] **Rules-provided actions** — rules offer their own buttons (Roll, Pass, Random fleet…) instead of special cases in the view model.
+- [x] **Rules-provided actions** — rules implement `IGameActions` to offer buttons (Go's Pass, Backgammon's Roll dice, Battleship's Random fleet); the view model shows whatever the rules offer (`Actions`, `PerformActionAsync`) and an action can also be triggered by clicking a board cell (Backgammon's dice). Dice and fleets are randomised by the rules, so the recorded move replays and syncs online exactly.
 
 ## 4. Engine
 

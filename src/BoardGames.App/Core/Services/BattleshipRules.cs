@@ -19,7 +19,7 @@ namespace BoardGames.App.Core.Services;
 ///   target grid, owned by the shooter.</item>
 /// </list>
 /// </summary>
-public sealed class BattleshipRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation
+public sealed class BattleshipRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions
 {
     public GameType Type => GameType.Battleship;
 
@@ -397,4 +397,12 @@ public sealed class BattleshipRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         bool rotated = before.GetPiece(to) == ship && IsShip(ship);
         return IsShip(ship) ? $"{ship} at {square}{(rotated ? " (turned)" : "")}" : square;
     }
+
+    // ── Actions ─────────────────────────────────────────────────────
+
+    /// <summary>While placing, the whole fleet can be placed (or re-placed) at random.</summary>
+    public IReadOnlyList<GameAction> GetActions(Board board, Player player) =>
+        IsValidBoard(board) && PlacingPlayer(board) == player
+            ? [new GameAction("Random fleet", RandomFleetBase + _random.Next(1, MaxSeed), LayerStart(player))]
+            : [];
 }

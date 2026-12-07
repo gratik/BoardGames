@@ -22,7 +22,7 @@ namespace BoardGames.App.Core.Services;
 /// undo and online games reproduce the same rolls. Each checker move then uses one die; while dice
 /// remain, the opponent has no legal move, so the engine keeps the turn with the mover.
 /// </summary>
-public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation
+public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions
 {
     public GameType Type => GameType.Backgammon;
 
@@ -413,5 +413,15 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         var enemyBar = BarOf(Opponent(mover));
         bool hit = after.GetCount(enemyBar) > before.GetCount(enemyBar);
         return $"{Point(from)}/{Point(to)}{(hit ? "*" : "")}";
+    }
+
+    // ── Actions ─────────────────────────────────────────────────────
+
+    /// <summary>Rolling is a button (or a click on the dice); the numbers are rolled here and recorded with the move.</summary>
+    public IReadOnlyList<GameAction> GetActions(Board board, Player player)
+    {
+        if (!IsValidBoard(board) || player == Player.None || !MustRoll(board, player)) return [];
+        int d1 = _random.Next(1, 7), d2 = _random.Next(1, 7);
+        return [new GameAction("🎲 Roll dice", RollFrom + d1 * 10 + d2, DiceCell, Primary: true, Cell: DiceCell)];
     }
 }

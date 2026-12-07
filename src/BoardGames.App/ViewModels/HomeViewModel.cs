@@ -327,10 +327,10 @@ public sealed class HomeViewModel : IDisposable
 
         var availableMoves = _engine.GetAvailableMoves();
 
-        // Backgammon: clicking the dice rolls them (the roll must be recorded with its numbers).
-        if (_engine.GameType == GameType.Backgammon && index == BackgammonRules.DiceCell)
+        // Some actions can also be triggered from the board (clicking Backgammon's dice rolls them).
+        if (Actions.FirstOrDefault(a => a.Cell == index) is { } cellAction)
         {
-            await RollDiceAsync();
+            await PerformActionAsync(cellAction);
             return;
         }
 
@@ -479,45 +479,24 @@ public sealed class HomeViewModel : IDisposable
             ? (_engine.Rules as BoardGames.App.Core.Interfaces.IPhaseDescriber)?.DescribePhase(_engine.Board, _engine.CurrentPlayer)
             : null;
 
-    /// <summary>True while the human may place a whole random Battleship fleet.</summary>
-    public bool CanRandomizeFleet =>
+    /// <summary>
+    /// Buttons the rules offer the human right now (Pass, Roll dice, Random fleet…), from
+    /// <see cref="BoardGames.App.Core.Interfaces.IGameActions"/>. Empty while the computer is to move.
+    /// </summary>
+    public IReadOnlyList<GameAction> Actions =>
         Mode != GameMode.CvC && !IsAiTurn && !InputLocked && _engine.Result == GameResult.InProgress
-        && _engine.GameType == GameType.Battleship
-        && _engine.GetValidDestinations(BattleshipRules.RandomFleetBase).Count > 0;
+        && _engine.Rules is BoardGames.App.Core.Interfaces.IGameActions provider
+            ? provider.GetActions(_engine.Board, _engine.CurrentPlayer)
+            : [];
 
-    /// <summary>True when the human should roll the dice (Backgammon).</summary>
-    public bool CanRoll =>
-        Mode != GameMode.CvC && !IsAiTurn && !InputLocked && _engine.Result == GameResult.InProgress
-        && _engine.GameType == GameType.Backgammon
-        && _engine.GetValidDestinations(BackgammonRules.RollFrom + 11).Count > 0;
-
-    /// <summary>Rolls two dice here and records them as the move, so replays and online games see the same roll.</summary>
-    public async Task RollDiceAsync()
+    /// <summary>Plays an action's move, if it is still legal (the button may be from an older render).</summary>
+    public async Task PerformActionAsync(GameAction action)
     {
-        if (!CanRoll) return;
-        int d1 = Random.Shared.Next(1, 7), d2 = Random.Shared.Next(1, 7);
-        await PlayMoveAsync(BackgammonRules.RollFrom + d1 * 10 + d2, BackgammonRules.DiceCell);
-        await _js.InvokeVoidAsync("tttSound.play", "move");
-    }
-
-    /// <summary>True when the human may pass (Go).</summary>
-    public bool CanPass =>
-        Mode != GameMode.CvC && !IsAiTurn && !InputLocked && _engine.Result == GameResult.InProgress
-        && _engine.GameType == GameType.Go
-        && _engine.GetValidDestinations(GoRules.PassFrom).Count > 0;
-
-    public async Task PassAsync()
-    {
-        if (!CanPass) return;
-        await PlayMoveAsync(GoRules.PassFrom, 0);
-    }
-
-    /// <summary>Places (or re-rolls) the current player's whole fleet at random.</summary>
-    public async Task RandomizeFleetAsync()
-    {
-        if (!CanRandomizeFleet) return;
-        int seed = Random.Shared.Next(1, 99_999);
-        await PlayMoveAsync(BattleshipRules.RandomFleetBase + seed, BattleshipRules.LayerStart(_engine.CurrentPlayer));
+        if (Mode == GameMode.CvC || IsAiTurn || InputLocked || _engine.Result != GameResult.InProgress) return;
+        if (!_engine.GetValidDestinations(action.From).Contains(action.To)) return;
+        SelectedSourceIndex = null;
+        ValidDestinations = null;
+        await PlayMoveAsync(action.From, action.To);
         await _js.InvokeVoidAsync("tttSound.play", "move");
     }
 
@@ -958,7 +937,9 @@ public sealed class HomeViewModel : IDisposable
 
             var state = JsonSerializer.Deserialize<GameState>(json);
             if (state == null || state.History == null) return;
-            if (state.GameType == GameType.Battleship && state.Depth != 2) return; // pre two-grid save
+            // A save from before the game's board gained layers (e.g. Battleship's two oceans) can't be replayed.
+            var game = GameCatalog.Get(state.GameType);
+            if (game.Depth > 1 && state.Depth != game.Depth) return;
 
             SelectedGame = state.GameType;
             Mode = state.Mode;

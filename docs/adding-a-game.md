@@ -134,6 +134,18 @@ public sealed class YourGameRules : IGameRules
 | `GetWinningLine` | Highlight cells on win (optional) |
 | `GetPointers` | Direction arrows on cells (Take the Brain only) |
 
+### Optional interfaces
+
+Implement these on the rules class only when the game needs them; the engine and UI pick them up automatically.
+
+| Interface | Use it for | Example |
+|-----------|-----------|---------|
+| `IAiMoveProvider` | A game-specific computer player instead of the generic strategies | Go, Backgammon, Mancala |
+| `IPhaseDescriber` | A hint under the board telling the human what to do next | Battleship placement, Code Breaker |
+| `IGameActions` | Buttons for moves that aren't board clicks | Pass, Roll dice, Random fleet |
+| `IMoveNotation` | Your own Move History notation | Chess algebraic, Go points |
+| `IPositionHistoryRules` | Results that depend on earlier positions | Chess repetition and 50-move draws |
+
 ### Board API
 
 ```csharp
@@ -194,6 +206,17 @@ Create `Components/Help/{GameType}Help.razor` (for example `YourGameHelp.razor`)
 ### 3D board and pieces
 
 Add a board style in `wwwroot/js/board3d/boards.js` and a piece builder in `pieces.js`. Movement games also go in `MOVEMENT_GAMES` in `boardRenderer.js`. See [3D rendering](3d-rendering.md#adding-a-game).
+
+### Action buttons (optional)
+
+If your game has moves that aren't a click on a piece or square (passing, rolling dice, a random set-up), implement `IGameActions` on the rules class:
+
+```csharp
+public IReadOnlyList<GameAction> GetActions(Board board, Player player) =>
+    CanPass(board, player) ? [new GameAction("Pass", PassFrom, 0)] : [];
+```
+
+Each `GameAction` is a button in the bar under the board (`Primary: true` for the main call to action) and plays the move (`From`, `To`) when pressed. Give it a `Cell` to make clicking that board cell trigger it too. Decide anything random (dice, seeds) inside `GetActions` and encode it in the move, so replays, undo and online play see the same result. The view model needs no changes.
 
 ### Move notation (optional)
 

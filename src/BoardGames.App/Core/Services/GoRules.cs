@@ -19,7 +19,7 @@ namespace BoardGames.App.Core.Services;
 /// State in <see cref="Board.GetCount"/>: the ko point has count 1; cell 0's count also carries the
 /// number of consecutive passes in its hundreds (so 100/200 = one/two passes).
 /// </summary>
-public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation
+public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions
 {
     public GameType Type => GameType.Go;
 
@@ -340,4 +340,9 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
         int captured = before.Cells.Count(c => c == them) - after.Cells.Count(c => c == them);
         return captured > 0 ? $"{point} (×{captured})" : point;
     }
+
+    // ── Actions ─────────────────────────────────────────────────────
+
+    public IReadOnlyList<GameAction> GetActions(Board board, Player player) =>
+        GetValidDestinations(board, PassFrom, player).Count > 0 ? [new GameAction("Pass", PassFrom, 0)] : [];
 }

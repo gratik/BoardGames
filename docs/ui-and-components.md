@@ -102,6 +102,10 @@ Player name/color editors, hint button, AI visualization toggle, step-through co
 
 Lists moves from `Engine.MoveHistory` with the player who made each (`Engine.MoveMovers`) and its notation (`Engine.MoveNotations`, e.g. "Nf3", "D5", "13/8"). The component doesn't decode moves itself; the engine records the notation as each move is played (see [Move notation](game-engine-and-moves.md#move-notation)).
 
+### Action bar
+
+The bar under the board (`.phase-hint` in `Home.razor`) shows the rules' phase hint (`IPhaseDescriber`) and one button per `GameAction` the rules offer (`IGameActions`), read from `HomeViewModel.Actions` while a human is to move. Pressing one calls `PerformActionAsync`, which re-checks the move is still legal and plays it. Clicking a board cell that matches an action's `Cell` does the same (Backgammon's dice). Current actions: Go "Pass", Backgammon "🎲 Roll dice", Battleship "Random fleet".
+
 ### Chess promotion picker
 
 When a human moves a pawn to the last rank, `HomeViewModel.HandleHumanMoveAsync` sees the under-promotion destinations (`to + ChessRules.PromotionStride`) and sets `PendingPromotion` instead of moving. `Home.razor` then shows "Promote the pawn to: Queen / Rook / Bishop / Knight / Cancel" in the phase-hint bar; `PromoteAsync(piece)` plays the move with `ChessRules.PromotionMove`.

@@ -89,21 +89,13 @@
                     <button class="btn btn-sm btn-ghost" @onclick="ViewModel.CancelPromotion">Cancel</button>
                 </div>
             }
-            else if (ViewModel.PhaseHint is not null || ViewModel.CanPass || ViewModel.CanRoll)
+            else if (ViewModel.Actions is var actions && (ViewModel.PhaseHint is not null || actions.Count > 0))
             {
                 <div class="phase-hint" role="status" aria-live="polite">
                     <span>@ViewModel.PhaseHint</span>
-                    @if (ViewModel.CanRandomizeFleet)
+                    @foreach (var action in actions)
                     {
-                        <button class="btn btn-sm btn-outline" @onclick="ViewModel.RandomizeFleetAsync">Random fleet</button>
-                    }
-                    @if (ViewModel.CanPass)
-                    {
-                        <button class="btn btn-sm btn-outline" @onclick="ViewModel.PassAsync">Pass</button>
-                    }
-                    @if (ViewModel.CanRoll)
-                    {
-                        <button class="btn btn-sm btn-primary" @onclick="ViewModel.RollDiceAsync">🎲 Roll dice</button>
+                        <button class="btn btn-sm @(action.Primary ? "btn-primary" : "btn-outline")" @onclick="() => ViewModel.PerformActionAsync(action)">@action.Label</button>
                     }
                 </div>
             }

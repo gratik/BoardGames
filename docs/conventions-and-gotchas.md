@@ -99,7 +99,7 @@ Moves are stored as `(from + 1) * 10000 + to`.
 
 - Two oceans on a **10×10×2** board (`Depth = 2`): layer 0 (indices 0–99) is X's fleet, layer 1 (100–199) is O's. `HomeViewModel.BoardConfig` forces depth 2; old single-grid saves are discarded on load
 - Phases are derived from the board: X places a fleet, then O, then battle (X fires first). Placement and shots both use the placement sentinel `-1`
-- A whole random fleet is one move with `from = BattleshipRules.RandomFleetBase + seed`; the seed lives in the move history, so undo/restore replays the same layout
+- A whole random fleet is one move with `from = BattleshipRules.RandomFleetBase + seed`; the seed lives in the move history, so undo/restore replays the same layout. `BattleshipRules.GetActions` offers it as the "Random fleet" button while the player is placing
 - Hits/misses are marked on the **target** grid and owned by the shooter
 - Fog of war is applied by `PieceVisibility`: in PvC you always see your own fleet; in PvP a fleet shows only on its owner's turn
 - The computer (`IAiMoveProvider`) only uses its own hits and misses — never the hidden fleet
@@ -152,7 +152,7 @@ Moves are stored as `(from + 1) * 10000 + to`.
 ### Go (`GoRules`)
 
 - 9×9, X = black (first), O = white with 6.5 komi; area scoring (stones + territory), so no draws
-- Passing is a move: `from = GoRules.PassFrom` (200000), `to = 0`. The view model's `CanPass`/`PassAsync` drive the Pass button. Move History labels it "Pass"
+- Passing is a move: `from = GoRules.PassFrom` (200000), `to = 0`. `GoRules.GetActions` (`IGameActions`) offers the Pass button. Move History labels it "Pass"
 - State in counts: the ko point has count 1, and cell 0's count carries consecutive passes ×100. `SetState` clears and rewrites both on every move
 - The computer runs flat Monte-Carlo playouts (eyes are never filled), plus tactical priors for captures, atari rescues and self-atari, because random playouts alone undervalue them
 - `BoardSceneState.Territory` is filled once the game is over, so the board can show each side's area
