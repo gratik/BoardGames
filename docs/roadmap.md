@@ -35,11 +35,41 @@ Priority order, highest first. Tick items off as they land.
 - [x] **Pieces and materials** — bevelled, textured Backgammon checkers; slate-and-shell Go stones; glass-bead Mancala seeds; lacquered board finishes with reflections and better shadows on higher graphics settings. *Done: marbled, grooved checkers; lens-shaped slate/shell stones for Go and Gomoku; fresnel glass seeds; a new **High quality (reflections)** graphics switch (`GraphicsSettings.HighQuality`) for mirror-lacquered boards and contact-hardening shadows.*
 - [x] **Start screen and transitions** — a home screen of game cards (preview, one-line description) and a fade or camera fly-in when switching games. *Done: `GameLobby` start screen (shown when no game is in progress, and from the logo or "View all games"), with a Continue badge on an unfinished game; new boards fade in while the camera swoops down to its home view (`flyIn`).*
 
-## 5. Engine
+## 5. Next round (in order)
+
+Loose ends from the visual polish:
+
+- [ ] **Game-specific status icon** — the turn icon is always ✖️/⭕; show each game's own piece (knight, stone, checker…).
+- [ ] **Replays show trays and the last move** — capture trays and the last-move highlight follow the replay position instead of going blank.
+- [ ] **Results card clears the header** — it sits below the header however tall the header is (it wraps on narrow windows).
+- [ ] **Go stones in player colours (optional)** — a setting to use your player colours instead of slate and shell.
+- [ ] **Board previews on the start screen** — small snapshots of each game's 3D board on its card instead of an icon.
+
+Gameplay and features:
+
+- [ ] **Interactive tutorials** — a short guided first game per game, step by step, as well as the rules page.
+- [ ] **Puzzles** — set positions with a goal ("mate in 2", "take the Brain in 3"); the AI checks the answer.
+- [ ] **Per-game stats and achievements** — your record per game (not only per mode), streaks, and badges.
+- [ ] **Online play: reconnect, spectators, reactions** — rejoin a room after a dropped connection, watch a room, and send quick emoji reactions.
+- [ ] **Ambient sound** — a quiet soundscape matched to each backdrop, with its own mute.
+
+Accessibility:
+
+- [ ] **Keyboard and screen-reader play on the 3D board** — arrow-key cursor over the board and spoken moves ("Knight to f3, takes pawn").
+- [ ] **Colour-blind palettes and reduced motion** — safe player-colour presets, and the new animations respect "reduce motion".
+
+Code health:
+
+- [ ] **Split the big files** — break up `boardRenderer.js` (trays, markers, camera, quality) and `HomeViewModel.cs` (lobby, replay, online).
+- [ ] **Remove dead files** — e.g. the unused `wwwroot/css/app.css`.
+- [ ] **3D smoke test** — a browser test that loads every game and fails on console errors.
+- [ ] **Automatic graphics quality** — detect slow devices and turn effects down.
+
+## 6. Engine
 
 - [ ] **More than two players** — `Player` is X/O throughout (turns, stats, AI, hidden info). Supporting 3–6 sides would unlock Chinese Checkers for up to six, and games like Ludo.
 
-## 6. New games (suggested order)
+## 7. New games (suggested order)
 
 | # | Game | Why this order |
 |---|------|----------------|
