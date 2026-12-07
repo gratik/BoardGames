@@ -20,7 +20,7 @@ GameBoard.razor ──(JSON BoardSceneState, every render if changed)──► b
 | `wwwroot/js/board3d/boards.js` | Per-game board geometry and the cell index → world position map. |
 | `wwwroot/js/board3d/pieces.js` | Procedural piece meshes (lathed chess set, checkers, discs, stones, pegs, ships, Take the Brain figurines). Templates are cached and cloned. |
 | `wwwroot/js/board3d/backdrops.js` | Per-game background picture (panorama + perspective floor painted on a canvas), contact shadow, light tint and ambient particles. |
-| `wwwroot/js/board3d/materials.js` | Material cache plus canvas-drawn textures (wood grain, felt, Go grid, ocean, labels). |
+| `wwwroot/js/board3d/materials.js` | Material cache plus canvas-drawn textures (wood grain, felt, Go grid, ocean, labels) and special finishes: `marbled` resin, `slate`, `shell`, fresnel `glass`. |
 | `wwwroot/js/board3d/tween.js` | Tiny tween runner ticked from the render loop. |
 
 No binary assets are needed: every texture, background and model is generated in code. (The Take the Brain photos in `wwwroot/images/` are only used by the DOM fallback.)
@@ -97,7 +97,13 @@ They face the camera so both players can see the characters. The board uses the 
 
 ## Mancala
 
-A carved wooden board: the top is a wood plane with the pit openings cut out (alpha-tested, so it never hides the far row's labels), with lathed bowls beneath. Each pit's stones are one cached template per seed count (`seeds` in `pieces.js`). Count labels sit on the rim. A move swaps the changed piles and pops them in a ripple around the board in sowing order (`sowMancala`).
+A carved wooden board: the top is a wood plane with the pit openings cut out (alpha-tested, so it never hides the far row's labels), with lathed bowls beneath. Each pit's stones are one cached template per seed count (`seeds` in `pieces.js`); each stone is coloured glass (`mats.glass`: clear in the middle, denser and brighter at the edges through fresnel opacity and emission). Count labels sit on the rim. A move swaps the changed piles and pops them in a ripple around the board in sowing order (`sowMancala`).
+
+## Piece finishes
+
+- **Backgammon checkers** are lathed with a bevelled rim and two face grooves, in marbled resin (`mats.marbled`) of the player's colour. A stack is clones of one checker, each turned so the marbling differs.
+- **Go and Gomoku stones** are biconvex lenses (`lensProfile`): slate for the first player (black) and clam shell for the second (white), whatever the player colours. Hex keeps lens stones in the player colours.
+- **Mancala seeds** are glass beads (see Mancala).
 
 ## Battleship and Code Breaker extras
 
@@ -141,4 +147,6 @@ In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer 
 ## Graphics settings and replays
 
 - `BoardSceneState.Graphics` carries the user's switches. Backgrounds off disposes the backdrop and makes the canvas transparent. Shadows toggle `shadowEnabled` on the sun. Effects off skips particles. Animations off finishes every tween immediately.
+- **High quality** (off by default) is `syncQuality()`: shadows switch from PCF to contact-hardening (soft) shadows, and the playing surface is lacquered. Board meshes that are flat, wide and level with the cells get a cloned material with a glossier finish and a blurred `MirrorTexture` that reflects the pieces (`renderListPredicate` picks meshes with `metadata.pieceRoot`). Vertical boards (Connect Four) and the capture trays are skipped. Turning it off (or a rebuild) restores the original materials (`clearReflections`).
+- Gotcha: `StandardMaterial.clone()` copies textures, and a copy of a canvas (`DynamicTexture`) is never ready, so the mesh silently stops drawing. The lacquer clone shares the original textures instead.
 - During a replay `GameBoard` renders `ReplayBoard` instead of the live board and accepts no input. Because the renderer diffs snapshots, stepping through a replay animates the moves.

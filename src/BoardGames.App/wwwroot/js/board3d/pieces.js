@@ -72,7 +72,8 @@ export class PieceFactory {
             case 'Draughts': return this.checker(owner, piece === 'King');
             case 'TicTacToe': return piece === 'Mark' ? this.tttMark(owner) : null;
             case 'Othello': return this.othelloDisc(owner);
-            case 'Gomoku': case 'Hex': case 'Go': return this.stone(owner);
+            case 'Gomoku': case 'Go': return this.goStone(owner);
+            case 'Hex': return this.stone(owner);
             case 'ConnectFour': return this.connectDisc(owner);
             case 'TakeTheBrain': return this.brainPiece(piece, owner);
             case 'Battleship': return this.battleship(piece, owner, variant);
@@ -298,14 +299,28 @@ export class PieceFactory {
         return root;
     }
 
+    /** A biconvex (lens-shaped) stone profile sitting on the surface. */
+    lensProfile(radius = 0.43, half = 0.18) {
+        const pts = [];
+        for (let k = 0; k <= 16; k++) {
+            const t = -Math.PI / 2 + (k / 16) * Math.PI;
+            pts.push([radius * Math.pow(Math.max(0, Math.cos(t)), 0.55), half + half * Math.sin(t)]);
+        }
+        return pts;
+    }
+
     stone(owner) {
-        const B = this.B;
         const mat = this.mats.plastic(this.ownerHex(owner), { gloss: 0.95 });
         const root = this.root(`stone-${owner}`);
-        const s = B.MeshBuilder.CreateSphere('stone', { diameter: 0.86, segments: 32 }, this.scene);
-        s.scaling.y = 0.42;
-        s.position.y = 0.18;
-        s.material = mat; s.parent = root;
+        this.lathe('stone', this.lensProfile(), mat, root, 40);
+        return root;
+    }
+
+    /** Go and Gomoku: traditional slate (first player, black) and shell (second player, white) stones. */
+    goStone(owner) {
+        const root = this.root(`go-stone-${owner}`);
+        const s = this.lathe('stone', this.lensProfile(), owner === 1 ? this.mats.slate() : this.mats.shell(), root, 40);
+        s.rotation.y = owner * 1.3; // vary where the grain falls
         return root;
     }
 
@@ -584,24 +599,28 @@ export class PieceFactory {
         const count = parseInt(n, 10) || 0;
         if (!count) return null;
         const hex = this.ownerHex(owner);
-        const face = this.mats.plastic(hex, { gloss: 0.75 });
-        const rim = this.mats.plastic(mixHex(hex, '#000000', 0.3), { gloss: 0.6 });
+        const face = this.mats.marbled(hex, owner * 17);
         const root = this.root(`bg-${owner}-${variant}`);
+        // One bevelled, grooved checker; the stack is clones of it.
+        const thick = (h) => {
+            const t = h / 2;
+            return [[0, -t], [0.39, -t], [0.42, -t + 0.025], [0.42, t - 0.025], [0.39, t], [0.33, t], [0.32, t - 0.014], [0.3, t - 0.014],
+                [0.29, t], [0.17, t], [0.16, t - 0.01], [0.14, t - 0.01], [0.13, t], [0, t]];
+        };
+        const proto = this.lathe('checker', thick(kind === 'off' ? 0.06 : 0.14), face, null, 40);
+        proto.setEnabled(false);
         for (let i = 0; i < count; i++) {
             let x = 0, y, z;
             if (kind === 'off') { y = 0.03 + i * 0.065; z = -parseInt(dir, 10) * 0.05 * (i % 2); }
             else if (kind === 'bar') { y = 0.08 + i * 0.15; z = 0; }
             else { const row = i % 5, layer = Math.floor(i / 5); y = 0.08 + layer * 0.15; z = parseInt(dir, 10) * (0.45 + row * 0.86); }
-            const h = kind === 'off' ? 0.06 : 0.14;
-            const disc = B.MeshBuilder.CreateCylinder('checker', { diameter: 0.84, height: h, tessellation: 32 }, this.scene);
+            const disc = proto.clone('checker');
+            disc.setEnabled(true);
             disc.position.set(x, y, z);
-            disc.material = face; disc.parent = root;
-            if (kind !== 'off') {
-                const ring = B.MeshBuilder.CreateTorus('checker-ring', { diameter: 0.58, thickness: 0.04, tessellation: 28 }, this.scene);
-                ring.position.set(x, y + h / 2, z);
-                ring.material = rim; ring.parent = root;
-            }
+            disc.rotation.y = i * 0.9; // so the marbling differs from checker to checker
+            disc.parent = root;
         }
+        proto.dispose();
         return root;
     }
 
@@ -760,11 +779,11 @@ export class PieceFactory {
             const layer = Math.floor(i / perLayer), j = i % perLayer;
             const r = 0.34 * Math.sqrt((j + 0.5) / perLayer) * (1 - layer * 0.12);
             const a = j * 2.39996 + layer * 0.9;
-            const stone = B.MeshBuilder.CreateSphere('stone', { diameter: 0.17, segments: 10 }, this.scene);
+            const stone = B.MeshBuilder.CreateSphere('stone', { diameter: 0.17, segments: 12 }, this.scene);
             stone.scaling.set(1, 0.72, 0.9 + ((i * 37) % 10) / 50);
             stone.rotation.y = (i * 1.7) % Math.PI;
             stone.position.set(Math.cos(a) * r, 0.065 + layer * 0.095, Math.sin(a) * r * (store ? 2.4 : 1));
-            stone.material = this.mats.plastic(palette[(i * 7) % palette.length], { gloss: 0.95, emissive: 0.06 });
+            stone.material = this.mats.glass(palette[(i * 7) % palette.length]);
             stone.parent = root;
         }
         return root;

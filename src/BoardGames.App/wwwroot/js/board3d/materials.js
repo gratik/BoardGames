@@ -140,6 +140,60 @@ export class MaterialLibrary {
         });
     }
 
+    /** Polished, marbled resin in the given colour (backgammon checkers). */
+    marbled(hex, seed) {
+        const c = normaliseHex(hex);
+        const light = mixHex(c, '#ffffff', 0.38), dark = mixHex(c, '#000000', 0.35);
+        return this.canvas(`marble:${c}:${seed}`, 256, 256, (ctx, w) => {
+            drawWoodGrain(ctx, w, c, light, seed, 40);
+            ctx.globalCompositeOperation = 'multiply';
+            drawWoodGrain(ctx, w, '#ffffff', dark, seed + 7, 30);
+            ctx.globalCompositeOperation = 'source-over';
+        }, { gloss: 0.85 });
+    }
+
+    /** Matte black slate with faint specks (Go stones). */
+    slate() {
+        return this.canvas('slate', 256, 256, (ctx, w) => drawNoise(ctx, w, '#1b1c1f', '#6b7280', 5, 5000, 0.18), { gloss: 0.28 });
+    }
+
+    /** Clam-shell white: cream with soft wavy growth bands (Go stones). */
+    shell() {
+        return this.canvas('shell', 256, 256, (ctx, w) => {
+            ctx.fillStyle = '#f5f0e6';
+            ctx.fillRect(0, 0, w, w);
+            for (let y = 0; y < w; y += 3 + (y % 7)) {
+                ctx.strokeStyle = '#d9cdb8';
+                ctx.globalAlpha = 0.18 + ((y * 13) % 10) / 40;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                for (let x = 0; x <= w; x += 8) {
+                    const yy = y + Math.sin(x / 19 + y) * 1.5;
+                    if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+                }
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+        }, { gloss: 0.7 });
+    }
+
+    /** Coloured glass: clear in the middle, denser and brighter at the edges. */
+    glass(hex) {
+        const c = normaliseHex(hex);
+        return this.get(`glass:${c}`, () => {
+            const B = this.B;
+            const m = new B.StandardMaterial(`glass-${c}`, this.scene);
+            const col = this.color3(c);
+            m.diffuseColor = col.scale(0.75);
+            m.specularColor = new B.Color3(1, 1, 1);
+            m.specularPower = 220;
+            m.emissiveColor = col.scale(0.22);
+            m.opacityFresnelParameters = new B.FresnelParameters({ leftColor: B.Color3.White(), rightColor: new B.Color3(0.55, 0.55, 0.55), power: 2, bias: 0.1 });
+            m.emissiveFresnelParameters = new B.FresnelParameters({ leftColor: col.scale(0.7).add(new B.Color3(0.15, 0.15, 0.15)), rightColor: col.scale(0.15), power: 3, bias: 0 });
+            return m;
+        });
+    }
+
     wood(name, base, grain, seed, gloss = 0.25) {
         return this.canvas(`wood:${name}`, 512, 512, (ctx, w) => drawWoodGrain(ctx, w, base, grain, seed), { gloss });
     }

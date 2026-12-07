@@ -14,7 +14,7 @@ Priority order, highest first. Tick items off as they land.
 
 - [x] **Per-game sound effects** — synthesised in `sound.js` (no audio files) and triggered by the 3D board as pieces land, so the computer's moves have sound too.
 - [x] **Self-host Babylon.js** — served from `wwwroot/lib` (same integrity hashes), with the pinned CDN copy as a fallback.
-- [x] **Graphics settings** — Backgrounds / Shadows / Particles & effects / Animations, under *Appearance*; saved per browser.
+- [x] **Graphics settings** — Backgrounds / Shadows / Particles & effects / Animations (and later High quality), under *Appearance*; saved per browser.
 - [x] **Replay viewer** — step, play back or click any move in Move History; new moves return to live play. Move History now shows who really moved (extra turns, setup phases).
 - [x] **Online two-player** — *Online* mode: create a room, share the 5-letter code, play from two browsers (rematch with New Game).
 
@@ -32,7 +32,7 @@ Priority order, highest first. Tick items off as they land.
 - [x] **Board takes centre stage** — the camera fits each board (wide boards like Backgammon, Mancala and Battleship are framed properly), a taller canvas that fills its area edge to edge with a soft vignette, and a compact statistics panel that shows only the current mode. Fixed along the way: the camera kept the previous game's distance after switching games (Babylon `setTarget` recomputed it), and a resize mid-flight left boards cropped.
 - [x] **Restyle the UI around the scene** — a darker translucent header with a logo and a visual game picker, a richer status bar (turn glow, move count, captured pieces), a game-over results card (winner, reason, length; Rematch / Replay), and one consistent type scale and palette for light and dark themes. *Done: the header is a dark blurred bar in both themes with a logo and `GamePicker` (icons and taglines from `GameCatalog`); `GameStatus` has glowing player plates, a move count and captured pieces (`CaptureTally`, for games with `ShowsCaptures`); a results card replaces the old banner; `--font-display` and a `--fs-*` type scale; the camera cue only shows when it has something to say.*
 - [x] **Moves feel better** — pieces lift and arc between squares, land with a small bounce and dust, captured pieces fly to a tray beside the board, the last move's squares stay highlighted, and legal moves show as soft glowing dots. *Done: `animateMove` lifts, carries, leans and sets pieces down with a squash and dust; capture games get trays (`BoardSceneState.Captured`, `CapturedPieces`); `BoardSceneState.LastMove` drives amber last-move tiles or rings; legal-move dots have halos.*
-- [ ] **Pieces and materials** — bevelled, textured Backgammon checkers; slate-and-shell Go stones; glass-bead Mancala seeds; lacquered board finishes with reflections and better shadows on higher graphics settings.
+- [x] **Pieces and materials** — bevelled, textured Backgammon checkers; slate-and-shell Go stones; glass-bead Mancala seeds; lacquered board finishes with reflections and better shadows on higher graphics settings. *Done: marbled, grooved checkers; lens-shaped slate/shell stones for Go and Gomoku; fresnel glass seeds; a new **High quality (reflections)** graphics switch (`GraphicsSettings.HighQuality`) for mirror-lacquered boards and contact-hardening shadows.*
 - [ ] **Start screen and transitions** — a home screen of game cards (preview, one-line description) and a fade or camera fly-in when switching games.
 
 ## 5. Engine
