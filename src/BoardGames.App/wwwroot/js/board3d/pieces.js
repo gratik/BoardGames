@@ -78,6 +78,7 @@ export class PieceFactory {
             case 'Battleship': return this.battleship(piece, owner, variant);
             case 'CodeBreaker': return this.codePeg(piece);
             case 'Mancala': return this.seeds(variant);
+            case 'NineMensMorris': return this.morrisMan(owner);
             default: return this.fallback(owner);
         }
     }
@@ -567,6 +568,22 @@ export class PieceFactory {
         head.scaling.y = 0.72;
         head.position.y = 0.24;
         head.material = mat; head.parent = root;
+        return root;
+    }
+
+    // Nine Men's Morris --------------------------------------------------------
+
+    /** A turned wooden man: a domed disc in the player's colour with a lighter top ring. */
+    morrisMan(owner) {
+        const B = this.B;
+        const hex = this.ownerHex(owner);
+        const mat = this.mats.plastic(hex, { gloss: 0.7 });
+        const root = this.root(`morris-${owner}`);
+        this.lathe('man', [[0, 0], [0.33, 0], [0.35, 0.03], [0.35, 0.1], [0.3, 0.16], [0.2, 0.2], [0.08, 0.22], [0, 0.22]], mat, root);
+        const ring = B.MeshBuilder.CreateTorus('man-ring', { diameter: 0.4, thickness: 0.03, tessellation: 32 }, this.scene);
+        ring.position.y = 0.18;
+        ring.material = this.mats.plastic(mixHex(hex, '#ffffff', 0.35), { gloss: 0.8 });
+        ring.parent = root;
         return root;
     }
 

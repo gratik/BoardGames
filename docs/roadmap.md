@@ -23,7 +23,7 @@ Priority order, highest first. Tick items off as they land.
 | # | Game | Why this order |
 |---|------|----------------|
 | 1 | ~~**Mancala (Kalah)**~~ ✅ done | Plays unlike anything we have, tiny rule set, great in 3D. |
-| 2 | **Nine Men's Morris** | Small and quick; placement-then-movement phases reuse both engine paths. |
+| 2 | ~~**Nine Men's Morris**~~ ✅ done | Small and quick; placement-then-movement phases reuse both engine paths. |
 | 3 | **Hex** | Placement only, no draws, minimax works as-is; first hexagonal board layout. |
 | 4 | **Dots and Boxes** | Very simple rules; fits the chalkboard/neon look. |
 | 5 | **Hnefatafl** | Asymmetric movement game; reuses the movement-game plumbing. |

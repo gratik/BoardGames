@@ -13,5 +13,6 @@ public enum GameType
     Breakthrough,
     Battleship,
     CodeBreaker,
-    Mancala
+    Mancala,
+    NineMensMorris
 }

@@ -43,13 +43,13 @@ public class MainLayoutTests : BunitContext
     }
 
     [Fact]
-    public void Renders_GameTypeSelect_WithElevenGames()
+    public void Renders_GameTypeSelect_WithEveryGame()
     {
         SetupServices();
         var cut = Render<MainLayout>();
 
         var options = cut.FindAll(".header-game-controls select:first-child option");
-        Assert.Equal(11, options.Count);
+        Assert.Equal(Enum.GetValues<GameType>().Length, options.Count);
     }
 
     [Fact]

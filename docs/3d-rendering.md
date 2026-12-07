@@ -64,6 +64,7 @@ Each game has a themed background behind the board, drawn once per game switch b
 | Tic-Tac-Toe | Synthwave sunset over a neon grid |
 | Code Breaker | Spy HQ with monitors and floating data particles |
 | Mancala | Savanna sunset with acacia trees over a woven mat |
+| Nine Men's Morris | Medieval tavern with lanterns and barrels |
 
 The picture is a screen-space `Layer`, cover-fitted through the texture's UV scale and offset (not `Layer.scale`, which shrinks the quad). It shifts slightly as you orbit for a bit of parallax. To add one, write a panorama painter and an `ENVIRONMENTS` entry (floor pattern, horizon, light tint).
 

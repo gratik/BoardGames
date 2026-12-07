@@ -343,6 +343,36 @@ function paintSavanna(ctx) {
     }
 }
 
+function paintTavern(ctx) {
+    const r = rng(53);
+    // Plastered stone wall with timber framing
+    drawNoise(ctx, PANO_W, '#5b4a3a', '#2a1f16', 59, 40000, 0.25);
+    vgrad(ctx, 0, HORIZON, [[0, 'rgba(20,12,6,0.6)'], [1, 'rgba(20,12,6,0)']]);
+    ctx.fillStyle = '#2b1a0d';
+    ctx.fillRect(0, 120, PANO_W, 26);
+    ctx.fillRect(0, HORIZON - 40, PANO_W, 30);
+    for (let x = 60; x < PANO_W; x += 300) {
+        ctx.fillRect(x, 0, 28, HORIZON);
+        ctx.save(); ctx.translate(x + 14, 146); ctx.rotate(0.6); ctx.fillRect(0, 0, 18, 190); ctx.restore();
+    }
+    // Lanterns with warm glow
+    for (let x = 210; x < PANO_W; x += 300) {
+        glowDot(ctx, x, 250, 150, 'rgba(255, 170, 70, 0.35)');
+        ctx.fillStyle = '#1a120c'; ctx.fillRect(x - 2, 146, 4, 70);
+        ctx.fillStyle = '#ffcf7a'; ctx.fillRect(x - 16, 216, 32, 44);
+        ctx.strokeStyle = '#1a120c'; ctx.lineWidth = 4; ctx.strokeRect(x - 16, 216, 32, 44);
+    }
+    // Barrels along the wall
+    for (let x = 120; x < PANO_W; x += 190 + r() * 120) {
+        const y = HORIZON - 40;
+        ctx.fillStyle = '#5a3418';
+        ctx.beginPath(); ctx.ellipse(x, y - 60, 52, 70, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#2a1a0e'; ctx.lineWidth = 7;
+        for (const dy of [-110, -60, -10]) { ctx.beginPath(); ctx.ellipse(x, y + dy, 50, 10, 0, 0, Math.PI); ctx.stroke(); }
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#2e1d10'], [1, '#120a04']]);
+}
+
 // ── Floor painters (tiled) ───────────────────────────────────────────
 
 const FLOORS = {
@@ -446,6 +476,7 @@ const ENVIRONMENTS = {
     Gomoku: { pano: paintTeaRoom, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 0, fog: '#b9ad87', sun: '#fff6e6', hemi: '#fff7ea', ground: '#6b5d3a', extras: 'petals' },
     ConnectFour: { pano: paintPlayroom, floor: 'planks', nearTiles: 1.3, horizon: 0.46, panoX: 300, fog: '#c9a77e', sun: '#ffffff', hemi: '#eaf4ff', ground: '#a07a50' },
     TicTacToe: { pano: paintSynthwave, floor: 'neonGrid', nearTiles: 3.5, horizon: 0.42, panoX: 180, fog: '#3b0a5c', sun: '#ffd1f2', hemi: '#c9b6ff', ground: '#1a0533' },
+    NineMensMorris: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 120, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Mancala: { pano: paintSavanna, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#c47a45', sun: '#ffd9a8', hemi: '#ffe1c4', ground: '#5a2a18' },
     CodeBreaker: { pano: paintSpyHQ, floor: 'diamondPlate', nearTiles: 3, horizon: 0.38, panoX: 0, fog: '#061016', sun: '#d8fff4', hemi: '#bff5e6', ground: '#08141a', extras: 'data' },
 };

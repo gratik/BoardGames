@@ -47,6 +47,10 @@
                             <li class="@(SelectedGame == GameType.Mancala ? "active" : "")" @onclick="() => SelectGame(GameType.Mancala)">
                                 <span>Mancala</span>
                             </li>
+                            <li class="@(SelectedGame == GameType.NineMensMorris ? "active" : "")" @onclick="() => SelectGame(GameType.NineMensMorris)">
+                                <span>Nine Men's Morris</span>
+                            </li>
+                            <!--HELP-LIST-->
                         </ul>
                     </aside>
                     <main class="help-main">
@@ -323,6 +327,36 @@
                                     <li>⚫ <strong>Black Peg:</strong> One of your colors is the correct color AND in the correct position.</li>
                                     <li>⚪ <strong>White Peg:</strong> One of your colors is the correct color but in the WRONG position.</li>
                                     <li>The order of the feedback pegs does not correspond to the order of your guess.</li>
+                                </ul>
+                            </section>
+                        }
+                        else if (SelectedGame == GameType.NineMensMorris)
+                        {
+                            <section>
+                                <h4>Nine Men's Morris</h4>
+                                <p>A strategy game played since Roman times: line up three men to form a <strong>mill</strong> and capture your opponent's men.</p>
+
+                                <h5>1. Placing</h5>
+                                <ul>
+                                    <li>Each player has 9 men. Take turns placing one on any empty point.</li>
+                                </ul>
+
+                                <h5>2. Moving</h5>
+                                <ul>
+                                    <li>Once all men are placed, take turns sliding a man along a line to an adjacent empty point.</li>
+                                    <li><strong>Flying:</strong> a player down to 3 men may move a man to <em>any</em> empty point.</li>
+                                </ul>
+
+                                <h5>Mills</h5>
+                                <ul>
+                                    <li>Three of your men in a straight line along a board line is a mill.</li>
+                                    <li>Each time you form a mill, remove one of your opponent's men. Men in a mill are safe unless all of them are in mills.</li>
+                                </ul>
+
+                                <h5>Winning</h5>
+                                <ul>
+                                    <li>Reduce your opponent to 2 men, or leave them with no legal move.</li>
+                                    <li>50 moves each without a capture is a draw.</li>
                                 </ul>
                             </section>
                         }

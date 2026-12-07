@@ -11,7 +11,7 @@ import { buildBoard } from './boards.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 
-const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain']);
+const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris']);
 const LINE_GAMES = new Set(['TicTacToe', 'ConnectFour', 'Gomoku']);
 const GHOST_GAMES = new Set(['TicTacToe', 'Gomoku', 'ConnectFour', 'Othello']);
 
@@ -819,6 +819,24 @@ class BoardRenderer {
         }
 
         this.ghostPreview(state);
+
+        // Nine Men's Morris: stack the men each side still has in hand beside the board,
+        // and mark legal placements / removals.
+        if (game === 'NineMensMorris' && this.board.hand) {
+            for (const [owner, cell, side] of [[1, 1, 'X'], [2, 2, 'O']]) {
+                const inHand = 9 - (state.counts[cell] ?? 0);
+                for (let k = 0; k < inHand; k++) {
+                    const man = this.factory.create(game, 'Pawn', owner, '');
+                    if (!man) continue;
+                    man.position.copyFrom(this.board.hand[side]);
+                    man.position.z += (k - 4) * 0.78; // one row of up to nine along the board's side
+                    man.getChildMeshes().forEach(m => { m.isPickable = false; });
+                    man.parent = this.markerRoot;
+                    this.markers.push({ mesh: man, pulse: false });
+                }
+            }
+            for (const i of state.clickable) if (has(i) && !this.pieces.has(i)) this.dot(i, COLOURS.valid, 0.2, 0.5);
+        }
 
         // Mancala: ring the pits you may sow from, and label every pit with its seed count.
         if (game === 'Mancala') {

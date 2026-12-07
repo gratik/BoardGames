@@ -27,6 +27,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'ConnectFour': return buildConnectFour(B, scene, mats, state);
         case 'CodeBreaker': return buildCodeBreaker(B, scene, mats, state);
         case 'Mancala': return buildMancala(B, scene, mats, state);
+        case 'NineMensMorris': return buildMorris(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -531,5 +532,64 @@ function buildMancala(B, scene, mats, state) {
     }
 
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.82 }, markerLift: PIT_DEPTH - 0.01 };
+}
+
+// ── Nine Men's Morris: oak board with inlaid lines ────────────────────
+
+export const MORRIS_POINTS = [0, 3, 6, 8, 10, 12, 16, 17, 18, 21, 22, 23, 25, 26, 27, 30, 31, 32, 36, 38, 40, 42, 45, 48];
+
+function buildMorris(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 7.8, res = 110;
+    const frame = mats.wood('morris-frame', '#5a3418', '#2c170a', 113, 0.4);
+
+    const slab = B.MeshBuilder.CreateBox('morris-slab', { width: W, height: 0.3, depth: W }, scene);
+    slab.position.y = -0.15;
+    slab.material = frame; slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+
+    const top = B.MeshBuilder.CreateGround('morris-top', { width: W, height: W }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('morris-top', W * res, W * res, (ctx, w) => {
+        drawWoodGrain(ctx, w, '#b07a43', '#6e4520', 117, 150);
+        const at = v => (v + W / 2) * res;          // board units → pixels (v in -3.9 … 3.9)
+        ctx.strokeStyle = 'rgba(35, 18, 6, 0.95)';
+        ctx.lineWidth = res * 0.07;
+        ctx.lineCap = 'round';
+        for (const half of [3, 2, 1]) ctx.strokeRect(at(-half), at(-half), half * 2 * res, half * 2 * res);
+        for (const [x1, y1, x2, y2] of [[0, -3, 0, -1], [0, 1, 0, 3], [-3, 0, -1, 0], [1, 0, 3, 0]]) {
+            ctx.beginPath(); ctx.moveTo(at(x1), at(y1)); ctx.lineTo(at(x2), at(y2)); ctx.stroke();
+        }
+        // brass inlays at every point
+        for (const p of MORRIS_POINTS) {
+            const x = at((p % 7) - 3), y = at(Math.floor(p / 7) - 3);
+            const g = ctx.createRadialGradient(x - 4, y - 4, 2, x, y, res * 0.16);
+            g.addColorStop(0, '#fff1b8'); g.addColorStop(0.5, '#d4a640'); g.addColorStop(1, '#7a5612');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(x, y, res * 0.15, 0, Math.PI * 2); ctx.fill();
+        }
+    }, { gloss: 0.45 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (const p of MORRIS_POINTS) {
+        const col = p % 7, row = Math.floor(p / 7);
+        const pos = new B.Vector3(col - 3, 0, 3 - row);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: 0.9, height: 0.1, depth: 0.9 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false;
+        pick.metadata = { cell: p };
+        pick.parent = root;
+        cells.set(p, { pos, pick });
+    }
+
+    // Where each side keeps the men still to be placed (beside the board, X left, O right).
+    const hand = { X: new B.Vector3(-W / 2 - 0.8, -0.3, 0), O: new B.Vector3(W / 2 + 0.8, -0.3, 0) };
+    // Invisible extents so the camera framing includes the men waiting beside the board.
+    for (const at of [hand.X, hand.O]) {
+        const extent = B.MeshBuilder.CreateBox('hand-extent', { width: 0.8, height: 0.3, depth: 7.2 }, scene);
+        extent.position.copyFrom(at);
+        extent.isVisible = false; extent.isPickable = false; extent.parent = root;
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.78 }, markerLift: 0.012, hand };
 }
 

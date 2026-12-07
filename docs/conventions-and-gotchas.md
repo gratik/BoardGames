@@ -119,6 +119,14 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - When either row empties, the move that emptied it banks every remaining seed into its owner's store, so `CheckResult` only has to compare stores
 - The computer (`IAiMoveProvider`) searches on a plain `int[14]` copy with extra-turn-aware alpha-beta (Hard, depth 9)
 
+### Nine Men's Morris (`NineMensMorrisRules`)
+
+- The 24 points are cells of a 7×7 grid (`NineMensMorrisRules.Points`); the 16 mills are listed explicitly
+- Spare cells hold state: cell 1/2 = men placed by X/O, cell 4 = "must remove" marker (owner), cell 5 = moves since the last capture (100 → draw)
+- One game mixes move models: placing and removing use the `-1` sentinel; sliding/flying use real sources. `GetAvailableMoves` switches per turn, and the view model handles both
+- Forming a mill sets the marker so the opponent has no moves and the mover keeps the turn to remove a man (same trick as Mancala's extra turn)
+- A player who can't move on their turn loses, so `CheckResult` needs `playerToMove`
+
 ### Chess special moves
 
 - Per-square counts on the board record castling and en passant state: 0 = unmoved, 1 = has moved, 2 = a pawn that just advanced two squares. The 2s reset to 1 at the start of every move, so en passant is only possible on the next turn
