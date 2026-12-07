@@ -35,13 +35,16 @@
 
     private string StatusText => Engine.Result switch
     {
-        GameResult.XWins => $"{PlayerXName} wins! 🎉",
-        GameResult.OWins => $"{PlayerOName} wins! 🎉",
-        GameResult.Draw  => "It's a draw!",
+        GameResult.XWins => $"{PlayerXName} wins!{Because} 🎉",
+        GameResult.OWins => $"{PlayerOName} wins!{Because} 🎉",
+        GameResult.Draw  => Engine.ResultReason is { } reason ? $"Draw — {reason.ToLowerInvariant()}" : "It's a draw!",
         _ => IsAiThinking
                 ? $"{(Engine.CurrentPlayer == Player.X ? PlayerXName : PlayerOName)} is thinking…"
                 : $"{PlayerLabel(Engine.CurrentPlayer)}'s turn"
     };
+
+    /// <summary>" (checkmate)" when the rules gave a reason for the win.</summary>
+    private string Because => Engine.ResultReason is { } reason ? $" ({reason.ToLowerInvariant()})" : "";
 
     private string StatusIcon => Engine.Result switch
     {

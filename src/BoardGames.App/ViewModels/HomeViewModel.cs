@@ -250,6 +250,7 @@ public sealed class HomeViewModel : IDisposable
         
         HintIndex = null;
         SelectedSourceIndex = null;
+        PendingPromotion = null;
         ValidDestinations = null;
         HintExplanation = null;
         AiMoveEvaluations = null;
@@ -295,6 +296,27 @@ public sealed class HomeViewModel : IDisposable
         NotifyStateChanged();
     }
 
+    /// <summary>A chess pawn move to the last rank waiting for the player to pick a piece.</summary>
+    public (int From, int To)? PendingPromotion { get; private set; }
+
+    public async Task PromoteAsync(PieceType piece)
+    {
+        if (PendingPromotion is not { } move) return;
+        PendingPromotion = null;
+        await PlayMoveAsync(move.From, ChessRules.PromotionMove(move.To, piece));
+        NotifyStateChanged();
+    }
+
+    public void CancelPromotion()
+    {
+        PendingPromotion = null;
+        NotifyStateChanged();
+    }
+
+    /// <summary>Destinations that are real cells (chess under-promotions are encoded beyond the board).</summary>
+    private IReadOnlyList<int> OnBoard(IReadOnlyList<int> destinations) =>
+        destinations.Where(d => d < _engine.Board.CellCount).ToList();
+
     public async Task HandleHumanMoveAsync(int index)
     {
         if (_engine.Result != GameResult.InProgress || Mode == GameMode.CvC) return;
@@ -327,7 +349,7 @@ public sealed class HomeViewModel : IDisposable
                 if (availableMoves.Contains(index))
                 {
                     SelectedSourceIndex = index;
-                    ValidDestinations = _engine.GetValidDestinations(index);
+                    ValidDestinations = OnBoard(_engine.GetValidDestinations(index));
                     NotifyStateChanged();
                     return;
                 }
@@ -335,6 +357,15 @@ public sealed class HomeViewModel : IDisposable
             else
             {
                 var destinations = _engine.GetValidDestinations(SelectedSourceIndex.Value);
+                // Chess: a pawn reaching the last rank offers under-promotions; ask which piece first.
+                if (_engine.GameType == GameType.Chess && destinations.Contains(index + ChessRules.PromotionStride))
+                {
+                    PendingPromotion = (SelectedSourceIndex.Value, index);
+                    SelectedSourceIndex = null;
+                    ValidDestinations = null;
+                    NotifyStateChanged();
+                    return;
+                }
                 if (destinations.Contains(index))
                 {
                     await PlayMoveAsync(SelectedSourceIndex.Value, index);
@@ -347,7 +378,7 @@ public sealed class HomeViewModel : IDisposable
                     if (availableMoves.Contains(index))
                     {
                         SelectedSourceIndex = index;
-                        ValidDestinations = _engine.GetValidDestinations(index);
+                        ValidDestinations = OnBoard(_engine.GetValidDestinations(index));
                     }
                     else
                     {
@@ -377,7 +408,7 @@ public sealed class HomeViewModel : IDisposable
         {
              if (availableMoves.Contains(index))
              {
-                 HoveredValidDestinations = _engine.GetValidDestinations(index);
+                 HoveredValidDestinations = OnBoard(_engine.GetValidDestinations(index));
              }
              else
              {
@@ -649,7 +680,7 @@ public sealed class HomeViewModel : IDisposable
             return;
 
         var move = _aiPlayer.ChooseMove(_engine.Board.Clone(), _engine.CurrentPlayer, Difficulty, _engine.Rules);
-        HintIndex = move % 10000;
+        HintIndex = move % 10000 % _engine.Board.CellCount;
         HintExplanation = Difficulty switch
         {
             Difficulty.Hard => "This move is optimal according to AI analysis.",
@@ -763,6 +794,7 @@ public sealed class HomeViewModel : IDisposable
         _resultPersisted = room.Engine.Result != GameResult.InProgress;
         HintIndex = null;
         SelectedSourceIndex = null;
+        PendingPromotion = null;
         ValidDestinations = null;
         SyncOnlineNames();
         NotifyStateChanged();
@@ -834,6 +866,7 @@ public sealed class HomeViewModel : IDisposable
         ReplayToMove = toMove;
         HintIndex = null;
         SelectedSourceIndex = null;
+        PendingPromotion = null;
         ValidDestinations = null;
         HoveredValidDestinations = null;
         NotifyStateChanged();

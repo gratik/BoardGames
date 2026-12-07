@@ -17,6 +17,9 @@ public interface IGameEngine
     /// <summary>The result of the game (or <see cref="GameResult.InProgress"/>).</summary>
     GameResult Result { get; }
 
+    /// <summary>Why the game ended, when the rules say (e.g. "Checkmate", "Threefold repetition"); otherwise null.</summary>
+    string? ResultReason { get; }
+
     /// <summary>The active game mode.</summary>
     GameMode Mode { get; }
 

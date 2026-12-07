@@ -78,7 +78,18 @@
                        ReplayToMove="ViewModel.ReplayToMove"
                        PlayerSide="ViewModel.ViewerSide"
                        InputLocked="ViewModel.InputLocked" />
-            @if (ViewModel.PhaseHint is not null || ViewModel.CanPass || ViewModel.CanRoll)
+            @if (ViewModel.PendingPromotion is not null)
+            {
+                <div class="phase-hint" role="dialog" aria-label="Choose the promotion piece">
+                    <span>Promote the pawn to:</span>
+                    @foreach (var piece in BoardGames.App.Core.Services.ChessRules.PromotionPieces)
+                    {
+                        <button class="btn btn-sm @(piece == PieceType.Queen ? "btn-primary" : "btn-outline")" @onclick="() => ViewModel.PromoteAsync(piece)">@piece</button>
+                    }
+                    <button class="btn btn-sm btn-ghost" @onclick="ViewModel.CancelPromotion">Cancel</button>
+                </div>
+            }
+            else if (ViewModel.PhaseHint is not null || ViewModel.CanPass || ViewModel.CanRoll)
             {
                 <div class="phase-hint" role="status" aria-live="polite">
                     <span>@ViewModel.PhaseHint</span>

@@ -102,6 +102,10 @@ Player name/color editors, hint button, AI visualization toggle, step-through co
 
 Lists moves from `Engine.MoveHistory` with the player who made each (`Engine.MoveMovers`) and its notation (`Engine.MoveNotations`, e.g. "Nf3", "D5", "13/8"). The component doesn't decode moves itself; the engine records the notation as each move is played (see [Move notation](game-engine-and-moves.md#move-notation)).
 
+### Chess promotion picker
+
+When a human moves a pawn to the last rank, `HomeViewModel.HandleHumanMoveAsync` sees the under-promotion destinations (`to + ChessRules.PromotionStride`) and sets `PendingPromotion` instead of moving. `Home.razor` then shows "Promote the pawn to: Queen / Rook / Bishop / Knight / Cancel" in the phase-hint bar; `PromoteAsync(piece)` plays the move with `ChessRules.PromotionMove`.
+
 ### MainLayout.razor
 
 Header toolbar with all global controls. Subscribes to `ViewModel.StateChanged` for re-renders.

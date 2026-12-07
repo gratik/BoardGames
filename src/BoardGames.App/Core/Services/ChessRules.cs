@@ -10,10 +10,25 @@ namespace BoardGames.App.Core.Services;
 /// Chess, including castling and en passant. Per-square state uses <see cref="Board.GetCount"/>:
 /// 0 = never moved, 1 = has moved, 2 = a pawn that has just advanced two squares
 /// (capturable en passant on the very next move only).
+///
+/// Promotion: a pawn reaching the last rank may become any of <see cref="PromotionPieces"/>.
+/// The choice is encoded in the destination as <c>square + PromotionStride × choice</c>; a plain
+/// square promotes to a queen. Draws by stalemate, threefold repetition, the 50-move rule and
+/// insufficient material are reported through <see cref="IPositionHistoryRules"/>.
 /// </summary>
-public sealed class ChessRules : IGameRules, IMoveNotation
+public sealed class ChessRules : IGameRules, IMoveNotation, IPositionHistoryRules
 {
     public GameType Type => GameType.Chess;
+
+    /// <summary>Promotion choices, in encoding order (0 = queen, the default).</summary>
+    public static readonly PieceType[] PromotionPieces = [PieceType.Queen, PieceType.Rook, PieceType.Bishop, PieceType.Knight];
+
+    /// <summary>Added to a destination square once per step through <see cref="PromotionPieces"/>.</summary>
+    public const int PromotionStride = Size * Size;
+
+    /// <summary>The destination for promoting to <paramref name="piece"/> on <paramref name="square"/>.</summary>
+    public static int PromotionMove(int square, PieceType piece) =>
+        square + PromotionStride * Math.Max(0, Array.IndexOf(PromotionPieces, piece));
 
     private const int Size = 8;
     private const int Moved = 1;
@@ -91,6 +106,15 @@ public sealed class ChessRules : IGameRules, IMoveNotation
                 legal.Add(to);
         }
 
+        // Under-promotions are extra destinations beyond the board (see PromotionStride).
+        if (board.GetPiece(from) == PieceType.Pawn)
+        {
+            int lastRow = player == Player.X ? 0 : Size - 1;
+            foreach (var to in legal.Where(t => t / Size == lastRow).ToList())
+                for (int choice = 1; choice < PromotionPieces.Length; choice++)
+                    legal.Add(to + PromotionStride * choice);
+        }
+
         return legal;
     }
 
@@ -98,7 +122,7 @@ public sealed class ChessRules : IGameRules, IMoveNotation
     {
         if (from == -1) throw new ArgumentException("Chess requires a source cell.");
 
-        ApplyMove(board, from, to, player);
+        ApplyMove(board, from, to % PromotionStride, player, PromotionPieces[Math.Min(to / PromotionStride, PromotionPieces.Length - 1)]);
     }
 
     public int HeuristicEvaluate(Board board, Player maximizer)
@@ -153,7 +177,7 @@ public sealed class ChessRules : IGameRules, IMoveNotation
         return kingIndex >= 0 && !IsSquareAttacked(clone, kingIndex, Opponent(player));
     }
 
-    private static void ApplyMove(Board board, int from, int to, Player player)
+    private static void ApplyMove(Board board, int from, int to, Player player, PieceType promoteTo = PieceType.Queen)
     {
         // An en passant chance lasts for one reply only.
         for (int i = 0; i < board.CellCount; i++)
@@ -171,7 +195,7 @@ public sealed class ChessRules : IGameRules, IMoveNotation
 
             doubleStep = Math.Abs(toRow - fromRow) == 2;
             if ((player == Player.X && toRow == 0) || (player == Player.O && toRow == Size - 1))
-                piece = PieceType.Queen;
+                piece = promoteTo;
         }
         else if (piece == PieceType.King && Math.Abs(toCol - fromCol) == 2)
         {
@@ -463,6 +487,7 @@ public sealed class ChessRules : IGameRules, IMoveNotation
     public string? Describe(Board before, Board after, int from, int to, Player mover)
     {
         if (from < 0) return null;
+        to %= PromotionStride;
         var piece = before.GetPiece(from);
         int fromCol = from % Size, toCol = to % Size;
         string Sq(int i) => MoveNotation.Square(before, i);
@@ -505,6 +530,77 @@ public sealed class ChessRules : IGameRules, IMoveNotation
         if (king >= 0 && IsSquareAttacked(after, king, mover))
             text += HasAnyLegalMove(after, them) ? "+" : "#";
         return text;
+    }
+
+    // ── Results that need the game so far ───────────────────────────
+
+    /// <summary>Half-moves without a capture or pawn move before the game is drawn (the 50-move rule).</summary>
+    public const int FiftyMoveLimit = 100;
+
+    public (GameResult Result, string Reason)? CheckHistory(IReadOnlyList<Board> positions, Player toMove)
+    {
+        if (positions.Count == 0) return null;
+        var board = positions[^1];
+        if (board.Size != Size || FindKingIndex(board, Player.X) < 0 || FindKingIndex(board, Player.O) < 0) return null;
+
+        if (!HasAnyLegalMove(board, toMove))
+        {
+            return IsSquareAttacked(board, FindKingIndex(board, toMove), Opponent(toMove))
+                ? (toMove == Player.X ? GameResult.OWins : GameResult.XWins, "Checkmate")
+                : (GameResult.Draw, "Stalemate");
+        }
+        if (IsInsufficientMaterial(board)) return (GameResult.Draw, "Insufficient material");
+
+        // Moves since the last capture or pawn move: nothing before that can repeat.
+        int quiet = 0;
+        for (int i = positions.Count - 1; i > 0 && !IsIrreversible(positions[i - 1], positions[i]); i--) quiet++;
+        if (quiet >= FiftyMoveLimit) return (GameResult.Draw, "50-move rule");
+
+        // Same side to move every second position; only positions since the last irreversible move count.
+        var key = PositionKey(board);
+        int seen = 1;
+        for (int i = positions.Count - 3; i >= positions.Count - 1 - quiet; i -= 2)
+            if (PositionKey(positions[i]) == key && ++seen == 3) return (GameResult.Draw, "Threefold repetition");
+
+        return null;
+    }
+
+    private static bool IsIrreversible(Board before, Board after)
+    {
+        int Pieces(Board b) => b.Cells.Count(c => c != Player.None);
+        if (Pieces(after) < Pieces(before)) return true; // a capture
+        for (int i = 0; i < before.CellCount; i++)
+            if ((before.GetPiece(i) == PieceType.Pawn) != (after.GetPiece(i) == PieceType.Pawn)) return true; // a pawn moved or promoted
+        return false;
+    }
+
+    /// <summary>Neither side can ever mate: bare kings, a lone minor piece, or bishops all on one colour.</summary>
+    public static bool IsInsufficientMaterial(Board board)
+    {
+        var others = Enumerable.Range(0, board.CellCount)
+            .Where(i => board[i] != Player.None && board.GetPiece(i) != PieceType.King)
+            .ToList();
+        if (others.Count == 0) return true;
+        if (others.Count == 1) return board.GetPiece(others[0]) is PieceType.Bishop or PieceType.Knight;
+        return others.All(i => board.GetPiece(i) == PieceType.Bishop)
+            && others.Select(i => (i / Size + i % Size) % 2).Distinct().Count() == 1;
+    }
+
+    /// <summary>Pieces plus castling rights and en passant chances: what makes two positions "the same".</summary>
+    private static string PositionKey(Board board)
+    {
+        var key = new char[board.CellCount];
+        for (int i = 0; i < board.CellCount; i++)
+        {
+            var piece = board.GetPiece(i);
+            char c = board[i] == Player.None ? '.' : Letter(piece) is { Length: 1 } l ? l[0] : 'P';
+            if (board[i] == Player.O) c = char.ToLowerInvariant(c);
+            // Unmoved kings and rooks keep castling rights; a pawn that just double-stepped can be taken en passant.
+            if ((piece is PieceType.King or PieceType.Rook && board.GetCount(i) == 0) || board.GetCount(i) == JustDoubleStepped)
+                c = (char)(c + 128);
+            key[i] = c;
+        }
+        return new string(key);
     }
 
     private static string Letter(PieceType piece) => piece switch

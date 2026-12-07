@@ -45,8 +45,9 @@ to   = encoded % 10000
 |------|--------|------|-----|---------|
 | Tic-Tac-Toe | Place X in center | -1 | 4 | 4 |
 | Tic-Tac-Toe | Place X in corner | -1 | 0 | 0 |
-| Draughts | Move piece 10 → 17 | 10 | 17 | 100017 |
-| Chess | Move piece 12 → 28 | 12 | 28 | 100028 |
+| Draughts | Move piece 10 → 17 | 10 | 17 | 110017 |
+| Chess | Move piece 12 → 28 | 12 | 28 | 130028 |
+| Chess | Pawn e7 → f8, promote to knight | 12 | 5 + 64 × 3 = 197 | 130197 |
 
 Placement games always have `from = -1`, so encoded value equals `to`.
 
@@ -77,6 +78,16 @@ notations.Add(MoveNotation.Describe(_currentRules, before, board, from, to, move
 | Dots and Boxes | `a1–b1 (+1 box)` |
 
 Return `null` from `IMoveNotation.Describe` to fall back to the default for a particular move.
+
+## Results that depend on the game so far
+
+`IGameRules.CheckResult` sees only the current board. Rules that also need earlier positions (chess repetition and the 50-move rule) implement `IPositionHistoryRules`:
+
+```csharp
+(GameResult Result, string Reason)? CheckHistory(IReadOnlyList<Board> positions, Player toMove);
+```
+
+The engine keeps a clone of the board at the start and after every move (rebuilt by `Replay`, so it survives undo and restore) and calls `CheckHistory` in `NextTurn` after `CheckResult`. A non-null answer replaces the result and sets `IGameEngine.ResultReason` ("Threefold repetition", "Checkmate"…), which the status bar shows: "Draw — threefold repetition".
 
 ## Turn flow (`ApplyMoveAsync`)
 

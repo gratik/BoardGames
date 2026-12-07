@@ -86,7 +86,8 @@ Moves are stored as `(from + 1) * 10000 + to`.
 
 - Full legal-move generation: moves that leave your king in check are rejected; checkmate wins and stalemate draws
 - Castling and en passant are supported (see "Chess special moves" below)
-- Auto-queen promotion
+- Promotion choice is encoded in the destination: `square + ChessRules.PromotionStride × choice` (stride 64; choice 0–3 = queen, rook, bishop, knight, see `ChessRules.PromotionMove`). `GetValidDestinations` lists the under-promotions as extra destinations beyond the board, so the AI can pick them and the engine accepts them; the view model hides them from highlights (`OnBoard`) and shows a picker instead (`PendingPromotion`)
+- Draws that need the game so far (threefold repetition, 50-move rule) plus stalemate, checkmate and insufficient material are reported by `ChessRules.CheckHistory` (`IPositionHistoryRules`), which also gives the reason shown in the status bar. The 50-move draw is automatic (no claim). Search (minimax) does not see repetition
 - `IsSquareAttacked` looks for an attacking pawn one row *behind* the square from the attacker's point of view (X pawns advance towards row 0, so an X pawn attacking row r stands on row r + 1)
 
 ### Connect Four (`ConnectFourRules`)

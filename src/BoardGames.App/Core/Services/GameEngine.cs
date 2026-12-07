@@ -34,6 +34,7 @@ public sealed class GameEngine : IGameEngine
     public Board Board { get; private set; }
     public Player CurrentPlayer { get; private set; } = Player.X;
     public GameResult Result { get; private set; } = GameResult.InProgress;
+    public string? ResultReason { get; private set; }
     public GameMode Mode { get; private set; } = GameMode.PvP;
     public GameType GameType => _currentRules.Type;
 
@@ -54,6 +55,7 @@ public sealed class GameEngine : IGameEngine
 
     private readonly List<Player> _movers = new();
     private readonly List<string> _notations = new();
+    private readonly List<Board> _positions = new();
 
     public (Board Board, Player ToMove) GetPositionAfter(int moveCount)
     {
@@ -69,9 +71,12 @@ public sealed class GameEngine : IGameEngine
         _moveHistory.Clear();
         _movers.Clear();
         _notations.Clear();
+        _positions.Clear();
+        _positions.Add(Board.Clone());
         CurrentConfiguration = configuration;
         CurrentPlayer = FirstPlayer(Board);
         Result = GameResult.InProgress;
+        ResultReason = null;
         Mode = mode;
         Difficulty = difficulty;
         await NotifyGameStateChangedAsync();
@@ -88,12 +93,15 @@ public sealed class GameEngine : IGameEngine
         Board = replay.Board;
         CurrentPlayer = replay.ToMove;
         Result = replay.Result;
+        ResultReason = replay.Reason;
         _moveHistory.Clear();
         _moveHistory.AddRange(replay.Applied);
         _movers.Clear();
         _movers.AddRange(replay.Movers);
         _notations.Clear();
         _notations.AddRange(replay.Notations);
+        _positions.Clear();
+        _positions.AddRange(replay.Positions);
 
         await NotifyGameStateChangedAsync();
     }
@@ -102,7 +110,7 @@ public sealed class GameEngine : IGameEngine
     /// Replays <paramref name="history"/> from a fresh board without touching engine state.
     /// Stops early only when the game ends, not when a side merely has to pass.
     /// </summary>
-    private (Board Board, Player ToMove, GameResult Result, List<int> Applied, List<Player> Movers, List<string> Notations) Replay(BoardConfiguration configuration, IEnumerable<int> history)
+    private (Board Board, Player ToMove, GameResult Result, string? Reason, List<int> Applied, List<Player> Movers, List<string> Notations, List<Board> Positions) Replay(BoardConfiguration configuration, IEnumerable<int> history)
     {
         var board = new Board(configuration);
         _currentRules.InitializeBoard(board);
@@ -111,6 +119,8 @@ public sealed class GameEngine : IGameEngine
         var applied = new List<int>();
         var movers = new List<Player>();
         var notations = new List<string>();
+        var positions = new List<Board> { board.Clone() };
+        string? reason = null;
 
         foreach (var encodedMove in history)
         {
@@ -122,12 +132,13 @@ public sealed class GameEngine : IGameEngine
             applied.Add(encodedMove);
             movers.Add(toMove);
             notations.Add(MoveNotation.Describe(_currentRules, before, board, from, to, toMove));
+            positions.Add(board.Clone());
 
-            result = NextTurn(board, ref toMove);
+            (result, reason) = NextTurn(board, positions, ref toMove);
             if (result != GameResult.InProgress) break;
         }
 
-        return (board, toMove, result, applied, movers, notations);
+        return (board, toMove, result, reason, applied, movers, notations, positions);
     }
 
     /// <summary>X normally starts; if X has nothing to do yet (e.g. Code Breaker setup), O starts.</summary>
@@ -186,23 +197,28 @@ public sealed class GameEngine : IGameEngine
         _moveHistory.Add((from + 1) * 10000 + to);
         _movers.Add(CurrentPlayer);
         _notations.Add(MoveNotation.Describe(_currentRules, before, Board, from, to, CurrentPlayer));
+        _positions.Add(Board.Clone());
         var toMove = CurrentPlayer;
-        Result = NextTurn(Board, ref toMove);
+        (Result, ResultReason) = NextTurn(Board, _positions, ref toMove);
         CurrentPlayer = toMove;
         await NotifyGameStateChangedAsync();
     }
 
     /// <summary>
     /// Hands the turn to the opponent if they can move; otherwise the same player keeps it
-    /// (a pass). Returns the game result after the move.
+    /// (a pass). Returns the game result after the move, with a reason when the rules give one
+    /// (<see cref="IPositionHistoryRules"/>: repetition, the 50-move rule…).
     /// </summary>
-    private GameResult NextTurn(Board board, ref Player toMove)
+    private (GameResult Result, string? Reason) NextTurn(Board board, IReadOnlyList<Board> positions, ref Player toMove)
     {
         var nextPlayer = toMove == Player.X ? Player.O : Player.X;
         var result = _currentRules.CheckResult(board, nextPlayer);
+        string? reason = null;
+        if (_currentRules is IPositionHistoryRules history && history.CheckHistory(positions, nextPlayer) is { } verdict)
+            (result, reason) = verdict;
         if (result == GameResult.InProgress && PlayerHasLegalMoves(board, nextPlayer))
             toMove = nextPlayer;
-        return result;
+        return (result, reason);
     }
 
     private bool PlayerHasLegalMoves(Board board, Player player)
