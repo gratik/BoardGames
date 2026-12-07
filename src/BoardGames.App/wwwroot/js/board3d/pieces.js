@@ -79,6 +79,7 @@ export class PieceFactory {
             case 'CodeBreaker': return this.codePeg(piece);
             case 'Mancala': return this.seeds(variant);
             case 'NineMensMorris': return this.morrisMan(owner);
+            case 'Hnefatafl': return this.taflPiece(piece, owner);
             case 'DotsAndBoxes': return piece === 'Pawn' ? this.claimedBox(owner) : this.pencilLine(owner, variant);
             default: return this.fallback(owner);
         }
@@ -569,6 +570,47 @@ export class PieceFactory {
         head.scaling.y = 0.72;
         head.position.y = 0.24;
         head.material = mat; head.parent = root;
+        return root;
+    }
+
+    // Hnefatafl ---------------------------------------------------------------
+
+    /** Turned wooden warriors: attackers wear a pointed helm, defenders carry a round shield. */
+    taflPiece(piece, owner) {
+        const B = this.B;
+        const hex = this.ownerHex(owner);
+        const body = this.mats.plastic(hex, { gloss: 0.55 });
+        const trim = this.mats.plastic(mixHex(hex, '#000000', 0.35), { gloss: 0.6 });
+        const root = this.root(`tafl-${piece}-${owner}`);
+        const king = piece === 'King';
+        const s = king ? 1.25 : 1;
+        this.lathe('tafl-body', [[0, 0], [0.3, 0], [0.31, 0.05], [0.24, 0.1], [0.18, 0.3], [0.2, 0.42], [0.13, 0.48], [0, 0.49]].map(([r, y]) => [r * s, y * s]), body, root);
+        const head = B.MeshBuilder.CreateSphere('tafl-head', { diameter: 0.24 * s, segments: 16 }, this.scene);
+        head.position.y = 0.58 * s;
+        head.material = body; head.parent = root;
+        if (king) {
+            const crown = B.MeshBuilder.CreateCylinder('crown', { diameterTop: 0.3, diameterBottom: 0.26, height: 0.12, tessellation: 24 }, this.scene);
+            crown.position.y = 0.78;
+            crown.material = this.mats.metal('#e8b931'); crown.parent = root;
+            for (let i = 0; i < 6; i++) {
+                const a = (i / 6) * Math.PI * 2;
+                const spike = B.MeshBuilder.CreateCylinder('crown-spike', { diameterTop: 0, diameterBottom: 0.07, height: 0.1, tessellation: 8 }, this.scene);
+                spike.position.set(Math.cos(a) * 0.13, 0.88, Math.sin(a) * 0.13);
+                spike.material = crown.material; spike.parent = root;
+            }
+        } else if (owner === 1) {
+            const helm = B.MeshBuilder.CreateCylinder('helm', { diameterTop: 0, diameterBottom: 0.27, height: 0.2, tessellation: 20 }, this.scene);
+            helm.position.y = 0.7;
+            helm.material = trim; helm.parent = root;
+        } else {
+            const shield = B.MeshBuilder.CreateCylinder('shield', { diameter: 0.32, height: 0.04, tessellation: 24 }, this.scene);
+            shield.rotation.x = Math.PI / 2;
+            shield.position.set(0, 0.3, -0.21);
+            shield.material = trim; shield.parent = root;
+            const boss = B.MeshBuilder.CreateSphere('boss', { diameter: 0.08, segments: 8 }, this.scene);
+            boss.position.set(0, 0.3, -0.24);
+            boss.material = this.mats.metal('#c0c6cf'); boss.parent = root;
+        }
         return root;
     }
 

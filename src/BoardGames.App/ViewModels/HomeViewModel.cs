@@ -466,6 +466,8 @@ public sealed class HomeViewModel : IDisposable
         (GameType.Chess, Player.O) => "Play Black",
         (GameType.CodeBreaker, Player.X) => "Crack the code",
         (GameType.CodeBreaker, Player.O) => "Set the code",
+        (GameType.Hnefatafl, Player.X) => "Attack (move first)",
+        (GameType.Hnefatafl, Player.O) => "Defend the king",
         (_, Player.X) => "Play first",
         _ => "Play second",
     };
@@ -519,6 +521,11 @@ public sealed class HomeViewModel : IDisposable
         else if (type == GameType.DotsAndBoxes)
         {
             BoardSize = DotsAndBoxesRules.BoardDimension;
+            Is3D = false;
+        }
+        else if (type == GameType.Hnefatafl)
+        {
+            BoardSize = HnefataflRules.Size;
             Is3D = false;
         }
         else if (type == GameType.Mancala)

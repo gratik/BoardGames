@@ -67,6 +67,7 @@ Each game has a themed background behind the board, drawn once per game switch b
 | Nine Men's Morris | Medieval tavern with lanterns and barrels |
 | Hex | Scandinavian room with a window onto a snowy pine forest |
 | Dots and Boxes | Classroom with a chalkboard; the board is graph paper on a clipboard |
+| Hnefatafl | Viking longhall with painted shields and a hearth fire |
 
 The picture is a screen-space `Layer`, cover-fitted through the texture's UV scale and offset (not `Layer.scale`, which shrinks the quad). It shifts slightly as you orbit for a bit of parallax. To add one, write a panorama painter and an `ENVIRONMENTS` entry (floor pattern, horizon, light tint).
 

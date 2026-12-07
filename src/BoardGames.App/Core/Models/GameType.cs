@@ -16,5 +16,6 @@ public enum GameType
     Mancala,
     NineMensMorris,
     Hex,
-    DotsAndBoxes
+    DotsAndBoxes,
+    Hnefatafl
 }

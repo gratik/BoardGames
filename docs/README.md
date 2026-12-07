@@ -1,6 +1,6 @@
 # BoardGames — Developer Documentation
 
-A multi-game board game platform built with **.NET 10** and **Blazor Server**. The app hosts fourteen games behind a shared rules engine, AI system, and UI shell. It evolved from a Tic-Tac-Toe project; legacy naming (`ttt_*` keys, JS globals) remains in places.
+A multi-game board game platform built with **.NET 10** and **Blazor Server**. The app hosts fifteen games behind a shared rules engine, AI system, and UI shell. It evolved from a Tic-Tac-Toe project; legacy naming (`ttt_*` keys, JS globals) remains in places.
 
 ## Quick start
 
@@ -48,6 +48,7 @@ dotnet test tests/BoardGames.Tests
 | Nine Men's Morris | `NineMensMorrisRules` | Placement, then movement (phases) | 7×7 (24 points used) |
 | Hex | `HexRules` | Placement | 11×11 rhombus |
 | Dots and Boxes | `DotsAndBoxesRules` | Placement (draw a line) | 11×11 grid = 5×5 boxes |
+| Hnefatafl | `HnefataflRules` | Movement (rook-like) | 11×11 |
 
 ## Core concepts (read these first)
 

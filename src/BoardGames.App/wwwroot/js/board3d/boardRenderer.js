@@ -11,7 +11,7 @@ import { buildBoard } from './boards.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 
-const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris']);
+const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris', 'Hnefatafl']);
 const LINE_GAMES = new Set(['TicTacToe', 'ConnectFour', 'Gomoku']);
 const GHOST_GAMES = new Set(['TicTacToe', 'Gomoku', 'ConnectFour', 'Othello', 'Hex', 'DotsAndBoxes']);
 

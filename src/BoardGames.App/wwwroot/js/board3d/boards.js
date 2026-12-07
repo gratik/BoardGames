@@ -82,6 +82,22 @@ function buildFlat(B, scene, mats, state) {
             frameTop.material = checker.labels
                 ? chessFrameMaterial(mats, size, margin, fBase, fGrain, fSeed)
                 : slab.material;
+        } else if (game === 'Hnefatafl') {
+            slab.material = mats.wood('tafl-frame', '#3e2614', '#1a0d05', 137, 0.35);
+            frameTop.material = mats.canvas(`tafl-frame-${size}`, 1024, 1024, (ctx, w) => {
+                drawWoodGrain(ctx, w, '#4a2e18', '#1f1008', 139, 120);
+                // a band of interlace along the frame
+                ctx.strokeStyle = 'rgba(214, 170, 96, 0.55)'; ctx.lineWidth = 6;
+                const m = w * margin / (size + margin * 2);
+                for (let k = 0; k < 2; k++) {
+                    ctx.beginPath();
+                    for (let x = 0; x <= w; x += 8) {
+                        const y = m / 2 + Math.sin(x / 18 + k * Math.PI) * m * 0.22;
+                        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                }
+            }, { gloss: 0.3 });
         } else if (game === 'TicTacToe') {
             slab.material = mats.plastic(stacked ? '#3b4252' : '#262b36', { gloss: 0.4, alpha: stacked ? 0.35 : 1 });
             frameTop.material = slab.material;
@@ -136,9 +152,9 @@ function buildFlat(B, scene, mats, state) {
             for (let col = 0; col < size; col++) {
                 const index = layer * size * size + row * size + col;
                 const x = col - half, z = half - row;
-                const tile = B.MeshBuilder.CreateBox(`tile-${index}`, {
-                    width: game === 'TicTacToe' ? 0.9 : 1, height: TILE_H, depth: game === 'TicTacToe' ? 0.9 : 1,
-                }, scene);
+                // Gaps between tiles let the frame show through as grid lines.
+                const tileSize = game === 'TicTacToe' ? 0.9 : game === 'Hnefatafl' ? 0.94 : 1;
+                const tile = B.MeshBuilder.CreateBox(`tile-${index}`, { width: tileSize, height: TILE_H, depth: tileSize }, scene);
                 tile.position.set(x, -TILE_H / 2, z);
                 tile.parent = layerRoot;
                 tile.receiveShadows = true;
@@ -149,6 +165,21 @@ function buildFlat(B, scene, mats, state) {
                     const dark = (row + col) % 2 === 1;
                     const [n, b, g, seed] = dark ? checker.dark : checker.light;
                     tile.material = mats.wood(n, b, g, seed, 0.45);
+                } else if (game === 'Hnefatafl') {
+                    // Throne and corners are dark, carved squares; everything else is pale birch.
+                    const special = index === 60 || index === 0 || index === 10 || index === 110 || index === 120;
+                    tile.material = special
+                        ? mats.canvas('tafl-special', 256, 256, ctx => {
+                            drawWoodGrain(ctx, 256, '#5b3519', '#2a1406', 141, 80);
+                            ctx.strokeStyle = 'rgba(232, 190, 110, 0.85)'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+                            for (let k = 0; k < 4; k++) {
+                                ctx.save(); ctx.translate(128, 128); ctx.rotate(k * Math.PI / 2);
+                                ctx.beginPath(); ctx.arc(0, -46, 34, Math.PI * 0.15, Math.PI * 0.85, true); ctx.stroke();
+                                ctx.restore();
+                            }
+                            ctx.beginPath(); ctx.arc(128, 128, 22, 0, Math.PI * 2); ctx.stroke();
+                        }, { gloss: 0.4 })
+                        : mats.wood('tafl-birch', '#e2cfa6', '#bfa577', 143, 0.35);
                 } else if (game === 'TicTacToe') {
                     tile.material = mats.plastic(stacked ? '#7c8aa5' : '#3a4150', { gloss: 0.5, alpha: stacked ? 0.45 : 1 });
                 } else {

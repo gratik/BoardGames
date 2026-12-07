@@ -140,6 +140,14 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - Completing a box sets the extra-turn marker on dot cell 0 (same trick as Mancala)
 - The renderer gives line pieces an `h`/`v` variant from the row parity (`variantFor` in `boardRenderer.js`)
 
+### Hnefatafl (`HnefataflRules`)
+
+- X = 24 attackers (move first), O = 12 defenders + the king (`PieceType.King`); every piece moves like a rook
+- Restricted squares: throne (60) and the four corners. Only the king stops on them; others may pass over the empty throne
+- Capture is custodial and *active* (only the piece that just moved captures). Corners are hostile to all; the throne is hostile to attackers, and to defenders when empty
+- The king falls only when surrounded on four sides (the throne can stand in for one); never on the edge. Reaching a corner wins for the defenders
+- The no-capture draw counter lives in `Board.GetCount(0)`; corner 0 never holds anything but a king that has already won
+
 ### Chess special moves
 
 - Per-square counts on the board record castling and en passant state: 0 = unmoved, 1 = has moved, 2 = a pawn that just advanced two squares. The 2s reset to 1 at the start of every move, so en passant is only possible on the next turn

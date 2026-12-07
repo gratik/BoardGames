@@ -430,6 +430,35 @@ function paintClassroom(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#cbbf9f'], [1, '#8f8466']]);
 }
 
+function paintLonghall(ctx) {
+    const r = rng(71);
+    vgrad(ctx, 0, PANO_H, [[0, '#120a05'], [0.45, '#2d1a0d'], [0.55, '#1c1008'], [1, '#0b0603']]);
+    // Plank walls and carved pillars
+    for (let x = 0; x < PANO_W; x += 46) {
+        ctx.fillStyle = `rgba(90, 55, 28, ${0.25 + r() * 0.2})`;
+        ctx.fillRect(x, 90, 44, HORIZON - 90);
+    }
+    for (let x = 100; x < PANO_W; x += 400) {
+        ctx.fillStyle = '#24140a'; ctx.fillRect(x, 0, 46, HORIZON);
+        ctx.strokeStyle = 'rgba(200, 150, 80, 0.35)'; ctx.lineWidth = 3;
+        for (let y = 40; y < HORIZON; y += 36) { ctx.beginPath(); ctx.arc(x + 23, y, 12, 0, Math.PI); ctx.stroke(); }
+    }
+    // Round shields hung on the walls
+    const colours = ['#9e2b25', '#2b4f7a', '#c9a227', '#3d6b3a'];
+    for (let x = 260; x < PANO_W; x += 200) {
+        const y = 230 + (x / 200 % 2) * 30, c = colours[Math.floor(x / 200) % colours.length];
+        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, 52, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#2a1a0e'; ctx.lineWidth = 8; ctx.stroke();
+        ctx.fillStyle = '#b9bcc2'; ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 4;
+        for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(k * Math.PI / 2) * 50, y + Math.sin(k * Math.PI / 2) * 50); ctx.stroke(); }
+    }
+    // Hearth fire glow in the middle of the hall
+    glowDot(ctx, 1000, HORIZON - 30, 380, 'rgba(255, 130, 40, 0.45)');
+    for (let i = 0; i < 26; i++) blob(ctx, 1000 + (r() - 0.5) * 160, HORIZON - 20 - r() * 80, 10 + r() * 12, 24 + r() * 34, `rgba(255, ${140 + r() * 90}, 40, 0.85)`);
+    ctx.fillStyle = '#3a2a1e'; ctx.fillRect(880, HORIZON - 16, 240, 26);
+}
+
 // ── Floor painters (tiled) ───────────────────────────────────────────
 
 const FLOORS = {
@@ -536,6 +565,7 @@ const ENVIRONMENTS = {
     NineMensMorris: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 120, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },
     DotsAndBoxes: { pano: paintClassroom, floor: 'planks', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#e6ddc6', sun: '#fffaf0', hemi: '#f6f2ea', ground: '#9a8a68' },
+    Hnefatafl: { pano: paintLonghall, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 300, fog: '#1c1008', sun: '#ffc98f', hemi: '#ffd9b0', ground: '#1c1008', extras: 'fire' },
     Mancala: { pano: paintSavanna, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#c47a45', sun: '#ffd9a8', hemi: '#ffe1c4', ground: '#5a2a18' },
     CodeBreaker: { pano: paintSpyHQ, floor: 'diamondPlate', nearTiles: 3, horizon: 0.38, panoX: 0, fog: '#061016', sun: '#d8fff4', hemi: '#bff5e6', ground: '#08141a', extras: 'data' },
 };

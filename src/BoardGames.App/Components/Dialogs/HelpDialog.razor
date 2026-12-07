@@ -56,6 +56,9 @@
                             <li class="@(SelectedGame == GameType.DotsAndBoxes ? "active" : "")" @onclick="() => SelectGame(GameType.DotsAndBoxes)">
                                 <span>Dots and Boxes</span>
                             </li>
+                            <li class="@(SelectedGame == GameType.Hnefatafl ? "active" : "")" @onclick="() => SelectGame(GameType.Hnefatafl)">
+                                <span>Hnefatafl</span>
+                            </li>
                             <!--HELP-LIST-->
                         </ul>
                     </aside>
@@ -409,6 +412,39 @@
                                 <ul>
                                     <li>Avoid drawing the third side of a box: it hands your opponent a free box.</li>
                                     <li>Late in the game every move gives something away, so give away the shortest chain you can.</li>
+                                </ul>
+                            </section>
+                        }
+                        else if (SelectedGame == GameType.Hnefatafl)
+                        {
+                            <section>
+                                <h4>Hnefatafl (Viking chess)</h4>
+                                <p>A Norse battle game: a small band of defenders tries to smuggle their king to safety through a larger army.</p>
+
+                                <h5>Sides</h5>
+                                <ul>
+                                    <li><strong>X: Attackers</strong> (24 pieces, around the edges) move first.</li>
+                                    <li><strong>O: Defenders</strong> (12 pieces) and the <strong>King</strong>, starting on the central throne.</li>
+                                </ul>
+
+                                <h5>Moving</h5>
+                                <ul>
+                                    <li>Every piece moves like a chess rook: any distance in a straight line, without jumping.</li>
+                                    <li>Only the king may stop on the throne or a corner. Others may pass over the empty throne.</li>
+                                </ul>
+
+                                <h5>Capturing</h5>
+                                <ul>
+                                    <li>Sandwich an enemy piece between two of yours, along a row or column, by moving into place.</li>
+                                    <li>Corners, and the throne when empty, count as hostile squares that help capture.</li>
+                                    <li>The king is captured only when surrounded on all four sides by attackers (or three plus the throne), never on the edge.</li>
+                                </ul>
+
+                                <h5>Winning</h5>
+                                <ul>
+                                    <li><strong>Defenders</strong> win when the king reaches any corner.</li>
+                                    <li><strong>Attackers</strong> win by capturing the king.</li>
+                                    <li>A side with no legal move loses; 150 moves without a capture is a draw.</li>
                                 </ul>
                             </section>
                         }
