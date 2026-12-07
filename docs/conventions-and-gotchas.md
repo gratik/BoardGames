@@ -127,6 +127,12 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - Forming a mill sets the marker so the opponent has no moves and the mover keeps the turn to remove a man (same trick as Mancala's extra turn)
 - A player who can't move on their turn loses, so `CheckResult` needs `playerToMove`
 
+### Hex (`HexRules`)
+
+- Cell (r, c) of an N×N grid is drawn as a rhombus: each row shifts half a hex right. The six neighbours are (r−1, c), (r−1, c+1), (r, c−1), (r, c+1), (r+1, c−1), (r+1, c), so diagonal grid neighbours (r±1, c±1 with the same sign) are *not* adjacent
+- X joins top↔bottom, O joins left↔right; `GetWinningLine` returns the winning chain in path order, and the renderer traces it with `winPath`
+- The computer scores positions by `Distance` (0-1 BFS: own stone 0, empty 1, opponent blocked) — the number of stones each side still needs
+
 ### Chess special moves
 
 - Per-square counts on the board record castling and en passant state: 0 = unmoved, 1 = has moved, 2 = a pawn that just advanced two squares. The 2s reset to 1 at the start of every move, so en passant is only possible on the next turn

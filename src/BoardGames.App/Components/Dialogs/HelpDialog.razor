@@ -47,6 +47,10 @@
                             <li class="@(SelectedGame == GameType.Mancala ? "active" : "")" @onclick="() => SelectGame(GameType.Mancala)">
                                 <span>Mancala</span>
                             </li>
+                            <li class="@(SelectedGame == GameType.Hex ? "active" : "")" @onclick="() => SelectGame(GameType.Hex)">
+                                <span>Hex</span>
+                            </li>
+                            <!--HELP-LIST-->
                             <li class="@(SelectedGame == GameType.NineMensMorris ? "active" : "")" @onclick="() => SelectGame(GameType.NineMensMorris)">
                                 <span>Nine Men's Morris</span>
                             </li>
@@ -357,6 +361,27 @@
                                 <ul>
                                     <li>Reduce your opponent to 2 men, or leave them with no legal move.</li>
                                     <li>50 moves each without a capture is a draw.</li>
+                                </ul>
+                            </section>
+                        }
+                        else if (SelectedGame == GameType.Hex)
+                        {
+                            <section>
+                                <h4>Hex</h4>
+                                <p>A connection game invented in Denmark in 1942: simple rules, deep strategy, and it can never end in a draw.</p>
+
+                                <h5>Objective</h5>
+                                <ul>
+                                    <li><strong>X</strong> joins the <strong>top and bottom</strong> edges with an unbroken chain of stones.</li>
+                                    <li><strong>O</strong> joins the <strong>left and right</strong> edges.</li>
+                                    <li>The coloured edges of the board show which sides belong to whom.</li>
+                                </ul>
+
+                                <h5>How to play</h5>
+                                <ul>
+                                    <li>Take turns placing one stone on any empty hexagon. Stones never move.</li>
+                                    <li>Each hexagon touches six others, so chains can bend around blockers.</li>
+                                    <li>Tip: two stones with two shared empty neighbours (a "bridge") can't be cut apart.</li>
                                 </ul>
                             </section>
                         }

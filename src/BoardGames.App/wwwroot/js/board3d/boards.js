@@ -28,6 +28,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'CodeBreaker': return buildCodeBreaker(B, scene, mats, state);
         case 'Mancala': return buildMancala(B, scene, mats, state);
         case 'NineMensMorris': return buildMorris(B, scene, mats, state);
+        case 'Hex': return buildHex(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -591,5 +592,70 @@ function buildMorris(B, scene, mats, state) {
         extent.isVisible = false; extent.isPickable = false; extent.parent = root;
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.78 }, markerLift: 0.012, hand };
+}
+
+// ── Hex: rhombus of hexagonal tiles with coloured edges ───────────────
+
+const HEX_R = 0.55;                       // hexagon circumradius
+const HEX_W = Math.sqrt(3) * HEX_R;       // width across flats
+const HEX_ROW = 1.5 * HEX_R;              // vertical distance between rows
+
+function buildHex(B, scene, mats, state) {
+    const { size } = state;
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const centre = (size - 1) / 2;
+    // (r, c) → world; rows slide half a hex to the right as they go down (a rhombus).
+    const place = (r, c) => new B.Vector3((c - centre + (r - centre) * 0.5) * HEX_W, 0, -(r - centre) * HEX_ROW);
+
+    const tileMat = mats.wood('hex-birch', '#e9dcc0', '#c9b48c', 127, 0.4);
+    const baseMat = mats.plastic('#2a2f38', { gloss: 0.35 });
+    const tileTemplate = B.MeshBuilder.CreateCylinder('hex-tile', { diameter: HEX_R * 2 * 0.93, height: 0.12, tessellation: 6 }, scene);
+    tileTemplate.rotation.y = Math.PI / 6; // pointy-top
+    tileTemplate.material = tileMat;
+    tileTemplate.receiveShadows = true;
+    tileTemplate.setEnabled(false);
+
+    for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+            const index = r * size + c;
+            const pos = place(r, c);
+            const tile = tileTemplate.clone(`tile-${index}`);
+            tile.setEnabled(true);
+            tile.position.set(pos.x, -0.06, pos.z);
+            tile.metadata = { cell: index };
+            tile.parent = root;
+            cells.set(index, { pos, pick: tile });
+        }
+    }
+
+    // Border hexes: X owns top and bottom, O owns left and right (corners stay neutral).
+    const xEdge = mats.plastic(state.xColor, { gloss: 0.6, emissive: 0.1 });
+    const oEdge = mats.plastic(state.oColor, { gloss: 0.6, emissive: 0.1 });
+    for (let k = -1; k <= size; k++) {
+        for (const [r, c, mat] of [[-1, k, xEdge], [size, k, xEdge], [k, -1, oEdge], [k, size, oEdge]]) {
+            const corner = (r < 0 || r >= size) && (c < 0 || c >= size);
+            const edgeTile = tileTemplate.clone('hex-edge');
+            edgeTile.setEnabled(true);
+            const pos = place(r, c);
+            edgeTile.position.set(pos.x, -0.1, pos.z);
+            edgeTile.scaling.set(0.96, 0.6, 0.96);
+            edgeTile.material = corner ? baseMat : mat;
+            edgeTile.isPickable = false;
+            edgeTile.parent = root;
+        }
+    }
+
+    // Dark rhombus base under everything
+    const corners = [place(-1.6, -1.6), place(-1.6, size + 0.6), place(size + 0.6, size + 0.6), place(size + 0.6, -1.6)];
+    const base = B.MeshBuilder.ExtrudePolygon('hex-base', { shape: corners.map(p => new B.Vector3(p.x, 0, p.z)), depth: 0.3 }, scene, window.earcut);
+    base.position.y = -0.14;
+    base.material = baseMat;
+    base.receiveShadows = true;
+    base.isPickable = false;
+    base.parent = root;
+
+    tileTemplate.dispose();
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.012 };
 }
 

@@ -72,7 +72,7 @@ export class PieceFactory {
             case 'Draughts': return this.checker(owner, piece === 'King');
             case 'TicTacToe': return piece === 'Mark' ? this.tttMark(owner) : null;
             case 'Othello': return this.othelloDisc(owner);
-            case 'Gomoku': return this.stone(owner);
+            case 'Gomoku': case 'Hex': return this.stone(owner);
             case 'ConnectFour': return this.connectDisc(owner);
             case 'TakeTheBrain': return this.brainPiece(piece, owner);
             case 'Battleship': return this.battleship(piece, owner, variant);

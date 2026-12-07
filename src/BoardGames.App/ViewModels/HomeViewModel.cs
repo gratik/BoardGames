@@ -511,6 +511,11 @@ public sealed class HomeViewModel : IDisposable
             BoardSize = NineMensMorrisRules.BoardDimension;
             Is3D = false;
         }
+        else if (type == GameType.Hex)
+        {
+            BoardSize = HexRules.DefaultSize;
+            Is3D = false;
+        }
         else if (type == GameType.Mancala)
         {
             BoardSize = MancalaRules.BoardDimension; // 16 cells: 12 pits, 2 stores, 1 marker

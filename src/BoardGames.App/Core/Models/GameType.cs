@@ -14,5 +14,6 @@ public enum GameType
     Battleship,
     CodeBreaker,
     Mancala,
-    NineMensMorris
+    NineMensMorris,
+    Hex
 }

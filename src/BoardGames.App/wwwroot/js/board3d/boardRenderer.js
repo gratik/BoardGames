@@ -13,7 +13,7 @@ import { Tweens, ease } from './tween.js';
 
 const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris']);
 const LINE_GAMES = new Set(['TicTacToe', 'ConnectFour', 'Gomoku']);
-const GHOST_GAMES = new Set(['TicTacToe', 'Gomoku', 'ConnectFour', 'Othello']);
+const GHOST_GAMES = new Set(['TicTacToe', 'Gomoku', 'ConnectFour', 'Othello', 'Hex']);
 
 const COLOURS = {
     valid: '#4ade80',
@@ -890,6 +890,7 @@ class BoardRenderer {
                 e?.node.getChildMeshes().forEach(m => this.highlight.addMesh(m, B.Color3.FromHexString(COLOURS.win)));
             }
             if (LINE_GAMES.has(game) && state.winLine.length >= 3) this.winLine(state.winLine);
+            if (game === 'Hex') this.winPath(state.winLine);
         }
 
         for (const h of state.heat) if (has(h.index)) this.heatLabel(h);
@@ -931,6 +932,15 @@ class BoardRenderer {
         const tube = B.MeshBuilder.CreateTube('win-line', {
             path: [this.cellPos(a).add(off), this.cellPos(b).add(off)], radius: 0.06, tessellation: 16, cap: B.Mesh.CAP_ALL,
         }, this.scene);
+        this.addMarker(tube, COLOURS.win, 0.95, true);
+    }
+
+    /** A glowing line that follows a (possibly winding) chain of cells, e.g. Hex's winning path. */
+    winPath(cells) {
+        const B = this.B;
+        const pts = cells.filter(i => this.board.cells.has(i)).map(i => this.cellPos(i).add(new B.Vector3(0, 0.32, 0)));
+        if (pts.length < 2) return;
+        const tube = B.MeshBuilder.CreateTube('win-path', { path: pts, radius: 0.07, tessellation: 12, cap: B.Mesh.CAP_ALL }, this.scene);
         this.addMarker(tube, COLOURS.win, 0.95, true);
     }
 
@@ -1056,7 +1066,7 @@ class BoardRenderer {
     landingSound(e) {
         switch (this.state.game) {
             case 'TicTacToe': return 'neon';
-            case 'Gomoku': case 'Othello': return 'stone';
+            case 'Gomoku': case 'Othello': case 'Hex': return 'stone';
             case 'ConnectFour': return 'plastic';
             case 'CodeBreaker': return 'peg';
             case 'Battleship': return e.piece === 'Hit' ? 'boom' : e.piece === 'Miss' ? 'splash' : 'peg';

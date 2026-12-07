@@ -373,6 +373,36 @@ function paintTavern(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#2e1d10'], [1, '#120a04']]);
 }
 
+function paintNordic(ctx) {
+    const r = rng(61);
+    // Pale panelled wall
+    vgrad(ctx, 0, HORIZON, [[0, '#d9d4cc'], [1, '#ece8e1']]);
+    for (let x = 0; x < PANO_W; x += 64) { ctx.fillStyle = 'rgba(0,0,0,0.035)'; ctx.fillRect(x, 0, 2, HORIZON); }
+    // A wide window onto a snowy pine forest at blue hour
+    const wx = 380, ww = 1280, wy = 110, wh = 360;
+    vgrad(ctx, wy, wy + wh, [[0, '#24355a'], [0.6, '#5d7aa6'], [1, '#a9bfd8']], wx, ww);
+    for (let layer = 0; layer < 3; layer++) {
+        const shade = ['#3d5476', '#2c3f5d', '#1c2a40'][layer];
+        for (let i = 0; i < 26; i++) {
+            const x = wx + r() * ww, base = wy + wh - layer * 18, h = 60 + r() * 110 + layer * 30;
+            ctx.fillStyle = shade;
+            ctx.beginPath(); ctx.moveTo(x, base - h); ctx.lineTo(x - h * 0.22, base); ctx.lineTo(x + h * 0.22, base); ctx.fill();
+            ctx.fillStyle = 'rgba(240,246,255,0.55)';
+            ctx.beginPath(); ctx.moveTo(x, base - h); ctx.lineTo(x - h * 0.08, base - h * 0.6); ctx.lineTo(x + h * 0.08, base - h * 0.6); ctx.fill();
+        }
+    }
+    ctx.fillStyle = '#f4f2ee'; ctx.fillRect(wx, wy + wh - 22, ww, 22);           // snow line
+    ctx.strokeStyle = '#3b3b3b'; ctx.lineWidth = 14; ctx.strokeRect(wx, wy, ww, wh);
+    for (let k = 1; k < 4; k++) { ctx.fillStyle = '#3b3b3b'; ctx.fillRect(wx + (ww / 4) * k - 5, wy, 10, wh); }
+    // Pendant lamps
+    for (const lx of [260, 1780]) {
+        ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, 170); ctx.stroke();
+        ctx.fillStyle = '#e8e2d6'; ctx.beginPath(); ctx.ellipse(lx, 190, 70, 30, 0, Math.PI, 0); ctx.fill();
+        glowDot(ctx, lx, 210, 160, 'rgba(255, 220, 160, 0.4)');
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#c9b393'], [1, '#8a7356']]);
+}
+
 // ── Floor painters (tiled) ───────────────────────────────────────────
 
 const FLOORS = {
@@ -477,6 +507,7 @@ const ENVIRONMENTS = {
     ConnectFour: { pano: paintPlayroom, floor: 'planks', nearTiles: 1.3, horizon: 0.46, panoX: 300, fog: '#c9a77e', sun: '#ffffff', hemi: '#eaf4ff', ground: '#a07a50' },
     TicTacToe: { pano: paintSynthwave, floor: 'neonGrid', nearTiles: 3.5, horizon: 0.42, panoX: 180, fog: '#3b0a5c', sun: '#ffd1f2', hemi: '#c9b6ff', ground: '#1a0533' },
     NineMensMorris: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 120, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
+    Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },
     Mancala: { pano: paintSavanna, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#c47a45', sun: '#ffd9a8', hemi: '#ffe1c4', ground: '#5a2a18' },
     CodeBreaker: { pano: paintSpyHQ, floor: 'diamondPlate', nearTiles: 3, horizon: 0.38, panoX: 0, fog: '#061016', sun: '#d8fff4', hemi: '#bff5e6', ground: '#08141a', extras: 'data' },
 };
