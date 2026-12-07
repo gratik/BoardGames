@@ -52,6 +52,32 @@ Placement games always have `from = -1`, so encoded value equals `to`.
 
 Move history is serialized to localStorage for session persistence and used by undo.
 
+## Move notation
+
+Every applied move also gets a human-readable description, stored in `IGameEngine.MoveNotations` (parallel to `MoveHistory` and `MoveMovers`) and shown in Move History. The engine computes it in `ApplyMoveAsync` and in `Replay` from the board just before and just after the move:
+
+```csharp
+var before = board.Clone();
+_currentRules.ExecuteMove(board, from, to, mover);
+notations.Add(MoveNotation.Describe(_currentRules, before, board, from, to, mover));
+```
+
+`MoveNotation.Describe` uses the ruleset's own notation when it implements `IMoveNotation`, otherwise `MoveNotation.Default`:
+
+| Game | Examples |
+|------|----------|
+| Default (grid games) | `c3` (placement), `×c3` (removing a piece), `a3–a4` (move), `a3×c5` (move that captured) — columns a, b, c… left to right, rows numbered from the bottom |
+| Chess | `e4`, `Nbd2`, `exd5`, `dxe6 e.p.`, `O-O`, `e8=Q`, `Qh5+`, `Qxf7#` |
+| Go | `D5`, `F5 (×2)` (captures), `Pass` — columns A–J without I |
+| Backgammon | `Rolled 3-1`, `13/8`, `bar/22`, `6/off`, `*` for a hit — points numbered from the mover's side |
+| Battleship | `Random fleet`, `Carrier at A1`, `Fired at B7 — hit` — rows A–J, columns 1–10 |
+| Code Breaker | `Guessed red blue green yellow`, `Peg 2: blue`; the code maker's moves never reveal the secret |
+| Mancala | `Pit 3 (4 seeds)` |
+| Connect Four | `Column 4` |
+| Dots and Boxes | `a1–b1 (+1 box)` |
+
+Return `null` from `IMoveNotation.Describe` to fall back to the default for a particular move.
+
 ## Turn flow (`ApplyMoveAsync`)
 
 After every move (human or AI):
@@ -194,6 +220,8 @@ public interface IGameEngine
     bool CanUndo { get; }
     BoardConfiguration CurrentConfiguration { get; }
     IReadOnlyList<int> MoveHistory { get; }
+    IReadOnlyList<Player> MoveMovers { get; }    // who made each move
+    IReadOnlyList<string> MoveNotations { get; } // e.g. "Nf3", "D5", "13/8"
     IGameRules Rules { get; }
     event Func<Task>? GameStateChanged;
 

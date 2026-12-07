@@ -19,7 +19,7 @@ namespace BoardGames.App.Core.Services;
 ///   target grid, owned by the shooter.</item>
 /// </list>
 /// </summary>
-public sealed class BattleshipRules : IGameRules, IAiMoveProvider, IPhaseDescriber
+public sealed class BattleshipRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation
 {
     public GameType Type => GameType.Battleship;
 
@@ -380,4 +380,21 @@ public sealed class BattleshipRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     public int[]? GetWinningLine(Board board) => null;
     public int GetPointers(int index) => 0;
+
+    // ── Notation ────────────────────────────────────────────────────
+
+    /// <summary>Grid squares as row letter A–J and column 1–10: "Fired at B7 — hit", "Carrier at A1".</summary>
+    public string? Describe(Board before, Board after, int from, int to, Player mover)
+    {
+        if (from >= RandomFleetBase) return "Random fleet";
+        if (from != -1) return null;
+        int cell = to % LayerCells;
+        var square = $"{(char)('A' + cell / Dimension)}{cell % Dimension + 1}";
+        var shot = after.GetPiece(to);
+        if (after[to] == mover && shot is PieceType.Hit or PieceType.Miss && before.GetPiece(to) != shot)
+            return $"Fired at {square} — {(shot == PieceType.Hit ? "hit" : "miss")}";
+        var ship = after.GetPiece(to);
+        bool rotated = before.GetPiece(to) == ship && IsShip(ship);
+        return IsShip(ship) ? $"{ship} at {square}{(rotated ? " (turned)" : "")}" : square;
+    }
 }

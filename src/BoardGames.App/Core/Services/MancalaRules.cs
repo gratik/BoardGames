@@ -22,7 +22,7 @@ namespace BoardGames.App.Core.Services;
 /// opponent's store. The marker makes the opponent have no legal move, so the engine's normal
 /// "keep the turn if the opponent can't move" rule gives the extra turn.
 /// </summary>
-public sealed class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber
+public sealed class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation
 {
     public GameType Type => GameType.Mancala;
 
@@ -273,4 +273,15 @@ public sealed class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber
 
     public int[]? GetWinningLine(Board board) => null;
     public int GetPointers(int index) => 0;
+
+    // ── Notation ────────────────────────────────────────────────────
+
+    /// <summary>Pits numbered 1–6 from the mover's left, with the seeds sown: "Pit 3 (4 seeds)".</summary>
+    public string? Describe(Board before, Board after, int from, int to, Player mover)
+    {
+        if (from != -1) return null;
+        int pit = mover == Player.X ? to + 1 : to - XStore;
+        int seeds = before.GetCount(to);
+        return $"Pit {pit} ({seeds} seed{(seeds == 1 ? "" : "s")})";
+    }
 }

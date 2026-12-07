@@ -100,7 +100,7 @@ Player name/color editors, hint button, AI visualization toggle, step-through co
 
 ### MoveHistory.razor
 
-Decodes and lists moves from `Engine.MoveHistory`. Shows player name and cell number per move.
+Lists moves from `Engine.MoveHistory` with the player who made each (`Engine.MoveMovers`) and its notation (`Engine.MoveNotations`, e.g. "Nf3", "D5", "13/8"). The component doesn't decode moves itself; the engine records the notation as each move is played (see [Move notation](game-engine-and-moves.md#move-notation)).
 
 ### MainLayout.razor
 

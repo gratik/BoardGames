@@ -19,7 +19,7 @@ namespace BoardGames.App.Core.Services;
 /// State in <see cref="Board.GetCount"/>: the ko point has count 1; cell 0's count also carries the
 /// number of consecutive passes in its hundreds (so 100/200 = one/two passes).
 /// </summary>
-public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber
+public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation
 {
     public GameType Type => GameType.Go;
 
@@ -325,5 +325,19 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber
         return Passes(board) == 1
             ? $"Your opponent passed. Pass too to end the game and count, or keep playing. {count}"
             : $"{count} Pass when there's nothing useful left to play; two passes in a row end the game.";
+    }
+
+    // ── Notation ────────────────────────────────────────────────────
+
+    /// <summary>Go coordinates: columns A–J skipping I, rows 1–9 from the bottom; "D5 (×2)" for captures.</summary>
+    public string? Describe(Board before, Board after, int from, int to, Player mover)
+    {
+        if (from == PassFrom) return "Pass";
+        if (from != -1) return null;
+        const string columns = "ABCDEFGHJ";
+        var point = $"{columns[to % Size]}{Size - to / Size}";
+        var them = mover == Player.X ? Player.O : Player.X;
+        int captured = before.Cells.Count(c => c == them) - after.Cells.Count(c => c == them);
+        return captured > 0 ? $"{point} (×{captured})" : point;
     }
 }

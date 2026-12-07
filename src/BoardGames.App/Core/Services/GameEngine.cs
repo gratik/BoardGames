@@ -48,10 +48,12 @@ public sealed class GameEngine : IGameEngine
     public BoardConfiguration CurrentConfiguration { get; private set; }
     public IReadOnlyList<int> MoveHistory => _moveHistory;
     public IReadOnlyList<Player> MoveMovers => _movers;
+    public IReadOnlyList<string> MoveNotations => _notations;
     public IGameRules Rules => _currentRules;
     public event Func<Task>? GameStateChanged;
 
     private readonly List<Player> _movers = new();
+    private readonly List<string> _notations = new();
 
     public (Board Board, Player ToMove) GetPositionAfter(int moveCount)
     {
@@ -66,6 +68,7 @@ public sealed class GameEngine : IGameEngine
         _currentRules.InitializeBoard(Board);
         _moveHistory.Clear();
         _movers.Clear();
+        _notations.Clear();
         CurrentConfiguration = configuration;
         CurrentPlayer = FirstPlayer(Board);
         Result = GameResult.InProgress;
@@ -89,6 +92,8 @@ public sealed class GameEngine : IGameEngine
         _moveHistory.AddRange(replay.Applied);
         _movers.Clear();
         _movers.AddRange(replay.Movers);
+        _notations.Clear();
+        _notations.AddRange(replay.Notations);
 
         await NotifyGameStateChangedAsync();
     }
@@ -97,7 +102,7 @@ public sealed class GameEngine : IGameEngine
     /// Replays <paramref name="history"/> from a fresh board without touching engine state.
     /// Stops early only when the game ends, not when a side merely has to pass.
     /// </summary>
-    private (Board Board, Player ToMove, GameResult Result, List<int> Applied, List<Player> Movers) Replay(BoardConfiguration configuration, IEnumerable<int> history)
+    private (Board Board, Player ToMove, GameResult Result, List<int> Applied, List<Player> Movers, List<string> Notations) Replay(BoardConfiguration configuration, IEnumerable<int> history)
     {
         var board = new Board(configuration);
         _currentRules.InitializeBoard(board);
@@ -105,21 +110,24 @@ public sealed class GameEngine : IGameEngine
         var result = GameResult.InProgress;
         var applied = new List<int>();
         var movers = new List<Player>();
+        var notations = new List<string>();
 
         foreach (var encodedMove in history)
         {
             int from = (encodedMove / 10000) - 1;
             int to = encodedMove % 10000;
 
+            var before = board.Clone();
             _currentRules.ExecuteMove(board, from, to, toMove);
             applied.Add(encodedMove);
             movers.Add(toMove);
+            notations.Add(MoveNotation.Describe(_currentRules, before, board, from, to, toMove));
 
             result = NextTurn(board, ref toMove);
             if (result != GameResult.InProgress) break;
         }
 
-        return (board, toMove, result, applied, movers);
+        return (board, toMove, result, applied, movers, notations);
     }
 
     /// <summary>X normally starts; if X has nothing to do yet (e.g. Code Breaker setup), O starts.</summary>
@@ -173,9 +181,11 @@ public sealed class GameEngine : IGameEngine
 
     private async Task ApplyMoveAsync(int from, int to)
     {
+        var before = Board.Clone();
         _currentRules.ExecuteMove(Board, from, to, CurrentPlayer);
         _moveHistory.Add((from + 1) * 10000 + to);
         _movers.Add(CurrentPlayer);
+        _notations.Add(MoveNotation.Describe(_currentRules, before, Board, from, to, CurrentPlayer));
         var toMove = CurrentPlayer;
         Result = NextTurn(Board, ref toMove);
         CurrentPlayer = toMove;

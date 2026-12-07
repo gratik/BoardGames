@@ -21,7 +21,7 @@ Priority order, highest first. Tick items off as they land.
 ## 3. Quality and maintainability (in order)
 
 - [x] **Page title per game** — the tab now reads e.g. "Chess · Board Games" (`GameCatalog`).
-- [ ] **Proper move notation** — Move History shows raw cell numbers; each game should describe its own moves (e2–e4, D5, 8/5, A7…).
+- [x] **Proper move notation** — Move History now reads like the game: chess algebraic (Nf3, exd6 e.p., O-O, Qxf7#), Go points (D5, Pass), Backgammon (13/8, bar/22*, 6/off), Battleship shots (Fired at B7 — hit), Mancala pits, Connect Four columns, Dots and Boxes lines, and a1-style squares elsewhere (`IMoveNotation`, `MoveNotation`). Also fixed a chess bug found while testing: checks by pawns weren't detected.
 - [ ] **Chess rules gaps** — choose the promotion piece; draws by threefold repetition, the 50-move rule and insufficient material.
 - [ ] **Line endings** — normalise the repo with `* text=auto` so commits stop mixing LF/CRLF.
 - [ ] **Game registry** — each game describes itself (name, board size, side names, help) so adding a game doesn't mean editing the view model, header, help dialog and `Program.cs`.

@@ -6,7 +6,7 @@ using BoardGames.App.Core.Models;
 
 namespace BoardGames.App.Core.Services;
 
-public sealed class ConnectFourRules : IGameRules
+public sealed class ConnectFourRules : IGameRules, IMoveNotation
 {
     public GameType Type => GameType.ConnectFour;
 
@@ -195,4 +195,10 @@ public sealed class ConnectFourRules : IGameRules
     }
 
     public int GetPointers(int index) => 0;
+
+    // ── Notation ────────────────────────────────────────────────────
+
+    /// <summary>Columns numbered 1–7 left to right.</summary>
+    public string? Describe(Board before, Board after, int from, int to, Player mover) =>
+        from == -1 ? $"Column {to % before.Size + 1}" : null;
 }

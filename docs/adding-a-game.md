@@ -208,6 +208,10 @@ Also update `Is3DSupported` / `IsBoardSizeSupported` if your game should allow t
 
 Add a board style in `wwwroot/js/board3d/boards.js` and a piece builder in `pieces.js`. Movement games also go in `MOVEMENT_GAMES` in `boardRenderer.js`. See [3D rendering](3d-rendering.md#adding-a-game).
 
+### Move notation (optional)
+
+Move History shows a1-style squares by default (`c3`, `a3–a4`, `a3×c5`). If your game has its own notation, or uses encoded special moves (`from ≥ 1000`, shown as "Special move" by default), implement `IMoveNotation` on the rules class. See [Move notation](game-engine-and-moves.md#move-notation).
+
 ### GameCell.razor (DOM fallback, if needed)
 
 Branch on `CurrentGame == GameType.YourGame` for custom symbols, images, or visibility rules. See existing branches for Take the Brain (images), Draughts (checkers), Code Breaker (hidden secret cells at index ≥ 110).

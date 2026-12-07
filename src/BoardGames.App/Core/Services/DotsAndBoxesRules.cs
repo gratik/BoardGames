@@ -15,7 +15,7 @@ namespace BoardGames.App.Core.Services;
 /// </list>
 /// Completing one or two boxes with a line earns another turn. Most boxes wins.
 /// </summary>
-public sealed class DotsAndBoxesRules : IGameRules, IAiMoveProvider, IPhaseDescriber
+public sealed class DotsAndBoxesRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation
 {
     public GameType Type => GameType.DotsAndBoxes;
 
@@ -167,4 +167,17 @@ public sealed class DotsAndBoxesRules : IGameRules, IAiMoveProvider, IPhaseDescr
         IsValidBoard(board) && board[ExtraTurnCell] == toMove && toMove != Player.None
             ? "You completed a box, so draw another line!"
             : null;
+
+    // ── Notation ────────────────────────────────────────────────────
+
+    /// <summary>A line between two dots (dots a1–f6, rows from the bottom), plus any boxes it closed: "a1–b1 (+1 box)".</summary>
+    public string? Describe(Board before, Board after, int from, int to, Player mover)
+    {
+        if (from != -1 || !IsLine(to)) return null;
+        int r = to / BoardDimension, c = to % BoardDimension;
+        string Dot(int row, int col) => $"{(char)('a' + col / 2)}{Boxes + 1 - row / 2}";
+        var line = r % 2 == 0 ? $"{Dot(r, c - 1)}–{Dot(r, c + 1)}" : $"{Dot(r + 1, c)}–{Dot(r - 1, c)}";
+        int boxes = BoxesBeside(to).Count(b => before[b] == Player.None && after[b] != Player.None);
+        return boxes > 0 ? $"{line} (+{boxes} box{(boxes > 1 ? "es" : "")})" : line;
+    }
 }

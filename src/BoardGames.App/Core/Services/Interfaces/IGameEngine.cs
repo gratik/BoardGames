@@ -50,6 +50,9 @@ public interface IGameEngine
     /// <summary>Who made each move in <see cref="MoveHistory"/> (turns don't always alternate).</summary>
     IReadOnlyList<Player> MoveMovers { get; }
 
+    /// <summary>Human-readable notation for each move in <see cref="MoveHistory"/> (e.g. "e2–e4").</summary>
+    IReadOnlyList<string> MoveNotations { get; }
+
     /// <summary>Rebuilds the position after the first <paramref name="moveCount"/> moves (for replays).</summary>
     (Board Board, Player ToMove) GetPositionAfter(int moveCount);
 

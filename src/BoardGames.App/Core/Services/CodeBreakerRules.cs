@@ -21,7 +21,7 @@ namespace BoardGames.App.Core.Services;
 /// Computer players instead play a whole code or guess in one move, encoded as
 /// <c>from = <see cref="EncodedMoveBase"/> + code</c>.
 /// </summary>
-public sealed class CodeBreakerRules : IGameRules, IAiMoveProvider, IPhaseDescriber
+public sealed class CodeBreakerRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation
 {
     public GameType Type => GameType.CodeBreaker;
 
@@ -248,4 +248,22 @@ public sealed class CodeBreakerRules : IGameRules, IAiMoveProvider, IPhaseDescri
     public int HeuristicEvaluate(Board board, Player maximizer) => 0;
     public int[]? GetWinningLine(Board board) => null;
     public int GetPointers(int index) => 0;
+
+    // ── Notation ────────────────────────────────────────────────────
+
+    private static readonly string[] ColourNames = ["red", "blue", "green", "yellow", "orange", "purple"];
+
+    /// <summary>Guesses show their colours; the code maker's moves never reveal the secret.</summary>
+    public string? Describe(Board before, Board after, int from, int to, Player mover)
+    {
+        if (mover == Player.O)
+            return from >= EncodedMoveBase || to == LockCell ? "Set the secret code" : $"Secret peg {to - SecretCodeStart + 1}";
+        if (from >= EncodedMoveBase)
+            return "Guessed " + string.Join(" ", CodeBreakerSolver.Decode(from - EncodedMoveBase).Select(c => ColourNames[c]));
+        if (from != -1) return null;
+        int column = to % RowSize;
+        if (column == SubmitColumn) return "Submitted the guess";
+        int colour = Array.IndexOf(Colours, after.GetPiece(to));
+        return $"Peg {column + 1}: {(colour >= 0 ? ColourNames[colour] : "empty")}";
+    }
 }

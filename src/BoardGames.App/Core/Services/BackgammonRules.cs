@@ -22,7 +22,7 @@ namespace BoardGames.App.Core.Services;
 /// undo and online games reproduce the same rolls. Each checker move then uses one die; while dice
 /// remain, the opponent has no legal move, so the engine keeps the turn with the mover.
 /// </summary>
-public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescriber
+public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation
 {
     public GameType Type => GameType.Backgammon;
 
@@ -396,5 +396,22 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         if (AllHome(Read(board), toMove))
             return $"Dice left: {left}. All your checkers are home: bear off by moving to your tray.";
         return $"Dice left: {left}. Pick a checker, then where to move it.";
+    }
+
+    // ── Notation ────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Points numbered 1–24 from the mover's side (their home board is 1–6): "13/8", "bar/22",
+    /// "6/off", with "*" when a blot is hit; rolls read "Rolled 3-1".
+    /// </summary>
+    public string? Describe(Board before, Board after, int from, int to, Player mover)
+    {
+        if (IsRoll(from)) return $"Rolled {(from - RollFrom) / 10}-{(from - RollFrom) % 10}";
+        if (from < 0) return null;
+        string Point(int cell) =>
+            cell == BarOf(mover) ? "bar" : cell == OffOf(mover) ? "off" : (mover == Player.X ? cell + 1 : 24 - cell).ToString();
+        var enemyBar = BarOf(Opponent(mover));
+        bool hit = after.GetCount(enemyBar) > before.GetCount(enemyBar);
+        return $"{Point(from)}/{Point(to)}{(hit ? "*" : "")}";
     }
 }

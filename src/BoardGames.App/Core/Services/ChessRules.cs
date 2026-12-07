@@ -11,7 +11,7 @@ namespace BoardGames.App.Core.Services;
 /// 0 = never moved, 1 = has moved, 2 = a pawn that has just advanced two squares
 /// (capturable en passant on the very next move only).
 /// </summary>
-public sealed class ChessRules : IGameRules
+public sealed class ChessRules : IGameRules, IMoveNotation
 {
     public GameType Type => GameType.Chess;
 
@@ -367,7 +367,9 @@ public sealed class ChessRules : IGameRules
     {
         int r = square / Size;
         int c = square % Size;
-        int pawnDir = byPlayer == Player.X ? -1 : 1;
+        // An attacking pawn sits one row behind the square: X pawns advance up the board (towards
+        // row 0), so an X pawn attacking (r, c) stands on row r + 1; an O pawn on row r − 1.
+        int pawnDir = byPlayer == Player.X ? 1 : -1;
 
         foreach (int dc in new[] { -1, 1 })
         {
@@ -454,4 +456,64 @@ public sealed class ChessRules : IGameRules
 
     private static Player Opponent(Player player) => player == Player.X ? Player.O : Player.X;
     private static bool IsInside(int r, int c) => r >= 0 && r < Size && c >= 0 && c < Size;
+
+    // ── Notation ────────────────────────────────────────────────────
+
+    /// <summary>Standard algebraic notation: "e4", "Nf3", "exd5", "Raxd1", "O-O", "e8=Q", "Qh5+", "Qf7#".</summary>
+    public string? Describe(Board before, Board after, int from, int to, Player mover)
+    {
+        if (from < 0) return null;
+        var piece = before.GetPiece(from);
+        int fromCol = from % Size, toCol = to % Size;
+        string Sq(int i) => MoveNotation.Square(before, i);
+        string text;
+
+        if (piece == PieceType.King && Math.Abs(toCol - fromCol) == 2)
+        {
+            text = toCol > fromCol ? "O-O" : "O-O-O";
+        }
+        else
+        {
+            bool capture = before[to] == Opponent(mover);
+            if (piece == PieceType.Pawn)
+            {
+                bool enPassant = fromCol != toCol && before[to] == Player.None;
+                text = fromCol != toCol ? $"{Sq(from)[0]}x{Sq(to)}" : Sq(to);
+                if (after.GetPiece(to) != PieceType.Pawn) text += "=" + Letter(after.GetPiece(to));
+                if (enPassant) text += " e.p.";
+            }
+            else
+            {
+                // Disambiguate when another piece of the same kind could also reach the square.
+                var rivals = Enumerable.Range(0, before.CellCount)
+                    .Where(i => i != from && before[i] == mover && before.GetPiece(i) == piece
+                                && GetValidDestinations(before, i, mover).Contains(to))
+                    .ToList();
+                string from_ = "";
+                if (rivals.Count > 0)
+                {
+                    if (rivals.All(i => i % Size != fromCol)) from_ = Sq(from)[..1];
+                    else if (rivals.All(i => i / Size != from / Size)) from_ = Sq(from)[1..];
+                    else from_ = Sq(from);
+                }
+                text = $"{Letter(piece)}{from_}{(capture ? "x" : "")}{Sq(to)}";
+            }
+        }
+
+        var them = Opponent(mover);
+        int king = FindKingIndex(after, them);
+        if (king >= 0 && IsSquareAttacked(after, king, mover))
+            text += HasAnyLegalMove(after, them) ? "+" : "#";
+        return text;
+    }
+
+    private static string Letter(PieceType piece) => piece switch
+    {
+        PieceType.King => "K",
+        PieceType.Queen => "Q",
+        PieceType.Rook => "R",
+        PieceType.Bishop => "B",
+        PieceType.Knight => "N",
+        _ => "",
+    };
 }

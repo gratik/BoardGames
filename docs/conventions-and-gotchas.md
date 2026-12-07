@@ -84,10 +84,10 @@ Moves are stored as `(from + 1) * 10000 + to`.
 
 ### Chess (`ChessRules`)
 
-- Simplified rules: no check/checkmate/stalemate
-- King capture = win
+- Full legal-move generation: moves that leave your king in check are rejected; checkmate wins and stalemate draws
+- Castling and en passant are supported (see "Chess special moves" below)
 - Auto-queen promotion
-- `CheckResult` mostly returns `InProgress`
+- `IsSquareAttacked` looks for an attacking pawn one row *behind* the square from the attacker's point of view (X pawns advance towards row 0, so an X pawn attacking row r stands on row r + 1)
 
 ### Connect Four (`ConnectFourRules`)
 

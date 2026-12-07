@@ -32,9 +32,8 @@
             {
                 var index = i;
                 var moveNumber = i + 1;
-                var encodedMove = History[i];
-                int from = (encodedMove / 10000) - 1;
-                int to = encodedMove % 10000;
+                int to = History[i] % 10000;
+                var notation = Notations is not null && i < Notations.Count ? Notations[i] : $"Move {moveNumber}";
 
                 // Turns don't always alternate (passes, extra turns, setup phases): use the recorded mover.
                 var player = Movers is not null && i < Movers.Count ? Movers[i] : (i % 2 == 0 ? Player.X : Player.O);
@@ -48,7 +47,7 @@
                     <span class="player-mark" style="color: @playerColor">@(player == Player.X ? "X" : "O")</span>
                     <span class="player-info">
                         <span class="player-name">@playerName</span>
-                        <span class="move-detail">@Describe(from, to)</span>
+                        <span class="move-detail">@notation</span>
                     </span>
                     @if (Is3D)
                     {
@@ -64,6 +63,8 @@
 @code {
     [Parameter] public IReadOnlyList<int> History { get; set; } = Array.Empty<int>();
     [Parameter] public IReadOnlyList<Player>? Movers { get; set; }
+    /// <summary>The engine's notation for each move (see <c>MoveNotation</c>).</summary>
+    [Parameter] public IReadOnlyList<string>? Notations { get; set; }
     [Parameter] public string PlayerXName { get; set; } = "Player X";
     [Parameter] public string PlayerOName { get; set; } = "Player O";
     [Parameter] public string PlayerXColor { get; set; } = "#1976d2";
@@ -77,15 +78,4 @@
     [Parameter] public EventCallback<int> OnReplayStep { get; set; }
     [Parameter] public EventCallback OnReplayExit { get; set; }
     [Parameter] public EventCallback OnReplayTogglePlay { get; set; }
-
-    /// <summary>Whole-code / random-fleet moves encode their payload in "from"; show them plainly.</summary>
-    private static string Describe(int from, int to) => from switch
-    {
-        -1 => $"Cell {to + 1}",
-        BoardGames.App.Core.Services.GoRules.PassFrom => "Pass",
-        >= BoardGames.App.Core.Services.BackgammonRules.RollFrom => $"Rolled {(from - BoardGames.App.Core.Services.BackgammonRules.RollFrom) / 10}-{(from - BoardGames.App.Core.Services.BackgammonRules.RollFrom) % 10}",
-        >= 100_000 => "Random fleet",
-        >= 1000 => "Whole code",
-        _ => $"{from + 1} → {to + 1}",
-    };
 }
