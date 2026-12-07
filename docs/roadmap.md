@@ -23,7 +23,7 @@ Priority order, highest first. Tick items off as they land.
 - [x] **Page title per game** — the tab now reads e.g. "Chess · Board Games" (`GameCatalog`).
 - [x] **Proper move notation** — Move History now reads like the game: chess algebraic (Nf3, exd6 e.p., O-O, Qxf7#), Go points (D5, Pass), Backgammon (13/8, bar/22*, 6/off), Battleship shots (Fired at B7 — hit), Mancala pits, Connect Four columns, Dots and Boxes lines, and a1-style squares elsewhere (`IMoveNotation`, `MoveNotation`). Also fixed a chess bug found while testing: checks by pawns weren't detected.
 - [x] **Chess rules gaps** — pick the promotion piece (queen, rook, bishop or knight) from buttons under the board; draws by stalemate, threefold repetition, the 50-move rule and insufficient material, with the reason shown in the status bar (`IPositionHistoryRules`, `IGameEngine.ResultReason`).
-- [ ] **Line endings** — normalise the repo with `* text=auto` so commits stop mixing LF/CRLF.
+- [x] **Line endings** — `.gitattributes` now has `* text=auto` (LF in the repository, native endings on checkout) and marks images as binary; the vendored libraries stay `-text` so their SRI hashes keep matching. The repository was already LF throughout, so nothing needed renormalising.
 - [ ] **Game registry** — each game describes itself (name, board size, side names, help) so adding a game doesn't mean editing the view model, header, help dialog and `Program.cs`.
 - [ ] **Rules-provided actions** — rules offer their own buttons (Roll, Pass, Random fleet…) instead of special cases in the view model.
 

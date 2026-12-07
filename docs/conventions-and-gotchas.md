@@ -264,6 +264,7 @@ When debugging "game stopped responding", check logs for swallowed exceptions fi
 - Comments explain non-obvious business logic only
 - New game rules go in `Core/Services/{Name}Rules.cs`
 - Tests mirror source structure under `tests/BoardGames.Tests/`
+- Line endings: `.gitattributes` sets `* text=auto`, so text files are stored with LF and checked out with your platform's endings. Images are marked `binary`. The vendored Babylon.js and earcut files under `wwwroot/lib` are `-text` and must stay byte-for-byte identical: their SRI hashes in `wwwroot/js/board3d/babylonLoader.js` would stop matching if Git rewrote them
 
 ---
 

@@ -1,3 +1,18 @@
+# Normalise line endings: text files are stored with LF in the repository and checked out
+# with the platform's native endings (CRLF on Windows when core.autocrlf is set).
+* text=auto
+
+# Binary assets: never diff or convert.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.glb binary
+
 # Vendored libraries are checked against SRI hashes: never rewrite their line endings.
 src/BoardGames.App/wwwroot/lib/babylonjs/** -text
 src/BoardGames.App/wwwroot/lib/earcut/** -text
