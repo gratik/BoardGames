@@ -8,5 +8,7 @@ public enum GameMode
     /// <summary>One human player (X) against the computer (O).</summary>
     PvC,
     /// <summary>Both sides are controlled by the computer.</summary>
-    CvC
+    CvC,
+    /// <summary>Two players in different browsers, sharing an <c>OnlineRoom</c>.</summary>
+    Online
 }

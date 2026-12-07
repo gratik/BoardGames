@@ -169,4 +169,25 @@ public class MinimaxStrategyTests
             }
         }
     }
+
+    [Fact]
+    public void Chess_PrefersCheckmate_OverStalemate()
+    {
+        // Black king a8, white king b6, white queen c1. Qc8 is mate; Qc7 is stalemate and is
+        // searched first. Without the side to move, both looked like "opponent has no moves".
+        var chess = new ChessRules();
+        var board = new Board(new BoardConfiguration(8, 8));
+        board.MakeMove(0, Player.O, PieceType.King);
+        board.MakeMove(17, Player.X, PieceType.King);
+        board.MakeMove(58, Player.X, PieceType.Queen);
+
+        var stalemate = board.Clone();
+        chess.ExecuteMove(stalemate, 58, 10, Player.X);
+        Assert.Equal(GameResult.Draw, chess.CheckResult(stalemate, Player.O));
+
+        int move = _strategy.ChooseMove(board, Player.X, chess);
+
+        Assert.Equal(58, move / 10000 - 1);
+        Assert.Equal(2, move % 10000);
+    }
 }

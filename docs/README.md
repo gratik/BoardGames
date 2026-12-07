@@ -1,6 +1,6 @@
 # BoardGames — Developer Documentation
 
-A multi-game board game platform built with **.NET 10** and **Blazor Server**. The app hosts ten games behind a shared rules engine, AI system, and UI shell. It evolved from a Tic-Tac-Toe project; legacy naming (`ttt_*` keys, JS globals) remains in places.
+A multi-game board game platform built with **.NET 10** and **Blazor Server**. The app hosts eleven games behind a shared rules engine, AI system, and UI shell. It evolved from a Tic-Tac-Toe project; legacy naming (`ttt_*` keys, JS globals) remains in places.
 
 ## Quick start
 
@@ -26,6 +26,7 @@ dotnet test tests/BoardGames.Tests
 | [Game engine & moves](game-engine-and-moves.md) | Turn flow, move encoding, undo, game modes, CvC |
 | [AI system](ai-system.md) | Strategies, difficulty, heuristics, hints |
 | [UI & components](ui-and-components.md) | Blazor components, ViewModel binding, rendering |
+| [3D rendering](3d-rendering.md) | Babylon.js board renderer, interop, animations, fallback |
 | [Testing](testing.md) | Test organization, patterns, and how to add tests |
 | [Conventions & gotchas](conventions-and-gotchas.md) | Critical pitfalls, legacy quirks, known limitations |
 
@@ -43,6 +44,7 @@ dotnet test tests/BoardGames.Tests
 | Breakthrough | `BreakthroughRules` | Movement | 8×8 |
 | Battleship | `BattleshipRules` | Placement (shots) | 10×10 |
 | Code Breaker | `CodeBreakerRules` | Placement (pegs) | 11×11 |
+| Mancala (Kalah) | `MancalaRules` | Placement (pick a pit; seeds in `Board.GetCount`) | 4×4 (14 cells used) |
 
 ## Core concepts (read these first)
 
@@ -72,3 +74,4 @@ When asked to add or modify a game:
 | Tests | xUnit, bUnit, Moq |
 | Persistence | Browser `localStorage` via `IJSRuntime` |
 | Frontend assets | Bootstrap, custom CSS/JS in `wwwroot/` |
+| Board rendering | Babylon.js 9 (WebGL, lazy-loaded from jsDelivr) with DOM-grid fallback |

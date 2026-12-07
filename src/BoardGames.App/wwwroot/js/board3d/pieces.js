@@ -1,0 +1,611 @@
+// Procedural piece meshes. Every piece is a TransformNode whose origin sits on the cell surface.
+// Templates are built once per (game, piece, owner, variant) and cloned for each board cell.
+
+import { mixHex } from './materials.js';
+
+const IVORY = '#efe6d2';
+const EBONY = '#2b2522';
+const GOLD = '#e8b931';
+
+export const CODE_COLOURS = {
+    Mark: '#e53935',     // red
+    Pawn: '#1e88e5',     // blue
+    King: '#43a047',     // green
+    Brain: '#fdd835',    // yellow
+    Numskull: '#fb8c00', // orange
+    Ninny: '#8e24aa',    // purple
+};
+
+export class PieceFactory {
+    /**
+     * @param {any} B Babylon namespace
+     * @param {any} scene
+     * @param {import('./materials.js').MaterialLibrary} mats
+     * @param {{xColor:string, oColor:string}} colours
+     */
+    constructor(B, scene, mats, colours) {
+        this.B = B;
+        this.scene = scene;
+        this.mats = mats;
+        this.colours = colours;
+        this.templates = new Map();
+    }
+
+    ownerHex(owner) {
+        return owner === 1 ? this.colours.xColor : this.colours.oColor;
+    }
+
+    /** Returns a new, enabled piece node, or null if this piece is not drawn. */
+    create(game, piece, owner, variant = '') {
+        const key = `${game}|${piece}|${owner}|${variant}`;
+        let tpl = this.templates.get(key);
+        if (tpl === undefined) {
+            tpl = this.build(game, piece, owner, variant);
+            if (tpl) {
+                tpl.setEnabled(false);
+                tpl.getChildMeshes().forEach(m => { m.isPickable = false; });
+            }
+            this.templates.set(key, tpl);
+        }
+        if (!tpl) return null;
+        const node = tpl.clone(`piece-${key}`, null, false);
+        node.setEnabled(true);
+        node.getChildMeshes().forEach(m => {
+            m.isPickable = true;
+            m.receiveShadows = true;
+            m.metadata = { pieceRoot: node };
+        });
+        return node;
+    }
+
+    dispose() {
+        for (const t of this.templates.values()) t?.dispose(false, false);
+        this.templates.clear();
+    }
+
+    // ── builders ────────────────────────────────────────────────────
+
+    build(game, piece, owner, variant) {
+        switch (game) {
+            case 'Chess': return this.chess(piece, owner);
+            case 'Breakthrough': return piece === 'Pawn' ? this.chessPawnColoured(owner) : null;
+            case 'Draughts': return this.checker(owner, piece === 'King');
+            case 'TicTacToe': return piece === 'Mark' ? this.tttMark(owner) : null;
+            case 'Othello': return this.othelloDisc(owner);
+            case 'Gomoku': return this.stone(owner);
+            case 'ConnectFour': return this.connectDisc(owner);
+            case 'TakeTheBrain': return this.brainPiece(piece, owner);
+            case 'Battleship': return this.battleship(piece, owner, variant);
+            case 'CodeBreaker': return this.codePeg(piece);
+            case 'Mancala': return this.seeds(variant);
+            default: return this.fallback(owner);
+        }
+    }
+
+    root(name) {
+        return new this.B.TransformNode(name, this.scene);
+    }
+
+    lathe(name, profile, mat, parent, tessellation = 48) {
+        const B = this.B;
+        const shape = profile.map(([r, y]) => new B.Vector3(r, y, 0));
+        const m = B.MeshBuilder.CreateLathe(name, { shape, tessellation, sideOrientation: B.Mesh.DOUBLESIDE }, this.scene);
+        m.material = mat;
+        m.parent = parent;
+        return m;
+    }
+
+    // Chess ------------------------------------------------------------
+
+    chess(piece, owner) {
+        const white = owner === 1;
+        const body = this.mats.wood(white ? 'ivory' : 'ebony', white ? IVORY : EBONY, white ? '#cdbb98' : '#140f0d', white ? 11 : 23, 0.55);
+        const accent = this.mats.plastic(this.ownerHex(owner), { gloss: 0.7 });
+        const root = this.root(`chess-${piece}-${owner}`);
+        this.chessBody(piece, root, body, owner);
+        // thin player-colour band around the base ties the set to the player's chosen colour
+        const band = this.B.MeshBuilder.CreateTorus('band', { diameter: 0.7, thickness: 0.035, tessellation: 48 }, this.scene);
+        band.position.y = 0.05;
+        band.material = accent;
+        band.parent = root;
+        root.scaling.setAll(0.95);
+        return root;
+    }
+
+    chessPawnColoured(owner) {
+        const root = this.root(`bt-pawn-${owner}`);
+        const mat = this.mats.plastic(this.ownerHex(owner), { gloss: 0.65 });
+        this.chessBody('Pawn', root, mat, owner);
+        return root;
+    }
+
+    chessBody(piece, root, mat, owner) {
+        const B = this.B, s = this.scene;
+        const base = [[0, 0], [0.35, 0], [0.36, 0.03], [0.35, 0.07], [0.3, 0.1], [0.25, 0.14]];
+        switch (piece) {
+            case 'Pawn': {
+                this.lathe('pawn', [...base, [0.17, 0.2], [0.12, 0.33], [0.1, 0.4], [0.19, 0.43], [0.19, 0.46], [0.09, 0.48], [0, 0.48]], mat, root);
+                const head = B.MeshBuilder.CreateSphere('pawn-head', { diameter: 0.27, segments: 24 }, s);
+                head.position.y = 0.58;
+                head.material = mat; head.parent = root;
+                break;
+            }
+            case 'Rook': {
+                this.lathe('rook', [...base, [0.22, 0.2], [0.2, 0.5], [0.27, 0.54], [0.27, 0.66], [0.19, 0.66], [0.19, 0.62], [0, 0.62]], mat, root);
+                for (let i = 0; i < 4; i++) {
+                    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+                    const merlon = B.MeshBuilder.CreateBox('merlon', { width: 0.13, height: 0.1, depth: 0.1 }, s);
+                    merlon.position.set(Math.cos(a) * 0.21, 0.71, Math.sin(a) * 0.21);
+                    merlon.rotation.y = -a;
+                    merlon.material = mat; merlon.parent = root;
+                }
+                break;
+            }
+            case 'Bishop': {
+                this.lathe('bishop', [...base, [0.16, 0.24], [0.12, 0.45], [0.21, 0.5], [0.21, 0.52], [0.12, 0.55], [0.16, 0.62],
+                    [0.18, 0.7], [0.15, 0.78], [0.09, 0.85], [0.04, 0.88], [0, 0.89]], mat, root);
+                const tip = B.MeshBuilder.CreateSphere('bishop-tip', { diameter: 0.1, segments: 12 }, s);
+                tip.position.y = 0.93;
+                tip.material = mat; tip.parent = root;
+                break;
+            }
+            case 'Queen': {
+                this.lathe('queen', [...base, [0.16, 0.28], [0.12, 0.56], [0.22, 0.61], [0.22, 0.63], [0.13, 0.66], [0.15, 0.72],
+                    [0.23, 0.86], [0.18, 0.88], [0.1, 0.9], [0, 0.91]], mat, root);
+                for (let i = 0; i < 8; i++) {
+                    const a = (i / 8) * Math.PI * 2;
+                    const ball = B.MeshBuilder.CreateSphere('crown', { diameter: 0.075, segments: 8 }, s);
+                    ball.position.set(Math.cos(a) * 0.21, 0.89, Math.sin(a) * 0.21);
+                    ball.material = mat; ball.parent = root;
+                }
+                const top = B.MeshBuilder.CreateSphere('queen-top', { diameter: 0.13, segments: 16 }, s);
+                top.position.y = 0.97;
+                top.material = mat; top.parent = root;
+                break;
+            }
+            case 'King': {
+                this.lathe('king', [...base, [0.17, 0.28], [0.13, 0.6], [0.23, 0.65], [0.23, 0.67], [0.14, 0.7], [0.16, 0.76],
+                    [0.22, 0.9], [0.12, 0.93], [0, 0.94]], mat, root);
+                const v = B.MeshBuilder.CreateBox('cross-v', { width: 0.06, height: 0.24, depth: 0.06 }, s);
+                v.position.y = 1.05;
+                const h = B.MeshBuilder.CreateBox('cross-h', { width: 0.18, height: 0.06, depth: 0.06 }, s);
+                h.position.y = 1.08;
+                for (const m of [v, h]) { m.material = mat; m.parent = root; }
+                break;
+            }
+            case 'Knight': {
+                this.lathe('knight-base', [...base, [0.24, 0.2], [0, 0.2]], mat, root);
+                const head = this.knightHead(mat);
+                head.parent = root;
+                // Face the opponent: white looks "up" the board (+z), black looks down (-z).
+                head.rotation.y = owner === 1 ? 0 : Math.PI;
+                break;
+            }
+            default:
+                this.lathe('generic', [...base, [0.2, 0.3], [0, 0.4]], mat, root);
+        }
+    }
+
+    knightHead(mat) {
+        const B = this.B;
+        // Side profile: (forward, up). Extruded sideways for thickness, then re-oriented.
+        const profile = [
+            [-0.2, 0.18], [0.17, 0.18], [0.13, 0.3], [0.09, 0.38], [0.2, 0.45], [0.31, 0.49], [0.34, 0.55],
+            [0.3, 0.61], [0.18, 0.65], [0.1, 0.72], [0.05, 0.8], [0.0, 0.86], [-0.05, 0.8], [-0.12, 0.79],
+            [-0.2, 0.7], [-0.25, 0.55], [-0.25, 0.36],
+        ];
+        const shape = profile.map(([u, v]) => new B.Vector3(u, 0, v));
+        const depth = 0.22;
+        const mesh = B.MeshBuilder.ExtrudePolygon('knight-head', { shape, depth, sideOrientation: B.Mesh.DOUBLESIDE }, this.scene, window.earcut);
+        // Extrusion is in XZ, thickness along -Y. Bake (x,y,z) -> (y + d/2, z, x): thickness → X, up → Y, forward → Z.
+        const pos = mesh.getVerticesData(B.VertexBuffer.PositionKind);
+        for (let i = 0; i < pos.length; i += 3) {
+            const x = pos[i], y = pos[i + 1], z = pos[i + 2];
+            pos[i] = y + depth / 2; pos[i + 1] = z; pos[i + 2] = x;
+        }
+        const idx = mesh.getIndices();
+        const normals = [];
+        B.VertexData.ComputeNormals(pos, idx, normals);
+        mesh.setVerticesData(B.VertexBuffer.PositionKind, pos);
+        mesh.setVerticesData(B.VertexBuffer.NormalKind, normals);
+        mesh.refreshBoundingInfo();
+        mesh.material = mat;
+        // Eyes
+        const eyeMat = this.mats.plastic('#111111', { gloss: 0.9 });
+        for (const side of [-1, 1]) {
+            const eye = B.MeshBuilder.CreateSphere('eye', { diameter: 0.045, segments: 8 }, this.scene);
+            eye.position.set(side * (depth / 2 + 0.005), 0.64, 0.12);
+            eye.material = eyeMat;
+            eye.parent = mesh;
+        }
+        return mesh;
+    }
+
+    // Checkers -------------------------------------------------------------
+
+    checker(owner, king) {
+        const B = this.B;
+        const hex = this.ownerHex(owner);
+        const mat = this.mats.plastic(hex, { gloss: 0.6 });
+        const rim = this.mats.plastic(mixHex(hex, '#000000', 0.25), { gloss: 0.5 });
+        const root = this.root(`checker-${owner}-${king}`);
+        const disc = (y) => {
+            this.lathe('checker', [[0, 0], [0.37, 0], [0.39, 0.015], [0.39, 0.105], [0.37, 0.12], [0.3, 0.12], [0.29, 0.105],
+                [0.22, 0.105], [0.21, 0.12], [0, 0.12]], mat, root).position.y = y;
+            const ridge = B.MeshBuilder.CreateTorus('ridge', { diameter: 0.78, thickness: 0.025, tessellation: 48 }, this.scene);
+            ridge.position.y = y + 0.06;
+            ridge.material = rim; ridge.parent = root;
+        };
+        disc(0);
+        if (king) {
+            disc(0.125);
+            const crown = B.MeshBuilder.CreateTorus('crown', { diameter: 0.36, thickness: 0.06, tessellation: 32 }, this.scene);
+            crown.position.y = 0.26;
+            crown.material = this.mats.metal(GOLD);
+            crown.parent = root;
+            for (let i = 0; i < 5; i++) {
+                const a = (i / 5) * Math.PI * 2;
+                const spike = B.MeshBuilder.CreateCylinder('spike', { diameterTop: 0, diameterBottom: 0.07, height: 0.1, tessellation: 8 }, this.scene);
+                spike.position.set(Math.cos(a) * 0.18, 0.31, Math.sin(a) * 0.18);
+                spike.material = crown.material; spike.parent = root;
+            }
+        }
+        return root;
+    }
+
+    // Placement games ------------------------------------------------------
+
+    tttMark(owner) {
+        const B = this.B;
+        const mat = this.mats.plastic(this.ownerHex(owner), { gloss: 0.8, emissive: 0.12 });
+        const root = this.root(`ttt-${owner}`);
+        if (owner === 1) {
+            for (const a of [Math.PI / 4, -Math.PI / 4]) {
+                const bar = B.MeshBuilder.CreateCapsule('x-bar', { radius: 0.085, height: 0.82, tessellation: 24, orientation: new B.Vector3(1, 0, 0) }, this.scene);
+                bar.rotation.y = a;
+                bar.position.y = 0.09;
+                bar.material = mat; bar.parent = root;
+            }
+        } else {
+            const ring = B.MeshBuilder.CreateTorus('o-ring', { diameter: 0.6, thickness: 0.17, tessellation: 48 }, this.scene);
+            ring.position.y = 0.085;
+            ring.material = mat; ring.parent = root;
+        }
+        return root;
+    }
+
+    othelloDisc(owner) {
+        const B = this.B;
+        const top = this.mats.plastic(this.ownerHex(owner), { gloss: 0.7 });
+        const bottom = this.mats.plastic(this.ownerHex(owner === 1 ? 2 : 1), { gloss: 0.7 });
+        const root = this.root(`othello-${owner}`);
+        // The disc pivots around its own centre so flips look right.
+        const pivot = new B.TransformNode('pivot', this.scene);
+        pivot.parent = root;
+        pivot.position.y = 0.045;
+        pivot.metadata = { flipPivot: true };
+        const upper = B.MeshBuilder.CreateCylinder('upper', { diameter: 0.8, height: 0.045, tessellation: 48 }, this.scene);
+        upper.position.y = 0.0225;
+        upper.material = top; upper.parent = pivot;
+        const lower = B.MeshBuilder.CreateCylinder('lower', { diameter: 0.8, height: 0.045, tessellation: 48 }, this.scene);
+        lower.position.y = -0.0225;
+        lower.material = bottom; lower.parent = pivot;
+        return root;
+    }
+
+    stone(owner) {
+        const B = this.B;
+        const mat = this.mats.plastic(this.ownerHex(owner), { gloss: 0.95 });
+        const root = this.root(`stone-${owner}`);
+        const s = B.MeshBuilder.CreateSphere('stone', { diameter: 0.86, segments: 32 }, this.scene);
+        s.scaling.y = 0.42;
+        s.position.y = 0.18;
+        s.material = mat; s.parent = root;
+        return root;
+    }
+
+    connectDisc(owner) {
+        const B = this.B;
+        const hex = this.ownerHex(owner);
+        const mat = this.mats.plastic(hex, { gloss: 0.75 });
+        const rim = this.mats.plastic(mixHex(hex, '#000000', 0.2), { gloss: 0.6 });
+        const root = this.root(`c4-${owner}`);
+        // Stands upright, facing the camera (-z).
+        const disc = this.lathe('c4-disc', [[0, -0.09], [0.36, -0.09], [0.4, -0.06], [0.4, 0.06], [0.36, 0.09], [0.26, 0.09],
+            [0.25, 0.07], [0, 0.07]], mat, root);
+        disc.rotation.x = -Math.PI / 2;
+        const ring = B.MeshBuilder.CreateTorus('c4-ring', { diameter: 0.6, thickness: 0.03, tessellation: 40 }, this.scene);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.z = -0.075;
+        ring.material = rim; ring.parent = root;
+        return root;
+    }
+
+    // Take the Brain -------------------------------------------------------
+    // Glossy single-colour moulded figurines on round bases, modelled on the original
+    // pieces in REFERENCE/TakeTheBrain. Faces point at -z (towards the camera) so the
+    // characters are readable for both players.
+
+    brainPiece(piece, owner) {
+        const hex = this.ownerHex(owner);
+        const f = {
+            root: this.root(`ttb-${piece}-${owner}`),
+            body: this.mats.plastic(hex, { gloss: 0.9 }),
+            detail: this.mats.plastic(mixHex(hex, '#000000', 0.55), { gloss: 0.7 }),
+        };
+        if (piece === 'Brain') this.brainFigure(f);
+        else if (piece === 'Numskull') this.numskullFigure(f);
+        else this.ninnyFigure(f);
+        return f.root;
+    }
+
+    part(mesh, mat, root, x = 0, y = 0, z = 0) {
+        mesh.position.set(x, y, z);
+        mesh.material = mat;
+        mesh.parent = root;
+        return mesh;
+    }
+
+    sphere(f, d, x, y, z, mat = f.body, opts = {}) {
+        const s = this.B.MeshBuilder.CreateSphere('fig', { diameter: d, segments: 20, ...opts }, this.scene);
+        return this.part(s, mat, f.root, x, y, z);
+    }
+
+    tube(f, pts, radius, mat = f.body) {
+        const B = this.B;
+        const t = B.MeshBuilder.CreateTube('fig-tube', {
+            path: pts.map(([x, y, z]) => new B.Vector3(x, y, z)), radius, tessellation: 12, cap: B.Mesh.CAP_ALL,
+        }, this.scene);
+        t.material = mat;
+        t.parent = f.root;
+        return t;
+    }
+
+    /** Point on the front (-z) surface of a sphere, for placing facial features. */
+    onFace(cx, cy, cz, r, x, y, lift = 0.004) {
+        const dz = Math.sqrt(Math.max(0, r * r - (x - cx) ** 2 - (y - cy) ** 2));
+        return [x, y, cz - dz - lift];
+    }
+
+    /** A curved mouth across the face; bend > 0 makes a grin. */
+    smile(f, cx, cy, cz, r, y, width, bend, radius) {
+        const pts = [];
+        for (let i = 0; i <= 10; i++) {
+            const t = i / 5 - 1;
+            pts.push(this.onFace(cx, cy, cz, r, cx + t * width, y - (1 - t * t) * bend));
+        }
+        this.tube(f, pts, radius, f.detail);
+    }
+
+    base(f, d) {
+        const c = this.B.MeshBuilder.CreateCylinder('fig-base', { diameter: d, height: 0.045, tessellation: 40 }, this.scene);
+        this.part(c, f.body, f.root, 0, 0.0225, 0);
+    }
+
+    brainFigure(f) {
+        const B = this.B;
+        this.base(f, 0.62);
+        // Flared stem ("legs") rising from the base
+        this.lathe('brain-stem', [[0, 0.04], [0.2, 0.045], [0.13, 0.09], [0.09, 0.18], [0.08, 0.32], [0.11, 0.4], [0, 0.4]], f.body, f.root);
+        // Egg-shaped body
+        this.lathe('brain-body', [[0, 0.36], [0.13, 0.38], [0.21, 0.46], [0.23, 0.56], [0.21, 0.66], [0.16, 0.74], [0.12, 0.79], [0, 0.8]], f.body, f.root);
+        // Folded arms: a V-shaped collar and forearms crossed over the chest
+        this.tube(f, [[-0.16, 0.74, -0.1], [-0.07, 0.62, -0.19], [0, 0.55, -0.215]], 0.032);
+        this.tube(f, [[0.16, 0.74, -0.1], [0.07, 0.62, -0.19], [0, 0.55, -0.215]], 0.032);
+        this.tube(f, [[-0.22, 0.58, -0.02], [-0.12, 0.52, -0.2], [0.12, 0.54, -0.2], [0.22, 0.6, -0.02]], 0.045);
+        // Big round head
+        const hy = 0.94, hr = 0.18;
+        this.sphere(f, hr * 2, 0, hy, 0);
+        // Spectacles
+        for (const side of [-1, 1]) {
+            const ring = B.MeshBuilder.CreateTorus('specs', { diameter: 0.12, thickness: 0.024, tessellation: 24 }, this.scene);
+            ring.rotation.x = Math.PI / 2;
+            const [x, y, z] = this.onFace(0, hy, 0, hr, side * 0.065, hy - 0.01, 0.01);
+            this.part(ring, f.body, f.root, x, y, z);
+            this.sphere(f, 0.035, side * 0.065, hy - 0.01, z + 0.02, f.detail);
+        }
+        // Black hair cap
+        const hair = B.MeshBuilder.CreateSphere('hair', { diameter: hr * 2 + 0.03, segments: 20, slice: 0.36 }, this.scene);
+        this.part(hair, this.mats.plastic('#151515', { gloss: 0.95 }), f.root, 0, hy + 0.005, 0.01);
+        hair.rotation.x = -0.25;
+    }
+
+    numskullFigure(f) {
+        const B = this.B;
+        this.base(f, 0.62);
+        // Stubby legs and boots
+        for (const side of [-1, 1]) {
+            this.lathe('ns-leg', [[0, 0.04], [0.08, 0.04], [0.075, 0.12], [0.065, 0.24], [0, 0.24]], f.body, f.root).position.x = side * 0.085;
+            this.sphere(f, 0.13, side * 0.09, 0.07, -0.05).scaling.set(1, 0.6, 1.3);
+        }
+        // Pear-shaped body with a belt line
+        this.lathe('ns-body', [[0, 0.2], [0.17, 0.22], [0.25, 0.32], [0.26, 0.42], [0.22, 0.53], [0.15, 0.6], [0, 0.62]], f.body, f.root);
+        const belt = B.MeshBuilder.CreateTorus('belt', { diameter: 0.46, thickness: 0.035, tessellation: 40 }, this.scene);
+        this.part(belt, f.body, f.root, 0, 0.3, 0);
+        // Arms flung up in the air with fists
+        for (const side of [-1, 1]) {
+            this.tube(f, [[side * 0.2, 0.5, 0], [side * 0.33, 0.5, -0.03], [side * 0.36, 0.7, -0.04]], 0.05);
+            this.sphere(f, 0.12, side * 0.36, 0.74, -0.04);
+        }
+        // Head with a cheeky grin
+        const hy = 0.74, hr = 0.17;
+        this.sphere(f, hr * 2, 0, hy, 0);
+        for (const side of [-1, 1]) {
+            const [x, y, z] = this.onFace(0, hy, 0, hr, side * 0.06, hy + 0.02);
+            this.sphere(f, 0.06, x, y, z, f.detail);
+            this.tube(f, [this.onFace(0, hy, 0, hr, side * 0.1, hy + 0.08), this.onFace(0, hy, 0, hr, side * 0.025, hy + 0.06)], 0.012, f.detail);
+        }
+        this.smile(f, 0, hy, 0, hr, hy - 0.06, 0.08, 0.03, 0.016);
+        // Flat cap with a peak
+        const cap = B.MeshBuilder.CreateSphere('cap', { diameter: hr * 2 + 0.05, segments: 20, slice: 0.4 }, this.scene);
+        this.part(cap, f.body, f.root, 0, hy + 0.02, 0.02);
+        cap.scaling.y = 0.75;
+        cap.rotation.x = 0.2;
+        const peak = B.MeshBuilder.CreateCylinder('peak', { diameter: 0.26, height: 0.025, tessellation: 24 }, this.scene);
+        this.part(peak, f.body, f.root, 0, hy + 0.1, -0.13);
+        peak.scaling.z = 0.55;
+        peak.rotation.x = -0.25;
+    }
+
+    ninnyFigure(f) {
+        const B = this.B;
+        this.base(f, 0.56);
+        // Little feet
+        for (const side of [-1, 1]) this.sphere(f, 0.12, side * 0.08, 0.07, -0.04).scaling.set(1, 0.6, 1.3);
+        // Round body
+        this.lathe('ninny-body', [[0, 0.06], [0.14, 0.08], [0.21, 0.16], [0.22, 0.26], [0.18, 0.34], [0, 0.37]], f.body, f.root);
+        // Arms hanging at the sides
+        for (const side of [-1, 1]) {
+            this.tube(f, [[side * 0.17, 0.32, 0], [side * 0.23, 0.24, -0.02], [side * 0.22, 0.16, -0.04]], 0.04);
+            this.sphere(f, 0.08, side * 0.22, 0.15, -0.04);
+        }
+        // Oversized head with a huge grin
+        const hy = 0.5, hr = 0.19;
+        this.sphere(f, hr * 2, 0, hy, 0);
+        for (const side of [-1, 1]) {
+            const [x, y, z] = this.onFace(0, hy, 0, hr, side * 0.065, hy + 0.04);
+            this.sphere(f, 0.055, x, y, z, f.detail);
+        }
+        this.smile(f, 0, hy, 0, hr, hy - 0.04, 0.12, 0.06, 0.022);
+        // Pudding-bowl hair with a fringe
+        const hair = B.MeshBuilder.CreateSphere('hair', { diameter: hr * 2 + 0.04, segments: 20, slice: 0.45 }, this.scene);
+        this.part(hair, f.body, f.root, 0, hy + 0.01, 0.015);
+        hair.rotation.x = -0.15;
+        for (let i = -2; i <= 2; i++) {
+            const [x, y, z] = this.onFace(0, hy, 0, hr + 0.02, i * 0.05, hy + 0.11, 0);
+            this.sphere(f, 0.07, x, y, z).scaling.set(1, 1.3, 0.7);
+        }
+    }
+
+    // Battleship ----------------------------------------------------------
+
+    battleship(piece, owner, variant) {
+        const B = this.B;
+        if (piece === 'Hit' || piece === 'Miss') {
+            const root = this.root(`peg-${piece}-${owner}`);
+            const hit = piece === 'Hit';
+            const mat = this.mats.plastic(hit ? '#e53935' : '#f5f5f5', { gloss: 0.6, emissive: hit ? 0.25 : 0.05 });
+            const stem = B.MeshBuilder.CreateCylinder('peg', { diameter: 0.16, height: 0.32, tessellation: 20 }, this.scene);
+            stem.position.y = 0.16;
+            stem.material = mat; stem.parent = root;
+            const cap = B.MeshBuilder.CreateSphere('peg-cap', { diameter: 0.2, segments: 16 }, this.scene);
+            cap.position.y = 0.33;
+            cap.material = mat; cap.parent = root;
+            const ring = B.MeshBuilder.CreateTorus('shooter', { diameter: 0.34, thickness: 0.04, tessellation: 32 }, this.scene);
+            ring.position.y = 0.02;
+            ring.material = this.mats.plastic(this.ownerHex(owner), { gloss: 0.5 });
+            ring.parent = root;
+            return root;
+        }
+        // Ship segment. variant = "<h|v><front?><back?>" e.g. "h10" means horizontal, bow at -x end only.
+        const horizontal = variant[0] !== 'v';
+        const bow = variant[1] === '1';
+        const stern = variant[2] === '1';
+        const hull = this.mats.plastic(mixHex('#4f5965', this.ownerHex(owner), 0.35), { gloss: 0.45 });
+        const deck = this.mats.plastic(mixHex('#7f8893', this.ownerHex(owner), 0.2), { gloss: 0.3 });
+        const root = this.root(`ship-${piece}-${owner}-${variant}`);
+        const len = 1.0 - (bow ? 0.25 : 0) - (stern ? 0.25 : 0);
+        const offset = ((bow ? 0.25 : 0) - (stern ? 0.25 : 0)) / 2;
+        const body = B.MeshBuilder.CreateBox('hull', { width: len, height: 0.2, depth: 0.56 }, this.scene);
+        body.position.set(offset, 0.1, 0);
+        body.material = hull; body.parent = root;
+        const deckTop = B.MeshBuilder.CreateBox('deck', { width: len, height: 0.02, depth: 0.5 }, this.scene);
+        deckTop.position.set(offset, 0.21, 0);
+        deckTop.material = deck; deckTop.parent = root;
+        const tip = (dir) => {
+            const t = B.MeshBuilder.CreateCylinder('tip', { diameter: 0.56, height: 0.2, tessellation: 3 }, this.scene);
+            t.scaling.x = 0.9;
+            t.rotation.y = dir < 0 ? 0 : Math.PI;
+            t.position.set(dir * 0.32, 0.1, 0);
+            t.material = hull; t.parent = root;
+        };
+        if (bow) tip(-1);
+        if (stern) tip(1);
+        // Superstructure varies a little by ship class.
+        if (!bow && !stern || piece === 'Destroyer') {
+            const tower = B.MeshBuilder.CreateBox('tower', { width: 0.3, height: piece === 'Carrier' ? 0.08 : 0.16, depth: 0.28 }, this.scene);
+            tower.position.set(offset, 0.3, piece === 'Carrier' ? 0.14 : 0);
+            tower.material = deck; tower.parent = root;
+            if (piece === 'Battleship' || piece === 'Cruiser') {
+                const gun = B.MeshBuilder.CreateCylinder('turret', { diameter: 0.2, height: 0.08, tessellation: 16 }, this.scene);
+                gun.position.set(offset + 0.28, 0.25, 0);
+                gun.material = hull; gun.parent = root;
+            }
+            if (piece === 'Submarine') tower.scaling.set(0.6, 1.4, 0.7);
+        }
+        if (!horizontal) root.rotation.y = Math.PI / 2;
+        return root;
+    }
+
+    // Code Breaker ---------------------------------------------------------
+
+    codePeg(piece) {
+        const B = this.B;
+        if (piece === 'BlackPeg' || piece === 'WhitePeg') {
+            const root = this.root(`key-${piece}`);
+            const mat = this.mats.plastic(piece === 'BlackPeg' ? '#1b1b1b' : '#fafafa', { gloss: 0.8 });
+            const s = B.MeshBuilder.CreateSphere('key', { diameter: 0.17, segments: 16 }, this.scene);
+            s.position.y = 0.07;
+            s.material = mat; s.parent = root;
+            if (piece === 'BlackPeg') {
+                // A silver collar keeps black pegs readable on the dark board.
+                const rim = B.MeshBuilder.CreateTorus('key-rim', { diameter: 0.17, thickness: 0.03, tessellation: 24 }, this.scene);
+                rim.position.y = 0.04;
+                rim.material = this.mats.metal('#c0c6cf');
+                rim.parent = root;
+            }
+            return root;
+        }
+        const hex = CODE_COLOURS[piece];
+        if (!hex) return null; // e.g. the hidden "row submitted" marker
+        const root = this.root(`code-${piece}`);
+        const mat = this.mats.plastic(hex, { gloss: 0.85, emissive: 0.08 });
+        const stem = B.MeshBuilder.CreateCylinder('stem', { diameter: 0.14, height: 0.12, tessellation: 16 }, this.scene);
+        stem.position.y = 0.06;
+        stem.material = mat; stem.parent = root;
+        const head = B.MeshBuilder.CreateSphere('head', { diameter: 0.52, segments: 24 }, this.scene);
+        head.scaling.y = 0.72;
+        head.position.y = 0.24;
+        head.material = mat; head.parent = root;
+        return root;
+    }
+
+    // Mancala ----------------------------------------------------------------
+
+    /**
+     * A pile of glossy glass stones. variant = "<count>" for a pit or "<count>s" for a store.
+     * Stones spiral outwards in layers; colours and jitter are deterministic per stone.
+     */
+    seeds(variant) {
+        const B = this.B;
+        const store = variant.endsWith('s');
+        const count = parseInt(variant, 10) || 0;
+        if (count === 0) return null;
+        const palette = ['#e6194b', '#3cb44b', '#ffe119', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#f032e6', '#bfef45', '#fabed4'];
+        const root = this.root(`seeds-${variant}`);
+        const perLayer = store ? 26 : 9;
+        const shown = Math.min(count, store ? 60 : 30);
+        for (let i = 0; i < shown; i++) {
+            const layer = Math.floor(i / perLayer), j = i % perLayer;
+            const r = 0.34 * Math.sqrt((j + 0.5) / perLayer) * (1 - layer * 0.12);
+            const a = j * 2.39996 + layer * 0.9;
+            const stone = B.MeshBuilder.CreateSphere('stone', { diameter: 0.17, segments: 10 }, this.scene);
+            stone.scaling.set(1, 0.72, 0.9 + ((i * 37) % 10) / 50);
+            stone.rotation.y = (i * 1.7) % Math.PI;
+            stone.position.set(Math.cos(a) * r, 0.065 + layer * 0.095, Math.sin(a) * r * (store ? 2.4 : 1));
+            stone.material = this.mats.plastic(palette[(i * 7) % palette.length], { gloss: 0.95, emissive: 0.06 });
+            stone.parent = root;
+        }
+        return root;
+    }
+
+    fallback(owner) {
+        const B = this.B;
+        const root = this.root(`generic-${owner}`);
+        const c = B.MeshBuilder.CreateCylinder('generic', { diameter: 0.7, height: 0.2, tessellation: 32 }, this.scene);
+        c.position.y = 0.1;
+        c.material = this.mats.plastic(this.ownerHex(owner));
+        c.parent = root;
+        return root;
+    }
+}

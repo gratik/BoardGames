@@ -19,15 +19,27 @@
                     <option value="@GameType.Breakthrough">Breakthrough</option>
                     <option value="@GameType.Battleship">Battleship</option>
                     <option value="@GameType.CodeBreaker">Code Breaker</option>
+                    <option value="@GameType.Mancala">Mancala</option>
                 </select>
                 <div class="header-separator"></div>
                 <select class="select-sm" value="@ViewModel.Mode" @onchange="HandleModeChange">
                     <option value="@GameMode.PvP">PvP</option>
                     <option value="@GameMode.PvC">PvC</option>
                     <option value="@GameMode.CvC">CvC</option>
+                    @if (ViewModel.OnlineAvailable)
+                    {
+                        <option value="@GameMode.Online">Online</option>
+                    }
                 </select>
+                @if (ViewModel.Mode == GameMode.PvC)
+                {
+                    <select class="select-sm" value="@ViewModel.HumanSide" @onchange="HandleHumanSideChange" title="Which side you play">
+                        <option value="@Player.X">@ViewModel.SideLabel(Player.X)</option>
+                        <option value="@Player.O">@ViewModel.SideLabel(Player.O)</option>
+                    </select>
+                }
                 <select class="select-sm" value="@ViewModel.Difficulty" @onchange="HandleDifficultyChange"
-                        disabled="@(ViewModel.Mode == GameMode.PvP)" title="Difficulty">
+                        disabled="@(ViewModel.Mode is GameMode.PvP or GameMode.Online)" title="Difficulty">
                     <option value="@Difficulty.Easy">Easy</option>
                     <option value="@Difficulty.Medium">Med</option>
                     <option value="@Difficulty.Hard">Hard</option>
@@ -65,7 +77,7 @@
         </div>
         <div class="header-actions">
             <button class="btn btn-sm btn-primary" @onclick="ViewModel.StartNewGameAsync">New Game</button>
-            <button class="btn btn-sm btn-outline" @onclick="ViewModel.HandleUndoMoveAsync" disabled="@(!ViewModel.Engine.CanUndo)" title="Undo move">Undo</button>
+            <button class="btn btn-sm btn-outline" @onclick="ViewModel.HandleUndoMoveAsync" disabled="@(!ViewModel.Engine.CanUndo || ViewModel.IsOnline)" title="Undo move">Undo</button>
             <div class="header-separator"></div>
             <ThemeToggle />
             <input type="color" class="accent-picker" title="Accent color" value="@_accent" @onchange="OnAccentChanged" />
@@ -107,6 +119,12 @@
     {
         if (Enum.TryParse<GameMode>(e.Value?.ToString(), out var mode))
             await ViewModel.HandleModeChangedAsync(mode);
+    }
+
+    private async Task HandleHumanSideChange(ChangeEventArgs e)
+    {
+        if (Enum.TryParse<Player>(e.Value?.ToString(), out var side))
+            await ViewModel.HandleHumanSideChangedAsync(side);
     }
 
     private async Task HandleGameTypeChange(ChangeEventArgs e)

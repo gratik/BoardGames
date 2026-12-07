@@ -30,6 +30,14 @@
                     </div>
                 </div>
 
+                <div class="graphics-settings" role="group" aria-label="3D graphics">
+                    <div class="player-label">3D graphics</div>
+                    <label class="checkbox-label"><input type="checkbox" checked="@Graphics.Backgrounds" @onchange="e => SetGraphics(Graphics with { Backgrounds = IsOn(e) })" /> Backgrounds</label>
+                    <label class="checkbox-label"><input type="checkbox" checked="@Graphics.Shadows" @onchange="e => SetGraphics(Graphics with { Shadows = IsOn(e) })" /> Shadows</label>
+                    <label class="checkbox-label"><input type="checkbox" checked="@Graphics.Effects" @onchange="e => SetGraphics(Graphics with { Effects = IsOn(e) })" /> Particles &amp; effects</label>
+                    <label class="checkbox-label"><input type="checkbox" checked="@Graphics.Animations" @onchange="e => SetGraphics(Graphics with { Animations = IsOn(e) })" /> Animations</label>
+                </div>
+
                 <div class="ai-visuals">
                     <div class="visual-toggle">
                         <label class="checkbox-label">
@@ -134,6 +142,12 @@
         var mode = e.Value?.ToString() ?? "Heatmap";
         await OnVisualizationModeChanged.InvokeAsync(mode);
     }
+
+    [Parameter] public GraphicsSettings Graphics { get; set; } = new();
+    [Parameter] public EventCallback<GraphicsSettings> OnGraphicsChanged { get; set; }
+
+    private static bool IsOn(ChangeEventArgs e) => e.Value is bool b ? b : bool.TryParse(e.Value?.ToString(), out var p) && p;
+    private Task SetGraphics(GraphicsSettings g) => OnGraphicsChanged.InvokeAsync(g);
 
     private async Task OnStepPrev() => await OnStepIndexChanged.InvokeAsync(StepIndex - 1);
     private async Task OnStepNext() => await OnStepIndexChanged.InvokeAsync(StepIndex + 1);

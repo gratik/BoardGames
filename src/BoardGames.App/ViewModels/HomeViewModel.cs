@@ -9,7 +9,10 @@ namespace BoardGames.App.ViewModels;
 
 public sealed class HomeViewModel : IDisposable
 {
-    private readonly IGameEngine _engine;
+    private IGameEngine _engine;              // the live engine: local, or the online room's
+    private readonly IGameEngine _localEngine;
+    private readonly OnlineRoomService? _rooms;
+    private readonly string _clientId = Guid.NewGuid().ToString("N");
     private readonly IAiPlayer _aiPlayer;
     private readonly IStatsService _statsService;
     private readonly IJSRuntime _js;
@@ -24,9 +27,12 @@ public sealed class HomeViewModel : IDisposable
         IJSRuntime js,
         ILogger<HomeViewModel> logger,
         ILogger<CvcScheduler> cvcLogger,
-        ILogger<CameraOverlayManager> cameraLogger)
+        ILogger<CameraOverlayManager> cameraLogger,
+        OnlineRoomService? rooms = null)
     {
         _engine = engine;
+        _localEngine = engine;
+        _rooms = rooms;
         _aiPlayer = aiPlayer;
         _statsService = statsService;
         _js = js;
@@ -43,6 +49,13 @@ public sealed class HomeViewModel : IDisposable
     // State properties
     public IGameEngine Engine => _engine;
     public GameMode Mode { get; private set; } = GameMode.PvP;
+
+    /// <summary>Which side the human plays against the computer (PvC only).</summary>
+    public Player HumanSide { get; private set; } = Player.X;
+
+    /// <summary>True when the computer should make the next move.</summary>
+    private bool IsAiTurn => _engine.Result == GameResult.InProgress
+        && (Mode == GameMode.CvC || (Mode == GameMode.PvC && _engine.CurrentPlayer != HumanSide));
     public GameType SelectedGame { get; private set; } = GameType.TicTacToe;
     public Difficulty Difficulty { get; private set; } = Difficulty.Medium;
     public int BoardSize { get; private set; } = 3;
@@ -92,7 +105,8 @@ public sealed class HomeViewModel : IDisposable
                 GameType.ConnectFour => 4,
                 _ => BoardSize
             };
-            return new BoardConfiguration(BoardSize, winLength, Is3D ? BoardSize : 1);
+            int depth = SelectedGame == GameType.Battleship ? 2 : Is3D ? BoardSize : 1;
+            return new BoardConfiguration(BoardSize, winLength, depth);
         }
     }
     private bool _resultPersisted;
@@ -114,11 +128,12 @@ public sealed class HomeViewModel : IDisposable
         "ARGO", "SYREN", "OBERON", "KIRA", "DRACO"
     ];
 
-    private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140);
+    private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X);
 
     public async Task InitializeAsync()
     {
         await InitializeMuteAsync();
+        await LoadGraphicsAsync();
         AssignAiNamesIfNeeded();
         await LoadGameStateAsync();
         
@@ -133,6 +148,7 @@ public sealed class HomeViewModel : IDisposable
     {
         try
         {
+            ExitReplay();
             ComputeSpecialHighlights();
             await SaveGameStateAsync();
 
@@ -181,6 +197,10 @@ public sealed class HomeViewModel : IDisposable
                     ScheduleCvcRestart(dramaticHold);
                 }
             }
+            else if (Mode == GameMode.PvC && IsAiTurn)
+            {
+                _cvcScheduler.Schedule(400, TriggerAiMoveWithIndicatorAsync);
+            }
             else if (Mode == GameMode.CvC)
             {
                 var lastPlayer = _engine.CurrentPlayer == Player.X ? Player.O : Player.X;
@@ -212,6 +232,13 @@ public sealed class HomeViewModel : IDisposable
 
     public async Task StartNewGameAsync()
     {
+        if (IsOnline)
+        {
+            // Online "new game" is a rematch in the shared room (no room yet: the lobby is showing).
+            if (Room is not null) await Room.RestartAsync(SelectedGame, BoardConfig);
+            return;
+        }
+
         ShowResetAnim = true;
         NotifyStateChanged();
         await Task.Delay(350);
@@ -230,11 +257,12 @@ public sealed class HomeViewModel : IDisposable
         BlockCells = null;
         DrawCells = null;
 
+        _engine.HumanSide = HumanSide;
         await _engine.StartGame(SelectedGame, Mode, Difficulty, BoardConfig);
 
         if (Mode == GameMode.CvC)
             _cvcScheduler.Schedule(_cvcMoveDelay, TriggerAiMoveWithIndicatorAsync);
-        else if (Mode == GameMode.PvC && _engine.CurrentPlayer == Player.O)
+        else if (IsAiTurn)
             _cvcScheduler.Schedule(600, TriggerAiMoveWithIndicatorAsync);
         
         NotifyStateChanged();
@@ -270,7 +298,7 @@ public sealed class HomeViewModel : IDisposable
     public async Task HandleHumanMoveAsync(int index)
     {
         if (_engine.Result != GameResult.InProgress || Mode == GameMode.CvC) return;
-        if (Mode == GameMode.PvC && _engine.CurrentPlayer == Player.O) return;
+        if (IsAiTurn || InputLocked) return;
 
         HintIndex = null;
         HintExplanation = null;
@@ -283,7 +311,7 @@ public sealed class HomeViewModel : IDisposable
         // Tic-Tac-Toe or other placement games (from == -1)
         if (availableMoves.Contains(-1))
         {
-            await _engine.HumanMove(-1, index);
+            await PlayMoveAsync(-1, index);
         }
         else // Movement games
         {
@@ -302,7 +330,7 @@ public sealed class HomeViewModel : IDisposable
                 var destinations = _engine.GetValidDestinations(SelectedSourceIndex.Value);
                 if (destinations.Contains(index))
                 {
-                    await _engine.HumanMove(SelectedSourceIndex.Value, index);
+                    await PlayMoveAsync(SelectedSourceIndex.Value, index);
                     SelectedSourceIndex = null;
                     ValidDestinations = null;
                 }
@@ -326,15 +354,14 @@ public sealed class HomeViewModel : IDisposable
         }
 
         await _js.InvokeVoidAsync("tttSound.play", "move");
-
-        if (Mode == GameMode.PvC && _engine.Result == GameResult.InProgress)
-            _cvcScheduler.Schedule(400, TriggerAiMoveWithIndicatorAsync);
+        // The computer's reply is scheduled from OnGameStateChanged once it is actually its turn
+        // (turns don't always alternate: passes, multi-click Code Breaker guesses, ...).
     }
 
     public void HandleHoverStart(int index)
     {
         if (_engine.Result != GameResult.InProgress || Mode == GameMode.CvC) return;
-        if (Mode == GameMode.PvC && _engine.CurrentPlayer == Player.O) return;
+        if (IsAiTurn || InputLocked) return;
 
         HoveredIndex = index;
         var availableMoves = _engine.GetAvailableMoves() ?? Array.Empty<int>();
@@ -370,7 +397,7 @@ public sealed class HomeViewModel : IDisposable
 
     public async Task HandleUndoMoveAsync()
     {
-        if (!_engine.CanUndo) return;
+        if (!_engine.CanUndo || IsOnline) return;
         IsAiThinking = false;
         _cvcScheduler.Cancel();
         await _engine.UndoMove();
@@ -379,7 +406,7 @@ public sealed class HomeViewModel : IDisposable
 
     private async Task TriggerAiMoveWithIndicatorAsync()
     {
-        if (_engine.Result != GameResult.InProgress) return;
+        if (!IsAiTurn) return;
         
         IsAiThinking = true;
         NotifyStateChanged();
@@ -397,7 +424,57 @@ public sealed class HomeViewModel : IDisposable
 
     public async Task HandleModeChangedAsync(GameMode mode)
     {
+        if (mode != GameMode.Online) LeaveRoom();
         Mode = mode;
+        if (mode == GameMode.Online)
+        {
+            // Show the lobby; the game starts when a room is created or joined.
+            _cvcScheduler.Cancel();
+            OnlineError = null;
+            NotifyStateChanged();
+            return;
+        }
+        if (mode != GameMode.PvP) AssignAiNamesIfNeeded(); // keep custom PvP names
+        await StartNewGameAsync();
+    }
+
+    /// <summary>What the human should do next in games with a setup phase (fleet placement, code setting).</summary>
+    public string? PhaseHint =>
+        Mode != GameMode.CvC && !IsAiTurn && !InputLocked && _engine.Result == GameResult.InProgress
+            ? (_engine.Rules as BoardGames.App.Core.Interfaces.IPhaseDescriber)?.DescribePhase(_engine.Board, _engine.CurrentPlayer)
+            : null;
+
+    /// <summary>True while the human may place a whole random Battleship fleet.</summary>
+    public bool CanRandomizeFleet =>
+        Mode != GameMode.CvC && !IsAiTurn && !InputLocked && _engine.Result == GameResult.InProgress
+        && _engine.GameType == GameType.Battleship
+        && _engine.GetValidDestinations(BattleshipRules.RandomFleetBase).Count > 0;
+
+    /// <summary>Places (or re-rolls) the current player's whole fleet at random.</summary>
+    public async Task RandomizeFleetAsync()
+    {
+        if (!CanRandomizeFleet) return;
+        int seed = Random.Shared.Next(1, 99_999);
+        await PlayMoveAsync(BattleshipRules.RandomFleetBase + seed, BattleshipRules.LayerStart(_engine.CurrentPlayer));
+        await _js.InvokeVoidAsync("tttSound.play", "move");
+    }
+
+    /// <summary>Friendly name for a side in the current game, used by the "play as" picker.</summary>
+    public string SideLabel(Player side) => (SelectedGame, side) switch
+    {
+        (GameType.Chess, Player.X) => "Play White",
+        (GameType.Chess, Player.O) => "Play Black",
+        (GameType.CodeBreaker, Player.X) => "Crack the code",
+        (GameType.CodeBreaker, Player.O) => "Set the code",
+        (_, Player.X) => "Play first",
+        _ => "Play second",
+    };
+
+    /// <summary>Choose which side the human plays against the computer, then start a new game.</summary>
+    public async Task HandleHumanSideChangedAsync(Player side)
+    {
+        HumanSide = side == Player.O ? Player.O : Player.X;
+        AssignAiNamesIfNeeded();
         await StartNewGameAsync();
     }
 
@@ -427,6 +504,11 @@ public sealed class HomeViewModel : IDisposable
         else if (type == GameType.Gomoku)
         {
             BoardSize = 15;
+            Is3D = false;
+        }
+        else if (type == GameType.Mancala)
+        {
+            BoardSize = MancalaRules.BoardDimension; // 16 cells: 12 pits, 2 stores, 1 marker
             Is3D = false;
         }
         else
@@ -554,6 +636,210 @@ public sealed class HomeViewModel : IDisposable
     public async Task SetPlayerOColorAsync(string color) { PlayerOColor = color; await SavePlayerPrefsAsync(); NotifyStateChanged(); }
     public void SetShowAiVisualization(bool value) { ShowAiVisualization = value; NotifyStateChanged(); }
 
+    // ── Online play ─────────────────────────────────────────────────
+
+    public bool OnlineAvailable => _rooms is not null;
+    public bool IsOnline => Mode == GameMode.Online;
+    public OnlineRoom? Room { get; private set; }
+    public Player Seat { get; private set; } = Player.None;
+    public string? OnlineError { get; private set; }
+    public bool OnlineWaiting => IsOnline && Room is { IsFull: false };
+
+    /// <summary>The side whose view the board shows (hidden pieces, whose turn is "yours").</summary>
+    public Player ViewerSide => IsOnline ? (Seat == Player.None ? Player.X : Seat) : HumanSide;
+
+    /// <summary>True when this browser may not move right now (replaying, or not your online turn).</summary>
+    public bool InputLocked => IsReplaying
+        || (IsOnline && (Room is null || !Room.IsFull || _engine.CurrentPlayer != Seat));
+
+    /// <summary>Creates a room for the selected game and seats this player as X.</summary>
+    public async Task CreateRoomAsync()
+    {
+        if (_rooms is null) return;
+        LeaveRoom();
+        var room = await _rooms.CreateAsync(_clientId, "Host", SelectedGame, BoardConfig);
+        AttachRoom(room, Player.X);
+    }
+
+    /// <summary>Joins a friend's room by its code.</summary>
+    public void JoinRoom(string? code)
+    {
+        if (_rooms is null || string.IsNullOrWhiteSpace(code)) return;
+        LeaveRoom();
+        var room = _rooms.Join(code, _clientId, "Guest");
+        if (room is null)
+        {
+            OnlineError = "No open room with that code.";
+            NotifyStateChanged();
+            return;
+        }
+        AttachRoom(room, room.SeatOf(_clientId));
+    }
+
+    private void AttachRoom(OnlineRoom room, Player seat)
+    {
+        _cvcScheduler.Cancel();
+        ExitReplay();
+        OnlineError = null;
+        _engine.GameStateChanged -= OnGameStateChanged;
+        _engine = room.Engine;
+        _engine.GameStateChanged += OnGameStateChanged;
+        Room = room;
+        Seat = seat;
+        room.SeatsChanged += OnSeatsChanged;
+        SelectedGame = room.Engine.GameType;
+        BoardSize = room.Engine.CurrentConfiguration.Size;
+        _resultPersisted = room.Engine.Result != GameResult.InProgress;
+        HintIndex = null;
+        SelectedSourceIndex = null;
+        ValidDestinations = null;
+        SyncOnlineNames();
+        NotifyStateChanged();
+    }
+
+    /// <summary>Leaves the current room (if any) and returns to this browser's own engine.</summary>
+    public void LeaveRoom()
+    {
+        if (Room is null) return;
+        Room.SeatsChanged -= OnSeatsChanged;
+        _engine.GameStateChanged -= OnGameStateChanged;
+        _rooms?.Leave(Room, _clientId);
+        Room = null;
+        Seat = Player.None;
+        _engine = _localEngine;
+        _engine.GameStateChanged += OnGameStateChanged;
+        NotifyStateChanged();
+    }
+
+    private void OnSeatsChanged()
+    {
+        SyncOnlineNames();
+        NotifyStateChanged();
+    }
+
+    private void SyncOnlineNames()
+    {
+        if (Room is null) return;
+        // The room bar says which side is yours; names stay short so avatar initials read well.
+        PlayerXName = Room.XName;
+        PlayerOName = Room.IsSeated(Player.O) ? Room.OName : "Waiting…";
+    }
+
+    /// <summary>Plays a move on the live engine, or through the room so it is checked and shared.</summary>
+    private async Task PlayMoveAsync(int from, int to)
+    {
+        if (IsOnline)
+        {
+            if (Room is not null) await Room.MoveAsync(Seat, from, to);
+            return;
+        }
+        await _engine.HumanMove(from, to);
+    }
+
+    // ── Replay ──────────────────────────────────────────────────────
+
+    /// <summary>Number of moves shown while replaying; null when showing the live game.</summary>
+    public int? ReplayIndex { get; private set; }
+    public bool IsReplaying => ReplayIndex.HasValue;
+    public Board? ReplayBoard { get; private set; }
+    public Player? ReplayToMove { get; private set; }
+    public bool ReplayPlaying => _replayCts is not null;
+    private CancellationTokenSource? _replayCts;
+    private const int ReplayStepMs = 900;
+
+    /// <summary>Show the position after <paramref name="moves"/> moves (the full count returns to live play).</summary>
+    public void ReplayGoTo(int moves)
+    {
+        int total = _engine.MoveHistory.Count;
+        moves = Math.Clamp(moves, 0, total);
+        if (moves == total)
+        {
+            ExitReplay();
+            return;
+        }
+        ReplayIndex = moves;
+        (var board, var toMove) = _engine.GetPositionAfter(moves);
+        ReplayBoard = board;
+        ReplayToMove = toMove;
+        HintIndex = null;
+        SelectedSourceIndex = null;
+        ValidDestinations = null;
+        HoveredValidDestinations = null;
+        NotifyStateChanged();
+    }
+
+    public void ReplayStep(int delta) => ReplayGoTo((ReplayIndex ?? _engine.MoveHistory.Count) + delta);
+
+    public void ExitReplay()
+    {
+        StopReplayPlayback();
+        if (ReplayIndex is null) return;
+        ReplayIndex = null;
+        ReplayBoard = null;
+        ReplayToMove = null;
+        NotifyStateChanged();
+    }
+
+    /// <summary>Plays the game back from the start (or from the current replay position).</summary>
+    public void ToggleReplayPlayback()
+    {
+        if (_replayCts is not null)
+        {
+            StopReplayPlayback();
+            NotifyStateChanged();
+            return;
+        }
+        if (!IsReplaying) ReplayGoTo(0);
+        var cts = _replayCts = new CancellationTokenSource();
+        NotifyStateChanged();
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                while (!cts.IsCancellationRequested && IsReplaying)
+                {
+                    await Task.Delay(ReplayStepMs, cts.Token);
+                    ReplayStep(+1);
+                }
+            }
+            catch (OperationCanceledException) { }
+            finally
+            {
+                if (ReferenceEquals(_replayCts, cts)) { _replayCts = null; NotifyStateChanged(); }
+                cts.Dispose();
+            }
+        });
+    }
+
+    private void StopReplayPlayback()
+    {
+        var cts = _replayCts;
+        _replayCts = null;
+        cts?.Cancel();
+    }
+
+    /// <summary>3D quality switches (saved in the browser).</summary>
+    public GraphicsSettings Graphics { get; private set; } = new();
+
+    public async Task SetGraphicsAsync(GraphicsSettings graphics)
+    {
+        Graphics = graphics;
+        NotifyStateChanged();
+        try { await _js.InvokeVoidAsync("localStorage.setItem", "ttt_graphics", JsonSerializer.Serialize(graphics)); }
+        catch { }
+    }
+
+    private async Task LoadGraphicsAsync()
+    {
+        try
+        {
+            var json = await _js.InvokeAsync<string>("localStorage.getItem", "ttt_graphics");
+            if (!string.IsNullOrWhiteSpace(json) && JsonSerializer.Deserialize<GraphicsSettings>(json) is { } saved)
+                Graphics = saved;
+        }
+        catch { }
+    }
+
     private void ComputeSpecialHighlights()
     {
         if (SelectedGame != GameType.TicTacToe)
@@ -616,6 +902,7 @@ public sealed class HomeViewModel : IDisposable
 
     private async Task SaveGameStateAsync()
     {
+        if (IsOnline) return; // online games live in the room, not in this browser
         try
         {
             var state = new GameState(
@@ -629,7 +916,8 @@ public sealed class HomeViewModel : IDisposable
                 IsPerspective,
                 PerspectiveRotationX,
                 PerspectiveRotationZ,
-                PerspectiveSpacing);
+                PerspectiveSpacing,
+                HumanSide);
 
             var json = JsonSerializer.Serialize(state);
             await _js.InvokeVoidAsync("localStorage.setItem", "ttt_game_state", json);
@@ -646,6 +934,7 @@ public sealed class HomeViewModel : IDisposable
 
             var state = JsonSerializer.Deserialize<GameState>(json);
             if (state == null || state.History == null) return;
+            if (state.GameType == GameType.Battleship && state.Depth != 2) return; // pre two-grid save
 
             SelectedGame = state.GameType;
             Mode = state.Mode;
@@ -656,6 +945,9 @@ public sealed class HomeViewModel : IDisposable
             PerspectiveRotationX = state.RotX;
             PerspectiveRotationZ = state.RotZ;
             PerspectiveSpacing = state.Spacing;
+            HumanSide = state.HumanSide == Player.O ? Player.O : Player.X;
+            _engine.HumanSide = HumanSide;
+            AssignAiNamesIfNeeded();
 
             var config = new BoardConfiguration(state.Size, state.WinLength, state.Depth);
             await _engine.RestoreGame(SelectedGame, Mode, Difficulty, config, state.History);
@@ -688,11 +980,14 @@ public sealed class HomeViewModel : IDisposable
     {
         if (_resultPersisted) return;
         _resultPersisted = true;
+        // PvC stats are from the human's point of view; PvP/CvC keep X as the reference side.
+        var reference = Mode == GameMode.PvC ? HumanSide : Mode == GameMode.Online ? Seat : Player.X;
+        var referenceWins = reference == Player.X ? GameResult.XWins : GameResult.OWins;
         switch (_engine.Result)
         {
             case GameResult.Draw: await _statsService.IncrementDrawAsync(Mode); break;
-            case GameResult.XWins: await _statsService.IncrementWinAsync(Mode); break;
-            case GameResult.OWins: await _statsService.IncrementLossAsync(Mode); break;
+            case var r when r == referenceWins: await _statsService.IncrementWinAsync(Mode); break;
+            case GameResult.XWins or GameResult.OWins: await _statsService.IncrementLossAsync(Mode); break;
         }
     }
 
@@ -749,6 +1044,7 @@ public sealed class HomeViewModel : IDisposable
     {
         var rng = new Random();
         if (Mode == GameMode.CvC) { PlayerXName = PickAiName(rng, string.Empty); PlayerOName = PickAiName(rng, PlayerXName); }
+        else if (Mode == GameMode.PvC && HumanSide == Player.O) { PlayerXName = PickAiName(rng, string.Empty); PlayerOName = "Player"; }
         else if (Mode == GameMode.PvC) { PlayerXName = "Player"; PlayerOName = PickAiName(rng, string.Empty); }
         else { PlayerXName = "Player X"; PlayerOName = "Player O"; }
     }
@@ -764,6 +1060,7 @@ public sealed class HomeViewModel : IDisposable
 
     public void Dispose()
     {
+        LeaveRoom();
         _engine.GameStateChanged -= OnGameStateChanged;
         _cvcScheduler.Dispose();
         _cameraOverlay.Dispose();

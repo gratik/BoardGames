@@ -60,16 +60,19 @@ Both `MainLayout` and `Home` inject the scoped `HomeViewModel`.
 
 ### GameBoard.razor
 
-Renders the cell grid for 2D or 3D boards.
+Hosts the Babylon.js 3D board (see [3D rendering](3d-rendering.md)) and the accessible DOM cell grid behind it.
 
 - Receives `IGameEngine` and highlight/hover parameters
+- Builds a `BoardSceneState` snapshot and pushes it to `js/board3d/boardRenderer.js` when it changes
+- Receives canvas clicks/hovers via `[JSInvokable]` `OnSceneCellClick` / `OnSceneCellHover` / `OnSceneHoverEnd`
+- The DOM grid stays focusable for keyboard/screen readers and is shown if WebGL is unavailable
 - Computes `IsHumanClickable` — false in CvC; false in PvC when AI's turn
 - Delegates clicks to `OnHumanMove`
 - Supports perspective 3D transforms for Tic-Tac-Toe
 
 ### GameCell.razor
 
-Renders a single cell. Game-specific rendering branches:
+Renders a single cell of the accessible DOM grid (visually hidden while the 3D board is active; the visible board if WebGL is unavailable). Game-specific rendering branches:
 
 | Game | Rendering |
 |------|-----------|
@@ -170,17 +173,17 @@ Interop calls happen in ViewModel methods, deferred to `OnAfterRenderAsync(first
 1. **Dropdown** — `MainLayout.razor` game select
 2. **Help** — `HelpDialog.razor` sidebar + content
 3. **Defaults** — `HomeViewModel.HandleGameTypeChangedAsync` (board size, 3D)
-4. **Cell rendering** — `GameCell.razor` if default symbol is insufficient
+4. **Board & piece rendering** — `wwwroot/js/board3d/boards.js` and `pieces.js` (see [3D rendering](3d-rendering.md)); `GameCell.razor` for the DOM fallback
 5. **Click behavior** — if not standard placement/movement, extend `HandleHumanMoveAsync`
-6. **Visibility rules** — `GameCell.razor` `IsClickable` / `IsPieceVisible` if cells should be hidden
+6. **Visibility rules** — `Core/Services/PieceVisibility.cs` if pieces should be hidden (shared by 3D and DOM renderers)
 
 ## 3D Tic-Tac-Toe
 
 When `Is3D` is enabled:
 
 - `BoardConfiguration.Depth = BoardSize` (N×N×N cube)
-- `GameBoard` renders N layers with CSS 3D transforms
-- Optional perspective mode with user-adjustable rotation and spacing
+- The 3D board shows the N layers side by side; perspective mode stacks them as glass layers
+- Optional perspective mode: the rotation sliders drive the camera angles and spacing sets the layer gap
 - Cell index: `z * size² + row * size + col`
 
 Only available for Tic-Tac-Toe (`Is3DSupported`).

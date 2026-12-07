@@ -1,0 +1,535 @@
+// Static board geometry per game, plus the cell → world position map used for pieces and picking.
+
+import { drawWoodGrain, drawNoise } from './materials.js';
+
+const TILE_H = 0.05;
+
+const CHECKER_STYLES = {
+    Chess: { light: ['maple', '#ecd3a8', '#c79c68', 3], dark: ['walnut', '#86552f', '#4d2b14', 5], frame: ['frame-walnut', '#4a2c1a', '#1f1009', 7], labels: true },
+    Draughts: { light: ['cream', '#efe1c3', '#cdb48a', 13], dark: ['mahogany', '#5a2a1d', '#2a0f08', 17], frame: ['frame-dark', '#2d1d14', '#120905', 19] },
+    Breakthrough: { light: ['ash', '#d9d4c7', '#a9a291', 29], dark: ['slate-wood', '#59626e', '#353c45', 31], frame: ['frame-grey', '#33373d', '#1b1d21', 37] },
+    // Painted card in the original board's yellow / orange with a red-orange surround.
+    TakeTheBrain: { light: ['ttb-yellow', '#ecc53c', '#d9ad2c', 41], dark: ['ttb-orange', '#ea7a2c', '#d0631f', 43], frame: ['ttb-frame', '#d4471b', '#a8340f', 47] },
+};
+
+/**
+ * @returns {{
+ *   root: any,
+ *   cells: Map<number, {pos:any, pick:any}>,
+ *   vertical: boolean,
+ *   camera: {alpha:number, beta:number},
+ *   shield?: any,
+ *   markerLift: number,
+ * }}
+ */
+export function buildBoard(B, scene, mats, state) {
+    switch (state.game) {
+        case 'ConnectFour': return buildConnectFour(B, scene, mats, state);
+        case 'CodeBreaker': return buildCodeBreaker(B, scene, mats, state);
+        case 'Mancala': return buildMancala(B, scene, mats, state);
+        default: return buildFlat(B, scene, mats, state);
+    }
+}
+
+// ── Flat, square-grid boards (optionally several layers) ─────────────
+
+function layerOffset(B, state, layer, margin) {
+    if (state.depth <= 1) return B.Vector3.Zero();
+    if (state.perspective) {
+        const gap = 1 + (Math.max(-300, Math.min(0, state.spacing)) + 300) / 100; // 1 … 4 units
+        return new B.Vector3(0, layer * gap, 0);
+    }
+    // Side by side, with a channel between the frames.
+    return new B.Vector3((layer - (state.depth - 1) / 2) * (state.size + margin * 2 + 0.6), 0, 0);
+}
+
+function buildFlat(B, scene, mats, state) {
+    const { size, depth, game } = state;
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const checker = CHECKER_STYLES[game];
+    const stacked = depth > 1 && state.perspective;
+    const margin = game === 'Battleship' ? 0.75 : checker?.labels ? 0.55 : 0.4;
+    const half = (size - 1) / 2;
+
+    for (let layer = 0; layer < depth; layer++) {
+        const offset = layerOffset(B, state, layer, margin);
+        const layerRoot = new B.TransformNode(`layer-${layer}`, scene);
+        layerRoot.parent = root;
+        layerRoot.position.copyFrom(offset);
+
+        // Frame slab
+        const slabW = size + margin * 2;
+        const slab = B.MeshBuilder.CreateBox('slab', { width: slabW, height: 0.25, depth: slabW }, scene);
+        slab.position.y = -TILE_H - 0.125;
+        slab.parent = layerRoot;
+        slab.receiveShadows = true;
+        slab.isPickable = false;
+
+        const frameTop = B.MeshBuilder.CreateGround('frame-top', { width: slabW, height: slabW }, scene);
+        frameTop.position.y = -TILE_H + 0.001;
+        frameTop.parent = layerRoot;
+        frameTop.receiveShadows = true;
+        frameTop.isPickable = false;
+
+        let surface = null; // single textured play surface instead of individual tiles
+        if (checker) {
+            const [fName, fBase, fGrain, fSeed] = checker.frame;
+            slab.material = mats.wood(fName, fBase, fGrain, fSeed, 0.35);
+            frameTop.material = checker.labels
+                ? chessFrameMaterial(mats, size, margin, fBase, fGrain, fSeed)
+                : slab.material;
+        } else if (game === 'TicTacToe') {
+            slab.material = mats.plastic(stacked ? '#3b4252' : '#262b36', { gloss: 0.4, alpha: stacked ? 0.35 : 1 });
+            frameTop.material = slab.material;
+        } else if (game === 'Othello') {
+            slab.material = mats.wood('frame-othello', '#3a2416', '#170c05', 53, 0.35);
+            frameTop.material = slab.material;
+            surface = mats.canvas(`felt-${size}`, size * 64, size * 64, (ctx, w) => drawFelt(ctx, w, size), { gloss: 0.05 });
+        } else if (game === 'Gomoku') {
+            slab.material = mats.wood('kaya-edge', '#c99a55', '#9a6b2f', 59, 0.3);
+            frameTop.material = slab.material;
+            surface = mats.canvas(`kaya-${size}`, size * 48, size * 48, (ctx, w) => drawGoBoard(ctx, w, size), { gloss: 0.3 });
+        } else if (game === 'Battleship') {
+            slab.material = mats.plastic('#24313f', { gloss: 0.4 });
+            frameTop.material = mats.canvas(`ocean-frame-${size}`, 1024, 1024, (ctx, w) => drawBattleFrame(ctx, w, size, margin), { gloss: 0.2 });
+            surface = mats.canvas(`ocean-${size}`, size * 64, size * 64, (ctx, w) => drawOcean(ctx, w, size), { gloss: 0.9 });
+        } else {
+            slab.material = mats.plastic('#333a46');
+            frameTop.material = slab.material;
+        }
+
+        if (game === 'Battleship' && depth === 2) {
+            // Name plate over each ocean: layer 0 is X's fleet, layer 1 is O's.
+            const owner = layer === 0 ? 'X' : 'O';
+            const colour = layer === 0 ? state.xColor : state.oColor;
+            const plate = B.MeshBuilder.CreatePlane('fleet-label', { width: 6, height: 1.05 }, scene);
+            plate.material = mats.canvas(`fleet-label-${owner}-${colour}`, 512, 90, (ctx, w, h) => {
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = 'rgba(15, 25, 40, 0.85)';
+                ctx.beginPath(); ctx.roundRect(4, 4, w - 8, h - 8, 20); ctx.fill();
+                ctx.fillStyle = colour;
+                ctx.font = '800 52px "Segoe UI", system-ui, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(`${owner} FLEET`, w / 2, h / 2 + 3);
+            }, { alpha: true, emissive: 0.9 });
+            plate.material.backFaceCulling = false;
+            plate.position.set(0, 0.9, half + margin + 0.3);
+            plate.rotation.x = -0.35; // lean back towards the camera
+            plate.parent = layerRoot;
+            plate.isPickable = false;
+        }
+
+        if (surface) {
+            const s = B.MeshBuilder.CreateGround('surface', { width: size, height: size }, scene);
+            s.position.y = 0.0005;
+            s.material = surface;
+            s.parent = layerRoot;
+            s.receiveShadows = true;
+            s.isPickable = false;
+        }
+
+        for (let row = 0; row < size; row++) {
+            for (let col = 0; col < size; col++) {
+                const index = layer * size * size + row * size + col;
+                const x = col - half, z = half - row;
+                const tile = B.MeshBuilder.CreateBox(`tile-${index}`, {
+                    width: game === 'TicTacToe' ? 0.9 : 1, height: TILE_H, depth: game === 'TicTacToe' ? 0.9 : 1,
+                }, scene);
+                tile.position.set(x, -TILE_H / 2, z);
+                tile.parent = layerRoot;
+                tile.receiveShadows = true;
+                tile.metadata = { cell: index };
+                if (surface) {
+                    tile.isVisible = false;
+                } else if (checker) {
+                    const dark = (row + col) % 2 === 1;
+                    const [n, b, g, seed] = dark ? checker.dark : checker.light;
+                    tile.material = mats.wood(n, b, g, seed, 0.45);
+                } else if (game === 'TicTacToe') {
+                    tile.material = mats.plastic(stacked ? '#7c8aa5' : '#3a4150', { gloss: 0.5, alpha: stacked ? 0.45 : 1 });
+                } else {
+                    tile.material = mats.plastic((row + col) % 2 ? '#5b6472' : '#8a94a3');
+                }
+                cells.set(index, { pos: new B.Vector3(x, 0, z).addInPlace(offset), pick: tile });
+            }
+        }
+    }
+
+    return {
+        root,
+        cells,
+        vertical: false,
+        camera: defaultFlatCamera(state, stacked),
+        markerLift: 0.012,
+    };
+}
+
+function defaultFlatCamera(state, stacked) {
+    if (state.perspective) {
+        return {
+            alpha: -Math.PI / 2 + (state.rotationZ * Math.PI) / 180,
+            beta: Math.max(0.05, Math.min(1.45, (state.rotationX * Math.PI) / 180)),
+        };
+    }
+    if (state.depth > 1 && !stacked) return { alpha: -Math.PI / 2, beta: 0.55 };
+    return { alpha: -Math.PI / 2, beta: state.game === 'Gomoku' ? 0.62 : 0.78 };
+}
+
+function chessFrameMaterial(mats, size, margin, base, grain, seed) {
+    const res = 96;
+    const total = size + margin * 2;
+    return mats.canvas(`chess-frame-${size}`, Math.round(total * res), Math.round(total * res), (ctx, w) => {
+        drawWoodGrain(ctx, w, base, grain, seed);
+        ctx.fillStyle = 'rgba(240, 220, 190, 0.85)';
+        ctx.font = `600 ${Math.round(res * 0.3)}px Georgia, serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const m = margin * res;
+        for (let i = 0; i < size; i++) {
+            const c = m + (i + 0.5) * res;
+            const file = String.fromCharCode(97 + i);
+            const rank = String(size - i);
+            ctx.fillText(file, c, w - m / 2);   // near edge
+            ctx.fillText(file, c, m / 2);       // far edge
+            ctx.fillText(rank, m / 2, c);
+            ctx.fillText(rank, w - m / 2, c);
+        }
+    }, { gloss: 0.35 });
+}
+
+function drawFelt(ctx, w, size) {
+    drawNoise(ctx, w, '#1d6b43', '#0b2f1c', 71, w * 12, 0.25);
+    const cell = w / size;
+    ctx.strokeStyle = 'rgba(5, 25, 14, 0.9)';
+    ctx.lineWidth = Math.max(2, cell * 0.045);
+    for (let i = 0; i <= size; i++) {
+        ctx.beginPath(); ctx.moveTo(i * cell, 0); ctx.lineTo(i * cell, w); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i * cell); ctx.lineTo(w, i * cell); ctx.stroke();
+    }
+    if (size === 8) {
+        ctx.fillStyle = 'rgba(5, 25, 14, 0.95)';
+        for (const [a, b] of [[2, 2], [2, 6], [6, 2], [6, 6]]) {
+            ctx.beginPath(); ctx.arc(a * cell, b * cell, cell * 0.07, 0, Math.PI * 2); ctx.fill();
+        }
+    }
+}
+
+function drawGoBoard(ctx, w, size) {
+    drawWoodGrain(ctx, w, '#ddb06a', '#a8783a', 61, 120);
+    const cell = w / size;
+    ctx.strokeStyle = 'rgba(40, 22, 8, 0.85)';
+    ctx.lineWidth = Math.max(1.5, cell * 0.035);
+    const a = cell / 2, b = w - cell / 2;
+    for (let i = 0; i < size; i++) {
+        const p = a + i * cell;
+        ctx.beginPath(); ctx.moveTo(p, a); ctx.lineTo(p, b); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(a, p); ctx.lineTo(b, p); ctx.stroke();
+    }
+    if (size >= 9) {
+        const edge = size >= 13 ? 3 : 2;
+        const mid = (size - 1) / 2;
+        const pts = [[edge, edge], [edge, size - 1 - edge], [size - 1 - edge, edge], [size - 1 - edge, size - 1 - edge]];
+        if (Number.isInteger(mid)) pts.push([mid, mid]);
+        ctx.fillStyle = 'rgba(40, 22, 8, 0.9)';
+        for (const [x, y] of pts) {
+            ctx.beginPath(); ctx.arc(a + x * cell, a + y * cell, cell * 0.09, 0, Math.PI * 2); ctx.fill();
+        }
+    }
+}
+
+function drawOcean(ctx, w, size) {
+    const g = ctx.createLinearGradient(0, 0, w, w);
+    g.addColorStop(0, '#1a5b8a');
+    g.addColorStop(1, '#0f3d63');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, w);
+    // soft wave streaks
+    for (let i = 0; i < size * 14; i++) {
+        const x = Math.random() * w, y = Math.random() * w, len = 10 + Math.random() * 30;
+        ctx.strokeStyle = `rgba(190, 230, 255, ${0.05 + Math.random() * 0.12})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x + len / 2, y - 4, x + len, y);
+        ctx.stroke();
+    }
+    const cell = w / size;
+    ctx.strokeStyle = 'rgba(200, 235, 255, 0.35)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i <= size; i++) {
+        ctx.beginPath(); ctx.moveTo(i * cell, 0); ctx.lineTo(i * cell, w); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i * cell); ctx.lineTo(w, i * cell); ctx.stroke();
+    }
+}
+
+function drawBattleFrame(ctx, w, size, margin) {
+    drawNoise(ctx, w, '#2a3a4a', '#0f1820', 83, 9000, 0.25);
+    const total = size + margin * 2;
+    const unit = w / total;
+    const m = margin * unit;
+    ctx.fillStyle = 'rgba(200, 225, 245, 0.85)';
+    ctx.font = `700 ${Math.round(unit * 0.36)}px "Segoe UI", system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < size; i++) {
+        const c = m + (i + 0.5) * unit;
+        ctx.fillText(String(i + 1), c, m / 2);
+        ctx.fillText(String.fromCharCode(65 + i), m / 2, c);
+    }
+}
+
+// ── Connect Four: upright frame ──────────────────────────────────────
+
+function buildConnectFour(B, scene, mats, state) {
+    const { size } = state;
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const m = 0.3, base = 0.35;
+    const width = size + m * 2, height = size + m * 2;
+    const half = (size - 1) / 2;
+    const panelMat = mats.canvas(`c4-panel-${size}`, Math.round(width * 80), Math.round(height * 80), (ctx, w, h) => {
+        const unit = w / width;
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#2f5fe0');
+        g.addColorStop(1, '#1c3fae');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                const cx = (m + c + 0.5) * unit, cy = (m + r + 0.5) * unit;
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.strokeStyle = 'rgba(10, 25, 80, 0.6)';
+                ctx.lineWidth = unit * 0.06;
+                ctx.beginPath(); ctx.arc(cx, cy, unit * 0.41, 0, Math.PI * 2); ctx.stroke();
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath(); ctx.arc(cx, cy, unit * 0.38, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+        ctx.globalCompositeOperation = 'source-over';
+    }, { alpha: true, gloss: 0.6 });
+    panelMat.backFaceCulling = false;
+
+    for (const z of [-0.14, 0.14]) {
+        const p = B.MeshBuilder.CreatePlane('c4-panel', { width, height, sideOrientation: B.Mesh.DOUBLESIDE }, scene);
+        p.position.set(0, base + height / 2, z);
+        p.material = panelMat;
+        p.parent = root;
+        p.isPickable = false;
+        p.receiveShadows = true;
+    }
+    const railMat = mats.plastic('#1b3a9e', { gloss: 0.6 });
+    for (const side of [-1, 1]) {
+        const rail = B.MeshBuilder.CreateBox('c4-rail', { width: 0.16, height: height + 0.1, depth: 0.42 }, scene);
+        rail.position.set(side * (width / 2 + 0.08), base + height / 2, 0);
+        rail.material = railMat; rail.parent = root; rail.isPickable = false;
+        const foot = B.MeshBuilder.CreateBox('c4-foot', { width: 0.3, height: 0.12, depth: 1.6 }, scene);
+        foot.position.set(side * (width / 2 + 0.08), 0.06, 0);
+        foot.material = railMat; foot.parent = root; foot.isPickable = false;
+    }
+    const bottom = B.MeshBuilder.CreateBox('c4-bottom', { width: width + 0.32, height: 0.12, depth: 0.42 }, scene);
+    bottom.position.set(0, base - 0.06, 0);
+    bottom.material = railMat; bottom.parent = root; bottom.isPickable = false;
+
+    // Table top for the frame to stand on (catches shadows)
+    const table = B.MeshBuilder.CreateGround('c4-table', { width: width + 3, height: 4 }, scene);
+    table.material = mats.wood('table', '#8b5e3c', '#5b3a22', 89, 0.3);
+    table.receiveShadows = true; table.isPickable = false; table.parent = root;
+
+    for (let row = 0; row < size; row++) {
+        for (let col = 0; col < size; col++) {
+            const index = row * size + col;
+            const pos = new B.Vector3(col - half, base + m + (size - 1 - row) + 0.5, 0);
+            const pick = B.MeshBuilder.CreateBox(`pick-${index}`, { width: 1, height: 1, depth: 0.5 }, scene);
+            pick.position.copyFrom(pos);
+            pick.isVisible = false;
+            pick.metadata = { cell: index };
+            pick.parent = root;
+            cells.set(index, { pos, pick });
+        }
+    }
+
+    return { root, cells, vertical: true, camera: { alpha: -Math.PI / 2, beta: 1.32 }, markerLift: 0, dropHeight: base + height + 0.8 };
+}
+
+// ── Code Breaker: peg board ──────────────────────────────────────────
+
+export const CODE_ROW = 11;
+const CODE_ROWS = 10;
+
+function buildCodeBreaker(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const rowZ = r => -4.6 + r * 0.92;
+    const guessX = c => -2.05 + c * 0.92;
+    const keyX = 1.95;
+    const secretZ = rowZ(CODE_ROWS) + 0.35;
+
+    const slab = B.MeshBuilder.CreateBox('cb-slab', { width: 5.4, height: 0.3, depth: 11.8 }, scene);
+    slab.position.set(0, -0.15, 0.35);
+    slab.material = mats.plastic('#232a36', { gloss: 0.55 });
+    slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+
+    const divider = B.MeshBuilder.CreateBox('cb-divider', { width: 0.05, height: 0.02, depth: 9.4 }, scene);
+    divider.position.set(1.45, 0.005, rowZ(4.5));
+    divider.material = mats.plastic('#3a4354'); divider.parent = root; divider.isPickable = false;
+
+    const holeMat = mats.plastic('#0d1016', { gloss: 0.1 });
+    const hole = (x, z, d) => {
+        const h = B.MeshBuilder.CreateCylinder('hole', { diameter: d, height: 0.02, tessellation: 20 }, scene);
+        h.position.set(x, 0.0, z);
+        h.material = holeMat; h.parent = root; h.isPickable = false;
+    };
+
+    for (let r = 0; r <= CODE_ROWS; r++) {
+        const z = r === CODE_ROWS ? secretZ : rowZ(r);
+        for (let c = 0; c < 4; c++) {
+            const index = r * CODE_ROW + c;
+            const pos = new B.Vector3(guessX(c), 0.01, z);
+            hole(pos.x, z, 0.3);
+            // Every hole is clickable: guess rows for the breaker, the secret row for the maker.
+            const pick = B.MeshBuilder.CreateBox(`pick-${index}`, { width: 0.88, height: 0.1, depth: 0.88 }, scene);
+            pick.position.copyFrom(pos);
+            pick.isVisible = false;
+            pick.metadata = { cell: index };
+            pick.parent = root;
+            cells.set(index, { pos, pick });
+        }
+        if (r === CODE_ROWS) {
+            // The maker's "lock code" button sits beside the secret, in the feedback column.
+            const index = r * CODE_ROW + 4;
+            const pos = new B.Vector3(keyX, 0.01, z);
+            const pick = B.MeshBuilder.CreateBox(`pick-${index}`, { width: 0.8, height: 0.1, depth: 0.8 }, scene);
+            pick.position.copyFrom(pos);
+            pick.isVisible = false;
+            pick.metadata = { cell: index };
+            pick.parent = root;
+            cells.set(index, { pos, pick, slotCentre: pos.clone() });
+            continue;
+        }
+        for (let k = 0; k < 4; k++) {
+            const index = r * CODE_ROW + 4 + k;
+            const pos = new B.Vector3(keyX + (k % 2 ? 0.18 : -0.18), 0.01, z + (k < 2 ? 0.18 : -0.18));
+            hole(pos.x, pos.z, 0.12);
+            let pick = null;
+            if (k === 0) {
+                // Column 4 doubles as the "submit guess" button for the active row.
+                pick = B.MeshBuilder.CreateBox(`pick-${index}`, { width: 0.8, height: 0.1, depth: 0.8 }, scene);
+                pick.position.set(keyX, 0.01, z);
+                pick.isVisible = false;
+                pick.metadata = { cell: index };
+                pick.parent = root;
+            }
+            cells.set(index, { pos, pick, slotCentre: new B.Vector3(keyX, 0.01, z) });
+        }
+    }
+
+    const shield = B.MeshBuilder.CreateBox('cb-shield', { width: 4.0, height: 0.55, depth: 0.85 }, scene);
+    shield.setPivotPoint(new B.Vector3(0, -0.275, 0.425));
+    shield.position.set(guessX(1.5), 0.275, secretZ);
+    shield.material = mats.canvas('cb-shield', 512, 128, (ctx, w, h) => {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#3a4252');
+        g.addColorStop(1, '#1d222c');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.font = '700 64px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('? ? ? ?', w / 2, h / 2 + 4);
+    }, { gloss: 0.5 });
+    shield.parent = root;
+    shield.isPickable = false;
+
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.7 }, shield, markerLift: 0.02 };
+}
+
+// ── Mancala: carved wooden board ─────────────────────────────────────
+
+/** World position of a Mancala cell's bowl centre (pits 0–5 near row, 7–12 far row, stores at the ends). */
+export function mancalaCellXZ(i) {
+    const spacing = 1.15;
+    if (i <= 5) return [(i - 2.5) * spacing, -0.75];        // X's pits, left → right
+    if (i === 6) return [4.35, 0];                          // X's store (right)
+    if (i <= 12) return [(2.5 - (i - 7)) * spacing, 0.75];  // O's pits, right → left
+    return [-4.35, 0];                                      // O's store (left)
+}
+
+const MANCALA_W = 10.4, MANCALA_D = 3.3, PIT_DEPTH = 0.28;
+
+function buildMancala(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const wood = mats.wood('mancala', '#9a5b2c', '#5e3416', 97, 0.45);
+    const bowlWood = mats.wood('mancala-bowl', '#6e3d1b', '#3c1e0a', 101, 0.35);
+
+    // Top surface: wood with the pit openings cut out (alpha), so the bowls below show through.
+    const res = 100;
+    const top = B.MeshBuilder.CreateGround('mancala-top', { width: MANCALA_W, height: MANCALA_D }, scene);
+    top.material = mats.canvas('mancala-top', MANCALA_W * res, MANCALA_D * res, (ctx, w, h) => {
+        drawWoodGrain(ctx, Math.max(w, h), '#a0602e', '#5e3416', 97, 160);
+        // rounded ends: clear the corners outside a stadium shape
+        ctx.globalCompositeOperation = 'destination-in';
+        ctx.beginPath(); ctx.roundRect(0, 0, w, h, h / 2); ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = 'rgba(40, 18, 5, 0.6)';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.roundRect(8, 8, w - 16, h - 16, h / 2 - 8); ctx.stroke();
+        for (let i = 0; i < 14; i++) {
+            const [x, z] = mancalaCellXZ(i);
+            const store = i === 6 || i === 13;
+            const cx = (x + MANCALA_W / 2) * res, cy = (MANCALA_D / 2 - z) * res;
+            const rx = 0.5 * res, ry = (store ? 1.3 : 0.5) * res;
+            ctx.strokeStyle = 'rgba(30, 12, 2, 0.75)'; ctx.lineWidth = 10;
+            ctx.beginPath(); ctx.ellipse(cx, cy, rx + 4, ry + 4, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.globalCompositeOperation = 'source-over';
+        }
+    }, { alpha: true, gloss: 0.4 });
+    // Alpha-test (not blend) the cut-outs: a blended top is depth-sorted from its centre and
+    // would draw over the far row's count labels.
+    top.material.transparencyMode = B.Material.MATERIAL_ALPHATEST;
+    top.material.alphaCutOff = 0.5;
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    // Body: base slab, long side walls and rounded end caps (open-topped, so they never hide the bowls).
+    const base = B.MeshBuilder.CreateBox('mancala-base', { width: MANCALA_W - MANCALA_D, height: 0.2, depth: MANCALA_D }, scene);
+    base.position.y = -0.42; base.material = wood; base.parent = root; base.isPickable = false;
+    for (const side of [-1, 1]) {
+        const wall = B.MeshBuilder.CreateBox('mancala-wall', { width: MANCALA_W - MANCALA_D, height: 0.52, depth: 0.06 }, scene);
+        wall.position.set(0, -0.26, side * (MANCALA_D / 2 - 0.03));
+        wall.material = wood; wall.parent = root; wall.isPickable = false;
+        const end = B.MeshBuilder.CreateCylinder('mancala-end', { diameter: MANCALA_D, height: 0.52, tessellation: 48, cap: B.Mesh.CAP_START }, scene);
+        end.position.set(side * (MANCALA_W - MANCALA_D) / 2, -0.26, 0);
+        end.material = wood; end.parent = root; end.isPickable = false;
+    }
+
+    // Bowls (lathed dishes) and pick targets
+    for (let i = 0; i < 14; i++) {
+        const [x, z] = mancalaCellXZ(i);
+        const store = i === 6 || i === 13;
+        const bowl = B.MeshBuilder.CreateLathe('bowl', {
+            shape: [[0, -PIT_DEPTH], [0.22, -PIT_DEPTH + 0.02], [0.38, -PIT_DEPTH + 0.08], [0.47, -0.12], [0.51, 0]].map(([r, y]) => new B.Vector3(r, y, 0)),
+            tessellation: 40, sideOrientation: B.Mesh.DOUBLESIDE,
+        }, scene);
+        bowl.position.set(x, -0.002, z);
+        if (store) bowl.scaling.z = 2.6;
+        bowl.material = bowlWood; bowl.receiveShadows = true; bowl.isPickable = false; bowl.parent = root;
+
+        const pos = new B.Vector3(x, -PIT_DEPTH + 0.02, z);
+        let pick = null;
+        if (!store) {
+            pick = B.MeshBuilder.CreateBox(`pick-${i}`, { width: 1.0, height: 0.5, depth: 1.0 }, scene);
+            pick.position.set(x, -0.1, z);
+            pick.isVisible = false;
+            pick.metadata = { cell: i };
+            pick.parent = root;
+        }
+        cells.set(i, { pos, pick, store, labelPos: new B.Vector3(x, 0.006, store ? -1.45 : z + (i <= 5 ? -0.6 : 0.6)) });
+    }
+
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.82 }, markerLift: PIT_DEPTH - 0.01 };
+}
+

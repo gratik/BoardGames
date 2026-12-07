@@ -139,23 +139,14 @@
     [Parameter] public int BoardSize { get; set; } = 3;
     [Parameter] public EventCallback<int> OnCellClick { get; set; }
     [Parameter] public Player CurrentPlayer { get; set; } = Player.None;
+    [Parameter] public Player HumanSide { get; set; } = Player.X;
+    [Parameter] public int Count { get; set; }
     [Parameter] public GameMode Mode { get; set; } = GameMode.PvP;
     [Parameter] public GameResult Result { get; set; } = GameResult.InProgress;
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
-    private bool IsPieceVisible
-    {
-        get
-        {
-            if (Value == Player.None) return true;
-            if (Result != GameResult.InProgress) return true;
-            if (CurrentGame == GameType.CodeBreaker && Index >= 110) return false;
-            if (CurrentGame != GameType.Battleship) return true;
-            if (Piece == PieceType.Hit || Piece == PieceType.Miss) return true;
-            if (Mode == GameMode.CvC) return true;
-            return Value == CurrentPlayer;
-        }
-    }
+    private bool IsPieceVisible =>
+        BoardGames.App.Core.Services.PieceVisibility.IsVisible(CurrentGame, Index, Value, Piece, Result, Mode, CurrentPlayer, HumanSide);
 
     private string GetPieceImage()
     {
@@ -183,6 +174,9 @@
                 if (Piece != PieceType.None) return "●";
                 return "";
             }
+
+            if (CurrentGame == GameType.Mancala)
+                return Index < BoardGames.App.Core.Services.MancalaRules.Ring && Count > 0 ? Count.ToString() : "";
 
             if (CurrentGame == GameType.Chess)
             {

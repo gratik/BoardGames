@@ -10,7 +10,7 @@ This guide walks through implementing a new board game from scratch. Follow ever
 - [ ] Add UI option in `MainLayout.razor`
 - [ ] Add help section in `HelpDialog.razor`
 - [ ] Configure defaults in `HomeViewModel.HandleGameTypeChangedAsync`
-- [ ] Add `GameCell.razor` rendering if needed
+- [ ] Add 3D board + pieces in `wwwroot/js/board3d/` ([3D rendering](3d-rendering.md)) and `GameCell.razor` fallback if needed
 - [ ] Add unit tests
 - [ ] Verify PvP, PvC, and CvC modes
 
@@ -204,7 +204,11 @@ else if (type == GameType.YourGame)
 
 Also update `Is3DSupported` / `IsBoardSizeSupported` if your game should allow those toggles (currently Tic-Tac-Toe only).
 
-### GameCell.razor (if needed)
+### 3D board and pieces
+
+Add a board style in `wwwroot/js/board3d/boards.js` and a piece builder in `pieces.js`. Movement games also go in `MOVEMENT_GAMES` in `boardRenderer.js`. See [3D rendering](3d-rendering.md#adding-a-game).
+
+### GameCell.razor (DOM fallback, if needed)
 
 Branch on `CurrentGame == GameType.YourGame` for custom symbols, images, or visibility rules. See existing branches for Take the Brain (images), Draughts (checkers), Code Breaker (hidden secret cells at index ≥ 110).
 

@@ -24,6 +24,33 @@
             <div class="camera-cue" aria-live="polite">
                 @(ViewModel.CameraCueMessage ?? (ViewModel.Mode == GameMode.CvC ? "CvC cameras are ready." : "Switch to CvC to activate cinematic cues."))
             </div>
+            @if (ViewModel.IsOnline)
+            {
+                <div class="online-panel" role="region" aria-label="Online play">
+                    @if (ViewModel.Room is null)
+                    {
+                        <span class="online-title">Play a friend online</span>
+                        <button class="btn btn-sm btn-primary" @onclick="ViewModel.CreateRoomAsync">Create room</button>
+                        <span class="online-or">or</span>
+                        <input class="room-input" placeholder="Room code" maxlength="5" @bind="_joinCode" @bind:event="oninput" aria-label="Room code" />
+                        <button class="btn btn-sm btn-outline" @onclick="() => ViewModel.JoinRoom(_joinCode)" disabled="@(string.IsNullOrWhiteSpace(_joinCode))">Join</button>
+                        @if (ViewModel.OnlineError is { } error)
+                        {
+                            <span class="online-error" role="alert">@error</span>
+                        }
+                    }
+                    else
+                    {
+                        <span>Room <strong class="room-code">@ViewModel.Room.Code</strong> · you play <strong>@(ViewModel.Seat == Player.X ? "X" : "O")</strong></span>
+                        <span class="online-status">
+                            @(ViewModel.OnlineWaiting ? "Waiting for your friend: share the room code." :
+                              ViewModel.Engine.Result != GameResult.InProgress ? "Game over: New Game starts a rematch." :
+                              ViewModel.InputLocked ? "Opponent's turn…" : "Your turn")
+                        </span>
+                        <button class="btn btn-sm btn-outline" @onclick="ViewModel.LeaveRoom">Leave</button>
+                    }
+                </div>
+            }
             <GameStatus Engine="ViewModel.Engine" IsAiThinking="@ViewModel.IsAiThinking" PlayerXName="@ViewModel.PlayerXName" PlayerOName="@ViewModel.PlayerOName" PlayerXColor="@ViewModel.PlayerXColor" PlayerOColor="@ViewModel.PlayerOColor" />
             <GameBoard Engine="ViewModel.Engine"
                        OnHumanMove="ViewModel.HandleHumanMoveAsync"
@@ -39,13 +66,28 @@
                        BlockCells="@ViewModel.BlockCells"
                        DrawCells="@ViewModel.DrawCells"
                        ShowResetAnim="@ViewModel.ShowResetAnim"
-                       AiMoveEvaluations="ViewModel.ShowAiVisualization ? ViewModel.AiMoveEvaluations : null"
+                       AiMoveEvaluations="ViewModel.ShowAiVisualization && !ViewModel.IsReplaying ? ViewModel.AiMoveEvaluations : null"
                        VisualizationMode="ViewModel.VisualizationMode"
                        StepIndex="ViewModel.StepIndex"
                        IsPerspective="ViewModel.IsPerspective"
                        PerspectiveRotationX="ViewModel.PerspectiveRotationX"
                        PerspectiveRotationZ="ViewModel.PerspectiveRotationZ"
-                       PerspectiveSpacing="ViewModel.PerspectiveSpacing" />
+                       PerspectiveSpacing="ViewModel.PerspectiveSpacing"
+                       Graphics="ViewModel.Graphics"
+                       ReplayBoard="ViewModel.ReplayBoard"
+                       ReplayToMove="ViewModel.ReplayToMove"
+                       PlayerSide="ViewModel.ViewerSide"
+                       InputLocked="ViewModel.InputLocked" />
+            @if (ViewModel.PhaseHint is { } phaseHint)
+            {
+                <div class="phase-hint" role="status" aria-live="polite">
+                    <span>@phaseHint</span>
+                    @if (ViewModel.CanRandomizeFleet)
+                    {
+                        <button class="btn btn-sm btn-outline" @onclick="ViewModel.RandomizeFleetAsync">Random fleet</button>
+                    }
+                </div>
+            }
             @if (ViewModel.HintIndex.HasValue && ViewModel.Mode == GameMode.PvC && ViewModel.Engine.Result == GameResult.InProgress)
             {
                 <div class="hint-explanation">
@@ -80,12 +122,21 @@
                           StepIndex="@ViewModel.StepIndex"
                           OnStepIndexChanged="ViewModel.HandleStepIndexChanged"
                           StepPlay="@ViewModel.StepPlay"
-                          OnStepPlayChanged="ViewModel.HandleStepPlayChanged" />
+                          OnStepPlayChanged="ViewModel.HandleStepPlayChanged"
+                          Graphics="ViewModel.Graphics"
+                          OnGraphicsChanged="ViewModel.SetGraphicsAsync" />
         </div>
     </div>
     <div class="stats-column">
         <StatsPanel @ref="_statsPanel" ActiveMode="ViewModel.Mode" OnReset="StateHasChanged" />
         <MoveHistory History="ViewModel.Engine.MoveHistory"
+                     Movers="ViewModel.Engine.MoveMovers"
+                     ReplayIndex="ViewModel.ReplayIndex"
+                     ReplayPlaying="ViewModel.ReplayPlaying"
+                     OnReplayGoTo="ViewModel.ReplayGoTo"
+                     OnReplayStep="ViewModel.ReplayStep"
+                     OnReplayExit="ViewModel.ExitReplay"
+                     OnReplayTogglePlay="ViewModel.ToggleReplayPlayback"
                      PlayerXName="@ViewModel.PlayerXName"
                      PlayerOName="@ViewModel.PlayerOName"
                      PlayerXColor="@ViewModel.PlayerXColor"
@@ -97,6 +148,8 @@
 
 @code {
     private StatsPanel? _statsPanel;
+
+    private string? _joinCode;
 
     protected override void OnInitialized()
     {

@@ -1,15 +1,23 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Models;
 
 namespace BoardGames.App.Core.Services;
 
+/// <summary>
+/// Chess, including castling and en passant. Per-square state uses <see cref="Board.GetCount"/>:
+/// 0 = never moved, 1 = has moved, 2 = a pawn that has just advanced two squares
+/// (capturable en passant on the very next move only).
+/// </summary>
 public sealed class ChessRules : IGameRules
 {
     public GameType Type => GameType.Chess;
 
     private const int Size = 8;
+    private const int Moved = 1;
+    private const int JustDoubleStepped = 2;
 
     public void InitializeBoard(Board board)
     {
@@ -147,17 +155,37 @@ public sealed class ChessRules : IGameRules
 
     private static void ApplyMove(Board board, int from, int to, Player player)
     {
+        // An en passant chance lasts for one reply only.
+        for (int i = 0; i < board.CellCount; i++)
+            if (board.GetCount(i) == JustDoubleStepped) board.SetCount(i, Moved);
+
         var piece = board.GetPiece(from);
+        int fromRow = from / Size, fromCol = from % Size, toRow = to / Size, toCol = to % Size;
+        bool doubleStep = false;
 
         if (piece == PieceType.Pawn)
         {
-            int targetRow = to / Size;
-            if ((player == Player.X && targetRow == 0) || (player == Player.O && targetRow == Size - 1))
+            // En passant: diagonal step onto an empty square captures the pawn beside us.
+            if (fromCol != toCol && board[to] == Player.None)
+                board.UndoMove(fromRow * Size + toCol);
+
+            doubleStep = Math.Abs(toRow - fromRow) == 2;
+            if ((player == Player.X && toRow == 0) || (player == Player.O && toRow == Size - 1))
                 piece = PieceType.Queen;
+        }
+        else if (piece == PieceType.King && Math.Abs(toCol - fromCol) == 2)
+        {
+            // Castling: bring the rook across to the square the king passed over.
+            int rookFrom = toCol > fromCol ? fromRow * Size + Size - 1 : fromRow * Size;
+            int rookTo = toCol > fromCol ? to - 1 : to + 1;
+            board.UndoMove(rookFrom);
+            board.MakeMove(rookTo, player, PieceType.Rook);
+            board.SetCount(rookTo, Moved);
         }
 
         board.UndoMove(from);
         board.MakeMove(to, player, piece);
+        board.SetCount(to, doubleStep ? JustDoubleStepped : Moved);
     }
 
     private static IReadOnlyList<int> GetPseudoLegalDestinations(Board board, int from, Player player)
@@ -185,10 +213,32 @@ public sealed class ChessRules : IGameRules
                 break;
             case PieceType.King:
                 AddKingMoves(board, from, player, dests);
+                AddCastling(board, from, player, dests);
                 break;
         }
 
         return dests;
+    }
+
+    /// <summary>
+    /// Castling: king and rook unmoved, squares between empty, and the king neither in check
+    /// nor crossing an attacked square. (Landing in check is rejected by <see cref="IsLegalMove"/>.)
+    /// </summary>
+    private static void AddCastling(Board board, int from, Player player, List<int> dests)
+    {
+        int home = player == Player.X ? 60 : 4;
+        if (from != home || board.GetCount(home) != 0) return;
+        var enemy = Opponent(player);
+        if (IsSquareAttacked(board, home, enemy)) return;
+
+        bool RookReady(int sq) => board[sq] == player && board.GetPiece(sq) == PieceType.Rook && board.GetCount(sq) == 0;
+        bool Empty(params int[] sqs) => sqs.All(s => board[s] == Player.None);
+        bool Safe(params int[] sqs) => sqs.All(s => !IsSquareAttacked(board, s, enemy));
+
+        if (RookReady(home + 3) && Empty(home + 1, home + 2) && Safe(home + 1, home + 2))
+            dests.Add(home + 2);
+        if (RookReady(home - 4) && Empty(home - 1, home - 2, home - 3) && Safe(home - 1, home - 2))
+            dests.Add(home - 2);
     }
 
     private static void AddPawnMoves(Board board, int from, Player player, List<int> dests)
@@ -217,6 +267,14 @@ public sealed class ChessRules : IGameRules
 
             var target = board[nr * Size + nc];
             if (target != Player.None && target != player)
+                dests.Add(nr * Size + nc);
+
+            // En passant: capture a pawn that has just stepped two squares past this one.
+            int beside = r * Size + nc;
+            if (target == Player.None
+                && board[beside] == Opponent(player)
+                && board.GetPiece(beside) == PieceType.Pawn
+                && board.GetCount(beside) == JustDoubleStepped)
                 dests.Add(nr * Size + nc);
         }
     }

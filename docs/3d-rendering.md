@@ -1,0 +1,115 @@
+# 3D board rendering (Babylon.js)
+
+The board is drawn by [Babylon.js](https://www.babylonjs.com/) in a `<canvas>` owned by `GameBoard.razor`. Game rules and state stay in C#; the browser only draws what it is sent and reports clicks back.
+
+```
+GameBoard.razor ──(JSON BoardSceneState, every render if changed)──► boardRenderer.js
+       ▲                                                                   │
+       └──── [JSInvokable] OnSceneCellClick / OnSceneCellHover / OnSceneHoverEnd ◄┘
+```
+
+## Files
+
+| File | Role |
+|------|------|
+| `Components/Game/Rendering/BoardSceneState.cs` | Immutable snapshot sent to JS: owners, piece names, highlights, heatmap, camera options. Applies `PieceVisibility`, so hidden pieces never reach the browser. |
+| `Core/Services/PieceVisibility.cs` | Shared fog-of-war rule (Battleship fleets, Code Breaker secret). Used by both `GameCell` and the scene state. |
+| `Components/Game/GameBoard.razor` | Hosts the canvas, imports the JS module, pushes JSON when it changes, receives `[JSInvokable]` callbacks. |
+| `wwwroot/js/board3d/babylonLoader.js` | Lazy-loads Babylon.js + earcut from `wwwroot/lib` (self-hosted), falling back to the pinned jsDelivr copy; both checked with the same SRI hash. |
+| `wwwroot/js/board3d/boardRenderer.js` | Scene, camera, lights, shadows, picking, state diffing, animations, highlight markers. |
+| `wwwroot/js/board3d/boards.js` | Per-game board geometry and the cell index → world position map. |
+| `wwwroot/js/board3d/pieces.js` | Procedural piece meshes (lathed chess set, checkers, discs, stones, pegs, ships, Take the Brain figurines). Templates are cached and cloned. |
+| `wwwroot/js/board3d/backdrops.js` | Per-game background picture (panorama + perspective floor painted on a canvas), contact shadow, light tint and ambient particles. |
+| `wwwroot/js/board3d/materials.js` | Material cache plus canvas-drawn textures (wood grain, felt, Go grid, ocean, labels). |
+| `wwwroot/js/board3d/tween.js` | Tiny tween runner ticked from the render loop. |
+
+No binary assets are needed: every texture, background and model is generated in code. (The Take the Brain photos in `wwwroot/images/` are only used by the DOM fallback.)
+
+## Fallback and accessibility
+
+- The original DOM grid (`GameCell` buttons) is still rendered, visually hidden but focusable. Arrow-key navigation (`navigation.js`) and screen readers keep working, and the focused cell gets a highlight in 3D.
+- If Babylon.js fails to load or WebGL is unsupported, `GameBoard` switches to `engine-fallback` and shows the DOM grid as before.
+- bUnit tests run against the DOM grid; the renderer is never started there.
+
+## How updates animate
+
+`boardRenderer.apply()` compares the new snapshot with the previous one:
+
+| Change | Animation |
+|--------|-----------|
+| Layout key changed (game, size, depth, perspective spacing, player colours) | Rebuild the board; pieces drop in (or appear instantly if only colours/spacing changed) |
+| Movement games: piece vanished in one cell and appeared in another for the same owner | Slide with an arc (knights hop higher); promotion swaps the model with a pop |
+| Piece removed with no matching destination | Capture: shrink, sink and fade |
+| Othello owner change | Disc flip |
+| New piece | Drop (Connect Four drops from the top of the column with a bounce) |
+| Battleship hit / miss | Peg drop plus fire / splash particles |
+| Game won | Winning pieces outlined, glowing line for line games, particle burst |
+
+Animation speed adapts to how quickly updates arrive, so fast CvC games never lag behind the engine.
+
+## Backgrounds
+
+Each game has a themed background behind the board, drawn once per game switch by `backdrops.js`:
+
+| Game | Scene |
+|------|-------|
+| Battleship | Open sea with warships, a lighthouse and gulls |
+| Chess | Library study with bookcases and a lit window |
+| Draughts | Parlour with a fireplace and a checked tablecloth (the light flickers gently) |
+| Breakthrough | Castle walls and towers flying both players' banners |
+| Take the Brain | 1970s swirl wallpaper and a shag carpet |
+| Othello | Dark lounge with warm bokeh lights |
+| Gomoku | Tea room with shoji screens, a mountain view and drifting blossom petals |
+| Connect Four | Playroom with toy blocks and a rainbow |
+| Tic-Tac-Toe | Synthwave sunset over a neon grid |
+| Code Breaker | Spy HQ with monitors and floating data particles |
+| Mancala | Savanna sunset with acacia trees over a woven mat |
+
+The picture is a screen-space `Layer`, cover-fitted through the texture's UV scale and offset (not `Layer.scale`, which shrinks the quad). It shifts slightly as you orbit for a bit of parallax. To add one, write a panorama painter and an `ENVIRONMENTS` entry (floor pattern, horizon, light tint).
+
+## Take the Brain figurines
+
+The pieces are modelled on the original moulded figures in `REFERENCE/TakeTheBrain`:
+- **Brain:** a tall stem, an egg body with folded arms, spectacles and a black hair cap.
+- **Numskull:** a pear body with a belt, a flat cap, and arms flung up with fists.
+- **Ninny:** a round body, a big grin and pudding-bowl hair.
+
+They face the camera so both players can see the characters. The board uses the original yellow and orange squares, with blue arrows on orange squares and green arrows on yellow ones.
+
+## Mancala
+
+A carved wooden board: the top is a wood plane with the pit openings cut out (alpha-tested, so it never hides the far row's labels), with lathed bowls beneath. Each pit's stones are one cached template per seed count (`seeds` in `pieces.js`). Count labels sit on the rim. A move swaps the changed piles and pops them in a ripple around the board in sowing order (`sowMancala`).
+
+## Battleship and Code Breaker extras
+
+- Battleship's two layers render side by side with an "X FLEET" / "O FLEET" plate. While you place ships, `BoardSceneState.Ghost` carries a translucent preview of the hovered placement. `GameBoard` builds it by simulating the click on a copy of the board.
+- Hull segments pick their bow and stern shape from neighbouring cells *within the same layer* (`shipVariant`).
+- Code Breaker's secret row has clickable holes and a ✓ lock button (cell 114). The shield opens whenever the viewer is the code maker or the game is over.
+
+## Camera
+
+`ArcRotateCamera`: drag to orbit, pinch to zoom on touch. The mouse wheel is left for page scrolling. Double-clicking empty space resets the view. The view is fitted to the board's bounding box for the current aspect ratio. In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer gap.
+
+## Adding a game
+
+1. Add a board style in `boards.js` (a `CHECKER_STYLES` entry, a textured surface, or a custom builder like Connect Four / Code Breaker), and a background in `backdrops.js`.
+2. Add a case in `PieceFactory.build` in `pieces.js` for the game's pieces.
+3. If pieces move between cells, add the game to `MOVEMENT_GAMES` in `boardRenderer.js` so moves slide instead of drop.
+4. If some pieces must stay hidden, extend `PieceVisibility.IsVisible`. That keeps both renderers consistent.
+
+## Gotchas
+
+- `BoardSceneState` is compared as a JSON string; only changed snapshots cross the circuit.
+- Piece templates are built per (game, piece, owner, variant); changing player colours rebuilds the factory.
+- The glow layer only picks up meshes with `metadata.glow` set (markers), so pieces and boards never bloom by accident.
+- When the browser tab is hidden, `requestAnimationFrame` pauses and so do animations. They resume when the tab is visible again.
+- Bumping the Babylon.js version means replacing `wwwroot/lib/babylonjs/babylon.js`, the CDN URL and the `integrity` hash in `babylonLoader.js`.
+
+## Sound
+
+`wwwroot/js/sound.js` synthesises every sound with WebAudio. The renderer calls `tttSound.effect(kind)` when an animation lands: `wood`, `stone`, `plastic`, `neon`, `peg`, `flip`, `splash`, `boom`, `capture`, `seed` or `chime`. While the 3D board is active it owns move sounds, so the generic `move` beep from Blazor is skipped. All sounds respect the mute button.
+
+## Graphics settings and replays
+
+- `BoardSceneState.Graphics` carries the user's switches. Backgrounds off disposes the backdrop and makes the canvas transparent. Shadows toggle `shadowEnabled` on the sun. Effects off skips particles. Animations off finishes every tween immediately.
+- During a replay `GameBoard` renders `ReplayBoard` instead of the live board and accepts no input. Because the renderer diffs snapshots, stepping through a replay animates the moves.

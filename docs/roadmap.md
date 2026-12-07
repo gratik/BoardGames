@@ -1,0 +1,32 @@
+# Roadmap
+
+Priority order, highest first. Tick items off as they land.
+
+## 1. Correctness
+
+- [x] **Chess rules** — the rules were right; the 4 failing tests used impossible positions and were rewritten. Fixed a real AI bug: Minimax couldn't tell checkmate from stalemate, so a winning computer could stalemate you.
+- [x] **Chess: castling and en passant** — "has moved" and "just double-stepped" are kept in `Board.GetCount`, so no history is needed in the rules.
+- [x] **Code Breaker computer player** — code setting is now a real move; the computer can crack your code (Knuth's method on Hard) or set one. Pick a side with *Play as* in PvC.
+- [x] **Battleship as two grids** — a separate ocean per player, fleet placement (click, rotate, or random), and a probability-hunting computer opponent.
+- [x] **Play as X or O against the computer** — e.g. Chess as Black; the computer only moves on its own turn, and undo, stats and fog of war follow your side.
+
+## 2. Polish
+
+- [x] **Per-game sound effects** — synthesised in `sound.js` (no audio files) and triggered by the 3D board as pieces land, so the computer's moves have sound too.
+- [x] **Self-host Babylon.js** — served from `wwwroot/lib` (same integrity hashes), with the pinned CDN copy as a fallback.
+- [x] **Graphics settings** — Backgrounds / Shadows / Particles & effects / Animations, under *Appearance*; saved per browser.
+- [x] **Replay viewer** — step, play back or click any move in Move History; new moves return to live play. Move History now shows who really moved (extra turns, setup phases).
+- [x] **Online two-player** — *Online* mode: create a room, share the 5-letter code, play from two browsers (rematch with New Game).
+
+## 3. New games (suggested order)
+
+| # | Game | Why this order |
+|---|------|----------------|
+| 1 | ~~**Mancala (Kalah)**~~ ✅ done | Plays unlike anything we have, tiny rule set, great in 3D. |
+| 2 | **Nine Men's Morris** | Small and quick; placement-then-movement phases reuse both engine paths. |
+| 3 | **Hex** | Placement only, no draws, minimax works as-is; first hexagonal board layout. |
+| 4 | **Dots and Boxes** | Very simple rules; fits the chalkboard/neon look. |
+| 5 | **Hnefatafl** | Asymmetric movement game; reuses the movement-game plumbing. |
+| 6 | **Go (9×9)** | Reuses Gomoku's board and stones; captures and scoring are the real work. |
+| 7 | **Chinese Checkers** | Chained hops like draughts on a star board; first game for more than two players. |
+| 8 | **Backgammon** | Dice and racing; biggest rules lift, so it comes last. |

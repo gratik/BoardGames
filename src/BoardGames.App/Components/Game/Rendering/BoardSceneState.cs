@@ -1,0 +1,205 @@
+using System.Text.Json;
+using BoardGames.App.Core.Models;
+using BoardGames.App.Core.Services;
+using BoardGames.App.Core.Services.Interfaces;
+
+namespace BoardGames.App.Components.Game.Rendering;
+
+/// <summary>
+/// Snapshot of everything the Babylon.js board renderer needs to draw a frame.
+/// Hidden pieces are already stripped, so the browser never sees secret information.
+/// </summary>
+public sealed record BoardSceneState
+{
+    public required string Game { get; init; }
+    public required int Size { get; init; }
+    public required int Depth { get; init; }
+    public required string Result { get; init; }
+    public required int CurrentPlayer { get; init; }
+    public required string XColor { get; init; }
+    public required string OColor { get; init; }
+
+    /// <summary>Owner per cell (0 = none, 1 = X, 2 = O) after visibility rules.</summary>
+    public required int[] Owners { get; init; }
+
+    /// <summary><see cref="PieceType"/> name per cell, or empty string when nothing is shown.</summary>
+    public required string[] Pieces { get; init; }
+
+    /// <summary>Per-cell quantities (Mancala seeds), otherwise empty.</summary>
+    public int[] Counts { get; init; } = [];
+
+    /// <summary>Direction pointer bit-masks per cell (Take the Brain only, otherwise empty).</summary>
+    public required int[] Pointers { get; init; }
+
+    public required int[] Clickable { get; init; }
+    public required int[] ValidDestinations { get; init; }
+    public required int[] WinLine { get; init; }
+    public required int[] Fork { get; init; }
+    public required int[] Block { get; init; }
+    public required int[] Draw { get; init; }
+    public int? Selected { get; init; }
+    public int? Hint { get; init; }
+    public required HeatCell[] Heat { get; init; }
+
+    /// <summary>Translucent preview of what the hovered move would place (e.g. a Battleship hull).</summary>
+    public GhostCell[] Ghost { get; init; } = [];
+
+    /// <summary>3D quality switches chosen by the user.</summary>
+    public GraphicsSettings Graphics { get; init; } = new();
+
+    public required bool Perspective { get; init; }
+    public required int RotationX { get; init; }
+    public required int RotationZ { get; init; }
+    public required int Spacing { get; init; }
+    public required bool ResetAnim { get; init; }
+
+    /// <summary>AI evaluation overlay for one cell; <c>T</c> is the score normalised to 0..1.</summary>
+    public sealed record HeatCell(int Index, double? T, int? Score, string? Label);
+
+    public sealed record GhostCell(int Index, int Owner, string Piece);
+
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
+    public string ToJson() => JsonSerializer.Serialize(this, JsonOptions);
+
+    /// <summary>Inputs from <see cref="GameBoard"/> parameters that are not on the engine.</summary>
+    public sealed record ViewOptions
+    {
+        public string XColor { get; init; } = "#1976d2";
+        public string OColor { get; init; } = "#d32f2f";
+        public int? Selected { get; init; }
+        public int? Hint { get; init; }
+        public IReadOnlyList<int>? ValidDestinations { get; init; }
+        public IReadOnlyList<int>? HoveredValidDestinations { get; init; }
+        public IReadOnlyList<int>? Fork { get; init; }
+        public IReadOnlyList<int>? Block { get; init; }
+        public IReadOnlyList<int>? Draw { get; init; }
+        public IReadOnlyList<AiMoveEvaluation>? AiEvaluations { get; init; }
+        public string VisualizationMode { get; init; } = "Heatmap";
+        public int StepIndex { get; init; }
+        public bool Perspective { get; init; }
+        public int RotationX { get; init; } = 45;
+        public int RotationZ { get; init; } = -35;
+        public int Spacing { get; init; } = -140;
+        public bool ResetAnim { get; init; }
+        public int? HoveredIndex { get; init; }
+        public GraphicsSettings Graphics { get; init; } = new();
+    }
+
+    /// <param name="board">Position to draw; defaults to the live board (a replay passes its own).</param>
+    /// <param name="toMove">Side to move in that position; defaults to the engine's current player.</param>
+    public static BoardSceneState Build(IGameEngine engine, ViewOptions view, IReadOnlyList<int> clickable, int[]? winLine,
+        Board? board = null, Player? toMove = null, Player? viewer = null)
+    {
+        bool live = board is null || ReferenceEquals(board, engine.Board);
+        board ??= engine.Board;
+        var mover = toMove ?? engine.CurrentPlayer;
+        int count = board.CellCount;
+        var owners = new int[count];
+        var pieces = new string[count];
+        bool hasPointers = engine.GameType == GameType.TakeTheBrain;
+        var pointers = hasPointers ? new int[count] : [];
+
+        for (int i = 0; i < count; i++)
+        {
+            var owner = board[i];
+            var piece = board.GetPiece(i);
+            bool visible = PieceVisibility.IsVisible(engine.GameType, i, owner, piece, engine.Result, engine.Mode, mover, viewer ?? engine.HumanSide);
+            bool shown = visible && piece != PieceType.None;
+            owners[i] = shown ? (int)owner : 0;
+            pieces[i] = shown ? piece.ToString() : string.Empty;
+            if (hasPointers) pointers[i] = engine.Rules.GetPointers(i);
+        }
+
+        var destinations = new SortedSet<int>(view.ValidDestinations ?? []);
+        destinations.UnionWith(view.HoveredValidDestinations ?? []);
+
+        return new BoardSceneState
+        {
+            Game = engine.GameType.ToString(),
+            Size = board.Size,
+            Depth = board.Depth,
+            Result = engine.Result.ToString(),
+            CurrentPlayer = (int)mover,
+            XColor = view.XColor,
+            OColor = view.OColor,
+            Owners = owners,
+            Pieces = pieces,
+            Pointers = pointers,
+            Counts = engine.GameType == GameType.Mancala
+                ? Enumerable.Range(0, count).Select(board.GetCount).ToArray()
+                : [],
+            Clickable = [.. clickable],
+            ValidDestinations = [.. destinations],
+            WinLine = winLine ?? [],
+            Fork = [.. view.Fork ?? []],
+            Block = [.. view.Block ?? []],
+            Draw = [.. view.Draw ?? []],
+            Selected = view.Selected,
+            Hint = view.Hint,
+            Heat = BuildHeat(view, board),
+            Perspective = view.Perspective,
+            RotationX = view.RotationX,
+            RotationZ = view.RotationZ,
+            Spacing = view.Spacing,
+            ResetAnim = view.ResetAnim,
+            Ghost = live ? BuildGhost(engine, view, clickable) : [],
+            Graphics = view.Graphics,
+        };
+    }
+
+    /// <summary>
+    /// Battleship placement preview: simulate the hovered click on a copy of the board and
+    /// show the ship squares it would add. Only the mover's own pieces are previewed.
+    /// </summary>
+    private static GhostCell[] BuildGhost(IGameEngine engine, ViewOptions view, IReadOnlyList<int> clickable)
+    {
+        if (engine.GameType != GameType.Battleship || view.HoveredIndex is not int hovered || !clickable.Contains(hovered))
+            return [];
+        var player = engine.CurrentPlayer;
+        var before = engine.Board;
+        var after = before.Clone();
+        try { engine.Rules.ExecuteMove(after, -1, hovered, player); }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return []; }
+
+        var ghost = new List<GhostCell>();
+        for (int i = 0; i < after.CellCount; i++)
+        {
+            var piece = after.GetPiece(i);
+            if (after[i] != player || piece == before.GetPiece(i) || piece is PieceType.Hit or PieceType.Miss) continue;
+            ghost.Add(new GhostCell(i, (int)player, piece.ToString()));
+        }
+        return [.. ghost];
+    }
+
+    private static HeatCell[] BuildHeat(ViewOptions view, Board board)
+    {
+        var evals = view.AiEvaluations;
+        if (evals is null || evals.Count == 0) return [];
+
+        IEnumerable<AiMoveEvaluation> shown = view.VisualizationMode switch
+        {
+            "Heatmap" => evals,
+            "Step" when view.StepIndex >= 0 && view.StepIndex < evals.Count => [evals[view.StepIndex]],
+            _ => [],
+        };
+
+        // Normalise over cells that can actually be drawn (empty ones), so stale scores don't skew colours.
+        var scored = evals
+            .Where(e => e.Score is not null && e.Index >= 0 && e.Index < board.CellCount && board[e.Index] == Player.None)
+            .Select(e => e.Score!.Value)
+            .ToList();
+        int min = scored.Count > 0 ? scored.Min() : 0;
+        int max = scored.Count > 0 ? scored.Max() : 0;
+        bool showColour = view.VisualizationMode == "Heatmap";
+
+        return shown
+            .Where(e => e.Index >= 0 && e.Index < board.CellCount && board[e.Index] == Player.None)
+            .Select(e => new HeatCell(
+                e.Index,
+                showColour && e.Score is int s ? (max == min ? 1.0 : (s - min) / (double)(max - min)) : null,
+                e.Score,
+                e.Label))
+            .ToArray();
+    }
+}

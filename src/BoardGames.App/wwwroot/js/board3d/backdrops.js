@@ -1,0 +1,665 @@
+// Themed surroundings for each game: a painted background picture behind the board
+// (panorama above the horizon, perspective floor below), a soft contact shadow, a light
+// tint and a few ambient particles. Everything is drawn on canvases at runtime.
+
+import { drawWoodGrain, drawNoise } from './materials.js';
+
+const PANO_W = 2048, PANO_H = 1024, HORIZON = PANO_H / 2;
+
+function rng(seed) {
+    return function () {
+        let t = (seed += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+function vgrad(ctx, y0, y1, stops, x0 = 0, w = PANO_W) {
+    const g = ctx.createLinearGradient(0, y0, 0, y1);
+    stops.forEach(([o, c]) => g.addColorStop(o, c));
+    ctx.fillStyle = g;
+    ctx.fillRect(x0, y0, w, y1 - y0);
+}
+
+function blob(ctx, x, y, rx, ry, colour) {
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function glowDot(ctx, x, y, r, colour) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, colour);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+}
+
+// ── Panorama painters (equirectangular, horizon at mid-height) ───────
+
+function paintNaval(ctx) {
+    const r = rng(7);
+    vgrad(ctx, 0, HORIZON, [[0, '#3f74b3'], [0.6, '#8fb6d8'], [1, '#d7e6ef']]);
+    for (let i = 0; i < 70; i++) {
+        const x = r() * PANO_W, y = 180 + r() * 290, w = 60 + r() * 160;
+        for (let k = 0; k < 5; k++) blob(ctx, x + (r() - 0.5) * w, y + (r() - 0.5) * 18, w * (0.3 + r() * 0.3), 10 + r() * 16, `rgba(255,255,255,${0.12 + r() * 0.14})`);
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#4d7c9f'], [0.15, '#2b5878'], [1, '#0e2638']]);
+    // Distant warships on the horizon
+    ctx.fillStyle = '#4d5866';
+    for (let i = 0; i < 9; i++) {
+        const x = r() * PANO_W, s = 0.6 + r() * 0.9, y = HORIZON + 2;
+        ctx.beginPath();
+        ctx.moveTo(x - 70 * s, y - 8 * s); ctx.lineTo(x + 80 * s, y - 8 * s); ctx.lineTo(x + 66 * s, y); ctx.lineTo(x - 60 * s, y);
+        ctx.closePath(); ctx.fill();
+        ctx.fillRect(x - 25 * s, y - 20 * s, 40 * s, 12 * s);
+        ctx.fillRect(x - 12 * s, y - 30 * s, 16 * s, 10 * s);
+        ctx.fillRect(x + 22 * s, y - 14 * s, 26 * s, 6 * s);
+        ctx.fillRect(x - 4 * s, y - 48 * s, 2.5 * s, 20 * s);
+    }
+    // A lighthouse on a rocky islet
+    const lx = 1500;
+    blob(ctx, lx, HORIZON + 4, 90, 18, '#3c4651');
+    ctx.fillStyle = '#e9e5dc';
+    ctx.beginPath(); ctx.moveTo(lx - 12, HORIZON - 6); ctx.lineTo(lx + 12, HORIZON - 6); ctx.lineTo(lx + 8, HORIZON - 80); ctx.lineTo(lx - 8, HORIZON - 80); ctx.fill();
+    ctx.fillStyle = '#c0392b';
+    ctx.fillRect(lx - 10, HORIZON - 50, 20, 10); ctx.fillRect(lx - 9, HORIZON - 28, 18, 9);
+    glowDot(ctx, lx, HORIZON - 86, 26, 'rgba(255,240,180,0.9)');
+    // Gulls
+    ctx.strokeStyle = 'rgba(40,50,60,0.7)'; ctx.lineWidth = 2;
+    for (let i = 0; i < 14; i++) {
+        const x = r() * PANO_W, y = 200 + r() * 200, s = 5 + r() * 6;
+        ctx.beginPath(); ctx.moveTo(x - s, y); ctx.quadraticCurveTo(x - s / 2, y - s / 2, x, y); ctx.quadraticCurveTo(x + s / 2, y - s / 2, x + s, y); ctx.stroke();
+    }
+}
+
+function paintStudy(ctx) {
+    const r = rng(11);
+    vgrad(ctx, 0, PANO_H, [[0, '#1a0f08'], [0.45, '#3a2414'], [0.55, '#24160c'], [1, '#100904']]);
+    // Bookcases with shelves of spines
+    const spines = ['#6b1f1f', '#2d4a2b', '#1f3352', '#7a5a22', '#4a2a4a', '#8a3b1b', '#2e2e2e', '#5c4a32'];
+    for (let bay = 0; bay < 8; bay++) {
+        const bx = bay * 256;
+        if (bay === 3) { // a tall window with warm evening light
+            vgrad(ctx, 140, 520, [[0, '#f4c27a'], [1, '#8a4a20']], bx + 30, 196);
+            ctx.fillStyle = 'rgba(244, 194, 122, 0.35)';
+            ctx.fillRect(bx + 30, 140, 196, 380);
+            ctx.fillStyle = '#2a170b';
+            ctx.fillRect(bx, 120, 30, 420); ctx.fillRect(bx + 226, 120, 30, 420); ctx.fillRect(bx + 120, 140, 14, 380); ctx.fillRect(bx + 30, 320, 196, 12);
+            continue;
+        }
+        ctx.fillStyle = '#2b1a0e';
+        ctx.fillRect(bx + 8, 110, 240, 440);
+        for (let shelf = 0; shelf < 5; shelf++) {
+            const sy = 130 + shelf * 84;
+            let x = bx + 18;
+            while (x < bx + 236) {
+                const w = 9 + r() * 14, h = 50 + r() * 26;
+                ctx.fillStyle = spines[Math.floor(r() * spines.length)];
+                ctx.fillRect(x, sy + 74 - h, w, h);
+                ctx.fillStyle = 'rgba(230, 190, 110, 0.35)';
+                ctx.fillRect(x + 2, sy + 74 - h + 8, w - 4, 3);
+                x += w + 1;
+            }
+            ctx.fillStyle = '#4a2f1a';
+            ctx.fillRect(bx + 8, sy + 74, 240, 8);
+        }
+    }
+    for (let i = 0; i < 12; i++) glowDot(ctx, r() * PANO_W, 160 + r() * 300, 60 + r() * 60, 'rgba(255, 190, 110, 0.08)');
+}
+
+function paintParlour(ctx) {
+    const r = rng(13);
+    // Striped wallpaper above a wainscot
+    for (let x = 0; x < PANO_W; x += 48) {
+        ctx.fillStyle = (x / 48) % 2 ? '#6e1f2a' : '#7d2a35';
+        ctx.fillRect(x, 0, 48, 440);
+    }
+    vgrad(ctx, 440, PANO_H, [[0, '#3b2216'], [0.2, '#2a170e'], [1, '#120904']]);
+    ctx.fillStyle = '#c9a25c'; ctx.fillRect(0, 436, PANO_W, 8);
+    // Fireplace
+    const fx = 700;
+    ctx.fillStyle = '#5b5148'; ctx.fillRect(fx - 170, 250, 340, 270);
+    ctx.fillStyle = '#3a2c22'; ctx.fillRect(fx - 190, 235, 380, 26);
+    ctx.fillStyle = '#120a06'; ctx.fillRect(fx - 110, 320, 220, 200);
+    glowDot(ctx, fx, 470, 150, 'rgba(255, 140, 40, 0.75)');
+    for (let i = 0; i < 18; i++) blob(ctx, fx + (r() - 0.5) * 140, 480 - r() * 70, 8 + r() * 10, 18 + r() * 26, `rgba(255, ${150 + r() * 90}, 40, 0.8)`);
+    // Framed pictures
+    for (const px of [250, 1150, 1500, 1850]) {
+        ctx.fillStyle = '#b48a3c'; ctx.fillRect(px - 70, 150, 140, 170);
+        const g = ctx.createLinearGradient(0, 165, 0, 305);
+        g.addColorStop(0, '#8fa4b8'); g.addColorStop(1, '#4b5d3a');
+        ctx.fillStyle = g; ctx.fillRect(px - 58, 162, 116, 146);
+    }
+}
+
+function paintCastle(ctx) {
+    const r = rng(17);
+    vgrad(ctx, 0, HORIZON, [[0, '#5d6670'], [1, '#b8bcbf']]);
+    for (let i = 0; i < 40; i++) blob(ctx, r() * PANO_W, 120 + r() * 300, 120 + r() * 140, 22 + r() * 30, 'rgba(90, 96, 104, 0.18)');
+    // Rolling hills
+    ctx.fillStyle = '#5d6b55';
+    ctx.beginPath(); ctx.moveTo(0, HORIZON);
+    for (let x = 0; x <= PANO_W; x += 32) ctx.lineTo(x, HORIZON - 30 - Math.sin(x / 170) * 18 - Math.sin(x / 61) * 6);
+    ctx.lineTo(PANO_W, HORIZON); ctx.fill();
+    // Castle walls, towers and banners all the way round
+    const stone = '#6f6a62';
+    ctx.fillStyle = stone;
+    ctx.fillRect(0, HORIZON - 120, PANO_W, 120);
+    for (let x = 0; x < PANO_W; x += 34) ctx.fillRect(x, HORIZON - 140, 20, 22);
+    for (let i = 0; i < 7; i++) {
+        const tx = 140 + i * 300 + r() * 40;
+        ctx.fillStyle = '#5f5a53'; ctx.fillRect(tx - 40, HORIZON - 230, 80, 230);
+        ctx.fillStyle = '#3f3a35';
+        ctx.beginPath(); ctx.moveTo(tx - 50, HORIZON - 230); ctx.lineTo(tx, HORIZON - 320); ctx.lineTo(tx + 50, HORIZON - 230); ctx.fill();
+        ctx.fillStyle = '#2a2623'; ctx.fillRect(tx - 8, HORIZON - 190, 16, 30);
+        ctx.strokeStyle = '#2a2623'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(tx, HORIZON - 320); ctx.lineTo(tx, HORIZON - 370); ctx.stroke();
+        ctx.fillStyle = i % 2 ? '#2f5fd0' : '#c0392b';
+        ctx.beginPath(); ctx.moveTo(tx, HORIZON - 370); ctx.lineTo(tx + 44, HORIZON - 358); ctx.lineTo(tx, HORIZON - 346); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(40,36,32,0.35)'; ctx.lineWidth = 1;
+    for (let y = HORIZON - 116; y < HORIZON; y += 14) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(PANO_W, y); ctx.stroke(); }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#55504a'], [1, '#2b2825']]);
+}
+
+function paintGroovy(ctx) {
+    // A 1970s swirl in the original game box's orange / yellow / pink palette.
+    const bands = ['#f39c12', '#f7d046', '#e8562a', '#e84393', '#fbe39a', '#d35400'];
+    ctx.fillStyle = '#f7d046';
+    ctx.fillRect(0, 0, PANO_W, PANO_H);
+    for (const [cx, cy, turns] of [[840, 330, 1]]) {
+        for (let i = 56; i >= 0; i--) {
+            ctx.fillStyle = bands[i % bands.length];
+            ctx.beginPath();
+            for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.05) {
+                const rad = i * 20 + Math.sin(a * 3 + i * 0.35 * turns) * 12;
+                const x = cx + Math.cos(a + i * 0.12 * turns) * rad * 1.5;
+                const y = cy + Math.sin(a + i * 0.12 * turns) * rad * 0.8;
+                if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.fill();
+        }
+    }
+    // Flower-power daisies
+    const r = rng(23);
+    for (let i = 0; i < 22; i++) {
+        const x = r() * PANO_W, y = 80 + r() * 400, s = 14 + r() * 22;
+        for (let p = 0; p < 6; p++) blob(ctx, x + Math.cos(p) * s, y + Math.sin(p) * s, s * 0.7, s * 0.45, '#ffffff');
+        blob(ctx, x, y, s * 0.55, s * 0.55, '#e84393');
+    }
+    vgrad(ctx, HORIZON + 40, PANO_H, [[0, '#9a3d10'], [1, '#4a1c06']]);
+}
+
+function paintLounge(ctx) {
+    const r = rng(29);
+    vgrad(ctx, 0, PANO_H, [[0, '#07110c'], [0.45, '#14261c'], [0.55, '#0c1711'], [1, '#040806']]);
+    for (let i = 0; i < 90; i++) {
+        const hue = r() > 0.5 ? '255, 196, 110' : '255, 150, 80';
+        glowDot(ctx, r() * PANO_W, 160 + r() * 330, 10 + r() * 46, `rgba(${hue}, ${0.15 + r() * 0.35})`);
+    }
+    for (let i = 0; i < 8; i++) {
+        const x = 128 + i * 256;
+        ctx.fillStyle = '#c9a25c'; ctx.fillRect(x - 3, 250, 6, 40);
+        glowDot(ctx, x, 245, 70, 'rgba(255, 214, 150, 0.55)');
+    }
+}
+
+function paintTeaRoom(ctx) {
+    const r = rng(31);
+    vgrad(ctx, 0, PANO_H, [[0, '#d9cfb6'], [0.5, '#e8dfc6'], [0.52, '#7a6a48'], [1, '#463a24']]);
+    for (let bay = 0; bay < 8; bay++) {
+        const bx = bay * 256;
+        if (bay === 2 || bay === 6) {
+            // Open screen: a view of a snowy mountain and a maple branch
+            vgrad(ctx, 120, 500, [[0, '#9cc3e4'], [1, '#e9eef2']], bx, 256);
+            ctx.fillStyle = '#8b97a8';
+            ctx.beginPath(); ctx.moveTo(bx, 500); ctx.lineTo(bx + 128, 280); ctx.lineTo(bx + 256, 500); ctx.fill();
+            ctx.fillStyle = '#f4f6f8';
+            ctx.beginPath(); ctx.moveTo(bx + 90, 345); ctx.lineTo(bx + 128, 280); ctx.lineTo(bx + 166, 345); ctx.lineTo(bx + 140, 335); ctx.lineTo(bx + 120, 350); ctx.fill();
+            ctx.strokeStyle = '#4a2c1a'; ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.moveTo(bx + 256, 150); ctx.quadraticCurveTo(bx + 170, 170, bx + 120, 230); ctx.stroke();
+            for (let i = 0; i < 26; i++) blob(ctx, bx + 120 + r() * 140, 140 + r() * 110, 9, 7, r() > 0.5 ? '#d64b2a' : '#e8883a');
+        } else {
+            ctx.fillStyle = '#f3ecd9';
+            ctx.fillRect(bx + 10, 120, 236, 380);
+        }
+        ctx.fillStyle = '#5a3d22';
+        ctx.fillRect(bx, 110, 12, 400); ctx.fillRect(bx + 244, 110, 12, 400);
+        ctx.fillRect(bx, 110, 256, 12); ctx.fillRect(bx, 498, 256, 12);
+        if (!(bay === 2 || bay === 6)) {
+            for (let k = 1; k < 4; k++) ctx.fillRect(bx + k * 64 - 2, 120, 4, 380);
+            for (let k = 1; k < 6; k++) ctx.fillRect(bx + 10, 120 + k * 63, 236, 4);
+        }
+    }
+    ctx.fillStyle = '#3d2a17'; ctx.fillRect(0, 60, PANO_W, 50);
+}
+
+function paintPlayroom(ctx) {
+    const r = rng(37);
+    ctx.fillStyle = '#cfe6fb';
+    ctx.fillRect(0, 0, PANO_W, PANO_H);
+    const pops = ['#ff6b6b', '#ffd93d', '#6bcB77', '#4d96ff', '#c77dff'];
+    for (let i = 0; i < 140; i++) blob(ctx, r() * PANO_W, 60 + r() * 400, 9, 9, pops[i % pops.length] + '66');
+    // Shelf of toy blocks and a rainbow
+    ctx.fillStyle = '#b07a4a'; ctx.fillRect(0, 360, PANO_W, 14);
+    for (let x = 30; x < PANO_W; x += 70 + r() * 90) {
+        const c = pops[Math.floor(r() * pops.length)], s = 40 + r() * 20;
+        ctx.fillStyle = c; ctx.fillRect(x, 360 - s, s, s);
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.font = `800 ${Math.round(s * 0.7)}px "Segoe UI", sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('ABCDEFG1234'[Math.floor(r() * 11)], x + s / 2, 360 - s / 2 + 2);
+    }
+    ['#ff6b6b', '#ffa94d', '#ffd93d', '#6bcB77', '#4d96ff', '#9775fa'].forEach((c, i) => {
+        ctx.strokeStyle = c; ctx.lineWidth = 16;
+        ctx.beginPath(); ctx.arc(1500, 330, 200 - i * 16, Math.PI, 0); ctx.stroke();
+    });
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 470, PANO_W, 40);
+    vgrad(ctx, 510, PANO_H, [[0, '#d9b58a'], [1, '#8a6440']]);
+}
+
+function paintSynthwave(ctx) {
+    const r = rng(41);
+    vgrad(ctx, 0, HORIZON, [[0, '#07021a'], [0.55, '#3b0a5c'], [0.85, '#a3247a'], [1, '#ff8a5b']]);
+    for (let i = 0; i < 260; i++) blob(ctx, r() * PANO_W, r() * 330, 1.2, 1.2, `rgba(255,255,255,${0.3 + r() * 0.7})`);
+    // One big striped sun in the middle of the view
+    for (const sx of [1024]) {
+        const g = ctx.createLinearGradient(0, HORIZON - 240, 0, HORIZON);
+        g.addColorStop(0, '#ffe66d'); g.addColorStop(1, '#ff3d7f');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(sx, HORIZON - 20, 190, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#3b0a5c';
+        for (let k = 0; k < 7; k++) ctx.fillRect(sx - 200, HORIZON - 120 + k * 16, 400, 3 + k * 1.6);
+    }
+    // Neon mountains
+    ctx.fillStyle = '#12052a'; ctx.strokeStyle = '#ff4fd8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, HORIZON);
+    for (let x = 0; x <= PANO_W; x += 64) ctx.lineTo(x, HORIZON - 40 - Math.abs(Math.sin(x / 210)) * 120 - (x % 128 ? 0 : 30));
+    ctx.lineTo(PANO_W, HORIZON); ctx.closePath(); ctx.fill(); ctx.stroke();
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#1b0638'], [1, '#05010e']]);
+}
+
+function paintSpyHQ(ctx) {
+    const r = rng(43);
+    vgrad(ctx, 0, PANO_H, [[0, '#04080c'], [0.5, '#0b1720'], [1, '#020406']]);
+    for (let i = 0; i < 8; i++) {
+        const x = 40 + i * 256, y = 170, w = 200, h = 130;
+        ctx.fillStyle = '#0d2a2a'; ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = '#1de9b6'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+        if (i % 3 === 0) {
+            for (let k = 1; k < 5; k++) { ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, k * 14, 0, Math.PI * 2); ctx.stroke(); }
+            ctx.beginPath(); ctx.moveTo(x + w / 2, y + h / 2); ctx.lineTo(x + w / 2 + 60, y + h / 2 - 30); ctx.stroke();
+        } else if (i % 3 === 1) {
+            ctx.fillStyle = '#1de9b6';
+            for (let k = 0; k < 90; k++) ctx.fillRect(x + 10 + r() * (w - 20), y + 10 + r() * (h - 20), 3, 3);
+        } else {
+            ctx.fillStyle = '#7cf9a8';
+            ctx.font = '14px Consolas, monospace';
+            for (let row = 0; row < 7; row++) ctx.fillText(Array.from({ length: 18 }, () => '01ABCDEF'[Math.floor(r() * 8)]).join(''), x + 10, y + 22 + row * 16);
+        }
+        glowDot(ctx, x + w / 2, y + h / 2, 160, 'rgba(29, 233, 182, 0.12)');
+    }
+    ctx.strokeStyle = 'rgba(29, 233, 182, 0.15)'; ctx.lineWidth = 1;
+    for (let x = 0; x < PANO_W; x += 32) { ctx.beginPath(); ctx.moveTo(x, 360); ctx.lineTo(x, 500); ctx.stroke(); }
+}
+
+function paintSavanna(ctx) {
+    const r = rng(47);
+    vgrad(ctx, 0, HORIZON, [[0, '#2a1b4d'], [0.45, '#8c3b5a'], [0.8, '#e0703a'], [1, '#f8c070']]);
+    // Low sun with a soft halo
+    glowDot(ctx, 1000, HORIZON - 70, 260, 'rgba(255, 200, 120, 0.55)');
+    blob(ctx, 1000, HORIZON - 70, 75, 75, '#ffd98a');
+    // Distant hills and plain
+    ctx.fillStyle = '#7a3a2a';
+    ctx.beginPath(); ctx.moveTo(0, HORIZON);
+    for (let x = 0; x <= PANO_W; x += 40) ctx.lineTo(x, HORIZON - 28 - Math.sin(x / 230) * 22 - Math.sin(x / 71) * 6);
+    ctx.lineTo(PANO_W, HORIZON); ctx.fill();
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#5a2a18'], [1, '#2a1208']]);
+    // Acacia trees: thin trunks with flat, layered canopies
+    ctx.fillStyle = '#1c0d08';
+    for (const [x, s] of [[260, 1.3], [620, 0.8], [1420, 1.5], [1760, 0.9], [1950, 0.7]]) {
+        const base = HORIZON + 4, top = base - 150 * s;
+        ctx.beginPath(); ctx.moveTo(x - 5 * s, base); ctx.lineTo(x - 2 * s, top + 20 * s); ctx.lineTo(x + 3 * s, top + 20 * s); ctx.lineTo(x + 6 * s, base); ctx.fill();
+        ctx.lineWidth = 4 * s; ctx.strokeStyle = '#1c0d08';
+        for (const dx of [-40, 40]) { ctx.beginPath(); ctx.moveTo(x, top + 40 * s); ctx.lineTo(x + dx * s, top + 8 * s); ctx.stroke(); }
+        blob(ctx, x, top, 110 * s, 18 * s, '#1c0d08');
+        blob(ctx, x - 30 * s, top - 10 * s, 70 * s, 12 * s, '#1c0d08');
+        blob(ctx, x + 35 * s, top - 8 * s, 60 * s, 11 * s, '#1c0d08');
+    }
+    // Tall grass along the horizon
+    ctx.strokeStyle = 'rgba(30, 14, 6, 0.9)'; ctx.lineWidth = 2;
+    for (let i = 0; i < 900; i++) {
+        const x = r() * PANO_W, h = 6 + r() * 22;
+        ctx.beginPath(); ctx.moveTo(x, HORIZON + 4); ctx.lineTo(x + (r() - 0.5) * 8, HORIZON + 4 - h); ctx.stroke();
+    }
+    // Birds
+    ctx.strokeStyle = 'rgba(30, 14, 20, 0.8)'; ctx.lineWidth = 2.5;
+    for (let i = 0; i < 9; i++) {
+        const x = 700 + r() * 700, y = 180 + r() * 140, s = 6 + r() * 6;
+        ctx.beginPath(); ctx.moveTo(x - s, y); ctx.quadraticCurveTo(x - s / 2, y - s / 2, x, y); ctx.quadraticCurveTo(x + s / 2, y - s / 2, x + s, y); ctx.stroke();
+    }
+}
+
+// ── Floor painters (tiled) ───────────────────────────────────────────
+
+const FLOORS = {
+    ocean: (ctx, s) => {
+        drawNoise(ctx, s, '#1d4f73', '#0b2a42', 3, 6000, 0.35);
+        const r = rng(5);
+        for (let i = 0; i < 160; i++) {
+            const x = r() * s, y = r() * s, l = 12 + r() * 30;
+            ctx.strokeStyle = `rgba(200, 235, 255, ${0.08 + r() * 0.2})`;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + l / 2, y - 4, x + l, y); ctx.stroke();
+        }
+    },
+    darkWood: (ctx, s) => drawWoodGrain(ctx, s, '#4a2a17', '#24130a', 101, 140),
+    parlourCloth: (ctx, s) => {
+        const n = 8, c = s / n;
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+            ctx.fillStyle = (x + y) % 2 ? '#a3262e' : '#efe3d0';
+            ctx.fillRect(x * c, y * c, c, c);
+        }
+        ctx.fillStyle = 'rgba(163, 38, 46, 0.35)';
+        for (let i = 0; i < n; i++) { ctx.fillRect(i * c + c * 0.4, 0, c * 0.2, s); ctx.fillRect(0, i * c + c * 0.4, s, c * 0.2); }
+    },
+    flagstone: (ctx, s) => {
+        drawNoise(ctx, s, '#6b665e', '#2e2b27', 9, 9000, 0.3);
+        ctx.strokeStyle = 'rgba(30, 28, 25, 0.8)'; ctx.lineWidth = 4;
+        const r = rng(9);
+        for (let y = 0; y < s; y += s / 4) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke();
+            for (let x = (y / (s / 4)) % 2 ? 0 : s / 6; x < s; x += s / 3 + r() * 20) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + s / 4); ctx.stroke(); }
+        }
+    },
+    shag: (ctx, s) => {
+        drawNoise(ctx, s, '#c2571a', '#6e2a06', 13, 14000, 0.45);
+        const r = rng(15);
+        for (let i = 0; i < 30; i++) blob(ctx, r() * s, r() * s, 16 + r() * 22, 16 + r() * 22, ['#f7d046', '#e84393', '#f39c12'][i % 3] + '55');
+    },
+    felt: (ctx, s) => drawNoise(ctx, s, '#123d28', '#05160e', 17, 9000, 0.35),
+    tatami: (ctx, s) => {
+        drawNoise(ctx, s, '#c8bd7c', '#8d8248', 19, 9000, 0.3);
+        ctx.strokeStyle = 'rgba(110, 100, 50, 0.35)'; ctx.lineWidth = 1;
+        for (let y = 0; y < s; y += 4) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke(); }
+        ctx.fillStyle = '#2c3b2a';
+        ctx.fillRect(0, 0, s, 14); ctx.fillRect(0, s / 2 - 7, s, 14); ctx.fillRect(s / 2 - 7, 0, 14, s);
+    },
+    planks: (ctx, s) => {
+        drawWoodGrain(ctx, s, '#d6b384', '#a27a4d', 21, 100);
+        ctx.fillStyle = 'rgba(90, 60, 30, 0.6)';
+        for (let y = 0; y < s; y += s / 6) ctx.fillRect(0, y, s, 3);
+    },
+    neonGrid: (ctx, s) => {
+        ctx.fillStyle = '#0a0418'; ctx.fillRect(0, 0, s, s);
+        ctx.strokeStyle = '#ff4fd8'; ctx.lineWidth = 14;
+        ctx.shadowColor = '#ff4fd8'; ctx.shadowBlur = 24;
+        ctx.strokeRect(7, 7, s - 14, s - 14);
+        ctx.shadowBlur = 0;
+    },
+    wovenMat: (ctx, s) => {
+        // Woven straw with dyed bands
+        const strip = s / 16;
+        for (let i = 0; i < 16; i++) {
+            for (let j = 0; j < 16; j++) {
+                const over = (i + j) % 2 === 0;
+                ctx.fillStyle = over ? '#d9b56c' : '#c79f55';
+                ctx.fillRect(i * strip, j * strip, strip, strip);
+                ctx.strokeStyle = 'rgba(90, 60, 20, 0.35)'; ctx.lineWidth = 1;
+                for (let k = 1; k < 4; k++) {
+                    ctx.beginPath();
+                    if (over) { ctx.moveTo(i * strip, j * strip + k * strip / 4); ctx.lineTo((i + 1) * strip, j * strip + k * strip / 4); }
+                    else { ctx.moveTo(i * strip + k * strip / 4, j * strip); ctx.lineTo(i * strip + k * strip / 4, (j + 1) * strip); }
+                    ctx.stroke();
+                }
+            }
+        }
+        for (const [y, c] of [[s * 0.2, '#9e2b25'], [s * 0.26, '#1f1a17'], [s * 0.7, '#9e2b25'], [s * 0.76, '#1f1a17']]) {
+            ctx.fillStyle = c; ctx.globalAlpha = 0.75; ctx.fillRect(0, y, s, strip * 0.8); ctx.globalAlpha = 1;
+        }
+    },
+    diamondPlate: (ctx, s) => {
+        drawNoise(ctx, s, '#2a3138', '#0c0f12', 25, 6000, 0.3);
+        ctx.fillStyle = 'rgba(150, 165, 180, 0.25)';
+        for (let y = 0; y < s; y += 32) for (let x = (y / 32) % 2 ? 16 : 0; x < s; x += 32) {
+            ctx.save(); ctx.translate(x + 8, y + 8); ctx.rotate((((x + y) / 32) % 2 ? 1 : -1) * Math.PI / 4);
+            ctx.fillRect(-9, -2.5, 18, 5); ctx.restore();
+        }
+    },
+};
+
+// ── Per-game environments ─────────────────────────────────────────────
+// horizon: where the wall/sky meets the floor (fraction of image height)
+// nearTiles: how many floor tiles span the bottom edge (bigger = finer pattern)
+// panoX: horizontal start of the panorama crop
+
+const ENVIRONMENTS = {
+    Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
+    Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
+    Draughts: { pano: paintParlour, floor: 'parlourCloth', nearTiles: 1.2, horizon: 0.42, panoX: 0, fog: '#3a1f18', sun: '#ffd9a8', hemi: '#ffe3c4', ground: '#3a2016', extras: 'fire' },
+    Breakthrough: { pano: paintCastle, floor: 'flagstone', nearTiles: 1.6, horizon: 0.4, panoX: 0, fog: '#9fa4a8', sun: '#eef1f4', hemi: '#d8dde2', ground: '#4a463f' },
+    TakeTheBrain: { pano: paintGroovy, floor: 'shag', nearTiles: 1.5, horizon: 0.42, panoX: 0, fog: '#b85a1c', sun: '#fff0d0', hemi: '#ffe9c0', ground: '#7a3510' },
+    Othello: { pano: paintLounge, floor: 'felt', nearTiles: 2, horizon: 0.42, panoX: 0, fog: '#0b1a12', sun: '#ffe6c2', hemi: '#e6f2e9', ground: '#0c1a12' },
+    Gomoku: { pano: paintTeaRoom, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 0, fog: '#b9ad87', sun: '#fff6e6', hemi: '#fff7ea', ground: '#6b5d3a', extras: 'petals' },
+    ConnectFour: { pano: paintPlayroom, floor: 'planks', nearTiles: 1.3, horizon: 0.46, panoX: 300, fog: '#c9a77e', sun: '#ffffff', hemi: '#eaf4ff', ground: '#a07a50' },
+    TicTacToe: { pano: paintSynthwave, floor: 'neonGrid', nearTiles: 3.5, horizon: 0.42, panoX: 180, fog: '#3b0a5c', sun: '#ffd1f2', hemi: '#c9b6ff', ground: '#1a0533' },
+    Mancala: { pano: paintSavanna, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#c47a45', sun: '#ffd9a8', hemi: '#ffe1c4', ground: '#5a2a18' },
+    CodeBreaker: { pano: paintSpyHQ, floor: 'diamondPlate', nearTiles: 3, horizon: 0.38, panoX: 0, fog: '#061016', sun: '#d8fff4', hemi: '#bff5e6', ground: '#08141a', extras: 'data' },
+};
+
+const BG_W = 1600, BG_H = 1200;
+
+/** Paints the 2D background picture: panorama strip above the horizon, a perspective floor below. */
+function composeBackground(env) {
+    const canvas = document.createElement('canvas');
+    canvas.width = BG_W; canvas.height = BG_H;
+    const ctx = canvas.getContext('2d');
+    const hy = Math.round(BG_H * env.horizon);
+
+    // Upper part: crop of the panorama, keeping its aspect ratio.
+    const pano = document.createElement('canvas');
+    pano.width = PANO_W; pano.height = PANO_H;
+    env.pano(pano.getContext('2d'));
+    const srcTop = 60, srcH = HORIZON - srcTop;
+    const srcW = Math.min(PANO_W, srcH * (BG_W / hy));
+    const sx = Math.max(0, Math.min(PANO_W - srcW, env.panoX));
+    ctx.drawImage(pano, sx, srcTop, srcW, srcH, 0, 0, BG_W, hy);
+
+    // Lower part: the floor pattern projected in perspective, one scanline at a time.
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = 512;
+    FLOORS[env.floor](tile.getContext('2d'), 512);
+    const strip = document.createElement('canvas');
+    strip.width = 512 * 5; strip.height = 512;
+    const sctx = strip.getContext('2d');
+    for (let i = 0; i < 5; i++) sctx.drawImage(tile, i * 512, 0);
+    const span = BG_H - hy;
+    for (let y = hy; y < BG_H; y++) {
+        const d = (y - hy + 0.5) / span;          // 0 at the horizon … 1 at the bottom edge
+        const z = 1 / d;                           // relative depth
+        const sw = env.nearTiles * 512 * z;        // texels across this row
+        if (sw > strip.width) continue;            // too far away: left to the fog below
+        const v = Math.floor((z * env.nearTiles * 512 * 0.55) % 512);
+        ctx.drawImage(strip, (strip.width - sw) / 2, v, sw, 1, 0, y, BG_W, 1);
+    }
+    // Distance haze hides the horizon seam and the unsampled far rows.
+    const haze = ctx.createLinearGradient(0, hy - 30, 0, hy + span * 0.45);
+    haze.addColorStop(0, env.fog);
+    haze.addColorStop(0.25, env.fog);
+    haze.addColorStop(1, env.fog + '00');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, hy - 30, BG_W, span * 0.45 + 30);
+
+    if (env.extras === 'naval') paintNavalForeground(ctx, hy);
+
+    // Soft pool of light behind the board and a vignette for focus.
+    const pool = ctx.createRadialGradient(BG_W / 2, BG_H * 0.62, 0, BG_W / 2, BG_H * 0.62, BG_W * 0.45);
+    pool.addColorStop(0, 'rgba(255,255,255,0.10)');
+    pool.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = pool;
+    ctx.fillRect(0, 0, BG_W, BG_H);
+    const vig = ctx.createRadialGradient(BG_W / 2, BG_H / 2, BG_H * 0.35, BG_W / 2, BG_H / 2, BG_W * 0.75);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.45)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, BG_W, BG_H);
+    return canvas;
+}
+
+/** Mid-distance warships with wakes, on the sea between the horizon and the board. */
+function paintNavalForeground(ctx, hy) {
+    const ships = [[260, hy + 70, 1.6, 1], [1250, hy + 110, 2.2, -1], [820, hy + 40, 1.1, 1]];
+    for (const [x, y, s, dir] of ships) {
+        ctx.fillStyle = 'rgba(235, 245, 255, 0.55)';
+        ctx.beginPath();
+        ctx.moveTo(x - dir * 70 * s, y + 2);
+        ctx.lineTo(x - dir * 260 * s, y - 6 * s);
+        ctx.lineTo(x - dir * 260 * s, y + 14 * s);
+        ctx.fill();
+        ctx.fillStyle = '#4b5663';
+        ctx.beginPath();
+        ctx.moveTo(x - 80 * s, y - 10 * s); ctx.lineTo(x + 90 * s, y - 10 * s); ctx.lineTo(x + 74 * s, y + 4 * s); ctx.lineTo(x - 68 * s, y + 4 * s);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#5f6b78';
+        ctx.fillRect(x - 28 * s, y - 26 * s, 46 * s, 16 * s);
+        ctx.fillRect(x - 14 * s, y - 40 * s, 18 * s, 14 * s);
+        ctx.fillRect(x + 26 * s, y - 18 * s, 30 * s, 8 * s);
+        ctx.fillRect(x - 56 * s, y - 18 * s, 26 * s, 8 * s);
+        ctx.fillRect(x - 6 * s, y - 64 * s, 3 * s, 26 * s);
+        ctx.fillStyle = 'rgba(80, 80, 80, 0.35)';
+        for (let k = 0; k < 6; k++) blob(ctx, x - 4 * s - k * 9 * s * dir, y - 46 * s - k * 7 * s, 8 * s + k * 2 * s, 6 * s + k, 'rgba(90, 90, 95, 0.25)');
+    }
+}
+
+/**
+ * Builds the surroundings for a game: a background picture (screen-space layer with a
+ * little parallax), a soft contact shadow under the board, a light tint and ambient effects.
+ * `bounds` is the board's world-space box. Returns { tick(dtMs), dispose() }.
+ */
+export function buildBackdrop(B, scene, game, bounds, ctx) {
+    const env = ENVIRONMENTS[game];
+    if (!env) return null;
+    const { engine, camera, lights, home } = ctx;
+    const owned = [];
+    const tickers = [];
+
+    const tex = new B.DynamicTexture('bg', composeBackground(env), scene, false);
+    tex.update(true);
+    tex.wrapU = tex.wrapV = B.Texture.CLAMP_ADDRESSMODE;
+    const layer = new B.Layer('bg', null, scene, true);
+    layer.texture = tex;
+    owned.push(layer, tex);
+    scene.clearColor = B.Color4.FromHexString(env.fog + 'ff');
+
+    // Cover-fit the picture to the canvas, with a little overscan to allow parallax.
+    const homeAlpha = home.alpha, homeBeta = home.beta;
+    const fit = () => {
+        const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
+        const imgAspect = BG_W / BG_H;
+        const over = 0.9;
+        let sx = over, sy = over;
+        if (aspect > imgAspect) sy = over * (imgAspect / aspect); else sx = over * (aspect / imgAspect);
+        const da = Math.atan2(Math.sin(camera.alpha - homeAlpha), Math.cos(camera.alpha - homeAlpha));
+        const db = camera.beta - homeBeta;
+        const px = Math.max(0, Math.min(1 - sx, (1 - sx) / 2 - da * 0.06));
+        const py = Math.max(0, Math.min(1 - sy, (1 - sy) / 2 + db * 0.08));
+        // Crop through the texture matrix; Layer.scale/offset would move the quad instead.
+        tex.uScale = sx; tex.vScale = sy;
+        tex.uOffset = px; tex.vOffset = py;
+    };
+    fit();
+    tickers.push(fit);
+
+    // Soft contact shadow so the board sits on the scene rather than floating in front of it.
+    const shadowTex = new B.DynamicTexture('contact', 256, scene, false);
+    const sctx = shadowTex.getContext();
+    const g = sctx.createRadialGradient(128, 128, 30, 128, 128, 128);
+    g.addColorStop(0, 'rgba(0,0,0,0.55)');
+    g.addColorStop(0.6, 'rgba(0,0,0,0.3)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, 256, 256);
+    shadowTex.hasAlpha = true;
+    shadowTex.update();
+    const shadowMat = new B.StandardMaterial('contact', scene);
+    shadowMat.diffuseColor = B.Color3.Black();
+    shadowMat.specularColor = B.Color3.Black();
+    shadowMat.opacityTexture = shadowTex;
+    shadowMat.disableLighting = true;
+    owned.push(shadowMat, shadowTex);
+    const w = bounds.max.x - bounds.min.x, d = bounds.max.z - bounds.min.z;
+    const blob = B.MeshBuilder.CreateGround('contact', { width: Math.max(w, 2) * 1.5, height: Math.max(d, 1.5) * 1.5 }, scene);
+    blob.position.set(bounds.center.x, bounds.min.y - 0.01, bounds.center.z);
+    blob.material = shadowMat;
+    blob.isPickable = false;
+    owned.push(blob);
+
+    // Lighting tint to match the scene
+    const prevLights = { sun: lights.sun.diffuse.clone(), hemi: lights.hemi.diffuse.clone(), ground: lights.hemi.groundColor.clone(), intensity: lights.sun.intensity };
+    lights.sun.diffuse = B.Color3.FromHexString(env.sun);
+    lights.hemi.diffuse = B.Color3.FromHexString(env.hemi);
+    lights.hemi.groundColor = B.Color3.FromHexString(env.ground);
+    owned.push({
+        dispose: () => {
+            lights.sun.diffuse = prevLights.sun;
+            lights.hemi.diffuse = prevLights.hemi;
+            lights.hemi.groundColor = prevLights.ground;
+            lights.sun.intensity = prevLights.intensity;
+        },
+    });
+
+    switch (ctx.effects === false && env.extras !== 'fire' ? null : env.extras) {
+        case 'petals': particles(B, scene, bounds, owned, { colours: ['#ffb7c5', '#ffd1dc'], rate: 12, size: [0.08, 0.16], gravity: -0.35, spread: 10, height: 8, life: [6, 10], petals: true }); break;
+        case 'data': particles(B, scene, bounds, owned, { colours: ['#1de9b6', '#7cf9a8'], rate: 16, size: [0.03, 0.07], gravity: 0.25, spread: 7, height: -0.2, life: [4, 7] }); break;
+        case 'naval': particles(B, scene, bounds, owned, { colours: ['#ffffff', '#dbeafe'], rate: 6, size: [0.04, 0.09], gravity: 0.05, spread: 9, height: 0.2, life: [3, 6] }); break;
+        case 'fire': {
+            const base = lights.sun.intensity;
+            let t = 0;
+            tickers.push(dt => { t += dt; lights.sun.intensity = base * (0.94 + Math.sin(t / 90) * 0.03 + Math.sin(t / 37) * 0.02); });
+            break;
+        }
+    }
+
+    return {
+        tick(dt) { for (const t of tickers) t(dt); },
+        dispose() { for (const o of owned) o.dispose(); },
+    };
+}
+
+function particles(B, scene, bounds, owned, o) {
+    const tex = new B.DynamicTexture('ptex', 64, scene, false);
+    const c = tex.getContext();
+    c.clearRect(0, 0, 64, 64);
+    if (o.petals) {
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.ellipse(32, 32, 26, 14, 0.5, 0, Math.PI * 2); c.fill();
+    } else {
+        const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+    }
+    tex.hasAlpha = true;
+    tex.update();
+    const ps = new B.ParticleSystem('ambient', 300, scene);
+    ps.particleTexture = tex;
+    ps.emitter = new B.Vector3(bounds.center.x, bounds.min.y + o.height + (o.height < 0 ? 0.4 : 0), bounds.center.z);
+    ps.minEmitBox = new B.Vector3(-o.spread, 0, -o.spread);
+    ps.maxEmitBox = new B.Vector3(o.spread, 0.5, o.spread);
+    const [a, b] = o.colours.map(h => B.Color4.FromHexString(h + 'ff'));
+    ps.color1 = a; ps.color2 = b; ps.colorDead = new B.Color4(a.r, a.g, a.b, 0);
+    ps.minSize = o.size[0]; ps.maxSize = o.size[1];
+    ps.minLifeTime = o.life[0]; ps.maxLifeTime = o.life[1];
+    ps.emitRate = o.rate;
+    ps.direction1 = new B.Vector3(-0.2, 0, -0.2);
+    ps.direction2 = new B.Vector3(0.3, 0, 0.2);
+    ps.minEmitPower = 0.1; ps.maxEmitPower = 0.3;
+    ps.gravity = new B.Vector3(0.05, o.gravity, 0);
+    ps.minAngularSpeed = -1.5; ps.maxAngularSpeed = 1.5;
+    ps.blendMode = o.petals ? B.ParticleSystem.BLENDMODE_STANDARD : B.ParticleSystem.BLENDMODE_ADD;
+    ps.preWarmCycles = 200;
+    ps.start();
+    owned.push({ dispose: () => ps.dispose(true) });
+}

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "boardgames",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/BoardGames.App", "--launch-profile", "http"],
+      "port": 5267
+    }
+  ]
+}

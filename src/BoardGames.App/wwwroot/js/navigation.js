@@ -1,8 +1,13 @@
 window.tttNavigation = {
     init: function (container, size, depth) {
         if (!container) return;
+        // Called after every render: refresh dimensions, but attach the listener only once.
+        container.dataset.navSize = size;
+        container.dataset.navDepth = depth;
+        if (container.dataset.navBound) return;
+        container.dataset.navBound = '1';
         container.addEventListener('keydown', (e) => {
-            this.handleBoardKeyDown(e, size, depth);
+            this.handleBoardKeyDown(e, parseInt(container.dataset.navSize), parseInt(container.dataset.navDepth));
         });
     },
     focusCell: function (index) {

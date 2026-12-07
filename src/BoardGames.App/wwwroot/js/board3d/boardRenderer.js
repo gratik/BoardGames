@@ -1,0 +1,1167 @@
+// Babylon.js board renderer for the Blazor GameBoard component.
+//
+// Blazor owns the rules and state; every render it sends a JSON snapshot (BoardSceneState).
+// This module diffs consecutive snapshots to animate moves, captures, drops and flips,
+// and reports cell clicks / hovers back through a DotNetObjectReference.
+
+import { loadBabylon } from './babylonLoader.js';
+import { MaterialLibrary, normaliseHex } from './materials.js';
+import { PieceFactory } from './pieces.js';
+import { buildBoard } from './boards.js';
+import { buildBackdrop } from './backdrops.js';
+import { Tweens, ease } from './tween.js';
+
+const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain']);
+const LINE_GAMES = new Set(['TicTacToe', 'ConnectFour', 'Gomoku']);
+const GHOST_GAMES = new Set(['TicTacToe', 'Gomoku', 'ConnectFour', 'Othello']);
+
+const COLOURS = {
+    valid: '#4ade80',
+    capture: '#f87171',
+    selected: '#facc15',
+    hint: '#818cf8',
+    fork: '#ffe066',
+    block: '#64b5f6',
+    draw: '#bdbdbd',
+    focus: '#a5b4fc',
+    win: '#fde047',
+    submit: '#22c55e',
+    target: '#ef4444',
+};
+
+export function createBoardRenderer(canvas, domGrid, dotnet) {
+    return new BoardRenderer(canvas, domGrid, dotnet);
+}
+
+class BoardRenderer {
+    constructor(canvas, domGrid, dotnet) {
+        this.canvas = canvas;
+        this.domGrid = domGrid;
+        this.dotnet = dotnet;
+        this.state = null;
+        this.layoutKey = null;
+        this.pieces = new Map();     // cell index → { owner, piece, variant, key, node, animating }
+        this.effects = new Map();    // cell index → persistent particle system (Battleship fires)
+        this.markers = [];           // { mesh, pulse }
+        this.ownedMaterials = [];    // per-update materials (heat labels) to dispose with markers
+        this.hoverCell = -1;
+        this.focusCell = -1;
+        this.lastUpdate = 0;
+        this.pace = 320;
+        this.disposed = false;
+    }
+
+    // ── Blazor-facing API ───────────────────────────────────────────
+
+    async start(json) {
+        try {
+            const B = await loadBabylon();
+            if (this.disposed || !B || !B.Engine.isSupported()) return false;
+            this.B = B;
+            this.init();
+            this.apply(JSON.parse(json));
+            window.tttSound?.setBoardSounds(true);
+            return true;
+        } catch (err) {
+            console.warn('[board3d] 3D board unavailable, using DOM board instead:', err);
+            this.dispose();
+            return false;
+        }
+    }
+
+    update(json) {
+        if (!this.scene || this.disposed) return;
+        try {
+            this.apply(JSON.parse(json));
+        } catch (err) {
+            console.error('[board3d] update failed', err);
+        }
+    }
+
+    dispose() {
+        this.disposed = true;
+        window.tttSound?.setBoardSounds(false);
+        this.resizeObserver?.disconnect();
+        this.canvas.removeEventListener('pointerleave', this.onLeave);
+        this.domGrid?.removeEventListener('focusin', this.onFocusIn);
+        this.domGrid?.removeEventListener('focusout', this.onFocusOut);
+        if (this.engine) {
+            this.engine.stopRenderLoop();
+            this.scene?.dispose();
+            this.engine.dispose();
+        }
+        this.engine = this.scene = null;
+    }
+
+    // ── Setup ───────────────────────────────────────────────────────
+
+    init() {
+        const B = this.B;
+        const engine = (this.engine = new B.Engine(this.canvas, true, { stencil: true, antialias: true, preserveDrawingBuffer: false }, true));
+        const scene = (this.scene = new B.Scene(engine));
+        scene.clearColor = new B.Color4(0, 0, 0, 0); // let the page/card background show through
+        scene.ambientColor = new B.Color3(0.25, 0.25, 0.28);
+        this.mats = new MaterialLibrary(B, scene);
+        this.tweens = new Tweens();
+
+        const cam = (this.camera = new B.ArcRotateCamera('cam', -Math.PI / 2, 0.8, 14, B.Vector3.Zero(), scene));
+        cam.attachControl(true);
+        cam.inputs.removeByType('ArcRotateCameraMouseWheelInput'); // keep page scrolling usable
+        cam.panningSensibility = 0;
+        cam.lowerBetaLimit = 0.05;
+        cam.upperBetaLimit = 1.5;
+        cam.angularSensibilityX = 1800;
+        cam.angularSensibilityY = 1800;
+        cam.pinchPrecision = 60;
+        cam.fov = 0.7;
+        cam.minZ = 0.1;
+        cam.maxZ = 2000;
+
+        const hemi = (this.hemi = new B.HemisphericLight('hemi', new B.Vector3(0.2, 1, -0.3), scene));
+        hemi.intensity = 0.55;
+        hemi.groundColor = new B.Color3(0.18, 0.17, 0.2);
+        hemi.specular = new B.Color3(0.08, 0.08, 0.08);
+        const sun = (this.sun = new B.DirectionalLight('sun', new B.Vector3(-0.45, -1, 0.6), scene));
+        sun.position = new B.Vector3(9, 18, -12);
+        sun.intensity = 0.95;
+        const rim = new B.DirectionalLight('rim', new B.Vector3(0.5, -0.6, -0.8), scene);
+        rim.intensity = 0.22;
+
+        const sg = (this.shadows = new B.ShadowGenerator(2048, sun));
+        sg.usePercentageCloserFiltering = true;
+        sg.filteringQuality = B.ShadowGenerator.QUALITY_MEDIUM;
+        sg.bias = 0.002;
+        sg.normalBias = 0.01;
+        sg.setDarkness(0.3);
+
+        // Only meshes that opt in (metadata.glow) contribute to bloom.
+        this.glow = new B.GlowLayer('glow', scene, { blurKernelSize: 48 });
+        this.glow.intensity = 0.75;
+        this.glow.customEmissiveColorSelector = (mesh, _sub, _mat, result) => {
+            const g = mesh.metadata?.glow;
+            if (g) result.copyFrom(g); else result.set(0, 0, 0, 0);
+        };
+        this.highlight = new B.HighlightLayer('hl', scene);
+        this.highlight.innerGlow = false;
+        this.highlight.outerGlow = true;
+
+        this.flare = this.makeFlareTexture();
+        this.markerRoot = new B.TransformNode('markers', scene);
+
+        scene.onPointerObservable.add(pi => this.onPointer(pi));
+        this.onLeave = () => this.setHover(-1);
+        this.canvas.addEventListener('pointerleave', this.onLeave);
+
+        this.onFocusIn = e => {
+            const idx = parseInt(e.target?.dataset?.index ?? '', 10);
+            this.focusCell = Number.isNaN(idx) ? -1 : idx;
+            if (this.state) this.updateMarkers(this.state);
+        };
+        this.onFocusOut = () => {
+            this.focusCell = -1;
+            if (this.state) this.updateMarkers(this.state);
+        };
+        this.domGrid?.addEventListener('focusin', this.onFocusIn);
+        this.domGrid?.addEventListener('focusout', this.onFocusOut);
+
+        engine.runRenderLoop(() => {
+            const dt = engine.getDeltaTime();
+            this.tweens.tick(dt);
+            this.backdrop?.tick(dt);
+            this.pulseMarkers();
+            scene.render();
+        });
+        this.resizeObserver = new ResizeObserver(() => {
+            engine.resize();
+            this.frameCamera(false, true);
+        });
+        this.resizeObserver.observe(this.canvas);
+    }
+
+    makeFlareTexture() {
+        const B = this.B;
+        const tex = new B.DynamicTexture('flare', 64, this.scene, false);
+        const ctx = tex.getContext();
+        const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, 'rgba(255,255,255,1)');
+        g.addColorStop(0.4, 'rgba(255,255,255,0.6)');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 64, 64);
+        tex.hasAlpha = true;
+        tex.update();
+        return tex;
+    }
+
+    // ── State application ───────────────────────────────────────────
+
+    apply(state) {
+        const prev = this.state;
+        this.state = state;
+        this.gfx = { backgrounds: true, shadows: true, effects: true, animations: true, ...(state.graphics ?? {}) };
+        this.sun.shadowEnabled = this.gfx.shadows;
+        this.clickable = new Set(state.clickable);
+        const now = performance.now();
+        // Fast CvC games get snappier animations so the board never lags the engine.
+        this.pace = prev ? Math.max(90, Math.min(360, (now - this.lastUpdate) * 0.7)) : 360;
+        this.lastUpdate = now;
+
+        const key = [state.game, state.size, state.depth, state.perspective,
+            state.depth > 1 && state.perspective ? state.spacing : '',
+            normaliseHex(state.xColor), normaliseHex(state.oColor)].join('|');
+
+        if (key !== this.layoutKey) {
+            const fresh = !prev || prev.game !== state.game || prev.size !== state.size || prev.depth !== state.depth;
+            this.layoutKey = key;
+            this.rebuildBoard(state);
+            this.syncPieces(state, fresh ? 'dropAll' : 'instant');
+            this.frameCamera(!!prev);
+        } else {
+            if (state.perspective && prev && (prev.rotationX !== state.rotationX || prev.rotationZ !== state.rotationZ)) {
+                this.home = { ...this.home, ...this.board.camera, ...perspectiveAngles(state) };
+                this.moveCamera(this.home, 250);
+            }
+            this.syncPieces(state, 'diff');
+        }
+
+        this.syncBackdrop(state);
+        this.updateResult(prev, state);
+        this.updateMarkers(state);
+        if (this.hoverCell >= 0) this.updateHoverMesh();
+        if (!this.gfx.animations) this.tweens.finishAll(); // every change lands instantly
+    }
+
+    /** Themed surroundings: rebuilt only when the game, the board size or the graphics switches change. */
+    syncBackdrop(state) {
+        const switches = `${state.game}|${this.gfx.backgrounds}|${this.gfx.effects}`;
+        if (!this.layoutChanged && this.backdropKey?.startsWith(switches + '|')) return;
+        this.layoutChanged = false;
+        const box = this.boardBounds();
+        const size = box ? `${(box.max.x - box.min.x).toFixed(1)}x${(box.max.z - box.min.z).toFixed(1)}@${box.min.y.toFixed(2)}` : '';
+        const key = `${switches}|${size}`;
+        if (key === this.backdropKey) return; // e.g. a colour change: same game, same footprint
+        this.backdropKey = key;
+        this.backdrop?.dispose();
+        this.backdrop = null;
+        if (this.gfx.backgrounds) {
+            if (box) {
+                this.backdrop = buildBackdrop(this.B, this.scene, state.game, box, {
+                    engine: this.engine, camera: this.camera, home: this.board.camera,
+                    lights: { sun: this.sun, hemi: this.hemi }, effects: this.gfx.effects,
+                });
+            }
+        }
+        if (!this.backdrop) this.scene.clearColor = new this.B.Color4(0, 0, 0, 0); // let the page show through
+    }
+
+    rebuildBoard(state) {
+        const B = this.B;
+        this.clearPieces();
+        this.clearEffects();
+        this.board?.root.dispose(false, false);
+        this.factory?.dispose();
+        this.hoverMesh?.dispose();
+        this.hoverCell = -1;
+
+        this.factory = new PieceFactory(B, this.scene, this.mats, { xColor: state.xColor, oColor: state.oColor });
+        this.board = buildBoard(B, this.scene, this.mats, state);
+        this.board.root.getChildMeshes().forEach(m => {
+            if (m.name.startsWith('c4-rail') || m.name.startsWith('c4-foot') || m.name.startsWith('c4-bottom') || m.name === 'cb-shield') {
+                this.shadows.addShadowCaster(m);
+            }
+        });
+
+        if (state.game === 'TakeTheBrain' && state.pointers?.length) this.buildPointerDecals(state);
+
+        this.layoutChanged = true; // board bounds may have changed: re-check the backdrop
+
+        // Hover highlight: a translucent cell plate (or a column strip for Connect Four).
+        const vertical = this.board.vertical;
+        this.hoverMesh = B.MeshBuilder.CreatePlane('hover', {
+            width: 0.96, height: vertical ? state.size : 0.96, sideOrientation: B.Mesh.DOUBLESIDE,
+        }, this.scene);
+        this.hoverMesh.material = this.mats.glow('#ffffff', 0.16);
+        if (!vertical) this.hoverMesh.rotation.x = Math.PI / 2;
+        this.hoverMesh.isPickable = false;
+        this.hoverMesh.setEnabled(false);
+    }
+
+    buildPointerDecals(state) {
+        const B = this.B;
+        const dirs = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+        const size = state.size;
+        state.pointers.forEach((mask, i) => {
+            const cell = this.board.cells.get(i);
+            if (!mask || !cell) return;
+            // Like the original board: blue arrows on orange squares, green arrows on yellow ones.
+            const orange = (Math.floor(i / size) + (i % size)) % 2 === 1;
+            const fill = orange ? '#1f63d6' : '#1d7a3c';
+            const mat = this.mats.canvas(`ptr-${mask}-${orange ? 'b' : 'g'}`, 256, 256, ctx => {
+                ctx.clearRect(0, 0, 256, 256);
+                ctx.fillStyle = fill;
+                ctx.strokeStyle = 'rgba(20, 15, 5, 0.85)';
+                ctx.lineWidth = 3;
+                ctx.lineJoin = 'round';
+                dirs.forEach(([dx, dy], bit) => {
+                    if (!(mask & (1 << bit))) return;
+                    const len = Math.hypot(dx, dy);
+                    const ux = dx / len, uy = dy / len, px = -uy, py = ux;
+                    const at = (r, w) => [128 + ux * r + px * w, 128 + uy * r + py * w];
+                    const reach = len > 1 ? 122 : 116;
+                    const pts = [at(60, -9), at(reach - 30, -9), at(reach - 30, -24), at(reach, 0), at(reach - 30, 24), at(reach - 30, 9), at(60, 9)];
+                    ctx.beginPath();
+                    pts.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                });
+            }, { alpha: true });
+            const decal = B.MeshBuilder.CreateGround(`ptr-${i}`, { width: 0.98, height: 0.98 }, this.scene);
+            decal.position.copyFrom(cell.pos);
+            decal.position.y += 0.002;
+            decal.material = mat;
+            decal.isPickable = false;
+            decal.parent = this.board.root;
+        });
+    }
+
+    cellPos(i) {
+        return this.board.cells.get(i).pos.clone();
+    }
+
+    // ── Pieces ──────────────────────────────────────────────────────
+
+    desiredPieces(state) {
+        const next = new Map();
+        for (let i = 0; i < state.pieces.length; i++) {
+            const piece = state.pieces[i];
+            if (!piece || !this.board.cells.has(i)) continue;
+            const owner = state.owners[i];
+            const variant = state.game === 'Battleship' ? shipVariant(state.pieces, state.owners, state.size, i)
+                : state.game === 'Mancala' ? `${state.counts[i]}${i === 6 || i === 13 ? 's' : ''}`
+                : '';
+            next.set(i, { owner, piece, variant, key: `${owner}|${piece}|${variant}` });
+        }
+        return next;
+    }
+
+    spawn(i, d) {
+        const node = this.factory.create(this.state.game, d.piece, d.owner, d.variant);
+        if (!node) return null;
+        node.position.copyFrom(this.cellPos(i));
+        node.metadata = { cell: i };
+        node.getChildMeshes().forEach(m => this.shadows.addShadowCaster(m));
+        const entry = { ...d, node, animating: false };
+        this.pieces.set(i, entry);
+        return entry;
+    }
+
+    clearPieces() {
+        this.tweens?.cancelOwner('piece', true);
+        for (const e of this.pieces.values()) e.node.dispose(false, false);
+        this.pieces.clear();
+    }
+
+    syncPieces(state, mode) {
+        this.tweens.cancelOwner('piece', true);
+        const next = this.desiredPieces(state);
+
+        if (mode !== 'diff') {
+            this.clearPieces();
+            let k = 0;
+            for (const [i, d] of next) {
+                const e = this.spawn(i, d);
+                if (e && mode === 'dropAll') this.animateDrop(e, i, Math.min(k++ * 12, 600), true);
+            }
+            this.refreshEffects(state);
+            return;
+        }
+
+        if (state.game === 'Mancala') {
+            this.sowMancala(state, next);
+            return;
+        }
+
+        const prev = this.pieces;
+        const removed = [];
+        const added = [];
+        for (const i of new Set([...prev.keys(), ...next.keys()])) {
+            const p = prev.get(i), n = next.get(i);
+            if (p?.key === n?.key) continue;
+            // Same piece, only its shape variant changed (Battleship hull ends): swap in place.
+            if (p && n && p.owner === n.owner && p.piece === n.piece) {
+                p.node.dispose(false, false);
+                prev.delete(i);
+                this.spawn(i, n);
+                continue;
+            }
+            // Othello: same disc, new owner → flip.
+            if (p && n && state.game === 'Othello' && p.piece === n.piece) {
+                p.node.dispose(false, false);
+                prev.delete(i);
+                const e = this.spawn(i, n);
+                if (e) this.animateFlip(e, i);
+                continue;
+            }
+            if (p) removed.push(i);
+            if (n) added.push(i);
+        }
+
+        const bulk = removed.length + added.length > 14;
+        const matched = new Set();
+
+        if (MOVEMENT_GAMES.has(state.game)) {
+            const pickSource = (n, preferSamePiece) => removed.find(r => !matched.has(r)
+                && prev.get(r).owner === n.owner
+                && (!preferSamePiece || prev.get(r).piece === n.piece)
+                && (!next.has(r) || next.get(r).owner !== n.owner));
+            const moves = [];
+            for (const a of added) {
+                const n = next.get(a);
+                const r = pickSource(n, true) ?? pickSource(n, false);
+                if (r === undefined) continue;
+                matched.add(r);
+                moves.push([r, a, n]);
+            }
+            // Detach movers first so captures on their destination squares don't clobber them.
+            const movers = moves.map(([r, a, n]) => {
+                const e = prev.get(r);
+                prev.delete(r);
+                return [e, r, a, n];
+            });
+            for (const [, , a] of movers) added.splice(added.indexOf(a), 1);
+            for (const r of removed) if (!matched.has(r) && prev.has(r)) this.animateCapture(prev.get(r), r, bulk);
+            for (const r of removed) prev.delete(r);
+            for (const [e, r, a, n] of movers) this.animateMove(e, r, a, n);
+        } else {
+            for (const r of removed) {
+                const e = prev.get(r);
+                prev.delete(r);
+                this.animateCapture(e, r, bulk);
+            }
+        }
+
+        let k = 0;
+        for (const a of added) {
+            const n = next.get(a);
+            const e = this.spawn(a, n);
+            if (!e) continue;
+            this.animateDrop(e, a, bulk ? Math.min(k++ * 10, 400) : 0, bulk);
+        }
+        this.refreshEffects(state);
+    }
+
+    /**
+     * Mancala: every changed pit is swapped for its new pile, with a pop that ripples around
+     * the board in sowing order from the pit that was emptied. Captured pits shrink away.
+     */
+    sowMancala(state, next) {
+        const prev = this.pieces;
+        const changed = [];
+        for (let i = 0; i < 14; i++) if (prev.get(i)?.key !== next.get(i)?.key) changed.push(i);
+        if (!changed.length) return;
+        const source = changed.find(i => prev.has(i) && !next.has(i) && i !== 6 && i !== 13) ?? changed[0];
+        const step = Math.min(110, this.pace * 0.3);
+        for (const i of changed) {
+            const old = prev.get(i);
+            prev.delete(i);
+            const n = next.get(i);
+            if (old && !n) {
+                this.animateCapture(old, i, true);
+                if (i !== source) this.sfx('capture', 200);
+                continue;
+            }
+            old?.node.dispose(false, false);
+            if (!n) continue;
+            const e = this.spawn(i, n);
+            if (!e) continue;
+            const delay = ((i - source + 14) % 14) * step;
+            this.sfx('seed', delay);
+            const node = e.node, base = node.scaling.clone();
+            node.scaling.copyFrom(base.scale(0.6));
+            e.animating = true;
+            this.tweens.add({
+                owner: 'piece', delay, duration: this.pace * 0.9, easing: ease.outBack,
+                update: t => node.scaling.copyFrom(base.scale(0.6 + 0.4 * t)),
+                done: () => { e.animating = false; node.scaling.copyFrom(base); },
+            });
+        }
+    }
+
+    animateDrop(e, i, delay, quiet) {
+        const B = this.B;
+        const end = this.cellPos(i);
+        const vertical = this.board.vertical;
+        const start = vertical
+            ? new B.Vector3(end.x, this.board.dropHeight, end.z)
+            : end.add(new B.Vector3(0, 1.4, 0));
+        const dist = B.Vector3.Distance(start, end);
+        const node = e.node;
+        node.position.copyFrom(start);
+        if (delay > 0) node.setEnabled(false);
+        e.animating = true;
+        this.tweens.add({
+            owner: 'piece',
+            delay,
+            duration: vertical ? this.pace + dist * 55 : this.pace * 1.1,
+            easing: vertical ? ease.outBounce : ease.outCubic,
+            update: t => {
+                if (!node.isEnabled()) node.setEnabled(true);
+                B.Vector3.LerpToRef(start, end, t, node.position);
+            },
+            done: () => {
+                e.animating = false;
+                node.setEnabled(true);
+                if (!quiet) {
+                    this.landingEffect(e, end);
+                    this.sfx(this.landingSound(e));
+                }
+            },
+        });
+    }
+
+    animateMove(e, from, to, n) {
+        const B = this.B;
+        this.tweens.cancelOwner(e);
+        const a = this.cellPos(from);
+        const b = this.cellPos(to);
+        const dist = B.Vector3.Distance(a, b);
+        const lift = e.piece === 'Knight' ? 0.9 : dist > 1.5 && this.state.game !== 'Chess' ? 0.55 : 0.2;
+        const node = e.node;
+        node.metadata = { cell: to };
+        e.animating = true;
+        this.pieces.set(to, e);
+        this.tweens.add({
+            owner: 'piece',
+            duration: this.pace * (0.85 + Math.min(dist, 5) * 0.12),
+            easing: ease.inOutCubic,
+            update: t => {
+                B.Vector3.LerpToRef(a, b, t, node.position);
+                node.position.y += Math.sin(Math.PI * t) * lift;
+            },
+            done: () => {
+                e.animating = false;
+                node.position.copyFrom(b);
+                this.sfx('wood');
+                if (e.piece !== n.piece || e.variant !== n.variant) {
+                    // Promotion (e.g. draughts king, chess queen): swap the model and pop it.
+                    this.sfx('chime', 60);
+                    node.dispose(false, false);
+                    this.pieces.delete(to);
+                    const promoted = this.spawn(to, n);
+                    if (promoted) this.animatePop(promoted);
+                } else {
+                    Object.assign(e, n, { node });
+                }
+            },
+        });
+    }
+
+    animateCapture(e, i, quiet) {
+        const B = this.B;
+        const node = e.node;
+        node.isPickable = false;
+        node.getChildMeshes().forEach(m => { m.isPickable = false; });
+        const startPos = node.position.clone();
+        const baseScale = node.scaling.clone();
+        if (!quiet) {
+            this.burst(startPos.add(new B.Vector3(0, 0.3, 0)), '#ffffff', '#9ca3af', 18, 1.4);
+            this.sfx('capture');
+        }
+        this.tweens.add({
+            owner: 'piece',
+            duration: this.pace * (quiet ? 0.6 : 1),
+            easing: ease.inCubic,
+            update: t => {
+                node.scaling.copyFrom(baseScale.scale(1 - t * 0.9));
+                node.position.y = startPos.y - t * 0.25;
+                node.getChildMeshes().forEach(m => { m.visibility = 1 - t; });
+            },
+            done: () => node.dispose(false, false),
+        });
+    }
+
+    animateFlip(e) {
+        const pivot = e.node.getChildTransformNodes(false).find(n => n.name.endsWith('pivot'));
+        if (!pivot) return;
+        const baseY = pivot.position.y;
+        this.sfx('flip');
+        e.animating = true;
+        this.tweens.add({
+            owner: 'piece',
+            duration: this.pace * 1.3,
+            easing: ease.inOutCubic,
+            update: t => {
+                pivot.rotation.z = Math.PI * (1 - t);
+                pivot.position.y = baseY + Math.sin(Math.PI * t) * 0.35;
+            },
+            done: () => {
+                e.animating = false;
+                pivot.rotation.z = 0;
+                pivot.position.y = baseY;
+            },
+        });
+    }
+
+    animatePop(e) {
+        const node = e.node;
+        const base = node.scaling.clone();
+        e.animating = true;
+        this.tweens.add({
+            owner: 'piece',
+            duration: this.pace * 1.2,
+            easing: ease.outBack,
+            update: t => node.scaling.copyFrom(base.scale(Math.max(0.01, t))),
+            done: () => { e.animating = false; node.scaling.copyFrom(base); },
+        });
+        this.burst(node.position.add(new this.B.Vector3(0, 0.4, 0)), '#fde047', '#f59e0b', 30, 2);
+    }
+
+    landingEffect(e, pos) {
+        if (this.state.game !== 'Battleship') return;
+        if (e.piece === 'Hit') this.burst(pos.add(new this.B.Vector3(0, 0.3, 0)), '#ffb74d', '#e53935', 50, 3);
+        else if (e.piece === 'Miss') this.burst(pos.add(new this.B.Vector3(0, 0.1, 0)), '#e0f2fe', '#38bdf8', 36, 2.2);
+    }
+
+    // ── Particles ───────────────────────────────────────────────────
+
+    burst(pos, hexA, hexB, count, power) {
+        if (!this.gfx.effects) return;
+        const B = this.B;
+        const ps = new B.ParticleSystem('burst', count, this.scene);
+        ps.particleTexture = this.flare;
+        ps.emitter = pos.clone();
+        ps.createSphereEmitter(0.15);
+        ps.color1 = B.Color4.FromHexString(normaliseHex(hexA) + 'ff');
+        ps.color2 = B.Color4.FromHexString(normaliseHex(hexB) + 'ff');
+        ps.colorDead = new B.Color4(0, 0, 0, 0);
+        ps.minSize = 0.04; ps.maxSize = 0.14;
+        ps.minLifeTime = 0.25; ps.maxLifeTime = 0.7;
+        ps.minEmitPower = power * 0.4; ps.maxEmitPower = power;
+        ps.gravity = new B.Vector3(0, -5, 0);
+        ps.manualEmitCount = count;
+        ps.blendMode = B.ParticleSystem.BLENDMODE_ADD;
+        ps.start();
+        setTimeout(() => { if (!this.disposed) ps.dispose(false); }, 1500);
+    }
+
+    refreshEffects(state) {
+        if (state.game !== 'Battleship' || !this.gfx?.effects) { this.clearEffects(); return; }
+        const B = this.B;
+        for (const [i, ps] of this.effects) {
+            if (state.pieces[i] !== 'Hit') { ps.dispose(false); this.effects.delete(i); }
+        }
+        state.pieces.forEach((p, i) => {
+            if (p !== 'Hit' || this.effects.has(i) || !this.board.cells.has(i)) return;
+            const ps = new B.ParticleSystem('fire', 40, this.scene);
+            ps.particleTexture = this.flare;
+            ps.emitter = this.cellPos(i).add(new B.Vector3(0, 0.38, 0));
+            ps.createConeEmitter(0.08, Math.PI / 8);
+            ps.color1 = new B.Color4(1, 0.75, 0.3, 1);
+            ps.color2 = new B.Color4(1, 0.3, 0.1, 1);
+            ps.colorDead = new B.Color4(0.2, 0.2, 0.2, 0);
+            ps.minSize = 0.05; ps.maxSize = 0.16;
+            ps.minLifeTime = 0.2; ps.maxLifeTime = 0.5;
+            ps.emitRate = 30;
+            ps.minEmitPower = 0.3; ps.maxEmitPower = 0.8;
+            ps.gravity = new B.Vector3(0, 1.2, 0);
+            ps.blendMode = B.ParticleSystem.BLENDMODE_ADD;
+            ps.start();
+            this.effects.set(i, ps);
+        });
+    }
+
+    clearEffects() {
+        for (const ps of this.effects.values()) ps.dispose(false);
+        this.effects.clear();
+    }
+
+    // ── Result / end-of-game ────────────────────────────────────────
+
+    updateResult(prev, state) {
+        const over = state.result !== 'InProgress';
+        const wasOver = prev ? prev.result !== 'InProgress' : false;
+        const shield = this.board.shield;
+        if (shield) {
+            // Open when the game is over, or when the viewer is the code maker (setting or seeing the secret).
+            const secretShown = [110, 111, 112, 113].some(i => state.pieces[i]) || state.clickable.some(i => i >= 110);
+            const target = over || secretShown ? -1.9 : 0;
+            if (Math.abs(shield.rotation.x - target) > 1e-3) {
+                const from = shield.rotation.x;
+                this.tweens.add({
+                    owner: 'shield', duration: 700, easing: ease.outBack,
+                    update: t => { shield.rotation.x = from + (target - from) * t; },
+                });
+            }
+        }
+        if (over && !wasOver && prev) {
+            for (const i of state.winLine) {
+                if (this.board.cells.has(i)) this.burst(this.cellPos(i).add(new this.B.Vector3(0, 0.5, 0)), COLOURS.win, '#f59e0b', 40, 2.6);
+            }
+        }
+    }
+
+    // ── Markers & highlights ────────────────────────────────────────
+
+    clearMarkers() {
+        this.highlight.removeAllMeshes();
+        for (const { mesh } of this.markers) mesh.dispose(false, false);
+        this.markers = [];
+        for (const m of this.ownedMaterials) { m.diffuseTexture?.dispose(); m.emissiveTexture?.dispose(); m.dispose(); }
+        this.ownedMaterials = [];
+    }
+
+    markerPos(i, lift = 0) {
+        const p = this.cellPos(i);
+        if (this.board.vertical) p.z -= 0.28;
+        else p.y += this.board.markerLift + lift;
+        return p;
+    }
+
+    addMarker(mesh, hex, alpha = 0.9, pulse = false) {
+        const B = this.B;
+        mesh.isPickable = false;
+        mesh.parent = this.markerRoot;
+        mesh.material = this.mats.glow(hex, alpha);
+        const c = B.Color3.FromHexString(normaliseHex(hex));
+        mesh.metadata = { glow: new B.Color4(c.r, c.g, c.b, 1) };
+        this.markers.push({ mesh, pulse });
+        return mesh;
+    }
+
+    ring(i, hex, diameter, thickness = 0.05, pulse = false, alpha = 0.9) {
+        const B = this.B;
+        const m = B.MeshBuilder.CreateTorus('ring', { diameter, thickness, tessellation: 48 }, this.scene);
+        m.position.copyFrom(this.markerPos(i));
+        if (this.board.vertical) m.rotation.x = Math.PI / 2;
+        return this.addMarker(m, hex, alpha, pulse);
+    }
+
+    square(i, hex, pulse = true) {
+        const B = this.B;
+        const side = 0.9;
+        const m = B.MeshBuilder.CreateTorus('square', { diameter: side * Math.SQRT2, thickness: 0.05, tessellation: 4 }, this.scene);
+        m.rotation.y = Math.PI / 4;
+        m.position.copyFrom(this.markerPos(i));
+        if (this.board.vertical) { m.rotation.set(Math.PI / 2, 0, Math.PI / 4); }
+        return this.addMarker(m, hex, 0.9, pulse);
+    }
+
+    dot(i, hex, diameter, alpha = 0.85, pulse = false) {
+        const B = this.B;
+        const m = B.MeshBuilder.CreateDisc('dot', { radius: diameter / 2, tessellation: 32, sideOrientation: B.Mesh.DOUBLESIDE }, this.scene);
+        m.position.copyFrom(this.markerPos(i, 0.004));
+        if (!this.board.vertical) m.rotation.x = Math.PI / 2;
+        return this.addMarker(m, hex, alpha, pulse);
+    }
+
+    /** Translucent preview of a hovered placement (Battleship ships), shaped like the real hull. */
+    ghostPreview(state) {
+        if (!state.ghost?.length) return;
+        const pieces = state.pieces.slice(), owners = state.owners.slice();
+        for (const g of state.ghost) { pieces[g.index] = g.piece; owners[g.index] = g.owner; }
+        for (const g of state.ghost) {
+            if (!this.board.cells.has(g.index)) continue;
+            const node = this.factory.create(state.game, g.piece, g.owner, shipVariant(pieces, owners, state.size, g.index));
+            if (!node) continue;
+            node.position.copyFrom(this.cellPos(g.index));
+            node.getChildMeshes().forEach(m => { m.visibility = 0.5; m.isPickable = false; });
+            node.parent = this.markerRoot;
+            this.markers.push({ mesh: node, pulse: false });
+        }
+    }
+
+    ghost(i) {
+        const state = this.state;
+        if (state.currentPlayer === 0) return;
+        const node = this.factory.create(state.game, 'Mark', state.currentPlayer, '');
+        if (!node) return;
+        node.position.copyFrom(this.cellPos(i));
+        node.getChildMeshes().forEach(m => { m.visibility = 0.45; m.isPickable = false; });
+        node.parent = this.markerRoot;
+        this.markers.push({ mesh: node, pulse: false });
+    }
+
+    updateMarkers(state) {
+        if (!this.board) return;
+        this.clearMarkers();
+        const B = this.B;
+        const game = state.game;
+        const has = i => this.board.cells.has(i);
+
+        // Selected piece: lift it and outline it.
+        for (const [i, e] of this.pieces) {
+            const lifted = i === state.selected;
+            const baseY = this.cellPos(i).y;
+            const target = baseY + (lifted ? 0.15 : 0);
+            if (!e.animating && Math.abs(e.node.position.y - target) > 1e-3) {
+                const from = e.node.position.y;
+                this.tweens.cancelOwner(e);
+                this.tweens.add({ owner: e, duration: 160, easing: ease.outCubic, update: t => { e.node.position.y = from + (target - from) * t; } });
+            }
+            if (lifted) e.node.getChildMeshes().forEach(m => this.highlight.addMesh(m, B.Color3.FromHexString(COLOURS.selected)));
+        }
+        if (state.selected != null && has(state.selected)) this.ring(state.selected, COLOURS.selected, 0.9, 0.05);
+
+        // Legal destinations
+        for (const i of state.validDestinations) {
+            if (!has(i)) continue;
+            if (MOVEMENT_GAMES.has(game)) {
+                const occupant = this.pieces.get(i);
+                if (occupant && occupant.owner !== state.currentPlayer) this.ring(i, COLOURS.capture, 0.88, 0.06, true);
+                else this.dot(i, COLOURS.valid, 0.26, 0.85, true);
+            } else if (GHOST_GAMES.has(game)) {
+                if (!this.pieces.has(i)) this.ghost(i);
+            } else if (game === 'Battleship' && !state.ghost?.length) {
+                this.ring(i, COLOURS.target, 0.6, 0.04, true);
+                this.dot(i, COLOURS.target, 0.12);
+            }
+        }
+
+        this.ghostPreview(state);
+
+        // Mancala: ring the pits you may sow from, and label every pit with its seed count.
+        if (game === 'Mancala') {
+            for (const i of state.clickable) if (has(i)) this.ring(i, COLOURS.valid, 1.02, 0.035, state.validDestinations.includes(i), 0.6);
+            for (let i = 0; i < 14; i++) {
+                const cell = this.board.cells.get(i);
+                if (!cell) continue;
+                const n = state.counts[i] ?? 0;
+                const label = B.MeshBuilder.CreateGround('count', { width: cell.store ? 0.7 : 0.5, height: cell.store ? 0.42 : 0.3 }, this.scene);
+                label.position.copyFrom(cell.labelPos);
+                label.material = this.mats.canvas(`count-${n}`, 128, 80, ctx => {
+                    ctx.clearRect(0, 0, 128, 80);
+                    ctx.fillStyle = 'rgba(30, 14, 4, 0.7)';
+                    ctx.beginPath(); ctx.roundRect(4, 4, 120, 72, 30); ctx.fill();
+                    ctx.fillStyle = '#ffe7c2';
+                    ctx.font = '700 52px "Segoe UI", system-ui, sans-serif';
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText(String(n), 64, 44);
+                }, { alpha: true, emissive: 0.6 });
+                label.isPickable = false;
+                label.parent = this.markerRoot;
+                this.markers.push({ mesh: label, pulse: false });
+            }
+        }
+
+        // Othello: show every legal move as a subtle dot.
+        if (game === 'Othello') {
+            for (const i of state.clickable) if (has(i) && !this.pieces.has(i)) this.dot(i, COLOURS.valid, 0.16, 0.55);
+        }
+
+        // Code Breaker: active row slots and the submit button.
+        if (game === 'CodeBreaker') {
+            for (const i of state.clickable) {
+                const cell = this.board.cells.get(i);
+                if (!cell) continue;
+                if (i % 11 === 4) this.submitButton(cell.slotCentre ?? cell.pos);
+                else this.ring(i, COLOURS.hint, 0.5, 0.03, true, 0.7);
+            }
+        }
+
+        if (state.hint != null && has(state.hint)) this.ring(state.hint, COLOURS.hint, 0.95, 0.06, true);
+        for (const i of state.fork) if (has(i)) this.square(i, COLOURS.fork);
+        for (const i of state.block) if (has(i)) this.square(i, COLOURS.block);
+        for (const i of state.draw) if (has(i)) this.square(i, COLOURS.draw);
+        if (this.focusCell >= 0 && has(this.focusCell)) this.square(this.focusCell, COLOURS.focus, false);
+
+        // Winning pieces + line
+        if (state.result !== 'InProgress' && state.winLine.length) {
+            for (const i of state.winLine) {
+                const e = this.pieces.get(i);
+                e?.node.getChildMeshes().forEach(m => this.highlight.addMesh(m, B.Color3.FromHexString(COLOURS.win)));
+            }
+            if (LINE_GAMES.has(game) && state.winLine.length >= 3) this.winLine(state.winLine);
+        }
+
+        for (const h of state.heat) if (has(h.index)) this.heatLabel(h);
+    }
+
+    submitButton(pos) {
+        const B = this.B;
+        const btn = B.MeshBuilder.CreateCylinder('submit', { diameter: 0.62, height: 0.08, tessellation: 40 }, this.scene);
+        btn.position.copyFrom(pos);
+        btn.position.y += 0.05;
+        this.addMarker(btn, COLOURS.submit, 0.95, true);
+        const label = B.MeshBuilder.CreateGround('submit-label', { width: 0.5, height: 0.5 }, this.scene);
+        label.position.copyFrom(pos);
+        label.position.y += 0.095;
+        const mat = this.mats.canvas('submit-check', 128, 128, ctx => {
+            ctx.clearRect(0, 0, 128, 128);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 16;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(30, 66); ctx.lineTo(54, 90); ctx.lineTo(98, 40);
+            ctx.stroke();
+        }, { alpha: true, emissive: 1 });
+        label.material = mat;
+        label.isPickable = false;
+        label.parent = this.markerRoot;
+        this.markers.push({ mesh: label, pulse: false });
+    }
+
+    winLine(cells) {
+        const B = this.B;
+        let a = cells[0], b = cells[0], best = -1;
+        for (const i of cells) for (const j of cells) {
+            const d = B.Vector3.DistanceSquared(this.cellPos(i), this.cellPos(j));
+            if (d > best) { best = d; a = i; b = j; }
+        }
+        const off = this.board.vertical ? new B.Vector3(0, 0, -0.3) : new B.Vector3(0, 0.3, 0);
+        const tube = B.MeshBuilder.CreateTube('win-line', {
+            path: [this.cellPos(a).add(off), this.cellPos(b).add(off)], radius: 0.06, tessellation: 16, cap: B.Mesh.CAP_ALL,
+        }, this.scene);
+        this.addMarker(tube, COLOURS.win, 0.95, true);
+    }
+
+    heatLabel(h) {
+        const B = this.B;
+        const tex = new B.DynamicTexture('heat', { width: 128, height: 128 }, this.scene, true);
+        const ctx = tex.getContext();
+        ctx.clearRect(0, 0, 128, 128);
+        if (h.t != null) {
+            const r = Math.round(0xe3 + h.t * (0xff - 0xe3));
+            const g = Math.round(0xf2 + h.t * (0xe0 - 0xf2));
+            const bl = Math.round(0xfd + h.t * (0x66 - 0xfd));
+            ctx.fillStyle = `rgba(${r},${g},${bl},0.82)`;
+            roundRect(ctx, 6, 6, 116, 116, 18);
+            ctx.fill();
+        }
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (h.score != null) {
+            ctx.fillStyle = '#1e3a8a';
+            ctx.font = '700 44px "Segoe UI", system-ui, sans-serif';
+            ctx.fillText(String(h.score), 64, h.label ? 52 : 64);
+        }
+        if (h.label) {
+            ctx.fillStyle = '#92400e';
+            ctx.font = '600 22px "Segoe UI", system-ui, sans-serif';
+            ctx.fillText(h.label.slice(0, 10), 64, 96);
+        }
+        tex.hasAlpha = true;
+        tex.update(true);
+        const mat = new B.StandardMaterial('heat-mat', this.scene);
+        mat.diffuseTexture = tex;
+        mat.emissiveTexture = tex;
+        mat.useAlphaFromDiffuseTexture = true;
+        mat.disableLighting = true;
+        mat.backFaceCulling = false;
+        this.ownedMaterials.push(mat);
+        const plane = B.MeshBuilder.CreatePlane('heat', { size: 0.9 }, this.scene);
+        plane.position.copyFrom(this.markerPos(h.index, 0.006));
+        if (!this.board.vertical) plane.rotation.x = Math.PI / 2;
+        plane.material = mat;
+        plane.isPickable = false;
+        plane.parent = this.markerRoot;
+        this.markers.push({ mesh: plane, pulse: false });
+    }
+
+    pulseMarkers() {
+        if (!this.markers.length || !this.gfx?.animations) return;
+        const s = 1 + Math.sin(performance.now() / 260) * 0.07;
+        for (const m of this.markers) if (m.pulse) m.mesh.scaling.setAll(s);
+    }
+
+    // ── Pointer interaction ─────────────────────────────────────────
+
+    onPointer(pi) {
+        const T = this.B.PointerEventTypes;
+        if (pi.type === T.POINTERMOVE) {
+            this.setHover(this.pickCell());
+        } else if (pi.type === T.POINTERTAP) {
+            if (pi.event.pointerType === 'mouse' && pi.event.button !== 0) return;
+            const c = this.pickCell();
+            if (c >= 0) this.invoke('OnSceneCellClick', this.resolveTarget(c));
+        } else if (pi.type === T.POINTERDOUBLETAP) {
+            if (this.pickCell() < 0) this.moveCamera(this.home, 450);
+        }
+    }
+
+    pickCell() {
+        const scene = this.scene;
+        const pick = scene.pick(scene.pointerX, scene.pointerY,
+            m => m.isPickable && m.isEnabled() && (m.metadata?.cell !== undefined || !!m.metadata?.pieceRoot));
+        if (!pick?.hit) return -1;
+        const md = pick.pickedMesh.metadata;
+        if (md.cell !== undefined) return md.cell;
+        return md.pieceRoot?.metadata?.cell ?? -1;
+    }
+
+    /** Connect Four: any cell in a column targets that column's playable slot. */
+    resolveTarget(c) {
+        if (this.state?.game !== 'ConnectFour' || c < 0) return c;
+        const size = this.state.size;
+        for (const i of this.clickable) if (i % size === c % size) return i;
+        return c;
+    }
+
+    setHover(c) {
+        if (c === this.hoverCell) return;
+        this.hoverCell = c;
+        this.updateHoverMesh();
+        if (c < 0) this.invoke('OnSceneHoverEnd');
+        else this.invoke('OnSceneCellHover', this.resolveTarget(c));
+    }
+
+    updateHoverMesh() {
+        const c = this.hoverCell;
+        const target = this.resolveTarget(c);
+        const active = c >= 0 && (this.clickable.has(target) || this.pieces.has(c));
+        this.canvas.style.cursor = c >= 0 && this.clickable.has(target) ? 'pointer' : 'grab';
+        if (!this.hoverMesh) return;
+        this.hoverMesh.setEnabled(active);
+        if (!active) return;
+        const p = this.cellPos(c);
+        if (this.board.vertical) {
+            const size = this.state.size;
+            const top = this.cellPos(c % size), bottom = this.cellPos((size - 1) * size + (c % size));
+            this.hoverMesh.position.set(p.x, (top.y + bottom.y) / 2, -0.3);
+        } else {
+            this.hoverMesh.position.set(p.x, p.y + 0.003, p.z);
+        }
+    }
+
+    /** Plays a synthesised board sound; identical sounds within 25 ms collapse into one. */
+    sfx(kind, delayMs = 0) {
+        if (!kind || this.disposed) return;
+        const now = performance.now() + delayMs;
+        this._sfx ??= {};
+        if (this._sfx[kind] && Math.abs(now - this._sfx[kind]) < 25) return;
+        this._sfx[kind] = now;
+        window.tttSound?.effect(kind, delayMs);
+    }
+
+    /** The sound a piece makes when it lands, per game. */
+    landingSound(e) {
+        switch (this.state.game) {
+            case 'TicTacToe': return 'neon';
+            case 'Gomoku': case 'Othello': return 'stone';
+            case 'ConnectFour': return 'plastic';
+            case 'CodeBreaker': return 'peg';
+            case 'Battleship': return e.piece === 'Hit' ? 'boom' : e.piece === 'Miss' ? 'splash' : 'peg';
+            default: return 'wood';
+        }
+    }
+
+    invoke(method, ...args) {
+        if (this.disposed) return;
+        this.dotnet.invokeMethodAsync(method, ...args).catch(() => { /* circuit gone */ });
+    }
+
+    // ── Camera ──────────────────────────────────────────────────────
+
+    /** World-space bounding box of the board (excluding the Connect Four table top). */
+    boardBounds() {
+        const B = this.B;
+        let min = new B.Vector3(Infinity, Infinity, Infinity);
+        let max = new B.Vector3(-Infinity, -Infinity, -Infinity);
+        for (const m of this.board.root.getChildMeshes()) {
+            if (m.name === 'c4-table') continue;
+            m.computeWorldMatrix(true);
+            const bb = m.getBoundingInfo().boundingBox;
+            min = B.Vector3.Minimize(min, bb.minimumWorld);
+            max = B.Vector3.Maximize(max, bb.maximumWorld);
+        }
+        if (!Number.isFinite(min.x)) return null;
+        return { min, max, center: B.Vector3.Center(min, max) };
+    }
+
+    frameCamera(animate, keepAngles = false) {
+        if (!this.board || !this.camera) return;
+        const B = this.B;
+        const box = this.boardBounds();
+        if (!box) return;
+        const min = box.min.clone(), max = box.max.clone();
+        if (!this.board.vertical) max.y += 0.8; // room for tall pieces
+        const center = B.Vector3.Center(min, max);
+        const cam = this.camera;
+        // keepAngles (resize): refit distance for the new aspect ratio but leave the user's orbit alone.
+        const angles = keepAngles ? { alpha: cam.alpha, beta: cam.beta } : this.board.camera;
+        const dist = this.fitDistance(min, max, center, angles.alpha, angles.beta);
+        const homeDist = keepAngles ? this.fitDistance(min, max, center, this.board.camera.alpha, this.board.camera.beta) : dist;
+        cam.lowerRadiusLimit = Math.min(dist, homeDist) * 0.45;
+        cam.upperRadiusLimit = Math.max(dist, homeDist) * 1.8;
+        this.home = { alpha: this.board.camera.alpha, beta: this.board.camera.beta, radius: homeDist, target: center };
+        const view = { ...angles, radius: dist, target: center };
+        if (animate) this.moveCamera(view, 600);
+        else {
+            cam.alpha = view.alpha; cam.beta = view.beta; cam.radius = view.radius;
+            cam.setTarget(view.target.clone());
+        }
+    }
+
+    /** Smallest orbit radius at which every corner of the box is inside the view frustum. */
+    fitDistance(min, max, center, alpha, beta) {
+        const B = this.B, cam = this.camera;
+        const aspect = this.engine.getAspectRatio(cam) || 1;
+        const tanV = Math.tan(cam.fov / 2);
+        const tanH = tanV * aspect;
+        const toCam = new B.Vector3(Math.cos(alpha) * Math.sin(beta), Math.cos(beta), Math.sin(alpha) * Math.sin(beta));
+        const forward = toCam.scale(-1);
+        const right = B.Vector3.Cross(B.Vector3.Up(), forward).normalize();
+        const up = B.Vector3.Cross(forward, right).normalize();
+        let d = 1;
+        for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
+            const p = new B.Vector3(x, y, z).subtractInPlace(center);
+            const depth = B.Vector3.Dot(p, forward);
+            d = Math.max(d,
+                Math.abs(B.Vector3.Dot(p, right)) / tanH - depth,
+                Math.abs(B.Vector3.Dot(p, up)) / tanV - depth);
+        }
+        return d * 1.06;
+    }
+
+    moveCamera(view, duration) {
+        if (!view) return;
+        const B = this.B, cam = this.camera;
+        if (!this.gfx?.animations) duration = 1;
+        const from = { alpha: cam.alpha, beta: cam.beta, radius: cam.radius, target: cam.target.clone() };
+        // take the short way round
+        let dAlpha = view.alpha - from.alpha;
+        dAlpha = Math.atan2(Math.sin(dAlpha), Math.cos(dAlpha));
+        this.tweens.cancelOwner('camera');
+        this.tweens.add({
+            owner: 'camera', duration, easing: ease.inOutCubic,
+            update: t => {
+                cam.alpha = from.alpha + dAlpha * t;
+                cam.beta = from.beta + (view.beta - from.beta) * t;
+                cam.radius = from.radius + (view.radius - from.radius) * t;
+                cam.setTarget(B.Vector3.Lerp(from.target, view.target, t));
+            },
+        });
+    }
+}
+
+function perspectiveAngles(state) {
+    return {
+        alpha: -Math.PI / 2 + (state.rotationZ * Math.PI) / 180,
+        beta: Math.max(0.05, Math.min(1.45, (state.rotationX * Math.PI) / 180)),
+    };
+}
+
+/** Hull-segment shape for a Battleship cell: orientation plus which ends are bow/stern. */
+function shipVariant(pieces, owners, s, i) {
+    const p = pieces[i], o = owners[i];
+    if (p === 'Hit' || p === 'Miss') return '';
+    const layerStart = Math.floor(i / (s * s)) * s * s;   // each player has their own 10×10 layer
+    const local = i - layerStart, r = Math.floor(local / s), c = local % s;
+    const at = (rr, cc) => layerStart + rr * s + cc;
+    const same = (rr, cc) => rr >= 0 && rr < s && cc >= 0 && cc < s && pieces[at(rr, cc)] === p && owners[at(rr, cc)] === o;
+    const horizontal = same(r, c - 1) || same(r, c + 1);
+    const vertical = !horizontal && (same(r - 1, c) || same(r + 1, c));
+    if (vertical) return `v${same(r - 1, c) ? 0 : 1}${same(r + 1, c) ? 0 : 1}`;
+    return `h${same(r, c - 1) ? 0 : 1}${same(r, c + 1) ? 0 : 1}`;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+}

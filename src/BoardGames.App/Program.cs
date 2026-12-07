@@ -24,6 +24,8 @@ builder.Services.AddScoped<IGameRules, GomokuRules>();
 builder.Services.AddScoped<IGameRules, BreakthroughRules>();
 builder.Services.AddScoped<IGameRules, BattleshipRules>();
 builder.Services.AddScoped<IGameRules, CodeBreakerRules>();
+builder.Services.AddScoped<IGameRules, MancalaRules>();
+builder.Services.AddSingleton<OnlineRoomService>();
 
 // Game services
 // Register each AI strategy as IAiStrategy so AiPlayer can receive all via IEnumerable<IAiStrategy>.

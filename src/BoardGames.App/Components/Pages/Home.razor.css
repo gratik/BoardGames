@@ -109,3 +109,61 @@
 .hint-explanation .btn-link {
     margin-left: auto;
 }
+
+/* Setup-phase prompt (fleet placement, code setting) */
+.phase-hint {
+    margin-top: 1rem;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    background: var(--surface-alt);
+    border-radius: var(--radius-sm);
+    border-left: 4px solid var(--accent);
+}
+
+.phase-hint .btn {
+    margin-left: auto;
+}
+
+/* Online lobby / room bar */
+.online-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 1rem;
+    margin-bottom: 0.75rem;
+    background: var(--surface-alt);
+    border-radius: var(--radius-sm);
+    border-left: 4px solid var(--accent);
+    font-size: 0.9rem;
+    color: var(--text-primary);
+}
+
+.online-title { font-weight: 700; }
+.online-or { color: var(--text-muted); }
+.online-status { color: var(--text-secondary); margin-left: auto; }
+.online-error { color: #e53e3e; font-weight: 600; }
+
+.room-code {
+    font-family: Consolas, "Courier New", monospace;
+    letter-spacing: 0.15em;
+    font-size: 1.05rem;
+    color: var(--accent);
+}
+
+.room-input {
+    width: 7.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-family: Consolas, "Courier New", monospace;
+}

@@ -35,6 +35,10 @@ public sealed class AiPlayer : IAiPlayer
         if (!_strategies.TryGetValue(difficulty, out var strategy))
             throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, "Unknown difficulty.");
 
+        // Some games (e.g. Code Breaker) know how to play themselves better than a generic search.
+        if (rules is IAiMoveProvider provider && provider.ChooseAiMove(board, player, difficulty) is int move)
+            return move;
+
         return strategy.ChooseMove(board, player, rules);
     }
 

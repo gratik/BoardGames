@@ -1,0 +1,129 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using BoardGames.App.Core.Interfaces;
+
+namespace BoardGames.Tests.Core;
+
+public class OnlineAndReplayTests
+{
+    private static OnlineRoomService CreateRooms()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<IAiStrategy, RandomStrategy>();
+        services.AddSingleton<IAiStrategy, WeightedStrategy>();
+        services.AddSingleton<IAiStrategy, MinimaxStrategy>();
+        services.AddSingleton<IAiPlayer, AiPlayer>();
+        services.AddScoped<IGameRules, TicTacToeRules>();
+        services.AddScoped<IGameRules, BattleshipRules>();
+        services.AddScoped<IGameRules, MancalaRules>();
+        services.AddScoped<IGameEngine, GameEngine>();
+        services.AddSingleton(Mock.Of<ILogger<GameEngine>>());
+        var provider = services.BuildServiceProvider();
+        return new OnlineRoomService(provider.GetRequiredService<IServiceScopeFactory>());
+    }
+
+    private static readonly BoardConfiguration TicTacToe = new(3, 3);
+
+    // ── Online rooms ─────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Room_SeatsHostAsX_AndGuestAsO_ThenIsFull()
+    {
+        var rooms = CreateRooms();
+        var room = await rooms.CreateAsync("host", "Host", GameType.TicTacToe, TicTacToe);
+
+        Assert.Equal(5, room.Code.Length);
+        Assert.Equal(Player.X, room.SeatOf("host"));
+        Assert.False(room.IsFull);
+
+        Assert.Same(room, rooms.Join(room.Code.ToLowerInvariant(), "guest", "Guest"));
+        Assert.Equal(Player.O, room.SeatOf("guest"));
+        Assert.True(room.IsFull);
+        Assert.Null(rooms.Join(room.Code, "third", "Late")); // only two seats
+        Assert.Null(rooms.Join("NOPE1", "x", "x"));
+    }
+
+    [Fact]
+    public async Task Room_OnlyAcceptsMovesFromTheSeatWhoseTurnItIs()
+    {
+        var rooms = CreateRooms();
+        var room = await rooms.CreateAsync("host", "Host", GameType.TicTacToe, TicTacToe);
+
+        Assert.False(await room.MoveAsync(Player.X, -1, 4)); // nobody to play against yet
+        rooms.Join(room.Code, "guest", "Guest");
+
+        Assert.False(await room.MoveAsync(Player.O, -1, 4)); // not O's turn
+        Assert.True(await room.MoveAsync(Player.X, -1, 4));
+        Assert.False(await room.MoveAsync(Player.X, -1, 0)); // X can't move twice
+        Assert.True(await room.MoveAsync(Player.O, -1, 0));
+        Assert.Equal(2, room.Engine.MoveHistory.Count);
+    }
+
+    [Fact]
+    public async Task Room_BothPlayersSeeEveryMove_AndAnEmptyRoomCloses()
+    {
+        var rooms = CreateRooms();
+        var room = await rooms.CreateAsync("host", "Host", GameType.TicTacToe, TicTacToe);
+        rooms.Join(room.Code, "guest", "Guest");
+        int notifications = 0;
+        room.Engine.GameStateChanged += () => { notifications++; return Task.CompletedTask; };
+
+        await room.MoveAsync(Player.X, -1, 4);
+        Assert.Equal(1, notifications);
+
+        rooms.Leave(room, "host");
+        Assert.Equal(1, rooms.RoomCount);
+        rooms.Leave(room, "guest");
+        Assert.Equal(0, rooms.RoomCount);
+    }
+
+    [Fact]
+    public void OnlineBattleship_EachSeatSeesOnlyItsOwnFleet()
+    {
+        var rules = new BattleshipRules();
+        var board = BattleshipTests.FleetsPlaced(rules);
+        int xShip = Enumerable.Range(0, 100).First(i => board[i] == Player.X);
+        int oShip = Enumerable.Range(100, 100).First(i => board[i] == Player.O);
+
+        bool Visible(int cell, Player seat, Player toMove) => PieceVisibility.IsVisible(
+            GameType.Battleship, cell, board[cell], board.GetPiece(cell), GameResult.InProgress, GameMode.Online, toMove, seat);
+
+        foreach (var toMove in new[] { Player.X, Player.O })
+        {
+            Assert.True(Visible(xShip, Player.X, toMove));
+            Assert.False(Visible(oShip, Player.X, toMove));
+            Assert.True(Visible(oShip, Player.O, toMove));
+            Assert.False(Visible(xShip, Player.O, toMove));
+        }
+    }
+
+    // ── Replay / move attribution ────────────────────────────────────
+
+    [Fact]
+    public async Task Replay_RebuildsAnyEarlierPosition_AndRecordsWhoMoved()
+    {
+        var ai = new AiPlayer([new RandomStrategy(), new WeightedStrategy(), new MinimaxStrategy()]);
+        var engine = new GameEngine(ai, [new TicTacToeRules(), new MancalaRules()], Mock.Of<ILogger<GameEngine>>());
+        var config = new BoardConfiguration(MancalaRules.BoardDimension, MancalaRules.BoardDimension);
+        await engine.StartGame(GameType.Mancala, GameMode.PvP, Difficulty.Easy, config);
+
+        await engine.HumanMove(-1, 2);   // X: extra turn
+        await engine.HumanMove(-1, 5);   // X again
+        await engine.HumanMove(-1, 8);   // O
+
+        Assert.Equal([Player.X, Player.X, Player.O], engine.MoveMovers);
+
+        var (start, startToMove) = engine.GetPositionAfter(0);
+        Assert.Equal(4, start.GetCount(2));
+        Assert.Equal(Player.X, startToMove);
+
+        var (afterOne, toMove) = engine.GetPositionAfter(1);
+        Assert.Equal(0, afterOne.GetCount(2));
+        Assert.Equal(1, afterOne.GetCount(MancalaRules.XStore));
+        Assert.Equal(Player.X, toMove);  // still X: the extra turn
+        Assert.Equal(3, engine.MoveHistory.Count); // the live game is untouched
+    }
+}

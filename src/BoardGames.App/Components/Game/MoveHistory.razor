@@ -6,6 +6,21 @@
         <h3 class="history-title">Move History</h3>
         <span class="history-count">@(History?.Count ?? 0) moves</span>
     </div>
+
+    @if (History is { Count: > 0 })
+    {
+        <div class="replay-controls" role="toolbar" aria-label="Replay">
+            <button class="btn btn-ghost btn-xs" title="First position" aria-label="First position" @onclick="() => OnReplayGoTo.InvokeAsync(0)">⏮</button>
+            <button class="btn btn-ghost btn-xs" title="Previous move" aria-label="Previous move" @onclick="() => OnReplayStep.InvokeAsync(-1)" disabled="@(ReplayIndex == 0)">◀</button>
+            <button class="btn btn-ghost btn-xs" title="@(ReplayPlaying ? "Pause" : "Play back")" aria-label="@(ReplayPlaying ? "Pause replay" : "Play back the game")" @onclick="() => OnReplayTogglePlay.InvokeAsync()">@(ReplayPlaying ? "⏸" : "▶")</button>
+            <button class="btn btn-ghost btn-xs" title="Next move" aria-label="Next move" @onclick="() => OnReplayStep.InvokeAsync(1)" disabled="@(ReplayIndex is null)">▶|</button>
+            <button class="btn btn-ghost btn-xs" title="Back to the live game" aria-label="Back to the live game" @onclick="() => OnReplayExit.InvokeAsync()" disabled="@(ReplayIndex is null)">⏭</button>
+            <span class="replay-status" aria-live="polite">
+                @(ReplayIndex is int shown ? $"Replay: move {shown} of {History.Count}" : "Live")
+            </span>
+        </div>
+    }
+
     <div class="history-list">
         @if (History == null || History.Count == 0)
         {
@@ -15,28 +30,25 @@
         {
             @for (int i = 0; i < History.Count; i++)
             {
+                var index = i;
                 var moveNumber = i + 1;
                 var encodedMove = History[i];
                 int from = (encodedMove / 10000) - 1;
                 int to = encodedMove % 10000;
-                
-                var player = (i % 2 == 0) ? Player.X : Player.O;
+
+                // Turns don't always alternate (passes, extra turns, setup phases): use the recorded mover.
+                var player = Movers is not null && i < Movers.Count ? Movers[i] : (i % 2 == 0 ? Player.X : Player.O);
                 var playerName = player == Player.X ? PlayerXName : PlayerOName;
                 var playerColor = player == Player.X ? PlayerXColor : PlayerOColor;
+                var state = ReplayIndex is int shown ? (moveNumber == shown ? "history-current" : moveNumber > shown ? "history-future" : "") : "";
 
-                <div class="history-item">
+                <div class="history-item @state" role="button" tabindex="0" title="Show the position after this move"
+                     @onclick="() => OnReplayGoTo.InvokeAsync(index + 1)">
                     <span class="move-number">@moveNumber.</span>
                     <span class="player-mark" style="color: @playerColor">@(player == Player.X ? "X" : "O")</span>
                     <span class="player-info">
                         <span class="player-name">@playerName</span>
-                        @if (from == -1)
-                        {
-                            <span class="move-detail">Cell @(to + 1)</span>
-                        }
-                        else
-                        {
-                            <span class="move-detail">@(from + 1) → @(to + 1)</span>
-                        }
+                        <span class="move-detail">@Describe(from, to)</span>
                     </span>
                     @if (Is3D)
                     {
@@ -51,10 +63,27 @@
 
 @code {
     [Parameter] public IReadOnlyList<int> History { get; set; } = Array.Empty<int>();
+    [Parameter] public IReadOnlyList<Player>? Movers { get; set; }
     [Parameter] public string PlayerXName { get; set; } = "Player X";
     [Parameter] public string PlayerOName { get; set; } = "Player O";
     [Parameter] public string PlayerXColor { get; set; } = "#1976d2";
     [Parameter] public string PlayerOColor { get; set; } = "#d32f2f";
     [Parameter] public bool Is3D { get; set; }
     [Parameter] public int BoardSize { get; set; } = 3;
+
+    [Parameter] public int? ReplayIndex { get; set; }
+    [Parameter] public bool ReplayPlaying { get; set; }
+    [Parameter] public EventCallback<int> OnReplayGoTo { get; set; }
+    [Parameter] public EventCallback<int> OnReplayStep { get; set; }
+    [Parameter] public EventCallback OnReplayExit { get; set; }
+    [Parameter] public EventCallback OnReplayTogglePlay { get; set; }
+
+    /// <summary>Whole-code / random-fleet moves encode their payload in "from"; show them plainly.</summary>
+    private static string Describe(int from, int to) => from switch
+    {
+        -1 => $"Cell {to + 1}",
+        >= 100_000 => "Random fleet",
+        >= 1000 => "Whole code",
+        _ => $"{from + 1} → {to + 1}",
+    };
 }

@@ -36,12 +36,28 @@ public sealed class GameEngine : IGameEngine
     public GameResult Result { get; private set; } = GameResult.InProgress;
     public GameMode Mode { get; private set; } = GameMode.PvP;
     public GameType GameType => _currentRules.Type;
+
+    private Player _humanSide = Player.X;
+    public Player HumanSide
+    {
+        get => _humanSide;
+        set => _humanSide = value == Player.O ? Player.O : Player.X;
+    }
     public Difficulty Difficulty { get; private set; } = Difficulty.Medium;
     public bool CanUndo => _moveHistory.Count > 0;
     public BoardConfiguration CurrentConfiguration { get; private set; }
     public IReadOnlyList<int> MoveHistory => _moveHistory;
+    public IReadOnlyList<Player> MoveMovers => _movers;
     public IGameRules Rules => _currentRules;
     public event Func<Task>? GameStateChanged;
+
+    private readonly List<Player> _movers = new();
+
+    public (Board Board, Player ToMove) GetPositionAfter(int moveCount)
+    {
+        var replay = Replay(CurrentConfiguration, _moveHistory.Take(Math.Clamp(moveCount, 0, _moveHistory.Count)));
+        return (replay.Board, replay.ToMove);
+    }
 
     public async Task StartGame(GameType type, GameMode mode, Difficulty difficulty, BoardConfiguration configuration)
     {
@@ -49,8 +65,9 @@ public sealed class GameEngine : IGameEngine
         Board = new Board(configuration);
         _currentRules.InitializeBoard(Board);
         _moveHistory.Clear();
+        _movers.Clear();
         CurrentConfiguration = configuration;
-        CurrentPlayer = Player.X;
+        CurrentPlayer = FirstPlayer(Board);
         Result = GameResult.InProgress;
         Mode = mode;
         Difficulty = difficulty;
@@ -60,32 +77,54 @@ public sealed class GameEngine : IGameEngine
     public async Task RestoreGame(GameType type, GameMode mode, Difficulty difficulty, BoardConfiguration configuration, IEnumerable<int> history)
     {
         _currentRules = _rulesets.First(r => r.Type == type);
-        Board = new Board(configuration);
-        _currentRules.InitializeBoard(Board);
-        _moveHistory.Clear();
         CurrentConfiguration = configuration;
-        CurrentPlayer = Player.X;
-        Result = GameResult.InProgress;
         Mode = mode;
         Difficulty = difficulty;
+
+        var replay = Replay(configuration, history);
+        Board = replay.Board;
+        CurrentPlayer = replay.ToMove;
+        Result = replay.Result;
+        _moveHistory.Clear();
+        _moveHistory.AddRange(replay.Applied);
+        _movers.Clear();
+        _movers.AddRange(replay.Movers);
+
+        await NotifyGameStateChangedAsync();
+    }
+
+    /// <summary>
+    /// Replays <paramref name="history"/> from a fresh board without touching engine state.
+    /// Stops early only when the game ends, not when a side merely has to pass.
+    /// </summary>
+    private (Board Board, Player ToMove, GameResult Result, List<int> Applied, List<Player> Movers) Replay(BoardConfiguration configuration, IEnumerable<int> history)
+    {
+        var board = new Board(configuration);
+        _currentRules.InitializeBoard(board);
+        var toMove = FirstPlayer(board);
+        var result = GameResult.InProgress;
+        var applied = new List<int>();
+        var movers = new List<Player>();
 
         foreach (var encodedMove in history)
         {
             int from = (encodedMove / 10000) - 1;
             int to = encodedMove % 10000;
-            
-            _currentRules.ExecuteMove(Board, from, to, CurrentPlayer);
-            _moveHistory.Add(encodedMove);
 
-            if (!TryAdvanceTurn(out var restoreResult))
-            {
-                Result = restoreResult;
-                break;
-            }
+            _currentRules.ExecuteMove(board, from, to, toMove);
+            applied.Add(encodedMove);
+            movers.Add(toMove);
+
+            result = NextTurn(board, ref toMove);
+            if (result != GameResult.InProgress) break;
         }
 
-        await NotifyGameStateChangedAsync();
+        return (board, toMove, result, applied, movers);
     }
+
+    /// <summary>X normally starts; if X has nothing to do yet (e.g. Code Breaker setup), O starts.</summary>
+    private Player FirstPlayer(Board board) =>
+        !PlayerHasLegalMoves(board, Player.X) && PlayerHasLegalMoves(board, Player.O) ? Player.O : Player.X;
 
     public async Task HumanMove(int from, int to)
     {
@@ -116,15 +155,17 @@ public sealed class GameEngine : IGameEngine
     {
         if (!CanUndo) return;
 
-        // Undo is tricky for movement games if we don't store what was captured.
-        // For now, I'll just re-initialize and replay history except the last move.
-        var history = _moveHistory.Take(_moveHistory.Count - 1).ToList();
-        if (Mode == GameMode.PvC && history.Count > 0 && CurrentPlayer == Player.X)
+        // Rebuild by replaying history minus the last move. Against the computer, keep
+        // rewinding until it is the human's turn again so their own last move is undone
+        // (turns don't always alternate: passes, Code Breaker guesses, and so on).
+        int keep = _moveHistory.Count - 1;
+        if (Mode == GameMode.PvC)
         {
-            history = history.Take(history.Count - 1).ToList();
+            while (keep > 0 && Replay(CurrentConfiguration, _moveHistory.Take(keep)).ToMove != HumanSide)
+                keep--;
         }
 
-        await RestoreGame(GameType, Mode, Difficulty, CurrentConfiguration, history);
+        await RestoreGame(GameType, Mode, Difficulty, CurrentConfiguration, _moveHistory.Take(keep).ToList());
     }
 
     public IReadOnlyList<int> GetValidDestinations(int from) => _currentRules.GetValidDestinations(Board, from, CurrentPlayer);
@@ -134,36 +175,33 @@ public sealed class GameEngine : IGameEngine
     {
         _currentRules.ExecuteMove(Board, from, to, CurrentPlayer);
         _moveHistory.Add((from + 1) * 10000 + to);
-        TryAdvanceTurn(out var moveResult);
-        Result = moveResult;
+        _movers.Add(CurrentPlayer);
+        var toMove = CurrentPlayer;
+        Result = NextTurn(Board, ref toMove);
+        CurrentPlayer = toMove;
         await NotifyGameStateChangedAsync();
     }
 
-    private bool TryAdvanceTurn(out GameResult result)
+    /// <summary>
+    /// Hands the turn to the opponent if they can move; otherwise the same player keeps it
+    /// (a pass). Returns the game result after the move.
+    /// </summary>
+    private GameResult NextTurn(Board board, ref Player toMove)
     {
-        var nextPlayer = CurrentPlayer == Player.X ? Player.O : Player.X;
-        result = _currentRules.CheckResult(Board, nextPlayer);
-
-        if (result != GameResult.InProgress)
-            return false;
-
-        if (PlayerHasLegalMoves(nextPlayer))
-        {
-            CurrentPlayer = nextPlayer;
-            return true;
-        }
-
-        result = _currentRules.CheckResult(Board, nextPlayer);
-        return false;
+        var nextPlayer = toMove == Player.X ? Player.O : Player.X;
+        var result = _currentRules.CheckResult(board, nextPlayer);
+        if (result == GameResult.InProgress && PlayerHasLegalMoves(board, nextPlayer))
+            toMove = nextPlayer;
+        return result;
     }
 
-    private bool PlayerHasLegalMoves(Player player)
+    private bool PlayerHasLegalMoves(Board board, Player player)
     {
-        var availableMoves = _currentRules.GetAvailableMoves(Board, player);
+        var availableMoves = _currentRules.GetAvailableMoves(board, player);
         if (availableMoves.Count == 0) return false;
         if (!availableMoves.Contains(-1)) return true;
 
-        return _currentRules.GetValidDestinations(Board, -1, player).Count > 0;
+        return _currentRules.GetValidDestinations(board, -1, player).Count > 0;
     }
 
     private async Task NotifyGameStateChangedAsync()

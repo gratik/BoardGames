@@ -60,8 +60,9 @@ BoardGames.App/
 │   │   ├── MainLayout.razor     # Header: game/mode/difficulty controls
 │   │   └── ThemeToggle.razor
 │   ├── Game/
-│   │   ├── GameBoard.razor      # Grid renderer (2D and 3D)
-│   │   ├── GameCell.razor       # Per-cell rendering
+│   │   ├── GameBoard.razor      # 3D canvas host + accessible DOM grid
+│   │   ├── GameCell.razor       # Per-cell DOM rendering (fallback / a11y)
+│   │   ├── Rendering/BoardSceneState.cs  # Snapshot sent to the 3D renderer
 │   │   ├── GameStatus.razor
 │   │   ├── GameControls.razor
 │   │   └── MoveHistory.razor
@@ -71,7 +72,8 @@ BoardGames.App/
 │       └── HelpDialog.razor
 └── wwwroot/
     ├── css/                     # App styles
-    ├── js/                      # sound.js, effects.js, localStorage.js
+    ├── js/                      # sound.js, effects.js, localStorage.js, navigation.js
+    │   └── board3d/             # Babylon.js board renderer (see 3d-rendering.md)
     └── lib/bootstrap/           # Bootstrap assets
 ```
 
@@ -114,7 +116,7 @@ REFERENCE/
 | Fix turn logic | `GameEngine.cs`, relevant `*Rules.cs` |
 | Fix AI | `AiPlayer.cs`, `Strategies/*`, rules `HeuristicEvaluate` |
 | Fix CvC loop | `HomeViewModel.cs` (`OnGameStateChanged`, `TriggerAiMoveWithIndicatorAsync`), `CvcScheduler.cs` |
-| Fix cell display | `GameCell.razor`, `GameBoard.razor` |
+| Fix board/piece display | `wwwroot/js/board3d/*`, `BoardSceneState.cs`; DOM fallback in `GameCell.razor` |
 | Fix persistence | `HomeViewModel.cs` (save/load), `LocalStorageStatsService.cs` |
 | Add header control | `MainLayout.razor` |
 | Add help text | `HelpDialog.razor` |

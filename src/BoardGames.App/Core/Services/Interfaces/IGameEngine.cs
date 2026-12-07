@@ -23,6 +23,12 @@ public interface IGameEngine
     /// <summary>The active game type.</summary>
     GameType GameType { get; }
 
+    /// <summary>
+    /// Which side the human plays in <see cref="GameMode.PvC"/> (the computer plays the other).
+    /// Ignored in PvP and CvC. Defaults to <see cref="Player.X"/>.
+    /// </summary>
+    Player HumanSide { get; set; }
+
     /// <summary>The active AI difficulty.</summary>
     Difficulty Difficulty { get; }
 
@@ -40,6 +46,12 @@ public interface IGameEngine
 
     /// <summary>The sequence of moves made in the current game.</summary>
     IReadOnlyList<int> MoveHistory { get; }
+
+    /// <summary>Who made each move in <see cref="MoveHistory"/> (turns don't always alternate).</summary>
+    IReadOnlyList<Player> MoveMovers { get; }
+
+    /// <summary>Rebuilds the position after the first <paramref name="moveCount"/> moves (for replays).</summary>
+    (Board Board, Player ToMove) GetPositionAfter(int moveCount);
 
     /// <summary>The rules for the current game.</summary>
     IGameRules Rules { get; }

@@ -148,7 +148,7 @@ Each `AiMoveEvaluation` has:
 | `Score` | Numeric evaluation (nullable) |
 | `Label` | Display label (nullable) |
 
-`GameCell.razor` renders heatmap colors or step-through overlay based on `VisualizationMode`.
+The 3D board draws heatmap tiles and score labels from `BoardSceneState.Heat` (`GameCell.razor` does the same for the DOM fallback), based on `VisualizationMode`.
 
 **Limitation:** `Index` is destination-only. Movement games need `(from, to)` for accurate visualization — not yet implemented.
 

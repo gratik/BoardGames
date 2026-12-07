@@ -96,17 +96,39 @@ Moves are stored as `(from + 1) * 10000 + to`.
 
 ### Battleship (`BattleshipRules`)
 
-- Uses the standard placement sentinel (`GetAvailableMoves` → `[-1]`); targets come from `GetValidDestinations(board, -1, player)`
-- Both fleets share one board (arcade variant) with fog-of-war rendering in `GameCell`
-- Fleet layout is **deterministic** (fixed positions per player) so undo/restore replays stay consistent
-- X fleet occupies the top rows; O fleet occupies the bottom rows
+- Two oceans on a **10×10×2** board (`Depth = 2`): layer 0 (indices 0–99) is X's fleet, layer 1 (100–199) is O's. `HomeViewModel.BoardConfig` forces depth 2; old single-grid saves are discarded on load
+- Phases are derived from the board: X places a fleet, then O, then battle (X fires first). Placement and shots both use the placement sentinel `-1`
+- A whole random fleet is one move with `from = BattleshipRules.RandomFleetBase + seed`; the seed lives in the move history, so undo/restore replays the same layout
+- Hits/misses are marked on the **target** grid and owned by the shooter
+- Fog of war is applied by `PieceVisibility`: in PvC you always see your own fleet; in PvP a fleet shows only on its owner's turn
+- The computer (`IAiMoveProvider`) only uses its own hits and misses — never the hidden fleet
 
 ### Code Breaker (`CodeBreakerRules`)
 
-- Uses the placement sentinel; interactive cells for the active guess row come from `GetValidDestinations`
-- 11×11 grid: guess columns 0–3, submit at column 4, feedback at columns 4–7 after submit, row marker at column 10, secret code at indices 110–113
-- Secret cells are hidden in the UI (`GameCell`: index ≥ 110)
-- Feedback is calculated when the player clicks submit (column 4), not automatically on filling the last peg
+- O is the **code maker**, X the **code breaker**. The game opens with O setting the secret (cells 110–113, lock button at 114), so O moves first — `GameEngine` starts with O whenever X has no legal move
+- 11×11 grid: guess columns 0–3, submit at column 4, feedback at columns 4–7 after submit, row marker at column 10
+- Computer play submits a whole code/guess in one move: `from = CodeBreakerRules.EncodedMoveBase + code` (code = 4 base-6 digits). `CodeBreakerSolver` never reads the secret; Hard uses Knuth's minimax (≤ 5 guesses)
+- The secret is visible only to the code maker (PvC human playing O, or PvP during setup) and to everyone once the game ends
+- The breaker keeps the turn across clicks; the view model only schedules the computer when `IsAiTurn`
+
+### Mancala (`MancalaRules`)
+
+- Seeds live in `Board.GetCount` / `SetCount` (a per-cell quantity added for Mancala; cloned and cleared by `UndoMove`). A non-empty pit is also marked with its side as owner
+- Kalah layout on a 4×4 board: X pits 0–5, X store 6, O pits 7–12, O store 13; cell 14 is the **extra-turn marker**
+- An extra turn works by making the opponent have no legal moves while the marker is set, so the engine keeps the turn with the mover — no engine changes needed
+- When either row empties, the move that emptied it banks every remaining seed into its owner's store, so `CheckResult` only has to compare stores
+- The computer (`IAiMoveProvider`) searches on a plain `int[14]` copy with extra-turn-aware alpha-beta (Hard, depth 9)
+
+### Chess special moves
+
+- Per-square counts on the board record castling and en passant state: 0 = unmoved, 1 = has moved, 2 = a pawn that just advanced two squares. The 2s reset to 1 at the start of every move, so en passant is only possible on the next turn
+- Castling is generated only in legal-move generation (`AddCastling`), never in attack detection, so it can't recurse into `IsSquareAttacked`
+
+### Turn order and the human's side
+
+- Turns do not always alternate: a side keeps the turn when the opponent has no legal move (Othello passes, Code Breaker guesses, Battleship fleet placement). `GameEngine.NextTurn` handles this, and `RestoreGame` replays through passes
+- `IGameEngine.HumanSide` (picked in the header in PvC) decides who the computer plays. Undo in PvC rewinds until it is the human's turn again
+- PvC stats are recorded from the human's point of view
 
 ### Draughts / complex movement
 
@@ -128,7 +150,7 @@ Wrong `BoardSize` in ViewModel = empty board with no error.
 
 ## 9. PieceType reuse
 
-`PieceType` is shared across all games. Values include chess pieces, battleship ships, Mastermind pegs, and Take the Brain characters. Adding new values requires updating `GameCell.razor` rendering.
+`PieceType` is shared across all games. Values include chess pieces, battleship ships, Mastermind pegs, and Take the Brain characters. Adding new values requires updating `pieces.js` (3D) and `GameCell.razor` (DOM fallback).
 
 ---
 

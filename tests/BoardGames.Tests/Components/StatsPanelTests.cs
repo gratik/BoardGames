@@ -32,7 +32,7 @@ public class StatsPanelTests : BunitContext
         var cut = Render<StatsPanel>(p => p
             .Add(s => s.ActiveMode, GameMode.PvP));
 
-        Assert.Equal(3, cut.FindAll(".stats-mode-card").Count);
+        Assert.Equal(Enum.GetValues<GameMode>().Length, cut.FindAll(".stats-mode-card").Count);
     }
 
     [Fact]

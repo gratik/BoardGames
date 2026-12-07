@@ -58,7 +58,7 @@
     public async Task RefreshAsync()
     {
         foreach (GameMode mode in Enum.GetValues<GameMode>())
-            _statsByMode[mode] = await StatsService.GetStatsAsync(mode);
+            _statsByMode[mode] = await StatsService.GetStatsAsync(mode) ?? GameStats.Empty;
         StateHasChanged();
     }
 
@@ -81,6 +81,7 @@
         GameMode.PvP => "Player vs Player",
         GameMode.PvC => "Player vs Computer",
         GameMode.CvC => "Computer vs Computer",
+        GameMode.Online => "Online",
         _ => mode.ToString()
     };
 }

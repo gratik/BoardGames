@@ -1,0 +1,164 @@
+// Cached materials and procedurally drawn textures (wood grain, felt, grids, labels).
+
+function mulberry32(seed) {
+    return function () {
+        let t = (seed += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+export function normaliseHex(hex, fallback = '#888888') {
+    if (typeof hex !== 'string') return fallback;
+    const h = hex.trim();
+    if (/^#[0-9a-f]{6}$/i.test(h)) return h.toLowerCase();
+    if (/^#[0-9a-f]{3}$/i.test(h)) return ('#' + [...h.slice(1)].map(c => c + c).join('')).toLowerCase();
+    return fallback;
+}
+
+/** Mixes two #rrggbb colours; t = 0 → a, t = 1 → b. */
+export function mixHex(a, b, t) {
+    const pa = parseInt(normaliseHex(a).slice(1), 16), pb = parseInt(normaliseHex(b).slice(1), 16);
+    const ch = (p, s) => (p >> s) & 255;
+    const m = s => Math.round(ch(pa, s) + (ch(pb, s) - ch(pa, s)) * t);
+    return '#' + ((1 << 24) | (m(16) << 16) | (m(8) << 8) | m(0)).toString(16).slice(1);
+}
+
+export function drawWoodGrain(ctx, size, base, grain, seed, lines = 90) {
+    const rnd = mulberry32(seed);
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, size, size);
+    for (let i = 0; i < lines; i++) {
+        const y0 = rnd() * size;
+        const amp = 2 + rnd() * 7;
+        const freq = ((1 + rnd() * 3) * Math.PI * 2) / size;
+        const phase = rnd() * Math.PI * 2;
+        ctx.strokeStyle = grain;
+        ctx.globalAlpha = 0.04 + rnd() * 0.16;
+        ctx.lineWidth = 0.6 + rnd() * 2.4;
+        ctx.beginPath();
+        for (let x = 0; x <= size; x += 8) {
+            const y = y0 + Math.sin(x * freq + phase) * amp + Math.sin(x * freq * 3.1) * amp * 0.25;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+}
+
+export function drawNoise(ctx, size, base, speck, seed, count = 4000, alpha = 0.08) {
+    const rnd = mulberry32(seed);
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = speck;
+    for (let i = 0; i < count; i++) {
+        ctx.globalAlpha = rnd() * alpha;
+        ctx.fillRect(rnd() * size, rnd() * size, 1 + rnd() * 2, 1 + rnd() * 2);
+    }
+    ctx.globalAlpha = 1;
+}
+
+export class MaterialLibrary {
+    constructor(B, scene) {
+        this.B = B;
+        this.scene = scene;
+        this.cache = new Map();
+    }
+
+    color3(hex) {
+        return this.B.Color3.FromHexString(normaliseHex(hex));
+    }
+
+    get(key, factory) {
+        let m = this.cache.get(key);
+        if (!m) {
+            m = factory();
+            this.cache.set(key, m);
+        }
+        return m;
+    }
+
+    /** Lacquered plastic / painted wood in a flat colour. */
+    plastic(hex, { gloss = 0.5, emissive = 0, alpha = 1 } = {}) {
+        const c = normaliseHex(hex);
+        return this.get(`plastic:${c}:${gloss}:${emissive}:${alpha}`, () => {
+            const m = new this.B.StandardMaterial(`plastic-${c}`, this.scene);
+            m.diffuseColor = this.color3(c);
+            m.specularColor = new this.B.Color3(gloss * 0.9, gloss * 0.9, gloss * 0.9);
+            m.specularPower = 16 + gloss * 112;
+            if (emissive) m.emissiveColor = this.color3(c).scale(emissive);
+            if (alpha < 1) m.alpha = alpha;
+            return m;
+        });
+    }
+
+    /** Metal (gold crowns, etc). */
+    metal(hex) {
+        const c = normaliseHex(hex);
+        return this.get(`metal:${c}`, () => {
+            const m = new this.B.StandardMaterial(`metal-${c}`, this.scene);
+            m.diffuseColor = this.color3(c).scale(0.75);
+            m.specularColor = this.color3(c);
+            m.specularPower = 180;
+            m.emissiveColor = this.color3(c).scale(0.12);
+            return m;
+        });
+    }
+
+    /** Self-lit marker material for highlights; picked up by the glow layer. */
+    glow(hex, alpha = 0.9) {
+        const c = normaliseHex(hex);
+        return this.get(`glow:${c}:${alpha}`, () => {
+            const m = new this.B.StandardMaterial(`glow-${c}`, this.scene);
+            m.diffuseColor = this.B.Color3.Black();
+            m.specularColor = this.B.Color3.Black();
+            m.emissiveColor = this.color3(c);
+            m.alpha = alpha;
+            m.disableLighting = true;
+            return m;
+        });
+    }
+
+    /** Material backed by a canvas you draw on once. */
+    canvas(key, width, height, draw, { alpha = false, gloss = 0.2, emissive = 0 } = {}) {
+        return this.get(`canvas:${key}`, () => {
+            const tex = new this.B.DynamicTexture(`tex-${key}`, { width, height }, this.scene, true);
+            const ctx = tex.getContext();
+            if (alpha) ctx.clearRect(0, 0, width, height);
+            draw(ctx, width, height);
+            tex.update(true);
+            tex.hasAlpha = alpha;
+            tex.anisotropicFilteringLevel = 8;
+            const m = new this.B.StandardMaterial(`mat-${key}`, this.scene);
+            m.diffuseTexture = tex;
+            m.specularColor = new this.B.Color3(gloss, gloss, gloss);
+            m.specularPower = 32 + gloss * 96;
+            if (alpha) m.useAlphaFromDiffuseTexture = true;
+            if (emissive) m.emissiveColor = new this.B.Color3(emissive, emissive, emissive);
+            return m;
+        });
+    }
+
+    wood(name, base, grain, seed, gloss = 0.25) {
+        return this.canvas(`wood:${name}`, 512, 512, (ctx, w) => drawWoodGrain(ctx, w, base, grain, seed), { gloss });
+    }
+
+    image(url, gloss = 0.3) {
+        return this.get(`image:${url}`, () => {
+            const m = new this.B.StandardMaterial(`img-${url}`, this.scene);
+            const tex = new this.B.Texture(url, this.scene, false, true);
+            m.diffuseTexture = tex;
+            m.specularColor = new this.B.Color3(gloss, gloss, gloss);
+            return m;
+        });
+    }
+
+    dispose() {
+        for (const m of this.cache.values()) {
+            m.diffuseTexture?.dispose();
+            m.dispose();
+        }
+        this.cache.clear();
+    }
+}

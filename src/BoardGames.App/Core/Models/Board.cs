@@ -12,6 +12,7 @@ public sealed class Board
 {
     private readonly Player[] _cells;
     private readonly PieceType[] _pieces;
+    private readonly int[] _counts;
 
     /// <summary>Initialises an empty board with the default 3×3 configuration.</summary>
     public Board() : this(BoardConfiguration.Default)
@@ -26,15 +27,17 @@ public sealed class Board
         WinLength = configuration.WinLength;
         _cells = new Player[configuration.CellCount];
         _pieces = new PieceType[configuration.CellCount];
+        _counts = new int[configuration.CellCount];
     }
 
-    private Board(Player[] cells, PieceType[] pieces, int size, int depth, int winLength)
+    private Board(Player[] cells, PieceType[] pieces, int[] counts, int size, int depth, int winLength)
     {
         Size = size;
         Depth = depth;
         WinLength = winLength;
         _cells = (Player[])cells.Clone();
         _pieces = (PieceType[])pieces.Clone();
+        _counts = (int[])counts.Clone();
     }
 
     /// <summary>Gets the board dimension (side of the square).</summary>
@@ -59,6 +62,22 @@ public sealed class Board
     public PieceType GetPiece(int index) => _pieces[index];
 
     /// <summary>
+    /// Optional per-cell quantity for games that stack many items in one place
+    /// (e.g. seeds in a Mancala pit). Zero for games that don't use it.
+    /// </summary>
+    public int GetCount(int index) => _counts[index];
+
+    /// <summary>Sets the per-cell quantity at <paramref name="index"/>.</summary>
+    public void SetCount(int index, int count)
+    {
+        if (index < 0 || index >= _counts.Length)
+            throw new ArgumentOutOfRangeException(nameof(index));
+        if (count < 0)
+            throw new ArgumentOutOfRangeException(nameof(count), "Count cannot be negative.");
+        _counts[index] = count;
+    }
+
+    /// <summary>
     /// Places <paramref name="player"/> and <paramref name="piece"/> on the cell at <paramref name="index"/>.
     /// </summary>
     public void MakeMove(int index, Player player, PieceType piece)
@@ -76,6 +95,7 @@ public sealed class Board
             throw new ArgumentOutOfRangeException(nameof(index));
         _cells[index] = Player.None;
         _pieces[index] = PieceType.None;
+        _counts[index] = 0;
     }
 
     /// <summary>Returns all unoccupied cell indices.</summary>
@@ -89,7 +109,7 @@ public sealed class Board
     }
 
     /// <summary>Creates a deep copy of this board.</summary>
-    public Board Clone() => new(_cells, _pieces, Size, Depth, WinLength);
+    public Board Clone() => new(_cells, _pieces, _counts, Size, Depth, WinLength);
 
     /// <summary>Exposes a read-only view of all cells.</summary>
     public IReadOnlyList<Player> Cells => Array.AsReadOnly(_cells);

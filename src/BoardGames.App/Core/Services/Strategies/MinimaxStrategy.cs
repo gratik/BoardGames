@@ -91,7 +91,10 @@ public sealed class MinimaxStrategy : IAiStrategy
     private int Minimax(Board board, Player maximiser, bool isMaximising,
                         int alpha, int beta, int depth, int maxDepth, IGameRules rules)
     {
-        var result = rules.CheckResult(board);
+        var currentPlayer = isMaximising ? maximiser : (maximiser == Player.X ? Player.O : Player.X);
+
+        // Pass the side to move so rules like chess can tell checkmate from stalemate.
+        var result = rules.CheckResult(board, currentPlayer);
 
         if (result != GameResult.InProgress)
             return Evaluate(result, maximiser, depth);
@@ -99,7 +102,6 @@ public sealed class MinimaxStrategy : IAiStrategy
         if (depth >= maxDepth)
             return rules.HeuristicEvaluate(board, maximiser);
 
-        var currentPlayer = isMaximising ? maximiser : (maximiser == Player.X ? Player.O : Player.X);
         var sources = rules.GetAvailableMoves(board, currentPlayer);
 
         if (isMaximising)
