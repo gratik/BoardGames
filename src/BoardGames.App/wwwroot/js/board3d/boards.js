@@ -105,7 +105,7 @@ function buildFlat(B, scene, mats, state) {
             slab.material = mats.wood('frame-othello', '#3a2416', '#170c05', 53, 0.35);
             frameTop.material = slab.material;
             surface = mats.canvas(`felt-${size}`, size * 64, size * 64, (ctx, w) => drawFelt(ctx, w, size), { gloss: 0.05 });
-        } else if (game === 'Gomoku') {
+        } else if (game === 'Gomoku' || game === 'Go') {
             slab.material = mats.wood('kaya-edge', '#c99a55', '#9a6b2f', 59, 0.3);
             frameTop.material = slab.material;
             surface = mats.canvas(`kaya-${size}`, size * 48, size * 48, (ctx, w) => drawGoBoard(ctx, w, size), { gloss: 0.3 });

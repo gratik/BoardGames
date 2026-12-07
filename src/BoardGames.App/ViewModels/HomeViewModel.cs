@@ -450,6 +450,18 @@ public sealed class HomeViewModel : IDisposable
         && _engine.GameType == GameType.Battleship
         && _engine.GetValidDestinations(BattleshipRules.RandomFleetBase).Count > 0;
 
+    /// <summary>True when the human may pass (Go).</summary>
+    public bool CanPass =>
+        Mode != GameMode.CvC && !IsAiTurn && !InputLocked && _engine.Result == GameResult.InProgress
+        && _engine.GameType == GameType.Go
+        && _engine.GetValidDestinations(GoRules.PassFrom).Count > 0;
+
+    public async Task PassAsync()
+    {
+        if (!CanPass) return;
+        await PlayMoveAsync(GoRules.PassFrom, 0);
+    }
+
     /// <summary>Places (or re-rolls) the current player's whole fleet at random.</summary>
     public async Task RandomizeFleetAsync()
     {
@@ -526,6 +538,11 @@ public sealed class HomeViewModel : IDisposable
         else if (type == GameType.Hnefatafl)
         {
             BoardSize = HnefataflRules.Size;
+            Is3D = false;
+        }
+        else if (type == GameType.Go)
+        {
+            BoardSize = GoRules.Size;
             Is3D = false;
         }
         else if (type == GameType.Mancala)

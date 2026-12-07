@@ -13,7 +13,7 @@ import { Tweens, ease } from './tween.js';
 
 const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris', 'Hnefatafl']);
 const LINE_GAMES = new Set(['TicTacToe', 'ConnectFour', 'Gomoku']);
-const GHOST_GAMES = new Set(['TicTacToe', 'Gomoku', 'ConnectFour', 'Othello', 'Hex', 'DotsAndBoxes']);
+const GHOST_GAMES = new Set(['TicTacToe', 'Gomoku', 'ConnectFour', 'Othello', 'Hex', 'DotsAndBoxes', 'Go']);
 
 const COLOURS = {
     valid: '#4ade80',
@@ -892,6 +892,19 @@ class BoardRenderer {
         }
 
         for (const h of state.heat) if (has(h.index)) this.heatLabel(h);
+
+        // Go: at the end, mark each side's territory with small squares in their colour.
+        if (state.territory?.length) {
+            state.territory.forEach((owner, i) => {
+                if (!owner || !has(i) || this.pieces.has(i)) return;
+                const m = B.MeshBuilder.CreateBox('territory', { width: 0.32, height: 0.03, depth: 0.32 }, this.scene);
+                m.position.copyFrom(this.markerPos(i, 0.01));
+                m.material = this.mats.plastic(owner === 1 ? state.xColor : state.oColor, { gloss: 0.6 });
+                m.isPickable = false;
+                m.parent = this.markerRoot;
+                this.markers.push({ mesh: m, pulse: false });
+            });
+        }
     }
 
     submitButton(pos) {
@@ -1064,7 +1077,7 @@ class BoardRenderer {
     landingSound(e) {
         switch (this.state.game) {
             case 'TicTacToe': return 'neon';
-            case 'Gomoku': case 'Othello': case 'Hex': return 'stone';
+            case 'Gomoku': case 'Othello': case 'Hex': case 'Go': return 'stone';
             case 'ConnectFour': return 'plastic';
             case 'CodeBreaker': return 'peg';
             case 'DotsAndBoxes': return e.piece === 'Pawn' ? 'chime' : 'scribble';

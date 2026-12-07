@@ -148,6 +148,14 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - The king falls only when surrounded on four sides (the throne can stand in for one); never on the edge. Reaching a corner wins for the defenders
 - The no-capture draw counter lives in `Board.GetCount(0)`; corner 0 never holds anything but a king that has already won
 
+### Go (`GoRules`)
+
+- 9×9, X = black (first), O = white with 6.5 komi; area scoring (stones + territory), so no draws
+- Passing is a move: `from = GoRules.PassFrom` (200000), `to = 0`. The view model's `CanPass`/`PassAsync` drive the Pass button. Move History labels it "Pass"
+- State in counts: the ko point has count 1, and cell 0's count carries consecutive passes ×100. `SetState` clears and rewrites both on every move
+- The computer runs flat Monte-Carlo playouts (eyes are never filled), plus tactical priors for captures, atari rescues and self-atari, because random playouts alone undervalue them
+- `BoardSceneState.Territory` is filled once the game is over, so the board can show each side's area
+
 ### Chess special moves
 
 - Per-square counts on the board record castling and en passant state: 0 = unmoved, 1 = has moved, 2 = a pawn that just advanced two squares. The 2s reset to 1 at the start of every move, so en passant is only possible on the next turn

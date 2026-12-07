@@ -459,6 +459,27 @@ function paintLonghall(ctx) {
     ctx.fillStyle = '#3a2a1e'; ctx.fillRect(880, HORIZON - 16, 240, 26);
 }
 
+function paintZenGarden(ctx) {
+    const r = rng(73);
+    vgrad(ctx, 0, HORIZON, [[0, '#8fb6cf'], [0.7, '#d9e6ea'], [1, '#eef1ec']]);
+    // Distant mountains and a temple roof among the trees
+    ctx.fillStyle = '#9aa9b4';
+    ctx.beginPath(); ctx.moveTo(0, HORIZON - 70);
+    for (let x = 0; x <= PANO_W; x += 50) ctx.lineTo(x, HORIZON - 120 - Math.abs(Math.sin(x / 260)) * 120);
+    ctx.lineTo(PANO_W, HORIZON); ctx.lineTo(0, HORIZON); ctx.fill();
+    for (let i = 0; i < 40; i++) blob(ctx, r() * PANO_W, HORIZON - 40 - r() * 40, 60 + r() * 60, 40 + r() * 20, ['#3f5d3a', '#4e6e43', '#5d7d4e'][i % 3]);
+    const tx = 1150;
+    ctx.fillStyle = '#7b2d26'; ctx.fillRect(tx - 70, HORIZON - 190, 140, 120);
+    ctx.fillStyle = '#2b2522';
+    ctx.beginPath(); ctx.moveTo(tx - 140, HORIZON - 180); ctx.quadraticCurveTo(tx, HORIZON - 260, tx + 140, HORIZON - 180); ctx.lineTo(tx + 100, HORIZON - 200); ctx.quadraticCurveTo(tx, HORIZON - 240, tx - 100, HORIZON - 200); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(tx - 110, HORIZON - 250); ctx.quadraticCurveTo(tx, HORIZON - 320, tx + 110, HORIZON - 250); ctx.lineTo(tx + 70, HORIZON - 265); ctx.quadraticCurveTo(tx, HORIZON - 300, tx - 70, HORIZON - 265); ctx.fill();
+    // A maple branch in autumn colour
+    ctx.strokeStyle = '#3b2617'; ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.moveTo(0, 90); ctx.quadraticCurveTo(220, 130, 420, 230); ctx.stroke();
+    for (let i = 0; i < 70; i++) blob(ctx, 60 + r() * 380, 70 + r() * 190, 10, 7, r() > 0.4 ? '#c8401f' : '#e07a2a');
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#d8d2c2'], [1, '#a79f8a']]);
+}
+
 // ── Floor painters (tiled) ───────────────────────────────────────────
 
 const FLOORS = {
@@ -516,6 +537,15 @@ const FLOORS = {
         ctx.strokeRect(7, 7, s - 14, s - 14);
         ctx.shadowBlur = 0;
     },
+    rakedSand: (ctx, s) => {
+        drawNoise(ctx, s, '#ddd6c4', '#9c9480', 79, 12000, 0.25);
+        ctx.strokeStyle = 'rgba(120, 110, 90, 0.35)'; ctx.lineWidth = 3;
+        for (let y = 8; y < s; y += 16) {
+            ctx.beginPath();
+            for (let x = 0; x <= s; x += 8) { const yy = y + Math.sin(x / 40) * 3; if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy); }
+            ctx.stroke();
+        }
+    },
     wovenMat: (ctx, s) => {
         // Woven straw with dyed bands
         const strip = s / 16;
@@ -566,6 +596,7 @@ const ENVIRONMENTS = {
     Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },
     DotsAndBoxes: { pano: paintClassroom, floor: 'planks', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#e6ddc6', sun: '#fffaf0', hemi: '#f6f2ea', ground: '#9a8a68' },
     Hnefatafl: { pano: paintLonghall, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 300, fog: '#1c1008', sun: '#ffc98f', hemi: '#ffd9b0', ground: '#1c1008', extras: 'fire' },
+    Go: { pano: paintZenGarden, floor: 'rakedSand', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#e3ddd0', sun: '#fff6e8', hemi: '#f2f2ee', ground: '#a79f8a', extras: 'petals' },
     Mancala: { pano: paintSavanna, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#c47a45', sun: '#ffd9a8', hemi: '#ffe1c4', ground: '#5a2a18' },
     CodeBreaker: { pano: paintSpyHQ, floor: 'diamondPlate', nearTiles: 3, horizon: 0.38, panoX: 0, fog: '#061016', sun: '#d8fff4', hemi: '#bff5e6', ground: '#08141a', extras: 'data' },
 };

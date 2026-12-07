@@ -82,6 +82,7 @@
     private static string Describe(int from, int to) => from switch
     {
         -1 => $"Cell {to + 1}",
+        BoardGames.App.Core.Services.GoRules.PassFrom => "Pass",
         >= 100_000 => "Random fleet",
         >= 1000 => "Whole code",
         _ => $"{from + 1} → {to + 1}",

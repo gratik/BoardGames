@@ -17,5 +17,6 @@ public enum GameType
     NineMensMorris,
     Hex,
     DotsAndBoxes,
-    Hnefatafl
+    Hnefatafl,
+    Go
 }

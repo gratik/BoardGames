@@ -27,6 +27,6 @@ Priority order, highest first. Tick items off as they land.
 | 3 | ~~**Hex**~~ ✅ done | Placement only, no draws, minimax works as-is; first hexagonal board layout. |
 | 4 | ~~**Dots and Boxes**~~ ✅ done | Very simple rules; fits the chalkboard/neon look. |
 | 5 | ~~**Hnefatafl**~~ ✅ done | Asymmetric movement game; reuses the movement-game plumbing. |
-| 6 | **Go (9×9)** | Reuses Gomoku's board and stones; captures and scoring are the real work. |
+| 6 | ~~**Go (9×9)**~~ ✅ done | Reuses Gomoku's board and stones; captures and scoring are the real work. |
 | 7 | **Chinese Checkers** | Chained hops like draughts on a star board; first game for more than two players. |
 | 8 | **Backgammon** | Dice and racing; biggest rules lift, so it comes last. |

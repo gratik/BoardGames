@@ -44,6 +44,9 @@ public sealed record BoardSceneState
     /// <summary>Translucent preview of what the hovered move would place (e.g. a Battleship hull).</summary>
     public GhostCell[] Ghost { get; init; } = [];
 
+    /// <summary>Owner of each empty point once a Go game is over (0 = neutral), for the territory display.</summary>
+    public int[] Territory { get; init; } = [];
+
     /// <summary>3D quality switches chosen by the user.</summary>
     public GraphicsSettings Graphics { get; init; } = new();
 
@@ -145,6 +148,9 @@ public sealed record BoardSceneState
             ResetAnim = view.ResetAnim,
             Ghost = live ? BuildGhost(engine, view, clickable) : [],
             Graphics = view.Graphics,
+            Territory = engine.GameType == GameType.Go && engine.Result != GameResult.InProgress
+                ? GoRules.Territory(board).Select(p => (int)p).ToArray()
+                : [],
         };
     }
 
