@@ -38,14 +38,26 @@ No binary assets are needed: every texture, background and model is generated in
 | Change | Animation |
 |--------|-----------|
 | Layout key changed (game, size, depth, perspective spacing, player colours) | Rebuild the board; pieces drop in (or appear instantly if only colours/spacing changed) |
-| Movement games: piece vanished in one cell and appeared in another for the same owner | Slide with an arc (knights hop higher); promotion swaps the model with a pop |
-| Piece removed with no matching destination | Capture: shrink, sink and fade |
+| Movement games: piece vanished in one cell and appeared in another for the same owner | Lift, carry in an arc while leaning into the move (longer moves and knights go higher), set down, then squash-and-spring with a puff of dust; promotion swaps the model with a pop |
+| Piece removed, capture game (see below) | Knocked off in a high spinning arc into the capturer's tray |
+| Piece removed, other games | Capture: shrink, sink and fade |
 | Othello owner change | Disc flip |
-| New piece | Drop (Connect Four drops from the top of the column with a bounce) |
+| New piece | Drop with a squash and dust on landing (Connect Four drops from the top of the column with a bounce) |
 | Battleship hit / miss | Peg drop plus fire / splash particles |
 | Game won | Winning pieces outlined, glowing line for line games, particle burst |
 
-Animation speed adapts to how quickly updates arrive, so fast CvC games never lag behind the engine.
+Animation speed adapts to how quickly updates arrive, so fast CvC games never lag behind the engine. Dust needs the *effects* graphics switch; with *animations* off every move lands instantly.
+
+### Capture trays
+
+In Draughts, Take the Brain, Chess, Breakthrough and Hnefatafl (`CAPTURE_GAMES`, matching `GameDescriptor.ShowsCaptures`) `buildTrays()` adds two felt-lined wooden trays beside the board, as part of the board so the camera frames them. Pieces X has taken sit in the right tray from X's end of the board; pieces O has taken sit in the left tray from O's end.
+
+The tray contents come from the server, not from the animation: `BoardSceneState.Captured` lists every lost piece (`CapturedPieces.Of(engine)`, which compares the start position with the current one and ignores promotions, cached per engine until the move list changes). So undo, reloads and replays always show the right trays. `syncTrays()` rebuilds them when the list changes; in a normal update a new tray piece stays hidden until `animateCapture` claims it (`claimTraySlot`) and flies the captured piece in. Anything not claimed is shown at the end of `apply()` (`releaseTrayPieces`). Replays send no captures, so the trays are empty while replaying.
+
+### Markers
+
+- **Last move:** `BoardSceneState.LastMove` holds the cells the engine's last move touched (decoded from `(from + 1) * 10000 + to`; empty in replays). Chequered boards tint the from and to squares amber (`tile()`, kept out of the glow layer); Go, Gomoku, Hex, Nine Men's Morris, Chinese Checkers and Connect Four ring the last piece instead.
+- **Legal moves:** a pulsing green dot on a soft halo; a capture is a red ring on a faint red disc.
 
 ## Backgrounds
 
@@ -119,6 +131,7 @@ In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer 
 - Piece templates are built per (game, piece, owner, variant); changing player colours rebuilds the factory.
 - The glow layer only picks up meshes with `metadata.glow` set (markers), so pieces and boards never bloom by accident.
 - When the browser tab is hidden, `requestAnimationFrame` pauses and so do animations. They resume when the tab is visible again.
+- The page loads the renderer through fingerprinted URLs (e.g. `boardRenderer.<hash>.js`) fixed at build time, so after editing a file in `wwwroot/js/board3d/` restart the app; a browser reload alone keeps the old script.
 - Bumping the Babylon.js version means replacing `wwwroot/lib/babylonjs/babylon.js`, the CDN URL and the `integrity` hash in `babylonLoader.js`.
 
 ## Sound

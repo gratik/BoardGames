@@ -1,0 +1,47 @@
+using System.Runtime.CompilerServices;
+using BoardGames.App.Core.Models;
+using BoardGames.App.Core.Services.Interfaces;
+
+namespace BoardGames.App.Core.Services;
+
+/// <summary>
+/// Each side's lost pieces in the engine's current game (see <see cref="CaptureTally"/>), for games
+/// whose catalog entry has <c>ShowsCaptures</c>. Rebuilding the start position replays the game, so
+/// the answer is cached per engine until the move list changes.
+/// </summary>
+public static class CapturedPieces
+{
+    public sealed record Losses(IReadOnlyList<(PieceType Type, int Count)> X, IReadOnlyList<(PieceType Type, int Count)> O)
+    {
+        public static readonly Losses None = new([], []);
+
+        /// <summary>The pieces <paramref name="owner"/> has lost.</summary>
+        public IReadOnlyList<(PieceType Type, int Count)> Of(Player owner) => owner == Player.X ? X : O;
+    }
+
+    private sealed record Entry(int Key, Losses Losses);
+
+    private static readonly ConditionalWeakTable<IGameEngine, Entry> Cache = new();
+
+    public static Losses Of(IGameEngine engine)
+    {
+        var history = engine.MoveHistory;
+        if (history is null || history.Count == 0 || engine.Board is null || !GameCatalog.ShowsCaptures(engine.GameType))
+            return Losses.None;
+
+        var hash = new HashCode();
+        hash.Add(engine.GameType);
+        foreach (var move in history) hash.Add(move);
+        int key = hash.ToHashCode();
+        if (Cache.TryGetValue(engine, out var cached) && cached.Key == key)
+            return cached.Losses;
+
+        Board? start;
+        try { start = engine.GetPositionAfter(0).Board; }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return Losses.None; }
+
+        var losses = new Losses(CaptureTally.Lost(start, engine.Board, Player.X), CaptureTally.Lost(start, engine.Board, Player.O));
+        Cache.AddOrUpdate(engine, new Entry(key, losses));
+        return losses;
+    }
+}

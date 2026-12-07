@@ -96,7 +96,7 @@ The header's game chooser: a button showing the current game's icon and name tha
 
 ### GameStatus.razor
 
-A plate for each player (avatar, name) either side of the turn or result text. The plate of the player to move glows in that player's colour (`plate-active`); the other is dimmed (`plate-waiting`); the winner's plate keeps the glow. Under the text is the move count. In games whose `GameDescriptor.ShowsCaptures` is true (Draughts, Take the Brain, Chess, Breakthrough, Hnefatafl) each plate lists the pieces that player has taken, worked out by `CaptureTally.Lost` from the start position (`Engine.GetPositionAfter(0)`) and the current board; promotions are not counted as captures. Keep `.status-text`, `.status-icon` and the `status-win` / `status-draw` / `status-playing` classes: tests rely on them.
+A plate for each player (avatar, name) either side of the turn or result text. The plate of the player to move glows in that player's colour (`plate-active`); the other is dimmed (`plate-waiting`); the winner's plate keeps the glow. Under the text is the move count. In games whose `GameDescriptor.ShowsCaptures` is true (Draughts, Take the Brain, Chess, Breakthrough, Hnefatafl) each plate lists the pieces that player has taken, worked out by `CapturedPieces.Of(engine)` (`CaptureTally.Lost` on the start position from `Engine.GetPositionAfter(0)` and the current board, cached per engine); promotions are not counted as captures. The 3D trays beside the board use the same list. Keep `.status-text`, `.status-icon` and the `status-win` / `status-draw` / `status-playing` classes: tests rely on them.
 
 ### GameControls.razor
 

@@ -13,6 +13,11 @@ import { Tweens, ease } from './tween.js';
 
 const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris', 'Hnefatafl', 'ChineseCheckers']);
 const LINE_GAMES = new Set(['TicTacToe', 'ConnectFour', 'Gomoku']);
+/** Games whose captured pieces are set out in trays beside the board. */
+const CAPTURE_GAMES = new Set(['Draughts', 'TakeTheBrain', 'Chess', 'Breakthrough', 'Hnefatafl']);
+/** Last move: a tinted square under the piece on chequered boards, a ring around it elsewhere. */
+const LAST_MOVE_TILES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'Hnefatafl', 'Othello', 'TicTacToe']);
+const LAST_MOVE_RINGS = new Set(['Gomoku', 'Go', 'Hex', 'NineMensMorris', 'ChineseCheckers', 'ConnectFour']);
 const GHOST_GAMES = new Set(['TicTacToe', 'Gomoku', 'ConnectFour', 'Othello', 'Hex', 'DotsAndBoxes', 'Go']);
 
 const COLOURS = {
@@ -20,6 +25,7 @@ const COLOURS = {
     capture: '#f87171',
     selected: '#facc15',
     hint: '#818cf8',
+    lastMove: '#fbbf24',
     fork: '#ffe066',
     block: '#64b5f6',
     draw: '#bdbdbd',
@@ -43,6 +49,7 @@ class BoardRenderer {
         this.pieces = new Map();     // cell index → { owner, piece, variant, key, node, animating }
         this.effects = new Map();    // cell index → persistent particle system (Battleship fires)
         this.markers = [];           // { mesh, pulse }
+        this.trayPieces = [];        // { owner, piece, node, pending } set out beside the board
         this.ownedMaterials = [];    // per-update materials (heat labels) to dispose with markers
         this.hoverCell = -1;
         this.focusCell = -1;
@@ -147,6 +154,7 @@ class BoardRenderer {
 
         this.flare = this.makeFlareTexture();
         this.markerRoot = new B.TransformNode('markers', scene);
+        this.trayRoot = new B.TransformNode('trays', scene);
 
         scene.onPointerObservable.add(pi => this.onPointer(pi));
         this.onLeave = () => this.setHover(-1);
@@ -217,6 +225,7 @@ class BoardRenderer {
             const fresh = !prev || prev.game !== state.game || prev.size !== state.size || prev.depth !== state.depth;
             this.layoutKey = key;
             this.rebuildBoard(state);
+            this.syncTrays(state, false);
             this.syncPieces(state, fresh ? 'dropAll' : 'instant');
             this.frameCamera(!!prev);
         } else {
@@ -224,8 +233,10 @@ class BoardRenderer {
                 this.home = { ...this.home, ...this.board.camera, ...perspectiveAngles(state) };
                 this.moveCamera(this.home, 250);
             }
+            this.syncTrays(state, true);
             this.syncPieces(state, 'diff');
         }
+        this.releaseTrayPieces();
 
         this.syncBackdrop(state);
         this.updateResult(prev, state);
@@ -261,6 +272,7 @@ class BoardRenderer {
         const B = this.B;
         this.clearPieces();
         this.clearEffects();
+        this.clearTrays();
         this.board?.root.dispose(false, false);
         this.factory?.dispose();
         this.hoverMesh?.dispose();
@@ -275,6 +287,7 @@ class BoardRenderer {
         });
 
         if (state.game === 'TakeTheBrain' && state.pointers?.length) this.buildPointerDecals(state);
+        this.trays = CAPTURE_GAMES.has(state.game) ? this.buildTrays() : null;
 
         this.layoutChanged = true; // board bounds may have changed: re-check the backdrop
 
@@ -554,6 +567,158 @@ class BoardRenderer {
         });
     }
 
+    // ── Capture trays ───────────────────────────────────────────────
+
+    /**
+     * Two wooden trays beside the board. Pieces X has taken sit in the right-hand tray starting
+     * at X's end of the board; pieces O has taken sit in the left-hand tray from O's end.
+     * The trays belong to the board, so the camera frames them too.
+     */
+    buildTrays() {
+        const B = this.B;
+        const box = this.boardBounds();
+        if (!box) return null;
+        const keys = [...this.board.cells.keys()];
+        const first = this.cellPos(Math.min(...keys)), last = this.cellPos(Math.max(...keys));
+        const y = first.y;
+        const length = box.max.z - box.min.z - 0.2;
+        const mat = this.mats.wood('tray', '#4a2f1b', '#2e1c0f', 11, 0.35);
+        const felt = this.mats.plastic('#1f3b2d', { gloss: 0.05 });
+        const make = (name, x) => {
+            const tray = B.MeshBuilder.CreateBox(name, { width: 1.05, depth: length, height: 0.14 }, this.scene);
+            tray.position.set(x, y - 0.07, box.center.z);
+            tray.material = mat;
+            tray.receiveShadows = true;
+            tray.isPickable = false;
+            tray.parent = this.board.root;
+            const lining = B.MeshBuilder.CreateGround(name + '-felt', { width: 0.85, height: length - 0.2 }, this.scene);
+            lining.position.set(x, y + 0.002, box.center.z);
+            lining.material = felt;
+            lining.receiveShadows = true;
+            lining.isPickable = false;
+            lining.parent = this.board.root;
+            this.shadows.addShadowCaster(tray);
+        };
+        const right = box.max.x + 0.75, left = box.min.x - 0.75;
+        make('tray-x', right);
+        make('tray-o', left);
+        // Direction from each player's end of the board towards the middle.
+        const towardsO = Math.sign(first.z - last.z) || 1;
+        return {
+            y, length,
+            // Pieces O lost were taken by X: X's tray.
+            2: { x: right, from: last.z, dir: towardsO },
+            1: { x: left, from: first.z, dir: -towardsO },
+        };
+    }
+
+    traySlot(lostBy, k, n) {
+        const t = this.trays[lostBy];
+        const span = this.trays.length - 0.5;
+        const step = Math.min(0.62, span / Math.max(n, 1));
+        const start = t.from - t.dir * 0.15; // a little in from the board's end
+        return new this.B.Vector3(t.x, this.trays.y, start + t.dir * (k * step));
+    }
+
+    clearTrays() {
+        for (const t of this.trayPieces) t.node.dispose(false, false);
+        this.trayPieces = [];
+        this.trayKey = '';
+    }
+
+    /**
+     * Sets out the lost pieces listed in the state. With <paramref name="animate"/>, pieces that
+     * weren't there before wait (hidden) for the captured piece to fly in (see animateCapture).
+     */
+    syncTrays(state, animate) {
+        if (!this.trays) return;
+        const list = state.captured ?? [];
+        const key = list.map(c => c.owner + c.piece).join(',');
+        if (key === this.trayKey) return;
+        const had = new Map();
+        for (const t of this.trayPieces) had.set(t.owner + t.piece, (had.get(t.owner + t.piece) ?? 0) + 1);
+        for (const t of this.trayPieces) t.node.dispose(false, false);
+        this.trayPieces = [];
+        this.trayKey = key;
+
+        for (const owner of [1, 2]) {
+            const mine = list.filter(c => c.owner === owner);
+            mine.forEach((c, k) => {
+                const node = this.factory.create(state.game, c.piece, owner, '');
+                if (!node) return;
+                node.scaling.scaleInPlace(0.55);
+                node.position.copyFrom(this.traySlot(owner, k, mine.length));
+                node.getChildMeshes().forEach(m => { m.isPickable = false; this.shadows.addShadowCaster(m); });
+                node.parent = this.trayRoot;
+                const id = owner + c.piece;
+                const known = had.get(id) ?? 0;
+                const pending = animate && known === 0;
+                if (known > 0) had.set(id, known - 1);
+                if (pending) node.setEnabled(false);
+                this.trayPieces.push({ owner, piece: c.piece, node, pending });
+            });
+        }
+    }
+
+    /** A tray place waiting for this captured piece (same owner, preferably the same kind). */
+    claimTraySlot(e) {
+        const open = this.trayPieces.filter(t => t.pending && t.owner === e.owner);
+        const slot = open.find(t => t.piece === e.piece) ?? open[0];
+        if (slot) slot.pending = false;
+        return slot;
+    }
+
+    /** Shows any tray piece whose captured piece never flew in (e.g. several changes at once). */
+    releaseTrayPieces() {
+        for (const t of this.trayPieces) {
+            if (t.pending) { t.pending = false; t.node.setEnabled(true); }
+        }
+    }
+
+    // ── Landing feel ────────────────────────────────────────────────
+
+    /** A soft puff of dust where a piece lands. */
+    dust(pos) {
+        if (!this.gfx.effects || this.board.vertical) return;
+        const B = this.B;
+        const ps = new B.ParticleSystem('dust', 26, this.scene);
+        ps.particleTexture = this.flare;
+        ps.emitter = pos.add(new B.Vector3(0, 0.04, 0));
+        ps.createCylinderEmitter(0.32, 0.02, 0.05, 0);
+        ps.direction1 = new B.Vector3(-1, 0.25, -1);
+        ps.direction2 = new B.Vector3(1, 0.6, 1);
+        ps.color1 = new B.Color4(0.92, 0.88, 0.8, 0.5);
+        ps.color2 = new B.Color4(0.75, 0.7, 0.62, 0.35);
+        ps.colorDead = new B.Color4(0.7, 0.66, 0.6, 0);
+        ps.minSize = 0.08; ps.maxSize = 0.22;
+        ps.minLifeTime = 0.3; ps.maxLifeTime = 0.6;
+        ps.minEmitPower = 0.35; ps.maxEmitPower = 0.9;
+        ps.gravity = new B.Vector3(0, -0.6, 0);
+        ps.manualEmitCount = 26;
+        ps.blendMode = B.ParticleSystem.BLENDMODE_STANDARD;
+        ps.start();
+        setTimeout(() => { if (!this.disposed) ps.dispose(false); }, 1200);
+    }
+
+    /** Squash on landing, then spring back. */
+    squash(e) {
+        const node = e.node;
+        const base = node.scaling.clone();
+        this.tweens.add({
+            owner: 'piece',
+            duration: 260,
+            easing: ease.linear,
+            update: t => {
+                // Quick squash over the first 30%, then a damped spring back through the rest.
+                let k;
+                if (t < 0.3) k = Math.sin((t / 0.3) * Math.PI / 2);
+                else { const u = (t - 0.3) / 0.7; k = (1 - u) * Math.cos(u * Math.PI * 1.5); }
+                node.scaling.set(base.x * (1 + 0.06 * k), base.y * (1 - 0.12 * k), base.z * (1 + 0.06 * k));
+            },
+            done: () => node.scaling.copyFrom(base),
+        });
+    }
+
     animateDrop(e, i, delay, quiet) {
         const B = this.B;
         const end = this.cellPos(i);
@@ -581,6 +746,7 @@ class BoardRenderer {
                 if (!quiet) {
                     this.landingEffect(e, end);
                     this.sfx(this.landingSound(e));
+                    if (!vertical && this.state.game !== 'Battleship') { this.dust(end); this.squash(e); }
                 }
             },
         });
@@ -592,22 +758,36 @@ class BoardRenderer {
         const a = this.cellPos(from);
         const b = this.cellPos(to);
         const dist = B.Vector3.Distance(a, b);
-        const lift = e.piece === 'Knight' ? 0.9 : dist > 1.5 && this.state.game !== 'Chess' ? 0.55 : 0.2;
+        // Pieces are picked up, carried in an arc (higher for long moves and knights' jumps), and set down.
+        const lift = 0.22;
+        const arc = e.piece === 'Knight' ? 0.9 : Math.min(0.75, 0.15 + dist * 0.1);
         const node = e.node;
+        const dir = b.subtract(a);
+        const tiltAxis = dist > 0.01 ? new B.Vector3(dir.z, 0, -dir.x).normalize() : null;
         node.metadata = { cell: to };
         e.animating = true;
         this.pieces.set(to, e);
+        const duration = this.pace * (1.05 + Math.min(dist, 6) * 0.12);
         this.tweens.add({
             owner: 'piece',
-            duration: this.pace * (0.85 + Math.min(dist, 5) * 0.12),
-            easing: ease.inOutCubic,
+            duration,
+            easing: ease.linear,
             update: t => {
-                B.Vector3.LerpToRef(a, b, t, node.position);
-                node.position.y += Math.sin(Math.PI * t) * lift;
+                // 0–18%: lift; 18–85%: travel; 85–100%: set down.
+                const up = t < 0.18 ? ease.outCubic(t / 0.18) : t > 0.85 ? 1 - ease.inCubic((t - 0.85) / 0.15) : 1;
+                const travel = t <= 0.18 ? 0 : t >= 0.85 ? 1 : ease.inOutCubic((t - 0.18) / 0.67);
+                B.Vector3.LerpToRef(a, b, travel, node.position);
+                node.position.y += lift * up + Math.sin(Math.PI * travel) * arc;
+                if (tiltAxis) {
+                    // Lean into the move, straightening as it lands.
+                    const lean = Math.sin(Math.PI * travel) * 0.16;
+                    node.rotationQuaternion = B.Quaternion.RotationAxis(tiltAxis, lean);
+                }
             },
             done: () => {
                 e.animating = false;
                 node.position.copyFrom(b);
+                node.rotationQuaternion = null;
                 this.sfx('wood');
                 if (e.piece !== n.piece || e.variant !== n.variant) {
                     // Promotion (e.g. draughts king, chess queen): swap the model and pop it.
@@ -618,6 +798,8 @@ class BoardRenderer {
                     if (promoted) this.animatePop(promoted);
                 } else {
                     Object.assign(e, n, { node });
+                    this.dust(b);
+                    this.squash(e);
                 }
             },
         });
@@ -629,6 +811,37 @@ class BoardRenderer {
         node.isPickable = false;
         node.getChildMeshes().forEach(m => { m.isPickable = false; });
         const startPos = node.position.clone();
+        const slot = this.trays ? this.claimTraySlot(e) : null;
+        if (slot) {
+            // Knocked off the board in a high arc into the capturer's tray.
+            if (!quiet) {
+                this.burst(startPos.add(new B.Vector3(0, 0.3, 0)), '#ffffff', '#9ca3af', 14, 1.2);
+                this.sfx('capture');
+            }
+            const end = slot.node.position.clone();
+            const baseScale = node.scaling.clone();
+            const endScale = slot.node.scaling.clone();
+            const height = 1.6 + B.Vector3.Distance(startPos, end) * 0.12;
+            const spin = (Math.random() < 0.5 ? -1 : 1) * Math.PI * 2;
+            this.tweens.add({
+                owner: 'piece',
+                duration: this.pace * (quiet ? 0.8 : 2),
+                easing: ease.linear,
+                update: t => {
+                    const u = ease.inOutCubic(t);
+                    B.Vector3.LerpToRef(startPos, end, u, node.position);
+                    node.position.y += Math.sin(Math.PI * u) * height;
+                    B.Vector3.LerpToRef(baseScale, endScale, u, node.scaling);
+                    node.rotation.y = spin * u;
+                },
+                done: () => {
+                    node.dispose(false, false);
+                    slot.node.setEnabled(true);
+                    if (!quiet) this.dust(end);
+                },
+            });
+            return;
+        }
         const baseScale = node.scaling.clone();
         if (!quiet) {
             this.burst(startPos.add(new B.Vector3(0, 0.3, 0)), '#ffffff', '#9ca3af', 18, 1.4);
@@ -814,6 +1027,16 @@ class BoardRenderer {
         return this.addMarker(m, hex, 0.9, pulse);
     }
 
+    /** A flat tinted square on the cell, under any piece (no bloom). */
+    tile(i, hex, alpha) {
+        const B = this.B;
+        const m = B.MeshBuilder.CreateGround('tile', { width: 0.96, height: 0.96 }, this.scene);
+        m.position.copyFrom(this.markerPos(i, 0.001));
+        this.addMarker(m, hex, alpha, false);
+        m.metadata = null; // keep it out of the glow layer
+        return m;
+    }
+
     dot(i, hex, diameter, alpha = 0.85, pulse = false) {
         const B = this.B;
         const m = B.MeshBuilder.CreateDisc('dot', { radius: diameter / 2, tessellation: 32, sideOrientation: B.Mesh.DOUBLESIDE }, this.scene);
@@ -856,6 +1079,15 @@ class BoardRenderer {
         const game = state.game;
         const has = i => this.board.cells.has(i);
 
+        // Last move: tint the squares it came from and went to (or ring the placed stone).
+        const last = (state.lastMove ?? []).filter(has);
+        if (LAST_MOVE_TILES.has(game) && !this.board.vertical) {
+            last.forEach((i, k) => this.tile(i, COLOURS.lastMove, k === last.length - 1 ? 0.34 : 0.2));
+        } else if (LAST_MOVE_RINGS.has(game)) {
+            const i = last[last.length - 1];
+            if (i !== undefined) this.ring(i, COLOURS.lastMove, game === 'ConnectFour' ? 0.98 : 1.12, 0.05, false, 0.85);
+        }
+
         // Selected piece: lift it and outline it.
         for (const [i, e] of this.pieces) {
             const lifted = i === state.selected;
@@ -875,8 +1107,13 @@ class BoardRenderer {
             if (!has(i)) continue;
             if (MOVEMENT_GAMES.has(game)) {
                 const occupant = this.pieces.get(i);
-                if (occupant && occupant.owner !== state.currentPlayer) this.ring(i, COLOURS.capture, 0.88, 0.06, true);
-                else this.dot(i, COLOURS.valid, 0.26, 0.85, true);
+                if (occupant && occupant.owner !== state.currentPlayer) {
+                    this.ring(i, COLOURS.capture, 0.88, 0.06, true);
+                    this.dot(i, COLOURS.capture, 0.9, 0.12);
+                } else {
+                    this.dot(i, COLOURS.valid, 0.52, 0.16); // soft halo
+                    this.dot(i, COLOURS.valid, 0.26, 0.9, true);
+                }
             } else if (GHOST_GAMES.has(game)) {
                 if (!this.pieces.has(i)) this.ghost(i);
             } else if (game === 'Backgammon') {

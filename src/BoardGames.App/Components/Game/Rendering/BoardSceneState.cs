@@ -47,6 +47,12 @@ public sealed record BoardSceneState
     /// <summary>Owner of each empty point once a Go game is over (0 = neutral), for the territory display.</summary>
     public int[] Territory { get; init; } = [];
 
+    /// <summary>The cells the last move touched (from, then to), for the last-move highlight. Empty in replays.</summary>
+    public int[] LastMove { get; init; } = [];
+
+    /// <summary>Pieces each side has lost so far (games with captures), for the trays beside the board.</summary>
+    public CapturedPiece[] Captured { get; init; } = [];
+
     /// <summary>3D quality switches chosen by the user.</summary>
     public GraphicsSettings Graphics { get; init; } = new();
 
@@ -60,6 +66,9 @@ public sealed record BoardSceneState
     public sealed record HeatCell(int Index, double? T, int? Score, string? Label);
 
     public sealed record GhostCell(int Index, int Owner, string Piece);
+
+    /// <summary>One lost piece: <c>Owner</c> is the side it belonged to.</summary>
+    public sealed record CapturedPiece(int Owner, string Piece);
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -148,10 +157,31 @@ public sealed record BoardSceneState
             ResetAnim = view.ResetAnim,
             Ghost = live ? BuildGhost(engine, view, clickable) : [],
             Graphics = view.Graphics,
+            LastMove = live ? LastMoveCells(engine) : [],
+            Captured = live ? BuildCaptured(engine) : [],
             Territory = engine.GameType == GameType.Go && engine.Result != GameResult.InProgress
                 ? GoRules.Territory(board).Select(p => (int)p).ToArray()
                 : [],
         };
+    }
+
+    /// <summary>Decodes the engine's last move ((from + 1) * 10000 + to; from is -1 for placements).</summary>
+    private static int[] LastMoveCells(IGameEngine engine)
+    {
+        var history = engine.MoveHistory;
+        if (history is null || history.Count == 0) return [];
+        int move = history[^1];
+        int from = move / 10000 - 1, to = move % 10000;
+        return from >= 0 && from != to ? [from, to] : [to];
+    }
+
+    private static CapturedPiece[] BuildCaptured(IGameEngine engine)
+    {
+        var losses = CapturedPieces.Of(engine);
+        return [.. Expand(losses.X, Player.X), .. Expand(losses.O, Player.O)];
+
+        static IEnumerable<CapturedPiece> Expand(IReadOnlyList<(PieceType Type, int Count)> lost, Player owner) =>
+            lost.SelectMany(l => Enumerable.Repeat(new CapturedPiece((int)owner, l.Type.ToString()), l.Count));
     }
 
     /// <summary>

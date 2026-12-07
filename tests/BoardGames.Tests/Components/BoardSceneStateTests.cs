@@ -110,4 +110,49 @@ public class BoardSceneStateTests
         Assert.Equal("[1,3]", root.GetProperty("validDestinations").GetRawText());
         Assert.Equal(1, root.GetProperty("currentPlayer").GetInt32());
     }
+
+    [Fact]
+    public void LastMove_DecodesTheEnginesLastMove()
+    {
+        var rules = new ChessRules();
+        var board = new Board(new BoardConfiguration(8, 8));
+        var engine = Engine(rules, board, GameMode.PvP, Player.O);
+        engine.Setup(e => e.MoveHistory).Returns([(52 + 1) * 10000 + 36]); // e2–e4
+
+        var state = BoardSceneState.Build(engine.Object, new(), [], null);
+
+        Assert.Equal([52, 36], state.LastMove);
+    }
+
+    [Fact]
+    public void LastMove_IsTheCell_ForPlacements_AndEmptyInReplays()
+    {
+        var rules = new TicTacToeRules();
+        var board = new Board();
+        var engine = Engine(rules, board, GameMode.PvP, Player.O);
+        engine.Setup(e => e.MoveHistory).Returns([4]);
+
+        Assert.Equal([4], BoardSceneState.Build(engine.Object, new(), [], null).LastMove);
+        Assert.Empty(BoardSceneState.Build(engine.Object, new(), [], null, board: new Board()).LastMove);
+    }
+
+    [Fact]
+    public void Captured_ListsEachLostPiece_ForCaptureGames()
+    {
+        var rules = new ChessRules();
+        var config = new BoardConfiguration(8, 8);
+        var start = new Board(config);
+        start.MakeMove(0, Player.O, PieceType.Rook);
+        start.MakeMove(1, Player.O, PieceType.Pawn);
+        start.MakeMove(63, Player.X, PieceType.Pawn);
+        var now = new Board(config);
+        now.MakeMove(63, Player.X, PieceType.Pawn);
+        var engine = Engine(rules, now, GameMode.PvP, Player.O);
+        engine.Setup(e => e.MoveHistory).Returns([10001, 20002]);
+        engine.Setup(e => e.GetPositionAfter(0)).Returns((start, Player.X));
+
+        var state = BoardSceneState.Build(engine.Object, new(), [], null);
+
+        Assert.Equal([new(2, "Rook"), new(2, "Pawn")], state.Captured);
+    }
 }

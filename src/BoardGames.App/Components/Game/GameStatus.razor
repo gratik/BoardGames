@@ -1,3 +1,4 @@
+@using BoardGames.App.Core.Services
 @* The status bar: a plate for each player (the one to move glows), the turn or result in the
    middle with the move count, and each side's captured pieces in games that take pieces. *@
 <div class="status @StatusClass">
@@ -37,13 +38,9 @@
 
     protected override void OnParametersSet()
     {
-        _lostX = _lostO = [];
-        if (!GameCatalog.ShowsCaptures(Engine.GameType) || MoveCount == 0 || Engine.Board is null) return;
-        Board? start;
-        try { start = Engine.GetPositionAfter(0).Board; }
-        catch (Exception) { return; }
-        _lostX = CaptureTally.Lost(start, Engine.Board, Player.X);
-        _lostO = CaptureTally.Lost(start, Engine.Board, Player.O);
+        var losses = CapturedPieces.Of(Engine);
+        _lostX = losses.X;
+        _lostO = losses.O;
     }
 
     private RenderFragment PlayerPlate(Player side, string name, string color) => __builder =>
