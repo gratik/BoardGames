@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using BoardGames.App.Components.Dialogs;
+using BoardGames.App.Core.Interfaces;
 
 namespace BoardGames.Tests.Core;
 
@@ -22,5 +24,49 @@ public class GameCatalogTests
     {
         Assert.Equal("Chess · Board Games", GameCatalog.PageTitle(GameType.Chess));
         Assert.Equal("Nine Men's Morris · Board Games", GameCatalog.PageTitle(GameType.NineMensMorris));
+    }
+
+    [Fact]
+    public void EveryGame_IsInTheCatalogExactlyOnce()
+    {
+        Assert.Equal(Enum.GetValues<GameType>().Order(), GameCatalog.All.Select(g => g.Type).Order());
+    }
+
+    [Fact]
+    public void EveryCatalogEntry_NamesRulesForThatGame()
+    {
+        foreach (var game in GameCatalog.All)
+        {
+            var rules = Assert.IsAssignableFrom<IGameRules>(Activator.CreateInstance(game.RulesType));
+            Assert.Equal(game.Type, rules.Type);
+            Assert.True(game.BoardSize > 0 && game.Depth > 0);
+        }
+    }
+
+    [Fact]
+    public void EveryCatalogBoard_CanBeSetUp()
+    {
+        foreach (var game in GameCatalog.All)
+        {
+            var rules = (IGameRules)Activator.CreateInstance(game.RulesType)!;
+            var board = new Board(new BoardConfiguration(game.BoardSize, game.WinLength ?? game.BoardSize, game.Depth));
+            rules.InitializeBoard(board);
+            Assert.NotEmpty(rules.GetAvailableMoves(board, Player.X).Concat(rules.GetAvailableMoves(board, Player.O)));
+        }
+    }
+
+    [Fact]
+    public void EveryGame_HasAHelpPage()
+    {
+        foreach (var game in GameCatalog.All)
+            Assert.True(HelpDialog.HelpComponent(game.Type) is not null, $"Missing Components/Help/{game.Type}Help.razor");
+    }
+
+    [Fact]
+    public void SideLabels_ComeFromTheCatalog()
+    {
+        Assert.Equal("Play White", GameCatalog.SideLabel(GameType.Chess, Player.X));
+        Assert.Equal("Set the code", GameCatalog.SideLabel(GameType.CodeBreaker, Player.O));
+        Assert.Equal("Play second", GameCatalog.SideLabel(GameType.Hex, Player.O));
     }
 }

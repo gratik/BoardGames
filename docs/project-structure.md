@@ -68,8 +68,10 @@ BoardGames.App/
 │   │   └── MoveHistory.razor
 │   ├── Stats/
 │   │   └── StatsPanel.razor
-│   └── Dialogs/
-│       └── HelpDialog.razor
+│   ├── Dialogs/
+│   │   └── HelpDialog.razor     # Help modal: sidebar from GameCatalog, page per game
+│   └── Help/
+│       └── {GameType}Help.razor # One rules page per game (ChessHelp.razor, GoHelp.razor…)
 └── wwwroot/
     ├── css/                     # App styles
     ├── js/                      # sound.js, effects.js, localStorage.js, navigation.js
@@ -112,14 +114,14 @@ REFERENCE/
 
 | Task | Files to open first |
 |------|---------------------|
-| Add a game | `IGameRules.cs`, similar rules class, `Program.cs`, `GameType.cs` |
+| Add a game | `IGameRules.cs`, similar rules class, `GameType.cs`, `Core/Models/GameCatalog.cs`, `Components/Help/` |
 | Fix turn logic | `GameEngine.cs`, relevant `*Rules.cs` |
 | Fix AI | `AiPlayer.cs`, `Strategies/*`, rules `HeuristicEvaluate` |
 | Fix CvC loop | `HomeViewModel.cs` (`OnGameStateChanged`, `TriggerAiMoveWithIndicatorAsync`), `CvcScheduler.cs` |
 | Fix board/piece display | `wwwroot/js/board3d/*`, `BoardSceneState.cs`; DOM fallback in `GameCell.razor` |
 | Fix persistence | `HomeViewModel.cs` (save/load), `LocalStorageStatsService.cs` |
 | Add header control | `MainLayout.razor` |
-| Add help text | `HelpDialog.razor` |
+| Add help text | `Components/Help/{GameType}Help.razor` |
 
 ## Naming legacy
 

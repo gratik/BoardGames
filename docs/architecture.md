@@ -37,7 +37,7 @@ All services are registered in `Program.cs` with **scoped** lifetime (one instan
 
 | Service | Implementation | Role |
 |---------|----------------|------|
-| `IGameRules` (×10) | One class per game | Game logic plugin |
+| `IGameRules` (one per game) | Registered from `GameCatalog.All` | Game logic plugin |
 | `IGameEngine` | `GameEngine` | Turn management, history, events |
 | `IAiPlayer` | `AiPlayer` | Routes AI by difficulty |
 | `IAiStrategy` (×3) | Random, Weighted, Minimax | Difficulty-specific move selection |
@@ -128,7 +128,7 @@ Game state is restored on first render (`Home.razor` → `InitializeAsync`). JS 
 
 | Goal | Primary touch points |
 |------|---------------------|
-| New game | `IGameRules`, `GameType`, `Program.cs`, UI selects |
+| New game | `IGameRules`, `GameType`, a `GameCatalog` entry, `Components/Help/{GameType}Help.razor`, 3D board style |
 | New AI difficulty | `Difficulty` enum, new `IAiStrategy`, `AiPlayer` registration |
 | New UI feature | `HomeViewModel` + relevant component |
 | New persistence | `IStatsService` or new keys in ViewModel |

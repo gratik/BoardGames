@@ -1,0 +1,48 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>Take the Brain</h4>
+    <p>A unique strategic game featuring directional movement and specialized pieces.</p>
+
+    <h5>Objective</h5>
+    <p>Capture the opponent's <strong>Brain (🧠)</strong> piece.</p>
+
+    <h5>The Pieces</h5>
+    <div class="piece-grid">
+        <div class="piece-item">
+            <div class="piece-icon-container">
+                <img src="images/takethebrain/brain-blue.jpg" class="piece-img-help" alt="Brain" />
+            </div>
+            <div class="piece-info">
+                <strong>Brain:</strong> The most important piece. Moves exactly <strong>one square</strong> in any direction, regardless of pointers.
+            </div>
+        </div>
+        <div class="piece-item">
+            <div class="piece-icon-container">
+                <img src="images/takethebrain/numskull-blue.jpg" class="piece-img-help" alt="Numskull" />
+            </div>
+            <div class="piece-info">
+                <strong>Numskull:</strong> Powerful defender. Moves <strong>any number of squares</strong> in a straight line, but only in the directions indicated by the arrows.
+            </div>
+        </div>
+        <div class="piece-item">
+            <div class="piece-icon-container">
+                <img src="images/takethebrain/ninny-blue.jpg" class="piece-img-help" alt="Ninny" />
+            </div>
+            <div class="piece-info">
+                <strong>Ninny:</strong> Foot soldier. Moves exactly <strong>one square</strong> in the directions indicated by the arrows.
+            </div>
+        </div>
+    </div>
+
+    <h5>Directional Pointers</h5>
+    <p>Every square on the board has arrows (↑, ↗, →, etc.) that dictate where Ninnys and Numskulls can move from that position. Brains ignore these pointers.</p>
+
+    <h5>Promotion</h5>
+    <p>If a <strong>Ninny</strong> reaches one of the opponent's <strong>Numskull starting squares</strong>, it is immediately promoted to a Numskull.</p>
+
+    <h5>Game End</h5>
+    <ul>
+        <li>You win by capturing the opponent's Brain.</li>
+        <li>If only the two Brains are left on the board, the game ends in a draw.</li>
+    </ul>
+</section>

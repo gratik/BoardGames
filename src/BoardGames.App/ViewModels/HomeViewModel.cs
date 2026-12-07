@@ -60,8 +60,8 @@ public sealed class HomeViewModel : IDisposable
     public Difficulty Difficulty { get; private set; } = Difficulty.Medium;
     public int BoardSize { get; private set; } = 3;
     public bool Is3D { get; private set; }
-    public bool Is3DSupported => SelectedGame == GameType.TicTacToe;
-    public bool IsBoardSizeSupported => SelectedGame == GameType.TicTacToe;
+    public bool Is3DSupported => GameCatalog.Get(SelectedGame).Adjustable;
+    public bool IsBoardSizeSupported => GameCatalog.Get(SelectedGame).Adjustable;
     public bool IsPerspective { get; private set; }
     public int PerspectiveRotationX { get; private set; } = 45;
     public int PerspectiveRotationZ { get; private set; } = -35;
@@ -100,12 +100,9 @@ public sealed class HomeViewModel : IDisposable
     {
         get
         {
-            int winLength = SelectedGame switch
-            {
-                GameType.ConnectFour => 4,
-                _ => BoardSize
-            };
-            int depth = SelectedGame == GameType.Battleship ? 2 : Is3D ? BoardSize : 1;
+            var game = GameCatalog.Get(SelectedGame);
+            int winLength = game.WinLength ?? BoardSize;
+            int depth = game.Depth > 1 ? game.Depth : Is3D ? BoardSize : 1;
             return new BoardConfiguration(BoardSize, winLength, depth);
         }
     }
@@ -525,17 +522,7 @@ public sealed class HomeViewModel : IDisposable
     }
 
     /// <summary>Friendly name for a side in the current game, used by the "play as" picker.</summary>
-    public string SideLabel(Player side) => (SelectedGame, side) switch
-    {
-        (GameType.Chess, Player.X) => "Play White",
-        (GameType.Chess, Player.O) => "Play Black",
-        (GameType.CodeBreaker, Player.X) => "Crack the code",
-        (GameType.CodeBreaker, Player.O) => "Set the code",
-        (GameType.Hnefatafl, Player.X) => "Attack (move first)",
-        (GameType.Hnefatafl, Player.O) => "Defend the king",
-        (_, Player.X) => "Play first",
-        _ => "Play second",
-    };
+    public string SideLabel(Player side) => GameCatalog.SideLabel(SelectedGame, side);
 
     /// <summary>Choose which side the human plays against the computer, then start a new game.</summary>
     public async Task HandleHumanSideChangedAsync(Player side)
@@ -547,77 +534,10 @@ public sealed class HomeViewModel : IDisposable
 
     public async Task HandleGameTypeChangedAsync(GameType type)
     {
+        var game = GameCatalog.Get(type);
         SelectedGame = type;
-        if (type == GameType.TicTacToe)
-        {
-            BoardSize = 3;
-        }
-        else if (type == GameType.ConnectFour)
-        {
-            BoardSize = 7;
-            Is3D = false;
-        }
-        else if (type == GameType.Othello || type == GameType.Chess || type == GameType.Breakthrough || type == GameType.Battleship)
-        {
-            BoardSize = 10; // Standard for Battleship, 8 for others but 10 is safe for now or I can be specific
-            if (type != GameType.Battleship) BoardSize = 8;
-            Is3D = false;
-        }
-        else if (type == GameType.CodeBreaker)
-        {
-            BoardSize = 11;
-            Is3D = false;
-        }
-        else if (type == GameType.Gomoku)
-        {
-            BoardSize = 15;
-            Is3D = false;
-        }
-        else if (type == GameType.NineMensMorris)
-        {
-            BoardSize = NineMensMorrisRules.BoardDimension;
-            Is3D = false;
-        }
-        else if (type == GameType.Hex)
-        {
-            BoardSize = HexRules.DefaultSize;
-            Is3D = false;
-        }
-        else if (type == GameType.DotsAndBoxes)
-        {
-            BoardSize = DotsAndBoxesRules.BoardDimension;
-            Is3D = false;
-        }
-        else if (type == GameType.Hnefatafl)
-        {
-            BoardSize = HnefataflRules.Size;
-            Is3D = false;
-        }
-        else if (type == GameType.Go)
-        {
-            BoardSize = GoRules.Size;
-            Is3D = false;
-        }
-        else if (type == GameType.ChineseCheckers)
-        {
-            BoardSize = ChineseCheckersRules.GridSize;
-            Is3D = false;
-        }
-        else if (type == GameType.Backgammon)
-        {
-            BoardSize = BackgammonRules.BoardDimension;
-            Is3D = false;
-        }
-        else if (type == GameType.Mancala)
-        {
-            BoardSize = MancalaRules.BoardDimension; // 16 cells: 12 pits, 2 stores, 1 marker
-            Is3D = false;
-        }
-        else
-        {
-            BoardSize = 8;
-            Is3D = false;
-        }
+        BoardSize = game.BoardSize;
+        if (!game.Adjustable) Is3D = false;
         await StartNewGameAsync();
     }
 

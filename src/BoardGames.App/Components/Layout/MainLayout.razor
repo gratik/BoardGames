@@ -9,25 +9,10 @@
             <span class="app-title">Board Games</span>
             <div class="header-game-controls">
                 <select class="select-sm" value="@ViewModel.SelectedGame" @onchange="HandleGameTypeChange">
-                    <option value="@GameType.TicTacToe">Tic-Tac-Toe</option>
-                    <option value="@GameType.Draughts">Draughts</option>
-                    <option value="@GameType.TakeTheBrain">Take Brain</option>
-                    <option value="@GameType.ConnectFour">Connect Four</option>
-                    <option value="@GameType.Othello">Othello</option>
-                    <option value="@GameType.Chess">Chess</option>
-                    <option value="@GameType.Gomoku">Gomoku</option>
-                    <option value="@GameType.Breakthrough">Breakthrough</option>
-                    <option value="@GameType.Battleship">Battleship</option>
-                    <option value="@GameType.CodeBreaker">Code Breaker</option>
-                    <option value="@GameType.Mancala">Mancala</option>
-                    <option value="@GameType.NineMensMorris">Nine Men's Morris</option>
-                    <option value="@GameType.Hex">Hex</option>
-                    <option value="@GameType.DotsAndBoxes">Dots and Boxes</option>
-                    <option value="@GameType.Hnefatafl">Hnefatafl</option>
-                    <option value="@GameType.Go">Go (9×9)</option>
-                    <option value="@GameType.ChineseCheckers">Chinese Checkers</option>
-                    <option value="@GameType.Backgammon">Backgammon</option>
-                    <!--GAMES-->
+                    @foreach (var game in GameCatalog.All)
+                    {
+                        <option value="@game.Type">@game.Name</option>
+                    }
                 </select>
                 <div class="header-separator"></div>
                 <select class="select-sm" value="@ViewModel.Mode" @onchange="HandleModeChange">

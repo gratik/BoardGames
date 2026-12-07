@@ -116,43 +116,43 @@
     overflow-y: auto;
 }
 
-.help-main h4 {
+.help-main ::deep h4 {
     font-size: 1.8rem;
     margin-top: 0;
     margin-bottom: 1.5rem;
 }
 
-.help-main h5 {
+.help-main ::deep h5 {
     font-size: 1.2rem;
     margin-top: 2rem;
     margin-bottom: 0.8rem;
     color: var(--accent);
 }
 
-.help-main p {
+.help-main ::deep p {
     line-height: 1.6;
     margin-bottom: 1rem;
     color: var(--text-secondary);
 }
 
-.help-main ul {
+.help-main ::deep ul {
     margin-bottom: 1rem;
     padding-left: 1.5rem;
 }
 
-.help-main li {
+.help-main ::deep li {
     margin-bottom: 0.5rem;
     line-height: 1.4;
     color: var(--text-secondary);
 }
 
-.piece-grid {
+.help-main ::deep .piece-grid {
     display: grid;
     gap: 1.5rem;
     margin: 1.5rem 0;
 }
 
-.piece-item {
+.help-main ::deep .piece-item {
     display: flex;
     gap: 1rem;
     align-items: flex-start;
@@ -162,7 +162,7 @@
     border: 1px solid var(--border);
 }
 
-.piece-icon-container {
+.help-main ::deep .piece-icon-container {
     width: 60px;
     height: 60px;
     flex-shrink: 0;
@@ -171,7 +171,7 @@
     justify-content: center;
 }
 
-.piece-img-help {
+.help-main ::deep .piece-img-help {
     width: 100%;
     height: 100%;
     object-fit: contain;
@@ -181,25 +181,25 @@
     background: white;
 }
 
-.piece-info {
+.help-main ::deep .piece-info {
     flex: 1;
 }
 
-.piece-info strong {
+.help-main ::deep .piece-info strong {
     display: block;
     margin-bottom: 0.3rem;
     font-size: 1.1rem;
     color: var(--text-primary);
 }
 
-.help-objective {
+.help-main ::deep .help-objective {
     display: flex;
     align-items: center;
     gap: 1.5rem;
     margin-bottom: 1.5rem;
 }
 
-.ttt-preview {
+.help-main ::deep .ttt-preview {
     display: flex;
     gap: 0.5rem;
     background: var(--surface-alt);
@@ -208,25 +208,25 @@
     border: 1px solid var(--border);
 }
 
-.ttt-svg-help {
+.help-main ::deep .ttt-svg-help {
     width: 40px;
     height: 40px;
 }
 
-.piece-item-inline {
+.help-main ::deep .piece-item-inline {
     display: flex;
     align-items: center;
     gap: 0.8rem;
     margin: 0.5rem 0;
 }
 
-.checker-help-sm {
+.help-main ::deep .checker-help-sm {
     width: 24px !important;
     height: 24px !important;
     flex-shrink: 0;
 }
 
-.king-crown-sm {
+.help-main ::deep .king-crown-sm {
     font-size: 0.8rem;
     color: #ffd700;
     position: absolute;

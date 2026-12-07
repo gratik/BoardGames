@@ -235,7 +235,7 @@ When modifying this code, always use `GetValidDestinations(board, -1, player)`.
 
 ## 13. Test vs production registration
 
-`GameEngineTests` registers 3 rulesets. Production `Program.cs` registers 10. Tests for other games test rules classes directly, not through a subset engine.
+`GameEngineTests` registers 3 rulesets. Production `Program.cs` registers every game in `GameCatalog.All`. Tests for other games test rules classes directly, not through a subset engine.
 
 When adding a game, update both production DI and test helpers (`HomeViewModelTests.CreateEngine`).
 
@@ -281,7 +281,7 @@ When debugging "game stopped responding", check logs for swallowed exceptions fi
 
 When something breaks after your change:
 
-1. Does the game type appear in `Program.cs` DI registration?
+1. Does the game have an entry in `GameCatalog.All` (which also registers its rules in DI)? `GameCatalogTests` checks this
 2. For placement games, are you using `GetValidDestinations` (not raw `GetAvailableMoves`) for cell indices?
 3. Does `CheckResult` return correct state after your move?
 4. Does AI have legal moves (`GetAvailableMoves` + `GetValidDestinations` both non-empty)?

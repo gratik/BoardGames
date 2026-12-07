@@ -1,0 +1,35 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>Draughts (Checkers)</h4>
+    <p>A movement-based strategy game played on an 8×8 board.</p>
+
+    <h5>Objective</h5>
+    <p>Capture all of your opponent's pieces or leave them with no valid moves.</p>
+
+    <h5>Movement</h5>
+    <ul>
+        <li>
+            <div class="piece-item-inline">
+                <div class="checker-piece checker-x checker-help-sm" style="--x-color: #1976d2"></div>
+                <span>Standard pieces move one square diagonally forward to an empty dark square.</span>
+            </div>
+        </li>
+        <li>
+            <div class="piece-item-inline">
+                <div class="checker-piece checker-x checker-king checker-help-sm" style="--x-color: #1976d2">
+                    <span class="king-crown-sm">♔</span>
+                </div>
+                <span>When a piece reaches the farthest row, it is promoted to a <strong>King</strong>.</span>
+            </div>
+        </li>
+        <li>Kings can move diagonally both forward and backward.</li>
+    </ul>
+
+    <h5>Capturing</h5>
+    <ul>
+        <li>Capture an opponent's piece by jumping over it to an adjacent empty square.</li>
+        <li>Captured pieces are removed from the board.</li>
+        <li><strong>Mandatory Jumps:</strong> If a capture is available, it must be taken.</li>
+        <li>Multiple jumps in a single turn are possible if the landing square allows for another capture.</li>
+    </ul>
+</section>

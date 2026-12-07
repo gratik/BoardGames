@@ -108,11 +108,11 @@ When a human moves a pawn to the last rank, `HomeViewModel.HandleHumanMoveAsync`
 
 ### MainLayout.razor
 
-Header toolbar with all global controls. Subscribes to `ViewModel.StateChanged` for re-renders.
+Header toolbar with all global controls. The game picker lists `GameCatalog.All` in order, using each entry's `Name`. Subscribes to `ViewModel.StateChanged` for re-renders.
 
 ### HelpDialog.razor
 
-Modal with per-game rules. Selected game persists while dialog is open.
+Modal with per-game rules. The sidebar lists `GameCatalog.All`; the page for the chosen game is the component `Components/Help/{GameType}Help.razor`, found by name (`HelpDialog.HelpComponent`) and shown with `DynamicComponent`. The styles in `HelpDialog.razor.css` reach into those pages with `::deep`. Selected game persists while dialog is open.
 
 ### StatsPanel.razor
 
@@ -174,12 +174,11 @@ Interop calls happen in ViewModel methods, deferred to `OnAfterRenderAsync(first
 
 ## Adding UI for a new game
 
-1. **Dropdown** — `MainLayout.razor` game select
-2. **Help** — `HelpDialog.razor` sidebar + content
-3. **Defaults** — `HomeViewModel.HandleGameTypeChangedAsync` (board size, 3D)
-4. **Board & piece rendering** — `wwwroot/js/board3d/boards.js` and `pieces.js` (see [3D rendering](3d-rendering.md)); `GameCell.razor` for the DOM fallback
-5. **Click behavior** — if not standard placement/movement, extend `HandleHumanMoveAsync`
-6. **Visibility rules** — `Core/Services/PieceVisibility.cs` if pieces should be hidden (shared by 3D and DOM renderers)
+1. **Catalog entry** — `GameCatalog.All` gives the name (game picker, help sidebar, tab title), board size, layers, win length and "play as" labels; no view-model or header edits needed
+2. **Help** — `Components/Help/{GameType}Help.razor`
+3. **Board & piece rendering** — `wwwroot/js/board3d/boards.js` and `pieces.js` (see [3D rendering](3d-rendering.md)); `GameCell.razor` for the DOM fallback
+4. **Click behavior** — if not standard placement/movement, extend `HandleHumanMoveAsync`
+5. **Visibility rules** — `Core/Services/PieceVisibility.cs` if pieces should be hidden (shared by 3D and DOM renderers)
 
 ## 3D Tic-Tac-Toe
 
@@ -194,7 +193,7 @@ Only available for Tic-Tac-Toe (`Is3DSupported`).
 
 ## Page title
 
-The browser tab shows the current game, e.g. "Chess · Board Games" (`GameCatalog.PageTitle`). `GameCatalog.DisplayName` is the single place for each game's player-facing name. `<HeadOutlet>` in `App.razor` must be `InteractiveServer` (like `<Routes>`), or the title never changes after the first render.
+The browser tab shows the current game, e.g. "Chess · Board Games" (`GameCatalog.PageTitle`). Each game's player-facing name is its `GameCatalog` entry's `Name`. `<HeadOutlet>` in `App.razor` must be `InteractiveServer` (like `<Routes>`), or the title never changes after the first render.
 
 ## Result banner
 

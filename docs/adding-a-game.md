@@ -6,10 +6,8 @@ This guide walks through implementing a new board game from scratch. Follow ever
 
 - [ ] Add value to `GameType` enum
 - [ ] Implement `IGameRules`
-- [ ] Register in `Program.cs`
-- [ ] Add UI option in `MainLayout.razor`
-- [ ] Add help section in `HelpDialog.razor`
-- [ ] Configure defaults in `HomeViewModel.HandleGameTypeChangedAsync`
+- [ ] Add one entry to `GameCatalog.All` (name, rules class, board size, side names)
+- [ ] Add the rules page `Components/Help/{GameType}Help.razor`
 - [ ] Add 3D board + pieces in `wwwroot/js/board3d/` ([3D rendering](3d-rendering.md)) and `GameCell.razor` fallback if needed
 - [ ] Add unit tests
 - [ ] Verify PvP, PvC, and CvC modes
@@ -164,45 +162,34 @@ Reuse `PieceType` enum values where possible (`Mark`, `Pawn`, `King`, etc.). Add
 
 ---
 
-## Step 4: Register in DI
+## Step 4: Add it to the game catalog
+
+`Core/Models/GameCatalog.cs` is the registry. One entry describes the game to the rest of the app:
 
 ```csharp
-// Program.cs
-builder.Services.AddScoped<IGameRules, YourGameRules>();
+new(GameType.YourGame, "Your Game", typeof(YourGameRules), BoardSize: 8),
+// optional: Depth: 2, WinLength: 4, Adjustable: true,
+//           FirstSide: "Play White", SecondSide: "Play Black"
 ```
 
-Without this line, `GameEngine.StartGame` will throw when selecting your game type.
+From this entry the app:
+
+- registers the rules in DI (`Program.cs` loops over `GameCatalog.All`)
+- lists the game in the header's game picker and the help dialog's sidebar, in catalog order
+- sets the board up when the game is picked (`HomeViewModel.HandleGameTypeChangedAsync`, `BoardConfig`): `BoardSize`, `Depth` (above 1 the board is always layered), `WinLength` (defaults to the board size)
+- offers the board-size picker and 3D toggle only when `Adjustable` is true
+- labels the "play as" choices with `FirstSide` / `SecondSide`
+- uses `Name` for the tab title and Move History headings
+
+`GameCatalogTests` fails if a `GameType` has no entry, if the rules class doesn't match, or if the board can't be set up.
 
 ---
 
 ## Step 5: Wire up UI
 
-### MainLayout.razor
+### Help page
 
-Add an option to the game type dropdown:
-
-```html
-<option value="@GameType.YourGame">Your Game</option>
-```
-
-### HelpDialog.razor
-
-1. Add a sidebar list item with `@onclick="() => SelectGame(GameType.YourGame)"`
-2. Add a content section explaining rules and controls
-
-### HomeViewModel.HandleGameTypeChangedAsync
-
-Set default board size and disable unsupported features:
-
-```csharp
-else if (type == GameType.YourGame)
-{
-    BoardSize = 8;   // your default
-    Is3D = false;
-}
-```
-
-Also update `Is3DSupported` / `IsBoardSizeSupported` if your game should allow those toggles (currently Tic-Tac-Toe only).
+Create `Components/Help/{GameType}Help.razor` (for example `YourGameHelp.razor`) containing a `<section>` with an `<h4>` title and the rules. `HelpDialog` finds it by that name; `GameCatalogTests.EveryGame_HasAHelpPage` checks it exists. Styles come from `HelpDialog.razor.css` (via `::deep`), so `h5`, `ul`, `.piece-grid` and friends look the same as in the other pages.
 
 ### 3D board and pieces
 

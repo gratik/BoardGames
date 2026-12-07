@@ -1,0 +1,34 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>Chess</h4>
+    <p>The classic game of kings and strategy.</p>
+
+    <h5>Objective</h5>
+    <p>Checkmate your opponent's king. The game ends when a king is in check and has no legal moves.</p>
+
+    <h5>Pieces & Movement</h5>
+    <ul>
+        <li><strong>King (♔/♚):</strong> Moves 1 square in any direction (cannot move into check).</li>
+        <li><strong>Queen (♕/♛):</strong> Moves any number of squares horizontally, vertically, or diagonally.</li>
+        <li><strong>Rook (♖/♜):</strong> Moves any number of squares horizontally or vertically.</li>
+        <li><strong>Bishop (♗/♝):</strong> Moves any number of squares diagonally.</li>
+        <li><strong>Knight (♘/♞):</strong> Moves in an 'L' shape and can jump over other pieces.</li>
+        <li><strong>Pawn (♙/♟):</strong> Moves forward 1 square (or 2 from its starting rank). Captures diagonally forward.</li>
+    </ul>
+
+    <h5>Special Rules</h5>
+    <ul>
+        <li>Illegal moves that leave your king in check are not allowed.</li>
+        <li><strong>Promotion:</strong> a pawn reaching the far side becomes a queen, rook, bishop or knight — you pick from the buttons under the board (the computer usually takes a queen).</li>
+        <li><strong>Castling:</strong> move your king two squares towards an unmoved rook and the rook jumps over it. Not allowed if the king or rook has moved, a square between them is occupied, or the king is in check or would cross or land on an attacked square.</li>
+        <li><strong>En passant:</strong> if a pawn advances two squares and lands beside your pawn, you may capture it as if it had moved one square, but only on your very next move.</li>
+    </ul>
+
+    <h5>Draws</h5>
+    <ul>
+        <li><strong>Stalemate:</strong> the side to move has no legal move but is not in check.</li>
+        <li><strong>Threefold repetition:</strong> the same position (same side to move, same castling and en passant rights) occurs for the third time.</li>
+        <li><strong>50-move rule:</strong> fifty moves each without a capture or a pawn move. (Here the draw is automatic.)</li>
+        <li><strong>Insufficient material:</strong> neither side can ever checkmate — bare kings, king and one bishop or knight, or only bishops all on one colour.</li>
+    </ul>
+</section>

@@ -1,5 +1,6 @@
 using BoardGames.App.Components;
 using BoardGames.App.Core.Interfaces;
+using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
 using BoardGames.App.Core.Services.Interfaces;
 using BoardGames.App.Core.Services.Strategies;
@@ -14,24 +15,8 @@ builder.Services.AddRazorComponents()
 
 
 // Register rulesets
-builder.Services.AddScoped<IGameRules, TicTacToeRules>();
-builder.Services.AddScoped<IGameRules, DraughtsRules>();
-builder.Services.AddScoped<IGameRules, TakeTheBrainRules>();
-builder.Services.AddScoped<IGameRules, ConnectFourRules>();
-builder.Services.AddScoped<IGameRules, OthelloRules>();
-builder.Services.AddScoped<IGameRules, ChessRules>();
-builder.Services.AddScoped<IGameRules, GomokuRules>();
-builder.Services.AddScoped<IGameRules, BreakthroughRules>();
-builder.Services.AddScoped<IGameRules, BattleshipRules>();
-builder.Services.AddScoped<IGameRules, CodeBreakerRules>();
-builder.Services.AddScoped<IGameRules, MancalaRules>();
-builder.Services.AddScoped<IGameRules, NineMensMorrisRules>();
-builder.Services.AddScoped<IGameRules, HexRules>();
-builder.Services.AddScoped<IGameRules, DotsAndBoxesRules>();
-builder.Services.AddScoped<IGameRules, HnefataflRules>();
-builder.Services.AddScoped<IGameRules, GoRules>();
-builder.Services.AddScoped<IGameRules, ChineseCheckersRules>();
-builder.Services.AddScoped<IGameRules, BackgammonRules>();
+foreach (var game in GameCatalog.All)
+    builder.Services.AddScoped(typeof(IGameRules), game.RulesType);
 builder.Services.AddSingleton<OnlineRoomService>();
 
 // Game services

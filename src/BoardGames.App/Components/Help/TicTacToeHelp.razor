@@ -1,0 +1,29 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>Tic-Tac-Toe</h4>
+    <p>A classic strategy game where players take turns marking spaces in a grid.</p>
+
+    <h5>Objective</h5>
+    <div class="help-objective">
+        <div class="ttt-preview">
+            <svg viewBox="0 0 100 100" class="ttt-svg-help" style="--x-color: #1976d2">
+                <line x1="15" y1="15" x2="85" y2="85" stroke-linecap="round" stroke="#1976d2" stroke-width="12" />
+                <line x1="85" y1="15" x2="15" y2="85" stroke-linecap="round" stroke="#1976d2" stroke-width="12" />
+            </svg>
+            <svg viewBox="0 0 100 100" class="ttt-svg-help" style="--o-color: #d32f2f">
+                <circle cx="50" cy="50" r="35" fill="none" stroke="#d32f2f" stroke-width="12" />
+            </svg>
+        </div>
+        <p>Be the first to get the required number of marks (usually 3) in a horizontal, vertical, or diagonal row.</p>
+    </div>
+
+    <h5>3D Variant</h5>
+    <p>In 3D mode, the game is played across multiple layers. Winning lines can occur within a single layer or span across multiple layers (e.g., a vertical line through the same cell in all layers, or a 3D diagonal).</p>
+
+    <h5>Difficulty Levels</h5>
+    <ul>
+        <li><strong>Easy:</strong> AI makes random moves.</li>
+        <li><strong>Medium:</strong> AI looks for immediate wins or blocks.</li>
+        <li><strong>Hard:</strong> AI uses Minimax algorithm with alpha-beta pruning to play optimally.</li>
+    </ul>
+</section>
