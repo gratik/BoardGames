@@ -9,7 +9,8 @@ BoardGames/
 ├── src/
 │   └── BoardGames.App/          # Main Blazor web application
 └── tests/
-    └── BoardGames.Tests/        # xUnit + bUnit tests
+    ├── BoardGames.Tests/        # xUnit + bUnit tests
+    └── BoardGames.SmokeTests/   # Playwright 3D smoke test (every game, headless Edge/Chrome)
 ```
 
 ## Application project (`src/BoardGames.App/`)

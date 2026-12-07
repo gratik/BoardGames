@@ -3,6 +3,7 @@
     <Project Path="src/BoardGames.App/BoardGames.App.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/BoardGames.SmokeTests/BoardGames.SmokeTests.csproj" />
     <Project Path="tests/BoardGames.Tests/BoardGames.Tests.csproj" />
   </Folder>
 </Solution>

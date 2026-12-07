@@ -1,0 +1,120 @@
+using BoardGames.App.Core.Models;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Playwright;
+using Xunit.Abstractions;
+
+namespace BoardGames.SmokeTests;
+
+/// <summary>
+/// Loads every game on the 3D board in a real (headless) browser and fails on any console error
+/// or uncaught exception. Uses the Edge or Chrome already installed on the machine, so no browser
+/// download is needed; the test is skipped (passes with a note) when neither can be started.
+/// </summary>
+public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
+{
+    private WebApplicationFactory<Program>? _factory;
+    private string _baseUrl = "";
+
+    public Task InitializeAsync()
+    {
+        _factory = new WebApplicationFactory<Program>();
+        _factory.UseKestrel(0);
+        _factory.StartServer();
+        var addresses = _factory.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
+        _baseUrl = addresses.Addresses.First(a => a.StartsWith("http://"));
+        return Task.CompletedTask;
+    }
+
+    public async Task DisposeAsync()
+    {
+        if (_factory is not null) await _factory.DisposeAsync();
+    }
+
+    [Fact]
+    [Trait("Category", "Smoke")]
+    public async Task EveryGame_RendersIn3D_WithoutConsoleErrors()
+    {
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await LaunchInstalledBrowserAsync(playwright);
+        if (browser is null)
+        {
+            output.WriteLine("Skipped: no installed Edge or Chrome could be started.");
+            return;
+        }
+
+        var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 1280, Height = 860 } });
+        var errors = new List<string>();
+        page.Console += (_, msg) => { if (msg.Type == "error") errors.Add($"console: {msg.Text}"); };
+        page.PageError += (_, err) => errors.Add($"page error: {err}");
+
+        await page.GotoAsync(_baseUrl);
+        await page.WaitForSelectorAsync(".game-picker-button");
+        Assert.True(await page.EvaluateAsync<bool>("() => !!document.createElement('canvas').getContext('webgl2')"),
+            "The browser has no WebGL, so the 3D board can't be tested.");
+
+        var checkedGames = new List<string>();
+        for (var k = 0; k < GameCatalog.All.Count; k++)
+        {
+            if (await page.QuerySelectorAsync(".game-picker-menu") is null)
+                await page.ClickAsync(".game-picker-button");
+            var item = page.Locator(".game-picker-menu [role=menuitemradio]").Nth(k);
+            var name = (await item.Locator(".game-picker-item-name").TextContentAsync()
+                        ?? await item.TextContentAsync() ?? $"#{k}").Trim();
+            var before = errors.Count;
+            await item.ClickAsync();
+
+            // Picking the game that is already selected leaves the start screen open: use its card.
+            var lobbyCard = page.Locator(".lobby-card.is-current");
+            if (await lobbyCard.CountAsync() > 0) await lobbyCard.ClickAsync();
+
+            // The board card with its canvas, then a moment for the scene to build and animate in.
+            var canvas = page.Locator(".game-card canvas");
+            await canvas.WaitForAsync(new() { State = WaitForSelectorState.Attached, Timeout = 15000 });
+            await page.WaitForTimeoutAsync(1500);
+            // If the renderer fails to start, the board falls back to the flat grid and hides the canvas.
+            if (!await canvas.IsVisibleAsync())
+                errors.Add($"{name}: the 3D board did not start (fell back to the flat grid)");
+
+            // Hover a cell and click it, so markers, picking and (where legal) a move are exercised too.
+            var box = await page.Locator(".game-card canvas").BoundingBoxAsync();
+            if (box is not null)
+            {
+                await page.Mouse.MoveAsync(box.X + box.Width / 2, box.Y + box.Height / 2);
+                await page.WaitForTimeoutAsync(300);
+            }
+            await page.Locator("[role=grid] .cell").First.ClickAsync(new() { Force = true });
+            await page.WaitForTimeoutAsync(700);
+
+            output.WriteLine($"{name}: {(errors.Count == before ? "ok" : "errors")}");
+            checkedGames.Add(name);
+        }
+
+        Assert.Equal(GameCatalog.All.Count, checkedGames.Count);
+        Assert.True(errors.Count == 0, "Problems found:\n" + string.Join("\n", errors));
+    }
+
+    private async Task<IBrowser?> LaunchInstalledBrowserAsync(IPlaywright playwright)
+    {
+        foreach (var channel in new[] { "msedge", "chrome" })
+        {
+            try
+            {
+                return await playwright.Chromium.LaunchAsync(new()
+                {
+                    Channel = channel,
+                    Headless = true,
+                    // Software WebGL, so the test runs on machines without a GPU too.
+                    Args = ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--ignore-gpu-blocklist"],
+                });
+            }
+            catch (PlaywrightException ex)
+            {
+                output.WriteLine($"Could not start {channel}: {ex.Message.Split('\n')[0]}");
+            }
+        }
+        return null;
+    }
+}

@@ -11,9 +11,27 @@ dotnet test --filter "GameEngineTests"
 
 # Specific test
 dotnet test --filter "CvC_ContinuesPlayingMultipleMoves"
+
+# Everything except the browser smoke test (about a minute faster)
+dotnet test --filter "Category!=Smoke"
 ```
 
-Test project: `tests/BoardGames.Tests/BoardGames.Tests.csproj`
+Test projects:
+
+- `tests/BoardGames.Tests/BoardGames.Tests.csproj` — unit, engine, ViewModel and bUnit component tests.
+- `tests/BoardGames.SmokeTests/BoardGames.SmokeTests.csproj` — the 3D smoke test (below).
+
+## 3D smoke test
+
+`BoardSmokeTests.EveryGame_RendersIn3D_WithoutConsoleErrors` runs the real app in-process (`WebApplicationFactory<Program>` with `UseKestrel(0)`, so a real port) and drives it with Playwright in headless **Edge, or Chrome if Edge is missing**. It uses the browser already installed on the machine (`Channel = "msedge"` / `"chrome"`), so there is no `playwright install` step. Software WebGL flags (`--use-angle=swiftshader`) let it run without a GPU.
+
+For every game in `GameCatalog.All` it picks the game from the header picker, waits for the board, hovers the canvas and clicks the first cell. It fails if:
+
+- the browser logged a console error or an uncaught exception, or
+- the 3D board didn't start for a game (the canvas stays hidden because the board fell back to the flat grid), or
+- the browser has no WebGL at all.
+
+If neither browser can be started, the test passes with a "Skipped" note in its output. It takes about a minute. Stop the dev server first if it is running, as usual, since it locks the app's build output.
 
 ## Stack
 
