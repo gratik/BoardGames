@@ -7,7 +7,7 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard } from './boards.js';
+import { buildBoard, backgammonCell } from './boards.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 
@@ -379,6 +379,10 @@ class BoardRenderer {
             this.sowMancala(state, next);
             return;
         }
+        if (state.game === 'Backgammon') {
+            this.syncBackgammon(state, next);
+            return;
+        }
 
         const prev = this.pieces;
         const removed = [];
@@ -484,6 +488,67 @@ class BoardRenderer {
                 done: () => { e.animating = false; node.scaling.copyFrom(base); },
             });
         }
+    }
+
+    /**
+     * Backgammon: stacks are rebuilt in place, and a single checker flies from the stack that
+     * shrank to the one that grew (plus a hit checker flying to the bar).
+     */
+    syncBackgammon(state, next) {
+        const B = this.B;
+        const prev = this.pieces;
+        const before = new Map([...prev].map(([i, e]) => [i, { owner: e.owner, n: parseInt(e.variant, 10) || 0 }]));
+        const changed = [];
+        for (let i = 0; i <= 28; i++) if (prev.get(i)?.key !== next.get(i)?.key) changed.push(i);
+        for (const i of changed) {
+            prev.get(i)?.node.dispose(false, false);
+            prev.delete(i);
+            const n = next.get(i);
+            if (n) this.spawn(i, n);
+        }
+        if (changed.includes(28)) this.sfx('peg');
+
+        // Who moved what: a cell that lost one checker and a cell that gained one, same colour.
+        const countOf = (i, map) => map.get(i)?.n ?? 0;
+        const after = new Map([...next].map(([i, d]) => [i, { owner: d.owner, n: parseInt(d.variant, 10) || 0 }]));
+        const lost = changed.filter(i => i < 28 && countOf(i, after) < countOf(i, before));
+        const gained = changed.filter(i => i < 28 && countOf(i, after) > countOf(i, before));
+        for (const src of lost) {
+            const owner = before.get(src).owner;
+            const dst = gained.find(g => after.get(g)?.owner === owner && g !== 24 && g !== 25)
+                ?? gained.find(g => after.get(g)?.owner === owner);
+            if (dst === undefined) continue;
+            this.flyChecker(owner, src, dst);
+            gained.splice(gained.indexOf(dst), 1);
+        }
+        for (const bar of gained.filter(g => g === 24 || g === 25)) this.sfx('capture', 120);
+    }
+
+    flyChecker(owner, from, to) {
+        const B = this.B;
+        const stackTop = (i, n) => {
+            const c = backgammonCell(i);
+            const p = new B.Vector3(c.x, 0.1, c.z);
+            if (c.kind === 'pt') { p.z += c.dir * (0.45 + ((n - 1) % 5) * 0.86); p.y += Math.floor((n - 1) / 5) * 0.15; }
+            else if (c.kind === 'bar') p.y += (n - 1) * 0.15;
+            else p.y += n * 0.065;
+            return p;
+        };
+        const nFrom = (parseInt(this.pieces.get(from)?.variant, 10) || 0) + 1;
+        const nTo = parseInt(this.pieces.get(to)?.variant, 10) || 1;
+        const a = stackTop(from, nFrom), b = stackTop(to, nTo);
+        const disc = B.MeshBuilder.CreateCylinder('flying-checker', { diameter: 0.84, height: 0.14, tessellation: 32 }, this.scene);
+        disc.material = this.mats.plastic(owner === 1 ? this.state.xColor : this.state.oColor, { gloss: 0.75 });
+        disc.position.copyFrom(a);
+        disc.isPickable = false;
+        const target = this.pieces.get(to)?.node;
+        target?.setEnabled(false);
+        const lift = 0.6 + B.Vector3.Distance(a, b) * 0.08;
+        this.tweens.add({
+            owner: 'piece', duration: this.pace * 1.2, easing: ease.inOutCubic,
+            update: t => { B.Vector3.LerpToRef(a, b, t, disc.position); disc.position.y += Math.sin(Math.PI * t) * lift; },
+            done: () => { disc.dispose(); target?.setEnabled(true); this.sfx('wood'); },
+        });
     }
 
     animateDrop(e, i, delay, quiet) {
@@ -710,7 +775,8 @@ class BoardRenderer {
     }
 
     markerPos(i, lift = 0) {
-        const p = this.cellPos(i);
+        const cell = this.board.cells.get(i);
+        const p = (cell.marker ?? cell.pos).clone();
         if (this.board.vertical) p.z -= 0.28;
         else p.y += this.board.markerLift + lift;
         return p;
@@ -810,6 +876,8 @@ class BoardRenderer {
                 else this.dot(i, COLOURS.valid, 0.26, 0.85, true);
             } else if (GHOST_GAMES.has(game)) {
                 if (!this.pieces.has(i)) this.ghost(i);
+            } else if (game === 'Backgammon') {
+                this.dot(i, COLOURS.valid, 0.42, 0.85, true);
             } else if (game === 'Battleship' && !state.ghost?.length) {
                 this.ring(i, COLOURS.target, 0.6, 0.04, true);
                 this.dot(i, COLOURS.target, 0.12);
@@ -834,6 +902,42 @@ class BoardRenderer {
                 }
             }
             for (const i of state.clickable) if (has(i) && !this.pieces.has(i)) this.dot(i, COLOURS.valid, 0.2, 0.5);
+        }
+
+        // Backgammon: ghost dice invite a roll; numbers on stacks taller than five.
+        if (game === 'Backgammon') {
+            if (state.selected == null) {
+                for (const i of state.clickable) if (i !== 28 && has(i)) this.ring(i, COLOURS.valid, 0.8, 0.03, false, 0.5);
+            }
+            if (state.clickable.includes(28)) {
+                const ghost = this.factory.create(game, 'Hit', state.currentPlayer, '5,2');
+                if (ghost) {
+                    ghost.position.copyFrom(this.cellPos(28));
+                    ghost.getChildMeshes().forEach(m => { m.visibility = 0.55; m.isPickable = false; });
+                    ghost.parent = this.markerRoot;
+                    this.markers.push({ mesh: ghost, pulse: true });
+                }
+                this.ring(28, COLOURS.submit, 2.2, 0.05, true, 0.8);
+            }
+            for (let i = 0; i < 28; i++) {
+                const n = state.counts[i] ?? 0;
+                if (n <= 5 || !this.pieces.has(i)) continue;
+                const c = backgammonCell(i);
+                const label = B.MeshBuilder.CreateGround('stack-count', { width: 0.5, height: 0.3 }, this.scene);
+                label.position.set(c.x, 0.5, c.z + (c.kind === 'pt' ? c.dir * 0.45 : 0));
+                label.material = this.mats.canvas(`count-${n}`, 128, 80, ctx => {
+                    ctx.clearRect(0, 0, 128, 80);
+                    ctx.fillStyle = 'rgba(30, 14, 4, 0.7)';
+                    ctx.beginPath(); ctx.roundRect(4, 4, 120, 72, 30); ctx.fill();
+                    ctx.fillStyle = '#ffe7c2';
+                    ctx.font = '700 52px "Segoe UI", system-ui, sans-serif';
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText(String(n), 64, 44);
+                }, { alpha: true, emissive: 0.6 });
+                label.isPickable = false;
+                label.parent = this.markerRoot;
+                this.markers.push({ mesh: label, pulse: false });
+            }
         }
 
         // Mancala: ring the pits you may sow from, and label every pit with its seed count.
@@ -1188,6 +1292,15 @@ function variantFor(state, i, piece) {
         case 'Battleship': return shipVariant(state.pieces, state.owners, state.size, i);
         case 'Mancala': return `${state.counts[i]}${i === 6 || i === 13 ? 's' : ''}`;
         case 'DotsAndBoxes': return piece === 'Mark' ? (Math.floor(i / state.size) % 2 === 0 ? 'h' : 'v') : '';
+        case 'Backgammon': {
+            if (i === 28) { // remaining dice, stored as base-7 digits
+                const dice = [];
+                for (let n = state.counts[28] ?? 0; n > 0; n = Math.floor(n / 7)) dice.push(n % 7);
+                return dice.sort().join(',');
+            }
+            const c = backgammonCell(i);
+            return c ? `${state.counts[i] ?? 0}|${c.dir}|${c.kind}` : '';
+        }
         default: return '';
     }
 }

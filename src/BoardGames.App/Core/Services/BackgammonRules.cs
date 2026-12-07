@@ -1,0 +1,400 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using BoardGames.App.Core.Interfaces;
+using BoardGames.App.Core.Models;
+
+namespace BoardGames.App.Core.Services;
+
+/// <summary>
+/// Backgammon (single game, no doubling cube). X moves from point 24 down to 1 and bears off from
+/// its home board (1–6); O moves from 1 up to 24 and bears off from 19–24. X rolls first.
+///
+/// Board cells (6×6 board, counts in <see cref="Board.GetCount"/>):
+/// <code>
+///   0–23  points 1–24 (owner = colour, count = checkers)
+///   24/25 the bar for X / O        26/27 borne off for X / O
+///   28    dice in hand: owner = player using them, count = remaining dice as base-7 digits
+///   29    whose turn it is to roll (owner)
+/// </code>
+/// Rolling is a move whose dice are chosen by the roller and recorded in the history
+/// (<c>from = <see cref="RollFrom"/> + 10·d1 + d2</c>, <c>to = <see cref="DiceCell"/></c>), so replays,
+/// undo and online games reproduce the same rolls. Each checker move then uses one die; while dice
+/// remain, the opponent has no legal move, so the engine keeps the turn with the mover.
+/// </summary>
+public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescriber
+{
+    public GameType Type => GameType.Backgammon;
+
+    public const int BoardDimension = 6;
+    public const int XBar = 24, OBar = 25, XOff = 26, OOff = 27, DiceCell = 28, RollerCell = 29;
+    public const int RollFrom = 210_000;
+    public const int Checkers = 15;
+
+    private readonly Random _random;
+
+    public BackgammonRules() : this(new Random()) { }
+
+    public BackgammonRules(Random random) => _random = random;
+
+    private static Player Opponent(Player p) => p == Player.X ? Player.O : Player.X;
+    private static bool IsValidBoard(Board board) => board.Size == BoardDimension && board.Depth == 1;
+    public static int BarOf(Player p) => p == Player.X ? XBar : OBar;
+    public static int OffOf(Player p) => p == Player.X ? XOff : OOff;
+
+    // ── Plain position used for move generation and search ───────────
+
+    /// <summary>Points as signed counts (X positive, O negative), plus bar and borne-off counts.</summary>
+    private sealed class Pos
+    {
+        public readonly int[] Pt = new int[24];
+        public int BarX, BarO, OffX, OffO;
+
+        public Pos Clone()
+        {
+            var c = new Pos { BarX = BarX, BarO = BarO, OffX = OffX, OffO = OffO };
+            Array.Copy(Pt, c.Pt, 24);
+            return c;
+        }
+
+        public string Key => string.Join(',', Pt) + $"|{BarX},{BarO},{OffX},{OffO}";
+    }
+
+    private static Pos Read(Board board)
+    {
+        var p = new Pos();
+        for (int i = 0; i < 24; i++)
+            p.Pt[i] = board[i] == Player.X ? board.GetCount(i) : board[i] == Player.O ? -board.GetCount(i) : 0;
+        p.BarX = board.GetCount(XBar); p.BarO = board.GetCount(OBar);
+        p.OffX = board.GetCount(XOff); p.OffO = board.GetCount(OOff);
+        return p;
+    }
+
+    private static void SetCell(Board board, int cell, Player owner, int n)
+    {
+        if (n <= 0) { board.UndoMove(cell); return; }
+        board.MakeMove(cell, owner, PieceType.Pawn);
+        board.SetCount(cell, n);
+    }
+
+    private static void Write(Board board, Pos p)
+    {
+        for (int i = 0; i < 24; i++)
+            SetCell(board, i, p.Pt[i] > 0 ? Player.X : Player.O, Math.Abs(p.Pt[i]));
+        SetCell(board, XBar, Player.X, p.BarX); SetCell(board, OBar, Player.O, p.BarO);
+        SetCell(board, XOff, Player.X, p.OffX); SetCell(board, OOff, Player.O, p.OffO);
+    }
+
+    // ── Dice state ──────────────────────────────────────────────────
+
+    public static (Player Owner, List<int> Dice) DiceInHand(Board board)
+    {
+        var dice = new List<int>();
+        for (int n = board.GetCount(DiceCell); n > 0; n /= 7) dice.Add(n % 7);
+        return (board[DiceCell], dice);
+    }
+
+    private static void SetDice(Board board, Player owner, IEnumerable<int> dice)
+    {
+        int code = 0;
+        foreach (var d in dice.OrderBy(d => d)) code = code * 7 + d;
+        if (code == 0) { board.UndoMove(DiceCell); return; }
+        board.MakeMove(DiceCell, owner, PieceType.Hit);
+        board.SetCount(DiceCell, code);
+    }
+
+    public static Player Roller(Board board) => board[RollerCell];
+
+    // ── Single steps ────────────────────────────────────────────────
+
+    /// <summary>A checker move: from a point (0–23) or the bar, to a point or off, using one die.</summary>
+    private readonly record struct Step(int From, int To, int Die);
+
+    private static bool AllHome(Pos s, Player p)
+    {
+        if (p == Player.X) return s.BarX == 0 && Enumerable.Range(6, 18).All(i => s.Pt[i] <= 0);
+        return s.BarO == 0 && Enumerable.Range(0, 18).All(i => s.Pt[i] >= 0);
+    }
+
+    private static IEnumerable<Step> Steps(Pos s, Player p, int die)
+    {
+        int sign = p == Player.X ? 1 : -1;
+        bool Mine(int i) => s.Pt[i] * sign > 0;
+        bool Open(int i) => s.Pt[i] * sign >= -1; // empty, ours, or a single enemy checker (a blot)
+
+        int bar = p == Player.X ? s.BarX : s.BarO;
+        if (bar > 0)
+        {
+            int entry = p == Player.X ? 24 - die : die - 1;
+            if (Open(entry)) yield return new Step(BarOf(p), entry, die);
+            yield break; // nothing else may move while a checker is on the bar
+        }
+
+        bool home = AllHome(s, p);
+        for (int i = 0; i < 24; i++)
+        {
+            if (!Mine(i)) continue;
+            int to = p == Player.X ? i - die : i + die;
+            if (to >= 0 && to < 24)
+            {
+                if (Open(to)) yield return new Step(i, to, die);
+                continue;
+            }
+            if (!home) continue;
+            bool exact = p == Player.X ? to == -1 : to == 24;
+            // A larger die may bear off only the furthest checker from home.
+            bool furthest = p == Player.X
+                ? Enumerable.Range(i + 1, 5 - i < 0 ? 0 : 5 - i).All(k => s.Pt[k] <= 0)
+                : Enumerable.Range(18, Math.Max(0, i - 18)).All(k => s.Pt[k] >= 0);
+            if (exact || furthest) yield return new Step(i, OffOf(p), die);
+        }
+    }
+
+    private static void Apply(Pos s, Player p, Step st)
+    {
+        int sign = p == Player.X ? 1 : -1;
+        if (st.From == BarOf(p)) { if (p == Player.X) s.BarX--; else s.BarO--; }
+        else s.Pt[st.From] -= sign;
+
+        if (st.To == OffOf(p)) { if (p == Player.X) s.OffX++; else s.OffO++; return; }
+        if (s.Pt[st.To] * sign == -1) // hit a blot
+        {
+            s.Pt[st.To] = 0;
+            if (p == Player.X) s.BarO++; else s.BarX++;
+        }
+        s.Pt[st.To] += sign;
+    }
+
+    // ── Whole-turn sequences ────────────────────────────────────────
+
+    private sealed record Sequence(List<Step> Steps, Pos Result);
+
+    /// <summary>
+    /// Every way to play the dice that uses as many as possible (and the larger die when only one
+    /// can be used), de-duplicated by resulting position.
+    /// </summary>
+    private static List<Sequence> Sequences(Pos start, Player p, List<int> dice)
+    {
+        var results = new Dictionary<string, Sequence>();
+        var seen = new HashSet<string>();
+        int best = 0;
+
+        void Walk(Pos s, List<int> left, List<Step> path)
+        {
+            // Different orders often reach the same position: explore each (position, dice left, first step) once.
+            string first = path.Count > 0 ? $"{path[0].From}>{path[0].To}" : "";
+            if (!seen.Add($"{s.Key}|{string.Join(',', left.Order())}|{first}")) return;
+            bool any = false;
+            foreach (var die in left.Distinct())
+            {
+                foreach (var st in Steps(s, p, die))
+                {
+                    any = true;
+                    var next = s.Clone();
+                    Apply(next, p, st);
+                    var rest = new List<int>(left);
+                    rest.Remove(die);
+                    Walk(next, rest, [.. path, st]);
+                }
+            }
+            if (any) return;
+            if (path.Count < best) return;
+            if (path.Count > best) { best = path.Count; results.Clear(); }
+            results.TryAdd($"{s.Key}#{first}", new Sequence(path, s));
+        }
+
+        Walk(start, dice, []);
+
+        var list = results.Values.ToList();
+        // Only one die playable from two different dice: the larger must be used if it can be.
+        if (best == 1 && dice.Count == 2 && dice[0] != dice[1])
+        {
+            int larger = dice.Max();
+            if (list.Any(q => q.Steps[0].Die == larger)) list = list.Where(q => q.Steps[0].Die == larger).ToList();
+        }
+        return list;
+    }
+
+    private string? _cacheKey;
+    private List<Sequence> _cache = [];
+
+    private List<Sequence> LegalSequences(Board board, Player p)
+    {
+        var (owner, dice) = DiceInHand(board);
+        if (owner != p || dice.Count == 0) return [];
+        var pos = Read(board);
+        string key = $"{p}|{string.Join(',', dice)}|{pos.Key}";
+        if (key == _cacheKey) return _cache;
+        _cache = Sequences(pos, p, dice); // doubles are stored as four dice, so this is exactly what's left
+        _cacheKey = key;
+        return _cache;
+    }
+
+    private List<Step> LegalFirstSteps(Board board, Player p) =>
+        LegalSequences(board, p).Where(q => q.Steps.Count > 0).Select(q => q.Steps[0]).Distinct().ToList();
+
+    // ── IGameRules ──────────────────────────────────────────────────
+
+    public void InitializeBoard(Board board)
+    {
+        if (!IsValidBoard(board)) return;
+        var p = new Pos();
+        p.Pt[23] = 2; p.Pt[12] = 5; p.Pt[7] = 3; p.Pt[5] = 5;      // X: 24, 13, 8, 6
+        p.Pt[0] = -2; p.Pt[11] = -5; p.Pt[16] = -3; p.Pt[18] = -5; // O: 1, 12, 17, 19
+        Write(board, p);
+        board.MakeMove(RollerCell, Player.X, PieceType.Hit);
+    }
+
+    public GameResult CheckResult(Board board, Player playerToMove = Player.None)
+    {
+        if (!IsValidBoard(board)) return GameResult.InProgress;
+        if (board.GetCount(XOff) >= Checkers) return GameResult.XWins;
+        if (board.GetCount(OOff) >= Checkers) return GameResult.OWins;
+        return GameResult.InProgress;
+    }
+
+    private bool MustRoll(Board board, Player p) =>
+        DiceInHand(board).Dice.Count == 0 && Roller(board) == p && CheckResult(board) == GameResult.InProgress;
+
+    public IReadOnlyList<int> GetAvailableMoves(Board board, Player player)
+    {
+        if (!IsValidBoard(board) || player == Player.None) return [];
+        if (MustRoll(board, player)) return [-1];
+        return LegalFirstSteps(board, player).Select(s => s.From).Distinct().ToList();
+    }
+
+    public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
+    {
+        if (!IsValidBoard(board) || player == Player.None) return [];
+        if (MustRoll(board, player)) return from == -1 || IsRoll(from) ? [DiceCell] : [];
+        return LegalFirstSteps(board, player).Where(s => s.From == from).Select(s => s.To).Distinct().ToList();
+    }
+
+    public static bool IsRoll(int from) => from >= RollFrom && from < RollFrom + 100;
+
+    public void ExecuteMove(Board board, int from, int to, Player player)
+    {
+        if (IsRoll(from))
+        {
+            if (!MustRoll(board, player)) throw new InvalidOperationException("It isn't this player's roll.");
+            int d1 = (from - RollFrom) / 10, d2 = (from - RollFrom) % 10;
+            if (d1 is < 1 or > 6 || d2 is < 1 or > 6) throw new ArgumentOutOfRangeException(nameof(from), "Dice must be 1–6.");
+            SetDice(board, player, d1 == d2 ? [d1, d1, d1, d1] : [d1, d2]);
+            board.UndoMove(RollerCell);
+            EndTurnIfStuck(board, player);
+            return;
+        }
+        if (from == -1) throw new ArgumentException("Roll the dice with an encoded roll move.");
+
+        // Use the smallest die that makes this a legal first step (keeps the best sequences available).
+        var step = LegalFirstSteps(board, player).Where(s => s.From == from && s.To == to).OrderBy(s => s.Die).FirstOrDefault();
+        if (step == default) throw new ArgumentOutOfRangeException(nameof(to), "Not a legal Backgammon move with these dice.");
+
+        var pos = Read(board);
+        Apply(pos, player, step);
+        Write(board, pos);
+        var dice = DiceInHand(board).Dice;
+        dice.Remove(step.Die);
+        SetDice(board, player, dice);
+        EndTurnIfStuck(board, player);
+    }
+
+    /// <summary>Dice used up, or none of them playable: the turn passes and the opponent rolls next.</summary>
+    private void EndTurnIfStuck(Board board, Player player)
+    {
+        if (CheckResult(board) != GameResult.InProgress) { SetDice(board, player, []); return; }
+        if (DiceInHand(board).Dice.Count == 0 || LegalFirstSteps(board, player).Count == 0)
+        {
+            SetDice(board, player, []);
+            board.MakeMove(RollerCell, Opponent(player), PieceType.Hit);
+        }
+    }
+
+    public int[]? GetWinningLine(Board board) => null;
+    public int GetPointers(int index) => 0;
+
+    // ── Computer play ───────────────────────────────────────────────
+
+    public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
+    {
+        if (!IsValidBoard(board)) return null;
+        if (MustRoll(board, player))
+            return (RollFrom + _random.Next(1, 7) * 10 + _random.Next(1, 7) + 1) * 10000 + DiceCell;
+
+        var sequences = LegalSequences(board, player).Where(q => q.Steps.Count > 0).ToList();
+        if (sequences.Count == 0) return null;
+
+        Sequence pick = difficulty == Difficulty.Easy
+            ? sequences[_random.Next(sequences.Count)]
+            : sequences.OrderByDescending(q => Evaluate(q.Result, player, difficulty == Difficulty.Hard) + _random.NextDouble()).First();
+        var first = pick.Steps[0];
+        return (first.From + 1) * 10000 + first.To;
+    }
+
+    private static int Pips(Pos s, Player p)
+    {
+        int pips = 0;
+        for (int i = 0; i < 24; i++)
+        {
+            if (p == Player.X && s.Pt[i] > 0) pips += s.Pt[i] * (i + 1);
+            if (p == Player.O && s.Pt[i] < 0) pips += -s.Pt[i] * (24 - i);
+        }
+        return pips + 25 * (p == Player.X ? s.BarX : s.BarO);
+    }
+
+    /// <summary>
+    /// Higher is better for <paramref name="me"/>: race lead, few exposed blots, made points
+    /// (especially at home), opponents on the bar and, for Hard, primes (walls of points).
+    /// </summary>
+    private static double Evaluate(Pos s, Player me, bool hard)
+    {
+        var them = Opponent(me);
+        int sign = me == Player.X ? 1 : -1;
+        double score = Pips(s, them) - Pips(s, me);
+        score += 6 * ((me == Player.X ? s.OffX : s.OffO) - (me == Player.X ? s.OffO : s.OffX));
+        score += 8 * (me == Player.X ? s.BarO : s.BarX);
+
+        bool contact = !(AllHome(s, me) && AllHome(s, them)) && Pips(s, me) + Pips(s, them) > 0;
+        int run = 0;
+        for (int i = 0; i < 24; i++)
+        {
+            int mine = s.Pt[i] * sign;
+            bool homeBoard = me == Player.X ? i < 6 : i >= 18;
+            if (mine >= 2)
+            {
+                score += homeBoard ? 4 : 2;
+                run++;
+                if (hard && run >= 3) score += run * 2; // primes trap the opponent's back checkers
+            }
+            else run = 0;
+
+            if (mine == 1 && contact)
+            {
+                // A blot is exposed if an enemy checker (or one on the bar) could reach it.
+                bool exposed = Enumerable.Range(1, 11).Any(dist =>
+                {
+                    int from = me == Player.X ? i - dist : i + dist; // O hits X from below, X hits O from above
+                    return from >= 0 && from < 24 && s.Pt[from] * sign < 0;
+                }) || (me == Player.X ? s.BarO : s.BarX) > 0;
+                if (exposed) score -= homeBoard ? 9 : 6;
+            }
+        }
+        return score;
+    }
+
+    public int HeuristicEvaluate(Board board, Player maximizer) => (int)Evaluate(Read(board), maximizer, false);
+
+    public string? DescribePhase(Board board, Player toMove)
+    {
+        if (!IsValidBoard(board) || toMove == Player.None || CheckResult(board) != GameResult.InProgress) return null;
+        if (MustRoll(board, toMove)) return "Roll the dice to start your turn.";
+        var (owner, dice) = DiceInHand(board);
+        if (owner != toMove || dice.Count == 0) return null;
+        string left = string.Join(" · ", dice);
+        if (Read(board) is var pos && (toMove == Player.X ? pos.BarX : pos.BarO) > 0)
+            return $"Dice left: {left}. Enter your checker from the bar first.";
+        if (AllHome(Read(board), toMove))
+            return $"Dice left: {left}. All your checkers are home: bear off by moving to your tray.";
+        return $"Dice left: {left}. Pick a checker, then where to move it.";
+    }
+}

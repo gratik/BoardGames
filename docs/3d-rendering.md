@@ -70,6 +70,7 @@ Each game has a themed background behind the board, drawn once per game switch b
 | Hnefatafl | Viking longhall with painted shields and a hearth fire |
 | Go | Zen garden with a temple, maple and raked sand; falling petals |
 | Chinese Checkers | Lantern-lit courtyard at night with a moon gate |
+| Backgammon | Mediterranean terrace overlooking the sea |
 
 The picture is a screen-space `Layer`, cover-fitted through the texture's UV scale and offset (not `Layer.scale`, which shrinks the quad). It shifts slightly as you orbit for a bit of parallax. To add one, write a panorama painter and an `ENVIRONMENTS` entry (floor pattern, horizon, light tint).
 

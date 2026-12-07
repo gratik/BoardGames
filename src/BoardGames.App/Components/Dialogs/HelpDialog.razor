@@ -65,6 +65,9 @@
                             <li class="@(SelectedGame == GameType.ChineseCheckers ? "active" : "")" @onclick="() => SelectGame(GameType.ChineseCheckers)">
                                 <span>Chinese Checkers</span>
                             </li>
+                            <li class="@(SelectedGame == GameType.Backgammon ? "active" : "")" @onclick="() => SelectGame(GameType.Backgammon)">
+                                <span>Backgammon</span>
+                            </li>
                             <!--HELP-LIST-->
                         </ul>
                     </aside>
@@ -504,6 +507,35 @@
                                 <ul>
                                     <li>Be first to fill the opposite point. If every goal hole is filled and at least one marble is yours, you win, so leaving marbles at home can't block you forever.</li>
                                     <li>400 moves without a winner is a draw.</li>
+                                </ul>
+                            </section>
+                        }
+                        else if (SelectedGame == GameType.Backgammon)
+                        {
+                            <section>
+                                <h4>Backgammon</h4>
+                                <p>One of the oldest race games: move all 15 checkers home and bear them off before your opponent.</p>
+
+                                <h5>Direction</h5>
+                                <ul>
+                                    <li><strong>X</strong> moves from point 24 down to point 1 (counter-clockwise from your side) and bears off from points 1–6.</li>
+                                    <li><strong>O</strong> moves the opposite way and bears off from points 19–24.</li>
+                                </ul>
+
+                                <h5>Your turn</h5>
+                                <ul>
+                                    <li>Press <strong>Roll dice</strong> (or click the dice). Move one checker per die. Doubles give four moves.</li>
+                                    <li>You may land on an empty point, your own point, or a point with a single enemy checker (a <strong>blot</strong>). Hitting a blot sends it to the bar.</li>
+                                    <li>Points with two or more enemy checkers are blocked.</li>
+                                    <li>Checkers on the bar must re-enter in the opponent's home board before anything else moves.</li>
+                                    <li>You must use both dice if you can. If only one can be used, use the larger.</li>
+                                </ul>
+
+                                <h5>Bearing off</h5>
+                                <ul>
+                                    <li>Once all 15 of your checkers are in your home board, move them to your tray beside the board.</li>
+                                    <li>A die higher than needed may bear off your checker furthest from home.</li>
+                                    <li>First to bear off all 15 checkers wins.</li>
                                 </ul>
                             </section>
                         }

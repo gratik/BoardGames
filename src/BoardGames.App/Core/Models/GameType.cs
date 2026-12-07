@@ -19,5 +19,6 @@ public enum GameType
     DotsAndBoxes,
     Hnefatafl,
     Go,
-    ChineseCheckers
+    ChineseCheckers,
+    Backgammon
 }

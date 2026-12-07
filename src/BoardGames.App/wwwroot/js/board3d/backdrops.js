@@ -507,6 +507,24 @@ function paintLanternCourtyard(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#5a5048'], [1, '#2a241f']]);
 }
 
+function paintTerrace(ctx) {
+    const r = rng(89);
+    vgrad(ctx, 0, HORIZON, [[0, '#4f9ed8'], [0.75, '#a9d4ef'], [1, '#e2f1f8']]);
+    for (let i = 0; i < 14; i++) blob(ctx, r() * PANO_W, 80 + r() * 160, 90 + r() * 120, 18 + r() * 14, 'rgba(255,255,255,0.5)');
+    // Sea and a distant island
+    vgrad(ctx, HORIZON - 150, HORIZON - 70, [[0, '#2f7fbf'], [1, '#3d93cf']]);
+    blob(ctx, 1450, HORIZON - 150, 260, 40, '#8aa37a');
+    // Whitewashed wall with blue doors and a bougainvillea
+    ctx.fillStyle = '#f4f1ea'; ctx.fillRect(0, HORIZON - 70, PANO_W, 70);
+    ctx.fillStyle = '#e8e3d8'; ctx.fillRect(0, HORIZON - 74, PANO_W, 6);
+    for (let x = 200; x < PANO_W; x += 520) {
+        ctx.fillStyle = '#1f5fa6'; ctx.fillRect(x, HORIZON - 64, 70, 64);
+        ctx.beginPath(); ctx.arc(x + 35, HORIZON - 64, 35, Math.PI, 0); ctx.fill();
+    }
+    for (let i = 0; i < 160; i++) blob(ctx, 520 + r() * 340, HORIZON - 80 - r() * 120, 10, 8, r() > 0.3 ? '#d6337f' : '#3f7a3a');
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#d9c7a8'], [1, '#a68c66']]);
+}
+
 // ── Floor painters (tiled) ───────────────────────────────────────────
 
 const FLOORS = {
@@ -625,6 +643,7 @@ const ENVIRONMENTS = {
     Hnefatafl: { pano: paintLonghall, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 300, fog: '#1c1008', sun: '#ffc98f', hemi: '#ffd9b0', ground: '#1c1008', extras: 'fire' },
     Go: { pano: paintZenGarden, floor: 'rakedSand', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#e3ddd0', sun: '#fff6e8', hemi: '#f2f2ee', ground: '#a79f8a', extras: 'petals' },
     ChineseCheckers: { pano: paintLanternCourtyard, floor: 'flagstone', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#2a2a40', sun: '#ffe2c8', hemi: '#d8d6f0', ground: '#2a241f' },
+    Backgammon: { pano: paintTerrace, floor: 'flagstone', nearTiles: 1.6, horizon: 0.42, panoX: 200, fog: '#e3edf2', sun: '#fff6e6', hemi: '#eef6fb', ground: '#a68c66' },
     Mancala: { pano: paintSavanna, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#c47a45', sun: '#ffd9a8', hemi: '#ffe1c4', ground: '#5a2a18' },
     CodeBreaker: { pano: paintSpyHQ, floor: 'diamondPlate', nearTiles: 3, horizon: 0.38, panoX: 0, fog: '#061016', sun: '#d8fff4', hemi: '#bff5e6', ground: '#08141a', extras: 'data' },
 };

@@ -78,7 +78,7 @@
                        ReplayToMove="ViewModel.ReplayToMove"
                        PlayerSide="ViewModel.ViewerSide"
                        InputLocked="ViewModel.InputLocked" />
-            @if (ViewModel.PhaseHint is not null || ViewModel.CanPass)
+            @if (ViewModel.PhaseHint is not null || ViewModel.CanPass || ViewModel.CanRoll)
             {
                 <div class="phase-hint" role="status" aria-live="polite">
                     <span>@ViewModel.PhaseHint</span>
@@ -89,6 +89,10 @@
                     @if (ViewModel.CanPass)
                     {
                         <button class="btn btn-sm btn-outline" @onclick="ViewModel.PassAsync">Pass</button>
+                    }
+                    @if (ViewModel.CanRoll)
+                    {
+                        <button class="btn btn-sm btn-primary" @onclick="ViewModel.RollDiceAsync">🎲 Roll dice</button>
                     }
                 </div>
             }

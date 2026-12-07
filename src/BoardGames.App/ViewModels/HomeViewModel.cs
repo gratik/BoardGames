@@ -308,6 +308,13 @@ public sealed class HomeViewModel : IDisposable
 
         var availableMoves = _engine.GetAvailableMoves();
 
+        // Backgammon: clicking the dice rolls them (the roll must be recorded with its numbers).
+        if (_engine.GameType == GameType.Backgammon && index == BackgammonRules.DiceCell)
+        {
+            await RollDiceAsync();
+            return;
+        }
+
         // Tic-Tac-Toe or other placement games (from == -1)
         if (availableMoves.Contains(-1))
         {
@@ -450,6 +457,21 @@ public sealed class HomeViewModel : IDisposable
         && _engine.GameType == GameType.Battleship
         && _engine.GetValidDestinations(BattleshipRules.RandomFleetBase).Count > 0;
 
+    /// <summary>True when the human should roll the dice (Backgammon).</summary>
+    public bool CanRoll =>
+        Mode != GameMode.CvC && !IsAiTurn && !InputLocked && _engine.Result == GameResult.InProgress
+        && _engine.GameType == GameType.Backgammon
+        && _engine.GetValidDestinations(BackgammonRules.RollFrom + 11).Count > 0;
+
+    /// <summary>Rolls two dice here and records them as the move, so replays and online games see the same roll.</summary>
+    public async Task RollDiceAsync()
+    {
+        if (!CanRoll) return;
+        int d1 = Random.Shared.Next(1, 7), d2 = Random.Shared.Next(1, 7);
+        await PlayMoveAsync(BackgammonRules.RollFrom + d1 * 10 + d2, BackgammonRules.DiceCell);
+        await _js.InvokeVoidAsync("tttSound.play", "move");
+    }
+
     /// <summary>True when the human may pass (Go).</summary>
     public bool CanPass =>
         Mode != GameMode.CvC && !IsAiTurn && !InputLocked && _engine.Result == GameResult.InProgress
@@ -548,6 +570,11 @@ public sealed class HomeViewModel : IDisposable
         else if (type == GameType.ChineseCheckers)
         {
             BoardSize = ChineseCheckersRules.GridSize;
+            Is3D = false;
+        }
+        else if (type == GameType.Backgammon)
+        {
+            BoardSize = BackgammonRules.BoardDimension;
             Is3D = false;
         }
         else if (type == GameType.Mancala)

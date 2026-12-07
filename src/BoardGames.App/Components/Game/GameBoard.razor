@@ -145,7 +145,7 @@
     private string CanvasShapeClass => Engine.Board.Depth > 1 && !IsPerspective
         ? "shape-wide"
         : Engine.GameType == GameType.CodeBreaker ? "shape-tall"
-        : Engine.GameType is GameType.Mancala or GameType.Hex ? "shape-wide" : "shape-square";
+        : Engine.GameType is GameType.Mancala or GameType.Hex or GameType.Backgammon ? "shape-wide" : "shape-square";
 
     private string BoardGridStyle => $"grid-template-columns: repeat({Engine.Board.Size}, 1fr);";
 

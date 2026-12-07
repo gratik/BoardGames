@@ -129,7 +129,7 @@ public sealed record BoardSceneState
             Owners = owners,
             Pieces = pieces,
             Pointers = pointers,
-            Counts = engine.GameType is GameType.Mancala or GameType.NineMensMorris
+            Counts = engine.GameType is GameType.Mancala or GameType.NineMensMorris or GameType.Backgammon
                 ? Enumerable.Range(0, count).Select(board.GetCount).ToArray()
                 : [],
             Clickable = [.. clickable],

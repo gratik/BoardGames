@@ -31,6 +31,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Hex': return buildHex(B, scene, mats, state);
         case 'DotsAndBoxes': return buildDots(B, scene, mats, state);
         case 'ChineseCheckers': return buildStar(B, scene, mats, state);
+        case 'Backgammon': return buildBackgammon(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -810,5 +811,80 @@ function buildStar(B, scene, mats, state) {
         cells.set(i, { pos, pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.012 };
+}
+
+// ── Backgammon: wooden case with felt, points, bar and tray ───────────
+
+/** World layout for a Backgammon cell: where its stack starts and which way it grows (+z/−z). */
+export function backgammonCell(i) {
+    if (i < 24) {
+        const point = i + 1;
+        const bottom = point <= 12;
+        const k = bottom ? 12 - point : point - 13;            // column, left → right
+        const x = (k - 5.5) * 1.0 + (k >= 6 ? 0.7 : -0.7);
+        return { x, z: bottom ? -4.55 : 4.55, dir: bottom ? 1 : -1, kind: 'pt' };
+    }
+    switch (i) {
+        case 24: return { x: 0, z: -1.0, dir: -1, kind: 'bar' };   // X's checkers on the bar
+        case 25: return { x: 0, z: 1.0, dir: 1, kind: 'bar' };     // O's
+        case 26: return { x: 8.0, z: -3.6, dir: 1, kind: 'off' };  // X's tray (near side)
+        case 27: return { x: 8.0, z: 3.6, dir: -1, kind: 'off' };  // O's tray
+        case 28: return { x: 3.5, z: 0, dir: 0, kind: 'dice' };
+        default: return null;
+    }
+}
+
+function buildBackgammon(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 15.2, D = 10.4;
+
+    const frame = mats.wood('bg-frame', '#5a3317', '#2a1608', 151, 0.45);
+    const caseBox = B.MeshBuilder.CreateBox('bg-case', { width: W + 2.4, height: 0.4, depth: D }, scene);
+    caseBox.position.set(0.9, -0.22, 0);
+    caseBox.material = frame; caseBox.receiveShadows = true; caseBox.isPickable = false; caseBox.parent = root;
+
+    const res = 64;
+    const felt = B.MeshBuilder.CreateGround('bg-felt', { width: W - 1.2, height: D - 0.6 }, scene);
+    felt.position.y = -0.01;
+    felt.material = mats.canvas('bg-felt', Math.round((W - 1.2) * res), Math.round((D - 0.6) * res), (ctx, w, h) => {
+        drawNoise(ctx, Math.max(w, h), '#1f5a4a', '#0b2a22', 157, 30000, 0.25);
+        const toX = x => (x + (W - 1.2) / 2) * res, toY = z => ((D - 0.6) / 2 - z) * res;
+        for (let i = 0; i < 24; i++) {
+            const c = backgammonCell(i);
+            const tip = c.z + c.dir * 4.2;
+            ctx.fillStyle = i % 2 === 0 ? '#e8d9b5' : '#a3322a';
+            ctx.beginPath();
+            ctx.moveTo(toX(c.x - 0.46), toY(c.z)); ctx.lineTo(toX(c.x + 0.46), toY(c.z)); ctx.lineTo(toX(c.x), toY(tip));
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 2; ctx.stroke();
+        }
+    }, { gloss: 0.1 });
+    felt.receiveShadows = true; felt.isPickable = false; felt.parent = root;
+
+    const bar = B.MeshBuilder.CreateBox('bg-bar', { width: 1.2, height: 0.3, depth: D }, scene);
+    bar.position.set(0, -0.05, 0);
+    bar.material = frame; bar.receiveShadows = true; bar.isPickable = false; bar.parent = root;
+    const tray = B.MeshBuilder.CreateBox('bg-tray', { width: 1.4, height: 0.12, depth: D - 0.8 }, scene);
+    tray.position.set(8.0, -0.04, 0);
+    tray.material = mats.wood('bg-tray', '#3d2210', '#1a0d04', 163, 0.3);
+    tray.receiveShadows = true; tray.isPickable = false; tray.parent = root;
+
+    for (let i = 0; i <= 28; i++) {
+        const c = backgammonCell(i);
+        if (!c) continue;
+        const pos = new B.Vector3(c.x, 0, c.z);
+        let size = [1.0, 4.4], centre = pos.add(new B.Vector3(0, 0, c.dir * 2.2));
+        if (c.kind === 'bar') { size = [1.2, 3.2]; centre = pos.add(new B.Vector3(0, 0, c.dir * 1.4)); }
+        if (c.kind === 'off') { size = [1.4, 4.2]; centre = new B.Vector3(c.x, 0, c.z * 0.6); }
+        if (c.kind === 'dice') { size = [2.6, 1.6]; centre = pos; }
+        const pick = B.MeshBuilder.CreateBox(`pick-${i}`, { width: size[0], height: 0.4, depth: size[1] }, scene);
+        pick.position.copyFrom(centre);
+        pick.isVisible = false;
+        pick.metadata = { cell: i };
+        pick.parent = root;
+        cells.set(i, { pos, pick, marker: centre.add(new B.Vector3(0, 0.02, 0)) });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.78 }, markerLift: 0.012 };
 }
 

@@ -81,6 +81,7 @@ export class PieceFactory {
             case 'NineMensMorris': return this.morrisMan(owner);
             case 'Hnefatafl': return this.taflPiece(piece, owner);
             case 'ChineseCheckers': return this.marble(owner);
+            case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
             case 'DotsAndBoxes': return piece === 'Pawn' ? this.claimedBox(owner) : this.pencilLine(owner, variant);
             default: return this.fallback(owner);
         }
@@ -571,6 +572,65 @@ export class PieceFactory {
         head.scaling.y = 0.72;
         head.position.y = 0.24;
         head.material = mat; head.parent = root;
+        return root;
+    }
+
+    // Backgammon --------------------------------------------------------------
+
+    /** variant = "count|dir|kind": a row of flat checkers along a point, a pile on the bar, or slices in the tray. */
+    checkerStack(owner, variant) {
+        const B = this.B;
+        const [n, dir, kind] = variant.split('|');
+        const count = parseInt(n, 10) || 0;
+        if (!count) return null;
+        const hex = this.ownerHex(owner);
+        const face = this.mats.plastic(hex, { gloss: 0.75 });
+        const rim = this.mats.plastic(mixHex(hex, '#000000', 0.3), { gloss: 0.6 });
+        const root = this.root(`bg-${owner}-${variant}`);
+        for (let i = 0; i < count; i++) {
+            let x = 0, y, z;
+            if (kind === 'off') { y = 0.03 + i * 0.065; z = -parseInt(dir, 10) * 0.05 * (i % 2); }
+            else if (kind === 'bar') { y = 0.08 + i * 0.15; z = 0; }
+            else { const row = i % 5, layer = Math.floor(i / 5); y = 0.08 + layer * 0.15; z = parseInt(dir, 10) * (0.45 + row * 0.86); }
+            const h = kind === 'off' ? 0.06 : 0.14;
+            const disc = B.MeshBuilder.CreateCylinder('checker', { diameter: 0.84, height: h, tessellation: 32 }, this.scene);
+            disc.position.set(x, y, z);
+            disc.material = face; disc.parent = root;
+            if (kind !== 'off') {
+                const ring = B.MeshBuilder.CreateTorus('checker-ring', { diameter: 0.58, thickness: 0.04, tessellation: 28 }, this.scene);
+                ring.position.set(x, y + h / 2, z);
+                ring.material = rim; ring.parent = root;
+            }
+        }
+        return root;
+    }
+
+    /** White dice showing the dice still to play (variant = comma-separated values). */
+    dice(variant) {
+        const B = this.B;
+        const values = variant.split(',').map(Number).filter(v => v >= 1 && v <= 6);
+        if (!values.length) return null;
+        const root = this.root(`dice-${variant}`);
+        const body = this.mats.plastic('#fbfaf6', { gloss: 0.8 });
+        const pip = this.mats.plastic('#1b1b1b', { gloss: 0.4 });
+        const layout = {
+            1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]],
+            4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
+            6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
+        };
+        values.forEach((v, k) => {
+            const x = (k - (values.length - 1) / 2) * 0.95;
+            const cube = B.MeshBuilder.CreateBox('die', { size: 0.66 }, this.scene);
+            cube.position.set(x, 0.33, 0);
+            cube.rotation.y = (k % 2 ? 0.25 : -0.2);
+            cube.material = body; cube.parent = root;
+            for (const [px, pz] of layout[v]) {
+                const dot = B.MeshBuilder.CreateSphere('pip', { diameter: 0.12, segments: 8 }, this.scene);
+                dot.scaling.y = 0.35;
+                dot.position.set(px * 0.18, 0.335, pz * 0.18);
+                dot.material = pip; dot.parent = cube;
+            }
+        });
         return root;
     }
 

@@ -33,4 +33,4 @@ Priority order, highest first. Tick items off as they land.
 | 5 | ~~**Hnefatafl**~~ ✅ done | Asymmetric movement game; reuses the movement-game plumbing. |
 | 6 | ~~**Go (9×9)**~~ ✅ done | Reuses Gomoku's board and stones; captures and scoring are the real work. |
 | 7 | ~~**Chinese Checkers**~~ ✅ done (two players) | Chained hops on the star board. The 3–6 player game needs the engine to support more than two sides; see below. |
-| 8 | **Backgammon** | Dice and racing; biggest rules lift, so it comes last. |
+| 8 | ~~**Backgammon**~~ ✅ done | Dice and racing; biggest rules lift, so it comes last. |
