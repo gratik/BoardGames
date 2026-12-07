@@ -1,5 +1,6 @@
 @page "/"
 @using BoardGames.App.ViewModels
+@using BoardGames.App.Core.Services
 @inject HomeViewModel ViewModel
 @implements IDisposable
 
@@ -62,7 +63,7 @@ else
                         <button class="btn btn-sm btn-primary" @onclick="ViewModel.CreateRoomAsync">Create room</button>
                         <span class="online-or">or</span>
                         <input class="room-input" placeholder="Room code" maxlength="5" @bind="_joinCode" @bind:event="oninput" aria-label="Room code" />
-                        <button class="btn btn-sm btn-outline" @onclick="() => ViewModel.JoinRoom(_joinCode)" disabled="@(string.IsNullOrWhiteSpace(_joinCode))">Join</button>
+                        <button class="btn btn-sm btn-outline" @onclick="() => ViewModel.JoinRoomAsync(_joinCode)" disabled="@(string.IsNullOrWhiteSpace(_joinCode))">Join</button>
                         @if (ViewModel.OnlineError is { } error)
                         {
                             <span class="online-error" role="alert">@error</span>
@@ -70,11 +71,23 @@ else
                     }
                     else
                     {
-                        <span>Room <strong class="room-code">@ViewModel.Room.Code</strong> · you play <strong>@(ViewModel.Seat == Player.X ? "X" : "O")</strong></span>
+                        <span>Room <strong class="room-code">@ViewModel.Room.Code</strong> · @if (ViewModel.IsSpectator) { <text>watching</text> } else { <text>you play </text><strong>@(ViewModel.Seat == Player.X ? "X" : "O")</strong> }</span>
+                        @if (ViewModel.Room.SpectatorCount > 0)
+                        {
+                            <span class="online-spectators" title="People watching">👁 @ViewModel.Room.SpectatorCount</span>
+                        }
                         <span class="online-status">
-                            @(ViewModel.OnlineWaiting ? "Waiting for your friend: share the room code." :
-                              ViewModel.Engine.Result != GameResult.InProgress ? "Game over: New Game starts a rematch." :
+                            @(ViewModel.OpponentAwaySince is not null ? $"Your opponent lost their connection: holding their seat for {ViewModel.OpponentGraceSeconds}s." :
+                              ViewModel.OnlineWaiting ? (ViewModel.IsSpectator ? "Waiting for the players…" : "Waiting for your friend: share the room code.") :
+                              ViewModel.Engine.Result != GameResult.InProgress ? (ViewModel.IsSpectator ? "Game over." : "Game over: New Game starts a rematch.") :
+                              ViewModel.IsSpectator ? $"{(ViewModel.Engine.CurrentPlayer == Player.X ? ViewModel.PlayerXName : ViewModel.PlayerOName)} to move" :
                               ViewModel.InputLocked ? "Opponent's turn…" : "Your turn")
+                        </span>
+                        <span class="online-reactions" role="group" aria-label="Send a reaction">
+                            @foreach (var emoji in OnlineRoom.ReactionEmoji)
+                            {
+                                <button class="reaction-button" title="Send @emoji" aria-label="Send @emoji" @onclick="() => ViewModel.SendReaction(emoji)">@emoji</button>
+                            }
                         </span>
                         <button class="btn btn-sm btn-outline" @onclick="ViewModel.LeaveRoom">Leave</button>
                     }
@@ -90,6 +103,18 @@ else
                              OnHint="ViewModel.ShowPuzzleHint" OnSolution="ViewModel.ShowPuzzleSolution"
                              OnRetry="ViewModel.RetryPuzzleAsync" OnNext="ViewModel.NextPuzzleAsync"
                              OnPick="ViewModel.StartPuzzleAsync" OnExit="ViewModel.ExitPuzzleAsync" />
+            }
+            @if (ViewModel.IsOnline && ViewModel.Reactions is { Count: > 0 } reactions)
+            {
+                <div class="reaction-layer" aria-live="polite">
+                    @foreach (var r in reactions)
+                    {
+                        <div @key="r.Id" class="reaction-bubble @(r.From == Player.O ? "from-o" : r.From == Player.X ? "from-x" : "from-spectator")" style="--lane:@(r.Id % 5)">
+                            <span class="reaction-emoji">@r.Emoji</span>
+                            <span class="reaction-name">@r.Name</span>
+                        </div>
+                    }
+                </div>
             }
             <GameStatus Engine="ViewModel.Engine" IsAiThinking="@ViewModel.IsAiThinking" PlayerXName="@ViewModel.PlayerXName" PlayerOName="@ViewModel.PlayerOName" PlayerXColor="@ViewModel.PlayerXColor" PlayerOColor="@ViewModel.PlayerOColor" TraditionalStones="@ViewModel.Graphics.TraditionalStones" />
             <GameBoard Engine="ViewModel.Engine"

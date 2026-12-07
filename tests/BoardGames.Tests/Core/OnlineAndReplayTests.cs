@@ -9,7 +9,7 @@ namespace BoardGames.Tests.Core;
 
 public class OnlineAndReplayTests
 {
-    private static OnlineRoomService CreateRooms()
+    private static OnlineRoomService CreateRooms(TimeSpan? grace = null)
     {
         var services = new ServiceCollection();
         services.AddSingleton<IAiStrategy, RandomStrategy>();
@@ -22,7 +22,8 @@ public class OnlineAndReplayTests
         services.AddScoped<IGameEngine, GameEngine>();
         services.AddSingleton(Mock.Of<ILogger<GameEngine>>());
         var provider = services.BuildServiceProvider();
-        return new OnlineRoomService(provider.GetRequiredService<IServiceScopeFactory>());
+        var scopes = provider.GetRequiredService<IServiceScopeFactory>();
+        return grace is { } g ? new OnlineRoomService(scopes) { ReconnectGrace = g } : new OnlineRoomService(scopes);
     }
 
     private static readonly BoardConfiguration TicTacToe = new(3, 3);
@@ -42,8 +43,78 @@ public class OnlineAndReplayTests
         Assert.Same(room, rooms.Join(room.Code.ToLowerInvariant(), "guest", "Guest"));
         Assert.Equal(Player.O, room.SeatOf("guest"));
         Assert.True(room.IsFull);
-        Assert.Null(rooms.Join(room.Code, "third", "Late")); // only two seats
+        Assert.Same(room, rooms.Join(room.Code, "third", "Late")); // a full room lets you watch
+        Assert.Equal(Player.None, room.SeatOf("third"));
+        Assert.Equal(1, room.SpectatorCount);
         Assert.Null(rooms.Join("NOPE1", "x", "x"));
+    }
+
+    [Fact]
+    public async Task DroppedPlayer_KeepsTheirSeat_AndCanRejoin()
+    {
+        var rooms = CreateRooms();
+        var room = await rooms.CreateAsync("host", "Host", GameType.TicTacToe, TicTacToe, "tab1");
+        rooms.Join(room.Code, "guest", "Guest", "tab2");
+
+        rooms.Disconnect(room, "host", "tab1");
+        Assert.NotNull(room.AwaySince(Player.X));
+        Assert.True(room.IsFull); // the seat is held
+
+        Assert.Same(room, rooms.Rejoin(room.Code, "host", "tab3"));
+        Assert.Null(room.AwaySince(Player.X));
+
+        rooms.Disconnect(room, "host", "tab1"); // the old tab closing late doesn't count
+        Assert.Null(room.AwaySince(Player.X));
+        Assert.Null(rooms.Rejoin(room.Code, "stranger", "tab9"));
+    }
+
+    [Fact]
+    public async Task DroppedSeat_IsFreedAfterTheGracePeriod()
+    {
+        var rooms = CreateRooms(TimeSpan.FromMilliseconds(50));
+        var room = await rooms.CreateAsync("host", "Host", GameType.TicTacToe, TicTacToe, "tab1");
+        rooms.Join(room.Code, "guest", "Guest", "tab2");
+
+        rooms.Disconnect(room, "guest", "tab2");
+        await Task.Delay(300);
+
+        Assert.False(room.IsSeated(Player.O));
+        Assert.Equal(1, rooms.RoomCount); // the host is still there
+        Assert.Same(room, rooms.Join(room.Code, "newcomer", "Guest", "tab4"));
+        Assert.Equal(Player.O, room.SeatOf("newcomer"));
+    }
+
+    [Fact]
+    public async Task ConnectionBlip_ResumesTheSeat_UnlessItWasGivenUp()
+    {
+        var rooms = CreateRooms(TimeSpan.FromMilliseconds(50));
+        var room = await rooms.CreateAsync("host", "Host", GameType.TicTacToe, TicTacToe, "tab1");
+        rooms.Join(room.Code, "guest", "Guest", "tab2");
+
+        rooms.Disconnect(room, "guest", "tab2");
+        Assert.True(rooms.Resume(room, "guest", "tab2", Player.O));
+        Assert.Null(room.AwaySince(Player.O));
+
+        rooms.Disconnect(room, "guest", "tab2");
+        await Task.Delay(300);
+        Assert.False(rooms.Resume(room, "guest", "tab2", Player.O));
+    }
+
+    [Fact]
+    public async Task Reactions_ReachEveryone_ButNotTooOften()
+    {
+        var rooms = CreateRooms();
+        var room = await rooms.CreateAsync("host", "Host", GameType.TicTacToe, TicTacToe);
+        var seen = new List<RoomReaction>();
+        room.Reacted += seen.Add;
+
+        Assert.True(room.React("host", Player.X, "Host", "🔥"));
+        Assert.False(room.React("host", Player.X, "Host", "🔥")); // cooldown
+        Assert.False(room.React("other", Player.None, "Spectator", "💩")); // not on the list
+        Assert.True(room.React("other", Player.None, "Spectator", "👏"));
+
+        Assert.Equal(["🔥", "👏"], seen.Select(x => x.Emoji));
+        Assert.Equal("Host", seen[0].Name);
     }
 
     [Fact]

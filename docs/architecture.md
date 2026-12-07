@@ -87,12 +87,23 @@ Components subscribe in `OnInitialized` and unsubscribe in `Dispose`.
 
 ## Online play
 
-`OnlineRoomService` (singleton) holds rooms. Each `OnlineRoom` owns a `GameEngine` resolved from its own DI scope, plus two seats.
+`OnlineRoomService` (singleton) holds rooms. Each `OnlineRoom` owns a `GameEngine` resolved from its own DI scope, two seats and any number of spectators.
 
 - **Joining:** the view model swaps its engine for the room's and subscribes to its events, so a move by either player re-renders both browsers through their own Blazor circuits.
 - **Moves:** they go through `OnlineRoom.MoveAsync`, which runs under a lock and only accepts the seat whose turn it is.
 - **Viewer side:** each browser passes its own seat to `GameBoard` as `PlayerSide`. The room's engine is shared, so `IGameEngine.HumanSide` can't be used for this. Hidden pieces follow the seat.
-- **Storage:** online games aren't saved to local storage, but results count towards the *Online* stats card.
+- **Storage:** online games aren't saved to local storage, but results count towards the *Online* stats card and the per-game record (not for spectators).
+- **Who is who:**
+  - A player is a *client id*, kept in `sessionStorage` (`bg_client_id`). It is per tab and survives a refresh, so a second tab in the same browser is a different player.
+  - Each page load also has a *connection id*. A seat remembers which connection holds it, so a late "disconnect" from an old tab doesn't mark the player away after they have already rejoined.
+- **Spectators:** joining a full room by its code lets you watch instead of failing. Spectators can't move or start a rematch, and the room bar shows 👁 and how many are watching.
+- **Reconnecting:**
+  - `OnlineConnectionHandler` (a `CircuitHandler`) reports the SignalR connection dropping (`OnConnectionDown`) and coming back (`OnConnectionUp`). A drop marks the seat *away* (`OnlineRoomService.Disconnect`) for `ReconnectGrace` (2 minutes).
+  - The opponent's room bar counts the grace period down. If the same page reconnects, it takes the seat back (`Resume`).
+  - After a refresh, `InitializeAsync` reads the room code from `sessionStorage` (`bg_online_room`) and calls `Rejoin`.
+  - When the grace period runs out, the seat is freed: someone else can join, and the dropped page is told its seat was given up.
+  - **Leave** frees the seat at once. A room with no players and no spectators closes.
+- **Reactions:** 👍 👏 😮 😂 🔥 🤝 buttons in the room bar call `OnlineRoom.React`, which allows one reaction per connection every 0.7 s and only these emoji. The `Reacted` event reaches every circuit in the room, and each shows the emoji and the sender's name floating up over the board for 2.6 s (`ViewModel.Reactions`).
 
 ## Persistence
 
@@ -101,6 +112,8 @@ Components subscribe in `OnInitialized` and unsubscribe in `Dispose`.
 | `ttt_game_state` | Serialized game + move history | `HomeViewModel.SaveGameStateAsync` |
 | `ttt_player_prefs` | Player names and colors | `HomeViewModel.SavePlayerPrefsAsync` |
 | `ttt_stats_{mode}` | Win/loss/draw counts per mode | `LocalStorageStatsService` |
+| `bg_progress_v1` | Per-game records, finished tutorials, solved puzzles, unlocked achievements | `LocalStorageProgressService` |
+| `bg_client_id`, `bg_online_room` (sessionStorage) | This tab's online identity and current room, for rejoining after a refresh | `HomeViewModel` |
 | `ttt_muted` | Sound mute flag | `HomeViewModel.ToggleMuteAsync` |
 | `ttt_graphics` | 3D graphics switches | `HomeViewModel.SetGraphicsAsync` |
 | `ttt_accent` | Theme accent color | `MainLayout.OnAccentChanged` |

@@ -15,7 +15,8 @@ public sealed class HomeViewModel : IDisposable
     private IGameEngine _engine;              // the live engine: local, or the online room's
     private readonly IGameEngine _localEngine;
     private readonly OnlineRoomService? _rooms;
-    private readonly string _clientId = Guid.NewGuid().ToString("N");
+    private string _clientId = Guid.NewGuid().ToString("N"); // replaced by the browser's stored id on load
+    private readonly string _connectionId = Guid.NewGuid().ToString("N"); // this page load
     private readonly IAiPlayer _aiPlayer;
     private readonly IStatsService _statsService;
     private readonly IJSRuntime _js;
@@ -135,6 +136,7 @@ public sealed class HomeViewModel : IDisposable
     {
         await InitializeMuteAsync();
         await RefreshProgressAsync();
+        await LoadClientIdAsync();
         await LoadGraphicsAsync();
         AssignAiNamesIfNeeded();
         await LoadGameStateAsync();
@@ -147,6 +149,7 @@ public sealed class HomeViewModel : IDisposable
 
         // Open on the start screen unless there's a game in progress to come back to.
         ShowLobby = (_engine.MoveHistory?.Count ?? 0) == 0;
+        await TryRejoinRoomAsync();
     }
 
     /// <summary>True while the start screen (a card for every game) replaces the board.</summary>
@@ -265,7 +268,7 @@ public sealed class HomeViewModel : IDisposable
         if (IsOnline)
         {
             // Online "new game" is a rematch in the shared room (no room yet: the lobby is showing).
-            if (Room is not null) await Room.RestartAsync(SelectedGame, BoardConfig);
+            if (Room is not null && Seat != Player.None) await Room.RestartAsync(SelectedGame, BoardConfig);
             return;
         }
 
@@ -697,34 +700,63 @@ public sealed class HomeViewModel : IDisposable
     public bool InputLocked => IsReplaying || TutorialBusy || Puzzle is { Status: not PuzzleStatus.Playing }
         || (IsOnline && (Room is null || !Room.IsFull || _engine.CurrentPlayer != Seat));
 
+    private const string ClientIdKey = "bg_client_id";
+    private const string RoomKey = "bg_online_room";
+    private const int ReactionMs = 2600;
+    private readonly List<RoomReaction> _reactions = [];
+
+    /// <summary>True when this browser is watching a full room rather than playing.</summary>
+    public bool IsSpectator => IsOnline && Room is not null && Seat == Player.None;
+
+    /// <summary>When the other player dropped out (their seat is being held), or null.</summary>
+    public DateTime? OpponentAwaySince => Room is { } room && Seat != Player.None ? room.AwaySince(Seat == Player.X ? Player.O : Player.X) : null;
+
+    /// <summary>Whole seconds left before an away opponent's seat is given up.</summary>
+    public int OpponentGraceSeconds => OpponentAwaySince is { } since && _rooms is not null
+        ? Math.Max(0, (int)Math.Ceiling((_rooms.ReconnectGrace - (DateTime.UtcNow - since)).TotalSeconds))
+        : 0;
+
+    /// <summary>Reactions currently floating over the board (newest last).</summary>
+    public IReadOnlyList<RoomReaction> Reactions { get { lock (_reactions) return [.. _reactions]; } }
+
     /// <summary>Creates a room for the selected game and seats this player as X.</summary>
     public async Task CreateRoomAsync()
     {
         if (_rooms is null) return;
         LeaveRoom();
-        var room = await _rooms.CreateAsync(_clientId, "Host", SelectedGame, BoardConfig);
-        AttachRoom(room, Player.X);
+        var room = await _rooms.CreateAsync(_clientId, "Host", SelectedGame, BoardConfig, _connectionId);
+        await AttachRoomAsync(room, Player.X);
     }
 
-    /// <summary>Joins a friend's room by its code.</summary>
-    public void JoinRoom(string? code)
+    /// <summary>Joins a friend's room by its code (to play if a seat is free, otherwise to watch).</summary>
+    public async Task JoinRoomAsync(string? code)
     {
         if (_rooms is null || string.IsNullOrWhiteSpace(code)) return;
         LeaveRoom();
-        var room = _rooms.Join(code, _clientId, "Guest");
+        var room = _rooms.Join(code, _clientId, "Guest", _connectionId);
         if (room is null)
         {
-            OnlineError = "No open room with that code.";
+            OnlineError = "No room with that code.";
             NotifyStateChanged();
             return;
         }
-        AttachRoom(room, room.SeatOf(_clientId));
+        await AttachRoomAsync(room, room.SeatOf(_clientId));
     }
 
-    private void AttachRoom(OnlineRoom room, Player seat)
+    /// <summary>Sends a reaction to everyone in the room.</summary>
+    public void SendReaction(string emoji)
+    {
+        if (Room is not { } room) return;
+        var name = Seat == Player.X ? room.XName : Seat == Player.O ? room.OName : "Spectator";
+        room.React(_connectionId, Seat, name, emoji);
+    }
+
+    private async Task AttachRoomAsync(OnlineRoom room, Player seat)
     {
         _cvcScheduler.Cancel();
         ExitReplay();
+        EndTutorial();
+        EndPuzzle();
         OnlineError = null;
         _engine.GameStateChanged -= OnGameStateChanged;
         _engine = room.Engine;
@@ -732,6 +764,7 @@ public sealed class HomeViewModel : IDisposable
         Room = room;
         Seat = seat;
         room.SeatsChanged += OnSeatsChanged;
+        room.Reacted += OnReacted;
         SelectedGame = room.Engine.GameType;
         BoardSize = room.Engine.CurrentConfiguration.Size;
         _resultPersisted = room.Engine.Result != GameResult.InProgress;
@@ -741,25 +774,128 @@ public sealed class HomeViewModel : IDisposable
         ValidDestinations = null;
         SyncOnlineNames();
         NotifyStateChanged();
+        await StoreAsync(RoomKey, room.Code);
     }
 
     /// <summary>Leaves the current room (if any) and returns to this browser's own engine.</summary>
     public void LeaveRoom()
     {
         if (Room is null) return;
+        var room = Room;
+        DetachRoom();
+        _rooms?.Leave(room, _clientId, _connectionId);
+        _ = StoreAsync(RoomKey, null);
+        NotifyStateChanged();
+    }
+
+    private void DetachRoom()
+    {
+        if (Room is null) return;
         Room.SeatsChanged -= OnSeatsChanged;
+        Room.Reacted -= OnReacted;
         _engine.GameStateChanged -= OnGameStateChanged;
-        _rooms?.Leave(Room, _clientId);
         Room = null;
         Seat = Player.None;
+        _reactions.Clear();
         _engine = _localEngine;
         _engine.GameStateChanged += OnGameStateChanged;
-        NotifyStateChanged();
+    }
+
+    /// <summary>After a refresh or a dropped connection: back into the room this browser was playing in.</summary>
+    private async Task TryRejoinRoomAsync()
+    {
+        if (_rooms is null) return;
+        var code = await ReadAsync(RoomKey);
+        if (string.IsNullOrEmpty(code)) return;
+        var room = _rooms.Rejoin(code, _clientId, _connectionId);
+        if (room is null)
+        {
+            await StoreAsync(RoomKey, null);
+            return;
+        }
+        Mode = GameMode.Online;
+        ShowLobby = false;
+        await AttachRoomAsync(room, room.SeatOf(_clientId));
+    }
+
+    private async Task LoadClientIdAsync()
+    {
+        var stored = await ReadAsync(ClientIdKey);
+        if (!string.IsNullOrEmpty(stored)) _clientId = stored;
+        else await StoreAsync(ClientIdKey, _clientId);
+    }
+
+    // Per tab (sessionStorage): a refresh keeps the same player; another tab is someone else.
+    private async Task<string?> ReadAsync(string key)
+    {
+        try { return await _js.InvokeAsync<string?>("sessionStorage.getItem", key); }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException) { return null; }
+    }
+
+    private async Task StoreAsync(string key, string? value)
+    {
+        try
+        {
+            if (value is null) await _js.InvokeVoidAsync("sessionStorage.removeItem", key);
+            else await _js.InvokeVoidAsync("sessionStorage.setItem", key, value);
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException or ObjectDisposedException) { }
     }
 
     private void OnSeatsChanged()
     {
         SyncOnlineNames();
+        NotifyStateChanged();
+        if (OpponentAwaySince is not null) _ = TickGraceAsync();
+    }
+
+    private bool _ticking;
+
+    // Counts the away opponent's grace period down once a second while it runs.
+    private async Task TickGraceAsync()
+    {
+        if (_ticking) return;
+        _ticking = true;
+        try
+        {
+            while (OpponentAwaySince is not null && OpponentGraceSeconds > 0)
+            {
+                await Task.Delay(1000);
+                NotifyStateChanged();
+            }
+        }
+        finally { _ticking = false; }
+    }
+
+    private void OnReacted(RoomReaction reaction)
+    {
+        lock (_reactions)
+        {
+            _reactions.Add(reaction);
+            if (_reactions.Count > 6) _reactions.RemoveAt(0);
+        }
+        NotifyStateChanged();
+        _ = Task.Delay(ReactionMs).ContinueWith(_ =>
+        {
+            lock (_reactions) _reactions.Remove(reaction);
+            NotifyStateChanged();
+        }, TaskScheduler.Default);
+    }
+
+    /// <summary>This page's connection dropped (CircuitHandler): hold the seat until it comes back.</summary>
+    public void OnConnectionDown()
+    {
+        if (Room is { } room) _rooms?.Disconnect(room, _clientId, _connectionId);
+    }
+
+    /// <summary>The connection came back: reclaim the seat, or say it was given up.</summary>
+    public void OnConnectionUp()
+    {
+        if (Room is not { } room || _rooms is null) return;
+        if (_rooms.Resume(room, _clientId, _connectionId, Seat)) return;
+        DetachRoom();
+        OnlineError = "You were away too long and your seat was given up.";
+        _ = StoreAsync(RoomKey, null);
         NotifyStateChanged();
     }
 
@@ -767,7 +903,7 @@ public sealed class HomeViewModel : IDisposable
     {
         if (Room is null) return;
         // The room bar says which side is yours; names stay short so avatar initials read well.
-        PlayerXName = Room.XName;
+        PlayerXName = Room.IsSeated(Player.X) ? Room.XName : "Waiting…";
         PlayerOName = Room.IsSeated(Player.O) ? Room.OName : "Waiting…";
     }
 
@@ -1324,6 +1460,7 @@ public sealed class HomeViewModel : IDisposable
         if (_resultPersisted) return;
         _resultPersisted = true;
         if (Tutorial is not null || Puzzle is not null) return; // practice games don't count
+        if (Mode == GameMode.Online && Seat == Player.None) return; // spectators only watch
         // PvC stats are from the human's point of view; PvP/CvC keep X as the reference side.
         var reference = Mode == GameMode.PvC ? HumanSide : Mode == GameMode.Online ? Seat : Player.X;
         var referenceWins = reference == Player.X ? GameResult.XWins : GameResult.OWins;
@@ -1411,7 +1548,12 @@ public sealed class HomeViewModel : IDisposable
 
     public void Dispose()
     {
-        LeaveRoom();
+        // The page went away without leaving: hold the seat so a refresh or reconnect can rejoin.
+        if (Room is { } room)
+        {
+            DetachRoom();
+            _rooms?.Disconnect(room, _clientId, _connectionId);
+        }
         _engine.GameStateChanged -= OnGameStateChanged;
         _cvcScheduler.Dispose();
         _cameraOverlay.Dispose();

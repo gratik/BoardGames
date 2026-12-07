@@ -319,3 +319,75 @@
 @media (prefers-reduced-motion: reduce) {
     .achievement-toast { animation: none; }
 }
+
+/* Online: spectators, reactions */
+.online-spectators {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.online-reactions {
+    display: flex;
+    gap: 0.15rem;
+}
+
+.reaction-button {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 999px;
+    width: 2.1rem;
+    height: 2.1rem;
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 0.12s;
+}
+
+.reaction-button:hover { transform: scale(1.15); }
+.reaction-button:active { transform: scale(0.92); }
+
+.reaction-layer {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 6rem;
+    width: 9rem;
+    height: 60%;
+    pointer-events: none;
+    z-index: 30;
+}
+
+.reaction-bubble {
+    position: absolute;
+    bottom: 0;
+    right: calc(var(--lane) * 1.4rem);
+    display: grid;
+    justify-items: center;
+    animation: reaction-float 2.6s ease-out forwards;
+}
+
+.reaction-emoji {
+    font-size: 2.4rem;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+}
+
+.reaction-name {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    white-space: nowrap;
+}
+
+@keyframes reaction-float {
+    0% { opacity: 0; transform: translateY(1rem) scale(0.6); }
+    12% { opacity: 1; transform: translateY(0) scale(1.1); }
+    75% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-14rem) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reaction-bubble { animation: reaction-fade 2.6s linear forwards; }
+    @keyframes reaction-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+}

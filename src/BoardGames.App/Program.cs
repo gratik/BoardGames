@@ -29,6 +29,7 @@ builder.Services.AddScoped<IGameEngine, GameEngine>();
 builder.Services.AddScoped<IStatsService, LocalStorageStatsService>();
 builder.Services.AddScoped<IProgressService, LocalStorageProgressService>();
 builder.Services.AddScoped<HomeViewModel>();
+builder.Services.AddScoped<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler, OnlineConnectionHandler>();
 
 var app = builder.Build();
 
