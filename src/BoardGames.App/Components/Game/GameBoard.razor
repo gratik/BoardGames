@@ -101,6 +101,8 @@
     /// <summary>When set, the board shows this replay position and accepts no moves.</summary>
     [Parameter] public Board? ReplayBoard { get; set; }
     [Parameter] public Player? ReplayToMove { get; set; }
+    /// <summary>In a replay, how many moves led to <see cref="ReplayBoard"/>.</summary>
+    [Parameter] public int? ReplayMoveCount { get; set; }
     /// <summary>Whose eyes are on this board: the human's side (PvC) or seat (online).</summary>
     [Parameter] public Player PlayerSide { get; set; } = Player.X;
     /// <summary>Blocks moves, e.g. while it's the online opponent's turn.</summary>
@@ -270,7 +272,8 @@
             HoveredIndex = HoveredValidDestinations is { Count: 1 } hovered ? hovered[0] : null,
             Graphics = Graphics,
         };
-        return BoardSceneState.Build(Engine, view, clickable.Distinct().ToList(), _winLine, ViewBoard, ReplayToMove, PlayerSide).ToJson();
+        return BoardSceneState.Build(Engine, view, clickable.Distinct().ToList(), _winLine, ViewBoard, ReplayToMove, PlayerSide,
+            ReplayBoard is null ? null : ReplayMoveCount).ToJson();
     }
 
     private Player HumanSideOrX => Engine.HumanSide == Player.O ? Player.O : Player.X;

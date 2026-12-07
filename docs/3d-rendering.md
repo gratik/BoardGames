@@ -52,11 +52,11 @@ Animation speed adapts to how quickly updates arrive, so fast CvC games never la
 
 In Draughts, Take the Brain, Chess, Breakthrough and Hnefatafl (`CAPTURE_GAMES`, matching `GameDescriptor.ShowsCaptures`) `buildTrays()` adds two felt-lined wooden trays beside the board, as part of the board so the camera frames them. Pieces X has taken sit in the right tray from X's end of the board; pieces O has taken sit in the left tray from O's end.
 
-The tray contents come from the server, not from the animation: `BoardSceneState.Captured` lists every lost piece (`CapturedPieces.Of(engine)`, which compares the start position with the current one and ignores promotions, cached per engine until the move list changes). So undo, reloads and replays always show the right trays. `syncTrays()` rebuilds them when the list changes; in a normal update a new tray piece stays hidden until `animateCapture` claims it (`claimTraySlot`) and flies the captured piece in. Anything not claimed is shown at the end of `apply()` (`releaseTrayPieces`). Replays send no captures, so the trays are empty while replaying.
+The tray contents come from the server, not from the animation: `BoardSceneState.Captured` lists every lost piece (`CapturedPieces.Of(engine)`, which compares the start position with the current one and ignores promotions, cached per engine until the move list changes). So undo, reloads and replays always show the right trays. `syncTrays()` rebuilds them when the list changes; in a normal update a new tray piece stays hidden until `animateCapture` claims it (`claimTraySlot`) and flies the captured piece in. Anything not claimed is shown at the end of `apply()` (`releaseTrayPieces`). In a replay `GameBoard` passes `ReplayMoveCount`, and the trays show the pieces lost by that point (`CapturedPieces.At`), so stepping through a replay flies captures into the trays and back out.
 
 ### Markers
 
-- **Last move:** `BoardSceneState.LastMove` holds the cells the engine's last move touched (decoded from `(from + 1) * 10000 + to`; empty in replays). Chequered boards tint the from and to squares amber (`tile()`, kept out of the glow layer); Go, Gomoku, Hex, Nine Men's Morris, Chinese Checkers and Connect Four ring the last piece instead.
+- **Last move:** `BoardSceneState.LastMove` holds the cells the engine's last move touched (decoded from `(from + 1) * 10000 + to`; in a replay, the last move shown). Chequered boards tint the from and to squares amber (`tile()`, kept out of the glow layer); Go, Gomoku, Hex, Nine Men's Morris, Chinese Checkers and Connect Four ring the last piece instead.
 - **Legal moves:** a pulsing green dot on a soft halo; a capture is a red ring on a faint red disc.
 
 ## Backgrounds

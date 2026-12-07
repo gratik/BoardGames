@@ -36,12 +36,23 @@ public static class CapturedPieces
         if (Cache.TryGetValue(engine, out var cached) && cached.Key == key)
             return cached.Losses;
 
+        var losses = Compare(engine, engine.Board);
+        Cache.AddOrUpdate(engine, new Entry(key, losses));
+        return losses;
+    }
+
+    /// <summary>Each side's losses in <paramref name="position"/> (e.g. a replay step) of the engine's game.</summary>
+    public static Losses At(IGameEngine engine, Board position)
+    {
+        if (!GameCatalog.ShowsCaptures(engine.GameType)) return Losses.None;
+        return Compare(engine, position);
+    }
+
+    private static Losses Compare(IGameEngine engine, Board position)
+    {
         Board? start;
         try { start = engine.GetPositionAfter(0).Board; }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return Losses.None; }
-
-        var losses = new Losses(CaptureTally.Lost(start, engine.Board, Player.X), CaptureTally.Lost(start, engine.Board, Player.O));
-        Cache.AddOrUpdate(engine, new Entry(key, losses));
-        return losses;
+        return new Losses(CaptureTally.Lost(start, position, Player.X), CaptureTally.Lost(start, position, Player.O));
     }
 }

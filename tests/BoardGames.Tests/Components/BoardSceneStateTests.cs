@@ -125,14 +125,18 @@ public class BoardSceneStateTests
     }
 
     [Fact]
-    public void LastMove_IsTheCell_ForPlacements_AndEmptyInReplays()
+    public void LastMove_IsTheCell_ForPlacements_AndFollowsReplays()
     {
         var rules = new TicTacToeRules();
         var board = new Board();
         var engine = Engine(rules, board, GameMode.PvP, Player.O);
         engine.Setup(e => e.MoveHistory).Returns([4]);
 
-        Assert.Equal([4], BoardSceneState.Build(engine.Object, new(), [], null).LastMove);
+        engine.Setup(e => e.MoveHistory).Returns([4, 0]);
+        Assert.Equal([0], BoardSceneState.Build(engine.Object, new(), [], null).LastMove);
+        // A replay shows the last move played so far; without a count it shows none.
+        Assert.Equal([4], BoardSceneState.Build(engine.Object, new(), [], null, board: new Board(), movesPlayed: 1).LastMove);
+        Assert.Empty(BoardSceneState.Build(engine.Object, new(), [], null, board: new Board(), movesPlayed: 0).LastMove);
         Assert.Empty(BoardSceneState.Build(engine.Object, new(), [], null, board: new Board()).LastMove);
     }
 
@@ -154,5 +158,26 @@ public class BoardSceneStateTests
         var state = BoardSceneState.Build(engine.Object, new(), [], null);
 
         Assert.Equal([new(2, "Rook"), new(2, "Pawn")], state.Captured);
+    }
+
+    [Fact]
+    public void Captured_InAReplay_IsCountedForTheReplayedPosition()
+    {
+        var rules = new ChessRules();
+        var config = new BoardConfiguration(8, 8);
+        var start = new Board(config);
+        start.MakeMove(0, Player.O, PieceType.Rook);
+        start.MakeMove(63, Player.X, PieceType.Pawn);
+        var live = new Board(config); // both pieces gone by now
+        var replayed = new Board(config);
+        replayed.MakeMove(63, Player.X, PieceType.Pawn); // only the rook was gone at this point
+        var engine = Engine(rules, live, GameMode.PvP, Player.O);
+        engine.Setup(e => e.MoveHistory).Returns([10001, 20002, 30003]);
+        engine.Setup(e => e.GetPositionAfter(0)).Returns((start, Player.X));
+
+        var state = BoardSceneState.Build(engine.Object, new(), [], null, board: replayed, toMove: Player.O, movesPlayed: 1);
+
+        Assert.Equal([new(2, "Rook")], state.Captured);
+        Assert.Equal([0, 1], state.LastMove);
     }
 }

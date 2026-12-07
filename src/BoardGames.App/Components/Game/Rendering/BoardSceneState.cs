@@ -47,7 +47,7 @@ public sealed record BoardSceneState
     /// <summary>Owner of each empty point once a Go game is over (0 = neutral), for the territory display.</summary>
     public int[] Territory { get; init; } = [];
 
-    /// <summary>The cells the last move touched (from, then to), for the last-move highlight. Empty in replays.</summary>
+    /// <summary>The cells the last move touched (from, then to), for the last-move highlight; in a replay, the last move shown.</summary>
     public int[] LastMove { get; init; } = [];
 
     /// <summary>Pieces each side has lost so far (games with captures), for the trays beside the board.</summary>
@@ -100,8 +100,9 @@ public sealed record BoardSceneState
 
     /// <param name="board">Position to draw; defaults to the live board (a replay passes its own).</param>
     /// <param name="toMove">Side to move in that position; defaults to the engine's current player.</param>
+    /// <param name="movesPlayed">In a replay, how many moves led to <paramref name="board"/> (for the last move and captures).</param>
     public static BoardSceneState Build(IGameEngine engine, ViewOptions view, IReadOnlyList<int> clickable, int[]? winLine,
-        Board? board = null, Player? toMove = null, Player? viewer = null)
+        Board? board = null, Player? toMove = null, Player? viewer = null, int? movesPlayed = null)
     {
         bool live = board is null || ReferenceEquals(board, engine.Board);
         board ??= engine.Board;
@@ -157,8 +158,10 @@ public sealed record BoardSceneState
             ResetAnim = view.ResetAnim,
             Ghost = live ? BuildGhost(engine, view, clickable) : [],
             Graphics = view.Graphics,
-            LastMove = live ? LastMoveCells(engine) : [],
-            Captured = live ? BuildCaptured(engine) : [],
+            LastMove = live ? LastMoveCells(engine, engine.MoveHistory?.Count ?? 0)
+                : movesPlayed is int played ? LastMoveCells(engine, played) : [],
+            Captured = live ? BuildCaptured(CapturedPieces.Of(engine))
+                : movesPlayed is not null ? BuildCaptured(CapturedPieces.At(engine, board)) : [],
             Territory = engine.GameType == GameType.Go && engine.Result != GameResult.InProgress
                 ? GoRules.Territory(board).Select(p => (int)p).ToArray()
                 : [],
@@ -166,18 +169,17 @@ public sealed record BoardSceneState
     }
 
     /// <summary>Decodes the engine's last move ((from + 1) * 10000 + to; from is -1 for placements).</summary>
-    private static int[] LastMoveCells(IGameEngine engine)
+    private static int[] LastMoveCells(IGameEngine engine, int movesPlayed)
     {
         var history = engine.MoveHistory;
-        if (history is null || history.Count == 0) return [];
-        int move = history[^1];
+        if (history is null || movesPlayed <= 0 || movesPlayed > history.Count) return [];
+        int move = history[movesPlayed - 1];
         int from = move / 10000 - 1, to = move % 10000;
         return from >= 0 && from != to ? [from, to] : [to];
     }
 
-    private static CapturedPiece[] BuildCaptured(IGameEngine engine)
+    private static CapturedPiece[] BuildCaptured(CapturedPieces.Losses losses)
     {
-        var losses = CapturedPieces.Of(engine);
         return [.. Expand(losses.X, Player.X), .. Expand(losses.O, Player.O)];
 
         static IEnumerable<CapturedPiece> Expand(IReadOnlyList<(PieceType Type, int Count)> lost, Player owner) =>
