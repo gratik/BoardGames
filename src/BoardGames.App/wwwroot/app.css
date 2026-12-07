@@ -468,3 +468,40 @@ label {
     background: currentColor;
     transform: rotate(-40deg);
 }
+
+/* ── Accessibility modes (graphics settings; classes set by tttEffects.setPageMode) ── */
+
+/* Reduced motion: no CSS animation or transition movement anywhere. */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+
+/* Colour-blind safe: wins / losses in Okabe–Ito bluish green and vermilion instead of green / red.
+   (!important: these override component-scoped styles.) */
+.palette-colour-blind .stat-win .stat-value { color: #009e73 !important; }
+.palette-colour-blind .stat-loss .stat-value { color: #d55e00 !important; }
+.palette-colour-blind .bar-win { background: #009e73 !important; }
+.palette-colour-blind .bar-loss { background: #d55e00 !important; }
+.palette-colour-blind .is-solved .puzzle-verdict { color: #009e73 !important; }
+.palette-colour-blind .is-failed .puzzle-verdict { color: #d55e00 !important; }
+
+/* High contrast: full-strength text, visible borders and thick focus rings. */
+.palette-high-contrast {
+    --text-muted: var(--text-primary);
+    --text-secondary: var(--text-primary);
+}
+
+.palette-high-contrast :focus-visible {
+    outline: 3px solid #ffd400 !important;
+    outline-offset: 2px !important;
+}
+
+.palette-high-contrast .btn,
+.palette-high-contrast .card {
+    border: 1px solid currentColor;
+}

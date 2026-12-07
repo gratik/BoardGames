@@ -58,7 +58,7 @@ export class Tweens {
 
     tick(dtMs) {
         for (const t of this.active) {
-            t.elapsed += dtMs;
+            t.elapsed += dtMs * (this.speed ?? 1); // speed > 1 under reduced motion
             if (t.elapsed < 0) continue;
             const p = Math.min(1, t.elapsed / t.duration);
             t.update(t.easing(p));

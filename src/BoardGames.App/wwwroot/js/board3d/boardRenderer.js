@@ -21,6 +21,23 @@ const LAST_MOVE_TILES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBr
 const LAST_MOVE_RINGS = new Set(['Gomoku', 'Go', 'Hex', 'NineMensMorris', 'ChineseCheckers', 'ConnectFour']);
 const GHOST_GAMES = new Set(['TicTacToe', 'Gomoku', 'ConnectFour', 'Othello', 'Hex', 'DotsAndBoxes', 'Go']);
 
+// Marker colours for each palette (graphics setting); COLOURS holds the active one.
+const PALETTES = {
+    standard: {
+        valid: '#4ade80', capture: '#f87171', selected: '#facc15', hint: '#818cf8', lastMove: '#fbbf24', fork: '#ffe066',
+        block: '#64b5f6', draw: '#bdbdbd', focus: '#a5b4fc', win: '#fde047', submit: '#22c55e', target: '#ef4444',
+    },
+    // Okabe–Ito: distinguishable with red-green and blue-yellow colour blindness.
+    colourBlind: {
+        valid: '#56b4e9', capture: '#d55e00', selected: '#f0e442', hint: '#cc79a7', lastMove: '#e69f00', fork: '#f0e442',
+        block: '#0072b2', draw: '#bbbbbb', focus: '#ffffff', win: '#f0e442', submit: '#009e73', target: '#d55e00',
+    },
+    highContrast: {
+        valid: '#00ffff', capture: '#ff00ff', selected: '#ffff00', hint: '#ffffff', lastMove: '#ff8800', fork: '#ffff00',
+        block: '#00aaff', draw: '#ffffff', focus: '#ffffff', win: '#ffff00', submit: '#00ff66', target: '#ff00ff',
+    },
+};
+
 const COLOURS = {
     valid: '#4ade80',
     capture: '#f87171',
@@ -246,7 +263,11 @@ class BoardRenderer {
     apply(state) {
         const prev = this.state;
         this.state = state;
-        this.gfx = { backgrounds: true, shadows: true, effects: true, animations: true, highQuality: false, traditionalStones: true, ...(state.graphics ?? {}) };
+        this.gfx = { backgrounds: true, shadows: true, effects: true, animations: true, highQuality: false, traditionalStones: true,
+            palette: 'standard', reduceMotion: false, ...(state.graphics ?? {}) };
+        Object.assign(COLOURS, PALETTES[this.gfx.palette] ?? PALETTES.standard);
+        if (this.gfx.reduceMotion) this.gfx.effects = false; // no drifting particles or bursts
+        this.tweens.speed = this.gfx.reduceMotion ? 3 : 1;
         this.sun.shadowEnabled = this.gfx.shadows;
         this.clickable = new Set(state.clickable);
         const now = performance.now();
@@ -1115,6 +1136,7 @@ class BoardRenderer {
 
     ring(i, hex, diameter, thickness = 0.05, pulse = false, alpha = 0.9) {
         const B = this.B;
+        if (this.gfx?.palette === 'highContrast') { thickness *= 1.7; alpha = 1; }
         const m = B.MeshBuilder.CreateTorus('ring', { diameter, thickness, tessellation: 48 }, this.scene);
         m.position.copyFrom(this.markerPos(i));
         if (this.board.vertical) m.rotation.x = Math.PI / 2;
@@ -1448,7 +1470,7 @@ class BoardRenderer {
     }
 
     pulseMarkers() {
-        if (!this.markers.length || !this.gfx?.animations) return;
+        if (!this.markers.length || !this.gfx?.animations || this.gfx.reduceMotion) return;
         const s = 1 + Math.sin(performance.now() / 260) * 0.07;
         for (const m of this.markers) if (m.pulse) m.mesh.scaling.setAll(s);
     }
@@ -1607,7 +1629,7 @@ class BoardRenderer {
     /** A new game: fade the canvas in while the camera swoops down from high and wide to its home view. */
     flyIn() {
         this.frameCamera(false);
-        if (!this.gfx.animations || !this.home) return;
+        if (!this.gfx.animations || this.gfx.reduceMotion || !this.home) return;
         const cam = this.camera, home = this.home;
         cam.alpha = home.alpha + 0.85;
         cam.beta = Math.max(0.12, home.beta - 0.45);

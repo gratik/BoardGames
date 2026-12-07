@@ -174,5 +174,12 @@ In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer 
 
 - `BoardSceneState.Graphics` carries the user's switches. Backgrounds off disposes the backdrop and makes the canvas transparent. Shadows toggle `shadowEnabled` on the sun. Effects off skips particles. Animations off finishes every tween immediately.
 - **High quality** (off by default) is `syncQuality()`: shadows switch from PCF to contact-hardening (soft) shadows, and the playing surface is lacquered. Board meshes that are flat, wide and level with the cells get a cloned material with a glossier finish and a blurred `MirrorTexture` that reflects the pieces (`renderListPredicate` picks meshes with `metadata.pieceRoot`). Vertical boards (Connect Four) and the capture trays are skipped. Turning it off (or a rebuild) restores the original materials (`clearReflections`).
+- **Colours** (`GraphicsSettings.Palette`, set under *Accessibility* in the game controls):
+  - **What changes:** `apply()` copies the palette's marker colours from `PALETTES` (standard, Okabe–Ito `colourBlind`, `highContrast`) into `COLOURS`. High contrast also draws rings thicker and fully opaque.
+  - **Player colours:** choosing a palette also sets its player colours (`Palettes.PlayerColours`: blue/orange for colour-blind safe), replacing any custom colours. They can still be changed afterwards.
+  - **Page styles:** `tttEffects.setPageMode` puts `palette-colour-blind` / `palette-high-contrast` on `<html>`. In `app.css`, colour-blind safe recolours wins/losses (stats, record bar, puzzle verdicts), and high contrast strengthens muted text, borders and focus rings.
+- **Reduce motion** (`GraphicsSettings.ReduceMotion`; on by default on a first visit if the system has *prefers-reduced-motion*):
+  - **In the 3D board:** no camera fly-in, no pulsing markers, no particles (it forces Effects off), and tweens run at 3× speed (`Tweens.speed`), so pieces still visibly move but quickly.
+  - **In the page:** no confetti or board shake. The `reduce-motion` class on `<html>` cuts CSS animations and transitions to nothing.
 - Gotcha: `StandardMaterial.clone()` copies textures, and a copy of a canvas (`DynamicTexture`) is never ready, so the mesh silently stops drawing. The lacquer clone shares the original textures instead.
 - During a replay `GameBoard` renders `ReplayBoard` instead of the live board and accepts no input. Because the renderer diffs snapshots, stepping through a replay animates the moves.

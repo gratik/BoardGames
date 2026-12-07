@@ -204,8 +204,11 @@ public sealed class HomeViewModel : IDisposable
                 if (_engine.Result == GameResult.XWins || _engine.Result == GameResult.OWins)
                 {
                     await _js.InvokeVoidAsync("tttSound.play", "win");
-                    await _js.InvokeVoidAsync("tttEffects.triggerConfetti");
-                    await TriggerShakeAsync();
+                    if (!Graphics.ReduceMotion)
+                    {
+                        await _js.InvokeVoidAsync("tttEffects.triggerConfetti");
+                        await TriggerShakeAsync();
+                    }
                 }
                 else if (_engine.Result == GameResult.Draw)
                 {
@@ -255,6 +258,7 @@ public sealed class HomeViewModel : IDisposable
 
     private async Task TriggerShakeAsync()
     {
+        if (Graphics.ReduceMotion) return;
         ShowShake = true;
         NotifyStateChanged();
         await Task.Delay(500);
@@ -1361,7 +1365,14 @@ public sealed class HomeViewModel : IDisposable
 
     public async Task SetGraphicsAsync(GraphicsSettings graphics)
     {
+        // A new palette brings its own player colours (they can still be changed afterwards).
+        if (graphics.Palette != Graphics.Palette)
+        {
+            (PlayerXColor, PlayerOColor) = Palettes.PlayerColours(graphics.Palette);
+            await SavePlayerPrefsAsync();
+        }
         Graphics = graphics;
+        await ApplyMotionAndPaletteAsync();
         NotifyStateChanged();
         try { await _js.InvokeVoidAsync("localStorage.setItem", "ttt_graphics", JsonSerializer.Serialize(graphics)); }
         catch { }
@@ -1374,8 +1385,18 @@ public sealed class HomeViewModel : IDisposable
             var json = await _js.InvokeAsync<string>("localStorage.getItem", "ttt_graphics");
             if (!string.IsNullOrWhiteSpace(json) && JsonSerializer.Deserialize<GraphicsSettings>(json) is { } saved)
                 Graphics = saved;
+            else if (await _js.InvokeAsync<bool>("tttEffects.prefersReducedMotion"))
+                Graphics = Graphics with { ReduceMotion = true }; // first visit: follow the system setting
         }
         catch { }
+        await ApplyMotionAndPaletteAsync();
+    }
+
+    /// <summary>Page-wide classes for the palette and reduced motion (CSS animations, focus rings).</summary>
+    private async Task ApplyMotionAndPaletteAsync()
+    {
+        try { await _js.InvokeVoidAsync("tttEffects.setPageMode", Graphics.Palette, Graphics.ReduceMotion); }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException) { }
     }
 
     private void ComputeSpecialHighlights()

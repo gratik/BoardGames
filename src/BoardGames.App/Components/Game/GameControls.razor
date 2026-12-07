@@ -40,6 +40,19 @@
                     <label class="checkbox-label" title="Reflective lacquered boards and softer shadows; needs a faster graphics card"><input type="checkbox" checked="@Graphics.HighQuality" @onchange="e => SetGraphics(Graphics with { HighQuality = IsOn(e) })" /> High quality (reflections)</label>
                 </div>
 
+                <div class="graphics-settings" role="group" aria-label="Accessibility">
+                    <div class="player-label">Accessibility</div>
+                    <label class="select-label">Colours
+                        <select class="palette-select" value="@Graphics.Palette" @onchange="e => SetGraphics(Graphics with { Palette = e.Value?.ToString() ?? Palettes.Standard })">
+                            @foreach (var (id, label) in Palettes.All)
+                            {
+                                <option value="@id">@label</option>
+                            }
+                        </select>
+                    </label>
+                    <label class="checkbox-label" title="No camera fly-ins, drifting particles, confetti or shaking; quicker moves"><input type="checkbox" class="reduce-motion-toggle" checked="@Graphics.ReduceMotion" @onchange="e => SetGraphics(Graphics with { ReduceMotion = IsOn(e) })" /> Reduce motion</label>
+                </div>
+
                 <div class="ai-visuals">
                     <div class="visual-toggle">
                         <label class="checkbox-label">

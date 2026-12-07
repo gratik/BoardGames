@@ -1,4 +1,17 @@
 window.tttEffects = {
+    /** The system's "reduce motion" accessibility setting. */
+    prefersReducedMotion: function () {
+        return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    },
+
+    /** Page-wide classes for the colour palette and reduced motion (see app.css). */
+    setPageMode: function (palette, reduceMotion) {
+        const root = document.documentElement;
+        root.classList.toggle('palette-colour-blind', palette === 'colourBlind');
+        root.classList.toggle('palette-high-contrast', palette === 'highContrast');
+        root.classList.toggle('reduce-motion', !!reduceMotion);
+    },
+
     triggerConfetti: function () {
         const duration = 3 * 1000;
         const animationEnd = Date.now() + duration;

@@ -8,6 +8,8 @@ namespace BoardGames.App.Core.Models;
 /// <param name="Effects">Particles: fire, splashes, bursts, falling petals.</param>
 /// <param name="Animations">Animated moves, drops and camera; off makes every change instant.</param>
 /// <param name="TraditionalStones">Go and Gomoku stones in black slate and white shell; off uses the player colours.</param>
+/// <param name="Palette">Marker colours: <see cref="Palettes.Standard"/>, <see cref="Palettes.ColourBlind"/> (Okabe–Ito) or <see cref="Palettes.HighContrast"/>.</param>
+/// <param name="ReduceMotion">No camera fly-ins, drifting particles, confetti or shaking, and quicker piece moves. On by default when the system asks for reduced motion.</param>
 /// <param name="HighQuality">Lacquered boards that reflect the pieces, and softer contact shadows. Off by default: it costs a second render of the pieces.</param>
 public sealed record GraphicsSettings(
     bool Backgrounds = true,
@@ -15,4 +17,25 @@ public sealed record GraphicsSettings(
     bool Effects = true,
     bool Animations = true,
     bool HighQuality = false,
-    bool TraditionalStones = true);
+    bool TraditionalStones = true,
+    string Palette = Palettes.Standard,
+    bool ReduceMotion = false);
+
+/// <summary>The colour sets for board markers and the matching default player colours.</summary>
+public static class Palettes
+{
+    public const string Standard = "standard";
+    public const string ColourBlind = "colourBlind";
+    public const string HighContrast = "highContrast";
+
+    public static readonly IReadOnlyList<(string Id, string Label)> All =
+        [(Standard, "Standard"), (ColourBlind, "Colour-blind safe"), (HighContrast, "High contrast")];
+
+    /// <summary>The player colours that go with a palette (X, O).</summary>
+    public static (string X, string O) PlayerColours(string palette) => palette switch
+    {
+        ColourBlind => ("#0072b2", "#e69f00"),   // Okabe–Ito blue and orange
+        HighContrast => ("#0050ff", "#ffb000"),
+        _ => ("#1976d2", "#d32f2f"),
+    };
+}
