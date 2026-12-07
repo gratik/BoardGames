@@ -6,7 +6,7 @@
 @implements IAsyncDisposable
 
 <div class="board-stage @StageClass" @ref="_stage">
-    <div class="board-canvas-wrap @CanvasShapeClass">
+    <div class="board-canvas-wrap">
         <canvas class="board-canvas" @ref="_canvas" aria-hidden="true" tabindex="-1"></canvas>
         @if (_status == RendererStatus.Loading)
         {
@@ -140,12 +140,6 @@
             return cls;
         }
     }
-
-    /// <summary>Side-by-side 3D layers need a wide canvas; everything else is square-ish.</summary>
-    private string CanvasShapeClass => Engine.Board.Depth > 1 && !IsPerspective
-        ? "shape-wide"
-        : Engine.GameType == GameType.CodeBreaker ? "shape-tall"
-        : Engine.GameType is GameType.Mancala or GameType.Hex or GameType.Backgammon ? "shape-wide" : "shape-square";
 
     private string BoardGridStyle => $"grid-template-columns: repeat({Engine.Board.Size}, 1fr);";
 

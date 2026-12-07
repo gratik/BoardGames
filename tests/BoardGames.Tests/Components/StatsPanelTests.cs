@@ -24,13 +24,18 @@ public class StatsPanelTests : BunitContext
     }
 
     [Fact]
-    public void Renders_RowForEachGameMode()
+    public void ShowsOnlyTheCurrentMode_UntilAllModesIsOpened()
     {
         var mock = CreateStatsMock();
         Services.AddSingleton(mock.Object);
 
         var cut = Render<StatsPanel>(p => p
-            .Add(s => s.ActiveMode, GameMode.PvP));
+            .Add(s => s.ActiveMode, GameMode.PvC));
+
+        Assert.Single(cut.FindAll(".stats-mode-card"));
+        Assert.Contains("Player vs Computer", cut.Find(".stats-title").TextContent);
+
+        cut.Find("button.stats-toggle").Click();
 
         Assert.Equal(Enum.GetValues<GameMode>().Length, cut.FindAll(".stats-mode-card").Count);
     }
@@ -63,6 +68,7 @@ public class StatsPanelTests : BunitContext
         var cut = Render<StatsPanel>(p => p
             .Add(s => s.ActiveMode, GameMode.PvC));
 
+        cut.Find("button.stats-toggle").Click();
         var cards = cut.FindAll(".stats-mode-card");
         // PvP=0, PvC=1, CvC=2
         Assert.Contains("stats-mode-card-active", cards[1].ClassList);
@@ -87,7 +93,7 @@ public class StatsPanelTests : BunitContext
         var cut = Render<StatsPanel>(p => p
             .Add(s => s.ActiveMode, GameMode.PvP));
 
-        await cut.Find("button.btn-danger").ClickAsync(new());
+        await cut.Find("button.stats-reset").ClickAsync(new());
 
         mock.Verify(s => s.ResetAllAsync(), Times.Once);
         var winValue = cut.Find(".stat-win .stat-value").TextContent;
@@ -105,7 +111,7 @@ public class StatsPanelTests : BunitContext
             .Add(s => s.ActiveMode, GameMode.PvP)
             .Add(s => s.OnReset, EventCallback.Factory.Create(this, () => callbackFired = true)));
 
-        await cut.Find("button.btn-danger").ClickAsync(new());
+        await cut.Find("button.stats-reset").ClickAsync(new());
 
         Assert.True(callbackFired);
     }

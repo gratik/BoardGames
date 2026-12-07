@@ -29,7 +29,7 @@ Priority order, highest first. Tick items off as they land.
 
 ## 4. Visual polish (in order)
 
-- [ ] **Board takes centre stage** — the camera fits each board (wide boards like Backgammon, Mancala and Battleship are framed properly), a taller canvas that fills its area edge to edge with a soft vignette, and a compact statistics panel that shows only the current mode.
+- [x] **Board takes centre stage** — the camera fits each board (wide boards like Backgammon, Mancala and Battleship are framed properly), a taller canvas that fills its area edge to edge with a soft vignette, and a compact statistics panel that shows only the current mode. Fixed along the way: the camera kept the previous game's distance after switching games (Babylon `setTarget` recomputed it), and a resize mid-flight left boards cropped.
 - [ ] **Restyle the UI around the scene** — a darker translucent header with a logo and a visual game picker, a richer status bar (turn glow, move count, captured pieces), a game-over results card (winner, reason, length; Rematch / Replay), and one consistent type scale and palette for light and dark themes.
 - [ ] **Moves feel better** — pieces lift and arc between squares, land with a small bounce and dust, captured pieces fly to a tray beside the board, the last move's squares stay highlighted, and legal moves show as soft glowing dots.
 - [ ] **Pieces and materials** — bevelled, textured Backgammon checkers; slate-and-shell Go stones; glass-bead Mancala seeds; lacquered board finishes with reflections and better shadows on higher graphics settings.

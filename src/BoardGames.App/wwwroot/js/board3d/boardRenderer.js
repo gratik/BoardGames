@@ -173,7 +173,10 @@ class BoardRenderer {
         });
         this.resizeObserver = new ResizeObserver(() => {
             engine.resize();
-            this.frameCamera(false, true);
+            // A camera move still in flight (e.g. switching games, when the canvas also changes
+            // shape) would land at a distance fitted for the old shape: re-aim it instead.
+            if (this.cameraGoal) this.refitCameraGoal();
+            else this.frameCamera(false, true);
         });
         this.resizeObserver.observe(this.canvas);
     }
@@ -1213,14 +1216,32 @@ class BoardRenderer {
         return { min, max, center: B.Vector3.Center(min, max) };
     }
 
-    frameCamera(animate, keepAngles = false) {
-        if (!this.board || !this.camera) return;
-        const B = this.B;
+    /** The board's bounds plus headroom for tall pieces: what the camera must keep in view. */
+    framingBox() {
         const box = this.boardBounds();
-        if (!box) return;
+        if (!box) return null;
         const min = box.min.clone(), max = box.max.clone();
         if (!this.board.vertical) max.y += 0.8; // room for tall pieces
-        const center = B.Vector3.Center(min, max);
+        return { min, max, center: this.B.Vector3.Center(min, max) };
+    }
+
+    /** Refits the distance of the camera move in progress for the canvas's current shape. */
+    refitCameraGoal() {
+        const goal = this.cameraGoal, frame = this.framingBox();
+        if (!goal || !frame) return;
+        const radius = this.fitDistance(frame.min, frame.max, frame.center, goal.alpha, goal.beta);
+        if (this.home && Math.abs(this.home.alpha - goal.alpha) < 1e-6 && Math.abs(this.home.beta - goal.beta) < 1e-6)
+            this.home = { ...this.home, radius, target: frame.center };
+        this.camera.lowerRadiusLimit = Math.min(this.camera.lowerRadiusLimit ?? radius, radius * 0.45);
+        this.camera.upperRadiusLimit = Math.max(this.camera.upperRadiusLimit ?? radius, radius * 1.8);
+        this.moveCamera({ ...goal, radius, target: frame.center }, 350);
+    }
+
+    frameCamera(animate, keepAngles = false) {
+        if (!this.board || !this.camera) return;
+        const frame = this.framingBox();
+        if (!frame) return;
+        const { min, max, center } = frame;
         const cam = this.camera;
         // keepAngles (resize): refit distance for the new aspect ratio but leave the user's orbit alone.
         const angles = keepAngles ? { alpha: cam.alpha, beta: cam.beta } : this.board.camera;
@@ -1232,8 +1253,12 @@ class BoardRenderer {
         const view = { ...angles, radius: dist, target: center };
         if (animate) this.moveCamera(view, 600);
         else {
+            this.tweens.cancelOwner('camera');
+            this.cameraGoal = null;
             cam.alpha = view.alpha; cam.beta = view.beta; cam.radius = view.radius;
-            cam.setTarget(view.target.clone());
+            // cloneAlphaBetaRadius: keep the angles and distance just set (by default setTarget
+            // keeps the old camera position and recomputes them, undoing the fit).
+            cam.setTarget(view.target.clone(), false, false, true);
         }
     }
 
@@ -1267,13 +1292,15 @@ class BoardRenderer {
         let dAlpha = view.alpha - from.alpha;
         dAlpha = Math.atan2(Math.sin(dAlpha), Math.cos(dAlpha));
         this.tweens.cancelOwner('camera');
+        this.cameraGoal = view;
         this.tweens.add({
             owner: 'camera', duration, easing: ease.inOutCubic,
+            done: () => { if (this.cameraGoal === view) this.cameraGoal = null; },
             update: t => {
                 cam.alpha = from.alpha + dAlpha * t;
                 cam.beta = from.beta + (view.beta - from.beta) * t;
                 cam.radius = from.radius + (view.radius - from.radius) * t;
-                cam.setTarget(B.Vector3.Lerp(from.target, view.target, t));
+                cam.setTarget(B.Vector3.Lerp(from.target, view.target, t), false, false, true);
             },
         });
     }

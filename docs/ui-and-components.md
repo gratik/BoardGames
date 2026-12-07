@@ -120,7 +120,7 @@ Modal with per-game rules. The sidebar lists `GameCatalog.All`; the page for the
 
 ### StatsPanel.razor
 
-Loads win/loss/draw stats per mode from `IStatsService`. Refreshes via `StatsRefreshRequested` event.
+"Your record" for the current mode only (win/loss/draw from `IStatsService`); "All modes" unfolds the other modes. Refreshes via `StatsRefreshRequested` event.
 
 ## Interaction models
 

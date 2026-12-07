@@ -3,16 +3,21 @@
 @* Displays win/loss/draw counts for each game mode with a reset button. *@
 <div class="stats-panel card">
     <div class="stats-header">
-        <h2 class="stats-title">Statistics</h2>
-        <button class="btn btn-danger" @onclick="HandleReset">Reset</button>
+        <h2 class="stats-title">Your record <span class="stats-mode-name">· @ModeLabel(ActiveMode)</span></h2>
+        <button class="btn btn-ghost btn-xs stats-reset" title="Reset all statistics" @onclick="HandleReset">Reset</button>
     </div>
 
     <div class="stats-content">
         @foreach (GameMode mode in Enum.GetValues<GameMode>())
         {
+            // Only the current mode by default; the others fold away behind "All modes".
+            if (mode != ActiveMode && !_showAll) continue;
             var stats = _statsByMode.GetValueOrDefault(mode, GameStats.Empty);
             <div class="stats-mode-card @(mode == ActiveMode ? "stats-mode-card-active" : "")">
-                <span class="mode-label">@ModeLabel(mode)</span>
+                @if (_showAll)
+                {
+                    <span class="mode-label">@ModeLabel(mode)</span>
+                }
                 <div class="stat-grid">
                     <div class="stat-item stat-win @GetAnimClass(mode, "win", stats.Wins)" title="Wins">
                         <span class="stat-value">@stats.Wins</span>
@@ -20,21 +25,26 @@
                     </div>
                     <div class="stat-item stat-loss @GetAnimClass(mode, "loss", stats.Losses)" title="Losses">
                         <span class="stat-value">@stats.Losses</span>
-                        <span class="stat-label">Loss</span>
+                        <span class="stat-label">Losses</span>
                     </div>
                     <div class="stat-item stat-draw @GetAnimClass(mode, "draw", stats.Draws)" title="Draws">
                         <span class="stat-value">@stats.Draws</span>
-                        <span class="stat-label">Draw</span>
+                        <span class="stat-label">Draws</span>
                     </div>
                 </div>
             </div>
         }
     </div>
+    <button class="btn btn-link stats-toggle" aria-expanded="@_showAll" @onclick="() => _showAll = !_showAll">
+        @(_showAll ? "Show current mode only" : "All modes")
+    </button>
 </div>
 
 @code {
     /// <summary>The currently active game mode (highlighted in the stats panel).</summary>
     [Parameter] public GameMode ActiveMode { get; set; }
+
+    private bool _showAll;
 
     // Animate stat changes
     private Dictionary<(GameMode, string), int> _lastStat = new();

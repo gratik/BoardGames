@@ -95,7 +95,16 @@ A carved wooden board: the top is a wood plane with the pit openings cut out (al
 
 ## Camera
 
-`ArcRotateCamera`: drag to orbit, pinch to zoom on touch. The mouse wheel is left for page scrolling. Double-clicking empty space resets the view. The view is fitted to the board's bounding box for the current aspect ratio. In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer gap.
+`ArcRotateCamera`: drag to orbit, pinch to zoom on touch. The mouse wheel is left for page scrolling. Double-clicking empty space resets the view. The view is fitted to the board's bounding box for the current aspect ratio (`frameCamera` / `fitDistance`).
+
+Every game shares one stage: the canvas fills the game card edge to edge at a height set by the window (`clamp(380px, 100vh − 15rem, 880px)`), with a CSS vignette on top. There are no per-game canvas shapes; the camera fitting does the work, so a wide board like Backgammon simply sits closer to the camera.
+
+Camera gotchas:
+
+- Call `setTarget(target, false, false, true)`. With the default arguments, Babylon keeps the camera's old *position* and recomputes alpha, beta and radius from it, which silently undoes the fitted distance whenever the board centre moves (it used to leave every game at the previous game's distance).
+- A resize during a camera move (switching games can change the page layout) re-aims the move: `moveCamera` records `cameraGoal`, and the resize observer calls `refitCameraGoal` to refit the distance for the new canvas shape instead of letting the old tween finish at a stale distance.
+
+In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer gap.
 
 ## Adding a game
 

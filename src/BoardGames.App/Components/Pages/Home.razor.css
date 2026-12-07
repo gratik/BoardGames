@@ -5,13 +5,13 @@
     gap: 1.5rem;
     align-items: flex-start;
     width: 100%;
-    max-width: 1200px;
+    max-width: 1440px;
     margin: 0 auto;
 }
 
 @media (min-width: 1024px) {
     .game-layout {
-        grid-template-columns: 1fr 340px;
+        grid-template-columns: minmax(0, 1fr) 320px;
     }
 }
 
@@ -28,7 +28,7 @@
     flex-direction: column;
     gap: 1.5rem;
     position: sticky;
-    top: 5rem; /* app-header height + padding */
+    top: 0; /* relative to the scrolling main area, which already starts below the header */
 }
 
 .game-card {
@@ -36,9 +36,15 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1rem;
     width: 100%;
     min-height: 500px;
+}
+
+/* The 3D stage runs edge to edge across the card (cancelling the card's padding). */
+.game-card ::deep .board-stage {
+    margin-inline: -1.5rem;
+    width: calc(100% + 3rem);
 }
 
 .camera-overlay {

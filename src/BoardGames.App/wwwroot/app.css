@@ -167,6 +167,7 @@ body {
 
 .btn:active { transform: scale(0.97); }
 .btn-sm { padding: 0.25rem 0.75rem; font-size: 0.8rem; min-height: 30px; }
+.btn-xs { padding: 0.15rem 0.5rem; font-size: 0.72rem; min-height: 24px; }
 
 .btn-primary {
     background: var(--accent);
