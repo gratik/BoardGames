@@ -27,6 +27,7 @@ builder.Services.AddScoped<IGameRules, CodeBreakerRules>();
 builder.Services.AddScoped<IGameRules, MancalaRules>();
 builder.Services.AddScoped<IGameRules, NineMensMorrisRules>();
 builder.Services.AddScoped<IGameRules, HexRules>();
+builder.Services.AddScoped<IGameRules, DotsAndBoxesRules>();
 builder.Services.AddSingleton<OnlineRoomService>();
 
 // Game services

@@ -29,6 +29,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Mancala': return buildMancala(B, scene, mats, state);
         case 'NineMensMorris': return buildMorris(B, scene, mats, state);
         case 'Hex': return buildHex(B, scene, mats, state);
+        case 'DotsAndBoxes': return buildDots(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -657,5 +658,64 @@ function buildHex(B, scene, mats, state) {
 
     tileTemplate.dispose();
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.012 };
+}
+
+// ── Dots and Boxes: graph paper on a clipboard ────────────────────────
+
+export const DOTS_STEP = 0.55; // world distance between neighbouring grid cells (a dot gap is two steps)
+
+function buildDots(B, scene, mats, state) {
+    const { size } = state;
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const half = (size - 1) / 2;
+    const at = (r, c) => new B.Vector3((c - half) * DOTS_STEP, 0, (half - r) * DOTS_STEP);
+    const W = (size - 1) * DOTS_STEP + 1.4, D = W + 0.6;
+
+    const board = B.MeshBuilder.CreateBox('clipboard', { width: W + 0.4, height: 0.12, depth: D + 0.6 }, scene);
+    board.position.set(0, -0.08, 0.2);
+    board.material = mats.wood('clipboard', '#a57a4f', '#6f4c2b', 131, 0.35);
+    board.receiveShadows = true; board.isPickable = false; board.parent = root;
+    const clip = B.MeshBuilder.CreateBox('clip', { width: 1.6, height: 0.12, depth: 0.5 }, scene);
+    clip.position.set(0, 0.02, D / 2 + 0.25);
+    clip.material = mats.metal('#b8bec8'); clip.isPickable = false; clip.parent = root;
+
+    const paper = B.MeshBuilder.CreateGround('paper', { width: W, height: D }, scene);
+    paper.position.set(0, -0.015, 0.1);
+    paper.material = mats.canvas(`graph-paper-${size}`, 1024, Math.round(1024 * D / W), (ctx, w, h) => {
+        ctx.fillStyle = '#fbfaf5'; ctx.fillRect(0, 0, w, h);
+        const px = w / W;
+        ctx.strokeStyle = 'rgba(80, 140, 200, 0.22)'; ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += px * DOTS_STEP / 2) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 0; y < h; y += px * DOTS_STEP / 2) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(220, 80, 80, 0.4)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(px * 0.45, 0); ctx.lineTo(px * 0.45, h); ctx.stroke(); // margin line
+    }, { gloss: 0.05 });
+    paper.receiveShadows = true; paper.isPickable = false; paper.parent = root;
+
+    const ink = mats.plastic('#1d1f24', { gloss: 0.3 });
+    for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+            const index = r * size + c;
+            const pos = at(r, c);
+            if (r % 2 === 0 && c % 2 === 0) {
+                const dot = B.MeshBuilder.CreateCylinder('dot', { diameter: 0.14, height: 0.02, tessellation: 16 }, scene);
+                dot.position.set(pos.x, 0.005, pos.z);
+                dot.material = ink; dot.isPickable = false; dot.parent = root;
+                continue;
+            }
+            let pick = null;
+            if ((r + c) % 2 === 1) { // a line: generous click target along the gap between two dots
+                const across = r % 2 === 0;
+                pick = B.MeshBuilder.CreateBox(`pick-${index}`, { width: across ? DOTS_STEP * 1.6 : DOTS_STEP * 0.8, height: 0.1, depth: across ? DOTS_STEP * 0.8 : DOTS_STEP * 1.6 }, scene);
+                pick.position.copyFrom(pos);
+                pick.isVisible = false;
+                pick.metadata = { cell: index };
+                pick.parent = root;
+            }
+            cells.set(index, { pos, pick });
+        }
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.6 }, markerLift: 0.012 };
 }
 

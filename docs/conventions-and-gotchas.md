@@ -133,6 +133,13 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - X joins top↔bottom, O joins left↔right; `GetWinningLine` returns the winning chain in path order, and the renderer traces it with `winPath`
 - The computer scores positions by `Distance` (0-1 BFS: own stone 0, empty 1, opponent blocked) — the number of stones each side still needs
 
+### Dots and Boxes (`DotsAndBoxesRules`)
+
+- 5×5 boxes on an 11×11 grid: (even, even) dots, (even, odd) horizontal lines, (odd, even) vertical lines, (odd, odd) boxes
+- A line is a `Mark` owned by whoever drew it; a claimed box is a `Pawn` owned by its claimer
+- Completing a box sets the extra-turn marker on dot cell 0 (same trick as Mancala)
+- The renderer gives line pieces an `h`/`v` variant from the row parity (`variantFor` in `boardRenderer.js`)
+
 ### Chess special moves
 
 - Per-square counts on the board record castling and en passant state: 0 = unmoved, 1 = has moved, 2 = a pawn that just advanced two squares. The 2s reset to 1 at the start of every move, so en passant is only possible on the next turn

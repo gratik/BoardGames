@@ -403,6 +403,33 @@ function paintNordic(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#c9b393'], [1, '#8a7356']]);
 }
 
+function paintClassroom(ctx) {
+    const r = rng(67);
+    vgrad(ctx, 0, HORIZON, [[0, '#e9e2cf'], [1, '#f3eedf']]);
+    // Big chalkboard with doodles
+    const bx = 330, bw = 1380, by = 110, bh = 320;
+    ctx.fillStyle = '#7a5532'; ctx.fillRect(bx - 18, by - 18, bw + 36, bh + 36);
+    vgrad(ctx, by, by + bh, [[0, '#2f4b3b'], [1, '#26402f']], bx, bw);
+    ctx.strokeStyle = 'rgba(240, 240, 230, 0.75)'; ctx.fillStyle = 'rgba(240, 240, 230, 0.8)'; ctx.lineWidth = 4;
+    ctx.font = '42px "Comic Sans MS", "Segoe Print", cursive';
+    ctx.fillText('a² + b² = c²', bx + 60, by + 90);
+    ctx.fillText('Dots & Boxes', bx + 520, by + 70);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+        ctx.beginPath(); ctx.arc(bx + 560 + i * 60, by + 120 + j * 50, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.beginPath(); ctx.moveTo(bx + 560, by + 120); ctx.lineTo(bx + 620, by + 120); ctx.lineTo(bx + 620, by + 170); ctx.stroke();
+    ctx.fillText('3 × 7 = 21', bx + 1000, by + 110);
+    ctx.beginPath(); ctx.arc(bx + 1130, by + 220, 60, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#7a5532'; ctx.fillRect(bx, by + bh + 4, bw, 14);  // chalk ledge
+    // Cork board and a clock
+    ctx.fillStyle = '#c49a6c'; ctx.fillRect(80, 160, 180, 230);
+    for (let i = 0; i < 6; i++) { ctx.fillStyle = ['#fff7a8', '#a8e0ff', '#ffc2d1'][i % 3]; ctx.fillRect(95 + (i % 2) * 85, 175 + Math.floor(i / 2) * 70, 70, 55); }
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(1860, 200, 60, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(1860, 200); ctx.lineTo(1860, 160); ctx.moveTo(1860, 200); ctx.lineTo(1890, 210); ctx.stroke();
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#cbbf9f'], [1, '#8f8466']]);
+}
+
 // ── Floor painters (tiled) ───────────────────────────────────────────
 
 const FLOORS = {
@@ -508,6 +535,7 @@ const ENVIRONMENTS = {
     TicTacToe: { pano: paintSynthwave, floor: 'neonGrid', nearTiles: 3.5, horizon: 0.42, panoX: 180, fog: '#3b0a5c', sun: '#ffd1f2', hemi: '#c9b6ff', ground: '#1a0533' },
     NineMensMorris: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 120, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },
+    DotsAndBoxes: { pano: paintClassroom, floor: 'planks', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#e6ddc6', sun: '#fffaf0', hemi: '#f6f2ea', ground: '#9a8a68' },
     Mancala: { pano: paintSavanna, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#c47a45', sun: '#ffd9a8', hemi: '#ffe1c4', ground: '#5a2a18' },
     CodeBreaker: { pano: paintSpyHQ, floor: 'diamondPlate', nearTiles: 3, horizon: 0.38, panoX: 0, fog: '#061016', sun: '#d8fff4', hemi: '#bff5e6', ground: '#08141a', extras: 'data' },
 };

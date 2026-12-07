@@ -79,6 +79,7 @@ export class PieceFactory {
             case 'CodeBreaker': return this.codePeg(piece);
             case 'Mancala': return this.seeds(variant);
             case 'NineMensMorris': return this.morrisMan(owner);
+            case 'DotsAndBoxes': return piece === 'Pawn' ? this.claimedBox(owner) : this.pencilLine(owner, variant);
             default: return this.fallback(owner);
         }
     }
@@ -568,6 +569,43 @@ export class PieceFactory {
         head.scaling.y = 0.72;
         head.position.y = 0.24;
         head.material = mat; head.parent = root;
+        return root;
+    }
+
+    // Dots and Boxes ----------------------------------------------------------
+
+    /** A coloured-pencil stroke between two dots; variant 'h' runs across, 'v' runs up the page. */
+    pencilLine(owner, variant) {
+        const B = this.B;
+        const root = this.root(`pencil-${owner}-${variant}`);
+        const bar = B.MeshBuilder.CreateCapsule('stroke', { radius: 0.045, height: 0.98, tessellation: 12, orientation: new B.Vector3(1, 0, 0) }, this.scene);
+        bar.scaling.y = 0.45;
+        bar.position.y = 0.025;
+        if (variant === 'v') bar.rotation.y = Math.PI / 2;
+        bar.material = this.mats.plastic(this.ownerHex(owner), { gloss: 0.3, emissive: 0.15 });
+        bar.parent = root;
+        return root;
+    }
+
+    /** A claimed box: hatched in the owner's colour with their letter. */
+    claimedBox(owner) {
+        const B = this.B;
+        const hex = this.ownerHex(owner);
+        const letter = owner === 1 ? 'X' : 'O';
+        const root = this.root(`box-${owner}`);
+        const tile = B.MeshBuilder.CreateGround('box-fill', { width: 0.95, height: 0.95 }, this.scene);
+        tile.position.y = 0.004;
+        tile.material = this.mats.canvas(`box-${letter}-${hex}`, 128, 128, ctx => {
+            ctx.clearRect(0, 0, 128, 128);
+            ctx.strokeStyle = hex; ctx.globalAlpha = 0.45; ctx.lineWidth = 5;
+            for (let k = -128; k < 128; k += 18) { ctx.beginPath(); ctx.moveTo(k, 128); ctx.lineTo(k + 128, 0); ctx.stroke(); }
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = hex;
+            ctx.font = '800 76px "Segoe UI", system-ui, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(letter, 64, 70);
+        }, { alpha: true, emissive: 0.25 });
+        tile.parent = root;
         return root;
     }
 

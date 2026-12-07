@@ -15,5 +15,6 @@ public enum GameType
     CodeBreaker,
     Mancala,
     NineMensMorris,
-    Hex
+    Hex,
+    DotsAndBoxes
 }

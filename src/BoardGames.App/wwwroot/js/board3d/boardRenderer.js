@@ -13,7 +13,7 @@ import { Tweens, ease } from './tween.js';
 
 const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris']);
 const LINE_GAMES = new Set(['TicTacToe', 'ConnectFour', 'Gomoku']);
-const GHOST_GAMES = new Set(['TicTacToe', 'Gomoku', 'ConnectFour', 'Othello', 'Hex']);
+const GHOST_GAMES = new Set(['TicTacToe', 'Gomoku', 'ConnectFour', 'Othello', 'Hex', 'DotsAndBoxes']);
 
 const COLOURS = {
     valid: '#4ade80',
@@ -337,9 +337,7 @@ class BoardRenderer {
             const piece = state.pieces[i];
             if (!piece || !this.board.cells.has(i)) continue;
             const owner = state.owners[i];
-            const variant = state.game === 'Battleship' ? shipVariant(state.pieces, state.owners, state.size, i)
-                : state.game === 'Mancala' ? `${state.counts[i]}${i === 6 || i === 13 ? 's' : ''}`
-                : '';
+            const variant = variantFor(state, i, piece);
             next.set(i, { owner, piece, variant, key: `${owner}|${piece}|${variant}` });
         }
         return next;
@@ -774,7 +772,7 @@ class BoardRenderer {
     ghost(i) {
         const state = this.state;
         if (state.currentPlayer === 0) return;
-        const node = this.factory.create(state.game, 'Mark', state.currentPlayer, '');
+        const node = this.factory.create(state.game, 'Mark', state.currentPlayer, variantFor(state, i, 'Mark'));
         if (!node) return;
         node.position.copyFrom(this.cellPos(i));
         node.getChildMeshes().forEach(m => { m.visibility = 0.45; m.isPickable = false; });
@@ -1069,6 +1067,7 @@ class BoardRenderer {
             case 'Gomoku': case 'Othello': case 'Hex': return 'stone';
             case 'ConnectFour': return 'plastic';
             case 'CodeBreaker': return 'peg';
+            case 'DotsAndBoxes': return e.piece === 'Pawn' ? 'chime' : 'scribble';
             case 'Battleship': return e.piece === 'Hit' ? 'boom' : e.piece === 'Miss' ? 'splash' : 'peg';
             default: return 'wood';
         }
@@ -1168,6 +1167,16 @@ function perspectiveAngles(state) {
         alpha: -Math.PI / 2 + (state.rotationZ * Math.PI) / 180,
         beta: Math.max(0.05, Math.min(1.45, (state.rotationX * Math.PI) / 180)),
     };
+}
+
+/** Per-cell shape variant a piece needs beyond its type (ship hull ends, seed counts, line direction). */
+function variantFor(state, i, piece) {
+    switch (state.game) {
+        case 'Battleship': return shipVariant(state.pieces, state.owners, state.size, i);
+        case 'Mancala': return `${state.counts[i]}${i === 6 || i === 13 ? 's' : ''}`;
+        case 'DotsAndBoxes': return piece === 'Mark' ? (Math.floor(i / state.size) % 2 === 0 ? 'h' : 'v') : '';
+        default: return '';
+    }
 }
 
 /** Hull-segment shape for a Battleship cell: orientation plus which ends are bow/stern. */

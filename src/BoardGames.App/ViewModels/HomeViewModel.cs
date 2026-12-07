@@ -516,6 +516,11 @@ public sealed class HomeViewModel : IDisposable
             BoardSize = HexRules.DefaultSize;
             Is3D = false;
         }
+        else if (type == GameType.DotsAndBoxes)
+        {
+            BoardSize = DotsAndBoxesRules.BoardDimension;
+            Is3D = false;
+        }
         else if (type == GameType.Mancala)
         {
             BoardSize = MancalaRules.BoardDimension; // 16 cells: 12 pits, 2 stores, 1 marker

@@ -75,6 +75,7 @@ window.tttSound = (function () {
         capture: () => { noise(0.09, { freq: 900, q: 2, gain: 0.35 }); tone(180, 0.12, { type: 'triangle', gain: 0.12, toFreq: 90 }); },
         seed: () => { noise(0.025, { freq: 5000 + Math.random() * 1500, q: 10, gain: 0.25 }); },
         chime: () => { tone(1046, 0.4, { gain: 0.12 }); tone(1568, 0.5, { gain: 0.08, delay: 0.06 }); },
+        scribble: () => { for (let k = 0; k < 3; k++) noise(0.06, { freq: 2600 + k * 700, q: 3, gain: 0.18, delay: k * 0.05 }); },
     };
 
     return {
