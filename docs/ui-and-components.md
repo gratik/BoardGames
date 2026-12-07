@@ -190,7 +190,7 @@ Only available for Tic-Tac-Toe (`Is3DSupported`).
 
 ## Page title
 
-The browser tab shows the current game, e.g. "Chess · Board Games" (`GameCatalog.PageTitle`). `GameCatalog.DisplayName` is the single place for each game's player-facing name.
+The browser tab shows the current game, e.g. "Chess · Board Games" (`GameCatalog.PageTitle`). `GameCatalog.DisplayName` is the single place for each game's player-facing name. `<HeadOutlet>` in `App.razor` must be `InteractiveServer` (like `<Routes>`), or the title never changes after the first render.
 
 ## Result banner
 
