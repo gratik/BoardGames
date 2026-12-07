@@ -246,7 +246,7 @@ class BoardRenderer {
 
         const key = [state.game, state.size, state.depth, state.perspective,
             state.depth > 1 && state.perspective ? state.spacing : '',
-            normaliseHex(state.xColor), normaliseHex(state.oColor),
+            normaliseHex(state.xColor), normaliseHex(state.oColor), state.players ?? 2, (state.colours ?? []).slice(2).join(','),
             STONE_GAMES.has(state.game) ? this.gfx.traditionalStones : ''].join('|');
 
         if (key !== this.layoutKey) {
@@ -311,7 +311,7 @@ class BoardRenderer {
         this.hoverMesh?.dispose();
         this.hoverCell = -1;
 
-        this.factory = new PieceFactory(B, this.scene, this.mats, { xColor: state.xColor, oColor: state.oColor }, { traditionalStones: this.gfx.traditionalStones });
+        this.factory = new PieceFactory(B, this.scene, this.mats, { xColor: state.xColor, oColor: state.oColor, all: state.colours }, { traditionalStones: this.gfx.traditionalStones });
         this.board = buildBoard(B, this.scene, this.mats, state);
         this.board.root.getChildMeshes().forEach(m => {
             if (m.name.startsWith('c4-rail') || m.name.startsWith('c4-foot') || m.name.startsWith('c4-bottom') || m.name === 'cb-shield') {

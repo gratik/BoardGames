@@ -137,6 +137,8 @@
     [Parameter] public bool IsClickable { get; set; }
     [Parameter] public string PlayerXColor { get; set; } = "#1976d2";
     [Parameter] public string PlayerOColor { get; set; } = "#d32f2f";
+    /// <summary>Colours of players 3–6 (games for more than two).</summary>
+    [Parameter] public IReadOnlyList<string>? ExtraColours { get; set; }
     [Parameter] public EventCallback<int> OnHoverStart { get; set; }
     [Parameter] public EventCallback OnHoverEnd { get; set; }
     [Parameter] public int BoardSize { get; set; } = 3;
@@ -243,7 +245,12 @@
                 return $"color: {cbColor}; font-size: 2.2rem; filter: drop-shadow(0 0 2px rgba(0,0,0,0.5));";
             }
 
-            var color = Value == Player.X ? PlayerXColor : PlayerOColor;
+            var color = Value switch
+            {
+                Player.X => PlayerXColor,
+                Player.O => PlayerOColor,
+                _ => ExtraColours is { } extra && (int)Value >= 3 && (int)Value - 3 < extra.Count ? extra[(int)Value - 3] : PlayerTurns.DefaultColour(Value),
+            };
             if (Piece == PieceType.Pawn || Piece == PieceType.King || Piece == PieceType.Mark)
                 return $"color: {color}; font-size: 2.2rem;";
             

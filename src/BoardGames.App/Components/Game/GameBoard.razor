@@ -56,6 +56,7 @@
                                       IsClickable="@IsHumanClickable(index)"
                                       PlayerXColor="@PlayerXColor"
                                       PlayerOColor="@PlayerOColor"
+                                      ExtraColours="ExtraColours"
                                       OnCellClick="HandleCellClick"
                                       OnHoverStart="HandleHoverStart"
                                       OnHoverEnd="HandleHoverEnd"
@@ -99,6 +100,8 @@
     [Parameter] public int PerspectiveSpacing { get; set; } = -140;
     [Parameter] public string PlayerXColor { get; set; } = "#1976d2";
     [Parameter] public string PlayerOColor { get; set; } = "#d32f2f";
+    /// <summary>Colours of players 3–6 in games for more than two.</summary>
+    [Parameter] public IReadOnlyList<string>? ExtraColours { get; set; }
     [Parameter] public int? HintIndex { get; set; }
     [Parameter] public int? SelectedSourceIndex { get; set; }
     [Parameter] public IReadOnlyList<int>? ValidDestinations { get; set; }
@@ -267,6 +270,7 @@
         {
             XColor = PlayerXColor,
             OColor = PlayerOColor,
+            ExtraColours = ExtraColours,
             Selected = SelectedSourceIndex,
             Hint = HintIndex,
             ValidDestinations = ValidDestinations,

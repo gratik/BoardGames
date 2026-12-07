@@ -13,6 +13,9 @@ public sealed record BoardConfiguration
     public int Depth { get; init; }
     public int WinLength { get; init; }
 
+    /// <summary>How many players take part (2 for most games; up to 6 where the game allows it).</summary>
+    public int Players { get; init; } = 2;
+
     public int CellCount => Size * Size * Depth;
 
     public BoardConfiguration(int size, int winLength, int depth = 1)

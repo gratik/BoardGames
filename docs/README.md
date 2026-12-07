@@ -50,7 +50,7 @@ dotnet test tests/BoardGames.Tests
 | Dots and Boxes | `DotsAndBoxesRules` | Placement (draw a line) | 11×11 grid = 5×5 boxes |
 | Hnefatafl | `HnefataflRules` | Movement (rook-like) | 11×11 |
 | Go | `GoRules` | Placement (plus a pass move) | 9×9 |
-| Chinese Checkers | `ChineseCheckersRules` | Movement (steps and hop chains), two players | 17×17 grid, 121-hole star |
+| Chinese Checkers | `ChineseCheckersRules` | Movement (steps and hop chains), 2, 3, 4 or 6 players | 17×17 grid, 121-hole star |
 | Backgammon | `BackgammonRules` | Roll (encoded move), then one move per die | 6×6 (points, bars, trays, dice cells) |
 
 ## Core concepts (read these first)

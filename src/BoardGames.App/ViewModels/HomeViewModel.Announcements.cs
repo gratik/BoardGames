@@ -44,14 +44,13 @@ public sealed partial class HomeViewModel
             Announcement = _engine.Result == GameResult.InProgress ? $"New game of {GameCatalog.DisplayName(SelectedGame)}." : null;
             return;
         }
-        var mover = _engine.MoveMovers[^1] == Player.X ? PlayerXName : PlayerOName;
+        var mover = NameOf(_engine.MoveMovers[^1]);
         var text = $"{mover}: {notations[^1]}.";
         text += _engine.Result switch
         {
-            GameResult.XWins => $" {PlayerXName} wins{(_engine.ResultReason is { } r ? $" ({r})" : "")}.",
-            GameResult.OWins => $" {PlayerOName} wins{(_engine.ResultReason is { } r ? $" ({r})" : "")}.",
+            var r when r.IsWin() => $" {NameOf(r.Winner())} wins{(_engine.ResultReason is { } why ? $" ({why})" : "")}.",
             GameResult.Draw => " It's a draw.",
-            _ when Mode == GameMode.PvP => $" {(_engine.CurrentPlayer == Player.X ? PlayerXName : PlayerOName)} to move.",
+            _ when Mode == GameMode.PvP => $" {NameOf(_engine.CurrentPlayer)} to move.",
             _ => _engine.CurrentPlayer == ViewerSide && Mode != GameMode.CvC ? " Your turn." : "",
         };
         Announcement = text;

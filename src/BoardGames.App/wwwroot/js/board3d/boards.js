@@ -778,14 +778,24 @@ function buildStar(B, scene, mats, state) {
     base.material = mats.wood('star-wood', '#b98a55', '#7a532b', 149, 0.4);
     base.receiveShadows = true; base.isPickable = false; base.parent = root;
 
-    // Tint each point: the two playing points in the players' colours, the rest in soft pastels.
-    const pointColour = (q, r) => {
-        if (r > 4) return state.xColor;
-        if (r < -4) return state.oColor;
-        if (q > 4) return '#e8c547'; if (q < -4) return '#7fbf7f';
+    // Tint each point: a player's home point in their colour, empty points in soft pastels.
+    // Points go round the star: near (r > 4), y < -4, q > 4, far (r < -4), y > 4, q < -4
+    // (same numbering as ChineseCheckersRules); SEATS says which point each player starts in.
+    const SEATS = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 6: [0, 1, 2, 3, 4, 5] };
+    const PASTELS = ['#7fa8d6', '#f0a35e', '#e8c547', '#d68f8f', '#b58fd6', '#7fbf7f'];
+    const colours = state.colours?.length ? state.colours : [state.xColor, state.oColor];
+    const seats = SEATS[state.players] ?? SEATS[2];
+    const pointOf = (q, r) => {
         const y = -q - r;
-        if (y > 4) return '#b58fd6'; if (y < -4) return '#f0a35e';
-        return null;
+        if (r > 4) return 0; if (y < -4) return 1; if (q > 4) return 2;
+        if (r < -4) return 3; if (y > 4) return 4; if (q < -4) return 5;
+        return -1;
+    };
+    const pointColour = (q, r) => {
+        const point = pointOf(q, r);
+        if (point < 0) return null;
+        const player = seats.indexOf(point);
+        return player >= 0 ? colours[player] ?? PASTELS[point] : PASTELS[point];
     };
     const dimple = mats.plastic('#3a2412', { gloss: 0.2 });
     for (let i = 0; i < 17 * 17; i++) {

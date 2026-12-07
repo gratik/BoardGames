@@ -182,7 +182,8 @@ Reuse `PieceType` enum values where possible (`Mark`, `Pawn`, `King`, etc.). Add
 new(GameType.YourGame, "Your Game", typeof(YourGameRules), BoardSize: 8),
 // optional: Depth: 2, WinLength: 4, Adjustable: true,
 //           FirstSide: "Play White", SecondSide: "Play Black",
-//           Icon: "♞", Tagline: "One line for the game picker", ShowsCaptures: true
+//           Icon: "♞", Tagline: "One line for the game picker", ShowsCaptures: true,
+//           PlayerCounts: [2, 3, 4]   // more than two players: rules read board.Players
 ```
 
 From this entry the app:
@@ -192,6 +193,7 @@ From this entry the app:
 - shows each side's captured pieces in the status bar when `ShowsCaptures` is true
 - sets the board up when the game is picked (`HomeViewModel.HandleGameTypeChangedAsync`, `BoardConfig`): `BoardSize`, `Depth` (above 1 the board is always layered), `WinLength` (defaults to the board size)
 - offers the board-size picker and 3D toggle only when `Adjustable` is true
+- offers a players picker when `PlayerCounts` has more than one entry (see *More than two players* in [Game engine and moves](game-engine-and-moves.md))
 - labels the "play as" choices with `FirstSide` / `SecondSide`
 - uses `Name` for the tab title and Move History headings
 

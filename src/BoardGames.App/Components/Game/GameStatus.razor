@@ -1,8 +1,11 @@
 @using BoardGames.App.Core.Services
 @* The status bar: a plate for each player (the one to move glows), the turn or result in the
    middle with the move count, and each side's captured pieces in games that take pieces. *@
-<div class="status @StatusClass">
-    @PlayerPlate(Player.X, PlayerXName, PlayerXColor)
+<div class="status @StatusClass @(IsMulti ? "status-multi" : null)">
+    @if (!IsMulti)
+    {
+        @PlayerPlate(Player.X, PlayerXName, PlayerXColor)
+    }
     <div class="status-center">
         <div class="status-line">
             <span class="status-icon @(IconTinted ? "status-icon-tinted" : null)" style="@(IconTinted ? $"color:{TurnColor}" : null)">@StatusIcon</span>
@@ -19,7 +22,19 @@
             <span class="status-moves">@(MoveCount == 1 ? "1 move" : $"{MoveCount} moves")</span>
         }
     </div>
-    @PlayerPlate(Player.O, PlayerOName, PlayerOColor)
+    @if (IsMulti)
+    {
+        <div class="status-plates">
+            @foreach (var p in Players!)
+            {
+                @PlayerPlate(p.Side, p.Name, p.Colour)
+            }
+        </div>
+    }
+    else
+    {
+        @PlayerPlate(Player.O, PlayerOName, PlayerOColor)
+    }
 </div>
 
 @code {
@@ -32,6 +47,18 @@
     [Parameter] public string PlayerOColor { get; set; } = "#d32f2f";
     /// <summary>Go and Gomoku stones are slate and shell (false: the player colours).</summary>
     [Parameter] public bool TraditionalStones { get; set; } = true;
+    /// <summary>Everyone in the game; with more than two, the plates sit in a row under the turn line.</summary>
+    [Parameter] public IReadOnlyList<PlayerInfo>? Players { get; set; }
+
+    private bool IsMulti => Players is { Count: > 2 };
+
+    private string NameOf(Player side) =>
+        side == Player.X ? PlayerXName : side == Player.O ? PlayerOName
+        : Players?.FirstOrDefault(p => p.Side == side)?.Name ?? PlayerTurns.DefaultName(side);
+
+    private string ColourOf(Player side) =>
+        side == Player.X ? PlayerXColor : side == Player.O ? PlayerOColor
+        : Players?.FirstOrDefault(p => p.Side == side)?.Colour ?? PlayerTurns.DefaultColour(side);
 
     private IReadOnlyList<(PieceType Type, int Count)> _lostX = [];
     private IReadOnlyList<(PieceType Type, int Count)> _lostO = [];
@@ -49,11 +76,11 @@
     {
         bool playing = Engine.Result == GameResult.InProgress;
         bool active = playing && Engine.CurrentPlayer == side;
-        bool won = (side == Player.X && Engine.Result == GameResult.XWins) || (side == Player.O && Engine.Result == GameResult.OWins);
-        // Pieces this player took are the ones the other side lost.
-        var taken = side == Player.X ? _lostO : _lostX;
+        bool won = Engine.Result.Winner() == side;
+        // Pieces this player took are the ones the other side lost (two-player games only).
+        var taken = side == Player.X ? _lostO : side == Player.O ? _lostX : [];
         var takenOwner = side == Player.X ? Player.O : Player.X;
-        <div class="player-plate @(side == Player.X ? "plate-x" : "plate-o") @(active ? "plate-active" : null) @(won ? "plate-won" : null) @(playing && !active ? "plate-waiting" : null)"
+        <div class="player-plate @(side == Player.X ? "plate-x" : side == Player.O ? "plate-o" : "plate-extra") @(active ? "plate-active" : null) @(won ? "plate-won" : null) @(playing && !active ? "plate-waiting" : null)"
              style="--plate-color:@color">
             <span class="player-avatar">@GetInitials(name)</span>
             <span class="plate-body">
@@ -103,12 +130,11 @@
 
     private string StatusText => Engine.Result switch
     {
-        GameResult.XWins => $"{PlayerXName} wins!{Because} 🎉",
-        GameResult.OWins => $"{PlayerOName} wins!{Because} 🎉",
+        var r when r.IsWin() => $"{NameOf(r.Winner())} wins!{Because} 🎉",
         GameResult.Draw  => Engine.ResultReason is { } reason ? $"Draw — {reason.ToLowerInvariant()}" : "It's a draw!",
         _ => IsAiThinking
-                ? $"{(Engine.CurrentPlayer == Player.X ? PlayerXName : PlayerOName)} is thinking…"
-                : $"{(Engine.CurrentPlayer == Player.X ? PlayerXName : PlayerOName)}'s turn"
+                ? $"{NameOf(Engine.CurrentPlayer)} is thinking…"
+                : $"{NameOf(Engine.CurrentPlayer)}'s turn"
     };
 
     /// <summary>" (checkmate)" when the rules gave a reason for the win.</summary>
@@ -116,7 +142,7 @@
 
     private string StatusIcon => Engine.Result switch
     {
-        GameResult.XWins or GameResult.OWins => "🏆",
+        var r when r.IsWin() => "🏆",
         GameResult.Draw => "🤝",
         _ => TurnIcon.Glyph
     };
@@ -128,12 +154,13 @@
 
     private bool IconTinted => Engine.Result == GameResult.InProgress && TurnIcon.Tinted;
 
-    private string TurnColor => Engine.CurrentPlayer == Player.O ? PlayerOColor : PlayerXColor;
+    private string TurnColor => ColourOf(Engine.CurrentPlayer);
 
     private string StatusClass => Engine.Result switch
     {
         GameResult.XWins => "status-win status-x",
         GameResult.OWins => "status-win status-o",
+        var r when r.IsWin() => "status-win",
         GameResult.Draw  => "status-draw",
         _ => "status-playing"
     };

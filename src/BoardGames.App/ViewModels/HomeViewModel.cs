@@ -85,6 +85,34 @@ public sealed partial class HomeViewModel : IDisposable
     public string PlayerOName { get; private set; } = "Player O";
     public string PlayerXColor { get; private set; } = "#1976d2";
     public string PlayerOColor { get; private set; } = "#d32f2f";
+
+    /// <summary>How many players take part (more than two only where the game allows it, and never online).</summary>
+    public int PlayerCount { get; private set; } = 2;
+
+    /// <summary>The player counts the current game offers; the header shows a picker when there is a choice.</summary>
+    public IReadOnlyList<int> PlayerCounts => GameCatalog.Get(SelectedGame).SupportedPlayerCounts;
+    public bool IsPlayerCountSupported => PlayerCounts.Count > 1 && Mode != GameMode.Online;
+
+    /// <summary>Names for players 3–6 (X and O have their own, editable ones).</summary>
+    private readonly Dictionary<Player, string> _extraNames = new();
+
+    /// <summary>The players in the current game, in turn order, with their names and colours.</summary>
+    public IReadOnlyList<PlayerInfo> PlayersInPlay =>
+        PlayerTurns.InPlay(_engine.Board.Players).Select(p => new PlayerInfo(p, NameOf(p), ColourOf(p))).ToList();
+
+    public string NameOf(Player side) => side switch
+    {
+        Player.X => PlayerXName,
+        Player.O => PlayerOName,
+        _ => _extraNames.TryGetValue(side, out var name) ? name : PlayerTurns.DefaultName(side),
+    };
+
+    public string ColourOf(Player side) => side switch
+    {
+        Player.X => PlayerXColor,
+        Player.O => PlayerOColor,
+        _ => PlayerTurns.DefaultColour(side),
+    };
     public int? HintIndex { get; private set; }
     public int? SelectedSourceIndex { get; private set; }
     public IReadOnlyList<int>? ValidDestinations { get; private set; }
@@ -108,7 +136,7 @@ public sealed partial class HomeViewModel : IDisposable
             var game = GameCatalog.Get(SelectedGame);
             int winLength = game.WinLength ?? BoardSize;
             int depth = game.Depth > 1 ? game.Depth : Is3D ? BoardSize : 1;
-            return new BoardConfiguration(BoardSize, winLength, depth);
+            return new BoardConfiguration(BoardSize, winLength, depth) { Players = Mode == GameMode.Online ? 2 : PlayerCount };
         }
     }
     private bool _resultPersisted;
@@ -130,7 +158,7 @@ public sealed partial class HomeViewModel : IDisposable
         "ARGO", "SYREN", "OBERON", "KIRA", "DRACO"
     ];
 
-    private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X);
+    private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X, int Players = 2);
 
     public async Task InitializeAsync()
     {
@@ -201,7 +229,7 @@ public sealed partial class HomeViewModel : IDisposable
                 if (StatsRefreshRequested != null)
                     await StatsRefreshRequested();
 
-                if (_engine.Result == GameResult.XWins || _engine.Result == GameResult.OWins)
+                if (_engine.Result.IsWin())
                 {
                     await _js.InvokeVoidAsync("tttSound.play", "win");
                     if (!Graphics.ReduceMotion)
@@ -220,15 +248,10 @@ public sealed partial class HomeViewModel : IDisposable
                 {
                     var dramaticHold = _dramaticWinPending;
                     _cvcMoveDelay = Math.Max(CvcMinDelay, (int)(_cvcMoveDelay * CvcDecayFactor));
-                    var resultLabel = _engine.Result switch
-                    {
-                        GameResult.XWins => GetPlayerLabel(Player.X),
-                        GameResult.OWins => GetPlayerLabel(Player.O),
-                        _ => "Draw"
-                    };
+                    var resultLabel = _engine.Result.IsWin() ? GetPlayerLabel(_engine.Result.Winner()) : "Draw";
                     _cameraOverlay.SetCueMessage($"Camera hold: {resultLabel} – next cycle {_cvcMoveDelay}ms", NotifyStateChanged);
 
-                    if (dramaticHold && (_engine.Result == GameResult.XWins || _engine.Result == GameResult.OWins))
+                    if (dramaticHold && _engine.Result.IsWin())
                         _cameraOverlay.ShowVictory("Victory hold", $"Camera hold: {resultLabel} wins", VictoryHoldDurationMs, NotifyStateChanged);
 
                     ScheduleCvcRestart(dramaticHold);
@@ -240,7 +263,7 @@ public sealed partial class HomeViewModel : IDisposable
             }
             else if (Mode == GameMode.CvC)
             {
-                var lastPlayer = _engine.CurrentPlayer == Player.X ? Player.O : Player.X;
+                var lastPlayer = _engine.MoveMovers.Count > 0 ? _engine.MoveMovers[^1] : Player.X;
                 if (TryTriggerForkHighlight(lastPlayer))
                     _cameraOverlay.SetCueMessage($"{GetPlayerLabel(lastPlayer)} is setting up a fork", NotifyStateChanged);
                 _cvcScheduler.Schedule(_cvcMoveDelay, TriggerAiMoveWithIndicatorAsync);
@@ -530,6 +553,7 @@ public sealed partial class HomeViewModel : IDisposable
             return;
         }
         if (mode != GameMode.PvP) AssignAiNamesIfNeeded(); // keep custom PvP names
+        else _extraNames.Clear(); // players 3–6 go back to "Player 3"…
         await StartNewGameAsync();
     }
 
@@ -573,6 +597,19 @@ public sealed partial class HomeViewModel : IDisposable
         await StartNewGameAsync();
     }
 
+    /// <summary>Choose how many play (games for more than two), then start a new game.</summary>
+    public async Task HandlePlayerCountChangedAsync(int players)
+    {
+        if (players == PlayerCount || !PlayerCounts.Contains(players)) return;
+        EndTutorial();
+        EndPuzzle();
+        PlayerCount = players;
+        // With more than two, the human (against the computer) always plays X, who moves first.
+        if (PlayerCount > 2) HumanSide = Player.X;
+        AssignAiNamesIfNeeded();
+        await StartNewGameAsync();
+    }
+
     public async Task HandleGameTypeChangedAsync(GameType type)
     {
         EndTutorial();
@@ -582,6 +619,11 @@ public sealed partial class HomeViewModel : IDisposable
         SelectedGame = type;
         BoardSize = game.BoardSize;
         if (!game.Adjustable) Is3D = false;
+        if (!game.SupportedPlayerCounts.Contains(PlayerCount))
+        {
+            PlayerCount = 2;
+            AssignAiNamesIfNeeded();
+        }
         await StartNewGameAsync();
     }
 
@@ -810,7 +852,8 @@ public sealed partial class HomeViewModel : IDisposable
                 PerspectiveRotationX,
                 PerspectiveRotationZ,
                 PerspectiveSpacing,
-                HumanSide);
+                HumanSide,
+                _engine.CurrentConfiguration.Players);
 
             var json = JsonSerializer.Serialize(state);
             await _js.InvokeVoidAsync("localStorage.setItem", "ttt_game_state", json);
@@ -841,10 +884,11 @@ public sealed partial class HomeViewModel : IDisposable
             PerspectiveRotationZ = state.RotZ;
             PerspectiveSpacing = state.Spacing;
             HumanSide = state.HumanSide == Player.O ? Player.O : Player.X;
+            PlayerCount = game.SupportedPlayerCounts.Contains(state.Players) ? state.Players : 2;
             _engine.HumanSide = HumanSide;
             AssignAiNamesIfNeeded();
 
-            var config = new BoardConfiguration(state.Size, state.WinLength, state.Depth);
+            var config = new BoardConfiguration(state.Size, state.WinLength, state.Depth) { Players = PlayerCount };
             await _engine.RestoreGame(SelectedGame, Mode, Difficulty, config, state.History);
         }
         catch { }
@@ -879,12 +923,12 @@ public sealed partial class HomeViewModel : IDisposable
         if (Mode == GameMode.Online && Seat == Player.None) return; // spectators only watch
         // PvC stats are from the human's point of view; PvP/CvC keep X as the reference side.
         var reference = Mode == GameMode.PvC ? HumanSide : Mode == GameMode.Online ? Seat : Player.X;
-        var referenceWins = reference == Player.X ? GameResult.XWins : GameResult.OWins;
+        var referenceWins = reference.WinFor();
         switch (_engine.Result)
         {
             case GameResult.Draw: await _statsService.IncrementDrawAsync(Mode); break;
             case var r when r == referenceWins: await _statsService.IncrementWinAsync(Mode); break;
-            case GameResult.XWins or GameResult.OWins: await _statsService.IncrementLossAsync(Mode); break;
+            case var r when r.IsWin(): await _statsService.IncrementLossAsync(Mode); break;
         }
 
         // Per-game records only count games that are yours to win: against the computer or online.
@@ -951,16 +995,32 @@ public sealed partial class HomeViewModel : IDisposable
         else if (Mode == GameMode.PvC && HumanSide == Player.O) { PlayerXName = PickAiName(rng, string.Empty); PlayerOName = "Player"; }
         else if (Mode == GameMode.PvC) { PlayerXName = "Player"; PlayerOName = PickAiName(rng, string.Empty); }
         else { PlayerXName = "Player X"; PlayerOName = "Player O"; }
+
+        // Players 3–6 are computers in PvC and CvC, and named by number in PvP.
+        _extraNames.Clear();
+        foreach (var side in PlayerTurns.InPlay(PlayerCount).Skip(2))
+        {
+            _extraNames[side] = Mode is GameMode.PvC or GameMode.CvC
+                ? PickAiName(rng, [PlayerXName, PlayerOName, .. _extraNames.Values])
+                : PlayerTurns.DefaultName(side);
+        }
     }
 
-    private static string PickAiName(Random rng, string exclude)
+    private static string PickAiName(Random rng, string exclude) => PickAiName(rng, [exclude]);
+
+    private static string PickAiName(Random rng, IReadOnlyCollection<string> exclude)
     {
         var name = AiNames[rng.Next(AiNames.Length)];
-        while (name == exclude) name = AiNames[rng.Next(AiNames.Length)];
+        while (exclude.Contains(name)) name = AiNames[rng.Next(AiNames.Length)];
         return name;
     }
 
-    private static string GetPlayerLabel(Player player) => player == Player.X ? "X (AI)" : "O (AI)";
+    private static string GetPlayerLabel(Player player) => player switch
+    {
+        Player.X => "X (AI)",
+        Player.O => "O (AI)",
+        _ => $"Player {(int)player} (AI)",
+    };
 
     public void Dispose()
     {

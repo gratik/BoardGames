@@ -72,6 +72,19 @@
 
 .plate-x { justify-self: start; }
 
+/* More than two players: turn line on top, a row of plates beneath. */
+.status-multi {
+    grid-template-columns: 1fr;
+    justify-items: center;
+}
+
+.status-plates {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+}
+
 .plate-waiting { opacity: 0.55; }
 
 .plate-active,

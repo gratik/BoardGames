@@ -21,7 +21,7 @@ export class PieceFactory {
      * @param {any} B Babylon namespace
      * @param {any} scene
      * @param {import('./materials.js').MaterialLibrary} mats
-     * @param {{xColor:string, oColor:string}} colours
+     * @param {{xColor:string, oColor:string, all?:string[]}} colours  all: every player's colour, X first
      */
     constructor(B, scene, mats, colours, options = {}) {
         this.B = B;
@@ -33,6 +33,7 @@ export class PieceFactory {
     }
 
     ownerHex(owner) {
+        if (owner > 2 && this.colours.all?.[owner - 1]) return this.colours.all[owner - 1];
         return owner === 1 ? this.colours.xColor : this.colours.oColor;
     }
 

@@ -20,7 +20,13 @@ public sealed record BoardSceneState
     public required string XColor { get; init; }
     public required string OColor { get; init; }
 
-    /// <summary>Owner per cell (0 = none, 1 = X, 2 = O) after visibility rules.</summary>
+    /// <summary>How many players take part.</summary>
+    public int Players { get; init; } = 2;
+
+    /// <summary>Each player's colour, X first (index = owner − 1).</summary>
+    public string[] Colours { get; init; } = [];
+
+    /// <summary>Owner per cell (0 = none, 1 = X, 2 = O, 3–6 = players 3–6) after visibility rules.</summary>
     public required int[] Owners { get; init; }
 
     /// <summary><see cref="PieceType"/> name per cell, or empty string when nothing is shown.</summary>
@@ -82,6 +88,8 @@ public sealed record BoardSceneState
     {
         public string XColor { get; init; } = "#1976d2";
         public string OColor { get; init; } = "#d32f2f";
+        /// <summary>Colours of players 3–6, in order, for games with more than two.</summary>
+        public IReadOnlyList<string>? ExtraColours { get; init; }
         public int? Selected { get; init; }
         public int? Hint { get; init; }
         public IReadOnlyList<int>? ValidDestinations { get; init; }
@@ -140,6 +148,8 @@ public sealed record BoardSceneState
             CurrentPlayer = (int)mover,
             XColor = view.XColor,
             OColor = view.OColor,
+            Players = board.Players,
+            Colours = [view.XColor, view.OColor, .. (view.ExtraColours ?? []).Take(Math.Max(0, board.Players - 2))],
             Owners = owners,
             Pieces = pieces,
             Pointers = pointers,

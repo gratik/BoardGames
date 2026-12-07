@@ -42,7 +42,7 @@ public sealed class GameEngine : IGameEngine
     public Player HumanSide
     {
         get => _humanSide;
-        set => _humanSide = value == Player.O ? Player.O : Player.X;
+        set => _humanSide = value is >= Player.X and <= Player.P6 ? value : Player.X;
     }
     public Difficulty Difficulty { get; private set; } = Difficulty.Medium;
     public bool CanUndo => _moveHistory.Count > 0;
@@ -205,19 +205,23 @@ public sealed class GameEngine : IGameEngine
     }
 
     /// <summary>
-    /// Hands the turn to the opponent if they can move; otherwise the same player keeps it
-    /// (a pass). Returns the game result after the move, with a reason when the rules give one
+    /// Hands the turn to the next player round the table who can move; players who can't are
+    /// skipped (a pass), and if nobody else can, the same player keeps it. Returns the game result
+    /// after the move, with a reason when the rules give one
     /// (<see cref="IPositionHistoryRules"/>: repetition, the 50-move rule…).
     /// </summary>
     private (GameResult Result, string? Reason) NextTurn(Board board, IReadOnlyList<Board> positions, ref Player toMove)
     {
-        var nextPlayer = toMove == Player.X ? Player.O : Player.X;
+        var nextPlayer = toMove.Next(board.Players);
         var result = _currentRules.CheckResult(board, nextPlayer);
         string? reason = null;
         if (_currentRules is IPositionHistoryRules history && history.CheckHistory(positions, nextPlayer) is { } verdict)
             (result, reason) = verdict;
-        if (result == GameResult.InProgress && PlayerHasLegalMoves(board, nextPlayer))
-            toMove = nextPlayer;
+        if (result != GameResult.InProgress) return (result, reason);
+        for (int tried = 1; tried < board.Players; tried++, nextPlayer = nextPlayer.Next(board.Players))
+        {
+            if (PlayerHasLegalMoves(board, nextPlayer)) { toMove = nextPlayer; break; }
+        }
         return (result, reason);
     }
 

@@ -45,7 +45,7 @@ No binary assets are needed: every texture, background and model is generated in
 
 | Change | Animation |
 |--------|-----------|
-| Layout key changed (game, size, depth, perspective spacing, player colours) | Rebuild the board; pieces drop in (or appear instantly if only colours/spacing changed) |
+| Layout key changed (game, size, depth, perspective spacing, player colours, number of players) | Rebuild the board; pieces drop in (or appear instantly if only colours/spacing changed) |
 | Movement games: piece vanished in one cell and appeared in another for the same owner | Lift, carry in an arc while leaning into the move (longer moves and knights go higher), set down, then squash-and-spring with a puff of dust; promotion swaps the model with a pop |
 | Piece removed, capture game (see below) | Knocked off in a high spinning arc into the capturer's tray |
 | Piece removed, other games | Capture: shrink, sink and fade |
@@ -149,6 +149,7 @@ In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer 
 
 - `BoardSceneState` is compared as a JSON string; only changed snapshots cross the circuit.
 - Piece templates are built per (game, piece, owner, variant); changing player colours rebuilds the factory.
+- Players 3–6 (owners 3–6) take their colour from `state.colours` (every player's colour, X first; `BoardSceneState.Colours`), via `PieceFactory.ownerHex`. The Chinese Checkers star tints each player's home point in their colour and the empty points in pastels (`SEATS` in `boards.js` must match `ChineseCheckersRules.Seats`).
 - The glow layer only picks up meshes with `metadata.glow` set (markers), so pieces and boards never bloom by accident.
 - When the browser tab is hidden, `requestAnimationFrame` pauses and so do animations. They resume when the tab is visible again.
 - The page loads the renderer through fingerprinted URLs (e.g. `boardRenderer.<hash>.js`) fixed at build time, so after editing a file in `wwwroot/js/board3d/` restart the app; a browser reload alone keeps the old script.

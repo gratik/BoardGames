@@ -233,4 +233,47 @@ public class HomeViewModelTests
         Assert.True(old!.AutoQuality);
         Assert.False(old.Shadows);
     }
+
+    private GameEngine CreateStarEngine()
+    {
+        var ai = new AiPlayer(new IAiStrategy[] { new RandomStrategy(new Random(42)), new WeightedStrategy(), new MinimaxStrategy() });
+        return new GameEngine(ai, new IGameRules[] { new TicTacToeRules(), new ChineseCheckersRules(new Random(1)) }, Mock.Of<ILogger<GameEngine>>());
+    }
+
+    [Fact]
+    public async Task PlayerCount_StartsAGameForThatMany_AndResetsForTwoPlayerGames()
+    {
+        var engine = CreateStarEngine();
+        var vm = CreateViewModel(engine);
+        await vm.HandleGameTypeChangedAsync(GameType.ChineseCheckers);
+        Assert.True(vm.IsPlayerCountSupported);
+
+        await vm.HandlePlayerCountChangedAsync(6);
+        Assert.Equal(6, engine.Board.Players);
+        Assert.Equal(6, vm.PlayersInPlay.Count);
+        Assert.Equal("Player 3", vm.NameOf(Player.P3));
+        Assert.Equal(6, vm.PlayersInPlay.Select(p => p.Colour).Distinct().Count());
+
+        await vm.HandlePlayerCountChangedAsync(5); // not offered
+        Assert.Equal(6, engine.Board.Players);
+
+        await vm.HandleGameTypeChangedAsync(GameType.TicTacToe);
+        Assert.Equal(2, vm.PlayerCount);
+        Assert.False(vm.IsPlayerCountSupported);
+    }
+
+    [Fact]
+    public async Task PlayerCount_AgainstTheComputer_GivesTheExtraPlayersComputerNames()
+    {
+        var engine = CreateStarEngine();
+        var vm = CreateViewModel(engine);
+        await vm.HandleGameTypeChangedAsync(GameType.ChineseCheckers);
+        await vm.HandleModeChangedAsync(GameMode.PvC);
+        await vm.HandlePlayerCountChangedAsync(4);
+
+        Assert.Equal(Player.X, vm.HumanSide);
+        var names = vm.PlayersInPlay.Select(p => p.Name).ToList();
+        Assert.Equal(4, names.Distinct().Count());
+        Assert.DoesNotContain("Player 3", names);
+    }
 }

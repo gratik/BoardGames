@@ -1,23 +1,29 @@
 @* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
 <section>
-    <h4>Chinese Checkers (two players)</h4>
+    <h4>Chinese Checkers (2, 3, 4 or 6 players)</h4>
     <p>A race across a star-shaped board: hop your marbles from your point of the star into the opposite one.</p>
 
     <h5>Setup</h5>
     <ul>
-        <li>Each player has 10 marbles in one point of the star. <strong>X</strong> starts nearest you, <strong>O</strong> opposite.</li>
+        <li>Choose how many play with the <strong>players</strong> picker in the header.</li>
+        <li>Each player has 10 marbles in one point of the star, coloured like their marbles. <strong>X</strong> always starts nearest you.</li>
+        <li><strong>2 players:</strong> opposite points. <strong>3:</strong> every other point, so each races into an empty point. <strong>4:</strong> two pairs facing each other. <strong>6:</strong> every point.</li>
+        <li>Against the computer you play X and the computer plays everyone else.</li>
     </ul>
 
     <h5>Moving</h5>
     <ul>
+        <li>Turns go round the table: X, O, then players 3 to 6.</li>
         <li><strong>Step:</strong> move one marble to any adjacent empty hole (six directions).</li>
-        <li><strong>Hop:</strong> jump over one adjacent marble, of either colour, into the empty hole straight beyond it.</li>
+        <li><strong>Hop:</strong> jump over one adjacent marble, of any colour, into the empty hole straight beyond it.</li>
         <li>Chain as many hops as you like in one move, in any direction. Hopping never captures.</li>
     </ul>
 
     <h5>Winning</h5>
     <ul>
-        <li>Be first to fill the opposite point. If every goal hole is filled and at least one marble is yours, you win, so leaving marbles at home can't block you forever.</li>
-        <li>400 moves without a winner is a draw.</li>
+        <li>Be first to fill the opposite point.</li>
+        <li>A player who never leaves home can't block you: if every goal hole is filled, at least one marble is yours and the rest belong to the player who started there, you win. Marbles of other players just passing through don't count.</li>
+        <li>With two players, a player who can't move loses; with more, they miss the turn.</li>
+        <li>200 moves per player without a winner is a draw.</li>
     </ul>
 </section>

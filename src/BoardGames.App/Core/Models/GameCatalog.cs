@@ -21,6 +21,7 @@ namespace BoardGames.App.Core.Models;
 /// <param name="Icon">A symbol for the game picker.</param>
 /// <param name="Tagline">One line saying what the game is about.</param>
 /// <param name="ShowsCaptures">Pieces only ever leave the board by capture, so the status bar shows what each side has taken.</param>
+/// <param name="PlayerCounts">How many players the game can be played by; null means two only.</param>
 public sealed record GameDescriptor(
     GameType Type,
     string Name,
@@ -33,7 +34,12 @@ public sealed record GameDescriptor(
     string SecondSide = "Play second",
     string Icon = "🎲",
     string Tagline = "",
-    bool ShowsCaptures = false);
+    bool ShowsCaptures = false,
+    IReadOnlyList<int>? PlayerCounts = null)
+{
+    /// <summary>The player counts on offer (just 2 for most games).</summary>
+    public IReadOnlyList<int> SupportedPlayerCounts => PlayerCounts ?? [2];
+}
 
 /// <summary>
 /// The game registry: one entry per game, in menu order. The header's game list, the help
@@ -76,7 +82,8 @@ public static class GameCatalog
         new(GameType.Go, "Go (9×9)", typeof(GoRules), GoRules.Size,
             Icon: "◐", Tagline: "Surround territory, capture stones"),
         new(GameType.ChineseCheckers, "Chinese Checkers", typeof(ChineseCheckersRules), ChineseCheckersRules.GridSize,
-            Icon: "✳", Tagline: "Hop your marbles across the star"),
+            Icon: "✳", Tagline: "Hop your marbles across the star, for 2 to 6 players",
+            PlayerCounts: ChineseCheckersRules.PlayerCounts),
         new(GameType.Backgammon, "Backgammon", typeof(BackgammonRules), BackgammonRules.BoardDimension,
             Icon: "🎲", Tagline: "Race your checkers home with the dice"),
     ];

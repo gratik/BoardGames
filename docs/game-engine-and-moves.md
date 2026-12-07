@@ -97,13 +97,22 @@ After every move (human or AI):
 2. Append encoded move to history
 3. `Result = CheckResult(board)`
 4. If still in progress:
-   - Determine next player (toggle X ↔ O)
+   - Determine next player round the table: `toMove.Next(board.Players)` (X ↔ O with two; X → O → P3 → … → X with more)
    - Check if next player has legal moves
    - **Placement special case**: if `GetAvailableMoves` contains `-1`, also verify `GetValidDestinations(-1, nextPlayer)` is non-empty
-   - If next player has no moves → skip turn (stay on current player) and re-check result
+   - If they have no moves → skip them and try the player after; if nobody else can move, the current player keeps the turn
 5. Raise `GameStateChanged`
 
-Player **X always starts**. In PvC, X is the human and O is the AI.
+Player **X always starts**. In PvC the human picks X or O (two players); with more than two the human is always X and everyone else is a computer.
+
+## More than two players
+
+- `Player` has `X`, `O`, then `P3`–`P6`; `GameResult` has `XWins`, `OWins`, `Draw`, then `P3Wins`–`P6Wins` (appended, so saved values keep their meaning).
+- `PlayerTurns` (`Core/Models/PlayerTurns.cs`) holds the helpers: `InPlay(count)` (turn order), `player.Next(count)`, `player.WinFor()`, `result.Winner()`, `result.IsWin()`, and default names ("Player 3") and colours for players 3–6. Prefer `result.IsWin()` / `Winner()` over comparing with `XWins` / `OWins`.
+- How many play is `BoardConfiguration.Players` (default 2), copied onto `Board.Players` and kept by `Clone()`. Rules read `board.Players`; two-player rules ignore it.
+- A game offers more than two with `PlayerCounts` in its `GameDescriptor` (Chinese Checkers: 2, 3, 4, 6). The header then shows a players picker (`HomeViewModel.PlayerCount`, `HandlePlayerCountChangedAsync`). Picking a two-player game resets it to 2, and online games are always two-player.
+- In the UI, `HomeViewModel.PlayersInPlay` (`PlayerInfo`: side, name, colour) feeds the status bar (a row of plates when more than two), the move list and the board (`ExtraColours` → `BoardSceneState.Colours`). Players 3–6 are named "Player 3"… in PvP and get computer names in PvC/CvC. Only X and O names and colours are editable.
+- Stats and records: a win counts when the winner is you (`reference.WinFor()`); anyone else winning is a loss.
 
 ## Game modes
 
@@ -157,6 +166,7 @@ await RestoreGame(..., history);
 ```csharp
 public record BoardConfiguration(int Size, int WinLength, int Depth = 1)
 {
+    public int Players { get; init; } = 2;   // how many play (see "More than two players")
     public int CellCount => Size * Size * Depth;
 }
 ```
@@ -193,7 +203,9 @@ Game state JSON (stored under `ttt_game_state`):
   "IsPerspective": false,
   "RotX": 45,
   "RotZ": -35,
-  "Spacing": -140
+  "Spacing": -140,
+  "HumanSide": 1,
+  "Players": 2
 }
 ```
 

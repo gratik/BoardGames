@@ -46,7 +46,7 @@ public static class CellDescription
         if (!counted) count = 0;
         if (owner == Player.None) return count > 0 ? (count == 1 ? "1 seed" : $"{count} seeds") : "empty";
         if (!visible) return "hidden";
-        var side = SideWord(game, owner) ?? (owner == Player.X ? "X" : "O");
+        var side = SideWord(game, owner) ?? owner switch { Player.X => "X", Player.O => "O", _ => $"player {(int)owner}" };
         var what = piece switch
         {
             PieceType.Mark => null,

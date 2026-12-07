@@ -259,4 +259,36 @@ public class GameStatusTests : BunitContext
         Assert.Equal("●", cut.Find(".status-icon").TextContent.Trim());
         Assert.Contains("color:#abcdef", cut.Find(".status-icon").GetAttribute("style"));
     }
+
+    // ── More than two players ───────────────────────────────────────────────
+
+    private static readonly IReadOnlyList<PlayerInfo> FourPlayers =
+    [
+        new(Player.X, "Ann", "#1976d2"), new(Player.O, "Bob", "#d32f2f"),
+        new(Player.P3, "Cat", "#2e9d4f"), new(Player.P4, "Dan", "#e0a800"),
+    ];
+
+    [Fact]
+    public void MultiPlayer_ShowsAPlateForEveryone_AndTheThirdPlayersTurn()
+    {
+        var cut = Render<GameStatus>(p => p
+            .Add(s => s.Engine, CreateMock(currentPlayer: Player.P3).Object)
+            .Add(s => s.PlayerXName, "Ann").Add(s => s.PlayerOName, "Bob")
+            .Add(s => s.Players, FourPlayers));
+
+        Assert.Equal(4, cut.FindAll(".player-plate").Count);
+        Assert.Contains("Cat's turn", cut.Find(".status-text").TextContent);
+        Assert.Contains("Cat", cut.Find(".plate-active").TextContent);
+    }
+
+    [Fact]
+    public void MultiPlayer_NamesTheWinner()
+    {
+        var cut = Render<GameStatus>(p => p
+            .Add(s => s.Engine, CreateMock(GameResult.P4Wins).Object)
+            .Add(s => s.Players, FourPlayers));
+
+        Assert.Contains("Dan wins", cut.Find(".status-text").TextContent);
+        Assert.Contains("Dan", cut.Find(".plate-won").TextContent);
+    }
 }

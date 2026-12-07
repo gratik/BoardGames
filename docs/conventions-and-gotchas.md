@@ -160,10 +160,12 @@ Moves are stored as `(from + 1) * 10000 + to`.
 ### Chinese Checkers (`ChineseCheckersRules`)
 
 - Holes use axial coordinates (q, r), stored at `(r + 8) × 17 + (q + 8)` on a 17×17 grid; a hole is on the star when all cube coordinates are within ±8 and at most one is outside ±4 (121 holes)
-- X starts in the near point (r > 4) and races to the far point (r < −4)
+- The six points are numbered 0–5 round the star (`Points`): near (r > 4), y < −4, q > 4, far (r < −4), y > 4, q < −4. `Along(point, cell)` measures progress towards the opposite point
+- Seats by player count (`Seats`): 2 → points 0, 3; 3 → 0, 2, 4 (every goal is an empty point); 4 → 0, 1, 3, 4 (two opposite pairs); 6 → all. X always has the near point; `StartOf` / `GoalOf(player, players)` give a player's points. `boards.js` has the same `SEATS` table to tint the points in the players' colours
 - `Reachable` returns single steps plus every hop-chain landing. The moving marble's own start hole counts as empty mid-chain
-- Win = every goal hole occupied and at least one by you (anti-spoiling). Move count for the 400-move draw is in `Board.GetCount(0)` (off the star)
-- Two players only: the engine's `Player` type is X/O (see the roadmap's engine item)
+- Win = every goal hole occupied, at least one by you, and the rest only by the player who started there (anti-spoiling). Marbles of other players passing through don't count, otherwise a crowded six-player star hands out early wins. Move count for the draw (400 moves per two players: 600 for three, 1200 for six) is in `Board.GetCount(0)` (off the star)
+- With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
+- Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
 ### Chess special moves
 

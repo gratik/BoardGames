@@ -35,7 +35,9 @@ BoardGames.App/
 │   │   ├── GameType.cs          # Enum of supported games
 │   │   ├── GameMode.cs          # PvP, PvC, CvC
 │   │   ├── GameResult.cs
-│   │   ├── Player.cs
+│   │   ├── Player.cs            # X, O, then P3–P6
+│   │   ├── PlayerTurns.cs       # Turn order, winners, default names/colours for any number of players
+│   │   ├── PlayerInfo.cs        # Side, name and colour of a player, for the UI
 │   │   ├── PieceType.cs         # Shared piece enum across games
 │   │   ├── Difficulty.cs
 │   │   ├── GameStats.cs

@@ -7,16 +7,20 @@ using BoardGames.App.Core.Models;
 namespace BoardGames.App.Core.Services;
 
 /// <summary>
-/// Two-player Chinese Checkers on the 121-hole star.
+/// Chinese Checkers on the 121-hole star, for 2, 3, 4 or 6 players (<see cref="Board.Players"/>).
 ///
 /// Holes use axial coordinates (q, r) with cube y = −q − r; a hole is on the star when every cube
 /// coordinate is within ±8 and at most one of them is outside ±4. It is stored on a 17×17 grid at
-/// index (r + 8) × 17 + (q + 8). X starts in the near point (r &gt; 4) and races to the far point
-/// (r &lt; −4); O does the opposite.
+/// index (r + 8) × 17 + (q + 8). The star's six points are numbered 0–5 going round it, starting
+/// with the near point (r &gt; 4); each player starts in one and races to the point opposite.
+/// X always has the near point. With two players O has the far point; with three, players sit on
+/// every other point (so their goals are empty); with four, two opposite pairs; with six, all.
 ///
 /// A move is either one step to an adjacent empty hole, or a chain of hops, each over a single
-/// adjacent marble (of either colour) into the empty hole beyond. You win by filling your goal point:
-/// every goal hole occupied, at least one by you (so a stubborn opponent can't block you forever).
+/// adjacent marble (of any colour) into the empty hole beyond. You win by filling your goal point:
+/// every goal hole occupied, at least one by you, and any others by the player who started there
+/// (so a stubborn player who never leaves home can't block you forever, but marbles merely passing
+/// through don't count for you).
 /// </summary>
 public sealed class ChineseCheckersRules : IGameRules, IAiMoveProvider
 {
@@ -45,12 +49,47 @@ public sealed class ChineseCheckersRules : IGameRules, IAiMoveProvider
 
     private static readonly HashSet<int> HoleSet = [.. Holes];
 
-    /// <summary>X's starting point (near side) is O's goal and vice versa.</summary>
-    public static readonly int[] NearPoint = Holes.Where(i => Axial(i).R > 4).ToArray();
-    public static readonly int[] FarPoint = Holes.Where(i => Axial(i).R < -4).ToArray();
+    /// <summary>
+    /// How far along its own axis a hole is, for each point: 8 at that point's tip, −8 at the tip
+    /// opposite. Points go round the star: near (r &gt; 4), then y &lt; −4, q &gt; 4, far (r &lt; −4),
+    /// y &gt; 4 and q &lt; −4.
+    /// </summary>
+    private static int Along(int point, int cell)
+    {
+        var (q, r) = Axial(cell);
+        return point switch { 0 => r, 1 => q + r, 2 => q, 3 => -r, 4 => -q - r, _ => -q };
+    }
 
-    public static int[] StartOf(Player p) => p == Player.X ? NearPoint : FarPoint;
-    public static int[] GoalOf(Player p) => p == Player.X ? FarPoint : NearPoint;
+    /// <summary>The ten holes of each of the six points, in order round the star.</summary>
+    public static readonly int[][] Points = Enumerable.Range(0, 6)
+        .Select(p => Holes.Where(i => Along(p, i) > 4).ToArray()).ToArray();
+
+    /// <summary>X's starting point (near side) is O's goal and vice versa in a two-player game.</summary>
+    public static readonly int[] NearPoint = Points[0];
+    public static readonly int[] FarPoint = Points[3];
+
+    /// <summary>The player counts the star supports.</summary>
+    public static readonly int[] PlayerCounts = [2, 3, 4, 6];
+
+    /// <summary>Which point each player (X, O, P3…) starts in, for each player count.</summary>
+    private static int[] Seats(int players) => players switch
+    {
+        3 => [0, 2, 4],
+        4 => [0, 1, 3, 4],
+        6 => [0, 1, 2, 3, 4, 5],
+        _ => [0, 3],
+    };
+
+    /// <summary>The point <paramref name="p"/> starts in (−1 if they aren't playing).</summary>
+    public static int SeatOf(Player p, int players = 2)
+    {
+        var seats = Seats(players);
+        int k = (int)p - 1;
+        return k >= 0 && k < seats.Length ? seats[k] : -1;
+    }
+
+    public static int[] StartOf(Player p, int players = 2) => SeatOf(p, players) is var s and >= 0 ? Points[s] : [];
+    public static int[] GoalOf(Player p, int players = 2) => SeatOf(p, players) is var s and >= 0 ? Points[(s + 3) % 6] : [];
 
     private readonly Random _random;
 
@@ -58,7 +97,6 @@ public sealed class ChineseCheckersRules : IGameRules, IAiMoveProvider
 
     public ChineseCheckersRules(Random random) => _random = random;
 
-    private static Player Opponent(Player p) => p == Player.X ? Player.O : Player.X;
     private static bool IsValidBoard(Board board) => board.Size == GridSize && board.Depth == 1;
 
     private static int Step(int index, (int dq, int dr) d, int times = 1)
@@ -71,8 +109,8 @@ public sealed class ChineseCheckersRules : IGameRules, IAiMoveProvider
     public void InitializeBoard(Board board)
     {
         if (!IsValidBoard(board)) return;
-        foreach (var i in NearPoint) board.MakeMove(i, Player.X, PieceType.Pawn);
-        foreach (var i in FarPoint) board.MakeMove(i, Player.O, PieceType.Pawn);
+        foreach (var p in PlayerTurns.InPlay(board.Players))
+            foreach (var i in StartOf(p, board.Players)) board.MakeMove(i, p, PieceType.Pawn);
     }
 
     // ── Moves ───────────────────────────────────────────────────────
@@ -130,60 +168,99 @@ public sealed class ChineseCheckersRules : IGameRules, IAiMoveProvider
 
     // ── Results ─────────────────────────────────────────────────────
 
+    /// <summary>Who started in point <paramref name="point"/>, or None if nobody sits there.</summary>
+    private static Player SeatedAt(int point, int players)
+    {
+        var seats = Seats(players);
+        int k = Array.IndexOf(seats, point);
+        return k < 0 ? Player.None : (Player)(k + 1);
+    }
+
     private static bool HasWon(Board board, Player p)
     {
-        var goal = GoalOf(p);
-        return goal.All(i => board[i] != Player.None) && goal.Any(i => board[i] == p);
+        int seat = SeatOf(p, board.Players);
+        if (seat < 0) return false;
+        var goal = Points[(seat + 3) % 6];
+        var blocker = SeatedAt((seat + 3) % 6, board.Players);
+        bool mine = false;
+        foreach (var i in goal)
+        {
+            if (board[i] == p) mine = true;
+            else if (board[i] == Player.None || board[i] != blocker) return false;
+        }
+        return mine;
     }
+
+    private static int HexDistance(int a, int b)
+    {
+        var (aq, ar) = Axial(a);
+        var (bq, br) = Axial(b);
+        int dq = aq - bq, dr = ar - br;
+        return (Math.Abs(dq) + Math.Abs(dr) + Math.Abs(dq + dr)) / 2;
+    }
+
+    /// <summary>The first player to fill their goal point, or None.</summary>
+    private static Player Winner(Board board) =>
+        PlayerTurns.InPlay(board.Players).FirstOrDefault(p => HasWon(board, p));
 
     public GameResult CheckResult(Board board, Player playerToMove = Player.None)
     {
         if (!IsValidBoard(board)) return GameResult.InProgress;
-        if (HasWon(board, Player.X)) return GameResult.XWins;
-        if (HasWon(board, Player.O)) return GameResult.OWins;
-        if (playerToMove != Player.None && GetAvailableMoves(board, playerToMove).Count == 0)
-            return playerToMove == Player.X ? GameResult.OWins : GameResult.XWins;
-        if (board.GetCount(MoveCounterCell) >= DrawAfterMoves) return GameResult.Draw;
+        if (Winner(board) is var winner and not Player.None) return winner.WinFor();
+        // Two players: a side left with no move loses. With more, they just miss the turn.
+        if (board.Players == 2 && playerToMove != Player.None && GetAvailableMoves(board, playerToMove).Count == 0)
+            return playerToMove.Next().WinFor();
+        if (board.GetCount(MoveCounterCell) >= DrawAfterMoves * board.Players / 2) return GameResult.Draw;
         return GameResult.InProgress;
     }
 
-    public int[]? GetWinningLine(Board board)
-    {
-        if (HasWon(board, Player.X)) return GoalOf(Player.X);
-        if (HasWon(board, Player.O)) return GoalOf(Player.O);
-        return null;
-    }
+    public int[]? GetWinningLine(Board board) =>
+        Winner(board) is var winner and not Player.None ? GoalOf(winner, board.Players) : null;
 
     public int GetPointers(int index) => 0;
 
     // ── Computer play ───────────────────────────────────────────────
 
     /// <summary>How far a marble still has to travel (rows to the goal tip), measured along the board's axis.</summary>
-    private static int Remaining(int cell, Player p)
-    {
-        var (_, r) = Axial(cell);
-        return p == Player.X ? r + 8 : 8 - r;
-    }
+    private static int Remaining(int cell, Player p, int players) => Along(SeatOf(p, players), cell) + 8;
 
     private static int Evaluate(Board board, Player me)
     {
+        int players = board.Players;
         int Score(Player p)
         {
-            int total = 0, worst = 0, home = 0;
+            int total = 0, worst = 0, home = 0, reach = 0, inTheWay = 0;
+            var start = StartOf(p, players);
+            var goal = GoalOf(p, players);
+            // Goal holes still to fill, and other players' goals (parking there blocks them).
+            var open = goal.Where(h => board[h] != p).ToArray();
             foreach (var i in Holes)
             {
                 if (board[i] != p) continue;
-                int d = Remaining(i, p);
+                int d = Remaining(i, p, players);
                 total += d;
                 worst = Math.Max(worst, d);
-                if (StartOf(p).Contains(i)) home++;
+                if (start.Contains(i)) home++;
+                if (goal.Contains(i)) continue;
+                if (open.Length > 0) reach += open.Min(h => HexDistance(i, h));
+                if (InSomeoneElsesGoal(i, p, players)) inTheWay++;
             }
-            // Distance dominates; stragglers and marbles still at home cost extra.
-            return -(total * 10 + worst * 6 + home * 8);
+            // Distance dominates; stragglers, marbles still at home, marbles not yet heading for a
+            // free goal hole, and marbles parked in another player's goal cost extra.
+            return -(total * 10 + worst * 6 + home * 8 + reach * 4 + inTheWay * 12);
         }
-        if (HasWon(board, me)) return 100_000;
-        if (HasWon(board, Opponent(me))) return -100_000;
-        return Score(me) - Score(Opponent(me));
+        var winner = Winner(board);
+        if (winner == me) return 100_000;
+        if (winner != Player.None) return -100_000;
+        // Against several players, what matters is staying ahead of the closest rival.
+        return Score(me) - PlayerTurns.InPlay(players).Where(p => p != me).Max(Score);
+    }
+
+    private static bool InSomeoneElsesGoal(int cell, Player p, int players)
+    {
+        foreach (var other in PlayerTurns.InPlay(players))
+            if (other != p && GoalOf(other, players).Contains(cell)) return true;
+        return false;
     }
 
     public int HeuristicEvaluate(Board board, Player maximizer) => Evaluate(board, maximizer);
@@ -207,14 +284,14 @@ public sealed class ChineseCheckersRules : IGameRules, IAiMoveProvider
         if (difficulty == Difficulty.Easy)
         {
             // Any move that makes progress, chosen loosely.
-            var forward = scored.Where(s => Remaining(s.Move.To, player) < Remaining(s.Move.From, player)).ToList();
+            var forward = scored.Where(s => Remaining(s.Move.To, player, board.Players) < Remaining(s.Move.From, player, board.Players)).ToList();
             var pool = forward.Count > 0 ? forward : scored;
             return Encode(pool[_random.Next(Math.Min(pool.Count, 8))].Move);
         }
         if (difficulty == Difficulty.Medium || scored[0].Score >= 100_000) return Encode(scored[0].Move);
 
-        // Hard: prefer the move whose best opponent reply still leaves us furthest ahead.
-        var them = Opponent(player);
+        // Hard: prefer the move whose best reply by the next player still leaves us furthest ahead.
+        var them = player.Next(board.Players);
         (int, int) best = scored[0].Move;
         int bestValue = int.MinValue;
         foreach (var (move, after, _) in scored.Take(12))

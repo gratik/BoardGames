@@ -37,14 +37,15 @@
 
                 // Turns don't always alternate (passes, extra turns, setup phases): use the recorded mover.
                 var player = Movers is not null && i < Movers.Count ? Movers[i] : (i % 2 == 0 ? Player.X : Player.O);
-                var playerName = player == Player.X ? PlayerXName : PlayerOName;
-                var playerColor = player == Player.X ? PlayerXColor : PlayerOColor;
+                var info = Players?.FirstOrDefault(p => p.Side == player);
+                var playerName = info?.Name ?? (player == Player.X ? PlayerXName : PlayerOName);
+                var playerColor = info?.Colour ?? (player == Player.X ? PlayerXColor : PlayerOColor);
                 var state = ReplayIndex is int shown ? (moveNumber == shown ? "history-current" : moveNumber > shown ? "history-future" : "") : "";
 
                 <div class="history-item @state" role="button" tabindex="0" title="Show the position after this move"
                      @onclick="() => OnReplayGoTo.InvokeAsync(index + 1)">
                     <span class="move-number">@moveNumber.</span>
-                    <span class="player-mark" style="color: @playerColor">@(player == Player.X ? "X" : "O")</span>
+                    <span class="player-mark" style="color: @playerColor">@(player switch { Player.X => "X", Player.O => "O", _ => ((int)player).ToString() })</span>
                     <span class="player-info">
                         <span class="player-name">@playerName</span>
                         <span class="move-detail">@notation</span>
@@ -69,6 +70,8 @@
     [Parameter] public string PlayerOName { get; set; } = "Player O";
     [Parameter] public string PlayerXColor { get; set; } = "#1976d2";
     [Parameter] public string PlayerOColor { get; set; } = "#d32f2f";
+    /// <summary>Everyone in the game (names and colours), when there may be more than two.</summary>
+    [Parameter] public IReadOnlyList<PlayerInfo>? Players { get; set; }
     [Parameter] public bool Is3D { get; set; }
     [Parameter] public int BoardSize { get; set; } = 3;
 

@@ -29,7 +29,16 @@
                         <option value="@GameMode.Online">Online</option>
                     }
                 </select>
-                @if (ViewModel.Mode == GameMode.PvC)
+                @if (ViewModel.IsPlayerCountSupported)
+                {
+                    <select class="select-sm player-count-select" value="@ViewModel.PlayerCount" @onchange="HandlePlayerCountChange" title="Number of players">
+                        @foreach (var n in ViewModel.PlayerCounts)
+                        {
+                            <option value="@n">@n players</option>
+                        }
+                    </select>
+                }
+                @if (ViewModel.Mode == GameMode.PvC && ViewModel.PlayerCount == 2)
                 {
                     <select class="select-sm" value="@ViewModel.HumanSide" @onchange="HandleHumanSideChange" title="Which side you play">
                         <option value="@Player.X">@ViewModel.SideLabel(Player.X)</option>
@@ -128,6 +137,12 @@
     {
         if (Enum.TryParse<Player>(e.Value?.ToString(), out var side))
             await ViewModel.HandleHumanSideChangedAsync(side);
+    }
+
+    private async Task HandlePlayerCountChange(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var players))
+            await ViewModel.HandlePlayerCountChangedAsync(players);
     }
 
     private async Task HandleDifficultyChange(ChangeEventArgs e)

@@ -17,12 +17,12 @@ else
         <div class="card game-card @(ViewModel.ShowShake ? "shake" : null)">
 @if (ShowResultCard)
 {
-    var winner = ViewModel.Engine.Result == GameResult.XWins ? ViewModel.PlayerXName
-               : ViewModel.Engine.Result == GameResult.OWins ? ViewModel.PlayerOName : null;
+    var winnerSide = ViewModel.Engine.Result.Winner();
+    var winner = winnerSide == Player.None ? null : ViewModel.NameOf(winnerSide);
     var moves = ViewModel.Engine.MoveHistory.Count;
-    <div class="result-card @(winner is null ? "result-draw" : ViewModel.Engine.Result == GameResult.XWins ? "result-x" : "result-o")"
+    <div class="result-card @(winner is null ? "result-draw" : winnerSide == Player.X ? "result-x" : "result-o")"
          role="dialog" aria-labelledby="result-title" aria-live="polite"
-         style="--result-color:@(ViewModel.Engine.Result == GameResult.OWins ? ViewModel.PlayerOColor : ViewModel.PlayerXColor)">
+         style="--result-color:@(winnerSide == Player.None ? ViewModel.PlayerXColor : ViewModel.ColourOf(winnerSide))">
         <button class="result-close" aria-label="Close" title="Close" @onclick="DismissResult">✕</button>
         <div class="result-emblem" aria-hidden="true">@(winner is null ? "🤝" : "🏆")</div>
         <div class="result-body">
@@ -116,7 +116,7 @@ else
                     }
                 </div>
             }
-            <GameStatus Engine="ViewModel.Engine" IsAiThinking="@ViewModel.IsAiThinking" PlayerXName="@ViewModel.PlayerXName" PlayerOName="@ViewModel.PlayerOName" PlayerXColor="@ViewModel.PlayerXColor" PlayerOColor="@ViewModel.PlayerOColor" TraditionalStones="@ViewModel.Graphics.TraditionalStones" />
+            <GameStatus Engine="ViewModel.Engine" IsAiThinking="@ViewModel.IsAiThinking" PlayerXName="@ViewModel.PlayerXName" PlayerOName="@ViewModel.PlayerOName" PlayerXColor="@ViewModel.PlayerXColor" PlayerOColor="@ViewModel.PlayerOColor" TraditionalStones="@ViewModel.Graphics.TraditionalStones" Players="ViewModel.PlayersInPlay" />
             <GameBoard Engine="ViewModel.Engine"
                        OnHumanMove="ViewModel.HandleHumanMoveAsync"
                        OnHoverStart="ViewModel.HandleHoverStart"
@@ -128,6 +128,7 @@ else
                        ValidDestinations="@ViewModel.ValidDestinations"
                        PlayerXColor="@ViewModel.PlayerXColor"
                        PlayerOColor="@ViewModel.PlayerOColor"
+                       ExtraColours="ViewModel.PlayersInPlay.Skip(2).Select(p => p.Colour).ToList()"
                        ForkCells="@ViewModel.ForkCells"
                        BlockCells="@ViewModel.BlockCells"
                        DrawCells="@ViewModel.DrawCells"
@@ -236,6 +237,7 @@ else
                      PlayerOName="@ViewModel.PlayerOName"
                      PlayerXColor="@ViewModel.PlayerXColor"
                      PlayerOColor="@ViewModel.PlayerOColor"
+                     Players="ViewModel.PlayersInPlay"
                      Is3D="ViewModel.Is3D"
                      BoardSize="ViewModel.BoardSize" />
     </div>

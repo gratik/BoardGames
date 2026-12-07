@@ -67,7 +67,7 @@ Code health:
 
 ## 6. Engine
 
-- [ ] **More than two players** — `Player` is X/O throughout (turns, stats, AI, hidden info). Supporting 3–6 sides would unlock Chinese Checkers for up to six, and games like Ludo.
+- [x] **More than two players** — `Player` gains `P3`–`P6`, `BoardConfiguration.Players` sets how many play, and the engine passes the turn round the table (`PlayerTurns`). Chinese Checkers is now for 2, 3, 4 or 6 players. A game for more than two (Ludo, say) only needs `PlayerCounts` in its catalog entry and rules that read `board.Players`. Online play stays two-player.
 
 ## 7. New games (suggested order)
 
@@ -79,5 +79,5 @@ Code health:
 | 4 | ~~**Dots and Boxes**~~ ✅ done | Very simple rules; fits the chalkboard/neon look. |
 | 5 | ~~**Hnefatafl**~~ ✅ done | Asymmetric movement game; reuses the movement-game plumbing. |
 | 6 | ~~**Go (9×9)**~~ ✅ done | Reuses Gomoku's board and stones; captures and scoring are the real work. |
-| 7 | ~~**Chinese Checkers**~~ ✅ done (two players) | Chained hops on the star board. The 3–6 player game needs the engine to support more than two sides; see below. |
+| 7 | ~~**Chinese Checkers**~~ ✅ done (2, 3, 4 or 6 players) | Chained hops on the star board. |
 | 8 | ~~**Backgammon**~~ ✅ done | Dice and racing; biggest rules lift, so it comes last. |
