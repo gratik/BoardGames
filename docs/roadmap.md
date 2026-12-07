@@ -27,11 +27,19 @@ Priority order, highest first. Tick items off as they land.
 - [x] **Game registry** — `GameCatalog.All` holds one `GameDescriptor` per game (name, rules class, board size, layers, win length, side names). The header, help sidebar, board set-up, "play as" labels and DI registration all read it, and each game's rules page is its own `Components/Help/{GameType}Help.razor`. Adding a game no longer touches the view model, `MainLayout`, `HelpDialog` or `Program.cs`.
 - [x] **Rules-provided actions** — rules implement `IGameActions` to offer buttons (Go's Pass, Backgammon's Roll dice, Battleship's Random fleet); the view model shows whatever the rules offer (`Actions`, `PerformActionAsync`) and an action can also be triggered by clicking a board cell (Backgammon's dice). Dice and fleets are randomised by the rules, so the recorded move replays and syncs online exactly.
 
-## 4. Engine
+## 4. Visual polish (in order)
+
+- [ ] **Board takes centre stage** — the camera fits each board (wide boards like Backgammon, Mancala and Battleship are framed properly), a taller canvas that fills its area edge to edge with a soft vignette, and a compact statistics panel that shows only the current mode.
+- [ ] **Restyle the UI around the scene** — a darker translucent header with a logo and a visual game picker, a richer status bar (turn glow, move count, captured pieces), a game-over results card (winner, reason, length; Rematch / Replay), and one consistent type scale and palette for light and dark themes.
+- [ ] **Moves feel better** — pieces lift and arc between squares, land with a small bounce and dust, captured pieces fly to a tray beside the board, the last move's squares stay highlighted, and legal moves show as soft glowing dots.
+- [ ] **Pieces and materials** — bevelled, textured Backgammon checkers; slate-and-shell Go stones; glass-bead Mancala seeds; lacquered board finishes with reflections and better shadows on higher graphics settings.
+- [ ] **Start screen and transitions** — a home screen of game cards (preview, one-line description) and a fade or camera fly-in when switching games.
+
+## 5. Engine
 
 - [ ] **More than two players** — `Player` is X/O throughout (turns, stats, AI, hidden info). Supporting 3–6 sides would unlock Chinese Checkers for up to six, and games like Ludo.
 
-## 5. New games (suggested order)
+## 6. New games (suggested order)
 
 | # | Game | Why this order |
 |---|------|----------------|
