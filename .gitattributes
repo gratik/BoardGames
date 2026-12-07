@@ -1,0 +1,3 @@
+# Vendored libraries are checked against SRI hashes: never rewrite their line endings.
+src/BoardGames.App/wwwroot/lib/babylonjs/** -text
+src/BoardGames.App/wwwroot/lib/earcut/** -text
