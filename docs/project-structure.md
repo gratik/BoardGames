@@ -18,7 +18,13 @@ BoardGames/
 BoardGames.App/
 ├── Program.cs                   # DI registration, middleware pipeline
 ├── ViewModels/
-│   └── HomeViewModel.cs         # Central UI orchestrator
+│   ├── HomeViewModel.cs         # Central UI orchestrator (partial class: game flow, settings, persistence)
+│   ├── HomeViewModel.Announcements.cs # Screen-reader announcements
+│   ├── HomeViewModel.Online.cs  # Online rooms: join, rejoin, reactions, away countdown
+│   ├── HomeViewModel.Tutorials.cs
+│   ├── HomeViewModel.Puzzles.cs
+│   ├── HomeViewModel.Progress.cs # Records and achievement toasts
+│   └── HomeViewModel.Replay.cs  # Replay stepping and playback
 ├── Core/
 │   ├── Interfaces/
 │   │   └── IGameRules.cs        # Game rules contract

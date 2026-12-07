@@ -139,7 +139,7 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - 5×5 boxes on an 11×11 grid: (even, even) dots, (even, odd) horizontal lines, (odd, even) vertical lines, (odd, odd) boxes
 - A line is a `Mark` owned by whoever drew it; a claimed box is a `Pawn` owned by its claimer
 - Completing a box sets the extra-turn marker on dot cell 0 (same trick as Mancala)
-- The renderer gives line pieces an `h`/`v` variant from the row parity (`variantFor` in `boardRenderer.js`)
+- The renderer gives line pieces an `h`/`v` variant from the row parity (`variantFor` in `pieceVariants.js`)
 
 ### Hnefatafl (`HnefataflRules`)
 

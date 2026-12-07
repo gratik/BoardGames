@@ -1,0 +1,389 @@
+// BoardRenderer mixin: move markers, highlights, win lines and heat labels.
+
+import { ease } from './tween.js';
+import { normaliseHex } from './materials.js';
+import { backgammonCell } from './boards.js';
+import { MOVEMENT_GAMES, LINE_GAMES, LAST_MOVE_TILES, LAST_MOVE_RINGS, GHOST_GAMES, COLOURS } from './palette.js';
+import { variantFor } from './pieceVariants.js';
+
+export const markerMethods = {
+    // ── Markers & highlights ────────────────────────────────────────
+
+    clearMarkers() {
+        this.highlight.removeAllMeshes();
+        for (const { mesh } of this.markers) mesh.dispose(false, false);
+        this.markers = [];
+        for (const m of this.ownedMaterials) { m.diffuseTexture?.dispose(); m.emissiveTexture?.dispose(); m.dispose(); }
+        this.ownedMaterials = [];
+    },
+
+    markerPos(i, lift = 0) {
+        const cell = this.board.cells.get(i);
+        const p = (cell.marker ?? cell.pos).clone();
+        if (this.board.vertical) p.z -= 0.28;
+        else p.y += this.board.markerLift + lift;
+        return p;
+    },
+
+    addMarker(mesh, hex, alpha = 0.9, pulse = false) {
+        const B = this.B;
+        mesh.isPickable = false;
+        mesh.parent = this.markerRoot;
+        mesh.material = this.mats.glow(hex, alpha);
+        const c = B.Color3.FromHexString(normaliseHex(hex));
+        mesh.metadata = { glow: new B.Color4(c.r, c.g, c.b, 1) };
+        this.markers.push({ mesh, pulse });
+        return mesh;
+    },
+
+    ring(i, hex, diameter, thickness = 0.05, pulse = false, alpha = 0.9) {
+        const B = this.B;
+        if (this.gfx?.palette === 'highContrast') { thickness *= 1.7; alpha = 1; }
+        const m = B.MeshBuilder.CreateTorus('ring', { diameter, thickness, tessellation: 48 }, this.scene);
+        m.position.copyFrom(this.markerPos(i));
+        if (this.board.vertical) m.rotation.x = Math.PI / 2;
+        return this.addMarker(m, hex, alpha, pulse);
+    },
+
+    square(i, hex, pulse = true) {
+        const B = this.B;
+        const side = 0.9;
+        const m = B.MeshBuilder.CreateTorus('square', { diameter: side * Math.SQRT2, thickness: 0.05, tessellation: 4 }, this.scene);
+        m.rotation.y = Math.PI / 4;
+        m.position.copyFrom(this.markerPos(i));
+        if (this.board.vertical) { m.rotation.set(Math.PI / 2, 0, Math.PI / 4); }
+        return this.addMarker(m, hex, 0.9, pulse);
+    },
+
+    /** A flat tinted square on the cell, under any piece (no bloom). */
+    tile(i, hex, alpha) {
+        const B = this.B;
+        const m = B.MeshBuilder.CreateGround('tile', { width: 0.96, height: 0.96 }, this.scene);
+        m.position.copyFrom(this.markerPos(i, 0.001));
+        this.addMarker(m, hex, alpha, false);
+        m.metadata = null; // keep it out of the glow layer
+        return m;
+    },
+
+    dot(i, hex, diameter, alpha = 0.85, pulse = false) {
+        const B = this.B;
+        const m = B.MeshBuilder.CreateDisc('dot', { radius: diameter / 2, tessellation: 32, sideOrientation: B.Mesh.DOUBLESIDE }, this.scene);
+        m.position.copyFrom(this.markerPos(i, 0.004));
+        if (!this.board.vertical) m.rotation.x = Math.PI / 2;
+        return this.addMarker(m, hex, alpha, pulse);
+    },
+
+    /** Translucent preview of a hovered placement (Battleship ships), shaped like the real hull. */
+    ghostPreview(state) {
+        if (!state.ghost?.length) return;
+        const pieces = state.pieces.slice(), owners = state.owners.slice();
+        for (const g of state.ghost) { pieces[g.index] = g.piece; owners[g.index] = g.owner; }
+        for (const g of state.ghost) {
+            if (!this.board.cells.has(g.index)) continue;
+            const node = this.factory.create(state.game, g.piece, g.owner, shipVariant(pieces, owners, state.size, g.index));
+            if (!node) continue;
+            node.position.copyFrom(this.cellPos(g.index));
+            node.getChildMeshes().forEach(m => { m.visibility = 0.5; m.isPickable = false; });
+            node.parent = this.markerRoot;
+            this.markers.push({ mesh: node, pulse: false });
+        }
+    },
+
+    ghost(i) {
+        const state = this.state;
+        if (state.currentPlayer === 0) return;
+        const node = this.factory.create(state.game, 'Mark', state.currentPlayer, variantFor(state, i, 'Mark'));
+        if (!node) return;
+        node.position.copyFrom(this.cellPos(i));
+        node.getChildMeshes().forEach(m => { m.visibility = 0.45; m.isPickable = false; });
+        node.parent = this.markerRoot;
+        this.markers.push({ mesh: node, pulse: false });
+    },
+
+    updateMarkers(state) {
+        if (!this.board) return;
+        this.clearMarkers();
+        const B = this.B;
+        const game = state.game;
+        const has = i => this.board.cells.has(i);
+
+        // Last move: tint the squares it came from and went to (or ring the placed stone).
+        const last = (state.lastMove ?? []).filter(has);
+        if (LAST_MOVE_TILES.has(game) && !this.board.vertical) {
+            last.forEach((i, k) => this.tile(i, COLOURS.lastMove, k === last.length - 1 ? 0.34 : 0.2));
+        } else if (LAST_MOVE_RINGS.has(game)) {
+            const i = last[last.length - 1];
+            if (i !== undefined) this.ring(i, COLOURS.lastMove, game === 'ConnectFour' ? 0.98 : 1.12, 0.05, false, 0.85);
+        }
+
+        // Selected piece: lift it and outline it.
+        for (const [i, e] of this.pieces) {
+            const lifted = i === state.selected;
+            const baseY = this.cellPos(i).y;
+            const target = baseY + (lifted ? 0.15 : 0);
+            if (!e.animating && Math.abs(e.node.position.y - target) > 1e-3) {
+                const from = e.node.position.y;
+                this.tweens.cancelOwner(e);
+                this.tweens.add({ owner: e, duration: 160, easing: ease.outCubic, update: t => { e.node.position.y = from + (target - from) * t; } });
+            }
+            if (lifted) e.node.getChildMeshes().forEach(m => this.highlight.addMesh(m, B.Color3.FromHexString(COLOURS.selected)));
+        }
+        if (state.selected != null && has(state.selected)) this.ring(state.selected, COLOURS.selected, 0.9, 0.05);
+
+        // Legal destinations
+        for (const i of state.validDestinations) {
+            if (!has(i)) continue;
+            if (MOVEMENT_GAMES.has(game)) {
+                const occupant = this.pieces.get(i);
+                if (occupant && occupant.owner !== state.currentPlayer) {
+                    this.ring(i, COLOURS.capture, 0.88, 0.06, true);
+                    this.dot(i, COLOURS.capture, 0.9, 0.12);
+                } else {
+                    this.dot(i, COLOURS.valid, 0.52, 0.16); // soft halo
+                    this.dot(i, COLOURS.valid, 0.26, 0.9, true);
+                }
+            } else if (GHOST_GAMES.has(game)) {
+                if (!this.pieces.has(i)) this.ghost(i);
+            } else if (game === 'Backgammon') {
+                this.dot(i, COLOURS.valid, 0.42, 0.85, true);
+            } else if (game === 'Battleship' && !state.ghost?.length) {
+                this.ring(i, COLOURS.target, 0.6, 0.04, true);
+                this.dot(i, COLOURS.target, 0.12);
+            }
+        }
+
+        this.ghostPreview(state);
+
+        // Nine Men's Morris: stack the men each side still has in hand beside the board,
+        // and mark legal placements / removals.
+        if (game === 'NineMensMorris' && this.board.hand) {
+            for (const [owner, cell, side] of [[1, 1, 'X'], [2, 2, 'O']]) {
+                const inHand = 9 - (state.counts[cell] ?? 0);
+                for (let k = 0; k < inHand; k++) {
+                    const man = this.factory.create(game, 'Pawn', owner, '');
+                    if (!man) continue;
+                    man.position.copyFrom(this.board.hand[side]);
+                    man.position.z += (k - 4) * 0.78; // one row of up to nine along the board's side
+                    man.getChildMeshes().forEach(m => { m.isPickable = false; });
+                    man.parent = this.markerRoot;
+                    this.markers.push({ mesh: man, pulse: false });
+                }
+            }
+            for (const i of state.clickable) if (has(i) && !this.pieces.has(i)) this.dot(i, COLOURS.valid, 0.2, 0.5);
+        }
+
+        // Backgammon: ghost dice invite a roll; numbers on stacks taller than five.
+        if (game === 'Backgammon') {
+            if (state.selected == null) {
+                for (const i of state.clickable) if (i !== 28 && has(i)) this.ring(i, COLOURS.valid, 0.8, 0.03, false, 0.5);
+            }
+            if (state.clickable.includes(28)) {
+                const ghost = this.factory.create(game, 'Hit', state.currentPlayer, '5,2');
+                if (ghost) {
+                    ghost.position.copyFrom(this.cellPos(28));
+                    ghost.getChildMeshes().forEach(m => { m.visibility = 0.55; m.isPickable = false; });
+                    ghost.parent = this.markerRoot;
+                    this.markers.push({ mesh: ghost, pulse: true });
+                }
+                this.ring(28, COLOURS.submit, 2.2, 0.05, true, 0.8);
+            }
+            for (let i = 0; i < 28; i++) {
+                const n = state.counts[i] ?? 0;
+                if (n <= 5 || !this.pieces.has(i)) continue;
+                const c = backgammonCell(i);
+                const label = B.MeshBuilder.CreateGround('stack-count', { width: 0.5, height: 0.3 }, this.scene);
+                label.position.set(c.x, 0.5, c.z + (c.kind === 'pt' ? c.dir * 0.45 : 0));
+                label.material = this.mats.canvas(`count-${n}`, 128, 80, ctx => {
+                    ctx.clearRect(0, 0, 128, 80);
+                    ctx.fillStyle = 'rgba(30, 14, 4, 0.7)';
+                    ctx.beginPath(); ctx.roundRect(4, 4, 120, 72, 30); ctx.fill();
+                    ctx.fillStyle = '#ffe7c2';
+                    ctx.font = '700 52px "Segoe UI", system-ui, sans-serif';
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText(String(n), 64, 44);
+                }, { alpha: true, emissive: 0.6 });
+                label.isPickable = false;
+                label.parent = this.markerRoot;
+                this.markers.push({ mesh: label, pulse: false });
+            }
+        }
+
+        // Mancala: ring the pits you may sow from, and label every pit with its seed count.
+        if (game === 'Mancala') {
+            for (const i of state.clickable) if (has(i)) this.ring(i, COLOURS.valid, 1.02, 0.035, state.validDestinations.includes(i), 0.6);
+            for (let i = 0; i < 14; i++) {
+                const cell = this.board.cells.get(i);
+                if (!cell) continue;
+                const n = state.counts[i] ?? 0;
+                const label = B.MeshBuilder.CreateGround('count', { width: cell.store ? 0.7 : 0.5, height: cell.store ? 0.42 : 0.3 }, this.scene);
+                label.position.copyFrom(cell.labelPos);
+                label.material = this.mats.canvas(`count-${n}`, 128, 80, ctx => {
+                    ctx.clearRect(0, 0, 128, 80);
+                    ctx.fillStyle = 'rgba(30, 14, 4, 0.7)';
+                    ctx.beginPath(); ctx.roundRect(4, 4, 120, 72, 30); ctx.fill();
+                    ctx.fillStyle = '#ffe7c2';
+                    ctx.font = '700 52px "Segoe UI", system-ui, sans-serif';
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText(String(n), 64, 44);
+                }, { alpha: true, emissive: 0.6 });
+                label.isPickable = false;
+                label.parent = this.markerRoot;
+                this.markers.push({ mesh: label, pulse: false });
+            }
+        }
+
+        // Othello: show every legal move as a subtle dot.
+        if (game === 'Othello') {
+            for (const i of state.clickable) if (has(i) && !this.pieces.has(i)) this.dot(i, COLOURS.valid, 0.16, 0.55);
+        }
+
+        // Code Breaker: active row slots and the submit button.
+        if (game === 'CodeBreaker') {
+            for (const i of state.clickable) {
+                const cell = this.board.cells.get(i);
+                if (!cell) continue;
+                if (i % 11 === 4) this.submitButton(cell.slotCentre ?? cell.pos);
+                else this.ring(i, COLOURS.hint, 0.5, 0.03, true, 0.7);
+            }
+        }
+
+        if (state.hint != null && has(state.hint)) this.ring(state.hint, COLOURS.hint, 0.95, 0.06, true);
+        for (const i of state.fork) if (has(i)) this.square(i, COLOURS.fork);
+        for (const i of state.block) if (has(i)) this.square(i, COLOURS.block);
+        for (const i of state.draw) if (has(i)) this.square(i, COLOURS.draw);
+        for (const i of state.spotlight ?? []) if (has(i)) this.ring(i, COLOURS.hint, 0.95, 0.06, true);
+        if (this.focusCell >= 0 && has(this.focusCell)) this.square(this.focusCell, COLOURS.focus, false);
+
+        // Winning pieces + line
+        if (state.result !== 'InProgress' && state.winLine.length) {
+            for (const i of state.winLine) {
+                const e = this.pieces.get(i);
+                e?.node.getChildMeshes().forEach(m => this.highlight.addMesh(m, B.Color3.FromHexString(COLOURS.win)));
+            }
+            if (LINE_GAMES.has(game) && state.winLine.length >= 3) this.winLine(state.winLine);
+            if (game === 'Hex') this.winPath(state.winLine);
+        }
+
+        for (const h of state.heat) if (has(h.index)) this.heatLabel(h);
+
+        // Go: at the end, mark each side's territory with small squares in their colour.
+        if (state.territory?.length) {
+            state.territory.forEach((owner, i) => {
+                if (!owner || !has(i) || this.pieces.has(i)) return;
+                const m = B.MeshBuilder.CreateBox('territory', { width: 0.32, height: 0.03, depth: 0.32 }, this.scene);
+                m.position.copyFrom(this.markerPos(i, 0.01));
+                m.material = this.mats.plastic(owner === 1 ? state.xColor : state.oColor, { gloss: 0.6 });
+                m.isPickable = false;
+                m.parent = this.markerRoot;
+                this.markers.push({ mesh: m, pulse: false });
+            });
+        }
+    },
+
+    submitButton(pos) {
+        const B = this.B;
+        const btn = B.MeshBuilder.CreateCylinder('submit', { diameter: 0.62, height: 0.08, tessellation: 40 }, this.scene);
+        btn.position.copyFrom(pos);
+        btn.position.y += 0.05;
+        this.addMarker(btn, COLOURS.submit, 0.95, true);
+        const label = B.MeshBuilder.CreateGround('submit-label', { width: 0.5, height: 0.5 }, this.scene);
+        label.position.copyFrom(pos);
+        label.position.y += 0.095;
+        const mat = this.mats.canvas('submit-check', 128, 128, ctx => {
+            ctx.clearRect(0, 0, 128, 128);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 16;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(30, 66); ctx.lineTo(54, 90); ctx.lineTo(98, 40);
+            ctx.stroke();
+        }, { alpha: true, emissive: 1 });
+        label.material = mat;
+        label.isPickable = false;
+        label.parent = this.markerRoot;
+        this.markers.push({ mesh: label, pulse: false });
+    },
+
+    winLine(cells) {
+        const B = this.B;
+        let a = cells[0], b = cells[0], best = -1;
+        for (const i of cells) for (const j of cells) {
+            const d = B.Vector3.DistanceSquared(this.cellPos(i), this.cellPos(j));
+            if (d > best) { best = d; a = i; b = j; }
+        }
+        const off = this.board.vertical ? new B.Vector3(0, 0, -0.3) : new B.Vector3(0, 0.3, 0);
+        const tube = B.MeshBuilder.CreateTube('win-line', {
+            path: [this.cellPos(a).add(off), this.cellPos(b).add(off)], radius: 0.06, tessellation: 16, cap: B.Mesh.CAP_ALL,
+        }, this.scene);
+        this.addMarker(tube, COLOURS.win, 0.95, true);
+    },
+
+    /** A glowing line that follows a (possibly winding) chain of cells, e.g. Hex's winning path. */
+    winPath(cells) {
+        const B = this.B;
+        const pts = cells.filter(i => this.board.cells.has(i)).map(i => this.cellPos(i).add(new B.Vector3(0, 0.32, 0)));
+        if (pts.length < 2) return;
+        const tube = B.MeshBuilder.CreateTube('win-path', { path: pts, radius: 0.07, tessellation: 12, cap: B.Mesh.CAP_ALL }, this.scene);
+        this.addMarker(tube, COLOURS.win, 0.95, true);
+    },
+
+    heatLabel(h) {
+        const B = this.B;
+        const tex = new B.DynamicTexture('heat', { width: 128, height: 128 }, this.scene, true);
+        const ctx = tex.getContext();
+        ctx.clearRect(0, 0, 128, 128);
+        if (h.t != null) {
+            const r = Math.round(0xe3 + h.t * (0xff - 0xe3));
+            const g = Math.round(0xf2 + h.t * (0xe0 - 0xf2));
+            const bl = Math.round(0xfd + h.t * (0x66 - 0xfd));
+            ctx.fillStyle = `rgba(${r},${g},${bl},0.82)`;
+            roundRect(ctx, 6, 6, 116, 116, 18);
+            ctx.fill();
+        }
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (h.score != null) {
+            ctx.fillStyle = '#1e3a8a';
+            ctx.font = '700 44px "Segoe UI", system-ui, sans-serif';
+            ctx.fillText(String(h.score), 64, h.label ? 52 : 64);
+        }
+        if (h.label) {
+            ctx.fillStyle = '#92400e';
+            ctx.font = '600 22px "Segoe UI", system-ui, sans-serif';
+            ctx.fillText(h.label.slice(0, 10), 64, 96);
+        }
+        tex.hasAlpha = true;
+        tex.update(true);
+        const mat = new B.StandardMaterial('heat-mat', this.scene);
+        mat.diffuseTexture = tex;
+        mat.emissiveTexture = tex;
+        mat.useAlphaFromDiffuseTexture = true;
+        mat.disableLighting = true;
+        mat.backFaceCulling = false;
+        this.ownedMaterials.push(mat);
+        const plane = B.MeshBuilder.CreatePlane('heat', { size: 0.9 }, this.scene);
+        plane.position.copyFrom(this.markerPos(h.index, 0.006));
+        if (!this.board.vertical) plane.rotation.x = Math.PI / 2;
+        plane.material = mat;
+        plane.isPickable = false;
+        plane.parent = this.markerRoot;
+        this.markers.push({ mesh: plane, pulse: false });
+    },
+
+    pulseMarkers() {
+        if (!this.markers.length || !this.gfx?.animations || this.gfx.reduceMotion) return;
+        const s = 1 + Math.sin(performance.now() / 260) * 0.07;
+        for (const m of this.markers) if (m.pulse) m.mesh.scaling.setAll(s);
+    },
+};
+
+function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+}

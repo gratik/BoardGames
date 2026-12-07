@@ -16,7 +16,14 @@ GameBoard.razor ──(JSON BoardSceneState, every render if changed)──► b
 | `Core/Services/PieceVisibility.cs` | Shared fog-of-war rule (Battleship fleets, Code Breaker secret). Used by both `GameCell` and the scene state. |
 | `Components/Game/GameBoard.razor` | Hosts the canvas, imports the JS module, pushes JSON when it changes, receives `[JSInvokable]` callbacks. |
 | `wwwroot/js/board3d/babylonLoader.js` | Lazy-loads Babylon.js + earcut from `wwwroot/lib` (self-hosted), falling back to the pinned jsDelivr copy; both checked with the same SRI hash. |
-| `wwwroot/js/board3d/boardRenderer.js` | Scene, camera, lights, shadows, picking, state diffing, animations, highlight markers. |
+| `wwwroot/js/board3d/boardRenderer.js` | The `BoardRenderer` class: scene, lights, picking, state diffing, piece sync. The rest of its methods live in mixin modules mixed into its prototype (`Object.assign(BoardRenderer.prototype, …)`) at the bottom of the file. |
+| `wwwroot/js/board3d/palette.js` | Which games get which marker styles (`MOVEMENT_GAMES`, `GHOST_GAMES`…) and the marker colour palettes (`COLOURS` holds the active one). |
+| `wwwroot/js/board3d/pieceVariants.js` | `variantFor`: the per-cell shape a piece needs (ship hull ends, seed counts, line direction, dice). |
+| `wwwroot/js/board3d/markers.js` | Mixin: move markers, highlights, ghost previews, win lines, heat labels. |
+| `wwwroot/js/board3d/landing.js` | Mixin: drop/move/capture/flip animations, landing dust and squash, particles. |
+| `wwwroot/js/board3d/trays.js` | Mixin: capture trays beside the board. |
+| `wwwroot/js/board3d/camera.js` | Mixin: framing the board and camera fly-to moves. |
+| `wwwroot/js/board3d/quality.js` | Mixin: high-quality mode (reflections, soft shadows). |
 | `wwwroot/js/board3d/boards.js` | Per-game board geometry and the cell index → world position map. |
 | `wwwroot/js/board3d/pieces.js` | Procedural piece meshes (lathed chess set, checkers, discs, stones, pegs, ships, Take the Brain figurines). Templates are cached and cloned. |
 | `wwwroot/js/board3d/backdrops.js` | Per-game background picture (panorama + perspective floor painted on a canvas), contact shadow, light tint and ambient particles. |
@@ -134,7 +141,7 @@ In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer 
 
 1. Add a board style in `boards.js` (a `CHECKER_STYLES` entry, a textured surface, or a custom builder like Connect Four / Code Breaker), and a background in `backdrops.js`. Give the game a soundscape in `SCENES` in `ambience.js`.
 2. Add a case in `PieceFactory.build` in `pieces.js` for the game's pieces.
-3. If pieces move between cells, add the game to `MOVEMENT_GAMES` in `boardRenderer.js` so moves slide instead of drop.
+3. If pieces move between cells, add the game to `MOVEMENT_GAMES` in `palette.js` so moves slide instead of drop.
 4. If some pieces must stay hidden, extend `PieceVisibility.IsVisible`. That keeps both renderers consistent.
 
 ## Gotchas

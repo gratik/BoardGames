@@ -1,0 +1,34 @@
+import { backgammonCell } from './boards.js';
+
+/** Per-cell shape variant a piece needs beyond its type (ship hull ends, seed counts, line direction). */
+export function variantFor(state, i, piece) {
+    switch (state.game) {
+        case 'Battleship': return shipVariant(state.pieces, state.owners, state.size, i);
+        case 'Mancala': return `${state.counts[i]}${i === 6 || i === 13 ? 's' : ''}`;
+        case 'DotsAndBoxes': return piece === 'Mark' ? (Math.floor(i / state.size) % 2 === 0 ? 'h' : 'v') : '';
+        case 'Backgammon': {
+            if (i === 28) { // remaining dice, stored as base-7 digits
+                const dice = [];
+                for (let n = state.counts[28] ?? 0; n > 0; n = Math.floor(n / 7)) dice.push(n % 7);
+                return dice.sort().join(',');
+            }
+            const c = backgammonCell(i);
+            return c ? `${state.counts[i] ?? 0}|${c.dir}|${c.kind}` : '';
+        }
+        default: return '';
+    }
+}
+
+/** Hull-segment shape for a Battleship cell: orientation plus which ends are bow/stern. */
+function shipVariant(pieces, owners, s, i) {
+    const p = pieces[i], o = owners[i];
+    if (p === 'Hit' || p === 'Miss') return '';
+    const layerStart = Math.floor(i / (s * s)) * s * s;   // each player has their own 10×10 layer
+    const local = i - layerStart, r = Math.floor(local / s), c = local % s;
+    const at = (rr, cc) => layerStart + rr * s + cc;
+    const same = (rr, cc) => rr >= 0 && rr < s && cc >= 0 && cc < s && pieces[at(rr, cc)] === p && owners[at(rr, cc)] === o;
+    const horizontal = same(r, c - 1) || same(r, c + 1);
+    const vertical = !horizontal && (same(r - 1, c) || same(r + 1, c));
+    if (vertical) return `v${same(r - 1, c) ? 0 : 1}${same(r + 1, c) ? 0 : 1}`;
+    return `h${same(r, c - 1) ? 0 : 1}${same(r, c + 1) ? 0 : 1}`;
+}

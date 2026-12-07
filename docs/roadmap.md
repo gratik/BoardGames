@@ -60,7 +60,7 @@ Accessibility:
 
 Code health:
 
-- [ ] **Split the big files** — break up `boardRenderer.js` (trays, markers, camera, quality) and `HomeViewModel.cs` (lobby, replay, online).
+- [x] **Split the big files** — break up `boardRenderer.js` (trays, markers, camera, quality) and `HomeViewModel.cs` (lobby, replay, online).
 - [ ] **Remove dead files** — e.g. the unused `wwwroot/css/app.css`.
 - [ ] **3D smoke test** — a browser test that loads every game and fails on console errors.
 - [ ] **Automatic graphics quality** — detect slow devices and turn effects down.

@@ -207,7 +207,7 @@ Create `Components/Help/{GameType}Help.razor` (for example `YourGameHelp.razor`)
 
 ### 3D board and pieces
 
-Add a board style in `wwwroot/js/board3d/boards.js` and a piece builder in `pieces.js`. Movement games also go in `MOVEMENT_GAMES` in `boardRenderer.js`. See [3D rendering](3d-rendering.md#adding-a-game).
+Add a board style in `wwwroot/js/board3d/boards.js` and a piece builder in `pieces.js`. Movement games also go in `MOVEMENT_GAMES` in `palette.js`. See [3D rendering](3d-rendering.md#adding-a-game).
 
 ### Action buttons (optional)
 

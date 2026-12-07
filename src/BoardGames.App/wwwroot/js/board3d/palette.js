@@ -1,0 +1,43 @@
+// Which games get which marker styles, and the marker colour palettes (COLOURS holds the active one).
+
+export const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris', 'Hnefatafl', 'ChineseCheckers']);
+export const STONE_GAMES = new Set(['Go', 'Gomoku']);
+export const LINE_GAMES = new Set(['TicTacToe', 'ConnectFour', 'Gomoku']);
+/** Games whose captured pieces are set out in trays beside the board. */
+export const CAPTURE_GAMES = new Set(['Draughts', 'TakeTheBrain', 'Chess', 'Breakthrough', 'Hnefatafl']);
+/** Last move: a tinted square under the piece on chequered boards, a ring around it elsewhere. */
+export const LAST_MOVE_TILES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'Hnefatafl', 'Othello', 'TicTacToe']);
+export const LAST_MOVE_RINGS = new Set(['Gomoku', 'Go', 'Hex', 'NineMensMorris', 'ChineseCheckers', 'ConnectFour']);
+export const GHOST_GAMES = new Set(['TicTacToe', 'Gomoku', 'ConnectFour', 'Othello', 'Hex', 'DotsAndBoxes', 'Go']);
+
+// Marker colours for each palette (graphics setting); COLOURS holds the active one.
+export const PALETTES = {
+    standard: {
+        valid: '#4ade80', capture: '#f87171', selected: '#facc15', hint: '#818cf8', lastMove: '#fbbf24', fork: '#ffe066',
+        block: '#64b5f6', draw: '#bdbdbd', focus: '#a5b4fc', win: '#fde047', submit: '#22c55e', target: '#ef4444',
+    },
+    // Okabe–Ito: distinguishable with red-green and blue-yellow colour blindness.
+    colourBlind: {
+        valid: '#56b4e9', capture: '#d55e00', selected: '#f0e442', hint: '#cc79a7', lastMove: '#e69f00', fork: '#f0e442',
+        block: '#0072b2', draw: '#bbbbbb', focus: '#ffffff', win: '#f0e442', submit: '#009e73', target: '#d55e00',
+    },
+    highContrast: {
+        valid: '#00ffff', capture: '#ff00ff', selected: '#ffff00', hint: '#ffffff', lastMove: '#ff8800', fork: '#ffff00',
+        block: '#00aaff', draw: '#ffffff', focus: '#ffffff', win: '#ffff00', submit: '#00ff66', target: '#ff00ff',
+    },
+};
+
+export const COLOURS = {
+    valid: '#4ade80',
+    capture: '#f87171',
+    selected: '#facc15',
+    hint: '#818cf8',
+    lastMove: '#fbbf24',
+    fork: '#ffe066',
+    block: '#64b5f6',
+    draw: '#bdbdbd',
+    focus: '#a5b4fc',
+    win: '#fde047',
+    submit: '#22c55e',
+    target: '#ef4444',
+};
