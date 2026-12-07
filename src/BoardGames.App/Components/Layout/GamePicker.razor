@@ -25,6 +25,10 @@
                     </span>
                 </button>
             }
+            @if (OnBrowseAll.HasDelegate)
+            {
+                <button role="menuitem" class="game-picker-all" @onclick="BrowseAllAsync">View all games ›</button>
+            }
         </div>
     }
 </div>
@@ -32,6 +36,8 @@
 @code {
     [Parameter] public GameType Selected { get; set; }
     [Parameter] public EventCallback<GameType> OnPick { get; set; }
+    /// <summary>Opens the start screen's game cards (optional).</summary>
+    [Parameter] public EventCallback OnBrowseAll { get; set; }
 
     private bool _open;
     private GameDescriptor Current => GameCatalog.Get(Selected);
@@ -42,6 +48,12 @@
     private void OnKeyDown(KeyboardEventArgs e)
     {
         if (e.Key == "Escape") _open = false;
+    }
+
+    private async Task BrowseAllAsync()
+    {
+        _open = false;
+        await OnBrowseAll.InvokeAsync();
     }
 
     private async Task PickAsync(GameType game)

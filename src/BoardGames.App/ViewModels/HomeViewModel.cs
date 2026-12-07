@@ -138,6 +138,30 @@ public sealed class HomeViewModel : IDisposable
         {
             await _engine.StartGame(SelectedGame, Mode, Difficulty, BoardConfig);
         }
+
+        // Open on the start screen unless there's a game in progress to come back to.
+        ShowLobby = (_engine.MoveHistory?.Count ?? 0) == 0;
+    }
+
+    /// <summary>True while the start screen (a card for every game) replaces the board.</summary>
+    public bool ShowLobby { get; private set; }
+
+    /// <summary>Shows the start screen.</summary>
+    public void OpenLobby()
+    {
+        ShowLobby = true;
+        NotifyStateChanged();
+    }
+
+    /// <summary>
+    /// Leaves the start screen for <paramref name="type"/>: the current game carries on where it was;
+    /// any other game starts fresh.
+    /// </summary>
+    public async Task PlayFromLobbyAsync(GameType type)
+    {
+        ShowLobby = false;
+        if (type != SelectedGame) await HandleGameTypeChangedAsync(type);
+        else NotifyStateChanged();
     }
 
     private async Task OnGameStateChanged()
@@ -512,6 +536,7 @@ public sealed class HomeViewModel : IDisposable
 
     public async Task HandleGameTypeChangedAsync(GameType type)
     {
+        ShowLobby = false;
         var game = GameCatalog.Get(type);
         SelectedGame = type;
         BoardSize = game.BoardSize;

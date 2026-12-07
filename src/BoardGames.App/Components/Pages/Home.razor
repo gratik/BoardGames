@@ -5,7 +5,7 @@
 
 <PageTitle>@GameCatalog.PageTitle(ViewModel.SelectedGame)</PageTitle>
 
-@if (ShowResultCard)
+@if (ShowResultCard && !ViewModel.ShowLobby)
 {
     var winner = ViewModel.Engine.Result == GameResult.XWins ? ViewModel.PlayerXName
                : ViewModel.Engine.Result == GameResult.OWins ? ViewModel.PlayerOName : null;
@@ -36,6 +36,12 @@
         </div>
     </div>
 }
+@if (ViewModel.ShowLobby)
+{
+    <GameLobby Current="ViewModel.SelectedGame" InProgress="@(ViewModel.Engine.MoveHistory?.Count > 0)" OnPick="ViewModel.PlayFromLobbyAsync" />
+}
+else
+{
 <div class="game-layout">
     <div class="game-column">
         <div class="card game-card @(ViewModel.ShowShake ? "shake" : null)">
@@ -179,6 +185,7 @@
                      BoardSize="ViewModel.BoardSize" />
     </div>
 </div>
+}
 
 @code {
     private StatsPanel? _statsPanel;

@@ -1,0 +1,38 @@
+@* The start screen: a card for every game in the catalog. The current game's card says
+   "Continue" when it has moves to come back to. *@
+<section class="lobby" aria-labelledby="lobby-title">
+    <header class="lobby-hero">
+        <h1 id="lobby-title" class="lobby-title">Pick a game</h1>
+        <p class="lobby-subtitle">@GameCatalog.All.Count classic board games in 3D. Play a friend, take on the computer, or watch two AIs battle it out.</p>
+    </header>
+
+    <div class="lobby-grid">
+        @for (int i = 0; i < GameCatalog.All.Count; i++)
+        {
+            var game = GameCatalog.All[i];
+            bool current = game.Type == Current;
+            <button class="lobby-card @(current ? "is-current" : null)" style="--card-hue:@((i * 47 + 210) % 360)"
+                    @onclick="() => OnPick.InvokeAsync(game.Type)" aria-label="@(current && InProgress ? $"Continue {game.Name}" : $"Play {game.Name}")">
+                <span class="lobby-card-art" aria-hidden="true"><span class="lobby-card-icon">@game.Icon</span></span>
+                <span class="lobby-card-body">
+                    <span class="lobby-card-name">@game.Name</span>
+                    <span class="lobby-card-tagline">@game.Tagline</span>
+                </span>
+                @if (current && InProgress)
+                {
+                    <span class="lobby-badge">Continue</span>
+                }
+            </button>
+        }
+    </div>
+</section>
+
+@code {
+    /// <summary>The game currently loaded.</summary>
+    [Parameter] public GameType Current { get; set; }
+
+    /// <summary>Whether the current game has moves (its card offers to continue it).</summary>
+    [Parameter] public bool InProgress { get; set; }
+
+    [Parameter] public EventCallback<GameType> OnPick { get; set; }
+}

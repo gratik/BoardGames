@@ -117,6 +117,8 @@ A carved wooden board: the top is a wood plane with the pit openings cut out (al
 
 Every game shares one stage: the canvas fills the game card edge to edge at a height set by the window (`clamp(380px, 100vh − 15rem, 880px)`), with a CSS vignette on top. There are no per-game canvas shapes; the camera fitting does the work, so a wide board like Backgammon simply sits closer to the camera.
 
+**Fly-in:** when a new game's board is built (the game or board size changed, or the board appears for the first time, e.g. leaving the start screen), `flyIn()` frames the home view, starts the camera higher, wider and turned about 50° round, and swoops it home over 1.15 s (`moveCamera(..., ease.outCubic)`) while the canvas fades in. Colour or spacing changes that rebuild the board keep the plain `frameCamera`. With *Animations* off the camera jumps straight home.
+
 Camera gotchas:
 
 - Call `setTarget(target, false, false, true)`. With the default arguments, Babylon keeps the camera's old *position* and recomputes alpha, beta and radius from it, which silently undoes the fitted distance whenever the board centre moves (it used to leave every game at the previous game's distance).

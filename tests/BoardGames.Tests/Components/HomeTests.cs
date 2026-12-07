@@ -88,9 +88,46 @@ public class HomeTests : BunitContext
     {
         var (engine, _) = SetupServices();
         var cut = Render<Home>();
+        cut.Find("button.lobby-card.is-current").Click(); // leave the start screen
 
         cut.FindAll("button.cell")[4].Click();
 
         engine.Verify(e => e.HumanMove(-1, 4), Times.Once);
+    }
+
+    [Fact]
+    public void OpensOnTheStartScreen_WithACardForEveryGame_WhenNoGameIsInProgress()
+    {
+        SetupServices();
+        var cut = Render<Home>();
+
+        Assert.Equal(GameCatalog.All.Count, cut.FindAll(".lobby-card").Count);
+        Assert.Empty(cut.FindAll("button.cell"));
+        Assert.Empty(cut.FindAll(".lobby-badge"));
+    }
+
+    [Fact]
+    public void PickingAnotherGame_FromTheStartScreen_StartsIt()
+    {
+        var (engine, _) = SetupServices();
+        var cut = Render<Home>();
+
+        cut.FindAll(".lobby-card").Single(c => c.TextContent.Contains("Chess")).Click();
+
+        Assert.Empty(cut.FindAll(".lobby"));
+        // StartNewGameAsync waits for the reset animation before starting the game.
+        cut.WaitForAssertion(() => engine.Verify(e => e.StartGame(GameType.Chess, It.IsAny<GameMode>(), It.IsAny<Difficulty>(), It.IsAny<BoardConfiguration>()), Times.Once),
+            TimeSpan.FromSeconds(3));
+    }
+
+    [Fact]
+    public void GameInProgress_SkipsTheStartScreen()
+    {
+        var (engine, _) = SetupServices();
+        engine.Setup(e => e.MoveHistory).Returns([4]);
+        var cut = Render<Home>();
+
+        Assert.Empty(cut.FindAll(".lobby"));
+        Assert.NotEmpty(cut.FindAll("button.cell"));
     }
 }

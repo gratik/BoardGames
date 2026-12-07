@@ -9,6 +9,7 @@ MainLayout.razor
 ├── Header (logo, GamePicker, mode, difficulty, board size, new game, undo)
 └── @Body
     └── Home.razor
+        ├── GameLobby (start screen; replaces everything below while ViewModel.ShowLobby)
         ├── Results card (game over: Rematch / Replay / Close)
         ├── Game card
         │   ├── Camera overlay (CvC cinematic cues)
@@ -52,6 +53,7 @@ Both `MainLayout` and `Home` inject the scoped `HomeViewModel`.
 | `HandleUndoMoveAsync()` | Undo button |
 | `HandleModeChangedAsync(mode)` | Mode dropdown |
 | `HandleGameTypeChangedAsync(type)` | GamePicker |
+| `OpenLobby()` / `PlayFromLobbyAsync(type)` | Logo, View all games / start-screen cards |
 | `HandleDifficultyChangedAsync(diff)` | Difficulty dropdown |
 | `HandleHintRequested()` | Hint button (PvC) |
 | `ToggleHelp()` | Help button |
@@ -90,9 +92,13 @@ Also renders:
 - Direction pointers (Take the Brain) via `GetPointers` bitmask
 - AI evaluation overlay (heatmap / step mode)
 
+### GameLobby.razor (start screen)
+
+A card for every game in `GameCatalog.All` (icon on a coloured panel, name, tagline). The app opens on it unless the restored game has moves (`HomeViewModel.InitializeAsync` sets `ShowLobby`); the header logo and the picker's **View all games** open it again (`OpenLobby`). Picking a card calls `PlayFromLobbyAsync`: the current game carries on where it was (its card shows a **Continue** badge when it has moves), any other game starts fresh. Picking a game from the header picker also closes it. While it shows, the game card (and its 3D board) isn't rendered; coming back builds the board again, which plays the camera fly-in.
+
 ### GamePicker.razor (Layout)
 
-The header's game chooser: a button showing the current game's icon and name that opens a grid of every game in `GameCatalog.All` (icon, name, tagline). Items are `menuitemradio` buttons; Escape or a click on the scrim closes it. It calls `OnPick` only when the game actually changes. Icons and taglines come from each `GameDescriptor` (`Icon`, `Tagline`).
+The header's game chooser: a button showing the current game's icon and name that opens a grid of every game in `GameCatalog.All` (icon, name, tagline). Items are `menuitemradio` buttons; Escape or a click on the scrim closes it. It calls `OnPick` only when the game actually changes; the optional `OnBrowseAll` adds a **View all games** link that opens the start screen. Icons and taglines come from each `GameDescriptor` (`Icon`, `Tagline`).
 
 ### GameStatus.razor
 

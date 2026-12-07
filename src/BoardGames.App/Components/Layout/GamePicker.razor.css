@@ -125,3 +125,19 @@
 @media (max-width: 600px) {
     .game-picker-menu { position: fixed; left: 4vw; right: 4vw; top: 4rem; width: auto; }
 }
+
+.game-picker-all {
+    grid-column: 1 / -1;
+    justify-self: end;
+    border: none;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.35rem 0.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.game-picker-all:hover { background: var(--cell-hover); }

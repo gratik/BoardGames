@@ -228,7 +228,8 @@ class BoardRenderer {
             this.rebuildBoard(state);
             this.syncTrays(state, false);
             this.syncPieces(state, fresh ? 'dropAll' : 'instant');
-            this.frameCamera(!!prev);
+            if (fresh) this.flyIn();
+            else this.frameCamera(!!prev);
         } else {
             if (state.perspective && prev && (prev.rotationX !== state.rotationX || prev.rotationZ !== state.rotationZ)) {
                 this.home = { ...this.home, ...this.board.camera, ...perspectiveAngles(state) };
@@ -1561,6 +1562,25 @@ class BoardRenderer {
         }
     }
 
+    /** A new game: fade the canvas in while the camera swoops down from high and wide to its home view. */
+    flyIn() {
+        this.frameCamera(false);
+        if (!this.gfx.animations || !this.home) return;
+        const cam = this.camera, home = this.home;
+        cam.alpha = home.alpha + 0.85;
+        cam.beta = Math.max(0.12, home.beta - 0.45);
+        cam.radius = Math.min(home.radius * 1.7, cam.upperRadiusLimit ?? Infinity);
+        cam.setTarget(home.target.clone(), false, false, true);
+        this.moveCamera({ ...home }, 1150, ease.outCubic);
+        const style = this.canvas.style;
+        style.transition = 'none';
+        style.opacity = '0';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            style.transition = 'opacity 450ms ease-out';
+            style.opacity = '1';
+        }));
+    }
+
     /** Smallest orbit radius at which every corner of the box is inside the view frustum. */
     fitDistance(min, max, center, alpha, beta) {
         const B = this.B, cam = this.camera;
@@ -1582,7 +1602,7 @@ class BoardRenderer {
         return d * 1.06;
     }
 
-    moveCamera(view, duration) {
+    moveCamera(view, duration, easing = ease.inOutCubic) {
         if (!view) return;
         const B = this.B, cam = this.camera;
         if (!this.gfx?.animations) duration = 1;
@@ -1593,7 +1613,7 @@ class BoardRenderer {
         this.tweens.cancelOwner('camera');
         this.cameraGoal = view;
         this.tweens.add({
-            owner: 'camera', duration, easing: ease.inOutCubic,
+            owner: 'camera', duration, easing,
             done: () => { if (this.cameraGoal === view) this.cameraGoal = null; },
             update: t => {
                 cam.alpha = from.alpha + dAlpha * t;
