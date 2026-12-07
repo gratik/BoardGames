@@ -115,6 +115,7 @@ Components subscribe in `OnInitialized` and unsubscribe in `Dispose`.
 | `bg_progress_v1` | Per-game records, finished tutorials, solved puzzles, unlocked achievements | `LocalStorageProgressService` |
 | `bg_client_id`, `bg_online_room` (sessionStorage) | This tab's online identity and current room, for rejoining after a refresh | `HomeViewModel` |
 | `ttt_muted` | Sound mute flag | `HomeViewModel.ToggleMuteAsync` |
+| `bg_ambient` | Background sound switch (`off` when turned off) | `ambience.js` via `HomeViewModel.ToggleAmbientAsync` |
 | `ttt_graphics` | 3D graphics switches | `HomeViewModel.SetGraphicsAsync` |
 | `ttt_accent` | Theme accent color | `MainLayout.OnAccentChanged` |
 

@@ -51,7 +51,7 @@ Gameplay and features:
 - [x] **Puzzles** — set positions with a goal ("mate in 1", "win in 2"); the Hard AI defends and the game checks the answer. Six to start with (Tic-Tac-Toe, Connect Four, Chess ×3, Gomoku); more can be added to `PuzzleCatalog`.
 - [x] **Per-game stats and achievements** — your record per game (not only per mode), streaks, and badges.
 - [x] **Online play: reconnect, spectators, reactions** — rejoin a room after a dropped connection, watch a room, and send quick emoji reactions.
-- [ ] **Ambient sound** — a quiet soundscape matched to each backdrop, with its own mute.
+- [x] **Ambient sound** — a quiet soundscape matched to each backdrop, with its own mute.
 
 Accessibility:
 

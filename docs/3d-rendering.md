@@ -132,7 +132,7 @@ In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer 
 
 ## Adding a game
 
-1. Add a board style in `boards.js` (a `CHECKER_STYLES` entry, a textured surface, or a custom builder like Connect Four / Code Breaker), and a background in `backdrops.js`.
+1. Add a board style in `boards.js` (a `CHECKER_STYLES` entry, a textured surface, or a custom builder like Connect Four / Code Breaker), and a background in `backdrops.js`. Give the game a soundscape in `SCENES` in `ambience.js`.
 2. Add a case in `PieceFactory.build` in `pieces.js` for the game's pieces.
 3. If pieces move between cells, add the game to `MOVEMENT_GAMES` in `boardRenderer.js` so moves slide instead of drop.
 4. If some pieces must stay hidden, extend `PieceVisibility.IsVisible`. That keeps both renderers consistent.
@@ -149,6 +149,26 @@ In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer 
 ## Sound
 
 `wwwroot/js/sound.js` synthesises every sound with WebAudio. The renderer calls `tttSound.effect(kind)` when an animation lands: `wood`, `stone`, `plastic`, `neon`, `peg`, `flip`, `splash`, `boom`, `capture`, `seed` or `chime`. While the 3D board is active it owns move sounds, so the generic `move` beep from Blazor is skipped. All sounds respect the mute button.
+
+### Ambient sound
+
+`wwwroot/js/ambience.js` (`window.bgAmbience`) plays a quiet looping soundscape matched to the game's backdrop. It is built from WebAudio noise beds, pads and randomly timed one-shots, with no audio files.
+
+| Scene | Games | Sound |
+|-------|-------|-------|
+| `sea`, `shore` | Battleship, Backgammon | Swelling surf, distant gulls |
+| `fireside` | Draughts, Nine Men's Morris, Hnefatafl | Low fire rumble, random crackles |
+| `study` | Chess, Dots and Boxes | Room tone and a ticking clock |
+| `wind` | Breakthrough, Hex | Gusting wind |
+| `garden` | Go, Gomoku | Breeze, wind chimes, water drips |
+| `savanna`, `night` | Mancala, Chinese Checkers | Wind and insects; night crickets |
+| `synth` | Tic-Tac-Toe, Take the Brain | Detuned pad with sparse notes |
+| `hq` | Code Breaker | Mains hum, terminal blips |
+| `room` | Othello, Connect Four | Soft room tone |
+
+- **When it plays:** `syncBackdrop` calls `bgAmbience.set(game)` once the backdrop is built, and `stop()` when backgrounds are off. Disposing the board (the start screen) also calls `stop()`. Start-screen preview renders never touch it. Scenes cross-fade over 1.2 s.
+- **Switches:** it has its own switch, 🌿 in the header (`HomeViewModel.ToggleAmbientAsync` → `bgAmbience.setEnabled`, stored as `bg_ambient`, on by default). Mute silences it too: `ToggleMuteAsync` calls `bgAmbience.refresh()`.
+- **Browser rules:** browsers only start audio after a user gesture, so the first click or key press starts the soundscape. The audio context is suspended while the tab is hidden.
 
 ## Graphics settings and replays
 

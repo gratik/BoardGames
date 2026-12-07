@@ -310,8 +310,20 @@ public sealed class HomeViewModel : IDisposable
         {
             var mutedStr = await _js.InvokeAsync<string>("localStorage.getItem", "ttt_muted");
             Muted = mutedStr?.ToLowerInvariant() == "true";
+            AmbientOn = await _js.InvokeAsync<string?>("localStorage.getItem", "bg_ambient") != "off";
         }
         catch { }
+    }
+
+    /// <summary>The backdrop's ambient soundscape (its own switch; Mute silences it too).</summary>
+    public bool AmbientOn { get; private set; } = true;
+
+    public async Task ToggleAmbientAsync()
+    {
+        AmbientOn = !AmbientOn;
+        try { await _js.InvokeVoidAsync("bgAmbience.setEnabled", AmbientOn); }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException) { }
+        NotifyStateChanged();
     }
 
     public async Task ToggleMuteAsync()
@@ -320,6 +332,7 @@ public sealed class HomeViewModel : IDisposable
         try
         {
             await _js.InvokeVoidAsync("localStorage.setItem", "ttt_muted", Muted.ToString().ToLowerInvariant());
+            await _js.InvokeVoidAsync("bgAmbience.refresh");
         }
         catch { }
         NotifyStateChanged();

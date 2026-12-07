@@ -454,3 +454,17 @@ label {
 .cell-clickable.cell-valid-dest:hover::after {
     opacity: 0.8;
 }
+
+/* Background-sound switch: dimmed and struck through while off (or muted) */
+.ambient-toggle { position: relative; }
+.ambient-toggle.is-off { opacity: 0.45; filter: grayscale(1); }
+.ambient-toggle.is-off::after {
+    content: "";
+    position: absolute;
+    left: 25%;
+    right: 25%;
+    top: 50%;
+    height: 2px;
+    background: currentColor;
+    transform: rotate(-40deg);
+}

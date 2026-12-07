@@ -121,7 +121,10 @@ class BoardRenderer {
 
     dispose() {
         this.disposed = true;
-        if (!this.preview) window.tttSound?.setBoardSounds(false);
+        if (!this.preview) {
+            window.tttSound?.setBoardSounds(false);
+            window.bgAmbience?.stop();
+        }
         this.resizeObserver?.disconnect();
         this.canvas.removeEventListener('pointerleave', this.onLeave);
         this.domGrid?.removeEventListener('focusin', this.onFocusIn);
@@ -363,6 +366,10 @@ class BoardRenderer {
             }
         }
         if (!this.backdrop) this.scene.clearColor = new this.B.Color4(0, 0, 0, 0); // let the page show through
+        if (!this.preview) {
+            // The backdrop's soundscape plays with it (ambience.js has its own switch and follows Mute).
+            if (this.backdrop) window.bgAmbience?.set(state.game); else window.bgAmbience?.stop();
+        }
     }
 
     rebuildBoard(state) {

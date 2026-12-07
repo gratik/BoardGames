@@ -82,6 +82,9 @@
             <button class="btn btn-icon" @onclick="ViewModel.ToggleMuteAsync" title="@(ViewModel.Muted ? "Unmute" : "Mute")">
                 @(ViewModel.Muted ? "🔇" : "🔊")
             </button>
+            <button class="btn btn-icon ambient-toggle @(ViewModel.AmbientOn && !ViewModel.Muted ? null : "is-off")" @onclick="ViewModel.ToggleAmbientAsync"
+                    aria-pressed="@(ViewModel.AmbientOn ? "true" : "false")"
+                    title="@AmbientTitle">🌿</button>
             <button class="btn btn-icon" @onclick="ViewModel.ToggleHelp" title="Help">
                 ❓
             </button>
@@ -93,6 +96,8 @@
 </div>
 
 @code {
+    private string AmbientTitle => (ViewModel.AmbientOn ? "Turn off background sound" : "Turn on background sound") + (ViewModel.Muted ? " (muted)" : "");
+
     private string _accent = "#1976d2";
 
     protected override async Task OnInitializedAsync()
