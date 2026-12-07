@@ -36,6 +36,7 @@
                     <label class="checkbox-label"><input type="checkbox" checked="@Graphics.Shadows" @onchange="e => SetGraphics(Graphics with { Shadows = IsOn(e) })" /> Shadows</label>
                     <label class="checkbox-label"><input type="checkbox" checked="@Graphics.Effects" @onchange="e => SetGraphics(Graphics with { Effects = IsOn(e) })" /> Particles &amp; effects</label>
                     <label class="checkbox-label"><input type="checkbox" checked="@Graphics.Animations" @onchange="e => SetGraphics(Graphics with { Animations = IsOn(e) })" /> Animations</label>
+                    <label class="checkbox-label" title="Black slate and white shell stones in Go and Gomoku; off uses the player colours"><input type="checkbox" checked="@Graphics.TraditionalStones" @onchange="e => SetGraphics(Graphics with { TraditionalStones = IsOn(e) })" /> Traditional Go stones</label>
                     <label class="checkbox-label" title="Reflective lacquered boards and softer shadows; needs a faster graphics card"><input type="checkbox" checked="@Graphics.HighQuality" @onchange="e => SetGraphics(Graphics with { HighQuality = IsOn(e) })" /> High quality (reflections)</label>
                 </div>
 

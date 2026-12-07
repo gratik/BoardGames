@@ -23,11 +23,12 @@ export class PieceFactory {
      * @param {import('./materials.js').MaterialLibrary} mats
      * @param {{xColor:string, oColor:string}} colours
      */
-    constructor(B, scene, mats, colours) {
+    constructor(B, scene, mats, colours, options = {}) {
         this.B = B;
         this.scene = scene;
         this.mats = mats;
         this.colours = colours;
+        this.traditionalStones = options.traditionalStones !== false;
         this.templates = new Map();
     }
 
@@ -72,7 +73,7 @@ export class PieceFactory {
             case 'Draughts': return this.checker(owner, piece === 'King');
             case 'TicTacToe': return piece === 'Mark' ? this.tttMark(owner) : null;
             case 'Othello': return this.othelloDisc(owner);
-            case 'Gomoku': case 'Go': return this.goStone(owner);
+            case 'Gomoku': case 'Go': return this.traditionalStones ? this.goStone(owner) : this.stone(owner);
             case 'Hex': return this.stone(owner);
             case 'ConnectFour': return this.connectDisc(owner);
             case 'TakeTheBrain': return this.brainPiece(piece, owner);

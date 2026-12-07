@@ -104,7 +104,7 @@ public static class GameCatalog
             GameType.Chess => (first ? "♔" : "♚", false),
             GameType.Breakthrough => (first ? "♙" : "♟", false),
             GameType.Draughts or GameType.Backgammon => (first ? "⛀" : "⛂", true),
-            GameType.Go or GameType.Gomoku => (first ? "⚫" : "⚪", false),
+            GameType.Go or GameType.Gomoku => (first ? "⚫" : "⚪", false), // the default traditional stones
             GameType.TakeTheBrain => ("🧠", false),
             GameType.Battleship => ("🚢", false),
             GameType.CodeBreaker => (first ? "🔑" : "🔐", false),

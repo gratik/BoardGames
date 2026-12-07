@@ -248,4 +248,15 @@ public class GameStatusTests : BunitContext
 
         Assert.Contains("color:#123456", cut.Find(".status-icon").GetAttribute("style"));
     }
+
+    [Fact]
+    public void GoStones_InPlayerColours_ShowATintedDisc()
+    {
+        var mock = CreateMock(currentPlayer: Player.X);
+        mock.Setup(e => e.GameType).Returns(GameType.Go);
+        var cut = Render<GameStatus>(p => p.Add(s => s.Engine, mock.Object).Add(s => s.TraditionalStones, false).Add(s => s.PlayerXColor, "#abcdef"));
+
+        Assert.Equal("●", cut.Find(".status-icon").TextContent.Trim());
+        Assert.Contains("color:#abcdef", cut.Find(".status-icon").GetAttribute("style"));
+    }
 }

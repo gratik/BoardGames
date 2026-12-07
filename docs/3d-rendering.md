@@ -102,7 +102,7 @@ A carved wooden board: the top is a wood plane with the pit openings cut out (al
 ## Piece finishes
 
 - **Backgammon checkers** are lathed with a bevelled rim and two face grooves, in marbled resin (`mats.marbled`) of the player's colour. A stack is clones of one checker, each turned so the marbling differs.
-- **Go and Gomoku stones** are biconvex lenses (`lensProfile`): slate for the first player (black) and clam shell for the second (white), whatever the player colours. Hex keeps lens stones in the player colours.
+- **Go and Gomoku stones** are biconvex lenses (`lensProfile`): slate for the first player (black) and clam shell for the second (white), whatever the player colours. Turning off **Traditional Go stones** (`GraphicsSettings.TraditionalStones`, under *Appearance*) gives lens stones in the player colours instead; the switch is part of the layout key for Go and Gomoku, so toggling it rebuilds the pieces. Hex keeps lens stones in the player colours.
 - **Mancala seeds** are glass beads (see Mancala).
 
 ## Battleship and Code Breaker extras

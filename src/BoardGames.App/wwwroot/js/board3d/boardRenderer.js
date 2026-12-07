@@ -12,6 +12,7 @@ import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 
 const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris', 'Hnefatafl', 'ChineseCheckers']);
+const STONE_GAMES = new Set(['Go', 'Gomoku']);
 const LINE_GAMES = new Set(['TicTacToe', 'ConnectFour', 'Gomoku']);
 /** Games whose captured pieces are set out in trays beside the board. */
 const CAPTURE_GAMES = new Set(['Draughts', 'TakeTheBrain', 'Chess', 'Breakthrough', 'Hnefatafl']);
@@ -210,7 +211,7 @@ class BoardRenderer {
     apply(state) {
         const prev = this.state;
         this.state = state;
-        this.gfx = { backgrounds: true, shadows: true, effects: true, animations: true, highQuality: false, ...(state.graphics ?? {}) };
+        this.gfx = { backgrounds: true, shadows: true, effects: true, animations: true, highQuality: false, traditionalStones: true, ...(state.graphics ?? {}) };
         this.sun.shadowEnabled = this.gfx.shadows;
         this.clickable = new Set(state.clickable);
         const now = performance.now();
@@ -220,7 +221,8 @@ class BoardRenderer {
 
         const key = [state.game, state.size, state.depth, state.perspective,
             state.depth > 1 && state.perspective ? state.spacing : '',
-            normaliseHex(state.xColor), normaliseHex(state.oColor)].join('|');
+            normaliseHex(state.xColor), normaliseHex(state.oColor),
+            STONE_GAMES.has(state.game) ? this.gfx.traditionalStones : ''].join('|');
 
         if (key !== this.layoutKey) {
             const fresh = !prev || prev.game !== state.game || prev.size !== state.size || prev.depth !== state.depth;
@@ -341,7 +343,7 @@ class BoardRenderer {
         this.hoverMesh?.dispose();
         this.hoverCell = -1;
 
-        this.factory = new PieceFactory(B, this.scene, this.mats, { xColor: state.xColor, oColor: state.oColor });
+        this.factory = new PieceFactory(B, this.scene, this.mats, { xColor: state.xColor, oColor: state.oColor }, { traditionalStones: this.gfx.traditionalStones });
         this.board = buildBoard(B, this.scene, this.mats, state);
         this.board.root.getChildMeshes().forEach(m => {
             if (m.name.startsWith('c4-rail') || m.name.startsWith('c4-foot') || m.name.startsWith('c4-bottom') || m.name === 'cb-shield') {

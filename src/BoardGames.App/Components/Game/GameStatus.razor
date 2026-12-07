@@ -30,6 +30,8 @@
     [Parameter] public string PlayerOName { get; set; } = "Player O";
     [Parameter] public string PlayerXColor { get; set; } = "#1976d2";
     [Parameter] public string PlayerOColor { get; set; } = "#d32f2f";
+    /// <summary>Go and Gomoku stones are slate and shell (false: the player colours).</summary>
+    [Parameter] public bool TraditionalStones { get; set; } = true;
 
     private IReadOnlyList<(PieceType Type, int Count)> _lostX = [];
     private IReadOnlyList<(PieceType Type, int Count)> _lostO = [];
@@ -116,10 +118,15 @@
     {
         GameResult.XWins or GameResult.OWins => "🏆",
         GameResult.Draw => "🤝",
-        _ => GameCatalog.TurnIcon(Engine.GameType, Engine.CurrentPlayer).Glyph
+        _ => TurnIcon.Glyph
     };
 
-    private bool IconTinted => Engine.Result == GameResult.InProgress && GameCatalog.TurnIcon(Engine.GameType, Engine.CurrentPlayer).Tinted;
+    private (string Glyph, bool Tinted) TurnIcon =>
+        !TraditionalStones && Engine.GameType is GameType.Go or GameType.Gomoku
+            ? ("●", true)
+            : GameCatalog.TurnIcon(Engine.GameType, Engine.CurrentPlayer);
+
+    private bool IconTinted => Engine.Result == GameResult.InProgress && TurnIcon.Tinted;
 
     private string TurnColor => Engine.CurrentPlayer == Player.O ? PlayerOColor : PlayerXColor;
 
