@@ -18,5 +18,6 @@ public enum GameType
     Hex,
     DotsAndBoxes,
     Hnefatafl,
-    Go
+    Go,
+    ChineseCheckers
 }

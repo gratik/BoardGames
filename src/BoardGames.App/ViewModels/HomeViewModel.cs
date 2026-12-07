@@ -545,6 +545,11 @@ public sealed class HomeViewModel : IDisposable
             BoardSize = GoRules.Size;
             Is3D = false;
         }
+        else if (type == GameType.ChineseCheckers)
+        {
+            BoardSize = ChineseCheckersRules.GridSize;
+            Is3D = false;
+        }
         else if (type == GameType.Mancala)
         {
             BoardSize = MancalaRules.BoardDimension; // 16 cells: 12 pits, 2 stores, 1 marker

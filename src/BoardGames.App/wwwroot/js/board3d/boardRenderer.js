@@ -11,7 +11,7 @@ import { buildBoard } from './boards.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 
-const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris', 'Hnefatafl']);
+const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris', 'Hnefatafl', 'ChineseCheckers']);
 const LINE_GAMES = new Set(['TicTacToe', 'ConnectFour', 'Gomoku']);
 const GHOST_GAMES = new Set(['TicTacToe', 'Gomoku', 'ConnectFour', 'Othello', 'Hex', 'DotsAndBoxes', 'Go']);
 
@@ -1077,7 +1077,7 @@ class BoardRenderer {
     landingSound(e) {
         switch (this.state.game) {
             case 'TicTacToe': return 'neon';
-            case 'Gomoku': case 'Othello': case 'Hex': case 'Go': return 'stone';
+            case 'Gomoku': case 'Othello': case 'Hex': case 'Go': case 'ChineseCheckers': return 'stone';
             case 'ConnectFour': return 'plastic';
             case 'CodeBreaker': return 'peg';
             case 'DotsAndBoxes': return e.piece === 'Pawn' ? 'chime' : 'scribble';

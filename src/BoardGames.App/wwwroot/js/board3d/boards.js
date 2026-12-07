@@ -30,6 +30,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'NineMensMorris': return buildMorris(B, scene, mats, state);
         case 'Hex': return buildHex(B, scene, mats, state);
         case 'DotsAndBoxes': return buildDots(B, scene, mats, state);
+        case 'ChineseCheckers': return buildStar(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -748,5 +749,66 @@ function buildDots(B, scene, mats, state) {
         }
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.6 }, markerLift: 0.012 };
+}
+
+// ── Chinese Checkers: wooden star with dimpled holes ──────────────────
+
+const STAR_GAP = 0.75; // distance between neighbouring holes
+
+/** Axial (q, r) of a 17×17 grid index, and whether that hole is on the star. */
+function starAxial(i) { return [i % 17 - 8, Math.floor(i / 17) - 8]; }
+function onStar(q, r) {
+    const y = -q - r;
+    if (Math.abs(q) > 8 || Math.abs(r) > 8 || Math.abs(y) > 8) return false;
+    return (Math.abs(q) > 4) + (Math.abs(r) > 4) + (Math.abs(y) > 4) <= 1;
+}
+function starXZ(q, r) { return [(q + r / 2) * STAR_GAP, -(r * Math.sqrt(3) / 2) * STAR_GAP]; }
+
+function buildStar(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+
+    // Star outline: six tips and six inner corners, pushed outwards for a rim.
+    const outline = [[4, -8], [4, -4], [8, -4], [4, 0], [4, 4], [0, 4], [-4, 8], [-4, 4], [-8, 4], [-4, 0], [-4, -4], [0, -4]]
+        .map(([q, r]) => { const [x, z] = starXZ(q, r); return new B.Vector3(x * 1.13, 0, z * 1.13); })
+        .sort((a, b) => Math.atan2(a.z, a.x) - Math.atan2(b.z, b.x));
+    const base = B.MeshBuilder.ExtrudePolygon('star-base', { shape: outline, depth: 0.3 }, scene, window.earcut);
+    base.position.y = 0.001;
+    base.material = mats.wood('star-wood', '#b98a55', '#7a532b', 149, 0.4);
+    base.receiveShadows = true; base.isPickable = false; base.parent = root;
+
+    // Tint each point: the two playing points in the players' colours, the rest in soft pastels.
+    const pointColour = (q, r) => {
+        if (r > 4) return state.xColor;
+        if (r < -4) return state.oColor;
+        if (q > 4) return '#e8c547'; if (q < -4) return '#7fbf7f';
+        const y = -q - r;
+        if (y > 4) return '#b58fd6'; if (y < -4) return '#f0a35e';
+        return null;
+    };
+    const dimple = mats.plastic('#3a2412', { gloss: 0.2 });
+    for (let i = 0; i < 17 * 17; i++) {
+        const [q, r] = starAxial(i);
+        if (!onStar(q, r)) continue;
+        const [x, z] = starXZ(q, r);
+        const pos = new B.Vector3(x, 0.01, z);
+        const tint = pointColour(q, r);
+        if (tint) {
+            const disc = B.MeshBuilder.CreateCylinder('point-tint', { diameter: 0.62, height: 0.005, tessellation: 24 }, scene);
+            disc.position.set(x, 0.004, z);
+            disc.material = mats.plastic(tint, { gloss: 0.3, alpha: 0.75 });
+            disc.isPickable = false; disc.parent = root;
+        }
+        const hole = B.MeshBuilder.CreateCylinder('hole', { diameter: 0.3, height: 0.02, tessellation: 16 }, scene);
+        hole.position.set(x, 0.008, z);
+        hole.material = dimple; hole.isPickable = false; hole.parent = root;
+        const pick = B.MeshBuilder.CreateBox(`pick-${i}`, { width: 0.7, height: 0.1, depth: 0.7 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false;
+        pick.metadata = { cell: i };
+        pick.parent = root;
+        cells.set(i, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.012 };
 }
 

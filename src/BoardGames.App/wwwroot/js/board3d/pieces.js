@@ -80,6 +80,7 @@ export class PieceFactory {
             case 'Mancala': return this.seeds(variant);
             case 'NineMensMorris': return this.morrisMan(owner);
             case 'Hnefatafl': return this.taflPiece(piece, owner);
+            case 'ChineseCheckers': return this.marble(owner);
             case 'DotsAndBoxes': return piece === 'Pawn' ? this.claimedBox(owner) : this.pencilLine(owner, variant);
             default: return this.fallback(owner);
         }
@@ -570,6 +571,19 @@ export class PieceFactory {
         head.scaling.y = 0.72;
         head.position.y = 0.24;
         head.material = mat; head.parent = root;
+        return root;
+    }
+
+    // Chinese Checkers ----------------------------------------------------------
+
+    /** A glossy glass marble resting in its hole. */
+    marble(owner) {
+        const B = this.B;
+        const root = this.root(`marble-${owner}`);
+        const ball = B.MeshBuilder.CreateSphere('marble', { diameter: 0.5, segments: 24 }, this.scene);
+        ball.position.y = 0.22;
+        ball.material = this.mats.plastic(this.ownerHex(owner), { gloss: 1, emissive: 0.12 });
+        ball.parent = root;
         return root;
     }
 

@@ -156,6 +156,14 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - The computer runs flat Monte-Carlo playouts (eyes are never filled), plus tactical priors for captures, atari rescues and self-atari, because random playouts alone undervalue them
 - `BoardSceneState.Territory` is filled once the game is over, so the board can show each side's area
 
+### Chinese Checkers (`ChineseCheckersRules`)
+
+- Holes use axial coordinates (q, r), stored at `(r + 8) × 17 + (q + 8)` on a 17×17 grid; a hole is on the star when all cube coordinates are within ±8 and at most one is outside ±4 (121 holes)
+- X starts in the near point (r > 4) and races to the far point (r < −4)
+- `Reachable` returns single steps plus every hop-chain landing. The moving marble's own start hole counts as empty mid-chain
+- Win = every goal hole occupied and at least one by you (anti-spoiling). Move count for the 400-move draw is in `Board.GetCount(0)` (off the star)
+- Two players only: the engine's `Player` type is X/O (see the roadmap's engine item)
+
 ### Chess special moves
 
 - Per-square counts on the board record castling and en passant state: 0 = unmoved, 1 = has moved, 2 = a pawn that just advanced two squares. The 2s reset to 1 at the start of every move, so en passant is only possible on the next turn

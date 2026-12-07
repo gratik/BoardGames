@@ -18,7 +18,11 @@ Priority order, highest first. Tick items off as they land.
 - [x] **Replay viewer** — step, play back or click any move in Move History; new moves return to live play. Move History now shows who really moved (extra turns, setup phases).
 - [x] **Online two-player** — *Online* mode: create a room, share the 5-letter code, play from two browsers (rematch with New Game).
 
-## 3. New games (suggested order)
+## 3. Engine
+
+- [ ] **More than two players** — `Player` is X/O throughout (turns, stats, AI, hidden info). Supporting 3–6 sides would unlock Chinese Checkers for up to six, and games like Ludo.
+
+## 4. New games (suggested order)
 
 | # | Game | Why this order |
 |---|------|----------------|
@@ -28,5 +32,5 @@ Priority order, highest first. Tick items off as they land.
 | 4 | ~~**Dots and Boxes**~~ ✅ done | Very simple rules; fits the chalkboard/neon look. |
 | 5 | ~~**Hnefatafl**~~ ✅ done | Asymmetric movement game; reuses the movement-game plumbing. |
 | 6 | ~~**Go (9×9)**~~ ✅ done | Reuses Gomoku's board and stones; captures and scoring are the real work. |
-| 7 | **Chinese Checkers** | Chained hops like draughts on a star board; first game for more than two players. |
+| 7 | ~~**Chinese Checkers**~~ ✅ done (two players) | Chained hops on the star board. The 3–6 player game needs the engine to support more than two sides; see below. |
 | 8 | **Backgammon** | Dice and racing; biggest rules lift, so it comes last. |
