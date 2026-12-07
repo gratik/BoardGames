@@ -109,6 +109,8 @@
     [Parameter] public IReadOnlyList<int>? Spotlight { get; set; }
     [Parameter] public IReadOnlyList<int>? HoveredValidDestinations { get; set; }
     [Parameter] public GraphicsSettings Graphics { get; set; } = new();
+    /// <summary>The renderer turned a graphics switch off because the board ran slowly (highQuality, effects or shadows).</summary>
+    [Parameter] public EventCallback<string> OnQualityLowered { get; set; }
     /// <summary>When set, the board shows this replay position and accepts no moves.</summary>
     [Parameter] public Board? ReplayBoard { get; set; }
     [Parameter] public Player? ReplayToMove { get; set; }
@@ -339,6 +341,10 @@
     /// <summary>Called by the 3D renderer when the pointer leaves the board.</summary>
     [JSInvokable]
     public Task OnSceneHoverEnd() => OnHoverEnd.InvokeAsync();
+
+    /// <summary>Called by the 3D renderer's automatic quality when it turns a switch off.</summary>
+    [JSInvokable]
+    public Task OnAutoQualityLowered(string step) => OnQualityLowered.InvokeAsync(step);
 
     public async ValueTask DisposeAsync()
     {

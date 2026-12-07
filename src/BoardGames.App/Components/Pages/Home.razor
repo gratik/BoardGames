@@ -141,6 +141,7 @@ else
                        PerspectiveRotationZ="ViewModel.PerspectiveRotationZ"
                        PerspectiveSpacing="ViewModel.PerspectiveSpacing"
                        Graphics="ViewModel.Graphics"
+                       OnQualityLowered="ViewModel.LowerGraphicsAsync"
                        ReplayBoard="ViewModel.ReplayBoard"
                        ReplayToMove="ViewModel.ReplayToMove"
                        ReplayMoveCount="ViewModel.ReplayIndex"
@@ -242,6 +243,13 @@ else
 }
 
 <div class="sr-only" role="status" aria-live="polite" aria-atomic="true">@ViewModel.Announcement</div>
+
+@if (ViewModel.QualityNotice is { } notice)
+{
+    <div class="quality-toast" role="status" aria-live="polite" @onclick="ViewModel.DismissQualityNotice">
+        <span aria-hidden="true">⚙️</span> @notice
+    </div>
+}
 
 @if (ViewModel.AchievementToast is { } earned)
 {

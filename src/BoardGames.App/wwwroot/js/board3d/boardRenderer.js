@@ -17,6 +17,7 @@ import { trayMethods } from './trays.js';
 import { landingMethods } from './landing.js';
 import { markerMethods } from './markers.js';
 import { cameraMethods } from './camera.js';
+import { autoQualityMethods } from './autoQuality.js';
 
 export function createBoardRenderer(canvas, domGrid, dotnet) {
     return new BoardRenderer(canvas, domGrid, dotnet);
@@ -197,6 +198,7 @@ class BoardRenderer {
             this.backdrop?.tick(dt);
             this.pulseMarkers();
             scene.render();
+            this.tickAutoQuality(dt);
         });
         this.resizeObserver = new ResizeObserver(() => {
             engine.resize();
@@ -229,7 +231,9 @@ class BoardRenderer {
         const prev = this.state;
         this.state = state;
         this.gfx = { backgrounds: true, shadows: true, effects: true, animations: true, highQuality: false, traditionalStones: true,
-            palette: 'standard', reduceMotion: false, ...(state.graphics ?? {}) };
+            palette: 'standard', reduceMotion: false, autoQuality: true, ...(state.graphics ?? {}) };
+        // Measure the frame rate afresh for each game (and when automatic quality is switched on).
+        if (!prev || prev.game !== state.game || (this.gfx.autoQuality && !prev.graphics?.autoQuality)) this.resetAutoQuality();
         Object.assign(COLOURS, PALETTES[this.gfx.palette] ?? PALETTES.standard);
         if (this.gfx.reduceMotion) this.gfx.effects = false; // no drifting particles or bursts
         this.tweens.speed = this.gfx.reduceMotion ? 3 : 1;
@@ -717,4 +721,4 @@ function perspectiveAngles(state) {
     };
 }
 
-Object.assign(BoardRenderer.prototype, qualityMethods, trayMethods, landingMethods, markerMethods, cameraMethods);
+Object.assign(BoardRenderer.prototype, qualityMethods, trayMethods, landingMethods, markerMethods, cameraMethods, autoQualityMethods);

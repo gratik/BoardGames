@@ -190,4 +190,47 @@ public class HomeViewModelTests
         Assert.Null(vm.HoveredIndex);
         Assert.Null(vm.HoveredValidDestinations);
     }
+
+    [Fact]
+    public async Task LowerGraphics_TurnsTheStepOff_AndSaysSo()
+    {
+        var vm = CreateViewModel(CreateEngine());
+        await vm.SetGraphicsAsync(new GraphicsSettings(HighQuality: true));
+
+        await vm.LowerGraphicsAsync("highQuality");
+        Assert.False(vm.Graphics.HighQuality);
+        Assert.True(vm.Graphics.Effects);
+        Assert.Contains("high quality", vm.QualityNotice);
+
+        await vm.LowerGraphicsAsync("effects");
+        await vm.LowerGraphicsAsync("shadows");
+        Assert.False(vm.Graphics.Effects);
+        Assert.False(vm.Graphics.Shadows);
+        Assert.Contains("shadows", vm.QualityNotice);
+
+        vm.DismissQualityNotice();
+        Assert.Null(vm.QualityNotice);
+    }
+
+    [Fact]
+    public async Task LowerGraphics_IsIgnored_WhenAutomaticQualityIsOff_OrTheStepIsUnknown()
+    {
+        var vm = CreateViewModel(CreateEngine());
+        await vm.SetGraphicsAsync(new GraphicsSettings(AutoQuality: false));
+        await vm.LowerGraphicsAsync("shadows");
+        Assert.True(vm.Graphics.Shadows);
+
+        await vm.SetGraphicsAsync(new GraphicsSettings());
+        await vm.LowerGraphicsAsync("backgrounds");
+        Assert.Equal(new GraphicsSettings(), vm.Graphics);
+        Assert.Null(vm.QualityNotice);
+    }
+
+    [Fact]
+    public void GraphicsSettings_SavedBeforeAutoQuality_LoadWithItOn()
+    {
+        var old = System.Text.Json.JsonSerializer.Deserialize<GraphicsSettings>("{\"Backgrounds\":true,\"Shadows\":false}");
+        Assert.True(old!.AutoQuality);
+        Assert.False(old.Shadows);
+    }
 }

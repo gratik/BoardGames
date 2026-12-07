@@ -311,13 +311,29 @@
     font-size: 0.8rem;
 }
 
+.quality-toast {
+    position: fixed;
+    left: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 60;
+    max-width: 24rem;
+    padding: 0.7rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    font-size: 0.85rem;
+    cursor: pointer;
+    animation: toast-in 0.35s ease-out;
+}
+
 @keyframes toast-in {
     from { opacity: 0; transform: translateY(1rem) scale(0.95); }
     to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .achievement-toast { animation: none; }
+    .achievement-toast, .quality-toast { animation: none; }
 }
 
 /* Online: spectators, reactions */

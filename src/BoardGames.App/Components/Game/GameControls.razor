@@ -38,6 +38,7 @@
                     <label class="checkbox-label"><input type="checkbox" checked="@Graphics.Animations" @onchange="e => SetGraphics(Graphics with { Animations = IsOn(e) })" /> Animations</label>
                     <label class="checkbox-label" title="Black slate and white shell stones in Go and Gomoku; off uses the player colours"><input type="checkbox" checked="@Graphics.TraditionalStones" @onchange="e => SetGraphics(Graphics with { TraditionalStones = IsOn(e) })" /> Traditional Go stones</label>
                     <label class="checkbox-label" title="Reflective lacquered boards and softer shadows; needs a faster graphics card"><input type="checkbox" checked="@Graphics.HighQuality" @onchange="e => SetGraphics(Graphics with { HighQuality = IsOn(e) })" /> High quality (reflections)</label>
+                    <label class="checkbox-label" title="Turns graphics down by itself when the board runs slowly"><input type="checkbox" class="auto-quality-toggle" checked="@Graphics.AutoQuality" @onchange="e => SetGraphics(Graphics with { AutoQuality = IsOn(e) })" /> Automatic quality</label>
                 </div>
 
                 <div class="graphics-settings" role="group" aria-label="Accessibility">

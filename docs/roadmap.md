@@ -63,7 +63,7 @@ Code health:
 - [x] **Split the big files** — break up `boardRenderer.js` (trays, markers, camera, quality) and `HomeViewModel.cs` (lobby, replay, online).
 - [x] **Remove dead files** — removed the unused `wwwroot/css/app.css` (its board-shake rules, which never loaded, moved into `wwwroot/app.css`), the leftover `wwwroot/index.html`, `wwwroot/sounds/` and template `NavMenu`, and a duplicate `sound.js` script tag.
 - [x] **3D smoke test** — a browser test that loads every game and fails on console errors (`tests/BoardGames.SmokeTests`, Playwright with the installed Edge/Chrome; see [Testing](testing.md#3d-smoke-test)).
-- [ ] **Automatic graphics quality** — detect slow devices and turn effects down.
+- [x] **Automatic graphics quality** — detect slow devices and turn effects down (`autoQuality.js`; see *Graphics settings* in [3D rendering](3d-rendering.md)).
 
 ## 6. Engine
 

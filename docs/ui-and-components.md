@@ -113,7 +113,7 @@ A plate for each player (avatar, name) either side of the turn or result text. T
 
 ### GameControls.razor
 
-Player name/color editors, hint button, AI visualization toggle, step-through controls, perspective sliders (3D).
+Player name/color editors, hint button, AI visualization toggle, step-through controls, perspective sliders (3D). Its **3D graphics** group holds the `GraphicsSettings` switches (backgrounds, shadows, effects, animations, traditional Go stones, high quality, and **Automatic quality**, which lets the renderer turn graphics down on a slow device; see [3D rendering](3d-rendering.md#graphics-settings-and-replays)). When that happens a short notice (`.quality-toast`, `HomeViewModel.QualityNotice`) says what was turned off.
 
 ### MoveHistory.razor
 

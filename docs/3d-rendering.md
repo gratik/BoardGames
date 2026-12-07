@@ -24,6 +24,7 @@ GameBoard.razor ──(JSON BoardSceneState, every render if changed)──► b
 | `wwwroot/js/board3d/trays.js` | Mixin: capture trays beside the board. |
 | `wwwroot/js/board3d/camera.js` | Mixin: framing the board and camera fly-to moves. |
 | `wwwroot/js/board3d/quality.js` | Mixin: high-quality mode (reflections, soft shadows). |
+| `wwwroot/js/board3d/autoQuality.js` | Mixin: automatic quality — measures the frame rate and turns graphics down on slow devices. |
 | `wwwroot/js/board3d/boards.js` | Per-game board geometry and the cell index → world position map. |
 | `wwwroot/js/board3d/pieces.js` | Procedural piece meshes (lathed chess set, checkers, discs, stones, pegs, ships, Take the Brain figurines). Templates are cached and cloned. |
 | `wwwroot/js/board3d/backdrops.js` | Per-game background picture (panorama + perspective floor painted on a canvas), contact shadow, light tint and ambient particles. |
@@ -188,5 +189,10 @@ In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer 
 - **Reduce motion** (`GraphicsSettings.ReduceMotion`; on by default on a first visit if the system has *prefers-reduced-motion*):
   - **In the 3D board:** no camera fly-in, no pulsing markers, no particles (it forces Effects off), and tweens run at 3× speed (`Tweens.speed`), so pieces still visibly move but quickly.
   - **In the page:** no confetti or board shake. The `reduce-motion` class on `<html>` cuts CSS animations and transitions to nothing.
+- **Automatic quality** (`GraphicsSettings.AutoQuality`, on by default; *Automatic quality* under *3D graphics*) is the `autoQuality.js` mixin:
+  - **Measuring:** `tickAutoQuality(dt)` runs after every frame. It waits 2.5 s after a game starts (fly-in, shader compiles, backdrop building), then counts frames in 3 s windows. It pauses while the tab is hidden and ignores gaps over a second. Measuring restarts when the game changes or the switch is turned back on, and stops after two smooth windows in a row.
+  - **Turning down:** two windows in a row under 30 fps turn down one thing, then it waits and measures again. The order is high quality, then particles and effects, then shadows. Each is turned off in the scene at once and reported through `OnAutoQualityLowered(step)` → `GameBoard.OnQualityLowered` → `HomeViewModel.LowerGraphicsAsync`. That saves the setting (so the panel shows it) and shows a short notice (`QualityNotice`, bottom-left). After that it lowers the render resolution (`setHardwareScalingLevel` × 1.5, up to twice), for this session only.
+  - **Turning back on:** nothing turns itself back on. A switch turned on by hand can be turned off again on a slow device unless *Automatic quality* is off.
+  - **Testing it:** throttle `requestAnimationFrame` in the console (`const raf = requestAnimationFrame.bind(window); window.requestAnimationFrame = cb => setTimeout(() => raf(cb), 60);`), then switch games. `console.info` logs each step.
 - Gotcha: `StandardMaterial.clone()` copies textures, and a copy of a canvas (`DynamicTexture`) is never ready, so the mesh silently stops drawing. The lacquer clone shares the original textures instead.
 - During a replay `GameBoard` renders `ReplayBoard` instead of the live board and accepts no input. Because the renderer diffs snapshots, stepping through a replay animates the moves.

@@ -674,6 +674,44 @@ public sealed partial class HomeViewModel : IDisposable
         catch { }
     }
 
+    /// <summary>Shown for a few seconds after automatic quality turned something off.</summary>
+    public string? QualityNotice { get; private set; }
+
+    /// <summary>
+    /// The renderer measured a low frame rate and turned <paramref name="step"/> off
+    /// (<c>highQuality</c>, <c>effects</c> or <c>shadows</c>): save it and say so.
+    /// </summary>
+    public async Task LowerGraphicsAsync(string step)
+    {
+        if (!Graphics.AutoQuality) return;
+        var (next, what) = step switch
+        {
+            "highQuality" when Graphics.HighQuality => (Graphics with { HighQuality = false }, "high quality"),
+            "effects" when Graphics.Effects => (Graphics with { Effects = false }, "particles and effects"),
+            "shadows" when Graphics.Shadows => (Graphics with { Shadows = false }, "shadows"),
+            _ => ((GraphicsSettings?)null, ""),
+        };
+        if (next is null) return;
+        await SetGraphicsAsync(next);
+        var notice = QualityNotice = $"The board was running slowly, so {what} turned off. You can change this under 3D graphics.";
+        NotifyStateChanged();
+        _ = HideQualityNoticeAsync(notice);
+    }
+
+    public void DismissQualityNotice()
+    {
+        QualityNotice = null;
+        NotifyStateChanged();
+    }
+
+    private async Task HideQualityNoticeAsync(string notice)
+    {
+        await Task.Delay(7000);
+        if (QualityNotice != notice) return;
+        QualityNotice = null;
+        NotifyStateChanged();
+    }
+
     private async Task LoadGraphicsAsync()
     {
         try
