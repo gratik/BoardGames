@@ -18,11 +18,20 @@ Priority order, highest first. Tick items off as they land.
 - [x] **Replay viewer** — step, play back or click any move in Move History; new moves return to live play. Move History now shows who really moved (extra turns, setup phases).
 - [x] **Online two-player** — *Online* mode: create a room, share the 5-letter code, play from two browsers (rematch with New Game).
 
-## 3. Engine
+## 3. Quality and maintainability (in order)
+
+- [ ] **Page title per game** — the browser tab always says "Tic-Tac-Toe".
+- [ ] **Proper move notation** — Move History shows raw cell numbers; each game should describe its own moves (e2–e4, D5, 8/5, A7…).
+- [ ] **Chess rules gaps** — choose the promotion piece; draws by threefold repetition, the 50-move rule and insufficient material.
+- [ ] **Line endings** — normalise the repo with `* text=auto` so commits stop mixing LF/CRLF.
+- [ ] **Game registry** — each game describes itself (name, board size, side names, help) so adding a game doesn't mean editing the view model, header, help dialog and `Program.cs`.
+- [ ] **Rules-provided actions** — rules offer their own buttons (Roll, Pass, Random fleet…) instead of special cases in the view model.
+
+## 4. Engine
 
 - [ ] **More than two players** — `Player` is X/O throughout (turns, stats, AI, hidden info). Supporting 3–6 sides would unlock Chinese Checkers for up to six, and games like Ludo.
 
-## 4. New games (suggested order)
+## 5. New games (suggested order)
 
 | # | Game | Why this order |
 |---|------|----------------|
