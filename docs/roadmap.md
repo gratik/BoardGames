@@ -39,7 +39,7 @@ Priority order, highest first. Tick items off as they land.
 
 Loose ends from the visual polish:
 
-- [ ] **Game-specific status icon** — the turn icon is always ✖️/⭕; show each game's own piece (knight, stone, checker…).
+- [x] **Game-specific status icon** — the turn icon is always ✖️/⭕; show each game's own piece (knight, stone, checker…). *Done: `GameCatalog.TurnIcon`; plain shapes are tinted in the player's colour.*
 - [ ] **Replays show trays and the last move** — capture trays and the last-move highlight follow the replay position instead of going blank.
 - [ ] **Results card clears the header** — it sits below the header however tall the header is (it wraps on narrow windows).
 - [ ] **Go stones in player colours (optional)** — a setting to use your player colours instead of slate and shell.

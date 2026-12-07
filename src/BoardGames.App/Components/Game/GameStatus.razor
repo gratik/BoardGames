@@ -5,7 +5,7 @@
     @PlayerPlate(Player.X, PlayerXName, PlayerXColor)
     <div class="status-center">
         <div class="status-line">
-            <span class="status-icon">@StatusIcon</span>
+            <span class="status-icon @(IconTinted ? "status-icon-tinted" : null)" style="@(IconTinted ? $"color:{TurnColor}" : null)">@StatusIcon</span>
             <span class="status-text">
                 @StatusText
                 @if (IsAiThinking)
@@ -116,8 +116,12 @@
     {
         GameResult.XWins or GameResult.OWins => "🏆",
         GameResult.Draw => "🤝",
-        _ => Engine.CurrentPlayer == Player.X ? "✖️" : "⭕"
+        _ => GameCatalog.TurnIcon(Engine.GameType, Engine.CurrentPlayer).Glyph
     };
+
+    private bool IconTinted => Engine.Result == GameResult.InProgress && GameCatalog.TurnIcon(Engine.GameType, Engine.CurrentPlayer).Tinted;
+
+    private string TurnColor => Engine.CurrentPlayer == Player.O ? PlayerOColor : PlayerXColor;
 
     private string StatusClass => Engine.Result switch
     {

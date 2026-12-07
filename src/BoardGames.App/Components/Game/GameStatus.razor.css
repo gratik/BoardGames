@@ -37,6 +37,11 @@
     line-height: 1;
 }
 
+.status-icon-tinted {
+    font-size: 1.3rem;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
 .status-moves {
     font-size: var(--fs-xs, 0.72rem);
     font-weight: 600;

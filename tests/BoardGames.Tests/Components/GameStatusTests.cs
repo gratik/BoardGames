@@ -224,4 +224,28 @@ public class GameStatusTests : BunitContext
         Assert.Equal("♞", cut.Find(".plate-x .capture").TextContent.Trim());
         Assert.Empty(cut.FindAll(".plate-o .capture"));
     }
+
+    [Theory]
+    [InlineData(GameType.Chess, Player.X, "♔")]
+    [InlineData(GameType.Chess, Player.O, "♚")]
+    [InlineData(GameType.Go, Player.X, "⚫")]
+    [InlineData(GameType.Mancala, Player.O, "🫘")]
+    public void TurnIcon_IsTheGamesOwnPiece(GameType game, Player toMove, string glyph)
+    {
+        var mock = CreateMock(currentPlayer: toMove);
+        mock.Setup(e => e.GameType).Returns(game);
+        var cut = Render<GameStatus>(p => p.Add(s => s.Engine, mock.Object));
+
+        Assert.Equal(glyph, cut.Find(".status-icon").TextContent.Trim());
+    }
+
+    [Fact]
+    public void PlainShapeIcons_AreTintedInThePlayersColour()
+    {
+        var mock = CreateMock(currentPlayer: Player.O);
+        mock.Setup(e => e.GameType).Returns(GameType.ConnectFour);
+        var cut = Render<GameStatus>(p => p.Add(s => s.Engine, mock.Object).Add(s => s.PlayerOColor, "#123456"));
+
+        Assert.Contains("color:#123456", cut.Find(".status-icon").GetAttribute("style"));
+    }
 }

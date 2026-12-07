@@ -91,6 +91,31 @@ public static class GameCatalog
     /// <summary>Whether the status bar should show each side's captured pieces.</summary>
     public static bool ShowsCaptures(GameType game) => ByType.TryGetValue(game, out var d) && d.ShowsCaptures;
 
+    /// <summary>
+    /// The status bar's turn icon for <paramref name="side"/>: the game's own piece. <c>Tinted</c> icons
+    /// are plain shapes drawn in the player's colour; the others carry their own colours.
+    /// </summary>
+    public static (string Glyph, bool Tinted) TurnIcon(GameType game, Player side)
+    {
+        bool first = side != Player.O;
+        return game switch
+        {
+            GameType.TicTacToe => (first ? "✖️" : "⭕", false),
+            GameType.Chess => (first ? "♔" : "♚", false),
+            GameType.Breakthrough => (first ? "♙" : "♟", false),
+            GameType.Draughts or GameType.Backgammon => (first ? "⛀" : "⛂", true),
+            GameType.Go or GameType.Gomoku => (first ? "⚫" : "⚪", false),
+            GameType.TakeTheBrain => ("🧠", false),
+            GameType.Battleship => ("🚢", false),
+            GameType.CodeBreaker => (first ? "🔑" : "🔐", false),
+            GameType.Mancala => ("🫘", false),
+            GameType.Hnefatafl => (first ? "⚔️" : "🛡", false),
+            GameType.Hex => ("⬢", true),
+            GameType.DotsAndBoxes => ("▦", true),
+            _ => ("●", true), // Connect Four, Othello, Nine Men's Morris, Chinese Checkers
+        };
+    }
+
     /// <summary>Browser tab title for the game page.</summary>
     public static string PageTitle(GameType game) => $"{DisplayName(game)} · Board Games";
 
