@@ -121,6 +121,7 @@ else
                        OnHumanMove="ViewModel.HandleHumanMoveAsync"
                        OnHoverStart="ViewModel.HandleHoverStart"
                        OnHoverEnd="ViewModel.HandleHoverEnd"
+                       OnCancel="ViewModel.ClearSelection"
                        HoveredValidDestinations="@ViewModel.HoveredValidDestinations"
                        HintIndex="@ViewModel.HintIndex"
                        SelectedSourceIndex="@ViewModel.SelectedSourceIndex"
@@ -239,6 +240,8 @@ else
     </div>
 </div>
 }
+
+<div class="sr-only" role="status" aria-live="polite" aria-atomic="true">@ViewModel.Announcement</div>
 
 @if (ViewModel.AchievementToast is { } earned)
 {

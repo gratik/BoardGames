@@ -168,3 +168,17 @@
 .board-3d-perspective .cell-mark {
     transform: translateZ(10px);
 }
+
+/* Rows exist for assistive tech only; the cells still lay out in the board's CSS grid. */
+.board-row { display: contents; }
+
+/* Keyboard instructions: read by screen readers (aria-describedby), not shown. */
+.board-keys-help {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    margin: 0;
+}

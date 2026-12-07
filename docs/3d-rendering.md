@@ -27,7 +27,7 @@ No binary assets are needed: every texture, background and model is generated in
 
 ## Fallback and accessibility
 
-- The original DOM grid (`GameCell` buttons) is still rendered, visually hidden but focusable. Arrow-key navigation (`navigation.js`) and screen readers keep working, and the focused cell gets a highlight in 3D.
+- The original DOM grid (`GameCell` buttons) is still rendered, visually hidden but focusable. Keyboard play (`navigation.js`) and screen readers keep working, and the focused cell gets a highlight in 3D. See *Accessibility* in [UI and components](ui-and-components.md).
 - If Babylon.js fails to load or WebGL is unsupported, `GameBoard` switches to `engine-fallback` and shows the DOM grid as before.
 - bUnit tests run against the DOM grid; the renderer is never started there.
 

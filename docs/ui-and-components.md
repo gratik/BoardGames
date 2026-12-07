@@ -259,10 +259,29 @@ In CvC, game end triggers automatic restart after a pause — the card may show 
 
 ## Accessibility
 
-- Cells use `aria-label` describing position and occupancy
-- `aria-disabled` on non-clickable cells
-- Camera overlay uses `aria-hidden` when inactive
-- Result banner uses `aria-live="polite"`
+The 3D canvas is `aria-hidden`. Keyboard and screen-reader play go through the DOM grid behind it (`GameBoard`/`GameCell`), which is visually hidden but focusable while the 3D board shows. The focused cell is highlighted in 3D.
+
+**Keyboard** (`wwwroot/js/navigation.js`):
+
+| Key | Does |
+|-----|------|
+| Tab | Enters the board on the last focused cell, or the first one you can play (the grid is one tab stop) |
+| Arrow keys | Move between squares in the layer |
+| Home / End | Start / end of the row (with Ctrl: first / last square) |
+| PageUp / PageDown | Next / previous layer on 3D Tic-Tac-Toe |
+| Enter / Space | Play the focused square: place, select a piece, or move the selected piece there |
+| Escape | Drop the selected piece (`OnCancel` → `HomeViewModel.ClearSelection`) |
+
+`navigation.js` keeps exactly one cell at `tabindex="0"` after every render. The board's `aria-describedby` text explains the keys.
+
+**Screen readers:**
+- **Structure:** the grid is `role="grid"` → `role="row"` (`display: contents`, so the layout is unchanged) → cells with `role="gridcell"`, `aria-selected` and `aria-disabled` on squares you can't play.
+- **Cell labels:** these come from `CellDescription`, in the game's own terms, with squares named as in Move History ("e4, White knight", "c5, Black stone", "Row 2, column 3, marked X", "Row 1, column 4, hit", "4 seeds"). Hidden pieces read as "hidden". The selected piece adds ", selected" and legal targets add ", can move here".
+- **Announcements:** a polite live region in `Home` reads `HomeViewModel.Announcement`: each move ("Player O: Nf6. Player X to move." / "Your turn."), the result, selections ("Selected e2, White pawn. 2 moves.") and "Selection cleared."
+
+**Other:**
+- The camera overlay uses `aria-hidden` when inactive.
+- The results card uses `aria-live="polite"`.
 
 ## Component testing (bUnit)
 

@@ -1,0 +1,69 @@
+using BoardGames.App.Core.Models;
+
+namespace BoardGames.App.Core.Services;
+
+/// <summary>
+/// What a screen reader says for a board cell: where it is and what is on it, in the game's own
+/// terms ("e4, White knight", "Row 2, column 3, marked X", "c5, Black stone").
+/// </summary>
+public static class CellDescription
+{
+    // Boards read like a chessboard: columns a, b, c… and rows numbered from the bottom, matching Move History.
+    private static readonly HashSet<GameType> CoordinateGames =
+    [
+        GameType.Chess, GameType.Draughts, GameType.Breakthrough, GameType.Hnefatafl, GameType.Go,
+        GameType.Gomoku, GameType.Othello, GameType.Hex, GameType.TakeTheBrain,
+    ];
+
+    /// <summary>The colour or name a side's pieces go by in <paramref name="game"/>, or null to use "X"/"O".</summary>
+    public static string? SideWord(GameType game, Player side) => (game, side) switch
+    {
+        (GameType.Chess, Player.X) => "White",
+        (GameType.Chess, Player.O) => "Black",
+        (GameType.Go or GameType.Gomoku or GameType.Othello, Player.X) => "Black",
+        (GameType.Go or GameType.Gomoku or GameType.Othello, Player.O) => "White",
+        (GameType.ConnectFour, Player.X) => "Red",
+        (GameType.ConnectFour, Player.O) => "Yellow",
+        _ => null,
+    };
+
+    /// <summary>Where cell <paramref name="index"/> is: "e4", or "Row 2, column 3" (with the layer on 3D boards).</summary>
+    public static string Position(GameType game, int index, int size)
+    {
+        int layer = index / (size * size), rest = index % (size * size);
+        int row = rest / size, col = rest % size;
+        var pos = CoordinateGames.Contains(game) ? $"{(char)('a' + col)}{size - row}" : $"Row {row + 1}, column {col + 1}";
+        return layer > 0 ? $"Layer {layer + 1}, {pos}" : pos;
+    }
+
+    /// <summary>What is on the cell: "empty", "hidden", "marked X", "White knight", "Black stone", "4 seeds"…</summary>
+    public static string Contents(GameType game, Player owner, PieceType piece, int count = 0, bool visible = true)
+    {
+        if (piece == PieceType.Hit) return "hit";
+        if (piece == PieceType.Miss) return "miss";
+        // Only stacking games use the count; other rules keep their own bookkeeping in it (e.g. chess).
+        bool counted = game is GameType.Mancala or GameType.Backgammon;
+        if (!counted) count = 0;
+        if (owner == Player.None) return count > 0 ? (count == 1 ? "1 seed" : $"{count} seeds") : "empty";
+        if (!visible) return "hidden";
+        var side = SideWord(game, owner) ?? (owner == Player.X ? "X" : "O");
+        var what = piece switch
+        {
+            PieceType.Mark => null,
+            PieceType.None => null,
+            PieceType.Pawn when game is GameType.Go or GameType.Gomoku or GameType.Othello or GameType.Hex => "stone",
+            PieceType.Pawn when game is GameType.ConnectFour => "disc",
+            PieceType.Pawn when game is GameType.Draughts => "man",
+            PieceType.Pawn when game is GameType.Backgammon => "checker",
+            PieceType.BlackPeg => "black peg",
+            PieceType.WhitePeg => "white peg",
+            _ => piece.ToString().ToLowerInvariant(),
+        };
+        var label = what is null ? $"marked {side}" : $"{side} {what}";
+        return count > 1 ? $"{label} ×{count}" : label;
+    }
+
+    /// <summary>The full label, e.g. "e4, White knight".</summary>
+    public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>
+        $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
+}

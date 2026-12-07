@@ -181,6 +181,7 @@ public sealed class HomeViewModel : IDisposable
         {
             ExitReplay();
             ComputeSpecialHighlights();
+            AnnounceLastMove();
             if (Puzzle is { Status: PuzzleStatus.Playing } puzzle && puzzle.Update(_engine) == PuzzleStatus.Solved)
                 await MarkPuzzleSolvedAsync(puzzle.Puzzle);
             await SaveGameStateAsync();
@@ -398,6 +399,7 @@ public sealed class HomeViewModel : IDisposable
                 {
                     SelectedSourceIndex = index;
                     ValidDestinations = OnBoard(_engine.GetValidDestinations(index));
+                    AnnounceSelection(index);
                     NotifyStateChanged();
                     return;
                 }
@@ -427,6 +429,7 @@ public sealed class HomeViewModel : IDisposable
                     {
                         SelectedSourceIndex = index;
                         ValidDestinations = OnBoard(_engine.GetValidDestinations(index));
+                        AnnounceSelection(index);
                     }
                     else
                     {
@@ -647,6 +650,51 @@ public sealed class HomeViewModel : IDisposable
             _ => "This move is chosen to keep the game interesting."
         };
         NotifyStateChanged();
+    }
+
+    // ── Screen-reader announcements ─────────────────────────────────
+
+    /// <summary>The latest move, selection or result, read out by a polite live region.</summary>
+    public string? Announcement { get; private set; }
+
+    /// <summary>Escape on the board: drop the selected piece.</summary>
+    public void ClearSelection()
+    {
+        if (SelectedSourceIndex is null && PendingPromotion is null) return;
+        SelectedSourceIndex = null;
+        ValidDestinations = null;
+        PendingPromotion = null;
+        Announcement = "Selection cleared.";
+        NotifyStateChanged();
+    }
+
+    private void AnnounceSelection(int index)
+    {
+        var board = _engine.Board;
+        var what = CellDescription.Describe(_engine.GameType, index, board.Size, board[index], board.GetPiece(index), board.GetCount(index));
+        int n = ValidDestinations?.Count ?? 0;
+        Announcement = $"Selected {what}. {(n == 1 ? "1 move" : $"{n} moves")}.";
+    }
+
+    private void AnnounceLastMove()
+    {
+        var notations = _engine.MoveNotations;
+        if (notations.Count == 0)
+        {
+            Announcement = _engine.Result == GameResult.InProgress ? $"New game of {GameCatalog.DisplayName(SelectedGame)}." : null;
+            return;
+        }
+        var mover = _engine.MoveMovers[^1] == Player.X ? PlayerXName : PlayerOName;
+        var text = $"{mover}: {notations[^1]}.";
+        text += _engine.Result switch
+        {
+            GameResult.XWins => $" {PlayerXName} wins{(_engine.ResultReason is { } r ? $" ({r})" : "")}.",
+            GameResult.OWins => $" {PlayerOName} wins{(_engine.ResultReason is { } r ? $" ({r})" : "")}.",
+            GameResult.Draw => " It's a draw.",
+            _ when Mode == GameMode.PvP => $" {(_engine.CurrentPlayer == Player.X ? PlayerXName : PlayerOName)} to move.",
+            _ => _engine.CurrentPlayer == ViewerSide && Mode != GameMode.CvC ? " Your turn." : "",
+        };
+        Announcement = text;
     }
 
     public void ClearHint()

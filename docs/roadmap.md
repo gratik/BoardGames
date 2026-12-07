@@ -55,7 +55,7 @@ Gameplay and features:
 
 Accessibility:
 
-- [ ] **Keyboard and screen-reader play on the 3D board** — arrow-key cursor over the board and spoken moves ("Knight to f3, takes pawn").
+- [x] **Keyboard and screen-reader play on the 3D board** — arrow-key cursor over the board and spoken moves ("Knight to f3, takes pawn").
 - [ ] **Colour-blind palettes and reduced motion** — safe player-colour presets, and the new animations respect "reduce motion".
 
 Code health:

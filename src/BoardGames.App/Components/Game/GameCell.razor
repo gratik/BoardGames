@@ -1,6 +1,9 @@
 @* A single board cell. Renders piece based on game type. *@
 @using BoardGames.App.Core.Models;
+@using BoardGames.App.Core.Services
 <button class="cell @CssClass @AdditionalClasses"
+    role="gridcell"
+    aria-selected="@(IsSelected ? "true" : null)"
     @onclick="OnClick"
     @onmouseenter="OnMouseEnter"
     @onmouseleave="OnMouseLeave"
@@ -252,25 +255,9 @@
         }
     }
 
-    private string AriaLabel
-    {
-        get
-        {
-            var layer = Index / (BoardSize * BoardSize);
-            var remaining = Index % (BoardSize * BoardSize);
-            var row = remaining / BoardSize + 1;
-            var col = remaining % BoardSize + 1;
-            var state = Value switch
-            {
-                Player.X => $", marked X ({Piece})",
-                Player.O => $", marked O ({Piece})",
-                _ => ", empty"
-            };
-            var pos = $"Row {row}, column {col}";
-            if (layer > 0) pos = $"Layer {layer + 1}, {pos}";
-            return $"{pos}{state}";
-        }
-    }
+    private string AriaLabel =>
+        CellDescription.Describe(CurrentGame, Index, BoardSize, Value, Piece, Count, IsPieceVisible)
+        + (IsSelected ? ", selected" : IsValidDestination ? ", can move here" : "");
 
     private string AdditionalClasses
     {

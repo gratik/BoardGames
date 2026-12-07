@@ -1,27 +1,50 @@
+// Keyboard play on the board's DOM grid (which mirrors the 3D scene for keyboard and screen readers).
+// - The grid is a single Tab stop (roving tabindex): Tab lands on the last focused cell, or the first
+//   cell you can play.
+// - Arrow keys move within a layer, PageUp/PageDown between 3D layers, Home/End to the row's ends,
+//   Ctrl+Home/End to the first and last cell. Enter or Space plays the focused cell (it is a button).
+// - Escape is handled in Blazor (GameBoard → OnCancel) to drop a selected piece.
 window.tttNavigation = {
     init: function (container, size, depth) {
         if (!container) return;
-        // Called after every render: refresh dimensions, but attach the listener only once.
+        // Called after every render: refresh dimensions and the tab stop, but attach listeners only once.
         container.dataset.navSize = size;
         container.dataset.navDepth = depth;
+        this.syncTabStop(container);
         if (container.dataset.navBound) return;
         container.dataset.navBound = '1';
         container.addEventListener('keydown', (e) => {
-            this.handleBoardKeyDown(e, parseInt(container.dataset.navSize), parseInt(container.dataset.navDepth));
+            this.handleBoardKeyDown(e, container, parseInt(container.dataset.navSize), parseInt(container.dataset.navDepth));
+        });
+        container.addEventListener('focusin', (e) => {
+            const idx = e.target?.getAttribute?.('data-index');
+            if (idx == null) return;
+            container.dataset.navActive = idx;
+            this.syncTabStop(container);
         });
     },
+
+    cells: container => container.querySelectorAll('.cell[data-index]'),
+
+    /** Exactly one cell is reachable with Tab: the last focused one, else the first playable one. */
+    syncTabStop: function (container) {
+        const cells = this.cells(container);
+        if (!cells.length) return;
+        let active = container.querySelector(`.cell[data-index="${container.dataset.navActive}"]`);
+        if (!active) active = container.querySelector('.cell[aria-disabled="false"]') ?? cells[0];
+        cells.forEach(c => c.setAttribute('tabindex', c === active ? '0' : '-1'));
+    },
+
     focusCell: function (index) {
         const cell = document.querySelector(`.cell[data-index="${index}"]`);
-        if (cell) {
-            cell.focus();
-        }
+        if (cell) cell.focus();
     },
-    handleBoardKeyDown: function (e, size, depth) {
+
+    handleBoardKeyDown: function (e, container, size, depth) {
         const active = document.activeElement;
         if (!active || !active.hasAttribute('data-index')) {
             if (e.key.startsWith('Arrow')) {
-                const firstCell = document.querySelector('.cell[data-index="0"]');
-                if (firstCell) firstCell.focus();
+                (container.querySelector('.cell[tabindex="0"]') ?? container.querySelector('.cell[data-index]'))?.focus();
                 e.preventDefault();
             }
             return;
@@ -29,42 +52,25 @@ window.tttNavigation = {
 
         const index = parseInt(active.getAttribute('data-index'));
         const layerSize = size * size;
-        let nextIndex = index;
-
         const layer = Math.floor(index / layerSize);
         const inLayer = index % layerSize;
         const row = Math.floor(inLayer / size);
         const col = inLayer % size;
+        let next = index;
 
         switch (e.key) {
-            case 'ArrowUp':
-                if (row > 0) nextIndex = index - size;
-                break;
-            case 'ArrowDown':
-                if (row < size - 1) nextIndex = index + size;
-                break;
-            case 'ArrowLeft':
-                if (col > 0) nextIndex = index - 1;
-                break;
-            case 'ArrowRight':
-                if (col < size - 1) nextIndex = index + 1;
-                break;
-            case 'PageUp':
-                if (layer < depth - 1) nextIndex = index + layerSize;
-                break;
-            case 'PageDown':
-                if (layer > 0) nextIndex = index - layerSize;
-                break;
-            default:
-                return;
+            case 'ArrowUp': if (row > 0) next = index - size; break;
+            case 'ArrowDown': if (row < size - 1) next = index + size; break;
+            case 'ArrowLeft': if (col > 0) next = index - 1; break;
+            case 'ArrowRight': if (col < size - 1) next = index + 1; break;
+            case 'PageUp': if (layer < depth - 1) next = index + layerSize; break;
+            case 'PageDown': if (layer > 0) next = index - layerSize; break;
+            case 'Home': next = e.ctrlKey ? 0 : index - col; break;
+            case 'End': next = e.ctrlKey ? depth * layerSize - 1 : index - col + size - 1; break;
+            default: return;
         }
 
-        if (nextIndex !== index) {
-            const nextCell = document.querySelector(`.cell[data-index="${nextIndex}"]`);
-            if (nextCell) {
-                nextCell.focus();
-                e.preventDefault();
-            }
-        }
+        e.preventDefault(); // keep the page from scrolling, even at the board's edge
+        if (next !== index) container.querySelector(`.cell[data-index="${next}"]`)?.focus();
     }
 };

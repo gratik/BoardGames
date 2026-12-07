@@ -18,7 +18,8 @@
         }
     </div>
 
-    <div class="@ContainerClass" @ref="_boardContainer" tabindex="0">
+    <div class="@ContainerClass" @ref="_boardContainer" @onkeydown="HandleKeyDown" aria-describedby="@_helpId">
+        <p id="@_helpId" class="board-keys-help">Arrow keys move between squares; Enter or Space plays; Escape drops a selected piece.</p>
         @for (int layer = 0; layer < Engine.Board.Depth; layer++)
         {
             var currentLayer = layer;
@@ -33,6 +34,7 @@
                      style="@BoardGridStyle">
                     @for (int row = 0; row < Engine.Board.Size; row++)
                     {
+                        <div role="row" class="board-row">
                         @for (int col = 0; col < Engine.Board.Size; col++)
                         {
                             var index = currentLayer * Engine.Board.Size * Engine.Board.Size + row * Engine.Board.Size + col;
@@ -68,6 +70,7 @@
                                       Result="Engine.Result"
                                       class="@resetClass" />
                         }
+                        </div>
                     }
                 </div>
             </div>
@@ -80,6 +83,12 @@
     [Parameter] public EventCallback<int> OnHumanMove { get; set; }
     [Parameter] public EventCallback<int> OnHoverStart { get; set; }
     [Parameter] public EventCallback OnHoverEnd { get; set; }
+    /// <summary>Escape: drop the selected piece.</summary>
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private readonly string _helpId = $"board-keys-{Guid.NewGuid():N}";
+
+    private Task HandleKeyDown(KeyboardEventArgs e) => e.Key == "Escape" ? OnCancel.InvokeAsync() : Task.CompletedTask;
     [Parameter] public string VisualizationMode { get; set; } = "Heatmap";
     [Parameter] public int StepIndex { get; set; }
     [Parameter] public IReadOnlyList<AiMoveEvaluation>? AiMoveEvaluations { get; set; }
