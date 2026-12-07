@@ -3,7 +3,7 @@
 @inject HomeViewModel ViewModel
 @implements IDisposable
 
-<PageTitle>Tic-Tac-Toe</PageTitle>
+<PageTitle>@GameCatalog.PageTitle(ViewModel.SelectedGame)</PageTitle>
 
 <link href="css/result-banner.css" rel="stylesheet" />
 @if (ViewModel.Engine.Result == GameResult.XWins || ViewModel.Engine.Result == GameResult.OWins || ViewModel.Engine.Result == GameResult.Draw)

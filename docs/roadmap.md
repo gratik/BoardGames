@@ -20,7 +20,7 @@ Priority order, highest first. Tick items off as they land.
 
 ## 3. Quality and maintainability (in order)
 
-- [ ] **Page title per game** — the browser tab always says "Tic-Tac-Toe".
+- [x] **Page title per game** — the tab now reads e.g. "Chess · Board Games" (`GameCatalog`).
 - [ ] **Proper move notation** — Move History shows raw cell numbers; each game should describe its own moves (e2–e4, D5, 8/5, A7…).
 - [ ] **Chess rules gaps** — choose the promotion piece; draws by threefold repetition, the 50-move rule and insufficient material.
 - [ ] **Line endings** — normalise the repo with `* text=auto` so commits stop mixing LF/CRLF.

@@ -188,6 +188,10 @@ When `Is3D` is enabled:
 
 Only available for Tic-Tac-Toe (`Is3DSupported`).
 
+## Page title
+
+The browser tab shows the current game, e.g. "Chess · Board Games" (`GameCatalog.PageTitle`). `GameCatalog.DisplayName` is the single place for each game's player-facing name.
+
 ## Result banner
 
 Shown when `Engine.Result != InProgress`. Clicking anywhere starts a new game. Includes "Play Again" button.
