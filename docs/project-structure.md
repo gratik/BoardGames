@@ -78,7 +78,8 @@ BoardGames.App/
 │   ├── Layout/
 │   │   ├── MainLayout.razor     # Header: logo, game picker, mode/difficulty controls
 │   │   ├── GamePicker.razor     # Visual game chooser (icons and taglines from GameCatalog)
-│   │   └── ThemeToggle.razor
+│   │   ├── ThemeToggle.razor
+│   │   └── ReconnectModal.razor # Blazor reconnect overlay
 │   ├── Game/
 │   │   ├── GameBoard.razor      # 3D canvas host + accessible DOM grid
 │   │   ├── GameCell.razor       # Per-cell DOM rendering (fallback / a11y)
@@ -97,8 +98,9 @@ BoardGames.App/
 │   └── Help/
 │       └── {GameType}Help.razor # One rules page per game (ChessHelp.razor, GoHelp.razor…)
 └── wwwroot/
-    ├── css/                     # App styles
-    ├── js/                      # sound.js, effects.js, localStorage.js, navigation.js
+    ├── app.css                  # Global styles (themes, header, palettes, reduce motion)
+    ├── images/takethebrain/     # Piece photos for the Take the Brain DOM fallback
+    ├── js/                      # sound.js, ambience.js, effects.js, localStorage.js, navigation.js
     │   └── board3d/             # Babylon.js board renderer (see 3d-rendering.md)
     └── lib/bootstrap/           # Bootstrap assets
 ```

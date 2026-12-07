@@ -61,7 +61,7 @@ Accessibility:
 Code health:
 
 - [x] **Split the big files** — break up `boardRenderer.js` (trays, markers, camera, quality) and `HomeViewModel.cs` (lobby, replay, online).
-- [ ] **Remove dead files** — e.g. the unused `wwwroot/css/app.css`.
+- [x] **Remove dead files** — removed the unused `wwwroot/css/app.css` (its board-shake rules, which never loaded, moved into `wwwroot/app.css`), the leftover `wwwroot/index.html`, `wwwroot/sounds/` and template `NavMenu`, and a duplicate `sound.js` script tag.
 - [ ] **3D smoke test** — a browser test that loads every game and fails on console errors.
 - [ ] **Automatic graphics quality** — detect slow devices and turn effects down.
 
