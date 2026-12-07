@@ -5,6 +5,7 @@ using BoardGames.App.Core.Services;
 using BoardGames.App.Core.Services.Interfaces;
 using BoardGames.App.Core.Tutorials;
 using BoardGames.App.Core.Puzzles;
+using BoardGames.App.Core.Progress;
 using System.Text.Json;
 
 namespace BoardGames.App.ViewModels;
@@ -30,9 +31,11 @@ public sealed class HomeViewModel : IDisposable
         ILogger<HomeViewModel> logger,
         ILogger<CvcScheduler> cvcLogger,
         ILogger<CameraOverlayManager> cameraLogger,
-        OnlineRoomService? rooms = null)
+        OnlineRoomService? rooms = null,
+        IProgressService? progress = null)
     {
         _engine = engine;
+        _progress = progress;
         _localEngine = engine;
         _rooms = rooms;
         _aiPlayer = aiPlayer;
@@ -131,6 +134,7 @@ public sealed class HomeViewModel : IDisposable
     public async Task InitializeAsync()
     {
         await InitializeMuteAsync();
+        await RefreshProgressAsync();
         await LoadGraphicsAsync();
         AssignAiNamesIfNeeded();
         await LoadGameStateAsync();
@@ -833,7 +837,12 @@ public sealed class HomeViewModel : IDisposable
     public async Task TutorialNextAsync()
     {
         if (Tutorial is not { } t || TutorialBusy) return;
-        if (t.IsLastStep) { await ExitTutorialAsync(); return; }
+        if (t.IsLastStep)
+        {
+            if (_progress is not null) await AnnounceAsync(await _progress.CompleteTutorialAsync(t.Tutorial.Game));
+            await ExitTutorialAsync();
+            return;
+        }
         if (!t.Step.IsInfo) return;
         t.Advance(_engine);
         NotifyStateChanged();
@@ -887,7 +896,6 @@ public sealed class HomeViewModel : IDisposable
 
     // ── Puzzles ─────────────────────────────────────────────────────
 
-    private const string SolvedPuzzlesKey = "bg_puzzles_solved";
     private (GameMode Mode, Player Side, Difficulty Difficulty)? _beforePuzzle;
     private HashSet<string>? _solvedPuzzles;
 
@@ -985,21 +993,87 @@ public sealed class HomeViewModel : IDisposable
     private async Task LoadSolvedPuzzlesAsync()
     {
         if (_solvedPuzzles is not null) return;
-        _solvedPuzzles = [];
-        try
-        {
-            var json = await _js.InvokeAsync<string?>("localStorage.getItem", SolvedPuzzlesKey);
-            if (!string.IsNullOrEmpty(json)) _solvedPuzzles = JsonSerializer.Deserialize<HashSet<string>>(json) ?? [];
-        }
-        catch (Exception ex) when (ex is JSException or JsonException or InvalidOperationException) { }
+        if (_progress is not null) await RefreshProgressAsync();
+        _solvedPuzzles = [.. Progress.PuzzlesSolved];
     }
 
     private async Task MarkPuzzleSolvedAsync(Puzzle puzzle)
     {
         _solvedPuzzles ??= [];
         if (!_solvedPuzzles.Add(puzzle.Id)) return;
-        try { await _js.InvokeVoidAsync("localStorage.setItem", SolvedPuzzlesKey, JsonSerializer.Serialize(_solvedPuzzles)); }
-        catch (Exception ex) when (ex is JSException or InvalidOperationException) { }
+        if (_progress is not null) await AnnounceAsync(await _progress.SolvePuzzleAsync(puzzle.Id));
+    }
+
+    // ── Progress and achievements ───────────────────────────────────
+
+    private readonly IProgressService? _progress;
+    private readonly Queue<Achievement> _toasts = new();
+    private bool _showingToasts;
+    private const int ToastMs = 4500;
+
+    /// <summary>Per-game records, tutorials, puzzles and achievements (empty until loaded).</summary>
+    public PlayerProgress Progress { get; private set; } = PlayerProgress.Empty;
+
+    /// <summary>The achievement being announced right now, if any.</summary>
+    public Achievement? AchievementToast { get; private set; }
+
+    /// <summary>Whether the achievements list is open.</summary>
+    public bool ShowAchievements { get; private set; }
+
+    public void ToggleAchievements()
+    {
+        ShowAchievements = !ShowAchievements;
+        NotifyStateChanged();
+    }
+
+    public void DismissAchievementToast()
+    {
+        AchievementToast = null;
+        NotifyStateChanged();
+    }
+
+    /// <summary>Clears this browser's per-game records.</summary>
+    public async Task ResetRecordsAsync()
+    {
+        if (_progress is null) return;
+        await _progress.ResetRecordsAsync();
+        await RefreshProgressAsync();
+        NotifyStateChanged();
+    }
+
+    private async Task RefreshProgressAsync()
+    {
+        if (_progress is null) return;
+        try { Progress = await _progress.GetAsync(); }
+        catch (Exception ex) { _logger.LogWarning(ex, "Unable to load progress."); }
+    }
+
+    /// <summary>Refreshes the progress and shows each newly unlocked achievement in turn.</summary>
+    private async Task AnnounceAsync(IReadOnlyList<Achievement> earned)
+    {
+        await RefreshProgressAsync();
+        foreach (var a in earned) _toasts.Enqueue(a);
+        if (_showingToasts || _toasts.Count == 0) return;
+        _ = ShowToastsAsync(); // runs on after this move has been handled
+    }
+
+    private async Task ShowToastsAsync()
+    {
+        _showingToasts = true;
+        try
+        {
+            while (_toasts.TryDequeue(out var next))
+            {
+                AchievementToast = next;
+                NotifyStateChanged();
+                try { await _js.InvokeVoidAsync("tttSound.play", "win"); } catch (Exception ex) when (ex is JSException or InvalidOperationException) { }
+                await Task.Delay(ToastMs);
+                AchievementToast = null;
+                NotifyStateChanged();
+                await Task.Delay(250);
+            }
+        }
+        finally { _showingToasts = false; }
     }
 
     // ── Replay ──────────────────────────────────────────────────────
@@ -1258,6 +1332,13 @@ public sealed class HomeViewModel : IDisposable
             case GameResult.Draw: await _statsService.IncrementDrawAsync(Mode); break;
             case var r when r == referenceWins: await _statsService.IncrementWinAsync(Mode); break;
             case GameResult.XWins or GameResult.OWins: await _statsService.IncrementLossAsync(Mode); break;
+        }
+
+        // Per-game records only count games that are yours to win: against the computer or online.
+        if (_progress is not null && Mode is GameMode.PvC or GameMode.Online)
+        {
+            var outcome = _engine.Result == GameResult.Draw ? Outcome.Draw : _engine.Result == referenceWins ? Outcome.Win : Outcome.Loss;
+            await AnnounceAsync(await _progress.RecordGameAsync(SelectedGame, outcome, _engine.MoveHistory.Count, Difficulty, Mode));
         }
     }
 

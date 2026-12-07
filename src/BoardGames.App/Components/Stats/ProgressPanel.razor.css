@@ -1,0 +1,120 @@
+.progress-panel {
+    margin-top: 1rem;
+    padding: 1rem 1.1rem;
+}
+
+.progress-header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+}
+
+.progress-title {
+    font-size: 1rem;
+    margin: 0;
+}
+
+.progress-sub {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.progress-empty {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    margin: 0 0 0.6rem;
+}
+
+.record-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+    margin: 0;
+}
+
+.record-item {
+    background: var(--surface-alt);
+    border-radius: var(--radius-sm);
+    padding: 0.4rem 0.3rem;
+    text-align: center;
+}
+
+.record-item dt {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+}
+
+.record-item dd {
+    margin: 0.15rem 0 0;
+    font-weight: 700;
+    font-size: 0.95rem;
+    white-space: nowrap;
+}
+
+.record-bar {
+    display: flex;
+    height: 0.35rem;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 0.6rem 0 0.2rem;
+    background: var(--border);
+}
+
+.bar-win { background: #2f9e62; }
+.bar-draw { background: #9aa5b1; }
+.bar-loss { background: #d9534f; }
+
+.achievements-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 0.6rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.achievements-toggle:hover { background: var(--surface-alt); }
+
+.achievements-icons { display: flex; gap: 0.1rem; }
+.achievements-count { flex: 1; text-align: left; }
+.achievements-chevron { color: var(--text-muted); }
+
+.achievement-list {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.3rem;
+    max-height: 18rem;
+    overflow-y: auto;
+}
+
+.achievement {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    padding: 0.35rem 0.5rem;
+    border-radius: var(--radius-sm);
+}
+
+.achievement.is-earned { background: var(--surface-alt); }
+.achievement.is-locked { opacity: 0.55; }
+
+.achievement-icon {
+    font-size: 1.25rem;
+    width: 1.75rem;
+    text-align: center;
+}
+
+.achievement-text { display: grid; }
+.achievement-name { font-weight: 600; font-size: 0.88rem; }
+.achievement-desc { color: var(--text-muted); font-size: 0.78rem; }

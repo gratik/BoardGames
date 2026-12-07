@@ -194,7 +194,8 @@ else
         </div>
     </div>
     <div class="stats-column">
-        <StatsPanel @ref="_statsPanel" ActiveMode="ViewModel.Mode" OnReset="StateHasChanged" />
+        <StatsPanel @ref="_statsPanel" ActiveMode="ViewModel.Mode" OnReset="ViewModel.ResetRecordsAsync" />
+        <ProgressPanel Progress="ViewModel.Progress" Game="ViewModel.SelectedGame" Expanded="ViewModel.ShowAchievements" OnToggle="ViewModel.ToggleAchievements" />
         <MoveHistory History="ViewModel.Engine.MoveHistory"
                      Movers="ViewModel.Engine.MoveMovers"
                      Notations="ViewModel.Engine.MoveNotations"
@@ -212,6 +213,18 @@ else
                      BoardSize="ViewModel.BoardSize" />
     </div>
 </div>
+}
+
+@if (ViewModel.AchievementToast is { } earned)
+{
+    <div class="achievement-toast" role="status" aria-live="polite" @onclick="ViewModel.DismissAchievementToast">
+        <span class="achievement-toast-icon" aria-hidden="true">@earned.Icon</span>
+        <span class="achievement-toast-text">
+            <span class="achievement-toast-label">Achievement unlocked</span>
+            <strong>@earned.Name</strong>
+            <span class="achievement-toast-desc">@earned.Description</span>
+        </span>
+    </div>
 }
 
 @code {

@@ -1,0 +1,66 @@
+@using BoardGames.App.Core.Progress
+@* Your record in the selected game, and the achievements earned so far. *@
+
+<section class="progress-panel card" aria-label="Your progress">
+    <div class="progress-header">
+        <h2 class="progress-title">@GameCatalog.DisplayName(Game)</h2>
+        <span class="progress-sub">vs computer &amp; online</span>
+    </div>
+
+    @if (Record.Played == 0)
+    {
+        <p class="progress-empty">No games yet: play the computer or a friend online to start a record.</p>
+    }
+    else
+    {
+        <dl class="record-grid">
+            <div class="record-item"><dt>Played</dt><dd class="record-played">@Record.Played</dd></div>
+            <div class="record-item"><dt>Win rate</dt><dd class="record-rate">@Record.WinRate%</dd></div>
+            <div class="record-item" title="Best: @Record.BestStreak"><dt>Streak</dt><dd class="record-streak">@Record.Streak@(Record.Streak >= 3 ? " 🔥" : "")</dd></div>
+            <div class="record-item"><dt>Fastest</dt><dd class="record-fastest">@(Record.FastestWin is { } f ? $"{f} moves" : "–")</dd></div>
+        </dl>
+        <div class="record-bar" aria-hidden="true">
+            <span class="bar-win" style="flex:@Record.Wins"></span>
+            <span class="bar-draw" style="flex:@Record.Draws"></span>
+            <span class="bar-loss" style="flex:@Record.Losses"></span>
+        </div>
+    }
+
+    <button class="achievements-toggle" aria-expanded="@(Expanded ? "true" : "false")" @onclick="OnToggle">
+        <span class="achievements-icons" aria-hidden="true">
+            @foreach (var a in Earned.Take(5))
+            {
+                <span>@a.Icon</span>
+            }
+        </span>
+        <span class="achievements-count">@Earned.Count / @AchievementCatalog.All.Count achievements</span>
+        <span class="achievements-chevron" aria-hidden="true">@(Expanded ? "▴" : "▾")</span>
+    </button>
+
+    @if (Expanded)
+    {
+        <ul class="achievement-list">
+            @foreach (var a in AchievementCatalog.All)
+            {
+                var earned = Progress.Unlocked.TryGetValue(a.Id, out var when);
+                <li class="achievement @(earned ? "is-earned" : "is-locked")" title="@(earned ? $"Earned {when.ToLocalTime():d MMM yyyy}" : "Not earned yet")">
+                    <span class="achievement-icon" aria-hidden="true">@(earned ? a.Icon : "🔒")</span>
+                    <span class="achievement-text">
+                        <span class="achievement-name">@a.Name</span>
+                        <span class="achievement-desc">@a.Description</span>
+                    </span>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public PlayerProgress Progress { get; set; } = PlayerProgress.Empty;
+    [Parameter] public GameType Game { get; set; }
+    [Parameter] public bool Expanded { get; set; }
+    [Parameter] public EventCallback OnToggle { get; set; }
+
+    private GameRecord Record => Progress.RecordFor(Game);
+    private List<Achievement> Earned => [.. AchievementCatalog.All.Where(a => Progress.Unlocked.ContainsKey(a.Id))];
+}

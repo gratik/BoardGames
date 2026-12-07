@@ -137,7 +137,16 @@ Modal with per-game rules. The sidebar lists `GameCatalog.All`; the page for the
 
 ### StatsPanel.razor
 
-"Your record" for the current mode only (win/loss/draw from `IStatsService`); "All modes" unfolds the other modes. Refreshes via `StatsRefreshRequested` event.
+"Your record" for the current mode only (win/loss/draw from `IStatsService`); "All modes" unfolds the other modes. Refreshes via `StatsRefreshRequested` event. Reset clears these and the per-game records (`ResetRecordsAsync`); tutorials, puzzles and achievements are kept.
+
+### ProgressPanel.razor (per-game record and achievements)
+
+Under "Your record": the selected game's record from `ViewModel.Progress` (played, win rate, current streak with the best in its tooltip, fastest win in moves, and a win/draw/loss bar), then "n / N achievements". That button unfolds every achievement; locked ones are greyed out with a 🔒.
+
+- **What counts:** only games that are yours to win, against the computer or online (`PersistResultAsync`); tutorials and puzzles don't count. A draw doesn't break a streak. "Hard wins" count only against the computer on Hard.
+- **Storage:** `IProgressService` (`LocalStorageProgressService`, one JSON blob under `bg_progress_v1`) holds the records, finished tutorials (**Finish** on a tutorial's last step), solved puzzles and the date each achievement was unlocked. Puzzles solved before it existed (`bg_puzzles_solved`) are folded in on first load.
+- **Achievements:** each `RecordGameAsync`, `CompleteTutorialAsync` or `SolvePuzzleAsync` call returns the achievements it newly earned (`AchievementCatalog.NewlyEarned`). `HomeViewModel.AnnounceAsync` queues them, and Home shows each in turn as an "Achievement unlocked" toast in the bottom-right corner for 4.5 s (click to dismiss).
+- **Adding an achievement:** add an `Achievement` to `AchievementCatalog.All` with a rule over `PlayerProgress`. It applies on the player's next recorded game, tutorial or puzzle.
 
 ## Interaction models
 
@@ -236,7 +245,7 @@ When you add a game, add its lesson to `TutorialCatalog` (the catalog test fails
 - **The position** is a list of setup moves from the opening. `StartPuzzleAsync` replays them with `RestoreGame`, so the move list, replays, captures and saving work as in any game. Helpers write the moves readably: `C("e2", "e4")` for chess, `Drops(...)` for Connect Four columns, `G(row, col)` for Gomoku.
 - **The goal** is always "win within `Moves` of your own moves" as `Learner`, against the **Hard** computer. After every move, `PuzzleSession.Update` (called from `OnGameStateChanged`) marks the puzzle solved (the learner won), failed (the game ended otherwise, or the moves ran out), or still playing. Once it is settled, the computer stops and input is locked.
 - **Hint** rings the piece of the key move (or the point, for placements). **Show solution** rings the whole move before the first move, and explains it after a miss. **Try again**, **Next puzzle** and the numbered picker restart from the set position.
-- Solved puzzles are remembered in `localStorage` under `bg_puzzles_solved` (ticks in the picker). While a puzzle is open, results don't count in the stats, Undo is off and the results card is hidden. Exit, New Game, switching game, mode, side or difficulty, or opening the start screen ends it and puts the previous mode, side and difficulty back.
+- Solved puzzles are remembered by `IProgressService` (ticks in the picker). While a puzzle is open, results don't count in the stats, Undo is off and the results card is hidden. Exit, New Game, switching game, mode, side or difficulty, or opening the start screen ends it and puts the previous mode, side and difficulty back.
 
 `PuzzleTests` replays every setup, checks that the learner is to move and the key move is legal, then plays the key move against the Hard computer (letting Hard play the learner's follow-ups) and requires a win in time. A puzzle that stops working after a rules change fails the build.
 

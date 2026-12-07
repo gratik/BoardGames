@@ -37,6 +37,10 @@ BoardGames.App/
 │   │   ├── Tutorial.cs          # Tutorial / TutorialStep / TutorialMove records
 │   │   ├── TutorialCatalog.cs   # The guided lesson for every game (scripted moves + text)
 │   │   └── TutorialSession.cs   # Progress: which moves are allowed, step completion, opponent replies
+│   ├── Progress/
+│   │   ├── GameRecord.cs        # Your record in one game (streaks, fastest win, Hard wins)
+│   │   ├── PlayerProgress.cs    # Records + tutorials + puzzles + unlocked achievements
+│   │   └── AchievementCatalog.cs # The badges and the rule for each
 │   ├── Puzzles/
 │   │   ├── Puzzle.cs            # A set position (setup moves from the opening) and its goal
 │   │   ├── PuzzleCatalog.cs     # The puzzles per game, easiest first
@@ -59,7 +63,8 @@ BoardGames.App/
 │           ├── WeightedStrategy.cs  # Medium
 │           └── MinimaxStrategy.cs   # Hard
 ├── Infrastructure/
-│   └── LocalStorageStatsService.cs
+│   ├── LocalStorageStatsService.cs
+│   └── LocalStorageProgressService.cs  # Per-game records, tutorials, puzzles, achievements (bg_progress_v1)
 ├── Components/
 │   ├── App.razor / Routes.razor
 │   ├── Pages/
@@ -79,7 +84,8 @@ BoardGames.App/
 │   │   ├── GameControls.razor
 │   │   └── MoveHistory.razor
 │   ├── Stats/
-│   │   └── StatsPanel.razor
+│   │   ├── StatsPanel.razor
+│   │   └── ProgressPanel.razor  # This game's record + achievements list
 │   ├── Dialogs/
 │   │   └── HelpDialog.razor     # Help modal: sidebar from GameCatalog, page per game
 │   └── Help/
