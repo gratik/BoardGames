@@ -6,10 +6,10 @@ The app has a single main page (`/`) wrapped in `MainLayout`:
 
 ```
 MainLayout.razor
-├── Header (game type, mode, difficulty, board size, new game, undo)
+├── Header (logo, GamePicker, mode, difficulty, board size, new game, undo)
 └── @Body
     └── Home.razor
-        ├── Result banner (win/draw overlay)
+        ├── Results card (game over: Rematch / Replay / Close)
         ├── Game card
         │   ├── Camera overlay (CvC cinematic cues)
         │   ├── GameStatus
@@ -51,7 +51,7 @@ Both `MainLayout` and `Home` inject the scoped `HomeViewModel`.
 | `StartNewGameAsync()` | New Game button |
 | `HandleUndoMoveAsync()` | Undo button |
 | `HandleModeChangedAsync(mode)` | Mode dropdown |
-| `HandleGameTypeChangedAsync(type)` | Game dropdown |
+| `HandleGameTypeChangedAsync(type)` | GamePicker |
 | `HandleDifficultyChangedAsync(diff)` | Difficulty dropdown |
 | `HandleHintRequested()` | Hint button (PvC) |
 | `ToggleHelp()` | Help button |
@@ -90,9 +90,13 @@ Also renders:
 - Direction pointers (Take the Brain) via `GetPointers` bitmask
 - AI evaluation overlay (heatmap / step mode)
 
+### GamePicker.razor (Layout)
+
+The header's game chooser: a button showing the current game's icon and name that opens a grid of every game in `GameCatalog.All` (icon, name, tagline). Items are `menuitemradio` buttons; Escape or a click on the scrim closes it. It calls `OnPick` only when the game actually changes. Icons and taglines come from each `GameDescriptor` (`Icon`, `Tagline`).
+
 ### GameStatus.razor
 
-Shows current player, result message, AI thinking spinner, and player names/colors.
+A plate for each player (avatar, name) either side of the turn or result text. The plate of the player to move glows in that player's colour (`plate-active`); the other is dimmed (`plate-waiting`); the winner's plate keeps the glow. Under the text is the move count. In games whose `GameDescriptor.ShowsCaptures` is true (Draughts, Take the Brain, Chess, Breakthrough, Hnefatafl) each plate lists the pieces that player has taken, worked out by `CaptureTally.Lost` from the start position (`Engine.GetPositionAfter(0)`) and the current board; promotions are not counted as captures. Keep `.status-text`, `.status-icon` and the `status-win` / `status-draw` / `status-playing` classes: tests rely on them.
 
 ### GameControls.razor
 
@@ -171,9 +175,9 @@ Interop calls happen in ViewModel methods, deferred to `OnAfterRenderAsync(first
 
 ## Styling
 
-- Global styles in `wwwroot/css/`
-- Scoped CSS: `GameCell.razor.css`, `HelpDialog.razor.css`
-- CSS variables: `--accent` (user-configurable theme color)
+- Global styles in `wwwroot/app.css`; each component has scoped CSS (`*.razor.css`)
+- CSS variables: `--accent` (user-configurable theme color), the type scale `--fs-xs` … `--fs-2xl`, `--font` (body) and `--font-display` (headings, titles)
+- The header is a dark translucent bar in both themes (`--header-bg`, `--header-text`, `--header-muted`, `--header-border`, `--header-control`, `--header-control-hover`), so the 3D scene stays the focus; header selects and buttons are restyled for it in `app.css`
 - Animation classes: `shake`, `ShowResetAnim`, camera overlay transitions
 
 ## Adding UI for a new game
@@ -199,11 +203,13 @@ Only available for Tic-Tac-Toe (`Is3DSupported`).
 
 The browser tab shows the current game, e.g. "Chess · Board Games" (`GameCatalog.PageTitle`). Each game's player-facing name is its `GameCatalog` entry's `Name`. `<HeadOutlet>` in `App.razor` must be `InteractiveServer` (like `<Routes>`), or the title never changes after the first render.
 
-## Result banner
+## Results card
 
-Shown when `Engine.Result != InProgress`. Clicking anywhere starts a new game. Includes "Play Again" button.
+Shown when `Engine.Result != InProgress` (and not while replaying). It names the winner (or a draw), the reason the rules gave, the number of moves and the game, with **Rematch** (`StartNewGameAsync`), **Replay** (closes the card and starts `ToggleReplayPlayback` from move 0) and a close button. Closing hides it for that finished game only (`Home.razor` remembers game, move count and result).
 
-In CvC, game end triggers automatic restart after a pause — the banner may flash briefly.
+The camera cue line over the board only appears when the CvC camera director has a message (`CameraCueMessage`).
+
+In CvC, game end triggers automatic restart after a pause — the card may show briefly.
 
 ## Accessibility
 

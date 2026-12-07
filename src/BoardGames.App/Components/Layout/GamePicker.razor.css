@@ -1,0 +1,127 @@
+.game-picker {
+    position: relative;
+}
+
+.game-picker-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.35rem 0.75rem 0.35rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid var(--header-border);
+    background: var(--header-control);
+    color: var(--header-text);
+    font: 600 0.9rem/1 var(--font);
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition);
+}
+
+.game-picker-button:hover,
+.game-picker-button[aria-expanded="True"],
+.game-picker-button[aria-expanded="true"] {
+    background: var(--header-control-hover);
+    border-color: var(--accent);
+}
+
+.game-picker-icon {
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 50%;
+    background: var(--accent);
+    font-size: 0.95rem;
+    line-height: 1;
+}
+
+.game-picker-caret {
+    opacity: 0.6;
+    font-size: 0.75rem;
+}
+
+.game-picker-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 199;
+}
+
+.game-picker-menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 200;
+    width: min(92vw, 640px);
+    max-height: min(75vh, 620px);
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0.4rem;
+    padding: 0.6rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    animation: picker-in 140ms ease-out;
+}
+
+@keyframes picker-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.game-picker-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 0.6rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition);
+}
+
+.game-picker-item:hover,
+.game-picker-item:focus-visible {
+    background: var(--surface-alt);
+    outline: none;
+}
+
+.game-picker-item.is-current {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.game-picker-item-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 10px;
+    background: var(--surface-alt);
+    font-size: 1.15rem;
+}
+
+.game-picker-item-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.game-picker-item-name {
+    font-weight: 700;
+    font-size: 0.88rem;
+}
+
+.game-picker-item-tagline {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    line-height: 1.3;
+}
+
+@media (max-width: 600px) {
+    .game-picker-menu { position: fixed; left: 4vw; right: 4vw; top: 4rem; width: auto; }
+}

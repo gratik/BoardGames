@@ -1,0 +1,52 @@
+@* The header's game menu: a button showing the current game that opens a grid of every game in
+   the catalog (icon, name, tagline). Escape or a click outside closes it. *@
+
+<div class="game-picker" @onkeydown="OnKeyDown">
+    <button class="game-picker-button" aria-haspopup="true" aria-expanded="@_open" title="Choose a game"
+            @onclick="Toggle">
+        <span class="game-picker-icon" aria-hidden="true">@Current.Icon</span>
+        <span class="game-picker-name">@Current.Name</span>
+        <span class="game-picker-caret" aria-hidden="true">▾</span>
+    </button>
+
+    @if (_open)
+    {
+        <div class="game-picker-scrim" @onclick="Close"></div>
+        <div class="game-picker-menu" role="menu" aria-label="Games">
+            @foreach (var game in GameCatalog.All)
+            {
+                <button role="menuitemradio" aria-checked="@(game.Type == Selected ? "true" : "false")"
+                        class="game-picker-item @(game.Type == Selected ? "is-current" : null)"
+                        @onclick="() => PickAsync(game.Type)">
+                    <span class="game-picker-item-icon" aria-hidden="true">@game.Icon</span>
+                    <span class="game-picker-item-text">
+                        <span class="game-picker-item-name">@game.Name</span>
+                        <span class="game-picker-item-tagline">@game.Tagline</span>
+                    </span>
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public GameType Selected { get; set; }
+    [Parameter] public EventCallback<GameType> OnPick { get; set; }
+
+    private bool _open;
+    private GameDescriptor Current => GameCatalog.Get(Selected);
+
+    private void Toggle() => _open = !_open;
+    private void Close() => _open = false;
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") _open = false;
+    }
+
+    private async Task PickAsync(GameType game)
+    {
+        _open = false;
+        if (game != Selected) await OnPick.InvokeAsync(game);
+    }
+}

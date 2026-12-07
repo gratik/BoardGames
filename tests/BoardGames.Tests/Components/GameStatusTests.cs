@@ -181,4 +181,47 @@ public class GameStatusTests : BunitContext
 
         Assert.Contains("status-playing", cut.Find(".status").ClassList);
     }
+
+    // ── Player plates, move count and captures ──────────────────────────────
+
+    [Fact]
+    public void ActivePlate_IsThePlayerToMove()
+    {
+        var cut = Render<GameStatus>(p => p
+            .Add(s => s.Engine, CreateMock(currentPlayer: Player.O).Object));
+
+        Assert.Contains("plate-active", cut.Find(".plate-o").ClassList);
+        Assert.Contains("plate-waiting", cut.Find(".plate-x").ClassList);
+    }
+
+    [Fact]
+    public void MoveCount_IsShown_OnceMovesAreMade()
+    {
+        var mock = CreateMock();
+        mock.Setup(e => e.MoveHistory).Returns([4, 0, 8]);
+        var cut = Render<GameStatus>(p => p.Add(s => s.Engine, mock.Object));
+
+        Assert.Equal("3 moves", cut.Find(".status-moves").TextContent);
+    }
+
+    [Fact]
+    public void Captures_AreShownOnTheCapturingPlayersPlate()
+    {
+        var config = new BoardConfiguration(8, 8);
+        var start = new Board(config);
+        start.MakeMove(0, Player.O, PieceType.Knight);
+        start.MakeMove(63, Player.X, PieceType.Pawn);
+        var now = new Board(config);
+        now.MakeMove(63, Player.X, PieceType.Pawn);
+
+        var mock = CreateMock();
+        mock.Setup(e => e.GameType).Returns(GameType.Chess);
+        mock.Setup(e => e.MoveHistory).Returns([1]);
+        mock.Setup(e => e.Board).Returns(now);
+        mock.Setup(e => e.GetPositionAfter(0)).Returns((start, Player.X));
+        var cut = Render<GameStatus>(p => p.Add(s => s.Engine, mock.Object));
+
+        Assert.Equal("♞", cut.Find(".plate-x .capture").TextContent.Trim());
+        Assert.Empty(cut.FindAll(".plate-o .capture"));
+    }
 }

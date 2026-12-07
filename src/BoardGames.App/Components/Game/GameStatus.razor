@@ -1,30 +1,99 @@
-@* Displays the current turn or final game result. *@
+@* The status bar: a plate for each player (the one to move glows), the turn or result in the
+   middle with the move count, and each side's captured pieces in games that take pieces. *@
 <div class="status @StatusClass">
-    <span class="player-avatar @(Engine.CurrentPlayer == Player.X && Engine.Result == GameResult.InProgress ? "player-avatar-active" : "")" 
-          style="background:@PlayerXColor; opacity:@(Engine.CurrentPlayer == Player.X || Engine.Result != GameResult.InProgress ? 1 : 0.4)">@GetInitials(PlayerXName)</span>
-    <div class="status-content-wrapper" style="display:flex; flex:1; align-items:center; gap:0.5rem; justify-content:center;">
-        <span class="status-icon">@StatusIcon</span>
-        <span class="status-text">
-            @StatusText
-            @if (IsAiThinking)
-            {
-                <span class="thinking-dots"><span></span><span></span><span></span></span>
-            }
-        </span>
+    @PlayerPlate(Player.X, PlayerXName, PlayerXColor)
+    <div class="status-center">
+        <div class="status-line">
+            <span class="status-icon">@StatusIcon</span>
+            <span class="status-text">
+                @StatusText
+                @if (IsAiThinking)
+                {
+                    <span class="thinking-dots"><span></span><span></span><span></span></span>
+                }
+            </span>
+        </div>
+        @if (MoveCount > 0)
+        {
+            <span class="status-moves">@(MoveCount == 1 ? "1 move" : $"{MoveCount} moves")</span>
+        }
     </div>
-    <span class="player-avatar @(Engine.CurrentPlayer == Player.O && Engine.Result == GameResult.InProgress ? "player-avatar-active" : "")" 
-          style="background:@PlayerOColor; opacity:@(Engine.CurrentPlayer == Player.O || Engine.Result != GameResult.InProgress ? 1 : 0.4)">@GetInitials(PlayerOName)</span>
+    @PlayerPlate(Player.O, PlayerOName, PlayerOColor)
 </div>
 
 @code {
     /// <summary>The game engine providing current state.</summary>
-
     [Parameter, EditorRequired] public IGameEngine Engine { get; set; } = default!;
     [Parameter] public bool IsAiThinking { get; set; }
     [Parameter] public string PlayerXName { get; set; } = "Player X";
     [Parameter] public string PlayerOName { get; set; } = "Player O";
     [Parameter] public string PlayerXColor { get; set; } = "#1976d2";
     [Parameter] public string PlayerOColor { get; set; } = "#d32f2f";
+
+    private IReadOnlyList<(PieceType Type, int Count)> _lostX = [];
+    private IReadOnlyList<(PieceType Type, int Count)> _lostO = [];
+
+    private int MoveCount => Engine.MoveHistory?.Count ?? 0;
+
+    protected override void OnParametersSet()
+    {
+        _lostX = _lostO = [];
+        if (!GameCatalog.ShowsCaptures(Engine.GameType) || MoveCount == 0 || Engine.Board is null) return;
+        Board? start;
+        try { start = Engine.GetPositionAfter(0).Board; }
+        catch (Exception) { return; }
+        _lostX = CaptureTally.Lost(start, Engine.Board, Player.X);
+        _lostO = CaptureTally.Lost(start, Engine.Board, Player.O);
+    }
+
+    private RenderFragment PlayerPlate(Player side, string name, string color) => __builder =>
+    {
+        bool playing = Engine.Result == GameResult.InProgress;
+        bool active = playing && Engine.CurrentPlayer == side;
+        bool won = (side == Player.X && Engine.Result == GameResult.XWins) || (side == Player.O && Engine.Result == GameResult.OWins);
+        // Pieces this player took are the ones the other side lost.
+        var taken = side == Player.X ? _lostO : _lostX;
+        var takenOwner = side == Player.X ? Player.O : Player.X;
+        <div class="player-plate @(side == Player.X ? "plate-x" : "plate-o") @(active ? "plate-active" : null) @(won ? "plate-won" : null) @(playing && !active ? "plate-waiting" : null)"
+             style="--plate-color:@color">
+            <span class="player-avatar">@GetInitials(name)</span>
+            <span class="plate-body">
+                <span class="plate-name">@name</span>
+                @if (taken.Count > 0)
+                {
+                    <span class="plate-captures" title="Pieces captured">
+                        @foreach (var (type, count) in taken)
+                        {
+                            <span class="capture" data-piece="@type">@Glyph(type, takenOwner)@if (count > 1){<small>×@count</small>}</span>
+                        }
+                    </span>
+                }
+            </span>
+        </div>
+    };
+
+    private string Glyph(PieceType type, Player owner)
+    {
+        bool white = owner == Player.X;
+        if (Engine.GameType == GameType.Chess)
+            return type switch
+            {
+                PieceType.Queen => white ? "♕" : "♛",
+                PieceType.Rook => white ? "♖" : "♜",
+                PieceType.Bishop => white ? "♗" : "♝",
+                PieceType.Knight => white ? "♘" : "♞",
+                PieceType.King => white ? "♔" : "♚",
+                _ => white ? "♙" : "♟"
+            };
+        return type switch
+        {
+            PieceType.King => "♛",
+            PieceType.Brain => "🧠",
+            PieceType.Numskull => "◆",
+            _ => "●"
+        };
+    }
+
     private string GetInitials(string name)
     {
         if (string.IsNullOrWhiteSpace(name)) return "?";
@@ -40,7 +109,7 @@
         GameResult.Draw  => Engine.ResultReason is { } reason ? $"Draw — {reason.ToLowerInvariant()}" : "It's a draw!",
         _ => IsAiThinking
                 ? $"{(Engine.CurrentPlayer == Player.X ? PlayerXName : PlayerOName)} is thinking…"
-                : $"{PlayerLabel(Engine.CurrentPlayer)}'s turn"
+                : $"{(Engine.CurrentPlayer == Player.X ? PlayerXName : PlayerOName)}'s turn"
     };
 
     /// <summary>" (checkmate)" when the rules gave a reason for the win.</summary>
@@ -59,12 +128,5 @@
         GameResult.OWins => "status-win status-o",
         GameResult.Draw  => "status-draw",
         _ => "status-playing"
-    };
-
-    private string PlayerLabel(Player p) => Engine.Mode switch
-    {
-        GameMode.PvP => p == Player.X ? PlayerXName : PlayerOName,
-        GameMode.PvC => p == Player.X ? PlayerXName : PlayerOName,
-        _ => p == Player.X ? PlayerXName : PlayerOName
     };
 }

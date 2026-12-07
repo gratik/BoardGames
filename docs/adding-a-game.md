@@ -181,13 +181,15 @@ Reuse `PieceType` enum values where possible (`Mark`, `Pawn`, `King`, etc.). Add
 ```csharp
 new(GameType.YourGame, "Your Game", typeof(YourGameRules), BoardSize: 8),
 // optional: Depth: 2, WinLength: 4, Adjustable: true,
-//           FirstSide: "Play White", SecondSide: "Play Black"
+//           FirstSide: "Play White", SecondSide: "Play Black",
+//           Icon: "♞", Tagline: "One line for the game picker", ShowsCaptures: true
 ```
 
 From this entry the app:
 
 - registers the rules in DI (`Program.cs` loops over `GameCatalog.All`)
-- lists the game in the header's game picker and the help dialog's sidebar, in catalog order
+- lists the game in the header's game picker (with its `Icon` and `Tagline`) and the help dialog's sidebar, in catalog order
+- shows each side's captured pieces in the status bar when `ShowsCaptures` is true
 - sets the board up when the game is picked (`HomeViewModel.HandleGameTypeChangedAsync`, `BoardConfig`): `BoardSize`, `Depth` (above 1 the board is always layered), `WinLength` (defaults to the board size)
 - offers the board-size picker and 3D toggle only when `Adjustable` is true
 - labels the "play as" choices with `FirstSide` / `SecondSide`

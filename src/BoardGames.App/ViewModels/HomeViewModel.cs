@@ -94,7 +94,6 @@ public sealed class HomeViewModel : IDisposable
     public bool CameraOverlayActive => _cameraOverlay.ShowCameraFlash || _cameraOverlay.ShowVictoryHold;
     public string? CameraCueMessage => _cameraOverlay.CueMessage;
     public string? CameraOverlayText => _cameraOverlay.OverlayText;
-    public string ResultBannerClass => _engine.Result != GameResult.InProgress ? "show" : string.Empty;
 
     private BoardConfiguration BoardConfig
     {

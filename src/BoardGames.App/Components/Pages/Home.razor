@@ -5,14 +5,35 @@
 
 <PageTitle>@GameCatalog.PageTitle(ViewModel.SelectedGame)</PageTitle>
 
-<link href="css/result-banner.css" rel="stylesheet" />
-@if (ViewModel.Engine.Result == GameResult.XWins || ViewModel.Engine.Result == GameResult.OWins || ViewModel.Engine.Result == GameResult.Draw)
+@if (ShowResultCard)
 {
-    <div class="result-banner @ViewModel.ResultBannerClass" @onclick="ViewModel.StartNewGameAsync" tabindex="0" role="status" aria-live="polite">
-        <span class="result-text">
-            @(ViewModel.Engine.Result == GameResult.XWins ? $"{ViewModel.PlayerXName} wins!" : ViewModel.Engine.Result == GameResult.OWins ? $"{ViewModel.PlayerOName} wins!" : "It's a draw!")
-        </span>
-        <button class="btn btn-primary play-again" @onclick:stopPropagation="true" @onclick="ViewModel.StartNewGameAsync">Play Again</button>
+    var winner = ViewModel.Engine.Result == GameResult.XWins ? ViewModel.PlayerXName
+               : ViewModel.Engine.Result == GameResult.OWins ? ViewModel.PlayerOName : null;
+    var moves = ViewModel.Engine.MoveHistory.Count;
+    <div class="result-card @(winner is null ? "result-draw" : ViewModel.Engine.Result == GameResult.XWins ? "result-x" : "result-o")"
+         role="dialog" aria-labelledby="result-title" aria-live="polite"
+         style="--result-color:@(ViewModel.Engine.Result == GameResult.OWins ? ViewModel.PlayerOColor : ViewModel.PlayerXColor)">
+        <button class="result-close" aria-label="Close" title="Close" @onclick="DismissResult">✕</button>
+        <div class="result-emblem" aria-hidden="true">@(winner is null ? "🤝" : "🏆")</div>
+        <div class="result-body">
+            <h2 id="result-title" class="result-title">@(winner is null ? "It's a draw" : $"{winner} wins")</h2>
+            <p class="result-meta">
+                @if (ViewModel.Engine.ResultReason is { } reason)
+                {
+                    <span>@reason</span><span class="result-dot">·</span>
+                }
+                <span>@(moves == 1 ? "1 move" : $"{moves} moves")</span>
+                <span class="result-dot">·</span>
+                <span>@GameCatalog.DisplayName(ViewModel.SelectedGame)</span>
+            </p>
+        </div>
+        <div class="result-actions">
+            <button class="btn btn-primary play-again" @onclick="ViewModel.StartNewGameAsync">Rematch</button>
+            @if (moves > 0)
+            {
+                <button class="btn btn-outline result-replay" @onclick="ReplayGame">▶ Replay</button>
+            }
+        </div>
     </div>
 }
 <div class="game-layout">
@@ -21,9 +42,10 @@
             <div class="camera-overlay @ViewModel.CameraOverlayClass" aria-hidden="@(!ViewModel.CameraOverlayActive)">
                 <span class="camera-overlay-text">@(ViewModel.CameraOverlayText ?? string.Empty)</span>
             </div>
-            <div class="camera-cue" aria-live="polite">
-                @(ViewModel.CameraCueMessage ?? (ViewModel.Mode == GameMode.CvC ? "CvC cameras are ready." : "Switch to CvC to activate cinematic cues."))
-            </div>
+            @if (ViewModel.CameraCueMessage is { } cue)
+            {
+                <div class="camera-cue" aria-live="polite">@cue</div>
+            }
             @if (ViewModel.IsOnline)
             {
                 <div class="online-panel" role="region" aria-label="Online play">
@@ -162,6 +184,22 @@
     private StatsPanel? _statsPanel;
 
     private string? _joinCode;
+    private string? _dismissedResult;
+
+    /// <summary>Identifies the finished game, so closing the card only hides it for that result.</summary>
+    private string ResultKey => $"{ViewModel.SelectedGame}:{ViewModel.Engine.MoveHistory.Count}:{ViewModel.Engine.Result}";
+
+    private bool ShowResultCard => ViewModel.Engine.Result != GameResult.InProgress
+                                   && !ViewModel.IsReplaying
+                                   && _dismissedResult != ResultKey;
+
+    private void DismissResult() => _dismissedResult = ResultKey;
+
+    private void ReplayGame()
+    {
+        DismissResult();
+        ViewModel.ToggleReplayPlayback();
+    }
 
     protected override void OnInitialized()
     {

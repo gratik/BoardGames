@@ -18,6 +18,9 @@ namespace BoardGames.App.Core.Models;
 /// <param name="Adjustable">The player may change the board size and switch to 3D (Tic-Tac-Toe).</param>
 /// <param name="FirstSide">"Play as" label for X, who moves first.</param>
 /// <param name="SecondSide">"Play as" label for O.</param>
+/// <param name="Icon">A symbol for the game picker.</param>
+/// <param name="Tagline">One line saying what the game is about.</param>
+/// <param name="ShowsCaptures">Pieces only ever leave the board by capture, so the status bar shows what each side has taken.</param>
 public sealed record GameDescriptor(
     GameType Type,
     string Name,
@@ -27,7 +30,10 @@ public sealed record GameDescriptor(
     int? WinLength = null,
     bool Adjustable = false,
     string FirstSide = "Play first",
-    string SecondSide = "Play second");
+    string SecondSide = "Play second",
+    string Icon = "🎲",
+    string Tagline = "",
+    bool ShowsCaptures = false);
 
 /// <summary>
 /// The game registry: one entry per game, in menu order. The header's game list, the help
@@ -37,24 +43,42 @@ public static class GameCatalog
 {
     public static IReadOnlyList<GameDescriptor> All { get; } =
     [
-        new(GameType.TicTacToe, "Tic-Tac-Toe", typeof(TicTacToeRules), 3, Adjustable: true),
-        new(GameType.Draughts, "Draughts", typeof(DraughtsRules), 8),
-        new(GameType.TakeTheBrain, "Take the Brain", typeof(TakeTheBrainRules), 8),
-        new(GameType.ConnectFour, "Connect Four", typeof(ConnectFourRules), 7, WinLength: 4),
-        new(GameType.Othello, "Othello", typeof(OthelloRules), 8),
-        new(GameType.Chess, "Chess", typeof(ChessRules), 8, FirstSide: "Play White", SecondSide: "Play Black"),
-        new(GameType.Gomoku, "Gomoku", typeof(GomokuRules), 15),
-        new(GameType.Breakthrough, "Breakthrough", typeof(BreakthroughRules), 8),
-        new(GameType.Battleship, "Battleship", typeof(BattleshipRules), BattleshipRules.Dimension, Depth: 2),
-        new(GameType.CodeBreaker, "Code Breaker", typeof(CodeBreakerRules), CodeBreakerRules.RowSize, FirstSide: "Crack the code", SecondSide: "Set the code"),
-        new(GameType.Mancala, "Mancala", typeof(MancalaRules), MancalaRules.BoardDimension),
-        new(GameType.NineMensMorris, "Nine Men's Morris", typeof(NineMensMorrisRules), NineMensMorrisRules.BoardDimension),
-        new(GameType.Hex, "Hex", typeof(HexRules), HexRules.DefaultSize),
-        new(GameType.DotsAndBoxes, "Dots and Boxes", typeof(DotsAndBoxesRules), DotsAndBoxesRules.BoardDimension),
-        new(GameType.Hnefatafl, "Hnefatafl", typeof(HnefataflRules), HnefataflRules.Size, FirstSide: "Attack (move first)", SecondSide: "Defend the king"),
-        new(GameType.Go, "Go (9×9)", typeof(GoRules), GoRules.Size),
-        new(GameType.ChineseCheckers, "Chinese Checkers", typeof(ChineseCheckersRules), ChineseCheckersRules.GridSize),
-        new(GameType.Backgammon, "Backgammon", typeof(BackgammonRules), BackgammonRules.BoardDimension),
+        new(GameType.TicTacToe, "Tic-Tac-Toe", typeof(TicTacToeRules), 3, Adjustable: true,
+            Icon: "⭕", Tagline: "Three in a row, on flat or stacked 3D boards"),
+        new(GameType.Draughts, "Draughts", typeof(DraughtsRules), 8,
+            Icon: "⛀", Tagline: "Jump and crown your way across the board", ShowsCaptures: true),
+        new(GameType.TakeTheBrain, "Take the Brain", typeof(TakeTheBrainRules), 8,
+            Icon: "🧠", Tagline: "Capture the opponent's Brain", ShowsCaptures: true),
+        new(GameType.ConnectFour, "Connect Four", typeof(ConnectFourRules), 7, WinLength: 4,
+            Icon: "🔴", Tagline: "Drop discs, line up four"),
+        new(GameType.Othello, "Othello", typeof(OthelloRules), 8,
+            Icon: "⚫", Tagline: "Outflank and flip to own the board"),
+        new(GameType.Chess, "Chess", typeof(ChessRules), 8, FirstSide: "Play White", SecondSide: "Play Black",
+            Icon: "♞", Tagline: "The classic game of kings", ShowsCaptures: true),
+        new(GameType.Gomoku, "Gomoku", typeof(GomokuRules), 15,
+            Icon: "⚪", Tagline: "Five in a row on a big board"),
+        new(GameType.Breakthrough, "Breakthrough", typeof(BreakthroughRules), 8,
+            Icon: "♟", Tagline: "Race a pawn to the far side", ShowsCaptures: true),
+        new(GameType.Battleship, "Battleship", typeof(BattleshipRules), BattleshipRules.Dimension, Depth: 2,
+            Icon: "🚢", Tagline: "Hunt down the hidden fleet"),
+        new(GameType.CodeBreaker, "Code Breaker", typeof(CodeBreakerRules), CodeBreakerRules.RowSize, FirstSide: "Crack the code", SecondSide: "Set the code",
+            Icon: "🔐", Tagline: "Crack the secret colour code"),
+        new(GameType.Mancala, "Mancala", typeof(MancalaRules), MancalaRules.BoardDimension,
+            Icon: "🫘", Tagline: "Sow seeds and bank the most"),
+        new(GameType.NineMensMorris, "Nine Men's Morris", typeof(NineMensMorrisRules), NineMensMorrisRules.BoardDimension,
+            Icon: "⬡", Tagline: "Form mills to take your rival's men"),
+        new(GameType.Hex, "Hex", typeof(HexRules), HexRules.DefaultSize,
+            Icon: "⬢", Tagline: "Connect your two edges first"),
+        new(GameType.DotsAndBoxes, "Dots and Boxes", typeof(DotsAndBoxesRules), DotsAndBoxesRules.BoardDimension,
+            Icon: "▦", Tagline: "Close boxes, take another turn"),
+        new(GameType.Hnefatafl, "Hnefatafl", typeof(HnefataflRules), HnefataflRules.Size, FirstSide: "Attack (move first)", SecondSide: "Defend the king",
+            Icon: "🛡", Tagline: "Viking chess: escort or capture the king", ShowsCaptures: true),
+        new(GameType.Go, "Go (9×9)", typeof(GoRules), GoRules.Size,
+            Icon: "◐", Tagline: "Surround territory, capture stones"),
+        new(GameType.ChineseCheckers, "Chinese Checkers", typeof(ChineseCheckersRules), ChineseCheckersRules.GridSize,
+            Icon: "✳", Tagline: "Hop your marbles across the star"),
+        new(GameType.Backgammon, "Backgammon", typeof(BackgammonRules), BackgammonRules.BoardDimension,
+            Icon: "🎲", Tagline: "Race your checkers home with the dice"),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
@@ -63,6 +87,9 @@ public static class GameCatalog
         ByType.TryGetValue(game, out var descriptor) ? descriptor : throw new ArgumentOutOfRangeException(nameof(game), game, "Not in the game catalog.");
 
     public static string DisplayName(GameType game) => ByType.TryGetValue(game, out var d) ? d.Name : game.ToString();
+
+    /// <summary>Whether the status bar should show each side's captured pieces.</summary>
+    public static bool ShowsCaptures(GameType game) => ByType.TryGetValue(game, out var d) && d.ShowsCaptures;
 
     /// <summary>Browser tab title for the game page.</summary>
     public static string PageTitle(GameType game) => $"{DisplayName(game)} · Board Games";

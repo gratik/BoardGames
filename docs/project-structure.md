@@ -57,13 +57,14 @@ BoardGames.App/
 │   ├── Pages/
 │   │   └── Home.razor           # Main game page
 │   ├── Layout/
-│   │   ├── MainLayout.razor     # Header: game/mode/difficulty controls
+│   │   ├── MainLayout.razor     # Header: logo, game picker, mode/difficulty controls
+│   │   ├── GamePicker.razor     # Visual game chooser (icons and taglines from GameCatalog)
 │   │   └── ThemeToggle.razor
 │   ├── Game/
 │   │   ├── GameBoard.razor      # 3D canvas host + accessible DOM grid
 │   │   ├── GameCell.razor       # Per-cell DOM rendering (fallback / a11y)
 │   │   ├── Rendering/BoardSceneState.cs  # Snapshot sent to the 3D renderer
-│   │   ├── GameStatus.razor
+│   │   ├── GameStatus.razor     # Player plates, turn/result, move count, captures
 │   │   ├── GameControls.razor
 │   │   └── MoveHistory.razor
 │   ├── Stats/

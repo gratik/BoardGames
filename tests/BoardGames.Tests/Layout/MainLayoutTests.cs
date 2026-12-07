@@ -43,13 +43,17 @@ public class MainLayoutTests : BunitContext
     }
 
     [Fact]
-    public void Renders_GameTypeSelect_WithEveryGame()
+    public void GamePicker_ListsEveryGame_WhenOpened()
     {
         SetupServices();
         var cut = Render<MainLayout>();
 
-        var options = cut.FindAll(".header-game-controls select:first-child option");
-        Assert.Equal(Enum.GetValues<GameType>().Length, options.Count);
+        Assert.Empty(cut.FindAll(".game-picker-menu"));
+        cut.Find(".game-picker-button").Click();
+
+        var items = cut.FindAll(".game-picker-menu [role=menuitemradio]");
+        Assert.Equal(Enum.GetValues<GameType>().Length, items.Count);
+        Assert.Single(cut.FindAll(".game-picker-menu [aria-checked=true]"));
     }
 
     [Fact]
@@ -59,8 +63,8 @@ public class MainLayoutTests : BunitContext
         var cut = Render<MainLayout>();
         
         // Default is PvP
-        // select 0: GameType, select 1: Mode, select 2: Difficulty
-        var diffSelect = cut.FindAll(".header-game-controls select")[2];
+        // select 0: Mode, select 1: Difficulty (the game is chosen with the GamePicker)
+        var diffSelect = cut.FindAll(".header-game-controls select")[1];
         Assert.True(diffSelect.HasAttribute("disabled"));
     }
 
@@ -70,8 +74,8 @@ public class MainLayoutTests : BunitContext
         SetupServices();
         var cut = Render<MainLayout>();
 
-        // select 3: BoardSize
-        var boardSizeSelect = cut.FindAll(".header-game-controls select")[3];
+        // select 2: BoardSize
+        var boardSizeSelect = cut.FindAll(".header-game-controls select")[2];
         var options = boardSizeSelect.QuerySelectorAll("option");
 
         Assert.Equal(6, options.Count);

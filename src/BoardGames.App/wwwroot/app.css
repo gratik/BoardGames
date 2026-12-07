@@ -20,7 +20,22 @@
     --radius: 12px;
     --radius-sm: 8px;
     --transition: 150ms ease;
-    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+    --font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+    /* Type scale */
+    --fs-xs: 0.72rem;
+    --fs-sm: 0.82rem;
+    --fs-md: 0.95rem;
+    --fs-lg: 1.15rem;
+    --fs-xl: 1.5rem;
+    --fs-2xl: 2rem;
+    /* The header is a dark translucent bar in both themes, so the 3D scenes read as the focus. */
+    --header-bg: rgba(16, 19, 30, 0.86);
+    --header-text: #eef1f8;
+    --header-muted: #9aa3b8;
+    --header-border: rgba(255, 255, 255, 0.12);
+    --header-control: rgba(255, 255, 255, 0.07);
+    --header-control-hover: rgba(255, 255, 255, 0.14);
     color-scheme: light;
 }
 
@@ -70,10 +85,15 @@ body {
 }
 
 .app-header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    box-shadow: var(--shadow-sm);
-    padding: 0.5rem 1.5rem;
+    background: var(--header-bg);
+    color: var(--header-text);
+    border-bottom: 1px solid var(--header-border);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    backdrop-filter: saturate(1.4) blur(14px);
+    padding: 0.55rem 1.5rem;
+    gap: 1rem;
+    flex-wrap: wrap;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -97,7 +117,7 @@ body {
 .header-separator {
     width: 1px;
     height: 1.25rem;
-    background: var(--border);
+    background: var(--header-border);
     margin: 0 0.25rem;
 }
 
@@ -105,8 +125,9 @@ body {
     display: flex;
     align-items: center;
     gap: 0.35rem;
+    margin: 0;
     font-size: 0.8rem;
-    color: var(--text-secondary);
+    color: var(--header-muted);
     cursor: pointer;
     user-select: none;
     white-space: nowrap;
@@ -124,10 +145,57 @@ body {
     gap: 0.75rem;
 }
 
+.app-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration: none;
+    color: inherit;
+}
+
+.app-logo {
+    width: 1.9rem;
+    height: 1.9rem;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+
 .app-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    font-weight: 800;
+    color: var(--header-text);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+
+/* Controls on the dark header */
+.app-header select {
+    background-color: var(--header-control);
+    border-color: var(--header-border);
+    color: var(--header-text);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23aab2c5' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+}
+.app-header select:hover:not(:disabled) { background-color: var(--header-control-hover); }
+.app-header select:disabled { opacity: 0.45; }
+.app-header select option { background: #1a1d27; color: #eef1f8; }
+.app-header .btn-outline {
+    color: var(--header-text);
+    border-color: var(--header-border);
+    background: var(--header-control);
+}
+.app-header .btn-outline:hover:not(:disabled) { background: var(--header-control-hover); }
+.app-header .btn-icon,
+.app-header .theme-toggle,
+.app-header .accent-picker {
+    background-color: var(--header-control);
+    border-color: var(--header-border);
+    color: var(--header-text);
+}
+.app-header .btn-icon:hover,
+.app-header .theme-toggle:hover { background-color: var(--header-control-hover); }
+
+h1, h2, h3, h4, .stats-title, .history-title {
+    font-family: var(--font-display);
     letter-spacing: -0.01em;
 }
 

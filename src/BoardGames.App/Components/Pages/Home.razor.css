@@ -173,3 +173,95 @@
     letter-spacing: 0.15em;
     font-family: Consolas, "Courier New", monospace;
 }
+
+/* ── Game-over results card ─────────────────────────────────────────── */
+.result-card {
+    position: fixed;
+    top: 5.5rem;
+    left: 50%;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    width: min(560px, calc(100vw - 2rem));
+    padding: 1.1rem 2.4rem 1.1rem 1.1rem;
+    border-radius: 1.1rem;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--result-color);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    color: var(--text-primary);
+    transform: translateX(-50%);
+    animation: result-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.result-draw { border-top-color: var(--text-secondary); }
+
+.result-emblem {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 50%;
+    font-size: 1.7rem;
+    background: color-mix(in srgb, var(--result-color) 16%, transparent);
+    box-shadow: 0 0 24px color-mix(in srgb, var(--result-color) 40%, transparent);
+}
+
+.result-draw .result-emblem { background: var(--cell-hover); box-shadow: none; }
+
+.result-body { flex: 1; min-width: 0; }
+
+.result-title {
+    margin: 0;
+    font-size: var(--fs-xl, 1.5rem);
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.result-meta {
+    margin: 0.2rem 0 0;
+    font-size: var(--fs-sm, 0.82rem);
+    color: var(--text-secondary);
+}
+
+.result-dot { margin: 0 0.35rem; opacity: 0.6; }
+
+.result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.result-close {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.45rem;
+    border: none;
+    background: none;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    cursor: pointer;
+    padding: 0.2rem 0.35rem;
+    border-radius: 6px;
+}
+
+.result-close:hover { background: var(--cell-hover); color: var(--text-primary); }
+
+@keyframes result-in {
+    from { opacity: 0; transform: translateX(-50%) translateY(-24px) scale(0.96); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@media (max-width: 600px) {
+    .result-card { flex-wrap: wrap; top: auto; bottom: 1rem; }
+    .result-actions { flex-direction: row; width: 100%; }
+    .result-actions .btn { flex: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .result-card { animation: none; }
+}
