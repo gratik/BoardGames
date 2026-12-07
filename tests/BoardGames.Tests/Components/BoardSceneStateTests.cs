@@ -180,4 +180,17 @@ public class BoardSceneStateTests
         Assert.Equal([new(2, "Rook")], state.Captured);
         Assert.Equal([0, 1], state.LastMove);
     }
+
+    [Fact]
+    public void Preview_BuildsEveryGamesOpeningPosition()
+    {
+        foreach (var game in GameCatalog.All)
+        {
+            var state = BoardSceneState.Preview(game);
+            Assert.Equal(game.Type.ToString(), state.Game);
+            Assert.False(state.Graphics.Animations);
+        }
+        var chess = BoardSceneState.Preview(GameCatalog.Get(GameType.Chess));
+        Assert.Equal(32, chess.Pieces.Count(p => p.Length > 0));
+    }
 }

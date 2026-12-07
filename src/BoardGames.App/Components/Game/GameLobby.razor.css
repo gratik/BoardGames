@@ -62,9 +62,11 @@
 .lobby-card.is-current { border-color: var(--accent); }
 
 .lobby-card-art {
+    position: relative;
     display: grid;
     place-items: center;
-    height: 112px;
+    height: 118px;
+    overflow: hidden;
     background:
         radial-gradient(circle at 30% 20%, hsl(var(--card-hue) 90% 70% / 0.55), transparent 60%),
         linear-gradient(135deg, hsl(var(--card-hue) 55% 32%), hsl(calc(var(--card-hue) + 40) 60% 18%));
@@ -79,6 +81,32 @@
 }
 
 .lobby-card:hover .lobby-card-icon { transform: scale(1.12) rotate(-4deg); }
+
+/* The rendered board still, once it has loaded (until then the coloured panel and big icon show). */
+.lobby-card-preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 400ms ease, transform 300ms ease;
+}
+
+.lobby-card-preview[src] { opacity: 1; }
+.lobby-card:hover .lobby-card-preview[src] { transform: scale(1.05); }
+
+.lobby-card-art:has(.lobby-card-preview[src]) .lobby-card-icon {
+    position: absolute;
+    left: 0.55rem;
+    bottom: 0.45rem;
+    font-size: 1.35rem;
+    padding: 0.25rem 0.4rem;
+    border-radius: 10px;
+    background: rgba(10, 12, 20, 0.55);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
 
 .lobby-card-body {
     display: flex;

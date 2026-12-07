@@ -43,7 +43,7 @@ Loose ends from the visual polish:
 - [x] **Replays show trays and the last move** — capture trays and the last-move highlight follow the replay position instead of going blank. *Done: `GameBoard.ReplayMoveCount` → `BoardSceneState.Build(movesPlayed)`.*
 - [x] **Results card clears the header** — it sits below the header however tall the header is (it wraps on narrow windows). *Done: the card now lives inside the game card, over the board.*
 - [x] **Go stones in player colours (optional)** — a setting to use your player colours instead of slate and shell. *Done: **Traditional Go stones** switch (`GraphicsSettings.TraditionalStones`); the turn icon follows it.*
-- [ ] **Board previews on the start screen** — small snapshots of each game's 3D board on its card instead of an icon.
+- [x] **Board previews on the start screen** — small snapshots of each game's 3D board on its card instead of an icon. *Done: rendered in the browser from `BoardSceneState.Preview` and cached in localStorage (`lobbyPreviews.js`).*
 
 Gameplay and features:
 

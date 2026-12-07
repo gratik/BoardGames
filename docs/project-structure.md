@@ -65,7 +65,7 @@ BoardGames.App/
 │   │   ├── GameCell.razor       # Per-cell DOM rendering (fallback / a11y)
 │   │   ├── Rendering/BoardSceneState.cs  # Snapshot sent to the 3D renderer
 │   │   ├── GameStatus.razor     # Player plates, turn/result, move count, captures
-│   │   ├── GameLobby.razor      # Start screen: a card per game
+│   │   ├── GameLobby.razor      # Start screen: a card per game (board stills via js/board3d/lobbyPreviews.js)
 │   │   ├── GameControls.razor
 │   │   └── MoveHistory.razor
 │   ├── Stats/

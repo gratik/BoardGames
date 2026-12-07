@@ -1,4 +1,5 @@
 using System.Text.Json;
+using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
 using BoardGames.App.Core.Services.Interfaces;
@@ -165,6 +166,55 @@ public sealed record BoardSceneState
             Territory = engine.GameType == GameType.Go && engine.Result != GameResult.InProgress
                 ? GoRules.Territory(board).Select(p => (int)p).ToArray()
                 : [],
+        };
+    }
+
+    /// <summary>
+    /// A game's opening position, for the start screen's board previews: built from a fresh rules
+    /// instance (so live games are untouched) with default colours and light graphics settings.
+    /// </summary>
+    public static BoardSceneState Preview(GameDescriptor game)
+    {
+        var rules = (IGameRules)Activator.CreateInstance(game.RulesType)!;
+        var board = new Board(new BoardConfiguration(game.BoardSize, game.WinLength ?? game.BoardSize, game.Depth));
+        rules.InitializeBoard(board);
+        int count = board.CellCount;
+        var owners = new int[count];
+        var pieces = new string[count];
+        for (int i = 0; i < count; i++)
+        {
+            bool shown = board.GetPiece(i) != PieceType.None && board[i] != Player.None;
+            owners[i] = shown ? (int)board[i] : 0;
+            pieces[i] = shown ? board.GetPiece(i).ToString() : string.Empty;
+        }
+        return new BoardSceneState
+        {
+            Game = game.Type.ToString(),
+            Size = board.Size,
+            Depth = board.Depth,
+            Result = GameResult.InProgress.ToString(),
+            CurrentPlayer = (int)Player.X,
+            XColor = "#1976d2",
+            OColor = "#d32f2f",
+            Owners = owners,
+            Pieces = pieces,
+            Pointers = game.Type == GameType.TakeTheBrain ? Enumerable.Range(0, count).Select(rules.GetPointers).ToArray() : [],
+            Counts = game.Type is GameType.Mancala or GameType.NineMensMorris or GameType.Backgammon
+                ? Enumerable.Range(0, count).Select(board.GetCount).ToArray()
+                : [],
+            Clickable = [],
+            ValidDestinations = [],
+            WinLine = [],
+            Fork = [],
+            Block = [],
+            Draw = [],
+            Heat = [],
+            Perspective = false,
+            RotationX = 45,
+            RotationZ = -35,
+            Spacing = -140,
+            ResetAnim = false,
+            Graphics = new GraphicsSettings(Backgrounds: true, Shadows: true, Effects: false, Animations: false),
         };
     }
 

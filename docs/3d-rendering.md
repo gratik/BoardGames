@@ -99,6 +99,10 @@ They face the camera so both players can see the characters. The board uses the 
 
 A carved wooden board: the top is a wood plane with the pit openings cut out (alpha-tested, so it never hides the far row's labels), with lathed bowls beneath. Each pit's stones are one cached template per seed count (`seeds` in `pieces.js`); each stone is coloured glass (`mats.glass`: clear in the middle, denser and brighter at the edges through fresnel opacity and emission). Count labels sit on the rim. A move swaps the changed piles and pops them in a ripple around the board in sowing order (`sowMancala`).
 
+## Start-screen previews
+
+`renderPreview(json)` builds a throwaway `BoardRenderer` on a hidden 480×270 canvas (render loop stopped, animations and particles off), waits for `scene.executeWhenReady`, renders one frame and returns a JPEG data URL. It is marked `preview` so disposing it doesn't switch off the live board's sounds. `lobbyPreviews.js` queues one game at a time and skips games once the start screen has closed.
+
 ## Piece finishes
 
 - **Backgammon checkers** are lathed with a bevelled rim and two face grooves, in marbled resin (`mats.marbled`) of the player's colour. A stack is clones of one checker, each turned so the marbling differs.

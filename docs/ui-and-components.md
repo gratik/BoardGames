@@ -94,7 +94,7 @@ Also renders:
 
 ### GameLobby.razor (start screen)
 
-A card for every game in `GameCatalog.All` (icon on a coloured panel, name, tagline). The app opens on it unless the restored game has moves (`HomeViewModel.InitializeAsync` sets `ShowLobby`); the header logo and the picker's **View all games** open it again (`OpenLobby`). Picking a card calls `PlayFromLobbyAsync`: the current game carries on where it was (its card shows a **Continue** badge when it has moves), any other game starts fresh. Picking a game from the header picker also closes it. While it shows, the game card (and its 3D board) isn't rendered; coming back builds the board again, which plays the camera fly-in.
+A card for every game in `GameCatalog.All` (a still of the board, name, tagline). Until a still is ready the card shows the game's icon on a coloured panel. The stills are rendered in the browser, one game at a time, by `js/board3d/lobbyPreviews.js` (`renderPreview` in `boardRenderer.js` draws `BoardSceneState.Preview(game)`, the opening position, on an off-screen canvas) and cached in localStorage as `bg_preview_v{VERSION}_{Game}`; bump `VERSION` when the boards' look changes. The app opens on it unless the restored game has moves (`HomeViewModel.InitializeAsync` sets `ShowLobby`); the header logo and the picker's **View all games** open it again (`OpenLobby`). Picking a card calls `PlayFromLobbyAsync`: the current game carries on where it was (its card shows a **Continue** badge when it has moves), any other game starts fresh. Picking a game from the header picker also closes it. While it shows, the game card (and its 3D board) isn't rendered; coming back builds the board again, which plays the camera fly-in.
 
 ### GamePicker.razor (Layout)
 

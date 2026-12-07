@@ -40,6 +40,38 @@ export function createBoardRenderer(canvas, domGrid, dotnet) {
     return new BoardRenderer(canvas, domGrid, dotnet);
 }
 
+/**
+ * Renders one still of a board state on an off-screen canvas and returns it as a JPEG data URL
+ * (null if WebGL is unavailable). Used for the start screen's previews.
+ */
+export async function renderPreview(json, width = 480, height = 270) {
+    const B = await loadBabylon();
+    if (!B || !B.Engine.isSupported()) return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    canvas.style.cssText = `position:fixed;left:-10000px;top:0;width:${width}px;height:${height}px;pointer-events:none`;
+    document.body.appendChild(canvas);
+    const r = new BoardRenderer(canvas, null, null);
+    r.preview = true;
+    try {
+        r.B = B;
+        r.init();
+        r.engine.stopRenderLoop();
+        r.apply(JSON.parse(json));
+        await new Promise(res => r.scene.executeWhenReady(res));
+        await new Promise(res => setTimeout(res, 150)); // backdrop pictures
+        r.scene.render();
+        return canvas.toDataURL('image/jpeg', 0.82);
+    } catch (err) {
+        console.warn('[board3d] preview failed:', err);
+        return null;
+    } finally {
+        r.dispose();
+        canvas.remove();
+    }
+}
+
 class BoardRenderer {
     constructor(canvas, domGrid, dotnet) {
         this.canvas = canvas;
@@ -89,7 +121,7 @@ class BoardRenderer {
 
     dispose() {
         this.disposed = true;
-        window.tttSound?.setBoardSounds(false);
+        if (!this.preview) window.tttSound?.setBoardSounds(false);
         this.resizeObserver?.disconnect();
         this.canvas.removeEventListener('pointerleave', this.onLeave);
         this.domGrid?.removeEventListener('focusin', this.onFocusIn);

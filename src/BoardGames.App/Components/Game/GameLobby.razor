@@ -1,3 +1,4 @@
+@using BoardGames.App.Components.Game.Rendering
 @* The start screen: a card for every game in the catalog. The current game's card says
    "Continue" when it has moves to come back to. *@
 <section class="lobby" aria-labelledby="lobby-title">
@@ -13,7 +14,10 @@
             bool current = game.Type == Current;
             <button class="lobby-card @(current ? "is-current" : null)" style="--card-hue:@((i * 47 + 210) % 360)"
                     @onclick="() => OnPick.InvokeAsync(game.Type)" aria-label="@(current && InProgress ? $"Continue {game.Name}" : $"Play {game.Name}")">
-                <span class="lobby-card-art" aria-hidden="true"><span class="lobby-card-icon">@game.Icon</span></span>
+                <span class="lobby-card-art" aria-hidden="true">
+                    <img class="lobby-card-preview" data-preview="@game.Type" alt="" />
+                    <span class="lobby-card-icon">@game.Icon</span>
+                </span>
                 <span class="lobby-card-body">
                     <span class="lobby-card-name">@game.Name</span>
                     <span class="lobby-card-tagline">@game.Tagline</span>
@@ -28,6 +32,26 @@
 </section>
 
 @code {
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    /// <summary>Each game's opening position as renderer JSON, built once.</summary>
+    private static readonly Lazy<object[]> PreviewStates = new(() =>
+        GameCatalog.All.Select(g => (object)new { game = g.Type.ToString(), json = BoardSceneState.Preview(g).ToJson() }).ToArray());
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/board3d/lobbyPreviews.js");
+            await module.InvokeVoidAsync("fill", (object)PreviewStates.Value);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)
+        {
+            // No previews (prerendering, no WebGL, circuit gone): the cards keep their icons.
+        }
+    }
+
     /// <summary>The game currently loaded.</summary>
     [Parameter] public GameType Current { get; set; }
 
