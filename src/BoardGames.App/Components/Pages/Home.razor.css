@@ -266,3 +266,10 @@
 @media (prefers-reduced-motion: reduce) {
     .result-card { animation: none; }
 }
+
+/* "Learn to play" link under the board */
+.learn-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.75rem;
+}

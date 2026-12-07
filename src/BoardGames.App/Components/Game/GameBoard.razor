@@ -96,6 +96,8 @@
     [Parameter] public IReadOnlyList<int>? ForkCells { get; set; }
     [Parameter] public IReadOnlyList<int>? BlockCells { get; set; }
     [Parameter] public IReadOnlyList<int>? DrawCells { get; set; }
+    /// <summary>Cells a tutorial step points at (pulsing rings).</summary>
+    [Parameter] public IReadOnlyList<int>? Spotlight { get; set; }
     [Parameter] public IReadOnlyList<int>? HoveredValidDestinations { get; set; }
     [Parameter] public GraphicsSettings Graphics { get; set; } = new();
     /// <summary>When set, the board shows this replay position and accepts no moves.</summary>
@@ -261,6 +263,7 @@
             Fork = ForkCells,
             Block = BlockCells,
             Draw = DrawCells,
+            Spotlight = Spotlight,
             AiEvaluations = AiMoveEvaluations,
             VisualizationMode = VisualizationMode,
             StepIndex = StepIndex,

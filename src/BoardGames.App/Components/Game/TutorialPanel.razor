@@ -1,0 +1,49 @@
+@using BoardGames.App.Core.Tutorials
+@* The coach's card above the board during a tutorial: what to do now, a nudge after a wrong move, Next/Exit. *@
+
+<section class="tutorial-panel" role="region" aria-label="Tutorial">
+    <div class="tutorial-head">
+        <span class="tutorial-badge" aria-hidden="true">🎓</span>
+        <span class="tutorial-title">Learning @GameCatalog.DisplayName(Session.Tutorial.Game)</span>
+        <span class="tutorial-progress">Step @(Session.StepIndex + 1) of @Session.StepCount</span>
+        <button class="btn btn-sm btn-ghost tutorial-exit" @onclick="OnExit" title="Leave the tutorial">Exit</button>
+    </div>
+    <div class="tutorial-dots" aria-hidden="true">
+        @for (int i = 0; i < Session.StepCount; i++)
+        {
+            <span class="tutorial-dot @(i < Session.StepIndex ? "done" : i == Session.StepIndex ? "current" : null)"></span>
+        }
+    </div>
+    <p class="tutorial-text" aria-live="polite">@Session.Step.Text</p>
+    @if (Session.Nudge is { } nudge)
+    {
+        <p class="tutorial-nudge" role="alert">@nudge</p>
+    }
+    <div class="tutorial-actions">
+        @if (Busy)
+        {
+            <span class="tutorial-wait">Your opponent is moving…</span>
+        }
+        else if (Session.IsLastStep)
+        {
+            <button class="btn btn-sm btn-outline" @onclick="OnRestart">Start again</button>
+            <button class="btn btn-sm btn-primary tutorial-next" @onclick="OnNext">Finish</button>
+        }
+        else if (Session.Step.IsInfo)
+        {
+            <button class="btn btn-sm btn-primary tutorial-next" @onclick="OnNext">Next</button>
+        }
+        else
+        {
+            <span class="tutorial-wait">@(Session.Step.Expect is not null ? "Play the highlighted move." : "Your move.")</span>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public TutorialSession Session { get; set; } = default!;
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnNext { get; set; }
+    [Parameter] public EventCallback OnExit { get; set; }
+    [Parameter] public EventCallback OnRestart { get; set; }
+}

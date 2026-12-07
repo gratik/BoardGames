@@ -1320,6 +1320,7 @@ class BoardRenderer {
         for (const i of state.fork) if (has(i)) this.square(i, COLOURS.fork);
         for (const i of state.block) if (has(i)) this.square(i, COLOURS.block);
         for (const i of state.draw) if (has(i)) this.square(i, COLOURS.draw);
+        for (const i of state.spotlight ?? []) if (has(i)) this.ring(i, COLOURS.hint, 0.95, 0.06, true);
         if (this.focusCell >= 0 && has(this.focusCell)) this.square(this.focusCell, COLOURS.focus, false);
 
         // Winning pieces + line

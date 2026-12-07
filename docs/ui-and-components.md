@@ -13,9 +13,11 @@ MainLayout.razor
         ├── Results card (game over: Rematch / Replay / Close)
         ├── Game card
         │   ├── Camera overlay (CvC cinematic cues)
+        │   ├── TutorialPanel (while ViewModel.Tutorial is set)
         │   ├── GameStatus
         │   ├── GameBoard
         │   ├── Hint explanation (PvC)
+        │   ├── "Learn to play" button
         │   └── GameControls
         └── Stats column
             ├── StatsPanel
@@ -42,6 +44,7 @@ Both `MainLayout` and `Home` inject the scoped `HomeViewModel`.
 | `ShowAiVisualization`, `AiMoveEvaluations` | AI heatmap overlay |
 | `PlayerXName`, `PlayerOName`, colors | Status, history, controls |
 | `CameraOverlayClass`, `CameraCueMessage` | CvC camera overlay |
+| `Tutorial`, `TutorialBusy`, `TutorialSpotlight`, `HasTutorial` | TutorialPanel, GameBoard spotlight, Learn button |
 
 ### Key methods (callbacks)
 
@@ -57,6 +60,7 @@ Both `MainLayout` and `Home` inject the scoped `HomeViewModel`.
 | `HandleDifficultyChangedAsync(diff)` | Difficulty dropdown |
 | `HandleHintRequested()` | Hint button (PvC) |
 | `ToggleHelp()` | Help button |
+| `StartTutorialAsync()` / `TutorialNextAsync()` / `ExitTutorialAsync()` | Learn to play, tutorial Next/Finish, Exit |
 
 ## Component reference
 
@@ -189,7 +193,7 @@ Interop calls happen in ViewModel methods, deferred to `OnAfterRenderAsync(first
 ## Adding UI for a new game
 
 1. **Catalog entry** — `GameCatalog.All` gives the name (game picker, help sidebar, tab title), board size, layers, win length and "play as" labels; no view-model or header edits needed
-2. **Help** — `Components/Help/{GameType}Help.razor`
+2. **Help** — `Components/Help/{GameType}Help.razor`, plus a lesson in `Core/Tutorials/TutorialCatalog.cs`
 3. **Board & piece rendering** — `wwwroot/js/board3d/boards.js` and `pieces.js` (see [3D rendering](3d-rendering.md)); `GameCell.razor` for the DOM fallback
 4. **Click behavior** — if not standard placement/movement, extend `HandleHumanMoveAsync`
 5. **Visibility rules** — `Core/Services/PieceVisibility.cs` if pieces should be hidden (shared by 3D and DOM renderers)
@@ -208,6 +212,19 @@ Only available for Tic-Tac-Toe (`Is3DSupported`).
 ## Page title
 
 The browser tab shows the current game, e.g. "Chess · Board Games" (`GameCatalog.PageTitle`). Each game's player-facing name is its `GameCatalog` entry's `Name`. `<HeadOutlet>` in `App.razor` must be `InteractiveServer` (like `<Routes>`), or the title never changes after the first render.
+
+## Tutorials
+
+Every game has a short guided lesson (**🎓 Learn to play** under the board). The lessons are data in `Core/Tutorials/TutorialCatalog.cs`; each is a list of `TutorialStep`s:
+
+- **Reading step** (`Say`): text and a **Next** button. Moves are refused with a nudge.
+- **Scripted move** (`Do`): the learner must play one exact move (`Expect`). Its squares pulse on the board (`TutorialSpotlight` → `BoardSceneState.Spotlight` → rings in `updateMarkers`). Any other move is refused: the board shakes and the panel shows a nudge. An optional `Reply` scripts the opponent's answer, so the next step's text can rely on the position.
+- **Free move** (`Play`): any legal move; with `ShowMoves` every legal move is ringed. `Done` lets a step span several clicks (a Code Breaker guess).
+- **The last step** is always a reading step and is free play: the learner may finish the game against the computer, then **Finish** (or **Start again**).
+
+`TutorialSession` holds the progress and is engine-agnostic, so `TutorialTests` plays every lesson through the real rules and fails if a scripted move stops being legal. While a tutorial runs, `HomeViewModel` switches to PvC with the learner as X (restoring the previous mode and side on Exit). It drives the opponent itself (`RunOpponentAsync`, which suppresses the usual AI scheduling until free play), locks input while the opponent moves (`TutorialBusy`), hides the results card, disables Undo and doesn't record the result in the stats. Switching game or opening the start screen ends the tutorial.
+
+When you add a game, add its lesson to `TutorialCatalog` (the catalog test fails without one). Keep the text in step with the game's help page.
 
 ## Results card
 

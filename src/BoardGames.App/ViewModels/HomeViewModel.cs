@@ -3,6 +3,7 @@ using Microsoft.JSInterop;
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
 using BoardGames.App.Core.Services.Interfaces;
+using BoardGames.App.Core.Tutorials;
 using System.Text.Json;
 
 namespace BoardGames.App.ViewModels;
@@ -149,6 +150,7 @@ public sealed class HomeViewModel : IDisposable
     /// <summary>Shows the start screen.</summary>
     public void OpenLobby()
     {
+        EndTutorial();
         ShowLobby = true;
         NotifyStateChanged();
     }
@@ -217,7 +219,7 @@ public sealed class HomeViewModel : IDisposable
                     ScheduleCvcRestart(dramaticHold);
                 }
             }
-            else if (Mode == GameMode.PvC && IsAiTurn)
+            else if (Mode == GameMode.PvC && IsAiTurn && (Tutorial is null || Tutorial.IsFreePlay)) // lessons drive the opponent until free play
             {
                 _cvcScheduler.Schedule(400, TriggerAiMoveWithIndicatorAsync);
             }
@@ -259,6 +261,7 @@ public sealed class HomeViewModel : IDisposable
             return;
         }
 
+        if (!_startingTutorial) Tutorial = null;
         ShowResetAnim = true;
         NotifyStateChanged();
         await Task.Delay(350);
@@ -283,7 +286,7 @@ public sealed class HomeViewModel : IDisposable
 
         if (Mode == GameMode.CvC)
             _cvcScheduler.Schedule(_cvcMoveDelay, TriggerAiMoveWithIndicatorAsync);
-        else if (IsAiTurn)
+        else if (IsAiTurn && Tutorial is null)
             _cvcScheduler.Schedule(600, TriggerAiMoveWithIndicatorAsync);
         
         NotifyStateChanged();
@@ -455,7 +458,7 @@ public sealed class HomeViewModel : IDisposable
 
     public async Task HandleUndoMoveAsync()
     {
-        if (!_engine.CanUndo || IsOnline) return;
+        if (!_engine.CanUndo || IsOnline || Tutorial is not null) return;
         IsAiThinking = false;
         _cvcScheduler.Cancel();
         await _engine.UndoMove();
@@ -536,6 +539,7 @@ public sealed class HomeViewModel : IDisposable
 
     public async Task HandleGameTypeChangedAsync(GameType type)
     {
+        EndTutorial();
         ShowLobby = false;
         var game = GameCatalog.Get(type);
         SelectedGame = type;
@@ -674,7 +678,7 @@ public sealed class HomeViewModel : IDisposable
     public Player ViewerSide => IsOnline ? (Seat == Player.None ? Player.X : Seat) : HumanSide;
 
     /// <summary>True when this browser may not move right now (replaying, or not your online turn).</summary>
-    public bool InputLocked => IsReplaying
+    public bool InputLocked => IsReplaying || TutorialBusy
         || (IsOnline && (Room is null || !Room.IsFull || _engine.CurrentPlayer != Seat));
 
     /// <summary>Creates a room for the selected game and seats this player as X.</summary>
@@ -759,7 +763,113 @@ public sealed class HomeViewModel : IDisposable
             if (Room is not null) await Room.MoveAsync(Seat, from, to);
             return;
         }
+        if (Tutorial is { } tutorial && !tutorial.Allows(from, to))
+        {
+            SelectedSourceIndex = null;
+            ValidDestinations = null;
+            await TriggerShakeAsync();
+            return;
+        }
         await _engine.HumanMove(from, to);
+        if (Tutorial is not null) await AdvanceTutorialAsync();
+    }
+
+    // ── Tutorials ───────────────────────────────────────────────────
+
+    private const int TutorialPauseMs = 550;
+    private bool _startingTutorial;
+    private (GameMode Mode, Player Side)? _beforeTutorial;
+
+    /// <summary>The guided lesson in progress, if any (played against the computer, learner as X).</summary>
+    public TutorialSession? Tutorial { get; private set; }
+
+    /// <summary>True while the tutorial's opponent is moving or the next step is being set up.</summary>
+    public bool TutorialBusy { get; private set; }
+
+    /// <summary>Whether the selected game has a lesson (every game does today).</summary>
+    public bool HasTutorial => !IsOnline && TutorialCatalog.For(SelectedGame) is not null;
+
+    /// <summary>Cells the current step points at (the move to make, or every move allowed).</summary>
+    public IReadOnlyList<int>? TutorialSpotlight =>
+        Tutorial is { } t && !TutorialBusy && !IsReplaying ? t.Spotlight(_engine) : null;
+
+    /// <summary>Starts the selected game's lesson from a fresh board.</summary>
+    public async Task StartTutorialAsync()
+    {
+        if (TutorialCatalog.For(SelectedGame) is not { } lesson || IsOnline) return;
+        _beforeTutorial ??= (Mode, HumanSide);
+        ShowLobby = false;
+        Mode = GameMode.PvC;
+        HumanSide = TutorialSession.Learner;
+        var session = new TutorialSession(lesson);
+        Tutorial = session;
+        _startingTutorial = true;
+        try { await StartNewGameAsync(); }
+        finally { _startingTutorial = false; }
+        if (Tutorial != session) return;
+
+        // Some games open with the other side (Code Breaker: the code maker sets the code).
+        TutorialBusy = true;
+        try { await session.RunOpponentAsync(_engine, TriggerAiMoveWithIndicatorAsync, () => Task.Delay(TutorialPauseMs)); }
+        finally { TutorialBusy = false; }
+        session.Begin(_engine);
+        NotifyStateChanged();
+    }
+
+    /// <summary>Next on a reading step; Finish on the last one.</summary>
+    public async Task TutorialNextAsync()
+    {
+        if (Tutorial is not { } t || TutorialBusy) return;
+        if (t.IsLastStep) { await ExitTutorialAsync(); return; }
+        if (!t.Step.IsInfo) return;
+        t.Advance(_engine);
+        NotifyStateChanged();
+    }
+
+    /// <summary>Leaves the lesson, puts the previous mode back and starts a normal game.</summary>
+    public async Task ExitTutorialAsync()
+    {
+        if (Tutorial is null) return;
+        EndTutorial();
+        await StartNewGameAsync();
+    }
+
+    private void EndTutorial()
+    {
+        if (Tutorial is null) return;
+        Tutorial = null;
+        TutorialBusy = false;
+        if (_beforeTutorial is { } before)
+        {
+            Mode = before.Mode;
+            HumanSide = before.Side;
+            _engine.HumanSide = HumanSide;
+        }
+        _beforeTutorial = null;
+    }
+
+    /// <summary>After the learner's move: when the step is done, the opponent answers and the next step opens.</summary>
+    private async Task AdvanceTutorialAsync()
+    {
+        if (Tutorial is not { } t) return;
+        if (t.IsFreePlay) { NotifyStateChanged(); return; } // the computer answers as in a normal game
+        if (!t.IsStepComplete(_engine)) { NotifyStateChanged(); return; }
+
+        TutorialBusy = true;
+        NotifyStateChanged();
+        try
+        {
+            await t.RunOpponentAsync(_engine, TriggerAiMoveWithIndicatorAsync, () => Task.Delay(TutorialPauseMs), t.Step.Reply);
+            if (Tutorial != t) return;
+            t.Advance(_engine);
+            // A finished game skips straight to the closing explanation.
+            while (_engine.Result != GameResult.InProgress && !t.IsLastStep) t.Advance(_engine);
+        }
+        finally
+        {
+            TutorialBusy = false;
+            NotifyStateChanged();
+        }
     }
 
     // ── Replay ──────────────────────────────────────────────────────
@@ -1009,6 +1119,7 @@ public sealed class HomeViewModel : IDisposable
     {
         if (_resultPersisted) return;
         _resultPersisted = true;
+        if (Tutorial is not null) return; // practice games don't count
         // PvC stats are from the human's point of view; PvP/CvC keep X as the reference side.
         var reference = Mode == GameMode.PvC ? HumanSide : Mode == GameMode.Online ? Seat : Player.X;
         var referenceWins = reference == Player.X ? GameResult.XWins : GameResult.OWins;

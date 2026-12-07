@@ -38,6 +38,8 @@ public sealed record BoardSceneState
     public required int[] Fork { get; init; }
     public required int[] Block { get; init; }
     public required int[] Draw { get; init; }
+    /// <summary>Cells a tutorial step points at.</summary>
+    public int[] Spotlight { get; init; } = [];
     public int? Selected { get; init; }
     public int? Hint { get; init; }
     public required HeatCell[] Heat { get; init; }
@@ -87,6 +89,7 @@ public sealed record BoardSceneState
         public IReadOnlyList<int>? Fork { get; init; }
         public IReadOnlyList<int>? Block { get; init; }
         public IReadOnlyList<int>? Draw { get; init; }
+        public IReadOnlyList<int>? Spotlight { get; init; }
         public IReadOnlyList<AiMoveEvaluation>? AiEvaluations { get; init; }
         public string VisualizationMode { get; init; } = "Heatmap";
         public int StepIndex { get; init; }
@@ -149,6 +152,7 @@ public sealed record BoardSceneState
             Fork = [.. view.Fork ?? []],
             Block = [.. view.Block ?? []],
             Draw = [.. view.Draw ?? []],
+            Spotlight = [.. view.Spotlight ?? []],
             Selected = view.Selected,
             Hint = view.Hint,
             Heat = BuildHeat(view, board),

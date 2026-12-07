@@ -47,7 +47,7 @@ Loose ends from the visual polish:
 
 Gameplay and features:
 
-- [ ] **Interactive tutorials** — a short guided first game per game, step by step, as well as the rules page.
+- [x] **Interactive tutorials** — a short guided first game per game, step by step, as well as the rules page.
 - [ ] **Puzzles** — set positions with a goal ("mate in 2", "take the Brain in 3"); the AI checks the answer.
 - [ ] **Per-game stats and achievements** — your record per game (not only per mode), streaks, and badges.
 - [ ] **Online play: reconnect, spectators, reactions** — rejoin a room after a dropped connection, watch a room, and send quick emoji reactions.

@@ -1,0 +1,79 @@
+.tutorial-panel {
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-alt);
+    border-left: 4px solid var(--accent);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    animation: tutorial-in 0.25s ease-out;
+}
+
+.tutorial-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.tutorial-badge { font-size: 1.15rem; }
+
+.tutorial-title { font-weight: 700; }
+
+.tutorial-progress {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.tutorial-exit { margin-left: auto; }
+
+.tutorial-dots {
+    display: flex;
+    gap: 0.3rem;
+    margin: 0.45rem 0 0.35rem;
+}
+
+.tutorial-dot {
+    flex: 1;
+    max-width: 2.5rem;
+    height: 0.3rem;
+    border-radius: 999px;
+    background: var(--border);
+    transition: background 0.3s;
+}
+
+.tutorial-dot.done { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.tutorial-dot.current { background: var(--accent); }
+
+.tutorial-text {
+    margin: 0.4rem 0;
+    line-height: 1.5;
+}
+
+.tutorial-nudge {
+    margin: 0.25rem 0;
+    color: var(--danger, #e05656);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.tutorial-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.tutorial-wait {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    font-style: italic;
+    margin-right: auto;
+}
+
+@keyframes tutorial-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tutorial-panel { animation: none; }
+}

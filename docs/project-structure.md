@@ -33,6 +33,10 @@ BoardGames.App/
 │   │   ├── Difficulty.cs
 │   │   ├── GameStats.cs
 │   │   └── AiMoveEvaluation.cs
+│   ├── Tutorials/
+│   │   ├── Tutorial.cs          # Tutorial / TutorialStep / TutorialMove records
+│   │   ├── TutorialCatalog.cs   # The guided lesson for every game (scripted moves + text)
+│   │   └── TutorialSession.cs   # Progress: which moves are allowed, step completion, opponent replies
 │   └── Services/
 │       ├── GameEngine.cs        # Turn engine
 │       ├── AiPlayer.cs          # AI router
@@ -66,6 +70,7 @@ BoardGames.App/
 │   │   ├── Rendering/BoardSceneState.cs  # Snapshot sent to the 3D renderer
 │   │   ├── GameStatus.razor     # Player plates, turn/result, move count, captures
 │   │   ├── GameLobby.razor      # Start screen: a card per game (board stills via js/board3d/lobbyPreviews.js)
+│   │   ├── TutorialPanel.razor  # Coach card above the board during a tutorial
 │   │   ├── GameControls.razor
 │   │   └── MoveHistory.razor
 │   ├── Stats/
