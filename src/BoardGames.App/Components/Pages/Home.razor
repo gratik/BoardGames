@@ -5,7 +5,16 @@
 
 <PageTitle>@GameCatalog.PageTitle(ViewModel.SelectedGame)</PageTitle>
 
-@if (ShowResultCard && !ViewModel.ShowLobby)
+@if (ViewModel.ShowLobby)
+{
+    <GameLobby Current="ViewModel.SelectedGame" InProgress="@(ViewModel.Engine.MoveHistory?.Count > 0)" OnPick="ViewModel.PlayFromLobbyAsync" />
+}
+else
+{
+<div class="game-layout">
+    <div class="game-column">
+        <div class="card game-card @(ViewModel.ShowShake ? "shake" : null)">
+@if (ShowResultCard)
 {
     var winner = ViewModel.Engine.Result == GameResult.XWins ? ViewModel.PlayerXName
                : ViewModel.Engine.Result == GameResult.OWins ? ViewModel.PlayerOName : null;
@@ -36,15 +45,7 @@
         </div>
     </div>
 }
-@if (ViewModel.ShowLobby)
-{
-    <GameLobby Current="ViewModel.SelectedGame" InProgress="@(ViewModel.Engine.MoveHistory?.Count > 0)" OnPick="ViewModel.PlayFromLobbyAsync" />
-}
-else
-{
-<div class="game-layout">
-    <div class="game-column">
-        <div class="card game-card @(ViewModel.ShowShake ? "shake" : null)">
+
             <div class="camera-overlay @ViewModel.CameraOverlayClass" aria-hidden="@(!ViewModel.CameraOverlayActive)">
                 <span class="camera-overlay-text">@(ViewModel.CameraOverlayText ?? string.Empty)</span>
             </div>

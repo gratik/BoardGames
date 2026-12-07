@@ -211,7 +211,7 @@ The browser tab shows the current game, e.g. "Chess · Board Games" (`GameCatalo
 
 ## Results card
 
-Shown when `Engine.Result != InProgress` (and not while replaying). It names the winner (or a draw), the reason the rules gave, the number of moves and the game, with **Rematch** (`StartNewGameAsync`), **Replay** (closes the card and starts `ToggleReplayPlayback` from move 0) and a close button. Closing hides it for that finished game only (`Home.razor` remembers game, move count and result).
+Shown when `Engine.Result != InProgress` (and not while replaying). It names the winner (or a draw), the reason the rules gave, the number of moves and the game, with **Rematch** (`StartNewGameAsync`), **Replay** (closes the card and starts `ToggleReplayPlayback` from move 0) and a close button. It sits inside the game card over the top of the board (bottom of the card on phones), so it never covers the header however many lines the header wraps to. Closing hides it for that finished game only (`Home.razor` remembers game, move count and result).
 
 The camera cue line over the board only appears when the CvC camera director has a message (`CameraCueMessage`).
 

@@ -176,8 +176,9 @@
 
 /* ── Game-over results card ─────────────────────────────────────────── */
 .result-card {
-    position: fixed;
-    top: 5.5rem;
+    /* Inside the game card, over the top of the board: always below the header and status bar. */
+    position: absolute;
+    top: 5.75rem;
     left: 50%;
     z-index: 1000;
     display: flex;
@@ -257,7 +258,7 @@
 }
 
 @media (max-width: 600px) {
-    .result-card { flex-wrap: wrap; top: auto; bottom: 1rem; }
+    .result-card { flex-wrap: wrap; top: auto; bottom: 1rem; width: calc(100% - 1.5rem); }
     .result-actions { flex-direction: row; width: 100%; }
     .result-actions .btn { flex: 1; }
 }
