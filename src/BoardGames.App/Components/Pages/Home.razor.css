@@ -271,5 +271,7 @@
 .learn-row {
     display: flex;
     justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     margin-top: 0.75rem;
 }

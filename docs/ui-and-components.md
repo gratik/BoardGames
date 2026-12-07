@@ -14,10 +14,11 @@ MainLayout.razor
         ├── Game card
         │   ├── Camera overlay (CvC cinematic cues)
         │   ├── TutorialPanel (while ViewModel.Tutorial is set)
+        │   ├── PuzzlePanel (while ViewModel.Puzzle is set)
         │   ├── GameStatus
         │   ├── GameBoard
         │   ├── Hint explanation (PvC)
-        │   ├── "Learn to play" button
+        │   ├── "Learn to play" / "Puzzles" buttons
         │   └── GameControls
         └── Stats column
             ├── StatsPanel
@@ -45,6 +46,7 @@ Both `MainLayout` and `Home` inject the scoped `HomeViewModel`.
 | `PlayerXName`, `PlayerOName`, colors | Status, history, controls |
 | `CameraOverlayClass`, `CameraCueMessage` | CvC camera overlay |
 | `Tutorial`, `TutorialBusy`, `TutorialSpotlight`, `HasTutorial` | TutorialPanel, GameBoard spotlight, Learn button |
+| `Puzzle`, `PuzzleSpotlight`, `HasPuzzles`, `SolvedPuzzles` | PuzzlePanel, GameBoard spotlight, Puzzles button |
 
 ### Key methods (callbacks)
 
@@ -61,6 +63,7 @@ Both `MainLayout` and `Home` inject the scoped `HomeViewModel`.
 | `HandleHintRequested()` | Hint button (PvC) |
 | `ToggleHelp()` | Help button |
 | `StartTutorialAsync()` / `TutorialNextAsync()` / `ExitTutorialAsync()` | Learn to play, tutorial Next/Finish, Exit |
+| `StartPuzzlesAsync()` / `StartPuzzleAsync(i)` / `RetryPuzzleAsync()` / `NextPuzzleAsync()` / `ShowPuzzleHint()` / `ShowPuzzleSolution()` / `ExitPuzzleAsync()` | Puzzles button and PuzzlePanel |
 
 ## Component reference
 
@@ -225,6 +228,17 @@ Every game has a short guided lesson (**🎓 Learn to play** under the board). T
 `TutorialSession` holds the progress and is engine-agnostic, so `TutorialTests` plays every lesson through the real rules and fails if a scripted move stops being legal. While a tutorial runs, `HomeViewModel` switches to PvC with the learner as X (restoring the previous mode and side on Exit). It drives the opponent itself (`RunOpponentAsync`, which suppresses the usual AI scheduling until free play), locks input while the opponent moves (`TutorialBusy`), hides the results card, disables Undo and doesn't record the result in the stats. Switching game or opening the start screen ends the tutorial.
 
 When you add a game, add its lesson to `TutorialCatalog` (the catalog test fails without one). Keep the text in step with the game's help page.
+
+## Puzzles
+
+**🧩 Puzzles** (under the board, for games that have some) opens the first unsolved puzzle of the selected game. Puzzles are data in `Core/Puzzles/PuzzleCatalog.cs`:
+
+- **The position** is a list of setup moves from the opening. `StartPuzzleAsync` replays them with `RestoreGame`, so the move list, replays, captures and saving work as in any game. Helpers write the moves readably: `C("e2", "e4")` for chess, `Drops(...)` for Connect Four columns, `G(row, col)` for Gomoku.
+- **The goal** is always "win within `Moves` of your own moves" as `Learner`, against the **Hard** computer. After every move, `PuzzleSession.Update` (called from `OnGameStateChanged`) marks the puzzle solved (the learner won), failed (the game ended otherwise, or the moves ran out), or still playing. Once it is settled, the computer stops and input is locked.
+- **Hint** rings the piece of the key move (or the point, for placements). **Show solution** rings the whole move before the first move, and explains it after a miss. **Try again**, **Next puzzle** and the numbered picker restart from the set position.
+- Solved puzzles are remembered in `localStorage` under `bg_puzzles_solved` (ticks in the picker). While a puzzle is open, results don't count in the stats, Undo is off and the results card is hidden. Exit, New Game, switching game, mode, side or difficulty, or opening the start screen ends it and puts the previous mode, side and difficulty back.
+
+`PuzzleTests` replays every setup, checks that the learner is to move and the key move is legal, then plays the key move against the Hard computer (letting Hard play the learner's follow-ups) and requires a win in time. A puzzle that stops working after a rules change fails the build.
 
 ## Results card
 

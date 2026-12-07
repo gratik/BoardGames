@@ -1,0 +1,90 @@
+@using BoardGames.App.Core.Puzzles
+@* The puzzle card above the board: goal, a dot per puzzle in the set, hint/solution, and the verdict. *@
+
+<section class="puzzle-panel @StatusClass" role="region" aria-label="Puzzle">
+    <div class="puzzle-head">
+        <span class="puzzle-badge" aria-hidden="true">🧩</span>
+        <span class="puzzle-title">@Session.Puzzle.Title</span>
+        <span class="puzzle-progress">Puzzle @(Session.Index + 1) of @Session.Set.Count</span>
+        <div class="puzzle-picker" role="group" aria-label="Choose a puzzle">
+            @for (int i = 0; i < Session.Set.Count; i++)
+            {
+                var index = i;
+                var solved = Solved.Contains(Session.Set[i].Id);
+                <button class="puzzle-pick @(i == Session.Index ? "current" : null) @(solved ? "solved" : null)"
+                        aria-label="@($"Puzzle {i + 1}{(solved ? ", solved" : "")}")" aria-current="@(i == Session.Index ? "true" : null)"
+                        @onclick="() => OnPick.InvokeAsync(index)">@(solved ? "✓" : (i + 1).ToString())</button>
+            }
+        </div>
+        <button class="btn btn-sm btn-ghost puzzle-exit" @onclick="OnExit" title="Leave the puzzles">Exit</button>
+    </div>
+
+    @switch (Session.Status)
+    {
+        case PuzzleStatus.Solved:
+            <p class="puzzle-verdict" role="status">✅ Solved!</p>
+            <p class="puzzle-text">@Session.Puzzle.Explanation</p>
+            break;
+        case PuzzleStatus.Failed:
+            <p class="puzzle-verdict" role="status">Not quite: that wasn't the winning line.</p>
+            @if (Session.SolutionShown)
+            {
+                <p class="puzzle-text">@Session.Puzzle.Explanation</p>
+            }
+            break;
+        default:
+            <p class="puzzle-text">@Session.Puzzle.Goal</p>
+            @if (Session.SolutionShown)
+            {
+                <p class="puzzle-text puzzle-explain">@Session.Puzzle.Explanation</p>
+            }
+            break;
+    }
+
+    <div class="puzzle-actions">
+        @if (Session.Status == PuzzleStatus.Playing)
+        {
+            @if (!Session.HintShown)
+            {
+                <button class="btn btn-sm btn-outline puzzle-hint" @onclick="OnHint">Hint</button>
+            }
+            else if (!Session.SolutionShown && Session.MovesUsed == 0)
+            {
+                <button class="btn btn-sm btn-outline puzzle-solution" @onclick="OnSolution">Show solution</button>
+            }
+        }
+        else
+        {
+            @if (Session.Status == PuzzleStatus.Failed && !Session.SolutionShown)
+            {
+                <button class="btn btn-sm btn-outline puzzle-solution" @onclick="ShowAnswer">Show solution</button>
+            }
+            <button class="btn btn-sm @(Session.Status == PuzzleStatus.Failed ? "btn-primary" : "btn-outline") puzzle-retry" @onclick="OnRetry">Try again</button>
+            @if (Session.HasNext)
+            {
+                <button class="btn btn-sm @(Session.Status == PuzzleStatus.Solved ? "btn-primary" : "btn-outline") puzzle-next" @onclick="OnNext">Next puzzle</button>
+            }
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public PuzzleSession Session { get; set; } = default!;
+    [Parameter] public IReadOnlySet<string> Solved { get; set; } = new HashSet<string>();
+    [Parameter] public EventCallback OnHint { get; set; }
+    [Parameter] public EventCallback OnSolution { get; set; }
+    [Parameter] public EventCallback OnRetry { get; set; }
+    [Parameter] public EventCallback OnNext { get; set; }
+    [Parameter] public EventCallback<int> OnPick { get; set; }
+    [Parameter] public EventCallback OnExit { get; set; }
+
+    private string StatusClass => Session.Status switch
+    {
+        PuzzleStatus.Solved => "is-solved",
+        PuzzleStatus.Failed => "is-failed",
+        _ => "",
+    };
+
+    // After a miss, the answer is explained in words (the board has moved on, so no spotlight).
+    private Task ShowAnswer() => OnSolution.InvokeAsync();
+}

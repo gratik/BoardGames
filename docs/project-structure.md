@@ -37,6 +37,10 @@ BoardGames.App/
 │   │   ├── Tutorial.cs          # Tutorial / TutorialStep / TutorialMove records
 │   │   ├── TutorialCatalog.cs   # The guided lesson for every game (scripted moves + text)
 │   │   └── TutorialSession.cs   # Progress: which moves are allowed, step completion, opponent replies
+│   ├── Puzzles/
+│   │   ├── Puzzle.cs            # A set position (setup moves from the opening) and its goal
+│   │   ├── PuzzleCatalog.cs     # The puzzles per game, easiest first
+│   │   └── PuzzleSession.cs     # One attempt: solved / failed / playing, hint and solution
 │   └── Services/
 │       ├── GameEngine.cs        # Turn engine
 │       ├── AiPlayer.cs          # AI router
@@ -71,6 +75,7 @@ BoardGames.App/
 │   │   ├── GameStatus.razor     # Player plates, turn/result, move count, captures
 │   │   ├── GameLobby.razor      # Start screen: a card per game (board stills via js/board3d/lobbyPreviews.js)
 │   │   ├── TutorialPanel.razor  # Coach card above the board during a tutorial
+│   │   ├── PuzzlePanel.razor    # Puzzle card: goal, puzzle picker, hint/solution, verdict
 │   │   ├── GameControls.razor
 │   │   └── MoveHistory.razor
 │   ├── Stats/

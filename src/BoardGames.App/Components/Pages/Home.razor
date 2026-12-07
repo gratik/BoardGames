@@ -84,6 +84,13 @@ else
             {
                 <TutorialPanel Session="tutorial" Busy="ViewModel.TutorialBusy" OnNext="ViewModel.TutorialNextAsync" OnExit="ViewModel.ExitTutorialAsync" OnRestart="ViewModel.StartTutorialAsync" />
             }
+            @if (ViewModel.Puzzle is { } puzzle)
+            {
+                <PuzzlePanel Session="puzzle" Solved="ViewModel.SolvedPuzzles"
+                             OnHint="ViewModel.ShowPuzzleHint" OnSolution="ViewModel.ShowPuzzleSolution"
+                             OnRetry="ViewModel.RetryPuzzleAsync" OnNext="ViewModel.NextPuzzleAsync"
+                             OnPick="ViewModel.StartPuzzleAsync" OnExit="ViewModel.ExitPuzzleAsync" />
+            }
             <GameStatus Engine="ViewModel.Engine" IsAiThinking="@ViewModel.IsAiThinking" PlayerXName="@ViewModel.PlayerXName" PlayerOName="@ViewModel.PlayerOName" PlayerXColor="@ViewModel.PlayerXColor" PlayerOColor="@ViewModel.PlayerOColor" TraditionalStones="@ViewModel.Graphics.TraditionalStones" />
             <GameBoard Engine="ViewModel.Engine"
                        OnHumanMove="ViewModel.HandleHumanMoveAsync"
@@ -98,7 +105,7 @@ else
                        ForkCells="@ViewModel.ForkCells"
                        BlockCells="@ViewModel.BlockCells"
                        DrawCells="@ViewModel.DrawCells"
-                       Spotlight="ViewModel.TutorialSpotlight"
+                       Spotlight="ViewModel.TutorialSpotlight ?? ViewModel.PuzzleSpotlight"
                        ShowResetAnim="@ViewModel.ShowResetAnim"
                        AiMoveEvaluations="ViewModel.ShowAiVisualization && !ViewModel.IsReplaying ? ViewModel.AiMoveEvaluations : null"
                        VisualizationMode="ViewModel.VisualizationMode"
@@ -141,10 +148,17 @@ else
                     <button class="btn btn-link" @onclick="ViewModel.ClearHint">Clear</button>
                 </div>
             }
-            @if (ViewModel.HasTutorial && ViewModel.Tutorial is null)
+            @if (ViewModel.Tutorial is null && ViewModel.Puzzle is null && (ViewModel.HasTutorial || ViewModel.HasPuzzles))
             {
                 <div class="learn-row">
-                    <button class="btn btn-sm btn-ghost learn-button" @onclick="ViewModel.StartTutorialAsync" title="A short guided game against the computer">🎓 Learn to play @GameCatalog.DisplayName(ViewModel.SelectedGame)</button>
+                    @if (ViewModel.HasTutorial)
+                    {
+                        <button class="btn btn-sm btn-ghost learn-button" @onclick="ViewModel.StartTutorialAsync" title="A short guided game against the computer">🎓 Learn to play @GameCatalog.DisplayName(ViewModel.SelectedGame)</button>
+                    }
+                    @if (ViewModel.HasPuzzles)
+                    {
+                        <button class="btn btn-sm btn-ghost puzzles-button" @onclick="ViewModel.StartPuzzlesAsync" title="Set positions to solve against the computer">🧩 Puzzles</button>
+                    }
                 </div>
             }
             <GameControls Mode="ViewModel.Mode"
@@ -212,6 +226,7 @@ else
     private bool ShowResultCard => ViewModel.Engine.Result != GameResult.InProgress
                                    && !ViewModel.IsReplaying
                                    && ViewModel.Tutorial is null
+                                   && ViewModel.Puzzle is null
                                    && _dismissedResult != ResultKey;
 
     private void DismissResult() => _dismissedResult = ResultKey;

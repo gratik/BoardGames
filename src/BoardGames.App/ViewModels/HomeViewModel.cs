@@ -4,6 +4,7 @@ using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
 using BoardGames.App.Core.Services.Interfaces;
 using BoardGames.App.Core.Tutorials;
+using BoardGames.App.Core.Puzzles;
 using System.Text.Json;
 
 namespace BoardGames.App.ViewModels;
@@ -151,6 +152,7 @@ public sealed class HomeViewModel : IDisposable
     public void OpenLobby()
     {
         EndTutorial();
+        EndPuzzle();
         ShowLobby = true;
         NotifyStateChanged();
     }
@@ -172,6 +174,8 @@ public sealed class HomeViewModel : IDisposable
         {
             ExitReplay();
             ComputeSpecialHighlights();
+            if (Puzzle is { Status: PuzzleStatus.Playing } puzzle && puzzle.Update(_engine) == PuzzleStatus.Solved)
+                await MarkPuzzleSolvedAsync(puzzle.Puzzle);
             await SaveGameStateAsync();
 
             if (ShowAiVisualization && _engine.Result == GameResult.InProgress)
@@ -219,7 +223,7 @@ public sealed class HomeViewModel : IDisposable
                     ScheduleCvcRestart(dramaticHold);
                 }
             }
-            else if (Mode == GameMode.PvC && IsAiTurn && (Tutorial is null || Tutorial.IsFreePlay)) // lessons drive the opponent until free play
+            else if (Mode == GameMode.PvC && IsAiTurn && (Tutorial is null || Tutorial.IsFreePlay) && Puzzle is not { Status: not PuzzleStatus.Playing }) // lessons drive the opponent until free play
             {
                 _cvcScheduler.Schedule(400, TriggerAiMoveWithIndicatorAsync);
             }
@@ -261,7 +265,8 @@ public sealed class HomeViewModel : IDisposable
             return;
         }
 
-        if (!_startingTutorial) Tutorial = null;
+        if (!_startingTutorial) EndTutorial();
+        EndPuzzle();
         ShowResetAnim = true;
         NotifyStateChanged();
         await Task.Delay(350);
@@ -458,7 +463,7 @@ public sealed class HomeViewModel : IDisposable
 
     public async Task HandleUndoMoveAsync()
     {
-        if (!_engine.CanUndo || IsOnline || Tutorial is not null) return;
+        if (!_engine.CanUndo || IsOnline || Tutorial is not null || Puzzle is not null) return;
         IsAiThinking = false;
         _cvcScheduler.Cancel();
         await _engine.UndoMove();
@@ -486,6 +491,8 @@ public sealed class HomeViewModel : IDisposable
     public async Task HandleModeChangedAsync(GameMode mode)
     {
         if (mode != GameMode.Online) LeaveRoom();
+        EndTutorial();
+        EndPuzzle();
         Mode = mode;
         if (mode == GameMode.Online)
         {
@@ -532,6 +539,8 @@ public sealed class HomeViewModel : IDisposable
     /// <summary>Choose which side the human plays against the computer, then start a new game.</summary>
     public async Task HandleHumanSideChangedAsync(Player side)
     {
+        EndTutorial();
+        EndPuzzle();
         HumanSide = side == Player.O ? Player.O : Player.X;
         AssignAiNamesIfNeeded();
         await StartNewGameAsync();
@@ -540,6 +549,7 @@ public sealed class HomeViewModel : IDisposable
     public async Task HandleGameTypeChangedAsync(GameType type)
     {
         EndTutorial();
+        EndPuzzle();
         ShowLobby = false;
         var game = GameCatalog.Get(type);
         SelectedGame = type;
@@ -597,6 +607,8 @@ public sealed class HomeViewModel : IDisposable
 
     public async Task HandleDifficultyChangedAsync(Difficulty difficulty)
     {
+        EndTutorial();
+        EndPuzzle();
         Difficulty = difficulty;
         await StartNewGameAsync();
     }
@@ -678,7 +690,7 @@ public sealed class HomeViewModel : IDisposable
     public Player ViewerSide => IsOnline ? (Seat == Player.None ? Player.X : Seat) : HumanSide;
 
     /// <summary>True when this browser may not move right now (replaying, or not your online turn).</summary>
-    public bool InputLocked => IsReplaying || TutorialBusy
+    public bool InputLocked => IsReplaying || TutorialBusy || Puzzle is { Status: not PuzzleStatus.Playing }
         || (IsOnline && (Room is null || !Room.IsFull || _engine.CurrentPlayer != Seat));
 
     /// <summary>Creates a room for the selected game and seats this player as X.</summary>
@@ -797,6 +809,7 @@ public sealed class HomeViewModel : IDisposable
     public async Task StartTutorialAsync()
     {
         if (TutorialCatalog.For(SelectedGame) is not { } lesson || IsOnline) return;
+        EndPuzzle();
         _beforeTutorial ??= (Mode, HumanSide);
         ShowLobby = false;
         Mode = GameMode.PvC;
@@ -870,6 +883,123 @@ public sealed class HomeViewModel : IDisposable
             TutorialBusy = false;
             NotifyStateChanged();
         }
+    }
+
+    // ── Puzzles ─────────────────────────────────────────────────────
+
+    private const string SolvedPuzzlesKey = "bg_puzzles_solved";
+    private (GameMode Mode, Player Side, Difficulty Difficulty)? _beforePuzzle;
+    private HashSet<string>? _solvedPuzzles;
+
+    /// <summary>The puzzle being attempted, if any (against the Hard computer).</summary>
+    public PuzzleSession? Puzzle { get; private set; }
+
+    /// <summary>Whether the selected game has puzzles.</summary>
+    public bool HasPuzzles => !IsOnline && PuzzleCatalog.For(SelectedGame).Count > 0;
+
+    /// <summary>Ids of puzzles solved in this browser.</summary>
+    public IReadOnlySet<string> SolvedPuzzles => _solvedPuzzles ?? [];
+
+    /// <summary>Cells the hint or solution points at.</summary>
+    public IReadOnlyList<int>? PuzzleSpotlight => Puzzle is { } p && !IsReplaying ? p.Spotlight : null;
+
+    /// <summary>Opens the first unsolved puzzle of the selected game (the first one if all are solved).</summary>
+    public async Task StartPuzzlesAsync()
+    {
+        await LoadSolvedPuzzlesAsync();
+        var set = PuzzleCatalog.For(SelectedGame);
+        int first = set.ToList().FindIndex(p => !SolvedPuzzles.Contains(p.Id));
+        await StartPuzzleAsync(Math.Max(0, first));
+    }
+
+    /// <summary>Sets up puzzle <paramref name="index"/> of the selected game's set.</summary>
+    public async Task StartPuzzleAsync(int index)
+    {
+        var set = PuzzleCatalog.For(SelectedGame);
+        if (IsOnline || index < 0 || index >= set.Count) return;
+        await LoadSolvedPuzzlesAsync();
+        EndTutorial();
+        var puzzle = set[index];
+        _beforePuzzle ??= (Mode, HumanSide, Difficulty);
+        ShowLobby = false;
+        Mode = GameMode.PvC;
+        Difficulty = Difficulty.Hard;
+        HumanSide = puzzle.Learner;
+        _engine.HumanSide = puzzle.Learner;
+
+        _cvcScheduler.Cancel();
+        _cameraOverlay.Cancel();
+        _resultPersisted = false;
+        HintIndex = null;
+        SelectedSourceIndex = null;
+        PendingPromotion = null;
+        ValidDestinations = null;
+        HintExplanation = null;
+        AiMoveEvaluations = null;
+        ForkCells = null;
+        BlockCells = null;
+        DrawCells = null;
+
+        Puzzle = new PuzzleSession(set, index);
+        await _engine.RestoreGame(puzzle.Game, Mode, Difficulty, BoardConfig, puzzle.SetupHistory);
+        NotifyStateChanged();
+    }
+
+    public Task RetryPuzzleAsync() => Puzzle is { } p ? StartPuzzleAsync(p.Index) : Task.CompletedTask;
+
+    public Task NextPuzzleAsync() => Puzzle is { HasNext: true } p ? StartPuzzleAsync(p.Index + 1) : Task.CompletedTask;
+
+    public void ShowPuzzleHint()
+    {
+        Puzzle?.ShowHint();
+        NotifyStateChanged();
+    }
+
+    public void ShowPuzzleSolution()
+    {
+        Puzzle?.ShowSolution();
+        NotifyStateChanged();
+    }
+
+    /// <summary>Leaves the puzzles, puts the previous mode back and starts a normal game.</summary>
+    public async Task ExitPuzzleAsync()
+    {
+        if (Puzzle is null) return;
+        await StartNewGameAsync(); // ends the puzzle first
+    }
+
+    private void EndPuzzle()
+    {
+        if (Puzzle is null) return;
+        Puzzle = null;
+        if (_beforePuzzle is { } before)
+        {
+            Mode = before.Mode;
+            HumanSide = before.Side;
+            Difficulty = before.Difficulty;
+            _engine.HumanSide = HumanSide;
+        }
+        _beforePuzzle = null;
+    }
+
+    private async Task LoadSolvedPuzzlesAsync()
+    {
+        if (_solvedPuzzles is not null) return;
+        _solvedPuzzles = [];
+        try
+        {
+            var json = await _js.InvokeAsync<string?>("localStorage.getItem", SolvedPuzzlesKey);
+            if (!string.IsNullOrEmpty(json)) _solvedPuzzles = JsonSerializer.Deserialize<HashSet<string>>(json) ?? [];
+        }
+        catch (Exception ex) when (ex is JSException or JsonException or InvalidOperationException) { }
+    }
+
+    private async Task MarkPuzzleSolvedAsync(Puzzle puzzle)
+    {
+        _solvedPuzzles ??= [];
+        if (!_solvedPuzzles.Add(puzzle.Id)) return;
+        try { await _js.InvokeVoidAsync("localStorage.setItem", SolvedPuzzlesKey, JsonSerializer.Serialize(_solvedPuzzles)); }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException) { }
     }
 
     // ── Replay ──────────────────────────────────────────────────────
@@ -1119,7 +1249,7 @@ public sealed class HomeViewModel : IDisposable
     {
         if (_resultPersisted) return;
         _resultPersisted = true;
-        if (Tutorial is not null) return; // practice games don't count
+        if (Tutorial is not null || Puzzle is not null) return; // practice games don't count
         // PvC stats are from the human's point of view; PvP/CvC keep X as the reference side.
         var reference = Mode == GameMode.PvC ? HumanSide : Mode == GameMode.Online ? Seat : Player.X;
         var referenceWins = reference == Player.X ? GameResult.XWins : GameResult.OWins;

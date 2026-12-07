@@ -75,7 +75,7 @@
         </div>
         <div class="header-actions">
             <button class="btn btn-sm btn-primary" @onclick="ViewModel.StartNewGameAsync">New Game</button>
-            <button class="btn btn-sm btn-outline" @onclick="ViewModel.HandleUndoMoveAsync" disabled="@(!ViewModel.Engine.CanUndo || ViewModel.IsOnline || ViewModel.Tutorial is not null)" title="Undo move">Undo</button>
+            <button class="btn btn-sm btn-outline" @onclick="ViewModel.HandleUndoMoveAsync" disabled="@(!ViewModel.Engine.CanUndo || ViewModel.IsOnline || ViewModel.Tutorial is not null || ViewModel.Puzzle is not null)" title="Undo move">Undo</button>
             <div class="header-separator"></div>
             <ThemeToggle />
             <input type="color" class="accent-picker" title="Accent color" value="@_accent" @onchange="OnAccentChanged" />
