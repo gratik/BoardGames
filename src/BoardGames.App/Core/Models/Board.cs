@@ -26,14 +26,16 @@ public sealed class Board
         Depth = configuration.Depth;
         WinLength = configuration.WinLength;
         Players = configuration.Players;
+        Variant = configuration.Variant;
         _cells = new Player[configuration.CellCount];
         _pieces = new PieceType[configuration.CellCount];
         _counts = new int[configuration.CellCount];
     }
 
-    private Board(Player[] cells, PieceType[] pieces, int[] counts, int size, int depth, int winLength, int players)
+    private Board(Player[] cells, PieceType[] pieces, int[] counts, int size, int depth, int winLength, int players, int variant)
     {
         Players = players;
+        Variant = variant;
         Size = size;
         Depth = depth;
         WinLength = winLength;
@@ -54,11 +56,14 @@ public sealed class Board
     /// <summary>How many players take part; turns go X, O, P3… in order.</summary>
     public int Players { get; }
 
+    /// <summary>The rules variant being played (see <see cref="BoardConfiguration.Variant"/>).</summary>
+    public int Variant { get; }
+
     /// <summary>Gets the total number of cells on the board.</summary>
     public int CellCount => _cells.Length;
 
     /// <summary>Gets the underlying configuration.</summary>
-    public BoardConfiguration Configuration => new(Size, WinLength, Depth) { Players = Players };
+    public BoardConfiguration Configuration => new(Size, WinLength, Depth) { Players = Players, Variant = Variant };
 
     /// <summary>Gets the <see cref="Player"/> occupying the cell at <paramref name="index"/>.</summary>
     public Player this[int index] => _cells[index];
@@ -114,7 +119,7 @@ public sealed class Board
     }
 
     /// <summary>Creates a deep copy of this board.</summary>
-    public Board Clone() => new(_cells, _pieces, _counts, Size, Depth, WinLength, Players);
+    public Board Clone() => new(_cells, _pieces, _counts, Size, Depth, WinLength, Players, Variant);
 
     /// <summary>Exposes a read-only view of all cells.</summary>
     public IReadOnlyList<Player> Cells => Array.AsReadOnly(_cells);

@@ -193,9 +193,13 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - `IGameEngine.HumanSide` (picked in the header in PvC) decides who the computer plays. Undo in PvC rewinds until it is the human's turn again
 - PvC stats are recorded from the human's point of view
 
-### Draughts / complex movement
+### Draughts / Checkers (`DraughtsRules`, `DraughtsVariant`)
 
-- Undo replays history without capture metadata — multi-jump sequences may not restore correctly
+- Five rule sets chosen by `board.Variant`: English / American (0), International 10×10 (1), Brazilian (2), Russian (3), Pool checkers (4). `DraughtsVariant` holds each one's flags (men capture backwards, flying kings, most captures, crowned mid-capture, crowning ends the move)
+- A capture is played one jump per move. While a piece is mid-capture, cell 0 (a light square) holds its cell + 1 and only that piece may move, so the engine keeps the turn with the jumper; `CheckResult` is always in progress until the sequence ends
+- Jumped pieces stay on the board with count 1 until the sequence ends (they block and can't be jumped twice), then are lifted together
+- Cell 2 counts king moves in a row without a capture; 50 (25 each) is a draw
+- The computer (`IAiMoveProvider`) searches whole turns, so a capture sequence counts as one ply (the generic minimax assumes turns alternate)
 
 ---
 

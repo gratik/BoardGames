@@ -95,6 +95,7 @@ public sealed partial class HomeViewModel
         room.Reacted += OnReacted;
         SelectedGame = room.Engine.GameType;
         BoardSize = room.Engine.CurrentConfiguration.Size;
+        Variant = room.Engine.CurrentConfiguration.Variant;
         _resultPersisted = room.Engine.Result != GameResult.InProgress;
         HintIndex = null;
         SelectedSourceIndex = null;

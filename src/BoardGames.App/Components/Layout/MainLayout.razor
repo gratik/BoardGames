@@ -38,6 +38,15 @@
                         }
                     </select>
                 }
+                @if (ViewModel.IsVariantSupported)
+                {
+                    <select class="select-sm variant-select" value="@ViewModel.Variant" @onchange="HandleVariantChange" title="Rules">
+                        @for (int i = 0; i < ViewModel.Variants.Count; i++)
+                        {
+                            <option value="@i">@ViewModel.Variants[i].Name</option>
+                        }
+                    </select>
+                }
                 @if (ViewModel.Mode == GameMode.PvC)
                 {
                     <select class="select-sm side-select" value="@ViewModel.HumanSide" @onchange="HandleHumanSideChange" title="Which side you play">
@@ -141,6 +150,12 @@
     {
         if (int.TryParse(e.Value?.ToString(), out var players))
             await ViewModel.HandlePlayerCountChangedAsync(players);
+    }
+
+    private async Task HandleVariantChange(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var variant))
+            await ViewModel.HandleVariantChangedAsync(variant);
     }
 
     private async Task HandleDifficultyChange(ChangeEventArgs e)

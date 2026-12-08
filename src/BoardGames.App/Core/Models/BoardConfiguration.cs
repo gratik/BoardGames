@@ -16,6 +16,9 @@ public sealed record BoardConfiguration
     /// <summary>How many players take part (2 for most games; up to 6 where the game allows it).</summary>
     public int Players { get; init; } = 2;
 
+    /// <summary>Which rules variant is played, for games that offer a choice (0 = the standard rules).</summary>
+    public int Variant { get; init; }
+
     public int CellCount => Size * Size * Depth;
 
     public BoardConfiguration(int size, int winLength, int depth = 1)

@@ -68,6 +68,7 @@ notations.Add(MoveNotation.Describe(_currentRules, before, board, from, to, move
 | Game | Examples |
 |------|----------|
 | Default (grid games) | `c3` (placement), `×c3` (removing a piece), `a3–a4` (move), `a3×c5` (move that captured) — columns a, b, c… left to right, rows numbered from the bottom |
+| Draughts / Checkers | `c3–d4`, `c3×e5` (one jump of a capture), `b6×d8, crowned` |
 | Chess | `e4`, `Nbd2`, `exd5`, `dxe6 e.p.`, `O-O`, `e8=Q`, `Qh5+`, `Qxf7#` |
 | Go | `D5`, `F5 (×2)` (captures), `Pass` — columns A–J without I |
 | Backgammon | `Rolled 3-1`, `13/8`, `bar/22`, `6/off`, `*` for a hit — points numbered from the mover's side |

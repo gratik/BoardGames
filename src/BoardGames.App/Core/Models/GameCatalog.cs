@@ -22,6 +22,7 @@ namespace BoardGames.App.Core.Models;
 /// <param name="Tagline">One line saying what the game is about.</param>
 /// <param name="ShowsCaptures">Pieces only ever leave the board by capture, so the status bar shows what each side has taken.</param>
 /// <param name="PlayerCounts">How many players the game can be played by; null means two only.</param>
+/// <param name="Variants">Rules the player can choose between (the first is the default); null means one set of rules.</param>
 public sealed record GameDescriptor(
     GameType Type,
     string Name,
@@ -35,11 +36,21 @@ public sealed record GameDescriptor(
     string Icon = "🎲",
     string Tagline = "",
     bool ShowsCaptures = false,
-    IReadOnlyList<int>? PlayerCounts = null)
+    IReadOnlyList<int>? PlayerCounts = null,
+    IReadOnlyList<GameVariant>? Variants = null)
 {
     /// <summary>The player counts on offer (just 2 for most games).</summary>
     public IReadOnlyList<int> SupportedPlayerCounts => PlayerCounts ?? [2];
+
+    /// <summary>The board size for rules variant <paramref name="variant"/>.</summary>
+    public int BoardSizeFor(int variant) =>
+        Variants is { } v && variant >= 0 && variant < v.Count ? v[variant].BoardSize : BoardSize;
 }
+
+/// <summary>One set of rules for a game that offers several (Draughts: English, International…).</summary>
+/// <param name="Name">What the rules choice calls it.</param>
+/// <param name="BoardSize">The board it is played on.</param>
+public sealed record GameVariant(string Name, int BoardSize);
 
 /// <summary>
 /// The game registry: one entry per game, in menu order. The header's game list, the help
@@ -51,8 +62,9 @@ public static class GameCatalog
     [
         new(GameType.TicTacToe, "Tic-Tac-Toe", typeof(TicTacToeRules), 3, Adjustable: true,
             Icon: "⭕", Tagline: "Three in a row, on flat or stacked 3D boards"),
-        new(GameType.Draughts, "Draughts", typeof(DraughtsRules), 8,
-            Icon: "⛀", Tagline: "Jump and crown your way across the board", ShowsCaptures: true),
+        new(GameType.Draughts, "Draughts / Checkers", typeof(DraughtsRules), 8,
+            Icon: "⛀", Tagline: "Jump and crown your way across the board: English, International, Brazilian, Russian or Pool rules", ShowsCaptures: true,
+            Variants: DraughtsVariant.All.Select(v => new GameVariant(v.Name, v.Size)).ToList()),
         new(GameType.TakeTheBrain, "Take the Brain", typeof(TakeTheBrainRules), 8,
             Icon: "🧠", Tagline: "Capture the opponent's Brain", ShowsCaptures: true),
         new(GameType.ConnectFour, "Connect Four", typeof(ConnectFourRules), 7, WinLength: 4,

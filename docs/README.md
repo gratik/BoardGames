@@ -35,7 +35,7 @@ dotnet test tests/BoardGames.Tests
 | Game | Rules class | Move style | Default board |
 |------|-------------|------------|---------------|
 | Tic-Tac-Toe | `TicTacToeRules` | Placement | 3×3 (3D optional) |
-| Draughts | `DraughtsRules` | Movement | 8×8 |
+| Draughts / Checkers | `DraughtsRules` (rule sets in `DraughtsVariant`) | Movement; a capture is played jump by jump; English, International, Brazilian, Russian or Pool rules | 8×8 (10×10 for International) |
 | Take the Brain | `TakeTheBrainRules` | Movement | 7×8 (the printed board, in an 8×8 grid) |
 | Connect Four | `ConnectFourRules` | Placement | 7×7 |
 | Othello | `OthelloRules` | Placement | 8×8 |

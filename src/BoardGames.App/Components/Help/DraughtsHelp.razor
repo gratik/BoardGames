@@ -1,7 +1,7 @@
 @* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
 <section>
-    <h4>Draughts (Checkers)</h4>
-    <p>A movement-based strategy game played on an 8×8 board.</p>
+    <h4>Draughts / Checkers</h4>
+    <p>A movement-based strategy game on the dark squares of a chequered board. Pick the rules from the <strong>Rules</strong> list beside the mode: English draughts (American checkers) is the default.</p>
 
     <h5>Objective</h5>
     <p>Capture all of your opponent's pieces or leave them with no valid moves.</p>
@@ -30,6 +30,17 @@
         <li>Capture an opponent's piece by jumping over it to an adjacent empty square.</li>
         <li>Captured pieces are removed from the board.</li>
         <li><strong>Mandatory Jumps:</strong> If a capture is available, it must be taken.</li>
-        <li>Multiple jumps in a single turn are possible if the landing square allows for another capture.</li>
+        <li>After a jump, the same piece must jump again if it can: click each landing square in turn. The turn passes when the capture is over.</li>
+        <li>Jumped pieces are lifted when the capture ends; until then they can't be jumped twice.</li>
+        <li>A game where only kings move for 25 moves each without a capture is a draw.</li>
+    </ul>
+
+    <h5>Rules</h5>
+    <ul>
+        <li><strong>English / American:</strong> 8×8, 12 men each. Men move and capture forwards only; kings move one square in any diagonal direction. Reaching the far row ends the move.</li>
+        <li><strong>International:</strong> 10×10, 20 men each. Men capture backwards as well as forwards; kings <em>fly</em> (move and capture any distance along a diagonal, landing on any free square beyond). You must take the most pieces you can. A man only becomes a king if its move ends on the far row.</li>
+        <li><strong>Brazilian:</strong> the International rules on an 8×8 board.</li>
+        <li><strong>Russian:</strong> 8×8 with flying kings and men capturing backwards, but you may choose any capture. A man reaching the far row mid-capture is crowned at once and carries on capturing as a king.</li>
+        <li><strong>Pool checkers:</strong> 8×8 with flying kings and men capturing backwards; any capture may be chosen, and a man is only crowned if it ends its move on the far row.</li>
     </ul>
 </section>

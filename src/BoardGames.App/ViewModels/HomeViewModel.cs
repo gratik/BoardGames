@@ -89,6 +89,11 @@ public sealed partial class HomeViewModel : IDisposable
     /// <summary>How many players take part (more than two only where the game allows it, and never online).</summary>
     public int PlayerCount { get; private set; } = 2;
 
+    /// <summary>The chosen rules variant, for games that offer several (<see cref="GameDescriptor.Variants"/>).</summary>
+    public int Variant { get; private set; }
+    public IReadOnlyList<GameVariant> Variants => GameCatalog.Get(SelectedGame).Variants ?? [];
+    public bool IsVariantSupported => Variants.Count > 1 && !IsOnline;
+
     /// <summary>The player counts the current game offers; the header shows a picker when there is a choice.</summary>
     public IReadOnlyList<int> PlayerCounts => GameCatalog.Get(SelectedGame).SupportedPlayerCounts;
     public bool IsPlayerCountSupported => PlayerCounts.Count > 1 && Mode != GameMode.Online;
@@ -155,9 +160,11 @@ public sealed partial class HomeViewModel : IDisposable
         get
         {
             var game = GameCatalog.Get(SelectedGame);
-            int winLength = game.WinLength ?? BoardSize;
-            int depth = game.Depth > 1 ? game.Depth : Is3D ? BoardSize : 1;
-            return new BoardConfiguration(BoardSize, winLength, depth) { Players = Mode == GameMode.Online ? 2 : PlayerCount };
+            int variant = Tutorial is null ? Variant : 0; // lessons use the standard rules
+            int size = game.Variants is null ? BoardSize : game.BoardSizeFor(variant);
+            int winLength = game.WinLength ?? size;
+            int depth = game.Depth > 1 ? game.Depth : Is3D ? size : 1;
+            return new BoardConfiguration(size, winLength, depth) { Players = Mode == GameMode.Online ? 2 : PlayerCount, Variant = variant };
         }
     }
     private bool _resultPersisted;
@@ -179,7 +186,7 @@ public sealed partial class HomeViewModel : IDisposable
         "ARGO", "SYREN", "OBERON", "KIRA", "DRACO"
     ];
 
-    private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X, int Players = 2);
+    private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X, int Players = 2, int Variant = 0);
 
     public async Task InitializeAsync()
     {
@@ -644,6 +651,17 @@ public sealed partial class HomeViewModel : IDisposable
         await StartNewGameAsync();
     }
 
+    /// <summary>Choose a game's rules variant, then start a new game.</summary>
+    public async Task HandleVariantChangedAsync(int variant)
+    {
+        if (variant == Variant || variant < 0 || variant >= Variants.Count) return;
+        EndTutorial();
+        EndPuzzle();
+        Variant = variant;
+        BoardSize = GameCatalog.Get(SelectedGame).BoardSizeFor(variant);
+        await StartNewGameAsync();
+    }
+
     public async Task HandleGameTypeChangedAsync(GameType type)
     {
         EndTutorial();
@@ -651,6 +669,7 @@ public sealed partial class HomeViewModel : IDisposable
         ShowLobby = false;
         var game = GameCatalog.Get(type);
         SelectedGame = type;
+        Variant = 0;
         BoardSize = game.BoardSize;
         if (!game.Adjustable) Is3D = false;
         if (!game.SupportedPlayerCounts.Contains(PlayerCount))
@@ -894,7 +913,8 @@ public sealed partial class HomeViewModel : IDisposable
                 PerspectiveRotationZ,
                 PerspectiveSpacing,
                 HumanSide,
-                _engine.CurrentConfiguration.Players);
+                _engine.CurrentConfiguration.Players,
+                _engine.CurrentConfiguration.Variant);
 
             var json = JsonSerializer.Serialize(state);
             await _js.InvokeVoidAsync("localStorage.setItem", "ttt_game_state", json);
@@ -919,6 +939,7 @@ public sealed partial class HomeViewModel : IDisposable
             Mode = state.Mode;
             Difficulty = state.Difficulty;
             BoardSize = state.Size;
+            Variant = game.Variants is { } variants && state.Variant >= 0 && state.Variant < variants.Count ? state.Variant : 0;
             Is3D = state.Depth > 1;
             IsPerspective = state.IsPerspective;
             PerspectiveRotationX = state.RotX;
@@ -929,7 +950,7 @@ public sealed partial class HomeViewModel : IDisposable
             _engine.HumanSide = HumanSide;
             AssignAiNamesIfNeeded();
 
-            var config = new BoardConfiguration(state.Size, state.WinLength, state.Depth) { Players = PlayerCount };
+            var config = new BoardConfiguration(state.Size, state.WinLength, state.Depth) { Players = PlayerCount, Variant = Variant };
             await _engine.RestoreGame(SelectedGame, Mode, Difficulty, config, state.History);
         }
         catch { }
