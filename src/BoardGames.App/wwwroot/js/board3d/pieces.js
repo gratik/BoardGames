@@ -86,6 +86,7 @@ export class PieceFactory {
             case 'ChineseCheckers': return this.marble(owner);
             case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
             case 'SnakesAndLadders': return this.raceTokens(variant);
+            case 'Ludo': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.ludoTokens(variant) : null;
             case 'DotsAndBoxes': return piece === 'Pawn' ? this.claimedBox(owner) : this.pencilLine(owner, variant);
             default: return this.fallback(owner);
         }
@@ -690,6 +691,26 @@ export class PieceFactory {
                 const r = players.length > 3 ? 0.26 : 0.2;
                 token.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
                 token.scaling.setAll(players.length > 3 ? 0.72 : 0.85);
+            }
+        });
+        return root;
+    }
+
+    /** Every token on a Ludo square: the count holds one base-5 digit per player. */
+    ludoTokens(variant) {
+        const owners = [];
+        for (let p = 1, code = parseInt(variant, 10) || 0; p <= 4; p++, code = Math.floor(code / 5))
+            for (let n = code % 5; n > 0; n--) owners.push(p);
+        if (!owners.length) return null;
+        const root = this.root(`ludo-${variant}`);
+        owners.forEach((p, k) => {
+            const token = this.racePawn(p);
+            token.parent = root;
+            if (owners.length > 1) {
+                const a = (k / owners.length) * Math.PI * 2 + Math.PI / 4;
+                const r = owners.length > 3 ? 0.27 : 0.2;
+                token.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+                token.scaling.setAll(owners.length > 3 ? 0.66 : 0.82);
             }
         });
         return root;

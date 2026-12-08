@@ -182,6 +182,13 @@ window.tttSound = (function () {
             land: clack(2000), capture: () => { clack(1800, 0.5)(); noise(0.1, { freq: 600, q: 1, gain: 0.2, delay: 0.05 }); },
             dice: () => { rattle(6, 2500)(); noise(0.05, { freq: 1500, q: 2, gain: 0.35, delay: 0.32 }); noise(0.05, { freq: 1700, q: 2, gain: 0.3, delay: 0.38 }); },
         },
+        Ludo: {
+            voice: 'piano', tune: 'major', root: 67, beat: 0.11,
+            land: () => { noise(0.04, { freq: 2000, q: 3, gain: 0.4 }); tone(380, 0.05, { type: 'triangle', gain: 0.1 }); },
+            // Sent back to the yard: a cartoon "boing" down.
+            capture: () => { tone(700, 0.35, { type: 'triangle', gain: 0.14, toFreq: 160 }); noise(0.06, { freq: 1600, q: 2, gain: 0.3 }); },
+            dice: () => { rattle(5, 2100)(); noise(0.06, { freq: 1300, q: 2, gain: 0.35, delay: 0.28 }); },
+        },
         SnakesAndLadders: {
             voice: 'xylophone', tune: 'major', root: 72, beat: 0.1,
             land: () => { noise(0.04, { freq: 2400, q: 4, gain: 0.35 }); tone(520, 0.05, { type: 'triangle', gain: 0.08 }); },

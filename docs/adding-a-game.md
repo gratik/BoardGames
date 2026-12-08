@@ -142,7 +142,7 @@ Implement these on the rules class only when the game needs them; the engine and
 
 | Interface | Use it for | Example |
 |-----------|-----------|---------|
-| `IAiMoveProvider` | A game-specific computer player instead of the generic strategies | Go, Backgammon, Mancala, Snakes and Ladders |
+| `IAiMoveProvider` | A game-specific computer player instead of the generic strategies | Go, Backgammon, Mancala, Snakes and Ladders, Ludo |
 | `IPhaseDescriber` | A hint under the board telling the human what to do next | Battleship placement, Code Breaker |
 | `IGameActions` | Buttons for moves that aren't board clicks | Pass, Roll dice, Random fleet |
 | `IMoveNotation` | Your own Move History notation | Chess algebraic, Go points |

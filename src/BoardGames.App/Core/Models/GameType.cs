@@ -21,5 +21,6 @@ public enum GameType
     Go,
     ChineseCheckers,
     Backgammon,
-    SnakesAndLadders
+    SnakesAndLadders,
+    Ludo
 }

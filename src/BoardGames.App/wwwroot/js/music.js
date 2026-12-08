@@ -53,6 +53,9 @@ window.bgMusic = (function () {
         fairground: { title: 'Up and Down Again', bpm: 132, steps: 12, key: 65, scale: MAJOR, prog: [I, I, V, V, IV, I, V, I],
             lead: 'accordion', bass: 'tuba', chords: 'stab', chordPat: '...x..x.....', bassPat: 'x.....x.....',
             melody: 'x.xx.xx.x.x.', density: 0.75, drums: { kick: 'x.....x.....', shaker: '..x..x..x..x' } },
+        skiffle: { title: 'Six to Start', bpm: 144, steps: 16, key: 62, scale: MAJOR, prog: [I, vi, ii, V, I, IV, V, I],
+            lead: 'piano', bass: 'upright', chords: 'strum', chordPat: '..x...x...x...x.', bassPat: 'x...x...x...x...',
+            melody: 'x.x.x..xx.x.x...', density: 0.75, drums: { brush: 'x.x.x.x.x.x.x.x.', snare: '....x.......x...' } },
         lounge: { title: 'Black and White', bpm: 78, steps: 16, key: 53, scale: MAJOR, prog: [maj7, m7, dom7, maj7, vi7, m7, dom7, maj7],
             lead: 'piano', bass: 'upright', chords: 'pad', chordPat: 'x...............', bassPat: 'x...x...x...x...',
             melody: 'x..x..x...x..x..', density: 0.5, drums: { brush: 'x.x.x.x.x.x.x.x.' } },
@@ -95,7 +98,7 @@ window.bgMusic = (function () {
         TicTacToe: 'chiptune', Chess: 'baroque', Draughts: 'parlour', TakeTheBrain: 'funk70s', ConnectFour: 'toybox',
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
         Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic',
-        ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground',
+        ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle',
     };
 
     // ── Audio plumbing ──────────────────────────────────────────────────────────────────────

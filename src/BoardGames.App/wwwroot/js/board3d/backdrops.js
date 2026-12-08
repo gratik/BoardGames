@@ -371,6 +371,48 @@ function paintMeadow(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#5aa84c'], [1, '#2f6e2a']]);
 }
 
+function paintFamilyDen(ctx) {
+    const r = rng(61);
+    // Striped wallpaper with a dado rail
+    ctx.fillStyle = '#f3e3c3'; ctx.fillRect(0, 0, PANO_W, HORIZON);
+    for (let x = 0; x < PANO_W; x += 48) { ctx.fillStyle = 'rgba(190, 120, 90, 0.18)'; ctx.fillRect(x, 0, 18, HORIZON); }
+    ctx.fillStyle = '#7a4a2a'; ctx.fillRect(0, HORIZON - 120, PANO_W, 14);
+    ctx.fillStyle = '#b98a5e'; ctx.fillRect(0, HORIZON - 106, PANO_W, 106);
+    // A window onto the garden, with curtains
+    const wx = 820, wy = 90, ww = 420, wh = 250;
+    vgrad(ctx, wy, wy + wh, [[0, '#8fd0f7'], [0.7, '#cdebfb'], [1, '#7cc36a']], wx, ww);
+    for (let i = 0; i < 6; i++) blob(ctx, wx + 40 + r() * (ww - 80), wy + wh - 30 - r() * 40, 40, 30, '#4f9d43');
+    ctx.strokeStyle = '#fdfaf2'; ctx.lineWidth = 14; ctx.strokeRect(wx, wy, ww, wh);
+    ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.moveTo(wx, wy + wh / 2); ctx.lineTo(wx + ww, wy + wh / 2); ctx.stroke();
+    for (const side of [-1, 1]) {
+        ctx.fillStyle = '#c0392b';
+        const cx = side < 0 ? wx - 40 : wx + ww + 40;
+        ctx.beginPath(); ctx.moveTo(cx - 50, wy - 30); ctx.lineTo(cx + 50, wy - 30); ctx.quadraticCurveTo(cx + 10 * side, wy + wh / 2, cx + 40, wy + wh + 30); ctx.lineTo(cx - 40, wy + wh + 30); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+        for (let y = wy - 20; y < wy + wh + 20; y += 26) ctx.fillRect(cx - 30, y, 60, 6);
+    }
+    // Bookshelf, a standard lamp and framed pictures
+    ctx.fillStyle = '#6b4226'; ctx.fillRect(260, 120, 300, HORIZON - 120);
+    for (let s = 0; s < 4; s++) {
+        const y = 140 + s * 90;
+        ctx.fillStyle = '#4a2c18'; ctx.fillRect(270, y + 70, 280, 10);
+        for (let x = 278; x < 540;) {
+            const bw = 14 + r() * 18, bh = 46 + r() * 22;
+            ctx.fillStyle = ['#2e86de', '#e74c3c', '#27ae60', '#f39c12', '#8e44ad', '#16a085'][Math.floor(r() * 6)];
+            ctx.fillRect(x, y + 70 - bh, bw, bh); x += bw + 2;
+        }
+    }
+    ctx.fillStyle = '#3d2b1f'; ctx.fillRect(1500, 150, 8, HORIZON - 150);
+    ctx.fillStyle = '#f6d58a'; ctx.beginPath(); ctx.moveTo(1450, 150); ctx.lineTo(1558, 150); ctx.lineTo(1530, 80); ctx.lineTo(1478, 80); ctx.closePath(); ctx.fill();
+    glowDot(ctx, 1504, 160, 170, 'rgba(255, 220, 140, 0.45)');
+    for (const [x, y, fw, fh, c] of [[1650, 120, 160, 120, '#5b8c5a'], [1860, 150, 110, 140, '#d98e48'], [80, 140, 130, 100, '#4a78b5']]) {
+        ctx.fillStyle = '#8a6a3a'; ctx.fillRect(x - 10, y - 10, fw + 20, fh + 20);
+        ctx.fillStyle = c; ctx.fillRect(x, y, fw, fh);
+        blob(ctx, x + fw / 2, y + fh * 0.7, fw * 0.4, fh * 0.2, 'rgba(255,255,255,0.3)');
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#8f3b2e'], [1, '#4f1d16']]);
+}
+
 function paintTavern(ctx) {
     const r = rng(53);
     // Plastered stone wall with timber framing
@@ -630,6 +672,16 @@ const FLOORS = {
         }
         for (let i = 0; i < 40; i++) blob(ctx, r() * s, r() * s, 3, 3, ['#ffffff', '#ffd93d', '#ff8fab'][i % 3]);
     },
+    rug: (ctx, s) => {
+        // A patterned rug: red ground, a cream border and diamonds.
+        drawNoise(ctx, s, '#9c3b2c', '#5e1c13', 97, 9000, 0.3);
+        ctx.strokeStyle = 'rgba(240, 220, 180, 0.7)'; ctx.lineWidth = 10; ctx.strokeRect(24, 24, s - 48, s - 48);
+        ctx.lineWidth = 4; ctx.strokeRect(44, 44, s - 88, s - 88);
+        ctx.fillStyle = 'rgba(230, 180, 90, 0.45)';
+        for (let y = 128; y < s - 64; y += 128) for (let x = 128; x < s - 64; x += 128) {
+            ctx.beginPath(); ctx.moveTo(x, y - 34); ctx.lineTo(x + 34, y); ctx.lineTo(x, y + 34); ctx.lineTo(x - 34, y); ctx.closePath(); ctx.fill();
+        }
+    },
     wovenMat: (ctx, s) => {
         // Woven straw with dyed bands
         const strip = s / 16;
@@ -683,6 +735,7 @@ const ENVIRONMENTS = {
     Go: { pano: paintZenGarden, floor: 'rakedSand', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#e3ddd0', sun: '#fff6e8', hemi: '#f2f2ee', ground: '#a79f8a', extras: 'petals' },
     ChineseCheckers: { pano: paintLanternCourtyard, floor: 'flagstone', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#2a2a40', sun: '#ffe2c8', hemi: '#d8d6f0', ground: '#2a241f' },
     Backgammon: { pano: paintTerrace, floor: 'flagstone', nearTiles: 1.6, horizon: 0.42, panoX: 200, fog: '#e3edf2', sun: '#fff6e6', hemi: '#eef6fb', ground: '#a68c66' },
+    Ludo: { pano: paintFamilyDen, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 260, fog: '#e9d6b4', sun: '#fff1d6', hemi: '#fff3e0', ground: '#6e2a1f' },
     SnakesAndLadders: { pano: paintMeadow, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 220, fog: '#cfe8f5', sun: '#fffaf0', hemi: '#eef8ff', ground: '#3f8a37', extras: 'petals' },
     Mancala: { pano: paintSavanna, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#c47a45', sun: '#ffd9a8', hemi: '#ffe1c4', ground: '#5a2a18' },
     CodeBreaker: { pano: paintSpyHQ, floor: 'diamondPlate', nearTiles: 3, horizon: 0.38, panoX: 0, fog: '#061016', sun: '#d8fff4', hemi: '#bff5e6', ground: '#08141a', extras: 'data' },

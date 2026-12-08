@@ -37,6 +37,13 @@ public static class CellDescription
                 : SnakesAndLaddersRules.Snakes.TryGetValue(square, out var tail) ? $"Square {square}, snake down to {tail}"
                 : $"Square {square}";
         }
+        if (game == GameType.Ludo && size == LudoBoard.Size && index < size * size)
+        {
+            int r = index / size + 1, c = index % size + 1;
+            return index == LudoRules.DiceCell ? "Centre, the die"
+                : LudoBoard.SafeCells.Contains(index) ? $"Row {r}, column {c}, safe square"
+                : $"Row {r}, column {c}";
+        }
         int layer = index / (size * size), rest = index % (size * size);
         int row = rest / size, col = rest % size;
         var pos = CoordinateGames.Contains(game) ? $"{(char)('a' + col)}{size - row}" : $"Row {row + 1}, column {col + 1}";
@@ -48,6 +55,19 @@ public static class CellDescription
     {
         if (piece == PieceType.Hit) return "hit";
         if (piece == PieceType.Miss) return "miss";
+        if (game == GameType.Ludo && piece == PieceType.Pawn)
+        {
+            // The count holds each player's tokens as one base-5 digit.
+            var parts = new List<string>();
+            for (int i = 1, code = count; i <= 4; i++, code /= 5)
+            {
+                int n = code % 5;
+                if (n == 0) continue;
+                string who = ((Player)i) switch { Player.X => "X", Player.O => "O", var p => $"player {(int)p}" };
+                parts.Add(n == 1 ? $"{who} token" : $"{who} tokens ×{n}");
+            }
+            return parts.Count == 0 ? "empty" : string.Join(" and ", parts);
+        }
         if (game == GameType.SnakesAndLadders)
         {
             // The count is a bitmask of the players on the square.

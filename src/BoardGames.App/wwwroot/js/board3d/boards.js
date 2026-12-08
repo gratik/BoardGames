@@ -112,6 +112,11 @@ function buildFlat(B, scene, mats, state) {
             const ptrs = state.pointers ?? [];
             surface = mats.canvas(`ttb-board-${cols}x${size}-${ptrs.join('.')}`, cols * 160, size * 160,
                 (ctx, w, h) => drawBrainBoard(ctx, w, h, cols, size, ptrs), { gloss: 0.15 });
+        } else if (game === 'Ludo') {
+            slab.material = mats.wood('ludo-frame', '#8a5a2b', '#4f2f12', 227, 0.35);
+            frameTop.material = slab.material;
+            const seatColours = ludoSeatColours(state);
+            surface = mats.canvas(`ludo-${seatColours.join('.')}`, 15 * 96, 15 * 96, (ctx, w) => drawLudoBoard(ctx, w, seatColours), { gloss: 0.25 });
         } else if (game === 'Othello') {
             slab.material = mats.wood('frame-othello', '#3a2416', '#170c05', 53, 0.35);
             frameTop.material = slab.material;
@@ -1220,4 +1225,95 @@ function buildSnakes(B, scene, mats, state) {
     cells.set(SL_START, { pos: new B.Vector3(sx, 0, sz), pick: startPick });
 
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.7 }, markerLift: 0.012 };
+}
+
+// ── Ludo: the cross-shaped board (same geometry as LudoBoard.cs) ───────
+
+export const LUDO = (() => {
+    const S = 15, cell = (r, c) => r * S + c;
+    const rotate = (i, k) => {
+        let r = Math.floor(i / S), c = i % S;
+        for (let n = 0; n < ((k % 4) + 4) % 4; n++) [r, c] = [c, S - 1 - r];
+        return cell(r, c);
+    };
+    const quarter = [];
+    for (let c = 1; c <= 5; c++) quarter.push(cell(6, c));
+    for (let r = 5; r >= 0; r--) quarter.push(cell(r, 6));
+    quarter.push(cell(0, 7), cell(0, 8));
+    const track = [0, 1, 2, 3].flatMap(k => quarter.map(i => rotate(i, k)));
+    const seats = n => n === 2 ? [3, 1] : n === 3 ? [3, 0, 1] : [3, 0, 1, 2];
+    const yard = seat => [cell(2, 2), cell(2, 3), cell(3, 2), cell(3, 3)].map(i => rotate(i, seat));
+    const home = seat => rotate(cell(7, 6), seat);
+    const cellAt = (seat, step) => step <= 50 ? track[(13 * seat + step) % 52] : step < 56 ? rotate(cell(7, step - 50), seat) : home(seat);
+    const stepOf = (seat, i) => {
+        if (yard(seat).includes(i)) return -1;
+        for (let s = 0; s <= 56; s++) if (cellAt(seat, s) === i) return s;
+        return null;
+    };
+    const safe = new Set(track.filter((_, i) => i % 13 === 0 || i % 13 === 8));
+    return { S, rotate, track, seats, yard, home, cellAt, stepOf, safe, dice: 7 * S + 7, roller: 0 };
+})();
+
+/** Each seat's colour (null for an empty seat): player k sits in LUDO.seats(players)[k]. */
+export function ludoSeatColours(state) {
+    const out = [null, null, null, null];
+    const colours = state.colours?.length ? state.colours : [state.xColor, state.oColor];
+    LUDO.seats(state.players ?? 2).forEach((seat, k) => { out[seat] = colours[k] ?? '#888888'; });
+    return out;
+}
+
+function drawStar(ctx, x, y, r, fill) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    for (let k = 0; k < 10; k++) {
+        const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r;
+        ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    ctx.closePath(); ctx.fill();
+}
+
+function drawLudoBoard(ctx, w, seatColours) {
+    const c = w / 15;
+    const tint = (seat, fallback = '#d4d0c8') => seatColours[seat] ?? fallback;
+    ctx.fillStyle = '#fbf7ee'; ctx.fillRect(0, 0, w, w);
+
+    // Yards in the corners: a coloured block, a white panel and four token spots.
+    [[0, 0], [0, 9], [9, 9], [9, 0]].forEach(([r0, c0], seat) => {
+        ctx.fillStyle = tint(seat); ctx.fillRect(c0 * c, r0 * c, 6 * c, 6 * c);
+        ctx.fillStyle = '#fffdf7';
+        ctx.beginPath(); ctx.roundRect((c0 + 0.75) * c, (r0 + 0.75) * c, 4.5 * c, 4.5 * c, c * 0.5); ctx.fill();
+        for (const i of LUDO.yard(seat)) {
+            const x = (i % 15 + 0.5) * c, y = (Math.floor(i / 15) + 0.5) * c;
+            ctx.fillStyle = tint(seat); ctx.globalAlpha = 0.35;
+            ctx.beginPath(); ctx.arc(x, y, c * 0.42, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1; ctx.strokeStyle = tint(seat); ctx.lineWidth = c * 0.06; ctx.stroke();
+        }
+    });
+
+    const square = (i, fill) => {
+        const x = (i % 15) * c, y = Math.floor(i / 15) * c;
+        ctx.fillStyle = fill; ctx.fillRect(x, y, c, c);
+        ctx.strokeStyle = 'rgba(60, 50, 40, 0.45)'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, c - 2, c - 2);
+    };
+    LUDO.track.forEach((i, k) => {
+        const seat = Math.floor(k / 13);
+        square(i, k % 13 === 0 ? tint(seat) : '#ffffff');
+        if (k % 13 === 8) drawStar(ctx, (i % 15 + 0.5) * c, (Math.floor(i / 15) + 0.5) * c, c * 0.34, 'rgba(90, 80, 70, 0.55)');
+        if (k % 13 === 0) { // an arrow into the start square
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            const x = (i % 15 + 0.5) * c, y = (Math.floor(i / 15) + 0.5) * c;
+            ctx.beginPath(); ctx.arc(x, y, c * 0.16, 0, Math.PI * 2); ctx.fill();
+        }
+    });
+    for (let seat = 0; seat < 4; seat++)
+        for (let s = 51; s <= 55; s++) square(LUDO.cellAt(seat, s), tint(seat));
+
+    // The centre: four triangles, one per seat, pointing in.
+    const m = 7.5 * c, lo = 6 * c, hi = 9 * c;
+    [[[lo, lo], [lo, hi]], [[lo, lo], [hi, lo]], [[hi, lo], [hi, hi]], [[lo, hi], [hi, hi]]].forEach(([a, b], seat) => {
+        ctx.fillStyle = tint(seat);
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(m, m); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(60, 50, 40, 0.45)'; ctx.lineWidth = 2; ctx.stroke();
+    });
+    ctx.strokeStyle = 'rgba(60, 50, 40, 0.6)'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, w - 4, w - 4);
 }

@@ -90,6 +90,10 @@ public static class GameCatalog
             FirstSide: "Roll first", SecondSide: "Roll second",
             Icon: "🐍", Tagline: "Climb the ladders, dodge the snakes, for 2 to 6 players",
             PlayerCounts: SnakesAndLaddersRules.PlayerCounts),
+        new(GameType.Ludo, "Ludo", typeof(LudoRules), LudoRules.BoardDimension,
+            FirstSide: "Roll first", SecondSide: "Roll second",
+            Icon: "🎯", Tagline: "Roll a six, race your tokens home, for 2 to 4 players",
+            PlayerCounts: LudoRules.PlayerCounts),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
@@ -123,7 +127,7 @@ public static class GameCatalog
             GameType.Hnefatafl => (first ? "⚔️" : "🛡", false),
             GameType.Hex => ("⬢", true),
             GameType.DotsAndBoxes => ("▦", true),
-            GameType.SnakesAndLadders => ("●", true),
+            GameType.SnakesAndLadders or GameType.Ludo => ("●", true),
             _ => ("●", true), // Connect Four, Othello, Nine Men's Morris, Chinese Checkers
         };
     }

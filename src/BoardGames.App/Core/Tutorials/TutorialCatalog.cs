@@ -172,6 +172,14 @@ public static class TutorialCatalog
             Play("Your turn again: roll."),
             Say("You must land on 100 exactly; a roll that overshoots is lost. The first to reach 100 wins. " + Finish),
         ]),
+        new(GameType.Ludo,
+        [
+            Say("Get your four tokens from your yard (bottom-left) round the board and up your coloured home column to the centre."),
+            Play("Roll the die (press Roll or click the die). A 6 brings a token out onto your start square and earns another roll; then pick a token to move."),
+            Say("Land on another player's token to send it back to their yard. Start squares and star squares are safe: nobody can be sent home from them."),
+            Play("Your turn again: roll, then move."),
+            Say("Tokens need the exact number to get home. The first with all four home wins. " + Finish),
+        ]),
     }.ToDictionary(t => t.Game);
 
     /// <summary>The tutorial for <paramref name="game"/>, if there is one.</summary>

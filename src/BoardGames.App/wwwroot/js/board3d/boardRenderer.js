@@ -7,7 +7,7 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard, backgammonCell, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
+import { buildBoard, backgammonCell, LUDO, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS } from './palette.js';
@@ -411,6 +411,10 @@ class BoardRenderer {
             this.syncRace(state, next);
             return;
         }
+        if (state.game === 'Ludo') {
+            this.syncLudo(state, next);
+            return;
+        }
 
         const prev = this.pieces;
         const removed = [];
@@ -599,10 +603,16 @@ class BoardRenderer {
             segments.push({ pts: path, hop: 0, dur: this.pace * 1.6, sfx: 'capture' });
         }
 
-        const token = this.factory.create('SnakesAndLadders', 'Pawn', player, String(1 << (player - 1)));
-        if (!token) return;
+        this.runToken(this.factory.create('SnakesAndLadders', 'Pawn', player, String(1 << (player - 1))), segments, endCell);
+    }
+
+    /** Moves a stand-in token through hops and slides, hiding the destination's pieces until it arrives. */
+    runToken(token, segments, endCell, delay = 0) {
+        const B = this.B;
+        if (!token || !segments.length) { token?.dispose(); return 0; }
         token.getChildMeshes().forEach(m => { m.isPickable = false; });
         token.position.copyFrom(segments[0].pts[0]);
+        token.setEnabled(delay === 0);
         const target = this.pieces.get(endCell)?.node;
         target?.setEnabled(false);
 
@@ -615,8 +625,9 @@ class BoardRenderer {
             return B.Vector3.Lerp(pts[k], pts[k + 1], f - k);
         };
         this.tweens.add({
-            owner: 'piece', duration: total, easing: ease.linear,
+            owner: 'piece', duration: total, easing: ease.linear, delay,
             update: t => {
+                token.setEnabled(true);
                 const ms = t * total;
                 let k = marks.length - 1;
                 while (k > 0 && marks[k] > ms) k--;
@@ -632,6 +643,61 @@ class BoardRenderer {
             },
             done: () => { token.dispose(); target?.setEnabled(true); this.sfx('land'); },
         });
+        return total;
+    }
+
+    /**
+     * Ludo: changed squares are rebuilt; the token that moved hops along its route, and any token
+     * it knocked off flies back to its yard.
+     */
+    syncLudo(state, next) {
+        const prev = this.pieces;
+        const digits = e => { const d = []; for (let p = 0, c = parseInt(e?.variant, 10) || 0; p < 4; p++, c = Math.floor(c / 5)) d.push(c % 5); return d; };
+        const changed = [];
+        for (const i of new Set([...prev.keys(), ...next.keys()])) if (prev.get(i)?.key !== next.get(i)?.key) changed.push(i);
+        const tokenCells = changed.filter(i => i !== LUDO.dice && i !== LUDO.roller);
+        const before = new Map(tokenCells.map(i => [i, digits(prev.get(i))]));
+        const after = new Map(tokenCells.map(i => [i, digits(next.get(i))]));
+        const rolled = changed.includes(LUDO.dice) && next.get(LUDO.dice);
+
+        for (const i of changed) {
+            prev.get(i)?.node.dispose(false, false);
+            prev.delete(i);
+            const n = next.get(i);
+            if (n) this.spawn(i, n);
+        }
+        if (rolled) this.sfx('dice');
+
+        const seats = LUDO.seats(state.players ?? 2);
+        const flights = [];
+        for (let p = 1; p <= seats.length; p++) {
+            const from = tokenCells.filter(i => after.get(i)[p - 1] < before.get(i)[p - 1]);
+            const to = tokenCells.filter(i => after.get(i)[p - 1] > before.get(i)[p - 1]);
+            for (const a of from) {
+                const b = to.shift();
+                if (b !== undefined) flights.push({ p, a, b, seat: seats[p - 1] });
+            }
+        }
+        const at = (i, y = 0) => this.cellPos(i).add(new this.B.Vector3(0, y, 0));
+        // The mover goes first; tokens it knocked off fly home once it lands.
+        flights.sort((x, y) => (LUDO.stepOf(x.seat, x.b) === -1) - (LUDO.stepOf(y.seat, y.b) === -1));
+        let moverTime = 0;
+        for (const f of flights) {
+            const s0 = LUDO.stepOf(f.seat, f.a), s1 = LUDO.stepOf(f.seat, f.b);
+            const segments = [];
+            if (s1 === -1) { // knocked back to the yard
+                segments.push({ pts: [at(f.a), at(f.b)], hop: 1.4, dur: this.pace * 1.6, sfx: 'capture' });
+            } else if (s0 === -1) { // out onto the start square
+                segments.push({ pts: [at(f.a), at(f.b)], hop: 0.9, dur: this.pace * 0.9 });
+            } else if (s0 !== null && s1 !== null && s1 > s0 && s1 - s0 <= 6) {
+                for (let s = s0; s < s1; s++) segments.push({ pts: [at(LUDO.cellAt(f.seat, s)), at(LUDO.cellAt(f.seat, s + 1))], hop: 0.45, dur: this.pace * 0.3 });
+            } else {
+                segments.push({ pts: [at(f.a), at(f.b)], hop: 0.8, dur: this.pace }); // undo, replays
+            }
+            const knocked = s1 === -1 && s0 !== -1;
+            const took = this.runToken(this.factory.create('Ludo', 'Pawn', f.p, String(5 ** (f.p - 1))), segments, f.b, knocked ? moverTime : 0);
+            if (!knocked) moverTime = Math.max(moverTime, took);
+        }
     }
 
     flyChecker(owner, from, to) {

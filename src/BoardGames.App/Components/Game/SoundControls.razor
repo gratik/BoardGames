@@ -136,7 +136,8 @@
         if (_watchId is { } id)
         {
             try { await JS.InvokeVoidAsync("bgAudio.unwatch", id); }
-            catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException or ObjectDisposedException) { }
+            // The page may already be gone (reload, tab closed): nothing to unwatch then.
+            catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException or ObjectDisposedException) { }
         }
         _self?.Dispose();
     }
