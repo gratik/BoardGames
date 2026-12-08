@@ -10,56 +10,61 @@ public sealed class TakeTheBrainRules : IGameRules
 {
     public GameType Type => GameType.TakeTheBrain;
 
-    private static readonly int[] Pointers = new int[64]
+    // The printed board (REFERENCE/TakeTheBrain/GameBrain.webp) is 8 squares across and 7 down, with
+    // one player starting down each side. Read exactly as printed, row by row from the top; each
+    // value is the square's pointers as bits N=1, NE=2, E=4, SE=8, S=16, SW=32, W=64, NW=128.
+    // The pointing hands are single pointers. The layout looks the same turned half a turn.
+    private static readonly int[,] PrintedPointers =
     {
-        28, 60, 60, 60, 60, 60, 60, 56,
-        30, 62, 62, 62, 62, 62, 62, 120,
-        31, 127, 127, 127, 127, 127, 127, 241,
-        31, 255, 255, 255, 255, 255, 255, 241,
-        31, 255, 255, 255, 255, 255, 255, 241,
-        15, 254, 254, 254, 254, 254, 254, 193,
-        7, 227, 227, 227, 227, 227, 227, 193,
-        7, 71, 71, 71, 71, 71, 71, 193
+        {  4, 68, 84,  68,  56, 84, 68, 80 },
+        { 21, 20, 81,  85,  16, 85, 82, 81 },
+        { 21, 85, 170, 69,  84, 170, 85, 81 },
+        { 21, 21, 17, 255, 255, 17, 81, 81 },
+        { 21, 85, 170, 69,  84, 170, 85, 81 },
+        { 21, 37, 85,   1,  85, 21, 65, 81 },
+        {  5, 68, 69, 131,  68, 69, 68, 64 },
     };
 
-    private static readonly int[] PlayerXNumskullStarts = { 7 * 8 + 2, 7 * 8 + 3, 7 * 8 + 5, 5 * 8 + 3 };
-    private static readonly int[] PlayerONumskullStarts = { 0 * 8 + 2, 0 * 8 + 4, 0 * 8 + 5, 2 * 8 + 4 };
+    /// <summary>Squares across and down in play. The board is stored in an 8×8 grid whose last column is unused.</summary>
+    public const int Columns = 7, Rows = 8;
+
+    // In play the printed board is turned a quarter turn anticlockwise, so its left-hand player (X)
+    // sits at the bottom and its right-hand player (O) at the top, like every other game here.
+    // Printed square (r, c) becomes row 7 − c, column r, and each pointer turns with it (N → W, E → N…).
+    private static readonly int[] Pointers = BuildPointers();
+
+    private static int[] BuildPointers()
+    {
+        var pointers = new int[64];
+        for (int r = 0; r < 7; r++)
+            for (int c = 0; c < 8; c++)
+            {
+                int m = PrintedPointers[r, c];
+                pointers[(7 - c) * 8 + r] = ((m << 6) | (m >> 2)) & 0xFF;
+            }
+        return pointers;
+    }
+
+    // Each side starts on its own edge: the Brain in the middle, two Numskulls either side of it, and
+    // seven Ninnies in the row in front (the circles printed on the board).
+    private static readonly int[] PlayerXNumskullStarts = { 7 * 8 + 1, 7 * 8 + 2, 7 * 8 + 4, 7 * 8 + 5 };
+    private static readonly int[] PlayerONumskullStarts = { 0 * 8 + 1, 0 * 8 + 2, 0 * 8 + 4, 0 * 8 + 5 };
+    private const int PlayerXBrainStart = 7 * 8 + 3, PlayerOBrainStart = 0 * 8 + 3;
+
+    /// <summary>Whether cell <paramref name="index"/> is on the board (column h of the grid is not).</summary>
+    public static bool IsOnBoard(int index) => index >= 0 && index < 64 && index % 8 < Columns;
 
     public void InitializeBoard(Board board)
     {
         if (board.Size != 8) return;
 
-        // Player O (Red) at top
-        board.MakeMove(0 * 8 + 2, Player.O, PieceType.Numskull);
-        board.MakeMove(0 * 8 + 3, Player.O, PieceType.Brain);
-        board.MakeMove(0 * 8 + 4, Player.O, PieceType.Numskull);
-        board.MakeMove(0 * 8 + 5, Player.O, PieceType.Numskull);
-        
-        board.MakeMove(1 * 8 + 1, Player.O, PieceType.Ninny);
-        board.MakeMove(1 * 8 + 2, Player.O, PieceType.Ninny);
-        board.MakeMove(1 * 8 + 3, Player.O, PieceType.Ninny);
-        board.MakeMove(1 * 8 + 4, Player.O, PieceType.Ninny);
-        board.MakeMove(1 * 8 + 5, Player.O, PieceType.Ninny);
-        board.MakeMove(1 * 8 + 6, Player.O, PieceType.Ninny);
-        
-        board.MakeMove(2 * 8 + 3, Player.O, PieceType.Ninny);
-        board.MakeMove(2 * 8 + 4, Player.O, PieceType.Numskull);
+        board.MakeMove(PlayerOBrainStart, Player.O, PieceType.Brain);
+        foreach (var i in PlayerONumskullStarts) board.MakeMove(i, Player.O, PieceType.Numskull);
+        for (int c = 0; c < Columns; c++) board.MakeMove(1 * 8 + c, Player.O, PieceType.Ninny);
 
-        // Player X (Blue) at bottom
-        board.MakeMove(7 * 8 + 2, Player.X, PieceType.Numskull);
-        board.MakeMove(7 * 8 + 4, Player.X, PieceType.Brain);
-        board.MakeMove(7 * 8 + 3, Player.X, PieceType.Numskull);
-        board.MakeMove(7 * 8 + 5, Player.X, PieceType.Numskull);
-        
-        board.MakeMove(6 * 8 + 1, Player.X, PieceType.Ninny);
-        board.MakeMove(6 * 8 + 2, Player.X, PieceType.Ninny);
-        board.MakeMove(6 * 8 + 3, Player.X, PieceType.Ninny);
-        board.MakeMove(6 * 8 + 4, Player.X, PieceType.Ninny);
-        board.MakeMove(6 * 8 + 5, Player.X, PieceType.Ninny);
-        board.MakeMove(6 * 8 + 6, Player.X, PieceType.Ninny);
-        
-        board.MakeMove(5 * 8 + 4, Player.X, PieceType.Ninny);
-        board.MakeMove(5 * 8 + 3, Player.X, PieceType.Numskull);
+        board.MakeMove(PlayerXBrainStart, Player.X, PieceType.Brain);
+        foreach (var i in PlayerXNumskullStarts) board.MakeMove(i, Player.X, PieceType.Numskull);
+        for (int c = 0; c < Columns; c++) board.MakeMove(6 * 8 + c, Player.X, PieceType.Ninny);
     }
 
     public GameResult CheckResult(Board board, Player playerToMove = Player.None)
@@ -158,7 +163,7 @@ public sealed class TakeTheBrainRules : IGameRules
         return dests;
     }
 
-    private bool IsInside(int r, int c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+    private static bool IsInside(int r, int c) => r >= 0 && r < Rows && c >= 0 && c < Columns;
 
     private void AddIfValid(Board board, int r, int c, Player player, List<int> dests)
     {
@@ -176,11 +181,12 @@ public sealed class TakeTheBrainRules : IGameRules
         var piece = board.GetPiece(from);
         board.UndoMove(from);
 
-        // Ninny to Numskull promotion
+        // A Ninny reaching one of the opponent's Numskull starting squares is swapped for one of its
+        // own Numskulls that was captured earlier, so it only happens once a Numskull has been lost.
         if (piece == PieceType.Ninny)
         {
             var targetStarts = player == Player.X ? PlayerONumskullStarts : PlayerXNumskullStarts;
-            if (targetStarts.Contains(to))
+            if (targetStarts.Contains(to) && CountPieces(board, player, PieceType.Numskull) < PlayerXNumskullStarts.Length)
             {
                 piece = PieceType.Numskull;
             }
@@ -229,6 +235,14 @@ public sealed class TakeTheBrainRules : IGameRules
         }
 
         return score;
+    }
+
+    private static int CountPieces(Board board, Player player, PieceType piece)
+    {
+        int n = 0;
+        for (int i = 0; i < board.CellCount; i++)
+            if (board[i] == player && board.GetPiece(i) == piece) n++;
+        return n;
     }
 
     public int[]? GetWinningLine(Board board) => null;

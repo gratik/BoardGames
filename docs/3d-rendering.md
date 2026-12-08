@@ -101,7 +101,9 @@ The pieces are modelled on the original moulded figures in `REFERENCE/TakeTheBra
 - **Numskull:** a pear body with a belt, a flat cap, and arms flung up with fists.
 - **Ninny:** a round body, a big grin and pudding-bowl hair.
 
-They face the camera so both players can see the characters. The board uses the original yellow and orange squares, with blue arrows on orange squares and green arrows on yellow ones.
+They face the camera so both players can see the characters.
+
+The board is the printed card (`drawBrainBoard` in `boards.js`): one canvas with slightly crooked orange and yellow squares on yellow card, edged in red. Each square carries its printed pointers as bold flat arrows with an ink outline, joined in the middle. Straight arrows are blue on orange squares and green on yellow ones; diagonal ones are mustard corner wedges. Starting squares have the labelled circle (pink for the Brain). The board is 7 squares across and 8 deep, so `BoardSceneState.Columns` tells `buildFlat` to leave the grid's last column out.
 
 ## Mancala
 

@@ -67,6 +67,8 @@ Code health:
 
 ## 6. Engine
 
+- [x] **Take the Brain as printed** — the board, pointers and starting squares now follow the original board (`REFERENCE/TakeTheBrain`): 8×7 squares with a player down each side, turned a quarter turn so X starts at the bottom. The Brain moves only where its square's pointers allow, and a Ninny reaching an enemy Numskull start is promoted only once one of your Numskulls has been captured. The 3D board is redrawn as the printed card. Games saved on the old layout stop replaying at the first move that no longer fits.
+
 - [x] **More than two players** — `Player` gains `P3`–`P6`, `BoardConfiguration.Players` sets how many play, and the engine passes the turn round the table (`PlayerTurns`). Chinese Checkers is now for 2, 3, 4 or 6 players. A game for more than two (Ludo, say) only needs `PlayerCounts` in its catalog entry and rules that read `board.Players`. Online play stays two-player.
 
 ## 7. New games (suggested order)

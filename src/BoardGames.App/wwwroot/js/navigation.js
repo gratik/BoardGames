@@ -5,16 +5,18 @@
 //   Ctrl+Home/End to the first and last cell. Enter or Space plays the focused cell (it is a button).
 // - Escape is handled in Blazor (GameBoard → OnCancel) to drop a selected piece.
 window.tttNavigation = {
-    init: function (container, size, depth) {
+    init: function (container, size, depth, cols = size) {
         if (!container) return;
         // Called after every render: refresh dimensions and the tab stop, but attach listeners only once.
+        // cols: columns in play, when the game leaves some of the grid unused (Take the Brain).
         container.dataset.navSize = size;
+        container.dataset.navCols = cols;
         container.dataset.navDepth = depth;
         this.syncTabStop(container);
         if (container.dataset.navBound) return;
         container.dataset.navBound = '1';
         container.addEventListener('keydown', (e) => {
-            this.handleBoardKeyDown(e, container, parseInt(container.dataset.navSize), parseInt(container.dataset.navDepth));
+            this.handleBoardKeyDown(e, container, parseInt(container.dataset.navSize), parseInt(container.dataset.navDepth), parseInt(container.dataset.navCols));
         });
         container.addEventListener('focusin', (e) => {
             const idx = e.target?.getAttribute?.('data-index');
@@ -40,7 +42,7 @@ window.tttNavigation = {
         if (cell) cell.focus();
     },
 
-    handleBoardKeyDown: function (e, container, size, depth) {
+    handleBoardKeyDown: function (e, container, size, depth, cols = size) {
         const active = document.activeElement;
         if (!active || !active.hasAttribute('data-index')) {
             if (e.key.startsWith('Arrow')) {
@@ -62,11 +64,11 @@ window.tttNavigation = {
             case 'ArrowUp': if (row > 0) next = index - size; break;
             case 'ArrowDown': if (row < size - 1) next = index + size; break;
             case 'ArrowLeft': if (col > 0) next = index - 1; break;
-            case 'ArrowRight': if (col < size - 1) next = index + 1; break;
+            case 'ArrowRight': if (col < cols - 1) next = index + 1; break;
             case 'PageUp': if (layer < depth - 1) next = index + layerSize; break;
             case 'PageDown': if (layer > 0) next = index - layerSize; break;
             case 'Home': next = e.ctrlKey ? 0 : index - col; break;
-            case 'End': next = e.ctrlKey ? depth * layerSize - 1 : index - col + size - 1; break;
+            case 'End': next = e.ctrlKey ? depth * layerSize - 1 - (size - cols) : index - col + cols - 1; break;
             default: return;
         }
 

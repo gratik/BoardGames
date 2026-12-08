@@ -126,6 +126,9 @@ public sealed class GameEngine : IGameEngine
         {
             int from = (encodedMove / 10000) - 1;
             int to = encodedMove % 10000;
+            // Take the Brain moved to the printed board's layout; a game saved on the old board stops
+            // replaying at its first move that is no longer legal rather than leaving pieces in odd places.
+            if (_currentRules.Type == GameType.TakeTheBrain && !_currentRules.GetValidDestinations(board, from, toMove).Contains(to)) break;
 
             var before = board.Clone();
             _currentRules.ExecuteMove(board, from, to, toMove);

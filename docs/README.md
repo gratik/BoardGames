@@ -36,7 +36,7 @@ dotnet test tests/BoardGames.Tests
 |------|-------------|------------|---------------|
 | Tic-Tac-Toe | `TicTacToeRules` | Placement | 3×3 (3D optional) |
 | Draughts | `DraughtsRules` | Movement | 8×8 |
-| Take the Brain | `TakeTheBrainRules` | Movement | 8×8 |
+| Take the Brain | `TakeTheBrainRules` | Movement | 7×8 (the printed board, in an 8×8 grid) |
 | Connect Four | `ConnectFourRules` | Placement | 7×7 |
 | Othello | `OthelloRules` | Placement | 8×8 |
 | Chess | `ChessRules` | Movement | 8×8 |

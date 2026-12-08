@@ -14,6 +14,8 @@ public sealed record BoardSceneState
 {
     public required string Game { get; init; }
     public required int Size { get; init; }
+    /// <summary>Columns in play when fewer than <see cref="Size"/> (Take the Brain); 0 means all.</summary>
+    public int Columns { get; init; }
     public required int Depth { get; init; }
     public required string Result { get; init; }
     public required int CurrentPlayer { get; init; }
@@ -143,6 +145,7 @@ public sealed record BoardSceneState
         {
             Game = engine.GameType.ToString(),
             Size = board.Size,
+            Columns = BoardShape.Columns(engine.GameType, board.Size),
             Depth = board.Depth,
             Result = engine.Result.ToString(),
             CurrentPlayer = (int)mover,
@@ -205,6 +208,7 @@ public sealed record BoardSceneState
         {
             Game = game.Type.ToString(),
             Size = board.Size,
+            Columns = BoardShape.Columns(game.Type, board.Size),
             Depth = board.Depth,
             Result = GameResult.InProgress.ToString(),
             CurrentPlayer = (int)Player.X,

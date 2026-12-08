@@ -323,4 +323,28 @@ public class HomeViewModelTests
         await vm.SetExtraPlayerAsync(new PlayerInfo(Player.O, "Nope", "#000000")); // X and O have their own setters
         Assert.NotEqual("Nope", vm.NameOf(Player.O));
     }
+
+    [Fact]
+    public async Task ComputerNames_AreNeverSavedAsThePvPNames()
+    {
+        string? saved = null;
+        _jsMock.Setup(js => js.InvokeAsync<Microsoft.JSInterop.Infrastructure.IJSVoidResult>("localStorage.setItem", It.IsAny<object?[]?>()))
+            .Callback<string, object?[]?>((_, args) => { if ((string?)args![0] == "ttt_player_prefs") saved = (string?)args[1]; })
+            .Returns(new ValueTask<Microsoft.JSInterop.Infrastructure.IJSVoidResult>(Mock.Of<Microsoft.JSInterop.Infrastructure.IJSVoidResult>()));
+        var vm = CreateViewModel(CreateEngine());
+
+        await vm.SetPlayerXNameAsync("Ann");
+        await vm.HandleModeChangedAsync(GameMode.CvC);
+        Assert.NotEqual("Ann", vm.PlayerXName);              // the computer plays under its own name…
+        await vm.SetPlayerONameAsync("Bob");                  // …and a rename in CvC lasts for this game only
+        await vm.SetPlayerXColorAsync("#112233");             // any save now still writes the PvP names
+
+        var prefs = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(saved!)!;
+        Assert.Equal("Ann", prefs["_playerXName"]);
+        Assert.Equal("Player O", prefs["_playerOName"]);
+
+        await vm.HandleModeChangedAsync(GameMode.PvP);
+        Assert.Equal("Ann", vm.PlayerXName);
+        Assert.Equal("Player O", vm.PlayerOName);
+    }
 }

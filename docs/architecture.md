@@ -110,7 +110,7 @@ Components subscribe in `OnInitialized` and unsubscribe in `Dispose`.
 | Key | Content | Written by |
 |-----|---------|------------|
 | `ttt_game_state` | Serialized game + move history | `HomeViewModel.SaveGameStateAsync` |
-| `ttt_player_prefs` | Player names and colors | `HomeViewModel.SavePlayerPrefsAsync` |
+| `ttt_player_prefs` | Player names and colors. Only PvP names are saved; computer names in PvC/CvC, and renames made there, never replace them | `HomeViewModel.SavePlayerPrefsAsync` |
 | `ttt_stats_{mode}` | Win/loss/draw counts per mode | `LocalStorageStatsService` |
 | `bg_progress_v1` | Per-game records, finished tutorials, solved puzzles, unlocked achievements | `LocalStorageProgressService` |
 | `bg_client_id`, `bg_online_room` (sessionStorage) | This tab's online identity and current room, for rejoining after a refresh | `HomeViewModel` |

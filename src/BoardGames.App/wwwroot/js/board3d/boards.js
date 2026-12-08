@@ -8,8 +8,6 @@ const CHECKER_STYLES = {
     Chess: { light: ['maple', '#ecd3a8', '#c79c68', 3], dark: ['walnut', '#86552f', '#4d2b14', 5], frame: ['frame-walnut', '#4a2c1a', '#1f1009', 7], labels: true },
     Draughts: { light: ['cream', '#efe1c3', '#cdb48a', 13], dark: ['mahogany', '#5a2a1d', '#2a0f08', 17], frame: ['frame-dark', '#2d1d14', '#120905', 19] },
     Breakthrough: { light: ['ash', '#d9d4c7', '#a9a291', 29], dark: ['slate-wood', '#59626e', '#353c45', 31], frame: ['frame-grey', '#33373d', '#1b1d21', 37] },
-    // Painted card in the original board's yellow / orange with a red-orange surround.
-    TakeTheBrain: { light: ['ttb-yellow', '#ecc53c', '#d9ad2c', 41], dark: ['ttb-orange', '#ea7a2c', '#d0631f', 43], frame: ['ttb-frame', '#d4471b', '#a8340f', 47] },
 };
 
 /**
@@ -56,6 +54,8 @@ function buildFlat(B, scene, mats, state) {
     const stacked = depth > 1 && state.perspective;
     const margin = game === 'Battleship' ? 0.75 : checker?.labels ? 0.55 : 0.4;
     const half = (size - 1) / 2;
+    const cols = state.columns || size;  // Take the Brain plays on 7 of the grid's 8 columns
+    const halfX = (cols - 1) / 2;
 
     for (let layer = 0; layer < depth; layer++) {
         const offset = layerOffset(B, state, layer, margin);
@@ -64,14 +64,14 @@ function buildFlat(B, scene, mats, state) {
         layerRoot.position.copyFrom(offset);
 
         // Frame slab
-        const slabW = size + margin * 2;
-        const slab = B.MeshBuilder.CreateBox('slab', { width: slabW, height: 0.25, depth: slabW }, scene);
+        const slabW = size + margin * 2, slabX = cols + margin * 2;
+        const slab = B.MeshBuilder.CreateBox('slab', { width: slabX, height: 0.25, depth: slabW }, scene);
         slab.position.y = -TILE_H - 0.125;
         slab.parent = layerRoot;
         slab.receiveShadows = true;
         slab.isPickable = false;
 
-        const frameTop = B.MeshBuilder.CreateGround('frame-top', { width: slabW, height: slabW }, scene);
+        const frameTop = B.MeshBuilder.CreateGround('frame-top', { width: slabX, height: slabW }, scene);
         frameTop.position.y = -TILE_H + 0.001;
         frameTop.parent = layerRoot;
         frameTop.receiveShadows = true;
@@ -103,6 +103,14 @@ function buildFlat(B, scene, mats, state) {
         } else if (game === 'TicTacToe') {
             slab.material = mats.plastic(stacked ? '#3b4252' : '#262b36', { gloss: 0.4, alpha: stacked ? 0.35 : 1 });
             frameTop.material = slab.material;
+        } else if (game === 'TakeTheBrain') {
+            // Painted card: tilted squares and bold outlined arrows (see drawBrainBoard), red surround.
+            slab.material = mats.plastic('#c9361a', { gloss: 0.25 });
+            frameTop.material = mats.canvas(`ttb-frame-${cols}x${size}`, Math.round(slabX * 64), Math.round(slabW * 64),
+                (ctx, w, h) => drawBrainFrame(ctx, w, h, 64), { gloss: 0.15 });
+            const ptrs = state.pointers ?? [];
+            surface = mats.canvas(`ttb-board-${cols}x${size}-${ptrs.join('.')}`, cols * 160, size * 160,
+                (ctx, w, h) => drawBrainBoard(ctx, w, h, cols, size, ptrs), { gloss: 0.15 });
         } else if (game === 'Othello') {
             slab.material = mats.wood('frame-othello', '#3a2416', '#170c05', 53, 0.35);
             frameTop.material = slab.material;
@@ -142,7 +150,7 @@ function buildFlat(B, scene, mats, state) {
         }
 
         if (surface) {
-            const s = B.MeshBuilder.CreateGround('surface', { width: size, height: size }, scene);
+            const s = B.MeshBuilder.CreateGround('surface', { width: cols, height: size }, scene);
             s.position.y = 0.0005;
             s.material = surface;
             s.parent = layerRoot;
@@ -151,9 +159,9 @@ function buildFlat(B, scene, mats, state) {
         }
 
         for (let row = 0; row < size; row++) {
-            for (let col = 0; col < size; col++) {
+            for (let col = 0; col < cols; col++) {
                 const index = layer * size * size + row * size + col;
-                const x = col - half, z = half - row;
+                const x = col - halfX, z = half - row;
                 // Gaps between tiles let the frame show through as grid lines.
                 const tileSize = game === 'TicTacToe' ? 0.9 : game === 'Hnefatafl' ? 0.94 : 1;
                 const tile = B.MeshBuilder.CreateBox(`tile-${index}`, { width: tileSize, height: TILE_H, depth: tileSize }, scene);
@@ -232,6 +240,138 @@ function chessFrameMaterial(mats, size, margin, base, grain, seed) {
             ctx.fillText(rank, w - m / 2, c);
         }
     }, { gloss: 0.35 });
+}
+
+// ── Take the Brain: a printed card board ─────────────────────────────
+
+/** Small deterministic hash → 0…1, so the "hand-drawn" wobble is the same every time. */
+function wobble(n) {
+    const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return s - Math.floor(s);
+}
+
+/** The yellow card around the squares, edged in red; <res> pixels per board unit. */
+function drawBrainFrame(ctx, w, h, res) {
+    const band = res * 0.16;
+    drawNoise(ctx, Math.max(w, h), '#f3cf3a', '#a87a10', 83, w * 10, 0.18);
+    ctx.fillStyle = '#d4381a';
+    ctx.fillRect(0, 0, w, band); ctx.fillRect(0, h - band, w, band);
+    ctx.fillRect(0, 0, band, h); ctx.fillRect(w - band, 0, band, h);
+}
+
+const BRAIN_DIRS = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+
+/** Starting squares on the 7 × 8 board (same as TakeTheBrainRules): Brain in the middle of each
+ *  back row, Numskulls either side, Ninnies across the row in front. */
+function brainStart(row, col) {
+    if (row === 0 || row === 7) return col === 3 ? 'BRAIN' : col >= 1 && col <= 5 ? 'NUMSKULL' : null;
+    return row === 1 || row === 6 ? 'NINNY' : null;
+}
+
+/**
+ * The play area like the original printed board: a yellow card with slightly crooked orange and
+ * yellow squares, each printed with bold flat pointers outlined in ink. Straight pointers are blue
+ * on orange squares and green on yellow ones; diagonal ones are mustard corner wedges. Starting
+ * squares carry a labelled circle (pink for the Brain) with the pointers growing out of it.
+ */
+function drawBrainBoard(ctx, w, ht, cols, size, pointers) {
+    const c = w / cols;
+    drawNoise(ctx, Math.max(w, ht), '#f1d23a', '#a87a10', 89, w * 14, 0.18);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    for (let row = 0; row < size; row++) {
+        for (let col = 0; col < cols; col++) {
+            const i = row * size + col;
+            // Turned a quarter turn from the printed board, whose top-left square is yellow.
+            const orange = (row + col) % 2 === 0;
+            ctx.save();
+            ctx.translate((col + 0.5) * c + (wobble(i) - 0.5) * c * 0.05, (row + 0.5) * c + (wobble(i + 99) - 0.5) * c * 0.05);
+            ctx.rotate((wobble(i + 7) - 0.5) * 0.09);
+
+            // The square, with a little shading towards one edge like printed card.
+            const h = c * 0.47;
+            const g = ctx.createLinearGradient(0, -h, 0, h);
+            g.addColorStop(0, orange ? '#f28a2e' : '#fbe15a');
+            g.addColorStop(1, orange ? '#e06a1c' : '#f0cb36');
+            ctx.fillStyle = g;
+            ctx.fillRect(-h, -h, h * 2, h * 2);
+            ctx.strokeStyle = 'rgba(40, 22, 6, 0.85)';
+            ctx.lineWidth = c * 0.02;
+            ctx.strokeRect(-h, -h, h * 2, h * 2);
+
+            const mask = pointers[i] ?? 0;
+            const start = size === 8 && cols === 7 ? brainStart(row, col) : null;
+            if (mask) drawBrainArrows(ctx, c, mask, orange, start);
+            if (start) drawBrainSpot(ctx, c, start);
+            ctx.restore();
+        }
+    }
+}
+
+const BRAIN_INK = '#24160a';
+
+function drawBrainArrows(ctx, c, mask, orange, start) {
+    const straight = orange ? '#1e6fe0' : '#1f7f3a';
+    const diagonal = '#d8a62a';
+    const hasStraight = [0, 2, 4, 6].some(b => mask & (1 << b));
+    const shapes = [];
+    BRAIN_DIRS.forEach(([dx, dy], bit) => {
+        if (!(mask & (1 << bit))) return;
+        const diag = dx !== 0 && dy !== 0;
+        const len = Math.hypot(dx, dy);
+        const ux = dx / len, uy = dy / len, px = -uy, py = ux;
+        const at = (r, s) => [(ux * r + px * s) * c, (uy * r + py * s) * c];
+        // Straight pointers meet in the middle (or grow from the start circle); diagonal ones on a
+        // square without straight pointers are separate wedges tucked into the corners.
+        const from = start ? 0.2 : diag && !hasStraight ? 0.36 : 0.08;
+        const reach = diag ? 0.6 : 0.44;
+        const neck = reach - (diag ? 0.17 : 0.17);
+        const shaft = diag ? 0.05 : 0.065, head = diag ? 0.15 : 0.16;
+        const pts = neck - from < 0.06
+            ? [at(neck, -head), at(reach, 0), at(neck, head)]               // all head, no shaft
+            : [at(from, -shaft), at(neck, -shaft), at(neck, -head), at(reach, 0), at(neck, head), at(neck, shaft), at(from, shaft)];
+        shapes.push({ fill: diag ? diagonal : straight, diag, pts });
+    });
+    const path = pts => { ctx.beginPath(); pts.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); };
+    // All outlines first, then all fills, so joined pointers read as one shape with a single outline.
+    ctx.strokeStyle = BRAIN_INK;
+    ctx.lineWidth = c * 0.03;
+    shapes.forEach(s => { path(s.pts); ctx.stroke(); });
+    const hub = hasStraight && !start;
+    if (hub) { ctx.beginPath(); ctx.arc(0, 0, c * 0.085, 0, Math.PI * 2); ctx.stroke(); }
+    // Diagonals sit underneath the straight pointers, as on the printed board.
+    [...shapes.filter(s => s.diag), ...shapes.filter(s => !s.diag)]
+        .forEach(s => { ctx.fillStyle = s.fill; path(s.pts); ctx.fill(); });
+    if (hub) { ctx.fillStyle = straight; ctx.beginPath(); ctx.arc(0, 0, c * 0.085, 0, Math.PI * 2); ctx.fill(); }
+    // A soft highlight on one side of each head keeps the flat print from looking like a sticker.
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+    ctx.lineWidth = c * 0.012;
+    shapes.forEach(s => {
+        const n = s.pts.length, a = s.pts[n === 3 ? 0 : 2], b = s.pts[n === 3 ? 1 : 3];
+        ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+    });
+}
+
+/** The labelled circle printed on each starting square; the Brain's is pink with a burst of lines. */
+function drawBrainSpot(ctx, c, label) {
+    const brain = label === 'BRAIN';
+    const r = c * 0.19;
+    if (brain) {
+        ctx.strokeStyle = BRAIN_INK; ctx.lineWidth = c * 0.012;
+        for (let k = 0; k < 8; k++) {
+            const a = k * Math.PI / 4 + Math.PI / 8;
+            ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 1.25, Math.sin(a) * r * 1.25);
+            ctx.lineTo(Math.cos(a) * r * 1.55, Math.sin(a) * r * 1.55); ctx.stroke();
+        }
+    }
+    ctx.fillStyle = brain ? '#f4d6e6' : '#a9b03e';
+    ctx.strokeStyle = BRAIN_INK;
+    ctx.lineWidth = c * 0.02;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = BRAIN_INK;
+    ctx.font = `italic 800 ${Math.round(c * (brain ? 0.085 : 0.06))}px "Arial Black", Arial, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, 0, 0, r * 1.8);
 }
 
 function drawFelt(ctx, w, size) {

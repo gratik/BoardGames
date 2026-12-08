@@ -1,4 +1,4 @@
-using BoardGames.App.Core.Models;
+﻿using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
 
 namespace BoardGames.App.Core.Tutorials;
@@ -37,9 +37,9 @@ public static class TutorialCatalog
         new(GameType.TakeTheBrain,
         [
             Say("Each side has a Brain, Numskulls and Ninnies. Capture your opponent's Brain to win."),
-            Say("Look at the arrows on the squares: Ninnies step one square and Numskulls slide any distance, but only in the directions the arrows on their square allow. The Brain steps one square any way."),
+            Say("Look at the arrows on the square a piece starts from: it may only move the way they point. Ninnies and the Brain step one square; Numskulls slide any distance in a straight line."),
             Play("Your move: choose a highlighted piece, then one of the squares it can reach."),
-            Say("Land on an enemy piece to capture it. Guard your Brain, and hunt theirs. " + Finish),
+            Say("Land on an enemy piece to capture it. A Ninny that reaches one of the enemy Numskulls' starting squares becomes a Numskull again, once you have lost one. Guard your Brain, and hunt theirs. " + Finish),
         ]),
         new(GameType.ConnectFour,
         [

@@ -98,8 +98,9 @@ public sealed partial class HomeViewModel
         NotifyStateChanged();
     }
 
-    public async Task SetPlayerXNameAsync(string name) { PlayerXName = name; await SavePlayerPrefsAsync(); NotifyStateChanged(); }
-    public async Task SetPlayerONameAsync(string name) { PlayerOName = name; await SavePlayerPrefsAsync(); NotifyStateChanged(); }
+    // Only names typed in PvP are saved; in PvC/CvC the change lasts for this game only.
+    public async Task SetPlayerXNameAsync(string name) { PlayerXName = name; if (Mode == GameMode.PvP) _customNames[Player.X] = name; await SavePlayerPrefsAsync(); NotifyStateChanged(); }
+    public async Task SetPlayerONameAsync(string name) { PlayerOName = name; if (Mode == GameMode.PvP) _customNames[Player.O] = name; await SavePlayerPrefsAsync(); NotifyStateChanged(); }
     public async Task SetPlayerXColorAsync(string color) { PlayerXColor = color; await SavePlayerPrefsAsync(); NotifyStateChanged(); }
     public async Task SetPlayerOColorAsync(string color) { PlayerOColor = color; await SavePlayerPrefsAsync(); NotifyStateChanged(); }
     public void SetShowAiVisualization(bool value) { ShowAiVisualization = value; NotifyStateChanged(); }

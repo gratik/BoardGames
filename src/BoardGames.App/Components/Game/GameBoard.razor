@@ -35,7 +35,7 @@
                     @for (int row = 0; row < Engine.Board.Size; row++)
                     {
                         <div role="row" class="board-row">
-                        @for (int col = 0; col < Engine.Board.Size; col++)
+                        @for (int col = 0; col < Columns; col++)
                         {
                             var index = currentLayer * Engine.Board.Size * Engine.Board.Size + row * Engine.Board.Size + col;
                             var resetClass = ShowResetAnim && ViewBoard[index] == Player.None ? "cell-reset" : string.Empty;
@@ -159,7 +159,10 @@
         }
     }
 
-    private string BoardGridStyle => $"grid-template-columns: repeat({Engine.Board.Size}, 1fr);";
+    private string BoardGridStyle => $"grid-template-columns: repeat({Columns}, 1fr);";
+
+    /// <summary>Columns in play (Take the Brain leaves the grid's last column unused).</summary>
+    private int Columns => BoardShape.Columns(Engine.GameType, Engine.Board.Size);
 
     private string LayerStyle => IsPerspective
         ? $"--rotation-x: {PerspectiveRotationX}deg; --rotation-z: {PerspectiveRotationZ}deg; --spacing: {PerspectiveSpacing}px;"
@@ -193,7 +196,7 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        await JSRuntime.InvokeVoidAsync("tttNavigation.init", _boardContainer, Engine.Board.Size, Engine.Board.Depth);
+        await JSRuntime.InvokeVoidAsync("tttNavigation.init", _boardContainer, Engine.Board.Size, Engine.Board.Depth, Columns);
 
         if (firstRender && !_navInitialised)
         {

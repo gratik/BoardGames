@@ -96,7 +96,10 @@ public sealed partial class HomeViewModel : IDisposable
     /// <summary>Current names for players 3–6 (computer names in PvC/CvC).</summary>
     private readonly Dictionary<Player, string> _extraNames = new();
 
-    /// <summary>Names chosen for players 3–6 for PvP, and their colours (saved with the player prefs).</summary>
+    /// <summary>
+    /// Names the players chose for PvP (X, O and 3–6), and colours for players 3–6. Only these are saved
+    /// with the player prefs, so the computer's names in PvC/CvC never replace them.
+    /// </summary>
     private readonly Dictionary<Player, string> _customNames = new();
     private readonly Dictionary<Player, string> _extraColours = new();
 
@@ -125,7 +128,7 @@ public sealed partial class HomeViewModel : IDisposable
     {
         if (player.Side < Player.P3) return;
         var name = string.IsNullOrWhiteSpace(player.Name) ? PlayerTurns.DefaultName(player.Side) : player.Name.Trim();
-        _customNames[player.Side] = name;
+        if (Mode == GameMode.PvP) _customNames[player.Side] = name;
         _extraNames[player.Side] = name;
         _extraColours[player.Side] = player.Colour;
         await SavePlayerPrefsAsync();
@@ -571,8 +574,7 @@ public sealed partial class HomeViewModel : IDisposable
             NotifyStateChanged();
             return;
         }
-        if (mode != GameMode.PvP) AssignAiNamesIfNeeded(); // keep custom PvP names
-        else _extraNames.Clear(); // players 3–6 go back to their PvP names
+        AssignAiNamesIfNeeded(); // computer names, or back to the saved PvP names
         await StartNewGameAsync();
     }
 
@@ -854,10 +856,10 @@ public sealed partial class HomeViewModel : IDisposable
         {
             var prefs = new Dictionary<string, string>
             {
-                ["_playerXName"] = PlayerXName, ["_playerOName"] = PlayerOName,
+                ["_playerXName"] = PvpName(Player.X), ["_playerOName"] = PvpName(Player.O),
                 ["_playerXColor"] = PlayerXColor, ["_playerOColor"] = PlayerOColor,
             };
-            foreach (var (side, name) in _customNames) prefs[$"_player{(int)side}Name"] = name;
+            foreach (var (side, name) in _customNames.Where(n => n.Key >= Player.P3)) prefs[$"_player{(int)side}Name"] = name;
             foreach (var (side, colour) in _extraColours) prefs[$"_player{(int)side}Color"] = colour;
             await _js.InvokeVoidAsync("localStorage.setItem", "ttt_player_prefs", JsonSerializer.Serialize(prefs));
         }
@@ -933,8 +935,8 @@ public sealed partial class HomeViewModel : IDisposable
                 var prefs = JsonSerializer.Deserialize<Dictionary<string, string>>(prefsJson);
                 if (prefs != null)
                 {
-                    if (prefs.TryGetValue("_playerXName", out var xName)) PlayerXName = xName;
-                    if (prefs.TryGetValue("_playerOName", out var oName)) PlayerOName = oName;
+                    if (prefs.TryGetValue("_playerXName", out var xName)) PlayerXName = _customNames[Player.X] = xName;
+                    if (prefs.TryGetValue("_playerOName", out var oName)) PlayerOName = _customNames[Player.O] = oName;
                     if (prefs.TryGetValue("_playerXColor", out var xColor)) PlayerXColor = xColor;
                     if (prefs.TryGetValue("_playerOColor", out var oColor)) PlayerOColor = oColor;
                     for (var side = Player.P3; side <= Player.P6; side++)
@@ -1041,8 +1043,13 @@ public sealed partial class HomeViewModel : IDisposable
             PlayerOName = NameFor(Player.O);
             foreach (var side in PlayerTurns.InPlay(PlayerCount).Skip(2)) _extraNames[side] = NameFor(side);
         }
-        else { PlayerXName = "Player X"; PlayerOName = "Player O"; } // players 3–6 use their PvP names
+        else { PlayerXName = PvpName(Player.X); PlayerOName = PvpName(Player.O); } // players 3–6 use theirs via NameOf
     }
+
+    /// <summary>The name a player chose for PvP, or the default.</summary>
+    private string PvpName(Player side) =>
+        _customNames.TryGetValue(side, out var name) ? name
+        : side == Player.X ? "Player X" : side == Player.O ? "Player O" : PlayerTurns.DefaultName(side);
 
     private static string PickAiName(Random rng, IReadOnlyCollection<string> exclude)
     {

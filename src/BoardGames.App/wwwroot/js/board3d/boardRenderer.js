@@ -319,7 +319,6 @@ class BoardRenderer {
             }
         });
 
-        if (state.game === 'TakeTheBrain' && state.pointers?.length) this.buildPointerDecals(state);
         this.trays = CAPTURE_GAMES.has(state.game) ? this.buildTrays() : null;
 
         this.layoutChanged = true; // board bounds may have changed: re-check the backdrop
@@ -333,45 +332,6 @@ class BoardRenderer {
         if (!vertical) this.hoverMesh.rotation.x = Math.PI / 2;
         this.hoverMesh.isPickable = false;
         this.hoverMesh.setEnabled(false);
-    }
-
-    buildPointerDecals(state) {
-        const B = this.B;
-        const dirs = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
-        const size = state.size;
-        state.pointers.forEach((mask, i) => {
-            const cell = this.board.cells.get(i);
-            if (!mask || !cell) return;
-            // Like the original board: blue arrows on orange squares, green arrows on yellow ones.
-            const orange = (Math.floor(i / size) + (i % size)) % 2 === 1;
-            const fill = orange ? '#1f63d6' : '#1d7a3c';
-            const mat = this.mats.canvas(`ptr-${mask}-${orange ? 'b' : 'g'}`, 256, 256, ctx => {
-                ctx.clearRect(0, 0, 256, 256);
-                ctx.fillStyle = fill;
-                ctx.strokeStyle = 'rgba(20, 15, 5, 0.85)';
-                ctx.lineWidth = 3;
-                ctx.lineJoin = 'round';
-                dirs.forEach(([dx, dy], bit) => {
-                    if (!(mask & (1 << bit))) return;
-                    const len = Math.hypot(dx, dy);
-                    const ux = dx / len, uy = dy / len, px = -uy, py = ux;
-                    const at = (r, w) => [128 + ux * r + px * w, 128 + uy * r + py * w];
-                    const reach = len > 1 ? 122 : 116;
-                    const pts = [at(60, -9), at(reach - 30, -9), at(reach - 30, -24), at(reach, 0), at(reach - 30, 24), at(reach - 30, 9), at(60, 9)];
-                    ctx.beginPath();
-                    pts.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.stroke();
-                });
-            }, { alpha: true });
-            const decal = B.MeshBuilder.CreateGround(`ptr-${i}`, { width: 0.98, height: 0.98 }, this.scene);
-            decal.position.copyFrom(cell.pos);
-            decal.position.y += 0.002;
-            decal.material = mat;
-            decal.isPickable = false;
-            decal.parent = this.board.root;
-        });
     }
 
     cellPos(i) {
