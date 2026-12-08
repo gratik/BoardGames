@@ -22,5 +22,6 @@ public enum GameType
     ChineseCheckers,
     Backgammon,
     SnakesAndLadders,
-    Ludo
+    Ludo,
+    Pachisi
 }

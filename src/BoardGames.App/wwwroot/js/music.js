@@ -26,6 +26,7 @@ window.bgMusic = (function () {
     const MAJOR = [0, 2, 4, 5, 7, 9, 11], MINOR = [0, 2, 3, 5, 7, 8, 10], HARMONIC = [0, 2, 3, 5, 7, 8, 11];
     const DORIAN = [0, 2, 3, 5, 7, 9, 10], PENTA = [0, 2, 4, 7, 9], MINPENTA = [0, 3, 5, 7, 10];
     const PHRYG_DOM = [0, 1, 4, 5, 7, 8, 10];
+    const YAMAN = [0, 2, 4, 6, 7, 9, 11]; // the evening raga's scale, with its raised fourth
     // Chords as semitones above the key.
     const I = [0, 4, 7], ii = [2, 5, 9], iii = [4, 7, 11], IV = [5, 9, 12], V = [7, 11, 14], vi = [9, 12, 16];
     const i = [0, 3, 7], iv = [5, 8, 12], v = [7, 10, 14], VI = [8, 12, 15], VII = [10, 14, 17], III = [3, 7, 10], V7h = [7, 11, 14, 17];
@@ -56,6 +57,9 @@ window.bgMusic = (function () {
         skiffle: { title: 'Six to Start', bpm: 144, steps: 16, key: 62, scale: MAJOR, prog: [I, vi, ii, V, I, IV, V, I],
             lead: 'piano', bass: 'upright', chords: 'strum', chordPat: '..x...x...x...x.', bassPat: 'x...x...x...x...',
             melody: 'x.x.x..xx.x.x...', density: 0.75, drums: { brush: 'x.x.x.x.x.x.x.x.', snare: '....x.......x...' } },
+        raga: { title: 'Courtyard of the Charkoni', bpm: 84, steps: 16, key: 50, scale: YAMAN, prog: [[0, 7, 12], [0, 7, 12], [0, 7, 14], [0, 7, 12]],
+            lead: 'koto', bass: 'drone', chords: 'pad', chordPat: 'x...............', bassPat: 'x.......x.......',
+            melody: 'x..x.x..x.x.x...', density: 0.6, drums: { doum: 'x.....x...x.....', frame: '..x.x...x.x..x.x' } },
         lounge: { title: 'Black and White', bpm: 78, steps: 16, key: 53, scale: MAJOR, prog: [maj7, m7, dom7, maj7, vi7, m7, dom7, maj7],
             lead: 'piano', bass: 'upright', chords: 'pad', chordPat: 'x...............', bassPat: 'x...x...x...x...',
             melody: 'x..x..x...x..x..', density: 0.5, drums: { brush: 'x.x.x.x.x.x.x.x.' } },
@@ -98,7 +102,7 @@ window.bgMusic = (function () {
         TicTacToe: 'chiptune', Chess: 'baroque', Draughts: 'parlour', TakeTheBrain: 'funk70s', ConnectFour: 'toybox',
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
         Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic',
-        ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle',
+        ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
     };
 
     // ── Audio plumbing ──────────────────────────────────────────────────────────────────────

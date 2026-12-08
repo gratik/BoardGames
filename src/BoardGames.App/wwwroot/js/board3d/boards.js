@@ -117,6 +117,11 @@ function buildFlat(B, scene, mats, state) {
             frameTop.material = slab.material;
             const seatColours = ludoSeatColours(state);
             surface = mats.canvas(`ludo-${seatColours.join('.')}`, 15 * 96, 15 * 96, (ctx, w) => drawLudoBoard(ctx, w, seatColours), { gloss: 0.25 });
+        } else if (game === 'Pachisi') {
+            slab.material = mats.wood('pachisi-frame', '#5a2d14', '#2a1206', 229, 0.35);
+            frameTop.material = slab.material;
+            const seatColours = pachisiSeatColours(state);
+            surface = mats.canvas(`pachisi-${seatColours.join('.')}`, 19 * 80, 19 * 80, (ctx, w) => drawPachisiBoard(ctx, w, seatColours), { gloss: 0.12 });
         } else if (game === 'Othello') {
             slab.material = mats.wood('frame-othello', '#3a2416', '#170c05', 53, 0.35);
             frameTop.material = slab.material;
@@ -1316,4 +1321,94 @@ function drawLudoBoard(ctx, w, seatColours) {
         ctx.strokeStyle = 'rgba(60, 50, 40, 0.45)'; ctx.lineWidth = 2; ctx.stroke();
     });
     ctx.strokeStyle = 'rgba(60, 50, 40, 0.6)'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, w - 4, w - 4);
+}
+
+// ── Pachisi: the embroidered cross (same geometry as PachisiBoard.cs) ──
+
+export const PACHISI = (() => {
+    const S = 19, cell = (r, c) => r * S + c;
+    // A quarter turn anticlockwise: the bottom arm becomes the right arm.
+    const rotate = (i, k) => {
+        let r = Math.floor(i / S), c = i % S;
+        for (let n = 0; n < ((k % 4) + 4) % 4; n++) [r, c] = [S - 1 - c, r];
+        return cell(r, c);
+    };
+    const quarter = [cell(18, 9)];
+    for (let r = 18; r >= 11; r--) quarter.push(cell(r, 10));
+    for (let c = 11; c <= 18; c++) quarter.push(cell(10, c));
+    const loop = [0, 1, 2, 3].flatMap(k => quarter.map(i => rotate(i, k)));
+    const castles = new Set([0, 1, 2, 3].flatMap(k => [cell(18, 9), cell(15, 8), cell(15, 10)].map(i => rotate(i, k))));
+    const seats = n => n === 2 ? [0, 2] : n === 3 ? [0, 1, 2] : [0, 1, 2, 3];
+    const waiting = seat => rotate(cell(10, 8), seat);
+    const home = seat => rotate(cell(10, 9), seat);
+    const middle = (seat, k) => rotate(cell(10 + k, 9), seat);
+    const cellAt = (seat, step) => step < 7 ? middle(seat, step + 1)
+        : step <= 74 ? loop[(17 * seat + step - 7) % 68]
+        : step < 82 ? middle(seat, 82 - step) : home(seat);
+    /** The step of a piece on <cell>: pieces coming back up the middle column are told apart by <returning>. */
+    const stepOf = (seat, i, returning) => {
+        if (i === waiting(seat)) return -1;
+        for (let s = 0; s <= 82; s++) if (cellAt(seat, s) === i && (s > 74 && s < 82) === !!returning) return s;
+        return null;
+    };
+    return { S, rotate, loop, castles, seats, waiting, home, cellAt, stepOf, dice: 9 * S + 9, marker: 0 };
+})();
+
+export function pachisiSeatColours(state) {
+    const out = [null, null, null, null];
+    const colours = state.colours?.length ? state.colours : [state.xColor, state.oColor];
+    PACHISI.seats(state.players ?? 2).forEach((seat, k) => { out[seat] = colours[k] ?? '#888888'; });
+    return out;
+}
+
+function drawPachisiBoard(ctx, w, seatColours) {
+    const c = w / 19;
+    // The cloth: deep red velvet with a gold border, and the cross of embroidered squares on top.
+    drawNoise(ctx, w, '#6e1420', '#3a0610', 233, 20000, 0.25);
+    ctx.strokeStyle = 'rgba(222, 178, 82, 0.7)'; ctx.lineWidth = c * 0.12; ctx.strokeRect(c * 0.3, c * 0.3, w - c * 0.6, w - c * 0.6);
+
+    const inArm = (r, col) => (col >= 8 && col <= 10) !== (r >= 8 && r <= 10);
+    for (let r = 0; r < 19; r++) for (let col = 0; col < 19; col++) {
+        if (!inArm(r, col)) continue;
+        const i = r * 19 + col, x = col * c, y = r * c;
+        const midCol = (col === 9 && (r < 8 || r > 10)) || (r === 9 && (col < 8 || col > 10));
+        ctx.fillStyle = midCol ? '#e9c97a' : (r + col) % 2 ? '#f3e2b3' : '#ead39a';
+        ctx.fillRect(x, y, c, c);
+        // Embroidered edging and a little diamond in each square.
+        ctx.strokeStyle = 'rgba(110, 20, 32, 0.75)'; ctx.lineWidth = c * 0.05; ctx.strokeRect(x + c * 0.06, y + c * 0.06, c * 0.88, c * 0.88);
+        ctx.fillStyle = 'rgba(110, 20, 32, 0.18)';
+        ctx.beginPath(); ctx.moveTo(x + c / 2, y + c * 0.3); ctx.lineTo(x + c * 0.7, y + c / 2); ctx.lineTo(x + c / 2, y + c * 0.7); ctx.lineTo(x + c * 0.3, y + c / 2); ctx.closePath(); ctx.fill();
+        if (PACHISI.castles.has(i)) { // castle: a bold cross
+            ctx.strokeStyle = '#7a1424'; ctx.lineWidth = c * 0.1; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(x + c * 0.2, y + c * 0.2); ctx.lineTo(x + c * 0.8, y + c * 0.8); ctx.moveTo(x + c * 0.8, y + c * 0.2); ctx.lineTo(x + c * 0.2, y + c * 0.8); ctx.stroke();
+        }
+    }
+    // Each seat's middle column carries a band of its colour.
+    for (let seat = 0; seat < 4; seat++) {
+        const colour = seatColours[seat];
+        if (!colour) continue;
+        for (let k = 1; k <= 7; k++) {
+            const i = PACHISI.cellAt(seat, k - 1), x = (i % 19) * c, y = Math.floor(i / 19) * c;
+            ctx.fillStyle = colour; ctx.globalAlpha = 0.32; ctx.fillRect(x + c * 0.12, y + c * 0.12, c * 0.76, c * 0.76); ctx.globalAlpha = 1;
+        }
+    }
+    // The Charkoni: a gold square with a lotus, and each seat's waiting and home spots.
+    const x0 = 8 * c, m = 9.5 * c;
+    ctx.fillStyle = '#c9962f'; ctx.fillRect(x0, x0, 3 * c, 3 * c);
+    ctx.strokeStyle = '#7a1424'; ctx.lineWidth = c * 0.08; ctx.strokeRect(x0 + c * 0.08, x0 + c * 0.08, 3 * c - c * 0.16, 3 * c - c * 0.16);
+    ctx.fillStyle = 'rgba(122, 20, 36, 0.55)';
+    for (let k = 0; k < 8; k++) {
+        ctx.save(); ctx.translate(m, m); ctx.rotate(k * Math.PI / 4);
+        ctx.beginPath(); ctx.ellipse(0, -c * 0.55, c * 0.2, c * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+    }
+    for (let seat = 0; seat < 4; seat++) {
+        const colour = seatColours[seat] ?? '#8a7a5a';
+        for (const i of [PACHISI.waiting(seat), PACHISI.home(seat)]) {
+            const x = (i % 19 + 0.5) * c, y = (Math.floor(i / 19) + 0.5) * c;
+            ctx.fillStyle = colour; ctx.globalAlpha = i === PACHISI.home(seat) ? 0.75 : 0.4;
+            ctx.beginPath(); ctx.arc(x, y, c * 0.4, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+    }
 }

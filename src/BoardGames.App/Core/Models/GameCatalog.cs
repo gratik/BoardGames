@@ -94,6 +94,10 @@ public static class GameCatalog
             FirstSide: "Roll first", SecondSide: "Roll second",
             Icon: "🎯", Tagline: "Roll a six, race your tokens home, for 2 to 4 players",
             PlayerCounts: LudoRules.PlayerCounts),
+        new(GameType.Pachisi, "Pachisi", typeof(PachisiRules), PachisiRules.BoardDimension,
+            FirstSide: "Throw first", SecondSide: "Throw second",
+            Icon: "🐚", Tagline: "India's royal race game: throw the cowries, 2 to 4 players or pairs",
+            PlayerCounts: PachisiRules.PlayerCounts),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
@@ -127,7 +131,7 @@ public static class GameCatalog
             GameType.Hnefatafl => (first ? "⚔️" : "🛡", false),
             GameType.Hex => ("⬢", true),
             GameType.DotsAndBoxes => ("▦", true),
-            GameType.SnakesAndLadders or GameType.Ludo => ("●", true),
+            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi => ("●", true),
             _ => ("●", true), // Connect Four, Othello, Nine Men's Morris, Chinese Checkers
         };
     }

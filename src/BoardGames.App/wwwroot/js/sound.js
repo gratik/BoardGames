@@ -182,6 +182,14 @@ window.tttSound = (function () {
             land: clack(2000), capture: () => { clack(1800, 0.5)(); noise(0.1, { freq: 600, q: 1, gain: 0.2, delay: 0.05 }); },
             dice: () => { rattle(6, 2500)(); noise(0.05, { freq: 1500, q: 2, gain: 0.35, delay: 0.32 }); noise(0.05, { freq: 1700, q: 2, gain: 0.3, delay: 0.38 }); },
         },
+        Pachisi: {
+            voice: 'bell', tune: 'pentatonic', root: 62, beat: 0.13,
+            land: () => { noise(0.05, { filter: 'lowpass', freq: 900, gain: 0.35 }); tone(220, 0.06, { type: 'triangle', gain: 0.08 }); },
+            // Sent back to the Charkoni: a tabla-like drum stroke.
+            capture: () => { tone(160, 0.35, { gain: 0.3, toFreq: 90 }); noise(0.05, { freq: 2500, q: 3, gain: 0.25 }); },
+            // Six cowries scattering on cloth.
+            dice: () => { for (let k = 0; k < 6; k++) noise(0.025, { freq: 3400 + Math.random() * 1800, q: 7, gain: 0.25, delay: k * 0.035 + Math.random() * 0.03 }); noise(0.12, { filter: 'lowpass', freq: 700, gain: 0.12, delay: 0.2 }); },
+        },
         Ludo: {
             voice: 'piano', tune: 'major', root: 67, beat: 0.11,
             land: () => { noise(0.04, { freq: 2000, q: 3, gain: 0.4 }); tone(380, 0.05, { type: 'triangle', gain: 0.1 }); },

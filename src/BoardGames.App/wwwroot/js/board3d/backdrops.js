@@ -413,6 +413,41 @@ function paintFamilyDen(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#8f3b2e'], [1, '#4f1d16']]);
 }
 
+function paintPalaceCourtyard(ctx) {
+    const r = rng(67);
+    vgrad(ctx, 0, HORIZON, [[0, '#3f7fc4'], [0.6, '#9fd0f0'], [1, '#f6e3c0']]);
+    // Distant domes and chhatris above the wall
+    for (const [x, s] of [[240, 1], [700, 1.4], [1180, 0.9], [1620, 1.3], [1960, 0.8]]) {
+        const base = HORIZON - 170;
+        ctx.fillStyle = '#d9a066';
+        ctx.fillRect(x - 60 * s, base - 50 * s, 120 * s, 50 * s);
+        ctx.beginPath(); ctx.ellipse(x, base - 50 * s, 62 * s, 58 * s, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#c8894f'; ctx.fillRect(x - 3 * s, base - 128 * s, 6 * s, 22 * s);
+        blob(ctx, x, base - 128 * s, 7 * s, 7 * s, '#e8c35a');
+    }
+    // Red sandstone arcade
+    ctx.fillStyle = '#b5563a'; ctx.fillRect(0, HORIZON - 180, PANO_W, 180);
+    ctx.fillStyle = '#9a4430'; ctx.fillRect(0, HORIZON - 190, PANO_W, 16);
+    for (let x = 30; x < PANO_W; x += 140) {
+        ctx.fillStyle = '#4a1f16';
+        ctx.beginPath(); ctx.moveTo(x, HORIZON); ctx.lineTo(x, HORIZON - 100);
+        ctx.quadraticCurveTo(x, HORIZON - 150, x + 50, HORIZON - 160); ctx.quadraticCurveTo(x + 100, HORIZON - 150, x + 100, HORIZON - 100);
+        ctx.lineTo(x + 100, HORIZON); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(240, 200, 140, 0.55)'; ctx.lineWidth = 4; ctx.stroke();
+        glowDot(ctx, x + 50, HORIZON - 70, 40, 'rgba(255, 190, 110, 0.25)');
+    }
+    // Hanging lanterns and bunting
+    for (let x = 100; x < PANO_W; x += 280) blob(ctx, x, HORIZON - 120 + r() * 10, 9, 13, '#f2b33d');
+    ctx.strokeStyle = 'rgba(80, 30, 20, 0.6)'; ctx.lineWidth = 2;
+    ctx.beginPath(); for (let x = 0; x <= PANO_W; x += 20) ctx.lineTo(x, HORIZON - 196 + Math.sin(x / 70) * 8); ctx.stroke();
+    for (let x = 10; x < PANO_W; x += 40) {
+        ctx.fillStyle = ['#e63946', '#f4a261', '#2a9d8f', '#e9c46a'][Math.floor(x / 40) % 4];
+        const y = HORIZON - 196 + Math.sin(x / 70) * 8;
+        ctx.beginPath(); ctx.moveTo(x - 10, y); ctx.lineTo(x + 10, y); ctx.lineTo(x, y + 18); ctx.closePath(); ctx.fill();
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#c98a5c'], [1, '#8a5232']]);
+}
+
 function paintTavern(ctx) {
     const r = rng(53);
     // Plastered stone wall with timber framing
@@ -682,6 +717,16 @@ const FLOORS = {
             ctx.beginPath(); ctx.moveTo(x, y - 34); ctx.lineTo(x + 34, y); ctx.lineTo(x, y + 34); ctx.lineTo(x - 34, y); ctx.closePath(); ctx.fill();
         }
     },
+    sandstone: (ctx, s) => {
+        // Large red sandstone flags with a pale inlaid border
+        drawNoise(ctx, s, '#b8653f', '#7c3a22', 101, 12000, 0.3);
+        ctx.strokeStyle = 'rgba(245, 215, 170, 0.75)'; ctx.lineWidth = 6;
+        for (let k = 0; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(0, k * s / 2); ctx.lineTo(s, k * s / 2); ctx.moveTo(k * s / 2, 0); ctx.lineTo(k * s / 2, s); ctx.stroke(); }
+        ctx.fillStyle = 'rgba(245, 215, 170, 0.45)';
+        for (const [x, y] of [[s / 4, s / 4], [3 * s / 4, s / 4], [s / 4, 3 * s / 4], [3 * s / 4, 3 * s / 4]]) {
+            ctx.beginPath(); ctx.moveTo(x, y - 26); ctx.lineTo(x + 26, y); ctx.lineTo(x, y + 26); ctx.lineTo(x - 26, y); ctx.closePath(); ctx.fill();
+        }
+    },
     wovenMat: (ctx, s) => {
         // Woven straw with dyed bands
         const strip = s / 16;
@@ -735,6 +780,7 @@ const ENVIRONMENTS = {
     Go: { pano: paintZenGarden, floor: 'rakedSand', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#e3ddd0', sun: '#fff6e8', hemi: '#f2f2ee', ground: '#a79f8a', extras: 'petals' },
     ChineseCheckers: { pano: paintLanternCourtyard, floor: 'flagstone', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#2a2a40', sun: '#ffe2c8', hemi: '#d8d6f0', ground: '#2a241f' },
     Backgammon: { pano: paintTerrace, floor: 'flagstone', nearTiles: 1.6, horizon: 0.42, panoX: 200, fog: '#e3edf2', sun: '#fff6e6', hemi: '#eef6fb', ground: '#a68c66' },
+    Pachisi: { pano: paintPalaceCourtyard, floor: 'sandstone', nearTiles: 1.6, horizon: 0.44, panoX: 300, fog: '#f0d9b5', sun: '#fff0d4', hemi: '#ffefd8', ground: '#8a4a2c', extras: 'petals' },
     Ludo: { pano: paintFamilyDen, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 260, fog: '#e9d6b4', sun: '#fff1d6', hemi: '#fff3e0', ground: '#6e2a1f' },
     SnakesAndLadders: { pano: paintMeadow, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 220, fog: '#cfe8f5', sun: '#fffaf0', hemi: '#eef8ff', ground: '#3f8a37', extras: 'petals' },
     Mancala: { pano: paintSavanna, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#c47a45', sun: '#ffd9a8', hemi: '#ffe1c4', ground: '#5a2a18' },

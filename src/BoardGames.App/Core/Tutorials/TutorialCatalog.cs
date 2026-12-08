@@ -180,6 +180,14 @@ public static class TutorialCatalog
             Play("Your turn again: roll, then move."),
             Say("Tokens need the exact number to get home. The first with all four home wins. " + Finish),
         ]),
+        new(GameType.Pachisi,
+        [
+            Say("Your four pieces start in the Charkoni, the big square in the middle. They go down the middle of your arm (the bottom one), anticlockwise right round the board, and back up to the centre."),
+            Play("Throw the six cowries (press Throw or click them). Count the shells mouth up: 2 to 6 score that many, 1 up scores 10 and none up scores 25. Only a grace throw (6, 10 or 25) brings a piece out, and it earns another throw."),
+            Say("Land on an opponent's piece to send it back to the Charkoni. The castle squares, marked with a cross, are safe."),
+            Play("Your turn again: throw, then move."),
+            Say("Any throw that reaches the Charkoni takes a piece home. The first with all four home wins; with four players, opposite players are partners and win together. " + Finish),
+        ]),
     }.ToDictionary(t => t.Game);
 
     /// <summary>The tutorial for <paramref name="game"/>, if there is one.</summary>

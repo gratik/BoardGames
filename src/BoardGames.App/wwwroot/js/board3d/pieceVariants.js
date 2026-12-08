@@ -17,6 +17,7 @@ export function variantFor(state, i, piece) {
         }
         case 'SnakesAndLadders': return `${state.counts[i] ?? 0}`; // bitmask of the players on the square
         case 'Ludo': return `${state.counts[i] ?? 0}`; // die value, or every player's tokens as base-5 digits
+        case 'Pachisi': return `${state.counts[i] ?? 0}`; // shells up + 1, or every player's pieces as base-5 digits
         default: return '';
     }
 }

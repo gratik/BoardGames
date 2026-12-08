@@ -37,6 +37,13 @@ public static class CellDescription
                 : SnakesAndLaddersRules.Snakes.TryGetValue(square, out var tail) ? $"Square {square}, snake down to {tail}"
                 : $"Square {square}";
         }
+        if (game == GameType.Pachisi && size == PachisiBoard.Size && index < size * size)
+        {
+            int r = index / size + 1, c = index % size + 1;
+            return index == PachisiRules.ThrowCell ? "Charkoni, the cowries"
+                : PachisiBoard.Castles.Contains(index) ? $"Row {r}, column {c}, castle"
+                : $"Row {r}, column {c}";
+        }
         if (game == GameType.Ludo && size == LudoBoard.Size && index < size * size)
         {
             int r = index / size + 1, c = index % size + 1;
@@ -55,6 +62,19 @@ public static class CellDescription
     {
         if (piece == PieceType.Hit) return "hit";
         if (piece == PieceType.Miss) return "miss";
+        if (game == GameType.Pachisi && piece == PieceType.Pawn)
+        {
+            // The count holds each player's pieces as two base-5 digits: going out, and coming back.
+            var parts = new List<string>();
+            for (int i = 1, code = count; i <= 4; i++, code /= 25)
+            {
+                int n = code % 5 + code / 5 % 5;
+                if (n == 0) continue;
+                string who = ((Player)i) switch { Player.X => "X", Player.O => "O", var p => $"player {(int)p}" };
+                parts.Add(n == 1 ? $"{who} piece" : $"{who} pieces ×{n}");
+            }
+            return parts.Count == 0 ? "empty" : string.Join(" and ", parts);
+        }
         if (game == GameType.Ludo && piece == PieceType.Pawn)
         {
             // The count holds each player's tokens as one base-5 digit.

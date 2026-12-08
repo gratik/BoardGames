@@ -87,6 +87,7 @@ export class PieceFactory {
             case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
             case 'SnakesAndLadders': return this.raceTokens(variant);
             case 'Ludo': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.ludoTokens(variant) : null;
+            case 'Pachisi': return piece === 'Hit' ? this.cowries(variant) : piece === 'Pawn' ? this.pachisiPieces(variant) : null;
             case 'DotsAndBoxes': return piece === 'Pawn' ? this.claimedBox(owner) : this.pencilLine(owner, variant);
             default: return this.fallback(owner);
         }
@@ -711,6 +712,71 @@ export class PieceFactory {
                 const r = owners.length > 3 ? 0.27 : 0.2;
                 token.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
                 token.scaling.setAll(owners.length > 3 ? 0.66 : 0.82);
+            }
+        });
+        return root;
+    }
+
+    /** Every piece on a Pachisi square: two base-5 digits per player (going out, coming back). */
+    pachisiPieces(variant) {
+        const owners = [];
+        for (let k = 0, code = parseInt(variant, 10) || 0; k < 8; k++, code = Math.floor(code / 5))
+            for (let n = code % 5; n > 0; n--) owners.push(Math.floor(k / 2) + 1);
+        if (!owners.length) return null;
+        const root = this.root(`pachisi-${variant}`);
+        owners.forEach((p, k) => {
+            const piece = this.beehive(p);
+            piece.parent = root;
+            if (owners.length > 1) {
+                const a = (k / owners.length) * Math.PI * 2 + Math.PI / 4;
+                const r = owners.length > 3 ? 0.27 : 0.2;
+                piece.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+                piece.scaling.setAll(owners.length > 3 ? 0.66 : 0.82);
+            }
+        });
+        return root;
+    }
+
+    /** A turned wooden Pachisi piece: a rounded beehive with a bead on top, lacquered in the player colour. */
+    beehive(owner) {
+        const B = this.B;
+        const hex = this.ownerHex(owner);
+        const mat = this.mats.plastic(hex, { gloss: 0.7 });
+        const root = this.root(`pachisi-piece-${owner}`);
+        this.lathe('beehive', [[0, 0], [0.2, 0], [0.21, 0.03], [0.2, 0.1], [0.17, 0.2], [0.13, 0.28], [0.08, 0.34], [0.03, 0.37], [0, 0.375]], mat, root, 28);
+        for (const y of [0.1, 0.2]) {
+            const ring = B.MeshBuilder.CreateTorus('beehive-ring', { diameter: y === 0.1 ? 0.4 : 0.34, thickness: 0.025, tessellation: 28 }, this.scene);
+            ring.position.y = y; ring.material = this.mats.plastic(mixHex(hex, '#000000', 0.35), { gloss: 0.6 }); ring.parent = root;
+        }
+        const bead = B.MeshBuilder.CreateSphere('beehive-bead', { diameter: 0.08, segments: 10 }, this.scene);
+        bead.position.y = 0.39; bead.material = this.mats.plastic('#e8c35a', { gloss: 0.9 }); bead.parent = root;
+        return root;
+    }
+
+    /** Six cowrie shells as thrown (variant: shells mouth up + 1). Mouth-up shells show their toothed slit. */
+    cowries(variant) {
+        const up = (parseInt(variant, 10) || 0) - 1;
+        if (up < 0) return null;
+        const B = this.B;
+        const root = this.root(`cowries-${variant}`);
+        const shell = this.mats.plastic('#f4ead2', { gloss: 0.9 });
+        const back = this.mats.plastic('#d9b98a', { gloss: 0.8 });
+        const slit = this.mats.plastic('#4a3426', { gloss: 0.3 });
+        const spots = [[-0.42, -0.2], [0, -0.32], [0.4, -0.18], [-0.36, 0.24], [0.06, 0.18], [0.42, 0.3]];
+        spots.forEach(([x, z], k) => {
+            const mouthUp = k < up;
+            const body = B.MeshBuilder.CreateSphere('cowrie', { diameter: 0.34, segments: 14 }, this.scene);
+            body.scaling.set(0.72, 0.42, 1);
+            body.position.set(x, 0.07, z);
+            body.rotation.y = (k * 1.3) % Math.PI;
+            body.material = mouthUp ? shell : back;
+            body.parent = root;
+            if (mouthUp) {
+                const groove = B.MeshBuilder.CreateBox('cowrie-slit', { width: 0.03, height: 0.02, depth: 0.26 }, this.scene);
+                groove.position.y = 0.18; groove.material = slit; groove.parent = body;
+            } else {
+                const ridge = B.MeshBuilder.CreateSphere('cowrie-spots', { diameter: 0.22, segments: 8 }, this.scene);
+                ridge.scaling.set(0.8, 0.3, 1); ridge.position.y = 0.12; ridge.material = this.mats.plastic('#b08a5a', { gloss: 0.7 }); ridge.parent = body;
             }
         });
         return root;

@@ -7,7 +7,7 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard, backgammonCell, LUDO, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
+import { buildBoard, backgammonCell, LUDO, PACHISI, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS } from './palette.js';
@@ -18,6 +18,16 @@ import { landingMethods } from './landing.js';
 import { markerMethods } from './markers.js';
 import { cameraMethods } from './camera.js';
 import { autoQualityMethods } from './autoQuality.js';
+
+// How syncCross reads each cross-shaped race board.
+const LUDO_SYNC = {
+    slots: 4, dice: LUDO.dice, marker: LUDO.roller, maxMove: 6, seats: LUDO.seats, cellAt: LUDO.cellAt,
+    stepOf: (seat, cell) => LUDO.stepOf(seat, cell),
+};
+const PACHISI_SYNC = {
+    slots: 8, dice: PACHISI.dice, marker: PACHISI.marker, maxMove: 25, seats: PACHISI.seats, cellAt: PACHISI.cellAt,
+    stepOf: PACHISI.stepOf,
+};
 
 export function createBoardRenderer(canvas, domGrid, dotnet) {
     return new BoardRenderer(canvas, domGrid, dotnet);
@@ -411,8 +421,8 @@ class BoardRenderer {
             this.syncRace(state, next);
             return;
         }
-        if (state.game === 'Ludo') {
-            this.syncLudo(state, next);
+        if (state.game === 'Ludo' || state.game === 'Pachisi') {
+            this.syncCross(state, next, state.game === 'Ludo' ? LUDO_SYNC : PACHISI_SYNC);
             return;
         }
 
@@ -647,18 +657,20 @@ class BoardRenderer {
     }
 
     /**
-     * Ludo: changed squares are rebuilt; the token that moved hops along its route, and any token
-     * it knocked off flies back to its yard.
+     * Ludo and Pachisi: changed squares are rebuilt; the piece that moved hops along its route, and
+     * any piece it knocked off flies back to its yard (or the Charkoni) once it lands.
+     * <geo> describes the board: how a square's count splits into per-player digits (<slots>: one per
+     * player, or two in Pachisi, going out and coming back), where routes run, and the die cells.
      */
-    syncLudo(state, next) {
+    syncCross(state, next, geo) {
         const prev = this.pieces;
-        const digits = e => { const d = []; for (let p = 0, c = parseInt(e?.variant, 10) || 0; p < 4; p++, c = Math.floor(c / 5)) d.push(c % 5); return d; };
+        const digits = e => { const d = []; for (let k = 0, c = parseInt(e?.variant, 10) || 0; k < geo.slots; k++, c = Math.floor(c / 5)) d.push(c % 5); return d; };
         const changed = [];
         for (const i of new Set([...prev.keys(), ...next.keys()])) if (prev.get(i)?.key !== next.get(i)?.key) changed.push(i);
-        const tokenCells = changed.filter(i => i !== LUDO.dice && i !== LUDO.roller);
+        const tokenCells = changed.filter(i => i !== geo.dice && i !== geo.marker);
         const before = new Map(tokenCells.map(i => [i, digits(prev.get(i))]));
         const after = new Map(tokenCells.map(i => [i, digits(next.get(i))]));
-        const rolled = changed.includes(LUDO.dice) && next.get(LUDO.dice);
+        const rolled = changed.includes(geo.dice) && next.get(geo.dice);
 
         for (const i of changed) {
             prev.get(i)?.node.dispose(false, false);
@@ -668,34 +680,42 @@ class BoardRenderer {
         }
         if (rolled) this.sfx('dice');
 
-        const seats = LUDO.seats(state.players ?? 2);
+        const seats = geo.seats(state.players ?? 2);
+        const perPlayer = geo.slots / 4;
         const flights = [];
         for (let p = 1; p <= seats.length; p++) {
-            const from = tokenCells.filter(i => after.get(i)[p - 1] < before.get(i)[p - 1]);
-            const to = tokenCells.filter(i => after.get(i)[p - 1] > before.get(i)[p - 1]);
+            const slotsOf = [...Array(perPlayer).keys()].map(k => (p - 1) * perPlayer + k);
+            const from = [], to = [];
+            for (const i of tokenCells) for (const k of slotsOf) {
+                const d = after.get(i)[k] - before.get(i)[k];
+                for (let n = 0; n < -d; n++) from.push({ cell: i, ret: k % perPlayer === 1 });
+                for (let n = 0; n < d; n++) to.push({ cell: i, ret: k % perPlayer === 1 });
+            }
             for (const a of from) {
                 const b = to.shift();
-                if (b !== undefined) flights.push({ p, a, b, seat: seats[p - 1] });
+                if (b) flights.push({ p, a, b, seat: seats[p - 1] });
             }
         }
-        const at = (i, y = 0) => this.cellPos(i).add(new this.B.Vector3(0, y, 0));
-        // The mover goes first; tokens it knocked off fly home once it lands.
-        flights.sort((x, y) => (LUDO.stepOf(x.seat, x.b) === -1) - (LUDO.stepOf(y.seat, y.b) === -1));
+        const at = i => this.cellPos(i).clone();
+        const stepOf = (seat, x) => geo.stepOf(seat, x.cell, x.ret);
+        // The mover goes first; pieces it knocked off fly home once it lands.
+        flights.sort((x, y) => (stepOf(x.seat, x.b) === -1) - (stepOf(y.seat, y.b) === -1));
         let moverTime = 0;
         for (const f of flights) {
-            const s0 = LUDO.stepOf(f.seat, f.a), s1 = LUDO.stepOf(f.seat, f.b);
+            const s0 = stepOf(f.seat, f.a), s1 = stepOf(f.seat, f.b);
             const segments = [];
-            if (s1 === -1) { // knocked back to the yard
-                segments.push({ pts: [at(f.a), at(f.b)], hop: 1.4, dur: this.pace * 1.6, sfx: 'capture' });
-            } else if (s0 === -1) { // out onto the start square
-                segments.push({ pts: [at(f.a), at(f.b)], hop: 0.9, dur: this.pace * 0.9 });
-            } else if (s0 !== null && s1 !== null && s1 > s0 && s1 - s0 <= 6) {
-                for (let s = s0; s < s1; s++) segments.push({ pts: [at(LUDO.cellAt(f.seat, s)), at(LUDO.cellAt(f.seat, s + 1))], hop: 0.45, dur: this.pace * 0.3 });
+            if (s1 === -1) { // knocked back to the start
+                segments.push({ pts: [at(f.a.cell), at(f.b.cell)], hop: 1.4, dur: this.pace * 1.6, sfx: 'capture' });
+            } else if (s0 === -1) { // out onto the first square
+                segments.push({ pts: [at(f.a.cell), at(f.b.cell)], hop: 0.9, dur: this.pace * 0.9 });
+            } else if (s0 !== null && s1 !== null && s1 > s0 && s1 - s0 <= geo.maxMove) {
+                const dur = Math.min(this.pace * 0.3, this.pace * 2.6 / (s1 - s0)); // long throws hop faster
+                for (let s = s0; s < s1; s++) segments.push({ pts: [at(geo.cellAt(f.seat, s)), at(geo.cellAt(f.seat, s + 1))], hop: 0.45, dur });
             } else {
-                segments.push({ pts: [at(f.a), at(f.b)], hop: 0.8, dur: this.pace }); // undo, replays
+                segments.push({ pts: [at(f.a.cell), at(f.b.cell)], hop: 0.8, dur: this.pace }); // undo, replays
             }
             const knocked = s1 === -1 && s0 !== -1;
-            const took = this.runToken(this.factory.create('Ludo', 'Pawn', f.p, String(5 ** (f.p - 1))), segments, f.b, knocked ? moverTime : 0);
+            const took = this.runToken(this.factory.create(state.game, 'Pawn', f.p, String(5 ** ((f.p - 1) * perPlayer))), segments, f.b.cell, knocked ? moverTime : 0);
             if (!knocked) moverTime = Math.max(moverTime, took);
         }
     }
