@@ -386,6 +386,7 @@ public sealed partial class HomeViewModel : IDisposable
         {
             await _js.InvokeVoidAsync("localStorage.setItem", "ttt_muted", Muted.ToString().ToLowerInvariant());
             await _js.InvokeVoidAsync("bgAmbience.refresh");
+            await _js.InvokeVoidAsync("bgMusic.refresh");
         }
         catch { }
         NotifyStateChanged();

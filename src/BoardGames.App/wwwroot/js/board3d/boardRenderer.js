@@ -107,6 +107,7 @@ class BoardRenderer {
         if (!this.preview) {
             window.tttSound?.setBoardSounds(false);
             window.bgAmbience?.stop();
+            window.bgMusic?.stop();
         }
         this.resizeObserver?.disconnect();
         this.canvas.removeEventListener('pointerleave', this.onLeave);
@@ -234,7 +235,10 @@ class BoardRenderer {
             palette: 'standard', reduceMotion: false, autoQuality: true, ...(state.graphics ?? {}) };
         // Measure the frame rate afresh for each game (and when automatic quality is switched on).
         if (!prev || prev.game !== state.game || (this.gfx.autoQuality && !prev.graphics?.autoQuality)) this.resetAutoQuality();
-        if (!this.preview && (!prev || prev.game !== state.game)) window.tttSound?.setGame(state.game);
+        if (!this.preview && (!prev || prev.game !== state.game)) {
+            window.tttSound?.setGame(state.game);
+            window.bgMusic?.set(state.game); // the game's music (music.js has its own switch and follows Mute)
+        }
         Object.assign(COLOURS, PALETTES[this.gfx.palette] ?? PALETTES.standard);
         if (this.gfx.reduceMotion) this.gfx.effects = false; // no drifting particles or bursts
         this.tweens.speed = this.gfx.reduceMotion ? 3 : 1;

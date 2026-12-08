@@ -219,6 +219,7 @@ window.tttSound = (function () {
     /** Plays the game's win, loss or draw tune on its own instrument. */
     function tune(kind, game) {
         const kit = kitFor(game);
+        window.bgMusic?.duck(kind === 'loss' && kit.loss ? 3.5 : 2.5); // let the tune be heard over the music
         if (kit[kind] && EFFECTS[kit[kind]]) { EFFECTS[kit[kind]](); return; }
         const notes = (TUNES[kit.tune] ?? TUNES.major)[kind];
         const voice = VOICES[kit.voice] ?? VOICES.piano;

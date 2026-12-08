@@ -110,6 +110,7 @@ Components subscribe in `OnInitialized` and unsubscribe in `Dispose`.
 | Key | Content | Written by |
 |-----|---------|------------|
 | `ttt_game_state` | Serialized game + move history | `HomeViewModel.SaveGameStateAsync` |
+| `bg_music`, `bg_music_volume`, `bg_sfx_volume` | Music on/off and volume, sound-effect volume | `music.js`, `sound.js` |
 | `ttt_player_prefs` | Player names and colors. Only PvP names are saved; computer names in PvC/CvC, and renames made there, never replace them | `HomeViewModel.SavePlayerPrefsAsync` |
 | `ttt_stats_{mode}` | Win/loss/draw counts per mode | `LocalStorageStatsService` |
 | `bg_progress_v1` | Per-game records, finished tutorials, solved puzzles, unlocked achievements | `LocalStorageProgressService` |
