@@ -102,6 +102,7 @@ BoardGames.App/
 │       └── {GameType}Help.razor # One rules page per game (ChessHelp.razor, GoHelp.razor…)
 └── wwwroot/
     ├── app.css                  # Global styles (themes, header, palettes, reduce motion)
+    ├── audio/                   # Free-licensed background music (CC0 / public domain), see CREDITS.md
     ├── images/takethebrain/     # Piece photos for the Take the Brain DOM fallback
     ├── js/                      # sound.js, ambience.js, effects.js, localStorage.js, navigation.js
     │   └── board3d/             # Babylon.js board renderer (see 3d-rendering.md)

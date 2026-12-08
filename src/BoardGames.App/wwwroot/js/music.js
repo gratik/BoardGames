@@ -12,8 +12,15 @@ window.bgMusic = (function () {
     const LOOKAHEAD = 0.25;     // schedule notes this far ahead (seconds)
 
     // ── Recorded tracks (all CC0 / public domain, or CC-BY with credit) ─────────────────────
-    // { src: 'audio/…', title, author, licence, url }
-    const TRACKS = {};
+    // { src: 'audio/…', title, author, licence, url } — keep wwwroot/audio/CREDITS.md in step.
+    const C = 'https://commons.wikimedia.org/wiki/File:';
+    const TRACKS = {
+        Chess: [{ src: 'audio/chess-bach-partita3-preludio.ogg', title: 'Bach: Partita No. 3, Preludio', author: 'Gordon Rowland, Musopen', licence: 'Public domain', url: C + 'Johann_Sebastian_Bach_-_partita_no._3_in_e_major,_bwv_1006_-_1._preludio.ogg' }],
+        Othello: [{ src: 'audio/othello-satie-gymnopedie1.ogg', title: 'Satie: Gymnopédie No. 1', author: 'Teknopazzo', licence: 'CC0', url: C + 'Gymnopedie_No._1..ogg' }],
+        Draughts: [{ src: 'audio/draughts-chopin-waltz-op69-1.ogg', title: 'Chopin: Waltz Op. 69 No. 1', author: 'Musopen', licence: 'CC0', url: C + 'Chopin-waltz-op-69-no-1-in-a-flat-major.ogg' }],
+        ConnectFour: [{ src: 'audio/connectfour-joplin-entertainer.ogg', title: 'Joplin: The Entertainer', author: 'Mutopia Project', licence: 'Public domain', url: C + 'The_Entertainer_-_Scott_Joplin.ogg' }],
+        Battleship: [{ src: 'audio/battleship-haul-the-woodpile-down.ogg', title: 'Haul the Woodpile Down (sea shanty)', author: 'Traditional', licence: 'Public domain', url: C + 'HaultheWoodpileDown.ogg' }],
+    };
 
     // ── Composed styles ─────────────────────────────────────────────────────────────────────
     const MAJOR = [0, 2, 4, 5, 7, 9, 11], MINOR = [0, 2, 3, 5, 7, 8, 10], HARMONIC = [0, 2, 3, 5, 7, 8, 11];
@@ -287,14 +294,17 @@ window.bgMusic = (function () {
         out.gain.setValueAtTime(0, ctx.currentTime);
         out.gain.linearRampToValueAtTime(1, ctx.currentTime + FADE);
         src.connect(out).connect(master);
+        const item = { kind: 'file', title: track.title, author: track.author, out, stop: () => { el.pause(); el.removeAttribute('src'); } };
+        // A browser that can't play the file (or a missing file) moves on to the next item.
+        el.addEventListener('error', () => { if (current === item) api.next(); }, { once: true });
         el.play().catch(() => { });
-        return { kind: 'file', title: track.title, author: track.author, out, stop: () => { el.pause(); el.src = ''; } };
+        return item;
     }
 
     function playlist(game) {
-        const list = [];
+        // Recorded tracks first where a game has them, then its composed music.
+        const list = (TRACKS[game] ?? []).map(t => ({ track: t }));
         if (STYLE_FOR[game]) list.push({ style: STYLE_FOR[game] });
-        for (const t of TRACKS[game] ?? []) list.push({ track: t });
         return list;
     }
 
