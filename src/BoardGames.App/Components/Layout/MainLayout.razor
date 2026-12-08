@@ -38,11 +38,13 @@
                         }
                     </select>
                 }
-                @if (ViewModel.Mode == GameMode.PvC && ViewModel.PlayerCount == 2)
+                @if (ViewModel.Mode == GameMode.PvC)
                 {
-                    <select class="select-sm" value="@ViewModel.HumanSide" @onchange="HandleHumanSideChange" title="Which side you play">
-                        <option value="@Player.X">@ViewModel.SideLabel(Player.X)</option>
-                        <option value="@Player.O">@ViewModel.SideLabel(Player.O)</option>
+                    <select class="select-sm side-select" value="@ViewModel.HumanSide" @onchange="HandleHumanSideChange" title="Which side you play">
+                        @foreach (var side in ViewModel.Seats)
+                        {
+                            <option value="@side">@ViewModel.SideLabel(side)</option>
+                        }
                     </select>
                 }
                 <select class="select-sm" value="@ViewModel.Difficulty" @onchange="HandleDifficultyChange"

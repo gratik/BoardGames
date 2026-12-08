@@ -113,7 +113,7 @@ A plate for each player (avatar, name) either side of the turn or result text. T
 
 ### GameControls.razor
 
-Player name/color editors, hint button, AI visualization toggle, step-through controls, perspective sliders (3D). Its **3D graphics** group holds the `GraphicsSettings` switches (backgrounds, shadows, effects, animations, traditional Go stones, high quality, and **Automatic quality**, which lets the renderer turn graphics down on a slow device; see [3D rendering](3d-rendering.md#graphics-settings-and-replays)). When that happens a short notice (`.quality-toast`, `HomeViewModel.QualityNotice`) says what was turned off.
+Player name/color editors (X and O, plus players 3–6 in games for more than two), hint button, AI visualization toggle, step-through controls, perspective sliders (3D). Its **3D graphics** group holds the `GraphicsSettings` switches (backgrounds, shadows, effects, animations, traditional Go stones, high quality, and **Automatic quality**, which lets the renderer turn graphics down on a slow device; see [3D rendering](3d-rendering.md#graphics-settings-and-replays)). When that happens a short notice (`.quality-toast`, `HomeViewModel.QualityNotice`) says what was turned off.
 
 ### MoveHistory.razor
 
@@ -253,7 +253,7 @@ When you add a game, add its lesson to `TutorialCatalog` (the catalog test fails
 
 Shown when `Engine.Result != InProgress` (and not while replaying). It names the winner (or a draw), the reason the rules gave, the number of moves and the game, with **Rematch** (`StartNewGameAsync`), **Replay** (closes the card and starts `ToggleReplayPlayback` from move 0) and a close button. It sits inside the game card over the top of the board (bottom of the card on phones), so it never covers the header however many lines the header wraps to. Closing hides it for that finished game only (`Home.razor` remembers game, move count and result).
 
-The camera cue line over the board only appears when the CvC camera director has a message (`CameraCueMessage`).
+The camera cue line over the board only appears when the CvC camera director has a message (`CameraCueMessage`). Starting a new game or changing mode clears it (`CameraOverlayManager.Reset`), so a CvC note like "Camera hold: Draw" doesn't linger in other modes.
 
 In CvC, game end triggers automatic restart after a pause — the card may show briefly.
 

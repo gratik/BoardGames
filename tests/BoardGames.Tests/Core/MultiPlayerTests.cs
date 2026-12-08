@@ -162,4 +162,22 @@ public class MultiPlayerTests
         foreach (var i in goal.Skip(1)) board.MakeMove(i, Player.P4, PieceType.Pawn);
         Assert.Equal(GameResult.XWins, rules.CheckResult(board));
     }
+
+    [Fact]
+    public void SeatLabels_AreOrdinals()
+    {
+        Assert.Equal(["Play 1st", "Play 2nd", "Play 3rd", "Play 4th", "Play 5th", "Play 6th"],
+            PlayerTurns.InPlay(6).Select(PlayerTurns.SeatLabel));
+    }
+
+    [Fact]
+    public void CameraOverlay_Reset_ClearsTheCueMessage()
+    {
+        var overlay = new CameraOverlayManager(Mock.Of<ILogger<CameraOverlayManager>>());
+        overlay.SetCueMessage("Camera hold: X (AI)", () => { });
+        overlay.Cancel();
+        Assert.NotNull(overlay.CueMessage);
+        overlay.Reset();
+        Assert.Null(overlay.CueMessage);
+    }
 }

@@ -294,8 +294,6 @@
             ReplayBoard is null ? null : ReplayMoveCount).ToJson();
     }
 
-    private Player HumanSideOrX => Engine.HumanSide == Player.O ? Player.O : Player.X;
-
     private bool IsHumanTurn()
     {
         if (ReplayBoard is not null || InputLocked) return false;

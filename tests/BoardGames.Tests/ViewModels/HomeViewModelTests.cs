@@ -276,4 +276,51 @@ public class HomeViewModelTests
         Assert.Equal(4, names.Distinct().Count());
         Assert.DoesNotContain("Player 3", names);
     }
+
+    [Fact]
+    public async Task AgainstTheComputer_TheHumanCanTakeAnySeat()
+    {
+        var engine = CreateStarEngine();
+        var vm = CreateViewModel(engine);
+        await vm.HandleGameTypeChangedAsync(GameType.ChineseCheckers);
+        await vm.HandleModeChangedAsync(GameMode.PvC);
+        await vm.HandlePlayerCountChangedAsync(4);
+
+        Assert.Equal([Player.X, Player.O, Player.P3, Player.P4], vm.Seats);
+        Assert.Equal("Play 3rd", vm.SideLabel(Player.P3));
+        await vm.HandleHumanSideChangedAsync(Player.P3);
+
+        Assert.Equal(Player.P3, vm.HumanSide);
+        Assert.Equal(Player.P3, engine.HumanSide);
+        Assert.Equal("Player", vm.NameOf(Player.P3));
+        Assert.NotEqual("Player", vm.NameOf(Player.X));
+
+        // Fewer players: a seat that is no longer at the table falls back to X.
+        await vm.HandleHumanSideChangedAsync(Player.P4);
+        await vm.HandlePlayerCountChangedAsync(3);
+        Assert.Equal(Player.X, vm.HumanSide);
+    }
+
+    [Fact]
+    public async Task ExtraPlayers_CanBeRenamedAndRecoloured_AndKeepTheirNamesInPvP()
+    {
+        var engine = CreateStarEngine();
+        var vm = CreateViewModel(engine);
+        await vm.HandleGameTypeChangedAsync(GameType.ChineseCheckers);
+        await vm.HandlePlayerCountChangedAsync(3);
+
+        await vm.SetExtraPlayerAsync(new PlayerInfo(Player.P3, "Cat", "#123456"));
+        Assert.Equal(new PlayerInfo(Player.P3, "Cat", "#123456"), vm.PlayersInPlay[2]);
+
+        await vm.HandleModeChangedAsync(GameMode.CvC);
+        Assert.NotEqual("Cat", vm.NameOf(Player.P3));        // computers get computer names…
+        Assert.Equal("#123456", vm.ColourOf(Player.P3));      // …but keep the colour
+        await vm.HandleModeChangedAsync(GameMode.PvP);
+        Assert.Equal("Cat", vm.NameOf(Player.P3));
+
+        await vm.SetExtraPlayerAsync(new PlayerInfo(Player.P3, "  ", "#123456"));
+        Assert.Equal("Player 3", vm.NameOf(Player.P3));
+        await vm.SetExtraPlayerAsync(new PlayerInfo(Player.O, "Nope", "#000000")); // X and O have their own setters
+        Assert.NotEqual("Nope", vm.NameOf(Player.O));
+    }
 }

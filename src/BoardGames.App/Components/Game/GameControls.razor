@@ -28,6 +28,19 @@
                             <input id="player-o-color" type="color" value="@PlayerOColor" @oninput="HandlePlayerOColorInput" class="color-input" title="O colour" />
                         </div>
                     </div>
+                    @foreach (var extra in ExtraPlayers ?? [])
+                    {
+                        var side = extra;
+                        <div class="player-config extra-player" @key="side.Side">
+                            <div class="player-label">Player @((int)side.Side)</div>
+                            <div class="player-inputs">
+                                <input id="player-@((int)side.Side)-name" value="@side.Name" maxlength="12" class="name-input" placeholder="Name"
+                                       @oninput="e => OnExtraPlayerChanged.InvokeAsync(side with { Name = e.Value?.ToString() ?? string.Empty })" />
+                                <input id="player-@((int)side.Side)-color" type="color" value="@side.Colour" class="color-input" title="Player @((int)side.Side) colour"
+                                       @oninput="e => OnExtraPlayerChanged.InvokeAsync(side with { Colour = e.Value?.ToString() ?? side.Colour })" />
+                            </div>
+                        </div>
+                    }
                 </div>
 
                 <div class="graphics-settings" role="group" aria-label="3D graphics">
@@ -135,6 +148,10 @@
     [Parameter] public EventCallback<string> OnPlayerONameChanged { get; set; }
     [Parameter] public EventCallback<string> OnPlayerXColorChanged { get; set; }
     [Parameter] public EventCallback<string> OnPlayerOColorChanged { get; set; }
+
+    /// <summary>Players 3–6 in games for more than two, with their names and colours to edit.</summary>
+    [Parameter] public IReadOnlyList<PlayerInfo>? ExtraPlayers { get; set; }
+    [Parameter] public EventCallback<PlayerInfo> OnExtraPlayerChanged { get; set; }
 
     [Parameter] public bool ShowAiVisualization { get; set; }
     [Parameter] public EventCallback<bool> OnShowAiVisualizationChanged { get; set; }

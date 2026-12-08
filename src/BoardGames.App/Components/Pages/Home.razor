@@ -209,6 +209,8 @@ else
                           OnPlayerONameChanged="ViewModel.SetPlayerONameAsync"
                           OnPlayerXColorChanged="ViewModel.SetPlayerXColorAsync"
                           OnPlayerOColorChanged="ViewModel.SetPlayerOColorAsync"
+                          ExtraPlayers="ViewModel.PlayersInPlay.Skip(2).ToList()"
+                          OnExtraPlayerChanged="ViewModel.SetExtraPlayerAsync"
                           ShowAiVisualization="@ViewModel.ShowAiVisualization"
                           OnShowAiVisualizationChanged="ViewModel.SetShowAiVisualization"
                           VisualizationMode="@ViewModel.VisualizationMode"

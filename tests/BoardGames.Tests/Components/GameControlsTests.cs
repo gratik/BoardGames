@@ -60,4 +60,19 @@ public class GameControlsTests : BunitContext
 
         Assert.False(changed?.AutoQuality);
     }
+
+    [Fact]
+    public void ExtraPlayers_HaveTheirOwnNameAndColourEditors()
+    {
+        PlayerInfo? changed = null;
+        var cut = Render<GameControls>(p => p
+            .Add(c => c.ExtraPlayers, [new PlayerInfo(Player.P3, "Player 3", "#2e9d4f"), new PlayerInfo(Player.P4, "Player 4", "#e0a800")])
+            .Add(c => c.OnExtraPlayerChanged, (PlayerInfo info) => changed = info));
+
+        Assert.Equal(2, cut.FindAll(".extra-player").Count);
+        cut.Find("#player-3-name").Input("Cat");
+        Assert.Equal(new PlayerInfo(Player.P3, "Cat", "#2e9d4f"), changed);
+        cut.Find("#player-4-color").Input("#000000");
+        Assert.Equal(new PlayerInfo(Player.P4, "Player 4", "#000000"), changed);
+    }
 }

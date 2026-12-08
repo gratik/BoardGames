@@ -77,6 +77,13 @@ namespace BoardGames.App.Core.Services
             OverlayText = null;
         }
 
+        /// <summary>Cancel and also clear the cue message (a fresh game, or leaving CvC).</summary>
+        public void Reset()
+        {
+            Cancel();
+            CueMessage = null;
+        }
+
         private async Task ExecuteAfterDelayAsync(int delayMs, CancellationToken token, Func<Task> action)
         {
             try

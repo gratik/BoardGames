@@ -93,8 +93,12 @@ public sealed partial class HomeViewModel : IDisposable
     public IReadOnlyList<int> PlayerCounts => GameCatalog.Get(SelectedGame).SupportedPlayerCounts;
     public bool IsPlayerCountSupported => PlayerCounts.Count > 1 && Mode != GameMode.Online;
 
-    /// <summary>Names for players 3–6 (X and O have their own, editable ones).</summary>
+    /// <summary>Current names for players 3–6 (computer names in PvC/CvC).</summary>
     private readonly Dictionary<Player, string> _extraNames = new();
+
+    /// <summary>Names chosen for players 3–6 for PvP, and their colours (saved with the player prefs).</summary>
+    private readonly Dictionary<Player, string> _customNames = new();
+    private readonly Dictionary<Player, string> _extraColours = new();
 
     /// <summary>The players in the current game, in turn order, with their names and colours.</summary>
     public IReadOnlyList<PlayerInfo> PlayersInPlay =>
@@ -104,15 +108,29 @@ public sealed partial class HomeViewModel : IDisposable
     {
         Player.X => PlayerXName,
         Player.O => PlayerOName,
-        _ => _extraNames.TryGetValue(side, out var name) ? name : PlayerTurns.DefaultName(side),
+        _ => _extraNames.TryGetValue(side, out var name) ? name
+            : _customNames.TryGetValue(side, out var custom) ? custom
+            : PlayerTurns.DefaultName(side),
     };
 
     public string ColourOf(Player side) => side switch
     {
         Player.X => PlayerXColor,
         Player.O => PlayerOColor,
-        _ => PlayerTurns.DefaultColour(side),
+        _ => _extraColours.TryGetValue(side, out var colour) ? colour : PlayerTurns.DefaultColour(side),
     };
+
+    /// <summary>Rename or recolour player 3–6 (X and O have their own setters).</summary>
+    public async Task SetExtraPlayerAsync(PlayerInfo player)
+    {
+        if (player.Side < Player.P3) return;
+        var name = string.IsNullOrWhiteSpace(player.Name) ? PlayerTurns.DefaultName(player.Side) : player.Name.Trim();
+        _customNames[player.Side] = name;
+        _extraNames[player.Side] = name;
+        _extraColours[player.Side] = player.Colour;
+        await SavePlayerPrefsAsync();
+        NotifyStateChanged();
+    }
     public int? HintIndex { get; private set; }
     public int? SelectedSourceIndex { get; private set; }
     public IReadOnlyList<int>? ValidDestinations { get; private set; }
@@ -307,7 +325,7 @@ public sealed partial class HomeViewModel : IDisposable
         await Task.Delay(350);
         ShowResetAnim = false;
         _cvcScheduler.Cancel();
-        _cameraOverlay.Cancel();
+        _cameraOverlay.Reset();
         _resultPersisted = false;
         _cvcMoveDelay = CvcStartDelay;
         
@@ -544,6 +562,7 @@ public sealed partial class HomeViewModel : IDisposable
         EndTutorial();
         EndPuzzle();
         Mode = mode;
+        _cameraOverlay.Reset(); // CvC's camera notes don't belong to other modes
         if (mode == GameMode.Online)
         {
             // Show the lobby; the game starts when a room is created or joined.
@@ -553,7 +572,7 @@ public sealed partial class HomeViewModel : IDisposable
             return;
         }
         if (mode != GameMode.PvP) AssignAiNamesIfNeeded(); // keep custom PvP names
-        else _extraNames.Clear(); // players 3–6 go back to "Player 3"…
+        else _extraNames.Clear(); // players 3–6 go back to their PvP names
         await StartNewGameAsync();
     }
 
@@ -585,14 +604,17 @@ public sealed partial class HomeViewModel : IDisposable
     }
 
     /// <summary>Friendly name for a side in the current game, used by the "play as" picker.</summary>
-    public string SideLabel(Player side) => GameCatalog.SideLabel(SelectedGame, side);
+    public string SideLabel(Player side) => PlayerCount > 2 ? PlayerTurns.SeatLabel(side) : GameCatalog.SideLabel(SelectedGame, side);
+
+    /// <summary>The seats the human can take against the computer.</summary>
+    public IReadOnlyList<Player> Seats => PlayerTurns.InPlay(PlayerCount);
 
     /// <summary>Choose which side the human plays against the computer, then start a new game.</summary>
     public async Task HandleHumanSideChangedAsync(Player side)
     {
         EndTutorial();
         EndPuzzle();
-        HumanSide = side == Player.O ? Player.O : Player.X;
+        HumanSide = PlayerTurns.InPlay(PlayerCount).Contains(side) ? side : Player.X;
         AssignAiNamesIfNeeded();
         await StartNewGameAsync();
     }
@@ -604,8 +626,8 @@ public sealed partial class HomeViewModel : IDisposable
         EndTutorial();
         EndPuzzle();
         PlayerCount = players;
-        // With more than two, the human (against the computer) always plays X, who moves first.
-        if (PlayerCount > 2) HumanSide = Player.X;
+        // Keep the human's seat if it is still at the table.
+        if (!PlayerTurns.InPlay(PlayerCount).Contains(HumanSide)) HumanSide = Player.X;
         AssignAiNamesIfNeeded();
         await StartNewGameAsync();
     }
@@ -622,6 +644,7 @@ public sealed partial class HomeViewModel : IDisposable
         if (!game.SupportedPlayerCounts.Contains(PlayerCount))
         {
             PlayerCount = 2;
+            if (HumanSide > Player.O) HumanSide = Player.X;
             AssignAiNamesIfNeeded();
         }
         await StartNewGameAsync();
@@ -829,8 +852,14 @@ public sealed partial class HomeViewModel : IDisposable
     {
         try
         {
-            var prefs = JsonSerializer.Serialize(new { _playerXName = PlayerXName, _playerOName = PlayerOName, _playerXColor = PlayerXColor, _playerOColor = PlayerOColor });
-            await _js.InvokeVoidAsync("localStorage.setItem", "ttt_player_prefs", prefs);
+            var prefs = new Dictionary<string, string>
+            {
+                ["_playerXName"] = PlayerXName, ["_playerOName"] = PlayerOName,
+                ["_playerXColor"] = PlayerXColor, ["_playerOColor"] = PlayerOColor,
+            };
+            foreach (var (side, name) in _customNames) prefs[$"_player{(int)side}Name"] = name;
+            foreach (var (side, colour) in _extraColours) prefs[$"_player{(int)side}Color"] = colour;
+            await _js.InvokeVoidAsync("localStorage.setItem", "ttt_player_prefs", JsonSerializer.Serialize(prefs));
         }
         catch { }
     }
@@ -883,8 +912,8 @@ public sealed partial class HomeViewModel : IDisposable
             PerspectiveRotationX = state.RotX;
             PerspectiveRotationZ = state.RotZ;
             PerspectiveSpacing = state.Spacing;
-            HumanSide = state.HumanSide == Player.O ? Player.O : Player.X;
             PlayerCount = game.SupportedPlayerCounts.Contains(state.Players) ? state.Players : 2;
+            HumanSide = PlayerTurns.InPlay(PlayerCount).Contains(state.HumanSide) ? state.HumanSide : Player.X;
             _engine.HumanSide = HumanSide;
             AssignAiNamesIfNeeded();
 
@@ -908,6 +937,11 @@ public sealed partial class HomeViewModel : IDisposable
                     if (prefs.TryGetValue("_playerOName", out var oName)) PlayerOName = oName;
                     if (prefs.TryGetValue("_playerXColor", out var xColor)) PlayerXColor = xColor;
                     if (prefs.TryGetValue("_playerOColor", out var oColor)) PlayerOColor = oColor;
+                    for (var side = Player.P3; side <= Player.P6; side++)
+                    {
+                        if (prefs.TryGetValue($"_player{(int)side}Name", out var name)) _customNames[side] = name;
+                        if (prefs.TryGetValue($"_player{(int)side}Color", out var colour)) _extraColours[side] = colour;
+                    }
                 }
             }
         }
@@ -991,22 +1025,24 @@ public sealed partial class HomeViewModel : IDisposable
     private void AssignAiNamesIfNeeded()
     {
         var rng = new Random();
-        if (Mode == GameMode.CvC) { PlayerXName = PickAiName(rng, string.Empty); PlayerOName = PickAiName(rng, PlayerXName); }
-        else if (Mode == GameMode.PvC && HumanSide == Player.O) { PlayerXName = PickAiName(rng, string.Empty); PlayerOName = "Player"; }
-        else if (Mode == GameMode.PvC) { PlayerXName = "Player"; PlayerOName = PickAiName(rng, string.Empty); }
-        else { PlayerXName = "Player X"; PlayerOName = "Player O"; }
-
-        // Players 3–6 are computers in PvC and CvC, and named by number in PvP.
         _extraNames.Clear();
-        foreach (var side in PlayerTurns.InPlay(PlayerCount).Skip(2))
+        if (Mode is GameMode.PvC or GameMode.CvC)
         {
-            _extraNames[side] = Mode is GameMode.PvC or GameMode.CvC
-                ? PickAiName(rng, [PlayerXName, PlayerOName, .. _extraNames.Values])
-                : PlayerTurns.DefaultName(side);
+            // Everyone is a computer except the human's seat in PvC.
+            var taken = new List<string>();
+            string NameFor(Player side)
+            {
+                if (Mode == GameMode.PvC && side == HumanSide) return "Player";
+                var name = PickAiName(rng, taken);
+                taken.Add(name);
+                return name;
+            }
+            PlayerXName = NameFor(Player.X);
+            PlayerOName = NameFor(Player.O);
+            foreach (var side in PlayerTurns.InPlay(PlayerCount).Skip(2)) _extraNames[side] = NameFor(side);
         }
+        else { PlayerXName = "Player X"; PlayerOName = "Player O"; } // players 3–6 use their PvP names
     }
-
-    private static string PickAiName(Random rng, string exclude) => PickAiName(rng, [exclude]);
 
     private static string PickAiName(Random rng, IReadOnlyCollection<string> exclude)
     {

@@ -60,6 +60,15 @@ public static class PlayerTurns
         _ => $"Player {(int)player}",
     };
 
+    /// <summary>"Play 1st", "Play 2nd"… for the seat picker in games for more than two.</summary>
+    public static string SeatLabel(Player player) => (int)player switch
+    {
+        1 => "Play 1st",
+        2 => "Play 2nd",
+        3 => "Play 3rd",
+        var n => $"Play {n}th",
+    };
+
     /// <summary>Default colours for players 3–6 (X and O have their own, chosen by palette).</summary>
     public static string DefaultColour(Player player) => player switch
     {
