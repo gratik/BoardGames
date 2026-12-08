@@ -30,6 +30,13 @@ public static class CellDescription
     /// <summary>Where cell <paramref name="index"/> is: "e4", or "Row 2, column 3" (with the layer on 3D boards).</summary>
     public static string Position(GameType game, int index, int size)
     {
+        if (game == GameType.SnakesAndLadders && size == SnakesAndLaddersRules.BoardDimension && index < size * size)
+        {
+            int square = SnakesAndLaddersRules.SquareOf(index);
+            return SnakesAndLaddersRules.Ladders.TryGetValue(square, out var top) ? $"Square {square}, ladder up to {top}"
+                : SnakesAndLaddersRules.Snakes.TryGetValue(square, out var tail) ? $"Square {square}, snake down to {tail}"
+                : $"Square {square}";
+        }
         int layer = index / (size * size), rest = index % (size * size);
         int row = rest / size, col = rest % size;
         var pos = CoordinateGames.Contains(game) ? $"{(char)('a' + col)}{size - row}" : $"Row {row + 1}, column {col + 1}";
@@ -41,6 +48,14 @@ public static class CellDescription
     {
         if (piece == PieceType.Hit) return "hit";
         if (piece == PieceType.Miss) return "miss";
+        if (game == GameType.SnakesAndLadders)
+        {
+            // The count is a bitmask of the players on the square.
+            var here = Enumerable.Range(1, PlayerTurns.Max).Where(i => (count & (1 << (i - 1))) != 0)
+                .Select(i => ((Player)i) switch { Player.X => "X", Player.O => "O", var p => $"player {(int)p}" }).ToList();
+            if (here.Count == 0 && owner != Player.None) here.Add(owner == Player.X ? "X" : owner == Player.O ? "O" : $"player {(int)owner}");
+            return here.Count == 0 ? "empty" : string.Join(" and ", here) + (here.Count == 1 ? " token" : " tokens");
+        }
         // Only stacking games use the count; other rules keep their own bookkeeping in it (e.g. chess).
         bool counted = game is GameType.Mancala or GameType.Backgammon;
         if (!counted) count = 0;

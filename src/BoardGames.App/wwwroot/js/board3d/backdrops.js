@@ -343,6 +343,34 @@ function paintSavanna(ctx) {
     }
 }
 
+function paintMeadow(ctx) {
+    const r = rng(53);
+    vgrad(ctx, 0, HORIZON, [[0, '#5fb0f0'], [0.7, '#a9dcff'], [1, '#e8f6ff']]);
+    glowDot(ctx, 1500, 160, 220, 'rgba(255, 250, 210, 0.7)');
+    blob(ctx, 1500, 160, 60, 60, '#fff7c2');
+    // Fluffy clouds
+    for (let i = 0; i < 9; i++) {
+        const x = r() * PANO_W, y = 80 + r() * 200, s = 0.6 + r() * 0.9;
+        for (let k = 0; k < 5; k++) blob(ctx, x + (k - 2) * 38 * s, y + Math.sin(k * 1.7) * 10 * s, 46 * s, 30 * s, 'rgba(255,255,255,0.92)');
+    }
+    // Rolling hills, far to near
+    [['#8fcf7a', 70, 260], ['#6fbf5f', 40, 170], ['#58a84b', 18, 110]].forEach(([c, lift, wave], k) => {
+        ctx.fillStyle = c;
+        ctx.beginPath(); ctx.moveTo(0, HORIZON + 2);
+        for (let x = 0; x <= PANO_W; x += 20) ctx.lineTo(x, HORIZON - lift - Math.sin(x / wave + k * 2) * lift * 0.5);
+        ctx.lineTo(PANO_W, HORIZON + 2); ctx.fill();
+    });
+    // Round trees
+    for (const [x, s] of [[180, 1.2], [520, 0.8], [880, 1], [1240, 0.7], [1700, 1.3], [1960, 0.9]]) {
+        ctx.fillStyle = '#6b4a2a'; ctx.fillRect(x - 6 * s, HORIZON - 70 * s, 12 * s, 70 * s);
+        blob(ctx, x, HORIZON - 95 * s, 48 * s, 44 * s, '#3f8f3a');
+        blob(ctx, x - 18 * s, HORIZON - 82 * s, 30 * s, 26 * s, '#4ea446');
+    }
+    // Flowers along the horizon
+    for (let i = 0; i < 260; i++) blob(ctx, r() * PANO_W, HORIZON - 6 + r() * 8, 3, 3, ['#ffffff', '#ffd93d', '#ff8fab', '#c77dff'][i % 4]);
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#5aa84c'], [1, '#2f6e2a']]);
+}
+
 function paintTavern(ctx) {
     const r = rng(53);
     // Plastered stone wall with timber framing
@@ -591,6 +619,17 @@ const FLOORS = {
             ctx.stroke();
         }
     },
+    grass: (ctx, s) => {
+        drawNoise(ctx, s, '#5aa84c', '#2f6e2a', 87, 12000, 0.3);
+        const r = rng(89);
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 1600; i++) {
+            const x = r() * s, y = r() * s, h = 5 + r() * 9;
+            ctx.strokeStyle = r() < 0.5 ? 'rgba(130, 200, 100, 0.55)' : 'rgba(40, 100, 35, 0.55)';
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (r() - 0.5) * 4, y - h); ctx.stroke();
+        }
+        for (let i = 0; i < 40; i++) blob(ctx, r() * s, r() * s, 3, 3, ['#ffffff', '#ffd93d', '#ff8fab'][i % 3]);
+    },
     wovenMat: (ctx, s) => {
         // Woven straw with dyed bands
         const strip = s / 16;
@@ -644,6 +683,7 @@ const ENVIRONMENTS = {
     Go: { pano: paintZenGarden, floor: 'rakedSand', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#e3ddd0', sun: '#fff6e8', hemi: '#f2f2ee', ground: '#a79f8a', extras: 'petals' },
     ChineseCheckers: { pano: paintLanternCourtyard, floor: 'flagstone', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#2a2a40', sun: '#ffe2c8', hemi: '#d8d6f0', ground: '#2a241f' },
     Backgammon: { pano: paintTerrace, floor: 'flagstone', nearTiles: 1.6, horizon: 0.42, panoX: 200, fog: '#e3edf2', sun: '#fff6e6', hemi: '#eef6fb', ground: '#a68c66' },
+    SnakesAndLadders: { pano: paintMeadow, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 220, fog: '#cfe8f5', sun: '#fffaf0', hemi: '#eef8ff', ground: '#3f8a37', extras: 'petals' },
     Mancala: { pano: paintSavanna, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#c47a45', sun: '#ffd9a8', hemi: '#ffe1c4', ground: '#5a2a18' },
     CodeBreaker: { pano: paintSpyHQ, floor: 'diamondPlate', nearTiles: 3, horizon: 0.38, panoX: 0, fog: '#061016', sun: '#d8fff4', hemi: '#bff5e6', ground: '#08141a', extras: 'data' },
 };

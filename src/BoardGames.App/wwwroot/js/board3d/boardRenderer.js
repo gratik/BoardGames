@@ -7,7 +7,7 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard, backgammonCell } from './boards.js';
+import { buildBoard, backgammonCell, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS } from './palette.js';
@@ -354,6 +354,16 @@ class BoardRenderer {
             const variant = variantFor(state, i, piece);
             next.set(i, { owner, piece, variant, key: `${owner}|${piece}|${variant}` });
         }
+        if (state.game === 'SnakesAndLadders') {
+            // Tokens not on any square wait on the start mat.
+            let onBoard = 0;
+            for (const n of state.counts ?? []) onBoard |= n;
+            const waiting = ((1 << (state.players ?? 2)) - 1) & ~onBoard;
+            if (waiting && this.board.cells.has(SL_START)) {
+                const variant = `${waiting}|start`;
+                next.set(SL_START, { owner: 1, piece: 'Pawn', variant, key: `1|Pawn|${variant}` });
+            }
+        }
         return next;
     }
 
@@ -395,6 +405,10 @@ class BoardRenderer {
         }
         if (state.game === 'Backgammon') {
             this.syncBackgammon(state, next);
+            return;
+        }
+        if (state.game === 'SnakesAndLadders') {
+            this.syncRace(state, next);
             return;
         }
 
@@ -536,6 +550,88 @@ class BoardRenderer {
             gained.splice(gained.indexOf(dst), 1);
         }
         for (const bar of gained.filter(g => g === 24 || g === 25)) this.sfx('capture', 120);
+    }
+
+    /**
+     * Snakes and Ladders: squares whose tokens changed are rebuilt, and the token that moved hops
+     * square by square to where it landed, then climbs the ladder or slides down the snake.
+     */
+    syncRace(state, next) {
+        const prev = this.pieces;
+        const maskOf = e => parseInt(e?.variant, 10) || 0;
+        const before = new Map([...prev].map(([i, e]) => [i, maskOf(e)]));
+        const changed = [];
+        for (const i of new Set([...prev.keys(), ...next.keys()])) if (prev.get(i)?.key !== next.get(i)?.key) changed.push(i);
+
+        let mover = 0, from = -1, to = -1;
+        for (let p = 1; p <= 6 && !mover; p++) {
+            const bit = 1 << (p - 1);
+            const a = changed.find(i => (before.get(i) ?? 0) & bit), b = changed.find(i => maskOf(next.get(i)) & bit);
+            if (a !== undefined && b !== undefined && a !== b) { mover = p; from = a; to = b; }
+        }
+        for (const i of changed) {
+            prev.get(i)?.node.dispose(false, false);
+            prev.delete(i);
+            const n = next.get(i);
+            if (n) this.spawn(i, n);
+        }
+        if (mover) this.sfx('dice');
+        if (mover) this.hopToken(mover, from === SL_START ? 0 : slSquare(from), to === SL_START ? 0 : slSquare(to), to);
+    }
+
+    hopToken(player, start, end, endCell) {
+        const B = this.B;
+        const at = (sq, y = 0) => { const [x, z] = slXZ(sq); return new B.Vector3(x, y, z); };
+        // Which square the die took it to (before any ladder or snake).
+        let landed = end;
+        for (let d = 1; d <= 6; d++) if (slDestination(start, d) === end && start + d <= 100) { landed = start + d; break; }
+        const segments = [];
+        if (landed > start && landed - start <= 6) {
+            for (let s = start; s < landed; s++) segments.push({ pts: [at(s), at(s + 1)], hop: 0.45, dur: this.pace * 0.32 });
+        } else {
+            segments.push({ pts: [at(start), at(end)], hop: 0.8, dur: this.pace }); // undo, replays: just fly there
+            landed = end;
+        }
+        if (SL_LADDERS[landed] === end) {
+            segments.push({ pts: [at(landed, 0.12), at(end, 0.12)], hop: 0.15, dur: this.pace * 1.3, sfx: 'promote' });
+        } else if (SL_SNAKES[landed] === end) {
+            const path = slSnakePath(landed, end).map(([x, z]) => new B.Vector3(x, 0.18, z));
+            segments.push({ pts: path, hop: 0, dur: this.pace * 1.6, sfx: 'capture' });
+        }
+
+        const token = this.factory.create('SnakesAndLadders', 'Pawn', player, String(1 << (player - 1)));
+        if (!token) return;
+        token.getChildMeshes().forEach(m => { m.isPickable = false; });
+        token.position.copyFrom(segments[0].pts[0]);
+        const target = this.pieces.get(endCell)?.node;
+        target?.setEnabled(false);
+
+        const total = segments.reduce((t, s) => t + s.dur, 0);
+        const marks = [];
+        segments.reduce((t, s) => { marks.push(t); return t + s.dur; }, 0);
+        let current = -1;
+        const point = (pts, u) => {
+            const f = u * (pts.length - 1), k = Math.min(pts.length - 2, Math.floor(f));
+            return B.Vector3.Lerp(pts[k], pts[k + 1], f - k);
+        };
+        this.tweens.add({
+            owner: 'piece', duration: total, easing: ease.linear,
+            update: t => {
+                const ms = t * total;
+                let k = marks.length - 1;
+                while (k > 0 && marks[k] > ms) k--;
+                const seg = segments[k], u = Math.min(1, (ms - marks[k]) / seg.dur);
+                if (k !== current) {
+                    if (current >= 0 && segments[current].hop > 0.3) this.sfx('land');
+                    current = k;
+                    if (seg.sfx) this.sfx(seg.sfx);
+                }
+                const p = point(seg.pts, seg.hop ? ease.inOutCubic(u) : u);
+                p.y += Math.sin(Math.PI * u) * seg.hop;
+                token.position.copyFrom(p);
+            },
+            done: () => { token.dispose(); target?.setEnabled(true); this.sfx('land'); },
+        });
     }
 
     flyChecker(owner, from, to) {

@@ -20,5 +20,6 @@ public enum GameType
     Hnefatafl,
     Go,
     ChineseCheckers,
-    Backgammon
+    Backgammon,
+    SnakesAndLadders
 }

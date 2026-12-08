@@ -52,6 +52,7 @@ dotnet test tests/BoardGames.Tests
 | Go | `GoRules` | Placement (plus a pass move) | 9×9 |
 | Chinese Checkers | `ChineseCheckersRules` | Movement (steps and hop chains), 2, 3, 4 or 6 players | 17×17 grid, 121-hole star |
 | Backgammon | `BackgammonRules` | Roll (encoded move), then one move per die | 6×6 (points, bars, trays, dice cells) |
+| Snakes and Ladders | `SnakesAndLaddersRules` | Roll only (encoded move), 2 to 6 players | 10×10 (squares 1–100; counts are bitmasks of the players on each square) |
 
 ## Core concepts (read these first)
 

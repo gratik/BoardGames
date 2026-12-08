@@ -30,6 +30,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'DotsAndBoxes': return buildDots(B, scene, mats, state);
         case 'ChineseCheckers': return buildStar(B, scene, mats, state);
         case 'Backgammon': return buildBackgammon(B, scene, mats, state);
+        case 'SnakesAndLadders': return buildSnakes(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -1038,3 +1039,185 @@ function buildBackgammon(B, scene, mats, state) {
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.78 }, markerLift: 0.012 };
 }
 
+
+// ── Snakes and Ladders: painted 10×10 board with 3D ladders and snakes ─
+
+/** Ladders (foot → top) and snakes (head → tail): the same layout as SnakesAndLaddersRules. */
+export const SL_LADDERS = { 3: 22, 8: 30, 17: 44, 28: 55, 36: 57, 50: 69, 63: 82, 71: 92 };
+export const SL_SNAKES = { 25: 6, 34: 12, 48: 26, 62: 19, 66: 46, 77: 58, 87: 64, 93: 73, 98: 79 };
+/** Not a board cell: where tokens wait before their first roll, beside square 1. */
+export const SL_START = 100;
+const SL_SNAKE_COLOURS = ['#3fa34d', '#d64545', '#8e44ad', '#e67e22', '#1f8fb5'];
+
+/** Square 1–100 → cell index: row 1 is the bottom row, and rows alternate direction. */
+export function slCell(square) {
+    const r = Math.floor((square - 1) / 10), k = (square - 1) % 10;
+    return (9 - r) * 10 + (r % 2 === 0 ? k : 9 - k);
+}
+
+export function slSquare(cell) {
+    const r = 9 - Math.floor(cell / 10), col = cell % 10;
+    return r * 10 + (r % 2 === 0 ? col : 9 - col) + 1;
+}
+
+/** World x/z of a square's centre (0 = the start area). */
+export function slXZ(square) {
+    if (square <= 0) return [-6.1, -4.5];
+    const cell = slCell(square);
+    return [(cell % 10) - 4.5, 4.5 - Math.floor(cell / 10)];
+}
+
+/** Where a token on <from> ends after rolling <die> (exact finish; ladders and snakes). */
+export function slDestination(from, die) {
+    const to = from + die;
+    if (to > 100) return from;
+    return SL_LADDERS[to] ?? SL_SNAKES[to] ?? to;
+}
+
+/** The wiggly line a snake's body follows, head first, as [x, z] pairs. */
+export function slSnakePath(head, tail, steps = 48) {
+    const [hx, hz] = slXZ(head), [tx, tz] = slXZ(tail);
+    const dx = tx - hx, dz = tz - hz, len = Math.hypot(dx, dz);
+    const px = -dz / len, pz = dx / len;               // sideways
+    const waves = Math.max(1.5, Math.round(len / 2.2) + 0.5);
+    const amp = Math.min(0.42, 0.18 + len * 0.03);
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+        const s = i / steps;
+        const w = Math.sin(s * Math.PI * waves) * amp * Math.sin(Math.PI * Math.min(1, s * 1.2 + 0.08));
+        pts.push([hx + dx * s + px * w, hz + dz * s + pz * w]);
+    }
+    return pts;
+}
+
+function drawSnakesBoard(ctx, w) {
+    const c = w / 10;
+    const fills = ['#fff4c7', '#ffd6d1', '#d6efff', '#dff5d6', '#f0dcff'];
+    for (let cell = 0; cell < 100; cell++) {
+        const row = Math.floor(cell / 10), col = cell % 10, sq = slSquare(cell);
+        ctx.fillStyle = fills[(row + col * 2) % fills.length];
+        ctx.fillRect(col * c, row * c, c, c);
+        ctx.strokeStyle = 'rgba(90, 60, 40, 0.35)'; ctx.lineWidth = 2;
+        ctx.strokeRect(col * c + 1, row * c + 1, c - 2, c - 2);
+        const special = sq === 100 || sq === 1;
+        if (special) {
+            ctx.fillStyle = sq === 100 ? '#ffd54a' : '#9be39b';
+            ctx.fillRect(col * c + 4, row * c + 4, c - 8, c - 8);
+        }
+        ctx.fillStyle = 'rgba(70, 45, 30, 0.85)';
+        ctx.font = `800 ${Math.round(c * 0.26)}px "Segoe UI", system-ui, sans-serif`;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.fillText(String(sq), col * c + c * 0.08, row * c + c * 0.06);
+        if (special) {
+            ctx.font = `800 ${Math.round(c * 0.2)}px "Segoe UI", system-ui, sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(sq === 100 ? 'FINISH' : 'START', col * c + c / 2, row * c + c * 0.68);
+        }
+    }
+    // Faint arrows show which way each row runs.
+    ctx.fillStyle = 'rgba(90, 60, 40, 0.18)';
+    for (let r = 0; r < 10; r++) {
+        const row = 9 - r, right = r % 2 === 0, y = row * c + c * 0.82;
+        for (let col = 0; col < 9; col++) {
+            const x = (col + 1) * c;
+            ctx.beginPath();
+            ctx.moveTo(x + (right ? 6 : -6), y); ctx.lineTo(x + (right ? -5 : 5), y - 6); ctx.lineTo(x + (right ? -5 : 5), y + 6);
+            ctx.fill();
+        }
+    }
+}
+
+function buildSnakes(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const margin = 0.45;
+
+    const slab = B.MeshBuilder.CreateBox('sl-slab', { width: 10 + margin * 2 + 2.6, height: 0.25, depth: 10 + margin * 2 }, scene);
+    slab.position.set(-1.3, -TILE_H - 0.125, 0);
+    slab.material = mats.wood('sl-frame', '#b5793f', '#7a4a1f', 211, 0.35);
+    slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+
+    const surface = B.MeshBuilder.CreateGround('sl-surface', { width: 10, height: 10 }, scene);
+    surface.position.y = 0.0005;
+    surface.material = mats.canvas('sl-board', 1280, 1280, (ctx, w) => drawSnakesBoard(ctx, w), { gloss: 0.2 });
+    surface.receiveShadows = true; surface.isPickable = false; surface.parent = root;
+
+    // Start mat beside square 1, where tokens wait for their first roll.
+    const mat = B.MeshBuilder.CreateGround('sl-start', { width: 1.9, height: 1.9 }, scene);
+    mat.position.set(slXZ(0)[0], 0.0005, slXZ(0)[1]);
+    mat.material = mats.canvas('sl-start', 256, 256, (ctx, w) => {
+        ctx.fillStyle = '#9be39b'; ctx.fillRect(0, 0, w, w);
+        ctx.strokeStyle = 'rgba(40, 90, 40, 0.6)'; ctx.lineWidth = 8; ctx.strokeRect(6, 6, w - 12, w - 12);
+        ctx.fillStyle = 'rgba(30, 70, 30, 0.75)'; ctx.font = '800 40px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText('START', w / 2, w - 16);
+    }, { gloss: 0.2 });
+    mat.receiveShadows = true; mat.isPickable = false; mat.parent = root;
+
+    // Ladders: two rails and rungs, lying on the board.
+    const wood = mats.wood('sl-ladder', '#c8894a', '#8a5528', 223, 0.5);
+    for (const [foot, top] of Object.entries(SL_LADDERS)) {
+        const [ax, az] = slXZ(+foot), [bx, bz] = slXZ(top);
+        const len = Math.hypot(bx - ax, bz - az), angle = Math.atan2(bx - ax, bz - az);
+        const ladder = new B.TransformNode(`ladder-${foot}`, scene);
+        ladder.position.set((ax + bx) / 2, 0.07, (az + bz) / 2);
+        ladder.rotation.y = angle;
+        ladder.parent = root;
+        for (const side of [-0.2, 0.2]) {
+            const rail = B.MeshBuilder.CreateBox('rail', { width: 0.08, height: 0.09, depth: len + 0.3 }, scene);
+            rail.position.x = side; rail.material = wood; rail.parent = ladder; rail.isPickable = false;
+        }
+        for (let z = -len / 2; z <= len / 2 + 1e-3; z += 0.36) {
+            const rung = B.MeshBuilder.CreateCylinder('rung', { diameter: 0.06, height: 0.42, tessellation: 8 }, scene);
+            rung.rotation.z = Math.PI / 2; rung.position.set(0, 0.02, z);
+            rung.material = wood; rung.parent = ladder; rung.isPickable = false;
+        }
+    }
+
+    // Snakes: tapering tubes from head to tail, with a head and eyes.
+    const eyeWhite = mats.plastic('#ffffff', { gloss: 0.8 }), pupil = mats.plastic('#111111', { gloss: 1 });
+    Object.entries(SL_SNAKES).forEach(([head, tail], k) => {
+        const pts = slSnakePath(+head, tail);
+        const path = pts.map(([x, z]) => new B.Vector3(x, 0.11, z));
+        const colour = SL_SNAKE_COLOURS[k % SL_SNAKE_COLOURS.length];
+        const skin = mats.canvas(`sl-skin-${colour}`, 64, 256, (ctx, w, h) => {
+            ctx.fillStyle = colour; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = 'rgba(255, 240, 160, 0.55)';
+            for (let y = 0; y < h; y += 32) ctx.fillRect(0, y, w, 10);
+        }, { gloss: 0.6 });
+        const body = B.MeshBuilder.CreateTube(`snake-${head}`, {
+            path, tessellation: 14, cap: B.Mesh.CAP_END,
+            radiusFunction: (i, d) => 0.15 * (1 - (i / (path.length - 1)) * 0.8),
+        }, scene);
+        body.material = skin; body.parent = root; body.isPickable = false;
+        const h = B.MeshBuilder.CreateSphere('snake-head', { diameter: 0.42, segments: 16 }, scene);
+        const [hx, hz] = pts[0], [nx, nz] = pts[2];
+        const dirX = hx - nx, dirZ = hz - nz, dl = Math.hypot(dirX, dirZ) || 1;
+        h.scaling.set(1, 0.6, 1.25);
+        h.position.set(hx + dirX / dl * 0.1, 0.14, hz + dirZ / dl * 0.1);
+        h.rotation.y = Math.atan2(dirX, dirZ);
+        h.material = mats.plastic(colour, { gloss: 0.6 }); h.parent = root; h.isPickable = false;
+        for (const side of [-1, 1]) {
+            const ex = hx + dirX / dl * 0.22 + (-dirZ / dl) * side * 0.1, ez = hz + dirZ / dl * 0.22 + (dirX / dl) * side * 0.1;
+            const eye = B.MeshBuilder.CreateSphere('eye', { diameter: 0.1, segments: 8 }, scene);
+            eye.position.set(ex, 0.24, ez); eye.material = eyeWhite; eye.parent = root; eye.isPickable = false;
+            const p = B.MeshBuilder.CreateSphere('pupil', { diameter: 0.05, segments: 6 }, scene);
+            p.position.set(ex + dirX / dl * 0.03, 0.27, ez + dirZ / dl * 0.03); p.material = pupil; p.parent = root; p.isPickable = false;
+        }
+    });
+
+    for (let cell = 0; cell < 100; cell++) {
+        const x = (cell % 10) - 4.5, z = 4.5 - Math.floor(cell / 10);
+        const pick = B.MeshBuilder.CreateBox(`tile-${cell}`, { width: 1, height: TILE_H, depth: 1 }, scene);
+        pick.position.set(x, -TILE_H / 2, z);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos: new B.Vector3(x, 0, z), pick });
+    }
+    // The start mat: clicking it is the same as clicking square 1 (which rolls for a token still waiting).
+    const [sx, sz] = slXZ(0);
+    const startPick = B.MeshBuilder.CreateBox('tile-start', { width: 1.9, height: TILE_H, depth: 1.9 }, scene);
+    startPick.position.set(sx, -TILE_H / 2, sz);
+    startPick.isVisible = false; startPick.metadata = { cell: slCell(1) }; startPick.parent = root;
+    cells.set(SL_START, { pos: new B.Vector3(sx, 0, sz), pick: startPick });
+
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.7 }, markerLift: 0.012 };
+}

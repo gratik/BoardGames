@@ -85,6 +85,7 @@ export class PieceFactory {
             case 'Hnefatafl': return this.taflPiece(piece, owner);
             case 'ChineseCheckers': return this.marble(owner);
             case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
+            case 'SnakesAndLadders': return this.raceTokens(variant);
             case 'DotsAndBoxes': return piece === 'Pawn' ? this.claimedBox(owner) : this.pencilLine(owner, variant);
             default: return this.fallback(owner);
         }
@@ -665,6 +666,45 @@ export class PieceFactory {
         ball.position.y = 0.22;
         ball.material = this.mats.plastic(this.ownerHex(owner), { gloss: 1, emissive: 0.12 });
         ball.parent = root;
+        return root;
+    }
+
+    // Snakes and Ladders ------------------------------------------------------
+
+    /**
+     * Every token on a square (variant: bitmask of players, plus '|start' on the start mat). One
+     * token stands in the middle; several share the square in a small ring, or a grid on the mat.
+     */
+    raceTokens(variant) {
+        const [maskText, where] = variant.split('|');
+        const mask = parseInt(maskText, 10) || 0;
+        const players = [1, 2, 3, 4, 5, 6].filter(p => mask & (1 << (p - 1)));
+        if (!players.length) return null;
+        const root = this.root(`sl-${variant}`);
+        players.forEach((p, k) => {
+            const token = this.racePawn(p);
+            token.parent = root;
+            if (where === 'start') token.position.set((k % 3 - 1) * 0.55, 0, (Math.floor(k / 3) - 0.5) * 0.6);
+            else if (players.length > 1) {
+                const a = (k / players.length) * Math.PI * 2 + Math.PI / 4;
+                const r = players.length > 3 ? 0.26 : 0.2;
+                token.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+                token.scaling.setAll(players.length > 3 ? 0.72 : 0.85);
+            }
+        });
+        return root;
+    }
+
+    /** A classic turned playing pawn: round base, tapered body, collar and ball head. */
+    racePawn(owner) {
+        const B = this.B;
+        const hex = this.ownerHex(owner);
+        const mat = this.mats.plastic(hex, { gloss: 0.8, emissive: 0.08 });
+        const root = this.root(`sl-pawn-${owner}`);
+        this.lathe('sl-pawn', [[0, 0], [0.2, 0], [0.21, 0.04], [0.17, 0.08], [0.1, 0.3], [0.13, 0.33], [0.13, 0.35], [0.07, 0.37], [0, 0.37]], mat, root, 32);
+        const head = B.MeshBuilder.CreateSphere('sl-head', { diameter: 0.2, segments: 16 }, this.scene);
+        head.position.y = 0.44;
+        head.material = mat; head.parent = root;
         return root;
     }
 

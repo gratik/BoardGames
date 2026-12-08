@@ -71,6 +71,7 @@ notations.Add(MoveNotation.Describe(_currentRules, before, board, from, to, move
 | Chess | `e4`, `Nbd2`, `exd5`, `dxe6 e.p.`, `O-O`, `e8=Q`, `Qh5+`, `Qxf7#` |
 | Go | `D5`, `F5 (×2)` (captures), `Pass` — columns A–J without I |
 | Backgammon | `Rolled 3-1`, `13/8`, `bar/22`, `6/off`, `*` for a hit — points numbered from the mover's side |
+| Snakes and Ladders | `Rolled 4: 17 → 21`, `Rolled 5: 3 → 8, ladder up to 30`, `Rolled 6: needs exactly 2, stays on 98` |
 | Battleship | `Random fleet`, `Carrier at A1`, `Fired at B7 — hit` — rows A–J, columns 1–10 |
 | Code Breaker | `Guessed red blue green yellow`, `Peg 2: blue`; the code maker's moves never reveal the secret |
 | Mancala | `Pit 3 (4 seeds)` |

@@ -50,6 +50,9 @@ window.bgMusic = (function () {
         toybox: { title: 'Drop Four', bpm: 120, steps: 16, key: 67, scale: MAJOR, prog: [I, vi, IV, V],
             lead: 'xylophone', bass: 'marimba', chords: 'arp', chordPat: 'x...x...x...x...', bassPat: 'x.......x.......',
             melody: 'x.x.x...x.x.x...', density: 0.8, drums: { shaker: '..x...x...x...x.' } },
+        fairground: { title: 'Up and Down Again', bpm: 132, steps: 12, key: 65, scale: MAJOR, prog: [I, I, V, V, IV, I, V, I],
+            lead: 'accordion', bass: 'tuba', chords: 'stab', chordPat: '...x..x.....', bassPat: 'x.....x.....',
+            melody: 'x.xx.xx.x.x.', density: 0.75, drums: { kick: 'x.....x.....', shaker: '..x..x..x..x' } },
         lounge: { title: 'Black and White', bpm: 78, steps: 16, key: 53, scale: MAJOR, prog: [maj7, m7, dom7, maj7, vi7, m7, dom7, maj7],
             lead: 'piano', bass: 'upright', chords: 'pad', chordPat: 'x...............', bassPat: 'x...x...x...x...',
             melody: 'x..x..x...x..x..', density: 0.5, drums: { brush: 'x.x.x.x.x.x.x.x.' } },
@@ -92,7 +95,7 @@ window.bgMusic = (function () {
         TicTacToe: 'chiptune', Chess: 'baroque', Draughts: 'parlour', TakeTheBrain: 'funk70s', ConnectFour: 'toybox',
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
         Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic',
-        ChineseCheckers: 'silk', Backgammon: 'bazaar',
+        ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground',
     };
 
     // ── Audio plumbing ──────────────────────────────────────────────────────────────────────

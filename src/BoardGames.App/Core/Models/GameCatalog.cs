@@ -86,6 +86,10 @@ public static class GameCatalog
             PlayerCounts: ChineseCheckersRules.PlayerCounts),
         new(GameType.Backgammon, "Backgammon", typeof(BackgammonRules), BackgammonRules.BoardDimension,
             Icon: "🎲", Tagline: "Race your checkers home with the dice"),
+        new(GameType.SnakesAndLadders, "Snakes and Ladders", typeof(SnakesAndLaddersRules), SnakesAndLaddersRules.BoardDimension,
+            FirstSide: "Roll first", SecondSide: "Roll second",
+            Icon: "🐍", Tagline: "Climb the ladders, dodge the snakes, for 2 to 6 players",
+            PlayerCounts: SnakesAndLaddersRules.PlayerCounts),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
@@ -119,6 +123,7 @@ public static class GameCatalog
             GameType.Hnefatafl => (first ? "⚔️" : "🛡", false),
             GameType.Hex => ("⬢", true),
             GameType.DotsAndBoxes => ("▦", true),
+            GameType.SnakesAndLadders => ("●", true),
             _ => ("●", true), // Connect Four, Othello, Nine Men's Morris, Chinese Checkers
         };
     }

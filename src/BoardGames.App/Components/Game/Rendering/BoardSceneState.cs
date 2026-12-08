@@ -156,7 +156,7 @@ public sealed record BoardSceneState
             Owners = owners,
             Pieces = pieces,
             Pointers = pointers,
-            Counts = engine.GameType is GameType.Mancala or GameType.NineMensMorris or GameType.Backgammon
+            Counts = engine.GameType is GameType.Mancala or GameType.NineMensMorris or GameType.Backgammon or GameType.SnakesAndLadders
                 ? Enumerable.Range(0, count).Select(board.GetCount).ToArray()
                 : [],
             Clickable = [.. clickable],
@@ -217,7 +217,7 @@ public sealed record BoardSceneState
             Owners = owners,
             Pieces = pieces,
             Pointers = game.Type == GameType.TakeTheBrain ? Enumerable.Range(0, count).Select(rules.GetPointers).ToArray() : [],
-            Counts = game.Type is GameType.Mancala or GameType.NineMensMorris or GameType.Backgammon
+            Counts = game.Type is GameType.Mancala or GameType.NineMensMorris or GameType.Backgammon or GameType.SnakesAndLadders
                 ? Enumerable.Range(0, count).Select(board.GetCount).ToArray()
                 : [],
             Clickable = [],

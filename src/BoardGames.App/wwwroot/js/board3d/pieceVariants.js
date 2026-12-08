@@ -15,6 +15,7 @@ export function variantFor(state, i, piece) {
             const c = backgammonCell(i);
             return c ? `${state.counts[i] ?? 0}|${c.dir}|${c.kind}` : '';
         }
+        case 'SnakesAndLadders': return `${state.counts[i] ?? 0}`; // bitmask of the players on the square
         default: return '';
     }
 }

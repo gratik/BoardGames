@@ -164,6 +164,14 @@ public static class TutorialCatalog
             Play("Your turn again: roll, then move."),
             Say("When all your checkers are home, bear them off. The first to bear off all fifteen wins. " + Finish),
         ]),
+        new(GameType.SnakesAndLadders,
+        [
+            Say("Race from the start to square 100. The squares wind up the board: left to right along the bottom, then back the other way, row by row."),
+            Play("Roll the die (press Roll or click your token beside square 1) and your token moves that many squares."),
+            Say("Land at the foot of a ladder to climb it. Land on a snake's head and you slide down to its tail."),
+            Play("Your turn again: roll."),
+            Say("You must land on 100 exactly; a roll that overshoots is lost. The first to reach 100 wins. " + Finish),
+        ]),
     }.ToDictionary(t => t.Game);
 
     /// <summary>The tutorial for <paramref name="game"/>, if there is one.</summary>

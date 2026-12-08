@@ -13,7 +13,7 @@ window.bgAmbience = (function () {
         Draughts: 'fireside', NineMensMorris: 'fireside', Hnefatafl: 'fireside',
         Chess: 'study', DotsAndBoxes: 'study',
         Breakthrough: 'wind', Hex: 'wind',
-        Go: 'garden', Gomoku: 'garden',
+        Go: 'garden', Gomoku: 'garden', SnakesAndLadders: 'garden',
         Mancala: 'savanna', ChineseCheckers: 'night',
         TicTacToe: 'synth', TakeTheBrain: 'synth',
         CodeBreaker: 'hq', Othello: 'room', ConnectFour: 'room',
