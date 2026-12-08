@@ -26,6 +26,14 @@ window.bgAmbience = (function () {
         catch { return true; }
     }
 
+    /** The player's ambience volume from the sound bar (0–1, default 1). */
+    function userVolume() {
+        try {
+            const v = parseFloat(localStorage.getItem('bg_ambient_volume'));
+            return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1;
+        } catch { return 1; }
+    }
+
     function audio() {
         if (!ctx) {
             ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -208,10 +216,10 @@ window.bgAmbience = (function () {
     function apply() {
         const scene = wanted && enabled() ? SCENES[wanted] : null;
         if (scene && !BUILD[scene]) return;
-        if (current?.scene === scene) return;
+        if (current?.scene === scene) { if (master) master.gain.setTargetAtTime(VOLUME * userVolume(), ctx.currentTime, 0.05); return; }
         if (!scene && !current) return;
         audio();
-        master.gain.setTargetAtTime(VOLUME, ctx.currentTime, 0.1);
+        master.gain.setTargetAtTime(VOLUME * userVolume(), ctx.currentTime, 0.1);
         end(current);
         current = scene ? start(scene) : null;
     }

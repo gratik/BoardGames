@@ -320,7 +320,7 @@ window.bgMusic = (function () {
     function apply(force = false) {
         const list = wanted && on() ? playlist(wanted) : [];
         if (!list.length) {
-            if (current) { end(current); current = null; }
+            if (current) { end(current); current = null; notify(); }
             return;
         }
         audio();

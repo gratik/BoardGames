@@ -191,7 +191,7 @@ The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the
 | `room` | Othello, Connect Four | Soft room tone |
 
 - **When it plays:** `syncBackdrop` calls `bgAmbience.set(game)` once the backdrop is built, and `stop()` when backgrounds are off. Disposing the board (the start screen) also calls `stop()`. Start-screen preview renders never touch it. Scenes cross-fade over 1.2 s.
-- **Switches:** it has its own switch, 🌿 in the header (`HomeViewModel.ToggleAmbientAsync` → `bgAmbience.setEnabled`, stored as `bg_ambient`, on by default). Mute silences it too: `ToggleMuteAsync` calls `bgAmbience.refresh()`.
+- **Switches:** it has its own switch and volume on the sound bar under the board (`SoundControls` → `bgAudio.setAmbient` / `setAmbientVolume`, stored as `bg_ambient` and `bg_ambient_volume`, on by default). Mute silences it too: `ToggleMuteAsync` calls `bgAmbience.refresh()` and `bgMusic.refresh()`.
 - **Browser rules:** browsers only start audio after a user gesture, so the first click or key press starts the soundscape. The audio context is suspended while the tab is hidden.
 
 ## Graphics settings and replays

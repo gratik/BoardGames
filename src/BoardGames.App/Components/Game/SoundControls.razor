@@ -1,0 +1,143 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@* The sound bar under the board: music, effects and ambience each with an on/off switch and a
+   volume, the track playing (with skip) and the music credits. Settings live in localStorage
+   through wwwroot/js/audioSettings.js; the header's Mute still silences everything. *@
+<section class="sound-bar @(Muted ? "is-muted" : null)" aria-label="Sound and music">
+    <div class="sound-group sound-music">
+        <button class="sound-toggle @(_s.MusicOn ? null : "is-off")" aria-pressed="@Pressed(_s.MusicOn)"
+                title="@(_s.MusicOn ? "Turn music off" : "Turn music on")" @onclick="ToggleMusicAsync">
+            <span aria-hidden="true">🎵</span> Music
+        </button>
+        <input type="range" min="0" max="100" class="sound-volume" aria-label="Music volume"
+               value="@Percent(_s.MusicVolume)" @oninput="SetMusicVolumeAsync" />
+        <span class="now-playing" aria-live="polite" title="@NowPlaying">@NowPlaying</span>
+        <button class="sound-skip" aria-label="Next track" title="Next track" disabled="@(!_s.MusicOn || Muted)" @onclick="NextTrackAsync">⏭</button>
+    </div>
+    <div class="sound-group">
+        <button class="sound-toggle @(_s.EffectsOn ? null : "is-off")" aria-pressed="@Pressed(_s.EffectsOn)"
+                title="@(_s.EffectsOn ? "Turn sound effects off" : "Turn sound effects on")" @onclick="ToggleEffectsAsync">
+            <span aria-hidden="true">🔔</span> Effects
+        </button>
+        <input type="range" min="0" max="100" class="sound-volume" aria-label="Sound effects volume"
+               value="@Percent(_s.EffectsVolume)" @oninput="SetEffectsVolumeAsync" />
+    </div>
+    <div class="sound-group">
+        <button class="sound-toggle @(_s.AmbientOn ? null : "is-off")" aria-pressed="@Pressed(_s.AmbientOn)"
+                title="@(_s.AmbientOn ? "Turn background sound off" : "Turn background sound on")" @onclick="ToggleAmbientAsync">
+            <span aria-hidden="true">🌿</span> Ambience
+        </button>
+        <input type="range" min="0" max="100" class="sound-volume" aria-label="Ambience volume"
+               value="@Percent(_s.AmbientVolume)" @oninput="SetAmbientVolumeAsync" />
+    </div>
+    <button class="sound-credits-btn" aria-expanded="@Pressed(_showCredits)" @onclick="ToggleCreditsAsync">Music credits</button>
+    @if (Muted)
+    {
+        <span class="sound-muted-note">Muted: unmute with 🔇 at the top</span>
+    }
+    @if (_showCredits)
+    {
+        <div class="sound-credits" role="region" aria-label="Music credits">
+            <p>Every game has music composed by the app itself. These free-licensed recordings play too:</p>
+            <ul>
+                @foreach (var c in _credits)
+                {
+                    <li><strong>@c.Game:</strong> @c.Title (@c.Author), <a href="@c.Url" target="_blank" rel="noopener">@c.Licence</a></li>
+                }
+            </ul>
+        </div>
+    }
+</section>
+
+@code {
+    /// <summary>The header's global Mute: the bar stays usable but shows that nothing will be heard.</summary>
+    [Parameter] public bool Muted { get; set; }
+
+    private Settings _s = new();
+    private bool _showCredits;
+    private List<Credit> _credits = [];
+    private DotNetObjectReference<SoundControls>? _self;
+    private int? _watchId;
+
+    private sealed class Settings
+    {
+        public bool EffectsOn { get; set; } = true;
+        public double EffectsVolume { get; set; } = 1;
+        public bool MusicOn { get; set; } = true;
+        public double MusicVolume { get; set; } = 0.6;
+        public bool AmbientOn { get; set; } = true;
+        public double AmbientVolume { get; set; } = 1;
+        public string? Title { get; set; }
+        public string? Author { get; set; }
+    }
+
+    public sealed record Credit(string Game, string Title, string Author, string Licence, string Url);
+
+    private string NowPlaying => !_s.MusicOn ? "Music off" : _s.Title is null ? "—" : _s.Author is null ? _s.Title : $"{_s.Title} · {_s.Author}";
+    private static string Pressed(bool on) => on ? "true" : "false";
+    private static int Percent(double v) => (int)Math.Round(v * 100);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            _s = await JS.InvokeAsync<Settings>("bgAudio.settings") ?? new();
+            _self = DotNetObjectReference.Create(this);
+            _watchId = await JS.InvokeAsync<int>("bgAudio.watch", _self);
+            StateHasChanged();
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException) { }
+    }
+
+    [JSInvokable]
+    public Task OnMusicChanged(string? title, string? author)
+    {
+        _s.Title = title;
+        _s.Author = author;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private async Task CallAsync(string fn, params object?[] args)
+    {
+        try { await JS.InvokeVoidAsync($"bgAudio.{fn}", args); }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException) { }
+    }
+
+    private Task ToggleMusicAsync() { _s.MusicOn = !_s.MusicOn; return CallAsync("setMusic", _s.MusicOn); }
+    private Task ToggleEffectsAsync() { _s.EffectsOn = !_s.EffectsOn; return CallAsync("setEffects", _s.EffectsOn); }
+    private Task ToggleAmbientAsync() { _s.AmbientOn = !_s.AmbientOn; return CallAsync("setAmbient", _s.AmbientOn); }
+    private Task NextTrackAsync() => CallAsync("nextTrack");
+    private Task SetMusicVolumeAsync(ChangeEventArgs e) => SetVolumeAsync("setMusicVolume", e, v => _s.MusicVolume = v);
+    private Task SetEffectsVolumeAsync(ChangeEventArgs e) => SetVolumeAsync("setEffectsVolume", e, v => _s.EffectsVolume = v);
+    private Task SetAmbientVolumeAsync(ChangeEventArgs e) => SetVolumeAsync("setAmbientVolume", e, v => _s.AmbientVolume = v);
+
+    private Task SetVolumeAsync(string fn, ChangeEventArgs e, Action<double> apply)
+    {
+        if (!double.TryParse(e.Value?.ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var pct)) return Task.CompletedTask;
+        var v = Math.Clamp(pct / 100, 0, 1);
+        apply(v);
+        return CallAsync(fn, v);
+    }
+
+    private async Task ToggleCreditsAsync()
+    {
+        _showCredits = !_showCredits;
+        if (_showCredits && _credits.Count == 0)
+        {
+            try { _credits = await JS.InvokeAsync<List<Credit>>("bgAudio.credits") ?? []; }
+            catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException) { }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_watchId is { } id)
+        {
+            try { await JS.InvokeVoidAsync("bgAudio.unwatch", id); }
+            catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException or ObjectDisposedException) { }
+        }
+        _self?.Dispose();
+    }
+}

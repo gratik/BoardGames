@@ -31,7 +31,7 @@ window.tttSound = (function () {
     }
 
     function muted() {
-        try { return localStorage.getItem('ttt_muted') === 'true'; } catch { return false; }
+        try { return localStorage.getItem('ttt_muted') === 'true' || localStorage.getItem('bg_sfx') === 'off'; } catch { return false; }
     }
 
     function volume() {

@@ -131,6 +131,10 @@ When a human moves a pawn to the last rank, `HomeViewModel.HandleHumanMoveAsync`
 
 Header toolbar with all global controls. The game picker lists `GameCatalog.All` in order, using each entry's `Name`. Subscribes to `ViewModel.StateChanged` for re-renders.
 
+### SoundControls.razor (sound bar)
+
+Sits under the board, always visible. Music, Effects and Ambience each have an on/off button (`aria-pressed`) and a volume slider (`aria-label`ed ranges, 0–100 sent as 0–1). The music row shows the track playing and a ⏭ skip button, and *Music credits* lists every recorded track with its licence. The component talks to `wwwroot/js/audioSettings.js` (`window.bgAudio`) directly; settings are saved in localStorage (`bg_music`, `bg_music_volume`, `bg_sfx`, `bg_sfx_volume`, `bg_ambient`, `bg_ambient_volume`). It registers itself with `bgAudio.watch` so `OnMusicChanged` updates the track name when the game or track changes. The header's Mute (🔊/🔇) still silences everything; the bar then dims and says so.
+
 ### HelpDialog.razor
 
 Modal with per-game rules. The sidebar lists `GameCatalog.All`; the page for the chosen game is the component `Components/Help/{GameType}Help.razor`, found by name (`HelpDialog.HelpComponent`) and shown with `DynamicComponent`. The styles in `HelpDialog.razor.css` reach into those pages with `::deep`. Selected game persists while dialog is open.

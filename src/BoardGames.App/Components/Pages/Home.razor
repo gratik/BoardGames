@@ -148,6 +148,7 @@ else
                        ReplayMoveCount="ViewModel.ReplayIndex"
                        PlayerSide="ViewModel.ViewerSide"
                        InputLocked="ViewModel.InputLocked" />
+            <SoundControls Muted="ViewModel.Muted" />
             @if (ViewModel.PendingPromotion is not null)
             {
                 <div class="phase-hint" role="dialog" aria-label="Choose the promotion piece">
