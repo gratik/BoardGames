@@ -32,6 +32,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Backgammon': return buildBackgammon(B, scene, mats, state);
         case 'SnakesAndLadders': return buildSnakes(B, scene, mats, state);
         case 'RainbowTrail': return buildTrail(B, scene, mats, state);
+        case 'Knockabout': return buildKnockabout(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -113,11 +114,12 @@ function buildFlat(B, scene, mats, state) {
             const ptrs = state.pointers ?? [];
             surface = mats.canvas(`ttb-board-${cols}x${size}-${ptrs.join('.')}`, cols * 160, size * 160,
                 (ctx, w, h) => drawBrainBoard(ctx, w, h, cols, size, ptrs), { gloss: 0.15 });
-        } else if (game === 'Ludo') {
-            slab.material = mats.wood('ludo-frame', '#8a5a2b', '#4f2f12', 227, 0.35);
+        } else if (game === 'Ludo' || game === 'Knockabout') {
+            const knock = game === 'Knockabout';
+            slab.material = knock ? mats.plastic('#1f2a36', { gloss: 0.4 }) : mats.wood('ludo-frame', '#8a5a2b', '#4f2f12', 227, 0.35);
             frameTop.material = slab.material;
             const seatColours = ludoSeatColours(state);
-            surface = mats.canvas(`ludo-${seatColours.join('.')}`, 15 * 96, 15 * 96, (ctx, w) => drawLudoBoard(ctx, w, seatColours), { gloss: 0.25 });
+            surface = mats.canvas(`${game}-${seatColours.join('.')}`, 15 * 96, 15 * 96, (ctx, w) => drawLudoBoard(ctx, w, seatColours, knock), { gloss: knock ? 0.35 : 0.25 });
         } else if (game === 'Pachisi') {
             slab.material = mats.wood('pachisi-frame', '#5a2d14', '#2a1206', 229, 0.35);
             frameTop.material = slab.material;
@@ -1278,16 +1280,21 @@ function drawStar(ctx, x, y, r, fill) {
     ctx.closePath(); ctx.fill();
 }
 
-function drawLudoBoard(ctx, w, seatColours) {
+/** The Ludo cross; <knock> paints Knockabout's version: a slate board, lane stripes and no safe stars. */
+function drawLudoBoard(ctx, w, seatColours, knock = false) {
     const c = w / 15;
-    const tint = (seat, fallback = '#d4d0c8') => seatColours[seat] ?? fallback;
-    ctx.fillStyle = '#fbf7ee'; ctx.fillRect(0, 0, w, w);
+    const tint = (seat, fallback = knock ? '#56606b' : '#d4d0c8') => seatColours[seat] ?? fallback;
+    ctx.fillStyle = knock ? '#2b3844' : '#fbf7ee'; ctx.fillRect(0, 0, w, w);
 
     // Yards in the corners: a coloured block, a white panel and four token spots.
     [[0, 0], [0, 9], [9, 9], [9, 0]].forEach(([r0, c0], seat) => {
         ctx.fillStyle = tint(seat); ctx.fillRect(c0 * c, r0 * c, 6 * c, 6 * c);
-        ctx.fillStyle = '#fffdf7';
+        ctx.fillStyle = knock ? '#e9eef2' : '#fffdf7';
         ctx.beginPath(); ctx.roundRect((c0 + 0.75) * c, (r0 + 0.75) * c, 4.5 * c, 4.5 * c, c * 0.5); ctx.fill();
+        if (knock) { // chevrons round the base
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)'; ctx.lineWidth = c * 0.08;
+            for (let k = 1; k < 6; k += 2) { ctx.beginPath(); ctx.moveTo((c0 + k) * c, (r0 + 0.35) * c); ctx.lineTo((c0 + k + 0.5) * c, (r0 + 0.15) * c); ctx.lineTo((c0 + k + 1) * c, (r0 + 0.35) * c); ctx.stroke(); }
+        }
         for (const i of LUDO.yard(seat)) {
             const x = (i % 15 + 0.5) * c, y = (Math.floor(i / 15) + 0.5) * c;
             ctx.fillStyle = tint(seat); ctx.globalAlpha = 0.35;
@@ -1303,8 +1310,8 @@ function drawLudoBoard(ctx, w, seatColours) {
     };
     LUDO.track.forEach((i, k) => {
         const seat = Math.floor(k / 13);
-        square(i, k % 13 === 0 ? tint(seat) : '#ffffff');
-        if (k % 13 === 8) drawStar(ctx, (i % 15 + 0.5) * c, (Math.floor(i / 15) + 0.5) * c, c * 0.34, 'rgba(90, 80, 70, 0.55)');
+        square(i, k % 13 === 0 ? tint(seat) : knock ? (k % 2 ? '#f4f6f8' : '#dfe5ea') : '#ffffff');
+        if (k % 13 === 8 && !knock) drawStar(ctx, (i % 15 + 0.5) * c, (Math.floor(i / 15) + 0.5) * c, c * 0.34, 'rgba(90, 80, 70, 0.55)');
         if (k % 13 === 0) { // an arrow into the start square
             ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
             const x = (i % 15 + 0.5) * c, y = (Math.floor(i / 15) + 0.5) * c;
@@ -1620,4 +1627,24 @@ function buildTrail(B, scene, mats, state) {
     register(RAINBOW.lastCard, new B.Vector3(W / 2 + 1.5, 0, 1.2), 1.3);
 
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.012 };
+}
+
+// ── Knockabout: the Ludo cross with a card tray beside it ───────────
+
+/** Board cells Knockabout uses for its cards (KnockaboutRules): the pile and the card in hand sit on a tray to the right. */
+export const KNOCK = { pile: 14, hand: 29, drawer: 0, split: 44, counts: [1, 2, 3, 4, 5, 15, 16, 17, 18, 19, 20] };
+
+function buildKnockabout(B, scene, mats, state) {
+    const board = buildFlat(B, scene, mats, state);
+    const tray = B.MeshBuilder.CreateBox('knock-tray', { width: 2.6, height: 0.25, depth: 5.4 }, scene);
+    tray.position.set(9.35, -TILE_H - 0.125, 0);
+    tray.material = mats.plastic('#1f2a36', { gloss: 0.4 });
+    tray.receiveShadows = true; tray.isPickable = false; tray.parent = board.root;
+    for (const [cell, z] of [[KNOCK.pile, -1.25], [KNOCK.hand, 1.25]]) {
+        const entry = board.cells.get(cell);
+        entry.pick.position.set(9.35, -TILE_H / 2, z);
+        entry.pick.scaling.set(1.8, 1, 2);
+        entry.pos = new B.Vector3(9.35, 0, z);
+    }
+    return board;
 }

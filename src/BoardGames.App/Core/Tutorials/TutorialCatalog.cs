@@ -196,6 +196,14 @@ public static class TutorialCatalog
             Play("Your turn again: draw a card."),
             Say("When no stone of your colour is left ahead, you reach the Rainbow's End. The first one there wins. " + Finish),
         ]),
+        new(GameType.Knockabout,
+        [
+            Say("Race your four tokens from your base (bottom-left) clockwise round the board, up your coloured home row and into the centre. Cards move you, not dice."),
+            Play("Draw a card (press Draw a card or click the pile), then pick a token and where it goes. Only Launch (or Knock!) brings a token out of base."),
+            Say("Land on another player's token to send it back to its base. Back Four moves backwards, Split Seven can be shared between two tokens, Trade Places swaps with an opponent's token, and Knock! jumps straight out onto one."),
+            Play("Your turn again: draw, then move. If a card has no move, it is thrown away."),
+            Say("You can't land on your own tokens, and you need the exact count to get home. The first with all four home wins. " + Finish),
+        ]),
     }.ToDictionary(t => t.Game);
 
     /// <summary>The tutorial for <paramref name="game"/>, if there is one.</summary>

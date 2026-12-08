@@ -61,6 +61,20 @@ public static class CellDescription
                 : PachisiBoard.Castles.Contains(index) ? $"Row {r}, column {c}, castle"
                 : $"Row {r}, column {c}";
         }
+        if (game == GameType.Knockabout && size == LudoBoard.Size && index < size * size)
+        {
+            int r = index / size + 1, c = index % size + 1;
+            int kind = KnockaboutRules.Deck.CountCells.ToList().IndexOf(index);
+            return index switch
+            {
+                KnockaboutRules.PileCell => "Card pile",
+                KnockaboutRules.HandCell => "Card in hand",
+                KnockaboutRules.DrawerCell => "Next to draw",
+                KnockaboutRules.SplitCell => "Split Seven in progress",
+                _ when kind >= 0 => $"Deck, {KnockaboutRules.CardNames[kind]} cards",
+                _ => $"Row {r}, column {c}",
+            };
+        }
         if (game == GameType.Ludo && size == LudoBoard.Size && index < size * size)
         {
             int r = index / size + 1, c = index % size + 1;
@@ -78,6 +92,11 @@ public static class CellDescription
     public static string Contents(GameType game, Player owner, PieceType piece, int count = 0, bool visible = true)
     {
         if (game == GameType.RainbowTrail && piece == PieceType.Hit && count > 0) return RainbowTrailRules.CardName(count - 1) + " card";
+        if (game == GameType.Knockabout && piece == PieceType.Hit && count is > 0 and <= KnockaboutRules.CardKinds)
+            return $"{KnockaboutRules.CardNames[count - 1]}, held by {(owner == Player.X ? "X" : owner == Player.O ? "O" : $"player {(int)owner}")}";
+        if (game == GameType.Knockabout && piece == PieceType.Mark)
+            return count >= 1000 ? $"{count / 1000} steps left" : count > 0 ? (count == 1 ? "1 card" : $"{count} cards")
+                : owner == Player.X ? "X" : owner == Player.O ? "O" : $"player {(int)owner}";
         if (piece == PieceType.Hit) return "hit";
         if (piece == PieceType.Miss) return "miss";
         if (game == GameType.Pachisi && piece == PieceType.Pawn)
@@ -93,7 +112,7 @@ public static class CellDescription
             }
             return parts.Count == 0 ? "empty" : string.Join(" and ", parts);
         }
-        if (game == GameType.Ludo && piece == PieceType.Pawn)
+        if (game is GameType.Ludo or GameType.Knockabout && piece == PieceType.Pawn)
         {
             // The count holds each player's tokens as one base-5 digit.
             var parts = new List<string>();

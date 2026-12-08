@@ -9,7 +9,7 @@ window.bgAmbience = (function () {
 
     // Which soundscape each game's backdrop gets.
     const SCENES = {
-        Battleship: 'sea', Backgammon: 'shore',
+        Battleship: 'sea', Backgammon: 'shore', Knockabout: 'shore',
         Draughts: 'fireside', NineMensMorris: 'fireside', Hnefatafl: 'fireside',
         Chess: 'study', DotsAndBoxes: 'study',
         Breakthrough: 'wind', Hex: 'wind',

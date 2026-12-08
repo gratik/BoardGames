@@ -55,6 +55,7 @@ dotnet test tests/BoardGames.Tests
 | Snakes and Ladders | `SnakesAndLaddersRules` | Roll only (encoded move), 2 to 6 players | 10×10 (squares 1–100; counts are bitmasks of the players on each square) |
 | Ludo | `LudoRules` (geometry in `LudoBoard`) | Roll (encoded move), then move one token; a 6 rolls again; 2 to 4 players | 15×15 cross (counts hold each player's tokens as base-5 digits) |
 | Rainbow Trail | `RainbowTrailRules` (deck in `CardDeck`) | Draw a card only (encoded move), 2 to 4 players | 10×10 (cells 0–73 the trail, counts are bitmasks of players; 80–96 the deck, last card and pile) |
+| Knockabout | `KnockaboutRules` (Ludo's `LudoBoard`, deck in `CardDeck`) | Draw a card (encoded move), then move, swap or knock a token by the card's rule; Split Seven can take two moves; 2 to 4 players | 15×15 cross (counts as in Ludo; deck, pile, hand and split cells in the corners) |
 | Pachisi | `PachisiRules` (geometry in `PachisiBoard`) | Cowrie throw (encoded move), then move one piece; grace throws throw again; 2 to 4 players, partners in 4 | 19×19 cross (counts hold two base-5 digits per player: out and back) |
 
 ## Core concepts (read these first)

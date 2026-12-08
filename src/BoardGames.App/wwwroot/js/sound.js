@@ -197,6 +197,14 @@ window.tttSound = (function () {
             capture: () => { tone(700, 0.35, { type: 'triangle', gain: 0.14, toFreq: 160 }); noise(0.06, { freq: 1600, q: 2, gain: 0.3 }); },
             dice: () => { rattle(5, 2100)(); noise(0.06, { freq: 1300, q: 2, gain: 0.35, delay: 0.28 }); },
         },
+        Knockabout: {
+            voice: 'brass', tune: 'major', root: 64, beat: 0.11,
+            land: () => { noise(0.04, { freq: 1700, q: 3, gain: 0.4 }); tone(300, 0.05, { type: 'triangle', gain: 0.1 }); },
+            // Knocked back to base: a rubber "bonk" and a falling whistle.
+            capture: () => { tone(180, 0.18, { gain: 0.3, toFreq: 90 }); tone(1200, 0.45, { type: 'sine', gain: 0.08, toFreq: 400, delay: 0.08 }); },
+            // A card snapped off the pile.
+            dice: () => { noise(0.05, { freq: 4200, q: 1.2, gain: 0.3, toFreq: 1800 }); noise(0.03, { filter: 'lowpass', freq: 800, gain: 0.35, delay: 0.07 }); },
+        },
         RainbowTrail: {
             voice: 'bell', tune: 'pentatonic', root: 76, beat: 0.1,
             land: () => { noise(0.03, { freq: 3000, q: 5, gain: 0.3 }); tone(880, 0.06, { type: 'triangle', gain: 0.06 }); },

@@ -87,6 +87,8 @@ export class PieceFactory {
             case 'ChineseCheckers': return this.marble(owner);
             case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
             case 'SnakesAndLadders': return this.raceTokens(variant);
+            case 'Knockabout': return piece === 'Pawn' ? this.ludoTokens(variant) : piece === 'Hit' ? this.knockCard(variant)
+                : piece === 'Mark' && variant.startsWith('pile|') ? this.knockPile(variant.slice(5)) : null;
             case 'RainbowTrail': return piece === 'Pawn' ? this.raceTokens(variant) : piece === 'Hit' ? this.trailCard(variant) : piece === 'Mark' ? this.cardPile(variant) : null;
             case 'Ludo': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.ludoTokens(variant) : null;
             case 'Pachisi': return piece === 'Hit' ? this.cowries(variant) : piece === 'Pawn' ? this.pachisiPieces(variant) : null;
@@ -808,6 +810,56 @@ export class PieceFactory {
         const slab = B.MeshBuilder.CreateBox('rt-card', { width: 0.9, height: 0.03, depth: 1.25, faceUV: this.cardUV() }, this.scene);
         slab.position.y = 0.015; slab.rotation.y = -0.08;
         slab.material = face; slab.parent = root;
+        return root;
+    }
+
+    /** Knockabout's card in hand, face up (variant: card + 1): a big number or sign and the card's name. */
+    knockCard(variant) {
+        const card = (parseInt(variant, 10) || 0) - 1;
+        if (card < 0 || card > 10) return null;
+        const B = this.B;
+        const signs = ['GO', '2', '3', '−4', '5', '7', '8', '10', '⇄', '12', '!'];
+        const names = ['Launch', 'Two', 'Three', 'Back Four', 'Five', 'Split Seven', 'Eight', 'Ten or Back One', 'Trade Places', 'Twelve', 'Knock!'];
+        const inks = ['#2e7d32', '#1565c0', '#1565c0', '#c62828', '#1565c0', '#6a1b9a', '#1565c0', '#ef6c00', '#00838f', '#1565c0', '#d32f2f'];
+        const root = this.root(`knock-card-${card}`);
+        const face = this.mats.canvas(`knock-card-${card}`, 256, 356, (ctx, w, h) => {
+            ctx.fillStyle = '#fbfcfd'; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = inks[card]; ctx.lineWidth = 14; ctx.strokeRect(10, 10, w - 20, h - 20);
+            ctx.fillStyle = inks[card]; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = `900 ${signs[card].length > 2 ? 104 : 140}px "Segoe UI", system-ui, sans-serif`;
+            ctx.fillText(signs[card], w / 2, h * 0.44);
+            ctx.font = '800 27px "Segoe UI", system-ui, sans-serif';
+            ctx.fillText(names[card], w / 2, h * 0.83);
+        }, { gloss: 0.3 });
+        const slab = B.MeshBuilder.CreateBox('knock-card', { width: 1.1, height: 0.03, depth: 1.5, faceUV: this.cardUV() }, this.scene);
+        slab.position.y = 0.015; slab.rotation.y = 0.06;
+        slab.material = face; slab.parent = root;
+        return root;
+    }
+
+    /** Knockabout's face-down pile (cards left): a stack with a starburst on its back. */
+    knockPile(variant) {
+        const left = parseInt(variant, 10) || 0;
+        if (left <= 0) return null;
+        const B = this.B;
+        const root = this.root(`knock-pile-${left}`);
+        const back = this.mats.canvas('knock-card-back', 256, 356, (ctx, w, h) => {
+            ctx.fillStyle = '#263238'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#ffca28';
+            ctx.beginPath();
+            for (let k = 0; k < 24; k++) {
+                const a = k * Math.PI / 12, r = k % 2 ? 46 : 100;
+                ctx.lineTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r);
+            }
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#d32f2f'; ctx.font = '900 64px "Segoe UI", system-ui, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', w / 2, h / 2 + 4);
+            ctx.strokeStyle = '#eceff1'; ctx.lineWidth = 10; ctx.strokeRect(8, 8, w - 16, h - 16);
+        }, { gloss: 0.35 });
+        const height = 0.04 + left * 0.007;
+        const stack = B.MeshBuilder.CreateBox('knock-pile', { width: 1.1, height, depth: 1.5, faceUV: this.cardUV() }, this.scene);
+        stack.position.y = height / 2;
+        stack.material = back; stack.parent = root;
         return root;
     }
 

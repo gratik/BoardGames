@@ -57,6 +57,9 @@ window.bgMusic = (function () {
         skiffle: { title: 'Six to Start', bpm: 144, steps: 16, key: 62, scale: MAJOR, prog: [I, vi, ii, V, I, IV, V, I],
             lead: 'piano', bass: 'upright', chords: 'strum', chordPat: '..x...x...x...x.', bassPat: 'x...x...x...x...',
             melody: 'x.x.x..xx.x.x...', density: 0.75, drums: { brush: 'x.x.x.x.x.x.x.x.', snare: '....x.......x...' } },
+        boardwalk: { title: 'Pier Pressure', bpm: 152, steps: 16, key: 52, scale: MINPENTA, prog: [I, I, IV, I, V, IV, I, V],
+            lead: 'funk', bass: 'upright', chords: 'strum', chordPat: 'x..x..x...x..x..', bassPat: 'x.x.x.x.x.x.x.x.',
+            melody: 'x.x.xx..x.x.x..x', density: 0.7, drums: { kick: 'x.......x.......', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.' } },
         musicbox: { title: 'Over the Garden Gate', bpm: 108, steps: 12, key: 72, scale: PENTA, prog: [I, IV, I, V, vi, IV, V, I],
             lead: 'bell', bass: 'marimba', chords: 'arp', chordPat: 'x.x.x.x.x.x.', bassPat: 'x.....x.....',
             melody: 'x..x.xx..x..', density: 0.7, drums: { shaker: '...x.....x..' } },
@@ -106,7 +109,7 @@ window.bgMusic = (function () {
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
         Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
-        RainbowTrail: 'musicbox',
+        RainbowTrail: 'musicbox', Knockabout: 'boardwalk',
     };
 
     // ── Audio plumbing ──────────────────────────────────────────────────────────────────────

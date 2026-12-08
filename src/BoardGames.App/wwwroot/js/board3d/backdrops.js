@@ -371,6 +371,46 @@ function paintMeadow(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#5aa84c'], [1, '#2f6e2a']]);
 }
 
+/** Knockabout: a seaside pier at sunset, strung with lights, with a big wheel and a games arcade. */
+function paintPierArcade(ctx) {
+    const r = rng(83);
+    vgrad(ctx, 0, HORIZON, [[0, '#2c3e7a'], [0.45, '#b45a8c'], [0.8, '#f59a5b'], [1, '#ffd27a']]);
+    glowDot(ctx, 1300, HORIZON - 40, 260, 'rgba(255, 200, 120, 0.6)');
+    blob(ctx, 1300, HORIZON - 30, 70, 70, '#ffe7a8');
+    // The sea, and the pier running out over it.
+    vgrad(ctx, HORIZON - 70, HORIZON, [[0, '#4a5f9a'], [1, '#2a3a6a']]);
+    for (let i = 0; i < 70; i++) { ctx.fillStyle = 'rgba(255, 210, 150, 0.35)'; ctx.fillRect(1180 + r() * 240, HORIZON - 66 + r() * 60, 20 + r() * 40, 2); }
+    // Big wheel.
+    const wx = 520, wy = HORIZON - 250, wr = 170;
+    ctx.strokeStyle = '#1b1f3a'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.arc(wx, wy, wr, 0, Math.PI * 2); ctx.stroke();
+    for (let k = 0; k < 12; k++) {
+        const a = k * Math.PI / 6;
+        ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + Math.cos(a) * wr, wy + Math.sin(a) * wr); ctx.stroke();
+        blob(ctx, wx + Math.cos(a) * wr, wy + Math.sin(a) * wr + 14, 16, 12, ['#e53935', '#fdd835', '#1e88e5', '#43a047'][k % 4]);
+        glowDot(ctx, wx + Math.cos(a) * wr, wy + Math.sin(a) * wr, 10, 'rgba(255, 240, 180, 0.9)');
+    }
+    ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(wx - 120, HORIZON - 70); ctx.lineTo(wx, wy); ctx.lineTo(wx + 120, HORIZON - 70); ctx.stroke();
+    // Arcade building with a neon sign.
+    ctx.fillStyle = '#20233f'; ctx.fillRect(900, HORIZON - 260, 520, 190);
+    ctx.fillStyle = '#2d3156'; ctx.beginPath(); ctx.moveTo(880, HORIZON - 258); ctx.lineTo(1160, HORIZON - 340); ctx.lineTo(1440, HORIZON - 258); ctx.closePath(); ctx.fill();
+    glowDot(ctx, 1160, HORIZON - 210, 120, 'rgba(255, 80, 160, 0.35)');
+    ctx.font = '900 64px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ff6ec7'; ctx.fillText('ARCADE', 1160, HORIZON - 210);
+    for (let k = 0; k < 6; k++) { ctx.fillStyle = k % 2 ? '#ffd54f' : '#4fc3f7'; ctx.fillRect(930 + k * 82, HORIZON - 150, 56, 70); }
+    // Strings of bulbs across the sky.
+    for (const [y0, sag] of [[HORIZON - 380, 60], [HORIZON - 330, 50]]) {
+        for (let x = 0; x <= PANO_W; x += 26) {
+            const u = (x % 512) / 512, y = y0 + Math.sin(u * Math.PI) * sag;
+            glowDot(ctx, x, y, 7, ['rgba(255, 230, 140, 0.95)', 'rgba(255, 120, 160, 0.95)', 'rgba(140, 220, 255, 0.95)'][(x / 26) % 3]);
+        }
+    }
+    // Railings along the pier.
+    ctx.fillStyle = '#efe6d8'; ctx.fillRect(0, HORIZON - 40, PANO_W, 6); ctx.fillRect(0, HORIZON - 18, PANO_W, 5);
+    for (let x = 10; x < PANO_W; x += 60) ctx.fillRect(x, HORIZON - 44, 6, 44);
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#8a6a4a'], [1, '#4a3424']]);
+}
+
 /** Rainbow Trail: a cottage garden after the rain, a rainbow over the hills, a hot-air balloon and a picket fence. */
 function paintRainbowGarden(ctx) {
     const r = rng(71);
@@ -824,6 +864,7 @@ const ENVIRONMENTS = {
     Backgammon: { pano: paintTerrace, floor: 'flagstone', nearTiles: 1.6, horizon: 0.42, panoX: 200, fog: '#e3edf2', sun: '#fff6e6', hemi: '#eef6fb', ground: '#a68c66' },
     Pachisi: { pano: paintPalaceCourtyard, floor: 'sandstone', nearTiles: 1.6, horizon: 0.44, panoX: 300, fog: '#f0d9b5', sun: '#fff0d4', hemi: '#ffefd8', ground: '#8a4a2c', extras: 'petals' },
     Ludo: { pano: paintFamilyDen, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 260, fog: '#e9d6b4', sun: '#fff1d6', hemi: '#fff3e0', ground: '#6e2a1f' },
+    Knockabout: { pano: paintPierArcade, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#6a4f7a', sun: '#ffd9b0', hemi: '#e8d8ff', ground: '#5a412c' },
     RainbowTrail: { pano: paintRainbowGarden, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 600, fog: '#d6eefb', sun: '#fffaf0', hemi: '#f2faff', ground: '#46913a', extras: 'petals' },
     SnakesAndLadders: { pano: paintMeadow, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 220, fog: '#cfe8f5', sun: '#fffaf0', hemi: '#eef8ff', ground: '#3f8a37', extras: 'petals' },
     Mancala: { pano: paintSavanna, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#c47a45', sun: '#ffd9a8', hemi: '#ffe1c4', ground: '#5a2a18' },

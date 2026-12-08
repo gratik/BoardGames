@@ -102,6 +102,10 @@ public static class GameCatalog
             FirstSide: "Draw first", SecondSide: "Draw second",
             Icon: "🌈", Tagline: "Draw a colour, hop along the garden path, for 2 to 4 players",
             PlayerCounts: RainbowTrailRules.PlayerCounts),
+        new(GameType.Knockabout, "Knockabout", typeof(KnockaboutRules), KnockaboutRules.BoardDimension,
+            FirstSide: "Draw first", SecondSide: "Draw second",
+            Icon: "💥", Tagline: "Race round with cards: go back, split, trade places, knock them home, 2 to 4 players",
+            PlayerCounts: KnockaboutRules.PlayerCounts),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
@@ -135,7 +139,7 @@ public static class GameCatalog
             GameType.Hnefatafl => (first ? "⚔️" : "🛡", false),
             GameType.Hex => ("⬢", true),
             GameType.DotsAndBoxes => ("▦", true),
-            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail => ("●", true),
+            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout => ("●", true),
             _ => ("●", true), // Connect Four, Othello, Nine Men's Morris, Chinese Checkers
         };
     }

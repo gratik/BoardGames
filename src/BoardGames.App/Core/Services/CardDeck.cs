@@ -15,30 +15,36 @@ namespace BoardGames.App.Core.Services;
 public sealed class CardDeck
 {
     private readonly int[] _full;
+    private readonly int[] _cells;
 
     /// <param name="firstCell">The cell holding the count of card kind 0; kind k uses firstCell + k.</param>
     /// <param name="pileCell">The cell showing the deck (count = cards left).</param>
     /// <param name="full">How many of each kind a full deck has.</param>
     public CardDeck(int firstCell, int pileCell, IReadOnlyList<int> full)
+        : this(Enumerable.Range(firstCell, full.Count).ToArray(), pileCell, full) { }
+
+    /// <param name="countCells">The cell holding the count of each card kind, in order.</param>
+    public CardDeck(IReadOnlyList<int> countCells, int pileCell, IReadOnlyList<int> full)
     {
-        FirstCell = firstCell;
+        if (countCells.Count != full.Count) throw new ArgumentException("One count cell per kind of card.", nameof(countCells));
+        _cells = countCells.ToArray();
         PileCell = pileCell;
         _full = full.ToArray();
     }
 
-    public int FirstCell { get; }
     public int PileCell { get; }
+    public IReadOnlyList<int> CountCells => _cells;
     public int Kinds => _full.Length;
     public int Size => _full.Sum();
 
-    public int Remaining(Board board, int kind) => board.GetCount(FirstCell + kind);
+    public int Remaining(Board board, int kind) => board.GetCount(_cells[kind]);
     public int Left(Board board) => board.GetCount(PileCell);
-    public bool IsDeckCell(int cell) => cell == PileCell || (cell >= FirstCell && cell < FirstCell + Kinds);
+    public bool IsDeckCell(int cell) => cell == PileCell || _cells.Contains(cell);
 
     /// <summary>Gathers every card back into the pile.</summary>
     public void Fill(Board board)
     {
-        for (int k = 0; k < Kinds; k++) Set(board, FirstCell + k, _full[k]);
+        for (int k = 0; k < Kinds; k++) Set(board, _cells[k], _full[k]);
         Set(board, PileCell, Size);
     }
 
@@ -48,7 +54,7 @@ public sealed class CardDeck
     public void Draw(Board board, int kind)
     {
         if (!CanDraw(board, kind)) throw new InvalidOperationException("That card isn't in the pile.");
-        Set(board, FirstCell + kind, Remaining(board, kind) - 1);
+        Set(board, _cells[kind], Remaining(board, kind) - 1);
         Set(board, PileCell, Left(board) - 1);
         if (Left(board) == 0) Fill(board);
     }

@@ -174,6 +174,14 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - Trail cells 0–73 hold a bitmask of the players on each (Start, stones 1–72, Rainbow's End); 80–94 are the deck counts, 95 the card just drawn (piece `Hit`, count = card + 1), 96 the pile
 - The rules keep no turn state: every player always has a draw, so the engine passes the turn round the table
 
+### Knockabout (`KnockaboutRules`)
+
+- Ludo's board and seats (`LudoBoard`) and token encoding (base-5 digits per player); the deck is a `CardDeck` whose count cells are listed (1–5 and 15–20) since no 11 free cells sit in a row
+- A turn is two moves: draw (`from = DrawFrom + card`, `to = HandCell`), then play the card. A card with no move is discarded as it is drawn and the draw passes on
+- Split Seven's first part sets `SplitCell` (steps left × 1000 + the moved token's cell + 1) and keeps the card in hand, so only the mover has moves and the engine keeps the turn with them. A part is only offered if another token can then use the rest
+- Positions are Ludo steps plus `BehindStart` (-2): the square behind a token's start is never reached going forward (tokens turn into their home row first), only by moving back. Forward from it goes to the start; back from the start goes towards the home row
+- Trade Places offers both "move 11" and "swap" on the same target; moving 11 onto an opponent wins (it knocks them home), so that target is the move, never the swap
+
 ### Chess special moves
 
 - Per-square counts on the board record castling and en passant state: 0 = unmoved, 1 = has moved, 2 = a pawn that just advanced two squares. The 2s reset to 1 at the start of every move, so en passant is only possible on the next turn

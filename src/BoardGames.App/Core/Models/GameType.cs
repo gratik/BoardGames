@@ -24,5 +24,6 @@ public enum GameType
     SnakesAndLadders,
     Ludo,
     Pachisi,
-    RainbowTrail
+    RainbowTrail,
+    Knockabout
 }

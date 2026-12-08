@@ -7,7 +7,7 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard, backgammonCell, LUDO, PACHISI, RAINBOW, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
+import { buildBoard, backgammonCell, LUDO, PACHISI, RAINBOW, KNOCK, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS } from './palette.js';
@@ -23,6 +23,10 @@ import { autoQualityMethods } from './autoQuality.js';
 const LUDO_SYNC = {
     slots: 4, dice: LUDO.dice, marker: LUDO.roller, maxMove: 6, seats: LUDO.seats, cellAt: LUDO.cellAt,
     stepOf: (seat, cell) => LUDO.stepOf(seat, cell),
+};
+const KNOCK_SYNC = {
+    ...LUDO_SYNC, dice: KNOCK.hand, marker: KNOCK.drawer, maxMove: 12,
+    skip: new Set([KNOCK.pile, KNOCK.split, ...KNOCK.counts]),
 };
 const PACHISI_SYNC = {
     slots: 8, dice: PACHISI.dice, marker: PACHISI.marker, maxMove: 25, seats: PACHISI.seats, cellAt: PACHISI.cellAt,
@@ -421,8 +425,8 @@ class BoardRenderer {
             this.syncRace(state, next);
             return;
         }
-        if (state.game === 'Ludo' || state.game === 'Pachisi') {
-            this.syncCross(state, next, state.game === 'Ludo' ? LUDO_SYNC : PACHISI_SYNC);
+        if (state.game === 'Ludo' || state.game === 'Pachisi' || state.game === 'Knockabout') {
+            this.syncCross(state, next, state.game === 'Ludo' ? LUDO_SYNC : state.game === 'Knockabout' ? KNOCK_SYNC : PACHISI_SYNC);
             return;
         }
 
@@ -699,7 +703,7 @@ class BoardRenderer {
         const digits = e => { const d = []; for (let k = 0, c = parseInt(e?.variant, 10) || 0; k < geo.slots; k++, c = Math.floor(c / 5)) d.push(c % 5); return d; };
         const changed = [];
         for (const i of new Set([...prev.keys(), ...next.keys()])) if (prev.get(i)?.key !== next.get(i)?.key) changed.push(i);
-        const tokenCells = changed.filter(i => i !== geo.dice && i !== geo.marker);
+        const tokenCells = changed.filter(i => i !== geo.dice && i !== geo.marker && !geo.skip?.has(i));
         const before = new Map(tokenCells.map(i => [i, digits(prev.get(i))]));
         const after = new Map(tokenCells.map(i => [i, digits(next.get(i))]));
         const rolled = changed.includes(geo.dice) && next.get(geo.dice);
