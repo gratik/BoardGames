@@ -39,6 +39,7 @@ public class HomeTests : BunitContext
         engineMock.Setup(e => e.Rules).Returns(new TicTacToeRules());
         engineMock.Setup(e => e.GetAvailableMoves()).Returns(new[] { -1 });
         engineMock.Setup(e => e.GetValidDestinations(-1)).Returns(board.GetAvailableMoves());
+        engineMock.Setup(e => e.MoveHistory).Returns([]);
         engineMock.SetupAdd(e => e.GameStateChanged += It.IsAny<Func<Task>>())
             .Callback<Func<Task>>(h => _capturedHandler = h);
         engineMock.SetupRemove(e => e.GameStateChanged -= It.IsAny<Func<Task>>());

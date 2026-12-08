@@ -244,6 +244,10 @@ public sealed partial class HomeViewModel : IDisposable
                 AiMoveEvaluations = null;
             }
 
+            if (_engine.Result == GameResult.InProgress && _engine.GameType == GameType.Chess
+                && ChessRules.IsInCheck(_engine.Board, _engine.CurrentPlayer))
+                await PlaySoundAsync("check");
+
             if (_engine.Result != GameResult.InProgress)
             {
                 await PersistResultAsync();
@@ -252,7 +256,7 @@ public sealed partial class HomeViewModel : IDisposable
 
                 if (_engine.Result.IsWin())
                 {
-                    await _js.InvokeVoidAsync("tttSound.play", "win");
+                    await PlaySoundAsync(ResultSound());
                     if (!Graphics.ReduceMotion)
                     {
                         await _js.InvokeVoidAsync("tttEffects.triggerConfetti");
@@ -261,7 +265,7 @@ public sealed partial class HomeViewModel : IDisposable
                 }
                 else if (_engine.Result == GameResult.Draw)
                 {
-                    await _js.InvokeVoidAsync("tttSound.play", "draw");
+                    await PlaySoundAsync("draw");
                     await TriggerShakeAsync();
                 }
 
@@ -426,6 +430,7 @@ public sealed partial class HomeViewModel : IDisposable
         HoveredValidDestinations = null;
 
         var availableMoves = _engine.GetAvailableMoves();
+        int movesBefore = _engine.MoveHistory.Count;
 
         // Some actions can also be triggered from the board (clicking Backgammon's dice rolls them).
         if (Actions.FirstOrDefault(a => a.Cell == index) is { } cellAction)
@@ -490,7 +495,10 @@ public sealed partial class HomeViewModel : IDisposable
             }
         }
 
-        await _js.InvokeVoidAsync("tttSound.play", "move");
+        if (_engine.MoveHistory.Count != movesBefore) await PlaySoundAsync("move");
+        // Nothing happened: a full square, or one of your pieces that can't move, gets a soft buzz.
+        else if (availableMoves.Contains(-1) || (index < _engine.Board.CellCount && _engine.Board[index] == _engine.CurrentPlayer))
+            await PlaySoundAsync("illegal");
         // The computer's reply is scheduled from OnGameStateChanged once it is actually its turn
         // (turns don't always alternate: passes, multi-click Code Breaker guesses, ...).
     }
@@ -602,7 +610,20 @@ public sealed partial class HomeViewModel : IDisposable
         SelectedSourceIndex = null;
         ValidDestinations = null;
         await PlayMoveAsync(action.From, action.To);
-        await _js.InvokeVoidAsync("tttSound.play", "move");
+        await PlaySoundAsync("move");
+    }
+
+    /// <summary>Plays a cue from sound.js in the current game's style ("move", "win", "loss", "check"…).</summary>
+    private ValueTask PlaySoundAsync(string name) => _js.InvokeVoidAsync("tttSound.play", name, SelectedGame.ToString());
+
+    /// <summary>
+    /// "win", or "loss" when the side you play lost: against the computer, or online. In PvP and CvC
+    /// every result is somebody's win.
+    /// </summary>
+    private string ResultSound()
+    {
+        Player? me = Mode == GameMode.PvC ? HumanSide : Mode == GameMode.Online && Seat != Player.None ? Seat : null;
+        return me is null || _engine.Result == me.Value.WinFor() ? "win" : "loss";
     }
 
     /// <summary>Friendly name for a side in the current game, used by the "play as" picker.</summary>

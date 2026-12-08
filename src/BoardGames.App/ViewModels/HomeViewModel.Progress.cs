@@ -74,7 +74,7 @@ public sealed partial class HomeViewModel
             {
                 AchievementToast = next;
                 NotifyStateChanged();
-                try { await _js.InvokeVoidAsync("tttSound.play", "win"); } catch (Exception ex) when (ex is JSException or InvalidOperationException) { }
+                try { await _js.InvokeVoidAsync("tttSound.play", "achievement", SelectedGame.ToString()); } catch (Exception ex) when (ex is JSException or InvalidOperationException) { }
                 await Task.Delay(ToastMs);
                 AchievementToast = null;
                 NotifyStateChanged();

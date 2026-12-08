@@ -159,7 +159,12 @@ In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer 
 
 ## Sound
 
-`wwwroot/js/sound.js` synthesises every sound with WebAudio. The renderer calls `tttSound.effect(kind)` when an animation lands: `wood`, `stone`, `plastic`, `neon`, `peg`, `flip`, `splash`, `boom`, `capture`, `seed` or `chime`. While the 3D board is active it owns move sounds, so the generic `move` beep from Blazor is skipped. All sounds respect the mute button.
+`wwwroot/js/sound.js` synthesises every sound with WebAudio, themed per game (`KITS`). Each game has its own instrument and tune style for results: a harpsichord fanfare for Chess, a koto in a pentatonic scale for Go and Gomoku, a funky synth for Take the Brain, a horn for Battleship and Hnefatafl, an oud for Backgammon, chip-tune for Tic-Tac-Toe, and so on.
+
+- **Board sounds:** the renderer calls `tttSound.effect(kind, delay, game)` as animations land. The generic kinds `land`, `capture`, `promote` and `dice` become the game's own sound: a felted thunk and a knock for Chess, disc clacks for Draughts, a rattle as a Connect Four disc drops, rolling dice in Backgammon. Specific kinds (`stone`, `neon`, `peg`, `flip`, `splash`, `boom`, `seed`, `chime`, `scribble`) play as they are. While the 3D board is active it owns move sounds, so the generic `move` sound from Blazor is skipped.
+- **Cues from Blazor:** `tttSound.play(name, game)` through `HomeViewModel.PlaySoundAsync`. Names: `move`, `win`, `loss`, `draw`, `check` (Chess, when the side to move is in check), `illegal` (a soft buzz when you click a full square or a piece that can't move) and `achievement`.
+- **Win or loss:** `HomeViewModel.ResultSound` plays `loss` when the side you play loses, against the computer or online. In PvP and CvC every result is a win. Battleship's loss is a sinking ship.
+- **Volume:** everything goes through one gain node, read from `bg_sfx_volume` (0–1, default 1). All sounds respect the mute button.
 
 ### Ambient sound
 

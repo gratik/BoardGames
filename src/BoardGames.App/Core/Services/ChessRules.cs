@@ -387,6 +387,14 @@ public sealed class ChessRules : IGameRules, IMoveNotation, IPositionHistoryRule
         return Math.Abs(destRow - kingRow) <= 1 && Math.Abs(destCol - kingCol) <= 1;
     }
 
+    /// <summary>Whether <paramref name="player"/>'s king is attacked (for the check sound).</summary>
+    public static bool IsInCheck(Board board, Player player)
+    {
+        if (board.Size != Size) return false;
+        int king = FindKingIndex(board, player);
+        return king >= 0 && IsSquareAttacked(board, king, Opponent(player));
+    }
+
     private static bool IsSquareAttacked(Board board, int square, Player byPlayer)
     {
         int r = square / Size;

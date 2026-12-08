@@ -272,4 +272,16 @@ public class ChessRulesTests
 
         Assert.DoesNotContain(19, _rules.GetValidDestinations(board, 28, Player.X));
     }
+
+    [Fact]
+    public void IsInCheck_WhenTheKingIsAttacked()
+    {
+        var board = new Board(new BoardConfiguration(8, 8));
+        board.MakeMove(60, Player.X, PieceType.King);
+        board.MakeMove(0, Player.O, PieceType.King);
+        Assert.False(ChessRules.IsInCheck(board, Player.X));
+        board.MakeMove(4, Player.O, PieceType.Rook); // same file, nothing in between
+        Assert.True(ChessRules.IsInCheck(board, Player.X));
+        Assert.False(ChessRules.IsInCheck(board, Player.O));
+    }
 }

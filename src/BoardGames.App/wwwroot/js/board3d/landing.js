@@ -117,10 +117,10 @@ export const landingMethods = {
                 e.animating = false;
                 node.position.copyFrom(b);
                 node.rotationQuaternion = null;
-                this.sfx('wood');
+                this.sfx('land');
                 if (e.piece !== n.piece || e.variant !== n.variant) {
                     // Promotion (e.g. draughts king, chess queen): swap the model and pop it.
-                    this.sfx('chime', 60);
+                    this.sfx('promote', 60);
                     node.dispose(false, false);
                     this.pieces.delete(to);
                     const promoted = this.spawn(to, n);

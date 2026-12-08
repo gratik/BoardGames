@@ -1,11 +1,17 @@
-// Synthesised sound effects (WebAudio, no audio files).
-// - play(name): UI-level cues from Blazor ('move', 'win', 'draw').
-// - effect(kind): per-game board sounds, triggered by the 3D renderer as animations land.
+// Synthesised sound effects (WebAudio, no audio files), themed per game.
+// - play(name, game): cues from Blazor: 'move', 'win', 'loss', 'draw', 'check', 'illegal', 'achievement'.
+//   Win, loss and draw are short tunes played on the game's own instrument (a harpsichord for Chess,
+//   a koto for Go, a funky synth for Take the Brain…), so they sound like part of the game.
+// - effect(kind, delayMs, game): board sounds triggered by the 3D renderer as animations land.
+//   Generic kinds ('land', 'capture', 'promote', 'dice') become the game's own sound through KITS;
+//   specific kinds ('splash', 'boom', 'seed'…) play as they are.
 // When the 3D board is active it takes over move sounds, so the generic 'move' beep is skipped.
 window.tttSound = (function () {
     let _ctx = null;
     let _noise = null;
     let _boardSounds = false;
+    let _game = null;
+    let _out = null;
 
     function getCtx() {
         if (!_ctx) _ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -13,8 +19,26 @@ window.tttSound = (function () {
         return _ctx;
     }
 
+    /** Everything goes through one gain node, so effects have a volume of their own. */
+    function out() {
+        const ctx = getCtx();
+        if (!_out) {
+            _out = ctx.createGain();
+            _out.connect(ctx.destination);
+        }
+        _out.gain.value = volume();
+        return _out;
+    }
+
     function muted() {
         try { return localStorage.getItem('ttt_muted') === 'true'; } catch { return false; }
+    }
+
+    function volume() {
+        try {
+            const v = parseFloat(localStorage.getItem('bg_sfx_volume'));
+            return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1;
+        } catch { return 1; }
     }
 
     function noiseBuffer(ctx) {
@@ -25,8 +49,8 @@ window.tttSound = (function () {
         return _noise;
     }
 
-    /** A pitched tone with an exponential decay; optional pitch glide to `toFreq`. */
-    function tone(freq, duration, { type = 'sine', gain = 0.2, toFreq = null, delay = 0 } = {}) {
+    /** A pitched tone with an exponential decay; optional pitch glide, attack, filter and vibrato. */
+    function tone(freq, duration, { type = 'sine', gain = 0.2, toFreq = null, delay = 0, attack = 0.005, lowpass = 0, vibrato = 0 } = {}) {
         const ctx = getCtx();
         const t = ctx.currentTime + delay;
         const osc = ctx.createOscillator();
@@ -34,9 +58,24 @@ window.tttSound = (function () {
         osc.type = type;
         osc.frequency.setValueAtTime(freq, t);
         if (toFreq) osc.frequency.exponentialRampToValueAtTime(toFreq, t + duration);
-        g.gain.setValueAtTime(gain, t);
+        if (vibrato) {
+            const lfo = ctx.createOscillator(), depth = ctx.createGain();
+            lfo.frequency.value = 5.5; depth.gain.value = freq * vibrato;
+            lfo.connect(depth).connect(osc.frequency);
+            lfo.start(t); lfo.stop(t + duration + 0.05);
+        }
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(gain, t + attack);
         g.gain.exponentialRampToValueAtTime(0.001, t + duration);
-        osc.connect(g).connect(ctx.destination);
+        let node = osc.connect(g);
+        if (lowpass) {
+            const f = ctx.createBiquadFilter();
+            f.type = 'lowpass';
+            f.frequency.setValueAtTime(lowpass, t);
+            f.frequency.exponentialRampToValueAtTime(Math.max(200, lowpass / 4), t + duration);
+            node = node.connect(f);
+        }
+        node.connect(out());
         osc.start(t);
         osc.stop(t + duration + 0.02);
     }
@@ -55,13 +94,100 @@ window.tttSound = (function () {
         const g = ctx.createGain();
         g.gain.setValueAtTime(gain, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + duration);
-        src.connect(f).connect(g).connect(ctx.destination);
+        src.connect(f).connect(g).connect(out());
         src.start(t, Math.random() * 0.5);
         src.stop(t + duration + 0.02);
     }
 
+    const hz = midi => 440 * Math.pow(2, (midi - 69) / 12);
+
+    // ── Instruments for the result tunes: (midi note, length in seconds, start delay) ──────────
+    const VOICES = {
+        chip: (m, d, at) => tone(hz(m), d, { type: 'square', gain: 0.07, delay: at }),
+        harpsichord: (m, d, at) => { tone(hz(m), d * 1.4, { type: 'sawtooth', gain: 0.07, delay: at, lowpass: 3200 }); tone(hz(m + 12), d, { type: 'triangle', gain: 0.03, delay: at }); },
+        marimba: (m, d, at) => { tone(hz(m), d * 1.2, { gain: 0.2, delay: at }); tone(hz(m) * 4, 0.08, { gain: 0.04, delay: at }); },
+        xylophone: (m, d, at) => { tone(hz(m + 12), d, { gain: 0.16, delay: at }); tone(hz(m + 12) * 3, 0.05, { gain: 0.05, delay: at }); },
+        piano: (m, d, at) => { tone(hz(m), d * 2, { type: 'triangle', gain: 0.16, delay: at }); tone(hz(m) * 2, d, { gain: 0.05, delay: at }); },
+        koto: (m, d, at) => { tone(hz(m) * 1.02, d * 1.6, { type: 'triangle', gain: 0.16, delay: at, toFreq: hz(m) }); noise(0.02, { freq: hz(m) * 4, q: 8, gain: 0.08, delay: at }); },
+        brass: (m, d, at) => tone(hz(m), d, { type: 'sawtooth', gain: 0.08, delay: at, attack: 0.04, lowpass: 1800 }),
+        horn: (m, d, at) => tone(hz(m - 12), d * 1.3, { type: 'sawtooth', gain: 0.09, delay: at, attack: 0.08, lowpass: 900 }),
+        funk: (m, d, at) => { tone(hz(m), d, { type: 'sawtooth', gain: 0.07, delay: at, lowpass: 2600 }); tone(hz(m - 12), d, { type: 'square', gain: 0.04, delay: at, lowpass: 900 }); },
+        bleep: (m, d, at) => tone(hz(m + 12), d * 0.7, { gain: 0.1, delay: at }),
+        bell: (m, d, at) => { tone(hz(m + 12), d * 2.5, { gain: 0.09, delay: at }); tone(hz(m + 12) * 2.76, d * 1.2, { gain: 0.03, delay: at }); },
+        lute: (m, d, at) => { tone(hz(m), d * 1.5, { type: 'triangle', gain: 0.14, delay: at, lowpass: 2400 }); noise(0.015, { freq: hz(m) * 3, q: 6, gain: 0.06, delay: at }); },
+        oud: (m, d, at) => { tone(hz(m) * 0.99, d * 1.4, { type: 'sawtooth', gain: 0.06, delay: at, lowpass: 1500, toFreq: hz(m) }); noise(0.02, { freq: 1200, q: 4, gain: 0.07, delay: at }); },
+        whistle: (m, d, at) => tone(hz(m + 12), d, { gain: 0.08, delay: at, attack: 0.03, vibrato: 0.012 }),
+    };
+
+    // Tunes as [midi, beats] relative to a root; a beat lasts `beat` seconds.
+    const TUNES = {
+        major: { win: [[0, 1], [4, 1], [7, 1], [12, 3]], loss: [[7, 1], [5, 1], [3, 1], [0, 3]], draw: [[0, 1], [5, 1], [0, 2]] },
+        fanfare: { win: [[0, 1], [0, 0.5], [0, 0.5], [7, 1], [4, 1], [12, 3]], loss: [[7, 2], [6, 2], [5, 2], [0, 4]], draw: [[0, 1], [7, 1], [5, 2]] },
+        pentatonic: { win: [[0, 1], [2, 1], [4, 1], [7, 1], [9, 1], [12, 3]], loss: [[12, 1], [9, 1], [7, 1], [4, 1], [0, 3]], draw: [[0, 1], [7, 1], [0, 2]] },
+        funky: { win: [[0, 0.5], [0, 0.5], [3, 0.5], [5, 1], [7, 0.5], [10, 0.5], [12, 2]], loss: [[12, 1], [10, 1], [7, 1], [6, 1], [0, 3]], draw: [[0, 1], [3, 1], [0, 2]] },
+        phrygian: { win: [[0, 1], [1, 1], [4, 1], [5, 1], [7, 1], [12, 3]], loss: [[7, 1], [5, 1], [4, 1], [1, 1], [0, 3]], draw: [[0, 1], [1, 1], [0, 2]] },
+        modal: { win: [[0, 1], [2, 1], [3, 1], [7, 1], [10, 1], [12, 3]], loss: [[10, 1], [7, 1], [3, 1], [2, 1], [0, 3]], draw: [[0, 1], [5, 1], [0, 2]] },
+        digital: { win: [[0, 0.5], [7, 0.5], [12, 0.5], [19, 1.5]], loss: [[12, 0.5], [6, 0.5], [0, 2]], draw: [[7, 0.5], [7, 0.5], [7, 1]] },
+    };
+
+    // ── Each game's sound kit ───────────────────────────────────────────────────────────────
+    const clack = (f, g = 0.4) => () => { noise(0.04, { freq: f, q: 5, gain: g }); noise(0.03, { freq: f * 1.3, q: 5, gain: g * 0.4, delay: 0.035 }); };
+    const thunk = (f, body) => () => { noise(0.06, { freq: f, q: 3, gain: 0.45 }); tone(body, 0.09, { type: 'triangle', gain: 0.14, toFreq: body * 0.8 }); };
+    const knock = (f, body) => () => { thunk(f, body)(); noise(0.04, { freq: f * 1.6, q: 6, gain: 0.35, delay: 0.07 }); };
+    const rattle = (n, f) => () => { for (let k = 0; k < n; k++) noise(0.03, { freq: f + Math.random() * 1500, q: 8, gain: 0.22, delay: k * 0.045 + Math.random() * 0.02 }); };
+
+    const KITS = {
+        TicTacToe: { voice: 'chip', tune: 'major', root: 72, beat: 0.11 },
+        Draughts: {
+            voice: 'marimba', tune: 'major', root: 67, beat: 0.12,
+            land: clack(2300), capture: () => { clack(2300)(); clack(2000, 0.35)(); tone(150, 0.1, { gain: 0.08, delay: 0.1 }); },
+            promote: () => { clack(2600, 0.3)(); tone(hz(84), 0.35, { gain: 0.08, delay: 0.08 }); tone(hz(88), 0.4, { gain: 0.06, delay: 0.14 }); },
+        },
+        TakeTheBrain: {
+            voice: 'funk', tune: 'funky', root: 57, beat: 0.11,
+            land: () => { noise(0.04, { freq: 2800, q: 3, gain: 0.35 }); tone(520, 0.08, { type: 'square', gain: 0.04, toFreq: 780 }); },
+            capture: () => { tone(300, 0.25, { type: 'sawtooth', gain: 0.07, toFreq: 900, lowpass: 2500 }); tone(900, 0.2, { gain: 0.05, delay: 0.2, toFreq: 200 }); },
+            promote: () => { [0, 4, 7].forEach((s, k) => VOICES.funk(69 + s, 0.12, k * 0.07)); },
+        },
+        ConnectFour: {
+            voice: 'xylophone', tune: 'major', root: 72, beat: 0.1,
+            land: () => { rattle(3, 2200)(); noise(0.05, { freq: 2600, q: 3, gain: 0.4, delay: 0.14 }); },
+        },
+        Othello: { voice: 'piano', tune: 'major', root: 64, beat: 0.13 },
+        Chess: {
+            voice: 'harpsichord', tune: 'fanfare', root: 62, beat: 0.13,
+            land: thunk(700, 170), capture: knock(900, 140),
+            promote: () => { thunk(700, 170)(); VOICES.harpsichord(74, 0.2, 0.08); VOICES.harpsichord(81, 0.3, 0.18); },
+            check: () => { VOICES.harpsichord(76, 0.12, 0); VOICES.harpsichord(77, 0.25, 0.12); },
+        },
+        Gomoku: { voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.13, land: () => { noise(0.04, { freq: 4200, q: 7, gain: 0.45 }); tone(2100, 0.05, { gain: 0.05 }); } },
+        Go: { voice: 'koto', tune: 'pentatonic', root: 60, beat: 0.15, land: () => { noise(0.04, { freq: 4200, q: 7, gain: 0.45 }); tone(2100, 0.05, { gain: 0.05 }); }, capture: rattle(4, 3800) },
+        Breakthrough: {
+            voice: 'brass', tune: 'fanfare', root: 60, beat: 0.12,
+            land: thunk(500, 120), capture: () => { tone(90, 0.25, { gain: 0.3, toFreq: 50 }); noise(0.15, { filter: 'lowpass', freq: 700, gain: 0.3 }); },
+        },
+        Battleship: { voice: 'horn', tune: 'fanfare', root: 67, beat: 0.16, loss: 'sink' },
+        CodeBreaker: { voice: 'bleep', tune: 'digital', root: 72, beat: 0.1 },
+        Mancala: { voice: 'marimba', tune: 'pentatonic', root: 64, beat: 0.12 },
+        NineMensMorris: { voice: 'lute', tune: 'modal', root: 62, beat: 0.14, land: thunk(1100, 210), capture: knock(1300, 180) },
+        Hex: { voice: 'bell', tune: 'pentatonic', root: 72, beat: 0.12 },
+        DotsAndBoxes: { voice: 'whistle', tune: 'major', root: 67, beat: 0.12 },
+        Hnefatafl: {
+            voice: 'horn', tune: 'modal', root: 57, beat: 0.18,
+            land: thunk(400, 95), capture: () => { tone(70, 0.4, { gain: 0.35, toFreq: 45 }); noise(0.2, { filter: 'lowpass', freq: 500, gain: 0.3 }); },
+        },
+        ChineseCheckers: { voice: 'bell', tune: 'pentatonic', root: 69, beat: 0.11, land: () => { noise(0.03, { freq: 5000, q: 9, gain: 0.35 }); tone(2600, 0.12, { gain: 0.04 }); } },
+        Backgammon: {
+            voice: 'oud', tune: 'phrygian', root: 57, beat: 0.13,
+            land: clack(2000), capture: () => { clack(1800, 0.5)(); noise(0.1, { freq: 600, q: 1, gain: 0.2, delay: 0.05 }); },
+            dice: () => { rattle(6, 2500)(); noise(0.05, { freq: 1500, q: 2, gain: 0.35, delay: 0.32 }); noise(0.05, { freq: 1700, q: 2, gain: 0.3, delay: 0.38 }); },
+        },
+    };
+    const DEFAULT_KIT = { voice: 'piano', tune: 'major', root: 64, beat: 0.12 };
+
     const EFFECTS = {
-        wood: () => { noise(0.07, { freq: 1800, q: 4, gain: 0.5 }); tone(320, 0.06, { type: 'triangle', gain: 0.12 }); },
+        land: () => { noise(0.07, { freq: 1800, q: 4, gain: 0.5 }); tone(320, 0.06, { type: 'triangle', gain: 0.12 }); },
+        wood: () => EFFECTS.land(),
         stone: () => { noise(0.05, { freq: 3800, q: 6, gain: 0.45 }); tone(1900, 0.04, { gain: 0.05 }); },
         plastic: () => {
             noise(0.05, { freq: 2600, q: 3, gain: 0.4 });
@@ -73,34 +199,67 @@ window.tttSound = (function () {
         splash: () => { noise(0.45, { filter: 'lowpass', freq: 3000, gain: 0.35, toFreq: 300 }); noise(0.25, { freq: 900, q: 0.6, gain: 0.15, delay: 0.05 }); },
         boom: () => { tone(110, 0.5, { gain: 0.45, toFreq: 35 }); noise(0.6, { filter: 'lowpass', freq: 900, gain: 0.45, toFreq: 120 }); },
         capture: () => { noise(0.09, { freq: 900, q: 2, gain: 0.35 }); tone(180, 0.12, { type: 'triangle', gain: 0.12, toFreq: 90 }); },
+        promote: () => { tone(1046, 0.4, { gain: 0.12 }); tone(1568, 0.5, { gain: 0.08, delay: 0.06 }); },
+        dice: rattle(5, 2400),
         seed: () => { noise(0.025, { freq: 5000 + Math.random() * 1500, q: 10, gain: 0.25 }); },
         chime: () => { tone(1046, 0.4, { gain: 0.12 }); tone(1568, 0.5, { gain: 0.08, delay: 0.06 }); },
         scribble: () => { for (let k = 0; k < 3; k++) noise(0.06, { freq: 2600 + k * 700, q: 3, gain: 0.18, delay: k * 0.05 }); },
+        check: () => { tone(hz(76), 0.12, { type: 'triangle', gain: 0.14 }); tone(hz(77), 0.25, { type: 'triangle', gain: 0.14, delay: 0.12 }); },
+        illegal: () => { tone(160, 0.12, { type: 'square', gain: 0.05, lowpass: 900 }); tone(150, 0.14, { type: 'square', gain: 0.05, lowpass: 900, delay: 0.13 }); },
+        achievement: () => { [0, 4, 7, 12, 16].forEach((s, k) => VOICES.bell(72 + s, 0.25, k * 0.07)); },
+        // Battleship's loss: a ship going down, with bubbles.
+        sink: () => {
+            VOICES.horn(55, 0.6, 0); VOICES.horn(54, 0.6, 0.45); VOICES.horn(48, 1.2, 0.9);
+            for (let k = 0; k < 8; k++) tone(300 + Math.random() * 500, 0.08, { gain: 0.05, toFreq: 900 + Math.random() * 600, delay: 1 + k * 0.12 });
+        },
     };
+
+    function kitFor(game) { return KITS[game ?? _game] ?? DEFAULT_KIT; }
+
+    /** Plays the game's win, loss or draw tune on its own instrument. */
+    function tune(kind, game) {
+        const kit = kitFor(game);
+        if (kit[kind] && EFFECTS[kit[kind]]) { EFFECTS[kit[kind]](); return; }
+        const notes = (TUNES[kit.tune] ?? TUNES.major)[kind];
+        const voice = VOICES[kit.voice] ?? VOICES.piano;
+        let at = 0;
+        for (const [step, beats] of notes) {
+            voice(kit.root + step, kit.beat * beats * 1.6, at);
+            at += kit.beat * beats;
+        }
+        if (kind === 'win') noise(0.6, { filter: 'highpass', freq: 6000, gain: 0.04, delay: at }); // a little sparkle
+    }
+
+    function run(kind, game) {
+        const kit = kitFor(game);
+        const fn = kit[kind] ?? EFFECTS[kind];
+        if (fn) fn();
+    }
 
     return {
         /** Called by the 3D renderer so it can own move sounds. */
         setBoardSounds: function (active) { _boardSounds = !!active; },
 
-        effect: function (kind, delayMs) {
-            if (muted() || !EFFECTS[kind]) return;
-            const run = () => { try { EFFECTS[kind](); } catch (e) { } };
-            if (delayMs > 0) setTimeout(run, delayMs); else run();
+        /** The game being played, for sounds triggered without one. */
+        setGame: function (game) { _game = game || null; },
+
+        effect: function (kind, delayMs, game) {
+            if (muted() || !kind) return;
+            const go = () => { try { run(kind, game); } catch (e) { } };
+            if (delayMs > 0) setTimeout(go, delayMs); else go();
         },
 
-        play: function (name) {
+        play: function (name, game) {
             try {
+                if (game) _game = game;
                 if (muted()) return;
                 if (name === 'move') {
                     if (_boardSounds) return; // the 3D board plays a game-specific sound
-                    tone(440, 0.08, { gain: 0.15 });
-                } else if (name === 'win') {
-                    tone(523, 0.12, { gain: 0.25 });
-                    tone(659, 0.12, { gain: 0.25, delay: 0.13 });
-                    tone(784, 0.2, { gain: 0.25, delay: 0.26 });
-                } else if (name === 'draw') {
-                    tone(330, 0.15, { type: 'triangle', gain: 0.2 });
-                    tone(277, 0.25, { type: 'triangle', gain: 0.2, delay: 0.18 });
+                    run('land', game);
+                } else if (name === 'win' || name === 'loss' || name === 'draw') {
+                    tune(name, game);
+                } else {
+                    run(name, game);
                 }
             } catch (e) { }
         }

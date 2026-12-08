@@ -234,6 +234,7 @@ class BoardRenderer {
             palette: 'standard', reduceMotion: false, autoQuality: true, ...(state.graphics ?? {}) };
         // Measure the frame rate afresh for each game (and when automatic quality is switched on).
         if (!prev || prev.game !== state.game || (this.gfx.autoQuality && !prev.graphics?.autoQuality)) this.resetAutoQuality();
+        if (!this.preview && (!prev || prev.game !== state.game)) window.tttSound?.setGame(state.game);
         Object.assign(COLOURS, PALETTES[this.gfx.palette] ?? PALETTES.standard);
         if (this.gfx.reduceMotion) this.gfx.effects = false; // no drifting particles or bursts
         this.tweens.speed = this.gfx.reduceMotion ? 3 : 1;
@@ -515,7 +516,7 @@ class BoardRenderer {
             const n = next.get(i);
             if (n) this.spawn(i, n);
         }
-        if (changed.includes(28)) this.sfx('peg');
+        if (changed.includes(28)) this.sfx('dice');
 
         // Who moved what: a cell that lost one checker and a cell that gained one, same colour.
         const countOf = (i, map) => map.get(i)?.n ?? 0;
@@ -556,7 +557,7 @@ class BoardRenderer {
         this.tweens.add({
             owner: 'piece', duration: this.pace * 1.2, easing: ease.inOutCubic,
             update: t => { B.Vector3.LerpToRef(a, b, t, disc.position); disc.position.y += Math.sin(Math.PI * t) * lift; },
-            done: () => { disc.dispose(); target?.setEnabled(true); this.sfx('wood'); },
+            done: () => { disc.dispose(); target?.setEnabled(true); this.sfx('land'); },
         });
     }
 
@@ -651,19 +652,18 @@ class BoardRenderer {
         this._sfx ??= {};
         if (this._sfx[kind] && Math.abs(now - this._sfx[kind]) < 25) return;
         this._sfx[kind] = now;
-        window.tttSound?.effect(kind, delayMs);
+        window.tttSound?.effect(kind, delayMs, this.state?.game);
     }
 
     /** The sound a piece makes when it lands, per game. */
     landingSound(e) {
         switch (this.state.game) {
             case 'TicTacToe': return 'neon';
-            case 'Gomoku': case 'Othello': case 'Hex': case 'Go': case 'ChineseCheckers': return 'stone';
-            case 'ConnectFour': return 'plastic';
+            case 'Othello': case 'Hex': return 'stone';
             case 'CodeBreaker': return 'peg';
             case 'DotsAndBoxes': return e.piece === 'Pawn' ? 'chime' : 'scribble';
             case 'Battleship': return e.piece === 'Hit' ? 'boom' : e.piece === 'Miss' ? 'splash' : 'peg';
-            default: return 'wood';
+            default: return 'land'; // the game's own landing sound (sound.js KITS)
         }
     }
 
