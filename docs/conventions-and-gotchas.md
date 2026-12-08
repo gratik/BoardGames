@@ -167,6 +167,13 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
 - Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
+### Rainbow Trail (`RainbowTrailRules`) and card decks (`CardDeck`)
+
+- `CardDeck` keeps a shuffled deck on the board so undo, replays and online games see the same cards: one cell per kind of card holds how many are left (piece `Mark`), and a pile cell holds the total. Drawing the last card refills the deck
+- Which card comes next is picked when the move is offered (`GetActions`, `ChooseAiMove`) and stored in the move, `from = DrawFrom + card`, like a dice roll. Nothing random happens while a move is replayed
+- Trail cells 0–73 hold a bitmask of the players on each (Start, stones 1–72, Rainbow's End); 80–94 are the deck counts, 95 the card just drawn (piece `Hit`, count = card + 1), 96 the pile
+- The rules keep no turn state: every player always has a draw, so the engine passes the turn round the table
+
 ### Chess special moves
 
 - Per-square counts on the board record castling and en passant state: 0 = unmoved, 1 = has moved, 2 = a pawn that just advanced two squares. The 2s reset to 1 at the start of every move, so en passant is only possible on the next turn

@@ -57,6 +57,9 @@ window.bgMusic = (function () {
         skiffle: { title: 'Six to Start', bpm: 144, steps: 16, key: 62, scale: MAJOR, prog: [I, vi, ii, V, I, IV, V, I],
             lead: 'piano', bass: 'upright', chords: 'strum', chordPat: '..x...x...x...x.', bassPat: 'x...x...x...x...',
             melody: 'x.x.x..xx.x.x...', density: 0.75, drums: { brush: 'x.x.x.x.x.x.x.x.', snare: '....x.......x...' } },
+        musicbox: { title: 'Over the Garden Gate', bpm: 108, steps: 12, key: 72, scale: PENTA, prog: [I, IV, I, V, vi, IV, V, I],
+            lead: 'bell', bass: 'marimba', chords: 'arp', chordPat: 'x.x.x.x.x.x.', bassPat: 'x.....x.....',
+            melody: 'x..x.xx..x..', density: 0.7, drums: { shaker: '...x.....x..' } },
         raga: { title: 'Courtyard of the Charkoni', bpm: 84, steps: 16, key: 50, scale: YAMAN, prog: [[0, 7, 12], [0, 7, 12], [0, 7, 14], [0, 7, 12]],
             lead: 'koto', bass: 'drone', chords: 'pad', chordPat: 'x...............', bassPat: 'x.......x.......',
             melody: 'x..x.x..x.x.x...', density: 0.6, drums: { doum: 'x.....x...x.....', frame: '..x.x...x.x..x.x' } },
@@ -103,6 +106,7 @@ window.bgMusic = (function () {
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
         Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
+        RainbowTrail: 'musicbox',
     };
 
     // ── Audio plumbing ──────────────────────────────────────────────────────────────────────

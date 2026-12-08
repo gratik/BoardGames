@@ -23,5 +23,6 @@ public enum GameType
     Backgammon,
     SnakesAndLadders,
     Ludo,
-    Pachisi
+    Pachisi,
+    RainbowTrail
 }

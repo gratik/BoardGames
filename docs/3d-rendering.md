@@ -92,6 +92,7 @@ Each game has a themed background behind the board, drawn once per game switch b
 | Chinese Checkers | Lantern-lit courtyard at night with a moon gate |
 | Backgammon | Mediterranean terrace overlooking the sea |
 | Snakes and Ladders | Sunny meadow with rolling hills, round trees and clouds, on grass |
+| Rainbow Trail | Cottage garden after the rain: a rainbow over soft hills, a hot-air balloon, a picket fence and flower beds, on grass; falling petals |
 | Pachisi | Red sandstone palace courtyard with arches, domes, lanterns and bunting; falling petals |
 | Ludo | Family den: striped wallpaper, bookshelf, curtained window and a standard lamp, on a patterned rug |
 
@@ -113,6 +114,12 @@ The board is the printed card (`drawBrainBoard` in `boards.js`): one canvas with
 `buildSnakes` in `boards.js` paints the 10×10 board on one canvas (pastel squares numbered 1–100, winding up from the bottom-left, with START and FINISH squares and faint arrows showing which way each row runs). On top sit 3D ladders (two rails and rungs, lying on the board) and snakes: a tapering striped tube along a wiggly path (`slSnakePath`) with a head and eyes. A start mat beside square 1 holds tokens that haven't rolled yet: it is the extra cell `SL_START` (100), which picks as square 1, so clicking it rolls. `SL_LADDERS` and `SL_SNAKES` copy the layout in `SnakesAndLaddersRules`; keep the two in step.
 
 Each square's count is a bitmask of the players on it (`BoardSceneState.Counts`), so one piece template shows every token on a square in a small ring (`raceTokens`: classic turned pawns in the player colours). After a roll, `syncRace` rebuilds the squares that changed and `hopToken` animates the token that moved: a hop per square to where the die took it, then a climb up the ladder or a slide down the snake's body, with dice, landing, ladder and snake sounds.
+
+## Rainbow Trail
+
+`buildTrail` in `boards.js` lays a winding garden path over a painted lawn (`drawTrailLawn`: grass, flowers, a dirt trail, a stream and a pond). `RAINBOW` copies the layout from `RainbowTrailRules`: five rows joined by half-circle turns, measured along the curve so the 72 stepping stones are evenly spaced (`RAINBOW.xz(square)`). The stones are coloured discs; the three landmark stones are white and wider, with a model beside each: a little arched wooden bridge over the stream, a windmill, and a tree with a hut in its branches. The Hollow Log lies across from square 4 to 23 and three pebbles cross the pond from 36 to 53. The Start is a white mat with a gate; the Rainbow's End is a gold disc under six coloured arches.
+
+Tokens are the Snakes and Ladders pawns (`raceTokens`, counts are bitmasks). The card pile sits on the frame to the right (`cardPile`: a stack with a rainbow on its back that shrinks as cards are drawn), with the card just drawn face up beside it (`trailCard`: one or two blobs of colour, or a landmark picture). The 15 deck cells that count each kind of card have no position, so they are never drawn. `syncRace` handles the move: `hopTrail` hops stone by stone to the colour drawn, crawls through the log or hops across the pebbles, and flies straight to a landmark (or on undo and replays).
 
 ## Ludo
 
@@ -180,7 +187,7 @@ In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer 
 
 ## Sound
 
-`wwwroot/js/sound.js` synthesises every sound with WebAudio, themed per game (`KITS`). Each game has its own instrument and tune style for results: a harpsichord fanfare for Chess, a koto in a pentatonic scale for Go and Gomoku, a funky synth for Take the Brain, a horn for Battleship and Hnefatafl, an oud for Backgammon, a xylophone for Snakes and Ladders (a climbing scale up a ladder, a slide whistle down a snake), a piano and a cartoon boing for a Ludo token knocked home, temple bells, scattering cowries and a tabla stroke for Pachisi, chip-tune for Tic-Tac-Toe, and so on.
+`wwwroot/js/sound.js` synthesises every sound with WebAudio, themed per game (`KITS`). Each game has its own instrument and tune style for results: a harpsichord fanfare for Chess, a koto in a pentatonic scale for Go and Gomoku, a funky synth for Take the Brain, a horn for Battleship and Hnefatafl, an oud for Backgammon, a xylophone for Snakes and Ladders (a climbing scale up a ladder, a slide whistle down a snake), bells, a card flick and a sparkle on shortcuts for Rainbow Trail, a piano and a cartoon boing for a Ludo token knocked home, temple bells, scattering cowries and a tabla stroke for Pachisi, chip-tune for Tic-Tac-Toe, and so on.
 
 - **Board sounds:** the renderer calls `tttSound.effect(kind, delay, game)` as animations land. The generic kinds `land`, `capture`, `promote` and `dice` become the game's own sound: a felted thunk and a knock for Chess, disc clacks for Draughts, a rattle as a Connect Four disc drops, rolling dice in Backgammon. Specific kinds (`stone`, `neon`, `peg`, `flip`, `splash`, `boom`, `seed`, `chime`, `scribble`) play as they are. While the 3D board is active it owns move sounds, so the generic `move` sound from Blazor is skipped.
 - **Cues from Blazor:** `tttSound.play(name, game)` through `HomeViewModel.PlaySoundAsync`. Names: `move`, `win`, `loss`, `draw`, `check` (Chess, when the side to move is in check), `illegal` (a soft buzz when you click a full square or a piece that can't move) and `achievement`.
@@ -190,7 +197,7 @@ In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer 
 ### Background music
 
 `wwwroot/js/music.js` (`window.bgMusic`) plays music for each game. Each game has a playlist:
-- **Composed music:** written live in WebAudio in a style that suits the game (`STYLES`, chosen by `STYLE_FOR`): a baroque harpsichord prelude for Chess, a waltz for Draughts, 70s funk for Take the Brain, a sea shanty for Battleship, koto in a pentatonic scale for Go and Gomoku, a Viking horn and frame drum for Hnefatafl, oud and darbuka for Backgammon, a fairground waltz for Snakes and Ladders, skiffle for Ludo, a raga in the evening scale over a drone for Pachisi, chip-tune for Tic-Tac-Toe, and so on. Each style has a tempo, key, scale, chord progression, instruments, and bass, chord, melody and drum patterns. A seeded generator writes a 4-bar melody over the chords, plays it twice, then writes a new one, so the music changes but keeps each game's own character.
+- **Composed music:** written live in WebAudio in a style that suits the game (`STYLES`, chosen by `STYLE_FOR`): a baroque harpsichord prelude for Chess, a waltz for Draughts, 70s funk for Take the Brain, a sea shanty for Battleship, koto in a pentatonic scale for Go and Gomoku, a Viking horn and frame drum for Hnefatafl, oud and darbuka for Backgammon, a fairground waltz for Snakes and Ladders, a music box over marimba for Rainbow Trail, skiffle for Ludo, a raga in the evening scale over a drone for Pachisi, chip-tune for Tic-Tac-Toe, and so on. Each style has a tempo, key, scale, chord progression, instruments, and bass, chord, melody and drum patterns. A seeded generator writes a 4-bar melody over the chords, plays it twice, then writes a new one, so the music changes but keeps each game's own character.
 - **Recorded tracks:** free-licensed recordings listed in `TRACKS` play first where a game has one: Bach for Chess, Chopin for Draughts, Satie for Othello, Joplin for Connect Four and a sea shanty for Battleship. The files are in `wwwroot/audio` and credited in `wwwroot/audio/CREDITS.md`. Only CC0, public domain or CC-BY (with credit) are allowed. They stream through an `<audio>` element into the same gain chain; if a browser can't play one, the playlist moves on to the composed music.
 
 The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the board goes away. Music fades in and out, starts after the first click or key (browser autoplay rules), and pauses while the tab is hidden. `duck()` lowers it while a win or loss tune plays. It has its own switch and volume (`bg_music`, `bg_music_volume`; on by default at 0.6) and also follows Mute.
@@ -205,7 +212,7 @@ The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the
 | `fireside` | Draughts, Nine Men's Morris, Hnefatafl | Low fire rumble, random crackles |
 | `study` | Chess, Dots and Boxes | Room tone and a ticking clock |
 | `wind` | Breakthrough, Hex | Gusting wind |
-| `garden` | Go, Gomoku, Snakes and Ladders, Pachisi | Breeze, wind chimes, water drips |
+| `garden` | Go, Gomoku, Snakes and Ladders, Pachisi, Rainbow Trail | Breeze, wind chimes, water drips |
 | `savanna`, `night` | Mancala, Chinese Checkers | Wind and insects; night crickets |
 | `synth` | Tic-Tac-Toe, Take the Brain | Detuned pad with sparse notes |
 | `hq` | Code Breaker | Mains hum, terminal blips |

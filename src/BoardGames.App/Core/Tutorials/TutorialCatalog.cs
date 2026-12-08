@@ -188,6 +188,14 @@ public static class TutorialCatalog
             Play("Your turn again: throw, then move."),
             Say("Any throw that reaches the Charkoni takes a piece home. The first with all four home wins; with four players, opposite players are partners and win together. " + Finish),
         ]),
+        new(GameType.RainbowTrail,
+        [
+            Say("Race along the garden path of coloured stepping stones from the Start gate to the Rainbow's End."),
+            Play("Draw a card (press Draw a card or click the pile). Your token hops to the next stone of that colour; a double card takes you to the second one."),
+            Say("Landmark cards send you straight to the Old Bridge, the Windmill or the Treehouse, even if it is behind you. Stop on the Hollow Log or the Stepping Stones to take a shortcut."),
+            Play("Your turn again: draw a card."),
+            Say("When no stone of your colour is left ahead, you reach the Rainbow's End. The first one there wins. " + Finish),
+        ]),
     }.ToDictionary(t => t.Game);
 
     /// <summary>The tutorial for <paramref name="game"/>, if there is one.</summary>

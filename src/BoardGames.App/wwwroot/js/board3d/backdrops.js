@@ -371,6 +371,48 @@ function paintMeadow(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#5aa84c'], [1, '#2f6e2a']]);
 }
 
+/** Rainbow Trail: a cottage garden after the rain, a rainbow over the hills, a hot-air balloon and a picket fence. */
+function paintRainbowGarden(ctx) {
+    const r = rng(71);
+    vgrad(ctx, 0, HORIZON, [[0, '#7cc4f2'], [0.65, '#bfe5fb'], [1, '#f4fbff']]);
+    // The rainbow, wide behind the hills.
+    ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa'].forEach((c, k) => {
+        ctx.strokeStyle = c; ctx.globalAlpha = 0.55; ctx.lineWidth = 26;
+        ctx.beginPath(); ctx.arc(1100, HORIZON + 40, 620 - k * 26, Math.PI, 0); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    for (let i = 0; i < 7; i++) {
+        const x = r() * PANO_W, y = 70 + r() * 170, s = 0.6 + r() * 0.8;
+        for (let k = 0; k < 5; k++) blob(ctx, x + (k - 2) * 36 * s, y + Math.sin(k * 1.9) * 9 * s, 44 * s, 28 * s, 'rgba(255,255,255,0.94)');
+    }
+    // A striped hot-air balloon.
+    const bx = 420, by = 190;
+    ['#e53935', '#fdd835', '#1e88e5', '#fdd835', '#e53935'].forEach((c, k) => blob(ctx, bx, by, 70 - k * 14, 84, c));
+    ctx.strokeStyle = '#6d4c41'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(bx - 40, by + 66); ctx.lineTo(bx - 14, by + 120); ctx.moveTo(bx + 40, by + 66); ctx.lineTo(bx + 14, by + 120); ctx.stroke();
+    ctx.fillStyle = '#8d6e63'; ctx.fillRect(bx - 16, by + 118, 32, 24);
+    // Soft hills.
+    [['#a5d98a', 80, 300], ['#86c96d', 46, 190], ['#69b552', 20, 120]].forEach(([c, lift, wave], k) => {
+        ctx.fillStyle = c;
+        ctx.beginPath(); ctx.moveTo(0, HORIZON + 2);
+        for (let x = 0; x <= PANO_W; x += 20) ctx.lineTo(x, HORIZON - lift - Math.sin(x / wave + k * 3) * lift * 0.5);
+        ctx.lineTo(PANO_W, HORIZON + 2); ctx.fill();
+    });
+    // A cottage with a red roof.
+    ctx.fillStyle = '#fff3e0'; ctx.fillRect(1560, HORIZON - 150, 200, 120);
+    ctx.fillStyle = '#c62828'; ctx.beginPath(); ctx.moveTo(1540, HORIZON - 148); ctx.lineTo(1660, HORIZON - 230); ctx.lineTo(1780, HORIZON - 148); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#5d4037'; ctx.fillRect(1640, HORIZON - 90, 40, 60);
+    ctx.fillStyle = '#90caf9'; ctx.fillRect(1580, HORIZON - 125, 40, 34); ctx.fillRect(1700, HORIZON - 125, 40, 34);
+    // White picket fence and flower beds.
+    ctx.fillStyle = '#fafafa';
+    ctx.fillRect(0, HORIZON - 44, PANO_W, 8); ctx.fillRect(0, HORIZON - 22, PANO_W, 8);
+    for (let x = 6; x < PANO_W; x += 30) {
+        ctx.beginPath(); ctx.moveTo(x, HORIZON); ctx.lineTo(x, HORIZON - 58); ctx.lineTo(x + 8, HORIZON - 68); ctx.lineTo(x + 16, HORIZON - 58); ctx.lineTo(x + 16, HORIZON); ctx.fill();
+    }
+    for (let i = 0; i < 420; i++) blob(ctx, r() * PANO_W, HORIZON - 4 + r() * 10, 4, 4, ['#ffffff', '#ffd93d', '#ff8fab', '#c77dff', '#ff7043'][i % 5]);
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#6cbf55'], [1, '#3a7f30']]);
+}
+
 function paintFamilyDen(ctx) {
     const r = rng(61);
     // Striped wallpaper with a dado rail
@@ -782,6 +824,7 @@ const ENVIRONMENTS = {
     Backgammon: { pano: paintTerrace, floor: 'flagstone', nearTiles: 1.6, horizon: 0.42, panoX: 200, fog: '#e3edf2', sun: '#fff6e6', hemi: '#eef6fb', ground: '#a68c66' },
     Pachisi: { pano: paintPalaceCourtyard, floor: 'sandstone', nearTiles: 1.6, horizon: 0.44, panoX: 300, fog: '#f0d9b5', sun: '#fff0d4', hemi: '#ffefd8', ground: '#8a4a2c', extras: 'petals' },
     Ludo: { pano: paintFamilyDen, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 260, fog: '#e9d6b4', sun: '#fff1d6', hemi: '#fff3e0', ground: '#6e2a1f' },
+    RainbowTrail: { pano: paintRainbowGarden, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 600, fog: '#d6eefb', sun: '#fffaf0', hemi: '#f2faff', ground: '#46913a', extras: 'petals' },
     SnakesAndLadders: { pano: paintMeadow, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 220, fog: '#cfe8f5', sun: '#fffaf0', hemi: '#eef8ff', ground: '#3f8a37', extras: 'petals' },
     Mancala: { pano: paintSavanna, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#c47a45', sun: '#ffd9a8', hemi: '#ffe1c4', ground: '#5a2a18' },
     CodeBreaker: { pano: paintSpyHQ, floor: 'diamondPlate', nearTiles: 3, horizon: 0.38, panoX: 0, fog: '#061016', sun: '#d8fff4', hemi: '#bff5e6', ground: '#08141a', extras: 'data' },

@@ -31,6 +31,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'ChineseCheckers': return buildStar(B, scene, mats, state);
         case 'Backgammon': return buildBackgammon(B, scene, mats, state);
         case 'SnakesAndLadders': return buildSnakes(B, scene, mats, state);
+        case 'RainbowTrail': return buildTrail(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -1411,4 +1412,212 @@ function drawPachisiBoard(ctx, w, seatColours) {
             ctx.globalAlpha = 1;
         }
     }
+}
+
+// ── Rainbow Trail: a winding garden path of coloured stepping stones ──
+
+/** The same layout as RainbowTrailRules: six colours, three landmarks, two shortcuts, the deck cells. */
+export const RAINBOW = (() => {
+    const colours = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa'];
+    const names = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
+    const landmarks = { 10: 'Old Bridge', 31: 'Windmill', 55: 'Treehouse' };
+    const shortcuts = { 4: 23, 36: 53 };
+    const finish = 73, stones = 72;
+    const colourOf = [-1];
+    for (let sq = 1, k = 0; sq <= stones; sq++) colourOf.push(landmarks[sq] ? -1 : k++ % 6);
+    colourOf.push(-1);
+
+    // Five rows joined by half-circle turns, from the Start gate (front left) to the Rainbow's End (back right).
+    const rows = [-4, -2, 0, 2, 4], half = 5, lead = 0.9, segs = [];
+    rows.forEach((z, r) => {
+        const right = r % 2 === 0;
+        const x0 = right ? -half - (r === 0 ? lead : 0) : half, x1 = right ? half + (r === rows.length - 1 ? lead : 0) : -half;
+        segs.push({ len: Math.abs(x1 - x0), at: u => [x0 + (x1 - x0) * u, z] });
+        if (r < rows.length - 1) {
+            const cx = right ? half : -half, side = right ? 1 : -1;
+            segs.push({ len: Math.PI, at: u => { const a = -Math.PI / 2 + Math.PI * u; return [cx + side * Math.cos(a), z + 1 + Math.sin(a)]; } });
+        }
+    });
+    const total = segs.reduce((t, s) => t + s.len, 0);
+    const at = s => {
+        for (const g of segs) { if (s <= g.len) return g.at(Math.max(0, s) / g.len); s -= g.len; }
+        return segs[segs.length - 1].at(1);
+    };
+    const along = sq => sq <= 0 ? 0 : sq >= finish ? total : 0.75 + (sq - 1) * (total - 1.5) / (stones - 1);
+    const xz = sq => at(along(sq));
+    /** Where a token on <from> lands after drawing <card> (0–5 colour, 6–11 double, 12–14 landmark), before any shortcut. */
+    const landing = (from, card) => {
+        if (card >= 12) return +Object.keys(landmarks)[card - 12];
+        let sq = from;
+        for (let k = 0; k < (card >= 6 ? 2 : 1); k++) {
+            let next = 0;
+            for (let s = sq + 1; s <= stones; s++) if (colourOf[s] === card % 6) { next = s; break; }
+            if (!next) return finish;
+            sq = next;
+        }
+        return sq;
+    };
+    return { colours, names, landmarks, shortcuts, finish, stones, colourOf, total, at, along, xz, landing, lastCard: 95, pile: 96 };
+})();
+
+/** The lawn: grass, a dirt trail under the stones, the stream at the Old Bridge, the pond under the Stepping Stones. */
+function drawTrailLawn(ctx, w, h, W, D) {
+    const px = x => (x + W / 2) / W * w, pz = z => (D / 2 - z) / D * h, s = w / W;
+    ctx.fillStyle = '#7cc35a'; ctx.fillRect(0, 0, w, h);
+    drawNoise(ctx, w, '#6ab04c', '#9bd46e', 9, 9000, 0.35);
+    // Stream across the front row at the Old Bridge.
+    const [bx] = RAINBOW.xz(10);
+    ctx.strokeStyle = '#5fb4e6'; ctx.lineWidth = s * 0.7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(px(bx - 0.3), pz(-D / 2)); ctx.bezierCurveTo(px(bx + 0.4), pz(-4.6), px(bx - 0.4), pz(-3.4), px(bx + 0.2), pz(-2.9)); ctx.stroke();
+    // The pond the Stepping Stones cross.
+    const [ax, az] = RAINBOW.xz(36), [cx, cz] = RAINBOW.xz(53);
+    ctx.fillStyle = '#4fa3d9';
+    ctx.beginPath(); ctx.ellipse(px((ax + cx) / 2), pz((az + cz) / 2), s * 1.15, s * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+    ctx.beginPath(); ctx.ellipse(px((ax + cx) / 2 - 0.3), pz((az + cz) / 2 + 0.2), s * 0.4, s * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+    // Dirt trail.
+    ctx.strokeStyle = '#c9a26b'; ctx.lineWidth = s * 0.78; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let t = 0; t <= RAINBOW.total; t += 0.1) { const [x, z] = RAINBOW.at(t); t === 0 ? ctx.moveTo(px(x), pz(z)) : ctx.lineTo(px(x), pz(z)); }
+    ctx.stroke();
+    // Flowers dotted over the lawn, kept off the trail.
+    const petals = ['#ffffff', '#ffd1e8', '#fff176', '#ce93d8', '#ff8a80'];
+    let seed = 7;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 260; i++) {
+        const x = (rand() - 0.5) * W, z = (rand() - 0.5) * D;
+        if (Math.abs(((z + 5) % 2 + 2) % 2 - 1) > 0.62 && Math.abs(x) < 5.4) continue; // on a row of the trail
+        ctx.fillStyle = petals[i % petals.length];
+        ctx.beginPath(); ctx.arc(px(x), pz(z), s * 0.05, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f9a825';
+        ctx.beginPath(); ctx.arc(px(x), pz(z), s * 0.02, 0, Math.PI * 2); ctx.fill();
+    }
+}
+
+function buildTrail(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 13.4, D = 10.6, STONE_Y = 0.08;
+    const add = (mesh, mat) => { mesh.material = mat; mesh.parent = root; mesh.isPickable = false; mesh.receiveShadows = true; return mesh; };
+
+    const slab = B.MeshBuilder.CreateBox('rt-slab', { width: W + 3.2, height: 0.25, depth: D + 0.6 }, scene);
+    slab.position.set(1.6, -TILE_H - 0.125, 0);
+    add(slab, mats.wood('rt-frame', '#a8743f', '#6f4520', 157, 0.35));
+    const lawn = B.MeshBuilder.CreateGround('rt-lawn', { width: W, height: D }, scene);
+    lawn.position.y = 0.0005;
+    add(lawn, mats.canvas('rt-lawn', 1340, 1060, (ctx, w, h) => drawTrailLawn(ctx, w, h, W, D), { gloss: 0.08 }));
+
+    const stoneMat = RAINBOW.colours.map(c => mats.plastic(c, { gloss: 0.5 }));
+    const plain = mats.plastic('#f3efe6', { gloss: 0.4 });
+    const pos = sq => { const [x, z] = RAINBOW.xz(sq); return new B.Vector3(x, STONE_Y, z); };
+    const register = (cell, p, size) => {
+        const pick = B.MeshBuilder.CreateBox(`tile-${cell}`, { width: size, height: TILE_H, depth: size }, scene);
+        pick.position.set(p.x, -TILE_H / 2, p.z);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos: p, pick });
+    };
+
+    for (let sq = 1; sq <= RAINBOW.stones; sq++) {
+        const p = pos(sq), colour = RAINBOW.colourOf[sq];
+        const stone = B.MeshBuilder.CreateCylinder(`rt-stone-${sq}`, { diameter: sq in RAINBOW.landmarks ? 0.74 : 0.62, height: STONE_Y, tessellation: 24 }, scene);
+        stone.position.set(p.x, STONE_Y / 2, p.z);
+        add(stone, colour < 0 ? plain : stoneMat[colour]);
+        register(sq, p, 0.8);
+    }
+
+    // Start gate and the Rainbow's End.
+    const s0 = pos(0), sEnd = pos(RAINBOW.finish);
+    const mat = B.MeshBuilder.CreateCylinder('rt-start', { diameter: 0.9, height: STONE_Y, tessellation: 32 }, scene);
+    mat.position.set(s0.x, STONE_Y / 2, s0.z); add(mat, mats.plastic('#ffffff', { gloss: 0.3 }));
+    const post = mats.wood('rt-post', '#f5f0e6', '#d6cbb8', 41, 0.3);
+    for (const dz of [-0.55, 0.55]) {
+        const p = B.MeshBuilder.CreateBox('rt-gatepost', { width: 0.1, height: 0.8, depth: 0.1 }, scene);
+        p.position.set(s0.x - 0.25, 0.4, s0.z + dz); add(p, post);
+    }
+    const bar = B.MeshBuilder.CreateBox('rt-gatebar', { width: 0.08, height: 0.08, depth: 1.2 }, scene);
+    bar.position.set(s0.x - 0.25, 0.78, s0.z); add(bar, post);
+    register(0, s0, 1);
+
+    const gold = B.MeshBuilder.CreateCylinder('rt-end', { diameter: 1, height: STONE_Y, tessellation: 32 }, scene);
+    gold.position.set(sEnd.x, STONE_Y / 2, sEnd.z); add(gold, mats.metal('#f2c037'));
+    RAINBOW.colours.forEach((c, k) => {
+        const arc = B.MeshBuilder.CreateTorus('rt-rainbow', { diameter: 1.7 - k * 0.12, thickness: 0.06, tessellation: 48 }, scene);
+        arc.rotation.x = Math.PI / 2; arc.rotation.y = Math.PI / 2;
+        arc.position.set(sEnd.x + 0.05, 0, sEnd.z);
+        add(arc, mats.plastic(c, { gloss: 0.6, emissive: 0.15 }));
+    });
+    register(RAINBOW.finish, sEnd, 1.1);
+
+    // Old Bridge: a little arched wooden bridge over the stream, beside the landmark stone.
+    const plank = mats.wood('rt-bridge', '#9c6b3c', '#6a4322', 77, 0.3);
+    const b = pos(10);
+    for (let k = -2; k <= 2; k++) {
+        const pl = B.MeshBuilder.CreateBox('rt-plank', { width: 0.14, height: 0.04, depth: 0.5 }, scene);
+        pl.position.set(b.x + k * 0.15, 0.16 + 0.06 * Math.cos(k * 0.6), b.z - 0.7);
+        pl.rotation.z = -k * 0.18; add(pl, plank);
+    }
+    for (const dz of [-0.47, -0.93]) {
+        const rail = B.MeshBuilder.CreateBox('rt-rail', { width: 0.8, height: 0.04, depth: 0.04 }, scene);
+        rail.position.set(b.x, 0.36, b.z + dz); add(rail, plank);
+    }
+
+    // Windmill, between the rows beside its stone.
+    const m = pos(31);
+    const tower = B.MeshBuilder.CreateCylinder('rt-mill', { diameterTop: 0.3, diameterBottom: 0.5, height: 1, tessellation: 16 }, scene);
+    tower.position.set(m.x + 0.1, 0.5, m.z + 1); add(tower, mats.plastic('#f6efe0', { gloss: 0.2 }));
+    const cap = B.MeshBuilder.CreateCylinder('rt-mill-cap', { diameterTop: 0, diameterBottom: 0.38, height: 0.3, tessellation: 16 }, scene);
+    cap.position.set(m.x + 0.1, 1.15, m.z + 1); add(cap, mats.plastic('#c0392b', { gloss: 0.3 }));
+    const sail = mats.plastic('#fffaf0', { gloss: 0.1 });
+    for (let k = 0; k < 4; k++) {
+        const blade = B.MeshBuilder.CreateBox('rt-sail', { width: 0.12, height: 0.6, depth: 0.02 }, scene);
+        const a = k * Math.PI / 2 + Math.PI / 4;
+        blade.position.set(m.x + 0.1 + Math.sin(a) * 0.3, 0.9 + Math.cos(a) * 0.3, m.z + 0.78);
+        blade.rotation.z = -a; add(blade, sail);
+    }
+
+    // Treehouse: a round tree with a little red-roofed hut in its branches.
+    const t = pos(55);
+    const trunk = B.MeshBuilder.CreateCylinder('rt-trunk', { diameterTop: 0.14, diameterBottom: 0.24, height: 1, tessellation: 12 }, scene);
+    trunk.position.set(t.x, 0.5, t.z + 1); add(trunk, mats.wood('rt-trunk', '#7a5230', '#4e321b', 93, 0.2));
+    for (const [dx, dy, dz, d] of [[0, 1.25, 1, 0.8], [-0.3, 1.05, 1.1, 0.55], [0.3, 1.1, 0.9, 0.55]]) {
+        const leaf = B.MeshBuilder.CreateSphere('rt-leaves', { diameter: d, segments: 12 }, scene);
+        leaf.position.set(t.x + dx, dy, t.z + dz); add(leaf, mats.plastic('#2e8b3a', { gloss: 0.15 }));
+    }
+    const hut = B.MeshBuilder.CreateBox('rt-hut', { width: 0.34, height: 0.24, depth: 0.3 }, scene);
+    hut.position.set(t.x, 0.8, t.z + 0.72); add(hut, plank);
+    const roof = B.MeshBuilder.CreateCylinder('rt-roof', { diameter: 0.42, height: 0.36, tessellation: 3 }, scene);
+    roof.rotation.z = Math.PI / 2; roof.rotation.y = Math.PI / 2;
+    roof.position.set(t.x, 0.98, t.z + 0.72); add(roof, mats.plastic('#d84315', { gloss: 0.3 }));
+
+    // Hollow Log: a mossy log lying across from square 4 to square 23.
+    const [l0, l1] = [pos(4), pos(23)];
+    const dir = l1.subtract(l0), len = dir.length();
+    const log = B.MeshBuilder.CreateCylinder('rt-log', { diameter: 0.34, height: len - 0.7, tessellation: 18 }, scene);
+    log.position.set((l0.x + l1.x) / 2 + 0.35, 0.17, (l0.z + l1.z) / 2);
+    log.rotation.x = Math.PI / 2; log.rotation.y = Math.atan2(dir.x, dir.z);
+    add(log, mats.wood('rt-log', '#8d6038', '#5a3a1e', 61, 0.2));
+    const holeMat = mats.plastic('#2b1a0e', { gloss: 0 });
+    for (const end of [-1, 1]) {
+        const hole = B.MeshBuilder.CreateDisc('rt-log-hole', { radius: 0.13, tessellation: 18, sideOrientation: B.Mesh.DOUBLESIDE }, scene);
+        const f = end * (len - 0.7) / 2 / len;
+        hole.position.set(log.position.x + dir.x * f * 1.001, 0.17, log.position.z + dir.z * f * 1.001);
+        hole.rotation.y = Math.atan2(dir.x, dir.z);
+        add(hole, holeMat);
+    }
+
+    // Stepping Stones: grey pebbles across the pond from square 36 to 53.
+    const [p0, p1] = [pos(36), pos(53)];
+    const pebble = mats.plastic('#9e9e9e', { gloss: 0.3 });
+    for (let k = 1; k <= 3; k++) {
+        const u = k / 4;
+        const pb = B.MeshBuilder.CreateCylinder('rt-pebble', { diameter: 0.34, height: 0.07, tessellation: 12 }, scene);
+        pb.position.set(p0.x + (p1.x - p0.x) * u + (k % 2 ? 0.12 : -0.12), 0.035, p0.z + (p1.z - p0.z) * u);
+        add(pb, pebble);
+    }
+
+    // The card pile and the card just drawn, on the frame to the right.
+    register(RAINBOW.pile, new B.Vector3(W / 2 + 1.5, 0, -1.4), 1.3);
+    register(RAINBOW.lastCard, new B.Vector3(W / 2 + 1.5, 0, 1.2), 1.3);
+
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.012 };
 }

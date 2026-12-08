@@ -7,7 +7,7 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard, backgammonCell, LUDO, PACHISI, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
+import { buildBoard, backgammonCell, LUDO, PACHISI, RAINBOW, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS } from './palette.js';
@@ -417,7 +417,7 @@ class BoardRenderer {
             this.syncBackgammon(state, next);
             return;
         }
-        if (state.game === 'SnakesAndLadders') {
+        if (state.game === 'SnakesAndLadders' || state.game === 'RainbowTrail') {
             this.syncRace(state, next);
             return;
         }
@@ -569,8 +569,10 @@ class BoardRenderer {
     /**
      * Snakes and Ladders: squares whose tokens changed are rebuilt, and the token that moved hops
      * square by square to where it landed, then climbs the ladder or slides down the snake.
+     * Rainbow Trail works the same way, stone by stone, with its cards in place of the die.
      */
     syncRace(state, next) {
+        const trail = state.game === 'RainbowTrail';
         const prev = this.pieces;
         const maskOf = e => parseInt(e?.variant, 10) || 0;
         const before = new Map([...prev].map(([i, e]) => [i, maskOf(e)]));
@@ -580,7 +582,8 @@ class BoardRenderer {
         let mover = 0, from = -1, to = -1;
         for (let p = 1; p <= 6 && !mover; p++) {
             const bit = 1 << (p - 1);
-            const a = changed.find(i => (before.get(i) ?? 0) & bit), b = changed.find(i => maskOf(next.get(i)) & bit);
+            const onPath = i => !trail || i <= RAINBOW.finish;
+            const a = changed.find(i => onPath(i) && (before.get(i) ?? 0) & bit), b = changed.find(i => onPath(i) && maskOf(next.get(i)) & bit);
             if (a !== undefined && b !== undefined && a !== b) { mover = p; from = a; to = b; }
         }
         for (const i of changed) {
@@ -588,6 +591,11 @@ class BoardRenderer {
             prev.delete(i);
             const n = next.get(i);
             if (n) this.spawn(i, n);
+        }
+        if (trail) {
+            if (changed.includes(RAINBOW.lastCard) && next.get(RAINBOW.lastCard)) this.sfx('dice');
+            if (mover) this.hopTrail(mover, from, to, (state.counts?.[RAINBOW.lastCard] ?? 0) - 1);
+            return;
         }
         if (mover) this.sfx('dice');
         if (mover) this.hopToken(mover, from === SL_START ? 0 : slSquare(from), to === SL_START ? 0 : slSquare(to), to);
@@ -614,6 +622,30 @@ class BoardRenderer {
         }
 
         this.runToken(this.factory.create('SnakesAndLadders', 'Pawn', player, String(1 << (player - 1))), segments, endCell);
+    }
+
+    /** Rainbow Trail: hop stone by stone to the colour drawn, crawl through the log or hop the pond; landmark cards fly. */
+    hopTrail(player, start, end, card) {
+        const B = this.B;
+        const at = (sq, y = 0.08) => { const [x, z] = RAINBOW.xz(sq); return new B.Vector3(x, y, z); };
+        const landed = card >= 0 ? RAINBOW.landing(start, card) : -1;
+        const shortcut = RAINBOW.shortcuts[landed];
+        const segments = [];
+        if (card >= 0 && card < 12 && landed > start && (landed === end || shortcut === end)) {
+            for (let s = start; s < landed; s++) segments.push({ pts: [at(s), at(s + 1)], hop: 0.4, dur: this.pace * 0.22 });
+            if (shortcut === end && landed === 4) {
+                segments.push({ pts: [at(landed), at(landed, 0.17), at(end, 0.17), at(end)], hop: 0.05, dur: this.pace * 1.2, sfx: 'promote' });
+            } else if (shortcut === end) {
+                const a = at(landed), b = at(end);
+                for (let k = 0; k < 4; k++) {
+                    const u0 = k / 4, u1 = (k + 1) / 4;
+                    segments.push({ pts: [B.Vector3.Lerp(a, b, u0), B.Vector3.Lerp(a, b, u1)], hop: 0.35, dur: this.pace * 0.3, sfx: k === 0 ? 'promote' : undefined });
+                }
+            }
+        } else {
+            segments.push({ pts: [at(start), at(end)], hop: 0.9, dur: this.pace * 1.1, sfx: card >= 12 ? 'promote' : undefined }); // landmark cards, undo, replays
+        }
+        this.runToken(this.factory.create('RainbowTrail', 'Pawn', player, String(1 << (player - 1))), segments, end);
     }
 
     /** Moves a stand-in token through hops and slides, hiding the destination's pieces until it arrives. */

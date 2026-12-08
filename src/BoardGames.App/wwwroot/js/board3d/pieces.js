@@ -2,6 +2,7 @@
 // Templates are built once per (game, piece, owner, variant) and cloned for each board cell.
 
 import { mixHex } from './materials.js';
+import { RAINBOW } from './boards.js';
 
 const IVORY = '#efe6d2';
 const EBONY = '#2b2522';
@@ -86,6 +87,7 @@ export class PieceFactory {
             case 'ChineseCheckers': return this.marble(owner);
             case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
             case 'SnakesAndLadders': return this.raceTokens(variant);
+            case 'RainbowTrail': return piece === 'Pawn' ? this.raceTokens(variant) : piece === 'Hit' ? this.trailCard(variant) : piece === 'Mark' ? this.cardPile(variant) : null;
             case 'Ludo': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.ludoTokens(variant) : null;
             case 'Pachisi': return piece === 'Hit' ? this.cowries(variant) : piece === 'Pawn' ? this.pachisiPieces(variant) : null;
             case 'DotsAndBoxes': return piece === 'Pawn' ? this.claimedBox(owner) : this.pencilLine(owner, variant);
@@ -780,6 +782,60 @@ export class PieceFactory {
             }
         });
         return root;
+    }
+
+    /** The Rainbow Trail card just drawn, face up (variant: card + 1): one or two blobs of colour, or a landmark. */
+    trailCard(variant) {
+        const card = (parseInt(variant, 10) || 0) - 1;
+        if (card < 0) return null;
+        const B = this.B;
+        const root = this.root(`rt-card-${card}`);
+        const face = this.mats.canvas(`rt-card-${card}`, 256, 356, (ctx, w, h) => {
+            ctx.fillStyle = '#fffdf6'; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = '#d9cbb0'; ctx.lineWidth = 10; ctx.strokeRect(8, 8, w - 16, h - 16);
+            if (card >= 12) {
+                const name = Object.values(RAINBOW.landmarks)[card - 12];
+                ctx.font = '120px "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(['🌉', '🌬️', '🌳'][card - 12], w / 2, h * 0.42);
+                ctx.fillStyle = '#5d4037'; ctx.font = '800 30px "Segoe UI", system-ui, sans-serif';
+                ctx.fillText(name, w / 2, h * 0.8);
+                return;
+            }
+            ctx.fillStyle = RAINBOW.colours[card % 6];
+            const blobs = card >= 6 ? [h * 0.3, h * 0.7] : [h / 2];
+            for (const y of blobs) { ctx.beginPath(); ctx.arc(w / 2, y, card >= 6 ? 62 : 86, 0, Math.PI * 2); ctx.fill(); }
+        }, { gloss: 0.3 });
+        const slab = B.MeshBuilder.CreateBox('rt-card', { width: 0.9, height: 0.03, depth: 1.25, faceUV: this.cardUV() }, this.scene);
+        slab.position.y = 0.015; slab.rotation.y = -0.08;
+        slab.material = face; slab.parent = root;
+        return root;
+    }
+
+    /** The face-down pile (variant: cards left): a stack that shrinks as it is drawn. */
+    cardPile(variant) {
+        const left = parseInt(variant, 10) || 0;
+        if (left <= 0) return null;
+        const B = this.B;
+        const root = this.root(`rt-pile-${left}`);
+        const back = this.mats.canvas('rt-card-back', 256, 356, (ctx, w, h) => {
+            ctx.fillStyle = '#fffdf6'; ctx.fillRect(0, 0, w, h);
+            RAINBOW.colours.forEach((c, k) => {
+                ctx.strokeStyle = c; ctx.lineWidth = 16;
+                ctx.beginPath(); ctx.arc(w / 2, h * 0.68, 104 - k * 16, Math.PI, 0); ctx.stroke();
+            });
+            ctx.strokeStyle = '#d9cbb0'; ctx.lineWidth = 10; ctx.strokeRect(8, 8, w - 16, h - 16);
+        }, { gloss: 0.3 });
+        const height = 0.04 + left * 0.006;
+        const stack = B.MeshBuilder.CreateBox('rt-pile', { width: 0.9, height, depth: 1.25, faceUV: this.cardUV() }, this.scene);
+        stack.position.y = height / 2;
+        stack.material = back; stack.parent = root;
+        return root;
+    }
+
+    /** Box UVs that put the whole texture on the top face and a thin strip of it on the sides. */
+    cardUV() {
+        const B = this.B, edge = new B.Vector4(0, 0, 0.02, 0.02);
+        return [edge, edge, edge, edge, new B.Vector4(1, 1, 0, 0), edge];
     }
 
     /** A classic turned playing pawn: round base, tapered body, collar and ball head. */

@@ -98,6 +98,10 @@ public static class GameCatalog
             FirstSide: "Throw first", SecondSide: "Throw second",
             Icon: "🐚", Tagline: "India's royal race game: throw the cowries, 2 to 4 players or pairs",
             PlayerCounts: PachisiRules.PlayerCounts),
+        new(GameType.RainbowTrail, "Rainbow Trail", typeof(RainbowTrailRules), RainbowTrailRules.BoardDimension,
+            FirstSide: "Draw first", SecondSide: "Draw second",
+            Icon: "🌈", Tagline: "Draw a colour, hop along the garden path, for 2 to 4 players",
+            PlayerCounts: RainbowTrailRules.PlayerCounts),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
@@ -131,7 +135,7 @@ public static class GameCatalog
             GameType.Hnefatafl => (first ? "⚔️" : "🛡", false),
             GameType.Hex => ("⬢", true),
             GameType.DotsAndBoxes => ("▦", true),
-            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi => ("●", true),
+            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail => ("●", true),
             _ => ("●", true), // Connect Four, Othello, Nine Men's Morris, Chinese Checkers
         };
     }

@@ -197,6 +197,14 @@ window.tttSound = (function () {
             capture: () => { tone(700, 0.35, { type: 'triangle', gain: 0.14, toFreq: 160 }); noise(0.06, { freq: 1600, q: 2, gain: 0.3 }); },
             dice: () => { rattle(5, 2100)(); noise(0.06, { freq: 1300, q: 2, gain: 0.35, delay: 0.28 }); },
         },
+        RainbowTrail: {
+            voice: 'bell', tune: 'pentatonic', root: 76, beat: 0.1,
+            land: () => { noise(0.03, { freq: 3000, q: 5, gain: 0.3 }); tone(880, 0.06, { type: 'triangle', gain: 0.06 }); },
+            // A shortcut or a landmark: a rising sparkle.
+            promote: () => { [0, 4, 7, 12, 16].forEach((s, k) => tone(hz(84 + s), 0.25, { gain: 0.06, delay: k * 0.05 })); },
+            // Drawing a card: a flick and a soft slap.
+            dice: () => { noise(0.06, { freq: 3500, q: 1.5, gain: 0.25, toFreq: 1500 }); noise(0.04, { filter: 'lowpass', freq: 900, gain: 0.3, delay: 0.09 }); },
+        },
         SnakesAndLadders: {
             voice: 'xylophone', tune: 'major', root: 72, beat: 0.1,
             land: () => { noise(0.04, { freq: 2400, q: 4, gain: 0.35 }); tone(520, 0.05, { type: 'triangle', gain: 0.08 }); },

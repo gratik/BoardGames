@@ -37,6 +37,23 @@ public static class CellDescription
                 : SnakesAndLaddersRules.Snakes.TryGetValue(square, out var tail) ? $"Square {square}, snake down to {tail}"
                 : $"Square {square}";
         }
+        if (game == GameType.RainbowTrail && size == RainbowTrailRules.BoardDimension && index < size * size)
+        {
+            return index switch
+            {
+                RainbowTrailRules.StartCell => "Start",
+                RainbowTrailRules.FinishCell => "Rainbow's End",
+                RainbowTrailRules.PileCell => "Card pile",
+                RainbowTrailRules.LastCardCell => "Card just drawn",
+                <= RainbowTrailRules.Stones when RainbowTrailRules.Landmarks.TryGetValue(index, out var name) => $"Square {index}, the {name}",
+                <= RainbowTrailRules.Stones when RainbowTrailRules.Shortcuts.TryGetValue(index, out var cut) =>
+                    $"Square {index}, {RainbowTrailRules.Colours[RainbowTrailRules.ColourOf[index]]}, {cut.Name} to {cut.To}",
+                <= RainbowTrailRules.Stones => $"Square {index}, {RainbowTrailRules.Colours[RainbowTrailRules.ColourOf[index]]}",
+                >= RainbowTrailRules.DeckFirstCell and < RainbowTrailRules.DeckFirstCell + RainbowTrailRules.CardKinds =>
+                    $"Deck, {RainbowTrailRules.CardName(index - RainbowTrailRules.DeckFirstCell)} cards",
+                _ => "Off the trail",
+            };
+        }
         if (game == GameType.Pachisi && size == PachisiBoard.Size && index < size * size)
         {
             int r = index / size + 1, c = index % size + 1;
@@ -60,6 +77,7 @@ public static class CellDescription
     /// <summary>What is on the cell: "empty", "hidden", "marked X", "White knight", "Black stone", "4 seeds"…</summary>
     public static string Contents(GameType game, Player owner, PieceType piece, int count = 0, bool visible = true)
     {
+        if (game == GameType.RainbowTrail && piece == PieceType.Hit && count > 0) return RainbowTrailRules.CardName(count - 1) + " card";
         if (piece == PieceType.Hit) return "hit";
         if (piece == PieceType.Miss) return "miss";
         if (game == GameType.Pachisi && piece == PieceType.Pawn)
@@ -88,7 +106,8 @@ public static class CellDescription
             }
             return parts.Count == 0 ? "empty" : string.Join(" and ", parts);
         }
-        if (game == GameType.SnakesAndLadders)
+        if (game == GameType.RainbowTrail && piece == PieceType.Mark) return count == 1 ? "1 card" : $"{count} cards";
+        if (game is GameType.SnakesAndLadders or GameType.RainbowTrail && piece == PieceType.Pawn)
         {
             // The count is a bitmask of the players on the square.
             var here = Enumerable.Range(1, PlayerTurns.Max).Where(i => (count & (1 << (i - 1))) != 0)

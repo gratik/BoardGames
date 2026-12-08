@@ -16,6 +16,7 @@ export function variantFor(state, i, piece) {
             return c ? `${state.counts[i] ?? 0}|${c.dir}|${c.kind}` : '';
         }
         case 'SnakesAndLadders': return `${state.counts[i] ?? 0}`; // bitmask of the players on the square
+        case 'RainbowTrail': return `${state.counts[i] ?? 0}${i === 0 ? '|start' : ''}`; // players' bitmask, card + 1 or cards left
         case 'Ludo': return `${state.counts[i] ?? 0}`; // die value, or every player's tokens as base-5 digits
         case 'Pachisi': return `${state.counts[i] ?? 0}`; // shells up + 1, or every player's pieces as base-5 digits
         default: return '';
