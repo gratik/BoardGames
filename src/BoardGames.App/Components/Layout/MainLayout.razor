@@ -18,7 +18,7 @@
                 <span class="app-title">Board Games</span>
             </a>
             <div class="header-game-controls">
-                <GamePicker Selected="ViewModel.SelectedGame" OnPick="ViewModel.HandleGameTypeChangedAsync" OnBrowseAll="ViewModel.OpenLobby" />
+                <GamePicker Selected="ViewModel.SelectedGame" OnPick="ViewModel.PlayFromLobbyAsync" OnBrowseAll="ViewModel.OpenLobby" />
                 <div class="header-separator"></div>
                 <select class="select-sm" value="@ViewModel.Mode" @onchange="HandleModeChange">
                     <option value="@GameMode.PvP">PvP</option>

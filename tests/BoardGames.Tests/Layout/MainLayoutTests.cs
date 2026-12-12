@@ -117,6 +117,22 @@ public class MainLayoutTests : BunitContext
     }
 
     [Fact]
+    public void GameMenu_PickingTheCurrentGame_LeavesTheStartScreen()
+    {
+        SetupServices();
+        var cut = Render<MainLayout>();
+        var viewModel = Services.GetRequiredService<HomeViewModel>();
+        cut.InvokeAsync(viewModel.OpenLobby);
+        Assert.True(viewModel.ShowLobby);
+
+        var current = GameCatalog.DisplayName(viewModel.SelectedGame);
+        cut.Find(".game-picker-button").Click();
+        cut.FindAll(".game-picker-menu [role=menuitemradio]").First(i => i.TextContent.Contains(current)).Click();
+
+        Assert.False(viewModel.ShowLobby);
+    }
+
+    [Fact]
     public void HelpDialog_OpensOnTheGameBeingPlayed_EachTime()
     {
         SetupServices();

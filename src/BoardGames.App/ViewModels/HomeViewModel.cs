@@ -221,8 +221,8 @@ public sealed partial class HomeViewModel : IDisposable
     }
 
     /// <summary>
-    /// Leaves the start screen for <paramref name="type"/>: the current game carries on where it was;
-    /// any other game starts fresh.
+    /// Goes to <paramref name="type"/> from a start-screen card or the header's game menu, leaving the
+    /// start screen if it is showing: the current game carries on where it was; any other game starts fresh.
     /// </summary>
     public async Task PlayFromLobbyAsync(GameType type)
     {

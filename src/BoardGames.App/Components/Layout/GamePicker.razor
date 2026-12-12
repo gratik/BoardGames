@@ -59,6 +59,7 @@
     private async Task PickAsync(GameType game)
     {
         _open = false;
-        if (game != Selected) await OnPick.InvokeAsync(game);
+        // Picking the current game still matters: from the start screen it returns to the board.
+        await OnPick.InvokeAsync(game);
     }
 }
