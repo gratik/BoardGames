@@ -179,7 +179,49 @@ public static class CellDescription
     /// <summary>The full label, e.g. "e4, White knight".</summary>
     public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>
         BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
+        ?? MarkerState(game, index, size, owner, piece, count)
         ?? $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
+
+    /// <summary>
+    /// Cells a game uses for its own bookkeeping (extra-turn markers, counters, locks) read as what
+    /// they mean, and Mancala's pits and stores by name, instead of "hit", "marked X" or "seeds".
+    /// </summary>
+    private static string? MarkerState(GameType game, int index, int size, Player owner, PieceType piece, int count)
+    {
+        string who = SideWord(game, owner) ?? (owner == Player.O ? "O" : "X");
+        static string Seeds(int n) => n == 0 ? "empty" : n == 1 ? "1 seed" : $"{n} seeds";
+        switch (game)
+        {
+            case GameType.Mancala when size is MancalaRules.BoardDimension or 5:
+            {
+                int pits = MancalaRules.PitsFor(size), ring = MancalaRules.RingFor(size);
+                if (index < pits) return $"X's pit {index + 1}, {Seeds(count)}";
+                if (index == pits) return $"X's store, {Seeds(count)}";
+                if (index < 2 * pits + 1) return $"O's pit {index - pits}, {Seeds(count)}";
+                if (index == 2 * pits + 1) return $"O's store, {Seeds(count)}";
+                if (index == ring && owner != Player.None) return $"{who} goes again";
+                return "Not in play";
+            }
+            case GameType.DotsAndBoxes when index == DotsAndBoxesRules.ExtraTurnCell && piece == PieceType.Hit:
+                return $"{Position(game, index, size)}, {who} completed a box and goes again";
+            case GameType.NineMensMorris when size == NineMensMorrisRules.BoardDimension && !NineMensMorrisRules.Points.Contains(index):
+                return index switch
+                {
+                    NineMensMorrisRules.XPlacedCell => $"X has placed {count} of {NineMensMorrisRules.MenPerPlayer} men",
+                    NineMensMorrisRules.OPlacedCell => $"O has placed {count} of {NineMensMorrisRules.MenPerPlayer} men",
+                    NineMensMorrisRules.RemoveMarkerCell when owner != Player.None => $"{who} must remove one of the other side's men",
+                    NineMensMorrisRules.QuietMovesCell => count == 1 ? "1 move without a mill" : $"{count} moves without a mill",
+                    _ => "Not a point",
+                };
+            case GameType.CodeBreaker when piece == PieceType.Hit:
+                if (index == CodeBreakerRules.LockCell) return "Secret code locked";
+                if (index % CodeBreakerRules.RowSize == CodeBreakerRules.SubmittedMarkerColumn && index < CodeBreakerRules.SecretCodeStart)
+                    return $"Row {index / CodeBreakerRules.RowSize + 1}, guess scored";
+                return null;
+            default:
+                return null;
+        }
+    }
 
     /// <summary>Pachisi's and Ludo's throw and next-thrower cells read as what they hold, not as "hit".</summary>
     private static string? DiceState(GameType game, int index, int size, Player owner, PieceType piece, int count)

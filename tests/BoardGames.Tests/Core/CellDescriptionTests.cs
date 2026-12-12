@@ -66,4 +66,28 @@ public class CellDescriptionTests
         Assert.Equal("O throws next", CellDescription.Describe(GameType.Pachisi, PachisiRules.ThrowerCell, n, Player.O, PieceType.Mark));
         Assert.Equal("Centre, player 3 rolled 6", CellDescription.Describe(GameType.Ludo, LudoRules.DiceCell, LudoBoard.Size, Player.P3, PieceType.Hit, 6));
     }
+
+    [Fact]
+    public void BookkeepingCells_ReadAsWhatTheyMean_NotAsHits()
+    {
+        // Mancala: pits and stores by name, the extra-turn marker, and spare cells.
+        Assert.Equal("X's pit 3, 4 seeds", CellDescription.Describe(GameType.Mancala, 2, 4, Player.X, PieceType.Mark, 4));
+        Assert.Equal("O's store, 1 seed", CellDescription.Describe(GameType.Mancala, MancalaRules.OStore, 4, Player.O, PieceType.Mark, 1));
+        Assert.Equal("O's pit 7, empty", CellDescription.Describe(GameType.Mancala, 14, 5, Player.None, PieceType.None)); // Congkak
+        Assert.Equal("X goes again", CellDescription.Describe(GameType.Mancala, MancalaRules.ExtraTurnCell, 4, Player.X, PieceType.Hit));
+        Assert.Equal("Not in play", CellDescription.Describe(GameType.Mancala, 15, 4, Player.None, PieceType.None));
+
+        Assert.Equal("Row 1, column 1, O completed a box and goes again",
+            CellDescription.Describe(GameType.DotsAndBoxes, DotsAndBoxesRules.ExtraTurnCell, 11, Player.O, PieceType.Hit));
+
+        Assert.Equal("X has placed 5 of 9 men", CellDescription.Describe(GameType.NineMensMorris, NineMensMorrisRules.XPlacedCell, 7, Player.None, PieceType.None, 5));
+        Assert.Equal("O must remove one of the other side's men",
+            CellDescription.Describe(GameType.NineMensMorris, NineMensMorrisRules.RemoveMarkerCell, 7, Player.O, PieceType.Hit));
+        Assert.Equal("12 moves without a mill", CellDescription.Describe(GameType.NineMensMorris, NineMensMorrisRules.QuietMovesCell, 7, Player.None, PieceType.None, 12));
+        Assert.Equal("Not a point", CellDescription.Describe(GameType.NineMensMorris, 7, 7, Player.None, PieceType.None));
+        Assert.Equal("Row 1, column 1, empty", CellDescription.Describe(GameType.NineMensMorris, 0, 7, Player.None, PieceType.None));
+
+        Assert.Equal("Secret code locked", CellDescription.Describe(GameType.CodeBreaker, CodeBreakerRules.LockCell, 11, Player.O, PieceType.Hit));
+        Assert.Equal("Row 3, guess scored", CellDescription.Describe(GameType.CodeBreaker, 2 * 11 + CodeBreakerRules.SubmittedMarkerColumn, 11, Player.O, PieceType.Hit));
+    }
 }

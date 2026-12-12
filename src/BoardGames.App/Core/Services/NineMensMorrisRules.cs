@@ -32,7 +32,7 @@ public sealed class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDes
 
     public const int BoardDimension = 7;
     public const int MenPerPlayer = 9;
-    private const int XPlacedCell = 1, OPlacedCell = 2, RemoveMarkerCell = 4, QuietMovesCell = 5;
+    public const int XPlacedCell = 1, OPlacedCell = 2, RemoveMarkerCell = 4, QuietMovesCell = 5;
     private const int DrawAfterQuietMoves = 100;
 
     public static readonly int[] Points = [0, 3, 6, 8, 10, 12, 16, 17, 18, 21, 22, 23, 25, 26, 27, 30, 31, 32, 36, 38, 40, 42, 45, 48];

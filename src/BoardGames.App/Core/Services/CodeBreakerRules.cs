@@ -32,7 +32,7 @@ public sealed class CodeBreakerRules : IGameRules, IAiMoveProvider, IPhaseDescri
     public const int LockCell = SecretCodeStart + CodeSize;      // 114
     public const int EncodedMoveBase = 1000;
     private const int SubmitColumn = 4;
-    private const int SubmittedMarkerColumn = 10;
+    public const int SubmittedMarkerColumn = 10;
 
     /// <summary>Peg colours in cycle order; index = solver colour.</summary>
     public static readonly PieceType[] Colours =

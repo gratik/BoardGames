@@ -21,7 +21,7 @@ public sealed class DotsAndBoxesRules : IGameRules, IAiMoveProvider, IPhaseDescr
 
     public const int Boxes = 5;
     public const int BoardDimension = Boxes * 2 + 1; // 11
-    private const int ExtraTurnCell = 0;
+    public const int ExtraTurnCell = 0;
 
     private readonly Random _random;
 
