@@ -96,3 +96,35 @@ Code health:
 - [x] **Background music for each game** — a looping track (or small playlist) that suits each game's backdrop: calm classical for Chess, 70s funk for Take the Brain, sea shanty for Battleship… Free and open licences only: CC0, public domain, or CC-BY with credit (e.g. OpenGameArt, FreePD, Incompetech). Record each track's title, author, source URL and licence in `wwwroot/audio/CREDITS.md` and on an in-app credits page. Streamed lazily, small files (OGG/MP3), fading in and out on game change; it ducks under the win and loss stings and mixes with the ambient soundscape.
 - [x] **On-screen sound and music controls** — separate controls for effects, music and ambience: on/off and volume for each, and skip track for music. Always visible beside the board (not only in a menu), saved per browser, keyboard and screen-reader friendly, and still respecting the browser's autoplay rules (music starts after the first click).
 
+
+## 9. More traditional games (suggested order)
+
+From the list of ancient, race, mancala, hunting and abstract games. Already here: Chess, Draughts / Checkers, Go, Nine Men's Morris, Hnefatafl, Backgammon, Mancala (Kalah), Pachisi, Ludo, Snakes and Ladders, Othello and Gomoku. The rest is ordered so cheap rule options on existing games come first, then new games that reuse a board or engine piece we already have, then the big ones.
+
+| # | Game | Why this order |
+|---|------|----------------|
+| 1 | **Rename Othello to Reversi** | "Othello" is a registered trademark; Reversi is the traditional name for the same game. Keep "Othello" in the tagline or search terms so it can still be found by that name. |
+| 2 | **Go 13×13 and 19×19** | A board-size choice on the existing Go (like Draughts' variants). Scoring and captures already work; the computer needs a time or depth cap on the bigger boards. |
+| 3 | **Tablut** | A rules choice on Hnefatafl: the 9×9 Sámi game (Linnaeus' rules), king captured on four sides near the throne. Same pieces and movement. |
+| 4 | **Nard (Long Nardy)** | A rules choice on Backgammon: both players run the same direction, no hitting, a single checker blocks a point, start from one stack. Reuses the board, dice and bearing off. |
+| 5 | **Mancala rules: Oware, Congkak / Sungka** | Rules choices on Mancala. Oware: 4 seeds, no stores in play, capture 2s and 3s on the opponent's side, skip the origin pit, don't starve the opponent. Congkak / Sungka: 7 pits, relay sowing (pick up and keep going), simultaneous-start rule dropped. |
+| 6 | **Western dice rules for Pachisi** | A rules choice on Pachisi: two dice instead of cowries, enter on a 5, blockades, bonus moves for captures and getting home (the Western version is sold under trademarked names, so give it a plain name). |
+| 7 | **Royal Game of Ur** | First new race game: 2 players, 7 pieces each, four tetrahedral dice (0–4), rosettes give another throw and are safe. Reuses the track and Ludo's move-choice AI. Rules are a modern reconstruction (Irving Finkel's); say so in the help. |
+| 8 | **Senet** | Race game on a 3×10 board that snakes, throwing sticks, swapping places with a lone enemy, guarded pairs, the House of Water. Reconstructed rules (Kendall / Bell); say so in the help. |
+| 9 | **Game of Goose** | No choices, like Snakes and Ladders: 63-square spiral, geese double your throw, the bridge, inn, well, maze, prison and death squares. Reuses the automatic track game, 2–6 players. |
+| 10 | **Fox and Geese** | First hunting game: one fox against 13 (or 17) geese on the cross-shaped board. Asymmetric sides, like Hnefatafl; the fox jumps to capture, the geese try to trap it. |
+| 11 | **Bagh Chal** | 4 tigers and 20 goats on the 5×5 grid with diagonals. Goats are placed, then moved (Nine Men's Morris' two phases); tigers jump to capture. Builds the alquerque grid the next games share. |
+| 12 | **Aadu Puli Aattam** | 3 tigers and 15 goats on the triangular board. Same engine as Bagh Chal; new board shape only. |
+| 13 | **Hare and Hounds** | Tiny 11-point board, 3 hounds against 1 hare; hounds can't move backwards, the hare wins by getting past them or stalling. Small enough for a perfect computer player. |
+| 14 | **Alquerque** | 12 pieces each on the alquerque grid; the ancestor of draughts (compulsory jumps, chained captures). Reuses the Bagh Chal board and Draughts' capture chains. |
+| 15 | **Konane** | Jump-only on a filled 8×8 (or 10×10) grid: remove two stones to start, then you must jump, last to move wins. Reuses the Go/Gomoku stones. |
+| 16 | **Fanorona** | 9×5 alquerque grid, capture by approach or withdrawal, chains that can't revisit a point or repeat direction. Hardest rules of the grid games, so it comes after them. |
+| 17 | **Lines of Action** | 8×8, move as many squares as there are pieces on that line, jump your own but not the enemy's, connect all your pieces to win. Reuses the chess board; needs a connectivity check and its own evaluation. |
+| 18 | **Gomoku with captures** | A rules choice on Gomoku: capture a pair by flanking it, win with five in a row or five captures (traditional Ninuki-renju; the commercial version's name is trademarked). |
+| 19 | **Xiangqi (Chinese chess)** | 9×10 board played on the points, river and palaces, cannons that jump to capture, flying general rule, perpetual-check rules simplified. Pieces with Chinese characters on discs. Reuses Chess's move generation and search. |
+| 20 | **Janggi (Korean chess)** | Reuses Xiangqi's board and most pieces: no river, different elephant and cannon moves, passing allowed, the starting knight/elephant swap, scoring when it ends in a block. |
+| 21 | **Shogi (Japanese chess)** | 9×9, captured pieces drop back in as yours, promotion zone, pentagonal pieces with characters. Drops make it the biggest chess-family lift, so it goes last of the three. |
+| 22 | **Bao** | East African mancala on 4 rows of 8, two phases (seeds in hand, then from the board), the nyumba, capturing and sowing direction choices. The most complex mancala rules, so it comes well after the simple ones. |
+| 23 | **Patolli** | Aztec race on a cross-shaped track with five beans as dice. Played as a race only, without the gambling stakes; reconstructed rules. Last because rules sources disagree. |
+
+**Not planned:** **Mehen** and **Liubo** — their rules are lost; only boards and pieces survive, so any game would be invented rather than traditional.
