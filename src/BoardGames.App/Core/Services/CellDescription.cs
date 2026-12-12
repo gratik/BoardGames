@@ -178,7 +178,36 @@ public static class CellDescription
 
     /// <summary>The full label, e.g. "e4, White knight".</summary>
     public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>
-        BackgammonState(game, index, size, owner, count) ?? $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
+        BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
+        ?? $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
+
+    /// <summary>Pachisi's and Ludo's throw and next-thrower cells read as what they hold, not as "hit".</summary>
+    private static string? DiceState(GameType game, int index, int size, Player owner, PieceType piece, int count)
+    {
+        if (owner == Player.None) return null;
+        string who = owner switch { Player.X => "X", Player.O => "O", var p => $"player {(int)p}" };
+        if (game == GameType.Pachisi && size == PachisiBoard.Size)
+        {
+            if (index == PachisiRules.ThrowerCell) return $"{who} throws next";
+            if (index != PachisiRules.ThrowCell) return null;
+            if (piece == PieceType.Hit && count > 0) return $"Charkoni, {who} threw {PachisiRules.ThrowName(count - 1)}";
+            if (piece != PieceType.Miss) return null;
+            var amounts = new List<int>();
+            for (int n = count / 3; n > 0; n /= 21) amounts.Add(n % 21);
+            var dice = amounts.Where(a => a <= 6).Order().ToList();
+            var bonus = amounts.Where(a => a > 6).Order().ToList();
+            var parts = new List<string>();
+            if (dice.Count > 0) parts.Add(string.Join(" and ", dice));
+            if (bonus.Count > 0) parts.Add($"a bonus of {string.Join(" and ", bonus)}");
+            return $"Dice, {who} to use {string.Join(", and ", parts)}";
+        }
+        if (game == GameType.Ludo && size == LudoBoard.Size)
+        {
+            if (index == LudoRules.RollerCell) return $"{who} rolls next";
+            if (index == LudoRules.DiceCell && count > 0) return $"Centre, {who} rolled {count}";
+        }
+        return null;
+    }
 
     /// <summary>Backgammon's bookkeeping cells (dice, next roller, Nard's head allowance) read as what they mean.</summary>
     private static string? BackgammonState(GameType game, int index, int size, Player owner, int count)

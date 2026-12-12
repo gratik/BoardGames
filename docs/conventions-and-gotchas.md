@@ -190,6 +190,13 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
 - Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
+### Pachisi (`PachisiRules`, `PachisiBoard`)
+
+- A square's count holds every piece on it: two base-5 digits per player (going out, coming back up the shared middle column). Steps: -1 waiting, 0–6 down the middle column, 7–74 the loop, 75–81 back up, 82 home
+- Traditional throws are moves `from = ThrowFrom + shells up`; grace throws (6, 10, 25) bring a piece out and throw again; partners with four players
+- **Western dice rules** are variant 1 (`PachisiRules.Variants`). Rolls are `from = RollFrom + 10·d1 + d2`. The dice and bonus moves in hand share `ThrowCell` as a `Miss` piece (count = doubles this turn + 3 × amounts as base-21 digits; the renderer draws only amounts up to 6 as dice), and the doubles count rides on `ThrowerCell`'s count between rolls, so no extra cells are needed and the route animation sees nothing new
+- Western pieces enter straight onto step 7 (their arm's end square), skipping the middle column; blockades are two pieces of one player on a square (`Blockade`), and the home column holds only that player's returning pieces, so it can't be blocked by anyone else
+
 ### Rainbow Trail (`RainbowTrailRules`) and card decks (`CardDeck`)
 
 - `CardDeck` keeps a shuffled deck on the board so undo, replays and online games see the same cards: one cell per kind of card holds how many are left (piece `Mark`), and a pile cell holds the total. Drawing the last card refills the deck

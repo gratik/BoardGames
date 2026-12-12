@@ -92,7 +92,8 @@ export class PieceFactory {
                 : piece === 'Mark' && variant.startsWith('pile|') ? this.knockPile(variant.slice(5)) : null;
             case 'RainbowTrail': return piece === 'Pawn' ? this.raceTokens(variant) : piece === 'Hit' ? this.trailCard(variant) : piece === 'Mark' ? this.cardPile(variant) : null;
             case 'Ludo': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.ludoTokens(variant) : null;
-            case 'Pachisi': return piece === 'Hit' ? this.cowries(variant) : piece === 'Pawn' ? this.pachisiPieces(variant) : null;
+            case 'Pachisi': return piece === 'Hit' ? this.cowries(variant) : piece === 'Miss' ? this.dice(variant)
+                : piece === 'Pawn' ? this.pachisiPieces(variant) : null;
             case 'DotsAndBoxes': return piece === 'Pawn' ? this.claimedBox(owner) : this.pencilLine(owner, variant);
             default: return this.fallback(owner);
         }

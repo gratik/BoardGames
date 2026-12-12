@@ -22,7 +22,15 @@ export function variantFor(state, i, piece) {
         case 'Knockabout': return i === 14 ? `pile|${state.counts[i] ?? 0}` : `${state.counts[i] ?? 0}`; // cards left, card + 1, or tokens as base-5 digits
         case 'RainbowTrail': return `${state.counts[i] ?? 0}${i === 0 ? '|start' : ''}`; // players' bitmask, card + 1 or cards left
         case 'Ludo': return `${state.counts[i] ?? 0}`; // die value, or every player's tokens as base-5 digits
-        case 'Pachisi': return `${state.counts[i] ?? 0}`; // shells up + 1, or every player's pieces as base-5 digits
+        case 'Pachisi': {
+            // Western rules: the dice in hand (bonus moves aren't dice), from doubles + 3 × base-21 amounts.
+            if (piece === 'Miss') {
+                const dice = [];
+                for (let n = Math.floor((state.counts[i] ?? 0) / 3); n > 0; n = Math.floor(n / 21)) if (n % 21 <= 6) dice.push(n % 21);
+                return dice.sort().join(',');
+            }
+            return `${state.counts[i] ?? 0}`; // shells up + 1, or every player's pieces as base-5 digits
+        }
         default: return '';
     }
 }

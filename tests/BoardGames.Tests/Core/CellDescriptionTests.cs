@@ -55,4 +55,15 @@ public class CellDescriptionTests
             CellDescription.Describe(GameType.Backgammon, BackgammonRules.HeadCell, n, Player.X, PieceType.Hit, 2));
         Assert.Equal("Dice, empty", CellDescription.Describe(GameType.Backgammon, BackgammonRules.DiceCell, n, Player.None, PieceType.None));
     }
+
+    [Fact]
+    public void PachisiAndLudo_ReadTheirThrows()
+    {
+        const int n = PachisiBoard.Size;
+        Assert.Equal("Charkoni, X threw 10 (1 shell up)", CellDescription.Describe(GameType.Pachisi, PachisiRules.ThrowCell, n, Player.X, PieceType.Hit, 2));
+        int code = 3 * ((20 * 21 + 5) * 21 + 3); // amounts 20, 5, 3 and no doubles
+        Assert.Equal("Dice, O to use 3 and 5, and a bonus of 20", CellDescription.Describe(GameType.Pachisi, PachisiRules.ThrowCell, n, Player.O, PieceType.Miss, code));
+        Assert.Equal("O throws next", CellDescription.Describe(GameType.Pachisi, PachisiRules.ThrowerCell, n, Player.O, PieceType.Mark));
+        Assert.Equal("Centre, player 3 rolled 6", CellDescription.Describe(GameType.Ludo, LudoRules.DiceCell, LudoBoard.Size, Player.P3, PieceType.Hit, 6));
+    }
 }
