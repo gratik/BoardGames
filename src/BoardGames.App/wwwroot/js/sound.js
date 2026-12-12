@@ -190,6 +190,12 @@ window.tttSound = (function () {
             voice: 'horn', tune: 'modal', root: 57, beat: 0.18,
             land: thunk(400, 95), capture: () => { tone(70, 0.4, { gain: 0.35, toFreq: 45 }); noise(0.2, { filter: 'lowpass', freq: 500, gain: 0.3 }); },
         },
+        Konane: {
+            voice: 'marimba', tune: 'major', root: 60, beat: 0.12,
+            // Stone on stone, and the clatter of a stone taken off.
+            land: () => { noise(0.035, { freq: 2600, q: 6, gain: 0.4 }); tone(1500, 0.05, { gain: 0.05 }); },
+            capture: () => { noise(0.035, { freq: 2600, q: 6, gain: 0.4 }); noise(0.05, { freq: 1800, q: 4, gain: 0.25, delay: 0.09 }); },
+        },
         Alquerque: {
             voice: 'oud', tune: 'phrygian', root: 52, beat: 0.13,
             land: clack(1700), capture: () => { clack(1500, 0.5)(); noise(0.08, { freq: 700, q: 1, gain: 0.2, delay: 0.06 }); },

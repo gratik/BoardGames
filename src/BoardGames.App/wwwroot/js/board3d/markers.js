@@ -172,6 +172,10 @@ export const markerMethods = {
             for (const i of state.clickable) if (has(i) && !this.pieces.has(i)) this.dot(i, COLOURS.valid, 0.2, 0.5);
         }
 
+        // Kōnane: while the board has fewer than two holes, it's the opening, and the clickable cells are the stones that may be lifted.
+        if (game === 'Konane' && this.board.cells.size - this.pieces.size < 2)
+            for (const i of state.clickable) if (has(i) && this.pieces.has(i)) this.ring(i, COLOURS.capture, 1.0, 0.09, true);
+
         // Bagh Chal: goats still to place wait beside the board, taken goats on the other side; dots show where a goat can go.
         if ((game === 'BaghChal' || game === 'AaduPuli') && this.board.hand) {
             const placed = state.counts?.[0] ?? 0, taken = state.counts?.[1] ?? 0;

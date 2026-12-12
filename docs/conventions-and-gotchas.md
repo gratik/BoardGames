@@ -190,6 +190,11 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
 - Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
+### Kōnane (`KonaneRules`)
+
+- An N×N board (6, 8 or 10, the rules choice) sits in an (N+1)×(N+1) grid below a counting row holding `TurnCell`; `BoardShape` keeps N columns, so the points read a1 upwards whatever the size. The grid size is `KonaneRules.GridSize(N)`
+- The opening lifts are moves from -1 onto the mover's own stone (the notation reads "d5 lifted"). A multi-jump in a straight line is one move from its start to where it stops, so there is no chain state. No capture tally: the opening lifts would count as captures
+
 ### Alquerque (`AlquerqueRules`)
 
 - Bagh Chal's layout: a 6×6 grid, the board in the bottom-left 5×5 (a1–e5) below a counting row with `ChainCell` (the jumping piece's point + 1 mid-chain), `QuietCell` and `TurnCell`. The counters are counts on unowned cells, so the capture tally only sees men

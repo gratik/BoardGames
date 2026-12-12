@@ -35,5 +35,6 @@ public enum GameType
     BaghChal,
     AaduPuli,
     HareAndHounds,
-    Alquerque
+    Alquerque,
+    Konane
 }

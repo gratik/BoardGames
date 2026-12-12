@@ -13,7 +13,7 @@ public static class CellDescription
     [
         GameType.Chess, GameType.Draughts, GameType.Breakthrough, GameType.Hnefatafl,
         GameType.Gomoku, GameType.Othello, GameType.Hex, GameType.TakeTheBrain, GameType.Xiangqi, GameType.Janggi,
-        GameType.FoxAndGeese, GameType.BaghChal, GameType.AaduPuli, GameType.HareAndHounds, GameType.Alquerque,
+        GameType.FoxAndGeese, GameType.BaghChal, GameType.AaduPuli, GameType.HareAndHounds, GameType.Alquerque, GameType.Konane,
     ];
 
     /// <summary>The colour or name a side's pieces go by in <paramref name="game"/>, or null to use "X"/"O".</summary>
@@ -33,6 +33,8 @@ public static class CellDescription
         (GameType.FoxAndGeese, Player.O) => "Fox",
         (GameType.BaghChal or GameType.AaduPuli, Player.X) => "Goats",
         (GameType.BaghChal or GameType.AaduPuli, Player.O) => "Tigers",
+        (GameType.Konane, Player.X) => "Black",
+        (GameType.Konane, Player.O) => "White",
         (GameType.HareAndHounds, Player.X) => "Hounds",
         (GameType.HareAndHounds, Player.O) => "Hare",
         _ => null,
@@ -170,7 +172,7 @@ public static class CellDescription
         {
             PieceType.Mark => null,
             PieceType.None => null,
-            PieceType.Pawn when game is GameType.Go or GameType.Gomoku or GameType.Othello or GameType.Hex => "stone",
+            PieceType.Pawn when game is GameType.Go or GameType.Gomoku or GameType.Othello or GameType.Hex or GameType.Konane => "stone",
             PieceType.Pawn when game is GameType.ConnectFour => "disc",
             PieceType.Pawn when game is GameType.Draughts or GameType.Alquerque => "man",
             PieceType.Pawn when game is GameType.Backgammon => "checker",
@@ -257,6 +259,8 @@ public static class CellDescription
                         : $"Hounds: {count} moves in a row straight up or down ({HareAndHoundsRules.StallLimit} lets the hare win)",
                     _ => "Not a point",
                 };
+            case GameType.Konane when !KonaneRules.IsPoint(index, size):
+                return index == KonaneRules.TurnCell ? (count == 1 ? "White to move" : "Black to move") : "Not a point";
             case GameType.Alquerque when size == AlquerqueRules.BoardDimension && !AlquerqueRules.Grid.IsPoint(index):
                 return index switch
                 {

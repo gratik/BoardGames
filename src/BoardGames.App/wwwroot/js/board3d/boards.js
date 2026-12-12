@@ -41,6 +41,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'AaduPuli': return buildAaduPuli(B, scene, mats, state);
         case 'HareAndHounds': return buildHareAndHounds(B, scene, mats, state);
         case 'Alquerque': return buildAlquerque(B, scene, mats, state);
+        case 'Konane': return buildKonane(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -2445,4 +2446,49 @@ function buildAlquerque(B, scene, mats, state) {
         cells.set(p, { pos, pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012 };
+}
+
+// ── Kōnane: a papamū, a slab of lava rock pecked with rows of cups ───
+
+/** Same layout as KonaneRules: an (N+1)-wide grid, the N×N board below a counting row. */
+function buildKonane(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const size = state.size, n = size - 1, gap = 1.0, W = n * gap + 0.9, res = 90;
+    const xz = p => [((p % size) - (n - 1) / 2) * gap, ((n - 1) / 2 - (Math.floor(p / size) - 1)) * gap];
+    const points = [];
+    for (let r = 1; r <= n; r++) for (let c = 0; c < n; c++) points.push(r * size + c);
+
+    const slab = B.MeshBuilder.CreateBox('konane-slab', { width: W + 0.4, height: 0.5, depth: W + 0.4 }, scene);
+    slab.position.y = -0.25;
+    slab.material = mats.canvas('konane-side', 256, 256, (ctx, w) => drawNoise(ctx, w, '#3b3532', '#141110', 607, 7000, 0.6), { gloss: 0.2 });
+    slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+    const top = B.MeshBuilder.CreateGround('konane-top', { width: W, height: W }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas(`konane-top-${n}`, W * res, W * res, (ctx, w) => {
+        drawNoise(ctx, w, '#5a524c', '#24201d', 613, w * 30, 0.55);
+        // Vesicles in the lava.
+        for (let i = 0; i < w * 0.4; i++) {
+            const x = Math.random() * w, y = Math.random() * w, r = 1 + Math.random() * 3;
+            ctx.fillStyle = 'rgba(10, 8, 6, 0.5)'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        }
+        // The cups, pecked into the stone: dark hollows with a lit lower rim.
+        for (const p of points) {
+            const [x, z] = xz(p), cx = (x + W / 2) * res, cy = (W / 2 - z) * res, r = res * 0.3;
+            const g = ctx.createRadialGradient(cx, cy - r * 0.3, r * 0.1, cx, cy, r);
+            g.addColorStop(0, '#0d0b0a'); g.addColorStop(0.8, '#2a2522'); g.addColorStop(1, 'rgba(140, 128, 118, 0.7)');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        }
+    }, { gloss: 0.25 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (const p of points) {
+        const [x, z] = xz(p);
+        const pos = new B.Vector3(x, 0, z);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: gap * 0.95, height: 0.1, depth: gap * 0.95 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.75 }, markerLift: 0.012 };
 }

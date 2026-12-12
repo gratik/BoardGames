@@ -114,6 +114,10 @@ window.bgMusic = (function () {
             lead: 'koto', bass: 'drone', chords: 'arp', chordPat: 'x.......x.......', bassPat: 'x...............',
             melody: 'x.xx.x..x.x.xx..', density: 0.65, drums: { doum: 'x..x....x..x....', tek: '..x...x...x...x.' } },
         // A bamboo flute over a drone and a madal-like drum, in a pentatonic mode.
+        // A slack-key guitar over a gentle ukulele strum, in an easy major.
+        slackkey: { title: 'Trade Winds at Kalapana', bpm: 84, steps: 16, key: 55, scale: MAJOR, prog: [I, IV, I, V, I, IV, V, I],
+            lead: 'lute', bass: 'pluckBass', chords: 'strum', chordPat: 'x..x..x.x..x..x.', bassPat: 'x.......x.......',
+            melody: 'x..x.x..x.x..x..', density: 0.55 },
         // A lute over a drone and frame drum, in the Phrygian-dominant colour of Andalusian music.
         andalus: { title: 'The Orange-Tree Court', bpm: 88, steps: 12, key: 52, scale: PHRYG_DOM, prog: [I, IIb, I, [10, 14, 17], I, IIb, [10, 14, 17], I],
             lead: 'lute', bass: 'drone', chords: 'arp', chordPat: 'x..x..x..x..', bassPat: 'x.....x.....',
@@ -146,7 +150,7 @@ window.bgMusic = (function () {
     const STYLE_FOR = {
         TicTacToe: 'chiptune', Chess: 'baroque', Draughts: 'parlour', TakeTheBrain: 'funk70s', ConnectFour: 'toybox',
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
-        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena', HareAndHounds: 'chasse', Alquerque: 'andalus',
+        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena', HareAndHounds: 'chasse', Alquerque: 'andalus', Konane: 'slackkey',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
         RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Goose: 'polder',
     };

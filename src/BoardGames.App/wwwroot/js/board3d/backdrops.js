@@ -976,6 +976,36 @@ function paintHimalaya(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#7a9a52'], [1, '#4c6a32']]);
 }
 
+/** Kōnane: a Hawaiian shore at sunset: a volcano on the skyline, palms and the surf on black rocks. */
+function paintHawaii(ctx) {
+    const r = rng(61);
+    vgrad(ctx, 0, HORIZON, [[0, '#3a4f8f'], [0.45, '#d9708a'], [0.8, '#f8b56a'], [1, '#fde3a8']]);
+    glowDot(ctx, 1150, HORIZON - 70, 160, 'rgba(255, 220, 150, 0.9)');
+    // The volcano, with a wisp of smoke.
+    ctx.fillStyle = '#4b3a4c';
+    ctx.beginPath(); ctx.moveTo(300, HORIZON - 40); ctx.lineTo(620, HORIZON - 260); ctx.lineTo(700, HORIZON - 262); ctx.lineTo(1050, HORIZON - 40); ctx.fill();
+    for (let k = 0; k < 8; k++) blob(ctx, 660 + k * 22, HORIZON - 290 - k * 24, 30 + k * 4, 16 + k * 2, `rgba(220, 200, 210, ${0.35 - k * 0.035})`);
+    // The sea, catching the sun.
+    vgrad(ctx, HORIZON - 40, HORIZON, [[0, '#6a6f9a'], [1, '#e8a878']]);
+    for (let i = 0; i < 60; i++) { ctx.fillStyle = 'rgba(255, 230, 170, 0.5)'; ctx.fillRect(1080 + (r() - 0.5) * 240, HORIZON - 36 + r() * 34, 20 + r() * 30, 2); }
+    // Palms against the sky.
+    for (const [x, s] of [[120, 1.2], [1700, 1.1], [1930, 0.9]]) {
+        ctx.strokeStyle = '#2a1e22'; ctx.lineWidth = 10 * s;
+        ctx.beginPath(); ctx.moveTo(x, HORIZON); ctx.quadraticCurveTo(x - 40 * s, HORIZON - 200 * s, x + 20 * s, HORIZON - 360 * s); ctx.stroke();
+        for (let k = 0; k < 7; k++) {
+            const a = -Math.PI + k * Math.PI / 6;
+            ctx.strokeStyle = '#2a1e22'; ctx.lineWidth = 8 * s;
+            ctx.beginPath(); ctx.moveTo(x + 20 * s, HORIZON - 360 * s);
+            ctx.quadraticCurveTo(x + 20 * s + Math.cos(a) * 80 * s, HORIZON - 390 * s + Math.sin(a) * 30 * s, x + 20 * s + Math.cos(a) * 130 * s, HORIZON - 320 * s + Math.abs(Math.cos(a)) * 50 * s);
+            ctx.stroke();
+        }
+    }
+    // Black lava rocks along the shore, with surf.
+    for (let x = 0; x < PANO_W; x += 50) blob(ctx, x + r() * 30, HORIZON - 4, 40 + r() * 30, 14 + r() * 10, '#1c1718');
+    for (let x = 0; x < PANO_W; x += 34) blob(ctx, x + r() * 20, HORIZON - 14, 16, 4, 'rgba(255, 250, 240, 0.7)');
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#d8b88a'], [1, '#a88a62']]);
+}
+
 /** Alquerque: an Andalusian courtyard: horseshoe arches over a zellige dado, orange trees and a fountain. */
 function paintAndalusia(ctx) {
     const r = rng(53);
@@ -1264,6 +1294,7 @@ const ENVIRONMENTS = {
     NineMensMorris: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 120, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },
     DotsAndBoxes: { pano: paintClassroom, floor: 'planks', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#e6ddc6', sun: '#fffaf0', hemi: '#f6f2ea', ground: '#9a8a68' },
+    Konane: { pano: paintHawaii, floor: 'rakedSand', nearTiles: 1.6, horizon: 0.44, panoX: 200, fog: '#f6d6b4', sun: '#fff0d4', hemi: '#ffeede', ground: '#c8a878' },
     Alquerque: { pano: paintAndalusia, floor: 'sandstone', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#f0dcc0', sun: '#fff0d0', hemi: '#fff4e4', ground: '#a0785a', extras: 'petals' },
     HareAndHounds: { pano: paintAutumnWood, floor: 'grass', nearTiles: 1.4, horizon: 0.44, panoX: 400, fog: '#e8d6b4', sun: '#ffe6bc', hemi: '#fff0d8', ground: '#5d6a2e', extras: 'petals' },
     AaduPuli: { pano: paintGopuram, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#f2dfc0', sun: '#fff1d4', hemi: '#fff0dc', ground: '#7a6a58', extras: 'petals' },

@@ -164,6 +164,14 @@ public static class TutorialCatalog
             Play("Your turn again: roll, then move."),
             Say("When all your checkers are home, bear them off. The first to bear off all fifteen wins. " + Finish),
         ]),
+        new(GameType.Konane,
+        [
+            Say("Kōnane starts with the board full: black and white stones alternate like a chessboard. You play Black, and Black opens."),
+            Play("Lift one of your stones from the centre or a corner. The ringed stones are the ones you may lift."),
+            Say("White lifts one of theirs next to the hole. From then on every move is a jump along a row or column, over an enemy stone into the empty point beyond."),
+            Play("Make a jump. A stone can keep jumping in the same direction, and you choose where it stops."),
+            Say("There's no passing: whoever can't jump on their turn loses, so try to keep jumps for yourself and leave your opponent none. " + Finish),
+        ]),
         new(GameType.Alquerque,
         [
             Say("Alquerque is the ancestor of draughts. Twelve pieces each fill the board, all but the centre point. Pieces move along the lines."),
