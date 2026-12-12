@@ -925,6 +925,57 @@ function paintWinterFarm(ctx) {
     for (const y of [HORIZON - 26, HORIZON - 12]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(PANO_W, y); ctx.stroke(); }
 }
 
+/** Bagh Chal: a Himalayan hill village: snow peaks, terraced fields, a tiered temple roof and prayer flags. */
+function paintHimalaya(ctx) {
+    const r = rng(25);
+    vgrad(ctx, 0, HORIZON, [[0, '#3f7fc4'], [0.6, '#9cc6ea'], [1, '#e6f0f6']]);
+    // The great peaks, with snow.
+    const peaks = [[200, 330], [520, 420], [820, 300], [1150, 460], [1500, 350], [1820, 400]];
+    for (const [x, h] of peaks) {
+        const base = HORIZON - 60;
+        ctx.fillStyle = '#7d8ea3';
+        ctx.beginPath(); ctx.moveTo(x - h * 0.9, base); ctx.lineTo(x, base - h); ctx.lineTo(x + h * 0.9, base); ctx.fill();
+        ctx.fillStyle = '#f6f9fc';
+        ctx.beginPath(); ctx.moveTo(x - h * 0.32, base - h * 0.64); ctx.lineTo(x, base - h); ctx.lineTo(x + h * 0.3, base - h * 0.66);
+        ctx.lineTo(x + h * 0.12, base - h * 0.6); ctx.lineTo(x, base - h * 0.7); ctx.lineTo(x - h * 0.14, base - h * 0.58); ctx.fill();
+    }
+    // Green foothills with terraces.
+    [['#6f9b4c', 80, 210], ['#5a8a3c', 40, 150]].forEach(([c, lift, wave], k) => {
+        ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, HORIZON + 2);
+        for (let x = 0; x <= PANO_W; x += 20) ctx.lineTo(x, HORIZON - lift - Math.sin(x / wave + k * 2) * lift * 0.45);
+        ctx.lineTo(PANO_W, HORIZON + 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(40, 70, 25, 0.35)'; ctx.lineWidth = 2;
+        for (let t = 0.2; t < 1; t += 0.2) {
+            ctx.beginPath();
+            for (let x = 0; x <= PANO_W; x += 30) ctx.lineTo(x, HORIZON - lift * (1 - t) - Math.sin(x / wave + k * 2) * lift * 0.45 * (1 - t));
+            ctx.stroke();
+        }
+    });
+    // A tiered temple roof.
+    const tx = 1000, ty = HORIZON - 40;
+    ctx.fillStyle = '#8a2f1d'; ctx.fillRect(tx - 40, ty - 70, 80, 70);
+    for (let k = 0; k < 3; k++) {
+        const w = 130 - k * 34, y = ty - 70 - k * 46;
+        ctx.fillStyle = '#4a2a18';
+        ctx.beginPath(); ctx.moveTo(tx - w / 2 - 14, y); ctx.lineTo(tx - w / 2 + 16, y - 30); ctx.lineTo(tx + w / 2 - 16, y - 30); ctx.lineTo(tx + w / 2 + 14, y); ctx.fill();
+        ctx.fillStyle = '#8a2f1d'; ctx.fillRect(tx - w / 2 + 18, y - 46, w - 36, 16);
+    }
+    ctx.fillStyle = '#e1b23a'; ctx.beginPath(); ctx.arc(tx, ty - 230, 9, 0, Math.PI * 2); ctx.fill();
+    // Strings of prayer flags.
+    const colours = ['#2f6fd6', '#f4f4f4', '#d9342b', '#2e9d4f', '#f2c230'];
+    for (const [x0, x1, y0] of [[600, 1000, HORIZON - 190], [1000, 1380, HORIZON - 200]]) {
+        for (let k = 0; k <= 16; k++) {
+            const t = k / 16, x = x0 + (x1 - x0) * t, y = y0 + Math.sin(t * Math.PI) * 60;
+            ctx.fillStyle = colours[k % 5]; ctx.fillRect(x - 6, y, 12, 16);
+        }
+        ctx.strokeStyle = 'rgba(60,40,30,0.6)'; ctx.lineWidth = 1.5; ctx.beginPath();
+        for (let k = 0; k <= 16; k++) { const t = k / 16; ctx.lineTo(x0 + (x1 - x0) * t, y0 + Math.sin(t * Math.PI) * 60); }
+        ctx.stroke();
+    }
+    for (let i = 0; i < 40; i++) blob(ctx, r() * PANO_W, HORIZON - 20 - r() * 30, 14 + r() * 12, 12, '#3f6e2c');
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#7a9a52'], [1, '#4c6a32']]);
+}
+
 function paintTerrace(ctx) {
     const r = rng(89);
     vgrad(ctx, 0, HORIZON, [[0, '#4f9ed8'], [0.75, '#a9d4ef'], [1, '#e2f1f8']]);
@@ -1100,6 +1151,7 @@ const ENVIRONMENTS = {
     NineMensMorris: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 120, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },
     DotsAndBoxes: { pano: paintClassroom, floor: 'planks', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#e6ddc6', sun: '#fffaf0', hemi: '#f6f2ea', ground: '#9a8a68' },
+    BaghChal: { pano: paintHimalaya, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 600, fog: '#dce6f0', sun: '#fff3dc', hemi: '#eaf1fa', ground: '#6c4a2e', extras: 'petals' },
     FoxAndGeese: { pano: paintWinterFarm, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#dfe6ee', sun: '#fff2dc', hemi: '#e8eef6', ground: '#d8dde3' },
     Hnefatafl: { pano: paintLonghall, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 300, fog: '#1c1008', sun: '#ffc98f', hemi: '#ffd9b0', ground: '#1c1008', extras: 'fire' },
     Go: { pano: paintZenGarden, floor: 'rakedSand', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#e3ddd0', sun: '#fff6e8', hemi: '#f2f2ee', ground: '#a79f8a', extras: 'petals' },

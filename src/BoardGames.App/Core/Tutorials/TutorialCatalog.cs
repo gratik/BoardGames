@@ -164,6 +164,14 @@ public static class TutorialCatalog
             Play("Your turn again: roll, then move."),
             Say("When all your checkers are home, bear them off. The first to bear off all fifteen wins. " + Finish),
         ]),
+        new(GameType.BaghChal,
+        [
+            Say("You are the goats: 20 of them against 4 tigers, which start on the corners. Pieces move along the lines, one step at a time."),
+            Play("First, place your goats one at a time on any empty point. Try an edge, away from the tigers."),
+            Say("A tiger takes a goat by jumping over it to the empty point beyond. Never leave a goat with an empty point behind it on a tiger's line."),
+            Play("Place another goat, keeping your goats together."),
+            Say("Once all 20 are down, goats move a step at a time. Block every tiger so none can move and you win; if the tigers take 5 goats, they win. " + Finish),
+        ]),
         new(GameType.FoxAndGeese,
         [
             Say("You are the geese: a flock of 13 against one fox. Pieces move a step along the lines to the next empty point."),

@@ -31,5 +31,6 @@ public enum GameType
     Ur,
     Senet,
     Goose,
-    FoxAndGeese
+    FoxAndGeese,
+    BaghChal
 }

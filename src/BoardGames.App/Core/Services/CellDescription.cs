@@ -13,7 +13,7 @@ public static class CellDescription
     [
         GameType.Chess, GameType.Draughts, GameType.Breakthrough, GameType.Hnefatafl,
         GameType.Gomoku, GameType.Othello, GameType.Hex, GameType.TakeTheBrain, GameType.Xiangqi, GameType.Janggi,
-        GameType.FoxAndGeese,
+        GameType.FoxAndGeese, GameType.BaghChal,
     ];
 
     /// <summary>The colour or name a side's pieces go by in <paramref name="game"/>, or null to use "X"/"O".</summary>
@@ -31,6 +31,8 @@ public static class CellDescription
         (GameType.Janggi, Player.O) => "Han",
         (GameType.FoxAndGeese, Player.X) => "Geese",
         (GameType.FoxAndGeese, Player.O) => "Fox",
+        (GameType.BaghChal, Player.X) => "Goats",
+        (GameType.BaghChal, Player.O) => "Tigers",
         _ => null,
     };
 
@@ -171,12 +173,13 @@ public static class CellDescription
             PieceType.Pawn when game is GameType.Draughts => "man",
             PieceType.Pawn when game is GameType.Backgammon => "checker",
             _ when PalaceChess.IsPalaceGame(game) => PalaceChess.PieceName(game, piece),
-            _ when game is GameType.FoxAndGeese => null,
+            _ when game is GameType.FoxAndGeese or GameType.BaghChal => null,
             PieceType.BlackPeg => "black peg",
             PieceType.WhitePeg => "white peg",
             _ => piece.ToString().ToLowerInvariant(),
         };
         if (game is GameType.FoxAndGeese) return owner == Player.O ? "the fox" : "a goose";
+        if (game is GameType.BaghChal) return owner == Player.O ? "a tiger" : "a goat";
         var label = what is null ? $"marked {side}" : $"{side} {what}";
         return count > 1 ? $"{label} ×{count}" : label;
     }
@@ -228,6 +231,15 @@ public static class CellDescription
                 return index == FoxAndGeeseRules.ChainCell && count > 0 ? "The fox must keep jumping"
                     : index == FoxAndGeeseRules.QuietCell && count > 0 ? (count == 1 ? "1 move without a capture or a goose moving up" : $"{count} moves without a capture or a goose moving up")
                     : "Not a point";
+            case GameType.BaghChal when size == BaghChalRules.BoardDimension && !BaghChalRules.Grid.IsPoint(index):
+                return index switch
+                {
+                    BaghChalRules.PlacedCell => count >= BaghChalRules.GoatCount ? "All 20 goats placed" : $"Goats still to place: {BaghChalRules.GoatCount - count}",
+                    BaghChalRules.TakenCell => count == 0 ? "No goats taken" : count == 1 ? "1 goat taken" : $"{count} goats taken",
+                    BaghChalRules.QuietCell when count > 0 => count == 1 ? "1 move without a capture" : $"{count} moves without a capture",
+                    BaghChalRules.TurnCell => count == 1 ? "Tigers to move" : "Goats to move",
+                    _ => "Not a point",
+                };
             case GameType.CodeBreaker when piece == PieceType.Hit:
                 if (index == CodeBreakerRules.LockCell) return "Secret code locked";
                 if (index % CodeBreakerRules.RowSize == CodeBreakerRules.SubmittedMarkerColumn && index < CodeBreakerRules.SecretCodeStart)

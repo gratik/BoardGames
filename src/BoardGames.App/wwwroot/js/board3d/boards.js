@@ -37,6 +37,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Senet': return buildSenet(B, scene, mats, state);
         case 'Goose': return buildGoose(B, scene, mats, state);
         case 'FoxAndGeese': return buildFoxBoard(B, scene, mats, state);
+        case 'BaghChal': return buildBaghChal(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -2176,4 +2177,89 @@ function buildFoxBoard(B, scene, mats, state) {
         cells.set(p, { pos, pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012 };
+}
+
+// ── Bagh Chal: an engraved brass board on a carved wooden stand ──────
+
+/**
+ * The alquerque pattern, as AlquerqueGrid: n×n points joined along rows and columns, and diagonally
+ * through points whose row + column (counted from the board's own first row) is even.
+ */
+export function alquerque(size, stride, firstRow) {
+    const points = [], lines = [];
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) points.push((r + firstRow) * stride + c);
+    const at = (r, c) => (r + firstRow) * stride + c;
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+        const dirs = [[0, 1], [1, 0]];
+        if ((r + c) % 2 === 0) dirs.push([1, 1], [1, -1]);
+        for (const [dr, dc] of dirs) {
+            const rr = r + dr, cc = c + dc;
+            if (rr < size && cc >= 0 && cc < size) lines.push([at(r, c), at(rr, cc)]);
+        }
+    }
+    return { points, lines };
+}
+
+/** Bagh Chal's 5×5 board in a 6-wide grid whose top row keeps count; same as BaghChalRules. */
+export const BAGH = { ...alquerque(5, 6, 1), xz: p => [(p % 6) - 2, 3 - Math.floor(p / 6)], placed: 0, taken: 1, goats: 20 };
+
+function buildBaghChal(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 5.6, res = 150;
+    const stand = B.MeshBuilder.CreateBox('bagh-stand', { width: W + 0.5, height: 0.36, depth: W + 0.5 }, scene);
+    stand.position.y = -0.2;
+    stand.material = mats.wood('bagh-stand', '#5b2e17', '#2c1409', 401, 0.45);
+    stand.receiveShadows = true; stand.isPickable = false; stand.parent = root;
+
+    const top = B.MeshBuilder.CreateGround('bagh-top', { width: W, height: W }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('bagh-top', W * res, W * res, (ctx, w) => {
+        const g = ctx.createRadialGradient(w * 0.4, w * 0.35, w * 0.05, w / 2, w / 2, w * 0.75);
+        g.addColorStop(0, '#f1d27a'); g.addColorStop(0.6, '#c99a3c'); g.addColorStop(1, '#8a6420');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, w);
+        // Hammered brass: faint dimples.
+        for (let i = 0; i < 900; i++) {
+            const x = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * w, y = (Math.sin(i * 78.233) * 12345.6789 % 1 + 1) % 1 * w;
+            ctx.fillStyle = i % 2 ? 'rgba(255,240,190,0.08)' : 'rgba(90,60,10,0.07)';
+            ctx.beginPath(); ctx.arc(x, y, 6 + (i % 7), 0, Math.PI * 2); ctx.fill();
+        }
+        const at = v => (v + W / 2) * res;
+        // A border of engraved petals.
+        ctx.strokeStyle = 'rgba(70, 40, 5, 0.75)'; ctx.lineWidth = res * 0.03;
+        ctx.strokeRect(at(-2.6), at(-2.6), 5.2 * res, 5.2 * res);
+        for (let k = 0; k < 40; k++) {
+            const t = (k + 0.5) / 10, side = Math.floor(k / 10), u = -2.5 + (t % 1) * 5;
+            const [x, y] = [[u, -2.48], [2.48, u], [-u, 2.48], [-2.48, -u]][side];
+            ctx.beginPath(); ctx.ellipse(at(x), at(y), res * 0.07, res * 0.03, side % 2 ? Math.PI / 2 : 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(55, 30, 5, 0.95)'; ctx.lineWidth = res * 0.06; ctx.lineCap = 'round';
+        for (const [a, b] of BAGH.lines) {
+            const [ax, az] = BAGH.xz(a), [bx, bz] = BAGH.xz(b);
+            ctx.beginPath(); ctx.moveTo(at(ax), at(-az)); ctx.lineTo(at(bx), at(-bz)); ctx.stroke();
+        }
+        for (const p of BAGH.points) {
+            const [x, z] = BAGH.xz(p);
+            ctx.fillStyle = '#5a3608'; ctx.beginPath(); ctx.arc(at(x), at(-z), res * 0.12, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#e8c35e'; ctx.beginPath(); ctx.arc(at(x), at(-z), res * 0.06, 0, Math.PI * 2); ctx.fill();
+        }
+    }, { gloss: 0.7 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (const p of BAGH.points) {
+        const [x, z] = BAGH.xz(p);
+        const pos = new B.Vector3(x, 0, z);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: 0.9, height: 0.1, depth: 0.9 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    }
+    // Goats waiting to be placed stand on the table to the left; taken goats to the right.
+    const hand = { goats: new B.Vector3(-W / 2 - 1.1, -0.38, 0), taken: new B.Vector3(W / 2 + 1.1, -0.38, 0) };
+    for (const at of [hand.goats, hand.taken]) {
+        const extent = B.MeshBuilder.CreateBox('hand-extent', { width: 1.6, height: 0.3, depth: 5 }, scene);
+        extent.position.copyFrom(at);
+        extent.isVisible = false; extent.isPickable = false; extent.parent = root;
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012, hand };
 }

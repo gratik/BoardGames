@@ -84,6 +84,7 @@ export class PieceFactory {
             case 'Mancala': return this.seeds(variant);
             case 'NineMensMorris': return this.morrisMan(owner);
             case 'Hnefatafl': return this.taflPiece(piece, owner);
+            case 'BaghChal': return piece === 'King' ? this.tiger(owner) : this.goat(owner);
             case 'FoxAndGeese': return piece === 'King' ? this.fox(owner) : this.goose(owner);
             case 'Xiangqi': case 'Janggi': return this.palacePiece(game, piece, owner);
             case 'ChineseCheckers': return this.marble(owner);
@@ -1088,6 +1089,84 @@ export class PieceFactory {
         tail.material = red; tail.parent = root;
         const tip = B.MeshBuilder.CreateSphere('fox-tail-tip', { diameter: 0.1, segments: 8 }, this.scene);
         tip.position.copyFrom(path[path.length - 1]); tip.material = cream; tip.parent = root;
+        return root;
+    }
+
+    // Bagh Chal ----------------------------------------------------------------
+
+    /** A striped tiger crouched to spring, facing down the board (−z), on a base in its side's colour. */
+    tiger(owner) {
+        const B = this.B;
+        const root = this.root(`tiger-${owner}`);
+        this.huntBase(owner, root);
+        const fur = this.mats.canvas('tiger-fur', 256, 256, (ctx, w) => {
+            ctx.fillStyle = '#e07a1f'; ctx.fillRect(0, 0, w, w);
+            ctx.fillStyle = '#1d120a';
+            for (let k = 0; k < 9; k++) {
+                const x = k * w / 9 + 6;
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.quadraticCurveTo(x + 14, w * 0.25, x + 3, w * 0.5); ctx.quadraticCurveTo(x + 12, w * 0.7, x + 2, w);
+                ctx.lineTo(x + 9, w); ctx.quadraticCurveTo(x + 18, w * 0.7, x + 9, w * 0.5); ctx.quadraticCurveTo(x + 20, w * 0.25, x + 8, 0); ctx.fill();
+            }
+        }, { gloss: 0.35 });
+        const cream = this.mats.plastic('#f5ead8', { gloss: 0.4 });
+        const dark = this.mats.plastic('#1d120a', { gloss: 0.6 });
+        const body = B.MeshBuilder.CreateSphere('tiger-body', { diameter: 0.5, segments: 16 }, this.scene);
+        body.scaling.set(0.72, 0.6, 1.2); body.position.set(0, 0.23, 0.06);
+        body.material = fur; body.parent = root;
+        const head = B.MeshBuilder.CreateSphere('tiger-head', { diameter: 0.3, segments: 16 }, this.scene);
+        head.scaling.set(1.05, 0.9, 0.95); head.position.set(0, 0.36, -0.27);
+        head.material = fur; head.parent = root;
+        const muzzle = B.MeshBuilder.CreateSphere('tiger-muzzle', { diameter: 0.15, segments: 12 }, this.scene);
+        muzzle.scaling.set(1.2, 0.75, 0.8); muzzle.position.set(0, 0.31, -0.39);
+        muzzle.material = cream; muzzle.parent = root;
+        const nose = B.MeshBuilder.CreateSphere('tiger-nose', { diameter: 0.045, segments: 8 }, this.scene);
+        nose.position.set(0, 0.34, -0.45); nose.material = dark; nose.parent = root;
+        for (const side of [-1, 1]) {
+            const ear = B.MeshBuilder.CreateSphere('tiger-ear', { diameter: 0.09, segments: 8 }, this.scene);
+            ear.scaling.set(1, 1, 0.5); ear.position.set(side * 0.1, 0.49, -0.24);
+            ear.material = dark; ear.parent = root;
+            const eye = B.MeshBuilder.CreateSphere('tiger-eye', { diameter: 0.035, segments: 6 }, this.scene);
+            eye.position.set(side * 0.065, 0.4, -0.39); eye.material = this.mats.plastic('#e8d44a', { gloss: 1 }); eye.parent = root;
+            for (const z of [-0.12, 0.28]) {
+                const leg = B.MeshBuilder.CreateCylinder('tiger-leg', { diameter: 0.09, height: 0.16, tessellation: 10 }, this.scene);
+                leg.position.set(side * 0.13, 0.1, z); leg.material = fur; leg.parent = root;
+            }
+        }
+        const path = [0, 1, 2, 3, 4, 5, 6].map(k => new B.Vector3(Math.sin(k * 0.5) * 0.08, 0.22 + k * 0.035, 0.36 + k * 0.035));
+        const tail = B.MeshBuilder.CreateTube('tiger-tail', { path, radius: 0.03, tessellation: 8, cap: B.Mesh.CAP_ALL }, this.scene);
+        tail.material = fur; tail.parent = root;
+        return root;
+    }
+
+    /** A white goat with small curved horns and a beard, facing up the board (+z). */
+    goat(owner) {
+        const B = this.B;
+        const root = this.root(`goat-${owner}`);
+        this.huntBase(owner, root);
+        const coat = this.mats.plastic('#f2eee6', { gloss: 0.35 });
+        const horn = this.mats.plastic('#8a7458', { gloss: 0.5 });
+        const dark = this.mats.plastic('#2a2018', { gloss: 0.6 });
+        const body = B.MeshBuilder.CreateSphere('goat-body', { diameter: 0.42, segments: 14 }, this.scene);
+        body.scaling.set(0.75, 0.68, 1.15); body.position.set(0, 0.3, -0.04);
+        body.material = coat; body.parent = root;
+        for (const sx of [-1, 1]) for (const z of [-0.16, 0.1]) {
+            const leg = B.MeshBuilder.CreateCylinder('goat-leg', { diameter: 0.06, height: 0.2, tessellation: 8 }, this.scene);
+            leg.position.set(sx * 0.09, 0.12, z); leg.material = coat; leg.parent = root;
+        }
+        const head = B.MeshBuilder.CreateSphere('goat-head', { diameter: 0.18, segments: 12 }, this.scene);
+        head.scaling.set(0.85, 0.9, 1.2); head.position.set(0, 0.47, 0.2);
+        head.material = coat; head.parent = root;
+        const beard = B.MeshBuilder.CreateCylinder('goat-beard', { diameterTop: 0.05, diameterBottom: 0, height: 0.09, tessellation: 8 }, this.scene);
+        beard.position.set(0, 0.37, 0.27); beard.material = coat; beard.parent = root;
+        for (const side of [-1, 1]) {
+            const path = [0, 1, 2, 3, 4].map(k => new B.Vector3(side * (0.04 + k * 0.012), 0.53 + k * 0.03 - k * k * 0.004, 0.17 - k * 0.03));
+            const h = B.MeshBuilder.CreateTube('goat-horn', { path, radiusFunction: (i) => 0.022 * (1 - i / 5), tessellation: 8, cap: B.Mesh.CAP_START }, this.scene);
+            h.material = horn; h.parent = root;
+            const ear = B.MeshBuilder.CreateSphere('goat-ear', { diameter: 0.07, segments: 6 }, this.scene);
+            ear.scaling.set(1.4, 0.4, 0.7); ear.position.set(side * 0.1, 0.48, 0.17); ear.material = coat; ear.parent = root;
+            const eye = B.MeshBuilder.CreateSphere('goat-eye', { diameter: 0.025, segments: 6 }, this.scene);
+            eye.position.set(side * 0.055, 0.5, 0.28); eye.material = dark; eye.parent = root;
+        }
         return root;
     }
 

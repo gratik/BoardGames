@@ -172,6 +172,26 @@ export const markerMethods = {
             for (const i of state.clickable) if (has(i) && !this.pieces.has(i)) this.dot(i, COLOURS.valid, 0.2, 0.5);
         }
 
+        // Bagh Chal: goats still to place wait beside the board, taken goats on the other side; dots show where a goat can go.
+        if (game === 'BaghChal' && this.board.hand) {
+            const placed = state.counts?.[0] ?? 0, taken = state.counts?.[1] ?? 0;
+            const piles = [[20 - placed, this.board.hand.goats], [taken, this.board.hand.taken]];
+            for (const [n, at] of piles) {
+                for (let k = 0; k < n; k++) {
+                    const goat = this.factory.create(game, 'Pawn', 1, '');
+                    if (!goat) continue;
+                    goat.position.copyFrom(at);
+                    goat.position.x += (k % 2) * 0.62 - 0.31;
+                    goat.position.z += (Math.floor(k / 2) - 4.5) * 0.48;
+                    goat.scaling.setAll(0.8);
+                    goat.getChildMeshes().forEach(m => { m.isPickable = false; });
+                    goat.parent = this.markerRoot;
+                    this.markers.push({ mesh: goat, pulse: false });
+                }
+            }
+            for (const i of state.clickable) if (has(i) && !this.pieces.has(i)) this.dot(i, COLOURS.valid, 0.2, 0.5);
+        }
+
         // Game of Goose: no choices, so ring the square of the token about to roll (clicking it rolls).
         if (game === 'Goose') {
             for (const i of state.clickable) if (has(i) && i !== 72) this.ring(i, COLOURS.submit, 0.9, 0.05, true, 0.8);

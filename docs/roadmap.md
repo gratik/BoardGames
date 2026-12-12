@@ -122,7 +122,7 @@ From the list of ancient, race, mancala, hunting and abstract games. Already her
 | 8 | ~~**Senet**~~ ✅ done | Race game on a 3×10 board that snakes, throwing sticks, swapping places with a lone enemy, guarded pairs, the House of Water. Reconstructed rules (Kendall / Bell); say so in the help. |
 | 9 | ~~**Game of Goose**~~ ✅ done | No choices, like Snakes and Ladders: 63-square spiral, geese double your throw, the bridge, inn, well, maze, prison and death squares. Reuses the automatic track game, 2–6 players. |
 | 10 | ~~**Fox and Geese**~~ ✅ done | First hunting game: one fox against 13 (or 17) geese on the cross-shaped board. Asymmetric sides, like Hnefatafl; the fox jumps to capture, the geese try to trap it. |
-| 11 | **Bagh Chal** | 4 tigers and 20 goats on the 5×5 grid with diagonals. Goats are placed, then moved (Nine Men's Morris' two phases); tigers jump to capture. Builds the alquerque grid the next games share. |
+| 11 | ~~**Bagh Chal**~~ ✅ done | 4 tigers and 20 goats on the 5×5 grid with diagonals. Goats are placed, then moved (Nine Men's Morris' two phases); tigers jump to capture. Builds the alquerque grid the next games share. |
 | 12 | **Aadu Puli Aattam** | 3 tigers and 15 goats on the triangular board. Same engine as Bagh Chal; new board shape only. |
 | 13 | **Hare and Hounds** | Tiny 11-point board, 3 hounds against 1 hare; hounds can't move backwards, the hare wins by getting past them or stalling. Small enough for a perfect computer player. |
 | 14 | **Alquerque** | 12 pieces each on the alquerque grid; the ancestor of draughts (compulsory jumps, chained captures). Reuses the Bagh Chal board and Draughts' capture chains. |

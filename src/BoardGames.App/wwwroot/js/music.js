@@ -109,6 +109,10 @@ window.bgMusic = (function () {
         hunt: { title: 'Over the Frozen Field', bpm: 104, steps: 12, key: 57, scale: DORIAN, prog: [i, i, VII, i, VI, VII, i, i],
             lead: 'horn', bass: 'drone', chords: 'arp', chordPat: 'x..x..x..x..', bassPat: 'x.....x.....',
             melody: 'x.xx..x.x.x.', density: 0.6, drums: { frame: 'x..x..x..x..' } },
+        // A bamboo flute over a drone and a madal-like drum, in a pentatonic mode.
+        himalaya: { title: 'Above the Terraces', bpm: 92, steps: 16, key: 62, scale: PENTA, prog: [[0, 7, 12], [0, 7, 12], [-3, 4, 9], [0, 7, 12]],
+            lead: 'whistle', bass: 'drone', chords: 'pad', chordPat: 'x...............', bassPat: 'x.......x.......',
+            melody: 'x..x.x..xx.x..x.', density: 0.6, drums: { doum: 'x.....x...x.....', frame: '..x.x...x.x...x.' } },
         nordic: { title: 'Shield Wall', bpm: 72, steps: 16, key: 45, scale: MINOR, prog: [i, VI, VII, i],
             lead: 'horn', bass: 'drone', chords: 'pad', chordPat: 'x...............', bassPat: 'x...............',
             melody: 'x.......x...x...', density: 0.6, drums: { frame: 'x.......x..x....' } },
@@ -130,7 +134,7 @@ window.bgMusic = (function () {
     const STYLE_FOR = {
         TicTacToe: 'chiptune', Chess: 'baroque', Draughts: 'parlour', TakeTheBrain: 'funk70s', ConnectFour: 'toybox',
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
-        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt',
+        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
         RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Goose: 'polder',
     };

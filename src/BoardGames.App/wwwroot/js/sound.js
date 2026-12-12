@@ -190,6 +190,13 @@ window.tttSound = (function () {
             voice: 'horn', tune: 'modal', root: 57, beat: 0.18,
             land: thunk(400, 95), capture: () => { tone(70, 0.4, { gain: 0.35, toFreq: 45 }); noise(0.2, { filter: 'lowpass', freq: 500, gain: 0.3 }); },
         },
+        BaghChal: {
+            voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
+            // Pieces of cast brass on a brass board.
+            land: () => { noise(0.03, { freq: 3600, q: 7, gain: 0.32 }); tone(1250, 0.25, { gain: 0.05 }); tone(1870, 0.18, { gain: 0.025 }); },
+            // The tiger pounces: a low growl.
+            capture: () => { noise(0.45, { filter: 'lowpass', freq: 380, gain: 0.35 }); tone(95, 0.4, { type: 'sawtooth', gain: 0.07, lowpass: 400, toFreq: 70 }); },
+        },
         FoxAndGeese: {
             voice: 'whistle', tune: 'modal', root: 62, beat: 0.13,
             land: thunk(900, 180),

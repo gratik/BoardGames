@@ -144,6 +144,9 @@ public static class GameCatalog
             FirstSide: "Geese (move first)", SecondSide: "Fox",
             Icon: "🦊", Tagline: "A hunt on the cross-shaped board: one fox jumps to take geese, the flock tries to trap it", ShowsCaptures: true,
             Variants: FoxAndGeeseRules.Variants.Select(v => new GameVariant(v, FoxAndGeeseRules.Size)).ToList()),
+        new(GameType.BaghChal, "Bagh Chal", typeof(BaghChalRules), BaghChalRules.BoardDimension,
+            FirstSide: "Goats (move first)", SecondSide: "Tigers",
+            Icon: "🐅", Tagline: "Nepal's tigers and goats: 20 goats try to pen in 4 tigers before they take 5"),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);

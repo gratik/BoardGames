@@ -190,6 +190,13 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
 - Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
+### Bagh Chal (`BaghChalRules`)
+
+- `AlquerqueGrid` is the shared 5×5-with-diagonals geometry (points, lines, steps and jumps). It takes a `firstRow`: Bagh Chal's board sits in rows 1–5 of a 6×6 grid so that the default notation reads the points a1–e5; row 0 keeps `PlacedCell`, `TakenCell`, `QuietCell` and `TurnCell`, and column 5 is hidden (`BoardShape`)
+- Goats are X and move first; placing is a move from -1 (like Nine Men's Morris), the only goat move until all 20 are placed. Tigers are O (`PieceType.King`). One capture a turn
+- The computer searches 1, 2 or 4 moves (Easy, Medium, Hard). Keep the depths even: at 3, the goats' search ended on their own move, never saw the tiger's reply, and Medium goats lost every game
+- Taken goats aren't counted from the board (they were never on it at the start), so the game doesn't use the capture trays; the 3D markers draw the hand and taken piles from the count cells
+
 ### Fox and Geese (`FoxAndGeeseRules`)
 
 - A 7×7 grid without its 2×2 corners holds the 33 points; three corner cells keep turn state: `ChainCell` (fox's point + 1 while it must keep jumping; the geese then have no moves, so the engine leaves the turn with the fox), `QuietCell` (moves without a capture or a goose moving up, for the 50-move draw) and `TurnCell` (1 while the fox is to move, so "trapped" and "geese can't move" are only judged for the side to move)
