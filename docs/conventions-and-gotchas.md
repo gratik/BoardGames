@@ -190,6 +190,11 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
 - Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
+### Tiger hunt games (`TigersAndGoatsRules`: Bagh Chal, Aadu Puli Aattam)
+
+- The rules, computer player and prompts live in `TigersAndGoatsRules`; each game gives its grid size, its board as a `HuntBoard`, the tigers' starting points, the number of goats and how many the tigers need. `HuntBoard.FromLines` builds a board from its lines listed point by point (a step is to the next point on a line, a jump to the one after); `HuntBoard.From(AlquerqueGrid)` builds the alquerque board
+- Aadu Puli Aattam's 23 points sit in a 6×6 grid under the counting row: the apex is cell 8, rows 2–4 the three long lines (columns 0–5) and row 5 the base (columns 1–4). The tigers' target (5 or all 15) is `Board.Variant`
+
 ### Bagh Chal (`BaghChalRules`)
 
 - `AlquerqueGrid` is the shared 5×5-with-diagonals geometry (points, lines, steps and jumps). It takes a `firstRow`: Bagh Chal's board sits in rows 1–5 of a 6×6 grid so that the default notation reads the points a1–e5; row 0 keeps `PlacedCell`, `TakenCell`, `QuietCell` and `TurnCell`, and column 5 is hidden (`BoardShape`)

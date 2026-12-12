@@ -190,6 +190,12 @@ window.tttSound = (function () {
             voice: 'horn', tune: 'modal', root: 57, beat: 0.18,
             land: thunk(400, 95), capture: () => { tone(70, 0.4, { gain: 0.35, toFreq: 45 }); noise(0.2, { filter: 'lowpass', freq: 500, gain: 0.3 }); },
         },
+        AaduPuli: {
+            voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.12,
+            // Stone or shell counters on a granite floor.
+            land: () => { noise(0.04, { freq: 3200, q: 5, gain: 0.4 }); tone(1700, 0.04, { gain: 0.05 }); },
+            capture: () => { noise(0.45, { filter: 'lowpass', freq: 380, gain: 0.35 }); tone(95, 0.4, { type: 'sawtooth', gain: 0.07, lowpass: 400, toFreq: 70 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

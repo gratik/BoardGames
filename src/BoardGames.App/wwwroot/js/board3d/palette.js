@@ -1,13 +1,13 @@
 // Which games get which marker styles, and the marker colour palettes (COLOURS holds the active one).
 
-export const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris', 'Hnefatafl', 'ChineseCheckers', 'Xiangqi', 'Janggi', 'FoxAndGeese', 'BaghChal']);
+export const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris', 'Hnefatafl', 'ChineseCheckers', 'Xiangqi', 'Janggi', 'FoxAndGeese', 'BaghChal', 'AaduPuli']);
 export const STONE_GAMES = new Set(['Go', 'Gomoku']);
 export const LINE_GAMES = new Set(['TicTacToe', 'ConnectFour', 'Gomoku']);
 /** Games whose captured pieces are set out in trays beside the board. */
 export const CAPTURE_GAMES = new Set(['Draughts', 'TakeTheBrain', 'Chess', 'Breakthrough', 'Hnefatafl', 'Xiangqi', 'Janggi', 'FoxAndGeese']);
 /** Last move: a tinted square under the piece on chequered boards, a ring around it elsewhere. */
 export const LAST_MOVE_TILES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'Hnefatafl', 'Othello', 'TicTacToe']);
-export const LAST_MOVE_RINGS = new Set(['Gomoku', 'Go', 'Hex', 'NineMensMorris', 'ChineseCheckers', 'ConnectFour', 'Xiangqi', 'Janggi', 'Ur', 'Senet', 'FoxAndGeese', 'BaghChal']);
+export const LAST_MOVE_RINGS = new Set(['Gomoku', 'Go', 'Hex', 'NineMensMorris', 'ChineseCheckers', 'ConnectFour', 'Xiangqi', 'Janggi', 'Ur', 'Senet', 'FoxAndGeese', 'BaghChal', 'AaduPuli']);
 export const GHOST_GAMES = new Set(['TicTacToe', 'Gomoku', 'ConnectFour', 'Othello', 'Hex', 'DotsAndBoxes', 'Go']);
 
 // Marker colours for each palette (graphics setting); COLOURS holds the active one.

@@ -110,6 +110,10 @@ window.bgMusic = (function () {
             lead: 'horn', bass: 'drone', chords: 'arp', chordPat: 'x..x..x..x..', bassPat: 'x.....x.....',
             melody: 'x.xx..x.x.x.', density: 0.6, drums: { frame: 'x..x..x..x..' } },
         // A bamboo flute over a drone and a madal-like drum, in a pentatonic mode.
+        // A veena-like pluck over a tanpura drone and mridangam-ish strokes, in a bright raga mode.
+        veena: { title: 'Temple Courtyard at Noon', bpm: 96, steps: 16, key: 50, scale: YAMAN, prog: [[0, 7, 12], [0, 7, 12], [0, 5, 12], [0, 7, 12]],
+            lead: 'koto', bass: 'drone', chords: 'arp', chordPat: 'x.......x.......', bassPat: 'x...............',
+            melody: 'x.xx.x..x.x.xx..', density: 0.65, drums: { doum: 'x..x....x..x....', tek: '..x...x...x...x.' } },
         himalaya: { title: 'Above the Terraces', bpm: 92, steps: 16, key: 62, scale: PENTA, prog: [[0, 7, 12], [0, 7, 12], [-3, 4, 9], [0, 7, 12]],
             lead: 'whistle', bass: 'drone', chords: 'pad', chordPat: 'x...............', bassPat: 'x.......x.......',
             melody: 'x..x.x..xx.x..x.', density: 0.6, drums: { doum: 'x.....x...x.....', frame: '..x.x...x.x...x.' } },
@@ -134,7 +138,7 @@ window.bgMusic = (function () {
     const STYLE_FOR = {
         TicTacToe: 'chiptune', Chess: 'baroque', Draughts: 'parlour', TakeTheBrain: 'funk70s', ConnectFour: 'toybox',
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
-        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya',
+        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
         RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Goose: 'polder',
     };

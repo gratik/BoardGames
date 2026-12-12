@@ -32,5 +32,6 @@ public enum GameType
     Senet,
     Goose,
     FoxAndGeese,
-    BaghChal
+    BaghChal,
+    AaduPuli
 }

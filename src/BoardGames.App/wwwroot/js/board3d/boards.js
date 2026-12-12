@@ -38,6 +38,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Goose': return buildGoose(B, scene, mats, state);
         case 'FoxAndGeese': return buildFoxBoard(B, scene, mats, state);
         case 'BaghChal': return buildBaghChal(B, scene, mats, state);
+        case 'AaduPuli': return buildAaduPuli(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -2262,4 +2263,79 @@ function buildBaghChal(B, scene, mats, state) {
         extent.isVisible = false; extent.isPickable = false; extent.parent = root;
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012, hand };
+}
+
+// ── Aadu Puli Aattam: the triangle board, cut into a granite slab ────
+
+/**
+ * Same layout as AaduPuliRules (a 6×6 grid; the top row keeps count): the apex is cell 8, rows 2–4
+ * hold six points each (the fan lines at columns 1–4, the rectangle's sides at 0 and 5), row 5 the
+ * base's four. World positions follow the printed board: the fan lines spread out from the apex.
+ */
+export const AADU = (() => {
+    const at = (r, c) => r * 6 + c, apex = 8;
+    const lines = [
+        ...[1, 2, 3, 4].map(k => [apex, at(2, k), at(3, k), at(4, k), at(5, k)]),
+        ...[2, 3, 4].map(r => [0, 1, 2, 3, 4, 5].map(c => at(r, c))),
+        [1, 2, 3, 4].map(c => at(5, c)),
+        [at(2, 0), at(3, 0), at(4, 0)], [at(2, 5), at(3, 5), at(4, 5)],
+    ];
+    const points = [...new Set(lines.flat())];
+    const rowZ = { 1: 3.3, 2: 1.4, 3: 0.2, 4: -1.0, 5: -2.8 };
+    const slope = { 1: -0.62, 2: -0.2, 3: 0.2, 4: 0.62 };
+    const xz = p => {
+        const r = Math.floor(p / 6), c = p % 6;
+        if (p === apex) return [0, rowZ[1]];
+        const z = rowZ[r];
+        if (c === 0 || c === 5) return [c === 0 ? -3.7 : 3.7, z];
+        return [slope[c] * (rowZ[1] - z), z];
+    };
+    return { lines, points, xz, apex, goats: 15 };
+})();
+
+function buildAaduPuli(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 9.2, D = 7.6, res = 120;
+    const slab = B.MeshBuilder.CreateBox('aadu-slab', { width: W + 0.3, height: 0.4, depth: D + 0.3 }, scene);
+    slab.position.set(0, -0.2, 0.25);
+    slab.material = mats.canvas('aadu-granite-side', 256, 256, (ctx, w) => drawNoise(ctx, w, '#7d7670', '#3e3a36', 71, 6000, 0.5), { gloss: 0.3 });
+    slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+    const top = B.MeshBuilder.CreateGround('aadu-top', { width: W, height: D }, scene);
+    top.position.set(0, 0.001, 0.25);
+    top.material = mats.canvas('aadu-top', W * res, D * res, (ctx, w, h) => {
+        drawNoise(ctx, Math.max(w, h), '#9a928a', '#5c5650', 73, 26000, 0.45);
+        const px = x => (x + W / 2) * res, pz = z => (D / 2 - (z - 0.25)) * res;
+        // Carved grooves: a dark cut with a pale worn lip.
+        for (const [width, colour] of [[res * 0.11, 'rgba(225, 218, 205, 0.55)'], [res * 0.07, 'rgba(40, 34, 30, 0.95)']]) {
+            ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            for (const line of AADU.lines) {
+                ctx.beginPath();
+                line.forEach((p, k) => { const [x, z] = AADU.xz(p); k ? ctx.lineTo(px(x), pz(z)) : ctx.moveTo(px(x), pz(z)); });
+                ctx.stroke();
+            }
+        }
+        for (const p of AADU.points) {
+            const [x, z] = AADU.xz(p);
+            ctx.fillStyle = 'rgba(30, 26, 22, 0.95)'; ctx.beginPath(); ctx.arc(px(x), pz(z), res * 0.15, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(225, 218, 205, 0.5)'; ctx.beginPath(); ctx.arc(px(x) - 2, pz(z) - 2, res * 0.07, 0, Math.PI * 2); ctx.fill();
+        }
+    }, { gloss: 0.25 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (const p of AADU.points) {
+        const [x, z] = AADU.xz(p);
+        const pos = new B.Vector3(x, 0, z);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: 0.9, height: 0.1, depth: 0.9 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    }
+    const hand = { goats: new B.Vector3(-W / 2 - 1.1, -0.42, 0.25), taken: new B.Vector3(W / 2 + 1.1, -0.42, 0.25) };
+    for (const at of [hand.goats, hand.taken]) {
+        const extent = B.MeshBuilder.CreateBox('hand-extent', { width: 1.6, height: 0.3, depth: 4 }, scene);
+        extent.position.copyFrom(at);
+        extent.isVisible = false; extent.isPickable = false; extent.parent = root;
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.82 }, markerLift: 0.012, hand };
 }

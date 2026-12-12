@@ -173,9 +173,9 @@ export const markerMethods = {
         }
 
         // Bagh Chal: goats still to place wait beside the board, taken goats on the other side; dots show where a goat can go.
-        if (game === 'BaghChal' && this.board.hand) {
+        if ((game === 'BaghChal' || game === 'AaduPuli') && this.board.hand) {
             const placed = state.counts?.[0] ?? 0, taken = state.counts?.[1] ?? 0;
-            const piles = [[20 - placed, this.board.hand.goats], [taken, this.board.hand.taken]];
+            const piles = [[(game === 'BaghChal' ? 20 : 15) - placed, this.board.hand.goats], [taken, this.board.hand.taken]];
             for (const [n, at] of piles) {
                 for (let k = 0; k < n; k++) {
                     const goat = this.factory.create(game, 'Pawn', 1, '');

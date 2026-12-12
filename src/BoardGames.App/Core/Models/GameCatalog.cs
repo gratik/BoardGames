@@ -147,6 +147,10 @@ public static class GameCatalog
         new(GameType.BaghChal, "Bagh Chal", typeof(BaghChalRules), BaghChalRules.BoardDimension,
             FirstSide: "Goats (move first)", SecondSide: "Tigers",
             Icon: "🐅", Tagline: "Nepal's tigers and goats: 20 goats try to pen in 4 tigers before they take 5"),
+        new(GameType.AaduPuli, "Aadu Puli Aattam", typeof(AaduPuliRules), AaduPuliRules.BoardDimension,
+            FirstSide: "Goats (move first)", SecondSide: "Tigers",
+            Icon: "🐐", Tagline: "South India's goats and tigers: 15 goats against 3 tigers on the triangle board",
+            Variants: AaduPuliRules.Variants.Select(v => new GameVariant(v, AaduPuliRules.BoardDimension)).ToList()),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);

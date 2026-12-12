@@ -164,6 +164,14 @@ public static class TutorialCatalog
             Play("Your turn again: roll, then move."),
             Say("When all your checkers are home, bear them off. The first to bear off all fifteen wins. " + Finish),
         ]),
+        new(GameType.AaduPuli,
+        [
+            Say("You are the goats: 15 of them against 3 tigers, which start at the top of the triangle. Pieces move along the lines, one step at a time."),
+            Play("First, place your goats one at a time on any empty point. The base of the triangle is a safe start."),
+            Say("A tiger takes a goat by jumping over it to the empty point beyond. Keep a goat behind every goat that faces a tiger."),
+            Play("Place another goat."),
+            Say("Once all 15 are down, goats move a step at a time. Block every tiger so none can move and you win. " + Finish),
+        ]),
         new(GameType.BaghChal,
         [
             Say("You are the goats: 20 of them against 4 tigers, which start on the corners. Pieces move along the lines, one step at a time."),

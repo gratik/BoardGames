@@ -976,6 +976,48 @@ function paintHimalaya(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#7a9a52'], [1, '#4c6a32']]);
 }
 
+/** Aadu Puli Aattam: a South Indian temple courtyard: a tiered gopuram tower, a pillared hall and coconut palms. */
+function paintGopuram(ctx) {
+    const r = rng(23);
+    vgrad(ctx, 0, HORIZON, [[0, '#4f9be0'], [0.7, '#b8dcf5'], [1, '#f4ead8']]);
+    // Coconut palms behind the wall.
+    for (const [x, s] of [[150, 1.1], [420, 0.9], [1500, 1], [1760, 1.2], [1980, 0.85]]) {
+        ctx.strokeStyle = '#6b5236'; ctx.lineWidth = 10 * s;
+        ctx.beginPath(); ctx.moveTo(x, HORIZON - 40); ctx.quadraticCurveTo(x + 30 * s, HORIZON - 200 * s, x + 10 * s, HORIZON - 330 * s); ctx.stroke();
+        for (let k = 0; k < 7; k++) {
+            const a = -Math.PI + k * Math.PI / 6;
+            ctx.strokeStyle = '#2f7a35'; ctx.lineWidth = 9 * s;
+            ctx.beginPath(); ctx.moveTo(x + 10 * s, HORIZON - 330 * s);
+            ctx.quadraticCurveTo(x + 10 * s + Math.cos(a) * 70 * s, HORIZON - 360 * s + Math.sin(a) * 30 * s, x + 10 * s + Math.cos(a) * 120 * s, HORIZON - 300 * s + Math.abs(Math.cos(a)) * 40 * s);
+            ctx.stroke();
+        }
+    }
+    // The gopuram: a tapering stack of carved tiers with a barrel-vaulted top.
+    const gx = 1000, base = HORIZON - 70;
+    for (let k = 0; k < 8; k++) {
+        const w = 360 - k * 34, h = 52, y = base - k * h;
+        ctx.fillStyle = k % 2 ? '#d9b98a' : '#cfa974';
+        ctx.fillRect(gx - w / 2, y - h, w, h);
+        ctx.fillStyle = 'rgba(120, 80, 40, 0.55)';
+        for (let x = gx - w / 2 + 12; x < gx + w / 2 - 10; x += 24) ctx.fillRect(x, y - h + 10, 10, h - 20);
+        ctx.fillStyle = '#b8895a'; ctx.fillRect(gx - w / 2 - 6, y - 6, w + 12, 6);
+    }
+    const topY = base - 8 * 52;
+    ctx.fillStyle = '#c4935e'; ctx.beginPath(); ctx.ellipse(gx, topY, 80, 34, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#e8b931';
+    for (const dx of [-50, -25, 0, 25, 50]) { ctx.beginPath(); ctx.moveTo(gx + dx, topY - 30); ctx.lineTo(gx + dx - 6, topY - 12); ctx.lineTo(gx + dx + 6, topY - 12); ctx.fill(); }
+    ctx.fillStyle = '#3a2a1a'; ctx.fillRect(gx - 40, base - 80, 80, 80);
+    // A pillared hall along the courtyard.
+    ctx.fillStyle = '#e4d2b4'; ctx.fillRect(0, HORIZON - 90, PANO_W, 20);
+    for (let x = 20; x < PANO_W; x += 90) {
+        if (Math.abs(x - gx) < 200) continue;
+        ctx.fillStyle = '#d6c09c'; ctx.fillRect(x, HORIZON - 70, 26, 70);
+        ctx.fillStyle = '#bfa47c'; ctx.fillRect(x - 4, HORIZON - 74, 34, 8);
+    }
+    for (let i = 0; i < 30; i++) blob(ctx, r() * PANO_W, HORIZON - 4, 6, 3, '#e66f8a');
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#cdbb9e'], [1, '#8f7c62']]);
+}
+
 function paintTerrace(ctx) {
     const r = rng(89);
     vgrad(ctx, 0, HORIZON, [[0, '#4f9ed8'], [0.75, '#a9d4ef'], [1, '#e2f1f8']]);
@@ -1151,6 +1193,7 @@ const ENVIRONMENTS = {
     NineMensMorris: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 120, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },
     DotsAndBoxes: { pano: paintClassroom, floor: 'planks', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#e6ddc6', sun: '#fffaf0', hemi: '#f6f2ea', ground: '#9a8a68' },
+    AaduPuli: { pano: paintGopuram, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#f2dfc0', sun: '#fff1d4', hemi: '#fff0dc', ground: '#7a6a58', extras: 'petals' },
     BaghChal: { pano: paintHimalaya, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 600, fog: '#dce6f0', sun: '#fff3dc', hemi: '#eaf1fa', ground: '#6c4a2e', extras: 'petals' },
     FoxAndGeese: { pano: paintWinterFarm, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#dfe6ee', sun: '#fff2dc', hemi: '#e8eef6', ground: '#d8dde3' },
     Hnefatafl: { pano: paintLonghall, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 300, fog: '#1c1008', sun: '#ffc98f', hemi: '#ffd9b0', ground: '#1c1008', extras: 'fire' },
