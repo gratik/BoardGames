@@ -37,5 +37,6 @@ public enum GameType
     HareAndHounds,
     Alquerque,
     Konane,
-    Fanorona
+    Fanorona,
+    LinesOfAction
 }

@@ -190,6 +190,12 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
 - Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
+### Lines of Action (`LinesOfActionRules`)
+
+- The 8×8 board fills the bottom 8 rows of a 9×9 grid (a1–h8), like Kōnane; row 0 keeps whose turn it is, who moved last (to settle a move that joins both sides) and the quiet-move count
+- "Joined" means one group by 8-way adjacency (`Groups`). A side with no move passes, so `Apply` hands the turn on only if the other side can move
+- The computer's evaluation rewards few groups, pieces close to their own centre (averaged per piece, so losing pieces isn't a bonus) and pieces off the edge. Moves towards the centre are searched first. Hard (depth 3) takes under a second a move
+
 ### Fanorona (`FanoronaRules`)
 
 - The 9×5 board fills the bottom 5 rows of a 9×9 grid (a1–i5); `AlquerqueGrid` takes a column count for it. Row 0 keeps the turn's state: the chaining piece, its last direction, the points it has visited (as bits in two counts), whether the player is choosing approach or withdrawal, whose turn it is, quiet moves and whether the first turn is over

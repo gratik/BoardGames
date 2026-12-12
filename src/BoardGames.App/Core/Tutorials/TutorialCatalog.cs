@@ -164,6 +164,14 @@ public static class TutorialCatalog
             Play("Your turn again: roll, then move."),
             Say("When all your checkers are home, bear them off. The first to bear off all fifteen wins. " + Finish),
         ]),
+        new(GameType.LinesOfAction,
+        [
+            Say("You play Black, on the top and bottom rows. Your aim is to join all twelve of your pieces into one group, touching across sides or corners."),
+            Play("A piece moves in a straight line exactly as many squares as there are pieces on that line. Pick a piece to see where it can go, then move it."),
+            Say("You can jump your own pieces but not White's, and landing on a white piece captures it. Captures don't win by themselves: they can break up White's group."),
+            Play("Bring another piece towards the middle."),
+            Say("The first side whose pieces all join up wins. " + Finish),
+        ]),
         new(GameType.Fanorona,
         [
             Say("Fanorona fills the board with 22 pieces each, leaving only the centre empty. You are White, and you move first."),

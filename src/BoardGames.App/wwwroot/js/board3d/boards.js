@@ -43,6 +43,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Alquerque': return buildAlquerque(B, scene, mats, state);
         case 'Konane': return buildKonane(B, scene, mats, state);
         case 'Fanorona': return buildFanorona(B, scene, mats, state);
+        case 'LinesOfAction': return buildLinesOfAction(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -2536,4 +2537,46 @@ function buildFanorona(B, scene, mats, state) {
         cells.set(p, { pos, pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.82 }, markerLift: 0.012 };
+}
+
+// ── Lines of Action: a 1960s teak board with maple and walnut squares ─
+
+/** Same layout as LinesOfActionRules: a 9×9 grid, the 8×8 board below a counting row (rows 1–8, columns 0–7). */
+function buildLinesOfAction(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const n = 8, W = n + 0.7, res = 120;
+    const xz = p => [(p % 9) - 3.5, 4.5 - Math.floor(p / 9)];
+    const frame = B.MeshBuilder.CreateBox('loa-frame', { width: W, height: 0.3, depth: W }, scene);
+    frame.position.y = -0.15;
+    frame.material = mats.wood('loa-frame', '#8a5a2e', '#4e2e14', 801, 0.5);
+    frame.receiveShadows = true; frame.isPickable = false; frame.parent = root;
+    const top = B.MeshBuilder.CreateGround('loa-top', { width: n, height: n }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('loa-top', n * res, n * res, (ctx, w) => {
+        const maple = document.createElement('canvas'), walnut = document.createElement('canvas');
+        maple.width = maple.height = walnut.width = walnut.height = w;
+        drawWoodGrain(maple.getContext('2d'), w, '#e2c48e', '#b8955c', 803, 160);
+        drawWoodGrain(walnut.getContext('2d'), w, '#6a4024', '#3a2010', 807, 160);
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+            const src = (r + c) % 2 === 0 ? maple : walnut;
+            ctx.drawImage(src, c * res, r * res, res, res, c * res, r * res, res, res);
+        }
+        ctx.strokeStyle = 'rgba(30, 15, 5, 0.5)'; ctx.lineWidth = 2;
+        for (let k = 0; k <= n; k++) {
+            ctx.beginPath(); ctx.moveTo(k * res, 0); ctx.lineTo(k * res, w); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, k * res); ctx.lineTo(w, k * res); ctx.stroke();
+        }
+    }, { gloss: 0.55 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (let r = 1; r <= n; r++) for (let c = 0; c < n; c++) {
+        const p = r * 9 + c, [x, z] = xz(p);
+        const pos = new B.Vector3(x, 0, z);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: 0.98, height: 0.1, depth: 0.98 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012 };
 }

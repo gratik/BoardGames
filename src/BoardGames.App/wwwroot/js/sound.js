@@ -190,6 +190,10 @@ window.tttSound = (function () {
             voice: 'horn', tune: 'modal', root: 57, beat: 0.18,
             land: thunk(400, 95), capture: () => { tone(70, 0.4, { gain: 0.35, toFreq: 45 }); noise(0.2, { filter: 'lowpass', freq: 500, gain: 0.3 }); },
         },
+        LinesOfAction: {
+            voice: 'piano', tune: 'major', root: 60, beat: 0.12,
+            land: clack(1900), capture: () => { clack(1700, 0.5)(); noise(0.06, { freq: 900, q: 1, gain: 0.18, delay: 0.05 }); },
+        },
         Fanorona: {
             voice: 'marimba', tune: 'major', root: 57, beat: 0.12,
             land: clack(1500),

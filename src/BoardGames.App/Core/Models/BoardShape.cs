@@ -19,6 +19,7 @@ public static class BoardShape
         GameType.BaghChal when size == BaghChalRules.BoardDimension => BaghChalRules.Columns, // a row that keeps count, then the 5×5 board
         GameType.Alquerque when size == AlquerqueRules.BoardDimension => AlquerqueRules.Columns, // likewise
         GameType.Konane => size - 1, // a row that keeps the turn, then the N×N board
+        GameType.LinesOfAction when size == LinesOfActionRules.Size => LinesOfActionRules.Columns, // likewise, 8×8
         GameType.Goose when size == GooseRules.BoardDimension => GooseRules.Columns, // the 8×8 spiral, and a row that keeps the turn
         _ => size,
     };

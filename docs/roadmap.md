@@ -4,6 +4,8 @@ Priority order, highest first. Tick items off as they land. Bugs and niggles fou
 
 ## 1. Correctness
 
+- [ ] **A first selection once drew no markers and ignored the move (not reproduced)** — found while checking Lines of Action in the browser, on the first page load after restarting the server: clicking a piece selected it (the status said so, and the accessible grid listed its 3 moves), but the 3D board drew no ring or dots and clicks on the destinations did nothing. Picking another piece fixed it, and New Game or switching games and back didn't bring it back. If it turns up again, check whether the renderer's first `apply` after load skips `updateMarkers`, or whether a fly-in tween was still holding the board.
+- [x] **`CameraOverlayManagerTests.ShowVictory_SetsAndClearsState` failed now and then** — found in the full test run while adding Lines of Action (it passed on every rerun). It waited a fixed 250 ms for a 50 ms timer, which ran late while the computer-player tests kept the thread pool busy. The overlay tests now wait for the state to clear, for up to 5 s.
 - [x] **Chess rules** — the rules were right; the 4 failing tests used impossible positions and were rewritten. Fixed a real AI bug: Minimax couldn't tell checkmate from stalemate, so a winning computer could stalemate you.
 - [x] **Chess: castling and en passant** — "has moved" and "just double-stepped" are kept in `Board.GetCount`, so no history is needed in the rules.
 - [x] **Code Breaker computer player** — code setting is now a real move; the computer can crack your code (Knuth's method on Hard) or set one. Pick a side with *Play as* in PvC.
@@ -131,7 +133,7 @@ From the list of ancient, race, mancala, hunting and abstract games. Already her
 | 14 | ~~**Alquerque**~~ ✅ done | 12 pieces each on the alquerque grid; the ancestor of draughts (compulsory jumps, chained captures). Reuses the Bagh Chal board and Draughts' capture chains. |
 | 15 | ~~**Konane**~~ ✅ done | Jump-only on a filled 8×8 (or 10×10) grid: remove two stones to start, then you must jump, last to move wins. Reuses the Go/Gomoku stones. |
 | 16 | ~~**Fanorona**~~ ✅ done | 9×5 alquerque grid, capture by approach or withdrawal, chains that can't revisit a point or repeat direction. Hardest rules of the grid games, so it comes after them. |
-| 17 | **Lines of Action** | 8×8, move as many squares as there are pieces on that line, jump your own but not the enemy's, connect all your pieces to win. Reuses the chess board; needs a connectivity check and its own evaluation. |
+| 17 | ~~**Lines of Action**~~ ✅ done | 8×8, move as many squares as there are pieces on that line, jump your own but not the enemy's, connect all your pieces to win. Reuses the chess board; needs a connectivity check and its own evaluation. |
 | 18 | **Gomoku with captures** | A rules choice on Gomoku: capture a pair by flanking it, win with five in a row or five captures (traditional Ninuki-renju; the commercial version's name is trademarked). |
 | 19 | ~~**Xiangqi (Chinese chess)**~~ ✅ done | 9×10 board played on the points, river and palaces, cannons that jump to capture, flying general rule, perpetual-check rules simplified. Pieces with Chinese characters on discs. Reuses Chess's move generation and search. |
 | 20 | ~~**Janggi (Korean chess)**~~ ✅ done | Reuses Xiangqi's board and most pieces: no river, different elephant and cannon moves, passing allowed, the starting knight/elephant swap, scoring when it ends in a block. |

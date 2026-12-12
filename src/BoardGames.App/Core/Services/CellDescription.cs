@@ -13,7 +13,7 @@ public static class CellDescription
     [
         GameType.Chess, GameType.Draughts, GameType.Breakthrough, GameType.Hnefatafl,
         GameType.Gomoku, GameType.Othello, GameType.Hex, GameType.TakeTheBrain, GameType.Xiangqi, GameType.Janggi,
-        GameType.FoxAndGeese, GameType.BaghChal, GameType.AaduPuli, GameType.HareAndHounds, GameType.Alquerque, GameType.Konane, GameType.Fanorona,
+        GameType.FoxAndGeese, GameType.BaghChal, GameType.AaduPuli, GameType.HareAndHounds, GameType.Alquerque, GameType.Konane, GameType.Fanorona, GameType.LinesOfAction,
     ];
 
     /// <summary>The colour or name a side's pieces go by in <paramref name="game"/>, or null to use "X"/"O".</summary>
@@ -35,6 +35,8 @@ public static class CellDescription
         (GameType.BaghChal or GameType.AaduPuli, Player.O) => "Tigers",
         (GameType.Konane, Player.X) => "Black",
         (GameType.Konane, Player.O) => "White",
+        (GameType.LinesOfAction, Player.X) => "Black",
+        (GameType.LinesOfAction, Player.O) => "White",
         (GameType.Fanorona, Player.X) => "White",
         (GameType.Fanorona, Player.O) => "Black",
         (GameType.HareAndHounds, Player.X) => "Hounds",
@@ -177,7 +179,7 @@ public static class CellDescription
             PieceType.Pawn when game is GameType.Go or GameType.Gomoku or GameType.Othello or GameType.Hex or GameType.Konane => "stone",
             PieceType.Pawn when game is GameType.ConnectFour => "disc",
             PieceType.Pawn when game is GameType.Draughts or GameType.Alquerque => "man",
-            PieceType.Pawn when game is GameType.Fanorona => "piece",
+            PieceType.Pawn when game is GameType.Fanorona or GameType.LinesOfAction => "piece",
             PieceType.Pawn when game is GameType.Backgammon => "checker",
             _ when PalaceChess.IsPalaceGame(game) => PalaceChess.PieceName(game, piece),
             _ when game is GameType.FoxAndGeese or GameType.BaghChal or GameType.AaduPuli or GameType.HareAndHounds => null,
@@ -261,6 +263,13 @@ public static class CellDescription
                         ? "Hounds: 1 move straight up or down"
                         : $"Hounds: {count} moves in a row straight up or down ({HareAndHoundsRules.StallLimit} lets the hare win)",
                     _ => "Not a point",
+                };
+            case GameType.LinesOfAction when size == LinesOfActionRules.Size && !LinesOfActionRules.IsSquare(index):
+                return index switch
+                {
+                    LinesOfActionRules.TurnCell => count == 1 ? "White to move" : "Black to move",
+                    LinesOfActionRules.QuietCell when count > 0 => count == 1 ? "1 move without a capture" : $"{count} moves without a capture",
+                    _ => "Not a square",
                 };
             case GameType.Fanorona when size == FanoronaRules.Size && !FanoronaRules.Grid.IsPoint(index):
                 return index switch

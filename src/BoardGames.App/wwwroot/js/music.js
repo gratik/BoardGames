@@ -114,6 +114,10 @@ window.bgMusic = (function () {
             lead: 'koto', bass: 'drone', chords: 'arp', chordPat: 'x.......x.......', bassPat: 'x...............',
             melody: 'x.xx.x..x.x.xx..', density: 0.65, drums: { doum: 'x..x....x..x....', tek: '..x...x...x...x.' } },
         // A bamboo flute over a drone and a madal-like drum, in a pentatonic mode.
+        // West Coast cool: muted piano over walking upright bass and brushes, ii–V–I in the late sixties.
+        cooljazz: { title: 'A Gamut of Games', bpm: 112, steps: 16, key: 58, scale: DORIAN, prog: [m7, dom7, maj7, vi7, m7, dom7, maj7, maj7],
+            lead: 'piano', bass: 'upright', chords: 'stab', chordPat: '..x.....x..x....', bassPat: 'x...x...x...x...',
+            melody: 'x..x.x....x.x...', density: 0.55, drums: { brush: 'x.x.x.x.x.x.x.x.', hat: '....x.......x...' } },
         // Accordion over a bouncing bass and shakers, in the 6/8 lilt of Malagasy salegy.
         salegy: { title: 'Avenue of the Baobabs', bpm: 120, steps: 12, key: 57, scale: MAJOR, prog: [I, IV, V, I, I, IV, V, V],
             lead: 'accordion', bass: 'pluckBass', chords: 'arp', chordPat: 'x.xx.xx.xx.x', bassPat: 'x..x..x..x..',
@@ -154,7 +158,7 @@ window.bgMusic = (function () {
     const STYLE_FOR = {
         TicTacToe: 'chiptune', Chess: 'baroque', Draughts: 'parlour', TakeTheBrain: 'funk70s', ConnectFour: 'toybox',
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
-        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena', HareAndHounds: 'chasse', Alquerque: 'andalus', Konane: 'slackkey', Fanorona: 'salegy',
+        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena', HareAndHounds: 'chasse', Alquerque: 'andalus', Konane: 'slackkey', Fanorona: 'salegy', LinesOfAction: 'cooljazz',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
         RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Goose: 'polder',
     };

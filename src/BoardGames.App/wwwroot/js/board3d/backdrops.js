@@ -976,6 +976,47 @@ function paintHimalaya(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#7a9a52'], [1, '#4c6a32']]);
 }
 
+/** Lines of Action: a late-1960s den: teak panelling, a starburst clock, a picture window on a city at dusk and a globe lamp. */
+function paintSixtiesDen(ctx) {
+    const r = rng(71);
+    // Teak panelling: vertical boards.
+    for (let x = 0; x < PANO_W; x += 64) {
+        ctx.fillStyle = (x / 64) % 2 ? '#8a5a32' : '#7e5230'; ctx.fillRect(x, 0, 64, HORIZON);
+        ctx.fillStyle = 'rgba(40, 20, 8, 0.5)'; ctx.fillRect(x, 0, 2, HORIZON);
+    }
+    // The picture window: a city at dusk.
+    const wx = 700, wy = HORIZON - 380, ww = 600, wh = 260;
+    ctx.save(); ctx.beginPath(); ctx.rect(wx, wy, ww, wh); ctx.clip();
+    vgrad(ctx, wy, wy + wh, [[0, '#2a3466'], [0.6, '#c86a5a'], [1, '#f0a868']]);
+    for (let x = wx; x < wx + ww; x += 30 + r() * 20) {
+        const h = 60 + r() * 140;
+        ctx.fillStyle = '#1c1e30'; ctx.fillRect(x, wy + wh - h, 28, h);
+        for (let k = 0; k < 6; k++) if (r() < 0.5) { ctx.fillStyle = '#ffd88a'; ctx.fillRect(x + 4 + (k % 2) * 12, wy + wh - h + 10 + Math.floor(k / 2) * 16, 6, 8); }
+    }
+    ctx.restore();
+    ctx.fillStyle = '#e8dcc4'; ctx.fillRect(wx - 10, wy - 10, ww + 20, 10); ctx.fillRect(wx - 10, wy + wh, ww + 20, 10);
+    for (const x of [wx - 10, wx + ww / 2 - 4, wx + ww]) ctx.fillRect(x, wy, 10, wh);
+    // A starburst clock.
+    const cx = 380, cy = HORIZON - 300;
+    ctx.strokeStyle = '#c8a040'; ctx.lineWidth = 5;
+    for (let k = 0; k < 12; k++) {
+        const a = k * Math.PI / 6;
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * 34, cy + Math.sin(a) * 34); ctx.lineTo(cx + Math.cos(a) * 90, cy + Math.sin(a) * 90); ctx.stroke();
+        ctx.fillStyle = '#e0b850'; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 92, cy + Math.sin(a) * 92, 6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#f4ecd8'; ctx.beginPath(); ctx.arc(cx, cy, 32, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - 22); ctx.moveTo(cx, cy); ctx.lineTo(cx + 16, cy + 6); ctx.stroke();
+    // A low sideboard with a globe lamp and a record player.
+    ctx.fillStyle = '#5a361c'; ctx.fillRect(1450, HORIZON - 120, 420, 110);
+    ctx.fillStyle = '#3a2210'; for (const x of [1470, 1610, 1750]) ctx.fillRect(x, HORIZON - 104, 120, 80);
+    ctx.fillStyle = '#c8a040'; ctx.fillRect(1520, HORIZON - 190, 6, 70);
+    glowDot(ctx, 1523, HORIZON - 205, 60, 'rgba(255, 230, 170, 0.85)');
+    ctx.fillStyle = '#f6ead0'; ctx.beginPath(); ctx.arc(1523, HORIZON - 205, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#222'; ctx.beginPath(); ctx.ellipse(1760, HORIZON - 128, 60, 12, 0, 0, Math.PI * 2); ctx.fill();
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#a8743e'], [1, '#6a4422']]);
+}
+
 /** Fanorona: Madagascar's avenue of baobabs at sunset, red earth and rice paddies. */
 function paintBaobabs(ctx) {
     const r = rng(67);
@@ -1320,6 +1361,7 @@ const ENVIRONMENTS = {
     NineMensMorris: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 120, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },
     DotsAndBoxes: { pano: paintClassroom, floor: 'planks', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#e6ddc6', sun: '#fffaf0', hemi: '#f6f2ea', ground: '#9a8a68' },
+    LinesOfAction: { pano: paintSixtiesDen, floor: 'shag', nearTiles: 1.4, horizon: 0.44, panoX: 250, fog: '#c9a77a', sun: '#fff0d8', hemi: '#ffeedd', ground: '#7a5a3a' },
     Fanorona: { pano: paintBaobabs, floor: 'mudbrick', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#e8a870', sun: '#ffd9a0', hemi: '#ffe4c4', ground: '#8a4a28' },
     Konane: { pano: paintHawaii, floor: 'rakedSand', nearTiles: 1.6, horizon: 0.44, panoX: 200, fog: '#f6d6b4', sun: '#fff0d4', hemi: '#ffeede', ground: '#c8a878' },
     Alquerque: { pano: paintAndalusia, floor: 'sandstone', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#f0dcc0', sun: '#fff0d0', hemi: '#fff4e4', ground: '#a0785a', extras: 'petals' },

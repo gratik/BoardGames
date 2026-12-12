@@ -163,6 +163,9 @@ public static class GameCatalog
         new(GameType.Fanorona, "Fanorona", typeof(FanoronaRules), FanoronaRules.Size,
             FirstSide: "White (moves first)", SecondSide: "Black",
             Icon: "🌳", Tagline: "Madagascar's game: capture by approach or withdrawal, in chains that never repeat a direction", ShowsCaptures: true),
+        new(GameType.LinesOfAction, "Lines of Action", typeof(LinesOfActionRules), LinesOfActionRules.Size,
+            FirstSide: "Black (moves first)", SecondSide: "White",
+            Icon: "🔗", Tagline: "Move as far as the line is full, jump your own pieces, and join them all into one group", ShowsCaptures: true),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
