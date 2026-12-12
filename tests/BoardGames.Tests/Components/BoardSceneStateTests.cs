@@ -20,6 +20,21 @@ public class BoardSceneStateTests
         return mock;
     }
 
+    [Theory]
+    [InlineData(GameType.Bao, BaoRules.HandX, 22)]                       // seeds in hand
+    [InlineData(GameType.Mancala, 0, 4)]                                  // seeds in a pit
+    public void GamesThatDrawCounts_SendThem(GameType game, int cell, int expected)
+    {
+        var preview = BoardSceneState.Preview(GameCatalog.Get(game));
+        Assert.Equal(expected, preview.Counts[cell]);
+    }
+
+    [Fact]
+    public void Shogi_SendsCounts_ForPromotionsAndHands()
+    {
+        Assert.NotEmpty(BoardSceneState.Preview(GameCatalog.Get(GameType.Shogi)).Counts);
+    }
+
     [Fact]
     public void Battleship_HidesOpponentFleet_FromTheBrowser()
     {

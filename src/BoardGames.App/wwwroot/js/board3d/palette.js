@@ -1,6 +1,6 @@
 // Which games get which marker styles, and the marker colour palettes (COLOURS holds the active one).
 
-export const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris', 'Hnefatafl', 'ChineseCheckers', 'Xiangqi', 'Janggi', 'FoxAndGeese', 'BaghChal', 'AaduPuli', 'HareAndHounds', 'Alquerque', 'Konane', 'Fanorona', 'LinesOfAction', 'Shogi']);
+export const MOVEMENT_GAMES = new Set(['Chess', 'Draughts', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris', 'Hnefatafl', 'ChineseCheckers', 'Xiangqi', 'Janggi', 'FoxAndGeese', 'BaghChal', 'AaduPuli', 'HareAndHounds', 'Alquerque', 'Konane', 'Fanorona', 'LinesOfAction', 'Shogi', 'Bao']);
 export const STONE_GAMES = new Set(['Go', 'Gomoku']);
 export const LINE_GAMES = new Set(['TicTacToe', 'ConnectFour', 'Gomoku']);
 /** Games whose captured pieces are set out in trays beside the board. */

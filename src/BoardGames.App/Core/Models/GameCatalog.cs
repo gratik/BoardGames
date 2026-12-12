@@ -170,6 +170,9 @@ public static class GameCatalog
         new(GameType.Shogi, "Shogi", typeof(ShogiRules), ShogiRules.Size,
             FirstSide: "Black (sente, moves first)", SecondSide: "White (gote)",
             Icon: "☗", Tagline: "Japanese chess: captured pieces change sides and drop back in"),
+        new(GameType.Bao, "Bao", typeof(BaoRules), BaoRules.Size,
+            FirstSide: "South (moves first)", SecondSide: "North",
+            Icon: "🌰", Tagline: "Zanzibar's mancala on four rows: seed in, capture across, sow on in relays"),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);

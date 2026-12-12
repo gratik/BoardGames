@@ -164,6 +164,14 @@ public static class TutorialCatalog
             Play("Your turn again: roll, then move."),
             Say("When all your checkers are home, bear them off. The first to bear off all fifteen wins. " + Finish),
         ]),
+        new(GameType.Bao,
+        [
+            Say("You play South, the two rows nearest you. Your square pit is the nyumba; your 22 seeds in hand sit in the dish at your right."),
+            Play("Select your dish, then an occupied pit in your inner row. A pit facing North's seeds captures them; then pick the end pit (kichwa) to sow them from."),
+            Say("Sowings that end in an occupied pit carry on from it. The turn ends in an empty pit. Once both hands are empty, you sow straight from the board."),
+            Play("Play your next turn."),
+            Say("Empty North's inner row, or leave North without a move, to win. " + Finish),
+        ]),
         new(GameType.Shogi,
         [
             Say("You play Black (sente), at the bottom, and move first. The pieces point at the opponent: that's how you tell them apart."),

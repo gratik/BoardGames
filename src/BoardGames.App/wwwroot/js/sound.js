@@ -190,6 +190,7 @@ window.tttSound = (function () {
             voice: 'horn', tune: 'modal', root: 57, beat: 0.18,
             land: thunk(400, 95), capture: () => { tone(70, 0.4, { gain: 0.35, toFreq: 45 }); noise(0.2, { filter: 'lowpass', freq: 500, gain: 0.3 }); },
         },
+        Bao: { voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.11 },
         Shogi: {
             voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.14,
             land: () => { clack(2600, 0.8)(); noise(0.03, { freq: 3800, q: 6, gain: 0.3 }); }, // the sharp "pachi" of a koma on kaya

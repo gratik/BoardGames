@@ -196,6 +196,13 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
 - Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
+### Bao (`BaoRules`)
+
+- 8×8 grid: rows 0–3 are the pits (North outer, North inner, South inner, South outer); seeds are counts, with a `Mark` piece owned by the pit's side whenever a pit isn't empty. Cells 32 and 33 are the seeds in hand; the rest of row 4 keeps the turn's state. Internally each side's pits are a loop of 16, counterclockwise from the right kichwa, so inner pit k faces the opponent's inner pit 7 - k
+- A turn can stop for a choice: the direction of a takasa sowing or the kichwa for a first capture (moves from -1 onto a pit, like Kōnane's lifts), or safari at the nyumba (actions). `TurnCell` keeps the mover, and while a choice waits the opponent has no moves, so the engine leaves the turn alone
+- Where Wikipedia's account (de Voogt) is silent this version chose: the seed put in during namua stays in a capturing pit; the nyumba stops working when emptied; a takasa from the nyumba is always taxed; 300 turns is a draw and a turn stops after 2,000 seeds sown
+- The computer searches whole turns (every chain of choices to the end of the turn): Easy 1 turn ahead, Medium 3, Hard 5; under 20 ms a move
+
 ### Shogi (`ShogiRules`)
 
 - 11×11 grid: the 9×9 board in rows and columns 1–9. A count of 1 on a square marks a promoted piece. Each side's hand is one cell per kind (Black's on row 10, White's on row 0) holding a piece of that kind with the number held as its count; a drop is a move from that cell. `PieceType` gained `Lance`, `Silver` and `Gold` (added at the end, so saved games keep their numbers)

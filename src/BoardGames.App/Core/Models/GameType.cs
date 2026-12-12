@@ -39,5 +39,6 @@ public enum GameType
     Konane,
     Fanorona,
     LinesOfAction,
-    Shogi
+    Shogi,
+    Bao
 }

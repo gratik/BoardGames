@@ -156,7 +156,7 @@ public sealed record BoardSceneState
             Owners = owners,
             Pieces = pieces,
             Pointers = pointers,
-            Counts = engine.GameType is GameType.Mancala or GameType.NineMensMorris or GameType.Backgammon or GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.BaghChal or GameType.AaduPuli
+            Counts = SendsCounts(engine.GameType)
                 ? Enumerable.Range(0, count).Select(board.GetCount).ToArray()
                 : [],
             Clickable = [.. clickable],
@@ -217,7 +217,7 @@ public sealed record BoardSceneState
             Owners = owners,
             Pieces = pieces,
             Pointers = game.Type == GameType.TakeTheBrain ? Enumerable.Range(0, count).Select(rules.GetPointers).ToArray() : [],
-            Counts = game.Type is GameType.Mancala or GameType.NineMensMorris or GameType.Backgammon or GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.BaghChal or GameType.AaduPuli
+            Counts = SendsCounts(game.Type)
                 ? Enumerable.Range(0, count).Select(board.GetCount).ToArray()
                 : [],
             Clickable = [],
@@ -308,4 +308,7 @@ public sealed record BoardSceneState
                 e.Label))
             .ToArray();
     }
+
+    /// <summary>Games whose 3D view reads the cells' counts (seeds, stacks, dice, promotions, pieces in hand).</summary>
+    private static bool SendsCounts(GameType game) => game is GameType.Mancala or GameType.NineMensMorris or GameType.Backgammon or GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.BaghChal or GameType.AaduPuli or GameType.Shogi or GameType.Bao;
 }

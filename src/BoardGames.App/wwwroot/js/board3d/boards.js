@@ -45,6 +45,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Fanorona': return buildFanorona(B, scene, mats, state);
         case 'LinesOfAction': return buildLinesOfAction(B, scene, mats, state);
         case 'Shogi': return buildShogi(B, scene, mats, state);
+        case 'Bao': return buildBao(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -2651,4 +2652,84 @@ function buildShogi(B, scene, mats, state) {
         });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.012 };
+}
+
+// ── Bao: a carved Zanzibari board of four rows of eight, the nyumba squared off ─
+
+/** Same layout as BaoRules: rows 0–3 of an 8×8 grid are North's outer and inner rows, then South's inner and outer; 32 and 33 are the seeds in hand. */
+export const BAO = { handX: 32, handO: 33, nyumbaX: 2 * 8 + 4, nyumbaO: 1 * 8 + 3 };
+
+function buildBao(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const gap = 1.1, W = 8 * gap + 0.6, D = 4 * gap + 0.9, depth = 0.34, res = 100;
+    const xz = (r, c) => [(c - 3.5) * gap, (1.5 - r) * gap + (r <= 1 ? 0.15 : -0.15)];
+    const wood = mats.wood('bao-body', '#7a4a24', '#4a2a10', 931, 0.45);
+    const bowlWood = mats.wood('bao-bowl', '#5a3416', '#301a08', 937, 0.35);
+
+    const top = B.MeshBuilder.CreateGround('bao-top', { width: W, height: D }, scene);
+    top.material = mats.canvas('bao-top', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+        drawWoodGrain(ctx, Math.max(w, h), '#8a5630', '#4e2c12', 941, 150);
+        // A carved border and the line between the two halves.
+        ctx.strokeStyle = 'rgba(30, 14, 4, 0.7)'; ctx.lineWidth = 8;
+        ctx.strokeRect(14, 14, w - 28, h - 28);
+        ctx.beginPath(); ctx.moveTo(30, h / 2); ctx.lineTo(w - 30, h / 2); ctx.stroke();
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) {
+            const [x, z] = xz(r, c);
+            const cx = (x + W / 2) * res, cy = (D / 2 - z) * res, rad = 0.45 * res;
+            const square = (r === 2 && c === 4) || (r === 1 && c === 3); // the nyumbas
+            ctx.strokeStyle = 'rgba(25, 10, 2, 0.8)'; ctx.lineWidth = 9;
+            ctx.beginPath();
+            if (square) ctx.rect(cx - rad - 4, cy - rad - 4, 2 * rad + 8, 2 * rad + 8); else ctx.arc(cx, cy, rad + 4, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            if (square) ctx.rect(cx - rad, cy - rad, 2 * rad, 2 * rad); else ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalCompositeOperation = 'source-over';
+        }
+    }, { alpha: true, gloss: 0.35 });
+    top.material.transparencyMode = B.Material.MATERIAL_ALPHATEST;
+    top.material.alphaCutOff = 0.5;
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    // The body sits just under the bowls, so the top's cut-outs look down into them.
+    const body = B.MeshBuilder.CreateBox('bao-body', { width: W, height: 0.5, depth: D }, scene);
+    body.position.y = -depth - 0.25;
+    body.material = wood; body.isPickable = false; body.parent = root;
+
+    const pickAt = (i, x, z, store) => {
+        const pick = B.MeshBuilder.CreateBox(`pick-${i}`, { width: store ? 1.3 : 1.0, height: 0.5, depth: store ? 2.4 : 1.0 }, scene);
+        pick.position.set(x, -0.1, z);
+        pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
+        return pick;
+    };
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) {
+        const i = r * 8 + c, [x, z] = xz(r, c);
+        const square = i === BAO.nyumbaX || i === BAO.nyumbaO;
+        // Round bowls; the nyumba's is square (a four-sided lathe, turned to line up with the rows).
+        const k = square ? Math.SQRT2 : 1;
+        const bowl = B.MeshBuilder.CreateLathe(square ? 'nyumba' : 'bowl', {
+            shape: [[0, -depth], [0.22 * k, -depth + 0.02], [0.36 * k, -depth + 0.08], [0.44 * k, -0.12], [0.46 * k, 0]].map(([rr, y]) => new B.Vector3(rr, y, 0)),
+            tessellation: square ? 4 : 36, sideOrientation: B.Mesh.DOUBLESIDE,
+        }, scene);
+        if (square) bowl.rotation.y = Math.PI / 4;
+        bowl.position.set(x, 0.001, z);
+        bowl.material = bowlWood; bowl.receiveShadows = true; bowl.isPickable = false; bowl.parent = root;
+        cells.set(i, { pos: new B.Vector3(x, -depth + 0.02, z), pick: pickAt(i, x, z, false), labelPos: new B.Vector3(x, 0.008, z - 0.42) });
+    }
+
+    // The seeds in hand: a woven dish at each player's right.
+    for (const [i, sx, sz] of [[BAO.handX, 1, -1], [BAO.handO, -1, 1]]) {
+        const x = sx * (W / 2 + 1.0), z = sz * 0.9;
+        const dish = B.MeshBuilder.CreateLathe('bao-hand', {
+            shape: [[0, -0.12], [0.4, -0.1], [0.55, 0.02], [0.58, 0.06]].map(([rr, y]) => new B.Vector3(rr, y, 0)), tessellation: 36, sideOrientation: B.Mesh.DOUBLESIDE,
+        }, scene);
+        dish.scaling.z = 2.2;
+        dish.position.set(x, 0, z);
+        dish.material = mats.wood('bao-dish', '#c9a46a', '#8a6a3a', 947, 0.2);
+        dish.isPickable = false; dish.parent = root;
+        cells.set(i, { pos: new B.Vector3(x, -0.08, z), pick: pickAt(i, x, z, true), store: true, labelPos: new B.Vector3(x, 0.01, z + sz * 1.55) });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: depth - 0.01 };
 }

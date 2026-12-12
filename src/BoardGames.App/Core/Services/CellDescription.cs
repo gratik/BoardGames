@@ -114,6 +114,22 @@ public static class CellDescription
                 case BackgammonRules.DiceCell: return "Dice";
             }
         }
+        if (game == GameType.Bao && size == BaoRules.Size && index < size * size)
+        {
+            if (BaoRules.PitOf(index) is { } pit)
+            {
+                string side = pit.Player == 0 ? "South" : "North";
+                string line = pit.K < 8 ? "inner" : "outer";
+                string what = pit.K == BaoRules.Nyumba ? ", nyumba" : pit.K is 0 or 7 ? ", kichwa" : "";
+                return $"{BaoRules.PitName(index)}, {side}'s {line} row{what}";
+            }
+            return index switch
+            {
+                BaoRules.HandX => "South's seeds in hand",
+                BaoRules.HandO => "North's seeds in hand",
+                _ => "Not a pit",
+            };
+        }
         if (game == GameType.Shogi && size == ShogiRules.Size && index < size * size)
         {
             if (ShogiRules.IsSquare(index)) return ShogiRules.SquareName(index);
@@ -176,7 +192,8 @@ public static class CellDescription
             return here.Count == 0 ? "empty" : string.Join(" and ", here) + (here.Count == 1 ? " token" : " tokens");
         }
         // Only stacking games use the count; other rules keep their own bookkeeping in it (e.g. chess).
-        bool counted = game is GameType.Mancala or GameType.Backgammon;
+        bool counted = game is GameType.Mancala or GameType.Backgammon or GameType.Bao;
+        if (game == GameType.Bao) return count == 0 ? "empty" : count == 1 ? "1 seed" : $"{count} seeds";
         if (!counted) count = 0;
         if (owner == Player.None) return count > 0 ? (count == 1 ? "1 seed" : $"{count} seeds") : "empty";
         if (!visible) return "hidden";
@@ -208,6 +225,7 @@ public static class CellDescription
     public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>
         BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
         ?? MarkerState(game, index, size, owner, piece, count) ?? ShogiState(game, index, size, owner, piece, count)
+        ?? (game == GameType.Bao && size == BaoRules.Size && index < size * size && BaoRules.PitOf(index) is null && index is not (BaoRules.HandX or BaoRules.HandO) ? "Not a pit" : null)
         ?? $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
 
     /// <summary>A Shogi piece's English name: "silver", "promoted silver", "dragon" (promoted rook), "horse" (promoted bishop).</summary>

@@ -293,8 +293,9 @@ export const markerMethods = {
             }
         }
 
-        // Mancala: ring the pits you may sow from, and label every pit with its seed count.
-        if (game === 'Mancala') {
+        // Mancala and Bao: ring the pits you may sow from (in Bao, also the pits to pick a direction or
+        // kichwa by), and label every pit with its seed count.
+        if (game === 'Mancala' || game === 'Bao') {
             for (const i of state.clickable) if (has(i)) this.ring(i, COLOURS.valid, 1.02, 0.035, state.validDestinations.includes(i), 0.6);
             for (const [i, cell] of this.board.cells) {
                 const n = state.counts[i] ?? 0;

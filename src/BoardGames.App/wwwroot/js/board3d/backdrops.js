@@ -976,6 +976,37 @@ function paintHimalaya(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#7a9a52'], [1, '#4c6a32']]);
 }
 
+/** Bao: Stone Town, Zanzibar: coral-stone walls, a carved door and a baraza bench, and the sea with a dhow at sunset. */
+function paintStoneTown(ctx) {
+    const r = rng(97);
+    vgrad(ctx, 0, HORIZON, [[0, '#f4b37a'], [0.6, '#f7d4a0'], [1, '#e9c48e']]);
+    // The sea and a dhow under its lateen sail.
+    ctx.fillStyle = '#3d7d8c'; ctx.fillRect(0, HORIZON * 0.62, PANO_W, HORIZON * 0.12);
+    for (const dx of [520, 1650]) {
+        ctx.fillStyle = '#4a2e18';
+        ctx.beginPath(); ctx.moveTo(dx - 60, HORIZON * 0.62); ctx.lineTo(dx + 70, HORIZON * 0.62); ctx.lineTo(dx + 50, HORIZON * 0.645); ctx.lineTo(dx - 40, HORIZON * 0.645); ctx.fill();
+        ctx.fillStyle = '#f4ead4';
+        ctx.beginPath(); ctx.moveTo(dx - 10, HORIZON * 0.615); ctx.lineTo(dx + 60, HORIZON * 0.42); ctx.lineTo(dx + 30, HORIZON * 0.615); ctx.fill();
+    }
+    // Coral-stone house fronts along the shore, each with a carved door.
+    for (let x = 0; x < PANO_W; x += 340) {
+        const h = HORIZON * (0.35 + r() * 0.1), w = 300;
+        ctx.fillStyle = ['#e3d2b4', '#d9c3a0', '#eadcc2'][Math.floor(r() * 3)];
+        ctx.fillRect(x + 20, HORIZON - h, w, h);
+        ctx.fillStyle = 'rgba(120, 90, 60, 0.15)';
+        for (let k = 0; k < 30; k++) ctx.fillRect(x + 20 + r() * w, HORIZON - h + r() * h, 6 + r() * 14, 3);
+        const dx = x + 20 + w / 2 - 50, dy = HORIZON - 230;
+        ctx.fillStyle = '#5a3416'; ctx.fillRect(dx - 12, dy - 12, 124, 242);
+        ctx.fillStyle = '#7a4a22'; ctx.fillRect(dx, dy, 100, 230);
+        ctx.fillStyle = '#c8a040'; // brass studs
+        for (let sy = dy + 20; sy < dy + 220; sy += 30) for (const sx of [dx + 22, dx + 78]) { ctx.beginPath(); ctx.arc(sx, sy, 4, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = '#6a3e1c'; ctx.beginPath(); ctx.arc(dx + 50, dy - 12, 62, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#9a8a70'; ctx.fillRect(x + 30, HORIZON - 40, w - 20, 26); // the baraza, a stone bench along the wall
+        for (const wx of [x + 50, x + w - 60]) { ctx.fillStyle = '#2a3a44'; ctx.fillRect(wx, HORIZON - h + 40, 40, 60); }
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#c8a87c'], [1, '#8a6a48']]);
+}
+
 /** Shogi: a tatami hall opening onto an autumn garden: maples, a stone lantern, and a scroll in the alcove. */
 function paintMapleGarden(ctx) {
     const r = rng(83);
@@ -1402,6 +1433,7 @@ const ENVIRONMENTS = {
     NineMensMorris: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 120, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },
     DotsAndBoxes: { pano: paintClassroom, floor: 'planks', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#e6ddc6', sun: '#fffaf0', hemi: '#f6f2ea', ground: '#9a8a68' },
+    Bao: { pano: paintStoneTown, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 400, fog: '#e8c89a', sun: '#fff0d0', hemi: '#ffeedd', ground: '#a07850' },
     Shogi: { pano: paintMapleGarden, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 300, fog: '#d8b48a', sun: '#fff0dc', hemi: '#fff2e4', ground: '#8a7a50' },
     LinesOfAction: { pano: paintSixtiesDen, floor: 'shag', nearTiles: 1.4, horizon: 0.44, panoX: 250, fog: '#c9a77a', sun: '#fff0d8', hemi: '#ffeedd', ground: '#7a5a3a' },
     Fanorona: { pano: paintBaobabs, floor: 'mudbrick', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#e8a870', sun: '#ffd9a0', hemi: '#ffe4c4', ground: '#8a4a28' },
