@@ -475,14 +475,15 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
 
     // ── Notation ────────────────────────────────────────────────────
 
+    /// <summary>A point in Go coordinates ("K10"): columns from A skipping I, rows from 1 at the bottom.</summary>
+    public static string PointName(int index, int size) => $"{"ABCDEFGHJKLMNOPQRST"[index % size]}{size - index / size}";
+
     /// <summary>Go coordinates: columns from A skipping I, rows from 1 at the bottom; "D5 (×2)" for captures.</summary>
     public string? Describe(Board before, Board after, int from, int to, Player mover)
     {
         if (from == PassFrom) return "Pass";
         if (from != -1) return null;
-        const string columns = "ABCDEFGHJKLMNOPQRST";
-        int size = before.Size;
-        var point = $"{columns[to % size]}{size - to / size}";
+        var point = PointName(to, before.Size);
         var them = mover == Player.X ? Player.O : Player.X;
         int captured = before.Cells.Count(c => c == them) - after.Cells.Count(c => c == them);
         return captured > 0 ? $"{point} (×{captured})" : point;

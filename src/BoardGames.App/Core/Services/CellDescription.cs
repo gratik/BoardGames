@@ -11,7 +11,7 @@ public static class CellDescription
     // Boards read like a chessboard: columns a, b, c… and rows numbered from the bottom, matching Move History.
     private static readonly HashSet<GameType> CoordinateGames =
     [
-        GameType.Chess, GameType.Draughts, GameType.Breakthrough, GameType.Hnefatafl, GameType.Go,
+        GameType.Chess, GameType.Draughts, GameType.Breakthrough, GameType.Hnefatafl,
         GameType.Gomoku, GameType.Othello, GameType.Hex, GameType.TakeTheBrain,
     ];
 
@@ -82,6 +82,8 @@ public static class CellDescription
                 : LudoBoard.SafeCells.Contains(index) ? $"Row {r}, column {c}, safe square"
                 : $"Row {r}, column {c}";
         }
+        // Go names points as Move History does: no I column, capital letters ("K10").
+        if (game == GameType.Go && index < size * size) return GoRules.PointName(index, size);
         int layer = index / (size * size), rest = index % (size * size);
         int row = rest / size, col = rest % size;
         var pos = CoordinateGames.Contains(game) ? $"{(char)('a' + col)}{size - row}" : $"Row {row + 1}, column {col + 1}";

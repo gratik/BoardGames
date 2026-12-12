@@ -1,6 +1,6 @@
 # Roadmap
 
-Priority order, highest first. Tick items off as they land.
+Priority order, highest first. Tick items off as they land. Bugs and niggles found in passing go in as unticked items straight away (bugs under *Correctness*, niggles under *Polish*), with when and how they were found, so they are not lost.
 
 ## 1. Correctness
 
@@ -9,6 +9,8 @@ Priority order, highest first. Tick items off as they land.
 - [x] **Code Breaker computer player** — code setting is now a real move; the computer can crack your code (Knuth's method on Hard) or set one. Pick a side with *Play as* in PvC.
 - [x] **Battleship as two grids** — a separate ocean per player, fleet placement (click, rotate, or random), and a probability-hunting computer opponent.
 - [x] **Play as X or O against the computer** — e.g. Chess as Black; the computer only moves on its own turn, and undo, stats and fog of war follow your side.
+- [ ] **Help opens on the wrong game** — the Help dialog opens on the game that was showing when the page loaded (usually Tic-Tac-Toe), not the one being played. `HelpDialog` sets `SelectedGame` in `OnParametersSet`, which runs only once because the dialog has no parameters; it should pick `ViewModel.SelectedGame` each time Help is opened. *Found 2026-12-12 while checking the Reversi rename.*
+- [x] **Go screen-reader labels match Move History** — the board read "j10" for the point Move History calls "K10", because the labels used chess letters (with an I column). Go labels now use `GoRules.PointName` ("K10, Black stone"). *Found and fixed 2026-12-12 with the bigger Go boards.*
 
 ## 2. Polish
 
