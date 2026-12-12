@@ -103,7 +103,7 @@ From the list of ancient, race, mancala, hunting and abstract games. Already her
 
 | # | Game | Why this order |
 |---|------|----------------|
-| 1 | **Rename Othello to Reversi** | "Othello" is a registered trademark; Reversi is the traditional name for the same game. Keep "Othello" in the tagline or search terms so it can still be found by that name. |
+| 1 | ~~**Rename Othello to Reversi**~~ ✅ done | "Othello" is a registered trademark; Reversi is the traditional name for the same game. Shown as Reversi; the help mentions the Othello edition, and the internal id stays `Othello` so saved progress survives. |
 | 2 | **Go 13×13 and 19×19** | A board-size choice on the existing Go (like Draughts' variants). Scoring and captures already work; the computer needs a time or depth cap on the bigger boards. |
 | 3 | **Tablut** | A rules choice on Hnefatafl: the 9×9 Sámi game (Linnaeus' rules), king captured on four sides near the throne. Same pieces and movement. |
 | 4 | **Nard (Long Nardy)** | A rules choice on Backgammon: both players run the same direction, no hitting, a single checker blocks a point, start from one stack. Reuses the board, dice and bearing off. |

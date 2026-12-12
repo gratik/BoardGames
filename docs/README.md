@@ -38,7 +38,7 @@ dotnet test tests/BoardGames.Tests
 | Draughts / Checkers | `DraughtsRules` (rule sets in `DraughtsVariant`) | Movement; a capture is played jump by jump; English, International, Brazilian, Russian or Pool rules | 8×8 (10×10 for International) |
 | Take the Brain | `TakeTheBrainRules` | Movement | 7×8 (the printed board, in an 8×8 grid) |
 | Connect Four | `ConnectFourRules` | Placement | 7×7 |
-| Othello | `OthelloRules` | Placement | 8×8 |
+| Reversi | `OthelloRules` (id `Othello`) | Placement | 8×8 |
 | Chess | `ChessRules` | Movement | 8×8 |
 | Gomoku | `GomokuRules` | Placement | 15×15 |
 | Breakthrough | `BreakthroughRules` | Movement | 8×8 |

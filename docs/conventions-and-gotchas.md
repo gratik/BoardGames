@@ -193,6 +193,10 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - `IGameEngine.HumanSide` (picked in the header in PvC) decides who the computer plays. Undo in PvC rewinds until it is the human's turn again
 - PvC stats are recorded from the human's point of view
 
+### Reversi keeps the `Othello` id
+
+- The game is shown as **Reversi** (Othello is a trademark), but `GameType.Othello`, `OthelloRules`, `OthelloHelp` and the JS keys (`'Othello'` in pieces, music, ambience, backdrops) keep the old name. Saved records, achievements and settings are keyed by the enum name, so renaming it would lose players' progress
+
 ### Draughts / Checkers (`DraughtsRules`, `DraughtsVariant`)
 
 - Five rule sets chosen by `board.Variant`: English / American (0), International 10×10 (1), Brazilian (2), Russian (3), Pool checkers (4). `DraughtsVariant` holds each one's flags (men capture backwards, flying kings, most captures, crowned mid-capture, crowning ends the move)

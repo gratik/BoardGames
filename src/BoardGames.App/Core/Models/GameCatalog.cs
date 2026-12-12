@@ -69,7 +69,7 @@ public static class GameCatalog
             Icon: "🧠", Tagline: "Capture the opponent's Brain", ShowsCaptures: true),
         new(GameType.ConnectFour, "Connect Four", typeof(ConnectFourRules), 7, WinLength: 4,
             Icon: "🔴", Tagline: "Drop discs, line up four"),
-        new(GameType.Othello, "Othello", typeof(OthelloRules), 8,
+        new(GameType.Othello, "Reversi", typeof(OthelloRules), 8,
             Icon: "⚫", Tagline: "Outflank and flip to own the board"),
         new(GameType.Chess, "Chess", typeof(ChessRules), 8, FirstSide: "Play White", SecondSide: "Play Black",
             Icon: "♞", Tagline: "The classic game of kings", ShowsCaptures: true),
@@ -152,7 +152,7 @@ public static class GameCatalog
             GameType.Hex => ("⬢", true),
             GameType.DotsAndBoxes => ("▦", true),
             GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout => ("●", true),
-            _ => ("●", true), // Connect Four, Othello, Nine Men's Morris, Chinese Checkers
+            _ => ("●", true), // Connect Four, Reversi, Nine Men's Morris, Chinese Checkers
         };
     }
 
