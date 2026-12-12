@@ -7,7 +7,7 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard, backgammonCell, LUDO, PACHISI, RAINBOW, KNOCK, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
+import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, RAINBOW, KNOCK, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS } from './palette.js';
@@ -505,10 +505,11 @@ class BoardRenderer {
      */
     sowMancala(state, next) {
         const prev = this.pieces;
+        const { xStore, oStore, ring } = mancalaLayout(state.size);
         const changed = [];
-        for (let i = 0; i < 14; i++) if (prev.get(i)?.key !== next.get(i)?.key) changed.push(i);
+        for (let i = 0; i < ring; i++) if (prev.get(i)?.key !== next.get(i)?.key) changed.push(i);
         if (!changed.length) return;
-        const source = changed.find(i => prev.has(i) && !next.has(i) && i !== 6 && i !== 13) ?? changed[0];
+        const source = changed.find(i => prev.has(i) && !next.has(i) && i !== xStore && i !== oStore) ?? changed[0];
         const step = Math.min(110, this.pace * 0.3);
         for (const i of changed) {
             const old = prev.get(i);
@@ -523,7 +524,7 @@ class BoardRenderer {
             if (!n) continue;
             const e = this.spawn(i, n);
             if (!e) continue;
-            const delay = ((i - source + 14) % 14) * step;
+            const delay = ((i - source + ring) % ring) * step;
             this.sfx('seed', delay);
             const node = e.node, base = node.scaling.clone();
             node.scaling.copyFrom(base.scale(0.6));

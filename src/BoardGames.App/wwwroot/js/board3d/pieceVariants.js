@@ -1,10 +1,13 @@
-import { backgammonCell } from './boards.js';
+import { backgammonCell, mancalaLayout } from './boards.js';
 
 /** Per-cell shape variant a piece needs beyond its type (ship hull ends, seed counts, line direction). */
 export function variantFor(state, i, piece) {
     switch (state.game) {
         case 'Battleship': return shipVariant(state.pieces, state.owners, state.size, i);
-        case 'Mancala': return `${state.counts[i]}${i === 6 || i === 13 ? 's' : ''}`;
+        case 'Mancala': {
+            const { xStore, oStore } = mancalaLayout(state.size);
+            return `${state.counts[i]}${i === xStore || i === oStore ? 's' : ''}`;
+        }
         case 'DotsAndBoxes': return piece === 'Mark' ? (Math.floor(i / state.size) % 2 === 0 ? 'h' : 'v') : '';
         case 'Backgammon': {
             if (i === 28) { // remaining dice, stored as base-7 digits

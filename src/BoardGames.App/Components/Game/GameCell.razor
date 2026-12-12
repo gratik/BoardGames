@@ -181,7 +181,7 @@
             }
 
             if (CurrentGame == GameType.Mancala)
-                return Index < BoardGames.App.Core.Services.MancalaRules.Ring && Count > 0 ? Count.ToString() : "";
+                return Index < BoardGames.App.Core.Services.MancalaRules.RingFor(BoardSize) && Count > 0 ? Count.ToString() : "";
 
             if (BoardGames.App.Core.Services.PalaceChess.IsPalaceGame(CurrentGame))
                 return BoardGames.App.Core.Services.PalaceChess.Glyph(CurrentGame, Piece, Value);

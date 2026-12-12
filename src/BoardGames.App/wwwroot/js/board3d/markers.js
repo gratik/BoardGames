@@ -211,9 +211,7 @@ export const markerMethods = {
         // Mancala: ring the pits you may sow from, and label every pit with its seed count.
         if (game === 'Mancala') {
             for (const i of state.clickable) if (has(i)) this.ring(i, COLOURS.valid, 1.02, 0.035, state.validDestinations.includes(i), 0.6);
-            for (let i = 0; i < 14; i++) {
-                const cell = this.board.cells.get(i);
-                if (!cell) continue;
+            for (const [i, cell] of this.board.cells) {
                 const n = state.counts[i] ?? 0;
                 const label = B.MeshBuilder.CreateGround('count', { width: cell.store ? 0.7 : 0.5, height: cell.store ? 0.42 : 0.3 }, this.scene);
                 label.position.copyFrom(cell.labelPos);

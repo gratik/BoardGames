@@ -704,19 +704,32 @@ function buildCodeBreaker(B, scene, mats, state) {
 
 // ── Mancala: carved wooden board ─────────────────────────────────────
 
-/** World position of a Mancala cell's bowl centre (pits 0–5 near row, 7–12 far row, stores at the ends). */
-export function mancalaCellXZ(i) {
-    const spacing = 1.15;
-    if (i <= 5) return [(i - 2.5) * spacing, -0.75];        // X's pits, left → right
-    if (i === 6) return [4.35, 0];                          // X's store (right)
-    if (i <= 12) return [(2.5 - (i - 7)) * spacing, 0.75];  // O's pits, right → left
-    return [-4.35, 0];                                      // O's store (left)
+/**
+ * Pits a side and the cells of the stores: 6 pits on Kalah and Oware's 4×4 board, 7 on Congkak's 5×5
+ * (mirrors MancalaRules.PitsFor).
+ */
+export function mancalaLayout(size) {
+    const pits = size >= 5 ? 7 : 6;
+    return { pits, xStore: pits, oStore: 2 * pits + 1, ring: 2 * pits + 2 };
 }
 
-const MANCALA_W = 10.4, MANCALA_D = 3.3, PIT_DEPTH = 0.28;
+const MANCALA_SPACING = 1.15;
+
+/** World position of a Mancala cell's bowl centre (X's pits near row, O's far row, stores at the ends). */
+export function mancalaCellXZ(i, pits = 6) {
+    const mid = (pits - 1) / 2, storeX = (pits / 2) * MANCALA_SPACING + 0.9;
+    if (i < pits) return [(i - mid) * MANCALA_SPACING, -0.75];                    // X's pits, left → right
+    if (i === pits) return [storeX, 0];                                           // X's store (right)
+    if (i <= 2 * pits) return [(mid - (i - pits - 1)) * MANCALA_SPACING, 0.75];   // O's pits, right → left
+    return [-storeX, 0];                                                          // O's store (left)
+}
+
+const MANCALA_D = 3.3, PIT_DEPTH = 0.28;
 
 function buildMancala(B, scene, mats, state) {
     const root = new B.TransformNode('board', scene);
+    const { pits, xStore, oStore, ring } = mancalaLayout(state.size);
+    const MANCALA_W = 2 * mancalaCellXZ(xStore, pits)[0] + 1.7;
     const cells = new Map();
     const wood = mats.wood('mancala', '#9a5b2c', '#5e3416', 97, 0.45);
     const bowlWood = mats.wood('mancala-bowl', '#6e3d1b', '#3c1e0a', 101, 0.35);
@@ -733,9 +746,9 @@ function buildMancala(B, scene, mats, state) {
         ctx.strokeStyle = 'rgba(40, 18, 5, 0.6)';
         ctx.lineWidth = 6;
         ctx.beginPath(); ctx.roundRect(8, 8, w - 16, h - 16, h / 2 - 8); ctx.stroke();
-        for (let i = 0; i < 14; i++) {
-            const [x, z] = mancalaCellXZ(i);
-            const store = i === 6 || i === 13;
+        for (let i = 0; i < ring; i++) {
+            const [x, z] = mancalaCellXZ(i, pits);
+            const store = i === xStore || i === oStore;
             const cx = (x + MANCALA_W / 2) * res, cy = (MANCALA_D / 2 - z) * res;
             const rx = 0.5 * res, ry = (store ? 1.3 : 0.5) * res;
             ctx.strokeStyle = 'rgba(30, 12, 2, 0.75)'; ctx.lineWidth = 10;
@@ -764,9 +777,9 @@ function buildMancala(B, scene, mats, state) {
     }
 
     // Bowls (lathed dishes) and pick targets
-    for (let i = 0; i < 14; i++) {
-        const [x, z] = mancalaCellXZ(i);
-        const store = i === 6 || i === 13;
+    for (let i = 0; i < ring; i++) {
+        const [x, z] = mancalaCellXZ(i, pits);
+        const store = i === xStore || i === oStore;
         const bowl = B.MeshBuilder.CreateLathe('bowl', {
             shape: [[0, -PIT_DEPTH], [0.22, -PIT_DEPTH + 0.02], [0.38, -PIT_DEPTH + 0.08], [0.47, -0.12], [0.51, 0]].map(([r, y]) => new B.Vector3(r, y, 0)),
             tessellation: 40, sideOrientation: B.Mesh.DOUBLESIDE,
@@ -784,7 +797,7 @@ function buildMancala(B, scene, mats, state) {
             pick.metadata = { cell: i };
             pick.parent = root;
         }
-        cells.set(i, { pos, pick, store, labelPos: new B.Vector3(x, 0.006, store ? -1.45 : z + (i <= 5 ? -0.6 : 0.6)) });
+        cells.set(i, { pos, pick, store, labelPos: new B.Vector3(x, 0.006, store ? -1.45 : z + (i < pits ? -0.6 : 0.6)) });
     }
 
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.82 }, markerLift: PIT_DEPTH - 0.01 };

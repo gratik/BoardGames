@@ -44,7 +44,7 @@ dotnet test tests/BoardGames.Tests
 | Breakthrough | `BreakthroughRules` | Movement | 8×8 |
 | Battleship | `BattleshipRules` | Placement (shots) | 10×10 |
 | Code Breaker | `CodeBreakerRules` | Placement (pegs) | 11×11 |
-| Mancala (Kalah) | `MancalaRules` | Placement (pick a pit; seeds in `Board.GetCount`) | 4×4 (14 cells used) |
+| Mancala (Kalah, Oware, Congkak) | `MancalaRules` | Placement (pick a pit; seeds in `Board.GetCount`); rules variants | 4×4 (14 cells used), 5×5 for Congkak (16) |
 | Nine Men's Morris | `NineMensMorrisRules` | Placement, then movement (phases) | 7×7 (24 points used) |
 | Hex | `HexRules` | Placement | 11×11 rhombus |
 | Dots and Boxes | `DotsAndBoxesRules` | Placement (draw a line) | 11×11 grid = 5×5 boxes |
