@@ -164,6 +164,14 @@ public static class TutorialCatalog
             Play("Your turn again: roll, then move."),
             Say("When all your checkers are home, bear them off. The first to bear off all fifteen wins. " + Finish),
         ]),
+        new(GameType.HareAndHounds,
+        [
+            Say("You are the three hounds, on the left; the hare is on the right. Each turn, move one hound one step along a line."),
+            Play("Hounds can go forward (right) or straight up or down, but never back. Move a hound."),
+            Say("Keep the hounds level with each other. If the hare gets to the left of all three, it has escaped and wins."),
+            Play("Move another hound."),
+            Say("Corner the hare so it can't move and you win, but don't shuffle up and down for 10 moves in a row, or the hare wins. " + Finish),
+        ]),
         new(GameType.AaduPuli,
         [
             Say("You are the goats: 15 of them against 3 tigers, which start at the top of the triangle. Pieces move along the lines, one step at a time."),

@@ -39,6 +39,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'FoxAndGeese': return buildFoxBoard(B, scene, mats, state);
         case 'BaghChal': return buildBaghChal(B, scene, mats, state);
         case 'AaduPuli': return buildAaduPuli(B, scene, mats, state);
+        case 'HareAndHounds': return buildHareAndHounds(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -2338,4 +2339,60 @@ function buildAaduPuli(B, scene, mats, state) {
         extent.isVisible = false; extent.isPickable = false; extent.parent = root;
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.82 }, markerLift: 0.012, hand };
+}
+
+// ── Hare and Hounds: the 11-point board, inked on an oak panel ───────
+
+/** Same layout as HareAndHoundsRules: a 5×5 grid with the board in its bottom three rows (a–e, ranks 1–3). */
+export const HARE = (() => {
+    const at = (r, c) => (r + 2) * 5 + c;
+    const lines = [
+        [at(0, 1), at(0, 2), at(0, 3)], [0, 1, 2, 3, 4].map(c => at(1, c)), [at(2, 1), at(2, 2), at(2, 3)],
+        ...[1, 2, 3].map(c => [at(0, c), at(1, c), at(2, c)]),
+        [at(1, 0), at(0, 1)], [at(1, 0), at(2, 1)], [at(0, 1), at(1, 2), at(2, 3)], [at(2, 1), at(1, 2), at(0, 3)],
+        [at(0, 3), at(1, 4)], [at(2, 3), at(1, 4)],
+    ];
+    const points = [...new Set(lines.flat())];
+    return { lines, points, xz: p => [((p % 5) - 2) * 1.8, (3 - Math.floor(p / 5)) * 1.8] };
+})();
+
+function buildHareAndHounds(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 9.2, D = 5.4, res = 110;
+    const frame = B.MeshBuilder.CreateBox('hare-frame', { width: W + 0.5, height: 0.32, depth: D + 0.5 }, scene);
+    frame.position.y = -0.16;
+    frame.material = mats.wood('hare-frame', '#5a3a1e', '#2e1c0c', 401, 0.4);
+    frame.receiveShadows = true; frame.isPickable = false; frame.parent = root;
+    const top = B.MeshBuilder.CreateGround('hare-top', { width: W, height: D }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('hare-top', W * res, D * res, (ctx, w, h) => {
+        drawWoodGrain(ctx, Math.max(w, h), '#c9a46c', '#946c3c', 409, 120);
+        const px = x => (x + W / 2) * res, pz = z => (D / 2 - z) * res;
+        ctx.strokeStyle = 'rgba(40, 22, 10, 0.9)'; ctx.lineWidth = res * 0.06; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        for (const line of HARE.lines) {
+            ctx.beginPath();
+            line.forEach((p, k) => { const [x, z] = HARE.xz(p); k ? ctx.lineTo(px(x), pz(z)) : ctx.moveTo(px(x), pz(z)); });
+            ctx.stroke();
+        }
+        for (const p of HARE.points) {
+            const [x, z] = HARE.xz(p);
+            ctx.fillStyle = '#2c1a0c'; ctx.beginPath(); ctx.arc(px(x), pz(z), res * 0.16, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#d8b884'; ctx.beginPath(); ctx.arc(px(x), pz(z), res * 0.09, 0, Math.PI * 2); ctx.fill();
+        }
+        // The hounds' end and the hare's, burnt in.
+        ctx.fillStyle = 'rgba(50, 28, 12, 0.75)'; ctx.font = `italic ${res * 0.3}px Georgia, serif`; ctx.textAlign = 'center';
+        ctx.fillText('les chiens', px(-3.6), pz(-2.2)); ctx.fillText('le lièvre', px(3.6), pz(-2.2));
+    }, { gloss: 0.4 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (const p of HARE.points) {
+        const [x, z] = HARE.xz(p);
+        const pos = new B.Vector3(x, 0, z);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: 1.2, height: 0.1, depth: 1.2 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.85 }, markerLift: 0.012 };
 }

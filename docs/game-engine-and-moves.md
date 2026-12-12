@@ -72,6 +72,7 @@ notations.Add(MoveNotation.Describe(_currentRules, before, board, from, to, move
 | Chess | `e4`, `Nbd2`, `exd5`, `dxe6 e.p.`, `O-O`, `e8=Q`, `Qh5+`, `Qxf7#` |
 | Go | `D5`, `F5 (×2)` (captures), `Pass` — columns A–J without I |
 | Backgammon | `Rolled 3-1`, `13/8`, `bar/22`, `6/off`, `*` for a hit — points numbered from the mover's side (in Nard too, where 24 is the mover's head) |
+| Hare and Hounds | The default grid notation (the ends are `a2` and `e2`) |
 | Aadu Puli Aattam | The default grid notation, like Bagh Chal's (the apex is `c5`) |
 | Bagh Chal | The default grid notation: `c3` for placing a goat, `b2–c2`, and `a1×c3` for a tiger's jump |
 | Fox and Geese | The default grid notation: `d2–d3`, and `d4×d6` for a jump (each jump of a chain is its own entry) |

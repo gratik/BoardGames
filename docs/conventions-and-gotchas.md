@@ -190,6 +190,11 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
 - Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
+### Hare and Hounds (`HareAndHoundsRules`)
+
+- The 11 points sit in the bottom three rows of a 5×5 grid (the ends are a2 and e2); the top row keeps `TurnCell` and `StallCell` (the hounds' moves straight up or down in a row; 10 lets the hare win). The lines are a `HuntBoard`
+- The game can never repeat a position (hounds only go forward, or sideways a limited number of times), so the computer solves it exactly with a memoised search over (hare, hounds, side to move, stalls). Hard plays perfectly and always wins with the hounds; Medium and Easy play a random move 25% and 60% of the time. `HareAndHoundsRules.Value` gives a position's perfect-play value
+
 ### Tiger hunt games (`TigersAndGoatsRules`: Bagh Chal, Aadu Puli Aattam)
 
 - The rules, computer player and prompts live in `TigersAndGoatsRules`; each game gives its grid size, its board as a `HuntBoard`, the tigers' starting points, the number of goats and how many the tigers need. `HuntBoard.FromLines` builds a board from its lines listed point by point (a step is to the next point on a line, a jump to the one after); `HuntBoard.From(AlquerqueGrid)` builds the alquerque board

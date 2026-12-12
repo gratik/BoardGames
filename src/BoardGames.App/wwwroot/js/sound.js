@@ -190,6 +190,11 @@ window.tttSound = (function () {
             voice: 'horn', tune: 'modal', root: 57, beat: 0.18,
             land: thunk(400, 95), capture: () => { tone(70, 0.4, { gain: 0.35, toFreq: 45 }); noise(0.2, { filter: 'lowpass', freq: 500, gain: 0.3 }); },
         },
+        HareAndHounds: {
+            voice: 'horn', tune: 'major', root: 58, beat: 0.12,
+            // Soft pads on oak.
+            land: thunk(700, 150),
+        },
         AaduPuli: {
             voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.12,
             // Stone or shell counters on a granite floor.

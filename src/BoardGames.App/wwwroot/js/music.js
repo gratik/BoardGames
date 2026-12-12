@@ -109,11 +109,15 @@ window.bgMusic = (function () {
         hunt: { title: 'Over the Frozen Field', bpm: 104, steps: 12, key: 57, scale: DORIAN, prog: [i, i, VII, i, VI, VII, i, i],
             lead: 'horn', bass: 'drone', chords: 'arp', chordPat: 'x..x..x..x..', bassPat: 'x.....x.....',
             melody: 'x.xx..x.x.x.', density: 0.6, drums: { frame: 'x..x..x..x..' } },
-        // A bamboo flute over a drone and a madal-like drum, in a pentatonic mode.
         // A veena-like pluck over a tanpura drone and mridangam-ish strokes, in a bright raga mode.
         veena: { title: 'Temple Courtyard at Noon', bpm: 96, steps: 16, key: 50, scale: YAMAN, prog: [[0, 7, 12], [0, 7, 12], [0, 5, 12], [0, 7, 12]],
             lead: 'koto', bass: 'drone', chords: 'arp', chordPat: 'x.......x.......', bassPat: 'x...............',
             melody: 'x.xx.x..x.x.xx..', density: 0.65, drums: { doum: 'x..x....x..x....', tek: '..x...x...x...x.' } },
+        // A bamboo flute over a drone and a madal-like drum, in a pentatonic mode.
+        // A hunting horn's fanfare in a lilting 6/8, as for a French hunt.
+        chasse: { title: 'The Hounds Are Out', bpm: 112, steps: 12, key: 58, scale: MAJOR, prog: [I, I, V, I, IV, I, V, I],
+            lead: 'horn', bass: 'pluckBass', chords: 'arp', chordPat: 'x..x..x..x..', bassPat: 'x.....x.....',
+            melody: 'x.xx.xx.xx..', density: 0.7, drums: { frame: 'x..x.xx..x..' } },
         himalaya: { title: 'Above the Terraces', bpm: 92, steps: 16, key: 62, scale: PENTA, prog: [[0, 7, 12], [0, 7, 12], [-3, 4, 9], [0, 7, 12]],
             lead: 'whistle', bass: 'drone', chords: 'pad', chordPat: 'x...............', bassPat: 'x.......x.......',
             melody: 'x..x.x..xx.x..x.', density: 0.6, drums: { doum: 'x.....x...x.....', frame: '..x.x...x.x...x.' } },
@@ -138,7 +142,7 @@ window.bgMusic = (function () {
     const STYLE_FOR = {
         TicTacToe: 'chiptune', Chess: 'baroque', Draughts: 'parlour', TakeTheBrain: 'funk70s', ConnectFour: 'toybox',
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
-        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena',
+        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena', HareAndHounds: 'chasse',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
         RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Goose: 'polder',
     };

@@ -151,6 +151,9 @@ public static class GameCatalog
             FirstSide: "Goats (move first)", SecondSide: "Tigers",
             Icon: "🐐", Tagline: "South India's goats and tigers: 15 goats against 3 tigers on the triangle board",
             Variants: AaduPuliRules.Variants.Select(v => new GameVariant(v, AaduPuliRules.BoardDimension)).ToList()),
+        new(GameType.HareAndHounds, "Hare and Hounds", typeof(HareAndHoundsRules), HareAndHoundsRules.Size,
+            FirstSide: "Hounds (move first)", SecondSide: "Hare",
+            Icon: "🐇", Tagline: "Three hounds that can't turn back try to corner one quick hare on an 11-point board"),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);

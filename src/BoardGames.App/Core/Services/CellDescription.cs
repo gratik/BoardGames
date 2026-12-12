@@ -13,7 +13,7 @@ public static class CellDescription
     [
         GameType.Chess, GameType.Draughts, GameType.Breakthrough, GameType.Hnefatafl,
         GameType.Gomoku, GameType.Othello, GameType.Hex, GameType.TakeTheBrain, GameType.Xiangqi, GameType.Janggi,
-        GameType.FoxAndGeese, GameType.BaghChal, GameType.AaduPuli,
+        GameType.FoxAndGeese, GameType.BaghChal, GameType.AaduPuli, GameType.HareAndHounds,
     ];
 
     /// <summary>The colour or name a side's pieces go by in <paramref name="game"/>, or null to use "X"/"O".</summary>
@@ -33,6 +33,8 @@ public static class CellDescription
         (GameType.FoxAndGeese, Player.O) => "Fox",
         (GameType.BaghChal or GameType.AaduPuli, Player.X) => "Goats",
         (GameType.BaghChal or GameType.AaduPuli, Player.O) => "Tigers",
+        (GameType.HareAndHounds, Player.X) => "Hounds",
+        (GameType.HareAndHounds, Player.O) => "Hare",
         _ => null,
     };
 
@@ -173,13 +175,14 @@ public static class CellDescription
             PieceType.Pawn when game is GameType.Draughts => "man",
             PieceType.Pawn when game is GameType.Backgammon => "checker",
             _ when PalaceChess.IsPalaceGame(game) => PalaceChess.PieceName(game, piece),
-            _ when game is GameType.FoxAndGeese or GameType.BaghChal or GameType.AaduPuli => null,
+            _ when game is GameType.FoxAndGeese or GameType.BaghChal or GameType.AaduPuli or GameType.HareAndHounds => null,
             PieceType.BlackPeg => "black peg",
             PieceType.WhitePeg => "white peg",
             _ => piece.ToString().ToLowerInvariant(),
         };
         if (game is GameType.FoxAndGeese) return owner == Player.O ? "the fox" : "a goose";
         if (game is GameType.BaghChal or GameType.AaduPuli) return owner == Player.O ? "a tiger" : "a goat";
+        if (game is GameType.HareAndHounds) return owner == Player.O ? "the hare" : "a hound";
         var label = what is null ? $"marked {side}" : $"{side} {what}";
         return count > 1 ? $"{label} ×{count}" : label;
     }
@@ -245,6 +248,15 @@ public static class CellDescription
                     _ => "Not a point",
                 };
             }
+            case GameType.HareAndHounds when size == HareAndHoundsRules.Size && !HareAndHoundsRules.IsPoint(index):
+                return index switch
+                {
+                    HareAndHoundsRules.TurnCell => count == 1 ? "Hare to move" : "Hounds to move",
+                    HareAndHoundsRules.StallCell when count > 0 => count == 1
+                        ? "Hounds: 1 move straight up or down"
+                        : $"Hounds: {count} moves in a row straight up or down ({HareAndHoundsRules.StallLimit} lets the hare win)",
+                    _ => "Not a point",
+                };
             case GameType.CodeBreaker when piece == PieceType.Hit:
                 if (index == CodeBreakerRules.LockCell) return "Secret code locked";
                 if (index % CodeBreakerRules.RowSize == CodeBreakerRules.SubmittedMarkerColumn && index < CodeBreakerRules.SecretCodeStart)

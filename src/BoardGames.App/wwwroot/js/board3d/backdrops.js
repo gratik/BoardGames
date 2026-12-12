@@ -976,6 +976,36 @@ function paintHimalaya(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#7a9a52'], [1, '#4c6a32']]);
 }
 
+/** Hare and Hounds: an autumn meadow at the edge of a wood, hedgerows and a château on the hill. */
+function paintAutumnWood(ctx) {
+    const r = rng(41);
+    vgrad(ctx, 0, HORIZON, [[0, '#7fa8d4'], [0.7, '#d9e2e6'], [1, '#f1e2c6']]);
+    // Rolling hills, the château on the far one.
+    ctx.fillStyle = '#9aa86a';
+    ctx.beginPath(); ctx.moveTo(0, HORIZON);
+    for (let x = 0; x <= PANO_W; x += 40) ctx.lineTo(x, HORIZON - 120 - Math.sin(x / 260) * 50 - Math.sin(x / 90) * 10);
+    ctx.lineTo(PANO_W, HORIZON); ctx.fill();
+    const cx = 1300, cy = HORIZON - 175;
+    ctx.fillStyle = '#e8dcc4'; ctx.fillRect(cx - 70, cy - 50, 140, 50);
+    ctx.fillStyle = '#5a6a80';
+    for (const tx of [cx - 70, cx + 50]) {
+        ctx.fillStyle = '#e8dcc4'; ctx.fillRect(tx, cy - 80, 20, 80);
+        ctx.fillStyle = '#5a6a80'; ctx.beginPath(); ctx.moveTo(tx - 4, cy - 80); ctx.lineTo(tx + 10, cy - 110); ctx.lineTo(tx + 24, cy - 80); ctx.fill();
+    }
+    ctx.beginPath(); ctx.moveTo(cx - 74, cy - 50); ctx.lineTo(cx, cy - 78); ctx.lineTo(cx + 74, cy - 50); ctx.fill();
+    // The wood: autumn trees in russet, gold and the last greens.
+    const leaves = ['#b5542a', '#d08a2c', '#e0b43a', '#8a3a1e', '#6f7a30'];
+    for (let i = 0; i < 70; i++) {
+        const x = r() * PANO_W, s = 0.6 + r() * 0.8, y = HORIZON - 30 - r() * 40;
+        if (Math.abs(x - cx) < 140 && r() < 0.8) continue;
+        ctx.fillStyle = '#4a3020'; ctx.fillRect(x - 4 * s, y - 60 * s, 8 * s, 60 * s);
+        for (let k = 0; k < 4; k++) blob(ctx, x + (r() - 0.5) * 60 * s, y - 80 * s - r() * 50 * s, 40 * s, 32 * s, leaves[Math.floor(r() * leaves.length)]);
+    }
+    // A hedgerow along the meadow's edge.
+    for (let x = 0; x < PANO_W; x += 26) blob(ctx, x, HORIZON - 12, 22, 16, r() < 0.5 ? '#5a6a2a' : '#7a5a24');
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#8a9446'], [1, '#4f5a24']]);
+}
+
 /** Aadu Puli Aattam: a South Indian temple courtyard: a tiered gopuram tower, a pillared hall and coconut palms. */
 function paintGopuram(ctx) {
     const r = rng(23);
@@ -1193,6 +1223,7 @@ const ENVIRONMENTS = {
     NineMensMorris: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 120, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },
     DotsAndBoxes: { pano: paintClassroom, floor: 'planks', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#e6ddc6', sun: '#fffaf0', hemi: '#f6f2ea', ground: '#9a8a68' },
+    HareAndHounds: { pano: paintAutumnWood, floor: 'grass', nearTiles: 1.4, horizon: 0.44, panoX: 400, fog: '#e8d6b4', sun: '#ffe6bc', hemi: '#fff0d8', ground: '#5d6a2e', extras: 'petals' },
     AaduPuli: { pano: paintGopuram, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#f2dfc0', sun: '#fff1d4', hemi: '#fff0dc', ground: '#7a6a58', extras: 'petals' },
     BaghChal: { pano: paintHimalaya, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 600, fog: '#dce6f0', sun: '#fff3dc', hemi: '#eaf1fa', ground: '#6c4a2e', extras: 'petals' },
     FoxAndGeese: { pano: paintWinterFarm, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#dfe6ee', sun: '#fff2dc', hemi: '#e8eef6', ground: '#d8dde3' },

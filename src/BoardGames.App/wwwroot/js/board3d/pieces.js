@@ -86,6 +86,7 @@ export class PieceFactory {
             case 'Hnefatafl': return this.taflPiece(piece, owner);
             case 'BaghChal':
             case 'AaduPuli': return piece === 'King' ? this.tiger(owner) : this.goat(owner);
+            case 'HareAndHounds': return piece === 'King' ? this.hare(owner) : this.hound(owner);
             case 'FoxAndGeese': return piece === 'King' ? this.fox(owner) : this.goose(owner);
             case 'Xiangqi': case 'Janggi': return this.palacePiece(game, piece, owner);
             case 'ChineseCheckers': return this.marble(owner);
@@ -1090,6 +1091,78 @@ export class PieceFactory {
         tail.material = red; tail.parent = root;
         const tip = B.MeshBuilder.CreateSphere('fox-tail-tip', { diameter: 0.1, segments: 8 }, this.scene);
         tip.position.copyFrom(path[path.length - 1]); tip.material = cream; tip.parent = root;
+        return root;
+    }
+
+    // Hare and Hounds -----------------------------------------------------------
+
+    /** A tan-and-white hound with long ears, nose down and running towards the hare (+x). */
+    hound(owner) {
+        const B = this.B;
+        const root = this.root(`hound-${owner}`);
+        this.huntBase(owner, root);
+        const tan = this.mats.plastic('#b9773a', { gloss: 0.45 });
+        const white = this.mats.plastic('#f2ece2', { gloss: 0.45 });
+        const dark = this.mats.plastic('#2a1a10', { gloss: 0.6 });
+        const body = B.MeshBuilder.CreateSphere('hound-body', { diameter: 0.5, segments: 16 }, this.scene);
+        body.scaling.set(1.1, 0.62, 0.6); body.position.set(-0.04, 0.34, 0);
+        body.material = tan; body.parent = root;
+        const belly = B.MeshBuilder.CreateSphere('hound-belly', { diameter: 0.4, segments: 12 }, this.scene);
+        belly.scaling.set(1.1, 0.5, 0.62); belly.position.set(-0.02, 0.27, 0);
+        belly.material = white; belly.parent = root;
+        for (const [x, z] of [[0.15, 0.09], [0.15, -0.09], [-0.2, 0.09], [-0.2, -0.09]]) {
+            const leg = B.MeshBuilder.CreateCylinder('hound-leg', { diameter: 0.07, height: 0.26, tessellation: 8 }, this.scene);
+            leg.position.set(x, 0.16, z); leg.material = white; leg.parent = root;
+        }
+        const head = B.MeshBuilder.CreateSphere('hound-head', { diameter: 0.24, segments: 14 }, this.scene);
+        head.position.set(0.28, 0.5, 0); head.material = tan; head.parent = root;
+        const muzzle = B.MeshBuilder.CreateCylinder('hound-muzzle', { diameterTop: 0.09, diameterBottom: 0.13, height: 0.18, tessellation: 12 }, this.scene);
+        muzzle.rotation.z = -Math.PI / 2 - 0.3; muzzle.position.set(0.42, 0.45, 0);
+        muzzle.material = white; muzzle.parent = root;
+        const nose = B.MeshBuilder.CreateSphere('hound-nose', { diameter: 0.06, segments: 8 }, this.scene);
+        nose.position.set(0.51, 0.42, 0); nose.material = dark; nose.parent = root;
+        for (const side of [-1, 1]) {
+            const ear = B.MeshBuilder.CreateBox('hound-ear', { width: 0.1, height: 0.2, depth: 0.03 }, this.scene);
+            ear.position.set(0.25, 0.43, side * 0.12); ear.rotation.x = side * 0.2;
+            ear.material = dark; ear.parent = root;
+            const eye = B.MeshBuilder.CreateSphere('hound-eye', { diameter: 0.03, segments: 6 }, this.scene);
+            eye.position.set(0.37, 0.53, side * 0.06); eye.material = dark; eye.parent = root;
+        }
+        const tail = B.MeshBuilder.CreateCylinder('hound-tail', { diameterTop: 0.02, diameterBottom: 0.06, height: 0.26, tessellation: 8 }, this.scene);
+        tail.rotation.z = 0.7; tail.position.set(-0.36, 0.5, 0);
+        tail.material = white; tail.parent = root;
+        return root;
+    }
+
+    /** A brown hare sitting up, long ears raised, looking back at the hounds (−x). */
+    hare(owner) {
+        const B = this.B;
+        const root = this.root(`hare-${owner}`);
+        this.huntBase(owner, root);
+        const brown = this.mats.plastic('#9a6b3f', { gloss: 0.4 });
+        const cream = this.mats.plastic('#efe2c8', { gloss: 0.4 });
+        const dark = this.mats.plastic('#1e140c', { gloss: 0.6 });
+        const body = B.MeshBuilder.CreateSphere('hare-body', { diameter: 0.5, segments: 16 }, this.scene);
+        body.scaling.set(0.95, 0.85, 0.7); body.position.set(0.04, 0.27, 0);
+        body.material = brown; body.parent = root;
+        const head = B.MeshBuilder.CreateSphere('hare-head', { diameter: 0.25, segments: 14 }, this.scene);
+        head.scaling.set(1.15, 0.95, 0.9); head.position.set(-0.13, 0.5, 0);
+        head.material = brown; head.parent = root;
+        const scut = B.MeshBuilder.CreateSphere('hare-tail', { diameter: 0.12, segments: 8 }, this.scene);
+        scut.position.set(0.28, 0.26, 0); scut.material = cream; scut.parent = root;
+        for (const side of [-1, 1]) {
+            const ear = B.MeshBuilder.CreateSphere('hare-ear', { diameter: 0.1, segments: 10 }, this.scene);
+            ear.scaling.set(0.8, 3.3, 0.4); ear.position.set(-0.08, 0.76, side * 0.06); ear.rotation.x = side * 0.18; ear.rotation.z = 0.2;
+            ear.material = brown; ear.parent = root;
+            const tip = B.MeshBuilder.CreateSphere('hare-ear-tip', { diameter: 0.06, segments: 8 }, this.scene);
+            tip.position.set(-0.04, 0.92, side * 0.09); tip.material = dark; tip.parent = root;
+            const eye = B.MeshBuilder.CreateSphere('hare-eye', { diameter: 0.045, segments: 8 }, this.scene);
+            eye.position.set(-0.2, 0.53, side * 0.09); eye.material = dark; eye.parent = root;
+            const foot = B.MeshBuilder.CreateSphere('hare-foot', { diameter: 0.12, segments: 8 }, this.scene);
+            foot.scaling.set(2, 0.6, 0.8); foot.position.set(0.02, 0.06, side * 0.13); foot.material = brown; foot.parent = root;
+        }
+        const nose = B.MeshBuilder.CreateSphere('hare-nose', { diameter: 0.04, segments: 6 }, this.scene);
+        nose.position.set(-0.28, 0.48, 0); nose.material = cream; nose.parent = root;
         return root;
     }
 
