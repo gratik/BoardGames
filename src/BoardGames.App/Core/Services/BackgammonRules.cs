@@ -10,12 +10,20 @@ namespace BoardGames.App.Core.Services;
 /// Backgammon (single game, no doubling cube). X moves from point 24 down to 1 and bears off from
 /// its home board (1–6); O moves from 1 up to 24 and bears off from 19–24. X rolls first.
 ///
+/// Variant 1 is <b>Nard</b> (Long Nardy): both sides travel the same way round the board, each from
+/// a single stack (its "head") on the point diagonally opposite the other's. There is no hitting:
+/// one checker blocks a point. Only one checker may leave the head each turn (two on a first roll
+/// of 6-6, 4-4 or 3-3), and nobody may build six blocked points in a row unless an enemy checker is
+/// already past them. Everything is worked out in each player's own point numbers
+/// (<see cref="Num"/>, <see cref="Index"/>): 24 is where they start and 1–6 is their home.
+///
 /// Board cells (6×6 board, counts in <see cref="Board.GetCount"/>):
 /// <code>
 ///   0–23  points 1–24 (owner = colour, count = checkers)
 ///   24/25 the bar for X / O        26/27 borne off for X / O
 ///   28    dice in hand: owner = player using them, count = remaining dice as base-7 digits
 ///   29    whose turn it is to roll (owner)
+///   30    Nard only: checkers the mover may still take from the head this turn (count)
 /// </code>
 /// Rolling is a move whose dice are chosen by the roller and recorded in the history
 /// (<c>from = <see cref="RollFrom"/> + 10·d1 + d2</c>, <c>to = <see cref="DiceCell"/></c>), so replays,
@@ -27,7 +35,10 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     public GameType Type => GameType.Backgammon;
 
     public const int BoardDimension = 6;
-    public const int XBar = 24, OBar = 25, XOff = 26, OOff = 27, DiceCell = 28, RollerCell = 29;
+    public const int XBar = 24, OBar = 25, XOff = 26, OOff = 27, DiceCell = 28, RollerCell = 29, HeadCell = 30;
+    /// <summary>The rules variants, by <see cref="Board.Variant"/>: 0 Backgammon, 1 Nard.</summary>
+    public static readonly IReadOnlyList<string> Variants = ["Backgammon", "Nard (Long Nardy)"];
+    public const int NardVariant = 1;
     public const int RollFrom = 210_000;
     public const int Checkers = 15;
 
@@ -41,6 +52,19 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     private static bool IsValidBoard(Board board) => board.Size == BoardDimension && board.Depth == 1;
     public static int BarOf(Player p) => p == Player.X ? XBar : OBar;
     public static int OffOf(Player p) => p == Player.X ? XOff : OOff;
+    public static bool IsNard(Board board) => board.Variant == NardVariant;
+
+    /// <summary>
+    /// <paramref name="p"/>'s own number (1–24) for point cell <paramref name="i"/>: they start at 24,
+    /// move down, and their home board is 1–6.
+    /// </summary>
+    public static int Num(bool nard, Player p, int i) => p == Player.X ? i + 1 : nard ? (i + 12) % 24 + 1 : 24 - i;
+
+    /// <summary>The point cell that is <paramref name="p"/>'s number <paramref name="n"/> (1–24).</summary>
+    public static int Index(bool nard, Player p, int n) => p == Player.X ? n - 1 : nard ? (n + 11) % 24 : 24 - n;
+
+    /// <summary>The cell where <paramref name="p"/>'s checkers start in Nard.</summary>
+    public static int HeadOf(Player p) => Index(true, p, 24);
 
     // ── Plain position used for move generation and search ───────────
 
@@ -49,10 +73,11 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         public readonly int[] Pt = new int[24];
         public int BarX, BarO, OffX, OffO;
+        public bool Nard;
 
         public Pos Clone()
         {
-            var c = new Pos { BarX = BarX, BarO = BarO, OffX = OffX, OffO = OffO };
+            var c = new Pos { BarX = BarX, BarO = BarO, OffX = OffX, OffO = OffO, Nard = Nard };
             Array.Copy(Pt, c.Pt, 24);
             return c;
         }
@@ -62,7 +87,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     private static Pos Read(Board board)
     {
-        var p = new Pos();
+        var p = new Pos { Nard = IsNard(board) };
         for (int i = 0; i < 24; i++)
             p.Pt[i] = board[i] == Player.X ? board.GetCount(i) : board[i] == Player.O ? -board.GetCount(i) : 0;
         p.BarX = board.GetCount(XBar); p.BarO = board.GetCount(OBar);
@@ -112,20 +137,24 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     private static bool AllHome(Pos s, Player p)
     {
-        if (p == Player.X) return s.BarX == 0 && Enumerable.Range(6, 18).All(i => s.Pt[i] <= 0);
-        return s.BarO == 0 && Enumerable.Range(0, 18).All(i => s.Pt[i] >= 0);
+        int sign = p == Player.X ? 1 : -1;
+        if ((p == Player.X ? s.BarX : s.BarO) > 0) return false;
+        for (int i = 0; i < 24; i++)
+            if (s.Pt[i] * sign > 0 && Num(s.Nard, p, i) > 6) return false;
+        return true;
     }
 
     private static IEnumerable<Step> Steps(Pos s, Player p, int die)
     {
         int sign = p == Player.X ? 1 : -1;
         bool Mine(int i) => s.Pt[i] * sign > 0;
-        bool Open(int i) => s.Pt[i] * sign >= -1; // empty, ours, or a single enemy checker (a blot)
+        // Empty or ours; in Backgammon also a single enemy checker (a blot) to hit.
+        bool Open(int i) => s.Pt[i] * sign >= (s.Nard ? 0 : -1);
 
         int bar = p == Player.X ? s.BarX : s.BarO;
         if (bar > 0)
         {
-            int entry = p == Player.X ? 24 - die : die - 1;
+            int entry = Index(s.Nard, p, 25 - die);
             if (Open(entry)) yield return new Step(BarOf(p), entry, die);
             yield break; // nothing else may move while a checker is on the bar
         }
@@ -134,20 +163,38 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         for (int i = 0; i < 24; i++)
         {
             if (!Mine(i)) continue;
-            int to = p == Player.X ? i - die : i + die;
-            if (to >= 0 && to < 24)
+            int n = Num(s.Nard, p, i), target = n - die;
+            if (target >= 1)
             {
+                int to = Index(s.Nard, p, target);
                 if (Open(to)) yield return new Step(i, to, die);
                 continue;
             }
             if (!home) continue;
-            bool exact = p == Player.X ? to == -1 : to == 24;
             // A larger die may bear off only the furthest checker from home.
-            bool furthest = p == Player.X
-                ? Enumerable.Range(i + 1, 5 - i < 0 ? 0 : 5 - i).All(k => s.Pt[k] <= 0)
-                : Enumerable.Range(18, Math.Max(0, i - 18)).All(k => s.Pt[k] >= 0);
-            if (exact || furthest) yield return new Step(i, OffOf(p), die);
+            bool furthest = Enumerable.Range(0, 24).All(k => !Mine(k) || Num(s.Nard, p, k) <= n);
+            if (target == 0 || furthest) yield return new Step(i, OffOf(p), die);
         }
+    }
+
+    /// <summary>
+    /// Nard: six or more of <paramref name="p"/>'s points in a row along the opponent's path, with no
+    /// opponent checker already past them.
+    /// </summary>
+    private static bool IllegalPrime(Pos s, Player p)
+    {
+        var them = Opponent(p);
+        int sign = p == Player.X ? 1 : -1;
+        int ahead = 25; // the opponent's most advanced checker still on the board, in their numbers
+        for (int i = 0; i < 24; i++)
+            if (s.Pt[i] * sign < 0) ahead = Math.Min(ahead, Num(true, them, i));
+        int run = 0;
+        for (int m = 1; m <= 24; m++)
+        {
+            run = s.Pt[Index(true, them, m)] * sign > 0 ? run + 1 : 0;
+            if (run >= 6 && ahead > m - run + 1 && ahead <= 24) return true;
+        }
+        return false;
     }
 
     private static void Apply(Pos s, Player p, Step st)
@@ -173,28 +220,32 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     /// Every way to play the dice that uses as many as possible (and the larger die when only one
     /// can be used), de-duplicated by resulting position.
     /// </summary>
-    private static List<Sequence> Sequences(Pos start, Player p, List<int> dice)
+    private static List<Sequence> Sequences(Pos start, Player p, List<int> dice, int headLeft)
     {
         var results = new Dictionary<string, Sequence>();
         var seen = new HashSet<string>();
         int best = 0;
+        int head = start.Nard ? HeadOf(p) : -1;
 
-        void Walk(Pos s, List<int> left, List<Step> path)
+        void Walk(Pos s, List<int> left, List<Step> path, int fromHead)
         {
             // Different orders often reach the same position: explore each (position, dice left, first step) once.
             string first = path.Count > 0 ? $"{path[0].From}>{path[0].To}" : "";
-            if (!seen.Add($"{s.Key}|{string.Join(',', left.Order())}|{first}")) return;
+            if (!seen.Add($"{s.Key}|{string.Join(',', left.Order())}|{first}|{fromHead}")) return;
             bool any = false;
             foreach (var die in left.Distinct())
             {
                 foreach (var st in Steps(s, p, die))
                 {
-                    any = true;
+                    bool leavesHead = st.From == head;
+                    if (leavesHead && fromHead == 0) continue;
                     var next = s.Clone();
                     Apply(next, p, st);
+                    if (s.Nard && IllegalPrime(next, p) && !IllegalPrime(s, p)) continue;
+                    any = true;
                     var rest = new List<int>(left);
                     rest.Remove(die);
-                    Walk(next, rest, [.. path, st]);
+                    Walk(next, rest, [.. path, st], leavesHead ? fromHead - 1 : fromHead);
                 }
             }
             if (any) return;
@@ -203,7 +254,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             results.TryAdd($"{s.Key}#{first}", new Sequence(path, s));
         }
 
-        Walk(start, dice, []);
+        Walk(start, dice, [], headLeft);
 
         var list = results.Values.ToList();
         // Only one die playable from two different dice: the larger must be used if it can be.
@@ -223,9 +274,10 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         var (owner, dice) = DiceInHand(board);
         if (owner != p || dice.Count == 0) return [];
         var pos = Read(board);
-        string key = $"{p}|{string.Join(',', dice)}|{pos.Key}";
+        int headLeft = pos.Nard ? board.GetCount(HeadCell) : 0;
+        string key = $"{p}|{string.Join(',', dice)}|{pos.Key}|{pos.Nard}|{headLeft}";
         if (key == _cacheKey) return _cache;
-        _cache = Sequences(pos, p, dice); // doubles are stored as four dice, so this is exactly what's left
+        _cache = Sequences(pos, p, dice, headLeft); // doubles are stored as four dice, so this is exactly what's left
         _cacheKey = key;
         return _cache;
     }
@@ -239,8 +291,16 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         if (!IsValidBoard(board)) return;
         var p = new Pos();
-        p.Pt[23] = 2; p.Pt[12] = 5; p.Pt[7] = 3; p.Pt[5] = 5;      // X: 24, 13, 8, 6
-        p.Pt[0] = -2; p.Pt[11] = -5; p.Pt[16] = -3; p.Pt[18] = -5; // O: 1, 12, 17, 19
+        if (IsNard(board))
+        {
+            p.Pt[HeadOf(Player.X)] = Checkers;   // X's head: point 24
+            p.Pt[HeadOf(Player.O)] = -Checkers;  // O's head: diagonally opposite (X's point 12)
+        }
+        else
+        {
+            p.Pt[23] = 2; p.Pt[12] = 5; p.Pt[7] = 3; p.Pt[5] = 5;      // X: 24, 13, 8, 6
+            p.Pt[0] = -2; p.Pt[11] = -5; p.Pt[16] = -3; p.Pt[18] = -5; // O: 1, 12, 17, 19
+        }
         Write(board, p);
         board.MakeMove(RollerCell, Player.X, PieceType.Hit);
     }
@@ -281,6 +341,12 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             if (d1 is < 1 or > 6 || d2 is < 1 or > 6) throw new ArgumentOutOfRangeException(nameof(from), "Dice must be 1–6.");
             SetDice(board, player, d1 == d2 ? [d1, d1, d1, d1] : [d1, d2]);
             board.UndoMove(RollerCell);
+            if (IsNard(board))
+            {
+                // One checker off the head a turn; a first roll of 6-6, 4-4 or 3-3 may take two.
+                bool firstRoll = Math.Abs(Read(board).Pt[HeadOf(player)]) == Checkers;
+                SetCell(board, HeadCell, player, firstRoll && d1 == d2 && d1 is 3 or 4 or 6 ? 2 : 1);
+            }
             EndTurnIfStuck(board, player);
             return;
         }
@@ -293,6 +359,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         var pos = Read(board);
         Apply(pos, player, step);
         Write(board, pos);
+        if (pos.Nard && step.From == HeadOf(player)) SetCell(board, HeadCell, player, board.GetCount(HeadCell) - 1);
         var dice = DiceInHand(board).Dice;
         dice.Remove(step.Die);
         SetDice(board, player, dice);
@@ -302,10 +369,11 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     /// <summary>Dice used up, or none of them playable: the turn passes and the opponent rolls next.</summary>
     private void EndTurnIfStuck(Board board, Player player)
     {
-        if (CheckResult(board) != GameResult.InProgress) { SetDice(board, player, []); return; }
+        if (CheckResult(board) != GameResult.InProgress) { SetDice(board, player, []); board.UndoMove(HeadCell); return; }
         if (DiceInHand(board).Dice.Count == 0 || LegalFirstSteps(board, player).Count == 0)
         {
             SetDice(board, player, []);
+            board.UndoMove(HeadCell);
             board.MakeMove(RollerCell, Opponent(player), PieceType.Hit);
         }
     }
@@ -333,12 +401,9 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     private static int Pips(Pos s, Player p)
     {
-        int pips = 0;
+        int pips = 0, sign = p == Player.X ? 1 : -1;
         for (int i = 0; i < 24; i++)
-        {
-            if (p == Player.X && s.Pt[i] > 0) pips += s.Pt[i] * (i + 1);
-            if (p == Player.O && s.Pt[i] < 0) pips += -s.Pt[i] * (24 - i);
-        }
+            if (s.Pt[i] * sign > 0) pips += s.Pt[i] * sign * Num(s.Nard, p, i);
         return pips + 25 * (p == Player.X ? s.BarX : s.BarO);
     }
 
@@ -352,6 +417,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         int sign = me == Player.X ? 1 : -1;
         double score = Pips(s, them) - Pips(s, me);
         score += 6 * ((me == Player.X ? s.OffX : s.OffO) - (me == Player.X ? s.OffO : s.OffX));
+        if (s.Nard) return score + NardShape(s, me, hard);
         score += 8 * (me == Player.X ? s.BarO : s.BarX);
 
         bool contact = !(AllHome(s, me) && AllHome(s, them)) && Pips(s, me) + Pips(s, them) > 0;
@@ -382,6 +448,35 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         return score;
     }
 
+    /// <summary>
+    /// Nard: points held block the opponent, more so in a row and in front of their checkers; a tall
+    /// stack wastes checkers.
+    /// </summary>
+    private static double NardShape(Pos s, Player me, bool hard)
+    {
+        var them = Opponent(me);
+        int sign = me == Player.X ? 1 : -1;
+        int rearmost = 0; // the opponent's furthest-back checker, in their numbers
+        for (int i = 0; i < 24; i++)
+            if (s.Pt[i] * sign < 0) rearmost = Math.Max(rearmost, Num(true, them, i));
+        double score = 0;
+        int run = 0;
+        for (int m = 24; m >= 1; m--) // along the opponent's path, from their head towards their home
+        {
+            int mine = s.Pt[Index(true, them, m)] * sign;
+            if (mine > 0)
+            {
+                bool inTheirWay = m < rearmost;
+                score += inTheirWay ? 3 : 1.5;
+                run++;
+                if (hard && inTheirWay && run >= 2) score += run * 1.5;
+                if (mine > 4) score -= (mine - 4) * 0.8;
+            }
+            else run = 0;
+        }
+        return score;
+    }
+
     public int HeuristicEvaluate(Board board, Player maximizer) => (int)Evaluate(Read(board), maximizer, false);
 
     public string? DescribePhase(Board board, Player toMove)
@@ -391,6 +486,15 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         var (owner, dice) = DiceInHand(board);
         if (owner != toMove || dice.Count == 0) return null;
         string left = string.Join(" · ", dice);
+        if (IsNard(board))
+        {
+            var nard = Read(board);
+            if (AllHome(nard, toMove)) return $"Dice left: {left}. All your checkers are home: bear off by moving to your tray.";
+            bool headWaiting = nard.Pt[HeadOf(toMove)] * (toMove == Player.X ? 1 : -1) > 0;
+            return headWaiting && board.GetCount(HeadCell) == 0
+                ? $"Dice left: {left}. Only one checker may leave your head each turn: move one that's already out."
+                : $"Dice left: {left}. Pick a checker, then where to move it. One checker may leave your head each turn.";
+        }
         if (Read(board) is var pos && (toMove == Player.X ? pos.BarX : pos.BarO) > 0)
             return $"Dice left: {left}. Enter your checker from the bar first.";
         if (AllHome(Read(board), toMove))
@@ -409,7 +513,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         if (IsRoll(from)) return $"Rolled {(from - RollFrom) / 10}-{(from - RollFrom) % 10}";
         if (from < 0) return null;
         string Point(int cell) =>
-            cell == BarOf(mover) ? "bar" : cell == OffOf(mover) ? "off" : (mover == Player.X ? cell + 1 : 24 - cell).ToString();
+            cell == BarOf(mover) ? "bar" : cell == OffOf(mover) ? "off" : Num(IsNard(before), mover, cell).ToString();
         var enemyBar = BarOf(Opponent(mover));
         bool hit = after.GetCount(enemyBar) > before.GetCount(enemyBar);
         return $"{Point(from)}/{Point(to)}{(hit ? "*" : "")}";

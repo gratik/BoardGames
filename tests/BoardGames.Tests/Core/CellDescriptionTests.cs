@@ -42,4 +42,17 @@ public class CellDescriptionTests
         for (int i = 0; i < 64; i++)
             Assert.Equal(MoveNotation.Square(board, i), CellDescription.Position(GameType.Chess, i, 8));
     }
+
+    [Fact]
+    public void Backgammon_NamesItsPointsTraysAndDice()
+    {
+        const int n = BackgammonRules.BoardDimension;
+        Assert.Equal("Point 24, X checker ×15", CellDescription.Describe(GameType.Backgammon, 23, n, Player.X, PieceType.Pawn, 15));
+        Assert.Equal("O's tray, O checker ×2", CellDescription.Describe(GameType.Backgammon, BackgammonRules.OOff, n, Player.O, PieceType.Pawn, 2));
+        Assert.Equal("Dice, X to use 1 and 3", CellDescription.Describe(GameType.Backgammon, BackgammonRules.DiceCell, n, Player.X, PieceType.Hit, 1 * 7 + 3));
+        Assert.Equal("O rolls next", CellDescription.Describe(GameType.Backgammon, BackgammonRules.RollerCell, n, Player.O, PieceType.Hit));
+        Assert.Equal("X may take 2 more checkers from the head this turn",
+            CellDescription.Describe(GameType.Backgammon, BackgammonRules.HeadCell, n, Player.X, PieceType.Hit, 2));
+        Assert.Equal("Dice, empty", CellDescription.Describe(GameType.Backgammon, BackgammonRules.DiceCell, n, Player.None, PieceType.None));
+    }
 }

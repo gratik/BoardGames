@@ -150,6 +150,14 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - The no-capture draw counter lives in `Board.GetCount(0)`. `UndoMove` clears a cell's count, so `ExecuteMove` reads it before moving and writes it back after (a piece may stand on cell 0 in Tablut)
 - **Tablut** is the 9×9 variant, chosen by board size (`IsTablut`, `HnefataflRules.Sizes`): 16 attackers, 8 defenders, no corners, the king escapes to any edge square (`IsEscape`). Beside or on the throne he needs four sides (three plus the throne); elsewhere two attackers sandwich him (`NearThrone`). `KingEscapeDistance` (corners or edge) drives the computer and the "open path" warning. The 3D board finds the throne and corners from the size and shades Tablut's escape edge
 
+### Backgammon and Nard (`BackgammonRules`)
+
+- Rolls are moves (`from = RollFrom + 10·d1 + d2`, `to = DiceCell`), so replays, undo and online games repeat the same dice. The dice still to use are the count of cell 28, as base-7 digits
+- **Nard** (Long Nardy) is variant 1 (`Board.Variant`, `BackgammonRules.Variants`). Move generation works in each player's own point numbers (`Num`, `Index`: 24 is where they start, 1–6 home), which covers Backgammon's opposite directions and Nard's shared one with the same code
+- Nard: X's head is cell 23, O's cell 11; both move to lower cells, O wrapping from 0 to 23, so O's home is cells 12–17. No hitting (one checker blocks), so the bars stay empty
+- Nard's head rule needs state between the single checker moves of a turn: cell 30's count is how many checkers may still leave the head (set on the roll: 2 on a first roll of 6-6, 4-4 or 3-3, else 1). Cells from 29 up are never drawn in 3D
+- The six-point wall is refused only when a move creates it (`IllegalPrime` after the step but not before), so a wall that became "illegal" because the enemy checker past it bore off doesn't freeze the player
+
 ### Xiangqi and Janggi (`PalaceChess`, `PalaceChessRules`)
 
 - Pieces stand on points, but the board is still a grid of cells: a 10×10 board with 9 columns used (`BoardShape.Columns`), one cell per point. Row 0 is O's back rank; X (Red in Xiangqi, Cho in Janggi) is at the bottom and moves first

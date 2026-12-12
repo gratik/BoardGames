@@ -53,7 +53,7 @@ dotnet test tests/BoardGames.Tests
 | Janggi | `JanggiRules` (engine in `PalaceChess`) | Movement (plus a pass move); four set-ups as variants | 10×10 grid, 9 columns used |
 | Go | `GoRules` | Placement (plus a pass move) | 9×9, 13×13 or 19×19 |
 | Chinese Checkers | `ChineseCheckersRules` | Movement (steps and hop chains), 2, 3, 4 or 6 players | 17×17 grid, 121-hole star |
-| Backgammon | `BackgammonRules` | Roll (encoded move), then one move per die | 6×6 (points, bars, trays, dice cells) |
+| Backgammon | `BackgammonRules` | Roll (encoded move), then one move per die; Nard (Long Nardy) as variant 1 | 6×6 (points, bars, trays, dice cells) |
 | Snakes and Ladders | `SnakesAndLaddersRules` | Roll only (encoded move), 2 to 6 players | 10×10 (squares 1–100; counts are bitmasks of the players on each square) |
 | Ludo | `LudoRules` (geometry in `LudoBoard`) | Roll (encoded move), then move one token; a 6 rolls again; 2 to 4 players | 15×15 cross (counts hold each player's tokens as base-5 digits) |
 | Rainbow Trail | `RainbowTrailRules` (deck in `CardDeck`) | Draw a card only (encoded move), 2 to 4 players | 10×10 (cells 0–73 the trail, counts are bitmasks of players; 80–96 the deck, last card and pile) |

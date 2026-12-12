@@ -71,7 +71,7 @@ notations.Add(MoveNotation.Describe(_currentRules, before, board, from, to, move
 | Draughts / Checkers | `c3–d4`, `c3×e5` (one jump of a capture), `b6×d8, crowned` |
 | Chess | `e4`, `Nbd2`, `exd5`, `dxe6 e.p.`, `O-O`, `e8=Q`, `Qh5+`, `Qxf7#` |
 | Go | `D5`, `F5 (×2)` (captures), `Pass` — columns A–J without I |
-| Backgammon | `Rolled 3-1`, `13/8`, `bar/22`, `6/off`, `*` for a hit — points numbered from the mover's side |
+| Backgammon | `Rolled 3-1`, `13/8`, `bar/22`, `6/off`, `*` for a hit — points numbered from the mover's side (in Nard too, where 24 is the mover's head) |
 | Pachisi | `Threw 10 (1 shell up)`, `Out of the Charkoni`, `12 → 22`, `12 → 22 ×1`, `78 → home` |
 | Ludo | `Rolled 6`, `Out onto the start`, `12 → 16`, `12 → 16 ×1` (sent a token home), `53 → home` — squares counted from the mover's start |
 | Knockabout | `Drew Five`, `Drew Twelve: no move`, `Out onto the start`, `12 → 17 ×1` (sent a token home), `3 → 51 (back)`, `Split: 4 → 7`, `Traded places: 4 ↔ 31`, `Knock! out onto 23 ×1` — squares counted from the mover's start |

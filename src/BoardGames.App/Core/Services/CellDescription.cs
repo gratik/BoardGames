@@ -86,6 +86,19 @@ public static class CellDescription
                 : LudoBoard.SafeCells.Contains(index) ? $"Row {r}, column {c}, safe square"
                 : $"Row {r}, column {c}";
         }
+        if (game == GameType.Backgammon && size == BackgammonRules.BoardDimension && index < 24)
+            return $"Point {index + 1}";
+        if (game == GameType.Backgammon && size == BackgammonRules.BoardDimension)
+        {
+            switch (index)
+            {
+                case BackgammonRules.XBar: return "X's bar";
+                case BackgammonRules.OBar: return "O's bar";
+                case BackgammonRules.XOff: return "X's tray";
+                case BackgammonRules.OOff: return "O's tray";
+                case BackgammonRules.DiceCell: return "Dice";
+            }
+        }
         // Go names points as Move History does: no I column, capital letters ("K10").
         if (game == GameType.Go && index < size * size) return GoRules.PointName(index, size);
         int layer = index / (size * size), rest = index % (size * size);
@@ -165,5 +178,26 @@ public static class CellDescription
 
     /// <summary>The full label, e.g. "e4, White knight".</summary>
     public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>
-        $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
+        BackgammonState(game, index, size, owner, count) ?? $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
+
+    /// <summary>Backgammon's bookkeeping cells (dice, next roller, Nard's head allowance) read as what they mean.</summary>
+    private static string? BackgammonState(GameType game, int index, int size, Player owner, int count)
+    {
+        if (game != GameType.Backgammon || size != BackgammonRules.BoardDimension || owner == Player.None) return null;
+        string who = owner == Player.X ? "X" : "O";
+        switch (index)
+        {
+            case BackgammonRules.DiceCell:
+                var dice = new List<int>();
+                for (int n = count; n > 0; n /= 7) dice.Add(n % 7);
+                return $"Dice, {who} to use {string.Join(" and ", dice.Order())}";
+            case BackgammonRules.RollerCell:
+                return $"{who} rolls next";
+            case BackgammonRules.HeadCell:
+                return count == 1 ? $"{who} may take 1 more checker from the head this turn"
+                    : $"{who} may take {count} more checkers from the head this turn";
+            default:
+                return null;
+        }
+    }
 }
