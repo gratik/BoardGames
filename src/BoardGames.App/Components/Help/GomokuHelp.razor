@@ -1,14 +1,26 @@
 @* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
 <section>
     <h4>Gomoku</h4>
-    <p>Also known as "Five in a Row", Gomoku is an abstract strategy board game.</p>
+    <p>Gomoku, "five in a row", has been played in Japan since the 19th century on the points of a Go board.</p>
 
     <h5>Objective</h5>
-    <p>Be the first player to form an unbroken chain of five marks horizontally, vertically, or diagonally.</p>
+    <p>Be the first player to form an unbroken line of five stones across, down or diagonally.</p>
 
     <h5>Gameplay</h5>
     <ul>
-        <li>Players alternate turns placing a stone (X or O) on an empty square of the 15x15 grid.</li>
-        <li>Once placed, stones cannot be moved or removed from the board.</li>
+        <li>Black and White take turns placing a stone on an empty point of the 15×15 board. Black goes first.</li>
+        <li>Stones never move.</li>
+    </ul>
+
+    <h5>With captures</h5>
+    <p>
+        Pick <strong>With captures</strong> for the rule of Ninuki-renju, Japan's capturing form of the game (sold
+        in the West under a trademarked name).
+    </p>
+    <ul>
+        <li>If your new stone and another of yours flank <strong>exactly two</strong> enemy stones in a line, those two are taken off the board. One stone can take several pairs at once.</li>
+        <li>Placing a stone between two enemy stones is safe: only the player who closes the flank captures.</li>
+        <li>You win with five in a row, or by taking <strong>five pairs</strong>. The pairs each side has taken show above the board.</li>
+        <li>Captures change the game: a line of four can be broken by taking a pair out of it, and two stones in a row are a target.</li>
     </ul>
 </section>

@@ -17,6 +17,7 @@ Priority order, highest first. Tick items off as they land. Bugs and niggles fou
 
 ## 2. Polish
 
+- [x] **Gomoku's stones read "marked Black" to screen readers, and its help said "X or O" and "square"** — found while adding the capture rule. Gomoku places Tic-Tac-Toe's marks, so the labels used Tic-Tac-Toe's wording; they now read "b1, Black stone", and the help talks about Black and White stones on points.
 - [x] **Per-game sound effects** — synthesised in `sound.js` (no audio files) and triggered by the 3D board as pieces land, so the computer's moves have sound too.
 - [x] **Self-host Babylon.js** — served from `wwwroot/lib` (same integrity hashes), with the pinned CDN copy as a fallback.
 - [x] **Graphics settings** — Backgrounds / Shadows / Particles & effects / Animations (and later High quality), under *Appearance*; saved per browser.
@@ -134,7 +135,7 @@ From the list of ancient, race, mancala, hunting and abstract games. Already her
 | 15 | ~~**Konane**~~ ✅ done | Jump-only on a filled 8×8 (or 10×10) grid: remove two stones to start, then you must jump, last to move wins. Reuses the Go/Gomoku stones. |
 | 16 | ~~**Fanorona**~~ ✅ done | 9×5 alquerque grid, capture by approach or withdrawal, chains that can't revisit a point or repeat direction. Hardest rules of the grid games, so it comes after them. |
 | 17 | ~~**Lines of Action**~~ ✅ done | 8×8, move as many squares as there are pieces on that line, jump your own but not the enemy's, connect all your pieces to win. Reuses the chess board; needs a connectivity check and its own evaluation. |
-| 18 | **Gomoku with captures** | A rules choice on Gomoku: capture a pair by flanking it, win with five in a row or five captures (traditional Ninuki-renju; the commercial version's name is trademarked). |
+| 18 | ~~**Gomoku with captures**~~ ✅ done | A rules choice on Gomoku: capture a pair by flanking it, win with five in a row or five captures (traditional Ninuki-renju; the commercial version's name is trademarked). |
 | 19 | ~~**Xiangqi (Chinese chess)**~~ ✅ done | 9×10 board played on the points, river and palaces, cannons that jump to capture, flying general rule, perpetual-check rules simplified. Pieces with Chinese characters on discs. Reuses Chess's move generation and search. |
 | 20 | ~~**Janggi (Korean chess)**~~ ✅ done | Reuses Xiangqi's board and most pieces: no river, different elephant and cannon moves, passing allowed, the starting knight/elephant swap, scoring when it ends in a block. |
 | 21 | **Shogi (Japanese chess)** | 9×9, captured pieces drop back in as yours, promotion zone, pentagonal pieces with characters. Drops make it the biggest chess-family lift, so it goes last of the three. |

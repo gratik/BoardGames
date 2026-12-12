@@ -170,6 +170,12 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - Janggi: no river; palace diagonals carry generals, guards, chariots, cannons and soldiers; cannons must jump to move and never over or onto a cannon; generals may face. A pass is `from = PalaceChessRules.PassFrom`, `to = 0` (not allowed in check). Double pass, threefold repetition or 200 quiet plies end the game on points (Han gets 1.5), so there are no draws
 - The four Janggi set-ups (HEEH, EHHE, EHEH, HEHE) are the game's variants (`JanggiRules.Setups`, via `Board.Variant`), read from each player's own left
 
+### Gomoku (`GomokuRules`)
+
+- The "With captures" variant (`Variant` 1) takes a pair the new stone flanks; playing into a flank is safe. The pairs each side has taken are counts on cells 0 (Black) and 1 (White), which stay ordinary points, as Go's ko and pass counts do
+- There's no capture tray: `CaptureTally` compares against the start position, which is empty in a placement game. The pairs taken show in the turn prompt (`DescribePhase`) instead
+- The computer is the generic minimax (depth 2). The evaluation adds a growing bonus for pairs taken, so it grabs captures and heads for the fifth
+
 ### Go (`GoRules`)
 
 - 9×9, 13×13 or 19×19: the board size is the rules variant (`GoRules.Sizes`), and every helper takes its size from the board (`Nb(s)` picks the neighbour table by point count). Online games use 9×9, like any variant game

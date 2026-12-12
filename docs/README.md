@@ -40,7 +40,7 @@ dotnet test tests/BoardGames.Tests
 | Connect Four | `ConnectFourRules` | Placement | 7×7 |
 | Reversi | `OthelloRules` (id `Othello`) | Placement | 8×8 |
 | Chess | `ChessRules` | Movement | 8×8 |
-| Gomoku | `GomokuRules` | Placement | 15×15 |
+| Gomoku | `GomokuRules` | Placement; the "With captures" variant (Ninuki-renju) takes a flanked pair, and five pairs also wins | 15×15 |
 | Breakthrough | `BreakthroughRules` | Movement | 8×8 |
 | Battleship | `BattleshipRules` | Placement (shots) | 10×10 |
 | Code Breaker | `CodeBreakerRules` | Placement (pegs) | 11×11 |

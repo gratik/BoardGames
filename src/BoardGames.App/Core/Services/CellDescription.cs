@@ -174,6 +174,7 @@ public static class CellDescription
         var side = SideWord(game, owner) ?? owner switch { Player.X => "X", Player.O => "O", _ => $"player {(int)owner}" };
         var what = piece switch
         {
+            PieceType.Mark when game is GameType.Gomoku => "stone",
             PieceType.Mark => null,
             PieceType.None => null,
             PieceType.Pawn when game is GameType.Go or GameType.Gomoku or GameType.Othello or GameType.Hex or GameType.Konane => "stone",
