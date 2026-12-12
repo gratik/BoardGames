@@ -115,6 +115,10 @@ window.bgMusic = (function () {
             lead: 'koto', bass: 'drone', chords: 'arp', chordPat: 'x.......x.......', bassPat: 'x...............',
             melody: 'x.xx.x..x.x.xx..', density: 0.65, drums: { doum: 'x..x....x..x....', tek: '..x...x...x...x.' } },
         // A bamboo flute over a drone and a madal-like drum, in a pentatonic mode.
+        // A clay flute over a log drum and a skin drum, in a minor pentatonic: a nod to Mexica music, whose own sound is lost.
+        tenochtitlan: { title: 'Market Day at Tlatelolco', bpm: 92, steps: 16, key: 57, scale: MINPENTA, prog: [[0, 3, 7], [0, 3, 7], [-2, 2, 5], [0, 3, 7]],
+            lead: 'whistle', bass: 'drone', chords: 'arp', chordPat: 'x.......x.......', bassPat: 'x.......x.......',
+            melody: 'x.x.xx..x.x.x...', density: 0.6, drums: { doum: 'x.....x.x.....x.', frame: '..x...x...x.x...', shaker: 'x.x.x.x.x.x.x.x.' } },
         // Taarab, Zanzibar's sung poetry: an oud over a rolling darbuka, in a minor mode.
         taarab: { title: 'Evening at the Baraza', bpm: 96, steps: 16, key: 55, scale: HARMONIC, prog: [[0, 3, 7], [5, 8, 12], [7, 11, 14], [0, 3, 7]],
             lead: 'oud', bass: 'drone', chords: 'arp', chordPat: 'x.....x.....x...', bassPat: 'x.......x.......',
@@ -167,7 +171,7 @@ window.bgMusic = (function () {
     const STYLE_FOR = {
         TicTacToe: 'chiptune', Chess: 'baroque', Draughts: 'parlour', TakeTheBrain: 'funk70s', ConnectFour: 'toybox',
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
-        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena', HareAndHounds: 'chasse', Alquerque: 'andalus', Konane: 'slackkey', Fanorona: 'salegy', LinesOfAction: 'cooljazz', Shogi: 'miyako', Bao: 'taarab',
+        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena', HareAndHounds: 'chasse', Alquerque: 'andalus', Konane: 'slackkey', Fanorona: 'salegy', LinesOfAction: 'cooljazz', Shogi: 'miyako', Bao: 'taarab', Patolli: 'tenochtitlan',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
         RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Goose: 'polder',
     };

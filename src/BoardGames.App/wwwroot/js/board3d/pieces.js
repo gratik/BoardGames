@@ -95,6 +95,7 @@ export class PieceFactory {
             case 'Xiangqi': case 'Janggi': return this.palacePiece(game, piece, owner);
             case 'Shogi': return this.shogiPiece(piece, owner, variant);
             case 'Bao': return this.seeds(variant);
+            case 'Patolli': return piece === 'Hit' ? this.patolliBeans(variant) : piece === 'Pawn' ? this.patolliStones(owner, variant) : null;
             case 'ChineseCheckers': return this.marble(owner);
             case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
             case 'SnakesAndLadders': return this.raceTokens(variant);
@@ -869,6 +870,48 @@ export class PieceFactory {
             point.material = tip;
             point.parent = die;
         }
+        return root;
+    }
+
+    /** Patolli's stones: polished pebbles in the side's colour, piled when several wait or are home. */
+    patolliStones(owner, variant) {
+        const n = parseInt(variant, 10) || 0;
+        if (!n) return null;
+        const B = this.B;
+        const root = this.root(`patolli-${owner}-${n}`);
+        const stone = this.mats.plastic(this.ownerHex(owner), { gloss: 0.8 });
+        const spots = [[0, 0], [0.2, 0.12], [-0.2, 0.12], [0, -0.22], [0.22, -0.12], [-0.22, -0.12]];
+        for (let k = 0; k < n; k++) {
+            const [x, z] = spots[k % spots.length];
+            const p = B.MeshBuilder.CreateSphere('patolli-stone', { diameter: 0.4, segments: 16 }, this.scene);
+            p.scaling.set(1, 0.55, 0.85);
+            p.position.set(n === 1 ? 0 : x, 0.11 + Math.floor(k / spots.length) * 0.2, n === 1 ? 0 : z);
+            p.rotation.y = k * 1.3;
+            p.material = stone; p.parent = root;
+        }
+        return root;
+    }
+
+    /** Patolli's five beans as thrown (variant: the marks as a bit mask + 1). A marked bean shows a white dot. */
+    patolliBeans(variant) {
+        const mask = (parseInt(variant, 10) || 0) - 1;
+        if (mask < 0) return null;
+        const B = this.B;
+        const root = this.root(`patolli-beans-${mask}`);
+        const bean = this.mats.plastic('#4a2414', { gloss: 0.75 });
+        const dot = this.mats.plastic('#fbf4e4', { gloss: 0.6, emissive: 0.2 });
+        const spots = [[-0.55, -0.1], [-0.2, 0.25], [0.15, -0.2], [0.5, 0.18], [0.05, 0.55]];
+        spots.forEach(([x, z], k) => {
+            const b = B.MeshBuilder.CreateSphere('patolli-bean', { diameter: 0.34, segments: 14 }, this.scene);
+            b.scaling.set(1.25, 0.6, 0.8);
+            b.position.set(x, 0.1, z);
+            b.rotation.y = k * 1.7 + 0.4;
+            b.material = bean; b.parent = root;
+            if ((mask >> k) & 1) {
+                const d = B.MeshBuilder.CreateCylinder('patolli-mark', { diameter: 0.13, height: 0.02, tessellation: 14 }, this.scene);
+                d.position.y = 0.17; d.material = dot; d.parent = b;
+            }
+        });
         return root;
     }
 

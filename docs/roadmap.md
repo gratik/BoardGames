@@ -18,6 +18,8 @@ Priority order, highest first. Tick items off as they land. Bugs and niggles fou
 
 ## 2. Polish
 
+- [ ] **Connect Four calls its first side Red, but its discs are drawn in the first player's colour, blue by default** — found while adding Patolli, whose stones came out the opposite colour to its side names for the same reason (`ownerHex` uses the player colours from the settings). Patolli was renamed to match (Blue throws first); Connect Four's labels (`CellDescription.SideWord`) still say Red and Yellow. Fix by naming sides from the chosen colours, or drawing these games' pieces in their named colours.
+- [x] **The header's game controls ran off the side of a narrow window** — found while checking Patolli in the browser pane (674 px wide): the header itself wraps, but its game-controls row didn't, so a variant picker plus long side names ("Blue (throws first)") pushed it to 809 px and the page scrolled sideways. The row and the logo group now wrap too.
 - [x] **Gomoku's stones read "marked Black" to screen readers, and its help said "X or O" and "square"** — found while adding the capture rule. Gomoku places Tic-Tac-Toe's marks, so the labels used Tic-Tac-Toe's wording; they now read "b1, Black stone", and the help talks about Black and White stones on points.
 - [x] **Per-game sound effects** — synthesised in `sound.js` (no audio files) and triggered by the 3D board as pieces land, so the computer's moves have sound too.
 - [x] **Self-host Babylon.js** — served from `wwwroot/lib` (same integrity hashes), with the pinned CDN copy as a fallback.
@@ -141,6 +143,6 @@ From the list of ancient, race, mancala, hunting and abstract games. Already her
 | 20 | ~~**Janggi (Korean chess)**~~ ✅ done | Reuses Xiangqi's board and most pieces: no river, different elephant and cannon moves, passing allowed, the starting knight/elephant swap, scoring when it ends in a block. |
 | 21 | ~~**Shogi (Japanese chess)**~~ ✅ done | 9×9, captured pieces drop back in as yours, promotion zone, pentagonal pieces with characters. Drops make it the biggest chess-family lift, so it goes last of the three. |
 | 22 | ~~**Bao**~~ ✅ done | East African mancala on 4 rows of 8, two phases (seeds in hand, then from the board), the nyumba, capturing and sowing direction choices. The most complex mancala rules, so it comes well after the simple ones. |
-| 23 | **Patolli** | Aztec race on a cross-shaped track with five beans as dice. Played as a race only, without the gambling stakes; reconstructed rules. Last because rules sources disagree. |
+| 23 | ~~**Patolli**~~ ✅ done | Aztec race on a cross-shaped track with five beans as dice. Played as a race only, without the gambling stakes; reconstructed rules. Last because rules sources disagree. |
 
 **Not planned:** **Mehen** and **Liubo** — their rules are lost; only boards and pieces survive, so any game would be invented rather than traditional.

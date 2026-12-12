@@ -164,6 +164,14 @@ public static class TutorialCatalog
             Play("Your turn again: roll, then move."),
             Say("When all your checkers are home, bear them off. The first to bear off all fifteen wins. " + Finish),
         ]),
+        new(GameType.Patolli,
+        [
+            Say("You play Blue. Your stones wait in the painted dish at the bottom left; they race clockwise round all 52 squares of the cross."),
+            Play("Throw the five beans. A throw of 1 brings a stone onto your starting square, in the middle."),
+            Say("Red squares at the arm ends give another throw; dark triangles cost your next one. On the centre squares you can knock Red's stones back."),
+            Play("Keep throwing and moving."),
+            Say("Bring every stone home past its 52nd square to win. " + Finish),
+        ]),
         new(GameType.Bao,
         [
             Say("You play South, the two rows nearest you. Your square pit is the nyumba; your 22 seeds in hand sit in the dish at your right."),

@@ -976,6 +976,40 @@ function paintHimalaya(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#7a9a52'], [1, '#4c6a32']]);
 }
 
+/** Patolli: Tenochtitlan on its lake: the twin temples of the Templo Mayor, causeways, and snow-capped volcanoes beyond. */
+function paintTenochtitlan(ctx) {
+    const r = rng(52);
+    vgrad(ctx, 0, HORIZON, [[0, '#7fb0d8'], [0.7, '#bcd8e8'], [1, '#e2ecef']]);
+    // Popocatépetl and Iztaccíhuatl, far off.
+    for (const [x, w, h] of [[380, 420, 260], [820, 560, 190], [1500, 380, 230]]) {
+        ctx.fillStyle = '#8a9cb0';
+        ctx.beginPath(); ctx.moveTo(x - w / 2, HORIZON * 0.62); ctx.lineTo(x, HORIZON * 0.62 - h); ctx.lineTo(x + w / 2, HORIZON * 0.62); ctx.fill();
+        ctx.fillStyle = '#f4f6fa';
+        ctx.beginPath(); ctx.moveTo(x - w * 0.12, HORIZON * 0.62 - h * 0.76); ctx.lineTo(x, HORIZON * 0.62 - h); ctx.lineTo(x + w * 0.12, HORIZON * 0.62 - h * 0.76); ctx.fill();
+    }
+    ctx.fillStyle = '#5f8ea0'; ctx.fillRect(0, HORIZON * 0.62, PANO_W, HORIZON * 0.2); // Lake Texcoco
+    // The Templo Mayor: a stepped pyramid with twin shrines, red for Huitzilopochtli and blue for Tlaloc.
+    const tx = 1100, base = HORIZON * 0.9;
+    for (let k = 0; k < 5; k++) {
+        const w = 520 - k * 80, y = base - (k + 1) * 46;
+        ctx.fillStyle = k % 2 ? '#d8cbb0' : '#cbbd9e'; ctx.fillRect(tx - w / 2, y, w, 46);
+    }
+    ctx.fillStyle = '#a89878'; ctx.fillRect(tx - 40, base - 230, 80, 230); // the stair
+    for (const [dx, colour] of [[-90, '#b03a2a'], [90, '#3a6ab0']]) {
+        ctx.fillStyle = colour; ctx.fillRect(tx + dx - 50, base - 330, 100, 100);
+        ctx.fillStyle = '#efe6d2'; ctx.fillRect(tx + dx - 56, base - 340, 112, 14);
+    }
+    // Low white houses with flat roofs, and chinampa gardens along the water.
+    for (let x = 0; x < PANO_W; x += 90 + r() * 60) {
+        if (Math.abs(x - tx) < 300) continue;
+        const h = 40 + r() * 50, w = 70 + r() * 50;
+        ctx.fillStyle = r() < 0.5 ? '#ece4d4' : '#e2d6c0'; ctx.fillRect(x, base - h, w, h);
+        ctx.fillStyle = 'rgba(80, 60, 40, 0.35)'; ctx.fillRect(x + w * 0.4, base - h * 0.5, w * 0.18, h * 0.5);
+    }
+    for (let x = 0; x < PANO_W; x += 140) blob(ctx, x + r() * 60, base + 8, 60, 10, '#5f8a48');
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#9a8a6e'], [1, '#6a5c48']]);
+}
+
 /** Bao: Stone Town, Zanzibar: coral-stone walls, a carved door and a baraza bench, and the sea with a dhow at sunset. */
 function paintStoneTown(ctx) {
     const r = rng(97);
@@ -1433,6 +1467,7 @@ const ENVIRONMENTS = {
     NineMensMorris: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 120, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },
     DotsAndBoxes: { pano: paintClassroom, floor: 'planks', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#e6ddc6', sun: '#fffaf0', hemi: '#f6f2ea', ground: '#9a8a68' },
+    Patolli: { pano: paintTenochtitlan, floor: 'flagstone', nearTiles: 1.6, horizon: 0.44, panoX: 600, fog: '#d8e4e8', sun: '#fff4dc', hemi: '#eef4ff', ground: '#8a7a64' },
     Bao: { pano: paintStoneTown, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 400, fog: '#e8c89a', sun: '#fff0d0', hemi: '#ffeedd', ground: '#a07850' },
     Shogi: { pano: paintMapleGarden, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 300, fog: '#d8b48a', sun: '#fff0dc', hemi: '#fff2e4', ground: '#8a7a50' },
     LinesOfAction: { pano: paintSixtiesDen, floor: 'shag', nearTiles: 1.4, horizon: 0.44, panoX: 250, fog: '#c9a77a', sun: '#fff0d8', hemi: '#ffeedd', ground: '#7a5a3a' },

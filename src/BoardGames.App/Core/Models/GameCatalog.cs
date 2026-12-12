@@ -173,6 +173,10 @@ public static class GameCatalog
         new(GameType.Bao, "Bao", typeof(BaoRules), BaoRules.Size,
             FirstSide: "South (moves first)", SecondSide: "North",
             Icon: "🌰", Tagline: "Zanzibar's mancala on four rows: seed in, capture across, sow on in relays"),
+        new(GameType.Patolli, "Patolli", typeof(PatolliRules), PatolliRules.Size,
+            FirstSide: "Blue (throws first)", SecondSide: "Red",
+            Icon: "🫘", Tagline: "The Aztec race round a cross of 52 squares, thrown with five beans",
+            Variants: [new GameVariant(PatolliRules.Variants[0], PatolliRules.Size), new GameVariant(PatolliRules.Variants[1], PatolliRules.Size)]),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
@@ -207,7 +211,7 @@ public static class GameCatalog
             GameType.Xiangqi or GameType.Janggi => (PalaceChess.Glyph(game, PieceType.King, side), true),
             GameType.Hex => ("⬢", true),
             GameType.DotsAndBoxes => ("▦", true),
-            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose => ("●", true),
+            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.Patolli => ("●", true),
             _ => ("●", true), // Connect Four, Reversi, Nine Men's Morris, Chinese Checkers
         };
     }

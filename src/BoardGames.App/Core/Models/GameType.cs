@@ -40,5 +40,6 @@ public enum GameType
     Fanorona,
     LinesOfAction,
     Shogi,
-    Bao
+    Bao,
+    Patolli
 }

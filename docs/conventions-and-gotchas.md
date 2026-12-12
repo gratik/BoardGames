@@ -196,6 +196,13 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
 - Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
+### Patolli (`PatolliRules`)
+
+- 14×14 grid holding a cross two squares wide; `Track` lists the 52 squares clockwise from the north-west centre square, and each side's step 0 is its own centre square (Blue at index 39, Red at 13). The corner quadrants hold the piles (waiting, home), the beans (`BeansCell`: owner = thrower, count = marks mask + 1), the thrower (`ThrowerCell`, count 1 = an extra throw) and lost throws (`PenaltyCell`, bit 1 Blue, bit 2 Red)
+- Turn flow as in Ur: a throw is an action move from `ThrowFrom + mask`; with nothing to move the turn passes at once. A side that has lost its next throw is skipped once; if both have, the skips cancel
+- The rules are a reconstruction (the sources describe the board, beans and betting only): enter on a 1, all five marks count 10, captures only on the centre squares, arm ends throw again, triangles cost a throw, overshooting the last square goes home. Variant 0 is three stones each (about 120 clicks a side); variant 1, the full game, six (about 230)
+- The computer is Ur's kind: Easy random, Medium and Hard score each move (progress, capture, arm end, triangle, the odds of being hit on a centre square). Hard beats Medium about 60% of the time, which is about as far as skill goes in a game this lucky
+
 ### Bao (`BaoRules`)
 
 - 8×8 grid: rows 0–3 are the pits (North outer, North inner, South inner, South outer); seeds are counts, with a `Mark` piece owned by the pit's side whenever a pit isn't empty. Cells 32 and 33 are the seeds in hand; the rest of row 4 keeps the turn's state. Internally each side's pits are a loop of 16, counterclockwise from the right kichwa, so inner pit k faces the opponent's inner pit 7 - k

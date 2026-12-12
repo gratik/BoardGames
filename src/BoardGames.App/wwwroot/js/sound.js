@@ -190,6 +190,14 @@ window.tttSound = (function () {
             voice: 'horn', tune: 'modal', root: 57, beat: 0.18,
             land: thunk(400, 95), capture: () => { tone(70, 0.4, { gain: 0.35, toFreq: 45 }); noise(0.2, { filter: 'lowpass', freq: 500, gain: 0.3 }); },
         },
+        Patolli: {
+            voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.13,
+            // A stone set down on a reed mat; a stone knocked back off the board.
+            land: () => { noise(0.05, { freq: 900, q: 2, gain: 0.35 }); tone(300, 0.05, { type: 'triangle', gain: 0.08 }); },
+            capture: () => { noise(0.08, { freq: 1400, q: 3, gain: 0.35 }); tone(240, 0.16, { type: 'triangle', gain: 0.12, toFreq: 120 }); },
+            // Five beans scattered on the mat.
+            dice: () => { for (let k = 0; k < 5; k++) noise(0.025, { freq: 1800 + Math.random() * 1200, q: 6, gain: 0.25, delay: k * 0.05 + Math.random() * 0.04 }); },
+        },
         Bao: { voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.11 },
         Shogi: {
             voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.14,

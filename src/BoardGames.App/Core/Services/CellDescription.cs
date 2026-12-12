@@ -24,6 +24,8 @@ public static class CellDescription
         (GameType.Go or GameType.Gomoku or GameType.Othello, Player.X) => "Black",
         (GameType.Go or GameType.Gomoku or GameType.Othello, Player.O) => "White",
         (GameType.ConnectFour, Player.X) => "Red",
+        (GameType.Patolli, Player.X) => "Blue",
+        (GameType.Patolli, Player.O) => "Red",
         (GameType.ConnectFour, Player.O) => "Yellow",
         (GameType.Xiangqi, Player.X) => "Red",
         (GameType.Xiangqi, Player.O) => "Black",
@@ -276,6 +278,8 @@ public static class CellDescription
         {
             case GameType.Ur when size == UrRules.BoardDimension:
                 return UrCell(index, owner, count);
+            case GameType.Patolli when size == PatolliRules.Size:
+                return PatolliCell(index, owner, count);
             case GameType.Senet when size == SenetRules.BoardDimension:
                 return SenetCell(index, owner, count);
             case GameType.Goose when size == GooseRules.BoardDimension:
@@ -419,6 +423,31 @@ public static class CellDescription
             _ => "",
         };
         return $"Square {square}{house}, {(owner == Player.None ? "empty" : who)}";
+    }
+
+    /// <summary>Patolli's squares numbered by Blue's route ("square 14, arm's end, Red stone"), the piles, the beans and the turn.</summary>
+    private static string PatolliCell(int index, Player owner, int count)
+    {
+        string? who = SideWord(GameType.Patolli, owner);
+        static string Stones(int n) => n == 1 ? "1 stone" : $"{n} stones";
+        if (index == PatolliRules.BeansCell)
+            return owner == Player.None ? "Beans, not thrown yet" : $"Beans, {who} threw {PatolliRules.Score(count - 1)}";
+        if (index == PatolliRules.ThrowerCell) return owner == Player.None ? "Throw in hand" : $"{who} throws next";
+        if (index == PatolliRules.PenaltyCell) return count == 0 ? "No throws lost" : "A throw lost to a triangle";
+        foreach (var side in new[] { Player.X, Player.O })
+        {
+            string name = SideWord(GameType.Patolli, side)!;
+            if (index == PatolliRules.WaitingCell(side)) return $"{name}'s stones waiting, {(count == 0 ? "none" : Stones(count))}";
+            if (index == PatolliRules.HomeCell(side)) return $"{name}'s stones home, {(count == 0 ? "none yet" : Stones(count))}";
+        }
+        if (!PatolliRules.IsSquare(index)) return "Not in play";
+        string text = $"Square {PatolliRules.StepOf(Player.X, index) + 1}";
+        if (index == PatolliRules.CellAt(Player.X, 0)) text += ", Blue's start";
+        if (index == PatolliRules.CellAt(Player.O, 0)) text += ", Red's start";
+        if (PatolliRules.IsCentre(index)) text += ", centre";
+        if (PatolliRules.IsArmEnd(index)) text += ", arm's end";
+        if (PatolliRules.IsTriangle(index)) text += ", triangle";
+        return text + (owner == Player.None ? ", empty" : $", {who} stone");
     }
 
     /// <summary>Ur's squares by each side's route ("X's square 4, rosette, X"), its start and finish piles, and the dice.</summary>

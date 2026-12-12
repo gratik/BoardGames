@@ -104,14 +104,19 @@ body {
 
 .header-left {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 1.5rem;
+    gap: 0.5rem 1.5rem;
+    min-width: 0;
 }
 
+/* Wraps on narrow windows: a variant picker and long side names ("Red (throws first)") don't fit on one line. */
 .header-game-controls {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
+    min-width: 0;
 }
 
 .header-separator {

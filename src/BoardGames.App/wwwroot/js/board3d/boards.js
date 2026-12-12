@@ -46,6 +46,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'LinesOfAction': return buildLinesOfAction(B, scene, mats, state);
         case 'Shogi': return buildShogi(B, scene, mats, state);
         case 'Bao': return buildBao(B, scene, mats, state);
+        case 'Patolli': return buildPatolli(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -2732,4 +2733,74 @@ function buildBao(B, scene, mats, state) {
         cells.set(i, { pos: new B.Vector3(x, -0.08, z), pick: pickAt(i, x, z, true), store: true, labelPos: new B.Vector3(x, 0.01, z + sz * 1.55) });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: depth - 0.01 };
+}
+
+// ── Patolli: a cross of 52 squares painted on a woven petate mat ─────────
+
+/** Same layout as PatolliRules: a 14×14 grid; the cross is two squares wide. */
+export const PATOLLI = { size: 14, beans: 10 * 14 + 10, waitX: 10 * 14 + 3, homeX: 12 * 14 + 3, waitO: 3 * 14 + 10, homeO: 1 * 14 + 10 };
+
+/** Whether grid square (r, c) is on the cross: two rows and two columns through the middle. */
+function patolliSquare(r, c) {
+    return r >= 0 && r < 14 && c >= 0 && c < 14 && (r === 6 || r === 7 || c === 6 || c === 7);
+}
+
+function buildPatolli(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const n = PATOLLI.size, gap = 0.62, W = n * gap + 0.9, res = 110;
+    const xz = i => [((i % n) - (n - 1) / 2) * gap, ((n - 1) / 2 - Math.floor(i / n)) * gap];
+    const centre = i => [6 * n + 6, 6 * n + 7, 7 * n + 6, 7 * n + 7].includes(i);
+    const armEnd = (r, c) => r === 0 || r === 13 || c === 0 || c === 13;
+    const triangle = (r, c) => r === 2 || r === 11 || c === 2 || c === 11;
+
+    // The mat: woven reed, with the cross painted on in black and red, as in the Codex Magliabechiano.
+    const mat = B.MeshBuilder.CreateBox('patolli-mat', { width: W, height: 0.06, depth: W }, scene);
+    mat.position.y = -0.03;
+    mat.material = mats.canvas('patolli-mat', Math.round(W * res), Math.round(W * res), (ctx, w, h) => {
+        ctx.fillStyle = '#c9a866'; ctx.fillRect(0, 0, w, h);
+        const strip = 18;
+        for (let y = 0; y < h; y += strip) for (let x = 0; x < w; x += strip) {
+            const across = ((x / strip) + (y / strip)) % 2 === 0;
+            ctx.fillStyle = across ? 'rgba(120, 84, 30, 0.22)' : 'rgba(255, 240, 200, 0.18)';
+            ctx.fillRect(x + 1, y + 1, strip - 2, strip - 2);
+        }
+        ctx.strokeStyle = 'rgba(90, 60, 20, 0.6)'; ctx.lineWidth = 10; ctx.strokeRect(10, 10, w - 20, h - 20);
+        const px = x => (x + W / 2) * res, pz = z => (W / 2 - z) * res, s = gap * res;
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+            if (!patolliSquare(r, c)) continue;
+            const [x, z] = xz(r * n + c), cx = px(x), cy = pz(z);
+            ctx.fillStyle = centre(r * n + c) ? '#e8d2a0' : armEnd(r, c) ? '#b8402a' : '#efe0b8';
+            ctx.fillRect(cx - s / 2, cy - s / 2, s, s);
+            if (triangle(r, c)) {
+                ctx.fillStyle = '#2a1a10';
+                ctx.beginPath(); ctx.moveTo(cx - s * 0.36, cy + s * 0.32); ctx.lineTo(cx + s * 0.36, cy + s * 0.32); ctx.lineTo(cx, cy - s * 0.34); ctx.fill();
+            }
+            ctx.strokeStyle = '#1e140c'; ctx.lineWidth = 5; ctx.strokeRect(cx - s / 2, cy - s / 2, s, s);
+        }
+        // Painted dishes for the stones waiting and home, and a ring where the beans are thrown.
+        for (const i of [PATOLLI.waitX, PATOLLI.homeX, PATOLLI.waitO, PATOLLI.homeO, PATOLLI.beans]) {
+            const [x, z] = xz(i);
+            ctx.strokeStyle = i === PATOLLI.beans ? 'rgba(40, 24, 10, 0.55)' : 'rgba(150, 50, 30, 0.6)';
+            ctx.lineWidth = 7;
+            ctx.beginPath(); ctx.arc(px(x), pz(z), (i === PATOLLI.beans ? 1.5 : 0.75) * s, 0, Math.PI * 2); ctx.stroke();
+        }
+    }, { gloss: 0.15 });
+    mat.receiveShadows = true; mat.isPickable = false; mat.parent = root;
+
+    for (let i = 0; i < n * n; i++) {
+        const r = Math.floor(i / n), c = i % n;
+        const special = [PATOLLI.beans, PATOLLI.waitX, PATOLLI.homeX, PATOLLI.waitO, PATOLLI.homeO].includes(i);
+        const [x, z] = xz(i);
+        const pos = new B.Vector3(x, 0.001, z);
+        let pick = null;
+        if (patolliSquare(r, c) || special) {
+            const span = i === PATOLLI.beans ? gap * 3 : special ? gap * 1.5 : gap * 0.95;
+            pick = B.MeshBuilder.CreateBox(`pick-${i}`, { width: span, height: 0.3, depth: span }, scene);
+            pick.position.set(x, 0.1, z);
+            pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
+        }
+        cells.set(i, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.78 } };
 }

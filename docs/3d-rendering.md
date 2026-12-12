@@ -97,6 +97,7 @@ Each game has a themed background behind the board, drawn once per game switch b
 | Knockabout | Seaside pier at sunset: a big wheel, a neon games arcade and strings of bulbs, on boardwalk planks |
 | Rainbow Trail | Cottage garden after the rain: a rainbow over soft hills, a hot-air balloon, a picket fence and flower beds, on grass; falling petals |
 | Pachisi | Red sandstone palace courtyard with arches, domes, lanterns and bunting; falling petals |
+| Patolli | Tenochtitlan on Lake Texcoco: the Templo Mayor's twin red and blue shrines, white flat-roofed houses and chinampas, snow-capped volcanoes beyond |
 | Bao | Stone Town, Zanzibar: coral-stone house fronts with carved, brass-studded doors and baraza benches, and dhows on the sea at sunset |
 | Shogi | A tatami hall open onto an autumn garden of maples and stone lanterns, with a scroll in the alcove |
 | Lines of Action | A late-1960s den: teak panelling, a starburst clock, a picture window on a city at dusk |
@@ -158,6 +159,10 @@ Pieces are turned wooden beehives with two rings and a gold bead (`beehive`). A 
 The board (`buildSenet`) is an ebony box with a drawer at one end and 30 ivory squares; the houses (15 and 26–30) carry painted signs (`drawSenetSquare`): an ankh, the nefer sign, water zigzags and three, two and one strokes. `SENET` in `boards.js` mirrors `SenetRules`' geometry. Borne-off pieces stand on the table past the right-hand end, and the throwing sticks land past the left-hand end.
 
 X plays tall cones and O spools (`senetPieces`), as on the boards from Egyptian tombs. The sticks are flat, white on one side and dark and rounded on the other (`senetSticks`). `syncSenet` hops the moving piece square by square, flies a swapped opponent back to where the mover started, and splashes a piece from the House of Water back to its landing square.
+
+## Patolli
+
+The board (`buildPatolli`) is a woven reed mat (a canvas texture on a thin box) with the cross painted on: cream squares, red arm ends, black triangles. Painted rings mark each side's waiting and home stones and the throwing place. Stones are glossy pebbles (`patolliStones`), piled by count; the beans (`patolliBeans`) show a white mark on each bean whose marked side is up. As for Ur, `markers.js` rings movable stones and shows ghost beans when it's time to throw.
 
 ## Bao
 
@@ -275,7 +280,7 @@ In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer 
 ### Background music
 
 `wwwroot/js/music.js` (`window.bgMusic`) plays music for each game. Each game has a playlist:
-- **Composed music:** written live in WebAudio in a style that suits the game (`STYLES`, chosen by `STYLE_FOR`): a baroque harpsichord prelude for Chess, a waltz for Draughts, 70s funk for Take the Brain, a sea shanty for Battleship, koto in a pentatonic scale for Go and Gomoku (a slow teahouse tune for Xiangqi, a 12-beat zither piece over a frame drum for Janggi), a Viking horn and frame drum for Hnefatafl, oud and darbuka for Backgammon, a fairground waltz for Snakes and Ladders, a music box over marimba for Rainbow Trail, boardwalk surf rock for Knockabout, skiffle for Ludo, a raga in the evening scale over a drone for Pachisi, a plucked lyre over a drone and frame drum for the Royal Game of Ur, a harp with clappers for Senet, a whistle jig for the Game of Goose, a hunting horn for Fox and Geese, a bamboo flute for Bagh Chal, a veena over a drone for Aadu Puli Aattam, a hunting-horn fanfare for Hare and Hounds, a lute over a frame drum for Alquerque, a slack-key guitar for Kōnane, an accordion salegy for Fanorona, cool jazz piano for Lines of Action, koto in the in scale for Shogi, taarab oud and darbuka for Bao, chip-tune for Tic-Tac-Toe, and so on. Each style has a tempo, key, scale, chord progression, instruments, and bass, chord, melody and drum patterns. A seeded generator writes a 4-bar melody over the chords, plays it twice, then writes a new one, so the music changes but keeps each game's own character.
+- **Composed music:** written live in WebAudio in a style that suits the game (`STYLES`, chosen by `STYLE_FOR`): a baroque harpsichord prelude for Chess, a waltz for Draughts, 70s funk for Take the Brain, a sea shanty for Battleship, koto in a pentatonic scale for Go and Gomoku (a slow teahouse tune for Xiangqi, a 12-beat zither piece over a frame drum for Janggi), a Viking horn and frame drum for Hnefatafl, oud and darbuka for Backgammon, a fairground waltz for Snakes and Ladders, a music box over marimba for Rainbow Trail, boardwalk surf rock for Knockabout, skiffle for Ludo, a raga in the evening scale over a drone for Pachisi, a plucked lyre over a drone and frame drum for the Royal Game of Ur, a harp with clappers for Senet, a whistle jig for the Game of Goose, a hunting horn for Fox and Geese, a bamboo flute for Bagh Chal, a veena over a drone for Aadu Puli Aattam, a hunting-horn fanfare for Hare and Hounds, a lute over a frame drum for Alquerque, a slack-key guitar for Kōnane, an accordion salegy for Fanorona, cool jazz piano for Lines of Action, koto in the in scale for Shogi, taarab oud and darbuka for Bao, clay flute and log drums for Patolli, chip-tune for Tic-Tac-Toe, and so on. Each style has a tempo, key, scale, chord progression, instruments, and bass, chord, melody and drum patterns. A seeded generator writes a 4-bar melody over the chords, plays it twice, then writes a new one, so the music changes but keeps each game's own character.
 - **Recorded tracks:** free-licensed recordings listed in `TRACKS` play first where a game has one: Bach for Chess, Chopin for Draughts, Satie for Othello, Joplin for Connect Four and a sea shanty for Battleship. The files are in `wwwroot/audio` and credited in `wwwroot/audio/CREDITS.md`. Only CC0, public domain or CC-BY (with credit) are allowed. They stream through an `<audio>` element into the same gain chain; if a browser can't play one, the playlist moves on to the composed music.
 
 The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the board goes away. Music fades in and out, starts after the first click or key (browser autoplay rules), and pauses while the tab is hidden. `duck()` lowers it while a win or loss tune plays. It has its own switch and volume (`bg_music`, `bg_music_volume`; on by default at 0.6) and also follows Mute.
@@ -289,7 +294,7 @@ The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the
 | `sea`, `shore` | Battleship, Backgammon, Knockabout, Kōnane, Bao | Swelling surf, distant gulls |
 | `fireside` | Draughts, Nine Men's Morris, Hnefatafl | Low fire rumble, random crackles |
 | `study` | Chess, Dots and Boxes | Room tone and a ticking clock |
-| `wind` | Breakthrough, Hex, Janggi, Senet, Fox and Geese, Bagh Chal | Gusting wind |
+| `wind` | Breakthrough, Hex, Janggi, Senet, Fox and Geese, Bagh Chal, Patolli | Gusting wind |
 | `garden` | Go, Gomoku, Shogi, Xiangqi, Snakes and Ladders, Game of Goose, Pachisi, Rainbow Trail, Aadu Puli Aattam, Hare and Hounds, Alquerque | Breeze, wind chimes, water drips |
 | `savanna`, `night` | Mancala, Royal Game of Ur, Fanorona, Chinese Checkers | Wind and insects; night crickets |
 | `synth` | Tic-Tac-Toe, Take the Brain | Detuned pad with sparse notes |
