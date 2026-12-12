@@ -251,8 +251,9 @@ public sealed partial class HomeViewModel : IDisposable
                 AiMoveEvaluations = null;
             }
 
-            if (_engine.Result == GameResult.InProgress && _engine.GameType == GameType.Chess
-                && ChessRules.IsInCheck(_engine.Board, _engine.CurrentPlayer))
+            if (_engine.Result == GameResult.InProgress
+                && (_engine.GameType == GameType.Chess && ChessRules.IsInCheck(_engine.Board, _engine.CurrentPlayer)
+                    || _engine.Rules is PalaceChessRules palace && palace.IsInCheck(_engine.Board, _engine.CurrentPlayer)))
                 await PlaySoundAsync("check");
 
             if (_engine.Result != GameResult.InProgress)

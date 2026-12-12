@@ -25,5 +25,7 @@ public enum GameType
     Ludo,
     Pachisi,
     RainbowTrail,
-    Knockabout
+    Knockabout,
+    Xiangqi,
+    Janggi
 }

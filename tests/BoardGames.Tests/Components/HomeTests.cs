@@ -113,7 +113,7 @@ public class HomeTests : BunitContext
         var (engine, _) = SetupServices();
         var cut = Render<Home>();
 
-        cut.FindAll(".lobby-card").Single(c => c.TextContent.Contains("Chess")).Click();
+        cut.FindAll(".lobby-card").Single(c => c.GetAttribute("aria-label") == "Play Chess").Click();
 
         Assert.Empty(cut.FindAll(".lobby"));
         // StartNewGameAsync waits for the reset animation before starting the game.

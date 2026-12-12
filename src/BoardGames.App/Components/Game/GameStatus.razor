@@ -101,6 +101,8 @@
     private string Glyph(PieceType type, Player owner)
     {
         bool white = owner == Player.X;
+        if (BoardGames.App.Core.Services.PalaceChess.IsPalaceGame(Engine.GameType))
+            return BoardGames.App.Core.Services.PalaceChess.Glyph(Engine.GameType, type, owner);
         if (Engine.GameType == GameType.Chess)
             return type switch
             {

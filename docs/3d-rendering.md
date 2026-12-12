@@ -58,7 +58,7 @@ Animation speed adapts to how quickly updates arrive, so fast CvC games never la
 
 ### Capture trays
 
-In Draughts, Take the Brain, Chess, Breakthrough and Hnefatafl (`CAPTURE_GAMES`, matching `GameDescriptor.ShowsCaptures`) `buildTrays()` adds two felt-lined wooden trays beside the board, as part of the board so the camera frames them. Pieces X has taken sit in the right tray from X's end of the board; pieces O has taken sit in the left tray from O's end.
+In Draughts, Take the Brain, Chess, Breakthrough, Hnefatafl, Xiangqi and Janggi (`CAPTURE_GAMES`, matching `GameDescriptor.ShowsCaptures`) `buildTrays()` adds two felt-lined wooden trays beside the board, as part of the board so the camera frames them. Pieces X has taken sit in the right tray from X's end of the board; pieces O has taken sit in the left tray from O's end.
 
 The tray contents come from the server, not from the animation: `BoardSceneState.Captured` lists every lost piece (`CapturedPieces.Of(engine)`, which compares the start position with the current one and ignores promotions, cached per engine until the move list changes). So undo, reloads and replays always show the right trays. `syncTrays()` rebuilds them when the list changes; in a normal update a new tray piece stays hidden until `animateCapture` claims it (`claimTraySlot`) and flies the captured piece in. Anything not claimed is shown at the end of `apply()` (`releaseTrayPieces`). In a replay `GameBoard` passes `ReplayMoveCount`, and the trays show the pieces lost by that point (`CapturedPieces.At`), so stepping through a replay flies captures into the trays and back out.
 
@@ -88,6 +88,8 @@ Each game has a themed background behind the board, drawn once per game switch b
 | Hex | Scandinavian room with a window onto a snowy pine forest |
 | Dots and Boxes | Classroom with a chalkboard; the board is graph paper on a clipboard |
 | Hnefatafl | Viking longhall with painted shields and a hearth fire |
+| Xiangqi | Park in southern China: karst hills in the mist, a red pavilion and willows; falling petals |
+| Janggi | Korean hanok courtyard: tiled roofs, paper-screened doors, a pine and mountains |
 | Go | Zen garden with a temple, maple and raked sand; falling petals |
 | Chinese Checkers | Lantern-lit courtyard at night with a moon gate |
 | Backgammon | Mediterranean terrace overlooking the sea |
@@ -202,7 +204,7 @@ In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer 
 ### Background music
 
 `wwwroot/js/music.js` (`window.bgMusic`) plays music for each game. Each game has a playlist:
-- **Composed music:** written live in WebAudio in a style that suits the game (`STYLES`, chosen by `STYLE_FOR`): a baroque harpsichord prelude for Chess, a waltz for Draughts, 70s funk for Take the Brain, a sea shanty for Battleship, koto in a pentatonic scale for Go and Gomoku, a Viking horn and frame drum for Hnefatafl, oud and darbuka for Backgammon, a fairground waltz for Snakes and Ladders, a music box over marimba for Rainbow Trail, boardwalk surf rock for Knockabout, skiffle for Ludo, a raga in the evening scale over a drone for Pachisi, chip-tune for Tic-Tac-Toe, and so on. Each style has a tempo, key, scale, chord progression, instruments, and bass, chord, melody and drum patterns. A seeded generator writes a 4-bar melody over the chords, plays it twice, then writes a new one, so the music changes but keeps each game's own character.
+- **Composed music:** written live in WebAudio in a style that suits the game (`STYLES`, chosen by `STYLE_FOR`): a baroque harpsichord prelude for Chess, a waltz for Draughts, 70s funk for Take the Brain, a sea shanty for Battleship, koto in a pentatonic scale for Go and Gomoku (a slow teahouse tune for Xiangqi, a 12-beat zither piece over a frame drum for Janggi), a Viking horn and frame drum for Hnefatafl, oud and darbuka for Backgammon, a fairground waltz for Snakes and Ladders, a music box over marimba for Rainbow Trail, boardwalk surf rock for Knockabout, skiffle for Ludo, a raga in the evening scale over a drone for Pachisi, chip-tune for Tic-Tac-Toe, and so on. Each style has a tempo, key, scale, chord progression, instruments, and bass, chord, melody and drum patterns. A seeded generator writes a 4-bar melody over the chords, plays it twice, then writes a new one, so the music changes but keeps each game's own character.
 - **Recorded tracks:** free-licensed recordings listed in `TRACKS` play first where a game has one: Bach for Chess, Chopin for Draughts, Satie for Othello, Joplin for Connect Four and a sea shanty for Battleship. The files are in `wwwroot/audio` and credited in `wwwroot/audio/CREDITS.md`. Only CC0, public domain or CC-BY (with credit) are allowed. They stream through an `<audio>` element into the same gain chain; if a browser can't play one, the playlist moves on to the composed music.
 
 The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the board goes away. Music fades in and out, starts after the first click or key (browser autoplay rules), and pauses while the tab is hidden. `duck()` lowers it while a win or loss tune plays. It has its own switch and volume (`bg_music`, `bg_music_volume`; on by default at 0.6) and also follows Mute.
@@ -216,8 +218,8 @@ The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the
 | `sea`, `shore` | Battleship, Backgammon, Knockabout | Swelling surf, distant gulls |
 | `fireside` | Draughts, Nine Men's Morris, Hnefatafl | Low fire rumble, random crackles |
 | `study` | Chess, Dots and Boxes | Room tone and a ticking clock |
-| `wind` | Breakthrough, Hex | Gusting wind |
-| `garden` | Go, Gomoku, Snakes and Ladders, Pachisi, Rainbow Trail | Breeze, wind chimes, water drips |
+| `wind` | Breakthrough, Hex, Janggi | Gusting wind |
+| `garden` | Go, Gomoku, Xiangqi, Snakes and Ladders, Pachisi, Rainbow Trail | Breeze, wind chimes, water drips |
 | `savanna`, `night` | Mancala, Chinese Checkers | Wind and insects; night crickets |
 | `synth` | Tic-Tac-Toe, Take the Brain | Detuned pad with sparse notes |
 | `hq` | Code Breaker | Mains hum, terminal blips |

@@ -1,0 +1,34 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>Xiangqi (Chinese Chess)</h4>
+    <p>China's chess, played on the points where the lines cross rather than in the squares. A river runs across the middle, and each general is confined to a palace marked with an X.</p>
+
+    <h5>Objective</h5>
+    <p>Checkmate the enemy general. Unlike in Western chess, a side with no legal move <strong>loses</strong> even if it isn't in check.</p>
+
+    <h5>Sides</h5>
+    <ul>
+        <li><strong>Red</strong> (X, at the bottom) moves first; <strong>Black</strong> (O) moves second. Each piece has a different character on each side.</li>
+    </ul>
+
+    <h5>Pieces</h5>
+    <ul>
+        <li><strong>General (帥/將):</strong> one point along a line, staying inside the palace.</li>
+        <li><strong>Advisor (仕/士):</strong> one point diagonally, staying inside the palace.</li>
+        <li><strong>Elephant (相/象):</strong> exactly two points diagonally; blocked if the point in between is occupied, and can never cross the river.</li>
+        <li><strong>Horse (傌/馬):</strong> one point straight, then one diagonally outwards. Unlike a knight it is blocked ("hobbled") if the point next to it in that direction is occupied.</li>
+        <li><strong>Chariot (俥/車):</strong> any distance along a line, like a rook.</li>
+        <li><strong>Cannon (炮/砲):</strong> moves like a chariot, but captures only by jumping over exactly one piece (of either side) to the enemy piece beyond.</li>
+        <li><strong>Soldier (兵/卒):</strong> one point forward. Once across the river it may also step sideways. It never moves backwards or promotes.</li>
+    </ul>
+
+    <h5>Special rules</h5>
+    <ul>
+        <li><strong>Flying general:</strong> the two generals may never face each other on the same file with nothing between them. A move that would let them is illegal.</li>
+        <li><strong>Perpetual check loses:</strong> if the same position comes round a third time and one side gave check with every move of it, that side loses. Other repetitions are draws.</li>
+        <li>The game is drawn after 60 moves each without a capture, or when neither side has a chariot, horse, cannon or soldier left.</li>
+    </ul>
+
+    <h5>Move History</h5>
+    <p>Points are named by file a–i from Red's left and rank 1–10 from Red's side, with a letter for the piece: K general, A advisor, E elephant, H horse, R chariot, C cannon, P soldier. For example <em>Ch3–e3</em> is a cannon moving to the centre file; × marks a capture, + check and # checkmate.</p>
+</section>

@@ -41,5 +41,11 @@ public enum PieceType
     /// <summary>Mastermind Black Peg.</summary>
     BlackPeg,
     /// <summary>Mastermind White Peg.</summary>
-    WhitePeg
+    WhitePeg,
+    /// <summary>Xiangqi advisor / Janggi guard: stays in the palace.</summary>
+    Advisor,
+    /// <summary>Xiangqi / Janggi elephant.</summary>
+    Elephant,
+    /// <summary>Xiangqi / Janggi cannon: captures by jumping a screen.</summary>
+    Cannon
 }

@@ -66,10 +66,6 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             var before = errors.Count;
             await item.ClickAsync();
 
-            // Picking the game that is already selected leaves the start screen open: use its card.
-            var lobbyCard = page.Locator(".lobby-card.is-current");
-            if (await lobbyCard.CountAsync() > 0) await lobbyCard.ClickAsync();
-
             // The board card with its canvas, then a moment for the scene to build and animate in.
             var canvas = page.Locator(".game-card canvas");
             await canvas.WaitForAsync(new() { State = WaitForSelectorState.Attached, Timeout = 15000 });

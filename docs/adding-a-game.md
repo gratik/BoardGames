@@ -134,7 +134,7 @@ public sealed class YourGameRules : IGameRules
 | `GetWinningLine` | Highlight cells on win (optional) |
 | `GetPointers` | Direction arrows on cells (Take the Brain only) |
 
-Boards are square grids (`Board.Size`). A board with fewer columns than rows keeps the square grid and leaves the extra columns unused: say how many are in play in `BoardShape.Columns`, and the DOM grid, keyboard navigation and 3D board (`BoardSceneState.Columns`) skip the rest. Take the Brain does this (7 of 8).
+Boards are square grids (`Board.Size`). A board with fewer columns than rows keeps the square grid and leaves the extra columns unused: say how many are in play in `BoardShape.Columns`, and the DOM grid, keyboard navigation and 3D board (`BoardSceneState.Columns`) skip the rest. Take the Brain does this (7 of 8), and so do Xiangqi and Janggi (9 of 10).
 
 ### Optional interfaces
 

@@ -11,6 +11,7 @@ Priority order, highest first. Tick items off as they land. Bugs and niggles fou
 - [x] **Play as X or O against the computer** — e.g. Chess as Black; the computer only moves on its own turn, and undo, stats and fog of war follow your side.
 - [x] **Help opens on the wrong game** — the Help dialog opened on the game that was showing when the page loaded (usually Tic-Tac-Toe), not the one being played: `HelpDialog` set `SelectedGame` in `OnParametersSet`, which runs only once because the dialog has no parameters. It now picks `ViewModel.SelectedGame` each time Help opens (`FollowOpening`). *Found 2026-12-12 while checking the Reversi rename; fixed the same day.*
 - [x] **Go screen-reader labels match Move History** — the board read "j10" for the point Move History calls "K10", because the labels used chess letters (with an I column). Go labels now use `GoRules.PointName` ("K10, Black stone"). *Found and fixed 2026-12-12 with the bigger Go boards.*
+- [x] **Smoke test broke after the game-menu fix** — found while checking Xiangqi and Janggi: the 3D smoke test still clicked the start-screen card after picking each game, but the menu now leaves the start screen itself, so the card vanished mid-click and the test timed out. Removed the stale step; all games pass again.
 
 ## 2. Polish
 
@@ -124,8 +125,8 @@ From the list of ancient, race, mancala, hunting and abstract games. Already her
 | 16 | **Fanorona** | 9×5 alquerque grid, capture by approach or withdrawal, chains that can't revisit a point or repeat direction. Hardest rules of the grid games, so it comes after them. |
 | 17 | **Lines of Action** | 8×8, move as many squares as there are pieces on that line, jump your own but not the enemy's, connect all your pieces to win. Reuses the chess board; needs a connectivity check and its own evaluation. |
 | 18 | **Gomoku with captures** | A rules choice on Gomoku: capture a pair by flanking it, win with five in a row or five captures (traditional Ninuki-renju; the commercial version's name is trademarked). |
-| 19 | **Xiangqi (Chinese chess)** | 9×10 board played on the points, river and palaces, cannons that jump to capture, flying general rule, perpetual-check rules simplified. Pieces with Chinese characters on discs. Reuses Chess's move generation and search. |
-| 20 | **Janggi (Korean chess)** | Reuses Xiangqi's board and most pieces: no river, different elephant and cannon moves, passing allowed, the starting knight/elephant swap, scoring when it ends in a block. |
+| 19 | ~~**Xiangqi (Chinese chess)**~~ ✅ done | 9×10 board played on the points, river and palaces, cannons that jump to capture, flying general rule, perpetual-check rules simplified. Pieces with Chinese characters on discs. Reuses Chess's move generation and search. |
+| 20 | ~~**Janggi (Korean chess)**~~ ✅ done | Reuses Xiangqi's board and most pieces: no river, different elephant and cannon moves, passing allowed, the starting knight/elephant swap, scoring when it ends in a block. |
 | 21 | **Shogi (Japanese chess)** | 9×9, captured pieces drop back in as yours, promotion zone, pentagonal pieces with characters. Drops make it the biggest chess-family lift, so it goes last of the three. |
 | 22 | **Bao** | East African mancala on 4 rows of 8, two phases (seeds in hand, then from the board), the nyumba, capturing and sowing direction choices. The most complex mancala rules, so it comes well after the simple ones. |
 | 23 | **Patolli** | Aztec race on a cross-shaped track with five beans as dice. Played as a race only, without the gambling stakes; reconstructed rules. Last because rules sources disagree. |

@@ -160,6 +160,20 @@ window.tttSound = (function () {
             promote: () => { thunk(700, 170)(); VOICES.harpsichord(74, 0.2, 0.08); VOICES.harpsichord(81, 0.3, 0.18); },
             check: () => { VOICES.harpsichord(76, 0.12, 0); VOICES.harpsichord(77, 0.25, 0.12); },
         },
+        Xiangqi: {
+            voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.13,
+            // A wooden disc set down on a wooden board; a capture knocks the taken piece aside.
+            land: () => { noise(0.05, { freq: 2200, q: 3, gain: 0.45 }); tone(480, 0.06, { type: 'triangle', gain: 0.1 }); },
+            capture: knock(1100, 130),
+            check: () => { VOICES.koto(74, 0.12, 0); VOICES.koto(79, 0.3, 0.12); },
+        },
+        Janggi: {
+            voice: 'koto', tune: 'pentatonic', root: 57, beat: 0.14,
+            land: () => { noise(0.06, { freq: 1700, q: 2.5, gain: 0.45 }); tone(360, 0.07, { type: 'triangle', gain: 0.1 }); },
+            capture: knock(950, 150),
+            // "Janggun!" (check): a sharp two-note call.
+            check: () => { VOICES.koto(69, 0.1, 0); VOICES.koto(76, 0.35, 0.1); },
+        },
         Gomoku: { voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.13, land: () => { noise(0.04, { freq: 4200, q: 7, gain: 0.45 }); tone(2100, 0.05, { gain: 0.05 }); } },
         Go: { voice: 'koto', tune: 'pentatonic', root: 60, beat: 0.15, land: () => { noise(0.04, { freq: 4200, q: 7, gain: 0.45 }); tone(2100, 0.05, { gain: 0.05 }); }, capture: rattle(4, 3800) },
         Breakthrough: {

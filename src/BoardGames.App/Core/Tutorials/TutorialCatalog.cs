@@ -204,6 +204,24 @@ public static class TutorialCatalog
             Play("Your turn again: draw, then move. If a card has no move, it is thrown away."),
             Say("You can't land on your own tokens, and you need the exact count to get home. The first with all four home wins. " + Finish),
         ]),
+        new(GameType.Xiangqi,
+        [
+            Say("You play Red and move first. Pieces stand on the points where the lines cross. A river divides the board, and each general stays in its palace, the square marked with an X."),
+            Do("The cannon moves like a chariot but captures by jumping over exactly one piece. The classic opening: move your cannon from h3 to the centre, e3, aiming at Black's central soldier.", 77, 74, 7, 26),
+            Do("Horses move one point straight then one diagonally, but a piece right next to them blocks the way. Develop your horse from h1 to g3, which also guards the soldier on g4.", 97, 76, 8, 7),
+            Say("Chariots move any distance along a line. Elephants move two points diagonally and never cross the river; advisors and the general stay in the palace. Soldiers step forward, and sideways once across the river."),
+            Play("Your move."),
+            Say("The two generals may never face each other on an open file. Checkmate wins, and so does leaving your opponent with no legal move. " + Finish),
+        ]),
+        new(GameType.Janggi,
+        [
+            Say("You play Cho and move first. There is no river, the palace diagonals count as lines, and soldiers may step forward or sideways from the start."),
+            Do("Move the soldier on c4 one point to the left, to b4.", 62, 61, 34, 33),
+            Do("A cannon must jump over exactly one piece every time it moves. Your soldier is now a screen: jump the cannon from b3 over it to b5.", 71, 51, 7, 26),
+            Say("Horses go one straight and one diagonal; elephants one straight and two diagonal, and either is blocked by a piece in the way. Chariots slide along lines and palace diagonals."),
+            Play("Your move. You may also press Pass instead of moving, unless you are in check."),
+            Say("Checkmate wins. If the game stops otherwise, the pieces left are counted, with 1.5 points for Han, and the higher total wins. " + Finish),
+        ]),
     }.ToDictionary(t => t.Game);
 
     /// <summary>The tutorial for <paramref name="game"/>, if there is one.</summary>

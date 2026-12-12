@@ -120,6 +120,13 @@ public static class GameCatalog
             FirstSide: "Draw first", SecondSide: "Draw second",
             Icon: "💥", Tagline: "Race round with cards: go back, split, trade places, knock them home, 2 to 4 players",
             PlayerCounts: KnockaboutRules.PlayerCounts),
+        new(GameType.Xiangqi, "Xiangqi (Chinese Chess)", typeof(XiangqiRules), PalaceChessRules.Size,
+            FirstSide: "Play Red (first)", SecondSide: "Play Black",
+            Icon: "帥", Tagline: "Chinese chess across the river: cannons, horses and a general in his palace", ShowsCaptures: true),
+        new(GameType.Janggi, "Janggi (Korean Chess)", typeof(JanggiRules), PalaceChessRules.Size,
+            FirstSide: "Play Cho (first)", SecondSide: "Play Han",
+            Icon: "楚", Tagline: "Korean chess: no river, palace diagonals, and cannons that must jump", ShowsCaptures: true,
+            Variants: JanggiRules.Setups.Select(v => new GameVariant(v.Name, PalaceChessRules.Size)).ToList()),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
@@ -151,6 +158,7 @@ public static class GameCatalog
             GameType.CodeBreaker => (first ? "🔑" : "🔐", false),
             GameType.Mancala => ("🫘", false),
             GameType.Hnefatafl => (first ? "⚔️" : "🛡", false),
+            GameType.Xiangqi or GameType.Janggi => (PalaceChess.Glyph(game, PieceType.King, side), true),
             GameType.Hex => ("⬢", true),
             GameType.DotsAndBoxes => ("▦", true),
             GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout => ("●", true),

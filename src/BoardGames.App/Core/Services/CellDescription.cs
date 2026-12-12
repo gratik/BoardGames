@@ -12,7 +12,7 @@ public static class CellDescription
     private static readonly HashSet<GameType> CoordinateGames =
     [
         GameType.Chess, GameType.Draughts, GameType.Breakthrough, GameType.Hnefatafl,
-        GameType.Gomoku, GameType.Othello, GameType.Hex, GameType.TakeTheBrain,
+        GameType.Gomoku, GameType.Othello, GameType.Hex, GameType.TakeTheBrain, GameType.Xiangqi, GameType.Janggi,
     ];
 
     /// <summary>The colour or name a side's pieces go by in <paramref name="game"/>, or null to use "X"/"O".</summary>
@@ -24,6 +24,10 @@ public static class CellDescription
         (GameType.Go or GameType.Gomoku or GameType.Othello, Player.O) => "White",
         (GameType.ConnectFour, Player.X) => "Red",
         (GameType.ConnectFour, Player.O) => "Yellow",
+        (GameType.Xiangqi, Player.X) => "Red",
+        (GameType.Xiangqi, Player.O) => "Black",
+        (GameType.Janggi, Player.X) => "Cho",
+        (GameType.Janggi, Player.O) => "Han",
         _ => null,
     };
 
@@ -150,6 +154,7 @@ public static class CellDescription
             PieceType.Pawn when game is GameType.ConnectFour => "disc",
             PieceType.Pawn when game is GameType.Draughts => "man",
             PieceType.Pawn when game is GameType.Backgammon => "checker",
+            _ when PalaceChess.IsPalaceGame(game) => PalaceChess.PieceName(game, piece),
             PieceType.BlackPeg => "black peg",
             PieceType.WhitePeg => "white peg",
             _ => piece.ToString().ToLowerInvariant(),

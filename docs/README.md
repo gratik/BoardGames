@@ -49,6 +49,8 @@ dotnet test tests/BoardGames.Tests
 | Hex | `HexRules` | Placement | 11×11 rhombus |
 | Dots and Boxes | `DotsAndBoxesRules` | Placement (draw a line) | 11×11 grid = 5×5 boxes |
 | Hnefatafl | `HnefataflRules` | Movement (rook-like); Tablut as a 9×9 variant | 11×11, or 9×9 for Tablut |
+| Xiangqi | `XiangqiRules` (engine in `PalaceChess`) | Movement on the points; river and palaces | 10×10 grid, 9 columns used |
+| Janggi | `JanggiRules` (engine in `PalaceChess`) | Movement (plus a pass move); four set-ups as variants | 10×10 grid, 9 columns used |
 | Go | `GoRules` | Placement (plus a pass move) | 9×9, 13×13 or 19×19 |
 | Chinese Checkers | `ChineseCheckersRules` | Movement (steps and hop chains), 2, 3, 4 or 6 players | 17×17 grid, 121-hole star |
 | Backgammon | `BackgammonRules` | Roll (encoded move), then one move per die | 6×6 (points, bars, trays, dice cells) |

@@ -129,6 +129,12 @@ function buildFlat(B, scene, mats, state) {
             slab.material = mats.wood('frame-othello', '#3a2416', '#170c05', 53, 0.35);
             frameTop.material = slab.material;
             surface = mats.canvas(`felt-${size}`, size * 64, size * 64, (ctx, w) => drawFelt(ctx, w, size), { gloss: 0.05 });
+        } else if (game === 'Xiangqi' || game === 'Janggi') {
+            // Pieces stand on the points: one painted surface of lines, river and palaces.
+            const janggi = game === 'Janggi';
+            slab.material = janggi ? mats.wood('janggi-edge', '#b9894f', '#8a5f2c', 151, 0.3) : mats.wood('xq-edge', '#a8743e', '#6e4520', 149, 0.3);
+            frameTop.material = slab.material;
+            surface = mats.canvas(`${game}-board`, cols * 64, size * 64, (ctx, w, h) => drawPalaceBoard(ctx, w, h, cols, size, janggi), { gloss: 0.25 });
         } else if (game === 'Gomoku' || game === 'Go') {
             slab.material = mats.wood('kaya-edge', '#c99a55', '#9a6b2f', 59, 0.3);
             frameTop.material = slab.material;
@@ -434,6 +440,59 @@ function drawGoBoard(ctx, w, size) {
             ctx.beginPath(); ctx.arc(a + x * cell, a + y * cell, cell * 0.09, 0, Math.PI * 2); ctx.fill();
         }
     }
+}
+
+/**
+ * Xiangqi / Janggi: lines through the centre of each cell (pieces sit on the crossings), the palace
+ * diagonals, and for Xiangqi the river (inner files break there) and the starting-point marks.
+ */
+function drawPalaceBoard(ctx, w, h, cols, rows, janggi) {
+    if (janggi) drawWoodGrain(ctx, Math.max(w, h), '#e9c88f', '#c49a5c', 153, 120);
+    else drawWoodGrain(ctx, Math.max(w, h), '#e6c48a', '#c09155', 157, 120);
+    const cell = w / cols, at = (c, r) => [(c + 0.5) * cell, (r + 0.5) * cell];
+    const ink = janggi ? 'rgba(60, 30, 12, 0.9)' : 'rgba(80, 22, 14, 0.9)';
+    ctx.strokeStyle = ink; ctx.lineCap = 'round';
+    ctx.lineWidth = Math.max(2, cell * 0.035);
+    const line = (c1, r1, c2, r2) => {
+        const [x1, y1] = at(c1, r1), [x2, y2] = at(c2, r2);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    };
+    for (let r = 0; r < rows; r++) line(0, r, cols - 1, r);
+    for (let c = 0; c < cols; c++) {
+        if (janggi || c === 0 || c === cols - 1) line(c, 0, c, rows - 1);
+        else { line(c, 0, c, 4); line(c, 5, c, rows - 1); }
+    }
+    for (const top of [0, 7]) { line(3, top, 5, top + 2); line(5, top, 3, top + 2); }
+    // A heavier border just outside the outermost lines.
+    ctx.lineWidth = Math.max(3, cell * 0.06);
+    const [bx, by] = at(0, 0), [ex, ey] = at(cols - 1, rows - 1), pad = cell * 0.18;
+    ctx.strokeRect(bx - pad, by - pad, ex - bx + pad * 2, ey - by + pad * 2);
+    if (janggi) return;
+
+    // The river: "楚河 漢界" (Chu river, Han border).
+    ctx.fillStyle = 'rgba(80, 22, 14, 0.75)';
+    ctx.font = `${Math.round(cell * 0.52)}px 'KaiTi', 'STKaiti', 'BiauKai', 'Noto Serif SC', 'Noto Serif CJK SC', 'SimSun', serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const riverY = (at(0, 4)[1] + at(0, 5)[1]) / 2;
+    ctx.fillText('楚 河', at(2, 0)[0], riverY);
+    ctx.fillText('漢 界', at(6, 0)[0], riverY);
+
+    // Small corner marks where the cannons and soldiers start.
+    ctx.lineWidth = Math.max(1.5, cell * 0.025);
+    const g = cell * 0.08, l = cell * 0.18;
+    const mark = (c, r) => {
+        const [x, y] = at(c, r);
+        for (const sx of [-1, 1]) {
+            if ((c === 0 && sx < 0) || (c === cols - 1 && sx > 0)) continue;
+            for (const sy of [-1, 1]) {
+                ctx.beginPath();
+                ctx.moveTo(x + sx * g, y + sy * (g + l)); ctx.lineTo(x + sx * g, y + sy * g); ctx.lineTo(x + sx * (g + l), y + sy * g);
+                ctx.stroke();
+            }
+        }
+    };
+    for (const r of [2, 7]) { mark(1, r); mark(7, r); }
+    for (const r of [3, 6]) for (let c = 0; c < cols; c += 2) mark(c, r);
 }
 
 function drawOcean(ctx, w, size) {

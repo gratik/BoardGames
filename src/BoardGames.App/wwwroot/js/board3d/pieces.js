@@ -1,7 +1,7 @@
 // Procedural piece meshes. Every piece is a TransformNode whose origin sits on the cell surface.
 // Templates are built once per (game, piece, owner, variant) and cloned for each board cell.
 
-import { mixHex } from './materials.js';
+import { mixHex, drawWoodGrain } from './materials.js';
 import { RAINBOW } from './boards.js';
 
 const IVORY = '#efe6d2';
@@ -84,6 +84,7 @@ export class PieceFactory {
             case 'Mancala': return this.seeds(variant);
             case 'NineMensMorris': return this.morrisMan(owner);
             case 'Hnefatafl': return this.taflPiece(piece, owner);
+            case 'Xiangqi': case 'Janggi': return this.palacePiece(game, piece, owner);
             case 'ChineseCheckers': return this.marble(owner);
             case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
             case 'SnakesAndLadders': return this.raceTokens(variant);
@@ -944,6 +945,60 @@ export class PieceFactory {
         return root;
     }
 
+    // Xiangqi and Janggi ---------------------------------------------------------
+
+    /**
+     * A wooden disc with its character on top: round and all one size for Xiangqi; octagonal and
+     * sized by rank for Janggi. The character keeps the traditional colours (Xiangqi red and black,
+     * Janggi green and red); a thin rim in the player's colour ties it to the chosen colours.
+     */
+    palacePiece(game, piece, owner) {
+        const B = this.B;
+        const janggi = game === 'Janggi';
+        const glyph = palaceGlyph(game, piece, owner);
+        const ink = janggi ? (owner === 1 ? '#13734f' : '#b3261e') : (owner === 1 ? '#b3261e' : '#1c1a1a');
+        const radius = !janggi ? 0.4 : piece === 'King' ? 0.46 : piece === 'Advisor' || piece === 'Pawn' ? 0.31 : 0.39;
+        const sides = janggi ? 8 : 40;
+        const height = janggi ? 0.16 : 0.2;
+        const root = this.root(`${game}-${piece}-${owner}`);
+
+        const body = B.MeshBuilder.CreateCylinder('palace-body', { diameter: radius * 2, height, tessellation: sides }, this.scene);
+        body.position.y = height / 2;
+        body.material = this.mats.wood('palace-wood', '#e9d3a6', '#c4a26c', 159, 0.45);
+        body.parent = root;
+        if (janggi) body.rotation.y = Math.PI / 8; // a flat edge towards each side
+
+        const face = B.MeshBuilder.CreateDisc('palace-face', { radius: radius * 0.9, tessellation: sides }, this.scene);
+        face.rotation.x = Math.PI / 2;
+        if (janggi) face.rotation.y = Math.PI / 8;
+        face.position.y = height + 0.002;
+        face.material = this.mats.canvas(`palace-${game}-${glyph}-${ink}`, 256, 256, (ctx, w) => {
+            drawWoodGrain(ctx, w, '#f1dfb8', '#cfb07a', 161, 60);
+            ctx.strokeStyle = ink; ctx.lineWidth = 10;
+            ctx.beginPath();
+            if (janggi) {
+                for (let k = 0; k < 8; k++) {
+                    const a = (k + 0.5) / 8 * Math.PI * 2;
+                    ctx.lineTo(w / 2 + Math.cos(a) * w * 0.42, w / 2 + Math.sin(a) * w * 0.42);
+                }
+                ctx.closePath();
+            } else ctx.arc(w / 2, w / 2, w * 0.42, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = ink;
+            ctx.font = `${Math.round(w * 0.56)}px 'KaiTi', 'STKaiti', 'BiauKai', 'Noto Serif SC', 'Noto Serif CJK SC', 'Batang', 'SimSun', serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(glyph, w / 2, w / 2 + w * 0.03);
+        }, { gloss: 0.35 });
+        face.parent = root;
+
+        const rim = B.MeshBuilder.CreateTorus('palace-rim', { diameter: radius * 2, thickness: 0.035, tessellation: sides === 8 ? 8 : 48 }, this.scene);
+        rim.position.y = 0.03;
+        if (janggi) rim.rotation.y = Math.PI / 8;
+        rim.material = this.mats.plastic(this.ownerHex(owner), { gloss: 0.7 });
+        rim.parent = root;
+        return root;
+    }
+
     // Dots and Boxes ----------------------------------------------------------
 
     /** A coloured-pencil stroke between two dots; variant 'h' runs across, 'v' runs up the page. */
@@ -1035,4 +1090,16 @@ export class PieceFactory {
         c.parent = root;
         return root;
     }
+}
+
+/** The character on a Xiangqi or Janggi piece (mirrors PalaceChess.Glyph in C#). */
+function palaceGlyph(game, piece, owner) {
+    const x = owner === 1;
+    if (game === 'Janggi') {
+        return { King: x ? '楚' : '漢', Advisor: '士', Elephant: '象', Knight: '馬', Rook: '車', Cannon: '包', Pawn: x ? '卒' : '兵' }[piece] ?? '';
+    }
+    return {
+        King: x ? '帥' : '將', Advisor: x ? '仕' : '士', Elephant: x ? '相' : '象', Knight: x ? '傌' : '馬',
+        Rook: x ? '俥' : '車', Cannon: x ? '炮' : '砲', Pawn: x ? '兵' : '卒',
+    }[piece] ?? '';
 }

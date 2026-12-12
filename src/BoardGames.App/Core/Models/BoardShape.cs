@@ -4,11 +4,16 @@ namespace BoardGames.App.Core.Models;
 
 /// <summary>
 /// Boards are stored as square grids; a few games play on fewer columns than the grid has.
-/// Take the Brain's printed board is 7 squares by 8, kept in an 8×8 grid whose last column is unused.
+/// Take the Brain's printed board is 7 squares by 8, kept in an 8×8 grid whose last column is unused;
+/// Xiangqi and Janggi are 9 points by 10, kept in a 10×10 grid.
 /// </summary>
 public static class BoardShape
 {
     /// <summary>How many columns of a <paramref name="size"/>-wide grid are in play.</summary>
-    public static int Columns(GameType game, int size) =>
-        game == GameType.TakeTheBrain && size == 8 ? TakeTheBrainRules.Columns : size;
+    public static int Columns(GameType game, int size) => game switch
+    {
+        GameType.TakeTheBrain when size == 8 => TakeTheBrainRules.Columns,
+        GameType.Xiangqi or GameType.Janggi when size == PalaceChess.GridSize => PalaceChess.Cols, // 9 points by 10
+        _ => size,
+    };
 }

@@ -694,6 +694,92 @@ function paintLanternCourtyard(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#5a5048'], [1, '#2a241f']]);
 }
 
+/** Xiangqi: a park in southern China, with karst hills in the mist, a pavilion and willows. */
+function paintPavilionPark(ctx) {
+    const r = rng(97);
+    vgrad(ctx, 0, HORIZON, [[0, '#9cc3d8'], [0.65, '#dbe8e6'], [1, '#eef0e4']]);
+    // Rows of steep karst hills, paler with distance
+    for (const [base, height, colour, step] of [[150, 260, '#b9c9c4', 90], [90, 200, '#93aba1', 70]]) {
+        ctx.fillStyle = colour;
+        ctx.beginPath(); ctx.moveTo(0, HORIZON);
+        for (let x = 0; x <= PANO_W; x += step) {
+            const peak = HORIZON - base - r() * height;
+            ctx.quadraticCurveTo(x + step * 0.1, peak, x + step / 2, peak);
+            ctx.quadraticCurveTo(x + step * 0.9, peak, x + step, HORIZON - base * 0.6);
+        }
+        ctx.lineTo(PANO_W, HORIZON); ctx.fill();
+    }
+    vgrad(ctx, HORIZON - 120, HORIZON - 30, [[0, 'rgba(238, 240, 228, 0)'], [1, 'rgba(238, 240, 228, 0.9)']]);
+    // A lake edge with bushes
+    for (let i = 0; i < 46; i++) blob(ctx, r() * PANO_W, HORIZON - 20 - r() * 30, 50 + r() * 70, 26 + r() * 16, ['#4d7148', '#5e8253', '#3f6340'][i % 3]);
+    // The pavilion: red pillars under a roof with upturned eaves
+    const px = 1000;
+    ctx.fillStyle = '#8a1f17';
+    for (const dx of [-90, -30, 30, 90]) ctx.fillRect(px + dx - 7, HORIZON - 150, 14, 130);
+    ctx.fillStyle = '#5c4636'; ctx.fillRect(px - 120, HORIZON - 26, 240, 14);
+    ctx.fillStyle = '#2f3b36';
+    ctx.beginPath();
+    ctx.moveTo(px - 190, HORIZON - 170); ctx.quadraticCurveTo(px - 140, HORIZON - 150, px - 100, HORIZON - 175);
+    ctx.lineTo(px, HORIZON - 250); ctx.lineTo(px + 100, HORIZON - 175);
+    ctx.quadraticCurveTo(px + 140, HORIZON - 150, px + 190, HORIZON - 170);
+    ctx.lineTo(px + 150, HORIZON - 160); ctx.lineTo(px - 150, HORIZON - 160); ctx.fill();
+    ctx.fillStyle = '#d9a441'; blob(ctx, px, HORIZON - 256, 10, 12, '#d9a441');
+    // Willows: trunks with long drooping strands
+    for (const wx of [260, 620, 1500, 1820]) {
+        ctx.strokeStyle = '#4a3a2a'; ctx.lineWidth = 16;
+        ctx.beginPath(); ctx.moveTo(wx, HORIZON); ctx.quadraticCurveTo(wx + 20, HORIZON - 120, wx - 10, HORIZON - 230); ctx.stroke();
+        for (let k = 0; k < 60; k++) {
+            const sx = wx - 120 + r() * 240, sy = HORIZON - 260 + r() * 40, len = 80 + r() * 140;
+            ctx.strokeStyle = `rgba(${110 + r() * 40 | 0}, ${150 + r() * 30 | 0}, 70, 0.7)`; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx + 10, sy + len / 2, sx + 4, sy + len); ctx.stroke();
+        }
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#a9a596'], [1, '#6f6a5c']]);
+}
+
+/** Janggi: a Korean hanok courtyard, with tiled roofs, paper-screened doors, a pine and the mountains. */
+function paintHanokCourtyard(ctx) {
+    const r = rng(101);
+    vgrad(ctx, 0, HORIZON, [[0, '#7fb1dd'], [0.7, '#cfe3ef'], [1, '#e9eef0']]);
+    for (let i = 0; i < 10; i++) blob(ctx, r() * PANO_W, 60 + r() * 140, 100 + r() * 120, 16 + r() * 12, 'rgba(255,255,255,0.55)');
+    // Rounded mountains in two layers
+    for (const [lift, colour] of [[230, '#8fa5ad'], [170, '#6f8a78']]) {
+        ctx.fillStyle = colour;
+        ctx.beginPath(); ctx.moveTo(0, HORIZON);
+        for (let x = 0; x <= PANO_W; x += 40) ctx.lineTo(x, HORIZON - lift + Math.sin(x / 210 + lift) * 50 + Math.sin(x / 77) * 14);
+        ctx.lineTo(PANO_W, HORIZON); ctx.fill();
+    }
+    // Houses: white walls, timber frames, lattice doors with paper, and curved grey tile roofs
+    for (const [hx, hw] of [[120, 620], [860, 560], [1520, 520]]) {
+        const top = HORIZON - 170;
+        ctx.fillStyle = '#efe8d8'; ctx.fillRect(hx, top, hw, 150);
+        ctx.fillStyle = '#6b4a2f';
+        for (let x = hx; x <= hx + hw; x += hw / 4) ctx.fillRect(x - 6, top, 12, 150);
+        ctx.fillRect(hx, top, hw, 10);
+        for (let k = 0; k < 4; k++) {
+            const dx = hx + k * hw / 4 + 20, dw = hw / 4 - 40;
+            ctx.fillStyle = '#f6efdc'; ctx.fillRect(dx, top + 26, dw, 110);
+            ctx.strokeStyle = 'rgba(107, 74, 47, 0.8)'; ctx.lineWidth = 3;
+            for (let gx = dx; gx <= dx + dw; gx += dw / 4) { ctx.beginPath(); ctx.moveTo(gx, top + 26); ctx.lineTo(gx, top + 136); ctx.stroke(); }
+            for (let gy = top + 26; gy <= top + 136; gy += 22) { ctx.beginPath(); ctx.moveTo(dx, gy); ctx.lineTo(dx + dw, gy); ctx.stroke(); }
+        }
+        ctx.fillStyle = '#3c4047';
+        ctx.beginPath();
+        ctx.moveTo(hx - 70, top - 10); ctx.quadraticCurveTo(hx - 30, top - 4, hx, top - 30);
+        ctx.quadraticCurveTo(hx + hw / 2, top - 90, hx + hw, top - 30);
+        ctx.quadraticCurveTo(hx + hw + 30, top - 4, hx + hw + 70, top - 10);
+        ctx.lineTo(hx + hw + 40, top + 6); ctx.lineTo(hx - 40, top + 6); ctx.fill();
+        ctx.strokeStyle = 'rgba(25, 27, 31, 0.6)'; ctx.lineWidth = 2;
+        for (let x = hx; x < hx + hw; x += 14) { ctx.beginPath(); ctx.moveTo(x, top - 30 - Math.sin((x - hx) / hw * Math.PI) * 50); ctx.lineTo(x, top + 4); ctx.stroke(); }
+    }
+    // A crooked pine in front
+    ctx.strokeStyle = '#4b3424'; ctx.lineWidth = 22;
+    ctx.beginPath(); ctx.moveTo(1420, HORIZON); ctx.bezierCurveTo(1380, HORIZON - 120, 1480, HORIZON - 180, 1440, HORIZON - 300); ctx.stroke();
+    for (const [cx, cy] of [[1440, HORIZON - 310], [1370, HORIZON - 250], [1510, HORIZON - 230]])
+        for (let k = 0; k < 30; k++) blob(ctx, cx + (r() - 0.5) * 140, cy + (r() - 0.5) * 50, 22, 12, r() > 0.5 ? '#2f5432' : '#3d6a3e');
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#d6ccb6'], [1, '#9c8f74']]);
+}
+
 function paintTerrace(ctx) {
     const r = rng(89);
     vgrad(ctx, 0, HORIZON, [[0, '#4f9ed8'], [0.75, '#a9d4ef'], [1, '#e2f1f8']]);
@@ -868,6 +954,8 @@ const ENVIRONMENTS = {
     RainbowTrail: { pano: paintRainbowGarden, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 600, fog: '#d6eefb', sun: '#fffaf0', hemi: '#f2faff', ground: '#46913a', extras: 'petals' },
     SnakesAndLadders: { pano: paintMeadow, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 220, fog: '#cfe8f5', sun: '#fffaf0', hemi: '#eef8ff', ground: '#3f8a37', extras: 'petals' },
     Mancala: { pano: paintSavanna, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#c47a45', sun: '#ffd9a8', hemi: '#ffe1c4', ground: '#5a2a18' },
+    Xiangqi: { pano: paintPavilionPark, floor: 'flagstone', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#dfe6df', sun: '#fff6e6', hemi: '#eef4ee', ground: '#6f6a5c', extras: 'petals' },
+    Janggi: { pano: paintHanokCourtyard, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 340, fog: '#e4e9ea', sun: '#fff7ea', hemi: '#f0f4f6', ground: '#9c8f74' },
     CodeBreaker: { pano: paintSpyHQ, floor: 'diamondPlate', nearTiles: 3, horizon: 0.38, panoX: 0, fog: '#061016', sun: '#d8fff4', hemi: '#bff5e6', ground: '#08141a', extras: 'data' },
 };
 

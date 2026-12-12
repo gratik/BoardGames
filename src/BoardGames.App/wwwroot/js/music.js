@@ -99,6 +99,13 @@ window.bgMusic = (function () {
         silk: { title: 'Six Points', bpm: 76, steps: 16, key: 66, scale: PENTA, prog: [[0, 4, 9], [2, 7, 11], [4, 9, 12], [0, 7, 9]],
             lead: 'koto', bass: 'pluckBass', chords: 'arp', chordPat: 'x...x...x...x...', bassPat: 'x.......x.......',
             melody: 'x.x...x.x...x...', density: 0.6, drums: { frame: 'x...............' } },
+        teahouse: { title: 'Across the River', bpm: 66, steps: 16, key: 62, scale: PENTA, prog: [[0, 7, 16], [2, 9, 14], [4, 9, 16], [0, 7, 14]],
+            lead: 'koto', bass: 'drone', chords: 'arp', chordPat: 'x.......x.......', bassPat: 'x...............',
+            melody: 'x.x.x...x...x.x.', density: 0.55, drums: { frame: 'x.......x.......' } },
+        // A slow 12-beat jangdan on the janggu, under a gayageum-like zither.
+        hanok: { title: 'Palace Lines', bpm: 70, steps: 12, key: 57, scale: MINPENTA, prog: [[0, 7, 12], [5, 10, 15], [3, 7, 12], [0, 7, 10]],
+            lead: 'koto', bass: 'pluckBass', chords: 'pad', chordPat: 'x...........', bassPat: 'x.....x.....',
+            melody: 'x..x.x..x.x.', density: 0.5, drums: { frame: 'x..x..x.x...' } },
         bazaar: { title: 'Harbour Café', bpm: 96, steps: 16, key: 52, scale: PHRYG_DOM, prog: [I, IIb, I, [10, 14, 17]],
             lead: 'oud', bass: 'pluckBass', chords: 'strum', chordPat: 'x.......x.......', bassPat: 'x..x..x.x.......',
             melody: 'x.xx.x..x.x.x...', density: 0.7, drums: { doum: 'x.....x...x.....', tek: '...x....x...x.x.' } },
@@ -109,7 +116,7 @@ window.bgMusic = (function () {
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
         Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
-        RainbowTrail: 'musicbox', Knockabout: 'boardwalk',
+        RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok',
     };
 
     // ── Audio plumbing ──────────────────────────────────────────────────────────────────────

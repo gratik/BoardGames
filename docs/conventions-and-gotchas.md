@@ -150,6 +150,15 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - The no-capture draw counter lives in `Board.GetCount(0)`. `UndoMove` clears a cell's count, so `ExecuteMove` reads it before moving and writes it back after (a piece may stand on cell 0 in Tablut)
 - **Tablut** is the 9×9 variant, chosen by board size (`IsTablut`, `HnefataflRules.Sizes`): 16 attackers, 8 defenders, no corners, the king escapes to any edge square (`IsEscape`). Beside or on the throne he needs four sides (three plus the throne); elsewhere two attackers sandwich him (`NearThrone`). `KingEscapeDistance` (corners or edge) drives the computer and the "open path" warning. The 3D board finds the throne and corners from the size and shades Tablut's escape edge
 
+### Xiangqi and Janggi (`PalaceChess`, `PalaceChessRules`)
+
+- Pieces stand on points, but the board is still a grid of cells: a 10×10 board with 9 columns used (`BoardShape.Columns`), one cell per point. Row 0 is O's back rank; X (Red in Xiangqi, Cho in Janggi) is at the bottom and moves first
+- `PalaceChess` is the engine shared by both games: a 90-point array of signed piece codes (`Snapshot`), move generation, check detection and a negamax search with quiescence. `PalaceChess.XiangqiRules` and `.JanggiRules` are the two rule sets; the `XiangqiRules`/`JanggiRules` classes wrap them as `IGameRules`
+- New piece types: `Advisor`, `Elephant`, `Cannon`. The horse is `Knight` and the chariot `Rook`. The glyph on each piece (C#: `PalaceChess.Glyph`; JS: `palaceGlyph` in `pieces.js`) must stay in step
+- Xiangqi: flying-general rule, stalemate loses, perpetual check loses on the third repetition (other repetitions draw). The chasing rules are left out. Draw after 120 quiet plies or with no attackers left
+- Janggi: no river; palace diagonals carry generals, guards, chariots, cannons and soldiers; cannons must jump to move and never over or onto a cannon; generals may face. A pass is `from = PalaceChessRules.PassFrom`, `to = 0` (not allowed in check). Double pass, threefold repetition or 200 quiet plies end the game on points (Han gets 1.5), so there are no draws
+- The four Janggi set-ups (HEEH, EHHE, EHEH, HEHE) are the game's variants (`JanggiRules.Setups`, via `Board.Variant`), read from each player's own left
+
 ### Go (`GoRules`)
 
 - 9×9, 13×13 or 19×19: the board size is the rules variant (`GoRules.Sizes`), and every helper takes its size from the board (`Nb(s)` picks the neighbour table by point count). Online games use 9×9, like any variant game
