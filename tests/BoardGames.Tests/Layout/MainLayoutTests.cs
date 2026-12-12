@@ -115,4 +115,33 @@ public class MainLayoutTests : BunitContext
         // Check if ShowHelp is true
         Assert.True(viewModel.ShowHelp);
     }
+
+    [Fact]
+    public void HelpDialog_OpensOnTheGameBeingPlayed_EachTime()
+    {
+        SetupServices();
+        var cut = Render<MainLayout>();
+        var viewModel = Services.GetRequiredService<HomeViewModel>();
+
+        void PickGame(string name)
+        {
+            cut.Find(".game-picker-button").Click();
+            cut.FindAll(".game-picker-menu [role=menuitemradio]").First(i => i.TextContent.Contains(name)).Click();
+        }
+        string OpenHelp()
+        {
+            cut.FindAll(".header-actions .btn-icon").Last().Click();
+            return cut.WaitForElement(".game-list li.active").TextContent.Trim();
+        }
+
+        PickGame("Chess");
+        Assert.Equal("Chess", OpenHelp());
+
+        // Browsing another game's rules, closing, then switching game: Help follows the new game.
+        cut.FindAll(".game-list li").First(li => li.TextContent.Trim() == "Backgammon").Click();
+        cut.Find(".btn-close").Click();
+        Assert.False(viewModel.ShowHelp);
+        PickGame("Reversi");
+        Assert.Equal("Reversi", OpenHelp());
+    }
 }

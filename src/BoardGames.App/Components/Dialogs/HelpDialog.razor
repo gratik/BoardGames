@@ -40,19 +40,27 @@
 
 @code {
     private GameType SelectedGame { get; set; } = GameType.TicTacToe;
+    private bool _wasOpen;
 
     protected override void OnInitialized()
     {
         ViewModel.StateChanged += HandleStateChanged;
+        FollowOpening();
     }
 
-    protected override void OnParametersSet()
+    // The dialog has no parameters, so OnParametersSet runs only once: watch for Help opening instead.
+    private void HandleStateChanged() => InvokeAsync(() =>
     {
-        // Default to the currently selected game when opened
-        SelectedGame = ViewModel.SelectedGame;
-    }
+        FollowOpening();
+        StateHasChanged();
+    });
 
-    private void HandleStateChanged() => InvokeAsync(StateHasChanged);
+    /// <summary>Each time Help opens, start on the game being played.</summary>
+    private void FollowOpening()
+    {
+        if (ViewModel.ShowHelp && !_wasOpen) SelectedGame = ViewModel.SelectedGame;
+        _wasOpen = ViewModel.ShowHelp;
+    }
 
     public void Dispose()
     {
