@@ -196,6 +196,14 @@ window.tttSound = (function () {
             land: clack(2000), capture: () => { clack(1800, 0.5)(); noise(0.1, { freq: 600, q: 1, gain: 0.2, delay: 0.05 }); },
             dice: () => { rattle(6, 2500)(); noise(0.05, { freq: 1500, q: 2, gain: 0.35, delay: 0.32 }); noise(0.05, { freq: 1700, q: 2, gain: 0.3, delay: 0.38 }); },
         },
+        Senet: {
+            voice: 'lute', tune: 'phrygian', root: 64, beat: 0.14,
+            // A wooden cone or spool set down on an ivory square.
+            land: () => { noise(0.05, { freq: 2100, q: 3.5, gain: 0.42 }); tone(430, 0.06, { type: 'triangle', gain: 0.09 }); },
+            capture: () => { noise(0.07, { freq: 1300, q: 2, gain: 0.3 }); tone(260, 0.12, { type: 'triangle', gain: 0.1, toFreq: 180 }); },
+            // Four flat sticks clattering on the table.
+            dice: () => { for (let k = 0; k < 4; k++) noise(0.04, { freq: 900 + Math.random() * 700, q: 3, gain: 0.32, delay: k * 0.05 + Math.random() * 0.04 }); },
+        },
         Ur: {
             voice: 'lute', tune: 'modal', root: 62, beat: 0.14,
             // A counter set down on a shell-inlaid square; a taken piece knocked back to its dish.

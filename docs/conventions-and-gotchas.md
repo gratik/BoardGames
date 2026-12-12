@@ -190,6 +190,12 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
 - Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
+### Senet (`SenetRules`)
+
+- The 30 squares run down the first 3 columns of a 10×10 grid (row = place along the board, column = the board's row, snaking); column 3 holds each side's borne-off pieces (`OffCell`), so 4 columns are in play. Both players use the same square numbers
+- A throw is `from = ThrowFrom + mask` (bit k: stick k white side up; no white sides scores 5). `SticksCell` and `ThrowerCell` work like Ur's dice and thrower cells; `ThrowerCell`'s count is 1 for an extra throw (1, 4, 5)
+- Backward moves are only legal when no forward move is. A move into the House of Water records `to` = square 27; the piece lands on `SenetMove.Land` (15 or the nearest free square before it)
+
 ### Royal Game of Ur (`UrRules`)
 
 - The board runs down the first 3 columns of an 8×8 grid (`BoardShape.Columns`): row = file along the board, column 0 X's side, 1 the shared middle row, 2 O's side. The side rows have no squares at files 4 and 5, so those cells hold each player's waiting (file 4) and finished (file 5) pieces as counts

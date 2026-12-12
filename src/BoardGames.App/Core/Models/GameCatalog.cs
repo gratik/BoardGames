@@ -133,6 +133,9 @@ public static class GameCatalog
         new(GameType.Ur, "Royal Game of Ur", typeof(UrRules), UrRules.BoardDimension,
             FirstSide: "Throw first", SecondSide: "Throw second",
             Icon: "🏺", Tagline: "The oldest race game we know: four-sided dice, rosettes and a 4,500-year-old board"),
+        new(GameType.Senet, "Senet", typeof(SenetRules), SenetRules.BoardDimension,
+            FirstSide: "Throw first", SecondSide: "Throw second",
+            Icon: "𓋹", Tagline: "Ancient Egypt's game of passing: throwing sticks, swaps and the House of Water"),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
@@ -167,7 +170,7 @@ public static class GameCatalog
             GameType.Xiangqi or GameType.Janggi => (PalaceChess.Glyph(game, PieceType.King, side), true),
             GameType.Hex => ("⬢", true),
             GameType.DotsAndBoxes => ("▦", true),
-            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur => ("●", true),
+            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet => ("●", true),
             _ => ("●", true), // Connect Four, Reversi, Nine Men's Morris, Chinese Checkers
         };
     }

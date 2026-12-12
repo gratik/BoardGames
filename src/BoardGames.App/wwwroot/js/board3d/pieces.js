@@ -92,6 +92,7 @@ export class PieceFactory {
                 : piece === 'Mark' && variant.startsWith('pile|') ? this.knockPile(variant.slice(5)) : null;
             case 'RainbowTrail': return piece === 'Pawn' ? this.raceTokens(variant) : piece === 'Hit' ? this.trailCard(variant) : piece === 'Mark' ? this.cardPile(variant) : null;
             case 'Ludo': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.ludoTokens(variant) : null;
+            case 'Senet': return piece === 'Hit' ? this.senetSticks(variant) : piece === 'Pawn' ? this.senetPieces(owner, variant) : null;
             case 'Ur': return piece === 'Hit' ? this.urDice(variant) : piece === 'Pawn' ? this.urStack(owner, variant) : null;
             case 'Pachisi': return piece === 'Hit' ? this.cowries(variant) : piece === 'Miss' ? this.dice(variant)
                 : piece === 'Pawn' ? this.pachisiPieces(variant) : null;
@@ -757,6 +758,51 @@ export class PieceFactory {
         }
         const bead = B.MeshBuilder.CreateSphere('beehive-bead', { diameter: 0.08, segments: 10 }, this.scene);
         bead.position.y = 0.39; bead.material = this.mats.plastic('#e8c35a', { gloss: 0.9 }); bead.parent = root;
+        return root;
+    }
+
+    /**
+     * Senet pieces (variant: how many; more than one for the borne-off pile, set out in a row):
+     * X plays the tall cones and O the spools, as on the boards found in Egyptian tombs.
+     */
+    senetPieces(owner, variant) {
+        const n = parseInt(variant, 10) || 1;
+        const hex = this.ownerHex(owner);
+        const mat = this.mats.plastic(hex, { gloss: 0.6 });
+        const root = this.root(`senet-${owner}-${n}`);
+        const cone = [[0, 0], [0.27, 0], [0.28, 0.03], [0.22, 0.2], [0.13, 0.46], [0.08, 0.56], [0.1, 0.6], [0.06, 0.66], [0, 0.68]];
+        const spool = [[0, 0], [0.27, 0], [0.28, 0.04], [0.26, 0.08], [0.15, 0.13], [0.13, 0.25], [0.15, 0.36], [0.26, 0.41], [0.28, 0.45], [0.26, 0.49], [0, 0.49]];
+        for (let k = 0; k < n; k++) {
+            const piece = this.lathe('senet-piece', owner === 2 ? spool : cone, mat, root, 32);
+            if (n > 1) piece.position.set(0, 0, (k - (n - 1) / 2) * 0.52 * (owner === 2 ? 1 : -1));
+        }
+        return root;
+    }
+
+    /**
+     * Four Senet throwing sticks as thrown (variant: the sticks as a bit mask + 1). Each is flat and
+     * white on one side, rounded and dark on the other; a stick scores with its white side up.
+     */
+    senetSticks(variant) {
+        const mask = (parseInt(variant, 10) || 0) - 1;
+        if (mask < 0) return null;
+        const B = this.B;
+        const root = this.root(`senet-sticks-${mask}`);
+        const wood = this.mats.plastic('#5a3a1e', { gloss: 0.4 });
+        const white = this.mats.plastic('#f3ecdc', { gloss: 0.5, emissive: 0.15 });
+        for (let k = 0; k < 4; k++) {
+            const up = (mask >> k) & 1;
+            const stick = B.MeshBuilder.CreateBox('senet-stick', { width: 0.2, height: 0.07, depth: 1.5 }, this.scene);
+            stick.position.set((k - 1.5) * 0.36, 0.035, (k % 2 ? 0.1 : -0.08));
+            stick.rotation.y = (k - 1.5) * 0.08;
+            stick.material = up ? white : wood;
+            stick.parent = root;
+            if (!up) { // the rounded back
+                const back = B.MeshBuilder.CreateCylinder('senet-stick-back', { diameter: 0.2, height: 1.5, tessellation: 16 }, this.scene);
+                back.rotation.x = Math.PI / 2; back.scaling.z = 0.5; back.position.y = 0.035;
+                back.material = wood; back.parent = stick;
+            }
+        }
         return root;
     }
 

@@ -7,7 +7,7 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, RAINBOW, KNOCK, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
+import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, RAINBOW, KNOCK, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS } from './palette.js';
@@ -429,6 +429,10 @@ class BoardRenderer {
             this.syncUr(state, next);
             return;
         }
+        if (state.game === 'Senet') {
+            this.syncSenet(state, next);
+            return;
+        }
         if (state.game === 'Ludo' || state.game === 'Pachisi' || state.game === 'Knockabout') {
             this.syncCross(state, next, state.game === 'Ludo' ? LUDO_SYNC : state.game === 'Knockabout' ? KNOCK_SYNC : PACHISI_SYNC);
             return;
@@ -809,6 +813,53 @@ class BoardRenderer {
             const took = this.runToken(this.factory.create(state.game, 'Pawn', f.p, '1'), segments, f.to, back ? moverTime : 0);
             if (!back) moverTime = Math.max(moverTime, took);
         }
+    }
+
+    /**
+     * Senet: changed squares are rebuilt; the piece that moved hops square by square, a swapped
+     * opponent flies back to where the mover started, and a piece that fell into the House of
+     * Water hops onto it and is washed back.
+     */
+    syncSenet(state, next) {
+        const prev = this.pieces;
+        const changed = [];
+        for (const i of new Set([...prev.keys(), ...next.keys()])) if (prev.get(i)?.key !== next.get(i)?.key) changed.push(i);
+        const held = (e, p, i) => e && e.owner === p ? (i === SENET.off(p) ? parseInt(e.variant, 10) || 0 : 1) : 0;
+        const delta = (p, i) => held(next.get(i), p, i) - held(prev.get(i), p, i);
+        const rolled = changed.includes(SENET.sticks) && next.get(SENET.sticks);
+        const flights = [];
+        for (const p of [1, 2]) {
+            const from = changed.find(i => i !== SENET.sticks && delta(p, i) < 0);
+            const to = changed.find(i => i !== SENET.sticks && delta(p, i) > 0);
+            if (from !== undefined && to !== undefined) flights.push({ p, from, to, s0: SENET.squareAt(from), s1: SENET.squareAt(to) });
+        }
+        for (const i of changed) {
+            prev.get(i)?.node.dispose(false, false);
+            prev.delete(i);
+            const n = next.get(i);
+            if (n) this.spawn(i, n);
+        }
+        if (rolled) this.sfx('dice');
+
+        const at = i => this.cellPos(i).clone();
+        const hops = (a, b) => {
+            const segs = [];
+            for (let s = a; s < b; s++) segs.push({ pts: [at(SENET.cellOf(s)), at(s + 1 > 30 ? SENET.off(this.senetMover ?? 1) : SENET.cellOf(s + 1))], hop: 0.45, dur: this.pace * 0.42 });
+            return segs;
+        };
+        // The forward mover goes first; a swapped piece follows once it lands.
+        flights.sort((a, b) => (b.s1 > b.s0) - (a.s1 > a.s0));
+        let moverTime = 0;
+        flights.forEach((f, k) => {
+            let segments;
+            this.senetMover = f.p;
+            if (f.s1 > f.s0 && f.s1 - f.s0 <= 5) segments = hops(f.s0, f.s1);
+            else if (flights.length === 1 && f.s1 <= 15 && f.s0 >= 22) { // into the House of Water and back to 15
+                segments = [...hops(f.s0, 27), { pts: [at(SENET.cellOf(27)), at(f.to)], hop: 1.6, dur: this.pace * 1.8, sfx: 'splash' }];
+            } else segments = [{ pts: [at(f.from), at(f.to)], hop: k > 0 ? 1.2 : 0.8, dur: this.pace * 1.2, sfx: k > 0 ? 'capture' : undefined }];
+            const took = this.runToken(this.factory.create(state.game, 'Pawn', f.p, '1'), segments, f.to, k > 0 ? moverTime : 0);
+            if (k === 0) moverTime = took;
+        });
     }
 
     flyChecker(owner, from, to) {

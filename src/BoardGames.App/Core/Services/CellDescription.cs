@@ -194,6 +194,8 @@ public static class CellDescription
         {
             case GameType.Ur when size == UrRules.BoardDimension:
                 return UrCell(index, owner, count);
+            case GameType.Senet when size == SenetRules.BoardDimension:
+                return SenetCell(index, owner, count);
             case GameType.Mancala when size is MancalaRules.BoardDimension or 5:
             {
                 int pits = MancalaRules.PitsFor(size), ring = MancalaRules.RingFor(size);
@@ -223,6 +225,31 @@ public static class CellDescription
             default:
                 return null;
         }
+    }
+
+    /// <summary>Senet's squares by number and house ("Square 26, House of Beauty, X"), the borne-off piles and the sticks.</summary>
+    private static string SenetCell(int index, Player owner, int count)
+    {
+        string who = owner == Player.O ? "O" : "X";
+        if (index == SenetRules.SticksCell)
+            return owner == Player.None ? "Throwing sticks, not thrown yet" : $"Throwing sticks, {who} threw {SenetRules.Score(count - 1)}";
+        if (index == SenetRules.ThrowerCell) return owner == Player.None ? "Throw in hand" : $"{who} throws next";
+        foreach (var side in new[] { Player.X, Player.O })
+            if (index == SenetRules.OffCell(side))
+                return $"{(side == Player.X ? "X" : "O")}'s pieces borne off, {(count == 0 ? "none yet" : count == 1 ? "1 piece" : $"{count} pieces")}";
+        int square = SenetRules.SquareAt(index);
+        if (square is < 1 or > SenetRules.Squares) return "Not in play";
+        string house = square switch
+        {
+            SenetRules.Rebirth => ", House of Rebirth",
+            SenetRules.Beauty => ", House of Beauty",
+            SenetRules.Water => ", House of Water",
+            28 => ", House of Three Truths",
+            29 => ", House of Re-Atum",
+            30 => ", House of Horus",
+            _ => "",
+        };
+        return $"Square {square}{house}, {(owner == Player.None ? "empty" : who)}";
     }
 
     /// <summary>Ur's squares by each side's route ("X's square 4, rosette, X"), its start and finish piles, and the dice.</summary>

@@ -34,6 +34,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'RainbowTrail': return buildTrail(B, scene, mats, state);
         case 'Knockabout': return buildKnockabout(B, scene, mats, state);
         case 'Ur': return buildUr(B, scene, mats, state);
+        case 'Senet': return buildSenet(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -1855,6 +1856,114 @@ function buildUr(B, scene, mats, state) {
     pick.position.set(dx, 0, dz);
     pick.isVisible = false; pick.metadata = { cell: UR.dice }; pick.parent = root;
     cells.set(UR.dice, { pos: new B.Vector3(dx, -H - 0.035, dz), pick });
+
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.86 }, markerLift: 0.012 };
+}
+
+
+// ── Senet: an ebony box board with ivory squares and painted houses ─
+
+/**
+ * The same geometry as SenetRules: cell = place along the board × 10 + row (0 far, 1 middle,
+ * 2 near). Squares 1–10 run left to right along the far row, 11–20 back along the middle row and
+ * 21–30 left to right along the near row. Column 3 holds each side's borne-off pieces.
+ */
+export const SENET = (() => {
+    const N = 10, TILE = 1.0;
+    const cellOf = s => { const row = Math.floor((s - 1) / 10), j = (s - 1) % 10; return (row % 2 === 0 ? j : 9 - j) * N + row; };
+    const off = p => (p === 2 ? 8 : 9) * N + 3;
+    const squareAt = i => {
+        if (i === off(1) || i === off(2)) return 31;
+        const along = Math.floor(i / N), row = i % N;
+        return row > 2 ? 0 : row * 10 + (row % 2 === 0 ? along : 9 - along) + 1;
+    };
+    const xz = i => ({ x: (Math.floor(i / N) - 4.5) * TILE, z: (1 - (i % N)) * TILE });
+    return { N, TILE, cellOf, off, squareAt, xz, sticks: 4 };
+})();
+
+/** An ivory square, with the house's sign painted on squares 15 and 26–30. */
+function drawSenetSquare(ctx, w, square) {
+    ctx.fillStyle = '#efe2c4'; ctx.fillRect(0, 0, w, w);
+    drawNoise(ctx, w, 'rgba(239,226,196,0)', 'rgba(140,110,70,0.5)', square * 7 + 3, 700, 0.12);
+    ctx.strokeStyle = '#3a2614'; ctx.lineWidth = w * 0.04; ctx.strokeRect(w * 0.02, w * 0.02, w * 0.96, w * 0.96);
+    const ink = '#1d3f7a', red = '#a8382a', c = w / 2;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const strokes = n => {
+        ctx.strokeStyle = ink; ctx.lineWidth = w * 0.08;
+        for (let k = 0; k < n; k++) { const x = c + (k - (n - 1) / 2) * w * 0.2; ctx.beginPath(); ctx.moveTo(x, w * 0.25); ctx.lineTo(x, w * 0.75); ctx.stroke(); }
+    };
+    switch (square) {
+        case 15: // ankh: life, the House of Rebirth
+            ctx.strokeStyle = red; ctx.lineWidth = w * 0.07;
+            ctx.beginPath(); ctx.ellipse(c, w * 0.3, w * 0.1, w * 0.13, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(c, w * 0.43); ctx.lineTo(c, w * 0.82); ctx.moveTo(c - w * 0.2, w * 0.5); ctx.lineTo(c + w * 0.2, w * 0.5); ctx.stroke();
+            break;
+        case 26: // nefer, "beautiful": a heart with a windpipe and cross-bars
+            ctx.fillStyle = red; ctx.beginPath(); ctx.ellipse(c, w * 0.66, w * 0.16, w * 0.17, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = ink; ctx.lineWidth = w * 0.06;
+            ctx.beginPath(); ctx.moveTo(c, w * 0.52); ctx.lineTo(c, w * 0.16);
+            ctx.moveTo(c - w * 0.12, w * 0.28); ctx.lineTo(c + w * 0.12, w * 0.28); ctx.moveTo(c - w * 0.1, w * 0.38); ctx.lineTo(c + w * 0.1, w * 0.38); ctx.stroke();
+            break;
+        case 27: // water: three zigzags
+            ctx.strokeStyle = ink; ctx.lineWidth = w * 0.05;
+            for (let k = 0; k < 3; k++) {
+                const y = w * (0.32 + k * 0.18);
+                ctx.beginPath();
+                for (let x = 0; x <= 6; x++) ctx.lineTo(w * (0.15 + x * 0.117), y + (x % 2 ? -1 : 1) * w * 0.05);
+                ctx.stroke();
+            }
+            break;
+        case 28: strokes(3); break;
+        case 29: strokes(2); break;
+        case 30: strokes(1); break;
+    }
+}
+
+function buildSenet(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const T = SENET.TILE, H = 0.42;
+    const ebony = mats.wood('senet-ebony', '#2a1a10', '#0e0804', 191, 0.4);
+    const box = B.MeshBuilder.CreateBox('senet-box', { width: 10 * T + 0.5, height: H, depth: 3 * T + 0.5 }, scene);
+    box.position.set(0, -H / 2 - 0.035, 0);
+    box.material = ebony; box.receiveShadows = true; box.isPickable = false; box.parent = root;
+    // The drawer that held the pieces and sticks, at the right-hand end.
+    const drawer = B.MeshBuilder.CreateBox('senet-drawer', { width: 0.06, height: H * 0.55, depth: 1.6 }, scene);
+    drawer.position.set(5 * T + 0.27, -H / 2 - 0.035, 0);
+    drawer.material = mats.wood('senet-drawer', '#6b4423', '#3a2412', 193, 0.3); drawer.isPickable = false; drawer.parent = root;
+    const knob = B.MeshBuilder.CreateSphere('senet-knob', { diameter: 0.12, segments: 10 }, scene);
+    knob.position.set(5 * T + 0.32, -H / 2 - 0.035, 0);
+    knob.material = mats.plastic('#c9a227', { gloss: 0.8 }); knob.isPickable = false; knob.parent = root;
+
+    for (let s = 1; s <= 30; s++) {
+        const i = SENET.cellOf(s);
+        const { x, z } = SENET.xz(i);
+        const house = [15, 26, 27, 28, 29, 30].includes(s);
+        const tile = B.MeshBuilder.CreateBox(`senet-sq-${s}`, { width: T * 0.95, height: 0.06, depth: T * 0.95 }, scene);
+        tile.position.set(x, -0.03, z);
+        tile.material = mats.canvas(house ? `senet-${s}` : 'senet-plain', 256, 256, (ctx, w) => drawSenetSquare(ctx, w, house ? s : 0), { gloss: 0.3 });
+        tile.receiveShadows = true; tile.isPickable = false; tile.parent = root;
+        const pick = B.MeshBuilder.CreateBox(`pick-${i}`, { width: T, height: 0.3, depth: T }, scene);
+        pick.position.set(x, 0, z);
+        pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
+        cells.set(i, { pos: new B.Vector3(x, 0, z), pick });
+    }
+
+    // Borne-off pieces wait on the table past the end of the board: X's on the near side, O's on the far.
+    const tableY = -H - 0.035;
+    for (const [p, z] of [[1, -1.1], [2, 1.1]]) {
+        const i = SENET.off(p);
+        const pick = B.MeshBuilder.CreateBox(`pick-${i}`, { width: 1.4, height: 0.4, depth: 1.4 }, scene);
+        pick.position.set(5 * T + 1.3, tableY, z);
+        pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
+        cells.set(i, { pos: new B.Vector3(5 * T + 1.3, tableY, z), pick });
+    }
+    // The sticks are thrown on the table before the left-hand end.
+    const sx = -5 * T - 1.6;
+    const pick = B.MeshBuilder.CreateBox(`pick-${SENET.sticks}`, { width: 2, height: 0.4, depth: 2.4 }, scene);
+    pick.position.set(sx, tableY, 0);
+    pick.isVisible = false; pick.metadata = { cell: SENET.sticks }; pick.parent = root;
+    cells.set(SENET.sticks, { pos: new B.Vector3(sx, tableY, 0), pick });
 
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.86 }, markerLift: 0.012 };
 }

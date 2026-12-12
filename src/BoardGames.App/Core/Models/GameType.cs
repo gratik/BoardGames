@@ -28,5 +28,6 @@ public enum GameType
     Knockabout,
     Xiangqi,
     Janggi,
-    Ur
+    Ur,
+    Senet
 }

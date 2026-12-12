@@ -196,6 +196,14 @@ public static class TutorialCatalog
             Play("Your turn again: throw, then move."),
             Say("You can't land on your own piece, and a piece needs the exact throw to finish. The first with all seven off the board wins. " + Finish),
         ]),
+        new(GameType.Senet,
+        [
+            Say("Race your five pieces along the 30 squares and off the board. The path snakes: along the far row, back along the middle row, then along the near row. Your pieces start on squares 1, 3, 5, 7 and 9."),
+            Play("Throw the four sticks (press Throw sticks or click them) and count the white sides up; none up scores 5. Then move a piece that many squares. A 1, 4 or 5 throws again."),
+            Say("Land on a lone opponent to swap places with it. Two of a side's pieces next to each other guard each other, and three in a row can't be passed. If no piece can move forward, one must move back."),
+            Play("Your turn again: throw, then move."),
+            Say("Every piece must stop on square 26, the House of Beauty. A 1 from there falls into the House of Water and washes back to square 15. The first to bear off all five pieces wins. " + Finish),
+        ]),
         new(GameType.RainbowTrail,
         [
             Say("Race along the garden path of coloured stepping stones from the Start gate to the Rainbow's End."),
