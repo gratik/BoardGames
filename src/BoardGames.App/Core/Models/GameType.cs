@@ -34,5 +34,6 @@ public enum GameType
     FoxAndGeese,
     BaghChal,
     AaduPuli,
-    HareAndHounds
+    HareAndHounds,
+    Alquerque
 }

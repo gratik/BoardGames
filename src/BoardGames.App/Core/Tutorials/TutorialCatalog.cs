@@ -164,6 +164,14 @@ public static class TutorialCatalog
             Play("Your turn again: roll, then move."),
             Say("When all your checkers are home, bear them off. The first to bear off all fifteen wins. " + Finish),
         ]),
+        new(GameType.Alquerque,
+        [
+            Say("Alquerque is the ancestor of draughts. Twelve pieces each fill the board, all but the centre point. Pieces move along the lines."),
+            Play("Move a piece into the empty centre. Pieces step forward, diagonally forward or sideways, never back."),
+            Say("Capture by jumping an enemy piece next to yours, along a line, to the empty point beyond. If you can capture, you must, and the same piece keeps jumping while it can."),
+            Play("Make your next move. If a capture is open, it's the only move you can make."),
+            Say("Take every enemy piece, or leave them no move, to win. " + Finish),
+        ]),
         new(GameType.HareAndHounds,
         [
             Say("You are the three hounds, on the left; the hare is on the right. Each turn, move one hound one step along a line."),

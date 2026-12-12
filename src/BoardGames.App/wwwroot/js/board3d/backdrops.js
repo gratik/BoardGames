@@ -976,6 +976,47 @@ function paintHimalaya(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#7a9a52'], [1, '#4c6a32']]);
 }
 
+/** Alquerque: an Andalusian courtyard: horseshoe arches over a zellige dado, orange trees and a fountain. */
+function paintAndalusia(ctx) {
+    const r = rng(53);
+    vgrad(ctx, 0, HORIZON, [[0, '#3f86cf'], [0.8, '#a9d0ef'], [1, '#f2e6d2']]);
+    // The arcade: a wall of horseshoe arches on slim columns.
+    const top = HORIZON - 330, base = HORIZON - 20;
+    ctx.fillStyle = '#efe2c8'; ctx.fillRect(0, top, PANO_W, base - top);
+    ctx.fillStyle = '#c9a77a'; ctx.fillRect(0, top, PANO_W, 18);
+    for (let x = 0; x < PANO_W; x += 150) {
+        const cx = x + 75, archTop = top + 70, archR = 52;
+        ctx.fillStyle = '#5a3a24';
+        ctx.beginPath(); ctx.moveTo(cx - archR * 0.85, base - 70);
+        ctx.lineTo(cx - archR * 0.85, archTop + archR);
+        ctx.arc(cx, archTop + archR, archR, Math.PI * 0.82, Math.PI * 0.18, false);
+        ctx.lineTo(cx + archR * 0.85, base - 70); ctx.fill();
+        // Alternating red and white voussoirs round the arch.
+        for (let a = 0; a < 10; a++) {
+            const t0 = Math.PI * 0.82 + a * (Math.PI * 1.36) / 10;
+            ctx.strokeStyle = a % 2 ? '#e9dcc0' : '#b5452e'; ctx.lineWidth = 12;
+            ctx.beginPath(); ctx.arc(cx, archTop + archR, archR + 7, t0, t0 + (Math.PI * 1.36) / 10); ctx.stroke();
+        }
+        ctx.fillStyle = '#d9c7a4'; ctx.fillRect(x - 5, archTop + 30, 10, base - 70 - archTop - 30);
+    }
+    // A zellige dado along the wall's foot.
+    const zc = ['#1f6f8b', '#2f7a4c', '#c2562f', '#e9e1cf', '#e0b43a'];
+    for (let x = 0; x < PANO_W; x += 20) for (let y = base - 70; y < base; y += 20) { ctx.fillStyle = zc[Math.floor(r() * zc.length)]; ctx.fillRect(x + 1, y + 1, 18, 18); }
+    // Orange trees in front, and a fountain.
+    for (const x of [220, 640, 1380, 1820]) {
+        ctx.fillStyle = '#5a3a20'; ctx.fillRect(x - 8, base - 120, 16, 120);
+        for (let k = 0; k < 6; k++) blob(ctx, x + (r() - 0.5) * 110, base - 170 - r() * 60, 52, 42, k % 2 ? '#2f6a2c' : '#3f7d34');
+        for (let k = 0; k < 12; k++) glowDot(ctx, x + (r() - 0.5) * 150, base - 150 - r() * 100, 7, '#f08a1c');
+    }
+    const fx = 1000;
+    ctx.fillStyle = '#d6c6a8'; ctx.beginPath(); ctx.ellipse(fx, base, 150, 26, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6fb1d6'; ctx.beginPath(); ctx.ellipse(fx, base - 4, 130, 18, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d6c6a8'; ctx.fillRect(fx - 10, base - 90, 20, 86);
+    ctx.strokeStyle = 'rgba(200, 230, 255, 0.8)'; ctx.lineWidth = 3;
+    for (const dx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(fx, base - 92); ctx.quadraticCurveTo(fx + dx * 40, base - 130, fx + dx * 70, base - 10); ctx.stroke(); }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#d2b48e'], [1, '#9a7454']]);
+}
+
 /** Hare and Hounds: an autumn meadow at the edge of a wood, hedgerows and a château on the hill. */
 function paintAutumnWood(ctx) {
     const r = rng(41);
@@ -1223,6 +1264,7 @@ const ENVIRONMENTS = {
     NineMensMorris: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 120, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },
     DotsAndBoxes: { pano: paintClassroom, floor: 'planks', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#e6ddc6', sun: '#fffaf0', hemi: '#f6f2ea', ground: '#9a8a68' },
+    Alquerque: { pano: paintAndalusia, floor: 'sandstone', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#f0dcc0', sun: '#fff0d0', hemi: '#fff4e4', ground: '#a0785a', extras: 'petals' },
     HareAndHounds: { pano: paintAutumnWood, floor: 'grass', nearTiles: 1.4, horizon: 0.44, panoX: 400, fog: '#e8d6b4', sun: '#ffe6bc', hemi: '#fff0d8', ground: '#5d6a2e', extras: 'petals' },
     AaduPuli: { pano: paintGopuram, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#f2dfc0', sun: '#fff1d4', hemi: '#fff0dc', ground: '#7a6a58', extras: 'petals' },
     BaghChal: { pano: paintHimalaya, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 600, fog: '#dce6f0', sun: '#fff3dc', hemi: '#eaf1fa', ground: '#6c4a2e', extras: 'petals' },

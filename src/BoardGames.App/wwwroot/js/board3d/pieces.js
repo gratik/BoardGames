@@ -86,6 +86,7 @@ export class PieceFactory {
             case 'Hnefatafl': return this.taflPiece(piece, owner);
             case 'BaghChal':
             case 'AaduPuli': return piece === 'King' ? this.tiger(owner) : this.goat(owner);
+            case 'Alquerque': return this.checker(owner, false);
             case 'HareAndHounds': return piece === 'King' ? this.hare(owner) : this.hound(owner);
             case 'FoxAndGeese': return piece === 'King' ? this.fox(owner) : this.goose(owner);
             case 'Xiangqi': case 'Janggi': return this.palacePiece(game, piece, owner);

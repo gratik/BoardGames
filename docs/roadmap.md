@@ -126,7 +126,7 @@ From the list of ancient, race, mancala, hunting and abstract games. Already her
 | 11 | ~~**Bagh Chal**~~ ✅ done | 4 tigers and 20 goats on the 5×5 grid with diagonals. Goats are placed, then moved (Nine Men's Morris' two phases); tigers jump to capture. Builds the alquerque grid the next games share. |
 | 12 | ~~**Aadu Puli Aattam**~~ ✅ done | 3 tigers and 15 goats on the triangular board. Same engine as Bagh Chal; new board shape only. |
 | 13 | ~~**Hare and Hounds**~~ ✅ done | Tiny 11-point board, 3 hounds against 1 hare; hounds can't move backwards, the hare wins by getting past them or stalling. Small enough for a perfect computer player. |
-| 14 | **Alquerque** | 12 pieces each on the alquerque grid; the ancestor of draughts (compulsory jumps, chained captures). Reuses the Bagh Chal board and Draughts' capture chains. |
+| 14 | ~~**Alquerque**~~ ✅ done | 12 pieces each on the alquerque grid; the ancestor of draughts (compulsory jumps, chained captures). Reuses the Bagh Chal board and Draughts' capture chains. |
 | 15 | **Konane** | Jump-only on a filled 8×8 (or 10×10) grid: remove two stones to start, then you must jump, last to move wins. Reuses the Go/Gomoku stones. |
 | 16 | **Fanorona** | 9×5 alquerque grid, capture by approach or withdrawal, chains that can't revisit a point or repeat direction. Hardest rules of the grid games, so it comes after them. |
 | 17 | **Lines of Action** | 8×8, move as many squares as there are pieces on that line, jump your own but not the enemy's, connect all your pieces to win. Reuses the chess board; needs a connectivity check and its own evaluation. |

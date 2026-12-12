@@ -154,6 +154,8 @@ public static class GameCatalog
         new(GameType.HareAndHounds, "Hare and Hounds", typeof(HareAndHoundsRules), HareAndHoundsRules.Size,
             FirstSide: "Hounds (move first)", SecondSide: "Hare",
             Icon: "🐇", Tagline: "Three hounds that can't turn back try to corner one quick hare on an 11-point board"),
+        new(GameType.Alquerque, "Alquerque", typeof(AlquerqueRules), AlquerqueRules.BoardDimension,
+            Icon: "🟤", Tagline: "The ancestor of draughts: 12 pieces each, compulsory jumps and chained captures", ShowsCaptures: true),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);

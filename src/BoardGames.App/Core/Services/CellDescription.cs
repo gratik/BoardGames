@@ -13,7 +13,7 @@ public static class CellDescription
     [
         GameType.Chess, GameType.Draughts, GameType.Breakthrough, GameType.Hnefatafl,
         GameType.Gomoku, GameType.Othello, GameType.Hex, GameType.TakeTheBrain, GameType.Xiangqi, GameType.Janggi,
-        GameType.FoxAndGeese, GameType.BaghChal, GameType.AaduPuli, GameType.HareAndHounds,
+        GameType.FoxAndGeese, GameType.BaghChal, GameType.AaduPuli, GameType.HareAndHounds, GameType.Alquerque,
     ];
 
     /// <summary>The colour or name a side's pieces go by in <paramref name="game"/>, or null to use "X"/"O".</summary>
@@ -172,7 +172,7 @@ public static class CellDescription
             PieceType.None => null,
             PieceType.Pawn when game is GameType.Go or GameType.Gomoku or GameType.Othello or GameType.Hex => "stone",
             PieceType.Pawn when game is GameType.ConnectFour => "disc",
-            PieceType.Pawn when game is GameType.Draughts => "man",
+            PieceType.Pawn when game is GameType.Draughts or GameType.Alquerque => "man",
             PieceType.Pawn when game is GameType.Backgammon => "checker",
             _ when PalaceChess.IsPalaceGame(game) => PalaceChess.PieceName(game, piece),
             _ when game is GameType.FoxAndGeese or GameType.BaghChal or GameType.AaduPuli or GameType.HareAndHounds => null,
@@ -255,6 +255,14 @@ public static class CellDescription
                     HareAndHoundsRules.StallCell when count > 0 => count == 1
                         ? "Hounds: 1 move straight up or down"
                         : $"Hounds: {count} moves in a row straight up or down ({HareAndHoundsRules.StallLimit} lets the hare win)",
+                    _ => "Not a point",
+                };
+            case GameType.Alquerque when size == AlquerqueRules.BoardDimension && !AlquerqueRules.Grid.IsPoint(index):
+                return index switch
+                {
+                    AlquerqueRules.ChainCell when count > 0 => $"The piece on {Position(game, count - 1, size)} must keep jumping",
+                    AlquerqueRules.QuietCell when count > 0 => count == 1 ? "1 move without a capture" : $"{count} moves without a capture",
+                    AlquerqueRules.TurnCell => count == 1 ? "O to move" : "X to move",
                     _ => "Not a point",
                 };
             case GameType.CodeBreaker when piece == PieceType.Hit:

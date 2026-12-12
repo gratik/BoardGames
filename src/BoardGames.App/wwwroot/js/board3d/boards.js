@@ -40,6 +40,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'BaghChal': return buildBaghChal(B, scene, mats, state);
         case 'AaduPuli': return buildAaduPuli(B, scene, mats, state);
         case 'HareAndHounds': return buildHareAndHounds(B, scene, mats, state);
+        case 'Alquerque': return buildAlquerque(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -2395,4 +2396,53 @@ function buildHareAndHounds(B, scene, mats, state) {
         cells.set(p, { pos, pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.85 }, markerLift: 0.012 };
+}
+
+// ── Alquerque: the grid inlaid in a walnut board with a tiled border ─
+
+/** Same layout as AlquerqueRules: Bagh Chal's 6×6 grid, the 5×5 board below a counting row (centred on c3), a little wider apart for draughts-sized men. */
+export const ALQ = { ...alquerque(5, 6, 1), xz: p => [((p % 6) - 2) * 1.25, (3 - Math.floor(p / 6)) * 1.25] };
+
+function buildAlquerque(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 6.4, res = 130;
+    const frame = B.MeshBuilder.CreateBox('alq-frame', { width: W + 0.5, height: 0.34, depth: W + 0.5 }, scene);
+    frame.position.y = -0.17;
+    frame.material = mats.wood('alq-frame', '#4a2c18', '#24140a', 503, 0.45);
+    frame.receiveShadows = true; frame.isPickable = false; frame.parent = root;
+    const top = B.MeshBuilder.CreateGround('alq-top', { width: W, height: W }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('alq-top', W * res, W * res, (ctx, w) => {
+        drawWoodGrain(ctx, w, '#6b4426', '#3c2312', 509, 130);
+        const at = v => (v + W / 2) * res;
+        // A border of little tiles, in the colours of the zellige on Andalusian walls.
+        const tile = w / Math.round(w / (res * 0.3)), colours = ['#1f6f8b', '#e9e1cf', '#c2562f', '#e9e1cf', '#2f7a4c', '#e9e1cf'];
+        const n = Math.round(w / tile);
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+            if (i > 0 && i < n - 1 && j > 0 && j < n - 1) continue;
+            ctx.fillStyle = colours[(i + j) % 6]; ctx.fillRect(i * tile + 1, j * tile + 1, tile - 2, tile - 2);
+        }
+        // The lines, inlaid in pale boxwood.
+        ctx.strokeStyle = '#e8d4a6'; ctx.lineWidth = res * 0.07; ctx.lineCap = 'round';
+        for (const [a, b] of ALQ.lines) {
+            const [ax, az] = ALQ.xz(a), [bx, bz] = ALQ.xz(b);
+            ctx.beginPath(); ctx.moveTo(at(ax), at(-az)); ctx.lineTo(at(bx), at(-bz)); ctx.stroke();
+        }
+        for (const p of ALQ.points) {
+            const [x, z] = ALQ.xz(p);
+            ctx.fillStyle = '#e8d4a6'; ctx.beginPath(); ctx.arc(at(x), at(-z), res * 0.12, 0, Math.PI * 2); ctx.fill();
+        }
+    }, { gloss: 0.45 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (const p of ALQ.points) {
+        const [x, z] = ALQ.xz(p);
+        const pos = new B.Vector3(x, 0, z);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: 1.1, height: 0.1, depth: 1.1 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012 };
 }

@@ -190,6 +190,11 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
 - Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
+### Alquerque (`AlquerqueRules`)
+
+- Bagh Chal's layout: a 6×6 grid, the board in the bottom-left 5×5 (a1–e5) below a counting row with `ChainCell` (the jumping piece's point + 1 mid-chain), `QuietCell` and `TurnCell`. The counters are counts on unowned cells, so the capture tally only sees men
+- A chain keeps the turn by leaving `TurnCell` alone, as in Fox and Geese, and the computer's search doesn't spend depth on a jump that carries on. Steps may never go back (rows towards the mover's own side); jumps go any way
+
 ### Hare and Hounds (`HareAndHoundsRules`)
 
 - The 11 points sit in the bottom three rows of a 5×5 grid (the ends are a2 and e2); the top row keeps `TurnCell` and `StallCell` (the hounds' moves straight up or down in a row; 10 lets the hare win). The lines are a `HuntBoard`
