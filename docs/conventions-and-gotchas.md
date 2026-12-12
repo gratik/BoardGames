@@ -147,7 +147,8 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - Restricted squares: throne (60) and the four corners. Only the king stops on them; others may pass over the empty throne
 - Capture is custodial and *active* (only the piece that just moved captures). Corners are hostile to all; the throne is hostile to attackers, and to defenders when empty
 - The king falls only when surrounded on four sides (the throne can stand in for one); never on the edge. Reaching a corner wins for the defenders
-- The no-capture draw counter lives in `Board.GetCount(0)`; corner 0 never holds anything but a king that has already won
+- The no-capture draw counter lives in `Board.GetCount(0)`. `UndoMove` clears a cell's count, so `ExecuteMove` reads it before moving and writes it back after (a piece may stand on cell 0 in Tablut)
+- **Tablut** is the 9×9 variant, chosen by board size (`IsTablut`, `HnefataflRules.Sizes`): 16 attackers, 8 defenders, no corners, the king escapes to any edge square (`IsEscape`). Beside or on the throne he needs four sides (three plus the throne); elsewhere two attackers sandwich him (`NearThrone`). `KingEscapeDistance` (corners or edge) drives the computer and the "open path" warning. The 3D board finds the throne and corners from the size and shades Tablut's escape edge
 
 ### Go (`GoRules`)
 

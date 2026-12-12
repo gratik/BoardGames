@@ -95,7 +95,7 @@ public class HnefataflTests
         var rules = new HnefataflRules();
         var board = WithKing(Cell(0, 5));
         board.MakeMove(Cell(8, 8), Player.X, PieceType.Pawn);
-        Assert.Equal(1, HnefataflRules.KingCornerDistance(board));
+        Assert.Equal(1, HnefataflRules.KingEscapeDistance(board));
         rules.ExecuteMove(board, Cell(0, 5), Cell(0, 0), Player.O);
         Assert.Equal(GameResult.OWins, rules.CheckResult(board));
     }
@@ -132,5 +132,134 @@ public class HnefataflTests
             await engine.TriggerAiMove();
 
         Assert.NotEqual(GameResult.InProgress, engine.Result);
+    }
+
+    // ── Tablut (9×9) ────────────────────────────────────────────────
+
+    private const int T = HnefataflRules.TablutSize;
+    private static int TCell(int r, int c) => r * T + c;
+    private static Board TablutWithKing(int kingCell)
+    {
+        var b = new Board(new BoardConfiguration(T, T));
+        b.MakeMove(kingCell, Player.O, PieceType.King);
+        return b;
+    }
+
+    [Fact]
+    public void Tablut_Setup_Has16Attackers_8Defenders_AndTheKingInTheCentre()
+    {
+        var board = new Board(new BoardConfiguration(T, T));
+        new HnefataflRules().InitializeBoard(board);
+
+        Assert.Equal(16, board.Cells.Count(p => p == Player.X));
+        Assert.Equal(9, board.Cells.Count(p => p == Player.O));
+        Assert.Equal(PieceType.King, board.GetPiece(TCell(4, 4)));
+        Assert.Equal(GameResult.InProgress, new HnefataflRules().CheckResult(board, Player.X));
+    }
+
+    [Fact]
+    public void Tablut_KingWinsOnAnyEdgeSquare_AndCornersAreOrdinary()
+    {
+        var rules = new HnefataflRules();
+        var board = TablutWithKing(TCell(2, 5));
+        board.MakeMove(TCell(6, 0), Player.X, PieceType.Pawn);
+        Assert.Contains(TCell(8, 0), rules.GetValidDestinations(board, TCell(6, 0), Player.X)); // a corner is just a square
+
+        Assert.Equal(1, HnefataflRules.KingEscapeDistance(board));
+        rules.ExecuteMove(board, TCell(2, 5), TCell(0, 5), Player.O);
+        Assert.Equal(GameResult.OWins, rules.CheckResult(board, Player.X));
+    }
+
+    [Fact]
+    public void Tablut_KingAwayFromTheThrone_FallsToTwoAttackers()
+    {
+        var rules = new HnefataflRules();
+        var board = TablutWithKing(TCell(2, 2));
+        board.MakeMove(TCell(2, 1), Player.X, PieceType.Pawn);
+        board.MakeMove(TCell(7, 3), Player.X, PieceType.Pawn);
+
+        rules.ExecuteMove(board, TCell(7, 3), TCell(2, 3), Player.X);
+        Assert.Equal(-1, HnefataflRules.KingCell(board));
+        Assert.Equal(GameResult.XWins, rules.CheckResult(board, Player.O));
+    }
+
+    [Fact]
+    public void Tablut_KingBesideTheThrone_NeedsThreeAttackersAndTheThrone()
+    {
+        var rules = new HnefataflRules();
+        var board = TablutWithKing(TCell(3, 4));                 // just above the empty throne at (4, 4)
+        board.MakeMove(TCell(3, 3), Player.X, PieceType.Pawn);
+        board.MakeMove(TCell(7, 5), Player.X, PieceType.Pawn);
+        rules.ExecuteMove(board, TCell(7, 5), TCell(3, 5), Player.X);
+        Assert.Equal(TCell(3, 4), HnefataflRules.KingCell(board)); // two attackers are not enough here
+
+        board.MakeMove(TCell(1, 0), Player.X, PieceType.Pawn);
+        rules.ExecuteMove(board, TCell(1, 0), TCell(1, 4), Player.X);
+        rules.ExecuteMove(board, TCell(1, 4), TCell(2, 4), Player.X);
+        Assert.Equal(-1, HnefataflRules.KingCell(board));
+    }
+
+    [Fact]
+    public void Tablut_KingOnTheThrone_NeedsFourAttackers()
+    {
+        var rules = new HnefataflRules();
+        var board = TablutWithKing(TCell(4, 4));
+        foreach (var c in new[] { TCell(3, 4), TCell(5, 4), TCell(4, 3) }) board.MakeMove(c, Player.X, PieceType.Pawn);
+        board.MakeMove(TCell(4, 8), Player.X, PieceType.Pawn);
+        board.MakeMove(TCell(0, 0), Player.X, PieceType.Pawn);
+
+        rules.ExecuteMove(board, TCell(0, 0), TCell(0, 1), Player.X);         // a quiet move: three sides only
+        Assert.Equal(TCell(4, 4), HnefataflRules.KingCell(board));
+        rules.ExecuteMove(board, TCell(4, 8), TCell(4, 5), Player.X);
+        Assert.Equal(-1, HnefataflRules.KingCell(board));
+    }
+
+    [Fact]
+    public void Tablut_QuietMoveCount_SurvivesAPieceOnCellZero()
+    {
+        var rules = new HnefataflRules();
+        var board = TablutWithKing(TCell(4, 4));
+        board.MakeMove(TCell(0, 3), Player.X, PieceType.Pawn);
+        rules.ExecuteMove(board, TCell(0, 3), TCell(0, 0), Player.X);
+        rules.ExecuteMove(board, TCell(0, 0), TCell(2, 0), Player.X);
+        Assert.Equal(2, board.GetCount(0));
+    }
+
+    [Theory]
+    [InlineData(Difficulty.Easy)]
+    [InlineData(Difficulty.Medium)]
+    [InlineData(Difficulty.Hard)]
+    public void Tablut_Computer_TakesTheEscape_WhenItIsThere(Difficulty difficulty)
+    {
+        var rules = new HnefataflRules(new Random(1));
+        var board = TablutWithKing(TCell(2, 2));
+        board.MakeMove(TCell(2, 3), Player.X, PieceType.Pawn);
+        board.MakeMove(TCell(3, 2), Player.X, PieceType.Pawn);
+        int move = rules.ChooseAiMove(board, Player.O, difficulty)!.Value;
+        if (difficulty == Difficulty.Easy) return; // Easy may wander; it only has to move
+        rules.ExecuteMove(board, move / 10000 - 1, move % 10000, Player.O);
+        Assert.Equal(GameResult.OWins, rules.CheckResult(board, Player.X));
+    }
+
+    [Fact]
+    public async Task Tablut_ComputerVsComputer_PlaysLegallyToAResult()
+    {
+        var ai = new AiPlayer([new RandomStrategy(), new WeightedStrategy(), new MinimaxStrategy()]);
+        var engine = new GameEngine(ai, [new TicTacToeRules(), new HnefataflRules(new Random(6))], Mock.Of<ILogger<GameEngine>>());
+        await engine.StartGame(GameType.Hnefatafl, GameMode.CvC, Difficulty.Medium, new BoardConfiguration(T, T));
+        Assert.Equal(16, engine.Board.Cells.Count(p => p == Player.X));
+
+        for (int i = 0; i < 400 && engine.Result == GameResult.InProgress; i++)
+            await engine.TriggerAiMove();
+
+        Assert.NotEqual(GameResult.InProgress, engine.Result);
+    }
+
+    [Fact]
+    public void Catalog_OffersHnefataflAndTablut()
+    {
+        var game = GameCatalog.Get(GameType.Hnefatafl);
+        Assert.Equal(["Hnefatafl 11×11", "Tablut 9×9"], game.Variants!.Select(v => v.Name));
+        Assert.Equal(T, game.BoardSizeFor(1));
     }
 }

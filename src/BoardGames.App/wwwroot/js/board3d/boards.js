@@ -190,8 +190,13 @@ function buildFlat(B, scene, mats, state) {
                     const [n, b, g, seed] = dark ? checker.dark : checker.light;
                     tile.material = mats.wood(n, b, g, seed, 0.45);
                 } else if (game === 'Hnefatafl') {
-                    // Throne and corners are dark, carved squares; everything else is pale birch.
-                    const special = index === 60 || index === 0 || index === 10 || index === 110 || index === 120;
+                    // Throne and corners (11×11 only) are dark, carved squares; everything else is pale
+                    // birch. Tablut's king escapes to any edge square, so its edge is a darker birch.
+                    const last = size - 1;
+                    const throne = row === last / 2 && col === last / 2;
+                    const corner = size === 11 && (row === 0 || row === last) && (col === 0 || col === last);
+                    const special = throne || corner;
+                    const escapeEdge = size === 9 && (row === 0 || row === last || col === 0 || col === last);
                     tile.material = special
                         ? mats.canvas('tafl-special', 256, 256, ctx => {
                             drawWoodGrain(ctx, 256, '#5b3519', '#2a1406', 141, 80);
@@ -203,7 +208,9 @@ function buildFlat(B, scene, mats, state) {
                             }
                             ctx.beginPath(); ctx.arc(128, 128, 22, 0, Math.PI * 2); ctx.stroke();
                         }, { gloss: 0.4 })
-                        : mats.wood('tafl-birch', '#e2cfa6', '#bfa577', 143, 0.35);
+                        : escapeEdge
+                            ? mats.wood('tafl-edge', '#b48a55', '#86643a', 147, 0.35)
+                            : mats.wood('tafl-birch', '#e2cfa6', '#bfa577', 143, 0.35);
                 } else if (game === 'TicTacToe') {
                     tile.material = mats.plastic(stacked ? '#7c8aa5' : '#3a4150', { gloss: 0.5, alpha: stacked ? 0.45 : 1 });
                 } else {

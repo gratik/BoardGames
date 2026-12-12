@@ -19,6 +19,7 @@ Priority order, highest first. Tick items off as they land. Bugs and niggles fou
 - [x] **Graphics settings** — Backgrounds / Shadows / Particles & effects / Animations (and later High quality), under *Appearance*; saved per browser.
 - [x] **Replay viewer** — step, play back or click any move in Move History; new moves return to live play. Move History now shows who really moved (extra turns, setup phases).
 - [x] **Online two-player** — *Online* mode: create a room, share the 5-letter code, play from two browsers (rematch with New Game).
+- [x] **Game menu ignored the current game** — on the start screen, picking the game that was already selected from the header's game menu did nothing, so you stayed on the start screen. The menu now goes through `PlayFromLobbyAsync` like the start-screen cards: the current game carries on, any other starts fresh. *Found and fixed 2026-12-12 while checking Tablut.*
 
 ## 3. Quality and maintainability (in order)
 
@@ -107,7 +108,7 @@ From the list of ancient, race, mancala, hunting and abstract games. Already her
 |---|------|----------------|
 | 1 | ~~**Rename Othello to Reversi**~~ ✅ done | "Othello" is a registered trademark; Reversi is the traditional name for the same game. Shown as Reversi; the help mentions the Othello edition, and the internal id stays `Othello` so saved progress survives. |
 | 2 | ~~**Go 13×13 and 19×19**~~ ✅ done | A board-size choice on the existing Go (like Draughts' variants), 7.5 komi on the bigger boards. The computer shortlists moves near the stones and the star points, and its playouts no longer allocate, so a 19×19 move on Hard takes about a second. |
-| 3 | **Tablut** | A rules choice on Hnefatafl: the 9×9 Sámi game (Linnaeus' rules), king captured on four sides near the throne. Same pieces and movement. |
+| 3 | ~~**Tablut**~~ ✅ done | A rules choice on Hnefatafl: the 9×9 Sámi game Linnaeus recorded, as commonly played today. 16 attackers against 8 defenders and the king, who escapes to any edge square; four sides on or beside the throne, two attackers anywhere else. |
 | 4 | **Nard (Long Nardy)** | A rules choice on Backgammon: both players run the same direction, no hitting, a single checker blocks a point, start from one stack. Reuses the board, dice and bearing off. |
 | 5 | **Mancala rules: Oware, Congkak / Sungka** | Rules choices on Mancala. Oware: 4 seeds, no stores in play, capture 2s and 3s on the opponent's side, skip the origin pit, don't starve the opponent. Congkak / Sungka: 7 pits, relay sowing (pick up and keep going), simultaneous-start rule dropped. |
 | 6 | **Western dice rules for Pachisi** | A rules choice on Pachisi: two dice instead of cowries, enter on a 5, blockades, bonus moves for captures and getting home (the Western version is sold under trademarked names, so give it a plain name). |

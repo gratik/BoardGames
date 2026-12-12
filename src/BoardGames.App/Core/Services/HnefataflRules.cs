@@ -7,7 +7,8 @@ using BoardGames.App.Core.Models;
 namespace BoardGames.App.Core.Services;
 
 /// <summary>
-/// Hnefatafl ("Viking chess") on 11×11, Copenhagen-style:
+/// Hnefatafl ("Viking chess"). The board size picks the rules: 11×11 plays Copenhagen-style rules,
+/// 9×9 plays Tablut (see <see cref="TablutSize"/>). On 11×11:
 /// <list type="bullet">
 ///   <item>X = 24 attackers (move first); O = 12 defenders plus the king (<see cref="PieceType.King"/>).</item>
 ///   <item>Every piece moves like a rook and cannot jump. Only the king may stop on the throne
@@ -20,15 +21,26 @@ namespace BoardGames.App.Core.Services;
 ///   <item>The defenders win when the king reaches a corner. A side with no legal move loses.
 ///   150 moves without a capture is a draw (counted in <see cref="Board.GetCount"/> of cell 0).</item>
 /// </list>
+/// Tablut, the Sámi game Linnaeus recorded in 1732, as commonly played today: 16 attackers against 8
+/// defenders and the king on 9×9. No corner squares: the king wins on reaching <em>any</em> edge square.
+/// On or beside the throne he must be surrounded on four sides (three and the throne); anywhere else
+/// two attackers sandwiching him take him like any other piece.
 /// </summary>
 public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescriber
 {
     public GameType Type => GameType.Hnefatafl;
 
+    /// <summary>Hnefatafl's board (Copenhagen rules).</summary>
     public const int Size = 11;
-    public const int Throne = 60;           // (5, 5)
+    /// <summary>Tablut's board.</summary>
+    public const int TablutSize = 9;
+    /// <summary>The boards on offer, in the order of the rules choice.</summary>
+    public static IReadOnlyList<int> Sizes { get; } = [Size, TablutSize];
+    public const int Throne = 60;           // (5, 5) on 11×11
     public static readonly int[] Corners = [0, 10, 110, 120];
-    private const int QuietCounterCell = 0; // a corner: never holds a non-king piece
+    // The quiet-move count lives on cell 0. A piece standing there doesn't disturb it: ExecuteMove
+    // reads the count before moving and writes it back afterwards.
+    private const int QuietCounterCell = 0;
     private const int DrawAfterQuietMoves = 150;
 
     private static readonly (int dr, int dc)[] Orthogonal = [(-1, 0), (1, 0), (0, -1), (0, 1)];
@@ -40,14 +52,39 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
     public HnefataflRules(Random random) => _random = random;
 
     private static Player Opponent(Player p) => p == Player.X ? Player.O : Player.X;
-    private static bool IsValidBoard(Board board) => board.Size == Size && board.Depth == 1;
-    public static bool IsRestricted(int cell) => cell == Throne || Corners.Contains(cell);
-    private static bool Inside(int r, int c) => r >= 0 && r < Size && c >= 0 && c < Size;
+    private static bool IsValidBoard(Board board) => Sizes.Contains(board.Size) && board.Depth == 1;
+    public static bool IsTablut(Board board) => board.Size == TablutSize;
+    /// <summary>The centre square of a board of <paramref name="size"/>.</summary>
+    public static int ThroneOf(int size) => size / 2 * size + size / 2;
+    private static bool IsCorner(int cell, int size) => size == Size && Corners.Contains(cell);
+    /// <summary>Squares only the king may stop on: the throne, and the corners on 11×11.</summary>
+    public static bool IsRestricted(int cell, int size) => cell == ThroneOf(size) || IsCorner(cell, size);
+    /// <summary>Where the king escapes: a corner on 11×11, any edge square in Tablut.</summary>
+    public static bool IsEscape(int cell, int size) =>
+        size == Size ? Corners.Contains(cell) : cell / size == 0 || cell / size == size - 1 || cell % size == 0 || cell % size == size - 1;
+    private static bool Inside(int r, int c, int size) => r >= 0 && r < size && c >= 0 && c < size;
 
     public void InitializeBoard(Board board)
     {
         if (!IsValidBoard(board)) return;
-        void Put(int r, int c, Player p, PieceType t) => board.MakeMove(r * Size + c, p, t);
+        int size = board.Size;
+        void Put(int r, int c, Player p, PieceType t) => board.MakeMove(r * size + c, p, t);
+
+        if (IsTablut(board))
+        {
+            // Four T-shapes of attackers on the edges; a cross of defenders around the king.
+            for (int k = 3; k <= 5; k++)
+            {
+                Put(0, k, Player.X, PieceType.Pawn); Put(8, k, Player.X, PieceType.Pawn);
+                Put(k, 0, Player.X, PieceType.Pawn); Put(k, 8, Player.X, PieceType.Pawn);
+            }
+            Put(1, 4, Player.X, PieceType.Pawn); Put(7, 4, Player.X, PieceType.Pawn);
+            Put(4, 1, Player.X, PieceType.Pawn); Put(4, 7, Player.X, PieceType.Pawn);
+            foreach (var (r, c) in new[] { (2, 4), (3, 4), (5, 4), (6, 4), (4, 2), (4, 3), (4, 5), (4, 6) })
+                Put(r, c, Player.O, PieceType.Pawn);
+            Put(4, 4, Player.O, PieceType.King);
+            return;
+        }
 
         for (int k = 3; k <= 7; k++)
         {
@@ -76,7 +113,7 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
         if (!IsValidBoard(board)) return GameResult.InProgress;
         int king = KingCell(board);
         if (king < 0) return GameResult.XWins;
-        if (Corners.Contains(king)) return GameResult.OWins;
+        if (IsEscape(king, board.Size)) return GameResult.OWins;
         if (playerToMove != Player.None && GetAvailableMoves(board, playerToMove).Count == 0)
             return playerToMove == Player.X ? GameResult.OWins : GameResult.XWins;
         if (board.GetCount(QuietCounterCell) >= DrawAfterQuietMoves) return GameResult.Draw;
@@ -103,18 +140,19 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
     private static IEnumerable<int> Destinations(Board board, int from)
     {
         bool king = board.GetPiece(from) == PieceType.King;
-        int r = from / Size, c = from % Size;
+        int size = board.Size, throne = ThroneOf(size);
+        int r = from / size, c = from % size;
         foreach (var (dr, dc) in Orthogonal)
         {
             for (int k = 1; ; k++)
             {
                 int nr = r + dr * k, nc = c + dc * k;
-                if (!Inside(nr, nc)) break;
-                int to = nr * Size + nc;
+                if (!Inside(nr, nc, size)) break;
+                int to = nr * size + nc;
                 if (board[to] != Player.None) break;
-                if (IsRestricted(to) && !king)
+                if (IsRestricted(to, size) && !king)
                 {
-                    if (to == Throne) continue; // may pass over the empty throne, but not stop
+                    if (to == throne) continue; // may pass over the empty throne, but not stop
                     break;                      // corners are dead ends for everyone but the king
                 }
                 yield return to;
@@ -140,43 +178,53 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
     private static bool HostileTo(Board board, int cell, Player victim)
     {
         if (board[cell] == Opponent(victim)) return board.GetPiece(cell) != PieceType.King || victim == Player.X;
-        if (Corners.Contains(cell)) return true;
-        if (cell == Throne) return victim == Player.X || board[Throne] == Player.None;
+        if (IsCorner(cell, board.Size)) return true;
+        int throne = ThroneOf(board.Size);
+        if (cell == throne) return victim == Player.X || board[throne] == Player.None;
         return false;
     }
 
     private static int Capture(Board board, int to, Player mover)
     {
-        int r = to / Size, c = to % Size, taken = 0;
+        int size = board.Size, r = to / size, c = to % size, taken = 0;
         var enemy = Opponent(mover);
         foreach (var (dr, dc) in Orthogonal)
         {
             int vr = r + dr, vc = c + dc, br = r + 2 * dr, bc = c + 2 * dc;
-            if (!Inside(vr, vc)) continue;
-            int victim = vr * Size + vc;
+            if (!Inside(vr, vc, size)) continue;
+            int victim = vr * size + vc;
             if (board[victim] != enemy) continue;
 
-            if (board.GetPiece(victim) == PieceType.King)
+            // Tablut's king away from the throne is taken by two attackers, like any other piece.
+            if (board.GetPiece(victim) == PieceType.King && !(IsTablut(board) && !NearThrone(victim, size)))
             {
                 if (KingSurrounded(board, victim)) { board.UndoMove(victim); taken++; }
                 continue;
             }
-            if (!Inside(br, bc)) continue;
-            if (HostileTo(board, br * Size + bc, enemy)) { board.UndoMove(victim); taken++; }
+            if (!Inside(br, bc, size)) continue;
+            if (HostileTo(board, br * size + bc, enemy)) { board.UndoMove(victim); taken++; }
         }
         return taken;
+    }
+
+    /// <summary>On the throne or right beside it.</summary>
+    private static bool NearThrone(int cell, int size)
+    {
+        int throne = ThroneOf(size);
+        return cell == throne || Math.Abs(cell / size - throne / size) + Math.Abs(cell % size - throne % size) == 1;
     }
 
     /// <summary>All four sides are attackers or the throne; a king on the edge can't be surrounded.</summary>
     private static bool KingSurrounded(Board board, int king)
     {
-        int r = king / Size, c = king % Size;
+        int size = board.Size, throne = ThroneOf(size);
+        int r = king / size, c = king % size;
         foreach (var (dr, dc) in Orthogonal)
         {
             int nr = r + dr, nc = c + dc;
-            if (!Inside(nr, nc)) return false;
-            int n = nr * Size + nc;
-            if (n == Throne) continue;
+            if (!Inside(nr, nc, size)) return false;
+            int n = nr * size + nc;
+            if (n == throne) continue;
             if (board[n] != Player.X) return false;
         }
         return true;
@@ -198,29 +246,33 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
         return moves;
     }
 
-    /// <summary>Fewest rook-moves for the king to reach a corner through empty squares (99 if blocked).</summary>
-    public static int KingCornerDistance(Board board)
+    /// <summary>
+    /// Fewest rook-moves for the king to escape through empty squares (99 if blocked): to a corner on
+    /// 11×11, to any edge square in Tablut.
+    /// </summary>
+    public static int KingEscapeDistance(Board board)
     {
+        int size = board.Size;
         int king = KingCell(board);
         if (king < 0) return 99;
-        if (Corners.Contains(king)) return 0;
+        if (IsEscape(king, size)) return 0;
         var dist = new Dictionary<int, int> { [king] = 0 };
         var queue = new Queue<int>([king]);
         while (queue.Count > 0)
         {
             int cell = queue.Dequeue();
-            int r = cell / Size, c = cell % Size;
+            int r = cell / size, c = cell % size;
             foreach (var (dr, dc) in Orthogonal)
             {
                 for (int k = 1; ; k++)
                 {
                     int nr = r + dr * k, nc = c + dc * k;
-                    if (!Inside(nr, nc)) break;
-                    int to = nr * Size + nc;
+                    if (!Inside(nr, nc, size)) break;
+                    int to = nr * size + nc;
                     if (board[to] != Player.None) break;
                     if (dist.ContainsKey(to)) continue;
                     dist[to] = dist[cell] + 1;
-                    if (Corners.Contains(to)) return dist[to];
+                    if (IsEscape(to, size)) return dist[to];
                     queue.Enqueue(to);
                 }
             }
@@ -240,10 +292,11 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
             if (board[i] == Player.X) attackers++;
             else if (board[i] == Player.O && board.GetPiece(i) != PieceType.King) defenders++;
         }
-        int king = KingCell(board), kr = king / Size, kc = king % Size, pressure = 0;
+        int size = board.Size;
+        int king = KingCell(board), kr = king / size, kc = king % size, pressure = 0;
         foreach (var (dr, dc) in Orthogonal)
-            if (Inside(kr + dr, kc + dc) && board[(kr + dr) * Size + kc + dc] == Player.X) pressure++;
-        int escape = KingCornerDistance(board);
+            if (Inside(kr + dr, kc + dc, size) && board[(kr + dr) * size + kc + dc] == Player.X) pressure++;
+        int escape = KingEscapeDistance(board);
         int escapeScore = escape switch { 1 => 900, 2 => 250, 3 => 60, 99 => -40, _ => 0 };
 
         // From the defenders' point of view; negated for the attackers.
@@ -299,9 +352,10 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
     public string? DescribePhase(Board board, Player toMove)
     {
         if (!IsValidBoard(board) || toMove == Player.None) return null;
-        int d = KingCornerDistance(board);
-        if (toMove == Player.X && d == 1) return "Danger: the king has an open path to a corner. Block it!";
-        if (toMove == Player.O && d == 1) return "The king can reach a corner this move!";
+        int d = KingEscapeDistance(board);
+        string goal = IsTablut(board) ? "the edge" : "a corner";
+        if (toMove == Player.X && d == 1) return $"Danger: the king has an open path to {goal}. Block it!";
+        if (toMove == Player.O && d == 1) return $"The king can reach {goal} this move!";
         return null;
     }
 }
