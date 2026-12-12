@@ -35,6 +35,8 @@ public static class CellDescription
         (GameType.BaghChal or GameType.AaduPuli, Player.O) => "Tigers",
         (GameType.Konane, Player.X) => "Black",
         (GameType.Konane, Player.O) => "White",
+        (GameType.Shogi, Player.X) => "Black",
+        (GameType.Shogi, Player.O) => "White",
         (GameType.LinesOfAction, Player.X) => "Black",
         (GameType.LinesOfAction, Player.O) => "White",
         (GameType.Fanorona, Player.X) => "White",
@@ -111,6 +113,13 @@ public static class CellDescription
                 case BackgammonRules.OOff: return "O's tray";
                 case BackgammonRules.DiceCell: return "Dice";
             }
+        }
+        if (game == GameType.Shogi && size == ShogiRules.Size && index < size * size)
+        {
+            if (ShogiRules.IsSquare(index)) return ShogiRules.SquareName(index);
+            if (ShogiRules.HandOf(index) is { } hand)
+                return $"{(hand.Owner == Player.X ? "Black" : "White")}'s hand, {ShogiPieceName(hand.Kind, false)}s";
+            return index == ShogiRules.PendingCell ? "Promotion choice" : "Off the board";
         }
         // Go names points as Move History does: no I column, capital letters ("K10").
         if (game == GameType.Go && index < size * size) return GoRules.PointName(index, size);
@@ -198,8 +207,42 @@ public static class CellDescription
     /// <summary>The full label, e.g. "e4, White knight".</summary>
     public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>
         BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
-        ?? MarkerState(game, index, size, owner, piece, count)
+        ?? MarkerState(game, index, size, owner, piece, count) ?? ShogiState(game, index, size, owner, piece, count)
         ?? $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
+
+    /// <summary>A Shogi piece's English name: "silver", "promoted silver", "dragon" (promoted rook), "horse" (promoted bishop).</summary>
+    public static string ShogiPieceName(int kind, bool promoted) => (kind, promoted) switch
+    {
+        (ShogiRules.R, true) => "dragon",
+        (ShogiRules.B, true) => "horse",
+        (ShogiRules.P, true) => "tokin",
+        _ => (promoted ? "promoted " : "") + ShogiRules.PieceOf(kind) switch
+        {
+            PieceType.Silver => "silver",
+            PieceType.Gold => "gold",
+            var p => p.ToString().ToLowerInvariant(),
+        },
+    };
+
+    /// <summary>Shogi: squares with promoted pieces, the hands' counts, and the promotion waiting for a choice.</summary>
+    private static string? ShogiState(GameType game, int index, int size, Player owner, PieceType piece, int count)
+    {
+        if (game != GameType.Shogi || size != ShogiRules.Size || index >= size * size) return null;
+        string side = owner == Player.X ? "Black" : "White";
+        if (ShogiRules.IsSquare(index))
+        {
+            if (owner == Player.None) return $"{ShogiRules.SquareName(index)}, empty";
+            int kind = Array.IndexOf(new[] { PieceType.None, PieceType.Pawn, PieceType.Lance, PieceType.Knight, PieceType.Silver, PieceType.Gold, PieceType.Bishop, PieceType.Rook, PieceType.King }, piece);
+            return $"{ShogiRules.SquareName(index)}, {side} {ShogiPieceName(kind, count == 1)}";
+        }
+        if (ShogiRules.HandOf(index) is { } hand)
+        {
+            string who = hand.Owner == Player.X ? "Black" : "White", name = ShogiPieceName(hand.Kind, false);
+            return owner == Player.None || count == 0 ? $"{who}'s hand, no {name}s" : $"{who}'s hand, {count} {name}{(count == 1 ? "" : "s")}";
+        }
+        if (index == ShogiRules.PendingCell && count > 0) return $"Promotion choice waiting for the piece on {ShogiRules.SquareName(count - 1)}";
+        return "Off the board";
+    }
 
     private static HuntBoard TigerGame(GameType game) => game == GameType.BaghChal ? BaghChalRules.Layout : AaduPuliRules.Layout;
 

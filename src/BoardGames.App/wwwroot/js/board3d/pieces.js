@@ -93,6 +93,7 @@ export class PieceFactory {
             case 'HareAndHounds': return piece === 'King' ? this.hare(owner) : this.hound(owner);
             case 'FoxAndGeese': return piece === 'King' ? this.fox(owner) : this.goose(owner);
             case 'Xiangqi': case 'Janggi': return this.palacePiece(game, piece, owner);
+            case 'Shogi': return this.shogiPiece(piece, owner, variant);
             case 'ChineseCheckers': return this.marble(owner);
             case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
             case 'SnakesAndLadders': return this.raceTokens(variant);
@@ -1343,6 +1344,69 @@ export class PieceFactory {
         return root;
     }
 
+    // Shogi ------------------------------------------------------------------
+
+    /**
+     * A five-sided wooden koma pointing at the opponent, sized by rank, its character in black, or in
+     * red once promoted. variant: '1' promoted, or 'h<n>' for n held in hand (a count beside it).
+     */
+    shogiPiece(piece, owner, variant) {
+        const B = this.B;
+        const inHand = variant.startsWith('h');
+        const held = inHand ? parseInt(variant.slice(1), 10) || 0 : 0;
+        const promoted = variant === '1';
+        const glyph = shogiGlyph(piece, owner, promoted);
+        const w = { King: 0.8, Rook: 0.76, Bishop: 0.76, Gold: 0.72, Silver: 0.72, Knight: 0.68, Lance: 0.64, Pawn: 0.62 }[piece] ?? 0.66;
+        const h = w * 1.12, thick = w * 0.24;
+        const root = this.root(`shogi-${piece}-${owner}-${variant}`);
+        const spin = new B.TransformNode('koma', this.scene);
+        spin.parent = root;
+        if (owner === 2) spin.rotation.y = Math.PI; // White's pieces point down the board
+
+        const shape = [[-w / 2, -h / 2], [w / 2, -h / 2], [w * 0.4, h * 0.22], [0, h / 2], [-w * 0.4, h * 0.22]]
+            .map(([x, z]) => new B.Vector3(x, 0, z));
+        const body = B.MeshBuilder.ExtrudePolygon('koma-body', { shape, depth: thick }, this.scene, window.earcut);
+        body.position.y = thick;
+        body.material = this.mats.wood('koma-wood', '#f0cf8e', '#c99a55', 921, 0.4);
+        body.parent = spin;
+
+        const face = B.MeshBuilder.CreateGround('koma-face', { width: w * 0.9, height: h * 0.9 }, this.scene);
+        face.position.y = thick + 0.002;
+        face.position.z = -h * 0.04;
+        face.material = this.mats.canvas(`koma-${glyph}-${promoted}`, 128, 160, (ctx, cw, ch) => {
+            ctx.clearRect(0, 0, cw, ch);
+            ctx.fillStyle = promoted ? '#b3261e' : '#1c1612';
+            const big = glyph.length === 1;
+            ctx.font = `${big ? 92 : 62}px 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'MS Mincho', 'Noto Serif JP', 'Noto Serif CJK JP', serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            if (big) ctx.fillText(glyph, cw / 2, ch * 0.56);
+            else { ctx.fillText(glyph[0], cw / 2, ch * 0.36); ctx.fillText(glyph[1], cw / 2, ch * 0.78); }
+        }, { alpha: true, gloss: 0.2 });
+        face.parent = spin;
+
+        // A thin edge in the player's colour along the back, to tie the pieces to the chosen colours.
+        const edge = B.MeshBuilder.CreateBox('koma-edge', { width: w * 0.96, height: thick * 0.5, depth: 0.03 }, this.scene);
+        edge.position.set(0, thick * 0.5, -h / 2 - 0.012);
+        edge.material = this.mats.plastic(this.ownerHex(owner), { gloss: 0.6 });
+        edge.parent = spin;
+
+        if (held > 1) {
+            const tag = B.MeshBuilder.CreateGround('koma-count', { width: 0.36, height: 0.3 }, this.scene);
+            tag.position.set(w / 2 + 0.06, 0.02, -h / 2 + 0.1);
+            tag.material = this.mats.canvas(`koma-count-${held}`, 96, 80, (ctx, cw, ch) => {
+                ctx.clearRect(0, 0, cw, ch);
+                ctx.fillStyle = 'rgba(30, 20, 10, 0.85)';
+                ctx.beginPath(); ctx.roundRect(4, 4, cw - 8, ch - 8, 18); ctx.fill();
+                ctx.fillStyle = '#fff4dc';
+                ctx.font = '800 50px "Segoe UI", system-ui, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(`×${held}`, cw / 2, ch / 2 + 2);
+            }, { alpha: true, emissive: 0.6 });
+            tag.parent = root;
+        }
+        return root;
+    }
+
     // Dots and Boxes ----------------------------------------------------------
 
     /** A coloured-pencil stroke between two dots; variant 'h' runs across, 'v' runs up the page. */
@@ -1434,6 +1498,12 @@ export class PieceFactory {
         c.parent = root;
         return root;
     }
+}
+
+/** The characters on a shogi piece: the king is 玉 for Black (sente) and 王 for White; promoted pieces in their red forms. */
+function shogiGlyph(piece, owner, promoted) {
+    if (promoted) return { Rook: '龍', Bishop: '馬', Silver: '全', Knight: '圭', Lance: '杏', Pawn: 'と' }[piece] ?? '';
+    return { King: owner === 1 ? '玉' : '王', Rook: '飛', Bishop: '角', Gold: '金', Silver: '銀', Knight: '桂', Lance: '香', Pawn: '歩' }[piece] ?? '';
 }
 
 /** The character on a Xiangqi or Janggi piece (mirrors PalaceChess.Glyph in C#). */

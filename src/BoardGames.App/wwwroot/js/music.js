@@ -26,6 +26,7 @@ window.bgMusic = (function () {
     const MAJOR = [0, 2, 4, 5, 7, 9, 11], MINOR = [0, 2, 3, 5, 7, 8, 10], HARMONIC = [0, 2, 3, 5, 7, 8, 11];
     const DORIAN = [0, 2, 3, 5, 7, 9, 10], PENTA = [0, 2, 4, 7, 9], MINPENTA = [0, 3, 5, 7, 10];
     const PHRYG_DOM = [0, 1, 4, 5, 7, 8, 10];
+    const MIYAKO = [0, 1, 5, 7, 8]; // miyako-bushi, the in scale of koto and shamisen music
     const YAMAN = [0, 2, 4, 6, 7, 9, 11]; // the evening raga's scale, with its raised fourth
     // Chords as semitones above the key.
     const I = [0, 4, 7], ii = [2, 5, 9], iii = [4, 7, 11], IV = [5, 9, 12], V = [7, 11, 14], vi = [9, 12, 16];
@@ -114,6 +115,10 @@ window.bgMusic = (function () {
             lead: 'koto', bass: 'drone', chords: 'arp', chordPat: 'x.......x.......', bassPat: 'x...............',
             melody: 'x.xx.x..x.x.xx..', density: 0.65, drums: { doum: 'x..x....x..x....', tek: '..x...x...x...x.' } },
         // A bamboo flute over a drone and a madal-like drum, in a pentatonic mode.
+        // Koto in the in scale over a drone, with a frame drum marking the phrases: a quiet Edo-period hall.
+        miyako: { title: 'The Ninth Rank', bpm: 66, steps: 16, key: 62, scale: MIYAKO, prog: [[0, 7, 12], [5, 8, 12], [0, 7, 12], [1, 5, 8]],
+            lead: 'koto', bass: 'drone', chords: 'arp', chordPat: 'x.......x.......', bassPat: 'x...............',
+            melody: 'x..x....x.x.....', density: 0.5, drums: { frame: 'x...............' } },
         // West Coast cool: muted piano over walking upright bass and brushes, ii–V–I in the late sixties.
         cooljazz: { title: 'A Gamut of Games', bpm: 112, steps: 16, key: 58, scale: DORIAN, prog: [m7, dom7, maj7, vi7, m7, dom7, maj7, maj7],
             lead: 'piano', bass: 'upright', chords: 'stab', chordPat: '..x.....x..x....', bassPat: 'x...x...x...x...',
@@ -158,7 +163,7 @@ window.bgMusic = (function () {
     const STYLE_FOR = {
         TicTacToe: 'chiptune', Chess: 'baroque', Draughts: 'parlour', TakeTheBrain: 'funk70s', ConnectFour: 'toybox',
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
-        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena', HareAndHounds: 'chasse', Alquerque: 'andalus', Konane: 'slackkey', Fanorona: 'salegy', LinesOfAction: 'cooljazz',
+        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena', HareAndHounds: 'chasse', Alquerque: 'andalus', Konane: 'slackkey', Fanorona: 'salegy', LinesOfAction: 'cooljazz', Shogi: 'miyako',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
         RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Goose: 'polder',
     };

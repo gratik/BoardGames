@@ -72,6 +72,7 @@ notations.Add(MoveNotation.Describe(_currentRules, before, board, from, to, move
 | Chess | `e4`, `Nbd2`, `exd5`, `dxe6 e.p.`, `O-O`, `e8=Q`, `Qh5+`, `Qxf7#` |
 | Go | `D5`, `F5 (×2)` (captures), `Pass` — columns A–J without I |
 | Backgammon | `Rolled 3-1`, `13/8`, `bar/22`, `6/off`, `*` for a hit — points numbered from the mover's side (in Nard too, where 24 is the mover's head) |
+| Shogi | Its own, Western style: `P7g-7f`, `Bx3c+` (promoting), `S*5e` (a drop); the promotion choice reads `Promotes` / `Doesn't promote` |
 | Fanorona | The default for steps (`d3×e3`) and picked lines (`×f3`); stopping a chain reads `Stops capturing` |
 | Kōnane | Its own for the opening lifts (`d5 lifted`); jumps use the default (`d3×d7`, one move however far it goes) |
 | Alquerque | The default grid notation; each jump of a chain is its own move (`a1×c3`, `c3×c5`) |

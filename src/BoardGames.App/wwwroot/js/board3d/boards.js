@@ -44,6 +44,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Konane': return buildKonane(B, scene, mats, state);
         case 'Fanorona': return buildFanorona(B, scene, mats, state);
         case 'LinesOfAction': return buildLinesOfAction(B, scene, mats, state);
+        case 'Shogi': return buildShogi(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -2579,4 +2580,75 @@ function buildLinesOfAction(B, scene, mats, state) {
         cells.set(p, { pos, pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012 };
+}
+
+// ── Shogi: a kaya board on its own, and a komadai (piece stand) beside each player ─
+
+/** Same layout as ShogiRules: an 11×11 grid, the 9×9 board in rows and columns 1–9; hands in rows 0 and 10. */
+export const SHOGI = {
+    handX: [112, 113, 114, 115, 116, 117, 118], // Black's stand, rook … pawn
+    handO: [8, 7, 6, 5, 4, 3, 2],               // White's stand, rook … pawn
+    isHand: i => (i >= 112 && i <= 118) || (i >= 2 && i <= 8),
+};
+
+function buildShogi(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const n = 9, sqW = 1, sqD = 1.1; // shogi squares are a little longer than wide
+    const W = n * sqW + 0.5, D = n * sqD + 0.5, res = 96;
+    const kaya = mats.wood('shogi-kaya', '#e2b46a', '#b9853e', 907, 0.35);
+    const slab = B.MeshBuilder.CreateBox('shogi-slab', { width: W, height: 0.6, depth: D }, scene);
+    slab.position.y = -0.3;
+    slab.material = kaya; slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+    const top = B.MeshBuilder.CreateGround('shogi-top', { width: W, height: D }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('shogi-top', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+        drawWoodGrain(ctx, Math.max(w, h), '#e8bd74', '#c08d48', 911, 140);
+        const ox = 0.25 * res, oz = 0.25 * res, cw = sqW * res, ch = sqD * res;
+        ctx.strokeStyle = 'rgba(25, 15, 5, 0.85)'; ctx.lineWidth = 3;
+        for (let k = 0; k <= n; k++) {
+            ctx.beginPath(); ctx.moveTo(ox + k * cw, oz); ctx.lineTo(ox + k * cw, oz + n * ch); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(ox, oz + k * ch); ctx.lineTo(ox + n * cw, oz + k * ch); ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(25, 15, 5, 0.9)'; // the four hoshi marking the camps
+        for (const [a, b] of [[3, 3], [3, 6], [6, 3], [6, 6]]) { ctx.beginPath(); ctx.arc(ox + a * cw, oz + b * ch, 7, 0, Math.PI * 2); ctx.fill(); }
+    }, { gloss: 0.3 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+    // Four carved legs (kuchinashi, the gardenia fruit: "no mouth", so onlookers keep quiet).
+    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        const leg = B.MeshBuilder.CreateSphere('shogi-leg', { diameter: 0.7, segments: 12 }, scene);
+        leg.scaling.y = 0.8;
+        leg.position.set(x * (W / 2 - 0.7), -0.75, z * (D / 2 - 0.7));
+        leg.material = mats.wood('shogi-leg', '#8a5a2a', '#5a3614', 913, 0.4);
+        leg.isPickable = false; leg.parent = root;
+    }
+
+    const pick = (p, pos, w, d) => {
+        const box = B.MeshBuilder.CreateBox(`pick-${p}`, { width: w, height: 0.1, depth: d }, scene);
+        box.position.copyFrom(pos);
+        box.isVisible = false; box.metadata = { cell: p }; box.parent = root;
+        cells.set(p, { pos, pick: box });
+    };
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        pick((r + 1) * 11 + c + 1, new B.Vector3((c - 4) * sqW, 0, (4 - r) * sqD), sqW * 0.98, sqD * 0.98);
+    }
+
+    // The komadai: Black's beside its right hand, White's mirrored across the board. Two columns of slots.
+    const standMat = mats.wood('shogi-stand', '#c8964f', '#8f6128', 917, 0.4);
+    for (const [hand, sx, sz] of [[SHOGI.handX, 1, -1], [SHOGI.handO, -1, 1]]) {
+        const cx = sx * (W / 2 + 1.55), cz = sz * (D / 2 - 2.1);
+        const stand = B.MeshBuilder.CreateBox('komadai', { width: 2.3, height: 0.12, depth: 4.4 }, scene);
+        stand.position.set(cx, -0.06, cz);
+        stand.material = standMat; stand.receiveShadows = true; stand.isPickable = false; stand.parent = root;
+        const lip = B.MeshBuilder.CreateBox('komadai-leg', { width: 1.6, height: 0.6, depth: 3.6 }, scene);
+        lip.position.set(cx, -0.42, cz);
+        lip.material = standMat; lip.isPickable = false; lip.parent = root;
+        hand.forEach((p, k) => {
+            const col = k === 0 ? 0.5 : (k + 1) % 2, row = Math.ceil(k / 2); // the rook alone at the back, then pairs
+            const x = cx + sx * (col - 0.5) * 1.05 * (k === 0 ? 0 : 1);
+            const z = cz - sz * (row - 1.5) * 1.0;
+            pick(p, new B.Vector3(x, 0, z), 1.0, 0.95);
+        });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.012 };
 }

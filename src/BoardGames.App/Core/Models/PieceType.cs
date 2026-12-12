@@ -47,5 +47,8 @@ public enum PieceType
     /// <summary>Xiangqi / Janggi elephant.</summary>
     Elephant,
     /// <summary>Xiangqi / Janggi cannon: captures by jumping a screen.</summary>
-    Cannon
+    Cannon,
+    Lance,
+    Silver,
+    Gold
 }

@@ -976,6 +976,47 @@ function paintHimalaya(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#7a9a52'], [1, '#4c6a32']]);
 }
 
+/** Shogi: a tatami hall opening onto an autumn garden: maples, a stone lantern, and a scroll in the alcove. */
+function paintMapleGarden(ctx) {
+    const r = rng(83);
+    // The garden beyond the open shoji: sky, a hill of red and gold maples, moss and a stone lantern.
+    vgrad(ctx, 0, HORIZON, [[0, '#a9c4d8'], [0.55, '#e8d8c0'], [1, '#c8b890']]);
+    // Maples: dark trunks, each crowned with many small clusters of red and gold leaves.
+    for (let k = 0; k < 9; k++) {
+        const tx = 120 + k * 230 + r() * 80, top = HORIZON * (0.32 + r() * 0.12);
+        ctx.strokeStyle = '#3a2618'; ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.moveTo(tx, HORIZON * 0.82); ctx.quadraticCurveTo(tx + 20, HORIZON * 0.6, tx - 10, top + 40); ctx.stroke();
+        for (let j = 0; j < 46; j++) {
+            const a = r() * Math.PI * 2, d = Math.sqrt(r());
+            const x = tx + Math.cos(a) * d * 130, y = top + 30 + Math.sin(a) * d * 70;
+            blob(ctx, x, y, 14 + r() * 16, 10 + r() * 10, ['#c0392b', '#d35400', '#e67e22', '#b03a2e', '#d4a017'][Math.floor(r() * 5)]);
+        }
+    }
+    ctx.fillStyle = '#5a6b3a'; ctx.fillRect(0, HORIZON * 0.8, PANO_W, HORIZON * 0.2);
+    for (const lx of [620, 2300]) {
+        ctx.fillStyle = '#8c8a80';
+        ctx.fillRect(lx - 10, HORIZON * 0.6, 20, HORIZON * 0.2);
+        ctx.fillRect(lx - 34, HORIZON * 0.56, 68, 22);
+        ctx.beginPath(); ctx.moveTo(lx - 50, HORIZON * 0.53); ctx.lineTo(lx, HORIZON * 0.47); ctx.lineTo(lx + 50, HORIZON * 0.53); ctx.fill();
+        glowDot(ctx, lx, HORIZON * 0.567, 18, 'rgba(255, 200, 120, 0.7)');
+    }
+    // The hall's frame: dark posts, a lintel, and the alcove (tokonoma) with its hanging scroll.
+    ctx.fillStyle = '#3e2a18';
+    ctx.fillRect(0, 0, PANO_W, HORIZON * 0.1);
+    for (let x = 0; x < PANO_W; x += 640) ctx.fillRect(x, 0, 34, HORIZON);
+    const ax = 1300, aw = 420;
+    ctx.fillStyle = '#e8dcc0'; ctx.fillRect(ax, HORIZON * 0.1, aw, HORIZON * 0.9);
+    ctx.fillStyle = '#3e2a18'; ctx.fillRect(ax - 20, HORIZON * 0.1, 20, HORIZON * 0.9); ctx.fillRect(ax + aw, HORIZON * 0.1, 20, HORIZON * 0.9);
+    ctx.fillStyle = '#6a4a2a'; ctx.fillRect(ax + aw / 2 - 70, HORIZON * 0.16, 140, 10);
+    ctx.fillStyle = '#f6efe0'; ctx.fillRect(ax + aw / 2 - 60, HORIZON * 0.17, 120, HORIZON * 0.55);
+    ctx.fillStyle = '#1c1612';
+    ctx.font = "64px 'Yu Mincho', 'MS Mincho', 'Noto Serif JP', serif";
+    ctx.textAlign = 'center';
+    ['王', '将'].forEach((ch, k) => ctx.fillText(ch, ax + aw / 2, HORIZON * 0.3 + k * 90));
+    ctx.fillStyle = '#5a3a1e'; ctx.fillRect(ax + 10, HORIZON * 0.9, aw - 20, HORIZON * 0.1);
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#c8b47a'], [1, '#8e7a48']]);
+}
+
 /** Lines of Action: a late-1960s den: teak panelling, a starburst clock, a picture window on a city at dusk and a globe lamp. */
 function paintSixtiesDen(ctx) {
     const r = rng(71);
@@ -1361,6 +1402,7 @@ const ENVIRONMENTS = {
     NineMensMorris: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 120, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },
     DotsAndBoxes: { pano: paintClassroom, floor: 'planks', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#e6ddc6', sun: '#fffaf0', hemi: '#f6f2ea', ground: '#9a8a68' },
+    Shogi: { pano: paintMapleGarden, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 300, fog: '#d8b48a', sun: '#fff0dc', hemi: '#fff2e4', ground: '#8a7a50' },
     LinesOfAction: { pano: paintSixtiesDen, floor: 'shag', nearTiles: 1.4, horizon: 0.44, panoX: 250, fog: '#c9a77a', sun: '#fff0d8', hemi: '#ffeedd', ground: '#7a5a3a' },
     Fanorona: { pano: paintBaobabs, floor: 'mudbrick', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#e8a870', sun: '#ffd9a0', hemi: '#ffe4c4', ground: '#8a4a28' },
     Konane: { pano: paintHawaii, floor: 'rakedSand', nearTiles: 1.6, horizon: 0.44, panoX: 200, fog: '#f6d6b4', sun: '#fff0d4', hemi: '#ffeede', ground: '#c8a878' },

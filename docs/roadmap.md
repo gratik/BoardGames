@@ -138,7 +138,7 @@ From the list of ancient, race, mancala, hunting and abstract games. Already her
 | 18 | ~~**Gomoku with captures**~~ ✅ done | A rules choice on Gomoku: capture a pair by flanking it, win with five in a row or five captures (traditional Ninuki-renju; the commercial version's name is trademarked). |
 | 19 | ~~**Xiangqi (Chinese chess)**~~ ✅ done | 9×10 board played on the points, river and palaces, cannons that jump to capture, flying general rule, perpetual-check rules simplified. Pieces with Chinese characters on discs. Reuses Chess's move generation and search. |
 | 20 | ~~**Janggi (Korean chess)**~~ ✅ done | Reuses Xiangqi's board and most pieces: no river, different elephant and cannon moves, passing allowed, the starting knight/elephant swap, scoring when it ends in a block. |
-| 21 | **Shogi (Japanese chess)** | 9×9, captured pieces drop back in as yours, promotion zone, pentagonal pieces with characters. Drops make it the biggest chess-family lift, so it goes last of the three. |
+| 21 | ~~**Shogi (Japanese chess)**~~ ✅ done | 9×9, captured pieces drop back in as yours, promotion zone, pentagonal pieces with characters. Drops make it the biggest chess-family lift, so it goes last of the three. |
 | 22 | **Bao** | East African mancala on 4 rows of 8, two phases (seeds in hand, then from the board), the nyumba, capturing and sowing direction choices. The most complex mancala rules, so it comes well after the simple ones. |
 | 23 | **Patolli** | Aztec race on a cross-shaped track with five beans as dice. Played as a race only, without the gambling stakes; reconstructed rules. Last because rules sources disagree. |
 

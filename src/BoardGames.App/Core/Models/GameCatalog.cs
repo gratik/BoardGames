@@ -167,6 +167,9 @@ public static class GameCatalog
         new(GameType.LinesOfAction, "Lines of Action", typeof(LinesOfActionRules), LinesOfActionRules.Size,
             FirstSide: "Black (moves first)", SecondSide: "White",
             Icon: "🔗", Tagline: "Move as far as the line is full, jump your own pieces, and join them all into one group", ShowsCaptures: true),
+        new(GameType.Shogi, "Shogi", typeof(ShogiRules), ShogiRules.Size,
+            FirstSide: "Black (sente, moves first)", SecondSide: "White (gote)",
+            Icon: "☗", Tagline: "Japanese chess: captured pieces change sides and drop back in"),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);

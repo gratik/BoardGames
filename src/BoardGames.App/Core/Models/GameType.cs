@@ -38,5 +38,6 @@ public enum GameType
     Alquerque,
     Konane,
     Fanorona,
-    LinesOfAction
+    LinesOfAction,
+    Shogi
 }

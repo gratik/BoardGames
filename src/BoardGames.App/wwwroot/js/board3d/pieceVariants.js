@@ -25,6 +25,7 @@ export function variantFor(state, i, piece) {
             const n = state.counts[i] ?? 0;
             return i === 72 ? `${Math.floor(n / 10)},${n % 10}` : `${n}`; // the two dice, or the players' bitmask
         }
+        case 'Shogi': return (i >= 112 && i <= 118) || (i >= 2 && i <= 8) ? `h${state.counts[i] ?? 0}` : `${state.counts[i] ?? 0}`; // held, or 1 = promoted
         case 'Senet': return `${state.counts[i] || 1}`; // borne-off pieces, or the sticks' mask + 1
         case 'Ur': return `${state.counts[i] ?? 0}`; // pieces on the square or in the pile, or the dice mask + 1
         case 'Ludo': return `${state.counts[i] ?? 0}`; // die value, or every player's tokens as base-5 digits

@@ -164,6 +164,14 @@ public static class TutorialCatalog
             Play("Your turn again: roll, then move."),
             Say("When all your checkers are home, bear them off. The first to bear off all fifteen wins. " + Finish),
         ]),
+        new(GameType.Shogi,
+        [
+            Say("You play Black (sente), at the bottom, and move first. The pieces point at the opponent: that's how you tell them apart."),
+            Play("Open the bishop's diagonal: move the pawn in front of your bishop (7g) one square forward."),
+            Say("When you capture a piece it goes to your stand beside the board. On a later turn you can drop it on any empty square as your own."),
+            Play("Make your next move. Pieces that reach the far three ranks may promote: you'll be asked."),
+            Say("Checkmate the enemy king to win. " + Finish),
+        ]),
         new(GameType.LinesOfAction,
         [
             Say("You play Black, on the top and bottom rows. Your aim is to join all twelve of your pieces into one group, touching across sides or corners."),

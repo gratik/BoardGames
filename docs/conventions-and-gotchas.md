@@ -196,6 +196,14 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
 - Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
+### Shogi (`ShogiRules`)
+
+- 11×11 grid: the 9×9 board in rows and columns 1–9. A count of 1 on a square marks a promoted piece. Each side's hand is one cell per kind (Black's on row 10, White's on row 0) holding a piece of that kind with the number held as its count; a drop is a move from that cell. `PieceType` gained `Lance`, `Silver` and `Gold` (added at the end, so saved games keep their numbers)
+- When a move may promote but needn't, `ExecuteMove` makes it unpromoted and records the square in cell 0's count. While that's set neither side has moves, so the engine leaves the turn with the mover, who answers with the `Promote` / `Don't promote` actions (`PromoteFrom`, `DeclineFrom`)
+- The engine works on int arrays (`Snapshot`/`Load`). Legality only tests the moves that can matter: everything when in check, king moves, and pieces on a line through their own king; drops out of check never need it. Pawn-drop mate is checked separately
+- Fourfold repetition counts only positions without a promotion waiting, so the side to move alternates
+- The computer: iterative deepening alpha-beta with capture quiescence. Easy 1 ply with slack, Medium 2, Hard 4 (about 0.2 s a move, 1.5 s at worst)
+
 ### Lines of Action (`LinesOfActionRules`)
 
 - The 8×8 board fills the bottom 8 rows of a 9×9 grid (a1–h8), like Kōnane; row 0 keeps whose turn it is, who moved last (to settle a move that joins both sides) and the quiet-move count

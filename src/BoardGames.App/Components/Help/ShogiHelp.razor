@@ -1,0 +1,55 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>Shogi</h4>
+    <p>
+        Shogi is Japanese chess, played in its modern form since the 16th century. Its great twist is the
+        <strong>drop</strong>: a piece you capture changes sides and waits in your hand, and on any later turn you
+        may place it back on the board as your own instead of moving.
+    </p>
+
+    <h5>The board and pieces</h5>
+    <ul>
+        <li>A 9×9 board. Each side has 20 wedge-shaped pieces, pointing at the opponent; the direction a piece points shows whose it is.</li>
+        <li>Black (sente) sits at the bottom and moves first; White (gote) at the top. Captured pieces sit on each player's stand (komadai) beside the board.</li>
+        <li>Squares are named by file 9–1 from Black's left and rank a–i from White's side: Black's king starts on 5i.</li>
+    </ul>
+
+    <h5>How the pieces move</h5>
+    <ul>
+        <li><strong>King (玉/王):</strong> one square any way.</li>
+        <li><strong>Rook (飛):</strong> any distance along a row or column. <strong>Bishop (角):</strong> any distance diagonally.</li>
+        <li><strong>Gold general (金):</strong> one square any way except diagonally backwards.</li>
+        <li><strong>Silver general (銀):</strong> one square forwards or diagonally, but not sideways or straight back.</li>
+        <li><strong>Knight (桂):</strong> two forwards and one to the side, jumping; only forwards.</li>
+        <li><strong>Lance (香):</strong> any distance straight forwards. <strong>Pawn (歩):</strong> one square straight forwards, and it captures the same way.</li>
+    </ul>
+
+    <h5>Promotion</h5>
+    <ul>
+        <li>The far three ranks are your promotion zone. A move that starts or ends there lets the piece promote: it turns over, its character turns red.</li>
+        <li>Promoted pawns, lances, knights and silvers move like a gold. A promoted rook (dragon, 龍) adds one square diagonally; a promoted bishop (horse, 馬) adds one square straight. Kings and golds don't promote.</li>
+        <li>Promotion is your choice (press <strong>Promote</strong> or <strong>Don't promote</strong>), except that a pawn or lance on the last rank, or a knight on the last two, must promote.</li>
+        <li>A captured piece goes back to its plain side: it is dropped unpromoted.</li>
+    </ul>
+
+    <h5>Drops</h5>
+    <ul>
+        <li>Select a piece on your stand and click any empty square to drop it there, as your whole turn.</li>
+        <li>Never two unpromoted pawns of yours on the same file (<em>nifu</em>).</li>
+        <li>No piece may be dropped where it could never move: pawns and lances not on the last rank, knights not on the last two.</li>
+        <li>A pawn may not be dropped to give immediate checkmate (<em>uchifuzume</em>), though it may give check.</li>
+    </ul>
+
+    <h5>Winning</h5>
+    <ul>
+        <li>Checkmate the enemy king. A player with no legal move loses.</li>
+        <li>The same position four times with the same player to move (<em>sennichite</em>) is a draw, unless one side gave check with every move of it, and then that side loses.</li>
+        <li>This version has no "entering king" count: a game that reaches 400 moves without a result is a draw.</li>
+    </ul>
+
+    <h5>Tips</h5>
+    <ul>
+        <li>Pieces in hand are strong: a drop can land anywhere, so trading pieces is often a good deal for the side with the safer king.</li>
+        <li>Keep your golds and silvers close to your king: a castle (kakoi) is the usual start.</li>
+    </ul>
+</section>
