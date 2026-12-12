@@ -72,6 +72,7 @@ notations.Add(MoveNotation.Describe(_currentRules, before, board, from, to, move
 | Chess | `e4`, `Nbd2`, `exd5`, `dxe6 e.p.`, `O-O`, `e8=Q`, `Qh5+`, `Qxf7#` |
 | Go | `D5`, `F5 (×2)` (captures), `Pass` — columns A–J without I |
 | Backgammon | `Rolled 3-1`, `13/8`, `bar/22`, `6/off`, `*` for a hit — points numbered from the mover's side (in Nard too, where 24 is the mover's head) |
+| Fox and Geese | The default grid notation: `d2–d3`, and `d4×d6` for a jump (each jump of a chain is its own entry) |
 | Game of Goose | `Rolled 2+2: 10 → 14, goose → 18, goose → 22`, `Rolled 6+3: start → 26 (first throw of 9)`, `Rolled 1+2: 16 → 19 (the inn: miss a turn)`, `…; X is freed` |
 | Senet | `Threw 4`, `9 → 13`, `9 → 12 ⇄` (swapped), `26 → 27 → 15` (washed back), `26 → off` |
 | Royal Game of Ur | `Threw 2`, `Start → 2`, `5 → 7 ×`, `12 → 14, rosette`, `13 → off` |

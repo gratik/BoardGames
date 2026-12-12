@@ -190,6 +190,12 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
 - Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
+### Fox and Geese (`FoxAndGeeseRules`)
+
+- A 7×7 grid without its 2×2 corners holds the 33 points; three corner cells keep turn state: `ChainCell` (fox's point + 1 while it must keep jumping; the geese then have no moves, so the engine leaves the turn with the fox), `QuietCell` (moves without a capture or a goose moving up, for the 50-move draw) and `TurnCell` (1 while the fox is to move, so "trapped" and "geese can't move" are only judged for the side to move)
+- Geese are X and move first; the fox is O (`PieceType.King`). The variant (`Board.Variant`) picks 13 or 17 geese
+- The computer searches whole moves (a chain of jumps counts as one ply) with alpha-beta: Easy 1 ply, Medium 3, Hard 5. The evaluation is from the geese's side, and what makes them trap the fox is `Roam`: the empty points the fox can reach and the geese it could jump from there (gaps in the wall). Rewarding geese for moving up instead made them walk past the fox and strand themselves in the top arm
+
 ### Game of Goose (`GooseRules`)
 
 - Squares 0 (the start) to 63 spiral inwards round the top-left 8×8 of a 9×9 grid, so 8 columns are in play. Like Snakes and Ladders, a square's count is a bitmask of the players on it

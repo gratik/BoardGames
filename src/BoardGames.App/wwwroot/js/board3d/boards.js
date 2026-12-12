@@ -36,6 +36,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Ur': return buildUr(B, scene, mats, state);
         case 'Senet': return buildSenet(B, scene, mats, state);
         case 'Goose': return buildGoose(B, scene, mats, state);
+        case 'FoxAndGeese': return buildFoxBoard(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -2110,4 +2111,69 @@ function buildGoose(B, scene, mats, state) {
     pick.isVisible = false; pick.metadata = { cell: GOOSE.dice }; pick.parent = root;
     cells.set(GOOSE.dice, { pos: new B.Vector3(dx, dy, dz), pick });
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.012 };
+}
+
+// ── Fox and Geese: the 33-point cross, cut into a board of pale ash ──
+
+/** The same geometry as FoxAndGeeseRules: a 7×7 grid without its 2×2 corners; diagonals through points with row + column even. */
+export const FOX = (() => {
+    const isPoint = (r, c) => r >= 0 && r < 7 && c >= 0 && c < 7 && ((r >= 2 && r <= 4) || (c >= 2 && c <= 4));
+    const points = [];
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) if (isPoint(r, c)) points.push(r * 7 + c);
+    const lines = [];
+    for (const p of points) {
+        const r = Math.floor(p / 7), c = p % 7;
+        const dirs = [[0, 1], [1, 0]];
+        if ((r + c) % 2 === 0) dirs.push([1, 1], [1, -1]);
+        for (const [dr, dc] of dirs) if (isPoint(r + dr, c + dc)) lines.push([p, (r + dr) * 7 + c + dc]);
+    }
+    return { points, lines, xz: p => [(p % 7) - 3, 3 - Math.floor(p / 7)] };
+})();
+
+function buildFoxBoard(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 7.8, res = 110;
+
+    // The board is itself a cross, with rounded ends to each arm.
+    const wood = mats.wood('fox-frame', '#6e4a2c', '#3c2614', 301, 0.4);
+    for (const [w, d] of [[3 + 0.8, W], [W, 3 + 0.8]]) {
+        const arm = B.MeshBuilder.CreateBox('fox-slab', { width: w, height: 0.3, depth: d }, scene);
+        arm.position.y = -0.15;
+        arm.material = wood; arm.receiveShadows = true; arm.isPickable = false; arm.parent = root;
+    }
+    const top = B.MeshBuilder.CreateGround('fox-top', { width: W, height: W }, scene);
+    top.position.y = 0.001;
+    const tex = mats.canvas('fox-top', W * res, W * res, (ctx, w) => {
+        const at = v => (v + W / 2) * res;
+        ctx.clearRect(0, 0, w, w);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(at(-1.9), 0, 3.8 * res, w); ctx.rect(0, at(-1.9), w, 3.8 * res); ctx.clip();
+        drawWoodGrain(ctx, w, '#d9bf93', '#a8875a', 307, 140);
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(60, 35, 15, 0.9)'; ctx.lineWidth = res * 0.06; ctx.lineCap = 'round';
+        for (const [a, b] of FOX.lines) {
+            const [ax, az] = FOX.xz(a), [bx, bz] = FOX.xz(b);
+            ctx.beginPath(); ctx.moveTo(at(ax), at(-az)); ctx.lineTo(at(bx), at(-bz)); ctx.stroke();
+        }
+        for (const p of FOX.points) {
+            const [x, z] = FOX.xz(p);
+            ctx.fillStyle = '#4a2c14';
+            ctx.beginPath(); ctx.arc(at(x), at(-z), res * 0.13, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#c9a06a';
+            ctx.beginPath(); ctx.arc(at(x), at(-z), res * 0.07, 0, Math.PI * 2); ctx.fill();
+        }
+    }, { gloss: 0.35, alpha: true });
+    top.material = tex;
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (const p of FOX.points) {
+        const [x, z] = FOX.xz(p);
+        const pos = new B.Vector3(x, 0, z);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: 0.9, height: 0.1, depth: 0.9 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012 };
 }

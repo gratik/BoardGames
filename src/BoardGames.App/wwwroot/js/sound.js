@@ -190,6 +190,12 @@ window.tttSound = (function () {
             voice: 'horn', tune: 'modal', root: 57, beat: 0.18,
             land: thunk(400, 95), capture: () => { tone(70, 0.4, { gain: 0.35, toFreq: 45 }); noise(0.2, { filter: 'lowpass', freq: 500, gain: 0.3 }); },
         },
+        FoxAndGeese: {
+            voice: 'whistle', tune: 'modal', root: 62, beat: 0.13,
+            land: thunk(900, 180),
+            // Taken: an alarmed honk and a flurry of feathers.
+            capture: () => { for (const at of [0, 0.12]) tone(360, 0.12, { type: 'sawtooth', gain: 0.08, delay: at, lowpass: 1500, toFreq: 280 }); noise(0.25, { freq: 2500, q: 0.8, gain: 0.12, delay: 0.05 }); },
+        },
         ChineseCheckers: { voice: 'bell', tune: 'pentatonic', root: 69, beat: 0.11, land: () => { noise(0.03, { freq: 5000, q: 9, gain: 0.35 }); tone(2600, 0.12, { gain: 0.04 }); } },
         Backgammon: {
             voice: 'oud', tune: 'phrygian', root: 57, beat: 0.13,

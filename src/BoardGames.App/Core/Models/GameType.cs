@@ -30,5 +30,6 @@ public enum GameType
     Janggi,
     Ur,
     Senet,
-    Goose
+    Goose,
+    FoxAndGeese
 }

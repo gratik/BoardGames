@@ -84,6 +84,7 @@ export class PieceFactory {
             case 'Mancala': return this.seeds(variant);
             case 'NineMensMorris': return this.morrisMan(owner);
             case 'Hnefatafl': return this.taflPiece(piece, owner);
+            case 'FoxAndGeese': return piece === 'King' ? this.fox(owner) : this.goose(owner);
             case 'Xiangqi': case 'Janggi': return this.palacePiece(game, piece, owner);
             case 'ChineseCheckers': return this.marble(owner);
             case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
@@ -1005,6 +1006,88 @@ export class PieceFactory {
         const head = B.MeshBuilder.CreateSphere('sl-head', { diameter: 0.2, segments: 16 }, this.scene);
         head.position.y = 0.44;
         head.material = mat; head.parent = root;
+        return root;
+    }
+
+    // Fox and Geese ----------------------------------------------------------
+
+    /** A base in the side's colour, so the sides read at a glance whatever colours are picked. */
+    huntBase(owner, root) {
+        const base = this.B.MeshBuilder.CreateCylinder('hunt-base', { diameter: 0.62, height: 0.06, tessellation: 32 }, this.scene);
+        base.position.y = 0.03;
+        base.material = this.mats.plastic(this.ownerHex(owner), { gloss: 0.6 });
+        base.parent = root;
+    }
+
+    /** A white goose looking up the board (+z), with an orange beak. */
+    goose(owner) {
+        const B = this.B;
+        const root = this.root(`goose-${owner}`);
+        this.huntBase(owner, root);
+        const white = this.mats.plastic('#f4f1ea', { gloss: 0.5 });
+        const orange = this.mats.plastic('#f08a24', { gloss: 0.6 });
+        const body = B.MeshBuilder.CreateSphere('goose-body', { diameter: 0.5, segments: 16 }, this.scene);
+        body.scaling.set(0.8, 0.62, 1.05); body.position.set(0, 0.24, -0.03);
+        body.material = white; body.parent = root;
+        const tail = B.MeshBuilder.CreateCylinder('goose-tail', { diameterTop: 0, diameterBottom: 0.2, height: 0.18, tessellation: 12 }, this.scene);
+        tail.rotation.x = -Math.PI / 2 - 0.5; tail.position.set(0, 0.3, -0.3);
+        tail.material = white; tail.parent = root;
+        const neck = B.MeshBuilder.CreateCylinder('goose-neck', { diameterTop: 0.08, diameterBottom: 0.12, height: 0.32, tessellation: 12 }, this.scene);
+        neck.rotation.x = 0.35; neck.position.set(0, 0.46, 0.15);
+        neck.material = white; neck.parent = root;
+        const head = B.MeshBuilder.CreateSphere('goose-head', { diameter: 0.15, segments: 12 }, this.scene);
+        head.scaling.set(0.9, 0.9, 1.15); head.position.set(0, 0.62, 0.22);
+        head.material = white; head.parent = root;
+        const beak = B.MeshBuilder.CreateCylinder('goose-beak', { diameterTop: 0.01, diameterBottom: 0.07, height: 0.14, tessellation: 10 }, this.scene);
+        beak.rotation.x = Math.PI / 2; beak.position.set(0, 0.6, 0.34);
+        beak.material = orange; beak.parent = root;
+        const eye = this.mats.plastic('#151515', { gloss: 1 });
+        for (const side of [-1, 1]) {
+            const e = B.MeshBuilder.CreateSphere('goose-eye', { diameter: 0.03, segments: 6 }, this.scene);
+            e.position.set(side * 0.06, 0.64, 0.26); e.material = eye; e.parent = root;
+        }
+        return root;
+    }
+
+    /** A red fox sitting up, facing the flock (−z), with a white-tipped brush. */
+    fox(owner) {
+        const B = this.B;
+        const root = this.root(`fox-${owner}`);
+        this.huntBase(owner, root);
+        const red = this.mats.plastic('#d4621f', { gloss: 0.45 });
+        const cream = this.mats.plastic('#f6ead6', { gloss: 0.45 });
+        const dark = this.mats.plastic('#2a1a10', { gloss: 0.6 });
+        const body = B.MeshBuilder.CreateSphere('fox-body', { diameter: 0.5, segments: 16 }, this.scene);
+        body.scaling.set(0.75, 1.05, 0.8); body.position.set(0, 0.32, 0.04);
+        body.material = red; body.parent = root;
+        const chest = B.MeshBuilder.CreateSphere('fox-chest', { diameter: 0.3, segments: 12 }, this.scene);
+        chest.scaling.set(0.8, 1.1, 0.5); chest.position.set(0, 0.36, -0.12);
+        chest.material = cream; chest.parent = root;
+        const head = B.MeshBuilder.CreateSphere('fox-head', { diameter: 0.3, segments: 16 }, this.scene);
+        head.scaling.set(1, 0.85, 0.95); head.position.set(0, 0.66, -0.02);
+        head.material = red; head.parent = root;
+        const snout = B.MeshBuilder.CreateCylinder('fox-snout', { diameterTop: 0.03, diameterBottom: 0.15, height: 0.2, tessellation: 12 }, this.scene);
+        snout.rotation.x = -Math.PI / 2; snout.position.set(0, 0.62, -0.2);
+        snout.material = cream; snout.parent = root;
+        const nose = B.MeshBuilder.CreateSphere('fox-nose', { diameter: 0.045, segments: 8 }, this.scene);
+        nose.position.set(0, 0.62, -0.3); nose.material = dark; nose.parent = root;
+        for (const side of [-1, 1]) {
+            const ear = B.MeshBuilder.CreateCylinder('fox-ear', { diameterTop: 0, diameterBottom: 0.11, height: 0.16, tessellation: 4 }, this.scene);
+            ear.position.set(side * 0.08, 0.83, 0); ear.rotation.z = -side * 0.25;
+            ear.material = dark; ear.parent = root;
+            const eye = B.MeshBuilder.CreateSphere('fox-eye', { diameter: 0.035, segments: 6 }, this.scene);
+            eye.position.set(side * 0.06, 0.7, -0.14); eye.material = dark; eye.parent = root;
+        }
+        // The brush curls round the feet.
+        const path = [];
+        for (let k = 0; k <= 12; k++) {
+            const a = -0.3 + k / 12 * 2.2;
+            path.push(new B.Vector3(Math.sin(a) * 0.3, 0.08 + k * 0.004, Math.cos(a) * 0.3));
+        }
+        const tail = B.MeshBuilder.CreateTube('fox-tail', { path, tessellation: 12, radiusFunction: (i, d) => 0.04 + Math.sin(i / 12 * Math.PI) * 0.07, cap: B.Mesh.CAP_ALL }, this.scene);
+        tail.material = red; tail.parent = root;
+        const tip = B.MeshBuilder.CreateSphere('fox-tail-tip', { diameter: 0.1, segments: 8 }, this.scene);
+        tip.position.copyFrom(path[path.length - 1]); tip.material = cream; tip.parent = root;
         return root;
     }
 

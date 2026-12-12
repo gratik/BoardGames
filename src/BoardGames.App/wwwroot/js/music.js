@@ -105,6 +105,10 @@ window.bgMusic = (function () {
         whistler: { title: 'Joining the Dots', bpm: 100, steps: 16, key: 60, scale: MAJOR, prog: [I, IV, I, V],
             lead: 'whistle', bass: 'pluckBass', chords: 'strum', chordPat: 'x.....x...x.....', bassPat: 'x.......x.......',
             melody: 'x...x.x.x...x...', density: 0.7, drums: { kick: 'x.......x.......', snare: '....x.......x...' } },
+        // A hunting-horn call over a galloping fiddle-ish drone, in a minor mode.
+        hunt: { title: 'Over the Frozen Field', bpm: 104, steps: 12, key: 57, scale: DORIAN, prog: [i, i, VII, i, VI, VII, i, i],
+            lead: 'horn', bass: 'drone', chords: 'arp', chordPat: 'x..x..x..x..', bassPat: 'x.....x.....',
+            melody: 'x.xx..x.x.x.', density: 0.6, drums: { frame: 'x..x..x..x..' } },
         nordic: { title: 'Shield Wall', bpm: 72, steps: 16, key: 45, scale: MINOR, prog: [i, VI, VII, i],
             lead: 'horn', bass: 'drone', chords: 'pad', chordPat: 'x...............', bassPat: 'x...............',
             melody: 'x.......x...x...', density: 0.6, drums: { frame: 'x.......x..x....' } },
@@ -126,7 +130,7 @@ window.bgMusic = (function () {
     const STYLE_FOR = {
         TicTacToe: 'chiptune', Chess: 'baroque', Draughts: 'parlour', TakeTheBrain: 'funk70s', ConnectFour: 'toybox',
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
-        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic',
+        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
         RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Goose: 'polder',
     };

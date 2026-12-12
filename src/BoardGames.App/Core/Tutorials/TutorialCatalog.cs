@@ -164,6 +164,14 @@ public static class TutorialCatalog
             Play("Your turn again: roll, then move."),
             Say("When all your checkers are home, bear them off. The first to bear off all fifteen wins. " + Finish),
         ]),
+        new(GameType.FoxAndGeese,
+        [
+            Say("You are the geese: a flock of 13 against one fox. Pieces move a step along the lines to the next empty point."),
+            Play("Geese move forwards or sideways, never backwards. Move a goose up the board."),
+            Say("The fox moves any way, and takes a goose by jumping over it to the empty point beyond, like draughts. It must keep jumping while it can."),
+            Play("Your turn: keep the flock together, so no goose has an empty point behind it."),
+            Say("Trap the fox so it can't move and the geese win. If fewer than 4 geese are left, the fox wins. " + Finish),
+        ]),
         new(GameType.Goose,
         [
             Say("Race round the spiral to square 63. The squares wind inwards from the bottom-left corner, and nobody makes any choices: the dice and the squares decide."),

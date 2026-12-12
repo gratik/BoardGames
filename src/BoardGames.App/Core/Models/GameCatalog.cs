@@ -140,6 +140,10 @@ public static class GameCatalog
             FirstSide: "Roll first", SecondSide: "Roll second",
             Icon: "🪿", Tagline: "Spiral to square 63: geese fly you on, the inn, the well, the maze and death hold you back, for 2 to 6 players",
             PlayerCounts: GooseRules.PlayerCounts),
+        new(GameType.FoxAndGeese, "Fox and Geese", typeof(FoxAndGeeseRules), FoxAndGeeseRules.Size,
+            FirstSide: "Geese (move first)", SecondSide: "Fox",
+            Icon: "🦊", Tagline: "A hunt on the cross-shaped board: one fox jumps to take geese, the flock tries to trap it", ShowsCaptures: true,
+            Variants: FoxAndGeeseRules.Variants.Select(v => new GameVariant(v, FoxAndGeeseRules.Size)).ToList()),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);

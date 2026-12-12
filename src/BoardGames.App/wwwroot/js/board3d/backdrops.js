@@ -892,6 +892,39 @@ function paintPolder(ctx) {
     for (let i = 0; i < 60; i++) ctx.fillRect(r() * PANO_W, HORIZON + 10 + r() * 14, 20 + r() * 30, 2);
 }
 
+/** Fox and Geese: a snowy farmyard at dusk, a red barn, a fence, pines and a fox's tracks. */
+function paintWinterFarm(ctx) {
+    const r = rng(33);
+    vgrad(ctx, 0, HORIZON, [[0, '#4a5f86'], [0.55, '#a7b4cc'], [1, '#f0d9c4']]);
+    glowDot(ctx, 1300, HORIZON - 60, 260, 'rgba(255, 210, 170, 0.5)');
+    // Far hills under snow, with pines.
+    [['#c9d3df', 90, 300], ['#e3e8ee', 45, 190]].forEach(([c, lift, wave], k) => {
+        ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, HORIZON + 2);
+        for (let x = 0; x <= PANO_W; x += 20) ctx.lineTo(x, HORIZON - lift - Math.sin(x / wave + k * 3) * lift * 0.4);
+        ctx.lineTo(PANO_W, HORIZON + 2); ctx.fill();
+    });
+    for (let i = 0; i < 70; i++) {
+        const x = r() * PANO_W, s = 0.5 + r() * 0.9, y = HORIZON - 30 - r() * 40;
+        ctx.fillStyle = '#2f4a3a';
+        ctx.beginPath(); ctx.moveTo(x, y - 70 * s); ctx.lineTo(x - 22 * s, y); ctx.lineTo(x + 22 * s, y); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.beginPath(); ctx.moveTo(x, y - 70 * s); ctx.lineTo(x - 9 * s, y - 42 * s); ctx.lineTo(x + 9 * s, y - 42 * s); ctx.fill();
+    }
+    // The barn.
+    const bx = 620, by = HORIZON - 4;
+    ctx.fillStyle = '#9c2f25'; ctx.fillRect(bx - 110, by - 120, 220, 120);
+    ctx.fillStyle = '#7a221b'; ctx.beginPath(); ctx.moveTo(bx - 125, by - 118); ctx.lineTo(bx, by - 200); ctx.lineTo(bx + 125, by - 118); ctx.fill();
+    ctx.fillStyle = '#f7f9fb'; ctx.beginPath(); ctx.moveTo(bx - 128, by - 116); ctx.lineTo(bx, by - 204); ctx.lineTo(bx + 128, by - 116); ctx.lineTo(bx + 110, by - 112); ctx.lineTo(bx, by - 188); ctx.lineTo(bx - 110, by - 112); ctx.fill();
+    ctx.strokeStyle = '#f2ece2'; ctx.lineWidth = 6; ctx.strokeRect(bx - 40, by - 90, 80, 90);
+    ctx.beginPath(); ctx.moveTo(bx - 40, by - 90); ctx.lineTo(bx + 40, by); ctx.moveTo(bx + 40, by - 90); ctx.lineTo(bx - 40, by); ctx.stroke();
+    ctx.fillStyle = '#ffd98a'; ctx.fillRect(bx - 14, by - 165, 28, 22);
+    // Snowfield and a fence.
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#eef2f6'], [1, '#c8d1dc']]);
+    ctx.strokeStyle = '#6b5440'; ctx.lineWidth = 5;
+    for (let x = 0; x < PANO_W; x += 70) { ctx.beginPath(); ctx.moveTo(x, HORIZON - 34); ctx.lineTo(x, HORIZON + 4); ctx.stroke(); }
+    for (const y of [HORIZON - 26, HORIZON - 12]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(PANO_W, y); ctx.stroke(); }
+}
+
 function paintTerrace(ctx) {
     const r = rng(89);
     vgrad(ctx, 0, HORIZON, [[0, '#4f9ed8'], [0.75, '#a9d4ef'], [1, '#e2f1f8']]);
@@ -1067,6 +1100,7 @@ const ENVIRONMENTS = {
     NineMensMorris: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 120, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },
     DotsAndBoxes: { pano: paintClassroom, floor: 'planks', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#e6ddc6', sun: '#fffaf0', hemi: '#f6f2ea', ground: '#9a8a68' },
+    FoxAndGeese: { pano: paintWinterFarm, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#dfe6ee', sun: '#fff2dc', hemi: '#e8eef6', ground: '#d8dde3' },
     Hnefatafl: { pano: paintLonghall, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 300, fog: '#1c1008', sun: '#ffc98f', hemi: '#ffd9b0', ground: '#1c1008', extras: 'fire' },
     Go: { pano: paintZenGarden, floor: 'rakedSand', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#e3ddd0', sun: '#fff6e8', hemi: '#f2f2ee', ground: '#a79f8a', extras: 'petals' },
     ChineseCheckers: { pano: paintLanternCourtyard, floor: 'flagstone', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#2a2a40', sun: '#ffe2c8', hemi: '#d8d6f0', ground: '#2a241f' },
