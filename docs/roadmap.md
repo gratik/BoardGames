@@ -104,7 +104,7 @@ From the list of ancient, race, mancala, hunting and abstract games. Already her
 | # | Game | Why this order |
 |---|------|----------------|
 | 1 | ~~**Rename Othello to Reversi**~~ ✅ done | "Othello" is a registered trademark; Reversi is the traditional name for the same game. Shown as Reversi; the help mentions the Othello edition, and the internal id stays `Othello` so saved progress survives. |
-| 2 | **Go 13×13 and 19×19** | A board-size choice on the existing Go (like Draughts' variants). Scoring and captures already work; the computer needs a time or depth cap on the bigger boards. |
+| 2 | ~~**Go 13×13 and 19×19**~~ ✅ done | A board-size choice on the existing Go (like Draughts' variants), 7.5 komi on the bigger boards. The computer shortlists moves near the stones and the star points, and its playouts no longer allocate, so a 19×19 move on Hard takes about a second. |
 | 3 | **Tablut** | A rules choice on Hnefatafl: the 9×9 Sámi game (Linnaeus' rules), king captured on four sides near the throne. Same pieces and movement. |
 | 4 | **Nard (Long Nardy)** | A rules choice on Backgammon: both players run the same direction, no hitting, a single checker blocks a point, start from one stack. Reuses the board, dice and bearing off. |
 | 5 | **Mancala rules: Oware, Congkak / Sungka** | Rules choices on Mancala. Oware: 4 seeds, no stores in play, capture 2s and 3s on the opponent's side, skip the origin pit, don't starve the opponent. Congkak / Sungka: 7 pits, relay sowing (pick up and keep going), simultaneous-start rule dropped. |

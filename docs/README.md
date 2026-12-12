@@ -49,7 +49,7 @@ dotnet test tests/BoardGames.Tests
 | Hex | `HexRules` | Placement | 11×11 rhombus |
 | Dots and Boxes | `DotsAndBoxesRules` | Placement (draw a line) | 11×11 grid = 5×5 boxes |
 | Hnefatafl | `HnefataflRules` | Movement (rook-like) | 11×11 |
-| Go | `GoRules` | Placement (plus a pass move) | 9×9 |
+| Go | `GoRules` | Placement (plus a pass move) | 9×9, 13×13 or 19×19 |
 | Chinese Checkers | `ChineseCheckersRules` | Movement (steps and hop chains), 2, 3, 4 or 6 players | 17×17 grid, 121-hole star |
 | Backgammon | `BackgammonRules` | Roll (encoded move), then one move per die | 6×6 (points, bars, trays, dice cells) |
 | Snakes and Ladders | `SnakesAndLaddersRules` | Roll only (encoded move), 2 to 6 players | 10×10 (squares 1–100; counts are bitmasks of the players on each square) |

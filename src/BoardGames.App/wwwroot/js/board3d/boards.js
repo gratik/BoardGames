@@ -421,6 +421,7 @@ function drawGoBoard(ctx, w, size) {
         const mid = (size - 1) / 2;
         const pts = [[edge, edge], [edge, size - 1 - edge], [size - 1 - edge, edge], [size - 1 - edge, size - 1 - edge]];
         if (Number.isInteger(mid)) pts.push([mid, mid]);
+        if (size >= 19) pts.push([edge, mid], [size - 1 - edge, mid], [mid, edge], [mid, size - 1 - edge]);
         ctx.fillStyle = 'rgba(40, 22, 8, 0.9)';
         for (const [x, y] of pts) {
             ctx.beginPath(); ctx.arc(a + x * cell, a + y * cell, cell * 0.09, 0, Math.PI * 2); ctx.fill();

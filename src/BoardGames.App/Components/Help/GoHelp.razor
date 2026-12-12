@@ -1,11 +1,11 @@
 @* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
 <section>
-    <h4>Go (9×9)</h4>
-    <p>The ancient game of surrounding territory. This small board plays quickly but keeps all of Go's depth.</p>
+    <h4>Go</h4>
+    <p>The ancient game of surrounding territory. Choose the board beside the game list: 9×9 plays quickly but keeps all of Go's depth, 13×13 is the step up, and 19×19 is the full-size board.</p>
 
     <h5>Basics</h5>
     <ul>
-        <li>X (black) plays first; O (white) gets 6.5 points of komi to make up for it, so there are no draws.</li>
+        <li>X (black) plays first; O (white) gets komi to make up for it: 6.5 points on 9×9, 7.5 on 13×13 and 19×19. The half point means there are no draws.</li>
         <li>Take turns placing one stone on any empty intersection. Stones never move.</li>
     </ul>
 
@@ -22,5 +22,11 @@
         <li>Press <strong>Pass</strong> when there's nothing useful left. Two passes in a row end the game.</li>
         <li>Score = your stones on the board + empty points surrounded only by your stones (area scoring).</li>
         <li>Capture any dead stones before passing: nothing is removed by agreement.</li>
+    </ul>
+
+    <h5>Against the computer</h5>
+    <ul>
+        <li>The computer is strongest on 9×9. On the bigger boards it only considers moves near the stones already played and the star points, so it answers quickly but plays a looser game.</li>
+        <li>Online games are played on 9×9.</li>
     </ul>
 </section>

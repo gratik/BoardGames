@@ -125,4 +125,107 @@ public class GoTests
         Assert.NotEqual(GameResult.InProgress, engine.Result);
         Assert.Equal(2, GoRules.Passes(engine.Board));
     }
+
+    // ── Bigger boards ───────────────────────────────────────────────
+
+    private static Board BoardOf(int size) => new(new BoardConfiguration(size, size));
+
+    [Theory]
+    [InlineData(13)]
+    [InlineData(19)]
+    public void BigBoards_CaptureInTheFarCorner_AndForbidSuicide(int size)
+    {
+        var rules = new GoRules();
+        var board = BoardOf(size);
+        int Q(int r, int c) => r * size + c;
+        int last = size - 1;
+        Play(rules, board, (Player.O, Q(last, last)), (Player.X, Q(last - 1, last)));
+        rules.ExecuteMove(board, -1, Q(last, last - 1), Player.X);
+        Assert.Equal(Player.None, board[Q(last, last)]);
+        Assert.DoesNotContain(Q(last, last), rules.GetValidDestinations(board, -1, Player.O));
+    }
+
+    [Fact]
+    public void BigBoards_UseSevenAndAHalfKomi()
+    {
+        Assert.Equal(6.5, GoRules.KomiFor(9));
+        Assert.Equal(7.5, GoRules.KomiFor(13));
+        Assert.Equal(7.5, GoRules.KomiFor(19));
+
+        // Black walls off 7 columns of 13 (91 points) against White's 6 (78): 13 ahead, so Black wins
+        // by 5.5; with the wall one column further White would win.
+        var rules = new GoRules();
+        var board = BoardOf(13);
+        for (int r = 0; r < 13; r++)
+        {
+            board.MakeMove(r * 13 + 6, Player.X, PieceType.Mark);
+            board.MakeMove(r * 13 + 7, Player.O, PieceType.Mark);
+        }
+        rules.ExecuteMove(board, GoRules.PassFrom, 0, Player.X);
+        rules.ExecuteMove(board, GoRules.PassFrom, 0, Player.O);
+        Assert.Equal(GameResult.XWins, rules.CheckResult(board));
+        var (black, white, _) = GoRules.Score(Enumerable.Range(0, 169).Select(i => board[i]).ToArray());
+        Assert.Equal((91, 78), (black, white));
+    }
+
+    [Fact]
+    public void Notation_On19x19_SkipsI_AndCountsRowsFromTheBottom()
+    {
+        var rules = new GoRules();
+        var before = BoardOf(19);
+        var after = before.Clone();
+        rules.ExecuteMove(after, -1, 18, Player.X);
+        Assert.Equal("T19", rules.Describe(before, after, -1, 18, Player.X));
+        Assert.Equal("A1", rules.Describe(before, before, -1, 18 * 19, Player.X));
+        Assert.Equal("K10", rules.Describe(before, before, -1, 9 * 19 + 9, Player.X));
+    }
+
+    [Theory]
+    [InlineData(13, Difficulty.Medium)]
+    [InlineData(19, Difficulty.Hard)]
+    public void Computer_OpensOnAStarPoint_OnBigBoards(int size, Difficulty difficulty)
+    {
+        var move = new GoRules(new Random(1)).ChooseAiMove(BoardOf(size), Player.X, difficulty)!.Value % 10000;
+        Assert.Contains(move, GoRules.StarPoints(size));
+    }
+
+    [Theory]
+    [InlineData(Difficulty.Easy)]
+    [InlineData(Difficulty.Medium)]
+    [InlineData(Difficulty.Hard)]
+    public void Computer_TakesACapture_On19x19(Difficulty difficulty)
+    {
+        var board = BoardOf(19);
+        int Q(int r, int c) => r * 19 + c;
+        var rules = new GoRules(new Random(2));
+        Play(rules, board, (Player.O, Q(9, 9)), (Player.X, Q(8, 9)), (Player.X, Q(10, 9)), (Player.X, Q(9, 8)),
+            (Player.O, Q(3, 3)), (Player.X, Q(15, 15)));
+        Assert.Equal(Q(9, 10), rules.ChooseAiMove(board, Player.X, difficulty)!.Value % 10000);
+    }
+
+    [Fact]
+    public void Computer_On19x19_AnswersQuickly_InTheMiddleGame()
+    {
+        var rules = new GoRules(new Random(4));
+        var board = BoardOf(19);
+        var random = new Random(5);
+        var player = Player.X;
+        for (int i = 0; i < 60; i++)
+        {
+            var legal = rules.GetValidDestinations(board, -1, player);
+            rules.ExecuteMove(board, -1, legal[random.Next(legal.Count)], player);
+            player = player == Player.X ? Player.O : Player.X;
+        }
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Assert.NotNull(rules.ChooseAiMove(board, player, Difficulty.Hard));
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5), $"Hard took {clock.Elapsed.TotalSeconds:0.0}s");
+    }
+
+    [Fact]
+    public void Catalog_OffersThreeBoardSizes()
+    {
+        var go = GameCatalog.Get(GameType.Go);
+        Assert.Equal(["9×9", "13×13", "19×19"], go.Variants!.Select(v => v.Name));
+        Assert.Equal([9, 13, 19], Enumerable.Range(0, 3).Select(go.BoardSizeFor));
+    }
 }

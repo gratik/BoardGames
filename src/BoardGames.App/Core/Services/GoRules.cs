@@ -7,7 +7,8 @@ using BoardGames.App.Core.Models;
 namespace BoardGames.App.Core.Services;
 
 /// <summary>
-/// Go on a 9×9 board. X plays black (first), O plays white and receives 6.5 komi.
+/// Go on a 9×9, 13×13 or 19×19 board (the board size picks the rules variant). X plays black (first);
+/// O plays white and receives komi: 6.5 on 9×9, 7.5 on the bigger boards.
 /// <list type="bullet">
 ///   <item>A stone or group with no empty neighbours (liberties) is captured.</item>
 ///   <item>Suicide is illegal unless the move captures. Simple ko: a single-stone capture that could be
@@ -23,8 +24,13 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
 {
     public GameType Type => GameType.Go;
 
+    /// <summary>The default (and online) board.</summary>
     public const int Size = 9;
+    /// <summary>The boards on offer, in the order of the rules choice.</summary>
+    public static IReadOnlyList<int> Sizes { get; } = [9, 13, 19];
     public const double Komi = 6.5;
+    /// <summary>White's compensation for moving second on a board of <paramref name="size"/>.</summary>
+    public static double KomiFor(int size) => size == Size ? Komi : 7.5;
     /// <summary>Encoded "from" of a pass; clear of Code Breaker codes (1000+) and Battleship fleets (100000–199999).</summary>
     public const int PassFrom = 200_000;
     private const int KoFlag = 1, PassUnit = 100;
@@ -36,7 +42,8 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
     public GoRules(Random random) => _random = random;
 
     private static Player Opponent(Player p) => p == Player.X ? Player.O : Player.X;
-    private static bool IsValidBoard(Board board) => board.Size == Size && board.Depth == 1;
+    private static bool IsValidBoard(Board board) => Sizes.Contains(board.Size) && board.Depth == 1;
+    private static int SizeOf(Player[] s) => (int)Math.Round(Math.Sqrt(s.Length));
 
     public void InitializeBoard(Board board) { }
 
@@ -60,16 +67,27 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
 
     // ── Groups and liberties on a plain array ───────────────────────
 
-    private static readonly int[][] Neighbours = Enumerable.Range(0, Size * Size).Select(i =>
+    private static int[][] BuildNeighbours(int size) => Enumerable.Range(0, size * size).Select(i =>
     {
-        int r = i / Size, c = i % Size;
+        int r = i / size, c = i % size;
         var list = new List<int>(4);
-        if (r > 0) list.Add(i - Size);
-        if (r < Size - 1) list.Add(i + Size);
+        if (r > 0) list.Add(i - size);
+        if (r < size - 1) list.Add(i + size);
         if (c > 0) list.Add(i - 1);
-        if (c < Size - 1) list.Add(i + 1);
+        if (c < size - 1) list.Add(i + 1);
         return list.ToArray();
     }).ToArray();
+
+    private static readonly int[][] Neighbours9 = BuildNeighbours(9), Neighbours13 = BuildNeighbours(13), Neighbours19 = BuildNeighbours(19);
+
+    /// <summary>The neighbour table for the board <paramref name="s"/> is played on.</summary>
+    private static int[][] Nb(Player[] s) => s.Length switch
+    {
+        81 => Neighbours9,
+        169 => Neighbours13,
+        361 => Neighbours19,
+        _ => throw new ArgumentException($"No Go board has {s.Length} points."),
+    };
 
     /// <summary>The group containing <paramref name="start"/> and whether it has any liberty.</summary>
     private static (List<int> Stones, bool HasLiberty) Group(Player[] s, int start)
@@ -81,7 +99,7 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
         bool liberty = false;
         for (int k = 0; k < stones.Count; k++)
         {
-            foreach (var n in Neighbours[stones[k]])
+            foreach (var n in Nb(s)[stones[k]])
             {
                 if (s[n] == Player.None) liberty = true;
                 else if (s[n] == colour && !seen[n]) { seen[n] = true; stones.Add(n); }
@@ -100,7 +118,7 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
         s[at] = p;
         var captured = new List<int>();
         var them = Opponent(p);
-        foreach (var n in Neighbours[at])
+        foreach (var n in Nb(s)[at])
         {
             if (s[n] != them) continue;
             var (stones, liberty) = Group(s, n);
@@ -121,7 +139,7 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
         if (captured.Count != 1) return -1;
         var (stones, _) = Group(s, at);
         if (stones.Count != 1) return -1;
-        int libs = Neighbours[at].Count(n => s[n] == Player.None);
+        int libs = Nb(s)[at].Count(n => s[n] == Player.None);
         return libs == 1 ? captured[0] : -1;
     }
 
@@ -143,7 +161,7 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
             bool touchesBlack = false, touchesWhite = false;
             for (int k = 0; k < region.Count; k++)
             {
-                foreach (var n in Neighbours[region[k]])
+                foreach (var n in Nb(s)[region[k]])
                 {
                     if (s[n] == Player.X) touchesBlack = true;
                     else if (s[n] == Player.O) touchesWhite = true;
@@ -166,7 +184,7 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
     {
         if (!IsValidBoard(board) || Passes(board) < 2) return GameResult.InProgress;
         var (black, white, _) = Score(Snapshot(board));
-        return black > white + Komi ? GameResult.XWins : GameResult.OWins;
+        return black > white + KomiFor(board.Size) ? GameResult.XWins : GameResult.OWins;
     }
 
     public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) =>
@@ -211,14 +229,19 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
     public int HeuristicEvaluate(Board board, Player maximizer)
     {
         var (black, white, _) = Score(Snapshot(board));
-        double diff = black - white - Komi;
+        double diff = black - white - KomiFor(board.Size);
         return (int)Math.Round(maximizer == Player.X ? diff : -diff);
     }
 
     // ── Computer play: Monte-Carlo playouts ─────────────────────────
 
     /// <summary>An empty point surrounded by one colour on every side: filling it is almost always bad.</summary>
-    private static bool IsOwnEye(Player[] s, int i, Player p) => Neighbours[i].All(n => s[n] == p);
+    private static bool IsOwnEye(Player[] s, int i, Player p)
+    {
+        foreach (var n in Nb(s)[i])
+            if (s[n] != p) return false;
+        return true;
+    }
 
     public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
     {
@@ -230,12 +253,17 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
 
         // Pass when nothing sensible is left, or when the opponent passed and we're ahead.
         var (black, white, _) = Score(s);
-        double lead = (black - white - Komi) * (player == Player.X ? 1 : -1);
+        double lead = (black - white - KomiFor(board.Size)) * (player == Player.X ? 1 : -1);
         if (candidates.Count == 0 || (Passes(board) == 1 && lead > 0)) return pass;
 
+        bool big = board.Size > Size;
+        if (big) candidates = Shortlist(s, candidates, player, ko, difficulty == Difficulty.Hard ? 30 : 20);
         if (difficulty == Difficulty.Easy) return EasyMove(s, candidates, player);
 
-        int playoutsPerMove = difficulty == Difficulty.Medium ? 12 : 40;
+        // Playouts on a big board are longer and noisier, so fewer candidates each get a fair sample.
+        int playoutsPerMove = difficulty == Difficulty.Medium ? (big ? 10 : 12) : (big ? 24 : 40);
+        // Random playouts say little about one stone on a big board, so trust the tactics more there.
+        double tacticsWeight = big ? 2 : 1;
         int best = candidates[0];
         double bestRate = -1;
         foreach (var move in candidates)
@@ -248,7 +276,7 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
                 if (captured is null) break;
                 if (Playout(sim, Opponent(player), NewKo(sim, move, captured)) == player) wins++;
             }
-            double rate = wins / (double)playoutsPerMove + Tactics(s, move, player, ko) + _random.NextDouble() * 0.001;
+            double rate = wins / (double)playoutsPerMove + tacticsWeight * Tactics(s, move, player, ko) + _random.NextDouble() * 0.001;
             if (rate > bestRate) { bestRate = rate; best = move; }
         }
         // Hopeless and the opponent already passed: give up the fight gracefully.
@@ -256,8 +284,50 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
         return best;
     }
 
+    /// <summary>
+    /// On the bigger boards, only moves worth a playout: near the stones already played, or on the
+    /// star points (where the openings go). The best <paramref name="max"/> by tactics are kept, with
+    /// moves on the first two lines last.
+    /// </summary>
+    private List<int> Shortlist(Player[] s, List<int> candidates, Player p, int ko, int max)
+    {
+        int size = SizeOf(s);
+        var stars = StarPoints(size);
+        bool Near(int i)
+        {
+            int r = i / size, c = i % size;
+            for (int dr = -2; dr <= 2; dr++)
+                for (int dc = -2; dc <= 2; dc++)
+                {
+                    int rr = r + dr, cc = c + dc;
+                    if (rr >= 0 && rr < size && cc >= 0 && cc < size && s[rr * size + cc] != Player.None) return true;
+                }
+            return false;
+        }
+        int Line(int i) => Math.Min(Math.Min(i / size, size - 1 - i / size), Math.Min(i % size, size - 1 - i % size));
+        var pool = candidates.Where(i => stars.Contains(i) || Near(i)).ToList();
+        if (pool.Count == 0) pool = candidates;
+        return pool
+            .OrderByDescending(i => Tactics(s, i, p, ko) + (Line(i) < 2 ? -0.2 : 0) + (stars.Contains(i) ? 0.05 : 0) + _random.NextDouble() * 0.1)
+            .Take(max)
+            .ToList();
+    }
+
+    /// <summary>The marked points: corners on the 3rd line (4th on 13×13 and up), the centre, and on 19×19 the side middles.</summary>
+    public static IReadOnlySet<int> StarPoints(int size)
+    {
+        int edge = size >= 13 ? 3 : 2, far = size - 1 - edge, mid = (size - 1) / 2;
+        var points = new HashSet<int> { edge * size + edge, edge * size + far, far * size + edge, far * size + far, mid * size + mid };
+        if (size >= 19)
+        {
+            points.Add(edge * size + mid); points.Add(far * size + mid);
+            points.Add(mid * size + edge); points.Add(mid * size + far);
+        }
+        return points;
+    }
+
     private static int Liberties(Player[] s, List<int> stones) =>
-        stones.SelectMany(st => Neighbours[st]).Where(n => s[n] == Player.None).Distinct().Count();
+        stones.SelectMany(st => Nb(s)[st]).Where(n => s[n] == Player.None).Distinct().Count();
 
     /// <summary>
     /// Tactical priors added to a move's playout win rate, so short playout budgets still see the
@@ -266,7 +336,7 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
     private static double Tactics(Player[] s, int move, Player p, int ko)
     {
         double bonus = 0;
-        var before = Neighbours[move].Where(n => s[n] == p).Select(n => Group(s, n).Stones).ToList();
+        var before = Nb(s)[move].Where(n => s[n] == p).Select(n => Group(s, n).Stones).ToList();
         bool rescuing = before.Any(g => Liberties(s, g) == 1);
         var after = (Player[])s.Clone();
         var captured = Play(after, move, p, ko);
@@ -286,7 +356,7 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
             var trial = (Player[])s.Clone();
             if (Play(trial, c, p, -1) is { Count: > 0 }) return c;
         }
-        var near = candidates.Where(c => Neighbours[c].Any(n => s[n] != Player.None)).ToList();
+        var near = candidates.Where(c => Nb(s)[c].Any(n => s[n] != Player.None)).ToList();
         var pool = near.Count > 0 && _random.Next(3) > 0 ? near : candidates;
         return pool[_random.Next(pool.Count)];
     }
@@ -294,18 +364,20 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
     /// <summary>Random game to the end (no eye filling), then area-scores it.</summary>
     private Player Playout(Player[] s, Player toMove, int ko)
     {
-        int passes = 0;
-        for (int turn = 0; turn < 200 && passes < 2; turn++)
+        var nb = Nb(s);
+        var scratch = new Scratch(s.Length);
+        int passes = 0, maxTurns = Math.Max(200, s.Length * 5 / 2);
+        for (int turn = 0; turn < maxTurns && passes < 2; turn++)
         {
             int start = _random.Next(s.Length);
             int played = -1;
             for (int k = 0; k < s.Length; k++)
             {
-                int i = (start + k) % s.Length;
+                int i = start + k < s.Length ? start + k : start + k - s.Length;
                 if (s[i] != Player.None || i == ko || IsOwnEye(s, i, toMove)) continue;
-                var captured = Play(s, i, toMove, ko);
-                if (captured is null) continue;
-                ko = NewKo(s, i, captured);
+                int newKo = FastPlay(s, nb, scratch, i, toMove);
+                if (newKo == Illegal) continue;
+                ko = newKo;
                 played = i;
                 break;
             }
@@ -314,14 +386,88 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
             toMove = Opponent(toMove);
         }
         var (black, white, _) = Score(s);
-        return black > white + Komi ? Player.X : Player.O;
+        return black > white + KomiFor(SizeOf(s)) ? Player.X : Player.O;
+    }
+
+    // ── Allocation-free play for playouts ───────────────────────────
+
+    private const int Illegal = -2;
+
+    /// <summary>Reusable flood-fill buffers for one playout: a visit stamp per point and a stack.</summary>
+    private sealed class Scratch(int points)
+    {
+        public readonly int[] Mark = new int[points];
+        public readonly int[] Stack = new int[points];
+        public int Stamp;
+    }
+
+    /// <summary>Whether the group at <paramref name="start"/> has a liberty; stops at the first one found.</summary>
+    private static bool HasLiberty(Player[] s, int[][] nb, Scratch w, int start)
+    {
+        var colour = s[start];
+        int stamp = ++w.Stamp, top = 0;
+        w.Mark[start] = stamp;
+        w.Stack[top++] = start;
+        while (top > 0)
+        {
+            foreach (var n in nb[w.Stack[--top]])
+            {
+                if (s[n] == Player.None) return true;
+                if (s[n] == colour && w.Mark[n] != stamp) { w.Mark[n] = stamp; w.Stack[top++] = n; }
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Lifts the group at <paramref name="start"/>; returns how many stones it held.</summary>
+    private static int Remove(Player[] s, int[][] nb, Scratch w, int start)
+    {
+        var colour = s[start];
+        int top = 0, count = 0;
+        s[start] = Player.None;
+        w.Stack[top++] = start;
+        while (top > 0)
+        {
+            count++;
+            foreach (var n in nb[w.Stack[--top]])
+                if (s[n] == colour) { s[n] = Player.None; w.Stack[top++] = n; }
+        }
+        return count;
+    }
+
+    /// <summary>
+    /// <see cref="Play"/> without allocating: plays at an empty, non-ko point and returns the new ko
+    /// point (-1 for none), or <see cref="Illegal"/> (suicide, board left unchanged).
+    /// </summary>
+    private static int FastPlay(Player[] s, int[][] nb, Scratch w, int at, Player p)
+    {
+        s[at] = p;
+        var them = Opponent(p);
+        int captured = 0, lastCaptured = -1;
+        foreach (var n in nb[at])
+        {
+            if (s[n] != them || HasLiberty(s, nb, w, n)) continue;
+            captured += Remove(s, nb, w, n);
+            lastCaptured = n;
+        }
+        if (captured == 0)
+        {
+            if (HasLiberty(s, nb, w, at)) return -1;
+            s[at] = Player.None;
+            return Illegal;
+        }
+        if (captured != 1) return -1;
+        // Ko: one stone taken by a lone stone that now has a single liberty (the point just emptied).
+        foreach (var n in nb[at])
+            if (s[n] == p || (s[n] == Player.None && n != lastCaptured)) return -1;
+        return lastCaptured;
     }
 
     public string? DescribePhase(Board board, Player toMove)
     {
         if (!IsValidBoard(board) || toMove == Player.None) return null;
         var (black, white, _) = Score(Snapshot(board));
-        string count = $"Area count now: X {black} · O {white} + {Komi} komi.";
+        string count = $"Area count now: X {black} · O {white} + {KomiFor(board.Size)} komi.";
         return Passes(board) == 1
             ? $"Your opponent passed. Pass too to end the game and count, or keep playing. {count}"
             : $"{count} Pass when there's nothing useful left to play; two passes in a row end the game.";
@@ -329,13 +475,14 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
 
     // ── Notation ────────────────────────────────────────────────────
 
-    /// <summary>Go coordinates: columns A–J skipping I, rows 1–9 from the bottom; "D5 (×2)" for captures.</summary>
+    /// <summary>Go coordinates: columns from A skipping I, rows from 1 at the bottom; "D5 (×2)" for captures.</summary>
     public string? Describe(Board before, Board after, int from, int to, Player mover)
     {
         if (from == PassFrom) return "Pass";
         if (from != -1) return null;
-        const string columns = "ABCDEFGHJ";
-        var point = $"{columns[to % Size]}{Size - to / Size}";
+        const string columns = "ABCDEFGHJKLMNOPQRST";
+        int size = before.Size;
+        var point = $"{columns[to % size]}{size - to / size}";
         var them = mover == Player.X ? Player.O : Player.X;
         int captured = before.Cells.Count(c => c == them) - after.Cells.Count(c => c == them);
         return captured > 0 ? $"{point} (×{captured})" : point;
