@@ -196,6 +196,8 @@ public static class CellDescription
                 return UrCell(index, owner, count);
             case GameType.Senet when size == SenetRules.BoardDimension:
                 return SenetCell(index, owner, count);
+            case GameType.Goose when size == GooseRules.BoardDimension:
+                return GooseCell(index, owner, count);
             case GameType.Mancala when size is MancalaRules.BoardDimension or 5:
             {
                 int pits = MancalaRules.PitsFor(size), ring = MancalaRules.RingFor(size);
@@ -225,6 +227,40 @@ public static class CellDescription
             default:
                 return null;
         }
+    }
+
+    /// <summary>The Game of Goose's squares by number and picture ("Square 19, the inn, X and player 3"), and the turn row.</summary>
+    private static string GooseCell(int index, Player owner, int count)
+    {
+        static string Name(Player p) => p switch { Player.X => "X", Player.O => "O", _ => $"player {(int)p}" };
+        if (index == GooseRules.DiceCell)
+            return owner == Player.None ? "Dice, not rolled yet" : $"Dice, {Name(owner)} rolled {count / 10} and {count % 10}";
+        if (index == GooseRules.RollerCell) return owner == Player.None ? "Nobody to roll" : $"{Name(owner)} rolls next";
+        if (index > GooseRules.RollerCell && index <= GooseRules.RollerCell + 6)
+        {
+            var p = (Player)(index - GooseRules.RollerCell);
+            return owner == Player.None ? "Not in play"
+                : count == 0 ? $"{Name(p)}: free to roll"
+                : count == GooseRules.Waiting ? $"{Name(p)}: waiting to be freed"
+                : $"{Name(p)}: misses {(count == 1 ? "a turn" : $"{count} turns")}";
+        }
+        int square = GooseRules.SquareAt(index);
+        if (square < 0) return "Not in play";
+        string what = square switch
+        {
+            0 => "Start",
+            GooseRules.LastSquare => "Square 63, the garden of the goose (finish)",
+            GooseRules.Bridge => "Square 6, the bridge to 12",
+            GooseRules.Inn => "Square 19, the inn",
+            GooseRules.Well => "Square 31, the well",
+            GooseRules.Maze => "Square 42, the maze, back to 30",
+            GooseRules.Prison => "Square 52, the prison",
+            GooseRules.Death => "Square 58, death, back to the start",
+            _ when GooseRules.Geese.Contains(square) => $"Square {square}, goose",
+            _ => $"Square {square}",
+        };
+        var on = Enumerable.Range(1, 6).Where(k => (count & (1 << (k - 1))) != 0).Select(k => Name((Player)k)).ToList();
+        return $"{what}, {(on.Count == 0 ? "empty" : string.Join(" and ", on))}";
     }
 
     /// <summary>Senet's squares by number and house ("Square 26, House of Beauty, X"), the borne-off piles and the sticks.</summary>

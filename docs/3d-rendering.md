@@ -97,6 +97,7 @@ Each game has a themed background behind the board, drawn once per game switch b
 | Knockabout | Seaside pier at sunset: a big wheel, a neon games arcade and strings of bulbs, on boardwalk planks |
 | Rainbow Trail | Cottage garden after the rain: a rainbow over soft hills, a hot-air balloon, a picket fence and flower beds, on grass; falling petals |
 | Pachisi | Red sandstone palace courtyard with arches, domes, lanterns and bunting; falling petals |
+| Game of Goose | A flat Dutch polder under a big sky: a windmill, a canal and a V of geese |
 | Senet | Afternoon on the Nile: pyramids across the river, papyrus and a painted temple colonnade |
 | Royal Game of Ur | Evening on the Euphrates plain: a stepped ziggurat, date palms and a mud-brick wall; mud-brick floor |
 | Ludo | Family den: striped wallpaper, bookshelf, curtained window and a standard lamp, on a patterned rug |
@@ -147,6 +148,12 @@ Pieces are turned wooden beehives with two rings and a gold bead (`beehive`). A 
 The board (`buildSenet`) is an ebony box with a drawer at one end and 30 ivory squares; the houses (15 and 26–30) carry painted signs (`drawSenetSquare`): an ankh, the nefer sign, water zigzags and three, two and one strokes. `SENET` in `boards.js` mirrors `SenetRules`' geometry. Borne-off pieces stand on the table past the right-hand end, and the throwing sticks land past the left-hand end.
 
 X plays tall cones and O spools (`senetPieces`), as on the boards from Egyptian tombs. The sticks are flat, white on one side and dark and rounded on the other (`senetSticks`). `syncSenet` hops the moving piece square by square, flies a swapped opponent back to where the mover started, and splashes a piece from the House of Water back to its landing square.
+
+## Game of Goose
+
+The board (`buildGoose`) is one painted canvas on a wooden slab: 64 squares (the start and 1–63) spiralling inwards round an 8×8 board, with geese, a bridge, an inn, a well, a maze, a prison, a skull and a golden goose on 63 (`drawGooseBoard`, `drawGoosePicture`). `GOOSE` in `boards.js` mirrors `GooseRules`' spiral and `Journey`. Tokens are the Snakes and Ladders race pawns (several share a square), and the two dice land on the table to the right.
+
+`syncGoose` walks the token square by square, honks and flies it on again from each goose, counts back from 63 on an overshoot, and jumps it over the bridge, back from the maze or home from death.
 
 ## Royal Game of Ur
 
@@ -218,7 +225,7 @@ In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer 
 ### Background music
 
 `wwwroot/js/music.js` (`window.bgMusic`) plays music for each game. Each game has a playlist:
-- **Composed music:** written live in WebAudio in a style that suits the game (`STYLES`, chosen by `STYLE_FOR`): a baroque harpsichord prelude for Chess, a waltz for Draughts, 70s funk for Take the Brain, a sea shanty for Battleship, koto in a pentatonic scale for Go and Gomoku (a slow teahouse tune for Xiangqi, a 12-beat zither piece over a frame drum for Janggi), a Viking horn and frame drum for Hnefatafl, oud and darbuka for Backgammon, a fairground waltz for Snakes and Ladders, a music box over marimba for Rainbow Trail, boardwalk surf rock for Knockabout, skiffle for Ludo, a raga in the evening scale over a drone for Pachisi, a plucked lyre over a drone and frame drum for the Royal Game of Ur, a harp with clappers for Senet, chip-tune for Tic-Tac-Toe, and so on. Each style has a tempo, key, scale, chord progression, instruments, and bass, chord, melody and drum patterns. A seeded generator writes a 4-bar melody over the chords, plays it twice, then writes a new one, so the music changes but keeps each game's own character.
+- **Composed music:** written live in WebAudio in a style that suits the game (`STYLES`, chosen by `STYLE_FOR`): a baroque harpsichord prelude for Chess, a waltz for Draughts, 70s funk for Take the Brain, a sea shanty for Battleship, koto in a pentatonic scale for Go and Gomoku (a slow teahouse tune for Xiangqi, a 12-beat zither piece over a frame drum for Janggi), a Viking horn and frame drum for Hnefatafl, oud and darbuka for Backgammon, a fairground waltz for Snakes and Ladders, a music box over marimba for Rainbow Trail, boardwalk surf rock for Knockabout, skiffle for Ludo, a raga in the evening scale over a drone for Pachisi, a plucked lyre over a drone and frame drum for the Royal Game of Ur, a harp with clappers for Senet, a whistle jig for the Game of Goose, chip-tune for Tic-Tac-Toe, and so on. Each style has a tempo, key, scale, chord progression, instruments, and bass, chord, melody and drum patterns. A seeded generator writes a 4-bar melody over the chords, plays it twice, then writes a new one, so the music changes but keeps each game's own character.
 - **Recorded tracks:** free-licensed recordings listed in `TRACKS` play first where a game has one: Bach for Chess, Chopin for Draughts, Satie for Othello, Joplin for Connect Four and a sea shanty for Battleship. The files are in `wwwroot/audio` and credited in `wwwroot/audio/CREDITS.md`. Only CC0, public domain or CC-BY (with credit) are allowed. They stream through an `<audio>` element into the same gain chain; if a browser can't play one, the playlist moves on to the composed music.
 
 The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the board goes away. Music fades in and out, starts after the first click or key (browser autoplay rules), and pauses while the tab is hidden. `duck()` lowers it while a win or loss tune plays. It has its own switch and volume (`bg_music`, `bg_music_volume`; on by default at 0.6) and also follows Mute.
@@ -233,7 +240,7 @@ The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the
 | `fireside` | Draughts, Nine Men's Morris, Hnefatafl | Low fire rumble, random crackles |
 | `study` | Chess, Dots and Boxes | Room tone and a ticking clock |
 | `wind` | Breakthrough, Hex, Janggi, Senet | Gusting wind |
-| `garden` | Go, Gomoku, Xiangqi, Snakes and Ladders, Pachisi, Rainbow Trail | Breeze, wind chimes, water drips |
+| `garden` | Go, Gomoku, Xiangqi, Snakes and Ladders, Game of Goose, Pachisi, Rainbow Trail | Breeze, wind chimes, water drips |
 | `savanna`, `night` | Mancala, Royal Game of Ur, Chinese Checkers | Wind and insects; night crickets |
 | `synth` | Tic-Tac-Toe, Take the Brain | Detuned pad with sparse notes |
 | `hq` | Code Breaker | Mains hum, terminal blips |

@@ -16,6 +16,7 @@ public static class BoardShape
         GameType.Xiangqi or GameType.Janggi when size == PalaceChess.GridSize => PalaceChess.Cols, // 9 points by 10
         GameType.Ur when size == UrRules.BoardDimension => UrRules.Columns, // the board runs down 3 columns of 8
         GameType.Senet when size == SenetRules.BoardDimension => SenetRules.Columns, // 3 rows of 10, plus the borne-off piles
+        GameType.Goose when size == GooseRules.BoardDimension => GooseRules.Columns, // the 8×8 spiral, and a row that keeps the turn
         _ => size,
     };
 }

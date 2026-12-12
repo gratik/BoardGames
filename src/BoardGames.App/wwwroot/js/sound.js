@@ -196,6 +196,16 @@ window.tttSound = (function () {
             land: clack(2000), capture: () => { clack(1800, 0.5)(); noise(0.1, { freq: 600, q: 1, gain: 0.2, delay: 0.05 }); },
             dice: () => { rattle(6, 2500)(); noise(0.05, { freq: 1500, q: 2, gain: 0.35, delay: 0.32 }); noise(0.05, { freq: 1700, q: 2, gain: 0.3, delay: 0.38 }); },
         },
+        Goose: {
+            voice: 'whistle', tune: 'major', root: 67, beat: 0.11,
+            land: () => { noise(0.04, { freq: 2000, q: 4, gain: 0.38 }); tone(480, 0.05, { type: 'triangle', gain: 0.08 }); },
+            // A goose flies you on: two honks.
+            honk: () => { for (const at of [0, 0.16]) tone(330, 0.13, { type: 'sawtooth', gain: 0.07, delay: at, lowpass: 1400, toFreq: 270 }); },
+            // The bridge: a little rising run. Death: a long falling slide.
+            promote: () => { [0, 4, 7, 12].forEach((s, k) => VOICES.whistle(67 + s, 0.09, k * 0.07)); },
+            capture: () => { tone(900, 0.9, { type: 'sine', gain: 0.11, toFreq: 160 }); },
+            dice: () => { rattle(5, 2300)(); noise(0.05, { freq: 1500, q: 2, gain: 0.3, delay: 0.3 }); },
+        },
         Senet: {
             voice: 'lute', tune: 'phrygian', root: 64, beat: 0.14,
             // A wooden cone or spool set down on an ivory square.

@@ -35,6 +35,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Knockabout': return buildKnockabout(B, scene, mats, state);
         case 'Ur': return buildUr(B, scene, mats, state);
         case 'Senet': return buildSenet(B, scene, mats, state);
+        case 'Goose': return buildGoose(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -1966,4 +1967,147 @@ function buildSenet(B, scene, mats, state) {
     cells.set(SENET.sticks, { pos: new B.Vector3(sx, tableY, 0), pick });
 
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.86 }, markerLift: 0.012 };
+}
+
+
+// ── Game of Goose: a painted spiral of 63 squares ────────────────────
+
+/**
+ * The same geometry as GooseRules: squares 0 (start) to 63 spiral inwards round an 8×8 board from
+ * the bottom-left corner, in a 9-wide grid (cell = row × 9 + column); the 9th row keeps the turn.
+ */
+export const GOOSE = (() => {
+    const N = 9, spiral = [];
+    let top = 0, bottom = 7, left = 0, right = 7;
+    while (top <= bottom && left <= right) {
+        for (let c = left; c <= right; c++) spiral.push(bottom * N + c);
+        bottom--;
+        for (let r = bottom; r >= top; r--) spiral.push(r * N + right);
+        right--;
+        if (top <= bottom) { for (let c = right; c >= left; c--) spiral.push(top * N + c); top++; }
+        if (left <= right) { for (let r = top; r <= bottom; r++) spiral.push(r * N + left); left++; }
+    }
+    const geese = new Set([5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59]);
+    const jumps = { 6: [12, 'bridge'], 42: [30, 'maze'], 58: [0, 'death'] };
+    /** The squares a throw passes through, stage by stage, as GooseRules.Journey does. */
+    const journey = (start, d1, d2) => {
+        const total = d1 + d2;
+        if (start === 0 && total === 9) return [{ to: Math.max(d1, d2) === 6 ? 26 : 53, jump: true }];
+        const stages = [];
+        let at = start, dir = 1;
+        for (let guard = 0; guard < 20; guard++) {
+            const walk = [];
+            for (let k = 0; k < total; k++) { if (at === 63) dir = -1; at += dir; walk.push(at); }
+            stages.push({ walk, to: at });
+            if (geese.has(at)) continue;
+            if (jumps[at]) { stages.push({ to: jumps[at][0], jump: jumps[at][1] }); at = jumps[at][0]; }
+            break;
+        }
+        return stages;
+    };
+    const cellOf = s => spiral[Math.max(0, Math.min(63, s))];
+    const squareAt = i => spiral.indexOf(i);
+    const xz = i => ({ x: (i % N) - 3.5, z: 3.5 - Math.floor(i / N) });
+    return { N, spiral, geese, journey, cellOf, squareAt, xz, dice: 72 };
+})();
+
+function drawGoose(ctx, x, y, s, gold = false) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.fillStyle = gold ? '#f2c230' : '#ffffff'; ctx.strokeStyle = '#3b3b3b'; ctx.lineWidth = 0.05;
+    ctx.beginPath(); ctx.ellipse(0, 0.18, 0.42, 0.24, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();      // body
+    ctx.beginPath(); ctx.moveTo(0.22, 0.05); ctx.quadraticCurveTo(0.42, -0.2, 0.3, -0.42);
+    ctx.lineTo(0.18, -0.38); ctx.quadraticCurveTo(0.26, -0.18, 0.1, 0.02); ctx.closePath(); ctx.fill(); ctx.stroke(); // neck
+    ctx.beginPath(); ctx.arc(0.27, -0.45, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();                     // head
+    ctx.fillStyle = '#f08a24'; ctx.beginPath(); ctx.moveTo(0.35, -0.48); ctx.lineTo(0.52, -0.42); ctx.lineTo(0.35, -0.4); ctx.fill(); // beak
+    ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(0.29, -0.48, 0.022, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.moveTo(-0.25, 0.12); ctx.quadraticCurveTo(0, 0.05, 0.15, 0.2); ctx.stroke(); // wing
+    ctx.restore();
+}
+
+function drawGoosePicture(ctx, square, cx, cy, c) {
+    const s = c * 0.36;
+    ctx.save(); ctx.translate(cx, cy + c * 0.08);
+    ctx.lineWidth = c * 0.035; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    switch (square) {
+        case 6: // bridge
+            ctx.strokeStyle = '#7a5a3a'; ctx.beginPath(); ctx.arc(0, s * 0.4, s * 0.8, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+            ctx.strokeStyle = '#3d7fbf'; ctx.beginPath(); ctx.moveTo(-s, s * 0.55); ctx.quadraticCurveTo(-s / 2, s * 0.4, 0, s * 0.55); ctx.quadraticCurveTo(s / 2, s * 0.7, s, s * 0.55); ctx.stroke();
+            break;
+        case 19: // inn: a house with a sign
+            ctx.fillStyle = '#c0583a'; ctx.beginPath(); ctx.moveTo(-s * 0.7, -s * 0.05); ctx.lineTo(0, -s * 0.7); ctx.lineTo(s * 0.7, -s * 0.05); ctx.fill();
+            ctx.fillStyle = '#f3e1b8'; ctx.fillRect(-s * 0.55, -s * 0.05, s * 1.1, s * 0.7);
+            ctx.fillStyle = '#6b4423'; ctx.fillRect(-s * 0.15, s * 0.25, s * 0.3, s * 0.4);
+            break;
+        case 31: // well
+            ctx.fillStyle = '#9aa0a6'; ctx.fillRect(-s * 0.5, s * 0.05, s, s * 0.55);
+            ctx.strokeStyle = '#6b4423'; ctx.beginPath(); ctx.moveTo(-s * 0.45, s * 0.05); ctx.lineTo(-s * 0.45, -s * 0.55); ctx.moveTo(s * 0.45, s * 0.05); ctx.lineTo(s * 0.45, -s * 0.55); ctx.stroke();
+            ctx.fillStyle = '#a0522d'; ctx.beginPath(); ctx.moveTo(-s * 0.65, -s * 0.5); ctx.lineTo(0, -s * 0.85); ctx.lineTo(s * 0.65, -s * 0.5); ctx.fill();
+            break;
+        case 42: // maze
+            ctx.strokeStyle = '#2f6b3a';
+            for (let k = 1; k <= 3; k++) ctx.strokeRect(-s * k / 3, -s * k / 3, s * 2 * k / 3, s * 2 * k / 3);
+            break;
+        case 52: // prison bars
+            ctx.fillStyle = '#7d7f86'; ctx.fillRect(-s * 0.7, -s * 0.6, s * 1.4, s * 1.2);
+            ctx.strokeStyle = '#2b2d33';
+            for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(k * s * 0.28, -s * 0.6); ctx.lineTo(k * s * 0.28, s * 0.6); ctx.stroke(); }
+            break;
+        case 58: // death: a skull
+            ctx.fillStyle = '#f5f1e6'; ctx.strokeStyle = '#333';
+            ctx.beginPath(); ctx.arc(0, -s * 0.1, s * 0.55, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillRect(-s * 0.3, s * 0.3, s * 0.6, s * 0.3);
+            ctx.fillStyle = '#333';
+            for (const x of [-0.22, 0.22]) { ctx.beginPath(); ctx.arc(x * s, -s * 0.12, s * 0.14, 0, Math.PI * 2); ctx.fill(); }
+            break;
+        case 63: drawGoose(ctx, -s * 0.15, 0, s * 1.6, true); break;
+        default: if (GOOSE.geese.has(square)) drawGoose(ctx, -s * 0.1, 0, s * 1.3);
+    }
+    ctx.restore();
+}
+
+function drawGooseBoard(ctx, w) {
+    const c = w / 8;
+    ctx.fillStyle = '#e9dcb8'; ctx.fillRect(0, 0, w, w);
+    const fills = ['#cfe3a8', '#f3e3b0', '#b9d8e8', '#f2c9a8'];
+    GOOSE.spiral.forEach((cell, sq) => {
+        const row = Math.floor(cell / GOOSE.N), col = cell % GOOSE.N, x = col * c, y = row * c;
+        const special = [0, 6, 19, 31, 42, 52, 58, 63].includes(sq);
+        ctx.fillStyle = sq === 63 ? '#f7e08a' : sq === 0 ? '#9be39b' : special ? '#f6efe0' : fills[sq % fills.length];
+        ctx.fillRect(x + 2, y + 2, c - 4, c - 4);
+        ctx.strokeStyle = 'rgba(90, 60, 30, 0.55)'; ctx.lineWidth = 3; ctx.strokeRect(x + 3, y + 3, c - 6, c - 6);
+        drawGoosePicture(ctx, sq, x + c / 2, y + c / 2, c);
+        ctx.fillStyle = 'rgba(60, 35, 20, 0.9)';
+        ctx.font = `800 ${Math.round(c * (sq === 0 ? 0.2 : 0.24))}px Georgia, serif`;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.fillText(sq === 0 ? 'START' : String(sq), x + c * 0.08, y + c * 0.06);
+    });
+}
+
+function buildGoose(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const margin = 0.45;
+    const slab = B.MeshBuilder.CreateBox('goose-slab', { width: 8 + margin * 2, height: 0.25, depth: 8 + margin * 2 }, scene);
+    slab.position.set(0, -TILE_H - 0.125, 0);
+    slab.material = mats.wood('goose-frame', '#7a4b26', '#4a2a12', 231, 0.4);
+    slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+    const surface = B.MeshBuilder.CreateGround('goose-surface', { width: 8, height: 8 }, scene);
+    surface.position.y = 0.0005;
+    surface.material = mats.canvas('goose-board', 1280, 1280, (ctx, w) => drawGooseBoard(ctx, w), { gloss: 0.2 });
+    surface.receiveShadows = true; surface.isPickable = false; surface.parent = root;
+
+    for (const cell of GOOSE.spiral) {
+        const { x, z } = GOOSE.xz(cell);
+        const pick = B.MeshBuilder.CreateBox(`tile-${cell}`, { width: 1, height: TILE_H, depth: 1 }, scene);
+        pick.position.set(x, -TILE_H / 2, z);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos: new B.Vector3(x, 0, z), pick });
+    }
+    // The dice land on the table to the right of the board.
+    const dx = 5.6, dz = -2.5, dy = -TILE_H - 0.25;
+    const pick = B.MeshBuilder.CreateBox(`tile-${GOOSE.dice}`, { width: 2, height: 0.4, depth: 1.4 }, scene);
+    pick.position.set(dx, dy, dz);
+    pick.isVisible = false; pick.metadata = { cell: GOOSE.dice }; pick.parent = root;
+    cells.set(GOOSE.dice, { pos: new B.Vector3(dx, dy, dz), pick });
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.012 };
 }

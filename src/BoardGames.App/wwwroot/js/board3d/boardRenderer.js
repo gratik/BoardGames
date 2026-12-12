@@ -7,7 +7,7 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, RAINBOW, KNOCK, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
+import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, GOOSE, RAINBOW, KNOCK, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS } from './palette.js';
@@ -429,6 +429,10 @@ class BoardRenderer {
             this.syncUr(state, next);
             return;
         }
+        if (state.game === 'Goose') {
+            this.syncGoose(state, next);
+            return;
+        }
         if (state.game === 'Senet') {
             this.syncSenet(state, next);
             return;
@@ -813,6 +817,55 @@ class BoardRenderer {
             const took = this.runToken(this.factory.create(state.game, 'Pawn', f.p, '1'), segments, f.to, back ? moverTime : 0);
             if (!back) moverTime = Math.max(moverTime, took);
         }
+    }
+
+    /**
+     * Game of Goose: changed squares are rebuilt, and the token that moved walks its throw square by
+     * square, flies on again from each goose, and jumps over the bridge, back from the maze or to
+     * the start from death.
+     */
+    syncGoose(state, next) {
+        const prev = this.pieces;
+        const maskOf = e => parseInt(e?.variant, 10) || 0;
+        const changed = [];
+        for (const i of new Set([...prev.keys(), ...next.keys()])) if (prev.get(i)?.key !== next.get(i)?.key) changed.push(i);
+        let mover = 0, from = -1, to = -1;
+        for (let p = 1; p <= 6 && !mover; p++) {
+            const bit = 1 << (p - 1);
+            const a = changed.find(i => i !== GOOSE.dice && maskOf(prev.get(i)) & bit), b = changed.find(i => i !== GOOSE.dice && maskOf(next.get(i)) & bit);
+            if (a !== undefined && b !== undefined && a !== b) { mover = p; from = a; to = b; }
+        }
+        const rolled = changed.includes(GOOSE.dice) && next.get(GOOSE.dice);
+        for (const i of changed) {
+            prev.get(i)?.node.dispose(false, false);
+            prev.delete(i);
+            const n = next.get(i);
+            if (n) this.spawn(i, n);
+        }
+        if (rolled) this.sfx('dice');
+        if (!mover) return;
+
+        const at = s => this.cellPos(GOOSE.cellOf(s)).clone();
+        const s0 = GOOSE.squareAt(from), s1 = GOOSE.squareAt(to);
+        const n = state.counts[GOOSE.dice] ?? 0;
+        const stages = rolled ? GOOSE.journey(s0, Math.floor(n / 10), n % 10) : [];
+        const segments = [];
+        if (stages.length && stages[stages.length - 1].to === s1) {
+            let here = s0;
+            for (const st of stages) {
+                if (st.jump) {
+                    segments.push({ pts: [at(here), at(st.to)], hop: 1.1, dur: this.pace * 1.4, sfx: st.jump === 'death' ? 'capture' : 'promote' });
+                } else {
+                    const dur = Math.min(this.pace * 0.3, this.pace * 2.4 / st.walk.length);
+                    st.walk.forEach((s, k) => segments.push({ pts: [at(k ? st.walk[k - 1] : here), at(s)], hop: 0.45, dur }));
+                    if (GOOSE.geese.has(st.to)) segments[segments.length - 1].sfx = 'honk';
+                }
+                here = st.to;
+            }
+        } else {
+            segments.push({ pts: [at(s0), at(s1)], hop: 0.8, dur: this.pace }); // undo, replays: just fly there
+        }
+        this.runToken(this.factory.create('Goose', 'Pawn', mover, String(1 << (mover - 1))), segments, to);
     }
 
     /**

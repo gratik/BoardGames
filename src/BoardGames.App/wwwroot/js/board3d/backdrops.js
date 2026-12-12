@@ -849,6 +849,49 @@ function paintNileTemple(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#d8c08e'], [1, '#9c7f52']]);
 }
 
+/** Game of Goose: a flat Dutch polder under a big sky, a windmill, a canal and a flight of geese. */
+function paintPolder(ctx) {
+    const r = rng(63);
+    vgrad(ctx, 0, HORIZON, [[0, '#7fa8cf'], [0.6, '#bcd3e6'], [1, '#eef2f0']]);
+    for (let i = 0; i < 12; i++) {
+        const x = r() * PANO_W, y = 70 + r() * 260, s = 0.7 + r() * 1.1;
+        for (let k = 0; k < 6; k++) blob(ctx, x + (k - 2.5) * 44 * s, y + Math.sin(k * 1.3) * 14 * s, 54 * s, 32 * s, 'rgba(255,255,255,0.85)');
+        blob(ctx, x, y + 18 * s, 140 * s, 14 * s, 'rgba(150,165,185,0.35)');
+    }
+    // Geese in a V.
+    ctx.strokeStyle = 'rgba(40, 45, 55, 0.8)'; ctx.lineWidth = 3;
+    for (let k = -4; k <= 4; k++) {
+        const x = 1180 + k * 34, y = 190 + Math.abs(k) * 20;
+        ctx.beginPath(); ctx.moveTo(x - 10, y - 4); ctx.quadraticCurveTo(x - 4, y - 8, x, y); ctx.quadraticCurveTo(x + 4, y - 8, x + 10, y - 4); ctx.stroke();
+    }
+    // Far, flat fields with a line of trees and farms.
+    ctx.fillStyle = '#7fae5a'; ctx.fillRect(0, HORIZON - 30, PANO_W, 32);
+    for (let x = 0; x < PANO_W; x += 26 + r() * 30) blob(ctx, x, HORIZON - 34, 16 + r() * 10, 14 + r() * 8, '#4f7d3c');
+    for (const x of [300, 1500, 1820]) {
+        ctx.fillStyle = '#9b3b2a'; ctx.beginPath(); ctx.moveTo(x - 30, HORIZON - 40); ctx.lineTo(x, HORIZON - 70); ctx.lineTo(x + 30, HORIZON - 40); ctx.fill();
+        ctx.fillStyle = '#e8e0cf'; ctx.fillRect(x - 24, HORIZON - 40, 48, 30);
+    }
+    // The windmill.
+    const mx = 760, my = HORIZON - 20;
+    ctx.fillStyle = '#5a4535'; ctx.beginPath(); ctx.moveTo(mx - 55, my); ctx.lineTo(mx - 32, my - 210); ctx.lineTo(mx + 32, my - 210); ctx.lineTo(mx + 55, my); ctx.fill();
+    ctx.fillStyle = '#3a2d24'; blob(ctx, mx, my - 215, 38, 26, '#3a2d24');
+    ctx.fillStyle = '#e9e2d0'; ctx.fillRect(mx - 10, my - 60, 20, 60);
+    ctx.save(); ctx.translate(mx, my - 220); ctx.rotate(0.35);
+    for (let k = 0; k < 4; k++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.fillStyle = '#4a3a2c'; ctx.fillRect(-3, 0, 6, 190);
+        ctx.fillStyle = 'rgba(240, 232, 214, 0.92)'; ctx.fillRect(4, 40, 34, 145);
+        ctx.strokeStyle = 'rgba(90, 70, 50, 0.6)'; ctx.lineWidth = 2;
+        for (let y = 40; y <= 185; y += 18) { ctx.beginPath(); ctx.moveTo(4, y); ctx.lineTo(38, y); ctx.stroke(); }
+    }
+    ctx.restore();
+    // The canal and the meadow in front.
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#6aa04a'], [1, '#3e6e2e']]);
+    ctx.fillStyle = '#7fa8c8'; ctx.fillRect(0, HORIZON + 8, PANO_W, 18);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    for (let i = 0; i < 60; i++) ctx.fillRect(r() * PANO_W, HORIZON + 10 + r() * 14, 20 + r() * 30, 2);
+}
+
 function paintTerrace(ctx) {
     const r = rng(89);
     vgrad(ctx, 0, HORIZON, [[0, '#4f9ed8'], [0.75, '#a9d4ef'], [1, '#e2f1f8']]);
@@ -1028,6 +1071,7 @@ const ENVIRONMENTS = {
     Go: { pano: paintZenGarden, floor: 'rakedSand', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#e3ddd0', sun: '#fff6e8', hemi: '#f2f2ee', ground: '#a79f8a', extras: 'petals' },
     ChineseCheckers: { pano: paintLanternCourtyard, floor: 'flagstone', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#2a2a40', sun: '#ffe2c8', hemi: '#d8d6f0', ground: '#2a241f' },
     Backgammon: { pano: paintTerrace, floor: 'flagstone', nearTiles: 1.6, horizon: 0.42, panoX: 200, fog: '#e3edf2', sun: '#fff6e6', hemi: '#eef6fb', ground: '#a68c66' },
+    Goose: { pano: paintPolder, floor: 'planks', nearTiles: 1.5, horizon: 0.44, panoX: 700, fog: '#dbe7ef', sun: '#fff6e0', hemi: '#eef4fa', ground: '#4f8a3a' },
     Senet: { pano: paintNileTemple, floor: 'sandstone', nearTiles: 1.5, horizon: 0.44, panoX: 900, fog: '#f1e2bf', sun: '#fff4d8', hemi: '#fff2dc', ground: '#9c7f52' },
     Ur: { pano: paintUrZiggurat, floor: 'mudbrick', nearTiles: 1.5, horizon: 0.44, panoX: 520, fog: '#e9c79a', sun: '#ffe0b0', hemi: '#ffe8cc', ground: '#7a5233' },
     Pachisi: { pano: paintPalaceCourtyard, floor: 'sandstone', nearTiles: 1.6, horizon: 0.44, panoX: 300, fog: '#f0d9b5', sun: '#fff0d4', hemi: '#ffefd8', ground: '#8a4a2c', extras: 'petals' },

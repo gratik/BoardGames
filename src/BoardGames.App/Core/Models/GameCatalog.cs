@@ -136,6 +136,10 @@ public static class GameCatalog
         new(GameType.Senet, "Senet", typeof(SenetRules), SenetRules.BoardDimension,
             FirstSide: "Throw first", SecondSide: "Throw second",
             Icon: "𓋹", Tagline: "Ancient Egypt's game of passing: throwing sticks, swaps and the House of Water"),
+        new(GameType.Goose, "Game of Goose", typeof(GooseRules), GooseRules.BoardDimension,
+            FirstSide: "Roll first", SecondSide: "Roll second",
+            Icon: "🪿", Tagline: "Spiral to square 63: geese fly you on, the inn, the well, the maze and death hold you back, for 2 to 6 players",
+            PlayerCounts: GooseRules.PlayerCounts),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
@@ -170,7 +174,7 @@ public static class GameCatalog
             GameType.Xiangqi or GameType.Janggi => (PalaceChess.Glyph(game, PieceType.King, side), true),
             GameType.Hex => ("⬢", true),
             GameType.DotsAndBoxes => ("▦", true),
-            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet => ("●", true),
+            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose => ("●", true),
             _ => ("●", true), // Connect Four, Reversi, Nine Men's Morris, Chinese Checkers
         };
     }

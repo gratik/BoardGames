@@ -13,7 +13,7 @@ window.bgAmbience = (function () {
         Draughts: 'fireside', NineMensMorris: 'fireside', Hnefatafl: 'fireside',
         Chess: 'study', DotsAndBoxes: 'study',
         Breakthrough: 'wind', Hex: 'wind', Senet: 'wind',
-        Go: 'garden', Gomoku: 'garden', Xiangqi: 'garden', Janggi: 'wind', SnakesAndLadders: 'garden', Pachisi: 'garden', RainbowTrail: 'garden',
+        Go: 'garden', Gomoku: 'garden', Xiangqi: 'garden', Janggi: 'wind', SnakesAndLadders: 'garden', Goose: 'garden', Pachisi: 'garden', RainbowTrail: 'garden',
         Mancala: 'savanna', Ur: 'savanna', ChineseCheckers: 'night',
         TicTacToe: 'synth', TakeTheBrain: 'synth',
         CodeBreaker: 'hq', Othello: 'room', ConnectFour: 'room', Ludo: 'room',

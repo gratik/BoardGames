@@ -164,6 +164,15 @@ public static class TutorialCatalog
             Play("Your turn again: roll, then move."),
             Say("When all your checkers are home, bear them off. The first to bear off all fifteen wins. " + Finish),
         ]),
+        new(GameType.Goose,
+        [
+            Say("Race round the spiral to square 63. The squares wind inwards from the bottom-left corner, and nobody makes any choices: the dice and the squares decide."),
+            Play("Roll the two dice (press Roll or click your token on the start square). A first throw of 9 jumps ahead to square 26 or 53."),
+            Say("Land on a goose and you fly on again by the same throw. The bridge (6) takes you to 12; the inn (19) costs a turn; the maze (42) sends you back to 30; death (58) sends you back to the start."),
+            Say("Fall into the well (31) or the prison (52) and you wait until another player lands there and frees you."),
+            Play("Your turn again: roll."),
+            Say("You must land on 63 exactly: the rest of a throw that goes past it counts back. The first to reach 63 wins. " + Finish),
+        ]),
         new(GameType.SnakesAndLadders,
         [
             Say("Race from the start to square 100. The squares wind up the board: left to right along the bottom, then back the other way, row by row."),

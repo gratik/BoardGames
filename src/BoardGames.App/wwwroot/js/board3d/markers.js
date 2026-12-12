@@ -172,6 +172,11 @@ export const markerMethods = {
             for (const i of state.clickable) if (has(i) && !this.pieces.has(i)) this.dot(i, COLOURS.valid, 0.2, 0.5);
         }
 
+        // Game of Goose: no choices, so ring the square of the token about to roll (clicking it rolls).
+        if (game === 'Goose') {
+            for (const i of state.clickable) if (has(i) && i !== 72) this.ring(i, COLOURS.submit, 0.9, 0.05, true, 0.8);
+        }
+
         // Senet: the same, with its throwing sticks.
         if (game === 'Senet') {
             const sticks = 4;

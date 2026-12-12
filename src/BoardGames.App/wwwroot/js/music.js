@@ -74,6 +74,10 @@ window.bgMusic = (function () {
         nile: { title: 'Passing on the Nile', bpm: 80, steps: 16, key: 52, scale: PHRYG_DOM, prog: [[0, 7, 12], [1, 8, 13], [0, 7, 12], [-2, 5, 10]],
             lead: 'lute', bass: 'drone', chords: 'arp', chordPat: 'x...x...x...x...', bassPat: 'x.......x.......',
             melody: 'x.x.x...x..xx...', density: 0.65, drums: { frame: 'x.....x.....x...', tek: '...x...x...x...x' } },
+        // A hurdy-gurdy-ish whistle tune over a jig, for a Dutch print of the 1600s.
+        polder: { title: 'Geese over the Polder', bpm: 116, steps: 12, key: 67, scale: MAJOR, prog: [I, IV, I, V, I, IV, V, I],
+            lead: 'whistle', bass: 'drone', chords: 'arp', chordPat: 'x..x..x..x..', bassPat: 'x.....x.....',
+            melody: 'x.xx.xx.xx.x', density: 0.7, drums: { frame: 'x.....x.....', shaker: '..x..x..x..x' } },
         lounge: { title: 'Black and White', bpm: 78, steps: 16, key: 53, scale: MAJOR, prog: [maj7, m7, dom7, maj7, vi7, m7, dom7, maj7],
             lead: 'piano', bass: 'upright', chords: 'pad', chordPat: 'x...............', bassPat: 'x...x...x...x...',
             melody: 'x..x..x...x..x..', density: 0.5, drums: { brush: 'x.x.x.x.x.x.x.x.' } },
@@ -124,7 +128,7 @@ window.bgMusic = (function () {
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
         Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
-        RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile',
+        RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Goose: 'polder',
     };
 
     // ── Audio plumbing ──────────────────────────────────────────────────────────────────────

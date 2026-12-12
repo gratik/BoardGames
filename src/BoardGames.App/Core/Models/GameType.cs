@@ -29,5 +29,6 @@ public enum GameType
     Xiangqi,
     Janggi,
     Ur,
-    Senet
+    Senet,
+    Goose
 }

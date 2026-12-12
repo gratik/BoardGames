@@ -190,6 +190,12 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
 - Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
+### Game of Goose (`GooseRules`)
+
+- Squares 0 (the start) to 63 spiral inwards round the top-left 8×8 of a 9×9 grid, so 8 columns are in play. Like Snakes and Ladders, a square's count is a bitmask of the players on it
+- The last row keeps the turn, because missed turns break the engine's plain round-the-table order: `DiceCell` (count 10·d1 + d2), `RollerCell` (owner = who rolls next) and one status cell per player (turns still missed at the inn, or `Waiting` in the well or prison). Only the roller has a move
+- A roll is `from = RollFrom + 10·d1 + d2`; `Journey` gives every stage (geese, bridge, maze, death, counting back from 63), and the JS `GOOSE.journey` mirrors it for the animation
+
 ### Senet (`SenetRules`)
 
 - The 30 squares run down the first 3 columns of a 10×10 grid (row = place along the board, column = the board's row, snaking); column 3 holds each side's borne-off pieces (`OffCell`), so 4 columns are in play. Both players use the same square numbers
