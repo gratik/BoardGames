@@ -88,6 +88,7 @@ export class PieceFactory {
             case 'AaduPuli': return piece === 'King' ? this.tiger(owner) : this.goat(owner);
             case 'Alquerque': return this.checker(owner, false);
             case 'Konane': return this.goStone(owner); // black lava and white coral
+            case 'Fanorona': return this.goStone(owner === 1 ? 2 : 1); // White (the first player) gets the pale shell
             case 'HareAndHounds': return piece === 'King' ? this.hare(owner) : this.hound(owner);
             case 'FoxAndGeese': return piece === 'King' ? this.fox(owner) : this.goose(owner);
             case 'Xiangqi': case 'Janggi': return this.palacePiece(game, piece, owner);

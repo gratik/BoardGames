@@ -164,6 +164,14 @@ public static class TutorialCatalog
             Play("Your turn again: roll, then move."),
             Say("When all your checkers are home, bear them off. The first to bear off all fifteen wins. " + Finish),
         ]),
+        new(GameType.Fanorona,
+        [
+            Say("Fanorona fills the board with 22 pieces each, leaving only the centre empty. You are White, and you move first."),
+            Play("Capture by approach: move a piece into the centre, up to an enemy piece in line. That piece and the unbroken line behind it are taken."),
+            Say("You can also capture by withdrawal: step straight away from an enemy piece next to you. Capturing is compulsory, and after the first turn a piece may keep capturing, changing direction each time."),
+            Play("Make your next capture. If the piece can carry on, keep going or press Stop capturing."),
+            Say("Take every enemy piece to win. " + Finish),
+        ]),
         new(GameType.Konane,
         [
             Say("Kōnane starts with the board full: black and white stones alternate like a chessboard. You play Black, and Black opens."),

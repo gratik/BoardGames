@@ -190,6 +190,12 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
 - Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
+### Fanorona (`FanoronaRules`)
+
+- The 9×5 board fills the bottom 5 rows of a 9×9 grid (a1–i5); `AlquerqueGrid` takes a column count for it. Row 0 keeps the turn's state: the chaining piece, its last direction, the points it has visited (as bits in two counts), whether the player is choosing approach or withdrawal, whose turn it is, quiet moves and whether the first turn is over
+- A step that captures both ways moves the piece and waits: the player then picks a line with a move from -1 onto its nearest enemy piece. Stopping a chain is an action (`StopFrom`, the "Stop capturing" button), like Go's pass
+- The computer's search doesn't spend depth on carrying on a chain or picking a line. "Must capture?" is worked out once per position, and "can this side move?" is just "does any piece have an empty neighbour" (a chain only carries on while it can capture). Without those, Hard took seconds a move in long endgames
+
 ### Kōnane (`KonaneRules`)
 
 - An N×N board (6, 8 or 10, the rules choice) sits in an (N+1)×(N+1) grid below a counting row holding `TurnCell`; `BoardShape` keeps N columns, so the points read a1 upwards whatever the size. The grid size is `KonaneRules.GridSize(N)`

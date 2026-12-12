@@ -176,6 +176,10 @@ export const markerMethods = {
         if (game === 'Konane' && this.board.cells.size - this.pieces.size < 2)
             for (const i of state.clickable) if (has(i) && this.pieces.has(i)) this.ring(i, COLOURS.capture, 1.0, 0.09, true);
 
+        // Fanorona: when a step takes both ways, the clickable cells are the nearest enemy piece of each line: ring them.
+        if (game === 'Fanorona')
+            for (const i of state.clickable) if (has(i) && this.pieces.get(i)?.owner !== undefined && this.pieces.get(i).owner !== state.currentPlayer) this.ring(i, COLOURS.capture, 1.0, 0.09, true);
+
         // Bagh Chal: goats still to place wait beside the board, taken goats on the other side; dots show where a goat can go.
         if ((game === 'BaghChal' || game === 'AaduPuli') && this.board.hand) {
             const placed = state.counts?.[0] ?? 0, taken = state.counts?.[1] ?? 0;

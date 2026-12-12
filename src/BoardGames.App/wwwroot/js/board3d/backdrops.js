@@ -976,6 +976,32 @@ function paintHimalaya(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#7a9a52'], [1, '#4c6a32']]);
 }
 
+/** Fanorona: Madagascar's avenue of baobabs at sunset, red earth and rice paddies. */
+function paintBaobabs(ctx) {
+    const r = rng(67);
+    vgrad(ctx, 0, HORIZON, [[0, '#5a6fa8'], [0.5, '#e8936a'], [0.85, '#f7c27a'], [1, '#fbe0a8']]);
+    glowDot(ctx, 1000, HORIZON - 60, 150, 'rgba(255, 210, 140, 0.9)');
+    // Distant scrub and paddies.
+    ctx.fillStyle = '#6b6a3a'; ctx.fillRect(0, HORIZON - 40, PANO_W, 40);
+    for (let x = 0; x < PANO_W; x += 90) { ctx.fillStyle = 'rgba(200, 170, 120, 0.5)'; ctx.fillRect(x + r() * 20, HORIZON - 20 + r() * 10, 70, 4); }
+    // The baobabs: fat bottle trunks with a little crown of stubby branches.
+    for (const [x, s] of [[160, 1.2], [470, 0.9], [760, 1.05], [1280, 1], [1560, 1.25], [1880, 0.95]]) {
+        const base = HORIZON - 30, h = 330 * s, w = 50 * s;
+        ctx.fillStyle = '#5a3b30';
+        ctx.beginPath(); ctx.moveTo(x - w, base);
+        ctx.bezierCurveTo(x - w * 1.15, base - h * 0.5, x - w * 0.7, base - h * 0.9, x - w * 0.6, base - h);
+        ctx.lineTo(x + w * 0.6, base - h);
+        ctx.bezierCurveTo(x + w * 0.7, base - h * 0.9, x + w * 1.15, base - h * 0.5, x + w, base); ctx.fill();
+        ctx.strokeStyle = '#4a2e26'; ctx.lineWidth = 8 * s; ctx.lineCap = 'round';
+        for (let k = 0; k < 6; k++) {
+            const bx = x + (k - 2.5) * 16 * s;
+            ctx.beginPath(); ctx.moveTo(bx, base - h + 4); ctx.lineTo(bx + (k - 2.5) * 14 * s, base - h - 40 * s - r() * 20 * s); ctx.stroke();
+        }
+        for (let k = 0; k < 5; k++) blob(ctx, x + (k - 2) * 26 * s, base - h - 48 * s, 22 * s, 12 * s, '#3f5a2a');
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#b0593a'], [1, '#7a3a22']]);
+}
+
 /** Kōnane: a Hawaiian shore at sunset: a volcano on the skyline, palms and the surf on black rocks. */
 function paintHawaii(ctx) {
     const r = rng(61);
@@ -1294,6 +1320,7 @@ const ENVIRONMENTS = {
     NineMensMorris: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 120, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },
     DotsAndBoxes: { pano: paintClassroom, floor: 'planks', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#e6ddc6', sun: '#fffaf0', hemi: '#f6f2ea', ground: '#9a8a68' },
+    Fanorona: { pano: paintBaobabs, floor: 'mudbrick', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#e8a870', sun: '#ffd9a0', hemi: '#ffe4c4', ground: '#8a4a28' },
     Konane: { pano: paintHawaii, floor: 'rakedSand', nearTiles: 1.6, horizon: 0.44, panoX: 200, fog: '#f6d6b4', sun: '#fff0d4', hemi: '#ffeede', ground: '#c8a878' },
     Alquerque: { pano: paintAndalusia, floor: 'sandstone', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#f0dcc0', sun: '#fff0d0', hemi: '#fff4e4', ground: '#a0785a', extras: 'petals' },
     HareAndHounds: { pano: paintAutumnWood, floor: 'grass', nearTiles: 1.4, horizon: 0.44, panoX: 400, fog: '#e8d6b4', sun: '#ffe6bc', hemi: '#fff0d8', ground: '#5d6a2e', extras: 'petals' },

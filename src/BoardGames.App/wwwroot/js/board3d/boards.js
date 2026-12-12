@@ -42,6 +42,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'HareAndHounds': return buildHareAndHounds(B, scene, mats, state);
         case 'Alquerque': return buildAlquerque(B, scene, mats, state);
         case 'Konane': return buildKonane(B, scene, mats, state);
+        case 'Fanorona': return buildFanorona(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -2189,16 +2190,16 @@ function buildFoxBoard(B, scene, mats, state) {
  * The alquerque pattern, as AlquerqueGrid: n×n points joined along rows and columns, and diagonally
  * through points whose row + column (counted from the board's own first row) is even.
  */
-export function alquerque(size, stride, firstRow) {
+export function alquerque(size, stride, firstRow, columns = size) {
     const points = [], lines = [];
-    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) points.push((r + firstRow) * stride + c);
+    for (let r = 0; r < size; r++) for (let c = 0; c < columns; c++) points.push((r + firstRow) * stride + c);
     const at = (r, c) => (r + firstRow) * stride + c;
-    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+    for (let r = 0; r < size; r++) for (let c = 0; c < columns; c++) {
         const dirs = [[0, 1], [1, 0]];
         if ((r + c) % 2 === 0) dirs.push([1, 1], [1, -1]);
         for (const [dr, dc] of dirs) {
             const rr = r + dr, cc = c + dc;
-            if (rr < size && cc >= 0 && cc < size) lines.push([at(r, c), at(rr, cc)]);
+            if (rr < size && cc >= 0 && cc < columns) lines.push([at(r, c), at(rr, cc)]);
         }
     }
     return { points, lines };
@@ -2491,4 +2492,48 @@ function buildKonane(B, scene, mats, state) {
         cells.set(p, { pos, pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.75 }, markerLift: 0.012 };
+}
+
+// ── Fanorona: the 9×5 grid carved into a board of dark rosewood ─────
+
+/** Same layout as FanoronaRules: a 9×9 grid, the 5 rows of 9 points at the bottom (rows 4–8). */
+export const FANO = { ...alquerque(5, 9, 4, 9), xz: p => [((p % 9) - 4) * 1.05, (6 - Math.floor(p / 9)) * 1.05] };
+
+function buildFanorona(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 9.4, D = 5.2, res = 110;
+    const frame = B.MeshBuilder.CreateBox('fano-frame', { width: W + 0.5, height: 0.34, depth: D + 0.5 }, scene);
+    frame.position.y = -0.17;
+    frame.material = mats.wood('fano-frame', '#4a1e12', '#220c06', 701, 0.45);
+    frame.receiveShadows = true; frame.isPickable = false; frame.parent = root;
+    const top = B.MeshBuilder.CreateGround('fano-top', { width: W, height: D }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('fano-top', W * res, D * res, (ctx, w, h) => {
+        drawWoodGrain(ctx, Math.max(w, h), '#7a3420', '#3e140a', 709, 120);
+        const px = x => (x + W / 2) * res, pz = z => (D / 2 - z) * res;
+        // Carved grooves: a dark cut with a lighter worn edge.
+        for (const [width, colour] of [[res * 0.1, 'rgba(230, 180, 130, 0.45)'], [res * 0.06, 'rgba(25, 8, 4, 0.95)']]) {
+            ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = 'round';
+            for (const [a, b] of FANO.lines) {
+                const [ax, az] = FANO.xz(a), [bx, bz] = FANO.xz(b);
+                ctx.beginPath(); ctx.moveTo(px(ax), pz(az)); ctx.lineTo(px(bx), pz(bz)); ctx.stroke();
+            }
+        }
+        for (const p of FANO.points) {
+            const [x, z] = FANO.xz(p);
+            ctx.fillStyle = '#1a0804'; ctx.beginPath(); ctx.arc(px(x), pz(z), res * 0.11, 0, Math.PI * 2); ctx.fill();
+        }
+    }, { gloss: 0.5 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (const p of FANO.points) {
+        const [x, z] = FANO.xz(p);
+        const pos = new B.Vector3(x, 0, z);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: 1.0, height: 0.1, depth: 1.0 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.82 }, markerLift: 0.012 };
 }

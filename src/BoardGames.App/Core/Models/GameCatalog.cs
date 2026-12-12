@@ -160,6 +160,9 @@ public static class GameCatalog
             FirstSide: "Black (moves first)", SecondSide: "White",
             Icon: "🌋", Tagline: "Hawaiian checkers: every move is a jump on a board that starts full, and the last to move wins",
             Variants: KonaneRules.Sizes.Select(s => new GameVariant(s.Name, KonaneRules.GridSize(s.Points))).ToList()),
+        new(GameType.Fanorona, "Fanorona", typeof(FanoronaRules), FanoronaRules.Size,
+            FirstSide: "White (moves first)", SecondSide: "Black",
+            Icon: "🌳", Tagline: "Madagascar's game: capture by approach or withdrawal, in chains that never repeat a direction", ShowsCaptures: true),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);

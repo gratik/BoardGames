@@ -190,6 +190,11 @@ window.tttSound = (function () {
             voice: 'horn', tune: 'modal', root: 57, beat: 0.18,
             land: thunk(400, 95), capture: () => { tone(70, 0.4, { gain: 0.35, toFreq: 45 }); noise(0.2, { filter: 'lowpass', freq: 500, gain: 0.3 }); },
         },
+        Fanorona: {
+            voice: 'marimba', tune: 'major', root: 57, beat: 0.12,
+            land: clack(1500),
+            capture: () => { clack(1300, 0.5)(); for (const at of [0.08, 0.15, 0.21]) noise(0.04, { freq: 1700, q: 4, gain: 0.18, delay: at }); },
+        },
         Konane: {
             voice: 'marimba', tune: 'major', root: 60, beat: 0.12,
             // Stone on stone, and the clatter of a stone taken off.

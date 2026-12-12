@@ -36,5 +36,6 @@ public enum GameType
     AaduPuli,
     HareAndHounds,
     Alquerque,
-    Konane
+    Konane,
+    Fanorona
 }
