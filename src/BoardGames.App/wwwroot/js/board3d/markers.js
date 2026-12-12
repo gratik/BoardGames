@@ -172,6 +172,32 @@ export const markerMethods = {
             for (const i of state.clickable) if (has(i) && !this.pieces.has(i)) this.dot(i, COLOURS.valid, 0.2, 0.5);
         }
 
+        // Ur: ring the pieces that can move and mark where the selected one would land; ghost dice invite a throw.
+        if (game === 'Ur') {
+            const dice = 3;
+            if (state.selected == null) {
+                for (const i of state.clickable) if (i !== dice && has(i)) this.ring(i, COLOURS.valid, 0.86, 0.035, false, 0.55);
+            }
+            for (const i of state.validDestinations) {
+                if (i === dice || !has(i)) continue;
+                const occupant = this.pieces.get(i);
+                if (occupant && occupant.owner !== state.currentPlayer) this.ring(i, COLOURS.capture, 0.88, 0.06, true);
+                else this.dot(i, COLOURS.valid, 0.3, 0.85, true);
+            }
+            if (state.clickable.includes(dice) && has(dice)) {
+                if (!this.pieces.has(dice)) {
+                    const ghost = this.factory.create(game, 'Hit', state.currentPlayer, '11');
+                    if (ghost) {
+                        ghost.position.copyFrom(this.cellPos(dice));
+                        ghost.getChildMeshes().forEach(m => { m.visibility = 0.55; m.isPickable = false; });
+                        ghost.parent = this.markerRoot;
+                        this.markers.push({ mesh: ghost, pulse: true });
+                    }
+                }
+                this.ring(dice, COLOURS.submit, 2.4, 0.05, true, 0.8);
+            }
+        }
+
         // Backgammon: ghost dice invite a roll; numbers on stacks taller than five.
         if (game === 'Backgammon') {
             if (state.selected == null) {

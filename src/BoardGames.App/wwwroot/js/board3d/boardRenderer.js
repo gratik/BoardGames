@@ -7,7 +7,7 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, RAINBOW, KNOCK, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
+import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, RAINBOW, KNOCK, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS } from './palette.js';
@@ -425,6 +425,10 @@ class BoardRenderer {
             this.syncRace(state, next);
             return;
         }
+        if (state.game === 'Ur') {
+            this.syncUr(state, next);
+            return;
+        }
         if (state.game === 'Ludo' || state.game === 'Pachisi' || state.game === 'Knockabout') {
             this.syncCross(state, next, state.game === 'Ludo' ? LUDO_SYNC : state.game === 'Knockabout' ? KNOCK_SYNC : PACHISI_SYNC);
             return;
@@ -754,6 +758,56 @@ class BoardRenderer {
             const knocked = s1 === -1 && s0 !== -1;
             const took = this.runToken(this.factory.create(state.game, 'Pawn', f.p, String(5 ** ((f.p - 1) * perPlayer))), segments, f.b.cell, knocked ? moverTime : 0);
             if (!knocked) moverTime = Math.max(moverTime, took);
+        }
+    }
+
+    /**
+     * Ur: changed squares and piles are rebuilt; the piece that moved hops square by square along its
+     * route, and a piece it took flies back to its owner's dish once it lands.
+     */
+    syncUr(state, next) {
+        const prev = this.pieces;
+        const changed = [];
+        for (const i of new Set([...prev.keys(), ...next.keys()])) if (prev.get(i)?.key !== next.get(i)?.key) changed.push(i);
+        const held = (e, p) => e && e.owner === p ? parseInt(e.variant, 10) || 0 : 0;
+        const delta = new Map();
+        for (const p of [1, 2]) for (const i of changed) {
+            if (i === UR.dice) continue;
+            const d = held(next.get(i), p) - held(prev.get(i), p);
+            if (d) delta.set(`${p}|${i}`, d);
+        }
+        const rolled = changed.includes(UR.dice) && next.get(UR.dice);
+        for (const i of changed) {
+            prev.get(i)?.node.dispose(false, false);
+            prev.delete(i);
+            const n = next.get(i);
+            if (n) this.spawn(i, n);
+        }
+        if (rolled) this.sfx('dice');
+
+        const at = i => this.cellPos(i).clone();
+        let moverTime = 0;
+        const flights = [];
+        for (const p of [1, 2]) {
+            const from = changed.find(i => (delta.get(`${p}|${i}`) ?? 0) < 0);
+            const to = changed.find(i => (delta.get(`${p}|${i}`) ?? 0) > 0);
+            if (from === undefined || to === undefined) continue;
+            flights.push({ p, from, to, s0: UR.stepOf(p, from), s1: UR.stepOf(p, to) });
+        }
+        // The mover goes first; a piece sent back to its dish follows once the mover lands.
+        flights.sort((a, b) => (a.s1 === 0) - (b.s1 === 0));
+        for (const f of flights) {
+            const segments = [];
+            const back = f.s1 === 0 && f.s0 > 0;
+            if (back) {
+                segments.push({ pts: [at(f.from), at(f.to)], hop: 1.4, dur: this.pace * 1.6, sfx: 'capture' });
+            } else if (f.s0 !== null && f.s1 !== null && f.s1 > f.s0 && f.s1 - f.s0 <= 4) {
+                for (let s = f.s0; s < f.s1; s++) segments.push({ pts: [at(UR.cellAt(f.p, s)), at(UR.cellAt(f.p, s + 1))], hop: 0.45, dur: this.pace * 0.45 });
+            } else {
+                segments.push({ pts: [at(f.from), at(f.to)], hop: 0.8, dur: this.pace }); // undo, replays
+            }
+            const took = this.runToken(this.factory.create(state.game, 'Pawn', f.p, '1'), segments, f.to, back ? moverTime : 0);
+            if (!back) moverTime = Math.max(moverTime, took);
         }
     }
 

@@ -780,6 +780,45 @@ function paintHanokCourtyard(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#d6ccb6'], [1, '#9c8f74']]);
 }
 
+function paintUrZiggurat(ctx) {
+    const r = rng(97);
+    // Evening over the Euphrates plain: a warm sky, the great ziggurat, date palms and a mud-brick wall.
+    vgrad(ctx, 0, HORIZON, [[0, '#3c5a8f'], [0.55, '#e7a76a'], [1, '#f6d8a6']]);
+    blob(ctx, 1500, HORIZON - 210, 46, 46, 'rgba(255, 236, 190, 0.9)');
+    glowDot(ctx, 1500, HORIZON - 210, 160, 'rgba(255, 210, 150, 0.35)');
+    // The ziggurat: three stepped terraces with a stair up the front and a shrine on top.
+    const zx = 760;
+    for (const [w, h, y] of [[620, 90, HORIZON - 130], [420, 70, HORIZON - 200], [240, 56, HORIZON - 256]]) {
+        ctx.fillStyle = '#a86e45'; ctx.fillRect(zx - w / 2, y - h, w, h);
+        ctx.fillStyle = 'rgba(70, 35, 15, 0.25)';
+        for (let x = zx - w / 2 + 14; x < zx + w / 2; x += 28) ctx.fillRect(x, y - h, 6, h);
+    }
+    ctx.fillStyle = '#8f5835'; ctx.fillRect(zx - 34, HORIZON - 312, 68, 56);
+    ctx.fillStyle = '#c48a5c';
+    ctx.beginPath(); ctx.moveTo(zx - 40, HORIZON - 130); ctx.lineTo(zx - 16, HORIZON - 256); ctx.lineTo(zx + 16, HORIZON - 256); ctx.lineTo(zx + 40, HORIZON - 130); ctx.closePath(); ctx.fill();
+    // Date palms along the river.
+    const palm = (x, h) => {
+        ctx.strokeStyle = '#4a3220'; ctx.lineWidth = 9;
+        ctx.beginPath(); ctx.moveTo(x, HORIZON - 70); ctx.quadraticCurveTo(x + 14, HORIZON - 70 - h / 2, x + 6, HORIZON - 70 - h); ctx.stroke();
+        for (let k = 0; k < 9; k++) {
+            const a = -Math.PI / 2 + (k - 4) * 0.42;
+            ctx.strokeStyle = k % 2 ? '#2f5a2a' : '#3b6e33'; ctx.lineWidth = 7;
+            ctx.beginPath(); ctx.moveTo(x + 6, HORIZON - 70 - h);
+            ctx.quadraticCurveTo(x + 6 + Math.cos(a) * 60, HORIZON - 70 - h + Math.sin(a) * 40 - 10, x + 6 + Math.cos(a) * 95, HORIZON - 70 - h + Math.sin(a) * 25 + 40);
+            ctx.stroke();
+        }
+    };
+    for (const [x, h] of [[120, 190], [300, 150], [1180, 210], [1330, 160], [1820, 200], [1960, 140]]) palm(x + r() * 20, h);
+    // A mud-brick wall in front, with a reed-mat awning.
+    ctx.fillStyle = '#b98457'; ctx.fillRect(0, HORIZON - 70, PANO_W, 70);
+    ctx.strokeStyle = 'rgba(90, 50, 25, 0.35)'; ctx.lineWidth = 2;
+    for (let y = HORIZON - 70; y < HORIZON; y += 14) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(PANO_W, y); ctx.stroke();
+        for (let x = (y / 14) % 2 ? 0 : 20; x < PANO_W; x += 40) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 14); ctx.stroke(); }
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#c99a6a'], [1, '#8a6040']]);
+}
+
 function paintTerrace(ctx) {
     const r = rng(89);
     vgrad(ctx, 0, HORIZON, [[0, '#4f9ed8'], [0.75, '#a9d4ef'], [1, '#e2f1f8']]);
@@ -885,6 +924,17 @@ const FLOORS = {
             ctx.beginPath(); ctx.moveTo(x, y - 34); ctx.lineTo(x + 34, y); ctx.lineTo(x, y + 34); ctx.lineTo(x - 34, y); ctx.closePath(); ctx.fill();
         }
     },
+    mudbrick: (ctx, s) => {
+        // Sun-dried bricks laid in a herringbone-free running bond, dusty and worn.
+        drawNoise(ctx, s, '#b98a5e', '#7a5233', 41, 9000, 0.3);
+        const r = rng(41), bw = s / 4, bh = s / 8;
+        ctx.strokeStyle = 'rgba(70, 40, 20, 0.55)'; ctx.lineWidth = 5;
+        for (let y = 0; y < s; y += bh) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke();
+            for (let x = (y / bh) % 2 ? bw / 2 : 0; x < s; x += bw) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + bh); ctx.stroke(); }
+        }
+        for (let i = 0; i < 40; i++) blob(ctx, r() * s, r() * s, 20 + r() * 40, 8 + r() * 14, 'rgba(230, 200, 160, 0.12)');
+    },
     sandstone: (ctx, s) => {
         // Large red sandstone flags with a pale inlaid border
         drawNoise(ctx, s, '#b8653f', '#7c3a22', 101, 12000, 0.3);
@@ -948,6 +998,7 @@ const ENVIRONMENTS = {
     Go: { pano: paintZenGarden, floor: 'rakedSand', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#e3ddd0', sun: '#fff6e8', hemi: '#f2f2ee', ground: '#a79f8a', extras: 'petals' },
     ChineseCheckers: { pano: paintLanternCourtyard, floor: 'flagstone', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#2a2a40', sun: '#ffe2c8', hemi: '#d8d6f0', ground: '#2a241f' },
     Backgammon: { pano: paintTerrace, floor: 'flagstone', nearTiles: 1.6, horizon: 0.42, panoX: 200, fog: '#e3edf2', sun: '#fff6e6', hemi: '#eef6fb', ground: '#a68c66' },
+    Ur: { pano: paintUrZiggurat, floor: 'mudbrick', nearTiles: 1.5, horizon: 0.44, panoX: 520, fog: '#e9c79a', sun: '#ffe0b0', hemi: '#ffe8cc', ground: '#7a5233' },
     Pachisi: { pano: paintPalaceCourtyard, floor: 'sandstone', nearTiles: 1.6, horizon: 0.44, panoX: 300, fog: '#f0d9b5', sun: '#fff0d4', hemi: '#ffefd8', ground: '#8a4a2c', extras: 'petals' },
     Ludo: { pano: paintFamilyDen, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 260, fog: '#e9d6b4', sun: '#fff1d6', hemi: '#fff3e0', ground: '#6e2a1f' },
     Knockabout: { pano: paintPierArcade, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#6a4f7a', sun: '#ffd9b0', hemi: '#e8d8ff', ground: '#5a412c' },

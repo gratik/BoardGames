@@ -33,6 +33,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'SnakesAndLadders': return buildSnakes(B, scene, mats, state);
         case 'RainbowTrail': return buildTrail(B, scene, mats, state);
         case 'Knockabout': return buildKnockabout(B, scene, mats, state);
+        case 'Ur': return buildUr(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -1727,4 +1728,133 @@ function buildKnockabout(B, scene, mats, state) {
         entry.pos = new B.Vector3(9.35, 0, z);
     }
     return board;
+}
+
+
+// ── Royal Game of Ur: a box board inlaid with shell, lapis lazuli and red limestone ─
+
+/**
+ * The same geometry as UrRules: cell = file × 8 + lane (lane 0 X's side, 1 the shared middle
+ * row, 2 O's side). Player 1 (X) sits on the near side. Files 4 and 5 of the side lanes are the
+ * gap in the board, where a player's waiting (file 4) and finished (file 5) pieces sit.
+ */
+export const UR = (() => {
+    const N = 8, cell = (f, lane) => f * N + lane, lane = p => p === 2 ? 2 : 0;
+    const start = p => cell(4, lane(p)), off = p => cell(5, lane(p));
+    const cellAt = (p, s) => s <= 0 ? start(p) : s <= 4 ? cell(4 - s, lane(p)) : s <= 12 ? cell(s - 5, 1) : s <= 14 ? cell(20 - s, lane(p)) : off(p);
+    const stepOf = (p, i) => { for (let s = 0; s <= 15; s++) if (cellAt(p, s) === i) return s; return null; };
+    const isSquare = i => i % N < 3 && i < N * N && (i % N === 1 || ![4, 5].includes(Math.floor(i / N)));
+    const rosettes = new Set([cell(0, 0), cell(0, 2), cell(3, 1), cell(6, 0), cell(6, 2)]);
+    const TILE = 1.04;
+    const xz = i => ({ x: (Math.floor(i / N) - 3.5) * TILE, z: ((i % N) - 1) * TILE }); // X's side nearest the camera
+    return { N, cell, start, off, cellAt, stepOf, isSquare, rosettes, xz, TILE, dice: 3 };
+})();
+
+/** The inlay on each square, after the boards found at Ur: rosettes, eyes, five dots and chequers. */
+function urPattern(i) {
+    if (UR.rosettes.has(i)) return 'rosette';
+    const f = Math.floor(i / UR.N), lane = i % UR.N;
+    if (lane !== 1) return { 1: 'eyes', 2: 'dots', 3: 'eyes', 7: 'dots' }[f] ?? 'dots';
+    return { 0: 'chequer', 1: 'dots', 2: 'chequer', 4: 'studs', 5: 'dots', 6: 'chequer', 7: 'eyes' }[f] ?? 'chequer';
+}
+
+function drawUrSquare(ctx, w, pattern) {
+    const shell = '#efe6d2', lapis = '#1f3f8f', red = '#a8382a', black = '#1b1611';
+    ctx.fillStyle = shell; ctx.fillRect(0, 0, w, w);
+    drawNoise(ctx, w, 'rgba(239,230,210,0)', 'rgba(120,100,70,0.5)', w, 900, 0.12);
+    ctx.strokeStyle = black; ctx.lineWidth = w * 0.05; ctx.strokeRect(w * 0.025, w * 0.025, w * 0.95, w * 0.95);
+    const c = w / 2;
+    const dot = (x, y, r, outer, inner) => {
+        ctx.fillStyle = outer; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        if (inner) { ctx.fillStyle = inner; ctx.beginPath(); ctx.arc(x, y, r * 0.45, 0, Math.PI * 2); ctx.fill(); }
+    };
+    switch (pattern) {
+        case 'rosette': {
+            ctx.fillStyle = lapis; ctx.beginPath(); ctx.arc(c, c, w * 0.4, 0, Math.PI * 2); ctx.fill();
+            for (let k = 0; k < 8; k++) {
+                const a = k * Math.PI / 4;
+                ctx.save(); ctx.translate(c, c); ctx.rotate(a);
+                ctx.fillStyle = shell; ctx.beginPath(); ctx.ellipse(0, -w * 0.2, w * 0.075, w * 0.17, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = red; ctx.beginPath(); ctx.ellipse(0, -w * 0.21, w * 0.03, w * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+            dot(c, c, w * 0.09, red, shell);
+            break;
+        }
+        case 'eyes':
+            for (const [x, y] of [[0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7], [0.5, 0.5]]) dot(x * w, y * w, w * 0.1, black, shell);
+            for (const [x, y] of [[0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7], [0.5, 0.5]]) dot(x * w, y * w, w * 0.035, lapis);
+            break;
+        case 'dots':
+            for (const [x, y] of [[0.25, 0.25], [0.75, 0.25], [0.5, 0.5], [0.25, 0.75], [0.75, 0.75]]) dot(x * w, y * w, w * 0.095, lapis, red);
+            break;
+        case 'studs':
+            for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) dot((0.2 + k * 0.2) * w, (0.28 + r * 0.22) * w, w * 0.06, red, shell);
+            break;
+        default: { // chequer of small squares with a dot in each
+            const n = 4, q = (w * 0.86) / n, o = w * 0.07;
+            for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+                ctx.fillStyle = (x + y) % 2 ? lapis : shell;
+                ctx.fillRect(o + x * q, o + y * q, q, q);
+                if ((x + y) % 2) dot(o + (x + 0.5) * q, o + (y + 0.5) * q, q * 0.22, shell);
+            }
+        }
+    }
+}
+
+function buildUr(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const T = UR.TILE, H = 0.36;
+    const bitumen = mats.wood('ur-bitumen', '#2b211a', '#0f0b08', 173, 0.35);
+    // The two blocks and the bridge, each a box with a lapis band round its sides.
+    const block = (name, f0, f1, lanes) => {
+        const w = (f1 - f0 + 1) * T + 0.24, d = lanes * T + 0.24;
+        const x = ((f0 + f1) / 2 - 3.5) * T;
+        const box = B.MeshBuilder.CreateBox(name, { width: w, height: H, depth: d }, scene);
+        box.position.set(x, -H / 2 - 0.035, 0);
+        box.material = bitumen; box.receiveShadows = true; box.isPickable = false; box.parent = root;
+        const band = B.MeshBuilder.CreateBox(`${name}-band`, { width: w + 0.02, height: 0.07, depth: d + 0.02 }, scene);
+        band.position.set(x, -H * 0.55, 0);
+        band.material = mats.plastic('#24479b', { gloss: 0.5 }); band.isPickable = false; band.parent = root;
+    };
+    block('ur-big', 0, 3, 3);
+    block('ur-bridge', 4, 5, 1);
+    block('ur-small', 6, 7, 3);
+
+    for (let i = 0; i < UR.N * UR.N; i++) {
+        if (!UR.isSquare(i)) continue;
+        const { x, z } = UR.xz(i);
+        const pattern = urPattern(i);
+        const tile = B.MeshBuilder.CreateBox(`ur-sq-${i}`, { width: T * 0.96, height: 0.06, depth: T * 0.96 }, scene);
+        tile.position.set(x, -0.03, z);
+        tile.material = mats.canvas(`ur-${pattern}`, 256, 256, (ctx, w) => drawUrSquare(ctx, w, pattern), { gloss: 0.35 });
+        tile.receiveShadows = true; tile.isPickable = false; tile.parent = root;
+        const pick = B.MeshBuilder.CreateBox(`pick-${i}`, { width: T, height: 0.3, depth: T }, scene);
+        pick.position.set(x, 0, z);
+        pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
+        cells.set(i, { pos: new B.Vector3(x, 0, z), pick });
+    }
+
+    // Where the board has no squares, a clay dish on the table holds each side's waiting and finished pieces.
+    const clay = mats.plastic('#b5734a', { gloss: 0.15 });
+    for (const p of [1, 2]) for (const i of [UR.start(p), UR.off(p)]) {
+        const { x, z } = UR.xz(i);
+        const tray = B.MeshBuilder.CreateCylinder(`ur-tray-${i}`, { diameterTop: T * 0.9, diameterBottom: T * 0.62, height: H + 0.035, tessellation: 32 }, scene);
+        tray.position.set(x, -(H + 0.035) / 2, z * 1.06);
+        tray.material = clay; tray.receiveShadows = true; tray.isPickable = false; tray.parent = root;
+        const pick = B.MeshBuilder.CreateBox(`pick-${i}`, { width: T, height: 0.4, depth: T }, scene);
+        pick.position.set(x, 0, z * 1.06);
+        pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
+        cells.set(i, { pos: new B.Vector3(x, 0, z * 1.06), pick });
+    }
+
+    // The dice are thrown on the table to the right of the board.
+    const dx = 4 * T + 1.5, dz = -0.4;
+    const pick = B.MeshBuilder.CreateBox(`pick-${UR.dice}`, { width: 2.4, height: 0.4, depth: 1.4 }, scene);
+    pick.position.set(dx, 0, dz);
+    pick.isVisible = false; pick.metadata = { cell: UR.dice }; pick.parent = root;
+    cells.set(UR.dice, { pos: new B.Vector3(dx, -H - 0.035, dz), pick });
+
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.86 }, markerLift: 0.012 };
 }

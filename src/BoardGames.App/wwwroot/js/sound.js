@@ -196,6 +196,14 @@ window.tttSound = (function () {
             land: clack(2000), capture: () => { clack(1800, 0.5)(); noise(0.1, { freq: 600, q: 1, gain: 0.2, delay: 0.05 }); },
             dice: () => { rattle(6, 2500)(); noise(0.05, { freq: 1500, q: 2, gain: 0.35, delay: 0.32 }); noise(0.05, { freq: 1700, q: 2, gain: 0.3, delay: 0.38 }); },
         },
+        Ur: {
+            voice: 'lute', tune: 'modal', root: 62, beat: 0.14,
+            // A counter set down on a shell-inlaid square; a taken piece knocked back to its dish.
+            land: () => { noise(0.05, { freq: 2600, q: 4, gain: 0.4 }); tone(520, 0.05, { type: 'triangle', gain: 0.08 }); },
+            capture: () => { noise(0.08, { freq: 1100, q: 2, gain: 0.35 }); tone(200, 0.15, { type: 'triangle', gain: 0.12, toFreq: 110 }); },
+            // Four little pyramids tumbling on a wooden table.
+            dice: () => { for (let k = 0; k < 4; k++) noise(0.03, { freq: 1500 + Math.random() * 900, q: 5, gain: 0.3, delay: k * 0.06 + Math.random() * 0.04 }); },
+        },
         Pachisi: {
             voice: 'bell', tune: 'pentatonic', root: 62, beat: 0.13,
             land: () => { noise(0.05, { filter: 'lowpass', freq: 900, gain: 0.35 }); tone(220, 0.06, { type: 'triangle', gain: 0.08 }); },

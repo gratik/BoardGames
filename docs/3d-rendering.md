@@ -97,6 +97,7 @@ Each game has a themed background behind the board, drawn once per game switch b
 | Knockabout | Seaside pier at sunset: a big wheel, a neon games arcade and strings of bulbs, on boardwalk planks |
 | Rainbow Trail | Cottage garden after the rain: a rainbow over soft hills, a hot-air balloon, a picket fence and flower beds, on grass; falling petals |
 | Pachisi | Red sandstone palace courtyard with arches, domes, lanterns and bunting; falling petals |
+| Royal Game of Ur | Evening on the Euphrates plain: a stepped ziggurat, date palms and a mud-brick wall; mud-brick floor |
 | Ludo | Family den: striped wallpaper, bookshelf, curtained window and a standard lamp, on a patterned rug |
 
 The picture is a screen-space `Layer`, cover-fitted through the texture's UV scale and offset (not `Layer.scale`, which shrinks the quad). It shifts slightly as you orbit for a bit of parallax. To add one, write a panorama painter and an `ENVIRONMENTS` entry (floor pattern, horizon, light tint).
@@ -139,6 +140,12 @@ A square's count holds every token on it as one base-5 digit per player, and `lu
 The board is a 19×19 grid (`buildFlat`) painted as an embroidered cloth (`drawPachisiBoard`): deep red velvet with a gold border, the cross of cream squares with a stitched diamond in each, a bold cross on the 12 castle squares, each seat's middle column banded in its colour, and the gold Charkoni with a lotus and every seat's waiting and home spots. `PACHISI` in `boards.js` copies `PachisiBoard.cs`; keep the two in step.
 
 Pieces are turned wooden beehives with two rings and a gold bead (`beehive`). A square's count holds two base-5 digits per player, going out and coming back, since both use the same middle-column squares. The throw in hand is six cowrie shells in the Charkoni (`cowries`): mouth-up shells show a dark toothed slit, the others their spotted backs. Ludo and Pachisi share `syncCross`, which hops the moving piece along its route (long throws hop faster) and sends knocked-off pieces home after it lands.
+
+## Royal Game of Ur
+
+The board (`buildUr`) is three bitumen-black boxes, the block of 12 squares, the 2-square bridge and the block of 6, each with a lapis band, laid along x with X's side nearest the camera. Each square is a tile with its inlay painted on a canvas (`drawUrSquare`, chosen by `urPattern`): rosettes, eyes, five dots, chequers and studs in shell, lapis and red. `UR` in `boards.js` mirrors `UrRules`' geometry (cells, routes, `stepOf`). The two gaps in the outer rows hold clay dishes on the table for each side's waiting and finished pieces, and the dice land on the table to the right.
+
+Pieces are flat discs with five inlaid dots (`urStack`; a cell's count is how many, so the dishes draw a pile). The dice are four dark pyramids; a marked tip pointing up gets a white cap (`urDice`, from the throw's bit mask). `syncUr` hops the piece that moved square by square along its route and flies a taken piece back to its dish once the mover lands.
 
 ## Mancala
 
@@ -204,7 +211,7 @@ In 3D Tic-Tac-Toe the perspective sliders drive the camera angles and the layer 
 ### Background music
 
 `wwwroot/js/music.js` (`window.bgMusic`) plays music for each game. Each game has a playlist:
-- **Composed music:** written live in WebAudio in a style that suits the game (`STYLES`, chosen by `STYLE_FOR`): a baroque harpsichord prelude for Chess, a waltz for Draughts, 70s funk for Take the Brain, a sea shanty for Battleship, koto in a pentatonic scale for Go and Gomoku (a slow teahouse tune for Xiangqi, a 12-beat zither piece over a frame drum for Janggi), a Viking horn and frame drum for Hnefatafl, oud and darbuka for Backgammon, a fairground waltz for Snakes and Ladders, a music box over marimba for Rainbow Trail, boardwalk surf rock for Knockabout, skiffle for Ludo, a raga in the evening scale over a drone for Pachisi, chip-tune for Tic-Tac-Toe, and so on. Each style has a tempo, key, scale, chord progression, instruments, and bass, chord, melody and drum patterns. A seeded generator writes a 4-bar melody over the chords, plays it twice, then writes a new one, so the music changes but keeps each game's own character.
+- **Composed music:** written live in WebAudio in a style that suits the game (`STYLES`, chosen by `STYLE_FOR`): a baroque harpsichord prelude for Chess, a waltz for Draughts, 70s funk for Take the Brain, a sea shanty for Battleship, koto in a pentatonic scale for Go and Gomoku (a slow teahouse tune for Xiangqi, a 12-beat zither piece over a frame drum for Janggi), a Viking horn and frame drum for Hnefatafl, oud and darbuka for Backgammon, a fairground waltz for Snakes and Ladders, a music box over marimba for Rainbow Trail, boardwalk surf rock for Knockabout, skiffle for Ludo, a raga in the evening scale over a drone for Pachisi, a plucked lyre over a drone and frame drum for the Royal Game of Ur, chip-tune for Tic-Tac-Toe, and so on. Each style has a tempo, key, scale, chord progression, instruments, and bass, chord, melody and drum patterns. A seeded generator writes a 4-bar melody over the chords, plays it twice, then writes a new one, so the music changes but keeps each game's own character.
 - **Recorded tracks:** free-licensed recordings listed in `TRACKS` play first where a game has one: Bach for Chess, Chopin for Draughts, Satie for Othello, Joplin for Connect Four and a sea shanty for Battleship. The files are in `wwwroot/audio` and credited in `wwwroot/audio/CREDITS.md`. Only CC0, public domain or CC-BY (with credit) are allowed. They stream through an `<audio>` element into the same gain chain; if a browser can't play one, the playlist moves on to the composed music.
 
 The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the board goes away. Music fades in and out, starts after the first click or key (browser autoplay rules), and pauses while the tab is hidden. `duck()` lowers it while a win or loss tune plays. It has its own switch and volume (`bg_music`, `bg_music_volume`; on by default at 0.6) and also follows Mute.
@@ -220,7 +227,7 @@ The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the
 | `study` | Chess, Dots and Boxes | Room tone and a ticking clock |
 | `wind` | Breakthrough, Hex, Janggi | Gusting wind |
 | `garden` | Go, Gomoku, Xiangqi, Snakes and Ladders, Pachisi, Rainbow Trail | Breeze, wind chimes, water drips |
-| `savanna`, `night` | Mancala, Chinese Checkers | Wind and insects; night crickets |
+| `savanna`, `night` | Mancala, Royal Game of Ur, Chinese Checkers | Wind and insects; night crickets |
 | `synth` | Tic-Tac-Toe, Take the Brain | Detuned pad with sparse notes |
 | `hq` | Code Breaker | Mains hum, terminal blips |
 | `room` | Othello, Connect Four | Soft room tone |

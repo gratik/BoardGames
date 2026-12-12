@@ -27,5 +27,6 @@ public enum GameType
     RainbowTrail,
     Knockabout,
     Xiangqi,
-    Janggi
+    Janggi,
+    Ur
 }

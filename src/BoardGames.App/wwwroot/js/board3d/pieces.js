@@ -92,6 +92,7 @@ export class PieceFactory {
                 : piece === 'Mark' && variant.startsWith('pile|') ? this.knockPile(variant.slice(5)) : null;
             case 'RainbowTrail': return piece === 'Pawn' ? this.raceTokens(variant) : piece === 'Hit' ? this.trailCard(variant) : piece === 'Mark' ? this.cardPile(variant) : null;
             case 'Ludo': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.ludoTokens(variant) : null;
+            case 'Ur': return piece === 'Hit' ? this.urDice(variant) : piece === 'Pawn' ? this.urStack(owner, variant) : null;
             case 'Pachisi': return piece === 'Hit' ? this.cowries(variant) : piece === 'Miss' ? this.dice(variant)
                 : piece === 'Pawn' ? this.pachisiPieces(variant) : null;
             case 'DotsAndBoxes': return piece === 'Pawn' ? this.claimedBox(owner) : this.pencilLine(owner, variant);
@@ -756,6 +757,61 @@ export class PieceFactory {
         }
         const bead = B.MeshBuilder.CreateSphere('beehive-bead', { diameter: 0.08, segments: 10 }, this.scene);
         bead.position.y = 0.39; bead.material = this.mats.plastic('#e8c35a', { gloss: 0.9 }); bead.parent = root;
+        return root;
+    }
+
+    /**
+     * A pile of Ur counters (variant: how many): flat discs in the player's colour, each inlaid with
+     * five dots like the originals. Up to four lie in a stack; more start a second, leaning stack.
+     */
+    urStack(owner, variant) {
+        const n = parseInt(variant, 10) || 0;
+        if (!n) return null;
+        const B = this.B;
+        const hex = this.ownerHex(owner);
+        const root = this.root(`ur-${owner}-${n}`);
+        const body = this.mats.plastic(hex, { gloss: 0.55 });
+        const inlay = this.mats.plastic(mixHex(hex, '#ffffff', 0.75), { gloss: 0.6 });
+        const disc = this.lathe('ur-counter', [[0, 0], [0.33, 0], [0.36, 0.03], [0.36, 0.1], [0.33, 0.13], [0, 0.13]], body, null, 36);
+        for (const [x, z] of [[0, 0], [0.16, 0.16], [-0.16, 0.16], [0.16, -0.16], [-0.16, -0.16]]) {
+            const dot = B.MeshBuilder.CreateCylinder('ur-dot', { diameter: 0.075, height: 0.012, tessellation: 12 }, this.scene);
+            dot.position.set(x, 0.13, z); dot.material = inlay; dot.parent = disc;
+        }
+        disc.setEnabled(false);
+        for (let k = 0; k < n; k++) {
+            const c = disc.clone('ur-counter');
+            c.setEnabled(true);
+            const second = k >= 4;
+            c.position.set(second ? 0.2 : (n > 4 ? -0.14 : 0), (second ? k - 4 : k) * 0.135, second ? 0.05 : 0);
+            c.rotation.y = k * 0.7;
+            c.parent = root;
+        }
+        disc.dispose();
+        return root;
+    }
+
+    /**
+     * Ur's four pyramid dice as thrown (variant: the dice as a bit mask + 1). Two of each die's four
+     * tips are marked; a die scores when a marked tip points up, shown by a white inlaid point.
+     */
+    urDice(variant) {
+        const mask = (parseInt(variant, 10) || 0) - 1;
+        if (mask < 0) return null;
+        const B = this.B;
+        const root = this.root(`ur-dice-${mask}`);
+        const body = this.mats.plastic('#3b2a1e', { gloss: 0.45 });
+        const tip = this.mats.plastic('#fbf7ee', { gloss: 0.85, emissive: 0.25 });
+        for (let k = 0; k < 4; k++) {
+            const die = B.MeshBuilder.CreateCylinder('ur-die', { diameterTop: 0, diameterBottom: 0.72, height: 0.58, tessellation: 3 }, this.scene);
+            die.position.set((k - 1.5) * 0.72, 0.29, (k % 2 ? 0.14 : -0.12));
+            die.rotation.y = k * 1.1 + 0.3;
+            die.material = body; die.parent = root;
+            if (!((mask >> k) & 1)) continue; // an unmarked tip is plain
+            const point = B.MeshBuilder.CreateCylinder('ur-tip', { diameterTop: 0, diameterBottom: 0.25, height: 0.2, tessellation: 3 }, this.scene);
+            point.position.y = 0.2;
+            point.material = tip;
+            point.parent = die;
+        }
         return root;
     }
 

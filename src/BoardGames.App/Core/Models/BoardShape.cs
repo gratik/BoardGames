@@ -14,6 +14,7 @@ public static class BoardShape
     {
         GameType.TakeTheBrain when size == 8 => TakeTheBrainRules.Columns,
         GameType.Xiangqi or GameType.Janggi when size == PalaceChess.GridSize => PalaceChess.Cols, // 9 points by 10
+        GameType.Ur when size == UrRules.BoardDimension => UrRules.Columns, // the board runs down 3 columns of 8
         _ => size,
     };
 }

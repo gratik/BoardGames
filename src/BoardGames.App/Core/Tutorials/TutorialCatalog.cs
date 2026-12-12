@@ -188,6 +188,14 @@ public static class TutorialCatalog
             Play("Your turn again: throw, then move."),
             Say("Any throw that reaches the Charkoni takes a piece home. The first with all four home wins; with four players, opposite players are partners and win together. " + Finish),
         ]),
+        new(GameType.Ur,
+        [
+            Say("Race your seven pieces along the board and off the end. Yours start beside your fourth square (nearest you), go up your own side, down the shared middle row and back along your side to finish."),
+            Play("Throw the four pyramid dice (press Throw or click them) and count the marked tips: 0 to 4. Then pick a piece to move that many squares, or start a new one."),
+            Say("Land on an opponent in the middle row to send it back to its start. The five rosettes give you another throw, and nobody can be taken on the middle rosette."),
+            Play("Your turn again: throw, then move."),
+            Say("You can't land on your own piece, and a piece needs the exact throw to finish. The first with all seven off the board wins. " + Finish),
+        ]),
         new(GameType.RainbowTrail,
         [
             Say("Race along the garden path of coloured stepping stones from the Start gate to the Rainbow's End."),

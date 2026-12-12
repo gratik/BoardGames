@@ -192,6 +192,8 @@ public static class CellDescription
         static string Seeds(int n) => n == 0 ? "empty" : n == 1 ? "1 seed" : $"{n} seeds";
         switch (game)
         {
+            case GameType.Ur when size == UrRules.BoardDimension:
+                return UrCell(index, owner, count);
             case GameType.Mancala when size is MancalaRules.BoardDimension or 5:
             {
                 int pits = MancalaRules.PitsFor(size), ring = MancalaRules.RingFor(size);
@@ -221,6 +223,28 @@ public static class CellDescription
             default:
                 return null;
         }
+    }
+
+    /// <summary>Ur's squares by each side's route ("X's square 4, rosette, X"), its start and finish piles, and the dice.</summary>
+    private static string UrCell(int index, Player owner, int count)
+    {
+        string who = owner == Player.O ? "O" : "X";
+        static string Pieces(int n) => n == 1 ? "1 piece" : $"{n} pieces";
+        if (index == UrRules.DiceCell)
+            return owner == Player.None ? "Dice, not thrown yet" : $"Dice, {who} threw {UrRules.Score(count - 1)}";
+        if (index == UrRules.ThrowerCell) return owner == Player.None ? "Throw in hand" : $"{who} throws next";
+        foreach (var side in new[] { Player.X, Player.O })
+        {
+            string name = side == Player.X ? "X" : "O";
+            if (index == UrRules.StartCell(side)) return $"{name}'s start, {(count == 0 ? "no pieces" : Pieces(count))} waiting";
+            if (index == UrRules.OffCell(side)) return $"{name}'s finished pieces, {(count == 0 ? "none yet" : Pieces(count))}";
+        }
+        if (!UrRules.IsSquare(index)) return "Not in play";
+        string where = UrRules.IsShared(index)
+            ? $"Middle row, square {UrRules.StepOf(Player.X, index)}"
+            : UrRules.StepOf(Player.X, index) is var x and > 0 ? $"X's square {x}" : $"O's square {UrRules.StepOf(Player.O, index)}";
+        if (UrRules.IsRosette(index)) where += ", rosette";
+        return $"{where}, {(owner == Player.None ? "empty" : who)}";
     }
 
     /// <summary>Pachisi's and Ludo's throw and next-thrower cells read as what they hold, not as "hit".</summary>

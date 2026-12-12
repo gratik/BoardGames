@@ -190,6 +190,12 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - With two players a side with no move loses; with more, they just miss the turn (the engine skips them)
 - Computer: distance to the goal tip, stragglers, marbles left at home, the distance to the nearest goal hole still to fill, and marbles parked in another player's goal. The last two stop the endgame stalling, where a lone marble shuffles sideways forever. Against several players it compares itself with the closest rival. Hard looks one reply ahead (the next player's)
 
+### Royal Game of Ur (`UrRules`)
+
+- The board runs down the first 3 columns of an 8×8 grid (`BoardShape.Columns`): row = file along the board, column 0 X's side, 1 the shared middle row, 2 O's side. The side rows have no squares at files 4 and 5, so those cells hold each player's waiting (file 4) and finished (file 5) pieces as counts
+- A piece's step is the same number for both players along the middle row (5–12), so threat checks compare steps directly
+- A throw is `from = ThrowFrom + mask` (bit k: die k shows a marked tip). `DiceCell` (hidden column 3) keeps the last throw so the dice stay on the table; `ThrowerCell` says who throws next (count 1 after a rosette) and is empty while a throw waits to be used
+
 ### Pachisi (`PachisiRules`, `PachisiBoard`)
 
 - A square's count holds every piece on it: two base-5 digits per player (going out, coming back up the shared middle column). Steps: -1 waiting, 0–6 down the middle column, 7–74 the loop, 75–81 back up, 82 home

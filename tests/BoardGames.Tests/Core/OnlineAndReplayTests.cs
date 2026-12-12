@@ -76,7 +76,7 @@ public class OnlineAndReplayTests
         rooms.Join(room.Code, "guest", "Guest", "tab2");
 
         rooms.Disconnect(room, "guest", "tab2");
-        await Task.Delay(300);
+        await WaitUntil(() => !room.IsSeated(Player.O));
 
         Assert.False(room.IsSeated(Player.O));
         Assert.Equal(1, rooms.RoomCount); // the host is still there
@@ -96,8 +96,18 @@ public class OnlineAndReplayTests
         Assert.Null(room.AwaySince(Player.O));
 
         rooms.Disconnect(room, "guest", "tab2");
-        await Task.Delay(300);
+        await WaitUntil(() => !room.IsSeated(Player.O));
         Assert.False(rooms.Resume(room, "guest", "tab2", Player.O));
+    }
+
+    /// <summary>
+    /// Waits for a grace-period timer to fire: polls rather than sleeping a fixed time, since timers
+    /// can run late while the whole test suite is busy.
+    /// </summary>
+    private static async Task WaitUntil(Func<bool> condition)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while (!condition() && DateTime.UtcNow < deadline) await Task.Delay(20);
     }
 
     [Fact]

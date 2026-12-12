@@ -21,6 +21,7 @@ export function variantFor(state, i, piece) {
         case 'SnakesAndLadders': return `${state.counts[i] ?? 0}`; // bitmask of the players on the square
         case 'Knockabout': return i === 14 ? `pile|${state.counts[i] ?? 0}` : `${state.counts[i] ?? 0}`; // cards left, card + 1, or tokens as base-5 digits
         case 'RainbowTrail': return `${state.counts[i] ?? 0}${i === 0 ? '|start' : ''}`; // players' bitmask, card + 1 or cards left
+        case 'Ur': return `${state.counts[i] ?? 0}`; // pieces on the square or in the pile, or the dice mask + 1
         case 'Ludo': return `${state.counts[i] ?? 0}`; // die value, or every player's tokens as base-5 digits
         case 'Pachisi': {
             // Western rules: the dice in hand (bonus moves aren't dice), from doubles + 3 × base-21 amounts.

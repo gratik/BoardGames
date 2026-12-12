@@ -134,7 +134,7 @@ public sealed class YourGameRules : IGameRules
 | `GetWinningLine` | Highlight cells on win (optional) |
 | `GetPointers` | Direction arrows on cells (Take the Brain only) |
 
-Boards are square grids (`Board.Size`). A board with fewer columns than rows keeps the square grid and leaves the extra columns unused: say how many are in play in `BoardShape.Columns`, and the DOM grid, keyboard navigation and 3D board (`BoardSceneState.Columns`) skip the rest. Take the Brain does this (7 of 8), and so do Xiangqi and Janggi (9 of 10).
+Boards are square grids (`Board.Size`). A board with fewer columns than rows keeps the square grid and leaves the extra columns unused: say how many are in play in `BoardShape.Columns`, and the DOM grid, keyboard navigation and 3D board (`BoardSceneState.Columns`) skip the rest. Take the Brain does this (7 of 8), and so do Xiangqi and Janggi (9 of 10). The Royal Game of Ur plays on 3 of 8 and keeps its bookkeeping (the dice) in the hidden columns.
 
 ### Optional interfaces
 
@@ -142,7 +142,7 @@ Implement these on the rules class only when the game needs them; the engine and
 
 | Interface | Use it for | Example |
 |-----------|-----------|---------|
-| `IAiMoveProvider` | A game-specific computer player instead of the generic strategies | Go, Backgammon, Mancala, Snakes and Ladders, Ludo, Pachisi, Rainbow Trail, Knockabout |
+| `IAiMoveProvider` | A game-specific computer player instead of the generic strategies | Go, Backgammon, Mancala, Snakes and Ladders, Ludo, Pachisi, Royal Game of Ur, Rainbow Trail, Knockabout |
 | `IPhaseDescriber` | A hint under the board telling the human what to do next | Battleship placement, Code Breaker |
 | `IGameActions` | Buttons for moves that aren't board clicks | Pass, Roll dice, Random fleet |
 | `IMoveNotation` | Your own Move History notation | Chess algebraic, Go points |

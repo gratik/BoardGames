@@ -90,4 +90,16 @@ public class CellDescriptionTests
         Assert.Equal("Secret code locked", CellDescription.Describe(GameType.CodeBreaker, CodeBreakerRules.LockCell, 11, Player.O, PieceType.Hit));
         Assert.Equal("Row 3, guess scored", CellDescription.Describe(GameType.CodeBreaker, 2 * 11 + CodeBreakerRules.SubmittedMarkerColumn, 11, Player.O, PieceType.Hit));
     }
+
+    [Fact]
+    public void Ur_ReadsSquaresByRoute_AndItsPiles()
+    {
+        const int n = UrRules.BoardDimension;
+        Assert.Equal("X's square 4, rosette, empty", CellDescription.Describe(GameType.Ur, UrRules.CellAt(Player.X, 4), n, Player.None, PieceType.None));
+        Assert.Equal("O's square 13, O", CellDescription.Describe(GameType.Ur, UrRules.CellAt(Player.O, 13), n, Player.O, PieceType.Pawn, 1));
+        Assert.Equal("Middle row, square 8, rosette, X", CellDescription.Describe(GameType.Ur, UrRules.CellAt(Player.X, 8), n, Player.X, PieceType.Pawn, 1));
+        Assert.Equal("X's start, 7 pieces waiting", CellDescription.Describe(GameType.Ur, UrRules.StartCell(Player.X), n, Player.X, PieceType.Pawn, 7));
+        Assert.Equal("O's finished pieces, none yet", CellDescription.Describe(GameType.Ur, UrRules.OffCell(Player.O), n, Player.None, PieceType.None));
+        Assert.Equal("Dice, O threw 3", CellDescription.Describe(GameType.Ur, UrRules.DiceCell, n, Player.O, PieceType.Hit, 0b1101 + 1));
+    }
 }

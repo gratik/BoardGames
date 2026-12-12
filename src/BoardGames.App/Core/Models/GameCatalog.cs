@@ -130,6 +130,9 @@ public static class GameCatalog
             FirstSide: "Play Cho (first)", SecondSide: "Play Han",
             Icon: "楚", Tagline: "Korean chess: no river, palace diagonals, and cannons that must jump", ShowsCaptures: true,
             Variants: JanggiRules.Setups.Select(v => new GameVariant(v.Name, PalaceChessRules.Size)).ToList()),
+        new(GameType.Ur, "Royal Game of Ur", typeof(UrRules), UrRules.BoardDimension,
+            FirstSide: "Throw first", SecondSide: "Throw second",
+            Icon: "🏺", Tagline: "The oldest race game we know: four-sided dice, rosettes and a 4,500-year-old board"),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
@@ -164,7 +167,7 @@ public static class GameCatalog
             GameType.Xiangqi or GameType.Janggi => (PalaceChess.Glyph(game, PieceType.King, side), true),
             GameType.Hex => ("⬢", true),
             GameType.DotsAndBoxes => ("▦", true),
-            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout => ("●", true),
+            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur => ("●", true),
             _ => ("●", true), // Connect Four, Reversi, Nine Men's Morris, Chinese Checkers
         };
     }

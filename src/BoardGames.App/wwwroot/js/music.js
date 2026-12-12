@@ -66,6 +66,10 @@ window.bgMusic = (function () {
         raga: { title: 'Courtyard of the Charkoni', bpm: 84, steps: 16, key: 50, scale: YAMAN, prog: [[0, 7, 12], [0, 7, 12], [0, 7, 14], [0, 7, 12]],
             lead: 'koto', bass: 'drone', chords: 'pad', chordPat: 'x...............', bassPat: 'x.......x.......',
             melody: 'x..x.x..x.x.x...', density: 0.6, drums: { doum: 'x.....x...x.....', frame: '..x.x...x.x..x.x' } },
+        // A plucked lyre over a drone and frame drum, in the old diatonic tuning of the Hurrian songs.
+        lyre: { title: 'Song of the Lyre', bpm: 72, steps: 16, key: 50, scale: DORIAN, prog: [[0, 7, 12], [3, 10, 15], [0, 7, 12], [-2, 5, 10]],
+            lead: 'lute', bass: 'drone', chords: 'arp', chordPat: 'x.......x.......', bassPat: 'x...............',
+            melody: 'x.x..x.xx...x.x.', density: 0.6, drums: { frame: 'x.....x...x..x..' } },
         lounge: { title: 'Black and White', bpm: 78, steps: 16, key: 53, scale: MAJOR, prog: [maj7, m7, dom7, maj7, vi7, m7, dom7, maj7],
             lead: 'piano', bass: 'upright', chords: 'pad', chordPat: 'x...............', bassPat: 'x...x...x...x...',
             melody: 'x..x..x...x..x..', density: 0.5, drums: { brush: 'x.x.x.x.x.x.x.x.' } },
@@ -116,7 +120,7 @@ window.bgMusic = (function () {
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
         Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
-        RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok',
+        RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre',
     };
 
     // ── Audio plumbing ──────────────────────────────────────────────────────────────────────

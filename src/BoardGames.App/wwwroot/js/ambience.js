@@ -14,7 +14,7 @@ window.bgAmbience = (function () {
         Chess: 'study', DotsAndBoxes: 'study',
         Breakthrough: 'wind', Hex: 'wind',
         Go: 'garden', Gomoku: 'garden', Xiangqi: 'garden', Janggi: 'wind', SnakesAndLadders: 'garden', Pachisi: 'garden', RainbowTrail: 'garden',
-        Mancala: 'savanna', ChineseCheckers: 'night',
+        Mancala: 'savanna', Ur: 'savanna', ChineseCheckers: 'night',
         TicTacToe: 'synth', TakeTheBrain: 'synth',
         CodeBreaker: 'hq', Othello: 'room', ConnectFour: 'room', Ludo: 'room',
     };
