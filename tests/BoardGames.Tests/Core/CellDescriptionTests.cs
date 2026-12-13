@@ -11,7 +11,7 @@ public class CellDescriptionTests
     [InlineData(GameType.Othello, 27, 8, Player.O, PieceType.Pawn, "d5, White stone")]
     [InlineData(GameType.TicTacToe, 4, 3, Player.X, PieceType.Mark, "Row 2, column 2, marked X")]
     [InlineData(GameType.TicTacToe, 13, 3, Player.None, PieceType.None, "Layer 2, Row 2, column 2, empty")]
-    [InlineData(GameType.ConnectFour, 45, 7, Player.O, PieceType.Pawn, "Row 7, column 4, Yellow disc")]
+    [InlineData(GameType.ConnectFour, 45, 7, Player.O, PieceType.Pawn, "Row 7, column 4, O disc")]
     [InlineData(GameType.Draughts, 40, 8, Player.X, PieceType.King, "a3, X king")]
     [InlineData(GameType.Battleship, 3, 10, Player.X, PieceType.Hit, "Row 1, column 4, hit")]
     public void Describes_PositionAndContents(GameType game, int index, int size, Player owner, PieceType piece, string expected) =>
