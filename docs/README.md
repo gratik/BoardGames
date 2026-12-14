@@ -97,7 +97,7 @@ When asked to add or modify a game:
 
 | Item | Detail |
 |------|--------|
-| Runtime | .NET 10 (`net10.0`) |
+| Runtime | .NET 11 (`net11.0`), SDK pinned in `global.json` |
 | UI | Blazor Server (Interactive Server) |
 | Tests | xUnit, bUnit, Moq |
 | Persistence | Browser `localStorage` via `IJSRuntime` |

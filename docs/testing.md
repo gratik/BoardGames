@@ -43,7 +43,7 @@ If neither browser can be started, the test passes with a "Skipped" note in its 
 | coverlet.collector | Code coverage |
 | Microsoft.AspNetCore.Mvc.Testing | Web host support |
 
-Target framework: `net10.0`
+Target framework: `net11.0`
 
 ## Test organization
 
