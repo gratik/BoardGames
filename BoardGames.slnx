@@ -6,4 +6,7 @@
     <Project Path="tests/BoardGames.SmokeTests/BoardGames.SmokeTests.csproj" />
     <Project Path="tests/BoardGames.Tests/BoardGames.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/BoardGames.CvcCheck/BoardGames.CvcCheck.csproj" />
+  </Folder>
 </Solution>

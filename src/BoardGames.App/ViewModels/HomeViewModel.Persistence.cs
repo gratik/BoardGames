@@ -16,7 +16,7 @@ public sealed partial class HomeViewModel
 
     private bool _resultPersisted;
 
-    private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X, int Players = 2, int Variant = 0);
+    private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X, int Players = 2, int Variant = 0, string? Clock = null, long ClockXMs = 0, long ClockOMs = 0);
 
     private const string PlayerPrefsKey = "ttt_player_prefs";
     private const string GameStateKey = "ttt_game_state";
@@ -37,6 +37,7 @@ public sealed partial class HomeViewModel
     {
         if (IsOnline) return; // online games live in the room, not in this browser
         if (Tutorial is not null || Puzzle is not null) return; // practice positions aren't your game: keep the last real one
+        if (SharedView is not null) return; // nor is someone else's shared game
         var state = new GameState(
             SelectedGame,
             Mode,
@@ -51,7 +52,10 @@ public sealed partial class HomeViewModel
             PerspectiveSpacing,
             HumanSide,
             _engine.CurrentConfiguration.Players,
-            _engine.CurrentConfiguration.Variant);
+            _engine.CurrentConfiguration.Variant,
+            _engine.Clock?.Control.Name,
+            (long)(_engine.Clock?.Remaining(Player.X).TotalMilliseconds ?? 0),
+            (long)(_engine.Clock?.Remaining(Player.O).TotalMilliseconds ?? 0));
         await _storage.WriteJsonAsync(GameStateKey, state);
     }
 
@@ -80,11 +84,18 @@ public sealed partial class HomeViewModel
             _engine.HumanSide = HumanSide;
             AssignAiNamesIfNeeded();
 
-            var config = new BoardConfiguration(state.Size, state.WinLength, state.Depth) { Players = PlayerCount, Variant = Variant };
+            Clock = TimeControl.Parse(state.Clock);
+            var config = new BoardConfiguration(state.Size, state.WinLength, state.Depth) { Players = PlayerCount, Variant = Variant, Clock = ClockFor(Mode, PlayerCount) };
             // A game that was already over was counted when it ended: restoring it mustn't count it again.
             _resultPersisted = true;
             await _engine.RestoreGame(SelectedGame, Mode, Difficulty, config, state.History);
             _resultPersisted = _engine.Result != GameResult.InProgress;
+            // The clocks carry on where they were at the last move (time since then isn't saved).
+            if (_engine.Clock is { } clock && state.History.Count > 0 && state.ClockXMs > 0 && state.ClockOMs > 0)
+            {
+                clock.Set(TimeSpan.FromMilliseconds(state.ClockXMs), TimeSpan.FromMilliseconds(state.ClockOMs));
+                clock.Resume(_engine.CurrentPlayer);
+            }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

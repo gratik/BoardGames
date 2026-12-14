@@ -88,11 +88,21 @@ window.bgShare = {
         }
         try { await navigator.clipboard.writeText(url); return 'copied'; } catch { return 'failed'; }
     },
-    /** Drops ?room= from the address once the room is open, so a refresh rejoins rather than re-joins. */
-    clearRoomParam: function () {
+    /** Drops ?room= or ?game= from the address once it has been opened, so a refresh doesn't open it again. */
+    clearParam: function (name) {
         const u = new URL(location.href);
-        if (!u.searchParams.has('room')) return;
-        u.searchParams.delete('room');
+        if (!u.searchParams.has(name)) return;
+        u.searchParams.delete(name);
         history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    },
+    clearRoomParam: function () { this.clearParam('room'); },
+    /** Saves text as a file (a saved game, PGN or SGF). */
+    download: function (name, text, mime) {
+        const url = URL.createObjectURL(new Blob([text], { type: mime + ';charset=utf-8' }));
+        const a = Object.assign(document.createElement('a'), { href: url, download: name });
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     },
 };

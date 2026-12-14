@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Plays every game's computer against itself and flags games that mostly draw, are one-sided,
+       never finish, or think too long. Run locally or by the weekly CI job; see docs/testing.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/BoardGames.App/BoardGames.App.csproj" />
+  </ItemGroup>
+
+</Project>

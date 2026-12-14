@@ -21,8 +21,11 @@ public sealed class GameEngine : IGameEngine
     private readonly ILogger<GameEngine> _logger;
     private IGameRules _currentRules;
 
-    public GameEngine(IAiPlayer aiPlayer, IEnumerable<IGameRules> rulesets, ILogger<GameEngine> logger)
+    private readonly TimeProvider _time;
+
+    public GameEngine(IAiPlayer aiPlayer, IEnumerable<IGameRules> rulesets, ILogger<GameEngine> logger, TimeProvider? time = null)
     {
+        _time = time ?? TimeProvider.System;
         _aiPlayer = aiPlayer;
         _rulesets = rulesets;
         _logger = logger;
@@ -45,7 +48,10 @@ public sealed class GameEngine : IGameEngine
         set => _humanSide = value is >= Player.X and <= Player.P6 ? value : Player.X;
     }
     public Difficulty Difficulty { get; private set; } = Difficulty.Medium;
-    public bool CanUndo => _moveHistory.Count > 0;
+    public bool CanUndo => _moveHistory.Count > 0 && Clock is null; // with a clock, as over the board, a move stands
+
+    /// <summary>The game clock, when the game is played with one (<see cref="BoardConfiguration.Clock"/>).</summary>
+    public GameClock? Clock { get; private set; }
     public BoardConfiguration CurrentConfiguration { get; private set; }
     public IReadOnlyList<int> MoveHistory => _moveHistory;
     public IReadOnlyList<Player> MoveMovers => _movers;
@@ -79,6 +85,7 @@ public sealed class GameEngine : IGameEngine
         ResultReason = null;
         Mode = mode;
         Difficulty = difficulty;
+        ResetClock();
         await NotifyGameStateChangedAsync();
     }
 
@@ -102,6 +109,7 @@ public sealed class GameEngine : IGameEngine
         _notations.AddRange(replay.Notations);
         _positions.Clear();
         _positions.AddRange(replay.Positions);
+        ResetClock(); // stopped: a restored game's clock restarts with its next move
 
         await NotifyGameStateChangedAsync();
     }
@@ -201,9 +209,12 @@ public sealed class GameEngine : IGameEngine
         _movers.Add(CurrentPlayer);
         _notations.Add(MoveNotation.Describe(_currentRules, before, Board, from, to, CurrentPlayer));
         _positions.Add(Board.Clone());
+        var mover = CurrentPlayer;
         var toMove = CurrentPlayer;
         (Result, ResultReason) = NextTurn(Board, _positions, ref toMove);
         CurrentPlayer = toMove;
+        if (Result != GameResult.InProgress) Clock?.Stop();
+        else Clock?.MoveMade(mover, toMove);
         await NotifyGameStateChangedAsync();
     }
 
@@ -226,6 +237,30 @@ public sealed class GameEngine : IGameEngine
             if (PlayerHasLegalMoves(board, nextPlayer)) { toMove = nextPlayer; break; }
         }
         return (result, reason);
+    }
+
+    /// <summary>A fresh clock for the current game, if it is played with one; not running until the first move.</summary>
+    private void ResetClock()
+    {
+        Clock?.Dispose();
+        Clock = CurrentConfiguration.Clock is { } control && CurrentConfiguration.Players == 2 && Mode != GameMode.CvC && Result == GameResult.InProgress
+            ? new GameClock(control, _time, OnFlagged)
+            : null;
+    }
+
+    /// <summary>A player's clock reached zero (on the clock's timer thread): the other player wins.</summary>
+    private void OnFlagged(Player player)
+    {
+        if (Result != GameResult.InProgress || CurrentPlayer != player) return;
+        Result = (player == Player.X ? Player.O : Player.X).WinFor();
+        ResultReason = "Out of time";
+        _ = NotifyFlaggedAsync();
+    }
+
+    private async Task NotifyFlaggedAsync()
+    {
+        try { await NotifyGameStateChangedAsync(); }
+        catch (Exception ex) { _logger.LogError(ex, "Announcing a time-out failed."); }
     }
 
     private bool PlayerHasLegalMoves(Board board, Player player)

@@ -1,0 +1,22 @@
+.clock {
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-sm, 0.82rem);
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding: 0.05rem 0.4rem;
+    border-radius: var(--radius-sm, 8px);
+    background: var(--surface-alt);
+    white-space: nowrap;
+    align-self: flex-start;
+}
+
+:global(.plate-o) .clock { align-self: flex-end; }
+
+.clock-running {
+    color: var(--accent-text, #fff);
+    background: var(--plate-color, var(--accent));
+}
+
+.clock-low { color: #fff; background: #c53030; }
+
+.clock-out { color: #c53030; background: transparent; text-decoration: line-through; }

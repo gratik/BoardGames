@@ -48,6 +48,17 @@
                         }
                     </select>
                 }
+                @if (ViewModel.IsClockSupported)
+                {
+                    <select class="select-sm clock-select" value="@(ViewModel.Clock?.Name ?? "")" @onchange="HandleClockChange"
+                            title="Clock (minutes + seconds a move)" disabled="@(ViewModel.Room is not null)">
+                        <option value="">No clock</option>
+                        @foreach (var tc in TimeControl.Presets)
+                        {
+                            <option value="@tc.Name">⏱ @tc.Name</option>
+                        }
+                    </select>
+                }
                 @if (ViewModel.Mode == GameMode.PvC)
                 {
                     <select class="select-sm side-select" value="@ViewModel.HumanSide" @onchange="HandleHumanSideChange" title="Which side you play">
@@ -154,6 +165,8 @@
         if (int.TryParse(e.Value?.ToString(), out var variant))
             await ViewModel.HandleVariantChangedAsync(variant);
     }
+
+    private Task HandleClockChange(ChangeEventArgs e) => ViewModel.HandleClockChangedAsync(e.Value?.ToString());
 
     private async Task HandleDifficultyChange(ChangeEventArgs e)
     {

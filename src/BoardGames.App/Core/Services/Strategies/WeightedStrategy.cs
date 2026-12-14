@@ -29,9 +29,13 @@ public sealed class WeightedStrategy : IAiStrategy
         var win = FindWinningMove(board, player, rules);
         if (win.HasValue) return win.Value;
 
-        // 2. Block opponent win
+        // 2. Block opponent win, by playing there first: only where that move is legal for us too. In
+        //    placement games like Tic-Tac-Toe taking the square blocks it; in Reversi the square may not
+        //    be ours to take, and in movement games the opponent's winning move moves their own piece.
         var block = FindWinningMove(board, opponent, rules);
-        if (block.HasValue) return block.Value;
+        if (block is int b && rules.GetValidDestinations(board, b / 10000 - 1, player).Contains(b % 10000)
+            && rules.GetAvailableMoves(board, player).Contains(b / 10000 - 1))
+            return b;
 
         // 3. Random fallback
         var sources = rules.GetAvailableMoves(board, player)

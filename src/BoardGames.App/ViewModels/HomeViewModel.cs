@@ -50,7 +50,7 @@ public sealed partial class HomeViewModel : IDisposable
         _cvcScheduler = new CvcScheduler(cvcLogger);
         _cameraOverlay = new CameraOverlayManager(cameraLogger);
 
-        _engine.GameStateChanged += OnGameStateChanged;
+        _engine.GameStateChanged += OnLocalStateChanged;
     }
 
     public event Action? StateChanged;
@@ -82,6 +82,14 @@ public sealed partial class HomeViewModel : IDisposable
 
     /// <summary>The chosen rules variant, for games that offer several (<see cref="GameDescriptor.Variants"/>).</summary>
     public int Variant { get; private set; }
+
+    /// <summary>The chosen time control, or null for no clock. Played only where <see cref="IsClockSupported"/>.</summary>
+    public TimeControl? Clock { get; private set; }
+
+    /// <summary>Clocks are for two players taking turns: not against each other's computers, nor in a lesson or puzzle.</summary>
+    public bool IsClockSupported => Mode != GameMode.CvC && (Mode == GameMode.Online || PlayerCount == 2) && Tutorial is null && Puzzle is null && SharedView is null;
+
+    private TimeControl? ClockFor(GameMode mode, int players) => mode != GameMode.CvC && players == 2 ? Clock : null;
     public IReadOnlyList<GameVariant> Variants => GameCatalog.Get(SelectedGame).Variants ?? [];
     public bool IsVariantSupported => Variants.Count > 1 && !IsOnline;
 
@@ -98,7 +106,8 @@ public sealed partial class HomeViewModel : IDisposable
             int size = game.Variants is null ? BoardSize : game.BoardSizeFor(variant);
             int winLength = game.WinLength ?? size;
             int depth = game.Depth > 1 ? game.Depth : Is3D ? size : 1;
-            return new BoardConfiguration(size, winLength, depth) { Players = Mode == GameMode.Online ? 2 : PlayerCount, Variant = variant };
+            int players = Mode == GameMode.Online ? 2 : PlayerCount;
+            return new BoardConfiguration(size, winLength, depth) { Players = players, Variant = variant, Clock = Tutorial is null && Puzzle is null ? ClockFor(Mode, players) : null };
         }
     }
 
@@ -145,6 +154,13 @@ public sealed partial class HomeViewModel : IDisposable
         if (type != SelectedGame) await HandleGameTypeChangedAsync(type);
         else NotifyStateChanged();
     }
+
+    /// <summary>
+    /// The local engine's changes. Most come from this circuit (a click, the computer's move); a clock
+    /// running out comes from its timer, so all are handed to the circuit's dispatcher (inline when
+    /// already on it).
+    /// </summary>
+    private Task OnLocalStateChanged() => DispatchAsync(OnGameStateChanged);
 
     private async Task OnGameStateChanged()
     {
@@ -252,6 +268,8 @@ public sealed partial class HomeViewModel : IDisposable
         if (!_startingTutorial) EndTutorial();
         EndPuzzle();
         CancelReview();
+        if (SharedView is not null) AssignAiNamesIfNeeded(); // the shared game's names go with it
+        EndSharedView();
         if (!Graphics.ReduceMotion) // with reduced motion the clearing animation doesn't play: don't wait for it
         {
             ShowResetAnim = true;
@@ -340,6 +358,17 @@ public sealed partial class HomeViewModel : IDisposable
         await StartNewGameAsync();
     }
 
+    /// <summary>Choose a time control ("5+3"), or none, then start a new game.</summary>
+    public async Task HandleClockChangedAsync(string? name)
+    {
+        var clock = TimeControl.Parse(name);
+        if (clock == Clock || Room is not null) return;
+        EndTutorial();
+        EndPuzzle();
+        Clock = clock;
+        await StartNewGameAsync();
+    }
+
     /// <summary>Choose a game's rules variant, then start a new game.</summary>
     public async Task HandleVariantChangedAsync(int variant)
     {
@@ -403,7 +432,7 @@ public sealed partial class HomeViewModel : IDisposable
             DetachRoom();
             _rooms?.Disconnect(room, _clientId, _connectionId);
         }
-        _engine.GameStateChanged -= OnGameStateChanged;
+        _engine.GameStateChanged -= OnLocalStateChanged;
         _cvcScheduler.Dispose();
         _cameraOverlay.Dispose();
     }

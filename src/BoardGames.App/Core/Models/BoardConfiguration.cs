@@ -19,6 +19,9 @@ public sealed record BoardConfiguration
     /// <summary>Which rules variant is played, for games that offer a choice (0 = the standard rules).</summary>
     public int Variant { get; init; }
 
+    /// <summary>The time control, or null for no clock (two-player games only; see <see cref="Services.GameClock"/>).</summary>
+    public TimeControl? Clock { get; init; }
+
     public int CellCount => Size * Size * Depth;
 
     public BoardConfiguration(int size, int winLength, int depth = 1)

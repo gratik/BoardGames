@@ -8,9 +8,11 @@ BoardGames/
 ├── docs/                        # Developer documentation (this folder)
 ├── src/
 │   └── BoardGames.App/          # Main Blazor web application
-└── tests/
-    ├── BoardGames.Tests/        # xUnit + bUnit tests
-    └── BoardGames.SmokeTests/   # Playwright 3D smoke test (every game, headless Edge/Chrome)
+├── tests/
+│   ├── BoardGames.Tests/        # xUnit + bUnit tests
+│   └── BoardGames.SmokeTests/   # Playwright 3D smoke test (every game, headless Edge/Chrome)
+└── tools/
+    └── BoardGames.CvcCheck/     # Computer-vs-computer checker (weekly CI; see testing.md)
 ```
 
 ## Application project (`src/BoardGames.App/`)
@@ -39,7 +41,7 @@ BoardGames.App/
 │   │   └── IGameRules.cs        # Game rules contract
 │   ├── Models/
 │   │   ├── Board.cs             # Cell grid (players + piece types)
-│   │   ├── BoardConfiguration.cs
+│   │   ├── BoardConfiguration.cs  # Size, players, variant, and the clock's TimeControl
 │   │   ├── GameType.cs          # Enum of supported games
 │   │   ├── GameMode.cs          # PvP, PvC, CvC
 │   │   ├── GameResult.cs
@@ -61,11 +63,13 @@ BoardGames.App/
 │   ├── Puzzles/
 │   │   ├── Puzzle.cs            # A set position (setup moves from the opening) and its goal
 │   │   ├── PuzzleCatalog.cs     # The puzzles per game, easiest first, and the daily puzzle
-│   │   └── PuzzleSession.cs     # One attempt: solved / failed / playing, hint and solution
+│   │   ├── PuzzleSession.cs     # One attempt: solved / failed / playing, hint and solution
+│   │   └── TimeControl.cs       # A clock setting ("5+3") and the presets on offer
 │   ├── Review/
 │   │   └── GameReviewer.cs      # Missed wins and blunders in a finished game, by exact search
 │   └── Services/
 │       ├── GameEngine.cs        # Turn engine
+│       ├── GameClock.cs         # Two-player game clock: runs from the first move, increment, time-out
 │       ├── AiPlayer.cs          # AI router
 │       ├── CvcScheduler.cs      # Delayed AI move scheduling
 │       ├── CameraOverlayManager.cs
@@ -100,6 +104,7 @@ BoardGames.App/
 │   │   ├── GameCell.razor       # Per-cell DOM rendering (fallback / a11y)
 │   │   ├── Rendering/BoardSceneState.cs  # Snapshot sent to the 3D renderer
 │   │   ├── GameStatus.razor     # Player plates, turn/result, move count, captures
+│   │   ├── ClockFace.razor      # One player's clock on their plate; ticks itself
 │   │   ├── GameLobby.razor      # Start screen: the daily puzzle, then a card per game (board stills via js/board3d/lobbyPreviews.js)
 │   │   ├── TutorialPanel.razor  # Coach card above the board during a tutorial
 │   │   ├── PuzzlePanel.razor    # Puzzle card: goal, puzzle picker, hint/solution, verdict

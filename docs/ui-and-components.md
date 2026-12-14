@@ -113,7 +113,7 @@ The header's game chooser: a button showing the current game's icon and name tha
 
 ### GameStatus.razor
 
-A plate for each player (avatar, name) either side of the turn or result text. The plate of the player to move glows in that player's colour (`plate-active`); the other is dimmed (`plate-waiting`); the winner's plate keeps the glow. The icon beside the text is the game's own piece for the side to move (`GameCatalog.TurnIcon`: ♔/♚ in Chess, slate/shell in Go, ✖️/⭕ in Tic-Tac-Toe); plain shapes such as Connect Four's disc are drawn in that player's colour. Under the text is the move count. In games whose `GameDescriptor.ShowsCaptures` is true (Draughts, Take the Brain, Chess, Breakthrough, Hnefatafl) each plate lists the pieces that player has taken, worked out by `CapturedPieces.Of(engine)` (`CaptureTally.Lost` on the start position from `Engine.GetPositionAfter(0)` and the current board, cached per engine); promotions are not counted as captures. The 3D trays beside the board use the same list. Keep `.status-text`, `.status-icon` and the `status-win` / `status-draw` / `status-playing` classes: tests rely on them. With more than two players (`Players` parameter, from `HomeViewModel.PlayersInPlay`) the turn line sits on top and every player's plate follows in a row (`.status-multi`, `.status-plates`; players 3–6 have `plate-extra`).
+A plate for each player (avatar, name) either side of the turn or result text. The plate of the player to move glows in that player's colour (`plate-active`); the other is dimmed (`plate-waiting`); the winner's plate keeps the glow. The icon beside the text is the game's own piece for the side to move (`GameCatalog.TurnIcon`: ♔/♚ in Chess, slate/shell in Go, ✖️/⭕ in Tic-Tac-Toe); plain shapes such as Connect Four's disc are drawn in that player's colour. Under the text is the move count. In games whose `GameDescriptor.ShowsCaptures` is true (Draughts, Take the Brain, Chess, Breakthrough, Hnefatafl) each plate lists the pieces that player has taken, worked out by `CapturedPieces.Of(engine)` (`CaptureTally.Lost` on the start position from `Engine.GetPositionAfter(0)` and the current board, cached per engine); promotions are not counted as captures. The 3D trays beside the board use the same list. Keep `.status-text`, `.status-icon` and the `status-win` / `status-draw` / `status-playing` classes: tests rely on them. When the game has a clock (`Engine.Clock`), each two-player plate shows a `ClockFace` under the name. With more than two players (`Players` parameter, from `HomeViewModel.PlayersInPlay`) the turn line sits on top and every player's plate follows in a row (`.status-multi`, `.status-plates`; players 3–6 have `plate-extra`).
 
 ### GameControls.razor
 
@@ -131,9 +131,13 @@ The bar under the board (`.phase-hint` in `Home.razor`) shows the rules' phase h
 
 When a human moves a pawn to the last rank, `HomeViewModel.HandleHumanMoveAsync` sees the under-promotion destinations (`to + ChessRules.PromotionStride`) and sets `PendingPromotion` instead of moving. `Home.razor` then shows "Promote the pawn to: Queen / Rook / Bishop / Knight / Cancel" in the phase-hint bar; `PromoteAsync(piece)` plays the move with `ChessRules.PromotionMove`.
 
+### ClockFace.razor
+
+One player's clock: `m:ss`, tenths under ten seconds, `role="timer"` with a spoken label but no live region (it would talk every second). It reads `GameClock.Remaining` every 100 ms on its own `PeriodicTimer` and re-renders only itself, and only when the text changes, so the page doesn't redraw for the clock. Classes: `clock-running` (filled in the player's colour), `clock-low` (red, under 20 seconds), `clock-out` (struck through at zero).
+
 ### MainLayout.razor
 
-Header toolbar with all global controls. The game picker lists `GameCatalog.All` in order, using each entry's `Name`. Subscribes to `ViewModel.StateChanged` for re-renders.
+Header toolbar with all global controls. The clock picker (*No clock*, or a `TimeControl.Presets` entry such as *⏱ 5+3*) shows when `HomeViewModel.IsClockSupported` (two players, not CvC, not a lesson, puzzle or shared game) and is locked inside an online room, which keeps the host's clock. The game picker lists `GameCatalog.All` in order, using each entry's `Name`. Subscribes to `ViewModel.StateChanged` for re-renders.
 
 ### SoundControls.razor (sound bar)
 

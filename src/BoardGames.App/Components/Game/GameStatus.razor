@@ -85,6 +85,10 @@
             <span class="player-avatar">@GetInitials(name)</span>
             <span class="plate-body">
                 <span class="plate-name">@name</span>
+                @if (Engine.Clock is { } clock && side is Player.X or Player.O)
+                {
+                    <ClockFace Clock="clock" Side="side" Name="@name" />
+                }
                 @if (taken.Count > 0)
                 {
                     <span class="plate-captures" title="Pieces captured">

@@ -1,0 +1,63 @@
+@using BoardGames.App.Core.Services
+@implements IDisposable
+
+@* One player's clock: m:ss, tenths under ten seconds. It ticks itself while it runs, so the page
+   doesn't re-render for it. Not a live region: screen readers read it when they reach it. *@
+<span class="clock @(_running ? "clock-running" : null) @(_left <= LowTime && _left > TimeSpan.Zero ? "clock-low" : null) @(_left == TimeSpan.Zero ? "clock-out" : null)"
+      role="timer" aria-label="@($"{Name}'s clock: {Spoken(_left)}")" title="@($"{Clock.Control.Name} clock")">
+    ⏱ @Format(_left)
+</span>
+
+@code {
+    private static readonly TimeSpan LowTime = TimeSpan.FromSeconds(20);
+
+    [Parameter, EditorRequired] public GameClock Clock { get; set; } = default!;
+    [Parameter, EditorRequired] public Player Side { get; set; }
+    [Parameter] public string Name { get; set; } = "";
+
+    private readonly CancellationTokenSource _stop = new();
+    private TimeSpan _left;
+    private bool _running;
+
+    protected override void OnParametersSet() => Read();
+
+    protected override void OnInitialized() => _ = TickAsync();
+
+    private void Read()
+    {
+        _left = Clock.Remaining(Side);
+        _running = Clock.Running == Side;
+    }
+
+    private async Task TickAsync()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(100));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_stop.Token))
+            {
+                var (left, running) = (_left, _running);
+                Read();
+                // Redraw only when the shown text or state changes (once a second, or each tenth at the end).
+                if (running != _running || Format(left) != Format(_left))
+                    await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (ObjectDisposedException) { } // the circuit went away
+    }
+
+    public static string Format(TimeSpan t) =>
+        t < TimeSpan.FromSeconds(10)
+            ? $"{Math.Floor(t.TotalSeconds * 10) / 10:0.0}"
+            : t >= TimeSpan.FromHours(1) ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $"{(int)t.TotalMinutes}:{t.Seconds:00}";
+
+    private static string Spoken(TimeSpan t) =>
+        t.TotalMinutes >= 1 ? $"{(int)t.TotalMinutes} min {t.Seconds} s" : $"{t.Seconds} seconds";
+
+    public void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+    }
+}

@@ -68,8 +68,8 @@ public class MainLayoutTests : BunitContext
         var cut = Render<MainLayout>();
         
         // Default is PvP
-        // select 0: Mode, select 1: Difficulty (the game is chosen with the GamePicker)
-        var diffSelect = cut.FindAll(".header-game-controls select")[1];
+        // Found by its title: the selects shown depend on the game and mode (clock, players, rules…).
+        var diffSelect = cut.Find(".header-game-controls select[title=Difficulty]");
         Assert.True(diffSelect.HasAttribute("disabled"));
     }
 
@@ -79,8 +79,7 @@ public class MainLayoutTests : BunitContext
         SetupServices();
         var cut = Render<MainLayout>();
 
-        // select 2: BoardSize
-        var boardSizeSelect = cut.FindAll(".header-game-controls select")[2];
+        var boardSizeSelect = cut.Find(".header-game-controls select[title='Board Size']");
         var options = boardSizeSelect.QuerySelectorAll("option");
 
         Assert.Equal(6, options.Count);

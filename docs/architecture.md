@@ -109,6 +109,25 @@ Components subscribe in `OnInitialized` and unsubscribe in `Dispose`.
   - **Leave** frees the seat at once. A room with no players and no spectators closes.
 - **Reactions:** 👍 👏 😮 😂 🔥 🤝 buttons in the room bar call `OnlineRoom.React`, which allows one reaction per connection every 0.7 s and only these emoji. The `Reacted` event reaches every circuit in the room, and each shows the emoji and the sender's name floating up over the board for 2.6 s (`ViewModel.Reactions`).
 
+## Clocks
+
+A game can be played with a clock: `BoardConfiguration.Clock` holds a `TimeControl` (minutes + seconds a move, from `TimeControl.Presets`), and `GameEngine` gives it a `GameClock` for two-player games not played computer against computer.
+
+- **Rules:** nothing runs until the first move, which isn't timed. Then the clock of the player to move runs; handing the turn over adds the increment (an extra turn, as in Mancala, doesn't). When a clock reaches zero the other player wins, reason *Out of time*. The game ending on the board stops both clocks. With a clock **undo is off** (`CanUndo`), as over the board.
+- **Threads:** `GameClock` is locked inside, because moves arrive on a circuit and the time-out on a timer (`TimeProvider.CreateTimer`; `TimeProvider` comes from DI, so tests use `FakeTimeProvider`). The engine raises `GameStateChanged` from that timer, so the view model subscribes to its local engine through `OnLocalStateChanged`, which hands every change to the circuit's dispatcher (inline when already on it). Room engines were already dispatched.
+- **Online:** the room's engine has the clock, so both players and spectators read the same one; the host's setting applies, and the picker is locked in a room.
+- **Saving:** the time control and both remaining times are saved with the game after every move; a reload carries on from there with the player to move (time since the last move isn't saved). Shared games and the review replay have no clock.
+
+## Sharing games
+
+`Core/Sharing` holds a game as it travels (`SharedGame`): the game, its settings, every move in the engine's encoding, the players' names and the date. Replaying the moves rebuilds it, so the dice and hidden pieces come back exactly as they were.
+
+- **Formats:** the saved file (`*.game.json`) is the record as JSON (`format: "boardgames.game"`, `version: 1`). A share link (`/?game=…`) is the same JSON, Brotli-compressed and base64url-encoded: a 300-move game of Go fits in under 1,200 characters.
+- **Reading is defensive:** `SharedGame.TryRead` takes a link code or a file's text and returns null with a reason for anything malformed, of another format, from a newer version, too large (it stops decompressing at 256 KB) or naming an unknown game. Names are cut to 40 characters. Whether the moves are legal is the engine's business when it replays them; if only some replay, the banner says how many.
+- **Standard formats** (`GameExport`, export only): PGN for Chess (X is White, the engine's SAN, wrapped under 80 columns) and SGF for Go (X is Black, passes as empty moves, area scoring and the app's komi).
+- **The share bar** under Move History: 🔗 **Share link** (share sheet, else clipboard, else a box to copy from), ⬇ **Save** (the file), ⬇ **PGN** / **SGF** where the game has one, 📂 **Open** (a saved file, via `InputFile`, 512 KB at most). The result card has 🔗 **Share** too.
+- **Viewing someone else's game** (`OpenSharedGameAsync`): view only (`InputLocked`), in PvP mode so no computer moves, with the shared names. `SharedView` stops `SaveGameStateAsync` writing over your own game, and the result never counts towards your record. **Back to my game** restores your settings and your saved game; starting any new game also leaves the shared one.
+
 ## Persistence
 
 All storage from C# goes through `IBrowserStorage` (`Infrastructure/BrowserStorage.cs`), which calls `tttStorage` in `localStorage.js`. It reads and writes strings or JSON, in `StorageArea.Local` or `StorageArea.Session`, and never throws:

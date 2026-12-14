@@ -16,9 +16,67 @@ namespace BoardGames.App.Core.Services;
 /// square promotes to a queen. Draws by stalemate, threefold repetition, the 50-move rule and
 /// insufficient material are reported through <see cref="IPositionHistoryRules"/>.
 /// </summary>
-public sealed class ChessRules : IGameRules, IMoveNotation, IPositionHistoryRules
+public sealed class ChessRules : IGameRules, IMoveNotation, IPositionHistoryRules, IAiMoveProvider
 {
+    private readonly Random _random;
+
+    public ChessRules() : this(new Random()) { }
+
+    /// <param name="random">Breaks ties between Medium's equally good moves (seed it for repeatable games).</param>
+    public ChessRules(Random random) => _random = random;
+
     public GameType Type => GameType.Chess;
+
+    /// <summary>
+    /// Medium looks one reply ahead on material: it takes what's free, keeps its pieces out of reach,
+    /// and mates in one, choosing at random between moves within a third of a pawn of the best. (The
+    /// generic Medium played at random unless it could mate at once, so most games reached the
+    /// 50-move draw.) Easy and Hard use the generic strategies.
+    /// </summary>
+    public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
+    {
+        if (difficulty != Difficulty.Medium) return null;
+        var opponent = player == Player.X ? Player.O : Player.X;
+        var scored = new List<(int Move, int Score)>();
+        foreach (var from in GetAvailableMoves(board, player))
+            foreach (var to in GetValidDestinations(board, from, player))
+            {
+                var after = board.Clone();
+                ExecuteMove(after, from, to, player);
+                scored.Add(((from + 1) * 10000 + to, WorstReply(after, player, opponent)));
+            }
+        if (scored.Count == 0) return null;
+        int best = scored.Max(s => s.Score);
+        var near = scored.Where(s => s.Score >= best - 30).ToList();
+        return near[_random.Next(near.Count)].Move;
+    }
+
+    /// <summary>The material balance for <paramref name="me"/> after the opponent's best reply.</summary>
+    private int WorstReply(Board board, Player me, Player opponent)
+    {
+        const int Mate = 1_000_000;
+        switch (CheckResult(board, opponent))
+        {
+            case GameResult.Draw: return 0;
+            case GameResult.InProgress: break;
+            case var won: return won == me.WinFor() ? Mate : -Mate;
+        }
+        int worst = int.MaxValue;
+        foreach (var from in GetAvailableMoves(board, opponent))
+            foreach (var to in GetValidDestinations(board, from, opponent))
+            {
+                var reply = board.Clone();
+                ExecuteMove(reply, from, to, opponent);
+                int score = CheckResult(reply, me) switch
+                {
+                    var r when r == opponent.WinFor() => -Mate,
+                    GameResult.Draw => 0, // stalemate
+                    _ => HeuristicEvaluate(reply, me),
+                };
+                worst = Math.Min(worst, score);
+            }
+        return worst;
+    }
 
     /// <summary>Promotion choices, in encoding order (0 = queen, the default).</summary>
     public static readonly PieceType[] PromotionPieces = [PieceType.Queen, PieceType.Rook, PieceType.Bishop, PieceType.Knight];

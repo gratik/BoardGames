@@ -25,6 +25,7 @@ builder.Services.AddScoped<IAiStrategy, RandomStrategy>();
 builder.Services.AddScoped<IAiStrategy, WeightedStrategy>();
 builder.Services.AddScoped<IAiStrategy, MinimaxStrategy>();
 builder.Services.AddScoped<IAiPlayer, AiPlayer>();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IGameEngine, GameEngine>();
 builder.Services.AddScoped<IBrowserStorage, BrowserStorage>();
 builder.Services.AddScoped<IStatsService, LocalStorageStatsService>();

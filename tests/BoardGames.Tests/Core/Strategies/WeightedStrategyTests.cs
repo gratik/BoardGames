@@ -53,4 +53,36 @@ public class WeightedStrategyTests
         int move = _strategy.ChooseMove(board, Player.X, _rules);
         Assert.Equal(2, move % 10000); // should win, not block
     }
+
+    [Theory]
+    [InlineData(GameType.Othello)]
+    [InlineData(GameType.Chess)]
+    [InlineData(GameType.Draughts)]
+    public void ChooseMove_OnlyEverPlaysLegalMoves(GameType type)
+    {
+        // Blocking used to play the opponent's winning move as Medium's own: in Reversi a disc that
+        // flips nothing, in Chess or Draughts a move of the opponent's piece. Found by the
+        // computer-vs-computer checker (tools/BoardGames.CvcCheck).
+        for (int seed = 0; seed < 5; seed++)
+        {
+            var strategy = new WeightedStrategy(new Random(seed));
+            var rules = (BoardGames.App.Core.Interfaces.IGameRules)Activator.CreateInstance(GameCatalog.Get(type).RulesType)!;
+            int size = GameCatalog.Get(type).BoardSize;
+            var board = new Board(new BoardConfiguration(size, size, 1));
+            rules.InitializeBoard(board);
+            var mover = Player.X;
+            for (int ply = 0; ply < 60 && rules.CheckResult(board, mover) == GameResult.InProgress; ply++)
+            {
+                if (!rules.GetAvailableMoves(board, mover).Any(f => rules.GetValidDestinations(board, f, mover).Count > 0))
+                {
+                    mover = mover == Player.X ? Player.O : Player.X; // a pass, as in Reversi
+                    continue;
+                }
+                int move = strategy.ChooseMove(board, mover, rules), from = move / 10000 - 1, to = move % 10000;
+                Assert.True(rules.GetValidDestinations(board, from, mover).Contains(to), $"{type}, seed {seed}, ply {ply}: {mover} played {from}→{to}, which isn't legal");
+                rules.ExecuteMove(board, from, to, mover);
+                mover = mover == Player.X ? Player.O : Player.X;
+            }
+        }
+    }
 }

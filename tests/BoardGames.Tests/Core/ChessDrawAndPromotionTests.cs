@@ -32,6 +32,36 @@ public class ChessDrawAndPromotionTests
         return new GameEngine(ai, [new TicTacToeRules(), new ChessRules()], Mock.Of<ILogger<GameEngine>>());
     }
 
+    // ── Medium computer ─────────────────────────────────────────────
+
+    [Fact]
+    public void Medium_TakesAFreeQueen_ButNotADefendedPawn()
+    {
+        // Medium looks one reply ahead on material. It used to be the generic Medium: mate in one,
+        // otherwise any move at random (found by the computer-vs-computer checker).
+        for (int seed = 0; seed < 10; seed++)
+        {
+            var rules = new ChessRules(new Random(seed));
+            var free = Position(("d1", Player.X, PieceType.Queen), ("e1", Player.X, PieceType.King),
+                                ("d5", Player.O, PieceType.Queen), ("h8", Player.O, PieceType.King));
+            Assert.Equal((Sq("d1") + 1) * 10000 + Sq("d5"), rules.ChooseAiMove(free, Player.X, Difficulty.Medium));
+
+            var defended = Position(("d1", Player.X, PieceType.Queen), ("e1", Player.X, PieceType.King),
+                                    ("d5", Player.O, PieceType.Pawn), ("e6", Player.O, PieceType.Pawn), ("h8", Player.O, PieceType.King));
+            Assert.NotEqual((Sq("d1") + 1) * 10000 + Sq("d5"), rules.ChooseAiMove(defended, Player.X, Difficulty.Medium));
+        }
+    }
+
+    [Fact]
+    public void EasyAndHard_KeepTheGenericComputers()
+    {
+        var board = new Board(Config);
+        var rules = new ChessRules(new Random(1));
+        rules.InitializeBoard(board);
+        Assert.Null(rules.ChooseAiMove(board, Player.X, Difficulty.Easy));
+        Assert.Null(rules.ChooseAiMove(board, Player.X, Difficulty.Hard));
+    }
+
     // ── Promotion ───────────────────────────────────────────────────
 
     [Fact]

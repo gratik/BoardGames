@@ -1,0 +1,47 @@
+name: Computer-vs-computer check
+
+# Weekly: plays every game's computer against itself (and Hard against Medium) and fails if a game
+# mostly draws, is one-sided, doesn't finish, thinks too long, or Hard can't beat Medium. Too slow for
+# every push; GitHub emails about a failed scheduled run. The report is in the run's summary.
+on:
+  schedule:
+    - cron: "0 5 * * 1"   # Mondays, 05:00 UTC
+  workflow_dispatch:
+    inputs:
+      games:
+        description: Games per matchup
+        default: "20"
+      only:
+        description: Just these games (GameType names, comma-separated; empty for all)
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Play every game
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build tools/BoardGames.CvcCheck --configuration Release
+
+      - name: Play
+        env:
+          GAMES: ${{ inputs.games || '20' }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          args=(--games "$GAMES" --budget 180 --strength --summary "$GITHUB_STEP_SUMMARY")
+          [ -n "$ONLY" ] && args+=(--only "$ONLY")
+          dotnet run --project tools/BoardGames.CvcCheck --configuration Release --no-build -- "${args[@]}"

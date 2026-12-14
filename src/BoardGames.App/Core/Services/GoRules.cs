@@ -20,7 +20,7 @@ namespace BoardGames.App.Core.Services;
 /// State in <see cref="Board.GetCount"/>: the ko point has count 1; cell 0's count also carries the
 /// number of consecutive passes in its hundreds (so 100/200 = one/two passes).
 /// </summary>
-public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions
+public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions, IPositionHistoryRules
 {
     public GameType Type => GameType.Go;
 
@@ -50,6 +50,31 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
     // ── Board state stored in counts ────────────────────────────────
 
     public static int Passes(Board board) => board.GetCount(0) / PassUnit;
+
+    /// <summary>
+    /// The simple ko rule stops a single stone being retaken at once, but longer cycles (a triple ko)
+    /// can repeat for ever. As in traditional rules, that game has no result: the third time the same
+    /// stones come round with the same side to play, it ends drawn. Found by the computer-vs-computer
+    /// checker, where Medium and Hard looped through six captures until the move cap.
+    /// </summary>
+    public (GameResult Result, string Reason)? CheckHistory(IReadOnlyList<Board> positions, Player toMove)
+    {
+        if (positions.Count < 9 || !IsValidBoard(positions[^1])) return null;
+        var last = positions[^1];
+        int seen = 1;
+        for (int i = positions.Count - 3; i >= 0; i -= 2)
+            if (SameStones(positions[i], last) && ++seen == 3)
+                return (GameResult.Draw, "No result: the same position came round three times");
+        return null;
+    }
+
+    private static bool SameStones(Board a, Board b)
+    {
+        if (a.CellCount != b.CellCount) return false;
+        for (int i = 0; i < a.CellCount; i++)
+            if (a[i] != b[i]) return false;
+        return true;
+    }
     private static int KoPoint(Board board)
     {
         for (int i = 0; i < board.CellCount; i++)

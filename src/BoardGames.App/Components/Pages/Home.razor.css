@@ -418,3 +418,17 @@
     font-family: Consolas, "Courier New", monospace;
     font-size: 0.85rem;
 }
+
+.shared-panel { border-left-color: #2f855a; }
+
+.share-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 0.8rem;
+    margin-top: 0.75rem;
+}
+
+.share-open { cursor: pointer; }
+.share-notice { color: var(--text-secondary); font-size: 0.85rem; }

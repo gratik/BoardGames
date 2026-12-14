@@ -26,7 +26,7 @@ public sealed partial class HomeViewModel
     public Player ViewerSide => IsOnline ? (Seat == Player.None ? Player.X : Seat) : HumanSide;
 
     /// <summary>True when this browser may not move right now (replaying, or not your online turn).</summary>
-    public bool InputLocked => IsReplaying || TutorialBusy || Puzzle is { Status: not PuzzleStatus.Playing }
+    public bool InputLocked => IsReplaying || TutorialBusy || Puzzle is { Status: not PuzzleStatus.Playing } || SharedView is not null
         || (IsOnline && (Room is null || !Room.IsFull || _engine.CurrentPlayer != Seat));
 
     private const string ClientIdKey = "bg_client_id";
@@ -136,12 +136,13 @@ public sealed partial class HomeViewModel
 
     private async Task AttachRoomAsync(OnlineRoom room, Player seat)
     {
+        EndSharedView();
         _cvcScheduler.Cancel();
         ExitReplay();
         EndTutorial();
         EndPuzzle();
         OnlineError = null;
-        _engine.GameStateChanged -= OnGameStateChanged;
+        _engine.GameStateChanged -= OnLocalStateChanged;
         _engine = room.Engine;
         _engine.GameStateChanged += OnRoomStateChanged;
         Room = room;
@@ -183,7 +184,7 @@ public sealed partial class HomeViewModel
         ShowInviteLink = false;
         _reactions.Clear();
         _engine = _localEngine;
-        _engine.GameStateChanged += OnGameStateChanged;
+        _engine.GameStateChanged += OnLocalStateChanged;
     }
 
     /// <summary>After a refresh or a dropped connection: back into the room this browser was playing in.</summary>

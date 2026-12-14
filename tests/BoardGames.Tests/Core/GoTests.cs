@@ -18,6 +18,22 @@ public class GoTests
     }
 
     [Fact]
+    public void ACycleOfPositions_EndsTheGame_TheThirdTimeRound()
+    {
+        // A triple ko cycles through six positions, so each comes back with the same side to play,
+        // and nothing ends it: the third time round the game is drawn ("no result").
+        var rules = new GoRules();
+        Board Stones(int at) { var b = NewBoard(); b.MakeMove(at, Player.X, PieceType.Mark); return b; }
+        var cycle = Enumerable.Range(1, 6).Select(Stones).ToList();
+        var positions = new List<Board> { NewBoard() };
+        positions.AddRange(cycle);
+        positions.AddRange(cycle);
+        Assert.Null(rules.CheckHistory(positions, Player.X)); // twice round: play on
+        positions.Add(cycle[0]);
+        Assert.Equal(GameResult.Draw, rules.CheckHistory(positions, Player.O)?.Result); // a third time
+    }
+
+    [Fact]
     public void SurroundingAStone_CapturesIt()
     {
         var rules = new GoRules();

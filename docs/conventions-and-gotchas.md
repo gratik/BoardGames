@@ -182,6 +182,7 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - X = black (first), O = white with 6.5 komi on 9×9 and 7.5 on the bigger boards (`KomiFor`); area scoring (stones + territory), so no draws
 - Passing is a move: `from = GoRules.PassFrom` (200000), `to = 0`. `GoRules.GetActions` (`IGameActions`) offers the Pass button. Move History labels it "Pass"
 - State in counts: the ko point has count 1, and cell 0's count carries consecutive passes ×100. `SetState` clears and rewrites both on every move
+- Only the simple ko is forbidden. A longer cycle (a triple ko) ends the game drawn, "no result", the third time the same stones come round with the same side to play (`IPositionHistoryRules.CheckHistory`, comparing stones only)
 - The computer runs flat Monte-Carlo playouts (eyes are never filled), plus tactical priors for captures, atari rescues and self-atari, because random playouts alone undervalue them
 - On 13×13 and 19×19 it first shortlists moves (`Shortlist`: within two points of a stone, or a star point; the best 24 on Medium, 40 on Hard) and spreads the 9×9 playout budget over the bigger board, so a move still takes about as long
 - `BoardSceneState.Territory` is filled once the game is over, so the board can show each side's area

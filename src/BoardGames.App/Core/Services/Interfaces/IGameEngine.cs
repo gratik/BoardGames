@@ -35,6 +35,9 @@ public interface IGameEngine
     /// <summary>The active AI difficulty.</summary>
     Difficulty Difficulty { get; }
 
+    /// <summary>The game clock when the game is played with one, else null. Undo is off while it is.</summary>
+    GameClock? Clock { get; }
+
     /// <summary>The current board configuration.</summary>
     BoardConfiguration CurrentConfiguration { get; }
 
