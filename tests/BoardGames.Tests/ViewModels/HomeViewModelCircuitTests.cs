@@ -90,10 +90,14 @@ public class HomeViewModelCircuitTests
         vm.HandleStepPlayChanged(true);
         vm.HandleStepPlayChanged(true);
         vm.StateChanged += () => Interlocked.Increment(ref steps);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         await Task.Delay(1100);
+        var elapsed = clock.ElapsedMilliseconds;
+        var seen = steps;
 
-        // One loop steps (and redraws) once every 700 ms, so once by now; two loops would redraw twice.
-        Assert.True(steps <= 1, $"{steps} steps in 1.1 s: more than one loop was running.");
+        // One loop steps (and redraws) once every 700 ms; two loops would redraw twice as often.
+        // Measured, because a slow CI runner can stretch the delay past a second step of one loop.
+        Assert.True(seen <= elapsed / 700, $"{seen} steps in {elapsed} ms: more than one loop was running.");
         vm.HandleStepPlayChanged(false);
     }
 
