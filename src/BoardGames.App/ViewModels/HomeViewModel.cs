@@ -250,10 +250,13 @@ public sealed partial class HomeViewModel : IDisposable
 
         if (!_startingTutorial) EndTutorial();
         EndPuzzle();
-        ShowResetAnim = true;
-        NotifyStateChanged();
-        await Task.Delay(350);
-        ShowResetAnim = false;
+        if (!Graphics.ReduceMotion) // with reduced motion the clearing animation doesn't play: don't wait for it
+        {
+            ShowResetAnim = true;
+            NotifyStateChanged();
+            await Task.Delay(350);
+            ShowResetAnim = false;
+        }
         _cvcScheduler.Cancel();
         _cameraOverlay.Reset();
         _resultPersisted = false;

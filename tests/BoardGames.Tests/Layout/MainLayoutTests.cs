@@ -40,6 +40,11 @@ public class MainLayoutTests : BunitContext
         Services.AddScoped<IBrowserStorage>(_ => new BoardGames.Tests.Infrastructure.FakeBrowser().Storage);
         Services.AddScoped<HomeViewModel>();
 
+        // Reduced motion: starting a game skips the 350 ms clearing animation, so it finishes before the
+        // next click instead of re-rendering in the background mid-test (which made a click land on a
+        // replaced element and do nothing, on slower CI machines).
+        Services.GetRequiredService<HomeViewModel>().SetGraphicsAsync(new GraphicsSettings { ReduceMotion = true }).GetAwaiter().GetResult();
+
     }
 
     [Fact]
