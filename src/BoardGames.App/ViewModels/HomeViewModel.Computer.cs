@@ -1,0 +1,80 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.JSInterop;
+using BoardGames.App.Core.Models;
+using BoardGames.App.Core.Services;
+using BoardGames.App.Core.Services.Interfaces;
+using BoardGames.App.Core.Tutorials;
+using BoardGames.App.Core.Puzzles;
+using BoardGames.App.Core.Progress;
+using System.Text.Json;
+
+namespace BoardGames.App.ViewModels;
+
+public sealed partial class HomeViewModel
+{
+    // ── Computer moves and the CvC loop ─────────────────────────────
+
+    /// <summary>True when the computer should make the next move.</summary>
+    private bool IsAiTurn => _engine.Result == GameResult.InProgress
+        && (Mode == GameMode.CvC || (Mode == GameMode.PvC && _engine.CurrentPlayer != HumanSide));
+
+    public string CameraOverlayClass => _cameraOverlay.ShowCameraFlash ? "active flash" : _cameraOverlay.ShowVictoryHold ? "active hold" : string.Empty;
+    public bool CameraOverlayActive => _cameraOverlay.ShowCameraFlash || _cameraOverlay.ShowVictoryHold;
+    public string? CameraCueMessage => _cameraOverlay.CueMessage;
+    public string? CameraOverlayText => _cameraOverlay.OverlayText;
+
+    private int _cvcMoveDelay = 600;
+    private bool _dramaticWinPending;
+
+    private const int CvcStartDelay = 600;
+    private const int CvcMinDelay = 30;
+    private const double CvcDecayFactor = 0.75;
+    private const int CameraFlashDurationMs = 1400;
+    private const int VictoryHoldDurationMs = 1000;
+    private const int DramaticHoldBonusMs = 600;
+
+    private async Task TriggerAiMoveWithIndicatorAsync()
+    {
+        if (!IsAiTurn) return;
+        
+        IsAiThinking = true;
+        NotifyStateChanged();
+        
+        try
+        {
+            await _engine.TriggerAiMove();
+        }
+        finally
+        {
+            IsAiThinking = false;
+            NotifyStateChanged();
+        }
+    }
+
+    private void ScheduleCvcRestart(bool dramaticHold = false)
+    {
+        int pauseMs = Math.Max(120, _cvcMoveDelay * 3);
+        if (dramaticHold) pauseMs += DramaticHoldBonusMs;
+        _cvcScheduler.Cancel();
+        _cameraOverlay.Cancel();
+        _cvcScheduler.Schedule(pauseMs, async () =>
+        {
+            if (Mode != GameMode.CvC) return;
+            _resultPersisted = false;
+            _cameraOverlay.Cancel();
+            AssignAiNamesIfNeeded();
+            await _engine.StartGame(SelectedGame, GameMode.CvC, Difficulty, BoardConfig);
+            NotifyStateChanged();
+            _cvcScheduler.Schedule(_cvcMoveDelay, TriggerAiMoveWithIndicatorAsync);
+        });
+        _dramaticWinPending = false;
+    }
+
+    private bool TryTriggerForkHighlight(Player player)
+    {
+        if (!HasForkOpportunity(player)) return false;
+        _dramaticWinPending = true;
+        _cameraOverlay.TriggerFlash("Strategic fork", $"{GetPlayerLabel(player)} is creating a fork", CameraFlashDurationMs, NotifyStateChanged);
+        return true;
+    }
+}

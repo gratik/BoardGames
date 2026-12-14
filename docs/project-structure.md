@@ -19,7 +19,13 @@ BoardGames/
 BoardGames.App/
 ├── Program.cs                   # DI registration, middleware pipeline
 ├── ViewModels/
-│   ├── HomeViewModel.cs         # Central UI orchestrator (partial class: game flow, settings, persistence)
+│   ├── HomeViewModel.cs         # Central UI orchestrator (partial class): game flow, new game, game options
+│   ├── HomeViewModel.Moves.cs   # Human moves: selection, hover, promotion, actions, undo
+│   ├── HomeViewModel.Computer.cs # Computer moves and the CvC loop (camera cues, fork flash)
+│   ├── HomeViewModel.Hints.cs   # Hints and Tic-Tac-Toe fork/block highlights
+│   ├── HomeViewModel.Players.cs # Player names, colours, seats, computer names
+│   ├── HomeViewModel.Settings.cs # Sound, help, perspective and graphics settings
+│   ├── HomeViewModel.Persistence.cs # Saving and loading the game, player prefs and results
 │   ├── HomeViewModel.Announcements.cs # Screen-reader announcements
 │   ├── HomeViewModel.Online.cs  # Online rooms: join, rejoin, reactions, away countdown
 │   ├── HomeViewModel.Tutorials.cs
@@ -147,9 +153,9 @@ REFERENCE/
 | Add a game | `IGameRules.cs`, similar rules class, `GameType.cs`, `Core/Models/GameCatalog.cs`, `Components/Help/` |
 | Fix turn logic | `GameEngine.cs`, relevant `*Rules.cs` |
 | Fix AI | `AiPlayer.cs`, `Strategies/*`, rules `HeuristicEvaluate` |
-| Fix CvC loop | `HomeViewModel.cs` (`OnGameStateChanged`, `TriggerAiMoveWithIndicatorAsync`), `CvcScheduler.cs` |
+| Fix CvC loop | `HomeViewModel.cs` (`OnGameStateChanged`), `HomeViewModel.Computer.cs`, `CvcScheduler.cs` |
 | Fix board/piece display | `wwwroot/js/board3d/*`, `BoardSceneState.cs`; DOM fallback in `GameCell.razor` |
-| Fix persistence | `HomeViewModel.cs` (save/load), `LocalStorageStatsService.cs` |
+| Fix persistence | `HomeViewModel.Persistence.cs`, `LocalStorageStatsService.cs` |
 | Add header control | `MainLayout.razor` |
 | Add help text | `Components/Help/{GameType}Help.razor` |
 
