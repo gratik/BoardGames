@@ -88,7 +88,7 @@
             _watchId = await JS.InvokeAsync<int>("bgAudio.watch", _self);
             StateHasChanged();
         }
-        catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException) { }
+        catch (Exception ex) when (SafeJs.IsUnavailable(ex)) { }
     }
 
     [JSInvokable]
@@ -99,11 +99,7 @@
         return InvokeAsync(StateHasChanged);
     }
 
-    private async Task CallAsync(string fn, params object?[] args)
-    {
-        try { await JS.InvokeVoidAsync($"bgAudio.{fn}", args); }
-        catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException) { }
-    }
+    private Task CallAsync(string fn, params object?[] args) => JS.TryInvokeVoidAsync($"bgAudio.{fn}", args);
 
     private Task ToggleMusicAsync() { _s.MusicOn = !_s.MusicOn; return CallAsync("setMusic", _s.MusicOn); }
     private Task ToggleEffectsAsync() { _s.EffectsOn = !_s.EffectsOn; return CallAsync("setEffects", _s.EffectsOn); }
@@ -126,8 +122,7 @@
         _showCredits = !_showCredits;
         if (_showCredits && _credits.Count == 0)
         {
-            try { _credits = await JS.InvokeAsync<List<Credit>>("bgAudio.credits") ?? []; }
-            catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException) { }
+            _credits = (await JS.TryInvokeAsync<List<Credit>>("bgAudio.credits")).Value ?? [];
         }
     }
 
@@ -135,9 +130,7 @@
     {
         if (_watchId is { } id)
         {
-            try { await JS.InvokeVoidAsync("bgAudio.unwatch", id); }
-            // The page may already be gone (reload, tab closed): nothing to unwatch then.
-            catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException or ObjectDisposedException) { }
+            await JS.TryInvokeVoidAsync("bgAudio.unwatch", id); // the page may already be gone (reload, tab closed)
         }
         _self?.Dispose();
     }

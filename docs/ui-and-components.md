@@ -194,10 +194,10 @@ Never call `StateHasChanged` directly from background threads — always marshal
 |--------|------|---------|
 | `tttSound.play(name)` | `sound.js` | Move/win/draw sounds |
 | `tttEffects.triggerConfetti()` | `effects.js` | Win celebration |
-| `tttStorage.getItem/setItem/removeItem` | `localStorage.js` | Stats persistence |
-| `localStorage.getItem/setItem` | Direct | Game state, prefs, mute, accent |
+| `tttStorage.getItem/setItem/removeItem(key, …, area)` | `localStorage.js` | All browser storage, only through `IBrowserStorage` (`area` is `local` or `session`) |
+| `tttStorage.setAccent(color)` | `localStorage.js` | Theme accent colour |
 
-Interop calls happen in ViewModel methods, deferred to `OnAfterRenderAsync(firstRender)` for initial loads.
+Interop calls happen in ViewModel methods, deferred to `OnAfterRenderAsync(firstRender)` for initial loads. Read and write storage through `IBrowserStorage`, never `localStorage` directly. For best-effort calls use the `SafeJs` extensions (`TryInvokeVoidAsync`), which swallow the failures that mean the browser isn't there (see *Persistence* in `architecture.md`).
 
 ## Styling
 

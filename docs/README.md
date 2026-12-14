@@ -100,6 +100,6 @@ When asked to add or modify a game:
 | Runtime | .NET 11 (`net11.0`), SDK pinned in `global.json` |
 | UI | Blazor Server (Interactive Server) |
 | Tests | xUnit, bUnit, Moq |
-| Persistence | Browser `localStorage` via `IJSRuntime` |
+| Persistence | Browser `localStorage` and `sessionStorage` via `IBrowserStorage` (`BrowserStorage`) |
 | Frontend assets | Bootstrap, custom CSS/JS in `wwwroot/` |
 | Board rendering | Babylon.js 9 (WebGL, lazy-loaded from jsDelivr) with DOM-grid fallback |

@@ -78,6 +78,8 @@ BoardGames.App/
 │           ├── WeightedStrategy.cs  # Medium
 │           └── MinimaxStrategy.cs   # Hard
 ├── Infrastructure/
+│   ├── BrowserStorage.cs        # IBrowserStorage: every localStorage/sessionStorage call, failures caught and logged
+│   ├── SafeJs.cs                # TryInvokeVoidAsync / TryInvokeAsync and IsUnavailable for best-effort JS calls
 │   ├── LocalStorageStatsService.cs
 │   └── LocalStorageProgressService.cs  # Per-game records, tutorials, puzzles, achievements (bg_progress_v1)
 ├── Components/
@@ -133,6 +135,9 @@ BoardGames.Tests/
 │   └── HomeViewModelTests.cs    # Integration-style ViewModel tests
 ├── Components/                  # bUnit component tests
 ├── Infrastructure/
+│   ├── FakeBrowser.cs           # In-memory browser storage for tests
+│   ├── BrowserStorageTests.cs
+│   ├── LocalStorageProgressServiceTests.cs
 │   └── LocalStorageStatsServiceTests.cs
 └── Layout/
     └── MainLayoutTests.cs
@@ -155,7 +160,7 @@ REFERENCE/
 | Fix AI | `AiPlayer.cs`, `Strategies/*`, rules `HeuristicEvaluate` |
 | Fix CvC loop | `HomeViewModel.cs` (`OnGameStateChanged`), `HomeViewModel.Computer.cs`, `CvcScheduler.cs` |
 | Fix board/piece display | `wwwroot/js/board3d/*`, `BoardSceneState.cs`; DOM fallback in `GameCell.razor` |
-| Fix persistence | `HomeViewModel.Persistence.cs`, `LocalStorageStatsService.cs` |
+| Fix persistence | `HomeViewModel.Persistence.cs`, `BrowserStorage.cs`, `LocalStorageStatsService.cs` |
 | Add header control | `MainLayout.razor` |
 | Add help text | `Components/Help/{GameType}Help.razor` |
 

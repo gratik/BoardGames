@@ -18,58 +18,48 @@ public sealed partial class HomeViewModel
 
     private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X, int Players = 2, int Variant = 0);
 
+    private const string PlayerPrefsKey = "ttt_player_prefs";
+    private const string GameStateKey = "ttt_game_state";
+
     public async Task SavePlayerPrefsAsync()
     {
-        try
+        var prefs = new Dictionary<string, string>
         {
-            var prefs = new Dictionary<string, string>
-            {
-                ["_playerXName"] = PvpName(Player.X), ["_playerOName"] = PvpName(Player.O),
-                ["_playerXColor"] = PlayerXColor, ["_playerOColor"] = PlayerOColor,
-            };
-            foreach (var (side, name) in _customNames.Where(n => n.Key >= Player.P3)) prefs[$"_player{(int)side}Name"] = name;
-            foreach (var (side, colour) in _extraColours) prefs[$"_player{(int)side}Color"] = colour;
-            await _js.InvokeVoidAsync("localStorage.setItem", "ttt_player_prefs", JsonSerializer.Serialize(prefs));
-        }
-        catch { }
+            ["_playerXName"] = PvpName(Player.X), ["_playerOName"] = PvpName(Player.O),
+            ["_playerXColor"] = PlayerXColor, ["_playerOColor"] = PlayerOColor,
+        };
+        foreach (var (side, name) in _customNames.Where(n => n.Key >= Player.P3)) prefs[$"_player{(int)side}Name"] = name;
+        foreach (var (side, colour) in _extraColours) prefs[$"_player{(int)side}Color"] = colour;
+        await _storage.WriteJsonAsync(PlayerPrefsKey, prefs);
     }
 
     private async Task SaveGameStateAsync()
     {
         if (IsOnline) return; // online games live in the room, not in this browser
-        try
-        {
-            var state = new GameState(
-                SelectedGame,
-                Mode,
-                Difficulty,
-                _engine.CurrentConfiguration.Size,
-                _engine.CurrentConfiguration.WinLength,
-                _engine.CurrentConfiguration.Depth,
-                _engine.MoveHistory.ToList(),
-                IsPerspective,
-                PerspectiveRotationX,
-                PerspectiveRotationZ,
-                PerspectiveSpacing,
-                HumanSide,
-                _engine.CurrentConfiguration.Players,
-                _engine.CurrentConfiguration.Variant);
-
-            var json = JsonSerializer.Serialize(state);
-            await _js.InvokeVoidAsync("localStorage.setItem", "ttt_game_state", json);
-        }
-        catch { }
+        var state = new GameState(
+            SelectedGame,
+            Mode,
+            Difficulty,
+            _engine.CurrentConfiguration.Size,
+            _engine.CurrentConfiguration.WinLength,
+            _engine.CurrentConfiguration.Depth,
+            _engine.MoveHistory.ToList(),
+            IsPerspective,
+            PerspectiveRotationX,
+            PerspectiveRotationZ,
+            PerspectiveSpacing,
+            HumanSide,
+            _engine.CurrentConfiguration.Players,
+            _engine.CurrentConfiguration.Variant);
+        await _storage.WriteJsonAsync(GameStateKey, state);
     }
 
     private async Task LoadGameStateAsync()
     {
+        var state = await _storage.GetJsonAsync<GameState>(GameStateKey);
+        if (state?.History is null) return;
         try
         {
-            var json = await _js.InvokeAsync<string>("localStorage.getItem", "ttt_game_state");
-            if (string.IsNullOrWhiteSpace(json)) return;
-
-            var state = JsonSerializer.Deserialize<GameState>(json);
-            if (state == null || state.History == null) return;
             // A save from before the game's board gained layers (e.g. Battleship's two oceans) can't be replayed.
             var game = GameCatalog.Get(state.GameType);
             if (game.Depth > 1 && state.Depth != game.Depth) return;
@@ -92,32 +82,27 @@ public sealed partial class HomeViewModel
             var config = new BoardConfiguration(state.Size, state.WinLength, state.Depth) { Players = PlayerCount, Variant = Variant };
             await _engine.RestoreGame(SelectedGame, Mode, Difficulty, config, state.History);
         }
-        catch { }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // A save from an older version whose moves no longer replay: start afresh instead.
+            _logger.LogWarning(ex, "Couldn't restore the saved {Game} game.", state.GameType);
+        }
     }
 
     public async Task LoadPlayerPrefsAsync()
     {
-        try
+        if (await _storage.GetJsonAsync<Dictionary<string, string>>(PlayerPrefsKey) is { } prefs)
         {
-            var prefsJson = await _js.InvokeAsync<string>("localStorage.getItem", "ttt_player_prefs");
-            if (!string.IsNullOrWhiteSpace(prefsJson))
+            if (prefs.TryGetValue("_playerXName", out var xName)) PlayerXName = _customNames[Player.X] = xName;
+            if (prefs.TryGetValue("_playerOName", out var oName)) PlayerOName = _customNames[Player.O] = oName;
+            if (prefs.TryGetValue("_playerXColor", out var xColor)) PlayerXColor = xColor;
+            if (prefs.TryGetValue("_playerOColor", out var oColor)) PlayerOColor = oColor;
+            for (var side = Player.P3; side <= Player.P6; side++)
             {
-                var prefs = JsonSerializer.Deserialize<Dictionary<string, string>>(prefsJson);
-                if (prefs != null)
-                {
-                    if (prefs.TryGetValue("_playerXName", out var xName)) PlayerXName = _customNames[Player.X] = xName;
-                    if (prefs.TryGetValue("_playerOName", out var oName)) PlayerOName = _customNames[Player.O] = oName;
-                    if (prefs.TryGetValue("_playerXColor", out var xColor)) PlayerXColor = xColor;
-                    if (prefs.TryGetValue("_playerOColor", out var oColor)) PlayerOColor = oColor;
-                    for (var side = Player.P3; side <= Player.P6; side++)
-                    {
-                        if (prefs.TryGetValue($"_player{(int)side}Name", out var name)) _customNames[side] = name;
-                        if (prefs.TryGetValue($"_player{(int)side}Color", out var colour)) _extraColours[side] = colour;
-                    }
-                }
+                if (prefs.TryGetValue($"_player{(int)side}Name", out var name)) _customNames[side] = name;
+                if (prefs.TryGetValue($"_player{(int)side}Color", out var colour)) _extraColours[side] = colour;
             }
         }
-        catch { }
         NotifyStateChanged();
     }
 

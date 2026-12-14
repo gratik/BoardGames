@@ -6,6 +6,7 @@ using BoardGames.App.Core.Services.Interfaces;
 using BoardGames.App.Core.Tutorials;
 using BoardGames.App.Core.Puzzles;
 using BoardGames.App.Core.Progress;
+using BoardGames.App.Infrastructure;
 using System.Text.Json;
 
 namespace BoardGames.App.ViewModels;
@@ -74,7 +75,7 @@ public sealed partial class HomeViewModel
             {
                 AchievementToast = next;
                 NotifyStateChanged();
-                try { await _js.InvokeVoidAsync("tttSound.play", "achievement", SelectedGame.ToString()); } catch (Exception ex) when (ex is JSException or InvalidOperationException) { }
+                await _js.TryInvokeVoidAsync("tttSound.play", "achievement", SelectedGame.ToString());
                 await Task.Delay(ToastMs);
                 AchievementToast = null;
                 NotifyStateChanged();

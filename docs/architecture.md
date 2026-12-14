@@ -27,7 +27,7 @@ BoardGames uses a layered, plugin-based architecture. Game-specific logic lives 
                              │
 ┌────────────────────────────▼─────────────────────────────────┐
 │  Infrastructure                                              │
-│  LocalStorageStatsService (browser persistence)              │
+│  BrowserStorage, SafeJs, LocalStorage*Service (browser)      │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -41,7 +41,9 @@ All services are registered in `Program.cs` with **scoped** lifetime (one instan
 | `IGameEngine` | `GameEngine` | Turn management, history, events |
 | `IAiPlayer` | `AiPlayer` | Routes AI by difficulty |
 | `IAiStrategy` (×3) | Random, Weighted, Minimax | Difficulty-specific move selection |
+| `IBrowserStorage` | `BrowserStorage` | All `localStorage` / `sessionStorage` reads and writes |
 | `IStatsService` | `LocalStorageStatsService` | Win/loss/draw stats |
+| `IProgressService` | `LocalStorageProgressService` | Records, tutorials, puzzles, achievements |
 | `HomeViewModel` | `HomeViewModel` | UI state and orchestration |
 
 `GameEngine` receives `IEnumerable<IGameRules>` and picks the active ruleset:
@@ -106,6 +108,16 @@ Components subscribe in `OnInitialized` and unsubscribe in `Dispose`.
 - **Reactions:** 👍 👏 😮 😂 🔥 🤝 buttons in the room bar call `OnlineRoom.React`, which allows one reaction per connection every 0.7 s and only these emoji. The `Reacted` event reaches every circuit in the room, and each shows the emoji and the sender's name floating up over the board for 2.6 s (`ViewModel.Reactions`).
 
 ## Persistence
+
+All storage from C# goes through `IBrowserStorage` (`Infrastructure/BrowserStorage.cs`), which calls `tttStorage` in `localStorage.js`. It reads and writes strings or JSON, in `StorageArea.Local` or `StorageArea.Session`, and never throws:
+
+- If the browser can't be reached (prerendering, a closed tab, a disconnected circuit, storage blocked or full), a read comes back with `Available = false` and an empty value, and a write returns `false`. Script errors are logged as warnings, the routine cases at debug level.
+- A stored value that isn't valid JSON for the type asked for is logged, removed, and read as empty.
+- Use `ReadJsonAsync` when "nothing stored" and "couldn't ask" must be told apart. For example, `LocalStorageProgressService` doesn't cache an empty read made while prerendering. Otherwise use the `GetAsync` / `GetJsonAsync` shortcuts.
+
+Other JS calls that are best-effort (sounds, effects, audio controls, the 3D renderer) use the `SafeJs` extensions (`TryInvokeVoidAsync`, `TryInvokeAsync<T>`), or catch `SafeJs.IsUnavailable(ex)` when they need to react to a failure. A failed sound or confetti call can no longer break the CvC loop or skip the save after a move.
+
+In tests, `FakeBrowser` (in `tests/BoardGames.Tests/Infrastructure`) is an in-memory `IJSRuntime` with `Local` and `Session` dictionaries and an `Unavailable` switch. Its `Storage` is the real `BrowserStorage`.
 
 | Key | Content | Written by |
 |-----|---------|------------|

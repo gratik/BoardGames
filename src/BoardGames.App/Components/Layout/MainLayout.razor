@@ -1,5 +1,6 @@
 @inherits LayoutComponentBase
 @inject IJSRuntime js
+@inject IBrowserStorage Storage
 @inject BoardGames.App.ViewModels.HomeViewModel ViewModel
 @implements IDisposable
 
@@ -120,11 +121,7 @@
     {
         ViewModel.StateChanged += HandleStateChanged;
 
-        try
-        {
-            _accent = (await js.InvokeAsync<string>("localStorage.getItem", "ttt_accent")) ?? "#1976d2";
-        }
-        catch { }
+        _accent = await Storage.GetAsync("ttt_accent") ?? "#1976d2";
     }
 
     private void HandleStateChanged() => InvokeAsync(StateHasChanged);
@@ -191,18 +188,9 @@
         if (e.Value is string color)
         {
             _accent = color;
-            await js.InvokeVoidAsync("localStorage.setItem", "ttt_accent", color);
-            await SetAccentCss(color);
+            await Storage.WriteAsync("ttt_accent", color);
+            await js.TryInvokeVoidAsync("tttStorage.setAccent", color);
         }
-    }
-
-    private async Task SetAccentCss(string color)
-    {
-        try
-        {
-            await js.InvokeVoidAsync("eval", $"document.documentElement.style.setProperty('--accent', '{color}')");
-        }
-        catch { }
     }
 }
 

@@ -352,7 +352,7 @@ Wrong `BoardSize` in ViewModel = empty board with no error.
 |--------|----------------|
 | `ttt_game_state` | All games' saved state |
 | `tttSound`, `tttEffects` | Sound/effects for all games |
-| `tttStorage` | Stats for all modes |
+| `tttStorage` | All browser storage (local and session), through `BrowserStorage` |
 | Page title "Tic-Tac-Toe" | Multi-game platform |
 
 Do not rename localStorage keys without a migration — users lose saved data.

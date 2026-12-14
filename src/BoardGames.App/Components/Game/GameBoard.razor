@@ -196,7 +196,7 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        await JSRuntime.InvokeVoidAsync("tttNavigation.init", _boardContainer, Engine.Board.Size, Engine.Board.Depth, Columns);
+        await JSRuntime.TryInvokeVoidAsync("tttNavigation.init", _boardContainer, Engine.Board.Size, Engine.Board.Depth, Columns);
 
         if (firstRender && !_navInitialised)
         {
@@ -223,7 +223,7 @@
             _lastSceneJson = ok ? json : null;
             SetStatus(ok ? RendererStatus.Ready : RendererStatus.Fallback);
         }
-        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException or InvalidOperationException)
+        catch (Exception ex) when (SafeJs.IsUnavailable(ex))
         {
             SetStatus(RendererStatus.Fallback);
         }
@@ -235,14 +235,7 @@
         var json = BuildSceneJson();
         if (json == _lastSceneJson) return;
         _lastSceneJson = json;
-        try
-        {
-            await _renderer.InvokeVoidAsync("update", json);
-        }
-        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException)
-        {
-            // Renderer is best-effort; the DOM grid remains fully functional.
-        }
+        await _renderer.TryInvokeVoidAsync("update", json); // best-effort: the DOM grid still works without it
     }
 
     private void SetStatus(RendererStatus status)
@@ -363,7 +356,7 @@
             }
             if (_module is not null) await _module.DisposeAsync();
         }
-        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException or ObjectDisposedException)
+        catch (Exception ex) when (SafeJs.IsUnavailable(ex))
         {
             // Circuit already gone.
         }

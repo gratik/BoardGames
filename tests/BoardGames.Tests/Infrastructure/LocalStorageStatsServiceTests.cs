@@ -1,6 +1,3 @@
-using System.Text.Json;
-using Microsoft.Extensions.Logging;
-using Microsoft.JSInterop;
 using BoardGames.App.Infrastructure;
 
 namespace BoardGames.Tests.Infrastructure;
@@ -9,31 +6,8 @@ public class LocalStorageStatsServiceTests
 {
     private static (LocalStorageStatsService service, Dictionary<string, string> store) CreateService()
     {
-        var store = new Dictionary<string, string>();
-        var jsMock = new Mock<IJSRuntime>();
-
-        jsMock.Setup(js => js.InvokeAsync<string?>(
-                "tttStorage.getItem",
-                It.IsAny<object?[]>()))
-            .ReturnsAsync((string method, object?[] args) =>
-                store.TryGetValue((string)args[0]!, out var v) ? v : null);
-
-        jsMock.Setup(js => js.InvokeAsync<Microsoft.JSInterop.Infrastructure.IJSVoidResult>(
-                "tttStorage.setItem",
-                It.IsAny<object?[]>()))
-            .Callback((string method, object?[] args) =>
-                store[(string)args[0]!] = (string)args[1]!)
-            .ReturnsAsync(Mock.Of<Microsoft.JSInterop.Infrastructure.IJSVoidResult>());
-
-        jsMock.Setup(js => js.InvokeAsync<Microsoft.JSInterop.Infrastructure.IJSVoidResult>(
-                "tttStorage.removeItem",
-                It.IsAny<object?[]>()))
-            .Callback((string method, object?[] args) =>
-                store.Remove((string)args[0]!))
-            .ReturnsAsync(Mock.Of<Microsoft.JSInterop.Infrastructure.IJSVoidResult>());
-
-        var logger = Mock.Of<ILogger<LocalStorageStatsService>>();
-        return (new LocalStorageStatsService(jsMock.Object, logger), store);
+        var browser = new FakeBrowser();
+        return (new LocalStorageStatsService(browser.Storage), browser.Local);
     }
 
     [Fact]

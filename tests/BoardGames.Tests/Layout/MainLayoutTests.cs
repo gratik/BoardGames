@@ -37,9 +37,9 @@ public class MainLayoutTests : BunitContext
         Services.AddSingleton(Mock.Of<ILogger<CvcScheduler>>());
         Services.AddSingleton(Mock.Of<ILogger<CameraOverlayManager>>());
         
+        Services.AddScoped<IBrowserStorage>(_ => new BoardGames.Tests.Infrastructure.FakeBrowser().Storage);
         Services.AddScoped<HomeViewModel>();
 
-        JSInterop.Setup<string>("localStorage.getItem", "ttt_accent").SetResult("#1976d2");
     }
 
     [Fact]

@@ -46,7 +46,7 @@
             var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/board3d/lobbyPreviews.js");
             await module.InvokeVoidAsync("fill", (object)PreviewStates.Value);
         }
-        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)
+        catch (Exception ex) when (SafeJs.IsUnavailable(ex))
         {
             // No previews (prerendering, no WebGL, circuit gone): the cards keep their icons.
         }

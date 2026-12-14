@@ -1,6 +1,3 @@
-using System.Text.Json;
-using Microsoft.Extensions.Logging;
-using Microsoft.JSInterop;
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Progress;
 using BoardGames.App.Core.Services.Interfaces;
@@ -9,9 +6,10 @@ namespace BoardGames.App.Infrastructure;
 
 /// <summary>
 /// Keeps <see cref="PlayerProgress"/> in <c>localStorage</c> under <c>bg_progress_v1</c>. Solved puzzles
-/// saved before this service existed (<c>bg_puzzles_solved</c>) are folded in on first load.
+/// saved before this service existed (<c>bg_puzzles_solved</c>) are folded in on first load. While the
+/// browser can't be reached, progress is kept in memory.
 /// </summary>
-public sealed class LocalStorageProgressService(IJSRuntime js, ILogger<LocalStorageProgressService> logger) : IProgressService
+public sealed class LocalStorageProgressService(IBrowserStorage storage) : IProgressService
 {
     public const string Key = "bg_progress_v1";
     private const string LegacyPuzzlesKey = "bg_puzzles_solved";
@@ -59,34 +57,17 @@ public sealed class LocalStorageProgressService(IJSRuntime js, ILogger<LocalStor
     private async Task<Stored> LoadAsync()
     {
         if (_data is not null) return _data;
-        var data = new Stored();
-        try
-        {
-            var json = await js.InvokeAsync<string?>("tttStorage.getItem", Key);
-            if (!string.IsNullOrEmpty(json)) data = JsonSerializer.Deserialize<Stored>(json) ?? new Stored();
-            var legacy = await js.InvokeAsync<string?>("tttStorage.getItem", LegacyPuzzlesKey);
-            if (!string.IsNullOrEmpty(legacy) && JsonSerializer.Deserialize<HashSet<string>>(legacy) is { } solved)
-                data.Puzzles.UnionWith(solved);
-        }
-        catch (JsonException ex)
-        {
-            logger.LogWarning(ex, "Corrupted progress payload; starting afresh.");
-        }
-        catch (Exception ex) when (ex is JSException or InvalidOperationException)
-        {
-            logger.LogWarning(ex, "Unable to read progress from localStorage; keeping it in memory.");
-            return data; // don't cache: try again once JS is available
-        }
+        var read = await storage.ReadJsonAsync<Stored>(Key); // a corrupt value reads as nothing: start afresh
+        if (!read.Available) return new Stored(); // don't cache: try again once the browser is there
+        var data = read.Value ?? new Stored();
+        if (await storage.GetJsonAsync<HashSet<string>>(LegacyPuzzlesKey) is { } solved)
+            data.Puzzles.UnionWith(solved);
         return _data = data;
     }
 
     private async Task SaveAsync(Stored data)
     {
         _data = data;
-        try { await js.InvokeVoidAsync("tttStorage.setItem", Key, JsonSerializer.Serialize(data)); }
-        catch (Exception ex) when (ex is JSException or InvalidOperationException)
-        {
-            logger.LogWarning(ex, "Unable to save progress; keeping it in memory.");
-        }
+        await storage.WriteJsonAsync(Key, data);
     }
 }

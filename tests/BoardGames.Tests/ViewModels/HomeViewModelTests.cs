@@ -7,6 +7,7 @@ using BoardGames.App.Core.Services;
 using BoardGames.App.Core.Services.Interfaces;
 using BoardGames.App.Core.Services.Strategies;
 using BoardGames.App.ViewModels;
+using BoardGames.Tests.Infrastructure;
 using Xunit;
 
 namespace BoardGames.Tests.ViewModels;
@@ -15,6 +16,7 @@ public class HomeViewModelTests
 {
     private readonly Mock<IStatsService> _statsServiceMock = new();
     private readonly Mock<IJSRuntime> _jsMock = new();
+    private readonly FakeBrowser _browser = new(); // storage
     private readonly Mock<ILogger<HomeViewModel>> _loggerMock = new();
     private readonly Mock<ILogger<CvcScheduler>> _cvcLoggerMock = new();
     private readonly Mock<ILogger<CameraOverlayManager>> _cameraLoggerMock = new();
@@ -62,6 +64,7 @@ public class HomeViewModelTests
             engine,
             aiPlayer,
             _statsServiceMock.Object,
+            _browser.Storage,
             _jsMock.Object,
             _loggerMock.Object,
             _cvcLoggerMock.Object,
@@ -96,8 +99,6 @@ public class HomeViewModelTests
     {
         // Arrange
         var engine = CreateEngine();
-        _jsMock.Setup(j => j.InvokeAsync<string>("localStorage.getItem", It.IsAny<object[]>()))
-            .ReturnsAsync((string?)null);
         var vm = CreateViewModel(engine);
         
         // Act
@@ -138,7 +139,7 @@ public class HomeViewModelTests
 
         // Assert
         Assert.Single(engine.MoveHistory);
-        _jsMock.Verify(j => j.InvokeAsync<object>("tttSound.play", It.Is<object[]>(a => a.Contains("move"))), Times.Once);
+        _jsMock.Verify(j => j.InvokeAsync<Microsoft.JSInterop.Infrastructure.IJSVoidResult>("tttSound.play", It.Is<object[]>(a => a.Contains("move"))), Times.Once);
     }
 
     [Fact]
@@ -327,10 +328,6 @@ public class HomeViewModelTests
     [Fact]
     public async Task ComputerNames_AreNeverSavedAsThePvPNames()
     {
-        string? saved = null;
-        _jsMock.Setup(js => js.InvokeAsync<Microsoft.JSInterop.Infrastructure.IJSVoidResult>("localStorage.setItem", It.IsAny<object?[]?>()))
-            .Callback<string, object?[]?>((_, args) => { if ((string?)args![0] == "ttt_player_prefs") saved = (string?)args[1]; })
-            .Returns(new ValueTask<Microsoft.JSInterop.Infrastructure.IJSVoidResult>(Mock.Of<Microsoft.JSInterop.Infrastructure.IJSVoidResult>()));
         var vm = CreateViewModel(CreateEngine());
 
         await vm.SetPlayerXNameAsync("Ann");
@@ -339,7 +336,7 @@ public class HomeViewModelTests
         await vm.SetPlayerONameAsync("Bob");                  // …and a rename in CvC lasts for this game only
         await vm.SetPlayerXColorAsync("#112233");             // any save now still writes the PvP names
 
-        var prefs = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(saved!)!;
+        var prefs = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(_browser.Local["ttt_player_prefs"])!;
         Assert.Equal("Ann", prefs["_playerXName"]);
         Assert.Equal("Player O", prefs["_playerOName"]);
 

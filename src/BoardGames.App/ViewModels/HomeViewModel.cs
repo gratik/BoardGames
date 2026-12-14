@@ -6,6 +6,7 @@ using BoardGames.App.Core.Services.Interfaces;
 using BoardGames.App.Core.Tutorials;
 using BoardGames.App.Core.Puzzles;
 using BoardGames.App.Core.Progress;
+using BoardGames.App.Infrastructure;
 using System.Text.Json;
 
 namespace BoardGames.App.ViewModels;
@@ -20,6 +21,7 @@ public sealed partial class HomeViewModel : IDisposable
     private readonly IAiPlayer _aiPlayer;
     private readonly IStatsService _statsService;
     private readonly IJSRuntime _js;
+    private readonly IBrowserStorage _storage;
     private readonly ILogger<HomeViewModel> _logger;
     private readonly CvcScheduler _cvcScheduler;
     private readonly CameraOverlayManager _cameraOverlay;
@@ -28,6 +30,7 @@ public sealed partial class HomeViewModel : IDisposable
         IGameEngine engine,
         IAiPlayer aiPlayer,
         IStatsService statsService,
+        IBrowserStorage storage,
         IJSRuntime js,
         ILogger<HomeViewModel> logger,
         ILogger<CvcScheduler> cvcLogger,
@@ -42,6 +45,7 @@ public sealed partial class HomeViewModel : IDisposable
         _aiPlayer = aiPlayer;
         _statsService = statsService;
         _js = js;
+        _storage = storage;
         _logger = logger;
         _cvcScheduler = new CvcScheduler(cvcLogger);
         _cameraOverlay = new CameraOverlayManager(cameraLogger);
@@ -178,7 +182,7 @@ public sealed partial class HomeViewModel : IDisposable
                     await PlaySoundAsync(ResultSound());
                     if (!Graphics.ReduceMotion)
                     {
-                        await _js.InvokeVoidAsync("tttEffects.triggerConfetti");
+                        await _js.TryInvokeVoidAsync("tttEffects.triggerConfetti");
                         await TriggerShakeAsync();
                     }
                 }
@@ -296,7 +300,7 @@ public sealed partial class HomeViewModel : IDisposable
     }
 
     /// <summary>Plays a cue from sound.js in the current game's style ("move", "win", "loss", "check"…).</summary>
-    private ValueTask PlaySoundAsync(string name) => _js.InvokeVoidAsync("tttSound.play", name, SelectedGame.ToString());
+    private Task<bool> PlaySoundAsync(string name) => _js.TryInvokeVoidAsync("tttSound.play", name, SelectedGame.ToString());
 
     /// <summary>
     /// "win", or "loss" when the side you play lost: against the computer, or online. In PvP and CvC

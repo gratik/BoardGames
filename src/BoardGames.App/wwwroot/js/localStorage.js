@@ -1,7 +1,14 @@
+// Storage for BrowserStorage.cs: area is 'local' (the default) or 'session'.
+const tttStore = (area) => area === 'session' ? sessionStorage : localStorage;
+
 window.tttStorage = {
-    getItem: (key) => localStorage.getItem(key),
-    setItem: (key, value) => localStorage.setItem(key, value),
-    removeItem: (key) => localStorage.removeItem(key),
+    getItem: (key, area) => tttStore(area).getItem(key),
+    setItem: (key, value, area) => tttStore(area).setItem(key, value),
+    removeItem: (key, area) => tttStore(area).removeItem(key),
+
+    setAccent: function (color) {
+        document.documentElement.style.setProperty('--accent', color);
+    },
 
     setTheme: function (theme) {
         document.documentElement.setAttribute('data-theme', theme);
@@ -14,10 +21,14 @@ window.tttStorage = {
     }
 };
 
-// Apply saved theme immediately on script load (before Blazor renders)
+// Apply the saved theme and accent colour immediately on script load (before Blazor renders)
 (function () {
-    const saved = localStorage.getItem('ttt_theme');
-    if (saved === 'light' || saved === 'dark') {
-        document.documentElement.setAttribute('data-theme', saved);
-    }
+    try {
+        const saved = localStorage.getItem('ttt_theme');
+        if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', saved);
+        }
+        const accent = localStorage.getItem('ttt_accent');
+        if (accent) tttStorage.setAccent(accent);
+    } catch { /* storage blocked: keep the defaults */ }
 })();

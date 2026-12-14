@@ -26,6 +26,7 @@ builder.Services.AddScoped<IAiStrategy, WeightedStrategy>();
 builder.Services.AddScoped<IAiStrategy, MinimaxStrategy>();
 builder.Services.AddScoped<IAiPlayer, AiPlayer>();
 builder.Services.AddScoped<IGameEngine, GameEngine>();
+builder.Services.AddScoped<IBrowserStorage, BrowserStorage>();
 builder.Services.AddScoped<IStatsService, LocalStorageStatsService>();
 builder.Services.AddScoped<IProgressService, LocalStorageProgressService>();
 builder.Services.AddScoped<HomeViewModel>();

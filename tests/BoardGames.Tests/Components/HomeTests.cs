@@ -65,6 +65,7 @@ public class HomeTests : BunitContext
         Services.AddSingleton(Mock.Of<ILogger<CvcScheduler>>());
         Services.AddSingleton(Mock.Of<ILogger<CameraOverlayManager>>());
         
+        Services.AddScoped<IBrowserStorage>(_ => new BoardGames.Tests.Infrastructure.FakeBrowser().Storage);
         Services.AddScoped<HomeViewModel>();
 
         return (engineMock, statsMock);

@@ -6,6 +6,7 @@ using BoardGames.App.Core.Services.Interfaces;
 using BoardGames.App.Core.Tutorials;
 using BoardGames.App.Core.Puzzles;
 using BoardGames.App.Core.Progress;
+using BoardGames.App.Infrastructure;
 using System.Text.Json;
 
 namespace BoardGames.App.ViewModels;
@@ -23,24 +24,16 @@ public sealed partial class HomeViewModel
 
     public async Task InitializeMuteAsync()
     {
-        try
-        {
-            var mutedStr = await _js.InvokeAsync<string>("localStorage.getItem", "ttt_muted");
-            Muted = mutedStr?.ToLowerInvariant() == "true";
-        }
-        catch { }
+        var muted = await _storage.GetAsync("ttt_muted");
+        Muted = muted?.ToLowerInvariant() == "true";
     }
 
     public async Task ToggleMuteAsync()
     {
         Muted = !Muted;
-        try
-        {
-            await _js.InvokeVoidAsync("localStorage.setItem", "ttt_muted", Muted.ToString().ToLowerInvariant());
-            await _js.InvokeVoidAsync("bgAmbience.refresh");
-            await _js.InvokeVoidAsync("bgMusic.refresh");
-        }
-        catch { }
+        await _storage.WriteAsync("ttt_muted", Muted.ToString().ToLowerInvariant());
+        await _js.TryInvokeVoidAsync("bgAmbience.refresh");
+        await _js.TryInvokeVoidAsync("bgMusic.refresh");
         NotifyStateChanged();
     }
 
@@ -96,8 +89,7 @@ public sealed partial class HomeViewModel
         Graphics = graphics;
         await ApplyMotionAndPaletteAsync();
         NotifyStateChanged();
-        try { await _js.InvokeVoidAsync("localStorage.setItem", "ttt_graphics", JsonSerializer.Serialize(graphics)); }
-        catch { }
+        await _storage.WriteJsonAsync("ttt_graphics", graphics);
     }
 
     /// <summary>Shown for a few seconds after automatic quality turned something off.</summary>
@@ -140,22 +132,16 @@ public sealed partial class HomeViewModel
 
     private async Task LoadGraphicsAsync()
     {
-        try
-        {
-            var json = await _js.InvokeAsync<string>("localStorage.getItem", "ttt_graphics");
-            if (!string.IsNullOrWhiteSpace(json) && JsonSerializer.Deserialize<GraphicsSettings>(json) is { } saved)
-                Graphics = saved;
-            else if (await _js.InvokeAsync<bool>("tttEffects.prefersReducedMotion"))
-                Graphics = Graphics with { ReduceMotion = true }; // first visit: follow the system setting
-        }
-        catch { }
+        if (await _storage.GetJsonAsync<GraphicsSettings>("ttt_graphics") is { } saved)
+            Graphics = saved;
+        else if ((await _js.TryInvokeAsync<bool>("tttEffects.prefersReducedMotion")).Value)
+            Graphics = Graphics with { ReduceMotion = true }; // first visit: follow the system setting
         await ApplyMotionAndPaletteAsync();
     }
 
     /// <summary>Page-wide classes for the palette and reduced motion (CSS animations, focus rings).</summary>
     private async Task ApplyMotionAndPaletteAsync()
     {
-        try { await _js.InvokeVoidAsync("tttEffects.setPageMode", Graphics.Palette, Graphics.ReduceMotion); }
-        catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException) { }
+        await _js.TryInvokeVoidAsync("tttEffects.setPageMode", Graphics.Palette, Graphics.ReduceMotion);
     }
 }

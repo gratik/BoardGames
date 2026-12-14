@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Logging;
-using Microsoft.JSInterop;
 using BoardGames.App.Core.Progress;
 using BoardGames.App.Infrastructure;
 
@@ -9,14 +7,9 @@ public class LocalStorageProgressServiceTests
 {
     private static (LocalStorageProgressService service, Dictionary<string, string> store) Create(Dictionary<string, string>? seed = null)
     {
-        var store = seed ?? [];
-        var js = new Mock<IJSRuntime>();
-        js.Setup(j => j.InvokeAsync<string?>("tttStorage.getItem", It.IsAny<object?[]>()))
-            .ReturnsAsync((string _, object?[] args) => store.TryGetValue((string)args[0]!, out var v) ? v : null);
-        js.Setup(j => j.InvokeAsync<Microsoft.JSInterop.Infrastructure.IJSVoidResult>("tttStorage.setItem", It.IsAny<object?[]>()))
-            .Callback((string _, object?[] args) => store[(string)args[0]!] = (string)args[1]!)
-            .ReturnsAsync(Mock.Of<Microsoft.JSInterop.Infrastructure.IJSVoidResult>());
-        return (new LocalStorageProgressService(js.Object, Mock.Of<ILogger<LocalStorageProgressService>>()), store);
+        var browser = new FakeBrowser();
+        foreach (var (key, value) in seed ?? []) browser.Local[key] = value;
+        return (new LocalStorageProgressService(browser.Storage), browser.Local);
     }
 
     [Fact]
@@ -66,5 +59,17 @@ public class LocalStorageProgressServiceTests
     {
         var (service, _) = Create(new() { [LocalStorageProgressService.Key] = "{not json" });
         Assert.Equal(0, (await service.GetAsync()).TotalPlayed);
+    }
+
+    [Fact]
+    public async Task UnreachableBrowser_KeepsProgressInMemory_AndReadsAgainLater()
+    {
+        var browser = new FakeBrowser { Unavailable = true };
+        var service = new LocalStorageProgressService(browser.Storage);
+        Assert.Equal(0, (await service.GetAsync()).TotalPlayed); // prerendering: nothing to read yet
+
+        browser.Unavailable = false;
+        browser.Local["bg_puzzles_solved"] = "[\"chess-scholar\"]";
+        Assert.Contains("chess-scholar", (await service.GetAsync()).PuzzlesSolved); // the empty read wasn't cached
     }
 }

@@ -54,7 +54,7 @@ Target framework: `net11.0`
 | `Core/Services/` | CvcScheduler, CameraOverlayManager |
 | `ViewModels/` | HomeViewModel integration |
 | `Components/` | Razor components via bUnit |
-| `Infrastructure/` | LocalStorageStatsService |
+| `Infrastructure/` | BrowserStorage, LocalStorageStatsService, LocalStorageProgressService; `FakeBrowser` (in-memory browser storage) |
 | `Layout/` | MainLayout |
 
 ## Patterns
@@ -109,7 +109,7 @@ public async Task StartGame_ResetsBoard()
 
 ### 4. Moq for interfaces
 
-ViewModel and component tests mock `IGameEngine`, `IJSRuntime`, `IStatsService`:
+ViewModel and component tests mock `IGameEngine`, `IJSRuntime`, `IStatsService`. For storage, use `FakeBrowser` instead of mocking: `new FakeBrowser().Storage` is the real `BrowserStorage` over in-memory `Local` and `Session` dictionaries, and setting `Unavailable = true` makes every call fail as if the circuit had gone:
 
 ```csharp
 _engineMock.Setup(e => e.Result).Returns(GameResult.InProgress);

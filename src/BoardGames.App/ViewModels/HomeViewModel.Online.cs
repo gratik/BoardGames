@@ -155,21 +155,11 @@ public sealed partial class HomeViewModel
     }
 
     // Per tab (sessionStorage): a refresh keeps the same player; another tab is someone else.
-    private async Task<string?> ReadAsync(string key)
-    {
-        try { return await _js.InvokeAsync<string?>("sessionStorage.getItem", key); }
-        catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException) { return null; }
-    }
+    private Task<string?> ReadAsync(string key) => _storage.GetAsync(key, StorageArea.Session);
 
-    private async Task StoreAsync(string key, string? value)
-    {
-        try
-        {
-            if (value is null) await _js.InvokeVoidAsync("sessionStorage.removeItem", key);
-            else await _js.InvokeVoidAsync("sessionStorage.setItem", key, value);
-        }
-        catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException or ObjectDisposedException) { }
-    }
+    private Task StoreAsync(string key, string? value) => value is null
+        ? _storage.RemoveAsync(key, StorageArea.Session)
+        : _storage.WriteAsync(key, value, StorageArea.Session);
 
     private void OnSeatsChanged()
     {
