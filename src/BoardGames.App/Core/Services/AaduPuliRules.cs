@@ -46,4 +46,13 @@ public sealed class AaduPuliRules(Random random) : TigersAndGoatsRules(random)
     protected override IReadOnlyList<int> TigerStarts { get; } = [Apex, At(2, 2), At(2, 3)];
 
     public override int TigersWinAt(Board board) => board.Variant == TakeAll ? GoatCount : 5;
+
+    // With 3 tigers and 5 empty points once every goat is down, the shallow search kept every goat safe
+    // but never closed the trap: Medium against Medium drew 29 games in 30. Rewarding the goats for
+    // shrinking the tigers' roam, looking further ahead and counting a draw as a small loss for both
+    // sides took that to 8 goat wins in 30, with Hard's slowest move under a second.
+    protected override (int Medium, int Hard) SearchDepths => (4, 6);
+    protected override int FreedomWeight => 4;
+    protected override int RoamWeight => 15;
+    protected override int DrawContempt => 150;
 }

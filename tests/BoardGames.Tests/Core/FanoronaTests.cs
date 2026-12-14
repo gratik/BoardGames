@@ -134,6 +134,20 @@ public class FanoronaTests
     }
 
     [Fact]
+    public void Medium_ThreeAgainstOne_HuntsItDown()
+    {
+        // Medium used to shuffle a winning endgame to the 50-move draw: nothing pulled it towards the last piece.
+        var (rules, board) = Position(["a1", "c1", "e1"], ["i5"]);
+        for (int i = 0; i < 200 && rules.CheckResult(board) == GameResult.InProgress; i++)
+        {
+            var p = FanoronaRules.ToMove(board);
+            int m = rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value;
+            rules.ExecuteMove(board, m / 10000 - 1, m % 10000, p);
+        }
+        Assert.Equal(GameResult.XWins, rules.CheckResult(board));
+    }
+
+    [Fact]
     public void HardBeatsEasy()
     {
         int hardWins = 0;

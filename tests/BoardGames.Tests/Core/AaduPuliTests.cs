@@ -95,6 +95,34 @@ public class AaduPuliTests
     }
 
     [Fact]
+    public void MediumGoats_CloseTheTrap_AgainstMediumTigers()
+    {
+        // The goats used to keep every goat safe but never pen the tigers in: Medium against Medium
+        // drew 29 games in 30. Rewarding them for shrinking the tigers' roam wins some.
+        int goatWins = 0;
+        for (int game = 0; game < 10; game++)
+        {
+            var (rules, board) = NewGameWith(new Random(1000 + game));
+            for (int i = 0; i < 400 && rules.CheckResult(board) == GameResult.InProgress; i++)
+            {
+                var p = TigersAndGoatsRules.ToMove(board);
+                int m = rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value;
+                rules.ExecuteMove(board, m / 10000 - 1, m % 10000, p);
+            }
+            if (rules.CheckResult(board) == GameResult.XWins) goatWins++;
+        }
+        Assert.True(goatWins >= 2, $"The goats won {goatWins} of 10");
+    }
+
+    private static (AaduPuliRules Rules, Board Board) NewGameWith(Random random)
+    {
+        var rules = new AaduPuliRules(random);
+        var board = new Board(Config());
+        rules.InitializeBoard(board);
+        return (rules, board);
+    }
+
+    [Fact]
     public async Task Engine_Computers_PlayToAnEnd_AndReplayTheSame()
     {
         var ai = new AiPlayer([new RandomStrategy(), new WeightedStrategy(), new MinimaxStrategy()]);

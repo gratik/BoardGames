@@ -177,7 +177,46 @@ public abstract class TigersAndGoatsRules(Random random) : IGameRules, IAiMovePr
             threats += jumps;
             if (steps + jumps == 0) trapped++;
         }
-        return -Taken(board) * 300 - freedom * 8 - threats * 60 + trapped * 70;
+        int roam = RoamWeight > 0 ? Roam(board) : 0;
+        return -Taken(board) * 300 - freedom * FreedomWeight - threats * 60 + trapped * 70 - roam * RoamWeight;
+    }
+
+    // Each game's computer is tuned by playing it against itself (see the roadmap's notes).
+
+    /// <summary>How many moves ahead Medium and Hard look. Even depths end on the other side's reply.</summary>
+    protected virtual (int Medium, int Hard) SearchDepths => (2, 4);
+
+    /// <summary>What each move a tiger has right now costs the goats.</summary>
+    protected virtual int FreedomWeight => 8;
+
+    /// <summary>What each point the tigers could walk to, given time, costs the goats: the pull to close the trap.</summary>
+    protected virtual int RoamWeight => 0;
+
+    /// <summary>
+    /// How much worse than an even game each side counts a draw, so neither drifts into the quiet-move draw.
+    /// Keep it below a goat's worth (300), or the goats give goats away to restart the count.
+    /// </summary>
+    protected virtual int DrawContempt => 0;
+
+    /// <summary>How many empty points the tigers could walk to, given time: the goats close the trap by shrinking this.</summary>
+    private int Roam(Board board)
+    {
+        int cells = board.Size * board.Size;
+        Span<bool> seen = stackalloc bool[cells];
+        Span<int> queue = stackalloc int[cells];
+        int head = 0, tail = 0, count = 0;
+        foreach (int p in Shape.Points)
+            if (board[p] == Tigers) { queue[tail++] = p; seen[p] = true; }
+        while (head < tail)
+        {
+            foreach (int next in Shape.Neighbours(queue[head++]))
+            {
+                if (seen[next] || board[next] != Player.None) continue;
+                seen[next] = true; count++;
+                queue[tail++] = next;
+            }
+        }
+        return count;
     }
 
     public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
@@ -186,7 +225,7 @@ public abstract class TigersAndGoatsRules(Random random) : IGameRules, IAiMovePr
         if (moves.Count == 0) return null;
         if (difficulty == Difficulty.Easy && _random.Next(3) == 0) return Encode(moves[_random.Next(moves.Count)]);
         // Even depths end on the other side's reply, so a goat never walks into a jump it can't see.
-        int depth = difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => 2, _ => 4 };
+        int depth = difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => SearchDepths.Medium, _ => SearchDepths.Hard };
         int best = int.MinValue;
         var bestMoves = new List<(int, int)>();
         foreach (var m in moves)
@@ -209,6 +248,7 @@ public abstract class TigersAndGoatsRules(Random random) : IGameRules, IAiMovePr
     {
         if (depth <= 0 || Over(board))
         {
+            if (DrawContempt > 0 && Result(board) == GameResult.Draw) return -DrawContempt;
             int s = Score(board);
             if (s is 100_000 or -100_000) s += Math.Sign(s) * depth; // win sooner, lose later
             return me == Goats ? s : -s;
