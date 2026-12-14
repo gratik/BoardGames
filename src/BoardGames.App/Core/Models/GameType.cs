@@ -43,5 +43,9 @@ public enum GameType
     Bao,
     Patolli,
     Surakarta,
-    Amazons
+    Amazons,
+    MuTorere,
+    HasamiShogi,
+    Yote,
+    Dominoes
 }

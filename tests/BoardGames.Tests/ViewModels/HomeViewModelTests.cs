@@ -95,6 +95,30 @@ public class HomeViewModelTests
     }
 
     [Fact]
+    public async Task CvC_TheNextGame_ClearsTheResultNote_AndStopsTheConfetti()
+    {
+        var engine = CreateEngine();
+        var vm = CreateViewModel(engine);
+        await vm.HandleModeChangedAsync(GameMode.CvC);
+
+        // Play until a game ends and its note shows, then until the next game is under way.
+        bool sawResult = false;
+        var deadline = DateTime.UtcNow.AddSeconds(20);
+        while (DateTime.UtcNow < deadline)
+        {
+            if (vm.CameraCueMessage?.EndsWith("Next game shortly") == true) sawResult = true;
+            else if (sawResult && engine.Result == GameResult.InProgress) break;
+            await Task.Delay(10);
+        }
+
+        Assert.True(sawResult, "A finished game should say so, and that the next game is coming.");
+        Assert.Equal(GameResult.InProgress, engine.Result);
+        Assert.DoesNotContain("Next game", vm.CameraCueMessage ?? "");
+        Assert.DoesNotContain("Camera hold", vm.CameraCueMessage ?? "");
+        Assert.Contains(_jsMock.Invocations, i => i.Arguments.FirstOrDefault() as string == "tttEffects.stopConfetti");
+    }
+
+    [Fact]
     public async Task InitializeAsync_StartsGameWithCurrentSettings()
     {
         // Arrange

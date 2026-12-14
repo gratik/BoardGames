@@ -144,7 +144,7 @@ Implement these on the rules class only when the game needs them; the engine and
 |-----------|-----------|---------|
 | `IAiMoveProvider` | A game-specific computer player instead of the generic strategies | Go, Backgammon, Mancala, Snakes and Ladders, Ludo, Pachisi, Royal Game of Ur, Senet, Game of Goose, Fox and Geese, Bagh Chal, Aadu Puli Aattam, Hare and Hounds, Alquerque, Kōnane, Fanorona, Lines of Action, Shogi, Bao, Patolli, Surakarta, Amazons, Rainbow Trail, Knockabout |
 | `IPhaseDescriber` | A hint under the board telling the human what to do next | Battleship placement, Code Breaker |
-| `IGameActions` | Buttons for moves that aren't board clicks | Pass, Roll dice, Random fleet |
+| `IGameActions` | Buttons for moves that aren't board clicks | Pass, Roll dice, Random fleet, Dominoes' shuffle and deal (randomness decided as a move, so replays repeat it) |
 | `IMoveNotation` | Your own Move History notation | Chess algebraic, Go points |
 | `IPositionHistoryRules` | Results that depend on earlier positions | Chess repetition and 50-move draws |
 
@@ -232,7 +232,9 @@ Move History shows a1-style squares by default (`c3`, `a3–a4`, `a3×c5`). If y
 
 ### GameCell.razor (DOM fallback, if needed)
 
-Branch on `CurrentGame == GameType.YourGame` for custom symbols, images, or visibility rules. See existing branches for Take the Brain (images), Draughts (checkers), Code Breaker (hidden secret cells at index ≥ 110).
+Branch on `CurrentGame == GameType.YourGame` for custom symbols, images, or visibility rules. See existing branches for Take the Brain (images), Draughts (checkers), Code Breaker (hidden secret cells at index ≥ 110), Dominoes (tile glyphs from the count).
+
+If your game hides pieces from a player (a hand of tiles, a secret code), hide them in three places: `PieceVisibility.IsVisible`, the screen-reader text in `CellDescription` (it must not name a hidden piece), and `BoardSceneState`, whose counts reach the browser and must be zeroed for hidden cells. Dominoes does all three and has a test that checks the 3D state.
 
 ---
 

@@ -244,6 +244,31 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - A turn is two engine moves: the queen's move leaves the turn with the mover (the opponent has no moves while an arrow is owed), then the arrow. The view model keeps the queen selected after it moves (`KeepSelectedIfItMustGoOn`), so the next click fires.
 - The computer plans the whole turn (queen and arrow) at once and caches the plan, so the arrow move it is asked for next is the one it chose. Game review skips Amazons: a two-move turn doesn't fit its search.
 
+
+### Mū Tōrere (`MuTorereRules`)
+
+- A 3×3 grid: the centre is cell 4 and `Ring` lists the eight points in order round it. There is always exactly one empty point.
+- A piece may move into the centre only if it has an enemy next to it on the ring. A player who can't move loses; the third repetition, or 100 moves, is a draw.
+- The whole game is solved once (`Solve`, by retrograde analysis) and cached: Hard plays perfectly, so Hard against Hard always draws.
+
+### Hasami Shogi (`HasamiShogiRules`)
+
+- The 9×9 board sits in a 10×10 grid below a state row (`TurnCell`, `QuietCell`); `BoardShape` keeps 9 columns.
+- Captures are checked from the moved piece in four directions, plus corners: a piece in a corner is taken when both squares beside it are held. Moving in between two enemies is safe.
+
+### Yoté (`YoteRules`)
+
+- The 5×6 board sits below a state row: `TurnCell`, `QuietCell`, `RemoveCell` (the capturer's cell + 1 while a second piece is owed) and the two hand cells, each holding its count.
+- A jump leaves the turn with the capturer, who then takes one more enemy piece (a move onto it, or onto the enemy's hand cell). The computer's search doesn't spend depth on that second take.
+- Placing doesn't count towards the 50 quiet moves; without that, both computers kept pieces in hand and every game was drawn.
+- Capture trays don't apply: pieces in hand aren't on the board for the tally to count.
+
+### Dominoes (`DominoesRules`)
+
+- The 14×14 grid holds the state row (turn seat, dealt, pass, the two end counts, the boneyard's size and one "lacks" bitmask per seat), the boneyard order (cells 14–41), the line of play (42–96, the lead at 69) and 21 hand slots per seat from 98. A tile is a count, `Code(l, r) = 1 + l·7 + r`.
+- Shuffling and dealing is a move (`DealFrom` + a seed), so undo, replays and shared links deal the same tiles. Before the deal X's only move is to deal.
+- Drawing (only when you can't play) keeps the turn; passing (only with the boneyard empty) moves it on. The lacks bitmasks record the numbers each seat passed on, which the Hard computer uses.
+- Hidden information: `PieceVisibility` hides other players' hands (yours against the computer or online, the mover's otherwise). `BoardSceneState` sends hidden tiles as backs with count 0, and never sends the boneyard order. Game review skips Dominoes.
 ### Kōnane (`KonaneRules`)
 
 - An N×N board (6, 8 or 10, the rules choice) sits in an (N+1)×(N+1) grid below a counting row holding `TurnCell`; `BoardShape` keeps N columns, so the points read a1 upwards whatever the size. The grid size is `KonaneRules.GridSize(N)`

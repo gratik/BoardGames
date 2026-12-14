@@ -1,4 +1,4 @@
-import { backgammonCell, mancalaLayout } from './boards.js';
+import { backgammonCell, mancalaLayout, DOMINOES } from './boards.js';
 
 /** Per-cell shape variant a piece needs beyond its type (ship hull ends, seed counts, line direction). */
 export function variantFor(state, i, piece) {
@@ -28,6 +28,15 @@ export function variantFor(state, i, piece) {
         case 'Patolli': return `${state.counts[i] ?? 0}`; // stones in a pile, or the beans' marks as a mask + 1
         case 'Bao': return `${state.counts[i] ?? 0}${i === 32 || i === 33 ? 's' : ''}`; // seeds in the pit, or in hand
         case 'Shogi': return (i >= 112 && i <= 118) || (i >= 2 && i <= 8) ? `h${state.counts[i] ?? 0}` : `${state.counts[i] ?? 0}`; // held, or 1 = promoted
+        case 'Dominoes': {
+            // The pile (tiles left), or a tile (its pips, 0 face down) and the way it lies.
+            const n = state.counts[i] ?? 0;
+            if (i === DOMINOES.boneyard) return `pile|${n}`;
+            if (i >= DOMINOES.handStart) return `${n}|${DOMINOES.handYaw(Math.floor((i - DOMINOES.handStart) / DOMINOES.handSlots), state).toFixed(3)}`;
+            const double = n > 0 && Math.floor((n - 1) / 7) === (n - 1) % 7;
+            return `${n}|${(DOMINOES.chainYaw(i) + (double ? Math.PI / 2 : 0)).toFixed(3)}`; // doubles lie across the line
+        }
+        case 'Yote': return i === 3 || i === 4 ? `h${state.counts[i] ?? 0}` : ''; // pieces in hand, or one on the board
         case 'Senet': return `${state.counts[i] || 1}`; // borne-off pieces, or the sticks' mask + 1
         case 'Ur': return `${state.counts[i] ?? 0}`; // pieces on the square or in the pile, or the dice mask + 1
         case 'Ludo': return `${state.counts[i] ?? 0}`; // die value, or every player's tokens as base-5 digits

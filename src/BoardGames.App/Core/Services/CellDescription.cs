@@ -14,7 +14,7 @@ public static class CellDescription
         GameType.Chess, GameType.Draughts, GameType.Breakthrough, GameType.Hnefatafl,
         GameType.Gomoku, GameType.Othello, GameType.Hex, GameType.TakeTheBrain, GameType.Xiangqi, GameType.Janggi,
         GameType.FoxAndGeese, GameType.BaghChal, GameType.AaduPuli, GameType.HareAndHounds, GameType.Alquerque, GameType.Konane, GameType.Fanorona, GameType.LinesOfAction,
-        GameType.Surakarta, GameType.Amazons,
+        GameType.Surakarta, GameType.Amazons, GameType.HasamiShogi, GameType.Yote,
     ];
 
     /// <summary>The colour or name a side's pieces go by in <paramref name="game"/>, or null to use "X"/"O".</summary>
@@ -36,14 +36,16 @@ public static class CellDescription
         (GameType.BaghChal or GameType.AaduPuli, Player.O) => "Tigers",
         (GameType.Konane, Player.X) => "Black",
         (GameType.Konane, Player.O) => "White",
-        (GameType.Shogi, Player.X) => "Black",
-        (GameType.Shogi, Player.O) => "White",
+        (GameType.Shogi or GameType.HasamiShogi, Player.X) => "Black",
+        (GameType.Shogi or GameType.HasamiShogi, Player.O) => "White",
         (GameType.LinesOfAction, Player.X) => "Black",
         (GameType.LinesOfAction, Player.O) => "White",
-        (GameType.Surakarta or GameType.Amazons, Player.X) => "White",
-        (GameType.Surakarta or GameType.Amazons, Player.O) => "Black",
+        (GameType.Surakarta or GameType.Amazons or GameType.MuTorere, Player.X) => "White",
+        (GameType.Surakarta or GameType.Amazons or GameType.MuTorere, Player.O) => "Black",
         (GameType.Fanorona, Player.X) => "White",
         (GameType.Fanorona, Player.O) => "Black",
+        (GameType.Yote, Player.X) => "Pebbles",
+        (GameType.Yote, Player.O) => "Sticks",
         (GameType.HareAndHounds, Player.X) => "Hounds",
         (GameType.HareAndHounds, Player.O) => "Hare",
         _ => null,
@@ -52,6 +54,8 @@ public static class CellDescription
     /// <summary>Where cell <paramref name="index"/> is: "e4", or "Row 2, column 3" (with the layer on 3D boards).</summary>
     public static string Position(GameType game, int index, int size)
     {
+        if (game == GameType.MuTorere && size == MuTorereRules.Size && index is >= 0 and < 9)
+            return MuTorereRules.SpokenName(index) switch { var name => char.ToUpper(name[0]) + name[1..] };
         if (game == GameType.SnakesAndLadders && size == SnakesAndLaddersRules.BoardDimension && index < size * size)
         {
             int square = SnakesAndLaddersRules.SquareOf(index);
@@ -209,7 +213,7 @@ public static class CellDescription
             PieceType.Pawn when game is GameType.Go or GameType.Gomoku or GameType.Othello or GameType.Hex or GameType.Konane => "stone",
             PieceType.Pawn when game is GameType.ConnectFour => "disc",
             PieceType.Pawn when game is GameType.Draughts or GameType.Alquerque => "man",
-            PieceType.Pawn when game is GameType.Fanorona or GameType.LinesOfAction or GameType.Surakarta => "piece",
+            PieceType.Pawn when game is GameType.Fanorona or GameType.LinesOfAction or GameType.Surakarta or GameType.MuTorere or GameType.HasamiShogi or GameType.Yote => "piece",
             PieceType.Pawn when game is GameType.Backgammon => "checker",
             _ when PalaceChess.IsPalaceGame(game) => PalaceChess.PieceName(game, piece),
             _ when game is GameType.FoxAndGeese or GameType.BaghChal or GameType.AaduPuli or GameType.HareAndHounds => null,
@@ -227,10 +231,30 @@ public static class CellDescription
 
     /// <summary>The full label, e.g. "e4, White knight".</summary>
     public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>
-        BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
+        DominoesState(game, index, size, owner, piece, count, visible) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
         ?? MarkerState(game, index, size, owner, piece, count) ?? ShogiState(game, index, size, owner, piece, count)
         ?? (game == GameType.Bao && size == BaoRules.Size && index < size * size && BaoRules.PitOf(index) is null && index is not (BaoRules.HandX or BaoRules.HandO) ? "Not a pit" : null)
         ?? $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
+
+    /// <summary>Dominoes: the line of play, the hands (face down unless they're yours) and the boneyard.</summary>
+    private static string? DominoesState(GameType game, int index, int size, Player owner, PieceType piece, int count, bool visible)
+    {
+        if (game != GameType.Dominoes || size != DominoesRules.Size || index >= size * size) return null;
+        string Seat(Player p) => p switch { Player.X => "X", Player.O => "O", _ => $"player {(int)p}" };
+        if (DominoesRules.IsChainCell(index))
+            return count > 0 ? $"Line of play, {DominoesRules.Name(count)}, played by {Seat(owner)}" : "Line of play, empty";
+        if (DominoesRules.IsHandCell(index))
+        {
+            var holder = DominoesRules.PlayerAt(DominoesRules.HandSeat(index));
+            if (piece == PieceType.None) return $"{Seat(holder)}'s hand, empty place";
+            return visible ? $"{Seat(holder)}'s hand, {DominoesRules.Name(count)}" : $"{Seat(holder)}'s hand, a tile face down";
+        }
+        return index switch
+        {
+            DominoesRules.BoneyardCell => count == 0 ? "Boneyard, empty" : count == 1 ? "Boneyard, 1 tile" : $"Boneyard, {count} tiles",
+            _ => "Off the table",
+        };
+    }
 
     /// <summary>A Shogi piece's English name: "silver", "promoted silver", "dragon" (promoted rook), "horse" (promoted bishop).</summary>
     public static string ShogiPieceName(int kind, bool promoted) => (kind, promoted) switch
@@ -338,6 +362,23 @@ public static class CellDescription
                     SurakartaRules.TurnCell => count == 1 ? "Black to move" : "White to move",
                     SurakartaRules.QuietCell when count > 0 => count == 1 ? "1 move without a capture" : $"{count} moves without a capture",
                     _ => "Not a point",
+                };
+            case GameType.Yote when size == YoteRules.Size && !YoteRules.IsSquare(index):
+                return index switch
+                {
+                    YoteRules.TurnCell => count == 1 ? "Sticks to move" : "Pebbles to move",
+                    YoteRules.QuietCell when count > 0 => count == 1 ? "1 move without a capture" : $"{count} moves without a capture",
+                    YoteRules.RemoveCell when count > 0 => $"The piece on {Position(game, count - 1, size)} must take a second piece",
+                    YoteRules.HandX => count == 1 ? "Pebbles' hand: 1 pebble" : $"Pebbles' hand: {count} pebbles",
+                    YoteRules.HandO => count == 1 ? "Sticks' hand: 1 stick" : $"Sticks' hand: {count} sticks",
+                    _ => "Off the board",
+                };
+            case GameType.HasamiShogi when size == HasamiShogiRules.Size && !HasamiShogiRules.IsSquare(index):
+                return index switch
+                {
+                    HasamiShogiRules.TurnCell => count == 1 ? "White to move" : "Black to move",
+                    HasamiShogiRules.QuietCell when count > 0 => count == 1 ? "1 move without a capture" : $"{count} moves without a capture",
+                    _ => "Not a square",
                 };
             case GameType.Amazons when size == AmazonsRules.Size && !AmazonsRules.IsSquare(index):
                 return index switch

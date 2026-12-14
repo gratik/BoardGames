@@ -12,7 +12,15 @@ window.tttEffects = {
         root.classList.toggle('reduce-motion', !!reduceMotion);
     },
 
+    /** Ends any confetti still falling: a new game has started. */
+    stopConfetti: function () {
+        clearInterval(this._confetti);
+        this._confetti = null;
+        document.querySelectorAll('.ttt-confetti').forEach(p => p.remove());
+    },
+
     triggerConfetti: function () {
+        this.stopConfetti();
         const duration = 3 * 1000;
         const animationEnd = Date.now() + duration;
         const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 1000 };
@@ -21,11 +29,13 @@ window.tttEffects = {
             return Math.random() * (max - min) + min;
         }
 
-        const interval = setInterval(function() {
+        const interval = this._confetti = setInterval(() => {
             const timeLeft = animationEnd - Date.now();
 
             if (timeLeft <= 0) {
-                return clearInterval(interval);
+                clearInterval(interval);
+                if (this._confetti === interval) this._confetti = null;
+                return;
             }
 
             const particleCount = 50 * (timeLeft / duration);
@@ -41,6 +51,7 @@ window.tttEffects = {
 function createParticle(x, y) {
     const colors = ['#1976d2', '#d32f2f', '#ffeb3b', '#4caf50', '#ff9800'];
     const div = document.createElement('div');
+    div.className = 'ttt-confetti';
     div.style.position = 'fixed';
     div.style.left = (x * 100) + 'vw';
     div.style.top = (y * 100) + 'vh';
@@ -66,7 +77,7 @@ function createParticle(x, y) {
         opacity -= 0.01;
         div.style.opacity = opacity;
 
-        if (opacity > 0) {
+        if (opacity > 0 && div.isConnected) {
             requestAnimationFrame(update);
         } else {
             div.remove();

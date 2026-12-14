@@ -211,6 +211,27 @@ window.tttSound = (function () {
             ride: () => noise(0.7, { freq: 700, q: 0.7, gain: 0.12, toFreq: 2600 }),
             capture: () => { tone(98, 0.9, { gain: 0.16, toFreq: 94 }); tone(196, 0.6, { gain: 0.06 }); noise(0.05, { freq: 2000, q: 4, gain: 0.3 }); },
         },
+        Dominoes: {
+            voice: 'lute', tune: 'minor', root: 57, beat: 0.12,
+            // A tile slapped down on the table, and the boneyard shuffled.
+            land: () => { noise(0.05, { freq: 2600, q: 4, gain: 0.55 }); noise(0.03, { freq: 1400, q: 3, gain: 0.25, delay: 0.02 }); },
+        },
+        Yote: {
+            voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.11,
+            // Pebble or stick dropped into a sandy hole; a capture is a quick double slap.
+            land: () => { noise(0.06, { freq: 700, q: 1.2, gain: 0.35 }); noise(0.03, { freq: 2200, q: 3, gain: 0.12, delay: 0.02 }); },
+            capture: () => { noise(0.05, { freq: 1100, q: 2, gain: 0.45 }); noise(0.05, { freq: 900, q: 2, gain: 0.4, delay: 0.11 }); },
+        },
+        HasamiShogi: {
+            voice: 'koto', tune: 'pentatonic', root: 64, beat: 0.12,
+            land: () => { clack(2600, 0.8)(); noise(0.03, { freq: 3800, q: 6, gain: 0.3 }); }, // the "pachi" of a koma on kaya
+            capture: () => { clack(2200, 0.7)(); clack(1900, 0.5)(); noise(0.05, { freq: 1500, q: 4, gain: 0.3, delay: 0.09 }); },
+        },
+        MuTorere: {
+            voice: 'whistle', tune: 'major', root: 60, beat: 0.13,
+            // A river stone set down on tōtara.
+            land: () => { noise(0.05, { freq: 1500, q: 4, gain: 0.45 }); tone(220, 0.08, { type: 'triangle', gain: 0.12, toFreq: 160 }); },
+        },
         Amazons: {
             voice: 'accordion', tune: 'major', root: 57, beat: 0.12,
             land: clack(1600),

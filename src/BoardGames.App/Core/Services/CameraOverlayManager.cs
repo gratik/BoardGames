@@ -29,6 +29,11 @@ namespace BoardGames.App.Core.Services
             stateChanged();
         }
 
+        public void ClearCueMessage()
+        {
+            CueMessage = null;
+        }
+
         public void TriggerFlash(string overlayText, string cueMessage, int durationMs, Action stateChanged)
         {
             Cancel();

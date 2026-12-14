@@ -25,6 +25,14 @@ public static class PieceVisibility
         if (owner == Player.None) return true;
         if (result != GameResult.InProgress) return true;
 
+        if (game == GameType.Dominoes)
+        {
+            // Tiles in a hand: the holder's own, all of them for spectators. Tiles on the line are public.
+            if (!DominoesRules.IsHandCell(index) || mode == GameMode.CvC) return true;
+            var seat = mode is GameMode.PvC or GameMode.Online ? (humanSide == Player.None ? Player.X : humanSide) : currentPlayer;
+            return owner == seat;
+        }
+
         // Whose eyes are on the screen: against the computer or online, always the same player
         // (humanSide = their side or seat); in hot-seat PvP, whoever is to move.
         var viewer = mode is GameMode.PvC or GameMode.Online ? (humanSide == Player.O ? Player.O : Player.X) : currentPlayer;

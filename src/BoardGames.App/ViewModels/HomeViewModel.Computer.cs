@@ -3,6 +3,7 @@ using Microsoft.JSInterop;
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
 using BoardGames.App.Core.Services.Interfaces;
+using BoardGames.App.Infrastructure;
 using BoardGames.App.Core.Tutorials;
 using BoardGames.App.Core.Puzzles;
 using BoardGames.App.Core.Progress;
@@ -51,6 +52,9 @@ public sealed partial class HomeViewModel
         }
     }
 
+    /// <summary>Stops a finished game's confetti, so it doesn't fall on the next one.</summary>
+    private Task StopConfettiAsync() => _js.TryInvokeVoidAsync("tttEffects.stopConfetti");
+
     private void ScheduleCvcRestart(bool dramaticHold = false)
     {
         int pauseMs = Math.Max(120, _cvcMoveDelay * 3);
@@ -61,7 +65,8 @@ public sealed partial class HomeViewModel
         {
             if (Mode != GameMode.CvC) return;
             _resultPersisted = false;
-            _cameraOverlay.Cancel();
+            _cameraOverlay.Reset(); // the last game's result note goes with it
+            await StopConfettiAsync();
             AssignAiNamesIfNeeded();
             await _engine.StartGame(SelectedGame, GameMode.CvC, Difficulty, BoardConfig);
             NotifyStateChanged();

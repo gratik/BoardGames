@@ -266,7 +266,7 @@ When you add a game, add its lesson to `TutorialCatalog` (the catalog test fails
 
 Shown when `Engine.Result != InProgress` (and not while replaying). It names the winner (or a draw), the reason the rules gave, the number of moves and the game, with **Rematch** (`StartNewGameAsync`), **Replay** (closes the card and starts `ToggleReplayPlayback` from move 0) and a close button. It sits inside the game card over the top of the board (bottom of the card on phones), so it never covers the header however many lines the header wraps to. Closing hides it for that finished game only (`Home.razor` remembers game, move count and result).
 
-The camera cue line over the board only appears when the CvC camera director has a message (`CameraCueMessage`). Starting a new game or changing mode clears it (`CameraOverlayManager.Reset`), so a CvC note like "Camera hold: Draw" doesn't linger in other modes.
+The camera cue line over the board only appears when the CvC camera director has a message (`CameraCueMessage`). Starting a new game or changing mode clears it (`CameraOverlayManager.Reset`), so a CvC note like "A draw. Next game shortly" doesn't linger in other modes. In CvC it shows the result between games and clears when the next one starts; the fork note lasts one move.
 
 In CvC, game end triggers automatic restart after a pause — the card may show briefly.
 

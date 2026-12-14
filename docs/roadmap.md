@@ -4,6 +4,11 @@ Priority order, highest first. Tick items off as they land. Bugs and niggles fou
 
 ## 1. Correctness
 
+- [x] **Confetti kept falling after the next game started** — seen while checking Dominoes (2026-12-14): a win's confetti ran on a 3-second timer that nothing could stop, so in computer-vs-computer it fell on the next game. `tttEffects.stopConfetti` now ends it, called whenever a new game starts. (Confetti after a reload was a game finishing just as the page loaded, which is right.)
+- [x] **The computer-vs-computer "Camera hold" label stayed on screen** — seen while checking Dominoes (2026-12-14): a debugging note ("Camera hold: Draw – next cycle 360ms") showed after each game and stayed into the next, because the automatic restart only cancelled the overlay and never cleared the note. It now reads "O wins. Next game shortly" and clears when the next game starts; the fork note clears after the move it's about.
+- [x] **Yoté was always drawn between computers** — found by the checker: both sides kept pieces in hand, and placing counted towards the 50 quiet moves, so every game ended on that rule with nothing captured. Placing no longer counts, the computer no longer values keeping pieces in hand, and Medium looks three moves ahead. Medium against Medium now draws 5 games in 20.
+- [x] **Yoté showed empty capture trays** — the trays count captures from the board, and Yoté's pieces start in the hand, so they could never count right. Yoté no longer has trays.
+
 - [x] **Medium played illegal moves to block a win** — found by the new computer-vs-computer checker: Reversi games ended after 3 moves. When the other side could win next move, Medium (`WeightedStrategy`, used by every game without its own computer player) played *that* winning move as its own: in Reversi a disc that flips nothing, in Chess or Draughts a move of the opponent's piece. It now blocks only where the square is a legal move for itself. `WeightedStrategyTests.ChooseMove_OnlyEverPlaysLegalMoves` fails without the fix (Reversi, Chess).
 - [x] **A Go game could loop for ever** — found by the checker: Medium and Hard repeated a six-move capture cycle (a triple ko) until the 3,000-move cap, because only the simple ko is forbidden. As in traditional rules the game now has no result: the third time the same stones come round with the same side to play, it ends drawn.
 - [x] **The smoke test could click the game menu before the page was connected** — CI run 49298770511 (2026-12-14) failed on the first game: the page is drawn before it connects to the server, and a click in that gap does nothing. The daily puzzle's date lookup made that gap a little longer. Fixed: the test keeps clicking until the menu opens (`OpenGamePickerAsync`). *Found and fixed 2026-12-14.*
@@ -184,13 +189,13 @@ Suggested 2026-12-14, once the code review's backlog was done.
 
 ## 11. More new games (suggested order)
 
-Traditional or free-to-use games that play unlike the 39 already here (now 41).
+Traditional or free-to-use games that play unlike the 39 already here (now 45).
 
 | # | Game | Why this order |
 |---|------|----------------|
 | 1 | ~~**Surakarta**~~ ✅ done | Indonesian: pieces capture by travelling round the loops at the board's corners. Nothing here moves like that, and the loops would look good in 3D. |
 | 2 | ~~**Game of the Amazons**~~ ✅ done | Move a queen, then fire an arrow that blocks a square for good; the last player able to move wins. Simple rules, deep play, and the minimax computer suits it. |
-| 3 | **Mū Tōrere** | Māori game on an 8-point star and its centre: tiny and quick. |
-| 4 | **Hasami Shogi** | Custodian captures on the Shogi board, which it reuses. |
-| 5 | **Yoté** | West African: pieces from hand, and each capture takes a second piece of your choice. |
-| 6 | **Dominoes** | The first tile game, for 2 to 4 players: needs a hand of tiles each and a line that grows across the table. Biggest lift, so it comes last. |
+| 3 | ~~**Mū Tōrere**~~ ✅ done | Māori game on an 8-point star and its centre: tiny and quick. |
+| 4 | ~~**Hasami Shogi**~~ ✅ done | Custodian captures on the Shogi board, which it reuses. |
+| 5 | ~~**Yoté**~~ ✅ done | West African: pieces from hand, and each capture takes a second piece of your choice. |
+| 6 | ~~**Dominoes**~~ ✅ done | The first tile game, for 2 to 4 players: needs a hand of tiles each and a line that grows across the table. Biggest lift, so it comes last. |

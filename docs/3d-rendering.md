@@ -104,6 +104,10 @@ Each game has a themed background behind the board, drawn once per game switch b
 | Fanorona | Madagascar's avenue of baobabs at sunset, over red earth and rice paddies |
 | Surakarta | A pendopo of the Javanese court at dawn: a stepped joglo roof over a gamelan, frangipani in flower, Mount Merapi smoking beyond |
 | Game of the Amazons | The Iguazú falls: a horseshoe of white water, mist and a rainbow, palms and a toucan in the rainforest |
+| Mū Tōrere | A marae on the East Cape: a carved meeting house, flax and pōhutukawa in flower, the sea beyond |
+| Hasami Shogi | A summer festival at a shrine at dusk: a torii, strings of paper lanterns, stalls, fireflies |
+| Yoté | A village in the Sahel: mudbrick walls and granaries, an acacia, a baobab, a heat haze |
+| Dominoes | A street in old Havana at sunset: pastel colonial houses with iron balconies, a 1950s car, royal palms |
 | Kōnane | A Hawaiian shore at sunset: a volcano on the skyline, palms and surf on black lava rocks |
 | Alquerque | An Andalusian courtyard: horseshoe arches over a zellige dado, orange trees and a fountain |
 | Hare and Hounds | An autumn meadow at the edge of a wood: hedgerows and a château on the hill |
@@ -190,6 +194,27 @@ The board (`buildSurakarta`) is teak with a batik border; the grid, the two circ
 
 The board (`buildAmazons`) is a 10×10 of cream and forest-green squares in a wooden frame. Queens are Chess's queens; an arrow (`amazonArrow` in `pieces.js`) is a charred block with a cane shaft stuck in it, fletched in the shooter's colour. Arrows land with their own sound (`arrow`).
 
+
+## Mū Tōrere
+
+The board (`buildMuTorere`) is a tōtara disc carved with the eight-point star, with a pāua inlay at the centre. `MUTORERE` in `boards.js` gives the ring points' positions; pieces are Go's stones.
+
+## Hasami Shogi
+
+The board (`buildHasamiShogi`) is Shogi's kaya board, 9×9 with no hand stands. Pieces are Shogi's pentagonal pieces: Black's read 歩, White's と. Captured pieces fly to the capture trays.
+
+## Yoté
+
+The board (`buildYote`) is sand-coloured clay with 30 holes. `YOTE` in `boards.js` puts each side's hand cell beside the board, drawn as a heap whose size comes from the cell's count (variant `hN`). Pieces are pale pebbles and dark sticks.
+
+## Dominoes
+
+The table (`buildDominoes`) is green baize in a wooden frame. `DOMINOES` in `boards.js` lays out the cells:
+- the line of play snakes out both ways from the lead in the centre, turning at the table's edge;
+- each seat's hand runs along one edge, two rows deep. The viewer's seat is nearest the camera (`state.viewer`), the others round the table in turn order;
+- the boneyard is a face-down pile, its size from `BoneyardCell`'s count.
+
+Tiles are ivory with black pips and a brass spinner (`pieces.js` `domino`); the variant is `code|yaw`, and code 0 is a face-down tile. Doubles lie across the line. Hidden tiles reach JS with their owner but count 0, and the boneyard's order never does (`BoardSceneState`).
 ## Kōnane
 
 The board (`buildKonane`) is a *papamū*: a lava slab with a cup pecked in for each point, built for whichever size (6, 8 or 10) the game uses. The stones are Go's slate and shell (`goStone`), for black basalt and white coral. In the opening (fewer than two holes), `markers.js` rings the stones that may be lifted, which are the clickable cells, since a lift is a move from -1.
@@ -301,15 +326,15 @@ The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the
 
 | Scene | Games | Sound |
 |-------|-------|-------|
-| `sea`, `shore` | Battleship, Backgammon, Knockabout, Kōnane, Bao | Swelling surf, distant gulls |
+| `sea`, `shore` | Battleship, Backgammon, Knockabout, Kōnane, Bao, Mū Tōrere | Swelling surf, distant gulls |
 | `fireside` | Draughts, Nine Men's Morris, Hnefatafl | Low fire rumble, random crackles |
 | `study` | Chess, Dots and Boxes | Room tone and a ticking clock |
 | `wind` | Breakthrough, Hex, Janggi, Senet, Fox and Geese, Bagh Chal, Patolli | Gusting wind |
-| `garden` | Go, Gomoku, Shogi, Xiangqi, Snakes and Ladders, Game of Goose, Pachisi, Rainbow Trail, Aadu Puli Aattam, Hare and Hounds, Alquerque, Surakarta | Breeze, wind chimes, water drips |
-| `savanna`, `night` | Mancala, Royal Game of Ur, Fanorona, Chinese Checkers, Game of the Amazons | Wind and insects; night crickets |
+| `garden` | Go, Gomoku, Shogi, Xiangqi, Snakes and Ladders, Game of Goose, Pachisi, Rainbow Trail, Aadu Puli Aattam, Hare and Hounds, Alquerque, Surakarta, Hasami Shogi | Breeze, wind chimes, water drips |
+| `savanna`, `night` | Mancala, Royal Game of Ur, Fanorona, Chinese Checkers, Game of the Amazons, Yoté | Wind and insects; night crickets |
 | `synth` | Tic-Tac-Toe, Take the Brain | Detuned pad with sparse notes |
 | `hq` | Code Breaker | Mains hum, terminal blips |
-| `room` | Othello, Connect Four, Lines of Action | Soft room tone |
+| `room` | Othello, Connect Four, Lines of Action, Dominoes | Soft room tone |
 
 - **When it plays:** `syncBackdrop` calls `bgAmbience.set(game)` once the backdrop is built, and `stop()` when backgrounds are off. Disposing the board (the start screen) also calls `stop()`. Start-screen preview renders never touch it. Scenes cross-fade over 1.2 s.
 - **Switches:** it has its own switch and volume on the sound bar under the board (`SoundControls` → `bgAudio.setAmbient` / `setAmbientVolume`, stored as `bg_ambient` and `bg_ambient_volume`, on by default). Mute silences it too: `ToggleMuteAsync` calls `bgAmbience.refresh()` and `bgMusic.refresh()`.

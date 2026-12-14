@@ -90,6 +90,10 @@ export class PieceFactory {
             case 'Konane': return this.goStone(owner); // black lava and white coral
             case 'LinesOfAction': return this.goStone(owner); // Black (the first player) is slate
             case 'Surakarta': return this.goStone(owner === 1 ? 2 : 1); // shells for White (the first player), stones for Black
+            case 'Yote': return this.yotePiece(owner, variant);
+            case 'Dominoes': return this.domino(variant);
+            case 'HasamiShogi': return this.shogiPiece('Pawn', owner, owner === 2 ? '1' : '0'); // 歩 for Black, と for White
+            case 'MuTorere': return this.goStone(owner === 1 ? 2 : 1); // pale stones for White (the first player), dark for Black
             case 'Amazons': return piece === 'Arrow' ? this.amazonArrow(owner) : this.chess('Queen', owner);
             case 'Fanorona': return this.goStone(owner === 1 ? 2 : 1); // White (the first player) gets the pale shell
             case 'HareAndHounds': return piece === 'King' ? this.hare(owner) : this.hound(owner);
@@ -850,6 +854,108 @@ export class PieceFactory {
      * A pile of Ur counters (variant: how many): flat discs in the player's colour, each inlaid with
      * five dots like the originals. Up to four lie in a stack; more start a second, leaning stack.
      */
+    /**
+     * A double-six domino in ivory with black pips (variant "code|yaw", code 0 face down), or the
+     * boneyard's face-down pile (variant "pile|n"). Doubles lie across the line, as they're played.
+     */
+    domino(variant) {
+        const B = this.B;
+        const [head, tail] = variant.split('|');
+        const L = 1.25, Wd = 0.62, H = 0.18;
+        const ivory = this.mats.plastic('#f4efe2', { gloss: 0.55 });
+        const back = this.mats.plastic('#1c1a18', { gloss: 0.6 });
+        const brass = this.mats.plastic('#c9a24a', { gloss: 0.8 });
+        const ink = this.mats.plastic('#141414', { gloss: 0.3 });
+        const root = this.root(`domino-${variant}`);
+        const slab = (parent, faceUp) => {
+            const body = B.MeshBuilder.CreateBox('domino-body', { width: L, height: H, depth: Wd }, this.scene);
+            body.position.y = H / 2;
+            body.material = faceUp ? ivory : back;
+            body.parent = parent;
+            const spinner = B.MeshBuilder.CreateCylinder('domino-spinner', { diameter: 0.09, height: 0.02, tessellation: 14 }, this.scene);
+            spinner.position.y = H + 0.005;
+            spinner.material = brass; spinner.parent = parent;
+            return body;
+        };
+        if (head === 'pile') {
+            const n = parseInt(tail, 10) || 0;
+            let seed = 17;
+            const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+            for (let k = 0; k < n; k++) {
+                const t = new B.TransformNode('domino-pile', this.scene);
+                t.parent = root;
+                const layer = Math.floor(k / 7);
+                t.position.set((rnd() - 0.5) * 1.6, layer * (H + 0.005), (rnd() - 0.5) * 1.0);
+                t.rotation.y = rnd() * Math.PI;
+                slab(t, false);
+            }
+            return root;
+        }
+        const code = parseInt(head, 10) || 0;
+        const spin = new B.TransformNode('domino', this.scene);
+        spin.parent = root;
+        const left = Math.floor((code - 1) / 7), right = (code - 1) % 7;
+        spin.rotation.y = parseFloat(tail) || 0;
+        slab(spin, code > 0);
+        if (code === 0) return root;
+        const line = B.MeshBuilder.CreateBox('domino-line', { width: 0.015, height: 0.01, depth: Wd * 0.8 }, this.scene);
+        line.position.y = H + 0.001; line.material = ink; line.parent = spin;
+        const PIPS = {
+            0: [], 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [-1, 1], [1, -1], [1, 1]],
+            5: [[-1, -1], [-1, 1], [0, 0], [1, -1], [1, 1]], 6: [[-1, -1], [-1, 0], [-1, 1], [1, -1], [1, 0], [1, 1]],
+        };
+        const pip = B.MeshBuilder.CreateCylinder('domino-pip', { diameter: 0.095, height: 0.012, tessellation: 12 }, this.scene);
+        pip.material = ink;
+        pip.setEnabled(false);
+        for (const [half, n] of [[-1, left], [1, right]]) {
+            for (const [a, b] of PIPS[n]) {
+                const p = pip.clone('domino-pip');
+                p.setEnabled(true);
+                p.position.set(half * L / 4 + a * 0.16, H + 0.003, b * 0.16);
+                p.parent = spin;
+            }
+        }
+        pip.dispose();
+        return root;
+    }
+
+    /**
+     * Yoté: smooth pale pebbles against short dark sticks. On the board a single piece; in hand
+     * (variant "hN") a heap of N, the pebbles piled, the sticks in a bundle.
+     */
+    yotePiece(owner, variant) {
+        const B = this.B;
+        const n = variant.startsWith('h') ? parseInt(variant.slice(1), 10) || 0 : 1;
+        if (!n) return null;
+        const root = this.root(`yote-${owner}-${variant}`);
+        let seed = 31 + owner * 7;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        if (owner === 1) {
+            const mat = this.mats.plastic('#ece4d4', { gloss: 0.35 });
+            for (let k = 0; k < n; k++) {
+                const p = B.MeshBuilder.CreateSphere('yote-pebble', { diameter: 0.5, segments: 14 }, this.scene);
+                p.scaling.set(1 + rnd() * 0.15, 0.5, 0.85 + rnd() * 0.15);
+                p.material = mat; p.parent = root;
+                if (n === 1) { p.position.y = 0.12; continue; }
+                const ring = k < 7 ? 0 : 1, a = k * 2.4;
+                p.position.set(Math.cos(a) * (0.18 + ring * 0.05) * Math.sqrt(k % 7), 0.12 + ring * 0.22, Math.sin(a) * (0.18 + ring * 0.05) * Math.sqrt(k % 7));
+                p.rotation.y = rnd() * Math.PI;
+            }
+        } else {
+            const mat = this.mats.wood('yote-stick', '#5a3a1e', '#2e1c0c', 957, 0.4);
+            for (let k = 0; k < n; k++) {
+                const s = B.MeshBuilder.CreateCylinder('yote-stick', { diameter: 0.13, height: 0.62, tessellation: 8 }, this.scene);
+                s.rotation.z = Math.PI / 2;
+                s.material = mat; s.parent = root;
+                if (n === 1) { s.position.y = 0.07; s.rotation.y = 0.6; continue; }
+                const layer = Math.floor(k / 4), slot = k % 4;
+                s.position.set(0, 0.07 + layer * 0.12, (slot - 1.5) * 0.14 + (layer % 2) * 0.07);
+                s.rotation.y = (layer % 2 ? 0.25 : -0.15) + (rnd() - 0.5) * 0.2;
+            }
+        }
+        return root;
+    }
+
     urStack(owner, variant) {
         const n = parseInt(variant, 10) || 0;
         if (!n) return null;

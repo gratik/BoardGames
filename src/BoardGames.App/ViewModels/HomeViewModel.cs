@@ -213,11 +213,11 @@ public sealed partial class HomeViewModel : IDisposable
                 {
                     var dramaticHold = _dramaticWinPending;
                     _cvcMoveDelay = Math.Max(CvcMinDelay, (int)(_cvcMoveDelay * CvcDecayFactor));
-                    var resultLabel = _engine.Result.IsWin() ? GetPlayerLabel(_engine.Result.Winner()) : "Draw";
-                    _cameraOverlay.SetCueMessage($"Camera hold: {resultLabel} – next cycle {_cvcMoveDelay}ms", NotifyStateChanged);
+                    var resultLabel = _engine.Result.IsWin() ? $"{GetPlayerLabel(_engine.Result.Winner())} wins" : "A draw";
+                    _cameraOverlay.SetCueMessage($"{resultLabel}. Next game shortly", NotifyStateChanged);
 
                     if (dramaticHold && _engine.Result.IsWin())
-                        _cameraOverlay.ShowVictory("Victory hold", $"Camera hold: {resultLabel} wins", VictoryHoldDurationMs, NotifyStateChanged);
+                        _cameraOverlay.ShowVictory("Victory!", $"{resultLabel}. Next game shortly", VictoryHoldDurationMs, NotifyStateChanged);
 
                     ScheduleCvcRestart(dramaticHold);
                 }
@@ -231,6 +231,8 @@ public sealed partial class HomeViewModel : IDisposable
                 var lastPlayer = _engine.MoveMovers.Count > 0 ? _engine.MoveMovers[^1] : Player.X;
                 if (TryTriggerForkHighlight(lastPlayer))
                     _cameraOverlay.SetCueMessage($"{GetPlayerLabel(lastPlayer)} is setting up a fork", NotifyStateChanged);
+                else
+                    _cameraOverlay.ClearCueMessage(); // a note about the last move, not one from moves ago
                 _cvcScheduler.Schedule(_cvcMoveDelay, TriggerAiMoveWithIndicatorAsync);
             }
         }
@@ -279,6 +281,7 @@ public sealed partial class HomeViewModel : IDisposable
         }
         _cvcScheduler.Cancel();
         _cameraOverlay.Reset();
+        await StopConfettiAsync();
         _resultPersisted = false;
         _cvcMoveDelay = CvcStartDelay;
         

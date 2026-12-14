@@ -125,6 +125,22 @@ window.bgMusic = (function () {
             lead: 'bell', bass: 'drone', chords: 'arp', chordPat: 'x.x.x.x.x.x.x.x.', bassPat: 'x...............',
             melody: 'x.xx.x.xx.x.xx.x', density: 0.6, drums: { frame: 'x.....x...x.x...', doum: 'x...............' } },
         // Chamamé from Misiones, near the Iguazú falls: accordion over a strummed guitar in a lilting 6/8.
+        // A waiata on the East Coast of Aotearoa: a strummed guitar, a breathy kōauau-like flute, poi keeping time.
+        // A summer matsuri: taiko, a shinobue flute and a shamisen-like pluck, bright and quick.
+        // Sabar drumming from Senegal with a kora-like harp: quick, rolling, and full of answers.
+        // Son cubano on a Havana evening: a tres-like guitar, a bass on the anticipated beat, clave and bongos.
+        son: { title: 'Evening in Havana', bpm: 104, steps: 16, key: 57, scale: MINOR, prog: [I, IV, V, I, I, IV, V, V],
+            lead: 'lute', bass: 'upright', chords: 'strum', chordPat: 'x..x..x...x.x...', bassPat: '...x...x...x...x',
+            melody: 'x.x..x.xx..x.x..', density: 0.6, drums: { tek: 'x..x..x...x.x...', shaker: 'x.x.x.x.x.x.x.x.', frame: '......x.......x.' } },
+        sabar: { title: 'Sabar in the Sand', bpm: 126, steps: 16, key: 57, scale: MAJOR, prog: [I, IV, V, IV, I, IV, V, I],
+            lead: 'marimba', bass: 'pluckBass', chords: 'arp', chordPat: 'x.x.x.x.x.x.x.x.', bassPat: 'x..x..x.x..x..x.',
+            melody: 'x.xx.x.xx.x.x.x.', density: 0.65, drums: { doum: 'x..x..x...x..x..', tek: '..x.x..x.x..x.x.', shaker: 'xxxxxxxxxxxxxxxx' } },
+        matsuri: { title: 'Summer Festival', bpm: 120, steps: 16, key: 62, scale: [0, 2, 4, 7, 9, 12, 14], prog: [I, I, IV, I, V, IV, I, I],
+            lead: 'whistle', bass: 'pluckBass', chords: 'stab', chordPat: 'x...x...x...x...', bassPat: 'x.x.....x.x.....',
+            melody: 'x.xxx.x.x.x.xx..', density: 0.6, drums: { kick: 'x...x.x.x...x.x.', frame: '..x...x...x...x.' } },
+        waiata: { title: 'Waiata on the East Coast', bpm: 88, steps: 16, key: 60, scale: MAJOR, prog: [I, I, IV, I, I, V, IV, I],
+            lead: 'whistle', bass: 'pluckBass', chords: 'strum', chordPat: 'x..x..x.x..x..x.', bassPat: 'x.......x.......',
+            melody: 'x.x.xx..x.x.x...', density: 0.55, drums: { shaker: 'x.x.x.x.x.x.x.x.' } },
         chamame: { title: 'Mist over Iguazú', bpm: 108, steps: 12, key: 57, scale: MAJOR, prog: [I, I, V, V, I, IV, V, I],
             lead: 'accordion', bass: 'pluckBass', chords: 'strum', chordPat: 'x..x.xx..x.x', bassPat: 'x.....x.....',
             melody: 'x.xx.xx.x.x.', density: 0.65, drums: { shaker: 'x.xx.xx.xx.x' } },
@@ -180,7 +196,7 @@ window.bgMusic = (function () {
     const STYLE_FOR = {
         TicTacToe: 'chiptune', Chess: 'baroque', Draughts: 'parlour', TakeTheBrain: 'funk70s', ConnectFour: 'toybox',
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
-        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena', HareAndHounds: 'chasse', Alquerque: 'andalus', Konane: 'slackkey', Fanorona: 'salegy', LinesOfAction: 'cooljazz', Surakarta: 'gamelan', Amazons: 'chamame', Shogi: 'miyako', Bao: 'taarab', Patolli: 'tenochtitlan',
+        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena', HareAndHounds: 'chasse', Alquerque: 'andalus', Konane: 'slackkey', Fanorona: 'salegy', LinesOfAction: 'cooljazz', Surakarta: 'gamelan', Amazons: 'chamame', MuTorere: 'waiata', HasamiShogi: 'matsuri', Yote: 'sabar', Dominoes: 'son', Shogi: 'miyako', Bao: 'taarab', Patolli: 'tenochtitlan',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
         RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Goose: 'polder',
     };

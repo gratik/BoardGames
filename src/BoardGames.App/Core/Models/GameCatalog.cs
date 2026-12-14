@@ -183,6 +183,19 @@ public static class GameCatalog
         new(GameType.Amazons, "Game of the Amazons", typeof(AmazonsRules), AmazonsRules.Size,
             FirstSide: "White (moves first)", SecondSide: "Black",
             Icon: "🏹", Tagline: "Move a queen, then fire an arrow that blocks a square for good: the last player able to move wins"),
+        new(GameType.MuTorere, "Mū Tōrere", typeof(MuTorereRules), MuTorereRules.Size,
+            FirstSide: "White (moves first)", SecondSide: "Black",
+            Icon: "✴️", Tagline: "The Māori game of the eight-pointed star: four pieces each, one gap, and whoever can't move loses"),
+        new(GameType.HasamiShogi, "Hasami Shogi", typeof(HasamiShogiRules), HasamiShogiRules.Size,
+            FirstSide: "Black (moves first)", SecondSide: "White", ShowsCaptures: true,
+            Icon: "🥪", Tagline: "Sandwich shogi: nine pawns each slide like rooks and capture by trapping enemies between two of their own"),
+        new(GameType.Yote, "Yoté", typeof(YoteRules), YoteRules.Size,
+            FirstSide: "Pebbles (move first)", SecondSide: "Sticks",
+            Icon: "🪨", Tagline: "West Africa's fast, fierce game: place or move, jump to capture, and every capture costs two pieces"),
+        new(GameType.Dominoes, "Dominoes", typeof(DominoesRules), DominoesRules.Size,
+            FirstSide: "Shuffle and deal", SecondSide: "Second seat",
+            Icon: "🁣", Tagline: "The draw game with a double-six set: match the ends, draw when you can't, and be first to empty your hand",
+            PlayerCounts: DominoesRules.PlayerCounts),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);

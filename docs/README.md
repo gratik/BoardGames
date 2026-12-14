@@ -1,6 +1,6 @@
 # BoardGames — Developer Documentation
 
-A multi-game board game platform built with **.NET 11** and **Blazor Server**. The app hosts forty-one games behind a shared rules engine, AI system, and UI shell. It evolved from a Tic-Tac-Toe project; legacy naming (`ttt_*` keys, JS globals) remains in places.
+A multi-game board game platform built with **.NET 11** and **Blazor Server**. The app hosts forty-five games behind a shared rules engine, AI system, and UI shell. It evolved from a Tic-Tac-Toe project; legacy naming (`ttt_*` keys, JS globals) remains in places.
 
 ## Quick start
 
@@ -66,6 +66,10 @@ dotnet test tests/BoardGames.Tests
 | Fanorona | `FanoronaRules` | 22 pieces each on the 9×5 alquerque grid: capture lines of pieces by approach or withdrawal (choosing when a step does both), compulsory, with optional chains that change direction every step and never revisit a point; one capture on the first turn; take every piece to win | 9×9 grid: a row of turn state, then the 9×5 board in the bottom 5 rows |
 | Surakarta | `SurakartaRules` | 12 pieces each on 6×6: step one square any way; capture only by riding a circuit through at least one corner loop to the first piece met, which must be an enemy. 50 moves without a capture end it, more pieces winning | 6×6 (in a 7×7 grid under a state row) |
 | Game of the Amazons | `AmazonsRules` | Four queens each on 10×10: a turn is a queen move, then an arrow fired from it like a queen (a second move from the same square) that blocks its square for good. A side that can't move loses | 10×10 (in an 11×11 grid under a state row) |
+| Mū Tōrere | `MuTorereRules` | Māori: four pieces each on an eight-point star and its centre (pūtahi); move to the one empty point, along the ring or to or from the centre (into the centre only beside an enemy). A player who can't move loses. Solved: Hard plays perfectly | 3×3 (8 ring points + centre) |
+| Hasami Shogi | `HasamiShogiRules` | Japanese: nine pawns each move like rooks; sandwich enemy lines between two of yours, or hold both squares beside a corner. One piece or fewer loses; 60 quiet moves → more pieces wins | 9×9 (in a 10×10 grid) |
+| Yoté | `YoteRules` | West African: 12 pieces each in hand; place one or step a piece; a jump captures and takes a second enemy piece, from the board or the hand. No pieces loses; 3 or fewer each is a draw; 50 quiet moves (placing doesn't count) → more pieces wins | 5×6 (in a 6×6 grid) |
+| Dominoes | `DominoesRules` | The draw game with a double-six set, 2 to 4 players: shuffle and deal is a move (seeded, so replays deal the same tiles); highest double leads; match an end, draw when stuck, pass when the boneyard is empty. First out wins; a blocked line goes to the fewest pips. Other hands stay face down | 14×14 grid (boneyard, line of 55, hands) |
 | Kōnane | `KonaneRules` | Hawaiian checkers on a full 6×6, 8×8 or 10×10 board: Black lifts a stone from the centre or a corner, White one beside the hole, then every move is an orthogonal jump that may carry on in a straight line; whoever can't move loses | (N+1)×(N+1) grid: a counting row, then the N×N board |
 | Alquerque | `AlquerqueRules` | 12 men each on the 5×5 alquerque board; steps never go back, jumps go any way and are compulsory, and a piece keeps jumping while it can; no men or no move loses, 50 quiet moves draw | 6×6 grid: a counting row, then the 5×5 board (as Bagh Chal) |
 | Hare and Hounds | `HareAndHoundsRules` | 3 hounds (move first, never backwards) against 1 hare on 11 points; the hounds trap the hare, the hare gets past them or waits out 10 stalling moves. The computer solves it exactly | 5×5 grid: the board in the bottom 3 rows, a counting row on top |

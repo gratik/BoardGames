@@ -78,6 +78,10 @@ notations.Add(MoveNotation.Describe(_currentRules, before, board, from, to, move
 | Fanorona | The default for steps (`d3×e3`) and picked lines (`×f3`); stopping a chain reads `Stops capturing` |
 | Surakarta | The default grid notation (`c5×e4` for a capture round the loops) |
 | Game of the Amazons | The default for the queen (`d1–d7`); its own for the arrow (`arrow g7`) |
+| Mū Tōrere | Its own, by point: `SE–pūtahi`, `N–NE` |
+| Hasami Shogi | The default grid notation (`d9–d5`); captures are written as plain moves |
+| Yoté | Its own: `@a1` (placing), `b3×d3` (a jump), then `and d5` or `and one from the hand` |
+| Dominoes | Its own: `shuffles and deals`, `6\|6 leads`, `5\|1 left`, `2\|5 right`, `draws`, `passes` |
 | Kōnane | Its own for the opening lifts (`d5 lifted`); jumps use the default (`d3×d7`, one move however far it goes) |
 | Alquerque | The default grid notation; each jump of a chain is its own move (`a1×c3`, `c3×c5`) |
 | Hare and Hounds | The default grid notation (the ends are `a2` and `e2`) |

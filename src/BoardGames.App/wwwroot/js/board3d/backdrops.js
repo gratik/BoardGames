@@ -1168,6 +1168,170 @@ function paintKraton(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#d8c8a8'], [1, '#a08868']]);
 }
 
+/** Dominoes: a street in old Havana at sunset, pastel colonial houses with balconies, a classic car, palms. */
+function paintHavana(ctx) {
+    const r = rng(101);
+    vgrad(ctx, 0, HORIZON, [[0, '#4a6aa8'], [0.6, '#f0a878'], [1, '#f8d0a0']]);
+    const colours = ['#e8a0a0', '#a8d8c8', '#f0d890', '#a8c0e8', '#e8c0a0', '#c8e0a0', '#f0b0c8'];
+    let x = 0;
+    while (x < PANO_W) {
+        const w = 160 + r() * 90, h = 180 + r() * 120;
+        ctx.fillStyle = colours[Math.floor(r() * colours.length)];
+        ctx.fillRect(x, HORIZON - h, w, h);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)'; ctx.fillRect(x, HORIZON - h, w, 10); // cornice
+        for (let fy = HORIZON - h + 30; fy < HORIZON - 70; fy += 70) {
+            for (let fx = x + 20; fx < x + w - 40; fx += 55) {
+                ctx.fillStyle = '#3a3040'; ctx.fillRect(fx, fy, 30, 46); // tall shuttered windows
+                ctx.fillStyle = '#5a8a6a'; ctx.fillRect(fx - 4, fy, 4, 46); ctx.fillRect(fx + 30, fy, 4, 46);
+                ctx.strokeStyle = '#2a2020'; ctx.lineWidth = 2; // iron balcony
+                ctx.beginPath(); ctx.moveTo(fx - 6, fy + 46); ctx.lineTo(fx + 36, fy + 46); ctx.stroke();
+                for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.moveTo(fx - 6 + k * 8, fy + 46); ctx.lineTo(fx - 6 + k * 8, fy + 34); ctx.stroke(); }
+            }
+        }
+        ctx.fillStyle = '#4a2a1a'; ctx.fillRect(x + w / 2 - 20, HORIZON - 60, 40, 60); // doorway
+        x += w + 4;
+    }
+    // A 1950s car parked in the street, turquoise and chrome.
+    const cx = 1200, cy = HORIZON - 6;
+    ctx.fillStyle = '#3ab0b0';
+    ctx.beginPath(); ctx.moveTo(cx - 130, cy - 20); ctx.lineTo(cx - 120, cy - 48); ctx.lineTo(cx - 60, cy - 52); ctx.lineTo(cx - 30, cy - 82); ctx.lineTo(cx + 50, cy - 82); ctx.lineTo(cx + 80, cy - 52); ctx.lineTo(cx + 130, cy - 46); ctx.lineTo(cx + 135, cy - 20); ctx.fill();
+    ctx.fillStyle = '#d8e8f0'; ctx.fillRect(cx - 120, cy - 24, 255, 6);
+    ctx.fillStyle = '#9ad0e0'; ctx.fillRect(cx - 22, cy - 76, 30, 22); ctx.fillRect(cx + 14, cy - 76, 30, 22);
+    for (const wx of [cx - 80, cx + 85]) { blob(ctx, wx, cy - 14, 18, 18, '#1a1a1a'); blob(ctx, wx, cy - 14, 8, 8, '#d0d0d0'); }
+    // Royal palms.
+    for (const px of [150, 900, 1750]) {
+        ctx.strokeStyle = '#c8c0b0'; ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.moveTo(px, HORIZON); ctx.lineTo(px + 8, HORIZON - 330); ctx.stroke();
+        ctx.strokeStyle = '#3a6a3a'; ctx.lineWidth = 7;
+        for (let k = 0; k < 9; k++) { const a = Math.PI * (k / 8) + Math.PI; ctx.beginPath(); ctx.moveTo(px + 8, HORIZON - 330); ctx.quadraticCurveTo(px + 8 + Math.cos(a) * 60, HORIZON - 360, px + 8 + Math.cos(a) * 120, HORIZON - 320 - Math.sin(a) * 40); ctx.stroke(); }
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#9a8a78'], [1, '#6a5a4a']]);
+}
+
+/** Yoté: a village in the Sahel at golden hour, with a great baobab, round huts, and a pirogue on the river. */
+function paintSahel(ctx) {
+    const r = rng(97);
+    vgrad(ctx, 0, HORIZON, [[0, '#6a9ac8'], [0.6, '#f0c890'], [1, '#f8dcae']]);
+    glowDot(ctx, 1500, HORIZON - 120, 90, 'rgba(255, 220, 150, 0.6)');
+    blob(ctx, 1500, HORIZON - 120, 34, 34, '#fff0c8');
+    // The river along the horizon.
+    vgrad(ctx, HORIZON - 26, HORIZON, [[0, '#d8a878'], [1, '#a88a6a']], 0, PANO_W);
+    ctx.fillStyle = '#3a2a1a'; // a pirogue
+    ctx.beginPath(); ctx.moveTo(1650, HORIZON - 14); ctx.quadraticCurveTo(1720, HORIZON - 4, 1800, HORIZON - 16); ctx.lineTo(1790, HORIZON - 10); ctx.quadraticCurveTo(1720, HORIZON, 1660, HORIZON - 9); ctx.fill();
+    ctx.fillRect(1745, HORIZON - 50, 3, 38);
+    // Round huts with conical thatch.
+    for (const [x, s] of [[260, 1], [430, 0.8], [600, 1.1], [1980, 0.9]]) {
+        ctx.fillStyle = '#b07a4a'; ctx.fillRect(x - 50 * s, HORIZON - 70 * s, 100 * s, 70 * s);
+        ctx.fillStyle = '#8a6a3a';
+        ctx.beginPath(); ctx.moveTo(x - 66 * s, HORIZON - 64 * s); ctx.lineTo(x, HORIZON - 150 * s); ctx.lineTo(x + 66 * s, HORIZON - 64 * s); ctx.fill();
+        ctx.fillStyle = '#3a2414'; ctx.fillRect(x - 12 * s, HORIZON - 44 * s, 24 * s, 44 * s);
+    }
+    // The baobab: a vast trunk and stubby branches like roots in the sky.
+    const bx = 1050;
+    ctx.fillStyle = '#8a7060';
+    ctx.beginPath(); ctx.moveTo(bx - 90, HORIZON); ctx.quadraticCurveTo(bx - 70, HORIZON - 160, bx - 55, HORIZON - 250); ctx.lineTo(bx + 55, HORIZON - 250); ctx.quadraticCurveTo(bx + 70, HORIZON - 160, bx + 90, HORIZON); ctx.fill();
+    ctx.strokeStyle = '#7a6050'; ctx.lineCap = 'round';
+    for (let k = 0; k < 9; k++) {
+        const a = -Math.PI / 2 + (k - 4) * 0.33, len = 90 + r() * 70;
+        ctx.lineWidth = 18 - Math.abs(k - 4) * 2;
+        ctx.beginPath(); ctx.moveTo(bx + (k - 4) * 12, HORIZON - 245);
+        ctx.lineTo(bx + (k - 4) * 12 + Math.cos(a) * len, HORIZON - 245 + Math.sin(a) * len); ctx.stroke();
+        blob(ctx, bx + (k - 4) * 12 + Math.cos(a) * len, HORIZON - 245 + Math.sin(a) * len, 26, 12, 'rgba(110, 130, 60, 0.85)');
+    }
+    // Acacias on the plain.
+    for (const x of [150, 820, 1350, 1880]) {
+        ctx.strokeStyle = '#4a3828'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(x, HORIZON); ctx.lineTo(x + 6, HORIZON - 70); ctx.stroke();
+        blob(ctx, x + 6, HORIZON - 78, 70, 14, '#5a6a32');
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#d0a870'], [1, '#a8804a']]);
+}
+
+/** Hasami Shogi: a summer festival evening at a shrine, with paper lanterns, a torii and yatai stalls. */
+function paintMatsuri(ctx) {
+    const r = rng(89);
+    vgrad(ctx, 0, HORIZON, [[0, '#1a1a3a'], [0.55, '#4a3a6a'], [0.85, '#c87a6a'], [1, '#e8a878']]);
+    for (let k = 0; k < 80; k++) glowDot(ctx, r() * PANO_W, r() * HORIZON * 0.45, 1.5, 'rgba(255, 255, 240, 0.8)');
+    // Wooded hills behind the shrine.
+    ctx.fillStyle = '#1e2430';
+    ctx.beginPath(); ctx.moveTo(0, HORIZON - 60);
+    for (let x = 0; x <= PANO_W; x += 48) ctx.lineTo(x, HORIZON - 90 - Math.sin(x / 210) * 40 - r() * 14);
+    ctx.lineTo(PANO_W, HORIZON); ctx.lineTo(0, HORIZON); ctx.fill();
+    // The torii, vermilion.
+    const tx = 1020, base = HORIZON - 4;
+    ctx.fillStyle = '#c8321e';
+    ctx.fillRect(tx - 150, base - 300, 26, 300); ctx.fillRect(tx + 124, base - 300, 26, 300);
+    ctx.fillRect(tx - 180, base - 250, 360, 22);
+    ctx.fillStyle = '#1a1210';
+    ctx.beginPath(); ctx.moveTo(tx - 220, base - 318); ctx.quadraticCurveTo(tx, base - 290, tx + 220, base - 318); ctx.lineTo(tx + 205, base - 296); ctx.quadraticCurveTo(tx, base - 272, tx - 205, base - 296); ctx.fill();
+    // Yatai stalls along both sides, lit from inside.
+    for (const x of [140, 420, 1420, 1700]) {
+        ctx.fillStyle = '#3a2a1e'; ctx.fillRect(x, base - 120, 200, 120);
+        ctx.fillStyle = '#ffd890'; ctx.fillRect(x + 12, base - 90, 176, 60);
+        ctx.fillStyle = r() < 0.5 ? '#c82a2a' : '#2a5ac8';
+        for (let k = 0; k < 8; k++) ctx.fillRect(x - 10 + k * 27, base - 140, 22, 24 + (k % 2) * 6);
+    }
+    // Strings of paper lanterns, glowing.
+    for (const [x0, x1, y] of [[0, 860, 150], [1180, PANO_W, 150], [200, 1900, 110]]) {
+        ctx.strokeStyle = 'rgba(20, 14, 10, 0.8)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x0, HORIZON - y - 60);
+        ctx.quadraticCurveTo((x0 + x1) / 2, HORIZON - y + 10, x1, HORIZON - y - 60); ctx.stroke();
+        for (let k = 1; k < 14; k++) {
+            const t = k / 14, x = x0 + (x1 - x0) * t, yy = HORIZON - y - 60 + 4 * (70 / 1) * t * (1 - t) * 0.86;
+            glowDot(ctx, x, yy + 18, 34, 'rgba(255, 170, 70, 0.35)');
+            blob(ctx, x, yy + 18, 13, 17, k % 3 === 0 ? '#f0e8d0' : '#f08a3a');
+        }
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#4a3a2a'], [1, '#2a2018']]);
+}
+
+/** Mū Tōrere: a marae on the East Coast of Aotearoa, with a carved wharenui, pōhutukawa in flower, the sea and Hikurangi. */
+function paintMarae(ctx) {
+    const r = rng(83);
+    vgrad(ctx, 0, HORIZON, [[0, '#5a8ac8'], [0.65, '#a8cce8'], [1, '#e4eef0']]);
+    for (let k = 0; k < 6; k++) blob(ctx, 200 + k * 340 + r() * 80, 120 + r() * 90, 120 + r() * 60, 26 + r() * 12, 'rgba(255, 255, 255, 0.7)');
+    // Hikurangi, the first mountain to greet the sun, and the hills running down to the coast.
+    ctx.fillStyle = '#5a6a7a';
+    ctx.beginPath(); ctx.moveTo(1250, HORIZON - 40); ctx.lineTo(1520, HORIZON - 270); ctx.lineTo(1580, HORIZON - 262); ctx.lineTo(1900, HORIZON - 40); ctx.fill();
+    blob(ctx, 1545, HORIZON - 255, 40, 12, 'rgba(250, 250, 255, 0.85)');
+    ctx.fillStyle = '#4e6a3e';
+    ctx.beginPath(); ctx.moveTo(0, HORIZON - 40);
+    for (let x = 0; x <= PANO_W; x += 64) ctx.lineTo(x, HORIZON - 50 - Math.sin(x / 300) * 30 - r() * 10);
+    ctx.lineTo(PANO_W, HORIZON); ctx.lineTo(0, HORIZON); ctx.fill();
+    // The sea along the left, with white surf.
+    vgrad(ctx, HORIZON - 40, HORIZON, [[0, '#2e6a8a'], [1, '#4a8aa8']], 0, 900);
+    for (let k = 0; k < 30; k++) blob(ctx, r() * 900, HORIZON - 30 + r() * 26, 20 + r() * 30, 3, 'rgba(255, 255, 255, 0.6)');
+    // The wharenui (meeting house): a steep gable with red carved bargeboards (maihi), a tekoteko at the peak,
+    // carved posts and a porch.
+    const cx = 1050, base = HORIZON - 8, half = 260, peak = base - 300;
+    ctx.fillStyle = '#6a2a1a'; ctx.fillRect(cx - half + 40, base - 170, 2 * half - 80, 170); // the front wall, in shadow under the porch
+    ctx.fillStyle = '#3a1a10'; ctx.fillRect(cx - 40, base - 130, 80, 130); // the doorway
+    ctx.fillStyle = '#5a2a1a'; ctx.fillRect(cx + 110, base - 110, 60, 50); // the window
+    ctx.fillStyle = '#b0301c';
+    for (const sgn of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(cx, peak); ctx.lineTo(cx + sgn * (half + 20), base - 150); ctx.lineTo(cx + sgn * (half - 10), base - 150); ctx.lineTo(cx, peak + 34); ctx.fill();
+        // The amo (front posts), carved in red with white paua eyes.
+        ctx.fillRect(cx + sgn * (half - 22) - 16, base - 160, 32, 160);
+        for (let k = 0; k < 4; k++) blob(ctx, cx + sgn * (half - 22), base - 140 + k * 36, 5, 5, '#e8f0f0');
+    }
+    ctx.strokeStyle = '#f0e8d8'; ctx.lineWidth = 3; // white koru scrolls painted along the maihi
+    for (const sgn of [-1, 1]) for (let k = 1; k < 9; k++) {
+        const t = k / 9, x = cx + sgn * t * (half + 5), y = peak + 17 + t * (base - 150 - peak - 17);
+        ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 1.5); ctx.stroke();
+    }
+    ctx.fillStyle = '#8a2414'; ctx.fillRect(cx - 14, peak - 50, 28, 54); blob(ctx, cx, peak - 56, 16, 14, '#8a2414'); // the tekoteko
+    ctx.fillStyle = '#4a3a2e'; // the roof running back
+    ctx.beginPath(); ctx.moveTo(cx, peak + 4); ctx.lineTo(cx + 420, peak + 60); ctx.lineTo(cx + 420 + half - 30, base - 160); ctx.lineTo(cx + half + 10, base - 152); ctx.fill();
+    // Pōhutukawa, the New Zealand Christmas tree, crimson with flowers.
+    for (const [x, s] of [[300, 1.2], [1650, 0.9], [1950, 1.1]]) {
+        ctx.strokeStyle = '#4a3a30'; ctx.lineWidth = 14 * s;
+        for (const a of [-0.7, -0.25, 0.25, 0.7]) { ctx.beginPath(); ctx.moveTo(x, HORIZON); ctx.quadraticCurveTo(x + a * 70 * s, HORIZON - 90 * s, x + a * 150 * s, HORIZON - 150 * s); ctx.stroke(); }
+        for (let k = 0; k < 26; k++) blob(ctx, x + (r() - 0.5) * 340 * s, HORIZON - 170 * s + (r() - 0.5) * 110 * s, 40 * s, 26 * s, r() < 0.6 ? '#2e5230' : '#3a6238');
+        for (let k = 0; k < 60; k++) blob(ctx, x + (r() - 0.5) * 340 * s, HORIZON - 170 * s + (r() - 0.5) * 120 * s, 6 * s, 5 * s, r() < 0.7 ? '#c8202a' : '#e83a3a');
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#6a8a44'], [1, '#3e5a2a']]);
+}
+
 /** Game of the Amazons: the Iguazú falls in the rainforest, with mist, a rainbow and a toucan. */
 function paintIguazu(ctx) {
     const r = rng(79);
@@ -1570,6 +1734,10 @@ const ENVIRONMENTS = {
     Shogi: { pano: paintMapleGarden, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 300, fog: '#d8b48a', sun: '#fff0dc', hemi: '#fff2e4', ground: '#8a7a50' },
     Surakarta: { pano: paintKraton, floor: 'sandstone', nearTiles: 1.4, horizon: 0.44, panoX: 350, fog: '#f0d0b0', sun: '#fff0d8', hemi: '#fff0e4', ground: '#a08868', extras: 'petals' },
     Amazons: { pano: paintIguazu, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 600, fog: '#dce8ec', sun: '#fffaf0', hemi: '#eef6f4', ground: '#5a4a32' },
+    MuTorere: { pano: paintMarae, floor: 'grass', nearTiles: 1.4, horizon: 0.44, panoX: 750, fog: '#dceaf0', sun: '#fff8e8', hemi: '#eef6fa', ground: '#4e6a34', extras: 'petals' },
+    HasamiShogi: { pano: paintMatsuri, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 500, fog: '#2a2440', sun: '#ffd8a0', hemi: '#6a5a8a', ground: '#4a3a2a', extras: 'fireflies' },
+    Yote: { pano: paintSahel, floor: 'mudbrick', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#f0d8b0', sun: '#fff2d8', hemi: '#fff4e0', ground: '#c8a06a' },
+    Dominoes: { pano: paintHavana, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 600, fog: '#e8c8a0', sun: '#ffe8c8', hemi: '#fff0dc', ground: '#8a6a4a' },
     LinesOfAction: { pano: paintSixtiesDen, floor: 'shag', nearTiles: 1.4, horizon: 0.44, panoX: 250, fog: '#c9a77a', sun: '#fff0d8', hemi: '#ffeedd', ground: '#7a5a3a' },
     Fanorona: { pano: paintBaobabs, floor: 'mudbrick', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#e8a870', sun: '#ffd9a0', hemi: '#ffe4c4', ground: '#8a4a28' },
     Konane: { pano: paintHawaii, floor: 'rakedSand', nearTiles: 1.6, horizon: 0.44, panoX: 200, fog: '#f6d6b4', sun: '#fff0d4', hemi: '#ffeede', ground: '#c8a878' },
@@ -1760,6 +1928,7 @@ export function buildBackdrop(B, scene, game, bounds, ctx) {
     switch (ctx.effects === false && env.extras !== 'fire' ? null : env.extras) {
         case 'petals': particles(B, scene, bounds, owned, { colours: ['#ffb7c5', '#ffd1dc'], rate: 12, size: [0.08, 0.16], gravity: -0.35, spread: 10, height: 8, life: [6, 10], petals: true }); break;
         case 'data': particles(B, scene, bounds, owned, { colours: ['#1de9b6', '#7cf9a8'], rate: 16, size: [0.03, 0.07], gravity: 0.25, spread: 7, height: -0.2, life: [4, 7] }); break;
+        case 'fireflies': particles(B, scene, bounds, owned, { colours: ['#e8ff80', '#c8f060'], rate: 5, size: [0.05, 0.09], gravity: 0.04, spread: 9, height: 0.6, life: [4, 8] }); break;
         case 'naval': particles(B, scene, bounds, owned, { colours: ['#ffffff', '#dbeafe'], rate: 6, size: [0.04, 0.09], gravity: 0.05, spread: 9, height: 0.2, life: [3, 6] }); break;
         case 'fire': {
             const base = lights.sun.intensity;

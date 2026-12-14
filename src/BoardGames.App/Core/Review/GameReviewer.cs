@@ -37,9 +37,10 @@ public sealed class GameReviewer(IGameRules rules)
         GameType.Backgammon, GameType.SnakesAndLadders, GameType.Ludo, GameType.Pachisi, GameType.RainbowTrail,
         GameType.Knockabout, GameType.Ur, GameType.Senet, GameType.Goose, GameType.Patolli,
         // Hidden information.
-        GameType.Battleship, GameType.CodeBreaker,
-        // Two moves to a turn (a queen, then its arrow): "a win in two moves" would count half-turns.
-        GameType.Amazons,
+        GameType.Battleship, GameType.CodeBreaker, GameType.Dominoes,
+        // Two moves to a turn (a queen, then its arrow; a jump, then the second piece taken):
+        // "a win in two moves" would count half-turns.
+        GameType.Amazons, GameType.Yote,
         // More than two players, or no win until the end (scored).
         GameType.ChineseCheckers, GameType.Go, GameType.DotsAndBoxes, GameType.Mancala, GameType.Bao, GameType.Othello,
     ];

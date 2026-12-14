@@ -24,6 +24,8 @@ public sealed record BoardSceneState
 
     /// <summary>How many players take part.</summary>
     public int Players { get; init; } = 2;
+    /// <summary>The seat whose view this is (against the computer or online); 1 (X) otherwise. Dominoes seats it nearest the camera.</summary>
+    public int Viewer { get; init; } = 1;
 
     /// <summary>Each player's colour, X first (index = owner − 1).</summary>
     public string[] Colours { get; init; } = [];
@@ -124,6 +126,7 @@ public sealed record BoardSceneState
         int count = board.CellCount;
         var owners = new int[count];
         var pieces = new string[count];
+        var secret = new HashSet<int>(); // cells whose counts would give hidden pieces away
         bool hasPointers = engine.GameType == GameType.TakeTheBrain;
         var pointers = hasPointers ? new int[count] : [];
 
@@ -133,8 +136,11 @@ public sealed record BoardSceneState
             var piece = board.GetPiece(i);
             bool visible = PieceVisibility.IsVisible(engine.GameType, i, owner, piece, engine.Result, engine.Mode, mover, viewer ?? engine.HumanSide);
             bool shown = visible && piece != PieceType.None;
-            owners[i] = shown ? (int)owner : 0;
-            pieces[i] = shown ? piece.ToString() : string.Empty;
+            // A domino in someone else's hand shows its back: its owner and place, never its pips.
+            bool back = !visible && engine.GameType == GameType.Dominoes && piece != PieceType.None;
+            owners[i] = shown || back ? (int)owner : 0;
+            pieces[i] = shown || back ? piece.ToString() : string.Empty;
+            if (!visible || (engine.GameType == GameType.Dominoes && DominoesRules.IsSecret(i))) secret.Add(i);
             if (hasPointers) pointers[i] = engine.Rules.GetPointers(i);
         }
 
@@ -152,12 +158,13 @@ public sealed record BoardSceneState
             XColor = view.XColor,
             OColor = view.OColor,
             Players = board.Players,
+            Viewer = engine.Mode is GameMode.PvC or GameMode.Online && (viewer ?? engine.HumanSide) is var seat && seat != Player.None ? (int)seat : (int)Player.X,
             Colours = [view.XColor, view.OColor, .. (view.ExtraColours ?? []).Take(Math.Max(0, board.Players - 2))],
             Owners = owners,
             Pieces = pieces,
             Pointers = pointers,
             Counts = SendsCounts(engine.GameType)
-                ? Enumerable.Range(0, count).Select(board.GetCount).ToArray()
+                ? Enumerable.Range(0, count).Select(i => secret.Contains(i) ? 0 : board.GetCount(i)).ToArray()
                 : [],
             Clickable = [.. clickable],
             ValidDestinations = [.. destinations],
@@ -310,5 +317,5 @@ public sealed record BoardSceneState
     }
 
     /// <summary>Games whose 3D view reads the cells' counts (seeds, stacks, dice, promotions, pieces in hand).</summary>
-    private static bool SendsCounts(GameType game) => game is GameType.Mancala or GameType.NineMensMorris or GameType.Backgammon or GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.BaghChal or GameType.AaduPuli or GameType.Shogi or GameType.Bao or GameType.Patolli;
+    private static bool SendsCounts(GameType game) => game is GameType.Mancala or GameType.NineMensMorris or GameType.Backgammon or GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.BaghChal or GameType.AaduPuli or GameType.Shogi or GameType.Bao or GameType.Patolli or GameType.Yote or GameType.Dominoes;
 }

@@ -46,6 +46,10 @@ export function buildBoard(B, scene, mats, state) {
         case 'LinesOfAction': return buildLinesOfAction(B, scene, mats, state);
         case 'Surakarta': return buildSurakarta(B, scene, mats, state);
         case 'Amazons': return buildAmazons(B, scene, mats, state);
+        case 'MuTorere': return buildMuTorere(B, scene, mats, state);
+        case 'HasamiShogi': return buildHasamiShogi(B, scene, mats, state);
+        case 'Yote': return buildYote(B, scene, mats, state);
+        case 'Dominoes': return buildDominoes(B, scene, mats, state);
         case 'Shogi': return buildShogi(B, scene, mats, state);
         case 'Bao': return buildBao(B, scene, mats, state);
         case 'Patolli': return buildPatolli(B, scene, mats, state);
@@ -2958,4 +2962,268 @@ function buildAmazons(B, scene, mats, state) {
         cells.set(p, { pos, pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012 };
+}
+
+// ── Mū Tōrere: a tōtara board with the eight-pointed star in red ochre and a pāua-shell pūtahi ─
+
+/**
+ * Same layout as MuTorereRules: a 3×3 grid whose outer cells are the eight points (kewai) in their compass
+ * directions and whose middle cell is the centre (pūtahi). Points sit on a circle, so the diagonals reach
+ * as far as the others and the grid reads as a star.
+ */
+export const MUTORERE = (() => {
+    const R = 1.9;
+    const xz = p => {
+        if (p === 4) return [0, 0];
+        const dx = (p % 3) - 1, dz = 1 - Math.floor(p / 3), a = Math.atan2(dz, dx);
+        return [Math.cos(a) * R, Math.sin(a) * R];
+    };
+    return { R, xz, cells: [0, 1, 2, 3, 4, 5, 6, 7, 8] };
+})();
+
+function buildMuTorere(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 5.6, res = 120, px = (x, z) => [(W / 2 + x) * res, (W / 2 - z) * res];
+    const frame = B.MeshBuilder.CreateBox('mt-frame', { width: W + 0.3, height: 0.34, depth: W + 0.3 }, scene);
+    frame.position.y = -0.17;
+    frame.material = mats.wood('mt-frame', '#4a2614', '#22100a', 931, 0.45);
+    frame.receiveShadows = true; frame.isPickable = false; frame.parent = root;
+    const top = B.MeshBuilder.CreateGround('mt-top', { width: W, height: W }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('mt-top', W * res, W * res, (ctx, w) => {
+        drawWoodGrain(ctx, w, '#a8683a', '#7a4422', 933, 200); // tōtara, warm and reddish
+        // A carved border: a running line of small koru (unfolding fern fronds).
+        ctx.strokeStyle = 'rgba(40, 18, 6, 0.6)'; ctx.lineWidth = 4;
+        ctx.strokeRect(0.16 * res, 0.16 * res, w - 0.32 * res, w - 0.32 * res);
+        ctx.lineWidth = 3;
+        for (let t = 0.45 * res; t < w - 0.35 * res; t += 0.42 * res) for (const [x, y, a] of [[t, 0.3 * res, 0], [t, w - 0.3 * res, Math.PI], [0.3 * res, t, -Math.PI / 2], [w - 0.3 * res, t, Math.PI / 2]]) {
+            ctx.beginPath(); ctx.arc(x, y, 0.09 * res, a, a + Math.PI * 1.6); ctx.stroke();
+            ctx.beginPath(); ctx.arc(x + Math.cos(a) * 0.04 * res, y + Math.sin(a) * 0.04 * res, 0.04 * res, a + Math.PI, a + Math.PI * 2.4); ctx.stroke();
+        }
+        // The star: eight arms in kōkōwai (red ochre) edged in white clay, each ending at a point.
+        const pts = MUTORERE.cells.filter(c => c !== 4).map(c => MUTORERE.xz(c));
+        pts.forEach(([x, z]) => {
+            const a = Math.atan2(z, x), side = 0.55, inner = 0.55;
+            const tip = px(x * 1.12, z * 1.12);
+            const l = px(Math.cos(a + Math.PI / 2) * side * 0.5 + Math.cos(a) * inner, Math.sin(a + Math.PI / 2) * side * 0.5 + Math.sin(a) * inner);
+            const r = px(Math.cos(a - Math.PI / 2) * side * 0.5 + Math.cos(a) * inner, Math.sin(a - Math.PI / 2) * side * 0.5 + Math.sin(a) * inner);
+            const base = px(0, 0);
+            ctx.fillStyle = '#9a2a18'; ctx.strokeStyle = '#efe6d4'; ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.moveTo(...base); ctx.lineTo(...l); ctx.lineTo(...tip); ctx.lineTo(...r); ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+        // Lines from every point to the centre, and the pūtahi: a disc of pāua shell.
+        ctx.strokeStyle = 'rgba(30, 12, 4, 0.7)'; ctx.lineWidth = 4;
+        pts.forEach(([x, z]) => { ctx.beginPath(); ctx.moveTo(...px(0, 0)); ctx.lineTo(...px(x, z)); ctx.stroke(); });
+        const [cx, cy] = px(0, 0);
+        const g = ctx.createRadialGradient(cx - 12, cy - 12, 4, cx, cy, 0.5 * res);
+        g.addColorStop(0, '#9fe0d0'); g.addColorStop(0.35, '#3a8aa8'); g.addColorStop(0.7, '#5a3a8a'); g.addColorStop(1, '#1e4a5a');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 0.48 * res, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#efe6d4'; ctx.lineWidth = 6; ctx.stroke();
+        // The points themselves: small pāua discs at the tips.
+        pts.forEach(([x, z]) => {
+            const [qx, qy] = px(x, z);
+            const pg = ctx.createRadialGradient(qx - 5, qy - 5, 2, qx, qy, 0.24 * res);
+            pg.addColorStop(0, '#9fe0d0'); pg.addColorStop(0.5, '#3a7a9a'); pg.addColorStop(1, '#2a3a6a');
+            ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(qx, qy, 0.22 * res, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#efe6d4'; ctx.lineWidth = 4; ctx.stroke();
+        });
+    }, { gloss: 0.5 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (const p of MUTORERE.cells) {
+        const [x, z] = MUTORERE.xz(p);
+        const pos = new B.Vector3(x, 0, z);
+        const pick = B.MeshBuilder.CreateCylinder(`pick-${p}`, { diameter: p === 4 ? 1.1 : 0.95, height: 0.1 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.82 }, markerLift: 0.012 };
+}
+
+// ── Hasami Shogi: a low kaya board on a tatami floor, no komadai (captured pieces never come back) ─
+
+function buildHasamiShogi(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const n = 9, sqW = 1, sqD = 1.1;
+    const W = n * sqW + 0.5, D = n * sqD + 0.5, res = 96;
+    const slab = B.MeshBuilder.CreateBox('hasami-slab', { width: W, height: 0.4, depth: D }, scene);
+    slab.position.y = -0.2;
+    slab.material = mats.wood('hasami-kaya', '#ddb06a', '#b4823e', 941, 0.35);
+    slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+    const top = B.MeshBuilder.CreateGround('hasami-top', { width: W, height: D }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('hasami-top', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+        drawWoodGrain(ctx, Math.max(w, h), '#e6bb72', '#bc8a46', 943, 140);
+        const ox = 0.25 * res, oz = 0.25 * res, cw = sqW * res, ch = sqD * res;
+        ctx.strokeStyle = 'rgba(25, 15, 5, 0.85)'; ctx.lineWidth = 3;
+        for (let k = 0; k <= n; k++) {
+            ctx.beginPath(); ctx.moveTo(ox + k * cw, oz); ctx.lineTo(ox + k * cw, oz + n * ch); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(ox, oz + k * ch); ctx.lineTo(ox + n * cw, oz + k * ch); ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(25, 15, 5, 0.9)';
+        for (const [a, b] of [[3, 3], [3, 6], [6, 3], [6, 6]]) { ctx.beginPath(); ctx.arc(ox + a * cw, oz + b * ch, 7, 0, Math.PI * 2); ctx.fill(); }
+    }, { gloss: 0.3 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const p = (r + 1) * 10 + c;
+        const pos = new B.Vector3((c - 4) * sqW, 0, (4 - r) * sqD);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: sqW * 0.98, height: 0.1, depth: sqD * 0.98 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.78 }, markerLift: 0.012 };
+}
+
+// ── Yoté: five rows of six holes scooped in packed sand, each hand a heap beside the board ─
+
+export const YOTE = { size: 6, handX: 3, handO: 4 };
+
+function buildYote(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const rows = 5, cols = 6, sq = 1.05;
+    const W = cols * sq + 0.9, D = rows * sq + 0.9, res = 110;
+    const slab = B.MeshBuilder.CreateBox('yote-slab', { width: W, height: 0.24, depth: D }, scene);
+    slab.position.y = -0.12;
+    slab.material = mats.canvas('yote-side', 256, 64, (ctx, w, h) => {
+        ctx.fillStyle = '#c9a26a'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 900; k++) { ctx.fillStyle = `rgba(${90 + Math.random() * 60}, ${60 + Math.random() * 40}, 30, 0.25)`; ctx.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
+    }, { gloss: 0.05 });
+    slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+    const top = B.MeshBuilder.CreateGround('yote-top', { width: W, height: D }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('yote-top', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+        ctx.fillStyle = '#d8b47a'; ctx.fillRect(0, 0, w, h);
+        let seed = 977;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        for (let k = 0; k < 9000; k++) {
+            const s = rnd();
+            ctx.fillStyle = s < 0.5 ? 'rgba(150, 110, 60, 0.18)' : s < 0.85 ? 'rgba(250, 225, 175, 0.22)' : 'rgba(90, 60, 30, 0.2)';
+            ctx.fillRect(rnd() * w, rnd() * h, 2, 2);
+        }
+        // Wind ripples in the sand.
+        ctx.strokeStyle = 'rgba(160, 120, 70, 0.12)'; ctx.lineWidth = 3;
+        for (let y = 20; y < h; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); for (let x = 0; x <= w; x += 30) ctx.lineTo(x, y + Math.sin(x / 70 + y) * 5); ctx.stroke(); }
+        // The holes: shadowed hollows.
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+            const x = (0.45 + (c + 0.5) * sq) * res, y = (0.45 + (r + 0.5) * sq) * res;
+            const g = ctx.createRadialGradient(x - 6, y - 8, 4, x, y, 0.42 * res);
+            g.addColorStop(0, 'rgba(110, 72, 34, 0.75)'); g.addColorStop(0.7, 'rgba(150, 105, 55, 0.45)'); g.addColorStop(1, 'rgba(240, 210, 160, 0)');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 0.42 * res, 0, Math.PI * 2); ctx.fill();
+        }
+    }, { gloss: 0.04 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    const add = (p, x, z, w, d) => {
+        const pos = new B.Vector3(x, 0, z);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: w, height: 0.1, depth: d }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    };
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        add((r + 1) * YOTE.size + c, (c - (cols - 1) / 2) * sq, ((rows - 1) / 2 - r) * sq, sq * 0.96, sq * 0.96);
+    }
+    // The hands: the pebbles' heap off the near right corner, the sticks' bundle off the far left.
+    add(YOTE.handX, W / 2 + 1.0, -D / 2 + 0.9, 1.6, 1.6);
+    add(YOTE.handO, -W / 2 - 1.0, D / 2 - 0.9, 1.6, 1.6);
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012 };
+}
+
+// ── Dominoes: a café table; the line snakes across it, each seat's hand along its edge ─
+
+/**
+ * Layout shared with pieceVariants.js. Cells follow DominoesRules: the boneyard pile, the line of play
+ * (55 slots, the lead in the middle, snaking out both ways), and 21 hand slots for each of four seats.
+ */
+export const DOMINOES = (() => {
+    const boneyard = 5, chainStart = 42, centre = 69, handStart = 98, handSlots = 21, step = 1.35;
+    // Each arm of the line runs out along the middle, turns at the edge, and comes back a row further out.
+    const arm = sign => {
+        const pts = [];
+        let x = 0, z = 0, dx = sign, dz = 0, vertical = 0, rowDir = sign;
+        for (let n = 0; n < 27; n++) {
+            if (vertical > 0) { vertical--; if (vertical === 0) { rowDir = -rowDir; dx = rowDir; dz = 0; } }
+            else if (Math.abs(x + dx * step) > 5.0) { dx = 0; dz = sign; vertical = 2; }
+            x += dx * step; z += dz * step;
+            pts.push([x, z]);
+        }
+        return pts;
+    };
+    const right = arm(1), left = arm(-1);
+    const chainPos = i => {
+        const k = i - centre;
+        return k === 0 ? [0, 0] : k > 0 ? right[k - 1] : left[-k - 1];
+    };
+    /**
+     * The tile's yaw, so its left half points towards slot i - 1. The direction comes from the step
+     * between this slot and its neighbour on the centre side, so tiles at a turn lie square, not at 45°.
+     */
+    const chainYaw = i => {
+        if (i === centre) return 0;
+        const [lo, hi] = i > centre ? [i - 1, i] : [i, i + 1];
+        const [ax, az] = chainPos(lo), [bx, bz] = chainPos(hi);
+        return Math.atan2(-(bz - az), bx - ax);
+    };
+    /**
+     * Where a seat sits: 0 near, 1 left, 2 far, 3 right. The viewer sits nearest the camera and the others
+     * follow round the table clockwise, in turn order (with two players, opposite).
+     */
+    const place = (seat, state) => {
+        const players = state.players ?? 2, viewer = (state.viewer ?? 1) - 1;
+        const r = (seat - viewer + players) % players;
+        return players === 2 ? r * 2 : r;
+    };
+    // Two rows of tiles along each edge.
+    const handPos = (seat, slot, state) => {
+        const row = Math.floor(slot / 11), k = slot % 11, along = (k - 5) * 0.76;
+        switch (place(seat, state)) {
+            case 0: return [along, -4.5 - row * 1.35];
+            case 2: return [-along, 4.5 + row * 1.35];
+            case 1: return [-7.6 - row * 1.35, along];
+            default: return [7.6 + row * 1.35, -along];
+        }
+    };
+    const handYaw = (seat, state) => [Math.PI / 2, 0, -Math.PI / 2, Math.PI][place(seat, state)] ?? 0; // long side pointing at the player
+    return { boneyard, chainStart, centre, handStart, handSlots, chainPos, chainYaw, handPos, handYaw, pilePos: [5.9, -4.6] };
+})();
+
+function buildDominoes(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 18.5, D = 13.2;
+    const frame = B.MeshBuilder.CreateBox('dom-frame', { width: W + 0.5, height: 0.3, depth: D + 0.5 }, scene);
+    frame.position.y = -0.16;
+    frame.material = mats.wood('dom-frame', '#6a3a1e', '#341a0c', 961, 0.5);
+    frame.receiveShadows = true; frame.isPickable = false; frame.parent = root;
+    const top = B.MeshBuilder.CreateGround('dom-top', { width: W, height: D }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('dom-top', 1400, 1008, (ctx, w, h) => {
+        // Worn green baize, as on a café table in Havana.
+        ctx.fillStyle = '#1f5a3a'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 14000; k++) { ctx.fillStyle = Math.random() < 0.5 ? 'rgba(0, 0, 0, 0.07)' : 'rgba(255, 255, 255, 0.04)'; ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+        const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.2, w / 2, h / 2, w * 0.62);
+        g.addColorStop(0, 'rgba(255, 255, 220, 0.06)'); g.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    }, { gloss: 0.05 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    const add = (p, [x, z], w, d) => {
+        const pos = new B.Vector3(x, 0, z);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: w, height: 0.1, depth: d }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    };
+    add(DOMINOES.boneyard, DOMINOES.pilePos, 2.4, 1.8);
+    for (let i = DOMINOES.chainStart; i <= DOMINOES.chainStart + 54; i++) add(i, DOMINOES.chainPos(i), 1.3, 1.3);
+    const players = state.players ?? 2;
+    for (let seat = 0; seat < players; seat++)
+        for (let j = 0; j < DOMINOES.handSlots; j++) add(DOMINOES.handStart + seat * DOMINOES.handSlots + j, DOMINOES.handPos(seat, j, state), 0.74, 0.74);
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.42 }, markerLift: 0.2 };
 }

@@ -174,10 +174,13 @@ public class MultiPlayerTests
     public void CameraOverlay_Reset_ClearsTheCueMessage()
     {
         var overlay = new CameraOverlayManager(Mock.Of<ILogger<CameraOverlayManager>>());
-        overlay.SetCueMessage("Camera hold: X (AI)", () => { });
+        overlay.SetCueMessage("X (AI) wins. Next game shortly", () => { });
         overlay.Cancel();
         Assert.NotNull(overlay.CueMessage);
         overlay.Reset();
+        Assert.Null(overlay.CueMessage);
+        overlay.SetCueMessage("O is setting up a fork", () => { });
+        overlay.ClearCueMessage();
         Assert.Null(overlay.CueMessage);
     }
 }
