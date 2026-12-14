@@ -124,8 +124,7 @@ public sealed partial class HomeViewModel
 
     private async Task HideQualityNoticeAsync(string notice)
     {
-        await Task.Delay(7000);
-        if (QualityNotice != notice) return;
+        if (!await DelayAsync(7000) || QualityNotice != notice) return;
         QualityNotice = null;
         NotifyStateChanged();
     }

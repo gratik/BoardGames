@@ -26,6 +26,7 @@ BoardGames.App/
 │   ├── HomeViewModel.Players.cs # Player names, colours, seats, computer names
 │   ├── HomeViewModel.Settings.cs # Sound, help, perspective and graphics settings
 │   ├── HomeViewModel.Persistence.cs # Saving and loading the game, player prefs and results
+│   ├── HomeViewModel.Circuit.cs # The circuit's dispatcher (UseDispatcher, DispatchAsync) and lifetime token
 │   ├── HomeViewModel.Announcements.cs # Screen-reader announcements
 │   ├── HomeViewModel.Online.cs  # Online rooms: join, rejoin, reactions, away countdown
 │   ├── HomeViewModel.Tutorials.cs

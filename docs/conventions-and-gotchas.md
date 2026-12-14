@@ -74,9 +74,9 @@ Moves are stored as `(from + 1) * 10000 + to`.
 ## 6. Blazor Server specifics
 
 - JS interop requires browser context — load/save in `OnAfterRenderAsync(firstRender: true)`
-- Fire-and-forget tasks (`CvcScheduler`) run on thread pool
-- UI updates from background work must use `InvokeAsync(StateHasChanged)`
-- `ConfigureAwait(false)` in `GameEngine` handlers may run off the Blazor sync context
+- View-model state changes only on the circuit's dispatcher: no `Task.Run`, `ContinueWith` on the default scheduler, or `async void` for view-model work. Events from another circuit (online rooms) go through `DispatchAsync` (see *Blazor Server considerations* in `architecture.md`).
+- Loops and timers in the view model use `NewLoopToken()` or `DelayAsync`, so they stop when the page is closed.
+- Components re-render with `InvokeAsync(StateHasChanged)` when the view model raises `StateChanged`.
 
 ---
 

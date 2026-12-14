@@ -76,10 +76,10 @@ public sealed partial class HomeViewModel
                 AchievementToast = next;
                 NotifyStateChanged();
                 await _js.TryInvokeVoidAsync("tttSound.play", "achievement", SelectedGame.ToString());
-                await Task.Delay(ToastMs);
+                if (!await DelayAsync(ToastMs)) return; // the page went away
                 AchievementToast = null;
                 NotifyStateChanged();
-                await Task.Delay(250);
+                if (!await DelayAsync(250)) return;
             }
         }
         finally { _showingToasts = false; }

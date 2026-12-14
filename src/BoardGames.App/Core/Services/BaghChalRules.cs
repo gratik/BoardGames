@@ -30,8 +30,6 @@ public sealed class BaghChalRules(Random random) : TigersAndGoatsRules(random)
     protected override IReadOnlyList<int> TigerStarts { get; } =
         [BoardDimension, BoardDimension + Points - 1, Points * BoardDimension, Points * BoardDimension + Points - 1];
 
-    public static int InHand(Board board) => GoatCount - Placed(board);
-
     /// <summary>The goats a tiger on <paramref name="tiger"/> could take.</summary>
     public static IEnumerable<(int Over, int To)> Captures(Board board, int tiger) => new BaghChalRules().CapturesFrom(board, tiger);
 }

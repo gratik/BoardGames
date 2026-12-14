@@ -67,6 +67,7 @@ public sealed partial class HomeViewModel
     {
         VisualizationMode = mode;
         StepIndex = 0;
+        StopStepPlay();
         StepPlay = false;
         NotifyStateChanged();
     }
@@ -78,23 +79,43 @@ public sealed partial class HomeViewModel
         NotifyStateChanged();
     }
 
+    private CancellationTokenSource? _stepPlayCts;
+    private const int StepPlayMs = 700;
+
     public void HandleStepPlayChanged(bool play)
     {
+        StopStepPlay(); // Play pressed twice must not start a second loop
         StepPlay = play;
-        if (play) StartStepPlayLoop();
+        if (play) _ = StepThroughAsync(_stepPlayCts = NewLoopToken());
         NotifyStateChanged();
     }
 
-    private async void StartStepPlayLoop()
+    private void StopStepPlay()
     {
-        while (StepPlay && AiMoveEvaluations != null && StepIndex < AiMoveEvaluations.Count - 1)
+        var cts = _stepPlayCts;
+        _stepPlayCts = null;
+        cts?.Cancel();
+    }
+
+    // Steps through the computer's candidate moves; runs on the circuit (started from a click).
+    private async Task StepThroughAsync(CancellationTokenSource cts)
+    {
+        try
         {
-            await Task.Delay(700);
-            if (!StepPlay) break;
-            StepIndex++;
-            NotifyStateChanged();
+            while (AiMoveEvaluations is { } moves && StepIndex < moves.Count - 1)
+            {
+                await Task.Delay(StepPlayMs, cts.Token);
+                StepIndex++;
+                NotifyStateChanged();
+            }
         }
-        StepPlay = false;
+        catch (OperationCanceledException) { return; } // paused, restarted, or the page went away
+        finally
+        {
+            if (ReferenceEquals(_stepPlayCts, cts)) _stepPlayCts = null;
+            cts.Dispose();
+        }
+        StepPlay = false; // reached the last move
         NotifyStateChanged();
     }
 

@@ -390,6 +390,7 @@ public sealed partial class HomeViewModel : IDisposable
 
     public void Dispose()
     {
+        _lifetime.Cancel(); // stops replay, step play, reactions and countdowns, and refuses dispatched work
         // The page went away without leaving: hold the seat so a refresh or reconnect can rejoin.
         if (Room is { } room)
         {

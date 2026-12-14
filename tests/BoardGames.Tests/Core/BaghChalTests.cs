@@ -66,7 +66,7 @@ public class BaghChalTests
         rules.ExecuteMove(board, At("a5"), At("b5"), Player.O);
         Assert.Equal([-1], rules.GetAvailableMoves(board, Player.X));
         Assert.Empty(rules.GetValidDestinations(board, At("c3"), Player.X));
-        Assert.Equal(19, BaghChalRules.InHand(board));
+        Assert.Equal(19, new BaghChalRules().InHand(board));
     }
 
     [Fact]

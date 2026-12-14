@@ -17,7 +17,7 @@ public class SoundControlsTests : BunitContext
         var cut = Render<SoundControls>();
         Assert.Equal(3, cut.FindAll(".sound-toggle").Count);
         Assert.Equal(["Music volume", "Sound effects volume", "Ambience volume"],
-            cut.FindAll(".sound-volume").Select(v => v.GetAttribute("aria-label")).ToArray());
+            cut.FindAll(".sound-volume").Select(v => v.GetAttribute("aria-label") ?? "").ToArray());
         Assert.All(cut.FindAll(".sound-toggle"), t => Assert.Equal("true", t.GetAttribute("aria-pressed")));
     }
 

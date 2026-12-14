@@ -147,9 +147,14 @@ Game state is restored on first render (`Home.razor` → `InitializeAsync`). JS 
 ## Blazor Server considerations
 
 - Components and ViewModel share a scoped DI container per circuit.
-- Fire-and-forget tasks (`CvcScheduler`) run on the thread pool; UI updates must go through `InvokeAsync(StateHasChanged)`.
-- `GameEngine.InvokeHandlerAsync` uses `ConfigureAwait(false)` — handlers may not resume on the Blazor sync context.
-- JS interop calls from handlers should be wrapped in try/catch (see `SaveGameStateAsync`).
+- **View-model state changes only on its circuit's dispatcher** (`HomeViewModel.Circuit.cs`):
+  - Work that starts on the circuit stays there, because every `await` resumes on the circuit's synchronisation context. That covers clicks, the replay and step-play loops, `CvcScheduler`'s delays, toasts and countdowns. So never start view-model work with `Task.Run`, `ContinueWith(…, TaskScheduler.Default)` or `async void`.
+  - Work that arrives from another circuit is handed over with `DispatchAsync`. An online room raises `SeatsChanged`, `Reacted` and its engine's `GameStateChanged` on whichever circuit caused them. `Home.razor` gives the view model its `InvokeAsync` (`UseDispatcher`). Until then (tests, prerendering) dispatched work runs inline.
+  - A room doesn't wait for other players' pages: `OnRoomStateChanged` posts the update and returns.
+- **Loops stop with the page.** `Dispose` cancels `_lifetime`. Each loop runs on a token from `NewLoopToken()` (replay, step play) or waits with `DelayAsync` (reactions, toasts, the quality notice, the away countdown). A closed tab no longer keeps timers running or changing state.
+- `GameEngine.InvokeHandlerAsync` awaits handlers with `ConfigureAwait(false)`. That only affects its own error handling: each handler starts, and resumes, on the caller's context.
+- `StateChanged` subscribers still re-render with `InvokeAsync(StateHasChanged)`, so a notification from any thread is safe.
+- Best-effort JS interop goes through `SafeJs` or `IBrowserStorage` (see *Persistence*).
 
 ## Extension points
 

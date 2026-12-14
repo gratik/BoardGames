@@ -67,25 +67,29 @@ public sealed partial class HomeViewModel
             return;
         }
         if (!IsReplaying) ReplayGoTo(0);
-        var cts = _replayCts = new CancellationTokenSource();
+        var cts = _replayCts = NewLoopToken();
         NotifyStateChanged();
-        _ = Task.Run(async () =>
+        _ = PlayBackAsync(cts);
+    }
+
+    // Runs on the circuit: started from a click, each await resumes on the circuit's dispatcher.
+    private async Task PlayBackAsync(CancellationTokenSource cts)
+    {
+        try
         {
-            try
+            while (IsReplaying)
             {
-                while (!cts.IsCancellationRequested && IsReplaying)
-                {
-                    await Task.Delay(ReplayStepMs, cts.Token);
-                    ReplayStep(+1);
-                }
+                await Task.Delay(ReplayStepMs, cts.Token);
+                ReplayStep(+1);
             }
-            catch (OperationCanceledException) { }
-            finally
-            {
-                if (ReferenceEquals(_replayCts, cts)) { _replayCts = null; NotifyStateChanged(); }
-                cts.Dispose();
-            }
-        });
+        }
+        catch (OperationCanceledException) { } // paused, a new move, or the page went away
+        catch (Exception ex) { _logger.LogError(ex, "Replay playback failed."); }
+        finally
+        {
+            if (ReferenceEquals(_replayCts, cts)) { _replayCts = null; NotifyStateChanged(); }
+            cts.Dispose();
+        }
     }
 
     private void StopReplayPlayback()

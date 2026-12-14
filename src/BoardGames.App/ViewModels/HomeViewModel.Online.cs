@@ -45,7 +45,7 @@ public sealed partial class HomeViewModel
         : 0;
 
     /// <summary>Reactions currently floating over the board (newest last).</summary>
-    public IReadOnlyList<RoomReaction> Reactions { get { lock (_reactions) return [.. _reactions]; } }
+    public IReadOnlyList<RoomReaction> Reactions => [.. _reactions];
 
     /// <summary>Creates a room for the selected game and seats this player as X.</summary>
     public async Task CreateRoomAsync()
@@ -88,11 +88,11 @@ public sealed partial class HomeViewModel
         OnlineError = null;
         _engine.GameStateChanged -= OnGameStateChanged;
         _engine = room.Engine;
-        _engine.GameStateChanged += OnGameStateChanged;
+        _engine.GameStateChanged += OnRoomStateChanged;
         Room = room;
         Seat = seat;
-        room.SeatsChanged += OnSeatsChanged;
-        room.Reacted += OnReacted;
+        room.SeatsChanged += OnRoomSeatsChanged;
+        room.Reacted += OnRoomReacted;
         SelectedGame = room.Engine.GameType;
         BoardSize = room.Engine.CurrentConfiguration.Size;
         Variant = room.Engine.CurrentConfiguration.Variant;
@@ -120,9 +120,9 @@ public sealed partial class HomeViewModel
     private void DetachRoom()
     {
         if (Room is null) return;
-        Room.SeatsChanged -= OnSeatsChanged;
-        Room.Reacted -= OnReacted;
-        _engine.GameStateChanged -= OnGameStateChanged;
+        Room.SeatsChanged -= OnRoomSeatsChanged;
+        Room.Reacted -= OnRoomReacted;
+        _engine.GameStateChanged -= OnRoomStateChanged;
         Room = null;
         Seat = Player.None;
         _reactions.Clear();
@@ -161,6 +161,17 @@ public sealed partial class HomeViewModel
         ? _storage.RemoveAsync(key, StorageArea.Session)
         : _storage.WriteAsync(key, value, StorageArea.Session);
 
+    // A room's events are raised on the circuit that caused them (the other player's move, a reaction):
+    // hand them to this circuit's dispatcher. The room doesn't wait for other players' pages to catch up.
+    private Task OnRoomStateChanged()
+    {
+        _ = DispatchAsync(OnGameStateChanged);
+        return Task.CompletedTask;
+    }
+
+    private void OnRoomSeatsChanged() => _ = DispatchAsync(OnSeatsChanged);
+    private void OnRoomReacted(RoomReaction reaction) => _ = DispatchAsync(() => OnReactedAsync(reaction));
+
     private void OnSeatsChanged()
     {
         SyncOnlineNames();
@@ -177,28 +188,21 @@ public sealed partial class HomeViewModel
         _ticking = true;
         try
         {
-            while (OpponentAwaySince is not null && OpponentGraceSeconds > 0)
-            {
-                await Task.Delay(1000);
+            while (OpponentAwaySince is not null && OpponentGraceSeconds > 0 && await DelayAsync(1000))
                 NotifyStateChanged();
-            }
         }
         finally { _ticking = false; }
     }
 
-    private void OnReacted(RoomReaction reaction)
+    // Runs on the circuit: shows the reaction, then lets it float away.
+    private async Task OnReactedAsync(RoomReaction reaction)
     {
-        lock (_reactions)
-        {
-            _reactions.Add(reaction);
-            if (_reactions.Count > 6) _reactions.RemoveAt(0);
-        }
+        _reactions.Add(reaction);
+        if (_reactions.Count > 6) _reactions.RemoveAt(0);
         NotifyStateChanged();
-        _ = Task.Delay(ReactionMs).ContinueWith(_ =>
-        {
-            lock (_reactions) _reactions.Remove(reaction);
-            NotifyStateChanged();
-        }, TaskScheduler.Default);
+        if (!await DelayAsync(ReactionMs)) return;
+        _reactions.Remove(reaction);
+        NotifyStateChanged();
     }
 
     /// <summary>This page's connection dropped (CircuitHandler): hold the seat until it comes back.</summary>
