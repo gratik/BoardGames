@@ -50,5 +50,7 @@ public enum PieceType
     Cannon,
     Lance,
     Silver,
-    Gold
+    Gold,
+    /// <summary>Game of the Amazons: an arrow that blocks its square for the rest of the game.</summary>
+    Arrow
 }

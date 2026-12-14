@@ -178,12 +178,12 @@ Suggested 2026-12-14, once the code review's backlog was done.
 
 ## 11. More new games (suggested order)
 
-Traditional or free-to-use games that play unlike the 39 already here.
+Traditional or free-to-use games that play unlike the 39 already here (now 41).
 
 | # | Game | Why this order |
 |---|------|----------------|
-| 1 | **Surakarta** | Indonesian: pieces capture by travelling round the loops at the board's corners. Nothing here moves like that, and the loops would look good in 3D. |
-| 2 | **Game of the Amazons** | Move a queen, then fire an arrow that blocks a square for good; the last player able to move wins. Simple rules, deep play, and the minimax computer suits it. |
+| 1 | ~~**Surakarta**~~ ✅ done | Indonesian: pieces capture by travelling round the loops at the board's corners. Nothing here moves like that, and the loops would look good in 3D. |
+| 2 | ~~**Game of the Amazons**~~ ✅ done | Move a queen, then fire an arrow that blocks a square for good; the last player able to move wins. Simple rules, deep play, and the minimax computer suits it. |
 | 3 | **Mū Tōrere** | Māori game on an 8-point star and its centre: tiny and quick. |
 | 4 | **Hasami Shogi** | Custodian captures on the Shogi board, which it reuses. |
 | 5 | **Yoté** | West African: pieces from hand, and each capture takes a second piece of your choice. |

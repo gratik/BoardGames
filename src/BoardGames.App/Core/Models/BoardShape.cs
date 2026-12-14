@@ -20,6 +20,8 @@ public static class BoardShape
         GameType.Alquerque when size == AlquerqueRules.BoardDimension => AlquerqueRules.Columns, // likewise
         GameType.Konane => size - 1, // a row that keeps the turn, then the N×N board
         GameType.LinesOfAction when size == LinesOfActionRules.Size => LinesOfActionRules.Columns, // likewise, 8×8
+        GameType.Surakarta when size == SurakartaRules.Size => SurakartaRules.Columns, // likewise, 6×6
+        GameType.Amazons when size == AmazonsRules.Size => AmazonsRules.Columns, // likewise, 10×10
         GameType.Goose when size == GooseRules.BoardDimension => GooseRules.Columns, // the 8×8 spiral, and a row that keeps the turn
         _ => size,
     };

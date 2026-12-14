@@ -93,9 +93,11 @@ public sealed partial class HomeViewModel
                 }
                 if (destinations.Contains(index))
                 {
+                    var mover = _engine.CurrentPlayer;
                     await PlayMoveAsync(SelectedSourceIndex.Value, index);
                     SelectedSourceIndex = null;
                     ValidDestinations = null;
+                    KeepSelectedIfItMustGoOn(index, mover);
                 }
                 else
                 {
@@ -123,6 +125,18 @@ public sealed partial class HomeViewModel
             await PlaySoundAsync("illegal");
         // The computer's reply is scheduled from OnGameStateChanged once it is actually its turn
         // (turns don't always alternate: passes, multi-click Code Breaker guesses, ...).
+    }
+
+    /// <summary>
+    /// When the piece just moved is the only one that may move next, in the same turn (an Amazons queen
+    /// firing its arrow, a chain of jumps), keep it selected so the next click is just the destination.
+    /// </summary>
+    private void KeepSelectedIfItMustGoOn(int movedTo, Player mover)
+    {
+        if (_engine.Result != GameResult.InProgress || _engine.CurrentPlayer != mover || IsAiTurn) return;
+        if (_engine.GetAvailableMoves() is not [var only] || only != movedTo) return;
+        SelectedSourceIndex = movedTo;
+        ValidDestinations = OnBoard(_engine.GetValidDestinations(movedTo));
     }
 
     public void HandleHoverStart(int index)

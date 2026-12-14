@@ -204,6 +204,19 @@ window.tttSound = (function () {
             land: () => { clack(2600, 0.8)(); noise(0.03, { freq: 3800, q: 6, gain: 0.3 }); }, // the sharp "pachi" of a koma on kaya
             capture: () => { clack(2200, 0.7)(); noise(0.04, { freq: 1800, q: 5, gain: 0.35, delay: 0.08 }); },
         },
+        Surakarta: {
+            voice: 'bell', tune: 'pentatonic', root: 62, beat: 0.13,
+            // Shell and stone on teak; a capture sets off with a rush round the loop and lands with a gong.
+            land: () => { noise(0.04, { freq: 2400, q: 5, gain: 0.4 }); tone(1300, 0.05, { gain: 0.05 }); },
+            ride: () => noise(0.7, { freq: 700, q: 0.7, gain: 0.12, toFreq: 2600 }),
+            capture: () => { tone(98, 0.9, { gain: 0.16, toFreq: 94 }); tone(196, 0.6, { gain: 0.06 }); noise(0.05, { freq: 2000, q: 4, gain: 0.3 }); },
+        },
+        Amazons: {
+            voice: 'accordion', tune: 'major', root: 57, beat: 0.12,
+            land: clack(1600),
+            // The arrow: a short whistle, then a thud into the wood.
+            arrow: () => { noise(0.18, { freq: 3200, q: 6, gain: 0.08, toFreq: 1200 }); tone(140, 0.12, { type: 'triangle', gain: 0.2, toFreq: 70, delay: 0.16 }); noise(0.05, { freq: 900, q: 2, gain: 0.3, delay: 0.16 }); },
+        },
         LinesOfAction: {
             voice: 'piano', tune: 'major', root: 60, beat: 0.12,
             land: clack(1900), capture: () => { clack(1700, 0.5)(); noise(0.06, { freq: 900, q: 1, gain: 0.18, delay: 0.05 }); },

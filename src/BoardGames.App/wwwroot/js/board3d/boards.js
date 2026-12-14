@@ -44,6 +44,8 @@ export function buildBoard(B, scene, mats, state) {
         case 'Konane': return buildKonane(B, scene, mats, state);
         case 'Fanorona': return buildFanorona(B, scene, mats, state);
         case 'LinesOfAction': return buildLinesOfAction(B, scene, mats, state);
+        case 'Surakarta': return buildSurakarta(B, scene, mats, state);
+        case 'Amazons': return buildAmazons(B, scene, mats, state);
         case 'Shogi': return buildShogi(B, scene, mats, state);
         case 'Bao': return buildBao(B, scene, mats, state);
         case 'Patolli': return buildPatolli(B, scene, mats, state);
@@ -2803,4 +2805,157 @@ function buildPatolli(B, scene, mats, state) {
         cells.set(i, { pos, pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.78 } };
+}
+
+// ── Surakarta: a teak board with the two circuits inlaid, terracotta inside, indigo outside ─
+
+/**
+ * Same layout as SurakartaRules: a 7×7 grid, the 6×6 points below a counting row (rows 1–6, columns 0–5).
+ * <circuits> are the 24 points met going round each circuit (inner, then outer), with a corner loop after
+ * every sixth; <route> finds the way a capture went, for the renderer to fly the piece round the loops.
+ */
+export const SURA = (() => {
+    const N = 6, size = 7;
+    const cell = (r, c) => (r + 1) * size + c;
+    const circuit = k => {
+        const pts = [];
+        for (let c = 0; c < N; c++) pts.push(cell(k, c));
+        for (let r = 0; r < N; r++) pts.push(cell(r, N - 1 - k));
+        for (let c = N - 1; c >= 0; c--) pts.push(cell(N - 1 - k, c));
+        for (let r = N - 1; r >= 0; r--) pts.push(cell(r, k));
+        return pts;
+    };
+    const circuits = [circuit(1), circuit(2)];
+    // The corner each loop goes round: after side 0 (top-right), 1 (bottom-right), 2 (bottom-left), 3 (top-left).
+    const corners = [cell(0, N - 1), cell(N - 1, N - 1), cell(N - 1, 0), cell(0, 0)];
+    const xz = p => [(p % size) - 2.5, 2.5 - (Math.floor(p / size) - 1)];
+    const points = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) points.push(cell(r, c));
+
+    /**
+     * The way a piece on <from> captured on <to>, given who stood where before (<owner>: cell → owner):
+     * a list of steps { p } and loops { loop: corner, radius }, or null if no circuit route fits.
+     */
+    function route(owner, from, to) {
+        const mover = owner(from);
+        let best = null;
+        circuits.forEach((seq, ci) => seq.forEach((start, i) => {
+            if (start !== from) return;
+            for (const dir of [1, -1]) {
+                const steps = [];
+                let loops = 0;
+                for (let s = 0, j = i; s < seq.length; s++) {
+                    const side = Math.floor(j / N);
+                    if (dir === 1 ? j % N === N - 1 : j % N === 0) {
+                        loops++;
+                        steps.push({ loop: corners[dir === 1 ? side : (side + 3) % 4], radius: ci + 1 });
+                    }
+                    j = (j + dir + seq.length) % seq.length;
+                    const p = seq[j];
+                    steps.push({ p });
+                    if (p === from || !owner(p)) continue;
+                    if (p === to && owner(p) !== mover && loops > 0 && (!best || steps.length < best.length)) best = steps.slice();
+                    break;
+                }
+            }
+        }));
+        return best;
+    }
+    return { N, size, cell, circuits, corners, xz, points, route };
+})();
+
+function buildSurakarta(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 5 + 2 * 2 + 1.1, res = 110, px = v => (W / 2 + v) * res;
+    const frame = B.MeshBuilder.CreateBox('sura-frame', { width: W + 0.3, height: 0.32, depth: W + 0.3 }, scene);
+    frame.position.y = -0.16;
+    frame.material = mats.wood('sura-frame', '#5a3418', '#2a160a', 901, 0.45);
+    frame.receiveShadows = true; frame.isPickable = false; frame.parent = root;
+    const top = B.MeshBuilder.CreateGround('sura-top', { width: W, height: W }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('sura-top', W * res, W * res, (ctx, w) => {
+        drawWoodGrain(ctx, w, '#c8955a', '#9a6a38', 903, 220);
+        // A batik border: a band of small diamonds just inside the edge.
+        ctx.strokeStyle = 'rgba(70, 35, 15, 0.55)'; ctx.lineWidth = 3;
+        ctx.strokeRect(0.18 * res, 0.18 * res, w - 0.36 * res, w - 0.36 * res);
+        ctx.fillStyle = 'rgba(70, 35, 15, 0.35)';
+        for (let t = 0.5 * res; t < w - 0.4 * res; t += 0.32 * res) for (const [x, y] of [[t, 0.3 * res], [t, w - 0.3 * res], [0.3 * res, t], [w - 0.3 * res, t]]) {
+            ctx.beginPath(); ctx.moveTo(x, y - 7); ctx.lineTo(x + 7, y); ctx.lineTo(x, y + 7); ctx.lineTo(x - 7, y); ctx.fill();
+        }
+        // Every row and column is a line to step along.
+        ctx.strokeStyle = 'rgba(45, 22, 8, 0.75)'; ctx.lineWidth = 3;
+        for (let k = 0; k < 6; k++) {
+            ctx.beginPath(); ctx.moveTo(px(-2.5), px(k - 2.5)); ctx.lineTo(px(2.5), px(k - 2.5)); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(px(k - 2.5), px(-2.5)); ctx.lineTo(px(k - 2.5), px(2.5)); ctx.stroke();
+        }
+        // The circuits: their lines and the loops round the corners, inlaid in colour.
+        for (const [k, colour] of [[1, '#a8402a'], [2, '#2c4f7a']]) {
+            ctx.strokeStyle = colour; ctx.lineWidth = 10; ctx.lineCap = 'round';
+            for (const v of [k, 5 - k]) {
+                ctx.beginPath(); ctx.moveTo(px(-2.5), px(v - 2.5)); ctx.lineTo(px(2.5), px(v - 2.5)); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(px(v - 2.5), px(-2.5)); ctx.lineTo(px(v - 2.5), px(2.5)); ctx.stroke();
+            }
+            // Each loop is three quarters of a circle round a corner point, outside the board's quadrant.
+            for (const [cx, cy, q0] of [[-2.5, -2.5, 0], [2.5, -2.5, Math.PI / 2], [2.5, 2.5, Math.PI], [-2.5, 2.5, Math.PI * 1.5]]) {
+                ctx.beginPath(); ctx.arc(px(cx), px(cy), k * res, q0 + Math.PI / 2, q0 + Math.PI * 2); ctx.stroke();
+            }
+        }
+        // The points.
+        ctx.fillStyle = '#2d1608';
+        for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) { ctx.beginPath(); ctx.arc(px(c - 2.5), px(r - 2.5), 9, 0, Math.PI * 2); ctx.fill(); }
+    }, { gloss: 0.5 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (const p of SURA.points) {
+        const [x, z] = SURA.xz(p);
+        const pos = new B.Vector3(x, 0, z);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: 0.96, height: 0.1, depth: 0.96 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.78 }, markerLift: 0.012 };
+}
+
+// ── Game of the Amazons: a 10×10 board of pale lapacho and dark green-stained squares ─
+
+/** Same layout as AmazonsRules: an 11×11 grid, the 10×10 board below a counting row (rows 1–10, columns 0–9). */
+function buildAmazons(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const n = 10, W = n + 0.8, res = 100;
+    const xz = p => [(p % 11) - 4.5, 5.5 - Math.floor(p / 11)];
+    const frame = B.MeshBuilder.CreateBox('amz-frame', { width: W, height: 0.3, depth: W }, scene);
+    frame.position.y = -0.15;
+    frame.material = mats.wood('amz-frame', '#5c3a22', '#2e1a0c', 911, 0.45);
+    frame.receiveShadows = true; frame.isPickable = false; frame.parent = root;
+    const top = B.MeshBuilder.CreateGround('amz-top', { width: n, height: n }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('amz-top', n * res, n * res, (ctx, w) => {
+        const light = document.createElement('canvas'), dark = document.createElement('canvas');
+        light.width = light.height = dark.width = dark.height = w;
+        drawWoodGrain(light.getContext('2d'), w, '#dcc89a', '#b49a66', 913, 180);
+        drawWoodGrain(dark.getContext('2d'), w, '#56603e', '#323a22', 917, 180);
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+            const src = (r + c) % 2 === 0 ? light : dark;
+            ctx.drawImage(src, c * res, r * res, res, res, c * res, r * res, res, res);
+        }
+        ctx.strokeStyle = 'rgba(30, 20, 8, 0.45)'; ctx.lineWidth = 2;
+        for (let k = 0; k <= n; k++) {
+            ctx.beginPath(); ctx.moveTo(k * res, 0); ctx.lineTo(k * res, w); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, k * res); ctx.lineTo(w, k * res); ctx.stroke();
+        }
+    }, { gloss: 0.5 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (let r = 1; r <= n; r++) for (let c = 0; c < n; c++) {
+        const p = r * 11 + c, [x, z] = xz(p);
+        const pos = new B.Vector3(x, 0, z);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: 0.98, height: 0.1, depth: 0.98 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012 };
 }

@@ -28,6 +28,7 @@ window.bgMusic = (function () {
     const PHRYG_DOM = [0, 1, 4, 5, 7, 8, 10];
     const MIYAKO = [0, 1, 5, 7, 8]; // miyako-bushi, the in scale of koto and shamisen music
     const YAMAN = [0, 2, 4, 6, 7, 9, 11]; // the evening raga's scale, with its raised fourth
+    const PELOG = [0, 1, 3, 7, 8]; // close to gamelan pelog (selisir), in Western semitones
     // Chords as semitones above the key.
     const I = [0, 4, 7], ii = [2, 5, 9], iii = [4, 7, 11], IV = [5, 9, 12], V = [7, 11, 14], vi = [9, 12, 16];
     const i = [0, 3, 7], iv = [5, 8, 12], v = [7, 10, 14], VI = [8, 12, 15], VII = [10, 14, 17], III = [3, 7, 10], V7h = [7, 11, 14, 17];
@@ -119,6 +120,14 @@ window.bgMusic = (function () {
         tenochtitlan: { title: 'Market Day at Tlatelolco', bpm: 92, steps: 16, key: 57, scale: MINPENTA, prog: [[0, 3, 7], [0, 3, 7], [-2, 2, 5], [0, 3, 7]],
             lead: 'whistle', bass: 'drone', chords: 'arp', chordPat: 'x.......x.......', bassPat: 'x.......x.......',
             melody: 'x.x.xx..x.x.x...', density: 0.6, drums: { doum: 'x.....x.x.....x.', frame: '..x...x...x.x...', shaker: 'x.x.x.x.x.x.x.x.' } },
+        // Gamelan from the court of Surakarta: interlocking metallophones over a gong cycle, in a pelog-like mode.
+        gamelan: { title: 'Pendopo at Dawn', bpm: 84, steps: 16, key: 62, scale: PELOG, prog: [[0, 7, 12], [0, 7, 12], [3, 10, 15], [0, 7, 12]],
+            lead: 'bell', bass: 'drone', chords: 'arp', chordPat: 'x.x.x.x.x.x.x.x.', bassPat: 'x...............',
+            melody: 'x.xx.x.xx.x.xx.x', density: 0.6, drums: { frame: 'x.....x...x.x...', doum: 'x...............' } },
+        // Chamamé from Misiones, near the Iguazú falls: accordion over a strummed guitar in a lilting 6/8.
+        chamame: { title: 'Mist over Iguazú', bpm: 108, steps: 12, key: 57, scale: MAJOR, prog: [I, I, V, V, I, IV, V, I],
+            lead: 'accordion', bass: 'pluckBass', chords: 'strum', chordPat: 'x..x.xx..x.x', bassPat: 'x.....x.....',
+            melody: 'x.xx.xx.x.x.', density: 0.65, drums: { shaker: 'x.xx.xx.xx.x' } },
         // Taarab, Zanzibar's sung poetry: an oud over a rolling darbuka, in a minor mode.
         taarab: { title: 'Evening at the Baraza', bpm: 96, steps: 16, key: 55, scale: HARMONIC, prog: [[0, 3, 7], [5, 8, 12], [7, 11, 14], [0, 3, 7]],
             lead: 'oud', bass: 'drone', chords: 'arp', chordPat: 'x.....x.....x...', bassPat: 'x.......x.......',
@@ -171,7 +180,7 @@ window.bgMusic = (function () {
     const STYLE_FOR = {
         TicTacToe: 'chiptune', Chess: 'baroque', Draughts: 'parlour', TakeTheBrain: 'funk70s', ConnectFour: 'toybox',
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
-        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena', HareAndHounds: 'chasse', Alquerque: 'andalus', Konane: 'slackkey', Fanorona: 'salegy', LinesOfAction: 'cooljazz', Shogi: 'miyako', Bao: 'taarab', Patolli: 'tenochtitlan',
+        Mancala: 'savanna', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena', HareAndHounds: 'chasse', Alquerque: 'andalus', Konane: 'slackkey', Fanorona: 'salegy', LinesOfAction: 'cooljazz', Surakarta: 'gamelan', Amazons: 'chamame', Shogi: 'miyako', Bao: 'taarab', Patolli: 'tenochtitlan',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
         RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Goose: 'polder',
     };

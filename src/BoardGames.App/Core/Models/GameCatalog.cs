@@ -177,6 +177,12 @@ public static class GameCatalog
             FirstSide: "Blue (throws first)", SecondSide: "Red",
             Icon: "🫘", Tagline: "The Aztec race round a cross of 52 squares, thrown with five beans",
             Variants: [new GameVariant(PatolliRules.Variants[0], PatolliRules.Size), new GameVariant(PatolliRules.Variants[1], PatolliRules.Size)]),
+        new(GameType.Surakarta, "Surakarta", typeof(SurakartaRules), SurakartaRules.Size,
+            FirstSide: "White (moves first)", SecondSide: "Black",
+            Icon: "➰", Tagline: "Java's game of loops: capture by riding the circuits round the corners of the board", ShowsCaptures: true),
+        new(GameType.Amazons, "Game of the Amazons", typeof(AmazonsRules), AmazonsRules.Size,
+            FirstSide: "White (moves first)", SecondSide: "Black",
+            Icon: "🏹", Tagline: "Move a queen, then fire an arrow that blocks a square for good: the last player able to move wins"),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);

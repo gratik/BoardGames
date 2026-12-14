@@ -196,6 +196,22 @@ public static class TutorialCatalog
             Play("Bring another piece towards the middle."),
             Say("The first side whose pieces all join up wins. " + Finish),
         ]),
+        new(GameType.Surakarta,
+        [
+            Say("You play White, on the two rows nearest you, and move first. The coloured lines are two circuits, each joined up by loops round the corners of the board."),
+            Play("Pieces step one point in any direction to an empty point. Move a piece."),
+            Say("Captures are different: a piece runs along a circuit line it stands on, round at least one loop, over empty points, and takes the first piece it meets if it's Black's. When you pick a piece, any capture it has shows up with its steps."),
+            Play("Make another move. Watch the circuits: a black piece at the other end of a loop could be aiming at you."),
+            Say("Take all of Black's pieces to win, or have more pieces after 50 moves without a capture. " + Finish),
+        ]),
+        new(GameType.Amazons,
+        [
+            Say("You play White, with four queens, and move first. Every turn has two parts: move a queen, then fire an arrow from it."),
+            Play("Move a queen like a chess queen, any distance in a straight line. Then fire its arrow the same way: the queen stays selected, so just pick the square."),
+            Say("Arrows stay where they land and block those squares for good. Nothing is captured: the board just gets smaller."),
+            Play("Play another turn: move a queen, then fire."),
+            Say("A player who can't move any queen loses, so keep room for your queens and use arrows to wall in Black's. " + Finish),
+        ]),
         new(GameType.Fanorona,
         [
             Say("Fanorona fills the board with 22 pieces each, leaving only the centre empty. You are White, and you move first."),

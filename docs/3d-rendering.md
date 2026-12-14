@@ -102,6 +102,8 @@ Each game has a themed background behind the board, drawn once per game switch b
 | Shogi | A tatami hall open onto an autumn garden of maples and stone lanterns, with a scroll in the alcove |
 | Lines of Action | A late-1960s den: teak panelling, a starburst clock, a picture window on a city at dusk |
 | Fanorona | Madagascar's avenue of baobabs at sunset, over red earth and rice paddies |
+| Surakarta | A pendopo of the Javanese court at dawn: a stepped joglo roof over a gamelan, frangipani in flower, Mount Merapi smoking beyond |
+| Game of the Amazons | The Iguazú falls: a horseshoe of white water, mist and a rainbow, palms and a toucan in the rainforest |
 | Kōnane | A Hawaiian shore at sunset: a volcano on the skyline, palms and surf on black lava rocks |
 | Alquerque | An Andalusian courtyard: horseshoe arches over a zellige dado, orange trees and a fountain |
 | Hare and Hounds | An autumn meadow at the edge of a wood: hedgerows and a château on the hill |
@@ -179,6 +181,14 @@ The board (`buildLinesOfAction`) is a teak frame round squares cut from maple an
 ## Fanorona
 
 The board (`buildFanorona`) is rosewood with the 9×5 alquerque lines carved in. `FANO` in `boards.js` is `alquerque(5, 9, 4, 9)`: the helper takes a column count for non-square grids. The pieces are Go's stones, swapped so that White (the first player) gets the pale shell. When a step takes both ways, `markers.js` rings the nearest enemy piece of each line, which are the cells to click. Taken pieces go to the capture trays.
+
+## Surakarta
+
+The board (`buildSurakarta`) is teak with a batik border; the grid, the two circuits (inner terracotta, outer indigo) and their corner loops are painted on one canvas. `SURA` in `boards.js` holds the circuits and `route(owner, from, to)`, which finds the path a capture takes. Pieces are Go's stones (shell for White). A capture (`syncSurakarta` in `boardRenderer.js`) flies along the lines and round each loop, then knocks the victim off; steps use the ordinary diff.
+
+## Game of the Amazons
+
+The board (`buildAmazons`) is a 10×10 of cream and forest-green squares in a wooden frame. Queens are Chess's queens; an arrow (`amazonArrow` in `pieces.js`) is a charred block with a cane shaft stuck in it, fletched in the shooter's colour. Arrows land with their own sound (`arrow`).
 
 ## Kōnane
 
@@ -295,8 +305,8 @@ The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the
 | `fireside` | Draughts, Nine Men's Morris, Hnefatafl | Low fire rumble, random crackles |
 | `study` | Chess, Dots and Boxes | Room tone and a ticking clock |
 | `wind` | Breakthrough, Hex, Janggi, Senet, Fox and Geese, Bagh Chal, Patolli | Gusting wind |
-| `garden` | Go, Gomoku, Shogi, Xiangqi, Snakes and Ladders, Game of Goose, Pachisi, Rainbow Trail, Aadu Puli Aattam, Hare and Hounds, Alquerque | Breeze, wind chimes, water drips |
-| `savanna`, `night` | Mancala, Royal Game of Ur, Fanorona, Chinese Checkers | Wind and insects; night crickets |
+| `garden` | Go, Gomoku, Shogi, Xiangqi, Snakes and Ladders, Game of Goose, Pachisi, Rainbow Trail, Aadu Puli Aattam, Hare and Hounds, Alquerque, Surakarta | Breeze, wind chimes, water drips |
+| `savanna`, `night` | Mancala, Royal Game of Ur, Fanorona, Chinese Checkers, Game of the Amazons | Wind and insects; night crickets |
 | `synth` | Tic-Tac-Toe, Take the Brain | Detuned pad with sparse notes |
 | `hq` | Code Breaker | Mains hum, terminal blips |
 | `room` | Othello, Connect Four, Lines of Action | Soft room tone |

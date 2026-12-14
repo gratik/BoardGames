@@ -1123,6 +1123,104 @@ function paintSixtiesDen(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#a8743e'], [1, '#6a4422']]);
 }
 
+/** Surakarta: a pendopo (open pavilion) of the Javanese court at dawn, Mount Merapi beyond, frangipani trees. */
+function paintKraton(ctx) {
+    const r = rng(73);
+    vgrad(ctx, 0, HORIZON, [[0, '#4a5a8a'], [0.5, '#c88a8a'], [0.85, '#f4c08a'], [1, '#fbe0b0']]);
+    glowDot(ctx, 1500, HORIZON - 120, 200, 'rgba(255, 225, 170, 0.85)');
+    // Merapi, smoking, with a smaller cone beside it.
+    ctx.fillStyle = '#5a5470';
+    ctx.beginPath(); ctx.moveTo(1150, HORIZON - 30); ctx.lineTo(1420, HORIZON - 250); ctx.lineTo(1470, HORIZON - 252); ctx.lineTo(1760, HORIZON - 30); ctx.fill();
+    ctx.fillStyle = '#6a6480';
+    ctx.beginPath(); ctx.moveTo(1600, HORIZON - 30); ctx.lineTo(1780, HORIZON - 150); ctx.lineTo(1960, HORIZON - 30); ctx.fill();
+    for (let k = 0; k < 7; k++) blob(ctx, 1450 + k * 26, HORIZON - 275 - k * 20, 26 + k * 5, 14 + k * 2, `rgba(230, 215, 220, ${0.32 - k * 0.04})`);
+    // Rice terraces in the middle distance.
+    for (let k = 0; k < 5; k++) {
+        ctx.fillStyle = k % 2 ? '#7a9a4a' : '#6a8a3e';
+        ctx.fillRect(0, HORIZON - 34 + k * 7, PANO_W, 7);
+    }
+    // The pendopo: a stepped joglo roof on carved pillars, open on every side.
+    const px = 300, pw = 700, base = HORIZON - 10;
+    ctx.fillStyle = '#e8dcc4'; ctx.fillRect(px - 30, base - 20, pw + 60, 24); // the raised floor
+    ctx.fillStyle = '#5a2e14';
+    for (let k = 0; k <= 6; k++) ctx.fillRect(px + k * pw / 6 - 8, base - 230, 16, 212);
+    for (let k = 0; k <= 6; k++) { ctx.fillStyle = '#c89a3a'; ctx.fillRect(px + k * pw / 6 - 11, base - 236, 22, 10); ctx.fillStyle = '#5a2e14'; }
+    const roof = (y, inset, h, colour) => {
+        ctx.fillStyle = colour;
+        ctx.beginPath(); ctx.moveTo(px - 90 + inset, y); ctx.lineTo(px + inset + 60, y - h); ctx.lineTo(px + pw - inset - 60, y - h); ctx.lineTo(px + pw + 90 - inset, y); ctx.fill();
+    };
+    roof(base - 226, 0, 70, '#4a2a1e');
+    roof(base - 292, 120, 90, '#3c2018');
+    roof(base - 378, 250, 70, '#30180f');
+    ctx.fillStyle = '#c89a3a'; ctx.fillRect(px - 90, base - 230, pw + 180, 6); // a gilded fascia
+    // A gamelan under the roof: gongs hanging in their frame.
+    ctx.fillStyle = '#7a1e14'; ctx.fillRect(px + 250, base - 120, 200, 10);
+    for (const gx of [px + 290, px + 410]) { ctx.fillStyle = '#c8a040'; ctx.beginPath(); ctx.arc(gx, base - 80, 32, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#8a6a20'; ctx.beginPath(); ctx.arc(gx, base - 80, 9, 0, Math.PI * 2); ctx.fill(); }
+    // Frangipani trees in flower.
+    for (const [x, s] of [[120, 1], [1080, 0.8], [1950, 1.1]]) {
+        ctx.strokeStyle = '#5a4a3e'; ctx.lineWidth = 12 * s;
+        for (const a of [-0.6, -0.2, 0.3, 0.7]) {
+            ctx.beginPath(); ctx.moveTo(x, HORIZON); ctx.quadraticCurveTo(x + a * 60 * s, HORIZON - 120 * s, x + a * 140 * s, HORIZON - 200 * s); ctx.stroke();
+            blob(ctx, x + a * 140 * s, HORIZON - 215 * s, 60 * s, 34 * s, '#3e6a32');
+            for (let k = 0; k < 9; k++) blob(ctx, x + a * 140 * s + (r() - 0.5) * 90 * s, HORIZON - 225 * s + (r() - 0.5) * 40 * s, 6 * s, 6 * s, r() < 0.5 ? '#fff6e8' : '#f8d888');
+        }
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#d8c8a8'], [1, '#a08868']]);
+}
+
+/** Game of the Amazons: the Iguazú falls in the rainforest, with mist, a rainbow and a toucan. */
+function paintIguazu(ctx) {
+    const r = rng(79);
+    vgrad(ctx, 0, HORIZON, [[0, '#6a9ec8'], [0.7, '#b8d8e8'], [1, '#dcecf0']]);
+    // The far cliffs, the curtain of falls and the mist rising from the gorge.
+    ctx.fillStyle = '#3e5a3a';
+    ctx.beginPath(); ctx.moveTo(0, HORIZON - 160);
+    for (let x = 0; x <= PANO_W; x += 64) ctx.lineTo(x, HORIZON - 170 - Math.sin(x / 210) * 18 - r() * 16);
+    ctx.lineTo(PANO_W, HORIZON); ctx.lineTo(0, HORIZON); ctx.fill();
+    // The falls: a broad horseshoe of white water, broken by a few green islands, streaked as it drops.
+    const lip = x => HORIZON - 175 - Math.sin((x - 380) / 1320 * Math.PI) * 40;
+    for (let x = 380; x < 1700; x += 4) {
+        if ((x > 700 && x < 760) || (x > 1180 && x < 1230)) continue; // islands of forest between the falls
+        const top = lip(x);
+        const g = ctx.createLinearGradient(0, top, 0, HORIZON - 30);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.6, '#e6eef2'); g.addColorStop(1, '#f4f8fa');
+        ctx.fillStyle = g; ctx.fillRect(x, top, 4, HORIZON - 30 - top);
+    }
+    for (let k = 0; k < 260; k++) {
+        const x = 380 + r() * 1320, y = lip(x) + r() * 90;
+        ctx.strokeStyle = `rgba(150, 175, 190, ${0.25 + r() * 0.3})`; ctx.lineWidth = 1 + r() * 2;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (r() - 0.5) * 3, y + 20 + r() * 50); ctx.stroke();
+    }
+    for (let x = 380; x < 1700; x += 18) blob(ctx, x, lip(x) - 4, 16, 8, '#3e6a34'); // the green lip above the drop
+    for (let k = 0; k < 40; k++) blob(ctx, 350 + r() * 1400, HORIZON - 40 - r() * 60, 60 + r() * 80, 20 + r() * 20, 'rgba(255, 255, 255, 0.35)');
+    // A rainbow in the spray.
+    ctx.lineWidth = 7;
+    ['#e05a5a', '#f0a050', '#f0e070', '#70c070', '#6090e0', '#9070c0'].forEach((c, k) => {
+        ctx.strokeStyle = c; ctx.globalAlpha = 0.35;
+        ctx.beginPath(); ctx.arc(1100, HORIZON + 40, 300 - k * 7, Math.PI * 1.08, Math.PI * 1.62); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    // Rainforest in front: layered canopy and palms.
+    for (let x = 0; x < PANO_W; x += 26) blob(ctx, x + r() * 20, HORIZON - 26 - r() * 24, 40 + r() * 30, 26 + r() * 16, r() < 0.5 ? '#2e5a2a' : '#3a6a30');
+    for (const [x, s] of [[150, 1.1], [1850, 1], [1990, 0.8]]) {
+        ctx.strokeStyle = '#3a2e22'; ctx.lineWidth = 9 * s;
+        ctx.beginPath(); ctx.moveTo(x, HORIZON); ctx.quadraticCurveTo(x + 30 * s, HORIZON - 200 * s, x + 10 * s, HORIZON - 340 * s); ctx.stroke();
+        for (let k = 0; k < 8; k++) {
+            const a = -Math.PI + k * Math.PI / 7;
+            ctx.strokeStyle = '#2a4a22'; ctx.lineWidth = 8 * s;
+            ctx.beginPath(); ctx.moveTo(x + 10 * s, HORIZON - 340 * s);
+            ctx.quadraticCurveTo(x + 10 * s + Math.cos(a) * 80 * s, HORIZON - 370 * s + Math.sin(a) * 30 * s, x + 10 * s + Math.cos(a) * 140 * s, HORIZON - 300 * s + Math.abs(Math.cos(a)) * 50 * s);
+            ctx.stroke();
+        }
+    }
+    // A toucan on a branch.
+    ctx.strokeStyle = '#3a2e22'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(1880, HORIZON - 230); ctx.lineTo(2030, HORIZON - 245); ctx.stroke();
+    blob(ctx, 1950, HORIZON - 262, 16, 22, '#151515');
+    blob(ctx, 1956, HORIZON - 270, 9, 9, '#f8f0d8');
+    ctx.fillStyle = '#f08a20'; ctx.beginPath(); ctx.moveTo(1962, HORIZON - 276); ctx.quadraticCurveTo(2000, HORIZON - 280, 2008, HORIZON - 266); ctx.lineTo(1962, HORIZON - 266); ctx.fill();
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#8a7a5a'], [1, '#5a4a32']]);
+}
+
 /** Fanorona: Madagascar's avenue of baobabs at sunset, red earth and rice paddies. */
 function paintBaobabs(ctx) {
     const r = rng(67);
@@ -1470,6 +1568,8 @@ const ENVIRONMENTS = {
     Patolli: { pano: paintTenochtitlan, floor: 'flagstone', nearTiles: 1.6, horizon: 0.44, panoX: 600, fog: '#d8e4e8', sun: '#fff4dc', hemi: '#eef4ff', ground: '#8a7a64' },
     Bao: { pano: paintStoneTown, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 400, fog: '#e8c89a', sun: '#fff0d0', hemi: '#ffeedd', ground: '#a07850' },
     Shogi: { pano: paintMapleGarden, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 300, fog: '#d8b48a', sun: '#fff0dc', hemi: '#fff2e4', ground: '#8a7a50' },
+    Surakarta: { pano: paintKraton, floor: 'sandstone', nearTiles: 1.4, horizon: 0.44, panoX: 350, fog: '#f0d0b0', sun: '#fff0d8', hemi: '#fff0e4', ground: '#a08868', extras: 'petals' },
+    Amazons: { pano: paintIguazu, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 600, fog: '#dce8ec', sun: '#fffaf0', hemi: '#eef6f4', ground: '#5a4a32' },
     LinesOfAction: { pano: paintSixtiesDen, floor: 'shag', nearTiles: 1.4, horizon: 0.44, panoX: 250, fog: '#c9a77a', sun: '#fff0d8', hemi: '#ffeedd', ground: '#7a5a3a' },
     Fanorona: { pano: paintBaobabs, floor: 'mudbrick', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#e8a870', sun: '#ffd9a0', hemi: '#ffe4c4', ground: '#8a4a28' },
     Konane: { pano: paintHawaii, floor: 'rakedSand', nearTiles: 1.6, horizon: 0.44, panoX: 200, fog: '#f6d6b4', sun: '#fff0d4', hemi: '#ffeede', ground: '#c8a878' },

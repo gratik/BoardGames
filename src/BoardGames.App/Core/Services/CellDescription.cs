@@ -14,6 +14,7 @@ public static class CellDescription
         GameType.Chess, GameType.Draughts, GameType.Breakthrough, GameType.Hnefatafl,
         GameType.Gomoku, GameType.Othello, GameType.Hex, GameType.TakeTheBrain, GameType.Xiangqi, GameType.Janggi,
         GameType.FoxAndGeese, GameType.BaghChal, GameType.AaduPuli, GameType.HareAndHounds, GameType.Alquerque, GameType.Konane, GameType.Fanorona, GameType.LinesOfAction,
+        GameType.Surakarta, GameType.Amazons,
     ];
 
     /// <summary>The colour or name a side's pieces go by in <paramref name="game"/>, or null to use "X"/"O".</summary>
@@ -39,6 +40,8 @@ public static class CellDescription
         (GameType.Shogi, Player.O) => "White",
         (GameType.LinesOfAction, Player.X) => "Black",
         (GameType.LinesOfAction, Player.O) => "White",
+        (GameType.Surakarta or GameType.Amazons, Player.X) => "White",
+        (GameType.Surakarta or GameType.Amazons, Player.O) => "Black",
         (GameType.Fanorona, Player.X) => "White",
         (GameType.Fanorona, Player.O) => "Black",
         (GameType.HareAndHounds, Player.X) => "Hounds",
@@ -206,7 +209,7 @@ public static class CellDescription
             PieceType.Pawn when game is GameType.Go or GameType.Gomoku or GameType.Othello or GameType.Hex or GameType.Konane => "stone",
             PieceType.Pawn when game is GameType.ConnectFour => "disc",
             PieceType.Pawn when game is GameType.Draughts or GameType.Alquerque => "man",
-            PieceType.Pawn when game is GameType.Fanorona or GameType.LinesOfAction => "piece",
+            PieceType.Pawn when game is GameType.Fanorona or GameType.LinesOfAction or GameType.Surakarta => "piece",
             PieceType.Pawn when game is GameType.Backgammon => "checker",
             _ when PalaceChess.IsPalaceGame(game) => PalaceChess.PieceName(game, piece),
             _ when game is GameType.FoxAndGeese or GameType.BaghChal or GameType.AaduPuli or GameType.HareAndHounds => null,
@@ -217,6 +220,7 @@ public static class CellDescription
         if (game is GameType.FoxAndGeese) return owner == Player.O ? "the fox" : "a goose";
         if (game is GameType.BaghChal or GameType.AaduPuli) return owner == Player.O ? "a tiger" : "a goat";
         if (game is GameType.HareAndHounds) return owner == Player.O ? "the hare" : "a hound";
+        if (piece == PieceType.Arrow) return "an arrow (blocked)";
         var label = what is null ? $"marked {side}" : $"{side} {what}";
         return count > 1 ? $"{label} ×{count}" : label;
     }
@@ -327,6 +331,20 @@ public static class CellDescription
                         ? "Hounds: 1 move straight up or down"
                         : $"Hounds: {count} moves in a row straight up or down ({HareAndHoundsRules.StallLimit} lets the hare win)",
                     _ => "Not a point",
+                };
+            case GameType.Surakarta when size == SurakartaRules.Size && !SurakartaRules.IsPoint(index):
+                return index switch
+                {
+                    SurakartaRules.TurnCell => count == 1 ? "Black to move" : "White to move",
+                    SurakartaRules.QuietCell when count > 0 => count == 1 ? "1 move without a capture" : $"{count} moves without a capture",
+                    _ => "Not a point",
+                };
+            case GameType.Amazons when size == AmazonsRules.Size && !AmazonsRules.IsSquare(index):
+                return index switch
+                {
+                    AmazonsRules.TurnCell => count == 1 ? "Black to move" : "White to move",
+                    AmazonsRules.ArrowCell when count > 0 => $"The queen on {Position(game, count - 1, size)} must fire an arrow",
+                    _ => "Not a square",
                 };
             case GameType.LinesOfAction when size == LinesOfActionRules.Size && !LinesOfActionRules.IsSquare(index):
                 return index switch

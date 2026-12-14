@@ -76,6 +76,8 @@ notations.Add(MoveNotation.Describe(_currentRules, before, board, from, to, move
 | Bao | Its own: `Seed into e2`, `c1 sown towards d1`, `Sows towards f2`, `Sows the capture from h2`, `Stops in the nyumba` |
 | Shogi | Its own, Western style: `P7g-7f`, `Bx3c+` (promoting), `S*5e` (a drop); the promotion choice reads `Promotes` / `Doesn't promote` |
 | Fanorona | The default for steps (`d3×e3`) and picked lines (`×f3`); stopping a chain reads `Stops capturing` |
+| Surakarta | The default grid notation (`c5×e4` for a capture round the loops) |
+| Game of the Amazons | The default for the queen (`d1–d7`); its own for the arrow (`arrow g7`) |
 | Kōnane | Its own for the opening lifts (`d5 lifted`); jumps use the default (`d3×d7`, one move however far it goes) |
 | Alquerque | The default grid notation; each jump of a chain is its own move (`a1×c3`, `c3×c5`) |
 | Hare and Hounds | The default grid notation (the ends are `a2` and `e2`) |

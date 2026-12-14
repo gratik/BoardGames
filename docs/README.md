@@ -1,6 +1,6 @@
 # BoardGames — Developer Documentation
 
-A multi-game board game platform built with **.NET 10** and **Blazor Server**. The app hosts eighteen games behind a shared rules engine, AI system, and UI shell. It evolved from a Tic-Tac-Toe project; legacy naming (`ttt_*` keys, JS globals) remains in places.
+A multi-game board game platform built with **.NET 11** and **Blazor Server**. The app hosts forty-one games behind a shared rules engine, AI system, and UI shell. It evolved from a Tic-Tac-Toe project; legacy naming (`ttt_*` keys, JS globals) remains in places.
 
 ## Quick start
 
@@ -63,6 +63,8 @@ dotnet test tests/BoardGames.Tests
 | Shogi | `ShogiRules` | Japanese chess: captured pieces go to the captor's hand and drop back as theirs; optional promotion in the far three ranks (forced when a piece could never move again); no second pawn on a file, no pawn-drop mate; checkmate wins, fourfold repetition draws unless one side checked throughout | 11×11 grid: the 9×9 board inside, each side's hand on an outer row |
 | Lines of Action | `LinesOfActionRules` | 12 pieces each on 8×8: a piece moves exactly as many squares as there are pieces on its line, jumping its own but not the enemy's, and captures by landing; join all your pieces into one group to win (the mover wins if both join) | 9×9 grid: a row of turn state, then the 8×8 board |
 | Fanorona | `FanoronaRules` | 22 pieces each on the 9×5 alquerque grid: capture lines of pieces by approach or withdrawal (choosing when a step does both), compulsory, with optional chains that change direction every step and never revisit a point; one capture on the first turn; take every piece to win | 9×9 grid: a row of turn state, then the 9×5 board in the bottom 5 rows |
+| Surakarta | `SurakartaRules` | 12 pieces each on 6×6: step one square any way; capture only by riding a circuit through at least one corner loop to the first piece met, which must be an enemy. 50 moves without a capture end it, more pieces winning | 6×6 (in a 7×7 grid under a state row) |
+| Game of the Amazons | `AmazonsRules` | Four queens each on 10×10: a turn is a queen move, then an arrow fired from it like a queen (a second move from the same square) that blocks its square for good. A side that can't move loses | 10×10 (in an 11×11 grid under a state row) |
 | Kōnane | `KonaneRules` | Hawaiian checkers on a full 6×6, 8×8 or 10×10 board: Black lifts a stone from the centre or a corner, White one beside the hole, then every move is an orthogonal jump that may carry on in a straight line; whoever can't move loses | (N+1)×(N+1) grid: a counting row, then the N×N board |
 | Alquerque | `AlquerqueRules` | 12 men each on the 5×5 alquerque board; steps never go back, jumps go any way and are compulsory, and a piece keeps jumping while it can; no men or no move loses, 50 quiet moves draw | 6×6 grid: a counting row, then the 5×5 board (as Bagh Chal) |
 | Hare and Hounds | `HareAndHoundsRules` | 3 hounds (move first, never backwards) against 1 hare on 11 points; the hounds trap the hare, the hare gets past them or waits out 10 stalling moves. The computer solves it exactly | 5×5 grid: the board in the bottom 3 rows, a counting row on top |

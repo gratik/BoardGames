@@ -41,5 +41,7 @@ public enum GameType
     LinesOfAction,
     Shogi,
     Bao,
-    Patolli
+    Patolli,
+    Surakarta,
+    Amazons
 }

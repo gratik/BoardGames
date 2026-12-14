@@ -7,7 +7,7 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, GOOSE, RAINBOW, KNOCK, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
+import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, GOOSE, RAINBOW, KNOCK, SURA, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS } from './palette.js';
@@ -437,6 +437,7 @@ class BoardRenderer {
             this.syncSenet(state, next);
             return;
         }
+        if (state.game === 'Surakarta' && this.syncSurakarta(state, next)) return;
         if (state.game === 'Ludo' || state.game === 'Pachisi' || state.game === 'Knockabout') {
             this.syncCross(state, next, state.game === 'Ludo' ? LUDO_SYNC : state.game === 'Knockabout' ? KNOCK_SYNC : PACHISI_SYNC);
             return;
@@ -663,6 +664,51 @@ class BoardRenderer {
             segments.push({ pts: [at(start), at(end)], hop: 0.9, dur: this.pace * 1.1, sfx: card >= 12 ? 'promote' : undefined }); // landmark cards, undo, replays
         }
         this.runToken(this.factory.create('RainbowTrail', 'Pawn', player, String(1 << (player - 1))), segments, end);
+    }
+
+    /**
+     * Surakarta: a capture flies the piece along its circuit, round the corner loops, onto the piece it
+     * takes, which then goes to the tray. Returns false for anything else (steps), left to the usual diff.
+     */
+    syncSurakarta(state, next) {
+        const B = this.B;
+        const prev = this.pieces;
+        const changed = [...new Set([...prev.keys(), ...next.keys()])].filter(i => prev.get(i)?.key !== next.get(i)?.key);
+        if (changed.length !== 2) return false;
+        const from = changed.find(i => prev.has(i) && !next.has(i));
+        const to = changed.find(i => prev.has(i) && next.has(i) && prev.get(i).owner !== next.get(i).owner && next.get(i).owner === prev.get(from ?? -1)?.owner);
+        if (from === undefined || to === undefined) return false;
+        const steps = SURA.route(i => prev.get(i)?.owner ?? 0, from, to);
+        if (!steps) return false;
+
+        // The path: straight along the lines, three-quarter circles round the loops.
+        const lift = 0.06;
+        const at = i => { const p = this.cellPos(i).clone(); p.y += lift; return p; };
+        const pts = [at(from)];
+        for (let k = 0; k < steps.length; k++) {
+            const st = steps[k];
+            if (st.p !== undefined) { pts.push(at(st.p)); continue; }
+            const c = this.cellPos(st.loop), a = pts[pts.length - 1], b = at(steps[k + 1].p);
+            const a0 = Math.atan2(a.z - c.z, a.x - c.x), a1 = Math.atan2(b.z - c.z, b.x - c.x);
+            let d = a1 - a0;
+            while (d <= -Math.PI) d += Math.PI * 2;
+            while (d > Math.PI) d -= Math.PI * 2;
+            const sweep = d - Math.sign(d) * Math.PI * 2;
+            const r = Math.hypot(a.x - c.x, a.z - c.z);
+            for (let t = 1; t <= 24; t++) pts.push(new B.Vector3(c.x + Math.cos(a0 + sweep * t / 24) * r, a.y, c.z + Math.sin(a0 + sweep * t / 24) * r));
+        }
+
+        const mover = prev.get(from), victim = prev.get(to);
+        prev.delete(from); prev.delete(to);
+        const token = this.factory.create(state.game, mover.piece, mover.owner, mover.variant);
+        mover.node.dispose(false, false);
+        this.spawn(to, next.get(to));
+        // Keep the victim in place, beside the landing square's new piece, until the mover arrives.
+        const length = pts.reduce((t, p, k) => k ? t + B.Vector3.Distance(pts[k - 1], p) : 0, 0);
+        const total = this.runToken(token, [{ pts, hop: 0, dur: Math.min(this.pace * 2.6, this.pace * 0.18 * length), sfx: 'ride' }], to);
+        this.tweens.add({ owner: 'piece', delay: Math.max(0, total - 40), duration: 1, update: () => {}, done: () => this.animateCapture(victim, to, false) });
+        this.refreshEffects(state);
+        return true;
     }
 
     /** Moves a stand-in token through hops and slides, hiding the destination's pieces until it arrives. */
@@ -1042,6 +1088,7 @@ class BoardRenderer {
             case 'TicTacToe': return 'neon';
             case 'Othello': case 'Hex': return 'stone';
             case 'CodeBreaker': return 'peg';
+            case 'Amazons': return e.piece === 'Arrow' ? 'arrow' : 'land';
             case 'DotsAndBoxes': return e.piece === 'Pawn' ? 'chime' : 'scribble';
             case 'Battleship': return e.piece === 'Hit' ? 'boom' : e.piece === 'Miss' ? 'splash' : 'peg';
             default: return 'land'; // the game's own landing sound (sound.js KITS)

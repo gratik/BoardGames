@@ -230,6 +230,19 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - A step that captures both ways moves the piece and waits: the player then picks a line with a move from -1 onto its nearest enemy piece. Stopping a chain is an action (`StopFrom`, the "Stop capturing" button), like Go's pass
 - The computer's search doesn't spend depth on carrying on a chain or picking a line. "Must capture?" is worked out once per position, and "can this side move?" is just "does any piece have an empty neighbour" (a chain only carries on while it can capture). Without those, Hard took seconds a move in long endgames
 
+### Surakarta (`SurakartaRules`)
+
+- The 6×6 board sits in a 7×7 grid below a state row: `TurnCell` (1 when Black is to move) and `QuietCell` (moves since the last capture). `BoardShape` keeps 6 columns.
+- `Circuits` lists the two loops as 24 points each (row, column, row, column round the board); a point on both lines of a circuit appears twice. `CaptureRoutes` walks every occurrence both ways and counts a loop each time it crosses from one side's line to the next. The moving piece's own square counts as empty, so a capture can pass back over where it started.
+- Steps never capture. The renderer draws a capture flying the route (`SURA.route` in `boards.js`), loops and all, so it has to agree with `CaptureRoutes`.
+- A side that can't move passes. After 50 quiet moves, or when neither side can move, more pieces wins and equal is a draw.
+
+### Game of the Amazons (`AmazonsRules`)
+
+- The 10×10 board sits in an 11×11 grid below a state row: `TurnCell` and `ArrowCell` (the queen's cell + 1 while its arrow is still to come). Arrows are `PieceType.Arrow`, owned by the side that fired them only for colour.
+- A turn is two engine moves: the queen's move leaves the turn with the mover (the opponent has no moves while an arrow is owed), then the arrow. The view model keeps the queen selected after it moves (`KeepSelectedIfItMustGoOn`), so the next click fires.
+- The computer plans the whole turn (queen and arrow) at once and caches the plan, so the arrow move it is asked for next is the one it chose. Game review skips Amazons: a two-move turn doesn't fit its search.
+
 ### Kōnane (`KonaneRules`)
 
 - An N×N board (6, 8 or 10, the rules choice) sits in an (N+1)×(N+1) grid below a counting row holding `TurnCell`; `BoardShape` keeps N columns, so the points read a1 upwards whatever the size. The grid size is `KonaneRules.GridSize(N)`

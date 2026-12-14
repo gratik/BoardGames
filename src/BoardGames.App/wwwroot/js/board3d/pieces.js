@@ -89,6 +89,8 @@ export class PieceFactory {
             case 'Alquerque': return this.checker(owner, false);
             case 'Konane': return this.goStone(owner); // black lava and white coral
             case 'LinesOfAction': return this.goStone(owner); // Black (the first player) is slate
+            case 'Surakarta': return this.goStone(owner === 1 ? 2 : 1); // shells for White (the first player), stones for Black
+            case 'Amazons': return piece === 'Arrow' ? this.amazonArrow(owner) : this.chess('Queen', owner);
             case 'Fanorona': return this.goStone(owner === 1 ? 2 : 1); // White (the first player) gets the pale shell
             case 'HareAndHounds': return piece === 'King' ? this.hare(owner) : this.hound(owner);
             case 'FoxAndGeese': return piece === 'King' ? this.fox(owner) : this.goose(owner);
@@ -346,6 +348,32 @@ export class PieceFactory {
         const root = this.root(`go-stone-${owner}`);
         const s = this.lathe('stone', this.lensProfile(), owner === 1 ? this.mats.slate() : this.mats.shell(), root, 40);
         s.rotation.y = owner * 1.3; // vary where the grain falls
+        return root;
+    }
+
+    /** Game of the Amazons: a charred block with the arrow that hit it, fletched in the shooter's colour. */
+    amazonArrow(owner) {
+        const B = this.B, s = this.scene;
+        const root = this.root(`amz-arrow-${owner}`);
+        const block = B.MeshBuilder.CreateBox('amz-block', { width: 0.78, height: 0.14, depth: 0.78 }, s);
+        block.position.y = 0.07;
+        block.material = this.mats.wood('amz-charred', '#3a2c22', '#15100c', 919, 0.2);
+        block.parent = root;
+        const tilt = new B.TransformNode('amz-shaft', s);
+        tilt.parent = root;
+        tilt.position.set(0.05, 0.14, -0.04);
+        tilt.rotation.set(0.5, 0.7, 0.25);
+        const shaft = B.MeshBuilder.CreateCylinder('amz-shaft-rod', { height: 0.62, diameter: 0.035, tessellation: 10 }, s);
+        shaft.position.y = 0.26;
+        shaft.material = this.mats.wood('amz-cane', '#c8a868', '#8a6a3a', 921, 0.3);
+        shaft.parent = tilt;
+        const fletch = this.mats.plastic(this.ownerHex(owner), { gloss: 0.3 });
+        for (let k = 0; k < 3; k++) {
+            const vane = B.MeshBuilder.CreateBox('amz-vane', { width: 0.11, height: 0.16, depth: 0.006 }, s);
+            vane.position.set(Math.cos(k * 2.094) * 0.045, 0.5, Math.sin(k * 2.094) * 0.045);
+            vane.rotation.y = -k * 2.094;
+            vane.material = fletch; vane.parent = tilt;
+        }
         return root;
     }
 
