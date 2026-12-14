@@ -41,6 +41,8 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         await using var browser = await LaunchInstalledBrowserAsync(playwright);
         if (browser is null)
         {
+            // On a developer's machine without a browser, skip; in CI a missing browser is a broken setup.
+            Assert.False(Environment.GetEnvironmentVariable("CI") == "true", "CI has no Edge or Chrome to run the smoke test with.");
             output.WriteLine("Skipped: no installed Edge or Chrome could be started.");
             return;
         }

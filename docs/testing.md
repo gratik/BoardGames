@@ -31,7 +31,18 @@ For every game in `GameCatalog.All` it picks the game from the header picker, wa
 - the 3D board didn't start for a game (the canvas stays hidden because the board fell back to the flat grid), or
 - the browser has no WebGL at all.
 
-If neither browser can be started, the test passes with a "Skipped" note in its output. It takes about a minute. Stop the dev server first if it is running, as usual, since it locks the app's build output.
+If neither browser can be started, the test passes with a "Skipped" note in its output, except in CI (`CI=true`), where it fails. It takes about a minute. Stop the dev server first if it is running, as usual, since it locks the app's build output.
+
+## CI
+
+`.github/workflows/ci.yml` runs on every push to `main`, on pull requests, and by hand (*Run workflow*). It uses one Ubuntu job:
+
+1. **Restore.** The NuGet audit fails the build on any known vulnerability, because `Directory.Build.props` turns NU1901–NU1904 into errors when `CI=true`.
+2. **Build in Release with `-warnaserror`.** The build has no warnings, so keep it that way.
+3. **Unit tests.**
+4. **The 3D smoke test**, in the runner's preinstalled headless Chrome with software WebGL. It prints each game's result.
+
+The SDK comes from `global.json`. To reproduce a CI failure locally, set `CI=true` (`$env:CI = 'true'` in PowerShell) and run the same commands.
 
 ## Stack
 
