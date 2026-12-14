@@ -234,6 +234,7 @@ public sealed class OnlineRoom : IDisposable
             state.Client = null;
             state.Connection = null;
             state.AwaySince = null;
+            _rematch = null; // an offer needs both players
         }
         SeatsChanged?.Invoke();
     }
@@ -297,12 +298,66 @@ public sealed class OnlineRoom : IDisposable
         finally { _lock.Release(); }
     }
 
-    /// <summary>Starts a fresh game in the room (either player may ask for a rematch).</summary>
+    /// <summary>Starts a fresh game in the room, same seats (used when the room is created).</summary>
     public async Task RestartAsync(GameType game, BoardConfiguration config)
     {
         await _lock.WaitAsync();
         try { await Engine.StartGame(game, GameMode.Online, Difficulty.Medium, config); }
         finally { _lock.Release(); }
+    }
+
+    private (Player From, GameType Game, BoardConfiguration Config)? _rematch;
+
+    /// <summary>The seat that has offered a rematch (or a new game mid-game), or <see cref="Player.None"/>.</summary>
+    public Player RematchOfferedBy { get { lock (_seatLock) return _rematch?.From ?? Player.None; } }
+
+    /// <summary>
+    /// Offers a rematch from <paramref name="seat"/>, or accepts the other player's offer. Neither
+    /// player can wipe the board alone: a new game starts only once both have asked, and then the
+    /// players swap sides, so whoever moved second last time moves first. Returns true if it started.
+    /// </summary>
+    public async Task<bool> RequestRematchAsync(Player seat, GameType game, BoardConfiguration config)
+    {
+        if (seat == Player.None) return false;
+        await _lock.WaitAsync();
+        try
+        {
+            (GameType Game, BoardConfiguration Config)? start = null;
+            lock (_seatLock)
+            {
+                if (_x.Client is null || _o.Client is null) return false;
+                if (_rematch is not { } offer || offer.From == seat)
+                {
+                    _rematch = (seat, game, config);
+                }
+                else
+                {
+                    start = (offer.Game, offer.Config);
+                    _rematch = null;
+                    (_x.Client, _o.Client) = (_o.Client, _x.Client);
+                    (_x.Connection, _o.Connection) = (_o.Connection, _x.Connection);
+                    (_x.AwaySince, _o.AwaySince) = (_o.AwaySince, _x.AwaySince);
+                    (XName, OName) = (OName, XName);
+                }
+            }
+            SeatsChanged?.Invoke();
+            if (start is not { } next) return false;
+            await Engine.StartGame(next.Game, GameMode.Online, Difficulty.Medium, next.Config);
+            return true;
+        }
+        finally { _lock.Release(); }
+    }
+
+    /// <summary>Withdraws or turns down the rematch offer; either player may.</summary>
+    public void DeclineRematch(Player seat)
+    {
+        if (seat == Player.None) return;
+        lock (_seatLock)
+        {
+            if (_rematch is null) return;
+            _rematch = null;
+        }
+        SeatsChanged?.Invoke();
     }
 
     public void Dispose()

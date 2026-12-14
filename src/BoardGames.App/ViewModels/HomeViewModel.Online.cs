@@ -7,6 +7,7 @@ using BoardGames.App.Core.Tutorials;
 using BoardGames.App.Core.Puzzles;
 using BoardGames.App.Core.Progress;
 using System.Text.Json;
+using BoardGames.App.Infrastructure;
 
 namespace BoardGames.App.ViewModels;
 
@@ -71,6 +72,60 @@ public sealed partial class HomeViewModel
         await AttachRoomAsync(room, room.SeatOf(_clientId));
     }
 
+    /// <summary>Opens the room an invite link names (<c>/?room=CODE</c>): online mode, then join it.</summary>
+    public async Task JoinFromLinkAsync(string? code)
+    {
+        if (_rooms is null || string.IsNullOrWhiteSpace(code)) return;
+        code = code.Trim().ToUpperInvariant();
+        if (Room?.Code == code) return; // already there (the refresh rejoin got here first)
+        if (Mode != GameMode.Online) await HandleModeChangedAsync(GameMode.Online);
+        ShowLobby = false;
+        await JoinRoomAsync(code);
+        if (Room is null) OnlineError = $"The invite to room {code} has expired: that room has closed. Create a new one or ask for a fresh link.";
+        await _js.TryInvokeVoidAsync("bgShare.clearRoomParam");
+        NotifyStateChanged();
+    }
+
+    /// <summary>The address that opens this room for a friend.</summary>
+    public string? InviteLink(string baseUri) => Room is { } room ? $"{baseUri.TrimEnd('/')}/?room={room.Code}" : null;
+
+    /// <summary>True for a moment after the invite link was copied.</summary>
+    public bool InviteCopied { get; private set; }
+
+    /// <summary>True when the browser wouldn't copy or share the link, so it is shown to copy by hand.</summary>
+    public bool ShowInviteLink { get; private set; }
+
+    /// <summary>Shares the invite link (the phone's share sheet where there is one, else the clipboard).</summary>
+    public async Task ShareInviteAsync(string baseUri)
+    {
+        if (InviteLink(baseUri) is not { } link) return;
+        var how = await _js.TryInvokeAsync<string>("bgShare.invite", link, $"Play {GameCatalog.DisplayName(SelectedGame)} with me");
+        if (how.Value == "shared") return;
+        if (how.Value != "copied")
+        {
+            ShowInviteLink = true; // no clipboard here (permissions, an old browser): copy it by hand
+            NotifyStateChanged();
+            return;
+        }
+        InviteCopied = true;
+        NotifyStateChanged();
+        if (!await DelayAsync(2000)) return;
+        InviteCopied = false;
+        NotifyStateChanged();
+    }
+
+    /// <summary>Who has offered a rematch in this room (<see cref="Player.None"/> if nobody).</summary>
+    public Player RematchOfferedBy => Room?.RematchOfferedBy ?? Player.None;
+
+    /// <summary>True when the other player has asked for a rematch and this player can accept.</summary>
+    public bool OpponentOffersRematch => Seat != Player.None && RematchOfferedBy is not Player.None && RematchOfferedBy != Seat;
+
+    /// <summary>True when this player has asked for a rematch and is waiting for the other.</summary>
+    public bool RematchPending => Seat != Player.None && RematchOfferedBy == Seat;
+
+    /// <summary>Turns down the other player's rematch offer, or withdraws your own.</summary>
+    public void DeclineRematch() => Room?.DeclineRematch(Seat);
+
     /// <summary>Sends a reaction to everyone in the room.</summary>
     public void SendReaction(string emoji)
     {
@@ -125,6 +180,7 @@ public sealed partial class HomeViewModel
         _engine.GameStateChanged -= OnRoomStateChanged;
         Room = null;
         Seat = Player.None;
+        ShowInviteLink = false;
         _reactions.Clear();
         _engine = _localEngine;
         _engine.GameStateChanged += OnGameStateChanged;
@@ -174,6 +230,8 @@ public sealed partial class HomeViewModel
 
     private void OnSeatsChanged()
     {
+        // A rematch swaps sides: follow this player to their new seat.
+        if (Room is { } room && Seat != Player.None && room.SeatOf(_clientId) is var seat and not Player.None) Seat = seat;
         SyncOnlineNames();
         NotifyStateChanged();
         if (OpponentAwaySince is not null) _ = TickGraceAsync();

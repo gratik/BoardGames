@@ -2,6 +2,7 @@
 @using BoardGames.App.ViewModels
 @using BoardGames.App.Core.Services
 @inject HomeViewModel ViewModel
+@inject NavigationManager Nav
 @implements IDisposable
 
 <PageTitle>@GameCatalog.PageTitle(ViewModel.SelectedGame)</PageTitle>
@@ -40,7 +41,22 @@ else
             </p>
         </div>
         <div class="result-actions">
-            <button class="btn btn-primary play-again" @onclick="ViewModel.StartNewGameAsync">Rematch</button>
+            @if (!ViewModel.IsOnline)
+            {
+                <button class="btn btn-primary play-again" @onclick="ViewModel.StartNewGameAsync">Rematch</button>
+            }
+            else if (ViewModel.OpponentOffersRematch)
+            {
+                <button class="btn btn-primary play-again" @onclick="ViewModel.StartNewGameAsync">Accept rematch</button>
+            }
+            else if (ViewModel.RematchPending)
+            {
+                <button class="btn btn-primary play-again" disabled>Rematch offered…</button>
+            }
+            else if (!ViewModel.IsSpectator)
+            {
+                <button class="btn btn-primary play-again" @onclick="ViewModel.StartNewGameAsync" title="Your friend has to agree; you swap sides">Offer rematch</button>
+            }
             @if (moves > 0)
             {
                 <button class="btn btn-outline result-replay" @onclick="ReplayGame">▶ Replay</button>
@@ -84,8 +100,10 @@ else
                         }
                         <span class="online-status">
                             @(ViewModel.OpponentAwaySince is not null ? $"Your opponent lost their connection: holding their seat for {ViewModel.OpponentGraceSeconds}s." :
-                              ViewModel.OnlineWaiting ? (ViewModel.IsSpectator ? "Waiting for the players…" : "Waiting for your friend: share the room code.") :
-                              ViewModel.Engine.Result != GameResult.InProgress ? (ViewModel.IsSpectator ? "Game over." : "Game over: New Game starts a rematch.") :
+                              ViewModel.OnlineWaiting ? (ViewModel.IsSpectator ? "Waiting for the players…" : "Waiting for your friend: send them the invite link or the room code.") :
+                              ViewModel.OpponentOffersRematch ? $"{ViewModel.NameOf(ViewModel.RematchOfferedBy)} offers a {(ViewModel.Engine.Result == GameResult.InProgress ? "new game" : "rematch")}: you'd swap sides." :
+                              ViewModel.RematchPending ? "Waiting for your opponent to accept…" :
+                              ViewModel.Engine.Result != GameResult.InProgress ? (ViewModel.IsSpectator ? "Game over." : "Game over: New Game offers a rematch.") :
                               ViewModel.IsSpectator ? $"{(ViewModel.Engine.CurrentPlayer == Player.X ? ViewModel.PlayerXName : ViewModel.PlayerOName)} to move" :
                               ViewModel.InputLocked ? "Opponent's turn…" : "Your turn")
                         </span>
@@ -95,6 +113,22 @@ else
                                 <button class="reaction-button" title="Send @emoji" aria-label="Send @emoji" @onclick="() => ViewModel.SendReaction(emoji)">@emoji</button>
                             }
                         </span>
+                        @if (ViewModel.OpponentOffersRematch)
+                        {
+                            <button class="btn btn-sm btn-primary" @onclick="ViewModel.StartNewGameAsync">Accept</button>
+                            <button class="btn btn-sm btn-outline" @onclick="ViewModel.DeclineRematch">Decline</button>
+                        }
+                        else if (ViewModel.RematchPending)
+                        {
+                            <button class="btn btn-sm btn-outline" @onclick="ViewModel.DeclineRematch">Withdraw</button>
+                        }
+                        <button class="btn btn-sm btn-outline invite-button" @onclick="() => ViewModel.ShareInviteAsync(Nav.BaseUri)" aria-label="@(ViewModel.InviteCopied ? "Invite link copied" : "Share an invite link to this room")"
+                                title="@ViewModel.InviteLink(Nav.BaseUri)">🔗 @(ViewModel.InviteCopied ? "Link copied" : "Invite link")</button>
+                        @if (ViewModel.ShowInviteLink)
+                        {
+                            <input class="invite-link-box" readonly value="@ViewModel.InviteLink(Nav.BaseUri)" aria-label="Invite link: copy it and send it to your friend"
+                                   onfocus="this.select()" @ref="_inviteBox" />
+                        }
                         <button class="btn btn-sm btn-outline" @onclick="ViewModel.LeaveRoom">Leave</button>
                     }
                 </div>
@@ -283,6 +317,11 @@ else
     private StatsPanel? _statsPanel;
 
     private string? _joinCode;
+    private ElementReference _inviteBox;
+    private bool _inviteBoxFocused;
+
+    /// <summary>The room an invite link opens (<c>/?room=CODE</c>).</summary>
+    [SupplyParameterFromQuery(Name = "room")] public string? RoomFromLink { get; set; }
     private string? _dismissedResult;
 
     /// <summary>Identifies the finished game, so closing the card only hides it for that result.</summary>
@@ -322,10 +361,17 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // The link box appears when copying failed: select it, ready to copy.
+        if (ViewModel.ShowInviteLink != _inviteBoxFocused)
+        {
+            _inviteBoxFocused = ViewModel.ShowInviteLink;
+            if (_inviteBoxFocused) try { await _inviteBox.FocusAsync(); } catch (Exception) { } // best effort
+        }
         if (firstRender)
         {
             await ViewModel.LoadPlayerPrefsAsync();
             await ViewModel.InitializeAsync();
+            if (!string.IsNullOrWhiteSpace(RoomFromLink)) await ViewModel.JoinFromLinkAsync(RoomFromLink);
             StateHasChanged();
         }
     }

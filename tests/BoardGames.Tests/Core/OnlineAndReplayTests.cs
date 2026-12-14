@@ -128,6 +128,50 @@ public class OnlineAndReplayTests
     }
 
     [Fact]
+    public async Task Rematch_StartsOnlyWhenBothAsk_AndSwapsSides()
+    {
+        var rooms = CreateRooms();
+        var room = await rooms.CreateAsync("host", "Ann", GameType.TicTacToe, TicTacToe);
+        rooms.Join(room.Code, "guest", "Bo");
+        await room.MoveAsync(Player.X, -1, 4);
+
+        // One player alone can't wipe the board, even mid-game.
+        Assert.False(await room.RequestRematchAsync(Player.X, GameType.TicTacToe, TicTacToe));
+        Assert.Equal(Player.X, room.RematchOfferedBy);
+        Assert.False(await room.RequestRematchAsync(Player.X, GameType.TicTacToe, TicTacToe)); // asking twice changes nothing
+        Assert.Single(room.Engine.MoveHistory);
+
+        Assert.True(await room.RequestRematchAsync(Player.O, GameType.TicTacToe, TicTacToe));
+        Assert.Empty(room.Engine.MoveHistory);
+        Assert.Equal(Player.None, room.RematchOfferedBy);
+        Assert.Equal(Player.O, room.SeatOf("host"));  // whoever moved second now moves first
+        Assert.Equal(Player.X, room.SeatOf("guest"));
+        Assert.Equal("Bo", room.XName);
+        Assert.Equal("Ann", room.OName);
+        Assert.True(await room.MoveAsync(Player.X, -1, 0)); // the guest, now X, opens
+    }
+
+    [Fact]
+    public async Task RematchOffer_CanBeDeclined_AndNeedsBothPlayers()
+    {
+        var rooms = CreateRooms();
+        var room = await rooms.CreateAsync("host", "Ann", GameType.TicTacToe, TicTacToe);
+        Assert.False(await room.RequestRematchAsync(Player.X, GameType.TicTacToe, TicTacToe)); // alone in the room
+        Assert.Equal(Player.None, room.RematchOfferedBy);
+
+        rooms.Join(room.Code, "guest", "Bo");
+        await room.RequestRematchAsync(Player.X, GameType.TicTacToe, TicTacToe);
+        room.DeclineRematch(Player.O);
+        Assert.Equal(Player.None, room.RematchOfferedBy);
+        Assert.Equal(Player.X, room.SeatOf("host"));
+
+        await room.RequestRematchAsync(Player.O, GameType.TicTacToe, TicTacToe);
+        rooms.Leave(room, "guest");
+        Assert.Equal(Player.None, room.RematchOfferedBy); // the offer goes when its player leaves
+        room.DeclineRematch(Player.None); // spectators can't touch it
+    }
+
+    [Fact]
     public async Task Room_OnlyAcceptsMovesFromTheSeatWhoseTurnItIs()
     {
         var rooms = CreateRooms();

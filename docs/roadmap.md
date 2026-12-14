@@ -173,7 +173,8 @@ Suggested 2026-12-14, once the code review's backlog was done.
 - [ ] **Computer-vs-computer checker** — turn the scratch tally used to fix Aadu Puli and Fanorona into a tool in the repo (and a scheduled CI job) that flags games whose computers mostly draw, or where one side always wins.
 - [ ] **Clocks** — time controls for Chess-style games, and for online play.
 - [ ] **Save and share games** — export and import (PGN for Chess, SGF for Go, a general format for the rest) and a link that opens a replay.
-- [ ] **Online play that survives a restart** — rooms live only in the server's memory, so a restart or redeploy drops every game. Also invite links, quick match and rematch.
+- [x] **Invite links and rematch** — 🔗 Invite link in the room bar shares `/?room=CODE`, which opens straight into the room; a rematch needs both players to agree and swaps sides.
+- [ ] **Online play that survives a restart** — rooms live only in the server's memory, so a restart or redeploy drops every game. Also quick match.
 - [x] **Hosting** — a container image and deploying from CI, if it is to run anywhere but locally. Done: Azure Container Apps on the free Consumption grant, image on ghcr.io, deployed by CI after every green push to main ([hosting.md](hosting.md)).
 
 ## 11. More new games (suggested order)

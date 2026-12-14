@@ -244,8 +244,8 @@ public sealed partial class HomeViewModel : IDisposable
     {
         if (IsOnline)
         {
-            // Online "new game" is a rematch in the shared room (no room yet: the lobby is showing).
-            if (Room is not null && Seat != Player.None) await Room.RestartAsync(SelectedGame, BoardConfig);
+            // Online "new game" offers a rematch (or accepts one); it starts once both players agree.
+            if (Room is not null && Seat != Player.None) await Room.RequestRematchAsync(Seat, SelectedGame, BoardConfig);
             return;
         }
 

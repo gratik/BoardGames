@@ -76,3 +76,23 @@ window.tttNavigation = {
         if (next !== index) container.querySelector(`.cell[data-index="${next}"]`)?.focus();
     }
 };
+
+// Online invites: the phone's share sheet where there is one, else the clipboard.
+// Returns 'shared', 'copied' or 'failed' (the room bar shows the link to copy by hand).
+window.bgShare = {
+    invite: async function (url, title) {
+        const touch = matchMedia('(pointer: coarse)').matches;
+        if (touch && navigator.share) {
+            try { await navigator.share({ title, text: title, url }); return 'shared'; }
+            catch (e) { if (e && e.name === 'AbortError') return 'shared'; } // closed the sheet: nothing to do
+        }
+        try { await navigator.clipboard.writeText(url); return 'copied'; } catch { return 'failed'; }
+    },
+    /** Drops ?room= from the address once the room is open, so a refresh rejoins rather than re-joins. */
+    clearRoomParam: function () {
+        const u = new URL(location.href);
+        if (!u.searchParams.has('room')) return;
+        u.searchParams.delete('room');
+        history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    },
+};

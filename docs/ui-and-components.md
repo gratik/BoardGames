@@ -10,7 +10,7 @@ MainLayout.razor
 └── @Body
     └── Home.razor
         ├── GameLobby (start screen, with the daily puzzle card; replaces everything below while ViewModel.ShowLobby)
-        ├── Results card (game over: Rematch / Replay / Review / Close)
+        ├── Results card (game over: Rematch, online Offer / Accept rematch / Replay / Review / Close)
         ├── Game card
         │   ├── Camera overlay (CvC cinematic cues)
         │   ├── TutorialPanel (while ViewModel.Tutorial is set)

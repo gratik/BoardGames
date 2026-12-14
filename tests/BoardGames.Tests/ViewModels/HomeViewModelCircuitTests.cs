@@ -77,6 +77,53 @@ public class HomeViewModelCircuitTests
     }
 
     [Fact]
+    public async Task InviteLink_OpensTheRoom_AndAnExpiredOneSaysSo()
+    {
+        var rooms = NewRooms();
+        var host = NewViewModel(rooms: rooms);
+        var guest = NewViewModel(rooms: rooms);
+        await host.HandleModeChangedAsync(GameMode.Online);
+        await host.CreateRoomAsync();
+        var link = host.InviteLink("https://example.test/");
+        Assert.Equal($"https://example.test/?room={host.Room!.Code}", link);
+
+        await guest.JoinFromLinkAsync(host.Room.Code.ToLowerInvariant()); // from the lobby, in another mode
+        Assert.Equal(GameMode.Online, guest.Mode);
+        Assert.False(guest.ShowLobby);
+        Assert.Same(host.Room, guest.Room);
+        Assert.Equal(Player.O, guest.Seat);
+
+        var late = NewViewModel(rooms: rooms);
+        await late.JoinFromLinkAsync("ZZZZZ");
+        Assert.Null(late.Room);
+        Assert.Contains("expired", late.OnlineError);
+    }
+
+    [Fact]
+    public async Task Rematch_NeedsBothPlayers_ThenEachPageFollowsItsNewSeat()
+    {
+        var rooms = NewRooms();
+        var host = NewViewModel(rooms: rooms);
+        var guest = NewViewModel(rooms: rooms);
+        await host.HandleModeChangedAsync(GameMode.Online);
+        await host.CreateRoomAsync();
+        await guest.JoinFromLinkAsync(host.Room!.Code);
+        await host.HandleHumanMoveAsync(4);
+        await WaitUntil(() => guest.Engine.MoveHistory.Count == 1);
+
+        await host.StartNewGameAsync(); // offers
+        await WaitUntil(() => guest.OpponentOffersRematch);
+        Assert.True(host.RematchPending);
+        Assert.Single(host.Engine.MoveHistory);
+
+        await guest.StartNewGameAsync(); // accepts
+        await WaitUntil(() => host.Seat == Player.O && guest.Seat == Player.X && host.Engine.MoveHistory.Count == 0);
+        Assert.False(host.RematchPending);
+        Assert.False(guest.InputLocked); // the guest moves first now
+        Assert.True(host.InputLocked);
+    }
+
+    [Fact]
     public async Task PressingPlayTwice_StillStepsOneMoveAtATime()
     {
         var engine = NewEngine();

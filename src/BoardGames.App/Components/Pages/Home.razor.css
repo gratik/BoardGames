@@ -407,3 +407,14 @@
     .reaction-bubble { animation: reaction-fade 2.6s linear forwards; }
     @keyframes reaction-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 }
+
+.invite-link-box {
+    width: min(22rem, 100%);
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-primary);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.85rem;
+}
