@@ -41,7 +41,7 @@ Then an identity CI can deploy with, trusted only for this repo's `production` e
 ```bash
 app=$(az ad app create --display-name boardgames-deploy --query appId -o tsv)
 az ad sp create --id "$app"
-az ad app federated-credential create --id "$app" --parameters '{"name":"github-production","issuer":"https://token.actions.githubusercontent.com","subject":"repo:gratik/BoardGames:environment:production","audiences":["api://AzureADTokenExchange"]}'
+az ad app federated-credential create --id "$app" --parameters '{"name":"github-production","issuer":"https://token.actions.githubusercontent.com","subject":"repo:gratik@7602369/BoardGames@1307386068:environment:production","audiences":["api://AzureADTokenExchange"]}'
 az role assignment create --assignee "$app" --role Contributor --scope "$(az group show -n boardgames-rg --query id -o tsv)"
 gh variable set AZURE_CLIENT_ID --body "$app"
 gh variable set AZURE_TENANT_ID --body "$(az account show --query tenantId -o tsv)"
@@ -50,9 +50,11 @@ gh variable set AZURE_RESOURCE_GROUP --body boardgames-rg
 gh variable set AZURE_CONTAINERAPP --body boardgames
 ```
 
+GitHub's tokens name the owner and repository with their numeric IDs (`owner@id/repo@id`), so the subject must too; a failed `azure/login` prints the exact subject it presented (`AADSTS700213`).
+
 The role is Contributor on the resource group only, so CI can't touch anything else in the subscription. The deploy job is skipped until `AZURE_CLIENT_ID` is set.
 
-The first image push creates the `boardgames` package on GitHub. If it comes out private, make it public (package settings → *Change visibility*) so Azure can pull it without credentials.
+The first image push creates the `boardgames` package on GitHub. It came out public (it's linked to the public repo); if it ever doesn't, make it public (package settings → *Change visibility*) so Azure can pull it without credentials.
 
 ## Day to day
 
