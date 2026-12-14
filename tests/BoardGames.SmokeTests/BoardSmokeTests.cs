@@ -60,8 +60,7 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         var checkedGames = new List<string>();
         for (var k = 0; k < GameCatalog.All.Count; k++)
         {
-            if (await page.QuerySelectorAsync(".game-picker-menu") is null)
-                await page.ClickAsync(".game-picker-button");
+            await OpenGamePickerAsync(page);
             var item = page.Locator(".game-picker-menu [role=menuitemradio]").Nth(k);
             var name = (await item.Locator(".game-picker-item-name").TextContentAsync()
                         ?? await item.TextContentAsync() ?? $"#{k}").Trim();
@@ -102,6 +101,22 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
 
         Assert.Equal(GameCatalog.All.Count, checkedGames.Count);
         Assert.True(errors.Count == 0, "Problems found:\n" + string.Join("\n", errors));
+    }
+
+    /// <summary>
+    /// Opens the game menu. The page is drawn before it is connected to the server, and a click in that gap does
+    /// nothing, so keep clicking until the menu shows (found on CI, 2026-12-14).
+    /// </summary>
+    private static async Task OpenGamePickerAsync(IPage page)
+    {
+        var menu = page.Locator(".game-picker-menu");
+        for (var attempt = 0; attempt < 20 && !await menu.IsVisibleAsync(); attempt++)
+        {
+            await page.ClickAsync(".game-picker-button");
+            try { await menu.WaitForAsync(new() { Timeout = 1500 }); }
+            catch (TimeoutException) { }
+        }
+        await menu.WaitForAsync(new() { Timeout = 5000 });
     }
 
     private async Task<IBrowser?> LaunchInstalledBrowserAsync(IPlaywright playwright)
