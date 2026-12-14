@@ -28,6 +28,7 @@ dotnet test tests/BoardGames.Tests
 | [UI & components](ui-and-components.md) | Blazor components, ViewModel binding, rendering |
 | [3D rendering](3d-rendering.md) | Babylon.js board renderer, interop, animations, fallback |
 | [Testing](testing.md) | Test organization, patterns, and how to add tests |
+| [Hosting](hosting.md) | Azure Container Apps, the container image and deploying from CI |
 | [Conventions & gotchas](conventions-and-gotchas.md) | Critical pitfalls, legacy quirks, known limitations |
 
 ## Supported games

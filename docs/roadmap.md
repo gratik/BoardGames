@@ -174,7 +174,7 @@ Suggested 2026-12-14, once the code review's backlog was done.
 - [ ] **Clocks** — time controls for Chess-style games, and for online play.
 - [ ] **Save and share games** — export and import (PGN for Chess, SGF for Go, a general format for the rest) and a link that opens a replay.
 - [ ] **Online play that survives a restart** — rooms live only in the server's memory, so a restart or redeploy drops every game. Also invite links, quick match and rematch.
-- [ ] **Hosting** — a container image and deploying from CI, if it is to run anywhere but locally.
+- [x] **Hosting** — a container image and deploying from CI, if it is to run anywhere but locally. Done: Azure Container Apps on the free Consumption grant, image on ghcr.io, deployed by CI after every green push to main ([hosting.md](hosting.md)).
 
 ## 11. More new games (suggested order)
 

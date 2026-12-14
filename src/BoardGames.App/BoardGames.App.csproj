@@ -7,4 +7,11 @@
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
   </PropertyGroup>
 
+  <!-- Container image, built by the SDK (dotnet publish -t:PublishContainer): no Dockerfile or Docker needed.
+       CI sets the registry and tags (see docs/hosting.md). The base image, mcr.microsoft.com/dotnet/aspnet,
+       listens on port 8080 and runs as a non-root user. -->
+  <PropertyGroup>
+    <ContainerRepository>boardgames</ContainerRepository>
+  </PropertyGroup>
+
 </Project>
