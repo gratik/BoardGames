@@ -9,8 +9,11 @@ public enum PuzzleStatus { Playing, Solved, Failed }
 /// One attempt at a puzzle from a set: the player makes moves, the computer defends, and after each
 /// move <see cref="Update"/> decides whether the puzzle is solved, failed or still going.
 /// </summary>
-public sealed class PuzzleSession(IReadOnlyList<Puzzle> set, int index)
+public sealed class PuzzleSession(IReadOnlyList<Puzzle> set, int index, bool isDaily = false)
 {
+    /// <summary>True for the daily puzzle (a set of one), which counts towards the daily streak.</summary>
+    public bool IsDaily { get; } = isDaily;
+
     public IReadOnlyList<Puzzle> Set { get; } = set;
     public int Index { get; } = index;
     public Puzzle Puzzle => Set[Index];

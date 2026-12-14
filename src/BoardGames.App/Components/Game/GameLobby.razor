@@ -7,6 +7,24 @@
         <p class="lobby-subtitle">@GameCatalog.All.Count classic board games in 3D. Play a friend, take on the computer, or watch two AIs battle it out.</p>
     </header>
 
+    @if (Daily is { } daily)
+    {
+        var dailyGame = GameCatalog.Get(daily.Game);
+        <button class="lobby-daily @(DailySolved ? "is-solved" : null)" @onclick="OnDaily"
+                aria-label="@($"Daily puzzle: {dailyGame.Name}, {daily.Title}{(DailySolved ? ", solved today" : "")}{StreakText(", ")}")">
+            <span class="lobby-daily-icon" aria-hidden="true">@(DailySolved ? "✅" : "🧩")</span>
+            <span class="lobby-daily-body">
+                <span class="lobby-daily-label">Daily puzzle</span>
+                <span class="lobby-daily-title">@dailyGame.Name · @daily.Title</span>
+                <span class="lobby-daily-note">@(DailySolved ? "Solved today. A new one tomorrow." : "A new puzzle every day, the same for everyone.")</span>
+            </span>
+            @if (DailyStreak > 0)
+            {
+                <span class="lobby-daily-streak" aria-hidden="true">🔥 @DailyStreak</span>
+            }
+        </button>
+    }
+
     <div class="lobby-grid">
         @for (int i = 0; i < GameCatalog.All.Count; i++)
         {
@@ -59,4 +77,21 @@
     [Parameter] public bool InProgress { get; set; }
 
     [Parameter] public EventCallback<GameType> OnPick { get; set; }
+
+    /// <summary>Today's puzzle, shown above the games (none hides the card, e.g. while online).</summary>
+    [Parameter] public BoardGames.App.Core.Puzzles.Puzzle? Daily { get; set; }
+
+    [Parameter] public bool DailySolved { get; set; }
+
+    /// <summary>Days in a row the daily puzzle has been solved.</summary>
+    [Parameter] public int DailyStreak { get; set; }
+
+    [Parameter] public EventCallback OnDaily { get; set; }
+
+    private string StreakText(string prefix) => DailyStreak switch
+    {
+        0 => "",
+        1 => $"{prefix}1 day in a row",
+        var n => $"{prefix}{n} days in a row",
+    };
 }

@@ -30,7 +30,8 @@ BoardGames.App/
 │   ├── HomeViewModel.Announcements.cs # Screen-reader announcements
 │   ├── HomeViewModel.Online.cs  # Online rooms: join, rejoin, reactions, away countdown
 │   ├── HomeViewModel.Tutorials.cs
-│   ├── HomeViewModel.Puzzles.cs
+│   ├── HomeViewModel.Puzzles.cs # Puzzles and the daily puzzle
+│   ├── HomeViewModel.Review.cs  # Reviewing a finished game (off the circuit)
 │   ├── HomeViewModel.Progress.cs # Records and achievement toasts
 │   └── HomeViewModel.Replay.cs  # Replay stepping and playback
 ├── Core/
@@ -55,12 +56,14 @@ BoardGames.App/
 │   │   └── TutorialSession.cs   # Progress: which moves are allowed, step completion, opponent replies
 │   ├── Progress/
 │   │   ├── GameRecord.cs        # Your record in one game (streaks, fastest win, Hard wins)
-│   │   ├── PlayerProgress.cs    # Records + tutorials + puzzles + unlocked achievements
+│   │   ├── PlayerProgress.cs    # Records + tutorials + puzzles + daily puzzles + unlocked achievements
 │   │   └── AchievementCatalog.cs # The badges and the rule for each
 │   ├── Puzzles/
 │   │   ├── Puzzle.cs            # A set position (setup moves from the opening) and its goal
-│   │   ├── PuzzleCatalog.cs     # The puzzles per game, easiest first
+│   │   ├── PuzzleCatalog.cs     # The puzzles per game, easiest first, and the daily puzzle
 │   │   └── PuzzleSession.cs     # One attempt: solved / failed / playing, hint and solution
+│   ├── Review/
+│   │   └── GameReviewer.cs      # Missed wins and blunders in a finished game, by exact search
 │   └── Services/
 │       ├── GameEngine.cs        # Turn engine
 │       ├── AiPlayer.cs          # AI router
@@ -97,11 +100,11 @@ BoardGames.App/
 │   │   ├── GameCell.razor       # Per-cell DOM rendering (fallback / a11y)
 │   │   ├── Rendering/BoardSceneState.cs  # Snapshot sent to the 3D renderer
 │   │   ├── GameStatus.razor     # Player plates, turn/result, move count, captures
-│   │   ├── GameLobby.razor      # Start screen: a card per game (board stills via js/board3d/lobbyPreviews.js)
+│   │   ├── GameLobby.razor      # Start screen: the daily puzzle, then a card per game (board stills via js/board3d/lobbyPreviews.js)
 │   │   ├── TutorialPanel.razor  # Coach card above the board during a tutorial
 │   │   ├── PuzzlePanel.razor    # Puzzle card: goal, puzzle picker, hint/solution, verdict
 │   │   ├── GameControls.razor
-│   │   └── MoveHistory.razor
+│   │   └── MoveHistory.razor    # Moves, replay controls, and the review's marks and notes
 │   ├── Stats/
 │   │   ├── StatsPanel.razor
 │   │   └── ProgressPanel.razor  # This game's record + achievements list

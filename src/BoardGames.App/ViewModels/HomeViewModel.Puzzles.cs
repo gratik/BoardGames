@@ -6,6 +6,7 @@ using BoardGames.App.Core.Services.Interfaces;
 using BoardGames.App.Core.Tutorials;
 using BoardGames.App.Core.Puzzles;
 using BoardGames.App.Core.Progress;
+using BoardGames.App.Infrastructure;
 using System.Text.Json;
 
 namespace BoardGames.App.ViewModels;
@@ -39,9 +40,38 @@ public sealed partial class HomeViewModel
     }
 
     /// <summary>Sets up puzzle <paramref name="index"/> of the selected game's set.</summary>
-    public async Task StartPuzzleAsync(int index)
+    public Task StartPuzzleAsync(int index) => StartPuzzleAsync(PuzzleCatalog.For(SelectedGame), index, isDaily: false);
+
+    // ── Daily puzzle ─────────────────────────
+
+    /// <summary>The player's date, from the browser (the server's clock may be in another time zone).</summary>
+    public DateOnly Today { get; private set; } = DateOnly.FromDateTime(DateTime.Now);
+
+    /// <summary>Today's puzzle: the same for everyone on the same date.</summary>
+    public Puzzle DailyPuzzle => PuzzleCatalog.Daily(Today);
+
+    public bool DailySolvedToday => Progress.DailiesSolved.Contains(Today);
+
+    /// <summary>Days in a row the daily puzzle has been solved (today not solved yet doesn't break it).</summary>
+    public int DailyStreak => Progress.DailyStreak(Today);
+
+    private async Task LoadTodayAsync()
     {
-        var set = PuzzleCatalog.For(SelectedGame);
+        var read = await _js.TryInvokeAsync<string>("tttStorage.today");
+        if (read.Value is { } text && DateOnly.TryParseExact(text, "yyyy-MM-dd", out var day)) Today = day;
+    }
+
+    /// <summary>Switches to today's puzzle's game and sets it up, as a set of one.</summary>
+    public async Task StartDailyPuzzleAsync()
+    {
+        if (IsOnline) return;
+        var daily = DailyPuzzle;
+        if (SelectedGame != daily.Game) await HandleGameTypeChangedAsync(daily.Game);
+        await StartPuzzleAsync([daily], 0, isDaily: true);
+    }
+
+    private async Task StartPuzzleAsync(IReadOnlyList<Puzzle> set, int index, bool isDaily)
+    {
         if (IsOnline || index < 0 || index >= set.Count) return;
         await LoadSolvedPuzzlesAsync();
         EndTutorial();
@@ -66,14 +96,14 @@ public sealed partial class HomeViewModel
         BlockCells = null;
         DrawCells = null;
 
-        Puzzle = new PuzzleSession(set, index);
+        Puzzle = new PuzzleSession(set, index, isDaily);
         await _engine.RestoreGame(puzzle.Game, Mode, Difficulty, BoardConfig, puzzle.SetupHistory);
         NotifyStateChanged();
     }
 
-    public Task RetryPuzzleAsync() => Puzzle is { } p ? StartPuzzleAsync(p.Index) : Task.CompletedTask;
+    public Task RetryPuzzleAsync() => Puzzle is { } p ? StartPuzzleAsync(p.Set, p.Index, p.IsDaily) : Task.CompletedTask;
 
-    public Task NextPuzzleAsync() => Puzzle is { HasNext: true } p ? StartPuzzleAsync(p.Index + 1) : Task.CompletedTask;
+    public Task NextPuzzleAsync() => Puzzle is { HasNext: true } p ? StartPuzzleAsync(p.Set, p.Index + 1, p.IsDaily) : Task.CompletedTask;
 
     public void ShowPuzzleHint()
     {
@@ -115,9 +145,16 @@ public sealed partial class HomeViewModel
         _solvedPuzzles = [.. Progress.PuzzlesSolved];
     }
 
-    private async Task MarkPuzzleSolvedAsync(Puzzle puzzle)
+    private async Task MarkPuzzleSolvedAsync(PuzzleSession session)
     {
+        var puzzle = session.Puzzle;
         _solvedPuzzles ??= [];
+        if (session.IsDaily && !DailySolvedToday)
+        {
+            _solvedPuzzles.Add(puzzle.Id);
+            if (_progress is not null) await AnnounceAsync(await _progress.SolveDailyAsync(Today, puzzle.Id)); // refreshes the streak
+            return;
+        }
         if (!_solvedPuzzles.Add(puzzle.Id)) return;
         if (_progress is not null) await AnnounceAsync(await _progress.SolvePuzzleAsync(puzzle.Id));
     }

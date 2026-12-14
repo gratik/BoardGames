@@ -33,6 +33,20 @@ public class LocalStorageProgressServiceTests
     }
 
     [Fact]
+    public async Task SolveDaily_SavesTheDayAndThePuzzle()
+    {
+        var (service, store) = Create();
+        var day = new DateOnly(2026, 12, 14);
+        await service.SolveDailyAsync(day, "chess-scholar");
+
+        var (reloaded, _) = Create(store);
+        var progress = await reloaded.GetAsync();
+        Assert.Contains(day, progress.DailiesSolved);
+        Assert.Contains("chess-scholar", progress.PuzzlesSolved);
+        Assert.Equal(1, progress.DailyStreak(day));
+    }
+
+    [Fact]
     public async Task OldSolvedPuzzles_AreFoldedIn()
     {
         var (service, _) = Create(new() { ["bg_puzzles_solved"] = "[\"chess-scholar\"]" });

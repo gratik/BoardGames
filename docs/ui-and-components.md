@@ -9,8 +9,8 @@ MainLayout.razor
 ├── Header (logo, GamePicker, mode, difficulty, board size, new game, undo)
 └── @Body
     └── Home.razor
-        ├── GameLobby (start screen; replaces everything below while ViewModel.ShowLobby)
-        ├── Results card (game over: Rematch / Replay / Close)
+        ├── GameLobby (start screen, with the daily puzzle card; replaces everything below while ViewModel.ShowLobby)
+        ├── Results card (game over: Rematch / Replay / Review / Close)
         ├── Game card
         │   ├── Camera overlay (CvC cinematic cues)
         │   ├── TutorialPanel (while ViewModel.Tutorial is set)
@@ -22,7 +22,7 @@ MainLayout.razor
         │   └── GameControls
         └── Stats column
             ├── StatsPanel
-            └── MoveHistory
+            └── MoveHistory (replay controls; review summary, marks and notes)
 ```
 
 Both `MainLayout` and `Home` inject the scoped `HomeViewModel`.
@@ -47,6 +47,8 @@ Both `MainLayout` and `Home` inject the scoped `HomeViewModel`.
 | `CameraOverlayClass`, `CameraCueMessage` | CvC camera overlay |
 | `Tutorial`, `TutorialBusy`, `TutorialSpotlight`, `HasTutorial` | TutorialPanel, GameBoard spotlight, Learn button |
 | `Puzzle`, `PuzzleSpotlight`, `HasPuzzles`, `SolvedPuzzles` | PuzzlePanel, GameBoard spotlight, Puzzles button |
+| `Today`, `DailyPuzzle`, `DailySolvedToday`, `DailyStreak` | The start screen's daily puzzle card |
+| `CanReview`, `ReviewRunning`, `Review`, `ReviewMarks`, `ReviewSummary` | Review buttons, MoveHistory marks and notes |
 
 ### Key methods (callbacks)
 
@@ -64,6 +66,8 @@ Both `MainLayout` and `Home` inject the scoped `HomeViewModel`.
 | `ToggleHelp()` | Help button |
 | `StartTutorialAsync()` / `TutorialNextAsync()` / `ExitTutorialAsync()` | Learn to play, tutorial Next/Finish, Exit |
 | `StartPuzzlesAsync()` / `StartPuzzleAsync(i)` / `RetryPuzzleAsync()` / `NextPuzzleAsync()` / `ShowPuzzleHint()` / `ShowPuzzleSolution()` / `ExitPuzzleAsync()` | Puzzles button and PuzzlePanel |
+| `StartDailyPuzzleAsync()` | The daily puzzle card |
+| `StartReviewAsync()` | Review on the results card, or "Review the game" in the move list |
 
 ## Component reference
 
@@ -150,6 +154,7 @@ Under "Your record": the selected game's record from `ViewModel.Progress` (playe
 - **What counts:** only games that are yours to win, against the computer or online (`PersistResultAsync`); tutorials and puzzles don't count. A draw doesn't break a streak. "Hard wins" count only against the computer on Hard.
 - **Storage:** `IProgressService` (`LocalStorageProgressService`, one JSON blob under `bg_progress_v1`) holds the records, finished tutorials (**Finish** on a tutorial's last step), solved puzzles and the date each achievement was unlocked. Puzzles solved before it existed (`bg_puzzles_solved`) are folded in on first load.
 - **Achievements:** each `RecordGameAsync`, `CompleteTutorialAsync` or `SolvePuzzleAsync` call returns the achievements it newly earned (`AchievementCatalog.NewlyEarned`). `HomeViewModel.AnnounceAsync` queues them, and Home shows each in turn as an "Achievement unlocked" toast in the bottom-right corner for 4.5 s (click to dismiss).
+- **Daily puzzle:** `PuzzleCatalog.Daily(date)` picks one puzzle a day from a fixed shuffle of every puzzle (by an FNV hash of the ids, so it is the same on every server), cycling through them all. The date is the player's own, from the browser (`tttStorage.today`), falling back to the server's. Solving it as the daily (a `PuzzleSession` with `IsDaily`) calls `SolveDailyAsync`, which stores the day; `PlayerProgress.DailyStreak(today)` counts the days in a row (today not solved yet doesn't break it), and seven in a row earns *Seven days running*.
 - **Adding an achievement:** add an `Achievement` to `AchievementCatalog.All` with a rule over `PlayerProgress`. It applies on the player's next recorded game, tutorial or puzzle.
 
 ## Interaction models
@@ -299,3 +304,8 @@ Services.AddSingleton(engineMock.Object);
 Services.AddScoped<HomeViewModel>();
 var cut = Render<Home>();
 ```
+
+## Puzzles and game review
+
+- **Adding puzzles:** a puzzle is a setup (moves from the opening), the side to play, a move limit and the key move; `PuzzleTests` replays every setup and checks the key wins in time against the Hard computer. Most puzzles were found by a scratch search that plays the computer against itself and keeps positions with exactly one move that forces a win in 1 or 2 (no faster win). Their setups are whole games, pasted in the engine's encoding with `Encoded(...)`. Write each explanation from the position and the solution line, and check it: a search can't tell a pawn from a knight. `GameReviewerTests` also checks that at each of these puzzles every other move is reported as a missed win.
+- **Game review** (`Core/Review/GameReviewer.cs`): after a game, an exact search over each reviewed move (your moves against the computer or online, both sides otherwise) reports only what it can be sure of: a **missed win** (a forced win in 1 or 2 of your moves was there, and the move played keeps none) and a **blunder** (the move let the other side win at once when another move would have stopped it), each with the better move. A search that can't settle within `NodeBudget` positions says nothing. It runs off the circuit on its own copy of the rules (`HomeViewModel.Review.cs`) and is dropped when the game moves on. Games with dice, cards or hidden pieces, more than two players, wins decided by a count at the end, or moves through `IGameActions` (passes, drops, stopping a chain) aren't reviewed (`GameReviewer.Supports`): with moves the search can't see, a "forced" win could be wrong.

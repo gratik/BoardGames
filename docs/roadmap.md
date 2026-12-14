@@ -4,9 +4,10 @@ Priority order, highest first. Tick items off as they land. Bugs and niggles fou
 
 ## 1. Correctness
 
+- [x] **A finished game was counted again after a reload, and puzzles came back as your game** — found while checking the daily puzzle in the browser (2026-12-14): after solving a puzzle and reloading, the puzzle position came back as an ordinary game and was recorded as a win ("First victory" unlocked). Two causes: puzzles and tutorials were saved as the game to come back to, and restoring any finished game recorded its result again (`_resultPersisted` started false). Fixed: practice positions aren't saved, and a game restored already over isn't counted again. Tests: `HomeViewModelRestoreTests`. *Found and fixed 2026-12-14.*
 - [x] **`HelpDialog_OpensOnTheGameBeingPlayed_EachTime` failed on the first CI run** — found by the new Linux CI. Picking a game starts it after a 350 ms clearing animation. In bUnit that delayed part runs on a background thread and re-renders the dialog, so on the slower CI machine the close-button click landed on a just-replaced button and did nothing. It reproduced locally by pausing 340–345 ms before the click. Fixed by skipping the wait when *Reduce motion* is on (the animation doesn't play then anyway) and running the layout tests with reduced motion. *Found and fixed 2026-12-14.*
 - [x] **Shogi's promotions and pieces in hand never showed in 3D** — found while adding Bao, whose seeds didn't show either: the scene state sends the cells' counts to the 3D view only for games on a list, and Shogi (promoted pieces, the number held in hand) and Bao weren't on it. Shogi's browser check had only played a quiet opening move, so it missed this. The list is now one `SendsCounts` helper, with a test that Bao, Mancala and Shogi send their counts.
-- [ ] **A first selection once drew no markers and ignored the move (not reproduced)** — found while checking Lines of Action in the browser, on the first page load after restarting the server: clicking a piece selected it (the status said so, and the accessible grid listed its 3 moves), but the 3D board drew no ring or dots and clicks on the destinations did nothing. Picking another piece fixed it, and New Game or switching games and back didn't bring it back. If it turns up again, check whether the renderer's first `apply` after load skips `updateMarkers`, or whether a fly-in tween was still holding the board.
+- [x] **A first selection once drew no markers and ignored the move (not reproduced)** — found while checking Lines of Action in the browser, on the first page load after restarting the server: clicking a piece selected it (the status said so, and the accessible grid listed its 3 moves), but the 3D board drew no ring or dots and clicks on the destinations did nothing. Picking another piece fixed it, and New Game or switching games and back didn't bring it back. If it turns up again, check whether the renderer's first `apply` after load skips `updateMarkers`, or whether a fly-in tween was still holding the board. **Likely cause fixed 2026-12-14 (still not reproduced):** `GameBoard.PushSceneAsync` recorded each scene as sent *before* sending it, so if one `update` call failed (slow first load after a restart is the likeliest time), the 3D board stayed a move behind, with no markers and only the old clickable cells, until the next change, exactly as seen. It now forgets a scene that didn't arrive, so the next render sends it again. Reopen if it turns up again.
 - [x] **`CameraOverlayManagerTests.ShowVictory_SetsAndClearsState` failed now and then** — found in the full test run while adding Lines of Action (it passed on every rerun). It waited a fixed 250 ms for a 50 ms timer, which ran late while the computer-player tests kept the thread pool busy. The overlay tests now wait for the state to clear, for up to 5 s.
 - [x] **Chess rules** — the rules were right; the 4 failing tests used impossible positions and were rewritten. Fixed a real AI bug: Minimax couldn't tell checkmate from stalemate, so a winning computer could stalemate you.
 - [x] **Chess: castling and en passant** — "has moved" and "just double-stepped" are kept in `Board.GetCount`, so no history is needed in the rules.
@@ -160,3 +161,29 @@ From the list of ancient, race, mancala, hunting and abstract games. Already her
 | 23 | ~~**Patolli**~~ ✅ done | Aztec race on a cross-shaped track with five beans as dice. Played as a race only, without the gambling stakes; reconstructed rules. Last because rules sources disagree. |
 
 **Not planned:** **Mehen** and **Liubo** — their rules are lost; only boards and pieces survive, so any game would be invented rather than traditional.
+
+## 10. Improvements (in order)
+
+Suggested 2026-12-14, once the code review's backlog was done.
+
+- [x] **More puzzles** — there are tutorials for all 39 games but only 6 puzzles, in 4 games. *Done 2026-12-14: 17 puzzles in 9 games. New: Chess ×3 (a smothered mate in 1, two mates in 2), Connect Four, Draughts ×2, Breakthrough ×2, Hex, Hnefatafl and Xiangqi. All but the smothered mate were found by a scratch search over computer-vs-computer games for positions with exactly one forced win. Not done: Go and Reversi (their winner is decided by a count at the end, and puzzles are "win within n moves"), Shogi (the search found none), Nine Men's Morris, Lines of Action, Alquerque, Kōnane and Fox and Geese (found, but the solutions were too tangled to explain well, or involve multi-step turns). A "capture" or "make a living group" goal would open up Go.*
+- [x] **Daily puzzle** — one puzzle a day, the same for everyone, picked from the catalogue by date, with a streak, so there's a reason to come back. *Done: a card at the top of the start screen, the player's own date, a streak, and a* Seven days running *achievement.*
+- [x] **Game review** — after a game, mark the moves that decided it and show them in the replay, with the better move. *Done, differently: not the computer players' scoring (most games use their own computer player, and scores mean different things in each), but an exact search that reports only what it is sure of: missed forced wins (in 1 or 2) and blunders that let the other side win at once. Review on the results card or in the move list; marked moves (?? and ?!) explain themselves when replayed. Two-player games without dice, cards, hidden pieces or `IGameActions` moves only. Mistakes short of a lost or missed win (a piece dropped, a worse position) would need a per-game evaluation scale: a possible next step.*
+- [ ] **Computer-vs-computer checker** — turn the scratch tally used to fix Aadu Puli and Fanorona into a tool in the repo (and a scheduled CI job) that flags games whose computers mostly draw, or where one side always wins.
+- [ ] **Clocks** — time controls for Chess-style games, and for online play.
+- [ ] **Save and share games** — export and import (PGN for Chess, SGF for Go, a general format for the rest) and a link that opens a replay.
+- [ ] **Online play that survives a restart** — rooms live only in the server's memory, so a restart or redeploy drops every game. Also invite links, quick match and rematch.
+- [ ] **Hosting** — a container image and deploying from CI, if it is to run anywhere but locally.
+
+## 11. More new games (suggested order)
+
+Traditional or free-to-use games that play unlike the 39 already here.
+
+| # | Game | Why this order |
+|---|------|----------------|
+| 1 | **Surakarta** | Indonesian: pieces capture by travelling round the loops at the board's corners. Nothing here moves like that, and the loops would look good in 3D. |
+| 2 | **Game of the Amazons** | Move a queen, then fire an arrow that blocks a square for good; the last player able to move wins. Simple rules, deep play, and the minimax computer suits it. |
+| 3 | **Mū Tōrere** | Māori game on an 8-point star and its centre: tiny and quick. |
+| 4 | **Hasami Shogi** | Custodian captures on the Shogi board, which it reuses. |
+| 5 | **Yoté** | West African: pieces from hand, and each capture takes a second piece of your choice. |
+| 6 | **Dominoes** | The first tile game, for 2 to 4 players: needs a hand of tiles each and a line that grows across the table. Biggest lift, so it comes last. |

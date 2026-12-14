@@ -125,7 +125,7 @@ In tests, `FakeBrowser` (in `tests/BoardGames.Tests/Infrastructure`) is an in-me
 | `bg_music`, `bg_music_volume`, `bg_sfx_volume` | Music on/off and volume, sound-effect volume | `music.js`, `sound.js` |
 | `ttt_player_prefs` | Player names and colors. Only PvP names are saved; computer names in PvC/CvC, and renames made there, never replace them | `HomeViewModel.SavePlayerPrefsAsync` |
 | `ttt_stats_{mode}` | Win/loss/draw counts per mode | `LocalStorageStatsService` |
-| `bg_progress_v1` | Per-game records, finished tutorials, solved puzzles, unlocked achievements | `LocalStorageProgressService` |
+| `bg_progress_v1` | Per-game records, finished tutorials, solved puzzles, days the daily puzzle was solved, unlocked achievements | `LocalStorageProgressService` |
 | `bg_client_id`, `bg_online_room` (sessionStorage) | This tab's online identity and current room, for rejoining after a refresh | `HomeViewModel` |
 | `ttt_muted` | Sound mute flag | `HomeViewModel.ToggleMuteAsync` |
 | `bg_ambient` | Background sound switch (`off` when turned off) | `ambience.js` via `HomeViewModel.ToggleAmbientAsync` |

@@ -66,25 +66,35 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             var name = (await item.Locator(".game-picker-item-name").TextContentAsync()
                         ?? await item.TextContentAsync() ?? $"#{k}").Trim();
             var before = errors.Count;
-            await item.ClickAsync();
-
-            // The board card with its canvas, then a moment for the scene to build and animate in.
-            var canvas = page.Locator(".game-card canvas");
-            await canvas.WaitForAsync(new() { State = WaitForSelectorState.Attached, Timeout = 15000 });
-            await page.WaitForTimeoutAsync(1500);
-            // If the renderer fails to start, the board falls back to the flat grid and hides the canvas.
-            if (!await canvas.IsVisibleAsync())
-                errors.Add($"{name}: the 3D board did not start (fell back to the flat grid)");
-
-            // Hover a cell and click it, so markers, picking and (where legal) a move are exercised too.
-            var box = await page.Locator(".game-card canvas").BoundingBoxAsync();
-            if (box is not null)
+            try
             {
-                await page.Mouse.MoveAsync(box.X + box.Width / 2, box.Y + box.Height / 2);
-                await page.WaitForTimeoutAsync(300);
+                await item.ClickAsync();
+
+                // The board card with its canvas, then a moment for the scene to build and animate in.
+                // Switching games replaces the canvas, so wait for it again rather than holding on to the old one.
+                var canvas = page.Locator(".game-card canvas");
+                await canvas.WaitForAsync(new() { State = WaitForSelectorState.Attached, Timeout = 15000 });
+                await page.WaitForTimeoutAsync(1500);
+                await canvas.WaitForAsync(new() { State = WaitForSelectorState.Attached, Timeout = 15000 });
+                // If the renderer fails to start, the board falls back to the flat grid and hides the canvas.
+                if (!await canvas.IsVisibleAsync())
+                    errors.Add($"{name}: the 3D board did not start (fell back to the flat grid)");
+
+                // Hover a cell and click it, so markers, picking and (where legal) a move are exercised too.
+                var box = await canvas.BoundingBoxAsync(new() { Timeout = 15000 });
+                if (box is not null)
+                {
+                    await page.Mouse.MoveAsync(box.X + box.Width / 2, box.Y + box.Height / 2);
+                    await page.WaitForTimeoutAsync(300);
+                }
+                await page.Locator("[role=grid] .cell").First.ClickAsync(new() { Force = true });
+                await page.WaitForTimeoutAsync(700);
             }
-            await page.Locator("[role=grid] .cell").First.ClickAsync(new() { Force = true });
-            await page.WaitForTimeoutAsync(700);
+            catch (TimeoutException ex)
+            {
+                // Name the game instead of stopping at the first slow one with only a stack trace.
+                errors.Add($"{name}: timed out ({ex.Message.Split('\n')[0]})");
+            }
 
             output.WriteLine($"{name}: {(errors.Count == before ? "ok" : "errors")}");
             checkedGames.Add(name);

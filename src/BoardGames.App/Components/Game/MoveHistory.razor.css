@@ -142,3 +142,46 @@
 .history-item.history-future {
     opacity: 0.4;
 }
+
+/* Game review: a summary, a mark on each flagged move, and the note for the move being replayed. */
+.review-summary,
+.review-start {
+    margin: 0 0 0.6rem;
+}
+
+.review-summary {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.review-mark {
+    margin-left: auto;
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: #fff;
+}
+
+.review-mark.review-blunder,
+.review-note.review-blunder {
+    --review-colour: var(--danger, #d32f2f);
+}
+
+.review-mark.review-missed,
+.review-note.review-missed {
+    --review-colour: var(--warning, #c77700);
+}
+
+.review-mark {
+    background: var(--review-colour);
+}
+
+.review-note {
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 0.7rem;
+    border-left: 4px solid var(--review-colour);
+    border-radius: var(--radius-sm, 6px);
+    background: var(--surface-alt);
+    font-size: 0.85rem;
+}

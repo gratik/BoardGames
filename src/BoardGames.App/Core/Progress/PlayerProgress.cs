@@ -17,4 +17,36 @@ public sealed record PlayerProgress(
     public int TotalPlayed => Records.Values.Sum(r => r.Played);
     public int TotalWins => Records.Values.Sum(r => r.Wins);
     public int GamesTried => Records.Values.Count(r => r.Played > 0);
+
+    /// <summary>The days the daily puzzle was solved, by the player's own calendar.</summary>
+    public IReadOnlySet<DateOnly> DailiesSolved { get; init; } = new HashSet<DateOnly>();
+
+    /// <summary>
+    /// Days in a row the daily puzzle has been solved, up to <paramref name="today"/>. Today not solved
+    /// yet doesn't break it: the streak still counts from yesterday until the day is over.
+    /// </summary>
+    public int DailyStreak(DateOnly today)
+    {
+        var day = DailiesSolved.Contains(today) ? today : today.AddDays(-1);
+        int streak = 0;
+        while (DailiesSolved.Contains(day)) { streak++; day = day.AddDays(-1); }
+        return streak;
+    }
+
+    /// <summary>The longest run of days in a row the daily puzzle was solved.</summary>
+    public int BestDailyStreak
+    {
+        get
+        {
+            int best = 0;
+            foreach (var day in DailiesSolved)
+            {
+                if (DailiesSolved.Contains(day.AddDays(-1))) continue; // not the start of a run
+                int run = 1;
+                while (DailiesSolved.Contains(day.AddDays(run))) run++;
+                best = Math.Max(best, run);
+            }
+            return best;
+        }
+    }
 }

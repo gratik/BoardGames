@@ -8,7 +8,9 @@
 
 @if (ViewModel.ShowLobby)
 {
-    <GameLobby Current="ViewModel.SelectedGame" InProgress="@(ViewModel.Engine.MoveHistory?.Count > 0)" OnPick="ViewModel.PlayFromLobbyAsync" />
+    <GameLobby Current="ViewModel.SelectedGame" InProgress="@(ViewModel.Engine.MoveHistory?.Count > 0)" OnPick="ViewModel.PlayFromLobbyAsync"
+               Daily="@(ViewModel.IsOnline ? null : ViewModel.DailyPuzzle)" DailySolved="ViewModel.DailySolvedToday" DailyStreak="ViewModel.DailyStreak"
+               OnDaily="ViewModel.StartDailyPuzzleAsync" />
 }
 else
 {
@@ -42,6 +44,10 @@ else
             @if (moves > 0)
             {
                 <button class="btn btn-outline result-replay" @onclick="ReplayGame">▶ Replay</button>
+            }
+            @if (ViewModel.CanReview)
+            {
+                <button class="btn btn-outline result-review" @onclick="ReviewGameAsync">🔍 Review</button>
             }
         </div>
     </div>
@@ -242,7 +248,12 @@ else
                      PlayerOColor="@ViewModel.PlayerOColor"
                      Players="ViewModel.PlayersInPlay"
                      Is3D="ViewModel.Is3D"
-                     BoardSize="ViewModel.BoardSize" />
+                     BoardSize="ViewModel.BoardSize"
+                     ReviewMarks="ViewModel.ReviewMarks"
+                     ReviewSummary="@ViewModel.ReviewSummary"
+                     CanReview="ViewModel.CanReview"
+                     ReviewRunning="ViewModel.ReviewRunning"
+                     OnReview="ReviewGameAsync" />
     </div>
 </div>
 }
@@ -289,6 +300,14 @@ else
     {
         DismissResult();
         ViewModel.ToggleReplayPlayback();
+    }
+
+    /// <summary>Reviews the game, then shows the first move it flags.</summary>
+    private async Task ReviewGameAsync()
+    {
+        DismissResult();
+        await ViewModel.StartReviewAsync();
+        if (ViewModel.Review is { Count: > 0 } found) ViewModel.ReplayGoTo(found[0].MoveIndex + 1);
     }
 
     protected override void OnInitialized()

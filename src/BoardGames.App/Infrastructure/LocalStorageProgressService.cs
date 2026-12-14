@@ -20,6 +20,7 @@ public sealed class LocalStorageProgressService(IBrowserStorage storage) : IProg
         public HashSet<GameType> Tutorials { get; set; } = [];
         public HashSet<string> Puzzles { get; set; } = [];
         public Dictionary<string, DateTime> Unlocked { get; set; } = [];
+        public HashSet<DateOnly> Dailies { get; set; } = [];
     }
 
     private Stored? _data;
@@ -32,6 +33,12 @@ public sealed class LocalStorageProgressService(IBrowserStorage storage) : IProg
     public Task<IReadOnlyList<Achievement>> CompleteTutorialAsync(GameType game) => UpdateAsync(d => d.Tutorials.Add(game));
 
     public Task<IReadOnlyList<Achievement>> SolvePuzzleAsync(string puzzleId) => UpdateAsync(d => d.Puzzles.Add(puzzleId));
+
+    public Task<IReadOnlyList<Achievement>> SolveDailyAsync(DateOnly day, string puzzleId) => UpdateAsync(d =>
+    {
+        d.Puzzles.Add(puzzleId);
+        d.Dailies.Add(day);
+    });
 
     public async Task ResetRecordsAsync()
     {
@@ -52,7 +59,7 @@ public sealed class LocalStorageProgressService(IBrowserStorage storage) : IProg
 
     private static PlayerProgress Snapshot(Stored d) =>
         new(new Dictionary<GameType, GameRecord>(d.Records), new HashSet<GameType>(d.Tutorials), new HashSet<string>(d.Puzzles),
-            new Dictionary<string, DateTime>(d.Unlocked));
+            new Dictionary<string, DateTime>(d.Unlocked)) { DailiesSolved = new HashSet<DateOnly>(d.Dailies) };
 
     private async Task<Stored> LoadAsync()
     {

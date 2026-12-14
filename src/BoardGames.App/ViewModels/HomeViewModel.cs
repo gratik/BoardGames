@@ -108,6 +108,7 @@ public sealed partial class HomeViewModel : IDisposable
         await RefreshProgressAsync();
         await LoadClientIdAsync();
         await LoadGraphicsAsync();
+        await LoadTodayAsync();
         AssignAiNamesIfNeeded();
         await LoadGameStateAsync();
         
@@ -153,7 +154,7 @@ public sealed partial class HomeViewModel : IDisposable
             ComputeSpecialHighlights();
             AnnounceLastMove();
             if (Puzzle is { Status: PuzzleStatus.Playing } puzzle && puzzle.Update(_engine) == PuzzleStatus.Solved)
-                await MarkPuzzleSolvedAsync(puzzle.Puzzle);
+                await MarkPuzzleSolvedAsync(puzzle);
             await SaveGameStateAsync();
 
             if (ShowAiVisualization && _engine.Result == GameResult.InProgress)
@@ -250,6 +251,7 @@ public sealed partial class HomeViewModel : IDisposable
 
         if (!_startingTutorial) EndTutorial();
         EndPuzzle();
+        CancelReview();
         if (!Graphics.ReduceMotion) // with reduced motion the clearing animation doesn't play: don't wait for it
         {
             ShowResetAnim = true;
@@ -353,6 +355,7 @@ public sealed partial class HomeViewModel : IDisposable
     {
         EndTutorial();
         EndPuzzle();
+        CancelReview();
         ShowLobby = false;
         var game = GameCatalog.Get(type);
         SelectedGame = type;

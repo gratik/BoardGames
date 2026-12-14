@@ -29,6 +29,28 @@ public class ProgressTests
     }
 
     [Fact]
+    public void DailyStreak_CountsDaysInARow_AndWaitsForToday()
+    {
+        var today = new DateOnly(2026, 12, 14);
+        var progress = PlayerProgress.Empty with { DailiesSolved = new HashSet<DateOnly> { today.AddDays(-1), today.AddDays(-2), today.AddDays(-4) } };
+        Assert.Equal(2, progress.DailyStreak(today));               // not solved today yet: still counting from yesterday
+        Assert.Equal(0, progress.DailyStreak(today.AddDays(1)));    // a whole day missed
+        var solvedToday = progress with { DailiesSolved = new HashSet<DateOnly>(progress.DailiesSolved) { today } };
+        Assert.Equal(3, solvedToday.DailyStreak(today));
+        Assert.Equal(3, solvedToday.BestDailyStreak);
+    }
+
+    [Fact]
+    public void SevenDaysRunning_NeedsSevenDailiesInARow()
+    {
+        var day = new DateOnly(2026, 12, 1);
+        var six = PlayerProgress.Empty with { DailiesSolved = Enumerable.Range(0, 6).Select(day.AddDays).ToHashSet() };
+        var seven = PlayerProgress.Empty with { DailiesSolved = Enumerable.Range(0, 7).Select(day.AddDays).ToHashSet() };
+        Assert.DoesNotContain(AchievementCatalog.NewlyEarned(six), a => a.Id == "daily-week");
+        Assert.Contains(AchievementCatalog.NewlyEarned(seven), a => a.Id == "daily-week");
+    }
+
+    [Fact]
     public void NothingEarned_ForANewPlayer() => Assert.Empty(AchievementCatalog.NewlyEarned(PlayerProgress.Empty));
 
     [Fact]

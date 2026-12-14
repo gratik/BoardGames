@@ -23,6 +23,7 @@ public static class AchievementCatalog
         new("student", "🎓", "Student", "Finish a tutorial.", p => p.TutorialsDone.Count >= 1),
         new("scholar", "📚", "Scholar", "Finish five tutorials.", p => p.TutorialsDone.Count >= 5),
         new("puzzler", "🧩", "Puzzler", "Solve a puzzle.", p => p.PuzzlesSolved.Count >= 1),
+        new("daily-week", "📅", "Seven days running", "Solve the daily puzzle seven days in a row.", p => p.BestDailyStreak >= 7),
         new("puzzle-master", "🏆", "Puzzle master", "Solve every puzzle.",
             p => PuzzleCatalog.Everything.All(z => p.PuzzlesSolved.Contains(z.Id))),
     ];

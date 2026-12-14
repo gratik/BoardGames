@@ -36,6 +36,7 @@ public sealed partial class HomeViewModel
     private async Task SaveGameStateAsync()
     {
         if (IsOnline) return; // online games live in the room, not in this browser
+        if (Tutorial is not null || Puzzle is not null) return; // practice positions aren't your game: keep the last real one
         var state = new GameState(
             SelectedGame,
             Mode,
@@ -80,7 +81,10 @@ public sealed partial class HomeViewModel
             AssignAiNamesIfNeeded();
 
             var config = new BoardConfiguration(state.Size, state.WinLength, state.Depth) { Players = PlayerCount, Variant = Variant };
+            // A game that was already over was counted when it ended: restoring it mustn't count it again.
+            _resultPersisted = true;
             await _engine.RestoreGame(SelectedGame, Mode, Difficulty, config, state.History);
+            _resultPersisted = _engine.Result != GameResult.InProgress;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

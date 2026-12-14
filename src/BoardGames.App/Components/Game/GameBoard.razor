@@ -235,7 +235,10 @@
         var json = BuildSceneJson();
         if (json == _lastSceneJson) return;
         _lastSceneJson = json;
-        await _renderer.TryInvokeVoidAsync("update", json); // best-effort: the DOM grid still works without it
+        // Best-effort: the DOM grid still works without it. If the update didn't arrive, forget it was
+        // sent, so the next render sends it again instead of leaving the 3D board a move behind (no
+        // markers, and clicks on the new destinations ignored until something else changed).
+        if (!await _renderer.TryInvokeVoidAsync("update", json) && _lastSceneJson == json) _lastSceneJson = null;
     }
 
     private void SetStatus(RendererStatus status)

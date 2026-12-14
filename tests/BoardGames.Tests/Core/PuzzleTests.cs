@@ -65,6 +65,17 @@ public class PuzzleTests
     }
 
     [Fact]
+    public void Daily_IsTheSameAllDay_AndCyclesThroughEveryPuzzle()
+    {
+        var start = new DateOnly(2026, 12, 14);
+        Assert.Same(PuzzleCatalog.Daily(start), PuzzleCatalog.Daily(start));
+        int count = PuzzleCatalog.Everything.Count;
+        var ids = Enumerable.Range(0, count).Select(d => PuzzleCatalog.Daily(start.AddDays(d)).Id).ToHashSet();
+        Assert.Equal(count, ids.Count); // every puzzle once before any repeats
+        Assert.Equal(PuzzleCatalog.Daily(start).Id, PuzzleCatalog.Daily(start.AddDays(count)).Id);
+    }
+
+    [Fact]
     public async Task WrongMove_FailsThePuzzle()
     {
         var puzzle = Get("chess-scholar");

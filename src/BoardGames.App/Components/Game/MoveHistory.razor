@@ -1,5 +1,6 @@
 @using BoardGames.App.Core.Models
 @using BoardGames.App.Core.Services.Interfaces
+@using BoardGames.App.Core.Review
 
 <div class="move-history card">
     <div class="history-header">
@@ -19,6 +20,26 @@
                 @(ReplayIndex is int shown ? $"Replay: move {shown} of {History.Count}" : "Live")
             </span>
         </div>
+
+        @if (ReviewSummary is { } summary)
+        {
+            <div class="review-summary" role="status">🔍 @summary</div>
+        }
+        else if (ReviewRunning)
+        {
+            <div class="review-summary" role="status">🔍 Reviewing the game…</div>
+        }
+        else if (CanReview)
+        {
+            <button class="btn btn-outline btn-xs review-start" @onclick="() => OnReview.InvokeAsync()">🔍 Review the game</button>
+        }
+
+        @if (ReplayIndex is int at && ReviewMarks is not null && ReviewMarks.TryGetValue(at - 1, out var current))
+        {
+            <div class="review-note review-@(current.Symbol == "??" ? "blunder" : "missed")" aria-live="polite">
+                <strong>Move @at: @current.Label.</strong> @current.Note
+            </div>
+        }
     }
 
     <div class="history-list">
@@ -50,6 +71,11 @@
                         <span class="player-name">@playerName</span>
                         <span class="move-detail">@notation</span>
                     </span>
+                    @if (ReviewMarks is not null && ReviewMarks.TryGetValue(index, out var mark))
+                    {
+                        <span class="review-mark review-@(mark.Symbol == "??" ? "blunder" : "missed")" title="@mark.Label: @mark.Note"
+                              aria-label="@mark.Label">@mark.Symbol</span>
+                    }
                     @if (Is3D)
                     {
                         var layer = (to / (BoardSize * BoardSize)) + 1;
@@ -81,4 +107,11 @@
     [Parameter] public EventCallback<int> OnReplayStep { get; set; }
     [Parameter] public EventCallback OnReplayExit { get; set; }
     [Parameter] public EventCallback OnReplayTogglePlay { get; set; }
+
+    /// <summary>The review's marks, by move index (null until the game is reviewed).</summary>
+    [Parameter] public IReadOnlyDictionary<int, ReviewMark>? ReviewMarks { get; set; }
+    [Parameter] public string? ReviewSummary { get; set; }
+    [Parameter] public bool CanReview { get; set; }
+    [Parameter] public bool ReviewRunning { get; set; }
+    [Parameter] public EventCallback OnReview { get; set; }
 }

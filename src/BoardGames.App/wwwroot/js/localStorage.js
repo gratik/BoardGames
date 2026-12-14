@@ -6,6 +6,12 @@ window.tttStorage = {
     setItem: (key, value, area) => tttStore(area).setItem(key, value),
     removeItem: (key, area) => tttStore(area).removeItem(key),
 
+    /** The player's own date (yyyy-mm-dd), for the daily puzzle: the server's clock may be in another time zone. */
+    today: function () {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    },
+
     setAccent: function (color) {
         document.documentElement.style.setProperty('--accent', color);
     },

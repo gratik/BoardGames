@@ -17,6 +17,9 @@ public sealed class FakeBrowser : IJSRuntime
     public List<(string Identifier, object?[] Args)> Calls { get; } = [];
     public bool Unavailable { get; set; }
 
+    /// <summary>The browser's date for <c>tttStorage.today</c> (yyyy-mm-dd); null answers nothing.</summary>
+    public string? Today { get; set; }
+
     /// <summary>The real <see cref="BrowserStorage"/>, talking to this fake browser.</summary>
     public IBrowserStorage Storage { get; }
 
@@ -37,6 +40,7 @@ public sealed class FakeBrowser : IJSRuntime
             case "tttStorage.getItem": result = store.GetValueOrDefault((string)args[0]!); break;
             case "tttStorage.setItem": store[(string)args[0]!] = (string)args[1]!; break;
             case "tttStorage.removeItem": store.Remove((string)args[0]!); break;
+            case "tttStorage.today": result = Today; break;
         }
         return ValueTask.FromResult(result is TValue value ? value : default!);
     }
