@@ -5,8 +5,8 @@ using BoardGames.App.Core.Services;
 namespace BoardGames.App.Core.Sharing;
 
 /// <summary>
-/// Standard formats other programs read: PGN for Chess, SGF for Go. Export only; the app opens its
-/// own <see cref="SharedGame"/> files.
+/// Standard formats other programs read: PGN for Chess, SGF for Go. <see cref="GameImport"/> reads
+/// them back.
 /// </summary>
 public static class GameExport
 {

@@ -316,9 +316,9 @@ else
                     <button class="btn btn-outline btn-xs" @onclick="() => ViewModel.SaveGameFileAsync(true)" title="For other @(format == "PGN" ? "chess" : "Go") programs">⬇ @format</button>
                 }
             }
-            <label class="btn btn-outline btn-xs share-open" title="Open a saved game file">
+            <label class="btn btn-outline btn-xs share-open" title="Open a saved game, a chess game (PGN) or a Go game (SGF)">
                 📂 Open
-                <InputFile OnChange="OpenGameFileAsync" accept=".json,application/json" class="sr-only" />
+                <InputFile OnChange="OpenGameFileAsync" accept=".json,.pgn,.sgf,application/json,application/x-chess-pgn,application/x-go-sgf" class="sr-only" />
             </label>
             @if (ViewModel.ShareNotice is { } shareNotice)
             {

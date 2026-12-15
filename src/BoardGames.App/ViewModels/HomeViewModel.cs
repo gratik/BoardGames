@@ -194,7 +194,8 @@ public sealed partial class HomeViewModel : IDisposable
                 if (StatsRefreshRequested != null)
                     await StatsRefreshRequested();
 
-                if (_engine.Result.IsWin())
+                if (SharedView is not null) { } // someone else's finished game, opened to look at: nothing to celebrate
+                else if (_engine.Result.IsWin())
                 {
                     await PlaySoundAsync(ResultSound());
                     if (!Graphics.ReduceMotion)

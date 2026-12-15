@@ -77,6 +77,30 @@ public class HomeViewModelSharingTests
     }
 
     [Fact]
+    public async Task APgnFile_OpensAsASharedChessGame_AndOtherTextSaysWhatItAccepts()
+    {
+        var browser = new FakeBrowser();
+        var vm = Create(browser, Mock.Of<IStatsService>(), out var engine);
+        await vm.InitializeAsync();
+
+        await vm.OpenGameFileAsync("[White \"Ann\"]\n[Black \"Bo\"]\n\n1. f3 e5 2. g4 Qh4# 0-1\n");
+        Assert.NotNull(vm.SharedView);
+        Assert.Equal(GameType.Chess, engine.GameType);
+        Assert.Equal(GameResult.OWins, engine.Result);
+        Assert.Equal(("Ann", "Bo"), (vm.PlayerXName, vm.PlayerOName));
+        Assert.DoesNotContain(browser.Calls, c => c.Identifier == "tttEffects.triggerConfetti"); // not your win
+        Assert.Contains(browser.Calls, c => c.Identifier == "tttEffects.stopConfetti"); // nor anyone else's still falling
+
+        await vm.CloseSharedGameAsync();
+        await vm.OpenGameFileAsync("1. e4 e5 2. Ke3 *");
+        Assert.Null(vm.SharedView);
+        Assert.Contains("Ke3 isn't legal", vm.ShareError);
+
+        await vm.OpenGameFileAsync("a shopping list");
+        Assert.Contains("PGN", vm.ShareError);
+    }
+
+    [Fact]
     public async Task StartingANewGame_LeavesTheSharedGame()
     {
         var browser = new FakeBrowser();

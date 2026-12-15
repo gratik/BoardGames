@@ -87,12 +87,19 @@ public sealed partial class HomeViewModel
     /// <summary>Opens a game from a share link's code (<c>/?game=…</c>).</summary>
     public Task OpenGameLinkAsync(string? code) => OpenSharedTextAsync(code, "That link doesn't hold a game this app can open: it may have been cut short.");
 
-    /// <summary>Opens a saved game file's text.</summary>
-    public Task OpenGameFileAsync(string? text) => OpenSharedTextAsync(text, null);
+    /// <summary>Opens a saved game file's text: the app's own, or a chess game (PGN) or Go game (SGF) from another program.</summary>
+    public async Task OpenGameFileAsync(string? text)
+    {
+        var imported = GameImport.TryRead(text, out var importProblem);
+        if (imported is not null) await OpenSharedGameAsync(imported);
+        else if (importProblem is not null) ShowShareError(importProblem);
+        else await OpenSharedTextAsync(text, null);
+    }
 
     private async Task OpenSharedTextAsync(string? text, string? brokenLink)
     {
         var game = SharedGame.TryRead(text, out var problem);
+        if (game is null && brokenLink is null && problem == "That isn't a saved game.") problem = "That isn't a saved game, a chess game (PGN) or a Go game (SGF).";
         if (brokenLink is not null) await _js.TryInvokeVoidAsync("bgShare.clearParam", "game"); // opened or not, a refresh shouldn't repeat it
         if (game is null)
         {
@@ -118,6 +125,8 @@ public sealed partial class HomeViewModel
         var entry = GameCatalog.Get(game.Game);
         if (IsOnline) LeaveRoom();
         _cvcScheduler.Cancel();
+        _cameraOverlay.Reset();
+        await StopConfettiAsync(); // a game that just ended here shouldn't celebrate over the one being opened
         ExitReplay();
         EndTutorial();
         EndPuzzle();
