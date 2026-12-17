@@ -49,6 +49,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Amazons': return buildAmazons(B, scene, mats, state);
         case 'MuTorere': return buildMuTorere(B, scene, mats, state);
         case 'HasamiShogi': return buildHasamiShogi(B, scene, mats, state);
+        case 'MakYek': return buildMakYek(B, scene, mats, state);
         case 'Yote': return buildYote(B, scene, mats, state);
         case 'Dominoes': return buildDominoes(B, scene, mats, state);
         case 'Shogi': return buildShogi(B, scene, mats, state);
@@ -3078,6 +3079,42 @@ function buildHasamiShogi(B, scene, mats, state) {
         cells.set(p, { pos, pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.78 }, markerLift: 0.012 };
+}
+
+// ── Mak-yek: a makruk board, plain squares on dark teak, no chequering ─
+
+function buildMakYek(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const n = 8, size = n + 1, sq = 1;
+    const W = n * sq + 0.7, res = 100;
+    const slab = B.MeshBuilder.CreateBox('makyek-slab', { width: W, height: 0.34, depth: W }, scene);
+    slab.position.y = -0.17;
+    slab.material = mats.wood('makyek-teak', '#7a4a26', '#4a2a12', 977, 0.4);
+    slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+    const top = B.MeshBuilder.CreateGround('makyek-top', { width: W, height: W }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('makyek-top', Math.round(W * res), Math.round(W * res), (ctx, w, h) => {
+        drawWoodGrain(ctx, Math.max(w, h), '#8a5630', '#5a3418', 979, 140);
+        const o = 0.35 * res, c = sq * res;
+        ctx.strokeStyle = 'rgba(240, 214, 160, 0.85)'; ctx.lineWidth = 4;
+        for (let k = 0; k <= n; k++) {
+            ctx.beginPath(); ctx.moveTo(o + k * c, o); ctx.lineTo(o + k * c, o + n * c); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(o, o + k * c); ctx.lineTo(o + n * c, o + k * c); ctx.stroke();
+        }
+        ctx.lineWidth = 7; ctx.strokeRect(o - 8, o - 8, n * c + 16, n * c + 16);
+    }, { gloss: 0.35 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const p = (r + 1) * size + c;
+        const pos = new B.Vector3((c - (n - 1) / 2) * sq, 0, ((n - 1) / 2 - r) * sq);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: sq * 0.98, height: 0.1, depth: sq * 0.98 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012 };
 }
 
 // ── Yoté: five rows of six holes scooped in packed sand, each hand a heap beside the board ─

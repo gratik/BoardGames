@@ -14,7 +14,7 @@ public static class CellDescription
         GameType.Chess, GameType.Draughts, GameType.Breakthrough, GameType.Hnefatafl,
         GameType.Gomoku, GameType.Othello, GameType.Hex, GameType.TakeTheBrain, GameType.Xiangqi, GameType.Janggi,
         GameType.FoxAndGeese, GameType.BaghChal, GameType.AaduPuli, GameType.HareAndHounds, GameType.Alquerque, GameType.Konane, GameType.Fanorona, GameType.LinesOfAction,
-        GameType.Surakarta, GameType.Amazons, GameType.HasamiShogi, GameType.Yote,
+        GameType.Surakarta, GameType.Amazons, GameType.HasamiShogi, GameType.MakYek, GameType.Yote,
     ];
 
     /// <summary>The colour or name a side's pieces go by in <paramref name="game"/>, or null to use "X"/"O".</summary>
@@ -40,8 +40,8 @@ public static class CellDescription
         (GameType.Shogi or GameType.HasamiShogi, Player.O) => "White",
         (GameType.LinesOfAction, Player.X) => "Black",
         (GameType.LinesOfAction, Player.O) => "White",
-        (GameType.Surakarta or GameType.Amazons or GameType.MuTorere, Player.X) => "White",
-        (GameType.Surakarta or GameType.Amazons or GameType.MuTorere, Player.O) => "Black",
+        (GameType.Surakarta or GameType.Amazons or GameType.MuTorere or GameType.MakYek, Player.X) => "White",
+        (GameType.Surakarta or GameType.Amazons or GameType.MuTorere or GameType.MakYek, Player.O) => "Black",
         (GameType.Fanorona, Player.X) => "White",
         (GameType.Fanorona, Player.O) => "Black",
         (GameType.Yote, Player.X) => "Pebbles",
@@ -213,7 +213,7 @@ public static class CellDescription
             PieceType.Pawn when game is GameType.Go or GameType.Gomoku or GameType.Othello or GameType.Hex or GameType.Konane => "stone",
             PieceType.Pawn when game is GameType.ConnectFour => "disc",
             PieceType.Pawn when game is GameType.Draughts or GameType.Alquerque => "man",
-            PieceType.Pawn when game is GameType.Fanorona or GameType.LinesOfAction or GameType.Surakarta or GameType.MuTorere or GameType.HasamiShogi or GameType.Yote => "piece",
+            PieceType.Pawn when game is GameType.Fanorona or GameType.LinesOfAction or GameType.Surakarta or GameType.MuTorere or GameType.HasamiShogi or GameType.MakYek or GameType.Yote => "piece",
             PieceType.Pawn when game is GameType.Backgammon => "checker",
             _ when PalaceChess.IsPalaceGame(game) => PalaceChess.PieceName(game, piece),
             _ when game is GameType.FoxAndGeese or GameType.BaghChal or GameType.AaduPuli or GameType.HareAndHounds => null,
@@ -384,6 +384,13 @@ public static class CellDescription
                 {
                     HasamiShogiRules.TurnCell => count == 1 ? "White to move" : "Black to move",
                     HasamiShogiRules.QuietCell when count > 0 => count == 1 ? "1 move without a capture" : $"{count} moves without a capture",
+                    _ => "Not a square",
+                };
+            case GameType.MakYek when size == MakYekRules.Size && !MakYekRules.IsSquare(index):
+                return index switch
+                {
+                    SandwichRules.TurnCell => count == 1 ? "Black to move" : "White to move",
+                    SandwichRules.QuietCell when count > 0 => count == 1 ? "1 move without a capture" : $"{count} moves without a capture",
                     _ => "Not a square",
                 };
             case GameType.Amazons when size == AmazonsRules.Size && !AmazonsRules.IsSquare(index):

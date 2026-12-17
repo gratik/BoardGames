@@ -80,6 +80,8 @@ public static class WorldTour
         [
             new(GameType.Surakarta, "Java, Indonesia", "Traditional",
                 "Named after the royal city of Surakarta. Pieces capture only by riding round the loops at the board's corners."),
+            new(GameType.MakYek, "Thailand", "Traditional",
+                "Played on the eight-by-eight board of makruk, Thai chess. Pieces are taken two ways: by flanking one, or by stepping in between two."),
             new(GameType.Konane, "Hawaiʻi", "Traditional",
                 "Played on stone boards with black lava and white coral pebbles. Every move is a jump, and the last player able to move wins."),
             new(GameType.MuTorere, "Aotearoa New Zealand", "Traditional",

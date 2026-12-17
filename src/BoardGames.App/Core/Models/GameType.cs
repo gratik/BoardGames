@@ -48,5 +48,6 @@ public enum GameType
     HasamiShogi,
     Yote,
     Dominoes,
-    ToguzKorgool
+    ToguzKorgool,
+    MakYek
 }

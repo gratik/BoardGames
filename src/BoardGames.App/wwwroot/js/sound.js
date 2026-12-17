@@ -223,6 +223,11 @@ window.tttSound = (function () {
             land: () => { noise(0.06, { freq: 700, q: 1.2, gain: 0.35 }); noise(0.03, { freq: 2200, q: 3, gain: 0.12, delay: 0.02 }); },
             capture: () => { noise(0.05, { freq: 1100, q: 2, gain: 0.45 }); noise(0.05, { freq: 900, q: 2, gain: 0.4, delay: 0.11 }); },
         },
+        MakYek: {
+            voice: 'bell', tune: 'pentatonic', root: 60, beat: 0.12,
+            land: () => { noise(0.04, { freq: 2400, q: 5, gain: 0.4 }); tone(1200, 0.05, { gain: 0.05 }); }, // shell on teak
+            capture: () => { tone(110, 0.7, { gain: 0.14, toFreq: 104 }); noise(0.05, { freq: 2000, q: 4, gain: 0.3 }); },
+        },
         HasamiShogi: {
             voice: 'koto', tune: 'pentatonic', root: 64, beat: 0.12,
             land: () => { clack(2600, 0.8)(); noise(0.03, { freq: 3800, q: 6, gain: 0.3 }); }, // the "pachi" of a koma on kaya

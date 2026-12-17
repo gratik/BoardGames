@@ -1,0 +1,24 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>Mak-yek</h4>
+    <p>A Thai game played on the board of makruk (Thai chess), with sixteen pieces a side. Pieces are taken in two ways: by trapping one between two of yours, or by stepping in between two of theirs.</p>
+
+    <h5>Setup</h5>
+    <ul>
+        <li>Each player has 16 pieces on the first and third rows on their side. White is at the bottom and moves first.</li>
+    </ul>
+
+    <h5>Your turn</h5>
+    <ul>
+        <li>Move one piece like a rook in chess: any distance across or up and down, over empty squares only. There is no jumping.</li>
+        <li><strong>Flanking:</strong> if your move leaves a single enemy piece between the piece you moved and another of yours, across or up and down, take it. A line of two or more enemies is safe.</li>
+        <li><strong>Stepping in:</strong> if you move in between two enemy pieces in a line, across or up and down, take them both.</li>
+        <li>One move can capture in several directions at once.</li>
+    </ul>
+
+    <h5>End of the game</h5>
+    <ul>
+        <li>Take every enemy piece to win.</li>
+        <li>So that games end, this app also stops after 60 moves in a row without a capture, or when neither side can move: whoever has more pieces wins, and equal is a draw.</li>
+    </ul>
+</section>

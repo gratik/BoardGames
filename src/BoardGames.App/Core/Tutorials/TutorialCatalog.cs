@@ -116,6 +116,14 @@ public static class TutorialCatalog
             Play("Your turn again."),
             Say("82 stones wins. " + Finish),
         ]),
+        new(GameType.MakYek,
+        [
+            Say("Your pieces move like rooks in chess: any distance across or up and down, but never over another piece."),
+            Play("Move a piece."),
+            Say("Leave a single enemy piece between two of yours to take it. Step in between two of theirs to take both. A line of two or more enemies is safe."),
+            Play("Your turn again."),
+            Say("Take all sixteen of the computer's pieces to win. " + Finish),
+        ]),
         new(GameType.NineMensMorris,
         [
             Say("First you and the computer take turns placing your nine men on the points of the board."),

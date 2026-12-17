@@ -976,6 +976,46 @@ function paintHimalaya(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#7a9a52'], [1, '#4c6a32']]);
 }
 
+/** Mak-yek: a Thai wat by the river: layered red roofs with gold trim, a golden chedi, palms. */
+function paintWat(ctx) {
+    const r = rng(64);
+    vgrad(ctx, 0, HORIZON, [[0, '#f0a35a'], [0.55, '#f7cf8c'], [1, '#fbe6bf']]);
+    // A golden chedi, far off.
+    const cx = 1350, cy = HORIZON - 60;
+    ctx.fillStyle = '#d9a63a';
+    ctx.beginPath(); ctx.moveTo(cx - 70, cy); ctx.quadraticCurveTo(cx - 60, cy - 120, cx, cy - 300); ctx.quadraticCurveTo(cx + 60, cy - 120, cx + 70, cy); ctx.fill();
+    ctx.fillStyle = '#b8862a'; for (let k = 0; k < 6; k++) ctx.fillRect(cx - 62 + k * 4, cy - 30 - k * 24, 124 - k * 8, 5);
+    // The ordination hall: white walls under three layers of steep red roof, gold edging and chofa horns.
+    const hx = 700, base = HORIZON - 40, hw = 360;
+    ctx.fillStyle = '#f4efe6'; ctx.fillRect(hx - hw / 2, base - 110, hw, 110);
+    ctx.fillStyle = '#8a3324'; for (let k = 0; k < 5; k++) ctx.fillRect(hx - hw / 2 + 30 + k * 66, base - 90, 24, 64);
+    for (let k = 0; k < 3; k++) {
+        const w = hw + 60 - k * 90, y = base - 110 - k * 70;
+        ctx.fillStyle = k % 2 ? '#2f7a4a' : '#b8322a';
+        ctx.beginPath(); ctx.moveTo(hx - w / 2, y); ctx.lineTo(hx - w / 2 + 60, y - 90); ctx.lineTo(hx + w / 2 - 60, y - 90); ctx.lineTo(hx + w / 2, y); ctx.fill();
+        ctx.strokeStyle = '#e6b43c'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(hx - w / 2, y); ctx.lineTo(hx - w / 2 + 60, y - 90); ctx.lineTo(hx + w / 2 - 60, y - 90); ctx.lineTo(hx + w / 2, y); ctx.stroke();
+        for (const s of [-1, 1]) { // chofa: the hooked horn at each gable end
+            const ex = hx + s * (w / 2 - 60), ey = y - 90;
+            ctx.beginPath(); ctx.moveTo(ex, ey); ctx.quadraticCurveTo(ex + s * 10, ey - 40, ex + s * 26, ey - 34); ctx.stroke();
+        }
+    }
+    // Palms.
+    for (const x of [180, 330, 1080, 1700, 1860]) {
+        const top = HORIZON - 260 - r() * 60;
+        ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = 12;
+        ctx.beginPath(); ctx.moveTo(x, HORIZON); ctx.quadraticCurveTo(x + 30, (HORIZON + top) / 2, x + 10, top); ctx.stroke();
+        ctx.strokeStyle = '#2f6a2a'; ctx.lineWidth = 10;
+        for (let k = 0; k < 7; k++) {
+            const a = -Math.PI + (k / 6) * Math.PI;
+            ctx.beginPath(); ctx.moveTo(x + 10, top); ctx.quadraticCurveTo(x + 10 + Math.cos(a) * 60, top - 30, x + 10 + Math.cos(a) * 120, top + 30 + Math.abs(Math.sin(a)) * 10); ctx.stroke();
+        }
+    }
+    // The river.
+    vgrad(ctx, HORIZON - 26, HORIZON, [[0, '#c98f52'], [1, '#9c6a3c']]);
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#b08a5a'], [1, '#7a5a3a']]);
+}
+
 /** Toguz Korgool: a summer pasture (jailoo) below the Tian Shan, with yurts and grazing horses. */
 function paintSteppe(ctx) {
     const r = rng(81);
@@ -1774,6 +1814,7 @@ const ENVIRONMENTS = {
     Bao: { pano: paintStoneTown, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 400, fog: '#e8c89a', sun: '#fff0d0', hemi: '#ffeedd', ground: '#a07850' },
     Shogi: { pano: paintMapleGarden, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 300, fog: '#d8b48a', sun: '#fff0dc', hemi: '#fff2e4', ground: '#8a7a50' },
     Surakarta: { pano: paintKraton, floor: 'sandstone', nearTiles: 1.4, horizon: 0.44, panoX: 350, fog: '#f0d0b0', sun: '#fff0d8', hemi: '#fff0e4', ground: '#a08868', extras: 'petals' },
+    MakYek: { pano: paintWat, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 400, fog: '#f4d6a8', sun: '#fff0d4', hemi: '#fff2e0', ground: '#8a6440' },
     Amazons: { pano: paintIguazu, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 600, fog: '#dce8ec', sun: '#fffaf0', hemi: '#eef6f4', ground: '#5a4a32' },
     MuTorere: { pano: paintMarae, floor: 'grass', nearTiles: 1.4, horizon: 0.44, panoX: 750, fog: '#dceaf0', sun: '#fff8e8', hemi: '#eef6fa', ground: '#4e6a34', extras: 'petals' },
     HasamiShogi: { pano: paintMatsuri, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 500, fog: '#2a2440', sun: '#ffd8a0', hemi: '#6a5a8a', ground: '#4a3a2a', extras: 'fireflies' },

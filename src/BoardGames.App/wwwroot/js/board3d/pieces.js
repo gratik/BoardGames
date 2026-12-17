@@ -91,6 +91,7 @@ export class PieceFactory {
             case 'Konane': return this.goStone(owner); // black lava and white coral
             case 'LinesOfAction': return this.goStone(owner); // Black (the first player) is slate
             case 'Surakarta': return this.goStone(owner === 1 ? 2 : 1); // shells for White (the first player), stones for Black
+            case 'MakYek': return this.goStone(owner === 1 ? 2 : 1); // likewise: White moves first
             case 'Yote': return this.yotePiece(owner, variant);
             case 'Dominoes': return this.domino(variant);
             case 'HasamiShogi': return this.shogiPiece('Pawn', owner, owner === 2 ? '1' : '0'); // 歩 for Black, と for White

@@ -238,7 +238,7 @@ Added 2026-12-17 with the world tour. Every region has at least 4 games, but the
 | # | Game | Why this order |
 |---|------|----------------|
 | 1 | ✅ **Toguz Korgool** *(done: its own game on Mancala's engine, picked out by its 6×6 board; tuzdyks ringed in their owner's colour; a new steppe backdrop; South Asia on the tour is now South and Central Asia)* | Kyrgyz and Kazakh mancala: 2 rows of 9 pits, and a captured pit (the tuzdyk) that keeps collecting for its owner. A rules choice or a sibling of Mancala. Opens Central Asia. |
-| 2 | **Mak-yek** | Thai: rook-like moves on 8×8, capturing by flanking and by stepping between two enemy pieces. Reuses Hasami Shogi. Joins Surakarta in Southeast Asia. |
+| 2 | ✅ **Mak-yek** *(done: Hasami Shogi's engine moved into `SandwichRules`, which both games now share; Mak-yek takes single pieces by flanking and two by stepping in between; a new Thai wat backdrop)* | Thai: rook-like moves on 8×8, capturing by flanking and by stepping between two enemy pieces. Reuses Hasami Shogi. Joins Surakarta in Southeast Asia. |
 | 3 | **Kolowis Awithlaknannai** | Zuni (New Mexico): alquerque-style jumps on a long, narrow board. Reuses Alquerque's grid and capture chains. For the Americas. |
 | 4 | **Puluc** | Maya (Guatemala and Belize): a race with stick dice where pieces capture and carry prisoners back home. Reuses the track games. Rules recorded in the 1900s; say so in the help. For the Americas. |
 
