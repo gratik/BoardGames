@@ -203,6 +203,14 @@ The board (`buildMuTorere`) is a tōtara disc carved with the eight-point star, 
 
 The board (`buildHasamiShogi`) is Shogi's kaya board, 9×9 with no hand stands. Pieces are Shogi's pentagonal pieces: Black's read 歩, White's と. Captured pieces fly to the capture trays.
 
+## Mak-yek
+
+The board (`buildMakYek`) is a plain makruk board: pale lines on dark teak, no chequering, 8×8 with the cells at `(row + 1) * 9 + col`. Pieces are Go stones, shells for White (moving first) and slate for Black, as in Surakarta.
+
+## Toguz Korgool
+
+Mancala's board (`buildMancala`) with 9 pits a side (`mancalaLayout` gives 9 for a 6×6 board). The tuzdyks, kept after the stores as pit + 1, get a ring in their owner's colour (`markers.js`).
+
 ## Yoté
 
 The board (`buildYote`) is sand-coloured clay with 30 holes. `YOTE` in `boards.js` puts each side's hand cell beside the board, drawn as a heap whose size comes from the cell's count (variant `hN`). Pieces are pale pebbles and dark sticks.

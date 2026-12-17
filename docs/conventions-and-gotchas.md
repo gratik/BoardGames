@@ -252,7 +252,12 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - A piece may move into the centre only if it has an enemy next to it on the ring. A player who can't move loses; the third repetition, or 100 moves, is a draw.
 - The whole game is solved once (`Solve`, by retrograde analysis) and cached: Hard plays perfectly, so Hard against Hard always draws.
 
-### Hasami Shogi (`HasamiShogiRules`)
+### Hasami Shogi and Mak-yek (`SandwichRules`)
+
+- Both are thin classes over `SandwichRules`, which takes its size from `N` and its rules from `LinesCapture`, `CornerCaptures`, `Intervention` and `LosingCount`. Each keeps a static `Cell`/`IsSquare` for its own size for callers outside the rules.
+- Mak-yek: 8×8 in a 9×9 grid, single-piece flanks, intervention takes both pieces stepped between, and only having none left loses.
+
+#### Hasami Shogi
 
 - The 9×9 board sits in a 10×10 grid below a state row (`TurnCell`, `QuietCell`); `BoardShape` keeps 9 columns.
 - Captures are checked from the moved piece in four directions, plus corners: a piece in a corner is taken when both squares beside it are held. Moving in between two enemies is safe.
