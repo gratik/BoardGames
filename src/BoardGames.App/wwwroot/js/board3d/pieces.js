@@ -81,7 +81,8 @@ export class PieceFactory {
             case 'TakeTheBrain': return this.brainPiece(piece, owner);
             case 'Battleship': return this.battleship(piece, owner, variant);
             case 'CodeBreaker': return this.codePeg(piece);
-            case 'Mancala': return this.seeds(variant);
+            case 'Mancala':
+            case 'ToguzKorgool': return this.seeds(variant);
             case 'NineMensMorris': return this.morrisMan(owner);
             case 'Hnefatafl': return this.taflPiece(piece, owner);
             case 'BaghChal':

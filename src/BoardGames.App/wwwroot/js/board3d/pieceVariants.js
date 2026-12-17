@@ -4,7 +4,8 @@ import { backgammonCell, mancalaLayout, DOMINOES } from './boards.js';
 export function variantFor(state, i, piece) {
     switch (state.game) {
         case 'Battleship': return shipVariant(state.pieces, state.owners, state.size, i);
-        case 'Mancala': {
+        case 'Mancala':
+        case 'ToguzKorgool': {
             const { xStore, oStore } = mancalaLayout(state.size);
             return `${state.counts[i]}${i === xStore || i === oStore ? 's' : ''}`;
         }

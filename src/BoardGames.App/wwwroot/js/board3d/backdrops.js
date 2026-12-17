@@ -976,6 +976,47 @@ function paintHimalaya(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#7a9a52'], [1, '#4c6a32']]);
 }
 
+/** Toguz Korgool: a summer pasture (jailoo) below the Tian Shan, with yurts and grazing horses. */
+function paintSteppe(ctx) {
+    const r = rng(81);
+    vgrad(ctx, 0, HORIZON, [[0, '#3c7cc8'], [0.65, '#a5cdee'], [1, '#e8f1f6']]);
+    // The Tian Shan: a long ridge of snow peaks.
+    ctx.fillStyle = '#8796ad';
+    ctx.beginPath(); ctx.moveTo(0, HORIZON - 90);
+    for (let x = 0; x <= PANO_W; x += 40) ctx.lineTo(x, HORIZON - 230 - Math.abs(Math.sin(x / 170)) * 150 - Math.sin(x / 61) * 25);
+    ctx.lineTo(PANO_W, HORIZON - 90); ctx.fill();
+    ctx.fillStyle = '#f5f8fb';
+    for (let x = 0; x <= PANO_W; x += 340) {
+        const peak = HORIZON - 230 - Math.abs(Math.sin((x + 170) / 170)) * 150;
+        ctx.beginPath(); ctx.moveTo(x + 110, peak + 70); ctx.lineTo(x + 170, peak - 10); ctx.lineTo(x + 235, peak + 64);
+        ctx.lineTo(x + 200, peak + 48); ctx.lineTo(x + 170, peak + 72); ctx.lineTo(x + 140, peak + 52); ctx.fill();
+    }
+    // Rolling green pasture.
+    [['#7fae55', 120, 260], ['#6a9a44', 60, 190]].forEach(([c, lift, wave], k) => {
+        ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, HORIZON + 2);
+        for (let x = 0; x <= PANO_W; x += 20) ctx.lineTo(x, HORIZON - lift - Math.sin(x / wave + k * 3) * lift * 0.35);
+        ctx.lineTo(PANO_W, HORIZON + 2); ctx.fill();
+    });
+    // Yurts: white felt walls, a domed roof and a dark door.
+    for (const [x, sc] of [[420, 1], [560, 0.8], [1240, 1.1], [1380, 0.85]]) {
+        const y = HORIZON - 34, w = 90 * sc, h = 46 * sc;
+        ctx.fillStyle = '#f1ebdf'; ctx.fillRect(x - w / 2, y - h, w, h);
+        ctx.beginPath(); ctx.moveTo(x - w / 2 - 4, y - h); ctx.quadraticCurveTo(x, y - h - 52 * sc, x + w / 2 + 4, y - h); ctx.fill();
+        ctx.strokeStyle = '#a2563a'; ctx.lineWidth = 4 * sc;
+        ctx.beginPath(); ctx.moveTo(x - w / 2, y - h + 8 * sc); ctx.lineTo(x + w / 2, y - h + 8 * sc); ctx.stroke();
+        ctx.fillStyle = '#8a3b26'; ctx.fillRect(x - 10 * sc, y - 30 * sc, 20 * sc, 30 * sc);
+    }
+    // Horses grazing, far off.
+    for (let i = 0; i < 9; i++) {
+        const x = 700 + r() * 480, y = HORIZON - 30 + r() * 20, d = r() < 0.5 ? 1 : -1;
+        ctx.fillStyle = ['#5a3420', '#3a2418', '#8a5a34'][i % 3];
+        ctx.fillRect(x - 12, y - 10, 24, 9);
+        ctx.fillRect(x - 10, y - 1, 3, 9); ctx.fillRect(x + 7, y - 1, 3, 9);
+        ctx.beginPath(); ctx.moveTo(x + d * 10, y - 8); ctx.lineTo(x + d * 20, y + 2); ctx.lineTo(x + d * 16, y + 4); ctx.lineTo(x + d * 6, y - 4); ctx.fill();
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#86ad58'], [1, '#55763a']]);
+}
+
 /** Patolli: Tenochtitlan on its lake: the twin temples of the Templo Mayor, causeways, and snow-capped volcanoes beyond. */
 function paintTenochtitlan(ctx) {
     const r = rng(52);
@@ -1745,6 +1786,7 @@ const ENVIRONMENTS = {
     HareAndHounds: { pano: paintAutumnWood, floor: 'grass', nearTiles: 1.4, horizon: 0.44, panoX: 400, fog: '#e8d6b4', sun: '#ffe6bc', hemi: '#fff0d8', ground: '#5d6a2e', extras: 'petals' },
     AaduPuli: { pano: paintGopuram, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#f2dfc0', sun: '#fff1d4', hemi: '#fff0dc', ground: '#7a6a58', extras: 'petals' },
     BaghChal: { pano: paintHimalaya, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 600, fog: '#dce6f0', sun: '#fff3dc', hemi: '#eaf1fa', ground: '#6c4a2e', extras: 'petals' },
+    ToguzKorgool: { pano: paintSteppe, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.44, panoX: 300, fog: '#dfe9ee', sun: '#fff4de', hemi: '#eef3f8', ground: '#5d7a3a' },
     FoxAndGeese: { pano: paintWinterFarm, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#dfe6ee', sun: '#fff2dc', hemi: '#e8eef6', ground: '#d8dde3' },
     Hnefatafl: { pano: paintLonghall, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 300, fog: '#1c1008', sun: '#ffc98f', hemi: '#ffd9b0', ground: '#1c1008', extras: 'fire' },
     Go: { pano: paintZenGarden, floor: 'rakedSand', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#e3ddd0', sun: '#fff6e8', hemi: '#f2f2ee', ground: '#a79f8a', extras: 'petals' },

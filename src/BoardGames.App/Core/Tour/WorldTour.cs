@@ -48,7 +48,7 @@ public static class WorldTour
             new(GameType.Fanorona, "Madagascar", "Traditional",
                 "Madagascar's national game: the alquerque grid made bigger, with captures by moving towards a piece or away from it."),
         ]),
-        new("south-asia", "South Asia", "🪷", "Royal race games and tigers hunting goats.",
+        new("south-asia", "South and Central Asia", "🪷", "Royal race games, tigers hunting goats and the sowing game of the steppe.",
         [
             new(GameType.Pachisi, "India", "By the 1500s",
                 "The Mughal emperor Akbar is said to have played it at Fatehpur Sikri on a courtyard board, with people as the pieces."),
@@ -58,6 +58,8 @@ public static class WorldTour
                 "Bagh Chal means 'moving tiger' in Nepali: four tigers hunt twenty goats, who win by penning them in."),
             new(GameType.AaduPuli, "South India", "Traditional",
                 "Aadu Puli Aattam is Tamil for 'the goat and tiger game', one of the many hunt games of South Asia."),
+            new(GameType.ToguzKorgool, "Kyrgyzstan and Kazakhstan", "Traditional",
+                "'Nine stones' in Kyrgyz (togyz kumalak in Kazakh): the mancala of the Central Asian steppe, now played in national leagues and at the World Nomad Games."),
         ]),
         new("east-asia", "East Asia", "🏯", "Stones, generals and dropped pieces.",
         [

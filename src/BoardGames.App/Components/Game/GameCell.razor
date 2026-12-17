@@ -183,7 +183,7 @@
             if (CurrentGame == GameType.Dominoes)
                 return Piece == PieceType.None ? "" : Index == DominoesRules.BoneyardCell ? DominoesRules.Glyph(0) : DominoesRules.Glyph(Count);
 
-            if (CurrentGame == GameType.Mancala)
+            if (CurrentGame is GameType.Mancala or GameType.ToguzKorgool)
                 return Index < BoardGames.App.Core.Services.MancalaRules.RingFor(BoardSize) && Count > 0 ? Count.ToString() : "";
 
             if (BoardGames.App.Core.Services.PalaceChess.IsPalaceGame(CurrentGame))

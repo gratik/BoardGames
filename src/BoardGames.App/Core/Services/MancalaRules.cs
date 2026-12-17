@@ -17,6 +17,11 @@ namespace BoardGames.App.Core.Services;
 /// enemy seed takes nothing; an opponent with no seeds must be fed if possible. Over 24 wins.</item>
 /// <item><b>Congkak / Sungka</b> (2): 7 pits, 7 seeds, Kalah's store and capture rules with relay
 /// sowing: a last seed in a pit that already held seeds picks them all up and sows on.</item>
+/// <item><b>Toguz Korgool</b> (its own game, <see cref="ToguzKorgoolRules"/>, told apart by its 6×6
+/// board): 9 pits, 9 stones. Sowing drops the first stone back in the pit it came from (a lone stone
+/// moves on). A last stone that makes an even number in an enemy pit takes it; one that makes exactly
+/// 3 there may turn the pit into your <i>tuzdyk</i>, which banks every stone that lands in it for you
+/// for the rest of the game. More than 81 wins.</item>
 /// </list>
 /// Seeds are stored with <see cref="Board.GetCount"/>; a non-empty cell is also marked with its side.
 ///
@@ -27,16 +32,23 @@ namespace BoardGames.App.Core.Services;
 ///   P+1 … 2P       O's pits, continuing counter-clockwise
 ///   2P+1           O's store
 ///   2P+2           "extra turn" marker: owned by the player whose last seed landed in their own store
+///   2P+3, 2P+4     Toguz Korgool only: X's and O's tuzdyk, as the pit's index + 1 (0 for none)
 /// </code>
 /// Sowing runs counter-clockwise (increasing index, wrapping to 0) and skips the opponent's store.
 /// The marker makes the opponent have no legal move, so the engine's normal "keep the turn if the
 /// opponent can't move" rule gives the extra turn.
 /// </summary>
-public sealed class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IPositionHistoryRules
+public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IPositionHistoryRules
 {
-    public GameType Type => GameType.Mancala;
+    public virtual GameType Type => GameType.Mancala;
 
-    public const int Kalah = 0, Oware = 1, Congkak = 2;
+    public const int Kalah = 0, Oware = 1, Congkak = 2, Toguz = 3;
+
+    /// <summary>Toguz Korgool's board: big enough for 9 pits a side, the stores and the tuzdyks.</summary>
+    public const int ToguzBoardDimension = 6;
+
+    /// <summary>Toguz Korgool: more than half the 162 stones wins.</summary>
+    public const int ToguzWinning = 82;
 
     /// <summary>The rules variants, in <see cref="Board.Variant"/> order, with the board size each needs.</summary>
     public static readonly IReadOnlyList<(string Name, int BoardSize)> Variants =
@@ -67,7 +79,10 @@ public sealed class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
         public int OStore => 2 * Pits + 1;
         public int Ring => 2 * Pits + 2;
         public int ExtraTurnCell => Ring;
-        public int Seeds => Rules == Congkak ? 7 : 4;
+        /// <summary>Toguz Korgool: where each side's tuzdyk is kept (the state array is this much longer).</summary>
+        public int TuzdykCell(Player p) => Ring + (p == Player.X ? 1 : 2);
+        public int StateLength => Rules == Toguz ? Ring + 3 : Ring;
+        public int Seeds => Rules switch { Congkak => 7, Toguz => 9, _ => 4 };
         public int StoreOf(Player p) => p == Player.X ? XStore : OStore;
         public int FirstPit(Player p) => p == Player.X ? 0 : Pits + 1;
         public bool IsPitOf(int cell, Player p) => cell >= FirstPit(p) && cell < FirstPit(p) + Pits;
@@ -78,12 +93,21 @@ public sealed class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
 
     private static Kind KindOf(Board board)
     {
+        if (board.Size >= ToguzBoardDimension) return new Kind(Toguz, 9);
         int rules = board.Variant is Oware or Congkak ? board.Variant : Kalah;
         return new Kind(rules, rules == Congkak ? 7 : 6);
     }
 
     /// <summary>Pits a side for a board of <paramref name="size"/> (the renderer and grid use this).</summary>
-    public static int PitsFor(int size) => size >= 5 ? 7 : 6;
+    public static int PitsFor(int size) => size >= ToguzBoardDimension ? 9 : size >= 5 ? 7 : 6;
+
+    /// <summary>Toguz Korgool: the pit that is <paramref name="side"/>'s tuzdyk, or -1.</summary>
+    public static int TuzdykOf(Board board, Player side)
+    {
+        if (board.Size < ToguzBoardDimension) return -1;
+        var k = KindOf(board);
+        return board.GetCount(k.TuzdykCell(side)) - 1;
+    }
     public static int RingFor(int size) => 2 * PitsFor(size) + 2;
 
     public static int StoreOf(Player p) => p == Player.X ? XStore : OStore;
@@ -91,7 +115,7 @@ public sealed class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
     public static bool IsPitOf(int cell, Player p) => cell >= FirstPit(p) && cell < FirstPit(p) + PitsPerSide;
     public static int Opposite(int pit) => 12 - pit;
     private static Player Opponent(Player p) => p == Player.X ? Player.O : Player.X;
-    private static bool IsValidBoard(Board board) => board.CellCount > KindOf(board).ExtraTurnCell;
+    private static bool IsValidBoard(Board board) => board.CellCount >= KindOf(board).StateLength;
 
     public void InitializeBoard(Board board)
     {
@@ -127,10 +151,11 @@ public sealed class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
     private static GameResult Result(int[] s, Kind k)
     {
         int x = s[k.XStore], o = s[k.OStore];
-        if (k.Rules == Oware)
+        if (k.Rules is Oware or Toguz)
         {
-            if (x >= OwareWinning) return GameResult.XWins;
-            if (o >= OwareWinning) return GameResult.OWins;
+            int winning = k.Rules == Oware ? OwareWinning : ToguzWinning;
+            if (x >= winning) return GameResult.XWins;
+            if (o >= winning) return GameResult.OWins;
         }
         if (!IsOver(s, k)) return GameResult.InProgress;
         return x > o ? GameResult.XWins : o > x ? GameResult.OWins : GameResult.Draw;
@@ -187,8 +212,10 @@ public sealed class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
     private static int[] Read(Board board)
     {
         var k = KindOf(board);
-        var s = new int[k.Ring];
+        var s = new int[k.StateLength];
         for (int i = 0; i < k.Ring; i++) s[i] = board.GetCount(i);
+        if (k.Rules == Toguz)
+            foreach (var p in new[] { Player.X, Player.O }) s[k.TuzdykCell(p)] = board.GetCount(k.TuzdykCell(p));
         return s;
     }
 
@@ -197,6 +224,14 @@ public sealed class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
         for (int i = 0; i < k.Ring; i++) Set(board, k, i, s[i]);
         if (extraTurn == Player.None) board.UndoMove(k.ExtraTurnCell);
         else board.MakeMove(k.ExtraTurnCell, extraTurn, PieceType.Hit);
+        if (k.Rules != Toguz) return;
+        foreach (var p in new[] { Player.X, Player.O })
+        {
+            int cell = k.TuzdykCell(p);
+            if (s[cell] == 0) { board.UndoMove(cell); continue; }
+            board.MakeMove(cell, p, PieceType.Hit);
+            board.SetCount(cell, s[cell]);
+        }
     }
 
     private static int RowSeeds(int[] s, Kind k, Player p)
@@ -207,8 +242,77 @@ public sealed class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
     }
 
     /// <summary>Plays one sowing move in place, including captures and the end-of-game sweep.</summary>
-    private static SowOutcome Sow(int[] s, Kind k, int pit, Player player) =>
-        k.Rules == Oware ? SowOware(s, k, pit, player) : SowKalah(s, k, pit, player);
+    private static SowOutcome Sow(int[] s, Kind k, int pit, Player player) => k.Rules switch
+    {
+        Oware => SowOware(s, k, pit, player),
+        Toguz => SowToguz(s, k, pit, player),
+        _ => SowKalah(s, k, pit, player),
+    };
+
+    /// <summary>
+    /// Toguz Korgool. The first stone goes back in the pit it came from (a lone stone moves on to the
+    /// next); stores are never sown into, and a stone that lands in a tuzdyk is banked by its owner.
+    /// </summary>
+    private static SowOutcome SowToguz(int[] s, Kind k, int pit, Player player)
+    {
+        var them = Opponent(player);
+        int Owner(int cell) =>
+            s[k.TuzdykCell(Player.X)] == cell + 1 ? k.StoreOf(Player.X)
+            : s[k.TuzdykCell(Player.O)] == cell + 1 ? k.StoreOf(Player.O)
+            : cell;
+        int Next(int cell) { do cell = (cell + 1) % k.Ring; while (k.IsStore(cell)); return cell; }
+
+        int stones = s[pit];
+        s[pit] = 0;
+        int i = stones == 1 ? Next(pit) : pit;
+        for (; ; i = Next(i))
+        {
+            s[Owner(i)]++;
+            if (--stones == 0) break;
+        }
+
+        bool captured = false;
+        if (k.IsPitOf(i, them) && Owner(i) == i)
+        {
+            if (s[i] % 2 == 0)
+            {
+                s[k.StoreOf(player)] += s[i];
+                s[i] = 0;
+                captured = true;
+            }
+            else if (s[i] == 3 && CanMakeTuzdyk(s, k, i, player))
+            {
+                s[k.StoreOf(player)] += 3;
+                s[i] = 0;
+                s[k.TuzdykCell(player)] = i + 1;
+                captured = true;
+            }
+        }
+
+        // A player left with nothing to sow ends the game: the other banks the stones on their row.
+        if (Result(s, k) == GameResult.InProgress && RowSeeds(s, k, them) == 0)
+            for (int c = 0; c < k.Pits; c++)
+            {
+                int cell = k.FirstPit(player) + c;
+                s[k.StoreOf(player)] += s[cell];
+                s[cell] = 0;
+            }
+        return new SowOutcome(false, captured);
+    }
+
+    /// <summary>
+    /// A tuzdyk: one each, never the opponent's ninth pit, and never the pit matching the opponent's
+    /// own tuzdyk (their 3rd pit if theirs is your 3rd).
+    /// </summary>
+    private static bool CanMakeTuzdyk(int[] s, Kind k, int pit, Player player)
+    {
+        var them = Opponent(player);
+        if (s[k.TuzdykCell(player)] != 0) return false;
+        int number = pit - k.FirstPit(them);
+        if (number == k.Pits - 1) return false;
+        int theirs = s[k.TuzdykCell(them)] - 1;
+        return theirs < 0 || theirs - k.FirstPit(player) != number;
+    }
 
     /// <summary>Kalah, and Congkak with relay sowing.</summary>
     private static SowOutcome SowKalah(int[] s, Kind k, int pit, Player player)
@@ -313,6 +417,7 @@ public sealed class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
     private static bool IsOver(int[] s, Kind k)
     {
         if (k.Rules == Oware && (s[k.XStore] >= OwareWinning || s[k.OStore] >= OwareWinning)) return true;
+        if (k.Rules == Toguz && (s[k.XStore] >= ToguzWinning || s[k.OStore] >= ToguzWinning)) return true;
         return RowSeeds(s, k, Player.X) == 0 && RowSeeds(s, k, Player.O) == 0;
     }
 
@@ -351,8 +456,9 @@ public sealed class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
         if (moves.Count == 0) return null;
         var k = KindOf(board);
         var s = Read(board);
-        // Relay sowing makes each Congkak move long, so it searches less deep.
-        int depth = k.Rules == Congkak ? 6 : 9;
+        // Relay sowing makes each Congkak move long, and Toguz Korgool has 9 pits to choose from,
+        // so they search less deep.
+        int depth = k.Rules switch { Congkak => 6, Toguz => 6, _ => 9 };
 
         int pick = difficulty switch
         {
@@ -425,6 +531,12 @@ public sealed class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
     {
         var them = Opponent(me);
         int banked = s[k.StoreOf(me)] - s[k.StoreOf(them)];
+        if (k.Rules == Toguz)
+        {
+            // A tuzdyk keeps paying for the rest of the game, more so early on.
+            int tuzdyks = (s[k.TuzdykCell(me)] != 0 ? 1 : 0) - (s[k.TuzdykCell(them)] != 0 ? 1 : 0);
+            return 4 * banked + 12 * tuzdyks;
+        }
         if (k.Rules == Oware)
         {
             int targets = 0;
@@ -447,9 +559,15 @@ public sealed class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
         if (toMove == Player.None || !IsValidBoard(board)) return null;
         if (ExtraTurnFor(board) == toMove) return "Your last seed landed in your store, so you go again!";
         var k = KindOf(board);
-        if (k.Rules != Oware) return null;
+        if (k.Rules is not (Oware or Toguz)) return null;
         var s = Read(board);
         if (Result(s, k) != GameResult.InProgress) return null;
+        if (k.Rules == Toguz)
+        {
+            int mine = s[k.TuzdykCell(toMove)] - 1;
+            string tuzdyk = mine < 0 ? "" : FormattableString.Invariant($" Your tuzdyk is their pit {mine - k.FirstPit(Opponent(toMove)) + 1}.");
+            return FormattableString.Invariant($"Banked: you {s[k.StoreOf(toMove)]}, them {s[k.StoreOf(Opponent(toMove))]}. {ToguzWinning} wins.{tuzdyk}");
+        }
         if (RowSeeds(s, k, Opponent(toMove)) == 0) return "Your opponent has no seeds: you must sow into their row.";
         return FormattableString.Invariant($"Captured: you {s[k.StoreOf(toMove)]}, them {s[k.StoreOf(Opponent(toMove))]}. {OwareWinning} wins.");
     }

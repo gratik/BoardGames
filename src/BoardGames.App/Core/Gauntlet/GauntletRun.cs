@@ -23,7 +23,7 @@ public static class GauntletCatalog
         ("Make a line or a connection", [GameType.TicTacToe, GameType.ConnectFour, GameType.Gomoku, GameType.Hex]),
         ("Capture", [GameType.Breakthrough, GameType.Konane, GameType.Alquerque, GameType.HasamiShogi, GameType.Surakarta, GameType.NineMensMorris]),
         ("Race with dice", [GameType.Ur, GameType.Senet]),
-        ("Sow, flip or block", [GameType.Mancala, GameType.Othello, GameType.DotsAndBoxes, GameType.MuTorere]),
+        ("Sow, flip or block", [GameType.Mancala, GameType.ToguzKorgool, GameType.Othello, GameType.DotsAndBoxes, GameType.MuTorere]),
     ];
 
     /// <summary>

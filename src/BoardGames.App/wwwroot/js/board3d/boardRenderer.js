@@ -489,7 +489,7 @@ class BoardRenderer {
             return;
         }
 
-        if (state.game === 'Mancala') {
+        if (state.game === 'Mancala' || state.game === 'ToguzKorgool') {
             this.sowMancala(state, next);
             return;
         }

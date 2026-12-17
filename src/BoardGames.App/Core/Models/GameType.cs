@@ -47,5 +47,6 @@ public enum GameType
     MuTorere,
     HasamiShogi,
     Yote,
-    Dominoes
+    Dominoes,
+    ToguzKorgool
 }

@@ -199,7 +199,7 @@ public static class CellDescription
             return here.Count == 0 ? "empty" : string.Join(" and ", here) + (here.Count == 1 ? " token" : " tokens");
         }
         // Only stacking games use the count; other rules keep their own bookkeeping in it (e.g. chess).
-        bool counted = game is GameType.Mancala or GameType.Backgammon or GameType.Bao;
+        bool counted = game is GameType.Mancala or GameType.ToguzKorgool or GameType.Backgammon or GameType.Bao;
         if (game == GameType.Bao) return count == 0 ? "empty" : count == 1 ? "1 seed" : $"{count} seeds";
         if (!counted) count = 0;
         if (owner == Player.None) return count > 0 ? (count == 1 ? "1 seed" : $"{count} seeds") : "empty";
@@ -311,6 +311,7 @@ public static class CellDescription
             case GameType.Goose when size == GooseRules.BoardDimension:
                 return GooseCell(index, owner, count);
             case GameType.Mancala when size is MancalaRules.BoardDimension or 5:
+            case GameType.ToguzKorgool when size == ToguzKorgoolRules.BoardDimension:
             {
                 int pits = MancalaRules.PitsFor(size), ring = MancalaRules.RingFor(size);
                 if (index < pits) return $"X's pit {index + 1}, {Seeds(count)}";
@@ -318,6 +319,11 @@ public static class CellDescription
                 if (index < 2 * pits + 1) return $"O's pit {index - pits}, {Seeds(count)}";
                 if (index == 2 * pits + 1) return $"O's store, {Seeds(count)}";
                 if (index == ring && owner != Player.None) return $"{who} goes again";
+                if (game == GameType.ToguzKorgool && (index == ring + 1 || index == ring + 2) && count > 0)
+                {
+                    int pit = count - 1; // X's tuzdyk is on O's row, O's on X's
+                    return index == ring + 1 ? $"X's tuzdyk: O's pit {pit - pits}" : $"O's tuzdyk: X's pit {pit + 1}";
+                }
                 return "Not in play";
             }
             case GameType.DotsAndBoxes when index == DotsAndBoxesRules.ExtraTurnCell && piece == PieceType.Hit:

@@ -108,6 +108,14 @@ public static class TutorialCatalog
             Play("Your turn again."),
             Say("When one side runs out of seeds the game ends, and the most seeds in a store wins. " + Finish),
         ]),
+        new(GameType.ToguzKorgool,
+        [
+            Say("Your nine pits are the near row. Pick one and its stones are sown anticlockwise, the first one back into the pit you took them from. Stores are never sown into."),
+            Play("Pick one of your pits. Try to make your last stone land on an odd pile on the computer's side."),
+            Say("A last stone that makes an even number in one of the computer's pits takes them all. One that makes exactly 3 can win you a tuzdyk: a pit that banks stones for you for the rest of the game."),
+            Play("Your turn again."),
+            Say("82 stones wins. " + Finish),
+        ]),
         new(GameType.NineMensMorris,
         [
             Say("First you and the computer take turns placing your nine men on the points of the board."),

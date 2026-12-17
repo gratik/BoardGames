@@ -24,7 +24,8 @@ export function buildBoard(B, scene, mats, state) {
     switch (state.game) {
         case 'ConnectFour': return buildConnectFour(B, scene, mats, state);
         case 'CodeBreaker': return buildCodeBreaker(B, scene, mats, state);
-        case 'Mancala': return buildMancala(B, scene, mats, state);
+        case 'Mancala':
+        case 'ToguzKorgool': return buildMancala(B, scene, mats, state);
         case 'NineMensMorris': return buildMorris(B, scene, mats, state);
         case 'Hex': return buildHex(B, scene, mats, state);
         case 'DotsAndBoxes': return buildDots(B, scene, mats, state);
@@ -725,11 +726,11 @@ function buildCodeBreaker(B, scene, mats, state) {
 // ── Mancala: carved wooden board ─────────────────────────────────────
 
 /**
- * Pits a side and the cells of the stores: 6 pits on Kalah and Oware's 4×4 board, 7 on Congkak's 5×5
- * (mirrors MancalaRules.PitsFor).
+ * Pits a side and the cells of the stores: 6 pits on Kalah and Oware's 4×4 board, 7 on Congkak's 5×5,
+ * 9 on Toguz Korgool's 6×6 (mirrors MancalaRules.PitsFor).
  */
 export function mancalaLayout(size) {
-    const pits = size >= 5 ? 7 : 6;
+    const pits = size >= 6 ? 9 : size >= 5 ? 7 : 6;
     return { pits, xStore: pits, oStore: 2 * pits + 1, ring: 2 * pits + 2 };
 }
 

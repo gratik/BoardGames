@@ -2,7 +2,7 @@
 
 import { ease } from './tween.js';
 import { normaliseHex } from './materials.js';
-import { backgammonCell } from './boards.js';
+import { backgammonCell, mancalaLayout } from './boards.js';
 import { MOVEMENT_GAMES, LINE_GAMES, LAST_MOVE_TILES, LAST_MOVE_RINGS, GHOST_GAMES, COLOURS } from './palette.js';
 import { variantFor } from './pieceVariants.js';
 
@@ -321,7 +321,15 @@ export const markerMethods = {
 
         // Mancala and Bao: ring the pits you may sow from (in Bao, also the pits to pick a direction or
         // kichwa by), and label every pit with its seed count.
-        if (game === 'Mancala' || game === 'Bao') {
+        if (game === 'Mancala' || game === 'ToguzKorgool' || game === 'Bao') {
+            // Toguz Korgool: each tuzdyk (kept after the stores as its pit + 1) gets a ring in its owner's colour.
+            if (game === 'ToguzKorgool') {
+                const { ring } = mancalaLayout(state.size);
+                [[ring + 1, state.xColor], [ring + 2, state.oColor]].forEach(([cell, colour]) => {
+                    const pit = (state.counts[cell] ?? 0) - 1;
+                    if (pit >= 0 && has(pit)) this.ring(pit, colour, 1.06, 0.07, false, 0.95);
+                });
+            }
             for (const i of state.clickable) if (has(i)) this.ring(i, COLOURS.valid, 1.02, 0.035, state.validDestinations.includes(i), 0.6);
             for (const [i, cell] of this.board.cells) {
                 const n = state.counts[i] ?? 0;
