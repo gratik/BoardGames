@@ -50,6 +50,103 @@ public static class StyledMoves
         return moves[random.Next(moves.Count)];
     }
 
+    /// <summary>
+    /// For a game with its own computer: starts from <paramref name="pick"/>, that computer's move, and swaps
+    /// it for one the style likes better only if the game's own position score, after the opponent's best
+    /// reply, rates it at least as well. So Blaze takes a piece only where taking it is safe by the game's
+    /// own lights, and nothing changes where a turn isn't a plain move and a reply (dice, throws, chains):
+    /// those keep the game's move.
+    /// </summary>
+    public static int Nudge(Board board, Player player, IGameRules rules, AiStyle style, int? lastMove, int pick, Random random)
+    {
+        if (style == AiStyle.None) return pick;
+        List<int> moves;
+        try { moves = AllMoves(board, player, rules); }
+        catch (Exception) { return pick; }
+        if (!moves.Contains(pick) || moves.Count < 2) return pick;
+
+        var opponent = player.Next();
+        int replies = 0;
+        var looks = new Dictionary<int, Look>();
+        foreach (int m in moves)
+        {
+            var look = LookAhead(board, player, opponent, rules, m, ref replies);
+            if (look is null)
+            {
+                if (m == pick) return pick; // the game's own move can't be judged this way: keep it
+                continue;
+            }
+            looks[m] = look.Value;
+            if (replies > ReplyBudget) return pick;
+        }
+        var mine = looks[pick];
+        if (mine.Wins) return pick;
+        var safe = looks.Where(kv => kv.Value.Wins || kv.Value.Safety >= mine.Safety).ToList();
+
+        switch (style)
+        {
+            case AiStyle.Copycat when Mirror(board, lastMove, safe.Select(kv => kv.Key).ToList()) is int echo:
+                return echo;
+            case AiStyle.Aggressive:
+            {
+                int most = safe.Max(kv => kv.Value.Taken);
+                if (most <= mine.Taken) return pick;
+                var best = safe.Where(kv => kv.Value.Taken == most).Select(kv => kv.Key).ToList();
+                return best[random.Next(best.Count)];
+            }
+            case AiStyle.Hoarder:
+            {
+                int most = safe.Max(kv => kv.Value.Kept);
+                if (most <= mine.Kept) return pick;
+                var best = safe.Where(kv => kv.Value.Kept == most).Select(kv => kv.Key).ToList();
+                return best[random.Next(best.Count)];
+            }
+        }
+        return pick;
+    }
+
+    /// <summary>
+    /// A move seen one reply ahead: what it takes, the fewest pieces it keeps after any reply, and the
+    /// game's own score after the opponent's best reply by that score.
+    /// </summary>
+    private readonly record struct Look(bool Wins, int Taken, int Kept, int Safety);
+
+    private static Look? LookAhead(Board board, Player me, Player them, IGameRules rules, int move, ref int replies)
+    {
+        try
+        {
+            var (from, to) = Decode(move);
+            var after = board.Clone();
+            rules.ExecuteMove(after, from, to, me);
+            int taken = PiecesOf(board, them) - PiecesOf(after, them);
+            var result = rules.CheckResult(after, them);
+            if (result != GameResult.InProgress)
+            {
+                bool won = result == (me == Player.X ? GameResult.XWins : GameResult.OWins);
+                return new Look(won, taken, PiecesOf(after, me), won ? int.MaxValue : int.MinValue);
+            }
+            var answers = AllMoves(after, them, rules);
+            if (answers.Count == 0) return null; // not the opponent's turn yet (a chain, a throw): can't judge
+            int kept = PiecesOf(after, me), safety = int.MaxValue;
+            foreach (int r in answers)
+            {
+                replies++;
+                var (rf, rt) = Decode(r);
+                var next = after.Clone();
+                rules.ExecuteMove(next, rf, rt, them);
+                kept = Math.Min(kept, PiecesOf(next, me));
+                safety = Math.Min(safety, rules.CheckResult(next, me) != GameResult.InProgress
+                    ? (rules.CheckResult(next, me) == (me == Player.X ? GameResult.XWins : GameResult.OWins) ? int.MaxValue : int.MinValue)
+                    : rules.HeuristicEvaluate(next, me));
+            }
+            return new Look(false, taken, kept, safety);
+        }
+        catch (Exception)
+        {
+            return null; // a special move (a throw, a drop) this simple look can't play
+        }
+    }
+
     /// <summary>The cell opposite <paramref name="index"/>, through the middle of the board.</summary>
     public static int MirrorCell(Board board, int index) => board.CellCount - 1 - index;
 

@@ -128,4 +128,86 @@ public class PersonalityTests
             Assert.All(new[] { p.Hello, p.Taunt, p.Gloat, p.Concede, p.Shrug }, lines => Assert.NotEmpty(lines));
         });
     }
+
+    // ── Games with their own computer: the style nudges that computer's move ──
+
+    private static int Move(int from, int to) => (from + 1) * 10000 + to;
+
+    /// <summary>White: king g1, rook a1. Black: king h8, a knight on a5, and (if asked) a pawn on b6 guarding it.</summary>
+    private static Board KnightOnA5(bool guarded)
+    {
+        var board = new Board(new BoardConfiguration(8, 8));
+        board.MakeMove(62, Player.X, PieceType.King);
+        board.MakeMove(56, Player.X, PieceType.Rook);
+        board.MakeMove(7, Player.O, PieceType.King);
+        board.MakeMove(24, Player.O, PieceType.Knight);
+        if (guarded) board.MakeMove(17, Player.O, PieceType.Pawn);
+        return board;
+    }
+
+    [Fact]
+    public void Blaze_InChess_TakesAFreePiece_OverTheGamesQuietMove()
+    {
+        var board = KnightOnA5(guarded: false);
+        int quiet = Move(62, 61); // Kf1
+        int chosen = StyledMoves.Nudge(board, Player.X, new ChessRules(), AiStyle.Aggressive, null, quiet, new Random(1));
+        Assert.Equal(Move(56, 24), chosen); // Rxa5
+    }
+
+    [Fact]
+    public void Blaze_InChess_LeavesAGuardedPiece_WhereTakingItLosesTheRook()
+    {
+        var board = KnightOnA5(guarded: true);
+        int quiet = Move(62, 61);
+        int chosen = StyledMoves.Nudge(board, Player.X, new ChessRules(), AiStyle.Aggressive, null, quiet, new Random(1));
+        Assert.Equal(quiet, chosen);
+    }
+
+    [Fact]
+    public void Magpie_InChess_MovesAnAttackedRookAway()
+    {
+        // The rook on a1 is attacked by the knight on b3; the game's own move here (a king step) would leave it.
+        var board = new Board(new BoardConfiguration(8, 8));
+        board.MakeMove(62, Player.X, PieceType.King);
+        board.MakeMove(56, Player.X, PieceType.Rook);
+        board.MakeMove(7, Player.O, PieceType.King);
+        board.MakeMove(41, Player.O, PieceType.Knight); // b3
+        var rules = new ChessRules();
+        int chosen = StyledMoves.Nudge(board, Player.X, rules, AiStyle.Hoarder, null, Move(62, 61), new Random(1));
+        Assert.NotEqual(Move(62, 61), chosen);
+        var after = board.Clone();
+        rules.ExecuteMove(after, chosen / 10000 - 1, chosen % 10000, Player.X);
+        Assert.All(AllMoves(after, Player.O, rules), r =>
+        {
+            var next = after.Clone();
+            rules.ExecuteMove(next, r / 10000 - 1, r % 10000, Player.O);
+            Assert.Equal(2, StyledMoves.PiecesOf(next, Player.X)); // nothing left to take
+        });
+    }
+
+    [Fact]
+    public void AThrowOfTheDice_IsNeverNudged()
+    {
+        var board = new Board(new BoardConfiguration(PulucRules.Size, PulucRules.Size));
+        var rules = new PulucRules();
+        rules.InitializeBoard(board);
+        int throwMove = Move(PulucRules.ThrowFrom + 3, PulucRules.KernelsCell);
+        foreach (var style in new[] { AiStyle.Aggressive, AiStyle.Hoarder, AiStyle.Copycat })
+            Assert.Equal(throwMove, StyledMoves.Nudge(board, Player.X, rules, style, null, throwMove, new Random(1)));
+    }
+
+    [Fact]
+    public async Task Personalities_PlayChess_AgainstTheGamesOwnComputer_WithoutBreakingAnyRule()
+    {
+        var engine = CreateEngine();
+        await engine.StartGame(GameType.Chess, GameMode.PvC, Difficulty.Medium, new BoardConfiguration(8, 8));
+        engine.Style = AiStyle.Aggressive;
+        for (int i = 0; i < 40 && engine.Result == GameResult.InProgress; i++)
+        {
+            var moves = AllMoves(engine.Board, engine.CurrentPlayer, engine.Rules);
+            int m = moves[i * 7 % moves.Count];
+            await engine.MakeMove(m / 10000 - 1, m % 10000);
+            if (engine.Result == GameResult.InProgress) await engine.TriggerAiMove();
+        }
+    }
 }

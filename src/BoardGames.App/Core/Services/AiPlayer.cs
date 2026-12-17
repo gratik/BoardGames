@@ -48,8 +48,10 @@ public sealed class AiPlayer : IAiPlayer
     public int ChooseStyledMove(Board board, Player player, IGameRules rules, AiStyle style, int? lastMove)
     {
         if (style == AiStyle.None) return ChooseMove(board, player, Difficulty.Medium, rules);
+        // A game with its own computer: its Medium move, swapped for a move in the personality's style
+        // only where the game's own judgement says that's no worse.
         if (rules is IAiMoveProvider provider && provider.ChooseAiMove(board, player, Difficulty.Medium) is int move)
-            return move;
+            return StyledMoves.Nudge(board, player, rules, style, lastMove, move, _random);
         return StyledMoves.Choose(board, player, rules, style, lastMove, _random);
     }
 
