@@ -206,7 +206,7 @@ public class PersonalityTests
         {
             var moves = AllMoves(engine.Board, engine.CurrentPlayer, engine.Rules);
             int m = moves[i * 7 % moves.Count];
-            await engine.MakeMove(m / 10000 - 1, m % 10000);
+            await engine.HumanMove(m / 10000 - 1, m % 10000);
             if (engine.Result == GameResult.InProgress) await engine.TriggerAiMove();
         }
     }

@@ -547,7 +547,6 @@ else
         if (_clipRunning) return;
         _clipRunning = true;
         _clipNotice = "Recording the game: it takes about as long as the clip. Keep this tab open.";
-        StateHasChanged();
         try
         {
             var engine = ViewModel.Engine;
@@ -572,7 +571,6 @@ else
         catch (Exception ex) when (BoardGames.App.Infrastructure.SafeJs.IsUnavailable(ex)) { _clipNotice = null; }
         catch (TaskCanceledException) { _clipNotice = "The clip took too long and was stopped."; }
         _clipRunning = false;
-        StateHasChanged();
     }
 
     private async Task RefreshStats()
