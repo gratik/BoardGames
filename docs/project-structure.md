@@ -109,10 +109,12 @@ BoardGames.App/
 ├── Components/
 │   ├── App.razor / Routes.razor
 │   ├── Pages/
-│   │   └── Home.razor           # Main game page
+│   │   ├── Home.razor           # Main game page
+│   │   └── PrintAndPlay.razor   # /print/{game}: the board, pieces and rules, laid out to print
 │   ├── Layout/
 │   │   ├── MainLayout.razor     # Header: logo, game picker, mode/difficulty controls
 │   │   ├── GamePicker.razor     # Visual game chooser (icons and taglines from GameCatalog)
+│   │   ├── PrintLayout.razor    # Bare layout for printable pages
 │   │   ├── ThemeToggle.razor
 │   │   └── ReconnectModal.razor # Blazor reconnect overlay
 │   ├── Game/

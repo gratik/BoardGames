@@ -23,6 +23,8 @@
                         </ul>
                     </aside>
                     <main class="help-main">
+                        <a class="btn btn-sm btn-outline help-print" href="@($"/print/{SelectedGame}")" target="_blank" rel="noopener"
+                           title="The board, its pieces and these rules, laid out to print or save as a PDF">🖨️ Print and play</a>
                         @if (HelpComponent(SelectedGame) is { } help)
                         {
                             <DynamicComponent Type="help" />

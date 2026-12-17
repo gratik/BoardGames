@@ -182,3 +182,10 @@
     white-space: nowrap;
     margin: 0;
 }
+
+/* Flat (printed) chequered boards: the dark squares. */
+.board ::deep .cell.cell-dark {
+    background: #9c7a5b;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+}

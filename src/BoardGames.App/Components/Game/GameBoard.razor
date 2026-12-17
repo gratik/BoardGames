@@ -39,6 +39,7 @@
                         {
                             var index = currentLayer * Engine.Board.Size * Engine.Board.Size + row * Engine.Board.Size + col;
                             var resetClass = ShowResetAnim && ViewBoard[index] == Player.None ? "cell-reset" : string.Empty;
+                            if (Flat && Chequered && (row + col) % 2 == 1) resetClass += " cell-dark"; // printed: the dark squares
                             AiMoveEvaluation? aiEval = GetAiEval(index);
 
                             <GameCell Index="index"
@@ -124,6 +125,12 @@
     /// <summary>Blocks moves, e.g. while it's the online opponent's turn.</summary>
     [Parameter] public bool InputLocked { get; set; }
 
+    /// <summary>Just the drawn grid, no 3D scene: for printing.</summary>
+    [Parameter] public bool Flat { get; set; }
+
+    /// <summary>Boards with light and dark squares (as the 3D renderer draws them).</summary>
+    private bool Chequered => Engine.GameType is GameType.Chess or GameType.Draughts or GameType.Breakthrough;
+
     private Board ViewBoard => ReplayBoard ?? Engine.Board;
 
     private enum RendererStatus { Loading, Ready, Fallback }
@@ -135,6 +142,11 @@
     private ElementReference _stage;
     private ElementReference _canvas;
     private RendererStatus _status = RendererStatus.Loading;
+
+    protected override void OnInitialized()
+    {
+        if (Flat) _status = RendererStatus.Fallback;
+    }
     private IJSObjectReference? _module;
     private IJSObjectReference? _renderer;
     private DotNetObjectReference<GameBoard>? _selfRef;
@@ -201,6 +213,7 @@
         if (firstRender && !_navInitialised)
         {
             _navInitialised = true;
+            if (Flat) return; // the grid is the board
             await StartRendererAsync();
             return;
         }

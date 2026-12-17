@@ -258,3 +258,6 @@
         font-size: 0.9rem;
     }
 }
+
+/* Print and play: top right of the rules. */
+.help-print { float: right; margin: 0 0 0.5rem 0.75rem; }

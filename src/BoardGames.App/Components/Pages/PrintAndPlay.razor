@@ -1,0 +1,200 @@
+@page "/print/{Game}"
+@layout PrintLayout
+@using Microsoft.Extensions.Logging
+@using BoardGames.App.Components.Dialogs
+@using BoardGames.App.Core.Interfaces
+@using BoardGames.App.Core.Tour
+@using BoardGames.App.Core.Services
+@using BoardGames.App.Infrastructure
+@inject IAiPlayer AiPlayer
+@inject ILogger<GameEngine> EngineLogger
+@inject IJSRuntime JS
+
+@* Print and play: a game's starting board, its rules and its pieces, laid out to print (or save as a PDF).
+   It has its own engine, so opening it never touches a game in progress. *@
+
+<PageTitle>@(_game?.Name ?? "Print and play") · Print and play</PageTitle>
+
+@if (_game is null || _engine is null)
+{
+    <main class="print-page">
+        <h1>Print and play</h1>
+        <p>There's no game called “@Game”. <a href="/">Back to the games</a></p>
+    </main>
+}
+else
+{
+    <main class="print-page">
+        <div class="print-actions no-print">
+            <a class="btn btn-sm btn-outline" href="/">← Back to the games</a>
+            <button class="btn btn-sm btn-primary" @onclick="PrintAsync">🖨️ Print or save as PDF</button>
+            <span class="print-tip">Tip: in the print dialog, choose “Save as PDF” for a file.</span>
+        </div>
+
+        <header class="print-head">
+            <h1>@_game.Icon @_game.Name</h1>
+            @if (_stop is { } stop)
+            {
+                <p class="print-origin">@stop.Place · @stop.Era</p>
+                <p class="print-story">@stop.Story</p>
+            }
+            else if (!string.IsNullOrEmpty(_game.Tagline))
+            {
+                <p class="print-story">@_game.Tagline</p>
+            }
+            <p class="print-players">@PlayersText</p>
+        </header>
+
+        <div class="print-view no-print" role="group" aria-label="How to draw the board">
+            <span>Board:</span>
+            <button class="btn btn-xs @(_usePicture ? "btn-primary" : "btn-outline")" aria-pressed="@(_usePicture ? "true" : "false")" @onclick="() => _usePicture = true">As drawn in 3D, from above</button>
+            <button class="btn btn-xs @(!_usePicture ? "btn-primary" : "btn-outline")" aria-pressed="@(!_usePicture ? "true" : "false")" @onclick="() => _usePicture = false">Flat grid with symbols</button>
+        </div>
+        <section class="print-board" aria-label="The board at the start">
+            @* Always in the page, so the picture (set by the browser, not sent through here) survives switching views. *@
+            <img class="print-board-img" data-print-board hidden="@(!_usePicture || !_pictureReady)" alt="@($"The {_game.Name} board at the start")" />
+            @if (_usePicture && !_pictureReady && !_pictureFailed)
+            {
+                <p class="print-drawing">Drawing the board…</p>
+            }
+            else if (!_usePicture || _pictureFailed)
+            {
+                <GameBoard Engine="_engine" Flat="true" InputLocked="true" Graphics="_flatGraphics" />
+            }
+        </section>
+
+        <section class="print-pieces">
+            <h2>Pieces</h2>
+            @if (_startPieces.Count == 0)
+            {
+                <p>The board starts empty. Use coins, buttons or counters in @(_players == 2 ? "two colours" : $"{_players} colours"), about @_emptyCounters each, or cut out the counters below.</p>
+            }
+            else
+            {
+                <ul>
+                    @foreach (var (side, pieces) in _startPieces)
+                    {
+                        <li><strong>@SideName(side):</strong> @string.Join(", ", pieces.Select(p => $"{p.Count} {Plural(p.Piece, p.Count)}"))</li>
+                    }
+                </ul>
+            }
+
+            <div class="print-counters">
+                @foreach (var (side, piece, label) in Counters())
+                {
+                    <span class="counter counter-@((int)side % 6)" title="@SideName(side)">@label</span>
+                }
+            </div>
+        </section>
+
+        @if (HelpDialog.HelpComponent(_game.Type) is { } help)
+        {
+            <section class="print-rules">
+                <h2>How to play</h2>
+                <DynamicComponent Type="help" />
+            </section>
+        }
+
+        <footer class="print-foot">From the Board Games collection. Play it online too, against a friend or the computer.</footer>
+    </main>
+}
+
+@code {
+    [Parameter] public string Game { get; set; } = "";
+
+    private GameDescriptor? _game;
+    private GameEngine? _engine;
+    private TourStop? _stop;
+    private int _players = 2;
+    private int _emptyCounters;
+    private List<(Player Side, List<(PieceType Piece, int Count)> Pieces)> _startPieces = [];
+    private readonly GraphicsSettings _flatGraphics = new(Animations: false, Effects: false, ReduceMotion: true);
+    private bool _usePicture = true;
+    private bool _pictureReady;
+    private bool _pictureFailed;
+    private GameType? _pictureFor;
+
+    /// <summary>Games whose pieces only tell apart by their symbols, which a picture from above loses.</summary>
+    private static bool FlatByDefault(GameType game) => game is GameType.Chess;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _game = Enum.TryParse<GameType>(Game, ignoreCase: true, out var type) ? GameCatalog.All.FirstOrDefault(g => g.Type == type) : null;
+        if (_game is null) return;
+
+        _stop = WorldTour.AllStops.FirstOrDefault(s => s.Game == _game.Type);
+        if (_pictureFor != _game.Type) { _pictureReady = false; _pictureFailed = false; _usePicture = !FlatByDefault(_game.Type); }
+        _players = _game.SupportedPlayerCounts.Where(n => n <= 4).DefaultIfEmpty(2).Max();
+        var rules = (IGameRules)Activator.CreateInstance(_game.RulesType)!;
+        IGameRules[] rulesets = rules is TicTacToeRules ? [rules] : [rules, new TicTacToeRules()]; // the engine starts on Tic-Tac-Toe
+        _engine = new GameEngine(AiPlayer, rulesets, EngineLogger);
+        var config = new BoardConfiguration(_game.BoardSize, _game.WinLength ?? _game.BoardSize, _game.Depth) { Players = _players };
+        await _engine.StartGame(_game.Type, GameMode.PvP, Difficulty.Medium, config);
+
+        var board = _engine.Board;
+        _startPieces = PlayerTurns.InPlay(_players)
+            .Select(side => (side, Enumerable.Range(0, board.CellCount)
+                .Where(i => board[i] == side && board.GetPiece(i) != PieceType.None)
+                .GroupBy(i => board.GetPiece(i))
+                .Select(g => (g.Key, g.Count()))
+                .OrderByDescending(p => p.Item2)
+                .ToList()))
+            .Where(s => s.Item2.Count > 0)
+            // A lone marker beside real pieces is the game's own token (a dice cup, a turn marker), not a piece.
+            .Select(s => s.Item2.Count > 1 ? (s.side, s.Item2.Where(p => p.Key != PieceType.Mark).ToList()) : s)
+            .ToList();
+        int cellsInPlay = Enumerable.Range(0, board.CellCount).Count(i => board[i] == Player.None) + _startPieces.Sum(s => s.Pieces.Sum(p => p.Count));
+        _emptyCounters = Math.Clamp((cellsInPlay + _players - 1) / _players, 4, 30);
+    }
+
+    private string PlayersText => _game!.SupportedPlayerCounts.Count == 1
+        ? $"{_game.SupportedPlayerCounts[0]} players"
+        : $"{_game.SupportedPlayerCounts.Min()} to {_game.SupportedPlayerCounts.Max()} players";
+
+    private string SideName(Player side) => _players == 2 && side == Player.X ? $"{_game!.FirstSide.Replace("Play ", "", StringComparison.OrdinalIgnoreCase)} (moves first)"
+        : _players == 2 && side == Player.O ? _game!.SecondSide.Replace("Play ", "", StringComparison.OrdinalIgnoreCase)
+        : PlayerTurns.DefaultName(side);
+
+    private static string Plural(PieceType piece, int count)
+    {
+        string name = piece switch
+        {
+            PieceType.None => "piece",
+            PieceType.Mark => "counter",
+            _ => System.Text.RegularExpressions.Regex.Replace(piece.ToString(), "(?<=[a-z])([A-Z])", " $1").ToLowerInvariant(),
+        };
+        return count == 1 ? name : name.EndsWith('s') ? name : name.EndsWith('y') ? name[..^1] + "ies" : name + "s";
+    }
+
+    /// <summary>One cut-out counter per starting piece, labelled by its kind; blank ones when the board starts empty.</summary>
+    private IEnumerable<(Player Side, PieceType Piece, string Label)> Counters()
+    {
+        if (_startPieces.Count == 0)
+        {
+            foreach (var side in PlayerTurns.InPlay(_players))
+                for (int i = 0; i < Math.Min(_emptyCounters, 24); i++) yield return (side, PieceType.None, "");
+            yield break;
+        }
+        foreach (var (side, pieces) in _startPieces)
+            foreach (var (piece, count) in pieces)
+                for (int i = 0; i < Math.Min(count, 40); i++)
+                    yield return (side, piece, piece is PieceType.None or PieceType.Mark or PieceType.Pawn ? "" : piece.ToString()[..1]);
+    }
+
+    private async Task PrintAsync() => await JS.TryInvokeVoidAsync("print");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_game is null || _pictureFor == _game.Type) return;
+        _pictureFor = _game.Type;
+        try
+        {
+            var json = BoardGames.App.Components.Game.Rendering.BoardSceneState.Preview(_game, _players).ToJson();
+            var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/board3d/boardRenderer.js");
+            _pictureReady = module is not null && await module.InvokeAsync<bool>("fillPrint", json, 1600, "img[data-print-board]");
+        }
+        catch (Exception ex) when (SafeJs.IsUnavailable(ex)) { _pictureReady = false; }
+        _pictureFailed = !_pictureReady; // no WebGL: the flat grid it is
+        StateHasChanged();
+    }
+}

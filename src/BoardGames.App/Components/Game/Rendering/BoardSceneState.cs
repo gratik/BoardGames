@@ -197,10 +197,10 @@ public sealed record BoardSceneState
     /// A game's opening position, for the start screen's board previews: built from a fresh rules
     /// instance (so live games are untouched) with default colours and light graphics settings.
     /// </summary>
-    public static BoardSceneState Preview(GameDescriptor game)
+    public static BoardSceneState Preview(GameDescriptor game, int players = 2)
     {
         var rules = (IGameRules)Activator.CreateInstance(game.RulesType)!;
-        var board = new Board(new BoardConfiguration(game.BoardSize, game.WinLength ?? game.BoardSize, game.Depth));
+        var board = new Board(new BoardConfiguration(game.BoardSize, game.WinLength ?? game.BoardSize, game.Depth) { Players = players });
         rules.InitializeBoard(board);
         int count = board.CellCount;
         var owners = new int[count];

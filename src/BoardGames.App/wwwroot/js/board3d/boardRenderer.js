@@ -69,6 +69,82 @@ export async function renderPreview(json, width = 480, height = 270) {
     }
 }
 
+/**
+ * A board seen straight on for printing: from above (or from the front, for upright boards like
+ * Connect Four), with an orthographic camera, no backdrop, shadows or effects, on white. Returns a
+ * PNG data URL about `size` pixels across, or null if WebGL is unavailable.
+ */
+export async function renderPrint(json, size = 1600) {
+    const B = await loadBabylon();
+    if (!B || !B.Engine.isSupported()) return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    canvas.style.cssText = `position:fixed;left:-10000px;top:0;width:${size}px;height:${size}px;pointer-events:none`;
+    document.body.appendChild(canvas);
+    const r = new BoardRenderer(canvas, null, null);
+    r.preview = true;
+    try {
+        r.B = B;
+        r.init();
+        r.engine.stopRenderLoop();
+        const state = JSON.parse(json);
+        state.graphics = { ...(state.graphics ?? {}), backgrounds: false, shadows: false, effects: false, animations: false };
+        r.apply(state);
+        await new Promise(res => r.scene.executeWhenReady(res));
+        const box = r.boardBounds();
+        if (!box) return null;
+
+        // Fit the picture to the board: its width by its depth (or height, seen from the front).
+        const vertical = !!r.board.vertical;
+        const w = box.max.x - box.min.x;
+        const h = vertical ? box.max.y - box.min.y : box.max.z - box.min.z;
+        const aspect = Math.min(2, Math.max(0.5, h / w));
+        canvas.width = size;
+        canvas.height = Math.round(size * aspect);
+        canvas.style.height = `${canvas.height}px`;
+        r.engine.resize();
+
+        const cam = r.camera;
+        cam.lowerRadiusLimit = cam.upperRadiusLimit = null;
+        cam.lowerBetaLimit = 0;
+        cam.upperBetaLimit = Math.PI;
+        cam.mode = B.Camera.ORTHOGRAPHIC_CAMERA;
+        const halfW = (w / 2) * 1.04, halfH = halfW * aspect;
+        cam.orthoLeft = -halfW;
+        cam.orthoRight = halfW;
+        cam.orthoTop = halfH;
+        cam.orthoBottom = -halfH;
+        cam.setTarget(box.center);
+        cam.alpha = -Math.PI / 2;
+        cam.beta = vertical ? Math.PI / 2 : 0.0001; // straight down (not quite 0: the camera's up would flip)
+        cam.radius = 60;
+        cam.minZ = 0.1;
+        cam.maxZ = 500;
+        r.scene.clearColor = new B.Color4(1, 1, 1, 1);
+        r.scene.render();
+        return canvas.toDataURL('image/png');
+    } catch (err) {
+        console.warn('[board3d] print picture failed:', err);
+        return null;
+    } finally {
+        r.dispose();
+        canvas.remove();
+    }
+}
+
+/**
+ * Draws the print picture straight into the <img> that `selector` finds (the picture is megabytes:
+ * far too big to hand back to .NET). Returns whether it worked.
+ */
+export async function fillPrint(json, size, selector) {
+    const url = await renderPrint(json, size);
+    const img = document.querySelector(selector);
+    if (!url || !img) return false;
+    img.src = url;
+    return true;
+}
+
 class BoardRenderer {
     constructor(canvas, domGrid, dotnet) {
         this.canvas = canvas;

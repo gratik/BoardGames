@@ -1,0 +1,85 @@
+.print-page {
+    max-width: 50rem;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+    color: var(--text-primary);
+    background: var(--surface);
+}
+
+.print-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+}
+
+.print-tip { color: var(--text-muted); font-size: 0.85rem; }
+
+.print-head h1 { margin: 0 0 0.25rem; font-size: 2rem; }
+.print-origin { margin: 0; font-weight: 600; color: var(--text-secondary); }
+.print-story { margin: 0.4rem 0; }
+.print-players { margin: 0.4rem 0 1rem; color: var(--text-secondary); }
+
+.print-view {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.print-board-img {
+    display: block;
+    width: 100%;
+    max-height: 24cm;
+    object-fit: contain;
+}
+
+.print-drawing { color: var(--text-muted); text-align: center; padding: 4rem 0; }
+
+.print-board {
+    margin: 1rem 0 1.5rem;
+    break-inside: avoid;
+}
+
+.print-pieces h2, .print-rules h2 { font-size: 1.3rem; margin: 1.25rem 0 0.5rem; }
+
+.print-counters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.75rem;
+    break-inside: avoid;
+}
+
+/* Cut along the dashed line. */
+.counter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6cm;
+    height: 1.6cm;
+    border-radius: 50%;
+    border: 2px dashed #555;
+    font-weight: 700;
+    font-size: 1rem;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+}
+
+.counter-1 { background: #1976d2; color: #fff; }
+.counter-2 { background: #d32f2f; color: #fff; }
+.counter-3 { background: #2e7d32; color: #fff; }
+.counter-4 { background: #f9a825; color: #222; }
+.counter-5 { background: #6a1b9a; color: #fff; }
+.counter-0 { background: #eee; color: #222; }
+
+.print-foot { margin-top: 2rem; color: var(--text-muted); font-size: 0.85rem; }
+
+@media print {
+    .print-page { max-width: none; padding: 0; color: #000; background: #fff; }
+    .no-print { display: none !important; }
+    .print-rules { break-before: page; }
+}
