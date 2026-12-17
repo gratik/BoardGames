@@ -18,6 +18,12 @@ public sealed record PlayerProgress(
     public int TotalWins => Records.Values.Sum(r => r.Wins);
     public int GamesTried => Records.Values.Count(r => r.Played > 0);
 
+    /// <summary>Gauntlets played to the end.</summary>
+    public int GauntletsFinished { get; init; }
+
+    /// <summary>The best gauntlet score (out of <see cref="Gauntlet.GauntletCatalog.MaxScore"/>), if one has been finished.</summary>
+    public int? GauntletBest { get; init; }
+
     /// <summary>The days the daily puzzle was solved, by the player's own calendar.</summary>
     public IReadOnlySet<DateOnly> DailiesSolved { get; init; } = new HashSet<DateOnly>();
 

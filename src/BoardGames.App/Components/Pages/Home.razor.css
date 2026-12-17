@@ -457,3 +457,31 @@
     color: var(--text-primary);
     font-weight: 600;
 }
+
+/* The gauntlet: its five games, how each went, and what's next. */
+.gauntlet-panel { border-left-color: #c53030; }
+
+.gauntlet-games {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+}
+
+.gauntlet-games li {
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+
+.gauntlet-games li.is-current {
+    border-color: var(--accent);
+    font-weight: 700;
+}
+
+.gauntlet-games li.is-next { opacity: 0.6; }
+.gauntlet-final { font-weight: 600; }

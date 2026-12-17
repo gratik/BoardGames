@@ -21,6 +21,9 @@ public interface IProgressService
     /// <summary>Records the daily puzzle for <paramref name="day"/> solved (and the puzzle itself).</summary>
     Task<IReadOnlyList<Achievement>> SolveDailyAsync(DateOnly day, string puzzleId);
 
+    /// <summary>Records a finished gauntlet's score and returns any achievements it unlocked.</summary>
+    Task<IReadOnlyList<Achievement>> FinishGauntletAsync(int score);
+
     /// <summary>Clears the per-game records (tutorials, puzzles and achievements are kept).</summary>
     Task ResetRecordsAsync();
 }

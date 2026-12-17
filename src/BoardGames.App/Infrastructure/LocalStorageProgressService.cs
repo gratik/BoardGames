@@ -21,6 +21,8 @@ public sealed class LocalStorageProgressService(IBrowserStorage storage) : IProg
         public HashSet<string> Puzzles { get; set; } = [];
         public Dictionary<string, DateTime> Unlocked { get; set; } = [];
         public HashSet<DateOnly> Dailies { get; set; } = [];
+        public int GauntletsFinished { get; set; }
+        public int? GauntletBest { get; set; }
     }
 
     private Stored? _data;
@@ -38,6 +40,12 @@ public sealed class LocalStorageProgressService(IBrowserStorage storage) : IProg
     {
         d.Puzzles.Add(puzzleId);
         d.Dailies.Add(day);
+    });
+
+    public Task<IReadOnlyList<Achievement>> FinishGauntletAsync(int score) => UpdateAsync(d =>
+    {
+        d.GauntletsFinished++;
+        d.GauntletBest = Math.Max(d.GauntletBest ?? 0, score);
     });
 
     public async Task ResetRecordsAsync()
@@ -59,7 +67,7 @@ public sealed class LocalStorageProgressService(IBrowserStorage storage) : IProg
 
     private static PlayerProgress Snapshot(Stored d) =>
         new(new Dictionary<GameType, GameRecord>(d.Records), new HashSet<GameType>(d.Tutorials), new HashSet<string>(d.Puzzles),
-            new Dictionary<string, DateTime>(d.Unlocked)) { DailiesSolved = new HashSet<DateOnly>(d.Dailies) };
+            new Dictionary<string, DateTime>(d.Unlocked)) { DailiesSolved = new HashSet<DateOnly>(d.Dailies), GauntletsFinished = d.GauntletsFinished, GauntletBest = d.GauntletBest };
 
     private async Task<Stored> LoadAsync()
     {

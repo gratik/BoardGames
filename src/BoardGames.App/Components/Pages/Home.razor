@@ -14,7 +14,9 @@
                OnDaily="ViewModel.StartDailyPuzzleAsync"
                TourProgress="@(ViewModel.IsOnline ? null : ViewModel.Progress)" ShowTour="ViewModel.ShowTour"
                OnShowTour="ViewModel.SetShowTour" OnTourPlay="ViewModel.PlayTourStopAsync"
-               OnWatch="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.StartTvAsync))" />
+               OnWatch="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.StartTvAsync))"
+               Gauntlet="ViewModel.Gauntlet" GauntletBest="ViewModel.Progress.GauntletBest"
+               OnGauntlet="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.GauntletFromLobbyAsync))" />
 }
 else
 {
@@ -98,6 +100,39 @@ else
                         </ol>
                     }
                     <button class="btn btn-sm btn-primary" @onclick="ViewModel.StopTvAsync">Stop watching</button>
+                </div>
+            }
+            @if (ViewModel.Gauntlet is { } run)
+            {
+                <div class="online-panel gauntlet-panel" role="region" aria-label="Gauntlet">
+                    <span>🏁 <strong>Gauntlet</strong> · @(run.IsOver ? "Finished" : $"Game {run.Results.Count + 1} of {run.Games.Count}") · @run.Score of @BoardGames.App.Core.Gauntlet.GauntletCatalog.MaxScore points</span>
+                    <ol class="gauntlet-games" aria-label="The five games">
+                        @for (int i = 0; i < run.Games.Count; i++)
+                        {
+                            var g = GameCatalog.Get(run.Games[i]);
+                            var result = i < run.Results.Count ? run.Results[i] : (BoardGames.App.Core.Progress.Outcome?)null;
+                            var state = result is not null ? "is-done" : i == run.Results.Count ? "is-current" : "is-next";
+                            var mark = result switch { BoardGames.App.Core.Progress.Outcome.Win => "✅", BoardGames.App.Core.Progress.Outcome.Draw => "➖", BoardGames.App.Core.Progress.Outcome.Loss => "❌", _ => "" };
+                            var said = result switch { BoardGames.App.Core.Progress.Outcome.Win => ", won", BoardGames.App.Core.Progress.Outcome.Draw => ", drawn", BoardGames.App.Core.Progress.Outcome.Loss => ", lost", _ => state == "is-current" ? ", now" : "" };
+                            <li class="@state" aria-label="@($"{g.Name}{said}")"><span aria-hidden="true">@g.Icon @g.Name @mark</span></li>
+                        }
+                    </ol>
+                    @if (run.IsOver)
+                    {
+                        var best = ViewModel.Progress.GauntletBest;
+                        <span class="gauntlet-final">You scored <strong>@run.Score</strong> of @BoardGames.App.Core.Gauntlet.GauntletCatalog.MaxScore@(best is int b && b > run.Score ? $". Your best is {b}." : best == run.Score ? ". Your best yet!" : ".")</span>
+                        <button class="btn btn-sm btn-primary" @onclick="ViewModel.StartGauntletAsync">Another gauntlet</button>
+                        <button class="btn btn-sm btn-outline" @onclick="ViewModel.EndGauntletAsync">Close</button>
+                    }
+                    else if (ViewModel.GauntletWaiting)
+                    {
+                        <button class="btn btn-sm btn-primary" @onclick="ViewModel.NextGauntletGameAsync">Next: @GameCatalog.Get(run.Current!.Value).Name →</button>
+                        <button class="btn btn-sm btn-outline" @onclick="ViewModel.EndGauntletAsync">Give up</button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-sm btn-outline" @onclick="ViewModel.EndGauntletAsync">Give up</button>
+                    }
                 </div>
             }
             @if (ViewModel.SharedView is { } shared)
@@ -411,6 +446,7 @@ else
                                    && ViewModel.Tutorial is null
                                    && ViewModel.Puzzle is null
                                    && !ViewModel.IsWatchingTv // the TV banner shows each result
+                                   && ViewModel.Gauntlet is null // and so does the gauntlet's
                                    && _dismissedResult != ResultKey;
 
     private void DismissResult() => _dismissedResult = ResultKey;

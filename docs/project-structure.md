@@ -36,6 +36,7 @@ BoardGames.App/
 │   ├── HomeViewModel.Review.cs  # Reviewing a finished game (off the circuit)
 │   ├── HomeViewModel.Progress.cs # Records and achievement toasts
 │   ├── HomeViewModel.Replay.cs  # Replay stepping and playback
+│   ├── HomeViewModel.Gauntlet.cs # The gauntlet: its games in turn, the score, and keeping it across a reload
 │   └── HomeViewModel.Tv.cs      # CvC TV: a different computer-vs-computer game after each one, and the scoreboard
 ├── Core/
 │   ├── Interfaces/
@@ -66,6 +67,8 @@ BoardGames.App/
 │   │   ├── PuzzleCatalog.cs     # The puzzles per game, easiest first, and the daily puzzle
 │   │   ├── PuzzleSession.cs     # One attempt: solved / failed / playing, hint and solution
 │   │   └── TimeControl.cs       # A clock setting ("5+3") and the presets on offer
+│   ├── Gauntlet/
+│   │   └── GauntletRun.cs       # The gauntlet's game pools and draw, and one run's results and score
 │   ├── Tour/
 │   │   └── WorldTour.cs         # The world tour: regions, stops with history, which are cleared and open
 │   ├── Review/

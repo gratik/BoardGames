@@ -37,6 +37,23 @@
         </button>
     }
 
+    @if (OnGauntlet.HasDelegate)
+    {
+        bool going = Gauntlet is { IsOver: false };
+        <button class="lobby-daily lobby-gauntlet" @onclick="OnGauntlet">
+            <span class="lobby-daily-icon" aria-hidden="true">🏁</span>
+            <span class="lobby-daily-body">
+                <span class="lobby-daily-label">Gauntlet</span>
+                <span class="lobby-daily-title">@(going ? $"Carry on: game {Gauntlet!.Results.Count + 1} of {Gauntlet.Games.Count}, {Gauntlet.Score} points so far" : "Five games, one score")</span>
+                <span class="lobby-daily-note">@(going ? "Your gauntlet is waiting." : "A line game, a capture game, a race, a sowing game and one more, against the computer. 3 points a win, 1 a draw.")</span>
+            </span>
+            @if (GauntletBest is int best)
+            {
+                <span class="lobby-daily-streak" aria-label="@($"Best score {best}")">🏆 @best</span>
+            }
+        </button>
+    }
+
     @if (TourProgress is not null)
     {
         <div class="lobby-tabs" role="tablist" aria-label="Start screen">
@@ -129,6 +146,15 @@
 
     /// <summary>Plays a tour stop's game against the computer.</summary>
     [Parameter] public EventCallback<GameType> OnTourPlay { get; set; }
+
+    /// <summary>The gauntlet under way, if any (its card offers to carry on).</summary>
+    [Parameter] public BoardGames.App.Core.Gauntlet.GauntletRun? Gauntlet { get; set; }
+
+    /// <summary>The best gauntlet score so far.</summary>
+    [Parameter] public int? GauntletBest { get; set; }
+
+    /// <summary>Starts or carries on a gauntlet; without a handler (e.g. online) there is no gauntlet card.</summary>
+    [Parameter] public EventCallback OnGauntlet { get; set; }
 
     /// <summary>Starts CvC TV; without a handler (e.g. online) there is no TV card.</summary>
     [Parameter] public EventCallback OnWatch { get; set; }

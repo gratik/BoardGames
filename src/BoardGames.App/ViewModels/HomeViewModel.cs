@@ -120,6 +120,7 @@ public sealed partial class HomeViewModel : IDisposable
         await LoadTodayAsync();
         AssignAiNamesIfNeeded();
         await LoadGameStateAsync();
+        await LoadGauntletAsync();
         
         // If no game was restored, start a default one
         if (_engine.Board == null || _engine.Board.GetAvailableMoves().Count == _engine.Board.CellCount)
@@ -216,6 +217,7 @@ public sealed partial class HomeViewModel : IDisposable
             if (_engine.Result != GameResult.InProgress)
             {
                 await PersistResultAsync();
+                await RecordGauntletResultAsync();
                 if (StatsRefreshRequested != null)
                     await StatsRefreshRequested();
 
@@ -314,6 +316,7 @@ public sealed partial class HomeViewModel : IDisposable
             ShowResetAnim = false;
         }
         EndTv(); // a new game of your own: TV is over
+        if (!_gauntletStarting) await DropGauntletAsync(); // and so is the gauntlet, unless this is its next game
         _cvcScheduler.Cancel();
         _cameraOverlay.Reset();
         await StopConfettiAsync();
@@ -346,6 +349,7 @@ public sealed partial class HomeViewModel : IDisposable
     {
         if (mode != GameMode.Online) LeaveRoom();
         EndTv();
+        await DropGauntletAsync();
         EndTutorial();
         EndPuzzle();
         Mode = mode;
