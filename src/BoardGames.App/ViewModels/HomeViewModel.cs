@@ -321,6 +321,7 @@ public sealed partial class HomeViewModel : IDisposable
             ShowResetAnim = false;
         }
         EndTv(); // a new game of your own: TV is over
+        VoiceFeedback = null;
         if (!_gauntletStarting) await DropGauntletAsync(); // and so is the gauntlet, unless this is its next game
         _cvcScheduler.Cancel();
         _cameraOverlay.Reset();

@@ -234,6 +234,20 @@ else
             {
                 <p class="banter" aria-live="polite"><span class="banter-face" aria-hidden="true">@persona.Icon</span> <strong>@persona.Name:</strong> “@banterLine”</p>
             }
+            @if (ViewModel.VoiceSupported && ViewModel.Mode != GameMode.CvC && ViewModel.SharedView is null)
+            {
+                <div class="voice-bar">
+                    <button class="btn btn-sm btn-outline voice-btn @(ViewModel.IsListening ? "is-listening" : "")" @onclick="ViewModel.ListenForMoveAsync"
+                            disabled="@(!ViewModel.CanSpeakMove || ViewModel.IsListening)" aria-pressed="@(ViewModel.IsListening ? "true" : "false")"
+                            title="Say your move: “e4”, “knight to f3”, “c2 to c4”, “column four”, “castle king side”">
+                        🎤 @(ViewModel.IsListening ? "Listening…" : "Say a move")
+                    </button>
+                    @if (ViewModel.VoiceFeedback is { } heardLine)
+                    {
+                        <span class="voice-feedback">@heardLine</span>
+                    }
+                </div>
+            }
             @if (ViewModel.Commentary is { } commentaryLine)
             {
                 <p class="commentary"><span aria-hidden="true">🎙️</span> @commentaryLine</p>
@@ -495,6 +509,7 @@ else
         {
             await ViewModel.LoadPlayerPrefsAsync();
             await ViewModel.InitializeAsync();
+            await ViewModel.DetectVoiceAsync();
             if (!string.IsNullOrWhiteSpace(RoomFromLink)) await ViewModel.JoinFromLinkAsync(RoomFromLink);
             else if (!string.IsNullOrWhiteSpace(GameFromLink)) await ViewModel.OpenGameLinkAsync(GameFromLink);
             StateHasChanged();

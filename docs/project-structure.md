@@ -38,6 +38,7 @@ BoardGames.App/
 │   ├── HomeViewModel.Replay.cs  # Replay stepping and playback
 │   ├── HomeViewModel.Personality.cs # Picking a personality, its name and its speech bubble
 │   ├── HomeViewModel.Commentary.cs # Works out each move's facts for the commentator
+│   ├── HomeViewModel.Voice.cs   # The 🎤 button: listen, match, play
 │   ├── HomeViewModel.Gauntlet.cs # The gauntlet: its games in turn, the score, and keeping it across a reload
 │   └── HomeViewModel.Tv.cs      # CvC TV: a different computer-vs-computer game after each one, and the scoreboard
 ├── Core/
@@ -77,6 +78,8 @@ BoardGames.App/
 │   │   └── GauntletRun.cs       # The gauntlet's game pools and draw, and one run's results and score
 │   ├── Tour/
 │   │   └── WorldTour.cs         # The world tour: regions, stops with history, which are cleared and open
+│   ├── Voice/
+│   │   └── VoiceMoves.cs        # What was said ("knight to f3", "column four") into one of the legal moves
 │   ├── Review/
 │   │   └── GameReviewer.cs      # Missed wins and blunders in a finished game, by exact search
 │   └── Services/

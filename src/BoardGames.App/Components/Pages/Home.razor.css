@@ -511,3 +511,26 @@
     font-style: italic;
     text-align: center;
 }
+
+/* Voice moves: the microphone button and what it heard. */
+.voice-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0 auto 0.6rem;
+    font-size: 0.85rem;
+}
+
+.voice-btn.is-listening {
+    border-color: #e53e3e;
+    color: #e53e3e;
+    animation: voice-pulse 1s ease-in-out infinite;
+}
+
+@keyframes voice-pulse { 50% { opacity: 0.55; } }
+
+@media (prefers-reduced-motion: reduce) { .voice-btn.is-listening { animation: none; } }
+
+.voice-feedback { color: var(--text-secondary); }
