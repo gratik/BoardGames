@@ -96,6 +96,53 @@ public sealed partial class HomeViewModel
         NotifyStateChanged();
     }
 
+    // ── Trying again from a mistake ─────────────────────────────────
+
+    /// <summary>
+    /// While replaying from a reviewed mistake: what went wrong last time, without giving the answer
+    /// away. Cleared by a new game.
+    /// </summary>
+    public string? RetryNote { get; private set; }
+
+    /// <summary>
+    /// Whether the game can go back to just before reviewed move <paramref name="moveIndex"/> to play
+    /// it again: a finished game you played yourself (against the computer, or hot-seat), not online.
+    /// </summary>
+    public bool CanTryAgainFrom(int moveIndex) =>
+        Review?.Any(r => r.MoveIndex == moveIndex) == true && Mode is GameMode.PvC or GameMode.PvP
+        && Tutorial is null && Puzzle is null && _engine.Result != GameResult.InProgress;
+
+    /// <summary>
+    /// Takes the game back to the position before reviewed move <paramref name="moveIndex"/>, for
+    /// another go. The game's result has already been recorded, so how the retry ends doesn't count.
+    /// </summary>
+    public async Task TryAgainFromAsync(int moveIndex)
+    {
+        if (!CanTryAgainFrom(moveIndex)) return;
+        var review = Review!.First(r => r.MoveIndex == moveIndex);
+        var keep = _engine.MoveHistory.Take(moveIndex).ToList();
+        CancelReview();
+        ExitReplay();
+        _cvcScheduler.Cancel();
+        IsAiThinking = false;
+        HintIndex = null;
+        SelectedSourceIndex = null;
+        ValidDestinations = null;
+        await StopConfettiAsync();
+        _resultPersisted = true; // practice: the game already counted once
+        RetryNote = RetryNoteFor(review); // before the restore, which saves the game with it
+        await _engine.RestoreGame(SelectedGame, Mode, Difficulty, _engine.CurrentConfiguration, keep);
+        Announcement = $"Back to move {moveIndex + 1}. {RetryNote}";
+        NotifyStateChanged();
+    }
+
+    private string RetryNoteFor(MoveReview r) => r.Verdict switch
+    {
+        ReviewVerdict.Blunder =>
+            $"Last time, {r.Played} let {NameOf(r.Mover == Player.X ? Player.O : Player.X)} win with {r.Threat}. Find a move that stops it.",
+        _ => $"Last time, {NameOf(r.Mover)} missed a {(r.WinIn == 1 ? "win in one move" : "forced win in two moves")}. Can you find it?",
+    };
+
     /// <summary>Stops a review that is still running (a new game, another game).</summary>
     private void CancelReview()
     {

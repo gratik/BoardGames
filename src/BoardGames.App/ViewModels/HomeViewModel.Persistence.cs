@@ -16,7 +16,7 @@ public sealed partial class HomeViewModel
 
     private bool _resultPersisted;
 
-    private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X, int Players = 2, int Variant = 0, string? Clock = null, long ClockXMs = 0, long ClockOMs = 0);
+    private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X, int Players = 2, int Variant = 0, string? Clock = null, long ClockXMs = 0, long ClockOMs = 0, bool Counted = false, string? RetryNote = null);
 
     private const string PlayerPrefsKey = "ttt_player_prefs";
     private const string GameStateKey = "ttt_game_state";
@@ -55,7 +55,9 @@ public sealed partial class HomeViewModel
             _engine.CurrentConfiguration.Variant,
             _engine.Clock?.Control.Name,
             (long)(_engine.Clock?.Remaining(Player.X).TotalMilliseconds ?? 0),
-            (long)(_engine.Clock?.Remaining(Player.O).TotalMilliseconds ?? 0));
+            (long)(_engine.Clock?.Remaining(Player.O).TotalMilliseconds ?? 0),
+            _resultPersisted, // already counted: taken back after the end (an undo, or trying again from a mistake)
+            RetryNote);
         await _storage.WriteJsonAsync(GameStateKey, state);
     }
 
@@ -89,7 +91,8 @@ public sealed partial class HomeViewModel
             // A game that was already over was counted when it ended: restoring it mustn't count it again.
             _resultPersisted = true;
             await _engine.RestoreGame(SelectedGame, Mode, Difficulty, config, state.History);
-            _resultPersisted = _engine.Result != GameResult.InProgress;
+            _resultPersisted = _engine.Result != GameResult.InProgress || state.Counted;
+            RetryNote = state.Counted ? state.RetryNote : null;
             // The clocks carry on where they were at the last move (time since then isn't saved).
             if (_engine.Clock is { } clock && state.History.Count > 0 && state.ClockXMs > 0 && state.ClockOMs > 0)
             {

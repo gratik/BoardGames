@@ -185,3 +185,19 @@
     background: var(--surface-alt);
     font-size: 0.85rem;
 }
+
+.review-note.review-retrying {
+    --review-colour: var(--accent);
+}
+
+.review-retry {
+    display: block;
+    margin-top: 0.5rem;
+}
+
+.review-retry-aside {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+}

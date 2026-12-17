@@ -304,6 +304,7 @@ public sealed partial class HomeViewModel : IDisposable
         _cameraOverlay.Reset();
         await StopConfettiAsync();
         _resultPersisted = false;
+        RetryNote = null;
         _cvcMoveDelay = CvcStartDelay;
         
         HintIndex = null;

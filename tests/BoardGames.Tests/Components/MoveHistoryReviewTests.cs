@@ -38,4 +38,33 @@ public class MoveHistoryReviewTests : BunitContext
         var cut = Render<MoveHistory>(p => p.Add(h => h.History, History).Add(h => h.ReviewMarks, Marks).Add(h => h.ReplayIndex, 3));
         Assert.Empty(cut.FindAll(".review-note"));
     }
+
+    [Fact]
+    public void ReplayedMistake_OffersToTryAgainFromThere()
+    {
+        int? from = null;
+        var cut = Render<MoveHistory>(p => p.Add(h => h.History, History).Add(h => h.ReviewMarks, Marks).Add(h => h.ReplayIndex, 2)
+            .Add(h => h.CanTryAgainFrom, i => i == 1).Add(h => h.OnTryAgain, (int i) => from = i));
+
+        cut.Find(".review-retry").Click();
+
+        Assert.Equal(1, from);
+    }
+
+    [Fact]
+    public void NoTryAgain_WhenTheGameCannotGoBack()
+    {
+        var cut = Render<MoveHistory>(p => p.Add(h => h.History, History).Add(h => h.ReviewMarks, Marks).Add(h => h.ReplayIndex, 2)
+            .Add(h => h.CanTryAgainFrom, _ => false));
+        Assert.Empty(cut.FindAll(".review-retry"));
+    }
+
+    [Fact]
+    public void Retrying_SaysWhatWentWrong_AndThatItDoesNotCount()
+    {
+        var cut = Render<MoveHistory>(p => p.Add(h => h.History, History).Add(h => h.RetryNote, "Last time, b2 let X win with c1. Find a move that stops it."));
+        var note = cut.Find(".review-retrying").TextContent;
+        Assert.Contains("Find a move that stops it", note);
+        Assert.Contains("won't count", note);
+    }
 }

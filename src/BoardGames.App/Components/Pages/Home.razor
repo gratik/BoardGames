@@ -307,7 +307,10 @@ else
                      ReviewSummary="@ViewModel.ReviewSummary"
                      CanReview="ViewModel.CanReview"
                      ReviewRunning="ViewModel.ReviewRunning"
-                     OnReview="ReviewGameAsync" />
+                     OnReview="ReviewGameAsync"
+                     CanTryAgainFrom="ViewModel.CanTryAgainFrom"
+                     OnTryAgain="ViewModel.TryAgainFromAsync"
+                     RetryNote="@ViewModel.RetryNote" />
         <div class="share-bar card" role="group" aria-label="Save and share this game">
             @if (ViewModel.CanShareGame)
             {

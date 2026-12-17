@@ -10,12 +10,15 @@ namespace BoardGames.Tests.ViewModels;
 
 public class HomeViewModelReviewTests
 {
-    private static async Task<(HomeViewModel Vm, IGameEngine Engine)> TicTacToeAsync(params int[] cells)
+    private static Task<(HomeViewModel Vm, IGameEngine Engine)> TicTacToeAsync(params int[] cells) =>
+        TicTacToeAsync(Mock.Of<IStatsService>(), cells);
+
+    private static async Task<(HomeViewModel Vm, IGameEngine Engine)> TicTacToeAsync(IStatsService stats, params int[] cells)
     {
         var browser = new FakeBrowser();
         var ai = new AiPlayer([new RandomStrategy(new Random(1)), new WeightedStrategy(), new MinimaxStrategy()]);
         var engine = new GameEngine(ai, [new TicTacToeRules()], Mock.Of<ILogger<GameEngine>>());
-        var vm = new HomeViewModel(engine, ai, Mock.Of<IStatsService>(), browser.Storage, browser,
+        var vm = new HomeViewModel(engine, ai, stats, browser.Storage, browser,
             Mock.Of<ILogger<HomeViewModel>>(), Mock.Of<ILogger<CvcScheduler>>(), Mock.Of<ILogger<CameraOverlayManager>>());
         await vm.InitializeAsync();
         await vm.HandleModeChangedAsync(GameMode.PvP);
@@ -73,6 +76,54 @@ public class HomeViewModelReviewTests
     }
 
     [Fact]
+    public async Task TryAgain_GoesBackToBeforeTheBlunder_WithoutGivingAwayTheAnswer()
+    {
+        var (vm, engine) = await TicTacToeAsync(0, 4, 1, 2, 8, 6);
+        await vm.StartReviewAsync();
+        Assert.True(vm.CanTryAgainFrom(4));
+        Assert.False(vm.CanTryAgainFrom(3)); // not a flagged move
+
+        await vm.TryAgainFromAsync(4);
+
+        Assert.Equal(4, engine.MoveHistory.Count);
+        Assert.Equal(GameResult.InProgress, engine.Result);
+        Assert.Equal(Player.X, engine.CurrentPlayer);
+        Assert.Contains("Find a move that stops it", vm.RetryNote);
+        Assert.Null(vm.Review); // the review was of the game as it ended
+        Assert.False(vm.CanTryAgainFrom(4));
+    }
+
+    [Fact]
+    public async Task TryAgain_TheReplayedEndingDoesNotCount()
+    {
+        var stats = new Mock<IStatsService>();
+        var (vm, engine) = await TicTacToeAsync(stats.Object, 0, 4, 1, 2, 8, 6);
+        stats.Verify(s => s.IncrementLossAsync(GameMode.PvP), Times.Once); // O won: a loss from X's side
+        await vm.StartReviewAsync();
+        await vm.TryAgainFromAsync(4);
+
+        // Block this time, and play it out to a draw.
+        foreach (int cell in new[] { 6, 3, 5, 7, 8 }) await engine.HumanMove(-1, cell);
+
+        Assert.Equal(GameResult.Draw, engine.Result);
+        stats.Verify(s => s.IncrementDrawAsync(It.IsAny<GameMode>()), Times.Never);
+        stats.Verify(s => s.IncrementLossAsync(GameMode.PvP), Times.Once);
+    }
+
+    [Fact]
+    public async Task TryAgain_NoteGoesWithANewGame()
+    {
+        var (vm, _) = await TicTacToeAsync(0, 4, 1, 2, 8, 6);
+        await vm.StartReviewAsync();
+        await vm.TryAgainFromAsync(4);
+        Assert.NotNull(vm.RetryNote);
+
+        await vm.StartNewGameAsync();
+
+        Assert.Null(vm.RetryNote);
+    }
+
+    [Fact]
     public async Task NoReview_WhileTheGameIsStillGoing()
     {
         var (vm, _) = await TicTacToeAsync(0, 4);
@@ -111,6 +162,29 @@ public class HomeViewModelRestoreTests
 
         Assert.Equal(GameResult.XWins, reloadedEngine.Result); // the finished game is back
         reloadStats.Verify(s => s.IncrementWinAsync(It.IsAny<GameMode>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task TryingAgain_StillDoesNotCount_AfterAReload()
+    {
+        var browser = new FakeBrowser();
+        var first = Create(browser, Mock.Of<IStatsService>(), out var engine);
+        await first.InitializeAsync();
+        await first.HandleModeChangedAsync(GameMode.PvP);
+        foreach (int cell in new[] { 0, 4, 1, 2, 8, 6 }) await engine.HumanMove(-1, cell); // O wins after X's blunder
+        await first.StartReviewAsync();
+        await first.TryAgainFromAsync(4);
+
+        var reloadStats = new Mock<IStatsService>();
+        var reloaded = Create(browser, reloadStats.Object, out var reloadedEngine);
+        await reloaded.InitializeAsync();
+        Assert.Equal(4, reloadedEngine.MoveHistory.Count);
+        Assert.Contains("Find a move that stops it", reloaded.RetryNote);
+
+        foreach (int cell in new[] { 6, 3, 5, 7, 8 }) await reloadedEngine.HumanMove(-1, cell);
+
+        Assert.Equal(GameResult.Draw, reloadedEngine.Result);
+        reloadStats.Verify(s => s.IncrementDrawAsync(It.IsAny<GameMode>()), Times.Never);
     }
 
     [Fact]
