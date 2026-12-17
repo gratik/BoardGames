@@ -195,6 +195,12 @@ public sealed partial class HomeViewModel : IDisposable
     /// </summary>
     private Task OnLocalStateChanged() => DispatchAsync(OnGameStateChanged);
 
+    /// <summary>Chess, Xiangqi or Shogi, with the side to move in check.</summary>
+    private bool SideToMoveInCheck() =>
+        _engine.GameType == GameType.Chess && ChessRules.IsInCheck(_engine.Board, _engine.CurrentPlayer)
+        || _engine.Rules is PalaceChessRules palace && palace.IsInCheck(_engine.Board, _engine.CurrentPlayer)
+        || _engine.Rules is ShogiRules shogi && shogi.IsInCheck(_engine.Board, _engine.CurrentPlayer);
+
     private async Task OnGameStateChanged()
     {
         try
@@ -203,16 +209,14 @@ public sealed partial class HomeViewModel : IDisposable
             ComputeSpecialHighlights();
             AnnounceLastMove();
             UpdateBanter();
+            UpdateCommentary();
             if (Puzzle is { Status: PuzzleStatus.Playing } puzzle && puzzle.Update(_engine) == PuzzleStatus.Solved)
                 await MarkPuzzleSolvedAsync(puzzle);
             await SaveGameStateAsync();
 
             RefreshAiEvaluations();
 
-            if (_engine.Result == GameResult.InProgress
-                && (_engine.GameType == GameType.Chess && ChessRules.IsInCheck(_engine.Board, _engine.CurrentPlayer)
-                    || _engine.Rules is PalaceChessRules palace && palace.IsInCheck(_engine.Board, _engine.CurrentPlayer)
-                    || _engine.Rules is ShogiRules shogi && shogi.IsInCheck(_engine.Board, _engine.CurrentPlayer)))
+            if (_engine.Result == GameResult.InProgress && SideToMoveInCheck())
                 await PlaySoundAsync("check");
 
             if (_engine.Result != GameResult.InProgress)

@@ -86,7 +86,13 @@ public sealed partial class HomeViewModel
             (PlayerXColor, PlayerOColor) = Palettes.PlayerColours(graphics.Palette);
             await SavePlayerPrefsAsync();
         }
+        bool commentaryChanged = graphics.Commentary != Graphics.Commentary;
         Graphics = graphics;
+        if (commentaryChanged)
+        {
+            _commentedMoves = _engine.MoveNotations.Count - 1; // on: describe the last move now (nothing taken: it's old news)
+            UpdateCommentary();
+        }
         await ApplyMotionAndPaletteAsync();
         NotifyStateChanged();
         await _storage.WriteJsonAsync("ttt_graphics", graphics);

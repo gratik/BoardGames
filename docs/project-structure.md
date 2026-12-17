@@ -37,6 +37,7 @@ BoardGames.App/
 │   ├── HomeViewModel.Progress.cs # Records and achievement toasts
 │   ├── HomeViewModel.Replay.cs  # Replay stepping and playback
 │   ├── HomeViewModel.Personality.cs # Picking a personality, its name and its speech bubble
+│   ├── HomeViewModel.Commentary.cs # Works out each move's facts for the commentator
 │   ├── HomeViewModel.Gauntlet.cs # The gauntlet: its games in turn, the score, and keeping it across a reload
 │   └── HomeViewModel.Tv.cs      # CvC TV: a different computer-vs-computer game after each one, and the scoreboard
 ├── Core/
@@ -70,6 +71,8 @@ BoardGames.App/
 │   │   └── TimeControl.cs       # A clock setting ("5+3") and the presets on offer
 │   ├── Personalities/
 │   │   └── Personality.cs       # The named computer opponents: style, portrait and banter
+│   ├── Commentary/
+│   │   └── Commentator.cs       # A move's facts (capture, check, threat, blunder, result) into a line of commentary
 │   ├── Gauntlet/
 │   │   └── GauntletRun.cs       # The gauntlet's game pools and draw, and one run's results and score
 │   ├── Tour/

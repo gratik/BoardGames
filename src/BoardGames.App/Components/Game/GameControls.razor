@@ -67,6 +67,8 @@
                     <label class="checkbox-label" title="No camera fly-ins, drifting particles, confetti or shaking; quicker moves"><input type="checkbox" class="reduce-motion-toggle" checked="@Graphics.ReduceMotion" @onchange="e => SetGraphics(Graphics with { ReduceMotion = IsOn(e) })" /> Reduce motion</label>
                 </div>
 
+                <label class="checkbox-label" title="A line of commentary on each move, under the board"><input type="checkbox" class="commentary-toggle" checked="@Graphics.Commentary" @onchange="e => SetGraphics(Graphics with { Commentary = IsOn(e) })" /> 🎙️ Commentary</label>
+
                 <div class="ai-visuals">
                     <div class="visual-toggle">
                         <label class="checkbox-label">

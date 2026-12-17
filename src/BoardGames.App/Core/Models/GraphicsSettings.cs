@@ -1,7 +1,7 @@
 namespace BoardGames.App.Core.Models;
 
 /// <summary>
-/// 3D board quality switches, saved per browser. Turning things off helps low-end devices.
+/// 3D board quality and display switches, saved per browser. Turning things off helps low-end devices.
 /// </summary>
 /// <param name="Backgrounds">Themed background picture behind the board.</param>
 /// <param name="Shadows">Real-time shadows from the pieces.</param>
@@ -11,6 +11,7 @@ namespace BoardGames.App.Core.Models;
 /// <param name="Palette">Marker colours: <see cref="Palettes.Standard"/>, <see cref="Palettes.ColourBlind"/> (Okabe–Ito) or <see cref="Palettes.HighContrast"/>.</param>
 /// <param name="ReduceMotion">No camera fly-ins, drifting particles, confetti or shaking, and quicker piece moves. On by default when the system asks for reduced motion.</param>
 /// <param name="AutoQuality">Watch the frame rate and, on a slow device, turn off high quality, then effects, then shadows (and lower the render resolution) until the board runs smoothly.</param>
+/// <param name="Commentary">A commentator's line on each move, under the board. Off by default.</param>
 /// <param name="HighQuality">Lacquered boards that reflect the pieces, and softer contact shadows. Off by default: it costs a second render of the pieces.</param>
 public sealed record GraphicsSettings(
     bool Backgrounds = true,
@@ -21,7 +22,8 @@ public sealed record GraphicsSettings(
     bool TraditionalStones = true,
     string Palette = Palettes.Standard,
     bool ReduceMotion = false,
-    bool AutoQuality = true);
+    bool AutoQuality = true,
+    bool Commentary = false);
 
 /// <summary>The colour sets for board markers and the matching default player colours.</summary>
 public static class Palettes

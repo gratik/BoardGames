@@ -1,0 +1,60 @@
+using BoardGames.App.Core.Models;
+
+namespace BoardGames.App.Core.Commentary;
+
+/// <summary>What happened on one move, worked out from the board: the commentator's raw material.</summary>
+/// <param name="Mover">Who moved.</param>
+/// <param name="Opponent">Who moves next (or the other side, once it's over).</param>
+/// <param name="Notation">The move, as the move list writes it.</param>
+/// <param name="MoveNumber">1 for the first move of the game.</param>
+/// <param name="Taken">Opponent pieces the move took off the board.</param>
+/// <param name="Check">The move gives check.</param>
+/// <param name="Threatens">After the move, the mover could win next turn.</param>
+/// <param name="LeavesWin">After the move, the opponent can win straight away.</param>
+/// <param name="Result">The game's result after the move.</param>
+/// <param name="Winner">The winner's name, if someone won.</param>
+/// <param name="Reason">Why the game ended, if the rules say ("checkmate").</param>
+public sealed record MoveFacts(
+    string Mover, string Opponent, string Notation, int MoveNumber,
+    int Taken = 0, bool Check = false, bool Threatens = false, bool LeavesWin = false,
+    GameResult Result = GameResult.InProgress, string? Winner = null, string? Reason = null);
+
+/// <summary>
+/// Turns a move's facts into a line of commentary, from templates: the most interesting fact wins
+/// (the result, a blunder, check, a threat, a capture, the opening), with a few wordings of each.
+/// </summary>
+public static class Commentator
+{
+    public static string Describe(MoveFacts f, Random random)
+    {
+        string Pick(params string[] lines) => lines[random.Next(lines.Length)];
+        string m = f.Mover, o = f.Opponent, n = f.Notation;
+
+        if (f.Result == GameResult.Draw)
+            return Pick($"{n}, and it's all square: a draw.", $"{m} plays {n}. Nobody can win it now: a draw.");
+        if (f.Result != GameResult.InProgress && f.Winner is { } w)
+        {
+            string why = f.Reason is { } r ? $" by {r}" : "";
+            return w == m
+                ? Pick($"{n}! {m} wins it{why}. What a finish!", $"And that's the game: {m} plays {n} and wins{why}.", $"{m} seals it with {n}{why}!")
+                : $"{m} plays {n}, and {w} wins{why}.";
+        }
+        if (f.LeavesWin)
+            return Pick($"{n}? That leaves {o} a winning move…", $"Uh-oh. After {n}, {o} can win right now.", $"{m} plays {n}, but has missed something. Can {o} see the win?");
+        if (f.Check)
+            return Pick($"{n}: check! {o} has to deal with that.", $"{m} gives check with {n}.", $"Check! {n} puts {o}'s king on the spot.");
+        if (f.Threatens)
+            return f.Taken > 0
+                ? $"{m} takes {Pieces(f.Taken)} with {n}, and threatens to win. {o} must answer!"
+                : Pick($"{m} plays {n} and threatens to win. {o} must block!", $"{n}! Now {m} has a win waiting. Over to {o}.", $"Danger for {o}: after {n}, {m} is one move from winning.");
+        if (f.Taken > 1)
+            return Pick($"{m} takes {Pieces(f.Taken)} with {n}! A big swing.", $"{n}: {Pieces(f.Taken)} gone in one move. Ouch for {o}.");
+        if (f.Taken == 1)
+            return Pick($"{m} takes a piece with {n}.", $"{n}, and {o} loses a piece.", $"{m} captures with {n}.");
+        if (f.MoveNumber == 1)
+            return Pick($"{m} opens with {n}.", $"And we're off: {m} plays {n}.", $"{m} starts with {n}.");
+        return Pick($"{m} plays {n}.", $"{m}: {n}.", $"{n} from {m}.", $"{m} goes {n}. Your move, {o}.");
+    }
+
+    private static string Pieces(int n) => n == 1 ? "a piece" : $"{n} pieces";
+}

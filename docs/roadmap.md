@@ -218,7 +218,7 @@ Learning:
 
 - [x] **Rewind to the mistake** — game review already finds blunders; add "try again from here", which sets up the position before the blunder to play it again. *Done: replaying a marked move offers* Try again from here *(against the computer or hot-seat). The game goes back to just before it, and a note says what went wrong last time without giving the answer. The replayed ending doesn't count in your record.*
 - [x] **Show the computer's thinking** — an optional heat map on the 3D board of how the computer scores each move. *Already there as the* AI Evaluation Overlay *(under* Appearance & AI Visuals*), but it had never shown because of a binding bug. Fixed: see Correctness.*
-- [ ] **Commentator** — optional live commentary on the moves, from templates built on the move notation (cheap), or from a language model (richer, costs money per game).
+- [x] **Commentator** — optional live commentary on the moves, from templates built on the move notation (cheap), or from a language model (richer, costs money per game). *Done, the template kind: a* 🎙️ Commentary *switch under Appearance & AI Visuals (off by default, saved per browser) puts a line under the player bar on each move. It works out what happened from the board: the result (and why), a move that leaves the opponent a win in one, check, a new threat to win, pieces taken, the opening move; otherwise a plain line. A few wordings of each. Looking for wins in one is skipped where a side has over 150 moves (Go, big Gomoku boards). No language model: that would cost money per game.*
 
 Sharing and the physical world:
 

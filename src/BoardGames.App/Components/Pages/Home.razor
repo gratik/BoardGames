@@ -234,6 +234,10 @@ else
             {
                 <p class="banter" aria-live="polite"><span class="banter-face" aria-hidden="true">@persona.Icon</span> <strong>@persona.Name:</strong> “@banterLine”</p>
             }
+            @if (ViewModel.Commentary is { } commentaryLine)
+            {
+                <p class="commentary"><span aria-hidden="true">🎙️</span> @commentaryLine</p>
+            }
             <GameBoard Engine="ViewModel.Engine"
                        OnHumanMove="ViewModel.HandleHumanMoveAsync"
                        OnHoverStart="ViewModel.HandleHoverStart"
