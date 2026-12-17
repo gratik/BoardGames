@@ -10,7 +10,7 @@ namespace BoardGames.App.Core.Services;
 /// of the grid the board is stored in, which may be wider than the board, and may start
 /// <see cref="FirstRow"/> rows down, below rows kept for other things.
 /// </summary>
-public sealed class AlquerqueGrid(int size, int stride, int firstRow = 0, int columns = 0)
+public sealed class AlquerqueGrid(int size, int stride, int firstRow = 0, int columns = 0) : IPointGraph
 {
     /// <summary>Rows of points.</summary>
     public int Size { get; } = size;

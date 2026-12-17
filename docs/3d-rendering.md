@@ -203,6 +203,10 @@ The board (`buildMuTorere`) is a tōtara disc carved with the eight-point star, 
 
 The board (`buildHasamiShogi`) is Shogi's kaya board, 9×9 with no hand stands. Pieces are Shogi's pentagonal pieces: Black's read 歩, White's と. Captured pieces fly to the capture trays.
 
+## Kolowis Awithlaknannai
+
+`buildKolowis` paints the strip of triangles on a sandstone slab from `kolowisPlace` (which mirrors `KolowisGrid.Place`: half-step x positions, the middle row offset). Pieces are Alquerque's draughtsmen.
+
 ## Mak-yek
 
 The board (`buildMakYek`) is a plain makruk board: pale lines on dark teak, no chequering, 8×8 with the cells at `(row + 1) * 9 + col`. Pieces are Go stones, shells for White (moving first) and slate for Black, as in Surakarta.

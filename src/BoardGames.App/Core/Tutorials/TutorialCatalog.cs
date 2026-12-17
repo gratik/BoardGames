@@ -124,6 +124,14 @@ public static class TutorialCatalog
             Play("Your turn again."),
             Say("Take all sixteen of the computer's pieces to win. " + Finish),
         ]),
+        new(GameType.Kolowis,
+        [
+            Say("Only the centre point is empty at the start. Move a piece one step along a line, in any direction."),
+            Play("Move a piece into the gap."),
+            Say("Jump an enemy piece next to yours, along a line, to the empty point beyond to take it, and keep jumping while you can. If you can capture, you must."),
+            Play("Your turn again."),
+            Say("Take all 23 of the computer's pieces, or leave it no move, to win. " + Finish),
+        ]),
         new(GameType.NineMensMorris,
         [
             Say("First you and the computer take turns placing your nine men on the points of the board."),

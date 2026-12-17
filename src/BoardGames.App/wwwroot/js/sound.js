@@ -223,6 +223,11 @@ window.tttSound = (function () {
             land: () => { noise(0.06, { freq: 700, q: 1.2, gain: 0.35 }); noise(0.03, { freq: 2200, q: 3, gain: 0.12, delay: 0.02 }); },
             capture: () => { noise(0.05, { freq: 1100, q: 2, gain: 0.45 }); noise(0.05, { freq: 900, q: 2, gain: 0.4, delay: 0.11 }); },
         },
+        Kolowis: {
+            voice: 'whistle', tune: 'pentatonic', root: 57, beat: 0.13,
+            land: () => { noise(0.04, { freq: 1600, q: 4, gain: 0.35 }); tone(700, 0.05, { gain: 0.05 }); }, // a piece on sandstone
+            capture: () => { noise(0.06, { freq: 1100, q: 3, gain: 0.35 }); tone(180, 0.4, { gain: 0.1, toFreq: 160 }); },
+        },
         MakYek: {
             voice: 'bell', tune: 'pentatonic', root: 60, beat: 0.12,
             land: () => { noise(0.04, { freq: 2400, q: 5, gain: 0.4 }); tone(1200, 0.05, { gain: 0.05 }); }, // shell on teak

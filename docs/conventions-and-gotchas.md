@@ -252,6 +252,11 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - A piece may move into the centre only if it has an enemy next to it on the ring. A player who can't move loses; the third repetition, or 100 moves, is a draw.
 - The whole game is solved once (`Solve`, by retrograde analysis) and cached: Hard plays perfectly, so Hard against Hard always draws.
 
+### Alquerque and Kolowis Awithlaknannai (`JumpChainRules`)
+
+- Both play on an `IPointGraph`: `AlquerqueGrid` (the lattice of crosses, also used by Bagh Chal and Fanorona) or `KolowisGrid` (three offset rows joined into triangles; points are numbered row by row from cell 8, not by grid position, so the DOM grid doesn't look like the board). The jumped point comes from the graph's `Jumps`, not from halving the move.
+- The first three cells hold the chain, quiet count and turn: no point may use them.
+
 ### Hasami Shogi and Mak-yek (`SandwichRules`)
 
 - Both are thin classes over `SandwichRules`, which takes its size from `N` and its rules from `LinesCapture`, `CornerCaptures`, `Intervention` and `LosingCount`. Each keeps a static `Cell`/`IsSquare` for its own size for callers outside the rules.

@@ -86,6 +86,8 @@ public static class WorldTour
                 "Played on stone boards with black lava and white coral pebbles. Every move is a jump, and the last player able to move wins."),
             new(GameType.MuTorere, "Aotearoa New Zealand", "Traditional",
                 "A Māori game from the East Coast of the North Island, one of very few board games from Polynesia."),
+            new(GameType.Kolowis, "Zuni Pueblo, New Mexico", "Recorded about 1900",
+                "'Fighting serpents' in Zuni. Stewart Culin recorded it in 1907 without every rule, so the rules here are a reconstruction."),
             new(GameType.Patolli, "Mexico (the Aztecs)", "Before 1500",
                 "Spanish chroniclers wrote of Aztec nobles betting heavily on it. The full rules are lost; this is a reconstruction, played as a race only."),
         ]),

@@ -49,5 +49,6 @@ public enum GameType
     Yote,
     Dominoes,
     ToguzKorgool,
-    MakYek
+    MakYek,
+    Kolowis
 }

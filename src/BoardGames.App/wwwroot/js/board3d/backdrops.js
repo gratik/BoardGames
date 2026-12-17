@@ -976,6 +976,39 @@ function paintHimalaya(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#7a9a52'], [1, '#4c6a32']]);
 }
 
+/** Kolowis Awithlaknannai: a red-rock mesa over high desert, adobe houses with ladders, juniper. */
+function paintMesa(ctx) {
+    const r = rng(37);
+    vgrad(ctx, 0, HORIZON, [[0, '#3a7fd0'], [0.7, '#9ac8ee'], [1, '#e9f0f2']]);
+    // The mesa: a flat top, sheer banded sides.
+    const top = HORIZON - 190;
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(440, HORIZON - 40); ctx.lineTo(560, top); ctx.lineTo(1080, top + 8); ctx.lineTo(1220, HORIZON - 40); ctx.closePath();
+    ctx.fillStyle = '#b5563a'; ctx.fill();
+    ctx.clip();
+    for (let k = 0; k < 5; k++) {
+        ctx.fillStyle = k % 2 ? 'rgba(240, 200, 150, 0.3)' : 'rgba(110, 36, 22, 0.25)';
+        ctx.fillRect(400, top + 24 + k * 28, 860, 10);
+    }
+    ctx.restore();
+    // Far, low mesas.
+    ctx.fillStyle = '#c99476';
+    for (const [x, w] of [[60, 260], [1500, 340]]) { ctx.beginPath(); ctx.moveTo(x, HORIZON - 30); ctx.lineTo(x + 40, HORIZON - 110); ctx.lineTo(x + w - 40, HORIZON - 110); ctx.lineTo(x + w, HORIZON - 30); ctx.fill(); }
+    // Adobe houses, stepped, with ladders up to the roofs.
+    for (const [x, w, h] of [[740, 120, 70], [850, 90, 110], [930, 130, 60], [1650, 110, 80]]) {
+        const y = HORIZON - 30;
+        ctx.fillStyle = '#d9a571'; ctx.fillRect(x, y - h, w, h);
+        ctx.fillStyle = '#7a4a2a'; ctx.fillRect(x + w * 0.4, y - h * 0.5, w * 0.16, h * 0.5);
+        ctx.fillStyle = '#5a3a22'; for (let k = 0; k < 4; k++) ctx.fillRect(x + 6 + k * (w - 12) / 3, y - h - 2, 4, 6); // roof beams
+        ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(x + w - 18, y - h - 28); ctx.lineTo(x + w - 18, y - h + 20); ctx.moveTo(x + w - 6, y - h - 28); ctx.lineTo(x + w - 6, y - h + 20); ctx.stroke();
+    }
+    // Juniper scrub.
+    for (let i = 0; i < 46; i++) blob(ctx, r() * PANO_W, HORIZON - 12 - r() * 22, 10 + r() * 10, 7, '#4f6a3a');
+    vgrad(ctx, HORIZON - 30, HORIZON, [[0, '#c4946a'], [1, '#b07e56']]);
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#c99a6e'], [1, '#8f6444']]);
+}
+
 /** Mak-yek: a Thai wat by the river: layered red roofs with gold trim, a golden chedi, palms. */
 function paintWat(ctx) {
     const r = rng(64);
@@ -1814,6 +1847,7 @@ const ENVIRONMENTS = {
     Bao: { pano: paintStoneTown, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 400, fog: '#e8c89a', sun: '#fff0d0', hemi: '#ffeedd', ground: '#a07850' },
     Shogi: { pano: paintMapleGarden, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 300, fog: '#d8b48a', sun: '#fff0dc', hemi: '#fff2e4', ground: '#8a7a50' },
     Surakarta: { pano: paintKraton, floor: 'sandstone', nearTiles: 1.4, horizon: 0.44, panoX: 350, fog: '#f0d0b0', sun: '#fff0d8', hemi: '#fff0e4', ground: '#a08868', extras: 'petals' },
+    Kolowis: { pano: paintMesa, floor: 'sandstone', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#ecd8c0', sun: '#fff2dc', hemi: '#f2ece4', ground: '#9a6a44' },
     MakYek: { pano: paintWat, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 400, fog: '#f4d6a8', sun: '#fff0d4', hemi: '#fff2e0', ground: '#8a6440' },
     Amazons: { pano: paintIguazu, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 600, fog: '#dce8ec', sun: '#fffaf0', hemi: '#eef6f4', ground: '#5a4a32' },
     MuTorere: { pano: paintMarae, floor: 'grass', nearTiles: 1.4, horizon: 0.44, panoX: 750, fog: '#dceaf0', sun: '#fff8e8', hemi: '#eef6fa', ground: '#4e6a34', extras: 'petals' },

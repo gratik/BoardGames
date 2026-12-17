@@ -418,6 +418,16 @@ public static class CellDescription
                 };
             case GameType.Konane when !KonaneRules.IsPoint(index, size):
                 return index == KonaneRules.TurnCell ? (count == 1 ? "White to move" : "Black to move") : "Not a point";
+            case GameType.Kolowis when size == KolowisRules.BoardDimension:
+                if (KolowisRules.Grid.IsPoint(index))
+                    return $"{KolowisRules.PointName(index)}, {(owner == Player.None ? "empty" : owner == Player.X ? "X piece" : "O piece")}";
+                return index switch
+                {
+                    JumpChainRules.ChainCell when count > 0 => $"The piece on {KolowisRules.PointName(count - 1)} must keep jumping",
+                    JumpChainRules.QuietCell when count > 0 => count == 1 ? "1 move without a capture" : $"{count} moves without a capture",
+                    JumpChainRules.TurnCell => count == 1 ? "O to move" : "X to move",
+                    _ => "Not a point",
+                };
             case GameType.Alquerque when size == AlquerqueRules.BoardDimension && !AlquerqueRules.Grid.IsPoint(index):
                 return index switch
                 {

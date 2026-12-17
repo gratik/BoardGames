@@ -50,6 +50,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'MuTorere': return buildMuTorere(B, scene, mats, state);
         case 'HasamiShogi': return buildHasamiShogi(B, scene, mats, state);
         case 'MakYek': return buildMakYek(B, scene, mats, state);
+        case 'Kolowis': return buildKolowis(B, scene, mats, state);
         case 'Yote': return buildYote(B, scene, mats, state);
         case 'Dominoes': return buildDominoes(B, scene, mats, state);
         case 'Shogi': return buildShogi(B, scene, mats, state);
@@ -3115,6 +3116,68 @@ function buildMakYek(B, scene, mats, state) {
         cells.set(p, { pos, pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012 };
+}
+
+// ── Kolowis Awithlaknannai: a strip of triangles painted on a sandstone slab ─
+
+/** As KolowisGrid: 16 points on the outer rows, 15 between them on the middle row, from cell 8. */
+export const KOLOWIS = { outer: 16, firstCell: 8 };
+
+/** A point's row (0 top, 1 middle, 2 bottom) and x in half-steps (outer rows even, middle odd). */
+export function kolowisPlace(cell) {
+    const { outer, firstCell } = KOLOWIS, k = cell - firstCell, middle = outer - 1;
+    if (k < outer) return [0, 2 * k];
+    if (k < outer + middle) return [1, 2 * (k - outer) + 1];
+    return [2, 2 * (k - outer - middle)];
+}
+
+function buildKolowis(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const { outer, firstCell } = KOLOWIS, count = 3 * outer - 1;
+    const half = 0.55, rowGap = 1.0;                      // a half-step across, and the gap between rows
+    const W = (2 * (outer - 1)) * half + 1.6, D = 2 * rowGap + 1.6, res = 90;
+    const xz = cell => { const [r, x] = kolowisPlace(cell); return [(x - (outer - 1)) * half, (1 - r) * rowGap]; };
+
+    const slab = B.MeshBuilder.CreateBox('kolowis-slab', { width: W, height: 0.3, depth: D }, scene);
+    slab.position.y = -0.15;
+    slab.material = mats.canvas('kolowis-side', 256, 64, (ctx, w, h) => {
+        ctx.fillStyle = '#b9825a'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 700; k++) { ctx.fillStyle = `rgba(${120 + Math.random() * 60}, ${70 + Math.random() * 30}, 40, 0.3)`; ctx.fillRect(Math.random() * w, Math.random() * h, 2, 1); }
+    }, { gloss: 0.08 });
+    slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+
+    const top = B.MeshBuilder.CreateGround('kolowis-top', { width: W, height: D }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('kolowis-top', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+        ctx.fillStyle = '#d4a77c'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 2500; k++) { ctx.fillStyle = `rgba(${140 + Math.random() * 60}, ${90 + Math.random() * 40}, 50, 0.18)`; ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+        const px = ([x, z]) => [(x + W / 2) * res, (D / 2 - z) * res];
+        ctx.strokeStyle = 'rgba(60, 28, 14, 0.85)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        for (let a = firstCell; a < firstCell + count; a++) {
+            const [ra, xa] = kolowisPlace(a);
+            for (let b = a + 1; b < firstCell + count; b++) {
+                const [rb, xb] = kolowisPlace(b);
+                const joined = (ra === rb && Math.abs(xa - xb) === 2) || (Math.abs(ra - rb) === 1 && Math.abs(xa - xb) === 1);
+                if (!joined) continue;
+                const [x1, y1] = px(xz(a)), [x2, y2] = px(xz(b));
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+            }
+        }
+        ctx.fillStyle = 'rgba(60, 28, 14, 0.9)';
+        for (let c = firstCell; c < firstCell + count; c++) { const [x, y] = px(xz(c)); ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill(); }
+    }, { gloss: 0.1 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (let c = firstCell; c < firstCell + count; c++) {
+        const [x, z] = xz(c);
+        const pos = new B.Vector3(x, 0, z);
+        const pick = B.MeshBuilder.CreateCylinder(`pick-${c}`, { diameter: 0.9, height: 0.1 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: c }; pick.parent = root;
+        cells.set(c, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.95 }, markerLift: 0.012 };
 }
 
 // ── Yoté: five rows of six holes scooped in packed sand, each hand a heap beside the board ─
