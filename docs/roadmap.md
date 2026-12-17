@@ -228,7 +228,7 @@ Sharing and the physical world:
 
 Bigger bets:
 
-- [ ] **Offline app** — move to Blazor WebAssembly so the app installs and plays with no server. Online play would still need the server.
+- [ ] ~~**Offline app**~~ *not planned (skipped 2026-12-17)* — move to Blazor WebAssembly so the app installs and plays with no server. Online play would still need the server. *Looked into: online play calls the server's memory directly, so it would mean rebuilding online play on a SignalR hub, and the computer's search would run on the browser's only thread.*
 - [x] **Voice moves** — say "knight to f3" or "column four", reusing the spoken move text from keyboard and screen-reader play. *Done: a* 🎤 Say a move *button above the board in browsers with speech recognition (Chrome, Edge, Safari; not Firefox). It hears one phrase and matches it against the legal moves' squares and notation: "e4", "e two e four", "knight to f3", "g1 f3", "castle king side", "column four", with spoken numbers and the phonetic alphabet. If several moves fit it lists them and asks for the starting square. Not tried with a real microphone here: the preview browser blocks it.*
 
 ## 13. Games for the thin parts of the world tour (suggested order)
