@@ -156,6 +156,12 @@ public sealed partial class HomeViewModel : IDisposable
         await _js.TryInvokeVoidAsync("scrollTo", 0, 0); // the start screen may have been scrolled far down
     }
 
+    /// <summary>The computer's score for each move in the position, while AI visuals are on and the game is going.</summary>
+    private void RefreshAiEvaluations() =>
+        AiMoveEvaluations = ShowAiVisualization && _engine.Result == GameResult.InProgress
+            ? _aiPlayer.GetMoveEvaluations(_engine.Board.Clone(), _engine.CurrentPlayer, Difficulty, _engine.Rules)
+            : null;
+
     /// <summary>Whether the start screen shows the world tour instead of the grid of games.</summary>
     public bool ShowTour { get; private set; }
 
@@ -193,14 +199,7 @@ public sealed partial class HomeViewModel : IDisposable
                 await MarkPuzzleSolvedAsync(puzzle);
             await SaveGameStateAsync();
 
-            if (ShowAiVisualization && _engine.Result == GameResult.InProgress)
-            {
-                AiMoveEvaluations = _aiPlayer.GetMoveEvaluations(_engine.Board.Clone(), _engine.CurrentPlayer, Difficulty, _engine.Rules);
-            }
-            else
-            {
-                AiMoveEvaluations = null;
-            }
+            RefreshAiEvaluations();
 
             if (_engine.Result == GameResult.InProgress
                 && (_engine.GameType == GameType.Chess && ChessRules.IsInCheck(_engine.Board, _engine.CurrentPlayer)

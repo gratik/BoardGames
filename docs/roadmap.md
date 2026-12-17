@@ -4,6 +4,7 @@ Priority order, highest first. Tick items off as they land. Bugs and niggles fou
 
 ## 1. Correctness
 
+- [x] **The AI evaluation overlay never showed** — found 2026-12-17 while looking into "Show the computer's thinking": `Home.razor` and `GameBoard.razor` passed the visualisation mode without `@`, so the board got the text "ViewModel.VisualizationMode" instead of "Heatmap" and drew nothing, in 3D or on the flat board. Turning it on also waited for the next move, and turning it off left the old scores. All fixed; see *Blazor Server specifics* in [conventions-and-gotchas.md](conventions-and-gotchas.md).
 - [x] **A game taken back after it ended counted again after a reload** — found while adding "try again from here" (2026-12-17): undoing past the end of a finished game, or trying again from a mistake, doesn't count the replayed ending, but a reload forgot that and counted it. The saved game now remembers it was already counted (`GameState.Counted`), along with the note for the retry.
 - [x] **Confetti kept falling after the next game started** — seen while checking Dominoes (2026-12-14): a win's confetti ran on a 3-second timer that nothing could stop, so in computer-vs-computer it fell on the next game. `tttEffects.stopConfetti` now ends it, called whenever a new game starts. (Confetti after a reload was a game finishing just as the page loaded, which is right.)
 - [x] **The computer-vs-computer "Camera hold" label stayed on screen** — seen while checking Dominoes (2026-12-14): a debugging note ("Camera hold: Draw – next cycle 360ms") showed after each game and stayed into the next, because the automatic restart only cancelled the overlay and never cleared the note. It now reads "O wins. Next game shortly" and clears when the next game starts; the fork note clears after the move it's about.
@@ -215,7 +216,7 @@ Ways to play:
 Learning:
 
 - [x] **Rewind to the mistake** — game review already finds blunders; add "try again from here", which sets up the position before the blunder to play it again. *Done: replaying a marked move offers* Try again from here *(against the computer or hot-seat). The game goes back to just before it, and a note says what went wrong last time without giving the answer. The replayed ending doesn't count in your record.*
-- [ ] **Show the computer's thinking** — an optional heat map on the 3D board of how the computer scores each move.
+- [x] **Show the computer's thinking** — an optional heat map on the 3D board of how the computer scores each move. *Already there as the* AI Evaluation Overlay *(under* Appearance & AI Visuals*), but it had never shown because of a binding bug. Fixed: see Correctness.*
 - [ ] **Commentator** — optional live commentary on the moves, from templates built on the move notation (cheap), or from a language model (richer, costs money per game).
 
 Sharing and the physical world:

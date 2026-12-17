@@ -77,6 +77,7 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - View-model state changes only on the circuit's dispatcher: no `Task.Run`, `ContinueWith` on the default scheduler, or `async void` for view-model work. Events from another circuit (online rooms) go through `DispatchAsync` (see *Blazor Server considerations* in `architecture.md`).
 - Loops and timers in the view model use `NewLoopToken()` or `DelayAsync`, so they stop when the page is closed.
 - Components re-render with `InvokeAsync(StateHasChanged)` when the view model raises `StateChanged`.
+- A **string** parameter needs `@` to take a C# value: `Mode="@ViewModel.Mode"`. Without it Razor passes the text itself ("ViewModel.Mode"), with no warning. Other parameter types take C# either way. This hid the AI overlay for good (fixed 2026-12-17; `HomeTests.AiVisuals_ColourTheCells_AsSoonAsTheyAreTurnedOn`).
 
 ---
 
@@ -411,6 +412,8 @@ When modifying this code, always use `GetValidDestinations(board, -1, player)`.
 ---
 
 ## 12. AI visualization limitations
+
+- The overlay (*Appearance & AI Visuals* → AI Evaluation Overlay) scores the side to move with the current difficulty's strategy: Easy gives no scores, Medium 2 (win), 1 (block) or 0, Hard the minimax score. Turning it on or off updates the board at once (`RefreshAiEvaluations`).
 
 - `AiMoveEvaluation.Index` is destination-only
 - `WeightedStrategy.GetMoveEvaluations` block simulation is simplified

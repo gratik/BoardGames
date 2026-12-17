@@ -72,6 +72,21 @@ public class HomeViewModelTests
     }
 
     [Fact]
+    public async Task AiVisuals_ShowAndClearAtOnce_WithoutWaitingForAMove()
+    {
+        // Found 2026-12-17: turning AI visuals on showed nothing until the next move.
+        var vm = CreateViewModel(CreateEngine());
+        await vm.InitializeAsync();
+
+        vm.SetShowAiVisualization(true);
+        Assert.NotNull(vm.AiMoveEvaluations);
+        Assert.NotEmpty(vm.AiMoveEvaluations!);
+
+        vm.SetShowAiVisualization(false);
+        Assert.Null(vm.AiMoveEvaluations);
+    }
+
+    [Fact]
     public async Task PlayTourStop_PlaysThatGameAgainstTheComputer()
     {
         var vm = CreateViewModel(CreateEngine());

@@ -98,6 +98,25 @@ public class HomeTests : BunitContext
     }
 
     [Fact]
+    public void AiVisuals_ColourTheCells_AsSoonAsTheyAreTurnedOn()
+    {
+        // Found 2026-12-17: the overlay never showed. Home and GameBoard passed the mode without @,
+        // so the cells got the text "ViewModel.VisualizationMode" instead of "Heatmap".
+        SetupServices();
+        Mock.Get(Services.GetRequiredService<IAiPlayer>())
+            .Setup(a => a.GetMoveEvaluations(It.IsAny<Board>(), It.IsAny<Player>(), It.IsAny<Difficulty>(), It.IsAny<IGameRules>()))
+            .Returns([.. Enumerable.Range(0, 9).Select(i => new AiMoveEvaluation(i, i == 4 ? 2 : 0, null))]);
+        var cut = Render<Home>();
+        cut.Find("button.lobby-card.is-current").Click(); // leave the start screen
+
+        cut.Find("#ai-visualization-toggle").Change(true);
+
+        var cells = cut.FindAll("button.cell");
+        Assert.All(cells, c => Assert.Contains("linear-gradient", c.GetAttribute("style")));
+        Assert.Equal(9, cut.FindAll(".cell-ai-score").Count);
+    }
+
+    [Fact]
     public void OpensOnTheStartScreen_WithACardForEveryGame_WhenNoGameIsInProgress()
     {
         SetupServices();

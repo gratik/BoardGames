@@ -124,5 +124,11 @@ public sealed partial class HomeViewModel
     public async Task SetPlayerONameAsync(string name) { PlayerOName = name; if (Mode == GameMode.PvP) _customNames[Player.O] = name; await SavePlayerPrefsAsync(); NotifyStateChanged(); }
     public async Task SetPlayerXColorAsync(string color) { PlayerXColor = color; await SavePlayerPrefsAsync(); NotifyStateChanged(); }
     public async Task SetPlayerOColorAsync(string color) { PlayerOColor = color; await SavePlayerPrefsAsync(); NotifyStateChanged(); }
-    public void SetShowAiVisualization(bool value) { ShowAiVisualization = value; NotifyStateChanged(); }
+    /// <summary>Turns AI visuals on or off, showing (or clearing) the scores for the position at once.</summary>
+    public void SetShowAiVisualization(bool value)
+    {
+        ShowAiVisualization = value;
+        RefreshAiEvaluations();
+        NotifyStateChanged();
+    }
 }
