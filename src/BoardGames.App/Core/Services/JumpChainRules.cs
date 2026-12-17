@@ -176,7 +176,7 @@ public abstract class JumpChainRules : IGameRules, IAiMoveProvider, IPhaseDescri
         {
             var copy = board.Clone();
             Apply(copy, m.From, m.To, player);
-            int v = Search(copy, depth - 1, int.MinValue + 1, int.MaxValue - 1, player);
+            int v = Search(copy, depth - 1, int.MinValue + 1, int.MaxValue - 1, player, QuiescencePlies);
             if (v > best) { best = v; bestMoves.Clear(); }
             if (v == best) bestMoves.Add(m);
         }
@@ -188,8 +188,18 @@ public abstract class JumpChainRules : IGameRules, IAiMoveProvider, IPhaseDescri
     private List<(int From, int To)> AllMoves(Board board, Player p) =>
         Over(board) || ToMove(board) != p ? [] : MovesOf(board, p).SelectMany(f => DestinationsOf(board, f, p).Select(t => (f, t))).ToList();
 
-    private int Search(Board board, int depth, int alpha, int beta, Player me)
+    /// <summary>How many forced captures past the search depth the computer still follows.</summary>
+    private const int QuiescencePlies = 6;
+
+    private int Search(Board board, int depth, int alpha, int beta, Player me, int quiescence)
     {
+        // At the depth limit, a capture the side to move is forced to make is played out (up to a few),
+        // so an even trade isn't scored as a piece lost.
+        if (depth <= 0 && !Over(board) && quiescence > 0 && CanCapture(board, ToMove(board)))
+        {
+            depth = 1;
+            quiescence--;
+        }
         if (depth <= 0 || Over(board))
         {
             int s = Score(board);
@@ -204,7 +214,7 @@ public abstract class JumpChainRules : IGameRules, IAiMoveProvider, IPhaseDescri
             var copy = board.Clone();
             Apply(copy, m.From, m.To, toMove);
             // A jump that carries on is the same turn, so it doesn't use up depth.
-            int v = Search(copy, Chaining(copy) >= 0 ? depth : depth - 1, alpha, beta, me);
+            int v = Search(copy, Chaining(copy) >= 0 ? depth : depth - 1, alpha, beta, me, quiescence);
             if (maximise) { best = Math.Max(best, v); alpha = Math.Max(alpha, v); }
             else { best = Math.Min(best, v); beta = Math.Min(beta, v); }
             if (alpha >= beta) break;

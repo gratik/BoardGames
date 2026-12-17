@@ -30,6 +30,9 @@ public sealed class MakYekRules : SandwichRules
     protected override int LosingCount => 0;
     protected override string Prompt => "Move a piece like a rook. Trap one enemy between two of yours, or step in between two of theirs, to take them.";
 
+    // The sides start three rows apart and, left alone, both computers wait for the other to come.
+    protected override int AdvanceWeight => 4;
+
     protected override IEnumerable<int> StartRows(Player side) => side == Player.X ? [Columns - 1, Columns - 3] : [0, 2];
 
     public MakYekRules() : this(new Random()) { }

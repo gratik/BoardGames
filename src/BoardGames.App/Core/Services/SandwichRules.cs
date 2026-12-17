@@ -39,6 +39,12 @@ public abstract class SandwichRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     protected virtual bool Intervention => false;
     protected virtual int LosingCount => 1;
 
+    /// <summary>
+    /// Points the computer gives a piece for each row it has come towards the enemy. 0 by default; a game
+    /// whose sides start far apart and never meet without it (Mak-yek) sets a little.
+    /// </summary>
+    protected virtual int AdvanceWeight => 0;
+
     /// <summary>The line under the board while the game is on.</summary>
     protected abstract string Prompt { get; }
 
@@ -203,7 +209,8 @@ public abstract class SandwichRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         int firstThreats = Threats(board, First), secondThreats = Threats(board, Second);
         // The side to move can cash in one threat; the other side's threats can mostly be dodged.
         int threats = ToMove(board) == First ? firstThreats * 40 - secondThreats * 15 : firstThreats * 15 - secondThreats * 40;
-        return material + threats + (Mobility(board, First) - Mobility(board, Second));
+        int advance = AdvanceWeight == 0 ? 0 : AdvanceWeight * (Advance(board, First) - Advance(board, Second));
+        return material + threats + advance + (Mobility(board, First) - Mobility(board, Second));
     }
 
     /// <summary>The most pieces <paramref name="player"/> could take with one move now.</summary>
@@ -220,6 +227,13 @@ public abstract class SandwichRules : IGameRules, IAiMoveProvider, IPhaseDescrib
                 board.MakeMove(from, player, PieceType.Pawn);
             }
         return best;
+    }
+
+    /// <summary>The rows <paramref name="player"/>'s pieces have come, in all, from their own edge of the board.</summary>
+    private int Advance(Board board, Player player)
+    {
+        bool fromBottom = StartRows(player).Average() > StartRows(Other(player)).Average();
+        return Squares.Where(p => board[p] == player).Sum(p => fromBottom ? N - 1 - Row(p) : Row(p));
     }
 
     private int Mobility(Board board, Player player) =>

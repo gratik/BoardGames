@@ -107,4 +107,26 @@ public class MakYekTests
         for (int i = 0; i < 2000 && engine.Result == GameResult.InProgress; i++) await engine.TriggerAiMove();
         Assert.NotEqual(GameResult.InProgress, engine.Result);
     }
+
+    [Fact]
+    public void TheComputer_ComesForward_InsteadOfWaitingAtHome()
+    {
+        // Left alone, both computers used to shuffle on their own rows until the quiet-move limit.
+        var rules = new MakYekRules(new Random(1));
+        var board = new Board(new BoardConfiguration(MakYekRules.Size, MakYekRules.Size));
+        rules.InitializeBoard(board);
+        var mover = Player.X;
+        int forward = 0;
+        for (int i = 0; i < 10; i++)
+        {
+            int m = rules.ChooseAiMove(board, mover, Difficulty.Medium)!.Value;
+            int from = m / 10000 - 1, to = m % 10000;
+            int rows = from / MakYekRules.Size - to / MakYekRules.Size; // X comes up the board, O down it
+            if (mover == Player.O) rows = -rows;
+            if (rows > 0) forward++;
+            rules.ExecuteMove(board, from, to, mover);
+            mover = mover == Player.X ? Player.O : Player.X;
+        }
+        Assert.True(forward >= 7, $"only {forward} of the first 10 moves came forward");
+    }
 }

@@ -48,6 +48,13 @@ public sealed class KolowisRules : JumpChainRules
             if (j != centre) board.MakeMove(Grid.At(1, 2 * j + 1), j > centre ? Player.X : Player.O, PieceType.Pawn);
     }
 
+    // A piece is worth a little more for each row it has come towards the other side's home row.
+    protected override int Placement(int point, Player owner)
+    {
+        int row = Grid.Place(point).Row;
+        return 6 * (owner == Player.X ? 2 - row : row);
+    }
+
     /// <summary>A point's name: its row and its place from the left, counting from 1.</summary>
     public static string PointName(int cell)
     {
