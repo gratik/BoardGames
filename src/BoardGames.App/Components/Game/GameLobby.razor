@@ -25,6 +25,18 @@
         </button>
     }
 
+    @if (OnWatch.HasDelegate)
+    {
+        <button class="lobby-daily lobby-tv" @onclick="OnWatch">
+            <span class="lobby-daily-icon" aria-hidden="true">📺</span>
+            <span class="lobby-daily-body">
+                <span class="lobby-daily-label">CvC TV</span>
+                <span class="lobby-daily-title">Watch the computers play</span>
+                <span class="lobby-daily-note">Game after game, a different one each time. Stop whenever you like.</span>
+            </span>
+        </button>
+    }
+
     @if (TourProgress is not null)
     {
         <div class="lobby-tabs" role="tablist" aria-label="Start screen">
@@ -117,6 +129,9 @@
 
     /// <summary>Plays a tour stop's game against the computer.</summary>
     [Parameter] public EventCallback<GameType> OnTourPlay { get; set; }
+
+    /// <summary>Starts CvC TV; without a handler (e.g. online) there is no TV card.</summary>
+    [Parameter] public EventCallback OnWatch { get; set; }
 
     private string StreakText(string prefix) => DailyStreak switch
     {

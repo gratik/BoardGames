@@ -91,7 +91,7 @@ public class HomeViewModelTests
     {
         var vm = CreateViewModel(CreateEngine());
         await vm.InitializeAsync();
-        vm.OpenLobby();
+        await vm.OpenLobbyAsync();
         Assert.Equal(GameMode.PvP, vm.Mode);
 
         await vm.PlayTourStopAsync(GameType.Chess);

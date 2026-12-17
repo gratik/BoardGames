@@ -76,4 +76,16 @@ public class GameLobbyTests : BunitContext
         cut.Find(".tour-next").Click();
         Assert.Equal(WorldTour.Regions[0].Stops[0].Game, played);
     }
+
+    [Fact]
+    public void TvCard_StartsTv()
+    {
+        var started = 0;
+        var cut = Render<GameLobby>(p => p.Add(l => l.OnWatch, () => started++));
+        cut.Find(".lobby-tv").Click();
+        Assert.Equal(1, started);
+    }
+
+    [Fact]
+    public void NoWatchHandler_NoTvCard() => Assert.Empty(Render<GameLobby>().FindAll(".lobby-tv"));
 }

@@ -223,7 +223,7 @@ Sharing and the physical world:
 
 - [ ] **Print and play** — a printable PDF of any board and its pieces, from the board layouts the app already has, to play away from the screen.
 - [ ] **Replay as a GIF or video** — a short animated clip of a finished game, to share where links don't preview well.
-- [ ] **CvC TV** — an attract mode or screensaver of computer-vs-computer games one after another across all the games, with names and a scoreboard.
+- [x] **CvC TV** — an attract mode or screensaver of computer-vs-computer games one after another across all the games, with names and a scoreboard. *Done: a* CvC TV *card on the start screen. Every game comes round once, in a shuffled order, before any repeats, on Medium at a steady pace, with a full table where a game takes more players. A banner shows the game, the computers' names and the latest results. A game still going after 300 moves is cut short. TV games never count in the stats or records, and never replace your saved game:* Stop watching *(or the logo) puts it back.*
 
 Bigger bets:
 

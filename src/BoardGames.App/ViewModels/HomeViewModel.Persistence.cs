@@ -38,6 +38,7 @@ public sealed partial class HomeViewModel
         if (IsOnline) return; // online games live in the room, not in this browser
         if (Tutorial is not null || Puzzle is not null) return; // practice positions aren't your game: keep the last real one
         if (SharedView is not null) return; // nor is someone else's shared game
+        if (IsWatchingTv) return; // nor TV: your own game waits for when TV is switched off
         var state = new GameState(
             SelectedGame,
             Mode,

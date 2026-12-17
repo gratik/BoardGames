@@ -13,7 +13,8 @@
                Daily="@(ViewModel.IsOnline ? null : ViewModel.DailyPuzzle)" DailySolved="ViewModel.DailySolvedToday" DailyStreak="ViewModel.DailyStreak"
                OnDaily="ViewModel.StartDailyPuzzleAsync"
                TourProgress="@(ViewModel.IsOnline ? null : ViewModel.Progress)" ShowTour="ViewModel.ShowTour"
-               OnShowTour="ViewModel.SetShowTour" OnTourPlay="ViewModel.PlayTourStopAsync" />
+               OnShowTour="ViewModel.SetShowTour" OnTourPlay="ViewModel.PlayTourStopAsync"
+               OnWatch="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.StartTvAsync))" />
 }
 else
 {
@@ -81,6 +82,23 @@ else
             @if (ViewModel.CameraCueMessage is { } cue)
             {
                 <div class="camera-cue" aria-live="polite">@cue</div>
+            }
+            @if (ViewModel.IsWatchingTv)
+            {
+                var tvGame = GameCatalog.Get(ViewModel.SelectedGame);
+                <div class="online-panel tv-panel" role="region" aria-label="CvC TV">
+                    <span>📺 <strong>CvC TV</strong> · Game @ViewModel.TvGameNumber · @tvGame.Icon @tvGame.Name · @string.Join(" v ", ViewModel.PlayersInPlay.Select(p => p.Name))</span>
+                    @if (ViewModel.TvResults.Count > 0)
+                    {
+                        <ol class="tv-results" aria-label="Latest results">
+                            @foreach (var r in ViewModel.TvResults)
+                            {
+                                <li><span aria-hidden="true">@GameCatalog.Get(r.Game).Icon</span> @GameCatalog.Get(r.Game).Name: @r.Outcome</li>
+                            }
+                        </ol>
+                    }
+                    <button class="btn btn-sm btn-primary" @onclick="ViewModel.StopTvAsync">Stop watching</button>
+                </div>
             }
             @if (ViewModel.SharedView is { } shared)
             {
@@ -392,6 +410,7 @@ else
                                    && !ViewModel.IsReplaying
                                    && ViewModel.Tutorial is null
                                    && ViewModel.Puzzle is null
+                                   && !ViewModel.IsWatchingTv // the TV banner shows each result
                                    && _dismissedResult != ResultKey;
 
     private void DismissResult() => _dismissedResult = ResultKey;

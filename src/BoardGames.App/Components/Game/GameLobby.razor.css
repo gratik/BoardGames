@@ -262,3 +262,6 @@
 }
 
 .lobby-grid[hidden] { display: none; }
+
+.lobby-tv { border-left-color: #b7791f; }
+.lobby-tv .lobby-daily-label { color: #b7791f; }

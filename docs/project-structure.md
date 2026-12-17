@@ -35,7 +35,8 @@ BoardGames.App/
 │   ├── HomeViewModel.Puzzles.cs # Puzzles and the daily puzzle
 │   ├── HomeViewModel.Review.cs  # Reviewing a finished game (off the circuit)
 │   ├── HomeViewModel.Progress.cs # Records and achievement toasts
-│   └── HomeViewModel.Replay.cs  # Replay stepping and playback
+│   ├── HomeViewModel.Replay.cs  # Replay stepping and playback
+│   └── HomeViewModel.Tv.cs      # CvC TV: a different computer-vs-computer game after each one, and the scoreboard
 ├── Core/
 │   ├── Interfaces/
 │   │   └── IGameRules.cs        # Game rules contract

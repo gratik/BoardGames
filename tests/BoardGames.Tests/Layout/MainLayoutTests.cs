@@ -126,7 +126,7 @@ public class MainLayoutTests : BunitContext
         SetupServices();
         var cut = Render<MainLayout>();
         var viewModel = Services.GetRequiredService<HomeViewModel>();
-        cut.InvokeAsync(viewModel.OpenLobby);
+        cut.InvokeAsync(viewModel.OpenLobbyAsync);
         Assert.True(viewModel.ShowLobby);
 
         var current = GameCatalog.DisplayName(viewModel.SelectedGame);

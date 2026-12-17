@@ -432,3 +432,28 @@
 
 .share-open { cursor: pointer; }
 .share-notice { color: var(--text-secondary); font-size: 0.85rem; }
+
+/* CvC TV: what's on, and the latest results. */
+.tv-panel { border-left-color: #b7791f; }
+
+.tv-results {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.tv-results li {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: var(--surface);
+}
+
+.tv-results li:first-child {
+    color: var(--text-primary);
+    font-weight: 600;
+}

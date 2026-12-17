@@ -136,8 +136,13 @@ public sealed partial class HomeViewModel : IDisposable
     public bool ShowLobby { get; private set; }
 
     /// <summary>Shows the start screen.</summary>
-    public void OpenLobby()
+    public async Task OpenLobbyAsync()
     {
+        if (IsWatchingTv)
+        {
+            await StopTvAsync(); // puts your own game back, on the start screen
+            return;
+        }
         EndTutorial();
         EndPuzzle();
         ShowLobby = true;
@@ -150,6 +155,7 @@ public sealed partial class HomeViewModel : IDisposable
     /// </summary>
     public async Task PlayFromLobbyAsync(GameType type)
     {
+        if (IsWatchingTv) await StopTvAsync(); // back to your own settings first
         ShowLobby = false;
         if (type != SelectedGame) await HandleGameTypeChangedAsync(type);
         else NotifyStateChanged();
@@ -229,7 +235,11 @@ public sealed partial class HomeViewModel : IDisposable
                     await TriggerShakeAsync();
                 }
 
-                if (Mode == GameMode.CvC)
+                if (IsWatchingTv)
+                {
+                    ScheduleNextTvGame(_engine.Result.IsWin() ? $"{NameOf(_engine.Result.Winner())} wins" : "A draw");
+                }
+                else if (Mode == GameMode.CvC)
                 {
                     var dramaticHold = _dramaticWinPending;
                     _cvcMoveDelay = Math.Max(CvcMinDelay, (int)(_cvcMoveDelay * CvcDecayFactor));
@@ -245,6 +255,10 @@ public sealed partial class HomeViewModel : IDisposable
             else if (Mode == GameMode.PvC && IsAiTurn && (Tutorial is null || Tutorial.IsFreePlay) && Puzzle is not { Status: not PuzzleStatus.Playing }) // lessons drive the opponent until free play
             {
                 _cvcScheduler.Schedule(400, TriggerAiMoveWithIndicatorAsync);
+            }
+            else if (IsWatchingTv && _engine.MoveHistory.Count >= TvMoveCap)
+            {
+                ScheduleNextTvGame("Too long to watch: moved on");
             }
             else if (Mode == GameMode.CvC)
             {
@@ -299,6 +313,7 @@ public sealed partial class HomeViewModel : IDisposable
             await Task.Delay(350);
             ShowResetAnim = false;
         }
+        EndTv(); // a new game of your own: TV is over
         _cvcScheduler.Cancel();
         _cameraOverlay.Reset();
         await StopConfettiAsync();
@@ -330,6 +345,7 @@ public sealed partial class HomeViewModel : IDisposable
     public async Task HandleModeChangedAsync(GameMode mode)
     {
         if (mode != GameMode.Online) LeaveRoom();
+        EndTv();
         EndTutorial();
         EndPuzzle();
         Mode = mode;
