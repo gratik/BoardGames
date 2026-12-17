@@ -466,6 +466,7 @@ public sealed partial class HomeViewModel : IDisposable
         EndPuzzle();
         Difficulty = difficulty;
         Personality = null; // the plain levels
+        MatchLevel = false;
         ApplyPersonality();
         await StartNewGameAsync();
     }

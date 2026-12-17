@@ -63,6 +63,26 @@ public sealed class GameEngine : IGameEngine
     /// <summary>The computer personality's style against a human (PvC only); None plays by difficulty.</summary>
     public AiStyle Style { get; set; }
 
+    /// <summary>
+    /// Against a human (PvC), the computer matches the player: it plays Easy while it's ahead, Hard while
+    /// it's behind and Medium when level, so games stay close. "Ahead" is the sign of the game's own
+    /// position score, the one thing that means the same in every game.
+    /// </summary>
+    public bool MatchLevel { get; set; }
+
+    /// <summary>The level the computer will play its next move at.</summary>
+    public Difficulty MoveDifficulty
+    {
+        get
+        {
+            if (!MatchLevel || Mode != GameMode.PvC) return Difficulty;
+            int score;
+            try { score = _currentRules.HeuristicEvaluate(Board, CurrentPlayer); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { return Difficulty.Medium; }
+            return score > 0 ? Difficulty.Easy : score < 0 ? Difficulty.Hard : Difficulty.Medium;
+        }
+    }
+
     private readonly List<Player> _movers = new();
     private readonly List<string> _notations = new();
     private readonly List<Board> _positions = new();
@@ -180,7 +200,7 @@ public sealed class GameEngine : IGameEngine
         // For now, I'll assume it returns an encoded move or I'll update it soon.
         int encodedMove = Mode == GameMode.PvC && Style != AiStyle.None
             ? _aiPlayer.ChooseStyledMove(Board, CurrentPlayer, _currentRules, Style, _moveHistory.Count > 0 ? _moveHistory[^1] : null)
-            : _aiPlayer.ChooseMove(Board, CurrentPlayer, Difficulty, _currentRules);
+            : _aiPlayer.ChooseMove(Board, CurrentPlayer, MoveDifficulty, _currentRules);
         int from = (encodedMove / 10000) - 1;
         int to = encodedMove % 10000;
 

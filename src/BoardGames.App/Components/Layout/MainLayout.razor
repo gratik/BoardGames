@@ -75,6 +75,7 @@
                     <option value="@Difficulty.Hard">Hard</option>
                     @if (ViewModel.Mode == GameMode.PvC)
                     {
+                        <option value="match" title="Eases off while it's ahead and pushes while it's behind, so games stay close">⚖️ Match me</option>
                         <optgroup label="Personalities">
                             @foreach (var p in BoardGames.App.Core.Personalities.PersonalityCatalog.All)
                             {
@@ -178,12 +179,16 @@
     private Task HandleClockChange(ChangeEventArgs e) => ViewModel.HandleClockChangedAsync(e.Value?.ToString());
 
     /// <summary>The picker shows the personality when one is playing, else the level.</summary>
-    private string OpponentValue => ViewModel.ActivePersonality is { } p ? $"p:{p.Id}" : ViewModel.Difficulty.ToString();
+    private string OpponentValue => ViewModel.ActivePersonality is { } p ? $"p:{p.Id}"
+        : ViewModel.IsMatchingLevel ? "match"
+        : ViewModel.Difficulty.ToString();
 
     private async Task HandleDifficultyChange(ChangeEventArgs e)
     {
         var value = e.Value?.ToString();
-        if (value?.StartsWith("p:", StringComparison.Ordinal) == true)
+        if (value == "match")
+            await ViewModel.SetMatchLevelAsync();
+        else if (value?.StartsWith("p:", StringComparison.Ordinal) == true)
             await ViewModel.SetPersonalityAsync(value[2..]);
         else if (Enum.TryParse<Difficulty>(value, out var diff))
             await ViewModel.HandleDifficultyChangedAsync(diff);

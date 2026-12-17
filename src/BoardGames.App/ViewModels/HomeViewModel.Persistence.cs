@@ -17,7 +17,7 @@ public sealed partial class HomeViewModel
 
     private bool _resultPersisted;
 
-    private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X, int Players = 2, int Variant = 0, string? Clock = null, long ClockXMs = 0, long ClockOMs = 0, bool Counted = false, string? RetryNote = null, string? Personality = null);
+    private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X, int Players = 2, int Variant = 0, string? Clock = null, long ClockXMs = 0, long ClockOMs = 0, bool Counted = false, string? RetryNote = null, string? Personality = null, bool MatchLevel = false);
 
     private const string PlayerPrefsKey = "ttt_player_prefs";
     private const string GameStateKey = "ttt_game_state";
@@ -60,7 +60,8 @@ public sealed partial class HomeViewModel
             (long)(_engine.Clock?.Remaining(Player.O).TotalMilliseconds ?? 0),
             _resultPersisted, // already counted: taken back after the end (an undo, or trying again from a mistake)
             RetryNote,
-            Personality?.Id);
+            Personality?.Id,
+            MatchLevel);
         await _storage.WriteJsonAsync(GameStateKey, state);
     }
 
@@ -88,6 +89,7 @@ public sealed partial class HomeViewModel
             HumanSide = PlayerTurns.InPlay(PlayerCount).Contains(state.HumanSide) ? state.HumanSide : Player.X;
             _engine.HumanSide = HumanSide;
             Personality = PersonalityCatalog.Find(state.Personality);
+            MatchLevel = state.MatchLevel && Personality is null;
             ApplyPersonality(); // its style, and its name on the player bar
 
             Clock = TimeControl.Parse(state.Clock);

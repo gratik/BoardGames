@@ -38,6 +38,9 @@ public interface IGameEngine
     /// <summary>The computer personality's style against a human (PvC only); None plays by difficulty.</summary>
     BoardGames.App.Core.Services.Strategies.AiStyle Style { get; set; }
 
+    /// <summary>Against a human, the computer eases off while ahead and pushes while behind.</summary>
+    bool MatchLevel { get; set; }
+
     /// <summary>The game clock when the game is played with one, else null. Undo is off while it is.</summary>
     GameClock? Clock { get; }
 

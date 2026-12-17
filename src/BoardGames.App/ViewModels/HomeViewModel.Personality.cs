@@ -23,11 +23,30 @@ public sealed partial class HomeViewModel
     /// <summary>For tests: a seeded choice of lines.</summary>
     internal void SeedBanter(int seed) => _banterRandom = new Random(seed);
 
+    /// <summary>The computer matches your level: easing off while ahead, pushing while behind.</summary>
+    public bool MatchLevel { get; private set; }
+
+    /// <summary>Whether the computer is matching your level in this game (only against you).</summary>
+    public bool IsMatchingLevel => MatchLevel && Mode == GameMode.PvC;
+
+    /// <summary>Plays against a computer that matches your level: a new game, counted as Medium.</summary>
+    public async Task SetMatchLevelAsync()
+    {
+        EndTutorial();
+        EndPuzzle();
+        Personality = null;
+        MatchLevel = true;
+        Difficulty = Difficulty.Medium;
+        ApplyPersonality();
+        await StartNewGameAsync();
+    }
+
     /// <summary>Plays against a personality (or, with null, back to the plain levels): a new game at Medium.</summary>
     public async Task SetPersonalityAsync(string? id)
     {
         EndTutorial();
         EndPuzzle();
+        MatchLevel = false;
         Personality = PersonalityCatalog.Find(id);
         Difficulty = Difficulty.Medium;
         ApplyPersonality();
@@ -38,6 +57,7 @@ public sealed partial class HomeViewModel
     private void ApplyPersonality()
     {
         _engine.Style = Personality?.Style ?? AiStyle.None;
+        _engine.MatchLevel = MatchLevel;
         AssignAiNamesIfNeeded();
     }
 

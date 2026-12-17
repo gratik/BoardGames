@@ -78,6 +78,10 @@ Ties are broken at random. Looking at every reply is skipped above `ReplyBudget`
 
 Games whose rules are an `IAiMoveProvider` (39 of 45) keep their own Medium move: a generic style forced on a game-aware search would make it blunder. There a personality is its name and banter. The roadmap has this as an open item.
 
+## Match me (adaptive level)
+
+With `IGameEngine.MatchLevel` on in PvC, `TriggerAiMove` asks the computer at `MoveDifficulty` instead of the chosen level: the sign of `rules.HeuristicEvaluate(board, sideToMove)` picks Easy (ahead), Hard (behind) or Medium (level, or if the score throws). Only the sign is used: scales differ by game, so no threshold would mean the same everywhere. Games with their own computer (`IAiMoveProvider`) get the matched level too. A personality and Match me don't combine: choosing one turns the other off.
+
 ## MinimaxStrategy (Hard)
 
 Full minimax with alpha-beta pruning. Terminal scores:

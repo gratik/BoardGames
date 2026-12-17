@@ -98,4 +98,28 @@ public class HomeViewModelPersonalityTests
         Assert.NotEqual("Blaze", vm.PlayerXName);
         Assert.NotEqual("Blaze", vm.PlayerOName);
     }
+
+    [Fact]
+    public async Task MatchMe_IsSaved_AndTheLevelsAndPersonalitiesTurnItOff()
+    {
+        var vm = Create(out var engine);
+        await vm.InitializeAsync();
+        await vm.HandleModeChangedAsync(GameMode.PvC);
+
+        await vm.SetMatchLevelAsync();
+        Assert.True(engine.MatchLevel);
+        Assert.Equal(Difficulty.Medium, vm.Difficulty);
+
+        var reloaded = Create(out var reloadedEngine);
+        await reloaded.InitializeAsync();
+        Assert.True(reloaded.IsMatchingLevel);
+        Assert.True(reloadedEngine.MatchLevel);
+
+        await reloaded.SetPersonalityAsync("blaze");
+        Assert.False(reloadedEngine.MatchLevel);
+        await reloaded.SetMatchLevelAsync();
+        Assert.Null(reloaded.Personality);
+        await reloaded.HandleDifficultyChangedAsync(Difficulty.Easy);
+        Assert.False(reloadedEngine.MatchLevel);
+    }
 }
