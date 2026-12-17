@@ -59,7 +59,7 @@ public class HomeViewModelGauntletTests
         await vm.NextGauntletGameAsync();
 
         Assert.Equal(run.Games[1], vm.SelectedGame);
-        Assert.Equal(0, engine.MoveHistory.Count);
+        Assert.Empty(engine.MoveHistory);
         Assert.True(vm.GauntletPlaying);
         Assert.NotNull(vm.Gauntlet); // starting its own next game doesn't end the gauntlet
     }

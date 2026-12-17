@@ -68,11 +68,20 @@
                         }
                     </select>
                 }
-                <select class="select-sm" value="@ViewModel.Difficulty" @onchange="HandleDifficultyChange"
-                        disabled="@(ViewModel.Mode is GameMode.PvP or GameMode.Online)" title="Difficulty">
+                <select class="select-sm" value="@OpponentValue" @onchange="HandleDifficultyChange"
+                        disabled="@(ViewModel.Mode is GameMode.PvP or GameMode.Online)" title="Difficulty or computer personality">
                     <option value="@Difficulty.Easy">Easy</option>
                     <option value="@Difficulty.Medium">Med</option>
                     <option value="@Difficulty.Hard">Hard</option>
+                    @if (ViewModel.Mode == GameMode.PvC)
+                    {
+                        <optgroup label="Personalities">
+                            @foreach (var p in BoardGames.App.Core.Personalities.PersonalityCatalog.All)
+                            {
+                                <option value="@($"p:{p.Id}")" title="@p.Blurb">@p.Icon @p.Name</option>
+                            }
+                        </optgroup>
+                    }
                 </select>
                 @if (ViewModel.IsBoardSizeSupported || ViewModel.Is3DSupported)
                 {
@@ -168,9 +177,15 @@
 
     private Task HandleClockChange(ChangeEventArgs e) => ViewModel.HandleClockChangedAsync(e.Value?.ToString());
 
+    /// <summary>The picker shows the personality when one is playing, else the level.</summary>
+    private string OpponentValue => ViewModel.ActivePersonality is { } p ? $"p:{p.Id}" : ViewModel.Difficulty.ToString();
+
     private async Task HandleDifficultyChange(ChangeEventArgs e)
     {
-        if (Enum.TryParse<Difficulty>(e.Value?.ToString(), out var diff))
+        var value = e.Value?.ToString();
+        if (value?.StartsWith("p:", StringComparison.Ordinal) == true)
+            await ViewModel.SetPersonalityAsync(value[2..]);
+        else if (Enum.TryParse<Difficulty>(value, out var diff))
             await ViewModel.HandleDifficultyChangedAsync(diff);
     }
 

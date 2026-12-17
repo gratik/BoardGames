@@ -86,7 +86,7 @@ public sealed partial class HomeViewModel
             string NameFor(Player side)
             {
                 if (Mode == GameMode.PvC && side == HumanSide) return "Player";
-                var name = PickAiName(rng, taken);
+                var name = ActivePersonality is { } p && !taken.Contains(p.Name) ? p.Name : PickAiName(rng, taken);
                 taken.Add(name);
                 return name;
             }

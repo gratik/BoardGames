@@ -230,6 +230,10 @@ else
                 </div>
             }
             <GameStatus Engine="ViewModel.Engine" IsAiThinking="@ViewModel.IsAiThinking" PlayerXName="@ViewModel.PlayerXName" PlayerOName="@ViewModel.PlayerOName" PlayerXColor="@ViewModel.PlayerXColor" PlayerOColor="@ViewModel.PlayerOColor" TraditionalStones="@ViewModel.Graphics.TraditionalStones" Players="ViewModel.PlayersInPlay" />
+            @if (ViewModel.ActivePersonality is { } persona && ViewModel.Banter is { } banterLine)
+            {
+                <p class="banter" aria-live="polite"><span class="banter-face" aria-hidden="true">@persona.Icon</span> <strong>@persona.Name:</strong> “@banterLine”</p>
+            }
             <GameBoard Engine="ViewModel.Engine"
                        OnHumanMove="ViewModel.HandleHumanMoveAsync"
                        OnHoverStart="ViewModel.HandleHoverStart"

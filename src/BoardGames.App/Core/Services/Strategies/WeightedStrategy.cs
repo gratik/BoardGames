@@ -23,6 +23,26 @@ public sealed class WeightedStrategy : IAiStrategy
     /// <inheritdoc/>
     public int ChooseMove(Board board, Player player, IGameRules rules)
     {
+        // 1–2. Win, or block
+        if (WinOrBlock(board, player, rules) is int forced) return forced;
+
+        // 3. Random fallback
+        var sources = rules.GetAvailableMoves(board, player)
+            .Where(s => rules.GetValidDestinations(board, s, player).Count > 0)
+            .ToList();
+
+        if (sources.Count == 0)
+            throw new InvalidOperationException("No available moves.");
+
+        int from = sources[_random.Next(sources.Count)];
+        var dests = rules.GetValidDestinations(board, from, player);
+        int to = dests[_random.Next(dests.Count)];
+        return (from + 1) * 10000 + to;
+    }
+
+    /// <summary>A move that wins now, or else one that takes the square the opponent would win on; null if neither.</summary>
+    public static int? WinOrBlock(Board board, Player player, IGameRules rules)
+    {
         var opponent = player == Player.X ? Player.O : Player.X;
 
         // 1. Win immediately
@@ -37,18 +57,7 @@ public sealed class WeightedStrategy : IAiStrategy
             && rules.GetAvailableMoves(board, player).Contains(b / 10000 - 1))
             return b;
 
-        // 3. Random fallback
-        var sources = rules.GetAvailableMoves(board, player)
-            .Where(s => rules.GetValidDestinations(board, s, player).Count > 0)
-            .ToList();
-
-        if (sources.Count == 0)
-            throw new InvalidOperationException("No available moves.");
-
-        int from = sources[_random.Next(sources.Count)];
-        var dests = rules.GetValidDestinations(board, from, player);
-        int to = dests[_random.Next(dests.Count)];
-        return (from + 1) * 10000 + to;
+        return null;
     }
 
     /// <inheritdoc/>
@@ -87,7 +96,8 @@ public sealed class WeightedStrategy : IAiStrategy
         return evaluations;
     }
 
-    private static int? FindWinningMove(Board board, Player player, IGameRules rules)
+    /// <summary>A move that wins for <paramref name="player"/> straight away, if there is one.</summary>
+    public static int? FindWinningMove(Board board, Player player, IGameRules rules)
     {
         var sources = rules.GetAvailableMoves(board, player);
         foreach (var from in sources)

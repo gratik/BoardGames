@@ -202,6 +202,7 @@ public sealed partial class HomeViewModel : IDisposable
             ExitReplay();
             ComputeSpecialHighlights();
             AnnounceLastMove();
+            UpdateBanter();
             if (Puzzle is { Status: PuzzleStatus.Playing } puzzle && puzzle.Update(_engine) == PuzzleStatus.Solved)
                 await MarkPuzzleSolvedAsync(puzzle);
             await SaveGameStateAsync();
@@ -464,6 +465,8 @@ public sealed partial class HomeViewModel : IDisposable
         EndTutorial();
         EndPuzzle();
         Difficulty = difficulty;
+        Personality = null; // the plain levels
+        ApplyPersonality();
         await StartNewGameAsync();
     }
 

@@ -1,3 +1,4 @@
+using BoardGames.App.Core.Personalities;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using BoardGames.App.Core.Models;
@@ -16,7 +17,7 @@ public sealed partial class HomeViewModel
 
     private bool _resultPersisted;
 
-    private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X, int Players = 2, int Variant = 0, string? Clock = null, long ClockXMs = 0, long ClockOMs = 0, bool Counted = false, string? RetryNote = null);
+    private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X, int Players = 2, int Variant = 0, string? Clock = null, long ClockXMs = 0, long ClockOMs = 0, bool Counted = false, string? RetryNote = null, string? Personality = null);
 
     private const string PlayerPrefsKey = "ttt_player_prefs";
     private const string GameStateKey = "ttt_game_state";
@@ -58,7 +59,8 @@ public sealed partial class HomeViewModel
             (long)(_engine.Clock?.Remaining(Player.X).TotalMilliseconds ?? 0),
             (long)(_engine.Clock?.Remaining(Player.O).TotalMilliseconds ?? 0),
             _resultPersisted, // already counted: taken back after the end (an undo, or trying again from a mistake)
-            RetryNote);
+            RetryNote,
+            Personality?.Id);
         await _storage.WriteJsonAsync(GameStateKey, state);
     }
 
@@ -85,7 +87,8 @@ public sealed partial class HomeViewModel
             PlayerCount = game.SupportedPlayerCounts.Contains(state.Players) ? state.Players : 2;
             HumanSide = PlayerTurns.InPlay(PlayerCount).Contains(state.HumanSide) ? state.HumanSide : Player.X;
             _engine.HumanSide = HumanSide;
-            AssignAiNamesIfNeeded();
+            Personality = PersonalityCatalog.Find(state.Personality);
+            ApplyPersonality(); // its style, and its name on the player bar
 
             Clock = TimeControl.Parse(state.Clock);
             var config = new BoardConfiguration(state.Size, state.WinLength, state.Depth) { Players = PlayerCount, Variant = Variant, Clock = ClockFor(Mode, PlayerCount) };

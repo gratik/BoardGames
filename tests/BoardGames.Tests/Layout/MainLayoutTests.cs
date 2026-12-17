@@ -69,8 +69,22 @@ public class MainLayoutTests : BunitContext
         
         // Default is PvP
         // Found by its title: the selects shown depend on the game and mode (clock, players, rules…).
-        var diffSelect = cut.Find(".header-game-controls select[title=Difficulty]");
+        var diffSelect = cut.Find(".header-game-controls select[title^=Difficulty]");
         Assert.True(diffSelect.HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public async Task Personalities_AreOffered_OnlyAgainstTheComputer()
+    {
+        SetupServices();
+        var viewModel = Services.GetRequiredService<HomeViewModel>();
+        var cut = Render<MainLayout>();
+        Assert.Empty(cut.FindAll(".header-game-controls select[title^=Difficulty] optgroup")); // PvP
+
+        await cut.InvokeAsync(() => viewModel.HandleModeChangedAsync(GameMode.PvC));
+
+        var names = cut.FindAll(".header-game-controls select[title^=Difficulty] optgroup option").Select(o => o.TextContent).ToList();
+        Assert.Equal(BoardGames.App.Core.Personalities.PersonalityCatalog.All.Select(p => $"{p.Icon} {p.Name}"), names);
     }
 
     [Fact]

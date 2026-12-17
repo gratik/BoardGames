@@ -1,3 +1,4 @@
+using BoardGames.App.Core.Services.Strategies;
 using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Models;
 
@@ -15,6 +16,13 @@ public interface IAiPlayer
     /// <param name="rules">The rules for the current game.</param>
     /// <returns>An encoded move ( (from+1)*10000 + to ).</returns>
     int ChooseMove(Board board, Player player, Difficulty difficulty, IGameRules rules);
+
+    /// <summary>
+    /// Chooses a move in a personality's <paramref name="style"/>, on top of Medium play.
+    /// <paramref name="lastMove"/> is the move just played, for the copycat.
+    /// </summary>
+    int ChooseStyledMove(Board board, Player player, IGameRules rules, AiStyle style, int? lastMove) =>
+        ChooseMove(board, player, Difficulty.Medium, rules);
 
     /// <summary>
     /// Returns all moves considered by the AI and their scores/labels for visualization overlays.

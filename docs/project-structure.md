@@ -36,6 +36,7 @@ BoardGames.App/
 │   ├── HomeViewModel.Review.cs  # Reviewing a finished game (off the circuit)
 │   ├── HomeViewModel.Progress.cs # Records and achievement toasts
 │   ├── HomeViewModel.Replay.cs  # Replay stepping and playback
+│   ├── HomeViewModel.Personality.cs # Picking a personality, its name and its speech bubble
 │   ├── HomeViewModel.Gauntlet.cs # The gauntlet: its games in turn, the score, and keeping it across a reload
 │   └── HomeViewModel.Tv.cs      # CvC TV: a different computer-vs-computer game after each one, and the scoreboard
 ├── Core/
@@ -67,6 +68,8 @@ BoardGames.App/
 │   │   ├── PuzzleCatalog.cs     # The puzzles per game, easiest first, and the daily puzzle
 │   │   ├── PuzzleSession.cs     # One attempt: solved / failed / playing, hint and solution
 │   │   └── TimeControl.cs       # A clock setting ("5+3") and the presets on offer
+│   ├── Personalities/
+│   │   └── Personality.cs       # The named computer opponents: style, portrait and banter
 │   ├── Gauntlet/
 │   │   └── GauntletRun.cs       # The gauntlet's game pools and draw, and one run's results and score
 │   ├── Tour/
@@ -90,7 +93,8 @@ BoardGames.App/
 │           ├── IAiStrategy.cs
 │           ├── RandomStrategy.cs    # Easy
 │           ├── WeightedStrategy.cs  # Medium
-│           └── MinimaxStrategy.cs   # Hard
+│           ├── MinimaxStrategy.cs   # Hard
+│           └── StyledMoves.cs       # Personality styles (aggressive, hoarder, copycat) on top of Medium
 ├── Infrastructure/
 │   ├── BrowserStorage.cs        # IBrowserStorage: every localStorage/sessionStorage call, failures caught and logged
 │   ├── SafeJs.cs                # TryInvokeVoidAsync / TryInvokeAsync and IsUnavailable for best-effort JS calls

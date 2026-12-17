@@ -64,6 +64,20 @@ Priority order for each candidate move:
 
 Win/block detection clones the board, executes the candidate move, and checks `CheckResult`.
 
+## Personalities (styled Medium)
+
+`PersonalityCatalog` (Core/Personalities) has named opponents, each with an `AiStyle`. When one is picked in PvC, the view model sets `IGameEngine.Style`, and `TriggerAiMove` calls `IAiPlayer.ChooseStyledMove` (with the last move, for the copycat) in place of `ChooseMove`. CvC ignores the style.
+
+`StyledMoves.Choose` keeps Medium's first two steps (`WeightedStrategy.WinOrBlock`), then:
+
+- **Aggressive** — the most opponent pieces taken (cells held, before and after), then a move that leaves a win waiting.
+- **Hoarder** — the most of its own pieces left after the opponent's best reply, then pieces taken.
+- **Copycat** — the last move mirrored through the middle of the board (`CellCount - 1 - index`), else any move to that square, else random.
+
+Ties are broken at random. Looking at every reply is skipped above `ReplyBudget` (move × reply) pairs, so Gomoku on 15×15 stays quick.
+
+Games whose rules are an `IAiMoveProvider` (39 of 45) keep their own Medium move: a generic style forced on a game-aware search would make it blunder. There a personality is its name and banter. The roadmap has this as an open item.
+
 ## MinimaxStrategy (Hard)
 
 Full minimax with alpha-beta pruning. Terminal scores:

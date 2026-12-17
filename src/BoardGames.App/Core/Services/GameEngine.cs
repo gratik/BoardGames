@@ -1,3 +1,4 @@
+using BoardGames.App.Core.Services.Strategies;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -58,6 +59,9 @@ public sealed class GameEngine : IGameEngine
     public IReadOnlyList<string> MoveNotations => _notations;
     public IGameRules Rules => _currentRules;
     public event Func<Task>? GameStateChanged;
+
+    /// <summary>The computer personality's style against a human (PvC only); None plays by difficulty.</summary>
+    public AiStyle Style { get; set; }
 
     private readonly List<Player> _movers = new();
     private readonly List<string> _notations = new();
@@ -174,7 +178,9 @@ public sealed class GameEngine : IGameEngine
 
         // Note: _aiPlayer needs to be updated to return (from, to)
         // For now, I'll assume it returns an encoded move or I'll update it soon.
-        int encodedMove = _aiPlayer.ChooseMove(Board, CurrentPlayer, Difficulty, _currentRules);
+        int encodedMove = Mode == GameMode.PvC && Style != AiStyle.None
+            ? _aiPlayer.ChooseStyledMove(Board, CurrentPlayer, _currentRules, Style, _moveHistory.Count > 0 ? _moveHistory[^1] : null)
+            : _aiPlayer.ChooseMove(Board, CurrentPlayer, Difficulty, _currentRules);
         int from = (encodedMove / 10000) - 1;
         int to = encodedMove % 10000;
 

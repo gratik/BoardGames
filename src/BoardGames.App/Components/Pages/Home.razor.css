@@ -485,3 +485,19 @@
 
 .gauntlet-games li.is-next { opacity: 0.6; }
 .gauntlet-final { font-weight: 600; }
+
+/* A computer personality's speech bubble, under the player bar. */
+.banter {
+    position: relative;
+    align-self: center;
+    max-width: 32rem;
+    margin: -0.25rem auto 0.6rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 1rem;
+    background: var(--surface-alt);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.banter-face { font-size: 1.1rem; }

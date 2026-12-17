@@ -14,13 +14,15 @@ namespace BoardGames.App.Core.Services;
 public sealed class AiPlayer : IAiPlayer
 {
     private readonly IReadOnlyDictionary<Difficulty, IAiStrategy> _strategies;
+    private readonly Random _random;
 
     /// <summary>
     /// Initialises a new <see cref="AiPlayer"/> with the provided strategies.
     /// </summary>
     /// <param name="strategies">All registered <see cref="IAiStrategy"/> implementations.</param>
-    public AiPlayer(IEnumerable<IAiStrategy> strategies)
+    public AiPlayer(IEnumerable<IAiStrategy> strategies, Random? random = null)
     {
+        _random = random ?? Random.Shared;
         _strategies = strategies.ToDictionary(s => s.Difficulty);
         foreach (Difficulty d in Enum.GetValues<Difficulty>())
         {
@@ -40,6 +42,15 @@ public sealed class AiPlayer : IAiPlayer
             return move;
 
         return strategy.ChooseMove(board, player, rules);
+    }
+
+    /// <inheritdoc/>
+    public int ChooseStyledMove(Board board, Player player, IGameRules rules, AiStyle style, int? lastMove)
+    {
+        if (style == AiStyle.None) return ChooseMove(board, player, Difficulty.Medium, rules);
+        if (rules is IAiMoveProvider provider && provider.ChooseAiMove(board, player, Difficulty.Medium) is int move)
+            return move;
+        return StyledMoves.Choose(board, player, rules, style, lastMove, _random);
     }
 
     /// <inheritdoc/>
