@@ -72,6 +72,21 @@ public class HomeViewModelTests
     }
 
     [Fact]
+    public async Task PlayTourStop_PlaysThatGameAgainstTheComputer()
+    {
+        var vm = CreateViewModel(CreateEngine());
+        await vm.InitializeAsync();
+        vm.OpenLobby();
+        Assert.Equal(GameMode.PvP, vm.Mode);
+
+        await vm.PlayTourStopAsync(GameType.Chess);
+
+        Assert.Equal(GameMode.PvC, vm.Mode);
+        Assert.Equal(GameType.Chess, vm.SelectedGame);
+        Assert.False(vm.ShowLobby);
+    }
+
+    [Fact]
     public async Task CvC_ContinuesPlayingMultipleMoves()
     {
         var engine = CreateEngine();

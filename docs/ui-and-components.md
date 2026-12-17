@@ -61,6 +61,7 @@ Both `MainLayout` and `Home` inject the scoped `HomeViewModel`.
 | `HandleModeChangedAsync(mode)` | Mode dropdown |
 | `HandleGameTypeChangedAsync(type)` | GamePicker |
 | `OpenLobby()` / `PlayFromLobbyAsync(type)` | Logo, View all games / start-screen cards |
+| `ShowTour` / `SetShowTour(show)` / `PlayTourStopAsync(type)` | The start screen's World tour tab; playing a stop switches to PvC first |
 | `HandleDifficultyChangedAsync(diff)` | Difficulty dropdown |
 | `HandleHintRequested()` | Hint button (PvC) |
 | `ToggleHelp()` | Help button |
@@ -106,6 +107,8 @@ Also renders:
 ### GameLobby.razor (start screen)
 
 A card for every game in `GameCatalog.All` (a still of the board, name, tagline). Until a still is ready the card shows the game's icon on a coloured panel. The stills are rendered in the browser, one game at a time, by `js/board3d/lobbyPreviews.js` (`renderPreview` in `boardRenderer.js` draws `BoardSceneState.Preview(game)`, the opening position, on an off-screen canvas) and cached in localStorage as `bg_preview_v{VERSION}_{Game}`; bump `VERSION` when the boards' look changes. The app opens on it unless the restored game has moves (`HomeViewModel.InitializeAsync` sets `ShowLobby`); the header logo and the picker's **View all games** open it again (`OpenLobby`). Picking a card calls `PlayFromLobbyAsync`: the current game carries on where it was (its card shows a **Continue** badge when it has moves), any other game starts fresh. Picking a game from the header picker also closes it. While it shows, the game card (and its 3D board) isn't rendered; coming back builds the board again, which plays the camera fly-in.
+
+**World tour.** While not online, tabs under the daily puzzle switch between **All games** and **World tour** (`ShowTour`, kept in the view model so it survives a game). The grid stays in the page with `hidden` while the tour shows, so its board stills aren't lost. The tour (`WorldTourView`) is drawn from `WorldTour` in `Core/Tour`: a progress bar and **Next stop** button, the route of regions, then each region's stops with place, era and a line of history. A stop is cleared once its game has a win in `PlayerProgress.Records` (any level, against the computer or online); a region opens once `WorldTour.WinsToAdvance` (2) stops in the region before are cleared. Locked stops are disabled in the tour only; every game can still be played from **All games**. `PlayTourStopAsync` switches to PvC (if not already) and then calls `PlayFromLobbyAsync`, which scrolls back to the top. `WorldTourTests` checks that every game in `GameCatalog` is exactly one stop.
 
 ### GamePicker.razor (Layout)
 

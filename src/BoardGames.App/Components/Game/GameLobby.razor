@@ -25,7 +25,26 @@
         </button>
     }
 
-    <div class="lobby-grid">
+    @if (TourProgress is not null)
+    {
+        <div class="lobby-tabs" role="tablist" aria-label="Start screen">
+            <button role="tab" id="lobby-tab-all" class="lobby-tab @(ShowTour ? null : "is-active")" aria-selected="@(!ShowTour)"
+                    aria-controls="lobby-all" @onclick="() => OnShowTour.InvokeAsync(false)">All games</button>
+            <button role="tab" id="lobby-tab-tour" class="lobby-tab @(ShowTour ? "is-active" : null)" aria-selected="@ShowTour"
+                    aria-controls="lobby-tour" @onclick="() => OnShowTour.InvokeAsync(true)">
+                🌍 World tour <span class="lobby-tab-count">@BoardGames.App.Core.Tour.WorldTour.Cleared(TourProgress)/@GameCatalog.All.Count</span>
+            </button>
+        </div>
+        @if (ShowTour)
+        {
+            <div id="lobby-tour" role="tabpanel" aria-labelledby="lobby-tab-tour">
+                <WorldTourView Progress="TourProgress" OnPlay="OnTourPlay" />
+            </div>
+        }
+    }
+
+    @* Kept in the page while the tour shows, so the board stills drawn into it on first render stay. *@
+    <div class="lobby-grid" id="lobby-all" role="@(TourProgress is null ? null : "tabpanel")" aria-labelledby="@(TourProgress is null ? null : "lobby-tab-all")" hidden="@(TourProgress is not null && ShowTour)">
         @for (int i = 0; i < GameCatalog.All.Count; i++)
         {
             var game = GameCatalog.All[i];
@@ -87,6 +106,17 @@
     [Parameter] public int DailyStreak { get; set; }
 
     [Parameter] public EventCallback OnDaily { get; set; }
+
+    /// <summary>The player's progress for the world tour; null hides the tour (e.g. while online).</summary>
+    [Parameter] public BoardGames.App.Core.Progress.PlayerProgress? TourProgress { get; set; }
+
+    /// <summary>Whether the world tour is showing instead of the grid of games.</summary>
+    [Parameter] public bool ShowTour { get; set; }
+
+    [Parameter] public EventCallback<bool> OnShowTour { get; set; }
+
+    /// <summary>Plays a tour stop's game against the computer.</summary>
+    [Parameter] public EventCallback<GameType> OnTourPlay { get; set; }
 
     private string StreakText(string prefix) => DailyStreak switch
     {

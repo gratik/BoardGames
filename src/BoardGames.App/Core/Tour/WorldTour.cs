@@ -1,0 +1,171 @@
+using BoardGames.App.Core.Models;
+using BoardGames.App.Core.Progress;
+
+namespace BoardGames.App.Core.Tour;
+
+/// <summary>One game on the world tour, with where and when it comes from.</summary>
+/// <param name="Game">The game played at this stop.</param>
+/// <param name="Place">Where it comes from.</param>
+/// <param name="Era">When, as far as anyone knows.</param>
+/// <param name="Story">A sentence or two of history for the stop's card.</param>
+public sealed record TourStop(GameType Game, string Place, string Era, string Story);
+
+/// <summary>A leg of the tour: a part of the world and its games, in the order they are suggested.</summary>
+public sealed record TourRegion(string Id, string Name, string Icon, string Blurb, IReadOnlyList<TourStop> Stops);
+
+/// <summary>
+/// The world tour: every game in <see cref="GameCatalog"/>, grouped by where it comes from. A stop is
+/// cleared by winning its game once (against the computer or online, at any level), and a region opens
+/// once <see cref="WinsToAdvance"/> stops in the region before it are cleared. The tour never locks a
+/// game: every game can still be played from the start screen.
+/// </summary>
+public static class WorldTour
+{
+    /// <summary>Stops to clear in a region to open the next one.</summary>
+    public const int WinsToAdvance = 2;
+
+    public static IReadOnlyList<TourRegion> Regions { get; } =
+    [
+        new("near-east", "The Nile and Mesopotamia", "🏺", "Where the oldest boards come from.",
+        [
+            new(GameType.Senet, "Egypt", "From about 3000 BCE",
+                "Played for some 3,000 years, and buried with the dead: Tutankhamun's tomb held several boards. Its rules are lost; these are a modern reconstruction."),
+            new(GameType.Ur, "Mesopotamia (Iraq)", "About 2600 BCE",
+                "Boards were dug from the Royal Cemetery at Ur in the 1920s. A clay tablet written much later, read by Irving Finkel, gives the rules played here."),
+            new(GameType.Backgammon, "Persia to England", "Tables games since antiquity",
+                "Dice-and-race 'tables' games are ancient across the Near East. Nard is still played from Iran to the Caucasus; the English name backgammon is from the 1600s."),
+            new(GameType.Alquerque, "The Arab world and Spain", "By the 900s",
+                "Named in a 10th-century Arabic book of songs as el-qirkat, and set out in a Spanish book of games made for Alfonso X in 1283. Draughts grew from it."),
+        ]),
+        new("africa", "Africa", "🌍", "Sowing games, hunts and Madagascar's national game.",
+        [
+            new(GameType.Mancala, "Across Africa", "Ancient",
+                "Mancala is a family of hundreds of sowing games. Oware is West Africa's; Kalah is an American version of the 1940s; Congkak is played in Malaysia and Indonesia."),
+            new(GameType.Bao, "East Africa", "Traditional",
+                "Bao means 'board' in Swahili. Played across Tanzania and Zanzibar on four rows of eight pits, it is one of the most demanding mancala games."),
+            new(GameType.Yote, "West Africa", "Traditional",
+                "Often played on holes scooped in the sand, with pebbles against sticks. Every capture takes a second piece too, so a game can turn in a few moves."),
+            new(GameType.Fanorona, "Madagascar", "Traditional",
+                "Madagascar's national game: the alquerque grid made bigger, with captures by moving towards a piece or away from it."),
+        ]),
+        new("south-asia", "South Asia", "🪷", "Royal race games and tigers hunting goats.",
+        [
+            new(GameType.Pachisi, "India", "By the 1500s",
+                "The Mughal emperor Akbar is said to have played it at Fatehpur Sikri on a courtyard board, with people as the pieces."),
+            new(GameType.SnakesAndLadders, "India", "Centuries old",
+                "Moksha Patam taught that virtues are ladders and vices are snakes. It reached Britain in the 1890s."),
+            new(GameType.BaghChal, "Nepal", "Traditional",
+                "Bagh Chal means 'moving tiger' in Nepali: four tigers hunt twenty goats, who win by penning them in."),
+            new(GameType.AaduPuli, "South India", "Traditional",
+                "Aadu Puli Aattam is Tamil for 'the goat and tiger game', one of the many hunt games of South Asia."),
+        ]),
+        new("east-asia", "East Asia", "🏯", "Stones, generals and dropped pieces.",
+        [
+            new(GameType.Go, "China", "Over 2,500 years",
+                "Weiqi in China, baduk in Korea, Go in Japan. Chinese writings mention it by the 4th century BCE, and it is still played much as it was."),
+            new(GameType.Xiangqi, "China", "Its present form about 1,000 years ago",
+                "Chinese chess, played on the points with a river across the middle. It took its present form around the Song dynasty."),
+            new(GameType.Janggi, "Korea", "From Xiangqi",
+                "Korean chess grew from Xiangqi: the same palaces and cannons, but no river, and a player may pass."),
+            new(GameType.Shogi, "Japan", "Drops by the 1500s",
+                "Japanese chess. Captured pieces change sides and can be dropped back in, so the board never empties."),
+            new(GameType.HasamiShogi, "Japan", "Traditional",
+                "A simple game played with shogi pieces: hasami means 'pinching', which is how pieces are taken."),
+            new(GameType.Gomoku, "Japan", "Named in the late 1800s",
+                "Five in a row with Go stones, on a Go board. The capturing rule is from Ninuki-renju."),
+        ]),
+        new("pacific-americas", "The Pacific and the Americas", "🌊", "Loops, lava stones and a lost Aztec race.",
+        [
+            new(GameType.Surakarta, "Java, Indonesia", "Traditional",
+                "Named after the royal city of Surakarta. Pieces capture only by riding round the loops at the board's corners."),
+            new(GameType.Konane, "Hawaiʻi", "Traditional",
+                "Played on stone boards with black lava and white coral pebbles. Every move is a jump, and the last player able to move wins."),
+            new(GameType.MuTorere, "Aotearoa New Zealand", "Traditional",
+                "A Māori game from the East Coast of the North Island, one of very few board games from Polynesia."),
+            new(GameType.Patolli, "Mexico (the Aztecs)", "Before 1500",
+                "Spanish chroniclers wrote of Aztec nobles betting heavily on it. The full rules are lost; this is a reconstruction, played as a race only."),
+        ]),
+        new("europe", "Europe", "🏰", "Vikings, cloister boards and the games of kings.",
+        [
+            new(GameType.Hnefatafl, "Scandinavia", "From about 400 CE",
+                "The 'king's table' was played across the Norse world until chess took over. Tablut's rules come from Linnaeus's notes from Lapland in 1732."),
+            new(GameType.NineMensMorris, "Rome to medieval England", "Over 2,000 years",
+                "Boards are cut into Roman buildings and medieval cloister seats, and Shakespeare mentions the 'nine men's morris' in A Midsummer Night's Dream."),
+            new(GameType.FoxAndGeese, "Northern Europe", "Medieval",
+                "One of the hunt games of medieval Northern Europe, named in Icelandic sagas."),
+            new(GameType.Chess, "India to Europe", "From the 500s",
+                "Born in India as chaturanga, it came to Europe through Persia and the Arab world. The queen and bishop got their long moves in the late 1400s."),
+            new(GameType.Draughts, "Medieval Europe", "From about the 1100s",
+                "Alquerque's capturing jumps, played on a chessboard. Each country kept its own rules, which is why there are so many."),
+            new(GameType.Goose, "Italy", "1500s",
+                "Francesco de' Medici is said to have sent one to Philip II of Spain, and it spread across Europe from there."),
+            new(GameType.Dominoes, "Italy and France", "1700s",
+                "Tile games are much older in China; the European game appeared in Italy in the 1700s and spread from there."),
+            new(GameType.Ludo, "England", "1896",
+                "Pachisi made simpler for the Victorian parlour: a single die instead of cowrie shells."),
+            new(GameType.Othello, "London", "1880s",
+                "Reversi was invented in London in the 1880s. A Japanese edition of 1971, Othello, is the version most people know."),
+            new(GameType.HareAndHounds, "France", "1800s",
+                "A small French game of the 1800s, later made known in English by the puzzle writer Martin Gardner."),
+        ]),
+        new("pen-and-paper", "Pen and paper", "✏️", "Games for the back of an envelope.",
+        [
+            new(GameType.TicTacToe, "Everywhere", "Centuries old",
+                "Noughts and crosses in Britain. Two careful players always draw. OXO, from 1952, was one of the first computer games, and played it perfectly."),
+            new(GameType.DotsAndBoxes, "France", "1889",
+                "Published by the mathematician Édouard Lucas. Strong players count chains of boxes long before the end."),
+            new(GameType.Battleship, "Pencil and paper", "Early 1900s",
+                "Played on squared paper long before it was a board game: call a square, hear 'hit' or 'miss'."),
+            new(GameType.CodeBreaker, "Pencil and paper", "Traditional",
+                "From Bulls and Cows, an old pencil-and-paper game of guessing a secret number from clues."),
+        ]),
+        new("modern", "Modern inventions", "💡", "Games invented in the last 150 years.",
+        [
+            new(GameType.ChineseCheckers, "Germany", "1892",
+                "Not Chinese at all: it was published in Germany as Stern-Halma, and got its name when it was sold in America in the 1920s."),
+            new(GameType.Hex, "Denmark and the United States", "1942",
+                "Invented by Piet Hein, and again by John Nash in 1948. It can never end in a draw."),
+            new(GameType.LinesOfAction, "United States", "1960s",
+                "Invented by Claude Soucie and published in Sid Sackson's book of games in 1969."),
+            new(GameType.ConnectFour, "United States", "1970s",
+                "Four in a row with gravity. Computers showed in 1988 that the first player can always win."),
+            new(GameType.Amazons, "Argentina", "1988",
+                "Invented by Walter Zamkauskas. Every arrow shrinks the board, so the end is a battle over the space that is left."),
+            new(GameType.Breakthrough, "United States", "2000",
+                "Invented by Dan Troyka, it won a 2001 design contest for games on an 8×8 board."),
+            new(GameType.TakeTheBrain, "Family board game", "1970s",
+                "A 1970s family game with arrows on every square deciding where the pieces may go."),
+            new(GameType.RainbowTrail, "Made for this collection", "New",
+                "A colour-card race for young children: no reading or counting, the cards decide every move."),
+            new(GameType.Knockabout, "Made for this collection", "New",
+                "Ludo's race with cards instead of a die, each with its own rule."),
+        ]),
+    ];
+
+    /// <summary>Every stop, region by region.</summary>
+    public static IEnumerable<TourStop> AllStops => Regions.SelectMany(r => r.Stops);
+
+    /// <summary>Whether <paramref name="game"/>'s stop is cleared (a game of it won).</summary>
+    public static bool IsCleared(PlayerProgress progress, GameType game) => progress.RecordFor(game).Wins > 0;
+
+    /// <summary>Stops cleared in <paramref name="region"/>.</summary>
+    public static int ClearedIn(PlayerProgress progress, TourRegion region) => region.Stops.Count(s => IsCleared(progress, s.Game));
+
+    /// <summary>Stops cleared on the whole tour.</summary>
+    public static int Cleared(PlayerProgress progress) => AllStops.Count(s => IsCleared(progress, s.Game));
+
+    /// <summary>Whether region <paramref name="index"/> is open: the first always is, the rest once the region before is far enough along.</summary>
+    public static bool IsOpen(PlayerProgress progress, int index) =>
+        index <= 0 || (index < Regions.Count && ClearedIn(progress, Regions[index - 1]) >= Math.Min(WinsToAdvance, Regions[index - 1].Stops.Count));
+
+    /// <summary>The first uncleared stop in an open region, in tour order; null once the tour is done.</summary>
+    public static TourStop? NextStop(PlayerProgress progress)
+    {
+        for (int i = 0; i < Regions.Count && IsOpen(progress, i); i++)
+            if (Regions[i].Stops.FirstOrDefault(s => !IsCleared(progress, s.Game)) is { } stop) return stop;
+        return null;
+    }
+
+    /// <summary>Whether at least one stop is cleared in every region.</summary>
+    public static bool EveryRegionVisited(PlayerProgress progress) => Regions.All(r => ClearedIn(progress, r) > 0);
+}

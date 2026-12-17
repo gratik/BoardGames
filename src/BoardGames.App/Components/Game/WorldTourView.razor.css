@@ -1,0 +1,183 @@
+.tour {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Progress across the whole tour, and the next stop. */
+.tour-summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "text next" "bar bar";
+    align-items: center;
+    gap: 0.6rem 1rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.tour-summary-text { grid-area: text; display: flex; flex-direction: column; min-width: 0; }
+.tour-summary-count { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; }
+.tour-summary-note { color: var(--text-secondary); font-size: 0.85rem; }
+
+.tour-bar {
+    grid-area: bar;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+}
+
+.tour-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), var(--success, #2e9d5b));
+    transition: width 400ms ease;
+}
+
+.tour-next {
+    grid-area: next;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.tour-next:hover, .tour-next:focus-visible { filter: brightness(1.1); }
+.tour-done { grid-area: next; font-weight: 800; }
+
+/* The route: one marker per region, joined by a dashed line. */
+.tour-route {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+}
+
+.tour-route-stop {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 92px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    text-align: center;
+    font-size: 0.78rem;
+}
+
+.tour-route-stop:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 1.3rem;
+    left: calc(50% + 1.5rem);
+    right: calc(-50% + 1.5rem);
+    border-top: 2px dashed var(--border);
+}
+
+.tour-route-icon {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--surface);
+    font-size: 1.3rem;
+}
+
+.tour-route-stop.is-done .tour-route-icon { border-color: var(--success, #2e9d5b); }
+.tour-route-stop.is-locked { opacity: 0.55; }
+.tour-route-stop.is-locked .tour-route-icon { border-color: var(--border); }
+.tour-route-name { font-weight: 700; line-height: 1.15; }
+.tour-route-count { color: var(--text-secondary); }
+
+/* A region and its stops. */
+.tour-region-head {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.7rem;
+}
+
+.tour-region-icon { font-size: 2rem; line-height: 1; }
+.tour-region-head > div { flex: 1; min-width: 0; }
+
+.tour-region-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.tour-region-blurb { margin: 0; color: var(--text-secondary); font-size: 0.88rem; }
+.tour-region-count { font-weight: 800; white-space: nowrap; }
+
+.tour-region-lock {
+    margin: 0 0 0.7rem;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+}
+
+.tour-region.is-locked .tour-stops { opacity: 0.5; }
+
+.tour-stops {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.8rem;
+}
+
+.tour-stop {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.tour-stop:not(:disabled):hover,
+.tour-stop:not(:disabled):focus-visible {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: var(--shadow-lg, 0 12px 30px rgba(0, 0, 0, 0.18));
+    outline: none;
+}
+
+.tour-stop:disabled { cursor: not-allowed; }
+.tour-stop.is-cleared { border-left: 4px solid var(--success, #2e9d5b); }
+
+.tour-stop-head { display: flex; align-items: center; gap: 0.6rem; }
+.tour-stop-icon { font-size: 1.7rem; line-height: 1; width: 2rem; text-align: center; }
+.tour-stop-title { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.tour-stop-name { font-family: var(--font-display); font-weight: 800; }
+.tour-stop-where { color: var(--accent); font-size: 0.78rem; font-weight: 600; }
+.tour-stop-state { font-size: 1.1rem; }
+.tour-stop-story { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.4; }
+
+@media (max-width: 600px) {
+    .tour-summary { grid-template-columns: 1fr; grid-template-areas: "text" "bar" "next"; }
+    .tour-stops { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tour-stop, .tour-bar > span { transition: none; }
+    .tour-stop:not(:disabled):hover, .tour-stop:not(:disabled):focus-visible { transform: none; }
+}

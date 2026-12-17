@@ -65,6 +65,8 @@ BoardGames.App/
 │   │   ├── PuzzleCatalog.cs     # The puzzles per game, easiest first, and the daily puzzle
 │   │   ├── PuzzleSession.cs     # One attempt: solved / failed / playing, hint and solution
 │   │   └── TimeControl.cs       # A clock setting ("5+3") and the presets on offer
+│   ├── Tour/
+│   │   └── WorldTour.cs         # The world tour: regions, stops with history, which are cleared and open
 │   ├── Review/
 │   │   └── GameReviewer.cs      # Missed wins and blunders in a finished game, by exact search
 │   └── Services/
@@ -106,6 +108,7 @@ BoardGames.App/
 │   │   ├── GameStatus.razor     # Player plates, turn/result, move count, captures
 │   │   ├── ClockFace.razor      # One player's clock on their plate; ticks itself
 │   │   ├── GameLobby.razor      # Start screen: the daily puzzle, then a card per game (board stills via js/board3d/lobbyPreviews.js)
+│   │   ├── WorldTourView.razor  # The start screen's World tour tab: the route, regions and stops
 │   │   ├── TutorialPanel.razor  # Coach card above the board during a tutorial
 │   │   ├── PuzzlePanel.razor    # Puzzle card: goal, puzzle picker, hint/solution, verdict
 │   │   ├── GameControls.razor

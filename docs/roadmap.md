@@ -201,3 +201,41 @@ Traditional or free-to-use games that play unlike the 39 already here (now 45).
 | 4 | ~~**Hasami Shogi**~~ ✅ done | Custodian captures on the Shogi board, which it reuses. |
 | 5 | ~~**Yoté**~~ ✅ done | West African: pieces from hand, and each capture takes a second piece of your choice. |
 | 6 | ~~**Dominoes**~~ ✅ done | The first tile game, for 2 to 4 players: needs a hand of tiles each and a line that grows across the table. Biggest lift, so it comes last. |
+
+## 12. Ideas beyond more games (suggested 2026-12-17)
+
+Ways to play:
+
+- [x] **World tour** — the games on a map of the world, played region by region: beat the computer at a game to open the next stop, with a short history card for each. Gives the collection a story and a reason to try the unfamiliar games. *Done: a* World tour *tab on the start screen. All 45 games in 8 regions (`Core/Tour/WorldTour.cs`), each stop with its place, era and a line of history. A stop is cleared by winning its game once; clearing 2 stops in a region opens the next. Nothing is locked outside the tour. Playing a stop switches to playing the computer. Two new achievements: Globetrotter and World champion.*
+- [ ] **Gauntlet** — one match of five short games picked at random, scored across all five, mixing race, capture and connection games. Clocks suit it.
+- [ ] **Computer personalities** — named opponents with a style (aggressive, a hoarder, a copycat) instead of Easy, Medium and Hard: mostly tuning the computer players' weights, plus a portrait and a few lines of banter.
+- [ ] **Opponent that matches your level** — a computer that eases off when far ahead and pushes harder when behind, so games stay close. Good for children's games.
+
+Learning:
+
+- [ ] **Rewind to the mistake** — game review already finds blunders; add "try again from here", which sets up the position before the blunder to play it again.
+- [ ] **Show the computer's thinking** — an optional heat map on the 3D board of how the computer scores each move.
+- [ ] **Commentator** — optional live commentary on the moves, from templates built on the move notation (cheap), or from a language model (richer, costs money per game).
+
+Sharing and the physical world:
+
+- [ ] **Print and play** — a printable PDF of any board and its pieces, from the board layouts the app already has, to play away from the screen.
+- [ ] **Replay as a GIF or video** — a short animated clip of a finished game, to share where links don't preview well.
+- [ ] **CvC TV** — an attract mode or screensaver of computer-vs-computer games one after another across all the games, with names and a scoreboard.
+
+Bigger bets:
+
+- [ ] **Offline app** — move to Blazor WebAssembly so the app installs and plays with no server. Online play would still need the server.
+- [ ] **Voice moves** — say "knight to f3" or "column four", reusing the spoken move text from keyboard and screen-reader play.
+
+## 13. Games for the thin parts of the world tour (suggested order)
+
+Added 2026-12-17 with the world tour. Every region has at least 4 games, but the Americas have only Patolli, Southeast Asia only Surakarta, and Central Asia none. Each of these reuses an engine already here.
+
+| # | Game | Why this order |
+|---|------|----------------|
+| 1 | **Toguz Korgool** | Kyrgyz and Kazakh mancala: 2 rows of 9 pits, and a captured pit (the tuzdyk) that keeps collecting for its owner. A rules choice or a sibling of Mancala. Opens Central Asia. |
+| 2 | **Mak-yek** | Thai: rook-like moves on 8×8, capturing by flanking and by stepping between two enemy pieces. Reuses Hasami Shogi. Joins Surakarta in Southeast Asia. |
+| 3 | **Kolowis Awithlaknannai** | Zuni (New Mexico): alquerque-style jumps on a long, narrow board. Reuses Alquerque's grid and capture chains. For the Americas. |
+| 4 | **Puluc** | Maya (Guatemala and Belize): a race with stick dice where pieces capture and carry prisoners back home. Reuses the track games. Rules recorded in the 1900s; say so in the help. For the Americas. |
+

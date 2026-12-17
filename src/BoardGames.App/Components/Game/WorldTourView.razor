@@ -1,0 +1,95 @@
+@using BoardGames.App.Core.Progress
+@using BoardGames.App.Core.Tour
+@* The world tour on the start screen: the route of regions, then each region's stops with a line of
+   history. Locked regions show their stops dimmed and say what opens them. *@
+<div class="tour">
+    @{
+        var cleared = WorldTour.Cleared(Progress);
+        var total = WorldTour.AllStops.Count();
+        var next = WorldTour.NextStop(Progress);
+    }
+    <div class="tour-summary">
+        <div class="tour-summary-text">
+            <span class="tour-summary-count">@cleared of @total stops cleared</span>
+            <span class="tour-summary-note">Win a game at a stop to clear it. Clear @WorldTour.WinsToAdvance in a region to open the next.</span>
+        </div>
+        <div class="tour-bar" role="progressbar" aria-label="World tour" aria-valuemin="0" aria-valuemax="@total" aria-valuenow="@cleared">
+            <span style="width:@(total == 0 ? 0 : 100 * cleared / total)%"></span>
+        </div>
+        @if (next is { } nextStop)
+        {
+            var nextGame = GameCatalog.Get(nextStop.Game);
+            <button class="tour-next" @onclick="() => OnPlay.InvokeAsync(nextStop.Game)">
+                Next stop: @nextGame.Name <span aria-hidden="true">→</span>
+            </button>
+        }
+        else
+        {
+            <span class="tour-done">🏆 Tour complete!</span>
+        }
+    </div>
+
+    <ol class="tour-route" aria-label="Regions">
+        @for (int i = 0; i < WorldTour.Regions.Count; i++)
+        {
+            var region = WorldTour.Regions[i];
+            bool open = WorldTour.IsOpen(Progress, i);
+            int done = WorldTour.ClearedIn(Progress, region);
+            <li class="tour-route-stop @(open ? null : "is-locked") @(done == region.Stops.Count ? "is-done" : null)">
+                <span class="tour-route-icon" aria-hidden="true">@(open ? region.Icon : "🔒")</span>
+                <span class="tour-route-name">@region.Name</span>
+                <span class="tour-route-count">@done/@region.Stops.Count@(open ? "" : ", locked")</span>
+            </li>
+        }
+    </ol>
+
+    @for (int i = 0; i < WorldTour.Regions.Count; i++)
+    {
+        var region = WorldTour.Regions[i];
+        bool open = WorldTour.IsOpen(Progress, i);
+        int done = WorldTour.ClearedIn(Progress, region);
+        <section class="tour-region @(open ? null : "is-locked")" aria-labelledby="tour-@region.Id">
+            <header class="tour-region-head">
+                <span class="tour-region-icon" aria-hidden="true">@region.Icon</span>
+                <div>
+                    <h2 id="tour-@region.Id" class="tour-region-name">@region.Name</h2>
+                    <p class="tour-region-blurb">@region.Blurb</p>
+                </div>
+                <span class="tour-region-count">@done / @region.Stops.Count</span>
+            </header>
+            @if (!open)
+            {
+                var before = WorldTour.Regions[i - 1];
+                <p class="tour-region-lock">🔒 Clear @Math.Min(WorldTour.WinsToAdvance, before.Stops.Count) stops in @before.Name to open this region.</p>
+            }
+            <div class="tour-stops">
+                @foreach (var stop in region.Stops)
+                {
+                    var game = GameCatalog.Get(stop.Game);
+                    bool isCleared = WorldTour.IsCleared(Progress, stop.Game);
+                    <button class="tour-stop @(isCleared ? "is-cleared" : null)" disabled="@(!open)"
+                            @onclick="() => OnPlay.InvokeAsync(stop.Game)"
+                            aria-label="@($"{game.Name}, {stop.Place}, {stop.Era}. {(isCleared ? "Cleared." : open ? "Play." : "Locked.")}")">
+                        <span class="tour-stop-head">
+                            <span class="tour-stop-icon" aria-hidden="true">@game.Icon</span>
+                            <span class="tour-stop-title">
+                                <span class="tour-stop-name">@game.Name</span>
+                                <span class="tour-stop-where">@stop.Place · @stop.Era</span>
+                            </span>
+                            <span class="tour-stop-state" aria-hidden="true">@(isCleared ? "✅" : open ? "▶" : "🔒")</span>
+                        </span>
+                        <span class="tour-stop-story">@stop.Story</span>
+                    </button>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    /// <summary>The player's records; a stop is cleared once its game has been won.</summary>
+    [Parameter] public PlayerProgress Progress { get; set; } = PlayerProgress.Empty;
+
+    /// <summary>Plays a stop's game against the computer.</summary>
+    [Parameter] public EventCallback<GameType> OnPlay { get; set; }
+}

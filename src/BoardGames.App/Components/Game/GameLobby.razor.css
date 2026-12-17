@@ -229,3 +229,36 @@
     .lobby-daily { transition: none; }
     .lobby-daily:hover, .lobby-daily:focus-visible { transform: none; }
 }
+
+/* All games / World tour. */
+.lobby-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 0 auto 1.25rem;
+}
+
+.lobby-tab {
+    padding: 0.45rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-primary);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.lobby-tab.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.lobby-tab-count {
+    margin-left: 0.3rem;
+    font-size: 0.78rem;
+    opacity: 0.8;
+}
+
+.lobby-grid[hidden] { display: none; }

@@ -153,6 +153,26 @@ public sealed partial class HomeViewModel : IDisposable
         ShowLobby = false;
         if (type != SelectedGame) await HandleGameTypeChangedAsync(type);
         else NotifyStateChanged();
+        await _js.TryInvokeVoidAsync("scrollTo", 0, 0); // the start screen may have been scrolled far down
+    }
+
+    /// <summary>Whether the start screen shows the world tour instead of the grid of games.</summary>
+    public bool ShowTour { get; private set; }
+
+    public void SetShowTour(bool show)
+    {
+        ShowTour = show;
+        NotifyStateChanged();
+    }
+
+    /// <summary>
+    /// Plays a world-tour stop: against the computer, since a stop is cleared by winning. A game against
+    /// the computer already in progress carries on; from hot-seat or computer-vs-computer play it starts afresh.
+    /// </summary>
+    public async Task PlayTourStopAsync(GameType type)
+    {
+        if (Mode != GameMode.PvC) await HandleModeChangedAsync(GameMode.PvC);
+        await PlayFromLobbyAsync(type);
     }
 
     /// <summary>

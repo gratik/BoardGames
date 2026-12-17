@@ -11,7 +11,9 @@
 {
     <GameLobby Current="ViewModel.SelectedGame" InProgress="@(ViewModel.Engine.MoveHistory?.Count > 0)" OnPick="ViewModel.PlayFromLobbyAsync"
                Daily="@(ViewModel.IsOnline ? null : ViewModel.DailyPuzzle)" DailySolved="ViewModel.DailySolvedToday" DailyStreak="ViewModel.DailyStreak"
-               OnDaily="ViewModel.StartDailyPuzzleAsync" />
+               OnDaily="ViewModel.StartDailyPuzzleAsync"
+               TourProgress="@(ViewModel.IsOnline ? null : ViewModel.Progress)" ShowTour="ViewModel.ShowTour"
+               OnShowTour="ViewModel.SetShowTour" OnTourPlay="ViewModel.PlayTourStopAsync" />
 }
 else
 {

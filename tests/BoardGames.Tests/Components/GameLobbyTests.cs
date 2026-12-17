@@ -1,6 +1,8 @@
 using Bunit;
 using BoardGames.App.Components.Game;
+using BoardGames.App.Core.Progress;
 using BoardGames.App.Core.Puzzles;
+using BoardGames.App.Core.Tour;
 
 namespace BoardGames.Tests.Components;
 
@@ -38,4 +40,40 @@ public class GameLobbyTests : BunitContext
 
     [Fact]
     public void NoDailyPuzzle_NoCard() => Assert.Empty(Render<GameLobby>().FindAll(".lobby-daily"));
+
+    [Fact]
+    public void NoTourProgress_NoTabs() => Assert.Empty(Render<GameLobby>().FindAll(".lobby-tab"));
+
+    [Fact]
+    public void TourTab_ShowsTheTour_AndKeepsTheGridHidden()
+    {
+        bool? asked = null;
+        var cut = Render<GameLobby>(p => p.Add(l => l.TourProgress, PlayerProgress.Empty).Add(l => l.OnShowTour, (bool b) => asked = b));
+        Assert.Empty(cut.FindAll(".tour"));
+        Assert.False(cut.Find(".lobby-grid").HasAttribute("hidden"));
+
+        cut.FindAll(".lobby-tab")[1].Click();
+        Assert.True(asked);
+
+        cut.Render(p => p.Add(l => l.ShowTour, true));
+        Assert.Single(cut.FindAll(".tour"));
+        Assert.True(cut.Find(".lobby-grid").HasAttribute("hidden")); // kept, so the board stills survive
+        Assert.Equal(GameCatalog.All.Count, cut.FindAll(".tour-stop").Count);
+    }
+
+    [Fact]
+    public void Tour_LocksLaterRegions_AndPlaysAnOpenStop()
+    {
+        GameType? played = null;
+        var cut = Render<GameLobby>(p => p.Add(l => l.TourProgress, PlayerProgress.Empty).Add(l => l.ShowTour, true)
+            .Add(l => l.OnTourPlay, (GameType g) => played = g));
+
+        var regions = cut.FindAll(".tour-region");
+        Assert.DoesNotContain("is-locked", regions[0].ClassList);
+        Assert.Contains("is-locked", regions[1].ClassList);
+        Assert.All(regions[1].QuerySelectorAll(".tour-stop"), b => Assert.True(b.HasAttribute("disabled")));
+
+        cut.Find(".tour-next").Click();
+        Assert.Equal(WorldTour.Regions[0].Stops[0].Game, played);
+    }
 }

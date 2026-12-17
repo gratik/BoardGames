@@ -1,5 +1,6 @@
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Puzzles;
+using BoardGames.App.Core.Tour;
 
 namespace BoardGames.App.Core.Progress;
 
@@ -24,6 +25,9 @@ public static class AchievementCatalog
         new("scholar", "📚", "Scholar", "Finish five tutorials.", p => p.TutorialsDone.Count >= 5),
         new("puzzler", "🧩", "Puzzler", "Solve a puzzle.", p => p.PuzzlesSolved.Count >= 1),
         new("daily-week", "📅", "Seven days running", "Solve the daily puzzle seven days in a row.", p => p.BestDailyStreak >= 7),
+        new("globetrotter", "🧳", "Globetrotter", "Clear a world tour stop in every region.", WorldTour.EveryRegionVisited),
+        new("world-champion", "🌐", "World champion", "Clear every stop on the world tour.",
+            p => WorldTour.Cleared(p) == WorldTour.AllStops.Count()),
         new("puzzle-master", "🏆", "Puzzle master", "Solve every puzzle.",
             p => PuzzleCatalog.Everything.All(z => p.PuzzlesSolved.Contains(z.Id))),
     ];
