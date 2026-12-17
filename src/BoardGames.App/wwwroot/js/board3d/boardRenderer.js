@@ -215,7 +215,7 @@ class BoardRenderer {
 
     init() {
         const B = this.B;
-        const engine = (this.engine = new B.Engine(this.canvas, true, { stencil: true, antialias: true, preserveDrawingBuffer: false }, true));
+        const engine = (this.engine = new B.Engine(this.canvas, true, { stencil: true, antialias: true, preserveDrawingBuffer: !!this.keepPixels }, true));
         const scene = (this.scene = new B.Scene(engine));
         scene.clearColor = new B.Color4(0, 0, 0, 0); // let the page/card background show through
         scene.ambientColor = new B.Color3(0.25, 0.25, 0.28);

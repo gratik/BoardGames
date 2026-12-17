@@ -3,6 +3,7 @@
 @using BoardGames.App.Core.Services
 @inject HomeViewModel ViewModel
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 @implements IDisposable
 
 <PageTitle>@GameCatalog.PageTitle(ViewModel.SelectedGame)</PageTitle>
@@ -396,6 +397,11 @@ else
                     <button class="btn btn-outline btn-xs" @onclick="() => ViewModel.SaveGameFileAsync(true)" title="For other @(format == "PGN" ? "chess" : "Go") programs">⬇ @format</button>
                 }
             }
+            @if (_clipSupported && ViewModel.CanShareGame && ViewModel.Engine.Result != GameResult.InProgress && ViewModel.SharedView is null)
+            {
+                <button class="btn btn-outline btn-xs share-clip" disabled="@_clipRunning" @onclick="RecordClipAsync"
+                        title="A video of the whole game, to share where links don't show a picture">@(_clipRunning ? "🎬 Recording…" : "🎬 Clip")</button>
+            }
             <label class="btn btn-outline btn-xs share-open" title="Open a saved game, a chess game (PGN) or a Go game (SGF)">
                 📂 Open
                 <InputFile OnChange="OpenGameFileAsync" accept=".json,.pgn,.sgf,application/json,application/x-chess-pgn,application/x-go-sgf" class="sr-only" />
@@ -407,6 +413,10 @@ else
             @if (ViewModel.ShareLinkToCopy is { } shareLink)
             {
                 <input class="invite-link-box" readonly value="@shareLink" aria-label="Link to this game: copy it to share" onfocus="this.select()" />
+            }
+            @if (_clipNotice is { } clipNotice)
+            {
+                <span class="share-notice clip-notice" role="status">@clipNotice</span>
             }
         </div>
     </div>
@@ -510,10 +520,59 @@ else
             await ViewModel.LoadPlayerPrefsAsync();
             await ViewModel.InitializeAsync();
             await ViewModel.DetectVoiceAsync();
+            await DetectClipAsync();
             if (!string.IsNullOrWhiteSpace(RoomFromLink)) await ViewModel.JoinFromLinkAsync(RoomFromLink);
             else if (!string.IsNullOrWhiteSpace(GameFromLink)) await ViewModel.OpenGameLinkAsync(GameFromLink);
             StateHasChanged();
         }
+    }
+
+    private bool _clipSupported;
+    private bool _clipRunning;
+    private string? _clipNotice;
+
+    private async Task DetectClipAsync()
+    {
+        try
+        {
+            var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/board3d/clip.js");
+            _clipSupported = module is not null && await module.InvokeAsync<bool>("supported");
+        }
+        catch (Exception ex) when (BoardGames.App.Infrastructure.SafeJs.IsUnavailable(ex)) { _clipSupported = false; }
+    }
+
+    /// <summary>Plays the finished game through a hidden 3D board in the browser and downloads the recording.</summary>
+    private async Task RecordClipAsync()
+    {
+        if (_clipRunning) return;
+        _clipRunning = true;
+        _clipNotice = "Recording the game: it takes about as long as the clip. Keep this tab open.";
+        StateHasChanged();
+        try
+        {
+            var engine = ViewModel.Engine;
+            var view = new BoardGames.App.Components.Game.Rendering.BoardSceneState.ViewOptions
+            {
+                XColor = ViewModel.PlayerXColor,
+                OColor = ViewModel.PlayerOColor,
+                ExtraColours = ViewModel.PlayersInPlay.Skip(2).Select(p => p.Colour).ToList(),
+                Graphics = ViewModel.Graphics with { Animations = true, ReduceMotion = false },
+            };
+            var winnerSide = engine.Result.Winner();
+            string title = $"{GameCatalog.Get(ViewModel.SelectedGame).Name} · {string.Join(" v ", ViewModel.PlayersInPlay.Select(p => p.Name))}";
+            string ending = winnerSide == Player.None ? "Draw" : $"{ViewModel.NameOf(winnerSide)} wins";
+            var frames = BoardGames.App.Components.Game.Rendering.ReplayClip.Frames(engine, view, ViewModel.ViewerSide, title, ending);
+            var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/board3d/clip.js");
+            var name = await module.InvokeAsync<string?>("record", TimeSpan.FromMinutes(10),
+                frames.Select(f => new { json = f.Json, caption = f.Caption }).ToArray(),
+                BoardGames.App.Components.Game.Rendering.ReplayClip.DelayMs(frames.Count),
+                $"{ViewModel.SelectedGame.ToString().ToLowerInvariant()}-game");
+            _clipNotice = name is null ? "Couldn't make the clip in this browser." : $"Saved {name} to your downloads.";
+        }
+        catch (Exception ex) when (BoardGames.App.Infrastructure.SafeJs.IsUnavailable(ex)) { _clipNotice = null; }
+        catch (TaskCanceledException) { _clipNotice = "The clip took too long and was stopped."; }
+        _clipRunning = false;
+        StateHasChanged();
     }
 
     private async Task RefreshStats()

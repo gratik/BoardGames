@@ -121,6 +121,7 @@ BoardGames.App/
 │   │   ├── GameBoard.razor      # 3D canvas host + accessible DOM grid
 │   │   ├── GameCell.razor       # Per-cell DOM rendering (fallback / a11y)
 │   │   ├── Rendering/BoardSceneState.cs  # Snapshot sent to the 3D renderer
+│   │   ├── Rendering/ReplayClip.cs       # A finished game's positions, captioned, for js/board3d/clip.js to record as a video
 │   │   ├── GameStatus.razor     # Player plates, turn/result, move count, captures
 │   │   ├── ClockFace.razor      # One player's clock on their plate; ticks itself
 │   │   ├── GameLobby.razor      # Start screen: the daily puzzle, then a card per game (board stills via js/board3d/lobbyPreviews.js)
