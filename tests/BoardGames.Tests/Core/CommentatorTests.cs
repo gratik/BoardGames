@@ -16,6 +16,19 @@ public class CommentatorTests
         Assert.Contains("by checkmate", line);
     }
 
+    [Theory]
+    [InlineData("Threw 3", 1, "threw 3")]
+    [InlineData("Rolled 3-1", 6, "rolled 3-1")]
+    public void AThrow_IsWordedAsAThrow_NotAMove(string notation, int number, string expected)
+    {
+        for (int seed = 0; seed < 10; seed++)
+        {
+            var line = Commentator.Describe(Move(notation, number), new Random(seed));
+            Assert.Contains(expected, line);
+            Assert.DoesNotContain("plays", line);
+        }
+    }
+
     [Fact]
     public void ABlunder_ComesBeforeEverythingElse()
     {

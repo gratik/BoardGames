@@ -976,6 +976,45 @@ function paintHimalaya(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#7a9a52'], [1, '#4c6a32']]);
 }
 
+/** Puluc: a Maya village in the Guatemalan highlands: volcanoes, a ceiba tree, thatched houses, a milpa of corn. */
+function paintMilpa(ctx) {
+    const r = rng(53);
+    vgrad(ctx, 0, HORIZON, [[0, '#4f8fd6'], [0.7, '#a9d0ee'], [1, '#e8f0ea']]);
+    for (let i = 0; i < 9; i++) blob(ctx, r() * PANO_W, 120 + r() * 150, 70 + r() * 90, 18 + r() * 14, 'rgba(255, 255, 255, 0.7)');
+    // Volcanoes, blue with distance.
+    for (const [x, h, w] of [[260, 300, 420], [700, 360, 480], [1500, 320, 460]]) {
+        ctx.fillStyle = '#6f87a6';
+        ctx.beginPath(); ctx.moveTo(x - w / 2, HORIZON - 40); ctx.lineTo(x - 26, HORIZON - h); ctx.lineTo(x + 26, HORIZON - h); ctx.lineTo(x + w / 2, HORIZON - 40); ctx.fill();
+    }
+    // Green hills in front of them.
+    ctx.fillStyle = '#5f8a46';
+    ctx.beginPath(); ctx.moveTo(0, HORIZON - 30);
+    for (let x = 0; x <= PANO_W; x += 64) ctx.lineTo(x, HORIZON - 70 - Math.sin(x / 180) * 30 - r() * 10);
+    ctx.lineTo(PANO_W, HORIZON); ctx.lineTo(0, HORIZON); ctx.fill();
+    // A ceiba tree: a tall trunk and a wide flat crown.
+    ctx.fillStyle = '#7d7468'; ctx.fillRect(1196, HORIZON - 230, 22, 210);
+    for (let k = 0; k < 7; k++) blob(ctx, 1110 + k * 30, HORIZON - 240 - (k % 2) * 16, 70, 30, k % 2 ? '#3f6e2e' : '#4b7d36');
+    // Thatched houses with whitewashed walls.
+    for (const [x, w] of [[860, 120], [1000, 100], [1380, 130], [1760, 110]]) {
+        const y = HORIZON - 26, h = 54;
+        ctx.fillStyle = '#ece2cc'; ctx.fillRect(x, y - h, w, h);
+        ctx.fillStyle = '#5a3c22'; ctx.fillRect(x + w * 0.42, y - h * 0.62, w * 0.16, h * 0.62);
+        ctx.fillStyle = '#b99556';
+        ctx.beginPath(); ctx.moveTo(x - 14, y - h); ctx.lineTo(x + w / 2, y - h - 58); ctx.lineTo(x + w + 14, y - h); ctx.fill();
+        ctx.strokeStyle = 'rgba(110, 80, 40, 0.5)'; ctx.lineWidth = 2;
+        for (let k = 1; k < 6; k++) { ctx.beginPath(); ctx.moveTo(x - 14 + k * (w + 28) / 6, y - h); ctx.lineTo(x + w / 2, y - h - 58); ctx.stroke(); }
+    }
+    // The milpa: rows of corn, tasselled.
+    for (let i = 0; i < 260; i++) {
+        const x = r() * PANO_W, y = HORIZON - 4 - r() * 18;
+        if (x > 840 && x < 1900 && r() < 0.6) continue; // the village clearing
+        ctx.strokeStyle = r() < 0.5 ? '#4f7a2e' : '#6a8f3a'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(x, y + 20); ctx.lineTo(x + (r() - 0.5) * 6, y - 26); ctx.stroke();
+        ctx.fillStyle = '#d8c070'; ctx.fillRect(x - 2, y - 32, 4, 7);
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#8f6a44'], [1, '#6a4a2c']]);
+}
+
 /** Kolowis Awithlaknannai: a red-rock mesa over high desert, adobe houses with ladders, juniper. */
 function paintMesa(ctx) {
     const r = rng(37);
@@ -1870,6 +1909,7 @@ const ENVIRONMENTS = {
     Goose: { pano: paintPolder, floor: 'planks', nearTiles: 1.5, horizon: 0.44, panoX: 700, fog: '#dbe7ef', sun: '#fff6e0', hemi: '#eef4fa', ground: '#4f8a3a' },
     Senet: { pano: paintNileTemple, floor: 'sandstone', nearTiles: 1.5, horizon: 0.44, panoX: 900, fog: '#f1e2bf', sun: '#fff4d8', hemi: '#fff2dc', ground: '#9c7f52' },
     Ur: { pano: paintUrZiggurat, floor: 'mudbrick', nearTiles: 1.5, horizon: 0.44, panoX: 520, fog: '#e9c79a', sun: '#ffe0b0', hemi: '#ffe8cc', ground: '#7a5233' },
+    Puluc: { pano: paintMilpa, floor: 'mudbrick', nearTiles: 1.5, horizon: 0.44, panoX: 900, fog: '#e2ead8', sun: '#fff2d8', hemi: '#eef2e4', ground: '#7a5636' },
     Pachisi: { pano: paintPalaceCourtyard, floor: 'sandstone', nearTiles: 1.6, horizon: 0.44, panoX: 300, fog: '#f0d9b5', sun: '#fff0d4', hemi: '#ffefd8', ground: '#8a4a2c', extras: 'petals' },
     Ludo: { pano: paintFamilyDen, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 260, fog: '#e9d6b4', sun: '#fff1d6', hemi: '#fff3e0', ground: '#6e2a1f' },
     Knockabout: { pano: paintPierArcade, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#6a4f7a', sun: '#ffd9b0', hemi: '#e8d8ff', ground: '#5a412c' },

@@ -51,6 +51,14 @@ public static class Commentator
             return Pick($"{m} takes {Pieces(f.Taken)} with {n}! A big swing.", $"{n}: {Pieces(f.Taken)} gone in one move. Ouch for {o}.");
         if (f.Taken == 1)
             return Pick($"{m} takes a piece with {n}.", $"{n}, and {o} loses a piece.", $"{m} captures with {n}.");
+        if (n.StartsWith("Threw ", StringComparison.Ordinal) || n.StartsWith("Rolled ", StringComparison.Ordinal))
+        {
+            // A throw of the dice, beans or kernels, which the move list writes "Threw 3" or "Rolled 3-1".
+            string t = char.ToLowerInvariant(n[0]) + n[1..];
+            return f.MoveNumber == 1
+                ? Pick($"And we're off: {m} {t}.", $"{m} {t} to start.")
+                : Pick($"{m} {t}.", $"{m} {t}. Let's see what comes of it.", $"The throw: {m} {t}.");
+        }
         if (f.MoveNumber == 1)
             return Pick($"{m} opens with {n}.", $"And we're off: {m} plays {n}.", $"{m} starts with {n}.");
         return Pick($"{m} plays {n}.", $"{m}: {n}.", $"{n} from {m}.", $"{m} goes {n}. Your move, {o}.");

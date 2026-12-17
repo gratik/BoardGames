@@ -26,6 +26,8 @@ public static class CellDescription
         (GameType.Go or GameType.Gomoku or GameType.Othello, Player.O) => "White",
         (GameType.Patolli, Player.X) => "Blue",
         (GameType.Patolli, Player.O) => "Red",
+        (GameType.Puluc, Player.X) => "Blue",
+        (GameType.Puluc, Player.O) => "Red",
         (GameType.Xiangqi, Player.X) => "Red",
         (GameType.Xiangqi, Player.O) => "Black",
         (GameType.Janggi, Player.X) => "Cho",
@@ -304,6 +306,8 @@ public static class CellDescription
         {
             case GameType.Ur when size == UrRules.BoardDimension:
                 return UrCell(index, owner, count);
+            case GameType.Puluc when size == PulucRules.Size:
+                return PulucCell(index, owner, count);
             case GameType.Patolli when size == PatolliRules.Size:
                 return PatolliCell(index, owner, count);
             case GameType.Senet when size == SenetRules.BoardDimension:
@@ -503,6 +507,24 @@ public static class CellDescription
             _ => "",
         };
         return $"Square {square}{house}, {(owner == Player.None ? "empty" : who)}";
+    }
+
+    /// <summary>Puluc's nine spaces numbered from Yellow's end, with the stacks on them, the ends and the kernels.</summary>
+    private static string PulucCell(int index, Player owner, int count)
+    {
+        string? who = SideWord(GameType.Puluc, owner);
+        static string Warriors(int n) => n == 1 ? "1 warrior" : $"{n} warriors";
+        if (index == PulucRules.KernelsCell)
+            return owner == Player.None ? "Kernels, not thrown yet" : $"Kernels, {who} threw {PulucRules.Score(count - 1)}";
+        if (index == PulucRules.ThrowerCell) return owner == Player.None ? "Throw in hand" : $"{who} throws next";
+        foreach (var side in new[] { Player.X, Player.O })
+            if (index == PulucRules.HomeCell(side))
+                return $"{SideWord(GameType.Puluc, side)}'s end, {(count < 8 ? "no warriors waiting" : Warriors(count / 8) + " waiting")}";
+        if (!PulucRules.IsTrack(index)) return "Not in play";
+        string text = $"Space {PulucRules.StepOf(Player.X, index)}";
+        if (owner == Player.None) return text + ", empty";
+        text += $", {who} stack of {Warriors(count / 8)}";
+        return count % 8 == 0 ? text : text + $" holding {count % 8} {(count % 8 == 1 ? "prisoner" : "prisoners")}";
     }
 
     /// <summary>Patolli's squares numbered by Blue's route ("square 14, arm's end, Red stone"), the piles, the beans and the turn.</summary>

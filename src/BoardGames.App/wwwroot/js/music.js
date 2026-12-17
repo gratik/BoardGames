@@ -120,6 +120,10 @@ window.bgMusic = (function () {
         tenochtitlan: { title: 'Market Day at Tlatelolco', bpm: 92, steps: 16, key: 57, scale: MINPENTA, prog: [[0, 3, 7], [0, 3, 7], [-2, 2, 5], [0, 3, 7]],
             lead: 'whistle', bass: 'drone', chords: 'arp', chordPat: 'x.......x.......', bassPat: 'x.......x.......',
             melody: 'x.x.xx..x.x.x...', density: 0.6, drums: { doum: 'x.....x.x.....x.', frame: '..x...x...x.x...', shaker: 'x.x.x.x.x.x.x.x.' } },
+        // A Guatemalan marimba band in the plaza: a wooden marimba over a log drum, in a bright major key.
+        marimbaplaza: { title: 'Marimba in the Plaza', bpm: 116, steps: 12, key: 60, scale: MAJOR, prog: [I, IV, V, I, I, IV, V, V],
+            lead: 'marimba', bass: 'upright', chords: 'arp', chordPat: 'x..x..x..x..', bassPat: 'x.....x.....',
+            melody: 'x.xx.xx.xx.x', density: 0.7, drums: { doum: 'x.....x.....', shaker: 'x.xx.xx.xx.x' } },
         // Gamelan from the court of Surakarta: interlocking metallophones over a gong cycle, in a pelog-like mode.
         gamelan: { title: 'Pendopo at Dawn', bpm: 84, steps: 16, key: 62, scale: PELOG, prog: [[0, 7, 12], [0, 7, 12], [3, 10, 15], [0, 7, 12]],
             lead: 'bell', bass: 'drone', chords: 'arp', chordPat: 'x.x.x.x.x.x.x.x.', bassPat: 'x...............',
@@ -198,7 +202,7 @@ window.bgMusic = (function () {
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
         Mancala: 'savanna', ToguzKorgool: 'himalaya', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena', HareAndHounds: 'chasse', Alquerque: 'andalus', Konane: 'slackkey', Fanorona: 'salegy', LinesOfAction: 'cooljazz', Surakarta: 'gamelan', MakYek: 'gamelan', Amazons: 'chamame', MuTorere: 'waiata', HasamiShogi: 'matsuri', Yote: 'sabar', Dominoes: 'son', Shogi: 'miyako', Bao: 'taarab', Patolli: 'tenochtitlan', Kolowis: 'whistler',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
-        RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Goose: 'polder',
+        RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Puluc: 'marimbaplaza', Goose: 'polder',
     };
 
     // ── Audio plumbing ──────────────────────────────────────────────────────────────────────

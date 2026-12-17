@@ -179,6 +179,9 @@ public static class GameCatalog
             FirstSide: "Blue (throws first)", SecondSide: "Red",
             Icon: "🫘", Tagline: "The Aztec race round a cross of 52 squares, thrown with five beans",
             Variants: [new GameVariant(PatolliRules.Variants[0], PatolliRules.Size), new GameVariant(PatolliRules.Variants[1], PatolliRules.Size)]),
+        new(GameType.Puluc, "Puluc", typeof(PulucRules), PulucRules.Size,
+            FirstSide: "Blue (throws first)", SecondSide: "Red",
+            Icon: "🌽", Tagline: "The Maya war game: thrown corn kernels, a row of nine, and stacks of prisoners"),
         new(GameType.Surakarta, "Surakarta", typeof(SurakartaRules), SurakartaRules.Size,
             FirstSide: "White (moves first)", SecondSide: "Black",
             Icon: "➰", Tagline: "Java's game of loops: capture by riding the circuits round the corners of the board", ShowsCaptures: true),
@@ -240,7 +243,7 @@ public static class GameCatalog
             GameType.Xiangqi or GameType.Janggi => (PalaceChess.Glyph(game, PieceType.King, side), true),
             GameType.Hex => ("⬢", true),
             GameType.DotsAndBoxes => ("▦", true),
-            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.Patolli => ("●", true),
+            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.Patolli or GameType.Puluc => ("●", true),
             _ => ("●", true), // Connect Four, Reversi, Nine Men's Morris, Chinese Checkers
         };
     }

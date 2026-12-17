@@ -199,6 +199,12 @@ window.tttSound = (function () {
             // Five beans scattered on the mat.
             dice: () => { for (let k = 0; k < 5; k++) noise(0.025, { freq: 1800 + Math.random() * 1200, q: 6, gain: 0.25, delay: k * 0.05 + Math.random() * 0.04 }); },
         },
+        Puluc: {
+            voice: 'marimba', tune: 'major', root: 60, beat: 0.12,
+            land: () => { noise(0.04, { freq: 700, q: 2, gain: 0.3 }); tone(260, 0.05, { type: 'triangle', gain: 0.07 }); }, // a warrior set down on earth
+            capture: () => { noise(0.07, { freq: 1200, q: 3, gain: 0.32 }); tone(330, 0.12, { type: 'triangle', gain: 0.1, toFreq: 220 }); },
+            dice: () => { for (let k = 0; k < 4; k++) noise(0.02, { freq: 2200 + Math.random() * 1000, q: 7, gain: 0.22, delay: k * 0.05 + Math.random() * 0.04 }); }, // kernels scattered
+        },
         Bao: { voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.11 },
         Shogi: {
             voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.14,

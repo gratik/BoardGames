@@ -56,6 +56,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Shogi': return buildShogi(B, scene, mats, state);
         case 'Bao': return buildBao(B, scene, mats, state);
         case 'Patolli': return buildPatolli(B, scene, mats, state);
+        case 'Puluc': return buildPuluc(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -2812,6 +2813,55 @@ function buildPatolli(B, scene, mats, state) {
         cells.set(i, { pos, pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.78 } };
+}
+
+// ── Puluc: a row of nine spaces between sticks laid on swept earth ─────────
+
+/** Same layout as PulucRules: cells 0–8 the row, 9 and 10 the two ends, 12 the kernels. */
+export const PULUC = { track: 9, xHome: 9, oHome: 10, kernels: 12 };
+
+function buildPuluc(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const gap = 1.0, W = 12.6, D = 4.2, res = 80;
+    const trackX = i => (i - 4) * gap;
+
+    // Swept, packed earth with the ten dividing sticks laid across it.
+    const slab = B.MeshBuilder.CreateBox('puluc-slab', { width: W, height: 0.06, depth: D }, scene);
+    slab.position.y = -0.031;
+    slab.material = mats.plastic('#7a5a3a', { gloss: 0.05 });
+    slab.isPickable = false; slab.parent = root;
+    const ground = B.MeshBuilder.CreateGround('puluc-ground', { width: W, height: D }, scene);
+    ground.position.y = 0.0;
+    ground.material = mats.canvas('puluc-ground', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+        ctx.fillStyle = '#9c7650'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 5000; k++) { ctx.fillStyle = `rgba(${90 + Math.random() * 70}, ${60 + Math.random() * 40}, 30, 0.22)`; ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+        for (let k = 0; k < 40; k++) { ctx.strokeStyle = 'rgba(70, 48, 24, 0.12)'; ctx.lineWidth = 3; ctx.beginPath(); const y = Math.random() * h; ctx.moveTo(0, y); ctx.bezierCurveTo(w / 3, y + 30, w * 2 / 3, y - 30, w, y + 10); ctx.stroke(); } // broom marks
+        // Each end: a ring scratched in the earth.
+        for (const x of [-5.4, 5.4]) { ctx.strokeStyle = 'rgba(60, 38, 18, 0.6)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc((x + W / 2) * res, D / 2 * res, 0.75 * res, 0, Math.PI * 2); ctx.stroke(); }
+    }, { gloss: 0.05 });
+    ground.receiveShadows = true; ground.isPickable = false; ground.parent = root;
+
+    const stick = mats.wood('puluc-stick', '#7a5634', '#4a321c', 5, 0.3);
+    for (let k = 0; k <= 9; k++) {
+        const s = B.MeshBuilder.CreateCylinder('puluc-stick', { diameter: 0.09, height: 1.5, tessellation: 10 }, scene);
+        s.rotation.x = Math.PI / 2; s.rotation.y = (k % 3 - 1) * 0.05;
+        s.position.set((k - 4.5) * gap, 0.045, 0);
+        s.material = stick; s.isPickable = false; s.receiveShadows = true; s.parent = root;
+    }
+
+    const place = (i, x, z, span) => {
+        const pos = new B.Vector3(x, 0.001, z);
+        const pick = B.MeshBuilder.CreateBox(`pick-${i}`, { width: span, height: 0.3, depth: span }, scene);
+        pick.position.set(x, 0.1, z);
+        pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
+        cells.set(i, { pos, pick });
+    };
+    for (let i = 0; i < PULUC.track; i++) place(i, trackX(i), 0, gap * 0.92);
+    place(PULUC.xHome, -5.4, 0, 1.4);
+    place(PULUC.oHome, 5.4, 0, 1.4);
+    place(PULUC.kernels, 0, -1.45, 1.6);
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.9 } };
 }
 
 // ── Surakarta: a teak board with the two circuits inlaid, terracotta inside, indigo outside ─

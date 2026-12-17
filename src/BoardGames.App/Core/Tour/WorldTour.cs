@@ -88,6 +88,8 @@ public static class WorldTour
                 "A Māori game from the East Coast of the North Island, one of very few board games from Polynesia."),
             new(GameType.Kolowis, "Zuni Pueblo, New Mexico", "Recorded about 1900",
                 "'Fighting serpents' in Zuni. Stewart Culin recorded it in 1907 without every rule, so the rules here are a reconstruction."),
+            new(GameType.Puluc, "Guatemala and Belize (the Maya)", "Recorded in the 1900s",
+                "Played in Maya villages with corn kernels for dice. Captured warriors are carried off as prisoners, and can be rescued."),
             new(GameType.Patolli, "Mexico (the Aztecs)", "Before 1500",
                 "Spanish chroniclers wrote of Aztec nobles betting heavily on it. The full rules are lost; this is a reconstruction, played as a race only."),
         ]),

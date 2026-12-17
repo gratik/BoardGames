@@ -50,5 +50,6 @@ public enum GameType
     Dominoes,
     ToguzKorgool,
     MakYek,
-    Kolowis
+    Kolowis,
+    Puluc
 }

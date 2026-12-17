@@ -257,9 +257,9 @@ export const markerMethods = {
             }
         }
 
-        // Patolli: as Ur, with ghost beans inviting a throw.
-        if (game === 'Patolli') {
-            const beans = 150;
+        // Patolli and Puluc: as Ur, with ghost beans or kernels inviting a throw.
+        if (game === 'Patolli' || game === 'Puluc') {
+            const beans = game === 'Patolli' ? 150 : 12;
             if (state.selected == null) {
                 for (const i of state.clickable) if (i !== beans && has(i)) this.ring(i, COLOURS.valid, 0.5, 0.03, false, 0.55);
             }
@@ -271,7 +271,7 @@ export const markerMethods = {
             }
             if (state.clickable.includes(beans) && has(beans)) {
                 if (!this.pieces.has(beans)) {
-                    const ghost = this.factory.create(game, 'Hit', state.currentPlayer, '22');
+                    const ghost = this.factory.create(game, 'Hit', state.currentPlayer, game === 'Patolli' ? '22' : '7');
                     if (ghost) {
                         ghost.position.copyFrom(this.cellPos(beans));
                         ghost.getChildMeshes().forEach(m => { m.visibility = 0.55; m.isPickable = false; });
@@ -279,7 +279,7 @@ export const markerMethods = {
                         this.markers.push({ mesh: ghost, pulse: true });
                     }
                 }
-                this.ring(beans, COLOURS.submit, 1.6, 0.05, true, 0.8);
+                this.ring(beans, COLOURS.submit, game === 'Patolli' ? 1.6 : 0.9, 0.05, true, 0.8);
             }
         }
 

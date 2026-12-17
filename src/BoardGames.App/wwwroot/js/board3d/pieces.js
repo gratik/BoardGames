@@ -105,6 +105,7 @@ export class PieceFactory {
             case 'Shogi': return this.shogiPiece(piece, owner, variant);
             case 'Bao': return this.seeds(variant);
             case 'Patolli': return piece === 'Hit' ? this.patolliBeans(variant) : piece === 'Pawn' ? this.patolliStones(owner, variant) : null;
+            case 'Puluc': return piece === 'Hit' ? this.cornKernels(variant) : piece === 'Pawn' ? this.pulucStack(owner, variant) : null;
             case 'ChineseCheckers': return this.marble(owner);
             case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
             case 'SnakesAndLadders': return this.raceTokens(variant);
@@ -1026,6 +1027,62 @@ export class PieceFactory {
             p.rotation.y = k * 1.3;
             p.material = stone; p.parent = root;
         }
+        return root;
+    }
+
+    /**
+     * A Puluc stack (variant: 8 × its own warriors + prisoners). Its own warriors stand on top, in the
+     * side's colour; prisoners lie beneath in the other's. At an end, the waiting warriors stand in a ring.
+     */
+    pulucStack(owner, variant) {
+        const n = parseInt(variant, 10) || 0;
+        const own = Math.floor(n / 8), prisoners = n % 8;
+        if (!own) return null;
+        const B = this.B;
+        const root = this.root(`puluc-${owner}-${n}`);
+        const mine = this.mats.plastic(this.ownerHex(owner), { gloss: 0.6 });
+        const theirs = this.mats.plastic(this.ownerHex(owner === 1 ? 2 : 1), { gloss: 0.6 });
+        const disc = (mat, y, k) => {
+            const d = B.MeshBuilder.CreateCylinder('puluc-warrior', { diameterTop: 0.5, diameterBottom: 0.56, height: 0.14, tessellation: 24 }, this.scene);
+            d.position.set(Math.sin(k * 2.1) * 0.03, y, Math.cos(k * 2.1) * 0.03);
+            d.material = mat; d.parent = root;
+            return d;
+        };
+        let y = 0.07, k = 0;
+        for (let i = 0; i < prisoners; i++, k++) { disc(theirs, y, k); y += 0.15; }
+        for (let i = 0; i < own; i++, k++) {
+            const d = disc(mine, y, k); y += 0.15;
+            if (i === own - 1) { // a carved face on the top warrior
+                const eye = this.mats.plastic('#1a120c', { gloss: 0.3 });
+                for (const x of [-0.09, 0.09]) {
+                    const e = B.MeshBuilder.CreateCylinder('puluc-eye', { diameter: 0.07, height: 0.02, tessellation: 10 }, this.scene);
+                    e.position.set(x, 0.075, -0.06); e.material = eye; e.parent = d;
+                }
+            }
+        }
+        return root;
+    }
+
+    /** Puluc's four corn kernels as thrown (variant: the marks as a bit mask + 1). A marked kernel shows a burnt spot. */
+    cornKernels(variant) {
+        const mask = (parseInt(variant, 10) || 0) - 1;
+        if (mask < 0) return null;
+        const B = this.B;
+        const root = this.root(`puluc-kernels-${mask}`);
+        const kernel = this.mats.plastic('#f2c43a', { gloss: 0.7 });
+        const burnt = this.mats.plastic('#2a1a0e', { gloss: 0.3 });
+        const spots = [[-0.45, -0.1], [-0.12, 0.22], [0.2, -0.18], [0.5, 0.15]];
+        spots.forEach(([x, z], k) => {
+            const b = B.MeshBuilder.CreateSphere('puluc-kernel', { diameter: 0.3, segments: 12 }, this.scene);
+            b.scaling.set(1.05, 0.55, 1.25);
+            b.position.set(x, 0.08, z);
+            b.rotation.y = k * 1.9 + 0.3;
+            b.material = kernel; b.parent = root;
+            if ((mask >> k) & 1) {
+                const d = B.MeshBuilder.CreateCylinder('puluc-mark', { diameter: 0.16, height: 0.02, tessellation: 14 }, this.scene);
+                d.position.y = 0.15; d.material = burnt; d.parent = b;
+            }
+        });
         return root;
     }
 

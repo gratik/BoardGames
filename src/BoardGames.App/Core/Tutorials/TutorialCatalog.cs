@@ -188,6 +188,14 @@ public static class TutorialCatalog
             Play("Your turn again: roll, then move."),
             Say("When all your checkers are home, bear them off. The first to bear off all fifteen wins. " + Finish),
         ]),
+        new(GameType.Puluc,
+        [
+            Say("You play Blue, from the left end of the row of nine; Red comes the other way. Each side has five warriors."),
+            Play("Throw the four kernels (marked sides up; none up counts 5), then enter a warrior that many spaces in."),
+            Say("Land on Red's stack to take its warriors prisoner: they ride under yours. Land on your own stack to join it. A stack past the far end comes home, and its prisoners are lost."),
+            Play("Keep throwing and moving."),
+            Say("Take or kill all five of Red's warriors to win. " + Finish),
+        ]),
         new(GameType.Patolli,
         [
             Say("You play Blue. Your stones wait in the painted dish at the bottom left; they race clockwise round all 52 squares of the cross."),

@@ -203,6 +203,10 @@ The board (`buildMuTorere`) is a tōtara disc carved with the eight-point star, 
 
 The board (`buildHasamiShogi`) is Shogi's kaya board, 9×9 with no hand stands. Pieces are Shogi's pentagonal pieces: Black's read 歩, White's と. Captured pieces fly to the capture trays.
 
+## Puluc
+
+`buildPuluc` lays ten sticks across swept earth to make the nine spaces, with a ring scratched at each end for the waiting warriors and the kernels thrown in front. `pulucStack` draws a stack from its count (8 × own + prisoners): prisoners lie at the bottom in the other side's colour, own warriors on top, the top one with a face. `cornKernels` shows a burnt spot on each marked kernel.
+
 ## Kolowis Awithlaknannai
 
 `buildKolowis` paints the strip of triangles on a sandstone slab from `kolowisPlace` (which mirrors `KolowisGrid.Place`: half-step x positions, the middle row offset). Pieces are Alquerque's draughtsmen.
