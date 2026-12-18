@@ -41,9 +41,25 @@ public sealed partial class HomeViewModel
     public DateTime? OpponentAwaySince => Room is { } room && Seat != Player.None ? room.AwaySince(Seat == Player.X ? Player.O : Player.X) : null;
 
     /// <summary>Whole seconds left before an away opponent's seat is given up.</summary>
-    public int OpponentGraceSeconds => OpponentAwaySince is { } since && _rooms is not null
-        ? Math.Max(0, (int)Math.Ceiling((_rooms.ReconnectGrace - (DateTime.UtcNow - since)).TotalSeconds))
+    public int OpponentGraceSeconds => OpponentAwaySince is not null && Room?.HeldUntil(Seat == Player.X ? Player.O : Player.X) is { } until
+        ? Math.Max(0, (int)Math.Min(int.MaxValue, Math.Ceiling((until - DateTime.UtcNow).TotalSeconds)))
         : 0;
+
+    /// <summary>What the room bar says while the other player is away: a countdown, or after a restart, how long their seat is kept.</summary>
+    public string OpponentAwayMessage => OpponentGraceSeconds switch
+    {
+        <= 300 and var s => $"Your opponent lost their connection: holding their seat for {s}s.",
+        <= 7200 and var s => $"Waiting for your opponent to come back: their seat is kept for {(s + 59) / 60} minutes.",
+        var s => $"Waiting for your opponent to come back: their seat is kept for {(s + 3599) / 3600} hours.",
+    };
+
+    /// <summary>Wrong room codes tried from this page, and when the last was: guessing codes is slowed right down.</summary>
+    private int _wrongCodes;
+    private DateTime _lastWrongCode;
+
+    /// <summary>Wrong codes allowed before this page must wait <see cref="CodeGuessWait"/> between tries.</summary>
+    internal const int FreeWrongCodes = 5;
+    internal static readonly TimeSpan CodeGuessWait = TimeSpan.FromSeconds(30);
 
     /// <summary>Reactions currently floating over the board (newest last).</summary>
     public IReadOnlyList<RoomReaction> Reactions => [.. _reactions];
@@ -53,7 +69,14 @@ public sealed partial class HomeViewModel
     {
         if (_rooms is null) return;
         LeaveRoom();
-        var room = await _rooms.CreateAsync(_clientId, "Host", SelectedGame, BoardConfig, _connectionId);
+        OnlineRoom room;
+        try { room = await _rooms.CreateAsync(_clientId, "Host", SelectedGame, BoardConfig, _connectionId); }
+        catch (RoomLimitException ex)
+        {
+            OnlineError = ex.Message;
+            NotifyStateChanged();
+            return;
+        }
         await AttachRoomAsync(room, Player.X);
     }
 
@@ -61,10 +84,18 @@ public sealed partial class HomeViewModel
     public async Task JoinRoomAsync(string? code)
     {
         if (_rooms is null || string.IsNullOrWhiteSpace(code)) return;
+        if (_wrongCodes >= FreeWrongCodes && DateTime.UtcNow - _lastWrongCode < CodeGuessWait)
+        {
+            OnlineError = "Too many wrong codes: wait half a minute, then check the code with your friend.";
+            NotifyStateChanged();
+            return;
+        }
         LeaveRoom();
         var room = _rooms.Join(code, _clientId, "Guest", _connectionId);
         if (room is null)
         {
+            _wrongCodes++;
+            _lastWrongCode = DateTime.UtcNow;
             OnlineError = "No room with that code.";
             NotifyStateChanged();
             return;

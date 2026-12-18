@@ -17,6 +17,10 @@ builder.Services.AddRazorComponents()
 // Register rulesets
 foreach (var game in GameCatalog.All)
     builder.Services.AddScoped(typeof(IGameRules), game.RulesType);
+// Online rooms are saved so a restart (a deploy, or the host scaling to zero) doesn't end games.
+// OnlineRooms:Folder points at the store (on Azure, a mounted file share); unset, rooms live in memory only.
+builder.Services.AddSingleton<IRoomStore>(sp => builder.Configuration["OnlineRooms:Folder"] is { Length: > 0 } folder
+    ? new FileRoomStore(Path.Combine(builder.Environment.ContentRootPath, folder)) : new NoRoomStore());
 builder.Services.AddSingleton<OnlineRoomService>();
 
 // Game services
@@ -35,6 +39,8 @@ builder.Services.AddScoped<Microsoft.AspNetCore.Components.Server.Circuits.Circu
 
 var app = builder.Build();
 
+await app.Services.GetRequiredService<OnlineRoomService>().RestoreAllAsync();
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
@@ -50,5 +56,7 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+
+app.Lifetime.ApplicationStopping.Register(() => app.Services.GetRequiredService<OnlineRoomService>().FlushAsync().Wait(TimeSpan.FromSeconds(5)));
 
 app.Run();

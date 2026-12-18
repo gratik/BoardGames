@@ -173,7 +173,7 @@ else
                             <span class="online-spectators" title="People watching">👁 @ViewModel.Room.SpectatorCount</span>
                         }
                         <span class="online-status">
-                            @(ViewModel.OpponentAwaySince is not null ? $"Your opponent lost their connection: holding their seat for {ViewModel.OpponentGraceSeconds}s." :
+                            @(ViewModel.OpponentAwaySince is not null ? ViewModel.OpponentAwayMessage :
                               ViewModel.OnlineWaiting ? (ViewModel.IsSpectator ? "Waiting for the players…" : "Waiting for your friend: send them the invite link or the room code.") :
                               ViewModel.OpponentOffersRematch ? $"{ViewModel.NameOf(ViewModel.RematchOfferedBy)} offers a {(ViewModel.Engine.Result == GameResult.InProgress ? "new game" : "rematch")}: you'd swap sides." :
                               ViewModel.RematchPending ? "Waiting for your opponent to accept…" :

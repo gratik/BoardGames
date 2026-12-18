@@ -57,7 +57,8 @@ public sealed partial class HomeViewModel
                 if (side != mover) taken += Math.Max(0, before - StyledMoves.PiecesOf(board, side));
 
         bool threatens = false, leavesWin = false;
-        if (!over && next != mover)
+        // Online, the commentator doesn't look ahead: "can you see the win?" would be the computer helping one player.
+        if (!over && next != mover && !IsOnline)
         {
             try
             {

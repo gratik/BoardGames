@@ -40,7 +40,8 @@ public sealed partial class HomeViewModel
 
     private void ComputeSpecialHighlights()
     {
-        if (SelectedGame != GameType.TicTacToe)
+        // Online they would be the computer helping one player, so no fork, block or draw highlights there.
+        if (SelectedGame != GameType.TicTacToe || IsOnline)
         {
             ForkCells = null;
             BlockCells = null;

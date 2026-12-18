@@ -77,6 +77,55 @@ public class HomeViewModelCircuitTests
     }
 
     [Fact]
+    public async Task Online_TheComputerGivesNoHelp_NoScoresHighlightsOrWinWarnings()
+    {
+        var rooms = NewRooms();
+        var host = NewViewModel(rooms: rooms);
+        var guest = NewViewModel(rooms: rooms);
+        await host.HandleModeChangedAsync(GameMode.Online);
+        await host.SetGraphicsAsync(host.Graphics with { Commentary = true });
+        host.SetShowAiVisualization(true);
+        await host.CreateRoomAsync();
+        await guest.HandleModeChangedAsync(GameMode.Online);
+        await guest.JoinRoomAsync(host.Room!.Code);
+
+        // X takes two corners and the centre's diagonal is open: offline the commentator would cry "threatens to win".
+        await host.HandleHumanMoveAsync(0);
+        await guest.HandleHumanMoveAsync(1);
+        await host.HandleHumanMoveAsync(4);
+        await WaitUntil(() => host.Engine.MoveHistory.Count == 3);
+
+        Assert.Null(host.AiMoveEvaluations);
+        Assert.Null(host.ForkCells);
+        Assert.Null(host.BlockCells);
+        Assert.NotNull(host.LastFacts); // the commentator did speak
+        Assert.False(host.LastFacts.Threatens);
+        Assert.False(host.LastFacts.LeavesWin);
+        host.HandleHintRequested();
+        Assert.Null(host.HintIndex);
+    }
+
+    [Fact]
+    public async Task GuessingRoomCodes_IsSlowedDown()
+    {
+        var rooms = NewRooms();
+        var guesser = NewViewModel(rooms: rooms);
+        await guesser.HandleModeChangedAsync(GameMode.Online);
+        for (int i = 0; i < HomeViewModel.FreeWrongCodes; i++)
+        {
+            await guesser.JoinRoomAsync($"ZZZZ{i}");
+            Assert.Equal("No room with that code.", guesser.OnlineError);
+        }
+
+        var host = NewViewModel(rooms: rooms);
+        await host.HandleModeChangedAsync(GameMode.Online);
+        await host.CreateRoomAsync();
+        await guesser.JoinRoomAsync(host.Room!.Code); // even the right code waits now
+        Assert.Null(guesser.Room);
+        Assert.Contains("Too many wrong codes", guesser.OnlineError);
+    }
+
+    [Fact]
     public async Task InviteLink_OpensTheRoom_AndAnExpiredOneSaysSo()
     {
         var rooms = NewRooms();

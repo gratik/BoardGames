@@ -24,6 +24,9 @@ coverage/
 # Rider
 .idea/
 
+# Online rooms saved by a local run
+App_Data/
+
 # Secrets / local config
 appsettings.Development.json
 *.pfx
