@@ -211,6 +211,9 @@ public static class GameCatalog
             Icon: "🏠", Tagline: "Lizzie Magie's 1904 game that Monopoly was copied from: buy lots, pay rent, mind the poorhouse, for 2 to 4",
             PlayerCounts: LandlordsGameRules.PlayerCounts,
             Variants: LandlordsGameRules.Variants.Select(v => new GameVariant(v, LandlordsGameRules.Size)).ToList()),
+        new(GameType.Lasca, "Lasca", typeof(LascaRules), LascaRules.Size,
+            FirstSide: "White (moves first)", SecondSide: "Black", ShowsCaptures: false,
+            Icon: "🗼", Tagline: "Emanuel Lasker's 1911 draughts game: captured men aren't removed but stack up as prisoners under the column that jumped them"),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
@@ -235,7 +238,7 @@ public static class GameCatalog
             GameType.TicTacToe => (first ? "✖️" : "⭕", false),
             GameType.Chess => (first ? "♔" : "♚", false),
             GameType.Breakthrough => (first ? "♙" : "♟", false),
-            GameType.Draughts or GameType.Backgammon => (first ? "⛀" : "⛂", true),
+            GameType.Draughts or GameType.Backgammon or GameType.Lasca => (first ? "⛀" : "⛂", true),
             GameType.Go or GameType.Gomoku => (first ? "⚫" : "⚪", false), // the default traditional stones
             GameType.TakeTheBrain => ("🧠", false),
             GameType.Battleship => ("🚢", false),

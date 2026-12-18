@@ -124,6 +124,14 @@ public static class TutorialCatalog
             Play("Your turn again."),
             Say("Take all sixteen of the computer's pieces to win. " + Finish),
         ]),
+        new(GameType.Lasca,
+        [
+            Say("You play White, at the bottom, on the light squares. Your soldiers step one square diagonally forwards."),
+            Play("Move a soldier."),
+            Say("Jump an enemy piece next to yours into the empty square beyond. It isn't removed: it goes under your piece as a prisoner. If you can capture, you must."),
+            Play("Your turn again."),
+            Say("A column belongs to whoever is on top. Jump one to take its top piece and free the prisoners under it. Leave the computer unable to move to win. " + Finish),
+        ]),
         new(GameType.Kolowis,
         [
             Say("Only the centre point is empty at the start. Move a piece one step along a line, in any direction."),

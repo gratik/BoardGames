@@ -36,12 +36,16 @@
                     }
                 </div>
             }
-            else if ((CurrentGame == GameType.Draughts || CurrentGame == GameType.Breakthrough) && (Piece == PieceType.Pawn || Piece == PieceType.King) && Value != Player.None)
+            else if ((CurrentGame is GameType.Draughts or GameType.Breakthrough or GameType.Lasca) && (Piece == PieceType.Pawn || Piece == PieceType.King) && Value != Player.None)
             {
                 <div class="@($"checker-piece checker-{Value.ToString().ToLower()} {(Piece == PieceType.King ? "checker-king" : "")}")">
                     @if (Piece == PieceType.King)
                     {
                         <span class="king-crown" aria-hidden="true">♔</span>
+                    }
+                    @if (CurrentGame == GameType.Lasca && LascaColumn.Decode(Value, Count).Height is > 1 and var height)
+                    {
+                        <span class="stack-height" aria-hidden="true">@height</span>
                     }
                 </div>
             }

@@ -7,6 +7,8 @@ const TILE_H = 0.05;
 const CHECKER_STYLES = {
     Chess: { light: ['maple', '#ecd3a8', '#c79c68', 3], dark: ['walnut', '#86552f', '#4d2b14', 5], frame: ['frame-walnut', '#4a2c1a', '#1f1009', 7], labels: true },
     Draughts: { light: ['cream', '#efe1c3', '#cdb48a', 13], dark: ['mahogany', '#5a2a1d', '#2a0f08', 17], frame: ['frame-dark', '#2d1d14', '#120905', 19] },
+    // Lasca: played on the light squares (the corners); a green-stained board in a café frame, labelled a–g, 1–7.
+    Lasca: { light: ['lasca-maple', '#ead9b4', '#c4a676', 251], dark: ['lasca-green', '#2f4a38', '#15261b', 253], frame: ['lasca-frame', '#3a2414', '#170c05', 257], labels: true },
     Breakthrough: { light: ['ash', '#d9d4c7', '#a9a291', 29], dark: ['slate-wood', '#59626e', '#353c45', 31], frame: ['frame-grey', '#33373d', '#1b1d21', 37] },
 };
 

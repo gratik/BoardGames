@@ -135,6 +135,64 @@ function paintParlour(ctx) {
     }
 }
 
+/** Lasca: a Berlin chess café of about 1911. Green walls with gilt whiplash lines, globe lamps, gilt mirrors, tall windows onto a gaslit street, marble tables set with boards. */
+function paintKaffeehaus(ctx) {
+    const r = rng(257);
+    vgrad(ctx, 0, HORIZON, [[0, '#14231a'], [0.5, '#22382a'], [1, '#1a2b20']]);
+    // Gilt Jugendstil whiplash lines along the frieze.
+    ctx.strokeStyle = 'rgba(214, 178, 96, 0.55)'; ctx.lineWidth = 4;
+    for (let x = 0; x < PANO_W; x += 128) {
+        ctx.beginPath(); ctx.moveTo(x, 110);
+        ctx.bezierCurveTo(x + 30, 40, x + 90, 160, x + 128, 90); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x + 64, 96, 9, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = '#b8954e'; ctx.fillRect(0, 150, PANO_W, 5);
+    // Tall arched windows onto a gaslit street at dusk, between gilt mirrors.
+    for (let bay = 0; bay < 8; bay++) {
+        const cx = bay * 256 + 128;
+        if (bay % 2 === 0) {
+            const wx = cx - 80, wy = 190, ww = 160, wh = 250;
+            ctx.save(); ctx.beginPath();
+            ctx.moveTo(wx, wy + wh); ctx.lineTo(wx, wy + 60); ctx.arc(cx, wy + 60, 80, Math.PI, 0); ctx.lineTo(wx + ww, wy + wh); ctx.closePath(); ctx.clip();
+            vgrad(ctx, wy - 20, wy + wh, [[0, '#2b3460'], [0.55, '#6a5a7a'], [1, '#c88a5a']], wx, ww);
+            for (let k = 0; k < 4; k++) { // the houses opposite, lit windows
+                const hx = wx + k * 44 - 6, hh = 90 + r() * 70;
+                ctx.fillStyle = '#1c1a26'; ctx.fillRect(hx, wy + wh - hh, 42, hh);
+                for (let j = 0; j < 4; j++) if (r() < 0.6) { ctx.fillStyle = '#f2c27a'; ctx.fillRect(hx + 8 + (j % 2) * 16, wy + wh - hh + 12 + Math.floor(j / 2) * 26, 8, 12); }
+            }
+            ctx.fillStyle = '#111'; ctx.fillRect(cx + 40, wy + 120, 4, wh - 120); // a gas lamp
+            glowDot(ctx, cx + 42, wy + 118, 34, 'rgba(255, 220, 140, 0.9)');
+            ctx.restore();
+            ctx.strokeStyle = '#3a2414'; ctx.lineWidth = 10;
+            ctx.beginPath(); ctx.moveTo(wx, wy + wh); ctx.lineTo(wx, wy + 60); ctx.arc(cx, wy + 60, 80, Math.PI, 0); ctx.lineTo(wx + ww, wy + wh); ctx.stroke();
+            ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx, wy - 20); ctx.lineTo(cx, wy + wh); ctx.moveTo(wx, wy + 140); ctx.lineTo(wx + ww, wy + 140); ctx.stroke();
+        } else {
+            ctx.fillStyle = '#b8954e'; ctx.fillRect(cx - 74, 200, 148, 230);
+            vgrad(ctx, 210, 420, [[0, '#4a5a52'], [0.5, '#6e7c70'], [1, '#3a463e']], cx - 62, 124);
+            glowDot(ctx, cx - 10, 260, 50, 'rgba(255, 230, 170, 0.35)'); // a lamp seen in the glass
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.08)'; ctx.fillRect(cx - 50, 214, 14, 196);
+        }
+    }
+    // Globe lamps on brass stems hanging from the ceiling.
+    for (let x = 64; x < PANO_W; x += 256) {
+        ctx.fillStyle = '#9c7a3a'; ctx.fillRect(x - 2, 0, 4, 120);
+        glowDot(ctx, x, 132, 70, 'rgba(255, 214, 140, 0.55)');
+        blob(ctx, x, 132, 20, 20, '#fff0c8');
+    }
+    // Dark wainscot, then marble tables set with boards, and bentwood chairs.
+    vgrad(ctx, 440, HORIZON, [[0, '#3a2414'], [1, '#22140a']]);
+    ctx.fillStyle = '#b8954e'; ctx.fillRect(0, 436, PANO_W, 5);
+    for (let x = 60; x < PANO_W; x += 220 + r() * 60) {
+        const ty = HORIZON - 34;
+        ctx.fillStyle = '#e8e2d6'; ctx.beginPath(); ctx.ellipse(x, ty, 46, 10, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2a1a10'; ctx.fillRect(x - 3, ty, 6, 34);
+        ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x - 18, ty - 6, 36, 5); // a board on the table
+        ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 4; // a bentwood chair beside it
+        ctx.beginPath(); ctx.arc(x + 64, ty - 14, 14, Math.PI, 0); ctx.moveTo(x + 50, ty - 14); ctx.lineTo(x + 50, ty + 34); ctx.moveTo(x + 78, ty - 14); ctx.lineTo(x + 78, ty + 34); ctx.moveTo(x + 46, ty + 8); ctx.lineTo(x + 82, ty + 8); ctx.stroke();
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#4a2c18'], [1, '#1c0f06']]);
+}
+
 function paintCastle(ctx) {
     const r = rng(17);
     vgrad(ctx, 0, HORIZON, [[0, '#5d6670'], [1, '#b8bcbf']]);
@@ -1929,6 +1987,7 @@ const FLOORS = {
 const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
+    Lasca: { pano: paintKaffeehaus, floor: 'darkWood', nearTiles: 1.3, horizon: 0.42, panoX: 200, fog: '#1e2a20', sun: '#ffe2b0', hemi: '#f4e6c8', ground: '#2a1a10' },
     Draughts: { pano: paintParlour, floor: 'parlourCloth', nearTiles: 1.2, horizon: 0.42, panoX: 0, fog: '#3a1f18', sun: '#ffd9a8', hemi: '#ffe3c4', ground: '#3a2016', extras: 'fire' },
     Breakthrough: { pano: paintCastle, floor: 'flagstone', nearTiles: 1.6, horizon: 0.4, panoX: 0, fog: '#9fa4a8', sun: '#eef1f4', hemi: '#d8dde2', ground: '#4a463f' },
     TakeTheBrain: { pano: paintGroovy, floor: 'shag', nearTiles: 1.5, horizon: 0.42, panoX: 0, fog: '#b85a1c', sun: '#fff0d0', hemi: '#ffe9c0', ground: '#7a3510' },

@@ -44,6 +44,8 @@ public static class CellDescription
         (GameType.LinesOfAction, Player.O) => "White",
         (GameType.Surakarta or GameType.Amazons or GameType.MuTorere or GameType.MakYek, Player.X) => "White",
         (GameType.Surakarta or GameType.Amazons or GameType.MuTorere or GameType.MakYek, Player.O) => "Black",
+        (GameType.Lasca, Player.X) => "White",
+        (GameType.Lasca, Player.O) => "Black",
         (GameType.Fanorona, Player.X) => "White",
         (GameType.Fanorona, Player.O) => "Black",
         (GameType.Yote, Player.X) => "Pebbles",
@@ -308,6 +310,8 @@ public static class CellDescription
                 return UrCell(index, owner, count);
             case GameType.Puluc when size == PulucRules.Size:
                 return PulucCell(index, owner, count);
+            case GameType.Lasca when size == LascaRules.Size:
+                return LascaCell(index, owner, count);
             case GameType.Patolli when size == PatolliRules.Size:
                 return PatolliCell(index, owner, count);
             case GameType.Senet when size == SenetRules.BoardDimension:
@@ -552,6 +556,32 @@ public static class CellDescription
             _ => "",
         };
         return $"Square {square}{house}, {(owner == Player.None ? "empty" : who)}";
+    }
+
+    /// <summary>
+    /// Lasca's squares by name, each column read from the top: "d4, White officer", or "c3, White
+    /// column of 4: a soldier on top, 1 more White, 2 Black prisoners (1 an officer)".
+    /// </summary>
+    private static string LascaCell(int index, Player owner, int count)
+    {
+        if (!LascaRules.IsSquare(index))
+            return index switch
+            {
+                LascaRules.ChainCell when count > 0 => $"The column on {LascaRules.SquareName(count - 1)} must keep jumping",
+                LascaRules.QuietCell when count > 0 => count == 1 ? "1 move without a capture" : $"{count} moves without a capture",
+                _ => "Not a square",
+            };
+        string square = LascaRules.SquareName(index);
+        if (owner == Player.None) return $"{square}, empty";
+        var c = LascaColumn.Decode(owner, count);
+        string mine = SideWord(GameType.Lasca, c.Top)!, theirs = SideWord(GameType.Lasca, c.Top == Player.X ? Player.O : Player.X)!;
+        if (c.Height == 1) return $"{square}, {mine} {(c.CommanderIsOfficer ? "officer" : "soldier")}";
+        static int Bits(int n) => System.Numerics.BitOperations.PopCount((uint)n);
+        static string Officers(int n, int all) => n == 0 ? "" : n == all ? (all == 1 ? " (an officer)" : " (all officers)") : $" ({n} officer{(n == 1 ? "" : "s")})";
+        var parts = new List<string> { $"a{(c.CommanderIsOfficer ? "n officer" : " soldier")} on top" };
+        if (c.Own > 1) parts.Add($"{c.Own - 1} more {mine}{Officers(Bits(c.OwnOfficers >> 1), c.Own - 1)}");
+        if (c.Prisoners > 0) parts.Add($"{c.Prisoners} {theirs} prisoner{(c.Prisoners == 1 ? "" : "s")}{Officers(Bits(c.PrisonerOfficers), c.Prisoners)}");
+        return $"{square}, {mine} column of {c.Height}: {string.Join(", ", parts)}";
     }
 
     /// <summary>Puluc's nine spaces numbered from Yellow's end, with the stacks on them, the ends and the kernels.</summary>

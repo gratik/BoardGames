@@ -143,6 +143,12 @@ window.tttSound = (function () {
             land: clack(2300), capture: () => { clack(2300)(); clack(2000, 0.35)(); tone(150, 0.1, { gain: 0.08, delay: 0.1 }); },
             promote: () => { clack(2600, 0.3)(); tone(hz(84), 0.35, { gain: 0.08, delay: 0.08 }); tone(hz(88), 0.4, { gain: 0.06, delay: 0.14 }); },
         },
+        Lasca: {
+            // As Draughts, with a second, deeper clack as the prisoner goes under the column.
+            voice: 'marimba', tune: 'major', root: 65, beat: 0.12,
+            land: clack(2200), capture: () => { clack(2200)(); clack(1500, 0.4)(); clack(1300, 0.3)(); tone(130, 0.12, { gain: 0.08, delay: 0.12 }); },
+            promote: () => { clack(2500, 0.3)(); tone(hz(82), 0.35, { gain: 0.08, delay: 0.08 }); tone(hz(86), 0.4, { gain: 0.06, delay: 0.14 }); },
+        },
         TakeTheBrain: {
             voice: 'funk', tune: 'funky', root: 57, beat: 0.11,
             land: () => { noise(0.04, { freq: 2800, q: 3, gain: 0.35 }); tone(520, 0.08, { type: 'square', gain: 0.04, toFreq: 780 }); },

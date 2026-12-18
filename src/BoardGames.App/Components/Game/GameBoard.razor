@@ -129,7 +129,7 @@
     [Parameter] public bool Flat { get; set; }
 
     /// <summary>Boards with light and dark squares (as the 3D renderer draws them).</summary>
-    private bool Chequered => Engine.GameType is GameType.Chess or GameType.Draughts or GameType.Breakthrough;
+    private bool Chequered => Engine.GameType is GameType.Chess or GameType.Draughts or GameType.Breakthrough or GameType.Lasca;
 
     private Board ViewBoard => ReplayBoard ?? Engine.Board;
 

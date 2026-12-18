@@ -52,5 +52,6 @@ public enum GameType
     MakYek,
     Kolowis,
     Puluc,
-    LandlordsGame
+    LandlordsGame,
+    Lasca
 }

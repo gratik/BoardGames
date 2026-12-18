@@ -73,6 +73,7 @@ export class PieceFactory {
             case 'Chess': return this.chess(piece, owner);
             case 'Breakthrough': return piece === 'Pawn' ? this.chessPawnColoured(owner) : null;
             case 'Draughts': return this.checker(owner, piece === 'King');
+            case 'Lasca': return this.lascaColumn(owner, variant);
             case 'TicTacToe': return piece === 'Mark' ? this.tttMark(owner) : null;
             case 'Othello': return this.othelloDisc(owner);
             case 'Gomoku': case 'Go': return this.traditionalStones ? this.goStone(owner) : this.stone(owner);
@@ -1137,6 +1138,48 @@ export class PieceFactory {
      * A Puluc stack (variant: 8 × its own warriors + prisoners). Its own warriors stand on top, in the
      * side's colour; prisoners lie beneath in the other's. At an end, the waiting warriors stand in a ring.
      */
+    /**
+     * A Lasca column, bottom to top: the prisoners, then the commander's own men (variant: the column
+     * as LascaColumn.Encode). Ivory for White, ebony for Black; every officer wears a gold band, and
+     * an officer in command a crown.
+     */
+    lascaColumn(owner, variant) {
+        const n = parseInt(variant, 10) || 0;
+        const own = n & 15, prisoners = (n >> 4) & 15, ownOfficers = (n >> 8) & 0x7ff, prisonerOfficers = (n >> 19) & 0x7ff;
+        if (!own) return null;
+        const B = this.B;
+        const root = this.root(`lasca-${owner}-${n}`);
+        const ivory = this.mats.plastic('#efe6d0', { gloss: 0.55 }), ebony = this.mats.plastic('#2b2420', { gloss: 0.6 });
+        const ivoryRim = this.mats.plastic('#c9bb98', { gloss: 0.45 }), ebonyRim = this.mats.plastic('#120e0c', { gloss: 0.5 });
+        const gold = this.mats.metal(GOLD);
+        const H = 0.1;
+        const man = (white, officer, y) => {
+            this.lathe('lasca-man', [[0, 0], [0.35, 0], [0.37, 0.012], [0.37, H - 0.012], [0.35, H], [0.27, H], [0.26, H - 0.012], [0, H - 0.012]],
+                white ? ivory : ebony, root, 36).position.y = y;
+            const ring = B.MeshBuilder.CreateTorus('lasca-ring', { diameter: 0.62, thickness: 0.018, tessellation: 32 }, this.scene);
+            ring.position.y = y + H - 0.01; ring.material = white ? ivoryRim : ebonyRim; ring.parent = root;
+            if (officer) {
+                const band = B.MeshBuilder.CreateTorus('lasca-band', { diameter: 0.745, thickness: 0.035, tessellation: 40 }, this.scene);
+                band.position.y = y + H / 2; band.material = gold; band.parent = root;
+            }
+        };
+        const topWhite = owner === 1;
+        let y = 0;
+        for (let k = prisoners - 1; k >= 0; k--, y += H) man(!topWhite, (prisonerOfficers >> k) & 1, y);
+        for (let k = own - 1; k >= 0; k--, y += H) man(topWhite, (ownOfficers >> k) & 1, y);
+        if (ownOfficers & 1) { // the commander is an officer: a small crown on top
+            const crown = B.MeshBuilder.CreateTorus('lasca-crown', { diameter: 0.3, thickness: 0.05, tessellation: 28 }, this.scene);
+            crown.position.y = y + 0.03; crown.material = gold; crown.parent = root;
+            for (let i = 0; i < 5; i++) {
+                const a = (i / 5) * Math.PI * 2;
+                const spike = B.MeshBuilder.CreateCylinder('lasca-spike', { diameterTop: 0, diameterBottom: 0.06, height: 0.09, tessellation: 8 }, this.scene);
+                spike.position.set(Math.cos(a) * 0.15, y + 0.08, Math.sin(a) * 0.15);
+                spike.material = gold; spike.parent = root;
+            }
+        }
+        return root;
+    }
+
     pulucStack(owner, variant) {
         const n = parseInt(variant, 10) || 0;
         const own = Math.floor(n / 8), prisoners = n % 8;

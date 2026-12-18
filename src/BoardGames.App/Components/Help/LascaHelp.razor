@@ -1,0 +1,42 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>Lasca</h4>
+    <p>A draughts game invented by the chess champion Emanuel Lasker in 1911. Pieces that are jumped aren't taken off the board: they're stacked under the piece that jumped them, as prisoners, and can be set free again.</p>
+
+    <h5>Setup</h5>
+    <ul>
+        <li>A 7×7 board, played on the 25 light squares only.</li>
+        <li>Each player has 11 soldiers on the light squares of their first three rows. White is at the bottom and moves first.</li>
+    </ul>
+
+    <h5>Moving</h5>
+    <ul>
+        <li>A <strong>soldier</strong> steps one square diagonally forwards. An <strong>officer</strong> steps one square diagonally forwards or backwards.</li>
+        <li>A soldier that ends its move on the far row is promoted to officer. An officer has a gold crown.</li>
+    </ul>
+
+    <h5>Capturing and columns</h5>
+    <ul>
+        <li>Jump an enemy piece next to you, diagonally, into the empty square beyond. Soldiers only jump forwards; officers jump either way.</li>
+        <li>The piece you jump isn't removed. It goes under the bottom of your piece as a <strong>prisoner</strong>, making a <strong>column</strong>.</li>
+        <li>A column belongs to whoever's piece is on top, its <strong>commander</strong>, and moves and jumps as that piece would. The whole column moves together.</li>
+        <li>Jumping a column takes only its commander. If the pieces left on top are now the other colour, those prisoners are free, and the column changes sides.</li>
+        <li><strong>Capturing is compulsory</strong>, and you must keep jumping with the same column while you can. If there's more than one capture, you choose which.</li>
+        <li>You can't jump the same column twice in one move.</li>
+        <li>Promotion happens only when the move ends, so a soldier that reaches the far row mid-capture stops there.</li>
+        <li>A captured officer keeps its rank, and is an officer again if it's freed.</li>
+    </ul>
+
+    <h5>End of the game</h5>
+    <ul>
+        <li>You lose when you can't move on your turn: either your opponent commands every piece, or all of yours are blocked.</li>
+        <li>So that games end, this app calls a draw after 50 moves in a row without a capture.</li>
+    </ul>
+
+    <h5>Tips</h5>
+    <ul>
+        <li>Because capturing is compulsory, you can offer a piece to pull an enemy column where you can jump it next turn and free your men.</li>
+        <li>A tall column with many prisoners is powerful, but every jump on it costs only its top piece. Guard it with your own pieces underneath the commander.</li>
+        <li>Every piece in a column shows in its stack, bottom to top, and officers wear a gold band, so you can see which prisoners are worth freeing.</li>
+    </ul>
+</section>

@@ -107,6 +107,8 @@ public static class WorldTour
                 "Born in India as chaturanga, it came to Europe through Persia and the Arab world. The queen and bishop got their long moves in the late 1400s."),
             new(GameType.Draughts, "Medieval Europe", "From about the 1100s",
                 "Alquerque's capturing jumps, played on a chessboard. Each country kept its own rules, which is why there are so many."),
+            new(GameType.Lasca, "Germany", "1911",
+                "Invented by Emanuel Lasker, world chess champion for 27 years. Pieces that are jumped stay on the board, stacked as prisoners under the column that took them."),
             new(GameType.Goose, "Italy", "1500s",
                 "Francesco de' Medici is said to have sent one to Philip II of Spain, and it spread across Europe from there."),
             new(GameType.Dominoes, "Italy and France", "1700s",
