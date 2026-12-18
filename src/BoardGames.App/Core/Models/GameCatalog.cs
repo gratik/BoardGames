@@ -214,6 +214,9 @@ public static class GameCatalog
         new(GameType.Lasca, "Lasca", typeof(LascaRules), LascaRules.Size,
             FirstSide: "White (moves first)", SecondSide: "Black", ShowsCaptures: false,
             Icon: "🗼", Tagline: "Emanuel Lasker's 1911 draughts game: captured men aren't removed but stack up as prisoners under the column that jumped them"),
+        new(GameType.Camelot, "Camelot", typeof(CamelotRules), CamelotRules.Size,
+            FirstSide: "White (moves first)", SecondSide: "Black", ShowsCaptures: true,
+            Icon: "🏰", Tagline: "George Parker's knights and men on 160 squares: canter over your own, jump the enemy, and get two pieces into their castle"),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);

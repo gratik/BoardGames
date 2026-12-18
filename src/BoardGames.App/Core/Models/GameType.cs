@@ -53,5 +53,6 @@ public enum GameType
     Kolowis,
     Puluc,
     LandlordsGame,
-    Lasca
+    Lasca,
+    Camelot
 }

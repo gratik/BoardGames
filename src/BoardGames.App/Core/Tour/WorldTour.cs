@@ -88,6 +88,8 @@ public static class WorldTour
                 "A Māori game from the East Coast of the North Island, one of very few board games from Polynesia."),
             new(GameType.Kolowis, "Zuni Pueblo, New Mexico", "Recorded about 1900",
                 "'Fighting serpents' in Zuni. Stewart Culin recorded it in 1907 without every rule, so the rules here are a reconstruction."),
+            new(GameType.Camelot, "Salem, Massachusetts", "1887, and 1930",
+                "George S. Parker's own favourite. Published as Chivalry, it caught on only when Parker Brothers brought it back smaller, as Camelot."),
             new(GameType.LandlordsGame, "Maryland, United States", "1904",
                 "Lizzie Magie patented it to show how rent made landlords rich. Players copied it by hand for decades, and Monopoly was sold from one of those copies in 1935."),
             new(GameType.Puluc, "Guatemala and Belize (the Maya)", "Recorded in the 1900s",

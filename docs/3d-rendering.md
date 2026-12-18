@@ -206,6 +206,10 @@ The board (`buildHasamiShogi`) is Shogi's kaya board, 9×9 with no hand stands. 
 ## The Landlord's Game
 
 `buildLandlord` paints the 1904 board on one canvas: the ring of 40 spaces in the patent's colours (lots green, necessities blue, luxuries purple, franchises yellow), the title, and the patent's boxes in the middle. `landlordSpace` draws a space from its holder and the players on it: a little house in the holder's colour at the back, tokens in front. `landlordPurse` stacks banknotes by cash and leans a card in front reading the cash, the round and any notes, luxury tickets or jail; `landlordTreasury` heaps coins as the public treasury fills. `syncLandlord` walks a rolled token round the ring space by space, and flies it to jail or the poorhouse.
+## Camelot
+
+`buildCamelot` paints the 160 squares on one canvas, in the stepped outline (`CAMELOT.span` gives each rank's files, as `CamelotRules`), with the castles in red and a gilt edge. Knights are the chess knight turned side-on (the long board is seen from behind, where a forward-facing head is only an edge); men are squat turned pieces. Both are ivory or ebony with a band in the player's colour. Captured pieces go to the trays. The backdrop (`paintGreatHall`) is a torchlit hall with banners and a round table.
+
 ## Lasca
 
 The board is a `buildFlat` checker style (`CHECKER_STYLES.Lasca`): 7×7 with the light squares, the corners among them, played on, labelled a–g and 1–7 on the frame. `lascaColumn` draws a column from its count (`LascaColumn.Encode`: own and prisoner counts, then the officer flags of each), bottom to top: the prisoners, then the commander's men. White's men are ivory and Black's ebony whatever the player colours, as Mak-yek's stones; every officer has a gold band, and an officer in command a crown. The backdrop (`paintKaffeehaus`) is a Berlin chess café of about 1911.

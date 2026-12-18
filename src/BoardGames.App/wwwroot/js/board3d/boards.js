@@ -52,6 +52,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'MuTorere': return buildMuTorere(B, scene, mats, state);
         case 'HasamiShogi': return buildHasamiShogi(B, scene, mats, state);
         case 'MakYek': return buildMakYek(B, scene, mats, state);
+        case 'Camelot': return buildCamelot(B, scene, mats, state);
         case 'Kolowis': return buildKolowis(B, scene, mats, state);
         case 'Yote': return buildYote(B, scene, mats, state);
         case 'Dominoes': return buildDominoes(B, scene, mats, state);
@@ -3169,6 +3170,61 @@ function buildMakYek(B, scene, mats, state) {
         cells.set(p, { pos, pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012 };
+}
+
+// ── Camelot: 160 squares in a stepped outline, a castle at each end ─
+
+/** As CamelotRules: a 16×16 grid, row 0 = rank 16, files A–L in columns 0–11. */
+export const CAMELOT = {
+    size: 16,
+    /** The files a rank's squares span. */
+    span(rank) { const e = Math.min(rank, 17 - rank); return e === 1 ? [5, 6] : e === 2 ? [2, 9] : e === 3 ? [1, 10] : [0, 11]; },
+    isSquare(row, col) { const [lo, hi] = this.span(16 - row); return col >= lo && col <= hi; },
+};
+
+function buildCamelot(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const rows = 16, cols = 12, res = 80, pad = 0.45;
+    const W = cols + pad * 2, D = rows + pad * 2;
+    const slab = B.MeshBuilder.CreateBox('camelot-slab', { width: W, height: 0.34, depth: D }, scene);
+    slab.position.y = -0.17;
+    slab.material = mats.wood('camelot-oak', '#5a3a1e', '#2e1a0a', 1013, 0.4);
+    slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+    const top = B.MeshBuilder.CreateGround('camelot-top', { width: W, height: D }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('camelot-top', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+        drawWoodGrain(ctx, Math.max(w, h), '#5e3c1e', '#341e0c', 1015, 160);
+        const o = pad * res;
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+            if (!CAMELOT.isSquare(r, c)) continue;
+            const x = o + c * res, y = o + r * res, castle = r === 0 || r === rows - 1;
+            ctx.fillStyle = castle ? '#8a2a22' : (r + c) % 2 ? '#2f5a3a' : '#e6d6a8';
+            ctx.fillRect(x + 1, y + 1, res - 2, res - 2);
+            if (castle) { // crenellations along the castle's outer edge
+                ctx.fillStyle = '#d8b25a';
+                const edge = r === 0 ? y + 4 : y + res - 14;
+                for (let k = 0; k < 4; k++) ctx.fillRect(x + 6 + k * 18, edge, 10, 10);
+            }
+        }
+        ctx.strokeStyle = 'rgba(216, 178, 90, 0.9)'; ctx.lineWidth = 4;
+        for (let r = 0; r < rows; r++) { // gilt outline round the stepped edge
+            const [lo, hi] = CAMELOT.span(16 - r);
+            ctx.strokeRect(o + lo * res, o + r * res, (hi - lo + 1) * res, res);
+        }
+    }, { gloss: 0.3 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        if (!CAMELOT.isSquare(r, c)) continue;
+        const cell = r * CAMELOT.size + c;
+        const pos = new B.Vector3(c - (cols - 1) / 2, 0, (rows - 1) / 2 - r);
+        const pick = B.MeshBuilder.CreateBox(`pick-${cell}`, { width: 0.98, height: 0.1, depth: 0.98 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.012 };
 }
 
 // ── Kolowis Awithlaknannai: a strip of triangles painted on a sandstone slab ─

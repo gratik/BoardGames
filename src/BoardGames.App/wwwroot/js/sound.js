@@ -143,6 +143,10 @@ window.tttSound = (function () {
             land: clack(2300), capture: () => { clack(2300)(); clack(2000, 0.35)(); tone(150, 0.1, { gain: 0.08, delay: 0.1 }); },
             promote: () => { clack(2600, 0.3)(); tone(hz(84), 0.35, { gain: 0.08, delay: 0.08 }); tone(hz(88), 0.4, { gain: 0.06, delay: 0.14 }); },
         },
+        Camelot: {
+            voice: 'harpsichord', tune: 'fanfare', root: 60, beat: 0.13,
+            land: thunk(650, 160), capture: knock(850, 130),
+        },
         Lasca: {
             // As Draughts, with a second, deeper clack as the prisoner goes under the column.
             voice: 'marimba', tune: 'major', root: 65, beat: 0.12,

@@ -124,6 +124,14 @@ public static class TutorialCatalog
             Play("Your turn again."),
             Say("Take all sixteen of the computer's pieces to win. " + Finish),
         ]),
+        new(GameType.Camelot,
+        [
+            Say("You play White, at the bottom. Get two of your pieces into the computer's castle, the two squares at the far end, to win."),
+            Play("Move a piece one square in any direction, or canter: leap over one of your own pieces to the square beyond, as many times as you like."),
+            Say("Leap over an enemy piece to take it. If you can capture, you must, and a jumping piece keeps jumping while it can. A knight may canter and then jump in one move."),
+            Play("Your turn again."),
+            Say("You can't move into your own castle, and a piece in the enemy castle can't come out. " + Finish),
+        ]),
         new(GameType.Lasca,
         [
             Say("You play White, at the bottom, on the light squares. Your soldiers step one square diagonally forwards."),

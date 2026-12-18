@@ -74,6 +74,7 @@ export class PieceFactory {
             case 'Breakthrough': return piece === 'Pawn' ? this.chessPawnColoured(owner) : null;
             case 'Draughts': return this.checker(owner, piece === 'King');
             case 'Lasca': return this.lascaColumn(owner, variant);
+            case 'Camelot': return this.camelotPiece(piece, owner);
             case 'TicTacToe': return piece === 'Mark' ? this.tttMark(owner) : null;
             case 'Othello': return this.othelloDisc(owner);
             case 'Gomoku': case 'Go': return this.traditionalStones ? this.goStone(owner) : this.stone(owner);
@@ -1138,6 +1139,24 @@ export class PieceFactory {
      * A Puluc stack (variant: 8 × its own warriors + prisoners). Its own warriors stand on top, in the
      * side's colour; prisoners lie beneath in the other's. At an end, the waiting warriors stand in a ring.
      */
+    /** Camelot: a knight is the chess knight, a man a squat turned piece; ivory for White, ebony for Black. */
+    camelotPiece(piece, owner) {
+        if (piece === 'Knight') {
+            // Turned side-on: the board is long and seen from behind, where a forward-facing head is just an edge.
+            const knight = this.chess('Knight', owner);
+            knight.scaling.setAll(0.9);
+            knight.rotation.y = owner === 1 ? -Math.PI / 2 : Math.PI / 2;
+            return knight;
+        }
+        const white = owner === 1;
+        const body = this.mats.wood(white ? 'ivory' : 'ebony', white ? IVORY : EBONY, white ? '#cdbb98' : '#140f0d', white ? 11 : 23, 0.55);
+        const root = this.root(`camelot-man-${owner}`);
+        this.lathe('camelot-man', [[0, 0], [0.34, 0], [0.36, 0.03], [0.34, 0.08], [0.27, 0.12], [0.24, 0.2], [0.26, 0.26], [0.22, 0.31], [0.12, 0.35], [0, 0.36]], body, root, 40);
+        const band = this.B.MeshBuilder.CreateTorus('band', { diameter: 0.68, thickness: 0.03, tessellation: 40 }, this.scene);
+        band.position.y = 0.05; band.material = this.mats.plastic(this.ownerHex(owner), { gloss: 0.7 }); band.parent = root;
+        return root;
+    }
+
     /**
      * A Lasca column, bottom to top: the prisoners, then the commander's own men (variant: the column
      * as LascaColumn.Encode). Ivory for White, ebony for Black; every officer wears a gold band, and

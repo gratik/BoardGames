@@ -135,6 +135,51 @@ function paintParlour(ctx) {
     }
 }
 
+/** Camelot: a torchlit great hall with heraldic banners, a round table and a tapestry of knights. */
+function paintGreatHall(ctx) {
+    const r = rng(1021);
+    // Stone walls, block by block.
+    vgrad(ctx, 0, HORIZON, [[0, '#2a221c'], [1, '#4a3c30']]);
+    for (let y = 0; y < HORIZON; y += 40) for (let x = (y / 40) % 2 ? -30 : 0; x < PANO_W; x += 60) {
+        ctx.fillStyle = `rgba(${90 + r() * 30}, ${76 + r() * 24}, ${60 + r() * 20}, 0.55)`;
+        ctx.fillRect(x + 2, y + 2, 56, 36);
+    }
+    // Banners in heraldic colours between arched windows.
+    const colours = [['#8a1c1c', '#e8c040'], ['#1c3a7a', '#f0f0e8'], ['#1c5a2a', '#e8c040'], ['#5a1c6a', '#f0f0e8']];
+    for (let bay = 0; bay < 8; bay++) {
+        const cx = bay * 256 + 128;
+        if (bay % 2) {
+            const [field, charge] = colours[(bay >> 1) % colours.length];
+            ctx.fillStyle = '#3a2a1a'; ctx.fillRect(cx - 70, 70, 140, 8);
+            ctx.fillStyle = field;
+            ctx.beginPath(); ctx.moveTo(cx - 60, 78); ctx.lineTo(cx + 60, 78); ctx.lineTo(cx + 60, 340); ctx.lineTo(cx, 300); ctx.lineTo(cx - 60, 340); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = charge; // a simple cross or crown
+            if (bay % 4 === 1) { ctx.fillRect(cx - 8, 110, 16, 150); ctx.fillRect(cx - 45, 160, 90, 16); }
+            else { ctx.beginPath(); ctx.moveTo(cx - 36, 210); ctx.lineTo(cx - 36, 160); ctx.lineTo(cx - 18, 185); ctx.lineTo(cx, 150); ctx.lineTo(cx + 18, 185); ctx.lineTo(cx + 36, 160); ctx.lineTo(cx + 36, 210); ctx.closePath(); ctx.fill(); }
+        } else {
+            ctx.fillStyle = '#141018';
+            ctx.beginPath(); ctx.moveTo(cx - 40, 330); ctx.lineTo(cx - 40, 160); ctx.arc(cx, 160, 40, Math.PI, 0); ctx.lineTo(cx + 40, 330); ctx.closePath(); ctx.fill();
+            vgrad(ctx, 130, 330, [[0, 'rgba(60, 80, 140, 0.8)'], [1, 'rgba(30, 30, 60, 0.8)']], cx - 34, 68);
+            ctx.fillStyle = '#e8eef8'; blob(ctx, cx + 12, 170, 6, 6, '#f4f2e0'); // the moon
+            // Torches either side.
+            for (const tx of [cx - 90, cx + 90]) {
+                ctx.fillStyle = '#2a1a0c'; ctx.fillRect(tx - 4, 260, 8, 50);
+                glowDot(ctx, tx, 250, 70, 'rgba(255, 160, 60, 0.55)');
+                blob(ctx, tx, 248, 8, 16, '#ffcf6a');
+            }
+        }
+    }
+    // The round table, seen edge-on, with tall chairs.
+    ctx.fillStyle = '#3a2412'; ctx.beginPath(); ctx.ellipse(1024, HORIZON - 40, 300, 34, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#5a3a1c'; ctx.beginPath(); ctx.ellipse(1024, HORIZON - 46, 296, 28, 0, 0, Math.PI * 2); ctx.fill();
+    for (let k = 0; k < 9; k++) {
+        const x = 760 + k * 66;
+        ctx.fillStyle = '#2a1a0c'; ctx.fillRect(x - 12, HORIZON - 150, 24, 110);
+        ctx.beginPath(); ctx.arc(x, HORIZON - 150, 12, Math.PI, 0); ctx.fill();
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#4a3c30'], [1, '#1a140e']]);
+}
+
 /** Lasca: a Berlin chess café of about 1911. Green walls with gilt whiplash lines, globe lamps, gilt mirrors, tall windows onto a gaslit street, marble tables set with boards. */
 function paintKaffeehaus(ctx) {
     const r = rng(257);
@@ -1987,6 +2032,7 @@ const FLOORS = {
 const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
+    Camelot: { pano: paintGreatHall, floor: 'flagstone', nearTiles: 1.5, horizon: 0.42, panoX: 300, fog: '#2a1c14', sun: '#ffd49a', hemi: '#f0dcc0', ground: '#3a2c20', extras: 'fire' },
     Lasca: { pano: paintKaffeehaus, floor: 'darkWood', nearTiles: 1.3, horizon: 0.42, panoX: 200, fog: '#1e2a20', sun: '#ffe2b0', hemi: '#f4e6c8', ground: '#2a1a10' },
     Draughts: { pano: paintParlour, floor: 'parlourCloth', nearTiles: 1.2, horizon: 0.42, panoX: 0, fog: '#3a1f18', sun: '#ffd9a8', hemi: '#ffe3c4', ground: '#3a2016', extras: 'fire' },
     Breakthrough: { pano: paintCastle, floor: 'flagstone', nearTiles: 1.6, horizon: 0.4, panoX: 0, fog: '#9fa4a8', sun: '#eef1f4', hemi: '#d8dde2', ground: '#4a463f' },

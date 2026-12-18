@@ -44,8 +44,8 @@ public static class CellDescription
         (GameType.LinesOfAction, Player.O) => "White",
         (GameType.Surakarta or GameType.Amazons or GameType.MuTorere or GameType.MakYek, Player.X) => "White",
         (GameType.Surakarta or GameType.Amazons or GameType.MuTorere or GameType.MakYek, Player.O) => "Black",
-        (GameType.Lasca, Player.X) => "White",
-        (GameType.Lasca, Player.O) => "Black",
+        (GameType.Lasca or GameType.Camelot, Player.X) => "White",
+        (GameType.Lasca or GameType.Camelot, Player.O) => "Black",
         (GameType.Fanorona, Player.X) => "White",
         (GameType.Fanorona, Player.O) => "Black",
         (GameType.Yote, Player.X) => "Pebbles",
@@ -312,6 +312,8 @@ public static class CellDescription
                 return PulucCell(index, owner, count);
             case GameType.Lasca when size == LascaRules.Size:
                 return LascaCell(index, owner, count);
+            case GameType.Camelot when size == CamelotRules.Size:
+                return CamelotCell(index, owner, piece);
             case GameType.Patolli when size == PatolliRules.Size:
                 return PatolliCell(index, owner, count);
             case GameType.Senet when size == SenetRules.BoardDimension:
@@ -556,6 +558,17 @@ public static class CellDescription
             _ => "",
         };
         return $"Square {square}{house}, {(owner == Player.None ? "empty" : who)}";
+    }
+
+    /// <summary>Camelot's squares by the Federation's names ("C6, White knight"), with the castles named.</summary>
+    private static string CamelotCell(int index, Player owner, PieceType piece)
+    {
+        if (!CamelotRules.IsSquare(index)) return "Not a square";
+        string name = CamelotRules.SquareName(index);
+        if (CamelotRules.InCastleOf(index, Player.X)) name += ", White's castle";
+        else if (CamelotRules.InCastleOf(index, Player.O)) name += ", Black's castle";
+        if (owner == Player.None) return $"{name}, empty";
+        return $"{name}, {SideWord(GameType.Camelot, owner)} {(piece == PieceType.Knight ? "knight" : "man")}";
     }
 
     /// <summary>
