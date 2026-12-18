@@ -51,6 +51,8 @@ public static class Commentator
             return Pick($"{m} takes {Pieces(f.Taken)} with {n}! A big swing.", $"{n}: {Pieces(f.Taken)} gone in one move. Ouch for {o}.");
         if (f.Taken == 1)
             return Pick($"{m} takes a piece with {n}.", $"{n}, and {o} loses a piece.", $"{m} captures with {n}.");
+        if (Deeds.Any(d => n.StartsWith(d, StringComparison.Ordinal)))
+            return $"{m} {char.ToLowerInvariant(n[0]) + n[1..]}."; // a decision written as a deed: "Bought Lot 6 for $60"
         if (n.StartsWith("Threw ", StringComparison.Ordinal) || n.StartsWith("Rolled ", StringComparison.Ordinal))
         {
             // A throw of the dice, beans or kernels, which the move list writes "Threw 3" or "Rolled 3-1".
@@ -63,6 +65,9 @@ public static class Commentator
             return Pick($"{m} opens with {n}.", $"And we're off: {m} plays {n}.", $"{m} starts with {n}.");
         return Pick($"{m} plays {n}.", $"{m}: {n}.", $"{n} from {m}.", $"{m} goes {n}. Your move, {o}.");
     }
+
+    /// <summary>Moves the move list writes as a deed done (The Landlord's Game), worded "X bought…", not "X plays Bought…".</summary>
+    private static readonly string[] Deeds = ["Bought ", "Rented ", "Paid ", "Repaid ", "Passed up "];
 
     private static string Pieces(int n) => n == 1 ? "a piece" : $"{n} pieces";
 }

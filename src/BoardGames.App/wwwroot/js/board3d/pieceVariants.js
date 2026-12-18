@@ -1,4 +1,4 @@
-import { backgammonCell, mancalaLayout, DOMINOES } from './boards.js';
+import { backgammonCell, mancalaLayout, DOMINOES, LANDLORD } from './boards.js';
 
 /** Per-cell shape variant a piece needs beyond its type (ship hull ends, seed counts, line direction). */
 export function variantFor(state, i, piece) {
@@ -25,6 +25,18 @@ export function variantFor(state, i, piece) {
         case 'Goose': {
             const n = state.counts[i] ?? 0;
             return i === 72 ? `${Math.floor(n / 10)},${n % 10}` : `${n}`; // the two dice, or the players' bitmask
+        }
+        case 'LandlordsGame': {
+            const n = state.counts[i] ?? 0;
+            if (i === LANDLORD.dice) return `${Math.floor(n / 10)},${n % 10}`;
+            if (i === LANDLORD.treasury) return `treasury|${n}`;
+            const seat = LANDLORD.purses.indexOf(i);
+            if (seat >= 0) {
+                // The purse card also shows the seat's rounds, notes, luxury tickets and jail (cells as LandlordsGameRules).
+                const c = k => state.counts[k] ?? 0;
+                return `purse|${n}|${c(12 + seat)}|${c(108) || 5}|${c(16 + seat)}|${c(100 + seat)}|${c(104 + seat) ? 1 : 0}`;
+            }
+            return `${n}`; // a track space: the players on it as a bitmask
         }
         case 'Puluc': return `${state.counts[i] ?? 0}`; // a stack (8 × own + prisoners), or the kernels' marks as a mask + 1
         case 'Patolli': return `${state.counts[i] ?? 0}`; // stones in a pile, or the beans' marks as a mask + 1

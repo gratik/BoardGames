@@ -304,6 +304,14 @@ window.tttSound = (function () {
             land: clack(2000), capture: () => { clack(1800, 0.5)(); noise(0.1, { freq: 600, q: 1, gain: 0.2, delay: 0.05 }); },
             dice: () => { rattle(6, 2500)(); noise(0.05, { freq: 1500, q: 2, gain: 0.35, delay: 0.32 }); noise(0.05, { freq: 1700, q: 2, gain: 0.3, delay: 0.38 }); },
         },
+        LandlordsGame: {
+            voice: 'piano', tune: 'major', root: 60, beat: 0.12,
+            // A pewter token set down on the board.
+            land: () => { noise(0.035, { freq: 2600, q: 5, gain: 0.34 }); tone(620, 0.05, { type: 'triangle', gain: 0.07 }); },
+            // Off to jail: a falling slide.
+            capture: () => { tone(700, 0.6, { type: 'sine', gain: 0.1, toFreq: 180 }); },
+            dice: () => { rattle(5, 2300)(); noise(0.05, { freq: 1500, q: 2, gain: 0.3, delay: 0.3 }); },
+        },
         Goose: {
             voice: 'whistle', tune: 'major', root: 67, beat: 0.11,
             land: () => { noise(0.04, { freq: 2000, q: 4, gain: 0.38 }); tone(480, 0.05, { type: 'triangle', gain: 0.08 }); },

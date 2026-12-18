@@ -203,6 +203,9 @@ The board (`buildMuTorere`) is a tōtara disc carved with the eight-point star, 
 
 The board (`buildHasamiShogi`) is Shogi's kaya board, 9×9 with no hand stands. Pieces are Shogi's pentagonal pieces: Black's read 歩, White's と. Captured pieces fly to the capture trays.
 
+## The Landlord's Game
+
+`buildLandlord` paints the 1904 board on one canvas: the ring of 40 spaces in the patent's colours (lots green, necessities blue, luxuries purple, franchises yellow), the title, and the patent's boxes in the middle. `landlordSpace` draws a space from its holder and the players on it: a little house in the holder's colour at the back, tokens in front. `landlordPurse` stacks banknotes by cash and leans a card in front reading the cash, the round and any notes, luxury tickets or jail; `landlordTreasury` heaps coins as the public treasury fills. `syncLandlord` walks a rolled token round the ring space by space, and flies it to jail or the poorhouse.
 ## Puluc
 
 `buildPuluc` lays ten sticks across swept earth to make the nine spaces, with a ring scratched at each end for the waiting warriors and the kernels thrown in front. `pulucStack` draws a stack from its count (8 × own + prisoners): prisoners lie at the bottom in the other side's colour, own warriors on top, the top one with a face. `cornKernels` shows a burnt spot on each marked kernel.

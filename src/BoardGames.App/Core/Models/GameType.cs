@@ -51,5 +51,6 @@ public enum GameType
     ToguzKorgool,
     MakYek,
     Kolowis,
-    Puluc
+    Puluc,
+    LandlordsGame
 }

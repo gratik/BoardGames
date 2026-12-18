@@ -106,6 +106,8 @@ export class PieceFactory {
             case 'Bao': return this.seeds(variant);
             case 'Patolli': return piece === 'Hit' ? this.patolliBeans(variant) : piece === 'Pawn' ? this.patolliStones(owner, variant) : null;
             case 'Puluc': return piece === 'Hit' ? this.cornKernels(variant) : piece === 'Pawn' ? this.pulucStack(owner, variant) : null;
+            case 'LandlordsGame': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.landlordSpace(owner, variant)
+                : variant.startsWith('purse|') ? this.landlordPurse(owner, variant) : variant.startsWith('treasury|') ? this.landlordTreasury(variant) : null;
             case 'ChineseCheckers': return this.marble(owner);
             case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
             case 'SnakesAndLadders': return this.raceTokens(variant);
@@ -773,6 +775,107 @@ export class PieceFactory {
         return root;
     }
 
+    // The Landlord's Game -------------------------------------------------------
+
+    /**
+     * A track space (variant: bitmask of the players on it). A held lot or franchise carries a little
+     * house in its holder's colour at the back of the space; the players' tokens stand in front.
+     */
+    landlordSpace(owner, variant) {
+        const B = this.B;
+        const mask = parseInt(variant, 10) || 0;
+        if (!owner && !mask) return null;
+        const root = this.root(`landlord-space-${owner}-${mask}`);
+        if (owner) {
+            const house = this.root('deed');
+            const paint = this.mats.plastic(this.ownerHex(owner), { gloss: 0.55 });
+            const body = B.MeshBuilder.CreateBox('deed-body', { width: 0.26, height: 0.16, depth: 0.2 }, this.scene);
+            body.position.y = 0.08; body.material = paint; body.parent = house;
+            const roof = B.MeshBuilder.CreateCylinder('deed-roof', { diameter: 0.25, height: 0.3, tessellation: 3 }, this.scene);
+            roof.rotation.z = Math.PI / 2; roof.rotation.y = Math.PI / 2;
+            roof.scaling.set(1, 1, 0.9);
+            roof.position.y = 0.2; roof.material = this.mats.plastic(mixHex(this.ownerHex(owner), '#000000', 0.35), { gloss: 0.4 });
+            roof.parent = house;
+            house.position.set(0, 0, 0.3);
+            house.parent = root;
+        }
+        const tokens = this.raceTokens(String(mask));
+        if (tokens) {
+            tokens.parent = root;
+            if (owner) { tokens.position.z = -0.1; tokens.scaling.setAll(0.85); }
+        }
+        return root;
+    }
+
+    /**
+     * A player's purse (variant: purse|cash|rounds|rounds to play|notes|tickets|in jail): a stack of
+     * banknotes in their colour, higher the richer they are, and a card reading the sums.
+     */
+    landlordPurse(owner, variant) {
+        const B = this.B;
+        const [, cashText, rounds, toPlay, notes, tickets, jail] = variant.split('|');
+        const cash = parseInt(cashText, 10) || 0;
+        const hex = this.ownerHex(owner);
+        const root = this.root(`landlord-purse-${owner}-${variant}`);
+        const bills = Math.min(12, Math.ceil(cash / 100));
+        const paper = this.mats.plastic(mixHex(hex, '#f4f0e0', 0.55), { gloss: 0.15 });
+        const band = this.mats.plastic(hex, { gloss: 0.4 });
+        for (let k = 0; k < bills; k++) {
+            const bill = B.MeshBuilder.CreateBox('bill', { width: 0.6, height: 0.025, depth: 0.3 }, this.scene);
+            bill.position.set(Math.sin(k * 2.1) * 0.02, 0.013 + k * 0.026, 0.38 + Math.cos(k * 1.7) * 0.02);
+            bill.rotation.y = Math.sin(k * 1.3) * 0.12;
+            bill.material = paper; bill.parent = root;
+        }
+        if (bills) {
+            const strap = B.MeshBuilder.CreateBox('strap', { width: 0.12, height: bills * 0.026 + 0.004, depth: 0.31 }, this.scene);
+            strap.position.set(0, bills * 0.013, 0.38);
+            strap.material = band; strap.parent = root;
+        }
+        const lines = [`$${cash}`, `Round ${Math.min(+rounds + 1, +toPlay)} of ${toPlay}`];
+        const extras = [];
+        if (+notes) extras.push(`${notes} ${+notes === 1 ? 'note' : 'notes'}`);
+        if (+tickets) extras.push(`${tickets} lux.`);
+        if (jail === '1') extras.push('in jail');
+        if (+rounds >= +toPlay) lines[1] = 'Finished';
+        if (extras.length) lines.push(extras.join(' · '));
+        const card = this.mats.canvas(`landlord-card-${hex}-${lines.join('/')}`, 256, 160, (ctx, w, h) => {
+            ctx.fillStyle = '#fbf6e8'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = hex; ctx.fillRect(0, 0, w, 16);
+            ctx.strokeStyle = 'rgba(60, 40, 20, 0.6)'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, w - 4, h - 4);
+            ctx.fillStyle = '#2b2116'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '900 54px Georgia, serif'; ctx.fillText(lines[0], w / 2, 62);
+            ctx.font = '600 24px Georgia, serif'; ctx.fillText(lines[1], w / 2, 108);
+            if (lines[2]) { ctx.font = '600 21px Georgia, serif'; ctx.fillText(lines[2], w / 2, 138); }
+        }, { gloss: 0.1, emissive: 0.15 });
+        // The card leans back on a little wedge in front of the notes, tilted up towards the camera.
+        const tilt = Math.PI / 2 - 0.45;
+        const face = B.MeshBuilder.CreatePlane('purse-card', { width: 0.96, height: 0.6 }, this.scene);
+        face.position.set(0, 0.14, -0.12);
+        face.rotation.x = tilt;
+        face.material = card; face.parent = root;
+        const wedge = B.MeshBuilder.CreateBox('purse-wedge', { width: 0.96, height: 0.6, depth: 0.02 }, this.scene);
+        wedge.position.set(0, 0.12, -0.105); wedge.rotation.x = tilt;
+        wedge.material = this.mats.plastic('#6b4a2e', { gloss: 0.2 }); wedge.parent = root;
+        return root;
+    }
+
+    /** The public treasury (variant: treasury|dollars taken): a heap of coins that grows as it fills. */
+    landlordTreasury(variant) {
+        const B = this.B;
+        const taken = parseInt(variant.split('|')[1], 10) || 0;
+        if (taken <= 0) return null;
+        const root = this.root(`landlord-treasury-${Math.min(30, Math.ceil(taken / 25))}`);
+        const gold = this.mats.metal('#d8b24a');
+        const coins = Math.min(30, Math.ceil(taken / 25));
+        for (let k = 0; k < coins; k++) {
+            const coin = B.MeshBuilder.CreateCylinder('coin', { diameter: 0.18, height: 0.03, tessellation: 20 }, this.scene);
+            const ring = Math.floor(k / 8), a = k * 2.4;
+            coin.position.set(Math.cos(a) * 0.08 * (ring + 0.3), 0.015 + ring * 0.03 + (k % 8) * 0.004, Math.sin(a) * 0.08 * (ring + 0.3));
+            coin.rotation.x = Math.sin(k) * 0.15;
+            coin.material = gold; coin.parent = root;
+        }
+        return root;
+    }
     /** Every piece on a Pachisi square: two base-5 digits per player (going out, coming back). */
     pachisiPieces(variant) {
         const owners = [];

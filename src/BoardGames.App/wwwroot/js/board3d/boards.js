@@ -57,6 +57,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Bao': return buildBao(B, scene, mats, state);
         case 'Patolli': return buildPatolli(B, scene, mats, state);
         case 'Puluc': return buildPuluc(B, scene, mats, state);
+        case 'LandlordsGame': return buildLandlord(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -3377,4 +3378,124 @@ function buildDominoes(B, scene, mats, state) {
     for (let seat = 0; seat < players; seat++)
         for (let j = 0; j < DOMINOES.handSlots; j++) add(DOMINOES.handStart + seat * DOMINOES.handSlots + j, DOMINOES.handPos(seat, j, state), 0.74, 0.74);
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.42 }, markerLift: 0.2 };
+}
+
+// ── The Landlord's Game: Lizzie Magie's 1904 board, a ring of 40 spaces round a printed centre ─
+
+/**
+ * The same geometry as LandlordsGameRules: an 11×11 grid (cell = row × 11 + column) whose outer
+ * ring is the track, space 0 (Mother Earth) at the bottom-right and play going clockwise. Inside:
+ * the dice, the public treasury and each player's purse.
+ */
+export const LANDLORD = (() => {
+    const N = 11;
+    const cellOf = s => {
+        s = ((s % 40) + 40) % 40;
+        if (s <= 10) return 10 * N + (10 - s);
+        if (s <= 20) return (10 - (s - 10)) * N;
+        if (s <= 30) return s - 20;
+        return (s - 30) * N + 10;
+    };
+    const ring = Array.from({ length: 40 }, (_, s) => cellOf(s));
+    const spaceAt = i => ring.indexOf(i);
+    const special = {
+        0: ['corner', 'MOTHER EARTH', 'Wages $100'], 2: ['need', 'BREAD', 'Pay $5'], 4: ['trespass', 'NO TRESPASSING', 'Go to jail'],
+        5: ['rail', 'RAILROAD', 'Fare $5'], 8: ['luxury', 'LUXURY', '$50'], 10: ['corner', 'JAIL', ''], 12: ['need', 'SHELTER', 'Pay $5'],
+        15: ['rail', 'RAILROAD', 'Fare $5'], 17: ['franchise', 'LIGHT', 'Franchise $5'], 20: ['corner', 'PUBLIC PARK', 'Poorhouse'],
+        22: ['need', 'COAL', 'Pay $5'], 25: ['rail', 'RAILROAD', 'Fare $5'], 27: ['franchise', 'WATER', 'Franchise $5'],
+        30: ['corner', 'NO TRESPASSING', 'Go to jail'], 32: ['need', 'CLOTHING', 'Pay $5'], 35: ['rail', 'RAILROAD', 'Fare $5'],
+        37: ['legacy', 'LEGACY', 'Receive $100'], 39: ['luxury', 'LUXURY', '$50'],
+    };
+    const spaces = [];
+    for (let s = 0, lot = 0; s < 40; s++) {
+        if (special[s]) spaces.push({ kind: special[s][0], name: special[s][1], note: special[s][2] });
+        else { lot++; spaces.push({ kind: 'lot', lot, name: `LOT ${lot}`, note: `$${lot * 10}` }); }
+    }
+    const xz = i => ({ x: (i % N) - 5, z: 5 - Math.floor(i / N) });
+    /** Seats' purses: X bottom-left, O top-left, then top-right and bottom-right (as PurseCell). */
+    const purses = [7 * N + 3, 3 * N + 3, 3 * N + 7, 7 * N + 7];
+    return { N, cellOf, ring, spaceAt, spaces, xz, purses, dice: 5 * N + 5, turn: 5 * N + 4, treasury: 5 * N + 6, jail: 10, park: 20 };
+})();
+
+const LANDLORD_FILLS = { lot: '#a9cf8f', need: '#a8c4e6', luxury: '#c6a8dc', franchise: '#f1dc82', rail: '#d6d0c4', trespass: '#e9b0a0', legacy: '#f2cf86', corner: '#efe6cf' };
+
+function drawLandlordBoard(ctx, w) {
+    const c = w / LANDLORD.N;
+    ctx.fillStyle = '#f3ead2'; ctx.fillRect(0, 0, w, w);
+    LANDLORD.spaces.forEach((sp, s) => {
+        const cell = LANDLORD.cellOf(s), row = Math.floor(cell / LANDLORD.N), col = cell % LANDLORD.N, x = col * c, y = row * c;
+        ctx.fillStyle = LANDLORD_FILLS[sp.kind];
+        ctx.fillRect(x + 2, y + 2, c - 4, c - 4);
+        ctx.strokeStyle = 'rgba(60, 40, 20, 0.7)'; ctx.lineWidth = 3; ctx.strokeRect(x + 2, y + 2, c - 4, c - 4);
+        ctx.fillStyle = '#2b2116'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const words = sp.name.split(' ');
+        ctx.font = `800 ${Math.round(c * (sp.kind === 'corner' ? 0.15 : 0.16))}px Georgia, "Times New Roman", serif`;
+        words.forEach((word, k) => ctx.fillText(word, x + c / 2, y + c * (0.3 + (k - (words.length - 1) / 2) * 0.17)));
+        if (sp.kind === 'lot') {
+            // A deed's little house outline, then price and rent.
+            ctx.strokeStyle = 'rgba(40, 70, 30, 0.55)'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(x + c * 0.38, y + c * 0.56); ctx.lineTo(x + c * 0.5, y + c * 0.46); ctx.lineTo(x + c * 0.62, y + c * 0.56);
+            ctx.lineTo(x + c * 0.62, y + c * 0.66); ctx.lineTo(x + c * 0.38, y + c * 0.66); ctx.closePath(); ctx.stroke();
+            ctx.font = `700 ${Math.round(c * 0.14)}px Georgia, serif`;
+            ctx.fillText(`${sp.note} · rent $${sp.lot}`, x + c / 2, y + c * 0.82);
+        } else if (sp.note) {
+            ctx.font = `600 ${Math.round(c * 0.13)}px Georgia, serif`;
+            ctx.fillText(sp.note, x + c / 2, y + c * 0.8);
+        }
+        if (sp.kind === 'rail') {
+            ctx.fillStyle = '#4a4036';
+            for (let k = 0; k < 5; k++) ctx.fillRect(x + c * (0.22 + k * 0.13), y + c * 0.52, c * 0.05, c * 0.12);
+            ctx.fillRect(x + c * 0.18, y + c * 0.55, c * 0.64, c * 0.03);
+            ctx.fillRect(x + c * 0.18, y + c * 0.6, c * 0.64, c * 0.03);
+        }
+        if (s === LANDLORD.jail) {
+            ctx.strokeStyle = '#3a2d22'; ctx.lineWidth = 5;
+            for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.moveTo(x + c * (0.25 + k * 0.125), y + c * 0.45); ctx.lineTo(x + c * (0.25 + k * 0.125), y + c * 0.85); ctx.stroke(); }
+        }
+    });
+    // The centre: the title, and the four boxes of the patent (bank, wages, public treasury, railroad).
+    ctx.fillStyle = '#1f3a2a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `900 ${Math.round(c * 0.5)}px Georgia, serif`;
+    ctx.fillText("THE LANDLORD'S GAME", w / 2, c * 1.6);
+    ctx.font = `italic 600 ${Math.round(c * 0.2)}px Georgia, serif`;
+    ctx.fillText('after Lizzie J. Magie\u2019s patent of 1904', w / 2, c * 2.15);
+    const box = (cx, cy, bw, bh, label) => {
+        ctx.strokeStyle = 'rgba(31, 58, 42, 0.8)'; ctx.lineWidth = 5;
+        ctx.strokeRect((cx - bw / 2) * c, (cy - bh / 2) * c, bw * c, bh * c);
+        ctx.fillStyle = 'rgba(31, 58, 42, 0.85)';
+        ctx.font = `800 ${Math.round(c * 0.16)}px Georgia, serif`;
+        ctx.fillText(label, cx * c, (cy - bh / 2) * c + c * 0.16);
+    };
+    box(5.5, 5.5, 1.3, 1.3, 'DICE');
+    box(6.9, 5.5, 1.3, 1.3, 'PUBLIC TREASURY');
+    box(4.1, 5.5, 1.3, 1.3, 'BANK');
+    box(5.5, 8.2, 2.6, 1.1, 'WAGES');
+    box(5.5, 3.0, 2.6, 0.9, 'RAILROAD');
+    ctx.strokeStyle = 'rgba(31, 58, 42, 0.5)'; ctx.lineWidth = 4;
+    ctx.strokeRect(c * 1.08, c * 1.08, w - c * 2.16, w - c * 2.16);
+}
+
+function buildLandlord(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const N = LANDLORD.N, margin = 0.35;
+    const slab = B.MeshBuilder.CreateBox('landlord-slab', { width: N + margin * 2, height: 0.25, depth: N + margin * 2 }, scene);
+    slab.position.set(0, -TILE_H - 0.125, 0);
+    slab.material = mats.wood('landlord-frame', '#5a3a22', '#2e1d10', 1904, 0.35);
+    slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+    const surface = B.MeshBuilder.CreateGround('landlord-surface', { width: N, height: N }, scene);
+    surface.position.y = 0.0005;
+    surface.material = mats.canvas('landlord-board', 1760, 1760, (ctx, w) => drawLandlordBoard(ctx, w), { gloss: 0.15 });
+    surface.receiveShadows = true; surface.isPickable = false; surface.parent = root;
+
+    const place = cell => {
+        const { x, z } = LANDLORD.xz(cell);
+        const pick = B.MeshBuilder.CreateBox(`tile-${cell}`, { width: 1, height: TILE_H, depth: 1 }, scene);
+        pick.position.set(x, -TILE_H / 2, z);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos: new B.Vector3(x, 0, z), pick });
+    };
+    LANDLORD.ring.forEach(place);
+    [...LANDLORD.purses, LANDLORD.dice, LANDLORD.treasury].forEach(place);
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.7 }, markerLift: 0.012 };
 }

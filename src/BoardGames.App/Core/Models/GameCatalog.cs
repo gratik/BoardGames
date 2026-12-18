@@ -206,6 +206,11 @@ public static class GameCatalog
             FirstSide: "Shuffle and deal", SecondSide: "Second seat",
             Icon: "🁣", Tagline: "The draw game with a double-six set: match the ends, draw when you can't, and be first to empty your hand",
             PlayerCounts: DominoesRules.PlayerCounts),
+        new(GameType.LandlordsGame, "The Landlord's Game", typeof(LandlordsGameRules), LandlordsGameRules.Size,
+            FirstSide: "Roll first", SecondSide: "Roll second",
+            Icon: "🏠", Tagline: "Lizzie Magie's 1904 game that Monopoly was copied from: buy lots, pay rent, mind the poorhouse, for 2 to 4",
+            PlayerCounts: LandlordsGameRules.PlayerCounts,
+            Variants: LandlordsGameRules.Variants.Select(v => new GameVariant(v, LandlordsGameRules.Size)).ToList()),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
@@ -243,7 +248,7 @@ public static class GameCatalog
             GameType.Xiangqi or GameType.Janggi => (PalaceChess.Glyph(game, PieceType.King, side), true),
             GameType.Hex => ("⬢", true),
             GameType.DotsAndBoxes => ("▦", true),
-            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.Patolli or GameType.Puluc => ("●", true),
+            GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.Patolli or GameType.Puluc or GameType.LandlordsGame => ("●", true),
             _ => ("●", true), // Connect Four, Reversi, Nine Men's Morris, Chinese Checkers
         };
     }

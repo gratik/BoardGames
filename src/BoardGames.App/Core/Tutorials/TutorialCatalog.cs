@@ -188,6 +188,14 @@ public static class TutorialCatalog
             Play("Your turn again: roll, then move."),
             Say("When all your checkers are home, bear them off. The first to bear off all fifteen wins. " + Finish),
         ]),
+        new(GameType.LandlordsGame,
+        [
+            Say("You and the computer start on Mother Earth, the bottom-right corner, with $500 each. Play goes clockwise round the 40 spaces."),
+            Play("Roll the dice. Land on a free lot and you can buy it, or rent it for a tenth of its price."),
+            Say("Lots you own earn rent from everyone who lands on them. Necessities and railroads cost $5, a luxury is a ticket worth $10 more than it costs, and No Trespassing sends you to jail."),
+            Play("Keep rolling and deciding."),
+            Say("Each pass of Mother Earth pays $100 wages. After five rounds the richest wins, counting cash, lots and luxury tickets, less any notes owed to the bank. " + Finish),
+        ]),
         new(GameType.Puluc,
         [
             Say("You play Blue, from the left end of the row of nine; Red comes the other way. Each side has five warriors."),

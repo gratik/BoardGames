@@ -59,6 +59,10 @@ window.bgMusic = (function () {
         skiffle: { title: 'Six to Start', bpm: 144, steps: 16, key: 62, scale: MAJOR, prog: [I, vi, ii, V, I, IV, V, I],
             lead: 'piano', bass: 'upright', chords: 'strum', chordPat: '..x...x...x...x.', bassPat: 'x...x...x...x...',
             melody: 'x.x.x..xx.x.x...', density: 0.75, drums: { brush: 'x.x.x.x.x.x.x.x.', snare: '....x.......x...' } },
+        // A 1900s rag for The Landlord's Game: a syncopated piano right hand over an oom-pah left, through the secondary dominant.
+        ragtime: { title: 'Rent Day Rag', bpm: 104, steps: 16, key: 60, scale: MAJOR, prog: [I, I, [2, 6, 9, 12], [2, 6, 9, 12], [7, 11, 14, 17], [7, 11, 14, 17], I, V],
+            lead: 'piano', bass: 'piano', chords: 'stab', chordPat: '..x...x...x...x.', bassPat: 'x...x...x...x...',
+            melody: 'x.xx.x.xx.x.xx..', density: 0.8, drums: { brush: '..x...x...x...x.' } },
         boardwalk: { title: 'Pier Pressure', bpm: 152, steps: 16, key: 52, scale: MINPENTA, prog: [I, I, IV, I, V, IV, I, V],
             lead: 'funk', bass: 'upright', chords: 'strum', chordPat: 'x..x..x...x..x..', bassPat: 'x.x.x.x.x.x.x.x.',
             melody: 'x.x.xx..x.x.x..x', density: 0.7, drums: { kick: 'x.......x.......', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.' } },
@@ -202,7 +206,7 @@ window.bgMusic = (function () {
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', CodeBreaker: 'spy',
         Mancala: 'savanna', ToguzKorgool: 'himalaya', NineMensMorris: 'medieval', Hex: 'bells', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena', HareAndHounds: 'chasse', Alquerque: 'andalus', Konane: 'slackkey', Fanorona: 'salegy', LinesOfAction: 'cooljazz', Surakarta: 'gamelan', MakYek: 'gamelan', Amazons: 'chamame', MuTorere: 'waiata', HasamiShogi: 'matsuri', Yote: 'sabar', Dominoes: 'son', Shogi: 'miyako', Bao: 'taarab', Patolli: 'tenochtitlan', Kolowis: 'whistler',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
-        RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Puluc: 'marimbaplaza', Goose: 'polder',
+        RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Puluc: 'marimbaplaza', Goose: 'polder', LandlordsGame: 'ragtime',
     };
 
     // ── Audio plumbing ──────────────────────────────────────────────────────────────────────

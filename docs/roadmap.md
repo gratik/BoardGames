@@ -245,3 +245,19 @@ Added 2026-12-17 with the world tour. Every region has at least 4 games, but the
 | 3 | ✅ **Kolowis Awithlaknannai** *(done as a reconstruction, said so in the help and on the tour: 16/15/16 points, 23 pieces each, centre empty, steps any way, compulsory chained jumps. Alquerque's engine moved into `JumpChainRules` over an `IPointGraph`, shared by both; a new mesa backdrop)* | Zuni (New Mexico): alquerque-style jumps on a long, narrow board. Reuses Alquerque's grid and capture chains. For the Americas. |
 | 4 | ✅ **Puluc** *(done: the nine-space version, five warriors each, four corn kernels (none up counts 5), stacks that take prisoners and free your own, stacks coming off the far end kill their prisoners. The help says it was recorded in several versions in the 1900s. Its own rules class, not the track engine: the stacks and prisoners don't fit it. Also: the commentator now words a throw as a throw ("Blue threw 3"), not "plays Threw 3", in every dice game)* | Maya (Guatemala and Belize): a race with stick dice where pieces capture and carry prisoners back home. Reuses the track games. Rules recorded in the 1900s; say so in the help. For the Americas. |
 
+## 14. Modern classics, free to play (suggested 2026-12-18)
+
+Game rules can't be copyrighted; what is protected is a name (a trademark, for as long as it is used), a patent (20 years) and the art and rulebook text (95 years in the US). So these go in under their own or a plain name, with our own art. Works from 1930 entered the US public domain on 1 January 2026. Skipped: Hive, Onitama and Santorini, which are recent and still sold.
+
+| # | Game | Why |
+|---|------|-----|
+| 1 | ✅ **The Landlord's Game** (1904) *(done 2026-12-18: the patent's 40-space board, 2 to 4 players, five rounds or three; buy or rent lots, necessities, fares, franchises, luxuries, the legacy, jail, $100 notes and the poorhouse. Left out, and said so in the help: the opening lot draw, railroad jumps on a double, shared rent and loans between players. A new 1904 Maryland street backdrop and a rag. Mostly luck, so Hard is only a little better than Medium: 96–104 over 200 games)* | Lizzie Magie's game that Monopoly was copied from, now public domain. Up to four players round a square track: buy land, collect rent, pay tax, the poorhouse. A big build (money, ownership, a new board), started first at the user's request. |
+| 2 | ✅ ~~**Pente-style captures** (1977)~~ *already here: Gomoku's "With captures" variant* | A capture option on Gomoku, from its traditional ancestor Ninuki-renju: take a pair by flanking it, five captured pairs also wins. The cheapest here. |
+| 3 | **Lasca** (1911) | Emanuel Lasker's draughts where a capture puts the taken piece under the capturer, forming columns that can be freed again. Builds on Draughts. |
+| 4 | **Camelot** (1930) | George Parker's knights and men on a 160-square board with chained jumps; get two pieces into the enemy castle. Public domain since 2026. Reuses the jump-chain engine. Check whether the name is still held. |
+| 5 | **Ataxx / Infection** (1988) | 7×7: clone a piece one step or jump two, turn the neighbours. Quick, and the generic computer suits it. |
+| 6 | **L'Attaque** (1909) | The game Stratego copied: hidden ranks, attack to reveal. First game with hidden pieces on both sides. |
+| 7 | **Abalone-style marble pushing** (1987) | Push marbles off a hexagon. Patent long gone; needs its own name. Very visual in 3D. |
+| 8 | **Twixt, Havannah and Y** (1962, 1979, 1953) | Connection games on the Hex board. |
+
+Also worth a look: Focus (1963, stacking), Entropy (1977), Blockade (1975, the wall game behind Quoridor) and Black Box (1976, solo deduction).

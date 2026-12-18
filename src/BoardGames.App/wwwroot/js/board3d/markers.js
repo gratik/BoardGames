@@ -205,6 +205,11 @@ export const markerMethods = {
             for (const i of state.clickable) if (has(i) && i !== 72) this.ring(i, COLOURS.submit, 0.9, 0.05, true, 0.8);
         }
 
+        // The Landlord's Game: likewise the space of the player to act (clicking it rolls, or buys the lot).
+        if (game === 'LandlordsGame') {
+            for (const i of state.clickable) if (has(i)) this.ring(i, COLOURS.submit, 0.9, 0.05, true, 0.8);
+        }
+
         // Senet: the same, with its throwing sticks.
         if (game === 'Senet') {
             const sticks = 4;

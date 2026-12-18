@@ -976,6 +976,63 @@ function paintHimalaya(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#7a9a52'], [1, '#4c6a32']]);
 }
 
+/** The Landlord's Game: a Maryland town street about 1904: clapboard row houses, a To Let sign, a streetcar and telegraph wires. */
+function paintBrentwood(ctx) {
+    const r = rng(1904);
+    vgrad(ctx, 0, HORIZON, [[0, '#9cbad4'], [0.65, '#d4dfe4'], [1, '#efe8da']]);
+    for (let i = 0; i < 9; i++) {
+        const x = r() * PANO_W, y = 80 + r() * 200, s = 0.6 + r() * 0.9;
+        for (let k = 0; k < 5; k++) blob(ctx, x + (k - 2) * 46 * s, y + Math.sin(k * 1.7) * 12 * s, 56 * s, 30 * s, 'rgba(255,255,255,0.8)');
+    }
+    // Far trees, then a row of clapboard houses with porches, gables and chimneys.
+    for (let x = 0; x < PANO_W; x += 30 + r() * 30) blob(ctx, x, HORIZON - 120 - r() * 40, 40 + r() * 20, 50 + r() * 20, '#6f8f5a');
+    const paints = ['#e8dcc0', '#c9d6cf', '#e2c4a4', '#d8d0e0', '#f0e6c8', '#b8ccd8'];
+    let x = 20, n = 0;
+    while (x < PANO_W) {
+        const w = 150 + r() * 70, h = 150 + r() * 60, base = HORIZON - 4;
+        ctx.fillStyle = paints[n % paints.length]; ctx.fillRect(x, base - h, w, h);
+        ctx.strokeStyle = 'rgba(80, 70, 60, 0.18)'; ctx.lineWidth = 2;
+        for (let y = base - h + 8; y < base; y += 9) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke(); } // clapboards
+        ctx.fillStyle = '#5a4a44'; ctx.beginPath(); ctx.moveTo(x - 10, base - h); ctx.lineTo(x + w / 2, base - h - 70); ctx.lineTo(x + w + 10, base - h); ctx.fill();
+        ctx.fillStyle = '#7a4434'; ctx.fillRect(x + w * 0.7, base - h - 60, 16, 46);
+        for (const fx of [0.2, 0.62]) for (const fy of [0.18, 0.5]) {
+            ctx.fillStyle = '#f6eed8'; ctx.fillRect(x + w * fx - 2, base - h + h * fy - 2, 34, 44);
+            ctx.fillStyle = '#3c4a58'; ctx.fillRect(x + w * fx, base - h + h * fy, 30, 40);
+            ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(x + w * fx, base - h + h * fy, 30, 6);
+        }
+        // The porch: a roof on posts and a door.
+        ctx.fillStyle = '#efe8d8'; ctx.fillRect(x - 6, base - 60, w + 12, 8);
+        ctx.fillStyle = '#f4efe2'; for (let px = x; px <= x + w; px += w / 4) ctx.fillRect(px - 3, base - 52, 6, 52);
+        ctx.fillStyle = '#5c3a24'; ctx.fillRect(x + w * 0.42, base - 46, 24, 46);
+        if (n === 2 || n === 7) {
+            // A sign in the window: TO LET.
+            ctx.fillStyle = '#fbf8ee'; ctx.fillRect(x + w * 0.18, base - h + h * 0.5 + 6, 40, 22);
+            ctx.fillStyle = '#9a2a1e'; ctx.font = '800 11px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('TO LET', x + w * 0.18 + 20, base - h + h * 0.5 + 21);
+        }
+        x += w + 26 + r() * 20; n++;
+    }
+    // Telegraph poles and wires.
+    ctx.strokeStyle = '#4a3a2c'; ctx.lineWidth = 8;
+    const poles = [140, 620, 1100, 1580, 2040];
+    for (const px of poles) { ctx.beginPath(); ctx.moveTo(px, HORIZON + 30); ctx.lineTo(px, HORIZON - 330); ctx.stroke(); ctx.fillStyle = '#4a3a2c'; ctx.fillRect(px - 40, HORIZON - 320, 80, 7); }
+    ctx.strokeStyle = 'rgba(40, 35, 30, 0.6)'; ctx.lineWidth = 2;
+    for (let k = 0; k < poles.length - 1; k++) for (const dy of [-316, -300]) {
+        ctx.beginPath(); ctx.moveTo(poles[k], HORIZON + dy); ctx.quadraticCurveTo((poles[k] + poles[k + 1]) / 2, HORIZON + dy + 30, poles[k + 1], HORIZON + dy); ctx.stroke();
+    }
+    // A streetcar in green and cream.
+    const tx = 900, ty = HORIZON + 6;
+    ctx.fillStyle = '#2f5a3a'; ctx.fillRect(tx, ty - 110, 300, 80);
+    ctx.fillStyle = '#efe4c4'; ctx.fillRect(tx, ty - 110, 300, 34);
+    ctx.fillStyle = '#3c4a58'; for (let k = 0; k < 8; k++) ctx.fillRect(tx + 14 + k * 36, ty - 104, 26, 24);
+    ctx.fillStyle = '#5a3a24'; ctx.fillRect(tx - 6, ty - 118, 312, 10);
+    ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(tx + 150, ty - 118); ctx.lineTo(tx + 210, HORIZON - 300); ctx.stroke();
+    for (const wx of [tx + 50, tx + 250]) blob(ctx, wx, ty - 26, 18, 18, '#222');
+    // The street: packed earth with rails, then the near pavement.
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#a88f6c'], [0.4, '#8a7352'], [1, '#6a5640']]);
+    ctx.fillStyle = '#5a5a5a'; ctx.fillRect(0, HORIZON + 8, PANO_W, 4); ctx.fillRect(0, HORIZON + 22, PANO_W, 4);
+    ctx.fillStyle = 'rgba(60, 45, 30, 0.25)';
+    for (let i = 0; i < 300; i++) ctx.fillRect(r() * PANO_W, HORIZON + 30 + r() * (PANO_H - HORIZON - 30), 3 + r() * 8, 2);
+}
 /** Puluc: a Maya village in the Guatemalan highlands: volcanoes, a ceiba tree, thatched houses, a milpa of corn. */
 function paintMilpa(ctx) {
     const r = rng(53);
@@ -1909,6 +1966,7 @@ const ENVIRONMENTS = {
     Goose: { pano: paintPolder, floor: 'planks', nearTiles: 1.5, horizon: 0.44, panoX: 700, fog: '#dbe7ef', sun: '#fff6e0', hemi: '#eef4fa', ground: '#4f8a3a' },
     Senet: { pano: paintNileTemple, floor: 'sandstone', nearTiles: 1.5, horizon: 0.44, panoX: 900, fog: '#f1e2bf', sun: '#fff4d8', hemi: '#fff2dc', ground: '#9c7f52' },
     Ur: { pano: paintUrZiggurat, floor: 'mudbrick', nearTiles: 1.5, horizon: 0.44, panoX: 520, fog: '#e9c79a', sun: '#ffe0b0', hemi: '#ffe8cc', ground: '#7a5233' },
+    LandlordsGame: { pano: paintBrentwood, floor: 'planks', nearTiles: 1.5, horizon: 0.44, panoX: 900, fog: '#e4e2da', sun: '#fff4e0', hemi: '#f2f0ea', ground: '#7a6448' },
     Puluc: { pano: paintMilpa, floor: 'mudbrick', nearTiles: 1.5, horizon: 0.44, panoX: 900, fog: '#e2ead8', sun: '#fff2d8', hemi: '#eef2e4', ground: '#7a5636' },
     Pachisi: { pano: paintPalaceCourtyard, floor: 'sandstone', nearTiles: 1.6, horizon: 0.44, panoX: 300, fog: '#f0d9b5', sun: '#fff0d4', hemi: '#ffefd8', ground: '#8a4a2c', extras: 'petals' },
     Ludo: { pano: paintFamilyDen, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 260, fog: '#e9d6b4', sun: '#fff1d6', hemi: '#fff3e0', ground: '#6e2a1f' },

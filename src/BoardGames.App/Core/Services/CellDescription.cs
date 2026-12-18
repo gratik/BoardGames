@@ -314,6 +314,8 @@ public static class CellDescription
                 return SenetCell(index, owner, count);
             case GameType.Goose when size == GooseRules.BoardDimension:
                 return GooseCell(index, owner, count);
+            case GameType.LandlordsGame when size == LandlordsGameRules.Size:
+                return LandlordCell(index, owner, count);
             case GameType.Mancala when size is MancalaRules.BoardDimension or 5:
             case GameType.ToguzKorgool when size == ToguzKorgoolRules.BoardDimension:
             {
@@ -448,6 +450,49 @@ public static class CellDescription
             default:
                 return null;
         }
+    }
+
+    /// <summary>
+    /// The Landlord's Game: each space by name with its price or cost, who holds it and who stands on it
+    /// ("Lot 6, $60, rent $6, X's, O here"); the dice, whose turn, the treasury and each player's purse.
+    /// The cells keeping rounds, notes, tickets and jail are read through the purse.
+    /// </summary>
+    private static string LandlordCell(int index, Player owner, int count)
+    {
+        static string Name(Player p) => p switch { Player.X => "X", Player.O => "O", _ => $"player {(int)p}" };
+        if (index == LandlordsGameRules.DiceCell)
+            return owner == Player.None ? "Dice, not rolled yet" : $"Dice, {Name(owner)} rolled {count / 10} and {count % 10}";
+        if (index == LandlordsGameRules.TurnCell)
+            return owner == Player.None ? "Everyone has finished" : count switch
+            {
+                (int)LandlordsGameRules.Phase.Buy => $"{Name(owner)} is deciding whether to buy",
+                (int)LandlordsGameRules.Phase.Luxury => $"{Name(owner)} is deciding on a luxury",
+                _ => $"{Name(owner)} rolls next",
+            };
+        if (index == LandlordsGameRules.TreasuryCell) return $"Public treasury, ${count} taken";
+        foreach (var p in PlayerTurns.InPlay(4))
+            if (index == LandlordsGameRules.PurseCell(p))
+                return owner == Player.None ? "Not in play" : $"{Name(p)}'s purse, ${count}";
+        int space = LandlordsGameRules.SpaceAt(index);
+        if (space < 0) return "Centre of the board";
+        var at = LandlordsGameRules.Track[space];
+        string what = at.Kind switch
+        {
+            LandlordsGameRules.Kind.Lot => $"{at.Name}, ${at.Price}, rent ${at.Rent}",
+            LandlordsGameRules.Kind.MotherEarth => "Mother Earth, wages $100",
+            LandlordsGameRules.Kind.Necessity => $"{at.Name}, a necessity, $5",
+            LandlordsGameRules.Kind.Railroad => "Railroad, fare $5",
+            LandlordsGameRules.Kind.Franchise => $"{at.Name}, $5 to the holder",
+            LandlordsGameRules.Kind.Luxury => "Luxury, $50",
+            LandlordsGameRules.Kind.Legacy => "Legacy, $100",
+            LandlordsGameRules.Kind.NoTrespassing => "No Trespassing, go to jail",
+            LandlordsGameRules.Kind.Park => "Public Park and poorhouse",
+            _ => at.Name,
+        };
+        if (owner != Player.None) what += at.Kind == LandlordsGameRules.Kind.Lot ? $", {Name(owner)}'s" : $", charter held by {Name(owner)}";
+        var here = PlayerTurns.InPlay(4).Where(p => (count & (1 << ((int)p - 1))) != 0).Select(Name).ToList();
+        if (here.Count > 0) what += $", {string.Join(" and ", here)} here";
+        return what;
     }
 
     /// <summary>The Game of Goose's squares by number and picture ("Square 19, the inn, X and player 3"), and the turn row.</summary>

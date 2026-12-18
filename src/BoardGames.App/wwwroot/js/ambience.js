@@ -16,7 +16,7 @@ window.bgAmbience = (function () {
         Go: 'garden', Gomoku: 'garden', Xiangqi: 'garden', Janggi: 'wind', SnakesAndLadders: 'garden', Goose: 'garden', Pachisi: 'garden', RainbowTrail: 'garden',
         Mancala: 'savanna', Ur: 'savanna', ChineseCheckers: 'night',
         TicTacToe: 'synth', TakeTheBrain: 'synth',
-        CodeBreaker: 'hq', Othello: 'room', ConnectFour: 'room', Ludo: 'room',
+        CodeBreaker: 'hq', Othello: 'room', ConnectFour: 'room', Ludo: 'room', LandlordsGame: 'room',
     };
 
     let ctx = null, master = null, current = null, wanted = null, noise = null;

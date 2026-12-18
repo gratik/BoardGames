@@ -7,7 +7,7 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, GOOSE, RAINBOW, KNOCK, SURA, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
+import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, GOOSE, LANDLORD, RAINBOW, KNOCK, SURA, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS } from './palette.js';
@@ -509,6 +509,10 @@ class BoardRenderer {
             this.syncGoose(state, next);
             return;
         }
+        if (state.game === 'LandlordsGame') {
+            this.syncLandlord(state, next);
+            return;
+        }
         if (state.game === 'Senet') {
             this.syncSenet(state, next);
             return;
@@ -987,6 +991,47 @@ class BoardRenderer {
         } else {
             segments.push({ pts: [at(s0), at(s1)], hop: 0.8, dur: this.pace }); // undo, replays: just fly there
         }
+        this.runToken(this.factory.create('Goose', 'Pawn', mover, String(1 << (mover - 1))), segments, to);
+    }
+
+    /**
+     * The Landlord's Game: changed spaces, purses and dice are rebuilt; a token that moved on a throw
+     * walks round the ring space by space, and one sent to jail or the poorhouse flies there.
+     */
+    syncLandlord(state, next) {
+        const prev = this.pieces;
+        const maskOf = e => (e && e.piece === 'Pawn' ? parseInt(e.variant, 10) || 0 : 0);
+        const changed = [];
+        for (const i of new Set([...prev.keys(), ...next.keys()])) if (prev.get(i)?.key !== next.get(i)?.key) changed.push(i);
+        const onRing = i => LANDLORD.spaceAt(i) >= 0;
+        let mover = 0, from = -1, to = -1;
+        for (let p = 1; p <= 4 && !mover; p++) {
+            const bit = 1 << (p - 1);
+            const a = changed.find(i => onRing(i) && maskOf(prev.get(i)) & bit), b = changed.find(i => onRing(i) && maskOf(next.get(i)) & bit);
+            if (a !== undefined && b !== undefined && a !== b) { mover = p; from = a; to = b; }
+        }
+        const rolled = changed.includes(LANDLORD.dice) && next.get(LANDLORD.dice);
+        for (const i of changed) {
+            prev.get(i)?.node.dispose(false, false);
+            prev.delete(i);
+            const n = next.get(i);
+            if (n) this.spawn(i, n);
+        }
+        if (rolled) this.sfx('dice');
+        if (!mover) return;
+
+        const at = s => this.cellPos(LANDLORD.cellOf(s)).clone();
+        const s0 = LANDLORD.spaceAt(from), s1 = LANDLORD.spaceAt(to);
+        const n = state.counts[LANDLORD.dice] ?? 0;
+        const steps = (s1 - s0 + 40) % 40;
+        const segments = [];
+        if (rolled && steps > 0 && steps === Math.floor(n / 10) + (n % 10)) {
+            const dur = Math.min(this.pace * 0.3, this.pace * 2.4 / steps);
+            for (let k = 1; k <= steps; k++) segments.push({ pts: [at(s0 + k - 1), at(s0 + k)], hop: 0.45, dur });
+        } else {
+            segments.push({ pts: [at(s0), at(s1)], hop: 1.1, dur: this.pace * 1.3, sfx: s1 === LANDLORD.jail ? 'capture' : undefined });
+        }
+        // The mover walks alone; the space it lands on is redrawn with everyone once it arrives.
         this.runToken(this.factory.create('Goose', 'Pawn', mover, String(1 << (mover - 1))), segments, to);
     }
 
