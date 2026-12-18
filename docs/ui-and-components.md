@@ -165,7 +165,7 @@ Sits under the board, always visible. Music, Effects and Ambience each have an o
 
 ### HelpDialog.razor
 
-Modal with per-game rules. The sidebar lists `GameCatalog.All`; the page for the chosen game is the component `Components/Help/{GameType}Help.razor`, found by name (`HelpDialog.HelpComponent`) and shown with `DynamicComponent`. The styles in `HelpDialog.razor.css` reach into those pages with `::deep`. Selected game persists while dialog is open.
+Modal with each game's rules and history. The sidebar lists `GameCatalog.All`; tabs switch between the game's **Rules**, the component `Components/Help/{GameType}Help.razor`, and its **History**, `Components/History/{GameType}History.razor`. Both are found by name (`HelpDialog.HelpComponent`, `HelpDialog.HistoryComponent`) and shown with `DynamicComponent`. The styles in `HelpDialog.razor.css` reach into those pages with `::deep`. Selected game and tab persist while the dialog is open. Help opens on the game being played and its rules; `HomeViewModel.OpenHistory(game)` (the world tour's 📜 History buttons) opens it on another game's history instead. On opening, the sidebar scrolls the chosen game into view (`bgUi.reveal`).
 
 ### StatsPanel.razor
 

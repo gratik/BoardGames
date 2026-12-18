@@ -1,6 +1,7 @@
 @using BoardGames.App.Core.Models
 @implements IDisposable
 @inject BoardGames.App.ViewModels.HomeViewModel ViewModel
+@inject IJSRuntime JS
 
 @if (ViewModel.ShowHelp)
 {
@@ -23,16 +24,29 @@
                         </ul>
                     </aside>
                     <main class="help-main">
-                        <a class="btn btn-sm btn-outline help-print" href="@($"/print/{SelectedGame}")" target="_blank" rel="noopener"
-                           title="The board, its pieces and these rules, laid out to print or save as a PDF">🖨️ Print and play</a>
-                        @if (HelpComponent(SelectedGame) is { } help)
-                        {
-                            <DynamicComponent Type="help" />
-                        }
-                        else
-                        {
-                            <p>No instructions yet for @GameCatalog.DisplayName(SelectedGame).</p>
-                        }
+                        <div class="help-tabs" role="tablist" aria-label="@GameCatalog.DisplayName(SelectedGame)">
+                            <button role="tab" id="help-tab-rules" class="help-tab @(Tab == HelpTab.Rules ? "active" : null)"
+                                    aria-selected="@(Tab == HelpTab.Rules ? "true" : "false")" aria-controls="help-panel"
+                                    @onclick="() => Tab = HelpTab.Rules">📖 Rules</button>
+                            <button role="tab" id="help-tab-history" class="help-tab @(Tab == HelpTab.History ? "active" : null)"
+                                    aria-selected="@(Tab == HelpTab.History ? "true" : "false")" aria-controls="help-panel"
+                                    @onclick="() => Tab = HelpTab.History">📜 History</button>
+                            @if (Tab == HelpTab.Rules)
+                            {
+                                <a class="btn btn-sm btn-outline help-print" href="@($"/print/{SelectedGame}")" target="_blank" rel="noopener"
+                                   title="The board, its pieces and these rules, laid out to print or save as a PDF">🖨️ Print and play</a>
+                            }
+                        </div>
+                        <div id="help-panel" role="tabpanel" aria-labelledby="@(Tab == HelpTab.Rules ? "help-tab-rules" : "help-tab-history")">
+                            @if ((Tab == HelpTab.Rules ? HelpComponent(SelectedGame) : HistoryComponent(SelectedGame)) is { } page)
+                            {
+                                <DynamicComponent Type="page" />
+                            }
+                            else
+                            {
+                                <p>No @(Tab == HelpTab.Rules ? "instructions" : "history") yet for @GameCatalog.DisplayName(SelectedGame).</p>
+                            }
+                        </div>
                     </main>
                 </div>
             </div>
@@ -42,7 +56,9 @@
 
 @code {
     private GameType SelectedGame { get; set; } = GameType.TicTacToe;
+    private HelpTab Tab { get; set; }
     private bool _wasOpen;
+    private bool _revealPending;
 
     protected override void OnInitialized()
     {
@@ -57,11 +73,24 @@
         StateHasChanged();
     });
 
-    /// <summary>Each time Help opens, start on the game being played.</summary>
+    /// <summary>Each time Help opens, start on the game being played (or the one asked for), on the page asked for.</summary>
     private void FollowOpening()
     {
-        if (ViewModel.ShowHelp && !_wasOpen) SelectedGame = ViewModel.SelectedGame;
+        if (ViewModel.ShowHelp && !_wasOpen)
+        {
+            SelectedGame = ViewModel.HelpGame ?? ViewModel.SelectedGame;
+            Tab = ViewModel.HelpTab;
+            _revealPending = true;
+        }
         _wasOpen = ViewModel.ShowHelp;
+    }
+
+    // The list is long: once it is drawn, bring the game it opened on into view.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_revealPending || !ViewModel.ShowHelp) return;
+        _revealPending = false;
+        await JS.TryInvokeVoidAsync("bgUi.reveal", ".help-sidebar .game-list li.active");
     }
 
     public void Dispose()
@@ -77,4 +106,8 @@
     /// <summary>Each game's rules live in <c>Components/Help/{GameType}Help.razor</c>.</summary>
     public static Type? HelpComponent(GameType game) =>
         typeof(HelpDialog).Assembly.GetType($"BoardGames.App.Components.Help.{game}Help");
+
+    /// <summary>Each game's history lives in <c>Components/History/{GameType}History.razor</c>.</summary>
+    public static Type? HistoryComponent(GameType game) =>
+        typeof(HelpDialog).Assembly.GetType($"BoardGames.App.Components.History.{game}History");
 }

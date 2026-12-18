@@ -67,6 +67,7 @@
                 {
                     var game = GameCatalog.Get(stop.Game);
                     bool isCleared = WorldTour.IsCleared(Progress, stop.Game);
+                    <div class="tour-stop-wrap">
                     <button class="tour-stop @(isCleared ? "is-cleared" : null)" disabled="@(!open)"
                             @onclick="() => OnPlay.InvokeAsync(stop.Game)"
                             aria-label="@($"{game.Name}, {stop.Place}, {stop.Era}. {(isCleared ? "Cleared." : open ? "Play." : "Locked.")}")">
@@ -80,6 +81,12 @@
                         </span>
                         <span class="tour-stop-story">@stop.Story</span>
                     </button>
+                    @if (OnHistory.HasDelegate)
+                    {
+                        <button class="tour-stop-history" @onclick="() => OnHistory.InvokeAsync(stop.Game)"
+                                aria-label="@($"The history of {game.Name}")">📜 History</button>
+                    }
+                    </div>
                 }
             </div>
         </section>
@@ -92,4 +99,7 @@
 
     /// <summary>Plays a stop's game against the computer.</summary>
     [Parameter] public EventCallback<GameType> OnPlay { get; set; }
+
+    /// <summary>Opens a stop's history page (open even for stops still locked: reading needs no wins).</summary>
+    [Parameter] public EventCallback<GameType> OnHistory { get; set; }
 }

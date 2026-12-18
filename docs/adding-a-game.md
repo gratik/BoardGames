@@ -8,6 +8,7 @@ This guide walks through implementing a new board game from scratch. Follow ever
 - [ ] Implement `IGameRules`
 - [ ] Add one entry to `GameCatalog.All` (name, rules class, board size, side names)
 - [ ] Add the rules page `Components/Help/{GameType}Help.razor`
+- [ ] Add the history page `Components/History/{GameType}History.razor`
 - [ ] Add 3D board + pieces in `wwwroot/js/board3d/` ([3D rendering](3d-rendering.md)) and `GameCell.razor` fallback if needed
 - [ ] Add unit tests
 - [ ] Verify PvP, PvC, and CvC modes
@@ -210,6 +211,10 @@ From this entry the app:
 ### Help page
 
 Create `Components/Help/{GameType}Help.razor` (for example `YourGameHelp.razor`) containing a `<section>` with an `<h4>` title and the rules. `HelpDialog` finds it by that name; `GameCatalogTests.EveryGame_HasAHelpPage` checks it exists. Styles come from `HelpDialog.razor.css` (via `::deep`), so `h5`, `ul`, `.piece-grid` and friends look the same as in the other pages.
+
+### History page
+
+Create `Components/History/{GameType}History.razor`: a `<section class="history">` with the game's name as `<h4>`, a `<p class="history-lead">` summing it up, then `<h5>` sections in this order: *Where it comes from*, *Its story*, *How popular it is* (or *was*), *Did you know?* (a `<ul class="history-facts">`) and *Sources and further reading* (a `<ul class="history-sources">`; link a page where there is one). Copy an existing page for the markup. Keep to what sources support, and say so when a story is a legend or a date is uncertain. `GameCatalogTests.EveryGame_HasAHistoryPage` checks it exists; the help dialog shows it on its *History* tab and the world tour links to it from the game's stop.
 
 ### 3D board and pieces
 

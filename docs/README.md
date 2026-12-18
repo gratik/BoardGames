@@ -101,7 +101,7 @@ When asked to add or modify a game:
 1. Read [Adding a game](adding-a-game.md) end-to-end before writing code.
 2. Read [Conventions & gotchas](conventions-and-gotchas.md) — especially the `-1` sentinel rule and `GetValidDestinations` vs `GetAvailableMoves`.
 3. Match existing patterns in a similar game (placement → `TicTacToeRules`; movement → `DraughtsRules`).
-4. Add one entry to `GameCatalog.All` (registers the rules and lists the game everywhere) and a rules page `Components/Help/{GameType}Help.razor`.
+4. Add one entry to `GameCatalog.All` (registers the rules and lists the game everywhere) a rules page `Components/Help/{GameType}Help.razor` and a history page `Components/History/{GameType}History.razor`.
 5. Add tests under `tests/BoardGames.Tests/Core/` and include the ruleset in integration test helpers.
 6. Do **not** iterate `GetAvailableMoves` directly for placement games — always resolve destinations via `GetValidDestinations(board, -1, player)`.
 

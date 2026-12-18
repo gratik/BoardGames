@@ -78,6 +78,21 @@ public class GameLobbyTests : BunitContext
     }
 
     [Fact]
+    public void Tour_EveryStopHasAHistoryButton_EvenWhenLocked()
+    {
+        GameType? opened = null;
+        var cut = Render<GameLobby>(p => p.Add(l => l.TourProgress, PlayerProgress.Empty).Add(l => l.ShowTour, true)
+            .Add(l => l.OnHistory, (GameType g) => opened = g));
+
+        var buttons = cut.FindAll(".tour-stop-history");
+        Assert.Equal(WorldTour.AllStops.Count(), buttons.Count);
+        var lastRegion = cut.FindAll(".tour-region").Last();
+        Assert.Contains("is-locked", lastRegion.ClassList);
+        lastRegion.QuerySelector(".tour-stop-history")!.Click();
+        Assert.Equal(WorldTour.Regions[^1].Stops[0].Game, opened);
+    }
+
+    [Fact]
     public void TvCard_StartsTv()
     {
         var started = 0;

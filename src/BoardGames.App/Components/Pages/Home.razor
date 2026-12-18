@@ -14,7 +14,7 @@
                Daily="@(ViewModel.IsOnline ? null : ViewModel.DailyPuzzle)" DailySolved="ViewModel.DailySolvedToday" DailyStreak="ViewModel.DailyStreak"
                OnDaily="ViewModel.StartDailyPuzzleAsync"
                TourProgress="@(ViewModel.IsOnline ? null : ViewModel.Progress)" ShowTour="ViewModel.ShowTour"
-               OnShowTour="ViewModel.SetShowTour" OnTourPlay="ViewModel.PlayTourStopAsync"
+               OnShowTour="ViewModel.SetShowTour" OnTourPlay="ViewModel.PlayTourStopAsync" OnHistory="ViewModel.OpenHistory"
                OnWatch="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.StartTvAsync))"
                Gauntlet="ViewModel.Gauntlet" GauntletBest="ViewModel.Progress.GauntletBest"
                OnGauntlet="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.GauntletFromLobbyAsync))" />

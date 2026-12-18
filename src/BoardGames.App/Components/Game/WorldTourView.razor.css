@@ -172,6 +172,22 @@
 .tour-stop-state { font-size: 1.1rem; }
 .tour-stop-story { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.4; }
 
+.tour-stop-wrap { display: flex; flex-direction: column; gap: 0.3rem; }
+.tour-stop-wrap > .tour-stop { flex: 1; }
+.tour-stop-history {
+    align-self: flex-end;
+    background: none;
+    border: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0.15rem 0.4rem;
+    border-radius: 6px;
+}
+.tour-stop-history:hover, .tour-stop-history:focus-visible { background: var(--cell-hover); outline: none; }
+
 @media (max-width: 600px) {
     .tour-summary { grid-template-columns: 1fr; grid-template-areas: "text" "bar" "next"; }
     .tour-stops { grid-template-columns: 1fr; }

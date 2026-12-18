@@ -40,6 +40,23 @@ public sealed partial class HomeViewModel
     public void ToggleHelp()
     {
         ShowHelp = !ShowHelp;
+        HelpTab = HelpTab.Rules;
+        HelpGame = null;
+        NotifyStateChanged();
+    }
+
+    /// <summary>Which page the help dialog opens on: a game's rules or its history.</summary>
+    public HelpTab HelpTab { get; private set; }
+
+    /// <summary>The game the help dialog opens on, when not the one being played (a tour stop's history).</summary>
+    public GameType? HelpGame { get; private set; }
+
+    /// <summary>Opens the help dialog on <paramref name="game"/>'s history page.</summary>
+    public void OpenHistory(GameType game)
+    {
+        ShowHelp = true;
+        HelpTab = HelpTab.History;
+        HelpGame = game;
         NotifyStateChanged();
     }
 

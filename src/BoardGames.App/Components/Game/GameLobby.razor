@@ -67,7 +67,7 @@
         @if (ShowTour)
         {
             <div id="lobby-tour" role="tabpanel" aria-labelledby="lobby-tab-tour">
-                <WorldTourView Progress="TourProgress" OnPlay="OnTourPlay" />
+                <WorldTourView Progress="TourProgress" OnPlay="OnTourPlay" OnHistory="OnHistory" />
             </div>
         }
     }
@@ -146,6 +146,9 @@
 
     /// <summary>Plays a tour stop's game against the computer.</summary>
     [Parameter] public EventCallback<GameType> OnTourPlay { get; set; }
+
+    /// <summary>Opens a game's history page.</summary>
+    [Parameter] public EventCallback<GameType> OnHistory { get; set; }
 
     /// <summary>The gauntlet under way, if any (its card offers to carry on).</summary>
     [Parameter] public BoardGames.App.Core.Gauntlet.GauntletRun? Gauntlet { get; set; }

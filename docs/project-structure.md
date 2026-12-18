@@ -137,6 +137,8 @@ BoardGames.App/
 │   │   └── HelpDialog.razor     # Help modal: sidebar from GameCatalog, page per game
 │   └── Help/
 │       └── {GameType}Help.razor # One rules page per game (ChessHelp.razor, GoHelp.razor…)
+│   └── History/
+│       └── {GameType}History.razor # One history page per game: origins, story, popularity, facts, sources
 └── wwwroot/
     ├── app.css                  # Global styles (themes, header, palettes, reduce motion)
     ├── audio/                   # Free-licensed background music (CC0 / public domain), see CREDITS.md
@@ -192,6 +194,7 @@ REFERENCE/
 | Fix persistence | `HomeViewModel.Persistence.cs`, `BrowserStorage.cs`, `LocalStorageStatsService.cs` |
 | Add header control | `MainLayout.razor` |
 | Add help text | `Components/Help/{GameType}Help.razor` |
+| Add or correct a game's history | `Components/History/{GameType}History.razor` |
 
 ## Naming legacy
 

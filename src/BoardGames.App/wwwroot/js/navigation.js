@@ -77,6 +77,14 @@ window.tttNavigation = {
     }
 };
 
+// Small page helpers.
+window.bgUi = {
+    /** Scrolls the first element matching the selector into view within its own scrolling list, without moving the page. */
+    reveal: function (selector) {
+        document.querySelector(selector)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+};
+
 // Online invites: the phone's share sheet where there is one, else the clipboard.
 // Returns 'shared', 'copied' or 'failed' (the room bar shows the link to copy by hand).
 window.bgShare = {

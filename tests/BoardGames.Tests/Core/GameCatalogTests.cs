@@ -63,6 +63,13 @@ public class GameCatalogTests
     }
 
     [Fact]
+    public void EveryGame_HasAHistoryPage()
+    {
+        foreach (var game in GameCatalog.All)
+            Assert.True(HelpDialog.HistoryComponent(game.Type) is not null, $"Missing Components/History/{game.Type}History.razor");
+    }
+
+    [Fact]
     public void SideLabels_ComeFromTheCatalog()
     {
         Assert.Equal("Play White", GameCatalog.SideLabel(GameType.Chess, Player.X));

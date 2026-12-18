@@ -178,4 +178,31 @@ public class MainLayoutTests : BunitContext
         PickGame("Reversi");
         Assert.Equal("Reversi", OpenHelp());
     }
+
+    [Fact]
+    public void HelpDialog_HasRulesAndHistoryTabs_AndATourStopOpensItsHistory()
+    {
+        SetupServices();
+        var cut = Render<MainLayout>();
+        var viewModel = Services.GetRequiredService<HomeViewModel>();
+
+        cut.FindAll(".header-actions .btn-icon").Last().Click();
+        Assert.Contains("active", cut.Find("#help-tab-rules").ClassName);
+        Assert.NotNull(cut.Find(".help-print")); // print and play sits with the rules
+
+        cut.Find("#help-tab-history").Click();
+        Assert.Equal("true", cut.Find("#help-tab-history").GetAttribute("aria-selected"));
+        Assert.NotNull(cut.Find("#help-panel .history .history-sources"));
+        Assert.Empty(cut.FindAll(".help-print"));
+        cut.Find(".btn-close").Click();
+
+        // From a tour stop: Help opens on that game's history, whatever is being played; Help itself opens on the rules again.
+        cut.InvokeAsync(() => viewModel.OpenHistory(GameType.Ur));
+        Assert.Equal("The Royal Game of Ur", cut.WaitForElement("#help-panel .history h4").TextContent);
+        Assert.Contains("active", cut.Find("#help-tab-history").ClassName);
+        cut.Find(".btn-close").Click();
+        cut.FindAll(".header-actions .btn-icon").Last().Click();
+        Assert.Contains("active", cut.Find("#help-tab-rules").ClassName);
+        Assert.NotEqual("Royal Game of Ur", cut.Find(".game-list li.active").TextContent.Trim());
+    }
 }

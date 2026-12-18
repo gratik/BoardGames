@@ -260,4 +260,39 @@
 }
 
 /* Print and play: top right of the rules. */
-.help-print { float: right; margin: 0 0 0.5rem 0.75rem; }
+.help-print { margin-left: auto; }
+
+.help-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.6rem;
+}
+
+.help-tab {
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    color: var(--text-secondary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.help-tab:hover { color: var(--text-primary); background: var(--cell-hover); }
+.help-tab.active { background: var(--accent); color: white; }
+.help-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* History pages: a lead paragraph, sections, a "did you know" box and a short list of sources. */
+.help-main ::deep .history-lead { font-size: 1.05rem; color: var(--text-primary); }
+.help-main ::deep .history-facts {
+    background: var(--surface-alt);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 0.75rem 1rem 0.75rem 2rem;
+}
+.help-main ::deep .history-sources { font-size: 0.85rem; color: var(--text-muted); }
+.help-main ::deep .history-sources li { margin-bottom: 0.2rem; }
