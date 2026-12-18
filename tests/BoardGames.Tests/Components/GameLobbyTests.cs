@@ -93,6 +93,24 @@ public class GameLobbyTests : BunitContext
     }
 
     [Fact]
+    public void EveryGameCard_HasAHistoryButton_ThatOpensItsHistory()
+    {
+        GameType? opened = null, played = null;
+        var cut = Render<GameLobby>(p => p.Add(l => l.OnHistory, (GameType g) => opened = g).Add(l => l.OnPick, (GameType g) => played = g));
+
+        var buttons = cut.FindAll(".lobby-grid .lobby-card-history");
+        Assert.Equal(GameCatalog.All.Count, buttons.Count);
+        Assert.Empty(cut.FindAll(".lobby-card .lobby-card-history")); // beside each card, never inside its button
+
+        cut.Find(".lobby-card-history[aria-label='The history of Chess']").Click();
+        Assert.Equal(GameType.Chess, opened);
+        Assert.Null(played); // reading about a game doesn't start it
+    }
+
+    [Fact]
+    public void NoHistoryHandler_NoHistoryButtons() => Assert.Empty(Render<GameLobby>().FindAll(".lobby-card-history"));
+
+    [Fact]
     public void TvCard_StartsTv()
     {
         var started = 0;

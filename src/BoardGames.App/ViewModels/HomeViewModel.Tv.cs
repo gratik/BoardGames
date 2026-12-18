@@ -84,6 +84,7 @@ public sealed partial class HomeViewModel
         if (!IsWatchingTv) return;
         IsWatchingTv = false;
         _cvcScheduler.Cancel();
+        _cvcScheduler.ClearPause();
         _cameraOverlay.Reset();
     }
 

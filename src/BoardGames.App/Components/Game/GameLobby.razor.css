@@ -61,6 +61,34 @@
 
 .lobby-card.is-current { border-color: var(--accent); }
 
+/* Each card with its history button over the top-left corner of the picture. */
+.lobby-card-wrap { position: relative; display: flex; }
+.lobby-card-wrap > .lobby-card { flex: 1; min-width: 0; }
+
+.lobby-card-history {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 1;
+    width: 2rem;
+    height: 2rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    background: rgba(10, 12, 20, 0.55);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    font-size: 0.95rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 200ms ease, background 200ms ease;
+}
+
+.lobby-card-wrap:has(.lobby-card:hover) .lobby-card-history { transform: translateY(-4px); }
+.lobby-card-history:hover,
+.lobby-card-history:focus-visible { background: var(--accent); outline: 2px solid #fff; outline-offset: 1px; }
+
 .lobby-card-art {
     position: relative;
     display: grid;

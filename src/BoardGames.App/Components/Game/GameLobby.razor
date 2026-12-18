@@ -78,6 +78,7 @@
         {
             var game = GameCatalog.All[i];
             bool current = game.Type == Current;
+            <div class="lobby-card-wrap">
             <button class="lobby-card @(current ? "is-current" : null)" style="--card-hue:@((i * 47 + 210) % 360)"
                     @onclick="() => OnPick.InvokeAsync(game.Type)" aria-label="@(current && InProgress ? $"Continue {game.Name}" : $"Play {game.Name}")">
                 <span class="lobby-card-art" aria-hidden="true">
@@ -93,6 +94,13 @@
                     <span class="lobby-badge">Continue</span>
                 }
             </button>
+            @if (OnHistory.HasDelegate)
+            {
+                @* Beside the card, not inside it: a button can't hold another button. *@
+                <button class="lobby-card-history" @onclick="() => OnHistory.InvokeAsync(game.Type)"
+                        aria-label="@($"The history of {game.Name}")" title="@($"The history of {game.Name}")">📜</button>
+            }
+            </div>
         }
     </div>
 </section>

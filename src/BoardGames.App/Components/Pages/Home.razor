@@ -100,6 +100,7 @@ else
                             }
                         </ol>
                     }
+                    <button class="btn btn-sm btn-outline cvc-pause" @onclick="ViewModel.ToggleCvcPause" aria-pressed="@(ViewModel.CvcPaused ? "true" : "false")">@(ViewModel.CvcPaused ? "▶ Resume" : "⏸ Pause")</button>
                     <button class="btn btn-sm btn-primary" @onclick="ViewModel.StopTvAsync">Stop watching</button>
                 </div>
             }
@@ -234,6 +235,18 @@ else
             @if (ViewModel.ActivePersonality is { } persona && ViewModel.Banter is { } banterLine)
             {
                 <p class="banter" aria-live="polite"><span class="banter-face" aria-hidden="true">@persona.Icon</span> <strong>@persona.Name:</strong> “@banterLine”</p>
+            }
+            @if (ViewModel.CanPauseCvc && !ViewModel.IsWatchingTv)
+            {
+                @* Above the board, where it can be reached at once: the controls below a tall board may be off screen. *@
+                <div class="voice-bar">
+                    <button class="btn btn-sm @(ViewModel.CvcPaused ? "btn-primary" : "btn-outline") cvc-pause" @onclick="ViewModel.ToggleCvcPause"
+                            aria-pressed="@(ViewModel.CvcPaused ? "true" : "false")">@(ViewModel.CvcPaused ? "▶ Resume" : "⏸ Pause")</button>
+                    @if (ViewModel.CvcPaused)
+                    {
+                        <span class="voice-feedback">Paused: step back through the moves, or Resume to carry on.</span>
+                    }
+                </div>
             }
             @if (ViewModel.VoiceSupported && ViewModel.Mode != GameMode.CvC && ViewModel.SharedView is null)
             {

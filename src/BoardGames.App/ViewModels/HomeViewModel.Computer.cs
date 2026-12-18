@@ -52,6 +52,33 @@ public sealed partial class HomeViewModel
         }
     }
 
+    /// <summary>Whether computer-vs-computer play (or CvC TV) is paused.</summary>
+    public bool CvcPaused => _cvcScheduler.IsPaused;
+
+    /// <summary>Computer-vs-computer play, or CvC TV, can be paused: moves and the next game wait until resumed.</summary>
+    public bool CanPauseCvc => Mode == GameMode.CvC || IsWatchingTv;
+
+    /// <summary>
+    /// Pauses the computers, or sets them going again. While paused the board can be looked at, replayed
+    /// and undone; on resuming, play carries on from whatever is on the board.
+    /// </summary>
+    public void ToggleCvcPause()
+    {
+        if (!CanPauseCvc) return;
+        if (_cvcScheduler.IsPaused)
+        {
+            if (!_cvcScheduler.Resume() && _engine.Result == GameResult.InProgress)
+                _cvcScheduler.Schedule(300, TriggerAiMoveWithIndicatorAsync);
+            Announcement = "Resumed.";
+        }
+        else
+        {
+            _cvcScheduler.Pause();
+            Announcement = "Paused. Press Resume to carry on.";
+        }
+        NotifyStateChanged();
+    }
+
     /// <summary>Stops a finished game's confetti, so it doesn't fall on the next one.</summary>
     private Task StopConfettiAsync() => _js.TryInvokeVoidAsync("tttEffects.stopConfetti");
 

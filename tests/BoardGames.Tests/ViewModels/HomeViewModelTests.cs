@@ -125,6 +125,46 @@ public class HomeViewModelTests
     }
 
     [Fact]
+    public async Task CvC_CanBePaused_AndResumed()
+    {
+        var engine = CreateEngine();
+        var vm = CreateViewModel(engine);
+        await vm.HandleModeChangedAsync(GameMode.CvC);
+        Assert.True(vm.CanPauseCvc);
+
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while (engine.MoveHistory.Count < 1 && DateTime.UtcNow < deadline) await Task.Delay(20);
+        vm.ToggleCvcPause();
+        Assert.True(vm.CvcPaused);
+        await Task.Delay(300); // a move already being played may finish
+        var frozen = engine.MoveHistory.Count;
+        await Task.Delay(1500); // well past the move delay: nothing more is played
+        Assert.Equal(frozen, engine.MoveHistory.Count);
+
+        vm.ToggleCvcPause();
+        Assert.False(vm.CvcPaused);
+        deadline = DateTime.UtcNow.AddSeconds(5);
+        while (engine.MoveHistory.Count <= frozen && engine.Result == GameResult.InProgress && DateTime.UtcNow < deadline) await Task.Delay(20);
+        Assert.True(engine.MoveHistory.Count > frozen || engine.Result != GameResult.InProgress, "Play should carry on after resuming.");
+    }
+
+    [Fact]
+    public async Task CvC_ANewGame_PlaysEvenIfTheLastOneWasPaused_AndOtherModesCantPause()
+    {
+        var engine = CreateEngine();
+        var vm = CreateViewModel(engine);
+        await vm.HandleModeChangedAsync(GameMode.CvC);
+        vm.ToggleCvcPause();
+        await vm.StartNewGameAsync();
+        Assert.False(vm.CvcPaused);
+
+        await vm.HandleModeChangedAsync(GameMode.PvP);
+        Assert.False(vm.CanPauseCvc);
+        vm.ToggleCvcPause();
+        Assert.False(vm.CvcPaused);
+    }
+
+    [Fact]
     public async Task CvC_TheNextGame_ClearsTheResultNote_AndStopsTheConfetti()
     {
         var engine = CreateEngine();

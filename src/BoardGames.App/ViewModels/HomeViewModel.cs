@@ -324,6 +324,7 @@ public sealed partial class HomeViewModel : IDisposable
         VoiceFeedback = null;
         if (!_gauntletStarting) await DropGauntletAsync(); // and so is the gauntlet, unless this is its next game
         _cvcScheduler.Cancel();
+        _cvcScheduler.ClearPause(); // a new game plays
         _cameraOverlay.Reset();
         await StopConfettiAsync();
         _resultPersisted = false;
@@ -364,6 +365,7 @@ public sealed partial class HomeViewModel : IDisposable
         {
             // Show the lobby; the game starts when a room is created or joined.
             _cvcScheduler.Cancel();
+            _cvcScheduler.ClearPause();
             OnlineError = null;
             NotifyStateChanged();
             return;
