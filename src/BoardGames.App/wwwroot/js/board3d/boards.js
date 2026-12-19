@@ -82,6 +82,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Yacht': return buildYacht(B, scene, mats, state);
         case 'ShutTheBox': return buildShutTheBox(B, scene, mats, state);
         case 'Nim': return buildNim(B, scene, mats, state);
+        case 'Focus': return buildFocus(B, scene, mats, state);
         case 'PegSolitaire': return buildPegSolitaire(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
@@ -4778,4 +4779,63 @@ function buildNim(B, scene, mats, state) {
         }
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.7 }, markerLift: 0.01 };
+}
+
+// ── Focus: an 8×8 board with three squares cut from each corner; reserves and captures in two of the corners ─
+
+/** As FocusRules: the 52 squares, X's reserve and captures bottom left (56, 57), O's top right (7, 6). */
+export const FOCUS = {
+    isSquare: i => {
+        const r = Math.floor(i / 8), c = i % 8;
+        return !((r === 0 || r === 7) && (c <= 1 || c >= 6)) && !((c === 0 || c === 7) && (r === 1 || r === 6));
+    },
+    trays: [56, 57, 7, 6],
+    xz: i => ({ x: (i % 8) - 3.5, z: 3.5 - Math.floor(i / 8) }),
+};
+
+function buildFocus(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const wood = mats.wood('focus-frame', '#6a4426', '#3a2210', 1963, 0.4);
+    // A cross-shaped slab: the 6×8 and 8×6 bands, then the playing face drawn on top.
+    for (const [w, d] of [[8.5, 6.5], [6.5, 8.5]]) {
+        const slab = B.MeshBuilder.CreateBox('focus-slab', { width: w, height: 0.3, depth: d }, scene);
+        slab.position.y = -0.17; slab.material = wood; slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+    }
+    const res = 96, N = 8 * res;
+    const face = B.MeshBuilder.CreateGround('focus-face', { width: 8, height: 8 }, scene);
+    face.position.y = -0.018;
+    face.material = mats.canvas('focus-face', N, N, (ctx, w) => {
+        ctx.clearRect(0, 0, w, w);
+        for (let i = 0; i < 64; i++) {
+            if (!FOCUS.isSquare(i)) continue;
+            const r = Math.floor(i / 8), c = i % 8;
+            ctx.fillStyle = (r + c) % 2 ? '#d9c69a' : '#efe2bf';
+            ctx.fillRect(c * res, r * res, res, res);
+            ctx.strokeStyle = 'rgba(60, 36, 16, 0.55)'; ctx.lineWidth = 3;
+            ctx.strokeRect(c * res + 1.5, r * res + 1.5, res - 3, res - 3);
+        }
+        // The middle 6×6 where the game starts, ruled a little heavier.
+        ctx.strokeStyle = 'rgba(120, 40, 30, 0.5)'; ctx.lineWidth = 6;
+        ctx.strokeRect(res, res, 6 * res, 6 * res);
+    }, { alpha: true, gloss: 0.3 });
+    face.material.diffuseTexture && (face.material.diffuseTexture.hasAlpha = true);
+    face.receiveShadows = true; face.isPickable = false; face.parent = root;
+    // Felt-lined trays in the two cut corners for the reserves and captures.
+    for (const [i, hex] of [[56, '#5a1a16'], [57, '#1d3a26'], [7, '#1d3a26'], [6, '#5a1a16']]) {
+        const { x, z } = FOCUS.xz(i);
+        const block = B.MeshBuilder.CreateBox('focus-tray-block', { width: 1.0, height: 0.3, depth: 1.0 }, scene);
+        block.position.set(x, -0.17, z); block.material = wood; block.receiveShadows = true; block.isPickable = false; block.parent = root;
+        const tray = B.MeshBuilder.CreateBox('focus-tray', { width: 0.86, height: 0.04, depth: 0.86 }, scene);
+        tray.position.set(x, -0.03, z); tray.material = mats.plastic(hex, { gloss: 0.05 }); tray.isPickable = false; tray.parent = root;
+    }
+    for (let i = 0; i < 64; i++) {
+        if (!FOCUS.isSquare(i) && !FOCUS.trays.includes(i)) continue;
+        const { x, z } = FOCUS.xz(i);
+        const pick = B.MeshBuilder.CreateBox(`tile-${i}`, { width: 0.98, height: TILE_H, depth: 0.98 }, scene);
+        pick.position.set(x, -TILE_H / 2, z);
+        pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
+        cells.set(i, { pos: new B.Vector3(x, 0, z), pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.02 };
 }

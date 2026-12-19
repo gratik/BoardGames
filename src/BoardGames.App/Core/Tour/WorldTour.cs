@@ -181,6 +181,8 @@ public static class WorldTour
                 "Pegs and knight's-move links, in the family of Alex Randolph's TwixT, one of 3M's bookshelf games: bridge your edges before your opponent walls them off."),
             new(GameType.Y, "United States", "1953",
                 "First described by John Milnor in the early 1950s, and found again by Craige Schensted and Charles Titus: join all three sides of a triangle. Like Hex, it can never be drawn."),
+            new(GameType.Focus, "New York", "1963",
+                "Sid Sackson's stacking game, from his home in the Bronx; it won the 1981 Spiel des Jahres, the German game of the year, and was sold in America as Domination."),
             new(GameType.LinesOfAction, "United States", "1960s",
                 "Invented by Claude Soucie and published in Sid Sackson's book of games in 1969."),
             new(GameType.ConnectFour, "United States", "1970s",

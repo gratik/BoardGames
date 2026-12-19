@@ -25,7 +25,23 @@
         {
             <span class="mahjong-tile mahjong-back"></span>
         }
-        @if (CurrentGame == GameType.Nim)
+        @if (CurrentGame == GameType.Focus)
+        {
+            if (Value != Player.None && FocusRules.IsSquare(Index))
+            {
+                <span class="focus-stack" aria-hidden="true">
+                    @foreach (var p in Enumerable.Reverse(FocusRules.Pieces(Count)))
+                    {
+                        <span class="focus-disc focus-@p.ToString().ToLower()"></span>
+                    }
+                </span>
+            }
+            else if (Value != Player.None && Count > 0)
+            {
+                <span class="focus-pile" aria-hidden="true"><span class="focus-disc focus-@Value.ToString().ToLower()"></span>×@Count</span>
+            }
+        }
+        else if (CurrentGame == GameType.Nim)
         {
             if (Value != Player.None && Index != NimRules.LastCell) { <span class="nim-match" aria-hidden="true"></span> }
         }

@@ -76,5 +76,6 @@ public enum GameType
     Yacht,
     PegSolitaire,
     ShutTheBox,
-    Nim
+    Nim,
+    Focus
 }

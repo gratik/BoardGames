@@ -126,6 +126,7 @@ export class PieceFactory {
                 : variant.startsWith('purse|') ? this.landlordPurse(owner, variant) : variant.startsWith('treasury|') ? this.landlordTreasury(variant) : null;
             case 'PegSolitaire': return this.solitaireMarble();
             case 'Nim': return piece === 'Pawn' ? this.match(variant) : null;
+            case 'Focus': return this.focusStack(owner, variant);
             case 'ShutTheBox': return piece === 'Pawn' ? this.boxTile(variant) : piece === 'Hit' ? this.yachtDie(`${variant}|0`)
                 : piece === 'Queen' ? this.yachtCup(owner, '0', false) : this.yachtScore(owner, 'King', variant);
             case 'Yacht': return piece === 'Hit' ? this.yachtDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, variant) : this.yachtScore(owner, piece, variant);
@@ -783,6 +784,37 @@ export class PieceFactory {
         swirl.position.y = 0.2; swirl.rotation.set(0.7, 0.3, 0.4);
         swirl.material = this.mats.plastic('#f2f6fa', { gloss: 0.9 });
         swirl.scaling.setAll(0.98); swirl.parent = root;
+        return root;
+    }
+
+    // Focus ----------------------------------------------------------------------
+
+    /**
+     * A Focus stack, bottom to top (variant: the stack as FocusRules.Code, a leading 1 then a bit a piece,
+     * 1 = red), or a pile in a corner tray (variant: pile|count, all of the owner's colour). Red and green
+     * square-edged discs, as the 1960s sets.
+     */
+    focusStack(owner, variant) {
+        const B = this.B;
+        let pieces;
+        if (variant.startsWith('pile|')) {
+            const n = Math.min(parseInt(variant.slice(5), 10) || 0, 18);
+            pieces = Array(n).fill(owner === 1);
+        } else {
+            const code = parseInt(variant, 10) || 0;
+            const h = code > 0 ? Math.floor(Math.log2(code)) : 0;
+            pieces = [];
+            for (let k = 0; k < h; k++) pieces.push(((code >> k) & 1) === 1);
+        }
+        if (!pieces.length) return null;
+        const root = this.root(`focus-${owner}-${variant}`);
+        const red = this.mats.plastic('#c4302a', { gloss: 0.55 }), green = this.mats.plastic('#2c8a48', { gloss: 0.55 });
+        const H = 0.12;
+        pieces.forEach((isRed, k) => {
+            const disc = B.MeshBuilder.CreateCylinder('focus-piece', { diameter: 0.74, height: H - 0.01, tessellation: 32 }, this.scene);
+            disc.position.set(Math.sin(k * 2.3) * 0.02, k * H + H / 2, Math.cos(k * 2.3) * 0.02);
+            disc.material = isRed ? red : green; disc.parent = root;
+        });
         return root;
     }
 

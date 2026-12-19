@@ -1,3 +1,4 @@
+using System.Linq;
 using BoardGames.App.Core.Models;
 
 namespace BoardGames.App.Core.Services;
@@ -56,6 +57,8 @@ public static class CellDescription
         (GameType.LAttaque, Player.O) => "Blue",
         (GameType.Outbreak, Player.X) => "Green",
         (GameType.Outbreak, Player.O) => "Purple",
+        (GameType.Focus, Player.X) => "Red",
+        (GameType.Focus, Player.O) => "Green",
         (GameType.Lasca or GameType.Camelot, Player.X) => "White",
         (GameType.Lasca or GameType.Camelot, Player.O) => "Black",
         (GameType.Fanorona, Player.X) => "White",
@@ -514,6 +517,8 @@ public static class CellDescription
                 return GooseCell(index, owner, count);
             case GameType.LandlordsGame when size == LandlordsGameRules.Size:
                 return LandlordCell(index, owner, count);
+            case GameType.Focus when size == FocusRules.Size:
+                return FocusCell(index, owner, count);
             case GameType.Nim when size == NimRules.Size:
                 if (index == NimRules.LastCell) return owner == Player.None ? "Nobody has taken yet" : $"{(owner == Player.X ? "X" : "O")} took last";
                 return owner == Player.None ? "Empty" : $"Heap {index / NimRules.Size + 1}, match {index % NimRules.Size + 1}";
@@ -817,6 +822,23 @@ public static class CellDescription
     }
 
     /// <summary>
+    /// <summary>Focus: "d4, stack of 3, Red on top (Red, Green, Red from the bottom)", the reserves and captures.</summary>
+    private static string FocusCell(int index, Player owner, int count)
+    {
+        string Side(Player p) => SideWord(GameType.Focus, p)!;
+        foreach (var p in new[] { Player.X, Player.O })
+        {
+            if (index == FocusRules.ReserveCell(p)) return count == 0 ? $"{Side(p)}'s reserve, empty" : $"{Side(p)}'s reserve, {count} piece{(count == 1 ? "" : "s")}";
+            if (index == FocusRules.CapturedCell(p)) return count == 0 ? $"{Side(p)} has captured nothing" : $"{Side(p)} has captured {count}";
+        }
+        if (!FocusRules.IsSquare(index)) return "Off the board";
+        string square = FocusRules.SquareName(index);
+        if (owner == Player.None) return $"{square}, empty";
+        int h = FocusRules.Height(count);
+        if (h == 1) return $"{square}, {Side(owner)}";
+        return $"{square}, stack of {h}, {Side(owner)} on top ({string.Join(", ", FocusRules.Pieces(count).Select(Side))} from the bottom)";
+    }
+
     /// Lasca's squares by name, each column read from the top: "d4, White officer", or "c3, White
     /// column of 4: a soldier on top, 1 more White, 2 Black prisoners (1 an officer)".
     /// </summary>

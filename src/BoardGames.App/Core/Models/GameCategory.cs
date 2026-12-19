@@ -28,6 +28,7 @@ public static class GameCategories
         [GameType.Shogi] = GameCategory.ChessAndDraughts,
         [GameType.Draughts] = GameCategory.ChessAndDraughts,
         [GameType.Lasca] = GameCategory.ChessAndDraughts,
+        [GameType.Focus] = GameCategory.Capture,
         [GameType.Camelot] = GameCategory.ChessAndDraughts,
         [GameType.TakeTheBrain] = GameCategory.ChessAndDraughts,
         [GameType.Breakthrough] = GameCategory.ChessAndDraughts,

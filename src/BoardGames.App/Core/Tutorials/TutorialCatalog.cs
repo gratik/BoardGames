@@ -373,6 +373,14 @@ public static class TutorialCatalog
             Play("Make your next move. Pieces that reach the far three ranks may promote: you'll be asked."),
             Say("Checkmate the enemy king to win. " + Finish),
         ]),
+        new(GameType.Focus,
+        [
+            Say("You play Red and move first. Every square starts with one piece; a stack belongs to whoever's piece is on top."),
+            Play("Pick one of your pieces and move it one square onto a neighbouring piece: it goes on top, so you now control a stack of two."),
+            Say("A stack moves as many squares as pieces you take off its top: two pieces go two squares. Over five high, the bottom pieces come off: yours to your reserve, Green's captured."),
+            Play("Make another move. A reserve piece, once you have one, can be dropped on any square instead."),
+            Say("Leave Green with no stack on top and no reserve to win. " + Finish),
+        ]),
         new(GameType.LinesOfAction,
         [
             Say("You play Black, on the top and bottom rows. Your aim is to join all twelve of your pieces into one group, touching across sides or corners."),
