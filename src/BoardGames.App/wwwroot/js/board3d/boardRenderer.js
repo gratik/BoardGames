@@ -1208,6 +1208,7 @@ class BoardRenderer {
         switch (this.state.game) {
             case 'TicTacToe': return 'neon';
             case 'Othello': case 'Hex': case 'Y': return 'stone';
+            case 'Threeways': return 'chime';
             case 'Outbreak': return 'chime';
             case 'CodeBreaker': return 'peg';
             case 'Amazons': return e.piece === 'Arrow' ? 'arrow' : 'land';

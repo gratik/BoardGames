@@ -217,6 +217,9 @@ public static class GameCatalog
         new(GameType.Camelot, "Camelot", typeof(CamelotRules), CamelotRules.Size,
             FirstSide: "White (moves first)", SecondSide: "Black", ShowsCaptures: true,
             Icon: "🏰", Tagline: "George Parker's knights and men on 160 squares: canter over your own, jump the enemy, and get two pieces into their castle"),
+        new(GameType.Threeways, "Threeways", typeof(ThreewaysRules), ThreewaysRules.Size,
+            FirstSide: "Amber (moves first)", SecondSide: "Jade",
+            Icon: "💠", Tagline: "Win with a ring, a bridge between two corners, or a fork joining three sides"),
         new(GameType.Y, "Y", typeof(YRules), YRules.Side,
             FirstSide: "Black (moves first)", SecondSide: "White",
             Icon: "🔺", Tagline: "Join all three sides of a triangle of hexagons with one group"),
@@ -266,6 +269,7 @@ public static class GameCatalog
             GameType.LAttaque => (first ? "🟥" : "🟦", false),
             GameType.Overboard => (first ? "🟠" : "⚪", false),
             GameType.Y => (first ? "⚫" : "⚪", false), // the default traditional stones, as Go
+            GameType.Threeways => (first ? "🟠" : "🟢", false),
             GameType.Hnefatafl => (first ? "⚔️" : "🛡", false),
             GameType.Xiangqi or GameType.Janggi => (PalaceChess.Glyph(game, PieceType.King, side), true),
             GameType.Hex => ("⬢", true),

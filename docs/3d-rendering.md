@@ -210,6 +210,10 @@ The board (`buildHasamiShogi`) is Shogi's kaya board, 9×9 with no hand stands. 
 
 `buildLAttaque` paints a printed battlefield, 9 × 10, with the three lakes as water; cells are `row*10+col`, column 9 left for the rules' state. Each piece is a standing card in a wooden foot (`lattaqueCard`). Its variant is its rank (`counts & 15`), which `BoardSceneState` blanks wherever the viewer mustn't know it (a hidden card is sent as owner and `Concealed`, like a domino's back), so a card shows its rank on both faces where the viewer knows it, and the crossed-sabres back on both where they don't: the board never shows which way a card faces. A card revealed in a battle wears a white cap and pennant. The backdrop (`paintMapRoom`) is a 1910 map room.
 
+## Threeways
+
+`buildThreeways` lays walnut hexagons in a hexagon, 8 to a side, on an ebony frame; cells are `g*15+c` on the rules' axial grid, each row shifted half a hex, so the board's top and bottom are flat and its corners point left and right, as a cylinder's six sides do. Corner tiles are brass and side tiles pale maple, since corners and sides are what bridges and forks join. Stones are amber and jade glass (`glassStone`), landing with a chime. The backdrop is a Dutch canal-house attic at dusk (`paintCanalAttic`).
+
 ## Y
 
 `buildY` lays birch hexagons in a triangle, 13 to a side, over a dark triangular base; cells are `r*13+c` with `c <= r` (row 0 is the apex), each row starting half a hex further left. A border hex runs beyond each side in its own colour (left teal, right rose, bottom amber), since both players need all three. Stones are Go's (`STONE_GAMES`, so the Traditional Go stones setting covers Y). The backdrop is a 1950s university common room with hexagons and proofs on the blackboard (`paintCommonRoom`).

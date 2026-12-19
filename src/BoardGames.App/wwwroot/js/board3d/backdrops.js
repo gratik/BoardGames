@@ -165,6 +165,38 @@ function paintDeck(ctx) {
     vgrad(ctx, HORIZON + 92, PANO_H, [[0, '#8a6a44'], [1, '#4a321c']]);
 }
 
+/** Threeways: a Dutch canal-house attic at dusk: beams, a round window on the gables and the canal, a lamp, a shelf of games. */
+function paintCanalAttic(ctx) {
+    const r = rng(1607);
+    vgrad(ctx, 0, HORIZON, [[0, '#5a4636'], [1, '#3a2c22']]);
+    // Roof beams, sloping in from both ends.
+    ctx.fillStyle = '#2a1e16';
+    for (let x = 0; x < PANO_W; x += 256) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 40, 0); ctx.lineTo(x + 140, HORIZON); ctx.lineTo(x + 100, HORIZON); ctx.closePath(); ctx.fill(); }
+    // The round window: dusk over the canal and a row of gabled houses, lit windows doubled in the water.
+    const wx = 1024, wy = 210, wr = 150;
+    ctx.save(); ctx.beginPath(); ctx.arc(wx, wy, wr, 0, Math.PI * 2); ctx.clip();
+    vgrad(ctx, wy - wr, wy + 10, [[0, '#3a3a6a'], [1, '#e89a6a']], wx - wr, wr * 2);
+    const houses = ['#5a3a2a', '#3a2a2a', '#6a4a3a', '#4a3030', '#5a4232'];
+    for (let k = 0; k < 6; k++) {
+        const hx = wx - wr + k * 52, hw = 50, hh = 70 + r() * 40, top = wy + 20 - hh;
+        ctx.fillStyle = houses[k % houses.length];
+        ctx.beginPath(); ctx.moveTo(hx, wy + 20); ctx.lineTo(hx, top + 14); ctx.lineTo(hx + hw / 2, top - 10); ctx.lineTo(hx + hw, top + 14); ctx.lineTo(hx + hw, wy + 20); ctx.closePath(); ctx.fill();
+        for (let j = 0; j < 3; j++) { ctx.fillStyle = r() < 0.6 ? '#f2c878' : '#2a2030'; ctx.fillRect(hx + 8 + (j % 2) * 20, top + 20 + Math.floor(j / 2) * 22, 10, 12); }
+    }
+    vgrad(ctx, wy + 20, wy + wr, [[0, '#2a3050'], [1, '#141828']], wx - wr, wr * 2);
+    for (let k = 0; k < 30; k++) { ctx.fillStyle = 'rgba(242, 200, 120, 0.5)'; ctx.fillRect(wx - wr + r() * wr * 2, wy + 30 + r() * 80, 8 + r() * 10, 2); }
+    ctx.restore();
+    ctx.strokeStyle = '#2a1e16'; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(wx, wy, wr, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(wx - wr, wy); ctx.lineTo(wx + wr, wy); ctx.moveTo(wx, wy - wr); ctx.lineTo(wx, wy + wr); ctx.stroke();
+    // A shelf of game boxes, and an oil lamp's glow.
+    ctx.fillStyle = '#4a3020'; ctx.fillRect(220, 300, 420, 12);
+    const boxes = ['#8a2a2a', '#2a5a8a', '#c8a050', '#3a6a3a', '#6a3a7a', '#a86a2a'];
+    for (let k = 0, x = 230; k < 9; k++) { const w = 30 + r() * 30, h = 60 + r() * 50; ctx.fillStyle = boxes[k % boxes.length]; ctx.fillRect(x, 300 - h, w, h); x += w + 6; }
+    glowDot(ctx, 1600, HORIZON - 140, 150, 'rgba(255, 200, 120, 0.4)');
+    blob(ctx, 1600, HORIZON - 150, 22, 30, '#f2d088');
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#4a3424'], [1, '#1e140c']]);
+}
+
 /** Y: a 1950s university common room: a blackboard of hexagons and proofs, tall Gothic windows, leather armchairs. */
 function paintCommonRoom(ctx) {
     const r = rng(1501);
@@ -2194,6 +2226,7 @@ const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
+    Threeways: { pano: paintCanalAttic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#3a3448', sun: '#ffe2b8', hemi: '#e8dcc8', ground: '#4a3424' },
     Y: { pano: paintCommonRoom, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#d8cdb8', sun: '#fff2dc', hemi: '#f4ead8', ground: '#5a4430' },
     LAttaque: { pano: paintMapRoom, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#2a2018', sun: '#ffe0b0', hemi: '#f2e2c4', ground: '#3a2a1a' },
     Outbreak: { pano: paintLab, floor: 'labTile', nearTiles: 2, horizon: 0.42, panoX: 0, fog: '#cfdcdf', sun: '#ffffff', hemi: '#eef6f8', ground: '#b8c4c8' },

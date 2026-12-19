@@ -189,6 +189,14 @@ public static class TutorialCatalog
             Play("Your turn again.", showMoves: false),
             Say(Finish),
         ]),
+        new(GameType.Threeways,
+        [
+            Say("Threeways is played on a hexagon of hexagons. You play Amber; take turns placing stones, which never move."),
+            Play("Place a stone anywhere.", showMoves: false),
+            Say("There are three ways to win with one connected group: a ring around any point, a bridge joining two of the six corners, or a fork joining three of the six sides. A corner isn't part of a side."),
+            Play("Your turn again. Keep an eye on all three of the computer's threats, not just one.", showMoves: false),
+            Say("If you go first, the computer may take your first stone (the pie rule), so a stone near the rim is safer than one in the middle. " + Finish),
+        ]),
         new(GameType.Y,
         [
             Say("Y is played on a triangle of hexagons. Both of you are trying to do the same thing: join all three sides with one connected group of stones."),

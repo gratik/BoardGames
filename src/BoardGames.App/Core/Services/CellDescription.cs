@@ -44,6 +44,8 @@ public static class CellDescription
         (GameType.LinesOfAction, Player.O) => "White",
         (GameType.Surakarta or GameType.Amazons or GameType.MuTorere or GameType.MakYek, Player.X) => "White",
         (GameType.Surakarta or GameType.Amazons or GameType.MuTorere or GameType.MakYek, Player.O) => "Black",
+        (GameType.Threeways, Player.X) => "Amber",
+        (GameType.Threeways, Player.O) => "Jade",
         (GameType.Y, Player.X) => "Black",
         (GameType.Y, Player.O) => "White",
         (GameType.Overboard, Player.X) => "Copper",
@@ -322,6 +324,10 @@ public static class CellDescription
                 return LascaCell(index, owner, count);
             case GameType.Camelot when size == CamelotRules.Size:
                 return CamelotCell(index, owner, piece);
+            case GameType.Threeways when size == ThreewaysRules.Size:
+                if (!ThreewaysRules.IsPoint(index)) return "Not a point";
+                var place = ThreewaysRules.Corner(index) != 0 ? ", a corner" : ThreewaysRules.Edge(index) != 0 ? ", on a side" : "";
+                return $"{ThreewaysRules.PointName(index)}{place}, {(owner == Player.None ? "empty" : who + " stone")}";
             case GameType.Y when size == YRules.Side:
                 return !YRules.IsPoint(index) ? "Not a point"
                     : $"{YRules.PointName(index)}, {(owner == Player.None ? "empty" : who + " stone")}";

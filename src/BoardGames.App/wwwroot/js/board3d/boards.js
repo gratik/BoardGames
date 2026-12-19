@@ -31,6 +31,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'NineMensMorris': return buildMorris(B, scene, mats, state);
         case 'Hex': return buildHex(B, scene, mats, state);
         case 'Y': return buildY(B, scene, mats, state);
+        case 'Threeways': return buildThreeways(B, scene, mats, state);
         case 'DotsAndBoxes': return buildDots(B, scene, mats, state);
         case 'ChineseCheckers': return buildStar(B, scene, mats, state);
         case 'Backgammon': return buildBackgammon(B, scene, mats, state);
@@ -1016,6 +1017,50 @@ function buildY(B, scene, mats, state) {
 
     tileTemplate.dispose();
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.012 };
+}
+
+// ── Threeways: a hexagon of walnut hexagons, brass corners, a pale inlay along each side ─
+
+function buildThreeways(B, scene, mats, state) {
+    const { size } = state;
+    const mid = (size - 1) / 2;
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    // Axial grid (column − mid, row − mid): each row shifted half a hex, so the board's top and bottom are flat.
+    const place = (g, c) => new B.Vector3(((c - mid) + (g - mid) / 2) * HEX_W, 0, -(g - mid) * HEX_ROW);
+    const isPoint = (g, c) => { const q = c - mid, r = g - mid; return Math.abs(q) <= mid && Math.abs(r) <= mid && Math.abs(q + r) <= mid; };
+    const corner = (g, c) => { const q = c - mid, r = g - mid, s = -q - r; return [Math.abs(q), Math.abs(r), Math.abs(s)].filter(v => v === mid).length === 2; };
+    const side = (g, c) => { const q = c - mid, r = g - mid, s = -q - r; return Math.max(Math.abs(q), Math.abs(r), Math.abs(s)) === mid; };
+
+    const walnut = mats.wood('threeways-walnut', '#6a4428', '#3e2614', 1601, 0.5);
+    const inlay = mats.wood('threeways-maple', '#d8c49a', '#b89c6c', 1603, 0.45);
+    const brass = mats.metal('#c8a050');
+    const template = B.MeshBuilder.CreateCylinder('threeways-tile', { diameter: HEX_R * 2 * 0.94, height: 0.12, tessellation: 6 }, scene);
+    template.rotation.y = Math.PI / 6; // pointy-top
+    template.receiveShadows = true;
+    template.setEnabled(false);
+    for (let g = 0; g < size; g++) for (let c = 0; c < size; c++) {
+        if (!isPoint(g, c)) continue;
+        const index = g * size + c;
+        const pos = place(g, c);
+        const tile = template.clone(`tile-${index}`);
+        tile.setEnabled(true);
+        tile.material = corner(g, c) ? brass : side(g, c) ? inlay : walnut;
+        tile.position.set(pos.x, -0.06, pos.z);
+        tile.metadata = { cell: index };
+        tile.parent = root;
+        cells.set(index, { pos, pick: tile });
+    }
+    template.dispose();
+
+    // A dark hexagonal frame under it all; a cylinder's corners point left and right, as the board's do.
+    const frame = B.MeshBuilder.CreateCylinder('threeways-frame', { diameter: (2 * mid + 2.4) * HEX_W, height: 0.24, tessellation: 6 }, scene);
+    frame.position.y = -0.16;
+    frame.material = mats.wood('threeways-ebony', '#2a1a10', '#140c06', 1605, 0.55);
+    frame.receiveShadows = true;
+    frame.isPickable = false;
+    frame.parent = root;
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.7 }, markerLift: 0.012 };
 }
 
 // ── Dots and Boxes: graph paper on a clipboard ────────────────────────

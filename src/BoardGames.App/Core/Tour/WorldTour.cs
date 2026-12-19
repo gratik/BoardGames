@@ -107,6 +107,8 @@ public static class WorldTour
                 "Patented by Hermance Edan in 1908 and sold in Paris department stores: the game of hidden ranks that Stratego copied after the Second World War."),
             new(GameType.Outbreak, "Britain", "1988",
                 "Invented as a computer game called Infection; it reached arcades in 1990 as Ataxx, and hides inside The 7th Guest as the microscope puzzle."),
+            new(GameType.Threeways, "Netherlands", "1979",
+                "Rings, bridges and forks, in the family of Christian Freeling's Havannah: three ways to win, and a draw almost never."),
             new(GameType.FoxAndGeese, "Northern Europe", "Medieval",
                 "One of the hunt games of medieval Northern Europe, named in Icelandic sagas."),
             new(GameType.Chess, "India to Europe", "From the 500s",

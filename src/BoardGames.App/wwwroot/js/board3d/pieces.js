@@ -82,6 +82,7 @@ export class PieceFactory {
             case 'Othello': return this.othelloDisc(owner);
             case 'Gomoku': case 'Go': case 'Y': return this.traditionalStones ? this.goStone(owner) : this.stone(owner);
             case 'Hex': return this.stone(owner);
+            case 'Threeways': return this.glassStone(owner);
             case 'ConnectFour': return this.connectDisc(owner);
             case 'TakeTheBrain': return this.brainPiece(piece, owner);
             case 'Battleship': return this.battleship(piece, owner, variant);
@@ -355,6 +356,13 @@ export class PieceFactory {
         const mat = this.mats.plastic(this.ownerHex(owner), { gloss: 0.95 });
         const root = this.root(`stone-${owner}`);
         this.lathe('stone', this.lensProfile(), mat, root, 40);
+        return root;
+    }
+
+    /** Threeways: a stone of amber or jade glass. */
+    glassStone(owner) {
+        const root = this.root(`glass-stone-${owner}`);
+        this.lathe('stone', this.lensProfile(), this.mats.glass(owner === 1 ? '#e8902a' : '#2aa070'), root, 40);
         return root;
     }
 

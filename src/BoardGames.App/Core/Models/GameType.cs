@@ -58,5 +58,6 @@ public enum GameType
     Outbreak,
     LAttaque,
     Overboard,
-    Y
+    Y,
+    Threeways
 }
