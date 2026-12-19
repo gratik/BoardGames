@@ -240,6 +240,10 @@ A lawn on a wooden bed (`buildHedgerow`, geometry in `HEDGEROW`): 81 paving ston
 
 An 8×8 board with three squares cut from each corner (`buildFocus`, geometry in `FOCUS`): a cross-shaped walnut slab with the 52 squares painted on, and felt trays on wooden blocks in two of the cut corners for each side's reserve and captures. Stacks are red and green discs built bottom to top from the square's count (`focusStack`, variant the stack's code or `pile|n` for a tray). A 1960s den backdrop, as Lines of Action (both from Sid Sackson's world), with cool jazz.
 
+## Sprouts
+
+A sheet of squared paper on a desk (`buildSprouts`, geometry in `SPROUTS`, 0.36 a cell), with a pencil beside it, in a book-lined den. Spots are ink dots, grey once they have three lines (`sproutSpot`); each line cell draws strokes from its middle toward the neighbours it joins, all the way into a spot (`sproutLine`, variant `bits|spotBits|pending`), blue ink for the first player, red for the second, pencil grey while the line is still being drawn.
+
 ## Nim
 
 Matches lie in rows on green baize in a card-table frame (`buildNim`, geometry in `NIM`), each a pale stick with a red head (`match`), turned a hair differently by its place in the heap. A Regency club backdrop with lounge music.

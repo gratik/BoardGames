@@ -287,3 +287,9 @@
 .ff-dark { background: #5a3418; border-color: #2a1608; }
 .ff-square { border-radius: 0.12em; }
 .ff-hollow { background-image: radial-gradient(circle, rgba(0, 0, 0, 0.75) 0 0.28em, transparent 0.3em); }
+
+/* Sprouts: spots, and the cells a line runs through. */
+.sprout-spot { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 50%; background: #1a1a22; }
+.sprout-ink { display: inline-block; width: 0.45em; height: 0.45em; border-radius: 50%; }
+.sprout-x { background: #2a4fb0; }
+.sprout-o { background: #b0302a; }

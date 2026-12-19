@@ -81,5 +81,6 @@ public enum GameType
     Hedgerow,
     Fourfold,
     Morabaraba,
-    Chamgonu
+    Chamgonu,
+    Sprouts
 }

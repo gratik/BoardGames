@@ -25,7 +25,14 @@
         {
             <span class="mahjong-tile mahjong-back"></span>
         }
-        @if (CurrentGame == GameType.Fourfold)
+        @if (CurrentGame == GameType.Sprouts)
+        {
+            if (Value != Player.None && SproutsRules.IsPaper(Index))
+            {
+                <span class="@(Piece == PieceType.Pawn ? "sprout-spot" : $"sprout-ink sprout-{Value.ToString().ToLower()}")" aria-hidden="true"></span>
+            }
+        }
+        else if (CurrentGame == GameType.Fourfold)
         {
             if (Count > 0 && Index != FourfoldRules.GiverCell)
             {

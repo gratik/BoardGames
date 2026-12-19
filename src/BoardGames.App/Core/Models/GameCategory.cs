@@ -65,6 +65,7 @@ public static class GameCategories
         [GameType.Amazons] = GameCategory.Territory,
         [GameType.DotsAndBoxes] = GameCategory.Territory,
         [GameType.Nim] = GameCategory.Territory,
+        [GameType.Sprouts] = GameCategory.Territory,
         [GameType.MuTorere] = GameCategory.Territory,
         [GameType.Outbreak] = GameCategory.Territory,
 

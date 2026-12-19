@@ -333,6 +333,14 @@ public static class TutorialCatalog
             Play("Keep rolling and deciding."),
             Say("Each pass of Mother Earth pays $100 wages. After five rounds the richest wins, counting cash, lots and luxury tickets, less any notes owed to the bank. " + Finish),
         ]),
+        new(GameType.Sprouts,
+        [
+            Say("Three spots on a sheet of paper. On your turn, draw a line from a spot to another spot, or back to itself, and a new spot sprouts in the middle of it."),
+            Play("Click a spot, then click another spot: the line is drawn round anything in the way. Click the paper in between first to steer it."),
+            Say("Lines can't cross, and a spot can have at most three lines (a new spot starts with two). The computer drew its line."),
+            Play("Draw another line."),
+            Say("Whoever can't draw a line loses. Enclosing spots so they can't be reached is how games are won. " + Finish),
+        ]),
         new(GameType.Nim,
         [
             Say("Four heaps of matches: 1, 3, 5 and 7. On your turn take as many as you like, at least one, from a single heap. Whoever takes the last match loses."),

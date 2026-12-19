@@ -129,6 +129,7 @@ export class PieceFactory {
             case 'PegSolitaire': return this.solitaireMarble();
             case 'Nim': return piece === 'Pawn' ? this.match(variant) : null;
             case 'Focus': return this.focusStack(owner, variant);
+            case 'Sprouts': return piece === 'Pawn' ? this.sproutSpot(variant) : this.sproutLine(owner, variant);
             case 'Fourfold': return piece === 'Pawn' ? this.fourfoldPiece(variant) : null;
             case 'Hedgerow': return piece === 'Pawn' ? this.hedgePawn(owner) : this.hedge(variant);
             case 'ShutTheBox': return piece === 'Pawn' ? this.boxTile(variant) : piece === 'Hit' ? this.yachtDie(`${variant}|0`)
@@ -788,6 +789,38 @@ export class PieceFactory {
         swirl.position.y = 0.2; swirl.rotation.set(0.7, 0.3, 0.4);
         swirl.material = this.mats.plastic('#f2f6fa', { gloss: 0.9 });
         swirl.scaling.setAll(0.98); swirl.parent = root;
+        return root;
+    }
+
+    // Sprouts --------------------------------------------------------------------
+
+    /** A spot of ink (variant: its lines); greyed once it has all three. */
+    sproutSpot(variant) {
+        const lines = parseInt(variant, 10) || 0;
+        const root = this.root(`sprout-spot-${lines}`);
+        const dot = this.B.MeshBuilder.CreateCylinder('sprout-dot', { diameter: 0.4, height: 0.03, tessellation: 24 }, this.scene);
+        dot.position.y = 0.015; dot.material = this.mats.plastic(lines >= 3 ? '#8a8a8a' : '#1a1a22', { gloss: 0.3 }); dot.parent = root;
+        return root;
+    }
+
+    /**
+     * A piece of drawn line through one cell (variant: bits|spotBits|pending; bits 1 up, 2 right, 4 down,
+     * 8 left): a stroke from the middle toward each neighbour it joins, all the way into a spot. Blue
+     * ink for the first player, red for the second, pencil grey while still being drawn.
+     */
+    sproutLine(owner, variant) {
+        const [bits, spotBits, pending] = variant.split('|').map(v => parseInt(v, 10) || 0);
+        const root = this.root(`sprout-line-${owner}-${variant}`);
+        const mat = this.mats.plastic(pending ? '#7a7a7a' : owner === 1 ? '#2a4fb0' : '#b0302a', { gloss: 0.25 });
+        const S = 0.36;
+        const knot = this.B.MeshBuilder.CreateCylinder('sprout-knot', { diameter: 0.08, height: 0.02, tessellation: 12 }, this.scene);
+        knot.position.y = 0.012; knot.material = mat; knot.parent = root;
+        for (const [bit, dx, dz] of [[1, 0, 1], [2, 1, 0], [4, 0, -1], [8, -1, 0]]) {
+            if (!(bits & bit)) continue;
+            const len = spotBits & bit ? S : S / 2 + 0.01;
+            const seg = this.B.MeshBuilder.CreateBox('sprout-seg', { width: dx ? len : 0.08, height: 0.02, depth: dz ? len : 0.08 }, this.scene);
+            seg.position.set(dx * len / 2, 0.012, dz * len / 2); seg.material = mat; seg.parent = root;
+        }
         return root;
     }
 

@@ -1,0 +1,27 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>Sprouts</h4>
+    <p>A pencil-and-paper game for two that starts with a few spots and grows as you play.</p>
+
+    <h5>Your turn</h5>
+    <ul>
+        <li>Draw a line from one spot to another spot, or from a spot back to itself.</li>
+        <li>A new spot sprouts in the middle of the line you drew.</li>
+        <li>Lines may not cross each other or pass through a spot.</li>
+        <li>No spot may have more than three lines at it. A new spot already has two (the two halves of its line), so it can take only one more. A loop from a spot back to itself uses two of its three.</li>
+    </ul>
+
+    <h5>Drawing here</h5>
+    <ul>
+        <li>Click a spot, then click the spot to join it to (or the same spot for a loop): the shortest line through free paper is drawn for you.</li>
+        <li>To choose which way the line goes round other spots and lines, click a point on the paper first: the line is drawn that far, and you carry on from there with more clicks until you click a spot. Undo takes back a part of a line.</li>
+        <li>The paper is a fine grid, so in a very crowded corner there may be no room for a line that pencil and paper would allow.</li>
+    </ul>
+
+    <h5>Winning</h5>
+    <ul>
+        <li>Whoever can't draw a line on their turn loses: the player who draws the last line wins. In the "last move loses" game it's the other way round.</li>
+        <li>A game with <em>n</em> spots lasts at least 2<em>n</em> and at most 3<em>n</em> − 1 lines, so the fight is over whether the number of lines comes out odd or even, by fencing spots in where their lives can't be used.</li>
+        <li>Hard looks ahead at the shortest line between each pair of spots that can be joined; with two or three spots it usually plays perfectly.</li>
+    </ul>
+</section>

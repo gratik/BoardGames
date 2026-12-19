@@ -47,6 +47,13 @@ export function variantFor(state, i, piece) {
         case 'Shogi': return (i >= 112 && i <= 118) || (i >= 2 && i <= 8) ? `h${state.counts[i] ?? 0}` : `${state.counts[i] ?? 0}`; // held, or 1 = promoted
         case 'Klondike': return i === 0 ? `s|${(state.counts[i] ?? 100) - 100}` : i === 1 ? `w|${state.counts[i] ?? 0}` : `${state.counts[i] ?? 0}`; // the stock's size, the waste's fan, or a card
         case 'FreeCell': return i === 0 && (state.counts[i] ?? 0) >= 100 ? `s|${state.counts[i] - 100}` : `${state.counts[i] ?? 0}`; // the undealt pack, or a card
+        case 'Sprouts': {
+            if (piece === 'Pawn') return `${(state.counts[i] ?? 0) % 4}`;
+            const bits = state.counts[i] ?? 0;
+            let spots = 0;
+            for (const [bit, n] of [[1, i - 25], [2, i + 1], [4, i + 25], [8, i - 1]]) if (bits & bit && state.pieces[n] === 'Pawn') spots |= bit;
+            return `${bits}|${spots}|${piece === 'Hit' ? 1 : 0}`; // the line's joins, which of them run into spots, and whether it's still being drawn
+        }
         case 'Fourfold': return `${state.counts[i] ?? 0}`; // the piece's traits + 1
         case 'Hedgerow': { const r = Math.floor(i / 17), c = i % 17; return r % 2 && c % 2 ? ((state.counts[i] ?? 1) === 2 ? 'cd' : 'ca') : r % 2 ? 'a' : c % 2 ? 'd' : ''; } // a gap across or down, or the crossing
         case 'Focus': return [56, 57, 7, 6].includes(i) ? `pile|${state.counts[i] ?? 0}` : `${state.counts[i] ?? 0}`; // a tray's pile, or a stack as FocusRules.Code

@@ -142,6 +142,8 @@ public static class WorldTour
         [
             new(GameType.TicTacToe, "Everywhere", "Centuries old",
                 "Noughts and crosses in Britain. Two careful players always draw. OXO, from 1952, was one of the first computer games, and played it perfectly."),
+            new(GameType.Sprouts, "Cambridge, England", "1967",
+                "Invented over tea by the mathematicians John Conway and Michael Paterson; within days, Conway said, the whole department seemed to be playing it."),
             new(GameType.Nim, "Cambridge, Massachusetts", "1901",
                 "Matches in heaps, solved by the Harvard mathematician Charles Bouton in 1901; a machine called the Nimatron beat most visitors to the 1940 World's Fair."),
             new(GameType.DotsAndBoxes, "France", "1889",

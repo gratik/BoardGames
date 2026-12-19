@@ -87,6 +87,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Focus': return buildFocus(B, scene, mats, state);
         case 'Hedgerow': return buildHedgerow(B, scene, mats, state);
         case 'Fourfold': return buildFourfold(B, scene, mats, state);
+        case 'Sprouts': return buildSprouts(B, scene, mats, state);
         case 'PegSolitaire': return buildPegSolitaire(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
@@ -4960,4 +4961,42 @@ function buildFourfold(B, scene, mats, state) {
         cells.set(i, { pos: new B.Vector3(x, 0, z), pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.82 }, markerLift: 0.02 };
+}
+
+// ── Sprouts: a sheet of squared paper on a desk ─
+
+/** As SproutsRules: a 25×25 grid, row 0 the game's state, rows 1–24 the paper; 0.36 a cell. */
+export const SPROUTS = { step: 0.36, xz: i => ({ x: (i % 25 - 12) * 0.36, z: (12.5 - Math.floor(i / 25)) * 0.36 }) };
+
+function buildSprouts(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const S = SPROUTS.step, W = 25 * S + 0.6, D = 24 * S + 0.6;
+    const desk = B.MeshBuilder.CreateBox('sprouts-desk', { width: W + 2.4, height: 0.3, depth: D + 1.6 }, scene);
+    desk.position.y = -0.17; desk.material = mats.wood('sprouts-desk', '#7a5434', '#3e2614', 1967, 0.45);
+    desk.receiveShadows = true; desk.isPickable = false; desk.parent = root;
+    const res = 48;
+    const paper = B.MeshBuilder.CreateGround('sprouts-paper', { width: W, height: D }, scene);
+    paper.position.y = -0.015; paper.rotation.y = 0.01;
+    paper.material = mats.canvas('sprouts-paper', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+        ctx.fillStyle = '#f6f1e2'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(90, 140, 200, 0.18)'; ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += S * res) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 0; y < h; y += S * res) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(200, 60, 60, 0.35)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0.4 * res, 0); ctx.lineTo(0.4 * res, h); ctx.stroke();
+    }, { gloss: 0.04 });
+    paper.receiveShadows = true; paper.isPickable = false; paper.parent = root;
+    // A pencil lying beside the sheet.
+    const pencil = B.MeshBuilder.CreateCylinder('sprouts-pencil', { diameter: 0.16, height: 3.2, tessellation: 6 }, scene);
+    pencil.rotation.x = Math.PI / 2; pencil.rotation.y = 0.2; pencil.position.set(W / 2 + 0.6, 0.06, -0.5);
+    pencil.material = mats.plastic('#e8b92a', { gloss: 0.4 }); pencil.isPickable = false; pencil.parent = root;
+    for (let i = 25; i < 625; i++) {
+        const { x, z } = SPROUTS.xz(i);
+        const pick = B.MeshBuilder.CreateBox(`tile-${i}`, { width: S, height: TILE_H, depth: S }, scene);
+        pick.position.set(x, -TILE_H / 2, z);
+        pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
+        cells.set(i, { pos: new B.Vector3(x, 0, z), pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.55 }, markerLift: 0.01 };
 }
