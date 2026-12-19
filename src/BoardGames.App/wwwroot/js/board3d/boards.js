@@ -80,6 +80,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Puluc': return buildPuluc(B, scene, mats, state);
         case 'LandlordsGame': return buildLandlord(B, scene, mats, state);
         case 'Yacht': return buildYacht(B, scene, mats, state);
+        case 'ShutTheBox': return buildShutTheBox(B, scene, mats, state);
         case 'PegSolitaire': return buildPegSolitaire(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
@@ -4663,4 +4664,84 @@ function buildPegSolitaire(B, scene, mats, state) {
         cells.set(i, { pos: new B.Vector3(x, 0, z), pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.02, groove: P.grooveR };
+}
+
+// ── Shut the Box: a felt-lined wooden box with its row of hinged tiles, the dice cup beside it and a slate of scores ─
+
+/** As ShutTheBoxRules: a grid of `size` (10 or 13); row 0 the tiles 1…size−1, row 1 two dice and the turn, row 2 the scores. */
+export const SHUT_BOX = {
+    tileW: 0.95,
+    tiles: size => size - 1,
+    width: size => (size - 1) * 0.95 + 1.6,
+    tileX: (size, n) => (n - 1 - (size - 2) / 2) * 0.95,
+    tileZ: 1.7,
+};
+
+function buildShutTheBox(B, scene, mats, state) {
+    const size = state.size, N = SHUT_BOX.tiles(size), W = SHUT_BOX.width(size), D = 5.6;
+    const players = Math.max(2, Math.min(4, state.players ?? 2));
+    const colours = state.colours?.length ? state.colours : [state.xColor, state.oColor];
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const wood = mats.wood('stb-box', '#7a4a24', '#3e220e', 1976, 0.45);
+
+    const table = B.MeshBuilder.CreateBox('stb-table', { width: W + 9, height: 0.3, depth: D + 2.4 }, scene);
+    table.position.set(-0.6, -0.45, 0);
+    table.material = mats.wood('stb-table', '#4a3020', '#22140a', 77, 0.3);
+    table.receiveShadows = true; table.isPickable = false; table.parent = root;
+
+    const floor = B.MeshBuilder.CreateBox('stb-floor', { width: W, height: 0.3, depth: D }, scene);
+    floor.position.y = -0.15; floor.material = wood; floor.receiveShadows = true; floor.isPickable = false; floor.parent = root;
+    const felt = B.MeshBuilder.CreateGround('stb-felt', { width: W - 0.4, height: D - 0.4 }, scene);
+    felt.position.y = 0.002;
+    felt.material = mats.canvas(`stb-felt-${size}`, Math.round((W - 0.4) * 90), Math.round((D - 0.4) * 90), (ctx, w, h) => {
+        ctx.fillStyle = '#245c3a'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 8000; k++) { ctx.fillStyle = k % 2 ? 'rgba(0, 0, 0, 0.08)' : 'rgba(220, 255, 230, 0.04)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 2, 2); }
+        // The numbers printed along the tile rail.
+        ctx.fillStyle = 'rgba(245, 225, 170, 0.85)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '700 34px Georgia, serif';
+        for (let n = 1; n <= N; n++) ctx.fillText(`${n}`, w / 2 + SHUT_BOX.tileX(size, n) * 90, h * 0.36);
+        ctx.font = 'italic 600 40px Georgia, serif'; ctx.fillStyle = 'rgba(245, 225, 170, 0.35)';
+        ctx.fillText('SHUT THE BOX', w / 2, h * 0.8);
+    }, { gloss: 0.02 });
+    felt.receiveShadows = true; felt.isPickable = false; felt.parent = root;
+    for (const [w, d, x, z] of [[W, 0.2, 0, D / 2], [W, 0.2, 0, -D / 2], [0.2, D, W / 2, 0], [0.2, D, -W / 2, 0]]) {
+        const side = B.MeshBuilder.CreateBox('stb-side', { width: w, height: 0.7, depth: d }, scene);
+        side.position.set(x, 0.2, z); side.material = wood; side.isPickable = false; side.receiveShadows = true; side.parent = root;
+    }
+    // The rail the tiles are hinged on.
+    const rail = B.MeshBuilder.CreateCylinder('stb-rail', { diameter: 0.12, height: W - 0.3, tessellation: 16 }, scene);
+    rail.rotation.z = Math.PI / 2; rail.position.set(0, 0.08, SHUT_BOX.tileZ - 0.08);
+    rail.material = mats.metal('#c8a050'); rail.isPickable = false; rail.parent = root;
+
+    // The slate of scores, left of the box.
+    const slateX = -W / 2 - 2.1;
+    const slate = B.MeshBuilder.CreateBox('stb-slate', { width: 2.6, height: 0.08, depth: 4.6 }, scene);
+    slate.position.set(slateX, -0.26, 0); slate.material = wood; slate.isPickable = false; slate.parent = root;
+    const face = B.MeshBuilder.CreateGround('stb-slate-face', { width: 2.4, height: 4.4 }, scene);
+    face.position.set(slateX, -0.215, 0);
+    face.material = mats.canvas(`stb-slate-${players}-${colours.join(',')}`, 240, 440, (ctx, w, h) => {
+        ctx.fillStyle = '#2b3236'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 3000; k++) { ctx.fillStyle = 'rgba(255, 255, 255, 0.03)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 2, 2); }
+        ctx.fillStyle = 'rgba(240, 240, 230, 0.8)'; ctx.font = 'italic 700 30px Georgia, serif'; ctx.textAlign = 'center';
+        ctx.fillText('Scores', w / 2, 38);
+        for (let p = 0; p < players; p++) {
+            ctx.fillStyle = colours[p] ?? '#888';
+            ctx.beginPath(); ctx.arc(34, 96 + p * 95, 16, 0, Math.PI * 2); ctx.fill();
+        }
+    }, { gloss: 0.05 });
+    face.isPickable = false; face.parent = root;
+
+    const place = (cell, x, z, w, d, y = 0) => {
+        const pick = B.MeshBuilder.CreateBox(`tile-${cell}`, { width: w, height: TILE_H, depth: d }, scene);
+        pick.position.set(x, y - TILE_H / 2, z);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos: new B.Vector3(x, y, z), pick });
+    };
+    for (let n = 1; n <= N; n++) place(n - 1, SHUT_BOX.tileX(size, n), SHUT_BOX.tileZ, SHUT_BOX.tileW * 0.96, 1.4);
+    place(size, -0.6, -0.9, 1.0, 1.0);
+    place(size + 1, 0.6, -0.9, 1.0, 1.0);
+    place(size + 2, W / 2 + 1.3, -0.6, 1.6, 1.6, -0.3);
+    for (let p = 0; p < 4; p++) place(2 * size + p, slateX + 0.25, 1.7 - 0.95 * (p + 1) + 0.35, 1.6, 0.8, -0.21);
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.78 }, markerLift: 0.012 };
 }

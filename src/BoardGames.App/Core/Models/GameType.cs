@@ -74,5 +74,6 @@ public enum GameType
     Mahjong,
     MahjongSolitaire,
     Yacht,
-    PegSolitaire
+    PegSolitaire,
+    ShutTheBox
 }

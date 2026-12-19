@@ -25,7 +25,12 @@
         {
             <span class="mahjong-tile mahjong-back"></span>
         }
-        @if (CurrentGame == GameType.Yacht)
+        @if (CurrentGame == GameType.ShutTheBox && BoardSize is 10 or 13)
+        {
+            var (boxText, boxClass) = ShutFace;
+            <span class="yacht-cell @boxClass">@boxText</span>
+        }
+        else if (CurrentGame == GameType.Yacht)
         {
             var (text, yachtClass) = YachtFace;
             <span class="yacht-cell @yachtClass">@text</span>
@@ -162,6 +167,21 @@
     }
 </button>
 @code {
+    /// <summary>Shut the Box: a tile's number (crossed out when shut), a die, the cup, or a player's score.</summary>
+    private (string Text, string Class) ShutFace
+    {
+        get
+        {
+            int tiles = BoardSize - 1;
+            if (Index < tiles)
+                return ($"{Index + 1}", Count == ShutTheBoxRules.Shut ? "box-shut" : Count == ShutTheBoxRules.Picked ? "box-picked" : "box-open");
+            if (Piece == PieceType.None) return ("", "");
+            if (Index == BoardSize || Index == BoardSize + 1) return ("⚀⚁⚂⚃⚄⚅"[Math.Clamp(Count, 1, 6) - 1].ToString(), "yacht-die");
+            if (Index == BoardSize + 2) return (Count >= ShutTheBoxRules.Choosing ? $"= {Count % ShutTheBoxRules.Choosing}" : "🎲", "yacht-cup");
+            return ($"{Count}", "yacht-total");
+        }
+    }
+
     /// <summary>Yacht: a die's face, the cup, a line's name, or a box's score (pencilled while only a choice).</summary>
     private (string Text, string Class) YachtFace
     {

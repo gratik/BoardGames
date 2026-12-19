@@ -81,6 +81,7 @@ public static class GameCategories
         [GameType.ChineseCheckers] = GameCategory.RaceAndDice,
         [GameType.LandlordsGame] = GameCategory.RaceAndDice,
         [GameType.Yacht] = GameCategory.RaceAndDice,
+        [GameType.ShutTheBox] = GameCategory.RaceAndDice,
 
         [GameType.Mancala] = GameCategory.Sowing,
         [GameType.ToguzKorgool] = GameCategory.Sowing,

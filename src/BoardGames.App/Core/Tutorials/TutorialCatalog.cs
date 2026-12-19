@@ -317,6 +317,14 @@ public static class TutorialCatalog
             Play("Keep rolling and deciding."),
             Say("Each pass of Mother Earth pays $100 wages. After five rounds the richest wins, counting cash, lots and luxury tickets, less any notes owed to the bank. " + Finish),
         ]),
+        new(GameType.ShutTheBox,
+        [
+            Say("You and the computer take turns at the same box of tiles, 1 to 9. Shut as many as you can: the tiles left open are your score, and low wins."),
+            Play("Roll the dice: click the cup or the Roll button."),
+            Say("Now shut open tiles that add up to the roll: click them one at a time. They flip down when the ones you picked make the roll."),
+            Play("Pick tiles that make your roll, then keep rolling and shutting."),
+            Say("Your turn ends when a roll can't be made. Shut every tile and you win at once. " + Finish),
+        ]),
         new(GameType.Yacht,
         [
             Say("You and the computer take turns with five dice. Your score card is the column under your colour; each turn you fill one box on it."),

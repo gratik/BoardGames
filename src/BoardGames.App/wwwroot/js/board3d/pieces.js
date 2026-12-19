@@ -125,6 +125,8 @@ export class PieceFactory {
             case 'LandlordsGame': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.landlordSpace(owner, variant)
                 : variant.startsWith('purse|') ? this.landlordPurse(owner, variant) : variant.startsWith('treasury|') ? this.landlordTreasury(variant) : null;
             case 'PegSolitaire': return this.solitaireMarble();
+            case 'ShutTheBox': return piece === 'Pawn' ? this.boxTile(variant) : piece === 'Hit' ? this.yachtDie(`${variant}|0`)
+                : piece === 'Queen' ? this.yachtCup(owner, '0', false) : this.yachtScore(owner, 'King', variant);
             case 'Yacht': return piece === 'Hit' ? this.yachtDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, variant) : this.yachtScore(owner, piece, variant);
             case 'ChineseCheckers': return this.marble(owner);
             case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
@@ -783,6 +785,33 @@ export class PieceFactory {
         return root;
     }
 
+    // Shut the Box ---------------------------------------------------------------
+
+    /** A numbered tile on its hinge (variant: number|0 open, 1 picked, 2 shut): standing, tipped forward, or down flat. */
+    boxTile(variant) {
+        const B = this.B;
+        const [nText, stateText] = variant.split('|');
+        const n = parseInt(nText, 10) || 0, st = parseInt(stateText, 10) || 0;
+        const root = this.root(`stb-tile-${variant}`);
+        const hinge = new B.TransformNode('stb-hinge', this.scene);
+        hinge.parent = root; hinge.position.set(0, 0.08, -0.08);
+        hinge.rotation.x = st === 2 ? -Math.PI / 2 + 0.04 : st === 1 ? -0.75 : -0.12; // shut ones fall towards the player
+        const face = this.mats.canvas(`stb-face-${n}-${st === 1 ? 'p' : 'n'}`, 128, 180, (ctx, w, h) => {
+            ctx.fillStyle = st === 1 ? '#fff0c0' : '#f4e8cc'; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = 'rgba(90, 60, 30, 0.6)'; ctx.lineWidth = 6; ctx.strokeRect(5, 5, w - 10, h - 10);
+            ctx.fillStyle = '#2a1a0c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = `900 ${n >= 10 ? 64 : 86}px Georgia, serif`; ctx.fillText(`${n}`, w / 2, h / 2 + 4);
+        }, { gloss: 0.25, emissive: st === 1 ? 0.25 : 0.1 });
+        const body = B.MeshBuilder.CreateBox('stb-tile', { width: 0.82, height: 1.2, depth: 0.1 }, this.scene);
+        body.position.set(0, 0.6, 0);
+        body.material = this.mats.wood('stb-tile', '#b8864c', '#7a5226', 9, 0.3);
+        body.parent = hinge;
+        const front = B.MeshBuilder.CreatePlane('stb-tile-face', { width: 0.78, height: 1.14 }, this.scene);
+        front.position.set(0, 0.6, -0.051);
+        front.material = face; front.parent = hinge;
+        return root;
+    }
+
     // Yacht ----------------------------------------------------------------------
 
     /** One die of five (variant: face|1 when kept): kept dice stand forward in the tray's "kept" strip. */
@@ -819,7 +848,7 @@ export class PieceFactory {
     }
 
     /** The dice cup of the player to roll (variant: rolls used), with three counters for the rolls of a turn. */
-    yachtCup(owner, variant) {
+    yachtCup(owner, variant, counters = true) {
         const B = this.B;
         const used = Math.max(0, Math.min(3, parseInt(variant, 10) || 0));
         const root = this.root(`yacht-cup-${owner}-${used}`);
@@ -835,7 +864,7 @@ export class PieceFactory {
             ring.position.y = y; ring.material = band; ring.parent = root;
         }
         // Three roll counters in front of the cup: the ones used are turned down.
-        for (let k = 0; k < 3; k++) {
+        for (let k = 0; k < (counters ? 3 : 0); k++) {
             const chip = B.MeshBuilder.CreateCylinder('yacht-roll', { diameter: 0.32, height: 0.07, tessellation: 24 }, this.scene);
             chip.position.set((k - 1) * 0.42, 0.035, -1.0);
             chip.material = k < used ? this.mats.plastic('#5a5048', { gloss: 0.2 }) : band;

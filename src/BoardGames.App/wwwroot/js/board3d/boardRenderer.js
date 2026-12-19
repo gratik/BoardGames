@@ -518,6 +518,11 @@ class BoardRenderer {
             return;
         }
         if (state.game === 'Surakarta' && this.syncSurakarta(state, next)) return;
+        if (state.game === 'ShutTheBox') {
+            // A roll: the dice change.
+            const d = i => next.get(state.size + i)?.variant ?? '';
+            if ([0, 1].some(i => d(i) && d(i) !== (this.pieces.get(state.size + i)?.variant ?? ''))) this.sfx('dice');
+        }
         if (state.game === 'Yacht') {
             // A roll: the cup's count of rolls goes up.
             const was = parseInt(this.pieces.get(5)?.variant, 10) || 0, now = parseInt(next.get(5)?.variant, 10) || 0;

@@ -225,6 +225,19 @@ export const markerMethods = {
             }
         }
 
+        // Shut the Box: dots under the tiles that can be picked, a ring round the cup when it can roll.
+        if (game === 'ShutTheBox') {
+            for (const i of state.clickable) {
+                if (!has(i)) continue;
+                if (i < state.size - 1) {
+                    const p = this.markerPos(i, 0.002);
+                    const m = this.B.MeshBuilder.CreateGround('stb-pick', { width: 0.86, height: 0.36 }, this.scene);
+                    m.position.set(p.x, p.y, p.z - 0.55);
+                    this.addMarker(m, COLOURS.valid, 0.55, true);
+                } else if (i === state.size + 2) this.ring(i, COLOURS.submit, 1.5, 0.05, true, 0.8);
+            }
+        }
+
         // Yacht: ring the dice that can be kept or freed, the cup when it can roll, and outline the open boxes on the card.
         if (game === 'Yacht') {
             for (const i of state.clickable) {

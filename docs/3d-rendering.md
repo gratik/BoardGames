@@ -228,6 +228,10 @@ Both use the card table and cards again. Golf is the plain table seven columns w
 
 A round wooden marble-solitaire board (`buildPegSolitaire`, geometry in `PEG_SOLITAIRE`): the holes are drawn on its top for the English or European board, so the state carries `variant` and the layout key includes it (the board is rebuilt when the rules change). The pegs are blue glass marbles (`solitaireMarble`) that slide when they jump (it is in `MOVEMENT_GAMES`); the marbles taken off lie in the groove round the edge, drawn as markers like Nine Men's Morris's men in hand. A gilded parlour backdrop, with baroque music.
 
+## Shut the Box
+
+A felt-lined wooden box with a brass rail along the back (`buildShutTheBox`, geometry in `SHUT_BOX`), the numbers printed on the felt under the tiles, the dice cup beside the box and a slate of scores on its left with a chip of each player's colour. Each tile (`boxTile`, variant `number|state`) turns on a hinge at its foot: open tiles stand, a picked one tips forward and glows, a shut one lies flat. The dice and cup are Yacht's (the cup without its roll counters), the scores Yacht's ink numbers. A country pub backdrop with skiffle.
+
 ## Yacht
 
 A felt dice tray with a wooden rim stands beside a paper score pad on a table (`buildYacht`, geometry in `YACHT`), on a yacht's deck (`paintDeck`, as Overboard's) with the sea ambience and shanty music. The pad is drawn once per card, player count and colours: the line names, a coloured head for each player and the unused columns shaded. Each die is its own piece (`yachtDie`, variant `face|kept`); a kept die stands forward in the tray's "kept" strip with a gold ring. The cup (`yachtCup`) carries the player to act's colour and three counters for the rolls of a turn. Scores are pieces too (`yachtScore`): ink in the player's colour, pencil grey while only a choice, bold on the bonus and total lines. A rise in the cup's count of rolls plays the dice sound.

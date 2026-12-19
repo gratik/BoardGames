@@ -514,6 +514,17 @@ public static class CellDescription
                 return GooseCell(index, owner, count);
             case GameType.LandlordsGame when size == LandlordsGameRules.Size:
                 return LandlordCell(index, owner, count);
+            case GameType.ShutTheBox when size is 10 or 13:
+            {
+                int tiles = size - 1;
+                static string Who(Player p) => p switch { Player.X => "X", Player.O => "O", _ => $"player {(int)p}" };
+                if (index < tiles) return $"Tile {index + 1}, {(count == ShutTheBoxRules.Shut ? "shut" : count == ShutTheBoxRules.Picked ? "picked" : "open")}";
+                if (index == size || index == size + 1) return piece == PieceType.None ? $"Die {index - size + 1}, not rolled" : $"Die {index - size + 1}, showing {count}";
+                if (index == size + 2) return owner == Player.None ? "The dice cup" : count >= ShutTheBoxRules.Choosing ? $"{Who(owner)} rolled {count % ShutTheBoxRules.Choosing}: shut tiles adding up to it" : $"{Who(owner)} to roll";
+                if (index >= 2 * size && index < 2 * size + 4)
+                    return piece == PieceType.King ? $"{Who(owner)}'s score: {count}" : $"Player {index - 2 * size + 1}'s score: not played yet";
+                return "Empty space";
+            }
             case GameType.Yacht when size is YachtRules.ClassicSize or YachtRules.ModernSize:
                 return YachtCell(index, size, owner, piece, count);
             case GameType.Mancala when size is MancalaRules.BoardDimension or 5:
