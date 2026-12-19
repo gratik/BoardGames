@@ -40,7 +40,8 @@ public class HomeViewModelTests
             new GomokuRules(),
             new BreakthroughRules(),
             new BattleshipRules(),
-            new CodeBreakerRules()
+            new CodeBreakerRules(),
+            new FreeCellRules(new Random(1))
         };
         var ai = new AiPlayer(strategies);
         var logger = Mock.Of<ILogger<GameEngine>>();
@@ -437,5 +438,32 @@ public class HomeViewModelTests
         await vm.HandleModeChangedAsync(GameMode.PvP);
         Assert.Equal("Ann", vm.PlayerXName);
         Assert.Equal("Player O", vm.PlayerOName);
+    }
+
+    [Fact]
+    public async Task Patience_TheFinishButton_PlaysEveryCardLeftHome()
+    {
+        var engine = CreateEngine();
+        var vm = CreateViewModel(engine);
+        await vm.HandleGameTypeChangedAsync(GameType.FreeCell);
+        var deal = vm.Actions.First(a => a.Primary);
+        await vm.PerformActionAsync(deal);
+        Assert.False(vm.CanAutoFinish);
+
+        // Clear the table to the four queens home and the kings in the columns.
+        var board = engine.Board;
+        for (int cell = 0; cell < board.CellCount; cell++)
+            if (FreeCellRules.IsTableau(cell) || FreeCellRules.IsFreeCell(cell) || FreeCellRules.IsFoundation(cell)) { board.UndoMove(cell); board.SetCount(cell, 0); }
+        for (int suit = 0; suit < 4; suit++)
+        {
+            board.MakeMove(FreeCellRules.Foundation(suit), Player.X, PieceType.Pawn);
+            board.SetCount(FreeCellRules.Foundation(suit), Card.Of(suit, 12) + 1);
+            board.MakeMove(FreeCellRules.Tableau(suit, 0), Player.X, PieceType.Pawn);
+            board.SetCount(FreeCellRules.Tableau(suit, 0), Card.Of(suit, 13) + 1);
+        }
+        Assert.True(vm.CanAutoFinish);
+        await vm.AutoFinishAsync();
+        Assert.Equal(GameResult.XWins, engine.Result);
+        Assert.False(vm.CanAutoFinish);
     }
 }

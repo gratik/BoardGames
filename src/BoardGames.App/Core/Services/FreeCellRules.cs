@@ -30,7 +30,7 @@ namespace BoardGames.App.Core.Services;
 /// lies face down on the first free cell.
 /// </para>
 /// </summary>
-public sealed class FreeCellRules : IGameRules, IAiMoveProvider, IMoveNotation, IGameActions, IPhaseDescriber
+public sealed class FreeCellRules : IGameRules, IAiMoveProvider, IMoveNotation, IGameActions, IPhaseDescriber, IPatienceAssist
 {
     public GameType Type => GameType.FreeCell;
 
@@ -122,6 +122,21 @@ public sealed class FreeCellRules : IGameRules, IAiMoveProvider, IMoveNotation, 
     {
         board.UndoMove(cell);
         board.SetCount(cell, 0);
+    }
+
+    public int? HomeFor(Board board, int from) =>
+        IsValidBoard(board) && CheckResult(board) == GameResult.InProgress && !IsFoundation(from)
+            ? GetValidDestinations(board, from, Player.X).Where(IsFoundation).Cast<int?>().FirstOrDefault()
+            : null;
+
+    /// <summary>Once every column runs high to low from the bottom up, the lowest card of each suit is always on top somewhere: the deal is won.</summary>
+    public bool CanFinish(Board board)
+    {
+        if (!IsValidBoard(board) || CheckResult(board) != GameResult.InProgress) return false;
+        for (int col = 0; col < Columns; col++)
+            for (int d = 1; d < Height(board, col); d++)
+                if (Card.Rank(CardAt(board, Tableau(col, d))) > Card.Rank(CardAt(board, Tableau(col, d - 1)))) return false;
+        return true;
     }
 
     public static int Height(Board board, int col)

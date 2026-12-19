@@ -53,7 +53,7 @@ public static class Card
 /// replays to the same cards. Clicking the stock is the move stock → waste.
 /// </para>
 /// </summary>
-public sealed class KlondikeRules : IGameRules, IAiMoveProvider, IMoveNotation, IGameActions, IPhaseDescriber
+public sealed class KlondikeRules : IGameRules, IAiMoveProvider, IMoveNotation, IGameActions, IPhaseDescriber, IPatienceAssist
 {
     public GameType Type => GameType.Klondike;
 
@@ -107,6 +107,16 @@ public sealed class KlondikeRules : IGameRules, IAiMoveProvider, IMoveNotation, 
     public static bool IsDealt(Board board) => board.GetCount(DealCell) > 0;
     public static int DealNumber(Board board) => board.GetCount(DealCell);
     public static int StockCount(Board board) => board.GetCount(StockCountCell);
+
+    public int? HomeFor(Board board, int from) =>
+        IsValidBoard(board) && CheckResult(board) == GameResult.InProgress && !IsFoundation(from)
+            ? GetValidDestinations(board, from, Player.X).Where(IsFoundation).Cast<int?>().FirstOrDefault()
+            : null;
+
+    /// <summary>With the stock and waste used up and every card face up, the deal is won: each card can go home in turn.</summary>
+    public bool CanFinish(Board board) =>
+        IsValidBoard(board) && CheckResult(board) == GameResult.InProgress && StockCount(board) == 0 && WasteCount(board) == 0
+        && !Enumerable.Range(Size, Size * (Size - 1)).Any(c => IsTableau(c) && IsFaceDown(board, c));
     public static int WasteCount(Board board) => board.GetCount(WasteCountCell);
     /// <summary>How many times the waste has been turned back over.</summary>
     public static int Passes(Board board) => board.GetCount(PassesCell);

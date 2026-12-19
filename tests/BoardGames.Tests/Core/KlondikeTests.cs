@@ -220,4 +220,16 @@ public class KlondikeTests
         }
         Assert.InRange(won, 1, 39); // at Hard and at Easy, every game ends, with a legal move each time
     }
+
+    [Fact]
+    public void ADoubleClickedCard_GoesHome_AndWithNothingHidden_TheDealCanBeFinished()
+    {
+        var board = Table((Tableau(0, 0), C("A♠"), false), (Tableau(1, 0), C("3♠"), false), (Tableau(1, 1), C("2♠"), false));
+        Assert.Equal(Foundation(Card.Suit(C("A♠"))), _rules.HomeFor(board, Tableau(0, 0)));
+        Assert.Null(_rules.HomeFor(board, Tableau(1, 1))); // the 2 must wait for the ace
+        Assert.True(_rules.CanFinish(board));
+
+        var hidden = Table((Tableau(0, 0), C("A♠"), false), (Tableau(1, 0), C("2♠"), true), (Tableau(1, 1), C("3♠"), false));
+        Assert.False(_rules.CanFinish(hidden));
+    }
 }

@@ -268,6 +268,8 @@ else
             }
             <GameBoard Engine="ViewModel.Engine"
                        OnHumanMove="ViewModel.HandleHumanMoveAsync"
+                       OnDragMove="m => ViewModel.HandleDragMoveAsync(m.From, m.To)"
+                       OnCellDoubleClick="ViewModel.HandleCellDoubleClickAsync"
                        OnHoverStart="ViewModel.HandleHoverStart"
                        OnHoverEnd="ViewModel.HandleHoverEnd"
                        OnCancel="ViewModel.ClearSelection"
@@ -309,13 +311,17 @@ else
                     <button class="btn btn-sm btn-ghost" @onclick="ViewModel.CancelPromotion">Cancel</button>
                 </div>
             }
-            else if (ViewModel.Actions is var actions && (ViewModel.PhaseHint is not null || actions.Count > 0))
+            else if (ViewModel.Actions is var actions && (ViewModel.PhaseHint is not null || actions.Count > 0 || ViewModel.CanAutoFinish))
             {
                 <div class="phase-hint" role="status" aria-live="polite">
                     <span>@ViewModel.PhaseHint</span>
                     @foreach (var action in actions)
                     {
                         <button class="btn btn-sm @(action.Primary ? "btn-primary" : "btn-outline")" @onclick="() => ViewModel.PerformActionAsync(action)">@action.Label</button>
+                    }
+                    @if (ViewModel.CanAutoFinish)
+                    {
+                        <button class="btn btn-sm btn-primary" @onclick="ViewModel.AutoFinishAsync" title="Nothing is left hidden or in the way: play every card home">✨ Finish</button>
                     }
                 </div>
             }

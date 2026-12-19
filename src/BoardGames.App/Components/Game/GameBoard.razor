@@ -59,6 +59,10 @@
                                       PlayerOColor="@PlayerOColor"
                                       ExtraColours="ExtraColours"
                                       OnCellClick="HandleCellClick"
+                                      OnCellDoubleClick="HandleCellDoubleClick"
+                                      OnDragFrom="HandleDragFrom"
+                                      OnDropOn="HandleDropOn"
+                                      Draggable="@(GameCatalog.IsSolo(Engine.GameType) && IsHumanClickable(index) && ViewBoard[index] != Player.None)"
                                       OnHoverStart="HandleHoverStart"
                                       OnHoverEnd="HandleHoverEnd"
                                       AiEvaluation="aiEval"
@@ -83,6 +87,9 @@
 @code {
     [Parameter, EditorRequired] public IGameEngine Engine { get; set; } = default!;
     [Parameter] public EventCallback<int> OnHumanMove { get; set; }
+    /// <summary>A card dragged from one cell and dropped on another (patience games).</summary>
+    [Parameter] public EventCallback<(int From, int To)> OnDragMove { get; set; }
+    [Parameter] public EventCallback<int> OnCellDoubleClick { get; set; }
     [Parameter] public EventCallback<int> OnHoverStart { get; set; }
     [Parameter] public EventCallback OnHoverEnd { get; set; }
     /// <summary>Escape: drop the selected piece.</summary>
@@ -333,6 +340,32 @@
     }
 
     private void HandleCellClick(int index) => OnHumanMove.InvokeAsync(index);
+    private void HandleCellDoubleClick(int index) => OnCellDoubleClick.InvokeAsync(index);
+
+    private int _dragFrom = -1;
+    private void HandleDragFrom(int index) => _dragFrom = index;
+    private Task HandleDropOn(int index)
+    {
+        int from = _dragFrom;
+        _dragFrom = -1;
+        return from >= 0 && from != index ? OnDragMove.InvokeAsync((from, index)) : Task.CompletedTask;
+    }
+
+    /// <summary>Called by the 3D renderer when a card is dragged from one cell and dropped on another.</summary>
+    [JSInvokable]
+    public Task OnSceneCellDrag(int from, int to)
+    {
+        if (from < 0 || to < 0 || from >= Engine.Board.CellCount || to >= Engine.Board.CellCount) return Task.CompletedTask;
+        return OnDragMove.InvokeAsync((from, to));
+    }
+
+    /// <summary>Called by the 3D renderer when a cell is double-clicked.</summary>
+    [JSInvokable]
+    public Task OnSceneCellDoubleClick(int index)
+    {
+        if (index < 0 || index >= Engine.Board.CellCount) return Task.CompletedTask;
+        return OnCellDoubleClick.InvokeAsync(index);
+    }
     private void HandleHoverStart(int index) => OnHoverStart.InvokeAsync(index);
     private void HandleHoverEnd() => OnHoverEnd.InvokeAsync();
 

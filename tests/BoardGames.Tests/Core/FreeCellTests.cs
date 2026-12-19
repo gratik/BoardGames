@@ -140,4 +140,16 @@ public class FreeCellTests
             }
         }
     }
+
+    [Fact]
+    public void ADoubleClickedCard_GoesHome_AndWithEveryColumnInOrder_TheDealCanBeFinished()
+    {
+        var board = Table((Tableau(0, 0), "2♥"), (Tableau(0, 1), "A♥"), (Tableau(1, 0), "A♣"), (FreeCell(0), "2♣"));
+        Assert.Equal(Foundation(Card.Suit(C("A♥"))), _rules.HomeFor(board, Tableau(0, 1)));
+        Assert.Null(_rules.HomeFor(board, FreeCell(0)));
+        Assert.True(_rules.CanFinish(board));
+
+        var stuck = Table((Tableau(0, 0), "A♥"), (Tableau(0, 1), "2♥"));
+        Assert.False(_rules.CanFinish(stuck)); // the ace is under the two
+    }
 }

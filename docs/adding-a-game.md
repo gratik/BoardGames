@@ -146,6 +146,7 @@ Implement these on the rules class only when the game needs them; the engine and
 | `IAiMoveProvider` | A game-specific computer player instead of the generic strategies | Go, Backgammon, Mancala, Snakes and Ladders, Ludo, Pachisi, Royal Game of Ur, Senet, Game of Goose, Fox and Geese, Bagh Chal, Aadu Puli Aattam, Hare and Hounds, Alquerque, Kōnane, Fanorona, Lines of Action, Shogi, Bao, Patolli, Surakarta, Amazons, Rainbow Trail, Knockabout |
 | `IPhaseDescriber` | A hint under the board telling the human what to do next | Battleship placement, Code Breaker |
 | `IGameActions` | Buttons for moves that aren't board clicks | Pass, Roll dice, Random fleet, Dominoes' shuffle and deal (randomness decided as a move, so replays repeat it) |
+| `IPatienceAssist` | Patience helpers: where a double-clicked card goes home, and whether the deal can no longer be lost (shows a Finish button) | Klondike, FreeCell |
 | `IMoveNotation` | Your own Move History notation | Chess algebraic, Go points |
 | `IPositionHistoryRules` | Results that depend on earlier positions | Chess repetition and 50-move draws |
 

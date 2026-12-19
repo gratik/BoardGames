@@ -5,6 +5,11 @@
     role="gridcell"
     aria-selected="@(IsSelected ? "true" : null)"
     @onclick="OnClick"
+    @ondblclick="OnDoubleClick"
+    draggable="@(Draggable ? "true" : null)"
+    @ondragstart="OnDragStart"
+    @ondragover:preventDefault="true"
+    @ondrop="OnDrop"
     @onmouseenter="OnMouseEnter"
     @onmouseleave="OnMouseLeave"
     aria-disabled="@(IsClickable ? "false" : "true")"
@@ -189,6 +194,11 @@
     [Parameter] public EventCallback OnHoverEnd { get; set; }
     [Parameter] public int BoardSize { get; set; } = 3;
     [Parameter] public EventCallback<int> OnCellClick { get; set; }
+    [Parameter] public EventCallback<int> OnCellDoubleClick { get; set; }
+    [Parameter] public EventCallback<int> OnDragFrom { get; set; }
+    [Parameter] public EventCallback<int> OnDropOn { get; set; }
+    /// <summary>Whether this cell's card can be picked up and dragged (patience games).</summary>
+    [Parameter] public bool Draggable { get; set; }
     [Parameter] public Player CurrentPlayer { get; set; } = Player.None;
     [Parameter] public Player HumanSide { get; set; } = Player.X;
     [Parameter] public int Count { get; set; }
@@ -376,6 +386,9 @@
     }
 
     private void OnClick() => OnCellClick.InvokeAsync(Index);
+    private void OnDoubleClick() => OnCellDoubleClick.InvokeAsync(Index);
+    private void OnDragStart() { if (Draggable) OnDragFrom.InvokeAsync(Index); }
+    private void OnDrop() => OnDropOn.InvokeAsync(Index);
     private void OnMouseEnter() => OnHoverStart.InvokeAsync(Index);
     private void OnMouseLeave() => OnHoverEnd.InvokeAsync();
 }

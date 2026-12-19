@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
+using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
 using BoardGames.App.Core.Services.Interfaces;
@@ -39,6 +40,66 @@ public sealed partial class HomeViewModel
     /// <summary>Destinations that are real cells (chess under-promotions are encoded beyond the board).</summary>
     private IReadOnlyList<int> OnBoard(IReadOnlyList<int> destinations) =>
         destinations.Where(d => d < _engine.Board.CellCount).ToList();
+
+    // ── Patience: drag, double-click home, finish ─────────────────────
+
+    private IPatienceAssist? Assist => GameCatalog.IsSolo(SelectedGame) && !IsOnline ? _engine.Rules as IPatienceAssist : null;
+
+    private bool _finishing;
+
+    /// <summary>Whether a Finish button should show: the deal can no longer be lost.</summary>
+    public bool CanAutoFinish =>
+        !_finishing && Mode != GameMode.CvC && !InputLocked && Tutorial is null && _engine.Result == GameResult.InProgress
+        && Assist?.CanFinish(_engine.Board) == true;
+
+    /// <summary>A card dropped on a cell: the same as clicking it, then the cell.</summary>
+    public async Task HandleDragMoveAsync(int from, int to)
+    {
+        if (from == to) return;
+        SelectedSourceIndex = null;
+        ValidDestinations = null;
+        await HandleHumanMoveAsync(from);
+        if (SelectedSourceIndex == from) await HandleHumanMoveAsync(to);
+    }
+
+    /// <summary>A double-clicked card goes home if it can.</summary>
+    public async Task HandleCellDoubleClickAsync(int index)
+    {
+        if (_engine.Result != GameResult.InProgress || Mode == GameMode.CvC || IsAiTurn || InputLocked) return;
+        if (Assist?.HomeFor(_engine.Board, index) is not int to) return;
+        SelectedSourceIndex = null;
+        ValidDestinations = null;
+        int before = _engine.MoveHistory.Count;
+        await PlayMoveAsync(index, to);
+        if (_engine.MoveHistory.Count != before) await PlaySoundAsync("move");
+        NotifyStateChanged();
+    }
+
+    /// <summary>Plays every card left home, one at a time so it can be watched.</summary>
+    public async Task AutoFinishAsync()
+    {
+        if (!CanAutoFinish) return;
+        _finishing = true;
+        SelectedSourceIndex = null;
+        ValidDestinations = null;
+        try
+        {
+            while (_engine.Result == GameResult.InProgress && Assist is { } assist)
+            {
+                var board = _engine.Board;
+                int from = Enumerable.Range(0, board.CellCount).FirstOrDefault(c => assist.HomeFor(board, c) is not null, -1);
+                if (from < 0) break;
+                await PlayMoveAsync(from, assist.HomeFor(board, from)!.Value);
+                NotifyStateChanged();
+                await Task.Delay(140);
+            }
+        }
+        finally
+        {
+            _finishing = false;
+            NotifyStateChanged();
+        }
+    }
 
     public async Task HandleHumanMoveAsync(int index)
     {

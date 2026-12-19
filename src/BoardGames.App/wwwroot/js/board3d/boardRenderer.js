@@ -1138,15 +1138,90 @@ class BoardRenderer {
 
     onPointer(pi) {
         const T = this.B.PointerEventTypes;
-        if (pi.type === T.POINTERMOVE) {
+        if (pi.type === T.POINTERDOWN) {
+            this.startDrag(pi);
+        } else if (pi.type === T.POINTERMOVE) {
+            if (this.drag) this.moveDrag();
             this.setHover(this.pickCell());
+        } else if (pi.type === T.POINTERUP) {
+            this.endDrag();
         } else if (pi.type === T.POINTERTAP) {
             if (pi.event.pointerType === 'mouse' && pi.event.button !== 0) return;
             const c = this.pickCell();
             if (c >= 0) this.invoke('OnSceneCellClick', this.resolveTarget(c));
         } else if (pi.type === T.POINTERDOUBLETAP) {
-            if (this.pickCell() < 0) this.moveCamera(this.home, 450);
+            const c = this.pickCell();
+            if (c < 0) this.moveCamera(this.home, 450);
+            else if (DRAG_GAMES.has(this.state?.game)) this.invoke('OnSceneCellDoubleClick', c);
         }
+    }
+
+    // ── Dragging cards (patience) ───────────────────────────────────
+    //
+    // Pressing on a card you can move and moving the pointer picks it up (with the cards on top of it in a
+    // column); letting go over another cell plays the move, as clicking the card then the cell would. The
+    // camera stops orbiting while a card is held. Cards go back to their places when dropped: the move,
+    // if it's allowed, then lays them out.
+
+    startDrag(pi) {
+        if (pi.event.pointerType === 'mouse' && pi.event.button !== 0) return;
+        if (!DRAG_GAMES.has(this.state?.game)) return;
+        const c = this.pickCell();
+        if (c < 0 || !this.clickable.has(c) || !this.pieces.get(c)?.node) return;
+        this.drag = { from: c, x: this.scene.pointerX, y: this.scene.pointerY, moved: false };
+    }
+
+    /** The point under the pointer on a level plane at height y. */
+    groundPoint(y) {
+        const ray = this.scene.createPickingRay(this.scene.pointerX, this.scene.pointerY, this.B.Matrix.Identity(), this.camera);
+        if (Math.abs(ray.direction.y) < 1e-6) return null;
+        const t = (y - ray.origin.y) / ray.direction.y;
+        return t > 0 ? ray.origin.add(ray.direction.scale(t)) : null;
+    }
+
+    moveDrag() {
+        const d = this.drag;
+        if (!d.moved) {
+            if (Math.hypot(this.scene.pointerX - d.x, this.scene.pointerY - d.y) < 6) return;
+            d.moved = true;
+            this.camera.detachControl();
+            const size = this.state.size, cells = [d.from];
+            // In a column (tableau rows below the top row), the cards on top come too.
+            if (COLUMN_GAMES.has(this.state.game) && d.from >= size)
+                for (let c = d.from + size; this.pieces.get(c)?.node; c += size) cells.push(c);
+            d.held = cells.map(c => {
+                const node = this.pieces.get(c).node;
+                const meshes = node.getChildMeshes();
+                meshes.forEach(m => { m.isPickable = false; });
+                return { node, meshes, start: node.position.clone() };
+            });
+            d.height = this.cellPos(d.from).y;
+            d.origin = this.groundPoint(d.height);
+            if (!d.origin) { this.cancelDrag(); return; }
+        }
+        const p = this.groundPoint(d.height);
+        if (!p || !d.held) return;
+        const dx = p.x - d.origin.x, dz = p.z - d.origin.z;
+        d.held.forEach((h, k) => h.node.position.set(h.start.x + dx, h.start.y + 0.35 + k * 0.01, h.start.z + dz));
+    }
+
+    cancelDrag() {
+        const d = this.drag;
+        this.drag = null;
+        if (!d?.moved) return;
+        for (const h of d.held ?? []) {
+            h.node.position.copyFrom(h.start);
+            h.meshes.forEach(m => { m.isPickable = true; });
+        }
+        this.camera.attachControl(true);
+    }
+
+    endDrag() {
+        const d = this.drag;
+        if (!d) return;
+        const target = d.moved ? this.pickCell() : -1;
+        this.cancelDrag();
+        if (d.moved && target >= 0 && target !== d.from) this.invoke('OnSceneCellDrag', d.from, target);
     }
 
     pickCell() {
@@ -1224,6 +1299,11 @@ class BoardRenderer {
     }
 
 }
+
+/** Games whose cards can be dragged: the patience games. */
+const DRAG_GAMES = new Set(['Klondike', 'FreeCell', 'Spider', 'Pyramid', 'Golf']);
+/** Of those, the ones with columns, where a card brings the cards on top of it. */
+const COLUMN_GAMES = new Set(['Klondike', 'FreeCell', 'Spider']);
 
 function perspectiveAngles(state) {
     return {
