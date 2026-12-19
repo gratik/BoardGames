@@ -120,10 +120,23 @@ public sealed partial class HomeViewModel
     }
 
     // Only names typed in PvP are saved; in PvC/CvC the change lasts for this game only.
-    public async Task SetPlayerXNameAsync(string name) { PlayerXName = name; if (Mode == GameMode.PvP) _customNames[Player.X] = name; await SavePlayerPrefsAsync(); NotifyStateChanged(); }
-    public async Task SetPlayerONameAsync(string name) { PlayerOName = name; if (Mode == GameMode.PvP) _customNames[Player.O] = name; await SavePlayerPrefsAsync(); NotifyStateChanged(); }
-    public async Task SetPlayerXColorAsync(string color) { PlayerXColor = color; await SavePlayerPrefsAsync(); NotifyStateChanged(); }
-    public async Task SetPlayerOColorAsync(string color) { PlayerOColor = color; await SavePlayerPrefsAsync(); NotifyStateChanged(); }
+    // A box left empty isn't a chosen name: the game's default (White, Blue, Player X…) comes back next game.
+    public async Task SetPlayerXNameAsync(string name) => await SetPvpNameAsync(Player.X, name);
+    public async Task SetPlayerONameAsync(string name) => await SetPvpNameAsync(Player.O, name);
+
+    private async Task SetPvpNameAsync(Player side, string name)
+    {
+        if (side == Player.X) PlayerXName = name; else PlayerOName = name;
+        if (Mode == GameMode.PvP)
+        {
+            if (string.IsNullOrWhiteSpace(name)) _customNames.Remove(side); else _customNames[side] = name;
+        }
+        await SavePlayerPrefsAsync();
+        NotifyStateChanged();
+    }
+
+    public async Task SetPlayerXColorAsync(string color) { PlayerXColor = color; RefreshPvpNames(); await SavePlayerPrefsAsync(); NotifyStateChanged(); }
+    public async Task SetPlayerOColorAsync(string color) { PlayerOColor = color; RefreshPvpNames(); await SavePlayerPrefsAsync(); NotifyStateChanged(); }
     /// <summary>Turns AI visuals on or off, showing (or clearing) the scores for the position at once.</summary>
     public void SetShowAiVisualization(bool value)
     {

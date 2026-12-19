@@ -94,13 +94,44 @@ public sealed partial class HomeViewModel
             PlayerOName = NameFor(Player.O);
             foreach (var side in PlayerTurns.InPlay(PlayerCount).Skip(2)) _extraNames[side] = NameFor(side);
         }
-        else { PlayerXName = PvpName(Player.X); PlayerOName = PvpName(Player.O); } // players 3–6 use theirs via NameOf
+        else RefreshPvpNames(); // players 3–6 use theirs via NameOf
     }
 
     /// <summary>The name a player chose for PvP, or the default.</summary>
     private string PvpName(Player side) =>
-        _customNames.TryGetValue(side, out var name) ? name
-        : side == Player.X ? "Player X" : side == Player.O ? "Player O" : PlayerTurns.DefaultName(side);
+        _customNames.TryGetValue(side, out var name) ? name : DefaultPvpName(side);
+
+    /// <summary>
+    /// What two players at one screen are called until they choose names: the game's own name for the side
+    /// ("White" and "Black" in Chess), the colour where only colour tells the sides apart (Backgammon), else
+    /// "Player X" and "Player O".
+    /// </summary>
+    private string DefaultPvpName(Player side)
+    {
+        if (side is not (Player.X or Player.O)) return PlayerTurns.DefaultName(side);
+        if (GameCatalog.SideName(SelectedGame, side) is { } name) return name;
+        if (GameCatalog.Get(SelectedGame).NamedByColour && ColourName(ColourOf(side)) is { } colour) return colour;
+        return side == Player.X ? "Player X" : "Player O";
+    }
+
+    /// <summary>The default player colours by name; a colour the player picked has no name, so null.</summary>
+    private static string? ColourName(string hex) => hex.ToLowerInvariant() switch
+    {
+        "#1976d2" => "Blue",
+        "#d32f2f" => "Red",
+        _ => null,
+    };
+
+    /// <summary>Old saves stored the defaults as if chosen; those aren't names anyone typed.</summary>
+    private static bool IsOldDefaultName(string name) => name is "Player X" or "Player O";
+
+    /// <summary>Two players at one screen: their chosen names, or the defaults for this game.</summary>
+    private void RefreshPvpNames()
+    {
+        if (Mode != GameMode.PvP) return;
+        PlayerXName = PvpName(Player.X);
+        PlayerOName = PvpName(Player.O);
+    }
 
     private static string PickAiName(Random rng, IReadOnlyCollection<string> exclude)
     {

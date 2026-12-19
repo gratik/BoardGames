@@ -448,6 +448,7 @@ public sealed partial class HomeViewModel : IDisposable
         ShowLobby = false;
         var game = GameCatalog.Get(type);
         SelectedGame = type;
+        RefreshPvpNames(); // White and Black in Chess, Blue and Red in Backgammon…
         Variant = 0;
         BoardSize = game.BoardSize;
         if (!game.Adjustable) Is3D = false;

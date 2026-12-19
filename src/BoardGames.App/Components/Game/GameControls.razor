@@ -15,17 +15,17 @@
             <div class="customization-content">
                 <div class="player-customization">
                     <div class="player-config">
-                        <div class="player-label">Player X</div>
+                        <div class="player-label">First player</div>
                         <div class="player-inputs">
                             <input id="player-x-name" value="@PlayerXName" @oninput="HandlePlayerXNameInput" maxlength="12" class="name-input" placeholder="Name" />
-                            <input id="player-x-color" type="color" value="@PlayerXColor" @oninput="HandlePlayerXColorInput" class="color-input" title="X colour" />
+                            <input id="player-x-color" type="color" value="@PlayerXColor" @oninput="HandlePlayerXColorInput" class="color-input" title="First player's colour" />
                         </div>
                     </div>
                     <div class="player-config">
-                        <div class="player-label">Player O</div>
+                        <div class="player-label">Second player</div>
                         <div class="player-inputs">
                             <input id="player-o-name" value="@PlayerOName" @oninput="HandlePlayerONameInput" maxlength="12" class="name-input" placeholder="Name" />
-                            <input id="player-o-color" type="color" value="@PlayerOColor" @oninput="HandlePlayerOColorInput" class="color-input" title="O colour" />
+                            <input id="player-o-color" type="color" value="@PlayerOColor" @oninput="HandlePlayerOColorInput" class="color-input" title="Second player's colour" />
                         </div>
                     </div>
                     @foreach (var extra in ExtraPlayers ?? [])

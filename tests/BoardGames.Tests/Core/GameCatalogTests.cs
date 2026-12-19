@@ -77,4 +77,20 @@ public class GameCatalogTests
         Assert.Equal("Set the code", GameCatalog.SideLabel(GameType.CodeBreaker, Player.O));
         Assert.Equal("Play second", GameCatalog.SideLabel(GameType.Hex, Player.O));
     }
+
+    [Theory]
+    [InlineData(GameType.Chess, "White", "Black")]
+    [InlineData(GameType.Xiangqi, "Red", "Black")]
+    [InlineData(GameType.Shogi, "Black", "White")]
+    [InlineData(GameType.BaghChal, "Goats", "Tigers")]
+    [InlineData(GameType.FoxAndGeese, "Geese", "Fox")]
+    [InlineData(GameType.TicTacToe, null, null)]   // "Play first": only an order
+    [InlineData(GameType.Hnefatafl, null, null)]   // "Attack", "Defend the king": not names
+    [InlineData(GameType.Mahjong, null, null)]
+    [InlineData(GameType.Klondike, null, null)]
+    public void SideNames_ComeFromThePlayAsLabels_WhereBothSidesHaveOne(GameType game, string? first, string? second)
+    {
+        Assert.Equal(first, GameCatalog.SideName(game, Player.X));
+        Assert.Equal(second, GameCatalog.SideName(game, Player.O));
+    }
 }

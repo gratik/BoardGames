@@ -26,9 +26,11 @@ public sealed partial class HomeViewModel
     {
         var prefs = new Dictionary<string, string>
         {
-            ["_playerXName"] = PvpName(Player.X), ["_playerOName"] = PvpName(Player.O),
             ["_playerXColor"] = PlayerXColor, ["_playerOColor"] = PlayerOColor,
         };
+        // Only names the players typed: the defaults depend on the game (White and Black in Chess).
+        if (_customNames.TryGetValue(Player.X, out var xName)) prefs["_playerXName"] = xName;
+        if (_customNames.TryGetValue(Player.O, out var oName)) prefs["_playerOName"] = oName;
         foreach (var (side, name) in _customNames.Where(n => n.Key >= Player.P3)) prefs[$"_player{(int)side}Name"] = name;
         foreach (var (side, colour) in _extraColours) prefs[$"_player{(int)side}Color"] = colour;
         await _storage.WriteJsonAsync(PlayerPrefsKey, prefs);
@@ -77,6 +79,7 @@ public sealed partial class HomeViewModel
 
             SelectedGame = state.GameType;
             Mode = state.Mode;
+            RefreshPvpNames();
             Difficulty = state.Difficulty;
             BoardSize = state.Size;
             Variant = game.Variants is { } variants && state.Variant >= 0 && state.Variant < variants.Count ? state.Variant : 0;
@@ -117,8 +120,8 @@ public sealed partial class HomeViewModel
     {
         if (await _storage.GetJsonAsync<Dictionary<string, string>>(PlayerPrefsKey) is { } prefs)
         {
-            if (prefs.TryGetValue("_playerXName", out var xName)) PlayerXName = _customNames[Player.X] = xName;
-            if (prefs.TryGetValue("_playerOName", out var oName)) PlayerOName = _customNames[Player.O] = oName;
+            if (prefs.TryGetValue("_playerXName", out var xName) && !IsOldDefaultName(xName)) PlayerXName = _customNames[Player.X] = xName;
+            if (prefs.TryGetValue("_playerOName", out var oName) && !IsOldDefaultName(oName)) PlayerOName = _customNames[Player.O] = oName;
             if (prefs.TryGetValue("_playerXColor", out var xColor)) PlayerXColor = xColor;
             if (prefs.TryGetValue("_playerOColor", out var oColor)) PlayerOColor = oColor;
             for (var side = Player.P3; side <= Player.P6; side++)

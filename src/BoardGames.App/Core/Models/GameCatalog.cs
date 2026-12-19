@@ -23,6 +23,7 @@ namespace BoardGames.App.Core.Models;
 /// <param name="ShowsCaptures">Pieces only ever leave the board by capture, so the status bar shows what each side has taken.</param>
 /// <param name="PlayerCounts">How many players the game can be played by; null means two only.</param>
 /// <param name="Variants">Rules the player can choose between (the first is the default); null means one set of rules.</param>
+/// <param name="NamedByColour">The sides are told apart only by the players' colours (Backgammon's checkers), so two players at one screen are called by their colour ("Blue", "Red") while those are the default colours.</param>
 /// <param name="Solo">Played alone (patience): only X ever moves, the computer can play it for you but never against you, and it isn't played online.</param>
 public sealed record GameDescriptor(
     GameType Type,
@@ -39,7 +40,8 @@ public sealed record GameDescriptor(
     bool ShowsCaptures = false,
     IReadOnlyList<int>? PlayerCounts = null,
     IReadOnlyList<GameVariant>? Variants = null,
-    bool Solo = false)
+    bool Solo = false,
+    bool NamedByColour = false)
 {
     /// <summary>The player counts on offer (just 2 for most games).</summary>
     public IReadOnlyList<int> SupportedPlayerCounts => PlayerCounts ?? [2];
@@ -111,7 +113,7 @@ public static class GameCatalog
             Icon: "✳", Tagline: "Hop your marbles across the star, for 2 to 6 players",
             PlayerCounts: ChineseCheckersRules.PlayerCounts),
         new(GameType.Backgammon, "Backgammon", typeof(BackgammonRules), BackgammonRules.BoardDimension,
-            Icon: "🎲", Tagline: "Race your checkers home with the dice, or play Nard, its Persian cousin",
+            Icon: "🎲", Tagline: "Race your checkers home with the dice, or play Nard, its Persian cousin", NamedByColour: true,
             Variants: BackgammonRules.Variants.Select(v => new GameVariant(v, BackgammonRules.BoardDimension)).ToList()),
         new(GameType.SnakesAndLadders, "Snakes and Ladders", typeof(SnakesAndLaddersRules), SnakesAndLaddersRules.BoardDimension,
             FirstSide: "Roll first", SecondSide: "Roll second",
@@ -357,4 +359,30 @@ public static class GameCatalog
     /// <summary>The "play as" label for a side.</summary>
     public static string SideLabel(GameType game, Player side) =>
         side == Player.O ? Get(game).SecondSide : Get(game).FirstSide;
+
+    private static readonly HashSet<string> NotSideNames = new(StringComparer.OrdinalIgnoreCase) { "You", "Dealer", "Non-dealer", "Attack" };
+
+    /// <summary>
+    /// What the game calls a side, where it names its sides by colour or role ("White" and "Black" in Chess,
+    /// "Red" in Xiangqi, "Goats" in Bagh-Chal): the "play as" label without "Play " or its note in brackets.
+    /// Null where the labels only give an order ("Play first", "Roll second", "First dealer").
+    /// </summary>
+    public static string? SideName(GameType game, Player side)
+    {
+        if (side is not (Player.X or Player.O)) return null;
+        // Both sides need a name, or the pair reads oddly ("Fox" against "Player O").
+        return LabelWord(game, Player.X) is not null && LabelWord(game, Player.O) is not null ? LabelWord(game, side) : null;
+    }
+
+    /// <summary>The side's "play as" label as a one-word name ("Play White (first)" → "White"), or null.</summary>
+    private static string? LabelWord(GameType game, Player side)
+    {
+        var label = SideLabel(game, side).Trim();
+        if (label.StartsWith("Play ", StringComparison.Ordinal)) label = label[5..];
+        int bracket = label.IndexOf(" (", StringComparison.Ordinal);
+        if (bracket > 0) label = label[..bracket];
+        label = label.Trim();
+        bool word = label.Length > 1 && char.IsUpper(label[0]) && label.All(c => char.IsLetter(c) || c == '-');
+        return word && !NotSideNames.Contains(label) ? label : null;
+    }
 }

@@ -41,7 +41,8 @@ public class HomeViewModelTests
             new BreakthroughRules(),
             new BattleshipRules(),
             new CodeBreakerRules(),
-            new FreeCellRules(new Random(1))
+            new FreeCellRules(new Random(1)),
+            new BackgammonRules(new Random(1))
         };
         var ai = new AiPlayer(strategies);
         var logger = Mock.Of<ILogger<GameEngine>>();
@@ -433,11 +434,42 @@ public class HomeViewModelTests
 
         var prefs = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(_browser.Local["ttt_player_prefs"])!;
         Assert.Equal("Ann", prefs["_playerXName"]);
-        Assert.Equal("Player O", prefs["_playerOName"]);
+        Assert.False(prefs.ContainsKey("_playerOName")); // O never chose a name, and the default depends on the game
 
         await vm.HandleModeChangedAsync(GameMode.PvP);
         Assert.Equal("Ann", vm.PlayerXName);
         Assert.Equal("Player O", vm.PlayerOName);
+    }
+
+    [Fact]
+    public async Task TwoPlayersAtOneScreen_AreCalledByTheGamesOwnNamesForTheSides_UntilTheyChooseNames()
+    {
+        var vm = CreateViewModel(CreateEngine());
+        await vm.HandleGameTypeChangedAsync(GameType.Chess);
+        Assert.Equal(("White", "Black"), (vm.PlayerXName, vm.PlayerOName));
+        await vm.HandleGameTypeChangedAsync(GameType.Backgammon); // the checkers are the players' colours
+        Assert.Equal(("Blue", "Red"), (vm.PlayerXName, vm.PlayerOName));
+        await vm.SetPlayerXColorAsync("#112233");
+        Assert.Equal("Player X", vm.PlayerXName);                // a colour of their own has no name
+        await vm.HandleGameTypeChangedAsync(GameType.TicTacToe);
+        Assert.Equal(("Player X", "Player O"), (vm.PlayerXName, vm.PlayerOName));
+
+        await vm.SetPlayerONameAsync("Bob");
+        await vm.HandleGameTypeChangedAsync(GameType.Chess);
+        Assert.Equal(("White", "Bob"), (vm.PlayerXName, vm.PlayerOName));
+        await vm.SetPlayerONameAsync("");                         // an emptied box gives the default back
+        await vm.HandleGameTypeChangedAsync(GameType.Chess);
+        Assert.Equal(("White", "Black"), (vm.PlayerXName, vm.PlayerOName));
+    }
+
+    [Fact]
+    public async Task OldSavedPrefs_WithTheDefaultNames_DontPinThemAsChosenNames()
+    {
+        _browser.Local["ttt_player_prefs"] = """{"_playerXName":"Player X","_playerOName":"Zoe"}""";
+        var vm = CreateViewModel(CreateEngine());
+        await vm.LoadPlayerPrefsAsync();
+        await vm.HandleGameTypeChangedAsync(GameType.Chess);
+        Assert.Equal(("White", "Zoe"), (vm.PlayerXName, vm.PlayerOName));
     }
 
     [Fact]

@@ -77,7 +77,7 @@
                 <div class="history-item @state" role="button" tabindex="0" title="Show the position after this move"
                      @onclick="() => OnReplayGoTo.InvokeAsync(index + 1)">
                     <span class="move-number">@moveNumber.</span>
-                    <span class="player-mark" style="color: @playerColor">@(player switch { Player.X => "X", Player.O => "O", _ => ((int)player).ToString() })</span>
+                    <span class="player-mark" style="color: @playerColor">@Mark(player)</span>
                     <span class="player-info">
                         <span class="player-name">@playerName</span>
                         <span class="move-detail">@notation</span>
@@ -109,6 +109,8 @@
     [Parameter] public string PlayerOColor { get; set; } = "#d32f2f";
     /// <summary>Everyone in the game (names and colours), when there may be more than two.</summary>
     [Parameter] public IReadOnlyList<PlayerInfo>? Players { get; set; }
+    /// <summary>The game, so each move is marked with its side's own piece (♔ ♚ in Chess) rather than X and O.</summary>
+    [Parameter] public GameType? Game { get; set; }
     [Parameter] public bool Is3D { get; set; }
     [Parameter] public int BoardSize { get; set; } = 3;
 
@@ -132,4 +134,14 @@
 
     /// <summary>While trying again from a mistake: what went wrong last time.</summary>
     [Parameter] public string? RetryNote { get; set; }
+
+    private string Mark(Player player) => player switch
+    {
+        // Only where the two sides' pieces differ and no one else plays (Mahjong's four seats all show 🀄).
+        Player.X or Player.O when Game is { } game && (Players is null || Players.Count <= 2)
+            && GameCatalog.TurnIcon(game, Player.X).Glyph != GameCatalog.TurnIcon(game, Player.O).Glyph => GameCatalog.TurnIcon(game, player).Glyph,
+        Player.X => "X",
+        Player.O => "O",
+        _ => ((int)player).ToString(),
+    };
 }
