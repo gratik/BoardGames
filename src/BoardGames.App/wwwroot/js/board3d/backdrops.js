@@ -2587,6 +2587,7 @@ const FLOORS = {
 const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
+    Yacht: { pano: paintDeck, floor: 'planks', nearTiles: 1.5, horizon: 0.46, panoX: 600, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
     Whist: { pano: paintRegencyClub, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#2e3a2a', sun: '#ffe0b0', hemi: '#f0e4cc', ground: '#2a1a10' },
     Mahjong: { pano: paintShanghaiSalon, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#4a1414', sun: '#ffd8a8', hemi: '#f4dcc4', ground: '#2a120a' },

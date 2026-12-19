@@ -518,6 +518,11 @@ class BoardRenderer {
             return;
         }
         if (state.game === 'Surakarta' && this.syncSurakarta(state, next)) return;
+        if (state.game === 'Yacht') {
+            // A roll: the cup's count of rolls goes up.
+            const was = parseInt(this.pieces.get(5)?.variant, 10) || 0, now = parseInt(next.get(5)?.variant, 10) || 0;
+            if (now > was) this.sfx('dice');
+        }
         if (state.game === 'Ludo' || state.game === 'Pachisi' || state.game === 'Knockabout') {
             this.syncCross(state, next, state.game === 'Ludo' ? LUDO_SYNC : state.game === 'Knockabout' ? KNOCK_SYNC : PACHISI_SYNC);
             return;

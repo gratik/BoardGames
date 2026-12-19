@@ -1,6 +1,7 @@
 // Renders every game's start-screen still and saves it as wwwroot/images/previews/<Game>.webp.
 // Run the app first (dotnet run --project src/BoardGames.App --urls http://localhost:5199), then:
 //   cd tools/render-previews && npm install && node render-previews.mjs [url]
+// (ONLY=Game1,Game2 renders just those.)
 // Uses the installed Chrome (or Edge: set BROWSER_CHANNEL=msedge). Re-run it when a board's look
 // changes; a game added without a still is rendered in the browser until then.
 //
@@ -18,8 +19,11 @@ const outDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..
 const WIDTH = 640, HEIGHT = 360;
 const DEALT = new Set([
     'Dominoes', 'Klondike', 'FreeCell', 'Spider', 'Pyramid', 'Golf', 'CrazyEights', 'GinRummy',
-    'Cribbage', 'Hearts', 'Whist', 'Mahjong', 'MahjongSolitaire',
+    'Cribbage', 'Hearts', 'Whist', 'Mahjong', 'MahjongSolitaire', 'Yacht',
 ]);
+// ONLY=Yacht,Focus renders just those games, leaving the other stills as they are.
+const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
+const wanted = game => !ONLY || ONLY.has(game);
 
 const browser = await chromium.launch({
     channel: process.env.BROWSER_CHANNEL ?? 'chrome',
@@ -85,10 +89,10 @@ try {
     const stills = await page.evaluate(async ([W, H]) => (await import('/js/board3d/lobbyPreviews.js')).renderAll(W, H), [WIDTH, HEIGHT]);
     await page.close();
     for (const { game, url: dataUrl } of stills) {
-        if (!DEALT.has(game)) await save(game, Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64'));
+        if (!DEALT.has(game) && wanted(game)) await save(game, Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64'));
     }
     for (const { game, name } of games) {
-        if (DEALT.has(game)) await save(game, await photographDealt(name));
+        if (DEALT.has(game) && wanted(game)) await save(game, await photographDealt(name));
     }
 } finally {
     await browser.close();

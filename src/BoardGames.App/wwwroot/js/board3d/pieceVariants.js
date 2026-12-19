@@ -47,6 +47,13 @@ export function variantFor(state, i, piece) {
         case 'Shogi': return (i >= 112 && i <= 118) || (i >= 2 && i <= 8) ? `h${state.counts[i] ?? 0}` : `${state.counts[i] ?? 0}`; // held, or 1 = promoted
         case 'Klondike': return i === 0 ? `s|${(state.counts[i] ?? 100) - 100}` : i === 1 ? `w|${state.counts[i] ?? 0}` : `${state.counts[i] ?? 0}`; // the stock's size, the waste's fan, or a card
         case 'FreeCell': return i === 0 && (state.counts[i] ?? 0) >= 100 ? `s|${state.counts[i] - 100}` : `${state.counts[i] ?? 0}`; // the undealt pack, or a card
+        case 'Yacht': {
+            const n = state.counts[i] ?? 0;
+            if (i < 5) return `${n % 10}|${n >= 10 ? 1 : 0}`; // a die: its face, and whether it is kept
+            if (i === 5) return `${n}`; // the cup: rolls used
+            const row = Math.floor(i / state.size), names = state.size === 17 ? [7, 15] : [];
+            return `${n}${names.includes(row) ? '|b' : ''}`; // a score; bonus lines stay blank at 0
+        }
         case 'MahjongSolitaire': return `${(state.counts[i] ?? 0) - 1}|flat|0`; // a tile face up, as MahjongTile
         case 'Pyramid': return i === 140 ? `s|${Math.max(0, (state.counts[i] ?? 100) - 100)}` : `${state.counts[i] ?? 0}`; // the stock, or a card
         case 'Golf': return i === 0 ? `s|${Math.max(0, (state.counts[i] ?? 100) - 100)}` : `${state.counts[i] ?? 0}`;

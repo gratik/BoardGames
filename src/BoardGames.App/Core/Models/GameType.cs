@@ -72,5 +72,6 @@ public enum GameType
     Hearts,
     Whist,
     Mahjong,
-    MahjongSolitaire
+    MahjongSolitaire,
+    Yacht
 }

@@ -243,3 +243,13 @@
 .mahjong-suit-3 { color: #2a2a2a; }
 .mahjong-back { color: #fff; background: #1f6b4a; border-color: #134a32; }
 .mahjong-spot { color: #6b4a2a; background: transparent; border-style: dashed; }
+
+/* Yacht: the dice as die faces (kept ones lifted on a gold edge), the cup, and the score card's lines and boxes. */
+.yacht-cell { font-variant-numeric: tabular-nums; line-height: 1.1; }
+.yacht-die { font-size: 1.9em; color: #1d1d1d; }
+.yacht-held { color: #8a5a00; text-shadow: 0 0 0.15em #f2c14e; transform: translateY(-0.12em); display: inline-block; }
+.yacht-cup { font-size: 0.85em; font-weight: 700; }
+.yacht-label { font-size: 0.7em; font-weight: 600; white-space: nowrap; }
+.yacht-score { font-weight: 700; }
+.yacht-pencil { font-style: italic; opacity: 0.55; }
+.yacht-total { font-weight: 800; text-decoration: underline double; }

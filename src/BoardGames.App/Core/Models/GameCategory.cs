@@ -79,6 +79,7 @@ public static class GameCategories
         [GameType.Knockabout] = GameCategory.RaceAndDice,
         [GameType.ChineseCheckers] = GameCategory.RaceAndDice,
         [GameType.LandlordsGame] = GameCategory.RaceAndDice,
+        [GameType.Yacht] = GameCategory.RaceAndDice,
 
         [GameType.Mancala] = GameCategory.Sowing,
         [GameType.ToguzKorgool] = GameCategory.Sowing,

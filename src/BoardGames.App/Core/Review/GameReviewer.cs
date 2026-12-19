@@ -35,7 +35,7 @@ public sealed class GameReviewer(IGameRules rules)
     [
         // Chance: dice, cowries, sticks, cards.
         GameType.Backgammon, GameType.SnakesAndLadders, GameType.Ludo, GameType.Pachisi, GameType.RainbowTrail,
-        GameType.Knockabout, GameType.Ur, GameType.Senet, GameType.Goose, GameType.Patolli, GameType.Puluc, GameType.LandlordsGame,
+        GameType.Knockabout, GameType.Ur, GameType.Senet, GameType.Goose, GameType.Patolli, GameType.Puluc, GameType.LandlordsGame, GameType.Yacht,
         // Hidden information.
         GameType.Battleship, GameType.CodeBreaker, GameType.Dominoes, GameType.CrazyEights, GameType.GinRummy, GameType.Cribbage, GameType.Hearts, GameType.Whist, GameType.Mahjong,
         // Two moves to a turn (a queen, then its arrow; a jump, then the second piece taken):

@@ -79,6 +79,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Patolli': return buildPatolli(B, scene, mats, state);
         case 'Puluc': return buildPuluc(B, scene, mats, state);
         case 'LandlordsGame': return buildLandlord(B, scene, mats, state);
+        case 'Yacht': return buildYacht(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -4492,4 +4493,114 @@ function buildLandlord(B, scene, mats, state) {
     LANDLORD.ring.forEach(place);
     [...LANDLORD.purses, LANDLORD.dice, LANDLORD.treasury].forEach(place);
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.7 }, markerLift: 0.012 };
+}
+
+// ── Yacht: a felt dice tray beside a paper score pad, on a wooden table ─────
+
+/**
+ * The same geometry as YachtRules: a grid of `size` (14 for the 1938 card, 17 for the modern one), cell =
+ * row × size + column, six columns used. Row 0 holds the five dice (columns 0–4) and the cup (5); each
+ * later row is a line of the score card, its name in column 0 and the players' boxes in columns 1–4.
+ */
+export const YACHT = {
+    rowH: 0.62, colW: 1.3, labelW: 3.2, padLeft: -0.6,
+    lines: {
+        14: ['Ones', 'Twos', 'Threes', 'Fours', 'Fives', 'Sixes', 'Full House', 'Four of a Kind', 'Little Straight', 'Big Straight', 'Choice', 'Yacht', 'Total'],
+        17: ['Ones', 'Twos', 'Threes', 'Fours', 'Fives', 'Sixes', 'Bonus', 'Three of a Kind', 'Four of a Kind', 'Full House', 'Small Straight', 'Large Straight', 'Yacht', 'Chance', 'Yacht Bonus', 'Total'],
+    },
+    dieX: k => -7.0 + k * 1.2, dieZ: 0.9, cup: { x: -4.6, z: 3.4 },
+    /** The z of score-card row r (1 = the first line). */
+    rowZ(size, r) { return ((size - 2) * YACHT.rowH) / 2 - (r - 1) * YACHT.rowH; },
+    colX(c) { return c === 0 ? YACHT.padLeft + YACHT.labelW / 2 : YACHT.padLeft + YACHT.labelW + (c - 0.5) * YACHT.colW; },
+    padWidth() { return YACHT.labelW + 4 * YACHT.colW; },
+};
+
+function buildYacht(B, scene, mats, state) {
+    const size = state.size, lines = YACHT.lines[size] ?? YACHT.lines[14];
+    const players = Math.max(2, Math.min(4, state.players ?? 2));
+    const colours = state.colours?.length ? state.colours : [state.xColor, state.oColor];
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const padW = YACHT.padWidth(), padD = (lines.length + 1) * YACHT.rowH + 0.5;
+    const tableW = padW + 8.6, tableD = Math.max(padD, 8.4) + 1.2;
+    const midX = (YACHT.padLeft + padW - 7.9) / 2;
+
+    const table = B.MeshBuilder.CreateBox('yacht-table', { width: tableW, height: 0.3, depth: tableD }, scene);
+    table.position.set(midX, -0.16, 0.1);
+    table.material = mats.wood('yacht-table', '#6e4526', '#3a2010', 1938, 0.4);
+    table.receiveShadows = true; table.isPickable = false; table.parent = root;
+
+    // The dice tray: green felt in a raised wooden rim.
+    const trayW = 6.6, trayD = 7.6, trayX = -4.6, trayZ = 0.6;
+    const felt = B.MeshBuilder.CreateGround('yacht-felt', { width: trayW, height: trayD }, scene);
+    felt.position.set(trayX, 0.002, trayZ);
+    felt.material = mats.canvas('yacht-felt', 512, 590, (ctx, w, h) => {
+        ctx.fillStyle = '#1d5a3c'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 6000; k++) { ctx.fillStyle = k % 2 ? 'rgba(0, 0, 0, 0.08)' : 'rgba(220, 255, 230, 0.04)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 2, 2); }
+        ctx.strokeStyle = 'rgba(240, 220, 160, 0.35)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
+        // The strip where kept dice stand.
+        ctx.strokeRect(20, h * 0.62, w - 40, h * 0.2);
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(240, 220, 160, 0.45)'; ctx.font = 'italic 600 26px Georgia, serif'; ctx.textAlign = 'center';
+        ctx.fillText('kept', w / 2, h * 0.87);
+    }, { gloss: 0.02 });
+    felt.receiveShadows = true; felt.isPickable = false; felt.parent = root;
+    const rimMat = mats.wood('yacht-rim', '#4a2c16', '#24140a', 56, 0.35);
+    for (const [w, d, x, z] of [[trayW + 0.3, 0.15, 0, trayD / 2], [trayW + 0.3, 0.15, 0, -trayD / 2], [0.15, trayD, trayW / 2, 0], [0.15, trayD, -trayW / 2, 0]]) {
+        const rim = B.MeshBuilder.CreateBox('yacht-rim', { width: w, height: 0.28, depth: d }, scene);
+        rim.position.set(trayX + x, 0.13, trayZ + z);
+        rim.material = rimMat; rim.isPickable = false; rim.receiveShadows = true; rim.parent = root;
+    }
+
+    // The score pad: cream paper with ruled lines, the line names, and a coloured head for each player.
+    const pad = B.MeshBuilder.CreateGround('yacht-pad', { width: padW + 0.3, height: padD }, scene);
+    const padTop = YACHT.rowZ(size, 1) + YACHT.rowH * 1.5 + 0.25, padBottom = YACHT.rowZ(size, lines.length) - YACHT.rowH / 2 - 0.25;
+    const padX = YACHT.padLeft + padW / 2, padZ = (padTop + padBottom) / 2;
+    pad.position.set(padX, 0.004, padZ);
+    const res = 100;
+    pad.material = mats.canvas(`yacht-pad-${size}-${players}-${colours.join(',')}`, Math.round((padW + 0.3) * res), Math.round(padD * res), (ctx, w, h) => {
+        ctx.fillStyle = '#fbf6e6'; ctx.fillRect(0, 0, w, h);
+        const x0 = 0.15 * res, top = (YACHT.rowH + 0.25) * res;
+        const rowPx = YACHT.rowH * res, labelPx = YACHT.labelW * res, colPx = YACHT.colW * res;
+        // Header: the title and each player's colour.
+        ctx.fillStyle = '#2b2116'; ctx.textBaseline = 'middle';
+        ctx.font = `900 ${Math.round(rowPx * 0.55)}px Georgia, serif`; ctx.textAlign = 'left';
+        ctx.fillText('YACHT', x0 + 10, top - rowPx * 0.55);
+        for (let c = 1; c <= 4; c++) {
+            const x = x0 + labelPx + (c - 1) * colPx;
+            if (c <= players) { ctx.fillStyle = colours[c - 1] ?? '#888'; ctx.fillRect(x + 8, top - rowPx * 0.85, colPx - 16, rowPx * 0.6); }
+            else { ctx.fillStyle = 'rgba(120, 110, 90, 0.12)'; ctx.fillRect(x, top, colPx, rowPx * lines.length); }
+        }
+        lines.forEach((name, k) => {
+            const y = top + k * rowPx;
+            const special = name === 'Total' || name === 'Bonus' || name === 'Yacht Bonus';
+            if (special) { ctx.fillStyle = 'rgba(200, 170, 90, 0.18)'; ctx.fillRect(x0, y, labelPx + 4 * colPx, rowPx); }
+            ctx.fillStyle = '#2b2116'; ctx.textAlign = 'left';
+            ctx.font = `${special ? 'italic 800' : '700'} ${Math.round(rowPx * 0.5)}px Georgia, serif`;
+            ctx.fillText(name, x0 + 12, y + rowPx / 2);
+            ctx.strokeStyle = name === 'Sixes' || (name === 'Bonus') || k === lines.length - 2 ? 'rgba(40, 30, 20, 0.7)' : 'rgba(60, 90, 140, 0.35)';
+            ctx.lineWidth = name === 'Sixes' || k === lines.length - 2 ? 4 : 2;
+            ctx.beginPath(); ctx.moveTo(x0, y + rowPx); ctx.lineTo(x0 + labelPx + 4 * colPx, y + rowPx); ctx.stroke();
+        });
+        ctx.strokeStyle = 'rgba(40, 30, 20, 0.6)'; ctx.lineWidth = 3;
+        for (let c = 0; c <= 4; c++) {
+            const x = x0 + labelPx + c * colPx;
+            ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top + rowPx * lines.length); ctx.stroke();
+        }
+        ctx.strokeRect(x0, top, labelPx + 4 * colPx, rowPx * lines.length);
+    }, { gloss: 0.05 });
+    pad.receiveShadows = true; pad.isPickable = false; pad.parent = root;
+
+    const place = (cell, x, z, w, d) => {
+        const pick = B.MeshBuilder.CreateBox(`tile-${cell}`, { width: w, height: TILE_H, depth: d }, scene);
+        pick.position.set(x, -TILE_H / 2 + 0.01, z);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos: new B.Vector3(x, 0.006, z), pick });
+    };
+    for (let k = 0; k < 5; k++) place(k, YACHT.dieX(k), YACHT.dieZ, 1.1, 1.2);
+    place(5, YACHT.cup.x, YACHT.cup.z, 1.6, 1.6);
+    lines.forEach((_, k) => {
+        for (let c = 1; c <= 4; c++) place((k + 1) * size + c, YACHT.colX(c), YACHT.rowZ(size, k + 1), YACHT.colW * 0.96, YACHT.rowH * 0.96);
+    });
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.62 }, markerLift: 0.012 };
 }

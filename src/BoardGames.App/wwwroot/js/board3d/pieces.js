@@ -124,6 +124,7 @@ export class PieceFactory {
             case 'Puluc': return piece === 'Hit' ? this.cornKernels(variant) : piece === 'Pawn' ? this.pulucStack(owner, variant) : null;
             case 'LandlordsGame': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.landlordSpace(owner, variant)
                 : variant.startsWith('purse|') ? this.landlordPurse(owner, variant) : variant.startsWith('treasury|') ? this.landlordTreasury(variant) : null;
+            case 'Yacht': return piece === 'Hit' ? this.yachtDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, variant) : this.yachtScore(owner, piece, variant);
             case 'ChineseCheckers': return this.marble(owner);
             case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
             case 'SnakesAndLadders': return this.raceTokens(variant);
@@ -761,6 +762,88 @@ export class PieceFactory {
                 dot.material = pip; dot.parent = cube;
             }
         });
+        return root;
+    }
+
+    // Yacht ----------------------------------------------------------------------
+
+    /** One die of five (variant: face|1 when kept): kept dice stand forward in the tray's "kept" strip. */
+    yachtDie(variant) {
+        const B = this.B;
+        const [faceText, held] = variant.split('|');
+        const face = parseInt(faceText, 10);
+        if (!(face >= 1 && face <= 6)) return null;
+        const root = this.root(`yacht-die-${variant}`);
+        const body = this.mats.plastic(held === '1' ? '#fff6dc' : '#fbfaf6', { gloss: 0.85 });
+        const pip = this.mats.plastic(face === 1 ? '#b3242a' : '#1b1b1b', { gloss: 0.4 });
+        const layout = {
+            1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]],
+            4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
+            6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
+        };
+        const s = 0.78;
+        const cube = B.MeshBuilder.CreateBox('yacht-die', { size: s }, this.scene);
+        cube.position.set(0, s / 2, held === '1' ? -2.0 : 0);
+        cube.rotation.y = [0.12, -0.2, 0.3, -0.08, 0.22, -0.28][face - 1]; // dice never land square
+        cube.material = body; cube.parent = root;
+        for (const [px, pz] of layout[face]) {
+            const dot = B.MeshBuilder.CreateSphere('pip', { diameter: 0.15, segments: 8 }, this.scene);
+            dot.scaling.y = 0.35;
+            dot.position.set(px * 0.21, s / 2 + 0.005, pz * 0.21);
+            dot.material = pip; dot.parent = cube;
+        }
+        if (held === '1') {
+            const glow = B.MeshBuilder.CreateTorus('yacht-held', { diameter: 1.05, thickness: 0.04, tessellation: 32 }, this.scene);
+            glow.position.set(0, 0.02, -2.0);
+            glow.material = this.mats.plastic('#f2c14e', { gloss: 0.6, emissive: 0.5 }); glow.parent = root;
+        }
+        return root;
+    }
+
+    /** The dice cup of the player to roll (variant: rolls used), with three counters for the rolls of a turn. */
+    yachtCup(owner, variant) {
+        const B = this.B;
+        const used = Math.max(0, Math.min(3, parseInt(variant, 10) || 0));
+        const root = this.root(`yacht-cup-${owner}-${used}`);
+        const leather = this.mats.plastic('#4a2a18', { gloss: 0.25 });
+        const band = this.mats.plastic(this.ownerHex(owner), { gloss: 0.6 });
+        const cup = B.MeshBuilder.CreateCylinder('yacht-cup', { diameterTop: 1.15, diameterBottom: 0.95, height: 1.25, tessellation: 40 }, this.scene);
+        cup.position.y = 0.625; cup.material = leather; cup.parent = root;
+        const inside = B.MeshBuilder.CreateDisc('yacht-cup-in', { radius: 0.52, tessellation: 40 }, this.scene);
+        inside.rotation.x = Math.PI / 2; inside.position.y = 1.251;
+        inside.material = this.mats.plastic('#120a06', { gloss: 0.05 }); inside.parent = root;
+        for (const y of [0.15, 1.1]) {
+            const ring = B.MeshBuilder.CreateTorus('yacht-cup-band', { diameter: y > 1 ? 1.13 : 0.97, thickness: 0.07, tessellation: 40 }, this.scene);
+            ring.position.y = y; ring.material = band; ring.parent = root;
+        }
+        // Three roll counters in front of the cup: the ones used are turned down.
+        for (let k = 0; k < 3; k++) {
+            const chip = B.MeshBuilder.CreateCylinder('yacht-roll', { diameter: 0.32, height: 0.07, tessellation: 24 }, this.scene);
+            chip.position.set((k - 1) * 0.42, 0.035, -1.0);
+            chip.material = k < used ? this.mats.plastic('#5a5048', { gloss: 0.2 }) : band;
+            chip.parent = root;
+        }
+        return root;
+    }
+
+    /** A number written in a box of the score card (variant: the score): ink in the player's colour, pencil while only a choice, bold for totals. */
+    yachtScore(owner, piece, variant) {
+        const B = this.B;
+        const n = parseInt(variant, 10) || 0;
+        if (piece === 'Queen' && n === 0 && variant.endsWith('|b')) return null; // an empty bonus line stays blank
+        const ink = piece === 'Miss' ? '#7a7468' : this.ownerHex(owner);
+        const key = `yacht-ink-${piece}-${ink}-${n}`;
+        const root = this.root(key);
+        const mat = this.mats.canvas(key, 256, 128, (ctx, w, h) => {
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = piece === 'Miss' ? 'italic 500 70px Georgia, serif' : piece === 'Queen' ? '900 84px Georgia, serif' : '700 80px "Segoe Print", "Comic Sans MS", Georgia, serif';
+            ctx.fillText(`${n}`, w / 2, h / 2 + 4);
+        }, { alpha: true, gloss: 0.05, emissive: 0.25 });
+        const plane = B.MeshBuilder.CreatePlane('yacht-ink', { width: 1.2, height: 0.6 }, this.scene);
+        plane.rotation.x = Math.PI / 2; plane.position.y = 0.004;
+        plane.material = mat; plane.isPickable = false; plane.parent = root;
+        if (piece === 'Miss') plane.visibility = 0.75;
         return root;
     }
 

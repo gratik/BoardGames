@@ -147,6 +147,8 @@ public static class WorldTour
         ]),
         new("modern", "Modern inventions", "💡", "Games invented in the last 150 years.",
         [
+            new(GameType.Yacht, "United States", "1938",
+                "Five dice, three rolls and a score card, printed in a New York game book in 1938. Yahtzee was sold from a home-made version of it in 1956."),
             new(GameType.MahjongSolitaire, "United States", "1981",
                 "Sold as an ancient Chinese game, but Brodie Lockard wrote it on the PLATO computer system in 1981, and Activision's Shanghai made it famous in 1986."),
             new(GameType.ChineseCheckers, "Germany", "1892",

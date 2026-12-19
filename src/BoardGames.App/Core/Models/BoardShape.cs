@@ -31,6 +31,7 @@ public static class BoardShape
         GameType.Klondike when size == KlondikeRules.Size => KlondikeRules.Columns, // the 7 columns of cards; the rest keep the piles and state
         GameType.Pyramid when size == PyramidRules.Size => PyramidRules.Columns, // the pyramid's 13 half-card columns
         GameType.Golf when size == GolfRules.Size => GolfRules.Columns,
+        GameType.Yacht when size is YachtRules.ClassicSize or YachtRules.ModernSize => YachtRules.Columns, // the names, then a column a player; row 0 the dice and cup
         GameType.MahjongSolitaire when size == MahjongSolitaireRules.Size => MahjongSolitaireRules.Columns, // the bottom layer, then the upper layers' squares; the rest keeps the deal
         GameType.Spider when size == SpiderRules.Size => SpiderRules.Columns, // the 10 columns of cards; the rest keep the stock and state
         GameType.FreeCell when size == FreeCellRules.Size => FreeCellRules.Columns, // the 8 columns of cards; the rest keep the state

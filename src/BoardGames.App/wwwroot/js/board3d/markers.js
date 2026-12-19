@@ -210,6 +210,27 @@ export const markerMethods = {
             for (const i of state.clickable) if (has(i)) this.ring(i, COLOURS.submit, 0.9, 0.05, true, 0.8);
         }
 
+        // Yacht: ring the dice that can be kept or freed, the cup when it can roll, and outline the open boxes on the card.
+        if (game === 'Yacht') {
+            for (const i of state.clickable) {
+                if (!has(i)) continue;
+                if (i < 5) {
+                    const kept = (state.counts[i] ?? 0) >= 10;
+                    const p = this.markerPos(i);
+                    const m = this.B.MeshBuilder.CreateTorus('ring', { diameter: 1.02, thickness: 0.035, tessellation: 40 }, this.scene);
+                    m.position.set(p.x, p.y, p.z + (kept ? -2.0 : 0));
+                    this.addMarker(m, COLOURS.valid, 0.6, false);
+                } else if (i === 5) this.ring(i, COLOURS.submit, 1.5, 0.05, true, 0.8);
+                else {
+                    const p = this.markerPos(i, 0.002);
+                    const box = this.B.MeshBuilder.CreateGround('yacht-box', { width: 1.22, height: 0.56 }, this.scene);
+                    box.position.copyFrom(p);
+                    this.addMarker(box, COLOURS.valid, 0.16, false);
+                    box.metadata = null;
+                }
+            }
+        }
+
         // Senet: the same, with its throwing sticks.
         if (game === 'Senet') {
             const sticks = 4;

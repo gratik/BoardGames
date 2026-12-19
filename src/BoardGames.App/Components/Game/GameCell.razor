@@ -25,7 +25,12 @@
         {
             <span class="mahjong-tile mahjong-back"></span>
         }
-        @if (IsPieceVisible)
+        @if (CurrentGame == GameType.Yacht)
+        {
+            var (text, yachtClass) = YachtFace;
+            <span class="yacht-cell @yachtClass">@text</span>
+        }
+        else if (IsPieceVisible)
         {
             @if (CurrentGame == GameType.TakeTheBrain && Value != Player.None)
             {
@@ -157,6 +162,26 @@
     }
 </button>
 @code {
+    /// <summary>Yacht: a die's face, the cup, a line's name, or a box's score (pencilled while only a choice).</summary>
+    private (string Text, string Class) YachtFace
+    {
+        get
+        {
+            if (YachtRules.IsDie(Index))
+                return Piece == PieceType.None ? ("", "") : ("⚀⚁⚂⚃⚄⚅"[Count % YachtRules.HeldFlag - 1].ToString(), Count >= YachtRules.HeldFlag ? "yacht-die yacht-held" : "yacht-die");
+            if (Index == YachtRules.CupCell) return Value == Player.None ? ("", "") : ($"🎲 {Count}/{YachtRules.Rolls}", "yacht-cup");
+            if (YachtRules.LineAt(BoardSize, Index) is not { } box) return ("", "");
+            if (Index % BoardSize == 0) return (YachtRules.Name(box), "yacht-label");
+            return Piece switch
+            {
+                PieceType.King => ($"{Count}", "yacht-score"),
+                PieceType.Miss => ($"{Count}", "yacht-pencil"),
+                PieceType.Queen => ($"{Count}", box == YachtRules.Box.Total ? "yacht-total" : "yacht-score"),
+                _ => ("", ""),
+            };
+        }
+    }
+
     [Parameter] public int Pointers { get; set; }
     [Parameter] public AiMoveEvaluation? AiEvaluation { get; set; }
     [Parameter] public IReadOnlyList<AiMoveEvaluation>? AllAiEvaluations { get; set; }

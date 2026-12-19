@@ -511,6 +511,8 @@ public static class CellDescription
                 return GooseCell(index, owner, count);
             case GameType.LandlordsGame when size == LandlordsGameRules.Size:
                 return LandlordCell(index, owner, count);
+            case GameType.Yacht when size is YachtRules.ClassicSize or YachtRules.ModernSize:
+                return YachtCell(index, size, owner, piece, count);
             case GameType.Mancala when size is MancalaRules.BoardDimension or 5:
             case GameType.ToguzKorgool when size == ToguzKorgoolRules.BoardDimension:
             {
@@ -652,6 +654,26 @@ public static class CellDescription
     /// ("Lot 6, $60, rent $6, X's, O here"); the dice, whose turn, the treasury and each player's purse.
     /// The cells keeping rounds, notes, tickets and jail are read through the purse.
     /// </summary>
+    private static string YachtCell(int index, int size, Player owner, PieceType piece, int count)
+    {
+        static string Name(Player p) => p switch { Player.X => "X", Player.O => "O", _ => $"player {(int)p}" };
+        if (YachtRules.IsDie(index))
+            return piece == PieceType.None ? $"Die {index + 1}, in the cup" : $"Die {index + 1}, showing {count % YachtRules.HeldFlag}{(count >= YachtRules.HeldFlag ? ", kept" : "")}";
+        if (index == YachtRules.CupCell)
+            return owner == Player.None ? "The cup" : $"The cup: {Name(owner)} to roll, {count} of {YachtRules.Rolls} rolls used";
+        if (YachtRules.LineAt(size, index) is not { } box) return "Empty space";
+        var column = YachtRules.OwnerOfColumn(size, index);
+        if (column == Player.None) return YachtRules.Name(box);
+        return piece switch
+        {
+            PieceType.King => $"{Name(column)}'s {YachtRules.Name(box)}, scored {count}",
+            PieceType.Miss => $"{Name(column)}'s {YachtRules.Name(box)}, open: would score {count}",
+            PieceType.Queen => $"{Name(column)}'s {YachtRules.Name(box)}, {count}",
+            _ when owner == Player.None && index % size <= 4 && piece == PieceType.None => $"{Name(column)}'s {YachtRules.Name(box)}, open",
+            _ => "Empty space",
+        };
+    }
+
     private static string LandlordCell(int index, Player owner, int count)
     {
         static string Name(Player p) => p switch { Player.X => "X", Player.O => "O", _ => $"player {(int)p}" };
