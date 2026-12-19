@@ -206,6 +206,10 @@ The board (`buildHasamiShogi`) is Shogi's kaya board, 9×9 with no hand stands. 
 ## The Landlord's Game
 
 `buildLandlord` paints the 1904 board on one canvas: the ring of 40 spaces in the patent's colours (lots green, necessities blue, luxuries purple, franchises yellow), the title, and the patent's boxes in the middle. `landlordSpace` draws a space from its holder and the players on it: a little house in the holder's colour at the back, tokens in front. `landlordPurse` stacks banknotes by cash and leans a card in front reading the cash, the round and any notes, luxury tickets or jail; `landlordTreasury` heaps coins as the public treasury fills. `syncLandlord` walks a rolled token round the ring space by space, and flies it to jail or the poorhouse.
+## L'Attaque
+
+`buildLAttaque` paints a printed battlefield, 9 × 10, with the three lakes as water; cells are `row*10+col`, column 9 left for the rules' state. Each piece is a standing card in a wooden foot (`lattaqueCard`). Its variant is its rank (`counts & 15`), which `BoardSceneState` blanks wherever the viewer mustn't know it (a hidden card is sent as owner and `Concealed`, like a domino's back), so a card shows its rank on both faces where the viewer knows it, and the crossed-sabres back on both where they don't: the board never shows which way a card faces. A card revealed in a battle wears a white cap and pennant. The backdrop (`paintMapRoom`) is a 1910 map room.
+
 ## Outbreak
 
 `buildOutbreak` paints the 7×7 grid on agar inside a glass petri dish (a double-sided open cylinder and a torus lip) on a white bench; cells are `row*8+col` with row 0 left for the rules' counter. Each piece is two half-domes, its own colour over the other side's, on a `pivot`, so an infected piece flips over with the same animation as Reversi. Jumps slide (it's in `MOVEMENT_GAMES`); grows pop in. The backdrop (`paintLab`) is a laboratory with flasks, a microscope and a window on the city, over a new `labTile` floor.

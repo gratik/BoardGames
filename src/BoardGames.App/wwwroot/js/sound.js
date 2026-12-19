@@ -147,6 +147,10 @@ window.tttSound = (function () {
             voice: 'harpsichord', tune: 'fanfare', root: 60, beat: 0.13,
             land: thunk(650, 160), capture: knock(850, 130),
         },
+        LAttaque: {
+            voice: 'brass', tune: 'fanfare', root: 60, beat: 0.12,
+            land: thunk(700, 140), capture: knock(500, 160),
+        },
         Lasca: {
             // As Draughts, with a second, deeper clack as the prisoner goes under the column.
             voice: 'marimba', tune: 'major', root: 65, beat: 0.12,

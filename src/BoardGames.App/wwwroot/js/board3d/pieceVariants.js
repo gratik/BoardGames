@@ -38,6 +38,7 @@ export function variantFor(state, i, piece) {
             }
             return `${n}`; // a track space: the players on it as a bitmask
         }
+        case 'LAttaque': return `${(state.counts[i] ?? 0) & 15}`; // the rank, or 0 where the viewer mustn't know it
         case 'Lasca': return `${state.counts[i] ?? 0}`; // the column, as LascaColumn.Encode
         case 'Puluc': return `${state.counts[i] ?? 0}`; // a stack (8 × own + prisoners), or the kernels' marks as a mask + 1
         case 'Patolli': return `${state.counts[i] ?? 0}`; // stones in a pile, or the beans' marks as a mask + 1

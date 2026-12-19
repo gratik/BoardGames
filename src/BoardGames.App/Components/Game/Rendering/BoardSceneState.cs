@@ -136,8 +136,9 @@ public sealed record BoardSceneState
             var piece = board.GetPiece(i);
             bool visible = PieceVisibility.IsVisible(engine.GameType, i, owner, piece, engine.Result, engine.Mode, mover, viewer ?? engine.HumanSide);
             bool shown = visible && piece != PieceType.None;
-            // A domino in someone else's hand shows its back: its owner and place, never its pips.
-            bool back = !visible && engine.GameType == GameType.Dominoes && piece != PieceType.None;
+            // A domino in someone else's hand shows its back: its owner and place, never its pips. So does a
+            // hidden L'Attaque piece: where it stands, never its rank.
+            bool back = !visible && engine.GameType is GameType.Dominoes or GameType.LAttaque && piece != PieceType.None;
             owners[i] = shown || back ? (int)owner : 0;
             pieces[i] = shown || back ? piece.ToString() : string.Empty;
             if (!visible || (engine.GameType == GameType.Dominoes && DominoesRules.IsSecret(i))) secret.Add(i);
@@ -317,5 +318,5 @@ public sealed record BoardSceneState
     }
 
     /// <summary>Games whose 3D view reads the cells' counts (seeds, stacks, dice, promotions, pieces in hand).</summary>
-    private static bool SendsCounts(GameType game) => game is GameType.Mancala or GameType.ToguzKorgool or GameType.NineMensMorris or GameType.Backgammon or GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.BaghChal or GameType.AaduPuli or GameType.Shogi or GameType.Bao or GameType.Patolli or GameType.Puluc or GameType.Lasca or GameType.Yote or GameType.Dominoes or GameType.LandlordsGame;
+    private static bool SendsCounts(GameType game) => game is GameType.LAttaque or GameType.Mancala or GameType.ToguzKorgool or GameType.NineMensMorris or GameType.Backgammon or GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.BaghChal or GameType.AaduPuli or GameType.Shogi or GameType.Bao or GameType.Patolli or GameType.Puluc or GameType.Lasca or GameType.Yote or GameType.Dominoes or GameType.LandlordsGame;
 }

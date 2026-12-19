@@ -135,6 +135,42 @@ function paintParlour(ctx) {
     }
 }
 
+/** L'Attaque: a staff officers' map room of about 1910: panelled walls, a great map, regimental colours, a window. */
+function paintMapRoom(ctx) {
+    const r = rng(1307);
+    vgrad(ctx, 0, HORIZON, [[0, '#4a3526'], [1, '#2e2016']]);
+    for (let x = 0; x < PANO_W; x += 128) { // panelling
+        ctx.strokeStyle = 'rgba(20, 12, 6, 0.6)'; ctx.lineWidth = 4;
+        ctx.strokeRect(x + 12, HORIZON - 170, 104, 150);
+    }
+    // The great map, with fronts drawn in red and blue.
+    const mx = 700, my = 90, mw = 640, mh = 300;
+    ctx.fillStyle = '#d8c89a'; ctx.fillRect(mx, my, mw, mh);
+    ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = 10; ctx.strokeRect(mx, my, mw, mh);
+    ctx.strokeStyle = 'rgba(90, 120, 150, 0.8)'; ctx.lineWidth = 5; // a river
+    ctx.beginPath(); ctx.moveTo(mx + 20, my + 200); ctx.bezierCurveTo(mx + 200, my + 120, mx + 400, my + 260, mx + 620, my + 150); ctx.stroke();
+    for (const [col, y0] of [['#b8322a', 230], ['#2c4f9a', 110]]) {
+        ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.setLineDash([12, 8]);
+        ctx.beginPath(); ctx.moveTo(mx + 30, my + y0);
+        for (let k = 1; k <= 8; k++) ctx.lineTo(mx + 30 + k * 72, my + y0 + (r() - 0.5) * 40);
+        ctx.stroke(); ctx.setLineDash([]);
+        for (let k = 0; k < 6; k++) { ctx.fillStyle = col; ctx.fillRect(mx + 60 + k * 95 + r() * 20, my + y0 - 12 + r() * 20, 14, 10); }
+    }
+    // Regimental colours on staffs either side, and a tall window.
+    for (const [x, field] of [[560, '#b8322a'], [1420, '#2c4f9a']]) {
+        ctx.fillStyle = '#c8a050'; ctx.fillRect(x, 60, 6, 340);
+        ctx.fillStyle = field; ctx.fillRect(x + 6, 70, 110, 80);
+        ctx.fillStyle = '#f2e6c8'; ctx.fillRect(x + 50, 70, 22, 80);
+    }
+    vgrad(ctx, 90, 380, [[0, '#9fb8c8'], [1, '#d8e0d8']], 1700, 180);
+    ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 10; ctx.strokeRect(1700, 90, 180, 290);
+    ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(1790, 90); ctx.lineTo(1790, 380); ctx.moveTo(1700, 235); ctx.lineTo(1880, 235); ctx.stroke();
+    // A desk lamp's glow.
+    glowDot(ctx, 300, HORIZON - 120, 160, 'rgba(255, 200, 120, 0.35)');
+    blob(ctx, 300, HORIZON - 130, 40, 18, '#2e5a3a');
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#3a2a1a'], [1, '#140e08']]);
+}
+
 /** Outbreak: a bright laboratory: tiled walls, shelves of flasks, a microscope, and the city through the window. */
 function paintLab(ctx) {
     const r = rng(1205);
@@ -2089,6 +2125,7 @@ const FLOORS = {
 const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
+    LAttaque: { pano: paintMapRoom, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#2a2018', sun: '#ffe0b0', hemi: '#f2e2c4', ground: '#3a2a1a' },
     Outbreak: { pano: paintLab, floor: 'labTile', nearTiles: 2, horizon: 0.42, panoX: 0, fog: '#cfdcdf', sun: '#ffffff', hemi: '#eef6f8', ground: '#b8c4c8' },
     Camelot: { pano: paintGreatHall, floor: 'flagstone', nearTiles: 1.5, horizon: 0.42, panoX: 300, fog: '#2a1c14', sun: '#ffd49a', hemi: '#f0dcc0', ground: '#3a2c20', extras: 'fire' },
     Lasca: { pano: paintKaffeehaus, floor: 'darkWood', nearTiles: 1.3, horizon: 0.42, panoX: 200, fog: '#1e2a20', sun: '#ffe2b0', hemi: '#f4e6c8', ground: '#2a1a10' },

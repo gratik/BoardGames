@@ -55,5 +55,6 @@ public enum GameType
     LandlordsGame,
     Lasca,
     Camelot,
-    Outbreak
+    Outbreak,
+    LAttaque
 }

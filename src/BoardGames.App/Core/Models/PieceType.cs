@@ -52,5 +52,9 @@ public enum PieceType
     Silver,
     Gold,
     /// <summary>Game of the Amazons: an arrow that blocks its square for the rest of the game.</summary>
-    Arrow
+    Arrow,
+    /// <summary>L'Attaque: a piece whose rank only its owner knows (the rank is in the cell's count).</summary>
+    Concealed,
+    /// <summary>L'Attaque: a piece whose rank both sides have seen in a battle.</summary>
+    Revealed
 }

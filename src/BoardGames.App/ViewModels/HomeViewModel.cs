@@ -165,7 +165,9 @@ public sealed partial class HomeViewModel : IDisposable
 
     /// <summary>The computer's score for each move in the position, while AI visuals are on and the game is going.</summary>
     private void RefreshAiEvaluations() =>
+        // Not where pieces are hidden: the scores come from a search of the real board, secrets and all.
         AiMoveEvaluations = ShowAiVisualization && !IsOnline && _engine.Result == GameResult.InProgress
+            && !Core.Services.PieceVisibility.HidesInformation(_engine.GameType)
             ? _aiPlayer.GetMoveEvaluations(_engine.Board.Clone(), _engine.CurrentPlayer, Difficulty, _engine.Rules)
             : null;
 

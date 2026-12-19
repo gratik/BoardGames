@@ -44,6 +44,8 @@ public static class CellDescription
         (GameType.LinesOfAction, Player.O) => "White",
         (GameType.Surakarta or GameType.Amazons or GameType.MuTorere or GameType.MakYek, Player.X) => "White",
         (GameType.Surakarta or GameType.Amazons or GameType.MuTorere or GameType.MakYek, Player.O) => "Black",
+        (GameType.LAttaque, Player.X) => "Red",
+        (GameType.LAttaque, Player.O) => "Blue",
         (GameType.Outbreak, Player.X) => "Green",
         (GameType.Outbreak, Player.O) => "Purple",
         (GameType.Lasca or GameType.Camelot, Player.X) => "White",
@@ -237,7 +239,7 @@ public static class CellDescription
 
     /// <summary>The full label, e.g. "e4, White knight".</summary>
     public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>
-        DominoesState(game, index, size, owner, piece, count, visible) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
+        DominoesState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
         ?? MarkerState(game, index, size, owner, piece, count) ?? ShogiState(game, index, size, owner, piece, count)
         ?? (game == GameType.Bao && size == BaoRules.Size && index < size * size && BaoRules.PitOf(index) is null && index is not (BaoRules.HandX or BaoRules.HandO) ? "Not a pit" : null)
         ?? $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
@@ -563,6 +565,23 @@ public static class CellDescription
             _ => "",
         };
         return $"Square {square}{house}, {(owner == Player.None ? "empty" : who)}";
+    }
+
+    /// <summary>
+    /// L'Attaque's squares ("c3, Red Captain"); a piece whose rank the listener mustn't know reads as
+    /// "Blue piece, rank hidden". Lakes and the state column aren't squares.
+    /// </summary>
+    private static string? LAttaqueState(GameType game, int index, int size, Player owner, PieceType piece, int count, bool visible)
+    {
+        if (game != GameType.LAttaque || size != LAttaqueRules.Size) return null;
+        if (LAttaqueRules.IsLake(index)) return $"{LAttaqueRules.SquareName(index)}, lake";
+        if (!LAttaqueRules.IsSquare(index)) return "Not a square";
+        string name = LAttaqueRules.SquareName(index);
+        if (owner == Player.None) return $"{name}, empty";
+        string side = SideWord(game, owner)!;
+        if (!visible) return $"{name}, {side} piece, rank hidden";
+        string rank = LAttaqueRules.RankName(count & 15);
+        return $"{name}, {side} {rank}{(piece == PieceType.Revealed ? ", revealed" : "")}";
     }
 
     /// <summary>Camelot's squares by the Federation's names ("C6, White knight"), with the castles named.</summary>

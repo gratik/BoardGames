@@ -1,0 +1,50 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>L'Attaque</h4>
+    <p>Hermance Edan's game of hidden ranks, from 1909: two armies whose ranks only their owners can see. Attack to find out what you're facing, and capture the enemy Flag.</p>
+
+    <h5>The armies</h5>
+    <p>Each side has 36 pieces. From highest to lowest:</p>
+    <ul>
+        <li><strong>Commander-in-Chief</strong> (1). Only a Mine or an attacking Spy can take it.</li>
+        <li><strong>Brigadier General</strong> (1), <strong>Colonels</strong> (2), <strong>Commandants</strong> (2), <strong>Captains</strong> (4), <strong>Lieutenants</strong> (4), <strong>Sergeants</strong> (4).</li>
+        <li><strong>Sappers</strong> (4): the only pieces that can clear a Mine.</li>
+        <li><strong>Scouts</strong> (8): move any distance in a straight line.</li>
+        <li><strong>Spy</strong> (1): loses to everything, except that, attacking, it takes the Commander-in-Chief.</li>
+        <li><strong>Mines</strong> (4) and the <strong>Flag</strong> (1) never move.</li>
+    </ul>
+
+    <h5>Setup</h5>
+    <ul>
+        <li>The board is 9 squares across and 10 deep, with three lakes in the middle that no piece may enter.</li>
+        <li>Red sets up first on the four ranks nearest them, then Blue on theirs. Press <strong>Shuffle</strong> to deal your army a fresh arrangement, swap any two of your pieces by clicking one then the other, and press <strong>Ready</strong>. You must shuffle at least once, so no army starts in a layout everyone knows.</li>
+        <li>You see your own ranks. Your opponent sees only where your pieces stand.</li>
+    </ul>
+
+    <h5>Moving and attacking</h5>
+    <ul>
+        <li>Red moves first. Move one piece a turn, one square up, down or across: never diagonally, and never into a lake. Scouts may run any number of empty squares in a straight line.</li>
+        <li>To attack, move onto an enemy piece. Both ranks are revealed, and stay revealed. The higher rank wins; if the attacker wins it takes the square. Equal ranks both go.</li>
+        <li>Any piece that attacks a Mine is destroyed, except a Sapper, which clears it.</li>
+        <li>A Scout can't take another Scout: both stay where they are. A Scout that attacks and wins goes back to the square it came from.</li>
+    </ul>
+
+    <h5>Winning</h5>
+    <ul>
+        <li>Capture the enemy Flag, or leave your opponent with no piece that can move.</li>
+        <li>So that games always end, this app calls a draw after 120 moves in a row without a capture.</li>
+    </ul>
+
+    <h5>Playing fair</h5>
+    <ul>
+        <li>The computer doesn't peek: it knows only what you would, meaning pieces revealed in battle, which pieces have moved (so can't be Mines or the Flag), and what each side has lost.</li>
+        <li>Online, your ranks are never sent to your opponent's screen, and a spectator sees no ranks at all. A game in progress can't be shared or saved; that waits until it's over.</li>
+    </ul>
+
+    <h5>Tips</h5>
+    <ul>
+        <li>Bury the Flag on your back rank behind Mines, and keep a Sapper or two back to deal with your opponent's.</li>
+        <li>Scouts are cheap: throw one at an unknown piece to see what it is before you risk an officer.</li>
+        <li>A piece that has moved is not a Mine or the Flag. One that never moves might be either.</li>
+    </ul>
+</section>

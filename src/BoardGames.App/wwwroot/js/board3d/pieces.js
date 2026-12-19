@@ -76,6 +76,7 @@ export class PieceFactory {
             case 'Lasca': return this.lascaColumn(owner, variant);
             case 'Camelot': return this.camelotPiece(piece, owner);
             case 'Outbreak': return this.outbreakColony(owner);
+            case 'LAttaque': return this.lattaqueCard(owner, variant, piece);
             case 'TicTacToe': return piece === 'Mark' ? this.tttMark(owner) : null;
             case 'Othello': return this.othelloDisc(owner);
             case 'Gomoku': case 'Go': return this.traditionalStones ? this.goStone(owner) : this.stone(owner);
@@ -1140,6 +1141,53 @@ export class PieceFactory {
      * A Puluc stack (variant: 8 × its own warriors + prisoners). Its own warriors stand on top, in the
      * side's colour; prisoners lie beneath in the other's. At an end, the waiting warriors stand in a ring.
      */
+    /**
+     * L'Attaque: a standing card in a wooden foot, as the 1910 sets had. Where the viewer knows its rank (their own
+     * piece, or one shown in a battle) both faces carry it; otherwise both show the plain back, so the board never
+     * says which way a card faces. A card revealed in battle wears a white pennant.
+     */
+    lattaqueCard(owner, variant, piece) {
+        const B = this.B;
+        const rank = Number(variant) || 0;
+        const red = owner === 1;
+        const names = ['', 'Spy', 'Scout', 'Sapper', 'Sergeant', 'Lieutenant', 'Captain', 'Commandant', 'Colonel', 'Brigadier', 'Commander', 'Mine', 'Flag'];
+        const face = this.mats.canvas(`lattaque-${owner}-${rank}`, 160, 200, (ctx, w, h) => {
+            ctx.fillStyle = red ? '#b8322a' : '#2c4f9a'; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = '#f2e6c8'; ctx.lineWidth = 8; ctx.strokeRect(8, 8, w - 16, h - 16);
+            ctx.fillStyle = '#f2e6c8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            if (!rank) { // the back: crossed sabres
+                ctx.lineWidth = 10; ctx.strokeStyle = '#f2e6c8';
+                ctx.beginPath(); ctx.moveTo(40, 150); ctx.lineTo(120, 50); ctx.moveTo(120, 150); ctx.lineTo(40, 50); ctx.stroke();
+                ctx.beginPath(); ctx.arc(w / 2, h / 2, 22, 0, Math.PI * 2); ctx.fill();
+                return;
+            }
+            const mark = rank === 11 ? '✹' : rank === 12 ? '⚑' : rank === 1 ? 'S' : String(rank);
+            ctx.font = `bold ${rank >= 11 ? 92 : 96}px Georgia, serif`;
+            ctx.fillText(mark, w / 2, 86);
+            ctx.font = `600 ${names[rank].length > 8 ? 22 : 26}px Georgia, serif`;
+            ctx.fillText(names[rank], w / 2, 162);
+        }, { gloss: 0.15 });
+        const root = this.root(`lattaque-${owner}-${rank}-${piece}`);
+        const card = B.MeshBuilder.CreateBox('card', { width: 0.66, height: 0.82, depth: 0.05, faceUV: [
+            new B.Vector4(0, 0, 1, 1), new B.Vector4(0, 0, 1, 1), new B.Vector4(0, 0, 0, 0), new B.Vector4(0, 0, 0, 0), new B.Vector4(0, 0, 0, 0), new B.Vector4(0, 0, 0, 0)] }, this.scene);
+        card.position.y = 0.5;
+        card.material = face; card.parent = root;
+        const foot = B.MeshBuilder.CreateBox('foot', { width: 0.72, height: 0.1, depth: 0.3 }, this.scene);
+        foot.position.y = 0.05;
+        foot.material = this.mats.wood('lattaque-foot', '#6a4a2a', '#3a2614', 1305, 0.4); foot.parent = root;
+        if (piece === 'Revealed') {
+            // A white cap along the top of the card and a pennant above it: seen by both sides.
+            const white = this.mats.plastic('#f6f2e6', { gloss: 0.4, emissive: 0.15 });
+            const cap = B.MeshBuilder.CreateBox('cap', { width: 0.7, height: 0.07, depth: 0.09 }, this.scene);
+            cap.position.y = 0.94; cap.material = white; cap.parent = root;
+            const pole = B.MeshBuilder.CreateCylinder('pole', { diameter: 0.035, height: 0.42, tessellation: 8 }, this.scene);
+            pole.position.set(0.26, 1.16, 0); pole.material = this.mats.plastic('#3a2a1a'); pole.parent = root;
+            const flag = B.MeshBuilder.CreatePlane('pennant', { width: 0.26, height: 0.16, sideOrientation: B.Mesh.DOUBLESIDE }, this.scene);
+            flag.position.set(0.4, 1.28, 0); flag.material = white; flag.parent = root;
+        }
+        return root;
+    }
+
     /**
      * Outbreak: a glossy colony, a dome of its own colour over a dome of the other's, on a pivot so an
      * infected piece flips over like a Reversi disc.

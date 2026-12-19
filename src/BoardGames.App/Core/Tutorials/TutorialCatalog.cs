@@ -124,6 +124,15 @@ public static class TutorialCatalog
             Play("Your turn again."),
             Say("Take all sixteen of the computer's pieces to win. " + Finish),
         ]),
+        new(GameType.LAttaque,
+        [
+            Say("You command Red. Your ranks are on your pieces; the computer sees only where they stand, and you see only where its pieces stand. Capture its Flag to win."),
+            Play("First, set up: press Shuffle to deal your army a fresh arrangement.", showMoves: false),
+            Play("Click one of your pieces, then another, to swap them if you like. Press Ready when you're happy; the computer then sets up its army.", showMoves: false),
+            Play("Your move. Step a piece one square up, down or across, or send a Scout running down a line. Nothing may enter the lakes."),
+            Say("Move onto an enemy piece to attack: both ranks are revealed, the higher wins, and equal ranks both fall. Mines blow up anything but a Sapper, and the Spy can take the Commander-in-Chief if it attacks first."),
+            Say("Pieces that have moved can't be Mines or the Flag. Throw a cheap Scout at an unknown piece to find out what it is. " + Finish),
+        ]),
         new(GameType.Outbreak,
         [
             Say("You play Green. Spread across the board: whoever has more pieces at the end wins."),

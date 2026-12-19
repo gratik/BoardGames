@@ -54,6 +54,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'MakYek': return buildMakYek(B, scene, mats, state);
         case 'Camelot': return buildCamelot(B, scene, mats, state);
         case 'Outbreak': return buildOutbreak(B, scene, mats, state);
+        case 'LAttaque': return buildLAttaque(B, scene, mats, state);
         case 'Kolowis': return buildKolowis(B, scene, mats, state);
         case 'Yote': return buildYote(B, scene, mats, state);
         case 'Dominoes': return buildDominoes(B, scene, mats, state);
@@ -3171,6 +3172,69 @@ function buildMakYek(B, scene, mats, state) {
         cells.set(p, { pos, pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012 };
+}
+
+// ── L'Attaque: a printed battlefield, 9 squares by 10, with three lakes ─
+
+/** As LAttaqueRules: a 10×10 grid, row 0 = rank 10, files a–i in columns 0–8 (column 9 keeps the state). */
+export const LATTAQUE = { isLake: (row, col) => (row === 4 || row === 5) && (col === 1 || col === 4 || col === 7) };
+
+function buildLAttaque(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const cols = 9, rows = 10, res = 96, pad = 0.4;
+    const W = cols + pad * 2, D = rows + pad * 2;
+    const slab = B.MeshBuilder.CreateBox('lattaque-slab', { width: W, height: 0.22, depth: D }, scene);
+    slab.position.y = -0.11;
+    slab.material = mats.wood('lattaque-board', '#3a2a1a', '#1e140a', 1301, 0.35);
+    slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+    const top = B.MeshBuilder.CreateGround('lattaque-top', { width: W, height: D }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('lattaque-top', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+        ctx.fillStyle = '#e8dcb8'; ctx.fillRect(0, 0, w, h); // the printed card
+        const o = pad * res;
+        const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(1303);
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+            const x = o + c * res, y = o + r * res;
+            if (LATTAQUE.isLake(r, c)) continue;
+            ctx.fillStyle = r < 4 ? '#b9c48e' : r > 5 ? '#c2c08a' : '#cfc595'; // fields either side, no man's land between
+            ctx.fillRect(x + 2, y + 2, res - 4, res - 4);
+            for (let k = 0; k < 6; k++) { // a little texture: tufts of grass
+                ctx.fillStyle = `rgba(80, 100, 40, ${0.12 + rnd() * 0.12})`;
+                ctx.fillRect(x + 8 + rnd() * (res - 20), y + 8 + rnd() * (res - 20), 4, 2);
+            }
+        }
+        for (const c of [1, 4, 7]) { // the lakes, each two squares long
+            const x = o + c * res, y = o + 4 * res;
+            const g = ctx.createLinearGradient(x, y, x + res, y + 2 * res);
+            g.addColorStop(0, '#5f8fb8'); g.addColorStop(1, '#3d6a94');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.roundRect(x + 4, y + 4, res - 8, 2 * res - 8, 18); ctx.fill();
+            ctx.strokeStyle = 'rgba(230, 240, 255, 0.45)'; ctx.lineWidth = 2;
+            for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.moveTo(x + 18, y + 30 + k * 30); ctx.quadraticCurveTo(x + res / 2, y + 22 + k * 30, x + res - 18, y + 30 + k * 30); ctx.stroke(); }
+        }
+        ctx.strokeStyle = '#5a4630'; ctx.lineWidth = 2;
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
+            if (!LATTAQUE.isLake(r, c)) ctx.strokeRect(o + c * res + 1, o + r * res + 1, res - 2, res - 2);
+        ctx.lineWidth = 6; ctx.strokeRect(o - 8, o - 8, cols * res + 16, rows * res + 16);
+        ctx.fillStyle = '#5a4630';
+        ctx.font = `600 ${Math.round(res * 0.22)}px Georgia, serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (let c = 0; c < cols; c++) ctx.fillText('abcdefghi'[c], o + (c + 0.5) * res, h - o / 2 + 4);
+        for (let r = 0; r < rows; r++) ctx.fillText(String(10 - r), o / 2 - 4, o + (r + 0.5) * res);
+    }, { gloss: 0.15 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        if (LATTAQUE.isLake(r, c)) continue;
+        const cell = r * 10 + c;
+        const pos = new B.Vector3(c - (cols - 1) / 2, 0, (rows - 1) / 2 - r);
+        const pick = B.MeshBuilder.CreateBox(`pick-${cell}`, { width: 0.98, height: 0.1, depth: 0.98 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.82 }, markerLift: 0.012 };
 }
 
 // ── Outbreak: a 7×7 grid of agar in a glass dish on a lab bench ─

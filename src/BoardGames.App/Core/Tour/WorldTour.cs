@@ -103,6 +103,8 @@ public static class WorldTour
                 "The 'king's table' was played across the Norse world until chess took over. Tablut's rules come from Linnaeus's notes from Lapland in 1732."),
             new(GameType.NineMensMorris, "Rome to medieval England", "Over 2,000 years",
                 "Boards are cut into Roman buildings and medieval cloister seats, and Shakespeare mentions the 'nine men's morris' in A Midsummer Night's Dream."),
+            new(GameType.LAttaque, "France", "1909",
+                "Patented by Hermance Edan in 1908 and sold in Paris department stores: the game of hidden ranks that Stratego copied after the Second World War."),
             new(GameType.Outbreak, "Britain", "1988",
                 "Invented as a computer game called Infection; it reached arcades in 1990 as Ataxx, and hides inside The 7th Guest as the microscope puzzle."),
             new(GameType.FoxAndGeese, "Northern Europe", "Medieval",

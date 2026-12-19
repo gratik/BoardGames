@@ -16,7 +16,7 @@ public static class PieceVisibility
     /// in progress isn't shared or saved, and a spectator online sees none of it.
     /// </summary>
     public static bool HidesInformation(GameType game) =>
-        game is GameType.Battleship or GameType.CodeBreaker or GameType.Dominoes;
+        game is GameType.Battleship or GameType.CodeBreaker or GameType.Dominoes or GameType.LAttaque;
 
     /// <param name="humanSide">The human's side in PvC, or the viewer's seat online (<see cref="Player.None"/>
     /// for a spectator, who sees nothing hidden); ignored in hot-seat PvP and CvC.</param>
@@ -41,6 +41,13 @@ public static class PieceVisibility
         }
 
         var viewer = Viewer(mode, currentPlayer, humanSide);
+
+        if (game == GameType.LAttaque)
+        {
+            // Everyone sees where every piece stands; a rank only its owner, until a battle shows it.
+            if (piece == PieceType.Revealed || mode == GameMode.CvC) return true;
+            return owner == viewer;
+        }
 
         if (game == GameType.CodeBreaker)
         {
