@@ -33,6 +33,9 @@ public sealed class MakYekRules : SandwichRules
     // The sides start three rows apart and, left alone, both computers wait for the other to come.
     protected override int AdvanceWeight => 4;
 
+    // Two computers that can't see a trade through each think any contact loses a piece, and never meet.
+    protected override int CaptureFollowUp => 4;
+
     protected override IEnumerable<int> StartRows(Player side) => side == Player.X ? [Columns - 1, Columns - 3] : [0, 2];
 
     public MakYekRules() : this(new Random()) { }

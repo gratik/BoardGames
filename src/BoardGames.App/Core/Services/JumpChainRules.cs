@@ -14,7 +14,7 @@ namespace BoardGames.App.Core.Services;
 /// <item>A piece may instead jump an enemy piece next to it along a line to the empty point straight
 /// beyond, taking it, and must keep jumping with the same piece while it can. Capturing is compulsory.</item>
 /// <item>A side with no pieces, or no move on its turn, loses. <see cref="DrawAfter"/> moves in a row
-/// without a capture is a draw.</item>
+/// without a capture is a draw, or, where <see cref="MorePiecesWinAtLimit"/>, a win for the side with more pieces.</item>
 /// </list>
 /// The board's first cells keep <see cref="ChainCell"/> (the jumping piece's point + 1 part-way through
 /// a chain), <see cref="QuietCell"/> (moves without a capture) and <see cref="TurnCell"/> (1 while O is
@@ -32,6 +32,9 @@ public abstract class JumpChainRules : IGameRules, IAiMoveProvider, IPhaseDescri
     protected abstract int BoardSize { get; }
 
     protected abstract int DrawAfterMoves { get; }
+
+    /// <summary>At the quiet-move limit, the side with more pieces wins instead of the game being drawn; level is still a draw.</summary>
+    protected virtual bool MorePiecesWinAtLimit => false;
 
     /// <summary>Puts the pieces out at the start.</summary>
     protected abstract void SetUp(Board board);
@@ -126,7 +129,12 @@ public abstract class JumpChainRules : IGameRules, IAiMoveProvider, IPhaseDescri
     {
         var mover = ToMove(board);
         if (MovesOf(board, mover).Count == 0) return mover == Player.X ? GameResult.OWins : GameResult.XWins;
-        if (Quiet(board) >= DrawAfterMoves) return GameResult.Draw;
+        if (Quiet(board) >= DrawAfterMoves)
+        {
+            if (!MorePiecesWinAtLimit) return GameResult.Draw;
+            int x = AllPoints.Count(p => board[p] == Player.X), o = AllPoints.Count(p => board[p] == Player.O);
+            return x > o ? GameResult.XWins : o > x ? GameResult.OWins : GameResult.Draw;
+        }
         return GameResult.InProgress;
     }
 

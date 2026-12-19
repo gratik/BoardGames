@@ -45,6 +45,9 @@ public abstract class SandwichRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     /// </summary>
     protected virtual int AdvanceWeight => 0;
 
+    /// <summary>How many captures in a row the search follows past its depth, so it sees a trade through.</summary>
+    protected virtual int CaptureFollowUp => 0;
+
     /// <summary>The line under the board while the game is on.</summary>
     protected abstract string Prompt { get; }
 
@@ -275,8 +278,41 @@ public abstract class SandwichRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             return (m, n);
         }).OrderByDescending(x => x.n).Select(x => x.m).ToList();
 
+    /// <summary>
+    /// Past the search depth, the side to move may stop (and take the position as it stands) or make a capture;
+    /// captures are followed up to <paramref name="left"/> deep, so a trade is judged when it's over.
+    /// </summary>
+    private int FollowCaptures(Board board, int left, int alpha, int beta, Player me)
+    {
+        int stand = Score(board);
+        stand = me == First ? stand : -stand;
+        if (left <= 0 || Over(board)) return stand;
+        var toMove = ToMove(board);
+        bool maximise = toMove == me;
+        int best = stand;
+        if (maximise) alpha = Math.Max(alpha, stand); else beta = Math.Min(beta, stand);
+        if (alpha >= beta) return best;
+        foreach (var m in AllMoves(board, toMove))
+        {
+            board.UndoMove(m.From);
+            board.MakeMove(m.To, toMove, PieceType.Pawn);
+            bool takes = Captures(board, m.To, toMove).Count > 0;
+            board.UndoMove(m.To);
+            board.MakeMove(m.From, toMove, PieceType.Pawn);
+            if (!takes) continue;
+            var copy = board.Clone();
+            Apply(copy, m.From, m.To, toMove);
+            int v = FollowCaptures(copy, left - 1, alpha, beta, me);
+            if (maximise) { best = Math.Max(best, v); alpha = Math.Max(alpha, v); }
+            else { best = Math.Min(best, v); beta = Math.Min(beta, v); }
+            if (alpha >= beta) break;
+        }
+        return best;
+    }
+
     private int Search(Board board, int depth, int alpha, int beta, Player me)
     {
+        if (depth <= 0 && !Over(board) && CaptureFollowUp > 0) return FollowCaptures(board, CaptureFollowUp, alpha, beta, me);
         if (depth <= 0 || Over(board))
         {
             int s = Score(board);

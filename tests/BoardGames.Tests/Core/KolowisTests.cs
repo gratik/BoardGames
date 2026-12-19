@@ -27,6 +27,21 @@ public class KolowisTests
     }
 
     [Fact]
+    public void FiftyQuietMoves_GoToWhoeverHasMorePieces_OrADrawIfLevel()
+    {
+        var rules = new KolowisRules(new Random(1));
+        var ahead = With(Empty(Player.O), Player.X, Bot(0), Bot(7));
+        With(ahead, Player.O, Top(7));
+        ahead.SetCount(JumpChainRules.QuietCell, KolowisRules.DrawAfter);
+        Assert.Equal(GameResult.XWins, rules.CheckResult(ahead));
+
+        var level = With(Empty(Player.O), Player.X, Bot(0));
+        With(level, Player.O, Top(7));
+        level.SetCount(JumpChainRules.QuietCell, KolowisRules.DrawAfter);
+        Assert.Equal(GameResult.Draw, rules.CheckResult(level));
+    }
+
+    [Fact]
     public void TheGrid_Has47Points_JoinedIntoTriangles()
     {
         Assert.Equal(47, G.Points.Count());

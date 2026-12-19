@@ -12,7 +12,8 @@ namespace BoardGames.App.Core.Services;
 /// the middle row, O the top row and the left half, leaving only the centre point empty.</item>
 /// <item>A piece steps along a line to the next empty point, any way. Captures are by jumping, in
 /// chains, and compulsory, as in Alquerque (<see cref="JumpChainRules"/>).</item>
-/// <item>Take every piece, or leave the other side no move, to win. 50 moves without a capture is a draw.</item>
+/// <item>Take every piece, or leave the other side no move, to win. After 50 moves without a capture, whoever has
+/// more pieces wins, and level is a draw (the app's rule: Culin's account doesn't say how a game ends).</item>
 /// </list>
 /// Board cells: an 8×8 grid. Its first row keeps the game's state; the 47 points are cells 8 to 54.
 /// </summary>
@@ -31,6 +32,9 @@ public sealed class KolowisRules : JumpChainRules
     protected override IPointGraph Graph => Grid;
     protected override int BoardSize => BoardDimension;
     protected override int DrawAfterMoves => DrawAfter;
+
+    // Even computers trade Kolowis down to a standoff, so a long quiet spell is decided on pieces (the app's rule).
+    protected override bool MorePiecesWinAtLimit => true;
     protected override string StepPrompt => "Move a piece one step along a line, any way.";
 
     // Many pieces and moves: it looks a little less far ahead than Alquerque.
