@@ -39,7 +39,7 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
     public GameType Type => GameType.GinRummy;
 
     public const int Size = 20;
-    public const int TurnCell = 0, DealtCell = 1, PassCell = 2, SeedCell = 3, PhaseCell = 4, TakenCell = 5, DiscardCountCell = 6,
+    public const int TurnCell = 0, DealtCell = 1, PassCell = 2, PhaseCell = 4, TakenCell = 5, DiscardCountCell = 6,
         OutcomeCell = 7, PointsCell = 8, KnockerDeadwoodCell = 9, DefenderDeadwoodCell = 10, KnockerCell = 11;
     public const int StockStart = 20, DiscardStart = 80;
     public const int StockCell = 145, DiscardCell = 147, KnockCell = 149;
@@ -273,7 +273,6 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
         SetHand(board, 0, pack.Skip(10).Take(10).ToList());
         Discard(board, pack[20]);
         SetStock(board, pack.Skip(21).Reverse().ToList());
-        board.SetCount(SeedCell, seed);
         board.SetCount(DealtCell, 1);
         board.SetCount(TurnCell, 1);
         board.SetCount(PhaseCell, (int)Phase.Upcard);

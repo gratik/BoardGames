@@ -34,7 +34,7 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
     public GameType Type => GameType.CrazyEights;
 
     public const int Size = 20;
-    public const int TurnCell = 0, DealtCell = 1, PassCell = 2, SeedCell = 3, DiscardCountCell = 5, LacksStart = 6;
+    public const int TurnCell = 0, DealtCell = 1, PassCell = 2, DiscardCountCell = 5, LacksStart = 6;
     public const int StockStart = 20, DiscardStart = 80;
     public const int StockCell = 145, DiscardCell = 147, CalledCell = 149, SuitStart = 160;
     public const int HandStart = 200, HandSlots = 50;
@@ -175,7 +175,6 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
         stock.RemoveAt(stock.Count - 1);
         SetStock(board, stock);
         Discard(board, starter);
-        board.SetCount(SeedCell, seed);
         board.SetCount(DealtCell, 1);
         board.SetCount(TurnCell, 0);
     }

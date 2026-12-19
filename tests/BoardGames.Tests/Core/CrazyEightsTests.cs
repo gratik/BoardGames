@@ -154,4 +154,15 @@ public class CrazyEightsTests
             }
         }
     }
+
+    [Fact]
+    public void TheShuffle_LeavesNoTraceTheBrowserCouldRead()
+    {
+        // The seed would give every hidden card away: no cell the browser is sent may hold it.
+        var board = NewBoard();
+        _rules.InitializeBoard(board);
+        _rules.ExecuteMove(board, DealFrom + 54321, StockCell, Player.X);
+        for (int i = 0; i < Size * Size; i++)
+            if (!IsSecret(i)) Assert.NotEqual(54321, board.GetCount(i));
+    }
 }
