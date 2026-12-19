@@ -65,5 +65,6 @@ public enum GameType
     FreeCell,
     Spider,
     Pyramid,
-    Golf
+    Golf,
+    CrazyEights
 }

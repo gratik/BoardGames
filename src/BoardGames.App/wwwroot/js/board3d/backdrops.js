@@ -165,6 +165,35 @@ function paintDeck(ctx) {
     vgrad(ctx, HORIZON + 92, PANO_H, [[0, '#8a6a44'], [1, '#4a321c']]);
 }
 
+/** Crazy Eights: a 1940s American kitchen: checked curtains, a window on a backyard, a radio and an icebox. */
+function paintFortiesKitchen(ctx) {
+    vgrad(ctx, 0, HORIZON, [[0, '#e8dcb8'], [1, '#d8c8a0']]);
+    // Wainscot of white boards below a red rail.
+    ctx.fillStyle = '#f4f0e6'; ctx.fillRect(0, HORIZON - 150, PANO_W, 150);
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)'; ctx.lineWidth = 2;
+    for (let x = 0; x < PANO_W; x += 28) { ctx.beginPath(); ctx.moveTo(x, HORIZON - 150); ctx.lineTo(x, HORIZON); ctx.stroke(); }
+    ctx.fillStyle = '#b8282e'; ctx.fillRect(0, HORIZON - 156, PANO_W, 8);
+    // A window on a sunny backyard with a picket fence, under checked curtains.
+    const wx = 820, wy = 60, ww = 420, wh = 230;
+    vgrad(ctx, wy, wy + wh, [[0, '#9ccbea'], [1, '#d8eef4']], wx, ww);
+    ctx.fillStyle = '#6aa84a'; ctx.fillRect(wx, wy + 160, ww, wh - 160);
+    ctx.fillStyle = '#ffffff'; for (let x = wx + 10; x < wx + ww; x += 26) ctx.fillRect(x, wy + 140, 12, 40);
+    ctx.strokeStyle = '#f4f0e6'; ctx.lineWidth = 12; ctx.strokeRect(wx, wy, ww, wh);
+    ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.moveTo(wx, wy + wh / 2); ctx.lineTo(wx + ww, wy + wh / 2); ctx.stroke();
+    for (const [cx, cw] of [[wx - 70, 110], [wx + ww - 40, 110]]) {
+        for (let y = wy - 20; y < wy + wh + 30; y += 20) for (let x = cx; x < cx + cw; x += 20) {
+            ctx.fillStyle = ((x - cx) / 20 + (y - wy) / 20) % 2 === 0 ? '#c83a3a' : '#f6f0e4'; ctx.fillRect(x, y, 20, 20);
+        }
+    }
+    // A cream icebox and a wooden radio on a shelf.
+    ctx.fillStyle = '#efe8d4'; ctx.beginPath(); ctx.roundRect(240, HORIZON - 330, 220, 330, 24); ctx.fill();
+    ctx.fillStyle = '#b8b8b0'; ctx.fillRect(420, HORIZON - 260, 14, 60);
+    ctx.fillStyle = '#6a4024'; ctx.fillRect(1500, 200, 260, 14);
+    ctx.fillStyle = '#8a5a30'; ctx.beginPath(); ctx.roundRect(1560, 110, 140, 90, [40, 40, 6, 6]); ctx.fill();
+    ctx.fillStyle = '#e8c890'; ctx.beginPath(); ctx.arc(1630, 155, 26, 0, Math.PI * 2); ctx.fill();
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#d8d0bc'], [1, '#a89c84']]); // linoleum
+}
+
 /** Pyramid: a hotel terrace at Giza at dusk: a balustrade, palms, and the pyramids against a violet sky. */
 function paintGizaTerrace(ctx) {
     const r = rng(1869);
@@ -2396,6 +2425,7 @@ const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
+    CrazyEights: { pano: paintFortiesKitchen, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#e0d4b4', sun: '#fff4dc', hemi: '#fff4e4', ground: '#a89c84' },
     Pyramid: { pano: paintGizaTerrace, floor: 'flagstone', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#c88a6a', sun: '#ffd8a0', hemi: '#f0d8c0', ground: '#7a5e40' },
     Golf: { pano: paintGolfClubhouse, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#5e4028', sun: '#fff4e0', hemi: '#f0e8d8', ground: '#183018' },
     Spider: { pano: paintSpiderParlour, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#2c3a2c', sun: '#ffe2b0', hemi: '#e8dcc0', ground: '#3a2a1c' },

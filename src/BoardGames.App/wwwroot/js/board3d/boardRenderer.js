@@ -341,7 +341,7 @@ class BoardRenderer {
 
         const key = [state.game, state.size, state.depth, state.perspective,
             state.depth > 1 && state.perspective ? state.spacing : '',
-            normaliseHex(state.xColor), normaliseHex(state.oColor), state.players ?? 2, state.game === 'Dominoes' ? state.viewer : '', (state.colours ?? []).slice(2).join(','),
+            normaliseHex(state.xColor), normaliseHex(state.oColor), state.players ?? 2, state.game === 'Dominoes' || state.game === 'CrazyEights' ? state.viewer : '', (state.colours ?? []).slice(2).join(','),
             STONE_GAMES.has(state.game) ? this.gfx.traditionalStones : ''].join('|');
 
         if (key !== this.layoutKey) {

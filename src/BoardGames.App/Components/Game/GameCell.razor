@@ -12,6 +12,10 @@
     data-index="@Index"
     style="@CombinedStyle">
     <span class="cell-mark" style="@(PieceStyle)">
+        @if (CurrentGame == GameType.CrazyEights && !IsPieceVisible && Piece != PieceType.None)
+        {
+            <span class="playing-card card-back"></span>
+        }
         @if (IsPieceVisible)
         {
             @if (CurrentGame == GameType.TakeTheBrain && Value != Player.None)
@@ -35,6 +39,11 @@
                         </svg>
                     }
                 </div>
+            }
+            else if (CurrentGame == GameType.CrazyEights && (Piece != PieceType.None || CrazyEightsRules.IsSuitCell(Index)))
+            {
+                var (face, faceClass) = CrazyFace;
+                <span class="playing-card @faceClass">@face</span>
             }
             else if (CurrentGame is GameType.Klondike or GameType.FreeCell or GameType.Spider or GameType.Pyramid or GameType.Golf && Value != Player.None)
             {
@@ -186,6 +195,19 @@
             int card = Index == KlondikeRules.WasteCell && CurrentGame == GameType.Klondike ? KlondikeRules.FanOf(Count).FirstOrDefault(-1) : Count - 1;
             if (card < 0) return ("", "");
             return (Card.Name(card), Card.IsRed(card) ? "card-red" : "card-black");
+        }
+    }
+
+    /// <summary>A Crazy Eights cell: the stock (how many), a card, the suit called, or a suit to call with an eight.</summary>
+    private (string Text, string Class) CrazyFace
+    {
+        get
+        {
+            if (Index == CrazyEightsRules.StockCell) return ($"{Count}", "card-back");
+            int suit = CrazyEightsRules.IsSuitCell(Index) ? Index - CrazyEightsRules.SuitStart : Index == CrazyEightsRules.CalledCell ? Count - 1 : -1;
+            if (suit >= 0) return (Card.Suits[suit], suit is 1 or 2 ? "card-red card-suit" : "card-black card-suit");
+            if (Count <= 0) return ("", "");
+            return (Card.Name(Count - 1), Card.IsRed(Count - 1) ? "card-red" : "card-black");
         }
     }
 

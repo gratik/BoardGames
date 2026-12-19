@@ -62,6 +62,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Kolowis': return buildKolowis(B, scene, mats, state);
         case 'Yote': return buildYote(B, scene, mats, state);
         case 'Dominoes': return buildDominoes(B, scene, mats, state);
+        case 'CrazyEights': return buildCrazyEights(B, scene, mats, state);
         case 'Klondike': return buildCardTable(B, scene, mats, KLONDIKE, [[0, '↻'], [1], [3, '♠'], [4, '♥'], [5, '♦'], [6, '♣']]);
         case 'Pyramid': return buildCardTable(B, scene, mats, PYRAMID, []);
         case 'Golf': return buildCardTable(B, scene, mats, GOLF, [[0, '↻'], [1]]);
@@ -3767,6 +3768,98 @@ function buildDominoes(B, scene, mats, state) {
     for (let seat = 0; seat < players; seat++)
         for (let j = 0; j < DOMINOES.handSlots; j++) add(DOMINOES.handStart + seat * DOMINOES.handSlots + j, DOMINOES.handPos(seat, j, state), 0.74, 0.74);
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.42 }, markerLift: 0.2 };
+}
+
+// ── Crazy Eights: a kitchen table; the stock and discards in the middle, each seat's hand along its edge ─
+
+/**
+ * Layout shared with pieceVariants.js. Cells follow CrazyEightsRules: the stock, the top discard and the
+ * suit called in the middle, the four suits to call below them, and 50 hand slots for each of four seats.
+ * The viewer sits nearest the camera, the others round the table in turn order, as at Dominoes.
+ */
+export const CRAZY = (() => {
+    const stock = 145, discard = 147, called = 149, suitStart = 160, handStart = 200, handSlots = 50;
+    const place = (seat, state) => {
+        const players = state.players ?? 2, viewer = (state.viewer ?? 1) - 1;
+        const r = (seat - viewer + players) % players;
+        return players === 2 ? r * 2 : r;
+    };
+    // Rows of 13 cards along each edge, each card overlapping the one before so its corner index shows.
+    const handPos = (seat, slot, state) => {
+        const row = Math.floor(slot / 13), k = slot % 13, along = (k - 6) * 0.74, lift = k * 0.004;
+        switch (place(seat, state)) {
+            case 0: return [along, -4.0 - row * 1.7, lift];
+            case 2: return [-along, 4.0 + row * 1.7, lift];
+            case 1: return [-6.2 - row * 1.7, along, lift];
+            default: return [6.2 + row * 1.7, -along, lift];
+        }
+    };
+    const handYaw = (seat, state) => [0, Math.PI / 2, Math.PI, -Math.PI / 2][place(seat, state)] ?? 0; // the card's top away from its holder
+    const suitPos = s => [(s - 1.5) * 1.05, -1.75];
+    return { stock, discard, called, suitStart, handStart, handSlots, handPos, handYaw, suitPos, stockPos: [-0.9, 0.35], discardPos: [0.9, 0.35], calledPos: [2.5, 0.35] };
+})();
+
+function buildCrazyEights(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 16.4, D = 12.6, res = 90;
+    const frame = B.MeshBuilder.CreateBox('c8-frame', { width: W + 0.5, height: 0.3, depth: D + 0.5 }, scene);
+    frame.position.y = -0.16;
+    frame.material = mats.wood('c8-frame', '#7a5230', '#3e2614', 1930, 0.5);
+    frame.receiveShadows = true; frame.isPickable = false; frame.parent = root;
+    const top = B.MeshBuilder.CreateGround('c8-top', { width: W, height: D }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('c8-top', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+        // A red-and-cream oilcloth, as on a 1940s kitchen table.
+        ctx.fillStyle = '#f1e6cf'; ctx.fillRect(0, 0, w, h);
+        const sq = 60;
+        for (let y = 0; y < h; y += sq) for (let x = 0; x < w; x += sq) {
+            if (((x + y) / sq) % 2 === 0) { ctx.fillStyle = 'rgba(178, 40, 40, 0.55)'; ctx.fillRect(x, y, sq, sq); }
+        }
+        ctx.fillStyle = 'rgba(178, 40, 40, 0.18)';
+        for (let y = 0; y < h; y += sq) ctx.fillRect(0, y + sq / 2 - 6, w, 12);
+        for (let x = 0; x < w; x += sq) ctx.fillRect(x + sq / 2 - 6, 0, 12, h);
+        const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.2, w / 2, h / 2, w * 0.62);
+        g.addColorStop(0, 'rgba(255, 250, 230, 0.12)'); g.addColorStop(1, 'rgba(60, 30, 10, 0.35)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        // A cream mat in the middle for the piles, with the four suits to call.
+        const px = (x, z) => [(x + W / 2) * res, (D / 2 - z) * res];
+        const [mx, my] = px(-3.2, 1.6);
+        ctx.fillStyle = 'rgba(250, 244, 228, 0.92)'; ctx.beginPath(); ctx.roundRect(mx, my, 7.6 * res, 4.2 * res, 30); ctx.fill();
+        ctx.strokeStyle = 'rgba(120, 60, 30, 0.5)'; ctx.lineWidth = 5; ctx.stroke();
+        ['♠', '♥', '♦', '♣'].forEach((suit, s) => {
+            const [x, z] = CRAZY.suitPos(s), [cx, cy] = px(x, z);
+            ctx.strokeStyle = 'rgba(120, 60, 30, 0.45)'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(cx, cy, 0.4 * res, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = s === 1 || s === 2 ? '#b8282e' : '#1e1e1e';
+            ctx.font = `600 ${Math.round(0.5 * res)}px "Segoe UI Symbol", "Segoe UI", system-ui, sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(suit, cx, cy + 2);
+        });
+        for (const [x, z] of [CRAZY.stockPos, CRAZY.discardPos]) {
+            const [sx, sy] = px(x - 0.55, z + 0.75);
+            ctx.strokeStyle = 'rgba(120, 60, 30, 0.4)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(sx, sy, 1.1 * res, 1.5 * res, 10); ctx.stroke();
+        }
+    }, { gloss: 0.12 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    const add = (p, [x, z, y = 0], w, d) => {
+        const pos = new B.Vector3(x, y, z);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: w, height: 0.02, depth: d }, scene);
+        pick.position.set(x, 0.005, z);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    };
+    add(CRAZY.stock, CRAZY.stockPos, 1.1, 1.5);
+    add(CRAZY.discard, CRAZY.discardPos, 1.1, 1.5);
+    add(CRAZY.called, CRAZY.calledPos, 0.9, 0.9);
+    for (let s = 0; s < 4; s++) add(CRAZY.suitStart + s, CRAZY.suitPos(s), 0.85, 0.85);
+    const players = state.players ?? 2;
+    for (let seat = 0; seat < players; seat++)
+        for (let j = 0; j < CRAZY.handSlots; j++) {
+            const side = CRAZY.handYaw(seat, state) % Math.PI !== 0;
+            add(CRAZY.handStart + seat * CRAZY.handSlots + j, CRAZY.handPos(seat, j, state), side ? 1.5 : 0.74, side ? 0.74 : 1.5);
+        }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.55 }, markerLift: 0.05 };
 }
 
 // ── Klondike: a card table of blue-green baize, the stock, waste and foundations along the top ─

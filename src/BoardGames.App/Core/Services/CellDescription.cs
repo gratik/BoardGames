@@ -247,7 +247,7 @@ public static class CellDescription
 
     /// <summary>The full label, e.g. "e4, White knight".</summary>
     public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>
-        DominoesState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
+        DominoesState(game, index, size, owner, piece, count, visible) ?? CrazyEightsState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
         ?? MarkerState(game, index, size, owner, piece, count) ?? ShogiState(game, index, size, owner, piece, count)
         ?? (game == GameType.Bao && size == BaoRules.Size && index < size * size && BaoRules.PitOf(index) is null && index is not (BaoRules.HandX or BaoRules.HandO) ? "Not a pit" : null)
         ?? $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
@@ -268,6 +268,27 @@ public static class CellDescription
         return index switch
         {
             DominoesRules.BoneyardCell => count == 0 ? "Boneyard, empty" : count == 1 ? "Boneyard, 1 tile" : $"Boneyard, {count} tiles",
+            _ => "Off the table",
+        };
+    }
+
+    /// <summary>Crazy Eights: the stock, the top discard, the suit called, the suits to call, and the hands (face down unless they're yours).</summary>
+    private static string? CrazyEightsState(GameType game, int index, int size, Player owner, PieceType piece, int count, bool visible)
+    {
+        if (game != GameType.CrazyEights || size != CrazyEightsRules.Size || index >= size * size) return null;
+        string Seat(Player p) => p switch { Player.X => "X", Player.O => "O", _ => $"player {(int)p}" };
+        if (CrazyEightsRules.IsHandCell(index))
+        {
+            var holder = CrazyEightsRules.PlayerAt(CrazyEightsRules.HandSeat(index));
+            if (piece == PieceType.None) return $"{Seat(holder)}'s hand, empty place";
+            return visible ? $"{Seat(holder)}'s hand, {Card.Words(count - 1)}" : $"{Seat(holder)}'s hand, a card face down";
+        }
+        if (CrazyEightsRules.IsSuitCell(index)) return $"Call {Card.SuitWords[index - CrazyEightsRules.SuitStart]}";
+        return index switch
+        {
+            CrazyEightsRules.StockCell => count == 0 ? "Stock, empty" : count == 1 ? "Stock, 1 card" : $"Stock, {count} cards",
+            CrazyEightsRules.DiscardCell => count == 0 ? "Discard pile, empty" : $"Discard pile, {Card.Words(count - 1)} on top",
+            CrazyEightsRules.CalledCell => count == 0 ? "No suit called" : $"Suit called: {Card.SuitWords[count - 1]}",
             _ => "Off the table",
         };
     }

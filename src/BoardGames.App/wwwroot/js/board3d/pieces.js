@@ -102,6 +102,7 @@ export class PieceFactory {
             case 'MakYek': return this.goStone(owner === 1 ? 2 : 1); // likewise: White moves first
             case 'Yote': return this.yotePiece(owner, variant);
             case 'Dominoes': return this.domino(variant);
+            case 'CrazyEights': return piece === 'Mark' ? this.suitChip(variant) : this.crazyCard(variant);
             case 'Klondike': case 'FreeCell': case 'Spider': case 'Pyramid': case 'Golf': return this.klondikeCards(variant);
             case 'HasamiShogi': return this.shogiPiece('Pawn', owner, owner === 2 ? '1' : '0'); // 歩 for Black, と for White
             case 'MuTorere': return this.goStone(owner === 1 ? 2 : 1); // pale stones for White (the first player), dark for Black
@@ -1071,6 +1072,37 @@ export class PieceFactory {
      * pile of n backs; "w|count" for the waste, its top card or (Draw three) a fan of three, as
      * KlondikeRules.FanOf reads them.
      */
+    /** A Crazy Eights card: the stock (`s|n`), or a card (`n|yaw`, 100 for a back) turned to face its holder. */
+    crazyCard(variant) {
+        if (variant.startsWith('s|')) return this.klondikeCards(variant);
+        const [n, yaw] = variant.split('|');
+        const card = this.klondikeCards(n);
+        if (!card) return null;
+        const root = this.root(`c8-card-${variant}`);
+        card.parent = root;
+        card.rotation.y = parseFloat(yaw) || 0;
+        return root;
+    }
+
+    /** The suit called with an eight: a cream token with the suit on it (`suit|k`, k = suit + 1). */
+    suitChip(variant) {
+        const k = parseInt(variant.split('|')[1], 10) || 0;
+        if (k <= 0) return null;
+        const B = this.B, suit = ['♠', '♥', '♦', '♣'][k - 1];
+        const root = this.root(`c8-suit-${k}`);
+        const disc = B.MeshBuilder.CreateCylinder('c8-chip', { diameter: 0.85, height: 0.08, tessellation: 40 }, this.scene);
+        disc.position.y = 0.04;
+        disc.material = this.mats.canvas(`c8-chip-${k}`, 128, 128, (ctx, w, h) => {
+            ctx.fillStyle = '#f6efdc'; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = '#b08a3a'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(w / 2, h / 2, w / 2 - 8, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = k === 2 || k === 3 ? '#b8282e' : '#1e1e1e';
+            ctx.font = '600 80px "Segoe UI Symbol", "Segoe UI", system-ui, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(suit, w / 2, h / 2 + 4);
+        }, { gloss: 0.3 });
+        disc.parent = root;
+        return root;
+    }
+
     klondikeCards(variant) {
         const B = this.B;
         const W = 1.1, D = 1.5, T = 0.012;

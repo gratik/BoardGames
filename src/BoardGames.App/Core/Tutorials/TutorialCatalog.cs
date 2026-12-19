@@ -365,6 +365,14 @@ public static class TutorialCatalog
             Play("Play a tile: pick one from your hand, then the end of the line to put it on. If none fits, draw from the boneyard until one does."),
             Say("Be the first to empty your hand. If nobody can play and the boneyard is empty, the lowest total of pips in hand wins. " + Finish),
         ]),
+        new(GameType.CrazyEights,
+        [
+            Say("Crazy Eights against the computer. Your cards lie face up in front of you; the computer's are face down. Get rid of all your cards to win."),
+            Play("Shuffle and deal: press the button, or click the stock."),
+            Say("Play a card of the same suit or the same rank as the top of the discard pile. An eight is wild: it goes on anything, and you pick the suit to follow."),
+            Play("Play a card: pick it from your hand, then the discard pile (or, for an eight, the suit to call). If nothing fits, draw from the stock until something does."),
+            Say("First to empty their hand wins. Keep your eights for when you're stuck. " + Finish),
+        ]),
         new(GameType.Yote,
         [
             Say("You play the pebbles and move first. The board starts empty: both sides have 12 pieces in hand, shown at the side of the board."),
