@@ -1107,41 +1107,72 @@ export class PieceFactory {
         return root;
     }
 
-    /** A card's face: its index (rank and suit) at the top, where a column's overlap leaves it showing, and a large suit or court letter below. */
+    /**
+     * A card's face, double-ended like a real card so it reads the same either way up: the index (rank
+     * and suit) in the top-left corner, where a column's overlap leaves it showing, and again upside down
+     * in the bottom-right; the pips of a number card laid out in the usual pattern, the lower half upside
+     * down; a court card's letter and suit mirrored across a diagonal.
+     */
     klondikeFace(id) {
         const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
         const suits = ['♠', '♥', '♦', '♣'];
-        const rank = ranks[id % 13], suit = suits[Math.floor(id / 13)];
+        const rankNo = id % 13 + 1, rank = ranks[id % 13], suit = suits[Math.floor(id / 13)];
         const red = Math.floor(id / 13) === 1 || Math.floor(id / 13) === 2;
         return this.mats.canvas(`kl-face-${id}`, 350, 256, (ctx) => {
             const ink = red ? '#c0262d' : '#1b1b1f';
             const w = 256, h = 350;
+            const symbol = '"Segoe UI Symbol", "Segoe UI", system-ui, sans-serif';
             this.klondikeUpright(ctx);
             ctx.fillStyle = '#fbfaf4'; ctx.fillRect(0, 0, w, h);
             ctx.strokeStyle = '#c8c4b8'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, w - 4, h - 4);
-            ctx.fillStyle = ink; ctx.textBaseline = 'top';
-            const symbol = '"Segoe UI Symbol", "Segoe UI", system-ui, sans-serif';
-            // The index, big enough to read on a column's overlapping strip.
-            ctx.textAlign = 'left';
-            ctx.font = `800 ${rank === '10' ? 58 : 66}px "Segoe UI", system-ui, sans-serif`;
-            ctx.fillText(rank, 14, 8);
-            const rankW = ctx.measureText(rank).width;
-            ctx.font = `700 58px ${symbol}`;
-            ctx.fillText(suit, 20 + rankW, 12);
-            ctx.textAlign = 'right';
-            ctx.font = `700 50px ${symbol}`;
-            ctx.fillText(suit, w - 14, 14);
-            // The middle: a court letter in a frame, or one large suit.
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            if ('JQK'.includes(rank)) {
-                ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.strokeRect(46, 96, w - 92, h - 130);
-                ctx.fillStyle = red ? 'rgba(192, 38, 45, 0.08)' : 'rgba(27, 27, 31, 0.06)'; ctx.fillRect(46, 96, w - 92, h - 130);
-                ctx.fillStyle = ink;
-                ctx.font = '800 120px Georgia, "Times New Roman", serif'; ctx.fillText(rank, w / 2, h * 0.56);
-                ctx.font = `700 44px ${symbol}`; ctx.fillText(suit, w / 2, h * 0.84);
+            /** Draws with the card turned half round about its centre (for the lower half). */
+            const turned = (draw) => { ctx.save(); ctx.translate(w, h); ctx.rotate(Math.PI); draw(); ctx.restore(); };
+            const index = () => {
+                ctx.fillStyle = ink; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+                ctx.font = `800 ${rank === '10' ? 56 : 64}px "Segoe UI", system-ui, sans-serif`;
+                ctx.fillText(rank, 12, 8);
+                const rankW = ctx.measureText(rank).width;
+                ctx.font = `700 54px ${symbol}`;
+                ctx.fillText(suit, 16 + rankW, 12);
+            };
+            index();
+            turned(index);
+            /** A pip centred at (x, y), upside down if it sits in the card's lower half. */
+            const pip = (x, y, size) => {
+                const draw = (px, py) => { ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `700 ${size}px ${symbol}`; ctx.fillText(suit, px, py); };
+                if (y > h / 2 + 1) turned(() => draw(w - x, h - y)); else draw(x, y);
+            };
+            if (rankNo === 1) {
+                pip(w / 2, h / 2, 150);
+            } else if (rankNo <= 10) {
+                // The usual layouts: columns left, centre, right; rows as a fraction of the pip area.
+                const L = 74, C = w / 2, R = w - 74, top = 104, bottom = h - 104, at = f => top + (bottom - top) * f;
+                const third = [0, 1 / 3, 2 / 3, 1];
+                const layouts = {
+                    2: [[C, 0], [C, 1]],
+                    3: [[C, 0], [C, 0.5], [C, 1]],
+                    4: [[L, 0], [R, 0], [L, 1], [R, 1]],
+                    5: [[L, 0], [R, 0], [C, 0.5], [L, 1], [R, 1]],
+                    6: [[L, 0], [R, 0], [L, 0.5], [R, 0.5], [L, 1], [R, 1]],
+                    7: [[L, 0], [R, 0], [C, 0.25], [L, 0.5], [R, 0.5], [L, 1], [R, 1]],
+                    8: [[L, 0], [R, 0], [C, 0.25], [L, 0.5], [R, 0.5], [C, 0.75], [L, 1], [R, 1]],
+                    9: [...third.flatMap(f => [[L, f], [R, f]]), [C, 0.5]],
+                    10: [...third.flatMap(f => [[L, f], [R, f]]), [C, 1 / 6], [C, 5 / 6]],
+                };
+                for (const [x, f] of layouts[rankNo]) pip(x, at(f), rankNo >= 9 ? 46 : 52);
             } else {
-                ctx.font = `700 ${rank === 'A' ? 170 : 130}px ${symbol}`;
-                ctx.fillText(suit, w / 2, h * 0.6);
+                // A court card: a frame split on the diagonal, the letter and suit in each half, one upside down.
+                const fx = 44, fy = 84;
+                ctx.fillStyle = red ? 'rgba(192, 38, 45, 0.08)' : 'rgba(27, 27, 31, 0.06)'; ctx.fillRect(fx, fy, w - 2 * fx, h - 2 * fy);
+                ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.strokeRect(fx, fy, w - 2 * fx, h - 2 * fy);
+                ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(fx, h - fy); ctx.lineTo(w - fx, fy); ctx.stroke();
+                const half = () => {
+                    ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.font = '800 78px Georgia, "Times New Roman", serif'; ctx.fillText(rank, w / 2 - 22, h / 2 - 58);
+                    ctx.font = `700 40px ${symbol}`; ctx.fillText(suit, w / 2 + 40, h / 2 - 72);
+                };
+                half();
+                turned(half);
             }
         }, { gloss: 0.35 });
     }
