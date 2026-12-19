@@ -7,7 +7,7 @@
         <button class="btn btn-ghost btn-xs stats-reset" title="Reset all statistics" @onclick="HandleReset">Reset</button>
     </div>
 
-    <div class="stats-content">
+    <div class="stats-content @(_showAll ? "all-modes" : null)">
         @foreach (GameMode mode in Enum.GetValues<GameMode>())
         {
             // Only the current mode by default; the others fold away behind "All modes".
@@ -88,9 +88,10 @@
 
     private static string ModeLabel(GameMode mode) => mode switch
     {
-        GameMode.PvP => "Player vs Player",
-        GameMode.PvC => "Player vs Computer",
-        GameMode.CvC => "Computer vs Computer",
+        // The header's mode names.
+        GameMode.PvP => "Pass and play",
+        GameMode.PvC => "Vs computer",
+        GameMode.CvC => "Watch computers",
         GameMode.Online => "Online",
         _ => mode.ToString()
     };

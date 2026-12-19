@@ -26,7 +26,7 @@
 .stats-column {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1rem;
     position: sticky;
     top: 0; /* relative to the scrolling main area, which already starts below the header */
 }

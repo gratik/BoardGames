@@ -33,7 +33,7 @@ public class StatsPanelTests : BunitContext
             .Add(s => s.ActiveMode, GameMode.PvC));
 
         Assert.Single(cut.FindAll(".stats-mode-card"));
-        Assert.Contains("Player vs Computer", cut.Find(".stats-title").TextContent);
+        Assert.Contains("Vs computer", cut.Find(".stats-title").TextContent);
 
         cut.Find("button.stats-toggle").Click();
 
