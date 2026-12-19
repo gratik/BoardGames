@@ -62,5 +62,6 @@ public enum GameType
     Threeways,
     Pegbridge,
     Klondike,
-    FreeCell
+    FreeCell,
+    Spider
 }

@@ -1,6 +1,6 @@
 // Which games get which marker styles, and the marker colour palettes (COLOURS holds the active one).
 
-export const MOVEMENT_GAMES = new Set(['Chess', 'Klondike', 'FreeCell', 'Draughts', 'Lasca', 'Camelot', 'Outbreak', 'LAttaque', 'Overboard', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris', 'Hnefatafl', 'ChineseCheckers', 'Xiangqi', 'Janggi', 'FoxAndGeese', 'BaghChal', 'AaduPuli', 'HareAndHounds', 'Alquerque', 'Kolowis', 'Konane', 'Fanorona', 'LinesOfAction', 'Shogi', 'Bao', 'Surakarta', 'Amazons', 'MuTorere', 'HasamiShogi', 'MakYek', 'Yote', 'Dominoes']);
+export const MOVEMENT_GAMES = new Set(['Chess', 'Klondike', 'FreeCell', 'Spider', 'Draughts', 'Lasca', 'Camelot', 'Outbreak', 'LAttaque', 'Overboard', 'Breakthrough', 'TakeTheBrain', 'NineMensMorris', 'Hnefatafl', 'ChineseCheckers', 'Xiangqi', 'Janggi', 'FoxAndGeese', 'BaghChal', 'AaduPuli', 'HareAndHounds', 'Alquerque', 'Kolowis', 'Konane', 'Fanorona', 'LinesOfAction', 'Shogi', 'Bao', 'Surakarta', 'Amazons', 'MuTorere', 'HasamiShogi', 'MakYek', 'Yote', 'Dominoes']);
 export const STONE_GAMES = new Set(['Go', 'Gomoku', 'Y']);
 export const LINE_GAMES = new Set(['TicTacToe', 'ConnectFour', 'Gomoku']);
 /** Games whose captured pieces are set out in trays beside the board. */

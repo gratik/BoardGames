@@ -63,6 +63,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Yote': return buildYote(B, scene, mats, state);
         case 'Dominoes': return buildDominoes(B, scene, mats, state);
         case 'Klondike': return buildCardTable(B, scene, mats, KLONDIKE, [[0, '↻'], [1], [3, '♠'], [4, '♥'], [5, '♦'], [6, '♣']]);
+        case 'Spider': return buildCardTable(B, scene, mats, SPIDER, [[0, '↻'], ...[2, 3, 4, 5, 6, 7, 8, 9].map(c => [c, '♠'])]);
         case 'FreeCell': return buildCardTable(B, scene, mats, FREECELL, [[0], [1], [2], [3], [4, '♠'], [5, '♥'], [6, '♦'], [7, '♣']]);
         case 'Shogi': return buildShogi(B, scene, mats, state);
         case 'Bao': return buildBao(B, scene, mats, state);
@@ -3773,12 +3774,12 @@ function buildDominoes(B, scene, mats, state) {
  * Row 0 is the stock (column 0), the waste (1) and the foundations (3–6, ♠ ♥ ♦ ♣); rows 1–19 are
  * the columns of cards, each card a little further down the table and a little higher than the last.
  */
-function cardTable(cols) {
+function cardTable(cols, size = 20, gap = 1.32, step = 0.34, rows = 18) {
     const t = {
-        size: 20, cols, gap: 1.32, step: 0.34, lift: 0.016, topZ: 3.95, tableauZ: 2.15, cardW: 1.1, cardD: 1.5,
+        size, cols, gap, step, rows, lift: 0.016, topZ: 3.95, tableauZ: 2.15, cardW: 1.1, cardD: 1.5,
         /** [x, z, y] of a cell's card. */
         place(i) {
-            const r = Math.floor(i / 20), c = i % 20, x = (c - (cols - 1) / 2) * t.gap;
+            const r = Math.floor(i / size), c = i % size, x = (c - (cols - 1) / 2) * t.gap;
             return r === 0 ? [x, t.topZ, 0] : [x, t.tableauZ - (r - 1) * t.step, (r - 1) * t.lift];
         },
     };
@@ -3788,6 +3789,8 @@ function cardTable(cols) {
 export const KLONDIKE = cardTable(7);
 /** FreeCell: the same table with eight columns; the free cells and foundations share the top row. */
 export const FREECELL = cardTable(8);
+/** Spider: ten columns on a 30-wide grid, closer together and longer, since its columns grow long. */
+export const SPIDER = cardTable(10, 30, 1.2, 0.27, 24);
 
 /**
  * A card table for patience: baize in a mahogany rim, with outlines where the cards go. slots: the top
@@ -3796,7 +3799,7 @@ export const FREECELL = cardTable(8);
 function buildCardTable(B, scene, mats, K, slots) {
     const root = new B.TransformNode('board', scene);
     const cells = new Map();
-    const W = K.cols * K.gap + 1.0, top = K.topZ + K.cardD / 2 + 0.45, bottom = K.tableauZ - 18 * K.step - K.cardD / 2 - 0.35;
+    const W = K.cols * K.gap + 1.0, top = K.topZ + K.cardD / 2 + 0.45, bottom = K.tableauZ - K.rows * K.step - K.cardD / 2 - 0.35;
     const D = top - bottom, cz = (top + bottom) / 2, res = 100;
 
     const rim = B.MeshBuilder.CreateBox('kl-rim', { width: W + 0.5, height: 0.3, depth: D + 0.5 }, scene);
@@ -3806,7 +3809,7 @@ function buildCardTable(B, scene, mats, K, slots) {
 
     const felt = B.MeshBuilder.CreateGround('kl-felt', { width: W, height: D }, scene);
     felt.position.set(0, 0.001, cz);
-    felt.material = mats.canvas(`kl-felt-${K.cols}`, Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+    felt.material = mats.canvas(`kl-felt-${K.cols}-${K.size}`, Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
         ctx.fillStyle = '#1d4a52'; ctx.fillRect(0, 0, w, h);
         for (let k = 0; k < 16000; k++) { ctx.fillStyle = Math.random() < 0.5 ? 'rgba(0, 0, 0, 0.07)' : 'rgba(255, 255, 255, 0.035)'; ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
         const g = ctx.createRadialGradient(w / 2, h * 0.45, h * 0.15, w / 2, h / 2, h * 0.75);
@@ -3824,7 +3827,7 @@ function buildCardTable(B, scene, mats, K, slots) {
         };
         const red = m => m === '♥' || m === '♦';
         for (const [c, mark] of slots) slot(K.place(c)[0], K.topZ, mark, red(mark) ? 'rgba(240, 150, 150, 0.4)' : 'rgba(230, 240, 225, 0.33)');
-        for (let c = 0; c < K.cols; c++) slot(K.place(20 + c)[0], K.tableauZ);
+        for (let c = 0; c < K.cols; c++) slot(K.place(K.size + c)[0], K.tableauZ);
     }, { gloss: 0.03 });
     felt.receiveShadows = true; felt.isPickable = false; felt.parent = root;
 
@@ -3840,7 +3843,7 @@ function buildCardTable(B, scene, mats, K, slots) {
         cells.set(i, { pos, pick });
     };
     for (const [c] of slots) add(c, true);
-    for (let r = 1; r < 20; r++) for (let c = 0; c < K.cols; c++) add(r * 20 + c, r === 1);
+    for (let r = 1; r < K.size; r++) for (let c = 0; c < K.cols; c++) add(r * K.size + c, r === 1);
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.5 }, markerLift: 0.03 };
 }
 

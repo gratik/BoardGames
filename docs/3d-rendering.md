@@ -220,6 +220,10 @@ The board (`buildHasamiShogi`) is Shogi's kaya board, 9×9 with no hand stands. 
 
 FreeCell uses Klondike's table (`buildCardTable` with `FREECELL`, eight columns wide) and its cards: the four free cells are plain outlines and the four foundations carry their suits, all on the top row. Before the deal the pack lies face down on the first free cell (`s|52`). The backdrop is a 1970s university computer room, terminals glowing orange like PLATO's plasma screens (`paintTerminalRoom`), with cool jazz and the same card snap.
 
+## Spider
+
+Spider uses the same table again (`SPIDER`: ten columns on its 30-wide grid, a little closer together, with longer columns) and the same cards, the stock top left and eight outlines marked ♠ for the cleared runs, each shown as its king. Face-down cards in the columns are counts of 100 and up, as in Klondike. The backdrop is a Victorian parlour at night, gaslit, with a cobweb in the corner (`paintSpiderParlour`), with fireside ambience and a harpsichord card snap.
+
 ## Pegbridge
 
 `buildPegbridge` paints the whole pegboard face on one canvas texture (`drawPegboard`: warm grey, 572 holes, and the red and black lines that fence off each side's edge rows) over a wooden slab, with an invisible pick box per hole; `PEGBRIDGE.xz` places hole `r*24+c`. A peg (`pegbridgePeg`) carries a bar for each of its links that runs down the board (bits 0–3 of the link mask the rules keep in the cell's count, sent as its variant), so each link is drawn once, by its top end. Pegs and lines are a fixed red and black, since the sides are named for them. The backdrop is a 1960s den with a shelf of book-like game boxes (`paintBookshelfDen`).

@@ -330,6 +330,8 @@ public static class CellDescription
                 return KlondikeCell(index, owner, count);
             case GameType.FreeCell when size == FreeCellRules.Size:
                 return FreeCellCell(index, owner, count);
+            case GameType.Spider when size == SpiderRules.Size:
+                return SpiderCell(index, owner, count);
             case GameType.Pegbridge when size == PegbridgeRules.Size:
             {
                 if (!PegbridgeRules.IsHole(index)) return "Not a hole";
@@ -808,5 +810,20 @@ public static class CellDescription
         int col = FreeCellRules.ColumnOf(index) + 1, depth = FreeCellRules.DepthOf(index) + 1;
         if (owner == Player.None) return depth == 1 ? $"Column {col}, empty" : $"Column {col}, card {depth}, empty";
         return $"Column {col}, card {depth}, {Card.Words(count - 1)}";
+    }
+    /// <summary>"Stock, 5 rows to deal", "Run 1 cleared: spades", "Column 3, card 4, face down".</summary>
+    private static string SpiderCell(int index, Player owner, int count)
+    {
+        if (index == SpiderRules.StockCell)
+        {
+            int n = Math.Max(0, count - SpiderRules.FaceDown);
+            return n == 104 ? "The pack, 104 cards face down" : n == 0 ? "Stock, empty" : $"Stock, {n / SpiderRules.Columns} rows to deal";
+        }
+        if (SpiderRules.IsCleared(index))
+            return owner == Player.None ? $"Run {index - 1}, not yet cleared" : $"Run {index - 1} cleared: {Card.SuitWords[Card.Suit(count - 1)]}";
+        if (!SpiderRules.IsTableau(index)) return "Empty space";
+        int col = SpiderRules.ColumnOf(index) + 1, depth = SpiderRules.DepthOf(index) + 1;
+        if (owner == Player.None) return depth == 1 ? $"Column {col}, empty" : $"Column {col}, card {depth}, empty";
+        return count >= SpiderRules.FaceDown ? $"Column {col}, card {depth}, face down" : $"Column {col}, card {depth}, {Card.Words(count - 1)}";
     }
 }

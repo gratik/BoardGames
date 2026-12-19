@@ -165,6 +165,41 @@ function paintDeck(ctx) {
     vgrad(ctx, HORIZON + 92, PANO_H, [[0, '#8a6a44'], [1, '#4a321c']]);
 }
 
+/** Spider: a Victorian parlour at night: dark green wallpaper, gaslights, a mantel clock, and a cobweb in the corner. */
+function paintSpiderParlour(ctx) {
+    const r = rng(1870);
+    vgrad(ctx, 0, HORIZON, [[0, '#1e3326'], [1, '#2c4632']]);
+    // Damask wallpaper: rows of faint lozenges.
+    ctx.fillStyle = 'rgba(200, 220, 170, 0.06)';
+    for (let y = 30; y < HORIZON - 120; y += 60) for (let x = (y / 60 % 2) * 40; x < PANO_W; x += 80) {
+        ctx.beginPath(); ctx.moveTo(x, y - 18); ctx.lineTo(x + 12, y); ctx.lineTo(x, y + 18); ctx.lineTo(x - 12, y); ctx.closePath(); ctx.fill();
+    }
+    // A dado rail and dark panelling below.
+    ctx.fillStyle = '#3a2416'; ctx.fillRect(0, HORIZON - 120, PANO_W, HORIZON);
+    ctx.fillStyle = '#5a3a22'; ctx.fillRect(0, HORIZON - 124, PANO_W, 8);
+    // Gaslights on brass brackets, each a warm pool of light.
+    for (const x of [300, 900, 1500]) {
+        glowDot(ctx, x, 150, 140, 'rgba(255, 200, 120, 0.22)');
+        ctx.fillStyle = '#b08a3a'; ctx.fillRect(x - 3, 160, 6, 40);
+        ctx.fillStyle = 'rgba(255, 236, 190, 0.95)'; ctx.beginPath(); ctx.ellipse(x, 148, 14, 20, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // A marble mantel with a clock and two candlesticks.
+    ctx.fillStyle = '#d8d2c4'; ctx.fillRect(1100, HORIZON - 200, 300, 18);
+    ctx.fillStyle = '#2a1a10'; ctx.fillRect(1215, HORIZON - 260, 70, 60);
+    ctx.fillStyle = '#efe6cc'; ctx.beginPath(); ctx.arc(1250, HORIZON - 232, 20, 0, Math.PI * 2); ctx.fill();
+    for (const x of [1130, 1370]) { ctx.fillStyle = '#b08a3a'; ctx.fillRect(x, HORIZON - 250, 8, 50); glowDot(ctx, x + 4, HORIZON - 258, 22, 'rgba(255, 210, 120, 0.5)'); }
+    // A cobweb in the top corner.
+    ctx.strokeStyle = 'rgba(235, 235, 225, 0.35)'; ctx.lineWidth = 1.5;
+    const cx = 0, cy = 0;
+    for (let a = 0; a <= 6; a++) { const t = a / 6 * Math.PI / 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(t) * 200, cy + Math.sin(t) * 200); ctx.stroke(); }
+    for (let k = 1; k <= 5; k++) {
+        ctx.beginPath();
+        for (let a = 0; a <= 6; a++) { const t = a / 6 * Math.PI / 2, rr = k * 36 + r() * 6; a ? ctx.lineTo(cx + Math.cos(t) * rr, cy + Math.sin(t) * rr) : ctx.moveTo(cx + Math.cos(t) * rr, cy + Math.sin(t) * rr); }
+        ctx.stroke();
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#4a2c1c'], [1, '#24140c']]);
+}
+
 /** FreeCell: a 1970s university computer room: a row of terminals with glowing orange plasma screens, a wall clock, strip lights. */
 function paintTerminalRoom(ctx) {
     const r = rng(1978);
@@ -2319,6 +2354,7 @@ const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
+    Spider: { pano: paintSpiderParlour, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#2c3a2c', sun: '#ffe2b0', hemi: '#e8dcc0', ground: '#3a2a1c' },
     FreeCell: { pano: paintTerminalRoom, floor: 'flagstone', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#c8c0a8', sun: '#fff4e0', hemi: '#f0ead8', ground: '#5a564a' },
     Klondike: { pano: paintYukonCabin, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#b89a78', sun: '#ffe2b8', hemi: '#f2dcc0', ground: '#4a3020' },
     Pegbridge: { pano: paintBookshelfDen, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#c8b898', sun: '#fff0d8', hemi: '#f2e6cc', ground: '#5a4026' },

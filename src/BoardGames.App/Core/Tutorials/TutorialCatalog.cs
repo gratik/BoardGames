@@ -197,6 +197,14 @@ public static class TutorialCatalog
             Play("Your move: click a card, then where it can go. If nothing fits, click the stock, top left, to turn over a card."),
             Say("Send aces home as they appear, then build each suit up: 2, 3, 4 and on to the king. When the stock runs out, click it to turn the waste back over. That's the basics. Press Finish to deal a real game."),
         ]),
+        new(GameType.Spider,
+        [
+            Say("Spider is patience with two packs. Clear eight runs, each from king down to ace in one suit, off the table."),
+            Play("Press Deal, or click the pack, to lay out ten columns, only each one's last card face up."),
+            Say("A card goes on one a rank higher, of any suit. A run in one suit moves as a whole. A face-down card left at a column's end turns over."),
+            Play("Your move: click a card, then where it can go."),
+            Say("When you're stuck, click the stock to deal a card onto every column. That's the basics. Press Finish to deal a real game."),
+        ]),
         new(GameType.FreeCell,
         [
             Say("FreeCell is patience for one with every card face up, so you can plan the whole game. Build all four suits up from ace to king on the foundations, top right."),

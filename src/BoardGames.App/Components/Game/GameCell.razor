@@ -36,7 +36,7 @@
                     }
                 </div>
             }
-            else if (CurrentGame is GameType.Klondike or GameType.FreeCell && Value != Player.None)
+            else if (CurrentGame is GameType.Klondike or GameType.FreeCell or GameType.Spider && Value != Player.None)
             {
                 var (face, faceClass) = KlondikeFace;
                 <span class="playing-card @faceClass">@face</span>

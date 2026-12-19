@@ -145,6 +145,8 @@ public static class WorldTour
                 "Not Chinese at all: it was published in Germany as Stern-Halma, and got its name when it was sold in America in the 1920s."),
             new(GameType.Hex, "Denmark and the United States", "1942",
                 "Invented by Piet Hein, and again by John Nash in 1948. It can never end in a draw."),
+            new(GameType.Spider, "United States", "1949",
+                "Two packs and ten columns, named for the spider's eight legs: the eight runs from king to ace you must clear. Windows made it one of the most played patience games."),
             new(GameType.FreeCell, "United States", "1978",
                 "Paul Alfille made it as a medical student, for the PLATO teaching computer at the University of Illinois: patience with every card face up, and nearly every deal winnable."),
             new(GameType.Klondike, "United States", "1907",
