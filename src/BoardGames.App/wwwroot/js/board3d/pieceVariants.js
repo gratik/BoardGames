@@ -1,4 +1,4 @@
-import { backgammonCell, mancalaLayout, DOMINOES, LANDLORD, CRAZY, GIN, CRIB, HEARTS, WHIST } from './boards.js';
+import { backgammonCell, mancalaLayout, DOMINOES, LANDLORD, CRAZY, GIN, CRIB, HEARTS, WHIST, MAHJONG } from './boards.js';
 
 /** Per-cell shape variant a piece needs beyond its type (ship hull ends, seed counts, line direction). */
 export function variantFor(state, i, piece) {
@@ -57,6 +57,20 @@ export function variantFor(state, i, piece) {
             if (i >= CRIB.pegStart && i < CRIB.pegStart + 4) return `peg|${Math.floor((i - CRIB.pegStart) / 2)}|${n - 1}`;
             if (CRIB.isHand(i)) return `${n > 0 ? n : 100}|${CRIB.handYaw(CRIB.seatOf(i), state).toFixed(3)}`;
             return `${n}|0`;
+        }
+        case 'Mahjong': {
+            // The wall (tiles left, the dealer's place and the round's wind), or a tile: tile|pose|yaw, −1 for a back.
+            const L = MAHJONG, n = state.counts[i] ?? 0;
+            if (i === L.wall) return `wall|${n}|${L.place(state.counts[L.dealerCell] ?? 0, state)}|${(state.counts[L.roundCell] ?? 0) % 4}`;
+            const seat = L.seatOf(i), place = L.place(seat, state), yaw = L.yaw(place).toFixed(3);
+            if (L.isHand(i)) return `${n - 1}|${n === 0 ? 'stand' : place === 0 ? 'tilt' : 'flat'}|${yaw}`;
+            if (L.isMeld(i)) {
+                // A concealed kong shows its two middle tiles; the ends lie face down.
+                const slot = (i - L.meldStart) % L.meldSlots, meld = Math.floor(slot / 4), k = slot % 4;
+                const hidden = ((state.counts[L.concealedStart + seat] ?? 0) >> meld & 1) === 1 && (k === 0 || k === 3);
+                return `${n - 1}|${hidden ? 'down' : 'flat'}|${yaw}`;
+            }
+            return `${n - 1}|flat|${yaw}`;
         }
         case 'Hearts':
         case 'Whist': {

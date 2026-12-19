@@ -225,6 +225,46 @@ function paintRegencyClub(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#3a2418'], [1, '#1c120c']]);
 }
 
+/** Mahjong: a 1920s Shanghai salon: lacquer-red walls, a moon window on a garden, lattice screens, lanterns and a scroll. */
+function paintShanghaiSalon(ctx) {
+    vgrad(ctx, 0, HORIZON, [[0, '#5a1414'], [1, '#3e0e0e']]);
+    // A dark rosewood dado with a gold fret along its top.
+    ctx.fillStyle = '#2a1008'; ctx.fillRect(0, HORIZON - 150, PANO_W, 150);
+    ctx.fillStyle = '#c8a050';
+    for (let x = 0; x < PANO_W; x += 40) { ctx.fillRect(x, HORIZON - 158, 30, 4); ctx.fillRect(x + 26, HORIZON - 170, 4, 16); ctx.fillRect(x + 10, HORIZON - 170, 20, 4); }
+    // A round moon window onto a dusk garden of bamboo.
+    for (const mx of [420, 1620]) {
+        const cy = 250, r = 140;
+        ctx.save(); ctx.beginPath(); ctx.arc(mx, cy, r, 0, Math.PI * 2); ctx.clip();
+        vgrad(ctx, cy - r, cy + r, [[0, '#3a4a6a'], [1, '#c89a7a']], mx - r, 2 * r);
+        ctx.strokeStyle = '#1d4a2a'; ctx.lineWidth = 8;
+        for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(mx + k * 36, cy + r); ctx.lineTo(mx + k * 36 + 10, cy - r); ctx.stroke(); }
+        ctx.restore();
+        ctx.strokeStyle = '#2a1008'; ctx.lineWidth = 18; ctx.beginPath(); ctx.arc(mx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    }
+    // Lattice screens either side of a hanging scroll.
+    for (const sx of [820, 1180]) {
+        ctx.fillStyle = '#3a1a0c'; ctx.fillRect(sx, 110, 140, HORIZON - 270);
+        ctx.strokeStyle = '#c8a050'; ctx.lineWidth = 3;
+        for (let y = 130; y < HORIZON - 170; y += 34) for (let x = sx + 14; x < sx + 130; x += 34) ctx.strokeRect(x, y, 22, 22);
+    }
+    ctx.fillStyle = '#efe4c8'; ctx.fillRect(1010, 100, 120, 300);
+    ctx.fillStyle = '#6a4a2a'; ctx.fillRect(1000, 94, 140, 10); ctx.fillRect(1000, 396, 140, 10);
+    ctx.fillStyle = '#1a1a1a'; ctx.font = '700 60px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "SimSun", serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ['福', '壽', '康'].forEach((c, k) => ctx.fillText(c, 1070, 160 + k * 90));
+    // Red silk lanterns with gold tassels, glowing.
+    for (const lx of [200, 700, 1420, 1880]) {
+        const g = ctx.createRadialGradient(lx, 120, 4, lx, 120, 110);
+        g.addColorStop(0, 'rgba(255, 190, 110, 0.55)'); g.addColorStop(1, 'rgba(255, 120, 60, 0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, 120, 110, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#c62a1e'; ctx.beginPath(); ctx.ellipse(lx, 120, 44, 54, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#c8a050'; ctx.fillRect(lx - 30, 64, 60, 8); ctx.fillRect(lx - 30, 168, 60, 8); ctx.fillRect(lx - 2, 30, 4, 34);
+        ctx.fillRect(lx - 4, 176, 8, 40);
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#3a1a10'], [1, '#1a0c06']]);
+}
+
 /** Hearts: a Gilded Age parlour: damask wallpaper, a gilt mirror, gaslight sconces and tall windows with drapes. */
 function paintGildedParlour(ctx) {
     vgrad(ctx, 0, HORIZON, [[0, '#5a2a30'], [1, '#43202a']]);
@@ -2549,6 +2589,7 @@ const ENVIRONMENTS = {
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
     Whist: { pano: paintRegencyClub, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#2e3a2a', sun: '#ffe0b0', hemi: '#f0e4cc', ground: '#2a1a10' },
+    Mahjong: { pano: paintShanghaiSalon, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#4a1414', sun: '#ffd8a8', hemi: '#f4dcc4', ground: '#2a120a' },
     Hearts: { pano: paintGildedParlour, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#5a2a30', sun: '#ffe0b0', hemi: '#f6dcc8', ground: '#3a2018' },
     Cribbage: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     GinRummy: { pano: paintClubCar, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#3a2416', sun: '#ffe2b0', hemi: '#f4d8b0', ground: '#4a1416' },

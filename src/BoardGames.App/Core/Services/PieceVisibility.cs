@@ -16,7 +16,7 @@ public static class PieceVisibility
     /// in progress isn't shared or saved, and a spectator online sees none of it.
     /// </summary>
     public static bool HidesInformation(GameType game) =>
-        game is GameType.Battleship or GameType.CodeBreaker or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.LAttaque;
+        game is GameType.Battleship or GameType.CodeBreaker or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Mahjong or GameType.LAttaque;
 
     /// <param name="humanSide">The human's side in PvC, or the viewer's seat online (<see cref="Player.None"/>
     /// for a spectator, who sees nothing hidden); ignored in hot-seat PvP and CvC.</param>
@@ -44,6 +44,13 @@ public static class PieceVisibility
         {
             // Even your partner's hand is hidden.
             if (!WhistRules.IsHandCell(index) || mode == GameMode.CvC) return true;
+            return owner == Viewer(mode, currentPlayer, humanSide);
+        }
+
+        if (game == GameType.Mahjong)
+        {
+            // Only the concealed hands are private (a winning hand is laid open: its tiles belong to no one).
+            if (!MahjongRules.IsHandCell(index) || mode == GameMode.CvC) return true;
             return owner == Viewer(mode, currentPlayer, humanSide);
         }
 

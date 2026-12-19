@@ -68,6 +68,7 @@ static class Expectations
     public static readonly Dictionary<GameType, string> HardNoStronger = new()
     {
         [GameType.Knockabout] = "only about 1 turn in 5 offers a choice: on the rest the card drawn leaves one legal move",
+        [GameType.Mahjong] = "four-handed, the draw decides most hands: Hard edges its 25% share against three Mediums (about 27–28% over 1,200 games), no more",
     };
 
     /// <summary>Games with no decisions to make (the dice decide), so Hard can't be stronger.</summary>
@@ -108,7 +109,8 @@ sealed record Options(int Games, HashSet<GameType>? Only, int BudgetSeconds, boo
 /// <summary>Plays each side at its own level: the engine passes one difficulty for both.</summary>
 sealed class PerSideAi(IAiPlayer inner, Difficulty x, Difficulty o) : IAiPlayer
 {
-    private Difficulty For(Player player) => player == Player.X ? x : o;
+    // Seats beyond the first two (Hearts, Whist, Mahjong) are always Medium, so "Hard v Medium" seats one Hard.
+    private Difficulty For(Player player) => player == Player.X ? x : player == Player.O ? o : Difficulty.Medium;
     public int ChooseMove(Board board, Player player, Difficulty difficulty, IGameRules rules) => inner.ChooseMove(board, player, For(player), rules);
     public IReadOnlyList<AiMoveEvaluation> GetMoveEvaluations(Board board, Player player, Difficulty difficulty, IGameRules rules) =>
         inner.GetMoveEvaluations(board, player, For(player), rules);

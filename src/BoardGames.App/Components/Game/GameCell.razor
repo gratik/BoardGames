@@ -21,6 +21,10 @@
         {
             <span class="playing-card card-back"></span>
         }
+        @if (CurrentGame == GameType.Mahjong && !IsPieceVisible && Piece != PieceType.None)
+        {
+            <span class="mahjong-tile mahjong-back"></span>
+        }
         @if (IsPieceVisible)
         {
             @if (CurrentGame == GameType.TakeTheBrain && Value != Player.None)
@@ -50,6 +54,13 @@
                 var (face, faceClass) = Index >= WhistRules.WonStart && Index < WhistRules.WonStart + 4 ? ($"{Count}", "card-back")
                     : (Card.Name(Count - 1), Card.IsRed(Count - 1) ? "card-red" : "card-black");
                 <span class="playing-card @faceClass">@face</span>
+            }
+            else if (CurrentGame == GameType.Mahjong && (Piece != PieceType.None || Index == MahjongRules.DiscardSpot))
+            {
+                var (face, faceClass) = Index == MahjongRules.DiscardSpot ? ("Discard", "mahjong-spot")
+                    : Index == MahjongRules.WallCell ? ($"{Count}", "mahjong-back")
+                    : Count > 0 ? (MahjongTile.Short(Count - 1), $"mahjong-suit-{MahjongTile.Suit(Count - 1)}") : ("", "");
+                <span class="mahjong-tile @faceClass">@face</span>
             }
             else if (CurrentGame == GameType.Hearts && (Piece != PieceType.None || Index == HeartsRules.PassCell))
             {

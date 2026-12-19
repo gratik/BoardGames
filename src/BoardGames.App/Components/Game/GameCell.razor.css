@@ -220,3 +220,26 @@
     color: #fff;
     background: repeating-linear-gradient(45deg, #6b1f2a 0 3px, #8e3340 3px 6px);
 }
+
+/* Mahjong: a tile as its short name (5b, E, Rd), coloured by suit, or a green back. */
+.mahjong-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.9em;
+    min-height: 1.4em;
+    padding: 0.05em 0.2em;
+    border: 1px solid #b9b29a;
+    border-bottom-width: 3px;
+    border-radius: 4px;
+    background: #fbf8ec;
+    font-weight: 700;
+    font-size: 0.8em;
+    line-height: 1.2;
+}
+.mahjong-suit-0 { color: #1f5fa8; }
+.mahjong-suit-1 { color: #1d7a3a; }
+.mahjong-suit-2 { color: #b3242a; }
+.mahjong-suit-3 { color: #2a2a2a; }
+.mahjong-back { color: #fff; background: #1f6b4a; border-color: #134a32; }
+.mahjong-spot { color: #6b4a2a; background: transparent; border-style: dashed; }

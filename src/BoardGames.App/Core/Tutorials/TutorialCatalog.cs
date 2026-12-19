@@ -373,6 +373,14 @@ public static class TutorialCatalog
             Play("Play a card when it's your turn: pick it, then your place in the trick."),
             Say("Your side scores a point for every trick over six it takes. The first side to 5 points wins. " + Finish),
         ]),
+        new(GameType.Mahjong,
+        [
+            Say("Mahjong for four: you against three computer players. The aim is four sets and a pair: chows (three in a row in a suit), pungs (three alike) or kongs (four alike)."),
+            Play("Shuffle and build the wall: press the button. You're the dealer, East, so you get fourteen tiles and discard first."),
+            Say("Throw tiles that don't fit: lone winds and dragons, then 1s and 9s far from anything. Keep tiles next to each other in a suit, and pairs."),
+            Play("Discard a tile: pick it, then the discard spot in the middle."),
+            Say("The others draw and discard in turn. When someone throws a tile you can use, buttons let you claim it for a pung, a kong or (from the player on your left) a chow, or for Mahjong if it completes your hand. When you can go out on your own draw, press Mahjong! " + Finish),
+        ]),
         new(GameType.Hearts,
         [
             Say("Hearts for four, you and three computer players. The aim is to take as few points as you can: each heart you win in a trick costs 1, the queen of spades 13."),

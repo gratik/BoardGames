@@ -1,0 +1,74 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>Mahjong</h4>
+    <p>
+        Mahjong is a game for four players with 144 tiles. You (X) play against three computer players, or you can
+        watch four computers. These are the Hong Kong rules, the most widely played Chinese style. A game is one
+        round (each player deals at least once), or a full game of four rounds; the highest score at the end wins.
+    </p>
+
+    <h5>The tiles</h5>
+    <ul>
+        <li><strong>Three suits</strong>, numbered 1 to 9: dots (circles), bamboo (sticks; the 1 is a bird) and characters (萬, with the number above). Four of each tile.</li>
+        <li><strong>Honours</strong>: the four winds, East 東, South 南, West 西 and North 北, and the three dragons, red 中, green 發 and white (an empty frame). Four of each.</li>
+        <li><strong>Bonus tiles</strong>: four flowers and four seasons. They aren't part of a hand: when you draw one it is set aside in front of you and you draw again from the back of the wall. Each is lucky for one seat.</li>
+    </ul>
+
+    <h5>The aim</h5>
+    <ul>
+        <li>A winning hand is fourteen tiles: <strong>four sets and a pair</strong>. A set is a <strong>chow</strong> (three in a row in one suit, such as 3-4-5 bamboo), a <strong>pung</strong> (three of a kind) or a <strong>kong</strong> (four of a kind).</li>
+        <li>One special hand needs no sets: the <strong>thirteen orphans</strong>, a 1 and a 9 of each suit and one of every honour, plus a match for any of them.</li>
+    </ul>
+
+    <h5>A turn</h5>
+    <ul>
+        <li>The dealer is East. Everyone gets thirteen tiles, and the dealer draws a fourteenth and discards first. Play goes anticlockwise: the player on your right is next.</li>
+        <li>On your turn you draw a tile from the wall (it's done for you) and discard one: pick a tile, then the discard spot in the middle. Your hand is kept in order, with the tile you just drew at the end.</li>
+        <li>If your tiles make a winning hand after you draw, press <strong>Mahjong!</strong> to go out.</li>
+        <li>With four of a kind in your hand, you can declare a <strong>kong</strong>: it goes face down on the table (the ends hidden) and you draw a replacement from the back of the wall. If you have a pung on the table and draw the fourth, you can add it.</li>
+    </ul>
+
+    <h5>Claiming a discard</h5>
+    <ul>
+        <li>When someone discards a tile you can use, you're asked before the next player draws. You can claim it to <strong>win</strong>, or to make a <strong>pung</strong> or <strong>kong</strong> with tiles in your hand. Only the next player can claim it for a <strong>chow</strong>. Or pass.</li>
+        <li>A win beats a pung or kong, which beats a chow. Claimed sets lie face up in front of you, and then you discard (after a kong, you draw a replacement first).</li>
+        <li>If the wall runs out before anyone wins, the hand is drawn and no one scores.</li>
+    </ul>
+
+    <h5>Scoring</h5>
+    <p>A winning hand scores <strong>faan</strong> (doubles). Among them:</p>
+    <ul>
+        <li>1 faan each: self-drawn (you drew the winning tile); a concealed hand (no sets claimed from discards); all chows; no flowers or seasons; each of your own flowers and seasons; a pung or kong of dragons; of your seat's wind; of the round's wind; winning on a kong's replacement tile; winning on the last tile.</li>
+        <li>3 faan: all pungs; one suit with honours (a half flush). 5: small three dragons (two dragon pungs and a pair of the third). 7: one suit only (a full flush). 8: great three dragons.</li>
+        <li>10: small four winds; all honours. 13, the limit: great four winds; the thirteen orphans; the dealer winning with the first fourteen tiles.</li>
+        <li>A hand with no faan at all (a "chicken hand") can still win here; many tables ask for at least one or three.</li>
+    </ul>
+    <p>
+        Points double with each faan from 1 for none: 2, 4, 8, 16, then 24, 32, 48, 64, 96, 128 at 10 faan,
+        and 256 at the limit. Won on a discard, the player who threw it pays double and the other two pay the
+        points once; self-drawn, all three pay double. The dealer keeps the deal by winning or when a hand is
+        drawn; otherwise it passes to the right.
+    </p>
+
+    <h5>Not in this version</h5>
+    <ul>
+        <li>Robbing a kong (winning on the tile someone adds to a pung).</li>
+        <li>Dealer bonuses, and the many regional extra hands.</li>
+    </ul>
+
+    <h5>Tips</h5>
+    <ul>
+        <li>Throw lone honours and terminals (1s and 9s) early; keep tiles that sit next to each other.</li>
+        <li>Keep pairs of dragons and of your own or the round's wind: a pung of them is worth a faan.</li>
+        <li>Claiming makes your hand faster but loses the concealed faan. When another player has three sets on the table, throw tiles they have already thrown: they would be unlikely to want them back.</li>
+    </ul>
+
+    <h5>The computer</h5>
+    <p>
+        The computer sees only its own hand and what's on the table. Easy claims every pung it can and often
+        throws a tile at random. Medium throws the tile that leaves its hand nearest to ready, counting the
+        unseen tiles that would help, keeps lucky pairs, and claims only when that helps. Hard also heads for a
+        flush when its hand leans that way, claims pungs that widen its wait, and late in a hand prefers safe
+        discards. With four at the table the luck of the draw counts for a lot, so even Hard loses often.
+    </p>
+</section>

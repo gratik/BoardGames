@@ -218,6 +218,11 @@ window.tttSound = (function () {
             voice: 'harpsichord', tune: 'major', root: 65, beat: 0.12,
             land: () => { noise(0.03, { freq: 2600, q: 2, gain: 0.26 }); noise(0.05, { freq: 700, q: 0.8, gain: 0.1, delay: 0.01 }); },
         },
+        Mahjong: {
+            voice: 'koto', tune: 'pentatonic', root: 64, beat: 0.12,
+            // A tile clacked down on the table: two bone-hard knocks.
+            land: () => { noise(0.03, { freq: 3600, q: 5, gain: 0.5 }); noise(0.025, { freq: 2400, q: 5, gain: 0.3, delay: 0.035 }); },
+        },
         Hearts: {
             voice: 'piano', tune: 'major', root: 60, beat: 0.11,
             // A card laid on felt.

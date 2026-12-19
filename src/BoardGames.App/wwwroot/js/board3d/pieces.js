@@ -53,9 +53,10 @@ export class PieceFactory {
         if (!tpl) return null;
         const node = tpl.clone(`piece-${key}`, null, false);
         node.setEnabled(true);
+        const passClicks = !!tpl.metadata?.passClicks; // a piece lying over a spot to click (Mahjong's wall)
         node.getChildMeshes().forEach(m => {
-            m.isPickable = true;
-            m.receiveShadows = true;
+            m.isPickable = !passClicks;
+            if (!m.sourceMesh) m.receiveShadows = true; // instances take it from their source mesh
             m.metadata = { pieceRoot: node };
         });
         return node;
@@ -106,6 +107,7 @@ export class PieceFactory {
             case 'GinRummy':
             case 'Hearts':
             case 'Whist': return this.crazyCard(variant);
+            case 'Mahjong': return variant.startsWith('wall|') ? this.mahjongWall(variant) : this.mahjongTile(variant);
             case 'Cribbage': return variant.startsWith('peg|') ? this.cribPeg(variant) : this.crazyCard(variant);
             case 'Klondike': case 'FreeCell': case 'Spider': case 'Pyramid': case 'Golf': return this.klondikeCards(variant);
             case 'HasamiShogi': return this.shogiPiece('Pawn', owner, owner === 2 ? '1' : '0'); // 歩 for Black, と for White
@@ -1085,6 +1087,181 @@ export class PieceFactory {
         const root = this.root(`c8-card-${variant}`);
         card.parent = root;
         card.rotation.y = parseFloat(yaw) || 0;
+        return root;
+    }
+
+    /** The ivory face and jade back of a mahjong tile, shared by every tile. */
+    mahjongMats() {
+        return {
+            body: this.mats.plastic('#f3ecd8', { gloss: 0.5 }),
+            back: this.mats.plastic('#1f7a52', { gloss: 0.65 }),
+        };
+    }
+
+    /**
+     * A mahjong tile (`tile|pose|yaw`, tile −1 for one you can't see): `flat` face up, `down` face down,
+     * `stand` on its edge facing its holder, `tilt` standing but leaning back so its holder (the viewer) can
+     * read it. The yaw turns it to face its holder.
+     */
+    mahjongTile(variant) {
+        const B = this.B;
+        const [t, pose, yaw] = variant.split('|');
+        const tile = parseInt(t, 10);
+        const W = 0.8, D = 1.08, H = 0.54;
+        const { body, back } = this.mahjongMats();
+        const root = this.root(`mj-${variant}`);
+        const spin = new B.TransformNode('mj-spin', this.scene);
+        spin.parent = root;
+        spin.rotation.y = parseFloat(yaw) || 0;
+        const tileNode = new B.TransformNode('mj-tile', this.scene);
+        tileNode.parent = spin;
+        // Built lying face up about its centre: an ivory face over a jade back.
+        const ivory = B.MeshBuilder.CreateBox('mj-ivory', { width: W, height: H * 0.62, depth: D }, this.scene);
+        ivory.position.y = H * 0.19; ivory.material = body; ivory.parent = tileNode;
+        const jade = B.MeshBuilder.CreateBox('mj-jade', { width: W, height: H * 0.38, depth: D }, this.scene);
+        jade.position.y = -H * 0.31; jade.material = back; jade.parent = tileNode;
+        if (tile >= 0) {
+            const face = B.MeshBuilder.CreateGround('mj-face', { width: W * 0.94, height: D * 0.95 }, this.scene);
+            face.position.y = H / 2 + 0.002;
+            face.material = this.mahjongFace(tile);
+            face.parent = tileNode;
+        }
+        switch (pose) {
+            case 'down': tileNode.rotation.z = Math.PI; tileNode.position.y = H / 2; break;
+            case 'stand': tileNode.rotation.x = -Math.PI / 2; tileNode.position.y = D / 2; break;
+            case 'tilt': tileNode.rotation.x = -Math.PI / 2 + 0.5; tileNode.position.y = D / 2 * Math.cos(0.5) + H / 2 * Math.sin(0.5); break;
+            default: tileNode.position.y = H / 2;
+        }
+        return root;
+    }
+
+    /** A tile's face, drawn once per kind: dots, bamboo, characters, winds, dragons, flowers and seasons. */
+    mahjongFace(tile) {
+        return this.mats.canvas(`mj-face-${tile}`, 248, 336, (ctx, w, h) => {
+            const cjk = '"Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Noto Serif CJK SC", "SimSun", serif';
+            ctx.fillStyle = '#f7f1df'; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = 'rgba(160, 140, 100, 0.5)'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, w - 6, h - 6);
+            const blue = '#1f4f9a', green = '#1d7a3a', red = '#b8242a', black = '#1a1a1a';
+            const glyph = (text, colour, size, y) => {
+                ctx.fillStyle = colour; ctx.font = `700 ${size}px ${cjk}`;
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, w / 2, y);
+            };
+            const index = (text, colour) => {
+                ctx.fillStyle = colour; ctx.font = '700 34px "Segoe UI", system-ui, sans-serif';
+                ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(text, 14, 10);
+            };
+            if (tile < 9) {
+                // Dots: coloured roundels in the traditional patterns.
+                const n = tile + 1;
+                const layouts = {
+                    1: [[0.5, 0.5]], 2: [[0.5, 0.28], [0.5, 0.72]], 3: [[0.27, 0.24], [0.5, 0.5], [0.73, 0.76]],
+                    4: [[0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7]], 5: [[0.28, 0.27], [0.72, 0.27], [0.5, 0.5], [0.28, 0.73], [0.72, 0.73]],
+                    6: [[0.3, 0.24], [0.7, 0.24], [0.3, 0.5], [0.7, 0.5], [0.3, 0.76], [0.7, 0.76]],
+                    7: [[0.25, 0.18], [0.5, 0.27], [0.75, 0.36], [0.3, 0.6], [0.7, 0.6], [0.3, 0.82], [0.7, 0.82]],
+                    8: [[0.3, 0.16], [0.7, 0.16], [0.3, 0.39], [0.7, 0.39], [0.3, 0.62], [0.7, 0.62], [0.3, 0.85], [0.7, 0.85]],
+                    9: [[0.24, 0.2], [0.5, 0.2], [0.76, 0.2], [0.24, 0.5], [0.5, 0.5], [0.76, 0.5], [0.24, 0.8], [0.5, 0.8], [0.76, 0.8]],
+                };
+                const r = n === 1 ? 78 : n <= 4 ? 40 : n <= 6 ? 34 : 28;
+                layouts[n].forEach(([x, y], k) => {
+                    const colour = n === 1 ? red : [blue, green, red][(k + n) % 3];
+                    ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(x * w, y * h, r, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#f7f1df'; ctx.beginPath(); ctx.arc(x * w, y * h, r * 0.62, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(x * w, y * h, r * 0.34, 0, Math.PI * 2); ctx.fill();
+                });
+                index(`${n}`, blue);
+            } else if (tile < 18) {
+                // Bamboo: jointed green sticks (the one is a sparrow on a stem).
+                const n = tile - 8;
+                const stick = (x, y, colour) => {
+                    ctx.fillStyle = colour; ctx.beginPath(); ctx.roundRect(x - 10, y - 32, 20, 64, 8); ctx.fill();
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)'; ctx.fillRect(x - 10, y - 2, 20, 4);
+                };
+                if (n === 1) {
+                    ctx.fillStyle = green; ctx.beginPath(); ctx.ellipse(w / 2, h * 0.52, 52, 70, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = red; ctx.beginPath(); ctx.arc(w / 2, h * 0.3, 30, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#f7f1df'; ctx.beginPath(); ctx.arc(w / 2 + 8, h * 0.28, 7, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#c88a2a'; ctx.beginPath(); ctx.moveTo(w / 2 + 26, h * 0.3); ctx.lineTo(w / 2 + 48, h * 0.32); ctx.lineTo(w / 2 + 26, h * 0.35); ctx.fill();
+                    ctx.fillStyle = blue; ctx.beginPath(); ctx.moveTo(w / 2 - 20, h * 0.7); ctx.lineTo(w / 2, h * 0.9); ctx.lineTo(w / 2 + 20, h * 0.7); ctx.fill();
+                } else {
+                    const rows = n <= 3 ? [n] : n === 4 ? [2, 2] : n === 5 ? [2, 1, 2] : n === 6 ? [3, 3] : n === 7 ? [1, 3, 3] : n === 8 ? [4, 4] : [3, 3, 3];
+                    rows.forEach((count, r) => {
+                        const y = h * (rows.length === 1 ? 0.5 : 0.24 + r * (0.52 / (rows.length - 1)));
+                        for (let k = 0; k < count; k++) {
+                            const x = w * (0.5 + (k - (count - 1) / 2) * (count === 4 ? 0.2 : 0.26));
+                            stick(x, y, (n === 7 && r === 0) || (n === 5 && r === 1) || (n === 9 && k === 1) ? red : green);
+                        }
+                    });
+                }
+                index(`${n}`, green);
+            } else if (tile < 27) {
+                // Characters: the number in black above 萬 (ten thousand) in red.
+                const n = tile - 17;
+                glyph('一二三四五六七八九'[n - 1], black, 104, h * 0.3);
+                glyph('萬', red, 116, h * 0.7);
+                index(`${n}`, red);
+            } else if (tile < 31) {
+                glyph('東南西北'[tile - 27], black, 150, h * 0.52);
+                index('ESWN'[tile - 27], blue);
+            } else if (tile === 31) {
+                glyph('中', red, 170, h * 0.52);
+            } else if (tile === 32) {
+                glyph('發', green, 160, h * 0.52);
+            } else if (tile === 33) {
+                // The white dragon: an empty blue frame.
+                ctx.strokeStyle = blue; ctx.lineWidth = 12; ctx.strokeRect(w * 0.18, h * 0.16, w * 0.64, h * 0.68);
+                ctx.lineWidth = 4; ctx.strokeRect(w * 0.26, h * 0.24, w * 0.48, h * 0.52);
+            } else {
+                // Flowers (梅蘭菊竹) and seasons (春夏秋冬), with their number.
+                const k = tile - 34;
+                glyph((k < 4 ? '梅蘭菊竹' : '春夏秋冬')[k % 4], k < 4 ? red : blue, 130, h * 0.55);
+                index(`${k % 4 + 1}`, k < 4 ? red : blue);
+            }
+        }, { gloss: 0.3 });
+    }
+
+    /**
+     * The wall (`wall|left|dealer place|round wind`): a square ring of face-down stacks two high, as many as
+     * there are tiles left; a red disc on the dealer's side, and the round's wind in the middle.
+     */
+    mahjongWall(variant) {
+        const B = this.B;
+        const [, left, dealerPlace, wind] = variant.split('|').map(Number);
+        const root = this.root(`mj-wall-${variant}`);
+        const { body, back } = this.mahjongMats();
+        const w = 0.34, d = 0.46, h = 0.22, per = 18, halfSide = 3.1;
+        const proto = B.MeshBuilder.CreateBox('mj-wall-tile', { width: w, height: h * 0.6, depth: d }, this.scene);
+        proto.material = body; proto.parent = root; proto.isVisible = false;
+        const protoBack = B.MeshBuilder.CreateBox('mj-wall-back', { width: w, height: h * 0.4, depth: d }, this.scene);
+        protoBack.material = back; protoBack.parent = root; protoBack.isVisible = false;
+        for (let k = 0; k < 72; k++) {
+            for (let layer = 0; layer < 2; layer++) {
+                if (2 * k + layer >= left) continue;
+                const side = Math.floor(k / per), along = (k % per - (per - 1) / 2) * (2 * halfSide / per);
+                const [x, z] = [[along, -halfSide], [halfSide, along], [-along, halfSide], [-halfSide, -along]][side];
+                const yaw = side % 2 === 1 ? Math.PI / 2 : 0;
+                const y0 = layer * h;
+                const a = proto.createInstance('mj-wall'); a.parent = root; a.position.set(x, y0 + h * 0.3, z); a.rotation.y = yaw;
+                const b = protoBack.createInstance('mj-wall-b'); b.parent = root; b.position.set(x, y0 + h * 0.8, z); b.rotation.y = yaw;
+            }
+        }
+        // The round's wind on a lacquer disc in the middle, and a red disc marking the dealer's side.
+        const disc = B.MeshBuilder.CreateCylinder('mj-round', { diameter: 1.3, height: 0.08, tessellation: 48 }, this.scene);
+        disc.position.y = 0.04; disc.parent = root;
+        disc.material = this.mats.canvas(`mj-round-${wind}`, 160, 160, (ctx, cw, ch) => {
+            ctx.fillStyle = '#7a1a16'; ctx.fillRect(0, 0, cw, ch);
+            ctx.strokeStyle = '#d6b260'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(cw / 2, ch / 2, cw / 2 - 10, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#f0d890'; ctx.font = '700 84px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "SimSun", serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('東南西北'[wind] ?? '東', cw / 2, ch / 2 + 4);
+        }, { gloss: 0.4 });
+        const [dx, dz] = [[0, -1], [1, 0], [0, 1], [-1, 0]][dealerPlace] ?? [0, -1];
+        const marker = B.MeshBuilder.CreateCylinder('mj-dealer', { diameter: 0.5, height: 0.1, tessellation: 32 }, this.scene);
+        marker.position.set(dx * 2.3, 0.05, dz * 2.3); marker.parent = root;
+        marker.material = this.mats.canvas('mj-dealer', 96, 96, (ctx, cw, ch) => {
+            ctx.fillStyle = '#c0262d'; ctx.fillRect(0, 0, cw, ch);
+            ctx.fillStyle = '#fff6dc'; ctx.font = '700 56px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "SimSun", serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('莊', cw / 2, ch / 2 + 3);
+        }, { gloss: 0.4 });
+        root.metadata = { passClicks: true }; // clicks go through to the discard spot underneath
         return root;
     }
 

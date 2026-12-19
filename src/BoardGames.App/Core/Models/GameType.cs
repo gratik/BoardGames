@@ -70,5 +70,6 @@ public enum GameType
     GinRummy,
     Cribbage,
     Hearts,
-    Whist
+    Whist,
+    Mahjong
 }

@@ -66,6 +66,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'GinRummy': return buildGinRummy(B, scene, mats, state);
         case 'Cribbage': return buildCribbage(B, scene, mats, state);
         case 'Hearts': return buildHearts(B, scene, mats, state);
+        case 'Mahjong': return buildMahjong(B, scene, mats, state);
         case 'Whist': return buildWhist(B, scene, mats, state);
         case 'Klondike': return buildCardTable(B, scene, mats, KLONDIKE, [[0, '↻'], [1], [3, '♠'], [4, '♥'], [5, '♦'], [6, '♣']]);
         case 'Pyramid': return buildCardTable(B, scene, mats, PYRAMID, []);
@@ -3803,6 +3804,38 @@ export const HEARTS = (() => {
 })();
 
 /**
+ * Mahjong: a square table, the wall a ring of stacks in the middle, each seat's discards in rows in front of
+ * the wall, its claimed sets and flowers in front of its hand, and its hand along its edge. The viewer sits
+ * nearest the camera, the next player in turn (play goes anticlockwise) on the right. Cells follow MahjongRules.
+ */
+export const MAHJONG = (() => {
+    const L = {
+        discardStart: 200, discardSlots: 30, handStart: 320, handSlots: 14, meldStart: 380, meldSlots: 16,
+        flowerStart: 450, flowerSlots: 8, spot: 490, wall: 491, dealerCell: 2, roundCell: 3, concealedStart: 36,
+        half: 11.8,
+    };
+    L.place = (seat, state) => (seat - ((state.viewer ?? 1) - 1) + 4) % 4;
+    /** The way a tile lies for its holder: its top away from them (and a standing tile's face towards them). */
+    L.yaw = place => [0, -Math.PI / 2, Math.PI, Math.PI / 2][place];
+    /** A point `along` to the holder's right and `out` from the middle towards them, on the table. */
+    L.at = (place, along, out) => [[along, -out], [out, along], [-along, out], [-out, -along]][place];
+    L.isHand = i => i >= L.handStart && i < L.handStart + 4 * L.handSlots;
+    L.isDiscard = i => i >= L.discardStart && i < L.discardStart + 4 * L.discardSlots;
+    L.isMeld = i => i >= L.meldStart && i < L.meldStart + 4 * L.meldSlots;
+    L.isFlower = i => i >= L.flowerStart && i < L.flowerStart + 4 * L.flowerSlots;
+    L.seatOf = i => L.isHand(i) ? Math.floor((i - L.handStart) / L.handSlots)
+        : L.isDiscard(i) ? Math.floor((i - L.discardStart) / L.discardSlots)
+        : L.isMeld(i) ? Math.floor((i - L.meldStart) / L.meldSlots)
+        : L.isFlower(i) ? Math.floor((i - L.flowerStart) / L.flowerSlots) : -1;
+    // Tiles are 0.8 wide and 1.08 deep; the corners are kept clear of the next seat's sets and flowers.
+    L.handPos = (place, slot) => L.at(place, (slot - 6.5) * 0.86, 10.3);
+    L.discardPos = (place, k) => L.at(place, ((k % 7) - 3) * 0.84, 4.02 + Math.floor(k / 7) * 1.12);
+    L.meldPos = (place, slot) => L.at(place, 7.4 - Math.floor(slot / 4) * (3 * 0.82 + 0.32) - (slot % 4) * 0.82, 8.8);
+    L.flowerPos = (place, j) => L.at(place, -9.8 + j * 0.82, 8.8);
+    return L;
+})();
+
+/**
  * Whist: as Hearts, with the turned-up trump card on the mat where the pass spot is (and no discard pile).
  * Cells follow WhistRules: the trick from 140, tricks won from 150, the trump card at 158.
  */
@@ -3981,6 +4014,64 @@ function buildHearts(B, scene, mats, state) {
         },
         spots,
     });
+}
+
+// ── Mahjong: a square table with a green cloth, in a 1920s Shanghai salon ─
+
+function buildMahjong(B, scene, mats, state) {
+    const L = MAHJONG;
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const S = 2 * L.half, res = 64;
+    const frame = B.MeshBuilder.CreateBox('mj-frame', { width: S + 0.9, height: 0.34, depth: S + 0.9 }, scene);
+    frame.position.y = -0.18;
+    frame.material = mats.wood('mj-frame', '#5a2216', '#2a0e08', 1930, 0.55);
+    frame.receiveShadows = true; frame.isPickable = false; frame.parent = root;
+    // A raised lip round the edge, as on a mahjong table, so tiles don't slide off.
+    for (const [w, d, x, z] of [[S + 0.9, 0.3, 0, S / 2 + 0.3], [S + 0.9, 0.3, 0, -S / 2 - 0.3], [0.3, S + 0.9, S / 2 + 0.3, 0], [0.3, S + 0.9, -S / 2 - 0.3, 0]]) {
+        const lip = B.MeshBuilder.CreateBox('mj-lip', { width: w, height: 0.22, depth: d }, scene);
+        lip.position.set(x, 0.09, z);
+        lip.material = frame.material; lip.isPickable = false; lip.parent = root;
+    }
+    const top = B.MeshBuilder.CreateGround('mj-top', { width: S, height: S }, scene);
+    top.position.y = 0.001;
+    const px = (x, z) => [(x + S / 2) * res, (S / 2 - z) * res];
+    top.material = mats.canvas('mj-top', S * res, S * res, (ctx, w, h) => {
+        // Green wool cloth with a faint weave, darker towards the edges.
+        ctx.fillStyle = '#1f5a40'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 22000; k++) { ctx.fillStyle = k % 2 ? 'rgba(0, 0, 0, 0.07)' : 'rgba(220, 255, 230, 0.035)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 2, 2); }
+        const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.15, w / 2, h / 2, w * 0.7);
+        g.addColorStop(0, 'rgba(255, 245, 210, 0.08)'); g.addColorStop(1, 'rgba(0, 0, 0, 0.45)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        // A gold key-fret border, and a square marked out for the wall.
+        ctx.strokeStyle = 'rgba(214, 178, 96, 0.5)'; ctx.lineWidth = 5;
+        ctx.strokeRect(30, 30, w - 60, h - 60);
+        ctx.strokeRect(44, 44, w - 88, h - 88);
+        const [wx, wy] = px(-3.45, 3.45);
+        ctx.strokeStyle = 'rgba(214, 178, 96, 0.35)'; ctx.lineWidth = 4; ctx.strokeRect(wx, wy, 6.9 * res, 6.9 * res);
+        const [cx, cy] = px(0, 0);
+        ctx.fillStyle = 'rgba(240, 220, 170, 0.75)'; ctx.font = `600 ${Math.round(0.3 * res)}px "Segoe UI", system-ui, sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('DISCARD', cx, cy + 1.3 * res);
+    }, { gloss: 0.08 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    const add = (p, [x, z], w, d, y = 0) => {
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: w, height: 0.02, depth: d }, scene);
+        pick.position.set(x, 0.005, z);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos: new B.Vector3(x, y, z), pick });
+    };
+    add(L.spot, [0, 0], 2.6, 2.6);
+    add(L.wall, [0, 0], 0.1, 0.1);
+    for (let seat = 0; seat < 4; seat++) {
+        const place = L.place(seat, state), side = place % 2 === 1;
+        const box = (w, d) => side ? [d, w] : [w, d];
+        for (let j = 0; j < L.handSlots; j++) add(L.handStart + seat * L.handSlots + j, L.handPos(place, j), ...box(0.84, 1.1));
+        for (let k = 0; k < L.discardSlots; k++) add(L.discardStart + seat * L.discardSlots + k, L.discardPos(place, k), ...box(0.82, 1.1));
+        for (let k = 0; k < L.meldSlots; k++) add(L.meldStart + seat * L.meldSlots + k, L.meldPos(place, k), ...box(0.8, 1.1));
+        for (let j = 0; j < L.flowerSlots; j++) add(L.flowerStart + seat * L.flowerSlots + j, L.flowerPos(place, j), ...box(0.8, 1.1));
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.6 }, markerLift: 0.58 };
 }
 
 // ── Whist: a mahogany card table with green baize, in a Regency gentlemen's club ─
