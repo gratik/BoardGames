@@ -65,9 +65,12 @@ public class TutorialTests
             {
                 Assert.False(session.Allows(-99, -99) && step.Expect is not null);
                 if (step.ShowMoves) Assert.NotEmpty(session.Spotlight(engine));
-                for (int i = 0; i < 300 && !session.IsStepComplete(engine); i++)
+                int played = 0;
+                for (; played < 300 && !session.IsStepComplete(engine); played++)
                     await engine.TriggerAiMove(); // the computer plays the learner's moves here
                 Assert.True(session.IsStepComplete(engine), $"{type} step {session.StepIndex + 1} never finished");
+                // A step to play is one turn, not a whole game played out.
+                if (game.Solo) Assert.Equal(1, played);
                 await session.RunOpponentAsync(engine, engine.TriggerAiMove);
             }
             else if (session.IsLastStep)

@@ -56,6 +56,8 @@ public sealed class TutorialSession(Tutorial tutorial)
         if (engine.Result != GameResult.InProgress) return true;
         if (Step.Expect is not null) return true;
         if (Step.Done is { } done) return done(engine, _movesAtStepStart);
+        // Patience never hands the turn over, so there any move finishes the step.
+        if (GameCatalog.IsSolo(engine.GameType)) return true;
         return engine.CurrentPlayer != Learner;
     }
 
