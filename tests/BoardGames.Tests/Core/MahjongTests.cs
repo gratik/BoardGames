@@ -81,8 +81,10 @@ public class MahjongTests
         Assert.Equal(Stage.Claim, StageOf(board));
         Assert.Equal(PlayerAt(2), ToMove(board)); // O has no use for it, so isn't asked
         Assert.Contains(Act.Pung, Options(board, 2));
-        Assert.Equal("East discarded the red dragon. Claim it, or pass.", _rules.DescribePhase(board, PlayerAt(2)));
+        Assert.Equal("KIRA discarded the red dragon. Claim it, or pass.", _rules.DescribePhase(board, PlayerAt(2), p => p == Player.X ? "KIRA" : "?"));
+        var before = board.Clone();
         Declare(board, 2, Act.Pung, T("Rd"));
+        Assert.Equal("claims the red dragon for a pung", _rules.Describe(before, board, ActFrom + (int)Act.Pung * 100 + T("Rd"), DiscardSpot, PlayerAt(2)));
         Assert.Equal(Stage.Discard, StageOf(board));
         Assert.Equal(PlayerAt(2), ToMove(board)); // player 3 jumps the queue
         Assert.Equal([T("Rd"), T("Rd"), T("Rd")], Melds(board, 2)[0].Tiles);
@@ -119,9 +121,19 @@ public class MahjongTests
         Assert.Contains(Act.Win, Options(board, 1));
         Declare(board, 1, Act.Win);
         Assert.Equal(PlayerAt(2), ToMove(board));
+        var before = board.Clone();
         Declare(board, 2, Act.Pung, T("5c"));
         Assert.Equal(Stage.Deal, StageOf(board));
         Assert.Equal(2, board.GetCount(WinnerCell)); // O
+        // The move list names seats by the winds they had (player 4 dealt, so O was West); the prompt uses names.
+        string move = _rules.Describe(before, board, ActFrom + (int)Act.Pung * 100 + T("5c"), DiscardSpot, PlayerAt(2))!;
+        Assert.Contains("West claims the 5 characters: Mahjong!", move);
+        Assert.Contains("West won with 2 faan", move);
+        string prompt = _rules.DescribePhase(board, ToMove(board), p => p == Player.O ? "AXIOM" : p == Player.X ? "Player" : $"#{p}")!;
+        Assert.Contains("AXIOM won with 2 faan", prompt);
+        Assert.Contains("Player pays 8", prompt);
+        Assert.Contains("Scores: Player -8 · AXIOM 16 · ", prompt);
+        Assert.DoesNotContain("player 3", prompt);
         // Concealed hand 1 + no flowers 1 = 2 faan, 4 points: X pays 8, the others 4 each.
         Assert.Equal(2, board.GetCount(FaanCell));
         Assert.Equal(16, Score(board, 1));

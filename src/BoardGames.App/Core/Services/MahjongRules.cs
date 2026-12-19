@@ -784,6 +784,12 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
 
     // ── Notation and prompts ────────────────────────────────────────
 
+    /// <summary>
+    /// A seat by its wind on <paramref name="board"/>, for the move list: a move's text is kept as written, so it
+    /// can't use the players' names (which the live prompts do), and the wind is what the player was at the time.
+    /// </summary>
+    public static string WindName(Board board, int seat) => WindWords[SeatWind(board, seat)];
+
     public static string SeatName(int seat) => seat switch { 0 => "X", 1 => "O", _ => $"player {seat + 1}" };
 
     public string? Describe(Board before, Board after, int from, int to, Player mover)
@@ -810,17 +816,20 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
                 {
                     int seat = claimed % 10 - 1;
                     var how = (Act)(claimed / 10);
-                    text += how switch
+                    // The mover's own claim reads "claims …"; someone else's names them by wind.
+                    string who = seat == SeatOf(mover) ? "" : $"{WindName(before, seat)} ";
+                    string claim = how switch
                     {
-                        Act.Win => $"; {SeatName(seat)} claims the {Name(discard)}: Mahjong!",
-                        Act.Kong => $"; {SeatName(seat)} claims the {Name(discard)} for a kong",
-                        Act.Pung => $"; {SeatName(seat)} claims the {Name(discard)} for a pung",
-                        _ => $"; {SeatName(seat)} claims the {Name(discard)} for a chow ({ChowWords(Melds(after, seat)[^1].Tiles.Min())})",
+                        Act.Win => $"{who}claims the {Name(discard)}: Mahjong!",
+                        Act.Kong => $"{who}claims the {Name(discard)} for a kong",
+                        Act.Pung => $"{who}claims the {Name(discard)} for a pung",
+                        _ => $"{who}claims the {Name(discard)} for a chow ({ChowWords(Melds(after, seat)[^1].Tiles.Min())})",
                     };
+                    text = who == "" ? claim : $"{text}; {claim}";
                 }
             }
         }
-        if (StageOf(after) == Stage.Deal && StageOf(before) != Stage.Deal) text += (text.EndsWith('!') ? " " : ". ") + HandText(after, SeatName);
+        if (StageOf(after) == Stage.Deal && StageOf(before) != Stage.Deal) text += (text.EndsWith('!') ? " " : ". ") + HandText(after, s => WindName(before, s));
         return text;
     }
 
@@ -844,10 +853,13 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
 
     private static string Capital(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 
-    private static string Scores(Board board) => "Scores: " + string.Join(" · ", Enumerable.Range(0, Seats).Select(s => $"{SeatName(s)} {Score(board, s)}")) + ".";
+    private static string Scores(Board board, Func<int, string> name) => "Scores: " + string.Join(" · ", Enumerable.Range(0, Seats).Select(s => $"{name(s)} {Score(board, s)}")) + ".";
 
-    public string? DescribePhase(Board board, Player toMove)
+    public string? DescribePhase(Board board, Player toMove) => DescribePhase(board, toMove, p => WindName(board, SeatOf(p)));
+
+    public string? DescribePhase(Board board, Player toMove, Func<Player, string> playerName)
     {
+        string name(int s) => playerName(PlayerAt(s));
         if (!IsValidBoard(board) || Over(board) || ToMove(board) != toMove) return null;
         int seat = SeatOf(toMove);
         string where = $"{WindWords[RoundWind(board)]} round; you're {WindWords[SeatWind(board, seat)]}. {WallLeft(board)} tiles in the wall.";
@@ -856,12 +868,11 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
             case Stage.Deal:
                 return board.GetCount(HandNoCell) == 0
                     ? "Shuffle the tiles, build the wall and deal thirteen each."
-                    : $"{HandText(board, SeatName)} {Scores(board)} Deal the next hand.";
+                    : $"{HandText(board, name)} {Scores(board, name)} Deal the next hand.";
             case Stage.Claim:
             {
                 int tile = board.GetCount(LastDiscardCell) - 1, discarder = board.GetCount(DiscarderCell) - 1;
-                // By wind, as at a real table: the move list names players differently ("Player 4" read oddly beside "KIRA").
-                return $"{WindWords[SeatWind(board, discarder)]} discarded the {Name(tile)}. Claim it, or pass.";
+                return $"{Capital(name(discarder))} discarded the {Name(tile)}. Claim it, or pass.";
             }
             default:
                 var acts = Declarations(board, seat).Select(Decode).ToList();

@@ -265,7 +265,7 @@ public sealed partial class HomeViewModel
         _engine.Result != GameResult.InProgress
             ? (_engine.Rules as BoardGames.App.Core.Interfaces.IPhaseDescriber)?.DescribeResult(_engine.Board, NameOf)
         : Mode != GameMode.CvC && !IsAiTurn && !InputLocked
-            ? (_engine.Rules as BoardGames.App.Core.Interfaces.IPhaseDescriber)?.DescribePhase(_engine.Board, _engine.CurrentPlayer)
+            ? (_engine.Rules as BoardGames.App.Core.Interfaces.IPhaseDescriber)?.DescribePhase(_engine.Board, _engine.CurrentPlayer, NameOf)
             : null;
 
     /// <summary>
