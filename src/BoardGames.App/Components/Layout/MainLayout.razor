@@ -18,6 +18,9 @@
                 </svg>
                 <span class="app-title">Board Games</span>
             </a>
+            @if (!ViewModel.ShowLobby)
+            {
+            @* The start screen is the game list, so the game's settings only show once a game is open. *@
             <div class="header-game-controls">
                 <GamePicker Selected="ViewModel.SelectedGame" OnPick="ViewModel.PlayFromLobbyAsync" OnBrowseAll="ViewModel.OpenLobbyAsync" />
                 <div class="header-separator"></div>
@@ -30,9 +33,9 @@
                     }
                     else
                     {
-                        <option value="@GameMode.PvP">PvP</option>
-                        <option value="@GameMode.PvC">PvC</option>
-                        <option value="@GameMode.CvC">CvC</option>
+                        <option value="@GameMode.PvP">Pass and play</option>
+                        <option value="@GameMode.PvC">Vs computer</option>
+                        <option value="@GameMode.CvC">Watch computers</option>
                     }
                     @if (ViewModel.OnlineAvailable && ViewModel.IsOnlinePlayable)
                     {
@@ -77,10 +80,11 @@
                         }
                     </select>
                 }
-                <select class="select-sm" value="@OpponentValue" @onchange="HandleDifficultyChange"
-                        disabled="@(ViewModel.Mode is GameMode.PvP or GameMode.Online)" title="Difficulty or computer personality">
+                @if (ViewModel.Mode is not (GameMode.PvP or GameMode.Online))
+                {
+                <select class="select-sm" value="@OpponentValue" @onchange="HandleDifficultyChange" title="Difficulty or computer personality">
                     <option value="@Difficulty.Easy">Easy</option>
-                    <option value="@Difficulty.Medium">Med</option>
+                    <option value="@Difficulty.Medium">Medium</option>
                     <option value="@Difficulty.Hard">Hard</option>
                     @if (ViewModel.Mode == GameMode.PvC && !ViewModel.IsSolo)
                     {
@@ -93,6 +97,7 @@
                         </optgroup>
                     }
                 </select>
+                }
                 @if (ViewModel.IsBoardSizeSupported || ViewModel.Is3DSupported)
                 {
                     <div class="header-separator"></div>
@@ -123,18 +128,25 @@
                     </label>
                 }
             </div>
+            }
         </div>
         <div class="header-actions">
-            <button class="btn btn-sm btn-primary" @onclick="ViewModel.StartNewGameAsync">New Game</button>
-            <button class="btn btn-sm btn-outline" @onclick="ViewModel.HandleUndoMoveAsync" disabled="@(!ViewModel.Engine.CanUndo || ViewModel.IsOnline || ViewModel.Tutorial is not null || ViewModel.Puzzle is not null || ViewModel.GauntletPlaying)" title="Undo move">Undo</button>
-            <div class="header-separator"></div>
+            @if (!ViewModel.ShowLobby)
+            {
+                <button class="btn btn-sm btn-primary" @onclick="ViewModel.StartNewGameAsync"><Icon Name="plus" Size="16" /><span class="btn-label">New Game</span></button>
+                <button class="btn btn-sm btn-outline" @onclick="ViewModel.HandleUndoMoveAsync" disabled="@(!ViewModel.Engine.CanUndo || ViewModel.IsOnline || ViewModel.Tutorial is not null || ViewModel.Puzzle is not null || ViewModel.GauntletPlaying)" title="Undo move" aria-label="Undo move"><Icon Name="undo" Size="16" /><span class="btn-label">Undo</span></button>
+                <div class="header-separator"></div>
+            }
             <ThemeToggle />
-            <input type="color" class="accent-picker" title="Accent color" value="@_accent" @onchange="OnAccentChanged" />
-            <button class="btn btn-icon" @onclick="ViewModel.ToggleMuteAsync" title="@(ViewModel.Muted ? "Unmute" : "Mute")">
-                @(ViewModel.Muted ? "🔇" : "🔊")
+            <label class="accent-picker" title="Accent color" style="--swatch:@_accent">
+                <Icon Name="palette" />
+                <input type="color" value="@_accent" @onchange="OnAccentChanged" aria-label="Accent color" />
+            </label>
+            <button class="btn btn-icon" @onclick="ViewModel.ToggleMuteAsync" title="@(ViewModel.Muted ? "Unmute" : "Mute")" aria-label="@(ViewModel.Muted ? "Unmute" : "Mute")">
+                <Icon Name="@(ViewModel.Muted ? "volume-off" : "volume")" />
             </button>
-            <button class="btn btn-icon" @onclick="ViewModel.ToggleHelp" title="Help">
-                ❓
+            <button class="btn btn-icon" @onclick="ViewModel.ToggleHelp" title="Help" aria-label="Help">
+                <Icon Name="help" />
             </button>
         </div>
     </header>

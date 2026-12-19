@@ -53,7 +53,7 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         page.PageError += (_, err) => errors.Add($"page error: {err}");
 
         await page.GotoAsync(_baseUrl);
-        await page.WaitForSelectorAsync(".game-picker-button");
+        await LeaveStartScreenAsync(page);
         Assert.True(await page.EvaluateAsync<bool>("() => !!document.createElement('canvas').getContext('webgl2')"),
             "The browser has no WebGL, so the 3D board can't be tested.");
 
@@ -101,6 +101,24 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
 
         Assert.Equal(GameCatalog.All.Count, checkedGames.Count);
         Assert.True(errors.Count == 0, "Problems found:\n" + string.Join("\n", errors));
+    }
+
+    /// <summary>
+    /// A fresh browser opens on the start screen, whose header has no game menu: open the first game's card. As
+    /// with the menu, a click before the page is connected does nothing, so keep clicking until the start screen
+    /// has gone (the prerendered page can show the menu for a moment before the start screen replaces it).
+    /// </summary>
+    private static async Task LeaveStartScreenAsync(IPage page)
+    {
+        var lobby = page.Locator(".lobby");
+        await page.WaitForSelectorAsync(".lobby-card");
+        for (var attempt = 0; attempt < 20 && await lobby.IsVisibleAsync(); attempt++)
+        {
+            await page.Locator(".lobby-card").First.ClickAsync();
+            try { await lobby.WaitForAsync(new() { State = WaitForSelectorState.Detached, Timeout = 1500 }); }
+            catch (TimeoutException) { }
+        }
+        await page.Locator(".game-picker-button").WaitForAsync(new() { Timeout = 5000 });
     }
 
     /// <summary>

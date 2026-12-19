@@ -62,15 +62,18 @@ public class MainLayoutTests : BunitContext
     }
 
     [Fact]
-    public void DifficultySelect_IsDisabled_InPvPMode()
+    public async Task DifficultySelect_IsHidden_InPvPMode_AndShown_AgainstTheComputer()
     {
         SetupServices();
+        var viewModel = Services.GetRequiredService<HomeViewModel>();
         var cut = Render<MainLayout>();
-        
+
         // Default is PvP
         // Found by its title: the selects shown depend on the game and mode (clock, players, rules…).
-        var diffSelect = cut.Find(".header-game-controls select[title^=Difficulty]");
-        Assert.True(diffSelect.HasAttribute("disabled"));
+        Assert.Empty(cut.FindAll(".header-game-controls select[title^=Difficulty]"));
+
+        await cut.InvokeAsync(() => viewModel.HandleModeChangedAsync(GameMode.PvC));
+        Assert.Single(cut.FindAll(".header-game-controls select[title^=Difficulty]"));
     }
 
     [Fact]
@@ -122,7 +125,7 @@ public class MainLayoutTests : BunitContext
 
         // Find help button (last button in header-actions)
         var helpBtn = cut.FindAll(".header-actions .btn-icon").Last();
-        Assert.Equal("❓", helpBtn.TextContent.Trim());
+        Assert.Equal("Help", helpBtn.GetAttribute("aria-label"));
 
         // Initially help dialog is not visible
         Assert.False(viewModel.ShowHelp);
@@ -135,7 +138,7 @@ public class MainLayoutTests : BunitContext
     }
 
     [Fact]
-    public void GameMenu_PickingTheCurrentGame_LeavesTheStartScreen()
+    public void StartScreen_HidesTheGameSettings_UntilAGameIsOpen()
     {
         SetupServices();
         var cut = Render<MainLayout>();
@@ -143,11 +146,14 @@ public class MainLayoutTests : BunitContext
         cut.InvokeAsync(viewModel.OpenLobbyAsync);
         Assert.True(viewModel.ShowLobby);
 
-        var current = GameCatalog.DisplayName(viewModel.SelectedGame);
-        cut.Find(".game-picker-button").Click();
-        cut.FindAll(".game-picker-menu [role=menuitemradio]").First(i => i.TextContent.Contains(current)).Click();
+        // The start screen is the list of games: no picker, mode, clock, New Game or Undo.
+        Assert.Empty(cut.FindAll(".header-game-controls"));
+        Assert.Empty(cut.FindAll(".header-actions .btn-primary"));
+        Assert.NotEmpty(cut.FindAll(".header-actions .btn-icon")); // sound and help stay
 
+        cut.InvokeAsync(() => viewModel.PlayFromLobbyAsync(viewModel.SelectedGame));
         Assert.False(viewModel.ShowLobby);
+        Assert.NotNull(cut.Find(".header-game-controls .game-picker-button"));
     }
 
     [Fact]

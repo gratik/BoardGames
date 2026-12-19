@@ -197,7 +197,10 @@ body {
     color: var(--header-text);
 }
 .app-header .btn-icon:hover,
-.app-header .theme-toggle:hover { background-color: var(--header-control-hover); }
+.app-header .theme-toggle:hover,
+.app-header .accent-picker:hover { background-color: var(--header-control-hover); }
+.app-header .header-actions { gap: 0.5rem; }
+.app-header .header-actions .btn-sm { padding: 0.25rem 0.8rem 0.25rem 0.6rem; }
 
 h1, h2, h3, h4, .stats-title, .history-title {
     font-family: var(--font-display);
@@ -348,34 +351,58 @@ label {
 .theme-toggle {
     background: var(--surface-alt);
     border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 0.25rem 0.5rem;
-    cursor: pointer;
-    font-size: 1rem;
-    transition: background var(--transition);
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-}
-.theme-toggle:hover { background: var(--border); }
-
-.accent-picker {
+    color: var(--text-primary);
+    border-radius: 50%;
     width: 2.2rem;
     height: 2.2rem;
     padding: 0;
+    cursor: pointer;
+    transition: background var(--transition), transform var(--transition);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.theme-toggle:hover { transform: translateY(-1px); }
+.theme-toggle .icon { display: block; }
+.theme-toggle:hover { background: var(--border); }
+
+/* The accent colour: a palette button ringed in the current accent, over a hidden colour input. */
+.accent-picker {
+    position: relative;
+    width: 2.2rem;
+    height: 2.2rem;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border: 1px solid var(--border);
     border-radius: 50%;
-    background: none;
+    background: var(--surface-alt);
+    color: var(--text-primary);
+    box-shadow: inset 0 0 0 2px var(--swatch, var(--accent));
     cursor: pointer;
-    overflow: hidden;
+    transition: background var(--transition), transform var(--transition);
 }
-.accent-picker::-webkit-color-swatch-wrapper { padding: 0; }
-.accent-picker::-webkit-color-swatch { border: none; border-radius: 50%; }
+.accent-picker:hover { transform: translateY(-1px); }
+.accent-picker:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.accent-picker input[type="color"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    border: 0;
+    padding: 0;
+}
 
 /* Show correct icon based on active theme */
 .theme-icon-dark  { display: none; }
 [data-theme="dark"] .theme-icon-light { display: none; }
-[data-theme="dark"] .theme-icon-dark  { display: inline; }
+[data-theme="dark"] .theme-icon-dark  { display: inline-flex; }
+.theme-icon-light { display: inline-flex; }
+
+.icon { flex-shrink: 0; }
 
 /* ─── Blazor error UI ────────────────────────────────────────────── */
 #blazor-error-ui {
