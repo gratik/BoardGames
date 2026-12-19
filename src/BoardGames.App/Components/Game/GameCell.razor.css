@@ -280,3 +280,10 @@
 .hedge-x { background: #c8352e; }
 .hedge-o { background: #2f62c8; }
 .hedge-bush { position: absolute; inset: 0; background: #3f7a32; border-radius: 0.2em; }
+
+/* Fourfold: a piece by its four traits; tall ones are taller, hollow ones have a hole on top. */
+.ff-piece { display: inline-block; width: 1.3em; height: 1.1em; border-radius: 50%; background: #e3c48c; border: 0.12em solid #8a6a3a; box-sizing: border-box; }
+.ff-tall { height: 1.9em; border-radius: 0.65em; }
+.ff-dark { background: #5a3418; border-color: #2a1608; }
+.ff-square { border-radius: 0.12em; }
+.ff-hollow { background-image: radial-gradient(circle, rgba(0, 0, 0, 0.75) 0 0.28em, transparent 0.3em); }

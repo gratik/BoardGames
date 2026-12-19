@@ -127,6 +127,7 @@ export class PieceFactory {
             case 'PegSolitaire': return this.solitaireMarble();
             case 'Nim': return piece === 'Pawn' ? this.match(variant) : null;
             case 'Focus': return this.focusStack(owner, variant);
+            case 'Fourfold': return piece === 'Pawn' ? this.fourfoldPiece(variant) : null;
             case 'Hedgerow': return piece === 'Pawn' ? this.hedgePawn(owner) : this.hedge(variant);
             case 'ShutTheBox': return piece === 'Pawn' ? this.boxTile(variant) : piece === 'Hit' ? this.yachtDie(`${variant}|0`)
                 : piece === 'Queen' ? this.yachtCup(owner, '0', false) : this.yachtScore(owner, 'King', variant);
@@ -785,6 +786,32 @@ export class PieceFactory {
         swirl.position.y = 0.2; swirl.rotation.set(0.7, 0.3, 0.4);
         swirl.material = this.mats.plastic('#f2f6fa', { gloss: 0.9 });
         swirl.scaling.setAll(0.98); swirl.parent = root;
+        return root;
+    }
+
+    // Fourfold -------------------------------------------------------------------
+
+    /**
+     * A Fourfold piece from its traits + 1 (FourfoldRules: 1 tall, 2 dark, 4 square, 8 hollow): a turned
+     * maple or walnut column, round or square, with a hollow cut in the top of the hollow ones.
+     */
+    fourfoldPiece(variant) {
+        const B = this.B;
+        const t = (parseInt(variant, 10) || 1) - 1;
+        const tall = t & 1, dark = t & 2, square = t & 4, hollow = t & 8;
+        const root = this.root(`ff-${t}`);
+        const mat = dark ? this.mats.wood('ff-walnut', '#5a3418', '#2a1608', 31, 0.5) : this.mats.wood('ff-maple', '#e8cf9c', '#c4a46a', 37, 0.5);
+        const H = tall ? 0.95 : 0.5, D = 0.6;
+        const body = square
+            ? B.MeshBuilder.CreateBox('ff-body', { width: D * 0.9, height: H, depth: D * 0.9 }, this.scene)
+            : B.MeshBuilder.CreateCylinder('ff-body', { diameter: D, height: H, tessellation: 40 }, this.scene);
+        body.position.y = H / 2; body.material = mat; body.parent = root;
+        if (hollow) {
+            const pit = square
+                ? B.MeshBuilder.CreateBox('ff-pit', { width: 0.3, height: 0.02, depth: 0.3 }, this.scene)
+                : B.MeshBuilder.CreateCylinder('ff-pit', { diameter: 0.32, height: 0.02, tessellation: 32 }, this.scene);
+            pit.position.y = H + 0.002; pit.material = this.mats.plastic(dark ? '#140a04' : '#4a3018', { gloss: 0.05 }); pit.parent = root;
+        }
         return root;
     }
 

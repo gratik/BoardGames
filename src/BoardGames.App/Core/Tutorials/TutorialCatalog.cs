@@ -397,6 +397,14 @@ public static class TutorialCatalog
             Play("Make another move. Watch the circuits: a black piece at the other end of a loop could be aiming at you."),
             Say("Take all of Black's pieces to win, or have more pieces after 50 moves without a capture. " + Finish),
         ]),
+        new(GameType.Fourfold,
+        [
+            Say("Sixteen pieces, every one different: tall or short, light or dark, round or square, solid or hollow. Nobody owns them. You choose a piece and the computer must place it, then it chooses one for you."),
+            Play("Choose a piece for the computer: click one of the pieces beside the board."),
+            Say("It placed your piece and picked one for you. Four in a row that share any one trait wins, for whoever places the fourth: four tall, four dark, four hollow..."),
+            Play("Place your piece on an empty square, then choose one for the computer. Don't give it a piece that finishes a line!"),
+            Say("Keep going. Before you give a piece, check every line with three pieces in it. " + Finish),
+        ]),
         new(GameType.Hedgerow,
         [
             Say("You play Red, at the bottom. Get your pawn to any square of the top edge before Blue reaches the bottom."),

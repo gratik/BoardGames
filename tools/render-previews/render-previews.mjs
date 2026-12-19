@@ -19,7 +19,7 @@ const outDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..
 const WIDTH = 640, HEIGHT = 360;
 const DEALT = new Set([
     'Dominoes', 'Klondike', 'FreeCell', 'Spider', 'Pyramid', 'Golf', 'CrazyEights', 'GinRummy',
-    'Cribbage', 'Hearts', 'Whist', 'Mahjong', 'MahjongSolitaire', 'Yacht',
+    'Cribbage', 'Hearts', 'Whist', 'Mahjong', 'MahjongSolitaire', 'Yacht', 'Fourfold',
 ]);
 // ONLY=Yacht,Focus renders just those games, leaving the other stills as they are.
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;

@@ -84,6 +84,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Nim': return buildNim(B, scene, mats, state);
         case 'Focus': return buildFocus(B, scene, mats, state);
         case 'Hedgerow': return buildHedgerow(B, scene, mats, state);
+        case 'Fourfold': return buildFourfold(B, scene, mats, state);
         case 'PegSolitaire': return buildPegSolitaire(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
@@ -4889,4 +4890,60 @@ function buildHedgerow(B, scene, mats, state) {
         cells.set(i, { pos: new B.Vector3(x, 0, z), pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.7 }, markerLift: 0.02 };
+}
+
+// ── Fourfold: a round wooden board of 4×4 hollows, the waiting pieces on a tray beside it ─
+
+/** As FourfoldRules: an 8×5 grid; the board in columns 0–3 of rows 0–3, the pieces waiting in columns 4–7, cell 32 the piece in hand. */
+export const FOURFOLD = {
+    boardX: -1.5, step: 1.05, trayX: 3.5, trayStep: 0.86,
+    xz: i => {
+        const r = Math.floor(i / 8), c = i % 8;
+        if (i === 32) return { x: -1.5, z: -3.05 };
+        if (i === 33) return { x: 0.6, z: -3.05 };
+        if (c < 4) return { x: -1.5 + (c - 1.5) * 1.05, z: (1.5 - r) * 1.05 };
+        return { x: 3.5 + (c - 5.5) * 0.86, z: (1.5 - r) * 0.86 };
+    },
+};
+
+function buildFourfold(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const F = FOURFOLD;
+    const wood = mats.wood('ff-board', '#9a6a3a', '#5a3818', 1991, 0.4);
+    const disc = B.MeshBuilder.CreateCylinder('ff-board', { diameter: 6.0, height: 0.3, tessellation: 96 }, scene);
+    disc.position.set(F.boardX, -0.17, 0); disc.material = wood; disc.receiveShadows = true; disc.isPickable = false; disc.parent = root;
+    const res = 100, N = 6 * res;
+    const top = B.MeshBuilder.CreateDisc('ff-top', { radius: 2.98, tessellation: 96 }, scene);
+    top.rotation.x = Math.PI / 2; top.position.set(F.boardX, -0.019, 0);
+    top.material = mats.canvas('ff-top', N, N, (ctx, w) => {
+        drawWoodGrain(ctx, w, '#b07a44', '#6a4422', 1991, 80);
+        ctx.strokeStyle = 'rgba(50, 26, 10, 0.5)'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(w / 2, w / 2, w / 2 - 22, 0, Math.PI * 2); ctx.stroke();
+        for (let k = 0; k < 16; k++) {
+            const { x, z } = F.xz(Math.floor(k / 4) * 8 + k % 4);
+            const cx = w / 2 + (x - F.boardX) * res, cy = w / 2 - z * res;
+            const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 0.44 * res);
+            g.addColorStop(0, '#5a3a1c'); g.addColorStop(0.85, '#7a5028'); g.addColorStop(1, 'rgba(255, 230, 190, 0.4)');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 0.44 * res, 0, Math.PI * 2); ctx.fill();
+        }
+    }, { gloss: 0.35 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+    // The tray for the pieces waiting, and a small dish in front for the piece in hand.
+    const tray = B.MeshBuilder.CreateBox('ff-tray', { width: 3.7, height: 0.16, depth: 3.7 }, scene);
+    tray.position.set(F.trayX, -0.1, 0); tray.material = mats.wood('ff-tray', '#6a4426', '#3a2210', 1993, 0.35);
+    tray.receiveShadows = true; tray.isPickable = false; tray.parent = root;
+    const felt = B.MeshBuilder.CreateGround('ff-felt', { width: 3.5, height: 3.5 }, scene);
+    felt.position.set(F.trayX, -0.015, 0); felt.material = mats.plastic('#24402e', { gloss: 0.04 }); felt.isPickable = false; felt.parent = root;
+    const dish = B.MeshBuilder.CreateCylinder('ff-dish', { diameter: 1.1, height: 0.1, tessellation: 48 }, scene);
+    dish.position.set(-1.5, -0.06, -3.05); dish.material = mats.plastic('#c9a46a', { gloss: 0.3 }); dish.isPickable = false; dish.parent = root;
+    for (let i = 0; i < 34; i++) {
+        const { x, z } = F.xz(i);
+        const size = i >= 32 ? 1.0 : i % 8 < 4 ? 0.95 : 0.8;
+        const pick = B.MeshBuilder.CreateBox(`tile-${i}`, { width: size, height: TILE_H, depth: size }, scene);
+        pick.position.set(x, -TILE_H / 2, z);
+        pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
+        cells.set(i, { pos: new B.Vector3(x, 0, z), pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.82 }, markerLift: 0.02 };
 }

@@ -25,7 +25,15 @@
         {
             <span class="mahjong-tile mahjong-back"></span>
         }
-        @if (CurrentGame == GameType.Hedgerow)
+        @if (CurrentGame == GameType.Fourfold)
+        {
+            if (Count > 0 && Index != FourfoldRules.GiverCell)
+            {
+                int traits = Count - 1;
+                <span class="ff-piece @((traits & FourfoldRules.Tall) != 0 ? "ff-tall" : "") @((traits & FourfoldRules.Dark) != 0 ? "ff-dark" : "") @((traits & FourfoldRules.Square) != 0 ? "ff-square" : "") @((traits & FourfoldRules.Hollow) != 0 ? "ff-hollow" : "")" aria-hidden="true"></span>
+            }
+        }
+        else if (CurrentGame == GameType.Hedgerow)
         {
             if (Value != Player.None && HedgerowRules.IsSquare(Index)) { <span class="hedge-pawn hedge-@Value.ToString().ToLower()" aria-hidden="true"></span> }
             else if (Value != Player.None) { <span class="hedge-bush" aria-hidden="true"></span> }

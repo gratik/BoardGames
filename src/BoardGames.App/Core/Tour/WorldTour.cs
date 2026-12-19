@@ -187,6 +187,8 @@ public static class WorldTour
                 "Invented by Claude Soucie and published in Sid Sackson's book of games in 1969."),
             new(GameType.ConnectFour, "United States", "1970s",
                 "Four in a row with gravity. Computers showed in 1988 that the first player can always win."),
+            new(GameType.Fourfold, "Switzerland", "1991",
+                "Sixteen pieces and four traits, in the family of Blaise Müller's Quarto, a Swiss mathematician's game that won the Mensa Select award in 1993."),
             new(GameType.Hedgerow, "Italy", "1997",
                 "A race with walls, in the family of Philip Slater's Blockade (1975) and Mirko Marchesi's Quoridor, published in 1997 and a Mensa Select winner."),
             new(GameType.Amazons, "Argentina", "1988",

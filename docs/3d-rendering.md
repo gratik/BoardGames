@@ -224,6 +224,10 @@ FreeCell uses Klondike's table (`buildCardTable` with `FREECELL`, eight columns 
 
 Both use the card table and cards again. Golf is the plain table seven columns wide (`GOLF`), the stock and foundation top left. Pyramid passes its own layout (`PYRAMID`): `place` sets each card half-way between the two it rests on, each row a little further down the table and a little higher, so it covers the lower part of the row above; `picks` and `outlines` replace the usual columns, and `width`, `top` and `bottom` the usual size, so `buildCardTable` needs no columns for it. Pyramid's backdrop is a hotel terrace at Giza at dusk (`paintGizaTerrace`), with wind and the Nile music; Golf's is a clubhouse lounge with a window on the green (`paintGolfClubhouse`), with ragtime.
 
+## Fourfold
+
+A round wooden board with sixteen hollows (`buildFourfold`, geometry in `FOURFOLD`), the waiting pieces on a felt tray to its right and the piece in hand on a brass dish in front. Each piece is built from its traits (`fourfoldPiece`): maple or walnut, a cylinder or a square column, short or tall, with a dark pit in the top of the hollow ones. A lounge backdrop. The card still is taken with the computers playing (`DEALT` in render-previews) so it shows pieces on the board.
+
 ## Hedgerow
 
 A lawn on a wooden bed (`buildHedgerow`, geometry in `HEDGEROW`): 81 paving stones drawn on the soil, a grid step of 0.56 so squares are 0.9 across with 0.22 gaps, the goal edges marked red and blue. Gap picks are a little wider than the gaps and sit just above the squares so they win the click. Hedges are leafy boxes with clipped tufts (`hedge`), one per gap cell plus a short piece for the crossing (variant `a`, `d`, `ca`, `cd`), so a planted hedge reads as one length; the pawns are turned red and blue pawns (`hedgePawn`). A meadow backdrop with garden sounds.

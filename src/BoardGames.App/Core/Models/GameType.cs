@@ -78,5 +78,6 @@ public enum GameType
     ShutTheBox,
     Nim,
     Focus,
-    Hedgerow
+    Hedgerow,
+    Fourfold
 }

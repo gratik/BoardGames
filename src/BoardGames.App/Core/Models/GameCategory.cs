@@ -56,6 +56,7 @@ public static class GameCategories
         [GameType.Threeways] = GameCategory.LinesAndConnections,
         [GameType.Pegbridge] = GameCategory.LinesAndConnections,
         [GameType.LinesOfAction] = GameCategory.LinesAndConnections,
+        [GameType.Fourfold] = GameCategory.LinesAndConnections,
 
         [GameType.Go] = GameCategory.Territory,
         [GameType.Othello] = GameCategory.Territory,

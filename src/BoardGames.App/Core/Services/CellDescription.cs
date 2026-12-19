@@ -518,6 +518,14 @@ public static class CellDescription
                 return GooseCell(index, owner, count);
             case GameType.LandlordsGame when size == LandlordsGameRules.Size:
                 return LandlordCell(index, owner, count);
+            case GameType.Fourfold when size == FourfoldRules.Size:
+            {
+                int traits = count - 1;
+                if (index == FourfoldRules.HandCell) return traits < 0 ? "No piece in hand" : $"In hand, to place: {FourfoldRules.Describe(traits)}";
+                if (index == FourfoldRules.GiverCell) return owner == Player.None ? "Nobody is choosing" : "Choosing a piece next";
+                if (FourfoldRules.IsBoardSquare(index)) return traits < 0 ? $"{FourfoldRules.SquareName(index)}, empty" : $"{FourfoldRules.SquareName(index)}, {FourfoldRules.Describe(traits)}";
+                return traits < 0 ? "Played" : $"Waiting: {FourfoldRules.Describe(traits)}";
+            }
             case GameType.Hedgerow when size == HedgerowRules.Size:
                 if (HedgerowRules.IsSquare(index))
                     return owner == Player.None ? HedgerowRules.SquareName(index) : $"{HedgerowRules.SquareName(index)}, {SideWord(GameType.Hedgerow, owner)}'s pawn";
