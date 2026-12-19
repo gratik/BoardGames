@@ -268,17 +268,23 @@ Game rules can't be copyrighted; what is protected is a name (a trademark, for a
 
 Also worth a look: Focus (1963, stacking), Entropy (1977), Blockade (1975, the wall game behind Quoridor) and Black Box (1976, solo deduction).
 
-## 15. Card games (suggested 2026-12-19)
+## 15. Card games (suggested 2026-12-19, in order)
 
-The first card game is in; these would build on its cards, table and solo mode.
+The first card game is in; these build on its cards, table and solo mode, one at a time. Patience first, since it needs nothing new; then games against the computer, which need hidden hands (as Dominoes and L'Attaque have).
 
 | # | Game | Why |
 |---|------|-----|
-| 1 | ✅ **Klondike Solitaire** *(done 2026-12-19: Draw one and Draw three, unlimited passes, numbered deals, foundation cards may come back down. Played alone: Play and Watch, never online, no clock, and its results count only in its own record. The computer wins about 36–45% of Draw one deals at Medium)* | The patience most people simply call solitaire, and the first game for one player. |
-| 2 | **Drag and drop, double-click home, auto-finish** | Klondike moves by click and click today. Dragging a card, double-clicking one to send it to its foundation, and finishing a game that can no longer be lost with one button are what solitaire players expect. |
-| 3 | **Replay a deal by number** | Every deal has a number (in Move History). A box to type one in would let people retry a deal, or share a hard one. |
-| 4 | **FreeCell and Spider** | The other two great patience games, on the same cards and table: FreeCell's open deals, nearly all winnable, and Spider's two packs. |
-| 5 | **Cards for two: Cribbage, Rummy, Crazy Eights** | Card games against the computer would need hidden hands, as L'Attaque and Dominoes already have. Cribbage brings its own pegging board. |
+| 1 | ✅ **Klondike Solitaire** *(done 2026-12-19: Draw one and Draw three, unlimited passes, numbered deals, foundation cards may come back down, double-ended card faces. Played alone: Play and Watch, never online, no clock, and its results count only in its own record. The computer wins about 36–45% of Draw one deals at Medium)* | The patience most people simply call solitaire, and the first game for one player. |
+| 2 | **FreeCell** (Paul Alfille, 1978) | Every card face up from the start, four free cells to park cards in: nearly every deal can be won, so it's pure skill. The classic numbered deals, a computer that can solve a deal, and safe cards going home by themselves. |
+| 3 | **Spider** (1949 or earlier) | Two packs, ten columns, build full suits from king to ace to clear them. One, two or four suits for three levels of difficulty. |
+| 4 | **Pyramid and Golf** | Two quick patience games: pair cards adding to 13 off a pyramid of 28, or clear seven columns one card higher or lower than the last. |
+| 5 | **Crazy Eights** | The simplest game against the computer: match the suit or rank, eights are wild, first to empty their hand wins. 2 to 4 players, and the first card game with hidden hands. |
+| 6 | **Gin Rummy** | The classic two-player rummy: draw, discard, build sets and runs, knock when your deadwood is low. |
+| 7 | **Cribbage** (17th-century England) | The best card game for two, with its own pegging board, which suits the 3D table. |
+| 8 | **Hearts** | The best-known trick-taking game: four players (the computer fills the other seats), pass three cards, don't take hearts or the queen of spades, or take them all. |
+| 9 | **Whist** | The trick-taking game of the 18th and 19th centuries, for two partnerships, ancestor of bridge. |
+| 10 | **Drag and drop, double-click home, auto-finish** | Patience moves by click and click today. Dragging a card, double-clicking one to send it to its foundation, and finishing a game that can no longer be lost with one button are what solitaire players expect. |
+| 11 | **Replay a deal by number** | Every patience deal has a number (in Move History). A box to type one in would let people retry a deal, or share a hard one. |
 
 ## 16. More games (suggested 2026-12-19)
 
@@ -289,11 +295,9 @@ A spread across one-player games, dice, cards and abstract strategy, picked to b
 | 1 | **Peg Solitaire** (17th-century France) | The classic one-player board puzzle: jump pegs to leave one in the centre. English (33 holes) and European (37) boards. It reuses Klondike's solo mode, and the computer can show a solution. |
 | 2 | **Shut the Box** (traditional, pub and sailors' game) | Dice for one or more: roll two dice and flip down tiles that add up to the roll. Quick, and it suits Play and Watch alone or taking turns. |
 | 3 | **Yacht** (1930s, the public-domain ancestor of Yahtzee) | Five dice, three rolls, a score card of categories. The first scoring dice game here, for 1 to 4 players. |
-| 4 | **Pyramid and Golf** (patience) | Two short patience games on Klondike's cards and table: pair cards to 13 off a pyramid, or clear seven columns one higher or lower. Quick wins between longer games. |
-| 5 | **Cribbage** (17th-century England) | The best card game for two, with its own pegging board, which suits the 3D table. Needs hidden hands, as Dominoes has. |
-| 6 | **Nim and the Game of Sprouts** (traditional; 1967) | Two small games with deep mathematics: take from heaps and don't take the last (Nim), and join dots without crossing (Sprouts, by John Conway and Michael Paterson). Good for the puzzles, with history pages that tell the maths. |
-| 7 | **Focus** (Sid Sackson, 1963) | Stacking: move a stack as far as it is tall, and a stack over five loses pieces from the bottom. Already on the "also worth a look" list. |
-| 8 | **A wall game in the family of Blockade and Quoridor** (1975, 1997) | Race your pawn across a 9×9 board while placing walls to lengthen your opponent's path. Its own name, since both names are trademarks. |
-| 9 | **A four-attribute game in the family of Quarto** (1991) | Sixteen pieces (tall or short, light or dark, round or square, solid or hollow); your opponent picks the piece you must place. Its own name, as Quarto is a trademark. |
-| 10 | **Mahjong** (China, 19th century) | The great tile game for four, with the computer filling the other three seats. A big job (hidden hands, claims, scoring), so it comes last; a tile-matching solitaire on the same tiles could come first. |
-| 11 | **Morabaraba and Gonu** (Southern Africa; Korea) | Morabaraba is Nine Men's Morris with twelve pieces each and diagonal lines, played competitively in South Africa; Gonu is Korea's family of small line games. Both reuse the Morris engine and fill thin parts of the world tour. |
+| 4 | **Nim and the Game of Sprouts** (traditional; 1967) | Two small games with deep mathematics: take from heaps and don't take the last (Nim), and join dots without crossing (Sprouts, by John Conway and Michael Paterson). Good for the puzzles, with history pages that tell the maths. |
+| 5 | **Focus** (Sid Sackson, 1963) | Stacking: move a stack as far as it is tall, and a stack over five loses pieces from the bottom. Already on the "also worth a look" list. |
+| 6 | **A wall game in the family of Blockade and Quoridor** (1975, 1997) | Race your pawn across a 9×9 board while placing walls to lengthen your opponent's path. Its own name, since both names are trademarks. |
+| 7 | **A four-attribute game in the family of Quarto** (1991) | Sixteen pieces (tall or short, light or dark, round or square, solid or hollow); your opponent picks the piece you must place. Its own name, as Quarto is a trademark. |
+| 8 | **Mahjong** (China, 19th century) | The great tile game for four, with the computer filling the other three seats. A big job (hidden hands, claims, scoring), so it comes last; a tile-matching solitaire on the same tiles could come first. |
+| 9 | **Morabaraba and Gonu** (Southern Africa; Korea) | Morabaraba is Nine Men's Morris with twelve pieces each and diagonal lines, played competitively in South Africa; Gonu is Korea's family of small line games. Both reuse the Morris engine and fill thin parts of the world tour. |
