@@ -206,7 +206,7 @@ window.bgMusic = (function () {
         Othello: 'lounge', Go: 'zen', Gomoku: 'zen', Breakthrough: 'march', Battleship: 'shanty', Overboard: 'shanty', CodeBreaker: 'spy',
         Mancala: 'savanna', ToguzKorgool: 'himalaya', NineMensMorris: 'medieval', Hex: 'bells', Y: 'lounge', Threeways: 'bells', Pegbridge: 'cooljazz', Klondike: 'lounge', FreeCell: 'cooljazz', Spider: 'lounge', Pyramid: 'nile', Golf: 'ragtime', CrazyEights: 'skiffle', GinRummy: 'cooljazz', Cribbage: 'parlour', Hearts: 'ragtime', Whist: 'parlour', Mahjong: 'teahouse', MahjongSolitaire: 'teahouse', DotsAndBoxes: 'whistler', Hnefatafl: 'nordic', FoxAndGeese: 'hunt', BaghChal: 'himalaya', AaduPuli: 'veena', HareAndHounds: 'chasse', Alquerque: 'andalus', Konane: 'slackkey', Fanorona: 'salegy', LinesOfAction: 'cooljazz', Surakarta: 'gamelan', MakYek: 'gamelan', Amazons: 'chamame', MuTorere: 'waiata', HasamiShogi: 'matsuri', Yote: 'sabar', Dominoes: 'son', Shogi: 'miyako', Bao: 'taarab', Patolli: 'tenochtitlan', Kolowis: 'whistler',
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga',
-        RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Puluc: 'marimbaplaza', Goose: 'polder', Yacht: 'shanty', ShutTheBox: 'skiffle', LandlordsGame: 'ragtime',
+        RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Puluc: 'marimbaplaza', Goose: 'polder', Yacht: 'shanty', ShutTheBox: 'skiffle', Nim: 'lounge', LandlordsGame: 'ragtime',
     };
 
     // ── Audio plumbing ──────────────────────────────────────────────────────────────────────

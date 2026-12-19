@@ -47,6 +47,7 @@ export function variantFor(state, i, piece) {
         case 'Shogi': return (i >= 112 && i <= 118) || (i >= 2 && i <= 8) ? `h${state.counts[i] ?? 0}` : `${state.counts[i] ?? 0}`; // held, or 1 = promoted
         case 'Klondike': return i === 0 ? `s|${(state.counts[i] ?? 100) - 100}` : i === 1 ? `w|${state.counts[i] ?? 0}` : `${state.counts[i] ?? 0}`; // the stock's size, the waste's fan, or a card
         case 'FreeCell': return i === 0 && (state.counts[i] ?? 0) >= 100 ? `s|${state.counts[i] - 100}` : `${state.counts[i] ?? 0}`; // the undealt pack, or a card
+        case 'Nim': return `${i % 8}`; // which match in its heap, for a slight turn
         case 'ShutTheBox': {
             const n = state.counts[i] ?? 0;
             return i < state.size - 1 ? `${i + 1}|${n}` : i === state.size + 2 ? `${n}` : `${n}`; // a tile and its state, a die, the turn, or a score

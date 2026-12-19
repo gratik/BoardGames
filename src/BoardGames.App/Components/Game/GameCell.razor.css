@@ -258,3 +258,12 @@
 .box-open { font-weight: 800; font-size: 1.1em; }
 .box-picked { font-weight: 800; font-size: 1.1em; color: #8a5a00; text-shadow: 0 0 0.2em #f2c14e; }
 .box-shut { opacity: 0.35; text-decoration: line-through; }
+
+/* Nim: a match, a pale stick with a red head. */
+.nim-match {
+    display: inline-block;
+    width: 0.32em;
+    height: 1.9em;
+    border-radius: 0.12em;
+    background: linear-gradient(to bottom, #c0262d 0 22%, #e8cfa0 22%);
+}

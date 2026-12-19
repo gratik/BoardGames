@@ -25,7 +25,11 @@
         {
             <span class="mahjong-tile mahjong-back"></span>
         }
-        @if (CurrentGame == GameType.ShutTheBox && BoardSize is 10 or 13)
+        @if (CurrentGame == GameType.Nim)
+        {
+            if (Value != Player.None && Index != NimRules.LastCell) { <span class="nim-match" aria-hidden="true"></span> }
+        }
+        else if (CurrentGame == GameType.ShutTheBox && BoardSize is 10 or 13)
         {
             var (boxText, boxClass) = ShutFace;
             <span class="yacht-cell @boxClass">@boxText</span>

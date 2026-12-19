@@ -81,6 +81,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'LandlordsGame': return buildLandlord(B, scene, mats, state);
         case 'Yacht': return buildYacht(B, scene, mats, state);
         case 'ShutTheBox': return buildShutTheBox(B, scene, mats, state);
+        case 'Nim': return buildNim(B, scene, mats, state);
         case 'PegSolitaire': return buildPegSolitaire(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
@@ -4744,4 +4745,37 @@ function buildShutTheBox(B, scene, mats, state) {
     place(size + 2, W / 2 + 1.3, -0.6, 1.6, 1.6, -0.3);
     for (let p = 0; p < 4; p++) place(2 * size + p, slateX + 0.25, 1.7 - 0.95 * (p + 1) + 0.35, 1.6, 0.8, -0.21);
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.78 }, markerLift: 0.012 };
+}
+
+// ── Nim: heaps of matches laid in rows on a green baize card table ─
+
+/** As NimRules: an 8×8 grid, heap h in row h, its matches in columns 0 onwards. */
+export const NIM = { gap: 0.62, row: 1.35, xz: i => ({ x: (i % 8 - 3) * 0.62, z: 2.05 - Math.floor(i / 8) * 1.35 }) };
+
+function buildNim(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 5.4, D = 5.9;
+    const top = B.MeshBuilder.CreateBox('nim-table', { width: W + 0.6, height: 0.3, depth: D + 0.6 }, scene);
+    top.position.y = -0.16;
+    top.material = mats.wood('nim-table', '#5a3a22', '#2a180c', 1901, 0.45);
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+    const baize = B.MeshBuilder.CreateGround('nim-baize', { width: W, height: D }, scene);
+    baize.position.y = 0.002;
+    baize.material = mats.canvas('nim-baize', 640, 660, (ctx, w, h) => {
+        ctx.fillStyle = '#1f4f3a'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 9000; k++) { ctx.fillStyle = k % 2 ? 'rgba(0, 0, 0, 0.08)' : 'rgba(220, 255, 230, 0.04)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 2, 2); }
+        ctx.strokeStyle = 'rgba(214, 178, 96, 0.55)'; ctx.lineWidth = 4; ctx.strokeRect(16, 16, w - 32, h - 32);
+    }, { gloss: 0.04 });
+    baize.receiveShadows = true; baize.isPickable = false; baize.parent = root;
+    for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 7; c++) {
+            const i = r * 8 + c, { x, z } = NIM.xz(i);
+            const pick = B.MeshBuilder.CreateBox(`tile-${i}`, { width: NIM.gap, height: TILE_H, depth: 1.2 }, scene);
+            pick.position.set(x, -TILE_H / 2, z);
+            pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
+            cells.set(i, { pos: new B.Vector3(x, 0, z), pick });
+        }
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.7 }, markerLift: 0.01 };
 }

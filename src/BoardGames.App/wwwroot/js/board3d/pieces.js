@@ -125,6 +125,7 @@ export class PieceFactory {
             case 'LandlordsGame': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.landlordSpace(owner, variant)
                 : variant.startsWith('purse|') ? this.landlordPurse(owner, variant) : variant.startsWith('treasury|') ? this.landlordTreasury(variant) : null;
             case 'PegSolitaire': return this.solitaireMarble();
+            case 'Nim': return piece === 'Pawn' ? this.match(variant) : null;
             case 'ShutTheBox': return piece === 'Pawn' ? this.boxTile(variant) : piece === 'Hit' ? this.yachtDie(`${variant}|0`)
                 : piece === 'Queen' ? this.yachtCup(owner, '0', false) : this.yachtScore(owner, 'King', variant);
             case 'Yacht': return piece === 'Hit' ? this.yachtDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, variant) : this.yachtScore(owner, piece, variant);
@@ -782,6 +783,23 @@ export class PieceFactory {
         swirl.position.y = 0.2; swirl.rotation.set(0.7, 0.3, 0.4);
         swirl.material = this.mats.plastic('#f2f6fa', { gloss: 0.9 });
         swirl.scaling.setAll(0.98); swirl.parent = root;
+        return root;
+    }
+
+    // Nim ------------------------------------------------------------------------
+
+    /** A matchstick lying on the baize, head away from the player, each turned a little differently. */
+    match(variant) {
+        const B = this.B;
+        const k = parseInt(variant, 10) || 0;
+        const root = this.root('nim-match');
+        const stick = B.MeshBuilder.CreateBox('nim-stick', { width: 0.09, height: 0.09, depth: 1.0 }, this.scene);
+        stick.position.set(0, 0.045, -0.05);
+        stick.material = this.mats.wood('nim-stick', '#e6cf9c', '#c8a870', 3, 0.15); stick.parent = root;
+        const head = B.MeshBuilder.CreateSphere('nim-head', { diameterX: 0.15, diameterY: 0.14, diameterZ: 0.2, segments: 12 }, this.scene);
+        head.position.set(0, 0.06, 0.47);
+        head.material = this.mats.plastic('#b3242a', { gloss: 0.3 }); head.parent = root;
+        root.rotation.y = [0.04, -0.05, 0.02, -0.03, 0.06, -0.02, 0.03][k % 7];
         return root;
     }
 

@@ -59,6 +59,7 @@ public static class GameCategories
         [GameType.Othello] = GameCategory.Territory,
         [GameType.Amazons] = GameCategory.Territory,
         [GameType.DotsAndBoxes] = GameCategory.Territory,
+        [GameType.Nim] = GameCategory.Territory,
         [GameType.MuTorere] = GameCategory.Territory,
         [GameType.Outbreak] = GameCategory.Territory,
 

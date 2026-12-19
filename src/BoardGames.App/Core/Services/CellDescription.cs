@@ -514,6 +514,9 @@ public static class CellDescription
                 return GooseCell(index, owner, count);
             case GameType.LandlordsGame when size == LandlordsGameRules.Size:
                 return LandlordCell(index, owner, count);
+            case GameType.Nim when size == NimRules.Size:
+                if (index == NimRules.LastCell) return owner == Player.None ? "Nobody has taken yet" : $"{(owner == Player.X ? "X" : "O")} took last";
+                return owner == Player.None ? "Empty" : $"Heap {index / NimRules.Size + 1}, match {index % NimRules.Size + 1}";
             case GameType.ShutTheBox when size is 10 or 13:
             {
                 int tiles = size - 1;

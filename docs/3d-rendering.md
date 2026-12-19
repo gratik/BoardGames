@@ -224,6 +224,10 @@ FreeCell uses Klondike's table (`buildCardTable` with `FREECELL`, eight columns 
 
 Both use the card table and cards again. Golf is the plain table seven columns wide (`GOLF`), the stock and foundation top left. Pyramid passes its own layout (`PYRAMID`): `place` sets each card half-way between the two it rests on, each row a little further down the table and a little higher, so it covers the lower part of the row above; `picks` and `outlines` replace the usual columns, and `width`, `top` and `bottom` the usual size, so `buildCardTable` needs no columns for it. Pyramid's backdrop is a hotel terrace at Giza at dusk (`paintGizaTerrace`), with wind and the Nile music; Golf's is a clubhouse lounge with a window on the green (`paintGolfClubhouse`), with ragtime.
 
+## Nim
+
+Matches lie in rows on green baize in a card-table frame (`buildNim`, geometry in `NIM`), each a pale stick with a red head (`match`), turned a hair differently by its place in the heap. A Regency club backdrop with lounge music.
+
 ## Peg Solitaire
 
 A round wooden marble-solitaire board (`buildPegSolitaire`, geometry in `PEG_SOLITAIRE`): the holes are drawn on its top for the English or European board, so the state carries `variant` and the layout key includes it (the board is rebuilt when the rules change). The pegs are blue glass marbles (`solitaireMarble`) that slide when they jump (it is in `MOVEMENT_GAMES`); the marbles taken off lie in the groove round the edge, drawn as markers like Nine Men's Morris's men in hand. A gilded parlour backdrop, with baroque music.

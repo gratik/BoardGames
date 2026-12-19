@@ -317,6 +317,14 @@ public static class TutorialCatalog
             Play("Keep rolling and deciding."),
             Say("Each pass of Mother Earth pays $100 wages. After five rounds the richest wins, counting cash, lots and luxury tickets, less any notes owed to the bank. " + Finish),
         ]),
+        new(GameType.Nim,
+        [
+            Say("Four heaps of matches: 1, 3, 5 and 7. On your turn take as many as you like, at least one, from a single heap. Whoever takes the last match loses."),
+            Play("Click a match: you take it and every match to its right in that row."),
+            Say("The computer took its turn. There's a secret: in binary, add up the heaps' 1s, 2s and 4s without carrying. Leave every column even and you can't lose."),
+            Play("Your move again."),
+            Say("Near the end, leave your opponent an odd number of single matches. " + Finish),
+        ]),
         new(GameType.ShutTheBox,
         [
             Say("You and the computer take turns at the same box of tiles, 1 to 9. Shut as many as you can: the tiles left open are your score, and low wins."),

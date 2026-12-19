@@ -31,6 +31,7 @@ public static class BoardShape
         GameType.Klondike when size == KlondikeRules.Size => KlondikeRules.Columns, // the 7 columns of cards; the rest keep the piles and state
         GameType.Pyramid when size == PyramidRules.Size => PyramidRules.Columns, // the pyramid's 13 half-card columns
         GameType.Golf when size == GolfRules.Size => GolfRules.Columns,
+        GameType.Nim when size == NimRules.Size => NimRules.Size - 1, // up to 7 matches a heap; the last cell remembers who took last
         GameType.ShutTheBox when size is 10 or 13 => size - 1, // the tiles; row 1 the dice and turn, row 2 the scores
         GameType.Yacht when size is YachtRules.ClassicSize or YachtRules.ModernSize => YachtRules.Columns, // the names, then a column a player; row 0 the dice and cup
         GameType.MahjongSolitaire when size == MahjongSolitaireRules.Size => MahjongSolitaireRules.Columns, // the bottom layer, then the upper layers' squares; the rest keeps the deal
@@ -46,6 +47,7 @@ public static class BoardShape
         GameType.Pyramid when size == PyramidRules.Size => PyramidRules.Rows,
         GameType.Golf when size == GolfRules.Size => GolfRules.Rows,
         GameType.ShutTheBox when size is 10 or 13 => ShutTheBoxRules.Rows,
+        GameType.Nim when size == NimRules.Size => 4, // a row a heap
         GameType.MahjongSolitaire when size == MahjongSolitaireRules.Size => MahjongSolitaireRules.Rows,
         _ => size,
     };
