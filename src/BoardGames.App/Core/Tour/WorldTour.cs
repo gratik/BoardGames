@@ -149,6 +149,8 @@ public static class WorldTour
                 "Not Chinese at all: it was published in Germany as Stern-Halma, and got its name when it was sold in America in the 1920s."),
             new(GameType.Hex, "Denmark and the United States", "1942",
                 "Invented by Piet Hein, and again by John Nash in 1948. It can never end in a draw."),
+            new(GameType.Hearts, "United States", "1880s",
+                "Grown from the 18th-century game Reversis, where you try not to win tricks. The queen of spades joined as Black Lady, and shooting the moon came later. Windows put it on millions of computers from 1992."),
             new(GameType.Cribbage, "England", "1600s",
                 "Said by John Aubrey to be the invention of the poet Sir John Suckling, from the older game of noddy. Its pegboard has kept score for 400 years, from Dickens's novels to American submarines."),
             new(GameType.GinRummy, "United States", "1909",

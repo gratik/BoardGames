@@ -224,6 +224,10 @@ FreeCell uses Klondike's table (`buildCardTable` with `FREECELL`, eight columns 
 
 Both use the card table and cards again. Golf is the plain table seven columns wide (`GOLF`), the stock and foundation top left. Pyramid passes its own layout (`PYRAMID`): `place` sets each card half-way between the two it rests on, each row a little further down the table and a little higher, so it covers the lower part of the row above; `picks` and `outlines` replace the usual columns, and `width`, `top` and `bottom` the usual size, so `buildCardTable` needs no columns for it. Pyramid's backdrop is a hotel terrace at Giza at dusk (`paintGizaTerrace`), with wind and the Nile music; Golf's is a clubhouse lounge with a window on the green (`paintGolfClubhouse`), with ragtime.
 
+## Hearts
+
+Hearts uses `handsTable` (`HEARTS`) with four hands round a walnut table with burgundy felt. Each player's card in the trick lies on the mat in front of them, turned to face them (`trickPos`), the tricks each has won stack in their left-hand corner (`wonPos`), and the pass spot sits on the left of the mat. The backdrop is a Gilded Age parlour (`paintGildedParlour`) with ragtime.
+
 ## Cribbage
 
 Cribbage uses `handsTable` too (`CRIB`): an oak pub table with the stock, starter, crib and a spot to play on, each player's played cards laid in a row between their hand and the mat, and the crib shown beside it after the play. Down the right is a pegboard (`buildCribbage`): a wooden block with a flat top drawn with two tracks of three lanes of 40 holes and the game hole. Each player's two pegs are pieces at the board's centre whose mesh is set at the hole for their score (`CRIB.hole`, `cribPeg`), so a peg moves when its count changes. The backdrop is an English country pub (`paintCountryPub`), with the fireside ambience and the parlour waltz.

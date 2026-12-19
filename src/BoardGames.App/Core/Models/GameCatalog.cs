@@ -44,6 +44,12 @@ public sealed record GameDescriptor(
     /// <summary>The player counts on offer (just 2 for most games).</summary>
     public IReadOnlyList<int> SupportedPlayerCounts => PlayerCounts ?? [2];
 
+    /// <summary>How many play when nothing else is chosen: two if the game allows it, else the fewest it allows (Hearts: four).</summary>
+    public int DefaultPlayers => SupportedPlayerCounts.Contains(2) ? 2 : SupportedPlayerCounts.Min();
+
+    /// <summary>Whether the game can be played in an online room, which seats two: not patience, and not a game for more.</summary>
+    public bool Online => !Solo && SupportedPlayerCounts.Contains(2);
+
     /// <summary>The board size for rules variant <paramref name="variant"/>.</summary>
     public int BoardSizeFor(int variant) =>
         Variants is { } v && variant >= 0 && variant < v.Count ? v[variant].BoardSize : BoardSize;
@@ -212,6 +218,11 @@ public static class GameCatalog
             FirstSide: "Shuffle and deal", SecondSide: "Second seat",
             Icon: "🎴", Tagline: "Follow suit or rank, play an eight to call a new suit, and be first to empty your hand",
             PlayerCounts: CrazyEightsRules.PlayerCounts),
+        new(GameType.Hearts, "Hearts", typeof(HeartsRules), HeartsRules.Size,
+            FirstSide: "First dealer", SecondSide: "Second seat",
+            Icon: "♥️", Tagline: "Four players, thirteen tricks: duck the hearts, dodge the queen of spades, or take them all and shoot the moon",
+            PlayerCounts: HeartsRules.PlayerCounts,
+            Variants: HeartsRules.Variants.Select(v => new GameVariant(v, HeartsRules.Size)).ToList()),
         new(GameType.Cribbage, "Cribbage", typeof(CribbageRules), CribbageRules.Size,
             FirstSide: "First dealer", SecondSide: "Non-dealer",
             Icon: "🪵", Tagline: "Fifteen two, fifteen four: build a hand, peg through the play to 31, and race round the board to 121",
@@ -286,6 +297,8 @@ public static class GameCatalog
     /// <summary>Whether the game is played alone (patience).</summary>
     public static bool IsSolo(GameType game) => ByType.TryGetValue(game, out var d) && d.Solo;
 
+    public static bool IsOnlinePlayable(GameType game) => ByType.TryGetValue(game, out var d) && d.Online;
+
     /// <summary>
     /// The status bar's turn icon for <paramref name="side"/>: the game's own piece. <c>Tinted</c> icons
     /// are plain shapes drawn in the player's colour; the others carry their own colours.
@@ -313,7 +326,7 @@ public static class GameCatalog
             GameType.Y => (first ? "⚫" : "⚪", false), // the default traditional stones, as Go
             GameType.Threeways => (first ? "🟠" : "🟢", false),
             GameType.Pegbridge => (first ? "🔴" : "⚫", false),
-            GameType.Klondike or GameType.FreeCell or GameType.Spider or GameType.Pyramid or GameType.Golf or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage => ("🃏", false),
+            GameType.Klondike or GameType.FreeCell or GameType.Spider or GameType.Pyramid or GameType.Golf or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts => ("🃏", false),
             GameType.Hnefatafl => (first ? "⚔️" : "🛡", false),
             GameType.Xiangqi or GameType.Janggi => (PalaceChess.Glyph(game, PieceType.King, side), true),
             GameType.Hex => ("⬢", true),

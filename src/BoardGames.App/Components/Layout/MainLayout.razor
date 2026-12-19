@@ -34,7 +34,7 @@
                         <option value="@GameMode.PvC">PvC</option>
                         <option value="@GameMode.CvC">CvC</option>
                     }
-                    @if (ViewModel.OnlineAvailable && !ViewModel.IsSolo)
+                    @if (ViewModel.OnlineAvailable && ViewModel.IsOnlinePlayable)
                     {
                         <option value="@GameMode.Online">Online</option>
                     }

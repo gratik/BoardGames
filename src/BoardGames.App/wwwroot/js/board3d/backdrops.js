@@ -194,6 +194,44 @@ function paintFortiesKitchen(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#d8d0bc'], [1, '#a89c84']]); // linoleum
 }
 
+/** Hearts: a Gilded Age parlour: damask wallpaper, a gilt mirror, gaslight sconces and tall windows with drapes. */
+function paintGildedParlour(ctx) {
+    vgrad(ctx, 0, HORIZON, [[0, '#5a2a30'], [1, '#43202a']]);
+    // Damask: rows of faint lozenges.
+    ctx.fillStyle = 'rgba(230, 190, 140, 0.08)';
+    for (let y = 30; y < HORIZON - 120; y += 70) for (let x = ((y / 70) % 2) * 40; x < PANO_W; x += 80) {
+        ctx.beginPath(); ctx.moveTo(x, y - 22); ctx.lineTo(x + 14, y); ctx.lineTo(x, y + 22); ctx.lineTo(x - 14, y); ctx.fill();
+    }
+    // Dark wainscot and a picture rail.
+    ctx.fillStyle = '#2e1810'; ctx.fillRect(0, HORIZON - 120, PANO_W, 120);
+    ctx.fillStyle = '#8a6a3a'; ctx.fillRect(0, 70, PANO_W, 6); ctx.fillRect(0, HORIZON - 124, PANO_W, 6);
+    // Tall windows with drapes, the evening outside.
+    for (const wx of [260, 1260]) {
+        vgrad(ctx, 110, HORIZON - 140, [[0, '#2a3a5a'], [1, '#6a5a6a']], wx, 180);
+        ctx.strokeStyle = '#e8dcc0'; ctx.lineWidth = 6; ctx.strokeRect(wx, 110, 180, HORIZON - 250);
+        ctx.beginPath(); ctx.moveTo(wx + 90, 110); ctx.lineTo(wx + 90, HORIZON - 140); ctx.moveTo(wx, 260); ctx.lineTo(wx + 180, 260); ctx.stroke();
+        for (const dx of [-70, 180]) { vgrad(ctx, 90, HORIZON - 120, [[0, '#7a1a22'], [1, '#4a0e14']], wx + dx, 70); }
+        ctx.fillStyle = '#c8a050'; ctx.fillRect(wx - 90, 86, 360, 10);
+    }
+    // A gilt mirror over a marble mantel, with gas sconces either side.
+    const mx = 760;
+    ctx.fillStyle = '#c8a050'; ctx.beginPath(); ctx.roundRect(mx, 100, 240, 300, [120, 120, 6, 6]); ctx.fill();
+    vgrad(ctx, 116, 384, [[0, '#9aa8b0'], [1, '#5a6870']], mx + 16, 208);
+    ctx.fillStyle = '#e6e0d4'; ctx.fillRect(mx - 40, HORIZON - 150, 320, 30);
+    for (const sx of [mx - 90, mx + 330]) {
+        ctx.fillStyle = '#c8a050'; ctx.fillRect(sx - 4, 220, 8, 50);
+        const g = ctx.createRadialGradient(sx, 210, 2, sx, 210, 70);
+        g.addColorStop(0, 'rgba(255, 230, 160, 1)'); g.addColorStop(0.3, 'rgba(255, 200, 110, 0.45)'); g.addColorStop(1, 'rgba(255, 180, 80, 0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, 210, 70, 0, Math.PI * 2); ctx.fill();
+    }
+    // A portrait in a gilt frame.
+    ctx.fillStyle = '#c8a050'; ctx.fillRect(1700, 120, 160, 200);
+    vgrad(ctx, 134, 306, [[0, '#3a2a20'], [1, '#1e140e']], 1714, 132);
+    ctx.fillStyle = '#c8a888'; ctx.beginPath(); ctx.ellipse(1780, 200, 26, 34, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1a1210'; ctx.fillRect(1740, 236, 80, 70);
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#4a2a1c'], [1, '#22140c']]); // a Turkey carpet in shadow
+}
+
 /** Cribbage: an English country pub: beams, a brick inglenook with a fire, a dartboard and pewter tankards. */
 function paintCountryPub(ctx) {
     vgrad(ctx, 0, HORIZON, [[0, '#e4d2a8'], [1, '#cdb88a']]);
@@ -2479,6 +2517,7 @@ const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
+    Hearts: { pano: paintGildedParlour, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#5a2a30', sun: '#ffe0b0', hemi: '#f6dcc8', ground: '#3a2018' },
     Cribbage: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     GinRummy: { pano: paintClubCar, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#3a2416', sun: '#ffe2b0', hemi: '#f4d8b0', ground: '#4a1416' },
     CrazyEights: { pano: paintFortiesKitchen, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#e0d4b4', sun: '#fff4dc', hemi: '#fff4e4', ground: '#a89c84' },

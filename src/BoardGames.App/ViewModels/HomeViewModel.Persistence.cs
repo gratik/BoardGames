@@ -85,7 +85,7 @@ public sealed partial class HomeViewModel
             PerspectiveRotationX = state.RotX;
             PerspectiveRotationZ = state.RotZ;
             PerspectiveSpacing = state.Spacing;
-            PlayerCount = game.SupportedPlayerCounts.Contains(state.Players) ? state.Players : 2;
+            PlayerCount = game.SupportedPlayerCounts.Contains(state.Players) ? state.Players : game.DefaultPlayers;
             HumanSide = PlayerTurns.InPlay(PlayerCount).Contains(state.HumanSide) ? state.HumanSide : Player.X;
             _engine.HumanSide = HumanSide;
             Personality = PersonalityCatalog.Find(state.Personality);

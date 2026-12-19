@@ -138,10 +138,10 @@ public sealed record BoardSceneState
             bool shown = visible && piece != PieceType.None;
             // A domino in someone else's hand shows its back: its owner and place, never its pips. So does a
             // hidden L'Attaque piece: where it stands, never its rank.
-            bool back = !visible && engine.GameType is GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.LAttaque && piece != PieceType.None;
+            bool back = !visible && engine.GameType is GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.LAttaque && piece != PieceType.None;
             owners[i] = shown || back ? (int)owner : 0;
             pieces[i] = shown || back ? piece.ToString() : string.Empty;
-            if (!visible || (engine.GameType == GameType.Dominoes && DominoesRules.IsSecret(i)) || (engine.GameType == GameType.CrazyEights && CrazyEightsRules.IsSecret(i)) || (engine.GameType == GameType.GinRummy && GinRummyRules.IsSecret(i)) || (engine.GameType == GameType.Cribbage && CribbageRules.IsSecret(i))) secret.Add(i);
+            if (!visible || (engine.GameType == GameType.Dominoes && DominoesRules.IsSecret(i)) || (engine.GameType == GameType.CrazyEights && CrazyEightsRules.IsSecret(i)) || (engine.GameType == GameType.GinRummy && GinRummyRules.IsSecret(i)) || (engine.GameType == GameType.Cribbage && CribbageRules.IsSecret(i)) || (engine.GameType == GameType.Hearts && HeartsRules.IsSecret(i))) secret.Add(i);
             if (hasPointers) pointers[i] = engine.Rules.GetPointers(i);
         }
 
@@ -318,5 +318,5 @@ public sealed record BoardSceneState
     }
 
     /// <summary>Games whose 3D view reads the cells' counts (seeds, stacks, dice, promotions, pieces in hand).</summary>
-    private static bool SendsCounts(GameType game) => game is GameType.LAttaque or GameType.Klondike or GameType.FreeCell or GameType.Spider or GameType.Pyramid or GameType.Golf or GameType.Pegbridge or GameType.Mancala or GameType.ToguzKorgool or GameType.NineMensMorris or GameType.Backgammon or GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.BaghChal or GameType.AaduPuli or GameType.Shogi or GameType.Bao or GameType.Patolli or GameType.Puluc or GameType.Lasca or GameType.Yote or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.LandlordsGame;
+    private static bool SendsCounts(GameType game) => game is GameType.LAttaque or GameType.Klondike or GameType.FreeCell or GameType.Spider or GameType.Pyramid or GameType.Golf or GameType.Pegbridge or GameType.Mancala or GameType.ToguzKorgool or GameType.NineMensMorris or GameType.Backgammon or GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.BaghChal or GameType.AaduPuli or GameType.Shogi or GameType.Bao or GameType.Patolli or GameType.Puluc or GameType.Lasca or GameType.Yote or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.LandlordsGame;
 }

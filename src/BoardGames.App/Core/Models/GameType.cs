@@ -68,5 +68,6 @@ public enum GameType
     Golf,
     CrazyEights,
     GinRummy,
-    Cribbage
+    Cribbage,
+    Hearts
 }

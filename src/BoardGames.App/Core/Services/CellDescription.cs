@@ -247,7 +247,7 @@ public static class CellDescription
 
     /// <summary>The full label, e.g. "e4, White knight".</summary>
     public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>
-        DominoesState(game, index, size, owner, piece, count, visible) ?? CrazyEightsState(game, index, size, owner, piece, count, visible) ?? GinRummyState(game, index, size, owner, piece, count, visible) ?? CribbageState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
+        DominoesState(game, index, size, owner, piece, count, visible) ?? CrazyEightsState(game, index, size, owner, piece, count, visible) ?? GinRummyState(game, index, size, owner, piece, count, visible) ?? CribbageState(game, index, size, owner, piece, count, visible) ?? HeartsState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
         ?? MarkerState(game, index, size, owner, piece, count) ?? ShogiState(game, index, size, owner, piece, count)
         ?? (game == GameType.Bao && size == BaoRules.Size && index < size * size && BaoRules.PitOf(index) is null && index is not (BaoRules.HandX or BaoRules.HandO) ? "Not a pit" : null)
         ?? $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
@@ -343,6 +343,27 @@ public static class CellDescription
             CribbageRules.PlayCell => "Play a card here",
             _ => "Off the table",
         };
+    }
+
+    /// <summary>Hearts: the hands (face down unless they're yours), the trick, the tricks won and the pass spot.</summary>
+    private static string? HeartsState(GameType game, int index, int size, Player owner, PieceType piece, int count, bool visible)
+    {
+        if (game != GameType.Hearts || size != HeartsRules.Size || index >= size * size) return null;
+        string Seat(int s) => s switch { 0 => "X", 1 => "O", _ => $"player {s + 1}" };
+        if (HeartsRules.IsHandCell(index))
+        {
+            string holder = Seat(HeartsRules.HandSeat(index));
+            if (piece == PieceType.None) return $"{holder}'s hand, empty place";
+            return visible ? $"{holder}'s hand, {Card.Words(count - 1)}" : $"{holder}'s hand, a card face down";
+        }
+        if (HeartsRules.IsTrickCell(index))
+        {
+            string who = Seat(index - HeartsRules.TrickStart);
+            return piece == PieceType.None ? $"Trick, {who}'s place, empty" : $"Trick, {who} played {Card.Words(count - 1)}";
+        }
+        if (index >= HeartsRules.WonStart && index < HeartsRules.WonStart + 4)
+            return $"{Seat(index - HeartsRules.WonStart)}'s tricks won: {count}";
+        return index == HeartsRules.PassCell ? (count == 0 ? "Pass cards here" : $"Cards passed: {count}") : "Off the table";
     }
 
     /// <summary>A Shogi piece's English name: "silver", "promoted silver", "dragon" (promoted rook), "horse" (promoted bishop).</summary>

@@ -42,7 +42,7 @@ public class TutorialTests
         var engine = CreateEngine(game);
         engine.HumanSide = Player.X;
         await engine.StartGame(type, GameMode.PvC, Difficulty.Easy,
-            new BoardConfiguration(game.BoardSize, game.WinLength ?? game.BoardSize, game.Depth));
+            new BoardConfiguration(game.BoardSize, game.WinLength ?? game.BoardSize, game.Depth) { Players = game.DefaultPlayers });
         var session = new TutorialSession(TutorialCatalog.For(type)!);
         await session.RunOpponentAsync(engine, engine.TriggerAiMove);
         session.Begin(engine);

@@ -1,4 +1,4 @@
-import { backgammonCell, mancalaLayout, DOMINOES, LANDLORD, CRAZY, GIN, CRIB } from './boards.js';
+import { backgammonCell, mancalaLayout, DOMINOES, LANDLORD, CRAZY, GIN, CRIB, HEARTS } from './boards.js';
 
 /** Per-cell shape variant a piece needs beyond its type (ship hull ends, seed counts, line direction). */
 export function variantFor(state, i, piece) {
@@ -56,6 +56,14 @@ export function variantFor(state, i, piece) {
             if (i === CRIB.stock || i === CRIB.crib) return `s|${n}`;
             if (i >= CRIB.pegStart && i < CRIB.pegStart + 4) return `peg|${Math.floor((i - CRIB.pegStart) / 2)}|${n - 1}`;
             if (CRIB.isHand(i)) return `${n > 0 ? n : 100}|${CRIB.handYaw(CRIB.seatOf(i), state).toFixed(3)}`;
+            return `${n}|0`;
+        }
+        case 'Hearts': {
+            // The pass pile and tricks won (backs), a card in a hand or the trick, turned to face its player.
+            const L = HEARTS, n = state.counts[i] ?? 0;
+            if (i === L.stock || (i >= L.wonStart && i < L.wonStart + 4)) return `s|${n}`;
+            if (L.isHand(i)) return `${n > 0 ? n : 100}|${L.handYaw(L.seatOf(i), state).toFixed(3)}`;
+            if (i >= L.trickStart && i < L.trickStart + 4) return `${n}|${L.handYaw(i - L.trickStart, state).toFixed(3)}`;
             return `${n}|0`;
         }
         case 'CrazyEights':

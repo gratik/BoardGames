@@ -65,6 +65,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'CrazyEights': return buildCrazyEights(B, scene, mats, state);
         case 'GinRummy': return buildGinRummy(B, scene, mats, state);
         case 'Cribbage': return buildCribbage(B, scene, mats, state);
+        case 'Hearts': return buildHearts(B, scene, mats, state);
         case 'Klondike': return buildCardTable(B, scene, mats, KLONDIKE, [[0, '↻'], [1], [3, '♠'], [4, '♥'], [5, '♦'], [6, '♣']]);
         case 'Pyramid': return buildCardTable(B, scene, mats, PYRAMID, []);
         case 'Golf': return buildCardTable(B, scene, mats, GOLF, [[0, '↻'], [1]]);
@@ -3785,6 +3786,22 @@ export const CRAZY = handsLayout({ stock: 145, discard: 147, handStart: 200, han
 export const GIN = handsLayout({ stock: 145, discard: 147, handStart: 200, handSlots: 11, perRow: 11, extra: { knock: 149 } });
 
 /**
+ * Hearts: four hands of thirteen, the trick in the middle with each card in front of the player who laid it,
+ * the spot to pass cards on, and each player's tricks won in their left-hand corner of the table.
+ * Cells follow HeartsRules.
+ */
+export const HEARTS = (() => {
+    const L = handsLayout({ stock: 158, discard: 159, handStart: 200, handSlots: 13, perRow: 13, extra: { trickStart: 140, wonStart: 150 } });
+    const place = (seat, state) => [0, 1, 2, 3].find(p => L.handYaw(seat, state) === [0, Math.PI / 2, Math.PI, -Math.PI / 2][p]);
+    L.place = place;
+    L.trickPos = (seat, state) => [[0.6, -1.55], [-0.75, -0.4], [0.6, 0.75], [1.95, -0.4]][place(seat, state)];
+    L.wonPos = (seat, state) => [[-7.3, -5.5], [-7.3, 5.5], [7.3, 5.5], [7.3, -5.5]][place(seat, state)];
+    L.stockPos = [-2.35, 0.35]; // the pass spot
+    L.discardPos = [-2.35, 0.35];
+    return L;
+})();
+
+/**
  * Cribbage: the stock, the starter and the crib on the mat, a spot to play on, each player's played cards
  * between their hand and the mat, the crib once shown, and a pegboard down the right of the table.
  */
@@ -3917,6 +3934,38 @@ function buildCrazyEights(B, scene, mats, state) {
             matRing(ctx, cx, cy, 0.4 * res, suit, s === 1 || s === 2 ? '#b8282e' : '#1e1e1e', 0.5 * res);
         }),
         spots: [[L.called, L.spotPos, 0.9, 0.9], ...[0, 1, 2, 3].map(s => [L.suitStart + s, L.suitPos(s), 0.85, 0.85])],
+    });
+}
+
+// ── Hearts: a walnut card table with a burgundy felt top, for a four-handed game ─
+
+function buildHearts(B, scene, mats, state) {
+    const L = HEARTS;
+    const spots = [];
+    for (let seat = 0; seat < 4; seat++) {
+        spots.push([L.trickStart + seat, L.trickPos(seat, state), 1.1, 1.5]);
+        spots.push([L.wonStart + seat, L.wonPos(seat, state), 1.1, 1.5]);
+    }
+    return handsTable(B, scene, mats, state, L, {
+        name: 'hearts', wood: ['#5a3420', '#2a160c'],
+        cloth: (ctx, w, h) => {
+            // Burgundy felt, as on a card table in a Gilded Age parlour.
+            ctx.fillStyle = '#6a1a26'; ctx.fillRect(0, 0, w, h);
+            for (let k = 0; k < 16000; k++) { ctx.fillStyle = k % 2 ? 'rgba(0, 0, 0, 0.07)' : 'rgba(255, 220, 220, 0.04)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 2, 2); }
+            const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.2, w / 2, h / 2, w * 0.62);
+            g.addColorStop(0, 'rgba(255, 230, 200, 0.08)'); g.addColorStop(1, 'rgba(0, 0, 0, 0.4)');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        },
+        mat: (ctx, px, res) => {
+            // The pass spot, and a faint heart where the trick is played.
+            const [cx, cy] = px(...L.stockPos);
+            ctx.fillStyle = '#7a4a2a'; ctx.font = `600 ${Math.round(0.26 * res)}px "Segoe UI", system-ui, sans-serif`;
+            ctx.textAlign = 'center'; ctx.fillText('PASS', cx, cy - 0.95 * res);
+            const [hx, hy] = px(0.6, -0.4);
+            ctx.fillStyle = 'rgba(184, 40, 46, 0.12)'; ctx.font = `${Math.round(2.4 * res)}px "Segoe UI Symbol", serif`;
+            ctx.textBaseline = 'middle'; ctx.fillText('♥', hx, hy);
+        },
+        spots,
     });
 }
 

@@ -365,6 +365,14 @@ public static class TutorialCatalog
             Play("Play a tile: pick one from your hand, then the end of the line to put it on. If none fits, draw from the boneyard until one does."),
             Say("Be the first to empty your hand. If nobody can play and the boneyard is empty, the lowest total of pips in hand wins. " + Finish),
         ]),
+        new(GameType.Hearts,
+        [
+            Say("Hearts for four, you and three computer players. The aim is to take as few points as you can: each heart you win in a trick costs 1, the queen of spades 13."),
+            Play("Shuffle and deal: press the button, or click the pass spot."),
+            Say("First you pass three cards: this hand to the left. Pass your most dangerous cards: the queen of spades, high spades and high hearts."),
+            Play("Pass your three cards: pick one, then the pass spot, three times."),
+            Say("Whoever has the 2♣ leads it. You must follow suit if you can; with none of that suit you can throw anything, a good time to get rid of the queen or a high heart. The highest card of the suit led takes the trick. Lowest score when someone reaches 100 wins. " + Finish),
+        ]),
         new(GameType.Cribbage,
         [
             Say("Cribbage against the computer, first to 121 on the pegboard. You deal first: six cards each, and each of you puts two in the crib, an extra hand that scores for the dealer."),

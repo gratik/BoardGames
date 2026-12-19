@@ -16,7 +16,7 @@ public static class PieceVisibility
     /// in progress isn't shared or saved, and a spectator online sees none of it.
     /// </summary>
     public static bool HidesInformation(GameType game) =>
-        game is GameType.Battleship or GameType.CodeBreaker or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.LAttaque;
+        game is GameType.Battleship or GameType.CodeBreaker or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.LAttaque;
 
     /// <param name="humanSide">The human's side in PvC, or the viewer's seat online (<see cref="Player.None"/>
     /// for a spectator, who sees nothing hidden); ignored in hot-seat PvP and CvC.</param>
@@ -37,6 +37,12 @@ public static class PieceVisibility
         {
             // Cards in a hand: the holder's own, all of them for spectators of a computer game. The piles are public.
             if (!CrazyEightsRules.IsHandCell(index) || mode == GameMode.CvC) return true;
+            return owner == Viewer(mode, currentPlayer, humanSide);
+        }
+
+        if (game == GameType.Hearts)
+        {
+            if (!HeartsRules.IsHandCell(index) || mode == GameMode.CvC) return true;
             return owner == Viewer(mode, currentPlayer, humanSide);
         }
 

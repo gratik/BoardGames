@@ -116,7 +116,7 @@ sealed class PerSideAi(IAiPlayer inner, Difficulty x, Difficulty o) : IAiPlayer
 
 sealed record Tally(Difficulty X, Difficulty O)
 {
-    public int XWins, OWins, Draws, Unfinished, Played;
+    public int XWins, OWins, OthersWins, Draws, Unfinished, Played;
     public long Moves;
     public double SlowestMs;
     public bool OutOfTime;
@@ -126,7 +126,7 @@ sealed record Tally(Difficulty X, Difficulty O)
     public double AverageMoves => Played == 0 ? 0 : (double)Moves / Played;
 
     public override string ToString() =>
-        $"X {XWins} · O {OWins} · draws {Draws}{(Unfinished > 0 ? $" · unfinished {Unfinished}" : "")} of {Played} · {AverageMoves:F0} moves · slowest {SlowestMs / 1000:F1}s";
+        $"X {XWins} · O {OWins}{(OthersWins > 0 ? $" · others {OthersWins}" : "")} · draws {Draws}{(Unfinished > 0 ? $" · unfinished {Unfinished}" : "")} of {Played} · {AverageMoves:F0} moves · slowest {SlowestMs / 1000:F1}s";
 }
 
 static class Matchups
@@ -159,7 +159,7 @@ static class Matchups
         var rules = Rules(game.Type, random);
         var engine = new GameEngine(new PerSideAi(ai, x, o), [Rules(GameType.TicTacToe, random), rules], NullLogger<GameEngine>.Instance);
         int size = game.BoardSizeFor(0);
-        var config = new BoardConfiguration(size, game.WinLength ?? size, game.Depth > 1 ? game.Depth : 1) { Players = 2 };
+        var config = new BoardConfiguration(size, game.WinLength ?? size, game.Depth > 1 ? game.Depth : 1) { Players = game.DefaultPlayers }; // Hearts needs four: the rest are Medium
         await engine.StartGame(game.Type, GameMode.CvC, Difficulty.Medium, config);
 
         while (engine.Result == GameResult.InProgress && engine.MoveHistory.Count < Options.MoveCap)
@@ -186,7 +186,8 @@ static class Matchups
             case GameResult.XWins: tally.XWins++; break;
             case GameResult.OWins: tally.OWins++; break;
             case GameResult.InProgress: tally.Unfinished++; break;
-            default: tally.Draws++; break;
+            case GameResult.Draw: tally.Draws++; break;
+            default: tally.OthersWins++; break; // a third or later seat
         }
     }
 
@@ -229,7 +230,8 @@ sealed class GameReport(GameDescriptor game)
             if (t.Unfinished > 0) Flags.Add($"{t.X} v {t.O}: {t.Unfinished} game(s) not finished after {Options.MoveCap} moves");
             if (t.SlowestMs > Options.SlowMoveSeconds * 1000) Flags.Add($"{t.X} v {t.O}: a move took {t.SlowestMs / 1000:F1}s");
         }
-        if (HardScore is { } score && score < Options.HardMinimumScore && !Expectations.HardNoStronger.ContainsKey(Game.Type))
+        // With more than two at the table a fair share is less than half: Hard should beat its share.
+        if (HardScore is { } score && score < Options.HardMinimumScore * 2 / Game.DefaultPlayers && !Expectations.HardNoStronger.ContainsKey(Game.Type))
             Flags.Add($"Hard scored only {score:P0} against Medium");
     }
 }
@@ -248,7 +250,7 @@ static class Report
         foreach (var r in reports)
         {
             var b = r.Balance;
-            string balance = $"{b.XWins} · {b.OWins} · {b.Draws}{(b.Unfinished > 0 ? $" (+{b.Unfinished} unfinished)" : "")}{(b.OutOfTime ? $" ({b.Played} played: out of time)" : "")}";
+            string balance = $"{b.XWins} · {b.OWins}{(b.OthersWins > 0 ? $" (+{b.OthersWins} others)" : "")} · {b.Draws}{(b.Unfinished > 0 ? $" (+{b.Unfinished} unfinished)" : "")}{(b.OutOfTime ? $" ({b.Played} played: out of time)" : "")}";
             string hard = r.HardScore is { } s ? $"{s:P0}" : Expectations.LuckOnly.Contains(r.Game.Type) ? "luck only" : "–";
             double slowest = new[] { b, r.HardAsX, r.HardAsO }.Max(t => t?.SlowestMs ?? 0);
             string flags = r.Flags.Count > 0 ? "⚑ " + string.Join("; ", r.Flags)

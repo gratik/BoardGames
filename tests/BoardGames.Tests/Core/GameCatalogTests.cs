@@ -50,7 +50,7 @@ public class GameCatalogTests
         foreach (var game in GameCatalog.All)
         {
             var rules = (IGameRules)Activator.CreateInstance(game.RulesType)!;
-            var board = new Board(new BoardConfiguration(game.BoardSize, game.WinLength ?? game.BoardSize, game.Depth));
+            var board = new Board(new BoardConfiguration(game.BoardSize, game.WinLength ?? game.BoardSize, game.Depth) { Players = game.DefaultPlayers });
             rules.InitializeBoard(board);
             Assert.NotEmpty(rules.GetAvailableMoves(board, Player.X).Concat(rules.GetAvailableMoves(board, Player.O)));
         }

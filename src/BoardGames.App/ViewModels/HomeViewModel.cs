@@ -96,6 +96,8 @@ public sealed partial class HomeViewModel : IDisposable
     /// <summary>A game played alone (patience): you play it, or watch the computer play it; never online.</summary>
     public bool IsSolo => GameCatalog.IsSolo(SelectedGame);
 
+    public bool IsOnlinePlayable => GameCatalog.IsOnlinePlayable(SelectedGame);
+
     /// <summary>The player counts the current game offers; the header shows a picker when there is a choice.</summary>
     public IReadOnlyList<int> PlayerCounts => GameCatalog.Get(SelectedGame).SupportedPlayerCounts;
     public bool IsPlayerCountSupported => PlayerCounts.Count > 1 && Mode != GameMode.Online;
@@ -456,9 +458,15 @@ public sealed partial class HomeViewModel : IDisposable
             if (Mode is GameMode.PvP or GameMode.Online) Mode = GameMode.PvC;
             HumanSide = Player.X;
         }
+        if (!game.Solo && !game.Online && Mode == GameMode.Online)
+        {
+            // A game for more than two can't be played in a two-seat room.
+            LeaveRoom();
+            Mode = GameMode.PvC;
+        }
         if (!game.SupportedPlayerCounts.Contains(PlayerCount))
         {
-            PlayerCount = 2;
+            PlayerCount = game.DefaultPlayers;
             if (HumanSide > Player.O) HumanSide = Player.X;
             AssignAiNamesIfNeeded();
         }
