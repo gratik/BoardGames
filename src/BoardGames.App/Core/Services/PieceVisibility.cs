@@ -11,7 +11,15 @@ public static class PieceVisibility
     /// <summary>Index where the Code Breaker secret code starts (hidden from the breaker until game over).</summary>
     public const int CodeBreakerSecretStart = CodeBreakerRules.SecretCodeStart;
 
-    /// <param name="humanSide">The human's side in PvC; ignored in other modes.</param>
+    /// <summary>
+    /// Games where a player holds something the other mustn't see. Their moves give it away, so a game
+    /// in progress isn't shared or saved, and a spectator online sees none of it.
+    /// </summary>
+    public static bool HidesInformation(GameType game) =>
+        game is GameType.Battleship or GameType.CodeBreaker or GameType.Dominoes;
+
+    /// <param name="humanSide">The human's side in PvC, or the viewer's seat online (<see cref="Player.None"/>
+    /// for a spectator, who sees nothing hidden); ignored in hot-seat PvP and CvC.</param>
     public static bool IsVisible(
         GameType game,
         int index,
@@ -29,13 +37,10 @@ public static class PieceVisibility
         {
             // Tiles in a hand: the holder's own, all of them for spectators. Tiles on the line are public.
             if (!DominoesRules.IsHandCell(index) || mode == GameMode.CvC) return true;
-            var seat = mode is GameMode.PvC or GameMode.Online ? (humanSide == Player.None ? Player.X : humanSide) : currentPlayer;
-            return owner == seat;
+            return owner == Viewer(mode, currentPlayer, humanSide);
         }
 
-        // Whose eyes are on the screen: against the computer or online, always the same player
-        // (humanSide = their side or seat); in hot-seat PvP, whoever is to move.
-        var viewer = mode is GameMode.PvC or GameMode.Online ? (humanSide == Player.O ? Player.O : Player.X) : currentPlayer;
+        var viewer = Viewer(mode, currentPlayer, humanSide);
 
         if (game == GameType.CodeBreaker)
         {
@@ -50,4 +55,16 @@ public static class PieceVisibility
         if (mode == GameMode.CvC) return true;
         return owner == viewer;
     }
+
+    /// <summary>
+    /// Whose eyes are on the screen: against the computer, the human's side; online, the viewer's seat, or no
+    /// one for a spectator (a second tab mustn't show a player the other side's secrets); in hot-seat PvP,
+    /// whoever is to move.
+    /// </summary>
+    private static Player Viewer(GameMode mode, Player currentPlayer, Player humanSide) => mode switch
+    {
+        GameMode.Online => humanSide,
+        GameMode.PvC => humanSide == Player.O ? Player.O : Player.X,
+        _ => currentPlayer,
+    };
 }

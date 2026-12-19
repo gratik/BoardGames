@@ -11,7 +11,7 @@ public class HomeViewModelSharingTests
     private static HomeViewModel Create(FakeBrowser browser, IStatsService stats, out IGameEngine engine)
     {
         var ai = new AiPlayer([new RandomStrategy(new Random(1)), new WeightedStrategy(), new MinimaxStrategy()]);
-        IGameRules[] rules = [new TicTacToeRules(), new ChessRules()];
+        IGameRules[] rules = [new TicTacToeRules(), new ChessRules(), new BattleshipRules(new Random(3))];
         engine = new GameEngine(ai, rules, Mock.Of<ILogger<GameEngine>>());
         return new HomeViewModel(engine, ai, stats, browser.Storage, browser,
             Mock.Of<ILogger<HomeViewModel>>(), Mock.Of<ILogger<CvcScheduler>>(), Mock.Of<ILogger<CameraOverlayManager>>());
@@ -115,5 +115,24 @@ public class HomeViewModelSharingTests
         Assert.Empty(engine.MoveHistory);
         Assert.NotEqual("Ann", vm.PlayerXName);
         Assert.False(vm.InputLocked);
+    }
+
+    [Fact]
+    public async Task AGameWithHiddenPieces_CantBeSharedOrSaved_UntilItsOver()
+    {
+        var browser = new FakeBrowser();
+        var vm = Create(browser, Mock.Of<IStatsService>(), out var engine);
+        await vm.InitializeAsync();
+        await vm.HandleGameTypeChangedAsync(GameType.Battleship);
+        var fleet = ((IGameActions)engine.Rules).GetActions(engine.Board, engine.CurrentPlayer)[0];
+        await engine.HumanMove(fleet.From, fleet.To); // your fleet is placed: its squares are in the moves
+        Assert.NotEmpty(engine.MoveHistory);
+        Assert.False(vm.CanShareGame);
+        await vm.SaveGameFileAsync();
+        Assert.DoesNotContain(browser.Calls, c => c.Identifier == "bgShare.download");
+
+        await vm.HandleGameTypeChangedAsync(GameType.Chess);
+        await engine.HumanMove(52, 36);
+        Assert.True(vm.CanShareGame); // nothing hidden in chess
     }
 }

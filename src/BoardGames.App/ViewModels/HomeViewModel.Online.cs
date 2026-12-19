@@ -23,7 +23,7 @@ public sealed partial class HomeViewModel
     public bool OnlineWaiting => IsOnline && Room is { IsFull: false };
 
     /// <summary>The side whose view the board shows (hidden pieces, whose turn is "yours").</summary>
-    public Player ViewerSide => IsOnline ? (Seat == Player.None ? Player.X : Seat) : HumanSide;
+    public Player ViewerSide => IsOnline ? Seat : HumanSide; // a spectator is no one: they see no hidden pieces
 
     /// <summary>True when this browser may not move right now (replaying, or not your online turn).</summary>
     public bool InputLocked => IsReplaying || TutorialBusy || Puzzle is { Status: not PuzzleStatus.Playing } || SharedView is not null

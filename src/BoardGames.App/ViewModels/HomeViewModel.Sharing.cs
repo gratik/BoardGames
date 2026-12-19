@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using BoardGames.App.Core.Models;
+using BoardGames.App.Core.Services;
 using BoardGames.App.Core.Sharing;
 using BoardGames.App.Infrastructure;
 
@@ -21,8 +22,12 @@ public sealed partial class HomeViewModel
     /// <summary>The share link, shown to copy by hand when the browser wouldn't copy or share it.</summary>
     public string? ShareLinkToCopy { get; private set; }
 
-    /// <summary>True when there is a game here worth sharing or saving.</summary>
-    public bool CanShareGame => _engine.MoveHistory.Count > 0 && Tutorial is null && Puzzle is null;
+    /// <summary>True when there is a game here worth sharing or saving.
+    /// Not while a game with hidden pieces is being played: its moves would show the other side's fleet,
+    /// hand or code.</summary>
+    public bool CanShareGame => _engine.MoveHistory.Count > 0 && Tutorial is null && Puzzle is null
+        && !(PieceVisibility.HidesInformation(_engine.GameType) && _engine.Result == GameResult.InProgress
+             && _engine.Mode != GameMode.CvC && SharedView is null);
 
     /// <summary>The standard format for this game (PGN, SGF), if it has one.</summary>
     public string? StandardFormatName => GameExport.StandardFormat(_engine.GameType)?.Extension.ToUpperInvariant();

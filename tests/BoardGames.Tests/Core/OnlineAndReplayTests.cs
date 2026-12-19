@@ -222,6 +222,9 @@ public class OnlineAndReplayTests
             Assert.False(Visible(oShip, Player.X, toMove));
             Assert.True(Visible(oShip, Player.O, toMove));
             Assert.False(Visible(xShip, Player.O, toMove));
+            // A spectator (no seat) sees neither fleet: a player can't peek from a second tab.
+            Assert.False(Visible(xShip, Player.None, toMove));
+            Assert.False(Visible(oShip, Player.None, toMove));
         }
     }
 
