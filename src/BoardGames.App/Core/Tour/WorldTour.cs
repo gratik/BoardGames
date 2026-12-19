@@ -149,6 +149,8 @@ public static class WorldTour
                 "Not Chinese at all: it was published in Germany as Stern-Halma, and got its name when it was sold in America in the 1920s."),
             new(GameType.Hex, "Denmark and the United States", "1942",
                 "Invented by Piet Hein, and again by John Nash in 1948. It can never end in a draw."),
+            new(GameType.Whist, "England", "1700s",
+                "The great card game of Georgian and Victorian England. Edmond Hoyle's 1742 treatise made it a craze, and it grew into bridge at the end of the 19th century."),
             new(GameType.Hearts, "United States", "1880s",
                 "Grown from the 18th-century game Reversis, where you try not to win tricks. The queen of spades joined as Black Lady, and shooting the moon came later. Windows put it on millions of computers from 1992."),
             new(GameType.Cribbage, "England", "1600s",

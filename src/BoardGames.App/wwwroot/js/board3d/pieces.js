@@ -104,7 +104,8 @@ export class PieceFactory {
             case 'Dominoes': return this.domino(variant);
             case 'CrazyEights': return piece === 'Mark' ? this.suitChip(variant) : this.crazyCard(variant);
             case 'GinRummy':
-            case 'Hearts': return this.crazyCard(variant);
+            case 'Hearts':
+            case 'Whist': return this.crazyCard(variant);
             case 'Cribbage': return variant.startsWith('peg|') ? this.cribPeg(variant) : this.crazyCard(variant);
             case 'Klondike': case 'FreeCell': case 'Spider': case 'Pyramid': case 'Golf': return this.klondikeCards(variant);
             case 'HasamiShogi': return this.shogiPiece('Pawn', owner, owner === 2 ? '1' : '0'); // 歩 for Black, と for White

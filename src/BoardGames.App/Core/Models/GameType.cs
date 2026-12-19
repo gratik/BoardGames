@@ -69,5 +69,6 @@ public enum GameType
     CrazyEights,
     GinRummy,
     Cribbage,
-    Hearts
+    Hearts,
+    Whist
 }

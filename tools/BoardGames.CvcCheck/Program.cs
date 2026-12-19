@@ -230,8 +230,9 @@ sealed class GameReport(GameDescriptor game)
             if (t.Unfinished > 0) Flags.Add($"{t.X} v {t.O}: {t.Unfinished} game(s) not finished after {Options.MoveCap} moves");
             if (t.SlowestMs > Options.SlowMoveSeconds * 1000) Flags.Add($"{t.X} v {t.O}: a move took {t.SlowestMs / 1000:F1}s");
         }
-        // With more than two at the table a fair share is less than half: Hard should beat its share.
-        if (HardScore is { } score && score < Options.HardMinimumScore * 2 / Game.DefaultPlayers && !Expectations.HardNoStronger.ContainsKey(Game.Type))
+        // With more than two sides at the table a fair share is less than half: Hard should beat its share.
+        int sides = Game.Type == GameType.Whist ? 2 : Game.DefaultPlayers; // Whist is two partnerships
+        if (HardScore is { } score && score < Options.HardMinimumScore * 2 / sides && !Expectations.HardNoStronger.ContainsKey(Game.Type))
             Flags.Add($"Hard scored only {score:P0} against Medium");
     }
 }

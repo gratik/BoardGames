@@ -365,6 +365,14 @@ public static class TutorialCatalog
             Play("Play a tile: pick one from your hand, then the end of the line to put it on. If none fits, draw from the boneyard until one does."),
             Say("Be the first to empty your hand. If nobody can play and the boneyard is empty, the lowest total of pips in hand wins. " + Finish),
         ]),
+        new(GameType.Whist,
+        [
+            Say("Whist for four in two partnerships: you and player 3, sitting opposite, against O and player 4. You can't see your partner's cards."),
+            Play("Shuffle and deal: press the button. The dealer's last card is turned up, and its suit is trumps for this hand."),
+            Say("The player to the dealer's left leads, and play goes round. Follow suit if you can; if you can't, you may trump or throw any card. The highest trump wins the trick, otherwise the highest card of the suit led."),
+            Play("Play a card when it's your turn: pick it, then your place in the trick."),
+            Say("Your side scores a point for every trick over six it takes. The first side to 5 points wins. " + Finish),
+        ]),
         new(GameType.Hearts,
         [
             Say("Hearts for four, you and three computer players. The aim is to take as few points as you can: each heart you win in a trick costs 1, the queen of spades 13."),

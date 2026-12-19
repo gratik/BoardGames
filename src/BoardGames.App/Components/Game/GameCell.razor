@@ -12,7 +12,7 @@
     data-index="@Index"
     style="@CombinedStyle">
     <span class="cell-mark" style="@(PieceStyle)">
-        @if (CurrentGame is GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts && !IsPieceVisible && Piece != PieceType.None)
+        @if (CurrentGame is GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist && !IsPieceVisible && Piece != PieceType.None)
         {
             <span class="playing-card card-back"></span>
         }
@@ -39,6 +39,12 @@
                         </svg>
                     }
                 </div>
+            }
+            else if (CurrentGame == GameType.Whist && Piece != PieceType.None)
+            {
+                var (face, faceClass) = Index >= WhistRules.WonStart && Index < WhistRules.WonStart + 4 ? ($"{Count}", "card-back")
+                    : (Card.Name(Count - 1), Card.IsRed(Count - 1) ? "card-red" : "card-black");
+                <span class="playing-card @faceClass">@face</span>
             }
             else if (CurrentGame == GameType.Hearts && (Piece != PieceType.None || Index == HeartsRules.PassCell))
             {

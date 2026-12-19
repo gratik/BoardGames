@@ -214,6 +214,10 @@ window.tttSound = (function () {
             voice: 'piano', tune: 'major', root: 64, beat: 0.1,
             land: () => { noise(0.035, { freq: 3200, q: 2.5, gain: 0.35 }); noise(0.05, { freq: 900, q: 0.8, gain: 0.12, delay: 0.01 }); },
         },
+        Whist: {
+            voice: 'harpsichord', tune: 'major', root: 65, beat: 0.12,
+            land: () => { noise(0.03, { freq: 2600, q: 2, gain: 0.26 }); noise(0.05, { freq: 700, q: 0.8, gain: 0.1, delay: 0.01 }); },
+        },
         Hearts: {
             voice: 'piano', tune: 'major', root: 60, beat: 0.11,
             // A card laid on felt.

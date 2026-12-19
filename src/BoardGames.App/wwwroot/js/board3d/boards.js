@@ -66,6 +66,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'GinRummy': return buildGinRummy(B, scene, mats, state);
         case 'Cribbage': return buildCribbage(B, scene, mats, state);
         case 'Hearts': return buildHearts(B, scene, mats, state);
+        case 'Whist': return buildWhist(B, scene, mats, state);
         case 'Klondike': return buildCardTable(B, scene, mats, KLONDIKE, [[0, '↻'], [1], [3, '♠'], [4, '♥'], [5, '♦'], [6, '♣']]);
         case 'Pyramid': return buildCardTable(B, scene, mats, PYRAMID, []);
         case 'Golf': return buildCardTable(B, scene, mats, GOLF, [[0, '↻'], [1]]);
@@ -3802,6 +3803,19 @@ export const HEARTS = (() => {
 })();
 
 /**
+ * Whist: as Hearts, with the turned-up trump card on the mat where the pass spot is (and no discard pile).
+ * Cells follow WhistRules: the trick from 140, tricks won from 150, the trump card at 158.
+ */
+export const WHIST = (() => {
+    const L = handsLayout({ stock: 158, discard: 159, handStart: 200, handSlots: 13, perRow: 13, extra: { trickStart: 140, wonStart: 150 } });
+    L.trickPos = HEARTS.trickPos;
+    L.wonPos = HEARTS.wonPos;
+    L.stockPos = [-2.35, 0.35]; // the trump card
+    L.discardPos = [-2.35, 0.35];
+    return L;
+})();
+
+/**
  * Cribbage: the stock, the starter and the crib on the mat, a spot to play on, each player's played cards
  * between their hand and the mat, the crib once shown, and a pegboard down the right of the table.
  */
@@ -3964,6 +3978,35 @@ function buildHearts(B, scene, mats, state) {
             const [hx, hy] = px(0.6, -0.4);
             ctx.fillStyle = 'rgba(184, 40, 46, 0.12)'; ctx.font = `${Math.round(2.4 * res)}px "Segoe UI Symbol", serif`;
             ctx.textBaseline = 'middle'; ctx.fillText('♥', hx, hy);
+        },
+        spots,
+    });
+}
+
+// ── Whist: a mahogany card table with green baize, in a Regency gentlemen's club ─
+
+function buildWhist(B, scene, mats, state) {
+    const L = WHIST;
+    const spots = [];
+    for (let seat = 0; seat < 4; seat++) {
+        spots.push([L.trickStart + seat, L.trickPos(seat, state), 1.1, 1.5]);
+        spots.push([L.wonStart + seat, L.wonPos(seat, state), 1.1, 1.5]);
+    }
+    return handsTable(B, scene, mats, state, L, {
+        name: 'whist', wood: ['#6a2a18', '#32120a'],
+        cloth: (ctx, w, h) => {
+            ctx.fillStyle = '#245a34'; ctx.fillRect(0, 0, w, h);
+            for (let k = 0; k < 16000; k++) { ctx.fillStyle = k % 2 ? 'rgba(0, 0, 0, 0.07)' : 'rgba(255, 255, 220, 0.04)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 2, 2); }
+            // A tooled gilt border, as on a Georgian card table.
+            ctx.strokeStyle = 'rgba(214, 178, 96, 0.55)'; ctx.lineWidth = 6; ctx.strokeRect(40, 40, w - 80, h - 80);
+            const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.2, w / 2, h / 2, w * 0.62);
+            g.addColorStop(0, 'rgba(255, 240, 200, 0.08)'); g.addColorStop(1, 'rgba(0, 0, 0, 0.4)');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        },
+        mat: (ctx, px, res) => {
+            const [cx, cy] = px(...L.stockPos);
+            ctx.fillStyle = '#7a4a2a'; ctx.font = `600 ${Math.round(0.26 * res)}px "Segoe UI", system-ui, sans-serif`;
+            ctx.textAlign = 'center'; ctx.fillText('TRUMPS', cx, cy - 0.95 * res);
         },
         spots,
     });

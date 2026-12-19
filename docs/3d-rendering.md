@@ -224,6 +224,10 @@ FreeCell uses Klondike's table (`buildCardTable` with `FREECELL`, eight columns 
 
 Both use the card table and cards again. Golf is the plain table seven columns wide (`GOLF`), the stock and foundation top left. Pyramid passes its own layout (`PYRAMID`): `place` sets each card half-way between the two it rests on, each row a little further down the table and a little higher, so it covers the lower part of the row above; `picks` and `outlines` replace the usual columns, and `width`, `top` and `bottom` the usual size, so `buildCardTable` needs no columns for it. Pyramid's backdrop is a hotel terrace at Giza at dusk (`paintGizaTerrace`), with wind and the Nile music; Golf's is a clubhouse lounge with a window on the green (`paintGolfClubhouse`), with ragtime.
 
+## Whist
+
+Whist uses the Hearts layout (`WHIST` shares `trickPos` and `wonPos`) on a mahogany table with green baize and a gilt border, with the turned-up trump card where Hearts has its pass spot. The backdrop is a Regency gentlemen's club (`paintRegencyClub`): panelling, sash windows, a portrait and candle sconces, with the parlour waltz.
+
 ## Hearts
 
 Hearts uses `handsTable` (`HEARTS`) with four hands round a walnut table with burgundy felt. Each player's card in the trick lies on the mat in front of them, turned to face them (`trickPos`), the tricks each has won stack in their left-hand corner (`wonPos`), and the pass spot sits on the left of the mat. The backdrop is a Gilded Age parlour (`paintGildedParlour`) with ragtime.

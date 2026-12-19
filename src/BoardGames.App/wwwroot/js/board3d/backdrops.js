@@ -194,6 +194,37 @@ function paintFortiesKitchen(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#d8d0bc'], [1, '#a89c84']]); // linoleum
 }
 
+/** Whist: a Regency gentlemen's club: panelled walls, a tall sash window, candle sconces and a portrait. */
+function paintRegencyClub(ctx) {
+    vgrad(ctx, 0, HORIZON, [[0, '#2e3a2a'], [1, '#22281e']]);
+    // Mahogany panelling below the dado rail, with raised panels.
+    ctx.fillStyle = '#4a2214'; ctx.fillRect(0, HORIZON - 200, PANO_W, 200);
+    ctx.strokeStyle = 'rgba(20, 8, 4, 0.6)'; ctx.lineWidth = 4;
+    for (let x = 20; x < PANO_W; x += 180) ctx.strokeRect(x, HORIZON - 180, 150, 150);
+    ctx.fillStyle = '#c8a050'; ctx.fillRect(0, HORIZON - 206, PANO_W, 6);
+    // Tall sash windows on a London square at dusk.
+    for (const wx of [300, 1400]) {
+        vgrad(ctx, 90, HORIZON - 230, [[0, '#30405e'], [1, '#8a7a7a']], wx, 200);
+        ctx.strokeStyle = '#e8e0cc'; ctx.lineWidth = 5; ctx.strokeRect(wx, 90, 200, HORIZON - 320);
+        for (let k = 1; k < 3; k++) { ctx.beginPath(); ctx.moveTo(wx + k * 66, 90); ctx.lineTo(wx + k * 66, HORIZON - 230); ctx.stroke(); }
+        for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(wx, 90 + k * (HORIZON - 320) / 4); ctx.lineTo(wx + 200, 90 + k * (HORIZON - 320) / 4); ctx.stroke(); }
+    }
+    // A full-length portrait in a gilt frame, and candle sconces.
+    ctx.fillStyle = '#c8a050'; ctx.fillRect(860, 70, 200, 280);
+    vgrad(ctx, 84, 336, [[0, '#3a3020'], [1, '#1a140c']], 874, 172);
+    ctx.fillStyle = '#d0b090'; ctx.beginPath(); ctx.ellipse(960, 140, 20, 26, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1a1a2a'; ctx.fillRect(930, 168, 60, 150);
+    ctx.fillStyle = '#e8e0d0'; ctx.fillRect(950, 168, 20, 20);
+    for (const sx of [760, 1160, 1900]) {
+        ctx.fillStyle = '#c8a050'; ctx.fillRect(sx - 3, 230, 6, 40);
+        ctx.fillStyle = '#f4ecd8'; ctx.fillRect(sx - 4, 206, 8, 24);
+        const g = ctx.createRadialGradient(sx, 200, 1, sx, 200, 60);
+        g.addColorStop(0, 'rgba(255, 230, 150, 1)'); g.addColorStop(0.25, 'rgba(255, 200, 100, 0.4)'); g.addColorStop(1, 'rgba(255, 180, 80, 0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, 200, 60, 0, Math.PI * 2); ctx.fill();
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#3a2418'], [1, '#1c120c']]);
+}
+
 /** Hearts: a Gilded Age parlour: damask wallpaper, a gilt mirror, gaslight sconces and tall windows with drapes. */
 function paintGildedParlour(ctx) {
     vgrad(ctx, 0, HORIZON, [[0, '#5a2a30'], [1, '#43202a']]);
@@ -2517,6 +2548,7 @@ const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
+    Whist: { pano: paintRegencyClub, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#2e3a2a', sun: '#ffe0b0', hemi: '#f0e4cc', ground: '#2a1a10' },
     Hearts: { pano: paintGildedParlour, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#5a2a30', sun: '#ffe0b0', hemi: '#f6dcc8', ground: '#3a2018' },
     Cribbage: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     GinRummy: { pano: paintClubCar, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#3a2416', sun: '#ffe2b0', hemi: '#f4d8b0', ground: '#4a1416' },
