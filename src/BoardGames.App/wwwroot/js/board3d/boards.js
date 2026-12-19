@@ -62,7 +62,8 @@ export function buildBoard(B, scene, mats, state) {
         case 'Kolowis': return buildKolowis(B, scene, mats, state);
         case 'Yote': return buildYote(B, scene, mats, state);
         case 'Dominoes': return buildDominoes(B, scene, mats, state);
-        case 'Klondike': return buildKlondike(B, scene, mats, state);
+        case 'Klondike': return buildCardTable(B, scene, mats, KLONDIKE, [[0, '↻'], [1], [3, '♠'], [4, '♥'], [5, '♦'], [6, '♣']]);
+        case 'FreeCell': return buildCardTable(B, scene, mats, FREECELL, [[0], [1], [2], [3], [4, '♠'], [5, '♥'], [6, '♦'], [7, '♣']]);
         case 'Shogi': return buildShogi(B, scene, mats, state);
         case 'Bao': return buildBao(B, scene, mats, state);
         case 'Patolli': return buildPatolli(B, scene, mats, state);
@@ -3772,19 +3773,30 @@ function buildDominoes(B, scene, mats, state) {
  * Row 0 is the stock (column 0), the waste (1) and the foundations (3–6, ♠ ♥ ♦ ♣); rows 1–19 are
  * the columns of cards, each card a little further down the table and a little higher than the last.
  */
-export const KLONDIKE = {
-    size: 20, cols: 7, gap: 1.32, step: 0.34, lift: 0.016, topZ: 3.95, tableauZ: 2.15, cardW: 1.1, cardD: 1.5,
-    /** [x, z, y] of a cell's card. */
-    place(i) {
-        const r = Math.floor(i / 20), c = i % 20, x = (c - 3) * KLONDIKE.gap;
-        return r === 0 ? [x, KLONDIKE.topZ, 0] : [x, KLONDIKE.tableauZ - (r - 1) * KLONDIKE.step, (r - 1) * KLONDIKE.lift];
-    },
-};
+function cardTable(cols) {
+    const t = {
+        size: 20, cols, gap: 1.32, step: 0.34, lift: 0.016, topZ: 3.95, tableauZ: 2.15, cardW: 1.1, cardD: 1.5,
+        /** [x, z, y] of a cell's card. */
+        place(i) {
+            const r = Math.floor(i / 20), c = i % 20, x = (c - (cols - 1) / 2) * t.gap;
+            return r === 0 ? [x, t.topZ, 0] : [x, t.tableauZ - (r - 1) * t.step, (r - 1) * t.lift];
+        },
+    };
+    return t;
+}
 
-function buildKlondike(B, scene, mats, state) {
+export const KLONDIKE = cardTable(7);
+/** FreeCell: the same table with eight columns; the free cells and foundations share the top row. */
+export const FREECELL = cardTable(8);
+
+/**
+ * A card table for patience: baize in a mahogany rim, with outlines where the cards go. slots: the top
+ * row's places, as [column, mark?] (the mark a suit for a foundation, ↻ for a stock).
+ */
+function buildCardTable(B, scene, mats, K, slots) {
     const root = new B.TransformNode('board', scene);
     const cells = new Map();
-    const K = KLONDIKE, W = K.cols * K.gap + 1.0, top = K.topZ + K.cardD / 2 + 0.45, bottom = K.tableauZ - 18 * K.step - K.cardD / 2 - 0.35;
+    const W = K.cols * K.gap + 1.0, top = K.topZ + K.cardD / 2 + 0.45, bottom = K.tableauZ - 18 * K.step - K.cardD / 2 - 0.35;
     const D = top - bottom, cz = (top + bottom) / 2, res = 100;
 
     const rim = B.MeshBuilder.CreateBox('kl-rim', { width: W + 0.5, height: 0.3, depth: D + 0.5 }, scene);
@@ -3794,7 +3806,7 @@ function buildKlondike(B, scene, mats, state) {
 
     const felt = B.MeshBuilder.CreateGround('kl-felt', { width: W, height: D }, scene);
     felt.position.set(0, 0.001, cz);
-    felt.material = mats.canvas('kl-felt', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+    felt.material = mats.canvas(`kl-felt-${K.cols}`, Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
         ctx.fillStyle = '#1d4a52'; ctx.fillRect(0, 0, w, h);
         for (let k = 0; k < 16000; k++) { ctx.fillStyle = Math.random() < 0.5 ? 'rgba(0, 0, 0, 0.07)' : 'rgba(255, 255, 255, 0.035)'; ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
         const g = ctx.createRadialGradient(w / 2, h * 0.45, h * 0.15, w / 2, h / 2, h * 0.75);
@@ -3810,10 +3822,9 @@ function buildKlondike(B, scene, mats, state) {
             ctx.fillStyle = colour; ctx.font = '600 70px "Segoe UI Symbol", "Segoe UI", system-ui, sans-serif';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(mark, sx + sw / 2, sy + sh / 2);
         };
-        slot((0 - 3) * K.gap, K.topZ, '↻', 'rgba(230, 240, 225, 0.35)');
-        slot((1 - 3) * K.gap, K.topZ);
-        ['♠', '♥', '♦', '♣'].forEach((suit, s) => slot((3 + s - 3) * K.gap, K.topZ, suit, s === 1 || s === 2 ? 'rgba(240, 150, 150, 0.4)' : 'rgba(230, 240, 225, 0.32)'));
-        for (let c = 0; c < K.cols; c++) slot((c - 3) * K.gap, K.tableauZ);
+        const red = m => m === '♥' || m === '♦';
+        for (const [c, mark] of slots) slot(K.place(c)[0], K.topZ, mark, red(mark) ? 'rgba(240, 150, 150, 0.4)' : 'rgba(230, 240, 225, 0.33)');
+        for (let c = 0; c < K.cols; c++) slot(K.place(20 + c)[0], K.tableauZ);
     }, { gloss: 0.03 });
     felt.receiveShadows = true; felt.isPickable = false; felt.parent = root;
 
@@ -3828,7 +3839,7 @@ function buildKlondike(B, scene, mats, state) {
         pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
         cells.set(i, { pos, pick });
     };
-    for (const c of [0, 1, 3, 4, 5, 6]) add(c, true);
+    for (const [c] of slots) add(c, true);
     for (let r = 1; r < 20; r++) for (let c = 0; c < K.cols; c++) add(r * 20 + c, r === 1);
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.5 }, markerLift: 0.03 };
 }

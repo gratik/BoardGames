@@ -61,5 +61,6 @@ public enum GameType
     Y,
     Threeways,
     Pegbridge,
-    Klondike
+    Klondike,
+    FreeCell
 }

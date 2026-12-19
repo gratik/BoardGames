@@ -14,7 +14,8 @@ public class GameCatalogTests
         {
             var name = GameCatalog.DisplayName(game);
             Assert.False(string.IsNullOrWhiteSpace(name));
-            if (game.ToString().Any(char.IsUpper) && game.ToString().Skip(1).Any(char.IsUpper))
+            // "FreeCell" really is written as one word.
+            if (game != GameType.FreeCell && game.ToString().Any(char.IsUpper) && game.ToString().Skip(1).Any(char.IsUpper))
                 Assert.NotEqual(game.ToString(), name); // multi-word enum names need spaces
         }
     }

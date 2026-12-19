@@ -165,6 +165,33 @@ function paintDeck(ctx) {
     vgrad(ctx, HORIZON + 92, PANO_H, [[0, '#8a6a44'], [1, '#4a321c']]);
 }
 
+/** FreeCell: a 1970s university computer room: a row of terminals with glowing orange plasma screens, a wall clock, strip lights. */
+function paintTerminalRoom(ctx) {
+    const r = rng(1978);
+    vgrad(ctx, 0, HORIZON, [[0, '#cfc8b4'], [1, '#a8a08a']]);
+    // Strip lights along the ceiling, and pinboards of printouts.
+    for (let x = 60; x < PANO_W; x += 300) { ctx.fillStyle = 'rgba(255, 255, 240, 0.85)'; ctx.fillRect(x, 18, 200, 10); glowDot(ctx, x + 100, 24, 90, 'rgba(255, 255, 230, 0.25)'); }
+    for (const x of [140, 1500]) {
+        ctx.fillStyle = '#8a6a44'; ctx.fillRect(x, 90, 260, 150);
+        for (let k = 0; k < 7; k++) { ctx.fillStyle = r() < 0.5 ? '#f4f0e0' : '#e8eef0'; ctx.fillRect(x + 12 + r() * 200, 100 + r() * 100, 40, 50); }
+    }
+    // A long desk of terminals: beige cases, the plasma screens glowing orange with lines of text.
+    ctx.fillStyle = '#6a5a44'; ctx.fillRect(0, HORIZON - 70, PANO_W, 16);
+    for (let x = 500; x < 1450; x += 190) {
+        ctx.fillStyle = '#d8cfb4'; ctx.fillRect(x, HORIZON - 230, 150, 160);
+        ctx.fillStyle = '#2a1408'; ctx.fillRect(x + 16, HORIZON - 214, 118, 100);
+        glowDot(ctx, x + 75, HORIZON - 164, 80, 'rgba(255, 140, 40, 0.25)');
+        ctx.fillStyle = 'rgba(255, 150, 50, 0.85)';
+        for (let line = 0; line < 7; line++) ctx.fillRect(x + 24, HORIZON - 206 + line * 13, 30 + r() * 80, 4);
+        ctx.fillStyle = '#c8bea0'; ctx.fillRect(x - 6, HORIZON - 86, 162, 16); // the keyboard
+    }
+    // A wall clock.
+    ctx.fillStyle = '#f4f2ea'; ctx.beginPath(); ctx.arc(1024, 120, 40, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(1024, 120); ctx.lineTo(1024, 92); ctx.moveTo(1024, 120); ctx.lineTo(1044, 128); ctx.stroke();
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#7a7466'], [1, '#4a463e']]);
+}
+
 /** Klondike: a gold-rush cabin in the Yukon: log walls, a pot-bellied stove, an oil lamp, a window on snowy peaks. */
 function paintYukonCabin(ctx) {
     const r = rng(1897);
@@ -2292,6 +2319,7 @@ const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
+    FreeCell: { pano: paintTerminalRoom, floor: 'flagstone', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#c8c0a8', sun: '#fff4e0', hemi: '#f0ead8', ground: '#5a564a' },
     Klondike: { pano: paintYukonCabin, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#b89a78', sun: '#ffe2b8', hemi: '#f2dcc0', ground: '#4a3020' },
     Pegbridge: { pano: paintBookshelfDen, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#c8b898', sun: '#fff0d8', hemi: '#f2e6cc', ground: '#5a4026' },
     Threeways: { pano: paintCanalAttic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#3a3448', sun: '#ffe2b8', hemi: '#e8dcc8', ground: '#4a3424' },

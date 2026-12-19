@@ -36,7 +36,7 @@
                     }
                 </div>
             }
-            else if (CurrentGame == GameType.Klondike && Value != Player.None)
+            else if (CurrentGame is GameType.Klondike or GameType.FreeCell && Value != Player.None)
             {
                 var (face, faceClass) = KlondikeFace;
                 <span class="playing-card @faceClass">@face</span>
@@ -180,9 +180,9 @@
     {
         get
         {
-            if (Index == KlondikeRules.StockCell) return ($"{Count - KlondikeRules.FaceDown}", "card-back");
-            if (Count >= KlondikeRules.FaceDown) return ("", "card-back");
-            int card = Index == KlondikeRules.WasteCell ? KlondikeRules.FanOf(Count).FirstOrDefault(-1) : Count - 1;
+            // A face-down pack (Klondike's stock, FreeCell's undealt pack) shows how many; a face-down card just its back.
+            if (Count >= KlondikeRules.FaceDown) return (Index == 0 ? $"{Count - KlondikeRules.FaceDown}" : "", "card-back");
+            int card = Index == KlondikeRules.WasteCell && CurrentGame == GameType.Klondike ? KlondikeRules.FanOf(Count).FirstOrDefault(-1) : Count - 1;
             if (card < 0) return ("", "");
             return (Card.Name(card), Card.IsRed(card) ? "card-red" : "card-black");
         }

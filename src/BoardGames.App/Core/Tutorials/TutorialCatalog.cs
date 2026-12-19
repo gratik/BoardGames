@@ -197,6 +197,14 @@ public static class TutorialCatalog
             Play("Your move: click a card, then where it can go. If nothing fits, click the stock, top left, to turn over a card."),
             Say("Send aces home as they appear, then build each suit up: 2, 3, 4 and on to the king. When the stock runs out, click it to turn the waste back over. That's the basics. Press Finish to deal a real game."),
         ]),
+        new(GameType.FreeCell,
+        [
+            Say("FreeCell is patience for one with every card face up, so you can plan the whole game. Build all four suits up from ace to king on the foundations, top right."),
+            Play("Press Deal, or click the pack, to lay out all 52 cards in eight columns."),
+            Say("Build down the columns in alternating colours: a red 6 on a black 7. Park a card in one of the four free cells, top left, to get at what's under it. Any card can go into an empty column."),
+            Play("Your move: click a card, then where it can go."),
+            Say("A run in sequence moves as one if there's room for it in the free cells and empty columns. Aces, twos and cards nothing needs go home by themselves. That's the basics. Press Finish to deal a real game."),
+        ]),
         new(GameType.Pegbridge,
         [
             Say("Pegbridge is played on a pegboard. You play Red and join the top and bottom edges; the computer plays Black and joins left and right. Neither of you may use the rows along the other's edges."),

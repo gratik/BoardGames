@@ -212,9 +212,13 @@ The board (`buildHasamiShogi`) is Shogi's kaya board, 9×9 with no hand stands. 
 
 ## Klondike Solitaire
 
-`buildKlondike` lays a blue-green baize in a mahogany rim, with soft outlines where the cards go: the stock (marked ↻), the waste, the four foundations (marked with their suits) and the seven columns. `KLONDIKE.place` puts each cell's card down the table a strip at a time and a little higher than the one before, so the overlap draws right; a column's first card has a whole-card pick area and the rest a strip, and the cards themselves are pickable over them.
+`buildCardTable` (shared with FreeCell) lays a blue-green baize in a mahogany rim, with soft outlines where the cards go: the stock (marked ↻), the waste, the four foundations (marked with their suits) and the seven columns. `KLONDIKE.place` puts each cell's card down the table a strip at a time and a little higher than the one before, so the overlap draws right; a column's first card has a whole-card pick area and the rest a strip, and the cards themselves are pickable over them.
 
 `klondikeCards` draws a card as a thin box (`kl-face-N` or `kl-back`), the stock as a stack of backs as thick as the cards left (`s|n`), and the waste as its top card or, in Draw three, a fan of three (`w|count`, decoded as `KlondikeRules.FanOf`). The faces are this collection's own, and double-ended like real cards, so they read the same either way up: an index (rank and suit) at the top left, where a column's overlap leaves it showing, and again upside down at the bottom right; number cards with the usual pip layouts, the lower half's pips upside down; court cards with their letter and suit mirrored across a diagonal. A box's top face shows its texture a quarter turn round, so the canvases are landscape and `klondikeUpright` turns the drawing. The backdrop is a gold-rush cabin in the Yukon (`paintYukonCabin`), with fireside ambience, the lounge music and a papery card snap.
+
+## FreeCell
+
+FreeCell uses Klondike's table (`buildCardTable` with `FREECELL`, eight columns wide) and its cards: the four free cells are plain outlines and the four foundations carry their suits, all on the top row. Before the deal the pack lies face down on the first free cell (`s|52`). The backdrop is a 1970s university computer room, terminals glowing orange like PLATO's plasma screens (`paintTerminalRoom`), with cool jazz and the same card snap.
 
 ## Pegbridge
 

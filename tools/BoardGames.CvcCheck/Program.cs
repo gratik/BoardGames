@@ -221,7 +221,7 @@ sealed class GameReport(GameDescriptor game)
         if (b.Played == 0) return;
         if (b.DrawShare >= Options.DrawLimit && !Expectations.Drawish.ContainsKey(Game.Type))
             Flags.Add($"mostly draws ({b.DrawShare:P0})");
-        if (b.TopWinShare >= Options.OneSidedLimit && b.Played >= 4 && !Expectations.OneSided.ContainsKey(Game.Type))
+        if (b.TopWinShare >= Options.OneSidedLimit && b.Played >= 4 && !Expectations.OneSided.ContainsKey(Game.Type) && !Game.Solo) // patience has one side: X solving every deal is the point
             Flags.Add($"one-sided: {(b.XWins > b.OWins ? "X" : "O")} won {b.TopWinShare:P0}");
         foreach (var t in new[] { b, HardAsX, HardAsO })
         {

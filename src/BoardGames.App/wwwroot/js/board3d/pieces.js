@@ -102,7 +102,7 @@ export class PieceFactory {
             case 'MakYek': return this.goStone(owner === 1 ? 2 : 1); // likewise: White moves first
             case 'Yote': return this.yotePiece(owner, variant);
             case 'Dominoes': return this.domino(variant);
-            case 'Klondike': return this.klondikeCards(variant);
+            case 'Klondike': case 'FreeCell': return this.klondikeCards(variant);
             case 'HasamiShogi': return this.shogiPiece('Pawn', owner, owner === 2 ? '1' : '0'); // 歩 for Black, と for White
             case 'MuTorere': return this.goStone(owner === 1 ? 2 : 1); // pale stones for White (the first player), dark for Black
             case 'Amazons': return piece === 'Arrow' ? this.amazonArrow(owner) : this.chess('Queen', owner);

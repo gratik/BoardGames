@@ -1,0 +1,40 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>FreeCell</h4>
+    <p>
+        FreeCell is a patience for one in which every card is face up from the start, so nothing is left to
+        luck once the cards are dealt: nearly every deal can be won. You play it yourself, or choose
+        <strong>Watch</strong> to see the computer solve one.
+    </p>
+
+    <h5>The deal</h5>
+    <ul>
+        <li>Press <strong>Deal</strong> (or click the pack) to lay all 52 cards face up in eight columns: seven cards in the first four, six in the rest.</li>
+        <li>Top left are four <strong>free cells</strong>, each holding one card. Top right are the four <strong>foundations</strong>, one for each suit.</li>
+        <li>Deals are numbered as in the classic numbered FreeCell deals, so deal 1 here is the same as anyone's deal 1. The number is in the move list.</li>
+    </ul>
+
+    <h5>Playing</h5>
+    <ul>
+        <li>Click a card, then where it should go. The places it can go light up.</li>
+        <li>A column's last card can go to an empty free cell, to its foundation, or onto a card one higher of the other colour: a red 6 on a black 7.</li>
+        <li>A card in a free cell can go back onto a column or home.</li>
+        <li>Any card can go into an empty column.</li>
+        <li>A <strong>run</strong> of cards in sequence moves as one if there's room to move it a card at a time: up to (empty free cells + 1), doubled for each empty column. Moving into an empty column, that column doesn't count.</li>
+        <li>Build each foundation up by suit, from the ace to the king. Cards no other card could still need go home by themselves: aces and twos, and any card whose two foundations of the other colour are no more than one below it.</li>
+    </ul>
+
+    <h5>Winning and losing</h5>
+    <ul>
+        <li>You win when all 52 cards are home.</li>
+        <li>The game is lost if no move is left, or after 250 moves in a row without a card going home. (The second is the app's rule, so that a game always ends.)</li>
+    </ul>
+
+    <h5>Tips</h5>
+    <ul>
+        <li>Free cells are precious. Fill them only to free a card that unlocks something, and empty them again soon.</li>
+        <li>An empty column is worth more than a free cell: it doubles how many cards you can move at once.</li>
+        <li>Look for the aces and twos first, and dig down to them.</li>
+        <li>Take your time: with every card showing, you can plan the whole game.</li>
+    </ul>
+</section>

@@ -328,6 +328,8 @@ public static class CellDescription
                 return CamelotCell(index, owner, piece);
             case GameType.Klondike when size == KlondikeRules.Size:
                 return KlondikeCell(index, owner, count);
+            case GameType.FreeCell when size == FreeCellRules.Size:
+                return FreeCellCell(index, owner, count);
             case GameType.Pegbridge when size == PegbridgeRules.Size:
             {
                 if (!PegbridgeRules.IsHole(index)) return "Not a hole";
@@ -789,5 +791,22 @@ public static class CellDescription
         return count >= KlondikeRules.FaceDown
             ? $"Column {col}, card {depth}, face down"
             : $"Column {col}, card {depth}, {Card.Words(count - 1)}";
+    }
+    /// <summary>"Column 3, card 4, seven of hearts", "Free cell 2, empty", "Hearts foundation, up to the three".</summary>
+    private static string FreeCellCell(int index, Player owner, int count)
+    {
+        if (index == FreeCellRules.PackCell && count >= FreeCellRules.FaceDown) return $"The pack, {count - FreeCellRules.FaceDown} cards face down";
+        if (FreeCellRules.IsFreeCell(index))
+            return $"Free cell {index + 1}, {(owner == Player.None ? "empty" : Card.Words(count - 1))}";
+        if (FreeCellRules.IsFoundation(index))
+        {
+            string suit = Card.SuitWords[index - FreeCellRules.Foundation(0)];
+            string title = char.ToUpperInvariant(suit[0]) + suit[1..];
+            return owner == Player.None ? $"{title} foundation, empty" : $"{title} foundation, up to the {Card.Words(count - 1).Split(' ')[0]}";
+        }
+        if (!FreeCellRules.IsTableau(index)) return "Empty space";
+        int col = FreeCellRules.ColumnOf(index) + 1, depth = FreeCellRules.DepthOf(index) + 1;
+        if (owner == Player.None) return depth == 1 ? $"Column {col}, empty" : $"Column {col}, card {depth}, empty";
+        return $"Column {col}, card {depth}, {Card.Words(count - 1)}";
     }
 }
