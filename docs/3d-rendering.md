@@ -224,9 +224,9 @@ FreeCell uses Klondike's table (`buildCardTable` with `FREECELL`, eight columns 
 
 Both use the card table and cards again. Golf is the plain table seven columns wide (`GOLF`), the stock and foundation top left. Pyramid passes its own layout (`PYRAMID`): `place` sets each card half-way between the two it rests on, each row a little further down the table and a little higher, so it covers the lower part of the row above; `picks` and `outlines` replace the usual columns, and `width`, `top` and `bottom` the usual size, so `buildCardTable` needs no columns for it. Pyramid's backdrop is a hotel terrace at Giza at dusk (`paintGizaTerrace`), with wind and the Nile music; Golf's is a clubhouse lounge with a window on the green (`paintGolfClubhouse`), with ragtime.
 
-## Crazy Eights
+## Crazy Eights and Gin Rummy
 
-A red-and-cream oilcloth kitchen table (`buildCrazyEights`) with a cream mat in the middle for the stock, the discard pile, the token for a called suit (`suitChip`) and the four suits to call. Each seat's hand runs along its own edge in rows of 13, the viewer's nearest the camera and the others round the table in turn, as at Dominoes, so the renderer rebuilds the layout when the viewer changes. Cards are the patience cards (`crazyCard` turns each to face its holder); a hand you can't see shows backs. The backdrop is a 1940s American kitchen (`paintFortiesKitchen`), with the room ambience and skiffle.
+Both use `handsTable`, a card table with a cream mat in the middle for the stock and the discard pile, laid out by `handsLayout` (`CRAZY`, `GIN`). Crazy Eights (`buildCrazyEights`) is a red-and-cream oilcloth kitchen table, with the token for a called suit (`suitChip`) and the four suits to call on the mat; Gin Rummy (`buildGinRummy`) is green baize with a knock spot, in a 1930s railway club car (`paintClubCar`) with cool jazz. Each seat's hand runs along its own edge in rows (13 for Crazy Eights, 11 for Gin), the viewer's nearest the camera and the others round the table in turn, as at Dominoes, so the renderer rebuilds the layout when the viewer changes. Cards are the patience cards (`crazyCard` turns each to face its holder); a hand you can't see shows backs. The backdrop is a 1940s American kitchen (`paintFortiesKitchen`), with the room ambience and skiffle.
 
 ## Spider
 

@@ -1,4 +1,4 @@
-import { backgammonCell, mancalaLayout, DOMINOES, LANDLORD, CRAZY } from './boards.js';
+import { backgammonCell, mancalaLayout, DOMINOES, LANDLORD, CRAZY, GIN } from './boards.js';
 
 /** Per-cell shape variant a piece needs beyond its type (ship hull ends, seed counts, line direction). */
 export function variantFor(state, i, piece) {
@@ -50,12 +50,14 @@ export function variantFor(state, i, piece) {
         case 'Pyramid': return i === 140 ? `s|${Math.max(0, (state.counts[i] ?? 100) - 100)}` : `${state.counts[i] ?? 0}`; // the stock, or a card
         case 'Golf': return i === 0 ? `s|${Math.max(0, (state.counts[i] ?? 100) - 100)}` : `${state.counts[i] ?? 0}`;
         case 'Spider': return i === 0 ? `s|${Math.max(0, (state.counts[i] ?? 100) - 100)}` : `${state.counts[i] ?? 0}`; // the stock, or a card (face down from 100)
-        case 'CrazyEights': {
+        case 'CrazyEights':
+        case 'GinRummy': {
             // The stock (cards left), the suit called, or a card: its count, or 100 for a back, and the way it lies.
+            const L = state.game === 'GinRummy' ? GIN : CRAZY;
             const n = state.counts[i] ?? 0;
-            if (i === CRAZY.stock) return `s|${n}`;
-            if (i === CRAZY.called) return `suit|${n}`;
-            if (i >= CRAZY.handStart) return `${n > 0 ? n : 100}|${CRAZY.handYaw(Math.floor((i - CRAZY.handStart) / CRAZY.handSlots), state).toFixed(3)}`;
+            if (i === L.stock) return `s|${n}`;
+            if (i === L.called) return `suit|${n}`;
+            if (L.isHand(i)) return `${n > 0 ? n : 100}|${L.handYaw(L.seatOf(i), state).toFixed(3)}`;
             return `${n}|0`;
         }
         case 'Dominoes': {

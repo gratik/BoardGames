@@ -365,6 +365,14 @@ public static class TutorialCatalog
             Play("Play a tile: pick one from your hand, then the end of the line to put it on. If none fits, draw from the boneyard until one does."),
             Say("Be the first to empty your hand. If nobody can play and the boneyard is empty, the lowest total of pips in hand wins. " + Finish),
         ]),
+        new(GameType.GinRummy,
+        [
+            Say("Gin Rummy against the computer: ten cards each. Build melds: sets of three or four of a rank, and runs of three or more in a suit. Cards outside melds are deadwood. Your hand is kept melds first."),
+            Play("Shuffle and deal: press the button, or click the stock. The computer gets the first chance at the upcard."),
+            Say("Each turn, draw the top card of the stock or of the discard pile, then discard one. The prompt keeps your deadwood count."),
+            Play("Take your turn: draw, then pick a card in your hand and the discard pile to throw it away."),
+            Say("With 10 or less deadwood after discarding, you can knock: discard onto the knock spot instead. Lower deadwood than the computer's (after it lays off on your melds) wins; no deadwood at all is gin. " + Finish),
+        ]),
         new(GameType.CrazyEights,
         [
             Say("Crazy Eights against the computer. Your cards lie face up in front of you; the computer's are face down. Get rid of all your cards to win."),

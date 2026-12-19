@@ -212,6 +212,9 @@ public static class GameCatalog
             FirstSide: "Shuffle and deal", SecondSide: "Second seat",
             Icon: "🎴", Tagline: "Follow suit or rank, play an eight to call a new suit, and be first to empty your hand",
             PlayerCounts: CrazyEightsRules.PlayerCounts),
+        new(GameType.GinRummy, "Gin Rummy", typeof(GinRummyRules), GinRummyRules.Size,
+            FirstSide: "Dealer", SecondSide: "Non-dealer",
+            Icon: "🍸", Tagline: "Draw, discard and build sets and runs, then knock with ten or less deadwood, or wait for gin"),
         new(GameType.LandlordsGame, "The Landlord's Game", typeof(LandlordsGameRules), LandlordsGameRules.Size,
             FirstSide: "Roll first", SecondSide: "Roll second",
             Icon: "🏠", Tagline: "Lizzie Magie's 1904 game that Monopoly was copied from: buy lots, pay rent, mind the poorhouse, for 2 to 4",
@@ -306,7 +309,7 @@ public static class GameCatalog
             GameType.Y => (first ? "⚫" : "⚪", false), // the default traditional stones, as Go
             GameType.Threeways => (first ? "🟠" : "🟢", false),
             GameType.Pegbridge => (first ? "🔴" : "⚫", false),
-            GameType.Klondike or GameType.FreeCell or GameType.Spider or GameType.Pyramid or GameType.Golf or GameType.CrazyEights => ("🃏", false),
+            GameType.Klondike or GameType.FreeCell or GameType.Spider or GameType.Pyramid or GameType.Golf or GameType.CrazyEights or GameType.GinRummy => ("🃏", false),
             GameType.Hnefatafl => (first ? "⚔️" : "🛡", false),
             GameType.Xiangqi or GameType.Janggi => (PalaceChess.Glyph(game, PieceType.King, side), true),
             GameType.Hex => ("⬢", true),

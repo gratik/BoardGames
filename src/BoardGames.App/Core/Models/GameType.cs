@@ -66,5 +66,6 @@ public enum GameType
     Spider,
     Pyramid,
     Golf,
-    CrazyEights
+    CrazyEights,
+    GinRummy
 }

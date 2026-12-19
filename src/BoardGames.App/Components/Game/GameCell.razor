@@ -12,7 +12,7 @@
     data-index="@Index"
     style="@CombinedStyle">
     <span class="cell-mark" style="@(PieceStyle)">
-        @if (CurrentGame == GameType.CrazyEights && !IsPieceVisible && Piece != PieceType.None)
+        @if (CurrentGame is GameType.CrazyEights or GameType.GinRummy && !IsPieceVisible && Piece != PieceType.None)
         {
             <span class="playing-card card-back"></span>
         }
@@ -39,6 +39,13 @@
                         </svg>
                     }
                 </div>
+            }
+            else if (CurrentGame == GameType.GinRummy && (Piece != PieceType.None || Index == GinRummyRules.KnockCell))
+            {
+                var (face, faceClass) = Index == GinRummyRules.StockCell ? ($"{Count}", "card-back")
+                    : Index == GinRummyRules.KnockCell ? ("Knock", "card-black card-suit")
+                    : Count > 0 ? (Card.Name(Count - 1), Card.IsRed(Count - 1) ? "card-red" : "card-black") : ("", "");
+                <span class="playing-card @faceClass">@face</span>
             }
             else if (CurrentGame == GameType.CrazyEights && (Piece != PieceType.None || CrazyEightsRules.IsSuitCell(Index)))
             {

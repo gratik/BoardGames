@@ -247,7 +247,7 @@ public static class CellDescription
 
     /// <summary>The full label, e.g. "e4, White knight".</summary>
     public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>
-        DominoesState(game, index, size, owner, piece, count, visible) ?? CrazyEightsState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
+        DominoesState(game, index, size, owner, piece, count, visible) ?? CrazyEightsState(game, index, size, owner, piece, count, visible) ?? GinRummyState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
         ?? MarkerState(game, index, size, owner, piece, count) ?? ShogiState(game, index, size, owner, piece, count)
         ?? (game == GameType.Bao && size == BaoRules.Size && index < size * size && BaoRules.PitOf(index) is null && index is not (BaoRules.HandX or BaoRules.HandO) ? "Not a pit" : null)
         ?? $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
@@ -289,6 +289,25 @@ public static class CellDescription
             CrazyEightsRules.StockCell => count == 0 ? "Stock, empty" : count == 1 ? "Stock, 1 card" : $"Stock, {count} cards",
             CrazyEightsRules.DiscardCell => count == 0 ? "Discard pile, empty" : $"Discard pile, {Card.Words(count - 1)} on top",
             CrazyEightsRules.CalledCell => count == 0 ? "No suit called" : $"Suit called: {Card.SuitWords[count - 1]}",
+            _ => "Off the table",
+        };
+    }
+
+    /// <summary>Gin Rummy: the stock, the top discard, the knock spot, and the hands (face down unless they're yours).</summary>
+    private static string? GinRummyState(GameType game, int index, int size, Player owner, PieceType piece, int count, bool visible)
+    {
+        if (game != GameType.GinRummy || size != GinRummyRules.Size || index >= size * size) return null;
+        if (GinRummyRules.IsHandCell(index))
+        {
+            string holder = GinRummyRules.HandSeat(index) == 0 ? "X" : "O";
+            if (piece == PieceType.None) return $"{holder}'s hand, empty place";
+            return visible ? $"{holder}'s hand, {Card.Words(count - 1)}" : $"{holder}'s hand, a card face down";
+        }
+        return index switch
+        {
+            GinRummyRules.StockCell => count == 0 ? "Stock, empty" : count == 1 ? "Stock, 1 card" : $"Stock, {count} cards",
+            GinRummyRules.DiscardCell => count == 0 ? "Discard pile, empty" : $"Discard pile, {Card.Words(count - 1)} on top",
+            GinRummyRules.KnockCell => "Knock: discard here to end the hand",
             _ => "Off the table",
         };
     }

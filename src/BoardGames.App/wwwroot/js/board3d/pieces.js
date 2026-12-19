@@ -103,6 +103,7 @@ export class PieceFactory {
             case 'Yote': return this.yotePiece(owner, variant);
             case 'Dominoes': return this.domino(variant);
             case 'CrazyEights': return piece === 'Mark' ? this.suitChip(variant) : this.crazyCard(variant);
+            case 'GinRummy': return this.crazyCard(variant);
             case 'Klondike': case 'FreeCell': case 'Spider': case 'Pyramid': case 'Golf': return this.klondikeCards(variant);
             case 'HasamiShogi': return this.shogiPiece('Pawn', owner, owner === 2 ? '1' : '0'); // 歩 for Black, と for White
             case 'MuTorere': return this.goStone(owner === 1 ? 2 : 1); // pale stones for White (the first player), dark for Black

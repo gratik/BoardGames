@@ -1,0 +1,45 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>Gin Rummy</h4>
+    <p>
+        Gin Rummy is a card game for two: draw and discard to turn your ten cards into melds, then knock
+        before your opponent does. This is one hand of it. Play against the computer, watch it play itself,
+        or play online.
+    </p>
+
+    <h5>Melds and deadwood</h5>
+    <ul>
+        <li>A <strong>set</strong> is three or four cards of the same rank: 7♠ 7♥ 7♣.</li>
+        <li>A <strong>run</strong> is three or more cards in a row in one suit: 4♦ 5♦ 6♦. Aces are low: A♣ 2♣ 3♣ is a run, Q♣ K♣ A♣ isn't.</li>
+        <li>A card can be in only one meld. Cards in no meld are <strong>deadwood</strong>: aces count 1, kings, queens and jacks 10, the rest their number.</li>
+        <li>The app keeps your hand melds first and works out your deadwood for you; the prompt shows it.</li>
+    </ul>
+
+    <h5>The deal</h5>
+    <ul>
+        <li>X deals ten cards each. The next card is turned up to start the <strong>discard pile</strong>; the rest are the <strong>stock</strong>.</li>
+        <li>O, the non-dealer, may take that upcard or pass. If O passes, X may take it or pass. If both pass, O draws from the stock.</li>
+    </ul>
+
+    <h5>Playing</h5>
+    <ul>
+        <li>On your turn, draw the top card of the <strong>stock</strong> or of the <strong>discard pile</strong>, then discard one card. You can't throw back a card you've just taken from the discard pile.</li>
+        <li>If only two cards are left in the stock and the player who drew discards without knocking, the hand is void: a draw.</li>
+    </ul>
+
+    <h5>Knocking and scoring</h5>
+    <ul>
+        <li>When the cards you'd keep after discarding have <strong>10 or less deadwood</strong>, you can <strong>knock</strong>: discard onto the knock spot. The hand ends and both hands are shown.</li>
+        <li>The defender lays off what deadwood they can on the knocker's melds (adding a fourth card to a set, or extending a run). The app does this for them.</li>
+        <li>If the knocker has less deadwood, the knocker wins the hand and scores the difference.</li>
+        <li>If the defender has the same or less, it's an <strong>undercut</strong>: the defender wins and scores the difference plus 25.</li>
+        <li>Knocking with no deadwood at all is <strong>gin</strong>: no laying off, and the knocker scores 25 plus the defender's deadwood.</li>
+    </ul>
+
+    <h5>Tips</h5>
+    <ul>
+        <li>Throw high deadwood early: a king that melds with nothing costs you 10 if your opponent knocks.</li>
+        <li>Watch what your opponent picks up from the discard pile, and don't throw them cards that go with it.</li>
+        <li>Knock early if you can: waiting for gin gives your opponent time to catch up, or to undercut you.</li>
+    </ul>
+</section>

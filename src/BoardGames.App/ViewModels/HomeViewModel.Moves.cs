@@ -186,8 +186,11 @@ public sealed partial class HomeViewModel
     }
 
     /// <summary>What the human should do next in games with a setup phase (fleet placement, code setting).</summary>
+    /// Once the game is over, how it was decided, where the rules say more than the winner (Gin Rummy's score).
     public string? PhaseHint =>
-        Mode != GameMode.CvC && !IsAiTurn && !InputLocked && _engine.Result == GameResult.InProgress
+        _engine.Result != GameResult.InProgress
+            ? (_engine.Rules as BoardGames.App.Core.Interfaces.IPhaseDescriber)?.DescribeResult(_engine.Board, NameOf)
+        : Mode != GameMode.CvC && !IsAiTurn && !InputLocked
             ? (_engine.Rules as BoardGames.App.Core.Interfaces.IPhaseDescriber)?.DescribePhase(_engine.Board, _engine.CurrentPlayer)
             : null;
 

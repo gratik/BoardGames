@@ -149,6 +149,8 @@ public static class WorldTour
                 "Not Chinese at all: it was published in Germany as Stern-Halma, and got its name when it was sold in America in the 1920s."),
             new(GameType.Hex, "Denmark and the United States", "1942",
                 "Invented by Piet Hein, and again by John Nash in 1948. It can never end in a draw."),
+            new(GameType.GinRummy, "United States", "1909",
+                "Created in New York by Elwood T. Baker and his son C. Graham Baker, it stayed a local game until it became a Hollywood fad in 1941, then swept the country during the Second World War."),
             new(GameType.CrazyEights, "United States", "1930s",
                 "First printed as Eights in the 1930s and crazy by the 1940s: follow suit or rank, and play an eight to call a new suit. Uno is its best-selling descendant."),
             new(GameType.Spider, "United States", "1949",

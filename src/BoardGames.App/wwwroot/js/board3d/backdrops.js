@@ -194,6 +194,32 @@ function paintFortiesKitchen(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#d8d0bc'], [1, '#a89c84']]); // linoleum
 }
 
+/** Gin Rummy: a 1930s railway club car at dusk: panelled walls, brass lamps and a window on the prairie going by. */
+function paintClubCar(ctx) {
+    vgrad(ctx, 0, HORIZON, [[0, '#4a2a18'], [1, '#2e1a0e']]);
+    // Walnut panels with brass beading.
+    for (let x = 0; x < PANO_W; x += 160) {
+        ctx.fillStyle = 'rgba(120, 70, 36, 0.35)'; ctx.fillRect(x + 10, 40, 140, HORIZON - 80);
+        ctx.strokeStyle = 'rgba(214, 170, 90, 0.5)'; ctx.lineWidth = 2; ctx.strokeRect(x + 10, 40, 140, HORIZON - 80);
+    }
+    // A long window on the prairie at sunset, the telegraph poles blurring by.
+    for (const wx of [200, 780, 1360]) {
+        const wy = 80, ww = 460, wh = 170;
+        vgrad(ctx, wy, wy + wh, [[0, '#f2a65a'], [0.55, '#f6d08a'], [0.6, '#8a7a40'], [1, '#5a5226']], wx, ww);
+        ctx.fillStyle = 'rgba(40, 24, 10, 0.7)';
+        for (let p = wx + 40; p < wx + ww; p += 150) { ctx.fillRect(p, wy + 30, 5, wh - 30); ctx.fillRect(p - 22, wy + 40, 50, 4); }
+        ctx.strokeStyle = '#c9a050'; ctx.lineWidth = 8; ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 22); ctx.stroke();
+    }
+    // Brass lamps with warm glows between the windows.
+    for (const lx of [720, 1300, 1880]) {
+        const g = ctx.createRadialGradient(lx, 150, 4, lx, 150, 90);
+        g.addColorStop(0, 'rgba(255, 220, 150, 0.85)'); g.addColorStop(1, 'rgba(255, 200, 120, 0)');
+        ctx.fillStyle = g; ctx.fillRect(lx - 90, 60, 180, 180);
+        ctx.fillStyle = '#d8b060'; ctx.beginPath(); ctx.arc(lx, 150, 12, 0, Math.PI * 2); ctx.fill();
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#6a1e22'], [1, '#3a0e10']]); // a red carpet
+}
+
 /** Pyramid: a hotel terrace at Giza at dusk: a balustrade, palms, and the pyramids against a violet sky. */
 function paintGizaTerrace(ctx) {
     const r = rng(1869);
@@ -2425,6 +2451,7 @@ const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
+    GinRummy: { pano: paintClubCar, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#3a2416', sun: '#ffe2b0', hemi: '#f4d8b0', ground: '#4a1416' },
     CrazyEights: { pano: paintFortiesKitchen, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#e0d4b4', sun: '#fff4dc', hemi: '#fff4e4', ground: '#a89c84' },
     Pyramid: { pano: paintGizaTerrace, floor: 'flagstone', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#c88a6a', sun: '#ffd8a0', hemi: '#f0d8c0', ground: '#7a5e40' },
     Golf: { pano: paintGolfClubhouse, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#5e4028', sun: '#fff4e0', hemi: '#f0e8d8', ground: '#183018' },
