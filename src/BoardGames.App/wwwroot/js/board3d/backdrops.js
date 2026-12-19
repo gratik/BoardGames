@@ -165,6 +165,42 @@ function paintDeck(ctx) {
     vgrad(ctx, HORIZON + 92, PANO_H, [[0, '#8a6a44'], [1, '#4a321c']]);
 }
 
+/** Klondike: a gold-rush cabin in the Yukon: log walls, a pot-bellied stove, an oil lamp, a window on snowy peaks. */
+function paintYukonCabin(ctx) {
+    const r = rng(1897);
+    vgrad(ctx, 0, HORIZON, [[0, '#6a4426'], [1, '#4a2e18']]);
+    // Log walls: rounded courses with dark chinking between them.
+    for (let y = 0; y < HORIZON; y += 34) {
+        vgrad(ctx, y, y + 30, [[0, '#8a5a32'], [0.5, '#9a6a3e'], [1, '#5a3a1e']]);
+        ctx.fillStyle = 'rgba(30, 18, 8, 0.8)'; ctx.fillRect(0, y + 30, PANO_W, 4);
+        for (let k = 0; k < 10; k++) { ctx.fillStyle = 'rgba(40, 24, 10, 0.35)'; ctx.fillRect(r() * PANO_W, y + 6 + r() * 18, 40 + r() * 80, 2); }
+    }
+    // The window: snowy peaks under a cold sky, four panes.
+    const wx = 860, wy = 110, ww = 330, wh = 210;
+    vgrad(ctx, wy, wy + wh, [[0, '#7fa6c8'], [0.6, '#c8dceb'], [1, '#e8f0f4']], wx, ww);
+    ctx.fillStyle = '#eef4f8';
+    for (const [x, peak, base] of [[wx + 20, wy + 70, 150], [wx + 140, wy + 40, 200], [wx + 260, wy + 90, 140]]) {
+        ctx.beginPath(); ctx.moveTo(x - base / 2, wy + wh); ctx.lineTo(x + 40, peak); ctx.lineTo(x + base / 2 + 40, wy + wh); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = '#2e4a3a'; for (let k = 0; k < 14; k++) { const x = wx + 10 + k * 24, h = 30 + r() * 30; ctx.beginPath(); ctx.moveTo(x, wy + wh); ctx.lineTo(x + 9, wy + wh - h); ctx.lineTo(x + 18, wy + wh); ctx.closePath(); ctx.fill(); }
+    ctx.strokeStyle = '#3a2210'; ctx.lineWidth = 14; ctx.strokeRect(wx, wy, ww, wh);
+    ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.moveTo(wx, wy + wh / 2); ctx.lineTo(wx + ww, wy + wh / 2); ctx.stroke();
+    // A pot-bellied stove glowing at the door, its pipe up the wall.
+    const sx = 360;
+    ctx.fillStyle = '#1e1e20'; ctx.fillRect(sx - 12, 0, 24, HORIZON - 190);
+    ctx.beginPath(); ctx.ellipse(sx, HORIZON - 110, 70, 90, 0, 0, Math.PI * 2); ctx.fill();
+    glowDot(ctx, sx, HORIZON - 100, 70, 'rgba(255, 120, 40, 0.5)');
+    ctx.fillStyle = '#f08a30'; ctx.fillRect(sx - 26, HORIZON - 120, 52, 30);
+    // An oil lamp on a shelf, a pick and a gold pan hung on the logs.
+    ctx.fillStyle = '#3a2210'; ctx.fillRect(1480, 250, 220, 12);
+    glowDot(ctx, 1590, 214, 120, 'rgba(255, 210, 130, 0.45)');
+    blob(ctx, 1590, 222, 16, 26, '#f6d890');
+    ctx.fillStyle = '#7a5a2a'; ctx.beginPath(); ctx.ellipse(1300, 190, 46, 14, 0, 0, Math.PI * 2); ctx.fill(); // the gold pan
+    ctx.strokeStyle = '#4a3018'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(1830, 120); ctx.lineTo(1830, 300); ctx.stroke(); // the pick's handle
+    ctx.strokeStyle = '#5a5a62'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(1780, 130); ctx.quadraticCurveTo(1830, 105, 1880, 130); ctx.stroke();
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#5a3a20'], [1, '#2a180c']]);
+}
+
 /** Pegbridge: a 1960s den: walnut panelling, a long low shelf of game boxes made to look like books, a starburst clock. */
 function paintBookshelfDen(ctx) {
     const r = rng(1703);
@@ -2256,6 +2292,7 @@ const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
+    Klondike: { pano: paintYukonCabin, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#b89a78', sun: '#ffe2b8', hemi: '#f2dcc0', ground: '#4a3020' },
     Pegbridge: { pano: paintBookshelfDen, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#c8b898', sun: '#fff0d8', hemi: '#f2e6cc', ground: '#5a4026' },
     Threeways: { pano: paintCanalAttic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#3a3448', sun: '#ffe2b8', hemi: '#e8dcc8', ground: '#4a3424' },
     Y: { pano: paintCommonRoom, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#d8cdb8', sun: '#fff2dc', hemi: '#f4ead8', ground: '#5a4430' },

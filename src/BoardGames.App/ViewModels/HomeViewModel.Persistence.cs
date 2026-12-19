@@ -139,6 +139,8 @@ public sealed partial class HomeViewModel
         // PvC stats are from the human's point of view; PvP/CvC keep X as the reference side.
         var reference = Mode == GameMode.PvC ? HumanSide : Mode == GameMode.Online ? Seat : Player.X;
         var referenceWins = reference.WinFor();
+        // Patience isn't played against anyone, so it stays out of the vs-computer tallies; its own record (below) keeps the deals solved.
+        if (!IsSolo)
         switch (_engine.Result)
         {
             case GameResult.Draw: await _statsService.IncrementDrawAsync(Mode); break;
@@ -150,7 +152,8 @@ public sealed partial class HomeViewModel
         if (_progress is not null && Mode is GameMode.PvC or GameMode.Online)
         {
             var outcome = _engine.Result == GameResult.Draw ? Outcome.Draw : _engine.Result == referenceWins ? Outcome.Win : Outcome.Loss;
-            await AnnounceAsync(await _progress.RecordGameAsync(SelectedGame, outcome, _engine.MoveHistory.Count, Difficulty, Mode));
+            // A solved deal is no win over the computer, whatever the hint level: no "beat it on Hard" credit.
+            await AnnounceAsync(await _progress.RecordGameAsync(SelectedGame, outcome, _engine.MoveHistory.Count, IsSolo ? Difficulty.Medium : Difficulty, Mode));
         }
     }
 }

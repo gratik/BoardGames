@@ -189,6 +189,14 @@ public static class TutorialCatalog
             Play("Your turn again.", showMoves: false),
             Say(Finish),
         ]),
+        new(GameType.Klondike,
+        [
+            Say("Klondike is patience for one: there's no opponent. The aim is to build all four suits up from ace to king on the foundations, top right."),
+            Play("Press Deal, or click the pack, to shuffle and lay out seven columns. Only the last card of each is face up."),
+            Say("In the columns, build down in alternating colours: a red 6 on a black 7. A card moves with every card on it, and the card it uncovers turns over. Only a king can go into an empty column."),
+            Play("Your move: click a card, then where it can go. If nothing fits, click the stock, top left, to turn over a card."),
+            Say("Send aces home as they appear, then build each suit up: 2, 3, 4 and on to the king. When the stock runs out, click it to turn the waste back over. That's the basics. Press Finish to deal a real game."),
+        ]),
         new(GameType.Pegbridge,
         [
             Say("Pegbridge is played on a pegboard. You play Red and join the top and bottom edges; the computer plays Black and joins left and right. Neither of you may use the rows along the other's edges."),

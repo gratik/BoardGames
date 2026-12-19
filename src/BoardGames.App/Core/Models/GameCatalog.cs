@@ -23,6 +23,7 @@ namespace BoardGames.App.Core.Models;
 /// <param name="ShowsCaptures">Pieces only ever leave the board by capture, so the status bar shows what each side has taken.</param>
 /// <param name="PlayerCounts">How many players the game can be played by; null means two only.</param>
 /// <param name="Variants">Rules the player can choose between (the first is the default); null means one set of rules.</param>
+/// <param name="Solo">Played alone (patience): only X ever moves, the computer can play it for you but never against you, and it isn't played online.</param>
 public sealed record GameDescriptor(
     GameType Type,
     string Name,
@@ -37,7 +38,8 @@ public sealed record GameDescriptor(
     string Tagline = "",
     bool ShowsCaptures = false,
     IReadOnlyList<int>? PlayerCounts = null,
-    IReadOnlyList<GameVariant>? Variants = null)
+    IReadOnlyList<GameVariant>? Variants = null,
+    bool Solo = false)
 {
     /// <summary>The player counts on offer (just 2 for most games).</summary>
     public IReadOnlyList<int> SupportedPlayerCounts => PlayerCounts ?? [2];
@@ -211,6 +213,11 @@ public static class GameCatalog
             Icon: "🏠", Tagline: "Lizzie Magie's 1904 game that Monopoly was copied from: buy lots, pay rent, mind the poorhouse, for 2 to 4",
             PlayerCounts: LandlordsGameRules.PlayerCounts,
             Variants: LandlordsGameRules.Variants.Select(v => new GameVariant(v, LandlordsGameRules.Size)).ToList()),
+        new(GameType.Klondike, "Klondike Solitaire", typeof(KlondikeRules), KlondikeRules.Size,
+            FirstSide: "You", SecondSide: "The cards",
+            Icon: "🃏", Tagline: "The patience most people just call solitaire: build the four suits up from their aces, for one player",
+            Variants: KlondikeRules.Variants.Select(v => new GameVariant(v, KlondikeRules.Size)).ToList(),
+            Solo: true),
         new(GameType.Lasca, "Lasca", typeof(LascaRules), LascaRules.Size,
             FirstSide: "White (moves first)", SecondSide: "Black", ShowsCaptures: false,
             Icon: "🗼", Tagline: "Emanuel Lasker's 1911 draughts game: captured men aren't removed but stack up as prisoners under the column that jumped them"),
@@ -247,6 +254,9 @@ public static class GameCatalog
     /// <summary>Whether the status bar should show each side's captured pieces.</summary>
     public static bool ShowsCaptures(GameType game) => ByType.TryGetValue(game, out var d) && d.ShowsCaptures;
 
+    /// <summary>Whether the game is played alone (patience).</summary>
+    public static bool IsSolo(GameType game) => ByType.TryGetValue(game, out var d) && d.Solo;
+
     /// <summary>
     /// The status bar's turn icon for <paramref name="side"/>: the game's own piece. <c>Tinted</c> icons
     /// are plain shapes drawn in the player's colour; the others carry their own colours.
@@ -274,6 +284,7 @@ public static class GameCatalog
             GameType.Y => (first ? "⚫" : "⚪", false), // the default traditional stones, as Go
             GameType.Threeways => (first ? "🟠" : "🟢", false),
             GameType.Pegbridge => (first ? "🔴" : "⚫", false),
+            GameType.Klondike => ("🃏", false),
             GameType.Hnefatafl => (first ? "⚔️" : "🛡", false),
             GameType.Xiangqi or GameType.Janggi => (PalaceChess.Glyph(game, PieceType.King, side), true),
             GameType.Hex => ("⬢", true),

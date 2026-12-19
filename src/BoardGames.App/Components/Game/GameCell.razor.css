@@ -198,3 +198,25 @@
     transform: scale(1.1) translateY(-8px);
     box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
 }
+
+/* Klondike: a card as its corner index, or a patterned back. */
+.playing-card {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.4em;
+    padding: 0.05em 0.25em;
+    border: 1px solid #9a9a9a;
+    border-radius: 4px;
+    background: #fdfdf8;
+    font-weight: 700;
+    font-size: 0.8em;
+    line-height: 1.3;
+}
+.card-red { color: #c0262d; }
+.card-black { color: #1d1d1d; }
+.card-back {
+    min-height: 1.3em;
+    color: #fff;
+    background: repeating-linear-gradient(45deg, #6b1f2a 0 3px, #8e3340 3px 6px);
+}

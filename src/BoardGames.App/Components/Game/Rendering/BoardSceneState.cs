@@ -318,5 +318,5 @@ public sealed record BoardSceneState
     }
 
     /// <summary>Games whose 3D view reads the cells' counts (seeds, stacks, dice, promotions, pieces in hand).</summary>
-    private static bool SendsCounts(GameType game) => game is GameType.LAttaque or GameType.Pegbridge or GameType.Mancala or GameType.ToguzKorgool or GameType.NineMensMorris or GameType.Backgammon or GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.BaghChal or GameType.AaduPuli or GameType.Shogi or GameType.Bao or GameType.Patolli or GameType.Puluc or GameType.Lasca or GameType.Yote or GameType.Dominoes or GameType.LandlordsGame;
+    private static bool SendsCounts(GameType game) => game is GameType.LAttaque or GameType.Klondike or GameType.Pegbridge or GameType.Mancala or GameType.ToguzKorgool or GameType.NineMensMorris or GameType.Backgammon or GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.BaghChal or GameType.AaduPuli or GameType.Shogi or GameType.Bao or GameType.Patolli or GameType.Puluc or GameType.Lasca or GameType.Yote or GameType.Dominoes or GameType.LandlordsGame;
 }

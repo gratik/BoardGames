@@ -65,6 +65,7 @@ public sealed class OnlineRoomService
     /// <exception cref="RoomLimitException">Too many rooms are open, or this player hosts too many.</exception>
     public async Task<OnlineRoom> CreateAsync(string clientId, string hostName, GameType game, BoardConfiguration config, string? connection = null)
     {
+        if (GameCatalog.IsSolo(game)) throw new RoomLimitException($"{GameCatalog.DisplayName(game)} is played alone, so it can't be played online.");
         string key = RoomSnapshot.ClientKey(clientId);
         OnlineRoom room;
         lock (_createLock)

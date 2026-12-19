@@ -87,11 +87,14 @@ public sealed partial class HomeViewModel : IDisposable
     public TimeControl? Clock { get; private set; }
 
     /// <summary>Clocks are for two players taking turns: not against each other's computers, nor in a lesson or puzzle.</summary>
-    public bool IsClockSupported => Mode != GameMode.CvC && (Mode == GameMode.Online || PlayerCount == 2) && Tutorial is null && Puzzle is null && SharedView is null;
+    public bool IsClockSupported => Mode != GameMode.CvC && !IsSolo && (Mode == GameMode.Online || PlayerCount == 2) && Tutorial is null && Puzzle is null && SharedView is null;
 
     private TimeControl? ClockFor(GameMode mode, int players) => mode != GameMode.CvC && players == 2 ? Clock : null;
     public IReadOnlyList<GameVariant> Variants => GameCatalog.Get(SelectedGame).Variants ?? [];
     public bool IsVariantSupported => Variants.Count > 1 && !IsOnline;
+
+    /// <summary>A game played alone (patience): you play it, or watch the computer play it; never online.</summary>
+    public bool IsSolo => GameCatalog.IsSolo(SelectedGame);
 
     /// <summary>The player counts the current game offers; the header shows a picker when there is a choice.</summary>
     public IReadOnlyList<int> PlayerCounts => GameCatalog.Get(SelectedGame).SupportedPlayerCounts;
@@ -356,6 +359,7 @@ public sealed partial class HomeViewModel : IDisposable
 
     public async Task HandleModeChangedAsync(GameMode mode)
     {
+        if (IsSolo && mode is GameMode.PvP or GameMode.Online) mode = GameMode.PvC; // played alone: "Play" is the computer-free PvC
         if (mode != GameMode.Online) LeaveRoom();
         EndTv();
         await DropGauntletAsync();
@@ -394,7 +398,7 @@ public sealed partial class HomeViewModel : IDisposable
     {
         EndTutorial();
         EndPuzzle();
-        HumanSide = PlayerTurns.InPlay(PlayerCount).Contains(side) ? side : Player.X;
+        HumanSide = PlayerTurns.InPlay(PlayerCount).Contains(side) && !IsSolo ? side : Player.X;
         AssignAiNamesIfNeeded();
         await StartNewGameAsync();
     }
@@ -445,6 +449,13 @@ public sealed partial class HomeViewModel : IDisposable
         Variant = 0;
         BoardSize = game.BoardSize;
         if (!game.Adjustable) Is3D = false;
+        if (game.Solo)
+        {
+            // Played alone: you take the cards (X), never online, and "PvP" means the same as playing.
+            if (Mode == GameMode.Online) LeaveRoom();
+            if (Mode is GameMode.PvP or GameMode.Online) Mode = GameMode.PvC;
+            HumanSide = Player.X;
+        }
         if (!game.SupportedPlayerCounts.Contains(PlayerCount))
         {
             PlayerCount = 2;

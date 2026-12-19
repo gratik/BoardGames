@@ -205,6 +205,11 @@ window.tttSound = (function () {
         Y: { voice: 'bell', tune: 'major', root: 67, beat: 0.12 },
         Threeways: { voice: 'bell', tune: 'pentatonic', root: 64, beat: 0.12 },
         Pegbridge: { voice: 'marimba', tune: 'major', root: 65, beat: 0.11 },
+        Klondike: {
+            voice: 'accordion', tune: 'major', root: 60, beat: 0.12,
+            // A card flicked down onto the baize: a soft, papery snap.
+            land: () => { noise(0.035, { freq: 3200, q: 2.5, gain: 0.35 }); noise(0.05, { freq: 900, q: 0.8, gain: 0.12, delay: 0.01 }); },
+        },
         DotsAndBoxes: { voice: 'whistle', tune: 'major', root: 67, beat: 0.12 },
         Hnefatafl: {
             voice: 'horn', tune: 'modal', root: 57, beat: 0.18,

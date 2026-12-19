@@ -36,6 +36,11 @@
                     }
                 </div>
             }
+            else if (CurrentGame == GameType.Klondike && Value != Player.None)
+            {
+                var (face, faceClass) = KlondikeFace;
+                <span class="playing-card @faceClass">@face</span>
+            }
             else if ((CurrentGame is GameType.Draughts or GameType.Breakthrough or GameType.Lasca) && (Piece == PieceType.Pawn || Piece == PieceType.King) && Value != Player.None)
             {
                 <div class="@($"checker-piece checker-{Value.ToString().ToLower()} {(Piece == PieceType.King ? "checker-king" : "")}")">
@@ -168,6 +173,19 @@
             _ => "ninny"
         };
         return $"images/takethebrain/{pieceName}-{side}.jpg";
+    }
+
+    /// <summary>A Klondike cell's card as text ("7♥") and its look: red, black, or a face-down back.</summary>
+    private (string Text, string Class) KlondikeFace
+    {
+        get
+        {
+            if (Index == KlondikeRules.StockCell) return ($"{Count - KlondikeRules.FaceDown}", "card-back");
+            if (Count >= KlondikeRules.FaceDown) return ("", "card-back");
+            int card = Index == KlondikeRules.WasteCell ? KlondikeRules.FanOf(Count).FirstOrDefault(-1) : Count - 1;
+            if (card < 0) return ("", "");
+            return (Card.Name(card), Card.IsRed(card) ? "card-red" : "card-black");
+        }
     }
 
     private string Symbol

@@ -31,7 +31,7 @@
             }
         </div>
     }
-    else
+    else if (!Solo)
     {
         @PlayerPlate(Player.O, PlayerOName, PlayerOColor)
     }
@@ -41,6 +41,8 @@
     /// <summary>The game engine providing current state.</summary>
     [Parameter, EditorRequired] public IGameEngine Engine { get; set; } = default!;
     [Parameter] public bool IsAiThinking { get; set; }
+    /// <summary>A game played alone (patience): one plate, and the result is solved or stuck rather than a win for a side.</summary>
+    [Parameter] public bool Solo { get; set; }
     [Parameter] public string PlayerXName { get; set; } = "Player X";
     [Parameter] public string PlayerOName { get; set; } = "Player O";
     [Parameter] public string PlayerXColor { get; set; } = "#1976d2";
@@ -134,7 +136,7 @@
         return (parts[0].Substring(0, 1) + parts[^1].Substring(0, 1)).ToUpper();
     }
 
-    private string StatusText => Engine.Result switch
+    private string StatusText => Solo ? SoloText : Engine.Result switch
     {
         var r when r.IsWin() => $"{NameOf(r.Winner())} wins!{Because} 🎉",
         GameResult.Draw  => Engine.ResultReason is { } reason ? $"Draw — {reason.ToLowerInvariant()}" : "It's a draw!",
@@ -143,11 +145,19 @@
                 : $"{NameOf(Engine.CurrentPlayer)}'s turn"
     };
 
+    private string SoloText => Engine.Result switch
+    {
+        GameResult.XWins => "Solved! Every card is home 🎉",
+        GameResult.InProgress => Engine.Mode == GameMode.CvC ? $"{PlayerXName} is playing" : "Your move",
+        _ => "Stuck: no move left can help",
+    };
+
     /// <summary>" (checkmate)" when the rules gave a reason for the win.</summary>
     private string Because => Engine.ResultReason is { } reason ? $" ({reason.ToLowerInvariant()})" : "";
 
     private string StatusIcon => Engine.Result switch
     {
+        GameResult.OWins when Solo => "🃏",
         var r when r.IsWin() => "🏆",
         GameResult.Draw => "🤝",
         _ => TurnIcon.Glyph

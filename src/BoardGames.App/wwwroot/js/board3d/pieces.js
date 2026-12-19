@@ -102,6 +102,7 @@ export class PieceFactory {
             case 'MakYek': return this.goStone(owner === 1 ? 2 : 1); // likewise: White moves first
             case 'Yote': return this.yotePiece(owner, variant);
             case 'Dominoes': return this.domino(variant);
+            case 'Klondike': return this.klondikeCards(variant);
             case 'HasamiShogi': return this.shogiPiece('Pawn', owner, owner === 2 ? '1' : '0'); // 歩 for Black, と for White
             case 'MuTorere': return this.goStone(owner === 1 ? 2 : 1); // pale stones for White (the first player), dark for Black
             case 'Amazons': return piece === 'Arrow' ? this.amazonArrow(owner) : this.chess('Queen', owner);
@@ -1063,6 +1064,115 @@ export class PieceFactory {
         }
         pip.dispose();
         return root;
+    }
+
+    /**
+     * Klondike's cards. Variant: a card's count (card + 1, plus 100 face down); "s|n" for the stock, a
+     * pile of n backs; "w|count" for the waste, its top card or (Draw three) a fan of three, as
+     * KlondikeRules.FanOf reads them.
+     */
+    klondikeCards(variant) {
+        const B = this.B;
+        const W = 1.1, D = 1.5, T = 0.012;
+        const card = (parent, id, faceDown, x = 0, y = 0) => {
+            const slab = B.MeshBuilder.CreateBox('kl-card', { width: W, height: T, depth: D, faceUV: this.cardUV() }, this.scene);
+            slab.position.set(x, y + T / 2, 0);
+            slab.material = faceDown ? this.klondikeBack() : this.klondikeFace(id);
+            slab.parent = parent;
+        };
+        if (variant.startsWith('s|')) {
+            const n = parseInt(variant.slice(2), 10) || 0;
+            if (n <= 0) return null;
+            const root = this.root(`kl-stock-${n}`);
+            const height = T + n * 0.004;
+            const stack = B.MeshBuilder.CreateBox('kl-stock', { width: W, height, depth: D, faceUV: this.cardUV() }, this.scene);
+            stack.position.y = height / 2;
+            stack.material = this.klondikeBack(); stack.parent = root;
+            return root;
+        }
+        if (variant.startsWith('w|')) {
+            let count = parseInt(variant.slice(2), 10) || 0;
+            const fan = [];
+            for (let k = 0; k < 3 && count > 0; k++, count = Math.floor(count / 53)) if (count % 53 > 0) fan.push(count % 53 - 1);
+            if (!fan.length) return null;
+            const root = this.root(`kl-waste-${variant}`);
+            // Bottom of the fan first, each card a little to the right of and above the one before; the top card is the last.
+            fan.reverse().forEach((id, k) => card(root, id, false, k * 0.3, k * (T + 0.002)));
+            return root;
+        }
+        const n = parseInt(variant, 10) || 0;
+        if (n <= 0) return null;
+        const root = this.root(`kl-card-${n}`);
+        card(root, (n % 100) - 1, n >= 100);
+        return root;
+    }
+
+    /** A card's face: its index (rank and suit) at the top, where a column's overlap leaves it showing, and a large suit or court letter below. */
+    klondikeFace(id) {
+        const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+        const suits = ['♠', '♥', '♦', '♣'];
+        const rank = ranks[id % 13], suit = suits[Math.floor(id / 13)];
+        const red = Math.floor(id / 13) === 1 || Math.floor(id / 13) === 2;
+        return this.mats.canvas(`kl-face-${id}`, 350, 256, (ctx) => {
+            const ink = red ? '#c0262d' : '#1b1b1f';
+            const w = 256, h = 350;
+            this.klondikeUpright(ctx);
+            ctx.fillStyle = '#fbfaf4'; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = '#c8c4b8'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, w - 4, h - 4);
+            ctx.fillStyle = ink; ctx.textBaseline = 'top';
+            const symbol = '"Segoe UI Symbol", "Segoe UI", system-ui, sans-serif';
+            // The index, big enough to read on a column's overlapping strip.
+            ctx.textAlign = 'left';
+            ctx.font = `800 ${rank === '10' ? 58 : 66}px "Segoe UI", system-ui, sans-serif`;
+            ctx.fillText(rank, 14, 8);
+            const rankW = ctx.measureText(rank).width;
+            ctx.font = `700 58px ${symbol}`;
+            ctx.fillText(suit, 20 + rankW, 12);
+            ctx.textAlign = 'right';
+            ctx.font = `700 50px ${symbol}`;
+            ctx.fillText(suit, w - 14, 14);
+            // The middle: a court letter in a frame, or one large suit.
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            if ('JQK'.includes(rank)) {
+                ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.strokeRect(46, 96, w - 92, h - 130);
+                ctx.fillStyle = red ? 'rgba(192, 38, 45, 0.08)' : 'rgba(27, 27, 31, 0.06)'; ctx.fillRect(46, 96, w - 92, h - 130);
+                ctx.fillStyle = ink;
+                ctx.font = '800 120px Georgia, "Times New Roman", serif'; ctx.fillText(rank, w / 2, h * 0.56);
+                ctx.font = `700 44px ${symbol}`; ctx.fillText(suit, w / 2, h * 0.84);
+            } else {
+                ctx.font = `700 ${rank === 'A' ? 170 : 130}px ${symbol}`;
+                ctx.fillText(suit, w / 2, h * 0.6);
+            }
+        }, { gloss: 0.35 });
+    }
+
+    /**
+     * The box's top face shows its texture a quarter turn round: the canvas's x runs down the card and its
+     * y across it. So the canvas is landscape (350 × 256), and this turns the drawing so it can be done as
+     * an upright 256 × 350 card, the index at the top left, at the far edge of the card on the table.
+     */
+    klondikeUpright(ctx) {
+        ctx.setTransform(0, -1, 1, 0, 0, 256);
+    }
+
+    /** The back of every card: an oxblood lattice inside a cream border, with a gold diamond at its heart. */
+    klondikeBack() {
+        return this.mats.canvas('kl-back', 350, 256, (ctx) => {
+            const w = 256, h = 350;
+            this.klondikeUpright(ctx);
+            ctx.fillStyle = '#f3ecdc'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#6b1f2a'; ctx.fillRect(16, 16, w - 32, h - 32);
+            ctx.strokeStyle = 'rgba(243, 220, 190, 0.35)'; ctx.lineWidth = 2;
+            ctx.save(); ctx.beginPath(); ctx.rect(16, 16, w - 32, h - 32); ctx.clip();
+            for (let k = -h; k < w + h; k += 22) {
+                ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k + h, h); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(k + h, 0); ctx.lineTo(k, h); ctx.stroke();
+            }
+            ctx.restore();
+            ctx.strokeStyle = '#d4a84a'; ctx.lineWidth = 4; ctx.strokeRect(26, 26, w - 52, h - 52);
+            ctx.fillStyle = '#d4a84a';
+            ctx.beginPath(); ctx.moveTo(w / 2, h / 2 - 40); ctx.lineTo(w / 2 + 28, h / 2); ctx.lineTo(w / 2, h / 2 + 40); ctx.lineTo(w / 2 - 28, h / 2); ctx.closePath(); ctx.fill();
+        }, { gloss: 0.4 });
     }
 
     /**

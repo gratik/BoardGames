@@ -326,6 +326,8 @@ public static class CellDescription
                 return LascaCell(index, owner, count);
             case GameType.Camelot when size == CamelotRules.Size:
                 return CamelotCell(index, owner, piece);
+            case GameType.Klondike when size == KlondikeRules.Size:
+                return KlondikeCell(index, owner, count);
             case GameType.Pegbridge when size == PegbridgeRules.Size:
             {
                 if (!PegbridgeRules.IsHole(index)) return "Not a hole";
@@ -763,5 +765,29 @@ public static class CellDescription
             default:
                 return null;
         }
+    }
+    /// <summary>"Column 3, card 4, seven of hearts", "Stock, 24 cards", "Hearts foundation, up to the three".</summary>
+    private static string KlondikeCell(int index, Player owner, int count)
+    {
+        if (index == KlondikeRules.StockCell)
+            return owner == Player.None ? "Stock, empty" : $"Stock, {count - KlondikeRules.FaceDown} {(count - KlondikeRules.FaceDown == 1 ? "card" : "cards")}";
+        if (index == KlondikeRules.WasteCell)
+        {
+            if (owner == Player.None) return "Waste, empty";
+            var fan = KlondikeRules.FanOf(count);
+            return fan.Length == 1 ? $"Waste, {Card.Words(fan[0])}" : $"Waste, {Card.Words(fan[0])} on top of {string.Join(" and ", fan.Skip(1).Select(Card.Words))}";
+        }
+        if (KlondikeRules.IsFoundation(index))
+        {
+            string suit = Card.SuitWords[index - KlondikeRules.Foundation(0)];
+            string title = char.ToUpperInvariant(suit[0]) + suit[1..];
+            return owner == Player.None ? $"{title} foundation, empty" : $"{title} foundation, up to the {Card.Words(count - 1).Split(' ')[0]}";
+        }
+        if (!KlondikeRules.IsTableau(index)) return "Empty space";
+        int col = KlondikeRules.ColumnOf(index) + 1, depth = KlondikeRules.DepthOf(index) + 1;
+        if (owner == Player.None) return depth == 1 ? $"Column {col}, empty" : $"Column {col}, card {depth}, empty";
+        return count >= KlondikeRules.FaceDown
+            ? $"Column {col}, card {depth}, face down"
+            : $"Column {col}, card {depth}, {Card.Words(count - 1)}";
     }
 }

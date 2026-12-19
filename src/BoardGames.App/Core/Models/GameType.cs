@@ -60,5 +60,6 @@ public enum GameType
     Overboard,
     Y,
     Threeways,
-    Pegbridge
+    Pegbridge,
+    Klondike
 }

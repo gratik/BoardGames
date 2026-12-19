@@ -28,6 +28,7 @@ public static class BoardShape
         GameType.LAttaque when size == LAttaqueRules.Size => LAttaqueRules.Columns, // files a–i; the column beyond keeps the state
         GameType.Outbreak when size == OutbreakRules.Size => OutbreakRules.Columns, // a row that keeps count, then the 7×7 dish
         GameType.Camelot when size == CamelotRules.Size => CamelotRules.Columns, // files A–L; the four columns beyond keep the move's state
+        GameType.Klondike when size == KlondikeRules.Size => KlondikeRules.Columns, // the 7 columns of cards; the rest keep the piles and state
         GameType.Goose when size == GooseRules.BoardDimension => GooseRules.Columns, // the 8×8 spiral, and a row that keeps the turn
         _ => size,
     };

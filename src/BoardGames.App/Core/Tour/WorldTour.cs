@@ -145,6 +145,8 @@ public static class WorldTour
                 "Not Chinese at all: it was published in Germany as Stern-Halma, and got its name when it was sold in America in the 1920s."),
             new(GameType.Hex, "Denmark and the United States", "1942",
                 "Invented by Piet Hein, and again by John Nash in 1948. It can never end in a draw."),
+            new(GameType.Klondike, "United States", "1907",
+                "The patience most people just call solitaire, first written down in Hoyle's Games in 1907. Nobody knows why it's named after the Yukon's gold rush, or if it is."),
             new(GameType.Pegbridge, "United States", "1962",
                 "Pegs and knight's-move links, in the family of Alex Randolph's TwixT, one of 3M's bookshelf games: bridge your edges before your opponent walls them off."),
             new(GameType.Y, "United States", "1953",

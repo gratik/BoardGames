@@ -15,7 +15,7 @@ public sealed partial class HomeViewModel
     public Personality? Personality { get; private set; }
 
     /// <summary>The personality playing now: only in PvC.</summary>
-    public Personality? ActivePersonality => Mode == GameMode.PvC ? Personality : null;
+    public Personality? ActivePersonality => Mode == GameMode.PvC && !IsSolo ? Personality : null; // nobody to banter with at patience
 
     /// <summary>What the personality said last, for the speech bubble; null when there's nothing to say.</summary>
     public string? Banter { get; private set; }

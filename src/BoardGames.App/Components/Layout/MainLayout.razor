@@ -22,10 +22,19 @@
                 <GamePicker Selected="ViewModel.SelectedGame" OnPick="ViewModel.PlayFromLobbyAsync" OnBrowseAll="ViewModel.OpenLobbyAsync" />
                 <div class="header-separator"></div>
                 <select class="select-sm" value="@ViewModel.Mode" @onchange="HandleModeChange">
-                    <option value="@GameMode.PvP">PvP</option>
-                    <option value="@GameMode.PvC">PvC</option>
-                    <option value="@GameMode.CvC">CvC</option>
-                    @if (ViewModel.OnlineAvailable)
+                    @if (ViewModel.IsSolo)
+                    {
+                        @* Patience is played alone: you play, or watch the computer play. *@
+                        <option value="@GameMode.PvC">Play</option>
+                        <option value="@GameMode.CvC">Watch</option>
+                    }
+                    else
+                    {
+                        <option value="@GameMode.PvP">PvP</option>
+                        <option value="@GameMode.PvC">PvC</option>
+                        <option value="@GameMode.CvC">CvC</option>
+                    }
+                    @if (ViewModel.OnlineAvailable && !ViewModel.IsSolo)
                     {
                         <option value="@GameMode.Online">Online</option>
                     }
@@ -59,7 +68,7 @@
                         }
                     </select>
                 }
-                @if (ViewModel.Mode == GameMode.PvC)
+                @if (ViewModel.Mode == GameMode.PvC && !ViewModel.IsSolo)
                 {
                     <select class="select-sm side-select" value="@ViewModel.HumanSide" @onchange="HandleHumanSideChange" title="Which side you play">
                         @foreach (var side in ViewModel.Seats)
@@ -73,7 +82,7 @@
                     <option value="@Difficulty.Easy">Easy</option>
                     <option value="@Difficulty.Medium">Med</option>
                     <option value="@Difficulty.Hard">Hard</option>
-                    @if (ViewModel.Mode == GameMode.PvC)
+                    @if (ViewModel.Mode == GameMode.PvC && !ViewModel.IsSolo)
                     {
                         <option value="match" title="Eases off while it's ahead and pushes while it's behind, so games stay close">⚖️ Match me</option>
                         <optgroup label="Personalities">

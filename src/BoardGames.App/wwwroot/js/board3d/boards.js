@@ -62,6 +62,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Kolowis': return buildKolowis(B, scene, mats, state);
         case 'Yote': return buildYote(B, scene, mats, state);
         case 'Dominoes': return buildDominoes(B, scene, mats, state);
+        case 'Klondike': return buildKlondike(B, scene, mats, state);
         case 'Shogi': return buildShogi(B, scene, mats, state);
         case 'Bao': return buildBao(B, scene, mats, state);
         case 'Patolli': return buildPatolli(B, scene, mats, state);
@@ -3762,6 +3763,74 @@ function buildDominoes(B, scene, mats, state) {
     for (let seat = 0; seat < players; seat++)
         for (let j = 0; j < DOMINOES.handSlots; j++) add(DOMINOES.handStart + seat * DOMINOES.handSlots + j, DOMINOES.handPos(seat, j, state), 0.74, 0.74);
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.42 }, markerLift: 0.2 };
+}
+
+// ── Klondike: a card table of blue-green baize, the stock, waste and foundations along the top ─
+
+/**
+ * The same geometry as KlondikeRules: a 20×20 grid (cell = row × 20 + column) of which 7 columns show.
+ * Row 0 is the stock (column 0), the waste (1) and the foundations (3–6, ♠ ♥ ♦ ♣); rows 1–19 are
+ * the columns of cards, each card a little further down the table and a little higher than the last.
+ */
+export const KLONDIKE = {
+    size: 20, cols: 7, gap: 1.32, step: 0.34, lift: 0.016, topZ: 3.95, tableauZ: 2.15, cardW: 1.1, cardD: 1.5,
+    /** [x, z, y] of a cell's card. */
+    place(i) {
+        const r = Math.floor(i / 20), c = i % 20, x = (c - 3) * KLONDIKE.gap;
+        return r === 0 ? [x, KLONDIKE.topZ, 0] : [x, KLONDIKE.tableauZ - (r - 1) * KLONDIKE.step, (r - 1) * KLONDIKE.lift];
+    },
+};
+
+function buildKlondike(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const K = KLONDIKE, W = K.cols * K.gap + 1.0, top = K.topZ + K.cardD / 2 + 0.45, bottom = K.tableauZ - 18 * K.step - K.cardD / 2 - 0.35;
+    const D = top - bottom, cz = (top + bottom) / 2, res = 100;
+
+    const rim = B.MeshBuilder.CreateBox('kl-rim', { width: W + 0.5, height: 0.3, depth: D + 0.5 }, scene);
+    rim.position.set(0, -0.16, cz);
+    rim.material = mats.wood('kl-rim', '#5a2e1a', '#2a120a', 1907, 0.5);
+    rim.receiveShadows = true; rim.isPickable = false; rim.parent = root;
+
+    const felt = B.MeshBuilder.CreateGround('kl-felt', { width: W, height: D }, scene);
+    felt.position.set(0, 0.001, cz);
+    felt.material = mats.canvas('kl-felt', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+        ctx.fillStyle = '#1d4a52'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 16000; k++) { ctx.fillStyle = Math.random() < 0.5 ? 'rgba(0, 0, 0, 0.07)' : 'rgba(255, 255, 255, 0.035)'; ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+        const g = ctx.createRadialGradient(w / 2, h * 0.45, h * 0.15, w / 2, h / 2, h * 0.75);
+        g.addColorStop(0, 'rgba(255, 255, 230, 0.07)'); g.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        // Where the cards go: soft outlines, the foundations marked with their suits, the stock with a turn-over arrow.
+        const px = (x, z) => [(x + W / 2) * res, (cz + D / 2 - z) * res];
+        const slot = (x, z, mark, colour) => {
+            const [sx, sy] = px(x - K.cardW / 2, z + K.cardD / 2), sw = K.cardW * res, sh = K.cardD * res, r = 10;
+            ctx.strokeStyle = 'rgba(230, 240, 225, 0.35)'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.roundRect(sx, sy, sw, sh, r); ctx.stroke();
+            if (!mark) return;
+            ctx.fillStyle = colour; ctx.font = '600 70px "Segoe UI Symbol", "Segoe UI", system-ui, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(mark, sx + sw / 2, sy + sh / 2);
+        };
+        slot((0 - 3) * K.gap, K.topZ, '↻', 'rgba(230, 240, 225, 0.35)');
+        slot((1 - 3) * K.gap, K.topZ);
+        ['♠', '♥', '♦', '♣'].forEach((suit, s) => slot((3 + s - 3) * K.gap, K.topZ, suit, s === 1 || s === 2 ? 'rgba(240, 150, 150, 0.4)' : 'rgba(230, 240, 225, 0.32)'));
+        for (let c = 0; c < K.cols; c++) slot((c - 3) * K.gap, K.tableauZ);
+    }, { gloss: 0.03 });
+    felt.receiveShadows = true; felt.isPickable = false; felt.parent = root;
+
+    // Pick areas: a whole card for the top row and for a column's first card; a strip for the cards below,
+    // whose lower part the next card covers. Cards themselves are pickable too, and lie above these.
+    const add = (i, full) => {
+        const [x, z, y] = K.place(i);
+        const pos = new B.Vector3(x, y, z);
+        const d = full ? K.cardD : K.step;
+        const pick = B.MeshBuilder.CreateBox(`pick-${i}`, { width: K.cardW, height: 0.02, depth: d }, scene);
+        pick.position.set(x, 0.005, full ? z : z + K.cardD / 2 - d / 2);
+        pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
+        cells.set(i, { pos, pick });
+    };
+    for (const c of [0, 1, 3, 4, 5, 6]) add(c, true);
+    for (let r = 1; r < 20; r++) for (let c = 0; c < K.cols; c++) add(r * 20 + c, r === 1);
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.5 }, markerLift: 0.03 };
 }
 
 // ── The Landlord's Game: Lizzie Magie's 1904 board, a ring of 40 spaces round a printed centre ─
