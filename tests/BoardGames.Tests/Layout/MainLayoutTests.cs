@@ -171,14 +171,14 @@ public class MainLayoutTests : BunitContext
         string OpenHelp()
         {
             cut.FindAll(".header-actions .btn-icon").Last().Click();
-            return cut.WaitForElement(".game-list li.active").TextContent.Trim();
+            return cut.WaitForElement(".game-list li.active .game-list-name").TextContent.Trim();
         }
 
         PickGame("Chess");
         Assert.Equal("Chess", OpenHelp());
 
         // Browsing another game's rules, closing, then switching game: Help follows the new game.
-        cut.FindAll(".game-list li").First(li => li.TextContent.Trim() == "Backgammon").Click();
+        cut.FindAll(".game-list li").First(li => li.QuerySelector(".game-list-name")?.TextContent.Trim() == "Backgammon").Click();
         cut.Find(".btn-close").Click();
         Assert.False(viewModel.ShowHelp);
         PickGame("Reversi");
@@ -209,6 +209,6 @@ public class MainLayoutTests : BunitContext
         cut.Find(".btn-close").Click();
         cut.FindAll(".header-actions .btn-icon").Last().Click();
         Assert.Contains("active", cut.Find("#help-tab-rules").ClassName);
-        Assert.NotEqual("Royal Game of Ur", cut.Find(".game-list li.active").TextContent.Trim());
+        Assert.NotEqual("Royal Game of Ur", cut.Find(".game-list li.active .game-list-name").TextContent.Trim());
     }
 }

@@ -72,13 +72,42 @@
         }
     }
 
-    @* Kept in the page while the tour shows, so the board stills drawn into it on first render stay. *@
+    @if (!(TourProgress is not null && ShowTour))
+    {
+        <div class="lobby-filters">
+            <label class="lobby-search">
+                <Icon Name="search" Size="18" />
+                <input type="search" placeholder="@($"Search {GameCatalog.All.Count} games")" aria-label="Search games"
+                       @bind="_query" @bind:event="oninput" />
+            </label>
+            <div class="lobby-chips" role="group" aria-label="Kinds of game">
+                <button class="lobby-chip @(_category is null ? "is-active" : null)" aria-pressed="@(_category is null ? "true" : "false")"
+                        @onclick="() => _category = null">All</button>
+                @foreach (var category in GameCategories.All)
+                {
+                    var kind = category;
+                    <button class="lobby-chip @(_category == kind ? "is-active" : null)" aria-pressed="@(_category == kind ? "true" : "false")"
+                            @onclick="() => _category = _category == kind ? null : kind">
+                        @GameCategories.Name(kind) <span class="lobby-chip-count">@GameCatalog.All.Count(g => GameCategories.For(g.Type) == kind)</span>
+                    </button>
+                }
+            </div>
+        </div>
+        @if (!GameCatalog.All.Any(Shown))
+        {
+            <p class="lobby-no-match" role="status">No games match “@_query”@(_category is { } c ? $" in {GameCategories.Name(c)}" : null).
+                <button class="btn btn-link" @onclick="ClearFilters">Show all games</button></p>
+        }
+    }
+
+    @* Kept in the page while the tour shows, so the board stills drawn into it on first render stay.
+       Filtered-out cards are hidden rather than removed for the same reason. *@
     <div class="lobby-grid" id="lobby-all" role="@(TourProgress is null ? null : "tabpanel")" aria-labelledby="@(TourProgress is null ? null : "lobby-tab-all")" hidden="@(TourProgress is not null && ShowTour)">
         @for (int i = 0; i < GameCatalog.All.Count; i++)
         {
             var game = GameCatalog.All[i];
             bool current = game.Type == Current;
-            <div class="lobby-card-wrap">
+            <div class="lobby-card-wrap" hidden="@(!Shown(game))">
             <button class="lobby-card @(current ? "is-current" : null)" style="--card-hue:@((i * 47 + 210) % 360)"
                     @onclick="() => OnPick.InvokeAsync(game.Type)" aria-label="@(current && InProgress ? $"Continue {game.Name}" : $"Play {game.Name}")">
                 <span class="lobby-card-art" aria-hidden="true">
@@ -114,6 +143,18 @@
 
 @code {
     [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    private string _query = "";
+    private GameCategory? _category;
+
+    private bool Shown(GameDescriptor game) =>
+        (_category is null || GameCategories.For(game.Type) == _category) && GameCategories.Matches(game, _query);
+
+    private void ClearFilters()
+    {
+        _query = "";
+        _category = null;
+    }
     [Inject] private IServiceProvider Services { get; set; } = default!;
 
     private static string ShippedPath(GameType type) => $"images/previews/{type}.webp";

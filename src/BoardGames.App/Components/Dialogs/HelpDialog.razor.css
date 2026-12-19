@@ -64,7 +64,7 @@
 }
 
 .help-sidebar {
-    width: 200px;
+    width: 230px;
     background: var(--surface-alt);
     border-right: 1px solid var(--border);
     padding: 1rem 0;
@@ -95,10 +95,72 @@
 }
 
 .game-list li {
-    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 1rem;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background 0.15s;
     font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.game-list-icon {
+    width: 1.3rem;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* Kind headings between the games (not clickable). */
+.game-list li.game-list-group {
+    cursor: default;
+    padding: 0.9rem 1rem 0.3rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.game-list li.game-list-group:hover { background: none; }
+
+.game-list li.game-list-none {
+    cursor: default;
+    color: var(--text-muted);
+}
+
+.help-search {
+    position: sticky;
+    top: -1rem;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    margin: -1rem 0 0;
+    padding: 0.75rem 0.75rem 0.5rem;
+    background: var(--surface-alt);
+    color: var(--text-muted);
+}
+
+.help-search ::deep .icon {
+    position: absolute;
+    left: 1.4rem;
+    pointer-events: none;
+}
+
+.help-search input {
+    width: 100%;
+    padding: 0.4rem 0.6rem 0.4rem 2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.85rem;
+}
+
+.help-search input:focus {
+    outline: none;
+    border-color: var(--accent);
 }
 
 .game-list li:hover {
@@ -247,16 +309,21 @@
         padding: 0;
     }
     
+    /* One row of games that scrolls sideways, under the search box. */
+    .help-search { position: static; margin: 0; }
+
     .game-list {
         display: flex;
+        overflow-x: auto;
     }
-    
+
     .game-list li {
-        flex: 1;
-        text-align: center;
-        padding: 0.8rem;
-        font-size: 0.9rem;
+        flex: 0 0 auto;
+        padding: 0.6rem 0.8rem;
+        white-space: nowrap;
     }
+
+    .game-list li.game-list-group { display: none; }
 }
 
 /* Print and play: top right of the rules. */

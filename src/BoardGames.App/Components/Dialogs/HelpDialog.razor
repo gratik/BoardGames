@@ -14,12 +14,28 @@
             <div class="modal-body">
                 <div class="help-container">
                     <aside class="help-sidebar">
+                        <label class="help-search">
+                            <Icon Name="search" Size="16" />
+                            <input type="search" placeholder="Find a game" aria-label="Find a game's rules"
+                                   @bind="_query" @bind:event="oninput" />
+                        </label>
                         <ul class="game-list">
-                            @foreach (var game in GameCatalog.All)
+                            @foreach (var category in GameCategories.All)
                             {
-                                <li class="@(SelectedGame == game.Type ? "active" : "")" @onclick="() => SelectGame(game.Type)">
-                                    <span>@game.Name</span>
-                                </li>
+                                var games = GameCatalog.All.Where(g => GameCategories.For(g.Type) == category && GameCategories.Matches(g, _query)).ToList();
+                                if (games.Count == 0) continue;
+                                <li class="game-list-group" aria-hidden="true">@GameCategories.Name(category)</li>
+                                @foreach (var game in games)
+                                {
+                                    <li class="@(SelectedGame == game.Type ? "active" : "")" @onclick="() => SelectGame(game.Type)">
+                                        <span class="game-list-icon" aria-hidden="true">@game.Icon</span>
+                                        <span class="game-list-name">@game.Name</span>
+                                    </li>
+                                }
+                            }
+                            @if (!GameCatalog.All.Any(g => GameCategories.Matches(g, _query)))
+                            {
+                                <li class="game-list-none">No games match.</li>
                             }
                         </ul>
                     </aside>
@@ -58,6 +74,7 @@
     private GameType SelectedGame { get; set; } = GameType.TicTacToe;
     private HelpTab Tab { get; set; }
     private bool _wasOpen;
+    private string _query = "";
     private bool _revealPending;
 
     protected override void OnInitialized()

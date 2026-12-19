@@ -296,3 +296,107 @@
 
 .lobby-gauntlet { border-left-color: #c53030; }
 .lobby-gauntlet .lobby-daily-label { color: #c53030; }
+
+/* Search and kind filters above the grid. */
+.lobby-filters {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 auto 1.25rem;
+    max-width: 1100px;
+}
+
+.lobby-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: min(100%, 26rem);
+    margin: 0;
+    color: var(--text-muted);
+}
+
+.lobby-search ::deep .icon {
+    position: absolute;
+    left: 0.85rem;
+    pointer-events: none;
+}
+
+.lobby-search input {
+    width: 100%;
+    padding: 0.6rem 1rem 0.6rem 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-primary);
+    font: inherit;
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.lobby-search input::placeholder { color: var(--text-muted); }
+
+.lobby-search input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.lobby-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+}
+
+.lobby-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.lobby-chip:hover { color: var(--text-primary); border-color: var(--text-muted); }
+
+.lobby-chip.is-active {
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+    color: var(--surface);
+}
+
+.lobby-chip-count {
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    opacity: 0.7;
+}
+
+.lobby-no-match {
+    text-align: center;
+    color: var(--text-secondary);
+    margin: 1rem 0 2rem;
+}
+
+/* A hidden card must not keep its grid cell. */
+.lobby-card-wrap[hidden] { display: none; }
+
+@media (max-width: 600px) {
+    /* One scrolling row of kinds instead of four wrapped rows. */
+    .lobby-chips {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        width: 100%;
+        padding-bottom: 0.25rem;
+        scrollbar-width: none;
+    }
+    .lobby-chip { flex-shrink: 0; }
+}
