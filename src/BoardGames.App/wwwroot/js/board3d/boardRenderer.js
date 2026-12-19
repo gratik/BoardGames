@@ -38,10 +38,10 @@ export function createBoardRenderer(canvas, domGrid, dotnet) {
 }
 
 /**
- * Renders one still of a board state on an off-screen canvas and returns it as a JPEG data URL
- * (null if WebGL is unavailable). Used for the start screen's previews.
+ * Renders one still of a board state on an off-screen canvas and returns it as a data URL, JPEG
+ * unless `type` says otherwise (null if WebGL is unavailable). Used for the start screen's previews.
  */
-export async function renderPreview(json, width = 480, height = 270) {
+export async function renderPreview(json, width = 480, height = 270, type = 'image/jpeg', quality = 0.82) {
     const B = await loadBabylon();
     if (!B || !B.Engine.isSupported()) return null;
     const canvas = document.createElement('canvas');
@@ -59,7 +59,7 @@ export async function renderPreview(json, width = 480, height = 270) {
         await new Promise(res => r.scene.executeWhenReady(res));
         await new Promise(res => setTimeout(res, 150)); // backdrop pictures
         r.scene.render();
-        return canvas.toDataURL('image/jpeg', 0.82);
+        return canvas.toDataURL(type, quality);
     } catch (err) {
         console.warn('[board3d] preview failed:', err);
         return null;

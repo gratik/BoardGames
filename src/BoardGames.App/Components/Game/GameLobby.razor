@@ -82,7 +82,14 @@
             <button class="lobby-card @(current ? "is-current" : null)" style="--card-hue:@((i * 47 + 210) % 360)"
                     @onclick="() => OnPick.InvokeAsync(game.Type)" aria-label="@(current && InProgress ? $"Continue {game.Name}" : $"Play {game.Name}")">
                 <span class="lobby-card-art" aria-hidden="true">
-                    <img class="lobby-card-preview" data-preview="@game.Type" alt="" />
+                    @if (Shipped.Contains(game.Type))
+                    {
+                        <img class="lobby-card-preview" src="@ShippedPath(game.Type)" loading="lazy" decoding="async" alt="" />
+                    }
+                    else
+                    {
+                        <img class="lobby-card-preview" data-preview="@game.Type" alt="" />
+                    }
                     <span class="lobby-card-icon">@game.Icon</span>
                 </span>
                 <span class="lobby-card-body">
@@ -107,10 +114,25 @@
 
 @code {
     [Inject] private IJSRuntime JS { get; set; } = default!;
+    [Inject] private IServiceProvider Services { get; set; } = default!;
 
-    /// <summary>Each game's opening position as renderer JSON, built once.</summary>
-    private static readonly Lazy<object[]> PreviewStates = new(() =>
-        GameCatalog.All.Select(g => (object)new { game = g.Type.ToString(), json = BoardSceneState.Preview(g).ToJson() }).ToArray());
+    private static string ShippedPath(GameType type) => $"images/previews/{type}.webp";
+
+    private static HashSet<GameType>? _shipped;
+
+    /// <summary>Games with a pre-rendered still in wwwroot (made by tools/render-previews).</summary>
+    private HashSet<GameType> Shipped => _shipped ??=
+        Services.GetService(typeof(Microsoft.AspNetCore.Hosting.IWebHostEnvironment)) is Microsoft.AspNetCore.Hosting.IWebHostEnvironment env
+            ? GameCatalog.All.Select(g => g.Type).Where(t => env.WebRootFileProvider.GetFileInfo(ShippedPath(t)).Exists).ToHashSet()
+            : []; // no web root (component tests): render them all in the browser
+
+    /// <summary>Each game's opening position as renderer JSON, built once. The browser renders the
+    /// games without a shipped still; tools/render-previews renders them all.</summary>
+    private object[] PreviewStates => _previewStates ??= GameCatalog.All
+        .Select(g => (object)new { game = g.Type.ToString(), name = g.Name, json = BoardSceneState.Preview(g).ToJson(), shipped = Shipped.Contains(g.Type) })
+        .ToArray();
+
+    private static object[]? _previewStates;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -118,7 +140,7 @@
         try
         {
             var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/board3d/lobbyPreviews.js");
-            await module.InvokeVoidAsync("fill", (object)PreviewStates.Value);
+            await module.InvokeVoidAsync("fill", (object)PreviewStates);
         }
         catch (Exception ex) when (SafeJs.IsUnavailable(ex))
         {

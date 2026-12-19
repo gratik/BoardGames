@@ -1,0 +1,8 @@
+{
+  "name": "render-previews",
+  "private": true,
+  "description": "Renders the start screen's board stills into src/BoardGames.App/wwwroot/images/previews",
+  "type": "module",
+  "scripts": { "render": "node render-previews.mjs" },
+  "dependencies": { "playwright-core": "^1.49.0" }
+}

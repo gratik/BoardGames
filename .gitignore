@@ -30,3 +30,6 @@ App_Data/
 # Secrets / local config
 appsettings.Development.json
 *.pfx
+
+# Node tools
+node_modules/

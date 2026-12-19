@@ -309,7 +309,7 @@ A spread across one-player games, dice, cards and abstract strategy, picked to b
 
 The app looked a bit basic next to its library of games. Each item is committed and pushed on its own.
 
-- [ ] **Board pictures on every game card** — only the first few cards got their 3D still before you scrolled; the rest showed an emoji on a gradient while 70 boards rendered one by one in the browser. Ship pre-rendered stills with the app and keep the in-browser render for any game without one.
+- [x] **Board pictures on every game card** — only the first few cards got their 3D still before you scrolled; the rest showed an emoji on a gradient while 70 boards rendered one by one in the browser. *Done: 70 WebP stills (1.7 MB) ship in `wwwroot/images/previews`, made by `tools/render-previews`; card and tile games show a dealt table instead of an empty one. A game without a still is still rendered in the browser.*
 - [ ] **A tidier header** — hide the game settings (mode, clock, difficulty, size) on the start screen, group them, and replace the emoji buttons and the bare colour circle with one icon set.
 - [ ] **Phone layout** — a one-row header on phones (settings behind a button), no sideways scroll, Help never cut off, and the board filling the frame in portrait.
 - [ ] **Even side panels** — one heading style for Your record, the game's stats and Move History; no big empty Move History box; drop the stray accent bar.

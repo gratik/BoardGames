@@ -350,7 +350,7 @@ A carved wooden board: the top is a wood plane with the pit openings cut out (al
 
 ## Start-screen previews
 
-`renderPreview(json)` builds a throwaway `BoardRenderer` on a hidden 480×270 canvas (render loop stopped, animations and particles off), waits for `scene.executeWhenReady`, renders one frame and returns a JPEG data URL. It is marked `preview` so disposing it doesn't switch off the live board's sounds. `lobbyPreviews.js` queues one game at a time and skips games once the start screen has closed.
+`renderPreview(json)` builds a throwaway `BoardRenderer` on a hidden 480×270 canvas (render loop stopped, animations and particles off), waits for `scene.executeWhenReady`, renders one frame and returns a JPEG data URL. It is marked `preview` so disposing it doesn't switch off the live board's sounds. `lobbyPreviews.js` queues one game at a time and skips games once the start screen has closed. It only renders games without a shipped still in `wwwroot/images/previews` (see `tools/render-previews`, which calls its `renderAll` to make them).
 
 ## Piece finishes
 
