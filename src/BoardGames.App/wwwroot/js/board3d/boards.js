@@ -83,6 +83,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'ShutTheBox': return buildShutTheBox(B, scene, mats, state);
         case 'Nim': return buildNim(B, scene, mats, state);
         case 'Focus': return buildFocus(B, scene, mats, state);
+        case 'Hedgerow': return buildHedgerow(B, scene, mats, state);
         case 'PegSolitaire': return buildPegSolitaire(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
@@ -4838,4 +4839,54 @@ function buildFocus(B, scene, mats, state) {
         cells.set(i, { pos: new B.Vector3(x, 0, z), pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.02 };
+}
+
+// ── Hedgerow: a 9×9 lawn of paving stones, with soil gaps between them where hedges are planted ─
+
+/** As HedgerowRules: a 17×17 grid, squares at even rows and columns, gaps at odd ones; 0.56 a grid step. */
+export const HEDGEROW = { step: 0.56, xz: i => ({ x: (i % 17 - 8) * 0.56, z: (8 - Math.floor(i / 17)) * 0.56 }) };
+
+function buildHedgerow(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const S = HEDGEROW.step, W = 17 * S + 0.5;
+    const bed = B.MeshBuilder.CreateBox('hedge-bed', { width: W + 0.4, height: 0.3, depth: W + 0.4 }, scene);
+    bed.position.y = -0.18; bed.material = mats.wood('hedge-bed', '#6a4a2c', '#3a2614', 1997, 0.3);
+    bed.receiveShadows = true; bed.isPickable = false; bed.parent = root;
+    const res = 64, N = Math.round(W * res);
+    const lawn = B.MeshBuilder.CreateGround('hedge-lawn', { width: W, height: W }, scene);
+    lawn.position.y = -0.025;
+    lawn.material = mats.canvas('hedge-lawn', N, N, (ctx, w) => {
+        ctx.fillStyle = '#5a4030'; ctx.fillRect(0, 0, w, w); // the soil of the gaps
+        for (let k = 0; k < 9000; k++) { ctx.fillStyle = k % 2 ? 'rgba(0, 0, 0, 0.12)' : 'rgba(255, 220, 180, 0.06)'; ctx.fillRect((k * 7919) % w, (k * 104729) % w, 3, 3); }
+        const px = v => w / 2 + v * res;
+        for (let r = 0; r < 17; r += 2) {
+            for (let c = 0; c < 17; c += 2) {
+                const { x, z } = HEDGEROW.xz(r * 17 + c);
+                const half = 0.45 * res;
+                // A paving stone: warm grey, a little light on top, edged in moss.
+                const g = ctx.createLinearGradient(px(x) - half, px(-z) - half, px(x) + half, px(-z) + half);
+                g.addColorStop(0, (r === 0 || r === 16) ? '#d9c79a' : '#c9c2b2'); g.addColorStop(1, (r === 0 || r === 16) ? '#b8a374' : '#a59d8c');
+                ctx.fillStyle = g; ctx.fillRect(px(x) - half, px(-z) - half, 2 * half, 2 * half);
+                ctx.strokeStyle = 'rgba(70, 110, 50, 0.7)'; ctx.lineWidth = 3; ctx.strokeRect(px(x) - half, px(-z) - half, 2 * half, 2 * half);
+            }
+        }
+        // The goal edges, labelled by colour.
+        ctx.fillStyle = 'rgba(200, 50, 46, 0.8)'; ctx.fillRect(px(-8 * S) - 0.25 * res, px(-8 * S) - 0.62 * res, 16 * S * res + 0.5 * res, 0.08 * res);
+        ctx.fillStyle = 'rgba(47, 98, 200, 0.8)'; ctx.fillRect(px(-8 * S) - 0.25 * res, px(8 * S) + 0.54 * res, 16 * S * res + 0.5 * res, 0.08 * res);
+    }, { gloss: 0.08 });
+    lawn.receiveShadows = true; lawn.isPickable = false; lawn.parent = root;
+
+    for (let i = 0; i < 17 * 17; i++) {
+        const r = Math.floor(i / 17), c = i % 17;
+        const { x, z } = HEDGEROW.xz(i);
+        const square = r % 2 === 0 && c % 2 === 0, across = r % 2 === 1 && c % 2 === 0;
+        const crossing = r % 2 === 1 && c % 2 === 1;
+        const [w, d, y] = square ? [0.9, 0.9, 0] : crossing ? [0.2, 0.2, 0] : across ? [0.9, 0.34, 0.02] : [0.34, 0.9, 0.02];
+        const pick = B.MeshBuilder.CreateBox(`tile-${i}`, { width: w, height: TILE_H, depth: d }, scene);
+        pick.position.set(x, y - TILE_H / 2, z);
+        pick.isVisible = false; pick.metadata = { cell: i }; pick.isPickable = !crossing; pick.parent = root;
+        cells.set(i, { pos: new B.Vector3(x, 0, z), pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.7 }, markerLift: 0.02 };
 }

@@ -25,7 +25,12 @@
         {
             <span class="mahjong-tile mahjong-back"></span>
         }
-        @if (CurrentGame == GameType.Focus)
+        @if (CurrentGame == GameType.Hedgerow)
+        {
+            if (Value != Player.None && HedgerowRules.IsSquare(Index)) { <span class="hedge-pawn hedge-@Value.ToString().ToLower()" aria-hidden="true"></span> }
+            else if (Value != Player.None) { <span class="hedge-bush" aria-hidden="true"></span> }
+        }
+        else if (CurrentGame == GameType.Focus)
         {
             if (Value != Player.None && FocusRules.IsSquare(Index))
             {

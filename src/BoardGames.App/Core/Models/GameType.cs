@@ -77,5 +77,6 @@ public enum GameType
     PegSolitaire,
     ShutTheBox,
     Nim,
-    Focus
+    Focus,
+    Hedgerow
 }

@@ -57,7 +57,8 @@ public static class CellDescription
         (GameType.LAttaque, Player.O) => "Blue",
         (GameType.Outbreak, Player.X) => "Green",
         (GameType.Outbreak, Player.O) => "Purple",
-        (GameType.Focus, Player.X) => "Red",
+        (GameType.Focus or GameType.Hedgerow, Player.X) => "Red",
+        (GameType.Hedgerow, Player.O) => "Blue",
         (GameType.Focus, Player.O) => "Green",
         (GameType.Lasca or GameType.Camelot, Player.X) => "White",
         (GameType.Lasca or GameType.Camelot, Player.O) => "Black",
@@ -517,6 +518,11 @@ public static class CellDescription
                 return GooseCell(index, owner, count);
             case GameType.LandlordsGame when size == LandlordsGameRules.Size:
                 return LandlordCell(index, owner, count);
+            case GameType.Hedgerow when size == HedgerowRules.Size:
+                if (HedgerowRules.IsSquare(index))
+                    return owner == Player.None ? HedgerowRules.SquareName(index) : $"{HedgerowRules.SquareName(index)}, {SideWord(GameType.Hedgerow, owner)}'s pawn";
+                if (HedgerowRules.IsGap(index)) return owner == Player.None ? "Gap: plant a hedge here" : $"Hedge, planted by {SideWord(GameType.Hedgerow, owner)}";
+                return owner == Player.None ? "Crossing" : $"Hedge, planted by {SideWord(GameType.Hedgerow, owner)}";
             case GameType.Focus when size == FocusRules.Size:
                 return FocusCell(index, owner, count);
             case GameType.Nim when size == NimRules.Size:

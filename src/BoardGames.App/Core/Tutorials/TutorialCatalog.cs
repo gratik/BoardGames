@@ -397,6 +397,14 @@ public static class TutorialCatalog
             Play("Make another move. Watch the circuits: a black piece at the other end of a loop could be aiming at you."),
             Say("Take all of Black's pieces to win, or have more pieces after 50 moves without a capture. " + Finish),
         ]),
+        new(GameType.Hedgerow,
+        [
+            Say("You play Red, at the bottom. Get your pawn to any square of the top edge before Blue reaches the bottom."),
+            Play("Click the square in front of your pawn to step forward."),
+            Say("Instead of stepping you can plant a hedge in the gaps between squares, two squares long. You have ten. A hedge can't cut anyone off completely, only make them go round."),
+            Play("Try planting a hedge across Blue's way: click a gap just in front of the blue pawn."),
+            Say("Hedges are best saved for when they cost Blue more steps than you. " + Finish),
+        ]),
         new(GameType.Amazons,
         [
             Say("You play White, with four queens, and move first. Every turn has two parts: move a queen, then fire an arrow from it."),

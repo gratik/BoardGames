@@ -127,6 +127,7 @@ export class PieceFactory {
             case 'PegSolitaire': return this.solitaireMarble();
             case 'Nim': return piece === 'Pawn' ? this.match(variant) : null;
             case 'Focus': return this.focusStack(owner, variant);
+            case 'Hedgerow': return piece === 'Pawn' ? this.hedgePawn(owner) : this.hedge(variant);
             case 'ShutTheBox': return piece === 'Pawn' ? this.boxTile(variant) : piece === 'Hit' ? this.yachtDie(`${variant}|0`)
                 : piece === 'Queen' ? this.yachtCup(owner, '0', false) : this.yachtScore(owner, 'King', variant);
             case 'Yacht': return piece === 'Hit' ? this.yachtDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, variant) : this.yachtScore(owner, piece, variant);
@@ -784,6 +785,44 @@ export class PieceFactory {
         swirl.position.y = 0.2; swirl.rotation.set(0.7, 0.3, 0.4);
         swirl.material = this.mats.plastic('#f2f6fa', { gloss: 0.9 });
         swirl.scaling.setAll(0.98); swirl.parent = root;
+        return root;
+    }
+
+    // Hedgerow -------------------------------------------------------------------
+
+    /** A turned wooden pawn, red (X) or blue (O), as the sides are named. */
+    hedgePawn(owner) {
+        const root = this.root(`hedge-pawn-${owner}`);
+        const mat = this.mats.plastic(owner === 1 ? '#c8352e' : '#2f62c8', { gloss: 0.6 });
+        this.chessBody('Pawn', root, mat, owner);
+        root.scaling.setAll(1.15);
+        return root;
+    }
+
+    /**
+     * A length of clipped hedge filling one cell of a gap (variant a: a gap across, d: a gap down, ca/cd:
+     * the crossing in the middle of a hedge running across or down). Leafy green, a little uneven on top.
+     */
+    hedge(variant) {
+        const B = this.B;
+        const across = variant === 'a' || variant === 'ca', crossing = variant.startsWith('c');
+        const len = crossing ? 0.24 : 0.92;
+        const root = this.root(`hedge-${variant}`);
+        const leaf = this.mats.canvas('hedge-leaves', 128, 128, (ctx, w) => {
+            ctx.fillStyle = '#2f5e26'; ctx.fillRect(0, 0, w, w);
+            for (let k = 0; k < 900; k++) {
+                ctx.fillStyle = ['#3f7a32', '#28501f', '#4f8c3a', '#1f4018'][k % 4];
+                ctx.beginPath(); ctx.ellipse((k * 7919) % w, (k * 104729) % w, 3 + k % 3, 2, (k % 7) * 0.5, 0, Math.PI * 2); ctx.fill();
+            }
+        }, { gloss: 0.05 });
+        const box = B.MeshBuilder.CreateBox('hedge-body', { width: across ? len : 0.2, height: 0.42, depth: across ? 0.2 : len }, this.scene);
+        box.position.y = 0.21; box.material = leaf; box.parent = root;
+        if (!crossing) {
+            for (let k = -1; k <= 1; k++) {
+                const tuft = B.MeshBuilder.CreateSphere('hedge-tuft', { diameterX: across ? 0.34 : 0.22, diameterY: 0.14, diameterZ: across ? 0.22 : 0.34, segments: 8 }, this.scene);
+                tuft.position.set(across ? k * 0.28 : 0, 0.42, across ? 0 : k * 0.28); tuft.material = leaf; tuft.parent = root;
+            }
+        }
         return root;
     }
 

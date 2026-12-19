@@ -29,6 +29,7 @@ public static class GameCategories
         [GameType.Draughts] = GameCategory.ChessAndDraughts,
         [GameType.Lasca] = GameCategory.ChessAndDraughts,
         [GameType.Focus] = GameCategory.Capture,
+        [GameType.Hedgerow] = GameCategory.RaceAndDice,
         [GameType.Camelot] = GameCategory.ChessAndDraughts,
         [GameType.TakeTheBrain] = GameCategory.ChessAndDraughts,
         [GameType.Breakthrough] = GameCategory.ChessAndDraughts,

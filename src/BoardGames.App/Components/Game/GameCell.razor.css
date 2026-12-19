@@ -274,3 +274,9 @@
 .focus-x { background: #c8352e; }
 .focus-o { background: #2f8a4a; }
 .focus-pile { display: inline-flex; align-items: center; gap: 0.2em; font-weight: 700; font-size: 0.9em; }
+
+/* Hedgerow: the pawns, and the hedges filling the gaps they grow in. */
+.hedge-pawn { display: inline-block; width: 1.3em; height: 1.3em; border-radius: 50%; box-shadow: inset 0 -0.15em 0 rgba(0, 0, 0, 0.3); }
+.hedge-x { background: #c8352e; }
+.hedge-o { background: #2f62c8; }
+.hedge-bush { position: absolute; inset: 0; background: #3f7a32; border-radius: 0.2em; }

@@ -224,6 +224,10 @@ FreeCell uses Klondike's table (`buildCardTable` with `FREECELL`, eight columns 
 
 Both use the card table and cards again. Golf is the plain table seven columns wide (`GOLF`), the stock and foundation top left. Pyramid passes its own layout (`PYRAMID`): `place` sets each card half-way between the two it rests on, each row a little further down the table and a little higher, so it covers the lower part of the row above; `picks` and `outlines` replace the usual columns, and `width`, `top` and `bottom` the usual size, so `buildCardTable` needs no columns for it. Pyramid's backdrop is a hotel terrace at Giza at dusk (`paintGizaTerrace`), with wind and the Nile music; Golf's is a clubhouse lounge with a window on the green (`paintGolfClubhouse`), with ragtime.
 
+## Hedgerow
+
+A lawn on a wooden bed (`buildHedgerow`, geometry in `HEDGEROW`): 81 paving stones drawn on the soil, a grid step of 0.56 so squares are 0.9 across with 0.22 gaps, the goal edges marked red and blue. Gap picks are a little wider than the gaps and sit just above the squares so they win the click. Hedges are leafy boxes with clipped tufts (`hedge`), one per gap cell plus a short piece for the crossing (variant `a`, `d`, `ca`, `cd`), so a planted hedge reads as one length; the pawns are turned red and blue pawns (`hedgePawn`). A meadow backdrop with garden sounds.
+
 ## Focus
 
 An 8×8 board with three squares cut from each corner (`buildFocus`, geometry in `FOCUS`): a cross-shaped walnut slab with the 52 squares painted on, and felt trays on wooden blocks in two of the cut corners for each side's reserve and captures. Stacks are red and green discs built bottom to top from the square's count (`focusStack`, variant the stack's code or `pile|n` for a tray). A 1960s den backdrop, as Lines of Action (both from Sid Sackson's world), with cool jazz.
