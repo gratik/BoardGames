@@ -124,6 +124,14 @@ public static class TutorialCatalog
             Play("Your turn again."),
             Say("Take all sixteen of the computer's pieces to win. " + Finish),
         ]),
+        new(GameType.Overboard,
+        [
+            Say("You play Copper, at the near end. Push five of Steel's marbles over the edge of the tray to win."),
+            Play("Move a row of up to three marbles one hole: click the back marble, then where the front one goes."),
+            Say("You can also move a row sideways: click one end, then where the other end goes. Every hole it moves into must be empty."),
+            Play("Your turn again. Keep your marbles together; a lone marble is easy to push."),
+            Say("A row that outnumbers the enemy marbles straight ahead of it can shove them: two push one, three push one or two. Shove one over the edge and it's gone. " + Finish),
+        ]),
         new(GameType.LAttaque,
         [
             Say("You command Red. Your ranks are on your pieces; the computer sees only where they stand, and you see only where its pieces stand. Capture its Flag to win."),

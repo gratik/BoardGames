@@ -55,6 +55,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Camelot': return buildCamelot(B, scene, mats, state);
         case 'Outbreak': return buildOutbreak(B, scene, mats, state);
         case 'LAttaque': return buildLAttaque(B, scene, mats, state);
+        case 'Overboard': return buildOverboard(B, scene, mats, state);
         case 'Kolowis': return buildKolowis(B, scene, mats, state);
         case 'Yote': return buildYote(B, scene, mats, state);
         case 'Dominoes': return buildDominoes(B, scene, mats, state);
@@ -3172,6 +3173,49 @@ function buildMakYek(B, scene, mats, state) {
         cells.set(p, { pos, pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012 };
+}
+
+// ── Overboard: a hexagonal tray of 61 dimpled holes, with a gutter round it ─
+
+/** As OverboardRules: a 10×10 grid, row 0 keeps count; the tray is rows 1–9, columns 0–8, axial (column − 4, row − 5). */
+export const OVERBOARD = {
+    isHole(g, c) { const q = c - 4, r = g - 4; return Math.abs(q) <= 4 && Math.abs(r) <= 4 && Math.abs(q + r) <= 4; },
+    /** Where a hole sits: hex rows shifted by half a hole. */
+    xz(g, c) { return [(c - 4) + (g - 4) / 2, -(g - 4) * Math.sqrt(3) / 2]; },
+};
+
+/** A torus's six sides start 30° round from a cylinder's. */
+const OVERBOARD_RIM_TURN = Math.PI / 6;
+
+function buildOverboard(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const oak = mats.wood('overboard-tray', '#8a5a30', '#4e3018', 1401, 0.45);
+    // The tray: a hexagonal slab, a raised rim, and a gutter where pushed-off marbles roll.
+    const slab = B.MeshBuilder.CreateCylinder('overboard-slab', { diameter: 11.4, height: 0.3, tessellation: 6 }, scene);
+    slab.position.y = -0.15; // a cylinder's 6 sides put corners left and right, like the rows of holes
+    slab.material = oak; slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+    const rim = B.MeshBuilder.CreateTorus('overboard-rim', { diameter: 10.8, thickness: 0.28, tessellation: 6 }, scene);
+    rim.rotation.y = OVERBOARD_RIM_TURN; rim.position.y = 0.06; rim.scaling.y = 0.6;
+    rim.material = oak; rim.isPickable = false; rim.parent = root;
+    const felt = B.MeshBuilder.CreateCylinder('overboard-felt', { diameter: 10.2, height: 0.02, tessellation: 6 }, scene);
+    felt.position.y = 0.005;
+    felt.material = mats.plastic('#1f4a5a', { gloss: 0.2 }); felt.receiveShadows = true; felt.isPickable = false; felt.parent = root;
+    const dimple = mats.plastic('#16343f', { gloss: 0.3 });
+    for (let g = 0; g < 9; g++) for (let c = 0; c < 9; c++) {
+        if (!OVERBOARD.isHole(g, c)) continue;
+        const cell = (g + 1) * 10 + c;
+        const [x, z] = OVERBOARD.xz(g, c);
+        const hole = B.MeshBuilder.CreateDisc(`hole-${cell}`, { radius: 0.4, tessellation: 28 }, scene);
+        hole.rotation.x = Math.PI / 2; hole.position.set(x, 0.018, z);
+        hole.material = dimple; hole.isPickable = false; hole.parent = root;
+        const pos = new B.Vector3(x, 0.02, z);
+        const pick = B.MeshBuilder.CreateCylinder(`pick-${cell}`, { diameter: 0.95, height: 0.1, tessellation: 12 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.03 };
 }
 
 // ── L'Attaque: a printed battlefield, 9 squares by 10, with three lakes ─

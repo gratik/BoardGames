@@ -196,6 +196,7 @@ window.tttSound = (function () {
             land: thunk(500, 120), capture: () => { tone(90, 0.25, { gain: 0.3, toFreq: 50 }); noise(0.15, { filter: 'lowpass', freq: 700, gain: 0.3 }); },
         },
         Battleship: { voice: 'horn', tune: 'fanfare', root: 67, beat: 0.16, loss: 'sink' },
+        Overboard: { voice: 'accordion', tune: 'major', root: 62, beat: 0.14, land: clack(1800), capture: () => { clack(1800)(); clack(2400, 0.5)(); tone(90, 0.3, { gain: 0.1, delay: 0.15 }); } },
         CodeBreaker: { voice: 'bleep', tune: 'digital', root: 72, beat: 0.1 },
         Mancala: { voice: 'marimba', tune: 'pentatonic', root: 64, beat: 0.12 },
         ToguzKorgool: { voice: 'marimba', tune: 'pentatonic', root: 62, beat: 0.1 },

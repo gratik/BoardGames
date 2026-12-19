@@ -44,6 +44,8 @@ public static class CellDescription
         (GameType.LinesOfAction, Player.O) => "White",
         (GameType.Surakarta or GameType.Amazons or GameType.MuTorere or GameType.MakYek, Player.X) => "White",
         (GameType.Surakarta or GameType.Amazons or GameType.MuTorere or GameType.MakYek, Player.O) => "Black",
+        (GameType.Overboard, Player.X) => "Copper",
+        (GameType.Overboard, Player.O) => "Steel",
         (GameType.LAttaque, Player.X) => "Red",
         (GameType.LAttaque, Player.O) => "Blue",
         (GameType.Outbreak, Player.X) => "Green",
@@ -318,6 +320,9 @@ public static class CellDescription
                 return LascaCell(index, owner, count);
             case GameType.Camelot when size == CamelotRules.Size:
                 return CamelotCell(index, owner, piece);
+            case GameType.Overboard when size == OverboardRules.Size:
+                return !OverboardRules.IsHole(index) ? "Not a hole"
+                    : $"{OverboardRules.HoleName(index)}, {(owner == Player.None ? "empty" : who + " marble")}";
             case GameType.Outbreak when size == OutbreakRules.Size:
                 return !OutbreakRules.IsSquare(index) ? "Not a square"
                     : $"{OutbreakRules.SquareName(index)}, {(owner == Player.None ? "empty" : who)}";

@@ -135,6 +135,36 @@ function paintParlour(ctx) {
     }
 }
 
+/** Overboard: the deck of a sailing ship on a bright day: open sea all round, the rail, a mast and rigging, gulls. */
+function paintDeck(ctx) {
+    const r = rng(1403);
+    vgrad(ctx, 0, HORIZON - 40, [[0, '#4f8fc8'], [1, '#a8d0ea']]);
+    for (let k = 0; k < 14; k++) { // clouds
+        const x = r() * PANO_W, y = 60 + r() * 220;
+        for (let j = 0; j < 5; j++) blob(ctx, x + j * 26, y + (j % 2) * 8, 40 + r() * 20, 18 + r() * 8, 'rgba(255, 255, 255, 0.85)');
+    }
+    vgrad(ctx, HORIZON - 40, HORIZON + 10, [[0, '#2f6a94'], [1, '#1f4a6e']]); // the sea to the horizon
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'; ctx.lineWidth = 2;
+    for (let k = 0; k < 120; k++) { const x = r() * PANO_W, y = HORIZON - 36 + r() * 44; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 10 + r() * 16, y); ctx.stroke(); }
+    // The mast, a furled sail and shrouds.
+    ctx.fillStyle = '#5a3a1e'; ctx.fillRect(1010, 0, 28, HORIZON + 10);
+    ctx.fillRect(880, 120, 290, 14);
+    ctx.fillStyle = '#efe6d0'; ctx.beginPath(); ctx.ellipse(1025, 145, 150, 18, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(60, 40, 20, 0.8)'; ctx.lineWidth = 3;
+    for (const x of [760, 820, 1230, 1290]) { ctx.beginPath(); ctx.moveTo(1024, 40); ctx.lineTo(x, HORIZON + 10); ctx.stroke(); }
+    // Gulls.
+    ctx.strokeStyle = '#2a3a44'; ctx.lineWidth = 3;
+    for (let k = 0; k < 7; k++) {
+        const x = 200 + r() * 1600, y = 80 + r() * 160;
+        ctx.beginPath(); ctx.moveTo(x - 14, y); ctx.quadraticCurveTo(x - 7, y - 9, x, y); ctx.quadraticCurveTo(x + 7, y - 9, x + 14, y); ctx.stroke();
+    }
+    // The ship's rail all round, then the deck.
+    ctx.fillStyle = '#6a4424'; ctx.fillRect(0, HORIZON + 10, PANO_W, 16);
+    for (let x = 0; x < PANO_W; x += 48) ctx.fillRect(x, HORIZON + 26, 10, 60);
+    ctx.fillRect(0, HORIZON + 80, PANO_W, 12);
+    vgrad(ctx, HORIZON + 92, PANO_H, [[0, '#8a6a44'], [1, '#4a321c']]);
+}
+
 /** L'Attaque: a staff officers' map room of about 1910: panelled walls, a great map, regimental colours, a window. */
 function paintMapRoom(ctx) {
     const r = rng(1307);
@@ -2125,6 +2155,7 @@ const FLOORS = {
 const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
+    Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
     LAttaque: { pano: paintMapRoom, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#2a2018', sun: '#ffe0b0', hemi: '#f2e2c4', ground: '#3a2a1a' },
     Outbreak: { pano: paintLab, floor: 'labTile', nearTiles: 2, horizon: 0.42, panoX: 0, fog: '#cfdcdf', sun: '#ffffff', hemi: '#eef6f8', ground: '#b8c4c8' },
     Camelot: { pano: paintGreatHall, floor: 'flagstone', nearTiles: 1.5, horizon: 0.42, panoX: 300, fog: '#2a1c14', sun: '#ffd49a', hemi: '#f0dcc0', ground: '#3a2c20', extras: 'fire' },

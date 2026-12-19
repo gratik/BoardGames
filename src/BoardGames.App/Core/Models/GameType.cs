@@ -56,5 +56,6 @@ public enum GameType
     Lasca,
     Camelot,
     Outbreak,
-    LAttaque
+    LAttaque,
+    Overboard
 }

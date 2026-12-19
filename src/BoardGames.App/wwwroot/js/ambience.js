@@ -9,7 +9,7 @@ window.bgAmbience = (function () {
 
     // Which soundscape each game's backdrop gets.
     const SCENES = {
-        Battleship: 'sea', Backgammon: 'shore', Knockabout: 'shore',
+        Battleship: 'sea', Overboard: 'sea', Backgammon: 'shore', Knockabout: 'shore',
         Draughts: 'fireside', Camelot: 'fireside', NineMensMorris: 'fireside', Hnefatafl: 'fireside', FoxAndGeese: 'wind', BaghChal: 'wind', ToguzKorgool: 'wind', AaduPuli: 'garden', HareAndHounds: 'garden', Alquerque: 'garden', Konane: 'shore', Fanorona: 'savanna', LinesOfAction: 'room', Surakarta: 'garden', MakYek: 'garden', Amazons: 'savanna', MuTorere: 'shore', HasamiShogi: 'garden', Yote: 'savanna', Dominoes: 'room', Shogi: 'garden', Bao: 'shore', Patolli: 'wind', Kolowis: 'wind', Puluc: 'garden',
         Chess: 'study', DotsAndBoxes: 'study', Lasca: 'study', LAttaque: 'study',
         Breakthrough: 'wind', Hex: 'wind', Senet: 'wind',

@@ -210,6 +210,10 @@ The board (`buildHasamiShogi`) is Shogi's kaya board, 9×9 with no hand stands. 
 
 `buildLAttaque` paints a printed battlefield, 9 × 10, with the three lakes as water; cells are `row*10+col`, column 9 left for the rules' state. Each piece is a standing card in a wooden foot (`lattaqueCard`). Its variant is its rank (`counts & 15`), which `BoardSceneState` blanks wherever the viewer mustn't know it (a hidden card is sent as owner and `Concealed`, like a domino's back), so a card shows its rank on both faces where the viewer knows it, and the crossed-sabres back on both where they don't: the board never shows which way a card faces. A card revealed in a battle wears a white cap and pennant. The backdrop (`paintMapRoom`) is a 1910 map room.
 
+## Overboard
+
+`buildOverboard` lays a hexagonal oak tray with a raised rim and blue-green felt, dimpled with 61 holes. Holes are `(row+1)*10+col` on the rules' 10×10 grid (row 0 keeps count); `OVERBOARD.xz` turns that axial grid into hex positions, each row shifted half a hole. A cylinder's six sides already put a corner left and right, like the rows of holes, but a torus's start 30° round, so the rim is turned by `OVERBOARD_RIM_TURN`. Marbles (`overboardMarble`) are glossy copper or steel spheres. Pushed-off marbles go to the capture trays (`CAPTURE_GAMES`, and `ShowsCaptures` in the catalog). The backdrop is a sailing ship's deck at sea (`paintDeck`), with the 'sea' ambience and shanties.
+
 ## Outbreak
 
 `buildOutbreak` paints the 7×7 grid on agar inside a glass petri dish (a double-sided open cylinder and a torus lip) on a white bench; cells are `row*8+col` with row 0 left for the rules' counter. Each piece is two half-domes, its own colour over the other side's, on a `pivot`, so an infected piece flips over with the same animation as Reversi. Jumps slide (it's in `MOVEMENT_GAMES`); grows pop in. The backdrop (`paintLab`) is a laboratory with flasks, a microscope and a window on the city, over a new `labTile` floor.

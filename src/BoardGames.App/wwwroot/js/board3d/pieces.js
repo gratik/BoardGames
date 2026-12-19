@@ -77,6 +77,7 @@ export class PieceFactory {
             case 'Camelot': return this.camelotPiece(piece, owner);
             case 'Outbreak': return this.outbreakColony(owner);
             case 'LAttaque': return this.lattaqueCard(owner, variant, piece);
+            case 'Overboard': return this.overboardMarble(owner);
             case 'TicTacToe': return piece === 'Mark' ? this.tttMark(owner) : null;
             case 'Othello': return this.othelloDisc(owner);
             case 'Gomoku': case 'Go': return this.traditionalStones ? this.goStone(owner) : this.stone(owner);
@@ -1141,6 +1142,17 @@ export class PieceFactory {
      * A Puluc stack (variant: 8 × its own warriors + prisoners). Its own warriors stand on top, in the
      * side's colour; prisoners lie beneath in the other's. At an end, the waiting warriors stand in a ring.
      */
+    /** Overboard: a big polished marble, copper or steel. */
+    overboardMarble(owner) {
+        const B = this.B;
+        const root = this.root(`overboard-${owner}`);
+        const ball = B.MeshBuilder.CreateSphere('marble', { diameter: 0.84, segments: 28 }, this.scene);
+        ball.position.y = 0.4;
+        ball.material = this.mats.plastic(owner === 1 ? '#c87533' : '#b8c0c8', { gloss: 0.95, emissive: owner === 1 ? 0.05 : 0.08 });
+        ball.parent = root;
+        return root;
+    }
+
     /**
      * L'Attaque: a standing card in a wooden foot, as the 1910 sets had. Where the viewer knows its rank (their own
      * piece, or one shown in a battle) both faces carry it; otherwise both show the plain back, so the board never
