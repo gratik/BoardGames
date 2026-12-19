@@ -189,6 +189,14 @@ public static class TutorialCatalog
             Play("Your turn again.", showMoves: false),
             Say(Finish),
         ]),
+        new(GameType.Pegbridge,
+        [
+            Say("Pegbridge is played on a pegboard. You play Red and join the top and bottom edges; the computer plays Black and joins left and right. Neither of you may use the rows along the other's edges."),
+            Play("Put a peg in any hole you're allowed to use.", showMoves: false),
+            Say("A new peg links to each of your pegs a knight's move away: two holes one way and one the other. A link can't cross another link, yours or the computer's, so links are walls too."),
+            Play("Your turn again. Try a peg a knight's move from your first one.", showMoves: false),
+            Say("Win with an unbroken chain of links from one of your edges to the other. If you go first, the computer may take your first peg (the pie rule). " + Finish),
+        ]),
         new(GameType.Threeways,
         [
             Say("Threeways is played on a hexagon of hexagons. You play Amber; take turns placing stones, which never move."),

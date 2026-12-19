@@ -59,5 +59,6 @@ public enum GameType
     LAttaque,
     Overboard,
     Y,
-    Threeways
+    Threeways,
+    Pegbridge
 }

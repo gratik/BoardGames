@@ -145,6 +145,8 @@ public static class WorldTour
                 "Not Chinese at all: it was published in Germany as Stern-Halma, and got its name when it was sold in America in the 1920s."),
             new(GameType.Hex, "Denmark and the United States", "1942",
                 "Invented by Piet Hein, and again by John Nash in 1948. It can never end in a draw."),
+            new(GameType.Pegbridge, "United States", "1962",
+                "Pegs and knight's-move links, in the family of Alex Randolph's TwixT, one of 3M's bookshelf games: bridge your edges before your opponent walls them off."),
             new(GameType.Y, "United States", "1953",
                 "First described by John Milnor in the early 1950s, and found again by Craige Schensted and Charles Titus: join all three sides of a triangle. Like Hex, it can never be drawn."),
             new(GameType.LinesOfAction, "United States", "1960s",

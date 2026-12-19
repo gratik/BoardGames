@@ -2,7 +2,7 @@
 // Templates are built once per (game, piece, owner, variant) and cloned for each board cell.
 
 import { mixHex, drawWoodGrain } from './materials.js';
-import { RAINBOW } from './boards.js';
+import { RAINBOW, PEGBRIDGE } from './boards.js';
 
 const IVORY = '#efe6d2';
 const EBONY = '#2b2522';
@@ -83,6 +83,7 @@ export class PieceFactory {
             case 'Gomoku': case 'Go': case 'Y': return this.traditionalStones ? this.goStone(owner) : this.stone(owner);
             case 'Hex': return this.stone(owner);
             case 'Threeways': return this.glassStone(owner);
+            case 'Pegbridge': return this.pegbridgePeg(owner, variant);
             case 'ConnectFour': return this.connectDisc(owner);
             case 'TakeTheBrain': return this.brainPiece(piece, owner);
             case 'Battleship': return this.battleship(piece, owner, variant);
@@ -356,6 +357,31 @@ export class PieceFactory {
         const mat = this.mats.plastic(this.ownerHex(owner), { gloss: 0.95 });
         const root = this.root(`stone-${owner}`);
         this.lathe('stone', this.lensProfile(), mat, root, 40);
+        return root;
+    }
+
+    /**
+     * Pegbridge: a peg, with a bar for each link that runs down the board from it (bits 0–3 of its variant); the
+     * links running up are drawn by the peg at their other end.
+     */
+    pegbridgePeg(owner, variant) {
+        const B = this.B;
+        const root = this.root(`peg-${owner}-${variant}`);
+        const mat = this.mats.plastic(owner === 1 ? '#c8322a' : '#1e1e22', { gloss: 0.7 }); // the sides are named Red and Black
+        const peg = B.MeshBuilder.CreateCylinder('peg', { diameterTop: 0.16, diameterBottom: 0.2, height: 0.36, tessellation: 18 }, this.scene);
+        peg.position.y = 0.18; peg.material = mat; peg.parent = root;
+        const cap = B.MeshBuilder.CreateSphere('peg-cap', { diameter: 0.2, segments: 12 }, this.scene);
+        cap.position.y = 0.36; cap.scaling.y = 0.6; cap.material = mat; cap.parent = root;
+        const links = Number(variant) || 0;
+        const dirs = [[1, 2], [2, 1], [2, -1], [1, -2]]; // (rows down, columns across), as the rules
+        dirs.forEach(([dr, dc], k) => {
+            if (!(links & (1 << k))) return;
+            const dx = dc * PEGBRIDGE.step, dz = -dr * PEGBRIDGE.step, len = Math.hypot(dx, dz);
+            const bar = B.MeshBuilder.CreateBox('link', { width: len, height: 0.07, depth: 0.09 }, this.scene);
+            bar.position.set(dx / 2, 0.3, dz / 2);
+            bar.rotation.y = -Math.atan2(dz, dx);
+            bar.material = mat; bar.parent = root;
+        });
         return root;
     }
 

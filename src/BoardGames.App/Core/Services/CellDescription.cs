@@ -44,6 +44,8 @@ public static class CellDescription
         (GameType.LinesOfAction, Player.O) => "White",
         (GameType.Surakarta or GameType.Amazons or GameType.MuTorere or GameType.MakYek, Player.X) => "White",
         (GameType.Surakarta or GameType.Amazons or GameType.MuTorere or GameType.MakYek, Player.O) => "Black",
+        (GameType.Pegbridge, Player.X) => "Red",
+        (GameType.Pegbridge, Player.O) => "Black",
         (GameType.Threeways, Player.X) => "Amber",
         (GameType.Threeways, Player.O) => "Jade",
         (GameType.Y, Player.X) => "Black",
@@ -324,6 +326,18 @@ public static class CellDescription
                 return LascaCell(index, owner, count);
             case GameType.Camelot when size == CamelotRules.Size:
                 return CamelotCell(index, owner, piece);
+            case GameType.Pegbridge when size == PegbridgeRules.Size:
+            {
+                if (!PegbridgeRules.IsHole(index)) return "Not a hole";
+                string name = PegbridgeRules.HoleName(index);
+                if (owner == Player.None)
+                {
+                    string edge = !PegbridgeRules.MayUse(index, Player.O) ? ", Red's edge" : !PegbridgeRules.MayUse(index, Player.X) ? ", Black's edge" : "";
+                    return $"{name}{edge}, empty";
+                }
+                int links = System.Numerics.BitOperations.PopCount((uint)count);
+                return $"{name}, {who} peg{(links == 0 ? "" : links == 1 ? ", 1 link" : $", {links} links")}";
+            }
             case GameType.Threeways when size == ThreewaysRules.Size:
                 if (!ThreewaysRules.IsPoint(index)) return "Not a point";
                 var place = ThreewaysRules.Corner(index) != 0 ? ", a corner" : ThreewaysRules.Edge(index) != 0 ? ", on a side" : "";

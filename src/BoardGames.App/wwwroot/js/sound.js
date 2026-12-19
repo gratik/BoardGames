@@ -204,6 +204,7 @@ window.tttSound = (function () {
         Hex: { voice: 'bell', tune: 'pentatonic', root: 72, beat: 0.12 },
         Y: { voice: 'bell', tune: 'major', root: 67, beat: 0.12 },
         Threeways: { voice: 'bell', tune: 'pentatonic', root: 64, beat: 0.12 },
+        Pegbridge: { voice: 'marimba', tune: 'major', root: 65, beat: 0.11 },
         DotsAndBoxes: { voice: 'whistle', tune: 'major', root: 67, beat: 0.12 },
         Hnefatafl: {
             voice: 'horn', tune: 'modal', root: 57, beat: 0.18,

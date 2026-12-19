@@ -165,6 +165,36 @@ function paintDeck(ctx) {
     vgrad(ctx, HORIZON + 92, PANO_H, [[0, '#8a6a44'], [1, '#4a321c']]);
 }
 
+/** Pegbridge: a 1960s den: walnut panelling, a long low shelf of game boxes made to look like books, a starburst clock. */
+function paintBookshelfDen(ctx) {
+    const r = rng(1703);
+    vgrad(ctx, 0, HORIZON, [[0, '#8a6440'], [1, '#6a4a2e']]);
+    for (let x = 0; x < PANO_W; x += 36) { ctx.fillStyle = `rgba(40, 24, 10, ${0.12 + r() * 0.12})`; ctx.fillRect(x, 0, 3, HORIZON); } // panelling grooves
+    // The bookshelf of games: tall spines in bold sixties colours, each with a band and a title bar.
+    const spines = ['#c8402a', '#e8a030', '#2a6a8a', '#3a7a4a', '#d8c8a0', '#6a3a6a', '#1e1e22', '#b8322a'];
+    for (const [x0, x1] of [[120, 760], [1290, 1930]]) {
+        ctx.fillStyle = '#3a2614'; ctx.fillRect(x0 - 10, 330, x1 - x0 + 20, 16);
+        for (let x = x0; x < x1;) {
+            const w = 34 + r() * 16, h = 150 + r() * 30, col = spines[Math.floor(r() * spines.length)];
+            ctx.fillStyle = col; ctx.fillRect(x, 330 - h, w, h);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.75)'; ctx.fillRect(x + 4, 330 - h + 18, w - 8, 10);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)'; ctx.fillRect(x + 4, 330 - h + 36, w - 8, 40);
+            x += w + 3;
+        }
+    }
+    // A starburst clock over a low sideboard, and a picture window on a lawn and a station wagon.
+    const cx = 1024, cy = 150;
+    ctx.strokeStyle = '#c8a050'; ctx.lineWidth = 4;
+    for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12, l = k % 2 ? 50 : 80; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * 34, cy + Math.sin(a) * 34); ctx.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l); ctx.stroke(); }
+    ctx.fillStyle = '#f2e6c8'; ctx.beginPath(); ctx.arc(cx, cy, 32, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 18, cy - 10); ctx.moveTo(cx, cy); ctx.lineTo(cx - 4, cy - 24); ctx.stroke();
+    vgrad(ctx, 230, 380, [[0, '#9fc8e8'], [0.6, '#cfe4f2'], [0.61, '#6aa04a'], [1, '#4a8a3a']], 860, 330);
+    ctx.fillStyle = '#d8d0b8'; ctx.fillRect(990, 330, 120, 30); ctx.fillStyle = '#8a6a3a'; ctx.fillRect(990, 340, 120, 6); // the station wagon
+    ctx.fillStyle = '#2a2a2a'; for (const x of [1012, 1088]) { ctx.beginPath(); ctx.arc(x, 362, 9, 0, Math.PI * 2); ctx.fill(); }
+    ctx.strokeStyle = '#3a2614'; ctx.lineWidth = 10; ctx.strokeRect(860, 230, 330, 150);
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#5a4026'], [1, '#2a1c10']]);
+}
+
 /** Threeways: a Dutch canal-house attic at dusk: beams, a round window on the gables and the canal, a lamp, a shelf of games. */
 function paintCanalAttic(ctx) {
     const r = rng(1607);
@@ -2226,6 +2256,7 @@ const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
+    Pegbridge: { pano: paintBookshelfDen, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#c8b898', sun: '#fff0d8', hemi: '#f2e6cc', ground: '#5a4026' },
     Threeways: { pano: paintCanalAttic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#3a3448', sun: '#ffe2b8', hemi: '#e8dcc8', ground: '#4a3424' },
     Y: { pano: paintCommonRoom, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#d8cdb8', sun: '#fff2dc', hemi: '#f4ead8', ground: '#5a4430' },
     LAttaque: { pano: paintMapRoom, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#2a2018', sun: '#ffe0b0', hemi: '#f2e2c4', ground: '#3a2a1a' },

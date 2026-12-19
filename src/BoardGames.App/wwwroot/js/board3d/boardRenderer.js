@@ -1210,7 +1210,7 @@ class BoardRenderer {
             case 'Othello': case 'Hex': case 'Y': return 'stone';
             case 'Threeways': return 'chime';
             case 'Outbreak': return 'chime';
-            case 'CodeBreaker': return 'peg';
+            case 'CodeBreaker': case 'Pegbridge': return 'peg';
             case 'Amazons': return e.piece === 'Arrow' ? 'arrow' : 'land';
             case 'DotsAndBoxes': return e.piece === 'Pawn' ? 'chime' : 'scribble';
             case 'Battleship': return e.piece === 'Hit' ? 'boom' : e.piece === 'Miss' ? 'splash' : 'peg';

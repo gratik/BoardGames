@@ -32,6 +32,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Hex': return buildHex(B, scene, mats, state);
         case 'Y': return buildY(B, scene, mats, state);
         case 'Threeways': return buildThreeways(B, scene, mats, state);
+        case 'Pegbridge': return buildPegbridge(B, scene, mats, state);
         case 'DotsAndBoxes': return buildDots(B, scene, mats, state);
         case 'ChineseCheckers': return buildStar(B, scene, mats, state);
         case 'Backgammon': return buildBackgammon(B, scene, mats, state);
@@ -1061,6 +1062,60 @@ function buildThreeways(B, scene, mats, state) {
     frame.isPickable = false;
     frame.parent = root;
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.7 }, markerLift: 0.012 };
+}
+
+// ── Pegbridge: a grey pegboard of 24 × 24 holes, with red and black lines fencing each side's edge rows ─
+
+/** As PegbridgeRules: cell r*24+c, row 0 at the far end. `step` is the distance between holes. */
+export const PEGBRIDGE = {
+    size: 24,
+    step: 0.42,
+    xz(cell) { const r = Math.floor(cell / 24), c = cell % 24; return [(c - 11.5) * 0.42, -(r - 11.5) * 0.42]; },
+};
+
+function buildPegbridge(B, scene, mats, state) {
+    const { size, step } = PEGBRIDGE;
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const span = size * step, margin = 0.5;
+    const slab = B.MeshBuilder.CreateBox('pegbridge-slab', { width: span + margin * 2, height: 0.24, depth: span + margin * 2 }, scene);
+    slab.position.y = -0.12;
+    slab.material = mats.wood('pegbridge-frame', '#5a4030', '#38261a', 1701, 0.45);
+    slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+    const surface = B.MeshBuilder.CreateGround('pegbridge-surface', { width: span + 0.3, height: span + 0.3 }, scene);
+    surface.position.y = 0.002;
+    surface.material = mats.canvas('pegbridge-board', 1536, 1536, (ctx, w) => drawPegboard(ctx, w, state), { gloss: 0.25 });
+    surface.receiveShadows = true; surface.isPickable = false; surface.parent = root;
+    for (let cell = 0; cell < size * size; cell++) {
+        const r = Math.floor(cell / size), c = cell % size;
+        if ((r === 0 || r === size - 1) && (c === 0 || c === size - 1)) continue; // no corner holes
+        const [x, z] = PEGBRIDGE.xz(cell);
+        const pick = B.MeshBuilder.CreateBox(`tile-${cell}`, { width: step, height: 0.1, depth: step }, scene);
+        pick.position.set(x, -0.05, z);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos: new B.Vector3(x, 0, z), pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.78 }, markerLift: 0.01 };
+}
+
+/** The pegboard's face: warm grey, a hole at every point but the corners, and the lines that fence off each side's edge rows. */
+function drawPegboard(ctx, w, state) {
+    const n = PEGBRIDGE.size, pad = w * 0.3 / (n * PEGBRIDGE.step + 0.3) / 2, cell = (w - pad * 2) / n;
+    ctx.fillStyle = '#c4bcac'; ctx.fillRect(0, 0, w, w);
+    const at = k => pad + (k + 0.5) * cell;
+    // Red's lines run across, between its edge rows and the rest; Black's run down, between its edge columns and the rest.
+    ctx.lineWidth = cell * 0.12;
+    ctx.strokeStyle = '#c8322a';
+    for (const k of [1, n - 1]) { ctx.beginPath(); ctx.moveTo(at(1) - cell / 2, pad + k * cell); ctx.lineTo(at(n - 2) + cell / 2, pad + k * cell); ctx.stroke(); }
+    ctx.strokeStyle = '#141414';
+    for (const k of [1, n - 1]) { ctx.beginPath(); ctx.moveTo(pad + k * cell, at(1) - cell / 2); ctx.lineTo(pad + k * cell, at(n - 2) + cell / 2); ctx.stroke(); }
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        if ((r === 0 || r === n - 1) && (c === 0 || c === n - 1)) continue;
+        ctx.fillStyle = '#2a2622';
+        ctx.beginPath(); ctx.arc(at(c), at(r), cell * 0.17, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'; ctx.lineWidth = cell * 0.04;
+        ctx.beginPath(); ctx.arc(at(c), at(r), cell * 0.19, Math.PI * 0.1, Math.PI * 0.9); ctx.stroke();
+    }
 }
 
 // ── Dots and Boxes: graph paper on a clipboard ────────────────────────
