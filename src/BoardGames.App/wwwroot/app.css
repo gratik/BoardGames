@@ -563,3 +563,57 @@ label {
     40%, 60% { transform: translateX(8px); }
     100% { transform: translateX(0); }
 }
+
+/* In a game on a laptop or tablet, the logo alone leaves room for the settings on one row. */
+@media (max-width: 1100px) {
+    .in-game .app-title { display: none; }
+}
+
+/* ─── Header on phones and portrait tablets ──────────────────────── */
+.header-settings-toggle,
+.header-break { display: none; }
+
+@media (max-width: 820px) {
+    /* One row: logo, game, New Game, Undo, settings, help. The game's settings and the theme,
+       accent and sound buttons fold into a second row behind the settings button. The wrappers
+       step aside (display: contents) so every control can be placed in that one flex row. */
+    .app-header {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+    }
+    .header-left,
+    .header-game-controls,
+    .header-actions { display: contents; }
+    .app-title { display: none; }
+    .app-brand { order: 1; }
+    /* The row wraps (for the folded settings), so cap the game button to leave room for the four buttons. */
+    .app-header .game-picker { order: 1; min-width: 0; max-width: min(20rem, calc(100vw - 15.5rem)); }
+    .app-header .game-picker .game-picker-button { max-width: 100%; min-width: 0; }
+    .app-header .game-picker .game-picker-icon { flex-shrink: 0; }
+    .app-header .game-picker .game-picker-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .header-actions > * { order: 2; }
+    .on-lobby .app-brand,
+    .in-game .game-picker { margin-right: auto; }
+    .header-separator { display: none; }
+
+    .in-game .header-actions .btn-sm { width: 2.2rem; height: 2.2rem; padding: 0; border-radius: 50%; }
+    .in-game .header-actions .btn-label { display: none; }
+    .in-game .header-settings-toggle { display: inline-flex; }
+
+    /* The folded row: hidden until the settings button opens it. */
+    .in-game .header-game-controls > :not(.game-picker),
+    .in-game .header-actions > .theme-toggle,
+    .in-game .header-actions > .accent-picker,
+    .in-game .header-actions > .header-mute {
+        order: 4;
+        display: none;
+    }
+    .in-game.settings-open .header-game-controls > :not(.game-picker):not(.header-separator) { display: flex; }
+    .in-game.settings-open .header-game-controls > select { display: block; flex: 1 1 8rem; }
+    .in-game.settings-open .header-actions > .theme-toggle,
+    .in-game.settings-open .header-actions > .accent-picker,
+    .in-game.settings-open .header-actions > .header-mute { display: inline-flex; }
+    .in-game.settings-open .header-break { display: block; order: 3; flex-basis: 100%; height: 0; }
+}

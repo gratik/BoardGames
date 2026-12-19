@@ -26,7 +26,8 @@
 }
 
 @media (max-width: 600px) {
-    .board-canvas-wrap { height: min(calc(100svh - 12rem), 125vw); min-height: 320px; }
+    /* Near square: a tall portrait frame left the board small under a lot of backdrop. */
+    .board-canvas-wrap { height: min(calc(100svh - 10rem), 100vw); min-height: 320px; }
 }
 
 .board-canvas {

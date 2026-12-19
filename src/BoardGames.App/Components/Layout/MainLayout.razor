@@ -5,7 +5,7 @@
 @implements IDisposable
 
 <div class="app-shell">
-    <header class="app-header">
+    <header class="app-header @(ViewModel.ShowLobby ? "on-lobby" : "in-game") @(_settingsOpen ? "settings-open" : null)">
         <div class="header-left">
             <a class="app-brand" href="/" aria-label="All games" title="All games" @onclick="ViewModel.OpenLobbyAsync" @onclick:preventDefault="true">
                 <svg class="app-logo" viewBox="0 0 32 32" aria-hidden="true">
@@ -135,14 +135,20 @@
             {
                 <button class="btn btn-sm btn-primary" @onclick="ViewModel.StartNewGameAsync"><Icon Name="plus" Size="16" /><span class="btn-label">New Game</span></button>
                 <button class="btn btn-sm btn-outline" @onclick="ViewModel.HandleUndoMoveAsync" disabled="@(!ViewModel.Engine.CanUndo || ViewModel.IsOnline || ViewModel.Tutorial is not null || ViewModel.Puzzle is not null || ViewModel.GauntletPlaying)" title="Undo move" aria-label="Undo move"><Icon Name="undo" Size="16" /><span class="btn-label">Undo</span></button>
+                @* Phones only: the game's settings and the theme, accent and sound buttons fold behind this. *@
+                <button class="btn btn-icon header-settings-toggle" @onclick="() => _settingsOpen = !_settingsOpen"
+                        aria-expanded="@(_settingsOpen ? "true" : "false")" title="Game settings" aria-label="Game settings">
+                    <Icon Name="@(_settingsOpen ? "close" : "sliders")" />
+                </button>
                 <div class="header-separator"></div>
             }
+            <div class="header-break" aria-hidden="true"></div>
             <ThemeToggle />
             <label class="accent-picker" title="Accent color" style="--swatch:@_accent">
                 <Icon Name="palette" />
                 <input type="color" value="@_accent" @onchange="OnAccentChanged" aria-label="Accent color" />
             </label>
-            <button class="btn btn-icon" @onclick="ViewModel.ToggleMuteAsync" title="@(ViewModel.Muted ? "Unmute" : "Mute")" aria-label="@(ViewModel.Muted ? "Unmute" : "Mute")">
+            <button class="btn btn-icon header-mute" @onclick="ViewModel.ToggleMuteAsync" title="@(ViewModel.Muted ? "Unmute" : "Mute")" aria-label="@(ViewModel.Muted ? "Unmute" : "Mute")">
                 <Icon Name="@(ViewModel.Muted ? "volume-off" : "volume")" />
             </button>
             <button class="btn btn-icon" @onclick="ViewModel.ToggleHelp" title="Help" aria-label="Help">
@@ -158,6 +164,9 @@
 @code {
 
     private string _accent = "#1976d2";
+
+    /// <summary>Whether the folded-away settings row shows (phones only; wider screens always show it).</summary>
+    private bool _settingsOpen;
 
     protected override async Task OnInitializedAsync()
     {
