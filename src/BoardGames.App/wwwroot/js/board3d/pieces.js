@@ -1351,7 +1351,7 @@ export class PieceFactory {
             const ink = red ? '#c0262d' : '#1b1b1f';
             const w = 256, h = 350;
             const symbol = '"Segoe UI Symbol", "Segoe UI", system-ui, sans-serif';
-            this.klondikeUpright(ctx);
+            this.cardUpright(ctx);
             ctx.fillStyle = '#fbfaf4'; ctx.fillRect(0, 0, w, h);
             ctx.strokeStyle = '#c8c4b8'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, w - 4, h - 4);
             /** Draws with the card turned half round about its centre (for the lower half). */
@@ -1407,19 +1407,19 @@ export class PieceFactory {
     }
 
     /**
-     * The box's top face shows its texture a quarter turn round: the canvas's x runs down the card and its
-     * y across it. So the canvas is landscape (350 × 256), and this turns the drawing so it can be done as
-     * an upright 256 × 350 card, the index at the top left, at the far edge of the card on the table.
+     * A card box's top face (`cardUV`) shows its texture a quarter turn round: the canvas's x runs down the
+     * card and its y across it. So card canvases are landscape (e.g. 350 × 256), and this turns the drawing
+     * so it can be done as an upright card `across` wide (256 × 350), its top at the far edge on the table.
      */
-    klondikeUpright(ctx) {
-        ctx.setTransform(0, -1, 1, 0, 0, 256);
+    cardUpright(ctx, across = 256) {
+        ctx.setTransform(0, -1, 1, 0, 0, across);
     }
 
     /** The back of every card: an oxblood lattice inside a cream border, with a gold diamond at its heart. */
     klondikeBack() {
         return this.mats.canvas('kl-back', 350, 256, (ctx) => {
             const w = 256, h = 350;
-            this.klondikeUpright(ctx);
+            this.cardUpright(ctx);
             ctx.fillStyle = '#f3ecdc'; ctx.fillRect(0, 0, w, h);
             ctx.fillStyle = '#6b1f2a'; ctx.fillRect(16, 16, w - 32, h - 32);
             ctx.strokeStyle = 'rgba(243, 220, 190, 0.35)'; ctx.lineWidth = 2;
@@ -1797,7 +1797,9 @@ export class PieceFactory {
         if (card < 0) return null;
         const B = this.B;
         const root = this.root(`rt-card-${card}`);
-        const face = this.mats.canvas(`rt-card-${card}`, 256, 356, (ctx, w, h) => {
+        const face = this.mats.canvas(`rt-card-${card}`, 356, 256, (ctx) => {
+            const w = 256, h = 356;
+            this.cardUpright(ctx);
             ctx.fillStyle = '#fffdf6'; ctx.fillRect(0, 0, w, h);
             ctx.strokeStyle = '#d9cbb0'; ctx.lineWidth = 10; ctx.strokeRect(8, 8, w - 16, h - 16);
             if (card >= 12) {
@@ -1827,7 +1829,9 @@ export class PieceFactory {
         const names = ['Launch', 'Two', 'Three', 'Back Four', 'Five', 'Split Seven', 'Eight', 'Ten or Back One', 'Trade Places', 'Twelve', 'Knock!'];
         const inks = ['#2e7d32', '#1565c0', '#1565c0', '#c62828', '#1565c0', '#6a1b9a', '#1565c0', '#ef6c00', '#00838f', '#1565c0', '#d32f2f'];
         const root = this.root(`knock-card-${card}`);
-        const face = this.mats.canvas(`knock-card-${card}`, 256, 356, (ctx, w, h) => {
+        const face = this.mats.canvas(`knock-card-${card}`, 356, 256, (ctx) => {
+            const w = 256, h = 356;
+            this.cardUpright(ctx);
             ctx.fillStyle = '#fbfcfd'; ctx.fillRect(0, 0, w, h);
             ctx.strokeStyle = inks[card]; ctx.lineWidth = 14; ctx.strokeRect(10, 10, w - 20, h - 20);
             ctx.fillStyle = inks[card]; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1848,7 +1852,9 @@ export class PieceFactory {
         if (left <= 0) return null;
         const B = this.B;
         const root = this.root(`knock-pile-${left}`);
-        const back = this.mats.canvas('knock-card-back', 256, 356, (ctx, w, h) => {
+        const back = this.mats.canvas('knock-card-back', 356, 256, (ctx) => {
+            const w = 256, h = 356;
+            this.cardUpright(ctx);
             ctx.fillStyle = '#263238'; ctx.fillRect(0, 0, w, h);
             ctx.fillStyle = '#ffca28';
             ctx.beginPath();
@@ -1874,7 +1880,9 @@ export class PieceFactory {
         if (left <= 0) return null;
         const B = this.B;
         const root = this.root(`rt-pile-${left}`);
-        const back = this.mats.canvas('rt-card-back', 256, 356, (ctx, w, h) => {
+        const back = this.mats.canvas('rt-card-back', 356, 256, (ctx) => {
+            const w = 256, h = 356;
+            this.cardUpright(ctx);
             ctx.fillStyle = '#fffdf6'; ctx.fillRect(0, 0, w, h);
             RAINBOW.colours.forEach((c, k) => {
                 ctx.strokeStyle = c; ctx.lineWidth = 16;

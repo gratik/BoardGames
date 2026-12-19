@@ -81,6 +81,7 @@ public class MahjongTests
         Assert.Equal(Stage.Claim, StageOf(board));
         Assert.Equal(PlayerAt(2), ToMove(board)); // O has no use for it, so isn't asked
         Assert.Contains(Act.Pung, Options(board, 2));
+        Assert.Equal("East discarded the red dragon. Claim it, or pass.", _rules.DescribePhase(board, PlayerAt(2)));
         Declare(board, 2, Act.Pung, T("Rd"));
         Assert.Equal(Stage.Discard, StageOf(board));
         Assert.Equal(PlayerAt(2), ToMove(board)); // player 3 jumps the queue

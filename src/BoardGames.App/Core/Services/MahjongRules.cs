@@ -860,7 +860,8 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
             case Stage.Claim:
             {
                 int tile = board.GetCount(LastDiscardCell) - 1, discarder = board.GetCount(DiscarderCell) - 1;
-                return $"{Capital(SeatName(discarder))} discarded the {Name(tile)}. Claim it, or pass.";
+                // By wind, as at a real table: the move list names players differently ("Player 4" read oddly beside "KIRA").
+                return $"{WindWords[SeatWind(board, discarder)]} discarded the {Name(tile)}. Claim it, or pass.";
             }
             default:
                 var acts = Declarations(board, seat).Select(Decode).ToList();
