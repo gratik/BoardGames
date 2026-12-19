@@ -36,6 +36,16 @@ public class BoardSceneStateTests
     }
 
     [Fact]
+    public void MahjongSolitaire_SendsEachTile_ForItsFace()
+    {
+        var rules = new MahjongSolitaireRules(new Random(1));
+        var board = new Board(new BoardConfiguration(MahjongSolitaireRules.Size, MahjongSolitaireRules.Size));
+        rules.ExecuteMove(board, MahjongSolitaireRules.DealFrom + 5, rules.GetValidDestinations(board, -1, Player.X)[0], Player.X);
+        var state = BoardSceneState.Build(Engine(rules, board, GameMode.PvC, Player.X).Object, new(), [], null);
+        Assert.All(MahjongSolitaireRules.Slots, s => Assert.Equal(MahjongSolitaireRules.TileAt(board, s.Cell) + 1, state.Counts[s.Cell]));
+    }
+
+    [Fact]
     public void Battleship_HidesOpponentFleet_FromTheBrowser()
     {
         var rules = new BattleshipRules();

@@ -31,6 +31,7 @@ public static class BoardShape
         GameType.Klondike when size == KlondikeRules.Size => KlondikeRules.Columns, // the 7 columns of cards; the rest keep the piles and state
         GameType.Pyramid when size == PyramidRules.Size => PyramidRules.Columns, // the pyramid's 13 half-card columns
         GameType.Golf when size == GolfRules.Size => GolfRules.Columns,
+        GameType.MahjongSolitaire when size == MahjongSolitaireRules.Size => MahjongSolitaireRules.Columns, // the bottom layer, then the upper layers' squares; the rest keeps the deal
         GameType.Spider when size == SpiderRules.Size => SpiderRules.Columns, // the 10 columns of cards; the rest keep the stock and state
         GameType.FreeCell when size == FreeCellRules.Size => FreeCellRules.Columns, // the 8 columns of cards; the rest keep the state
         GameType.Goose when size == GooseRules.BoardDimension => GooseRules.Columns, // the 8×8 spiral, and a row that keeps the turn
@@ -42,6 +43,7 @@ public static class BoardShape
     {
         GameType.Pyramid when size == PyramidRules.Size => PyramidRules.Rows,
         GameType.Golf when size == GolfRules.Size => GolfRules.Rows,
+        GameType.MahjongSolitaire when size == MahjongSolitaireRules.Size => MahjongSolitaireRules.Rows,
         _ => size,
     };
 }

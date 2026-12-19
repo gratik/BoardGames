@@ -152,6 +152,7 @@
             GameType.Spider => "Solved! All eight runs cleared 🎉",
             GameType.Pyramid => "Solved! The pyramid is cleared 🎉",
             GameType.Golf => "Solved! Every column cleared 🎉",
+            GameType.MahjongSolitaire => "Solved! Every tile is off the table 🎉",
             _ => "Solved! Every card is home 🎉",
         },
         GameResult.InProgress => Engine.Mode == GameMode.CvC ? $"{PlayerXName} is playing" : "Your move",

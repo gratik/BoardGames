@@ -71,5 +71,6 @@ public enum GameType
     Cribbage,
     Hearts,
     Whist,
-    Mahjong
+    Mahjong,
+    MahjongSolitaire
 }

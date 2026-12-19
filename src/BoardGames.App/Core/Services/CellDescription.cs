@@ -473,6 +473,11 @@ public static class CellDescription
                 return PyramidCell(index, owner, count);
             case GameType.Golf when size == GolfRules.Size:
                 return GolfCell(index, owner, count);
+            case GameType.MahjongSolitaire when size == MahjongSolitaireRules.Size:
+                if (!MahjongSolitaireRules.IsSlot(index)) return "Empty space";
+                return owner == Player.None || count <= 0
+                    ? $"{MahjongSolitaireRules.PlaceName(index)}, taken"
+                    : $"{MahjongSolitaireRules.PlaceName(index)}, {MahjongTile.Name(count - 1)}";
             case GameType.Pegbridge when size == PegbridgeRules.Size:
             {
                 if (!PegbridgeRules.IsHole(index)) return "Not a hole";

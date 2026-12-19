@@ -237,6 +237,10 @@ window.tttSound = (function () {
             voice: 'piano', tune: 'minor', root: 60, beat: 0.12,
             land: () => { noise(0.03, { freq: 3400, q: 2.5, gain: 0.3 }); noise(0.05, { freq: 700, q: 0.8, gain: 0.12, delay: 0.01 }); },
         },
+        MahjongSolitaire: {
+            voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.13,
+            land: () => { noise(0.03, { freq: 3600, q: 5, gain: 0.5 }); noise(0.025, { freq: 2400, q: 5, gain: 0.3, delay: 0.035 }); },
+        },
         Pyramid: {
             voice: 'oud', tune: 'minor', root: 62, beat: 0.12,
             land: () => { noise(0.035, { freq: 3200, q: 2.5, gain: 0.35 }); noise(0.05, { freq: 900, q: 0.8, gain: 0.12, delay: 0.01 }); },

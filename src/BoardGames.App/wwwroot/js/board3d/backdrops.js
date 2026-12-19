@@ -2594,6 +2594,7 @@ const ENVIRONMENTS = {
     Cribbage: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     GinRummy: { pano: paintClubCar, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#3a2416', sun: '#ffe2b0', hemi: '#f4d8b0', ground: '#4a1416' },
     CrazyEights: { pano: paintFortiesKitchen, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#e0d4b4', sun: '#fff4dc', hemi: '#fff4e4', ground: '#a89c84' },
+    MahjongSolitaire: { pano: paintShanghaiSalon, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 400, fog: '#4a1414', sun: '#ffd8a8', hemi: '#f4dcc4', ground: '#2a120a' },
     Pyramid: { pano: paintGizaTerrace, floor: 'flagstone', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#c88a6a', sun: '#ffd8a0', hemi: '#f0d8c0', ground: '#7a5e40' },
     Golf: { pano: paintGolfClubhouse, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#5e4028', sun: '#fff4e0', hemi: '#f0e8d8', ground: '#183018' },
     Spider: { pano: paintSpiderParlour, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#2c3a2c', sun: '#ffe2b0', hemi: '#e8dcc0', ground: '#3a2a1c' },

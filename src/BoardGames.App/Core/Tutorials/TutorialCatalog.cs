@@ -205,6 +205,14 @@ public static class TutorialCatalog
             Play("Your move: pick a free card and a partner that makes 13, or a king and the pile, or turn a card."),
             Say("Clear the whole pyramid to win. You can go through the stock three times. That's the basics. Press Finish to deal a real game."),
         ]),
+        new(GameType.MahjongSolitaire,
+        [
+            Say("Mahjong Solitaire is patience for one with mahjong tiles: clear the table by taking off matching pairs."),
+            Play("Press the button to shuffle and lay out all 144 tiles in the Turtle, five layers high."),
+            Say("Only free tiles can go: nothing lies on them, and they can slide out to the left or the right. A tile with neighbours on both sides is stuck until one of them goes."),
+            Play("Your move: click a free tile, then a free tile that matches it. Any flower matches any flower, and any season any season."),
+            Say("Think before you take: when three of a kind are free, take the pair that frees the most. Tiles at the ends of long rows and on the top layers block the most. That's the basics. Press Finish to lay out a real game."),
+        ]),
         new(GameType.Golf,
         [
             Say("Golf is patience for one with every card showing. Clear all seven columns onto the foundation, one card at a time."),

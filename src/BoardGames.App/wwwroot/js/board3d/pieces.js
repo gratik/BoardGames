@@ -108,6 +108,7 @@ export class PieceFactory {
             case 'Hearts':
             case 'Whist': return this.crazyCard(variant);
             case 'Mahjong': return variant.startsWith('wall|') ? this.mahjongWall(variant) : this.mahjongTile(variant);
+            case 'MahjongSolitaire': return this.mahjongTile(variant);
             case 'Cribbage': return variant.startsWith('peg|') ? this.cribPeg(variant) : this.crazyCard(variant);
             case 'Klondike': case 'FreeCell': case 'Spider': case 'Pyramid': case 'Golf': return this.klondikeCards(variant);
             case 'HasamiShogi': return this.shogiPiece('Pawn', owner, owner === 2 ? '1' : '0'); // 歩 for Black, と for White

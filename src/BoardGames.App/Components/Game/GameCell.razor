@@ -62,6 +62,10 @@
                     : Count > 0 ? (MahjongTile.Short(Count - 1), $"mahjong-suit-{MahjongTile.Suit(Count - 1)}") : ("", "");
                 <span class="mahjong-tile @faceClass">@face</span>
             }
+            else if (CurrentGame == GameType.MahjongSolitaire && Value != Player.None && Count > 0)
+            {
+                <span class="mahjong-tile mahjong-suit-@MahjongTile.Suit(Count - 1)">@MahjongTile.Short(Count - 1)</span>
+            }
             else if (CurrentGame == GameType.Hearts && (Piece != PieceType.None || Index == HeartsRules.PassCell))
             {
                 var (face, faceClass) = Index == HeartsRules.PassCell ? (Count > 0 ? $"{Count}" : "Pass", Count > 0 ? "card-back" : "card-black card-suit")

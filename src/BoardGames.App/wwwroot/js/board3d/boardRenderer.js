@@ -1264,7 +1264,8 @@ class BoardRenderer {
             const top = this.cellPos(c % size), bottom = this.cellPos((size - 1) * size + (c % size));
             this.hoverMesh.position.set(p.x, (top.y + bottom.y) / 2, -0.3);
         } else {
-            this.hoverMesh.position.set(p.x, p.y + 0.003, p.z);
+            const h = this.board.cells.get(c)?.hover ?? p; // stacked tiles: the top of the piece, not its foot
+            this.hoverMesh.position.set(h.x, h.y + 0.003, h.z);
         }
     }
 

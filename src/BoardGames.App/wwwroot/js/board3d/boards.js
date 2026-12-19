@@ -67,6 +67,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Cribbage': return buildCribbage(B, scene, mats, state);
         case 'Hearts': return buildHearts(B, scene, mats, state);
         case 'Mahjong': return buildMahjong(B, scene, mats, state);
+        case 'MahjongSolitaire': return buildMahjongSolitaire(B, scene, mats);
         case 'Whist': return buildWhist(B, scene, mats, state);
         case 'Klondike': return buildCardTable(B, scene, mats, KLONDIKE, [[0, '↻'], [1], [3, '♠'], [4, '♥'], [5, '♦'], [6, '♣']]);
         case 'Pyramid': return buildCardTable(B, scene, mats, PYRAMID, []);
@@ -4199,6 +4200,71 @@ function buildGinRummy(B, scene, mats, state) {
         },
         spots: [[L.knock, L.spotPos, 1.2, 1.2]],
     });
+}
+
+// ── Mahjong Solitaire: the Turtle on a lacquered table in a 1920s Shanghai salon ─
+
+/**
+ * The same geometry as MahjongSolitaireRules: a 24×24 grid (cell = row × 24 + column). The bottom layer is
+ * rows 0–7, a cell per tile; the 6×6, 4×4 and 2×2 layers sit in blocks from row 9, and the top tile at row 9,
+ * column 15. Each place is [x, y, z] in half-tiles across, half-tiles down the table and layers.
+ */
+export const MJ_SOLITAIRE = (() => {
+    const N = 24, slots = new Map();
+    [[2, 24], [6, 20], [4, 22], [2, 24], [2, 24], [4, 22], [6, 20], [2, 24]].forEach(([a, b], r) => {
+        for (let x = a; x <= b; x += 2) slots.set(r * N + x / 2, [x, 2 * r, 0]);
+    });
+    slots.set(3 * N, [0, 7, 0]); slots.set(3 * N + 13, [26, 7, 0]); slots.set(3 * N + 14, [28, 7, 0]);
+    [[6, 8, 2, 0], [4, 10, 4, 7], [2, 12, 6, 12]].forEach(([side, x0, y0, c0], k) => {
+        for (let r = 0; r < side; r++) for (let c = 0; c < side; c++) slots.set((9 + r) * N + c0 + c, [x0 + 2 * c, y0 + 2 * r, k + 1]);
+    });
+    slots.set(9 * N + 15, [13, 7, 4]);
+    const L = {
+        N, slots, tileW: 0.8, tileD: 1.08, tileH: 0.54, gx: 0.41, gz: 0.555,
+        /** [x, z, y] of the bottom of a place's tile; each layer up shifts a little up and left, as the tiles are drawn in print. */
+        place(i) {
+            const [x, y, z] = slots.get(i);
+            return [(x + 1 - 15) * L.gx - z * 0.05, -(y + 1 - 8) * L.gz + z * 0.06, z * L.tileH];
+        },
+    };
+    return L;
+})();
+
+function buildMahjongSolitaire(B, scene, mats) {
+    const L = MJ_SOLITAIRE;
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 30 * L.gx + 1.6, D = 16 * L.gz + 1.6, res = 64;
+    const frame = B.MeshBuilder.CreateBox('mjs-frame', { width: W + 0.6, height: 0.34, depth: D + 0.6 }, scene);
+    frame.position.y = -0.18;
+    frame.material = mats.wood('mjs-frame', '#5a1a12', '#260a06', 1981, 0.6);
+    frame.receiveShadows = true; frame.isPickable = false; frame.parent = root;
+    const top = B.MeshBuilder.CreateGround('mjs-top', { width: W, height: D }, scene);
+    top.position.y = 0.001;
+    top.material = mats.canvas('mjs-top', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+        // Dark green cloth, lit in the middle, with a double gold border.
+        ctx.fillStyle = '#1c4f3a'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 20000; k++) { ctx.fillStyle = k % 2 ? 'rgba(0, 0, 0, 0.07)' : 'rgba(220, 255, 230, 0.035)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 2, 2); }
+        const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.15, w / 2, h / 2, w * 0.6);
+        g.addColorStop(0, 'rgba(255, 245, 210, 0.1)'); g.addColorStop(1, 'rgba(0, 0, 0, 0.45)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(214, 178, 96, 0.5)'; ctx.lineWidth = 5;
+        ctx.strokeRect(24, 24, w - 48, h - 48);
+        ctx.strokeRect(38, 38, w - 76, h - 76);
+    }, { gloss: 0.08 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    // The tiles themselves take the clicks (a place taken empty must not hide the tile beneath it), so these are
+    // only thin boxes under the bottom layer.
+    for (const i of L.slots.keys()) {
+        const [x, z, y] = L.place(i);
+        const lift = new B.Vector3(x, y + L.tileH, z);
+        const pick = B.MeshBuilder.CreateBox(`pick-${i}`, { width: L.tileW, height: 0.02, depth: L.tileD }, scene);
+        pick.position.set(x, 0.005, z);
+        pick.isVisible = false; pick.isPickable = false; pick.metadata = { cell: i }; pick.parent = root;
+        cells.set(i, { pos: new B.Vector3(x, y, z), pick, marker: lift, hover: lift });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.55 }, markerLift: 0.01 };
 }
 
 // ── Klondike: a card table of blue-green baize, the stock, waste and foundations along the top ─
