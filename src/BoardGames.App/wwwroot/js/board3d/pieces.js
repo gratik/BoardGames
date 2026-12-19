@@ -80,7 +80,7 @@ export class PieceFactory {
             case 'Overboard': return this.overboardMarble(owner);
             case 'TicTacToe': return piece === 'Mark' ? this.tttMark(owner) : null;
             case 'Othello': return this.othelloDisc(owner);
-            case 'Gomoku': case 'Go': return this.traditionalStones ? this.goStone(owner) : this.stone(owner);
+            case 'Gomoku': case 'Go': case 'Y': return this.traditionalStones ? this.goStone(owner) : this.stone(owner);
             case 'Hex': return this.stone(owner);
             case 'ConnectFour': return this.connectDisc(owner);
             case 'TakeTheBrain': return this.brainPiece(piece, owner);

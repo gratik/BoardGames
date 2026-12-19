@@ -44,6 +44,8 @@ public static class CellDescription
         (GameType.LinesOfAction, Player.O) => "White",
         (GameType.Surakarta or GameType.Amazons or GameType.MuTorere or GameType.MakYek, Player.X) => "White",
         (GameType.Surakarta or GameType.Amazons or GameType.MuTorere or GameType.MakYek, Player.O) => "Black",
+        (GameType.Y, Player.X) => "Black",
+        (GameType.Y, Player.O) => "White",
         (GameType.Overboard, Player.X) => "Copper",
         (GameType.Overboard, Player.O) => "Steel",
         (GameType.LAttaque, Player.X) => "Red",
@@ -220,7 +222,7 @@ public static class CellDescription
             PieceType.Mark when game is GameType.Gomoku => "stone",
             PieceType.Mark => null,
             PieceType.None => null,
-            PieceType.Pawn when game is GameType.Go or GameType.Gomoku or GameType.Othello or GameType.Hex or GameType.Konane => "stone",
+            PieceType.Pawn when game is GameType.Go or GameType.Gomoku or GameType.Othello or GameType.Hex or GameType.Y or GameType.Konane => "stone",
             PieceType.Pawn when game is GameType.ConnectFour => "disc",
             PieceType.Pawn when game is GameType.Draughts or GameType.Alquerque => "man",
             PieceType.Pawn when game is GameType.Fanorona or GameType.LinesOfAction or GameType.Surakarta or GameType.MuTorere or GameType.HasamiShogi or GameType.MakYek or GameType.Yote => "piece",
@@ -320,6 +322,9 @@ public static class CellDescription
                 return LascaCell(index, owner, count);
             case GameType.Camelot when size == CamelotRules.Size:
                 return CamelotCell(index, owner, piece);
+            case GameType.Y when size == YRules.Side:
+                return !YRules.IsPoint(index) ? "Not a point"
+                    : $"{YRules.PointName(index)}, {(owner == Player.None ? "empty" : who + " stone")}";
             case GameType.Overboard when size == OverboardRules.Size:
                 return !OverboardRules.IsHole(index) ? "Not a hole"
                     : $"{OverboardRules.HoleName(index)}, {(owner == Player.None ? "empty" : who + " marble")}";

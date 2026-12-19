@@ -217,6 +217,9 @@ public static class GameCatalog
         new(GameType.Camelot, "Camelot", typeof(CamelotRules), CamelotRules.Size,
             FirstSide: "White (moves first)", SecondSide: "Black", ShowsCaptures: true,
             Icon: "🏰", Tagline: "George Parker's knights and men on 160 squares: canter over your own, jump the enemy, and get two pieces into their castle"),
+        new(GameType.Y, "Y", typeof(YRules), YRules.Side,
+            FirstSide: "Black (moves first)", SecondSide: "White",
+            Icon: "🔺", Tagline: "Join all three sides of a triangle of hexagons with one group"),
         new(GameType.Overboard, "Overboard", typeof(OverboardRules), OverboardRules.Size,
             FirstSide: "Copper (moves first)", SecondSide: "Steel", ShowsCaptures: true,
             Icon: "🔘", Tagline: "Shove lines of marbles across a hexagonal tray: push five of your opponent's over the edge"),
@@ -262,6 +265,7 @@ public static class GameCatalog
             GameType.Outbreak => (first ? "🟢" : "🟣", false),
             GameType.LAttaque => (first ? "🟥" : "🟦", false),
             GameType.Overboard => (first ? "🟠" : "⚪", false),
+            GameType.Y => (first ? "⚫" : "⚪", false), // the default traditional stones, as Go
             GameType.Hnefatafl => (first ? "⚔️" : "🛡", false),
             GameType.Xiangqi or GameType.Janggi => (PalaceChess.Glyph(game, PieceType.King, side), true),
             GameType.Hex => ("⬢", true),

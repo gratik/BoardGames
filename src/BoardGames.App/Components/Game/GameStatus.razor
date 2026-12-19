@@ -154,7 +154,7 @@
     };
 
     private (string Glyph, bool Tinted) TurnIcon =>
-        !TraditionalStones && Engine.GameType is GameType.Go or GameType.Gomoku
+        !TraditionalStones && Engine.GameType is GameType.Go or GameType.Gomoku or GameType.Y
             ? ("●", true)
             : GameCatalog.TurnIcon(Engine.GameType, Engine.CurrentPlayer);
 

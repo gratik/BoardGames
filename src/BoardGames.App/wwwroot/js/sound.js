@@ -202,6 +202,7 @@ window.tttSound = (function () {
         ToguzKorgool: { voice: 'marimba', tune: 'pentatonic', root: 62, beat: 0.1 },
         NineMensMorris: { voice: 'lute', tune: 'modal', root: 62, beat: 0.14, land: thunk(1100, 210), capture: knock(1300, 180) },
         Hex: { voice: 'bell', tune: 'pentatonic', root: 72, beat: 0.12 },
+        Y: { voice: 'bell', tune: 'major', root: 67, beat: 0.12 },
         DotsAndBoxes: { voice: 'whistle', tune: 'major', root: 67, beat: 0.12 },
         Hnefatafl: {
             voice: 'horn', tune: 'modal', root: 57, beat: 0.18,

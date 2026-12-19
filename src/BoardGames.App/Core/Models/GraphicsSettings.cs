@@ -7,7 +7,7 @@ namespace BoardGames.App.Core.Models;
 /// <param name="Shadows">Real-time shadows from the pieces.</param>
 /// <param name="Effects">Particles: fire, splashes, bursts, falling petals.</param>
 /// <param name="Animations">Animated moves, drops and camera; off makes every change instant.</param>
-/// <param name="TraditionalStones">Go and Gomoku stones in black slate and white shell; off uses the player colours.</param>
+/// <param name="TraditionalStones">Go, Gomoku and Y stones in black slate and white shell; off uses the player colours.</param>
 /// <param name="Palette">Marker colours: <see cref="Palettes.Standard"/>, <see cref="Palettes.ColourBlind"/> (Okabe–Ito) or <see cref="Palettes.HighContrast"/>.</param>
 /// <param name="ReduceMotion">No camera fly-ins, drifting particles, confetti or shaking, and quicker piece moves. On by default when the system asks for reduced motion.</param>
 /// <param name="AutoQuality">Watch the frame rate and, on a slow device, turn off high quality, then effects, then shadows (and lower the render resolution) until the board runs smoothly.</param>

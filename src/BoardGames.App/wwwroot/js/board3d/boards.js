@@ -30,6 +30,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'ToguzKorgool': return buildMancala(B, scene, mats, state);
         case 'NineMensMorris': return buildMorris(B, scene, mats, state);
         case 'Hex': return buildHex(B, scene, mats, state);
+        case 'Y': return buildY(B, scene, mats, state);
         case 'DotsAndBoxes': return buildDots(B, scene, mats, state);
         case 'ChineseCheckers': return buildStar(B, scene, mats, state);
         case 'Backgammon': return buildBackgammon(B, scene, mats, state);
@@ -950,6 +951,65 @@ function buildHex(B, scene, mats, state) {
     const base = B.MeshBuilder.ExtrudePolygon('hex-base', { shape: corners.map(p => new B.Vector3(p.x, 0, p.z)), depth: 0.3 }, scene, window.earcut);
     base.position.y = -0.14;
     base.material = baseMat;
+    base.receiveShadows = true;
+    base.isPickable = false;
+    base.parent = root;
+
+    tileTemplate.dispose();
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.012 };
+}
+
+// ── Y: a triangle of hexagons, each side edged in its own colour ─────
+
+function buildY(B, scene, mats, state) {
+    const { size } = state;
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const middle = (size - 1) * 0.62;
+    // Row r (0 at the apex) holds columns 0..r, centred: each row down starts half a hex further left.
+    const place = (r, c) => new B.Vector3((c - r / 2) * HEX_W, 0, -(r - middle) * HEX_ROW);
+
+    const tileMat = mats.wood('y-birch', '#eadfc6', '#cdb894', 131, 0.4);
+    const tileTemplate = B.MeshBuilder.CreateCylinder('y-tile', { diameter: HEX_R * 2 * 0.93, height: 0.12, tessellation: 6 }, scene);
+    tileTemplate.rotation.y = Math.PI / 6; // pointy-top
+    tileTemplate.material = tileMat;
+    tileTemplate.receiveShadows = true;
+    tileTemplate.setEnabled(false);
+    for (let r = 0; r < size; r++) for (let c = 0; c <= r; c++) {
+        const index = r * size + c;
+        const pos = place(r, c);
+        const tile = tileTemplate.clone(`tile-${index}`);
+        tile.setEnabled(true);
+        tile.position.set(pos.x, -0.06, pos.z);
+        tile.metadata = { cell: index };
+        tile.parent = root;
+        cells.set(index, { pos, pick: tile });
+    }
+
+    // A border hex beyond each side: left teal, right rose, bottom amber. Both players need all three.
+    const edge = ['#3a8a8a', '#b85a6a', '#c8962e'].map(hex => mats.plastic(hex, { gloss: 0.6, emissive: 0.08 }));
+    const border = [];
+    for (let r = 0; r < size; r++) { border.push([r, -1, 0]); border.push([r, r + 1, 1]); }
+    for (let c = 0; c <= size; c++) border.push([size, c, 2]);
+    border.push([-1, -1, 0], [-1, 0, 1]); // close the apex
+    for (const [r, c, side] of border) {
+        const t = tileTemplate.clone('y-edge');
+        t.setEnabled(true);
+        const pos = place(r, c);
+        t.position.set(pos.x, -0.1, pos.z);
+        t.scaling.set(0.96, 0.6, 0.96);
+        t.material = edge[side];
+        t.isPickable = false;
+        t.parent = root;
+    }
+
+    // A dark triangular base under it all, pushed out past the border.
+    const corners = [place(0, 0), place(size - 1, 0), place(size - 1, size - 1)];
+    const centre = corners.reduce((a, p) => a.add(p), B.Vector3.Zero()).scale(1 / 3);
+    const shape = corners.map(p => { const d = p.subtract(centre); return centre.add(d.scale(1 + 2.6 * HEX_W / d.length())); });
+    const base = B.MeshBuilder.ExtrudePolygon('y-base', { shape, depth: 0.3 }, scene, window.earcut);
+    base.position.y = -0.14;
+    base.material = mats.plastic('#2a2f38', { gloss: 0.35 });
     base.receiveShadows = true;
     base.isPickable = false;
     base.parent = root;

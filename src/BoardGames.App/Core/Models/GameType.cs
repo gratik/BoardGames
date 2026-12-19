@@ -57,5 +57,6 @@ public enum GameType
     Camelot,
     Outbreak,
     LAttaque,
-    Overboard
+    Overboard,
+    Y
 }

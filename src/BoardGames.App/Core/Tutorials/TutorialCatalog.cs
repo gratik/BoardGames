@@ -189,6 +189,14 @@ public static class TutorialCatalog
             Play("Your turn again.", showMoves: false),
             Say(Finish),
         ]),
+        new(GameType.Y,
+        [
+            Say("Y is played on a triangle of hexagons. Both of you are trying to do the same thing: join all three sides with one connected group of stones."),
+            Play("Place a stone anywhere. A corner point counts for both of its sides.", showMoves: false),
+            Say("Stones never move. A group that touches the left side, the right side and the bottom wins, and someone always does: Y can't be drawn."),
+            Play("Your turn again. Block the computer's group from the side it hasn't reached.", showMoves: false),
+            Say("If you go first, the computer may take your first stone as its own (the pie rule), so a stone near a side is safer than one in the middle. " + Finish),
+        ]),
         new(GameType.DotsAndBoxes,
         [
             Say("Take turns drawing a line between two neighbouring dots."),

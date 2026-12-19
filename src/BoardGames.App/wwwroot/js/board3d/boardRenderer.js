@@ -1207,7 +1207,7 @@ class BoardRenderer {
     landingSound(e) {
         switch (this.state.game) {
             case 'TicTacToe': return 'neon';
-            case 'Othello': case 'Hex': return 'stone';
+            case 'Othello': case 'Hex': case 'Y': return 'stone';
             case 'Outbreak': return 'chime';
             case 'CodeBreaker': return 'peg';
             case 'Amazons': return e.piece === 'Arrow' ? 'arrow' : 'land';

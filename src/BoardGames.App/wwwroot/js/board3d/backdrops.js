@@ -165,6 +165,44 @@ function paintDeck(ctx) {
     vgrad(ctx, HORIZON + 92, PANO_H, [[0, '#8a6a44'], [1, '#4a321c']]);
 }
 
+/** Y: a 1950s university common room: a blackboard of hexagons and proofs, tall Gothic windows, leather armchairs. */
+function paintCommonRoom(ctx) {
+    const r = rng(1501);
+    vgrad(ctx, 0, HORIZON, [[0, '#8a7458'], [1, '#6a563e']]);
+    for (let x = 0; x < PANO_W; x += 128) { // oak panelling, lower half
+        ctx.strokeStyle = 'rgba(40, 26, 14, 0.5)'; ctx.lineWidth = 4;
+        ctx.strokeRect(x + 10, HORIZON - 150, 108, 130);
+    }
+    // The blackboard: a triangle of hexagons and a scrawl of chalk.
+    const bx = 660, by = 80, bw = 720, bh = 280;
+    ctx.fillStyle = '#2a3a32'; ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = 12; ctx.strokeRect(bx, by, bw, bh);
+    ctx.strokeStyle = 'rgba(240, 240, 230, 0.75)'; ctx.lineWidth = 2;
+    const hex = (x, y, s) => { ctx.beginPath(); for (let k = 0; k <= 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; ctx.lineTo(x + s * Math.cos(a), y + s * Math.sin(a)); } ctx.stroke(); };
+    for (let row = 0; row < 6; row++) for (let c = 0; c <= row; c++) hex(bx + 170 + (c - row / 2) * 30, by + 40 + row * 26, 15);
+    ctx.font = 'italic 26px Georgia, serif'; ctx.fillStyle = 'rgba(240, 240, 230, 0.8)';
+    for (const [t, y] of [['no draw: one winner', 90], ['Y \u2287 Hex', 140], ['n(n+1)/2', 190], ['\u2234 \u25b3 joined', 240]]) ctx.fillText(t, bx + 360 + r() * 40, by + y);
+    // Tall Gothic windows on a grey Princeton sky.
+    for (const x of [160, 420, 1540, 1800]) {
+        vgrad(ctx, 70, 380, [[0, '#a8b4bc'], [1, '#d4d8d0']], x, 140);
+        ctx.fillStyle = '#6a563e';
+        ctx.beginPath(); ctx.moveTo(x - 6, 70); ctx.lineTo(x + 70, 20); ctx.lineTo(x + 146, 70); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 8; ctx.strokeRect(x, 70, 140, 310);
+        ctx.lineWidth = 3;
+        for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(x, 70 + k * 78); ctx.lineTo(x + 140, 70 + k * 78); ctx.stroke(); }
+        ctx.beginPath(); ctx.moveTo(x + 70, 70); ctx.lineTo(x + 70, 380); ctx.stroke();
+    }
+    // Leather armchairs and a standard lamp.
+    for (const x of [300, 1660]) {
+        blob(ctx, x, HORIZON - 40, 90, 50, '#6a2a1e');
+        blob(ctx, x, HORIZON - 90, 80, 40, '#7a3424');
+    }
+    ctx.fillStyle = '#2a1a10'; ctx.fillRect(560, 150, 6, HORIZON - 150);
+    glowDot(ctx, 563, 150, 120, 'rgba(255, 210, 140, 0.35)');
+    blob(ctx, 563, 145, 34, 22, '#d8b878');
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#5a4430'], [1, '#2a1e12']]);
+}
+
 /** L'Attaque: a staff officers' map room of about 1910: panelled walls, a great map, regimental colours, a window. */
 function paintMapRoom(ctx) {
     const r = rng(1307);
@@ -2156,6 +2194,7 @@ const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
+    Y: { pano: paintCommonRoom, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#d8cdb8', sun: '#fff2dc', hemi: '#f4ead8', ground: '#5a4430' },
     LAttaque: { pano: paintMapRoom, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#2a2018', sun: '#ffe0b0', hemi: '#f2e2c4', ground: '#3a2a1a' },
     Outbreak: { pano: paintLab, floor: 'labTile', nearTiles: 2, horizon: 0.42, panoX: 0, fog: '#cfdcdf', sun: '#ffffff', hemi: '#eef6f8', ground: '#b8c4c8' },
     Camelot: { pano: paintGreatHall, floor: 'flagstone', nearTiles: 1.5, horizon: 0.42, panoX: 300, fog: '#2a1c14', sun: '#ffd49a', hemi: '#f0dcc0', ground: '#3a2c20', extras: 'fire' },
