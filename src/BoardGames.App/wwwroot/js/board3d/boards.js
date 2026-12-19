@@ -80,6 +80,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Puluc': return buildPuluc(B, scene, mats, state);
         case 'LandlordsGame': return buildLandlord(B, scene, mats, state);
         case 'Yacht': return buildYacht(B, scene, mats, state);
+        case 'PegSolitaire': return buildPegSolitaire(B, scene, mats, state);
         default: return buildFlat(B, scene, mats, state);
     }
 }
@@ -4603,4 +4604,63 @@ function buildYacht(B, scene, mats, state) {
         for (let c = 1; c <= 4; c++) place((k + 1) * size + c, YACHT.colX(c), YACHT.rowZ(size, k + 1), YACHT.colW * 0.96, YACHT.rowH * 0.96);
     });
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.62 }, markerLift: 0.012 };
+}
+
+// ── Peg Solitaire: a round wooden board of holes with a groove round the edge, marble solitaire style ─
+
+/** As PegSolitaireRules: a 7×7 grid, cell = row × 7 + column; the cross (English), plus four inner corners (European). */
+export const PEG_SOLITAIRE = {
+    step: 1.05, grooveR: 4.75,
+    isHole(variant, i) {
+        const r = Math.floor(i / 7), c = i % 7;
+        return (r >= 2 && r <= 4) || (c >= 2 && c <= 4) || (variant === 1 && (r === 1 || r === 5) && (c === 1 || c === 5));
+    },
+    xz(i) { return { x: (i % 7 - 3) * PEG_SOLITAIRE.step, z: (3 - Math.floor(i / 7)) * PEG_SOLITAIRE.step }; },
+};
+
+function buildPegSolitaire(B, scene, mats, state) {
+    const variant = state.variant === 1 ? 1 : 0;
+    const P = PEG_SOLITAIRE;
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const D = 10.6;
+    const base = B.MeshBuilder.CreateCylinder('peg-board', { diameter: D, height: 0.5, tessellation: 96 }, scene);
+    base.position.y = -0.27;
+    base.material = mats.wood('peg-board', '#8a5a2e', '#4a2c12', 1697, 0.45);
+    base.receiveShadows = true; base.isPickable = false; base.parent = root;
+    const top = B.MeshBuilder.CreateDisc('peg-top', { radius: D / 2 - 0.02, tessellation: 96 }, scene);
+    top.rotation.x = Math.PI / 2; top.position.y = -0.019;
+    const res = 120, W = Math.round(D * res);
+    top.material = mats.canvas(`peg-top-${variant}`, W, W, (ctx, w) => {
+        drawWoodGrain(ctx, w, '#9a6a3a', '#5a3818', 1697, 90);
+        const g = ctx.createRadialGradient(w / 2, w / 2, w * 0.1, w / 2, w / 2, w / 2);
+        g.addColorStop(0, 'rgba(255, 230, 180, 0.12)'); g.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, w);
+        const px = v => w / 2 + v * res;
+        // The groove that catches the marbles taken off.
+        ctx.strokeStyle = 'rgba(30, 16, 6, 0.75)'; ctx.lineWidth = 0.42 * res;
+        ctx.beginPath(); ctx.arc(w / 2, w / 2, P.grooveR * res, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 220, 160, 0.2)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(w / 2, w / 2, (P.grooveR + 0.22) * res, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 49; i++) {
+            if (!P.isHole(variant, i)) continue;
+            const { x, z } = P.xz(i);
+            const cx = px(x), cy = px(-z);
+            const hole = ctx.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, 0.27 * res);
+            hole.addColorStop(0, '#120802'); hole.addColorStop(0.8, '#2a1606'); hole.addColorStop(1, 'rgba(255, 220, 170, 0.35)');
+            ctx.fillStyle = hole;
+            ctx.beginPath(); ctx.arc(cx, cy, 0.27 * res, 0, Math.PI * 2); ctx.fill();
+        }
+    }, { gloss: 0.35 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    for (let i = 0; i < 49; i++) {
+        if (!P.isHole(variant, i)) continue;
+        const { x, z } = P.xz(i);
+        const pick = B.MeshBuilder.CreateBox(`tile-${i}`, { width: P.step, height: TILE_H, depth: P.step }, scene);
+        pick.position.set(x, -TILE_H / 2, z);
+        pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
+        cells.set(i, { pos: new B.Vector3(x, 0, z), pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.02, groove: P.grooveR };
 }

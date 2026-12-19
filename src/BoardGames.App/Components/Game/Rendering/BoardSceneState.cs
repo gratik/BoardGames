@@ -24,6 +24,8 @@ public sealed record BoardSceneState
 
     /// <summary>How many players take part.</summary>
     public int Players { get; init; } = 2;
+    /// <summary>The rules variant (Peg Solitaire draws its English or European board from it).</summary>
+    public int Variant { get; init; }
     /// <summary>The seat whose view this is (against the computer or online); 1 (X) otherwise. Dominoes seats it nearest the camera.</summary>
     public int Viewer { get; init; } = 1;
 
@@ -159,6 +161,7 @@ public sealed record BoardSceneState
             XColor = view.XColor,
             OColor = view.OColor,
             Players = board.Players,
+            Variant = board.Variant,
             Viewer = engine.Mode is GameMode.PvC or GameMode.Online && (viewer ?? engine.HumanSide) is var seat && seat != Player.None ? (int)seat : (int)Player.X,
             Colours = [view.XColor, view.OColor, .. (view.ExtraColours ?? []).Take(Math.Max(0, board.Players - 2))],
             Owners = owners,

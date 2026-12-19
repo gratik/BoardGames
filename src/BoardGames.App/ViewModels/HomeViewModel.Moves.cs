@@ -53,7 +53,7 @@ public sealed partial class HomeViewModel
         && Assist?.CanFinish(_engine.Board) == true;
 
     /// <summary>Patience deals are numbered 1 to <see cref="KlondikeRules.MaxDeal"/>; the number is part of the deal move.</summary>
-    public bool CanChooseDeal => IsSolo && Mode != GameMode.CvC && !IsOnline && Tutorial is null && Puzzle is null && !GauntletPlaying && !IsReplaying;
+    public bool CanChooseDeal => IsSolo && SelectedGame != GameType.PegSolitaire /* no deal: the board starts the same */ && Mode != GameMode.CvC && !IsOnline && Tutorial is null && Puzzle is null && !GauntletPlaying && !IsReplaying;
 
     /// <summary>Starts deal number <paramref name="number"/> again, the same cards in the same places.</summary>
     public async Task PlayDealAsync(int number)

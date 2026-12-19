@@ -151,6 +151,7 @@ window.tttSound = (function () {
             voice: 'brass', tune: 'fanfare', root: 60, beat: 0.12,
             land: thunk(700, 140), capture: knock(500, 160),
         },
+        PegSolitaire: { voice: 'harpsichord', tune: 'major', root: 64, beat: 0.12 },
         Lasca: {
             // As Draughts, with a second, deeper clack as the prisoner goes under the column.
             voice: 'marimba', tune: 'major', root: 65, beat: 0.12,

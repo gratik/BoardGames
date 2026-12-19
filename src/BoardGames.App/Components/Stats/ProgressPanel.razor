@@ -4,12 +4,12 @@
 <section class="progress-panel card" aria-label="Your progress">
     <div class="progress-header">
         <h2 class="progress-title">@GameCatalog.DisplayName(Game)</h2>
-        <span class="progress-sub">@(GameCatalog.IsSolo(Game) ? "deals you've played" : "vs computer & online")</span>
+        <span class="progress-sub">@(Game == GameType.PegSolitaire ? "games you've played" : GameCatalog.IsSolo(Game) ? "deals you've played" : "vs computer & online")</span>
     </div>
 
     @if (Record.Played == 0)
     {
-        <p class="progress-empty">@(GameCatalog.IsSolo(Game) ? "No deals finished yet: solve one, or get stuck, to start a record." : "No games yet: play the computer or a friend online to start a record.")</p>
+        <p class="progress-empty">@(Game == GameType.PegSolitaire ? "No games finished yet: solve one, or get stuck, to start a record." : GameCatalog.IsSolo(Game) ? "No deals finished yet: solve one, or get stuck, to start a record." : "No games yet: play the computer or a friend online to start a record.")</p>
     }
     else
     {

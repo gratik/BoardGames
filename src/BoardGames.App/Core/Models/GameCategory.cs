@@ -44,6 +44,7 @@ public static class GameCategories
         [GameType.Yote] = GameCategory.Capture,
         [GameType.NineMensMorris] = GameCategory.Capture,
         [GameType.Overboard] = GameCategory.Capture,
+        [GameType.PegSolitaire] = GameCategory.Capture,
 
         [GameType.TicTacToe] = GameCategory.LinesAndConnections,
         [GameType.ConnectFour] = GameCategory.LinesAndConnections,

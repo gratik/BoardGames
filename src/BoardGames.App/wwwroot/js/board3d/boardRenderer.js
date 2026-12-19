@@ -341,7 +341,7 @@ class BoardRenderer {
 
         const key = [state.game, state.size, state.depth, state.perspective,
             state.depth > 1 && state.perspective ? state.spacing : '',
-            normaliseHex(state.xColor), normaliseHex(state.oColor), state.players ?? 2, ['Dominoes', 'CrazyEights', 'GinRummy', 'Cribbage', 'Hearts', 'Whist', 'Mahjong'].includes(state.game) ? state.viewer : '', (state.colours ?? []).slice(2).join(','),
+            normaliseHex(state.xColor), normaliseHex(state.oColor), state.players ?? 2, state.variant ?? 0, ['Dominoes', 'CrazyEights', 'GinRummy', 'Cribbage', 'Hearts', 'Whist', 'Mahjong'].includes(state.game) ? state.viewer : '', (state.colours ?? []).slice(2).join(','),
             STONE_GAMES.has(state.game) ? this.gfx.traditionalStones : ''].join('|');
 
         if (key !== this.layoutKey) {
@@ -1292,6 +1292,7 @@ class BoardRenderer {
             case 'Threeways': return 'chime';
             case 'Outbreak': return 'chime';
             case 'CodeBreaker': case 'Pegbridge': return 'peg';
+            case 'PegSolitaire': return 'stone';
             case 'Amazons': return e.piece === 'Arrow' ? 'arrow' : 'land';
             case 'DotsAndBoxes': return e.piece === 'Pawn' ? 'chime' : 'scribble';
             case 'Battleship': return e.piece === 'Hit' ? 'boom' : e.piece === 'Miss' ? 'splash' : 'peg';

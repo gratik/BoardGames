@@ -124,6 +124,7 @@ export class PieceFactory {
             case 'Puluc': return piece === 'Hit' ? this.cornKernels(variant) : piece === 'Pawn' ? this.pulucStack(owner, variant) : null;
             case 'LandlordsGame': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.landlordSpace(owner, variant)
                 : variant.startsWith('purse|') ? this.landlordPurse(owner, variant) : variant.startsWith('treasury|') ? this.landlordTreasury(variant) : null;
+            case 'PegSolitaire': return this.solitaireMarble();
             case 'Yacht': return piece === 'Hit' ? this.yachtDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, variant) : this.yachtScore(owner, piece, variant);
             case 'ChineseCheckers': return this.marble(owner);
             case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
@@ -762,6 +763,23 @@ export class PieceFactory {
                 dot.material = pip; dot.parent = cube;
             }
         });
+        return root;
+    }
+
+    // Peg Solitaire --------------------------------------------------------------
+
+    /** A glass marble sitting in its hole, swirled with colour, as on a marble solitaire board. */
+    solitaireMarble() {
+        const B = this.B;
+        const root = this.root('peg-marble');
+        const ball = B.MeshBuilder.CreateSphere('peg-marble', { diameter: 0.62, segments: 20 }, this.scene);
+        ball.position.y = 0.2;
+        ball.material = this.mats.plastic('#2e7fb8', { gloss: 1, emissive: 0.08 });
+        ball.parent = root;
+        const swirl = B.MeshBuilder.CreateTorus('peg-swirl', { diameter: 0.4, thickness: 0.08, tessellation: 24 }, this.scene);
+        swirl.position.y = 0.2; swirl.rotation.set(0.7, 0.3, 0.4);
+        swirl.material = this.mats.plastic('#f2f6fa', { gloss: 0.9 });
+        swirl.scaling.setAll(0.98); swirl.parent = root;
         return root;
     }
 

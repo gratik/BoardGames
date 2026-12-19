@@ -210,6 +210,21 @@ export const markerMethods = {
             for (const i of state.clickable) if (has(i)) this.ring(i, COLOURS.submit, 0.9, 0.05, true, 0.8);
         }
 
+        // Peg Solitaire: the marbles taken off lie in the groove round the edge.
+        if (game === 'PegSolitaire' && this.board.groove) {
+            const holes = state.variant === 1 ? 37 : 33;
+            const taken = Math.max(0, holes - 1 - state.pieces.filter(p => p).length);
+            for (let k = 0; k < taken; k++) {
+                const m = this.factory.create(game, 'Pawn', 1, '');
+                if (!m) continue;
+                const a = -Math.PI / 2 - 0.35 - k * 0.165;
+                m.position.set(Math.cos(a) * this.board.groove, -0.12, Math.sin(a) * this.board.groove);
+                m.getChildMeshes().forEach(c => { c.isPickable = false; });
+                m.parent = this.markerRoot;
+                this.markers.push({ mesh: m, pulse: false });
+            }
+        }
+
         // Yacht: ring the dice that can be kept or freed, the cup when it can roll, and outline the open boxes on the card.
         if (game === 'Yacht') {
             for (const i of state.clickable) {

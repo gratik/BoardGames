@@ -2600,6 +2600,7 @@ const ENVIRONMENTS = {
     Golf: { pano: paintGolfClubhouse, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#5e4028', sun: '#fff4e0', hemi: '#f0e8d8', ground: '#183018' },
     Spider: { pano: paintSpiderParlour, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#2c3a2c', sun: '#ffe2b0', hemi: '#e8dcc0', ground: '#3a2a1c' },
     FreeCell: { pano: paintTerminalRoom, floor: 'flagstone', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#c8c0a8', sun: '#fff4e0', hemi: '#f0ead8', ground: '#5a564a' },
+    PegSolitaire: { pano: paintGildedParlour, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 300, fog: '#3a2a18', sun: '#ffe6c0', hemi: '#f4e4cc', ground: '#2a1a10' },
     Klondike: { pano: paintYukonCabin, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#b89a78', sun: '#ffe2b8', hemi: '#f2dcc0', ground: '#4a3020' },
     Pegbridge: { pano: paintBookshelfDen, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#c8b898', sun: '#fff0d8', hemi: '#f2e6cc', ground: '#5a4026' },
     Threeways: { pano: paintCanalAttic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#3a3448', sun: '#ffe2b8', hemi: '#e8dcc8', ground: '#4a3424' },

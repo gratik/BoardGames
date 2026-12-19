@@ -213,6 +213,14 @@ public static class TutorialCatalog
             Play("Your move: click a free tile, then a free tile that matches it. Any flower matches any flower, and any season any season."),
             Say("Think before you take: when three of a kind are free, take the pair that frees the most. Tiles at the ends of long rows and on the top layers block the most. That's the basics. Press Finish to lay out a real game."),
         ]),
+        new(GameType.PegSolitaire,
+        [
+            Say("Peg Solitaire is a puzzle for one: 32 pegs on a cross of 33 holes, with only the middle hole empty."),
+            Do("A peg jumps over a neighbour into an empty hole just beyond, along a row or a column. Jump the peg two above the middle down into it.", 10, 24),
+            Say("The peg you jumped over comes off the board. Every jump takes one peg off, so 31 jumps would leave just one."),
+            Play("Your move: pick a peg that can jump, then the hole it lands in."),
+            Say("Leave one peg to win, and the middle is the perfect place for it. Keep the pegs together: a peg left alone at an arm's end can never be taken. " + Finish),
+        ]),
         new(GameType.Golf,
         [
             Say("Golf is patience for one with every card showing. Clear all seven columns onto the foundation, one card at a time."),

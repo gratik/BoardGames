@@ -73,5 +73,6 @@ public enum GameType
     Whist,
     Mahjong,
     MahjongSolitaire,
-    Yacht
+    Yacht,
+    PegSolitaire
 }

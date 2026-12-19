@@ -478,6 +478,9 @@ public static class CellDescription
                 return owner == Player.None || count <= 0
                     ? $"{MahjongSolitaireRules.PlaceName(index)}, taken"
                     : $"{MahjongSolitaireRules.PlaceName(index)}, {MahjongTile.Name(count - 1)}";
+            case GameType.PegSolitaire when size == PegSolitaireRules.Size:
+                if (!PegSolitaireRules.IsHole(1, index)) return "Not a hole";
+                return $"{PegSolitaireRules.HoleName(index)}, {(owner == Player.None ? "empty" : "peg")}";
             case GameType.Pegbridge when size == PegbridgeRules.Size:
             {
                 if (!PegbridgeRules.IsHole(index)) return "Not a hole";

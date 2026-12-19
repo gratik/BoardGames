@@ -153,9 +153,11 @@
             GameType.Pyramid => "Solved! The pyramid is cleared 🎉",
             GameType.Golf => "Solved! Every column cleared 🎉",
             GameType.MahjongSolitaire => "Solved! Every tile is off the table 🎉",
+            GameType.PegSolitaire => PegSolitaireRules.Mask(Engine.Board) == 1UL << PegSolitaireRules.Centre ? "Solved! One peg left, in the middle 🎉" : "Solved! One peg left 🎉",
             _ => "Solved! Every card is home 🎉",
         },
         GameResult.InProgress => Engine.Mode == GameMode.CvC ? $"{PlayerXName} is playing" : "Your move",
+        _ when Engine.GameType == GameType.PegSolitaire => $"Stuck: {PegSolitaireRules.Pegs(Engine.Board)} pegs left and no jump",
         _ => "Stuck: no move left can help",
     };
 
@@ -164,7 +166,7 @@
 
     private string StatusIcon => Engine.Result switch
     {
-        GameResult.OWins when Solo => "🃏",
+        GameResult.OWins when Solo => Engine.GameType == GameType.PegSolitaire ? "📍" : "🃏",
         var r when r.IsWin() => "🏆",
         GameResult.Draw => "🤝",
         _ => TurnIcon.Glyph
