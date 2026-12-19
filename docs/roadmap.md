@@ -304,3 +304,14 @@ A spread across one-player games, dice, cards and abstract strategy, picked to b
 | 7 | **A four-attribute game in the family of Quarto** (1991) | Sixteen pieces (tall or short, light or dark, round or square, solid or hollow); your opponent picks the piece you must place. Its own name, as Quarto is a trademark. |
 | 8 | **Mahjong** ✅ *(done 2026-12-19: Hong Kong old style for four, you and three computers; claims by priority, flowers and seasons, faan scoring to a 13-faan limit, one round or a full game of four winds. Hard is only a little stronger than Medium: about 26% of hands against a fair 25%, because the draw decides most hands)* (China, 19th century) | The great tile game for four, with the computer filling the other three seats. A big job (hidden hands, claims, scoring), so it comes last; a tile-matching solitaire on the same tiles could come first. Mahjong Solitaire ✅ *(done 2026-12-19: the Turtle, all 144 tiles in five layers, every deal winnable and numbered; the computer searches for a way through, and over 200 deals Easy cleared 40%, Medium 99% and Hard every one)* |
 | 9 | **Morabaraba and Gonu** (Southern Africa; Korea) | Morabaraba is Nine Men's Morris with twelve pieces each and diagonal lines, played competitively in South Africa; Gonu is Korea's family of small line games. Both reuse the Morris engine and fill thin parts of the world tour. |
+
+## 17. UI polish, round two (2026-12-19, in order)
+
+The app looked a bit basic next to its library of games. Each item is committed and pushed on its own.
+
+- [ ] **Board pictures on every game card** — only the first few cards got their 3D still before you scrolled; the rest showed an emoji on a gradient while 70 boards rendered one by one in the browser. Ship pre-rendered stills with the app and keep the in-browser render for any game without one.
+- [ ] **A tidier header** — hide the game settings (mode, clock, difficulty, size) on the start screen, group them, and replace the emoji buttons and the bare colour circle with one icon set.
+- [ ] **Phone layout** — a one-row header on phones (settings behind a button), no sideways scroll, Help never cut off, and the board filling the frame in portrait.
+- [ ] **Even side panels** — one heading style for Your record, the game's stats and Move History; no big empty Move History box; drop the stray accent bar.
+- [ ] **Readable dark mode** — the game's name on its stats card, the achievements list and the orbit hint are nearly invisible on dark.
+- [ ] **Search and filters** — find a game by name or kind (line, capture, race, sowing, cards…) on the start screen and in Help.
