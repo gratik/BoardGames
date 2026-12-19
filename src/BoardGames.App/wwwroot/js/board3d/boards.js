@@ -28,7 +28,9 @@ export function buildBoard(B, scene, mats, state) {
         case 'CodeBreaker': return buildCodeBreaker(B, scene, mats, state);
         case 'Mancala':
         case 'ToguzKorgool': return buildMancala(B, scene, mats, state);
-        case 'NineMensMorris': return buildMorris(B, scene, mats, state);
+        case 'NineMensMorris':
+        case 'Morabaraba':
+        case 'Chamgonu': return buildMorris(B, scene, mats, state);
         case 'Hex': return buildHex(B, scene, mats, state);
         case 'Y': return buildY(B, scene, mats, state);
         case 'Threeways': return buildThreeways(B, scene, mats, state);
@@ -870,27 +872,39 @@ function buildMorris(B, scene, mats, state) {
     slab.position.y = -0.15;
     slab.material = frame; slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
 
+    // Morabaraba: lines scratched into a slab of sandstone; Chamgonu: ink on oiled paper over a low table.
+    // Both add the diagonals from the outer corners to the inner ones.
+    const style = state.game === 'Morabaraba' ? 'rock' : state.game === 'Chamgonu' ? 'paper' : 'wood';
+    if (style === 'rock') slab.material = mats.canvas('morabaraba-stone', 256, 256, (ctx, w) => drawNoise(ctx, w, '#8a6a4a', '#c9a57a', 41, 6000, 0.25), { gloss: 0.1 });
     const top = B.MeshBuilder.CreateGround('morris-top', { width: W, height: W }, scene);
     top.position.y = 0.001;
-    top.material = mats.canvas('morris-top', W * res, W * res, (ctx, w) => {
-        drawWoodGrain(ctx, w, '#b07a43', '#6e4520', 117, 150);
+    top.material = mats.canvas(`morris-top-${style}`, W * res, W * res, (ctx, w) => {
+        if (style === 'rock') drawNoise(ctx, w, '#9a7752', '#d8b488', 43, 40000, 0.3);
+        else if (style === 'paper') {
+            ctx.fillStyle = '#ecdcb4'; ctx.fillRect(0, 0, w, w);
+            for (let k = 0; k < 6000; k++) { ctx.strokeStyle = `rgba(120, 90, 40, ${0.03 + (k % 5) * 0.01})`; const x = (k * 7919) % w, y = (k * 104729) % w; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 18, y + (k % 7) - 3); ctx.stroke(); }
+        } else drawWoodGrain(ctx, w, '#b07a43', '#6e4520', 117, 150);
         const at = v => (v + W / 2) * res;          // board units → pixels (v in -3.9 … 3.9)
-        ctx.strokeStyle = 'rgba(35, 18, 6, 0.95)';
-        ctx.lineWidth = res * 0.07;
+        ctx.strokeStyle = style === 'rock' ? 'rgba(60, 36, 18, 0.85)' : style === 'paper' ? 'rgba(20, 16, 14, 0.9)' : 'rgba(35, 18, 6, 0.95)';
+        ctx.lineWidth = res * (style === 'paper' ? 0.05 : 0.07);
         ctx.lineCap = 'round';
         for (const half of [3, 2, 1]) ctx.strokeRect(at(-half), at(-half), half * 2 * res, half * 2 * res);
-        for (const [x1, y1, x2, y2] of [[0, -3, 0, -1], [0, 1, 0, 3], [-3, 0, -1, 0], [1, 0, 3, 0]]) {
+        const spokes = [[0, -3, 0, -1], [0, 1, 0, 3], [-3, 0, -1, 0], [1, 0, 3, 0]];
+        if (style !== 'wood') spokes.push([-3, -3, -1, -1], [3, -3, 1, -1], [-3, 3, -1, 1], [3, 3, 1, 1]);
+        for (const [x1, y1, x2, y2] of spokes) {
             ctx.beginPath(); ctx.moveTo(at(x1), at(y1)); ctx.lineTo(at(x2), at(y2)); ctx.stroke();
         }
-        // brass inlays at every point
         for (const p of MORRIS_POINTS) {
             const x = at((p % 7) - 3), y = at(Math.floor(p / 7) - 3);
-            const g = ctx.createRadialGradient(x - 4, y - 4, 2, x, y, res * 0.16);
-            g.addColorStop(0, '#fff1b8'); g.addColorStop(0.5, '#d4a640'); g.addColorStop(1, '#7a5612');
-            ctx.fillStyle = g;
-            ctx.beginPath(); ctx.arc(x, y, res * 0.15, 0, Math.PI * 2); ctx.fill();
+            if (style === 'wood') {
+                // brass inlays at every point
+                const g = ctx.createRadialGradient(x - 4, y - 4, 2, x, y, res * 0.16);
+                g.addColorStop(0, '#fff1b8'); g.addColorStop(0.5, '#d4a640'); g.addColorStop(1, '#7a5612');
+                ctx.fillStyle = g;
+            } else ctx.fillStyle = style === 'rock' ? 'rgba(50, 30, 14, 0.8)' : 'rgba(20, 16, 14, 0.95)';
+            ctx.beginPath(); ctx.arc(x, y, res * (style === 'wood' ? 0.15 : 0.1), 0, Math.PI * 2); ctx.fill();
         }
-    }, { gloss: 0.45 });
+    }, { gloss: style === 'wood' ? 0.45 : 0.1 });
     top.receiveShadows = true; top.isPickable = false; top.parent = root;
 
     for (const p of MORRIS_POINTS) {

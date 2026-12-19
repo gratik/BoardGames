@@ -181,6 +181,22 @@ public static class TutorialCatalog
             Play("Place another man. Can you start building a mill?"),
             Say("Once all men are placed, slide them to neighbouring points. Leave the computer with two men, or with no move, to win. " + Finish),
         ]),
+        new(GameType.Morabaraba,
+        [
+            Say("Morabaraba is morris from Southern Africa. You and the computer each place twelve cows on the points, taking turns. The diagonal lines count as well as the straight ones."),
+            Play("Place a cow on a free point."),
+            Say("Three cows in a row along any line, diagonals included, make a mill, and you shoot one of the computer's cows."),
+            Play("Place another cow. Look for a line where you already have one."),
+            Say("Once every cow is placed, slide them along the lines. At three cows they fly. Leave the computer with two cows, or no move, to win. " + Finish),
+        ]),
+        new(GameType.Chamgonu,
+        [
+            Say("Chamgonu is Korea's morris. You and the computer each place twelve pieces, taking turns; the diagonal lines count as well as the straight ones."),
+            Play("Place a piece on a free point."),
+            Say("Three in a row along a line make a mill: take one of the computer's pieces. While placing, the point it stood on is marked with a cross, and nobody may place there."),
+            Play("Place another piece."),
+            Say("When placing is over the marks go, and pieces slide along the lines; at three they fly. Leave the computer with two, or no move, to win. " + Finish),
+        ]),
         new(GameType.Hex,
         [
             Say("Hex is played on a diamond of hexagons. You own two opposite edges; the computer owns the other two."),

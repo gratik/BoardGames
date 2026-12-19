@@ -1,5 +1,8 @@
 // BoardRenderer mixin: move markers, highlights, win lines and heat labels.
 
+/** The morris board's 24 points, in the order of NineMensMorrisRules.Points. */
+const MORRIS_POINT_LIST = [0, 3, 6, 8, 10, 12, 16, 17, 18, 21, 22, 23, 25, 26, 27, 30, 31, 32, 36, 38, 40, 42, 45, 48];
+
 import { ease } from './tween.js';
 import { normaliseHex } from './materials.js';
 import { backgammonCell, mancalaLayout } from './boards.js';
@@ -156,20 +159,33 @@ export const markerMethods = {
 
         // Nine Men's Morris: stack the men each side still has in hand beside the board,
         // and mark legal placements / removals.
-        if (game === 'NineMensMorris' && this.board.hand) {
+        if ((game === 'NineMensMorris' || game === 'Morabaraba' || game === 'Chamgonu') && this.board.hand) {
+            const men = game === 'NineMensMorris' ? 9 : 12;
             for (const [owner, cell, side] of [[1, 1, 'X'], [2, 2, 'O']]) {
-                const inHand = 9 - (state.counts[cell] ?? 0);
+                const inHand = men - (state.counts[cell] ?? 0);
                 for (let k = 0; k < inHand; k++) {
                     const man = this.factory.create(game, 'Pawn', owner, '');
                     if (!man) continue;
                     man.position.copyFrom(this.board.hand[side]);
-                    man.position.z += (k - 4) * 0.78; // one row of up to nine along the board's side
+                    man.position.z += men === 9 ? (k - 4) * 0.78 : (k - 5.5) * 0.6; // one row along the board's side
                     man.getChildMeshes().forEach(m => { m.isPickable = false; });
                     man.parent = this.markerRoot;
                     this.markers.push({ mesh: man, pulse: false });
                 }
             }
             for (const i of state.clickable) if (has(i) && !this.pieces.has(i)) this.dot(i, COLOURS.valid, 0.2, 0.5);
+            // Chamgonu: while placing, a cross on each point a piece was taken from (a bitmask of the points, cell 13).
+            const placing = (state.counts[1] ?? 0) < men || (state.counts[2] ?? 0) < men;
+            const marked = game === 'Chamgonu' && placing ? state.counts[13] ?? 0 : 0;
+            MORRIS_POINT_LIST.forEach((p, k) => {
+                if (!(marked >> k & 1) || !has(p)) return;
+                for (const a of [Math.PI / 4, -Math.PI / 4]) {
+                    const bar = B.MeshBuilder.CreateBox('gonu-mark', { width: 0.7, height: 0.02, depth: 0.1 }, this.scene);
+                    bar.rotation.y = a; bar.position.copyFrom(this.board.cells.get(p).pos); bar.position.y += 0.02;
+                    bar.material = this.mats.plastic('#b3261e', { gloss: 0.2 }); bar.isPickable = false; bar.parent = this.markerRoot;
+                    this.markers.push({ mesh: bar, pulse: false });
+                }
+            });
         }
 
         // Kōnane: while the board has fewer than two holes, it's the opening, and the clickable cells are the stones that may be lifted.

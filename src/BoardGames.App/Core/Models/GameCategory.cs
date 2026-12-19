@@ -45,6 +45,8 @@ public static class GameCategories
         [GameType.Kolowis] = GameCategory.Capture,
         [GameType.Yote] = GameCategory.Capture,
         [GameType.NineMensMorris] = GameCategory.Capture,
+        [GameType.Morabaraba] = GameCategory.Capture,
+        [GameType.Chamgonu] = GameCategory.Capture,
         [GameType.Overboard] = GameCategory.Capture,
         [GameType.PegSolitaire] = GameCategory.Capture,
 

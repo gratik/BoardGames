@@ -26,9 +26,9 @@ namespace BoardGames.App.Core.Services;
 /// cell 1 = X men placed, cell 2 = O men placed, cell 4 = "must remove" marker (owner),
 /// cell 5 = moves since the last capture (100 → draw).
 /// </summary>
-public sealed class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDescriber
+public class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDescriber
 {
-    public GameType Type => GameType.NineMensMorris;
+    public GameType Type => _type;
 
     public const int BoardDimension = 7;
     public const int MenPerPlayer = 9;
@@ -44,13 +44,13 @@ public sealed class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDes
         [0, 21, 42], [8, 22, 36], [16, 23, 30], [3, 10, 17], [31, 38, 45], [18, 25, 32], [12, 26, 40], [6, 27, 48],
     ];
 
-    private static readonly Dictionary<int, int[]> Neighbours = BuildNeighbours();
+    private static readonly Dictionary<int, int[]> MorrisNeighbours = BuildNeighbours(Mills);
     private static readonly HashSet<int> PointSet = [.. Points];
 
-    private static Dictionary<int, int[]> BuildNeighbours()
+    protected static Dictionary<int, int[]> BuildNeighbours(int[][] mills)
     {
         var map = Points.ToDictionary(p => p, _ => new List<int>());
-        foreach (var mill in Mills)
+        foreach (var mill in mills)
         {
             map[mill[0]].Add(mill[1]); map[mill[1]].Add(mill[0]);
             map[mill[1]].Add(mill[2]); map[mill[2]].Add(mill[1]);
@@ -59,10 +59,23 @@ public sealed class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDes
     }
 
     private readonly Random _random;
+    private readonly GameType _type;
+    private readonly int _men;
+    private readonly int[][] _mills;
+    private readonly Dictionary<int, int[]> _neighbours;
 
     public NineMensMorrisRules() : this(new Random()) { }
 
-    public NineMensMorrisRules(Random random) => _random = random;
+    public NineMensMorrisRules(Random random) : this(random, GameType.NineMensMorris, MenPerPlayer, Mills, MorrisNeighbours) { }
+
+    /// <summary>For the other games on the morris board: their own men each and lines (mills, and the lines men slide along).</summary>
+    protected NineMensMorrisRules(Random random, GameType type, int men, int[][] mills, Dictionary<int, int[]> neighbours)
+    {
+        _random = random; _type = type; _men = men; _mills = mills; _neighbours = neighbours;
+    }
+
+    /// <summary>Men each side places in all.</summary>
+    public int Men => _men;
 
     public static bool IsPoint(int cell) => PointSet.Contains(cell);
     private static Player Opponent(Player p) => p == Player.X ? Player.O : Player.X;
@@ -72,27 +85,37 @@ public sealed class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDes
 
     public static int Placed(Board board, Player p) => board.GetCount(p == Player.X ? XPlacedCell : OPlacedCell);
     public static int InHand(Board board, Player p) => MenPerPlayer - Placed(board, p);
+    private int Hand(Board board, Player p) => _men - Placed(board, p);
     public static int OnBoard(Board board, Player p) => Points.Count(i => board[i] == p);
     private static Player MustRemove(Board board) => board[RemoveMarkerCell];
-    private static bool IsPlacing(Board board, Player p) => Placed(board, p) < MenPerPlayer;
-    private static bool CanFly(Board board, Player p) => !IsPlacing(board, p) && OnBoard(board, p) == 3;
+    protected bool IsPlacing(Board board, Player p) => Placed(board, p) < _men;
+    private bool CanFly(Board board, Player p) => !IsPlacing(board, p) && OnBoard(board, p) == 3;
 
     private static void SetPlaced(Board board, Player p, int n) => board.SetCount(p == Player.X ? XPlacedCell : OPlacedCell, n);
 
-    public static bool InMill(Board board, int point)
+    public static bool InMill(Board board, int point) => InMill(board, point, Mills);
+
+    protected static bool InMill(Board board, int point, int[][] mills)
     {
         var owner = board[point];
         if (owner == Player.None) return false;
-        return Mills.Any(m => m.Contains(point) && m.All(i => board[i] == owner));
+        return mills.Any(m => m.Contains(point) && m.All(i => board[i] == owner));
     }
 
     private static IEnumerable<int> EmptyPoints(Board board) => Points.Where(i => board[i] == Player.None);
 
+    /// <summary>Empty points a man may be placed on (Chamgonu forbids the points of men taken while placing).</summary>
+    protected virtual bool Placeable(Board board, int point) => board[point] == Player.None;
+    private IEnumerable<int> PlacePoints(Board board) => Points.Where(i => Placeable(board, i));
+
+    /// <summary>Called after <paramref name="remover"/> takes the man on <paramref name="point"/>.</summary>
+    protected virtual void AfterRemoval(Board board, int point, Player remover) { }
+
     /// <summary>Opponent men that may be removed: those outside mills, or any if all are in mills.</summary>
-    private static List<int> Removable(Board board, Player remover)
+    private List<int> Removable(Board board, Player remover)
     {
         var theirs = Points.Where(i => board[i] == Opponent(remover)).ToList();
-        var free = theirs.Where(i => !InMill(board, i)).ToList();
+        var free = theirs.Where(i => !InMill(board, i, _mills)).ToList();
         return free.Count > 0 ? free : theirs;
     }
 
@@ -100,7 +123,7 @@ public sealed class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDes
 
     public void InitializeBoard(Board board) { }
 
-    public GameResult CheckResult(Board board, Player playerToMove = Player.None)
+    public virtual GameResult CheckResult(Board board, Player playerToMove = Player.None)
     {
         if (!IsValidBoard(board)) return GameResult.InProgress;
         foreach (var p in new[] { Player.X, Player.O })
@@ -108,6 +131,9 @@ public sealed class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDes
                 return p == Player.X ? GameResult.OWins : GameResult.XWins;
 
         if (MustRemove(board) != Player.None) return GameResult.InProgress;
+
+        // Twelve each can fill all 24 points while placing (Morabaraba): nobody can move, a draw.
+        if (playerToMove != Player.None && IsPlacing(board, playerToMove) && !PlacePoints(board).Any()) return GameResult.Draw;
 
         // A player who cannot move on their turn loses.
         if (playerToMove != Player.None && !IsPlacing(board, playerToMove) && GetAvailableMoves(board, playerToMove).Count == 0)
@@ -122,7 +148,7 @@ public sealed class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDes
         if (!IsValidBoard(board) || player == Player.None) return [];
         var remover = MustRemove(board);
         if (remover != Player.None) return remover == player ? [-1] : [];
-        if (IsPlacing(board, player)) return EmptyPoints(board).Any() ? [-1] : [];
+        if (IsPlacing(board, player)) return PlacePoints(board).Any() ? [-1] : [];
         return Points.Where(i => board[i] == player && Destinations(board, i, player).Any()).ToList();
     }
 
@@ -133,13 +159,13 @@ public sealed class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDes
         if (remover != Player.None)
             return remover == player && from == -1 ? Removable(board, player) : [];
 
-        if (from == -1) return IsPlacing(board, player) ? EmptyPoints(board).ToList() : [];
+        if (from == -1) return IsPlacing(board, player) ? PlacePoints(board).ToList() : [];
         if (IsPlacing(board, player) || !IsPoint(from) || board[from] != player) return [];
         return Destinations(board, from, player).ToList();
     }
 
-    private static IEnumerable<int> Destinations(Board board, int from, Player player) =>
-        CanFly(board, player) ? EmptyPoints(board) : Neighbours[from].Where(n => board[n] == Player.None);
+    private IEnumerable<int> Destinations(Board board, int from, Player player) =>
+        CanFly(board, player) ? EmptyPoints(board) : _neighbours[from].Where(n => board[n] == Player.None);
 
     public void ExecuteMove(Board board, int from, int to, Player player)
     {
@@ -149,6 +175,7 @@ public sealed class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDes
         if (MustRemove(board) == player)
         {
             board.UndoMove(to);
+            AfterRemoval(board, to, player);
             board.UndoMove(RemoveMarkerCell);
             board.SetCount(QuietMovesCell, 0);
             return;
@@ -165,10 +192,14 @@ public sealed class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDes
             board.MakeMove(to, player, PieceType.Pawn);
         }
         board.SetCount(QuietMovesCell, board.GetCount(QuietMovesCell) + 1);
+        bool counts = MillCounts(board, from, to, player);
 
-        if (InMill(board, to) && Removable(board, player).Count > 0)
+        if (counts && InMill(board, to, _mills) && Removable(board, player).Count > 0)
             board.MakeMove(RemoveMarkerCell, player, PieceType.Hit);
     }
+
+    /// <summary>Whether a mill made by this move may take a man (Morabaraba refuses one remade by stepping straight back). Called after the move.</summary>
+    protected virtual bool MillCounts(Board board, int from, int to, Player player) => true;
 
     /// <summary>Lines through the last-moved man that are now complete, for highlighting.</summary>
     public int[]? GetWinningLine(Board board) => null;
@@ -241,13 +272,13 @@ public sealed class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDes
     }
 
     /// <summary>Men (on board + in hand) matter most, then mills, half-built mills and mobility.</summary>
-    private static int Evaluate(Board board, Player me)
+    private int Evaluate(Board board, Player me)
     {
         var them = Opponent(me);
-        int Material(Player p) => OnBoard(board, p) + InHand(board, p);
-        int Mills(Player p) => NineMensMorrisRules.Mills.Count(m => m.All(i => board[i] == p));
-        int Threats(Player p) => NineMensMorrisRules.Mills.Count(m => m.Count(i => board[i] == p) == 2 && m.Count(i => board[i] == Player.None) == 1);
-        int Mobility(Player p) => Points.Where(i => board[i] == p).Sum(i => Neighbours[i].Count(n => board[n] == Player.None));
+        int Material(Player p) => OnBoard(board, p) + Hand(board, p);
+        int Mills(Player p) => _mills.Count(m => m.All(i => board[i] == p));
+        int Threats(Player p) => _mills.Count(m => m.Count(i => board[i] == p) == 2 && m.Count(i => board[i] == Player.None) == 1);
+        int Mobility(Player p) => Points.Where(i => board[i] == p).Sum(i => _neighbours[i].Count(n => board[n] == Player.None));
 
         int score = 100 * (Material(me) - Material(them))
                   + 25 * (Mills(me) - Mills(them))
@@ -262,15 +293,20 @@ public sealed class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDes
 
     // ── Phase prompt ────────────────────────────────────────────────
 
+    /// <summary>"a man", "a cow".</summary>
+    protected virtual string ManWord => "a man";
+    protected virtual string RemovePrompt => "Remove one of your opponent's men (men in a mill are safe unless every one is).";
+    protected virtual string PluralWord => "men";
+
     public string? DescribePhase(Board board, Player toMove)
     {
         if (!IsValidBoard(board) || toMove == Player.None) return null;
         if (MustRemove(board) == toMove)
-            return "Mill! Remove one of your opponent's men (men in a mill are safe unless every one is).";
+            return $"Mill! {RemovePrompt}";
         if (IsPlacing(board, toMove))
-            return $"Place a man on any empty point ({InHand(board, toMove)} left in hand).";
+            return $"Place {ManWord} on any empty point ({Hand(board, toMove)} left in hand).";
         if (CanFly(board, toMove))
-            return "You're down to three men: they can fly to any empty point.";
+            return $"You're down to three {PluralWord}: they can fly to any empty point.";
         return null;
     }
 }

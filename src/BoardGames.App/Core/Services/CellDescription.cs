@@ -57,6 +57,10 @@ public static class CellDescription
         (GameType.LAttaque, Player.O) => "Blue",
         (GameType.Outbreak, Player.X) => "Green",
         (GameType.Outbreak, Player.O) => "Purple",
+        (GameType.Chamgonu, Player.X) => "Black",
+        (GameType.Chamgonu, Player.O) => "White",
+        (GameType.Morabaraba, Player.X) => "Dark",
+        (GameType.Morabaraba, Player.O) => "Light",
         (GameType.Focus or GameType.Hedgerow, Player.X) => "Red",
         (GameType.Hedgerow, Player.O) => "Blue",
         (GameType.Focus, Player.O) => "Green",
@@ -567,6 +571,24 @@ public static class CellDescription
             }
             case GameType.DotsAndBoxes when index == DotsAndBoxesRules.ExtraTurnCell && piece == PieceType.Hit:
                 return $"{Position(game, index, size)}, {who} completed a box and goes again";
+            case GameType.Chamgonu when size == NineMensMorrisRules.BoardDimension && !NineMensMorrisRules.Points.Contains(index):
+                return index switch
+                {
+                    NineMensMorrisRules.XPlacedCell => $"Black has placed {count} of {MorabarabaRules.Cows} pieces",
+                    NineMensMorrisRules.OPlacedCell => $"White has placed {count} of {MorabarabaRules.Cows} pieces",
+                    NineMensMorrisRules.RemoveMarkerCell when owner != Player.None => $"{who} must take one of the other side's pieces",
+                    NineMensMorrisRules.QuietMovesCell => count == 1 ? "1 move without a mill" : $"{count} moves without a mill",
+                    _ => "Not a point",
+                };
+            case GameType.Morabaraba when size == NineMensMorrisRules.BoardDimension && !NineMensMorrisRules.Points.Contains(index):
+                return index switch
+                {
+                    NineMensMorrisRules.XPlacedCell => $"Dark has placed {count} of {MorabarabaRules.Cows} cows",
+                    NineMensMorrisRules.OPlacedCell => $"Light has placed {count} of {MorabarabaRules.Cows} cows",
+                    NineMensMorrisRules.RemoveMarkerCell when owner != Player.None => $"{who} must shoot one of the other side's cows",
+                    NineMensMorrisRules.QuietMovesCell => count == 1 ? "1 move without a mill" : $"{count} moves without a mill",
+                    _ => "Not a point",
+                };
             case GameType.NineMensMorris when size == NineMensMorrisRules.BoardDimension && !NineMensMorrisRules.Points.Contains(index):
                 return index switch
                 {

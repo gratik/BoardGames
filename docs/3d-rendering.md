@@ -224,6 +224,10 @@ FreeCell uses Klondike's table (`buildCardTable` with `FREECELL`, eight columns 
 
 Both use the card table and cards again. Golf is the plain table seven columns wide (`GOLF`), the stock and foundation top left. Pyramid passes its own layout (`PYRAMID`): `place` sets each card half-way between the two it rests on, each row a little further down the table and a little higher, so it covers the lower part of the row above; `picks` and `outlines` replace the usual columns, and `width`, `top` and `bottom` the usual size, so `buildCardTable` needs no columns for it. Pyramid's backdrop is a hotel terrace at Giza at dusk (`paintGizaTerrace`), with wind and the Nile music; Golf's is a clubhouse lounge with a window on the green (`paintGolfClubhouse`), with ragtime.
 
+## Morabaraba and Chamgonu
+
+Both use the morris board (`buildMorris`), which now draws the four diagonals for them and changes its surface by game: lines scratched in sandstone for Morabaraba (under baobabs, with savanna sounds), ink on oiled paper for Chamgonu (a hanok courtyard). The pieces are stones (`goStone`), the men in hand stand in rows of twelve beside the board, and Chamgonu's closed points get a red cross while placing (`markers.js`, from the bitmask on cell 13).
+
 ## Fourfold
 
 A round wooden board with sixteen hollows (`buildFourfold`, geometry in `FOURFOLD`), the waiting pieces on a felt tray to its right and the piece in hand on a brass dish in front. Each piece is built from its traits (`fourfoldPiece`): maple or walnut, a cylinder or a square column, short or tall, with a dark pit in the top of the hollow ones. A lounge backdrop. The card still is taken with the computers playing (`DEALT` in render-previews) so it shows pieces on the board.

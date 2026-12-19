@@ -92,6 +92,8 @@ export class PieceFactory {
             case 'Mancala':
             case 'ToguzKorgool': return this.seeds(variant);
             case 'NineMensMorris': return this.morrisMan(owner);
+            case 'Morabaraba':
+            case 'Chamgonu': return this.goStone(owner); // dark and light stones; black and white for Chamgonu
             case 'Hnefatafl': return this.taflPiece(piece, owner);
             case 'BaghChal':
             case 'AaduPuli': return piece === 'King' ? this.tiger(owner) : this.goat(owner);

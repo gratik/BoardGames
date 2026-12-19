@@ -79,5 +79,7 @@ public enum GameType
     Nim,
     Focus,
     Hedgerow,
-    Fourfold
+    Fourfold,
+    Morabaraba,
+    Chamgonu
 }

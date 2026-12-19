@@ -376,6 +376,8 @@ window.tttSound = (function () {
             land: clack(2000), capture: () => { clack(1800, 0.5)(); noise(0.1, { freq: 600, q: 1, gain: 0.2, delay: 0.05 }); },
             dice: () => { rattle(6, 2500)(); noise(0.05, { freq: 1500, q: 2, gain: 0.35, delay: 0.32 }); noise(0.05, { freq: 1700, q: 2, gain: 0.3, delay: 0.38 }); },
         },
+        Morabaraba: { voice: 'marimba', tune: 'major', root: 62, beat: 0.13, land: thunk(900, 180), capture: knock(1100, 160) },
+        Chamgonu: { voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.14, land: clack(1800), capture: knock(1300, 180) },
         Fourfold: { voice: 'piano', tune: 'major', root: 60, beat: 0.12, land: clack(1500) },
         Hedgerow: {
             // A wooden pawn on stone; a hedge planted with a rustle of leaves.
