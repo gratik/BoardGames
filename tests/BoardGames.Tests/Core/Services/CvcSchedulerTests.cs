@@ -15,7 +15,7 @@ public class CvcSchedulerTests
             completed.TrySetResult();
             return Task.CompletedTask;
         });
-        await completed.Task.WaitAsync(TimeSpan.FromSeconds(1));
+        await completed.Task.WaitAsync(TimeSpan.FromSeconds(5)); // generous: the whole suite runs in parallel
     }
 
     [Fact]

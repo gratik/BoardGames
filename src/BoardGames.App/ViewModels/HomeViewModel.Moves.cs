@@ -52,6 +52,19 @@ public sealed partial class HomeViewModel
         !_finishing && Mode != GameMode.CvC && !InputLocked && Tutorial is null && _engine.Result == GameResult.InProgress
         && Assist?.CanFinish(_engine.Board) == true;
 
+    /// <summary>Patience deals are numbered 1 to <see cref="KlondikeRules.MaxDeal"/>; the number is part of the deal move.</summary>
+    public bool CanChooseDeal => IsSolo && Mode != GameMode.CvC && !IsOnline && Tutorial is null && Puzzle is null && !GauntletPlaying && !IsReplaying;
+
+    /// <summary>Starts deal number <paramref name="number"/> again, the same cards in the same places.</summary>
+    public async Task PlayDealAsync(int number)
+    {
+        if (!CanChooseDeal || number < 1 || number > KlondikeRules.MaxDeal) return;
+        static bool IsDeal(GameAction a) => a.From > KlondikeRules.DealFrom && a.From <= KlondikeRules.DealFrom + KlondikeRules.MaxDeal;
+        if (!Actions.Any(IsDeal)) await StartNewGameAsync();
+        if (Actions.FirstOrDefault(IsDeal) is not { } deal) return;
+        await PerformActionAsync(deal with { From = KlondikeRules.DealFrom + number });
+    }
+
     /// <summary>A card dropped on a cell: the same as clicking it, then the cell.</summary>
     public async Task HandleDragMoveAsync(int from, int to)
     {

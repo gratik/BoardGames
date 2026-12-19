@@ -466,4 +466,23 @@ public class HomeViewModelTests
         Assert.Equal(GameResult.XWins, engine.Result);
         Assert.False(vm.CanAutoFinish);
     }
+
+    [Fact]
+    public async Task Patience_ADealCanBePlayedAgain_ByItsNumber()
+    {
+        var engine = CreateEngine();
+        var vm = CreateViewModel(engine);
+        await vm.HandleGameTypeChangedAsync(GameType.FreeCell);
+        Assert.True(vm.CanChooseDeal);
+        await vm.PlayDealAsync(1);
+        Assert.Equal(1, FreeCellRules.DealNumber(engine.Board));
+        var first = Enumerable.Range(0, engine.Board.CellCount).Select(engine.Board.GetCount).ToArray();
+
+        await vm.PlayDealAsync(1); // mid-deal: a new game with the same cards
+        Assert.Equal(first, Enumerable.Range(0, engine.Board.CellCount).Select(engine.Board.GetCount).ToArray());
+        Assert.Single(engine.MoveHistory); // a fresh game, not a second deal on top
+
+        await vm.PlayDealAsync(0); // not a deal number
+        Assert.Equal(1, FreeCellRules.DealNumber(engine.Board));
+    }
 }

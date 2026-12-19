@@ -534,3 +534,25 @@
 @media (prefers-reduced-motion: reduce) { .voice-btn.is-listening { animation: none; } }
 
 .voice-feedback { color: var(--text-secondary); }
+
+/* Patience: play a deal by its number. */
+.deal-picker {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-left: auto;
+}
+
+.deal-picker input {
+    width: 6.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--border-color, #c8c8d0);
+    border-radius: 6px;
+    background: var(--surface, transparent);
+    color: var(--text-primary);
+    font: inherit;
+}
+
+.phase-hint .deal-picker .btn {
+    margin-left: 0;
+}

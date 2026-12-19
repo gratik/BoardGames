@@ -311,13 +311,20 @@ else
                     <button class="btn btn-sm btn-ghost" @onclick="ViewModel.CancelPromotion">Cancel</button>
                 </div>
             }
-            else if (ViewModel.Actions is var actions && (ViewModel.PhaseHint is not null || actions.Count > 0 || ViewModel.CanAutoFinish))
+            else if (ViewModel.Actions is var actions && (ViewModel.PhaseHint is not null || actions.Count > 0 || ViewModel.CanAutoFinish || ViewModel.CanChooseDeal))
             {
                 <div class="phase-hint" role="status" aria-live="polite">
                     <span>@ViewModel.PhaseHint</span>
                     @foreach (var action in actions)
                     {
                         <button class="btn btn-sm @(action.Primary ? "btn-primary" : "btn-outline")" @onclick="() => ViewModel.PerformActionAsync(action)">@action.Label</button>
+                    }
+                    @if (ViewModel.CanChooseDeal)
+                    {
+                        <form class="deal-picker" @onsubmit="PlayChosenDealAsync">
+                            <input type="number" min="1" max="@KlondikeRules.MaxDeal" @bind="_dealNumber" @bind:event="oninput" placeholder="Deal #" aria-label="Deal number" title="Play a deal by its number: the same cards, to try again or share" />
+                            <button type="submit" class="btn btn-sm btn-outline" disabled="@(_dealNumber is null or < 1 or > KlondikeRules.MaxDeal)">Play deal</button>
+                        </form>
                     }
                     @if (ViewModel.CanAutoFinish)
                     {
@@ -465,6 +472,12 @@ else
 
 @code {
     private StatsPanel? _statsPanel;
+    private int? _dealNumber;
+
+    private async Task PlayChosenDealAsync()
+    {
+        if (_dealNumber is int n) await ViewModel.PlayDealAsync(n);
+    }
 
     private string? _joinCode;
     private ElementReference _inviteBox;
