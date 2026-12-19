@@ -1,4 +1,4 @@
-import { backgammonCell, mancalaLayout, DOMINOES, LANDLORD, CRAZY, GIN } from './boards.js';
+import { backgammonCell, mancalaLayout, DOMINOES, LANDLORD, CRAZY, GIN, CRIB } from './boards.js';
 
 /** Per-cell shape variant a piece needs beyond its type (ship hull ends, seed counts, line direction). */
 export function variantFor(state, i, piece) {
@@ -50,6 +50,14 @@ export function variantFor(state, i, piece) {
         case 'Pyramid': return i === 140 ? `s|${Math.max(0, (state.counts[i] ?? 100) - 100)}` : `${state.counts[i] ?? 0}`; // the stock, or a card
         case 'Golf': return i === 0 ? `s|${Math.max(0, (state.counts[i] ?? 100) - 100)}` : `${state.counts[i] ?? 0}`;
         case 'Spider': return i === 0 ? `s|${Math.max(0, (state.counts[i] ?? 100) - 100)}` : `${state.counts[i] ?? 0}`; // the stock, or a card (face down from 100)
+        case 'Cribbage': {
+            // Piles show their size; a peg, which seat and the score it marks; a card its face (or 100 for a back) and the way it lies.
+            const n = state.counts[i] ?? 0;
+            if (i === CRIB.stock || i === CRIB.crib) return `s|${n}`;
+            if (i >= CRIB.pegStart && i < CRIB.pegStart + 4) return `peg|${Math.floor((i - CRIB.pegStart) / 2)}|${n - 1}`;
+            if (CRIB.isHand(i)) return `${n > 0 ? n : 100}|${CRIB.handYaw(CRIB.seatOf(i), state).toFixed(3)}`;
+            return `${n}|0`;
+        }
         case 'CrazyEights':
         case 'GinRummy': {
             // The stock (cards left), the suit called, or a card: its count, or 100 for a back, and the way it lies.

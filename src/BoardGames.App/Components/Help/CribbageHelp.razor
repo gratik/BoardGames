@@ -1,0 +1,41 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>Cribbage</h4>
+    <p>
+        Cribbage is a card game for two, scored on a pegboard: the first to peg 121 wins (or 61 in the short
+        game). Each hand has three parts: the deal, the play and the show. Play against the computer, watch it
+        play itself, or play online.
+    </p>
+
+    <h5>The deal</h5>
+    <ul>
+        <li>The dealer gives six cards each. The deal passes after every hand.</li>
+        <li>Each player puts two cards face down in the <strong>crib</strong>, an extra hand that scores for the dealer. The non-dealer puts theirs in first.</li>
+        <li>Then the <strong>starter</strong> is cut from the pack and turned up. If it's a jack, the dealer pegs 2 ("his heels").</li>
+    </ul>
+
+    <h5>The play</h5>
+    <ul>
+        <li>Starting with the non-dealer, you take turns playing a card face up and adding its value to the <strong>count</strong>: aces 1, court cards 10, the rest their number. The count can't go past 31.</li>
+        <li>You peg 2 for making the count exactly 15, and 2 for exactly 31.</li>
+        <li>Playing the same rank as the card before pegs 2 for a pair, 6 for three of a kind, 12 for four.</li>
+        <li>A run of three or more among the last cards played, in any order (5, 3, 4), pegs one per card.</li>
+        <li>If you can't play without passing 31, it's a "go": the other player plays on while they can. Whoever played the last card before the count starts again pegs 1 (or 2 for making 31). The app says go for you.</li>
+        <li>The last card of all pegs 1.</li>
+    </ul>
+
+    <h5>The show</h5>
+    <ul>
+        <li>Each hand (your four cards, played back) counts with the starter as a fifth card: every combination adding to 15 scores 2, every pair 2, every run one per card.</li>
+        <li>Four cards of one suit in hand score 4, or 5 if the starter matches. The crib only scores a flush of all five.</li>
+        <li>The jack of the starter's suit scores 1 ("his nobs").</li>
+        <li>The non-dealer counts first, then the dealer, then the dealer's crib. The moment anyone reaches the target, they win, even mid-show.</li>
+    </ul>
+
+    <h5>Tips</h5>
+    <ul>
+        <li>When it's your crib, throw it fives, pairs and cards that make fifteen. When it isn't, throw cards that don't go together.</li>
+        <li>Don't make the count 5 or 21: a ten-card lets your opponent make 15 or 31.</li>
+        <li>Keep a low card for the end of a count, so you can squeeze in under 31.</li>
+    </ul>
+</section>

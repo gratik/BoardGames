@@ -214,6 +214,11 @@ window.tttSound = (function () {
             voice: 'piano', tune: 'major', root: 64, beat: 0.1,
             land: () => { noise(0.035, { freq: 3200, q: 2.5, gain: 0.35 }); noise(0.05, { freq: 900, q: 0.8, gain: 0.12, delay: 0.01 }); },
         },
+        Cribbage: {
+            voice: 'harpsichord', tune: 'major', root: 62, beat: 0.11,
+            // A card laid down, and a peg tapped into its hole.
+            land: () => { noise(0.03, { freq: 3200, q: 2.5, gain: 0.3 }); noise(0.02, { freq: 1800, q: 6, gain: 0.25, delay: 0.04 }); },
+        },
         GinRummy: {
             voice: 'piano', tune: 'minor', root: 60, beat: 0.12,
             land: () => { noise(0.03, { freq: 3400, q: 2.5, gain: 0.3 }); noise(0.05, { freq: 700, q: 0.8, gain: 0.12, delay: 0.01 }); },

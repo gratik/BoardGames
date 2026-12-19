@@ -194,6 +194,34 @@ function paintFortiesKitchen(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#d8d0bc'], [1, '#a89c84']]); // linoleum
 }
 
+/** Cribbage: an English country pub: beams, a brick inglenook with a fire, a dartboard and pewter tankards. */
+function paintCountryPub(ctx) {
+    vgrad(ctx, 0, HORIZON, [[0, '#e4d2a8'], [1, '#cdb88a']]);
+    // Black oak beams across the plaster.
+    ctx.fillStyle = '#2e1f14';
+    for (let x = 0; x < PANO_W; x += 300) ctx.fillRect(x, 0, 26, HORIZON);
+    ctx.fillRect(0, 40, PANO_W, 22);
+    // A brick inglenook with a fire.
+    const fx = 700, fw = 420;
+    ctx.fillStyle = '#8a4a32'; ctx.fillRect(fx, HORIZON - 300, fw, 300);
+    ctx.strokeStyle = 'rgba(60, 30, 20, 0.5)'; ctx.lineWidth = 2;
+    for (let y = HORIZON - 300; y < HORIZON; y += 18) for (let x = fx + ((y / 18) % 2) * 20; x < fx + fw; x += 40) ctx.strokeRect(x, y, 40, 18);
+    ctx.fillStyle = '#1a0e08'; ctx.beginPath(); ctx.roundRect(fx + 70, HORIZON - 210, fw - 140, 210, [80, 80, 0, 0]); ctx.fill();
+    const g = ctx.createRadialGradient(fx + fw / 2, HORIZON - 40, 10, fx + fw / 2, HORIZON - 40, 140);
+    g.addColorStop(0, 'rgba(255, 200, 90, 1)'); g.addColorStop(0.4, 'rgba(240, 110, 30, 0.8)'); g.addColorStop(1, 'rgba(120, 30, 10, 0)');
+    ctx.fillStyle = g; ctx.fillRect(fx + 70, HORIZON - 210, fw - 140, 210);
+    ctx.fillStyle = '#3a2416'; ctx.fillRect(fx - 20, HORIZON - 320, fw + 40, 24); // the mantel
+    for (const tx of [fx + 40, fx + 120, fx + fw - 100]) { ctx.fillStyle = '#9aa0a4'; ctx.fillRect(tx, HORIZON - 360, 34, 40); ctx.fillRect(tx + 34, HORIZON - 350, 8, 22); }
+    // A dartboard and a small leaded window.
+    ctx.fillStyle = '#1e1e1e'; ctx.beginPath(); ctx.arc(1500, 180, 60, 0, Math.PI * 2); ctx.fill();
+    for (let k = 0; k < 20; k++) { ctx.fillStyle = k % 2 ? '#e8dcc0' : '#1e1e1e'; ctx.beginPath(); ctx.moveTo(1500, 180); ctx.arc(1500, 180, 52, k * Math.PI / 10, (k + 1) * Math.PI / 10); ctx.fill(); }
+    ctx.fillStyle = '#b8282e'; ctx.beginPath(); ctx.arc(1500, 180, 8, 0, Math.PI * 2); ctx.fill();
+    vgrad(ctx, 90, 260, [[0, '#a8c8d8'], [1, '#d8e4d0']], 1850, 160);
+    ctx.strokeStyle = '#3a3a3a'; ctx.lineWidth = 2;
+    for (let k = 0; k < 8; k++) { ctx.beginPath(); ctx.moveTo(1850 + k * 20, 90); ctx.lineTo(1850 + k * 20 + 60, 260); ctx.stroke(); ctx.beginPath(); ctx.moveTo(1850 + k * 20 + 60, 90); ctx.lineTo(1850 + k * 20, 260); ctx.stroke(); }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#5a3a24'], [1, '#2e1c10']]); // flagged floor in shadow
+}
+
 /** Gin Rummy: a 1930s railway club car at dusk: panelled walls, brass lamps and a window on the prairie going by. */
 function paintClubCar(ctx) {
     vgrad(ctx, 0, HORIZON, [[0, '#4a2a18'], [1, '#2e1a0e']]);
@@ -2451,6 +2479,7 @@ const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
+    Cribbage: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     GinRummy: { pano: paintClubCar, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#3a2416', sun: '#ffe2b0', hemi: '#f4d8b0', ground: '#4a1416' },
     CrazyEights: { pano: paintFortiesKitchen, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#e0d4b4', sun: '#fff4dc', hemi: '#fff4e4', ground: '#a89c84' },
     Pyramid: { pano: paintGizaTerrace, floor: 'flagstone', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#c88a6a', sun: '#ffd8a0', hemi: '#f0d8c0', ground: '#7a5e40' },

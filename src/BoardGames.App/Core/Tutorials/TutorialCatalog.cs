@@ -365,6 +365,14 @@ public static class TutorialCatalog
             Play("Play a tile: pick one from your hand, then the end of the line to put it on. If none fits, draw from the boneyard until one does."),
             Say("Be the first to empty your hand. If nobody can play and the boneyard is empty, the lowest total of pips in hand wins. " + Finish),
         ]),
+        new(GameType.Cribbage,
+        [
+            Say("Cribbage against the computer, first to 121 on the pegboard. You deal first: six cards each, and each of you puts two in the crib, an extra hand that scores for the dealer."),
+            Play("Shuffle and deal: press the button, or click the pack."),
+            Say("The computer puts its two in the crib first. Then pick two of yours and put them in your crib: keep the four that go best together, fives and cards that add to fifteen."),
+            Play("Put a card in the crib: pick it, then the crib."),
+            Say("Once both cards are in, the starter is cut, and the play begins: in turn you each play a card onto the count, which can't pass 31. Fifteen and 31 score 2, pairs and runs score too. After the play, each hand is counted with the starter. " + Finish),
+        ]),
         new(GameType.GinRummy,
         [
             Say("Gin Rummy against the computer: ten cards each. Build melds: sets of three or four of a rank, and runs of three or more in a suit. Cards outside melds are deadwood. Your hand is kept melds first."),

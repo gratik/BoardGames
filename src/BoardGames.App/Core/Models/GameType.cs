@@ -67,5 +67,6 @@ public enum GameType
     Pyramid,
     Golf,
     CrazyEights,
-    GinRummy
+    GinRummy,
+    Cribbage
 }

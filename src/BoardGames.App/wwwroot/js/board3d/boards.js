@@ -64,6 +64,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Dominoes': return buildDominoes(B, scene, mats, state);
         case 'CrazyEights': return buildCrazyEights(B, scene, mats, state);
         case 'GinRummy': return buildGinRummy(B, scene, mats, state);
+        case 'Cribbage': return buildCribbage(B, scene, mats, state);
         case 'Klondike': return buildCardTable(B, scene, mats, KLONDIKE, [[0, '↻'], [1], [3, '♠'], [4, '♥'], [5, '♦'], [6, '♣']]);
         case 'Pyramid': return buildCardTable(B, scene, mats, PYRAMID, []);
         case 'Golf': return buildCardTable(B, scene, mats, GOLF, [[0, '↻'], [1]]);
@@ -3784,6 +3785,34 @@ export const CRAZY = handsLayout({ stock: 145, discard: 147, handStart: 200, han
 export const GIN = handsLayout({ stock: 145, discard: 147, handStart: 200, handSlots: 11, perRow: 11, extra: { knock: 149 } });
 
 /**
+ * Cribbage: the stock, the starter and the crib on the mat, a spot to play on, each player's played cards
+ * between their hand and the mat, the crib once shown, and a pegboard down the right of the table.
+ */
+export const CRIB = (() => {
+    const L = handsLayout({ stock: 145, discard: 147, handStart: 200, handSlots: 6, perRow: 6, extra: { crib: 149, play: 151, cribShow: 160, pegStart: 170, playedStart: 220 } });
+    // Played cards lie face up in a row in front of their player, spread so each shows whole.
+    L.playedPos = (seat, slot, state) => {
+        const near = L.handYaw(seat, state) === 0, x = (slot - 1.5) * 1.18;
+        return near ? [x, -1.95, 0] : [-x, 2.3, 0];
+    };
+    L.cribShowPos = slot => [3.3 + (slot % 2) * 1.18, slot < 2 ? 0.35 : -1.3];
+    L.playPos = [-2.6, 0.35];
+    L.cribPos = [2.6, 0.35];
+    L.pegboard = [7.35, 0];
+    // A hole on the pegboard for a score, relative to the board's centre: each player has three lanes of
+    // 40 (up, down, up), and 121 is the game hole at the far end.
+    L.hole = (seat, score) => {
+        if (score <= 0) return [seat === 0 ? -0.36 : 0.36, -5.35];
+        if (score >= 121) return [0, 5.45];
+        const lane = Math.floor((score - 1) / 40), k = (score - 1) % 40;
+        const z = -4.68 + (lane % 2 === 0 ? k : 39 - k) * 0.24;
+        const x = (seat === 0 ? -0.54 : 0.18) + lane * 0.18;
+        return [x, z];
+    };
+    return L;
+})();
+
+/**
  * A layout for card games played from the hand: each seat's hand along its own edge in rows of `perRow`,
  * the viewer nearest the camera and the others round the table in turn order, as at Dominoes.
  */
@@ -3889,6 +3918,79 @@ function buildCrazyEights(B, scene, mats, state) {
         }),
         spots: [[L.called, L.spotPos, 0.9, 0.9], ...[0, 1, 2, 3].map(s => [L.suitStart + s, L.suitPos(s), 0.85, 0.85])],
     });
+}
+
+// ── Cribbage: an oak pub table, with a long pegboard ─
+
+function buildCribbage(B, scene, mats, state) {
+    const L = CRIB;
+    const spots = [[L.play, L.playPos, 1.2, 1.2], [L.crib, L.cribPos, 1.1, 1.5]];
+    for (let s = 0; s < 4; s++) spots.push([L.cribShow + s, L.cribShowPos(s), 1.1, 1.5]);
+    for (let seat = 0; seat < 2; seat++)
+        for (let j = 0; j < 4; j++) spots.push([L.playedStart + seat * 4 + j, L.playedPos(seat, j, state), 1.1, 1.5]);
+    for (let p = 0; p < 4; p++) spots.push([L.pegStart + p, [L.pegboard[0], L.pegboard[1], 0], 0.1, 0.1]);
+    const table = handsTable(B, scene, mats, state, L, {
+        name: 'crib', wood: ['#6a4426', '#33200f'],
+        cloth: (ctx, w, h) => {
+            // Scrubbed oak boards.
+            ctx.fillStyle = '#a77a4a'; ctx.fillRect(0, 0, w, h);
+            for (let y = 0; y < h; y += 120) {
+                ctx.fillStyle = `rgba(${90 + (y / 120 % 3) * 10}, 60, 30, 0.18)`; ctx.fillRect(0, y, w, 120);
+                ctx.strokeStyle = 'rgba(50, 30, 12, 0.45)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+                for (let k = 0; k < 14; k++) {
+                    ctx.strokeStyle = 'rgba(70, 44, 20, 0.15)'; ctx.lineWidth = 1.5;
+                    const yy = y + 8 + k * 8; ctx.beginPath(); ctx.moveTo(0, yy);
+                    for (let x = 0; x < w; x += 60) ctx.lineTo(x, yy + Math.sin((x + y * 7) / 210) * 3);
+                    ctx.stroke();
+                }
+            }
+            const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.2, w / 2, h / 2, w * 0.62);
+            g.addColorStop(0, 'rgba(255, 236, 200, 0.12)'); g.addColorStop(1, 'rgba(30, 16, 6, 0.4)');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        },
+        mat: (ctx, px, res) => {
+            const [cx, cy] = px(...L.playPos);
+            matRing(ctx, cx, cy, 0.55 * res, 'PLAY', '#5a3a1a', 0.26 * res);
+            const [kx, ky] = px(L.cribPos[0] - 0.55, L.cribPos[1] + 0.75);
+            ctx.strokeStyle = 'rgba(120, 60, 30, 0.4)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(kx, ky, 1.1 * res, 1.5 * res, 10); ctx.stroke();
+            ctx.fillStyle = '#5a3a1a'; ctx.font = `600 ${Math.round(0.2 * res)}px system-ui, sans-serif`; ctx.textAlign = 'center';
+            ctx.fillText('CRIB', kx + 0.55 * res, ky - 0.1 * res);
+        },
+        spots,
+    });
+    // The pegboard: a long board of light wood, two tracks of three lanes, red for X and blue for O.
+    const [bx, bz] = L.pegboard, BW = 1.5, BD = 11.4, bres = 120;
+    const block = B.MeshBuilder.CreateBox('crib-pegboard', { width: BW, height: 0.16, depth: BD }, scene);
+    block.position.set(bx, 0.08, bz);
+    block.material = mats.wood('crib-pegboard', '#c89a62', '#8a5a2a', 1121, 0.35);
+    block.receiveShadows = true; block.isPickable = false; block.parent = table.root;
+    const board = B.MeshBuilder.CreateGround('crib-pegboard-top', { width: BW, height: BD }, scene);
+    board.position.set(bx, 0.162, bz);
+    board.material = mats.canvas('crib-pegboard-top', Math.round(BW * bres), Math.round(BD * bres), (ctx, w, h) => {
+        ctx.fillStyle = '#d8b27a'; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 30; i++) {
+            const x = (i / 30) * w + Math.sin(i * 7.3) * 4;
+            ctx.strokeStyle = 'rgba(120, 80, 40, 0.14)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + Math.sin(i) * 6, h); ctx.stroke();
+        }
+        const hx = (x, z) => [(x + BW / 2) * bres, (BD / 2 - z) * bres];
+        for (const seat of [0, 1]) {
+            ctx.fillStyle = seat === 0 ? 'rgba(180, 40, 40, 0.25)' : 'rgba(40, 70, 170, 0.25)';
+            const [x0] = hx(seat === 0 ? -0.64 : 0.08, 0);
+            ctx.fillRect(x0, hx(0, 5.0)[1], 0.56 * bres, (4.68 + 5.0) * bres);
+            for (let s = 0; s <= 121; s++) {
+                if (s === 121 && seat === 1) continue;
+                const [x, y] = hx(...L.hole(seat, s));
+                ctx.fillStyle = '#2a1a0c'; ctx.beginPath(); ctx.arc(x, y, s === 121 ? 7 : 4.5, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+        ctx.fillStyle = '#5a3a1a'; ctx.font = '600 22px system-ui, sans-serif'; ctx.textAlign = 'center';
+        for (const [s, label] of [[30, '30'], [60, '60'], [90, '90'], [120, '120']]) {
+            const [x, y] = hx(0, L.hole(0, s)[1]);
+            ctx.fillText(label, x, y + 8);
+        }
+    }, { gloss: 0.3 });
+    board.receiveShadows = true; board.isPickable = false; board.parent = table.root;
+    return table;
 }
 
 // ── Gin Rummy: green baize in a 1930s railway club car, with a spot on the mat to knock on ─

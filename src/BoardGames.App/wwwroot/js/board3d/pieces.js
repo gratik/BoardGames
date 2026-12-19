@@ -2,7 +2,7 @@
 // Templates are built once per (game, piece, owner, variant) and cloned for each board cell.
 
 import { mixHex, drawWoodGrain } from './materials.js';
-import { RAINBOW, PEGBRIDGE } from './boards.js';
+import { RAINBOW, PEGBRIDGE, CRIB } from './boards.js';
 
 const IVORY = '#efe6d2';
 const EBONY = '#2b2522';
@@ -104,6 +104,7 @@ export class PieceFactory {
             case 'Dominoes': return this.domino(variant);
             case 'CrazyEights': return piece === 'Mark' ? this.suitChip(variant) : this.crazyCard(variant);
             case 'GinRummy': return this.crazyCard(variant);
+            case 'Cribbage': return variant.startsWith('peg|') ? this.cribPeg(variant) : this.crazyCard(variant);
             case 'Klondike': case 'FreeCell': case 'Spider': case 'Pyramid': case 'Golf': return this.klondikeCards(variant);
             case 'HasamiShogi': return this.shogiPiece('Pawn', owner, owner === 2 ? '1' : '0'); // 歩 for Black, と for White
             case 'MuTorere': return this.goStone(owner === 1 ? 2 : 1); // pale stones for White (the first player), dark for Black
@@ -1082,6 +1083,21 @@ export class PieceFactory {
         const root = this.root(`c8-card-${variant}`);
         card.parent = root;
         card.rotation.y = parseFloat(yaw) || 0;
+        return root;
+    }
+
+    /** A cribbage peg (`peg|seat|score`), standing in its hole on the pegboard: red for X, blue for O. */
+    cribPeg(variant) {
+        const [, seat, score] = variant.split('|').map(Number);
+        const B = this.B;
+        const root = this.root(`crib-peg-${variant}`);
+        const [x, z] = CRIB.hole(seat, score);
+        const mat = this.mats.plastic(seat === 0 ? '#c0282e' : '#2848b0', { gloss: 0.7 });
+        const shaft = B.MeshBuilder.CreateCylinder('crib-peg', { diameterTop: 0.09, diameterBottom: 0.07, height: 0.34, tessellation: 16 }, this.scene);
+        shaft.position.set(x, 0.33, z);
+        const cap = B.MeshBuilder.CreateSphere('crib-peg-cap', { diameter: 0.13, segments: 12 }, this.scene);
+        cap.position.set(x, 0.52, z);
+        for (const m of [shaft, cap]) { m.material = mat; m.parent = root; }
         return root;
     }
 

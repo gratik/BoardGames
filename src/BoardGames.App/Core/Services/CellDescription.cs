@@ -247,7 +247,7 @@ public static class CellDescription
 
     /// <summary>The full label, e.g. "e4, White knight".</summary>
     public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>
-        DominoesState(game, index, size, owner, piece, count, visible) ?? CrazyEightsState(game, index, size, owner, piece, count, visible) ?? GinRummyState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
+        DominoesState(game, index, size, owner, piece, count, visible) ?? CrazyEightsState(game, index, size, owner, piece, count, visible) ?? GinRummyState(game, index, size, owner, piece, count, visible) ?? CribbageState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
         ?? MarkerState(game, index, size, owner, piece, count) ?? ShogiState(game, index, size, owner, piece, count)
         ?? (game == GameType.Bao && size == BaoRules.Size && index < size * size && BaoRules.PitOf(index) is null && index is not (BaoRules.HandX or BaoRules.HandO) ? "Not a pit" : null)
         ?? $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
@@ -308,6 +308,39 @@ public static class CellDescription
             GinRummyRules.StockCell => count == 0 ? "Stock, empty" : count == 1 ? "Stock, 1 card" : $"Stock, {count} cards",
             GinRummyRules.DiscardCell => count == 0 ? "Discard pile, empty" : $"Discard pile, {Card.Words(count - 1)} on top",
             GinRummyRules.KnockCell => "Knock: discard here to end the hand",
+            _ => "Off the table",
+        };
+    }
+
+    /// <summary>Cribbage: the hands, the cards played, the stock, starter and crib, the count, and the pegs.</summary>
+    private static string? CribbageState(GameType game, int index, int size, Player owner, PieceType piece, int count, bool visible)
+    {
+        if (game != GameType.Cribbage || size != CribbageRules.Size || index >= size * size) return null;
+        if (CribbageRules.IsHandCell(index))
+        {
+            string holder = CribbageRules.HandSeat(index) == 0 ? "X" : "O";
+            if (piece == PieceType.None) return $"{holder}'s hand, empty place";
+            return visible ? $"{holder}'s hand, {Card.Words(count - 1)}" : $"{holder}'s hand, a card face down";
+        }
+        if (CribbageRules.IsPlayedCell(index))
+        {
+            string holder = (index - CribbageRules.PlayedStart) / CribbageRules.PlayedSlots == 0 ? "X" : "O";
+            return piece == PieceType.None ? $"{holder}'s cards played, empty place" : $"{holder}'s cards played, {Card.Words(count - 1)}";
+        }
+        if (index >= CribbageRules.CribShowStart && index < CribbageRules.CribShowStart + 4)
+            return piece == PieceType.None ? "Crib shown, empty place" : $"Crib shown, {Card.Words(count - 1)}";
+        if (index >= CribbageRules.PegStart && index < CribbageRules.PegStart + 4)
+        {
+            int seat = (index - CribbageRules.PegStart) / 2;
+            bool back = (index - CribbageRules.PegStart) % 2 == 1;
+            return $"{(seat == 0 ? "X" : "O")}'s {(back ? "back" : "front")} peg, {count - 1}";
+        }
+        return index switch
+        {
+            CribbageRules.StockCell => count == 1 ? "Stock, 1 card" : $"Stock, {count} cards",
+            CribbageRules.StarterCell => count == 0 ? "Starter, not cut yet" : $"Starter, {Card.Words(count - 1)}",
+            CribbageRules.CribCell => count == 0 ? "Crib, empty" : count == 1 ? "Crib, 1 card face down" : $"Crib, {count} cards face down",
+            CribbageRules.PlayCell => "Play a card here",
             _ => "Off the table",
         };
     }
