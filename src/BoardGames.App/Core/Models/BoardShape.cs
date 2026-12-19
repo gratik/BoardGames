@@ -24,6 +24,7 @@ public static class BoardShape
         GameType.Amazons when size == AmazonsRules.Size => AmazonsRules.Columns, // likewise, 10×10
         GameType.HasamiShogi when size == HasamiShogiRules.Size => HasamiShogiRules.Columns, // likewise, 9×9
         GameType.MakYek when size == MakYekRules.Size => MakYekRules.Columns, // likewise, 8×8
+        GameType.Outbreak when size == OutbreakRules.Size => OutbreakRules.Columns, // a row that keeps count, then the 7×7 dish
         GameType.Camelot when size == CamelotRules.Size => CamelotRules.Columns, // files A–L; the four columns beyond keep the move's state
         GameType.Goose when size == GooseRules.BoardDimension => GooseRules.Columns, // the 8×8 spiral, and a row that keeps the turn
         _ => size,

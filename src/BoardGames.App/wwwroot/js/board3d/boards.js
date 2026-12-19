@@ -53,6 +53,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'HasamiShogi': return buildHasamiShogi(B, scene, mats, state);
         case 'MakYek': return buildMakYek(B, scene, mats, state);
         case 'Camelot': return buildCamelot(B, scene, mats, state);
+        case 'Outbreak': return buildOutbreak(B, scene, mats, state);
         case 'Kolowis': return buildKolowis(B, scene, mats, state);
         case 'Yote': return buildYote(B, scene, mats, state);
         case 'Dominoes': return buildDominoes(B, scene, mats, state);
@@ -3170,6 +3171,63 @@ function buildMakYek(B, scene, mats, state) {
         cells.set(p, { pos, pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.8 }, markerLift: 0.012 };
+}
+
+// ── Outbreak: a 7×7 grid of agar in a glass dish on a lab bench ─
+
+/** As OutbreakRules: an 8×8 grid, row 0 keeps count; the dish is rows 1–7, columns 0–6. */
+function buildOutbreak(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const n = 7, D = 10.2, res = 100;
+    const bench = B.MeshBuilder.CreateBox('outbreak-bench', { width: D + 1.4, height: 0.3, depth: D + 1.4 }, scene);
+    bench.position.y = -0.27;
+    bench.material = mats.plastic('#e4e8ea', { gloss: 0.35 });
+    bench.receiveShadows = true; bench.isPickable = false; bench.parent = root;
+    const top = B.MeshBuilder.CreateGround('outbreak-agar', { width: D, height: D }, scene);
+    top.position.y = -0.11;
+    top.material = mats.canvas('outbreak-agar', Math.round(D * res), Math.round(D * res), (ctx, w) => {
+        ctx.fillStyle = '#e4e8ea'; ctx.fillRect(0, 0, w, w); // the bench round the dish
+        const c = w / 2, r = w / 2 - 6;
+        const g = ctx.createRadialGradient(c, c, r * 0.2, c, c, r);
+        g.addColorStop(0, '#f3dc9a'); g.addColorStop(0.85, '#e6c374'); g.addColorStop(1, '#c9a253');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c, c, r, 0, Math.PI * 2); ctx.fill();
+        const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(1201);
+        for (let k = 0; k < 900; k++) { // speckles in the agar
+            const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * r * 0.97;
+            ctx.fillStyle = `rgba(150, 110, 40, ${0.05 + rnd() * 0.08})`;
+            ctx.fillRect(c + Math.cos(a) * d, c + Math.sin(a) * d, 2 + rnd() * 3, 2 + rnd() * 3);
+        }
+        const o = c - (n / 2) * res;
+        ctx.strokeStyle = 'rgba(90, 60, 20, 0.55)'; ctx.lineWidth = 3;
+        for (let k = 0; k <= n; k++) {
+            ctx.beginPath(); ctx.moveTo(o + k * res, o); ctx.lineTo(o + k * res, o + n * res); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(o, o + k * res); ctx.lineTo(o + n * res, o + k * res); ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(90, 60, 20, 0.7)';
+        ctx.font = `600 ${Math.round(res * 0.24)}px system-ui, sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (let k = 0; k < n; k++) {
+            ctx.fillText('abcdefg'[k], o + (k + 0.5) * res, o + n * res + res * 0.28);
+            ctx.fillText(String(n - k), o - res * 0.28, o + (k + 0.5) * res);
+        }
+    }, { gloss: 0.6 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+    const glass = mats.glass('#cfe6ee');
+    const rim = B.MeshBuilder.CreateCylinder('outbreak-rim', { diameter: D - 0.1, height: 0.34, tessellation: 96, sideOrientation: B.Mesh.DOUBLESIDE, cap: B.Mesh.NO_CAP }, scene);
+    rim.position.y = 0.04; rim.material = glass; rim.isPickable = false; rim.parent = root;
+    const lip = B.MeshBuilder.CreateTorus('outbreak-lip', { diameter: D - 0.1, thickness: 0.07, tessellation: 96 }, scene);
+    lip.position.y = 0.21; lip.material = glass; lip.isPickable = false; lip.parent = root;
+
+    for (let r = 1; r <= n; r++) for (let c = 0; c < n; c++) {
+        const p = r * 8 + c;
+        const pos = new B.Vector3(c - 3, -0.11, 4 - r);
+        const pick = B.MeshBuilder.CreateBox(`pick-${p}`, { width: 0.98, height: 0.1, depth: 0.98 }, scene);
+        pick.position.copyFrom(pos);
+        pick.isVisible = false; pick.metadata = { cell: p }; pick.parent = root;
+        cells.set(p, { pos, pick });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.78 }, markerLift: 0.012 };
 }
 
 // ── Camelot: 160 squares in a stepped outline, a castle at each end ─

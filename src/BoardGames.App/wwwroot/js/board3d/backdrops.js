@@ -135,6 +135,55 @@ function paintParlour(ctx) {
     }
 }
 
+/** Outbreak: a bright laboratory: tiled walls, shelves of flasks, a microscope, and the city through the window. */
+function paintLab(ctx) {
+    const r = rng(1205);
+    vgrad(ctx, 0, HORIZON, [[0, '#dfe8ea'], [1, '#c8d4d8']]);
+    for (let y = 0; y < HORIZON; y += 32) for (let x = 0; x < PANO_W; x += 32) { // wall tiles
+        ctx.strokeStyle = 'rgba(120, 140, 150, 0.25)'; ctx.strokeRect(x, y, 32, 32);
+    }
+    const flasks = ['#34c46a', '#9a4ad6', '#3aa0e0', '#e0a03a', '#e05a5a'];
+    for (let bay = 0; bay < 8; bay++) {
+        const cx = bay * 256 + 128;
+        if (bay % 3 === 0) { // a window on the city
+            vgrad(ctx, 120, 330, [[0, '#9fd0f0'], [1, '#d8eef8']], cx - 90, 180);
+            for (let k = 0; k < 9; k++) {
+                const h = 40 + r() * 110;
+                ctx.fillStyle = `rgba(110, 140, 165, ${0.5 + r() * 0.3})`;
+                ctx.fillRect(cx - 90 + k * 20, 330 - h, 18, h);
+            }
+            ctx.strokeStyle = '#8a9aa2'; ctx.lineWidth = 8; ctx.strokeRect(cx - 90, 120, 180, 210);
+            ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx, 120); ctx.lineTo(cx, 330); ctx.stroke();
+            continue;
+        }
+        for (const sy of [170, 280]) { // shelves of flasks and bottles
+            ctx.fillStyle = '#9aa6ab'; ctx.fillRect(cx - 110, sy, 220, 8);
+            for (let k = 0; k < 6; k++) {
+                const x = cx - 95 + k * 36, col = flasks[Math.floor(r() * flasks.length)];
+                if (r() < 0.5) { // a conical flask
+                    ctx.fillStyle = 'rgba(210, 230, 236, 0.9)';
+                    ctx.beginPath(); ctx.moveTo(x - 4, sy - 56); ctx.lineTo(x + 4, sy - 56); ctx.lineTo(x + 14, sy); ctx.lineTo(x - 14, sy); ctx.closePath(); ctx.fill();
+                    ctx.fillStyle = col; ctx.globalAlpha = 0.7;
+                    ctx.beginPath(); ctx.moveTo(x - 9, sy - 22); ctx.lineTo(x + 9, sy - 22); ctx.lineTo(x + 14, sy); ctx.lineTo(x - 14, sy); ctx.closePath(); ctx.fill();
+                    ctx.globalAlpha = 1;
+                } else { // a bottle
+                    ctx.fillStyle = col; ctx.globalAlpha = 0.6; ctx.fillRect(x - 10, sy - 44, 20, 44); ctx.globalAlpha = 1;
+                    ctx.fillStyle = '#5a6a70'; ctx.fillRect(x - 6, sy - 54, 12, 10);
+                }
+            }
+        }
+    }
+    // The bench along the wall, with a microscope.
+    vgrad(ctx, HORIZON - 70, HORIZON, [[0, '#f4f6f6'], [1, '#c8d0d2']]);
+    const mx = 1100;
+    ctx.fillStyle = '#2a3236';
+    ctx.fillRect(mx - 40, HORIZON - 86, 80, 16);
+    ctx.fillRect(mx - 8, HORIZON - 200, 16, 120);
+    ctx.save(); ctx.translate(mx, HORIZON - 200); ctx.rotate(-0.4); ctx.fillRect(-10, -70, 20, 80); ctx.restore();
+    ctx.fillRect(mx - 30, HORIZON - 130, 60, 10);
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#c8d0d2'], [1, '#8a979c']]);
+}
+
 /** Camelot: a torchlit great hall with heraldic banners, a round table and a tapestry of knights. */
 function paintGreatHall(ctx) {
     const r = rng(1021);
@@ -2014,6 +2063,14 @@ const FLOORS = {
             ctx.fillStyle = c; ctx.globalAlpha = 0.75; ctx.fillRect(0, y, s, strip * 0.8); ctx.globalAlpha = 1;
         }
     },
+    labTile: (ctx, s) => {
+        const t = s / 4;
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+            ctx.fillStyle = (r + c) % 2 ? '#c9d2d6' : '#e8eeef';
+            ctx.fillRect(c * t, r * t, t, t);
+        }
+        drawNoise(ctx, s, 'rgba(0,0,0,0)', '#40505a', 1203, 3000, 0.12);
+    },
     diamondPlate: (ctx, s) => {
         drawNoise(ctx, s, '#2a3138', '#0c0f12', 25, 6000, 0.3);
         ctx.fillStyle = 'rgba(150, 165, 180, 0.25)';
@@ -2032,6 +2089,7 @@ const FLOORS = {
 const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
+    Outbreak: { pano: paintLab, floor: 'labTile', nearTiles: 2, horizon: 0.42, panoX: 0, fog: '#cfdcdf', sun: '#ffffff', hemi: '#eef6f8', ground: '#b8c4c8' },
     Camelot: { pano: paintGreatHall, floor: 'flagstone', nearTiles: 1.5, horizon: 0.42, panoX: 300, fog: '#2a1c14', sun: '#ffd49a', hemi: '#f0dcc0', ground: '#3a2c20', extras: 'fire' },
     Lasca: { pano: paintKaffeehaus, floor: 'darkWood', nearTiles: 1.3, horizon: 0.42, panoX: 200, fog: '#1e2a20', sun: '#ffe2b0', hemi: '#f4e6c8', ground: '#2a1a10' },
     Draughts: { pano: paintParlour, floor: 'parlourCloth', nearTiles: 1.2, horizon: 0.42, panoX: 0, fog: '#3a1f18', sun: '#ffd9a8', hemi: '#ffe3c4', ground: '#3a2016', extras: 'fire' },

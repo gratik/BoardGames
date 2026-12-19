@@ -537,7 +537,7 @@ class BoardRenderer {
                 continue;
             }
             // Othello: same disc, new owner → flip.
-            if (p && n && state.game === 'Othello' && p.piece === n.piece) {
+            if (p && n && (state.game === 'Othello' || state.game === 'Outbreak') && p.piece === n.piece) {
                 p.node.dispose(false, false);
                 prev.delete(i);
                 const e = this.spawn(i, n);
@@ -1208,6 +1208,7 @@ class BoardRenderer {
         switch (this.state.game) {
             case 'TicTacToe': return 'neon';
             case 'Othello': case 'Hex': return 'stone';
+            case 'Outbreak': return 'chime';
             case 'CodeBreaker': return 'peg';
             case 'Amazons': return e.piece === 'Arrow' ? 'arrow' : 'land';
             case 'DotsAndBoxes': return e.piece === 'Pawn' ? 'chime' : 'scribble';

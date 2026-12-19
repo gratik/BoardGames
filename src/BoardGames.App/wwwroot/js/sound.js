@@ -164,6 +164,7 @@ window.tttSound = (function () {
             land: () => { rattle(3, 2200)(); noise(0.05, { freq: 2600, q: 3, gain: 0.4, delay: 0.14 }); },
         },
         Othello: { voice: 'piano', tune: 'major', root: 64, beat: 0.13 },
+        Outbreak: { voice: 'chip', tune: 'minor', root: 67, beat: 0.11 },
         Chess: {
             voice: 'harpsichord', tune: 'fanfare', root: 62, beat: 0.13,
             land: thunk(700, 170), capture: knock(900, 140),

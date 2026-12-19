@@ -75,6 +75,7 @@ export class PieceFactory {
             case 'Draughts': return this.checker(owner, piece === 'King');
             case 'Lasca': return this.lascaColumn(owner, variant);
             case 'Camelot': return this.camelotPiece(piece, owner);
+            case 'Outbreak': return this.outbreakColony(owner);
             case 'TicTacToe': return piece === 'Mark' ? this.tttMark(owner) : null;
             case 'Othello': return this.othelloDisc(owner);
             case 'Gomoku': case 'Go': return this.traditionalStones ? this.goStone(owner) : this.stone(owner);
@@ -1139,6 +1140,29 @@ export class PieceFactory {
      * A Puluc stack (variant: 8 × its own warriors + prisoners). Its own warriors stand on top, in the
      * side's colour; prisoners lie beneath in the other's. At an end, the waiting warriors stand in a ring.
      */
+    /**
+     * Outbreak: a glossy colony, a dome of its own colour over a dome of the other's, on a pivot so an
+     * infected piece flips over like a Reversi disc.
+     */
+    outbreakColony(owner) {
+        const B = this.B;
+        const colour = o => (o === 1 ? '#34c46a' : '#9a4ad6');
+        const root = this.root(`outbreak-${owner}`);
+        const pivot = new B.TransformNode('pivot', this.scene);
+        pivot.parent = root;
+        pivot.position.y = 0.1;
+        const dome = (o, flip) => {
+            const m = B.MeshBuilder.CreateSphere('colony', { diameter: 0.78, segments: 24, slice: 0.5 }, this.scene);
+            m.scaling.y = 0.42;
+            m.rotation.x = flip ? Math.PI : 0;
+            m.material = this.mats.plastic(colour(o), { gloss: 0.9, emissive: 0.12 });
+            m.parent = pivot;
+        };
+        dome(owner, false);
+        dome(owner === 1 ? 2 : 1, true);
+        return root;
+    }
+
     /** Camelot: a knight is the chess knight, a man a squat turned piece; ivory for White, ebony for Black. */
     camelotPiece(piece, owner) {
         if (piece === 'Knight') {

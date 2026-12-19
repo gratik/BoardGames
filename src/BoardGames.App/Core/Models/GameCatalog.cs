@@ -217,6 +217,9 @@ public static class GameCatalog
         new(GameType.Camelot, "Camelot", typeof(CamelotRules), CamelotRules.Size,
             FirstSide: "White (moves first)", SecondSide: "Black", ShowsCaptures: true,
             Icon: "🏰", Tagline: "George Parker's knights and men on 160 squares: canter over your own, jump the enemy, and get two pieces into their castle"),
+        new(GameType.Outbreak, "Outbreak", typeof(OutbreakRules), OutbreakRules.Size,
+            FirstSide: "Green (moves first)", SecondSide: "Purple",
+            Icon: "🦠", Tagline: "Grow or jump across a 7×7 dish, turning every enemy next to where you land: the arcade game of 1990, on a board"),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
@@ -250,6 +253,7 @@ public static class GameCatalog
             GameType.ToguzKorgool => ("🪨", false),
             GameType.MakYek => (first ? "⚪" : "⚫", false),
             GameType.Kolowis => (first ? "🔴" : "⚫", false),
+            GameType.Outbreak => (first ? "🟢" : "🟣", false),
             GameType.Hnefatafl => (first ? "⚔️" : "🛡", false),
             GameType.Xiangqi or GameType.Janggi => (PalaceChess.Glyph(game, PieceType.King, side), true),
             GameType.Hex => ("⬢", true),

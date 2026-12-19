@@ -54,5 +54,6 @@ public enum GameType
     Puluc,
     LandlordsGame,
     Lasca,
-    Camelot
+    Camelot,
+    Outbreak
 }

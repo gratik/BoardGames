@@ -124,6 +124,14 @@ public static class TutorialCatalog
             Play("Your turn again."),
             Say("Take all sixteen of the computer's pieces to win. " + Finish),
         ]),
+        new(GameType.Outbreak,
+        [
+            Say("You play Green. Spread across the board: whoever has more pieces at the end wins."),
+            Play("Pick one of your pieces, then an empty square next to it. A new piece grows there, and the old one stays."),
+            Say("You can also jump a piece two squares away; it moves, leaving a gap. Either way, every enemy piece touching the square you land on turns green."),
+            Play("Your turn again. Look for a square touching lots of purple pieces."),
+            Say("Watch the empty squares next to your pieces: the computer can land there and turn them back. " + Finish),
+        ]),
         new(GameType.Camelot,
         [
             Say("You play White, at the bottom. Get two of your pieces into the computer's castle, the two squares at the far end, to win."),
