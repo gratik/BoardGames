@@ -165,6 +165,48 @@ function paintDeck(ctx) {
     vgrad(ctx, HORIZON + 92, PANO_H, [[0, '#8a6a44'], [1, '#4a321c']]);
 }
 
+/** Pyramid: a hotel terrace at Giza at dusk: a balustrade, palms, and the pyramids against a violet sky. */
+function paintGizaTerrace(ctx) {
+    const r = rng(1869);
+    vgrad(ctx, 0, HORIZON, [[0, '#3a2a5a'], [0.55, '#c86a4a'], [1, '#f0b070']]);
+    glowDot(ctx, 1300, HORIZON - 40, 160, 'rgba(255, 190, 110, 0.5)'); // the sun just down
+    // The three pyramids on the skyline, with their shaded faces.
+    for (const [x, w, h] of [[620, 420, 230], [1000, 380, 210], [1290, 200, 110]]) {
+        ctx.fillStyle = '#b07a4a'; ctx.beginPath(); ctx.moveTo(x - w / 2, HORIZON - 40); ctx.lineTo(x, HORIZON - 40 - h); ctx.lineTo(x + w / 2, HORIZON - 40); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(70, 40, 40, 0.45)'; ctx.beginPath(); ctx.moveTo(x, HORIZON - 40 - h); ctx.lineTo(x + w / 2, HORIZON - 40); ctx.lineTo(x + w / 8, HORIZON - 40); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = '#c89a68'; ctx.fillRect(0, HORIZON - 40, PANO_W, 40); // the desert
+    // Palms either side.
+    for (const x of [180, 1820]) {
+        ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(x, HORIZON); ctx.quadraticCurveTo(x + 20, HORIZON - 150, x + 5, HORIZON - 260); ctx.stroke();
+        ctx.fillStyle = '#2a3a22';
+        for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; ctx.beginPath(); ctx.ellipse(x + 5 + Math.cos(a) * 60, HORIZON - 260 + Math.sin(a) * 22, 70, 12, a, 0, Math.PI * 2); ctx.fill(); }
+    }
+    // A stone balustrade along the terrace.
+    ctx.fillStyle = '#e8d8b8'; ctx.fillRect(0, HORIZON - 26, PANO_W, 10);
+    for (let x = 10; x < PANO_W; x += 34) { ctx.fillStyle = r() < 0.5 ? '#dccaa4' : '#e4d2b0'; ctx.fillRect(x, HORIZON - 16, 14, 16); }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#b89870'], [1, '#7a5e40']]);
+}
+
+/** Golf: a golf clubhouse lounge: oak panelling, a window on the fairway and a flag, framed scorecards. */
+function paintGolfClubhouse(ctx) {
+    vgrad(ctx, 0, HORIZON, [[0, '#4a3220'], [1, '#5e4028']]);
+    // A wide window on the course: sky, rolling fairway, a green with its flag.
+    const wx = 640, wy = 70, ww = 760, wh = 260;
+    vgrad(ctx, wy, wy + wh, [[0, '#9cc8e8'], [1, '#d8ecf4']], wx, ww);
+    ctx.fillStyle = '#5a9a4a'; ctx.beginPath(); ctx.moveTo(wx, wy + 170); ctx.quadraticCurveTo(wx + 300, wy + 120, wx + ww, wy + 160); ctx.lineTo(wx + ww, wy + wh); ctx.lineTo(wx, wy + wh); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#7ab85a'; ctx.beginPath(); ctx.ellipse(wx + 520, wy + 175, 90, 18, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#f4f4f4'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(wx + 530, wy + 175); ctx.lineTo(wx + 530, wy + 110); ctx.stroke();
+    ctx.fillStyle = '#d83a2a'; ctx.beginPath(); ctx.moveTo(wx + 530, wy + 110); ctx.lineTo(wx + 560, wy + 120); ctx.lineTo(wx + 530, wy + 130); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#2a1a0e'; ctx.lineWidth = 14; ctx.strokeRect(wx, wy, ww, wh);
+    ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.stroke();
+    // Framed scorecards and a rack of clubs.
+    for (const x of [160, 360, 1560, 1760]) { ctx.fillStyle = '#c8a060'; ctx.fillRect(x, 120, 120, 150); ctx.fillStyle = '#f4ecd8'; ctx.fillRect(x + 10, 130, 100, 130); }
+    ctx.strokeStyle = '#b8b8b8'; ctx.lineWidth = 4;
+    for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.moveTo(470 + k * 14, HORIZON - 30); ctx.lineTo(480 + k * 14, HORIZON - 190); ctx.stroke(); }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#2a4a2a'], [1, '#183018']]); // green carpet
+}
+
 /** Spider: a Victorian parlour at night: dark green wallpaper, gaslights, a mantel clock, and a cobweb in the corner. */
 function paintSpiderParlour(ctx) {
     const r = rng(1870);
@@ -2354,6 +2396,8 @@ const ENVIRONMENTS = {
     Battleship: { pano: paintNaval, floor: 'ocean', nearTiles: 3, horizon: 0.4, panoX: 300, fog: '#b6cddd', sun: '#fff1d8', hemi: '#cfe3ff', ground: '#25425c', extras: 'naval' },
     Chess: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
+    Pyramid: { pano: paintGizaTerrace, floor: 'flagstone', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#c88a6a', sun: '#ffd8a0', hemi: '#f0d8c0', ground: '#7a5e40' },
+    Golf: { pano: paintGolfClubhouse, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#5e4028', sun: '#fff4e0', hemi: '#f0e8d8', ground: '#183018' },
     Spider: { pano: paintSpiderParlour, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#2c3a2c', sun: '#ffe2b0', hemi: '#e8dcc0', ground: '#3a2a1c' },
     FreeCell: { pano: paintTerminalRoom, floor: 'flagstone', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#c8c0a8', sun: '#fff4e0', hemi: '#f0ead8', ground: '#5a564a' },
     Klondike: { pano: paintYukonCabin, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#b89a78', sun: '#ffe2b8', hemi: '#f2dcc0', ground: '#4a3020' },

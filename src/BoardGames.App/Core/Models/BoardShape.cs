@@ -29,9 +29,19 @@ public static class BoardShape
         GameType.Outbreak when size == OutbreakRules.Size => OutbreakRules.Columns, // a row that keeps count, then the 7×7 dish
         GameType.Camelot when size == CamelotRules.Size => CamelotRules.Columns, // files A–L; the four columns beyond keep the move's state
         GameType.Klondike when size == KlondikeRules.Size => KlondikeRules.Columns, // the 7 columns of cards; the rest keep the piles and state
+        GameType.Pyramid when size == PyramidRules.Size => PyramidRules.Columns, // the pyramid's 13 half-card columns
+        GameType.Golf when size == GolfRules.Size => GolfRules.Columns,
         GameType.Spider when size == SpiderRules.Size => SpiderRules.Columns, // the 10 columns of cards; the rest keep the stock and state
         GameType.FreeCell when size == FreeCellRules.Size => FreeCellRules.Columns, // the 8 columns of cards; the rest keep the state
         GameType.Goose when size == GooseRules.BoardDimension => GooseRules.Columns, // the 8×8 spiral, and a row that keeps the turn
+        _ => size,
+    };
+
+    /// <summary>How many rows of a <paramref name="size"/>-high grid the flat board shows (the rest keep hidden state).</summary>
+    public static int Rows(GameType game, int size) => game switch
+    {
+        GameType.Pyramid when size == PyramidRules.Size => PyramidRules.Rows,
+        GameType.Golf when size == GolfRules.Size => GolfRules.Rows,
         _ => size,
     };
 }

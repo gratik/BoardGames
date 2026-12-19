@@ -32,7 +32,7 @@
                 }
                 <div class="board" role="grid" aria-label="@($"Game board layer {currentLayer + 1}")"
                      style="@BoardGridStyle">
-                    @for (int row = 0; row < Engine.Board.Size; row++)
+                    @for (int row = 0; row < BoardShape.Rows(Engine.GameType, Engine.Board.Size); row++)
                     {
                         <div role="row" class="board-row">
                         @for (int col = 0; col < Columns; col++)

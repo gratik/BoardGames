@@ -332,6 +332,10 @@ public static class CellDescription
                 return FreeCellCell(index, owner, count);
             case GameType.Spider when size == SpiderRules.Size:
                 return SpiderCell(index, owner, count);
+            case GameType.Pyramid when size == PyramidRules.Size:
+                return PyramidCell(index, owner, count);
+            case GameType.Golf when size == GolfRules.Size:
+                return GolfCell(index, owner, count);
             case GameType.Pegbridge when size == PegbridgeRules.Size:
             {
                 if (!PegbridgeRules.IsHole(index)) return "Not a hole";
@@ -825,5 +829,35 @@ public static class CellDescription
         int col = SpiderRules.ColumnOf(index) + 1, depth = SpiderRules.DepthOf(index) + 1;
         if (owner == Player.None) return depth == 1 ? $"Column {col}, empty" : $"Column {col}, card {depth}, empty";
         return count >= SpiderRules.FaceDown ? $"Column {col}, card {depth}, face down" : $"Column {col}, card {depth}, {Card.Words(count - 1)}";
+    }
+    /// <summary>"Pyramid row 3, card 2, seven of hearts", "Stock, 24 cards", "Waste, nine of clubs".</summary>
+    private static string PyramidCell(int index, Player owner, int count)
+    {
+        if (index == PyramidRules.StockCell)
+        {
+            int n = Math.Max(0, count - PyramidRules.FaceDown);
+            return n == Card.Count ? "The pack, 52 cards face down" : $"Stock, {n} cards";
+        }
+        string what = owner == Player.None ? "empty" : Card.Words(count - 1);
+        if (index == PyramidRules.WasteCell) return $"Waste, {what}";
+        if (index == PyramidRules.DiscardCell) return owner == Player.None ? "Cards taken, none yet" : $"Cards taken, last the {Card.Words(count - 1)}";
+        int at = Array.IndexOf(PyramidRules.PyramidCells, index);
+        if (at < 0) return "Empty space";
+        int row = index / PyramidRules.Size, card = at - row * (row + 1) / 2;
+        return owner == Player.None ? $"Pyramid row {row + 1}, card {card + 1}, taken" : $"Pyramid row {row + 1}, card {card + 1}, {what}";
+    }
+
+    /// <summary>"Column 3, card 4, seven of hearts", "Foundation, nine of clubs", "Stock, 16 cards".</summary>
+    private static string GolfCell(int index, Player owner, int count)
+    {
+        if (index == GolfRules.StockCell)
+        {
+            int n = Math.Max(0, count - GolfRules.FaceDown);
+            return n == Card.Count ? "The pack, 52 cards face down" : $"Stock, {n} cards";
+        }
+        if (index == GolfRules.FoundationCell) return owner == Player.None ? "Foundation, empty" : $"Foundation, {Card.Words(count - 1)}";
+        if (!GolfRules.IsTableau(index)) return "Empty space";
+        int col = GolfRules.ColumnOf(index) + 1, depth = index / GolfRules.Size;
+        return owner == Player.None ? $"Column {col}, card {depth}, empty" : $"Column {col}, card {depth}, {Card.Words(count - 1)}";
     }
 }

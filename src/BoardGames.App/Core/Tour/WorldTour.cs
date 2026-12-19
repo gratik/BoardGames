@@ -138,6 +138,10 @@ public static class WorldTour
                 "Played on squared paper long before it was a board game: call a square, hear 'hit' or 'miss'."),
             new(GameType.CodeBreaker, "Pencil and paper", "Traditional",
                 "From Bulls and Cows, an old pencil-and-paper game of guessing a secret number from clues."),
+            new(GameType.Pyramid, "A pack of cards", "Traditional",
+                "Named for its layout, not its birthplace: pairs adding to 13 come off a pyramid of 28 cards, and a king, worth 13, goes on its own."),
+            new(GameType.Golf, "A pack of cards", "Traditional",
+                "Scored like the sport, a stroke for every card left over, nine deals to a round: clear seven columns one rank up or down at a time."),
         ]),
         new("modern", "Modern inventions", "💡", "Games invented in the last 150 years.",
         [

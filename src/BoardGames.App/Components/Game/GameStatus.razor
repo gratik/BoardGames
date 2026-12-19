@@ -147,7 +147,13 @@
 
     private string SoloText => Engine.Result switch
     {
-        GameResult.XWins => "Solved! Every card is home 🎉",
+        GameResult.XWins => Engine.GameType switch
+        {
+            GameType.Spider => "Solved! All eight runs cleared 🎉",
+            GameType.Pyramid => "Solved! The pyramid is cleared 🎉",
+            GameType.Golf => "Solved! Every column cleared 🎉",
+            _ => "Solved! Every card is home 🎉",
+        },
         GameResult.InProgress => Engine.Mode == GameMode.CvC ? $"{PlayerXName} is playing" : "Your move",
         _ => "Stuck: no move left can help",
     };

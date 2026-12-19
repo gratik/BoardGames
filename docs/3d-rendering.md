@@ -220,6 +220,10 @@ The board (`buildHasamiShogi`) is Shogi's kaya board, 9×9 with no hand stands. 
 
 FreeCell uses Klondike's table (`buildCardTable` with `FREECELL`, eight columns wide) and its cards: the four free cells are plain outlines and the four foundations carry their suits, all on the top row. Before the deal the pack lies face down on the first free cell (`s|52`). The backdrop is a 1970s university computer room, terminals glowing orange like PLATO's plasma screens (`paintTerminalRoom`), with cool jazz and the same card snap.
 
+## Pyramid and Golf
+
+Both use the card table and cards again. Golf is the plain table seven columns wide (`GOLF`), the stock and foundation top left. Pyramid passes its own layout (`PYRAMID`): `place` sets each card half-way between the two it rests on, each row a little further down the table and a little higher, so it covers the lower part of the row above; `picks` and `outlines` replace the usual columns, and `width`, `top` and `bottom` the usual size, so `buildCardTable` needs no columns for it. Pyramid's backdrop is a hotel terrace at Giza at dusk (`paintGizaTerrace`), with wind and the Nile music; Golf's is a clubhouse lounge with a window on the green (`paintGolfClubhouse`), with ragtime.
+
 ## Spider
 
 Spider uses the same table again (`SPIDER`: ten columns on its 30-wide grid, a little closer together, with longer columns) and the same cards, the stock top left and eight outlines marked ♠ for the cleared runs, each shown as its king. Face-down cards in the columns are counts of 100 and up, as in Klondike. The backdrop is a Victorian parlour at night, gaslit, with a cobweb in the corner (`paintSpiderParlour`), with fireside ambience and a harpsichord card snap.

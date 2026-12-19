@@ -63,5 +63,7 @@ public enum GameType
     Pegbridge,
     Klondike,
     FreeCell,
-    Spider
+    Spider,
+    Pyramid,
+    Golf
 }

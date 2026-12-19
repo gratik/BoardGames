@@ -197,6 +197,22 @@ public static class TutorialCatalog
             Play("Your move: click a card, then where it can go. If nothing fits, click the stock, top left, to turn over a card."),
             Say("Send aces home as they appear, then build each suit up: 2, 3, 4 and on to the king. When the stock runs out, click it to turn the waste back over. That's the basics. Press Finish to deal a real game."),
         ]),
+        new(GameType.Pyramid,
+        [
+            Say("Pyramid is patience for one: take cards off the pyramid in pairs that add up to 13. A jack counts 11, a queen 12, and a king, 13, goes on its own."),
+            Play("Press Deal, or click the pack, to build the pyramid."),
+            Say("Only free cards can go: those with no card of the row below resting on them. The stock below turns a card at a time onto the waste, whose top card is free too."),
+            Play("Your move: pick a free card and a partner that makes 13, or a king and the pile, or turn a card."),
+            Say("Clear the whole pyramid to win. You can go through the stock three times. That's the basics. Press Finish to deal a real game."),
+        ]),
+        new(GameType.Golf,
+        [
+            Say("Golf is patience for one with every card showing. Clear all seven columns onto the foundation, one card at a time."),
+            Play("Press Deal, or click the pack, to lay out the columns."),
+            Say("A column's last card goes onto the foundation if it's one rank higher or lower, whatever its suit: a 7 or a 9 on an 8. Nothing goes on a king."),
+            Play("Your move: play a card, or turn one from the stock if nothing goes."),
+            Say("Plan the longest run you can before you need the stock. That's the basics. Press Finish to deal a real game."),
+        ]),
         new(GameType.Spider,
         [
             Say("Spider is patience with two packs. Clear eight runs, each from king down to ace in one suit, off the table."),
