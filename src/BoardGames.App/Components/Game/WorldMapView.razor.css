@@ -1,0 +1,30 @@
+.world-map { display: flex; flex-direction: column; gap: 0.8rem; }
+.world-map-summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; }
+.world-map-count { font-weight: 700; }
+.world-map-legend { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; color: var(--text-muted, #667); }
+.wm-key { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 3px; margin-left: 0.5rem; border: 1px solid rgba(0, 0, 0, 0.15); }
+.world-map-svg { width: 100%; height: auto; background: #dcecf7; border-radius: 12px; overflow: hidden; }
+.wm-country { stroke: #ffffff; stroke-width: 0.4; cursor: pointer; transition: opacity 0.15s; }
+.wm-country:hover { opacity: 0.8; }
+.wm-country.is-selected { stroke: #1b1b2f; stroke-width: 1.4; }
+.wm-dot { stroke-width: 0.8; }
+.wm-0, .wm-key.wm-0 { fill: #e2dccf; background: #e2dccf; }
+.wm-1, .wm-key.wm-1 { fill: #b5d99c; background: #b5d99c; }
+.wm-2, .wm-key.wm-2 { fill: #5fae5a; background: #5fae5a; }
+.wm-3, .wm-key.wm-3 { fill: #2b7a3d; background: #2b7a3d; }
+.wm-territory { fill: #eeeae2; cursor: default; }
+.world-map-pick label { display: inline-flex; align-items: center; gap: 0.5rem; }
+.world-map-pick select { padding: 0.3rem 0.5rem; border-radius: 8px; }
+.world-map-panel { border: 1px solid rgba(0, 0, 0, 0.1); border-radius: 12px; padding: 0.8rem 1rem; }
+.world-map-panel h3 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+.world-map-note { margin: 0.3rem 0; color: var(--text-muted, #667); }
+.world-map-games { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.world-map-games li { display: flex; align-items: center; gap: 0.6rem; }
+.world-map-game-icon { font-size: 1.4rem; width: 2rem; text-align: center; }
+.world-map-game-text { flex: 1; display: flex; flex-direction: column; }
+.world-map-game-note { font-size: 0.85rem; color: var(--text-muted, #667); }
+[data-theme="dark"] .world-map-svg { background: #1d2a38; }
+[data-theme="dark"] .wm-country { stroke: #1d2a38; }
+[data-theme="dark"] .wm-0 { fill: #4a4a52; }
+[data-theme="dark"] .wm-territory { fill: #3a3a42; }
+[data-theme="dark"] .world-map-panel { border-color: rgba(255, 255, 255, 0.15); }

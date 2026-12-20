@@ -1,0 +1,105 @@
+@using BoardGames.App.Core.World
+@* The world map on the start screen: every country shaded by how many games are played there, with a
+   panel listing a picked country's games. Small countries too small to draw are dots. *@
+<div class="world-map">
+    @{
+        var byCountry = GameOrigins.ByCountry(playedIn: true);
+        int covered = Countries.Sovereign.Count(c => byCountry.ContainsKey(c.Code));
+        int total = Countries.Sovereign.Count();
+    }
+    <div class="world-map-summary">
+        <span class="world-map-count">@covered of @total countries have a game</span>
+        <span class="world-map-legend" aria-hidden="true">
+            <span class="wm-key wm-0"></span> none
+            <span class="wm-key wm-1"></span> 1
+            <span class="wm-key wm-2"></span> 2–3
+            <span class="wm-key wm-3"></span> 4 or more
+        </span>
+    </div>
+
+    <svg class="world-map-svg" viewBox="0 0 @WorldMap.Width @((int)(WorldMap.Height * 0.9))" role="img" aria-label="Map of the world, countries shaded by how many games are played there">
+        @foreach (var (code, d) in WorldMap.Paths)
+        {
+            var country = Countries.Of(code);
+            int n = byCountry.TryGetValue(code, out var list) ? list.Select(o => o.Game).Distinct().Count() : 0;
+            string cls = country is { IsCountry: true } ? Shade(n) : "wm-territory";
+            <path d="@d" class="wm-country @cls @(code == _selected ? "is-selected" : null)" @onclick="() => Select(code)">
+                <title>@(country?.Name ?? code)@(country is { IsCountry: true } ? $": {Games(n)}" : "")</title>
+            </path>
+        }
+        @foreach (var (code, xy) in WorldMap.Dots)
+        {
+            var country = Countries.Of(code);
+            int n = byCountry.TryGetValue(code, out var list) ? list.Select(o => o.Game).Distinct().Count() : 0;
+            <circle cx="@xy[0].ToString(System.Globalization.CultureInfo.InvariantCulture)" cy="@xy[1].ToString(System.Globalization.CultureInfo.InvariantCulture)" r="4"
+                    class="wm-country wm-dot @Shade(n) @(code == _selected ? "is-selected" : null)" @onclick="() => Select(code)">
+                <title>@(country?.Name ?? code): @Games(n)</title>
+            </circle>
+        }
+    </svg>
+
+    <div class="world-map-pick">
+        <label>
+            <span>Pick a country</span>
+            <select @bind="Selected" aria-label="Pick a country">
+                <option value="">Choose…</option>
+                @foreach (var c in Countries.Sovereign.OrderBy(c => c.Name))
+                {
+                    <option value="@c.Code">@c.Name@(byCountry.ContainsKey(c.Code) ? "" : " (no game yet)")</option>
+                }
+            </select>
+        </label>
+    </div>
+
+    @if (_selected is { } sel && Countries.Of(sel) is { } picked)
+    {
+        var origins = byCountry.GetValueOrDefault(sel) ?? [];
+        <section class="world-map-panel" aria-live="polite">
+            <h3>@picked.Name</h3>
+            @if (!picked.IsCountry)
+            {
+                <p class="world-map-note">Not counted on the map: it isn't a sovereign country.</p>
+            }
+            @if (origins.Count == 0 && picked.IsCountry)
+            {
+                <p class="world-map-note">No game from @picked.Name yet. It's on the list to fill.</p>
+            }
+            @if (origins.Count > 0)
+            {
+                <ul class="world-map-games">
+                    @foreach (var group in origins.GroupBy(o => o.Game))
+                    {
+                        var game = GameCatalog.Get(group.Key);
+                        var rules = group.Where(o => o.Variant is not null).Select(o => o.Variant!).Distinct().ToList();
+                        bool home = group.Any(o => o.From.Contains(sel));
+                        <li>
+                            <span class="world-map-game-icon" aria-hidden="true">@game.Icon</span>
+                            <span class="world-map-game-text">
+                                <strong>@game.Name</strong>@(rules.Count > 0 ? $" ({string.Join(", ", rules)})" : "")
+                                <span class="world-map-game-note">@(home ? "Comes from here" : "Played here") · @group.First().When</span>
+                            </span>
+                            <button class="btn btn-sm" @onclick="() => OnPlay.InvokeAsync(group.Key)">Play</button>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter] public EventCallback<GameType> OnPlay { get; set; }
+
+    private string? _selected;
+
+    private string Selected
+    {
+        get => _selected ?? "";
+        set => _selected = string.IsNullOrEmpty(value) ? null : value;
+    }
+
+    private void Select(string code) => _selected = code;
+
+    private static string Shade(int n) => n switch { 0 => "wm-0", 1 => "wm-1", <= 3 => "wm-2", _ => "wm-3" };
+    private static string Games(int n) => n == 0 ? "no game yet" : n == 1 ? "1 game" : $"{n} games";
+}

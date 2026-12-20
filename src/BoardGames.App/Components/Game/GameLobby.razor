@@ -67,22 +67,32 @@
     @if (TourProgress is not null)
     {
         <div class="lobby-tabs" role="tablist" aria-label="Start screen">
-            <button role="tab" id="lobby-tab-all" class="lobby-tab @(ShowTour ? null : "is-active")" aria-selected="@(!ShowTour)"
-                    aria-controls="lobby-all" @onclick="() => OnShowTour.InvokeAsync(false)">All games</button>
-            <button role="tab" id="lobby-tab-tour" class="lobby-tab @(ShowTour ? "is-active" : null)" aria-selected="@ShowTour"
-                    aria-controls="lobby-tour" @onclick="() => OnShowTour.InvokeAsync(true)">
+            <button role="tab" id="lobby-tab-all" class="lobby-tab @(ShowTour || _showMap ? null : "is-active")" aria-selected="@(!ShowTour && !_showMap)"
+                    aria-controls="lobby-all" @onclick="() => ShowPanel(tour: false, map: false)">All games</button>
+            <button role="tab" id="lobby-tab-tour" class="lobby-tab @(ShowTour && !_showMap ? "is-active" : null)" aria-selected="@(ShowTour && !_showMap)"
+                    aria-controls="lobby-tour" @onclick="() => ShowPanel(tour: true, map: false)">
                 🌍 World tour <span class="lobby-tab-count">@BoardGames.App.Core.Tour.WorldTour.Cleared(TourProgress)/@GameCatalog.All.Count</span>
             </button>
+            <button role="tab" id="lobby-tab-map" class="lobby-tab @(_showMap ? "is-active" : null)" aria-selected="@_showMap"
+                    aria-controls="lobby-map" @onclick="() => ShowPanel(tour: false, map: true)">
+                🗺️ World map <span class="lobby-tab-count">@BoardGames.App.Core.World.GameOrigins.CoveredCount()/@BoardGames.App.Core.World.Countries.Sovereign.Count()</span>
+            </button>
         </div>
-        @if (ShowTour)
+        @if (ShowTour && !_showMap)
         {
             <div id="lobby-tour" role="tabpanel" aria-labelledby="lobby-tab-tour">
                 <WorldTourView Progress="TourProgress" OnPlay="OnTourPlay" OnHistory="OnHistory" />
             </div>
         }
+        @if (_showMap)
+        {
+            <div id="lobby-map" role="tabpanel" aria-labelledby="lobby-tab-map">
+                <WorldMapView OnPlay="OnTourPlay" />
+            </div>
+        }
     }
 
-    @if (!(TourProgress is not null && ShowTour))
+    @if (!(TourProgress is not null && (ShowTour || _showMap)))
     {
         <div class="lobby-filters">
             <label class="lobby-search">
@@ -112,7 +122,7 @@
 
     @* Kept in the page while the tour shows, so the board stills drawn into it on first render stay.
        Filtered-out cards are hidden rather than removed for the same reason. *@
-    <div class="lobby-grid" id="lobby-all" role="@(TourProgress is null ? null : "tabpanel")" aria-labelledby="@(TourProgress is null ? null : "lobby-tab-all")" hidden="@(TourProgress is not null && ShowTour)">
+    <div class="lobby-grid" id="lobby-all" role="@(TourProgress is null ? null : "tabpanel")" aria-labelledby="@(TourProgress is null ? null : "lobby-tab-all")" hidden="@(TourProgress is not null && (ShowTour || _showMap))">
         @for (int i = 0; i < GameCatalog.All.Count; i++)
         {
             var game = GameCatalog.All[i];
@@ -234,6 +244,15 @@
 
     /// <summary>Whether the world tour is showing instead of the grid of games.</summary>
     [Parameter] public bool ShowTour { get; set; }
+
+    private bool _showMap;
+
+    /// <summary>Switches the start screen between all games, the world tour and the world map.</summary>
+    private async Task ShowPanel(bool tour, bool map)
+    {
+        _showMap = map;
+        if (ShowTour != tour) await OnShowTour.InvokeAsync(tour);
+    }
 
     [Parameter] public EventCallback<bool> OnShowTour { get; set; }
 

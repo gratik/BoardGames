@@ -173,6 +173,13 @@ public static class GameOrigins
     }
 
     /// <summary>The countries (not territories) with no game yet.</summary>
+    /// <summary>How many sovereign countries have a game played there.</summary>
+    public static int CoveredCount()
+    {
+        var by = ByCountry(playedIn: true);
+        return Countries.Sovereign.Count(c => by.ContainsKey(c.Code));
+    }
+
     public static IReadOnlyList<Country> Missing(bool playedIn)
     {
         var covered = ByCountry(playedIn);
