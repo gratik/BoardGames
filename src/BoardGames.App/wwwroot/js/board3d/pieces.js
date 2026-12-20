@@ -111,6 +111,7 @@ export class PieceFactory {
             case 'Hearts':
             case 'Whist': return this.crazyCard(variant);
             case 'Spades': return variant.startsWith('bid|') ? this.spadesBid(owner, parseInt(variant.slice(4), 10) || 0) : this.crazyCard(variant);
+            case 'Belot': return variant.startsWith('bid|') ? this.belotBid(owner, parseInt(variant.slice(4), 10) || 0) : this.crazyCard(variant);
             case 'Baloot': return variant.startsWith('bid|') ? this.balootBid(owner, parseInt(variant.slice(4), 10) || 0) : this.crazyCard(variant);
             case 'Mahjong': return variant.startsWith('wall|') ? this.mahjongWall(variant) : this.mahjongTile(variant);
             case 'MahjongSolitaire': return this.mahjongTile(variant);
@@ -1043,6 +1044,29 @@ export class PieceFactory {
             const stack = this.klondikeCards(`s|${n * 2}`);
             if (stack) { stack.position.x = -0.6; stack.parent = root; }
         }
+        return root;
+    }
+
+    /** A Belot call on a small dark card in the player's colour: "pass", a trump suit, "No trumps" or "All trumps" (count = code + 1). */
+    belotBid(owner, n) {
+        const B = this.B;
+        const ink = this.ownerHex(owner);
+        const code = n - 1, suits = { 1: '♣', 2: '♦', 3: '♥', 4: '♠' };
+        const [top, text, red] = code <= 0 ? ['', 'pass', false] : code === 5 ? ['No', 'trumps', false] : code === 6 ? ['All', 'trumps', false] : ['trumps', suits[code], code === 2 || code === 3];
+        const key = `belot-bid-${ink}-${n}`;
+        const root = this.root(key);
+        const mat = this.mats.canvas(key, 256, 140, (ctx, w, h) => {
+            ctx.fillStyle = 'rgba(14, 30, 22, 0.88)'; ctx.beginPath(); ctx.roundRect(4, 4, w - 8, h - 8, 18); ctx.fill();
+            ctx.strokeStyle = ink; ctx.lineWidth = 6; ctx.stroke();
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f4f1e6';
+            if (top) { ctx.font = '600 30px Georgia, serif'; ctx.fillText(top, w / 2, 30); }
+            ctx.fillStyle = red ? '#ff6b5e' : '#f4f1e6';
+            const big = text.length <= 2;
+            ctx.font = `700 ${big ? 70 : 50}px Georgia, "Segoe UI Symbol", serif`; ctx.fillText(text, w / 2, top ? h / 2 + 18 : h / 2 + 4);
+        }, { alpha: true, gloss: 0.05, emissive: 0.35 });
+        const plane = B.MeshBuilder.CreatePlane('belot-bid', { width: 1.4, height: 0.77 }, this.scene);
+        plane.rotation.x = Math.PI / 2; plane.position.y = 0.006;
+        plane.material = mat; plane.isPickable = false; plane.parent = root;
         return root;
     }
 

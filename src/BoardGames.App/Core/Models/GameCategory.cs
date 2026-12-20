@@ -113,6 +113,7 @@ public static class GameCategories
         [GameType.Whist] = GameCategory.CardsAndTiles,
         [GameType.Spades] = GameCategory.CardsAndTiles,
         [GameType.Baloot] = GameCategory.CardsAndTiles,
+        [GameType.Belot] = GameCategory.CardsAndTiles,
         [GameType.Mahjong] = GameCategory.CardsAndTiles,
         [GameType.MahjongSolitaire] = GameCategory.CardsAndTiles,
         [GameType.Concentration] = GameCategory.CardsAndTiles,

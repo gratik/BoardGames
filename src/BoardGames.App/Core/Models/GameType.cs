@@ -95,5 +95,6 @@ public enum GameType
     Spades,
     Shires,
     Baloot,
-    Omweso
+    Omweso,
+    Belot
 }

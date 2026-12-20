@@ -195,6 +195,8 @@ public static class WorldTour
                 "Grew out of whist and bridge in the American Midwest in the late 1930s, spread by soldiers in the Second World War, and later became a favourite on college campuses and online."),
             new(GameType.Baloot, "Saudi Arabia", "1900s",
                 "A cousin of French belote, which may have come to Arabia by way of India or the Levant. It is the card game of Saudi Arabia and the Gulf, played in homes and cafés and in televised tournaments."),
+            new(GameType.Belot, "Bulgaria", "1900s",
+                "The Bulgarian form of belote, the jack-and-nine game that spread from France and the Netherlands. It is the most played card game in Bulgaria, and as bela or belot it is played across the Balkans, from Croatia and Serbia to North Macedonia."),
             new(GameType.Hearts, "United States", "1880s",
                 "Grown from the 18th-century game Reversis, where you try not to win tricks. The queen of spades joined as Black Lady, and shooting the moon came later. Windows put it on millions of computers from 1992."),
             new(GameType.Cribbage, "England", "1600s",

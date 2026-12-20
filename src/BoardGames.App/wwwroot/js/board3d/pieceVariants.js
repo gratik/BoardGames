@@ -144,12 +144,13 @@ export function variantFor(state, i, piece) {
         }
         case 'Spades':
         case 'Baloot':
+        case 'Belot':
             if (i >= 160 && i < 164) return `bid|${state.counts[i] ?? 0}`; // a bid (count = bid + 1)
             // falls through: the cards lie as in Whist
         case 'Hearts':
         case 'Whist': {
             // The pass pile and tricks won (backs), a card in a hand or the trick, turned to face its player.
-            const L = state.game === 'Whist' || state.game === 'Spades' || state.game === 'Baloot' ? WHIST : HEARTS, n = state.counts[i] ?? 0;
+            const L = state.game === 'Whist' || state.game === 'Spades' || state.game === 'Baloot' || state.game === 'Belot' ? WHIST : HEARTS, n = state.counts[i] ?? 0;
             if ((i === L.stock && state.game === 'Hearts') || (i >= L.wonStart && i < L.wonStart + 4)) return `s|${n}`;
             if (L.isHand(i)) return `${n > 0 ? n : 100}|${L.handYaw(L.seatOf(i), state).toFixed(3)}`;
             if (i >= L.trickStart && i < L.trickStart + 4) return `${n}|${L.handYaw(i - L.trickStart, state).toFixed(3)}`;

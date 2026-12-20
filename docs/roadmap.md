@@ -397,7 +397,7 @@ The aim: a world map with at least one game in every country, and then a timelin
 
 Barry asked for a game picked for each of the 101 countries with no game yet (docs/world-coverage.md), added to the backlog before any building. A game counts for every country where it is traditionally played (Barry's choice). Countries marked *to confirm* need a source checked before the game is built or the country counted.
 
-Already in the app, only the origin data needs updating (done 2026-12-20: 20 more countries; with Baloot and Omweso, 130 of 196 covered, 66 to go)
+Already in the app, only the origin data needs updating (done 2026-12-20: 20 more countries; with Baloot, Omweso and Belot, 136 of 196 covered, 60 to go)
 - [x] **Dominoes**: Jamaica, Trinidad and Tobago, Bahamas, Haiti, Grenada, Saint Kitts and Nevis, Saint Lucia, Saint Vincent and the Grenadines, Dominica, Guyana, Honduras, Nicaragua, El Salvador, Costa Rica, Mauritius, Seychelles
 - [x] **Morabaraba** (as Umlabalaba): Eswatini
 - [x] **Oware** (as Ouri / Ouril): Cape Verde, Guinea-Bissau, Sao Tome and Principe
@@ -421,7 +421,7 @@ New games
 - [ ] **Zamma** (Mauritanian alquerque): Mauritania
 - [ ] **Sueca** (Portuguese trick game): Portugal, Timor-Leste
 - [ ] **Briscola**: Malta, San Marino, Vatican City, Monaco (*to confirm*)
-- [ ] **Belot** (Balkan Belote): Bulgaria, North Macedonia, Croatia, Serbia, Bosnia and Herzegovina, Montenegro
+- [x] **Belot** (Balkan Belote, built 2026-12-20, Bulgarian rules): Bulgaria, North Macedonia, Croatia, Serbia, Bosnia and Herzegovina, Montenegro
 - [ ] **Shkopi** (Albanian trick game): Albania
 - [ ] **Tarokk** (tarot trick game): Hungary, Slovenia
 - [ ] **Mariáš**: Czechia, Slovakia
@@ -456,6 +456,7 @@ Barry asked that any rule we skip or simplify is noted here so it can be address
 - [ ] **Igisoro**: choosing not to take a capture ("ndahise"), and the defender's "retreat" ("ndakubye") of front-row seeds; other starting layouts (seeds in the front row).
 - [ ] **Tchouba**: the capturing player choosing the two extra pits (today the two fullest are taken); longer boards (up to 40 pits a row), and the 4×4 Shimunana.
 - [ ] **Tsoro and Owela**: their usual board sizes (Tsoro commonly 7 pits a row, Owela often longer); today all rule sets use 8.
+- [ ] **Belot**: doubling and redoubling (contre, recontre); announcing declarations as the first card of each is played, and choosing whether a card counts in a four or a run; "hanging" points carrying over to the next hand; a valat not being able to win the game; play going counter-clockwise as in Bulgaria; the exact rounding for each contract (today a half rounds up and the other side takes the rest); the Croatian and Serbian bela forms.
 - [ ] **Spades**: the common optional extras (blind nil, jokers as top trumps, a 10-for-10 bonus), as options.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.

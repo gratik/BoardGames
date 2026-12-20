@@ -363,7 +363,7 @@ public static class CellDescription
     /// <summary>Whist and Spades: the hands (face down unless they're yours), the trick, the tricks won, and the trump card or the bids.</summary>
     private static string? WhistState(GameType game, int index, int size, Player owner, PieceType piece, int count, bool visible)
     {
-        if (game is not (GameType.Whist or GameType.Spades or GameType.Baloot) || size != WhistRules.Size || index >= size * size) return null;
+        if (game is not (GameType.Whist or GameType.Spades or GameType.Baloot or GameType.Belot) || size != WhistRules.Size || index >= size * size) return null;
         string Seat(int s) => s switch { 0 => "X", 1 => "O", _ => $"player {s + 1}" };
         if (WhistRules.IsHandCell(index))
         {
@@ -378,6 +378,10 @@ public static class CellDescription
         }
         if (index >= WhistRules.WonStart && index < WhistRules.WonStart + 4)
             return $"{Seat(index - WhistRules.WonStart)}'s tricks won: {count}";
+        if (game == GameType.Belot)
+            return index >= BelotRules.BidStart && index < BelotRules.BidStart + 4 && piece != PieceType.None
+                ? $"{Seat(index - BelotRules.BidStart)}: {BelotRules.BidWords(count - 1)}"
+                : index == BelotRules.DealSpot ? "The deal" : "Off the table";
         if (game == GameType.Baloot)
             return index >= BalootRules.BidStart && index < BalootRules.BidStart + 4 && piece != PieceType.None
                 ? $"{Seat(index - BalootRules.BidStart)}: {BalootRules.BidWords(count - 1)}"

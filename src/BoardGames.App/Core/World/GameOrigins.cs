@@ -132,6 +132,7 @@ public static class GameOrigins
         O(GameType.Hex, "Denmark and the United States", "1942", 1942, "DK US", exact: true),
         O(GameType.Whist, "England", "1700s", 1700, "GB"),
         O(GameType.Spades, "United States", "1930s", 1937, "US"),
+        O(GameType.Belot, "Bulgaria", "1900s", null, "BG", "BG MK HR RS BA ME"),
         O(GameType.Baloot, "Saudi Arabia", "1900s", null, "SA", "SA AE BH KW QA OM YE"),
         O(GameType.Hearts, "United States", "1880s", 1885, "US"),
         O(GameType.Cribbage, "England", "1600s", 1630, "GB"),

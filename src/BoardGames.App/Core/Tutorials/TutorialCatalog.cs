@@ -556,6 +556,14 @@ public static class TutorialCatalog
             Play("Play a card when it's your turn: pick it, then your place in the trick."),
             Say("Make your side's bid to score 10 a trick, plus 1 for each extra trick (a bag). Fall short and you lose 10 a trick bid. Ten bags cost 100, so don't take too many. The first side to 500 wins. " + Finish),
         ]),
+        new(GameType.Belot,
+        [
+            Say("Belot for four in two partnerships: you and player 3, sitting opposite, against O and player 4. It uses 32 cards, from 7 to ace."),
+            Play("Shuffle and deal five cards each. Then pass, or bid a higher contract: a trump suit, No trumps, or All trumps. The highlighted bid is a fair guess."),
+            Say("After three passes the last bid stands and everyone gets three more cards. Runs of three or more in a suit, fours of a kind and the king and queen of trumps (belot) are declared for you."),
+            Play("Follow suit if you can. With a trump suit, if you can't follow and an opponent is winning, you must trump. In All trumps you must beat the cards played if you can."),
+            Say("The jack and nine of trumps are worth most. The bidders must take more points than the other side, or the other side scores them all. The first side to 151 wins. " + Finish),
+        ]),
         new(GameType.Baloot,
         [
             Say("Baloot for four in two partnerships: you and player 3, sitting opposite, against O and player 4. It uses 32 cards, from 7 to ace."),
