@@ -348,3 +348,37 @@ Games whose play is unlike anything already here. Barry asked for all of them in
 - [x] **A word game in the style of Boggle** (its own name) — find words in a grid of letter dice against the clock. *Done 2026-12-20 as **Letter Maze**, for 2 to 4. Turn-based rather than against the clock (so it works against the computer and pass-and-play): take turns tracing a word through touching dice and claiming it; each word once per game, a word not in the list loses the turn, ten turns each, Boggle-style scoring (8+ letters 11). 4×4 (3+ letters) or 5×5 (4+ letters); shakes are re-rolled until the grid holds plenty of words (4×4 averages 117). Words: ENABLE (public domain) with offensive words removed. Computer vocabularies are fixed by a hash of each word: Easy a fifth of words up to 5 letters, Medium half up to 7, Hard all. Medium beat Easy 98% of 200 games; Hard beat Medium every time (36 to 17 points on average). A solo timed mode could follow.*
 - [x] **Spades** — bidding on tricks, in partnerships. *Done 2026-12-20: Pagat's standard partnership game to 500 (or 300), nil bids (+/-100; a nil bidder's tricks count as bags, not toward the partner's bid), bags with 100 off for every ten, spades can't be led until broken, −200 loses. Keeps Whist's cell layout, so it shares the 3D table code (a blue top, each bid on a card by its tricks). Bidding counts likely winners; the bid buttons highlight that estimate for players. Medium plays the whist maxims adjusted for the bids (a nil bidder ducks, its partner covers, a side that has made its bid ducks to avoid bags). Hard simulates each card on 40 deals of the unseen cards and scores the hand result, bags costed at 10. Medium beat Easy 96% of 200 games to 300; Hard beat Medium 70% of 60.*
 - [x] **A tile-laying game in the style of Carcassonne** (its own name) — build a shared map and claim roads and cities. *Done 2026-12-20 as **Shires**, for 2 to 4: 19 tile kinds of the app's own design (70 tiles, or a 40-tile short game) on a 13 × 13 map; roads, towns and abbeys with seven wardens each; finished roads 1 a tile, towns 2, abbeys 9; unfinished ones 1 a tile at the end. No farmers. Tiles that fit nowhere are set aside. Every place the tile in hand fits is ringed on the map. Medium values unfinished features at half and plays for itself; Hard weighs how close each feature is to finishing, keeps wardens in hand and counts the leading rival. Medium beat Easy every time in 100 games; Hard beat Medium 64.5% of 300.*
+
+## 21. Games from more of the world (suggested 2026-12-20, backlog only)
+
+Barry asked for more games covering the world's countries, added to the backlog. The 91 games already here cover much of Europe, the United States, China, Japan, Korea, India, Egypt and parts of Africa, but nothing yet from Russia, Turkey, Iran, Ethiopia, Somalia, Ghana, Nigeria, Vietnam, Mongolia, Ireland, Greece, Spain or South America's card tables. Each is a traditional game with its own rules; nothing here is built until Barry says go.
+
+Africa
+- [ ] **Oware** (Ghana and the Akan, played across West Africa) — the great two-row sowing game: capture 2s and 3s, never starve your opponent.
+- [ ] **Dara** (Nigeria and Niger) — drop twelve stones each, then move them to make lines of three and take.
+- [ ] **Shax** (Somalia) — the Somali morris: place all your pieces, then move and capture in lines of three.
+- [ ] **Senterej** (Ethiopia) — Ethiopian chess, where both sides set up their opening moves freely before play proper begins.
+
+The Middle East
+- [ ] **Tâb** (Egypt and the Arab world) — a race and capture game thrown with four stick dice, four rows of pieces fighting their way round.
+- [ ] **Shatranj** (Persia, now Iran) — medieval chess as played in Baghdad, with the weak fers and the leaping elephant.
+- [ ] **Okey** (Turkey) — Turkey's favourite tile rummy for four, played with numbered tiles on racks.
+
+Europe
+- [ ] **Durak** (Russia) — the "fool" card game: attack and defend, and don't be the last one holding cards.
+- [ ] **Skat** (Germany) — Germany's national card game, three players bidding to play alone against two.
+- [ ] **Brandubh** (Ireland) — the Irish tafl on a 7 × 7 board: a king and four defenders against eight attackers.
+- [ ] **Plakoto and Fevga** (Greece) — two Greek forms of backgammon, played as variants of the backgammon already here: pinning instead of hitting, and all pieces running the same way.
+- [ ] **Mus** (Spain, the Basque Country) — the partnership card game of bluffing and signals with a Spanish pack.
+
+Asia
+- [ ] **Dou Dizhu** ("Fight the Landlord", China) — the most played card game in China: one landlord against two farmers, playing combinations that beat the last.
+- [ ] **Koi-Koi** (Japan) — the flower cards (hanafuda): match cards by month to build scoring sets, then risk it all by calling "koi-koi".
+- [ ] **Yut Nori** (Korea) — the New Year race game thrown with four sticks, with shortcuts across the board and stacked pieces.
+- [ ] **Tiến lên** (Vietnam) — the climbing card game: beat the last play with a higher single, pair, run or bomb and be first out.
+- [ ] **Makruk** (Thailand) — Thai chess, still played in its homeland more than international chess.
+- [ ] **Shatar** (Mongolia) — Mongolian chess, with its own rules for the start and for checkmate.
+- [ ] **Congkak** (Malaysia and Indonesia) — the sowing game where both players sow at the same time at the start.
+
+The Americas
+- [ ] **Truco** (Argentina, Uruguay and Brazil) — the bluffing trick game for two or four: raise the stakes with "truco!" and call "envido" on your cards.
