@@ -351,7 +351,7 @@ Games whose play is unlike anything already here. Barry asked for all of them in
 
 ## 21. Games from more of the world (suggested 2026-12-20, backlog only)
 
-Barry asked for more games covering the world's countries, added to the backlog. The 91 games already here cover much of Europe, the United States, China, Japan, Korea, India, Egypt and parts of Africa, but nothing yet from Russia, Turkey, Iran, Ethiopia, Somalia, Ghana, Nigeria, Vietnam, Mongolia, Ireland, Greece, Spain or South America's card tables. Each is a traditional game with its own rules; nothing here is built until Barry says go.
+Barry asked for more games covering the world's countries, added to the backlog. The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded (section 22). These are the first batch; more will follow once every game has its countries recorded and the gaps can be listed exactly. The 91 games already here cover much of Europe, the United States, China, Japan, Korea, India, Egypt and parts of Africa, but nothing yet from Russia, Turkey, Iran, Ethiopia, Somalia, Ghana, Nigeria, Vietnam, Mongolia, Ireland, Greece, Spain or South America's card tables. Each is a traditional game with its own rules; nothing here is built until Barry says go.
 
 Africa
 - [ ] **Oware** (Ghana and the Akan, played across West Africa) — the great two-row sowing game: capture 2s and 3s, never starve your opponent.
@@ -382,3 +382,13 @@ Asia
 
 The Americas
 - [ ] **Truco** (Argentina, Uruguay and Brazil) — the bluffing trick game for two or four: raise the stakes with "truco!" and call "envido" on your cards.
+
+## 22. World map and timeline (Barry's aim, 2026-12-20; plan, not started)
+
+The aim: a world map with at least one game in every country, and then a timeline of when each game was made, created or first recorded.
+
+- [ ] **Record each game's origin** — for every game: the countries it comes from and where it is traditionally played (ISO country codes), a date (a year, or a span such as "about 3000 BCE" or "1800s"), and a one-line source. The world tour's place and date lines are the starting point. Games made for this app count as "made here" and sit outside the map.
+- [ ] **Coverage list** — a generated list of countries with no game yet, so the backlog can be filled exactly. Roughly 35 of about 195 countries have a game by origin today; counting where games are traditionally played (Oware across West Africa, Durak across the former Soviet states, morris and mancala games across whole continents) covers many more.
+- [ ] **Fill the gaps** — add games country by country from that list (section 21 is the first batch). Some small countries have no recorded game of their own; for those, a game traditionally played there counts.
+- [ ] **World map view** — a map of the world shaded by how many games each country has; click a country to see its games and play one. Drawn from public-domain map outlines (Natural Earth), in light and dark mode, and usable on a phone.
+- [ ] **Timeline view** — every game on a timeline from Senet and the Royal Game of Ur to games invented in the last few years, grouped by era, each linking to its history page and to play.
