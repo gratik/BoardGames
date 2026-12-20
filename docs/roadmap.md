@@ -438,3 +438,20 @@ New games
 Still to research (no well-recorded traditional game found yet)
 - [ ] Luxembourg
 - [ ] Fiji, Papua New Guinea, Solomon Islands, Vanuatu, Kiribati, Tuvalu, Nauru, Micronesia, Marshall Islands, Palau
+
+## 24. Rules left out, to add later (Barry, 2026-12-20)
+
+Barry asked that any rule we skip or simplify is noted here so it can be addressed later. **Standing rule: whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
+
+- [ ] **Baloot**: doubling (dabl, then three, four and gahwa, which ends the game on one hand); ashkal (buying Sun on a partner's behalf); play going round the other way (counter-clockwise, as in the Gulf); projects shown to the table during the first trick rather than worked out silently.
+- [ ] **Backgammon**: the doubling cube, and gammons and backgammons (double and triple wins), so games can be played as a match to a points total.
+- [ ] **Mahjong**: robbing a kong (winning on the tile someone adds to a pung); dealer bonuses; the regional extra scoring hands.
+- [ ] **The Landlord's Game**: the patent's opening draw of lot tickets; jumping between railroads on a double; sharing a lot's rent when two players stand on it; loans between players.
+- [ ] **Shires**: farmers, who claim fields and score for the finished towns beside them.
+- [ ] **Letter Maze**: the classic timed round, where everyone writes words at the same time against a sand timer (a solo timed mode would cover it). Today it is turn-based, claiming one word a turn.
+- [ ] **Whist**: honours (points for holding the top trumps), as an option.
+- [ ] **Shogi**: the "entering king" (jishōgi) point count. Today a game reaching 400 moves is simply a draw.
+- [ ] **Bagh Chal**: the ban on repeating a position. Today, once the goats are placed, 60 moves without a capture is a draw instead.
+- [ ] **Spades**: the common optional extras (blind nil, jokers as top trumps, a 10-for-10 bonus), as options.
+
+Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
