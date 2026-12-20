@@ -392,3 +392,49 @@ The aim: a world map with at least one game in every country, and then a timelin
 - [ ] **Fill the gaps** — add games country by country from that list (section 21 is the first batch). Some small countries have no recorded game of their own; for those, a game traditionally played there counts.
 - [ ] **World map view** — a map of the world shaded by how many games each country has; click a country to see its games and play one. Drawn from public-domain map outlines (Natural Earth), in light and dark mode, and usable on a phone.
 - [ ] **Timeline view** — every game on a timeline from Senet and the Royal Game of Ur to games invented in the last few years, grouped by era, each linking to its history page and to play.
+
+## 23. A game for every empty country (Barry, 2026-12-20; backlog only)
+
+Barry asked for a game picked for each of the 101 countries with no game yet (docs/world-coverage.md), added to the backlog before any building. A game counts for every country where it is traditionally played (Barry's choice). Countries marked *to confirm* need a source checked before the game is built or the country counted.
+
+Already in the app, only the origin data needs updating
+- [ ] **Dominoes**: Jamaica, Trinidad and Tobago, Bahamas, Haiti, Grenada, Saint Kitts and Nevis, Saint Lucia, Saint Vincent and the Grenadines, Dominica, Guyana, Honduras, Nicaragua, El Salvador, Costa Rica, Mauritius, Seychelles
+- [ ] **Morabaraba** (as Umlabalaba): Eswatini
+- [ ] **Oware** (as Ouri / Ouril): Cape Verde, Guinea-Bissau, Sao Tome and Principe
+
+From section 21
+- [ ] **Shax**: Somalia, Djibouti
+- [ ] **Senterej**: Ethiopia, Eritrea
+- [ ] **Tâb**: Sudan, Libya, South Sudan (*to confirm*)
+- [ ] **Durak**: Moldova, Estonia, Lithuania
+- [ ] **Mus**: Andorra
+- [ ] **Truco**: Uruguay, Paraguay
+- [ ] **Shatar**: Mongolia
+- [ ] **Dara**: Niger, Chad (*to confirm*)
+
+New games
+- [ ] **Omweso and the four-row sowing games** (one game with regional rule sets: Omweso, Igisoro, Bawo, Nsolo, Tsoro, Ntchuva, Owela): Uganda, Rwanda, Burundi, Malawi, Zambia, Zimbabwe, Mozambique, Namibia, Angola, DR Congo
+- [ ] **Songo** (Fang sowing game, as a Mancala variant): Gabon, Equatorial Guinea, Republic of the Congo, Central African Republic (*to confirm*)
+- [ ] **Baloot** (Gulf trick game): Saudi Arabia, United Arab Emirates, Bahrain, Kuwait, Qatar, Oman, Yemen
+- [ ] **Tarneeb** (Levant partnership trick game): Jordan, Palestine
+- [ ] **Chkobba** (North African fishing game): Tunisia, Algeria
+- [ ] **Zamma** (Mauritanian alquerque): Mauritania
+- [ ] **Sueca** (Portuguese trick game): Portugal, Timor-Leste
+- [ ] **Briscola**: Malta, San Marino, Vatican City, Monaco (*to confirm*)
+- [ ] **Belot** (Balkan Belote): Bulgaria, North Macedonia, Croatia, Serbia, Bosnia and Herzegovina, Montenegro
+- [ ] **Shkopi** (Albanian trick game): Albania
+- [ ] **Tarokk** (tarot trick game): Hungary, Slovenia
+- [ ] **Mariáš**: Czechia, Slovakia
+- [ ] **Zolīte**: Latvia
+- [ ] **Remi** (Romanian tile rummy, could share Okey's tiles): Romania
+- [ ] **Jass** (Swiss trick game): Liechtenstein
+- [ ] **Sittuyin** (Burmese chess): Myanmar
+- [ ] **Ouk Chatrang** (Khmer chess, close to Makruk): Cambodia, Laos (*to confirm*)
+- [ ] **Sho** (Bhutanese and Tibetan dice race): Bhutan
+- [ ] **Ohvalhu** (Maldivian sowing game, as a Mancala variant): Maldives
+- [ ] **Five Hundred**: Australia
+- [ ] **Lafo** (Tongan disc game, a Carrom-like skill game): Tonga, Samoa (*to confirm*)
+
+Still to research (no well-recorded traditional game found yet)
+- [ ] Luxembourg
+- [ ] Fiji, Papua New Guinea, Solomon Islands, Vanuatu, Kiribati, Tuvalu, Nauru, Micronesia, Marshall Islands, Palau
