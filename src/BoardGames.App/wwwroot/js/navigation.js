@@ -82,6 +82,10 @@ window.bgUi = {
     /** Scrolls the first element matching the selector into view within its own scrolling list, without moving the page. */
     reveal: function (selector) {
         document.querySelector(selector)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    },
+    /** Scrolls the page smoothly to the element with this id (the timeline's era links). */
+    scrollToId: function (id) {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 };
 

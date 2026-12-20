@@ -78,7 +78,7 @@
                                 <strong>@game.Name</strong>@(rules.Count > 0 ? $" ({string.Join(", ", rules)})" : "")
                                 <span class="world-map-game-note">@(home ? "Comes from here" : "Played here") · @group.First().When</span>
                             </span>
-                            <button class="btn btn-sm" @onclick="() => OnPlay.InvokeAsync(group.Key)">Play</button>
+                            <button class="btn btn-sm btn-outline" @onclick="() => OnPlay.InvokeAsync(group.Key)">Play</button>
                         </li>
                     }
                 </ul>

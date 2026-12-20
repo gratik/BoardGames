@@ -383,7 +383,7 @@ Asia
 The Americas
 - [ ] **Truco** (Argentina, Uruguay and Brazil) — the bluffing trick game for two or four: raise the stakes with "truco!" and call "envido" on your cards.
 
-## 22. World map and timeline (Barry's aim, 2026-12-20; plan, not started)
+## 22. World map and timeline (Barry's aim, 2026-12-20)
 
 The aim: a world map with at least one game in every country, and then a timeline of when each game was made, created or first recorded.
 
@@ -391,7 +391,9 @@ The aim: a world map with at least one game in every country, and then a timelin
 - [x] **Coverage list** — a generated list of countries with no game yet, so the backlog can be filled exactly. Roughly 35 of about 195 countries have a game by origin today; counting where games are traditionally played (Oware across West Africa, Durak across the former Soviet states, morris and mancala games across whole continents) covers many more. *Done 2026-12-20: [world-coverage.md](world-coverage.md): 42 countries by origin, 95 counting where games are traditionally played, 101 still to go.*
 - [ ] **Fill the gaps** — add games country by country from that list (section 21 is the first batch). Some small countries have no recorded game of their own; for those, a game traditionally played there counts.
 - [x] **World map view** — a map of the world shaded by how many games each country has; click a country to see its games and play one. Drawn from public-domain map outlines (Natural Earth), in light and dark mode, and usable on a phone. *Done 2026-12-20: a "🗺️ World map" tab on the start screen (`WorldMapView`), countries shaded by the games played there (none, 1, 2–3, 4+), small countries as dots, a country picker for keyboard use, and a panel listing the picked country's games with Play buttons. Shapes: Natural Earth 1:50m (public domain) via the world-atlas package (ISC), in the Equal Earth projection, embedded as `Core/World/world-map.json.gz`.*
-- [ ] **Timeline view** — every game on a timeline from Senet and the Royal Game of Ur to games invented in the last few years, grouped by era, each linking to its history page and to play.
+- [x] **Timeline view** — every game on a timeline from Senet and the Royal Game of Ur to games invented in the last few years, grouped by era, each linking to its history page and to play.
+  - Done 2026-12-20: a "⏳ Timeline" tab on the start screen (`GameTimeline`, `TimelineView`), seven eras plus "Traditional, date not recorded", with jump links, History and Play buttons.
+  - [ ] **Dates still to research:** 34 entries have no recorded year (for example Bao, Omweso, Morabaraba, Fanorona, Snakes and Ladders, Janggi, Konane, Belot, Baloot and most draughts variants), so they sit in the undated group at the end. Find a first-record date with a source for each and fill in `Year` in `GameOrigins`.
 
 ## 23. A game for every empty country (Barry, 2026-12-20; backlog only)
 

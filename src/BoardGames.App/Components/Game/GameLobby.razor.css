@@ -262,6 +262,7 @@
 .lobby-tabs {
     display: flex;
     justify-content: center;
+    flex-wrap: wrap;
     gap: 0.4rem;
     margin: 0 auto 1.25rem;
 }
@@ -281,6 +282,10 @@
     background: var(--accent);
     border-color: var(--accent);
     color: #fff;
+}
+
+@media (max-width: 560px) {
+    .lobby-tab { padding: 0.4rem 0.8rem; font-size: 0.9rem; }
 }
 
 .lobby-tab-count {

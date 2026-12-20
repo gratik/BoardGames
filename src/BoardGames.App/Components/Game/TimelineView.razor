@@ -1,0 +1,61 @@
+@using BoardGames.App.Core.World
+@* The timeline on the start screen: every game in the order it was made or first recorded, grouped
+   into eras, from Senet to this collection's own games. *@
+<div class="timeline">
+    @{
+        var eras = GameTimeline.Build();
+        int dated = GameOrigins.All.Count(o => o.Year is not null);
+    }
+    <p class="timeline-summary">
+        Five thousand years of games, oldest first. Dates marked c. are estimates from the first records.
+        <span class="timeline-count">@dated dated, @(GameOrigins.All.Count - dated) traditional with no recorded date</span>
+    </p>
+
+    <nav class="timeline-jump" aria-label="Jump to an era">
+        @foreach (var era in eras)
+        {
+            <a href="@($"#{Anchor(era)}")" @onclick:preventDefault @onclick="() => Jump(era)">@era.Name</a>
+        }
+    </nav>
+
+    @foreach (var era in eras)
+    {
+        <section class="timeline-era" id="@Anchor(era)" aria-labelledby="@($"{Anchor(era)}-h")">
+            <h3 id="@($"{Anchor(era)}-h")">@era.Name <span class="timeline-span">@era.Span</span></h3>
+            <ol class="timeline-list">
+                @foreach (var o in era.Games)
+                {
+                    var game = GameCatalog.Get(o.Game);
+                    <li class="timeline-item">
+                        <span class="timeline-year">@GameTimeline.YearLabel(o)</span>
+                        <span class="timeline-dot" aria-hidden="true"></span>
+                        <span class="timeline-icon" aria-hidden="true">@game.Icon</span>
+                        <span class="timeline-text">
+                            <strong>@GameTimeline.Title(o)</strong>
+                            <span class="timeline-note">@o.Place · @o.When@(o.Family ? " (when its family of games began)" : "")</span>
+                        </span>
+                        <span class="timeline-actions">
+                            <button class="btn btn-sm btn-ghost" @onclick="() => OnHistory.InvokeAsync(o.Game)" aria-label="@($"History of {game.Name}")">History</button>
+                            <button class="btn btn-sm btn-outline" @onclick="() => OnPlay.InvokeAsync(o.Game)" aria-label="@($"Play {game.Name}")">Play</button>
+                        </span>
+                    </li>
+                }
+            </ol>
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter] public EventCallback<GameType> OnPlay { get; set; }
+
+    /// <summary>Opens a game's history page.</summary>
+    [Parameter] public EventCallback<GameType> OnHistory { get; set; }
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    private static string Anchor(TimelineEra era) =>
+        "era-" + new string(era.Name.ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
+
+    private async Task Jump(TimelineEra era) =>
+        await JS.TryInvokeVoidAsync("bgUi.scrollToId", Anchor(era));
+}
