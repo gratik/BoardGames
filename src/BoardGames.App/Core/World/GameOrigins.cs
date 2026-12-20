@@ -1,0 +1,174 @@
+using System.Collections.Generic;
+using System.Linq;
+using BoardGames.App.Core.Models;
+
+namespace BoardGames.App.Core.World;
+
+/// <summary>
+/// Where a game comes from and when, for the world map and the timeline.
+/// </summary>
+/// <param name="Game">The game.</param>
+/// <param name="Variant">A rules variant that has its own home (Oware in Mancala, Russian draughts), or null for the game as a whole.</param>
+/// <param name="Place">Where it comes from, in words, as the world tour gives it.</param>
+/// <param name="When">When, in words: "About 2600 BCE", "1904", "Traditional".</param>
+/// <param name="Year">The year it was made or first recorded (negative for BCE), or null when nobody knows. Approximate unless <paramref name="Exact"/>.</param>
+/// <param name="From">The countries it comes from (ISO 3166-1 alpha-2). Empty for games played everywhere, or made for this collection.</param>
+/// <param name="PlayedIn">Where it is traditionally played, its home countries included. Global spread (chess, Klondike) isn't counted.</param>
+/// <param name="Exact">Whether <paramref name="Year"/> is a known year rather than an estimate.</param>
+/// <param name="Family">For games made for this collection in the style of an older game: the year and countries are the family's.</param>
+public sealed record GameOrigin(GameType Game, string? Variant, string Place, string When, int? Year, string[] From, string[] PlayedIn, bool Exact = false, bool Family = false);
+
+/// <summary>Every game's origin. The world tour's place and date lines are the source of the words; years and countries follow them.</summary>
+public static class GameOrigins
+{
+    private static GameOrigin O(GameType g, string place, string when, int? year, string from, string? played = null, bool exact = false, string? variant = null, bool family = false) =>
+        new(g, variant, place, when, year, Codes(from), Codes(played ?? from).Union(Codes(from)).ToArray(), exact, family);
+
+    private static string[] Codes(string s) => s.Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
+
+    public static readonly IReadOnlyList<GameOrigin> All =
+    [
+        // The Nile and Mesopotamia
+        O(GameType.Senet, "Egypt", "From about 3000 BCE", -3000, "EG"),
+        O(GameType.Ur, "Mesopotamia (Iraq)", "About 2600 BCE", -2600, "IQ"),
+        O(GameType.Backgammon, "Persia to England", "Tables games since antiquity", 500, "IR", "IR TR GR CY LB SY IL EG IT GB US"),
+        O(GameType.Backgammon, "Persia and the Caucasus", "Traditional", null, "IR", "IR AZ AM GE RU UA KZ UZ TJ TM KG AF", variant: "Nard (Long Nardy)"),
+        O(GameType.Alquerque, "The Arab world and Spain", "By the 900s", 950, "ES", "ES MA EG"),
+
+        // Africa
+        O(GameType.Mancala, "United States (Kalah), from Africa's sowing games", "1940s", 1940, "US"),
+        O(GameType.Mancala, "Ghana and West Africa", "Traditional", null, "GH", "GH CI TG BJ NG BF ML SN GM SL LR GN CM AG BB", variant: "Oware"),
+        O(GameType.Mancala, "Malaysia, Indonesia and the Philippines", "Traditional", null, "MY ID PH", "MY ID PH BN SG", variant: "Congkak / Sungka"),
+        O(GameType.Bao, "East Africa", "Traditional", null, "TZ KE", "TZ KE KM"),
+        O(GameType.Morabaraba, "South Africa", "Traditional", null, "ZA", "ZA LS BW"),
+        O(GameType.Yote, "West Africa", "Traditional", null, "SN", "SN GM"),
+        O(GameType.Fanorona, "Madagascar", "Traditional", null, "MG"),
+
+        // South and Central Asia
+        O(GameType.Pachisi, "India", "By the 1500s", 1550, "IN", "IN PK BD"),
+        O(GameType.SnakesAndLadders, "India", "Centuries old", null, "IN"),
+        O(GameType.BaghChal, "Nepal", "Traditional", null, "NP"),
+        O(GameType.AaduPuli, "South India", "Traditional", null, "IN"),
+        O(GameType.Carrom, "India", "By the early 1900s", 1900, "IN", "IN PK BD LK NP"),
+        O(GameType.ToguzKorgool, "Kyrgyzstan and Kazakhstan", "Traditional", null, "KG KZ"),
+
+        // East Asia
+        O(GameType.Go, "China", "Over 2,500 years", -500, "CN", "CN KR KP JP TW"),
+        O(GameType.Xiangqi, "China", "Its present form about 1,000 years ago", 1000, "CN", "CN TW VN SG MY"),
+        O(GameType.Mahjong, "China", "1870s", 1870, "CN", "CN TW SG MY"),
+        O(GameType.Chamgonu, "Korea", "Traditional", null, "KR", "KR KP"),
+        O(GameType.Janggi, "Korea", "From Xiangqi", null, "KR", "KR KP"),
+        O(GameType.Shogi, "Japan", "Drops by the 1500s", 1550, "JP"),
+        O(GameType.HasamiShogi, "Japan", "Traditional", null, "JP"),
+        O(GameType.Gomoku, "Japan", "Named in the late 1800s", 1890, "JP"),
+        O(GameType.Surakarta, "Java, Indonesia", "Traditional", null, "ID"),
+        O(GameType.MakYek, "Thailand", "Traditional", null, "TH"),
+
+        // The Pacific and the Americas
+        O(GameType.Konane, "Hawaiʻi", "Traditional", null, "US"),
+        O(GameType.MuTorere, "Aotearoa New Zealand", "Traditional", null, "NZ"),
+        O(GameType.LiarsDice, "The Andes", "Said to be 1500s", 1550, "PE BO CL", "PE BO CL EC"),
+        O(GameType.Kolowis, "Zuni Pueblo, New Mexico", "Recorded about 1900", 1900, "US"),
+        O(GameType.Camelot, "Salem, Massachusetts", "1887, and 1930", 1887, "US", exact: true),
+        O(GameType.LandlordsGame, "Maryland, United States", "1904", 1904, "US", exact: true),
+        O(GameType.Puluc, "Guatemala and Belize (the Maya)", "Recorded in the 1900s", null, "GT BZ"),
+        O(GameType.Patolli, "Mexico (the Aztecs)", "Before 1500", 1400, "MX"),
+
+        // Europe
+        O(GameType.Hnefatafl, "Scandinavia", "From about 400 CE", 400, "NO SE DK", "NO SE DK IS FI GB IE"),
+        O(GameType.NineMensMorris, "Rome to medieval England", "Over 2,000 years", -100, "IT", "IT GB IE FR DE NL BE AT CH DK SE NO ES"),
+        O(GameType.Concentration, "Britain", "Early 1900s", 1900, "GB"),
+        O(GameType.PegSolitaire, "France", "1697", 1697, "FR", exact: true),
+        O(GameType.Farkle, "France and North America", "1700s", 1750, "FR US", "FR US CA"),
+        O(GameType.ShutTheBox, "England", "Pubs of the 1960s", 1960, "GB", "GB FR US"),
+        O(GameType.LAttaque, "France", "1909", 1909, "FR", exact: true),
+        O(GameType.Outbreak, "Britain", "1988", 1988, "GB", exact: true, family: true),
+        O(GameType.Threeways, "Netherlands", "1979", 1979, "NL", exact: true, family: true),
+        O(GameType.FoxAndGeese, "Northern Europe", "Medieval", 1300, "IS", "IS NO SE DK GB DE"),
+        O(GameType.Chess, "India to Europe", "From the 500s", 550, "IN", "IN IR"),
+        O(GameType.Draughts, "Medieval Europe", "From about the 1100s", 1100, "FR", "FR ES IT DE"),
+        O(GameType.Draughts, "Britain and the United States", "Traditional", null, "GB US", variant: "English / American"),
+        O(GameType.Draughts, "The Netherlands and France", "Traditional", null, "NL FR", "NL FR BE PL SN ML CM CI SR", variant: "International (10×10)"),
+        O(GameType.Draughts, "Brazil", "Traditional", null, "BR", variant: "Brazilian"),
+        O(GameType.Draughts, "Russia", "Traditional", null, "RU", "RU UA BY KZ", variant: "Russian"),
+        O(GameType.Draughts, "United States", "Traditional", null, "US", variant: "Pool checkers"),
+        O(GameType.Lasca, "Germany", "1911", 1911, "DE", exact: true),
+        O(GameType.Goose, "Italy", "1500s", 1580, "IT", "IT ES FR NL"),
+        O(GameType.Dominoes, "Italy and France", "1700s", 1750, "IT FR", "IT FR ES CU DO VE PA CO MX"),
+        O(GameType.Ludo, "England", "1896", 1896, "GB", exact: true),
+        O(GameType.Othello, "London", "1880s", 1883, "GB", "GB JP"),
+        O(GameType.HareAndHounds, "France", "1800s", 1850, "FR"),
+
+        // Pen and paper
+        O(GameType.TicTacToe, "Everywhere", "Centuries old", null, ""),
+        O(GameType.UltimateTicTacToe, "Classrooms and the internet", "Spread in 2013", 2013, "US", exact: true),
+        O(GameType.Sprouts, "Cambridge, England", "1967", 1967, "GB", exact: true),
+        O(GameType.Nim, "Cambridge, Massachusetts", "1901", 1901, "US", exact: true),
+        O(GameType.DotsAndBoxes, "France", "1889", 1889, "FR", exact: true),
+        O(GameType.Battleship, "Pencil and paper", "Early 1900s", 1910, ""),
+        O(GameType.CodeBreaker, "Pencil and paper", "Traditional", null, ""),
+
+        // Patience
+        O(GameType.Pyramid, "A pack of cards", "Traditional", null, ""),
+        O(GameType.Golf, "A pack of cards", "Traditional", null, ""),
+        O(GameType.Klondike, "United States", "1907", 1907, "US", exact: true),
+        O(GameType.Spider, "United States", "1949", 1949, "US", exact: true),
+        O(GameType.FreeCell, "United States", "1978", 1978, "US", exact: true),
+
+        // Modern inventions
+        O(GameType.Minesweeper, "United States", "1980s; Windows from 1990", 1985, "US"),
+        O(GameType.Nonogram, "Japan", "1987", 1987, "JP", exact: true),
+        O(GameType.LetterMaze, "United States", "1970s", 1972, "US", exact: true, family: true),
+        O(GameType.Shires, "Germany", "2000", 2000, "DE", exact: true, family: true),
+        O(GameType.Goofspiel, "Princeton, New Jersey", "1930s", 1935, "US"),
+        O(GameType.Yacht, "United States", "1938", 1938, "US", exact: true),
+        O(GameType.MahjongSolitaire, "United States", "1981", 1981, "US", exact: true),
+        O(GameType.ChineseCheckers, "Germany", "1892", 1892, "DE", exact: true),
+        O(GameType.Hex, "Denmark and the United States", "1942", 1942, "DK US", exact: true),
+        O(GameType.Whist, "England", "1700s", 1700, "GB"),
+        O(GameType.Spades, "United States", "1930s", 1937, "US"),
+        O(GameType.Hearts, "United States", "1880s", 1885, "US"),
+        O(GameType.Cribbage, "England", "1600s", 1630, "GB"),
+        O(GameType.GinRummy, "United States", "1909", 1909, "US", exact: true),
+        O(GameType.CrazyEights, "United States", "1930s", 1935, "US"),
+        O(GameType.Pegbridge, "United States", "1962", 1962, "US", exact: true, family: true),
+        O(GameType.Y, "United States", "1953", 1953, "US", exact: true),
+        O(GameType.Focus, "New York", "1963", 1963, "US", exact: true),
+        O(GameType.LinesOfAction, "United States", "1960s", 1969, "US"),
+        O(GameType.ConnectFour, "United States", "1970s", 1974, "US"),
+        O(GameType.Fourfold, "Switzerland", "1991", 1991, "CH", exact: true, family: true),
+        O(GameType.Hedgerow, "Italy", "1997", 1997, "IT", exact: true, family: true),
+        O(GameType.Amazons, "Argentina", "1988", 1988, "AR", exact: true),
+        O(GameType.Breakthrough, "United States", "2000", 2000, "US", exact: true),
+        O(GameType.Overboard, "France", "1987", 1987, "FR", exact: true, family: true),
+        O(GameType.TakeTheBrain, "Family board game", "1970s", 1975, ""),
+        O(GameType.RainbowTrail, "Made for this collection", "New", 2026, "", exact: true),
+        O(GameType.Knockabout, "Made for this collection", "New", 2026, "", exact: true),
+    ];
+
+    /// <summary>The origins recorded for a game: the game as a whole first, then any variants with their own home.</summary>
+    public static IEnumerable<GameOrigin> Of(GameType game) => All.Where(o => o.Game == game);
+
+    /// <summary>
+    /// The countries with at least one game, and which games: by where games come from, or, with
+    /// <paramref name="playedIn"/>, by where they are traditionally played as well.
+    /// </summary>
+    public static Dictionary<string, List<GameOrigin>> ByCountry(bool playedIn)
+    {
+        var map = new Dictionary<string, List<GameOrigin>>();
+        foreach (var o in All)
+            foreach (var code in playedIn ? o.PlayedIn : o.From)
+            {
+                if (!map.TryGetValue(code, out var list)) map[code] = list = [];
+                list.Add(o);
+            }
+        return map;
+    }
+
+    /// <summary>The countries (not territories) with no game yet.</summary>
+    public static IReadOnlyList<Country> Missing(bool playedIn)
+    {
+        var covered = ByCountry(playedIn);
+        return Countries.Sovereign.Where(c => !covered.ContainsKey(c.Code)).ToList();
+    }
+}
