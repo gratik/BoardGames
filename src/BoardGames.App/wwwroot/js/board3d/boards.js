@@ -85,6 +85,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Yacht': return buildYacht(B, scene, mats, state);
         case 'Farkle': return buildFarkle(B, scene, mats, state);
         case 'LiarsDice': return buildLiarsDice(B, scene, mats, state);
+        case 'Goofspiel': return buildGoofspiel(B, scene, mats, state);
         case 'Carrom': return buildCarrom(B, scene, mats, state);
         case 'ShutTheBox': return buildShutTheBox(B, scene, mats, state);
         case 'Nim': return buildNim(B, scene, mats, state);
@@ -5250,6 +5251,91 @@ function buildLiarsDice(B, scene, mats, state) {
             place((7 + r) * 10 + f - 1, x, z, 1.2, 0.85, 0.066);
         }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.012 };
+}
+
+// ── Goofspiel: a card table with the prize in the middle and each player's suit fanned before them ─
+
+/**
+ * As GoofspielRules: a 14×14 grid. Row 0: the turn, the prize (1), the prizes carried over (2). Row p:
+ * player p's cards (count = value) and score (column 13). Row 4: the bids, face down; row 5: last round's,
+ * face up, and its prize (cell 75). The viewer sits nearest the camera; with three, the others share the far side.
+ */
+export const GOOF = {
+    suit: p => [0, 0, 1, 3][p] ?? 0, // spades, hearts, clubs; the prizes are diamonds (2)
+    /** Where seat p sits: its hand's centre, card spacing and facing. */
+    seat(state, p) {
+        const n = Math.max(2, Math.min(3, state.players ?? 2)), viewer = (state.viewer ?? 1) - 1;
+        const r = ((p - 1) - viewer + n) % n;
+        if (r === 0) return { x: 0, z: -4.3, step: 0.92, yaw: 0, near: true };
+        if (n === 2) return { x: 0, z: 4.5, step: 0.7, yaw: Math.PI, near: false };
+        return { x: r === 1 ? 4.6 : -4.6, z: 4.5, step: 0.62, yaw: Math.PI, near: false };
+    },
+    hand: (s, v) => ({ x: s.x + (s.near ? 1 : -1) * (v - 7) * s.step, z: s.z }),
+    bid: s => ({ x: s.x - 0.75, z: s.near ? -2.0 : 2.2 }),
+    last: s => ({ x: s.x + 0.75, z: s.near ? -2.0 : 2.2 }),
+    score: s => ({ x: s.near ? 7.4 : s.x, z: s.near ? -4.3 : 6.1 }),
+    prize: { x: -0.8, z: 0.1 }, pot: { x: 0.8, z: 0.1 }, lastPrize: { x: -2.9, z: 0.1 },
+};
+
+function buildGoofspiel(B, scene, mats, state) {
+    const players = Math.max(2, Math.min(3, state.players ?? 2));
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 17.4, D = 13.6, cz = 0.4;
+
+    const rim = B.MeshBuilder.CreateBox('goof-rim', { width: W + 0.6, height: 0.3, depth: D + 0.6 }, scene);
+    rim.position.set(0, -0.16, cz);
+    rim.material = mats.wood('goof-rim', '#4a2a18', '#22120a', 1930, 0.5);
+    rim.receiveShadows = true; rim.isPickable = false; rim.parent = root;
+    const felt = B.MeshBuilder.CreateGround('goof-felt', { width: W, height: D }, scene);
+    felt.position.set(0, 0.001, cz);
+    const res = 60;
+    felt.material = mats.canvas(`goof-felt-${players}-${state.viewer ?? 1}`, Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+        ctx.fillStyle = '#28305a'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 14000; k++) { ctx.fillStyle = k % 2 ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.03)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 2, 2); }
+        const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.15, w / 2, h / 2, w * 0.6);
+        g.addColorStop(0, 'rgba(255, 250, 230, 0.08)'); g.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        const px = (x, z) => [(x + W / 2) * res, (cz + D / 2 - z) * res];
+        const outline = (x, z, label) => {
+            const [sx, sy] = px(x - 0.6, z + 0.8);
+            ctx.strokeStyle = 'rgba(230, 230, 245, 0.35)'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(sx, sy, 1.2 * res, 1.6 * res, 8); ctx.stroke();
+            if (!label) return;
+            ctx.fillStyle = 'rgba(230, 230, 245, 0.55)'; ctx.font = 'italic 600 20px Georgia, serif'; ctx.textAlign = 'center';
+            ctx.fillText(label, sx + 0.6 * res, sy + 1.6 * res + 22);
+        };
+        outline(GOOF.prize.x, GOOF.prize.z, 'prize');
+        outline(GOOF.lastPrize.x, GOOF.lastPrize.z, 'last prize');
+        for (let p = 1; p <= players; p++) {
+            const s = GOOF.seat(state, p), b = GOOF.bid(s), l = GOOF.last(s);
+            outline(b.x, b.z, 'bid'); outline(l.x, l.z, 'last');
+        }
+    }, { gloss: 0.03 });
+    felt.receiveShadows = true; felt.isPickable = false; felt.parent = root;
+
+    const place = (cell, x, z, w, d, y = 0.006) => {
+        const pick = B.MeshBuilder.CreateBox(`tile-${cell}`, { width: w, height: TILE_H, depth: d }, scene);
+        pick.position.set(x, y - TILE_H / 2, z);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos: new B.Vector3(x, y, z), pick });
+    };
+    place(1, GOOF.prize.x, GOOF.prize.z, 1.2, 1.6);
+    place(2, GOOF.pot.x, GOOF.pot.z, 1.2, 1.6);
+    place(75, GOOF.lastPrize.x, GOOF.lastPrize.z, 1.2, 1.6);
+    for (let p = 1; p <= players; p++) {
+        const s = GOOF.seat(state, p);
+        for (let v = 1; v <= 13; v++) {
+            const { x, z } = GOOF.hand(s, v);
+            // Later cards lie a hair higher so the overlap is clean; only the uncovered strip is clicked.
+            place(p * 14 + v - 1, x, z, s.step, 1.5, 0.006 + v * 0.002);
+        }
+        const b = GOOF.bid(s), l = GOOF.last(s), sc = GOOF.score(s);
+        place(56 + p - 1, b.x, b.z, 1.2, 1.6);
+        place(70 + p - 1, l.x, l.z, 1.2, 1.6);
+        place(p * 14 + 13, sc.x, sc.z, 1.4, 0.8);
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.62 }, markerLift: 0.03 };
 }
 
 // ── Carrom: a square plywood board in a wide frame, a pocket in each corner ─

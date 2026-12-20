@@ -63,6 +63,15 @@ export function variantFor(state, i, piece) {
             return i < state.size - 1 ? `${i + 1}|${n}` : i === state.size + 2 ? `${n}` : `${n}`; // a tile and its state, a die, the turn, or a score
         }
         case 'Carrom': return ''; // every disc is drawn where its cell has been moved to
+        case 'Goofspiel': {
+            // A card: its id + 1 (100 for a back), turned to face its holder; a score; the pot.
+            const n = state.counts[i] ?? 0, row = Math.floor(i / 14), col = i % 14;
+            if (i === 2) return n > 0 ? `s|${Math.min(13, n)}` : 's|0';
+            if (row >= 1 && row <= 3 && col === 13) return `${n}`;
+            const owner = state.owners[i] ?? 0;
+            const suit = i === 1 || i === 75 ? 2 : [0, 0, 1, 3][owner] ?? 0;
+            return `${n > 0 ? suit * 13 + n : 100}|0`; // every hand is known to all, so they all face the viewer
+        }
         case 'LiarsDice': {
             const n = state.counts[i] ?? 0, row = Math.floor(i / 10), col = i % 10;
             if (row >= 7) return `pad|${n}|${col + 1}`; // a bid on the pad: how many, of which face

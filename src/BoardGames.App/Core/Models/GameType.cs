@@ -86,5 +86,6 @@ public enum GameType
     UltimateTicTacToe,
     Farkle,
     Carrom,
-    LiarsDice
+    LiarsDice,
+    Goofspiel
 }

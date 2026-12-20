@@ -70,6 +70,11 @@
             var (boxText, boxClass) = ShutFace;
             <span class="yacht-cell @boxClass">@boxText</span>
         }
+        else if (CurrentGame == GameType.Goofspiel && BoardSize == GoofspielRules.Size)
+        {
+            var (text, goofClass) = GoofspielFace;
+            <span class="yacht-cell @goofClass">@text</span>
+        }
         else if (CurrentGame == GameType.LiarsDice && BoardSize == LiarsDiceRules.Size)
         {
             var (text, liarClass) = LiarsDiceFace;
@@ -229,6 +234,24 @@
             if (Index == BoardSize || Index == BoardSize + 1) return ("⚀⚁⚂⚃⚄⚅"[Math.Clamp(Count, 1, 6) - 1].ToString(), "yacht-die");
             if (Index == BoardSize + 2) return (Count >= ShutTheBoxRules.Choosing ? $"= {Count % ShutTheBoxRules.Choosing}" : "🎲", "yacht-cup");
             return ($"{Count}", "yacht-total");
+        }
+    }
+
+    /// <summary>Goofspiel: a card in hand or bid (face down to others), the prize, a score, or last round's bids.</summary>
+    private (string Text, string Class) GoofspielFace
+    {
+        get
+        {
+            if (Piece == PieceType.None) return ("", "");
+            int row = Index / GoofspielRules.Size, col = Index % GoofspielRules.Size;
+            string suit = Value switch { Player.X => "♠", Player.O => "♥", _ => "♣" };
+            string Card(int v) => (v switch { 1 => "A", 11 => "J", 12 => "Q", 13 => "K", _ => v.ToString() });
+            if (GoofspielRules.IsBidCell(Index)) return IsPieceVisible ? (Card(Count) + suit, "yacht-total") : ("🂠", "yacht-die");
+            if (GoofspielRules.IsHandCell(Index) || row == GoofspielRules.LastRow && col < 3) return (Card(Count) + suit, "yacht-die");
+            if (Index == GoofspielRules.PrizeCell) return (Card(Count) + "♦", "yacht-total");
+            if (col == GoofspielRules.ScoreCol) return ($"{Count}", "yacht-total");
+            if (Index == GoofspielRules.LastPrizeCell) return (Card(Count) + "♦", "yacht-pencil");
+            return ("", "");
         }
     }
 

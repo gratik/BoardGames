@@ -51,6 +51,7 @@ public static class BoardShape
         GameType.ShutTheBox when size is 10 or 13 => ShutTheBoxRules.Rows,
         GameType.Farkle when size == FarkleRules.Size => 5, // the last-farkle and target cells below stay hidden
         GameType.Nim when size == NimRules.Size => 4,
+        GameType.Goofspiel when size == GoofspielRules.Size => 6, // the order of the prizes, below, stays hidden
         GameType.Fourfold when size == FourfoldRules.Size => FourfoldRules.Rows, // a row a heap
         GameType.MahjongSolitaire when size == MahjongSolitaireRules.Size => MahjongSolitaireRules.Rows,
         _ => size,

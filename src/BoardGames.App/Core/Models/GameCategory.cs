@@ -114,6 +114,7 @@ public static class GameCategories
         [GameType.Battleship] = GameCategory.Deduction,
         [GameType.CodeBreaker] = GameCategory.Deduction,
         [GameType.LiarsDice] = GameCategory.Deduction,
+        [GameType.Goofspiel] = GameCategory.Deduction,
 
         [GameType.Carrom] = GameCategory.Skill,
     };

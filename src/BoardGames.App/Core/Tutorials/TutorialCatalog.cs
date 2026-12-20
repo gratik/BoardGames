@@ -381,6 +381,14 @@ public static class TutorialCatalog
             Play("Line up another shot."),
             Say("Clear all nine of your coins once the queen is covered to win. " + Finish),
         ]),
+        new(GameType.Goofspiel,
+        [
+            Say("You hold the spades, ace (1) to king (13); the computer holds the hearts. The thirteen diamonds are the prizes, turned up one at a time."),
+            Play("Shuffle the prizes, then bid for the first one: click a card from your hand. It goes down face down."),
+            Say("When both bids are in they turn over, and the higher card takes the prize's value. Each card can be used once, so don't spend your king on a 2."),
+            Play("Bid for the next prize."),
+            Say("A tie throws the prize away. After thirteen prizes the higher total wins. " + Finish),
+        ]),
         new(GameType.LiarsDice,
         [
             Say("You and the computer each hide five dice under a cup. You see only yours. 1s are wild: they count as every face."),

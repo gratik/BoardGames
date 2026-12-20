@@ -295,6 +295,19 @@ export const markerMethods = {
             }
         }
 
+        // Goofspiel: lift a glow under each card that can be bid, and ring the prize when it's time to shuffle.
+        if (game === 'Goofspiel') {
+            for (const i of state.clickable) {
+                if (!has(i)) continue;
+                if (i === 1) { this.ring(i, COLOURS.submit, 1.9, 0.05, true, 0.8); continue; }
+                const p = this.markerPos(i, -0.004);
+                const glow = this.B.MeshBuilder.CreateGround('goof-open', { width: 1.22, height: 1.62 }, this.scene);
+                glow.position.copyFrom(p);
+                this.addMarker(glow, COLOURS.valid, 0.22, false);
+                glow.metadata = null;
+            }
+        }
+
         // Liar's Dice: frame the bids that can be made on the pad, and ring the cup when it's time to shake.
         if (game === 'LiarsDice') {
             for (const i of state.clickable) {

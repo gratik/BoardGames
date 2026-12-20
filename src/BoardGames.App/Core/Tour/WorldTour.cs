@@ -167,6 +167,8 @@ public static class WorldTour
         ]),
         new("modern", "Modern inventions", "💡", "Games invented in the last 150 years.",
         [
+            new(GameType.Goofspiel, "Princeton, New Jersey", "1930s",
+                "Made up by the student Merrill Flood, who went on to help invent the Prisoner's Dilemma. Game theorists have studied it ever since as the Game of Pure Strategy."),
             new(GameType.Yacht, "United States", "1938",
                 "Five dice, three rolls and a score card, printed in a New York game book in 1938. Yahtzee was sold from a home-made version of it in 1956."),
             new(GameType.MahjongSolitaire, "United States", "1981",

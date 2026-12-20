@@ -230,6 +230,11 @@ window.tttSound = (function () {
             // A card laid on felt.
             land: () => { noise(0.03, { freq: 2800, q: 2, gain: 0.26 }); noise(0.05, { freq: 600, q: 0.8, gain: 0.1, delay: 0.01 }); },
         },
+        Goofspiel: {
+            voice: 'piano', tune: 'major', root: 65, beat: 0.11,
+            // A card laid face down on felt.
+            land: () => { noise(0.03, { freq: 2600, q: 2, gain: 0.24 }); noise(0.05, { freq: 600, q: 0.8, gain: 0.1, delay: 0.01 }); },
+        },
         Cribbage: {
             voice: 'harpsichord', tune: 'major', root: 62, beat: 0.11,
             // A card laid down, and a peg tapped into its hole.

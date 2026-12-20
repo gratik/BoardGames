@@ -16,7 +16,7 @@ public static class PieceVisibility
     /// in progress isn't shared or saved, and a spectator online sees none of it.
     /// </summary>
     public static bool HidesInformation(GameType game) =>
-        game is GameType.Battleship or GameType.CodeBreaker or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Mahjong or GameType.LAttaque or GameType.LiarsDice;
+        game is GameType.Battleship or GameType.CodeBreaker or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Mahjong or GameType.LAttaque or GameType.LiarsDice or GameType.Goofspiel;
 
     /// <param name="humanSide">The human's side in PvC, or the viewer's seat online (<see cref="Player.None"/>
     /// for a spectator, who sees nothing hidden); ignored in hot-seat PvP and CvC.</param>
@@ -70,6 +70,13 @@ public static class PieceVisibility
         if (game == GameType.GinRummy)
         {
             if (!GinRummyRules.IsHandCell(index) || mode == GameMode.CvC) return true;
+            return owner == Viewer(mode, currentPlayer, humanSide);
+        }
+
+        if (game == GameType.Goofspiel)
+        {
+            // Only a bid not yet turned over is private: the hands are known to everyone.
+            if (!GoofspielRules.IsBidCell(index) || mode == GameMode.CvC) return true;
             return owner == Viewer(mode, currentPlayer, humanSide);
         }
 

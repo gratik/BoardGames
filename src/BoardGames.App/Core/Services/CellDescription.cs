@@ -255,7 +255,7 @@ public static class CellDescription
 
     /// <summary>The full label, e.g. "e4, White knight".</summary>
     public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>
-        DominoesState(game, index, size, owner, piece, count, visible) ?? CrazyEightsState(game, index, size, owner, piece, count, visible) ?? GinRummyState(game, index, size, owner, piece, count, visible) ?? CribbageState(game, index, size, owner, piece, count, visible) ?? HeartsState(game, index, size, owner, piece, count, visible) ?? MahjongState(game, index, size, owner, piece, count, visible) ?? WhistState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? (game == GameType.LiarsDice && size == LiarsDiceRules.Size ? LiarsDiceCell(index, owner, piece, visible ? count : 0) : null) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
+        DominoesState(game, index, size, owner, piece, count, visible) ?? CrazyEightsState(game, index, size, owner, piece, count, visible) ?? GinRummyState(game, index, size, owner, piece, count, visible) ?? CribbageState(game, index, size, owner, piece, count, visible) ?? HeartsState(game, index, size, owner, piece, count, visible) ?? MahjongState(game, index, size, owner, piece, count, visible) ?? WhistState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? (game == GameType.Goofspiel && size == GoofspielRules.Size ? GoofspielCell(index, owner, piece, visible ? count : 0) : null) ?? (game == GameType.LiarsDice && size == LiarsDiceRules.Size ? LiarsDiceCell(index, owner, piece, visible ? count : 0) : null) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
         ?? MarkerState(game, index, size, owner, piece, count) ?? ShogiState(game, index, size, owner, piece, count)
         ?? (game == GameType.Bao && size == BaoRules.Size && index < size * size && BaoRules.PitOf(index) is null && index is not (BaoRules.HandX or BaoRules.HandO) ? "Not a pit" : null)
         ?? $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
@@ -746,6 +746,24 @@ public static class CellDescription
             var (x, y) = CarromRules.AimPoint(row, col);
             return $"Aim at {Mm(x)} across, {Mm(y)} up";
         }
+        return "Empty space";
+    }
+
+    private static string GoofspielCell(int index, Player owner, PieceType piece, int count)
+    {
+        static string Name(Player p) => p switch { Player.X => "X", Player.O => "O", _ => $"player {(int)p}" };
+        string Card(int v) => GoofspielRules.CardName(v);
+        if (GoofspielRules.IsHandCell(index))
+            return piece == PieceType.None ? "Played" : $"{Name(owner)}'s {Card(count)}";
+        if (GoofspielRules.IsBidCell(index))
+            return piece == PieceType.None ? "No bid yet" : count == 0 ? $"{Name(owner)}'s bid, face down" : $"{Name(owner)}'s bid: the {Card(count)}";
+        int row = index / GoofspielRules.Size, col = index % GoofspielRules.Size;
+        if (row is >= 1 and <= 3 && col == GoofspielRules.ScoreCol && owner != Player.None) return $"{Name(owner)}'s score: {count}";
+        if (row == GoofspielRules.LastRow && col < 3 && piece != PieceType.None) return $"{Name(owner)} bid the {Card(count)} last round";
+        if (index == GoofspielRules.LastPrizeCell && piece != PieceType.None) return owner == Player.None ? $"Last round's prize, {count}: tied" : $"Last round's prize, {count}: taken by {Name(owner)}";
+        if (index == GoofspielRules.PrizeCell) return piece == PieceType.None ? "No prize showing" : $"The prize: the {Card(count)} of diamonds, worth {count}";
+        if (index == GoofspielRules.PotCell && count > 0) return $"Carried over: {count}";
+        if (index == GoofspielRules.RoundCell && count > 0) return $"Round {count} of 13";
         return "Empty space";
     }
 

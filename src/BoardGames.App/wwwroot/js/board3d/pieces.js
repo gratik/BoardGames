@@ -137,6 +137,7 @@ export class PieceFactory {
                 : piece === 'Queen' ? this.yachtCup(owner, '0', false) : this.yachtScore(owner, 'King', variant);
             case 'Carrom': return piece === 'King' ? this.carromStriker(owner) : this.carromCoin(piece === 'Queen' ? 0 : owner);
             case 'LiarsDice': return this.liarsPiece(piece, owner, variant);
+            case 'Goofspiel': return piece === 'King' ? this.goofScore(owner, variant) : piece === 'Pawn' && owner === 0 ? null : this.crazyCard(variant);
             case 'Farkle': return piece === 'Hit' ? this.farkleDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, '0', false) : piece === 'King' || piece === 'Queen' ? this.yachtScore(owner, piece, variant) : null;
             case 'Yacht': return piece === 'Hit' ? this.yachtDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, variant) : this.yachtScore(owner, piece, variant);
             case 'ChineseCheckers': return this.marble(owner);
@@ -1002,6 +1003,25 @@ export class PieceFactory {
             glow.position.set(0, 0.02, moved ? -2.0 : 0);
             glow.material = this.mats.plastic('#f2c14e', { gloss: 0.6, emissive: 0.5 }); glow.parent = root;
         }
+        return root;
+    }
+
+    /** A Goofspiel score, chalked large in the player's colour on a small dark card. */
+    goofScore(owner, variant) {
+        const B = this.B;
+        const n = parseInt(variant, 10) || 0, ink = this.ownerHex(owner);
+        const key = `goof-score-${ink}-${n}`;
+        const root = this.root(key);
+        const mat = this.mats.canvas(key, 256, 140, (ctx, w, h) => {
+            ctx.fillStyle = 'rgba(15, 18, 35, 0.85)'; ctx.beginPath(); ctx.roundRect(4, 4, w - 8, h - 8, 18); ctx.fill();
+            ctx.strokeStyle = ink; ctx.lineWidth = 6; ctx.stroke();
+            ctx.fillStyle = '#f4f1e6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '600 30px Georgia, serif'; ctx.fillText('score', w / 2, 30);
+            ctx.font = '700 78px Georgia, serif'; ctx.fillText(`${n}`, w / 2, h / 2 + 18);
+        }, { alpha: true, gloss: 0.05, emissive: 0.35 });
+        const plane = B.MeshBuilder.CreatePlane('goof-score', { width: 1.5, height: 0.82 }, this.scene);
+        plane.rotation.x = Math.PI / 2; plane.position.y = 0.006;
+        plane.material = mat; plane.isPickable = false; plane.parent = root;
         return root;
     }
 
