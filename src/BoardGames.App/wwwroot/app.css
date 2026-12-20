@@ -655,3 +655,8 @@ label {
 #boot-screen.boot-slow button.boot-slow-note {
     color: var(--accent-text); background: var(--accent); border: 0; border-radius: var(--radius-sm); padding: 0.4rem 1rem;
 }
+
+/* Install as an app (ProgressTransfer.razor): only when the browser offers it (boot.js). */
+.install-app, .install-ios { display: none; margin: 0.75rem 0 0; font-size: var(--fs-sm); }
+.can-install .install-app { display: block; }
+.is-ios .install-ios { display: block; }

@@ -19,6 +19,27 @@ window.tttBoot = {
         if (screen && !screen.classList.contains('boot-done')) screen.classList.add('boot-slow');
     }, 20000);
 
+    // Installing as an app: the browser offers it once the manifest and service worker are in place.
+    // <html> gets .can-install while it does (the start screen then shows an Install button), and
+    // .is-ios on an iPhone or iPad not yet added to the Home Screen, where Safari's Share menu does it.
+    const html = document.documentElement;
+    let installPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        installPrompt = e;
+        html.classList.add('can-install');
+    });
+    window.addEventListener('appinstalled', () => { installPrompt = null; html.classList.remove('can-install'); });
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (!standalone && /iPad|iPhone|iPod/.test(navigator.userAgent)) html.classList.add('is-ios');
+    tttBoot.install = async function () {
+        if (!installPrompt) return;
+        const prompt = installPrompt;
+        installPrompt = null;
+        html.classList.remove('can-install');
+        await prompt.prompt();
+    };
+
     // The service worker only steps in when the server is slow to answer a page load (it has scaled
     // to zero and is starting) or can't be reached: see sw.js. Secure pages only (https or localhost).
     if ('serviceWorker' in navigator && window.isSecureContext) {

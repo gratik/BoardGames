@@ -25,6 +25,11 @@
             </label>
         </div>
     }
+    @* Shown by CSS only when the browser offers to install (boot.js sets the classes on <html>). *@
+    <p class="install-app">
+        <button class="btn btn-sm btn-primary" onclick="tttBoot.install()">📲 Install Board Games as an app</button>
+    </p>
+    <p class="install-ios">To install it on this iPhone or iPad, tap Share, then <strong>Add to Home Screen</strong>.</p>
     @if (_notice is { } notice)
     {
         <p class="progress-transfer-notice" role="status">@notice</p>
