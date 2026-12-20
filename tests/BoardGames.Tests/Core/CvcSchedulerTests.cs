@@ -6,6 +6,13 @@ public class CvcSchedulerTests
 {
     private static async Task Settle(int ms = 150) => await Task.Delay(ms);
 
+    /// <summary>Waits for something that should happen (up to 5 s): a fixed wait failed on a busy CI machine.</summary>
+    private static async Task WaitFor(Func<bool> done)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while (!done() && DateTime.UtcNow < deadline) await Task.Delay(10);
+    }
+
     [Fact]
     public async Task Pausing_HoldsTheWaitingAction_AndResumingRunsItOnce()
     {
@@ -17,7 +24,7 @@ public class CvcSchedulerTests
         Assert.Equal(0, runs);
 
         Assert.True(scheduler.Resume(10));
-        await Settle();
+        await WaitFor(() => runs > 0);
         Assert.Equal(1, runs);
         Assert.False(scheduler.Resume(10)); // nothing left waiting
         await Settle();
@@ -36,7 +43,7 @@ public class CvcSchedulerTests
         Assert.Null(ran);
 
         scheduler.Resume(10);
-        await Settle();
+        await WaitFor(() => ran is not null);
         Assert.Equal("second", ran);
     }
 
