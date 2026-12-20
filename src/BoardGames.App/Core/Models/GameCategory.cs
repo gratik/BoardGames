@@ -51,6 +51,7 @@ public static class GameCategories
         [GameType.PegSolitaire] = GameCategory.Capture,
 
         [GameType.TicTacToe] = GameCategory.LinesAndConnections,
+        [GameType.UltimateTicTacToe] = GameCategory.LinesAndConnections,
         [GameType.ConnectFour] = GameCategory.LinesAndConnections,
         [GameType.Gomoku] = GameCategory.LinesAndConnections,
         [GameType.Hex] = GameCategory.LinesAndConnections,

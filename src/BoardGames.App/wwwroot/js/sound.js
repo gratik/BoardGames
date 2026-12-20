@@ -138,6 +138,7 @@ window.tttSound = (function () {
 
     const KITS = {
         TicTacToe: { voice: 'chip', tune: 'major', root: 72, beat: 0.11 },
+        UltimateTicTacToe: { voice: 'chip', tune: 'major', root: 67, beat: 0.11 },
         Draughts: {
             voice: 'marimba', tune: 'major', root: 67, beat: 0.12,
             land: clack(2300), capture: () => { clack(2300)(); clack(2000, 0.35)(); tone(150, 0.1, { gain: 0.08, delay: 0.1 }); },

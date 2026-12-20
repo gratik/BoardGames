@@ -15,7 +15,7 @@ window.bgAmbience = (function () {
         Breakthrough: 'wind', Hex: 'wind', Y: 'study', Threeways: 'study', Pegbridge: 'study', Klondike: 'fireside', FreeCell: 'room', Spider: 'fireside', Pyramid: 'wind', Golf: 'garden', CrazyEights: 'room', GinRummy: 'room', Cribbage: 'fireside', Hearts: 'room', Whist: 'fireside', Mahjong: 'room', MahjongSolitaire: 'room', Senet: 'wind',
         Go: 'garden', Gomoku: 'garden', Xiangqi: 'garden', Janggi: 'wind', SnakesAndLadders: 'garden', Goose: 'garden', Pachisi: 'garden', RainbowTrail: 'garden',
         Mancala: 'savanna', Ur: 'savanna', ChineseCheckers: 'night',
-        TicTacToe: 'synth', TakeTheBrain: 'synth',
+        TicTacToe: 'synth', UltimateTicTacToe: 'synth', TakeTheBrain: 'synth',
         CodeBreaker: 'hq', Outbreak: 'hq', Othello: 'room', ConnectFour: 'room', Ludo: 'room', LandlordsGame: 'room', Yacht: 'sea', ShutTheBox: 'room', Nim: 'room', Focus: 'room', Hedgerow: 'garden', Fourfold: 'room', Sprouts: 'study', Morabaraba: 'savanna', Chamgonu: 'wind',
     };
 

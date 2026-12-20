@@ -142,6 +142,8 @@ public static class WorldTour
         [
             new(GameType.TicTacToe, "Everywhere", "Centuries old",
                 "Noughts and crosses in Britain. Two careful players always draw. OXO, from 1952, was one of the first computer games, and played it perfectly."),
+            new(GameType.UltimateTicTacToe, "Classrooms and the internet", "Spread in 2013",
+                "Nine games of noughts and crosses inside a tenth. A 2013 blog post by the maths teacher Ben Orlin sent it round the world; nobody has solved it."),
             new(GameType.Sprouts, "Cambridge, England", "1967",
                 "Invented over tea by the mathematicians John Conway and Michael Paterson; within days, Conway said, the whole department seemed to be playing it."),
             new(GameType.Nim, "Cambridge, Massachusetts", "1901",

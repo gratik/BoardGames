@@ -542,6 +542,12 @@ public static class CellDescription
                 if (owner == Player.None) return "Paper";
                 if (piece == PieceType.Pawn) { int lines = count % 4; return $"Spot {count / 4}, {lines} line{(lines == 1 ? "" : "s")}, {3 - lines} left"; }
                 return piece == PieceType.Hit ? "The line being drawn" : $"A line drawn by {(owner == Player.X ? "the first player" : "the second player")}";
+            case GameType.UltimateTicTacToe when size == UltimateTicTacToeRules.Size:
+            {
+                int b = UltimateTicTacToeRules.BoardOf(index), s = UltimateTicTacToeRules.SquareOf(index);
+                var where = $"{UltimateTicTacToeRules.NameOfSquare(b)} board, {UltimateTicTacToeRules.NameOfSquare(s)} square";
+                return owner == Player.None ? $"Empty, {where}" : $"{(owner == Player.X ? "X" : "O")}, {where}";
+            }
             case GameType.Nim when size == NimRules.Size:
                 if (index == NimRules.LastCell) return owner == Player.None ? "Nobody has taken yet" : $"{(owner == Player.X ? "X" : "O")} took last";
                 return owner == Player.None ? "Empty" : $"Heap {index / NimRules.Size + 1}, match {index % NimRules.Size + 1}";

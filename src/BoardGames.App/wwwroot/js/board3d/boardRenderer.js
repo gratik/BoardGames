@@ -7,7 +7,7 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, GOOSE, LANDLORD, RAINBOW, KNOCK, SURA, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath } from './boards.js';
+import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, GOOSE, LANDLORD, RAINBOW, KNOCK, SURA, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath, ULTIMATE } from './boards.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS } from './palette.js';
@@ -342,7 +342,8 @@ class BoardRenderer {
         const key = [state.game, state.size, state.depth, state.perspective,
             state.depth > 1 && state.perspective ? state.spacing : '',
             normaliseHex(state.xColor), normaliseHex(state.oColor), state.players ?? 2, state.variant ?? 0, ['Dominoes', 'CrazyEights', 'GinRummy', 'Cribbage', 'Hearts', 'Whist', 'Mahjong'].includes(state.game) ? state.viewer : '', (state.colours ?? []).slice(2).join(','),
-            STONE_GAMES.has(state.game) ? this.gfx.traditionalStones : ''].join('|');
+            STONE_GAMES.has(state.game) ? this.gfx.traditionalStones : '',
+            state.game === 'UltimateTicTacToe' ? ULTIMATE.winners(state.owners ?? []).join('') : ''].join('|'); // won boards are drawn on the board
 
         if (key !== this.layoutKey) {
             const fresh = !prev || prev.game !== state.game || prev.size !== state.size || prev.depth !== state.depth;
@@ -1292,7 +1293,7 @@ class BoardRenderer {
     /** The sound a piece makes when it lands, per game. */
     landingSound(e) {
         switch (this.state.game) {
-            case 'TicTacToe': return 'neon';
+            case 'TicTacToe': case 'UltimateTicTacToe': return 'neon';
             case 'Othello': case 'Hex': case 'Y': return 'stone';
             case 'Threeways': return 'chime';
             case 'Outbreak': return 'chime';

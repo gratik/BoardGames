@@ -84,6 +84,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Yacht': return buildYacht(B, scene, mats, state);
         case 'ShutTheBox': return buildShutTheBox(B, scene, mats, state);
         case 'Nim': return buildNim(B, scene, mats, state);
+        case 'UltimateTicTacToe': return buildUltimate(B, scene, mats, state);
         case 'Focus': return buildFocus(B, scene, mats, state);
         case 'Hedgerow': return buildHedgerow(B, scene, mats, state);
         case 'Fourfold': return buildFourfold(B, scene, mats, state);
@@ -4999,4 +5000,64 @@ function buildSprouts(B, scene, mats, state) {
         cells.set(i, { pos: new B.Vector3(x, 0, z), pick });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.55 }, markerLift: 0.01 };
+}
+
+// ── Ultimate Tic-Tac-Toe: nine 3×3 boards with channels between them; won boards carry a big mark ─
+
+const UTTT_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+
+/** As UltimateTicTacToeRules: cell = row * 9 + col; the winner of each small board (0 open, 1 X, 2 O). */
+export const ULTIMATE = {
+    gap: 0.32,
+    xz: i => {
+        const r = Math.floor(i / 9), c = i % 9;
+        return { x: c - 4 + (Math.floor(c / 3) - 1) * ULTIMATE.gap, z: 4 - r - (Math.floor(r / 3) - 1) * ULTIMATE.gap };
+    },
+    winners: owners => Array.from({ length: 9 }, (_, b) => {
+        const at = s => owners[(Math.floor(b / 3) * 3 + Math.floor(s / 3)) * 9 + (b % 3) * 3 + (s % 3)] ?? 0;
+        for (const [a, m, z] of UTTT_LINES) if (at(a) && at(a) === at(m) && at(a) === at(z)) return at(a);
+        return 0;
+    }),
+};
+
+function buildUltimate(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const span = 9 + ULTIMATE.gap * 2 + 0.8;
+    const slab = B.MeshBuilder.CreateBox('uttt-slab', { width: span, height: 0.25, depth: span }, scene);
+    slab.position.y = -TILE_H - 0.125;
+    slab.material = mats.plastic('#1b1f2a', { gloss: 0.45 });
+    slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
+    const winners = ULTIMATE.winners(state.owners ?? []);
+    const colour = w => (w === 1 ? state.xColor : state.oColor);
+    for (let b = 0; b < 9; b++) {
+        // A plate under each small board, glowing faintly in its winner's colour.
+        const centre = ULTIMATE.xz((Math.floor(b / 3) * 3 + 1) * 9 + (b % 3) * 3 + 1);
+        const plate = B.MeshBuilder.CreateBox(`uttt-plate-${b}`, { width: 3.1, height: 0.02, depth: 3.1 }, scene);
+        plate.position.set(centre.x, -TILE_H - 0.005, centre.z);
+        plate.material = winners[b] ? mats.plastic(colour(winners[b]), { gloss: 0.3, emissive: 0.35 }) : mats.plastic('#2c3342', { gloss: 0.4 });
+        plate.receiveShadows = true; plate.isPickable = false; plate.parent = root;
+        if (winners[b]) {
+            const mark = B.MeshBuilder.CreateGround(`uttt-won-${b}`, { width: 2.9, height: 2.9 }, scene);
+            mark.position.set(centre.x, 0.004, centre.z);
+            mark.material = mats.canvas(`uttt-won-${winners[b]}-${colour(winners[b])}`, 256, 256, (ctx, w) => {
+                ctx.clearRect(0, 0, w, w);
+                ctx.strokeStyle = colour(winners[b]); ctx.globalAlpha = 0.55; ctx.lineWidth = 26; ctx.lineCap = 'round';
+                ctx.beginPath();
+                if (winners[b] === 1) { ctx.moveTo(40, 40); ctx.lineTo(216, 216); ctx.moveTo(216, 40); ctx.lineTo(40, 216); }
+                else ctx.arc(128, 128, 88, 0, Math.PI * 2);
+                ctx.stroke();
+            }, { alpha: true, emissive: 0.8 });
+            mark.isPickable = false; mark.parent = root;
+        }
+    }
+    for (let i = 0; i < 81; i++) {
+        const { x, z } = ULTIMATE.xz(i);
+        const tile = B.MeshBuilder.CreateBox(`tile-${i}`, { width: 0.9, height: TILE_H, depth: 0.9 }, scene);
+        tile.position.set(x, -TILE_H / 2, z);
+        tile.material = winners[Math.floor(Math.floor(i / 9) / 3) * 3 + Math.floor((i % 9) / 3)] ? mats.plastic('#454d5e', { gloss: 0.5, alpha: 0.55 }) : mats.plastic('#3a4150', { gloss: 0.5 });
+        tile.receiveShadows = true; tile.metadata = { cell: i }; tile.parent = root;
+        cells.set(i, { pos: new B.Vector3(x, 0, z), pick: tile });
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.55 }, markerLift: 0.012 };
 }

@@ -79,7 +79,8 @@ export class PieceFactory {
             case 'Outbreak': return this.outbreakColony(owner);
             case 'LAttaque': return this.lattaqueCard(owner, variant, piece);
             case 'Overboard': return this.overboardMarble(owner);
-            case 'TicTacToe': return piece === 'Mark' ? this.tttMark(owner) : null;
+            case 'TicTacToe':
+            case 'UltimateTicTacToe': return piece === 'Mark' ? this.tttMark(owner) : null;
             case 'Othello': return this.othelloDisc(owner);
             case 'Gomoku': case 'Go': case 'Y': return this.traditionalStones ? this.goStone(owner) : this.stone(owner);
             case 'Hex': return this.stone(owner);

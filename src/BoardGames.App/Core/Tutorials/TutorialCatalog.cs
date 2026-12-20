@@ -26,6 +26,14 @@ public static class TutorialCatalog
             Play("Your turn: place an X on any free square."),
             Say("Keep going until someone makes a line, or the grid fills up for a draw. " + Finish),
         ]),
+        new(GameType.UltimateTicTacToe,
+        [
+            Say("Nine small noughts-and-crosses boards make one big one. Win a small board with three in a row and it's yours; three small boards in a row wins the game."),
+            Play("You are X and can start anywhere. Place an X on any square."),
+            Say("The square you chose sent the computer to the matching board: a top-right square sends it to the top-right board. Its move sends you somewhere too, shown lit up."),
+            Play("Play in the board you were sent to."),
+            Say("If you're sent to a board that is already won or full, you may play in any open board, so try not to give that away. " + Finish),
+        ]),
         new(GameType.Draughts,
         [
             Say("You play from the bottom of the board. Pieces move one square diagonally forward, on the dark squares only."),

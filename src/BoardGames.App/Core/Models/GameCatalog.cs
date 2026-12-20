@@ -72,6 +72,9 @@ public static class GameCatalog
     [
         new(GameType.TicTacToe, "Tic-Tac-Toe", typeof(TicTacToeRules), 3, Adjustable: true,
             Icon: "⭕", Tagline: "Three in a row, on flat or stacked 3D boards"),
+        new(GameType.UltimateTicTacToe, "Ultimate Tic-Tac-Toe", typeof(UltimateTicTacToeRules), UltimateTicTacToeRules.Size,
+            FirstSide: "X (plays first)", SecondSide: "O",
+            Icon: "#️⃣", Tagline: "Nine games of noughts and crosses in one: where you play sends your opponent to that board"),
         new(GameType.Draughts, "Draughts / Checkers", typeof(DraughtsRules), 8,
             Icon: "⛀", Tagline: "Jump and crown your way across the board: English, International, Brazilian, Russian or Pool rules", ShowsCaptures: true,
             Variants: DraughtsVariant.All.Select(v => new GameVariant(v.Name, v.Size)).ToList()),
@@ -364,7 +367,7 @@ public static class GameCatalog
         bool first = side != Player.O;
         return game switch
         {
-            GameType.TicTacToe => (first ? "✖️" : "⭕", false),
+            GameType.TicTacToe or GameType.UltimateTicTacToe => (first ? "✖️" : "⭕", false),
             GameType.Chess => (first ? "♔" : "♚", false),
             GameType.Breakthrough => (first ? "♙" : "♟", false),
             GameType.Draughts or GameType.Backgammon or GameType.Lasca => (first ? "⛀" : "⛂", true),

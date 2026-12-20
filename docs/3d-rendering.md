@@ -244,6 +244,10 @@ An 8×8 board with three squares cut from each corner (`buildFocus`, geometry in
 
 A sheet of squared paper on a desk (`buildSprouts`, geometry in `SPROUTS`, 0.36 a cell), with a pencil beside it, in a book-lined den. Spots are ink dots, grey once they have three lines (`sproutSpot`); each line cell draws strokes from its middle toward the neighbours it joins, all the way into a spot (`sproutLine`, variant `bits|spotBits|pending`), blue ink for the first player, red for the second, pencil grey while the line is still being drawn.
 
+## Ultimate Tic-Tac-Toe
+
+Nine dark plates on a neon slab with channels between them (`buildUltimate`, geometry in `ULTIMATE`), Tic-Tac-Toe's marks on top and its synthwave backdrop. A won board's plate glows in the winner's colour under a big translucent X or O; the layout key carries the won boards (`ULTIMATE.winners`), so the board is rebuilt only when a small board is taken. The last move gets a ring, so you can see which board it sends you to.
+
 ## Nim
 
 Matches lie in rows on green baize in a card-table frame (`buildNim`, geometry in `NIM`), each a pale stick with a red head (`match`), turned a hair differently by its place in the heap. A Regency club backdrop with lounge music.

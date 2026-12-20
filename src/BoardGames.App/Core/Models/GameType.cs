@@ -82,5 +82,6 @@ public enum GameType
     Fourfold,
     Morabaraba,
     Chamgonu,
-    Sprouts
+    Sprouts,
+    UltimateTicTacToe
 }

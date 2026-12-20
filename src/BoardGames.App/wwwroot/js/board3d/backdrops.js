@@ -2623,6 +2623,7 @@ const ENVIRONMENTS = {
     Othello: { pano: paintLounge, floor: 'felt', nearTiles: 2, horizon: 0.42, panoX: 0, fog: '#0b1a12', sun: '#ffe6c2', hemi: '#e6f2e9', ground: '#0c1a12' },
     Gomoku: { pano: paintTeaRoom, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 0, fog: '#b9ad87', sun: '#fff6e6', hemi: '#fff7ea', ground: '#6b5d3a', extras: 'petals' },
     ConnectFour: { pano: paintPlayroom, floor: 'planks', nearTiles: 1.3, horizon: 0.46, panoX: 300, fog: '#c9a77e', sun: '#ffffff', hemi: '#eaf4ff', ground: '#a07a50' },
+    UltimateTicTacToe: { pano: paintSynthwave, floor: 'neonGrid', nearTiles: 3.5, horizon: 0.42, panoX: 420, fog: '#3b0a5c', sun: '#ffd1f2', hemi: '#c9b6ff', ground: '#1a0533' },
     TicTacToe: { pano: paintSynthwave, floor: 'neonGrid', nearTiles: 3.5, horizon: 0.42, panoX: 180, fog: '#3b0a5c', sun: '#ffd1f2', hemi: '#c9b6ff', ground: '#1a0533' },
     NineMensMorris: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 120, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },

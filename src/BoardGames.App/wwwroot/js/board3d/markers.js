@@ -420,8 +420,8 @@ export const markerMethods = {
             }
         }
 
-        // Othello: show every legal move as a subtle dot.
-        if (game === 'Othello') {
+        // Othello and Ultimate Tic-Tac-Toe: show every legal move as a subtle dot (in Ultimate, the board you were sent to).
+        if (game === 'Othello' || game === 'UltimateTicTacToe') {
             for (const i of state.clickable) if (has(i) && !this.pieces.has(i)) this.dot(i, COLOURS.valid, 0.16, 0.55);
         }
 
