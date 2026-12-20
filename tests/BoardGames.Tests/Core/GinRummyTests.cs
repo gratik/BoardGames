@@ -9,7 +9,11 @@ public class GinRummyTests
 {
     private readonly GinRummyRules _rules = new(new Random(1));
 
-    private static Board NewBoard() => new(new BoardConfiguration(Size, Size));
+    /// <summary>One hand (variant 1); most tests look at a single hand.</summary>
+    private static Board NewBoard() => new(new BoardConfiguration(Size, Size) { Variant = 1 });
+
+    /// <summary>A game to 100 (variant 0, the default).</summary>
+    private static Board NewMatch() => new(new BoardConfiguration(Size, Size));
 
     private static int C(string name)
     {
@@ -20,9 +24,9 @@ public class GinRummyTests
 
     private static int[] Cs(string names) => names.Split(' ').Select(C).ToArray();
 
-    private static Board Arranged(string x, string o, string top, string stock, int turn = 0, Phase phase = Phase.Draw)
+    private static Board Arranged(string x, string o, string top, string stock, int turn = 0, Phase phase = Phase.Draw, bool match = false)
     {
-        var board = NewBoard();
+        var board = match ? NewMatch() : NewBoard();
         new GinRummyRules().InitializeBoard(board);
         Arrange(board, Cs(x), Cs(o), C(top), stock.Length == 0 ? [] : Cs(stock), turn, phase);
         return board;
@@ -167,5 +171,78 @@ public class GinRummyTests
         _rules.ExecuteMove(board, DealFrom + 54321, StockCell, Player.X);
         for (int i = 0; i < Size * Size; i++)
             if (!IsSecret(i)) Assert.NotEqual(54321, board.GetCount(i));
+    }
+
+    // ── The game to 100 ─────────────────────────────────────────────
+
+    [Fact]
+    public void InAGameTo100_AWonHandScores_ShowsBothHands_AndItsWinnerDealsNext()
+    {
+        // The undercut from above: O wins the hand, so O deals the next.
+        var board = Arranged("7♠ 7♥ 7♣ 4♦ 5♦ 6♦ 2♣ A♥ 3♥ 4♠ K♠", "2♠ 2♥ 2♦ 8♥ 9♥ 10♥ J♣ Q♣ K♣ A♣", "K♥", "3♣ 4♣ 5♣ 6♣ 10♠", phase: Phase.Discard, match: true);
+        _rules.ExecuteMove(board, CellOf(board, 0, "K♠"), KnockCell, Player.X);
+
+        Assert.Equal(GameResult.InProgress, _rules.CheckResult(board));
+        Assert.Equal(10 - 1 + UndercutBonus, Score(board, 1));
+        Assert.Equal(0, Score(board, 0));
+        Assert.Equal(1, HandsWon(board, 1));
+        Assert.Equal(1, Dealer(board));
+        Assert.False(Dealt(board));
+        Assert.Equal(Player.O, ToMove(board));
+        Assert.Equal(Player.None, board[HandCell(1, 0)]); // the show: nobody's, so everyone sees it
+        Assert.Equal([DealFrom], _rules.GetAvailableMoves(board, Player.O));
+        Assert.Empty(_rules.GetAvailableMoves(board, Player.X));
+        Assert.StartsWith("🃏 Deal the next hand", _rules.GetActions(board, Player.O)[0].Label);
+        Assert.Contains("Score: Ann 0 · Bob 34", _rules.DescribePhase(board, Player.O, p => p == Player.X ? "Ann" : "Bob"));
+
+        // O deals: X, now the non-dealer, has the upcard first; the old table is cleared.
+        _rules.ExecuteMove(board, DealFrom + 5, StockCell, Player.O);
+        Assert.Equal(Player.X, ToMove(board));
+        Assert.Equal(Phase.Upcard, PhaseOf(board));
+        Assert.Equal(Outcome.None, OutcomeOf(board));
+        Assert.Equal(10, Hand(board, 0).Count);
+        Assert.Equal(10, Hand(board, 1).Count);
+        Assert.Equal(31, StockLeft(board));
+        Assert.Equal(Player.O, board[HandCell(1, 0)]);
+        Assert.Equal(34, Score(board, 1)); // the score carries on
+    }
+
+    [Fact]
+    public void InAGameTo100_AVoidHand_ScoresNothing_AndTheSameDealerDealsAgain()
+    {
+        var board = Arranged("7♠ 7♥ 2♣ 4♦ 5♦ 9♦ J♠ Q♠ K♣ A♥", "2♠ 3♠ 4♠ 5♠ 6♠ 8♥ 9♥ 10♥ J♥ Q♥", "7♣", "3♣ 4♣ 5♣", match: true);
+        _rules.ExecuteMove(board, StockCell, HandCell(0, 10), Player.X);
+        _rules.ExecuteMove(board, CellOf(board, 0, "K♣"), DiscardCell, Player.X);
+        Assert.Equal(GameResult.InProgress, _rules.CheckResult(board));
+        Assert.Equal(0, Score(board, 0) + Score(board, 1));
+        Assert.Equal(1, HandsPlayed(board));
+        Assert.Equal(0, Dealer(board));
+        Assert.Equal(Player.X, ToMove(board));
+    }
+
+    [Fact]
+    public void TheGame_EndsAt100_WithTheBonuses()
+    {
+        var rules = new GinRummyRules(new Random(4));
+        var board = NewMatch();
+        rules.InitializeBoard(board);
+        int moves = 0;
+        while (rules.CheckResult(board) == GameResult.InProgress)
+        {
+            Assert.True(++moves < 5000, "the game should end");
+            var p = ToMove(board);
+            var m = rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value;
+            rules.ExecuteMove(board, m / 10000 - 1, m % 10000, p);
+        }
+        int winner = rules.CheckResult(board) == GameResult.XWins ? 0 : 1;
+        Assert.True(Score(board, winner) >= Target);
+        Assert.True(Score(board, 1 - winner) < Target);
+        Assert.True(HandsPlayed(board) > 1);
+        var (x, o) = FinalScores(board);
+        int[] totals = [x, o];
+        int bonus = Score(board, 1 - winner) == 0 ? 2 * GameBonus : GameBonus;
+        Assert.Equal(Score(board, winner) + bonus + LineBonus * HandsWon(board, winner), totals[winner]);
+        Assert.Equal(Score(board, 1 - winner) + LineBonus * HandsWon(board, 1 - winner), totals[1 - winner]);
+        Assert.Contains("wins the game", rules.DescribeResult(board, p => p == Player.X ? "X" : "O"));
     }
 }

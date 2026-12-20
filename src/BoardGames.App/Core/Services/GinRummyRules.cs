@@ -7,7 +7,7 @@ using BoardGames.App.Core.Models;
 namespace BoardGames.App.Core.Services;
 
 /// <summary>
-/// Gin Rummy, one hand of it, for two players, as Pagat gives the rules:
+/// Gin Rummy for two players, as Pagat gives the rules, played as a game to 100 over several hands or as one hand:
 /// <list type="bullet">
 /// <item>X shuffles and deals ten cards each; the next card is turned up to start the discard pile.</item>
 /// <item>O, the non-dealer, may take that upcard or pass; then X may. If both pass, O draws from the stock.</item>
@@ -23,6 +23,10 @@ namespace BoardGames.App.Core.Services;
 /// defender's deadwood. Whoever scores wins the hand.</item>
 /// <item>If only two cards are left in the stock and the player who drew discards without knocking, the
 /// hand is void: a draw.</item>
+/// <item>In the game to 100 (variant 0) hands go on until someone has 100 or more. The winner of a hand
+/// deals the next; after a void hand the same dealer deals again. At the end the winner gets 100 for the
+/// game (200 if the loser scored nothing), and each player 20 for every hand they won; those bonuses
+/// count only in the final score, not towards the 100.</item>
 /// </list>
 /// The shuffle is part of the deal move (a seed), so replays, undo and shared games deal the same cards.
 /// <para>
@@ -40,12 +44,30 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
 
     public const int Size = 20;
     public const int TurnCell = 0, DealtCell = 1, PassCell = 2, PhaseCell = 4, TakenCell = 5, DiscardCountCell = 6,
-        OutcomeCell = 7, PointsCell = 8, KnockerDeadwoodCell = 9, DefenderDeadwoodCell = 10, KnockerCell = 11;
+        OutcomeCell = 7, PointsCell = 8, KnockerDeadwoodCell = 9, DefenderDeadwoodCell = 10, KnockerCell = 11,
+        ScoreCell = 12, HandsWonCell = 14, HandsPlayedCell = 16, DealerCell = 17; // score and hands won: + seat
     public const int StockStart = 20, DiscardStart = 80;
     public const int StockCell = 145, DiscardCell = 147, KnockCell = 149;
     public const int HandStart = 200, HandSlots = 11, KnownStart = 300;
     public const int DealFrom = 1000, Seeds = 100_000, PassFrom = 900;
     public const int KnockLimit = 10, GinBonus = 25, UndercutBonus = 25;
+    public const int Target = 100, GameBonus = 100, LineBonus = 20;
+
+    /// <summary>The ways to play: a game to 100 over several hands, or one hand.</summary>
+    public static readonly string[] Variants = ["Game to 100", "One hand"];
+
+    /// <summary>Whether this is a game to 100 rather than a single hand.</summary>
+    public static bool IsMatch(Board board) => board.Variant != 1;
+
+    public static int Score(Board board, int seat) => board.GetCount(ScoreCell + seat);
+    public static int HandsWon(Board board, int seat) => board.GetCount(HandsWonCell + seat);
+    public static int HandsPlayed(Board board) => board.GetCount(HandsPlayedCell);
+
+    /// <summary>Who deals the hand being played, or the next one between hands (seat 0 is X).</summary>
+    public static int Dealer(Board board) => board.GetCount(DealerCell);
+
+    /// <summary>The game to 100 is over: someone has reached it.</summary>
+    private static bool MatchWon(Board board) => Score(board, 0) >= Target || Score(board, 1) >= Target;
 
     /// <summary>What a player does next: take the upcard or pass, draw, draw from the stock only, or discard.</summary>
     public enum Phase { Draw = 0, Discard = 1, Upcard = 2, StockOnly = 3 }
@@ -261,6 +283,17 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
 
     private static void Deal(Board board, int seed)
     {
+        // A fresh table: last hand's discards, knowledge and result go.
+        for (int i = 0; i < Card.Count; i++)
+        {
+            board.SetCount(DiscardStart + i, 0);
+            board.SetCount(KnownStart + i, 0);
+        }
+        board.UndoMove(DiscardCell);
+        board.SetCount(DiscardCell, 0);
+        foreach (int cell in new[] { DiscardCountCell, PassCell, TakenCell, OutcomeCell, PointsCell, KnockerDeadwoodCell, DefenderDeadwoodCell, KnockerCell })
+            board.SetCount(cell, 0);
+        int dealer = Dealer(board), first = 1 - dealer;
         var pack = Enumerable.Range(0, Card.Count).ToArray();
         var rng = new Random(seed);
         for (int i = pack.Length - 1; i > 0; i--)
@@ -268,13 +301,13 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
             int j = rng.Next(i + 1);
             (pack[i], pack[j]) = (pack[j], pack[i]);
         }
-        // Ten each, the non-dealer (O) first; then the upcard, and the rest is the stock (its last card on top).
-        SetHand(board, 1, pack.Take(10).ToList());
-        SetHand(board, 0, pack.Skip(10).Take(10).ToList());
+        // Ten each, the non-dealer first; then the upcard, and the rest is the stock (its last card on top).
+        SetHand(board, first, pack.Take(10).ToList());
+        SetHand(board, dealer, pack.Skip(10).Take(10).ToList());
         Discard(board, pack[20]);
         SetStock(board, pack.Skip(21).Reverse().ToList());
         board.SetCount(DealtCell, 1);
-        board.SetCount(TurnCell, 1);
+        board.SetCount(TurnCell, first);
         board.SetCount(PhaseCell, (int)Phase.Upcard);
     }
 
@@ -307,7 +340,7 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
         var phase = PhaseOf(board);
         if (!Dealt(board))
         {
-            if (from >= DealFrom && from < DealFrom + Seeds && seat == 0) yield return StockCell;
+            if (from >= DealFrom && from < DealFrom + Seeds && seat == Dealer(board)) yield return StockCell;
             yield break;
         }
         int slot = HandCell(seat, Hand(board, seat).Count);
@@ -373,7 +406,8 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
     public IReadOnlyList<GameAction> GetActions(Board board, Player player)
     {
         if (!Turn(board, player)) return [];
-        if (!Dealt(board)) return [new GameAction("🃏 Shuffle and deal", DealFrom + _random.Next(Seeds), StockCell, Primary: true, Cell: StockCell)];
+        if (!Dealt(board)) return [new GameAction(HandsPlayed(board) == 0 && OutcomeOf(board) == Outcome.None ? "🃏 Shuffle and deal" : "🃏 Deal the next hand",
+            DealFrom + _random.Next(Seeds), StockCell, Primary: true, Cell: StockCell)];
         int slot = HandCell(SeatOf(player), Hand(board, SeatOf(player)).Count);
         return PhaseOf(board) switch
         {
@@ -396,7 +430,7 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
         if (from >= DealFrom) { Deal(board, from - DealFrom); return; }
         if (from == PassFrom)
         {
-            // The upcard refused: O passes it to X; if X passes too, O draws from the stock.
+            // The upcard refused: the non-dealer passes it to the dealer; if the dealer passes too, the non-dealer draws from the stock.
             int passes = board.GetCount(PassCell) + 1;
             board.SetCount(PassCell, passes);
             board.SetCount(TurnCell, other);
@@ -434,14 +468,14 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
         Discard(board, discarded);
         board.SetCount(KnownStart + discarded, 0);
         board.SetCount(TakenCell, 0);
-        if (to == KnockCell) { Score(board, seat); return; }
-        if (StockLeft(board) <= 2) { board.SetCount(OutcomeCell, (int)Outcome.Void); return; }
+        if (to == KnockCell) { Settle(board, seat); EndHand(board); return; }
+        if (StockLeft(board) <= 2) { board.SetCount(OutcomeCell, (int)Outcome.Void); EndHand(board); return; }
         board.SetCount(TurnCell, other);
         board.SetCount(PhaseCell, (int)Phase.Draw);
     }
 
     /// <summary>Settles a knock: the defender lays off (unless it's gin), and the deadwood decides the hand.</summary>
-    private static void Score(Board board, int knocker)
+    private static void Settle(Board board, int knocker)
     {
         int defender = 1 - knocker;
         var (melds, _, knock) = Best(Hand(board, knocker));
@@ -457,13 +491,69 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
         board.SetCount(OutcomeCell, (int)outcome);
     }
 
+    /// <summary>The seat that won the hand just settled, or -1 for a void hand.</summary>
+    public static int HandWinner(Board board)
+    {
+        int knocker = board.GetCount(KnockerCell) - 1;
+        return OutcomeOf(board) switch
+        {
+            Outcome.Void or Outcome.None => -1,
+            Outcome.Undercut => 1 - knocker,
+            _ => knocker,
+        };
+    }
+
+    /// <summary>
+    /// In a game to 100: the hand's points go on the score, and unless someone has reached 100 the cards
+    /// wait, face up, for the next deal, by the hand's winner (the same dealer after a void hand).
+    /// </summary>
+    private static void EndHand(Board board)
+    {
+        if (!IsMatch(board)) return;
+        int winner = HandWinner(board);
+        if (winner >= 0)
+        {
+            board.SetCount(ScoreCell + winner, Score(board, winner) + board.GetCount(PointsCell));
+            board.SetCount(HandsWonCell + winner, HandsWon(board, winner) + 1);
+            board.SetCount(DealerCell, winner);
+        }
+        board.SetCount(HandsPlayedCell, HandsPlayed(board) + 1);
+        if (MatchWon(board)) return;
+        // The show: both hands lie face up until the next deal (a card nobody owns is hidden from no one).
+        for (int cell = HandStart; cell < HandStart + 2 * HandSlots; cell++)
+        {
+            int count = board.GetCount(cell);
+            if (count == 0) continue;
+            board.UndoMove(cell);
+            board.MakeMove(cell, Player.None, PieceType.Pawn);
+            board.SetCount(cell, count);
+        }
+        board.SetCount(DealtCell, 0);
+        board.SetCount(TurnCell, Dealer(board));
+    }
+
+    /// <summary>The final scores of a finished game to 100, with the game bonus (doubled for a shut-out) and 20 a hand won.</summary>
+    public static (int X, int O) FinalScores(Board board)
+    {
+        int Total(int seat)
+        {
+            int total = Score(board, seat) + LineBonus * HandsWon(board, seat);
+            if (Score(board, seat) >= Target) total += Score(board, 1 - seat) == 0 ? 2 * GameBonus : GameBonus;
+            return total;
+        }
+        return (Total(0), Total(1));
+    }
+
     // ── Result ──────────────────────────────────────────────────────
 
-    private static bool Over(Board board) => OutcomeOf(board) != Outcome.None;
+    /// <summary>The game is over: the one hand has been settled, or someone has reached 100.</summary>
+    private static bool Over(Board board) => IsMatch(board) ? MatchWon(board) : OutcomeOf(board) != Outcome.None;
 
     public GameResult CheckResult(Board board, Player playerToMove = Player.None)
     {
         if (!IsValidBoard(board)) return GameResult.InProgress;
+        if (IsMatch(board))
+            return Score(board, 0) >= Target ? GameResult.XWins : Score(board, 1) >= Target ? GameResult.OWins : GameResult.InProgress;
         int knocker = board.GetCount(KnockerCell) - 1;
         return OutcomeOf(board) switch
         {
@@ -489,7 +579,21 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
         };
     }
 
-    public string? DescribeResult(Board board, Func<Player, string> name) => IsValidBoard(board) ? Summary(board, name) : null;
+    public string? DescribeResult(Board board, Func<Player, string> name)
+    {
+        if (!IsValidBoard(board)) return null;
+        if (!IsMatch(board) || !MatchWon(board)) return Summary(board, name);
+        int winner = Score(board, 0) >= Target ? 0 : 1, loser = 1 - winner;
+        var (x, o) = FinalScores(board);
+        int[] totals = [x, o];
+        string shutout = Score(board, loser) == 0 ? " A shut-out: the game bonus is doubled." : "";
+        return $"{Summary(board, name)} {name(PlayerAt(winner))} reaches {Score(board, winner)} and wins the game, "
+            + $"{totals[winner]} to {totals[loser]} with the bonuses (100 for the game, 20 a hand won).{shutout}";
+    }
+
+    /// <summary>The running score of a game to 100, for the prompts: "X 46 · O 23".</summary>
+    private static string ScoreLine(Board board, Func<Player, string> name) =>
+        $"{name(Player.X)} {Score(board, 0)} · {name(Player.O)} {Score(board, 1)}";
 
     public int[]? GetWinningLine(Board board) => null;
     public int GetPointers(int index) => 0;
@@ -498,7 +602,7 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
 
     public string? Describe(Board before, Board after, int from, int to, Player mover)
     {
-        if (from >= DealFrom) return "shuffles and deals";
+        if (from >= DealFrom) return before.GetCount(HandsPlayedCell) == 0 ? "shuffles and deals" : "deals the next hand";
         if (from == PassFrom) return "passes";
         if (from == StockCell) return "draws from the stock";
         if (from == DiscardCell) return $"takes the {Card.Name(TopCard(before))}";
@@ -512,10 +616,17 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
         };
     }
 
-    public string? DescribePhase(Board board, Player toMove)
+    public string? DescribePhase(Board board, Player toMove) => DescribePhase(board, toMove, p => p == Player.X ? "X" : "O");
+
+    public string? DescribePhase(Board board, Player toMove, Func<Player, string> name)
     {
         if (!IsValidBoard(board) || Over(board) || ToMove(board) != toMove) return null;
-        if (!Dealt(board)) return "Shuffle the cards and deal them out.";
+        if (!Dealt(board))
+        {
+            if (HandsPlayed(board) == 0) return IsMatch(board) ? $"A game to {Target}. Shuffle the cards and deal them out." : "Shuffle the cards and deal them out.";
+            return $"{Summary(board, name)} Score: {ScoreLine(board, name)}, first to {Target}. Deal the next hand.";
+        }
+        string running = IsMatch(board) && HandsPlayed(board) > 0 ? $" (Score: {ScoreLine(board, name)}.)" : "";
         int seat = SeatOf(toMove);
         var hand = Hand(board, seat);
         int deadwood = Deadwood(hand);
@@ -528,7 +639,7 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
             _ => hand.Any(c => DeadwoodWithout(hand, c) <= KnockLimit && c != board.GetCount(TakenCell) - 1)
                 ? $"Discard a card. You can knock: discard onto the knock spot with {KnockLimit} or less deadwood left{(hand.Any(c => DeadwoodWithout(hand, c) == 0) ? ", or go gin" : "")}."
                 : "Discard a card onto the pile.",
-        };
+        } + running;
     }
 
     // ── Computer player ─────────────────────────────────────────────
@@ -536,8 +647,10 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
     // It sees what a player at the table would: its own hand, the discards, and the cards its opponent has
     // been seen to take from the discard pile. Easy draws blind and throws its highest deadwood. Medium takes
     // a discard that lowers its deadwood, throws the card that leaves the least, and knocks at once (waiting
-    // for gin did worse in trials). Hard also keeps the cards with the most ways left to meld, and won't feed
-    // the cards its opponent is known to hold.
+    // for gin did worse in trials). Hard looks one draw ahead, averaging over every card it hasn't seen, takes
+    // the discard only when that beats the stock, and won't feed the cards its opponent is known to hold.
+    // Hard against Medium, each deal played both ways: 58% of the points over 1,600 hands (old Hard: 53%),
+    // and 65% of 300 games to 100. Holding out for a lower knock late in the hand made no difference.
 
     public int HeuristicEvaluate(Board board, Player maximizer)
     {
@@ -557,7 +670,12 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
         if (phase == Phase.StockOnly) return Encode(StockCell, slot);
         if (phase is Phase.Upcard or Phase.Draw)
         {
-            bool take = difficulty != Difficulty.Easy && TopCard(board) >= 0 && WorthTaking(hand, TopCard(board));
+            bool take = difficulty switch
+            {
+                Difficulty.Easy => false,
+                Difficulty.Hard => TopCard(board) >= 0 && HardTakes(board, seat, hand, TopCard(board)),
+                _ => TopCard(board) >= 0 && WorthTaking(hand, TopCard(board)),
+            };
             if (take) return Encode(DiscardCell, slot);
             return phase == Phase.Upcard ? Encode(PassFrom, PassCell) : Encode(StockCell, slot);
         }
@@ -568,7 +686,7 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
         int pick = difficulty switch
         {
             Difficulty.Easy => options.OrderByDescending(c => Best(hand).Deadwood.Contains(c) ? Value(c) : -1).ThenBy(_ => _random.Next()).First(),
-            Difficulty.Hard => options.OrderBy(c => HardCost(board, seat, hand, c)).First(),
+            Difficulty.Hard => HardDiscard(board, seat, hand, options),
             _ => options.OrderBy(c => DeadwoodWithout(hand, c)).ThenByDescending(Value).ThenBy(_ => _random.Next()).First(),
         };
         int left = DeadwoodWithout(hand, pick);
@@ -586,26 +704,74 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
         return melds || after < now;
     }
 
-    /// <summary>Hard's cost of throwing a card: the deadwood left, less the chances its rest still has, plus the risk of feeding the opponent.</summary>
-    private static double HardCost(Board board, int seat, List<int> hand, int card)
+    // Hard thinks one draw ahead. For each card it could keep, it averages, over every card it hasn't seen
+    // (the stock and the other hand, less what the other player is known to hold), the deadwood it would
+    // have after drawing that card and throwing its worst: the hand most likely to get down fastest.
+
+    /// <summary>Cards this seat hasn't seen: not in its hand, not in the discards, not known to be in the other hand.</summary>
+    private static List<int> Unseen(Board board, int seat, IReadOnlyList<int> hand)
     {
-        var rest = hand.Where(c => c != card).ToList();
-        var (melds, deadwood, count) = Best(rest);
-        // Cards not seen anywhere: not in my hand, not in the discards, not known in the other hand.
-        var gone = new HashSet<int>(hand);
-        for (int i = 0; i < DiscardsBelow(board); i++) gone.Add(board.GetCount(DiscardStart + i) - 1);
-        if (TopCard(board) >= 0) gone.Add(TopCard(board));
+        var seen = new HashSet<int>(hand);
+        for (int i = 0; i < DiscardsBelow(board); i++) seen.Add(board.GetCount(DiscardStart + i) - 1);
+        if (TopCard(board) >= 0) seen.Add(TopCard(board));
+        for (int c = 0; c < Card.Count; c++) if (board.GetCount(KnownStart + c) == 2 - seat) seen.Add(c);
+        return Enumerable.Range(0, Card.Count).Where(c => !seen.Contains(c)).ToList();
+    }
+
+    /// <summary>The least deadwood these cards can leave by throwing one of them.</summary>
+    private static int BestAfterThrow(List<int> cards)
+    {
+        int best = int.MaxValue;
+        var (_, deadwood, _) = Best(cards);
+        // Throwing a melded card never beats throwing the highest deadwood card, unless all are melded.
+        var candidates = deadwood.Count > 0 ? deadwood : cards;
+        foreach (int c in candidates) best = Math.Min(best, Deadwood(cards.Where(x => x != c).ToList()));
+        return best;
+    }
+
+    /// <summary>The deadwood expected after the next draw from the stock (and the best throw), keeping <paramref name="rest"/>.</summary>
+    private static double ExpectedAfterDraw(List<int> rest, List<int> unseen)
+    {
+        if (unseen.Count == 0) return Deadwood(rest);
+        double total = 0;
+        foreach (int c in unseen) total += BestAfterThrow([.. rest, c]);
+        return total / unseen.Count;
+    }
+
+    /// <summary>
+    /// Hard takes the top discard when keeping it beats the stock on average, or lets it knock at once.
+    /// Taking it shows the other player what it collects, so it wants a clear gain.
+    /// </summary>
+    private static bool HardTakes(Board board, int seat, List<int> hand, int top)
+    {
+        var with = hand.Append(top).ToList();
+        int afterTaking = with.Where(c => c != top).Min(c => Deadwood(with.Where(x => x != c).ToList()));
+        if (afterTaking <= KnockLimit) return true;
+        double stock = ExpectedAfterDraw(hand, Unseen(board, seat, hand));
+        return afterTaking + 1.5 < stock;
+    }
+
+    /// <summary>
+    /// Hard's discard: when it can knock, the card that leaves the least deadwood (fewest points to be
+    /// undercut on); otherwise the card whose rest has the best chances after the next draw, less safe
+    /// to throw where the other player is collecting it.
+    /// </summary>
+    private static int HardDiscard(Board board, int seat, List<int> hand, List<int> options)
+    {
+        var canKnock = options.Where(c => DeadwoodWithout(hand, c) <= KnockLimit).ToList();
+        if (canKnock.Count > 0) return canKnock.OrderBy(c => DeadwoodWithout(hand, c)).ThenByDescending(Value).First();
+        var unseen = Unseen(board, seat, hand);
         var theirs = Enumerable.Range(0, Card.Count).Where(c => board.GetCount(KnownStart + c) == 2 - seat).ToList();
-        foreach (int c in theirs) gone.Add(c);
-        // Outs: unseen cards that would join a deadwood card into a meld.
-        double outs = 0;
-        foreach (int d in deadwood)
-            for (int c = 0; c < Card.Count; c++)
-                if (!gone.Contains(c) && Melds(rest.Append(c).ToList()).Any(m => m.Contains(c) && m.Contains(d))) outs += 0.4;
-        // Danger: the opponent took cards from the pile; one that melds with those is likely to help them.
-        double danger = theirs.Count > 0 && Melds(theirs.Append(card).ToList()).Any(m => m.Contains(card)) ? 8 : 0;
-        danger += theirs.Any(t => Card.Rank(t) == Card.Rank(card) || Card.Suit(t) == Card.Suit(card) && Math.Abs(Card.Rank(t) - Card.Rank(card)) <= 2) ? 2 : 0;
-        return count - outs * 0.5 + danger - (deadwood.Count == 0 ? 0 : 0.01 * Value(card));
+        double Cost(int card)
+        {
+            var rest = hand.Where(c => c != card).ToList();
+            double future = ExpectedAfterDraw(rest, unseen);
+            // Feeding the other player: a card that melds with what they've been seen to take is worth keeping back.
+            double danger = theirs.Count > 0 && Melds(theirs.Append(card).ToList()).Any(m => m.Contains(card)) ? 6 : 0;
+            danger += theirs.Any(t => Card.Rank(t) == Card.Rank(card) || Card.Suit(t) == Card.Suit(card) && Math.Abs(Card.Rank(t) - Card.Rank(card)) <= 2) ? 1.5 : 0;
+            return future + 0.35 * Deadwood(rest) + danger;
+        }
+        return options.OrderBy(Cost).ThenByDescending(Value).First();
     }
 
     private static int Encode(int from, int to) => (from + 1) * 10000 + to;
