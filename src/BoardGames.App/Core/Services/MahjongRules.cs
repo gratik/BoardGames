@@ -889,6 +889,12 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
     // flush early when its hand leans that way, claims a pung that widens its wait, and when another player
     // looks close to going out, prefers tiles they've already thrown. Four-handed, the luck of the draw
     // counts for a lot: Hard wins a little more than its share against three Mediums, no more.
+    // Tried 2026-12-20, one Hard against three Mediums, each deal played with Hard in every seat (600 games
+    // a try, Hard winning 25% of hands to start with): looking one draw further at the waits, folding to
+    // safe tiles when another player is close, staying concealed for the faan, and claiming more or less
+    // readily. None beat the noise; staying concealed and claiming everything were clearly worse (14–20%
+    // of hands). Easy won 7%. Medium's rule, throw for speed and claim whatever brings the hand nearer, is
+    // already close to the best a rule of thumb does here; a real step up would need playing hands out.
 
     public int HeuristicEvaluate(Board board, Player maximizer) => IsValidBoard(board) ? Score(board, SeatOf(maximizer)) : 0;
 
