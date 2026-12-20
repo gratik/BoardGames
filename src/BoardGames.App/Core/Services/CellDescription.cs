@@ -568,6 +568,14 @@ public static class CellDescription
                 var where = $"{UltimateTicTacToeRules.NameOfSquare(b)} board, {UltimateTicTacToeRules.NameOfSquare(s)} square";
                 return owner == Player.None ? $"Empty, {where}" : $"{(owner == Player.X ? "X" : "O")}, {where}";
             }
+            case GameType.Timberstack when size == TimberstackRules.Size:
+                if (TimberstackRules.IsTower(index))
+                {
+                    if (piece == PieceType.None) return "";
+                    int known = count / 1000;
+                    return $"Level {TimberstackRules.LevelOf(index) + 1}, {TimberstackRules.PlaceName(index)} block{(known > 0 ? ", " + TimberstackRules.KnownName(known) : "")}";
+                }
+                return index == TimberstackRules.StackCell ? "The table" : "";
             case GameType.Carrom when size == CarromRules.Size:
                 return CarromCell(index, owner, piece, count);
             case GameType.Farkle when size == FarkleRules.Size:

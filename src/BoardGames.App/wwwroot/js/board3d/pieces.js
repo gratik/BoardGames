@@ -2,7 +2,7 @@
 // Templates are built once per (game, piece, owner, variant) and cloned for each board cell.
 
 import { mixHex, drawWoodGrain } from './materials.js';
-import { RAINBOW, PEGBRIDGE, CRIB } from './boards.js';
+import { RAINBOW, PEGBRIDGE, CRIB, TOWER } from './boards.js';
 
 const IVORY = '#efe6d2';
 const EBONY = '#2b2522';
@@ -144,6 +144,7 @@ export class PieceFactory {
             case 'Concentration': return piece === 'King' ? this.pairsPile(owner, variant) : piece === 'Mark' ? null : this.crazyCard(variant);
             case 'LetterMaze': return this.mazePiece(piece, owner, variant);
             case 'Shires': return this.shiresPiece(piece, owner, variant);
+            case 'Timberstack': return piece === 'Pawn' ? this.timberBlock(variant) : null;
             case 'Minesweeper': return this.minePiece(piece, variant);
             case 'Nonogram': return this.nonoPiece(piece, variant);
             case 'Goofspiel': return piece === 'King' ? this.goofScore(owner, variant) : piece === 'Pawn' && owner === 0 ? null : this.crazyCard(variant);
@@ -1495,6 +1496,41 @@ export class PieceFactory {
     // Carrom --------------------------------------------------------------------
 
     /** A carrom coin (owner 1 white, 2 black, 0 the red queen): a flat turned disc with grooves. */
+    /**
+     * Timberstack: one wooden block. Variant: along x (1) or z (0) | what a nudge found (0 none, 1 loose,
+     * 2 snug, 3 tight) | shade 0–5 | 1 when picked, so it pokes out of the tower towards the player.
+     */
+    timberBlock(variant) {
+        const B = this.B;
+        const [alongX, known, shade, picked] = variant.split('|').map(v => parseInt(v, 10) || 0);
+        const root = this.root(`ts-block-${variant}`);
+        const len = TOWER.len, w = TOWER.w * 0.985, h = TOWER.h * 0.97;
+        const tones = [['#e8c99a', '#c9a06a'], ['#e2c08e', '#c39862'], ['#ecd0a4', '#cfa874'], ['#dcb684', '#ba8c58'], ['#e6c494', '#c59c66'], ['#efd5ac', '#d1ad7c']];
+        const [base, grain] = tones[shade % tones.length];
+        const block = B.MeshBuilder.CreateBox('ts-block', { width: alongX ? len : w, height: h, depth: alongX ? w : len }, this.scene);
+        block.position.y = TOWER.h / 2;
+        block.material = this.mats.wood(`ts-block-${shade}`, base, grain, 31 + shade * 17, 0.2);
+        block.parent = root;
+        if (known) {
+            // A chalk dot on each end: green loose, amber snug, red tight.
+            const colour = ['#3a9d4a', '#e0a020', '#c8322b'][known - 1];
+            const mat = this.mats.plastic(colour, { gloss: 0.1 });
+            for (const s of [-1, 1]) {
+                const dot = B.MeshBuilder.CreateCylinder('ts-mark', { diameter: 0.18, height: 0.01, tessellation: 20 }, this.scene);
+                if (alongX) { dot.rotation.z = Math.PI / 2; dot.position.set(s * (len / 2 + 0.004), TOWER.h / 2, 0); }
+                else { dot.rotation.x = Math.PI / 2; dot.position.set(0, TOWER.h / 2, s * (len / 2 + 0.004)); }
+                dot.material = mat; dot.parent = root;
+            }
+        }
+        if (picked) {
+            // Pulled part way out, towards the player.
+            for (const m of root.getChildMeshes()) {
+                if (alongX) m.position.x += 0.45; else m.position.z -= 0.45;
+            }
+        }
+        return root;
+    }
+
     carromCoin(owner) {
         const B = this.B;
         const root = this.root(`carrom-coin-${owner}`);

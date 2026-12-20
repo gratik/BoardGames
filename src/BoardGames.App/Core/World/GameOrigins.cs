@@ -125,6 +125,7 @@ public static class GameOrigins
         O(GameType.Nonogram, "Japan", "1987", 1987, "JP", exact: true),
         O(GameType.LetterMaze, "United States", "1970s", 1972, "US", exact: true, family: true),
         O(GameType.Shires, "Germany", "2000", 2000, "DE", exact: true, family: true),
+        O(GameType.Timberstack, "Britain", "1983", 1983, "GB", exact: true, family: true),
         O(GameType.Goofspiel, "Princeton, New Jersey", "1930s", 1935, "US"),
         O(GameType.Yacht, "United States", "1938", 1938, "US", exact: true),
         O(GameType.MahjongSolitaire, "United States", "1981", 1981, "US", exact: true),

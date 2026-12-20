@@ -93,6 +93,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Concentration': return buildConcentration(B, scene, mats, state);
         case 'LetterMaze': return buildLetterMaze(B, scene, mats, state);
         case 'Shires': return buildShires(B, scene, mats, state);
+        case 'Timberstack': return buildTimberstack(B, scene, mats, state);
         case 'Minesweeper': return buildMinesweeper(B, scene, mats, state);
         case 'Nonogram': return buildNonogram(B, scene, mats, state);
         case 'Carrom': return buildCarrom(B, scene, mats, state);
@@ -5806,4 +5807,55 @@ function buildShires(B, scene, mats, state) {
         place(19 * SHIRES.size + p - 1, half + 3.8, z, 1.5, 0.82);
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.5 }, markerLift: 0.06 };
+}
+
+// ── Timberstack: a tower of wooden blocks on a pub table ─────────────
+
+/** As TimberstackRules: tower cells 3 × level + place (place 1 the middle), the state from cell 144. */
+export const TOWER = {
+    levels: 48, len: 1.5, w: 0.5, h: 0.3,
+    selected: 145, fallen: 147, last: 148, stack: 151,
+    /** Whether a level's blocks run along x (even levels) or along z. */
+    alongX: level => level % 2 === 0,
+    /** The bottom centre of the block in a cell. */
+    pos: cell => {
+        const level = Math.floor(cell / 3), off = (cell % 3 - 1) * TOWER.w;
+        return TOWER.alongX(level) ? { x: 0, y: level * TOWER.h, z: off } : { x: off, y: level * TOWER.h, z: 0 };
+    },
+};
+
+function buildTimberstack(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+
+    // A round pub table top with a beer mat of a base under the tower.
+    const table = B.MeshBuilder.CreateCylinder('ts-table', { diameter: 4.8, height: 0.2, tessellation: 64 }, scene);
+    table.position.y = -0.1;
+    table.material = mats.wood('ts-table', '#6a4426', '#3a2210', 1983, 0.4);
+    table.receiveShadows = true; table.isPickable = false; table.parent = root;
+    const base = B.MeshBuilder.CreateBox('ts-base', { width: 2.1, height: 0.04, depth: 2.1 }, scene);
+    base.position.y = -0.02 + 0.001;
+    base.material = mats.wood('ts-base', '#8a5a34', '#5a3618', 7, 0.3);
+    base.receiveShadows = true; base.isPickable = false; base.parent = root;
+
+    // Each place in the tower: an invisible box the size of a block, to click.
+    for (let level = 0; level < TOWER.levels; level++)
+        for (let place = 0; place < 3; place++) {
+            const cell = level * 3 + place, p = TOWER.pos(cell), along = TOWER.alongX(level);
+            const pick = B.MeshBuilder.CreateBox(`ts-pick-${cell}`, { width: along ? TOWER.len : TOWER.w * 0.98, height: TOWER.h * 0.98, depth: along ? TOWER.w * 0.98 : TOWER.len }, scene);
+            pick.position.set(p.x, p.y + TOWER.h / 2, p.z);
+            pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+            cells.set(cell, { pos: new B.Vector3(p.x, p.y, p.z), pick });
+        }
+    // The table beside the tower: where the "stack the tower" action points.
+    const spot = B.MeshBuilder.CreateBox('ts-pick-stack', { width: 1.2, height: TILE_H, depth: 1.2 }, scene);
+    spot.position.set(1.6, 0.001, 1.0);
+    spot.isVisible = false; spot.metadata = { cell: TOWER.stack }; spot.parent = root;
+    cells.set(TOWER.stack, { pos: new B.Vector3(1.6, 0.001, 1.0), pick: spot });
+
+    // What the camera frames: the table and a tower a little taller than the starting one.
+    const frame = B.MeshBuilder.CreateBox('ts-frame', { width: 3.2, height: 7.4, depth: 3.2 }, scene);
+    frame.position.y = 3.7;
+    frame.isVisible = false; frame.isPickable = false; frame.parent = root;
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2 + 0.55, beta: 1.12 }, markerLift: 0.01, hoverSize: 0.01 };
 }

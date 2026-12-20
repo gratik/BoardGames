@@ -63,6 +63,11 @@ export function variantFor(state, i, piece) {
             const n = state.counts[i] ?? 0;
             return i < state.size - 1 ? `${i + 1}|${n}` : i === state.size + 2 ? `${n}` : `${n}`; // a tile and its state, a die, the turn, or a score
         }
+        case 'Timberstack': {
+            // Along x or z | what a nudge found | a shade from the block's id | whether it's the picked block.
+            const n = state.counts[i] ?? 0, level = Math.floor(i / 3);
+            return `${level % 2 === 0 ? 1 : 0}|${Math.floor(n / 1000)}|${(n % 1000) % 6}|${(state.counts[145] ?? 0) === i + 1 ? 1 : 0}`;
+        }
         case 'Carrom': return ''; // every disc is drawn where its cell has been moved to
         case 'Concentration': {
             const n = state.counts[i] ?? 0;

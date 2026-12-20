@@ -248,6 +248,10 @@ A sheet of squared paper on a desk (`buildSprouts`, geometry in `SPROUTS`, 0.36 
 
 Nine dark plates on a neon slab with channels between them (`buildUltimate`, geometry in `ULTIMATE`), Tic-Tac-Toe's marks on top and its synthwave backdrop. A won board's plate glows in the winner's colour under a big translucent X or O; the layout key carries the won boards (`ULTIMATE.winners`), so the board is rebuilt only when a small board is taken. The last move gets a ring, so you can see which board it sends you to.
 
+## Timberstack
+
+A tower of wooden blocks on a round pub table (`buildTimberstack`, `TOWER`). Every place in the tower has an invisible block-sized box to click; the boxes and the table are left out of the camera's framing, which uses a fixed box a little taller than the starting tower. Each block is drawn along x or z by its level, in one of six wood shades, with a chalk dot on its ends once a nudge has found its grip (green loose, amber snug, red tight); the picked block pokes out towards the player. `syncTimberstack` slides a pulled block out, lifts it over the top, turns it across and sets it down; when the tower falls, `collapseTower` tips every block over and drops it onto the table, top first.
+
 ## Carrom
 
 A plywood board with four baselines, the centre ornament and corner pockets painted on, in a wide dark frame on a table in the palace courtyard (`buildCarrom`, `CARROM_BOARD`). Coins and the striker have no fixed cell: `placeCarromCells` moves their cells to where the counts say (the board, or the trays beside it) before the pieces sync. After a shot, `syncCarrom` replays it with `carromPhysics.js`, a line-for-line copy of `CarromPhysics.cs` (only + − × ÷ and square roots, in the same order), so every disc slides, bounces and drops exactly as the server worked it out; the replay has its own tween owner so the next placing and aiming moves don't cut it short. The aim marker runs from the striker to its first contact (`firstContact`), with a ghost striker there and the line the coin will take.

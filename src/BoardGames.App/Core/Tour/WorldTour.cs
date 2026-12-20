@@ -179,6 +179,8 @@ public static class WorldTour
                 "Letter dice shaken into a grid, words traced through touching letters: the idea behind Boggle, a 1972 game by Allan Turoff. Here players take turns and each word can be claimed once."),
             new(GameType.Shires, "Germany", "2000",
                 "Tile-laying map games took off with Carcassonne, Klaus-Jürgen Wrede's game named after the walled French city, which won Germany's Spiel des Jahres in 2001. Shires is this app's own take."),
+            new(GameType.Timberstack, "Britain", "1983",
+                "Stacking-tower games come from Jenga, which Leslie Scott made up with her family from a child's building blocks and launched in London in 1983; its name is Swahili for 'build!'. Timberstack is this app's own take."),
             new(GameType.Goofspiel, "Princeton, New Jersey", "1930s",
                 "Made up by the student Merrill Flood, who went on to help invent the Prisoner's Dilemma. Game theorists have studied it ever since as the Game of Pure Strategy."),
             new(GameType.Yacht, "United States", "1938",

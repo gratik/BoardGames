@@ -11,7 +11,7 @@ export const cameraMethods = {
         let min = new B.Vector3(Infinity, Infinity, Infinity);
         let max = new B.Vector3(-Infinity, -Infinity, -Infinity);
         for (const m of this.board.root.getChildMeshes()) {
-            if (m.name === 'c4-table') continue;
+            if (m.name === 'c4-table' || m.name.startsWith('ts-pick')) continue;
             m.computeWorldMatrix(true);
             const bb = m.getBoundingInfo().boundingBox;
             min = B.Vector3.Minimize(min, bb.minimumWorld);

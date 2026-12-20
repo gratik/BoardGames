@@ -7,7 +7,7 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, GOOSE, LANDLORD, RAINBOW, KNOCK, SURA, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath, ULTIMATE, carromOffset } from './boards.js';
+import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, GOOSE, LANDLORD, RAINBOW, KNOCK, SURA, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath, ULTIMATE, carromOffset, TOWER } from './boards.js';
 import { CARROM, replay as carromReplay } from './carromPhysics.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
@@ -486,6 +486,11 @@ class BoardRenderer {
         if (state.game === 'Carrom') this.placeCarromCells(state);
         const next = this.desiredPieces(state);
 
+        if (mode !== 'diff' && state.game === 'Timberstack') {
+            this.tweens.cancelOwner('tower', false);
+            this._tsLast = state.counts?.[TOWER.last] ?? 0;
+            this._tsFallen = false;
+        }
         if (mode !== 'diff') {
             this.clearPieces();
             let k = 0;
@@ -493,10 +498,15 @@ class BoardRenderer {
                 const e = this.spawn(i, d);
                 if (e && mode === 'dropAll') this.animateDrop(e, i, Math.min(k++ * 12, 600), true);
             }
+            if (state.game === 'Timberstack' && (state.counts?.[TOWER.fallen] ?? 0) > 0) this.collapseTower(state, false);
             this.refreshEffects(state);
             return;
         }
 
+        if (state.game === 'Timberstack') {
+            this.syncTimberstack(state, next);
+            return;
+        }
         if (state.game === 'Mancala' || state.game === 'ToguzKorgool') {
             this.sowMancala(state, next);
             return;
@@ -780,6 +790,106 @@ class BoardRenderer {
      * Surakarta: a capture flies the piece along its circuit, round the corner loops, onto the piece it
      * takes, which then goes to the tray. Returns false for anything else (steps), left to the usual diff.
      */
+    /**
+     * Timberstack: the pulled block slides out of the tower, rises over the top and is set down there;
+     * when the tower falls, every block tumbles onto the table.
+     */
+    syncTimberstack(state, next) {
+        const prev = this.pieces;
+        const last = state.counts?.[TOWER.last] ?? 0;
+        const fallen = (state.counts?.[TOWER.fallen] ?? 0) > 0;
+        const pulled = last > 0 && last !== this._tsLast;
+        this._tsLast = last;
+        if (this._tsFallen && !fallen) {
+            // A new game after a fall: stand every block back up.
+            this.tweens.cancelOwner('tower', false);
+            this._tsFallen = false;
+            this.clearPieces();
+        }
+        for (const i of new Set([...prev.keys(), ...next.keys()])) {
+            const p = prev.get(i), n = next.get(i);
+            if (p && n && p.key === n.key) { if (!p.animating) p.node.position.copyFrom(this.cellPos(i)); continue; }
+            if (p) { p.node.dispose(false, false); prev.delete(i); }
+            if (n) this.spawn(i, n);
+        }
+        const from = Math.floor(last / 1000) - 1, to = last % 1000 - 1;
+        const e = pulled ? this.pieces.get(to) : null;
+        const B = this.B;
+        if (e && from >= 0 && this.gfx.animations) {
+            const start = this.cellPos(from), end = this.cellPos(to);
+            const fromX = TOWER.alongX(Math.floor(from / 3)), toX = TOWER.alongX(Math.floor(to / 3));
+            const out = start.clone();
+            if (fromX) out.x += TOWER.len + 0.3; else out.z -= TOWER.len + 0.3;
+            const high = Math.max(start.y, end.y) + 0.9;
+            const turn = fromX === toX ? 0 : (toX ? Math.PI / 2 : -Math.PI / 2);
+            e.animating = true;
+            e.node.position.copyFrom(start);
+            e.node.rotation.y = turn;
+            const pace = this.pace ?? 300;
+            this.tweens.add({ owner: 'piece', duration: pace * 0.9, easing: ease.outCubic, update: t => { e.node.position.copyFrom(B.Vector3.Lerp(start, out, t)); } });
+            this.tweens.add({
+                owner: 'piece', delay: pace * 0.9, duration: pace * 1.4, easing: ease.inOutCubic,
+                update: t => {
+                    const p = B.Vector3.Lerp(out, end, t);
+                    p.y = t < 0.5 ? out.y + (high - out.y) * Math.sin(Math.PI * t) : high + (end.y - high) * Math.pow((t - 0.5) * 2, 2);
+                    e.node.position.copyFrom(p);
+                    e.node.rotation.y = turn * (1 - t);
+                },
+                done: () => { e.node.position.copyFrom(end); e.node.rotation.y = 0; e.animating = false; if (!fallen) this.sfx('land'); },
+            });
+            if (fallen) this.collapseTower(state, true, pace * 2.3);
+        } else if (fallen && !this._tsFallen) {
+            this.collapseTower(state, true);
+        }
+        this.refreshEffects(state);
+    }
+
+    /** Timberstack: the tower topples away from the player who pulled, every block tumbling onto the table. */
+    collapseTower(state, animate, delay = 0) {
+        if (this._tsFallen && animate) return;
+        this._tsFallen = true;
+        const B = this.B;
+        const last = state.counts?.[TOWER.last] ?? 0;
+        let seed = last * 7919 + 17;
+        const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+        const dir = rand() * Math.PI * 2;
+        const dx = Math.cos(dir), dz = Math.sin(dir);
+        const entries = [...this.pieces.entries()].filter(([i]) => i < 144);
+        let k = 0;
+        for (const [i, e] of entries) {
+            const start = this.cellPos(i);
+            const level = Math.floor(i / 3);
+            // Blocks from higher up land further out, but all on the table.
+            const reach = Math.min(1.75, start.y * 0.42 + rand() * 0.5);
+            let ex = start.x * 0.5 + dx * reach + (rand() - 0.5) * 0.7, ez = start.z * 0.5 + dz * reach + (rand() - 0.5) * 0.7;
+            const r = Math.hypot(ex, ez);
+            if (r > 1.95) { ex *= 1.95 / r; ez *= 1.95 / r; }
+            const end = new B.Vector3(ex, (k++ % 4) * 0.004, ez);
+            // Lying flat, turned any which way.
+            const spin = (rand() - 0.5) * Math.PI * 1.6, roll = 0;
+            e.animating = true;
+            const tiltAxis = new B.Vector3(-dz, 0, dx);
+            const finish = () => {
+                e.node.position.copyFrom(end);
+                e.node.rotationQuaternion = B.Quaternion.RotationAxis(B.Axis.Y, spin).multiply(B.Quaternion.RotationAxis(tiltAxis, roll));
+            };
+            if (!animate || !this.gfx.animations) { finish(); continue; }
+            const t0 = delay + (TOWER.levels - level) * 6 + rand() * 80;
+            const dur = 520 + Math.sqrt(start.y) * 260;
+            this.tweens.add({
+                owner: 'tower', delay: t0, duration: dur, easing: t => t,
+                update: t => {
+                    // Tip over first, then drop under gravity.
+                    const fall = t * t;
+                    e.node.position.set(start.x + (end.x - start.x) * t, start.y + (end.y - start.y) * fall, start.z + (end.z - start.z) * t);
+                    e.node.rotationQuaternion = B.Quaternion.RotationAxis(B.Axis.Y, spin * t).multiply(B.Quaternion.RotationAxis(tiltAxis, (roll + 1.2) * Math.sin(Math.PI * t * 0.9) * (1 - t) + roll * t));
+                },
+                done: finish,
+            });
+        }
+        if (animate && this.gfx.animations) this.tweens.add({ owner: 'tower', delay: delay + 120, duration: 1, update: () => {}, done: () => this.sfx('capture') });
+    }
+
     /** Carrom: each coin's and the striker's cell sits where its count puts it, on the board or in a tray. */
     placeCarromCells(state) {
         const set = cell => {

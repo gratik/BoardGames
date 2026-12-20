@@ -421,6 +421,12 @@ window.tttSound = (function () {
             land: () => { noise(0.04, { freq: 1500, q: 3, gain: 0.4 }); tone(300, 0.05, { type: 'triangle', gain: 0.08 }); },
             dice: () => { rattle(5, 2200)(); noise(0.05, { freq: 1400, q: 2, gain: 0.3, delay: 0.3 }); },
         },
+        Timberstack: {
+            voice: 'piano', tune: 'major', root: 60, beat: 0.12,
+            // A block sliding out and set down on top; the tower crashing to the table.
+            land: () => { noise(0.04, { freq: 1500, q: 3, gain: 0.35 }); tone(320, 0.05, { type: 'triangle', gain: 0.07 }); },
+            capture: () => { rattle(14, 900)(); noise(0.5, { filter: 'lowpass', freq: 500, gain: 0.5, delay: 0.05 }); },
+        },
         Farkle: { voice: 'piano', tune: 'major', root: 62, beat: 0.12, land: () => { noise(0.03, { freq: 2200, q: 4, gain: 0.3 }); }, dice: () => { rattle(6, 2500)(); noise(0.05, { freq: 1500, q: 2, gain: 0.35, delay: 0.32 }); } },
         LiarsDice: { voice: 'piano', tune: 'major', root: 57, beat: 0.12, land: () => { noise(0.03, { freq: 2200, q: 4, gain: 0.3 }); }, dice: () => { rattle(6, 2500)(); noise(0.05, { freq: 1500, q: 2, gain: 0.35, delay: 0.32 }); } },
         Yacht: {

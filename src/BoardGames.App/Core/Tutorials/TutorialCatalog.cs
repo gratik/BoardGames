@@ -397,6 +397,14 @@ public static class TutorialCatalog
             Play("Line up another shot."),
             Say("Clear all nine of your coins once the queen is covered to win. " + Finish),
         ]),
+        new(GameType.Timberstack,
+        [
+            Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),
+            Play("Stack the tower, then click a block below the top level to pick it."),
+            Say("Every block has its own grip. Nudge a block to feel whether it's loose, snug or tight, but each nudge makes the tower sway a little more this turn. Middle blocks carry less weight than the edges."),
+            Play("Pull out a block you think is loose."),
+            Say("Never take the last block holding up one side of a level: the tower always falls. " + Finish),
+        ]),
         new(GameType.Shires,
         [
             Say("Shires builds a map from square land tiles. Every edge of a new tile must match the tile beside it: field to field, road to road, town to town."),

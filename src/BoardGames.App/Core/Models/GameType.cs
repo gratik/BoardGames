@@ -96,5 +96,6 @@ public enum GameType
     Shires,
     Baloot,
     Omweso,
-    Belot
+    Belot,
+    Timberstack
 }

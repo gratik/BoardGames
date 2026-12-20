@@ -460,6 +460,7 @@ Barry asked that any rule we skip or simplify is noted here so it can be address
 - [ ] **Tsoro and Owela**: their usual board sizes (Tsoro commonly 7 pits a row, Owela often longer); today all rule sets use 8.
 - [ ] **Belot**: doubling and redoubling (contre, recontre); announcing declarations as the first card of each is played, and choosing whether a card counts in a four or a run; "hanging" points carrying over to the next hand; a valat not being able to win the game; play going counter-clockwise as in Bulgaria; the exact rounding for each contract (today a half rounds up and the other side takes the rest); the Croatian and Serbian bela forms.
 - [ ] **Spades**: the common optional extras (blind nil, jokers as top trumps, a 10-for-10 bonus), as options.
+- [ ] **Timberstack**: more than two players; choosing where on top your block goes (today it goes middle first, then the sides); a real physics model of the tower instead of a chance of toppling worked out from the grip, the weight above and the holes below; a steady-hand control when pulling.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -499,4 +500,4 @@ Barry asked for open-source or derived versions of popular games. Game rules can
 - [ ] **Colour and shape tiles** (like Qwirkle): lines that share a colour or a shape.
 - [ ] **Domino kingdoms** (like Kingdomino): pick domino tiles of land and build a 5×5 kingdom.
 - [ ] **Word spies** (like Codenames): give one-word clues to find your team's words. Hard: the computer needs a sense of word meaning.
-- [ ] **Stacking tower** (like Jenga): pull and stack blocks with physics, as Carrom does.
+- [x] **Stacking tower** (like Jenga): built 2026-12-20 as **Timberstack**. Hidden grips you can nudge to feel, and a chance of toppling from the grip, the weight above and the holes below, rather than full 3D physics.

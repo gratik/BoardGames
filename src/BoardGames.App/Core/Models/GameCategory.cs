@@ -124,6 +124,7 @@ public static class GameCategories
         [GameType.Goofspiel] = GameCategory.Deduction,
 
         [GameType.Carrom] = GameCategory.Skill,
+        [GameType.Timberstack] = GameCategory.Skill,
 
         [GameType.Minesweeper] = GameCategory.Puzzles,
         [GameType.Nonogram] = GameCategory.Puzzles,
