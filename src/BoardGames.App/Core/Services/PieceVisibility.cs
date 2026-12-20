@@ -16,7 +16,7 @@ public static class PieceVisibility
     /// in progress isn't shared or saved, and a spectator online sees none of it.
     /// </summary>
     public static bool HidesInformation(GameType game) =>
-        game is GameType.Battleship or GameType.CodeBreaker or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Mahjong or GameType.LAttaque;
+        game is GameType.Battleship or GameType.CodeBreaker or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Mahjong or GameType.LAttaque or GameType.LiarsDice;
 
     /// <param name="humanSide">The human's side in PvC, or the viewer's seat online (<see cref="Player.None"/>
     /// for a spectator, who sees nothing hidden); ignored in hot-seat PvP and CvC.</param>
@@ -70,6 +70,13 @@ public static class PieceVisibility
         if (game == GameType.GinRummy)
         {
             if (!GinRummyRules.IsHandCell(index) || mode == GameMode.CvC) return true;
+            return owner == Viewer(mode, currentPlayer, humanSide);
+        }
+
+        if (game == GameType.LiarsDice)
+        {
+            // The dice under a cup: the holder's own, until the cups are lifted.
+            if (!LiarsDiceRules.IsDieCell(index) || piece == PieceType.Revealed || mode == GameMode.CvC) return true;
             return owner == Viewer(mode, currentPlayer, humanSide);
         }
 

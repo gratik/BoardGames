@@ -252,6 +252,10 @@ Nine dark plates on a neon slab with channels between them (`buildUltimate`, geo
 
 A plywood board with four baselines, the centre ornament and corner pockets painted on, in a wide dark frame on a table in the palace courtyard (`buildCarrom`, `CARROM_BOARD`). Coins and the striker have no fixed cell: `placeCarromCells` moves their cells to where the counts say (the board, or the trays beside it) before the pieces sync. After a shot, `syncCarrom` replays it with `carromPhysics.js`, a line-for-line copy of `CarromPhysics.cs` (only + − × ÷ and square roots, in the same order), so every disc slides, bounces and drops exactly as the server worked it out; the replay has its own tween owner so the next placing and aiming moves don't cut it short. The aim marker runs from the striker to its first contact (`firstContact`), with a ghost striker there and the line the coin will take.
 
+## Liar's Dice
+
+An oval of green baize on a long tavern table (`buildLiarsDice`, geometry in `LIARS`): the viewer sits nearest the camera and the others round the oval in turn order. Each seat has a leather cup in its colour (`liarCup`) that sits mouth down over the dice while they're hidden and is set down beside them once they show, with a pip for each die left. Dice are Yacht's at a little over half size. The bid standing is chalked in the middle (`liarChalk`), each player's last bid between their seat and the middle, and after a call "there were N" below it. The bid pad is a slate before the viewer, a column a face, its open bids chalked on (`liarPad`) and framed when they can be clicked. The felt is opaque so the chalk always draws over it.
+
 ## Farkle
 
 Six of Yacht's dice on a red felt tray in the country pub (`buildFarkle`, geometry in `FARKLE`): picked dice wear Yacht's gold ring where they lie, and dice set aside stand forward in the dashed strip (`yachtDie(variant, true)`). The cup is Yacht's without its roll counters, the turn's points are inked beside it under "this turn", and the scores are inked on a ruled pad with each player's colour.

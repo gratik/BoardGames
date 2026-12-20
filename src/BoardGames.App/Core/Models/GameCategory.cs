@@ -113,6 +113,7 @@ public static class GameCategories
 
         [GameType.Battleship] = GameCategory.Deduction,
         [GameType.CodeBreaker] = GameCategory.Deduction,
+        [GameType.LiarsDice] = GameCategory.Deduction,
 
         [GameType.Carrom] = GameCategory.Skill,
     };
@@ -136,7 +137,7 @@ public static class GameCategories
         GameCategory.RaceAndDice => "Race & dice",
         GameCategory.Sowing => "Sowing",
         GameCategory.CardsAndTiles => "Cards & tiles",
-        GameCategory.Deduction => "Deduction",
+        GameCategory.Deduction => "Bluff & deduce",
         GameCategory.Skill => "Aim & skill",
         _ => category.ToString(),
     };

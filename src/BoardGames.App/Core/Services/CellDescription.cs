@@ -255,7 +255,7 @@ public static class CellDescription
 
     /// <summary>The full label, e.g. "e4, White knight".</summary>
     public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>
-        DominoesState(game, index, size, owner, piece, count, visible) ?? CrazyEightsState(game, index, size, owner, piece, count, visible) ?? GinRummyState(game, index, size, owner, piece, count, visible) ?? CribbageState(game, index, size, owner, piece, count, visible) ?? HeartsState(game, index, size, owner, piece, count, visible) ?? MahjongState(game, index, size, owner, piece, count, visible) ?? WhistState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
+        DominoesState(game, index, size, owner, piece, count, visible) ?? CrazyEightsState(game, index, size, owner, piece, count, visible) ?? GinRummyState(game, index, size, owner, piece, count, visible) ?? CribbageState(game, index, size, owner, piece, count, visible) ?? HeartsState(game, index, size, owner, piece, count, visible) ?? MahjongState(game, index, size, owner, piece, count, visible) ?? WhistState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? (game == GameType.LiarsDice && size == LiarsDiceRules.Size ? LiarsDiceCell(index, owner, piece, visible ? count : 0) : null) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
         ?? MarkerState(game, index, size, owner, piece, count) ?? ShogiState(game, index, size, owner, piece, count)
         ?? (game == GameType.Bao && size == BaoRules.Size && index < size * size && BaoRules.PitOf(index) is null && index is not (BaoRules.HandX or BaoRules.HandO) ? "Not a pit" : null)
         ?? $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
@@ -746,6 +746,22 @@ public static class CellDescription
             var (x, y) = CarromRules.AimPoint(row, col);
             return $"Aim at {Mm(x)} across, {Mm(y)} up";
         }
+        return "Empty space";
+    }
+
+    private static string LiarsDiceCell(int index, Player owner, PieceType piece, int count)
+    {
+        static string Name(Player p) => p switch { Player.X => "X", Player.O => "O", _ => $"player {(int)p}" };
+        if (LiarsDiceRules.IsDieCell(index))
+            return piece == PieceType.None ? "No die" : count == 0 ? $"One of {Name(owner)}'s dice, under the cup" : $"{Name(owner)}'s die, showing {count}";
+        if (LiarsDiceRules.IsPadCell(index))
+            return count == 0 ? $"Bid pad, {LiarsDiceRules.PadFace(index)}s: can't bid here" : $"Bid {LiarsDiceRules.Words(count, LiarsDiceRules.PadFace(index))}";
+        int row = index / LiarsDiceRules.Size, col = index % LiarsDiceRules.Size;
+        if (row is >= 1 and <= 6 && col == LiarsDiceRules.CupCol) return owner == Player.None ? "Empty seat" : $"{Name(owner)}'s cup: {count} {(count == 1 ? "die" : "dice")} left";
+        if (row is >= 1 and <= 6 && col == LiarsDiceRules.LastBidCol && count > 0) return $"{Name(owner)} bid {LiarsDiceRules.Words(count / 10, count % 10)}";
+        if (index == LiarsDiceRules.BidCell && owner != Player.None) return $"The bid: {LiarsDiceRules.Words(count / 10, count % 10)}, by {Name(owner)}";
+        if (index == LiarsDiceRules.CallCell && owner != Player.None) return $"{Name(owner)} called liar: there were {count}";
+        if (index == LiarsDiceRules.LoserCell && owner != Player.None) return $"{Name(owner)} lost the round";
         return "Empty space";
     }
 

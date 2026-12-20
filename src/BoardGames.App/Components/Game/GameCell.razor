@@ -70,6 +70,11 @@
             var (boxText, boxClass) = ShutFace;
             <span class="yacht-cell @boxClass">@boxText</span>
         }
+        else if (CurrentGame == GameType.LiarsDice && BoardSize == LiarsDiceRules.Size)
+        {
+            var (text, liarClass) = LiarsDiceFace;
+            <span class="yacht-cell @liarClass">@text</span>
+        }
         else if (CurrentGame == GameType.Farkle && BoardSize == FarkleRules.Size)
         {
             var (text, farkleClass) = FarkleFace;
@@ -224,6 +229,27 @@
             if (Index == BoardSize || Index == BoardSize + 1) return ("⚀⚁⚂⚃⚄⚅"[Math.Clamp(Count, 1, 6) - 1].ToString(), "yacht-die");
             if (Index == BoardSize + 2) return (Count >= ShutTheBoxRules.Choosing ? $"= {Count % ShutTheBoxRules.Choosing}" : "🎲", "yacht-cup");
             return ($"{Count}", "yacht-total");
+        }
+    }
+
+    /// <summary>Liar's Dice: a die (hidden ones as a ?), a cup with the dice left, a bid, or a pad quantity.</summary>
+    private (string Text, string Class) LiarsDiceFace
+    {
+        get
+        {
+            const string faces = "⚀⚁⚂⚃⚄⚅";
+            if (LiarsDiceRules.IsDieCell(Index))
+                return Piece == PieceType.None ? ("", "") : IsPieceVisible ? (faces[Count - 1].ToString(), "yacht-die") : ("?", "yacht-die");
+            if (LiarsDiceRules.IsPadCell(Index))
+                return Count == 0 ? ("", "") : ($"{Count}×{faces[LiarsDiceRules.PadFace(Index) - 1]}", "yacht-pencil");
+            int col = Index % LiarsDiceRules.Size, row = Index / LiarsDiceRules.Size;
+            if (row is >= 1 and <= 6 && col == LiarsDiceRules.CupCol) return Value == Player.None ? ("", "") : ($"🥤{Count}", "yacht-cup");
+            if ((row is >= 1 and <= 6 && col == LiarsDiceRules.LastBidCol || Index == LiarsDiceRules.BidCell) && Value != Player.None && Count > 0)
+                return ($"{Count / 10}×{faces[Count % 10 - 1]}", Index == LiarsDiceRules.BidCell ? "yacht-total" : "yacht-pencil");
+            if (Index == LiarsDiceRules.CallCell && Value != Player.None) return ($"= {Count}", "yacht-total");
+            if (Index == LiarsDiceRules.LoserCell && Value != Player.None) return ("−1", "yacht-pencil");
+            if (Index == LiarsDiceRules.TurnCell && Value != Player.None) return ("👉", "");
+            return ("", "");
         }
     }
 

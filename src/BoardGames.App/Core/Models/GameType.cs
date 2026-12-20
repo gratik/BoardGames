@@ -85,5 +85,6 @@ public enum GameType
     Sprouts,
     UltimateTicTacToe,
     Farkle,
-    Carrom
+    Carrom,
+    LiarsDice
 }

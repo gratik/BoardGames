@@ -84,6 +84,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'LandlordsGame': return buildLandlord(B, scene, mats, state);
         case 'Yacht': return buildYacht(B, scene, mats, state);
         case 'Farkle': return buildFarkle(B, scene, mats, state);
+        case 'LiarsDice': return buildLiarsDice(B, scene, mats, state);
         case 'Carrom': return buildCarrom(B, scene, mats, state);
         case 'ShutTheBox': return buildShutTheBox(B, scene, mats, state);
         case 'Nim': return buildNim(B, scene, mats, state);
@@ -5156,6 +5157,99 @@ function buildFarkle(B, scene, mats, state) {
         place(p * 8, FARKLE.slateX + 0.35, slateZ + slateD / 2 - z / 100, 2.0, 0.9, 0.065);
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.68 }, markerLift: 0.012 };
+}
+
+// ── Liar's Dice: cups round an oval table, the bid in the middle, and a bid pad before the viewer ─
+
+/**
+ * As LiarsDiceRules: a 10×10 grid. Row 0: the turn (0), the bid (1), the call's count (2), the loser (3).
+ * Row p (players 1–6): five dice (0–4), the cup (5) and the player's last bid (6). Rows 7–9: the bid pad,
+ * a column a face. The viewer sits nearest the camera, the others round the table in turn order.
+ */
+export const LIARS = {
+    seat(state, p) {
+        const players = Math.max(2, Math.min(6, state.players ?? 2)), viewer = (state.viewer ?? 1) - 1;
+        const r = ((p - 1) - viewer + players) % players;
+        const a = -Math.PI / 2 + r * 2 * Math.PI / players;
+        return { x: 4.9 * Math.cos(a), z: 0.9 + 2.9 * Math.sin(a), a };
+    },
+    /** Five dice in a tight cluster under where the cup comes down. */
+    die: k => [[-0.34, 0.2], [0.34, 0.2], [-0.5, -0.32], [0, -0.32], [0.5, -0.32]][k],
+    pad: (row, face) => ({ x: -3.25 + (face - 1) * 1.3, z: -3.15 - row * 0.95 }),
+};
+
+function buildLiarsDice(B, scene, mats, state) {
+    const players = Math.max(2, Math.min(6, state.players ?? 2));
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+
+    const table = B.MeshBuilder.CreateBox('liar-table', { width: 15, height: 0.3, depth: 12.4 }, scene);
+    table.position.set(0, -0.16, -0.4);
+    table.material = mats.wood('liar-table', '#5a3820', '#2c190c', 1532, 0.4);
+    table.receiveShadows = true; table.isPickable = false; table.parent = root;
+
+    // Green baize in an oval (a disc stretched), with a pale ring where the bids are called. Opaque, so
+    // the chalked bids on it always draw on top.
+    const felt = B.MeshBuilder.CreateDisc('liar-felt', { radius: 1, tessellation: 96 }, scene);
+    felt.rotation.x = Math.PI / 2;
+    felt.scaling.set(6.6, 4.0, 1);
+    felt.position.set(0, 0.002, 0.9);
+    felt.material = mats.canvas('liar-felt', 1024, 1024, (ctx, w, h) => {
+        ctx.fillStyle = '#1f5a3a'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 12000; k++) { ctx.fillStyle = k % 2 ? 'rgba(0, 0, 0, 0.08)' : 'rgba(220, 255, 220, 0.04)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 2, 2); }
+        ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 16;
+        ctx.beginPath(); ctx.arc(w / 2, h / 2, w / 2 - 10, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(245, 225, 170, 0.35)'; ctx.lineWidth = 5; ctx.setLineDash([18, 12]);
+        ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.15, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+    }, { gloss: 0.02 });
+    felt.receiveShadows = true; felt.isPickable = false; felt.parent = root;
+
+    // The bid pad: a slate before the viewer, a column a face, its numbers chalked on by the pieces.
+    const pad = B.MeshBuilder.CreateBox('liar-pad', { width: 8.3, height: 0.06, depth: 3.2 }, scene);
+    pad.position.set(0, 0.03, -4.1);
+    pad.material = mats.wood('liar-pad-frame', '#7a5a38', '#4a3220', 77, 0.3);
+    pad.receiveShadows = true; pad.isPickable = false; pad.parent = root;
+    const slate = B.MeshBuilder.CreateGround('liar-pad-face', { width: 8.0, height: 2.95 }, scene);
+    slate.position.set(0, 0.061, -4.1);
+    slate.material = mats.canvas(`liar-pad-${state.variant ?? 0}`, 800, 295, (ctx, w, h) => {
+        ctx.fillStyle = '#26302c'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 3000; k++) { ctx.fillStyle = 'rgba(255, 255, 255, 0.025)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 3, 2); }
+        ctx.strokeStyle = 'rgba(240, 240, 230, 0.25)'; ctx.lineWidth = 2;
+        for (let f = 1; f < 6; f++) { ctx.beginPath(); ctx.moveTo(f * w / 6.15 + 9, 10); ctx.lineTo(f * w / 6.15 + 9, h - 10); ctx.stroke(); }
+        if ((state.variant ?? 0) !== 1) {
+            ctx.fillStyle = 'rgba(240, 240, 230, 0.55)'; ctx.font = 'italic 600 24px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('1s are', w / 12.3 + 4, h / 2 - 16); ctx.fillText('wild', w / 12.3 + 4, h / 2 + 16);
+        }
+    }, { gloss: 0.05 });
+    slate.receiveShadows = true; slate.isPickable = false; slate.parent = root;
+
+    const place = (cell, x, z, w, d, y = 0.006) => {
+        const pick = B.MeshBuilder.CreateBox(`tile-${cell}`, { width: w, height: TILE_H, depth: d }, scene);
+        pick.position.set(x, y - TILE_H / 2, z);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos: new B.Vector3(x, y, z), pick });
+    };
+    place(0, 0, 0.9, 0.5, 0.5);
+    place(1, 0, 1.15, 2.6, 1.0);
+    place(2, 0, 0.35, 2.0, 0.5);
+    place(3, 0, 0.0, 0.5, 0.5);
+    for (let p = 1; p <= players; p++) {
+        const s = LIARS.seat(state, p);
+        for (let k = 0; k < 5; k++) {
+            const [dx, dz] = LIARS.die(k);
+            place(p * 10 + k, s.x + dx, s.z + dz, 0.5, 0.5);
+        }
+        place(p * 10 + 5, s.x, s.z, 1.7, 1.5);
+        // The last bid, chalked between the seat and the middle.
+        place(p * 10 + 6, s.x * 0.62, 0.9 + (s.z - 0.9) * 0.55, 1.5, 0.6);
+    }
+    for (let r = 0; r < 3; r++)
+        for (let f = 1; f <= 6; f++) {
+            const { x, z } = LIARS.pad(r, f);
+            place((7 + r) * 10 + f - 1, x, z, 1.2, 0.85, 0.066);
+        }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.72 }, markerLift: 0.012 };
 }
 
 // ── Carrom: a square plywood board in a wide frame, a pocket in each corner ─

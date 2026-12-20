@@ -295,6 +295,20 @@ export const markerMethods = {
             }
         }
 
+        // Liar's Dice: frame the bids that can be made on the pad, and ring the cup when it's time to shake.
+        if (game === 'LiarsDice') {
+            for (const i of state.clickable) {
+                if (!has(i)) continue;
+                if (i >= 70) {
+                    const p = this.markerPos(i, 0.002);
+                    const box = this.B.MeshBuilder.CreateGround('liar-pad-open', { width: 1.18, height: 0.82 }, this.scene);
+                    box.position.copyFrom(p);
+                    this.addMarker(box, COLOURS.valid, 0.14, false);
+                    box.metadata = null;
+                } else if (i % 10 === 5) this.ring(i, COLOURS.submit, 1.7, 0.05, true, 0.8);
+            }
+        }
+
         // Farkle: ring the dice that can be picked or put back, and the cup when it can roll.
         if (game === 'Farkle') {
             for (const i of state.clickable) {

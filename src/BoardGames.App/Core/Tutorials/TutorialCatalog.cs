@@ -381,6 +381,14 @@ public static class TutorialCatalog
             Play("Line up another shot."),
             Say("Clear all nine of your coins once the queen is covered to win. " + Finish),
         ]),
+        new(GameType.LiarsDice,
+        [
+            Say("You and the computer each hide five dice under a cup. You see only yours. 1s are wild: they count as every face."),
+            Play("Shake the cups, then make the first bid on the pad: say how many of one face there are under both cups."),
+            Say("Each bid must go higher: more dice, or as many of a higher face. If you think the last bid is too high, call Liar! and the cups come up."),
+            Play("Bid higher, or call the computer a liar."),
+            Say("Whoever was wrong loses a die. Lose all five and you're out. " + Finish),
+        ]),
         new(GameType.Farkle,
         [
             Say("You and the computer race to 10,000 points with six dice. 1s score 100, 5s score 50, three of a kind 100 times the face (three 1s are 1,000)."),

@@ -399,6 +399,7 @@ window.tttSound = (function () {
             dice: () => { rattle(5, 2200)(); noise(0.05, { freq: 1400, q: 2, gain: 0.3, delay: 0.3 }); },
         },
         Farkle: { voice: 'piano', tune: 'major', root: 62, beat: 0.12, land: () => { noise(0.03, { freq: 2200, q: 4, gain: 0.3 }); }, dice: () => { rattle(6, 2500)(); noise(0.05, { freq: 1500, q: 2, gain: 0.35, delay: 0.32 }); } },
+        LiarsDice: { voice: 'piano', tune: 'major', root: 57, beat: 0.12, land: () => { noise(0.03, { freq: 2200, q: 4, gain: 0.3 }); }, dice: () => { rattle(6, 2500)(); noise(0.05, { freq: 1500, q: 2, gain: 0.35, delay: 0.32 }); } },
         Yacht: {
             voice: 'piano', tune: 'major', root: 62, beat: 0.12,
             // A die set down on the felt, or a pencil mark on the card.

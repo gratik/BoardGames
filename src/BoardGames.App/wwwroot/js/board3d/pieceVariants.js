@@ -63,6 +63,14 @@ export function variantFor(state, i, piece) {
             return i < state.size - 1 ? `${i + 1}|${n}` : i === state.size + 2 ? `${n}` : `${n}`; // a tile and its state, a die, the turn, or a score
         }
         case 'Carrom': return ''; // every disc is drawn where its cell has been moved to
+        case 'LiarsDice': {
+            const n = state.counts[i] ?? 0, row = Math.floor(i / 10), col = i % 10;
+            if (row >= 7) return `pad|${n}|${col + 1}`; // a bid on the pad: how many, of which face
+            if (row === 0) return i === 1 ? `bid|${n}|big` : i === 2 ? `call|${n}` : ''; // the bid, or how many there were
+            if (col < 5) return `${n}`; // a die's face
+            if (col === 5) return `${n}|${[0, 1, 2, 3, 4].some(k => state.pieces[row * 10 + k]) ? 1 : 0}`; // dice left, and whether they show
+            return `bid|${n}`; // the player's last bid
+        }
         case 'Farkle': {
             const n = state.counts[i] ?? 0;
             if (i < 6) return `${n % 10}|${n >= 20 ? 2 : n >= 10 ? 1 : 0}`; // a die: its face, and picked or set aside

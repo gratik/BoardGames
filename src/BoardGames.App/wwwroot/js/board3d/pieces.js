@@ -136,6 +136,7 @@ export class PieceFactory {
             case 'ShutTheBox': return piece === 'Pawn' ? this.boxTile(variant) : piece === 'Hit' ? this.yachtDie(`${variant}|0`)
                 : piece === 'Queen' ? this.yachtCup(owner, '0', false) : this.yachtScore(owner, 'King', variant);
             case 'Carrom': return piece === 'King' ? this.carromStriker(owner) : this.carromCoin(piece === 'Queen' ? 0 : owner);
+            case 'LiarsDice': return this.liarsPiece(piece, owner, variant);
             case 'Farkle': return piece === 'Hit' ? this.farkleDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, '0', false) : piece === 'King' || piece === 'Queen' ? this.yachtScore(owner, piece, variant) : null;
             case 'Yacht': return piece === 'Hit' ? this.yachtDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, variant) : this.yachtScore(owner, piece, variant);
             case 'ChineseCheckers': return this.marble(owner);
@@ -1001,6 +1002,97 @@ export class PieceFactory {
             glow.position.set(0, 0.02, moved ? -2.0 : 0);
             glow.material = this.mats.plastic('#f2c14e', { gloss: 0.6, emissive: 0.5 }); glow.parent = root;
         }
+        return root;
+    }
+
+    // Liar's Dice ---------------------------------------------------------------
+
+    liarsPiece(piece, owner, variant) {
+        if (piece === 'Hit' || piece === 'Revealed') {
+            const node = this.yachtDie(`${variant}|0`);
+            if (node) node.scaling.setAll(0.55);
+            return node;
+        }
+        if (piece === 'King') return this.liarCup(owner, variant);
+        if (variant.startsWith('pad|')) return this.liarPad(variant);
+        if (variant.startsWith('bid|') || variant.startsWith('call|')) return this.liarChalk(owner, variant);
+        return null;
+    }
+
+    /** A leather cup: mouth down over the dice while they're hidden, lifted aside and on its side once they show. */
+    liarCup(owner, variant) {
+        const B = this.B;
+        const [leftText, shownText] = variant.split('|');
+        const left = parseInt(leftText, 10) || 0, shown = shownText === '1';
+        const root = this.root(`liar-cup-${owner}-${left}-${shown ? 1 : 0}`);
+        const leather = this.mats.plastic('#4a2a18', { gloss: 0.25 });
+        const band = this.mats.plastic(this.ownerHex(owner), { gloss: 0.6, emissive: 0.1 });
+        const body = new B.TransformNode('liar-cup-body', this.scene);
+        body.parent = root;
+        const cup = B.MeshBuilder.CreateCylinder('liar-cup', { diameterTop: 1.05, diameterBottom: 1.35, height: 1.05, tessellation: 40 }, this.scene);
+        cup.position.y = 0.525; cup.material = leather; cup.parent = body;
+        for (const [y, d] of [[0.12, 1.33], [0.95, 1.08]]) {
+            const ring = B.MeshBuilder.CreateTorus('liar-cup-band', { diameter: d, thickness: 0.07, tessellation: 40 }, this.scene);
+            ring.position.y = y; ring.material = band; ring.parent = body;
+        }
+        if (shown) body.position.x = 1.45; // lifted off the dice and set down beside them
+        // Pips for the dice left, in front of the cup.
+        for (let k = 0; k < left; k++) {
+            const chip = B.MeshBuilder.CreateCylinder('liar-left', { diameter: 0.16, height: 0.04, tessellation: 16 }, this.scene);
+            chip.position.set((k - (left - 1) / 2) * 0.22 + (shown ? 1.45 : 0), 0.02, -0.95);
+            chip.material = band; chip.parent = root;
+        }
+        return root;
+    }
+
+    /** "3 × ⚃" chalked on the felt: the bid standing (big), a player's last bid, or how many there were. */
+    liarChalk(owner, variant) {
+        const B = this.B;
+        const [kind, codeText, size] = variant.split('|');
+        const code = parseInt(codeText, 10) || 0;
+        if (code === 0 && kind === 'bid') return null;
+        const big = size === 'big';
+        const ink = kind === 'call' ? '#f2c14e' : '#fff8e6', dot = big || kind === 'call' ? null : this.ownerHex(owner);
+        const key = `liar-chalk-${kind}-${code}-${big ? 1 : 0}-${dot}`;
+        const root = this.root(key);
+        const mat = this.mats.canvas(key, 512, 200, (ctx, w, h) => {
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = ink; ctx.strokeStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            if (kind === 'call') {
+                ctx.font = 'italic 700 96px Georgia, serif';
+                ctx.fillText(`there were ${code}`, w / 2, h / 2 + 4);
+                return;
+            }
+            const q = Math.floor(code / 10), f = code % 10;
+            ctx.font = '700 130px Georgia, serif';
+            if (dot) { ctx.fillStyle = dot; ctx.beginPath(); ctx.arc(w * 0.1, h / 2, 34, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = ink; } // whose bid
+            ctx.fillText(`${q} ×`, w * 0.38, h / 2 + 8);
+            drawPips(ctx, w * 0.72, h / 2, 140, f);
+        }, { alpha: true, gloss: 0.05, emissive: 0.35 });
+        const plane = B.MeshBuilder.CreatePlane('liar-chalk', { width: big ? 2.6 : kind === 'call' ? 2.2 : 1.9, height: big ? 1.0 : kind === 'call' ? 0.86 : 0.74 }, this.scene);
+        plane.rotation.x = Math.PI / 2; plane.position.y = 0.006;
+        plane.material = mat; plane.isPickable = false; plane.parent = root;
+        return root;
+    }
+
+    /** A bid on the pad: how many, and a drawn die face. */
+    liarPad(variant) {
+        const B = this.B;
+        const [, qText, fText] = variant.split('|');
+        const q = parseInt(qText, 10) || 0, f = parseInt(fText, 10) || 1;
+        if (q === 0) return null;
+        const key = `liar-pad-${q}-${f}`;
+        const root = this.root(key);
+        const mat = this.mats.canvas(key, 256, 180, (ctx, w, h) => {
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = 'rgba(245, 245, 235, 0.95)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '700 92px Georgia, serif';
+            ctx.fillText(`${q}`, w * 0.3, h / 2 + 6);
+            drawPips(ctx, w * 0.7, h / 2, 100, f);
+        }, { alpha: true, gloss: 0.05, emissive: 0.45 });
+        const plane = B.MeshBuilder.CreatePlane('liar-pad-bid', { width: 1.15, height: 0.8 }, this.scene);
+        plane.rotation.x = Math.PI / 2; plane.position.y = 0.004;
+        plane.material = mat; plane.isPickable = false; plane.parent = root;
         return root;
     }
 
@@ -2734,4 +2826,24 @@ function palaceGlyph(game, piece, owner) {
         King: x ? '帥' : '將', Advisor: x ? '仕' : '士', Elephant: x ? '相' : '象', Knight: x ? '傌' : '馬',
         Rook: x ? '俥' : '車', Cannon: x ? '炮' : '砲', Pawn: x ? '兵' : '卒',
     }[piece] ?? '';
+}
+
+/** A white die face of <paramref name="face"/> pips, <paramref name="size"/> pixels square, centred on (x, y). */
+function drawPips(ctx, x, y, size, face) {
+    const r = size * 0.16;
+    ctx.save();
+    ctx.fillStyle = '#fbfaf6';
+    ctx.beginPath();
+    ctx.roundRect(x - size / 2, y - size / 2, size, size, r);
+    ctx.fill();
+    ctx.fillStyle = face === 1 ? '#b3242a' : '#1b1b1b';
+    const layout = {
+        1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]],
+        4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
+        6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
+    }[face] ?? [];
+    for (const [px, py] of layout) {
+        ctx.beginPath(); ctx.arc(x + px * size * 0.27, y + py * size * 0.27, size * 0.09, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
 }

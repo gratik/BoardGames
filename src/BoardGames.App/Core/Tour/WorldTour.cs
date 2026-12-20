@@ -94,6 +94,8 @@ public static class WorldTour
                 "Played on stone boards with black lava and white coral pebbles. Every move is a jump, and the last player able to move wins."),
             new(GameType.MuTorere, "Aotearoa New Zealand", "Traditional",
                 "A Māori game from the East Coast of the North Island, one of very few board games from Polynesia."),
+            new(GameType.LiarsDice, "The Andes", "Said to be 1500s",
+                "Dudo ('I doubt it') is played in bars from Peru to Chile; legend says Pizarro's men carried it to Spain. A boxed version, Bluff, was Germany's Game of the Year in 1993."),
             new(GameType.Kolowis, "Zuni Pueblo, New Mexico", "Recorded about 1900",
                 "'Fighting serpents' in Zuni. Stewart Culin recorded it in 1907 without every rule, so the rules here are a reconstruction."),
             new(GameType.Camelot, "Salem, Massachusetts", "1887, and 1930",
