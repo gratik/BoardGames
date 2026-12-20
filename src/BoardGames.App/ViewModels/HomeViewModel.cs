@@ -123,6 +123,7 @@ public sealed partial class HomeViewModel : IDisposable
         await LoadClientIdAsync();
         await LoadGraphicsAsync();
         await LoadTodayAsync();
+        await LoadFavouritesAsync();
         AssignAiNamesIfNeeded();
         await LoadGameStateAsync();
         await LoadGauntletAsync();
@@ -162,6 +163,7 @@ public sealed partial class HomeViewModel : IDisposable
     public async Task PlayFromLobbyAsync(GameType type)
     {
         if (IsWatchingTv) await StopTvAsync(); // back to your own settings first
+        await NoteRecentAsync(type);
         ShowLobby = false;
         if (type != SelectedGame) await HandleGameTypeChangedAsync(type);
         else NotifyStateChanged();

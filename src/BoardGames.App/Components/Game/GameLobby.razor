@@ -7,6 +7,16 @@
         <p class="lobby-subtitle">@GameCatalog.All.Count classic board and card games in 3D. Play a friend, take on the computer, or watch two AIs battle it out.</p>
     </header>
 
+    @* Your own games first: the ones you starred and the ones you played last. *@
+    @if (Favourites.Count > 0)
+    {
+        @RenderShelf("lobby-favourites", "★ Favourites", Favourites)
+    }
+    @if (Recent.Count > 0)
+    {
+        @RenderShelf("lobby-recent", "Recently played", Recent)
+    }
+
     @if (Daily is { } daily)
     {
         var dailyGame = GameCatalog.Get(daily.Game);
@@ -130,6 +140,13 @@
                     <span class="lobby-badge">Continue</span>
                 }
             </button>
+            @if (OnToggleFavourite.HasDelegate)
+            {
+                bool starred = Favourites.Contains(game.Type);
+                <button class="lobby-card-star @(starred ? "is-starred" : null)" @onclick="() => OnToggleFavourite.InvokeAsync(game.Type)"
+                        aria-pressed="@(starred ? "true" : "false")" aria-label="@($"Favourite {game.Name}")"
+                        title="@(starred ? $"Take {game.Name} out of your favourites" : $"Add {game.Name} to your favourites")">@(starred ? "★" : "☆")</button>
+            }
             @if (OnHistory.HasDelegate)
             {
                 @* Beside the card, not inside it: a button can't hold another button. *@
@@ -232,6 +249,48 @@
 
     /// <summary>Starts CvC TV; without a handler (e.g. online) there is no TV card.</summary>
     [Parameter] public EventCallback OnWatch { get; set; }
+
+    /// <summary>The starred games, shown in a row above the rest.</summary>
+    [Parameter] public IReadOnlyList<GameType> Favourites { get; set; } = [];
+
+    /// <summary>The games played last, most recent first.</summary>
+    [Parameter] public IReadOnlyList<GameType> Recent { get; set; } = [];
+
+    /// <summary>Stars or unstars a game; without a handler the cards have no star.</summary>
+    [Parameter] public EventCallback<GameType> OnToggleFavourite { get; set; }
+
+    /// <summary>A labelled row of small cards for <paramref name="games"/>.</summary>
+    private RenderFragment RenderShelf(string id, string title, IReadOnlyList<GameType> games) => __builder =>
+    {
+        <section class="lobby-shelf" aria-labelledby="@id">
+            <h2 class="lobby-shelf-title" id="@id">@title</h2>
+            <div class="lobby-shelf-row">
+                @foreach (var type in games)
+                {
+                    var game = GameCatalog.Get(type);
+                    bool current = type == Current && InProgress;
+                    <button class="lobby-mini" @onclick="() => OnPick.InvokeAsync(type)"
+                            aria-label="@(current ? $"Continue {game.Name}" : $"Play {game.Name}")">
+                        <span class="lobby-mini-art" aria-hidden="true">
+                            @if (Shipped.Contains(type))
+                            {
+                                <img src="@ShippedPath(type)" loading="lazy" decoding="async" alt="" />
+                            }
+                            else
+                            {
+                                <span>@game.Icon</span>
+                            }
+                        </span>
+                        <span class="lobby-mini-name">@game.Name</span>
+                        @if (current)
+                        {
+                            <span class="lobby-mini-note">Continue</span>
+                        }
+                    </button>
+                }
+            </div>
+        </section>
+    };
 
     private string StreakText(string prefix) => DailyStreak switch
     {

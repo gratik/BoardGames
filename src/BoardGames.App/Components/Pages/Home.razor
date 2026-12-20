@@ -17,6 +17,7 @@
                OnShowTour="ViewModel.SetShowTour" OnTourPlay="ViewModel.PlayTourStopAsync" OnHistory="ViewModel.OpenHistory"
                OnWatch="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.StartTvAsync))"
                Gauntlet="ViewModel.Gauntlet" GauntletBest="ViewModel.Progress.GauntletBest"
+               Favourites="ViewModel.Favourites" Recent="ViewModel.RecentGames" OnToggleFavourite="ViewModel.ToggleFavouriteAsync"
                OnGauntlet="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.GauntletFromLobbyAsync))" />
 }
 else
