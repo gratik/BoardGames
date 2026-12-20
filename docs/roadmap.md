@@ -334,4 +334,4 @@ Each item is committed and pushed on its own. When they're all done, add some ne
 Barry asked for some new games once round three was done. Each is committed and pushed on its own.
 
 - [x] **Ultimate Tic-Tac-Toe** — nine boards of noughts and crosses in one; the square you play sends your opponent to the matching board. *Done 2026-12-20: won boards close, sent to a closed board you play anywhere open, most boards won settles a full board. Hard searches alpha-beta to 0.7 s and won 20 of 20 against Medium; Medium won 39 of 40 against Easy.*
-- [ ] **Farkle** — the push-your-luck dice game for 2 to 4: roll six dice, set aside scorers, bank or risk it all.
+- [x] **Farkle** — the push-your-luck dice game for 2 to 4: roll six dice, set aside scorers, bank or risk it all. *Done 2026-12-20: 2 to 4 players, games to 10,000 or 5,000 with a last round for everyone else, hot dice, four or more of a kind doubling. Hard plays from a table of the best expected turn for every turn total and dice left (worked out once, about half a second) and chases the leader in the last round; over 1,000 games it beat Medium 55.5% and Easy 63.6%, and Medium beat Easy 57.7%.*

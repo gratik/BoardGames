@@ -82,6 +82,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Puluc': return buildPuluc(B, scene, mats, state);
         case 'LandlordsGame': return buildLandlord(B, scene, mats, state);
         case 'Yacht': return buildYacht(B, scene, mats, state);
+        case 'Farkle': return buildFarkle(B, scene, mats, state);
         case 'ShutTheBox': return buildShutTheBox(B, scene, mats, state);
         case 'Nim': return buildNim(B, scene, mats, state);
         case 'UltimateTicTacToe': return buildUltimate(B, scene, mats, state);
@@ -5060,4 +5061,97 @@ function buildUltimate(B, scene, mats, state) {
         cells.set(i, { pos: new B.Vector3(x, 0, z), pick: tile });
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.55 }, markerLift: 0.012 };
+}
+
+// ── Farkle: six dice on a felt tray with a strip for dice set aside, the cup, and a score pad ─
+
+/**
+ * As FarkleRules: an 8×8 grid. Row 0 holds the six dice (0–5), the cup (6) and the turn's points (7);
+ * player p's score is cell p × 8. Dice set aside stand forward in the tray's strip.
+ */
+export const FARKLE = {
+    dieX: k => -6.5 + k * 1.2, dieZ: 1.2, cup: { x: -3.5, z: 3.7 }, turn: { x: -0.6, z: 3.7 },
+    slateX: 3.4, rowZ: p => 2.2 - (p - 1) * 1.15,
+};
+
+function buildFarkle(B, scene, mats, state) {
+    const players = Math.max(2, Math.min(4, state.players ?? 2));
+    const colours = state.colours?.length ? state.colours : [state.xColor, state.oColor];
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+
+    const table = B.MeshBuilder.CreateBox('farkle-table', { width: 15.4, height: 0.3, depth: 9.6 }, scene);
+    table.position.set(-1.2, -0.16, 0.6);
+    table.material = mats.wood('farkle-table', '#6a4326', '#36200f', 1996, 0.4);
+    table.receiveShadows = true; table.isPickable = false; table.parent = root;
+
+    // The tray: red felt in a wooden rim, with a dashed strip for the dice set aside.
+    const trayW = 8.0, trayD = 6.2, trayX = -3.5, trayZ = 0.6;
+    const felt = B.MeshBuilder.CreateGround('farkle-felt', { width: trayW, height: trayD }, scene);
+    felt.position.set(trayX, 0.002, trayZ);
+    felt.material = mats.canvas('farkle-felt', 640, 500, (ctx, w, h) => {
+        ctx.fillStyle = '#7a1f22'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 6000; k++) { ctx.fillStyle = k % 2 ? 'rgba(0, 0, 0, 0.09)' : 'rgba(255, 220, 220, 0.04)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 2, 2); }
+        ctx.strokeStyle = 'rgba(245, 220, 170, 0.4)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
+        ctx.strokeRect(20, h * 0.66, w - 40, h * 0.22);
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(245, 220, 170, 0.5)'; ctx.font = 'italic 600 26px Georgia, serif'; ctx.textAlign = 'center';
+        ctx.fillText('set aside', w / 2, h * 0.95);
+    }, { gloss: 0.02 });
+    felt.receiveShadows = true; felt.isPickable = false; felt.parent = root;
+    const rimMat = mats.wood('farkle-rim', '#4a2c16', '#24140a', 57, 0.35);
+    for (const [w, d, x, z] of [[trayW + 0.3, 0.15, 0, trayD / 2], [trayW + 0.3, 0.15, 0, -trayD / 2], [0.15, trayD, trayW / 2, 0], [0.15, trayD, -trayW / 2, 0]]) {
+        const rim = B.MeshBuilder.CreateBox('farkle-rim', { width: w, height: 0.28, depth: d }, scene);
+        rim.position.set(trayX + x, 0.13, trayZ + z);
+        rim.material = rimMat; rim.isPickable = false; rim.receiveShadows = true; rim.parent = root;
+    }
+
+    // The score pad: each player's colour on a ruled line, the scores inked on by the pieces.
+    const slateW = 3.6, slateD = 1.15 * players + 1.0;
+    const slate = B.MeshBuilder.CreateBox('farkle-pad', { width: slateW, height: 0.06, depth: slateD }, scene);
+    const slateZ = (FARKLE.rowZ(1) + FARKLE.rowZ(players)) / 2 + 0.25;
+    slate.position.set(FARKLE.slateX, 0.03, slateZ);
+    slate.material = mats.wood('farkle-slate-frame', '#8a6a44', '#5a4026', 61, 0.3);
+    slate.receiveShadows = true; slate.isPickable = false; slate.parent = root;
+    const face = B.MeshBuilder.CreateGround('farkle-slate-face', { width: slateW, height: slateD }, scene);
+    face.position.set(FARKLE.slateX, 0.061, slateZ);
+    face.material = mats.canvas(`farkle-pad-${players}-${colours.join(',')}`, Math.round(slateW * 100), Math.round(slateD * 100), (ctx, w, h) => {
+        ctx.fillStyle = '#f4ecd6'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#8a6a44'; ctx.lineWidth = 14; ctx.strokeRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(60, 90, 140, 0.35)'; ctx.lineWidth = 2;
+        for (let y = 100; y < h - 20; y += 115) { ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(w - 20, y); ctx.stroke(); }
+        ctx.fillStyle = '#2b2116'; ctx.font = '700 40px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('SCORES', w / 2, 52);
+        for (let p = 1; p <= players; p++) {
+            const y = 100 + (p - 1) * 115 + 40;
+            ctx.fillStyle = colours[p - 1] ?? '#888';
+            ctx.beginPath(); ctx.arc(46, y, 18, 0, Math.PI * 2); ctx.fill();
+        }
+    }, { gloss: 0.1 });
+    face.receiveShadows = true; face.isPickable = false; face.parent = root;
+
+    // "This turn" label beside the turn's points.
+    const label = B.MeshBuilder.CreateGround('farkle-turn-label', { width: 2.8, height: 0.7 }, scene);
+    label.position.set(FARKLE.turn.x, 0.004, FARKLE.turn.z + 0.7);
+    label.material = mats.canvas('farkle-turn-label', 256, 64, (ctx, w, h) => {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(245, 225, 190, 0.95)'; ctx.font = 'italic 700 44px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('this turn', w / 2, h / 2);
+    }, { alpha: true, emissive: 0.4 });
+    label.isPickable = false; label.parent = root;
+
+    const place = (cell, x, z, w, d, y = 0.006) => {
+        const pick = B.MeshBuilder.CreateBox(`tile-${cell}`, { width: w, height: TILE_H, depth: d }, scene);
+        pick.position.set(x, y - TILE_H / 2, z);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos: new B.Vector3(x, y, z), pick });
+    };
+    for (let k = 0; k < 6; k++) place(k, FARKLE.dieX(k), FARKLE.dieZ, 1.1, 1.2);
+    place(6, FARKLE.cup.x, FARKLE.cup.z, 1.6, 1.6);
+    place(7, FARKLE.turn.x, FARKLE.turn.z, 1.6, 0.8);
+    for (let p = 1; p <= players; p++) {
+        const z = 100 + (p - 1) * 115 + 40; // as drawn on the slate, in canvas pixels
+        place(p * 8, FARKLE.slateX + 0.35, slateZ + slateD / 2 - z / 100, 2.0, 0.9, 0.065);
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.68 }, markerLift: 0.012 };
 }

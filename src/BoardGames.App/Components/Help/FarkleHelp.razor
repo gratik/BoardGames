@@ -1,0 +1,35 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>Farkle</h4>
+    <p>A push-your-luck dice game for 2 to 4. Build up points by setting aside scoring dice, and decide when to stop: get greedy and you can lose the lot.</p>
+
+    <h5>Your turn</h5>
+    <ul>
+        <li>Roll all six dice.</li>
+        <li>Click the scoring dice you want to set aside (at least one). Every die you pick must score.</li>
+        <li>Then <strong>bank</strong> the turn's points onto your score, or <strong>roll</strong> the dice that are left to try for more.</li>
+        <li>If a roll has nothing that scores, that's a <strong>farkle</strong>: you lose every point from this turn and play passes on.</li>
+        <li><strong>Hot dice:</strong> once all six dice have been set aside, you may roll all six again and keep adding to the turn.</li>
+    </ul>
+
+    <h5>Scoring (dice from one roll)</h5>
+    <ul>
+        <li>Each 1: 100. Each 5: 50.</li>
+        <li>Three of a kind: 100 × the face (three 2s are 200, three 6s are 600), but three 1s are 1,000.</li>
+        <li>Four of a kind doubles three of a kind, five doubles it again, six again (four 3s are 600, six 3s are 2,400).</li>
+        <li>A straight, 1-2-3-4-5-6: 1,500. Three pairs: 1,000.</li>
+    </ul>
+
+    <h5>Winning</h5>
+    <ul>
+        <li>The first to bank 10,000 (or 5,000 in the short game) sets the target, and everyone else gets one last turn to beat it.</li>
+        <li>The highest score after that wins.</li>
+    </ul>
+
+    <h5>Tips</h5>
+    <ul>
+        <li>You don't have to set aside every scoring die. With a 1 and a 5 among six dice, keeping just the 1 and rolling five often pays better.</li>
+        <li>The fewer dice you have left, the likelier a farkle: with one or two dice, banking a few hundred is usually wise. With six dice a farkle is rare.</li>
+        <li>Hard works out the best play for every turn total and number of dice. Medium follows rules of thumb. Easy banks at 300.</li>
+    </ul>
+</section>

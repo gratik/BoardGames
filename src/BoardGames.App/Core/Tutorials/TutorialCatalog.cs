@@ -373,6 +373,14 @@ public static class TutorialCatalog
             Play("Keep some dice and roll again, or fill a box now by clicking it."),
             Say("You must fill a box every turn, even with a 0. When every box is filled, the highest total wins. " + Finish),
         ]),
+        new(GameType.Farkle,
+        [
+            Say("You and the computer race to 10,000 points with six dice. 1s score 100, 5s score 50, three of a kind 100 times the face (three 1s are 1,000)."),
+            Play("Roll the six dice with the Roll button."),
+            Say("Click the scoring dice you want to set aside: at least one. Then bank the points, or roll the dice left for more."),
+            Play("Set aside some scorers, then bank or roll on."),
+            Say("Roll nothing that scores and you farkle: the turn's points are gone. Use all six dice and they're hot: roll all six again. " + Finish),
+        ]),
         new(GameType.Puluc,
         [
             Say("You play Blue, from the left end of the row of nine; Red comes the other way. Each side has five warriors."),

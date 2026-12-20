@@ -32,6 +32,7 @@ public static class BoardShape
         GameType.Pyramid when size == PyramidRules.Size => PyramidRules.Columns, // the pyramid's 13 half-card columns
         GameType.Golf when size == GolfRules.Size => GolfRules.Columns,
         GameType.Fourfold when size == FourfoldRules.Size => FourfoldRules.Size, // the board, then the pieces waiting; row 4 the piece in hand
+        GameType.Farkle when size == FarkleRules.Size => FarkleRules.Size, // row 0 the dice, cup and turn; then a row a player
         GameType.Nim when size == NimRules.Size => NimRules.Size - 1, // up to 7 matches a heap; the last cell remembers who took last
         GameType.ShutTheBox when size is 10 or 13 => size - 1, // the tiles; row 1 the dice and turn, row 2 the scores
         GameType.Yacht when size is YachtRules.ClassicSize or YachtRules.ModernSize => YachtRules.Columns, // the names, then a column a player; row 0 the dice and cup
@@ -48,6 +49,7 @@ public static class BoardShape
         GameType.Pyramid when size == PyramidRules.Size => PyramidRules.Rows,
         GameType.Golf when size == GolfRules.Size => GolfRules.Rows,
         GameType.ShutTheBox when size is 10 or 13 => ShutTheBoxRules.Rows,
+        GameType.Farkle when size == FarkleRules.Size => 5, // the last-farkle and target cells below stay hidden
         GameType.Nim when size == NimRules.Size => 4,
         GameType.Fourfold when size == FourfoldRules.Size => FourfoldRules.Rows, // a row a heap
         GameType.MahjongSolitaire when size == MahjongSolitaireRules.Size => MahjongSolitaireRules.Rows,

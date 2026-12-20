@@ -83,5 +83,6 @@ public enum GameType
     Morabaraba,
     Chamgonu,
     Sprouts,
-    UltimateTicTacToe
+    UltimateTicTacToe,
+    Farkle
 }

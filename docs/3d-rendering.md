@@ -248,6 +248,10 @@ A sheet of squared paper on a desk (`buildSprouts`, geometry in `SPROUTS`, 0.36 
 
 Nine dark plates on a neon slab with channels between them (`buildUltimate`, geometry in `ULTIMATE`), Tic-Tac-Toe's marks on top and its synthwave backdrop. A won board's plate glows in the winner's colour under a big translucent X or O; the layout key carries the won boards (`ULTIMATE.winners`), so the board is rebuilt only when a small board is taken. The last move gets a ring, so you can see which board it sends you to.
 
+## Farkle
+
+Six of Yacht's dice on a red felt tray in the country pub (`buildFarkle`, geometry in `FARKLE`): picked dice wear Yacht's gold ring where they lie, and dice set aside stand forward in the dashed strip (`yachtDie(variant, true)`). The cup is Yacht's without its roll counters, the turn's points are inked beside it under "this turn", and the scores are inked on a ruled pad with each player's colour.
+
 ## Nim
 
 Matches lie in rows on green baize in a card-table frame (`buildNim`, geometry in `NIM`), each a pale stick with a red head (`match`), turned a hair differently by its place in the heap. A Regency club backdrop with lounge music.

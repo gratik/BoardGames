@@ -254,6 +254,9 @@
 .yacht-pencil { font-style: italic; opacity: 0.55; }
 .yacht-total { font-weight: 800; text-decoration: underline double; }
 
+/* Farkle: dice set aside earlier in the turn fade back. */
+.farkle-aside { opacity: 0.45; }
+
 /* Shut the Box: open tiles stand bold, picked ones are lifted on gold, shut ones fade and are struck through. */
 .box-open { font-weight: 800; font-size: 1.1em; }
 .box-picked { font-weight: 800; font-size: 1.1em; color: #8a5a00; text-shadow: 0 0 0.2em #f2c14e; }

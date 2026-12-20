@@ -548,6 +548,8 @@ public static class CellDescription
                 var where = $"{UltimateTicTacToeRules.NameOfSquare(b)} board, {UltimateTicTacToeRules.NameOfSquare(s)} square";
                 return owner == Player.None ? $"Empty, {where}" : $"{(owner == Player.X ? "X" : "O")}, {where}";
             }
+            case GameType.Farkle when size == FarkleRules.Size:
+                return FarkleCell(index, owner, piece, count);
             case GameType.Nim when size == NimRules.Size:
                 if (index == NimRules.LastCell) return owner == Player.None ? "Nobody has taken yet" : $"{(owner == Player.X ? "X" : "O")} took last";
                 return owner == Player.None ? "Empty" : $"Heap {index / NimRules.Size + 1}, match {index % NimRules.Size + 1}";
@@ -723,6 +725,21 @@ public static class CellDescription
     /// ("Lot 6, $60, rent $6, X's, O here"); the dice, whose turn, the treasury and each player's purse.
     /// The cells keeping rounds, notes, tickets and jail are read through the purse.
     /// </summary>
+    private static string FarkleCell(int index, Player owner, PieceType piece, int count)
+    {
+        static string Name(Player p) => p switch { Player.X => "X", Player.O => "O", _ => $"player {(int)p}" };
+        if (index < FarkleRules.Dice)
+        {
+            if (piece == PieceType.None) return $"Die {index + 1}, in the cup";
+            int face = count % FarkleRules.PickedFlag;
+            return $"Die {index + 1}, showing {face}{(count >= FarkleRules.AsideFlag ? ", set aside" : count >= FarkleRules.PickedFlag ? ", picked" : "")}";
+        }
+        if (index == FarkleRules.CupCell) return owner == Player.None ? "The cup" : $"The cup: {Name(owner)} to {(count == 1 ? "set aside dice, then roll or bank" : "roll")}";
+        if (index == FarkleRules.TurnCell) return owner == Player.None ? "No turn points" : $"{Name(owner)}'s turn so far: {count}";
+        if (index % FarkleRules.Size == 0 && index / FarkleRules.Size is >= 1 and <= 4 && owner != Player.None) return $"{Name(owner)}'s score: {count}";
+        return "Empty space";
+    }
+
     private static string YachtCell(int index, int size, Player owner, PieceType piece, int count)
     {
         static string Name(Player p) => p switch { Player.X => "X", Player.O => "O", _ => $"player {(int)p}" };

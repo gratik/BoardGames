@@ -524,6 +524,10 @@ class BoardRenderer {
             const d = i => next.get(state.size + i)?.variant ?? '';
             if ([0, 1].some(i => d(i) && d(i) !== (this.pieces.get(state.size + i)?.variant ?? ''))) this.sfx('dice');
         }
+        if (state.game === 'Farkle') {
+            // A roll: a die's face changes, or dice appear.
+            if ([0, 1, 2, 3, 4, 5].some(i => (next.get(i)?.variant ?? '').split('|')[0] !== (this.pieces.get(i)?.variant ?? '').split('|')[0] && next.get(i))) this.sfx('dice');
+        }
         if (state.game === 'Yacht') {
             // A roll: the cup's count of rolls goes up.
             const was = parseInt(this.pieces.get(5)?.variant, 10) || 0, now = parseInt(next.get(5)?.variant, 10) || 0;

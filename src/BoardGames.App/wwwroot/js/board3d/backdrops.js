@@ -2595,6 +2595,7 @@ const ENVIRONMENTS = {
     Focus: { pano: paintSixtiesDen, floor: 'shag', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#c9a77a', sun: '#fff0d8', hemi: '#ffeedd', ground: '#7a5a3a' },
     Nim: { pano: paintRegencyClub, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#3a2a20', sun: '#ffe2b0', hemi: '#f4e0c8', ground: '#2a1a10' },
     ShutTheBox: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
+    Farkle: { pano: paintCountryPub, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 200, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     Yacht: { pano: paintDeck, floor: 'planks', nearTiles: 1.5, horizon: 0.46, panoX: 600, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
     Whist: { pano: paintRegencyClub, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#2e3a2a', sun: '#ffe0b0', hemi: '#f0e4cc', ground: '#2a1a10' },

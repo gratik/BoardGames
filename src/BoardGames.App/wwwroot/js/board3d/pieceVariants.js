@@ -62,6 +62,12 @@ export function variantFor(state, i, piece) {
             const n = state.counts[i] ?? 0;
             return i < state.size - 1 ? `${i + 1}|${n}` : i === state.size + 2 ? `${n}` : `${n}`; // a tile and its state, a die, the turn, or a score
         }
+        case 'Farkle': {
+            const n = state.counts[i] ?? 0;
+            if (i < 6) return `${n % 10}|${n >= 20 ? 2 : n >= 10 ? 1 : 0}`; // a die: its face, and picked or set aside
+            if (i === 7) return `${n}|b`; // the turn's points, blank at 0
+            return `${n}`; // the cup, or a score
+        }
         case 'Yacht': {
             const n = state.counts[i] ?? 0;
             if (i < 5) return `${n % 10}|${n >= 10 ? 1 : 0}`; // a die: its face, and whether it is kept

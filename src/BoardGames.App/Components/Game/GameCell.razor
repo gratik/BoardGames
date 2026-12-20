@@ -70,6 +70,11 @@
             var (boxText, boxClass) = ShutFace;
             <span class="yacht-cell @boxClass">@boxText</span>
         }
+        else if (CurrentGame == GameType.Farkle && BoardSize == FarkleRules.Size)
+        {
+            var (text, farkleClass) = FarkleFace;
+            <span class="yacht-cell @farkleClass">@text</span>
+        }
         else if (CurrentGame == GameType.Yacht)
         {
             var (text, yachtClass) = YachtFace;
@@ -219,6 +224,22 @@
             if (Index == BoardSize || Index == BoardSize + 1) return ("⚀⚁⚂⚃⚄⚅"[Math.Clamp(Count, 1, 6) - 1].ToString(), "yacht-die");
             if (Index == BoardSize + 2) return (Count >= ShutTheBoxRules.Choosing ? $"= {Count % ShutTheBoxRules.Choosing}" : "🎲", "yacht-cup");
             return ($"{Count}", "yacht-total");
+        }
+    }
+
+    /// <summary>Farkle: a die's face (picked ones on gold, set-aside ones faded), the cup, the turn's points, or a score.</summary>
+    private (string Text, string Class) FarkleFace
+    {
+        get
+        {
+            if (Index < FarkleRules.Dice)
+                return Piece == PieceType.None ? ("", "")
+                    : ("⚀⚁⚂⚃⚄⚅"[Count % FarkleRules.PickedFlag - 1].ToString(),
+                       Count >= FarkleRules.AsideFlag ? "yacht-die farkle-aside" : Count >= FarkleRules.PickedFlag ? "yacht-die yacht-held" : "yacht-die");
+            if (Index == FarkleRules.CupCell) return Value == Player.None ? ("", "") : ("🎲", "yacht-cup");
+            if (Index == FarkleRules.TurnCell) return Value == Player.None ? ("", "") : ($"+{Count}", "yacht-pencil");
+            if (Index % FarkleRules.Size == 0 && Value != Player.None) return ($"{Count}", "yacht-total");
+            return ("", "");
         }
     }
 

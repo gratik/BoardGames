@@ -135,6 +135,7 @@ export class PieceFactory {
             case 'Hedgerow': return piece === 'Pawn' ? this.hedgePawn(owner) : this.hedge(variant);
             case 'ShutTheBox': return piece === 'Pawn' ? this.boxTile(variant) : piece === 'Hit' ? this.yachtDie(`${variant}|0`)
                 : piece === 'Queen' ? this.yachtCup(owner, '0', false) : this.yachtScore(owner, 'King', variant);
+            case 'Farkle': return piece === 'Hit' ? this.farkleDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, '0', false) : piece === 'King' || piece === 'Queen' ? this.yachtScore(owner, piece, variant) : null;
             case 'Yacht': return piece === 'Hit' ? this.yachtDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, variant) : this.yachtScore(owner, piece, variant);
             case 'ChineseCheckers': return this.marble(owner);
             case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
@@ -967,13 +968,16 @@ export class PieceFactory {
     // Yacht ----------------------------------------------------------------------
 
     /** One die of five (variant: face|1 when kept): kept dice stand forward in the tray's "kept" strip. */
-    yachtDie(variant) {
+    yachtDie(variant, farkle = false) {
         const B = this.B;
-        const [faceText, held] = variant.split('|');
+        const [faceText, state] = variant.split('|');
         const face = parseInt(faceText, 10);
         if (!(face >= 1 && face <= 6)) return null;
-        const root = this.root(`yacht-die-${variant}`);
-        const body = this.mats.plastic(held === '1' ? '#fff6dc' : '#fbfaf6', { gloss: 0.85 });
+        // Yacht: state 1 = kept (moved to the strip, gold ring). Farkle: 1 = picked (gold ring where it lies), 2 = set aside (in the strip, dimmed).
+        const moved = farkle ? state === '2' : state === '1';
+        const held = (farkle ? state === '1' : state === '1') ? '1' : '0';
+        const root = this.root(`${farkle ? 'farkle' : 'yacht'}-die-${variant}`);
+        const body = this.mats.plastic(farkle && moved ? '#d9d4c4' : held === '1' ? '#fff6dc' : '#fbfaf6', { gloss: 0.85 });
         const pip = this.mats.plastic(face === 1 ? '#b3242a' : '#1b1b1b', { gloss: 0.4 });
         const layout = {
             1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]],
@@ -982,7 +986,7 @@ export class PieceFactory {
         };
         const s = 0.78;
         const cube = B.MeshBuilder.CreateBox('yacht-die', { size: s }, this.scene);
-        cube.position.set(0, s / 2, held === '1' ? -2.0 : 0);
+        cube.position.set(0, s / 2, moved ? -2.0 : 0);
         cube.rotation.y = [0.12, -0.2, 0.3, -0.08, 0.22, -0.28][face - 1]; // dice never land square
         cube.material = body; cube.parent = root;
         for (const [px, pz] of layout[face]) {
@@ -993,11 +997,14 @@ export class PieceFactory {
         }
         if (held === '1') {
             const glow = B.MeshBuilder.CreateTorus('yacht-held', { diameter: 1.05, thickness: 0.04, tessellation: 32 }, this.scene);
-            glow.position.set(0, 0.02, -2.0);
+            glow.position.set(0, 0.02, moved ? -2.0 : 0);
             glow.material = this.mats.plastic('#f2c14e', { gloss: 0.6, emissive: 0.5 }); glow.parent = root;
         }
         return root;
     }
+
+    /** A Farkle die (variant: face|0 free, 1 picked, 2 set aside). */
+    farkleDie(variant) { return this.yachtDie(variant, true); }
 
     /** The dice cup of the player to roll (variant: rolls used), with three counters for the rolls of a turn. */
     yachtCup(owner, variant, counters = true) {

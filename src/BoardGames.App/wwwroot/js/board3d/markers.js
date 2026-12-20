@@ -254,6 +254,15 @@ export const markerMethods = {
             }
         }
 
+        // Farkle: ring the dice that can be picked or put back, and the cup when it can roll.
+        if (game === 'Farkle') {
+            for (const i of state.clickable) {
+                if (!has(i)) continue;
+                if (i < 6) this.ring(i, COLOURS.valid, 1.02, 0.035, false, 0.6);
+                else if (i === 6) this.ring(i, COLOURS.submit, 1.5, 0.05, true, 0.8);
+            }
+        }
+
         // Yacht: ring the dice that can be kept or freed, the cup when it can roll, and outline the open boxes on the card.
         if (game === 'Yacht') {
             for (const i of state.clickable) {

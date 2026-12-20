@@ -68,7 +68,7 @@ public class UltimateTicTacToeTests
             foreach (int s in new[] { 0, 4, 8 })
                 board.MakeMove(U.CellOf(b, s), Player.X, PieceType.Mark);
         Assert.Equal(GameResult.XWins, rules.CheckResult(board));
-        Assert.Equal([U.CellOf(0, 4), U.CellOf(1, 4), U.CellOf(2, 4)], rules.GetWinningLine(board));
+        Assert.Equal([U.CellOf(0, 4), U.CellOf(1, 4), U.CellOf(2, 4)], rules.GetWinningLine(board)!);
     }
 
     [Fact]
