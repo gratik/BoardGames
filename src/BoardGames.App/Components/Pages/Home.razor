@@ -18,6 +18,7 @@
                OnWatch="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.StartTvAsync))"
                Gauntlet="ViewModel.Gauntlet" GauntletBest="ViewModel.Progress.GauntletBest"
                Favourites="ViewModel.Favourites" Recent="ViewModel.RecentGames" OnToggleFavourite="ViewModel.ToggleFavouriteAsync"
+               ShowTransfer="!ViewModel.IsOnline"
                OnGauntlet="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.GauntletFromLobbyAsync))" />
 }
 else

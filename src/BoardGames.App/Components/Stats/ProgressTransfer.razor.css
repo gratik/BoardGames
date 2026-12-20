@@ -1,0 +1,15 @@
+.progress-transfer {
+    max-width: 640px;
+    margin: 2.5rem auto 0.5rem;
+    padding: 1rem 1.25rem;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    text-align: center;
+    color: var(--text-secondary);
+}
+.progress-transfer-title { font-size: var(--fs-md); font-weight: 700; margin: 0 0 0.3rem; color: var(--text-primary); }
+.progress-transfer-note { font-size: var(--fs-sm); margin: 0 0 0.75rem; }
+.progress-transfer-actions, .progress-transfer-confirm { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; align-items: center; }
+.progress-transfer-confirm p { flex-basis: 100%; margin: 0 0 0.3rem; font-size: var(--fs-sm); }
+.progress-transfer-notice { margin: 0.6rem 0 0; font-size: var(--fs-sm); color: var(--text-primary); }
+.progress-transfer label { margin: 0; cursor: pointer; }

@@ -156,6 +156,11 @@
             </div>
         }
     </div>
+
+    @if (ShowTransfer)
+    {
+        <BoardGames.App.Components.Stats.ProgressTransfer />
+    }
 </section>
 
 @code {
@@ -249,6 +254,9 @@
 
     /// <summary>Starts CvC TV; without a handler (e.g. online) there is no TV card.</summary>
     [Parameter] public EventCallback OnWatch { get; set; }
+
+    /// <summary>Whether to offer moving progress to another device (not while online).</summary>
+    [Parameter] public bool ShowTransfer { get; set; }
 
     /// <summary>The starred games, shown in a row above the rest.</summary>
     [Parameter] public IReadOnlyList<GameType> Favourites { get; set; } = [];

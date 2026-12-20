@@ -1,0 +1,65 @@
+@using BoardGames.App.Infrastructure
+@using Microsoft.AspNetCore.Components.Forms
+@inject IJSRuntime JS
+@* Moving to another device: save everything this browser keeps to a file, or open one saved elsewhere. *@
+<section class="progress-transfer" aria-labelledby="progress-transfer-title">
+    <h2 id="progress-transfer-title" class="progress-transfer-title">Playing on another device?</h2>
+    <p class="progress-transfer-note">Your records, achievements, streaks, favourites and settings are kept in this browser. Save them to a file and open it on your other device to carry on there.</p>
+    @if (_pending is { } pending)
+    {
+        <div class="progress-transfer-confirm" role="alertdialog" aria-labelledby="progress-transfer-ask">
+            <p id="progress-transfer-ask"><strong>Replace this browser's progress?</strong>
+                @(pending.Saved is { } saved ? $"The file was saved on {saved.ToString("d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)}." : null)
+                Everything kept here now is replaced by what's in the file.</p>
+            <button class="btn btn-sm btn-primary" @onclick="RestoreAsync">Replace and reload</button>
+            <button class="btn btn-sm btn-outline" @onclick="() => _pending = null">Cancel</button>
+        </div>
+    }
+    else
+    {
+        <div class="progress-transfer-actions">
+            <button class="btn btn-sm btn-outline" @onclick="SaveAsync">⬇ Save my progress</button>
+            <label class="btn btn-sm btn-outline">
+                📂 Open a progress file
+                <InputFile OnChange="OpenAsync" accept=".json,application/json" class="sr-only" />
+            </label>
+        </div>
+    }
+    @if (_notice is { } notice)
+    {
+        <p class="progress-transfer-notice" role="status">@notice</p>
+    }
+</section>
+
+@code {
+    private ProgressBackup.Contents? _pending;
+    private string? _notice;
+
+    private async Task SaveAsync()
+    {
+        var saved = await JS.TryInvokeAsync<int>("bgBackup.save");
+        _notice = saved.Available ? "Saved. Open the file on your other device, from this same box." : "The browser wouldn't save the file.";
+    }
+
+    private async Task OpenAsync(InputFileChangeEventArgs e)
+    {
+        _notice = null;
+        string text;
+        try
+        {
+            using var reader = new StreamReader(e.File.OpenReadStream(maxAllowedSize: ProgressBackup.MaxBytes));
+            text = await reader.ReadToEndAsync();
+        }
+        catch (IOException) { text = ""; } // too big, or the read failed
+        var (backup, error) = ProgressBackup.Parse(text);
+        _pending = backup;
+        _notice = error;
+    }
+
+    private async Task RestoreAsync()
+    {
+        if (_pending is not { } backup) return;
+        _pending = null;
+        _notice = await JS.TryInvokeVoidAsync("bgBackup.restore", backup.Items) ? "Opening your progress…" : "The browser couldn't be reached. Try again.";
+    }
+}
