@@ -315,3 +315,16 @@ The app looked a bit basic next to its library of games. Each item is committed 
 - [x] **Even side panels** — one heading style for Your record, the game's stats and Move History; no big empty Move History box; drop the stray accent bar. *Done: the three cards share padding, a 1rem title with a muted note, and no rule under the header; Move History shrinks to one line until the first move; the accent bar only marks the current mode in the All modes view; the record names modes as the header does.*
 - [x] **Readable dark mode** — the game's name on its stats card, the achievements list and the orbit hint are nearly invisible on dark. *Done: `--text-muted` was #4a5568 on dark (and a faint #a0aec0 on light); both are now about 4.7:1. Bootstrap's `.card` gave its contents dark text, so `.card` now sets `--text-primary`. The orbit hint is white with a shadow, as it sits on the 3D scene in both themes. A contrast scan of the start screen, a game with achievements open and Help finds no text under 3:1 in either theme.*
 - [x] **Search and filters** — find a game by name or kind (line, capture, race, sowing, cards…) on the start screen and in Help. *Done: nine kinds in `GameCategories` (Chess & draughts, Capture, Lines & connections, Territory, Hunts, Race & dice, Sowing, Cards & tiles, Deduction); the start screen has a search box and a chip per kind (one scrolling row on phones); Help's list has a search box, kind headings, game icons and tighter rows.*
+
+## 18. Round three (suggested and approved 2026-12-20, in order)
+
+Each item is committed and pushed on its own. When they're all done, add some new games.
+
+- [ ] **A waking-up screen** — after the site has been idle it scales to zero, and the next visit waits several seconds on a blank page while the server starts; then the page shows before it is connected, so early clicks do nothing. Show a friendly loading card for both waits.
+- [ ] **Favourites and recently played** — 79 games and no way to pin the ones you play. A star on each card, and a row of favourites and recently played games at the top of the start screen.
+- [ ] **Online rooms for 3 to 6 players** — online rooms seat only 2, so Hearts, Whist, Ludo, Yacht, Mahjong and Crazy Eights can't be played with friends. Rooms that seat everyone the game takes, with computers in any empty seats.
+- [ ] **Move your progress to another device** — stats, achievements, streaks and settings live in one browser. Save them to a file (or copy a code) and open it on another device, with no accounts.
+- [ ] **Add to home screen** — a web app manifest and icons, so the app installs like an app on phones and computers (it still needs the server).
+- [ ] **A rating for each game** — a number that rises and falls as you beat or lose to the computer, weighted by difficulty, so you can watch yourself improve.
+- [ ] **Gin Rummy to 100 over several hands, with a stronger Hard** — the game is one hand today, and Hard beats Medium only 52–55%.
+- [ ] **A stronger Mahjong Hard** — it wins only a little more often than Medium.
