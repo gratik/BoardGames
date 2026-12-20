@@ -335,3 +335,16 @@ Barry asked for some new games once round three was done. Each is committed and 
 
 - [x] **Ultimate Tic-Tac-Toe** — nine boards of noughts and crosses in one; the square you play sends your opponent to the matching board. *Done 2026-12-20: won boards close, sent to a closed board you play anywhere open, most boards won settles a full board. Hard searches alpha-beta to 0.7 s and won 20 of 20 against Medium; Medium won 39 of 40 against Easy.*
 - [x] **Farkle** — the push-your-luck dice game for 2 to 4: roll six dice, set aside scorers, bank or risk it all. *Done 2026-12-20: 2 to 4 players, games to 10,000 or 5,000 with a last round for everyone else, hot dice, four or more of a kind doubling. Hard plays from a table of the best expected turn for every turn total and dice left (worked out once, about half a second) and chases the leader in the last round; over 1,000 games it beat Medium 55.5% and Easy 63.6%, and Medium beat Easy 57.7%.*
+
+## 20. New kinds of play (suggested and approved 2026-12-20, Carrom first)
+
+Games whose play is unlike anything already here. Barry asked for all of them in the backlog, starting with Carrom; each is committed and pushed on its own.
+
+- [ ] **Carrom** — flicking: aim and flick a striker to knock discs into the corner pockets, with real physics on the 3D board.
+- [ ] **Liar's Dice** — bluffing: bid on the dice hidden under everyone's cups, or call the last bid a lie.
+- [ ] **Goofspiel** — secret bidding: everyone bids for a prize card at the same moment, face down.
+- [ ] **Minesweeper and Nonograms** — logic puzzles for one, with a puzzle of the day.
+- [ ] **Concentration** — memory: turn over cards two at a time to find the pairs; 1 to 4 players.
+- [ ] **A word game in the style of Boggle** (its own name) — find words in a grid of letter dice against the clock.
+- [ ] **Spades** — bidding on tricks, in partnerships.
+- [ ] **A tile-laying game in the style of Carcassonne** (its own name) — build a shared map and claim roads and cities.
