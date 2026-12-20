@@ -37,10 +37,10 @@ public static class GameOrigins
 
         // Africa
         O(GameType.Mancala, "United States (Kalah), from Africa's sowing games", "1940s", 1940, "US"),
-        O(GameType.Mancala, "Ghana and West Africa", "Traditional", null, "GH", "GH CI TG BJ NG BF ML SN GM SL LR GN CM AG BB", variant: "Oware"),
+        O(GameType.Mancala, "Ghana and West Africa", "Traditional", null, "GH", "GH CI TG BJ NG BF ML SN GM SL LR GN CM AG BB CV GW ST", variant: "Oware"),
         O(GameType.Mancala, "Malaysia, Indonesia and the Philippines", "Traditional", null, "MY ID PH", "MY ID PH BN SG", variant: "Congkak / Sungka"),
         O(GameType.Bao, "East Africa", "Traditional", null, "TZ KE", "TZ KE KM"),
-        O(GameType.Morabaraba, "South Africa", "Traditional", null, "ZA", "ZA LS BW"),
+        O(GameType.Morabaraba, "South Africa", "Traditional", null, "ZA", "ZA LS BW SZ"),
         O(GameType.Yote, "West Africa", "Traditional", null, "SN", "SN GM"),
         O(GameType.Fanorona, "Madagascar", "Traditional", null, "MG"),
 
@@ -94,7 +94,7 @@ public static class GameOrigins
         O(GameType.Draughts, "United States", "Traditional", null, "US", variant: "Pool checkers"),
         O(GameType.Lasca, "Germany", "1911", 1911, "DE", exact: true),
         O(GameType.Goose, "Italy", "1500s", 1580, "IT", "IT ES FR NL"),
-        O(GameType.Dominoes, "Italy and France", "1700s", 1750, "IT FR", "IT FR ES CU DO VE PA CO MX"),
+        O(GameType.Dominoes, "Italy and France", "1700s", 1750, "IT FR", "IT FR ES CU DO VE PA CO MX JM TT BS HT GD KN LC VC DM GY HN NI SV CR MU SC"),
         O(GameType.Ludo, "England", "1896", 1896, "GB", exact: true),
         O(GameType.Othello, "London", "1880s", 1883, "GB", "GB JP"),
         O(GameType.HareAndHounds, "France", "1800s", 1850, "FR"),

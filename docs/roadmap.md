@@ -397,10 +397,10 @@ The aim: a world map with at least one game in every country, and then a timelin
 
 Barry asked for a game picked for each of the 101 countries with no game yet (docs/world-coverage.md), added to the backlog before any building. A game counts for every country where it is traditionally played (Barry's choice). Countries marked *to confirm* need a source checked before the game is built or the country counted.
 
-Already in the app, only the origin data needs updating
-- [ ] **Dominoes**: Jamaica, Trinidad and Tobago, Bahamas, Haiti, Grenada, Saint Kitts and Nevis, Saint Lucia, Saint Vincent and the Grenadines, Dominica, Guyana, Honduras, Nicaragua, El Salvador, Costa Rica, Mauritius, Seychelles
-- [ ] **Morabaraba** (as Umlabalaba): Eswatini
-- [ ] **Oware** (as Ouri / Ouril): Cape Verde, Guinea-Bissau, Sao Tome and Principe
+Already in the app, only the origin data needs updating (done 2026-12-20: 20 more countries, 115 of 196 covered, 81 to go)
+- [x] **Dominoes**: Jamaica, Trinidad and Tobago, Bahamas, Haiti, Grenada, Saint Kitts and Nevis, Saint Lucia, Saint Vincent and the Grenadines, Dominica, Guyana, Honduras, Nicaragua, El Salvador, Costa Rica, Mauritius, Seychelles
+- [x] **Morabaraba** (as Umlabalaba): Eswatini
+- [x] **Oware** (as Ouri / Ouril): Cape Verde, Guinea-Bissau, Sao Tome and Principe
 
 From section 21
 - [ ] **Shax**: Somalia, Djibouti
