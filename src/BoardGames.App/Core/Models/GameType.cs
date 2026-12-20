@@ -90,5 +90,6 @@ public enum GameType
     Goofspiel,
     Minesweeper,
     Nonogram,
-    Concentration
+    Concentration,
+    LetterMaze
 }

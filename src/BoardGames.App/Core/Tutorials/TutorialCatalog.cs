@@ -397,6 +397,14 @@ public static class TutorialCatalog
             Play("Line up another shot."),
             Say("Clear all nine of your coins once the queen is covered to win. " + Finish),
         ]),
+        new(GameType.LetterMaze,
+        [
+            Say("Sixteen letter dice sit in a 4 × 4 grid. On your turn, trace a word of three letters or more through letters that touch: across, up and down, or corner to corner. Each die can be used once in a word."),
+            Play("Shake the letters, then click the letters of a word one by one and play it."),
+            Say("Long words score far more: 5 letters 2 points, 6 letters 3, 7 letters 5, and 8 or more 11. A word can only be played once, so the computer can take words you saw. A word not in the list loses the turn."),
+            Play("Trace another word and play it. Click a letter you've already used to go back to it."),
+            Say("Everyone has ten turns. The most points wins. " + Finish),
+        ]),
         new(GameType.Concentration,
         [
             Say("Twenty-four cards lie face down: twelve pairs. A pair is two cards of the same rank and colour, like the 7♥ and the 7♦."),

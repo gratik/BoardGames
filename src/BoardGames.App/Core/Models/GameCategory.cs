@@ -122,6 +122,7 @@ public static class GameCategories
 
         [GameType.Minesweeper] = GameCategory.Puzzles,
         [GameType.Nonogram] = GameCategory.Puzzles,
+        [GameType.LetterMaze] = GameCategory.Puzzles,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>
@@ -145,7 +146,7 @@ public static class GameCategories
         GameCategory.CardsAndTiles => "Cards & tiles",
         GameCategory.Deduction => "Bluff & deduce",
         GameCategory.Skill => "Aim & skill",
-        GameCategory.Puzzles => "Logic puzzles",
+        GameCategory.Puzzles => "Puzzles & words",
         _ => category.ToString(),
     };
 

@@ -70,6 +70,11 @@
             var (boxText, boxClass) = ShutFace;
             <span class="yacht-cell @boxClass">@boxText</span>
         }
+        else if (CurrentGame == GameType.LetterMaze && BoardSize == LetterMazeRules.Size)
+        {
+            var (text, mazeClass) = LetterMazeFace;
+            <span class="yacht-cell @mazeClass">@text</span>
+        }
         else if (CurrentGame == GameType.Concentration && BoardSize == ConcentrationRules.Size)
         {
             var (text, pairClass) = ConcentrationFace;
@@ -252,6 +257,16 @@
         }
     }
 
+    /// <summary>Letter Maze: a letter die (held when it's in the word being traced), a letter of the last word, or a player's points.</summary>
+    private (string Text, string Class) LetterMazeFace => (Index / LetterMazeRules.Size, Piece) switch
+    {
+        ( < LetterMazeRules.StateRow, PieceType.Pawn) => (LetterMazeRules.Face(Count % 100), "yacht-die"),
+        ( < LetterMazeRules.StateRow, PieceType.Hit) => (LetterMazeRules.Face(Count % 100), "yacht-die maze-held"),
+        (LetterMazeRules.WordRow, _) when Count > 0 => (LetterMazeRules.Face(Count), "yacht-total"),
+        (LetterMazeRules.PointsRow, PieceType.King) => ($"{Count}", "yacht-total"),
+        _ => ("", ""),
+    };
+
     /// <summary>Concentration: a card face down (a dot once seen), face up, or a player's pairs.</summary>
     private (string Text, string Class) ConcentrationFace => Piece switch
     {
@@ -331,7 +346,7 @@
             if (Index < FarkleRules.Dice)
                 return Piece == PieceType.None ? ("", "")
                     : ("⚀⚁⚂⚃⚄⚅"[Count % FarkleRules.PickedFlag - 1].ToString(),
-                       Count >= FarkleRules.AsideFlag ? "yacht-die farkle-aside" : Count >= FarkleRules.PickedFlag ? "yacht-die yacht-held" : "yacht-die");
+                       Count >= FarkleRules.AsideFlag ? "yacht-die farkle-aside" : Count >= FarkleRules.PickedFlag ? "yacht-die maze-held" : "yacht-die");
             if (Index == FarkleRules.CupCell) return Value == Player.None ? ("", "") : ("🎲", "yacht-cup");
             if (Index == FarkleRules.TurnCell) return Value == Player.None ? ("", "") : ($"+{Count}", "yacht-pencil");
             if (Index % FarkleRules.Size == 0 && Value != Player.None) return ($"{Count}", "yacht-total");
@@ -345,7 +360,7 @@
         get
         {
             if (YachtRules.IsDie(Index))
-                return Piece == PieceType.None ? ("", "") : ("⚀⚁⚂⚃⚄⚅"[Count % YachtRules.HeldFlag - 1].ToString(), Count >= YachtRules.HeldFlag ? "yacht-die yacht-held" : "yacht-die");
+                return Piece == PieceType.None ? ("", "") : ("⚀⚁⚂⚃⚄⚅"[Count % YachtRules.HeldFlag - 1].ToString(), Count >= YachtRules.HeldFlag ? "yacht-die maze-held" : "yacht-die");
             if (Index == YachtRules.CupCell) return Value == Player.None ? ("", "") : ($"🎲 {Count}/{YachtRules.Rolls}", "yacht-cup");
             if (YachtRules.LineAt(BoardSize, Index) is not { } box) return ("", "");
             if (Index % BoardSize == 0) return (YachtRules.Name(box), "yacht-label");

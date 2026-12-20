@@ -138,6 +138,7 @@ export class PieceFactory {
             case 'Carrom': return piece === 'King' ? this.carromStriker(owner) : this.carromCoin(piece === 'Queen' ? 0 : owner);
             case 'LiarsDice': return this.liarsPiece(piece, owner, variant);
             case 'Concentration': return piece === 'King' ? this.pairsPile(owner, variant) : piece === 'Mark' ? null : this.crazyCard(variant);
+            case 'LetterMaze': return this.mazePiece(piece, owner, variant);
             case 'Minesweeper': return this.minePiece(piece, variant);
             case 'Nonogram': return this.nonoPiece(piece, variant);
             case 'Goofspiel': return piece === 'King' ? this.goofScore(owner, variant) : piece === 'Pawn' && owner === 0 ? null : this.crazyCard(variant);
@@ -1038,6 +1039,98 @@ export class PieceFactory {
             const stack = this.klondikeCards(`s|${n * 2}`);
             if (stack) { stack.position.x = -0.6; stack.parent = root; }
         }
+        return root;
+    }
+
+    // Letter Maze ----------------------------------------------------------------
+
+    /** Letter Maze: a letter die (lifted on gold, with its place, while in the word), a letter of the last word, a score, or what the last word scored. */
+    mazePiece(piece, owner, variant) {
+        const [kind, a, b] = variant.split('|');
+        const n = parseInt(a, 10) || 0;
+        if (kind === 'p') return piece === 'King' ? this.goofScore(owner, `${n}`, 'points') : null;
+        if (kind === 'd') return n > 0 && (piece === 'Pawn' || piece === 'Hit') ? this.mazeDie(n, piece === 'Hit' ? parseInt(b, 10) || 0 : 0) : null;
+        if (kind === 'w') return piece === 'Mark' && n > 0 ? this.mazeTile(n, owner) : null;
+        if (kind === 'l') return piece === 'Mark' || piece === 'Hit' ? this.mazeNote(piece === 'Mark' ? n - 1 : -1, owner) : null;
+        return null;
+    }
+
+    mazeFace(letter) { return letter === 17 ? 'Qu' : String.fromCharCode(64 + letter); }
+
+    mazeDie(letter, place) {
+        const B = this.B;
+        const face = this.mazeFace(letter), held = place > 0;
+        const root = this.root(`maze-die-${letter}-${place}`);
+        const key = `maze-face-${letter}-${held ? 1 : 0}`;
+        const mat = this.mats.canvas(key, 256, 256, (ctx, w, h) => {
+            ctx.fillStyle = held ? '#ffe9a8' : '#f6f1e2'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#1d1a16'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = `800 ${face.length > 1 ? 122 : 168}px Georgia, serif`;
+            ctx.fillText(face, w / 2, h / 2 + 10);
+            if (face === 'M' || face === 'W' || face === 'N' || face === 'Z') { ctx.fillRect(w / 2 - 34, h - 44, 68, 10); } // so M and W can't be read upside down
+        }, { gloss: 0.5 });
+        const s = 0.88;
+        const cube = B.MeshBuilder.CreateBox('maze-die', { size: s }, this.scene);
+        cube.position.y = s / 2 + (held ? 0.18 : 0);
+        cube.material = this.mats.plastic(held ? '#ffe9a8' : '#f6f1e2', { gloss: 0.6 });
+        cube.parent = root;
+        const top = B.MeshBuilder.CreatePlane('maze-letter', { width: s * 0.98, height: s * 0.98 }, this.scene);
+        top.rotation.x = Math.PI / 2; top.position.y = s / 2 + 0.002;
+        top.material = mat; top.isPickable = false; top.parent = cube;
+        if (held) {
+            const glow = B.MeshBuilder.CreateTorus('maze-held', { diameter: 1.12, thickness: 0.045, tessellation: 32 }, this.scene);
+            glow.position.y = 0.04;
+            glow.material = this.mats.plastic('#f2c14e', { gloss: 0.6, emissive: 0.5 }); glow.parent = root;
+            const tagKey = `maze-place-${place}`;
+            const tagMat = this.mats.canvas(tagKey, 96, 96, (ctx, w, h) => {
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = '#b8860b'; ctx.beginPath(); ctx.arc(w / 2, h / 2, w / 2 - 3, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fff'; ctx.font = '800 54px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(`${place}`, w / 2, h / 2 + 3);
+            }, { alpha: true, emissive: 0.4 });
+            const tag = B.MeshBuilder.CreatePlane('maze-place', { width: 0.3, height: 0.3 }, this.scene);
+            tag.rotation.x = Math.PI / 2; tag.position.set(0.36, s + 0.18 + 0.004, -0.36);
+            tag.material = tagMat; tag.isPickable = false; tag.parent = root;
+        }
+        return root;
+    }
+
+    /** A small letter tile of the last word, edged in the colour of the player who played it. */
+    mazeTile(letter, owner) {
+        const B = this.B;
+        const face = this.mazeFace(letter), ink = this.ownerHex(owner);
+        const key = `maze-tile-${letter}-${ink}`;
+        const root = this.root(key);
+        const mat = this.mats.canvas(key, 128, 128, (ctx, w, h) => {
+            ctx.fillStyle = '#f6f1e2'; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = ink; ctx.lineWidth = 12; ctx.strokeRect(6, 6, w - 12, h - 12);
+            ctx.fillStyle = '#1d1a16'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = `800 ${face.length > 1 ? 58 : 80}px Georgia, serif`; ctx.fillText(face, w / 2, h / 2 + 5);
+        }, { gloss: 0.3 });
+        const tile = B.MeshBuilder.CreateBox('maze-tile', { width: 0.58, height: 0.08, depth: 0.58 }, this.scene);
+        tile.position.y = 0.04; tile.material = this.mats.plastic('#f6f1e2', { gloss: 0.3 }); tile.parent = root;
+        const top = B.MeshBuilder.CreatePlane('maze-tile-face', { width: 0.57, height: 0.57 }, this.scene);
+        top.rotation.x = Math.PI / 2; top.position.y = 0.082;
+        top.material = mat; top.isPickable = false; top.parent = root;
+        return root;
+    }
+
+    /** What the last word scored ("+3 points"), or that it wasn't in the word list, chalked in the player's colour. */
+    mazeNote(points, owner) {
+        const B = this.B;
+        const ink = this.ownerHex(owner), text = points < 0 ? 'not a word' : `+${points} ${points === 1 ? 'point' : 'points'}`;
+        const key = `maze-note-${points}-${ink}`;
+        const root = this.root(key);
+        const mat = this.mats.canvas(key, 512, 96, (ctx, w, h) => {
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = 'rgba(15, 18, 35, 0.8)'; ctx.beginPath(); ctx.roundRect(4, 4, w - 8, h - 8, 20); ctx.fill();
+            ctx.strokeStyle = ink; ctx.lineWidth = 5; ctx.stroke();
+            ctx.fillStyle = points < 0 ? '#ffb3a8' : '#f4f1e6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '700 54px Georgia, serif'; ctx.fillText(text, w / 2, h / 2 + 3);
+        }, { alpha: true, gloss: 0.05, emissive: 0.35 });
+        const plane = B.MeshBuilder.CreatePlane('maze-note', { width: 3.0, height: 0.56 }, this.scene);
+        plane.rotation.x = Math.PI / 2; plane.position.y = 0.006;
+        plane.material = mat; plane.isPickable = false; plane.parent = root;
         return root;
     }
 

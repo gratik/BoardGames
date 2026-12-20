@@ -18,4 +18,9 @@
     <InternalsVisibleTo Include="BoardGames.Tests" />
   </ItemGroup>
 
+  <!-- Letter Maze's word list: ENABLE (public domain), 3 to 16 letters, with offensive words taken out. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Core\Words\words.txt.gz" LogicalName="BoardGames.Words.gz" />
+  </ItemGroup>
+
 </Project>

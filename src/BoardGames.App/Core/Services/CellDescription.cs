@@ -255,7 +255,7 @@ public static class CellDescription
 
     /// <summary>The full label, e.g. "e4, White knight".</summary>
     public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>
-        DominoesState(game, index, size, owner, piece, count, visible) ?? CrazyEightsState(game, index, size, owner, piece, count, visible) ?? GinRummyState(game, index, size, owner, piece, count, visible) ?? CribbageState(game, index, size, owner, piece, count, visible) ?? HeartsState(game, index, size, owner, piece, count, visible) ?? MahjongState(game, index, size, owner, piece, count, visible) ?? WhistState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? (game == GameType.Concentration && size == ConcentrationRules.Size ? ConcentrationCell(index, owner, piece, count) : null) ?? (game == GameType.Minesweeper && MinesweeperRules.Sizes.Contains(size) ? MinesweeperCell(index, size, piece, count) : null) ?? (game == GameType.Nonogram && NonogramRules.Sizes.Contains(size) ? NonogramCell(index, size, piece, count) : null) ?? (game == GameType.Goofspiel && size == GoofspielRules.Size ? GoofspielCell(index, owner, piece, visible ? count : 0) : null) ?? (game == GameType.LiarsDice && size == LiarsDiceRules.Size ? LiarsDiceCell(index, owner, piece, visible ? count : 0) : null) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
+        DominoesState(game, index, size, owner, piece, count, visible) ?? CrazyEightsState(game, index, size, owner, piece, count, visible) ?? GinRummyState(game, index, size, owner, piece, count, visible) ?? CribbageState(game, index, size, owner, piece, count, visible) ?? HeartsState(game, index, size, owner, piece, count, visible) ?? MahjongState(game, index, size, owner, piece, count, visible) ?? WhistState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? (game == GameType.LetterMaze && size == LetterMazeRules.Size ? LetterMazeCell(index, owner, piece, count) : null) ?? (game == GameType.Concentration && size == ConcentrationRules.Size ? ConcentrationCell(index, owner, piece, count) : null) ?? (game == GameType.Minesweeper && MinesweeperRules.Sizes.Contains(size) ? MinesweeperCell(index, size, piece, count) : null) ?? (game == GameType.Nonogram && NonogramRules.Sizes.Contains(size) ? NonogramCell(index, size, piece, count) : null) ?? (game == GameType.Goofspiel && size == GoofspielRules.Size ? GoofspielCell(index, owner, piece, visible ? count : 0) : null) ?? (game == GameType.LiarsDice && size == LiarsDiceRules.Size ? LiarsDiceCell(index, owner, piece, visible ? count : 0) : null) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
         ?? MarkerState(game, index, size, owner, piece, count) ?? ShogiState(game, index, size, owner, piece, count)
         ?? (game == GameType.Bao && size == BaoRules.Size && index < size * size && BaoRules.PitOf(index) is null && index is not (BaoRules.HandX or BaoRules.HandO) ? "Not a pit" : null)
         ?? $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
@@ -747,6 +747,24 @@ public static class CellDescription
             return $"Aim at {Mm(x)} across, {Mm(y)} up";
         }
         return "Empty space";
+    }
+
+    private static string LetterMazeCell(int index, Player owner, PieceType piece, int count)
+    {
+        static string Name(Player p) => p switch { Player.X => "X", Player.O => "O", _ => $"player {(int)p}" };
+        int row = index / LetterMazeRules.Size, col = index % LetterMazeRules.Size;
+        if (row < LetterMazeRules.StateRow)
+            return piece switch
+            {
+                PieceType.Pawn => $"Letter {row + 1}-{col + 1}: {LetterMazeRules.Face(count % 100)}",
+                PieceType.Hit => $"Letter {row + 1}-{col + 1}: {LetterMazeRules.Face(count % 100)}, letter {count / 100} of the word",
+                _ => "Empty",
+            };
+        if (row == LetterMazeRules.WordRow && count > 0) return $"A letter of the last word: {LetterMazeRules.Face(count)}";
+        if (row == LetterMazeRules.PointsRow && owner != Player.None) return $"{Name(owner)}: {count} {(count == 1 ? "point" : "points")}";
+        if (index == LetterMazeRules.LastCell && piece == PieceType.Mark) return $"{Name(owner)} scored {count - 1}";
+        if (index == LetterMazeRules.LastCell && piece == PieceType.Hit) return $"{Name(owner)}'s word wasn't in the list";
+        return "Empty";
     }
 
     private static string ConcentrationCell(int index, Player owner, PieceType piece, int count)

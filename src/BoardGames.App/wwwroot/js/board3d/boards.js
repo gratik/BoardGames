@@ -87,6 +87,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'LiarsDice': return buildLiarsDice(B, scene, mats, state);
         case 'Goofspiel': return buildGoofspiel(B, scene, mats, state);
         case 'Concentration': return buildConcentration(B, scene, mats, state);
+        case 'LetterMaze': return buildLetterMaze(B, scene, mats, state);
         case 'Minesweeper': return buildMinesweeper(B, scene, mats, state);
         case 'Nonogram': return buildNonogram(B, scene, mats, state);
         case 'Carrom': return buildCarrom(B, scene, mats, state);
@@ -5586,4 +5587,63 @@ function buildCarrom(B, scene, mats, state) {
     for (let k = 0; k < CARROM.coins; k++) cells.set(CARROM.coinCell(k), { pos: new B.Vector3(0, 0.002, 0), pick: null, free: true });
     cells.set(CARROM.strikerCell, { pos: new B.Vector3(0, 0.002, 0), pick: null, free: true });
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.55 }, markerLift: 0.012, hoverSize: 0.3 };
+}
+
+// ── Letter Maze: the letter dice in a tray, the last word laid out above, the points along the near edge ─
+
+/** As LetterMazeRules: a 16-wide grid; dice in the top-left 4×4 or 5×5, row 6 the state, row 7 the last word, row 8 the points. */
+export const MAZE = {
+    side: variant => (variant === 1 ? 5 : 4),
+    gap: 1.12,
+};
+
+function buildLetterMaze(B, scene, mats, state) {
+    const n = MAZE.side(state.variant ?? 0), players = Math.max(2, Math.min(4, state.players ?? 2));
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const half = (n - 1) / 2, trayW = n * MAZE.gap + 0.5;
+    const wordZ = half * MAZE.gap + 1.55, pointsZ = -half * MAZE.gap - 1.65;
+    const W = Math.max(trayW + 3, 12.4), top = wordZ + 1.5, bottom = pointsZ - 1.0, D = top - bottom, cz = (top + bottom) / 2;
+
+    const rim = B.MeshBuilder.CreateBox('maze-rim', { width: W + 0.6, height: 0.3, depth: D + 0.6 }, scene);
+    rim.position.set(0, -0.16, cz);
+    rim.material = mats.wood('maze-rim', '#5a3a22', '#2a180c', 1972, 0.5);
+    rim.receiveShadows = true; rim.isPickable = false; rim.parent = root;
+    const felt = B.MeshBuilder.CreateGround('maze-felt', { width: W, height: D }, scene);
+    felt.position.set(0, 0.001, cz);
+    felt.material = mats.canvas(`maze-felt-${n}`, Math.round(W * 50), Math.round(D * 50), (ctx, w, h) => {
+        ctx.fillStyle = '#7a2730'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 14000; k++) { ctx.fillStyle = k % 2 ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 230, 220, 0.035)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 2, 2); }
+        const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.15, w / 2, h / 2, w * 0.6);
+        g.addColorStop(0, 'rgba(255, 245, 225, 0.08)'); g.addColorStop(1, 'rgba(0, 0, 0, 0.32)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    }, { gloss: 0.03 });
+    felt.receiveShadows = true; felt.isPickable = false; felt.parent = root;
+
+    // The tray the dice sit in: a dark wooden well with a raised lip.
+    const tray = B.MeshBuilder.CreateBox('maze-tray', { width: trayW, height: 0.06, depth: trayW }, scene);
+    tray.position.set(0, 0.03, 0);
+    tray.material = mats.wood('maze-tray', '#3b2414', '#1c0f07', 1973, 0.4);
+    tray.receiveShadows = true; tray.isPickable = false; tray.parent = root;
+    for (const [x, z, w, d] of [[0, trayW / 2, trayW + 0.24, 0.12], [0, -trayW / 2, trayW + 0.24, 0.12], [trayW / 2, 0, 0.12, trayW], [-trayW / 2, 0, 0.12, trayW]]) {
+        const lip = B.MeshBuilder.CreateBox('maze-lip', { width: w, height: 0.22, depth: d }, scene);
+        lip.position.set(x, 0.11, z);
+        lip.material = mats.wood('maze-rim', '#5a3a22', '#2a180c', 1972, 0.5);
+        lip.receiveShadows = true; lip.isPickable = false; lip.parent = root;
+    }
+
+    const place = (cell, x, z, w, d, y = 0.006) => {
+        const pick = B.MeshBuilder.CreateBox(`tile-${cell}`, { width: w, height: TILE_H, depth: d }, scene);
+        pick.position.set(x, y - TILE_H / 2, z);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos: new B.Vector3(x, y, z), pick });
+    };
+    for (let r = 0; r < n; r++)
+        for (let c = 0; c < n; c++) place(r * 16 + c, (c - half) * MAZE.gap, (half - r) * MAZE.gap, 1.05, 1.05, 0.06);
+    // The last word, its letters in a row above the tray, and what it scored at the end of the row.
+    for (let c = 0; c < 16; c++) place(7 * 16 + c, (c - 7.5) * 0.66, wordZ, 0.6, 0.6);
+    place(6 * 16 + 3, 0, wordZ + 0.85, 3.2, 0.6);
+    // Each player's points, along the near edge.
+    for (let p = 1; p <= players; p++) place(8 * 16 + p - 1, (p - (players + 1) / 2) * Math.min(3.2, W / players), pointsZ, 1.6, 1.0);
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.55 }, markerLift: 0.5 };
 }

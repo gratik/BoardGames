@@ -253,6 +253,7 @@
 .yacht-score { font-weight: 700; }
 .yacht-pencil { font-style: italic; opacity: 0.55; }
 .yacht-total { font-weight: 800; text-decoration: underline double; }
+.maze-held { color: #b8860b; text-decoration: underline; }
 
 /* Farkle: dice set aside earlier in the turn fade back. */
 .farkle-aside { opacity: 0.45; }

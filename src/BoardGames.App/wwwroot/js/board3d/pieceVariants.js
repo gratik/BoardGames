@@ -68,6 +68,13 @@ export function variantFor(state, i, piece) {
             if (Math.floor(i / 14) === 7) return `${n}`; // a player's pairs
             return `${n > 0 ? n : 100}|0`; // a card face up, or its back
         }
+        case 'LetterMaze': {
+            const n = state.counts[i] ?? 0, row = Math.floor(i / 16);
+            if (row < 6) return `d|${n % 100}|${Math.floor(n / 100)}`; // a die: its letter, and its place in the word being traced
+            if (row === 7) return `w|${n}`; // a letter of the last word
+            if (row === 8) return `p|${n}`; // a player's points
+            return `l|${n}`; // what the last word scored
+        }
         case 'Minesweeper': return `${state.counts[i] ?? 0}`; // a number, or which mine went off
         case 'Nonogram': return `${state.counts[i] ?? 0}`; // a clue (+100 once its line matches)
         case 'Goofspiel': {
