@@ -8,6 +8,7 @@ import { normaliseHex } from './materials.js';
 import { backgammonCell, mancalaLayout } from './boards.js';
 import { MOVEMENT_GAMES, LINE_GAMES, LAST_MOVE_TILES, LAST_MOVE_RINGS, GHOST_GAMES, COLOURS } from './palette.js';
 import { variantFor } from './pieceVariants.js';
+import { CARROM, firstContact } from './carromPhysics.js';
 
 export const markerMethods = {
     // ── Markers & highlights ────────────────────────────────────────
@@ -251,6 +252,46 @@ export const markerMethods = {
                     m.position.set(p.x, p.y, p.z - 0.55);
                     this.addMarker(m, COLOURS.valid, 0.55, true);
                 } else if (i === state.size + 2) this.ring(i, COLOURS.submit, 1.5, 0.05, true, 0.8);
+            }
+        }
+
+        // Carrom: the aim, from the striker to where it first meets a coin (with a ghost of the
+        // striker there) or a cushion, and a faint ring round the striker to be shot.
+        if (game === 'Carrom') {
+            const B = this.B, counts = state.counts ?? [];
+            const sc = counts[CARROM.strikerCell] ?? 0;
+            const aim = CARROM.decodeAim(counts[CARROM.aimCell] ?? 0);
+            if (sc && sc < CARROM.pocketed && state.owners[CARROM.strikerCell]) {
+                const s = CARROM.decodePos(sc);
+                const ring = B.MeshBuilder.CreateTorus('carrom-ring', { diameter: 0.5, thickness: 0.025, tessellation: 40 }, this.scene);
+                ring.position.set(s.x / 100, 0.02, s.y / 100);
+                this.addMarker(ring, COLOURS.valid, 0.7, !aim);
+                if (aim) {
+                    const coins = [];
+                    for (let k = 0; k < CARROM.coins; k++) {
+                        const c = counts[CARROM.coinCell(k)] ?? 0;
+                        if (c && c < CARROM.pocketed) coins.push(CARROM.decodePos(c));
+                    }
+                    const hit = firstContact(s.x, s.y, aim.x, aim.y, coins);
+                    if (hit) {
+                        const len = Math.hypot(hit.x - s.x, hit.y - s.y) / 100;
+                        const line = B.MeshBuilder.CreateBox('carrom-aim', { width: len, height: 0.006, depth: 0.03 }, this.scene);
+                        line.position.set((s.x + hit.x) / 200, 0.02, (s.y + hit.y) / 200);
+                        line.rotation.y = -Math.atan2(hit.y - s.y, hit.x - s.x);
+                        this.addMarker(line, COLOURS.hint, 0.85, false);
+                        const ghost = B.MeshBuilder.CreateTorus('carrom-ghost', { diameter: 0.413, thickness: 0.02, tessellation: 40 }, this.scene);
+                        ghost.position.set(hit.x / 100, 0.02, hit.y / 100);
+                        this.addMarker(ghost, COLOURS.hint, 0.8, false);
+                        if (hit.coin) {
+                            // Which way the coin will go: from the striker's centre at contact through the coin's.
+                            const dx = hit.coin.x - hit.x, dy = hit.coin.y - hit.y, dl = Math.hypot(dx, dy) || 1;
+                            const tail = B.MeshBuilder.CreateBox('carrom-coin-path', { width: 1.2, height: 0.006, depth: 0.02 }, this.scene);
+                            tail.position.set((hit.coin.x + dx / dl * 60) / 100, 0.02, (hit.coin.y + dy / dl * 60) / 100);
+                            tail.rotation.y = -Math.atan2(dy, dx);
+                            this.addMarker(tail, COLOURS.valid, 0.45, false);
+                        }
+                    }
+                }
             }
         }
 

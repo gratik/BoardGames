@@ -135,6 +135,7 @@ export class PieceFactory {
             case 'Hedgerow': return piece === 'Pawn' ? this.hedgePawn(owner) : this.hedge(variant);
             case 'ShutTheBox': return piece === 'Pawn' ? this.boxTile(variant) : piece === 'Hit' ? this.yachtDie(`${variant}|0`)
                 : piece === 'Queen' ? this.yachtCup(owner, '0', false) : this.yachtScore(owner, 'King', variant);
+            case 'Carrom': return piece === 'King' ? this.carromStriker(owner) : this.carromCoin(piece === 'Queen' ? 0 : owner);
             case 'Farkle': return piece === 'Hit' ? this.farkleDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, '0', false) : piece === 'King' || piece === 'Queen' ? this.yachtScore(owner, piece, variant) : null;
             case 'Yacht': return piece === 'Hit' ? this.yachtDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, variant) : this.yachtScore(owner, piece, variant);
             case 'ChineseCheckers': return this.marble(owner);
@@ -1000,6 +1001,35 @@ export class PieceFactory {
             glow.position.set(0, 0.02, moved ? -2.0 : 0);
             glow.material = this.mats.plastic('#f2c14e', { gloss: 0.6, emissive: 0.5 }); glow.parent = root;
         }
+        return root;
+    }
+
+    // Carrom --------------------------------------------------------------------
+
+    /** A carrom coin (owner 1 white, 2 black, 0 the red queen): a flat turned disc with grooves. */
+    carromCoin(owner) {
+        const B = this.B;
+        const root = this.root(`carrom-coin-${owner}`);
+        const colour = owner === 1 ? '#f1e6cf' : owner === 2 ? '#2a2320' : '#c0262d';
+        const mat = this.mats.plastic(colour, { gloss: 0.55 });
+        const disc = B.MeshBuilder.CreateCylinder('carrom-coin', { diameter: 0.302, height: 0.075, tessellation: 40 }, this.scene);
+        disc.position.y = 0.0375; disc.material = mat; disc.parent = root;
+        const groove = this.mats.plastic(owner === 1 ? '#c9b48e' : owner === 2 ? '#4a3e38' : '#8a1a1e', { gloss: 0.4 });
+        for (const d of [0.22, 0.12]) {
+            const ring = B.MeshBuilder.CreateTorus('carrom-groove', { diameter: d, thickness: 0.012, tessellation: 32 }, this.scene);
+            ring.position.y = 0.076; ring.scaling.y = 0.3; ring.material = groove; ring.parent = root;
+        }
+        return root;
+    }
+
+    /** The striker: bigger and heavier, ivory with a ring in the colour of the player shooting. */
+    carromStriker(owner) {
+        const B = this.B;
+        const root = this.root(`carrom-striker-${owner}`);
+        const disc = B.MeshBuilder.CreateCylinder('carrom-striker', { diameter: 0.413, height: 0.085, tessellation: 48 }, this.scene);
+        disc.position.y = 0.0425; disc.material = this.mats.plastic('#f7f1e4', { gloss: 0.85 }); disc.parent = root;
+        const ring = B.MeshBuilder.CreateTorus('carrom-striker-ring', { diameter: 0.3, thickness: 0.03, tessellation: 40 }, this.scene);
+        ring.position.y = 0.086; ring.scaling.y = 0.3; ring.material = this.mats.plastic(this.ownerHex(owner), { gloss: 0.6, emissive: 0.2 }); ring.parent = root;
         return root;
     }
 

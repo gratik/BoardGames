@@ -1,6 +1,7 @@
 // Static board geometry per game, plus the cell → world position map used for pieces and picking.
 
 import { drawWoodGrain, drawNoise } from './materials.js';
+import { CARROM } from './carromPhysics.js';
 
 const TILE_H = 0.05;
 
@@ -83,6 +84,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'LandlordsGame': return buildLandlord(B, scene, mats, state);
         case 'Yacht': return buildYacht(B, scene, mats, state);
         case 'Farkle': return buildFarkle(B, scene, mats, state);
+        case 'Carrom': return buildCarrom(B, scene, mats, state);
         case 'ShutTheBox': return buildShutTheBox(B, scene, mats, state);
         case 'Nim': return buildNim(B, scene, mats, state);
         case 'UltimateTicTacToe': return buildUltimate(B, scene, mats, state);
@@ -5154,4 +5156,114 @@ function buildFarkle(B, scene, mats, state) {
         place(p * 8, FARKLE.slateX + 0.35, slateZ + slateD / 2 - z / 100, 2.0, 0.9, 0.065);
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.68 }, markerLift: 0.012 };
+}
+
+// ── Carrom: a square plywood board in a wide frame, a pocket in each corner ─
+
+/**
+ * As CarromRules: millimetres on the board become units of 100 mm (x across, z = y up the board).
+ * Aim points are cells r × 28 + c (r, c < 25), 30 mm apart; baseline spots are rows 25 (White, bottom)
+ * and 26 (Black, top); the coins and striker are drawn where their counts say, so their cells sit at
+ * the centre and the pieces carry the offset (`carromOffset`).
+ */
+export const CARROM_BOARD = {
+    scale: 0.01,
+    aim: (r, c) => ({ x: (-360 + 30 * c) / 100, z: (360 - 30 * r) / 100 }),
+    baseline: k => (-234 + 18 * k) / 100,
+};
+
+/** Where a coin or the striker is drawn, from its count: on the board, or in its holder's tray beside it. */
+export function carromOffset(count) {
+    if (count >= CARROM.pocketed) {
+        const holder = Math.floor(count / 1000) % 10, slot = count % 1000;
+        const side = holder === 2 ? 1 : -1;
+        return { x: 4.75 + (slot % 3) * 0.36, z: side * (0.9 + Math.floor(slot / 3) * 0.36), tray: true };
+    }
+    const p = CARROM.decodePos(count);
+    return { x: p.x / 100, z: p.y / 100, tray: false };
+}
+
+function buildCarrom(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const S = 7.4, frame = 0.75;
+
+    const base = B.MeshBuilder.CreateBox('carrom-frame', { width: S + frame * 2, height: 0.3, depth: S + frame * 2 }, scene);
+    base.position.y = -0.17;
+    base.material = mats.wood('carrom-frame', '#3a2212', '#1a0d05', 1988, 0.45);
+    base.receiveShadows = true; base.isPickable = false; base.parent = root;
+    // The raised cushion rails of the frame.
+    for (const [w, d, x, z] of [[S + frame * 2, frame, 0, (S + frame) / 2], [S + frame * 2, frame, 0, -(S + frame) / 2], [frame, S, (S + frame) / 2, 0], [frame, S, -(S + frame) / 2, 0]]) {
+        const rail = B.MeshBuilder.CreateBox('carrom-rail', { width: w, height: 0.14, depth: d }, scene);
+        rail.position.set(x, 0.05, z);
+        rail.material = base.material; rail.isPickable = false; rail.receiveShadows = true; rail.parent = root;
+    }
+
+    const px = 1024, mm = px / 740;
+    const surface = B.MeshBuilder.CreateGround('carrom-surface', { width: S, height: S }, scene);
+    surface.position.y = 0.001;
+    surface.material = mats.canvas('carrom-surface', px, px, (ctx, w) => {
+        drawWoodGrain(ctx, w, '#ecd3a4', '#d7b47e', 1956, 70);
+        const X = v => w / 2 + v * mm, Y = v => w / 2 - v * mm;
+        ctx.lineCap = 'round';
+        // Baselines on all four sides: two lines with a red circle at each end.
+        for (let side = 0; side < 4; side++) {
+            ctx.save(); ctx.translate(w / 2, w / 2); ctx.rotate(side * Math.PI / 2); ctx.translate(-w / 2, -w / 2);
+            ctx.strokeStyle = '#1c1c1c'; ctx.lineWidth = 2.2;
+            for (const y of [-252 + 15.9, -252 - 15.9]) { ctx.beginPath(); ctx.moveTo(X(-235), Y(y)); ctx.lineTo(X(235), Y(y)); ctx.stroke(); }
+            for (const x of [-235, 235]) {
+                ctx.fillStyle = '#b3242a'; ctx.beginPath(); ctx.arc(X(x), Y(-252), 15.9 * mm, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#1c1c1c'; ctx.lineWidth = 1.6; ctx.stroke();
+            }
+            // The arrow towards each corner pocket.
+            ctx.strokeStyle = '#1c1c1c'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(X(-270), Y(-270)); ctx.lineTo(X(-140), Y(-140)); ctx.stroke();
+            ctx.beginPath(); ctx.arc(X(-150), Y(-150), 32 * mm, Math.PI * 0.75 - 0.9, Math.PI * 0.75 + 0.9); ctx.stroke();
+            ctx.restore();
+        }
+        // The centre: an outer circle and the ornament the coins are set on.
+        ctx.strokeStyle = '#1c1c1c'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(X(0), Y(0), 85 * mm, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#b3242a'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(X(0), Y(0), 16 * mm, 0, Math.PI * 2); ctx.stroke();
+        for (let k = 0; k < 8; k++) {
+            const a = k * Math.PI / 4;
+            ctx.beginPath(); ctx.moveTo(X(Math.cos(a) * 20), Y(Math.sin(a) * 20)); ctx.lineTo(X(Math.cos(a) * 75), Y(Math.sin(a) * 75)); ctx.stroke();
+        }
+        // The pockets.
+        for (const [x, y] of CARROM.pockets) {
+            ctx.fillStyle = '#120a06'; ctx.beginPath(); ctx.arc(X(x), Y(y), CARROM.pocketR * mm * 1.05, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#5a3a20'; ctx.lineWidth = 3; ctx.stroke();
+        }
+    }, { gloss: 0.35 });
+    surface.receiveShadows = true; surface.isPickable = false; surface.parent = root;
+
+    // The trays beside the board for pocketed coins: White's nearer, Black's further away.
+    for (const side of [-1, 1]) {
+        const tray = B.MeshBuilder.CreateBox('carrom-tray', { width: 1.3, height: 0.08, depth: 1.5 }, scene);
+        tray.position.set(5.11, -0.27, side * 1.45);
+        tray.material = mats.wood('carrom-tray', '#5a3a20', '#2a180a', 77, 0.4);
+        tray.receiveShadows = true; tray.isPickable = false; tray.parent = root;
+    }
+    const table = B.MeshBuilder.CreateBox('carrom-table', { width: 12.5, height: 0.2, depth: 9.6 }, scene);
+    table.position.set(0.9, -0.42, 0);
+    table.material = mats.wood('carrom-table', '#6e4a2c', '#3e2814', 2018, 0.4);
+    table.receiveShadows = true; table.isPickable = false; table.parent = root;
+
+    const place = (cell, x, z, w, d, y = 0) => {
+        const pick = B.MeshBuilder.CreateBox(`tile-${cell}`, { width: w, height: TILE_H, depth: d }, scene);
+        pick.position.set(x, y - TILE_H / 2 + 0.002, z);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos: new B.Vector3(x, 0.002, z), pick });
+    };
+    for (let r = 0; r < 25; r++)
+        for (let c = 0; c < 25; c++) { const p = CARROM_BOARD.aim(r, c); place(r * 28 + c, p.x, p.z, 0.3, 0.3); }
+    for (let k = 0; k < 27; k++) {
+        place(25 * 28 + k, CARROM_BOARD.baseline(k), -2.52, 0.18, 0.34, 0.02);
+        place(26 * 28 + k, CARROM_BOARD.baseline(k), 2.52, 0.18, 0.34, 0.02);
+    }
+    // The coins and the striker: drawn at their own places, so their cells are the centre.
+    for (let k = 0; k < CARROM.coins; k++) cells.set(CARROM.coinCell(k), { pos: new B.Vector3(0, 0.002, 0), pick: null, free: true });
+    cells.set(CARROM.strikerCell, { pos: new B.Vector3(0, 0.002, 0), pick: null, free: true });
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.55 }, markerLift: 0.012, hoverSize: 0.3 };
 }

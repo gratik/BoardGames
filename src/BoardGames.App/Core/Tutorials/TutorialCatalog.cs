@@ -373,6 +373,14 @@ public static class TutorialCatalog
             Play("Keep some dice and roll again, or fill a box now by clicking it."),
             Say("You must fill a box every turn, even with a 0. When every box is filled, the highest total wins. " + Finish),
         ]),
+        new(GameType.Carrom,
+        [
+            Say("You play White, from the bottom. Flick the striker to knock your white coins into the four corner pockets; Black does the same with the black ones."),
+            Play("Click a spot on your baseline for the striker, click a coin to aim at it, then pick a strength to flick."),
+            Say("Pocket one of yours and you shoot again. Sink the red queen and cover it by pocketing one of your coins in the same shot or the next. Don't pocket the striker: that costs you a coin."),
+            Play("Line up another shot."),
+            Say("Clear all nine of your coins once the queen is covered to win. " + Finish),
+        ]),
         new(GameType.Farkle,
         [
             Say("You and the computer race to 10,000 points with six dice. 1s score 100, 5s score 50, three of a kind 100 times the face (three 1s are 1,000)."),

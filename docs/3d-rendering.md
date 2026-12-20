@@ -248,6 +248,10 @@ A sheet of squared paper on a desk (`buildSprouts`, geometry in `SPROUTS`, 0.36 
 
 Nine dark plates on a neon slab with channels between them (`buildUltimate`, geometry in `ULTIMATE`), Tic-Tac-Toe's marks on top and its synthwave backdrop. A won board's plate glows in the winner's colour under a big translucent X or O; the layout key carries the won boards (`ULTIMATE.winners`), so the board is rebuilt only when a small board is taken. The last move gets a ring, so you can see which board it sends you to.
 
+## Carrom
+
+A plywood board with four baselines, the centre ornament and corner pockets painted on, in a wide dark frame on a table in the palace courtyard (`buildCarrom`, `CARROM_BOARD`). Coins and the striker have no fixed cell: `placeCarromCells` moves their cells to where the counts say (the board, or the trays beside it) before the pieces sync. After a shot, `syncCarrom` replays it with `carromPhysics.js`, a line-for-line copy of `CarromPhysics.cs` (only + − × ÷ and square roots, in the same order), so every disc slides, bounces and drops exactly as the server worked it out; the replay has its own tween owner so the next placing and aiming moves don't cut it short. The aim marker runs from the striker to its first contact (`firstContact`), with a ghost striker there and the line the coin will take.
+
 ## Farkle
 
 Six of Yacht's dice on a red felt tray in the country pub (`buildFarkle`, geometry in `FARKLE`): picked dice wear Yacht's gold ring where they lie, and dice set aside stand forward in the dashed strip (`yachtDie(variant, true)`). The cup is Yacht's without its roll counters, the turn's points are inked beside it under "this turn", and the scores are inked on a ruled pad with each player's colour.

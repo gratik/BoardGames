@@ -439,6 +439,12 @@ window.tttSound = (function () {
             // Four little pyramids tumbling on a wooden table.
             dice: () => { for (let k = 0; k < 4; k++) noise(0.03, { freq: 1500 + Math.random() * 900, q: 5, gain: 0.3, delay: k * 0.06 + Math.random() * 0.04 }); },
         },
+        Carrom: {
+            voice: 'bell', tune: 'pentatonic', root: 60, beat: 0.12,
+            // The striker's clack on the coins, and a coin dropping into a pocket's net.
+            land: () => { noise(0.025, { freq: 2600, q: 6, gain: 0.4 }); tone(900, 0.03, { type: 'triangle', gain: 0.06 }); },
+            capture: () => { noise(0.06, { filter: 'lowpass', freq: 700, gain: 0.3 }); tone(180, 0.08, { type: 'sine', gain: 0.08 }); },
+        },
         Pachisi: {
             voice: 'bell', tune: 'pentatonic', root: 62, beat: 0.13,
             land: () => { noise(0.05, { filter: 'lowpass', freq: 900, gain: 0.35 }); tone(220, 0.06, { type: 'triangle', gain: 0.08 }); },

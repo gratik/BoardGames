@@ -548,6 +548,8 @@ public static class CellDescription
                 var where = $"{UltimateTicTacToeRules.NameOfSquare(b)} board, {UltimateTicTacToeRules.NameOfSquare(s)} square";
                 return owner == Player.None ? $"Empty, {where}" : $"{(owner == Player.X ? "X" : "O")}, {where}";
             }
+            case GameType.Carrom when size == CarromRules.Size:
+                return CarromCell(index, owner, piece, count);
             case GameType.Farkle when size == FarkleRules.Size:
                 return FarkleCell(index, owner, piece, count);
             case GameType.Nim when size == NimRules.Size:
@@ -725,6 +727,28 @@ public static class CellDescription
     /// ("Lot 6, $60, rent $6, X's, O here"); the dice, whose turn, the treasury and each player's purse.
     /// The cells keeping rounds, notes, tickets and jail are read through the purse.
     /// </summary>
+    private static string CarromCell(int index, Player owner, PieceType piece, int count)
+    {
+        int row = index / CarromRules.Size, col = index % CarromRules.Size;
+        string Mm(double v) => $"{Math.Round(v / 10.0, 1)} cm";
+        if (col == 25 && row < CarromRules.Coins)
+        {
+            string what = row == CarromRules.Queen ? "The queen" : row < CarromRules.PerSide ? $"White coin {row + 1}" : $"Black coin {row - CarromRules.PerSide + 1}";
+            if (piece == PieceType.None || count >= CarromRules.Pocketed) return $"{what}, pocketed";
+            var (x, y) = CarromRules.DecodePos(count);
+            return $"{what}, {Mm(x)} across and {Mm(y)} up from the centre";
+        }
+        if (index == CarromRules.StrikerCell)
+            return owner == Player.None ? "The striker" : $"The striker, on {(owner == Player.X ? "White" : "Black")}'s baseline at {Mm(CarromRules.DecodePos(count).X)}";
+        if (row is 25 or 26 && col < CarromRules.BaselineSpots) return $"{(row == 25 ? "White" : "Black")}'s baseline, spot {col + 1}";
+        if (row < CarromRules.AimGrid && col < CarromRules.AimGrid)
+        {
+            var (x, y) = CarromRules.AimPoint(row, col);
+            return $"Aim at {Mm(x)} across, {Mm(y)} up";
+        }
+        return "Empty space";
+    }
+
     private static string FarkleCell(int index, Player owner, PieceType piece, int count)
     {
         static string Name(Player p) => p switch { Player.X => "X", Player.O => "O", _ => $"player {(int)p}" };

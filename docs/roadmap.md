@@ -340,7 +340,7 @@ Barry asked for some new games once round three was done. Each is committed and 
 
 Games whose play is unlike anything already here. Barry asked for all of them in the backlog, starting with Carrom; each is committed and pushed on its own.
 
-- [ ] **Carrom** — flicking: aim and flick a striker to knock discs into the corner pockets, with real physics on the 3D board.
+- [x] **Carrom** — flicking: aim and flick a striker to knock discs into the corner pockets, with real physics on the 3D board. *Done 2026-12-20: singles, ICF-style rules (the queen covered in the same or the next shot, the striker in costs a coin, your last coin not before the queen). Click your baseline to place the striker, click a coin or a spot to aim (a line shows the first contact and where the coin will go), pick one of five strengths. The server plays the shot out (`CarromPhysics`) and the board replays it with a line-for-line copy (`carromPhysics.js`), landing on exactly the same spots. The computer tries cut shots straight and off the cushions, played out with the physics: Hard beat Medium 27 of 30 and Medium beat Easy 28 of 30.*
 - [ ] **Liar's Dice** — bluffing: bid on the dice hidden under everyone's cups, or call the last bid a lie.
 - [ ] **Goofspiel** — secret bidding: everyone bids for a prize card at the same moment, face down.
 - [ ] **Minesweeper and Nonograms** — logic puzzles for one, with a puzzle of the day.

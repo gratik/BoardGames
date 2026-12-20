@@ -60,6 +60,8 @@ public static class WorldTour
                 "Bagh Chal means 'moving tiger' in Nepali: four tigers hunt twenty goats, who win by penning them in."),
             new(GameType.AaduPuli, "South India", "Traditional",
                 "Aadu Puli Aattam is Tamil for 'the goat and tiger game', one of the many hunt games of South Asia."),
+            new(GameType.Carrom, "India", "By the early 1900s",
+                "Flicked on powdered wooden boards in homes and clubs across South Asia; a maharaja's glass-topped board is still in the palace at Patiala."),
             new(GameType.ToguzKorgool, "Kyrgyzstan and Kazakhstan", "Traditional",
                 "'Nine stones' in Kyrgyz (togyz kumalak in Kazakh): the mancala of the Central Asian steppe, now played in national leagues and at the World Nomad Games."),
         ]),

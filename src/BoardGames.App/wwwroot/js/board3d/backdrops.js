@@ -2658,6 +2658,7 @@ const ENVIRONMENTS = {
     Ur: { pano: paintUrZiggurat, floor: 'mudbrick', nearTiles: 1.5, horizon: 0.44, panoX: 520, fog: '#e9c79a', sun: '#ffe0b0', hemi: '#ffe8cc', ground: '#7a5233' },
     LandlordsGame: { pano: paintBrentwood, floor: 'planks', nearTiles: 1.5, horizon: 0.44, panoX: 900, fog: '#e4e2da', sun: '#fff4e0', hemi: '#f2f0ea', ground: '#7a6448' },
     Puluc: { pano: paintMilpa, floor: 'mudbrick', nearTiles: 1.5, horizon: 0.44, panoX: 900, fog: '#e2ead8', sun: '#fff2d8', hemi: '#eef2e4', ground: '#7a5636' },
+    Carrom: { pano: paintPalaceCourtyard, floor: 'sandstone', nearTiles: 1.5, horizon: 0.44, panoX: 900, fog: '#f0d9b5', sun: '#fff0d4', hemi: '#ffefd8', ground: '#8a4a2c' },
     Pachisi: { pano: paintPalaceCourtyard, floor: 'sandstone', nearTiles: 1.6, horizon: 0.44, panoX: 300, fog: '#f0d9b5', sun: '#fff0d4', hemi: '#ffefd8', ground: '#8a4a2c', extras: 'petals' },
     Ludo: { pano: paintFamilyDen, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 260, fog: '#e9d6b4', sun: '#fff1d6', hemi: '#fff3e0', ground: '#6e2a1f' },
     Knockabout: { pano: paintPierArcade, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#6a4f7a', sun: '#ffd9b0', hemi: '#e8d8ff', ground: '#5a412c' },

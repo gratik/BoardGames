@@ -7,7 +7,8 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, GOOSE, LANDLORD, RAINBOW, KNOCK, SURA, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath, ULTIMATE } from './boards.js';
+import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, GOOSE, LANDLORD, RAINBOW, KNOCK, SURA, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath, ULTIMATE, carromOffset } from './boards.js';
+import { CARROM, replay as carromReplay } from './carromPhysics.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS } from './palette.js';
@@ -421,8 +422,9 @@ class BoardRenderer {
 
         // Hover highlight: a translucent cell plate (or a column strip for Connect Four).
         const vertical = this.board.vertical;
+        const hoverSize = this.board.hoverSize ?? 0.96; // Carrom's aim points are small
         this.hoverMesh = B.MeshBuilder.CreatePlane('hover', {
-            width: 0.96, height: vertical ? state.size : 0.96, sideOrientation: B.Mesh.DOUBLESIDE,
+            width: hoverSize, height: vertical ? state.size : hoverSize, sideOrientation: B.Mesh.DOUBLESIDE,
         }, this.scene);
         this.hoverMesh.material = this.mats.glow('#ffffff', 0.16);
         if (!vertical) this.hoverMesh.rotation.x = Math.PI / 2;
@@ -477,6 +479,7 @@ class BoardRenderer {
 
     syncPieces(state, mode) {
         this.tweens.cancelOwner('piece', true);
+        if (state.game === 'Carrom') this.placeCarromCells(state);
         const next = this.desiredPieces(state);
 
         if (mode !== 'diff') {
@@ -504,6 +507,10 @@ class BoardRenderer {
         }
         if (state.game === 'Ur') {
             this.syncUr(state, next);
+            return;
+        }
+        if (state.game === 'Carrom') {
+            this.syncCarrom(state, next);
             return;
         }
         if (state.game === 'Goose') {
@@ -765,6 +772,72 @@ class BoardRenderer {
      * Surakarta: a capture flies the piece along its circuit, round the corner loops, onto the piece it
      * takes, which then goes to the tray. Returns false for anything else (steps), left to the usual diff.
      */
+    /** Carrom: each coin's and the striker's cell sits where its count puts it, on the board or in a tray. */
+    placeCarromCells(state) {
+        const set = cell => {
+            const c = this.board.cells.get(cell);
+            if (!c) return;
+            const o = carromOffset(state.counts[cell] ?? 0);
+            c.pos = new this.B.Vector3(o.x, o.tray ? -0.2 : 0.002, o.z);
+        };
+        for (let k = 0; k < CARROM.coins; k++) set(CARROM.coinCell(k));
+        set(CARROM.strikerCell);
+    }
+
+    /**
+     * Carrom: keep each disc's piece and move it to its place; after a shot, replay it with the same
+     * physics the server used (carromPhysics.js), so the coins slide, bounce and drop as they did.
+     */
+    syncCarrom(state, next) {
+        const prev = this.pieces;
+        const before = this._carromCounts;
+        this._carromCounts = [...(state.counts ?? [])];
+        for (const i of new Set([...prev.keys(), ...next.keys()])) {
+            const p = prev.get(i), n = next.get(i);
+            if (!n) { p.node.dispose(false, false); prev.delete(i); continue; }
+            if (!p || p.owner !== n.owner || p.piece !== n.piece) {
+                if (p) { p.node.dispose(false, false); prev.delete(i); }
+                this.spawn(i, n);
+                continue;
+            }
+            p.variant = n.variant; p.key = n.key;
+            if (!this._carromMoving) p.node.position.copyFrom(this.cellPos(i));
+        }
+        const shot = state.counts?.[CARROM.shotCell] ?? 0;
+        const played = before && shot === (before[CARROM.shotCell] ?? 0) + 1 && this.gfx.animations;
+        const run = played ? carromReplay(before, state.counts) : null;
+        if (run) {
+            const { frames, cells } = run;
+            const nodes = cells.map(c => this.pieces.get(c)?.node ?? null);
+            const at = (k, f) => {
+                const d = frames[f][k], node = nodes[k];
+                if (!node) return;
+                node.position.set(d.x / 100, d.live ? 0.002 : -0.25, d.y / 100);
+            };
+            this.tweens.cancelOwner('carrom', true);
+            this._carromMoving = true;
+            frames[0].forEach((_, k) => at(k, 0));
+            const dropped = new Set();
+            this.sfx('land');
+            // Its own owner, so the next placing and aiming moves don't cut the replay short.
+            this.tweens.add({
+                owner: 'carrom', duration: frames.length * 16, easing: t => t,
+                update: t => {
+                    const f = Math.min(frames.length - 1, Math.floor(t * (frames.length - 1)));
+                    frames[f].forEach((d, k) => {
+                        at(k, f);
+                        if (!d.live && !dropped.has(k)) { dropped.add(k); this.sfx('capture'); }
+                    });
+                },
+                done: () => {
+                    this._carromMoving = false;
+                    for (const [i, e] of this.pieces) if (this.board.cells.has(i)) e.node.position.copyFrom(this.cellPos(i));
+                },
+            });
+        }
+        this.refreshEffects(state);
+    }
+
     syncSurakarta(state, next) {
         const B = this.B;
         const prev = this.pieces;

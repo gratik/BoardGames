@@ -84,5 +84,6 @@ public enum GameType
     Chamgonu,
     Sprouts,
     UltimateTicTacToe,
-    Farkle
+    Farkle,
+    Carrom
 }

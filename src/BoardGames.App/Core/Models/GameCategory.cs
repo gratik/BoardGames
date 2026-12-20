@@ -15,6 +15,7 @@ public enum GameCategory
     Sowing,
     CardsAndTiles,
     Deduction,
+    Skill,
 }
 
 /// <summary>Which kind each game is, and what each kind is called.</summary>
@@ -112,6 +113,8 @@ public static class GameCategories
 
         [GameType.Battleship] = GameCategory.Deduction,
         [GameType.CodeBreaker] = GameCategory.Deduction,
+
+        [GameType.Carrom] = GameCategory.Skill,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>
@@ -134,6 +137,7 @@ public static class GameCategories
         GameCategory.Sowing => "Sowing",
         GameCategory.CardsAndTiles => "Cards & tiles",
         GameCategory.Deduction => "Deduction",
+        GameCategory.Skill => "Aim & skill",
         _ => category.ToString(),
     };
 
