@@ -461,6 +461,13 @@ public static class TutorialCatalog
             Play("Keep throwing and moving."),
             Say("Bring every stone home past its 52nd square to win. " + Finish),
         ]),
+        new(GameType.Omweso,
+        [
+            Say("Omweso is played on four rows of eight pits. Your side is the two rows nearest you, and you only ever sow round your own sixteen pits, counter-clockwise."),
+            Play("Pick a pit with two or more seeds, then the pit next to it counter-clockwise. The seeds are sown one by one into the pits that follow."),
+            Say("If the last seed lands in an occupied pit, all its seeds are lifted and sown on. If it lands in an occupied pit of your inner row and both of the opponent's pits in that column hold seeds, you capture them and sow them on yourself."),
+            Say("The choice beside the game list switches to Igisoro, Owela, Tsoro or Tchouba, each with its own setup and capture rule. A player who can't move loses. " + Finish),
+        ]),
         new(GameType.Bao,
         [
             Say("You play South, the two rows nearest you. Your square pit is the nyumba; your 22 seeds in hand sit in the dish at your right."),

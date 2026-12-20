@@ -98,6 +98,7 @@ public static class GameCategories
         [GameType.Mancala] = GameCategory.Sowing,
         [GameType.ToguzKorgool] = GameCategory.Sowing,
         [GameType.Bao] = GameCategory.Sowing,
+        [GameType.Omweso] = GameCategory.Sowing,
 
         [GameType.Dominoes] = GameCategory.CardsAndTiles,
         [GameType.Klondike] = GameCategory.CardsAndTiles,

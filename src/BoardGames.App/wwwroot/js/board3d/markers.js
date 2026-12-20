@@ -471,7 +471,7 @@ export const markerMethods = {
 
         // Mancala and Bao: ring the pits you may sow from (in Bao, also the pits to pick a direction or
         // kichwa by), and label every pit with its seed count.
-        if (game === 'Mancala' || game === 'ToguzKorgool' || game === 'Bao') {
+        if (game === 'Mancala' || game === 'ToguzKorgool' || game === 'Bao' || game === 'Omweso') {
             // Toguz Korgool: each tuzdyk (kept after the stores as its pit + 1) gets a ring in its owner's colour.
             if (game === 'ToguzKorgool') {
                 const { ring } = mancalaLayout(state.size);

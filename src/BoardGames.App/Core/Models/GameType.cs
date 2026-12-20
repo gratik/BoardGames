@@ -94,5 +94,6 @@ public enum GameType
     LetterMaze,
     Spades,
     Shires,
-    Baloot
+    Baloot,
+    Omweso
 }

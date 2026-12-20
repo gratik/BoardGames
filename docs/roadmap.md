@@ -397,7 +397,7 @@ The aim: a world map with at least one game in every country, and then a timelin
 
 Barry asked for a game picked for each of the 101 countries with no game yet (docs/world-coverage.md), added to the backlog before any building. A game counts for every country where it is traditionally played (Barry's choice). Countries marked *to confirm* need a source checked before the game is built or the country counted.
 
-Already in the app, only the origin data needs updating (done 2026-12-20: 20 more countries; with Baloot, 122 of 196 covered, 74 to go)
+Already in the app, only the origin data needs updating (done 2026-12-20: 20 more countries; with Baloot and Omweso, 130 of 196 covered, 66 to go)
 - [x] **Dominoes**: Jamaica, Trinidad and Tobago, Bahamas, Haiti, Grenada, Saint Kitts and Nevis, Saint Lucia, Saint Vincent and the Grenadines, Dominica, Guyana, Honduras, Nicaragua, El Salvador, Costa Rica, Mauritius, Seychelles
 - [x] **Morabaraba** (as Umlabalaba): Eswatini
 - [x] **Oware** (as Ouri / Ouril): Cape Verde, Guinea-Bissau, Sao Tome and Principe
@@ -413,7 +413,7 @@ From section 21
 - [ ] **Dara**: Niger, Chad (*to confirm*)
 
 New games
-- [ ] **Omweso and the four-row sowing games** (one game with regional rule sets: Omweso, Igisoro, Bawo, Nsolo, Tsoro, Ntchuva, Owela): Uganda, Rwanda, Burundi, Malawi, Zambia, Zimbabwe, Mozambique, Namibia, Angola, DR Congo
+- [x] **Omweso and the four-row sowing games** (built 2026-12-20 as Omweso with five rule sets: Omweso UG, Igisoro RW BI, Owela NA, Tsoro ZW, Tchouba MZ; Bao now also counts for Malawi and DR Congo, as Wikipedia lists; Zambia and Angola still to research) (one game with regional rule sets: Omweso, Igisoro, Bawo, Nsolo, Tsoro, Ntchuva, Owela): Uganda, Rwanda, Burundi, Malawi, Zambia, Zimbabwe, Mozambique, Namibia, Angola, DR Congo
 - [ ] **Songo** (Fang sowing game, as a Mancala variant): Gabon, Equatorial Guinea, Republic of the Congo, Central African Republic (*to confirm*)
 - [x] **Baloot** (Gulf trick game, built 2026-12-20): Saudi Arabia, United Arab Emirates, Bahrain, Kuwait, Qatar, Oman, Yemen
 - [ ] **Tarneeb** (Levant partnership trick game): Jordan, Palestine
@@ -452,6 +452,10 @@ Barry asked that any rule we skip or simplify is noted here so it can be address
 - [ ] **Whist**: honours (points for holding the top trumps), as an option.
 - [ ] **Shogi**: the "entering king" (jishōgi) point count. Today a game reaching 400 moves is simply a draw.
 - [ ] **Bagh Chal**: the ban on repeating a position. Today, once the goats are placed, 60 moves without a capture is a draw instead.
+- [ ] **Omweso**: the opening where each player arranges their 32 seeds as they like (today everyone starts with 4 in each outer pit); the special wins (emitwe-ebiri, akakyala, akawumbi); sowing on clockwise after a clockwise capture (today it goes on counter-clockwise).
+- [ ] **Igisoro**: choosing not to take a capture ("ndahise"), and the defender's "retreat" ("ndakubye") of front-row seeds; other starting layouts (seeds in the front row).
+- [ ] **Tchouba**: the capturing player choosing the two extra pits (today the two fullest are taken); longer boards (up to 40 pits a row), and the 4×4 Shimunana.
+- [ ] **Tsoro and Owela**: their usual board sizes (Tsoro commonly 7 pits a row, Owela often longer); today all rule sets use 8.
 - [ ] **Spades**: the common optional extras (blind nil, jokers as top trumps, a 10-for-10 bonus), as options.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.

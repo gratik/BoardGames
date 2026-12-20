@@ -1,0 +1,36 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>Omweso</h4>
+    <p>A sowing game for two on four rows of eight pits. Your side is the two rows nearest you: the inner row (by the middle) and the outer row. You only ever sow round your own sixteen pits, never into the other side. South moves first.</p>
+
+    <h5>Sowing</h5>
+    <ul>
+        <li>Pick a pit with two or more seeds, then the pit next to it counter-clockwise. Its seeds are dropped one by one into the pits that follow, round your two rows.</li>
+        <li><strong>Relay:</strong> if the last seed lands in a pit that already had seeds, lift them all and sow on. The turn ends when a last seed lands in an empty pit.</li>
+        <li><strong>Capture:</strong> if the last seed lands in an occupied pit of your inner row, and both of the opponent's pits in that column hold seeds, take them all and sow them on round your side.</li>
+        <li><strong>Clockwise:</strong> from your four leftmost pits you may sow clockwise instead, but only if that first lap captures.</li>
+        <li>A player who can't move on their turn (no pit with two seeds) loses.</li>
+    </ul>
+
+    <h5>The rule sets</h5>
+    <ul>
+        <li><strong>Omweso</strong> (Uganda): 4 seeds in each outer pit. Captured seeds are sown from the pit where the capturing lap began.</li>
+        <li><strong>Igisoro</strong> (Rwanda and Burundi): the same start. Captured seeds are sown from the pit the turn began with.</li>
+        <li><strong>Owela</strong> (Namibia): 2 seeds in each outer pit and in your four rightmost inner pits. Captured seeds are sown from the next pit. No clockwise sowing.</li>
+        <li><strong>Tsoro</strong> (Zimbabwe): 2 seeds in every pit. A last seed in your outer row relays if the pit had seeds. In your inner row it captures both of the opponent's pits in that column whenever their inner pit holds seeds; otherwise the turn ends.</li>
+        <li><strong>Tchouba</strong> (Mozambique): 2 seeds in every pit. A last seed in an <em>empty</em> pit of your inner row, facing seeds, captures that column and two more of the opponent's pits (here always the two fullest). Captured seeds leave the game. A single seed may be moved only when no pit holds two, and only into an empty pit.</li>
+    </ul>
+
+    <h5>Notes</h5>
+    <ul>
+        <li>So that games always end, this app calls a draw after 300 turns, and stops a turn after 2,000 seeds sown. (These are the app's rules.)</li>
+        <li>Left out for now: Omweso's opening, where each player arranges their 32 seeds as they like; its special wins; going on clockwise after a clockwise capture; and Igisoro's choice to decline a capture and its "retreat" reply.</li>
+    </ul>
+
+    <h5>Tips</h5>
+    <ul>
+        <li>Long relays can sweep round your side many times: count before you sow.</li>
+        <li>Keep seeds in your inner row only where the opponent can't reach them, and empty the pits they are aiming at.</li>
+        <li>Easy plays at random. Medium takes the turn that leaves it furthest ahead. Hard looks three turns ahead.</li>
+    </ul>
+</section>

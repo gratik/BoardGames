@@ -14,7 +14,7 @@ window.bgAmbience = (function () {
         Chess: 'study', DotsAndBoxes: 'study', Lasca: 'study', PegSolitaire: 'fireside', LAttaque: 'study',
         Breakthrough: 'wind', Hex: 'wind', Y: 'study', Threeways: 'study', Pegbridge: 'study', Klondike: 'fireside', FreeCell: 'room', Spider: 'fireside', Pyramid: 'wind', Golf: 'garden', CrazyEights: 'room', GinRummy: 'room', Cribbage: 'fireside', Hearts: 'room', Whist: 'fireside', Spades: 'room', Baloot: 'room', Mahjong: 'room', MahjongSolitaire: 'room', Senet: 'wind',
         Go: 'garden', Gomoku: 'garden', Xiangqi: 'garden', Janggi: 'wind', SnakesAndLadders: 'garden', Goose: 'garden', Pachisi: 'garden', Carrom: 'garden', RainbowTrail: 'garden',
-        Mancala: 'savanna', Ur: 'savanna', ChineseCheckers: 'night',
+        Mancala: 'savanna', Omweso: 'savanna', Ur: 'savanna', ChineseCheckers: 'night',
         TicTacToe: 'synth', UltimateTicTacToe: 'synth', TakeTheBrain: 'synth',
         CodeBreaker: 'hq', Outbreak: 'hq', Othello: 'room', ConnectFour: 'room', Ludo: 'room', LandlordsGame: 'room', Yacht: 'sea', Farkle: 'room', LiarsDice: 'fireside', Goofspiel: 'study', Concentration: 'room', LetterMaze: 'study', Shires: 'garden', Minesweeper: 'hq', Nonogram: 'garden', ShutTheBox: 'room', Nim: 'room', Focus: 'room', Hedgerow: 'garden', Fourfold: 'room', Sprouts: 'study', Morabaraba: 'savanna', Chamgonu: 'wind',
     };

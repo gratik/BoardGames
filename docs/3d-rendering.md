@@ -308,6 +308,10 @@ The Turtle stands on its own lacquered table with a green cloth (`buildMahjongSo
 
 Mahjong has its own layout (`MAHJONG` in `boards.js`): each seat's hand stands along its edge of a 22 × 22 green cloth table, its claimed sets and flowers lie in front of it, and its discards lie in rows of seven around the middle. The wall is a single piece (`mahjongWall`): an instanced ring of two-high stacks that shrinks as tiles are drawn, with the round's wind on a lacquer disc and a 莊 marker on the dealer's side. It sets `passClicks`, so clicks reach the discard spot under it. Each tile's variant is `tile|pose|yaw`: your hand stands (`stand`), other hands tilt open in CvC (`tilt`) or stand face away, claimed sets and discards lie flat, and the ends of a concealed kong lie face down. The faces are drawn on a canvas: dots, bamboo, 萬 characters, winds, dragons, flowers and seasons. The backdrop is a 1920s Shanghai salon (`paintShanghaiSalon`) with a moon window, lanterns and a 福壽康 scroll, with the teahouse music.
 
+## Omweso
+
+Bao's carved board (`buildBao`) without the square nyumbas or the dishes for seeds in hand, in the savanna at sunset.
+
 ## Baloot
 
 Whist's table layout (`buildBaloot` uses `WHIST` and `handsTable`) on a carpet-red cloth with woven Sadu borders. The turned-up card lies on the mat's "BUY" spot (the Whist trump-card cell), and each player's call lies on a small dark card beside their tricks (`balootBid`: "pass", "Sun" with a sun, or "Hokm" and its suit). The backdrop is a majlis at dusk (`paintMajlis`): lattice windows, floor cushions, a brass lantern and a dallah, with the Harbour Café music.

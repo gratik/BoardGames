@@ -80,7 +80,8 @@ export function buildBoard(B, scene, mats, state) {
         case 'Spider': return buildCardTable(B, scene, mats, SPIDER, [[0, '↻'], ...[2, 3, 4, 5, 6, 7, 8, 9].map(c => [c, '♠'])]);
         case 'FreeCell': return buildCardTable(B, scene, mats, FREECELL, [[0], [1], [2], [3], [4, '♠'], [5, '♥'], [6, '♦'], [7, '♣']]);
         case 'Shogi': return buildShogi(B, scene, mats, state);
-        case 'Bao': return buildBao(B, scene, mats, state);
+        case 'Bao':
+        case 'Omweso': return buildBao(B, scene, mats, state);
         case 'Patolli': return buildPatolli(B, scene, mats, state);
         case 'Puluc': return buildPuluc(B, scene, mats, state);
         case 'LandlordsGame': return buildLandlord(B, scene, mats, state);
@@ -2902,7 +2903,7 @@ function buildBao(B, scene, mats, state) {
         for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) {
             const [x, z] = xz(r, c);
             const cx = (x + W / 2) * res, cy = (D / 2 - z) * res, rad = 0.45 * res;
-            const square = (r === 2 && c === 4) || (r === 1 && c === 3); // the nyumbas
+            const square = state.game === 'Bao' && ((r === 2 && c === 4) || (r === 1 && c === 3)); // the nyumbas
             ctx.strokeStyle = 'rgba(25, 10, 2, 0.8)'; ctx.lineWidth = 9;
             ctx.beginPath();
             if (square) ctx.rect(cx - rad - 4, cy - rad - 4, 2 * rad + 8, 2 * rad + 8); else ctx.arc(cx, cy, rad + 4, 0, Math.PI * 2);
@@ -2931,7 +2932,7 @@ function buildBao(B, scene, mats, state) {
     };
     for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) {
         const i = r * 8 + c, [x, z] = xz(r, c);
-        const square = i === BAO.nyumbaX || i === BAO.nyumbaO;
+        const square = state.game === 'Bao' && (i === BAO.nyumbaX || i === BAO.nyumbaO);
         // Round bowls; the nyumba's is square (a four-sided lathe, turned to line up with the rows).
         const k = square ? Math.SQRT2 : 1;
         const bowl = B.MeshBuilder.CreateLathe(square ? 'nyumba' : 'bowl', {
@@ -2945,7 +2946,7 @@ function buildBao(B, scene, mats, state) {
     }
 
     // The seeds in hand: a woven dish at each player's right.
-    for (const [i, sx, sz] of [[BAO.handX, 1, -1], [BAO.handO, -1, 1]]) {
+    for (const [i, sx, sz] of state.game === 'Bao' ? [[BAO.handX, 1, -1], [BAO.handO, -1, 1]] : []) {
         const x = sx * (W / 2 + 1.0), z = sz * 0.9;
         const dish = B.MeshBuilder.CreateLathe('bao-hand', {
             shape: [[0, -0.12], [0.4, -0.1], [0.55, 0.02], [0.58, 0.06]].map(([rr, y]) => new B.Vector3(rr, y, 0)), tessellation: 36, sideOrientation: B.Mesh.DOUBLESIDE,

@@ -2691,6 +2691,7 @@ const ENVIRONMENTS = {
     Hex: { pano: paintNordic, floor: 'planks', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#d8d0c2', sun: '#fff8ee', hemi: '#eef2f8', ground: '#8a7356' },
     DotsAndBoxes: { pano: paintClassroom, floor: 'planks', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#e6ddc6', sun: '#fffaf0', hemi: '#f6f2ea', ground: '#9a8a68' },
     Patolli: { pano: paintTenochtitlan, floor: 'flagstone', nearTiles: 1.6, horizon: 0.44, panoX: 600, fog: '#d8e4e8', sun: '#fff4dc', hemi: '#eef4ff', ground: '#8a7a64' },
+    Omweso: { pano: paintSavanna, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 1100, fog: '#c98a52', sun: '#ffdcae', hemi: '#ffe4c8', ground: '#6a3a1e' },
     Bao: { pano: paintStoneTown, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 400, fog: '#e8c89a', sun: '#fff0d0', hemi: '#ffeedd', ground: '#a07850' },
     Shogi: { pano: paintMapleGarden, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 300, fog: '#d8b48a', sun: '#fff0dc', hemi: '#fff2e4', ground: '#8a7a50' },
     Surakarta: { pano: paintKraton, floor: 'sandstone', nearTiles: 1.4, horizon: 0.44, panoX: 350, fog: '#f0d0b0', sun: '#fff0d8', hemi: '#fff0e4', ground: '#a08868', extras: 'petals' },

@@ -297,6 +297,7 @@ window.tttSound = (function () {
             dice: () => { for (let k = 0; k < 4; k++) noise(0.02, { freq: 2200 + Math.random() * 1000, q: 7, gain: 0.22, delay: k * 0.05 + Math.random() * 0.04 }); }, // kernels scattered
         },
         Bao: { voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.11 },
+        Omweso: { voice: 'marimba', tune: 'pentatonic', root: 60, beat: 0.1 },
         Shogi: {
             voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.14,
             land: () => { clack(2600, 0.8)(); noise(0.03, { freq: 3800, q: 6, gain: 0.3 }); }, // the sharp "pachi" of a koma on kaya

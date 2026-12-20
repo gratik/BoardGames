@@ -43,6 +43,7 @@ export function variantFor(state, i, piece) {
         case 'Pegbridge': return `${(state.counts[i] ?? 0) & 15}`; // the links running down the board from this peg
         case 'Puluc': return `${state.counts[i] ?? 0}`; // a stack (8 × own + prisoners), or the kernels' marks as a mask + 1
         case 'Patolli': return `${state.counts[i] ?? 0}`; // stones in a pile, or the beans' marks as a mask + 1
+        case 'Omweso': return `${state.counts[i] ?? 0}`;
         case 'Bao': return `${state.counts[i] ?? 0}${i === 32 || i === 33 ? 's' : ''}`; // seeds in the pit, or in hand
         case 'Shogi': return (i >= 112 && i <= 118) || (i >= 2 && i <= 8) ? `h${state.counts[i] ?? 0}` : `${state.counts[i] ?? 0}`; // held, or 1 = promoted
         case 'Klondike': return i === 0 ? `s|${(state.counts[i] ?? 100) - 100}` : i === 1 ? `w|${state.counts[i] ?? 0}` : `${state.counts[i] ?? 0}`; // the stock's size, the waste's fan, or a card

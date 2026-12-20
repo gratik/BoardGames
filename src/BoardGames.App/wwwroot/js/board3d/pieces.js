@@ -124,7 +124,8 @@ export class PieceFactory {
             case 'FoxAndGeese': return piece === 'King' ? this.fox(owner) : this.goose(owner);
             case 'Xiangqi': case 'Janggi': return this.palacePiece(game, piece, owner);
             case 'Shogi': return this.shogiPiece(piece, owner, variant);
-            case 'Bao': return this.seeds(variant);
+            case 'Bao':
+            case 'Omweso': return this.seeds(variant);
             case 'Patolli': return piece === 'Hit' ? this.patolliBeans(variant) : piece === 'Pawn' ? this.patolliStones(owner, variant) : null;
             case 'Puluc': return piece === 'Hit' ? this.cornKernels(variant) : piece === 'Pawn' ? this.pulucStack(owner, variant) : null;
             case 'LandlordsGame': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.landlordSpace(owner, variant)

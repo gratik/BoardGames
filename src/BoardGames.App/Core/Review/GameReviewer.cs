@@ -42,7 +42,7 @@ public sealed class GameReviewer(IGameRules rules)
         // "a win in two moves" would count half-turns.
         GameType.Amazons, GameType.Yote,
         // More than two players, or no win until the end (scored).
-        GameType.ChineseCheckers, GameType.Go, GameType.DotsAndBoxes, GameType.Mancala, GameType.ToguzKorgool, GameType.Bao, GameType.Othello,
+        GameType.ChineseCheckers, GameType.Go, GameType.DotsAndBoxes, GameType.Mancala, GameType.ToguzKorgool, GameType.Bao, GameType.Omweso, GameType.Othello,
     ];
 
     /// <summary>Whether <paramref name="game"/> can be reviewed (see the class summary).</summary>
