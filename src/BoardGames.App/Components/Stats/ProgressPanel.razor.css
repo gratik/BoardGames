@@ -119,3 +119,6 @@
 .achievement-text { display: grid; }
 .achievement-name { font-weight: 600; font-size: 0.88rem; }
 .achievement-desc { color: var(--text-muted); font-size: 0.78rem; }
+
+.record-rating-line { margin: 0.5rem 0 0; font-size: var(--fs-sm, 0.82rem); color: var(--text-secondary); }
+.record-rating-line strong { color: var(--text-primary); font-size: var(--fs-md, 0.95rem); }

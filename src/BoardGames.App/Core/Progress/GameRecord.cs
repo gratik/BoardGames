@@ -18,6 +18,22 @@ public sealed record GameRecord(
     int? FastestWin = null,
     int HardWins = 0)
 {
+    /// <summary>Your rating in this game against the computer (<see cref="Progress.Rating"/>), or null before your first rated game.</summary>
+    public int? Rating { get; init; }
+
+    /// <summary>The highest <see cref="Rating"/> reached.</summary>
+    public int BestRating { get; init; }
+
+    /// <summary>Games against the computer that counted towards the rating.</summary>
+    public int RatedGames { get; init; }
+
+    /// <summary>The record with its rating moved for one more game against the computer.</summary>
+    public GameRecord Rated(Outcome outcome, Difficulty difficulty)
+    {
+        int next = Progress.Rating.After(Rating ?? Progress.Rating.Start, RatedGames, difficulty, outcome);
+        return this with { Rating = next, BestRating = Math.Max(BestRating, next), RatedGames = RatedGames + 1 };
+    }
+
     public int Played => Wins + Losses + Draws;
 
     /// <summary>Wins as a whole percentage of games played (0 when none).</summary>

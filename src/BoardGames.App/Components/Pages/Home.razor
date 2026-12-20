@@ -47,6 +47,13 @@ else
                 <span class="result-dot">·</span>
                 <span>@GameCatalog.DisplayName(ViewModel.SelectedGame)</span>
             </p>
+            @if (ViewModel.RatingForResult is { } rated)
+            {
+                <p class="result-rating" title="Your rating in this game against the computer: it rises more for beating a harder level">
+                    Rating <strong>@rated.Rating</strong>
+                    <span class="@(rated.Change >= 0 ? "rating-up" : "rating-down")">(@(rated.Change >= 0 ? "+" : "−")@Math.Abs(rated.Change))</span>
+                </p>
+            }
         </div>
         <div class="result-actions">
             @if (!ViewModel.IsOnline)

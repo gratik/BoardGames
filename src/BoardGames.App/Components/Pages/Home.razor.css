@@ -556,3 +556,10 @@
 .phase-hint .deal-picker .btn {
     margin-left: 0;
 }
+
+.result-rating { margin: 0.3rem 0 0; font-size: var(--fs-sm, 0.82rem); color: var(--text-secondary); }
+.result-rating strong { color: var(--text-primary); }
+.rating-up { color: #15803d; font-weight: 700; }
+.rating-down { color: #b91c1c; font-weight: 700; }
+[data-theme="dark"] .rating-up { color: #4ade80; }
+[data-theme="dark"] .rating-down { color: #f87171; }

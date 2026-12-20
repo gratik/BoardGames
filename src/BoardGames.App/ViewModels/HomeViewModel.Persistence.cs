@@ -133,6 +133,16 @@ public sealed partial class HomeViewModel
         NotifyStateChanged();
     }
 
+    /// <summary>How a finished game against the computer moved your rating in it, for the result card.</summary>
+    public sealed record RatingChange(GameType Game, int Moves, int Rating, int Change);
+
+    /// <summary>The rating change from the last game counted, if it rated one.</summary>
+    public RatingChange? LastRating { get; private set; }
+
+    /// <summary>The rating change to show for the game on the board, if it was just rated.</summary>
+    public RatingChange? RatingForResult => LastRating is { } r && r.Game == SelectedGame && r.Moves == _engine.MoveHistory.Count
+        && _engine.Result != GameResult.InProgress && Mode == GameMode.PvC ? r : null;
+
     private async Task PersistResultAsync()
     {
         if (_resultPersisted) return;
@@ -156,7 +166,15 @@ public sealed partial class HomeViewModel
         {
             var outcome = _engine.Result == GameResult.Draw ? Outcome.Draw : _engine.Result == referenceWins ? Outcome.Win : Outcome.Loss;
             // A solved deal is no win over the computer, whatever the hint level: no "beat it on Hard" credit.
-            await AnnounceAsync(await _progress.RecordGameAsync(SelectedGame, outcome, _engine.MoveHistory.Count, IsSolo ? Difficulty.Medium : Difficulty, Mode));
+            int? before = Progress.RecordFor(SelectedGame).Rating;
+            var earned = await _progress.RecordGameAsync(SelectedGame, outcome, _engine.MoveHistory.Count, IsSolo ? Difficulty.Medium : Difficulty, Mode);
+            await RefreshProgressAsync();
+            var record = Progress.RecordFor(SelectedGame);
+            // Only a game that was rated moves it (not online, not patience).
+            LastRating = record.Rating is int after && record.RatedGames > 0 && (before is null || Mode == GameMode.PvC)
+                ? new RatingChange(SelectedGame, _engine.MoveHistory.Count, after, after - (before ?? Core.Progress.Rating.Start))
+                : null;
+            await AnnounceAsync(earned);
         }
     }
 }

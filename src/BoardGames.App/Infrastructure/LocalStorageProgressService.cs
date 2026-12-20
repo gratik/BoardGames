@@ -30,7 +30,13 @@ public sealed class LocalStorageProgressService(IBrowserStorage storage) : IProg
     public async Task<PlayerProgress> GetAsync() => Snapshot(await LoadAsync());
 
     public Task<IReadOnlyList<Achievement>> RecordGameAsync(GameType game, Outcome outcome, int moves, Difficulty difficulty, GameMode mode) =>
-        UpdateAsync(d => d.Records[game] = d.Records.GetValueOrDefault(game, GameRecord.Empty).With(outcome, moves, difficulty, mode));
+        UpdateAsync(d =>
+        {
+            var record = d.Records.GetValueOrDefault(game, GameRecord.Empty).With(outcome, moves, difficulty, mode);
+            // Rated only against the computer: not online, and not patience, which has no one to beat.
+            if (mode == GameMode.PvC && !GameCatalog.IsSolo(game)) record = record.Rated(outcome, difficulty);
+            d.Records[game] = record;
+        });
 
     public Task<IReadOnlyList<Achievement>> CompleteTutorialAsync(GameType game) => UpdateAsync(d => d.Tutorials.Add(game));
 

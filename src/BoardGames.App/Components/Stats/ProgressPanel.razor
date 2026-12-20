@@ -24,6 +24,13 @@
             <span class="bar-draw" style="flex:@Record.Draws"></span>
             <span class="bar-loss" style="flex:@Record.Losses"></span>
         </div>
+        @if (Record.Rating is int rating)
+        {
+            var R = BoardGames.App.Core.Progress.Rating.Computer;
+            <p class="record-rating-line" title="@($"Your rating against the computer, which plays at {R(Difficulty.Easy)} on Easy, {R(Difficulty.Medium)} on Medium and {R(Difficulty.Hard)} on Hard. Beating a stronger level gains more.")">
+                Rating <strong>@rating</strong> · best @Record.BestRating
+            </p>
+        }
     }
 
     <button class="achievements-toggle" aria-expanded="@(Expanded ? "true" : "false")" @onclick="OnToggle">
