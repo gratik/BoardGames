@@ -140,6 +140,7 @@ export class PieceFactory {
             case 'LiarsDice': return this.liarsPiece(piece, owner, variant);
             case 'Concentration': return piece === 'King' ? this.pairsPile(owner, variant) : piece === 'Mark' ? null : this.crazyCard(variant);
             case 'LetterMaze': return this.mazePiece(piece, owner, variant);
+            case 'Shires': return this.shiresPiece(piece, owner, variant);
             case 'Minesweeper': return this.minePiece(piece, variant);
             case 'Nonogram': return this.nonoPiece(piece, variant);
             case 'Goofspiel': return piece === 'King' ? this.goofScore(owner, variant) : piece === 'Pawn' && owner === 0 ? null : this.crazyCard(variant);
@@ -1060,6 +1061,108 @@ export class PieceFactory {
         plane.rotation.x = Math.PI / 2; plane.position.y = 0.006;
         plane.material = mat; plane.isPickable = false; plane.parent = root;
         return root;
+    }
+
+    // Shires ---------------------------------------------------------------------
+
+    /** Shires: a land tile (with a warden on one of its parts), points or wardens left. */
+    shiresPiece(piece, owner, variant) {
+        const [kind, a, b, c] = variant.split('|');
+        if (kind === 'p' && piece === 'King') return this.goofScore(owner, a, 'points');
+        if (kind === 'w' && piece === 'Pawn') return this.goofScore(owner, a, 'wardens');
+        if (kind !== 't') return null;
+        const type = parseInt(a, 10), turn = parseInt(b, 10) || 0, seg = parseInt(c, 10);
+        return SHIRE_TILES[type] ? this.shireTile(type, turn, seg, owner) : null;
+    }
+
+    shireTile(type, turn, seg, owner) {
+        const B = this.B;
+        const root = this.root(`shire-${type}-${turn}-${seg}-${owner}`);
+        const tile = B.MeshBuilder.CreateBox('shire-tile', { width: 0.97, height: 0.06, depth: 0.97 }, this.scene);
+        tile.position.y = 0.03; tile.material = this.mats.plastic('#b9a77a', { gloss: 0.2 }); tile.parent = root;
+        const face = B.MeshBuilder.CreatePlane('shire-face', { width: 0.97, height: 0.97 }, this.scene);
+        face.rotation.x = Math.PI / 2; face.position.y = 0.062;
+        face.material = this.shireFace(type); face.isPickable = false;
+        const spin = new B.TransformNode('shire-spin', this.scene);
+        spin.rotation.y = turn * Math.PI / 2; spin.parent = root;
+        face.parent = spin;
+        if (seg >= 0) {
+            const [x, z] = shireAnchor(type, seg);
+            const body = this.mats.plastic(this.ownerHex(owner), { gloss: 0.55 });
+            const fig = B.MeshBuilder.CreateCylinder('warden', { height: 0.2, diameterTop: 0.1, diameterBottom: 0.2, tessellation: 14 }, this.scene);
+            fig.position.set(x, 0.162, z); fig.material = body; fig.parent = spin;
+            const head = B.MeshBuilder.CreateSphere('warden-head', { diameter: 0.13, segments: 10 }, this.scene);
+            head.position.set(x, 0.3, z); head.material = body; head.parent = spin;
+        }
+        return root;
+    }
+
+    /** The painted face of a tile type: fields, towns with walls and roofs, roads, an abbey. */
+    shireFace(type) {
+        const [edges, segs] = SHIRE_TILES[type];
+        return this.mats.canvas(`shire-face-${type}`, 256, 256, (ctx, w, h) => {
+            ctx.fillStyle = '#7fa556'; ctx.fillRect(0, 0, w, h);
+            for (let k = 0; k < 900; k++) { ctx.fillStyle = k % 3 ? 'rgba(40, 80, 20, 0.12)' : 'rgba(220, 240, 150, 0.12)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 3, 3); }
+            const mid = [[w / 2, 0], [w, h / 2], [w / 2, h], [0, h / 2]];
+            const corner = [[0, 0], [w, 0], [w, h], [0, h]]; // NW, NE, SE, SW: edge e runs from corner e to corner e + 1
+            const inward = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+            // Towns first, then roads over the fields, then the abbey.
+            for (const [kind, mask] of segs) {
+                if (kind !== 'T') continue;
+                const inc = [0, 1, 2, 3].filter(e => (mask >> e & 1) === 1);
+                ctx.beginPath();
+                if (inc.length === 4) ctx.rect(0, 0, w, h);
+                else {
+                    // Walk the edges from just after an excluded run, drawing included edges straight and each run of excluded edges as one inward curve.
+                    let start = inc.find(e => (mask >> ((e + 3) % 4) & 1) === 0);
+                    ctx.moveTo(...corner[start]);
+                    let e = start, guard = 0;
+                    while (guard++ < 8) {
+                        if ((mask >> e & 1) === 1) { ctx.lineTo(...corner[(e + 1) % 4]); e = (e + 1) % 4; if (e === start) break; continue; }
+                        let run = 0, f = e;
+                        while ((mask >> f & 1) === 0) { run++; f = (f + 1) % 4; }
+                        let ctl;
+                        if (run === 1) ctl = [mid[e][0] + inward[e][0] * 0.3 * w, mid[e][1] + inward[e][1] * 0.3 * h];
+                        else if (run === 2) { const k = corner[(e + 1) % 4]; ctl = [w / 2 + (k[0] - w / 2) * 0.25, h / 2 + (k[1] - h / 2) * 0.25]; }
+                        else { const only = inc[0]; ctl = [mid[only][0] + inward[only][0] * 0.62 * h, mid[only][1] + inward[only][1] * 0.62 * h]; }
+                        ctx.quadraticCurveTo(ctl[0], ctl[1], ...corner[f]);
+                        e = f;
+                        if (e === start) break;
+                    }
+                    ctx.closePath();
+                }
+                ctx.fillStyle = '#c98a4f'; ctx.fill();
+                ctx.strokeStyle = '#6b4a2e'; ctx.lineWidth = 9; ctx.stroke();
+                // Roofs: little red blocks scattered in the town.
+                const cxs = inc.reduce((s, e) => s + mid[e][0] + inward[e][0] * 0.22 * w, 0) / inc.length;
+                const cys = inc.reduce((s, e) => s + mid[e][1] + inward[e][1] * 0.22 * h, 0) / inc.length;
+                for (const [dx, dy] of [[-22, -8], [10, -16], [-4, 12], [20, 10]]) {
+                    ctx.fillStyle = '#9e3b2a'; ctx.fillRect(cxs + dx - 9, cys + dy - 7, 18, 14);
+                    ctx.fillStyle = '#e8d6b0'; ctx.fillRect(cxs + dx - 9, cys + dy + 2, 18, 5);
+                }
+            }
+            for (const [kind, mask] of segs) {
+                if (kind !== 'R') continue;
+                const inc = [0, 1, 2, 3].filter(e => (mask >> e & 1) === 1);
+                ctx.beginPath();
+                if (inc.length === 2) { ctx.moveTo(...mid[inc[0]]); ctx.quadraticCurveTo(w / 2, h / 2, ...mid[inc[1]]); }
+                else { ctx.moveTo(...mid[inc[0]]); ctx.lineTo(w / 2 + (mid[inc[0]][0] - w / 2) * 0.12, h / 2 + (mid[inc[0]][1] - h / 2) * 0.12); }
+                ctx.strokeStyle = '#6e5a3a'; ctx.lineWidth = 30; ctx.lineCap = 'round'; ctx.stroke();
+                ctx.strokeStyle = '#e6d6a8'; ctx.lineWidth = 22; ctx.stroke();
+            }
+            if (segs.some(([k, m]) => k === 'R' && [0, 1, 2, 3].filter(e => (m >> e & 1) === 1).length === 1) && !segs.some(([k]) => k === 'A')) {
+                // A junction where roads end: a village well.
+                ctx.fillStyle = '#7a7268'; ctx.beginPath(); ctx.arc(w / 2, h / 2, 24, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#3c5a7a'; ctx.beginPath(); ctx.arc(w / 2, h / 2, 13, 0, Math.PI * 2); ctx.fill();
+            }
+            if (segs.some(([k]) => k === 'A')) {
+                ctx.fillStyle = '#e9e0cc'; ctx.fillRect(w / 2 - 40, h / 2 - 26, 80, 58);
+                ctx.fillStyle = '#8a2f24'; ctx.beginPath(); ctx.moveTo(w / 2 - 48, h / 2 - 24); ctx.lineTo(w / 2, h / 2 - 62); ctx.lineTo(w / 2 + 48, h / 2 - 24); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#5a3a22'; ctx.fillRect(w / 2 - 9, h / 2 + 6, 18, 26);
+                ctx.fillStyle = '#f5ecd2'; ctx.fillRect(w / 2 - 3, h / 2 - 92, 6, 28); ctx.fillRect(w / 2 - 11, h / 2 - 84, 22, 6);
+            }
+            ctx.strokeStyle = 'rgba(60, 40, 20, 0.45)'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, w - 4, h - 4);
+        }, { gloss: 0.15 });
     }
 
     // Letter Maze ----------------------------------------------------------------
@@ -3089,4 +3192,27 @@ function drawPips(ctx, x, y, size, face) {
         ctx.beginPath(); ctx.arc(x + px * size * 0.27, y + py * size * 0.27, size * 0.09, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
+}
+
+/** Shires' tiles, as ShiresRules.Tiles: edges north, east, south, west, and the parts ([kind, edges bitmask]). */
+export const SHIRE_TILES = [
+    ['FFFF', [['A', 0]]], ['FFRF', [['A', 0], ['R', 4]]], ['RFRF', [['R', 5]]], ['FFRR', [['R', 12]]],
+    ['FRRR', [['R', 2], ['R', 4], ['R', 8]]], ['RRRR', [['R', 1], ['R', 2], ['R', 4], ['R', 8]]],
+    ['TFFF', [['T', 1]]], ['TRFR', [['T', 1], ['R', 10]]], ['TFRR', [['T', 1], ['R', 12]]], ['TRRF', [['T', 1], ['R', 6]]],
+    ['TRRR', [['T', 1], ['R', 2], ['R', 4], ['R', 8]]], ['TFTF', [['T', 1], ['T', 4]]], ['TTFF', [['T', 1], ['T', 2]]],
+    ['TTFF', [['T', 3]]], ['TTRR', [['T', 3], ['R', 12]]], ['FTFT', [['T', 10]]], ['TTFT', [['T', 11]]],
+    ['TTRT', [['T', 11], ['R', 4]]], ['TTTT', [['T', 15]]],
+];
+
+/** Where a warden stands on a part of an unturned tile, in tile units from its centre (x east, z north). */
+export function shireAnchor(type, seg) {
+    const [kind, mask] = SHIRE_TILES[type][1][seg];
+    if (kind === 'A') return [0, -0.05];
+    const dir = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+    const inc = [0, 1, 2, 3].filter(e => (mask >> e & 1) === 1);
+    let x = 0, z = 0;
+    for (const e of inc) { x += dir[e][0]; z += dir[e][1]; }
+    if (inc.length === 2 && x === 0 && z === 0) return kind === 'R' ? [0.12, 0.12] : [0, 0]; // straight through: beside the middle
+    const n = Math.hypot(x, z) || 1, r = kind === 'T' ? (inc.length >= 3 ? 0.08 : 0.3) : (inc.length === 1 ? 0.3 : 0.2);
+    return [(x / n) * r, (z / n) * r];
 }

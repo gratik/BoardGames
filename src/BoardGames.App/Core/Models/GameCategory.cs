@@ -64,6 +64,7 @@ public static class GameCategories
         [GameType.Fourfold] = GameCategory.LinesAndConnections,
 
         [GameType.Go] = GameCategory.Territory,
+        [GameType.Shires] = GameCategory.Territory,
         [GameType.Othello] = GameCategory.Territory,
         [GameType.Amazons] = GameCategory.Territory,
         [GameType.DotsAndBoxes] = GameCategory.Territory,

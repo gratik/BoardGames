@@ -53,7 +53,7 @@
                                       IsBlockCell="@IsBlock(index)"
                                       IsDrawCell="@IsDraw(index)"
                                       IsSelected="@(SelectedSourceIndex == index)"
-                                      IsValidDestination="@((ValidDestinations?.Contains(index) ?? false) || (HoveredValidDestinations?.Contains(index) ?? false))"
+                                      IsValidDestination="@((ValidDestinations?.Contains(index) ?? false) || (HoveredValidDestinations?.Contains(index) ?? false) || (Engine.GameType == GameType.Shires && IsHumanClickable(index)))"
                                       IsClickable="@IsHumanClickable(index)"
                                       PlayerXColor="@PlayerXColor"
                                       PlayerOColor="@PlayerOColor"
@@ -292,7 +292,8 @@
             ExtraColours = ExtraColours,
             Selected = SelectedSourceIndex,
             Hint = HintIndex,
-            ValidDestinations = ValidDestinations,
+            // Shires shows every place the tile in hand fits, not just the one under the pointer.
+            ValidDestinations = Engine.GameType == GameType.Shires ? clickable : ValidDestinations,
             HoveredValidDestinations = HoveredValidDestinations,
             Fork = ForkCells,
             Block = BlockCells,

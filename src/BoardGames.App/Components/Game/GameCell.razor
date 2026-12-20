@@ -70,6 +70,11 @@
             var (boxText, boxClass) = ShutFace;
             <span class="yacht-cell @boxClass">@boxText</span>
         }
+        else if (CurrentGame == GameType.Shires && BoardSize == ShiresRules.Size)
+        {
+            var (text, shireClass) = ShiresFace;
+            <span class="yacht-cell @shireClass">@text</span>
+        }
         else if (CurrentGame == GameType.LetterMaze && BoardSize == LetterMazeRules.Size)
         {
             var (text, mazeClass) = LetterMazeFace;
@@ -261,6 +266,27 @@
             if (Index == BoardSize || Index == BoardSize + 1) return ("⚀⚁⚂⚃⚄⚅"[Math.Clamp(Count, 1, 6) - 1].ToString(), "yacht-die");
             if (Index == BoardSize + 2) return (Count >= ShutTheBoxRules.Choosing ? $"= {Count % ShutTheBoxRules.Choosing}" : "🎲", "yacht-cup");
             return ($"{Count}", "yacht-total");
+        }
+    }
+
+    /// <summary>Shires: a map tile as its edges (▲ town, ═ road, · field) with a dot for an abbey and its warden, the tile in hand, points and wardens left.</summary>
+    private (string Text, string Class) ShiresFace
+    {
+        get
+        {
+            int row = Index / ShiresRules.Size, col = Index % ShiresRules.Size;
+            if (row < ShiresRules.Area && col < ShiresRules.Area)
+            {
+                if (Count == 0) return ("", "");
+                int type = (Count % 1000 - 1) / 4, turn = (Count % 1000 - 1) % 4;
+                string glyph = ShiresRules.Tiles[type].Segments.Any(s => s.Kind == 'A') ? "⛪"
+                    : ShiresRules.Tiles[type].Edges.Contains('T') ? "🏘" : "🛤";
+                string edges = string.Concat(Enumerable.Range(0, 4).Select(e => ShiresRules.EdgeOf(type, turn, e) switch { 'T' => "▲", 'R' => "═", _ => "·" }));
+                return (Count >= 1000 ? $"{glyph}{edges}●" : $"{glyph}{edges}", "shire-tile");
+            }
+            if (Index == ShiresRules.HandCell && Count > 0) return ($"in hand: {ShiresRules.Tiles[Count - 1].Name}", "yacht-label");
+            if (row is ShiresRules.PointsRow or ShiresRules.WardensRow && Piece != PieceType.None) return ($"{Count}", "yacht-total");
+            return ("", "");
         }
     }
 

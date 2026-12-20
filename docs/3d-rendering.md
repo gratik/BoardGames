@@ -264,6 +264,10 @@ A sheet of squared paper on a wooden drawing board in a tea room (`buildNonogram
 
 The cards in a grid on green baize in the family den (`buildConcentration`, geometry in `PAIRS`), backs up until turned (`crazyCard` with 100 for a back). Each player's pairs are a stack of backs along the near edge with the count on a dark card in their colour (`pairsPile`, which borrows `goofScore`).
 
+## Shires
+
+A 13 × 13 map on a green table in the family den (`buildShires`, geometry in `SHIRES`), the tile in hand on a marked spot to the right, and points and wardens left on cards below it. Each tile is a thin block with a painted face (`shireFace`: fields, towns with walls and roofs, roads, wells where roads end, an abbey), turned by its quarter turns; a warden is a little figure in its owner's colour on the part it holds (`shireAnchor`). `SHIRE_TILES` in pieces.js mirrors `ShiresRules.Tiles`. Every place the tile in hand fits is ringed (`markers.js`).
+
 ## Letter Maze
 
 Letter dice in a dark wooden tray on red baize in the study (`buildLetterMaze`, geometry in `MAZE`). Each die is a cube with its letter on top (`mazeDie`; M, W, N and Z are underlined); dice in the word being traced lift on a gold ring with their place in the word. The last word is laid out in small tiles edged in the player's colour above the tray (`mazeTile`), with what it scored (`mazeNote`), and each player's points sit along the near edge (`goofScore` labelled "points").

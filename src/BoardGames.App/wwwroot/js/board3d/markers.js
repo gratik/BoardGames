@@ -148,6 +148,9 @@ export const markerMethods = {
                 }
             } else if (GHOST_GAMES.has(game)) {
                 if (!this.pieces.has(i)) this.ghost(i);
+            } else if (game === 'Shires') {
+                this.ring(i, COLOURS.valid, 0.9, 0.05, true); // every place the tile in hand fits
+                this.dot(i, COLOURS.valid, 0.7, 0.18);
             } else if (game === 'Backgammon') {
                 this.dot(i, COLOURS.valid, 0.42, 0.85, true);
             } else if (game === 'Battleship' && !state.ghost?.length) {

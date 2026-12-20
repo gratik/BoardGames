@@ -68,6 +68,14 @@ export function variantFor(state, i, piece) {
             if (Math.floor(i / 14) === 7) return `${n}`; // a player's pairs
             return `${n > 0 ? n : 100}|0`; // a card face up, or its back
         }
+        case 'Shires': {
+            const n = state.counts[i] ?? 0, row = Math.floor(i / 24), col = i % 24;
+            if (row < 13 && col < 13) return n > 0 ? `t|${Math.floor((n % 1000 - 1) / 4)}|${(n % 1000 - 1) % 4}|${Math.floor(n / 1000) - 1}` : '';
+            if (i === 17 * 24 + 5) return n > 0 ? `t|${n - 1}|${state.counts[17 * 24 + 3] ?? 0}|-1` : ''; // the tile in hand, as it is turned
+            if (row === 18) return `p|${n}`;
+            if (row === 19) return `w|${n}`;
+            return '';
+        }
         case 'LetterMaze': {
             const n = state.counts[i] ?? 0, row = Math.floor(i / 16);
             if (row < 6) return `d|${n % 100}|${Math.floor(n / 100)}`; // a die: its letter, and its place in the word being traced

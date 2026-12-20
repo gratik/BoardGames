@@ -175,6 +175,8 @@ public static class WorldTour
                 "Invented the same year by the graphic designer Non Ishida and the puzzle maker Tetsuya Nishio; named for Ishida, and made famous by Nintendo's Picross."),
             new(GameType.LetterMaze, "United States", "1970s",
                 "Letter dice shaken into a grid, words traced through touching letters: the idea behind Boggle, a 1972 game by Allan Turoff. Here players take turns and each word can be claimed once."),
+            new(GameType.Shires, "Germany", "2000",
+                "Tile-laying map games took off with Carcassonne, Klaus-Jürgen Wrede's game named after the walled French city, which won Germany's Spiel des Jahres in 2001. Shires is this app's own take."),
             new(GameType.Goofspiel, "Princeton, New Jersey", "1930s",
                 "Made up by the student Merrill Flood, who went on to help invent the Prisoner's Dilemma. Game theorists have studied it ever since as the Game of Pure Strategy."),
             new(GameType.Yacht, "United States", "1938",

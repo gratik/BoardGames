@@ -397,6 +397,14 @@ public static class TutorialCatalog
             Play("Line up another shot."),
             Say("Clear all nine of your coins once the queen is covered to win. " + Finish),
         ]),
+        new(GameType.Shires,
+        [
+            Say("Shires builds a map from square land tiles. Every edge of a new tile must match the tile beside it: field to field, road to road, town to town."),
+            Play("Shuffle the tiles, then place the tile in hand next to the first one. Use Turn the tile to try it another way round."),
+            Say("After placing a tile you may put one of your seven wardens on its road, town or abbey, if nobody holds that road or town already. When it's finished, a road scores 1 a tile, a town 2 a tile and an abbey 9, and the warden comes home."),
+            Play("Place your next tile, then choose a warden spot or no warden."),
+            Say("When the tiles run out, unfinished roads and towns score 1 a tile. The most points wins. " + Finish),
+        ]),
         new(GameType.LetterMaze,
         [
             Say("Sixteen letter dice sit in a 4 × 4 grid. On your turn, trace a word of three letters or more through letters that touch: across, up and down, or corner to corner. Each die can be used once in a word."),

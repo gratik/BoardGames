@@ -89,6 +89,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Goofspiel': return buildGoofspiel(B, scene, mats, state);
         case 'Concentration': return buildConcentration(B, scene, mats, state);
         case 'LetterMaze': return buildLetterMaze(B, scene, mats, state);
+        case 'Shires': return buildShires(B, scene, mats, state);
         case 'Minesweeper': return buildMinesweeper(B, scene, mats, state);
         case 'Nonogram': return buildNonogram(B, scene, mats, state);
         case 'Carrom': return buildCarrom(B, scene, mats, state);
@@ -5678,4 +5679,57 @@ function buildLetterMaze(B, scene, mats, state) {
     // Each player's points, along the near edge.
     for (let p = 1; p <= players; p++) place(8 * 16 + p - 1, (p - (players + 1) / 2) * Math.min(3.2, W / players), pointsZ, 1.6, 1.0);
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.55 }, markerLift: 0.5 };
+}
+
+// ── Shires: a 13 × 13 map on a large table, the tile in hand and the scores beside it ─
+
+/** As ShiresRules: a 24-wide grid; the map is the top-left 13 × 13, row 17 the turn (the tile in hand at 413), rows 18–19 points and wardens. */
+export const SHIRES = { size: 24, area: 13, hand: 17 * 24 + 5 };
+
+function buildShires(B, scene, mats, state) {
+    const players = Math.max(2, Math.min(4, state.players ?? 2));
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const A = SHIRES.area, half = (A - 1) / 2, W = A + 6.2, D = A + 1.2, cx = 2.6;
+    const rim = B.MeshBuilder.CreateBox('shire-rim', { width: W + 0.6, height: 0.3, depth: D + 0.6 }, scene);
+    rim.position.set(cx, -0.16, 0);
+    rim.material = mats.wood('shire-rim', '#6a4426', '#33200f', 2000, 0.5);
+    rim.receiveShadows = true; rim.isPickable = false; rim.parent = root;
+    const top = B.MeshBuilder.CreateGround('shire-top', { width: W, height: D }, scene);
+    top.position.set(cx, 0.001, 0);
+    const res = 40;
+    top.material = mats.canvas('shire-top', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+        ctx.fillStyle = '#2f4a3a'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 16000; k++) { ctx.fillStyle = k % 2 ? 'rgba(0, 0, 0, 0.07)' : 'rgba(230, 255, 230, 0.035)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 2, 2); }
+        // A faint grid where tiles can go.
+        const x0 = (W / 2 - cx - A / 2) * res, y0 = (D / 2 - A / 2) * res;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)'; ctx.lineWidth = 2;
+        for (let i = 0; i <= A; i++) {
+            ctx.beginPath(); ctx.moveTo(x0 + i * res, y0); ctx.lineTo(x0 + i * res, y0 + A * res); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x0, y0 + i * res); ctx.lineTo(x0 + A * res, y0 + i * res); ctx.stroke();
+        }
+        // The spot for the tile in hand.
+        const hx = (W / 2 - cx + half + 2.9) * res, hy = (D / 2 - 3.6) * res; // world (half + 2.9, 3.6)
+        ctx.strokeStyle = 'rgba(255, 240, 200, 0.5)'; ctx.lineWidth = 4; ctx.strokeRect(hx - 0.65 * res, hy - 0.65 * res, 1.3 * res, 1.3 * res);
+        ctx.fillStyle = 'rgba(255, 240, 200, 0.75)'; ctx.font = `600 ${Math.round(0.3 * res)}px Georgia, serif`; ctx.textAlign = 'center';
+        ctx.fillText('in hand', hx, hy - 0.85 * res);
+    }, { gloss: 0.04 });
+    top.receiveShadows = true; top.isPickable = false; top.parent = root;
+
+    const place = (cell, x, z, w, d, y = 0.006) => {
+        const pick = B.MeshBuilder.CreateBox(`tile-${cell}`, { width: w, height: TILE_H, depth: d }, scene);
+        pick.position.set(x, y - TILE_H / 2, z);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos: new B.Vector3(x, y, z), pick });
+    };
+    for (let r = 0; r < A; r++)
+        for (let c = 0; c < A; c++) place(r * SHIRES.size + c, c - half, half - r, 0.98, 0.98);
+    place(SHIRES.hand, half + 2.9, 3.6, 1.2, 1.2);
+    // Points and wardens left, a column per player down the right.
+    for (let p = 1; p <= players; p++) {
+        const z = 1.2 - (p - 1) * 1.6;
+        place(18 * SHIRES.size + p - 1, half + 2.1, z, 1.5, 0.82);
+        place(19 * SHIRES.size + p - 1, half + 3.8, z, 1.5, 0.82);
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.5 }, markerLift: 0.06 };
 }

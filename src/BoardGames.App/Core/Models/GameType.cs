@@ -92,5 +92,6 @@ public enum GameType
     Nonogram,
     Concentration,
     LetterMaze,
-    Spades
+    Spades,
+    Shires
 }
