@@ -2342,6 +2342,58 @@ function paintAndalusia(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#d2b48e'], [1, '#9a7454']]);
 }
 
+/** Baloot: a majlis at dusk, with low cushions along the walls, lattice windows, a brass lantern and a coffee pot. */
+function paintMajlis(ctx) {
+    const r = rng(77);
+    ctx.fillStyle = '#e8d6b4'; ctx.fillRect(0, 0, PANO_W, HORIZON);
+    // A frieze of carved plaster under the ceiling.
+    ctx.fillStyle = '#c9ab7c'; ctx.fillRect(0, 40, PANO_W, 26);
+    for (let x = 0; x < PANO_W; x += 32) { ctx.fillStyle = '#a8864f'; ctx.beginPath(); ctx.moveTo(x, 66); ctx.lineTo(x + 16, 80); ctx.lineTo(x + 32, 66); ctx.fill(); }
+    // Pointed-arch windows with lattice screens and the dusk beyond.
+    for (const cx of [260, 780, 1300, 1820]) {
+        const w = 190, top = 120, base = HORIZON - 150;
+        ctx.save();
+        ctx.beginPath(); ctx.moveTo(cx - w / 2, base); ctx.lineTo(cx - w / 2, top + 90);
+        ctx.quadraticCurveTo(cx - w / 2, top, cx, top - 20); ctx.quadraticCurveTo(cx + w / 2, top, cx + w / 2, top + 90);
+        ctx.lineTo(cx + w / 2, base); ctx.closePath(); ctx.clip();
+        vgrad(ctx, top - 20, base, [[0, '#2b2a5e'], [0.55, '#c8664a'], [1, '#f0b060']], cx - w / 2, w);
+        ctx.fillStyle = 'rgba(70, 40, 20, 0.85)';
+        for (let x = cx - w / 2; x < cx + w / 2; x += 22) for (let y = top - 20; y < base; y += 22) {
+            ctx.fillRect(x, y, 22, 5); ctx.fillRect(x, y, 5, 22);
+        }
+        ctx.restore();
+        ctx.strokeStyle = '#8a5a2e'; ctx.lineWidth = 12;
+        ctx.beginPath(); ctx.moveTo(cx - w / 2, base); ctx.lineTo(cx - w / 2, top + 90);
+        ctx.quadraticCurveTo(cx - w / 2, top, cx, top - 20); ctx.quadraticCurveTo(cx + w / 2, top, cx + w / 2, top + 90);
+        ctx.lineTo(cx + w / 2, base); ctx.stroke();
+    }
+    // Low cushions along the wall, woven in Sadu stripes.
+    const seatTop = HORIZON - 140;
+    ctx.fillStyle = '#8c1f1a'; ctx.fillRect(0, seatTop + 60, PANO_W, 80);
+    for (let x = 0; x < PANO_W; x += 160) {
+        ctx.fillStyle = '#a3261f'; ctx.beginPath(); ctx.roundRect(x + 8, seatTop, 144, 72, 16); ctx.fill();
+        for (let k = 0; k < 3; k++) { ctx.fillStyle = k % 2 ? '#efe4cf' : '#1b1210'; ctx.fillRect(x + 8, seatTop + 20 + k * 12, 144, 6); }
+    }
+    // A brass lantern hanging in the middle, glowing.
+    const lx = 1040;
+    ctx.strokeStyle = '#6b4a1e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, 150); ctx.stroke();
+    glowDot(ctx, lx, 200, 190, 'rgba(255, 200, 110, 0.4)');
+    ctx.fillStyle = '#c99a3a'; ctx.beginPath(); ctx.moveTo(lx - 34, 170); ctx.lineTo(lx + 34, 170); ctx.lineTo(lx + 24, 240); ctx.lineTo(lx - 24, 240); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffe6a6'; for (let k = -1; k <= 1; k++) ctx.fillRect(lx + k * 16 - 5, 180, 10, 48);
+    ctx.fillStyle = '#c99a3a'; ctx.beginPath(); ctx.moveTo(lx - 14, 170); ctx.lineTo(lx, 145); ctx.lineTo(lx + 14, 170); ctx.fill();
+    // A dallah (Arabic coffee pot) and small cups on a tray.
+    const dx = 1560, dy = seatTop + 50;
+    ctx.fillStyle = '#b8863a'; ctx.beginPath(); ctx.ellipse(dx, dy + 18, 90, 14, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d8a94c';
+    ctx.beginPath(); ctx.moveTo(dx - 26, dy + 12); ctx.quadraticCurveTo(dx - 34, dy - 30, dx - 12, dy - 44); ctx.lineTo(dx + 12, dy - 44);
+    ctx.quadraticCurveTo(dx + 34, dy - 30, dx + 26, dy + 12); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(dx - 10, dy - 44); ctx.lineTo(dx - 4, dy - 72); ctx.lineTo(dx + 4, dy - 72); ctx.lineTo(dx + 10, dy - 44); ctx.fill();
+    ctx.strokeStyle = '#d8a94c'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(dx - 24, dy - 20); ctx.quadraticCurveTo(dx - 60, dy - 50, dx - 70, dy - 64); ctx.stroke();
+    for (const k of [40, 62]) { ctx.fillStyle = '#f2ead8'; ctx.fillRect(dx + k, dy + 4, 14, 12); }
+    for (let k = 0; k < 40; k++) { ctx.fillStyle = 'rgba(120, 80, 40, 0.06)'; ctx.fillRect(r() * PANO_W, r() * (HORIZON - 160), 3, 3); }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#7a2a1e'], [1, '#3a140e']]);
+}
+
 /** Hare and Hounds: an autumn meadow at the edge of a wood, hedgerows and a château on the hill. */
 function paintAutumnWood(ctx) {
     const r = rng(41);
@@ -2605,6 +2657,7 @@ const ENVIRONMENTS = {
     Farkle: { pano: paintCountryPub, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 200, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     Yacht: { pano: paintDeck, floor: 'planks', nearTiles: 1.5, horizon: 0.46, panoX: 600, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
+    Baloot: { pano: paintMajlis, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#3a2a1c', sun: '#ffd9a0', hemi: '#ffe6c4', ground: '#4a2a18' },
     Spades: { pano: paintFamilyDen, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 520, fog: '#e9d6b4', sun: '#fff1d6', hemi: '#fff3e0', ground: '#3a2418' },
     Whist: { pano: paintRegencyClub, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#2e3a2a', sun: '#ffe0b0', hemi: '#f0e4cc', ground: '#2a1a10' },
     Mahjong: { pano: paintShanghaiSalon, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 0, fog: '#4a1414', sun: '#ffd8a8', hemi: '#f4dcc4', ground: '#2a120a' },

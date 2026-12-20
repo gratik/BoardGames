@@ -549,6 +549,14 @@ public static class TutorialCatalog
             Play("Play a card when it's your turn: pick it, then your place in the trick."),
             Say("Make your side's bid to score 10 a trick, plus 1 for each extra trick (a bag). Fall short and you lose 10 a trick bid. Ten bags cost 100, so don't take too many. The first side to 500 wins. " + Finish),
         ]),
+        new(GameType.Baloot,
+        [
+            Say("Baloot for four in two partnerships: you and player 3, sitting opposite, against O and player 4. It uses 32 cards, from 7 to ace."),
+            Play("Shuffle and deal: five cards each, and one turned up. Then buy the turned card as Hokm (its suit trumps) or Sun (no trumps), or pass. The highlighted bid is a fair guess."),
+            Say("The buyer takes the turned card and two more; everyone else takes three. Runs of three or more in a suit and fours of a kind are projects, and they're declared for you."),
+            Play("Follow suit if you can. In Hokm, if you can't, you must trump, unless your partner is winning the trick. Pick a card, then your place in the trick."),
+            Say("Aces, tens and picture cards carry points; in Hokm the jack and nine of trumps are worth most. The buying side must take more points than the other side, or the other side scores them all. The first side to 152 wins. " + Finish),
+        ]),
         new(GameType.Mahjong,
         [
             Say("Mahjong for four: you against three computer players. The aim is four sets and a pair: chows (three in a row in a suit), pungs (three alike) or kongs (four alike)."),

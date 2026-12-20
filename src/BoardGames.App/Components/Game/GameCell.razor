@@ -17,7 +17,7 @@
     data-index="@Index"
     style="@CombinedStyle">
     <span class="cell-mark" style="@(PieceStyle)">
-        @if (CurrentGame is GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Spades && !IsPieceVisible && Piece != PieceType.None)
+        @if (CurrentGame is GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Spades or GameType.Baloot && !IsPieceVisible && Piece != PieceType.None)
         {
             <span class="playing-card card-back"></span>
         }
@@ -138,6 +138,13 @@
                         </svg>
                     }
                 </div>
+            }
+            else if (CurrentGame == GameType.Baloot && Piece != PieceType.None)
+            {
+                var (face, faceClass) = Index >= BalootRules.WonStart && Index < BalootRules.WonStart + 4 ? ($"{Count}", "card-back")
+                    : Index >= BalootRules.BidStart && Index < BalootRules.BidStart + 4 ? (BalootRules.BidWords(Count - 1), "yacht-total")
+                    : (Card.Name(Count - 1), Card.IsRed(Count - 1) ? "card-red" : "card-black");
+                <span class="@(faceClass == "yacht-total" ? "yacht-cell" : "playing-card") @faceClass">@face</span>
             }
             else if (CurrentGame == GameType.Spades && Piece != PieceType.None)
             {

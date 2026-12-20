@@ -342,7 +342,7 @@ class BoardRenderer {
 
         const key = [state.game, state.size, state.depth, state.perspective,
             state.depth > 1 && state.perspective ? state.spacing : '',
-            normaliseHex(state.xColor), normaliseHex(state.oColor), state.players ?? 2, state.variant ?? 0, ['Dominoes', 'CrazyEights', 'GinRummy', 'Cribbage', 'Hearts', 'Whist', 'Spades', 'Mahjong', 'Goofspiel', 'LiarsDice'].includes(state.game) ? state.viewer : '', (state.colours ?? []).slice(2).join(','),
+            normaliseHex(state.xColor), normaliseHex(state.oColor), state.players ?? 2, state.variant ?? 0, ['Dominoes', 'CrazyEights', 'GinRummy', 'Cribbage', 'Hearts', 'Whist', 'Spades', 'Baloot', 'Mahjong', 'Goofspiel', 'LiarsDice'].includes(state.game) ? state.viewer : '', (state.colours ?? []).slice(2).join(','),
             STONE_GAMES.has(state.game) ? this.gfx.traditionalStones : '',
             state.game === 'UltimateTicTacToe' ? ULTIMATE.winners(state.owners ?? []).join('') : ''].join('|'); // won boards are drawn on the board
 

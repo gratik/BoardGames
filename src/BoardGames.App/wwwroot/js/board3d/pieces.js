@@ -111,6 +111,7 @@ export class PieceFactory {
             case 'Hearts':
             case 'Whist': return this.crazyCard(variant);
             case 'Spades': return variant.startsWith('bid|') ? this.spadesBid(owner, parseInt(variant.slice(4), 10) || 0) : this.crazyCard(variant);
+            case 'Baloot': return variant.startsWith('bid|') ? this.balootBid(owner, parseInt(variant.slice(4), 10) || 0) : this.crazyCard(variant);
             case 'Mahjong': return variant.startsWith('wall|') ? this.mahjongWall(variant) : this.mahjongTile(variant);
             case 'MahjongSolitaire': return this.mahjongTile(variant);
             case 'Cribbage': return variant.startsWith('peg|') ? this.cribPeg(variant) : this.crazyCard(variant);
@@ -1041,6 +1042,30 @@ export class PieceFactory {
             const stack = this.klondikeCards(`s|${n * 2}`);
             if (stack) { stack.position.x = -0.6; stack.parent = root; }
         }
+        return root;
+    }
+
+    /** A Baloot call on a small dark card in the player's colour: "pass", "Sun" or "Hokm" with its suit (count = code + 1). */
+    balootBid(owner, n) {
+        const B = this.B;
+        const ink = this.ownerHex(owner);
+        const suits = ['♠', '♥', '♦', '♣'];
+        const [top, text, red] = n <= 1 ? ['', 'pass', false] : n === 2 ? ['', 'Sun', false] : ['Hokm', suits[n - 3], n === 4 || n === 5];
+        const key = `baloot-bid-${ink}-${n}`;
+        const root = this.root(key);
+        const mat = this.mats.canvas(key, 256, 140, (ctx, w, h) => {
+            ctx.fillStyle = 'rgba(35, 22, 12, 0.88)'; ctx.beginPath(); ctx.roundRect(4, 4, w - 8, h - 8, 18); ctx.fill();
+            ctx.strokeStyle = ink; ctx.lineWidth = 6; ctx.stroke();
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            if (n === 2) { ctx.fillStyle = '#f5c542'; ctx.beginPath(); ctx.arc(w / 2 - 62, h / 2, 18, 0, Math.PI * 2); ctx.fill(); }
+            ctx.fillStyle = '#f4f1e6';
+            if (top) { ctx.font = '600 30px Georgia, serif'; ctx.fillText(top, w / 2, 30); }
+            ctx.fillStyle = red ? '#ff6b5e' : '#f4f1e6';
+            ctx.font = `700 ${top ? 70 : 60}px Georgia, "Segoe UI Symbol", serif`; ctx.fillText(text, w / 2 + (n === 2 ? 14 : 0), top ? h / 2 + 18 : h / 2 + 4);
+        }, { alpha: true, gloss: 0.05, emissive: 0.35 });
+        const plane = B.MeshBuilder.CreatePlane('baloot-bid', { width: 1.4, height: 0.77 }, this.scene);
+        plane.rotation.x = Math.PI / 2; plane.position.y = 0.006;
+        plane.material = mat; plane.isPickable = false; plane.parent = root;
         return root;
     }
 

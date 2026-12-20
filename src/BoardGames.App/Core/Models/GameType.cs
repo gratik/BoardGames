@@ -93,5 +93,6 @@ public enum GameType
     Concentration,
     LetterMaze,
     Spades,
-    Shires
+    Shires,
+    Baloot
 }

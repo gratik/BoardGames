@@ -73,6 +73,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'MahjongSolitaire': return buildMahjongSolitaire(B, scene, mats);
         case 'Whist': return buildWhist(B, scene, mats, state);
         case 'Spades': return buildSpades(B, scene, mats, state);
+        case 'Baloot': return buildBaloot(B, scene, mats, state);
         case 'Klondike': return buildCardTable(B, scene, mats, KLONDIKE, [[0, '↻'], [1], [3, '♠'], [4, '♥'], [5, '♦'], [6, '♣']]);
         case 'Pyramid': return buildCardTable(B, scene, mats, PYRAMID, []);
         case 'Golf': return buildCardTable(B, scene, mats, GOLF, [[0, '↻'], [1]]);
@@ -4133,6 +4134,46 @@ function buildWhist(B, scene, mats, state) {
             const [cx, cy] = px(...L.stockPos);
             ctx.fillStyle = '#7a4a2a'; ctx.font = `600 ${Math.round(0.26 * res)}px "Segoe UI", system-ui, sans-serif`;
             ctx.textAlign = 'center'; ctx.fillText('TRUMPS', cx, cy - 0.95 * res);
+        },
+        spots,
+    });
+}
+
+// ── Baloot: Whist's layout on a carpet-red cloth with a Sadu border, each player's call by their tricks ─
+
+function buildBaloot(B, scene, mats, state) {
+    const L = WHIST;
+    const spots = [];
+    for (let seat = 0; seat < 4; seat++) {
+        spots.push([L.trickStart + seat, L.trickPos(seat, state), 1.1, 1.5]);
+        spots.push([L.wonStart + seat, L.wonPos(seat, state), 1.1, 1.5]);
+        const [x, z] = L.wonPos(seat, state);
+        spots.push([160 + seat, [x * 0.76, z], 1.5, 0.82]); // the call
+    }
+    return handsTable(B, scene, mats, state, L, {
+        name: 'baloot', wood: ['#5a3418', '#2a160a'],
+        cloth: (ctx, w, h) => {
+            ctx.fillStyle = '#7d1f1a'; ctx.fillRect(0, 0, w, h);
+            for (let k = 0; k < 16000; k++) { ctx.fillStyle = k % 2 ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 220, 190, 0.04)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 2, 2); }
+            // A woven Sadu border: bands of black, white and red with a row of diamonds.
+            const band = Math.round(h * 0.055);
+            for (const [y0, flip] of [[Math.round(h * 0.03), 1], [h - Math.round(h * 0.03) - band, -1]]) {
+                ctx.fillStyle = '#1b1210'; ctx.fillRect(0, y0, w, band);
+                ctx.fillStyle = '#efe4cf';
+                for (let x = 0; x < w; x += band) {
+                    ctx.beginPath(); ctx.moveTo(x + band / 2, y0 + 4); ctx.lineTo(x + band - 4, y0 + band / 2); ctx.lineTo(x + band / 2, y0 + band - 4); ctx.lineTo(x + 4, y0 + band / 2); ctx.closePath(); ctx.fill();
+                }
+                ctx.fillStyle = '#c98a2b'; ctx.fillRect(0, flip > 0 ? y0 + band : y0 - 6, w, 6);
+            }
+            const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.2, w / 2, h / 2, w * 0.62);
+            g.addColorStop(0, 'rgba(255, 230, 200, 0.06)'); g.addColorStop(1, 'rgba(0, 0, 0, 0.42)');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        },
+        mat: (ctx, px, res) => {
+            const [cx, cy] = px(...L.stockPos);
+            ctx.fillStyle = '#7a4a2a'; ctx.font = `600 ${Math.round(0.22 * res)}px "Segoe UI", system-ui, sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('BUY', cx, cy - 0.95 * res);
         },
         spots,
     });

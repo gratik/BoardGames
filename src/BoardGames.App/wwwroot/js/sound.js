@@ -220,6 +220,10 @@ window.tttSound = (function () {
             voice: 'harpsichord', tune: 'major', root: 65, beat: 0.12,
             land: () => { noise(0.03, { freq: 2600, q: 2, gain: 0.26 }); noise(0.05, { freq: 700, q: 0.8, gain: 0.1, delay: 0.01 }); },
         },
+        Baloot: {
+            voice: 'piano', tune: 'major', root: 57, beat: 0.11,
+            land: () => { noise(0.03, { freq: 2600, q: 2, gain: 0.26 }); noise(0.05, { freq: 600, q: 0.8, gain: 0.1, delay: 0.01 }); },
+        },
         Spades: {
             voice: 'piano', tune: 'major', root: 62, beat: 0.11,
             land: () => { noise(0.03, { freq: 2700, q: 2, gain: 0.26 }); noise(0.05, { freq: 650, q: 0.8, gain: 0.1, delay: 0.01 }); },
