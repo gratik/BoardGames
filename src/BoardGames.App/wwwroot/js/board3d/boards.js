@@ -86,6 +86,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Farkle': return buildFarkle(B, scene, mats, state);
         case 'LiarsDice': return buildLiarsDice(B, scene, mats, state);
         case 'Goofspiel': return buildGoofspiel(B, scene, mats, state);
+        case 'Concentration': return buildConcentration(B, scene, mats, state);
         case 'Minesweeper': return buildMinesweeper(B, scene, mats, state);
         case 'Nonogram': return buildNonogram(B, scene, mats, state);
         case 'Carrom': return buildCarrom(B, scene, mats, state);
@@ -5426,6 +5427,55 @@ function buildNonogram(B, scene, mats, state) {
             cells.set(i, { pos: new B.Vector3(x, 0.006, z), pick });
         }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.32 }, markerLift: 0.02 };
+}
+
+// ── Concentration: the cards in a grid on green baize, each player's pairs stacked along the near edge ─
+
+/** As ConcentrationRules: the cards fill rows 0–5 of a 14-wide grid (4×6, 6×6 or 4×13); row 7 holds the pairs. */
+export const PAIRS = {
+    layout: variant => [[4, 6], [6, 6], [4, 13]][variant ?? 0] ?? [4, 6],
+    gapX: 1.3, gapZ: 1.75,
+    pos(state, i) {
+        const [rows, cols] = PAIRS.layout(state.variant), r = Math.floor(i / 14), c = i % 14;
+        return { x: (c - (cols - 1) / 2) * PAIRS.gapX, z: ((rows - 1) / 2 - r) * PAIRS.gapZ + 0.9 };
+    },
+};
+
+function buildConcentration(B, scene, mats, state) {
+    const [rows, cols] = PAIRS.layout(state.variant), players = Math.max(2, Math.min(4, state.players ?? 2));
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = Math.max(cols * PAIRS.gapX + 1.6, 12), top = (rows / 2) * PAIRS.gapZ + 1.6, bottom = -(rows / 2) * PAIRS.gapZ - 2.6;
+    const D = top - bottom, cz = (top + bottom) / 2;
+    const rim = B.MeshBuilder.CreateBox('pairs-rim', { width: W + 0.6, height: 0.3, depth: D + 0.6 }, scene);
+    rim.position.set(0, -0.16, cz);
+    rim.material = mats.wood('pairs-rim', '#6a3c20', '#341c0c', 1959, 0.45);
+    rim.receiveShadows = true; rim.isPickable = false; rim.parent = root;
+    const felt = B.MeshBuilder.CreateGround('pairs-felt', { width: W, height: D }, scene);
+    felt.position.set(0, 0.001, cz);
+    felt.material = mats.canvas(`pairs-felt-${state.variant ?? 0}`, Math.round(W * 50), Math.round(D * 50), (ctx, w, h) => {
+        ctx.fillStyle = '#21593f'; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 14000; k++) { ctx.fillStyle = k % 2 ? 'rgba(0, 0, 0, 0.08)' : 'rgba(220, 255, 220, 0.035)'; ctx.fillRect((k * 7919) % w, (k * 104729) % h, 2, 2); }
+        const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.15, w / 2, h / 2, w * 0.6);
+        g.addColorStop(0, 'rgba(255, 255, 230, 0.07)'); g.addColorStop(1, 'rgba(0, 0, 0, 0.3)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    }, { gloss: 0.03 });
+    felt.receiveShadows = true; felt.isPickable = false; felt.parent = root;
+
+    const place = (cell, x, z, w, d, y = 0.006) => {
+        const pick = B.MeshBuilder.CreateBox(`tile-${cell}`, { width: w, height: TILE_H, depth: d }, scene);
+        pick.position.set(x, y - TILE_H / 2, z);
+        pick.isVisible = false; pick.metadata = { cell }; pick.parent = root;
+        cells.set(cell, { pos: new B.Vector3(x, y, z), pick });
+    };
+    for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++) {
+            const i = r * 14 + c, { x, z } = PAIRS.pos(state, i);
+            place(i, x, z, 1.2, 1.6);
+        }
+    // Each player's pairs, along the near edge.
+    for (let p = 1; p <= players; p++) place(7 * 14 + p - 1, (p - (players + 1) / 2) * Math.min(4, W / players), bottom + 1.3, 2.4, 1.6);
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.5 }, markerLift: 0.03 };
 }
 
 // ── Carrom: a square plywood board in a wide frame, a pocket in each corner ─

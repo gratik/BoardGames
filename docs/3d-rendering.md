@@ -260,6 +260,10 @@ A steel tray with a pale gridded floor (`buildMinesweeper`, geometry in `MINES`)
 
 A sheet of squared paper on a wooden drawing board in a tea room (`buildNonogram`, geometry in `NONO`), with tinted bands for the clues and a heavier rule every five squares. Clues are printed numbers that fade once their line matches; filled squares are inked blocks and crosses are pencil marks (`nonoPiece`).
 
+## Concentration
+
+The cards in a grid on green baize in the family den (`buildConcentration`, geometry in `PAIRS`), backs up until turned (`crazyCard` with 100 for a back). Each player's pairs are a stack of backs along the near edge with the count on a dark card in their colour (`pairsPile`, which borrows `goofScore`).
+
 ## Goofspiel
 
 A navy baize card table in the study (`buildGoofspiel`, geometry in `GOOF`): the viewer's suit fanned along the near edge, the others' along the far side (side by side for three), all facing the viewer since every hand is known. Each seat has a "bid" outline, where its card lies face down until everyone has bid (a back for the others, `crazyCard` with 100), and a "last" outline for the card it bid last round. The prize is turned up in the middle beside last round's, and each score is chalked on a small dark card in the player's colour (`goofScore`). Open cards get a green glow under them.

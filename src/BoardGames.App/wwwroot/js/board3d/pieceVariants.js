@@ -63,6 +63,11 @@ export function variantFor(state, i, piece) {
             return i < state.size - 1 ? `${i + 1}|${n}` : i === state.size + 2 ? `${n}` : `${n}`; // a tile and its state, a die, the turn, or a score
         }
         case 'Carrom': return ''; // every disc is drawn where its cell has been moved to
+        case 'Concentration': {
+            const n = state.counts[i] ?? 0;
+            if (Math.floor(i / 14) === 7) return `${n}`; // a player's pairs
+            return `${n > 0 ? n : 100}|0`; // a card face up, or its back
+        }
         case 'Minesweeper': return `${state.counts[i] ?? 0}`; // a number, or which mine went off
         case 'Nonogram': return `${state.counts[i] ?? 0}`; // a clue (+100 once its line matches)
         case 'Goofspiel': {

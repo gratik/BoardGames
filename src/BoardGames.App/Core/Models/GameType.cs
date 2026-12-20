@@ -89,5 +89,6 @@ public enum GameType
     LiarsDice,
     Goofspiel,
     Minesweeper,
-    Nonogram
+    Nonogram,
+    Concentration
 }

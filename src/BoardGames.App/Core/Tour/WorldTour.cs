@@ -113,6 +113,8 @@ public static class WorldTour
                 "The 'king's table' was played across the Norse world until chess took over. Tablut's rules come from Linnaeus's notes from Lapland in 1732."),
             new(GameType.NineMensMorris, "Rome to medieval England", "Over 2,000 years",
                 "Boards are cut into Roman buildings and medieval cloister seats, and Shakespeare mentions the 'nine men's morris' in A Midsummer Night's Dream."),
+            new(GameType.Concentration, "Britain", "Early 1900s",
+                "Also called Pelmanism, after the Pelman Institute, a London school of memory training whose adverts were everywhere before the First World War."),
             new(GameType.PegSolitaire, "France", "1697",
                 "A puzzle of Louis XIV's court: a 1697 engraving shows the Princess of Soubise with the board beside her, and a Paris magazine printed its rules that year."),
             new(GameType.Farkle, "France and North America", "1700s",

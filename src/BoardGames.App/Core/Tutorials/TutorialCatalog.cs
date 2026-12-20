@@ -397,6 +397,14 @@ public static class TutorialCatalog
             Play("Line up another shot."),
             Say("Clear all nine of your coins once the queen is covered to win. " + Finish),
         ]),
+        new(GameType.Concentration,
+        [
+            Say("Twenty-four cards lie face down: twelve pairs. A pair is two cards of the same rank and colour, like the 7♥ and the 7♦."),
+            Play("Shuffle and lay out the cards, then turn one over."),
+            Say("Now turn a second. If they pair, you keep them and go again. If not, they turn back, and the computer has its go. Watch every card that turns up, theirs too."),
+            Play("Turn over two more cards. Remember where they were."),
+            Say("When every pair is taken, whoever holds the most wins. " + Finish),
+        ]),
         new(GameType.Goofspiel,
         [
             Say("You hold the spades, ace (1) to king (13); the computer holds the hearts. The thirteen diamonds are the prizes, turned up one at a time."),
