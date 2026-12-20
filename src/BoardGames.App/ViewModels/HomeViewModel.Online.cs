@@ -37,21 +37,45 @@ public sealed partial class HomeViewModel
     /// <summary>True when this browser is watching a full room rather than playing.</summary>
     public bool IsSpectator => IsOnline && Room is not null && Seat == Player.None;
 
-    /// <summary>When the other player dropped out (their seat is being held), or null.</summary>
-    public DateTime? OpponentAwaySince => Room is { } room && Seat != Player.None ? room.AwaySince(Seat == Player.X ? Player.O : Player.X) : null;
+    /// <summary>The first other player who has dropped out (their seat is being held), or <see cref="Player.None"/>.</summary>
+    private Player AwayOpponent => Room is { } room && Seat != Player.None
+        ? room.Seats.FirstOrDefault(s => s != Seat && room.AwaySince(s) is not null) : Player.None;
+
+    /// <summary>When another player dropped out (their seat is being held), or null.</summary>
+    public DateTime? OpponentAwaySince => AwayOpponent is var away and not Player.None ? Room!.AwaySince(away) : null;
 
     /// <summary>Whole seconds left before an away opponent's seat is given up.</summary>
-    public int OpponentGraceSeconds => OpponentAwaySince is not null && Room?.HeldUntil(Seat == Player.X ? Player.O : Player.X) is { } until
+    public int OpponentGraceSeconds => AwayOpponent is var away and not Player.None && Room?.HeldUntil(away) is { } until
         ? Math.Max(0, (int)Math.Min(int.MaxValue, Math.Ceiling((until - DateTime.UtcNow).TotalSeconds)))
         : 0;
 
-    /// <summary>What the room bar says while the other player is away: a countdown, or after a restart, how long their seat is kept.</summary>
+    /// <summary>Who is away: "your opponent" with two at the table, else their name.</summary>
+    private string AwayWho => Room is { Seats.Count: > 2 } ? NameOf(AwayOpponent) : "your opponent";
+
+    /// <summary>What the room bar says while another player is away: a countdown, or after a restart, how long their seat is kept.</summary>
     public string OpponentAwayMessage => OpponentGraceSeconds switch
     {
-        <= 300 and var s => $"Your opponent lost their connection: holding their seat for {s}s.",
-        <= 7200 and var s => $"Waiting for your opponent to come back: their seat is kept for {(s + 59) / 60} minutes.",
-        var s => $"Waiting for your opponent to come back: their seat is kept for {(s + 3599) / 3600} hours.",
+        <= 300 and var s => $"{Capitalise(AwayWho)} lost their connection: holding their seat for {s}s.",
+        <= 7200 and var s => $"Waiting for {AwayWho} to come back: their seat is kept for {(s + 59) / 60} minutes.",
+        var s => $"Waiting for {AwayWho} to come back: their seat is kept for {(s + 3599) / 3600} hours.",
     };
+
+    private static string Capitalise(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
+
+    /// <summary>Empty seats still to fill before the game can go on.</summary>
+    public int OnlineSeatsToFill => Room?.EmptySeats ?? 0;
+
+    /// <summary>The host of a room for three or more can put computers in the seats nobody has taken.</summary>
+    public bool CanFillWithComputers => IsOnline && Room is { IsFull: false } room && Seat == Player.X && room.Seats.Count > 2;
+
+    /// <summary>Puts computers in the empty seats (the host only); friends who arrive later take them over.</summary>
+    public void FillWithComputers()
+    {
+        if (CanFillWithComputers) Room!.FillWithComputers(Seat);
+    }
+
+    /// <summary>This browser's seat in the room bar ("you play X", or "you play 3rd" at a bigger table).</summary>
+    public string OnlineSeatLabel => Room is { Seats.Count: > 2 } ? PlayerTurns.SeatLabel(Seat)["Play ".Length..] : Seat == Player.X ? "X" : "O";
 
     /// <summary>Wrong room codes tried from this page, and when the last was: guessing codes is slowed right down.</summary>
     private int _wrongCodes;
@@ -70,7 +94,7 @@ public sealed partial class HomeViewModel
         if (_rooms is null) return;
         LeaveRoom();
         OnlineRoom room;
-        try { room = await _rooms.CreateAsync(_clientId, "Host", SelectedGame, BoardConfig, _connectionId); }
+        try { room = await _rooms.CreateAsync(_clientId, "Host", SelectedGame, BoardConfig, _connectionId, Difficulty); }
         catch (RoomLimitException ex)
         {
             OnlineError = ex.Message;
@@ -149,10 +173,10 @@ public sealed partial class HomeViewModel
     public Player RematchOfferedBy => Room?.RematchOfferedBy ?? Player.None;
 
     /// <summary>True when the other player has asked for a rematch and this player can accept.</summary>
-    public bool OpponentOffersRematch => Seat != Player.None && RematchOfferedBy is not Player.None && RematchOfferedBy != Seat;
+    public bool OpponentOffersRematch => Seat != Player.None && RematchOfferedBy is not Player.None && Room?.HasAgreedToRematch(Seat) == false;
 
-    /// <summary>True when this player has asked for a rematch and is waiting for the other.</summary>
-    public bool RematchPending => Seat != Player.None && RematchOfferedBy == Seat;
+    /// <summary>True when this player has asked for (or agreed to) a rematch and is waiting for the others.</summary>
+    public bool RematchPending => Seat != Player.None && Room?.HasAgreedToRematch(Seat) == true;
 
     /// <summary>Turns down the other player's rematch offer, or withdraws your own.</summary>
     public void DeclineRematch() => Room?.DeclineRematch(Seat);
@@ -161,7 +185,7 @@ public sealed partial class HomeViewModel
     public void SendReaction(string emoji)
     {
         if (Room is not { } room) return;
-        var name = Seat == Player.X ? room.XName : Seat == Player.O ? room.OName : "Spectator";
+        var name = Seat == Player.None ? "Spectator" : room.NameOf(Seat);
         room.React(_connectionId, Seat, name, emoji);
     }
 
@@ -182,6 +206,7 @@ public sealed partial class HomeViewModel
         room.Reacted += OnRoomReacted;
         SelectedGame = room.Engine.GameType;
         BoardSize = room.Engine.CurrentConfiguration.Size;
+        PlayerCount = room.Engine.CurrentConfiguration.Players;
         Variant = room.Engine.CurrentConfiguration.Variant;
         _resultPersisted = room.Engine.Result != GameResult.InProgress;
         HintIndex = null;
@@ -316,8 +341,11 @@ public sealed partial class HomeViewModel
     {
         if (Room is null) return;
         // The room bar says which side is yours; names stay short so avatar initials read well.
-        PlayerXName = Room.IsSeated(Player.X) ? Room.XName : "Waiting…";
-        PlayerOName = Room.IsSeated(Player.O) ? Room.OName : "Waiting…";
+        string Name(Player seat) => Room.IsSeated(seat) || Room.IsComputer(seat) ? Room.NameOf(seat) : "Waiting…";
+        PlayerXName = Name(Player.X);
+        PlayerOName = Name(Player.O);
+        _extraNames.Clear();
+        foreach (var seat in Room.Seats.Skip(2)) _extraNames[seat] = Name(seat);
     }
 
     /// <summary>Plays a move on the live engine, or through the room so it is checked and shared.</summary>

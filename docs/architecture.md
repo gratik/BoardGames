@@ -89,10 +89,12 @@ Components subscribe in `OnInitialized` and unsubscribe in `Dispose`.
 
 ## Online play
 
-`OnlineRoomService` (singleton) holds rooms. Each `OnlineRoom` owns a `GameEngine` resolved from its own DI scope, two seats and any number of spectators.
+`OnlineRoomService` (singleton) holds rooms. Each `OnlineRoom` owns a `GameEngine` resolved from its own DI scope, a seat for each player the game was set up for (two to six, `config.Players`) and any number of spectators.
 
 - **Joining:** the view model swaps its engine for the room's and subscribes to its events, so a move by either player re-renders both browsers through their own Blazor circuits.
-- **Moves:** they go through `OnlineRoom.MoveAsync`, which runs under a lock and only accepts the seat whose turn it is.
+- **Moves:** they go through `OnlineRoom.MoveAsync`, which runs under a lock and only accepts the seat whose turn it is, once every seat is taken.
+- **Computer seats:** the host of a room for three or more can fill the empty seats with computers (`FillWithComputers`), at the host's difficulty when the room was made. The room plays them itself (`RunComputersAsync`, one move at a time under the same lock, `ComputerDelay` apart). Someone joining later takes over the first computer's seat.
+- **Rematches:** every person seated must ask (computers always agree); then everyone moves one seat on in turn order, so with two they swap sides.
 - **Viewer side:** each browser passes its own seat to `GameBoard` as `PlayerSide`. The room's engine is shared, so `IGameEngine.HumanSide` can't be used for this. Hidden pieces follow the seat.
 - **Storage:** online games aren't saved to local storage, but results count towards the *Online* stats card and the per-game record (not for spectators).
 - **Who is who:**

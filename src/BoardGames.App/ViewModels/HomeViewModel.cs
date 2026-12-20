@@ -87,7 +87,7 @@ public sealed partial class HomeViewModel : IDisposable
     public TimeControl? Clock { get; private set; }
 
     /// <summary>Clocks are for two players taking turns: not against each other's computers, nor in a lesson or puzzle.</summary>
-    public bool IsClockSupported => Mode != GameMode.CvC && !IsSolo && (Mode == GameMode.Online || PlayerCount == 2) && Tutorial is null && Puzzle is null && SharedView is null;
+    public bool IsClockSupported => Mode != GameMode.CvC && !IsSolo && PlayerCount == 2 && Tutorial is null && Puzzle is null && SharedView is null;
 
     private TimeControl? ClockFor(GameMode mode, int players) => mode != GameMode.CvC && players == 2 ? Clock : null;
     public IReadOnlyList<GameVariant> Variants => GameCatalog.Get(SelectedGame).Variants ?? [];
@@ -100,7 +100,7 @@ public sealed partial class HomeViewModel : IDisposable
 
     /// <summary>The player counts the current game offers; the header shows a picker when there is a choice.</summary>
     public IReadOnlyList<int> PlayerCounts => GameCatalog.Get(SelectedGame).SupportedPlayerCounts;
-    public bool IsPlayerCountSupported => PlayerCounts.Count > 1 && Mode != GameMode.Online;
+    public bool IsPlayerCountSupported => PlayerCounts.Count > 1 && Room is null; // a room keeps the count it was made with
 
     private BoardConfiguration BoardConfig
     {
@@ -111,7 +111,7 @@ public sealed partial class HomeViewModel : IDisposable
             int size = game.Variants is null ? BoardSize : game.BoardSizeFor(variant);
             int winLength = game.WinLength ?? size;
             int depth = game.Depth > 1 ? game.Depth : Is3D ? size : 1;
-            int players = Mode == GameMode.Online ? 2 : PlayerCount;
+            int players = PlayerCount;
             return new BoardConfiguration(size, winLength, depth) { Players = players, Variant = variant, Clock = Tutorial is null && Puzzle is null ? ClockFor(Mode, players) : null };
         }
     }
@@ -460,12 +460,6 @@ public sealed partial class HomeViewModel : IDisposable
             if (Mode == GameMode.Online) LeaveRoom();
             if (Mode is GameMode.PvP or GameMode.Online) Mode = GameMode.PvC;
             HumanSide = Player.X;
-        }
-        if (!game.Solo && !game.Online && Mode == GameMode.Online)
-        {
-            // A game for more than two can't be played in a two-seat room.
-            LeaveRoom();
-            Mode = GameMode.PvC;
         }
         if (!game.SupportedPlayerCounts.Contains(PlayerCount))
         {

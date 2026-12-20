@@ -1,0 +1,148 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using BoardGames.App.Core.Interfaces;
+
+namespace BoardGames.Tests.Core;
+
+/// <summary>Online rooms for three to six: a seat each, computers in the empty ones, and rematches round the table.</summary>
+public class OnlineTableTests
+{
+    private static IServiceScopeFactory Scopes()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<IAiStrategy, RandomStrategy>();
+        services.AddSingleton<IAiStrategy, WeightedStrategy>();
+        services.AddSingleton<IAiStrategy, MinimaxStrategy>();
+        services.AddSingleton<IAiPlayer, AiPlayer>();
+        foreach (var game in GameCatalog.All) services.AddScoped(typeof(IGameRules), game.RulesType);
+        services.AddScoped<IGameEngine, GameEngine>();
+        services.AddSingleton(Mock.Of<ILogger<GameEngine>>());
+        return services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>();
+    }
+
+    private static BoardConfiguration Hearts()
+    {
+        var game = GameCatalog.Get(GameType.Hearts);
+        return new BoardConfiguration(game.BoardSize, game.WinLength ?? game.BoardSize, Math.Max(1, game.Depth)) { Players = 4 };
+    }
+
+    private static readonly IAiPlayer Ai = new AiPlayer([new RandomStrategy(new Random(3)), new WeightedStrategy(), new MinimaxStrategy()]);
+
+    /// <summary>Plays one move for a person, as the computer would choose it.</summary>
+    private static async Task PlayForAsync(OnlineRoom room, Player seat)
+    {
+        Assert.Equal(seat, room.Engine.CurrentPlayer);
+        int move = Ai.ChooseMove(room.Engine.Board, seat, Difficulty.Easy, room.Engine.Rules);
+        Assert.True(await room.MoveAsync(seat, move / 10000 - 1, move % 10000));
+    }
+
+    [Fact]
+    public async Task ARoomForFour_HasFourSeats_AndWaitsUntilTheyAreFilled()
+    {
+        var rooms = new OnlineRoomService(Scopes());
+        var room = await rooms.CreateAsync("host", "Ann", GameType.Hearts, Hearts(), "c1");
+
+        Assert.Equal([Player.X, Player.O, Player.P3, Player.P4], room.Seats);
+        Assert.Equal(3, room.EmptySeats);
+        Assert.False(room.IsFull);
+
+        rooms.Join(room.Code, "bob", "Guest", "c2");
+        rooms.Join(room.Code, "cat", "Guest", "c3");
+        Assert.Equal(Player.P3, room.SeatOf("cat"));
+        Assert.Equal("Guest 2", room.NameOf(Player.P3));
+        Assert.Equal(1, room.EmptySeats);
+
+        int move = Ai.ChooseMove(room.Engine.Board, room.Engine.CurrentPlayer, Difficulty.Easy, room.Engine.Rules);
+        Assert.False(await room.MoveAsync(room.Engine.CurrentPlayer, move / 10000 - 1, move % 10000)); // not until everyone is here
+    }
+
+    [Fact]
+    public async Task ComputersFillTheEmptySeats_PlayTheirTurns_AndHandThemToAFriendWhoArrives()
+    {
+        var rooms = new OnlineRoomService(Scopes());
+        var room = await rooms.CreateAsync("host", "Ann", GameType.Hearts, Hearts(), "c1");
+        Assert.False(room.IsComputer(Player.O));
+
+        Assert.False(room.FillWithComputers(Player.O)); // only the host may
+        Assert.True(room.FillWithComputers(Player.X));
+        Assert.True(room.IsFull);
+        Assert.True(room.IsComputer(Player.O) && room.IsComputer(Player.P3) && room.IsComputer(Player.P4));
+        Assert.Equal("Computer 1", room.NameOf(Player.O));
+
+        // Play until the computers have taken turns and handed the play back to the host.
+        for (int i = 0; i < 4 && room.Engine.Result == GameResult.InProgress; i++)
+        {
+            await room.WaitForComputersAsync(TimeSpan.FromSeconds(20));
+            if (room.Engine.CurrentPlayer == Player.X) await PlayForAsync(room, Player.X);
+        }
+        await room.WaitForComputersAsync(TimeSpan.FromSeconds(20));
+        Assert.True(room.Engine.MoveHistory.Count > 4, "the computers should have played");
+        Assert.Equal(Player.X, room.Engine.CurrentPlayer); // back to the person, and waiting for them
+
+        // A friend arriving takes over the first computer's seat.
+        var seat = rooms.Join(room.Code, "bob", "Guest", "c2")!.SeatOf("bob");
+        Assert.Equal(Player.O, seat);
+        Assert.False(room.IsComputer(Player.O));
+        Assert.True(room.IsSeated(Player.O));
+        Assert.True(room.IsFull);
+    }
+
+    [Fact]
+    public async Task ARematch_NeedsEveryoneSeated_ThenEveryoneMovesRoundASeat()
+    {
+        var rooms = new OnlineRoomService(Scopes());
+        var config = Hearts();
+        var room = await rooms.CreateAsync("ann", "Ann", GameType.Hearts, config, "c1");
+        rooms.Join(room.Code, "bob", "Guest", "c2");
+        rooms.Join(room.Code, "cat", "Guest", "c3");
+        Assert.True(room.FillWithComputers(Player.X)); // the fourth seat
+        await room.WaitForComputersAsync(TimeSpan.FromSeconds(5));
+
+        Assert.False(await room.RequestRematchAsync(Player.O, GameType.Hearts, config));
+        Assert.Equal(Player.O, room.RematchOfferedBy);
+        Assert.True(room.HasAgreedToRematch(Player.O));
+        Assert.False(room.HasAgreedToRematch(Player.X));
+        Assert.False(await room.RequestRematchAsync(Player.X, GameType.Hearts, config));
+        Assert.True(await room.RequestRematchAsync(Player.P3, GameType.Hearts, config)); // the computer never needs asking
+
+        Assert.Equal(Player.O, room.SeatOf("ann"));
+        Assert.Equal(Player.P3, room.SeatOf("bob"));
+        Assert.Equal(Player.P4, room.SeatOf("cat"));
+        Assert.True(room.IsComputer(Player.X));
+        Assert.Equal(Player.None, room.RematchOfferedBy);
+    }
+
+    [Fact]
+    public async Task AFullTableWithComputers_SurvivesARestart()
+    {
+        var store = new MemoryRoomStore();
+        var rooms = new OnlineRoomService(Scopes(), store);
+        var room = await rooms.CreateAsync("ann", "Ann", GameType.Hearts, Hearts(), "c1", Difficulty.Hard);
+        rooms.Join(room.Code, "bob", "Guest", "c2");
+        room.FillWithComputers(Player.X);
+        await rooms.FlushAsync();
+
+        var after = new OnlineRoomService(Scopes(), store);
+        Assert.Equal(1, await after.RestoreAllAsync());
+        var back = after.Find(room.Code)!;
+        Assert.Equal(4, back.Seats.Count);
+        Assert.Equal(Difficulty.Hard, back.Difficulty);
+        Assert.True(back.IsComputer(Player.P3) && back.IsComputer(Player.P4));
+        Assert.Equal("Computer 2", back.NameOf(Player.P4));
+        Assert.Same(back, after.Rejoin(room.Code, "bob", "c9"));
+        Assert.Equal(Player.O, back.SeatOf("bob"));
+    }
+
+    [Fact]
+    public void AVersionOneSave_StillReadsAsTwoSeats()
+    {
+        var old = new RoomSnapshot { Version = 1, Code = "ABCDE", Game = "TicTacToe", XKey = "k1", OKey = null, XName = "Ann" };
+        var seats = old.AllSeats();
+        Assert.Equal(["X", "O"], seats.Select(s => s.Side));
+        Assert.Equal("k1", seats[0].Key);
+        Assert.Equal("Ann", seats[0].Name);
+    }
+}

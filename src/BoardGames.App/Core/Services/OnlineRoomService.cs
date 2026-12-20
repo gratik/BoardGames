@@ -16,7 +16,7 @@ namespace BoardGames.App.Core.Services;
 public sealed class RoomLimitException(string message) : InvalidOperationException(message);
 
 /// <summary>
-/// Online rooms: two seats plus any number of spectators. Each room owns a game engine (in its
+/// Online rooms: a seat for each player (two to six) plus any number of spectators. Each room owns a game engine (in its
 /// own DI scope) that every circuit in it subscribes to, so each move is pushed to all browsers
 /// over their Blazor SignalR connections. Registered as a singleton.
 /// </summary>
@@ -61,9 +61,13 @@ public sealed class OnlineRoomService
     /// <summary>The most rooms one player may be hosting at once.</summary>
     public int MaxRoomsPerClient { get; init; } = 3;
 
-    /// <summary>Creates a room, seats the host as X and starts the chosen game.</summary>
+    /// <summary>
+    /// Creates a room with a seat for each of <c>config.Players</c>, seats the host first and starts the
+    /// chosen game. <paramref name="difficulty"/> is how well computers play if the host gives them seats.
+    /// </summary>
     /// <exception cref="RoomLimitException">Too many rooms are open, or this player hosts too many.</exception>
-    public async Task<OnlineRoom> CreateAsync(string clientId, string hostName, GameType game, BoardConfiguration config, string? connection = null)
+    public async Task<OnlineRoom> CreateAsync(string clientId, string hostName, GameType game, BoardConfiguration config, string? connection = null,
+        Difficulty difficulty = Difficulty.Medium)
     {
         if (GameCatalog.IsSolo(game)) throw new RoomLimitException($"{GameCatalog.DisplayName(game)} is played alone, so it can't be played online.");
         string key = RoomSnapshot.ClientKey(clientId);
@@ -78,7 +82,7 @@ public sealed class OnlineRoomService
             while (_rooms.ContainsKey(code));
 
             var scope = _scopes.CreateScope();
-            room = new OnlineRoom(code, scope, scope.ServiceProvider.GetRequiredService<IGameEngine>());
+            room = new OnlineRoom(code, scope, scope.ServiceProvider.GetRequiredService<IGameEngine>(), config.Players, difficulty);
             room.SeatKey(Player.X, key, hostName, connection ?? clientId);
             _rooms[code] = room;
         }
@@ -89,8 +93,8 @@ public sealed class OnlineRoomService
     }
 
     /// <summary>
-    /// Enters a room by code: back into your own seat if you hold one, else the free seat, else as a
-    /// spectator. Returns null only for an unknown code.
+    /// Enters a room by code: back into your own seat if you hold one, else a free seat (or one a
+    /// computer is playing, which you take over), else as a spectator. Returns null only for an unknown code.
     /// </summary>
     public OnlineRoom? Join(string code, string clientId, string name, string? connection = null)
     {
@@ -103,7 +107,7 @@ public sealed class OnlineRoomService
             return room;
         }
         var seat = room.FreeSeat();
-        if (seat != Player.None) room.SeatKey(seat, key, name, connection);
+        if (seat != Player.None) room.SeatKey(seat, key, seat == Player.O ? name : $"{name} {(int)seat - 1}", connection);
         else room.AddSpectator(connection);
         return room;
     }
@@ -252,13 +256,15 @@ public sealed class OnlineRoomService
     private async Task<bool> TryRestoreAsync(RoomSnapshot saved)
     {
         if (!Enum.TryParse<GameType>(saved.Game, out var game) || saved.Configuration() is not { } config) return false;
-        if (saved.XKey is null && saved.OKey is null) return false;
+        var seats = saved.AllSeats();
+        if (seats.All(s => s.Key is null)) return false;
+        var difficulty = Enum.TryParse<Difficulty>(saved.Difficulty, out var d) ? d : Difficulty.Medium;
         var scope = _scopes.CreateScope();
-        var room = new OnlineRoom(saved.Code, scope, scope.ServiceProvider.GetRequiredService<IGameEngine>());
+        var room = new OnlineRoom(saved.Code, scope, scope.ServiceProvider.GetRequiredService<IGameEngine>(), config.Players, difficulty);
         try
         {
             // Each move goes through the same check as live play, so a damaged or altered save can't set up an illegal position.
-            await room.Engine.StartGame(game, GameMode.Online, Difficulty.Medium, config);
+            await room.Engine.StartGame(game, GameMode.Online, difficulty, config);
             foreach (var move in saved.Moves)
             {
                 int before = room.Engine.MoveHistory.Count;
@@ -275,7 +281,7 @@ public sealed class OnlineRoomService
         room.RestoreSeats(saved, RestoredGrace);
         _rooms[saved.Code] = room;
         Watch(room);
-        foreach (var key in new[] { saved.XKey, saved.OKey }.OfType<string>())
+        foreach (var key in room.SeatedKeys())
             _ = ExpireAsync(room, key, RestoredGrace);
         return true;
     }
@@ -284,7 +290,11 @@ public sealed class OnlineRoomService
 /// <summary>A short-lived emoji sent to everyone in a room.</summary>
 public sealed record RoomReaction(long Id, Player From, string Name, string Emoji);
 
-/// <summary>One online game: two seats, spectators, a shared engine and a lock so moves apply one at a time.</summary>
+/// <summary>
+/// One online game: a seat for each player the game takes (two to six), spectators, a shared engine
+/// and a lock so moves apply one at a time. Seats nobody has taken can be given to computers, which
+/// the room plays itself; a friend arriving later takes over a computer's seat.
+/// </summary>
 public sealed class OnlineRoom : IDisposable
 {
     /// <summary>The reactions players and spectators can send.</summary>
@@ -292,37 +302,74 @@ public sealed class OnlineRoom : IDisposable
 
     private static readonly TimeSpan ReactionCooldown = TimeSpan.FromMilliseconds(700);
 
-    /// <summary>A seat: who holds it (as a <see cref="RoomSnapshot.ClientKey"/>), their page's connection, and how long it's held while they're away.</summary>
+    /// <summary>
+    /// A seat: who holds it (as a <see cref="RoomSnapshot.ClientKey"/>), their page's connection, how
+    /// long it's held while they're away, and whether a computer plays it instead.
+    /// </summary>
     private sealed class SeatState
     {
         public string? Key;
         public string? Connection;
         public DateTime? AwaySince;
         public DateTime? HeldUntil;
+        public string Name = "";
+        public bool Computer;
+
+        public bool Taken => Key is not null || Computer;
     }
 
     private readonly IServiceScope _scope;
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly object _seatLock = new();
-    private readonly SeatState _x = new(), _o = new();
+    private Dictionary<Player, SeatState> _seats = [];
     private readonly HashSet<string> _spectators = [];
     private readonly Dictionary<string, DateTime> _lastReaction = [];
     private long _reactionId;
     private DateTime _updated = DateTime.UtcNow;
+    private int _computerRunning;
 
-    internal OnlineRoom(string code, IServiceScope scope, IGameEngine engine)
+    internal OnlineRoom(string code, IServiceScope scope, IGameEngine engine, int players = 2, Difficulty difficulty = Difficulty.Medium)
     {
         Code = code;
         _scope = scope;
         Engine = engine;
+        Difficulty = difficulty;
+        ResizeSeats(players);
+        Engine.GameStateChanged += () =>
+        {
+            RunComputersSoon();
+            return Task.CompletedTask;
+        };
     }
 
     public string Code { get; }
     public IGameEngine Engine { get; }
-    public string XName { get; private set; } = "Host";
-    public string OName { get; private set; } = "Guest";
-    public bool IsFull { get { lock (_seatLock) return _x.Key is not null && _o.Key is not null; } }
-    internal bool IsEmpty { get { lock (_seatLock) return _x.Key is null && _o.Key is null && _spectators.Count == 0; } }
+
+    /// <summary>How well the computers in empty seats play (the host's level when the room was made).</summary>
+    public Difficulty Difficulty { get; }
+
+    /// <summary>How long a computer seat waits before it moves, so people can follow the play.</summary>
+    public TimeSpan ComputerDelay { get; init; } = TimeSpan.FromMilliseconds(700);
+
+    /// <summary>The seats at the table, in turn order.</summary>
+    public IReadOnlyList<Player> Seats { get { lock (_seatLock) return [.. _seats.Keys.OrderBy(p => p)]; } }
+
+    public string XName => NameOf(Player.X);
+    public string OName => NameOf(Player.O);
+
+    /// <summary>The name of whoever sits in <paramref name="seat"/> (or last sat there).</summary>
+    public string NameOf(Player seat)
+    {
+        lock (_seatLock) return _seats.TryGetValue(seat, out var state) ? state.Name : "";
+    }
+
+    /// <summary>True when every seat has a player or a computer in it, so the game can go on.</summary>
+    public bool IsFull { get { lock (_seatLock) return _seats.Values.All(s => s.Taken); } }
+
+    /// <summary>Seats nobody has taken yet.</summary>
+    public int EmptySeats { get { lock (_seatLock) return _seats.Values.Count(s => !s.Taken); } }
+
+    internal bool IsEmpty { get { lock (_seatLock) return _seats.Values.All(s => s.Key is null) && _spectators.Count == 0; } }
     internal bool IsDisposed { get; private set; }
     public int SpectatorCount { get { lock (_seatLock) return _spectators.Count; } }
 
@@ -332,29 +379,55 @@ public sealed class OnlineRoom : IDisposable
     /// <summary>Raised when anyone in the room sends a reaction.</summary>
     public event Action<RoomReaction>? Reacted;
 
-    private SeatState? StateOf(string key) => _x.Key == key ? _x : _o.Key == key ? _o : null;
+    private SeatState? StateOf(string key) => _seats.Values.FirstOrDefault(s => s.Key == key);
+
+    private void ResizeSeats(int players)
+    {
+        lock (_seatLock)
+        {
+            var seats = new Dictionary<Player, SeatState>();
+            foreach (var side in PlayerTurns.InPlay(players))
+                seats[side] = _seats.TryGetValue(side, out var kept) ? kept : new SeatState { Name = DefaultName(side) };
+            _seats = seats;
+        }
+    }
+
+    private static string DefaultName(Player seat) => seat switch
+    {
+        Player.X => "Host",
+        Player.O => "Guest",
+        _ => $"Guest {(int)seat - 1}",
+    };
 
     private void Changed()
     {
         _updated = DateTime.UtcNow;
         SeatsChanged?.Invoke();
+        RunComputersSoon();
     }
 
+    /// <summary>The seat a newcomer gets: the first nobody has, else the first a computer is keeping warm.</summary>
     internal Player FreeSeat()
     {
-        lock (_seatLock) return _x.Key is null ? Player.X : _o.Key is null ? Player.O : Player.None;
+        lock (_seatLock)
+        {
+            foreach (var (side, state) in _seats.OrderBy(s => s.Key)) if (!state.Taken) return side;
+            foreach (var (side, state) in _seats.OrderBy(s => s.Key)) if (state.Computer) return side;
+            return Player.None;
+        }
     }
 
     internal void SeatKey(Player seat, string key, string name, string connection)
     {
         lock (_seatLock)
         {
-            var state = seat == Player.X ? _x : _o;
+            if (!_seats.TryGetValue(seat, out var state)) return;
             state.Key = key;
             state.Connection = connection;
             state.AwaySince = null;
             state.HeldUntil = null;
-            if (seat == Player.X) XName = name; else OName = name;
+            state.Computer = false;
+            state.Name = name;
         }
         Changed();
     }
@@ -399,26 +472,55 @@ public sealed class OnlineRoom : IDisposable
             state.Connection = null;
             state.AwaySince = null;
             state.HeldUntil = null;
-            _rematch = null; // an offer needs both players
+            _rematch = null; // an offer needs everyone who agreed to it
         }
         Changed();
     }
 
-    /// <summary>After a restart: the saved players hold their seats, both away until they come back.</summary>
+    /// <summary>
+    /// Puts computers in every empty seat, so the game can start without waiting for more friends.
+    /// Only the host (the first seat) may. Returns false if there was nothing to fill.
+    /// </summary>
+    public bool FillWithComputers(Player by)
+    {
+        lock (_seatLock)
+        {
+            if (by != Player.X || !_seats.TryGetValue(Player.X, out var host) || host.Key is null) return false;
+            var empty = _seats.Where(s => !s.Value.Taken).OrderBy(s => s.Key).ToList();
+            if (empty.Count == 0) return false;
+            int n = _seats.Values.Count(s => s.Computer);
+            foreach (var (_, state) in empty)
+            {
+                state.Computer = true;
+                state.Name = $"Computer {++n}";
+            }
+        }
+        Changed();
+        return true;
+    }
+
+    /// <summary>True when a computer plays <paramref name="seat"/>.</summary>
+    public bool IsComputer(Player seat)
+    {
+        lock (_seatLock) return _seats.TryGetValue(seat, out var state) && state.Computer;
+    }
+
+    /// <summary>After a restart: the saved players hold their seats, all away until they come back; computers keep theirs.</summary>
     internal void RestoreSeats(RoomSnapshot saved, TimeSpan hold)
     {
         lock (_seatLock)
         {
             var now = DateTime.UtcNow;
-            foreach (var (state, key) in new[] { (_x, saved.XKey), (_o, saved.OKey) })
+            foreach (var seat in saved.AllSeats())
             {
-                state.Key = key;
+                if (!Enum.TryParse<Player>(seat.Side, out var side) || !_seats.TryGetValue(side, out var state)) continue;
+                state.Key = seat.Computer ? null : seat.Key;
+                state.Computer = seat.Computer;
+                state.Name = seat.Name;
                 state.Connection = null;
-                state.AwaySince = key is null ? null : now;
-                state.HeldUntil = key is null ? null : now + hold;
+                state.AwaySince = state.Key is null ? null : now;
+                state.HeldUntil = state.Key is null ? null : now + hold;
             }
-            XName = saved.XName;
-            OName = saved.OName;
             _updated = saved.UpdatedUtc;
         }
     }
@@ -429,6 +531,8 @@ public sealed class OnlineRoom : IDisposable
         var config = Engine.CurrentConfiguration;
         lock (_seatLock)
         {
+            var seats = _seats.OrderBy(s => s.Key)
+                .Select(s => new RoomSnapshot.SeatSnapshot(s.Key.ToString(), s.Value.Key, s.Value.Name, s.Value.Computer)).ToList();
             return new RoomSnapshot
             {
                 Code = Code,
@@ -439,11 +543,13 @@ public sealed class OnlineRoom : IDisposable
                 Players = config.Players,
                 Variant = config.Variant,
                 Clock = config.Clock?.Name,
+                Difficulty = Difficulty.ToString(),
                 Moves = [.. Engine.MoveHistory],
-                XKey = _x.Key,
-                OKey = _o.Key,
-                XName = XName,
-                OName = OName,
+                XKey = _seats.GetValueOrDefault(Player.X)?.Key,
+                OKey = _seats.GetValueOrDefault(Player.O)?.Key,
+                XName = _seats.GetValueOrDefault(Player.X)?.Name ?? "Host",
+                OName = _seats.GetValueOrDefault(Player.O)?.Name ?? "Guest",
+                Seats = seats,
                 UpdatedUtc = DateTime.UtcNow > _updated ? DateTime.UtcNow : _updated,
             };
         }
@@ -464,26 +570,33 @@ public sealed class OnlineRoom : IDisposable
 
     internal Player SeatOfKey(string key)
     {
-        lock (_seatLock) return _x.Key == key ? Player.X : _o.Key == key ? Player.O : Player.None;
+        lock (_seatLock) return _seats.FirstOrDefault(s => s.Value.Key == key).Key;
+    }
+
+    /// <summary>The keys of the people seated (not computers).</summary>
+    internal IReadOnlyList<string> SeatedKeys()
+    {
+        lock (_seatLock) return [.. _seats.Values.Select(s => s.Key).OfType<string>()];
     }
 
     public Player SeatOf(string clientId) => SeatOfKey(RoomSnapshot.ClientKey(clientId));
 
+    /// <summary>True when a person (not a computer) holds <paramref name="seat"/>.</summary>
     public bool IsSeated(Player seat)
     {
-        lock (_seatLock) return (seat == Player.X ? _x : _o).Key is not null;
+        lock (_seatLock) return _seats.TryGetValue(seat, out var state) && state.Key is not null;
     }
 
     /// <summary>When the player in <paramref name="seat"/> dropped out, or null if they're here (or the seat is empty).</summary>
     public DateTime? AwaySince(Player seat)
     {
-        lock (_seatLock) return seat switch { Player.X => _x.AwaySince, Player.O => _o.AwaySince, _ => null };
+        lock (_seatLock) return _seats.TryGetValue(seat, out var state) ? state.AwaySince : null;
     }
 
     /// <summary>Until when an away player's seat is kept for them, or null.</summary>
     public DateTime? HeldUntil(Player seat)
     {
-        lock (_seatLock) return seat switch { Player.X => _x.HeldUntil, Player.O => _o.HeldUntil, _ => null };
+        lock (_seatLock) return _seats.TryGetValue(seat, out var state) ? state.HeldUntil : null;
     }
 
     /// <summary>Sends a reaction from <paramref name="connection"/>; ignored if unknown or sent too quickly.</summary>
@@ -508,7 +621,7 @@ public sealed class OnlineRoom : IDisposable
         await _lock.WaitAsync();
         try
         {
-            if (Engine.Result != GameResult.InProgress || Engine.CurrentPlayer != seat || !IsFull) return false;
+            if (Engine.Result != GameResult.InProgress || Engine.CurrentPlayer != seat || !IsFull || IsComputer(seat)) return false;
             int before = Engine.MoveHistory.Count;
             _updated = DateTime.UtcNow;
             await Engine.HumanMove(from, to);
@@ -521,19 +634,75 @@ public sealed class OnlineRoom : IDisposable
     public async Task RestartAsync(GameType game, BoardConfiguration config)
     {
         await _lock.WaitAsync();
-        try { await Engine.StartGame(game, GameMode.Online, Difficulty.Medium, config); }
+        try { await Engine.StartGame(game, GameMode.Online, Difficulty, config); }
         finally { _lock.Release(); }
     }
 
-    private (Player From, GameType Game, BoardConfiguration Config)? _rematch;
+    // ── Computer seats ──────────────────────────────────────────────
+
+    private bool ComputerToMove()
+    {
+        if (IsDisposed || Engine.Result != GameResult.InProgress || !IsFull) return false;
+        return IsComputer(Engine.CurrentPlayer);
+    }
+
+    /// <summary>Starts the computers playing if one is to move; only one run at a time.</summary>
+    private void RunComputersSoon()
+    {
+        if (!ComputerToMove() || Interlocked.Exchange(ref _computerRunning, 1) == 1) return;
+        _ = RunComputersAsync();
+    }
+
+    private async Task RunComputersAsync()
+    {
+        try
+        {
+            while (ComputerToMove())
+            {
+                await Task.Delay(ComputerDelay);
+                await _lock.WaitAsync();
+                try
+                {
+                    if (!ComputerToMove()) break;
+                    _updated = DateTime.UtcNow;
+                    await Engine.TriggerAiMove();
+                }
+                finally { if (!IsDisposed) _lock.Release(); }
+            }
+        }
+        catch (ObjectDisposedException) { /* the room closed mid-move */ }
+        finally
+        {
+            Interlocked.Exchange(ref _computerRunning, 0);
+        }
+        RunComputersSoon(); // a move that landed as the run was ending
+    }
+
+    /// <summary>Waits until no computer is to move (tests).</summary>
+    internal async Task WaitForComputersAsync(TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while ((ComputerToMove() || Volatile.Read(ref _computerRunning) == 1) && DateTime.UtcNow < deadline) await Task.Delay(10);
+    }
+
+    // ── Rematches ───────────────────────────────────────────────────
+
+    private (Player From, GameType Game, BoardConfiguration Config, HashSet<Player> Agreed)? _rematch;
 
     /// <summary>The seat that has offered a rematch (or a new game mid-game), or <see cref="Player.None"/>.</summary>
     public Player RematchOfferedBy { get { lock (_seatLock) return _rematch?.From ?? Player.None; } }
 
+    /// <summary>True when <paramref name="seat"/> has asked for, or agreed to, the rematch on offer.</summary>
+    public bool HasAgreedToRematch(Player seat)
+    {
+        lock (_seatLock) return _rematch?.Agreed.Contains(seat) == true;
+    }
+
     /// <summary>
-    /// Offers a rematch from <paramref name="seat"/>, or accepts the other player's offer. Neither
-    /// player can wipe the board alone: a new game starts only once both have asked, and then the
-    /// players swap sides, so whoever moved second last time moves first. Returns true if it started.
+    /// Offers a rematch from <paramref name="seat"/>, or agrees to the offer on the table. Nobody can
+    /// wipe the board alone: a new game starts only once every player seated has asked (computers
+    /// always agree), and then everyone moves one seat round the table, so the first to move changes.
+    /// Returns true if it started.
     /// </summary>
     public async Task<bool> RequestRematchAsync(Player seat, GameType game, BoardConfiguration config)
     {
@@ -544,31 +713,35 @@ public sealed class OnlineRoom : IDisposable
             (GameType Game, BoardConfiguration Config)? start = null;
             lock (_seatLock)
             {
-                if (_x.Key is null || _o.Key is null) return false;
-                if (_rematch is not { } offer || offer.From == seat)
+                if (!_seats.TryGetValue(seat, out var mine) || mine.Key is null || !_seats.Values.All(s => s.Taken)) return false;
+                _rematch ??= (seat, game, config, []);
+                _rematch.Value.Agreed.Add(seat);
+                var people = _seats.Where(s => s.Value.Key is not null).Select(s => s.Key);
+                if (people.All(_rematch.Value.Agreed.Contains))
                 {
-                    _rematch = (seat, game, config);
-                }
-                else
-                {
-                    start = (offer.Game, offer.Config);
+                    start = (_rematch.Value.Game, _rematch.Value.Config);
                     _rematch = null;
-                    (_x.Key, _o.Key) = (_o.Key, _x.Key);
-                    (_x.Connection, _o.Connection) = (_o.Connection, _x.Connection);
-                    (_x.AwaySince, _o.AwaySince) = (_o.AwaySince, _x.AwaySince);
-                    (_x.HeldUntil, _o.HeldUntil) = (_o.HeldUntil, _x.HeldUntil);
-                    (XName, OName) = (OName, XName);
+                    RotateSeats();
                 }
             }
             Changed();
             if (start is not { } next) return false;
-            await Engine.StartGame(next.Game, GameMode.Online, Difficulty.Medium, next.Config);
+            if (next.Config.Players != _seats.Count) ResizeSeats(next.Config.Players);
+            await Engine.StartGame(next.Game, GameMode.Online, Difficulty, next.Config);
             return true;
         }
         finally { _lock.Release(); }
     }
 
-    /// <summary>Withdraws or turns down the rematch offer; either player may.</summary>
+    /// <summary>Everyone moves one seat on in turn order (the last to the first): with two, they swap sides.</summary>
+    private void RotateSeats()
+    {
+        var order = _seats.Keys.OrderBy(p => p).ToList();
+        var states = order.Select(p => _seats[p]).ToList();
+        for (int i = 0; i < order.Count; i++) _seats[order[(i + 1) % order.Count]] = states[i];
+    }
+
+    /// <summary>Withdraws or turns down the rematch offer; any player may.</summary>
     public void DeclineRematch(Player seat)
     {
         if (seat == Player.None) return;

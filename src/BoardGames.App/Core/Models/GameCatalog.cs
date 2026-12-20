@@ -50,7 +50,7 @@ public sealed record GameDescriptor(
     public int DefaultPlayers => SupportedPlayerCounts.Contains(2) ? 2 : SupportedPlayerCounts.Min();
 
     /// <summary>Whether the game can be played in an online room, which seats two: not patience, and not a game for more.</summary>
-    public bool Online => !Solo && SupportedPlayerCounts.Contains(2);
+    public bool Online => !Solo; // rooms seat two to six, with computers in any seats left empty
 
     /// <summary>The board size for rules variant <paramref name="variant"/>.</summary>
     public int BoardSizeFor(int variant) =>

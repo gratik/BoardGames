@@ -20,7 +20,7 @@ namespace BoardGames.App.Core.Services;
 /// </summary>
 public sealed record RoomSnapshot
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2; // 2: a seat list for games of up to six, with computers
 
     public int Version { get; init; } = CurrentVersion;
     public required string Code { get; init; }
@@ -36,6 +36,19 @@ public sealed record RoomSnapshot
     public string? OKey { get; init; }
     public string XName { get; init; } = "Host";
     public string OName { get; init; } = "Guest";
+
+    /// <summary>How well computers in the room play.</summary>
+    public string? Difficulty { get; init; }
+
+    /// <summary>Every seat (version 2 on); older saves have only <see cref="XKey"/> and <see cref="OKey"/>.</summary>
+    public List<SeatSnapshot>? Seats { get; init; }
+
+    /// <summary>One seat as saved: the side, the hashed key of whoever holds it, their name, and whether a computer plays it.</summary>
+    public sealed record SeatSnapshot(string Side, string? Key, string Name, bool Computer);
+
+    /// <summary>The seats, from the seat list or, in a version 1 save, from the two fixed seats.</summary>
+    public IReadOnlyList<SeatSnapshot> AllSeats() => Seats is { Count: > 0 } seats ? seats :
+        [new("X", XKey, XName, false), new("O", OKey, OName, false)];
     public DateTime UpdatedUtc { get; init; }
 
     /// <summary>The stored form of a browser's client id: its SHA-256, in hex.</summary>
@@ -160,7 +173,7 @@ public sealed partial class FileRoomStore : IRoomStore
             {
                 if (new FileInfo(file).Length > MaxFileBytes) continue;
                 var room = JsonSerializer.Deserialize<RoomSnapshot>(await File.ReadAllBytesAsync(file, cancellationToken), Json);
-                if (room is not null && room.Version == RoomSnapshot.CurrentVersion && IsValidCode(room.Code)
+                if (room is not null && room.Version is >= 1 and <= RoomSnapshot.CurrentVersion && IsValidCode(room.Code)
                     && Path.GetFileNameWithoutExtension(file).Equals(room.Code, StringComparison.OrdinalIgnoreCase))
                     rooms.Add(room);
             }

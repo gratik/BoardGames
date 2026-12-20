@@ -169,20 +169,27 @@ else
                     }
                     else
                     {
-                        <span>Room <strong class="room-code">@ViewModel.Room.Code</strong> · @if (ViewModel.IsSpectator) { <text>watching</text> } else { <text>you play </text><strong>@(ViewModel.Seat == Player.X ? "X" : "O")</strong> }</span>
+                        <span>Room <strong class="room-code">@ViewModel.Room.Code</strong> · @if (ViewModel.IsSpectator) { <text>watching</text> } else { <text>you play </text><strong>@ViewModel.OnlineSeatLabel</strong> }</span>
                         @if (ViewModel.Room.SpectatorCount > 0)
                         {
                             <span class="online-spectators" title="People watching">👁 @ViewModel.Room.SpectatorCount</span>
                         }
                         <span class="online-status">
                             @(ViewModel.OpponentAwaySince is not null ? ViewModel.OpponentAwayMessage :
-                              ViewModel.OnlineWaiting ? (ViewModel.IsSpectator ? "Waiting for the players…" : "Waiting for your friend: send them the invite link or the room code.") :
-                              ViewModel.OpponentOffersRematch ? $"{ViewModel.NameOf(ViewModel.RematchOfferedBy)} offers a {(ViewModel.Engine.Result == GameResult.InProgress ? "new game" : "rematch")}: you'd swap sides." :
-                              ViewModel.RematchPending ? "Waiting for your opponent to accept…" :
+                              ViewModel.OnlineWaiting ? (ViewModel.IsSpectator ? "Waiting for the players…" :
+                                  ViewModel.OnlineSeatsToFill > 1 ? $"Waiting for {ViewModel.OnlineSeatsToFill} more players: send them the invite link or the room code." :
+                                  "Waiting for your friend: send them the invite link or the room code.") :
+                              ViewModel.OpponentOffersRematch ? $"{ViewModel.NameOf(ViewModel.RematchOfferedBy)} offers a {(ViewModel.Engine.Result == GameResult.InProgress ? "new game" : "rematch")}: {(ViewModel.Room.Seats.Count > 2 ? "everyone moves round a seat" : "you'd swap sides")}." :
+                              ViewModel.RematchPending ? (ViewModel.Room.Seats.Count > 2 ? "Waiting for the others to accept…" : "Waiting for your opponent to accept…") :
                               ViewModel.Engine.Result != GameResult.InProgress ? (ViewModel.IsSpectator ? "Game over." : "Game over: New Game offers a rematch.") :
-                              ViewModel.IsSpectator ? $"{(ViewModel.Engine.CurrentPlayer == Player.X ? ViewModel.PlayerXName : ViewModel.PlayerOName)} to move" :
-                              ViewModel.InputLocked ? "Opponent's turn…" : "Your turn")
+                              ViewModel.IsSpectator ? $"{ViewModel.NameOf(ViewModel.Engine.CurrentPlayer)} to move" :
+                              ViewModel.InputLocked ? (ViewModel.Room.Seats.Count > 2 ? $"{ViewModel.NameOf(ViewModel.Engine.CurrentPlayer)}'s turn…" : "Opponent's turn…") : "Your turn")
                         </span>
+                        @if (ViewModel.CanFillWithComputers)
+                        {
+                            <button class="btn btn-sm btn-outline" @onclick="ViewModel.FillWithComputers"
+                                    title="Computers play the empty seats; friends who join later take them over">🤖 Fill with computers</button>
+                        }
                         <span class="online-reactions" role="group" aria-label="Send a reaction">
                             @foreach (var emoji in OnlineRoom.ReactionEmoji)
                             {
