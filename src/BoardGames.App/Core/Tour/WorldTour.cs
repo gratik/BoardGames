@@ -187,6 +187,8 @@ public static class WorldTour
                 "Invented by Piet Hein, and again by John Nash in 1948. It can never end in a draw."),
             new(GameType.Whist, "England", "1700s",
                 "The great card game of Georgian and Victorian England. Edmond Hoyle's 1742 treatise made it a craze, and it grew into bridge at the end of the 19th century."),
+            new(GameType.Spades, "United States", "1930s",
+                "Grew out of whist and bridge in the American Midwest in the late 1930s, spread by soldiers in the Second World War, and later became a favourite on college campuses and online."),
             new(GameType.Hearts, "United States", "1880s",
                 "Grown from the 18th-century game Reversis, where you try not to win tricks. The queen of spades joined as Black Lady, and shooting the moon came later. Windows put it on millions of computers from 1992."),
             new(GameType.Cribbage, "England", "1600s",

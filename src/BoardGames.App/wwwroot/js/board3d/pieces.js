@@ -110,6 +110,7 @@ export class PieceFactory {
             case 'GinRummy':
             case 'Hearts':
             case 'Whist': return this.crazyCard(variant);
+            case 'Spades': return variant.startsWith('bid|') ? this.spadesBid(owner, parseInt(variant.slice(4), 10) || 0) : this.crazyCard(variant);
             case 'Mahjong': return variant.startsWith('wall|') ? this.mahjongWall(variant) : this.mahjongTile(variant);
             case 'MahjongSolitaire': return this.mahjongTile(variant);
             case 'Cribbage': return variant.startsWith('peg|') ? this.cribPeg(variant) : this.crazyCard(variant);
@@ -1039,6 +1040,25 @@ export class PieceFactory {
             const stack = this.klondikeCards(`s|${n * 2}`);
             if (stack) { stack.position.x = -0.6; stack.parent = root; }
         }
+        return root;
+    }
+
+    /** A Spades bid, chalked on a small dark card in the player's colour: "bid 4", or "nil". */
+    spadesBid(owner, n) {
+        const B = this.B;
+        const ink = this.ownerHex(owner), text = n <= 1 ? 'nil' : `${n - 1}`;
+        const key = `spades-bid-${ink}-${n}`;
+        const root = this.root(key);
+        const mat = this.mats.canvas(key, 256, 140, (ctx, w, h) => {
+            ctx.fillStyle = 'rgba(15, 18, 35, 0.85)'; ctx.beginPath(); ctx.roundRect(4, 4, w - 8, h - 8, 18); ctx.fill();
+            ctx.strokeStyle = ink; ctx.lineWidth = 6; ctx.stroke();
+            ctx.fillStyle = '#f4f1e6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '600 30px Georgia, serif'; ctx.fillText('bid', w / 2, 30);
+            ctx.font = `700 ${n <= 1 ? 64 : 78}px Georgia, serif`; ctx.fillText(text, w / 2, h / 2 + 18);
+        }, { alpha: true, gloss: 0.05, emissive: 0.35 });
+        const plane = B.MeshBuilder.CreatePlane('spades-bid', { width: 1.4, height: 0.77 }, this.scene);
+        plane.rotation.x = Math.PI / 2; plane.position.y = 0.006;
+        plane.material = mat; plane.isPickable = false; plane.parent = root;
         return root;
     }
 

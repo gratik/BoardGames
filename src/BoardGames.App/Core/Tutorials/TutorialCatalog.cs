@@ -533,6 +533,14 @@ public static class TutorialCatalog
             Play("Play a card when it's your turn: pick it, then your place in the trick."),
             Say("Your side scores a point for every trick over six it takes. The first side to 5 points wins. " + Finish),
         ]),
+        new(GameType.Spades,
+        [
+            Say("Spades for four in two partnerships: you and player 3, sitting opposite, against O and player 4. Spades are always trumps."),
+            Play("Shuffle and deal, then bid how many tricks you think you'll take. The highlighted bid is a fair guess; nil means you'll take none at all."),
+            Say("Follow suit if you can; if you can't, trump with a spade or throw any card. You can't lead spades until one has been played on another suit."),
+            Play("Play a card when it's your turn: pick it, then your place in the trick."),
+            Say("Make your side's bid to score 10 a trick, plus 1 for each extra trick (a bag). Fall short and you lose 10 a trick bid. Ten bags cost 100, so don't take too many. The first side to 500 wins. " + Finish),
+        ]),
         new(GameType.Mahjong,
         [
             Say("Mahjong for four: you against three computer players. The aim is four sets and a pair: chows (three in a row in a suit), pungs (three alike) or kongs (four alike)."),

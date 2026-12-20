@@ -109,6 +109,7 @@ public static class GameCategories
         [GameType.Cribbage] = GameCategory.CardsAndTiles,
         [GameType.Hearts] = GameCategory.CardsAndTiles,
         [GameType.Whist] = GameCategory.CardsAndTiles,
+        [GameType.Spades] = GameCategory.CardsAndTiles,
         [GameType.Mahjong] = GameCategory.CardsAndTiles,
         [GameType.MahjongSolitaire] = GameCategory.CardsAndTiles,
         [GameType.Concentration] = GameCategory.CardsAndTiles,

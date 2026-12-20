@@ -1,0 +1,35 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+<section>
+    <h4>Spades</h4>
+    <p>A trick-taking game for four in two partnerships: you and player 3, sitting opposite, against O and player 4. Spades are always trumps, and every hand starts with a bid.</p>
+
+    <h5>Bidding</h5>
+    <ul>
+        <li>Each player is dealt thirteen cards. Starting at the dealer's left, everyone bids how many tricks they expect to take, from 1 to 13.</li>
+        <li>Or bid <strong>nil</strong>: a promise to take no tricks at all.</li>
+        <li>Your side's bid is your two bids added together (a nil bid adds nothing).</li>
+    </ul>
+
+    <h5>Playing</h5>
+    <ul>
+        <li>The player to the dealer's left leads. You must follow suit if you can; if you can't, you may trump with a spade or throw any card.</li>
+        <li>The highest spade wins the trick, otherwise the highest card of the suit led. The winner leads next.</li>
+        <li>Spades can't be led until one has been played on another suit ("spades are broken"), unless you hold nothing but spades.</li>
+    </ul>
+
+    <h5>Scoring</h5>
+    <ul>
+        <li>Take at least your side's bid: 10 points for each trick bid, plus 1 for each trick over. Fall short: lose 10 for each trick bid.</li>
+        <li>Tricks over the bid are <strong>bags</strong>. Every ten bags a side collects cost it 100 points.</li>
+        <li>Nil: 100 points if the player takes no tricks, minus 100 if they take any. Tricks a nil bidder takes don't count toward the partner's bid; they count as bags.</li>
+        <li>The first side to 500 (or 300 in the short game) wins; if both get there in the same hand, the higher score wins. A side that falls to −200 loses.</li>
+    </ul>
+
+    <h5>Tips</h5>
+    <ul>
+        <li>Count aces and kings, long spades, and short side suits you can trump. The highlighted bid button is a fair estimate.</li>
+        <li>Once your side has made its bid, stop winning tricks you don't need: bags add up.</li>
+        <li>If your partner bids nil, help them: win the tricks they might otherwise be stuck with.</li>
+        <li>Easy bids roughly and plays at random. Medium follows the classic rules of thumb. Hard tries each card against many guesses of the hidden hands.</li>
+    </ul>
+</section>

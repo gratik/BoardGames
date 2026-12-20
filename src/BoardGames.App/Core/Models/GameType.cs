@@ -91,5 +91,6 @@ public enum GameType
     Minesweeper,
     Nonogram,
     Concentration,
-    LetterMaze
+    LetterMaze,
+    Spades
 }
