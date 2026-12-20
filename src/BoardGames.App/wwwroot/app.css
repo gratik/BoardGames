@@ -618,3 +618,40 @@ label {
     .in-game.settings-open .header-actions > .header-mute { display: inline-flex; }
     .in-game.settings-open .header-break { display: block; order: 3; flex-basis: 100%; height: 0; }
 }
+
+/* ─── Loading card (App.razor #boot-screen, boot.js) ───────────────
+   Covers the page until it is connected. Invisible for the first moment, so a quick
+   connection never flashes it, but it still stops clicks that would do nothing. */
+#boot-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    animation: boot-in 300ms ease 700ms forwards;
+    transition: opacity 300ms ease;
+}
+#boot-screen.boot-done { opacity: 0 !important; animation: none; pointer-events: none; }
+@keyframes boot-in { to { opacity: 1; } }
+.boot-card {
+    background: var(--surface);
+    color: var(--text-primary);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    padding: 1.6rem 2.2rem;
+    text-align: center;
+    font-family: var(--font);
+}
+.boot-logo { width: 3.2rem; height: 3.2rem; }
+.boot-piece { animation: boot-hop 1.6s ease-in-out infinite; }
+@keyframes boot-hop { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(0, 9px); } 50% { transform: translate(-9px, 9px); } 75% { transform: translate(-9px, 0); } }
+@media (prefers-reduced-motion: reduce) { .boot-piece { animation: none; } }
+.boot-title { margin: 0.8rem 0 0; font-size: var(--fs-lg); font-weight: 600; }
+.boot-slow-note { display: none; }
+#boot-screen.boot-slow .boot-slow-note { display: block; margin: 0.5rem auto 0; color: var(--text-muted); }
+#boot-screen.boot-slow button.boot-slow-note {
+    color: var(--accent-text); background: var(--accent); border: 0; border-radius: var(--radius-sm); padding: 0.4rem 1rem;
+}

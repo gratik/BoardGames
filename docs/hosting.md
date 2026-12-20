@@ -16,7 +16,7 @@ The game runs on **Azure Container Apps** (Consumption plan, free monthly grant)
 
 ### What to expect
 
-- **Cold start:** after a while with no players it scales to zero; the next visit waits several seconds for a replica to start.
+- **Cold start:** after a while with no players it scales to zero; the next visit waits several seconds for a replica to start. Returning visitors see a *Waking up the game server* page meanwhile (the service worker in `wwwroot/sw.js` shows `wwwroot/waking.html` when a page load takes over 3.5 s; it polls `/ping` and reloads). A first-ever visit has no worker yet, so it waits on the browser's own spinner.
 - **Restarts:** each player's own games, stats and settings are in their browser, so they come back. Online rooms come back too once the room store is set up: each room is a small JSON file, saved after every move, and when the server starts again both seats are held for a day. A page that lost its server reloads itself and goes straight back into its seat. Without the store, a restart (a deploy, or scaling to zero) ends every online game.
 - **Forwarded headers:** the ingress terminates HTTPS and forwards plain HTTP; `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` tells the app the original request was HTTPS.
 - **Free grant:** Azure's Consumption plan includes a monthly allowance of vCPU-seconds, GiB-seconds and requests per subscription; a hobby site that scales to zero should stay inside it. Check *Cost Management* in the portal if traffic grows. The app uses 0.5 vCPU and 1 GiB while running.

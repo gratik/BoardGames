@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Waking up · Board Games</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <style>
+        :root { --bg: #f0f4f8; --card: #ffffff; --text: #1a202c; --muted: #64748b; --accent: #4f46e5; color-scheme: light; }
+        [data-theme="dark"] { --bg: #0f1420; --card: #1a2030; --text: #e8ecf4; --muted: #9aa3b8; color-scheme: dark; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--text);
+               font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif; }
+        main { background: var(--card); border-radius: 16px; padding: 2rem 2.25rem; max-width: 24rem; margin: 1rem; text-align: center;
+               box-shadow: 0 10px 25px rgba(0,0,0,0.12), 0 4px 10px rgba(0,0,0,0.06); }
+        svg { width: 3.5rem; height: 3.5rem; }
+        .piece { animation: hop 1.6s ease-in-out infinite; transform-origin: center; }
+        @keyframes hop { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(0, 9px); } 50% { transform: translate(-9px, 9px); } 75% { transform: translate(-9px, 0); } }
+        @media (prefers-reduced-motion: reduce) { .piece { animation: none; } }
+        h1 { font-size: 1.3rem; margin: 1rem 0 0.4rem; }
+        p { color: var(--muted); margin: 0.3rem 0; line-height: 1.45; }
+        button { margin-top: 1rem; font: inherit; border: 0; border-radius: 8px; padding: 0.5rem 1.1rem; background: var(--accent); color: #fff; cursor: pointer; }
+        [hidden] { display: none; }
+    </style>
+    <script>
+        try {
+            const theme = localStorage.getItem('ttt_theme');
+            if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+            const accent = localStorage.getItem('ttt_accent');
+            if (accent) document.documentElement.style.setProperty('--accent', accent);
+        } catch { }
+    </script>
+</head>
+<body>
+<main aria-live="polite">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="2" y="2" width="28" height="28" rx="7" fill="var(--accent)" />
+        <rect x="7" y="7" width="9" height="9" rx="2" fill="#fff" opacity="0.95" />
+        <rect x="16" y="16" width="9" height="9" rx="2" fill="#fff" opacity="0.95" />
+        <rect x="16" y="7" width="9" height="9" rx="2" fill="#fff" opacity="0.28" />
+        <rect x="7" y="16" width="9" height="9" rx="2" fill="#fff" opacity="0.28" />
+        <circle class="piece" cx="20.5" cy="11.5" r="2.6" fill="#fff" />
+    </svg>
+    <h1 id="title">Waking up the game server</h1>
+    <p id="note">It has a nap when nobody is playing. This usually takes a few seconds, and the page will open by itself.</p>
+    <p id="elapsed"></p>
+    <button id="retry" type="button" hidden>Try again</button>
+</main>
+<script>
+    const started = Date.now();
+    const elapsed = document.getElementById('elapsed');
+    const retry = document.getElementById('retry');
+    retry.addEventListener('click', () => location.reload());
+    setInterval(() => {
+        const s = Math.round((Date.now() - started) / 1000);
+        elapsed.textContent = s >= 3 ? `Waiting ${s} seconds…` : '';
+        if (s >= 45 && retry.hidden) {
+            document.getElementById('title').textContent = navigator.onLine ? 'Still waking up' : 'You seem to be offline';
+            document.getElementById('note').textContent = navigator.onLine
+                ? 'This is taking longer than usual. It will keep trying, or you can try again now.'
+                : 'Board Games needs a connection to its server. It will open by itself once you are back online.';
+            retry.hidden = false;
+        }
+    }, 1000);
+
+    async function poll() {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        try {
+            const res = await fetch('/ping', { cache: 'no-store', signal: controller.signal });
+            if (res.ok) { location.reload(); return; }
+        } catch { }
+        finally { clearTimeout(timer); }
+        setTimeout(poll, 1500);
+    }
+    poll();
+</script>
+</body>
+</html>

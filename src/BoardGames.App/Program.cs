@@ -54,6 +54,9 @@ app.UseHttpsRedirection();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+// The waking-up page (wwwroot/waking.html, shown by the service worker while the host starts) waits
+// for this to answer before it reloads.
+app.MapGet("/ping", () => Results.Text("ok")).DisableAntiforgery();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

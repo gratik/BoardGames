@@ -177,6 +177,12 @@
 
     private void HandleStateChanged() => InvokeAsync(StateHasChanged);
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The page is connected now: take away the loading card that covered it (App.razor, boot.js).
+        if (firstRender) await js.TryInvokeVoidAsync("tttBoot.ready");
+    }
+
     public void Dispose()
     {
         ViewModel.StateChanged -= HandleStateChanged;

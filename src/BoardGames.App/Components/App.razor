@@ -12,10 +12,27 @@
     <ImportMap />
     <link rel="icon" type="image/png" href="favicon.png" />
     <script src="js/localStorage.js"></script>
+    <script src="@Assets["js/boot.js"]"></script>
     <HeadOutlet @rendermode="InteractiveServer" />
 </head>
 
 <body>
+    @* Covers the page until it is connected (clicks do nothing before that); removed by tttBoot.ready(). *@
+    <div id="boot-screen" data-nosnippet role="status" aria-live="polite">
+        <div class="boot-card">
+            <svg class="boot-logo" viewBox="0 0 32 32" aria-hidden="true">
+                <rect x="2" y="2" width="28" height="28" rx="7" fill="var(--accent)" />
+                <rect x="7" y="7" width="9" height="9" rx="2" fill="#fff" opacity="0.95" />
+                <rect x="16" y="16" width="9" height="9" rx="2" fill="#fff" opacity="0.95" />
+                <rect x="16" y="7" width="9" height="9" rx="2" fill="#fff" opacity="0.28" />
+                <rect x="7" y="16" width="9" height="9" rx="2" fill="#fff" opacity="0.28" />
+                <circle class="boot-piece" cx="20.5" cy="11.5" r="2.6" fill="#fff" />
+            </svg>
+            <p class="boot-title">Setting up the board…</p>
+            <p class="boot-slow-note">This is taking longer than usual.</p>
+            <button class="boot-slow-note" type="button" onclick="location.reload()">Reload</button>
+        </div>
+    </div>
     <Routes @rendermode="InteractiveServer" />
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
