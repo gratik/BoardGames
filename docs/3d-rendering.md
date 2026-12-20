@@ -252,6 +252,14 @@ Nine dark plates on a neon slab with channels between them (`buildUltimate`, geo
 
 A plywood board with four baselines, the centre ornament and corner pockets painted on, in a wide dark frame on a table in the palace courtyard (`buildCarrom`, `CARROM_BOARD`). Coins and the striker have no fixed cell: `placeCarromCells` moves their cells to where the counts say (the board, or the trays beside it) before the pieces sync. After a shot, `syncCarrom` replays it with `carromPhysics.js`, a line-for-line copy of `CarromPhysics.cs` (only + − × ÷ and square roots, in the same order), so every disc slides, bounces and drops exactly as the server worked it out; the replay has its own tween owner so the next placing and aiming moves don't cut it short. The aim marker runs from the striker to its first contact (`firstContact`), with a ghost striker there and the line the coin will take.
 
+## Minesweeper
+
+A steel tray with a pale gridded floor (`buildMinesweeper`, geometry in `MINES`). Covered squares are raised grey tiles: the rules leave them empty, so `desiredPieces` adds a `Cover` piece for every field cell without one. Uncovered squares are the floor with the number printed in the classic colours (`minePiece`), flags stand on their tiles, and at a loss the mines show as spiked balls, the one that went off on red.
+
+## Nonograms
+
+A sheet of squared paper on a wooden drawing board in a tea room (`buildNonogram`, geometry in `NONO`), with tinted bands for the clues and a heavier rule every five squares. Clues are printed numbers that fade once their line matches; filled squares are inked blocks and crosses are pencil marks (`nonoPiece`).
+
 ## Goofspiel
 
 A navy baize card table in the study (`buildGoofspiel`, geometry in `GOOF`): the viewer's suit fanned along the near edge, the others' along the far side (side by side for three), all facing the viewer since every hand is known. Each seat has a "bid" outline, where its card lies face down until everyone has bid (a back for the others, `crazyCard` with 100), and a "last" outline for the card it bid last round. The prize is turned up in the middle beside last round's, and each score is chalked on a small dark card in the player's colour (`goofScore`). Open cards get a green glow under them.

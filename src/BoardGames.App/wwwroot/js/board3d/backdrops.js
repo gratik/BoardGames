@@ -2595,6 +2595,8 @@ const ENVIRONMENTS = {
     Focus: { pano: paintSixtiesDen, floor: 'shag', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#c9a77a', sun: '#fff0d8', hemi: '#ffeedd', ground: '#7a5a3a' },
     Nim: { pano: paintRegencyClub, floor: 'rug', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#3a2a20', sun: '#ffe2b0', hemi: '#f4e0c8', ground: '#2a1a10' },
     ShutTheBox: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
+    Minesweeper: { pano: paintTerminalRoom, floor: 'flagstone', nearTiles: 1.4, horizon: 0.42, panoX: 300, fog: '#c8c0a8', sun: '#fff4e0', hemi: '#f0ead8', ground: '#5a564a' },
+    Nonogram: { pano: paintTeaRoom, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 400, fog: '#b9ad87', sun: '#fff6e6', hemi: '#fff7ea', ground: '#6b5d3a' },
     Goofspiel: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 420, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     LiarsDice: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 520, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Farkle: { pano: paintCountryPub, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 200, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },

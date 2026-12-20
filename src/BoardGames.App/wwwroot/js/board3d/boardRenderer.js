@@ -447,6 +447,10 @@ class BoardRenderer {
             const variant = variantFor(state, i, piece);
             next.set(i, { owner, piece, variant, key: `${owner}|${piece}|${variant}` });
         }
+        if (state.game === 'Minesweeper') {
+            // Every covered square is a raised tile: the rules leave it empty, so add it here.
+            for (const i of this.board.cells.keys()) if (!state.pieces[i]) next.set(i, { owner: 0, piece: 'Cover', variant: '', key: '0|Cover|' });
+        }
         if (state.game === 'SnakesAndLadders') {
             // Tokens not on any square wait on the start mat.
             let onBoard = 0;

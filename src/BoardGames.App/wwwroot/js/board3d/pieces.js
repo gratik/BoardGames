@@ -137,6 +137,8 @@ export class PieceFactory {
                 : piece === 'Queen' ? this.yachtCup(owner, '0', false) : this.yachtScore(owner, 'King', variant);
             case 'Carrom': return piece === 'King' ? this.carromStriker(owner) : this.carromCoin(piece === 'Queen' ? 0 : owner);
             case 'LiarsDice': return this.liarsPiece(piece, owner, variant);
+            case 'Minesweeper': return this.minePiece(piece, variant);
+            case 'Nonogram': return this.nonoPiece(piece, variant);
             case 'Goofspiel': return piece === 'King' ? this.goofScore(owner, variant) : piece === 'Pawn' && owner === 0 ? null : this.crazyCard(variant);
             case 'Farkle': return piece === 'Hit' ? this.farkleDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, '0', false) : piece === 'King' || piece === 'Queen' ? this.yachtScore(owner, piece, variant) : null;
             case 'Yacht': return piece === 'Hit' ? this.yachtDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, variant) : this.yachtScore(owner, piece, variant);
@@ -1023,6 +1025,100 @@ export class PieceFactory {
         plane.rotation.x = Math.PI / 2; plane.position.y = 0.006;
         plane.material = mat; plane.isPickable = false; plane.parent = root;
         return root;
+    }
+
+    // Minesweeper ----------------------------------------------------------------
+
+    /** A raised covered tile (with a flag, or a crossed flag), a printed number, or a mine. */
+    minePiece(piece, variant) {
+        const B = this.B;
+        const n = parseInt(variant, 10) || 0;
+        const root = this.root(`mine-${piece}-${n}`);
+        const tile = () => {
+            const t = B.MeshBuilder.CreateBox('mine-tile', { width: 0.94, height: 0.22, depth: 0.94 }, this.scene);
+            t.position.y = 0.11; t.material = this.mats.plastic('#7d8595', { gloss: 0.5 }); t.parent = root;
+            const top = B.MeshBuilder.CreateBox('mine-tile-top', { width: 0.78, height: 0.02, depth: 0.78 }, this.scene);
+            top.position.y = 0.225; top.material = this.mats.plastic('#98a0ae', { gloss: 0.55 }); top.parent = root;
+        };
+        const flag = crossed => {
+            const pole = B.MeshBuilder.CreateCylinder('mine-pole', { diameter: 0.04, height: 0.5 }, this.scene);
+            pole.position.set(0.05, 0.48, 0); pole.material = this.mats.plastic('#333', { gloss: 0.4 }); pole.parent = root;
+            const cloth = B.MeshBuilder.CreateBox('mine-flag', { width: 0.26, height: 0.18, depth: 0.02 }, this.scene);
+            cloth.position.set(-0.08, 0.63, 0); cloth.material = this.mats.plastic('#d32f2f', { gloss: 0.3, emissive: 0.15 }); cloth.parent = root;
+            if (!crossed) return;
+            for (const a of [Math.PI / 4, -Math.PI / 4]) {
+                const bar = B.MeshBuilder.CreateBox('mine-wrong', { width: 0.8, height: 0.03, depth: 0.08 }, this.scene);
+                bar.rotation.y = a; bar.position.y = 0.25; bar.material = this.mats.plastic('#111', { gloss: 0.2 }); bar.parent = root;
+            }
+        };
+        if (piece === 'Cover') { tile(); return root; }
+        if (piece === 'Mark') { tile(); flag(false); return root; }
+        if (piece === 'Miss') { tile(); flag(true); return root; }
+        if (piece === 'Hit') {
+            if (n === 1) {
+                const red = B.MeshBuilder.CreateGround('mine-boom', { width: 0.96, height: 0.96 }, this.scene);
+                red.position.y = 0.004; red.material = this.mats.plastic('#d6453d', { gloss: 0.2, emissive: 0.3 }); red.parent = root;
+            }
+            const ball = B.MeshBuilder.CreateSphere('mine', { diameter: 0.42, segments: 16 }, this.scene);
+            ball.position.y = 0.24; ball.material = this.mats.plastic('#1b1b1f', { gloss: 0.8 }); ball.parent = root;
+            for (const [x, y, z] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, -1], [0.7, 0.7, 0], [-0.7, 0.7, 0], [0, 0.7, 0.7], [0, 0.7, -0.7]]) {
+                const spike = B.MeshBuilder.CreateCylinder('mine-spike', { diameterTop: 0, diameterBottom: 0.08, height: 0.14, tessellation: 8 }, this.scene);
+                spike.position.set(x * 0.24, 0.24 + y * 0.24, z * 0.24);
+                spike.lookAt(new B.Vector3(x * 2, 0.24 + y * 2, z * 2)); spike.rotation.x += Math.PI / 2;
+                spike.material = ball.material; spike.parent = root;
+            }
+            return root;
+        }
+        if (piece === 'Pawn') {
+            if (n === 0) return null; // a clear square: just the floor
+            const colours = ['', '#1f4fd1', '#2a7a2a', '#c62828', '#1a237e', '#7b1f1f', '#00838f', '#222222', '#777777'];
+            const key = `mine-num-${n}`;
+            const mat = this.mats.canvas(key, 128, 128, (ctx, w, h) => {
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = colours[n] ?? '#222'; ctx.font = '900 104px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(`${n}`, w / 2, h / 2 + 6);
+            }, { alpha: true, gloss: 0.05, emissive: 0.2 });
+            const plane = B.MeshBuilder.CreatePlane('mine-num', { width: 0.82, height: 0.82 }, this.scene);
+            plane.rotation.x = Math.PI / 2; plane.position.y = 0.006;
+            plane.material = mat; plane.isPickable = false; plane.parent = root;
+            return root;
+        }
+        return null;
+    }
+
+    // Nonograms ------------------------------------------------------------------
+
+    /** A filled square (an inked block), a cross, or a printed clue (faded once its line matches). */
+    nonoPiece(piece, variant) {
+        const B = this.B;
+        const n = parseInt(variant, 10) || 0;
+        const root = this.root(`nono-${piece}-${n}`);
+        if (piece === 'Pawn') {
+            const block = B.MeshBuilder.CreateBox('nono-fill', { width: 0.9, height: 0.06, depth: 0.9 }, this.scene);
+            block.position.y = 0.03; block.material = this.mats.plastic('#23262f', { gloss: 0.3 }); block.parent = root;
+            return root;
+        }
+        if (piece === 'Miss') {
+            for (const a of [Math.PI / 4, -Math.PI / 4]) {
+                const bar = B.MeshBuilder.CreateBox('nono-cross', { width: 0.6, height: 0.01, depth: 0.07 }, this.scene);
+                bar.rotation.y = a; bar.position.y = 0.006; bar.material = this.mats.plastic('#9a8f74', { gloss: 0.1 }); bar.parent = root;
+            }
+            return root;
+        }
+        if (piece === 'Mark') {
+            const value = n % 100, done = n >= 100;
+            const key = `nono-clue-${value}-${done ? 1 : 0}`;
+            const mat = this.mats.canvas(key, 128, 128, (ctx, w, h) => {
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = done ? 'rgba(60, 60, 60, 0.35)' : '#1d2a4a'; ctx.font = '800 84px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(`${value}`, w / 2, h / 2 + 4);
+            }, { alpha: true, gloss: 0.05, emissive: 0.15 });
+            const plane = B.MeshBuilder.CreatePlane('nono-clue', { width: 0.8, height: 0.8 }, this.scene);
+            plane.rotation.x = Math.PI / 2; plane.position.y = 0.004;
+            plane.material = mat; plane.isPickable = false; plane.parent = root;
+            return root;
+        }
+        return null;
     }
 
     // Liar's Dice ---------------------------------------------------------------

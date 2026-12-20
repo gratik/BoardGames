@@ -265,6 +265,8 @@ window.tttSound = (function () {
             land: () => { noise(0.035, { freq: 3200, q: 2.5, gain: 0.35 }); noise(0.05, { freq: 900, q: 0.8, gain: 0.12, delay: 0.01 }); },
         },
         DotsAndBoxes: { voice: 'whistle', tune: 'major', root: 67, beat: 0.12 },
+        Minesweeper: { voice: 'marimba', tune: 'major', root: 64, beat: 0.1, land: () => { noise(0.02, { freq: 3800, q: 3, gain: 0.25 }); } },
+        Nonogram: { voice: 'marimba', tune: 'pentatonic', root: 62, beat: 0.11, land: () => { noise(0.025, { freq: 2400, q: 2, gain: 0.2 }); } },
         Hnefatafl: {
             voice: 'horn', tune: 'modal', root: 57, beat: 0.18,
             land: thunk(400, 95), capture: () => { tone(70, 0.4, { gain: 0.35, toFreq: 45 }); noise(0.2, { filter: 'lowpass', freq: 500, gain: 0.3 }); },

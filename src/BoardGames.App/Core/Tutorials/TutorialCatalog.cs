@@ -237,6 +237,22 @@ public static class TutorialCatalog
             Play("Your move: click a free tile, then a free tile that matches it. Any flower matches any flower, and any season any season."),
             Say("Think before you take: when three of a kind are free, take the pair that frees the most. Tiles at the ends of long rows and on the top layers block the most. That's the basics. Press Finish to lay out a real game."),
         ]),
+        new(GameType.Minesweeper,
+        [
+            Say("Minesweeper is a puzzle for one. Ten mines hide under the squares of this field. Uncover every other square to win."),
+            Play("Pick today's field or a new one. An opening is uncovered to start you off."),
+            Say("Each number says how many of the eight squares round it hide a mine. Where a 1 touches only one covered square, that square is a mine: plant a flag on it with the flag button."),
+            Play("Uncover a square you're sure is safe, or flag one you're sure is a mine."),
+            Say("Click a number whose mines are all flagged to uncover everything else round it. Uncover a mine and it's over. " + Finish),
+        ]),
+        new(GameType.Nonogram,
+        [
+            Say("Nonograms are picture puzzles for one. The numbers by each row and above each column give the runs of filled squares in that line, in order."),
+            Play("Pick today's puzzle or a new one."),
+            Say("A clue of 5 in a line of five fills it. A 3 in a line of five must cover the middle square, wherever it starts. Cross out squares you know are empty, with the cross button."),
+            Play("Fill a square you're sure of."),
+            Say("A line's numbers grey out once it matches. When every line matches, the picture is done. " + Finish),
+        ]),
         new(GameType.PegSolitaire,
         [
             Say("Peg Solitaire is a puzzle for one: 32 pegs on a cross of 33 holes, with only the middle hole empty."),

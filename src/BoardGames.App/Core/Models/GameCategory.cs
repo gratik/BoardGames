@@ -16,6 +16,7 @@ public enum GameCategory
     CardsAndTiles,
     Deduction,
     Skill,
+    Puzzles,
 }
 
 /// <summary>Which kind each game is, and what each kind is called.</summary>
@@ -117,6 +118,9 @@ public static class GameCategories
         [GameType.Goofspiel] = GameCategory.Deduction,
 
         [GameType.Carrom] = GameCategory.Skill,
+
+        [GameType.Minesweeper] = GameCategory.Puzzles,
+        [GameType.Nonogram] = GameCategory.Puzzles,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>
@@ -140,6 +144,7 @@ public static class GameCategories
         GameCategory.CardsAndTiles => "Cards & tiles",
         GameCategory.Deduction => "Bluff & deduce",
         GameCategory.Skill => "Aim & skill",
+        GameCategory.Puzzles => "Logic puzzles",
         _ => category.ToString(),
     };
 

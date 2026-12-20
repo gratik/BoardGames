@@ -167,6 +167,10 @@ public static class WorldTour
         ]),
         new("modern", "Modern inventions", "💡", "Games invented in the last 150 years.",
         [
+            new(GameType.Minesweeper, "United States", "1980s; Windows from 1990",
+                "Grew out of 1980s mainframe and home-computer games; Microsoft's version, by Robert Donner and Curt Johnson, came with Windows for thirty years."),
+            new(GameType.Nonogram, "Japan", "1987",
+                "Invented the same year by the graphic designer Non Ishida and the puzzle maker Tetsuya Nishio; named for Ishida, and made famous by Nintendo's Picross."),
             new(GameType.Goofspiel, "Princeton, New Jersey", "1930s",
                 "Made up by the student Merrill Flood, who went on to help invent the Prisoner's Dilemma. Game theorists have studied it ever since as the Game of Pure Strategy."),
             new(GameType.Yacht, "United States", "1938",

@@ -70,6 +70,16 @@
             var (boxText, boxClass) = ShutFace;
             <span class="yacht-cell @boxClass">@boxText</span>
         }
+        else if (CurrentGame == GameType.Minesweeper)
+        {
+            var (text, mineClass) = MinesweeperFace;
+            <span class="mine-cell @mineClass">@text</span>
+        }
+        else if (CurrentGame == GameType.Nonogram)
+        {
+            var (text, nonoClass) = NonogramFace;
+            <span class="nono-cell @nonoClass">@text</span>
+        }
         else if (CurrentGame == GameType.Goofspiel && BoardSize == GoofspielRules.Size)
         {
             var (text, goofClass) = GoofspielFace;
@@ -234,6 +244,28 @@
             if (Index == BoardSize || Index == BoardSize + 1) return ("⚀⚁⚂⚃⚄⚅"[Math.Clamp(Count, 1, 6) - 1].ToString(), "yacht-die");
             if (Index == BoardSize + 2) return (Count >= ShutTheBoxRules.Choosing ? $"= {Count % ShutTheBoxRules.Choosing}" : "🎲", "yacht-cup");
             return ($"{Count}", "yacht-total");
+        }
+    }
+
+    /// <summary>Minesweeper: covered, a number (or blank when clear), a flag, a mine, or a wrong flag.</summary>
+    private (string Text, string Class) MinesweeperFace => Piece switch
+    {
+        PieceType.Pawn => (Count == 0 ? "" : Count.ToString(), $"mine-open mine-n{Count}"),
+        PieceType.Mark => ("🚩", "mine-covered"),
+        PieceType.Hit => ("💣", Count == 1 ? "mine-boom" : "mine-open"),
+        PieceType.Miss => ("❌", "mine-open"),
+        _ => ("", MinesweeperRules.InField(Index, BoardSize) ? "mine-covered" : ""),
+    };
+
+    /// <summary>Nonograms: a clue (greyed once its line matches), or a square: filled, crossed or blank.</summary>
+    private (string Text, string Class) NonogramFace
+    {
+        get
+        {
+            if (NonogramRules.IsClue(Index, BoardSize))
+                return Piece == PieceType.None ? ("", "") : ((Count % NonogramRules.Done).ToString(), Count >= NonogramRules.Done ? "nono-clue nono-done" : "nono-clue");
+            if (!NonogramRules.IsSquare(Index, BoardSize)) return ("", "");
+            return Piece switch { PieceType.Pawn => ("", "nono-square nono-filled"), PieceType.Miss => ("✕", "nono-square nono-crossed"), _ => ("", "nono-square") };
         }
     }
 

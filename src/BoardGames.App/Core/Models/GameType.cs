@@ -87,5 +87,7 @@ public enum GameType
     Farkle,
     Carrom,
     LiarsDice,
-    Goofspiel
+    Goofspiel,
+    Minesweeper,
+    Nonogram
 }

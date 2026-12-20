@@ -86,6 +86,8 @@ export function buildBoard(B, scene, mats, state) {
         case 'Farkle': return buildFarkle(B, scene, mats, state);
         case 'LiarsDice': return buildLiarsDice(B, scene, mats, state);
         case 'Goofspiel': return buildGoofspiel(B, scene, mats, state);
+        case 'Minesweeper': return buildMinesweeper(B, scene, mats, state);
+        case 'Nonogram': return buildNonogram(B, scene, mats, state);
         case 'Carrom': return buildCarrom(B, scene, mats, state);
         case 'ShutTheBox': return buildShutTheBox(B, scene, mats, state);
         case 'Nim': return buildNim(B, scene, mats, state);
@@ -5336,6 +5338,94 @@ function buildGoofspiel(B, scene, mats, state) {
         place(p * 14 + 13, sc.x, sc.z, 1.4, 0.8);
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.62 }, markerLift: 0.03 };
+}
+
+// ── Minesweeper: a steel tray of squares; covered ones are raised tiles drawn as pieces ─
+
+/** As MinesweeperRules: the field fills the top-left of a square grid (9×9, 16×16 or 30×16). */
+export const MINES = {
+    field: size => ({ 11: [9, 9, 10], 18: [16, 16, 40], 32: [30, 16, 99] })[size] ?? [9, 9, 10],
+    pos: (size, i) => {
+        const [cols, rows] = MINES.field(size), r = Math.floor(i / size), c = i % size;
+        return { x: c - (cols - 1) / 2, z: (rows - 1) / 2 - r };
+    },
+};
+
+function buildMinesweeper(B, scene, mats, state) {
+    const size = state.size, [cols, rows] = MINES.field(size);
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const frame = B.MeshBuilder.CreateBox('mine-frame', { width: cols + 1.2, height: 0.4, depth: rows + 1.2 }, scene);
+    frame.position.y = -0.21;
+    frame.material = mats.plastic('#4a5060', { gloss: 0.45 });
+    frame.receiveShadows = true; frame.isPickable = false; frame.parent = root;
+    const floor = B.MeshBuilder.CreateGround('mine-floor', { width: cols, height: rows }, scene);
+    floor.position.y = 0.002;
+    floor.material = mats.canvas(`mine-floor-${cols}x${rows}`, cols * 48, rows * 48, (ctx, w, h) => {
+        ctx.fillStyle = '#d9d6cc'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(90, 90, 100, 0.45)'; ctx.lineWidth = 2;
+        for (let c = 0; c <= cols; c++) { ctx.beginPath(); ctx.moveTo(c * 48, 0); ctx.lineTo(c * 48, h); ctx.stroke(); }
+        for (let r = 0; r <= rows; r++) { ctx.beginPath(); ctx.moveTo(0, r * 48); ctx.lineTo(w, r * 48); ctx.stroke(); }
+    }, { gloss: 0.1 });
+    floor.receiveShadows = true; floor.isPickable = false; floor.parent = root;
+    for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++) {
+            const i = r * size + c, { x, z } = MINES.pos(size, i);
+            const pick = B.MeshBuilder.CreateBox(`tile-${i}`, { width: 0.98, height: TILE_H, depth: 0.98 }, scene);
+            pick.position.set(x, 0.006 - TILE_H / 2, z);
+            pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
+            cells.set(i, { pos: new B.Vector3(x, 0.006, z), pick });
+        }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: cols > 20 ? 0.42 : 0.5 }, markerLift: 0.3 };
+}
+
+// ── Nonograms: a paper grid on a drawing board, the clues printed beside it ─
+
+/** As NonogramRules: clues in the top rows and left columns, the picture below and to the right. */
+export const NONO = {
+    side: size => ({ 9: 5, 16: 10, 24: 15 })[size] ?? 5,
+    clues: size => Math.ceil(NONO.side(size) / 2),
+    pos: (size, i) => {
+        const shown = NONO.side(size) + NONO.clues(size), r = Math.floor(i / size), c = i % size;
+        return { x: c - (shown - 1) / 2, z: (shown - 1) / 2 - r };
+    },
+};
+
+function buildNonogram(B, scene, mats, state) {
+    const size = state.size, n = NONO.side(size), k = NONO.clues(size), shown = n + k;
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const desk = B.MeshBuilder.CreateBox('nono-board', { width: shown + 1.4, height: 0.3, depth: shown + 1.4 }, scene);
+    desk.position.y = -0.16;
+    desk.material = mats.wood('nono-board', '#b98a52', '#7a5430', 37, 0.35);
+    desk.receiveShadows = true; desk.isPickable = false; desk.parent = root;
+    const res = 64;
+    const paper = B.MeshBuilder.CreateGround('nono-paper', { width: shown + 0.6, height: shown + 0.6 }, scene);
+    paper.position.y = 0.002;
+    paper.material = mats.canvas(`nono-paper-${n}`, Math.round((shown + 0.6) * res), Math.round((shown + 0.6) * res), (ctx, w, h) => {
+        const o = 0.3 * res;
+        ctx.fillStyle = '#f7f3e8'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#ece5d2'; // the clue bands
+        ctx.fillRect(o + k * res, o, n * res, k * res);
+        ctx.fillRect(o, o + k * res, k * res, n * res);
+        ctx.strokeStyle = '#9c927a'; ctx.lineWidth = 1.5;
+        for (let j = 0; j <= n; j++) {
+            ctx.lineWidth = j % 5 === 0 ? 3.5 : 1.5;
+            ctx.beginPath(); ctx.moveTo(o + (k + j) * res, o); ctx.lineTo(o + (k + j) * res, o + shown * res); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(o, o + (k + j) * res); ctx.lineTo(o + shown * res, o + (k + j) * res); ctx.stroke();
+        }
+    }, { gloss: 0.05 });
+    paper.receiveShadows = true; paper.isPickable = false; paper.parent = root;
+    for (let r = 0; r < shown; r++)
+        for (let c = 0; c < shown; c++) {
+            if (r < k && c < k) continue;
+            const i = r * size + c, { x, z } = NONO.pos(size, i);
+            const pick = B.MeshBuilder.CreateBox(`tile-${i}`, { width: 0.98, height: TILE_H, depth: 0.98 }, scene);
+            pick.position.set(x, 0.006 - TILE_H / 2, z);
+            pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
+            cells.set(i, { pos: new B.Vector3(x, 0.006, z), pick });
+        }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.32 }, markerLift: 0.02 };
 }
 
 // ── Carrom: a square plywood board in a wide frame, a pocket in each corner ─
