@@ -462,3 +462,41 @@ Barry asked that any rule we skip or simplify is noted here so it can be address
 - [ ] **Spades**: the common optional extras (blind nil, jokers as top trumps, a 10-for-10 bonus), as options.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
+
+## 25. Modern games (Barry, 2026-12-20; backlog only, ask before building)
+
+Free to play, using the inventors' own names:
+
+- [ ] **Tumbleweed** (Mike Zapawa, 2020): stacking territory game on hexes.
+- [ ] **Dameo** (Christian Freeling, 2000): draughts variant where lines of men move together.
+- [ ] **Homeworlds** (John Cooper, 1990s): space empires built from coloured pyramids.
+- [ ] **Arimaa** (Omar Syed, 2002): played with a chess set and built to be hard for computers.
+
+Well-known modern ways of playing, under our own names and looks (only the way of playing is borrowed):
+
+- [ ] **Polyomino placing** (like Blokus): 2 to 4 players, pieces touch only at corners. *Suggested first.*
+- [ ] **Climb and build** (like Santorini): move a worker, add a block, first to stand on level three wins. *Suggested first.*
+- [ ] **Bug tiles with no board** (like Hive): surround the other side's queen. *Suggested first.*
+- [ ] **Tile drafting** (like Azul): take tiles from shared displays, fill pattern rows on your wall.
+- [ ] **Gem engine building** (like Splendor): cards that make later cards cheaper.
+- [ ] **Route building** (like Ticket to Ride): claim rail links between cities with coloured cards.
+- [ ] **Little deduction cards** (like Love Letter): 16 cards, knock others out with clues and bluffs.
+- [ ] **Pass-the-hand drafting** (like Sushi Go): pick a card, pass the rest on.
+
+## 26. Our own versions of popular modern games (Barry, 2026-12-20; backlog only, ask before building)
+
+Barry asked for open-source or derived versions of popular games. Game rules can be used freely; names, art, characters and look can't, so each gets its own name and look. Open-source versions exist for some (noted), but they're in other languages and licences (often GPL), so they're a reference for rules, not code to copy. Already in the app, so left out: Monopoly (The Landlord's Game), Yahtzee (Yacht), Stratego (L'Attaque), Carcassonne (Shires), Boggle (Letter Maze), Battleship, Connect Four, Othello, Mastermind (Code Breaker), Guess Who (Take the Brain), Quoridor (Hedgerow), Quarto (Fourfold), Abalone (Overboard), Ataxx (Outbreak).
+
+- [ ] **Island settling and trading** (like Catan; open-source Pioneers): hex island, roll for resources, trade, build roads and towns to 10 points.
+- [ ] **World conquest** (like Risk; open-source TripleA and Domination): armies, dice battles, continents. Could use the world map.
+- [ ] **Crossword tiles** (like Scrabble): letter tiles on a premium-square board; reuses Letter Maze's word list.
+- [ ] **Action cards on Crazy Eights** (like Uno, itself from Mau-Mau): skip, reverse, draw two, wild draw four, as a Crazy Eights variant.
+- [ ] **Country-house mystery** (like Cluedo): move through rooms, suggest and disprove to find who, where and with what.
+- [ ] **Numbered tile rummy** (like Rummikub, from Okey): build and rearrange runs and groups on the table. Pairs with Okey in section 21.
+- [ ] **Working together against the board** (like Pandemic): the first fully cooperative game in the app.
+- [ ] **Card-driven race home** (like Sorry!, from Pachisi): draw cards to move and bump.
+- [ ] **Deck building** (like Dominion): buy cards to improve your own deck.
+- [ ] **Colour and shape tiles** (like Qwirkle): lines that share a colour or a shape.
+- [ ] **Domino kingdoms** (like Kingdomino): pick domino tiles of land and build a 5×5 kingdom.
+- [ ] **Word spies** (like Codenames): give one-word clues to find your team's words. Hard: the computer needs a sense of word meaning.
+- [ ] **Stacking tower** (like Jenga): pull and stack blocks with physics, as Carrom does.
