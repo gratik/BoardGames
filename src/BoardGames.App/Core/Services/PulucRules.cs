@@ -106,10 +106,11 @@ public sealed class PulucRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
     /// <summary>A move: from a home (entering) or a track cell, to a track cell or the mover's home (coming off).</summary>
     private readonly record struct PulucMove(int From, int To);
 
-    private static List<PulucMove> LegalMoves(Board board, Player p)
+    private static List<PulucMove> LegalMoves(Board board, Player p) => LegalMoves(board, p, ThrowInHand(board, p));
+
+    private static List<PulucMove> LegalMoves(Board board, Player p, int n)
     {
         var moves = new List<PulucMove>();
-        int n = ThrowInHand(board, p);
         if (n <= 0) return moves;
         if (Home(board, p) > 0) moves.Add(new PulucMove(HomeCell(p), CellAt(p, n)));
         foreach (int cell in StacksOf(board, p))
@@ -245,9 +246,55 @@ public sealed class PulucRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
         if (moves.Count == 0) return null;
         var pick = difficulty == Difficulty.Easy
             ? moves[_random.Next(moves.Count)]
-            : moves.OrderByDescending(m => MoveScore(board, player, m, difficulty == Difficulty.Hard) + _random.NextDouble() * 0.5).First();
+            : difficulty == Difficulty.Hard
+                ? moves.OrderByDescending(m => LookAhead(board, player, m) + _random.NextDouble() * 0.01).First()
+                : moves.OrderByDescending(m => MoveScore(board, player, m, false) + _random.NextDouble() * 0.5).First();
         return (pick.From + 1) * 10000 + pick.To;
     }
+
+    /// <summary>
+    /// Hard: how the strengths stand, on average over the other side's next throw, once they have made
+    /// their best reply to it (as Medium would choose it) and then over this side's throw after that.
+    /// </summary>
+    private static double LookAhead(Board board, Player me, PulucMove m)
+    {
+        var them = me.Next();
+        var mine = board.Clone();
+        Apply(mine, m.From, m.To, me);
+        if (Home(mine, them) == 0 && !StacksOf(mine, them).Any()) return 100_000;
+        double total = 0;
+        for (int n = 1; n <= 5; n++)
+        {
+            var replies = LegalMoves(mine, them, n);
+            double value;
+            if (replies.Count == 0) value = Strength(mine, me) - Strength(mine, them);
+            else
+            {
+                var reply = replies.MaxBy(r => Greedy(mine, them, r));
+                var after = mine.Clone();
+                Apply(after, reply.From, reply.To, them);
+                if (Home(after, me) == 0 && !StacksOf(after, me).Any()) value = -100_000;
+                else
+                {
+                    // Then my best answer to each of my throws.
+                    double next = 0;
+                    for (int k = 1; k <= 5; k++)
+                    {
+                        var answers = LegalMoves(after, me, k);
+                        next += Chances[k] / 16.0 * (answers.Count == 0
+                            ? Strength(after, me) - Strength(after, them)
+                            : answers.Max(a => { var b = after.Clone(); Apply(b, a.From, a.To, me); return (double)(Strength(b, me) - Strength(b, them)); }));
+                    }
+                    value = next;
+                }
+            }
+            total += Chances[n] / 16.0 * value;
+        }
+        return total;
+    }
+
+    /// <summary>A reply's gain in strength, as Medium judges it.</summary>
+    private static double Greedy(Board board, Player p, PulucMove m) => MoveScore(board, p, m, false);
 
     /// <summary>The chance that the other side lands on <paramref name="cell"/> with its next throw.</summary>
     private static double Danger(Board board, Player me, int cell)

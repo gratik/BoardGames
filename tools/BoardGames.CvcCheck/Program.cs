@@ -62,6 +62,7 @@ static class Expectations
     public static readonly Dictionary<GameType, string> OneSided = new()
     {
         [GameType.CodeBreaker] = "the code breaker always cracks the code; the game is about how many guesses it takes",
+        [GameType.Sprouts] = "with 3 spots on the grid, lines rarely seal a spot off, so games run to all 8 lines and the second player draws the last (Medium as the first player wins about 1 in 10)",
     };
 
     /// <summary>Games where Hard can't be expected to beat Medium clearly.</summary>
@@ -69,6 +70,7 @@ static class Expectations
     {
         [GameType.Knockabout] = "only about 1 turn in 5 offers a choice: on the rest the card drawn leaves one legal move",
         [GameType.Mahjong] = "four-handed, the draw decides most hands: Hard edges its 25% share against three Mediums (about 27–28% over 1,200 games), no more",
+        [GameType.LandlordsGame] = "the dice decide nearly everything: buying, saving and paying off notes barely move the result (Hard 46–50% over 400 games with any cash reserve tried)",
     };
 
     /// <summary>Games with no decisions to make (the dice decide), so Hard can't be stronger.</summary>
@@ -234,8 +236,13 @@ sealed class GameReport(GameDescriptor game)
         }
         // With more than two sides at the table a fair share is less than half: Hard should beat its share.
         int sides = Game.Type == GameType.Whist ? 2 : Game.DefaultPlayers; // Whist is two partnerships
-        if (HardScore is { } score && score < Options.HardMinimumScore * 2 / sides && !Expectations.HardNoStronger.ContainsKey(Game.Type))
-            Flags.Add($"Hard scored only {score:P0} against Medium");
+        // Dice and shuffles make a few dozen games a rough measure, so Hard is flagged only when it falls
+        // clearly short: by more than two standard errors of a fair share over the games played.
+        int games = (HardAsX?.Played ?? 0) + (HardAsO?.Played ?? 0);
+        double fair = Options.HardMinimumScore * 2 / sides;
+        double margin = games > 0 ? 2 * Math.Sqrt(fair * (1 - fair) / games) : 0;
+        if (HardScore is { } score && score < fair - margin && !Expectations.HardNoStronger.ContainsKey(Game.Type))
+            Flags.Add($"Hard scored only {score:P0} against Medium (under {fair - margin:P0} over {games} games)");
     }
 }
 

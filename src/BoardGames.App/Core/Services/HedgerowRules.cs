@@ -347,7 +347,7 @@ public sealed class HedgerowRules : IGameRules, IAiMoveProvider, IPhaseDescriber
             return _random.NextDouble() < 0.25 ? pawn[_random.Next(pawn.Count)] : best;
         }
 
-        int depth = difficulty == Difficulty.Hard ? 3 : 1;
+        int depth = difficulty == Difficulty.Hard ? 3 : 2;
         int alpha = -1_000_000, choice = pawn.Count > 0 ? pawn[0] : -1;
         foreach (int m in Candidates(root, player).OrderBy(_ => _random.Next()))
         {
