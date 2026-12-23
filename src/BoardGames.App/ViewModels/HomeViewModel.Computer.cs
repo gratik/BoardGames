@@ -27,6 +27,10 @@ public sealed partial class HomeViewModel
     private int _cvcMoveDelay = 600;
     private bool _dramaticWinPending;
 
+    /// <summary>The wait before a computer's move: the usual one, or longer where the rules ask for time to follow it.</summary>
+    private int ComputerPause(int usual) =>
+        _engine.Rules is BoardGames.App.Core.Interfaces.IPacedPlay paced ? Math.Max(usual, paced.PauseBeforeComputer(_engine.Board)) : usual;
+
     private const int CvcStartDelay = 600;
     private const int CvcMinDelay = 30;
     private const double CvcDecayFactor = 0.75;

@@ -2,7 +2,7 @@
 // Templates are built once per (game, piece, owner, variant) and cloned for each board cell.
 
 import { mixHex, drawWoodGrain } from './materials.js';
-import { RAINBOW, PEGBRIDGE, CRIB, TOWER } from './boards.js';
+import { RAINBOW, PEGBRIDGE, CRIB, TOWER, FEATHERS } from './boards.js';
 
 const IVORY = '#efe6d2';
 const EBONY = '#2b2522';
@@ -144,6 +144,7 @@ export class PieceFactory {
             case 'Concentration': return piece === 'King' ? this.pairsPile(owner, variant) : piece === 'Mark' ? null : this.crazyCard(variant);
             case 'LetterMaze': return this.mazePiece(piece, owner, variant);
             case 'Shires': return this.shiresPiece(piece, owner, variant);
+            case 'SixFeathers': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.owl(owner, parseInt(variant, 10) || 0) : null;
             case 'Timberstack': return piece === 'Pawn' ? this.timberBlock(variant) : null;
             case 'Minesweeper': return this.minePiece(piece, variant);
             case 'Nonogram': return this.nonoPiece(piece, variant);
@@ -762,6 +763,37 @@ export class PieceFactory {
     }
 
     /** White dice showing the dice still to play (variant = comma-separated values). */
+    /** Six Feathers: an owl in its player's colour, wearing each feather it has won (a bitmask) in its wings. */
+    owl(owner, won) {
+        const B = this.B;
+        const root = this.root(`owl-${owner}-${won}`);
+        const add = (m, mat, x, y, z) => { m.position.set(x, y, z); m.material = mat; m.parent = root; return m; };
+        const coat = this.mats.plastic(this.ownerHex(owner), { gloss: 0.35 });
+        const pale = this.mats.plastic('#f3e6c8', { gloss: 0.25 }), dark = this.mats.plastic('#17130f', { gloss: 0.9 }), beak = this.mats.plastic('#e9a227', { gloss: 0.5 });
+        const ball = (d, seg = 14) => B.MeshBuilder.CreateSphere('owl', { diameter: d, segments: seg }, this.scene);
+        add(ball(0.5, 18), coat, 0, 0.3, 0).scaling.set(0.95, 1.2, 0.85);
+        add(ball(0.36), pale, 0, 0.27, -0.09).scaling.set(0.85, 1.15, 0.75);
+        add(ball(0.44, 18), coat, 0, 0.66, 0).scaling.set(1.05, 0.85, 0.9);
+        for (const side of [-1, 1]) {
+            add(ball(0.2), pale, side * 0.1, 0.68, -0.13).scaling.z = 0.5;
+            add(ball(0.09, 10), dark, side * 0.095, 0.685, -0.185);
+            const tuft = B.MeshBuilder.CreateCylinder('owl', { diameterTop: 0, diameterBottom: 0.12, height: 0.2, tessellation: 8 }, this.scene);
+            add(tuft, coat, side * 0.15, 0.86, 0).rotation.z = -side * 0.45;
+        }
+        const nib = B.MeshBuilder.CreateCylinder('owl', { diameterTop: 0, diameterBottom: 0.075, height: 0.13, tessellation: 8 }, this.scene);
+        add(nib, beak, 0, 0.62, -0.215).rotation.x = Math.PI + 0.5;
+        // Three feathers to a wing, fanned out: plain stubs until won.
+        for (let k = 0; k < 6; k++) {
+            const side = k < 3 ? -1 : 1, n = k % 3, has = won >> k & 1;
+            const quill = B.MeshBuilder.CreateSphere('owl', { diameter: 1, segments: 10 }, this.scene);
+            quill.scaling.set(has ? 0.13 : 0.1, has ? 0.5 : 0.34, 0.06);
+            add(quill, has ? this.mats.plastic(FEATHERS.colours[k], { gloss: 0.4, emissive: 0.15 }) : coat,
+                side * (0.27 + (has ? 0.07 + n * 0.05 : 0)), 0.36 - n * 0.05, 0.02 + n * 0.07);
+            quill.rotation.z = side * (has ? 0.35 + n * 0.4 : 0.15);
+        }
+        return root;
+    }
+
     dice(variant) {
         const B = this.B;
         const values = variant.split(',').map(Number).filter(v => v >= 1 && v <= 6);

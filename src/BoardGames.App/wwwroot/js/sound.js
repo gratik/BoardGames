@@ -428,6 +428,12 @@ window.tttSound = (function () {
             capture: () => { rattle(14, 900)(); noise(0.5, { filter: 'lowpass', freq: 500, gain: 0.5, delay: 0.05 }); },
         },
         Farkle: { voice: 'piano', tune: 'major', root: 62, beat: 0.12, land: () => { noise(0.03, { freq: 2200, q: 4, gain: 0.3 }); }, dice: () => { rattle(6, 2500)(); noise(0.05, { freq: 1500, q: 2, gain: 0.35, delay: 0.32 }); } },
+        SixFeathers: {
+            voice: 'harp', tune: 'major', root: 62, beat: 0.12,
+            // An owl settling on a stump with a flutter of wings.
+            land: () => { for (const at of [0, 0.07, 0.13]) noise(0.05, { filter: 'lowpass', freq: 900, gain: 0.22, delay: at }); tone(210, 0.06, { type: 'triangle', gain: 0.08, delay: 0.16 }); },
+            dice: () => { rattle(4, 2300)(); noise(0.05, { freq: 1400, q: 2, gain: 0.3, delay: 0.28 }); },
+        },
         LiarsDice: { voice: 'piano', tune: 'major', root: 57, beat: 0.12, land: () => { noise(0.03, { freq: 2200, q: 4, gain: 0.3 }); }, dice: () => { rattle(6, 2500)(); noise(0.05, { freq: 1500, q: 2, gain: 0.35, delay: 0.32 }); } },
         Yacht: {
             voice: 'piano', tune: 'major', root: 62, beat: 0.12,

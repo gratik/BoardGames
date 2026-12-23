@@ -161,6 +161,9 @@ export const markerMethods = {
                 }
             } else if (GHOST_GAMES.has(game)) {
                 if (!this.pieces.has(i)) this.ghost(i);
+            } else if (game === 'SixFeathers') {
+                const big = i % 6 === 0 && i < 36 || i === 54;
+                this.ring(i, COLOURS.valid, big ? 1.5 : 1.0, 0.07, true);
             } else if (game === 'Shires') {
                 this.ring(i, COLOURS.valid, 0.9, 0.05, true); // every place the tile in hand fits
                 this.dot(i, COLOURS.valid, 0.7, 0.18);

@@ -1,0 +1,95 @@
+/* The question and the buttons sit over the lower part of the board, so nobody has to scroll between them. */
+.quiz-dock { position: relative; z-index: 5; height: 0; }
+.quiz-dock-in {
+    position: absolute;
+    inset: auto 0 1.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    pointer-events: none; /* the board beside them stays clickable */
+}
+.quiz-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem 0.6rem;
+    max-width: 100%;
+    padding: 0.5rem 0.9rem;
+    background: var(--surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    pointer-events: auto;
+}
+
+.quiz-question {
+    width: min(46rem, 100%);
+    pointer-events: auto;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-top: 6px solid var(--subject);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    scroll-margin: 5rem 0 1rem;
+}
+.quiz-question:focus { outline: none; }
+.quiz-question:focus-visible { outline: 3px solid var(--subject); outline-offset: 2px; }
+
+.quiz-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; font-size: 0.9rem; }
+.quiz-subject { padding: 0.2rem 0.7rem; border-radius: 999px; background: var(--subject); color: #fff; font-weight: 600; }
+.quiz-final { font-weight: 700; }
+.quiz-who { margin-left: auto; color: var(--text-secondary); }
+.quiz-text { margin: 0.75rem 0; font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
+
+.quiz-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.quiz-choice {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 48px;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font: inherit;
+    color: var(--text-primary);
+    background: var(--surface-alt);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+.quiz-choice:hover:not(:disabled), .quiz-choice:focus-visible { border-color: var(--subject); }
+.quiz-choice:disabled { cursor: default; }
+.quiz-choice kbd { flex: none; min-width: 1.6rem; padding: 0.1rem 0; text-align: center; border-radius: 6px; background: var(--surface); color: var(--text-secondary); border: 1px solid var(--border); }
+.quiz-mark { margin-left: auto; font-weight: 800; }
+.quiz-right { background: #1f7a3d; border-color: #1f7a3d; color: #fff; }
+.quiz-wrong { background: #a92b2b; border-color: #a92b2b; color: #fff; }
+
+.quiz-timer { height: 8px; margin-top: 0.85rem; border-radius: 4px; background: var(--surface-alt); overflow: hidden; }
+.quiz-timer-bar { height: 100%; background: var(--subject); transition: width 1s linear; }
+.quiz-hurry .quiz-timer-bar { background: #d13b3b; }
+.quiz-seconds { margin: 0.25rem 0 0; text-align: right; font-size: 0.85rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.quiz-result { margin: 0; font-weight: 600; }
+.quiz-result:not(:empty) { margin-top: 0.75rem; }
+
+.quiz-scores { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.quiz-scores li { display: flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.6rem; border: 2px solid var(--border); border-radius: 10px; }
+.quiz-scores .quiz-turn { border-color: var(--accent); }
+.quiz-dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; }
+.quiz-name { margin-right: 0.25rem; font-weight: 600; font-size: 0.9rem; }
+.quiz-feather { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 1px dashed var(--border); font-size: 0.85rem; filter: grayscale(1); opacity: 0.45; }
+.quiz-won { background: var(--subject); border: 1px solid var(--subject); filter: none; opacity: 1; }
+
+@media (max-width: 600px) {
+    /* A phone's board is too short to cover: the question goes below it. */
+    .quiz-dock { height: auto; }
+    .quiz-dock-in { position: static; }
+    .quiz-question { padding: 0.85rem; }
+    .quiz-choices { grid-template-columns: 1fr; }
+    .quiz-text { font-size: 1.05rem; }
+}
+@media (prefers-reduced-motion: reduce) { .quiz-timer-bar { transition: none; } }

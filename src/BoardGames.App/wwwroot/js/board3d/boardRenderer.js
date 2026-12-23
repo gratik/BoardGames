@@ -7,7 +7,7 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, GOOSE, LANDLORD, RAINBOW, KNOCK, SURA, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath, ULTIMATE, carromOffset, TOWER } from './boards.js';
+import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, GOOSE, LANDLORD, RAINBOW, KNOCK, SURA, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath, ULTIMATE, carromOffset, TOWER, FEATHERS } from './boards.js';
 import { CARROM, replay as carromReplay } from './carromPhysics.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
@@ -485,6 +485,7 @@ class BoardRenderer {
     syncPieces(state, mode) {
         this.tweens.cancelOwner('piece', true);
         if (state.game === 'Carrom') this.placeCarromCells(state);
+        if (state.game === 'SixFeathers') this.placeOwls(state);
         const next = this.desiredPieces(state);
 
         if (mode !== 'diff' && state.game === 'Timberstack') {
@@ -534,6 +535,10 @@ class BoardRenderer {
         }
         if (state.game === 'LandlordsGame') {
             this.syncLandlord(state, next);
+            return;
+        }
+        if (state.game === 'SixFeathers') {
+            this.syncSixFeathers(state, next);
             return;
         }
         if (state.game === 'Senet') {
@@ -928,6 +933,45 @@ class BoardRenderer {
     }
 
     /** Carrom: each coin's and the striker's cell sits where its count puts it, on the board or in a tray. */
+    placeOwls(state) {
+        for (let p = 1; p <= (state.players ?? 2); p++) {
+            const c = this.board.cells.get(FEATHERS.owls + p - 1);
+            if (c) c.pos = new this.B.Vector3(...FEATHERS.owlAt(state, p));
+        }
+    }
+
+    /** Six Feathers: the owl that moved flies along the path to its space; one that won a feather hops for joy. */
+    syncSixFeathers(state, next) {
+        const prev = this.pieces, B = this.B;
+        for (const i of new Set([...prev.keys(), ...next.keys()])) {
+            const was = prev.get(i), n = next.get(i);
+            const at = was?.node.position.clone();
+            if (was?.key === n?.key) { // an owl making room for another
+                if (was && i >= FEATHERS.owls) was.node.position.copyFrom(this.cellPos(i));
+                continue;
+            }
+            was?.node.dispose(false, false);
+            prev.delete(i);
+            if (!n) continue;
+            const e = this.spawn(i, n);
+            if (!e) continue;
+            if (i === FEATHERS.die) { this.sfx('dice'); continue; }
+            if (!was || !at) continue;
+            const [feathersWas, from] = was.variant.split('|').map(Number), [feathers, to] = n.variant.split('|').map(Number);
+            const token = () => this.factory.create(state.game, 'Pawn', n.owner, n.variant);
+            const end = this.cellPos(i);
+            if (from !== to) {
+                const way = FEATHERS.path(from, to) ?? [from, to];
+                const pts = way.map(s => { const [x, z] = FEATHERS.xz(s); return new B.Vector3(x, 0.75, z); });
+                pts[0] = at; pts[pts.length - 1] = end;
+                this.runToken(token(), [{ pts, hop: 0.5, dur: Math.min(this.pace * 3.2, 140 + this.pace * 0.5 * way.length) }], i);
+            } else if (feathers !== feathersWas) {
+                this.runToken(token(), [{ pts: [end, end], hop: 0.9, dur: this.pace * 1.4, sfx: 'promote' }], i);
+            }
+        }
+        this.refreshEffects(state);
+    }
+
     placeCarromCells(state) {
         const set = cell => {
             const c = this.board.cells.get(cell);

@@ -14,7 +14,8 @@ None open.
 
 Two quiz games under our own names and looks, planned in detail in [Quiz games: the plan](quiz-games.md): rules, boards, computer players, where the questions come from and their licences, and what the engine needs.
 
-- [ ] **Six Feathers** (like Trivial Pursuit): 2 to 6 owls win a feather in each of six subjects on a woodland board, then fly home for a last question. Full or Short.
+- [ ] **Six Feathers: remember the questions seen**: keep each browser's seen questions between games, so they come back only when the rest have run out. Today a question can't repeat within a game but can in a later one.
+- [ ] **Six Feathers: "Report this question"**: a button that copies the question's number and text to send to Barry. Nothing is sent anywhere.
 - [ ] **Know Your Onions: a sample of 10 questions** for Barry to judge the humour before the rest are written.
 - [ ] **Acting out of turn**: let a ruleset accept a move from any seat, on one screen and online, for buzzers.
 - [ ] **Know Your Onions** (like You Don't Know Jack): a comedy quiz show for 2 to 4 with a weary host, buzzers, an onion to pass to a rival, odd rounds and a fast final. All questions and jokes written for the app.
@@ -34,6 +35,7 @@ Two quiz games under our own names and looks, planned in detail in [Quiz games: 
 - [ ] **Backgammon**: the doubling cube, and gammons and backgammons (double and triple wins), so games can be played as a match to a points total.
 - [ ] **Mahjong**: robbing a kong (winning on the tile someone adds to a pung); dealer bonuses; the regional extra scoring hands.
 - [ ] **The Landlord's Game**: the patent's opening draw of lot tickets; jumping between railroads on a double; sharing a lot's rent when two players stand on it; loans between players.
+- [ ] **Six Feathers**: typing the answer instead of choosing it; teams; choosing question packs; rolling on for as long as you answer right (ours stops at three questions); reaching the roost by exact roll.
 - [ ] **Shires**: farmers, who claim fields and score for the finished towns beside them.
 - [ ] **Letter Maze**: the classic timed round, where everyone writes words at the same time against a sand timer (a solo timed mode would cover it). Today it is turn-based, claiming one word a turn.
 - [ ] **Whist**: honours (points for holding the top trumps), as an option.

@@ -93,6 +93,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Concentration': return buildConcentration(B, scene, mats, state);
         case 'LetterMaze': return buildLetterMaze(B, scene, mats, state);
         case 'Shires': return buildShires(B, scene, mats, state);
+        case 'SixFeathers': return buildSixFeathers(B, scene, mats, state);
         case 'Timberstack': return buildTimberstack(B, scene, mats, state);
         case 'Minesweeper': return buildMinesweeper(B, scene, mats, state);
         case 'Nonogram': return buildNonogram(B, scene, mats, state);
@@ -5807,6 +5808,158 @@ function buildShires(B, scene, mats, state) {
         place(19 * SHIRES.size + p - 1, half + 3.8, z, 1.5, 0.82);
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.5 }, markerLift: 0.06 };
+}
+
+// ── Six Feathers: a clearing in a wood, seen from above, with tree stumps to fly between ─
+
+/**
+ * As SixFeathersRules: spaces 0–35 the outer path (a nest every sixth), 36–41 the branches, 42–53 the inner
+ * path, 54 the roost; the die at 65, the owls' spaces from 96, their feathers from 112 (16 a player).
+ * Each subject has a colour and a symbol, as Subjects in QuestionBank.cs.
+ */
+export const FEATHERS = {
+    spaces: 55, roost: 54, die: 65, owls: 96, won: 112,
+    colours: ['#1f6fae', '#8a5a1c', '#2f7a3a', '#7a45a8', '#b83268', '#b84a14'],
+    icons: ['🧭', '🏺', '🔬', '🎨', '🎬', '🎲'],
+    kind: s => (s === 54 ? 'roost' : s >= 42 ? 'subject' : s >= 36 ? 'choice' : s % 6 === 0 ? 'nest' : s % 6 === 3 ? 'wind' : 'subject'),
+    subject: s => (s >= 42 ? (s - 39) % 6 : (Math.floor(s / 6) + s % 6) % 6),
+    /** Winding paths, wider than deep, so the wood fills the table: the angle runs clockwise from the top. */
+    xz(s) {
+        if (s === 54) return [0, 0];
+        const at = (deg, rx, rz, wave) => {
+            const a = deg * Math.PI / 180, r = 1 + wave * Math.sin(3 * a + 0.6);
+            return [Math.sin(a) * rx * r, Math.cos(a) * rz * r];
+        };
+        if (s < 36) return at(s * 10, 7.4, 5.3, 0.06);
+        if (s >= 42) return at((s - 42) * 30, 3.5, 2.55, 0.05);
+        const [ax, az] = this.xz((s - 36) * 6), [bx, bz] = this.xz(42 + (s - 36) * 2);
+        const bend = s % 2 ? 0.25 : -0.25;
+        return [(ax + bx) / 2 + bend * (az - bz) * 0.4, (az + bz) / 2 - bend * (ax - bx) * 0.4];
+    },
+    links: (() => {
+        const l = [];
+        for (let i = 0; i < 36; i++) l.push([i, (i + 1) % 36]);
+        for (let k = 0; k < 6; k++) l.push([k * 6, 36 + k], [36 + k, 42 + 2 * k]);
+        for (let j = 0; j < 12; j++) l.push([42 + j, 42 + (j + 1) % 12]);
+        for (const j of [43, 47, 51]) l.push([j, 54]);
+        return l;
+    })(),
+    radius: s => ({ nest: 0.62, roost: 0.95 }[FEATHERS.kind(s)] ?? 0.42),
+    top: s => ({ nest: 0.2, roost: 0.3 }[FEATHERS.kind(s)] ?? 0.12),
+    /** The shortest way for an owl to fly between two spaces, as the spaces passed (null if more than 6). */
+    path(from, to) {
+        const seen = new Map([[from, null]]), queue = [from];
+        while (queue.length) {
+            const at = queue.shift();
+            if (at === to) break;
+            for (const [a, b] of this.links) {
+                const next = a === at ? b : b === at ? a : -1;
+                if (next >= 0 && !seen.has(next)) { seen.set(next, at); queue.push(next); }
+            }
+        }
+        const way = [];
+        for (let at = to; at !== null && at !== undefined; at = seen.get(at)) way.unshift(at);
+        return way.length <= 7 ? way : null;
+    },
+    /** Where owl p stands: on its space, moved aside when others share it. */
+    owlAt(state, p) {
+        const s = state.counts[FEATHERS.owls + p - 1] ?? 54, [x, z] = FEATHERS.xz(s);
+        const here = [];
+        for (let q = 1; q <= (state.players ?? 2); q++) if ((state.counts[FEATHERS.owls + q - 1] ?? 54) === s) here.push(q);
+        const y = FEATHERS.top(s);
+        if (here.length < 2) return [x, y, z];
+        const a = here.indexOf(p) / here.length * 2 * Math.PI + Math.PI / 2, r = s === 54 ? 0.62 : 0.3;
+        return [x + Math.cos(a) * r, y, z + Math.sin(a) * r];
+    },
+};
+
+function buildSixFeathers(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const W = 18.6, D = 13.8, res = 100;
+    const still = m => { m.isPickable = false; m.receiveShadows = true; m.parent = root; return m; };
+
+    const slab = still(B.MeshBuilder.CreateBox('wood-slab', { width: W + 0.5, height: 0.35, depth: D + 0.5 }, scene));
+    slab.position.y = -0.18;
+    slab.material = mats.wood('wood-rim', '#5a3a22', '#2a180c', 1979, 0.4);
+
+    const ground = still(B.MeshBuilder.CreateGround('wood-ground', { width: W, height: D }, scene));
+    ground.position.y = 0.002;
+    const px = ([x, z]) => [(x + W / 2) * res, (D / 2 - z) * res];
+    ground.material = mats.canvas('wood-ground', W * res, D * res, (ctx, w, h) => {
+        ctx.fillStyle = '#3f6b38'; ctx.fillRect(0, 0, w, h);
+        const glade = ctx.createRadialGradient(w / 2, h / 2, h * 0.1, w / 2, h / 2, w * 0.55);
+        glade.addColorStop(0, 'rgba(178, 200, 110, 0.75)'); glade.addColorStop(0.6, 'rgba(110, 150, 74, 0.45)'); glade.addColorStop(1, 'rgba(18, 44, 26, 0.6)');
+        ctx.fillStyle = glade; ctx.fillRect(0, 0, w, h);
+        for (let k = 0; k < 9000; k++) { // blades of grass and fallen leaves
+            const x = (k * 7919) % w, y = (k * 104729) % h;
+            ctx.fillStyle = k % 9 === 0 ? 'rgba(196, 140, 60, 0.35)' : k % 2 ? 'rgba(20, 50, 20, 0.18)' : 'rgba(220, 240, 160, 0.12)';
+            ctx.fillRect(x, y, 2 + k % 3, 5 + k % 5);
+        }
+        // Trodden paths between the stumps.
+        ctx.lineCap = 'round';
+        for (const [width, colour] of [[34, 'rgba(60, 44, 24, 0.45)'], [24, '#b99a68']]) {
+            ctx.lineWidth = width; ctx.strokeStyle = colour;
+            for (const [a, b] of FEATHERS.links) {
+                ctx.beginPath(); ctx.moveTo(...px(FEATHERS.xz(a))); ctx.lineTo(...px(FEATHERS.xz(b))); ctx.stroke();
+            }
+        }
+    }, { gloss: 0.04 });
+
+    const face = (key, colour, icon, big) => mats.canvas(`stump-${key}`, 256, 256, (ctx, w) => {
+        ctx.translate(0, w); ctx.scale(1, -1); // a disc laid flat shows its picture upside down
+        ctx.fillStyle = '#e9d3a4'; ctx.fillRect(0, 0, w, w);
+        ctx.strokeStyle = 'rgba(120, 84, 40, 0.5)'; ctx.lineWidth = 3;
+        for (let r = 122; r > 100; r -= 8) { ctx.beginPath(); ctx.arc(w / 2, w / 2, r, 0, 7); ctx.stroke(); } // the tree's rings
+        ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(w / 2, w / 2, 100, 0, 7); ctx.fill();
+        if (big) { ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(w / 2, w / 2, 92, 0, 7); ctx.stroke(); }
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+        ctx.font = `${big ? 108 : 122}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+        ctx.fillText(icon, w / 2, w / 2 + 8);
+    }, { gloss: 0.12 });
+    const bark = mats.wood('stump-bark', '#6b4a2c', '#33200f', 1980, 0.15);
+    const twig = mats.wood('nest-twig', '#8a6a3c', '#4a3418', 1981, 0.1);
+
+    for (let s = 0; s < FEATHERS.spaces; s++) {
+        const [x, z] = FEATHERS.xz(s), kind = FEATHERS.kind(s), r = FEATHERS.radius(s), top = FEATHERS.top(s);
+        const stump = still(B.MeshBuilder.CreateCylinder('stump', { diameterTop: r * 2, diameterBottom: r * 2.2, height: top, tessellation: 36 }, scene));
+        stump.position.set(x, top / 2, z);
+        stump.material = bark;
+        const disc = still(B.MeshBuilder.CreateDisc('stump-face', { radius: r * 0.98, tessellation: 40 }, scene));
+        disc.rotation.x = Math.PI / 2; disc.position.set(x, top + 0.004, z);
+        const k = FEATHERS.subject(s);
+        disc.material = kind === 'roost' ? face('roost', '#6b4a2c', '🌳', true) : kind === 'choice' ? face('choice', '#3d4654', '❔', false)
+            : kind === 'wind' ? face('wind', '#4f7f86', '🍃', false) : face(`${kind}-${k}`, FEATHERS.colours[k], FEATHERS.icons[k], kind === 'nest');
+        if (kind === 'nest') // woven twigs round the rim
+            for (const [d, y] of [[1.36, 0.02], [1.44, 0.08]]) {
+                const ring = still(B.MeshBuilder.CreateTorus('nest-ring', { diameter: d, thickness: 0.13, tessellation: 28 }, scene));
+                ring.position.set(x, top - 0.06 + y, z); ring.material = twig;
+            }
+        const pick = B.MeshBuilder.CreateCylinder(`tile-${s}`, { diameter: r * 2.25, height: top + 0.02, tessellation: 16 }, scene);
+        pick.position.set(x, top / 2, z);
+        pick.isVisible = false; pick.metadata = { cell: s }; pick.parent = root;
+        cells.set(s, { pos: new B.Vector3(x, top, z), pick });
+    }
+
+    // Trees round the edge, low enough not to hide the path behind them.
+    const leaf = ['#2f5d34', '#3d7040', '#557f3a', '#a8752c'].map(c => mats.plastic(c, { gloss: 0.1 }));
+    const free = (x, z) => Array.from({ length: FEATHERS.spaces }, (_, s) => FEATHERS.xz(s)).every(([a, b]) => Math.hypot(a - x, b - z) > 1.05);
+    for (let k = 0, n = 0; k < 400 && n < 34; k++) {
+        const x = (((k * 0.6180339) % 1) - 0.5) * (W - 1), z = (((k * 0.7548777) % 1) - 0.5) * (D - 1);
+        if (!free(x, z) || Math.hypot(x / 7.4, z / 5.3) < 0.62) continue;
+        n++;
+        const h = 0.55 + (k % 5) * 0.09;
+        const trunk = still(B.MeshBuilder.CreateCylinder('trunk', { diameter: 0.13, height: 0.3, tessellation: 8 }, scene));
+        trunk.position.set(x, 0.15, z); trunk.material = bark;
+        const crown = still(k % 3 ? B.MeshBuilder.CreateSphere('crown', { diameter: 0.62, segments: 10 }, scene)
+            : B.MeshBuilder.CreateCylinder('crown', { diameterTop: 0, diameterBottom: 0.62, height: h + 0.2, tessellation: 12 }, scene));
+        crown.position.set(x, 0.25 + h / 2, z); crown.material = leaf[k % 4];
+    }
+
+    const spot = (cell, x, y, z) => cells.set(cell, { pos: new B.Vector3(x, y, z), pick: null, free: true });
+    for (let p = 1; p <= (state.players ?? 2); p++) spot(FEATHERS.owls + p - 1, ...FEATHERS.owlAt(state, p));
+    spot(FEATHERS.die, 1.75, 0.02, -1.15);
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.62 }, markerLift: 0.03 };
 }
 
 // ── Timberstack: a tower of wooden blocks on a pub table ─────────────

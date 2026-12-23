@@ -270,7 +270,7 @@ public sealed partial class HomeViewModel : IDisposable
             }
             else if (Mode == GameMode.PvC && IsAiTurn && (Tutorial is null || Tutorial.IsFreePlay) && Puzzle is not { Status: not PuzzleStatus.Playing }) // lessons drive the opponent until free play
             {
-                _cvcScheduler.Schedule(400, TriggerAiMoveWithIndicatorAsync);
+                _cvcScheduler.Schedule(ComputerPause(400), TriggerAiMoveWithIndicatorAsync);
             }
             else if (IsWatchingTv && _engine.MoveHistory.Count >= TvMoveCap)
             {
@@ -283,7 +283,7 @@ public sealed partial class HomeViewModel : IDisposable
                     _cameraOverlay.SetCueMessage($"{GetPlayerLabel(lastPlayer)} is setting up a fork", NotifyStateChanged);
                 else
                     _cameraOverlay.ClearCueMessage(); // a note about the last move, not one from moves ago
-                _cvcScheduler.Schedule(_cvcMoveDelay, TriggerAiMoveWithIndicatorAsync);
+                _cvcScheduler.Schedule(ComputerPause(_cvcMoveDelay), TriggerAiMoveWithIndicatorAsync);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

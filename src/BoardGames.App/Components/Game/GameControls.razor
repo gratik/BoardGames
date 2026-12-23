@@ -2,7 +2,7 @@
 <div class="controls">
     <div class="controls-main">
         <div class="controls-actions">
-            @if (Mode == GameMode.PvC)
+            @if (Mode == GameMode.PvC && HintsOffered)
             {
                 <button class="btn btn-outline" @onclick="() => OnHintRequested.InvokeAsync()" aria-label="Show AI hint">Hint</button>
             }
@@ -139,6 +139,8 @@
     [Parameter] public int PerspectiveSpacing { get; set; } = -140;
 
     /// <summary>Raised when the user requests a hint (PvC only).</summary>
+    /// <summary>False in games where a hint would give an answer away.</summary>
+    [Parameter] public bool HintsOffered { get; set; } = true;
     [Parameter] public EventCallback OnHintRequested { get; set; }
 
     [Parameter] public string PlayerXName { get; set; } = "Player X";

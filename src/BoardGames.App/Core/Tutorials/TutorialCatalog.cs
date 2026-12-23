@@ -437,6 +437,15 @@ public static class TutorialCatalog
             Play("Bid for the next prize."),
             Say("A tie throws the prize away. After thirteen prizes the higher total wins. " + Finish),
         ]),
+        new(GameType.SixFeathers,
+        [
+            Say("You are an owl in a wood. Win three feathers by answering questions on the big nests, then fly home to the roost in the middle for one last question."),
+            Play("Roll the die."),
+            Play("Fly to a ringed space. Each colour and symbol is a subject. Head for a nest."),
+            Say("Next comes a question on that subject, with four choices. Get it right and you roll again, up to three questions a turn. On a nest you win its feather too."),
+            Play("Read the question, or roll again if you landed on a Second wind."),
+            Say("A wrong answer passes the turn. With three feathers, go home: your rival picks the subject of the last question. " + Finish),
+        ]),
         new(GameType.LiarsDice,
         [
             Say("You and the computer each hide five dice under a cup. You see only yours. 1s are wild: they count as every face."),

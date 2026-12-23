@@ -17,6 +17,7 @@ public enum GameCategory
     Deduction,
     Skill,
     Puzzles,
+    Quiz,
 }
 
 /// <summary>Which kind each game is, and what each kind is called.</summary>
@@ -129,6 +130,8 @@ public static class GameCategories
         [GameType.Minesweeper] = GameCategory.Puzzles,
         [GameType.Nonogram] = GameCategory.Puzzles,
         [GameType.LetterMaze] = GameCategory.Puzzles,
+
+        [GameType.SixFeathers] = GameCategory.Quiz,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>
@@ -153,6 +156,7 @@ public static class GameCategories
         GameCategory.Deduction => "Bluff & deduce",
         GameCategory.Skill => "Aim & skill",
         GameCategory.Puzzles => "Puzzles & words",
+        GameCategory.Quiz => "Quiz",
         _ => category.ToString(),
     };
 

@@ -100,6 +100,10 @@
             var (text, goofClass) = GoofspielFace;
             <span class="yacht-cell @goofClass">@text</span>
         }
+        else if (CurrentGame == GameType.SixFeathers && BoardSize == SixFeathersRules.Size)
+        {
+            <span class="yacht-cell yacht-label">@SixFeathersFace</span>
+        }
         else if (CurrentGame == GameType.LiarsDice && BoardSize == LiarsDiceRules.Size)
         {
             var (text, liarClass) = LiarsDiceFace;
@@ -365,6 +369,25 @@
     }
 
     /// <summary>Liar's Dice: a die (hidden ones as a ?), a cup with the dice left, a bid, or a pad quantity.</summary>
+    /// <summary>Six Feathers: the space's subject or use, and the number of each owl on it.</summary>
+    private string SixFeathersFace
+    {
+        get
+        {
+            if (Index >= SixFeathersRules.Spaces) return "";
+            string space = SixFeathersRules.KindOf(Index) switch
+            {
+                SixFeathersRules.SpaceKind.Roost => "🌳",
+                SixFeathersRules.SpaceKind.SecondWind => "🍃",
+                SixFeathersRules.SpaceKind.YourChoice => "❔",
+                SixFeathersRules.SpaceKind.Nest => "🪶" + BoardGames.App.Core.Quiz.Subjects.Icon(SixFeathersRules.SubjectOf(Index)!.Value),
+                _ => BoardGames.App.Core.Quiz.Subjects.Icon(SixFeathersRules.SubjectOf(Index)!.Value),
+            };
+            string owls = string.Concat(Enumerable.Range(0, 6).Where(k => (Count >> k & 1) == 1).Select(k => k + 1));
+            return owls.Length == 0 ? space : $"{space}🦉{owls}";
+        }
+    }
+
     private (string Text, string Class) LiarsDiceFace
     {
         get

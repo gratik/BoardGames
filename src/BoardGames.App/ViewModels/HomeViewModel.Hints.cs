@@ -22,9 +22,11 @@ public sealed partial class HomeViewModel
     public IReadOnlyList<int>? BlockCells { get; private set; }
     public IReadOnlyList<int>? DrawCells { get; private set; }
 
+    public bool HintsOffered => _engine.Rules is not BoardGames.App.Core.Interfaces.INoTakeBacks;
+
     public void HandleHintRequested()
     {
-        if (Mode != GameMode.PvC || _engine.Result != GameResult.InProgress)
+        if (Mode != GameMode.PvC || _engine.Result != GameResult.InProgress || !HintsOffered)
             return;
 
         var move = _aiPlayer.ChooseMove(_engine.Board.Clone(), _engine.CurrentPlayer, Difficulty, _engine.Rules);

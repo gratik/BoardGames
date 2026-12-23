@@ -315,6 +315,18 @@ else
                        ReplayMoveCount="ViewModel.ReplayIndex"
                        PlayerSide="ViewModel.ViewerSide"
                        InputLocked="ViewModel.InputLocked" />
+            @if (ViewModel.SelectedGame == GameType.SixFeathers && ViewModel.Engine.GameType == GameType.SixFeathers)
+            {
+                <QuizPanel Board="ViewModel.ReplayBoard ?? ViewModel.Engine.Board"
+                           CanAnswer="ViewModel.CanAnswerQuiz"
+                           Turn="ViewModel.Engine.MoveHistory.Count"
+                           Seats="ViewModel.PlayersInPlay.Select(p => p.Colour).ToList()"
+                           NameOf="ViewModel.NameOf"
+                           OnAnswer="ViewModel.AnswerQuizAsync"
+                           Prompt="@ViewModel.PhaseHint"
+                           Actions="ViewModel.Actions"
+                           OnAction="ViewModel.PerformActionAsync" />
+            }
             <SoundControls Muted="ViewModel.Muted" />
             @if (ViewModel.PendingPromotion is not null)
             {
@@ -327,7 +339,7 @@ else
                     <button class="btn btn-sm btn-ghost" @onclick="ViewModel.CancelPromotion">Cancel</button>
                 </div>
             }
-            else if (ViewModel.Actions is var actions && (ViewModel.PhaseHint is not null || actions.Count > 0 || ViewModel.CanAutoFinish || ViewModel.CanChooseDeal))
+            else if (ViewModel.SelectedGame != GameType.SixFeathers && ViewModel.Actions is var actions && (ViewModel.PhaseHint is not null || actions.Count > 0 || ViewModel.CanAutoFinish || ViewModel.CanChooseDeal))
             {
                 <div class="phase-hint" role="status" aria-live="polite">
                     <span>@ViewModel.PhaseHint</span>
@@ -379,6 +391,7 @@ else
                           OnPerspectiveRotationZChanged="ViewModel.HandlePerspectiveRotationZChanged"
                           OnPerspectiveSpacingChanged="ViewModel.HandlePerspectiveSpacingChanged"
                           OnPerspectiveReset="ViewModel.HandlePerspectiveReset"
+                          HintsOffered="ViewModel.HintsOffered"
                           OnHintRequested="ViewModel.HandleHintRequested"
                           PlayerXName="@ViewModel.PlayerXName"
                           PlayerOName="@ViewModel.PlayerOName"

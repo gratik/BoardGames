@@ -1,0 +1,161 @@
+@* The question, its four choices and the time left, over the board while a question is open or has just been
+   answered; and under the board, every owl's feathers. Plain HTML, so it works at any text size and with a
+   screen reader. The right answer is only marked once an answer is in. *@
+@using BoardGames.App.Core.Quiz
+@using BoardGames.App.Core.Services
+@implements IDisposable
+
+<div class="quiz-dock">
+<div class="quiz-dock-in">
+@if (_open || _answered)
+{
+    var subject = SixFeathersRules.SubjectNow(Board)!.Value;
+    <section class="quiz-question" aria-label="Question" style="--subject:@Colour(subject)" @ref="_panel" tabindex="-1" @onkeydown="OnKey">
+        <header class="quiz-head">
+            <span class="quiz-subject"><span aria-hidden="true">@Subjects.Icon(subject)</span> @Subjects.Name(subject)</span>
+            @if (_open && SixFeathersRules.IsFinal(Board)) { <span class="quiz-final">Last question, for the game</span> }
+            <span class="quiz-who">@(_open ? NameOf(SixFeathersRules.ToAct(Board)) : NameOf(_last.By))</span>
+        </header>
+        <p class="quiz-text">@(_question?.Text ?? "This question has since been taken out of the game.")</p>
+        <div class="quiz-choices">
+            @for (int k = 0; k < 4; k++)
+            {
+                int choice = k;
+                bool right = _answered && Question.RightAt(SixFeathersRules.OrderNow(Board)) == k;
+                bool wrong = _answered && !right && _last.Choice == k;
+                <button type="button" class="quiz-choice @(right ? "quiz-right" : wrong ? "quiz-wrong" : null)" disabled="@(!CanAnswer || _answered)"
+                        @onclick="() => OnAnswer.InvokeAsync(choice)">
+                    <kbd aria-hidden="true">@(k + 1)</kbd>
+                    <span>@(_choices?[k] ?? "?")</span>
+                    @if (right) { <span class="quiz-mark">✓<span class="sr-only"> right answer</span></span> }
+                    @if (wrong) { <span class="quiz-mark">✗<span class="sr-only"> wrong</span></span> }
+                </button>
+            }
+        </div>
+        @if (_open && _secondsLeft is { } left)
+        {
+            <div class="quiz-timer @(left <= 10 ? "quiz-hurry" : null)">
+                <div class="quiz-timer-bar" style="width:@(100.0 * left / SixFeathersRules.SecondsToAnswer)%"></div>
+            </div>
+            <p class="quiz-seconds" aria-hidden="true">@left s</p>
+            <p class="sr-only" role="status">@(left is 10 or 5 ? $"{left} seconds left" : "")</p>
+        }
+        <p class="quiz-result" role="status">@Verdict</p>
+    </section>
+}
+@if (!_open && (Prompt is not null || Actions.Count > 0))
+{
+    <div class="quiz-bar" role="status">
+        <span>@Prompt</span>
+        @foreach (var action in Actions)
+        {
+            <button type="button" class="btn btn-sm @(action.Primary ? "btn-primary" : "btn-outline")" @onclick="() => OnAction.InvokeAsync(action)">@action.Label</button>
+        }
+    </div>
+}
+</div>
+</div>
+<ul class="quiz-scores" aria-label="Feathers">
+    @for (int i = 0; i < Seats.Count; i++)
+    {
+        var p = (Player)(i + 1);
+        <li class="@(SixFeathersRules.ToAct(Board) == p ? "quiz-turn" : null)">
+            <span class="quiz-dot" style="background:@Seats[i]" aria-hidden="true"></span>
+            <span class="quiz-name">@NameOf(p)</span>
+            @foreach (var s in Subjects.All)
+            {
+                bool won = SixFeathersRules.HasFeather(Board, p, s);
+                <span class="quiz-feather @(won ? "quiz-won" : null)" style="--subject:@Colour(s)" role="img"
+                      title="@($"{Subjects.Name(s)}: {(won ? "won" : "not yet")}")" aria-label="@($"{Subjects.Name(s)}: {(won ? "won" : "not yet")}")">@Subjects.Icon(s)</span>
+            }
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public Board Board { get; set; } = default!;
+    /// <summary>Whether the open question is this page's player's to answer.</summary>
+    [Parameter] public bool CanAnswer { get; set; }
+    /// <summary>How many moves have been played: a new question is a new turn, and gets a new timer.</summary>
+    [Parameter] public int Turn { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<string> Seats { get; set; } = [];
+    [Parameter, EditorRequired] public Func<Player, string> NameOf { get; set; } = default!;
+    /// <summary>The choice (0–3), or null when the time has run out.</summary>
+    [Parameter] public EventCallback<int?> OnAnswer { get; set; }
+
+    /// <summary>What to do next, and the buttons for it: they stand by the board, where the next click is.</summary>
+    [Parameter] public string? Prompt { get; set; }
+    [Parameter] public IReadOnlyList<GameAction> Actions { get; set; } = [];
+    [Parameter] public EventCallback<GameAction> OnAction { get; set; }
+
+    private ElementReference _panel;
+    private bool _open, _answered, _focusSoon;
+    private Question? _question;
+    private IReadOnlyList<string>? _choices;
+    private (Player By, int? Choice, bool Right) _last;
+    private int _timedTurn = -1;
+    private int? _secondsLeft;
+    private CancellationTokenSource? _timer;
+
+    private static string Colour(Subject s) => Subjects.Colour(s);
+
+    private string Verdict => !_answered ? ""
+        : _last.Right ? "Right!"
+        : $"{(_last.Choice is null ? "Out of time." : "Wrong.")} The answer is {_question?.Right ?? "shown above"}.";
+
+    protected override void OnParametersSet()
+    {
+        _open = SixFeathersRules.PhaseOf(Board) == SixFeathersRules.Phase.Answer;
+        _answered = !_open && SixFeathersRules.JustAnswered(Board);
+        _last = SixFeathersRules.LastAnswer(Board);
+        _question = _open || _answered ? SixFeathersRules.QuestionNow(Board) : null;
+        _choices = _question?.Choices(SixFeathersRules.OrderNow(Board));
+
+        if (CanAnswer && _timedTurn != Turn)
+        {
+            _timedTurn = Turn;
+            _focusSoon = true;
+            StopTimer();
+            if (SixFeathersRules.IsTimed(Board)) _ = RunTimerAsync((_timer = new CancellationTokenSource()).Token);
+        }
+        else if (!_open || _timedTurn != Turn) StopTimer();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusSoon || !_open) return;
+        _focusSoon = false;
+        try { await _panel.FocusAsync(); } // so 1–4 answer it, and a screen reader starts reading here
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException) { }
+    }
+
+    private Task OnKey(KeyboardEventArgs e) =>
+        CanAnswer && !e.Repeat && e.Key is ("1" or "2" or "3" or "4") ? OnAnswer.InvokeAsync(e.Key[0] - '1') : Task.CompletedTask;
+
+    // The clock runs here, on the page of the player answering; when it reaches zero, time's up is played as a move.
+    private async Task RunTimerAsync(CancellationToken stop)
+    {
+        try
+        {
+            using var tick = new PeriodicTimer(TimeSpan.FromSeconds(1));
+            for (_secondsLeft = SixFeathersRules.SecondsToAnswer; _secondsLeft > 0; _secondsLeft--)
+            {
+                await InvokeAsync(StateHasChanged);
+                await tick.WaitForNextTickAsync(stop);
+            }
+            if (!stop.IsCancellationRequested) await InvokeAsync(() => OnAnswer.InvokeAsync(null));
+        }
+        catch (OperationCanceledException) { }
+        catch (ObjectDisposedException) { }
+    }
+
+    private void StopTimer()
+    {
+        _timer?.Cancel();
+        _timer?.Dispose();
+        _timer = null;
+        _secondsLeft = null;
+    }
+
+    public void Dispose() => StopTimer();
+}

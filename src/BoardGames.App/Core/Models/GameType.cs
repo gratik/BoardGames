@@ -97,5 +97,6 @@ public enum GameType
     Baloot,
     Omweso,
     Belot,
-    Timberstack
+    Timberstack,
+    SixFeathers
 }

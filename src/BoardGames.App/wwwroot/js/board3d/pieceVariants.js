@@ -1,4 +1,4 @@
-import { backgammonCell, mancalaLayout, DOMINOES, LANDLORD, CRAZY, GIN, CRIB, HEARTS, WHIST, MAHJONG } from './boards.js';
+import { backgammonCell, mancalaLayout, DOMINOES, LANDLORD, CRAZY, GIN, CRIB, HEARTS, WHIST, MAHJONG, FEATHERS } from './boards.js';
 
 /** Per-cell shape variant a piece needs beyond its type (ship hull ends, seed counts, line direction). */
 export function variantFor(state, i, piece) {
@@ -62,6 +62,14 @@ export function variantFor(state, i, piece) {
         case 'ShutTheBox': {
             const n = state.counts[i] ?? 0;
             return i < state.size - 1 ? `${i + 1}|${n}` : i === state.size + 2 ? `${n}` : `${n}`; // a tile and its state, a die, the turn, or a score
+        }
+        case 'SixFeathers': {
+            if (i === FEATHERS.die) return `${state.counts[i] ?? 0}`;
+            const p = i - FEATHERS.owls;
+            if (p < 0 || p >= 6) return '';
+            // The feathers won, as a bitmask, and the space the owl is on.
+            const won = [0, 1, 2, 3, 4, 5].reduce((m, k) => m | (state.pieces[FEATHERS.won + p * 16 + k] === 'King' ? 1 << k : 0), 0);
+            return `${won}|${state.counts[i] ?? FEATHERS.roost}`;
         }
         case 'Timberstack': {
             // Along x or z | how the picked block feels (1 loose … 4 wedged, else 0) | a shade from its id | picked.

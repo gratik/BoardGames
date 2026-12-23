@@ -23,7 +23,7 @@ A woodland seen from above. It is deliberately not a spoked wheel with wedges, w
 - **Outer ring, 36 spaces**: 6 nests (one per subject, every sixth space), 24 subject spaces (4 per subject) and 6 *Second wind* spaces (roll again, no question).
 - **Six branches, 1 space each**, from each nest to the inner ring: *Your choice*, where you pick the subject.
 - **Inner ring, 12 subject spaces** (2 per subject), joined to **the roost** in the middle at three places.
-- That is 55 spaces. A 10×10 `Board` leaves 45 cells for the turn, the die, the question and each player's feathers.
+- That is 55 spaces. A 16×16 `Board` holds them, with the turn, the die, each player's feathers and the secret question in the cells left over.
 
 ### Subjects
 
@@ -130,8 +130,8 @@ All written for the app, each fact with a source link stored beside it. Launch s
 ### Both
 
 - Each question has a permanent number that is never reused, so saved games and replays keep working as banks grow.
-- Questions already seen are remembered in the browser and come back only when the unseen ones run out.
-- A **"Report this question"** button copies its number and text for Barry. Nothing is sent anywhere.
+- Questions already seen are to be remembered in the browser and come back only when the unseen ones run out (*not built yet: see the backlog*).
+- A **"Report this question"** button copies its number and text for Barry. Nothing is sent anywhere (*not built yet: see the backlog*).
 
 ## How it fits the engine
 
@@ -151,8 +151,8 @@ Each also needs the usual pieces in [Adding a game](adding-a-game.md): catalogue
 Six Feathers goes first: it takes turns, so it fits the engine as it stands, and it builds the question bank and panel that the second game needs. Each step is its own commit, with the game kept off the start screen until it is playable.
 
 1. Question bank and the first 1,195 questions. *Done 2026-12-23.*
-2. Six Feathers rules, computer players and tests; measure lengths and levels.
-3. Six Feathers question panel, 3D board, help and the rest; then live.
+2. Six Feathers rules, computer players and tests; measure lengths and levels. *Done 2026-12-23.*
+3. Six Feathers question panel, 3D board, help and the rest; then live. *Done 2026-12-23.*
 4. A sample of 10 Know Your Onions questions for Barry to judge the humour, before the rest are written.
 5. Acting out of turn, in the engine and online.
 6. Know Your Onions rules, rounds, computer players and tests.

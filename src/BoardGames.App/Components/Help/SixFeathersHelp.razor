@@ -1,0 +1,54 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+@using BoardGames.App.Core.Quiz
+<section>
+    <h4>Six Feathers</h4>
+    <p>A trivia game for 2 to 6. You are a young owl flying round a wood. Win feathers by answering questions on the six big nests, then fly home to the roost in the middle and answer one last question.</p>
+
+    <h5>The subjects</h5>
+    <ul>
+        @foreach (var s in Subjects.All)
+        {
+            <li><span aria-hidden="true">@Subjects.Icon(s)</span> @Subjects.Name(s)</li>
+        }
+    </ul>
+
+    <h5>A turn</h5>
+    <ul>
+        <li><strong>Roll</strong> the die, then click a ringed space to fly there. Every ringed space is exactly that many steps away. You can set off in any direction, but not turn straight back.</li>
+        <li><strong>Read the question</strong> on that space's subject and pick one of four answers, by clicking or with keys 1 to 4. You have 30 seconds from when you open it, unless you chose a game with no timer.</li>
+        <li><strong>Right</strong>: roll again, up to three questions a turn. On a nest you also win that subject's feather.</li>
+        <li><strong>Wrong, or out of time</strong>: the right answer is shown and the turn passes.</li>
+    </ul>
+
+    <h5>Special spaces</h5>
+    <ul>
+        <li><span aria-hidden="true">🍃</span> <strong>Second wind</strong>: roll again, with no question.</li>
+        <li><span aria-hidden="true">❔</span> <strong>Your choice</strong>: pick the subject of your question.</li>
+    </ul>
+
+    <h5>Going home</h5>
+    <ul>
+        <li>The Short game needs any three feathers, the Full game all six. The roost is closed until you have them.</li>
+        <li>You needn't reach the roost exactly: fly in on any roll that is big enough.</li>
+        <li>The next player picks the subject of your last question. A computer picks the one you have done worst in.</li>
+        <li>Get it right and you win. Get it wrong and you try another next turn, from the roost.</li>
+    </ul>
+
+    <h5>The computer players</h5>
+    <ul>
+        <li>A computer knows some questions and guesses the rest. Harder levels know more, and every level knows more of the easy ones. It never looks up the answer.</li>
+        <li>Each has one strong and one weak subject, different every game.</li>
+        <li>Easy often wanders. Medium heads for the nearest nest it needs. Hard looks ahead and prefers its strong subjects.</li>
+    </ul>
+
+    <h5>Good to know</h5>
+    <ul>
+        <li>Moves can't be taken back and there are no hints, because either would give answers away.</li>
+        <li>A question doesn't come up twice in a game, but it may in a later one: the game doesn't yet remember which you have seen.</li>
+        <li>Left out for now: typing your answer, teams, and choosing which question packs to use.</li>
+        <li>The timer starts again if you reload the page in the middle of a question.</li>
+    </ul>
+
+    <h5>Where the questions come from</h5>
+    <p>There are @QuestionBank.All.Count.ToString("N0") questions. Most are from the <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia Database</a>, written by its users and shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. We picked, checked and in places reworded them, and added some of our own. Our edited set is <a href="https://github.com/gratik/BoardGames/blob/main/src/BoardGames.App/Core/Quiz/questions.tsv" target="_blank" rel="noopener">shared under the same licence</a>.</p>
+</section>

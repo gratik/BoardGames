@@ -568,6 +568,8 @@ public static class CellDescription
                 var where = $"{UltimateTicTacToeRules.NameOfSquare(b)} board, {UltimateTicTacToeRules.NameOfSquare(s)} square";
                 return owner == Player.None ? $"Empty, {where}" : $"{(owner == Player.X ? "X" : "O")}, {where}";
             }
+            case GameType.SixFeathers when size == SixFeathersRules.Size:
+                return SixFeathersCell(index, count);
             case GameType.Timberstack when size == TimberstackRules.Size:
                 if (TimberstackRules.IsTower(index))
                     return $"Level {TimberstackRules.LevelOf(index) + 1}, {TimberstackRules.PlaceName(index)} {(piece == PieceType.None ? "place, empty" : "block")}";
@@ -870,6 +872,16 @@ public static class CellDescription
         if (index == GoofspielRules.PotCell && count > 0) return $"Carried over: {count}";
         if (index == GoofspielRules.RoundCell && count > 0) return $"Round {count} of 13";
         return "Empty space";
+    }
+
+    /// <summary>"The nest of Places, space 1, with the owl of player 2".</summary>
+    private static string SixFeathersCell(int index, int owls)
+    {
+        if (index >= SixFeathersRules.Spaces) return "";
+        var space = SixFeathersRules.SpaceName(index);
+        space = char.ToUpperInvariant(space[0]) + space[1..];
+        var here = Enumerable.Range(0, 6).Where(k => (owls >> k & 1) == 1).Select(k => $"player {k + 1}").ToList();
+        return here.Count == 0 ? $"{space}, space {index + 1}" : $"{space}, space {index + 1}, with the owl of {string.Join(" and ", here)}";
     }
 
     private static string LiarsDiceCell(int index, Player owner, PieceType piece, int count)

@@ -32,6 +32,17 @@ public static class Subjects
         Subject.Screen => "🎬",
         _ => "🎲",
     };
+
+    /// <summary>Dark enough for white text on it (the board's spaces use the same colours: FEATHERS in boards.js).</summary>
+    public static string Colour(Subject s) => s switch
+    {
+        Subject.Places => "#1f6fae",
+        Subject.Past => "#8a5a1c",
+        Subject.Nature => "#2f7a3a",
+        Subject.Books => "#7a45a8",
+        Subject.Screen => "#b83268",
+        _ => "#b84a14",
+    };
 }
 
 /// <summary>A question with one right answer and three wrong ones.</summary>

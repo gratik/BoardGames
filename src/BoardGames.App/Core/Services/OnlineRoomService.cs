@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services.Interfaces;
 
@@ -659,7 +660,10 @@ public sealed class OnlineRoom : IDisposable
         {
             while (ComputerToMove())
             {
-                await Task.Delay(ComputerDelay);
+                var pause = ComputerDelay;
+                if (pause > TimeSpan.Zero && Engine.Rules is IPacedPlay paced)
+                    pause = TimeSpan.FromMilliseconds(Math.Max(pause.TotalMilliseconds, paced.PauseBeforeComputer(Engine.Board)));
+                await Task.Delay(pause);
                 await _lock.WaitAsync();
                 try
                 {

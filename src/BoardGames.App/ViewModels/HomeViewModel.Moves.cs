@@ -278,6 +278,16 @@ public sealed partial class HomeViewModel
             ? provider.GetActions(_engine.Board, _engine.CurrentPlayer)
             : [];
 
+    /// <summary>Whether the quiz question on show is this page's to answer.</summary>
+    public bool CanAnswerQuiz =>
+        Mode != GameMode.CvC && !IsAiTurn && !InputLocked && _engine.Result == GameResult.InProgress
+        && _engine.Rules is SixFeathersRules && SixFeathersRules.PhaseOf(_engine.Board) == SixFeathersRules.Phase.Answer;
+
+    /// <summary>Answers the question on show with a choice (0–3), or null when the time has run out.</summary>
+    public Task AnswerQuizAsync(int? choice) => !CanAnswerQuiz ? Task.CompletedTask : PerformActionAsync(choice is { } k
+        ? new GameAction("Answer", -1, SixFeathersRules.FirstChoiceCell + k)
+        : new GameAction("Time's up", SixFeathersRules.TimeUpFrom, SixFeathersRules.TurnCell));
+
     /// <summary>Plays an action's move, if it is still legal (the button may be from an older render).</summary>
     public async Task PerformActionAsync(GameAction action)
     {
