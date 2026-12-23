@@ -1,0 +1,14 @@
+.maze-round { width: 100%; max-width: 46rem; margin: 0.75rem auto 0; box-sizing: border-box; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.maze-timer { display: flex; align-items: center; gap: 0.75rem; }
+.maze-time { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.maze-bar { flex: 1; height: 8px; border-radius: 4px; background: var(--surface-alt); overflow: hidden; }
+.maze-bar > div { height: 100%; background: var(--accent); transition: width 1s linear; }
+.maze-hurry .maze-bar > div { background: #d13b3b; }
+.maze-words { display: flex; flex-wrap: wrap; gap: 0.25rem 0.7rem; margin: 0.5rem 0 0; }
+.maze-words s { color: var(--text-secondary); }
+.maze-words small { color: var(--text-secondary); }
+.maze-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+.maze-lists h4 { margin: 0; font-size: 1rem; }
+@media (prefers-reduced-motion: reduce) { .maze-bar > div { transition: none; } }
+.maze-do { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0.5rem 0 0; }
+.maze-do > span { margin-right: auto; }

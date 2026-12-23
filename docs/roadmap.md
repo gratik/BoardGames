@@ -32,7 +32,6 @@ Both games are built. How they were planned is in [Quiz games: the plan](quiz-ga
 - [ ] **The Landlord's Game**: the patent's opening draw of lot tickets; jumping between railroads on a double; sharing a lot's rent when two players stand on it; loans between players.
 - [ ] **Six Feathers**: typing the answer instead of choosing it; teams; choosing question packs; rolling on for as long as you answer right (ours stops at three questions); reaching the roost by exact roll.
 - [ ] **Know Your Onions**: typing the answer to a Mangled title instead of choosing it; everyone answering privately at once online; more than four players; recorded voices (ours uses the browser's); keeping the timer running over a page reload (it starts again).
-- [ ] **Letter Maze**: the classic timed round, where everyone writes words at the same time against a sand timer (a solo timed mode would cover it). Today it is turn-based, claiming one word a turn.
 - [ ] **Omweso**: the opening where each player arranges their 32 seeds as they like (today everyone starts with 4 in each outer pit); the special wins (emitwe-ebiri, akakyala, akawumbi); sowing on clockwise after a clockwise capture (today it goes on counter-clockwise).
 - [ ] **Igisoro**: choosing not to take a capture ("ndahise"), and the defender's "retreat" ("ndakubye") of front-row seeds; other starting layouts (seeds in the front row).
 - [ ] **Tchouba**: the capturing player choosing the two extra pits (today the two fullest are taken); longer boards (up to 40 pits a row), and the 4×4 Shimunana.

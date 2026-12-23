@@ -17,6 +17,14 @@ namespace BoardGames.App.Core.Services;
 ///
 /// Two grids (the variant): 4 × 4, words of 3 letters or more; 5 × 5, words of 4 letters or more.
 ///
+/// Variants 2 and 3 are the classic round on the same two grids: everyone has three minutes with the same
+/// letters and writes down as many words as they can; then the lists are compared, and a word two players
+/// found scores for neither. On one screen the players take their three minutes one after another, each
+/// with the others' lists (and, before they start, the letters) hidden, which comes to the same thing. The dice then belong to the
+/// player whose round it is, face down (<see cref="PieceType.King"/>) until it starts; the time running out is a move
+/// (<see cref="StopFrom"/>), as is a computer's whole list (<see cref="ListFrom"/> + 1,000 × level + a seed).
+/// The words are kept in <see cref="WordSlots"/>, each count being (place in the list + 1) × 16 + who found it, a bit a player.
+///
 /// The board is 16 × 16. The dice fill the top-left (count = letter 1–26, Q being "Qu"). A die in the word
 /// being traced is a <see cref="PieceType.Hit"/> with count = letter + 100 × its place in the word.
 /// Row 6 keeps the turn (<see cref="TurnCell"/>: owner = to act, count = 1 once shaken), the passes in a
@@ -26,16 +34,18 @@ namespace BoardGames.App.Core.Services;
 /// turns taken. Rows 10–15 list the words played (count = place in <see cref="WordList"/> + 1).
 /// The shake is <c>from = <see cref="DealFrom"/> + a seed</c>.
 /// </summary>
-public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions
+public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions, ITimedRounds
 {
     public GameType Type => GameType.LetterMaze;
 
     public const int Size = 16, StateRow = 6, WordRow = 7, PointsRow = 8, TurnsRow = 9, PlayedRow = 10;
     public const int TurnCell = StateRow * Size, DealCell = TurnCell + 1, PassesCell = TurnCell + 2, LastCell = TurnCell + 3;
     public const int DealFrom = 100_000, Seeds = 100_000, PlayFrom = 90_000, PassFrom = 90_001, ClearFrom = 90_002;
+    public const int StartFrom = 90_003, StopFrom = 90_004, ListFrom = 60_000, ListSeeds = 1_000, RoundSeconds = 180;
     public const int TurnsEach = 10, QuLetter = 17;
     public static readonly int[] PlayerCounts = [2, 3, 4];
-    public static readonly IReadOnlyList<string> Variants = ["4 × 4, words of 3 letters or more", "5 × 5, words of 4 letters or more"];
+    public static readonly IReadOnlyList<string> Variants = ["4 × 4, words of 3 letters or more", "5 × 5, words of 4 letters or more",
+        "Three-minute round, 4 × 4", "Three-minute round, 5 × 5"];
 
     private readonly Random _random;
 
@@ -44,8 +54,9 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     private static bool IsValidBoard(Board board) => board.Size == Size && board.Depth == 1;
     private static int PlayersIn(Board board) => Math.Clamp(board.Players, 2, 4);
-    public static int Side(int variant) => variant == 1 ? 5 : 4;
-    public static int MinLetters(int variant) => variant == 1 ? 4 : 3;
+    public static int Side(int variant) => variant % 2 == 1 ? 5 : 4;
+    public static int MinLetters(int variant) => variant % 2 == 1 ? 4 : 3;
+    public static bool IsTimed(Board board) => board.Variant >= 2;
 
     // ── Cells ───────────────────────────────────────────────────────
 
@@ -57,6 +68,7 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     }
 
     public static bool IsGrid(int cell, int variant) => cell >= 0 && cell / Size < Side(variant) && cell % Size < Side(variant);
+    public static bool IsDieCell(int cell) => cell < 5 * Size && cell % Size < 5;
     public static int PointsCell(Player p) => PointsRow * Size + (int)p - 1;
     public static int TurnsCell(Player p) => TurnsRow * Size + (int)p - 1;
 
@@ -81,14 +93,90 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     public static string WordOf(Board board, IEnumerable<int> path) => string.Concat(path.Select(c => Lower(LetterAt(board, c))));
     public static string Traced(Board board) => WordOf(board, Path(board));
 
+    // ── The timed round ─────────────────────────────────────────────
+
+    /// <summary>Where the timed round's words are kept: out of sight, 108 of them.</summary>
+    private static readonly int[] WordSlots = [.. Enumerable.Range(TurnsRow * Size + 4, 12), .. Enumerable.Range(PlayedRow * Size, (Size - PlayedRow) * Size)];
+
+    /// <summary>Whether the player to act is in the middle of their three minutes.</summary>
+    public static bool RoundRunning(Board board) => IsTimed(board) && Dealt(board) && ToAct(board) != Player.None && board.GetPiece(0) != PieceType.King;
+
+    /// <summary>Every word written down in a timed round, and who found it.</summary>
+    public static IEnumerable<(string Word, IReadOnlyList<Player> By)> Lists(Board board) =>
+        WordSlots.Select(board.GetCount).Where(n => n > 0)
+            .Select(n => (WordList.Words[n / 16 - 1], (IReadOnlyList<Player>)PlayerTurns.InPlay(PlayersIn(board)).Where(p => (n >> ((int)p - 1) & 1) == 1).ToList()));
+
+    /// <summary>The words <paramref name="p"/> has written down, in a timed round.</summary>
+    public static IEnumerable<string> ListOf(Board board, Player p) => Lists(board).Where(w => w.By.Contains(p)).Select(w => w.Word);
+
+    /// <summary>Writes a word on a player's list. False when the sheet is full.</summary>
+    private static bool WriteDown(Board board, string word, Player p)
+    {
+        int index = WordList.IndexOf(word) + 1, bit = 1 << ((int)p - 1);
+        int slot = Array.Find(WordSlots, s => board.GetCount(s) / 16 == index && board.GetCount(s) > 0);
+        if (slot == 0) slot = Array.Find(WordSlots, s => board.GetCount(s) == 0);
+        if (slot == 0) return false;
+        board.SetCount(slot, index * 16 + (board.GetCount(slot) & 15 | bit));
+        return true;
+    }
+
+    public TimedRound? RoundNow(Board board) => RoundRunning(board) && !Over(board)
+        ? new TimedRound($"{string.Join(',', Grid(board.Variant).Select(c => LetterAt(board, c)))}|{(int)ToAct(board)}", ToAct(board), RoundSeconds, StopFrom, TurnCell)
+        : null;
+
+    /// <summary>The words a computer finds in three minutes: about 7, 15 and 28 by level, Hard's best among them.</summary>
+    public static List<string> ComputerList(Board board, Difficulty level, int seed)
+    {
+        var rng = new Random(seed);
+        var known = FindWords(LettersOn(board), Side(board.Variant), MinLetters(board.Variant)).Keys.Where(w => Knows(w, level)).Order(StringComparer.Ordinal).ToList();
+        int wanted = level switch { Difficulty.Easy => 6 + rng.Next(4), Difficulty.Medium => 12 + rng.Next(7), _ => 25 + rng.Next(8) };
+        var best = level == Difficulty.Hard ? known.OrderByDescending(Points).ThenBy(w => w, StringComparer.Ordinal).Take(6).ToList() : [];
+        return [.. best, .. known.Except(best).OrderBy(_ => rng.Next()).Take(wanted - best.Count)];
+    }
+
+    private static void TurnDice(Board board, Player owner, PieceType piece)
+    {
+        foreach (int c in Grid(board.Variant))
+        {
+            int letter = LetterAt(board, c);
+            board.MakeMove(c, owner, piece);
+            board.SetCount(c, letter);
+        }
+    }
+
+    /// <summary>The player's three minutes are over: the dice go face down for the next, or the lists are compared.</summary>
+    private static void EndRound(Board board, Player player)
+    {
+        board.SetCount(TurnsCell(player), 1);
+        board.UndoMove(LastCell);
+        board.SetCount(LastCell, 0);
+        if (Over(board))
+        {
+            foreach (var (word, by) in Lists(board))
+                if (by.Count == 1) board.SetCount(PointsCell(by[0]), PointsOf(board, by[0]) + Points(word));
+            TurnDice(board, Player.None, PieceType.Pawn);
+            board.MakeMove(TurnCell, Player.None, PieceType.None);
+            return;
+        }
+        var next = player.Next(PlayersIn(board));
+        TurnDice(board, next, PieceType.King);
+        board.MakeMove(TurnCell, next, PieceType.Pawn);
+    }
+
     public static IEnumerable<string> Played(Board board)
     {
+        if (IsTimed(board))
+        {
+            foreach (var (word, _) in Lists(board)) yield return word;
+            yield break;
+        }
         for (int i = PlayedRow * Size; i < Size * Size; i++)
             if (board.GetCount(i) > 0) yield return WordList.Words[board.GetCount(i) - 1];
     }
 
     public static bool WasPlayed(Board board, string word)
     {
+        if (IsTimed(board)) return ListOf(board, ToAct(board)).Contains(word); // each list is its own
         int index = WordList.IndexOf(word);
         if (index < 0) return false;
         for (int i = PlayedRow * Size; i < Size * Size; i++)
@@ -116,7 +204,8 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     }
 
     private static bool Over(Board board) =>
-        Dealt(board) && (board.GetCount(PassesCell) >= PlayersIn(board) || PlayerTurns.InPlay(PlayersIn(board)).All(p => TurnsTaken(board, p) >= TurnsEach));
+        IsTimed(board) ? PlayerTurns.InPlay(PlayersIn(board)).All(p => TurnsTaken(board, p) > 0)
+        : Dealt(board) && (board.GetCount(PassesCell) >= PlayersIn(board) || PlayerTurns.InPlay(PlayersIn(board)).All(p => TurnsTaken(board, p) >= TurnsEach));
 
     public GameResult CheckResult(Board board, Player playerToMove = Player.None)
     {
@@ -135,6 +224,13 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         if (!CanAct(board, player)) return [];
         if (!Dealt(board)) return from == -1 || IsDeal(from) ? [DealCell] : [];
+        if (IsTimed(board))
+        {
+            if (from >= ListFrom && from < ListFrom + 3 * ListSeeds) return [TurnCell];
+            if (!RoundRunning(board)) return from == StartFrom || from == -1 ? [TurnCell] : []; // -1 too, so the engine sees there is a move to make
+            if (from == StopFrom) return [TurnCell];
+            if (from == PassFrom) return [];
+        }
         var path = Path(board);
         if (from == PassFrom) return [TurnCell];
         if (from == ClearFrom) return path.Count > 0 ? [TurnCell] : [];
@@ -150,7 +246,20 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         if (!GetValidDestinations(board, from, player).Contains(to))
             throw new InvalidOperationException("That letter can't be used now.");
-        if (IsDeal(from)) { Shake(board, from - DealFrom); return; }
+        if (IsDeal(from))
+        {
+            Shake(board, from - DealFrom);
+            if (IsTimed(board)) TurnDice(board, player, PieceType.King);
+            return;
+        }
+        if (from == StartFrom || (IsTimed(board) && !RoundRunning(board) && from == -1)) { TurnDice(board, player, PieceType.Pawn); return; }
+        if (from == StopFrom) { EndRound(board, player); return; }
+        if (from >= ListFrom && from < ListFrom + 3 * ListSeeds)
+        {
+            foreach (string found in ComputerList(board, (Difficulty)((from - ListFrom) / ListSeeds), (from - ListFrom) % ListSeeds)) WriteDown(board, found, player);
+            EndRound(board, player);
+            return;
+        }
         var path = Path(board);
         if (from == -1)
         {
@@ -162,8 +271,9 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             }
             else
             {
-                board.MakeMove(to, Player.None, PieceType.Hit);
-                board.SetCount(to, LetterAt(board, to) + 100 * (path.Count + 1));
+                int letter = LetterAt(board, to);
+                board.MakeMove(to, IsTimed(board) ? player : Player.None, PieceType.Hit);
+                board.SetCount(to, letter + 100 * (path.Count + 1));
             }
             return;
         }
@@ -172,6 +282,14 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         // Play or pass: the turn is used either way.
         string word = WordOf(board, path);
         foreach (int c in path) Release(board, c);
+        if (IsTimed(board))
+        {
+            // Written down if it's a word; if not, nothing is lost but the time.
+            bool written = WordList.Contains(word) && WriteDown(board, word, player);
+            board.MakeMove(LastCell, player, written ? PieceType.Mark : PieceType.Hit);
+            board.SetCount(LastCell, written ? Points(word) + 1 : 0);
+            return;
+        }
         board.SetCount(TurnsCell(player), TurnsTaken(board, player) + 1);
         for (int i = WordRow * Size; i < (WordRow + 1) * Size; i++) board.UndoMove(i);
         if (from == PassFrom)
@@ -219,7 +337,7 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     private static void Release(Board board, int cell)
     {
         int letter = LetterAt(board, cell);
-        board.MakeMove(cell, Player.None, PieceType.Pawn);
+        board.MakeMove(cell, IsTimed(board) ? ToAct(board) : Player.None, PieceType.Pawn);
         board.SetCount(cell, letter);
     }
 
@@ -234,7 +352,8 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         var rng = new Random(seed);
         int n = Side(variant), cells = n * n, total = Weights.Sum();
-        int minVowels = variant == 1 ? 7 : 5, maxVowels = variant == 1 ? 10 : 7, wanted = variant == 1 ? 70 : 45;
+        bool big = n == 5;
+        int minVowels = big ? 7 : 5, maxVowels = big ? 10 : 7, wanted = big ? 70 : 45;
         int[] best = [];
         int bestCount = -1;
         for (int attempt = 0; attempt < 60; attempt++)
@@ -326,11 +445,12 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         if (!CanAct(board, player)) return [];
         if (!Dealt(board)) return [new GameAction("🎲 Shake the letters", DealFrom + _random.Next(Seeds), DealCell, Primary: true, Cell: DealCell)];
+        if (IsTimed(board) && !RoundRunning(board)) return [new GameAction("⏳ Start your three minutes", StartFrom, TurnCell, Primary: true)];
         var actions = new List<GameAction>();
         string word = Traced(board);
-        if (GetValidDestinations(board, PlayFrom, player).Count > 0) actions.Add(new GameAction($"✔ Play {word.ToUpperInvariant()}", PlayFrom, TurnCell, Primary: true));
+        if (GetValidDestinations(board, PlayFrom, player).Count > 0) actions.Add(new GameAction($"✔ {(IsTimed(board) ? "Write down" : "Play")} {word.ToUpperInvariant()}", PlayFrom, TurnCell, Primary: true));
         if (word.Length > 0) actions.Add(new GameAction("✖ Clear", ClearFrom, TurnCell));
-        actions.Add(new GameAction("Pass", PassFrom, TurnCell));
+        actions.Add(IsTimed(board) ? new GameAction("Finish early", StopFrom, TurnCell) : new GameAction("Pass", PassFrom, TurnCell));
         return actions;
     }
 
@@ -359,6 +479,7 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         if (!CanAct(board, player)) return null;
         if (!Dealt(board)) return Encode(DealFrom + _random.Next(Seeds), DealCell);
+        if (IsTimed(board)) return Encode(ListFrom + (int)difficulty * ListSeeds + _random.Next(ListSeeds), TurnCell);
         var path = Path(board);
         int n = Side(board.Variant), variant = board.Variant;
         var played = Played(board).ToHashSet();
@@ -396,6 +517,13 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         if (!CanAct(board, toMove)) return null;
         if (!Dealt(board)) return "Shake the letters into the grid.";
+        if (IsTimed(board))
+        {
+            if (!RoundRunning(board)) return $"{name(toMove)}: three minutes to write down every word you can find. Nobody else should look.";
+            string soFar = Traced(board).ToUpperInvariant();
+            if (soFar.Length > 0) return WasPlayed(board, soFar.ToLowerInvariant()) ? $"{soFar} is on your list already." : $"{soFar}…";
+            return board.GetPiece(LastCell) == PieceType.Hit ? "That isn't in the word list. Trace another." : $"Trace words of {MinLetters(board.Variant)} letters or more and write them down.";
+        }
         int left = TurnsEach - TurnsTaken(board, toMove);
         string turns = left == 1 ? "Your last turn." : $"{left} turns left.";
         string word = Traced(board).ToUpperInvariant();
@@ -414,6 +542,14 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         if (!IsValidBoard(before)) return null;
         if (IsDeal(from)) return "Shook the letters";
+        if (from == StartFrom) return "Turned the timer";
+        if (from == StopFrom) return "Put the pencil down";
+        if (IsTimed(before) && !IsDeal(from))
+        {
+            // The move list is open to everyone, so it never names a word until the lists are compared.
+            if (from >= ListFrom && from < ListFrom + 3 * ListSeeds) return $"Wrote down {ListOf(after, mover).Count()} words";
+            return from == PlayFrom ? after.GetPiece(LastCell) == PieceType.Mark ? "Wrote down a word" : "Tried something that isn't a word" : from == ClearFrom ? "Cleared the word" : "Traced a letter";
+        }
         if (from == PassFrom) return "Passed";
         if (from == ClearFrom) return "Cleared the word";
         if (from == PlayFrom)

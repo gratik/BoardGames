@@ -5705,7 +5705,7 @@ function buildCarrom(B, scene, mats, state) {
 
 /** As LetterMazeRules: a 16-wide grid; dice in the top-left 4×4 or 5×5, row 6 the state, row 7 the last word, row 8 the points. */
 export const MAZE = {
-    side: variant => (variant === 1 ? 5 : 4),
+    side: variant => (variant % 2 === 1 ? 5 : 4),
     gap: 1.12,
 };
 

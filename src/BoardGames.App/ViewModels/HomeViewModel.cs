@@ -224,6 +224,7 @@ public sealed partial class HomeViewModel : IDisposable
             if (Puzzle is { Status: PuzzleStatus.Playing } puzzle && puzzle.Update(_engine) == PuzzleStatus.Solved)
                 await MarkPuzzleSolvedAsync(puzzle);
             await SaveGameStateAsync();
+            await FollowRoundAsync();
             await NoteQuestionsAsync();
 
             RefreshAiEvaluations();

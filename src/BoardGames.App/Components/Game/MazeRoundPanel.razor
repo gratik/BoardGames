@@ -1,0 +1,94 @@
+@* Letter Maze against the sand timer: the time left and the words written down so far; when everyone has
+   finished, all the lists side by side, with the words more than one player found crossed out. *@
+@using BoardGames.App.Core.Services
+@implements IDisposable
+
+@if (Over)
+{
+    <section class="maze-round" aria-label="The lists">
+        <div class="maze-lists">
+            @foreach (var p in PlayerTurns.InPlay(Board.Players))
+            {
+                var words = LetterMazeRules.Lists(Board).Where(w => w.By.Contains(p)).OrderByDescending(w => LetterMazeRules.Points(w.Word)).ThenBy(w => w.Word).ToList();
+                <div>
+                    <h4>@NameOf(p): @LetterMazeRules.PointsOf(Board, p)</h4>
+                    <p class="maze-words">
+                        @if (words.Count == 0) { <span>No words</span> }
+                        @foreach (var (word, by) in words)
+                        {
+                            @if (by.Count > 1) { <s title="Found by more than one player">@word.ToUpperInvariant()<span class="sr-only"> (shared, no points)</span></s> }
+                            else { <span>@word.ToUpperInvariant() <small>@LetterMazeRules.Points(word)</small></span> }
+                        }
+                    </p>
+                </div>
+            }
+        </div>
+    </section>
+}
+else if (Writer != Player.None && _left is { } left)
+{
+    var words = LetterMazeRules.ListOf(Board, Writer).ToList();
+    int seconds = (int)Math.Ceiling(left.TotalSeconds);
+    <section class="maze-round" aria-label="Your list">
+        <div class="maze-timer @(seconds <= 20 ? "maze-hurry" : null)">
+            <span class="maze-time" role="timer" aria-label="Time left">⏳ @(seconds / 60):@((seconds % 60).ToString("00"))</span>
+            <div class="maze-bar" aria-hidden="true"><div style="width:@((100.0 * seconds / LetterMazeRules.RoundSeconds).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
+            <span class="sr-only" role="status">@(seconds is 60 or 30 or 10 ? $"{seconds} seconds left" : "")</span>
+        </div>
+        <div class="maze-do" role="status">
+            <span>@Prompt</span>
+            @foreach (var action in Actions)
+            {
+                <button type="button" class="btn btn-sm @(action.Primary ? "btn-primary" : "btn-outline")" @onclick="() => OnAction.InvokeAsync(action)">@action.Label</button>
+            }
+        </div>
+        <p class="maze-words"><strong>Your list (@words.Count):</strong>
+            @foreach (string word in words) { <span>@word.ToUpperInvariant()</span> }
+        </p>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public Board Board { get; set; } = default!;
+    /// <summary>The player of this page whose three minutes are running, or none.</summary>
+    [Parameter] public Player Writer { get; set; }
+    [Parameter, EditorRequired] public Func<TimeSpan?> TimeLeft { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<Player, string> NameOf { get; set; } = default!;
+    [Parameter] public bool Over { get; set; }
+
+    /// <summary>What to do next and its buttons: right under the letters, where a word can be written down fast.</summary>
+    [Parameter] public string? Prompt { get; set; }
+    [Parameter] public IReadOnlyList<GameAction> Actions { get; set; } = [];
+    [Parameter] public EventCallback<GameAction> OnAction { get; set; }
+
+    private readonly CancellationTokenSource _stop = new();
+    private TimeSpan? _left;
+
+    protected override void OnInitialized() => _ = TickAsync();
+    protected override void OnParametersSet() => _left = TimeLeft();
+
+    private async Task TickAsync()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(250));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_stop.Token))
+                await InvokeAsync(() =>
+                {
+                    var before = _left;
+                    _left = TimeLeft();
+                    if (Shown(before) != Shown(_left)) StateHasChanged();
+                });
+        }
+        catch (OperationCanceledException) { }
+        catch (ObjectDisposedException) { } // the page went away
+    }
+
+    private static int? Shown(TimeSpan? t) => t is { } left ? (int)Math.Ceiling(left.TotalSeconds) : null;
+
+    public void Dispose()
+    {
+        _stop.Cancel();
+        _stop.Dispose();
+    }
+}

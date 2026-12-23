@@ -188,4 +188,97 @@ public class LetterMazeTests
         rules.ExecuteMove(board, L.PlayFrom, L.TurnCell, Player.X);
         Assert.StartsWith($"Played {word.ToUpperInvariant()}", rules.Describe(before, board, L.PlayFrom, L.TurnCell, Player.X));
     }
+
+    // ── The three-minute round ──────────────────────────────────────
+
+    private static void Write(L rules, Board board, Player p, string word)
+    {
+        Trace(rules, board, p, L.FindWords(L.LettersFor(1234, board.Variant), L.Side(board.Variant), 3)[word].Select(i => i / L.Side(board.Variant) * L.Size + i % L.Side(board.Variant)).ToArray());
+        rules.ExecuteMove(board, L.PlayFrom, L.TurnCell, p);
+    }
+
+    [Fact]
+    public void TimedRound_SharedWordsScoreForNobody()
+    {
+        var (rules, board) = NewGame(variant: 2);
+        Assert.Null(rules.RoundNow(board)); // face down, the clock not running
+        Assert.Equal([L.TurnCell], rules.GetValidDestinations(board, -1, Player.X)); // no letter can be used, but there is a move: starting
+        rules.ExecuteMove(board, L.StartFrom, L.TurnCell, Player.X);
+        Assert.Equal((Player.X, L.RoundSeconds), (rules.RoundNow(board)!.Value.Player, rules.RoundNow(board)!.Value.Seconds));
+        var words = L.FindWords(L.LettersFor(1234, 2), 4, 3).Keys.OrderByDescending(w => w.Length).Take(3).ToList();
+        Write(rules, board, Player.X, words[0]);
+        Assert.Equal(Player.X, L.ToAct(board)); // the round goes on
+        Write(rules, board, Player.X, words[1]);
+        Assert.True(L.WasPlayed(board, words[0]));
+        Assert.Equal(0, L.PointsOf(board, Player.X)); // nothing shows until the lists are compared
+        rules.ExecuteMove(board, L.StopFrom, L.TurnCell, Player.X);
+
+        Assert.Equal(Player.O, L.ToAct(board));
+        Assert.Null(rules.RoundNow(board));
+        rules.ExecuteMove(board, L.StartFrom, L.TurnCell, Player.O);
+        Assert.False(L.WasPlayed(board, words[0])); // the other list doesn't count, or show
+        Write(rules, board, Player.O, words[0]);
+        Write(rules, board, Player.O, words[2]);
+        Trace(rules, board, Player.O, [0, 1]);
+        rules.ExecuteMove(board, L.StopFrom, L.TurnCell, Player.O); // time runs out in the middle of a word
+
+        Assert.Equal(L.Points(words[1]), L.PointsOf(board, Player.X));
+        Assert.Equal(L.Points(words[2]), L.PointsOf(board, Player.O));
+        Assert.Empty(L.Path(board));
+        Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+        Assert.Equal(2, L.Lists(board).Single(w => w.Word == words[0]).By.Count);
+    }
+
+    [Fact]
+    public void TimedRound_LettersAreHiddenUntilYouStart_AndFromEveryoneElse()
+    {
+        static bool Seen(Board b, GameMode mode, Player current, Player viewer) =>
+            PieceVisibility.IsVisible(GameType.LetterMaze, 0, b[0], b.GetPiece(0), GameResult.InProgress, mode, current, viewer);
+        var (rules, board) = NewGame(variant: 2);
+        Assert.False(Seen(board, GameMode.PvP, Player.X, Player.X));
+        rules.ExecuteMove(board, L.StartFrom, L.TurnCell, Player.X);
+        Assert.True(Seen(board, GameMode.PvP, Player.X, Player.X));
+        Assert.True(Seen(board, GameMode.Online, Player.X, Player.X));
+        Assert.False(Seen(board, GameMode.Online, Player.X, Player.O));
+        Assert.False(Seen(board, GameMode.Online, Player.X, Player.None));
+        var (_, open) = NewGame();
+        Assert.True(Seen(open, GameMode.Online, Player.X, Player.O)); // the ordinary game hides nothing
+    }
+
+    [Fact]
+    public void TimedRound_NotationNeverNamesAWord()
+    {
+        var (rules, board) = NewGame(variant: 2);
+        rules.ExecuteMove(board, L.StartFrom, L.TurnCell, Player.X);
+        string word = L.WordsLeft(board).Keys.First();
+        Trace(rules, board, Player.X, L.WordsLeft(board)[word]);
+        var before = board.Clone();
+        rules.ExecuteMove(board, L.PlayFrom, L.TurnCell, Player.X);
+        Assert.Equal("Wrote down a word", rules.Describe(before, board, L.PlayFrom, L.TurnCell, Player.X));
+    }
+
+    [Theory]
+    [InlineData(2, 4)]
+    [InlineData(3, 4)]
+    public void TimedRound_StrongerComputersFindMore(int variant, int players)
+    {
+        double[] points = new double[3];
+        for (int seed = 0; seed < 12; seed++)
+        {
+            var rules = new L(new Random(seed));
+            var board = new Board(new BoardConfiguration(L.Size, 3) { Players = players, Variant = variant });
+            rules.InitializeBoard(board);
+            var levels = new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard, Difficulty.Hard };
+            int guard = 0;
+            while (rules.CheckResult(board) == GameResult.InProgress && guard++ < 10)
+            {
+                var p = L.ToAct(board);
+                int move = rules.ChooseAiMove(board, p, levels[(int)p - 1])!.Value;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+            }
+            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+            for (int i = 0; i < 3; i++) points[i] += L.PointsOf(board, (Player)(i + 1));
+        }
+        Assert.True(points[0] < points[1] && points[1] < points[2], string.Join(" ", points));
+    }
 }

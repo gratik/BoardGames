@@ -81,6 +81,13 @@ public static class PieceVisibility
             return owner == Viewer(mode, currentPlayer, humanSide);
         }
 
+        if (game == GameType.LetterMaze)
+        {
+            // In a timed round the dice belong to the player whose round it is, face down until they start.
+            if (!LetterMazeRules.IsDieCell(index)) return true;
+            return piece != PieceType.King && (mode == GameMode.CvC || owner == Viewer(mode, currentPlayer, humanSide));
+        }
+
         if (game == GameType.LiarsDice)
         {
             // The dice under a cup: the holder's own, until the cups are lifted.
