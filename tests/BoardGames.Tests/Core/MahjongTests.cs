@@ -296,4 +296,99 @@ public class MahjongTests
         }
         Assert.Equal(0, Enumerable.Range(0, Seats).Sum(s => Score(board, s))); // every point paid went to someone
     }
+
+    // ── Extra hands ─────────────────────────────────────────────────
+
+    /// <summary>Seat 0 holds a pung of 5 dots on the table and draws the fourth; seat 2 waits on it.</summary>
+    private static Board KongToRob(int variant)
+    {
+        var board = NewBoard(variant);
+        Arrange(board, [Ts("5d 1b 2b 3b 7c 8c 9c E E S S"), Ts("1c 1c 4c 5c 7c 8c W W 9b 9b 9c 2c 2c"), Ts("4d 6d 1c 2c 3c 4b 5b 6b 7b 8b 9b N N"), Ts("2c 3c 6c 7c 8c 2b 3b 4b 7b 7b 9b 9b 9d")],
+            turn: 0, drawn: T("5d"), wall: Ts("Gd Gd Gd Gd"), melds: [[Ts("5d 5d 5d")], [], [], []], dealer: 3);
+        return board;
+    }
+
+    [Fact]
+    public void AKongCanBeRobbed_OnlyWithTheExtraRules()
+    {
+        var plain = KongToRob(0);
+        Declare(plain, 0, Act.AddedKong, T("5d"));
+        Assert.Equal((Stage.Discard, Player.X), (StageOf(plain), ToMove(plain)));
+
+        var board = KongToRob(2);
+        Declare(board, 0, Act.AddedKong, T("5d"));
+        Assert.Equal((Stage.Claim, PlayerAt(2)), (StageOf(board), ToMove(board)));
+        Assert.Equal([Act.Win, Act.Pass], Options(board, 2));
+        var before = board.Clone();
+        Declare(board, 2, Act.Win);
+        Assert.Equal(3, board.GetCount(WinnerCell));
+        Assert.Equal(1, board.GetCount(PayerCell));
+        Assert.Equal(3, Melds(board, 0).Single().Tiles.Count); // the tile is gone from the kong
+        Assert.Contains(Faan(board, 2, false, T("5d")).Items, i => i.What == "robbing the kong");
+        Assert.Contains("robs the kong", _rules.Describe(before, board, ActFrom + (int)Act.Win * 100 + 99, DiscardSpot, PlayerAt(2)));
+        Assert.Equal(0, Enumerable.Range(0, Seats).Sum(s => Score(board, s)));
+        Assert.Equal(-2 * PointsFor(board.GetCount(FaanCell)), Score(board, 0));
+        Assert.Equal(-2 * PointsFor(board.GetCount(FaanCell)), Score(board, 3)); // single, doubled for the dealer
+        Assert.Equal(-PointsFor(board.GetCount(FaanCell)), Score(board, 1));
+    }
+
+    [Fact]
+    public void AKongNobodyRobs_GoesOn()
+    {
+        var board = KongToRob(2);
+        Declare(board, 0, Act.AddedKong, T("5d"));
+        Declare(board, 2, Act.Pass);
+        Assert.Equal((Stage.Discard, Player.X), (StageOf(board), ToMove(board)));
+        Assert.Equal(4, Melds(board, 0).Single().Tiles.Count);
+        Assert.Equal(T("Gd") + 1, board.GetCount(LastDrawCell)); // the replacement tile
+        Assert.Equal(0, board.GetCount(RobCell));
+    }
+
+    [Theory]
+    [InlineData("1d 1d 4d 4d 7b 7b 9b 9b 2c 2c E E Rd Rd", "seven pairs", 4)]
+    [InlineData("1d 1d 1d 2d 3d 4d 5d 6d 7d 8d 9d 9d 9d 5d", "nine gates", 13)]
+    [InlineData("1d 1d 1d 9d 9d 9d 1b 1b 1b 9c 9c 9c 9b 9b", "all ones and nines", 13)]
+    [InlineData("2d 2d 2d 5d 5d 5d 8b 8b 8b 3c 3c 3c 6c 6c", "four concealed pungs", 13)]
+    public void ExtraHands_Score_AndWinOnlyWithTheExtraRules(string tiles, string what, int faan)
+    {
+        foreach (int variant in new[] { 0, 2 })
+        {
+            var board = NewBoard(variant);
+            var none = Ts("1c 4c 7c 2b 5b 8b 3d 6d E S W N Gd");
+            Arrange(board, [Ts(tiles), none, none, none], turn: 0, drawn: Ts(tiles)[^1], dealer: 1);
+            var items = Faan(board, 0, true, Ts(tiles)[^1]).Items;
+            if (variant == 2) Assert.Contains((what, faan), items);
+            else Assert.DoesNotContain(items, i => i.What == what);
+            if (what == "seven pairs") Assert.Equal(variant == 2, Options(board, 0).Contains(Act.SelfWin));
+        }
+    }
+
+    [Fact]
+    public void FourPungs_FinishedByADiscard_ArentConcealed()
+    {
+        var board = NewBoard(2);
+        var none = Ts("1c 4c 7c 2b 5b 8b 3d 6d E S W N Gd");
+        Arrange(board, [Ts("2d 2d 2d 5d 5d 5d 8b 8b 8b 3c 3c 3c 6c 6c"), none, none, none], turn: 0, drawn: T("6c"), dealer: 1);
+        Assert.DoesNotContain(Faan(board, 0, false, T("3c")).Items, i => i.What == "four concealed pungs");
+        Assert.Contains(Faan(board, 0, false, T("6c")).Items, i => i.What == "four concealed pungs");
+    }
+
+    [Fact]
+    public void ExtraHands_ComputersPlayARoundThrough()
+    {
+        var board = NewBoard(2);
+        var rules = new MahjongRules(new Random(4));
+        rules.InitializeBoard(board);
+        int moves = 0;
+        while (rules.CheckResult(board) == GameResult.InProgress && moves++ < 6000)
+        {
+            var p = ToMove(board);
+            int m = rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value;
+            var before = board.Clone();
+            rules.ExecuteMove(board, m / 10000 - 1, m % 10000, p);
+            Assert.NotNull(rules.Describe(before, board, m / 10000 - 1, m % 10000, p));
+            Assert.Equal(0, Enumerable.Range(0, Seats).Sum(s => Score(board, s)));
+        }
+        Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+    }
 }
