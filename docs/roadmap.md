@@ -158,7 +158,7 @@ Also worth a look, from an earlier list: Entropy (1977) and Black Box (1976, sol
 
 ## Our own versions of popular modern games
 
-Barry asked for open-source or derived versions of popular games. Game rules can be used freely; names, art, characters and look can't, so each gets its own name and look. Open-source versions exist for some (noted), but they're in other languages and licences (often GPL), so they're a reference for rules, not code to copy. Already in the app, so left out: Monopoly (The Landlord's Game), Jenga (Timberstack), Yahtzee (Yacht), Stratego (L'Attaque), Carcassonne (Shires), Boggle (Letter Maze), Battleship, Connect Four, Othello, Mastermind (Code Breaker), Guess Who (Take the Brain), Quoridor (Hedgerow), Quarto (Fourfold), Abalone (Overboard), Ataxx (Outbreak).
+Barry asked for open-source or derived versions of popular games. Game rules can be used freely; names, art, characters and look can't, so each gets its own name and look. Open-source versions exist for some (noted), but they're in other languages and licences (often GPL), so they're a reference for rules, not code to copy. Already in the app, so left out: Monopoly (The Landlord's Game), Jenga (Timberstack), Sorry! (Knockabout), Yahtzee (Yacht), Stratego (L'Attaque), Carcassonne (Shires), Boggle (Letter Maze), Battleship, Connect Four, Othello, Mastermind (Code Breaker), Guess Who (Take the Brain), Quoridor (Hedgerow), Quarto (Fourfold), Abalone (Overboard), Ataxx (Outbreak).
 
 - [ ] **Island settling and trading** (like Catan; open-source Pioneers): hex island, roll for resources, trade, build roads and towns to 10 points.
 - [ ] **World conquest** (like Risk; open-source TripleA and Domination): armies, dice battles, continents. Could use the world map.
@@ -167,7 +167,6 @@ Barry asked for open-source or derived versions of popular games. Game rules can
 - [ ] **Country-house mystery** (like Cluedo): move through rooms, suggest and disprove to find who, where and with what.
 - [ ] **Numbered tile rummy** (like Rummikub, from Okey): build and rearrange runs and groups on the table. Pairs with Okey under *Traditional games*.
 - [ ] **Working together against the board** (like Pandemic): the first fully cooperative game in the app.
-- [ ] **Card-driven race home** (like Sorry!, from Pachisi): draw cards to move and bump.
 - [ ] **Deck building** (like Dominion): buy cards to improve your own deck.
 - [ ] **Colour and shape tiles** (like Qwirkle): lines that share a colour or a shape.
 - [ ] **Domino kingdoms** (like Kingdomino): pick domino tiles of land and build a 5×5 kingdom.

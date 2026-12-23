@@ -373,4 +373,5 @@ Where the count stood on 2026-12-20: 136 of 196 countries covered.
 
 ## 26. Our own versions of popular modern games
 
+- [x] **Card-driven race home** (like Sorry!, from Pachisi): closed 2026-12-23 as a duplicate, already here as **Knockabout** (section 7).
 - [x] **Stacking tower** (like Jenga): built 2026-12-20 as **Timberstack**. Remade as a skill game 2026-12-23 (Barry: the chance roll made it boring): a balance check instead of a chance of toppling, a steady-hand control for each pull, and choosing where your block goes on top.
