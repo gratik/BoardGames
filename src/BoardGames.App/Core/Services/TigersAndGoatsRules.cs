@@ -17,8 +17,8 @@ namespace BoardGames.App.Core.Services;
 /// beyond, taking it. One capture a turn, and capturing is never compulsory. Goats can't capture.</item>
 /// <item>The tigers win by taking enough goats (<see cref="TigersWinAt"/>); the goats win by leaving
 /// no tiger a move. A side that can't move on its turn loses.</item>
-/// <item>Once every goat is placed, 60 moves in a row without a capture is a draw (the traditional
-/// games forbid repeating a position instead).</item>
+/// <item>Once every goat is placed, <see cref="QuietLimit"/> moves in a row without a capture is a draw.
+/// Where the game forbids it (<see cref="ForbidsRepeats"/>), no move may bring back a position already seen.</item>
 /// </list>
 ///
 /// Board cells: the top row of the grid keeps count: <see cref="PlacedCell"/> (goats placed),
@@ -29,6 +29,12 @@ public abstract class TigersAndGoatsRules(Random random) : IGameRules, IAiMovePr
 {
     public const int PlacedCell = 0, TakenCell = 1, QuietCell = 2, TurnCell = 3;
     public const int DrawAfter = 60;
+
+    /// <summary>Once the goats are placed, moves in a row without a capture that make a draw.</summary>
+    public virtual int QuietLimit => DrawAfter;
+
+    /// <summary>Whether a move, once the goats are placed, may not bring back a position the game has been in.</summary>
+    protected virtual bool ForbidsRepeats => false;
     public const Player Goats = Player.X, Tigers = Player.O;
 
     private readonly Random _random = random;
@@ -93,7 +99,24 @@ public abstract class TigersAndGoatsRules(Random random) : IGameRules, IAiMovePr
     {
         if (from == -1) return player == Goats && Placing(board) ? Empty(board) : [];
         if (!Shape.IsPoint(from) || board[from] != player || (player == Goats && Placing(board))) return [];
-        return player == Tigers ? Steps(board, from).Concat(CapturesFrom(board, from).Select(c => c.To)) : Steps(board, from);
+        var steps = Steps(board, from);
+        if (ForbidsRepeats && !Placing(board)) steps = steps.Where(to => !board.HasBeenIn(PositionAfter(board, from, to)));
+        return player == Tigers ? steps.Concat(CapturesFrom(board, from).Select(c => c.To)) : steps; // a capture always makes a new position
+    }
+
+    /// <summary>The points as text, once the piece on <paramref name="from"/> has stepped to <paramref name="to"/> (-1, -1 for the board as it is).</summary>
+    private string PositionAfter(Board board, int from, int to)
+    {
+        var points = Shape.Points;
+        return string.Create(points.Count, (board, points, from, to), static (text, s) =>
+        {
+            for (int i = 0; i < text.Length; i++)
+            {
+                int p = s.points[i];
+                var owner = p == s.from ? Player.None : p == s.to ? s.board[s.from] : s.board[p];
+                text[i] = (char)('0' + (int)owner);
+            }
+        });
     }
 
     public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) =>
@@ -133,6 +156,9 @@ public abstract class TigersAndGoatsRules(Random random) : IGameRules, IAiMovePr
         }
         SetCounter(board, QuietCell, capture || Placing(board) ? 0 : board.GetCount(QuietCell) + 1);
         board.SetCount(TurnCell, player == Goats ? 1 : 0);
+        if (!ForbidsRepeats || Placing(board)) return;
+        if (capture) board.ForgetPositions(); // a goat fewer: no earlier position can come back
+        board.RememberPosition(PositionAfter(board, -1, -1));
     }
 
     // ── Result ──────────────────────────────────────────────────────
@@ -146,7 +172,7 @@ public abstract class TigersAndGoatsRules(Random random) : IGameRules, IAiMovePr
         if (Taken(board) >= TigersWinAt(board)) return GameResult.OWins;
         var mover = ToMove(board);
         if (MovesOf(board, mover).Count == 0) return mover == Tigers ? GameResult.XWins : GameResult.OWins;
-        if (board.GetCount(QuietCell) >= DrawAfter) return GameResult.Draw;
+        if (board.GetCount(QuietCell) >= QuietLimit) return GameResult.Draw;
         return GameResult.InProgress;
     }
 

@@ -2263,6 +2263,40 @@ export class PieceFactory {
         return root;
     }
 
+    /** A joker's face: the word down two corners and a jester's cap in the middle, red for the big one. */
+    jokerFace(big) {
+        return this.mats.canvas(`kl-joker-${big}`, 350, 256, (ctx) => {
+            const w = 256, h = 350, ink = big ? '#c0262d' : '#1b1b1f';
+            this.cardUpright(ctx);
+            ctx.fillStyle = '#fbfaf4'; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = '#c8c4b8'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, w - 4, h - 4);
+            const corner = () => {
+                ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+                ctx.font = '800 30px "Segoe UI", system-ui, sans-serif';
+                [...'JOKER'].forEach((letter, k) => ctx.fillText(letter, 28, 14 + k * 31));
+            };
+            corner();
+            ctx.save(); ctx.translate(w, h); ctx.rotate(Math.PI); corner(); ctx.restore();
+            // The cap: three points, each with a bell, over a band.
+            const cx = w / 2, cy = h / 2 + 20;
+            ctx.fillStyle = ink;
+            ctx.beginPath();
+            ctx.moveTo(cx - 50, cy + 30);
+            ctx.quadraticCurveTo(cx - 50, cy - 40, cx - 74, cy - 34);
+            ctx.quadraticCurveTo(cx - 40, cy - 70, cx - 22, cy - 26);
+            ctx.lineTo(cx, cy - 92);
+            ctx.lineTo(cx + 22, cy - 26);
+            ctx.quadraticCurveTo(cx + 40, cy - 70, cx + 74, cy - 34);
+            ctx.quadraticCurveTo(cx + 50, cy - 40, cx + 50, cy + 30);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#d9a520';
+            for (const [x, y] of [[-74, -30], [0, -94], [74, -30]]) { ctx.beginPath(); ctx.arc(cx + x, cy + y, 9, 0, Math.PI * 2); ctx.fill(); }
+            ctx.fillRect(cx - 52, cy + 30, 104, 14);
+            ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+            ctx.font = '700 24px "Segoe UI", system-ui, sans-serif'; ctx.fillText(big ? 'BIG' : 'LITTLE', cx, cy + 52);
+        }, { gloss: 0.25 });
+    }
+
     /**
      * A card's face, double-ended like a real card so it reads the same either way up: the index (rank
      * and suit) in the top-left corner, where a column's overlap leaves it showing, and again upside down
@@ -2270,6 +2304,7 @@ export class PieceFactory {
      * down; a court card's letter and suit mirrored across a diagonal.
      */
     klondikeFace(id) {
+        if (id >= 52) return this.jokerFace(id === 53);
         const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
         const suits = ['♠', '♥', '♦', '♣'];
         const rankNo = id % 13 + 1, rank = ranks[id % 13], suit = suits[Math.floor(id / 13)];

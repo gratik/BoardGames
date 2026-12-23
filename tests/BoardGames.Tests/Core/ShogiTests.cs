@@ -216,4 +216,44 @@ public class ShogiTests
         Assert.Equal("Black's hand, no golds", CellDescription.Describe(GameType.Shogi, ShogiRules.HandCell(Black, ShogiRules.G), S, Player.None, PieceType.None));
         Assert.Equal("Off the board", CellDescription.Describe(GameType.Shogi, 10, S, Player.None, PieceType.None));
     }
+
+    /// <summary>Black's king on 5a with nine golds and pawns round it, a rook and a bishop, and pawns in hand.</summary>
+    private static (ShogiRules Rules, Board Board) Entered(int pawnsInHand)
+    {
+        var (rules, board) = Empty();
+        Put(board, "5a", Black, PieceType.King);
+        Put(board, "5i", White, PieceType.King);
+        Put(board, "9b", Black, PieceType.Rook, promoted: true);
+        Put(board, "8b", Black, PieceType.Bishop);
+        foreach (var sq in new[] { "9c", "8c", "7c", "6c", "4c", "3c", "2c", "1c" }) Put(board, sq, Black, PieceType.Pawn, promoted: true);
+        Hand(board, Black, ShogiRules.P, pawnsInHand);
+        return (rules, board);
+    }
+
+    [Fact]
+    public void AKingThatHasEntered_WinsByDeclaring_WithEnoughPoints()
+    {
+        var (rules, board) = Entered(10); // 5 + 5 + 8 + 10 = 28
+        Assert.Equal((true, 10, 28), ShogiRules.EnteringKing(board, Black));
+        Assert.Contains(rules.GetActions(board, Black), a => a.From == ShogiRules.DeclareFrom);
+        Assert.Equal((ShogiRules.DeclareFrom + 1) * 10000, rules.ChooseAiMove(board, Black, Difficulty.Medium));
+
+        rules.ExecuteMove(board, ShogiRules.DeclareFrom, 0, Black);
+        Assert.Equal(GameResult.XWins, rules.CheckResult(board, White));
+        Assert.Equal(GameResult.XWins, rules.CheckHistory([board], White)!.Value.Result);
+        Assert.Empty(rules.GetAvailableMoves(board, White));
+    }
+
+    [Fact]
+    public void Declaring_NeedsThePoints_AndAKingNotInCheck()
+    {
+        var (rules, board) = Entered(9); // one short for Black
+        Assert.Empty(rules.GetActions(board, Black));
+        Assert.Throws<InvalidOperationException>(() => rules.ExecuteMove(board, ShogiRules.DeclareFrom, 0, Black));
+
+        (rules, board) = Entered(10);
+        Put(board, "5e", White, PieceType.Rook);
+        Assert.True(rules.IsInCheck(board, Black));
+        Assert.Empty(rules.GetActions(board, Black));
+    }
 }

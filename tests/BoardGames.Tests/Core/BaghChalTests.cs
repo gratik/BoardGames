@@ -115,7 +115,7 @@ public class BaghChalTests
     {
         var (rules, board) = Position(["a5"], ["e1", "e2", "e3", "e4"], tigersToMove: true);
         board.MakeMove(BaghChalRules.QuietCell, Player.X, PieceType.Mark);
-        board.SetCount(BaghChalRules.QuietCell, BaghChalRules.DrawAfter - 1);
+        board.SetCount(BaghChalRules.QuietCell, rules.QuietLimit - 1);
         rules.ExecuteMove(board, At("a5"), At("b5"), Player.O);
         Assert.Equal(GameResult.Draw, rules.CheckResult(board));
     }
@@ -181,5 +181,28 @@ public class BaghChalTests
         Assert.Equal("Not a point", CellDescription.Describe(GameType.BaghChal, 5, N, Player.None, PieceType.None));
         Assert.Equal("Not a point", CellDescription.Describe(GameType.BaghChal, 11, N, Player.None, PieceType.None));
         Assert.Equal("a1–a2", MoveNotation.Default(new Board(Config()), new Board(Config()), At("a1"), At("a2"), Player.X));
+    }
+
+    [Fact]
+    public void OnceTheGoatsArePlaced_NoMoveMayBringBackAPosition()
+    {
+        var (rules, board) = Position(["a5", "e5", "a1", "e1"], ["c3", "c1"], tigersToMove: true, taken: 2);
+        void Play(string from, string to, Player p) => rules.ExecuteMove(board, At(from), At(to), p);
+        Play("a5", "a4", Player.O);
+        Play("c3", "c4", Player.X);
+        Play("a4", "a5", Player.O);
+        Play("c4", "c3", Player.X);                       // the points as they started, first seen now
+        Assert.DoesNotContain(At("a4"), rules.GetValidDestinations(board, At("a5"), Player.O)); // that position has been
+        Assert.Contains(At("b5"), rules.GetValidDestinations(board, At("a5"), Player.O));
+    }
+
+    [Fact]
+    public void WhileGoatsAreInHand_ATigerMayGoBack()
+    {
+        var (rules, board) = NewGame();
+        rules.ExecuteMove(board, -1, At("c3"), Player.X);
+        rules.ExecuteMove(board, At("a5"), At("a4"), Player.O);
+        rules.ExecuteMove(board, -1, At("c1"), Player.X);
+        Assert.Contains(At("a5"), rules.GetValidDestinations(board, At("a4"), Player.O));
     }
 }

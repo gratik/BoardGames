@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 
 namespace BoardGames.App.Core.Models;
@@ -13,6 +14,7 @@ public sealed class Board
     private readonly Player[] _cells;
     private readonly PieceType[] _pieces;
     private readonly int[] _counts;
+    private ImmutableHashSet<string> _seen = [];
 
     /// <summary>Initialises an empty board with the default 3×3 configuration.</summary>
     public Board() : this(BoardConfiguration.Default)
@@ -119,7 +121,19 @@ public sealed class Board
     }
 
     /// <summary>Creates a deep copy of this board.</summary>
-    public Board Clone() => new(_cells, _pieces, _counts, Size, Depth, WinLength, Players, Variant);
+    public Board Clone() => new(_cells, _pieces, _counts, Size, Depth, WinLength, Players, Variant) { _seen = _seen };
+
+    // Positions the game has been through, for rules that forbid going back to one (Bagh Chal). Rebuilt
+    // with everything else when the moves are replayed.
+
+    /// <summary>Notes that the game has been in the position <paramref name="key"/> describes.</summary>
+    public void RememberPosition(string key) => _seen = _seen.Add(key);
+
+    /// <summary>Whether the game has already been in the position <paramref name="key"/> describes.</summary>
+    public bool HasBeenIn(string key) => _seen.Contains(key);
+
+    /// <summary>Forgets every remembered position, once none of them can come back.</summary>
+    public void ForgetPositions() => _seen = [];
 
     /// <summary>Exposes a read-only view of all cells.</summary>
     public IReadOnlyList<Player> Cells => Array.AsReadOnly(_cells);

@@ -154,4 +154,123 @@ public class SpadesTests
             rules.ExecuteMove(board, m.Value / 10000 - 1, m.Value % 10000, p);
         }
     }
+
+    // ── The optional extras ─────────────────────────────────────────
+
+    private static void SetScores(Board board, int first, int second)
+    {
+        board.SetCount(ScoreStart, first + Offset);
+        board.SetCount(ScoreStart + 1, second + Offset);
+    }
+
+    [Fact]
+    public void ABlindNil_IsOfferedBeforeLooking_ToASideAHundredBehind()
+    {
+        var board = NewBoard(variant: 2);
+        _rules.InitializeBoard(board);
+        SetScores(board, 200, 100);
+        _rules.ExecuteMove(board, DealFrom + 7, DealSpot, Player.X);
+
+        // O's side is behind: its cards lie face down, even to O.
+        Assert.True(Unseen(board, 1));
+        Assert.False(Unseen(board, 0));
+        int cell = HandCell(1, 0);
+        Assert.False(PieceVisibility.IsVisible(GameType.Spades, cell, board[cell], board.GetPiece(cell), GameResult.InProgress, GameMode.PvC, Player.O, Player.O));
+        Assert.Equal([LookFrom, BlindNilFrom], _rules.GetActions(board, Player.O).Select(a => a.From));
+
+        _rules.ExecuteMove(board, LookFrom, BidCell(1), Player.O);
+        Assert.False(Unseen(board, 1));
+        Assert.Equal(Player.O, ToMove(board));
+        Assert.Equal(14, _rules.GetActions(board, Player.O).Count);
+    }
+
+    [Fact]
+    public void ABlindNil_SwapsTwoCardsWithTheirPartner_AndScoresDouble()
+    {
+        var board = NewBoard(variant: 2);
+        _rules.InitializeBoard(board);
+        SetScores(board, 200, 100);
+        _rules.ExecuteMove(board, DealFrom + 7, DealSpot, Player.X);
+        _rules.ExecuteMove(board, BlindNilFrom, BidCell(1), Player.O);
+        _rules.ExecuteMove(board, BidFrom + 3, BidCell(2), Player.P3);
+        Assert.DoesNotContain(BlindNilFrom, _rules.GetAvailableMoves(board, Player.P4)); // one a side
+        _rules.ExecuteMove(board, LookFrom, BidCell(3), Player.P4);
+        _rules.ExecuteMove(board, BidFrom + 4, BidCell(3), Player.P4);
+        _rules.ExecuteMove(board, BidFrom + 3, BidCell(0), Player.X);
+
+        Assert.Equal(Stage.Pass, StageOf(board));
+        Assert.Equal(Player.O, ToMove(board));
+        var given = Hand(board, 1).Take(2).ToList();
+        foreach (int _ in given) _rules.ExecuteMove(board, HandCell(1, 0), BidCell(3), Player.O);
+        Assert.Equal(11, Hand(board, 1).Count);
+
+        Assert.Equal(Player.P4, ToMove(board));
+        int own = Hand(board, 3)[0];
+        _rules.ExecuteMove(board, ReturnFrom + 1, BidCell(1), Player.P4);   // one of the two straight back
+        _rules.ExecuteMove(board, HandCell(3, 0), BidCell(1), Player.P4);   // and one of its own
+        for (int s = 0; s < Seats; s++) Assert.Equal(13, Hand(board, s).Count);
+        Assert.Contains(given[1], Hand(board, 1));
+        Assert.Contains(own, Hand(board, 1));
+        Assert.Contains(given[0], Hand(board, 3));
+        Assert.Equal(52, Enumerable.Range(0, Seats).SelectMany(s => Hand(board, s)).Distinct().Count());
+        Assert.Equal(Stage.Play, StageOf(board));
+        Assert.Equal(Player.O, ToMove(board));
+
+        Assert.Equal((240, 0), HandScore(0, 4, 0, 4, blindA: true));
+        Assert.Equal((-160, 1), HandScore(0, 4, 1, 4, blindA: true));
+    }
+
+    [Fact]
+    public void BidsOfExactlyTen_AreWorth200_WithThatExtra()
+    {
+        Assert.Equal((200, 0), HandScore(6, 4, 6, 4, ten: true));
+        Assert.Equal((202, 2), HandScore(6, 4, 7, 5, ten: true));
+        Assert.Equal((-200, 0), HandScore(6, 4, 5, 4, ten: true));
+        Assert.Equal((100, 0), HandScore(6, 4, 6, 4));
+        Assert.Equal((90, 0), HandScore(5, 4, 5, 4, ten: true));
+    }
+
+    [Fact]
+    public void Jokers_AreTheTopSpades_AndReplaceTwoTwos()
+    {
+        var board = NewBoard(variant: 4);
+        _rules.InitializeBoard(board);
+        _rules.ExecuteMove(board, DealFrom + 7, DealSpot, Player.X);
+        var all = Enumerable.Range(0, Seats).SelectMany(s => Hand(board, s)).ToHashSet();
+        Assert.Equal(52, all.Count);
+        Assert.Contains(Card.BigJoker, all);
+        Assert.Contains(Card.LittleJoker, all);
+        Assert.DoesNotContain(C("2♥"), all);
+        Assert.DoesNotContain(C("2♣"), all);
+
+        Assert.Equal(2, Winning([(0, C("A♠")), (1, Card.LittleJoker), (2, Card.BigJoker), (3, C("K♠"))]));
+        Arrange(board, [Cs("3♠ 4♦"), [Card.LittleJoker, C("5♦")], Cs("6♣ 6♦"), Cs("7♣ 7♦")], [1, 1, 1, 1], leader: 0, broken: true);
+        Play(board, 0, "3♠");
+        Assert.Equal([Card.LittleJoker], Legal(board, 1)); // a joker follows a spade
+        Assert.Equal("Big joker", Card.Name(Card.BigJoker));
+    }
+
+    [Theory]
+    [InlineData(2, Difficulty.Medium)]
+    [InlineData(5, Difficulty.Medium)]
+    [InlineData(5, Difficulty.Hard)]
+    public void TheComputer_PlaysTheExtras(int variant, Difficulty level)
+    {
+        bool blind = false;
+        for (int seed = 1; seed <= (level == Difficulty.Hard ? 1 : 12); seed++)
+        {
+            var rules = new SpadesRules(new Random(seed));
+            var board = NewBoard(variant);
+            rules.InitializeBoard(board);
+            for (int moves = 0; rules.CheckResult(board) == GameResult.InProgress; moves++)
+            {
+                Assert.True(moves < 8000, "The game should end.");
+                var p = ToMove(board);
+                int m = rules.ChooseAiMove(board, p, level)!.Value;
+                blind |= m / 10000 - 1 == BlindNilFrom;
+                rules.ExecuteMove(board, m / 10000 - 1, m % 10000, p);
+            }
+        }
+        if (level == Difficulty.Medium) Assert.True(blind, "In a dozen games, somebody far enough behind should try a blind nil.");
+    }
 }

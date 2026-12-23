@@ -14,12 +14,12 @@ namespace BoardGames.App.Core.Services;
 /// <list type="bullet">
 /// <item><b>Plain move:</b> one square in any of the eight directions.</item>
 /// <item><b>Canter:</b> leap over an adjacent piece of your own to the empty square beyond, as many times as you
-/// like, turning as you go. Never compulsory. Played here as one move to the square it ends on; it may not
-/// land on a square it has already visited this move, its own starting square included.</item>
+/// like, turning as you go. Never compulsory. Played here as one move to the square it ends on. It may cross
+/// the same square twice, which opens no new squares to end on, but may not end where it began.</item>
 /// <item><b>Jump:</b> leap over an adjacent enemy piece to the empty square beyond, taking it. Compulsory: if any
 /// piece can jump, you must capture (you choose how), and a piece that has jumped must keep jumping while it can.</item>
 /// <item><b>Knight's charge:</b> a knight may canter and then jump in the same move. A knight whose canter ends
-/// next to an enemy it can jump must jump. When you must capture, a knight may do it by a charge.</item>
+/// next to an enemy it can jump must jump, and it may only canter on past one to take a piece elsewhere. When you must capture, a knight may do it by a charge.</item>
 /// <item><b>Castles:</b> you may not plain-move or canter into your own castle, but you may jump into it; a piece
 /// that does, and can't jump on out, must leave it on your next move (jumping out if it can). A piece in the
 /// enemy castle can't leave it, though it may step to the other castle square: twice a game, at most.</item>
@@ -132,8 +132,21 @@ public sealed class CamelotRules : IGameRules, IAiMoveProvider, IMoveNotation, I
     /// <summary>Every square a canter (one leap or several) from <paramref name="from"/> can end on.</summary>
     private static List<Step> CanterSteps(Board board, int from, Player p)
     {
-        var steps = new List<Step>();
-        if (InCastleOf(from, Opponent(p))) return steps;
+        if (InCastleOf(from, Opponent(p))) return [];
+        // A knight that lands beside a piece it can jump may canter on only to capture elsewhere, so the squares
+        // beyond are open to it for a quiet ending only by a way round that passes no such square.
+        bool knight = IsKnight(board, from);
+        var reached = Leaps(board, from, p, stopAtJumps: false);
+        if (!knight) return reached.Select(to => new Step(from, to, StepKind.Canter)).ToList();
+        var quiet = Leaps(board, from, p, stopAtJumps: true).ToHashSet();
+        return reached.Where(to => quiet.Contains(to) || CanJumpAfterCanter(board, from, to, p))
+            .Select(to => new Step(from, to, StepKind.Canter)).ToList();
+    }
+
+    /// <summary>The squares leaps over its own side's pieces can bring the piece on <paramref name="from"/> to, nearest first.</summary>
+    private static List<int> Leaps(Board board, int from, Player p, bool stopAtJumps)
+    {
+        var squares = new List<int>();
         var visited = new HashSet<int> { from };
         var frontier = new Queue<int>();
         frontier.Enqueue(from);
@@ -141,17 +154,18 @@ public sealed class CamelotRules : IGameRules, IAiMoveProvider, IMoveNotation, I
         {
             int at = frontier.Dequeue();
             if (at != from && InCastleOf(at, Opponent(p))) continue; // it can't leave the enemy castle
+            if (stopAtJumps && at != from && CanJumpAfterCanter(board, from, at, p)) continue;
             foreach (var (dr, dc) in Directions)
             {
                 int over = Next(at, dr, dc);
                 if (over < 0 || over == from || board[over] != p) continue;
                 int to = Next(over, dr, dc);
                 if (to < 0 || board[to] != Player.None || InCastleOf(to, p) || !visited.Add(to)) continue;
-                steps.Add(new Step(from, to, StepKind.Canter));
+                squares.Add(to);
                 frontier.Enqueue(to);
             }
         }
-        return steps;
+        return squares;
     }
 
     /// <summary>The jumps a piece standing on <paramref name="from"/> (or arriving there) can make now.</summary>

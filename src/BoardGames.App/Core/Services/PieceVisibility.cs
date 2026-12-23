@@ -44,6 +44,7 @@ public static class PieceVisibility
         {
             // Even your partner's hand is hidden. (Spades keeps its hands in the same cells.)
             if (!WhistRules.IsHandCell(index) || mode == GameMode.CvC) return true;
+            if (game == GameType.Spades && piece == PieceType.King) return false; // not looked at yet, by anyone: a blind nil is still open
             return owner == Viewer(mode, currentPlayer, humanSide);
         }
 

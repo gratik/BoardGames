@@ -10,20 +10,23 @@ namespace BoardGames.App.Core.Services;
 public static class Card
 {
     public const int Count = 52;
+    /// <summary>The two jokers, for games that use them, and the size of a pack with them.</summary>
+    public const int LittleJoker = 52, BigJoker = 53, WithJokers = 54;
     private static readonly string[] Ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
     private static readonly string[] RankWords = ["ace", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "jack", "queen", "king"];
     public static readonly string[] Suits = ["♠", "♥", "♦", "♣"];
     public static readonly string[] SuitWords = ["spades", "hearts", "diamonds", "clubs"];
 
+    public static bool IsJoker(int card) => card >= LittleJoker;
     public static int Suit(int card) => card / 13;
     /// <summary>1 (ace) to 13 (king).</summary>
     public static int Rank(int card) => card % 13 + 1;
-    public static bool IsRed(int card) => Suit(card) is 1 or 2;
+    public static bool IsRed(int card) => Suit(card) is 1 or 2 || card == BigJoker;
     public static int Of(int suit, int rank) => suit * 13 + rank - 1;
     /// <summary>"7♥".</summary>
-    public static string Name(int card) => Ranks[Rank(card) - 1] + Suits[Suit(card)];
+    public static string Name(int card) => IsJoker(card) ? (card == BigJoker ? "Big joker" : "Little joker") : Ranks[Rank(card) - 1] + Suits[Suit(card)];
     /// <summary>"seven of hearts".</summary>
-    public static string Words(int card) => $"{RankWords[Rank(card) - 1]} of {SuitWords[Suit(card)]}";
+    public static string Words(int card) => IsJoker(card) ? Name(card).ToLowerInvariant() : $"{RankWords[Rank(card) - 1]} of {SuitWords[Suit(card)]}";
 }
 
 /// <summary>

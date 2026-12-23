@@ -21,15 +21,19 @@ namespace BoardGames.App.Core.Services;
 ///
 /// Endings: checkmate, or no legal move, loses; dropping a pawn to give checkmate isn't allowed.
 /// The same position four times with the same side to move is a draw (sennichite), unless one side
-/// was checking all the way through, and loses. 400 moves without an end is a draw.
+/// was checking all the way through, and loses. 400 moves without an end is a draw. A king that has
+/// entered the far three ranks can win by the 27-point declaration (nyūgyoku sengen): on your turn, not in
+/// check, with ten other pieces of yours there too, and enough points among those and the pieces in hand
+/// (rook and bishop 5, the rest 1): 28 for Black, 27 for White. Cell <see cref="DeclaredCell"/> keeps who declared.
 /// </summary>
 public sealed class ShogiRules : IGameRules, IAiMoveProvider, IMoveNotation, IPositionHistoryRules, IPhaseDescriber, IGameActions
 {
     public GameType Type => GameType.Shogi;
 
     public const int Size = 11;
-    public const int PendingCell = 0;
-    public const int PromoteFrom = 200_000, DeclineFrom = 200_001;
+    public const int PendingCell = 0, DeclaredCell = 1;
+    public const int PromoteFrom = 200_000, DeclineFrom = 200_001, DeclareFrom = 200_002;
+    public const int BlackNeeds = 28, WhiteNeeds = 27, PiecesNeeded = 10;
     public const int MoveLimit = 400;
 
     // Engine codes: kinds 1–8, promoted kinds +8; positive for Black (X), negative for White (O).
@@ -397,6 +401,7 @@ public sealed class ShogiRules : IGameRules, IAiMoveProvider, IMoveNotation, IPo
     public GameResult CheckResult(Board board, Player playerToMove = Player.None)
     {
         if (!IsValidBoard(board) || Pending(board) >= 0) return GameResult.InProgress;
+        if (Declared(board) != Player.None) return Declared(board).WinFor();
         if (playerToMove is not (Player.X or Player.O)) return GameResult.InProgress;
         var s = Snapshot(board);
         if (KingSquare(s, 1) < 0) return GameResult.OWins;
@@ -407,7 +412,7 @@ public sealed class ShogiRules : IGameRules, IAiMoveProvider, IMoveNotation, IPo
 
     public IReadOnlyList<int> GetAvailableMoves(Board board, Player player)
     {
-        if (!IsValidBoard(board) || player is not (Player.X or Player.O) || Pending(board) >= 0) return [];
+        if (!IsValidBoard(board) || player is not (Player.X or Player.O) || Pending(board) >= 0 || Declared(board) != Player.None) return [];
         int side = SideOf(player);
         return Legal(Snapshot(board), side).Select(m => CellFrom(m, player)).Distinct().ToList();
     }
@@ -418,7 +423,8 @@ public sealed class ShogiRules : IGameRules, IAiMoveProvider, IMoveNotation, IPo
     {
         if (!IsValidBoard(board) || player is not (Player.X or Player.O)) return [];
         if (from is PromoteFrom or DeclineFrom) return PendingMover(board) == player ? [0] : [];
-        if (Pending(board) >= 0) return [];
+        if (from == DeclareFrom) return CanDeclare(board, player) ? [0] : [];
+        if (Pending(board) >= 0 || Declared(board) != Player.None) return [];
         return Legal(Snapshot(board), SideOf(player)).Where(m => CellFrom(m, player) == from).Select(m => GridOf(ToOf(m))).Distinct().ToList();
     }
 
@@ -432,6 +438,12 @@ public sealed class ShogiRules : IGameRules, IAiMoveProvider, IMoveNotation, IPo
             int cell = Pending(board);
             if (from == PromoteFrom) board.SetCount(cell, 1);
             board.SetCount(PendingCell, 0);
+            return;
+        }
+        if (from == DeclareFrom)
+        {
+            if (!CanDeclare(board, player)) throw new InvalidOperationException("Not enough to declare.");
+            board.SetCount(DeclaredCell, (int)player);
             return;
         }
         var options = Legal(Snapshot(board), SideOf(player)).Where(m => CellFrom(m, player) == from && GridOf(ToOf(m)) == to).ToList();
@@ -451,12 +463,53 @@ public sealed class ShogiRules : IGameRules, IAiMoveProvider, IMoveNotation, IPo
     public bool IsInCheck(Board board, Player player) =>
         IsValidBoard(board) && player is Player.X or Player.O && InCheck(Snapshot(board), SideOf(player));
 
+    // ── The entering king (jishōgi) ─────────────────────────────────
+
+    /// <summary>Who has won by declaring, or None.</summary>
+    public static Player Declared(Board board) => (Player)board.GetCount(DeclaredCell);
+
+    /// <summary>
+    /// Whether <paramref name="player"/>'s king is in the far three ranks, how many other pieces of theirs are
+    /// there, and what those and the pieces in hand are worth.
+    /// </summary>
+    public static (bool KingIn, int Pieces, int Points) EnteringKing(Board board, Player player)
+    {
+        var s = Snapshot(board);
+        int side = SideOf(player), pieces = 0, points = 0;
+        bool kingIn = false;
+        for (int sq = 0; sq < 81; sq++)
+        {
+            int kind = s[sq] * side;
+            if (kind <= 0 || !InZone(side, sq / 9)) continue;
+            if (kind == K) { kingIn = true; continue; }
+            pieces++;
+            points += PointsOf(kind);
+        }
+        int hand = HandBase + (side > 0 ? 0 : 8);
+        for (int kind = P; kind <= R; kind++) points += s[hand + kind] * PointsOf(kind);
+        return (kingIn, pieces, points);
+    }
+
+    private static int PointsOf(int kind) => kind is B or R or Horse or Dragon ? 5 : 1;
+
+    public static int PointsNeeded(Player player) => player == Player.X ? BlackNeeds : WhiteNeeds;
+
+    private static bool CanDeclare(Board board, Player player)
+    {
+        if (player is not (Player.X or Player.O) || Pending(board) >= 0 || Declared(board) != Player.None) return false;
+        var (kingIn, pieces, points) = EnteringKing(board, player);
+        return kingIn && pieces >= PiecesNeeded && points >= PointsNeeded(player) && !InCheck(Snapshot(board), SideOf(player));
+    }
+
     // ── Actions, phases and history ─────────────────────────────────
 
-    public IReadOnlyList<GameAction> GetActions(Board board, Player player) =>
-        IsValidBoard(board) && PendingMover(board) == player
-            ? [new GameAction("Promote", PromoteFrom, 0), new GameAction("Don't promote", DeclineFrom, 0)]
-            : [];
+    public IReadOnlyList<GameAction> GetActions(Board board, Player player)
+    {
+        if (!IsValidBoard(board)) return [];
+        if (PendingMover(board) == player && player != Player.None)
+            return [new GameAction("Promote", PromoteFrom, 0), new GameAction("Don't promote", DeclineFrom, 0)];
+        return CanDeclare(board, player) ? [new GameAction("Declare a win (entering king)", DeclareFrom, 0, Primary: true)] : [];
+    }
 
     public string? DescribePhase(Board board, Player toMove)
     {
@@ -464,12 +517,18 @@ public sealed class ShogiRules : IGameRules, IAiMoveProvider, IMoveNotation, IPo
         if (PendingMover(board) == toMove)
             return $"Your piece on {SquareName(Pending(board))} may promote: press Promote, or Don't promote to keep it as it is.";
         if (IsInCheck(board, toMove)) return "Your king is in check: move it, block, capture the attacker or drop a piece in the way.";
+        var (kingIn, pieces, points) = EnteringKing(board, toMove);
+        if (kingIn && Declared(board) == Player.None)
+            return CanDeclare(board, toMove)
+                ? $"Your king has entered, with {points} points: you can declare a win."
+                : $"Your king has entered. To declare a win you need {PiecesNeeded} other pieces in the far three ranks (you have {pieces}) and {PointsNeeded(toMove)} points (you have {points}).";
         return null;
     }
 
     public (GameResult Result, string Reason)? CheckHistory(IReadOnlyList<Board> positions, Player toMove)
     {
         if (positions.Count == 0 || !IsValidBoard(positions[^1]) || Pending(positions[^1]) >= 0) return null;
+        if (Declared(positions[^1]) is var winner and not Player.None) return (winner.WinFor(), "Entering king: won by declaration");
         // Every turn ends with exactly one position without a promotion waiting.
         var turns = positions.Where(b => IsValidBoard(b) && Pending(b) < 0).ToList();
         if (turns.Count > MoveLimit) return (GameResult.Draw, $"{MoveLimit} moves without a result");
@@ -519,6 +578,7 @@ public sealed class ShogiRules : IGameRules, IAiMoveProvider, IMoveNotation, IPo
         if (!IsValidBoard(before)) return null;
         if (from == PromoteFrom) return "Promotes";
         if (from == DeclineFrom) return "Doesn't promote";
+        if (from == DeclareFrom) return "Declares a win";
         if (HandOf(from) is { } hand) return $"{Letter(hand.Kind)}*{SquareName(to)}";
         if (!IsSquare(from) || !IsSquare(to)) return null;
         var s = Snapshot(before);
@@ -636,6 +696,7 @@ public sealed class ShogiRules : IGameRules, IAiMoveProvider, IMoveNotation, IPo
             return ((promote >= keep ? PromoteFrom : DeclineFrom) + 1) * 10000;
         }
 
+        if (CanDeclare(board, player)) return (DeclareFrom + 1) * 10000;
         if (GetAvailableMoves(board, player).Count == 0) return null;
         var s = Snapshot(board);
         var root = Legal(s, side);

@@ -21,6 +21,13 @@ namespace BoardGames.App.Core.Services;
 /// toward the partner's bid; they count as bags.</item>
 /// <item>The first side to the target wins (the higher score if both get there in the same hand); a side
 /// that falls to −200 loses.</item>
+/// <item><b>Blind nil</b> (<see cref="AllowsBlindNil"/>): a player whose side is 100 or more behind may bid nil
+/// before looking at their cards, for 200 points either way. Once everyone has bid they pass two cards to
+/// their partner, who passes any two back. One player a side.</item>
+/// <item><b>Ten for 200</b> (<see cref="TenForTwoHundred"/>): a side whose bids add up to exactly ten scores 200
+/// for making it, or loses 200.</item>
+/// <item><b>Jokers high</b> (<see cref="JokersHigh"/>): the big and little jokers are the two highest spades,
+/// and take the place of the twos of hearts and clubs.</item>
 /// </list>
 /// Each shuffle is part of its deal move (a seed), so replays, undo and shared games deal the same cards.
 /// <para>
@@ -38,14 +45,14 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     public const int Size = 20, Seats = 4, SpadeSuit = 0, Offset = 10_000;
     public const int TurnCell = 0, StageCell = 1, DealerCell = 2, LeaderCell = 3, TrickCountCell = 4, BrokenCell = 5,
         HandNoCell = 6, TricksPlayedCell = 7, VoidStart = 10;
-    public const int ScoreStart = 20, BagsStart = 24, LastStart = 26;
+    public const int ScoreStart = 20, BagsStart = 24, LastStart = 26, PassedStart = 30, BlindCell = 34, PassCountCell = 35;
     public const int TrickStart = 140, WonStart = 150, DealSpot = 158, BidStart = 160;
     public const int HandStart = 200, HandSlots = 13;
-    public const int DealFrom = 1000, BidFrom = 900, Seeds = 100_000;
+    public const int DealFrom = 1000, BidFrom = 900, BlindNilFrom = 920, LookFrom = 921, ReturnFrom = 930, Seeds = 100_000;
     public static readonly int[] PlayerCounts = [4];
-    public static readonly string[] Variants = ["Game to 500", "Short game to 300"];
+    public static readonly string[] Variants = ["Game to 500", "Short game to 300", "500 with blind nil", "500 with ten for 200", "500 with jokers high", "500 with all three extras"];
 
-    public enum Stage { Deal = 0, Play = 1, Bid = 2 }
+    public enum Stage { Deal = 0, Play = 1, Bid = 2, Pass = 3 }
 
     private readonly Random _random;
 
@@ -56,7 +63,13 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     private static bool IsValidBoard(Board board) => board.Size == Size && board.Depth == 1 && board.Players == Seats;
 
     public static int Target(Board board) => board.Variant == 1 ? 300 : 500;
-    public const int Floor = -200;
+    public const int Floor = -200, BlindNilBehind = 100;
+    public static bool AllowsBlindNil(Board board) => board.Variant is 2 or 5;
+    public static bool TenForTwoHundred(Board board) => board.Variant is 3 or 5;
+    public static bool JokersHigh(Board board) => board.Variant is 4 or 5;
+
+    /// <summary>The two cards passed with a blind nil, which only the players passing them may see.</summary>
+    public static bool IsSecret(int cell) => cell is PassedStart or PassedStart + 1;
 
     // ── Seats, sides and cards ──────────────────────────────────────
 
@@ -82,9 +95,23 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     public static int Bid(Board board, int seat) => board.GetCount(BidCell(seat)) - 1;
     public static int TricksOf(Board board, int seat) => board.GetCount(WonStart + seat);
     public static int SideTricks(Board board, int side) => TricksOf(board, side) + TricksOf(board, side + 2);
+    /// <summary>Whether a seat bid nil without looking at its cards.</summary>
+    public static bool BidBlind(Board board, int seat) => (board.GetCount(BlindCell) >> seat & 1) == 1;
+
+    /// <summary>Whether a seat's cards still lie face down: it may yet bid nil blind. They are held as kings until it looks.</summary>
+    public static bool Unseen(Board board, int seat) => board.GetPiece(HandCell(seat, 0)) == PieceType.King;
+
     public static bool Broken(Board board) => board.GetCount(BrokenCell) > 0;
 
-    public static int Rank(int card) => Card.Rank(card) == 1 ? 14 : Card.Rank(card);
+    public static int Rank(int card) => Card.IsJoker(card) ? card - Card.LittleJoker + 15 : Card.Rank(card) == 1 ? 14 : Card.Rank(card);
+
+    /// <summary>A card's suit, the jokers being the two highest spades.</summary>
+    public static int SuitOf(int card) => Card.IsJoker(card) ? SpadeSuit : Card.Suit(card);
+
+    /// <summary>The 52 cards played with: with jokers, they take the place of the twos of hearts and clubs.</summary>
+    public static IEnumerable<int> Pack(Board board) => JokersHigh(board)
+        ? Enumerable.Range(0, Card.WithJokers).Where(c => c != Card.Of(1, 2) && c != Card.Of(3, 2))
+        : Enumerable.Range(0, Card.Count);
 
     public static List<int> Hand(Board board, int seat)
     {
@@ -106,24 +133,25 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     }
 
     /// <summary>Who's winning a trick so far: the highest spade, else the highest card of the suit led.</summary>
-    public static int Winning(IReadOnlyList<(int Seat, int Card)> trick) => WhistRules.Winning(trick, SpadeSuit);
+    public static int Winning(IReadOnlyList<(int Seat, int Card)> trick) => trick.MaxBy(t => (SuitOf(t.Card) == SpadeSuit ? 200 : SuitOf(t.Card) == SuitOf(trick[0].Card) ? 100 : 0) + Rank(t.Card)).Seat;
 
     /// <summary>Hands are kept by suit, with spades on the right, and by rank.</summary>
     private static int SortKey(int card)
     {
-        int place = Card.Suit(card) switch { 2 => 0, 3 => 1, 1 => 2, _ => 3 }; // diamonds, clubs, hearts, then spades: colours alternate
+        int place = SuitOf(card) switch { 2 => 0, 3 => 1, 1 => 2, _ => 3 }; // diamonds, clubs, hearts, then spades: colours alternate
         return place * 20 + Rank(card);
     }
 
-    private static void SetHand(Board board, int seat, IEnumerable<int> cards)
+    private static void SetHand(Board board, int seat, IEnumerable<int> cards, bool faceDown = false)
     {
-        var sorted = cards.OrderBy(SortKey).ToList();
+        // Face down even to their holder, they stay in the order they were dealt.
+        var sorted = faceDown ? cards.ToList() : cards.OrderBy(SortKey).ToList();
         for (int j = 0; j < HandSlots; j++)
         {
             int cell = HandCell(seat, j);
             board.UndoMove(cell);
             if (j >= sorted.Count) continue;
-            board.MakeMove(cell, PlayerAt(seat), PieceType.Pawn);
+            board.MakeMove(cell, PlayerAt(seat), faceDown ? PieceType.King : PieceType.Pawn);
             board.SetCount(cell, sorted[j] + 1);
         }
     }
@@ -155,7 +183,7 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
 
     private static void Deal(Board board, int seed, int dealer)
     {
-        var pack = Enumerable.Range(0, Card.Count).ToArray();
+        var pack = Pack(board).ToArray();
         var rng = new Random(seed);
         for (int i = pack.Length - 1; i > 0; i--)
         {
@@ -165,7 +193,7 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         for (int seat = 0; seat < Seats; seat++)
         {
             int k = (seat - dealer - 1 + 2 * Seats) % Seats;
-            SetHand(board, seat, Enumerable.Range(0, 13).Select(r => pack[r * Seats + k]));
+            SetHand(board, seat, Enumerable.Range(0, 13).Select(r => pack[r * Seats + k]), faceDown: MayBidBlind(board, seat));
             SetCard(board, TrickCell(seat), -1);
             SetPile(board, WonStart + seat, 0);
             board.UndoMove(BidCell(seat));
@@ -176,11 +204,16 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         board.SetCount(TrickCountCell, 0);
         board.SetCount(TricksPlayedCell, 0);
         board.SetCount(BrokenCell, 0);
+        board.SetCount(BlindCell, 0);
+        board.SetCount(PassCountCell, 0);
         board.SetCount(StageCell, (int)Stage.Bid);
         int eldest = (dealer + 1) % Seats;
         board.SetCount(LeaderCell, eldest);
         board.SetCount(TurnCell, eldest);
     }
+
+    private static bool MayBidBlind(Board board, int seat) =>
+        AllowsBlindNil(board) && Score(board, 1 - SideOf(seat)) - Score(board, SideOf(seat)) >= BlindNilBehind;
 
     /// <summary>Lays out a hand in play as given (for tests): the four hands and bids, and <paramref name="leader"/> to lead.</summary>
     public static void Arrange(Board board, IReadOnlyList<IReadOnlyList<int>> hands, IReadOnlyList<int> bids, int leader, bool broken = false, int tricksPlayed = 0)
@@ -212,10 +245,10 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         if (trick.Count == 0)
         {
             if (broken) return hand;
-            var side = hand.Where(c => Card.Suit(c) != SpadeSuit).ToList();
+            var side = hand.Where(c => SuitOf(c) != SpadeSuit).ToList();
             return side.Count > 0 ? side : hand;
         }
-        var follow = hand.Where(c => Card.Suit(c) == Card.Suit(trick[0].Card)).ToList();
+        var follow = hand.Where(c => SuitOf(c) == SuitOf(trick[0].Card)).ToList();
         return follow.Count > 0 ? follow : hand;
     }
 
@@ -224,6 +257,9 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
 
     public static bool IsDeal(int from) => from >= DealFrom && from < DealFrom + Seeds;
     public static bool IsBid(int from) => from >= BidFrom && from <= BidFrom + 13;
+
+    /// <summary>Whether <paramref name="from"/> passes back one of the two cards a blind nil bidder passed over.</summary>
+    private static bool IsReturn(int from) => from is ReturnFrom or ReturnFrom + 1;
 
     private static IEnumerable<int> Destinations(Board board, int from, Player player)
     {
@@ -234,7 +270,13 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
                 if (IsDeal(from)) yield return DealSpot;
                 break;
             case Stage.Bid:
-                if (IsBid(from)) yield return BidCell(seat);
+                if (Unseen(board, seat) ? from == LookFrom || (from == BlindNilFrom && !BidBlind(board, (seat + 2) % Seats)) : IsBid(from))
+                    yield return BidCell(seat);
+                break;
+            case Stage.Pass:
+                if ((IsHandCell(from) && HandSeat(from) == seat && board.GetCount(from) > 0)
+                    || (IsReturn(from) && board.GetCount(PassCountCell) >= 2 && board.GetCount(PassedStart + from - ReturnFrom) > 0))
+                    yield return BidCell((seat + 2) % Seats);
                 break;
             default:
                 if (IsHandCell(from) && HandSeat(from) == seat && board.GetCount(from) > 0 && Legal(board, seat).Contains(board.GetCount(from) - 1))
@@ -247,8 +289,9 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     {
         if (!Turn(board, player)) return [];
         if (StageOf(board) == Stage.Deal) return [DealFrom];
-        if (StageOf(board) == Stage.Bid) return Enumerable.Range(BidFrom, 14).ToList();
         int seat = SeatOf(player);
+        if (StageOf(board) == Stage.Bid)
+            return (Unseen(board, seat) ? [BlindNilFrom, LookFrom] : Enumerable.Range(BidFrom, 14)).Where(f => Destinations(board, f, player).Any()).ToList();
         return Enumerable.Range(0, HandSlots).Select(j => HandCell(seat, j)).Where(c => Destinations(board, c, player).Any()).ToList();
     }
 
@@ -263,8 +306,15 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             string label = board.GetCount(HandNoCell) == 0 ? "🃏 Shuffle and deal" : "🃏 Deal the next hand";
             return [new GameAction(label, DealFrom + _random.Next(Seeds), DealSpot, Primary: true, Cell: DealSpot)];
         }
+        int seat = SeatOf(player);
+        if (StageOf(board) == Stage.Pass)
+            return new[] { ReturnFrom, ReturnFrom + 1 }.Where(f => Destinations(board, f, player).Any())
+                .Select(f => new GameAction($"Pass back the {Card.Name(board.GetCount(PassedStart + f - ReturnFrom) - 1)}", f, BidCell((seat + 2) % Seats))).ToList();
         if (StageOf(board) != Stage.Bid) return [];
-        int seat = SeatOf(player), suggested = SuggestBid(Hand(board, seat), Bid(board, (seat + 2) % Seats), allowNil: true);
+        if (Unseen(board, seat))
+            return new[] { new GameAction("Look at your cards", LookFrom, BidCell(seat), Primary: true), new GameAction("Bid blind nil (200)", BlindNilFrom, BidCell(seat)) }
+                .Where(a => Destinations(board, a.From, player).Any()).ToList();
+        int suggested = SuggestBid(Hand(board, seat), Bid(board, (seat + 2) % Seats), allowNil: true);
         return Enumerable.Range(0, 14)
             .Select(b => new GameAction(b == 0 ? "Bid nil" : $"Bid {b}", BidFrom + b, BidCell(seat), Primary: b == suggested))
             .ToList();
@@ -280,15 +330,23 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     {
         int seat = SeatOf(player);
         if (IsDeal(from)) { Deal(board, from - DealFrom, seat); return; }
-        if (IsBid(from))
+        if (from == LookFrom) { SetHand(board, seat, Hand(board, seat)); return; }
+        if (StageOf(board) == Stage.Pass) { PassCard(board, seat, from); return; }
+        if (IsBid(from) || from == BlindNilFrom)
         {
+            bool blind = from == BlindNilFrom;
+            if (blind)
+            {
+                board.SetCount(BlindCell, board.GetCount(BlindCell) | 1 << seat);
+                SetHand(board, seat, Hand(board, seat));
+            }
             board.MakeMove(BidCell(seat), player, PieceType.Mark);
-            board.SetCount(BidCell(seat), from - BidFrom + 1);
+            board.SetCount(BidCell(seat), blind ? 1 : from - BidFrom + 1);
             int next = (seat + 1) % Seats;
             if (Enumerable.Range(0, Seats).All(s => Bid(board, s) >= 0))
             {
-                board.SetCount(StageCell, (int)Stage.Play);
-                next = board.GetCount(LeaderCell);
+                StartPassOrPlay(board, -1);
+                return;
             }
             board.SetCount(TurnCell, next);
             return;
@@ -305,9 +363,9 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             board.SetCount(TrickCountCell, 0);
         }
         var trick = Trick(board);
-        if (trick.Count > 0 && Card.Suit(card) != Card.Suit(trick[0].Card))
-            board.SetCount(VoidStart + seat, board.GetCount(VoidStart + seat) | 1 << Card.Suit(trick[0].Card));
-        if (Card.Suit(card) == SpadeSuit) board.SetCount(BrokenCell, 1);
+        if (trick.Count > 0 && SuitOf(card) != SuitOf(trick[0].Card))
+            board.SetCount(VoidStart + seat, board.GetCount(VoidStart + seat) | 1 << SuitOf(trick[0].Card));
+        if (SuitOf(card) == SpadeSuit) board.SetCount(BrokenCell, 1);
         SetCard(board, TrickCell(seat), card, player);
         int count = trick.Count + 1;
         board.SetCount(TrickCountCell, count);
@@ -322,19 +380,73 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         if (played == 13) EndHand(board);
     }
 
-    /// <summary>A side's score for a hand and the bags it took, from its bids and each player's tricks.</summary>
-    public static (int Points, int Bags) HandScore(int bidA, int bidB, int tricksA, int tricksB)
+    /// <summary>On to the next blind nil bidder's pass after <paramref name="after"/>, or to the play once there are none.</summary>
+    private static void StartPassOrPlay(Board board, int after)
+    {
+        int bidder = Enumerable.Range(after + 1, Seats - 1 - after).FirstOrDefault(s => BidBlind(board, s), -1);
+        board.SetCount(PassCountCell, 0);
+        board.SetCount(StageCell, (int)(bidder >= 0 ? Stage.Pass : Stage.Play));
+        board.SetCount(TurnCell, bidder >= 0 ? bidder : board.GetCount(LeaderCell));
+    }
+
+    /// <summary>
+    /// One card of a blind nil's exchange. The bidder's two wait in <see cref="PassedStart"/>; their partner
+    /// then passes back any two, from hand or from those, and keeps the rest.
+    /// </summary>
+    private static void PassCard(Board board, int seat, int from)
+    {
+        int partner = (seat + 2) % Seats, done = board.GetCount(PassCountCell);
+        int card;
+        if (IsReturn(from))
+        {
+            card = board.GetCount(PassedStart + from - ReturnFrom) - 1;
+            board.SetCount(PassedStart + from - ReturnFrom, 0);
+        }
+        else
+        {
+            card = board.GetCount(from) - 1;
+            var hand = Hand(board, seat);
+            hand.Remove(card);
+            // Room in hand now for a card that was passed over; the bidder's own pass leaves a gap instead.
+            SetHand(board, seat, hand);
+        }
+        board.SetCount(PassCountCell, ++done);
+        if (done <= 2)
+        {
+            board.SetCount(PassedStart + done - 1, card + 1);
+            if (done == 2) board.SetCount(TurnCell, partner);
+            return;
+        }
+        SetHand(board, partner, [.. Hand(board, partner), card]);
+        if (done < 4) return;
+        var kept = Hand(board, seat);
+        for (int k = 0; k < 2; k++)
+        {
+            if (board.GetCount(PassedStart + k) > 0) kept.Add(board.GetCount(PassedStart + k) - 1);
+            board.SetCount(PassedStart + k, 0);
+        }
+        SetHand(board, seat, kept);
+        StartPassOrPlay(board, partner);
+    }
+
+    /// <summary>
+    /// A side's score for a hand and the bags it took, from its bids and each player's tricks;
+    /// <paramref name="blindA"/> and <paramref name="blindB"/> mark a nil bid blind, and with <paramref name="ten"/> a
+    /// contract of exactly ten is worth 200.
+    /// </summary>
+    public static (int Points, int Bags) HandScore(int bidA, int bidB, int tricksA, int tricksB, bool blindA = false, bool blindB = false, bool ten = false)
     {
         int points = 0, bags = 0, contract = 0, counted = 0;
-        foreach (var (bid, tricks) in new[] { (bidA, tricksA), (bidB, tricksB) })
+        foreach (var (bid, tricks, blind) in new[] { (bidA, tricksA, blindA), (bidB, tricksB, blindB) })
         {
-            if (bid == 0) { points += tricks == 0 ? 100 : -100; bags += tricks; }
+            if (bid == 0) { points += (tricks == 0 ? 100 : -100) * (blind ? 2 : 1); bags += tricks; }
             else { contract += bid; counted += tricks; }
         }
         if (contract > 0)
         {
-            if (counted >= contract) { points += 10 * contract + (counted - contract); bags += counted - contract; }
-            else points -= 10 * contract;
+            int worth = ten && contract == 10 ? 200 : 10 * contract;
+            if (counted >= contract) { points += worth + (counted - contract); bags += counted - contract; }
+            else points -= worth;
         }
         else bags += counted;
         return (points, bags);
@@ -344,7 +456,8 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     {
         for (int side = 0; side < 2; side++)
         {
-            var (points, bags) = HandScore(Bid(board, side), Bid(board, side + 2), TricksOf(board, side), TricksOf(board, side + 2));
+            var (points, bags) = HandScore(Bid(board, side), Bid(board, side + 2), TricksOf(board, side), TricksOf(board, side + 2),
+                BidBlind(board, side), BidBlind(board, side + 2), TenForTwoHundred(board));
             int total = Bags(board, side) + bags;
             while (total >= 10) { total -= 10; points -= 100; }
             board.SetCount(BagsStart + side, total);
@@ -399,6 +512,9 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     {
         if (IsDeal(from)) return before.GetCount(HandNoCell) == 0 ? "shuffles and deals" : "deals the next hand";
         if (IsBid(from)) return $"bids {BidWords(from - BidFrom)}";
+        if (from == BlindNilFrom) return "bids nil blind";
+        if (from == LookFrom) return "looks at their cards";
+        if (StageOf(before) == Stage.Pass) return "passes a card to their partner"; // never which: only the two of them know
         if (!IsTrickCell(to)) return null;
         string text = $"plays the {Card.Name(before.GetCount(from) - 1)}";
         if (after.GetCount(TrickCountCell) == Seats)
@@ -420,18 +536,25 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         {
             case Stage.Deal:
                 return board.GetCount(HandNoCell) == 0 ? "Shuffle the cards and deal thirteen each." : $"{HandText(board)} {scores}Deal the next hand.";
+            case Stage.Pass:
+                int waiting = board.GetCount(PassCountCell);
+                return waiting < 2
+                    ? $"You bid nil blind. Pass two cards to {name(PlayerAt(partner))}: pick a card, then their bid. ({2 - waiting} to go.)"
+                    : $"{name(PlayerAt(partner))} bid nil blind and passed you {string.Join(" and ", Enumerable.Range(0, 2).Select(k => board.GetCount(PassedStart + k)).Where(c => c > 0).Select(c => Card.Name(c - 1)) is var cards && cards.Any() ? cards : ["two cards"])}. Pass two cards back, from your hand or with the buttons. ({4 - waiting} to go.)";
+            case Stage.Bid when Unseen(board, seat):
+                return $"{scores}Your side is {BlindNilBehind} or more behind, so you may bid nil before you look at your cards: 200 points if you take no tricks, minus 200 if you take any.";
             case Stage.Bid:
-                string partnerBid = Bid(board, partner) >= 0 ? $"{name(PlayerAt(partner))} bid {BidWords(Bid(board, partner))}. " : "";
-                return $"{scores}{partnerBid}Bid how many tricks you'll take, or nil to take none. The highlighted bid is a fair guess.";
+                string partnerBid = Bid(board, partner) >= 0 ? $"{name(PlayerAt(partner))} bid {BidWords(Bid(board, partner))}{(BidBlind(board, partner) ? " blind" : "")}. " : "";
+                return $"{scores}{partnerBid}Bid how many tricks you'll take, or nil to take none.{(TenForTwoHundred(board) ? " Bids adding up to exactly 10 are worth 200." : "")} The highlighted bid is a fair guess.";
         }
         string bids = $"Your side bid {SideBidText(board, side)} and has {SideTricks(board, side)}; theirs bid {SideBidText(board, 1 - side)} and has {SideTricks(board, 1 - side)}. ";
         var trick = Trick(board);
         if (trick.Count is 0 or Seats)
-            return Broken(board) || Hand(board, seat).All(c => Card.Suit(c) == SpadeSuit)
+            return Broken(board) || Hand(board, seat).All(c => SuitOf(c) == SpadeSuit)
                 ? $"{bids}Your lead."
                 : $"{bids}Your lead. Spades aren't broken yet, so lead another suit.";
-        string led = Card.SuitWords[Card.Suit(trick[0].Card)];
-        return Hand(board, seat).Any(c => Card.Suit(c) == Card.Suit(trick[0].Card))
+        string led = Card.SuitWords[SuitOf(trick[0].Card)];
+        return Hand(board, seat).Any(c => SuitOf(c) == SuitOf(trick[0].Card))
             ? $"{bids}Follow suit: play one of your {led}."
             : $"{bids}You have no {led}: trump with a spade, or throw any card.";
     }
@@ -465,13 +588,14 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     public static double Estimate(IReadOnlyList<int> hand)
     {
         double tricks = 0;
-        int spades = hand.Count(c => Card.Suit(c) == SpadeSuit);
+        int spades = hand.Count(c => SuitOf(c) == SpadeSuit);
         for (int suit = 0; suit < 4; suit++)
         {
-            var ranks = hand.Where(c => Card.Suit(c) == suit).Select(Rank).OrderByDescending(r => r).ToList();
+            var ranks = hand.Where(c => SuitOf(c) == suit).Select(Rank).OrderByDescending(r => r).ToList();
             int len = ranks.Count;
             if (suit == SpadeSuit)
             {
+                tricks += ranks.Count(r => r > 14); // jokers
                 if (ranks.Contains(14)) tricks += 1;
                 if (ranks.Contains(13)) tricks += len >= 2 ? 0.9 : 0.4;
                 if (ranks.Contains(12)) tricks += len >= 3 ? 0.6 : 0.2;
@@ -493,8 +617,8 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     public static int SuggestBid(IReadOnlyList<int> hand, int partnerBid, bool allowNil)
     {
         double est = Estimate(hand);
-        int highSpades = hand.Count(c => Card.Suit(c) == SpadeSuit && Rank(c) >= 11);
-        int spades = hand.Count(c => Card.Suit(c) == SpadeSuit);
+        int highSpades = hand.Count(c => SuitOf(c) == SpadeSuit && Rank(c) >= 11);
+        int spades = hand.Count(c => SuitOf(c) == SpadeSuit);
         bool aces = hand.Any(c => Rank(c) == 14);
         if (allowNil && partnerBid != 0 && est < 1.3 && highSpades == 0 && spades <= 3 && !aces) return 0;
         return Math.Clamp((int)Math.Round(est), 1, 13);
@@ -507,10 +631,27 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         if (StageOf(board) == Stage.Deal) return Encode(DealFrom + _random.Next(Seeds), DealSpot);
         if (StageOf(board) == Stage.Bid)
         {
+            if (Unseen(board, seat))
+            {
+                // A blind nil fails more often than not: worth it only when the game is slipping away.
+                int them = Score(board, 1 - SideOf(seat)), us = Score(board, SideOf(seat));
+                bool desperate = difficulty != Difficulty.Easy && them >= Target(board) - 100 && them - us >= 200 && !BidBlind(board, (seat + 2) % Seats);
+                return Encode(desperate ? BlindNilFrom : LookFrom, BidCell(seat));
+            }
             var mine = Hand(board, seat);
             int bid = SuggestBid(mine, Bid(board, (seat + 2) % Seats), allowNil: difficulty != Difficulty.Easy);
             if (difficulty == Difficulty.Easy) bid = Math.Clamp(bid + _random.Next(-1, 2), 1, 13);
             return Encode(BidFrom + bid, BidCell(seat));
+        }
+        if (StageOf(board) == Stage.Pass)
+        {
+            // The nil bidder sheds what is likeliest to win a trick; their partner gives back what is least likely to.
+            var choices = Enumerable.Range(0, HandSlots).Select(j => HandCell(seat, j)).Concat([ReturnFrom, ReturnFrom + 1])
+                .Where(f => Destinations(board, f, player).Any())
+                .Select(f => (From: f, Card: board.GetCount(IsReturn(f) ? PassedStart + f - ReturnFrom : f) - 1));
+            int Danger(int c) => Rank(c) + (SuitOf(c) == SpadeSuit ? 10 : 0);
+            var pick = board.GetCount(PassCountCell) < 2 ? choices.MaxBy(c => Danger(c.Card)) : choices.MinBy(c => Danger(c.Card));
+            return Encode(pick.From, BidCell((seat + 2) % Seats));
         }
         var hand = Hand(board, seat);
         var legal = Legal(board, seat);
@@ -527,20 +668,20 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         return Encode(HandCell(seat, hand.IndexOf(card)), TrickCell(seat));
     }
 
-    /// <summary>The cards played to finished tricks this hand: everything not in a hand or on the table.</summary>
+    /// <summary>The cards out of play: those gone in finished tricks, and any not in the pack at all (jokers, or the twos they replace).</summary>
     private static HashSet<int> Played(Board board)
     {
         var held = new HashSet<int>();
         for (int s = 0; s < Seats; s++) foreach (int c in Hand(board, s)) held.Add(c);
         if (board.GetCount(TrickCountCell) < Seats) foreach (var t in Trick(board)) held.Add(t.Card);
-        return Enumerable.Range(0, Card.Count).Where(c => !held.Contains(c)).ToHashSet();
+        return Enumerable.Range(0, Card.WithJokers).Where(c => !held.Contains(c)).ToHashSet();
     }
 
     /// <summary>Whether a card is the highest of its suit still out, so it will win unless trumped.</summary>
     private static bool IsTop(int card, List<int> hand, ISet<int> played, IEnumerable<int> table) =>
-        Enumerable.Range(Rank(card) + 1, 14 - Rank(card)).All(r =>
+        Enumerable.Range(Rank(card) + 1, (SuitOf(card) == SpadeSuit ? 16 : 14) - Rank(card)).All(r =>
         {
-            int c = Card.Of(Card.Suit(card), r == 14 ? 1 : r);
+            int c = r > 14 ? Card.LittleJoker + r - 15 : Card.Of(SuitOf(card), r == 14 ? 1 : r);
             return played.Contains(c) || hand.Contains(c) || table.Contains(c);
         });
 
@@ -548,9 +689,9 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     private static int Duck(int seat, List<int> legal, List<(int Seat, int Card)> trick)
     {
         var losers = trick.Count == 0 ? legal : legal.Where(c => Winning([.. trick, (seat, c)]) != seat).ToList();
-        if (losers.Count == 0) return legal.OrderBy(c => Card.Suit(c) == SpadeSuit ? 1 : 0).ThenBy(Rank).First();
-        if (trick.Count == 0) return losers.OrderBy(c => Card.Suit(c) == SpadeSuit ? 1 : 0).ThenBy(Rank).First(); // lead low
-        return losers.OrderByDescending(c => Card.Suit(c) == Card.Suit(trick[0].Card) || Card.Suit(c) == SpadeSuit ? 0 : 1).ThenByDescending(Rank).First();
+        if (losers.Count == 0) return legal.OrderBy(c => SuitOf(c) == SpadeSuit ? 1 : 0).ThenBy(Rank).First();
+        if (trick.Count == 0) return losers.OrderBy(c => SuitOf(c) == SpadeSuit ? 1 : 0).ThenBy(Rank).First(); // lead low
+        return losers.OrderByDescending(c => SuitOf(c) == SuitOf(trick[0].Card) || SuitOf(c) == SpadeSuit ? 0 : 1).ThenByDescending(Rank).First();
     }
 
     private static int MediumPlay(int seat, List<int> hand, List<int> legal, List<(int Seat, int Card)> trick, ISet<int> played, int[] bids, int[] won)
@@ -568,13 +709,13 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         {
             if (made) return Duck(seat, legal, trick);
             // Lead a sure winner outside spades, or with plenty of spades draw them; otherwise low from the longest side suit.
-            var winner = legal.Where(c => Card.Suit(c) != SpadeSuit && IsTop(c, hand, played, table)).OrderByDescending(Rank).FirstOrDefault(-1);
+            var winner = legal.Where(c => SuitOf(c) != SpadeSuit && IsTop(c, hand, played, table)).OrderByDescending(Rank).FirstOrDefault(-1);
             if (winner >= 0) return winner;
-            if (hand.Count(c => Card.Suit(c) == SpadeSuit) >= 5 && legal.Any(c => Card.Suit(c) == SpadeSuit)) return legal.Where(c => Card.Suit(c) == SpadeSuit).MaxBy(Rank);
-            var sideSuits = legal.Where(c => Card.Suit(c) != SpadeSuit).ToList();
+            if (hand.Count(c => SuitOf(c) == SpadeSuit) >= 5 && legal.Any(c => SuitOf(c) == SpadeSuit)) return legal.Where(c => SuitOf(c) == SpadeSuit).MaxBy(Rank);
+            var sideSuits = legal.Where(c => SuitOf(c) != SpadeSuit).ToList();
             if (sideSuits.Count == 0) sideSuits = legal;
-            int longest = sideSuits.GroupBy(Card.Suit).MaxBy(g => g.Count())!.Key;
-            return sideSuits.Where(c => Card.Suit(c) == longest).MinBy(Rank);
+            int longest = sideSuits.GroupBy(SuitOf).MaxBy(g => g.Count())!.Key;
+            return sideSuits.Where(c => SuitOf(c) == longest).MinBy(Rank);
         }
         int winning = Winning(trick);
         bool partnerWinning = winning == partner;
@@ -582,12 +723,12 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         if (partnerWinning && bids[partner] == 0)
         {
             var over = legal.Where(c => Winning([.. trick, (seat, c)]) == seat).ToList();
-            if (over.Count > 0) return over.MinBy(c => (Card.Suit(c) == SpadeSuit ? 100 : 0) + Rank(c));
+            if (over.Count > 0) return over.MinBy(c => (SuitOf(c) == SpadeSuit ? 100 : 0) + Rank(c));
             return legal.MinBy(Rank);
         }
         if (made && !(bids[(seat + 1) % Seats] == 0 || bids[(seat + 3) % Seats] == 0)) return Duck(seat, legal, trick);
-        int led = Card.Suit(trick[0].Card);
-        bool following = legal.All(c => Card.Suit(c) == led);
+        int led = SuitOf(trick[0].Card);
+        bool following = legal.All(c => SuitOf(c) == led);
         var beats = legal.Where(c => Winning([.. trick, (seat, c)]) == seat).ToList();
         bool last = trick.Count == Seats - 1;
         if (following)
@@ -602,19 +743,19 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             return last ? beats.MinBy(Rank) : beats.MaxBy(Rank);
         }
         if (!partnerWinning && beats.Count > 0) return beats.MinBy(Rank);
-        var discards = legal.Where(c => Card.Suit(c) != SpadeSuit).ToList();
+        var discards = legal.Where(c => SuitOf(c) != SpadeSuit).ToList();
         if (discards.Count == 0) discards = legal;
-        return discards.OrderBy(c => hand.Count(h => Card.Suit(h) == Card.Suit(c))).ThenBy(Rank).First();
+        return discards.OrderBy(c => hand.Count(h => SuitOf(h) == SuitOf(c))).ThenBy(Rank).First();
     }
 
     private const int Samples = 40;
 
     /// <summary>What a finished hand is worth to <paramref name="side"/>: its score less the other side's, each bag costing 10.</summary>
-    private static int Value(int side, int[] bids, int[] won)
+    private static int Value(int side, int[] bids, int[] won, int blind, bool ten)
     {
         int Of(int s)
         {
-            var (points, bags) = HandScore(bids[s], bids[s + 2], won[s], won[s + 2]);
+            var (points, bags) = HandScore(bids[s], bids[s + 2], won[s], won[s + 2], (blind >> s & 1) == 1, (blind >> s + 2 & 1) == 1, ten);
             return points - 10 * bags;
         }
         return Of(side) - Of(1 - side);
@@ -627,7 +768,7 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         var trick = Trick(board);
         if (trick.Count == Seats) trick = [];
         var table = trick.Select(t => t.Card).ToHashSet();
-        var unseen = Enumerable.Range(0, Card.Count).Where(c => !played.Contains(c) && !mine.Contains(c) && !table.Contains(c)).ToList();
+        var unseen = Enumerable.Range(0, Card.WithJokers).Where(c => !played.Contains(c) && !mine.Contains(c) && !table.Contains(c)).ToList();
         var counts = Enumerable.Range(0, Seats).Select(s => Hand(board, s).Count).ToArray();
         var voids = Enumerable.Range(0, Seats).Select(s => board.GetCount(VoidStart + s)).ToArray();
         var score = new double[legal.Count];
@@ -641,7 +782,7 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
                 var sim = new Sim(hands, trick, won, bids, played, Broken(board));
                 sim.Play(seat, legal[k]);
                 sim.PlayOut();
-                score[k] += Value(SideOf(seat), bids, sim.Won);
+                score[k] += Value(SideOf(seat), bids, sim.Won, board.GetCount(BlindCell), TenForTwoHundred(board));
             }
         }
         double best = score.Max();
@@ -662,7 +803,7 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
                 foreach (int c in pool.ToList())
                 {
                     if (hands[s].Count == counts[s]) break;
-                    if ((voids[s] >> Card.Suit(c) & 1) == 1 && attempt < 20) continue;
+                    if ((voids[s] >> SuitOf(c) & 1) == 1 && attempt < 20) continue;
                     hands[s].Add(c); pool.Remove(c);
                 }
                 if (hands[s].Count < counts[s]) ok = false;
@@ -702,7 +843,7 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         {
             _hands[seat].Remove(card);
             _trick.Add((seat, card));
-            if (Card.Suit(card) == SpadeSuit) _broken = true;
+            if (SuitOf(card) == SpadeSuit) _broken = true;
             _next = (seat + 1) % Seats;
             if (_trick.Count < Seats) return;
             int winner = Winning(_trick);

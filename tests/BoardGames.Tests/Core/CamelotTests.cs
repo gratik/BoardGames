@@ -267,4 +267,32 @@ public class CamelotTests
         }
         Assert.True(slowest < TimeSpan.FromSeconds(8), $"slowest move {slowest.TotalSeconds:0.0}s");
     }
+
+    [Fact]
+    public void AKnight_MayCanterPastAPieceItCanJump_OnlyToCaptureElsewhere()
+    {
+        // From D5 it leaps E5 to F5, beside the enemy on F6 (F7 is empty behind it), and could leap G5 on to H5.
+        Board Set(PieceType piece)
+        {
+            var b = new Board(new BoardConfiguration(CamelotRules.Size, CamelotRules.Size));
+            b.MakeMove(Sq("D5"), Player.X, piece);
+            foreach (var own in new[] { "E5", "G5", "E7", "G7" }) b.MakeMove(Sq(own), Player.X, PieceType.Pawn); // none of them can jump F6
+            b.MakeMove(Sq("F6"), Player.O, PieceType.Pawn);
+            return b;
+        }
+        var man = _rules.GetValidDestinations(Set(PieceType.Pawn), Sq("D5"), Player.X);
+        Assert.Contains(Sq("F5"), man);
+        Assert.Contains(Sq("H5"), man);
+
+        var board = Set(PieceType.Knight);
+        var knight = _rules.GetValidDestinations(board, Sq("D5"), Player.X);
+        Assert.Contains(Sq("F5"), knight);          // and then it must jump
+        Assert.DoesNotContain(Sq("H5"), knight);    // cantering past F6 to a quiet square
+
+        // With a piece to take from H5 as well, it may go on there.
+        board.MakeMove(Sq("H6"), Player.O, PieceType.Pawn);
+        board.MakeMove(Sq("I7"), Player.X, PieceType.Pawn);
+        board.MakeMove(Sq("I5"), Player.X, PieceType.Pawn);
+        Assert.Contains(Sq("H5"), _rules.GetValidDestinations(board, Sq("D5"), Player.X));
+    }
 }

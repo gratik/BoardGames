@@ -161,4 +161,41 @@ public class WhistTests
             }
         }
     }
+
+    /// <summary>Four hands of one spade each, spades trumps, with twelve tricks gone: X's side took <paramref name="first"/> of them.</summary>
+    private Board LastTrick(int variant, int first, int honoursSoFar, int firstScore = 0, int secondScore = 0)
+    {
+        var board = NewBoard(variant);
+        _rules.InitializeBoard(board);
+        Arrange(board, [Cs("A♠"), Cs("3♠"), Cs("K♠"), Cs("4♠")], S("♠"), leader: 0, tricksPlayed: 12);
+        board.SetCount(TricksStart, first);
+        board.SetCount(TricksStart + 1, 12 - first);
+        board.SetCount(HonoursStart, honoursSoFar);
+        board.SetCount(ScoreStart, firstScore);
+        board.SetCount(ScoreStart + 1, secondScore);
+        foreach (var (seat, card) in new[] { (0, "A♠"), (1, "3♠"), (2, "K♠"), (3, "4♠") })
+            _rules.ExecuteMove(board, CellOf(board, seat, card), TrickCell(seat), PlayerAt(seat));
+        return board;
+    }
+
+    [Theory]
+    [InlineData(2, 6, 2, 1 + 4)] // all four honours
+    [InlineData(2, 6, 1, 1 + 2)] // three
+    [InlineData(2, 6, 0, 1)]     // two score nothing
+    [InlineData(0, 6, 2, 1)]     // and none do without the option
+    public void Honours_ScoreForTheSideDealtThem(int variant, int tricks, int honoursBefore, int expected) =>
+        Assert.Equal(expected, Score(LastTrick(variant, tricks, honoursBefore), 0));
+
+    [Fact]
+    public void Honours_ScoreEvenForTheSideThatLostTheTricks_ButNotOneFromGame()
+    {
+        var lost = LastTrick(2, 4, 2); // X's side ends on five tricks
+        Assert.Equal((4, 2), (Score(lost, 0), Score(lost, 1)));
+        var close = LastTrick(2, 4, 2, firstScore: 4);
+        Assert.Equal(4, Score(close, 0));
+        // Tricks count first: the other side is home before honours are looked at.
+        var beaten = LastTrick(2, 4, 2, firstScore: 3, secondScore: 3);
+        Assert.Equal((3, 5), (Score(beaten, 0), Score(beaten, 1)));
+        Assert.Equal(GameResult.OWins, _rules.CheckResult(beaten));
+    }
 }

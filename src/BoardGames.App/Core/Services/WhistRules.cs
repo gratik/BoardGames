@@ -15,7 +15,9 @@ namespace BoardGames.App.Core.Services;
 /// <item>The player to the dealer's left leads. Players must follow suit if they can; otherwise they may trump
 /// or throw any card. The highest trump wins the trick, or if none, the highest card of the suit led.</item>
 /// <item>A side that takes more than six tricks scores a point for each trick over six. The deal passes left.</item>
-/// <item>Honours aren't scored (Pagat notes many players leave them out), so only tricks count.</item>
+/// <item>With honours (variants 2 and 3), a side dealt all four of the ace, king, queen and jack of trumps scores
+/// 4 more, and three of them 2, whoever wins the tricks. Tricks are counted first, so a side that gets home on
+/// them wins before honours are looked at, and a side one point from game can't score honours at all.</item>
 /// </list>
 /// Each shuffle is part of its deal move (a seed), so replays, undo and shared games deal the same cards.
 /// <para>
@@ -32,12 +34,12 @@ public sealed class WhistRules : IGameRules, IAiMoveProvider, IGameActions, IPha
     public const int Size = 20, Seats = 4;
     public const int TurnCell = 0, StageCell = 1, DealerCell = 2, LeaderCell = 3, TrickCountCell = 4, TrumpCell = 5,
         HandNoCell = 6, TricksPlayedCell = 7, VoidStart = 10;
-    public const int ScoreStart = 20, TricksStart = 24, LastHandCell = 28;
+    public const int ScoreStart = 20, TricksStart = 24, HonoursStart = 26, LastHandCell = 28, LastHonoursCell = 29;
     public const int TrickStart = 140, WonStart = 150, TrumpCardCell = 158;
     public const int HandStart = 200, HandSlots = 13;
     public const int DealFrom = 1000, Seeds = 100_000;
     public static readonly int[] PlayerCounts = [4];
-    public static readonly string[] Variants = ["Short whist to 5", "Long whist to 10"];
+    public static readonly string[] Variants = ["Short whist to 5", "Long whist to 10", "Short whist with honours", "Long whist with honours"];
 
     public enum Stage { Deal = 0, Play = 1 }
 
@@ -49,7 +51,13 @@ public sealed class WhistRules : IGameRules, IAiMoveProvider, IGameActions, IPha
 
     private static bool IsValidBoard(Board board) => board.Size == Size && board.Depth == 1 && board.Players == Seats;
 
-    public static int Target(Board board) => board.Variant == 1 ? 10 : 5;
+    public static int Target(Board board) => board.Variant % 2 == 1 ? 10 : 5;
+
+    /// <summary>Whether holding the top trumps scores.</summary>
+    public static bool ScoresHonours(Board board) => board.Variant >= 2;
+
+    /// <summary>The honours a side has shown this hand: those of the ace, king, queen and jack of trumps it has played.</summary>
+    public static int Honours(Board board, int side) => board.GetCount(HonoursStart + side);
 
     // ── Seats, sides and cards ──────────────────────────────────────
 
@@ -177,6 +185,8 @@ public sealed class WhistRules : IGameRules, IAiMoveProvider, IGameActions, IPha
         SetCard(board, TrumpCardCell, trumpCard, PlayerAt(dealer));
         board.SetCount(TricksStart, 0);
         board.SetCount(TricksStart + 1, 0);
+        board.SetCount(HonoursStart, 0);
+        board.SetCount(HonoursStart + 1, 0);
         board.SetCount(HandNoCell, board.GetCount(HandNoCell) + 1);
         board.SetCount(DealerCell, dealer);
         board.SetCount(TrickCountCell, 0);
@@ -272,6 +282,7 @@ public sealed class WhistRules : IGameRules, IAiMoveProvider, IGameActions, IPha
         if (trick.Count > 0 && Card.Suit(card) != Card.Suit(trick[0].Card))
             board.SetCount(VoidStart + seat, board.GetCount(VoidStart + seat) | 1 << Card.Suit(trick[0].Card));
         SetCard(board, TrickCell(seat), card, player);
+        if (Card.Suit(card) == Trumps(board) && Rank(card) >= 11) board.SetCount(HonoursStart + SideOf(seat), Honours(board, SideOf(seat)) + 1);
         int count = trick.Count + 1;
         board.SetCount(TrickCountCell, count);
         if (board.GetCount(TricksPlayedCell) == 0 && seat == board.GetCount(DealerCell)) SetCard(board, TrumpCardCell, -1); // the dealer takes up the trump card
@@ -287,12 +298,24 @@ public sealed class WhistRules : IGameRules, IAiMoveProvider, IGameActions, IPha
         if (played == 13) EndHand(board);
     }
 
-    /// <summary>The side with more than six tricks scores the odd tricks; the deal passes left.</summary>
+    /// <summary>The side with more than six tricks scores the odd tricks, then honours if they count; the deal passes left.</summary>
     private static void EndHand(Board board)
     {
         int side = Tricks(board, 0) > 6 ? 0 : 1, odd = Tricks(board, side) - 6;
         board.SetCount(ScoreStart + side, Score(board, side) + odd);
         board.SetCount(LastHandCell, side * 100 + odd + 1);
+        board.SetCount(LastHonoursCell, 0);
+        if (ScoresHonours(board) && Score(board, side) < Target(board))
+        {
+            int holder = Honours(board, 0) >= 3 ? 0 : Honours(board, 1) >= 3 ? 1 : -1;
+            int before = holder < 0 ? 0 : Score(board, holder) - (holder == side ? odd : 0);
+            if (holder >= 0 && before < Target(board) - 1)
+            {
+                int points = Honours(board, holder) == 4 ? 4 : 2;
+                board.SetCount(ScoreStart + holder, Score(board, holder) + points);
+                board.SetCount(LastHonoursCell, holder * 100 + points);
+            }
+        }
         board.SetCount(StageCell, (int)Stage.Deal);
         board.SetCount(TurnCell, (board.GetCount(DealerCell) + 1) % Seats);
     }
@@ -304,7 +327,7 @@ public sealed class WhistRules : IGameRules, IAiMoveProvider, IGameActions, IPha
     public GameResult CheckResult(Board board, Player playerToMove = Player.None)
     {
         if (!IsValidBoard(board) || !Over(board)) return GameResult.InProgress;
-        // Only one side scores in a hand, so only one can reach the target. The result names the side's first player.
+        // A side home on tricks stops honours being counted, so only one side can reach the target. The result names the side's first player.
         return Score(board, 0) >= Target(board) ? GameResult.XWins : GameResult.OWins;
     }
 
@@ -332,7 +355,9 @@ public sealed class WhistRules : IGameRules, IAiMoveProvider, IGameActions, IPha
         int last = board.GetCount(LastHandCell) - 1;
         if (last < 0) return "";
         int side = last / 100, odd = last % 100;
-        return $"{SideName(side)} took {6 + odd} tricks: {odd} point{(odd == 1 ? "" : "s")}.";
+        return $"{SideName(side)} took {6 + odd} tricks: {odd} point{(odd == 1 ? "" : "s")}." + (board.GetCount(LastHonoursCell) is var h and > 0
+            ? $" {SideName(h / 100)} held {(h % 100 == 4 ? "all four honours" : "three honours")}: {h % 100} points."
+            : "");
     }
 
     public string? Describe(Board before, Board after, int from, int to, Player mover)
