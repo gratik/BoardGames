@@ -12,7 +12,9 @@ namespace BoardGames.App.Core.Services;
 /// flying round a wood. Roll, fly exactly that far, and answer a question on the space's subject. Right
 /// rolls again, up to three questions a turn; wrong or out of time passes the turn. A right answer on one
 /// of the six nests wins that subject's feather. With enough feathers fly home to the roost, where a rival
-/// picks the subject of the last question: right wins, wrong tries again next turn.
+/// picks the subject of the last question: right wins, wrong tries again next turn. Other rule sets
+/// (<see cref="Setup"/>) have you type the answers, roll on for as long as you are right and reach the roost
+/// exactly, keep to easier or harder questions, or play in pairs who pool their feathers.
 ///
 /// The board is a 16×16 grid used as storage. Cells 0–54 are the spaces: the outer ring (0–35, a nest
 /// every sixth), a branch in from each nest (36–41), the inner ring (42–53) and the roost (54), each counting
@@ -36,13 +38,33 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
     public const int TurnCell = 64, DieCell = 65, SubjectCell = 66, AskedCell = 67, AnswerCell = 68, FinalCell = 69, WinnerCell = 70;
     public const int FirstChoiceCell = 80, FirstOwlCell = 96, FirstFeatherCell = 112;
     public const int QuestionCell = 208, OrderCell = 209, FirstQuestionCell = 210, UsedCells = 211, SecretFrom = QuestionCell;
-    public const int RollFrom = 100, AskFrom = 100_000, AskCodes = 30_000, TimeUpFrom = 300;
+    public const int RollFrom = 100, AskFrom = 100_000, AskCodes = 30_000, TimeUpFrom = 300, TypedWrongFrom = 301;
     /// <summary>What <see cref="AnswerCell"/> counts when the time ran out (1–4 are the choices).</summary>
     public const int TimedOut = 5;
+    /// <summary>What it counts when a typed answer was none of the choices.</summary>
+    public const int TypedWrong = 6;
 
     public static readonly int[] PlayerCounts = [2, 3, 4, 5, 6];
     public static readonly IReadOnlyList<string> Variants =
-        ["Short: three feathers", "Full: six feathers", "Short, no timer", "Full, no timer"];
+        ["Short: three feathers", "Full: six feathers", "Short, no timer", "Full, no timer",
+         "Short, type the answers", "Full, type the answers", "Short, roll on and exact roost", "Full, roll on and exact roost",
+         "Short, gentle questions", "Short, tough questions", "Full, pairs (4 or 6 players)"];
+
+    /// <summary>Which questions a game draws on: any, difficulty 1 and 2, or 2 and 3.</summary>
+    public enum Pack { All, Gentle, Tough }
+
+    /// <summary>How a rule set differs from the usual game.</summary>
+    /// <param name="Typed">Answers are typed, with no choices to see.</param>
+    /// <param name="RollOn">A right answer always rolls again, and the roost must be reached exactly.</param>
+    /// <param name="Pairs">Players sitting opposite pool their feathers and win together.</param>
+    public readonly record struct Setup(bool Full = false, bool Timed = true, bool Typed = false, bool RollOn = false, bool Pairs = false, Pack Pack = Pack.All);
+
+    private static readonly Setup[] Setups =
+        [new(Timed: true), new(Full: true), new(Timed: false), new(Full: true, Timed: false),
+         new(Typed: true), new(Full: true, Typed: true), new(RollOn: true), new(Full: true, RollOn: true),
+         new(Pack: Pack.Gentle), new(Pack: Pack.Tough), new(Full: true, Pairs: true)];
+
+    public static Setup SetupOf(Board board) => Setups[Math.Clamp(board.Variant, 0, Setups.Length - 1)];
 
     /// <summary>What the player to act has to do.</summary>
     public enum Phase { Roll = 0, Fly = 1, ChooseSubject = 2, Read = 3, Answer = 4, Over = 5 }
@@ -98,14 +120,15 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
 
     /// <summary>
     /// Where <paramref name="steps"/> steps from <paramref name="start"/> can end, never turning straight
-    /// back. The roost is closed until <paramref name="home"/>, and then flying in ends the move early.
+    /// back. The roost is closed until <paramref name="home"/>, and then flying in ends the move early, unless
+    /// the roll must be <paramref name="exact"/>.
     /// </summary>
-    public static IReadOnlyList<int> Reach(int start, int steps, bool home)
+    public static IReadOnlyList<int> Reach(int start, int steps, bool home, bool exact = false)
     {
         var ends = new SortedSet<int>();
         void Walk(int at, int from, int left)
         {
-            if (left == 0 || at == Roost && at != start) { ends.Add(at); return; }
+            if (left == 0 || at == Roost && at != start && !exact) { ends.Add(at); return; }
             foreach (int next in Neighbours[at])
                 if (next != from && (next != Roost || home)) Walk(next, at, left - 1);
         }
@@ -118,8 +141,16 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
     private static bool IsValidBoard(Board board) => board.Size == Size && board.Depth == 1;
     private static int PlayersIn(Board board) => Math.Clamp(board.Players, 2, 6);
 
-    public static bool IsTimed(Board board) => board.Variant is not (2 or 3);
-    public static int FeathersNeeded(Board board) => board.Variant is 1 or 3 ? 6 : 3;
+    public static bool IsTimed(Board board) => SetupOf(board).Timed;
+    public static int FeathersNeeded(Board board) => SetupOf(board).Full ? 6 : 3;
+    public static bool IsTyped(Board board) => SetupOf(board).Typed;
+
+    /// <summary>The player's partner sitting opposite, in a game of pairs, or none.</summary>
+    public static Player PartnerOf(Board board, Player p)
+    {
+        int n = PlayersIn(board);
+        return SetupOf(board).Pairs && n is 4 or 6 && p != Player.None ? (Player)(((int)p - 1 + n / 2) % n + 1) : Player.None;
+    }
 
     public static int OwlCell(Player p) => FirstOwlCell + (int)p - 1;
     public static int FeatherCell(Player p, Subject s) => FirstFeatherCell + ((int)p - 1) * Size + (int)s;
@@ -129,7 +160,8 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
     public static Phase PhaseOf(Board board) => (Phase)board.GetCount(TurnCell);
     public static int Die(Board board) => board.GetCount(DieCell);
     public static int SpaceOf(Board board, Player p) => board.GetCount(OwlCell(p));
-    public static bool HasFeather(Board board, Player p, Subject s) => board.GetPiece(FeatherCell(p, s)) == PieceType.King;
+    public static bool HasFeather(Board board, Player p, Subject s) =>
+        board.GetPiece(FeatherCell(p, s)) == PieceType.King || PartnerOf(board, p) is var mate and not Player.None && board.GetPiece(FeatherCell(mate, s)) == PieceType.King;
     public static int Feathers(Board board, Player p) => Subjects.All.Count(s => HasFeather(board, p, s));
     public static bool CanGoHome(Board board, Player p) => Feathers(board, p) >= FeathersNeeded(board);
 
@@ -153,9 +185,16 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
     {
         int n = board.GetCount(AnswerCell);
         if (n == 0) return (Player.None, null, false);
-        int? choice = n == TimedOut ? null : n - 1;
+        int? choice = n is TimedOut or TypedWrong ? null : n - 1;
         return (board[AnswerCell], choice, choice == Question.RightAt(OrderNow(board)));
     }
+
+    /// <summary>Whether the last answer was no answer: the time ran out.</summary>
+    public static bool RanOut(Board board) => board.GetCount(AnswerCell) == TimedOut;
+
+    /// <summary>The move for an answer typed to the question on show.</summary>
+    public static (int From, int To) TypedMove(Board board, string given) =>
+        QuestionNow(board) is { } q && TypedAnswer.Match(given, q.Choices(OrderNow(board))) is { } k ? (-1, FirstChoiceCell + k) : (TypedWrongFrom, TurnCell);
 
     /// <summary>Whether the last move was an answer, so the question and the right answer are still on show.</summary>
     public static bool JustAnswered(Board board) => LastAnswer(board).By != Player.None && Die(board) == 0 && PhaseOf(board) != Phase.Read;
@@ -215,7 +254,7 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
             case Phase.Roll:
                 return from == -1 || from > RollFrom && from <= RollFrom + 6 ? [DieCell] : [];
             case Phase.Fly:
-                return from == -1 ? Reach(SpaceOf(board, player), Die(board), CanGoHome(board, player)) : [];
+                return from == -1 ? Reach(SpaceOf(board, player), Die(board), CanGoHome(board, player), SetupOf(board).RollOn) : [];
             case Phase.ChooseSubject:
                 return from == -1 ? Subjects.All.Select(NestOf).ToList() : []; // a subject is picked by its nest
             case Phase.Read:
@@ -225,6 +264,7 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
                     ? Enumerable.Range(0, Question.Orders).ToList() : [];
             case Phase.Answer:
                 if (from == TimeUpFrom) return IsTimed(board) ? [TurnCell] : [];
+                if (from == TypedWrongFrom) return IsTyped(board) ? [TurnCell] : [];
                 return from == -1 ? [FirstChoiceCell, FirstChoiceCell + 1, FirstChoiceCell + 2, FirstChoiceCell + 3] : [];
             default:
                 return [];
@@ -264,7 +304,7 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
                 SetTurn(board, player, Phase.Answer);
                 break;
             case Phase.Answer:
-                Answer(board, player, from == TimeUpFrom ? null : to - FirstChoiceCell);
+                Answer(board, player, from == -1 ? to - FirstChoiceCell : null, from == TypedWrongFrom ? TypedWrong : TimedOut);
                 break;
         }
     }
@@ -312,12 +352,12 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
         }
     }
 
-    private static void Answer(Board board, Player p, int? choice)
+    private static void Answer(Board board, Player p, int? choice, int none)
     {
         bool right = choice == Question.RightAt(OrderNow(board));
         var subject = SubjectNow(board)!.Value;
         int cell = FeatherCell(p, subject);
-        Set(board, AnswerCell, p, right ? PieceType.Hit : PieceType.Miss, choice is { } c ? c + 1 : TimedOut);
+        Set(board, AnswerCell, p, right ? PieceType.Hit : PieceType.Miss, choice is { } c ? c + 1 : none);
         board.SetCount(cell, board.GetCount(cell) + 100 + (right ? 1 : 0));
 
         if (right && IsFinal(board))
@@ -328,7 +368,7 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
         }
         if (right && KindOf(SpaceOf(board, p)) == SpaceKind.Nest)
             Set(board, cell, p, PieceType.King, board.GetCount(cell));
-        if (right && board.GetCount(AskedCell) < QuestionsPerTurn)
+        if (right && (SetupOf(board).RollOn || board.GetCount(AskedCell) < QuestionsPerTurn))
         {
             board.UndoMove(DieCell);
             SetTurn(board, p, Phase.Roll);
@@ -362,10 +402,17 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
         }
     }
 
+    private static bool Suits(Board board, Question q) => (!IsTyped(board) || TypedAnswer.Suits(q)) && SetupOf(board).Pack switch
+    {
+        Pack.Gentle => q.Difficulty <= 2,
+        Pack.Tough => q.Difficulty >= 2,
+        _ => true,
+    };
+
     private (int From, int To) PickQuestion(Board board)
     {
         var used = QuestionBank.All.Where(q => IsUsed(board, q.Id)).Select(q => q.Id).ToHashSet();
-        return (AskFrom + QuestionBank.Pick(SubjectNow(board)!.Value, used, _random, QuestionsShown).Id, _random.Next(Question.Orders));
+        return (AskFrom + QuestionBank.Pick(SubjectNow(board)!.Value, used, _random, QuestionsShown, q => Suits(board, q)).Id, _random.Next(Question.Orders));
     }
 
     // ── Computer play ───────────────────────────────────────────────
@@ -417,6 +464,7 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
                 return Encode(from, to);
             default:
                 bool knows = _random.NextDouble() < Knows(board, player, SubjectNow(board)!.Value, QuestionNow(board)?.Difficulty ?? 2, difficulty);
+                if (!knows && IsTyped(board)) return Encode(TypedWrongFrom, TurnCell); // nothing to guess from
                 return Encode(-1, FirstChoiceCell + (knows ? Question.RightAt(OrderNow(board)) : _random.Next(4)));
         }
     }
@@ -481,7 +529,7 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
         if (rolls > 0)
         {
             double sum = 0;
-            for (int die = 1; die <= 6; die++) sum += Reach(space, die, home).Max(o => Worth(board, p, o, home, distance, rolls - 1));
+            for (int die = 1; die <= 6; die++) sum += Reach(space, die, home, SetupOf(board).RollOn).Max(o => Worth(board, p, o, home, distance, rolls - 1));
             onward = sum / 6;
         }
         return right * onward + (1 - right) * near;
@@ -514,7 +562,7 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
                     : $"Roll the die. {name(flying)} has {have} of the {need} feathers needed.";
             case Phase.Fly:
                 return have >= need
-                    ? $"You rolled {Die(board)}. Fly to a ringed space. The roost is open, and you needn't reach it exactly."
+                    ? $"You rolled {Die(board)}. Fly to a ringed space. The roost is open{(SetupOf(board).RollOn ? ", if you can reach it exactly" : ", and you needn't reach it exactly")}."
                     : $"You rolled {Die(board)}. Fly to a ringed space. A right answer on a nest you need wins its feather.";
             case Phase.ChooseSubject:
                 return flying == toMove
@@ -525,12 +573,12 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
                 string stake = IsFinal(board) ? " Get this right to win the game." : "";
                 return $"{name(toMove)}: a question on {subject}.{stake}{(IsTimed(board) ? $" You have {SecondsToAnswer} seconds from when you read it." : "")}";
             default:
-                return $"{name(toMove)}, choose an answer.";
+                return $"{name(toMove)}, {(IsTyped(board) ? "type your" : "choose an")} answer.";
         }
     }
 
     public string? DescribeResult(Board board, Func<Player, string> name) =>
-        board[WinnerCell] is var w && w != Player.None ? $"{name(w)} flew home with {Feathers(board, w)} feathers and answered the last question." : null;
+        board[WinnerCell] is var w && w != Player.None ? $"{name(w)}{(PartnerOf(board, w) is var mate and not Player.None ? $" and {name(mate)}" : "")} flew home with {Feathers(board, w)} feathers and answered the last question." : null;
 
     /// <summary>"Rolled 4", "Flew to the nest of Places", "Right: won the feather of Places".</summary>
     public string? Describe(Board before, Board after, int from, int to, Player mover)
@@ -544,7 +592,7 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
             case Phase.Read: return $"Read a question on {Subjects.Name(SubjectNow(before)!.Value)}";
             case Phase.Answer:
                 var (_, choice, right) = LastAnswer(after);
-                if (choice is null) return "Ran out of time";
+                if (RanOut(after)) return "Ran out of time";
                 if (!right) return "Answered wrong";
                 if (after[WinnerCell] == mover) return "Answered the last question right";
                 var s = SubjectNow(before)!.Value;

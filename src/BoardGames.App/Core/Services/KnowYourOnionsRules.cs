@@ -8,7 +8,7 @@ using BoardGames.App.Core.Quiz;
 namespace BoardGames.App.Core.Services;
 
 /// <summary>
-/// Know Your Onions, our own comedy quiz show for 2 to 4 (in the family of the 1995 one). Monty Shallot
+/// Know Your Onions, our own comedy quiz show for 2 to 6 (in the family of the 1995 one). Monty Shallot
 /// asks; the first to buzz answers. Right wins the question's value, which falls while nobody buzzes;
 /// wrong or silent loses it, and the others may buzz. Once a show each player may pass their onion to a
 /// rival, who must answer. Odd rounds come between (<see cref="Round"/>), and The Chop ends it: matches go
@@ -17,13 +17,17 @@ namespace BoardGames.App.Core.Services;
 /// With no timer there is no racing: players answer in turn, nothing falls in value and there are no onions
 /// to pass.
 ///
+/// Two more kinds of show: Mangled titles answered by typing them (<see cref="IsTyped"/>), and everyone
+/// answering the same question at once, in secret until the last is in (<see cref="IsEveryone"/>).
+///
 /// The show is an <see cref="IHostedPlay"/>: every event is a move, the host's included. Move codes: the
 /// show starting carries a seed that sets the order of the rounds (<see cref="StartFrom"/>); a question
 /// carries its number and the order of its choices (<see cref="AskFrom"/>); a buzz is the seat × 10,000 +
 /// the tenths of a second on the question's clock; an answer is a click (from −1) on a choice's cell.
 ///
 /// The board is a 16×16 grid used as storage. Row 0 is the studio, four cells each: the
-/// podiums (the score shown), the onions still held, who is out of this question and whose light is on.
+/// podiums (the score shown), the onions still held, who is out of this question and whose light is on; a
+/// fifth and sixth player's are in the same places of row 3.
 /// Row 1 is the state of the show and row 2 the choices. From <see cref="SecretFrom"/> on nothing is sent to the browser: the true scores (hidden
 /// during The Chop), the question, the order of its choices, the seed and the questions used.
 /// </summary>
@@ -37,15 +41,17 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
     public const int FirstPodiumCell = 0, FirstOnionCell = 4, FirstOutCell = 8, FirstLightCell = 12, FirstChoiceCell = 32;
     public const int SecretFrom = 128, FirstScoreCell = 128, QuestionCell = 140, OrderCell = 141, SeedCell = 142, UsedCells = 144;
 
-    public const int TimeUpFrom = 300, DriftFrom = 301, DontKnowFrom = 310, PassFrom = 400, SkipFrom = 500, AskFrom = 100_000, StartFrom = 150_000, Seeds = 50_000;
+    public const int TimeUpFrom = 300, DriftFrom = 301, DontKnowFrom = 310, TypedWrongFrom = 311, PassFrom = 400, SkipFrom = 500, AskFrom = 100_000, StartFrom = 150_000, Seeds = 50_000, PickFrom = 200_000;
+    private const int FirstPickCell = 240, FirstPickTimeCell = 248;
     private const int ScoreZero = 1_000_000;
 
     /// <summary>Tenths of a second: how long a value holds, when it reaches half, and when the buzzers close.</summary>
     public const int ValueHolds = 30, ValueHalf = 180, BuzzersClose = 200;
     public const int Prompts = 7, Names = 7, ChopWorth = 2000, DriftMs = 2300;
 
-    public static readonly int[] PlayerCounts = [2, 3, 4];
-    public static readonly IReadOnlyList<string> Variants = ["Short show", "Full show", "Short, no timer", "Full, no timer"];
+    public static readonly int[] PlayerCounts = [2, 3, 4, 5, 6];
+    public static readonly IReadOnlyList<string> Variants = ["Short show", "Full show", "Short, no timer", "Full, no timer",
+         "Short, type the Mangled titles", "Full, type the Mangled titles", "Short, everyone answers", "Full, everyone answers"];
 
     /// <summary>Where the show has got to.</summary>
     public enum Phase
@@ -67,6 +73,8 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
         /// <summary>The Chop: how the last buzz went.</summary>
         Chopped = 7,
         Over = 8,
+        /// <summary>The question is up and every player picks an answer in secret.</summary>
+        Everyone = 9,
     }
 
     /// <summary>How the last answer went.</summary>
@@ -86,21 +94,29 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
     // ── State ───────────────────────────────────────────────────────
 
     private static bool IsValidBoard(Board board) => board.Size == Size && board.Depth == 1;
-    private static int PlayersIn(Board board) => Math.Clamp(board.Players, 2, 4);
+    private static int PlayersIn(Board board) => Math.Clamp(board.Players, 2, 6);
     private static IEnumerable<Player> Seats(Board board) => PlayerTurns.InPlay(PlayersIn(board));
 
     public static bool IsTimed(Board board) => board.Variant is not (2 or 3);
-    public static bool IsFull(Board board) => board.Variant is 1 or 3;
+    public static bool IsFull(Board board) => board.Variant is 1 or 3 or 5 or 7;
+    /// <summary>Whether a Mangled title is answered by typing it.</summary>
+    public static bool IsTyped(Board board) => board.Variant is 4 or 5;
+    /// <summary>Whether everyone answers the ordinary questions at once.</summary>
+    public static bool IsEveryone(Board board) => board.Variant is 6 or 7;
     /// <summary>How many questions come before The Chop.</summary>
     public static int Questions(Board board) => IsFull(board) ? 10 : 5;
     /// <summary>How many prompts The Chop has: with no timer players take turns, so everyone gets as many.</summary>
     public static int ChopPrompts(Board board) => IsTimed(board) ? Prompts : Prompts / PlayersIn(board) * PlayersIn(board);
 
     public static bool IsSecret(int cell) => cell >= SecretFrom;
-    public static int PodiumCell(Player p) => FirstPodiumCell + (int)p - 1;
-    public static int OnionCell(Player p) => FirstOnionCell + (int)p - 1;
-    private static int OutCell(Player p) => FirstOutCell + (int)p - 1;
-    private static int LightCell(Player p) => FirstLightCell + (int)p - 1;
+    /// <summary>A player's cell in one of row 0's groups of four, or for the fifth and sixth in row 3's.</summary>
+    private static int At(int first, Player p) => (int)p <= 4 ? first + (int)p - 1 : 3 * Size + first + (int)p - 5;
+    public static int PodiumCell(Player p) => At(FirstPodiumCell, p);
+    public static int OnionCell(Player p) => At(FirstOnionCell, p);
+    private static int OutCell(Player p) => At(FirstOutCell, p);
+    private static int LightCell(Player p) => At(FirstLightCell, p);
+    /// <summary>Whose podium a cell is, or none.</summary>
+    public static Player PodiumAt(int cell) => cell is >= 0 and < 4 ? (Player)(cell + 1) : cell is 3 * Size or 3 * Size + 1 ? (Player)(cell - 3 * Size + 5) : Player.None;
     private static int ScoreCell(Player p) => FirstScoreCell + (int)p - 1;
 
     public static Phase PhaseOf(Board board) => (Phase)board.GetCount(TurnCell);
@@ -133,6 +149,17 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
     public static (Player By, Outcome Outcome, int? Choice, int Stake) LastAnswer(Board board) =>
         (board[ResultCell], (Outcome)board.GetCount(ResultCell), board.GetCount(ChosenCell) is > 0 and var c ? c - 1 : null, board.GetCount(StakeCell));
 
+    /// <summary>Whether this player has an answer in, while everyone is answering.</summary>
+    public static bool HasPicked(Board board, Player p) => board.GetCount(FirstPickCell + (int)p - 1) > 0;
+
+    /// <summary>What a player picked when everyone answered, and what it was worth when they did.</summary>
+    public static (int Choice, int Stake)? PickOf(Board board, Player p) =>
+        board.GetCount(FirstPickCell + (int)p - 1) is > 0 and var c ? (c - 1, ValueAt(board, board.GetCount(FirstPickTimeCell + (int)p - 1))) : null;
+
+    /// <summary>The move for an answer typed to a Mangled title.</summary>
+    public static (int From, int To) TypedMove(Board board, string given) =>
+        TypedAnswer.Match(given, Choices(board)) is { } k ? (-1, FirstChoiceCell + k) : (TypedWrongFrom, TurnCell);
+
     /// <summary>What a question is worth before its value falls.</summary>
     public static int Worth(Board board) => Number(board) > Questions(board) ? ChopWorth : Number(board) * 2 <= Questions(board) ? 1000 : 2000;
 
@@ -150,7 +177,7 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
 
     /// <summary>How long the player whose light is on has, in milliseconds.</summary>
     public static int AnswerMs(Board board) =>
-        PhaseOf(board) == Phase.Sort ? 5000 : Passer(board) != Player.None || RoundOf(board) == Round.Mangled ? 8000 : 5000;
+        PhaseOf(board) == Phase.Sort ? 5000 : IsTyped(board) && RoundOf(board) == Round.Mangled ? 15_000 : Passer(board) != Player.None || RoundOf(board) == Round.Mangled ? 8000 : 5000;
 
     /// <summary>The choices as shown: the question's four, in this game's order; or this, that and both.</summary>
     public static IReadOnlyList<string> Choices(Board board)
@@ -236,7 +263,7 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
         {
             Set(board, ScoreCell(p), p, PieceType.Mark, ScoreZero);
             Set(board, PodiumCell(p), p, PieceType.King, ScoreZero);
-            if (IsTimed(board)) Set(board, OnionCell(p), p, PieceType.Pawn, 1);
+            if (IsTimed(board) && !IsEveryone(board)) Set(board, OnionCell(p), p, PieceType.Pawn, 1);
         }
         SetPhase(board, Phase.Opening);
     }
@@ -257,21 +284,29 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
         Phase.Opening => [StartFrom],
         Phase.Ready => [AskFrom],
         Phase.Reveal => [SkipFrom],
-        Phase.Listen => [TimeUpFrom],
+        Phase.Listen or Phase.Everyone => [TimeUpFrom],
         _ => [DriftFrom],
     };
 
     public Player SeatOf(Board board, int from) => from switch
     {
-        -1 or DontKnowFrom => Answering(board),
-        > PassFrom and <= PassFrom + 4 => (Player)(from - PassFrom),
-        > SkipFrom and <= SkipFrom + 4 => (Player)(from - SkipFrom),
-        >= 10_000 and < 50_000 => (Player)(from / 10_000),
+        -1 or DontKnowFrom or TypedWrongFrom => Answering(board),
+        > PassFrom and <= PassFrom + 6 => (Player)(from - PassFrom),
+        > SkipFrom and <= SkipFrom + 6 => (Player)(from - SkipFrom),
+        >= 10_000 and < 70_000 => (Player)(from / 10_000),
+        _ when IsPick(from) => (Player)((from - PickFrom) / 1000),
         _ => Player.None,
     };
 
     public static int BuzzFrom(Player seat, int tenths) => (int)seat * 10_000 + tenths;
-    private static bool IsBuzz(int from) => from is >= 10_000 and < 50_000;
+    private static bool IsBuzz(int from) => from is >= 10_000 and < 70_000;
+
+    /// <summary>A player's answer when everyone is answering: the choice is where the move goes, the time is stamped by the host.</summary>
+    public static int PickBy(Player seat, int tenths) => PickFrom + (int)seat * 1000 + tenths;
+    private static bool IsPick(int from) => from is >= PickFrom + 1000 and < PickFrom + 7000;
+
+    /// <summary>Whether this seat has still to answer, while everyone is answering.</summary>
+    public static bool CanPick(Board board, Player p) => PhaseOf(board) == Phase.Everyone && p != Player.None && (int)p <= PlayersIn(board) && !HasPicked(board, p);
 
     /// <summary>Whether this seat could buzz now.</summary>
     public static bool CanBuzz(Board board, Player p) =>
@@ -292,7 +327,12 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
             int tenths = from % 10_000;
             return phase == Phase.Chop || tenths >= Clock(board) && tenths <= ClosesAt(board) + 5 ? [PodiumCell(seat)] : [];
         }
-        if (from is > PassFrom and <= PassFrom + 4)
+        if (IsPick(from))
+        {
+            int tenths = (from - PickFrom) % 1000;
+            return CanPick(board, SeatOf(board, from)) && tenths >= Clock(board) && tenths <= BuzzersClose ? Enumerable.Range(FirstChoiceCell, 4).ToList() : [];
+        }
+        if (from is > PassFrom and <= PassFrom + 6)
         {
             var seat = (Player)(from - PassFrom);
             return CanPass(board, seat) ? Seats(board).Where(p => p != seat).Select(PodiumCell).ToList() : [];
@@ -304,10 +344,11 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
             case Phase.Ready:
                 return from >= AskFrom && from < StartFrom && (OnionBank.Find(from - AskFrom) is not { } q || q.Round == NextRound(board))
                     ? Enumerable.Range(0, 24).ToList() : [];
-            case Phase.Listen:
+            case Phase.Listen or Phase.Everyone:
                 return from == TimeUpFrom ? [TurnCell] : [];
             case Phase.Answer or Phase.Sort:
                 if (from == TimeUpFrom) return IsTimed(board) ? [TurnCell] : [];
+                if (from == TypedWrongFrom) return IsTyped(board) && phase == Phase.Answer && RoundOf(board) == Round.Mangled ? [TurnCell] : [];
                 if (from == DontKnowFrom) return IsTimed(board) ? [] : [TurnCell];
                 return from == -1 ? Enumerable.Range(0, phase == Phase.Sort ? 3 : 4).Where(k => !IsStruck(board, k)).Select(k => FirstChoiceCell + k).ToList() : [];
             case Phase.Reveal:
@@ -327,12 +368,23 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
         if (!GetValidDestinations(board, from, player).Contains(to)) throw new InvalidOperationException("That isn't a move open now.");
         var phase = PhaseOf(board);
         if (IsBuzz(from)) { Buzz(board, (Player)(from / 10_000), from % 10_000); return; }
-        if (from is > PassFrom and <= PassFrom + 4)
+        if (IsPick(from))
+        {
+            var seat = SeatOf(board, from);
+            int tenths = (from - PickFrom) % 1000;
+            Set(board, FirstPickCell + (int)seat - 1, Player.None, PieceType.Mark, to - FirstChoiceCell + 1);
+            Set(board, FirstPickTimeCell + (int)seat - 1, Player.None, PieceType.Mark, tenths);
+            Set(board, ClockCell, Player.None, PieceType.Mark, tenths);
+            Light(board, seat);
+            if (Seats(board).All(p => HasPicked(board, p))) Settle(board);
+            return;
+        }
+        if (from is > PassFrom and <= PassFrom + 6)
         {
             var passer = (Player)(from - PassFrom);
             board.UndoMove(OnionCell(passer));
             Set(board, PasserCell, passer, PieceType.Mark, 1);
-            LightUp(board, (Player)(to - FirstPodiumCell + 1), ValueAt(board, Clock(board)));
+            LightUp(board, PodiumAt(to), ValueAt(board, Clock(board)));
             return;
         }
         switch (phase)
@@ -348,8 +400,11 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
                 ClearResult(board);
                 EndQuestion(board);
                 break;
+            case Phase.Everyone:
+                Settle(board);
+                break;
             case Phase.Answer:
-                Answered(board, player, from == -1 ? to - FirstChoiceCell : null, from == DontKnowFrom);
+                Answered(board, player, from == -1 ? to - FirstChoiceCell : null, from == DontKnowFrom, from == TypedWrongFrom);
                 break;
             case Phase.Sort:
                 Sorted(board, player, from == -1 ? to - FirstChoiceCell : null);
@@ -405,6 +460,7 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
         if (_bitOf.Value.TryGetValue(id, out int bit))
             Set(board, UsedCells + bit / 30, Player.None, PieceType.Mark, board.GetCount(UsedCells + bit / 30) | 1 << bit % 30);
         foreach (int c in new[] { ClockCell, StepCell, PassingCell, PasserCell, StruckCell }) board.UndoMove(c);
+        for (int k = 0; k < 2 * (FirstPickTimeCell - FirstPickCell); k++) board.UndoMove(FirstPickCell + k);
         ClearResult(board);
         AllBackIn(board);
         LightsOff(board);
@@ -416,6 +472,7 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
             SetPhase(board, Phase.Sort, last);
         }
         else if (round == Round.Chop && IsTimed(board)) SetPhase(board, Phase.Chop);
+        else if (IsEveryone(board)) SetPhase(board, Phase.Everyone);
         else if (IsTimed(board)) SetPhase(board, Phase.Listen);
         else TakeTurn(board, (Player)((Number(board) - 1) % PlayersIn(board) + 1));
     }
@@ -457,7 +514,31 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
         SetPhase(board, Phase.Chopped);
     }
 
-    private static void Answered(Board board, Player p, int? choice, bool didNotKnow)
+    /// <summary>
+    /// Everyone's answers are in, or the time is up: each right one wins what the question was worth when it was
+    /// given, each wrong one loses it, and no answer costs nothing. Monty speaks to the quickest right one, or
+    /// failing that the quickest.
+    /// </summary>
+    private static void Settle(Board board)
+    {
+        int right = RightAt(board), struck = 0;
+        ClearResult(board);
+        var picks = Seats(board).Where(p => HasPicked(board, p)).Select(p => (Player: p, Pick: PickOf(board, p)!.Value)).ToList();
+        foreach (var (p, pick) in picks)
+        {
+            AddScore(board, p, pick.Choice == right ? pick.Stake : -pick.Stake);
+            if (pick.Choice != right) struck |= 1 << pick.Choice;
+        }
+        if (struck != 0) Set(board, StruckCell, Player.None, PieceType.Mark, struck);
+        if (picks.Count > 0)
+        {
+            var (by, told) = picks.OrderBy(x => x.Pick.Choice == right ? 0 : 1).ThenBy(x => board.GetCount(FirstPickTimeCell + (int)x.Player - 1)).First();
+            SetResult(board, by, told.Choice == right ? Outcome.Right : Outcome.Wrong, told.Choice, told.Stake);
+        }
+        EndQuestion(board);
+    }
+
+    private static void Answered(Board board, Player p, int? choice, bool didNotKnow, bool typedWrong)
     {
         bool chop = RoundOf(board) == Round.Chop, right = choice == RightAt(board);
         int stake = IsTimed(board) ? board.GetCount(StakeCell) : Worth(board);
@@ -465,7 +546,7 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
         if (didNotKnow) stake = 0;
         AddScore(board, p, right ? stake : -stake);
         if (passer != Player.None) AddScore(board, passer, right ? -stake : stake);
-        SetResult(board, p, right ? Outcome.Right : didNotKnow ? Outcome.DidNotKnow : choice is null ? Outcome.TimedOut : Outcome.Wrong, choice, stake);
+        SetResult(board, p, right ? Outcome.Right : didNotKnow ? Outcome.DidNotKnow : choice is null && !typedWrong ? Outcome.TimedOut : Outcome.Wrong, choice, stake);
         if (chop) { SetPhase(board, Phase.Chopped); return; } // no timer: one go each prompt
         if (!right && choice is { } c) Set(board, StruckCell, Player.None, PieceType.Mark, board.GetCount(StruckCell) | 1 << c);
         Set(board, OutCell(p), p, PieceType.Miss, 1);
@@ -548,6 +629,7 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
 
     public int Stamp(Board board, int from, TimeSpan sinceLastMove)
     {
+        if (IsPick(from)) return PickBy(SeatOf(board, from), Math.Min(BuzzersClose, Clock(board) + (int)Math.Min(BuzzersClose, sinceLastMove.TotalMilliseconds / 100)));
         if (!IsBuzz(from)) return from;
         int tenths = PhaseOf(board) == Phase.Listen ? Math.Min(ClosesAt(board), Clock(board) + (int)(sinceLastMove.TotalMilliseconds / 100)) : 0;
         return BuzzFrom((Player)(from / 10_000), tenths);
@@ -573,6 +655,8 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
                 foreach (var p in Seats(board).Where(p => CanBuzz(board, p)))
                     if (computer(p) is { } level && ComputerMove(board, p, level) is { } move && move.DelayMs < due.DelayMs) due = move;
                 return due;
+            case Phase.Everyone:
+                return EveryoneMove(board, computer);
             case Phase.Answer:
             case Phase.Sort:
                 var who = Answering(board);
@@ -635,6 +719,25 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
         return null;
     }
 
+    /// <summary>While everyone is answering: the next computer's answer, or the end of the time (sooner, once only computers that don't know are left).</summary>
+    private static HostMove EveryoneMove(Board board, Func<Player, Difficulty?> computer)
+    {
+        HostMove? next = null;
+        bool waiting = false;
+        foreach (var p in Seats(board).Where(p => !HasPicked(board, p)))
+        {
+            if (computer(p) is not { } level) { waiting = true; continue; }
+            var mind = MindOf(board, p);
+            bool knows = Knows(mind, level, RoundOf(board));
+            double mean = level switch { Difficulty.Easy => 95, Difficulty.Hard => 58, _ => 75 };
+            int at = Math.Min(BuzzersClose - 5, (int)(mean * (0.55 + 0.9 * mind.NextDouble())));
+            if (!knows && mind.NextDouble() > 0.35) continue; // keeps quiet rather than lose onions
+            int choice = knows ? RightAt(board) : mind.Next(4), ms = Math.Max(400, (at - Clock(board)) * 100);
+            if (next is null || ms < next.Value.DelayMs) next = new HostMove(ms, PickBy(p, Math.Min(BuzzersClose, Clock(board) + ms / 100)), FirstChoiceCell + choice);
+        }
+        return next ?? new HostMove(waiting ? Math.Max(1, (BuzzersClose - Clock(board)) * 100) : 1500, TimeUpFrom, TurnCell);
+    }
+
     private HostMove ComputerAnswer(Board board, Player p, Difficulty level)
     {
         var round = RoundOf(board);
@@ -644,6 +747,7 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
         var open = GetValidDestinations(board, -1, p);
         int right = FirstChoiceCell + RightAt(board);
         if (knows && open.Contains(right)) return new HostMove(delay, -1, right);
+        if (IsTyped(board) && round == Round.Mangled) return new HostMove(delay, TypedWrongFrom, TurnCell);
         if (!IsTimed(board) && round != Round.ThisThat && level != Difficulty.Easy && open.Count > 2) return new HostMove(delay, DontKnowFrom, TurnCell);
         return new HostMove(delay, -1, open[mind.Next(open.Count)]);
     }
@@ -682,6 +786,7 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
     {
         Phase.Opening => "Press Start when everyone is ready.",
         Phase.Listen => "Buzz if you know it.",
+        Phase.Everyone => "Everyone pick an answer. Nobody sees yours until they are all in.",
         Phase.Answer => $"{name(Answering(board))} to answer.",
         Phase.Sort => $"{name(Answering(board))}: which is it?",
         Phase.Chop => "Buzz when the right match goes past.",
@@ -696,7 +801,7 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
 
     /// <summary>A podium read out: "Player 2's podium, 1,400 onions". Other cells are only storage.</summary>
     public static string DescribeCell(int index, Player player, PieceType piece, int count) =>
-        index < FirstOnionCell && piece != PieceType.None ? $"Podium {(int)player}, {Onions(count - ScoreZero)} onions" : "";
+        PodiumAt(index) != Player.None && piece != PieceType.None ? $"Podium {(int)player}, {Onions(count - ScoreZero)} onions" : "";
 
     /// <summary>"2,400", "−600".</summary>
     public static string Onions(int n) => (n < 0 ? "−" : "") + Math.Abs(n).ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
@@ -708,12 +813,14 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
         var (_, outcome, _, stake) = LastAnswer(after);
         bool secret = RoundOf(before) == Round.Chop;
         if (IsBuzz(from)) return secret ? "Buzzed" : $"Buzzed, for {Onions(stake)}";
-        if (from is > PassFrom and <= PassFrom + 4) return $"Passed the onion to player {to - FirstPodiumCell + 1}";
+        if (IsPick(from)) return $"Player {(int)SeatOf(before, from)} locked in an answer";
+        if (from is > PassFrom and <= PassFrom + 6) return $"Passed the onion to player {(int)PodiumAt(to)}";
         switch (PhaseOf(before))
         {
             case Phase.Opening: return "The show starts";
             case Phase.Ready: return RoundOf(after) == Round.Chop ? "The Chop" : $"Question {Number(after)}: {RoundName(RoundOf(after))}";
             case Phase.Listen: return "Nobody buzzed";
+            case Phase.Everyone: return "Time was up";
             case Phase.Answer or Phase.Sort:
                 return outcome switch
                 {

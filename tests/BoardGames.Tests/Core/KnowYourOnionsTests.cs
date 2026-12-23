@@ -317,4 +317,108 @@ public class KnowYourOnionsTests
         Assert.All([FirstScoreCell, QuestionCell, OrderCell, SeedCell, UsedCells, 255], c => Assert.True(IsSecret(c)));
         Assert.All([TurnCell, PodiumCell(Player.P4), FirstChoiceCell], c => Assert.False(IsSecret(c)));
     }
+
+    // ── Typed titles, everyone answering, and six players ───────────
+
+    /// <summary>A show of this kind, moved on by the host and computers until <paramref name="round"/> is asked.</summary>
+    private Board Until(int variant, Round round, int players = 2)
+    {
+        for (int seed = 0; ; seed++)
+        {
+            var board = new Board(new BoardConfiguration(KnowYourOnionsRules.Size, 3, 1) { Players = players, Variant = variant });
+            _rules.InitializeBoard(board);
+            Play(board, StartFrom + seed, TurnCell);
+            while (PhaseOf(board) != Phase.Over)
+            {
+                if (RoundOf(board) == round && PhaseOf(board) is Phase.Listen or Phase.Everyone) return board;
+                var m = _rules.NextHostMove(board, _ => Difficulty.Medium)!.Value;
+                Play(board, m.From, m.To);
+            }
+        }
+    }
+
+    [Fact]
+    public void A_mangled_title_can_be_typed()
+    {
+        var board = Until(4, Round.Mangled);
+        Play(board, BuzzFrom(Player.X, Clock(board)), PodiumCell(Player.X));
+        Assert.Equal(15_000, AnswerMs(board));
+        var other = board.Clone();
+        int score = Score(board, Player.X);
+        var (from, to) = TypedMove(board, Choices(board)[RightAt(board)].ToLowerInvariant());
+        Play(board, from, to);
+        Assert.Equal(Outcome.Right, LastAnswer(board).Outcome);
+        Assert.True(Score(board, Player.X) > score);
+        (from, to) = TypedMove(other, "something else entirely");
+        Assert.Equal((TypedWrongFrom, TurnCell), (from, to));
+        Play(other, from, to);
+        Assert.Equal(Outcome.Wrong, LastAnswer(other).Outcome);
+        Assert.Equal(Phase.Listen, PhaseOf(other)); // the others may buzz
+        Assert.NotEqual("", OnionScript.Say(other, p => p.ToString()));
+    }
+
+    [Fact]
+    public void Everyone_answers_in_secret_and_all_are_settled_at_once()
+    {
+        var board = Until(6, Round.Straight, players: 3);
+        int right = RightAt(board), wrong = (right + 1) % 4;
+        var scores = new[] { Player.X, Player.O, Player.P3 }.ToDictionary(p => p, p => Score(board, p));
+        int stake = ValueAt(board, 0), late = ValueAt(board, 180);
+        Assert.False(CanBuzz(board, Player.X));
+        Play(board, PickBy(Player.O, 0), FirstChoiceCell + right);
+        Assert.False(CanPick(board, Player.O));
+        Assert.Equal(Phase.Everyone, PhaseOf(board));
+        Assert.Equal(scores[Player.O], ShownScore(board, Player.O)); // nothing given away yet
+        Play(board, PickBy(Player.X, 20), FirstChoiceCell + wrong);
+        Play(board, PickBy(Player.P3, 180), FirstChoiceCell + right);
+        Assert.Equal(Phase.Reveal, PhaseOf(board));
+        Assert.Equal(stake, Score(board, Player.O) - scores[Player.O]);
+        Assert.Equal(-stake, Score(board, Player.X) - scores[Player.X]);
+        Assert.Equal(late, Score(board, Player.P3) - scores[Player.P3]);
+        Assert.Equal((Player.O, Outcome.Right), (LastAnswer(board).By, LastAnswer(board).Outcome));
+        Assert.True(IsStruck(board, wrong));
+    }
+
+    [Fact]
+    public void Everyones_time_runs_out_and_saying_nothing_costs_nothing()
+    {
+        var board = Until(6, Round.Straight);
+        int before = Score(board, Player.O);
+        int stamped = _rules.Stamp(board, PickBy(Player.X, 0), TimeSpan.FromSeconds(4));
+        Assert.Equal(PickBy(Player.X, 40), stamped);
+        Play(board, stamped, FirstChoiceCell);
+        var next = _rules.NextHostMove(board, _ => null)!.Value;
+        Assert.Equal((16_000, TimeUpFrom), (next.DelayMs, next.From));
+        Play(board, next.From, next.To);
+        Assert.Equal(Phase.Reveal, PhaseOf(board));
+        Assert.Equal(before, Score(board, Player.O));
+        Assert.Null(PickOf(board, Player.O));
+    }
+
+    [Theory]
+    [InlineData(5, 2)]
+    [InlineData(6, 6)]
+    [InlineData(7, 3)]
+    [InlineData(1, 6)]
+    [InlineData(3, 5)]
+    public void The_new_shows_run_to_the_end(int variant, int players)
+    {
+        foreach (var level in new[] { Difficulty.Easy, Difficulty.Hard })
+            for (int seed = 0; seed < 8; seed++)
+            {
+                var board = new Board(new BoardConfiguration(KnowYourOnionsRules.Size, 3, 1) { Players = players, Variant = variant });
+                _rules.InitializeBoard(board);
+                Play(board, StartFrom + seed, TurnCell);
+                for (int moves = 0; PhaseOf(board) != Phase.Over; moves++)
+                {
+                    Assert.True(moves < 2000, "The show should end.");
+                    var m = _rules.NextHostMove(board, _ => level)!.Value;
+                    var before = board.Clone();
+                    Play(board, m.From, m.To);
+                    Assert.False(string.IsNullOrEmpty(_rules.Describe(before, board, m.From, m.To, Player.X)));
+                    OnionScript.Say(board, p => p.ToString());
+                }
+                Assert.Equal(players, Enumerable.Range(1, players).Select(p => PodiumCell((Player)p)).Distinct().Count(c => PodiumAt(c) != Player.None && !IsSecret(c)));
+            }
+    }
 }

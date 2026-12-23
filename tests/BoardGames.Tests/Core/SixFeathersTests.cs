@@ -243,4 +243,123 @@ public class SixFeathersTests
         }
         Assert.NotEqual(GameResult.InProgress, _rules.CheckResult(board));
     }
+
+    // ── The other rule sets ─────────────────────────────────────────
+
+    [Theory]
+    [InlineData("shaquille oneal", 0)]
+    [InlineData("O'Neal", 0)]
+    [InlineData("Shaquile O'Neal", 0)]
+    [InlineData("bryant", 2)]
+    [InlineData("Jordan", null)]
+    [InlineData("  ", null)]
+    public void A_typed_answer_is_read_kindly(string given, int? choice) =>
+        Assert.Equal(choice, TypedAnswer.Match(given, ["Shaquille O'Neal", "Allen Iverson", "Kobe Bryant", "Paul Pierce"]));
+
+    [Fact]
+    public void A_typed_answer_must_tell_the_choices_apart_and_get_numbers_right()
+    {
+        string[] oceans = ["Pacific Ocean", "Atlantic Ocean", "Indian Ocean", "Arctic Ocean"];
+        Assert.Equal(0, TypedAnswer.Match("the pacific", oceans));
+        Assert.Null(TypedAnswer.Match("ocean", oceans));
+        Assert.Equal(1, TypedAnswer.Match("1925", ["1905", "1925", "1814", "1834"]));
+        Assert.Null(TypedAnswer.Match("1906", ["1905", "1925", "1814", "1834"]));
+        Assert.Equal(0, TypedAnswer.Match("Beyonce", ["Beyoncé", "Rihanna", "Adele", "Shakira"]));
+    }
+
+    [Fact]
+    public void Every_right_answer_can_be_typed_and_every_subject_has_plenty_to_type()
+    {
+        foreach (var s in Subjects.All) Assert.True(QuestionBank.Of(s).Count(TypedAnswer.Suits) >= 80, $"{s} has too few.");
+        foreach (var q in QuestionBank.All.Where(TypedAnswer.Suits)) Assert.Equal(0, TypedAnswer.Match(q.Right.ToUpperInvariant(), [q.Right, .. q.Wrong]));
+    }
+
+    [Fact]
+    public void Typing_the_answer_counts_and_a_wrong_one_passes_the_turn()
+    {
+        var board = Start(variant: 4);
+        PutOn(board, 1);
+        Read(board);
+        Assert.True(TypedAnswer.Suits(QuestionNow(board)!));
+        var other = board.Clone();
+        var (from, to) = TypedMove(board, QuestionNow(board)!.Right);
+        _rules.ExecuteMove(board, from, to, Player.X);
+        Assert.True(LastAnswer(board).Right);
+        Assert.Equal(Player.X, ToAct(board));
+        (from, to) = TypedMove(other, "no idea at all");
+        Assert.Equal(TypedWrongFrom, from);
+        var before = other.Clone();
+        _rules.ExecuteMove(other, from, to, Player.X);
+        Assert.Equal((Player.X, (int?)null, false), LastAnswer(other));
+        Assert.False(RanOut(other));
+        Assert.Equal("Answered wrong", _rules.Describe(before, other, from, to, Player.X));
+        Assert.Equal(Player.O, ToAct(other));
+        Assert.Empty(_rules.GetValidDestinations(Start(), TypedWrongFrom, Player.X));
+    }
+
+    [Fact]
+    public void Rolling_on_has_no_limit_and_the_roost_must_be_reached_exactly()
+    {
+        var board = Start(variant: 6);
+        for (int k = 0; k < 6; k++)
+        {
+            PutOn(board, 1);
+            Read(board);
+            Answer(board, right: true);
+            Assert.Equal(Player.X, ToAct(board));
+        }
+        Assert.Contains(Roost, Reach(43, 1, home: true, exact: true));
+        Assert.DoesNotContain(Roost, Reach(43, 2, home: true, exact: true));
+        for (int s = 0; s < Spaces; s++) for (int die = 1; die <= 6; die++) Assert.NotEmpty(Reach(s, die, home: true, exact: true));
+    }
+
+    [Fact]
+    public void Question_packs_keep_to_their_difficulty()
+    {
+        foreach (var (variant, allowed) in new[] { (8, new[] { 1, 2 }), (9, new[] { 2, 3 }) })
+            for (int k = 0; k < 30; k++)
+            {
+                var board = Start(variant: variant);
+                PutOn(board, k % 2 == 0 ? 1 : 2);
+                Read(board);
+                Assert.Contains(QuestionNow(board)!.Difficulty, allowed);
+            }
+    }
+
+    [Fact]
+    public void Pairs_pool_their_feathers()
+    {
+        var board = Start(players: 4, variant: 10);
+        Assert.Equal(Player.P3, PartnerOf(board, Player.X));
+        Assert.Equal(Player.O, PartnerOf(board, Player.P4));
+        Win(board, Player.X, Subject.Places, Subject.Past);
+        Win(board, Player.P3, Subject.Past, Subject.Nature);
+        Assert.Equal(3, Feathers(board, Player.X));
+        Assert.Equal(3, Feathers(board, Player.P3));
+        Assert.Equal(0, Feathers(board, Player.O));
+        Assert.Equal(Player.P5, PartnerOf(Start(players: 6, variant: 10), Player.O));
+        Assert.Equal(Player.None, PartnerOf(Start(players: 3, variant: 10), Player.O));
+    }
+
+    [Theory]
+    [InlineData(5, 2)]
+    [InlineData(7, 3)]
+    [InlineData(9, 2)]
+    [InlineData(10, 4)]
+    public void The_other_rule_sets_play_to_the_end(int variant, int players)
+    {
+        foreach (var level in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard })
+        {
+            var board = Start(players, variant);
+            for (int moves = 0; _rules.CheckResult(board) == GameResult.InProgress; moves++)
+            {
+                Assert.True(moves < 6000, "The game should end.");
+                var p = ToAct(board);
+                int m = _rules.ChooseAiMove(board, p, level)!.Value;
+                var before = board.Clone();
+                _rules.ExecuteMove(board, m / 10000 - 1, m % 10000, p);
+                Assert.NotNull(_rules.Describe(before, board, m / 10000 - 1, m % 10000, p));
+            }
+        }
+    }
 }

@@ -53,6 +53,12 @@
 }
 .show-choice:hover:not(:disabled), .show-choice:focus-visible { border-color: #c2497f; }
 .show-choice:disabled { cursor: default; }
+.show-choice.show-mine { border-color: #c2497f; box-shadow: 0 0 0 3px color-mix(in srgb, #c2497f 35%, transparent); }
+.show-typed { display: flex; gap: 0.6rem; }
+.show-typed input { flex: 1; min-width: 0; padding: 0.6rem 0.8rem; font: inherit; font-size: 1.05rem; color: var(--text-primary); background: var(--surface); border: 2px solid var(--border); border-radius: 10px; }
+.show-typed input:focus-visible { outline: none; border-color: #c2497f; }
+.show-picks { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding-left: 0.6rem; border-left: 6px solid var(--seat); }
+.show-results { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin: 0; padding: 0; list-style: none; }
 .show kbd { flex: none; min-width: 1.6rem; padding: 0.1rem 0.35rem; text-align: center; border-radius: 6px; background: var(--surface); color: var(--text-secondary); border: 1px solid var(--border); }
 .show-mark { margin-left: auto; font-weight: 800; }
 .show-choice.show-right, .show-passing.show-right { background: #1f7a3d; border-color: #1f7a3d; color: #fff; }

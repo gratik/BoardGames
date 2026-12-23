@@ -47,6 +47,9 @@
 .quiz-text { margin: 0.75rem 0; font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
 
 .quiz-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.quiz-typed { display: flex; gap: 0.6rem; }
+.quiz-typed input { flex: 1; min-width: 0; padding: 0.6rem 0.8rem; font: inherit; font-size: 1.05rem; color: var(--text-primary); background: var(--surface); border: 2px solid var(--border); border-radius: 10px; }
+.quiz-typed input:focus-visible { outline: none; border-color: var(--subject); }
 .quiz-choice {
     display: flex;
     align-items: center;

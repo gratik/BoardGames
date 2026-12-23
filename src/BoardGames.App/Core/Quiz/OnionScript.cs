@@ -101,6 +101,15 @@ public static class OnionScript
         "That was a long nothing.",
     ];
 
+    private static readonly string[] TypedWrong =
+    [
+        "That's not it, though it was nicely spelt.",
+        "No. I read it out to the band and they put their instruments down.",
+        "Not that. The keyboard did its best.",
+        "No. We'll frame it, but no.",
+        "Wrong, and now it's in writing.",
+    ];
+
     private static readonly string[] DidNotKnow =
     [
         "Honest. It won't win you anything, but well done.",
@@ -201,7 +210,7 @@ public static class OnionScript
         {
             KnowYourOnionsRules.Outcome.TimedOut => Pick(TimedOut, number + gone * 5),
             KnowYourOnionsRules.Outcome.DidNotKnow => Pick(DidNotKnow, number + gone * 3),
-            _ => choice is { } c ? KnowYourOnionsRules.LineFor(board, c) : "",
+            _ => choice is { } c ? KnowYourOnionsRules.LineFor(board, c) : Pick(TypedWrong, number + gone),
         };
 
         switch (KnowYourOnionsRules.PhaseOf(board))
@@ -212,6 +221,8 @@ public static class OnionScript
                 return number == 0 ? Pick(Welcome, 0) : Between(board, number, Pick);
             case KnowYourOnionsRules.Phase.Listen:
                 return outcome == KnowYourOnionsRules.Outcome.None ? question?.LeadIn ?? "" : $"{Verdict()} {Pick(AnyoneElse, number + gone * 7)}";
+            case KnowYourOnionsRules.Phase.Everyone:
+                return question?.LeadIn ?? "";
             case KnowYourOnionsRules.Phase.Answer when passer != Player.None:
                 return Pick(OnionPassed, (int)passer, KnowYourOnionsRules.Answering(board), passer);
             case KnowYourOnionsRules.Phase.Answer when KnowYourOnionsRules.IsTimed(board):

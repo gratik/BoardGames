@@ -2,11 +2,11 @@
 @using BoardGames.App.Core.Quiz
 <section>
     <h4>Know Your Onions</h4>
-    <p>A comedy quiz show for 2 to 4, with a weary host, Monty Shallot. Buzz first, answer fast, and finish with the most onions. Scores can go below zero.</p>
+    <p>A comedy quiz show for 2 to 6, with a weary host, Monty Shallot. Buzz first, answer fast, and finish with the most onions. Scores can go below zero.</p>
 
     <h5>A question</h5>
     <ul>
-        <li><strong>Buzz</strong> when you know it. Sharing one keyboard, the keys are Q, P, Z and M. On your own page it's the space bar. The buzzers on screen work too.</li>
+        <li><strong>Buzz</strong> when you know it. Sharing one keyboard, the keys are Q, P, Z and M, then T and B for a fifth and sixth player. On your own page it's the space bar. The buzzers on screen work too.</li>
         <li>The first to buzz has 5 seconds to answer, by clicking or with keys 1 to 4.</li>
         <li><strong>Right</strong> wins the question's value. <strong>Wrong or silent</strong> loses it, and the others may buzz.</li>
         <li>Questions are worth 1,000 onions in the first half and 2,000 in the second. After 3 seconds the value starts to fall, down to half.</li>
@@ -27,6 +27,12 @@
     <h5>With no timer</h5>
     <p>There is no racing. Players answer in turn and the first go moves round. Nothing falls in value, "I don't know" costs nothing, and there are no onions to pass. The Chop is played as choices.</p>
 
+    <h5>Type the Mangled titles</h5>
+    <p>In these shows nobody is given choices for a Mangled title. Buzz, then type what it really is, with 15 seconds to do it. Capitals, accents and a small slip don't matter.</p>
+
+    <h5>Everyone answers</h5>
+    <p>In these shows there is no buzzing for the ordinary questions. Everyone has 20 seconds to pick an answer, and nobody sees the others' until all are in. A right answer wins what the question was worth when you gave it, a wrong one loses it, and saying nothing costs nothing. There are no onions to pass. This, That or Both and The Chop are as usual. It is best online or against the computer, since on one shared screen the others can watch you click.</p>
+
     <h5>The computer players</h5>
     <p>Each knows some questions and not others, more at the harder levels. Harder ones also buzz sooner. Now and then one buzzes without knowing. From Medium up, one that is stuck may pass its onion to whoever is leading.</p>
 
@@ -34,9 +40,8 @@
     <ul>
         <li>Everything Monty says is written on screen. The Voice button has your browser read it out too.</li>
         <li>Online, the server's clock decides who buzzed first, so a slow connection can cost you a close one.</li>
-        <li>Moves can't be taken back and there are no hints. If you reload the page the show carries on, but the timer for the question starts again.</li>
+        <li>Moves can't be taken back and there are no hints. If you reload the page the show carries on, and so does the timer.</li>
         <li>A question doesn't come up again, in this show or a later one, until you have been shown the rest of its kind. The list is kept in this browser and goes with your progress file. Online, the show avoids what anyone at the table has seen.</li>
-        <li>Left out for now: typing an answer to a Mangled title.</li>
         <li>There are @OnionBank.All.Count questions, all written for this app.</li>
     </ul>
 </section>

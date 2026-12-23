@@ -64,7 +64,7 @@ export function variantFor(state, i, piece) {
             const n = state.counts[i] ?? 0;
             return i < state.size - 1 ? `${i + 1}|${n}` : i === state.size + 2 ? `${n}` : `${n}`; // a tile and its state, a die, the turn, or a score
         }
-        case 'KnowYourOnions': return i < 4 ? `${(state.counts[i] ?? 1e6) - 1e6}` : '';
+        case 'KnowYourOnions': return i < 4 || i === 48 || i === 49 ? `${(state.counts[i] ?? 1e6) - 1e6}` : '';
         case 'SixFeathers': {
             if (i === FEATHERS.die) return `${state.counts[i] ?? 0}`;
             const p = i - FEATHERS.owls;
