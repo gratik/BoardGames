@@ -278,7 +278,7 @@ The cards in a grid on green baize in the family den (`buildConcentration`, geom
 
 ## Shires
 
-A 13 × 13 map on a green table in the family den (`buildShires`, geometry in `SHIRES`), the tile in hand on a marked spot to the right, and points and wardens left on cards below it. Each tile is a thin block with a painted face (`shireFace`: fields, towns with walls and roofs, roads, wells where roads end, an abbey), turned by its quarter turns; a warden is a little figure in its owner's colour on the part it holds (`shireAnchor`). `SHIRE_TILES` in pieces.js mirrors `ShiresRules.Tiles`. Every place the tile in hand fits is ringed (`markers.js`).
+A 13 × 13 map on a green table in the family den (`buildShires`, geometry in `SHIRES`), the tile in hand on a marked spot to the right, and points and wardens left on cards below it. Each tile is a thin block with a painted face (`shireFace`: fields, towns with walls and roofs, roads, wells where roads end, an abbey), turned by its quarter turns; a warden is a little figure in its owner's colour on the part it holds (`shireAnchor`), and a farmer lies down in its field (`shireFieldAnchor`, `SHIRE_FIELDS`). `SHIRE_TILES` in pieces.js mirrors `ShiresRules.Tiles`. Every place the tile in hand fits is ringed (`markers.js`).
 
 ## Letter Maze
 

@@ -152,4 +152,100 @@ public class ShiresTests
         Assert.False(S.IsSecret(S.HandCell));
         Assert.True(PieceVisibility.HidesInformation(GameType.Shires));
     }
+
+    // ── Farmers ─────────────────────────────────────────────────────
+
+    /// <summary>A tile's fields as text: each half edge's field (a, b…), clockwise from the north edge's western half, "." for a town.</summary>
+    private static string FieldMap(int type) => string.Concat(Enumerable.Range(0, 8).Select(h =>
+        Array.FindIndex(S.Fields[type], f => (f.Halves >> h & 1) == 1) is var i and >= 0 ? (char)('a' + i) : '.'));
+
+    [Theory]
+    [InlineData("an abbey", "aaaaaaaa")]
+    [InlineData("an abbey with a road", "aaaaaaaa")]            // the road stops at the abbey
+    [InlineData("a straight road", "abbbbaaa")]
+    [InlineData("a bend in the road", "aaaaabba")]
+    [InlineData("a T-junction", "aaabbcca")]
+    [InlineData("a crossroads", "abbccdda")]
+    [InlineData("a town edge with a road", "..abbbba")]
+    [InlineData("a town edge with a junction", "..abbcca")]
+    [InlineData("two town edges, opposite", "..aa..aa")]
+    [InlineData("a town across the tile", "aa..bb..")]
+    [InlineData("a town corner with a road", "....abba")]
+    [InlineData("a town on three sides with a road", "....ab..")]
+    [InlineData("a walled town", "........")]
+    public void RoadsAndTowns_CutATileIntoFields(string name, string map) => Assert.Equal(map, FieldMap(TypeNamed(name)));
+
+    [Fact]
+    public void AFieldKnowsTheTownsBesideIt()
+    {
+        var road = S.Fields[TypeNamed("a town edge with a road")];
+        Assert.Equal([1, 0], road.Select(f => f.Towns)); // the road shuts the southern field off from the town
+        Assert.Equal([1, 1], S.Fields[TypeNamed("a town across the tile")].Select(f => f.Towns));
+        Assert.Equal([1, 1], S.Fields[TypeNamed("a town on three sides with a road")].Select(f => f.Towns));
+        Assert.Equal([3], S.Fields[TypeNamed("two town edges, opposite")].Select(f => f.Towns));
+    }
+
+    [Fact]
+    public void Farmers_ScoreThreeForEachFinishedTown_AtTheEnd()
+    {
+        var rules = new S(new Random(1));
+        var board = new Board(new BoardConfiguration(S.Size, 3) { Players = 2, Variant = 2 });
+        rules.InitializeBoard(board);
+        // The start tile's town, closed by a town edge above it: one finished town.
+        int above = S.Centre - S.Size, edge = TypeNamed("a town edge");
+        Put(board, above, edge, 2);
+        int farm = S.Tiles[S.StartTile].Segments.Length; // the start tile's northern field
+        var (_, of) = S.Features(board);
+        Assert.Equal(3, S.Value(of[(S.Centre, farm)], final: true));
+        Assert.Equal(0, S.Value(of[(S.Centre, farm + 1)], final: true)); // south of the road
+        Assert.Equal(3, S.Value(of[(above, S.Tiles[edge].Segments.Length)], final: true));
+        Assert.False(of[(S.Centre, farm)].Complete);
+
+        // A tile to the east joins the two northern fields round the end of the town's wall.
+        Put(board, S.Centre + 1, TypeNamed("a straight road"), 1);
+        Put(board, above + 1, TypeNamed("an abbey"), 0);
+        (_, of) = S.Features(board);
+        Assert.Same(of[(S.Centre, farm)], of[(above, S.Tiles[edge].Segments.Length)]);
+        Assert.Equal(3, S.Value(of[(S.Centre, farm)], final: true)); // still one town
+        Assert.NotSame(of[(S.Centre, farm)], of[(S.Centre, farm + 1)]);
+    }
+
+    [Fact]
+    public void AFarmerNeedsAnEmptyField_AndOnlyInAGameWithFarmers()
+    {
+        foreach (int variant in new[] { 0, 2 })
+        {
+            var (rules, board) = NewGame(variant: variant);
+            int m = rules.ChooseAiMove(board, Player.X, Difficulty.Easy)!.Value;
+            rules.ExecuteMove(board, m / 10000 - 1, m % 10000, Player.X);
+            int type = S.TypeAt(board, S.Placed(board));
+            Assert.Equal(variant == 2 && S.Fields[type].Length > 0, S.WardenSpots(board, Player.X).Any(s => s >= S.Tiles[type].Segments.Length));
+        }
+    }
+
+    [Theory]
+    [InlineData(Difficulty.Medium)]
+    [InlineData(Difficulty.Hard)]
+    public void Computers_UseFarmers_AndGetThemHomeAtTheEnd(Difficulty level)
+    {
+        var (rules, board) = NewGame(players: 2, variant: 3, seed: 5);
+        int farmers = 0;
+        while (rules.CheckResult(board) == GameResult.InProgress)
+        {
+            var p = S.ToAct(board);
+            int m = rules.ChooseAiMove(board, p, level)!.Value, from = m / 10000 - 1;
+            if (S.IsWarden(from) && from - S.WardenFrom >= S.Tiles[S.TypeAt(board, S.Placed(board))].Segments.Length) farmers++;
+            rules.ExecuteMove(board, from, m % 10000, p);
+        }
+        Assert.True(farmers > 0);
+        Assert.Equal((S.Wardens, S.Wardens), (S.WardensLeft(board, Player.X), S.WardensLeft(board, Player.O)));
+    }
+
+    [Fact]
+    public void TheBoardDrawsTheSameFields()
+    {
+        string js = System.IO.File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "../../../../../src/BoardGames.App/wwwroot/js/board3d/pieces.js"));
+        string expected = "SHIRE_FIELDS = [" + string.Join(", ", S.Fields.Select(f => $"[{string.Join(", ", f.Select(x => x.Halves))}]")) + "];";
+        Assert.Contains(expected, js);
+    }
 }

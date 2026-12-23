@@ -788,7 +788,7 @@ public static class CellDescription
             if (count == 0) return $"Map {row + 1}-{col + 1}, empty";
             int type = (count % 1000 - 1) / 4, turn = (count % 1000 - 1) % 4, warden = count / 1000 - 1;
             string text = $"Map {row + 1}-{col + 1}: {ShiresRules.Tiles[type].Name}";
-            return warden >= 0 ? $"{text}, {Name(owner)}'s warden on {ShiresRules.SegmentName(type, turn, warden)}" : text;
+            return warden >= 0 ? $"{text}, {Name(owner)}'s {(warden < ShiresRules.Tiles[type].Segments.Length ? "warden on" : "farmer in")} {ShiresRules.SegmentName(type, turn, warden)}" : text;
         }
         if (index == ShiresRules.HandCell) return count > 0 ? $"Tile in hand: {ShiresRules.Tiles[count - 1].Name}" : "No tile in hand";
         if (row == ShiresRules.PointsRow && owner != Player.None) return $"{Name(owner)}: {count} {(count == 1 ? "point" : "points")}";

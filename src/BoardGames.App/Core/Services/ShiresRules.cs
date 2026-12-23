@@ -17,6 +17,9 @@ namespace BoardGames.App.Core.Services;
 /// <item>A town, walled all round: 2 points a tile.</item>
 /// <item>An abbey with all eight tiles around it: 9 points.</item>
 /// </list>
+/// With farmers (variants 2 and 3), a warden may also go on a field no one holds, and stays there to the end,
+/// when the most farmers in a field score 3 for each finished town beside it. Fields are cut apart by roads and
+/// towns (<see cref="Fields"/>).
 /// When the tiles run out, unfinished roads and towns score 1 a tile and abbeys 1 plus 1 for each neighbour.
 /// The most points wins.
 /// <para>
@@ -38,7 +41,9 @@ public sealed class ShiresRules : IGameRules, IAiMoveProvider, IPhaseDescriber, 
     public const int DealFrom = 100_000, Seeds = 100_000, PlaceFrom = 90_000, RotateFrom = 90_010, WardenFrom = 90_020, NoWardenFrom = 90_019;
     public const int Wardens = 7, Centre = 6 * Size + 6;
     public static readonly int[] PlayerCounts = [2, 3, 4];
-    public static readonly IReadOnlyList<string> Variants = ["Full game (70 tiles)", "Short game (40 tiles)"];
+    public static readonly IReadOnlyList<string> Variants = ["Full game (70 tiles)", "Short game (40 tiles)", "Full game with farmers", "Short game with farmers"];
+    public const int FarmPoints = 3;
+    public static bool HasFarmers(Board board) => board.Variant >= 2;
 
     public enum Step { Deal = 0, Place = 1, Warden = 2 }
 
@@ -77,10 +82,65 @@ public sealed class ShiresRules : IGameRules, IAiMoveProvider, IPhaseDescriber, 
         new("a walled town", "TTTT", [T(0, 1, 2, 3)], 1),
     ];
 
+    /// <summary>
+    /// A field on a tile: the half edges it reaches (two an edge, clockwise from the north edge's western half) and
+    /// the tile's towns beside it, as a mask of segments.
+    /// </summary>
+    public readonly record struct Field(int Halves, int Towns);
+
+    /// <summary>Each kind of tile's fields. As a warden's place they are numbered on from its segments.</summary>
+    public static readonly Field[][] Fields = [.. Tiles.Select(FieldsOf)];
+
+    /// <summary>
+    /// Works out a tile's fields: two stretches of its edge belong to the same field unless a road or town runs
+    /// between them. Roads that meet at a junction part the fields together, as does a road that ends at a town;
+    /// one that ends at an abbey parts nothing.
+    /// </summary>
+    private static Field[] FieldsOf(Tile tile)
+    {
+        var segs = tile.Segments;
+        var walls = new List<List<int>>(); // the segments that make each wall between fields
+        var ends = Enumerable.Range(0, segs.Length).Where(s => segs[s].Kind == 'R' && System.Numerics.BitOperations.PopCount((uint)segs[s].Edges) == 1).ToList();
+        walls.AddRange(Enumerable.Range(0, segs.Length).Where(s => segs[s].Kind != 'A' && !ends.Contains(s)).Select(s => new List<int> { s }));
+        if (ends.Count > 1) walls.Add(ends);
+        else if (ends.Count == 1 && segs.All(s => s.Kind != 'A')) walls[0].Add(ends[0]);
+
+        // Round the edge in steps: each edge has its first half, its middle (where a road leaves) and its second half.
+        var reach = walls.Select(w => w.SelectMany(s => Enumerable.Range(0, 4).Where(e => (segs[s].Edges >> e & 1) == 1)
+            .SelectMany(e => segs[s].Kind == 'T' ? new[] { 3 * e, 3 * e + 1, 3 * e + 2 } : [3 * e + 1])).ToList()).ToList();
+        bool Parted(int a, int b, int except = -1)
+        {
+            var (lo, hi) = (Math.Min(a, b), Math.Max(a, b));
+            return Enumerable.Range(0, walls.Count).Any(w => w != except && reach[w].Any(p => p > lo && p < hi) && reach[w].Any(p => p < lo || p > hi));
+        }
+        static int At(int half) => half / 2 * 3 + half % 2 * 2;
+
+        var left = Enumerable.Range(0, 8).Where(h => tile.Edges[h / 2] != 'T').ToList();
+        var fields = new List<Field>();
+        while (left.Count > 0)
+        {
+            int first = left[0];
+            var mine = left.Where(h => !Parted(At(first), At(h))).ToList();
+            left.RemoveAll(mine.Contains);
+            int towns = 0;
+            for (int w = 0; w < walls.Count; w++)
+                foreach (int s in walls[w].Where(s => segs[s].Kind == 'T'))
+                    if (Enumerable.Range(0, 4).Where(e => (segs[s].Edges >> e & 1) == 1).Any(e => !Parted(At(first), 3 * e + 1, except: w))) towns |= 1 << s;
+            fields.Add(new Field(mine.Sum(h => 1 << h), towns));
+        }
+        return [.. fields];
+    }
+
+    /// <summary>A field's half edges after the tile is turned.</summary>
+    public static int TurnedHalves(int halves, int turn) => ((halves << 2 * turn) | (halves >> (8 - 2 * turn))) & 255;
+
+    /// <summary>How many places on a tile a warden might stand: its segments, then its fields if there are farmers.</summary>
+    private static int PlacesOn(Board board, int type) => Tiles[type].Segments.Length + (HasFarmers(board) ? Fields[type].Length : 0);
+
     /// <summary>The first tile, face up in the middle: a town edge with a road.</summary>
     public const int StartTile = 7;
 
-    public static int StackSize(int variant) => variant == 1 ? 40 : Tiles.Sum(t => t.Count);
+    public static int StackSize(int variant) => variant % 2 == 1 ? 40 : Tiles.Sum(t => t.Count);
 
     /// <summary>What a tile shows on edge <paramref name="edge"/> (0 north … 3 west) after <paramref name="turn"/> quarter turns clockwise.</summary>
     public static char EdgeOf(int type, int turn, int edge) => Tiles[type].Edges[(edge - turn + 4) % 4];
@@ -160,7 +220,9 @@ public sealed class ShiresRules : IGameRules, IAiMoveProvider, IPhaseDescriber, 
         public List<(int Cell, int Segment)> Parts = [];
         public int OpenEdges;
         public Dictionary<Player, int> Wardens = [];
-        public bool Complete => Kind == 'A' ? OpenEdges == 0 : OpenEdges == 0;
+        public bool Complete => Kind != 'F' && OpenEdges == 0; // a field is never finished: its farmers stay to the end
+        /// <summary>For a field, the towns beside it.</summary>
+        public HashSet<Feature> Towns = [];
         /// <summary>For an abbey, the tiles around it (and itself); for a road or town, its tiles.</summary>
         public int Size;
     }
@@ -172,7 +234,7 @@ public sealed class ShiresRules : IGameRules, IAiMoveProvider, IPhaseDescriber, 
         (int, int) Find((int, int) x) { while (parent[x] != x) x = parent[x] = parent[parent[x]]; return x; }
         var cells = MapCells().Where(c => HasTile(board, c)).ToList();
         foreach (int c in cells)
-            for (int s = 0; s < Tiles[TypeAt(board, c)].Segments.Length; s++) parent[(c, s)] = (c, s);
+            for (int s = 0; s < PlacesOn(board, TypeAt(board, c)); s++) parent[(c, s)] = (c, s);
         int SegmentAt(int cell, int edge)
         {
             var tile = Tiles[TypeAt(board, cell)];
@@ -180,9 +242,25 @@ public sealed class ShiresRules : IGameRules, IAiMoveProvider, IPhaseDescriber, 
                 if ((Turned(tile.Segments[s].Edges, TurnAt(board, cell)) >> edge & 1) == 1) return s;
             return -1;
         }
+        int FieldAt(int cell, int half)
+        {
+            int type = TypeAt(board, cell);
+            return Tiles[type].Segments.Length + Array.FindIndex(Fields[type], f => (TurnedHalves(f.Halves, TurnAt(board, cell)) >> half & 1) == 1);
+        }
         foreach (int c in cells)
         {
             var tile = Tiles[TypeAt(board, c)];
+            for (int f = 0; HasFarmers(board) && f < Fields[TypeAt(board, c)].Length; f++)
+            {
+                int halves = TurnedHalves(Fields[TypeAt(board, c)][f].Halves, TurnAt(board, c));
+                for (int h = 0; h < 8; h++)
+                {
+                    if ((halves >> h & 1) == 0 || Neighbour(c, h / 2) is not int n || !HasTile(board, n)) continue;
+                    // The first half of one tile's edge, going clockwise, lies along the second half of its neighbour's.
+                    var (a, b) = (Find((c, tile.Segments.Length + f)), Find((n, FieldAt(n, (h / 2 + 2) % 4 * 2 + 1 - h % 2))));
+                    if (a != b) parent[a] = b;
+                }
+            }
             for (int s = 0; s < tile.Segments.Length; s++)
             {
                 int edges = Turned(tile.Segments[s].Edges, TurnAt(board, c));
@@ -201,7 +279,8 @@ public sealed class ShiresRules : IGameRules, IAiMoveProvider, IPhaseDescriber, 
         foreach (var key in parent.Keys.ToList())
         {
             var (c, s) = key;
-            var seg = Tiles[TypeAt(board, c)].Segments[s];
+            var segments = Tiles[TypeAt(board, c)].Segments;
+            var seg = s < segments.Length ? segments[s] : new Segment('F', 0);
             var root = Find(key);
             if (!byRoot.TryGetValue(root, out var f)) byRoot[root] = f = new Feature { Kind = seg.Kind };
             of[key] = f;
@@ -220,7 +299,7 @@ public sealed class ShiresRules : IGameRules, IAiMoveProvider, IPhaseDescriber, 
                 f.OpenEdges = 8 - around;
                 f.Size = 1 + around;
             }
-            else
+            else if (seg.Kind != 'F')
             {
                 int edges = Turned(seg.Edges, TurnAt(board, c));
                 for (int e = 0; e < 4; e++)
@@ -233,13 +312,21 @@ public sealed class ShiresRules : IGameRules, IAiMoveProvider, IPhaseDescriber, 
             }
         }
         foreach (var f in byRoot.Values.Where(f => f.Kind != 'A')) f.Size = f.Cells.Count;
+        foreach (var f in byRoot.Values.Where(f => f.Kind == 'F'))
+            foreach (var (c, place) in f.Parts)
+            {
+                int type = TypeAt(board, c), towns = Fields[type][place - Tiles[type].Segments.Length].Towns;
+                for (int s = 0; s < Tiles[type].Segments.Length; s++)
+                    if ((towns >> s & 1) == 1) f.Towns.Add(of[(c, s)]);
+            }
         return (byRoot.Values.ToList(), of);
     }
 
-    /// <summary>What a feature is worth: finished, roads 1 a tile, towns 2, abbeys 9; at the end, unfinished, 1 a tile (abbeys 1 + neighbours).</summary>
+    /// <summary>What a feature is worth: finished, roads 1 a tile, towns 2, abbeys 9; at the end, unfinished, 1 a tile (abbeys 1 + neighbours). A field, 3 for each finished town beside it.</summary>
     public static int Value(Feature f, bool final) => f.Kind switch
     {
         'A' => f.Size,
+        'F' => FarmPoints * f.Towns.Count(t => t.Complete),
         'T' => final && !f.Complete ? f.Size : 2 * f.Size,
         _ => f.Size,
     };
@@ -283,15 +370,15 @@ public sealed class ShiresRules : IGameRules, IAiMoveProvider, IPhaseDescriber, 
 
     public static bool IsDeal(int from) => from >= DealFrom && from < DealFrom + Seeds;
     public static bool IsPlace(int from) => from >= PlaceFrom && from < PlaceFrom + 4;
-    public static bool IsWarden(int from) => from >= WardenFrom && from < WardenFrom + 4;
+    public static bool IsWarden(int from) => from >= WardenFrom && from < WardenFrom + 9;
 
-    /// <summary>The segments of the placed tile a warden could stand on: its own abbey, or a road or town no one holds.</summary>
+    /// <summary>The segments of the placed tile a warden could stand on: its own abbey, or a road, town or (with farmers) field no one holds.</summary>
     public static List<int> WardenSpots(Board board, Player player)
     {
         int cell = Placed(board);
         if (cell < 0 || WardensLeft(board, player) == 0) return [];
         var (_, of) = Features(board);
-        return Enumerable.Range(0, Tiles[TypeAt(board, cell)].Segments.Length).Where(s => of[(cell, s)].Wardens.Count == 0).ToList();
+        return Enumerable.Range(0, PlacesOn(board, TypeAt(board, cell))).Where(s => of[(cell, s)].Wardens.Count == 0).ToList();
     }
 
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
@@ -424,12 +511,27 @@ public sealed class ShiresRules : IGameRules, IAiMoveProvider, IPhaseDescriber, 
     /// <summary>"the town", "the road north–south", "the abbey": a segment of a placed tile, in words.</summary>
     public static string SegmentName(int type, int turn, int segment)
     {
+        if (segment >= Tiles[type].Segments.Length) return FieldName(TurnedHalves(Fields[type][segment - Tiles[type].Segments.Length].Halves, turn));
         var seg = Tiles[type].Segments[segment];
         if (seg.Kind == 'A') return "the abbey";
         int edges = Turned(seg.Edges, turn);
         var names = Enumerable.Range(0, 4).Where(e => (edges >> e & 1) == 1).Select(e => EdgeNames[e]).ToList();
         string kind = seg.Kind == 'T' ? "town" : "road";
         return names.Count is 1 or 2 ? $"the {kind} {string.Join("–", names)}" : $"the {kind}";
+    }
+
+    /// <summary>"the field north", "the field north-east": by its whole edges, or else the corners it fills.</summary>
+    private static string FieldName(int halves)
+    {
+        bool Has(int h) => (halves >> h % 8 & 1) == 1;
+        if (halves == 255) return "the field";
+        var sides = Enumerable.Range(0, 4).Where(e => Has(2 * e) && Has(2 * e + 1)).Select(e => EdgeNames[e]).ToList();
+        if (sides.Count is 1 or 2) return $"the field {string.Join("–", sides)}";
+        if (sides.Count == 3) return $"the big field {sides[1]}";
+        string[] corners = ["north-east", "south-east", "south-west", "north-west"];
+        var filled = Enumerable.Range(0, 4).Where(e => Has(2 * e + 1) && Has(2 * e + 2)).Select(e => corners[e]).ToList();
+        if (filled.Count > 0) return $"the field {string.Join(" and ", filled)}";
+        return $"the field {string.Join("–", Enumerable.Range(0, 4).Where(e => Has(2 * e) || Has(2 * e + 1)).Select(e => EdgeNames[e]))}";
     }
 
     public IReadOnlyList<GameAction> GetActions(Board board, Player player)
@@ -445,8 +547,11 @@ public sealed class ShiresRules : IGameRules, IAiMoveProvider, IPhaseDescriber, 
                     : [];
             default:
                 int cell = Placed(board), type = TypeAt(board, cell), turn = TurnAt(board, cell);
+                var of = HasFarmers(board) ? Features(board).Of : [];
                 var actions = WardenSpots(board, player)
-                    .Select(s => new GameAction($"Warden on {SegmentName(type, turn, s)}", WardenFrom + s, cell))
+                    .Select(s => new GameAction(s < Tiles[type].Segments.Length
+                        ? $"Warden on {SegmentName(type, turn, s)}"
+                        : $"Farmer in {SegmentName(type, turn, s)} ({Value(of[(cell, s)], final: true)} so far)", WardenFrom + s, cell))
                     .ToList();
                 actions.Add(new GameAction(actions.Count == 0 ? "Done" : "No warden", NoWardenFrom, cell, Primary: true));
                 return actions;
@@ -536,6 +641,12 @@ public sealed class ShiresRules : IGameRules, IAiMoveProvider, IPhaseDescriber, 
         {
             double value;
             if (f.Complete) value = Value(f, final: false);
+            else if (f.Kind == 'F')
+            {
+                // Finished towns count now; ones still open may, and Hard sees more may yet grow beside it.
+                value = Value(f, final: true) + f.Towns.Where(t => !t.Complete).Sum(t => hard ? FarmPoints * Math.Clamp(1.0 - t.OpenEdges * 0.3, 0.05, 1.0) : 1.0);
+                if (hard) value += Math.Min(3, f.Size * 0.15) * TilesLeft(board) / StackSize(board.Variant);
+            }
             else if (!hard) value = 0.5 * Value(f, final: false);
             else
             {
@@ -564,7 +675,7 @@ public sealed class ShiresRules : IGameRules, IAiMoveProvider, IPhaseDescriber, 
             Step.Deal => "Shuffle the tiles. The first tile is already in the middle.",
             Step.Place => $"Place {Tiles[InHand(board)].Name}: every edge must match its neighbour. Turn it to see other places. {left}",
             _ => WardenSpots(board, toMove).Count > 0
-                ? $"Put a warden on the tile you placed, or don't. Finished roads score 1 a tile, towns 2 a tile, abbeys 9. {left}"
+                ? $"Put a warden on the tile you placed, or don't. Finished roads score 1 a tile, towns 2 a tile, abbeys 9.{(HasFarmers(board) ? " A farmer stays in its field to the end, for 3 a finished town beside it." : "")} {left}"
                 : $"No warden can go on that tile. {left}",
         };
     }
@@ -580,7 +691,7 @@ public sealed class ShiresRules : IGameRules, IAiMoveProvider, IPhaseDescriber, 
         int gained = PointsOf(after, mover) - PointsOf(before, mover);
         string scored = gained > 0 ? $"; scored {gained}" : "";
         if (StepOf(before) == Step.Place) return $"Placed {Tiles[InHand(before)].Name}";
-        if (IsWarden(from)) return $"Put a warden on {SegmentName(TypeAt(before, to), TurnAt(before, to), from - WardenFrom)}{scored}";
+        if (IsWarden(from)) return $"Put a {(from - WardenFrom < Tiles[TypeAt(before, to)].Segments.Length ? "warden on" : "farmer in")} {SegmentName(TypeAt(before, to), TurnAt(before, to), from - WardenFrom)}{scored}";
         if (from == NoWardenFrom) return gained > 0 ? $"No warden; scored {gained}" : "No warden";
         return null;
     }

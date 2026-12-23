@@ -161,6 +161,7 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - Nard: X's head is cell 23, O's cell 11; both move to lower cells, O wrapping from 0 to 23, so O's home is cells 12–17. No hitting (one checker blocks), so the bars stay empty
 - Nard's head rule needs state between the single checker moves of a turn: cell 30's count is how many checkers may still leave the head (set on the roll: 2 on a first roll of 6-6, 4-4 or 3-3, else 1). Cells from 29 up are never drawn in 3D
 - The six-point wall is refused only when a move creates it (`IllegalPrime` after the step but not before), so a wall that became "illegal" because the enemy checker past it bore off doesn't freeze the player
+- **Matches** are variants 2–4: cells 31–35 hold the match (scores, cube, stage), and doubling, taking, dropping and starting the next game are moves of their own (`DoubleFrom`, `TakeFrom`, `DropFrom`, `NextGameFrom`)
 
 ### Xiangqi and Janggi (`PalaceChess`, `PalaceChessRules`)
 

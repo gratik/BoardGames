@@ -1243,12 +1243,14 @@ export class PieceFactory {
         spin.rotation.y = turn * Math.PI / 2; spin.parent = root;
         face.parent = spin;
         if (seg >= 0) {
-            const [x, z] = shireAnchor(type, seg);
+            const farmer = seg >= SHIRE_TILES[type][1].length;
+            const [x, z] = farmer ? shireFieldAnchor(type, seg - SHIRE_TILES[type][1].length) : shireAnchor(type, seg);
             const body = this.mats.plastic(this.ownerHex(owner), { gloss: 0.55 });
             const fig = B.MeshBuilder.CreateCylinder('warden', { height: 0.2, diameterTop: 0.1, diameterBottom: 0.2, tessellation: 14 }, this.scene);
             fig.position.set(x, 0.162, z); fig.material = body; fig.parent = spin;
+            if (farmer) { fig.rotation.z = Math.PI / 2; fig.position.set(x + 0.04, 0.13, z); } // farmers lie down: they stay to the end
             const head = B.MeshBuilder.CreateSphere('warden-head', { diameter: 0.13, segments: 10 }, this.scene);
-            head.position.set(x, 0.3, z); head.material = body; head.parent = spin;
+            head.position.set(farmer ? x - 0.1 : x, farmer ? 0.13 : 0.3, z); head.material = body; head.parent = spin;
         }
         return root;
     }
@@ -3430,6 +3432,23 @@ export const SHIRE_TILES = [
     ['TTFF', [['T', 3]]], ['TTRR', [['T', 3], ['R', 12]]], ['FTFT', [['T', 10]]], ['TTFT', [['T', 11]]],
     ['TTRT', [['T', 11], ['R', 4]]], ['TTTT', [['T', 15]]],
 ];
+
+/**
+ * Each tile's fields, as ShiresRules.Fields works them out: the half edges each reaches (two an edge, clockwise
+ * from the north edge's western half), as a mask. ShiresTests checks the two agree.
+ */
+export const SHIRE_FIELDS = [[255], [255], [225, 30], [159, 96], [135, 24, 96], [129, 6, 24, 96], [252], [132, 120], [156, 96], [228, 24], [132, 24, 96], [204], [240], [240], [144, 96], [3, 48], [48], [16, 32], []];
+
+/** Where a farmer lies in a field of an unturned tile: by a whole edge of it, else in a corner, else by half an edge. */
+export function shireFieldAnchor(type, field) {
+    const halves = SHIRE_FIELDS[type]?.[field] ?? 255, has = h => (halves >> (h % 8) & 1) === 1;
+    const corner = [[0.34, 0.34], [0.34, -0.34], [-0.34, -0.34], [-0.34, 0.34]]; // NE, SE, SW, NW
+    for (let e = 0; e < 4; e++) if (has(2 * e + 1) && has(2 * e + 2)) return corner[e];
+    const side = [[0, 0.42], [0.36, 0], [0, -0.42], [-0.36, 0]];
+    for (let e = 0; e < 4; e++) if (has(2 * e) && has(2 * e + 1)) return side[e];
+    const half = [[-0.26, 0.38], [0.26, 0.38], [0.36, 0.2], [0.36, -0.2], [0.26, -0.38], [-0.26, -0.38], [-0.36, -0.2], [-0.36, 0.2]];
+    return half[[0, 1, 2, 3, 4, 5, 6, 7].find(has) ?? 0];
+}
 
 /** Where a warden stands on a part of an unturned tile, in tile units from its centre (x east, z north). */
 export function shireAnchor(type, seg) {
