@@ -162,7 +162,10 @@ export function variantFor(state, i, piece) {
         case 'Spades':
         case 'Baloot':
         case 'Belot':
-            if (i >= 160 && i < 164) return `bid|${state.counts[i] ?? 0}`; // a bid (count = bid + 1)
+            if (i >= 160 && i < 164) { // a bid (count = bid + 1); the Croatian game spells its doubles with a k
+                const n = state.counts[i] ?? 0;
+                return `bid|${state.game === 'Belot' && (state.variant ?? 0) >= 4 && n >= 8 ? n + 10 : n}`;
+            }
             // falls through: the cards lie as in Whist
         case 'Hearts':
         case 'Whist': {

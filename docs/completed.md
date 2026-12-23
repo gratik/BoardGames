@@ -409,3 +409,5 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Know Your Onions** (2026-12-23): shows where Mangled titles are typed, shows where everyone answers at once in secret, up to six players, and a timer that keeps running over a page reload.
 - [x] **Timberstack** (2026-12-23): two to six players (the last to lay a block safely wins), and a rule set where a pull drags and twists the blocks above and beside it, either way out, with the balance taken from where the blocks really touch.
 - [x] **Know Your Onions** (2026-12-23): Monty's 1,289 lines are recorded (voice made with the free Kokoro model), and he speaks unless you turn him off.
+- [x] **Mahjong** (2026-12-23): rule sets with winning on seven or eight flowers and seasons, 2 faan for a full set of either, and a dealer who wins and loses a share more for each hand they keep.
+- [x] **Belot** (2026-12-23): Croatian bela: winning outright with all eight cards of a suit, and rule sets with kontra and rekontra.

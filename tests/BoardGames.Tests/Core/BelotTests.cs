@@ -316,4 +316,79 @@ public class BelotTests
             Assert.NotNull(rules.Describe(before, board, m.Value / 10000 - 1, m.Value % 10000, p));
         }
     }
+
+    /// <summary>A bela hand with kontra allowed, dealt by X, where player 4 (the first to speak) chooses clubs.</summary>
+    private Board ChosenClubs()
+    {
+        var board = NewBoard(variant: 6);
+        _rules.InitializeBoard(board);
+        _rules.ExecuteMove(board, DealFrom + 7, DealSpot, Player.X);
+        Say(board, 3, 1);
+        return board;
+    }
+
+    [Fact]
+    public void Bela_TheOtherSideMaySayKontra_AndTheChoosersRekontra()
+    {
+        var board = ChosenClubs();
+        Assert.Equal(Stage.Kontra, StageOf(board));
+        Assert.Equal(8, Hand(board, 0).Count); // everyone has seen all their cards
+        Assert.Equal([Pass, Contra], Bids(board));
+        Say(board, 2, Pass);
+        Assert.Equal(Player.X, ToMove(board));
+        Say(board, 0, Contra);
+        Assert.Equal(2, Multiplier(board));
+        Assert.Equal(Player.P4, ToMove(board)); // the chooser answers first
+        Assert.Equal([Pass, Recontra], Bids(board));
+        Say(board, 3, Pass);
+        Say(board, 1, Recontra);
+        Assert.Equal(4, Multiplier(board));
+        Assert.Equal((Stage.Play, Player.P4), (StageOf(board), ToMove(board)));
+        Assert.Contains("rekontra", ContractText(board));
+    }
+
+    [Fact]
+    public void Bela_WithNoKontra_TheHandIsPlayedAsUsual()
+    {
+        var board = ChosenClubs();
+        Say(board, 2, Pass);
+        Say(board, 0, Pass);
+        Assert.Equal((Stage.Play, Player.P4, 1), (StageOf(board), ToMove(board), Multiplier(board)));
+        Assert.Equal(2, Bid(board, 3) + 1); // the chosen suit still shows
+    }
+
+    [Fact]
+    public void Bela_AfterKontra_TheWinnersOfTheHandTakeEverything()
+    {
+        Assert.Equal([364, 0], BelaScore(0, [102, 60], [4, 4], [0, 20], [0, 0], multiplier: 2));
+        Assert.Equal([0, 364], BelaScore(0, [91, 71], [4, 4], [0, 20], [0, 0], multiplier: 2));
+        Assert.Equal([0, 648], BelaScore(0, [81, 81], [4, 4], [0, 0], [0, 0], multiplier: 4)); // half isn't enough
+        Assert.Equal([504, 0], BelaScore(0, [162, 0], [8, 0], [0, 0], [0, 0], multiplier: 2)); // every trick: 90 more, doubled too
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(6)]
+    public void Bela_AllEightOfASuit_WinsTheGameOutright(int variant)
+    {
+        var board = NewBoard(variant: variant);
+        _rules.InitializeBoard(board);
+        Arrange(board, [Cs("A♣ K♣ Q♣ J♣ 10♣ 9♣ 8♣ 7♣"), Cs("A♦ K♦ Q♦ J♦ 10♦ 9♦ 8♦ 7♦"), Cs("A♠ K♠ Q♠ J♠ A♥ K♥ Q♥ J♥"), Cs("10♠ 9♠ 8♠ 7♠ 10♥ 9♥ 8♥ 7♥")], contract: 4, bidder: 0, leader: 1);
+        board.SetCount(ScoreStart, 900);
+        int belot = Assert.Single(Announcements(board, 1));
+        Assert.Equal(8, CardsOf(belot).Count);
+        var before = board.Clone();
+        Assert.Equal(AnnounceFrom + belot, _rules.ChooseAiMove(board, Player.O, Difficulty.Medium)!.Value / 10000 - 1);
+        _rules.ExecuteMove(board, AnnounceFrom + belot, DealSpot, Player.O);
+        Assert.Equal(GameResult.OWins, _rules.CheckResult(board));
+        Assert.Contains("outright", _rules.DescribeResult(board, p => p.ToString()));
+        Assert.Contains("belot", _rules.Describe(before, board, AnnounceFrom + belot, DealSpot, Player.O));
+        Assert.Empty(_rules.GetAvailableMoves(board, Player.O));
+    }
+
+    [Theory]
+    [InlineData(Difficulty.Easy)]
+    [InlineData(Difficulty.Medium)]
+    [InlineData(Difficulty.Hard)]
+    public void BelaWithKontra_PlaysToTheEnd(Difficulty level) => TheFullAndCroatianGames_PlayToTheEnd(7, level);
 }

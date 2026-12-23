@@ -27,10 +27,9 @@ Both games are built. How they were planned is in [Quiz games: the plan](quiz-ga
 
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
-- [ ] **Mahjong**: winning outright by collecting seven or eight flowers, and bonuses for a dealer who keeps winning (the double dealer and the other extra hands are in).
 - [ ] **Igisoro**: the positions in which taking a capture is compulsory (today it may always be declined).
 - [ ] **Tchouba**: the longest boards, up to 40 pits a row (16 is the longest here).
-- [ ] **Belot**: kontra and winning outright with eight cards of a suit in Croatian bela; the Serbian habits where they differ from the Croatian ones.
+- [ ] **Belot**: the Serbian habits where they differ from the Croatian ones (looked for on 23 December 2026: no reliable written source found).
 - [ ] **Timberstack**: a full rigid-body physics model (tipping, bouncing, straightening a block by hand); online, the steady-hand pushes are trusted from the player's browser.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.

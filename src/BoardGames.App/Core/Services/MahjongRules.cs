@@ -26,7 +26,9 @@ namespace BoardGames.App.Core.Services;
 /// </list>
 /// Variants 2 and 3 play the same two lengths with more rules (<see cref="Extras"/>): a tile added to a pung can be
 /// claimed to win (robbing the kong), the dealer wins and loses double, and more hands score, among them
-/// seven pairs, which is a winning hand of its own.
+/// seven pairs, which is a winning hand of its own. Variants 4 and 5 add to those (<see cref="FlowerWins"/>):
+/// a player with seven flowers and seasons may win on the spot, or with all eight at the limit, and a dealer who
+/// keeps the deal wins and loses one share more each time (<see cref="Streak"/>).
 /// Each shuffle is part of its deal move (a seed), so replays, undo and shared games deal the same tiles.
 /// <para>
 /// Board cells: a 24×24 grid with nothing to look at in grid order. Row 0 keeps the bookkeeping, row 1 the
@@ -47,6 +49,8 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
         HandWindsCell = 20; // the last hand's dealer + 4 × its round wind, + 1: the deal has moved on by the time its result is described
     /// <summary>1 while a tile just added to a pung may be robbed; it stays after a win by robbing, for the score.</summary>
     public const int RobCell = 21;
+    /// <summary>How many hands running the dealer has kept the deal, and who has let a flower win go by (bit = seat, + 4 with all eight).</summary>
+    public const int StreakCell = 22, DeclinedCell = 23;
     public const int ScoreStart = 24, GainStart = 28, ClaimStart = 32, ConcealedKongStart = 36, MeldCountStart = 40;
     public const int WallStart = 48;
     public const int DiscardStart = 200, DiscardSlots = 30;
@@ -63,19 +67,26 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
     public const int Limit = 13;
 
     public static readonly int[] PlayerCounts = [4];
-    public static readonly string[] Variants = ["One round (East wind)", "Full game (four winds)", "One round, extra hands", "Full game, extra hands"];
+    public static readonly string[] Variants = ["One round (East wind)", "Full game (four winds)", "One round, extra hands", "Full game, extra hands",
+        "One round, extra hands, flower wins and dealer streaks", "Full game, extra hands, flower wins and dealer streaks"];
 
     /// <summary>Whether robbing a kong, the double dealer and the extra hands are in play.</summary>
     public static bool Extras(Board board) => board.Variant >= 2;
+
+    /// <summary>Whether collecting flowers can win a hand and the dealer's streak counts.</summary>
+    public static bool FlowerWins(Board board) => board.Variant >= 4;
+
+    /// <summary>How many times running the dealer has kept the deal, where that counts.</summary>
+    public static int Streak(Board board) => FlowerWins(board) ? board.GetCount(StreakCell) : 0;
 
     /// <summary>Where a hand stands: waiting to be dealt, a player to discard, or the others deciding whether to claim.</summary>
     public enum Stage { Deal = 0, Discard = 1, Claim = 2 }
 
     /// <summary>What a player can declare: on a discard (pass, chow, pung, kong, win), or on their own turn.</summary>
-    public enum Act { Pass = 0, Chow = 1, Pung = 2, Kong = 3, Win = 4, SelfWin = 5, ConcealedKong = 6, AddedKong = 7 }
+    public enum Act { Pass = 0, Chow = 1, Pung = 2, Kong = 3, Win = 4, SelfWin = 5, ConcealedKong = 6, AddedKong = 7, FlowerWin = 8 }
 
     /// <summary>How the last hand ended.</summary>
-    public enum Ending { None = 0, SelfDrawn = 1, Discard = 2, WallEmpty = 3 }
+    public enum Ending { None = 0, SelfDrawn = 1, Discard = 2, WallEmpty = 3, Flowers = 4 }
 
     private readonly Random _random;
 
@@ -252,7 +263,7 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
             board.SetCount(ConcealedKongStart + s, 0);
             board.SetCount(MeldCountStart + s, 0);
         }
-        foreach (int cell in new[] { DiscarderCell, LastDiscardCell, ClaimMaskCell, LastDrawCell, EndCell, WinnerCell, PayerCell, FaanCell, PointsCell, KongDrawCell, WinTileCell, ClaimedCell, HandWindsCell, RobCell })
+        foreach (int cell in new[] { DiscarderCell, LastDiscardCell, ClaimMaskCell, LastDrawCell, EndCell, WinnerCell, PayerCell, FaanCell, PointsCell, KongDrawCell, WinTileCell, ClaimedCell, HandWindsCell, RobCell, DeclinedCell })
             board.SetCount(cell, 0);
     }
 
@@ -343,7 +354,7 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
 
     private static int Code(Act act, int tile = 99) => ActFrom + (int)act * 100 + tile;
     public static (Act Act, int Tile) Decode(int from) => ((Act)((from - ActFrom) / 100), (from - ActFrom) % 100);
-    private static bool IsAct(int from) => from >= ActFrom && from < ActFrom + 800;
+    private static bool IsAct(int from) => from >= ActFrom && from < ActFrom + 900;
 
     /// <summary>Whether the concealed tiles make a winning hand in this game.</summary>
     private static bool Complete(Board board, int[] c, int melds) => IsComplete(c, melds) || (Extras(board) && melds == 0 && Pairs(c) == 7);
@@ -358,6 +369,15 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
         return Extras(board) && melds == 0 ? Math.Min(sets, 6 - Pairs(c) + Math.Max(0, 7 - c.Count(n => n > 0))) : sets;
     }
 
+    /// <summary>Whether a seat may win on its flowers and seasons: it has seven, or all eight, and hasn't let that go by.</summary>
+    private static bool CanFlowerWin(Board board, int seat)
+    {
+        int n = FlowerWins(board) ? Flowers(board, seat).Count : 0;
+        return n >= 7 && (board.GetCount(DeclinedCell) >> DeclineBit(seat, n) & 1) == 0;
+    }
+
+    private static int DeclineBit(int seat, int flowers) => seat + (flowers == FlowerSlots ? Seats : 0);
+
     /// <summary>What a seat may declare now, as action codes (see <see cref="Act"/>): on its turn, or on a discard.</summary>
     public static List<int> Declarations(Board board, int seat)
     {
@@ -370,6 +390,7 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
         {
             if (board.GetCount(LastDrawCell) == 0) return codes; // after a claim: just discard
             if (Complete(board, c, melds)) codes.Add(Code(Act.SelfWin));
+            if (CanFlowerWin(board, seat)) codes.Add(Code(Act.FlowerWin));
             if (!wall || melds >= 4) return codes;
             for (int t = 0; t < Kinds; t++) if (c[t] == 4) codes.Add(Code(Act.ConcealedKong, t));
             foreach (var (tiles, concealed) in Melds(board, seat))
@@ -448,6 +469,7 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
             string label = act switch
             {
                 Act.Win or Act.SelfWin => "🀄 Mahjong!",
+                Act.FlowerWin => Flowers(board, SeatOf(player)).Count == FlowerSlots ? "🌸 Win with all eight flowers" : "🌸 Win with seven flowers",
                 Act.Kong => $"Kong the {Name(discard)}",
                 Act.Pung => $"Pung the {Name(discard)}",
                 Act.Chow => $"Chow {ChowWords(tile)}",
@@ -455,7 +477,7 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
                 Act.AddedKong => $"Kong: add the {Name(tile)}",
                 _ => "Pass",
             };
-            return new GameAction(label, code, DiscardSpot, Primary: act is Act.Win or Act.SelfWin);
+            return new GameAction(label, code, DiscardSpot, Primary: act is Act.Win or Act.SelfWin or Act.FlowerWin);
         }).ToList();
     }
 
@@ -477,6 +499,9 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
         {
             case Act.SelfWin:
                 EndWin(board, seat, payer: -1, Hand(board, seat).Last());
+                return;
+            case Act.FlowerWin:
+                EndWin(board, seat, payer: -1, Hand(board, seat).Last(), flowers: true);
                 return;
             case Act.ConcealedKong:
             {
@@ -552,13 +577,15 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
     private static void AfterKong(Board board, int seat)
     {
         board.SetCount(LastDrawCell, 0);
-        if (!Draw(board, seat, fromBack: true)) { EndWallEmpty(board); return; }
+        if (!Draw(board, seat, fromBack: true)) { EndWallEmpty(board, seat); return; }
         board.SetCount(StageCell, (int)Stage.Discard);
         board.SetCount(TurnCell, seat);
     }
 
     private static void Discard(Board board, int seat, int tile)
     {
+        if (board.GetCount(LastDrawCell) > 0 && CanFlowerWin(board, seat)) // playing on lets it go by
+            board.SetCount(DeclinedCell, board.GetCount(DeclinedCell) | 1 << DeclineBit(seat, Flowers(board, seat).Count));
         var hand = Hand(board, seat);
         hand.Remove(tile);
         SetHand(board, seat, hand);
@@ -654,22 +681,22 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
     {
         int next = (discarder + 1) % Seats;
         board.SetCount(StageCell, (int)Stage.Discard);
-        if (!Draw(board, next, fromBack: false)) { EndWallEmpty(board); return; }
+        if (!Draw(board, next, fromBack: false)) { EndWallEmpty(board, next); return; }
         board.SetCount(TurnCell, next);
     }
 
     // ── The end of a hand ───────────────────────────────────────────
 
-    private static void EndWin(Board board, int winner, int payer, int winTile)
+    private static void EndWin(Board board, int winner, int payer, int winTile, bool flowers = false)
     {
-        var (faan, _) = Faan(board, winner, payer < 0, winTile);
+        var (faan, _) = flowers ? FlowerFaan(board, winner) : Faan(board, winner, payer < 0, winTile);
         int points = PointsFor(faan);
         var gains = new int[Seats];
         for (int s = 0; s < Seats; s++)
         {
             if (s == winner) continue;
             int pay = payer < 0 || s == payer ? 2 * points : points;
-            if (Extras(board) && (s == Dealer(board) || winner == Dealer(board))) pay *= 2; // the dealer wins and loses double
+            if (Extras(board) && (s == Dealer(board) || winner == Dealer(board))) pay *= 2 + Streak(board); // the dealer wins and loses double, and a share more for each hand kept
             gains[s] -= pay;
             gains[winner] += pay;
         }
@@ -678,7 +705,7 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
             board.SetCount(ScoreStart + s, board.GetCount(ScoreStart + s) + gains[s]);
             board.SetCount(GainStart + s, Offset + gains[s]);
         }
-        board.SetCount(EndCell, (int)(payer < 0 ? Ending.SelfDrawn : Ending.Discard));
+        board.SetCount(EndCell, (int)(flowers ? Ending.Flowers : payer < 0 ? Ending.SelfDrawn : Ending.Discard));
         board.SetCount(WinnerCell, winner + 1);
         board.SetCount(PayerCell, payer + 1);
         board.SetCount(FaanCell, faan);
@@ -697,8 +724,14 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
         NextHand(board, keepDealer: winner == Dealer(board));
     }
 
-    private static void EndWallEmpty(Board board)
+    /// <summary>What winning on flowers and seasons scores: 3 faan for seven, the limit for all eight.</summary>
+    private static (int Faan, List<(string What, int Faan)> Items) FlowerFaan(Board board, int seat) =>
+        Flowers(board, seat).Count == FlowerSlots ? (Limit, [("all eight flowers and seasons", Limit)]) : (3, [("seven flowers and seasons", 3)]);
+
+    /// <summary>The wall ran out as <paramref name="seat"/> drew: a drawn hand, unless the last tile was the flower it needed.</summary>
+    private static void EndWallEmpty(Board board, int seat)
     {
+        if (CanFlowerWin(board, seat)) { EndWin(board, seat, payer: -1, Hand(board, seat).Last(), flowers: true); return; }
         for (int s = 0; s < Seats; s++) board.SetCount(GainStart + s, Offset);
         board.SetCount(EndCell, (int)Ending.WallEmpty);
         board.SetCount(WinnerCell, 0);
@@ -715,6 +748,7 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
             if (deals == Seats) { deals = 0; board.SetCount(RoundWindCell, board.GetCount(RoundWindCell) + 1); }
             board.SetCount(DealsCell, deals);
         }
+        board.SetCount(StreakCell, keepDealer ? board.GetCount(StreakCell) + 1 : 0);
         board.SetCount(DealerCell, dealer);
         board.SetCount(StageCell, (int)Stage.Deal);
         board.SetCount(TurnCell, dealer);
@@ -765,6 +799,9 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
         if (more && board.GetCount(RobCell) == 1) extras.Add(("robbing the kong", 1));
         if (WallLeft(board) <= 0) extras.Add((selfDrawn ? "won on the last tile of the wall" : "won on the last discard", 1));
         int lucky = flowers.Count(f => BonusNumber(f) == ownWind + 1);
+        if (FlowerWins(board)) // a full set of either is worth 2, with the seat's own one in it
+            foreach (var (first, what) in new[] { (FirstFlower, "all four flowers"), (FirstFlower + 4, "all four seasons") })
+                if (flowers.Count(f => f >= first && f < first + 4) == 4) { extras.Add((what, 2)); lucky--; }
         if (flowers.Count == 0) extras.Add(("no flowers or seasons", 1));
         else if (lucky > 0) extras.Add((lucky == 1 ? "the seat's own flower or season" : $"{lucky} of the seat's own flowers and seasons", lucky));
 
@@ -889,6 +926,7 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
             text = act switch
             {
                 Act.SelfWin => "draws the winning tile: Mahjong!",
+                Act.FlowerWin => $"wins with {(Flowers(before, SeatOf(mover)).Count == FlowerSlots ? "all eight" : "seven")} flowers and seasons!",
                 Act.ConcealedKong => $"shows a concealed kong of {Name(tile)}",
                 Act.AddedKong => $"adds the {Name(tile)} to a pung, making a kong",
                 _ => before.GetCount(RobCell) == 1 ? "considers robbing the kong" : "considers the discard",
@@ -929,12 +967,12 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
         int winner = board.GetCount(WinnerCell) - 1, payer = board.GetCount(PayerCell) - 1, faan = board.GetCount(FaanCell);
         // Score it with the winds it was played under: the deal may have passed on since.
         int winds = board.GetCount(HandWindsCell) - 1;
-        var (_, items) = winds < 0
+        var (_, items) = ending == Ending.Flowers ? FlowerFaan(board, winner) : winds < 0
             ? Faan(board, winner, ending == Ending.SelfDrawn, board.GetCount(WinTileCell) - 1)
             : Faan(board, winner, ending == Ending.SelfDrawn, board.GetCount(WinTileCell) - 1, winds % 4, winds / 4);
         string why = items.Count == 0 ? "a chicken hand, with nothing to score" : string.Join(", ", items.Select(i => $"{i.What} {i.Faan}"));
         int points = board.GetCount(PointsCell);
-        string paid = ending == Ending.SelfDrawn ? $"everyone pays {2 * points}" : $"{name(payer)} pays {2 * points}, the others {points} each";
+        string paid = payer < 0 ? $"everyone pays {2 * points}" : $"{name(payer)} pays {2 * points}, the others {points} each";
         if (Extras(board)) // the dealer pays or takes double, so say what each paid
             paid = string.Join(", ", Enumerable.Range(0, Seats).Where(s => s != winner).Select(s => $"{name(s)} pays {Offset - board.GetCount(GainStart + s)}"));
         return $"{Capital(name(winner))} won with {faan} faan ({why}): {paid}.";
@@ -951,7 +989,8 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
         string name(int s) => playerName(PlayerAt(s));
         if (!IsValidBoard(board) || Over(board) || ToMove(board) != toMove) return null;
         int seat = SeatOf(toMove);
-        string where = $"{WindWords[RoundWind(board)]} round; you're {WindWords[SeatWind(board, seat)]}. {WallLeft(board)} tiles in the wall.";
+        string where = $"{WindWords[RoundWind(board)]} round; you're {WindWords[SeatWind(board, seat)]}. {WallLeft(board)} tiles in the wall."
+            + (Streak(board) is int kept and > 0 ? $" The dealer has kept the deal {(kept == 1 ? "once" : kept == 2 ? "twice" : $"{kept} times")}, so wins and loses ×{2 + kept}." : "");
         switch (StageOf(board))
         {
             case Stage.Deal:
@@ -966,7 +1005,8 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
             }
             default:
                 var acts = Declarations(board, seat).Select(Decode).ToList();
-                string extra = acts.Any(a => a.Act == Act.SelfWin) ? " You can go out: declare Mahjong!" : acts.Count > 0 ? " You can declare a kong." : "";
+                string extra = acts.Any(a => a.Act == Act.FlowerWin) ? " You can win on your flowers now, or play on and lose the chance."
+                    : acts.Any(a => a.Act == Act.SelfWin) ? " You can go out: declare Mahjong!" : acts.Count > 0 ? " You can declare a kong." : "";
                 return $"{where} Discard a tile: pick one, then the discard spot.{extra}";
         }
     }
@@ -1017,7 +1057,9 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
             return Encode(choice ?? Pick(Act.Pass), DiscardSpot);
         }
 
+        if (Pick(Act.FlowerWin) is var eight and >= 0 && Flowers(board, seat).Count == FlowerSlots) return Encode(eight, DiscardSpot);
         if (Pick(Act.SelfWin) is var self and >= 0) return Encode(self, DiscardSpot);
+        if (Pick(Act.FlowerWin) is var seven and >= 0) return Encode(seven, DiscardSpot);
         foreach (int code in acts)
         {
             var (act, t) = Decode(code);

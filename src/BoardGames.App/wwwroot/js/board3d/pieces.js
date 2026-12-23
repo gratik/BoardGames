@@ -1159,7 +1159,8 @@ export class PieceFactory {
         const ink = this.ownerHex(owner);
         const code = n - 1, suits = { 1: '♣', 2: '♦', 3: '♥', 4: '♠' };
         const [top, text, red] = code <= 0 ? ['', 'pass', false] : code === 5 ? ['No', 'trumps', false] : code === 6 ? ['All', 'trumps', false]
-            : code === 7 ? ['', 'contra', false] : code === 8 ? ['', 'recontra', false] : ['trumps', suits[code], code === 2 || code === 3];
+            : code === 7 ? ['', 'contra', false] : code === 8 ? ['', 'recontra', false]
+            : code === 17 ? ['', 'kontra', false] : code === 18 ? ['', 'rekontra', false] : ['trumps', suits[code], code === 2 || code === 3];
         const key = `belot-bid-${ink}-${n}`;
         const root = this.root(key);
         const mat = this.mats.canvas(key, 256, 140, (ctx, w, h) => {

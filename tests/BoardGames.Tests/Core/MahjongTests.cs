@@ -391,4 +391,107 @@ public class MahjongTests
         }
         Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
     }
+
+    // ── Flower wins and the dealer's streak ─────────────────────────
+
+    /// <summary>Seat 0 (not the dealer) has <paramref name="flowers"/> flowers and seasons, and will draw another when seat 3 discards.</summary>
+    private Board FlowersFor(int variant, int flowers)
+    {
+        var board = NewBoard(variant);
+        Arrange(board, [Ts("1d 4d 7d 1b 4b 7b 2c 5c 8c E S W N"), Ts("1d 4d 7d 1b 4b 7b 2c 5c 8c E S W N"), Ts("1d 4d 7d 1b 4b 7b 2c 5c 8c E S W N"), Ts("2d 5d 8d 2b 5b 8b 3c 6c 9c Rd Gd Rd Gd 9d")],
+            turn: 3, drawn: T("9d"), wall: [MahjongTile.FirstFlower + flowers, .. Ts("9b 9b 9b 9b 9b 9b 3b")], dealer: 1);
+        for (int k = 0; k < flowers; k++)
+        {
+            board.MakeMove(FlowerCell(0, k), Player.X, PieceType.Pawn);
+            board.SetCount(FlowerCell(0, k), MahjongTile.FirstFlower + k + 1);
+        }
+        _rules.ExecuteMove(board, CellOf(board, 3, "9d"), DiscardSpot, PlayerAt(3));
+        return board;
+    }
+
+    [Fact]
+    public void SevenFlowers_MayWinOnTheSpot_OnlyInTheFlowerRules()
+    {
+        Assert.DoesNotContain(Act.FlowerWin, Options(FlowersFor(2, 6), 0));
+        var board = FlowersFor(4, 6);
+        Assert.Equal([Act.FlowerWin], Options(board, 0));
+        var before = board.Clone();
+        int code = ActFrom + (int)Act.FlowerWin * 100 + 99;
+        _rules.ExecuteMove(board, code, DiscardSpot, Player.X);
+        Assert.Equal((1, 3), (board.GetCount(WinnerCell), board.GetCount(FaanCell)));
+        Assert.Equal(-2 * PointsFor(3), Score(board, 2));
+        Assert.Equal(-4 * PointsFor(3), Score(board, 1)); // the dealer pays double
+        Assert.Equal(0, Enumerable.Range(0, Seats).Sum(s => Score(board, s)));
+        Assert.Contains("seven flowers and seasons 3", _rules.Describe(before, board, code, DiscardSpot, Player.X));
+    }
+
+    [Fact]
+    public void PlayingOn_LosesTheSevenFlowerWin_ButTheEighthOffersTheLimit()
+    {
+        var board = FlowersFor(4, 6);
+        _rules.ExecuteMove(board, CellOf(board, 0, "N"), DiscardSpot, Player.X);
+        var again = board.Clone();
+        again.SetCount(StageCell, (int)Stage.Discard);
+        again.SetCount(LastDrawCell, 1);
+        Assert.DoesNotContain(Act.FlowerWin, Options(again, 0));
+        again.MakeMove(FlowerCell(0, 7), Player.X, PieceType.Pawn);
+        again.SetCount(FlowerCell(0, 7), MahjongTile.FirstFlower + 8);
+        Assert.Contains(Act.FlowerWin, Options(again, 0));
+
+        var all = FlowersFor(4, 7);
+        Assert.Equal(ActFrom + (int)Act.FlowerWin * 100 + 99, _rules.ChooseAiMove(all, Player.X, Difficulty.Medium)!.Value / 10000 - 1);
+        Declare(all, 0, Act.FlowerWin);
+        Assert.Equal(Limit, all.GetCount(FaanCell));
+    }
+
+    [Theory]
+    [InlineData(2, 0)]
+    [InlineData(4, 0)]
+    [InlineData(4, 2)]
+    public void ADealerWhoKeepsTheDeal_WinsAShareMoreEachTime(int variant, int kept)
+    {
+        var board = NewBoard(variant);
+        Arrange(board, [Ts("1d 2d 3d 4d 5d 6d 1b 2b 3b 7c 8c 9c E E"), Ts("1d 4d 7d 1b 4b 7b 2c 5c 8c E S W N"), Ts("1d 4d 7d 1b 4b 7b 2c 5c 8c E S W N"), Ts("1d 4d 7d 1b 4b 7b 2c 5c 8c S S W N")], turn: 0, drawn: T("E"), dealer: 0);
+        board.SetCount(StreakCell, kept);
+        Declare(board, 0, Act.SelfWin);
+        int basic = 2 * PointsFor(board.GetCount(FaanCell));
+        Assert.Equal(-basic * (variant == 4 ? 2 + kept : 2), Score(board, 1));
+        Assert.Equal(kept + 1, board.GetCount(StreakCell));
+        Assert.Equal(variant == 4 ? kept + 1 : 0, Streak(board));
+    }
+
+    [Fact]
+    public void AllFourFlowers_AreWorthTwo_InsteadOfTheSeatsOwn()
+    {
+        var hand = Ts("1d 2d 3d 4d 5d 6d 1b 2b 3b 7c 8c 9c E E");
+        int Flower(int variant)
+        {
+            var board = NewBoard(variant);
+            Arrange(board, [hand, [], [], []], turn: 0, drawn: T("E"), dealer: 0);
+            for (int k = 0; k < 4; k++) { board.MakeMove(FlowerCell(0, k), Player.X, PieceType.Pawn); board.SetCount(FlowerCell(0, k), MahjongTile.FirstFlower + k + 1); }
+            return Faan(board, 0, true, T("E")).Faan;
+        }
+        Assert.Equal(Flower(2) + 1, Flower(4));
+    }
+
+    [Fact]
+    public void TheFlowerGame_PlaysToTheEnd_AndEveryPointGoesToSomeone()
+    {
+        for (int seed = 0; seed < 6; seed++)
+        {
+            var rules = new MahjongRules(new Random(seed));
+            var board = NewBoard(4);
+            rules.InitializeBoard(board);
+            for (int moves = 0; rules.CheckResult(board) == GameResult.InProgress; moves++)
+            {
+                Assert.True(moves < 20000);
+                var p = ToMove(board);
+                int m = rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value;
+                var before = board.Clone();
+                rules.ExecuteMove(board, m / 10000 - 1, m % 10000, p);
+                Assert.NotNull(rules.Describe(before, board, m / 10000 - 1, m % 10000, p));
+            }
+            Assert.Equal(0, Enumerable.Range(0, Seats).Sum(s => Score(board, s)));
+        }
+    }
 }
