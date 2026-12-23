@@ -402,3 +402,5 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Igisoro** (2026-12-23): a fuller Igisoro in the rules list: a choice of three layouts, captures that may be declined ("ndahise"), and the other side's retreat ("ndakubye").
 - [x] **Tchouba** (2026-12-23): the capturing player picks the two extra pits, in three new games: the usual board, 16 pits a row, and the 4 × 4 Shimunana.
 - [x] **Tsoro and Owela** (2026-12-23): Tsoro on 7 pits a row and Owela on 12, beside the 8-pit games.
+- [x] **Belot** (2026-12-23): four more rule sets, two with the full Bulgarian rules (contra and recontra, declaring with your first card and choosing between a four and a run, hanging points, exact rounding, a valat that cannot end the game, play to the right) and two of Croatian bela to 1001 or 501.
+- [x] **Baloot** (2026-12-23): two "full rules" sets with doubling, triple, four and gahwa, locked and open play, ashkal, projects declared by the player and shown after the first trick, and play to the right.

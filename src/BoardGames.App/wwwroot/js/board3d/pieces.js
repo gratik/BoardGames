@@ -1158,7 +1158,8 @@ export class PieceFactory {
         const B = this.B;
         const ink = this.ownerHex(owner);
         const code = n - 1, suits = { 1: '♣', 2: '♦', 3: '♥', 4: '♠' };
-        const [top, text, red] = code <= 0 ? ['', 'pass', false] : code === 5 ? ['No', 'trumps', false] : code === 6 ? ['All', 'trumps', false] : ['trumps', suits[code], code === 2 || code === 3];
+        const [top, text, red] = code <= 0 ? ['', 'pass', false] : code === 5 ? ['No', 'trumps', false] : code === 6 ? ['All', 'trumps', false]
+            : code === 7 ? ['', 'contra', false] : code === 8 ? ['', 'recontra', false] : ['trumps', suits[code], code === 2 || code === 3];
         const key = `belot-bid-${ink}-${n}`;
         const root = this.root(key);
         const mat = this.mats.canvas(key, 256, 140, (ctx, w, h) => {
@@ -1181,7 +1182,8 @@ export class PieceFactory {
         const B = this.B;
         const ink = this.ownerHex(owner);
         const suits = ['♠', '♥', '♦', '♣'];
-        const [top, text, red] = n <= 1 ? ['', 'pass', false] : n === 2 ? ['', 'Sun', false] : ['Hokm', suits[n - 3], n === 4 || n === 5];
+        const raises = { 7: ['', 'ashkal'], 12: ['', 'double'], 13: ['locked', 'double'], 14: ['', 'triple'], 15: ['', 'four'], 16: ['locked', 'four'], 17: ['', 'gahwa'] };
+        const [top, text, red] = raises[n] ? [...raises[n], false] : n <= 1 ? ['', 'pass', false] : n === 2 ? ['', 'Sun', false] : ['Hokm', suits[n - 3], n === 4 || n === 5];
         const key = `baloot-bid-${ink}-${n}`;
         const root = this.root(key);
         const mat = this.mats.canvas(key, 256, 140, (ctx, w, h) => {
@@ -1192,7 +1194,7 @@ export class PieceFactory {
             ctx.fillStyle = '#f4f1e6';
             if (top) { ctx.font = '600 30px Georgia, serif'; ctx.fillText(top, w / 2, 30); }
             ctx.fillStyle = red ? '#ff6b5e' : '#f4f1e6';
-            ctx.font = `700 ${top ? 70 : 60}px Georgia, "Segoe UI Symbol", serif`; ctx.fillText(text, w / 2 + (n === 2 ? 14 : 0), top ? h / 2 + 18 : h / 2 + 4);
+            ctx.font = `700 ${raises[n] ? 52 : top ? 70 : 60}px Georgia, "Segoe UI Symbol", serif`; ctx.fillText(text, w / 2 + (n === 2 ? 14 : 0), top ? h / 2 + 18 : h / 2 + 4);
         }, { alpha: true, gloss: 0.05, emissive: 0.35 });
         const plane = B.MeshBuilder.CreatePlane('baloot-bid', { width: 1.4, height: 0.77 }, this.scene);
         plane.rotation.x = Math.PI / 2; plane.position.y = 0.006;

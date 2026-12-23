@@ -191,4 +191,150 @@ public class BalootTests
             rules.ExecuteMove(board, m.Value / 10000 - 1, m.Value % 10000, p);
         }
     }
+
+    // ── The full rules ──────────────────────────────────────────────
+
+    private Board Sold(int variant = 2)
+    {
+        var board = NewBoard(variant);
+        _rules.InitializeBoard(board);
+        _rules.ExecuteMove(board, DealFrom + 7, DealSpot, Player.X);
+        return board;
+    }
+
+    [Fact]
+    public void Full_PlayGoesTheOtherWay_AndTheStakesClimbToGahwa()
+    {
+        var board = Sold();
+        Assert.Equal(Player.P4, ToMove(board));
+        Say(board, 3, HokmBid + Card.Suit(UpCard(board)));
+        foreach (int s in new[] { 2, 1, 0 }) Say(board, s, Pass);
+        Assert.Equal(Stage.Raise, StageOf(board));
+        Assert.Equal(Player.P3, ToMove(board)); // the first opponent of the buyer
+        Say(board, 2, NoRaise);
+        Assert.Equal(Player.X, ToMove(board));
+        Say(board, 0, DoubleLocked);
+        Assert.True(Locked(board));
+        Say(board, 3, Triple);
+        Assert.False(Locked(board));
+        Assert.Equal(Player.X, ToMove(board));
+        Say(board, 0, Four);
+        Say(board, 3, Gahwa);
+        Assert.Equal(Stage.Play, StageOf(board));
+        Assert.Equal(Player.P4, ToMove(board));
+        Assert.Equal(5, Level(board));
+        Assert.Equal(32, Enumerable.Range(0, Seats).SelectMany(s => Hand(board, s)).Distinct().Count());
+    }
+
+    [Fact]
+    public void Full_BothOpponentsMayLeaveIt()
+    {
+        var board = Sold();
+        Say(board, 3, HokmBid + Card.Suit(UpCard(board)));
+        foreach (int s in new[] { 2, 1, 0 }) Say(board, s, Pass);
+        Say(board, 2, NoRaise);
+        Say(board, 0, NoRaise);
+        Assert.Equal(Stage.Play, StageOf(board));
+        Assert.Equal(1, Level(board));
+    }
+
+    [Fact]
+    public void Full_AshkalIsForTheLastTwo_AndTheirPartnerBuysSun()
+    {
+        var board = Sold();
+        int up = UpCard(board);
+        Assert.DoesNotContain(Ashkal, Bids(board));
+        Say(board, 3, Pass);
+        Assert.DoesNotContain(Ashkal, Bids(board));
+        Say(board, 2, Pass);
+        Assert.Contains(Ashkal, Bids(board));
+        Say(board, 1, Ashkal);
+        Assert.Equal(Contract.Sun, ContractOf(board));
+        Assert.Equal(3, Buyer(board));
+        Assert.Contains(up, Hand(board, 3));
+        Assert.Equal(Stage.Play, StageOf(board)); // Sun is doubled only when one side is past 100
+    }
+
+    [Fact]
+    public void Full_SunIsDoubledOnlyWhenOneSideIsPastAHundred()
+    {
+        var board = Sold();
+        board.SetCount(ScoreStart, 110);
+        Say(board, 3, SunBid);
+        Assert.Equal(Stage.Raise, StageOf(board));
+        Assert.Equal([NoRaise, BalootRules.Double], Raises(board));
+        Say(board, 2, BalootRules.Double);
+        Assert.Equal(Stage.Play, StageOf(board));
+    }
+
+    [Fact]
+    public void Full_LockedTrumpsMayNotBeLed_UnlessYouHoldNothingElse()
+    {
+        Assert.Equal(Cs("7♣"), Legal(Cs("J♥ 9♥ 7♣").ToList(), [], 1, locked: true));
+        Assert.Equal(2, Legal(Cs("J♥ 9♥").ToList(), [], 1, locked: true).Count);
+    }
+
+    [Fact]
+    public void Full_AProjectCountsOnlyIfItsSideDeclaredTheBest_AndThePartnerThenShowsTheirs()
+    {
+        var board = NewBoard(2);
+        Arrange(board, [Cs("K♠ Q♠ J♠ 7♥ 8♥ 7♦ 8♦ 7♣"), Cs("A♦ K♦ Q♦ J♦ 8♣ 9♣ 9♥ 7♠"), Cs("A♥ K♥ Q♥ 9♦ 10♦ J♣ 8♠ 9♠"), Cs("A♠ 10♠ 10♥ J♥ 10♣ Q♣ K♣ A♣")], Contract.Sun, trumps: 0, buyer: 0, leader: 0);
+        _rules.ExecuteMove(board, DeclareFrom, DealSpot, Player.X);
+        Assert.Empty(Declarable(board, 0));
+        Play(board, 0, "7♥");
+        Play(board, 3, "10♥"); // says nothing
+        Play(board, 2, "A♥");  // says nothing either, but their partner has declared
+        Play(board, 1, "9♥");  // holds a fifty, and forgets it
+        Assert.Equal(40, board.GetCount(ProjectStart));
+        Assert.Equal(0, board.GetCount(ProjectStart + 1));
+    }
+
+    [Theory]
+    [InlineData(Contract.Hokm, 0, 95, 67, 0, 0, 1, 9, 7)]
+    [InlineData(Contract.Hokm, 0, 97, 65, 0, 0, 1, 10, 6)]
+    [InlineData(Contract.Hokm, 0, 81, 81, 0, 0, 1, 8, 8)]    // an equal split is made
+    [InlineData(Contract.Sun, 0, 75, 55, 0, 0, 1, 15, 11)]
+    [InlineData(Contract.Hokm, 0, 100, 62, 0, 20, 2, 36, 0)] // projects count twice, never more
+    [InlineData(Contract.Hokm, 0, 60, 102, 0, 20, 4, 0, 68)]
+    public void Full_Scoring(Contract contract, int buyer, int a, int b, int projA, int projB, int level, int scoreA, int scoreB) =>
+        Assert.Equal([scoreA, scoreB], FullScore(contract, buyer, [a, b], [4, 4], [projA, projB], [0, 0], level));
+
+    [Fact]
+    public void Full_GahwaWinsTheGame()
+    {
+        var board = NewBoard(2);
+        Arrange(board, [Cs("7♥"), Cs("8♣"), Cs("9♣"), Cs("J♥")], Contract.Hokm, trumps: 1, buyer: 3, leader: 0, tricksPlayed: 7);
+        board.SetCount(DoubleCell, 5);
+        board.SetCount(ScoreStart, 140);
+        board.SetCount(PointsStart + 1, 100);
+        board.SetCount(WonStart + 1, 4);
+        board.SetCount(WonStart, 3);
+        Play(board, 0, "7♥");
+        Play(board, 3, "J♥");
+        Play(board, 2, "9♣");
+        Play(board, 1, "8♣");
+        Assert.Equal(GameResult.OWins, _rules.CheckResult(board));
+        Assert.Contains("Gahwa", HandText(board));
+    }
+
+    [Theory]
+    [InlineData(Difficulty.Easy)]
+    [InlineData(Difficulty.Medium)]
+    [InlineData(Difficulty.Hard)]
+    public void TheFullGame_PlaysToTheEnd(Difficulty level)
+    {
+        var rules = new BalootRules(new Random(4));
+        var board = NewBoard(3);
+        rules.InitializeBoard(board);
+        for (int moves = 0; rules.CheckResult(board) == GameResult.InProgress; moves++)
+        {
+            Assert.True(moves < 8000, "The game should end.");
+            var p = ToMove(board);
+            var m = rules.ChooseAiMove(board, p, level);
+            Assert.NotNull(m);
+            var before = board.Clone();
+            rules.ExecuteMove(board, m.Value / 10000 - 1, m.Value % 10000, p);
+            Assert.NotNull(rules.Describe(before, board, m.Value / 10000 - 1, m.Value % 10000, p));
+        }
+    }
 }

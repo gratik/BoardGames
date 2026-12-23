@@ -27,14 +27,13 @@ Both games are built. How they were planned is in [Quiz games: the plan](quiz-ga
 
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
-- [ ] **Baloot**: doubling (dabl, then three, four and gahwa, which ends the game on one hand); ashkal (buying Sun on a partner's behalf); play going round the other way (counter-clockwise, as in the Gulf); projects shown to the table during the first trick rather than worked out silently.
 - [ ] **Mahjong**: winning outright by collecting seven or eight flowers, and bonuses for a dealer who keeps winning (the double dealer and the other extra hands are in).
 - [ ] **The Landlord's Game**: the patent's opening draw of lot tickets; jumping between railroads on a double; sharing a lot's rent when two players stand on it; loans between players.
 - [ ] **Six Feathers**: typing the answer instead of choosing it; teams; choosing question packs; rolling on for as long as you answer right (ours stops at three questions); reaching the roost by exact roll.
 - [ ] **Know Your Onions**: typing the answer to a Mangled title instead of choosing it; everyone answering privately at once online; more than four players; recorded voices (ours uses the browser's); keeping the timer running over a page reload (it starts again).
 - [ ] **Igisoro**: the positions in which taking a capture is compulsory (today it may always be declined).
 - [ ] **Tchouba**: the longest boards, up to 40 pits a row (16 is the longest here).
-- [ ] **Belot**: doubling and redoubling (contre, recontre); announcing declarations as the first card of each is played, and choosing whether a card counts in a four or a run; "hanging" points carrying over to the next hand; a valat not being able to win the game; play going counter-clockwise as in Bulgaria; the exact rounding for each contract (today a half rounds up and the other side takes the rest); the Croatian and Serbian bela forms.
+- [ ] **Belot**: kontra and winning outright with eight cards of a suit in Croatian bela; the Serbian habits where they differ from the Croatian ones.
 - [ ] **Timberstack**: more than two players; a full physics model (blocks sliding, twisting and dragging their neighbours) instead of the balance check and shake; online, the steady-hand pushes are trusted from the player's browser.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.

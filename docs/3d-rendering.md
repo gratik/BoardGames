@@ -326,11 +326,11 @@ Bao's carved board (`buildBao`) without the square nyumbas or the dishes for see
 
 ## Belot
 
-Whist's table layout (`buildBelot`) on a green cloth with an embroidered red-and-black border, each player's call on a small card beside their tricks (`belotBid`: "pass", a suit, "No trumps" or "All trumps"), in the Kaffeehaus with the parlour waltz.
+Whist's table layout (`buildBelot`) on a green cloth with an embroidered red-and-black border, each player's call on a small card beside their tricks (`belotBid`: "pass", a suit, "No trumps", "All trumps", "contra" or "recontra"), in the Kaffeehaus with the parlour waltz.
 
 ## Baloot
 
-Whist's table layout (`buildBaloot` uses `WHIST` and `handsTable`) on a carpet-red cloth with woven Sadu borders. The turned-up card lies on the mat's "BUY" spot (the Whist trump-card cell), and each player's call lies on a small dark card beside their tricks (`balootBid`: "pass", "Sun" with a sun, or "Hokm" and its suit). The backdrop is a majlis at dusk (`paintMajlis`): lattice windows, floor cushions, a brass lantern and a dallah, with the Harbour Café music.
+Whist's table layout (`buildBaloot` uses `WHIST` and `handsTable`) on a carpet-red cloth with woven Sadu borders. The turned-up card lies on the mat's "BUY" spot (the Whist trump-card cell), and each player's call lies on a small dark card beside their tricks (`balootBid`: "pass", "Sun" with a sun, "Hokm" and its suit, "ashkal", or a double and its answers). The backdrop is a majlis at dusk (`paintMajlis`): lattice windows, floor cushions, a brass lantern and a dallah, with the Harbour Café music.
 
 ## Spades
 

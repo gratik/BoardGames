@@ -27,8 +27,9 @@ namespace BoardGames.App.Core.Services;
 /// The buying side must take more points than the other side, or the other side scores the cards and every
 /// project. Taking all eight tricks (kaboot) scores 25 in Hokm, 44 in Sun.</item>
 /// </list>
-/// Simplified from the full game: no doubling, no ashkal, and play passes to the next seat in the same
-/// direction as the other card games here. Each shuffle is part of its deal move (a seed), so replays,
+/// That is the simple game. The <see cref="Full"/> rule sets add doubling up to gahwa (<see cref="Raises"/>),
+/// ashkal, projects the players declare themselves in the first trick (<see cref="Declarable"/>), and play
+/// going round to the right as it does in the Gulf. Each shuffle is part of its deal move (a seed), so replays,
 /// undo and shared games deal the same cards.
 /// <para>
 /// Board cells follow <see cref="WhistRules"/>, so the table is drawn the same way: row 0 the bookkeeping,
@@ -44,16 +45,20 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     public const int Size = 20, Seats = 4, HandSize = 8;
     public const int TurnCell = 0, StageCell = 1, DealerCell = 2, LeaderCell = 3, TrickCountCell = 4, TrumpCell = 5,
         HandNoCell = 6, TricksPlayedCell = 7, SeedCell = 8, BuyerCell = 9, VoidStart = 10, RoundCell = 14,
-        HokmByCell = 15, SpokenCell = 16, ContractCell = 17;
-    public const int ScoreStart = 20, LastStart = 26, PointsStart = 30, ProjectStart = 34, BalootStart = 36;
+        HokmByCell = 15, SpokenCell = 16, ContractCell = 17, DoubleCell = 18, LockedCell = 19, DoublerCell = 44;
+    public const int ScoreStart = 20, LastStart = 26, PointsStart = 30, ProjectStart = 34, BalootStart = 36, DeclaredStart = 40;
     public const int TrickStart = 140, WonStart = 150, UpCardCell = 158, DealSpot = 159, BidStart = 160;
     public const int HandStart = 200, HandSlots = 13;
-    public const int DealFrom = 1000, BidFrom = 900, Seeds = 100_000;
+    public const int DealFrom = 1000, BidFrom = 900, DeclareFrom = 500, Seeds = 100_000;
     public const int Pass = 0, SunBid = 1, HokmBid = 2; // a Hokm bid's code is HokmBid + the trump suit
+    /// <summary>Calling Sun on the partner's behalf: the partner takes the turned card and is the buyer.</summary>
+    public const int Ashkal = 6;
+    /// <summary>The calls after a sale: leave it, double (open or locked), triple, four times (open or locked), and gahwa for the whole game.</summary>
+    public const int NoRaise = 10, Double = 11, DoubleLocked = 12, Triple = 13, Four = 14, FourLocked = 15, Gahwa = 16;
     public static readonly int[] PlayerCounts = [4];
-    public static readonly string[] Variants = ["Game to 152", "Short game to 76"];
+    public static readonly string[] Variants = ["Game to 152", "Short game to 76", "Game to 152, full rules", "Short game to 76, full rules"];
 
-    public enum Stage { Deal = 0, Play = 1, Bid = 2 }
+    public enum Stage { Deal = 0, Play = 1, Bid = 2, Raise = 3 }
     public enum Contract { None = 0, Sun = 1, Hokm = 2 }
 
     private readonly Random _random;
@@ -64,7 +69,20 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
 
     private static bool IsValidBoard(Board board) => board.Size == Size && board.Depth == 1 && board.Players == Seats;
 
-    public static int Target(Board board) => board.Variant == 1 ? 76 : 152;
+    public static int Target(Board board) => board.Variant is 1 or 3 ? 76 : 152;
+
+    /// <summary>Whether doubling, ashkal, declaring for yourself and play to the right are in.</summary>
+    public static bool Full(Board board) => board.Variant is 2 or 3;
+
+    private static int Step(Board board) => Full(board) ? Seats - 1 : 1;
+    private static int Next(Board board, int seat) => (seat + Step(board)) % Seats;
+    /// <summary>A seat's place in the deal, 0 for the player after the dealer and 3 for the dealer.</summary>
+    private static int Place(Board board, int seat) => (Step(board) * (seat - board.GetCount(DealerCell)) + 4 * Seats - 1) % Seats;
+
+    /// <summary>What the hand is multiplied by: 1, or 2 to 4 once doubled, or 5 for gahwa, where it decides the game.</summary>
+    public static int Level(Board board) => Math.Max(1, board.GetCount(DoubleCell));
+    /// <summary>Whether trumps may not be led (unless a hand holds nothing else).</summary>
+    public static bool Locked(Board board) => board.GetCount(LockedCell) == 1;
 
     // ── Seats, sides and cards ──────────────────────────────────────
 
@@ -131,11 +149,11 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
 
     public static List<(int Seat, int Card)> Trick(Board board)
     {
-        int leader = board.GetCount(LeaderCell), n = board.GetCount(TrickCountCell);
+        int leader = board.GetCount(LeaderCell), n = board.GetCount(TrickCountCell), step = Step(board);
         var trick = new List<(int, int)>();
         for (int k = 0; k < n; k++)
         {
-            int seat = (leader + k) % Seats;
+            int seat = (leader + k * step) % Seats;
             trick.Add((seat, board.GetCount(TrickCell(seat)) - 1));
         }
         return trick;
@@ -194,15 +212,20 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     private static void Deal(Board board, int seed, int dealer)
     {
         var pack = Shuffled(seed);
+        board.SetCount(DealerCell, dealer);
         for (int seat = 0; seat < Seats; seat++)
         {
-            int k = (seat - dealer - 1 + 2 * Seats) % Seats; // the dealer's left gets the first five
+            int k = Place(board, seat); // the player after the dealer gets the first five
             SetHand(board, seat, pack.Skip(k * 5).Take(5), -1);
             SetCard(board, TrickCell(seat), -1);
             SetPile(board, WonStart + seat, 0);
             board.UndoMove(BidCell(seat));
             board.SetCount(VoidStart + seat, 0);
+            board.SetCount(DeclaredStart + seat, 0);
         }
+        board.SetCount(DoubleCell, 0);
+        board.SetCount(LockedCell, 0);
+        board.SetCount(DoublerCell, 0);
         SetCard(board, UpCardCell, pack[20]);
         for (int side = 0; side < 2; side++)
         {
@@ -212,7 +235,6 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         }
         board.SetCount(SeedCell, seed);
         board.SetCount(HandNoCell, board.GetCount(HandNoCell) + 1);
-        board.SetCount(DealerCell, dealer);
         board.SetCount(TrickCountCell, 0);
         board.SetCount(TricksPlayedCell, 0);
         board.SetCount(ContractCell, 0);
@@ -222,7 +244,7 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         board.SetCount(HokmByCell, 0);
         board.SetCount(SpokenCell, 0);
         board.SetCount(StageCell, (int)Stage.Bid);
-        int eldest = (dealer + 1) % Seats;
+        int eldest = Next(board, dealer);
         board.SetCount(LeaderCell, eldest);
         board.SetCount(TurnCell, eldest);
     }
@@ -248,7 +270,7 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         board.SetCount(TurnCell, leader);
         board.SetCount(TrickCountCell, 0);
         board.SetCount(TricksPlayedCell, tricksPlayed);
-        Declare(board);
+        if (!Full(board)) Declare(board);
     }
 
     // ── Projects ────────────────────────────────────────────────────
@@ -317,6 +339,41 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         for (int side = 0; side < 2; side++) board.SetCount(ProjectStart + side, side == bestSide ? points[side] : 0);
     }
 
+    /// <summary>
+    /// The projects a player may declare (one of them), in the full rules, before their card to the first trick.
+    /// </summary>
+    public static List<Project> Declarable(Board board, int seat)
+    {
+        if (!Full(board) || StageOf(board) != Stage.Play || board.GetCount(TricksPlayedCell) > 0 || board.GetCount(DeclaredStart + seat) > 0) return [];
+        var hand = Hand(board, seat);
+        return hand.Count < HandSize ? [] : Projects(hand, ContractOf(board));
+    }
+
+    /// <summary>
+    /// Compares what was declared once the first trick is full. The side that declared the best project scores
+    /// every project it holds, the partner's too, declared or not; the other side scores none.
+    /// </summary>
+    private static void Compare(Board board)
+    {
+        var trick = Trick(board);
+        var held = trick.ToDictionary(t => t.Seat, t => Projects([.. Hand(board, t.Seat), t.Card], ContractOf(board)));
+        int bestSide = -1, bestRank = 0;
+        foreach (var (seat, _) in trick) // in turn, so the earlier player keeps a tie
+            if (board.GetCount(DeclaredStart + seat) is int k and > 0 && held[seat][k - 1].Rank > bestRank) (bestRank, bestSide) = (held[seat][k - 1].Rank, SideOf(seat));
+        for (int side = 0; side < 2; side++)
+            board.SetCount(ProjectStart + side, side == bestSide ? held[side].Concat(held[side + 2]).Sum(p => p.Points) : 0);
+    }
+
+    /// <summary>The cards the scoring side shows after the first trick, in words.</summary>
+    private static string ShownText(Board board)
+    {
+        var parts = new List<string>();
+        foreach (var (seat, card) in Trick(board))
+            if (board.GetCount(ProjectStart + SideOf(seat)) > 0)
+                foreach (var p in Projects([.. Hand(board, seat), card], ContractOf(board))) parts.Add($"{Name(seat)} shows {p.Name}");
+        return string.Join(", ", parts);
+    }
+
     /// <summary>The projects the scoring side declared, in words, for the log.</summary>
     public static string ProjectText(Board board)
     {
@@ -344,11 +401,12 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     public static List<int> Legal(Board board, int seat)
     {
         var trick = Trick(board);
-        return Legal(Hand(board, seat), trick.Count == Seats ? [] : trick, Trumps(board));
+        return Legal(Hand(board, seat), trick.Count == Seats ? [] : trick, Trumps(board), Locked(board));
     }
 
-    public static List<int> Legal(List<int> hand, IReadOnlyList<(int Seat, int Card)> trick, int trumps)
+    public static List<int> Legal(List<int> hand, IReadOnlyList<(int Seat, int Card)> trick, int trumps, bool locked = false)
     {
+        if (trick.Count == 0 && locked && hand.Any(c => Card.Suit(c) != trumps)) return hand.Where(c => Card.Suit(c) != trumps).ToList();
         if (hand.Count == 0 || trick.Count == 0) return hand;
         int led = Card.Suit(trick[0].Card);
         var follow = hand.Where(c => Card.Suit(c) == led).ToList();
@@ -360,8 +418,7 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             return over.Count > 0 ? over : follow;
         }
         if (trumps < 0) return hand;
-        int seat = (trick[0].Seat + trick.Count) % Seats;
-        if (Winning(trick, trumps) == (seat + 2) % Seats) return hand; // partner is winning: any card
+        if (SideOf(Winning(trick, trumps)) == SideOf(trick[0].Seat + trick.Count)) return hand; // partner is winning: any card
         var mine = hand.Where(c => Card.Suit(c) == trumps).ToList();
         if (mine.Count == 0) return hand;
         var beat = mine.Where(c => Strength(c, true) > topTrump).ToList();
@@ -372,7 +429,8 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         IsValidBoard(board) && player != Player.None && SeatOf(player) < Seats && ToMove(board) == player && !Over(board);
 
     public static bool IsDeal(int from) => from >= DealFrom && from < DealFrom + Seeds;
-    public static bool IsBid(int from) => from >= BidFrom && from < BidFrom + HokmBid + 4;
+    public static bool IsBid(int from) => from >= BidFrom && from <= BidFrom + Gahwa;
+    public static bool IsDeclare(int from) => from >= DeclareFrom && from < DeclareFrom + HandSize;
 
     /// <summary>The bids open to the player to speak.</summary>
     public static List<int> Bids(Board board)
@@ -380,9 +438,32 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         int up = Card.Suit(UpCard(board));
         var bids = new List<int> { Pass, SunBid };
         if (board.GetCount(HokmByCell) > 0) return bids;
+        // Ashkal is for the last two to speak in the first round, once everyone before them has passed.
+        if (Full(board) && board.GetCount(RoundCell) == 1 && Place(board, board.GetCount(TurnCell)) >= 2) bids.Add(Ashkal);
         if (board.GetCount(RoundCell) == 1) bids.Add(HokmBid + up);
         else bids.AddRange(Enumerable.Range(0, 4).Where(s => s != up).Select(s => HokmBid + s));
         return bids;
+    }
+
+    /// <summary>
+    /// The calls open after a sale. Against Hokm either opponent may double; the buyer may then say triple, the
+    /// doubler four, and the buyer gahwa. A double or a four may be locked, so trumps can't be led. Against Sun
+    /// there is only a plain double, and only when just one side is past two thirds of the way.
+    /// </summary>
+    public static List<int> Raises(Board board) => board.GetCount(DoubleCell) switch
+    {
+        0 => ContractOf(board) == Contract.Sun ? [NoRaise, Double] : [NoRaise, Double, DoubleLocked],
+        2 => [NoRaise, Triple],
+        3 => [NoRaise, Four, FourLocked],
+        _ => [NoRaise, Gahwa],
+    };
+
+    private static bool MayDouble(Board board)
+    {
+        if (!Full(board)) return false;
+        if (ContractOf(board) == Contract.Hokm) return true;
+        int line = Target(board) == 152 ? 100 : 50, a = Score(board, 0), b = Score(board, 1);
+        return Math.Max(a, b) > line && Math.Min(a, b) < line;
     }
 
     private static IEnumerable<int> Destinations(Board board, int from, Player player)
@@ -396,7 +477,11 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             case Stage.Bid:
                 if (IsBid(from) && Bids(board).Contains(from - BidFrom)) yield return BidCell(seat);
                 break;
+            case Stage.Raise:
+                if (IsBid(from) && Raises(board).Contains(from - BidFrom)) yield return BidCell(seat);
+                break;
             default:
+                if (IsDeclare(from) && from - DeclareFrom < Declarable(board, seat).Count) yield return DealSpot;
                 if (IsHandCell(from) && HandSeat(from) == seat && board.GetCount(from) > 0 && Legal(board, seat).Contains(board.GetCount(from) - 1))
                     yield return TrickCell(seat);
                 break;
@@ -408,8 +493,10 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         if (!Turn(board, player)) return [];
         if (StageOf(board) == Stage.Deal) return [DealFrom];
         if (StageOf(board) == Stage.Bid) return Bids(board).Select(b => BidFrom + b).ToList();
+        if (StageOf(board) == Stage.Raise) return Raises(board).Select(b => BidFrom + b).ToList();
         int seat = SeatOf(player);
-        return Enumerable.Range(0, HandSlots).Select(j => HandCell(seat, j)).Where(c => Destinations(board, c, player).Any()).ToList();
+        return Enumerable.Range(0, HandSlots).Select(j => HandCell(seat, j)).Where(c => Destinations(board, c, player).Any())
+            .Concat(Enumerable.Range(DeclareFrom, Declarable(board, seat).Count)).ToList();
     }
 
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player) =>
@@ -419,6 +506,14 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     {
         Pass => "Pass",
         SunBid => "Sun",
+        Ashkal => "Ashkal",
+        NoRaise => "Leave it",
+        Double => "Double",
+        DoubleLocked => "Double, locked",
+        Triple => "Triple",
+        Four => "Four",
+        FourLocked => "Four, locked",
+        Gahwa => "Gahwa",
         _ => $"Hokm {Card.Suits[code - HokmBid]}",
     };
 
@@ -430,10 +525,20 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             string label = board.GetCount(HandNoCell) == 0 ? "🃏 Shuffle and deal" : "🃏 Deal the next hand";
             return [new GameAction(label, DealFrom + _random.Next(Seeds), DealSpot, Primary: true, Cell: DealSpot)];
         }
-        if (StageOf(board) != Stage.Bid) return [];
+        if (StageOf(board) == Stage.Play)
+        {
+            var projects = Declarable(board, SeatOf(player));
+            int best = projects.Count == 0 ? 0 : projects.Max(p => p.Rank);
+            return projects.Select((p, i) => new GameAction($"Declare {p.Name}", DeclareFrom + i, DealSpot, Primary: p.Rank == best)).ToList();
+        }
+        if (StageOf(board) == Stage.Raise)
+        {
+            int guess = SuggestRaise(board, SeatOf(player), 0);
+            return Raises(board).Select(b => new GameAction(b == Gahwa ? "☕ Gahwa" : BidWords(b), BidFrom + b, BidCell(SeatOf(player)), Primary: b == guess)).ToList();
+        }
         int seat = SeatOf(player), suggested = SuggestBid(board, seat, 0);
         return Bids(board)
-            .Select(b => new GameAction(b == Pass ? "Pass" : b == SunBid ? "☀️ Sun" : $"Hokm {Card.Suits[b - HokmBid]}", BidFrom + b, BidCell(seat), Primary: b == suggested))
+            .Select(b => new GameAction(b == Pass ? "Pass" : b == SunBid ? "☀️ Sun" : b == Ashkal ? "🤝 Ashkal" : $"Hokm {Card.Suits[b - HokmBid]}", BidFrom + b, BidCell(seat), Primary: b == suggested))
             .ToList();
     }
 
@@ -447,13 +552,17 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     {
         int seat = SeatOf(player);
         if (IsDeal(from)) { Deal(board, from - DealFrom, seat); return; }
+        if (IsBid(from) && StageOf(board) == Stage.Raise) { ApplyRaise(board, seat, from - BidFrom); return; }
         if (IsBid(from)) { ApplyBid(board, seat, from - BidFrom); return; }
+        if (IsDeclare(from)) { board.SetCount(DeclaredStart + seat, from - DeclareFrom + 1); return; }
 
         int trumps = Trumps(board);
         int card = board.GetCount(from) - 1;
         var hand = Hand(board, seat);
         hand.Remove(card);
         SetHand(board, seat, hand, trumps);
+        if (Full(board) && Card.Suit(card) == trumps && Card.Rank(card) is 12 or 13 && hand.Contains(Card.Of(trumps, 25 - Card.Rank(card))))
+            board.SetCount(BalootStart + SideOf(seat), 20);
 
         // A finished trick stays on the table until the next card is led.
         if (board.GetCount(TrickCountCell) == Seats)
@@ -467,7 +576,8 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         SetCard(board, TrickCell(seat), card, player);
         int count = trick.Count + 1;
         board.SetCount(TrickCountCell, count);
-        if (count < Seats) { board.SetCount(TurnCell, (seat + 1) % Seats); return; }
+        if (count < Seats) { board.SetCount(TurnCell, Next(board, seat)); return; }
+        if (Full(board) && board.GetCount(TricksPlayedCell) == 0) Compare(board);
 
         var full = Trick(board);
         int winner = Winning(full, trumps);
@@ -487,14 +597,15 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         board.SetCount(BidCell(seat), code + 1);
         int spoken = board.GetCount(SpokenCell) + 1;
         board.SetCount(SpokenCell, spoken);
-        int dealer = board.GetCount(DealerCell), eldest = (dealer + 1) % Seats;
+        int dealer = board.GetCount(DealerCell), eldest = Next(board, dealer);
+        if (code == Ashkal) { Buy(board, (seat + 2) % Seats, Contract.Sun, -1); return; }
         if (code == SunBid) { Buy(board, seat, Contract.Sun, -1); return; }
         if (code >= HokmBid)
         {
             board.SetCount(HokmByCell, seat + 1);
             board.SetCount(TrumpCell, code - HokmBid);
         }
-        if (spoken < Seats) { board.SetCount(TurnCell, (seat + 1) % Seats); return; }
+        if (spoken < Seats) { board.SetCount(TurnCell, Next(board, seat)); return; }
         if (board.GetCount(HokmByCell) > 0)
         {
             Buy(board, board.GetCount(HokmByCell) - 1, Contract.Hokm, board.GetCount(TrumpCell));
@@ -527,18 +638,48 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         hands[buyer].Add(pack[20]);
         for (int k = 1; k <= Seats; k++)
         {
-            int seat = (dealer + k) % Seats, more = seat == buyer ? 2 : 3;
+            int seat = (dealer + k * Step(board)) % Seats, more = seat == buyer ? 2 : 3;
             hands[seat].AddRange(pack.Skip(next).Take(more));
             next += more;
         }
         int t = contract == Contract.Hokm ? trumps : -1;
         for (int s = 0; s < Seats; s++) SetHand(board, s, hands[s], t);
         SetCard(board, UpCardCell, -1);
-        int eldest = (dealer + 1) % Seats;
+        int eldest = Next(board, dealer);
         board.SetCount(StageCell, (int)Stage.Play);
         board.SetCount(LeaderCell, eldest);
         board.SetCount(TurnCell, eldest);
-        Declare(board);
+        if (!Full(board)) { Declare(board); return; }
+        if (!MayDouble(board)) return;
+        board.SetCount(StageCell, (int)Stage.Raise);
+        if (SideOf(eldest) == SideOf(buyer)) board.SetCount(TurnCell, Next(board, eldest));
+    }
+
+    private static void ApplyRaise(Board board, int seat, int code)
+    {
+        int level = board.GetCount(DoubleCell), buyer = Buyer(board);
+        if (code == NoRaise)
+        {
+            int partner = (seat + 2) % Seats;
+            // The first opponent leaves it: their partner may still double.
+            if (level == 0 && Place(board, seat) < 2) board.SetCount(TurnCell, partner);
+            else StartPlay(board);
+            return;
+        }
+        board.MakeMove(BidCell(seat), PlayerAt(seat), PieceType.Mark);
+        board.SetCount(BidCell(seat), code + 1);
+        board.SetCount(LockedCell, code is DoubleLocked or FourLocked ? 1 : 0);
+        level = code switch { Double or DoubleLocked => 2, Triple => 3, Four or FourLocked => 4, _ => 5 };
+        board.SetCount(DoubleCell, level);
+        if (level == 2) board.SetCount(DoublerCell, seat + 1);
+        if (level == 5 || ContractOf(board) == Contract.Sun) StartPlay(board);
+        else board.SetCount(TurnCell, seat == buyer ? board.GetCount(DoublerCell) - 1 : buyer);
+    }
+
+    private static void StartPlay(Board board)
+    {
+        board.SetCount(StageCell, (int)Stage.Play);
+        board.SetCount(TurnCell, board.GetCount(LeaderCell));
     }
 
     /// <summary>
@@ -572,19 +713,61 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         return score;
     }
 
-    private static void EndHand(Board board)
+    /// <summary>
+    /// A hand's game points under the full rules. The buying side also wins an equal split. Once doubled, the
+    /// winners take everything times <paramref name="level"/>, projects counting twice and no more; baloot is
+    /// always 2 to its holder.
+    /// </summary>
+    public static int[] FullScore(Contract contract, int buyerSide, int[] cards, int[] tricks, int[] projects, int[] baloot, int level)
+    {
+        bool sun = contract == Contract.Sun;
+        int times = Math.Min(level, 4), total = sun ? 26 : 16, other = 1 - buyerSide;
+        int Game(int points) => sun ? points / 5 : points / 10;
+        int[] score = [Game(baloot[0]), Game(baloot[1])];
+        if (tricks[0] == 0 || tricks[1] == 0)
+        {
+            int taker = tricks[0] == 0 ? 1 : 0;
+            score[taker] += (sun ? 44 : 25) * times + Game(projects[taker]) * Math.Min(times, 2);
+            return score;
+        }
+        int Raw(int side) => cards[side] + projects[side] + baloot[side];
+        bool made = Raw(buyerSide) >= Raw(other);
+        if (times == 1 && made)
+        {
+            // The other side's cards are rounded (a 5 goes down in Hokm, and counts as it is in Sun), and the buyers have the rest.
+            int theirs = sun ? (cards[other] % 5 == 0 ? cards[other] : (cards[other] + 5) / 10 * 10) / 5 : (cards[other] + 4) / 10;
+            score[other] += theirs + Game(projects[other]);
+            score[buyerSide] += total - theirs + Game(projects[buyerSide]);
+        }
+        else score[made ? buyerSide : other] += total * times + Game(projects[0] + projects[1]) * Math.Min(times, 2);
+        return score;
+    }
+
+    private static int[] ScoreHand(Board board, int[] cards, int[] tricks, int[] projects, int[] baloot)
     {
         int buyerSide = SideOf(Buyer(board));
+        return Full(board) ? FullScore(ContractOf(board), buyerSide, cards, tricks, projects, baloot, Level(board))
+            : HandScore(ContractOf(board), buyerSide, cards, tricks, projects, baloot);
+    }
+
+    private static void EndHand(Board board)
+    {
         int[] Pair(int start) => [board.GetCount(start), board.GetCount(start + 1)];
         var tricks = new[] { TricksOf(board, 0) + TricksOf(board, 2), TricksOf(board, 1) + TricksOf(board, 3) };
-        var score = HandScore(ContractOf(board), buyerSide, Pair(PointsStart), tricks, Pair(ProjectStart), Pair(BalootStart));
+        var score = ScoreHand(board, Pair(PointsStart), tricks, Pair(ProjectStart), Pair(BalootStart));
         for (int side = 0; side < 2; side++)
         {
             board.SetCount(ScoreStart + side, Score(board, side) + score[side]);
             board.SetCount(LastStart + side, score[side] + 1);
         }
+        if (Level(board) == 5)
+        {
+            // Gahwa: this hand's winners have the game.
+            int side = score[0] > score[1] ? 0 : 1;
+            board.SetCount(ScoreStart + side, Math.Max(Math.Max(Target(board), Score(board, side)), Score(board, 1 - side) + 1));
+        }
         board.SetCount(StageCell, (int)Stage.Deal);
-        board.SetCount(TurnCell, (board.GetCount(DealerCell) + 1) % Seats);
+        board.SetCount(TurnCell, Next(board, board.GetCount(DealerCell)));
     }
 
     // ── Result ──────────────────────────────────────────────────────
@@ -623,25 +806,38 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         Contract.Sun => $"Sun, bought by {Name(Buyer(board))}",
         Contract.Hokm => $"Hokm in {Card.SuitWords[Trumps(board)]}, bought by {Name(Buyer(board))}",
         _ => "",
-    };
+    } + board.GetCount(DoubleCell) switch { 2 => ", doubled", 3 => ", tripled", 4 => ", four times", 5 => ", gahwa: this hand decides the game", _ => "" }
+      + (Locked(board) ? " and locked" : "");
 
     public static string HandText(Board board)
     {
         if (Last(board, 0) is not int a || Last(board, 1) is not int b) return "";
+        if (Level(board) == 5) return $"Gahwa: {SideName(a > b ? 0 : 1)} won the hand, and the game with it.";
         return $"Last hand: {SideName(0)} +{a}, {SideName(1)} +{b}.";
     }
 
     public string? Describe(Board before, Board after, int from, int to, Player mover)
     {
         if (IsDeal(from)) return $"deals; {Card.Name(UpCard(after))} is turned up";
+        if (IsDeclare(from)) return $"declares {ProjectKind(Declarable(before, SeatOf(mover))[from - DeclareFrom])}";
         if (IsBid(from))
         {
             int code = from - BidFrom;
-            string text = code == Pass ? "passes" : code == SunBid ? "calls Sun" : $"calls Hokm in {Card.SuitWords[code - HokmBid]}";
-            if (StageOf(after) == Stage.Play)
+            if (code == NoRaise) return "leaves it" + (StageOf(after) == Stage.Play ? $". {ContractText(after)}" : "");
+            if (code > NoRaise) return code switch
+            {
+                Double => "doubles",
+                DoubleLocked => "doubles, locked: trumps may not be led",
+                Triple => "says triple",
+                Four => "says four",
+                FourLocked => "says four, locked: trumps may not be led",
+                _ => "says gahwa: this hand decides the game",
+            };
+            string text = code == Pass ? "passes" : code == SunBid ? "calls Sun" : code == Ashkal ? "calls ashkal, so their partner takes the turned card and plays Sun" : $"calls Hokm in {Card.SuitWords[code - HokmBid]}";
+            if (StageOf(after) is Stage.Play or Stage.Raise)
             {
                 text += $". {ContractText(after)}";
-                string projects = ProjectText(after);
+                string projects = Full(after) ? "" : ProjectText(after);
                 if (projects.Length > 0) text += $". {projects}";
             }
             else if (StageOf(after) == Stage.Deal) text += ". Nobody buys, so the deal passes on";
@@ -649,13 +845,18 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         }
         if (!IsTrickCell(to)) return null;
         string play = $"plays the {Card.Name(before.GetCount(from) - 1)}";
+        if (Full(before) && after.GetCount(BalootStart + SideOf(SeatOf(mover))) > before.GetCount(BalootStart + SideOf(SeatOf(mover)))) play += " and announces baloot";
         if (after.GetCount(TrickCountCell) == Seats)
         {
+            if (Full(before) && before.GetCount(TricksPlayedCell) == 0 && ShownText(after) is { Length: > 0 } shown) play += $"; {shown}";
             play += $"; {Name(after.GetCount(LeaderCell))} takes the trick";
             if (StageOf(after) == Stage.Deal) play += ". " + HandText(after);
         }
         return play;
     }
+
+    /// <summary>A project's name without its cards, which stay secret until the first trick is over.</summary>
+    private static string ProjectKind(Project p) => p.Name[..p.Name.IndexOf(" (", StringComparison.Ordinal)];
 
     public string? DescribePhase(Board board, Player toMove) => DescribePhase(board, toMove, p => Name(SeatOf(p)));
 
@@ -677,8 +878,18 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
                     : $"{scores}Everyone passed. Name Hokm in another suit, call Sun, or pass.";
         }
         string contract = $"{ContractText(board)}. ";
+        if (StageOf(board) == Stage.Raise)
+            return scores + contract + board.GetCount(DoubleCell) switch
+            {
+                0 when ContractOf(board) == Contract.Sun => "Leave it, or double: the winners of the hand then take everything, twice over.",
+                0 => "Leave it, or double: the winners of the hand then take everything, twice over. Locked means nobody may lead a trump.",
+                2 => "They doubled. Leave it, or say triple.",
+                3 => "They tripled. Leave it, or say four.",
+                _ => "They said four. Leave it, or say gahwa, and the winners of this hand win the game.",
+            };
+        if (Declarable(board, seat).Count > 0) contract += "You hold a project: declare it now, before your first card, or it may not count. ";
         var trick = Trick(board);
-        if (trick.Count is 0 or Seats) return $"{contract}Your lead.";
+        if (trick.Count is 0 or Seats) return $"{contract}Your lead.{(Locked(board) ? " Trumps may not be led while you hold anything else." : "")}";
         int led = Card.Suit(trick[0].Card), trumps = Trumps(board);
         var hand = Hand(board, seat);
         if (hand.Any(c => Card.Suit(c) == led))
@@ -739,6 +950,8 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     {
         var bids = Bids(board);
         var hand = Hand(board, seat);
+        // Strong enough for Sun without the turned card: let the partner have it.
+        if (bids.Contains(Ashkal) && SunValue(hand) >= 5.6 - looser) return Ashkal;
         int up = UpCard(board);
         var withUp = hand.Append(up).ToList();
         double sun = SunValue(withUp);
@@ -755,6 +968,18 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         return best;
     }
 
+    /// <summary>Whether to raise the stakes, from the eight cards held; <paramref name="looser"/> lowers the bar.</summary>
+    public static int SuggestRaise(Board board, int seat, double looser)
+    {
+        var hand = Hand(board, seat);
+        int level = board.GetCount(DoubleCell), trumps = Trumps(board);
+        if (trumps < 0) return SunValue(hand) >= 6.5 - looser ? Double : NoRaise;
+        double value = HokmValue(hand, trumps), need = level switch { 0 => 6.6, 2 => 9.8, 3 => 8.6, _ => 11.5 };
+        if (value < need - looser) return NoRaise;
+        bool longTrumps = hand.Count(c => Card.Suit(c) == trumps) >= 4;
+        return level switch { 0 => longTrumps ? Double : DoubleLocked, 2 => Triple, 3 => longTrumps ? Four : FourLocked, _ => Gahwa };
+    }
+
     public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
     {
         if (!Turn(board, player)) return null;
@@ -765,6 +990,10 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             int bid = SuggestBid(board, seat, difficulty == Difficulty.Easy ? _random.NextDouble() * 3 - 1 : 0);
             return Encode(BidFrom + bid, BidCell(seat));
         }
+        if (StageOf(board) == Stage.Raise)
+            return Encode(BidFrom + SuggestRaise(board, seat, difficulty == Difficulty.Easy ? _random.NextDouble() * 2 - 0.7 : 0), BidCell(seat));
+        if (Declarable(board, seat) is { Count: > 0 } mineToDeclare)
+            return Encode(DeclareFrom + mineToDeclare.IndexOf(mineToDeclare.MaxBy(p => p.Rank)), DealSpot);
         var hand = Hand(board, seat);
         var legal = Legal(board, seat);
         var trick = Trick(board);
@@ -853,8 +1082,9 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         var tricks = new[] { TricksOf(board, 0) + TricksOf(board, 2), TricksOf(board, 1) + TricksOf(board, 3) };
         var projects = new[] { board.GetCount(ProjectStart), board.GetCount(ProjectStart + 1) };
         var baloot = new[] { board.GetCount(BalootStart), board.GetCount(BalootStart + 1) };
-        int playedTricks = board.GetCount(TricksPlayedCell), side = SideOf(seat), buyerSide = SideOf(Buyer(board));
-        var contract = ContractOf(board);
+        int playedTricks = board.GetCount(TricksPlayedCell), side = SideOf(seat), step = Step(board);
+        bool locked = Locked(board);
+        if (Full(board) && mine.Contains(Card.Of(Math.Max(0, trumps), 13)) && mine.Contains(Card.Of(Math.Max(0, trumps), 12)) && trumps >= 0) baloot[side] = 20;
         var score = new double[legal.Count];
         var rng = new Random(_random.Next());
         for (int n = 0; n < Samples; n++)
@@ -863,10 +1093,10 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             hands[seat] = [.. mine];
             for (int k = 0; k < legal.Count; k++)
             {
-                var sim = new Sim(hands, trick, played, trumps, points, tricks, playedTricks);
+                var sim = new Sim(hands, trick, played, trumps, points, tricks, playedTricks, step, locked);
                 sim.Play(seat, legal[k]);
                 sim.PlayOut();
-                var result = HandScore(contract, buyerSide, sim.Points, sim.Tricks, projects, baloot);
+                var result = ScoreHand(board, sim.Points, sim.Tricks, projects, baloot);
                 score[k] += result[side] - result[1 - side];
             }
         }
@@ -909,13 +1139,17 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         private readonly List<(int Seat, int Card)> _trick;
         private readonly HashSet<int> _played;
         private readonly int _trumps;
+        private readonly int _step;
+        private readonly bool _locked;
         private int _next, _playedTricks;
 
         public int[] Points { get; }
         public int[] Tricks { get; }
 
-        public Sim(List<int>[] hands, List<(int Seat, int Card)> trick, ISet<int> played, int trumps, int[] points, int[] tricks, int playedTricks)
+        public Sim(List<int>[] hands, List<(int Seat, int Card)> trick, ISet<int> played, int trumps, int[] points, int[] tricks, int playedTricks, int step, bool locked)
         {
+            _step = step;
+            _locked = locked;
             _hands = hands.Select(h => new List<int>(h)).ToArray();
             _trick = [.. trick];
             _played = [.. played];
@@ -929,7 +1163,7 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         {
             _hands[seat].Remove(card);
             _trick.Add((seat, card));
-            _next = (seat + 1) % Seats;
+            _next = (seat + _step) % Seats;
             if (_trick.Count < Seats) return;
             int winner = Winning(_trick, _trumps);
             _playedTricks++;
@@ -945,7 +1179,7 @@ public sealed class BalootRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             while (_hands.Any(h => h.Count > 0))
             {
                 int seat = _next;
-                var legal = Legal(_hands[seat], _trick, _trumps);
+                var legal = Legal(_hands[seat], _trick, _trumps, _locked);
                 if (legal.Count == 0) break;
                 Play(seat, MediumPlay(seat, _hands[seat], legal, _trick, _played, _trumps));
             }
