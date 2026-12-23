@@ -434,7 +434,12 @@ class BoardRenderer {
     }
 
     cellPos(i) {
-        return this.board.cells.get(i).pos.clone();
+        const pos = this.board.cells.get(i).pos.clone();
+        if (this.state?.game === 'Timberstack' && i < TOWER.levels * 3) {
+            const lie = TOWER.lie(this.state.counts?.[i]);
+            if (lie) { pos.x += lie.x; pos.z += lie.z; }
+        }
+        return pos;
     }
 
     // ── Pieces ──────────────────────────────────────────────────────
@@ -500,6 +505,7 @@ class BoardRenderer {
                 const e = this.spawn(i, d);
                 if (e && mode === 'dropAll') this.animateDrop(e, i, Math.min(k++ * 12, 600), true);
             }
+            if (state.game === 'Timberstack') this.turnBlocks(state);
             if (state.game === 'Timberstack' && (state.counts?.[TOWER.fallen] ?? 0) > 0) this.collapseTower(state, false);
             this.refreshEffects(state);
             return;
@@ -818,16 +824,18 @@ class BoardRenderer {
             if (p) { p.node.dispose(false, false); prev.delete(i); }
             if (n) this.spawn(i, n);
         }
+        this.turnBlocks(state);
         const from = Math.floor(last / 1000) - 1, to = last % 1000 - 1;
         const e = pulled ? this.pieces.get(to) : null;
         const B = this.B;
         if (e && from >= 0 && this.gfx.animations) {
             const start = this.cellPos(from), end = this.cellPos(to);
             const fromX = TOWER.cellAlongX(from), toX = TOWER.cellAlongX(to);
-            // Out of the tower towards the player, or (from the table) straight up.
-            const out = start.clone();
+            // Out of the tower towards the player (or the far side), or (from the table) straight up.
+            const out = start.clone(), way = (state.counts?.[TOWER.way] ?? 0) > 0 ? -1 : 1;
+            const lies = e.node.rotation.y; // turned a little, where blocks twist
             if (from === TOWER.hand) out.y += 0.35;
-            else if (fromX) out.x += TOWER.len + 0.3; else out.z -= TOWER.len + 0.3;
+            else if (fromX) out.x += way * (TOWER.len + 0.3); else out.z -= way * (TOWER.len + 0.3);
             const high = to === TOWER.hand ? out.y + 0.3 : Math.max(start.y, end.y) + 0.9;
             const turn = fromX === toX ? 0 : (toX ? Math.PI / 2 : -Math.PI / 2);
             e.animating = true;
@@ -841,9 +849,9 @@ class BoardRenderer {
                     const p = B.Vector3.Lerp(out, end, t);
                     p.y = t < 0.5 ? out.y + (high - out.y) * Math.sin(Math.PI * t) : high + (end.y - high) * Math.pow((t - 0.5) * 2, 2);
                     e.node.position.copyFrom(p);
-                    e.node.rotation.y = turn * (1 - t);
+                    e.node.rotation.y = turn * (1 - t) + lies * t;
                 },
-                done: () => { e.node.position.copyFrom(end); e.node.rotation.y = 0; e.animating = false; if (!fallen) this.sfx('land'); },
+                done: () => { e.node.position.copyFrom(end); e.node.rotation.y = lies; e.animating = false; if (!fallen) this.sfx('land'); },
             });
             // A shaky pull sets the tower trembling as the block comes out.
             if (to === TOWER.hand) this._tsWobble = { amp: Math.min(0.05, ((state.counts?.[TOWER.lastShake] ?? 1) - 1) / 1000 * 0.07), t: 0 };
@@ -852,6 +860,12 @@ class BoardRenderer {
             this.collapseTower(state, true);
         }
         this.refreshEffects(state);
+    }
+
+    /** Timberstack: turns each block as far as it has been twisted. */
+    turnBlocks(state) {
+        for (const [i, e] of this.pieces)
+            if (i < TOWER.levels * 3 && !e.animating) e.node.rotation.y = TOWER.lie(state.counts?.[i])?.turn ?? 0;
     }
 
     /**

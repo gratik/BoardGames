@@ -6045,13 +6045,19 @@ function buildQuizShow(B, scene, mats, state) {
 /** As TimberstackRules: tower cells 3 × level + place (place 1 the middle), the state from cell 144. */
 export const TOWER = {
     levels: 48, len: 1.5, w: 0.5, h: 0.3,
-    selected: 145, shake: 146, fallen: 147, last: 148, margin: 149, hand: 150, stack: 151, tight: 152, lastShake: 153, lean: 154,
+    selected: 145, shake: 146, fallen: 147, last: 148, margin: 149, hand: 150, stack: 151, tight: 152, lastShake: 153, lean: 154, way: 156,
     /** Whether a level's blocks run along x (even levels) or along z. */
     alongX: level => level % 2 === 0,
     /** Whether the block in a cell runs along x: the pulled block lies on the table along z. */
     cellAlongX: cell => cell === TOWER.hand ? false : TOWER.alongX(Math.floor(cell / 3)),
     /** Where the pulled block lies on the table, beside the tower towards the player. */
     handPos: { x: 1.45, y: 0, z: -0.75 },
+    /** How far a block has slid (in world units) and turned, from its count (TimberstackRules.PackLie). */
+    lie: count => {
+        const n = Math.floor((count ?? 0) / 1000) - 1;
+        if (n < 0) return null;
+        return { x: (n % 121 - 60) / 100 * TOWER.w, z: (Math.floor(n / 121) % 121 - 60) / 100 * TOWER.w, turn: -(Math.floor(n / 14641) - 30) / 100 };
+    },
     /** The bottom centre of the block in a cell. */
     pos: cell => {
         const level = Math.floor(cell / 3), off = (cell % 3 - 1) * TOWER.w;

@@ -7,11 +7,11 @@ using BoardGames.App.Core.Models;
 namespace BoardGames.App.Core.Services;
 
 /// <summary>
-/// Timberstack, this app's own stacking-tower game (in the family of Leslie Scott's Jenga, 1983), for two.
+/// Timberstack, this app's own stacking-tower game (in the family of Leslie Scott's Jenga, 1983), for two to six.
 /// The tower starts 18 levels high, three wooden blocks to a level, each level crossing the one below.
 /// On your turn, pick a block below the top (and below the level under the top while the top is
 /// unfinished), push it out with a steady hand, and lay it on top wherever you choose. Whoever topples
-/// the tower loses.
+/// the tower loses, and the player before them, the last to lay a block safely, wins.
 ///
 /// It is a game of balance and a steady hand, with no dice:
 /// <list type="bullet">
@@ -27,17 +27,22 @@ namespace BoardGames.App.Core.Services;
 /// there on the next turn. Picking another block instead jiggles the tower a little.</item>
 /// </list>
 ///
+/// In the second rule set (<see cref="Drags"/>) blocks also slide and twist: a pull drags the level resting on
+/// the block, and everything above that, the way the block goes; an edge block's drag also turns it; and
+/// the block beside it slides along too (<see cref="Drag"/>). A block can be pushed out either way, and the
+/// balance is worked out from where every block really lies (<see cref="Patch"/>).
+///
 /// The board is a 16-wide grid:
 /// <list type="bullet">
 /// <item>cells 0–143: the tower, level <c>L</c> (0 the bottom), place <c>p</c> (0, 1 the middle, 2) at
-/// <c>3L + p</c>, holding a block whose count is its id + 1;</item>
-/// <item>cells 144–155: the state (<see cref="TurnCell"/> and the rest), and <see cref="HandCell"/>, where the
+/// <c>3L + p</c>, holding a block whose count is its id + 1, plus 1000 × where it has slid to (<see cref="PackLie"/>);</item>
+/// <item>cells 144–156: the state (<see cref="TurnCell"/> and the rest), and <see cref="HandCell"/>, where the
 /// pulled block lies on the table until it is laid on top;</item>
 /// <item>cells 160–213: each block's grip, 1–100 (<see cref="IsSecret"/>, never sent to the browser).</item>
 /// </list>
 /// Stacking the tower (which deals the grips) is <c>from = <see cref="StackFrom"/> + a seed</c>; picking a block
 /// or a place on top is a click (<c>from = -1</c>); a pull is <c>from = <see cref="PullFrom"/> + the three
-/// pushes as digits</c>.
+/// pushes as digits</c>, and <see cref="OtherWay"/> more to push it out the other way.
 /// </summary>
 public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions
 {
@@ -45,9 +50,12 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
 
     public const int Size = 16, Levels = 48, StartLevels = 18, Blocks = StartLevels * 3, TowerCells = Levels * 3;
     public const int TurnCell = 144, SelectedCell = 145, ShakeCell = 146, FallenCell = 147, LastCell = 148, MarginCell = 149,
-        HandCell = 150, StackCell = 151, TightCell = 152, LastShakeCell = 153, LeanCell = 154, PicksCell = 155;
+        HandCell = 150, StackCell = 151, TightCell = 152, LastShakeCell = 153, LeanCell = 154, PicksCell = 155, WayCell = 156;
     public const int SecretStart = 160;
-    public const int StackFrom = 100_000, Seeds = 20_000, PullFrom = 130_000;
+    public const int StackFrom = 100_000, Seeds = 20_000, PullFrom = 130_000, OtherWay = 1000;
+
+    public static readonly int[] PlayerCounts = [2, 3, 4, 5, 6];
+    public static readonly IReadOnlyList<string> Variants = ["Classic", "Blocks drag and twist"];
 
     /// <summary>The shake from feeling a second (or later) block in one turn.</summary>
     public const double PickShake = 0.03;
@@ -61,6 +69,10 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
     public TimberstackRules(Random random) => _random = random;
 
     private static bool IsValidBoard(Board board) => board.Size == Size && board.Depth == 1;
+    private static int PlayersIn(Board board) => Math.Clamp(board.Players, 2, PlayerTurns.Max);
+
+    /// <summary>Whether blocks slide, twist and drag their neighbours in this rule set.</summary>
+    public static bool Drags(Board board) => board.Variant == 1;
 
     // ── Cells ───────────────────────────────────────────────────────
 
@@ -164,6 +176,7 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
     /// </summary>
     public static (double Margin, int Level, int Direction) Balance(Board board, double shake)
     {
+        if (Drags(board)) return Narrowest(Margins(board), Top(board), shake);
         int top = Top(board);
         double best = 10;
         int level = -1, dir = 0;
@@ -200,18 +213,224 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
         return (best, level, dir);
     }
 
+    // ── Sliding and twisting ────────────────────────────────────────
+
+    /// <summary>
+    /// Where a block lies: how far its middle has moved from its place, in block widths (<paramref name="X"/>,
+    /// <paramref name="Z"/>), and how far it has turned, in radians from x towards z.
+    /// </summary>
+    public readonly record struct Lie(double X, double Z, double Turn);
+
+    /// <summary>The furthest a block's lie is kept: 0.6 of a block width either way, and 0.3 radians.</summary>
+    private const int SlideSteps = 60, TurnSteps = 30;
+
+    /// <summary>A lie as a number, in hundredths: 0 for a block squarely in its place.</summary>
+    public static int PackLie(Lie lie)
+    {
+        static int Step(double v, int max) => Math.Clamp((int)Math.Round(v * 100), -max, max);
+        int x = Step(lie.X, SlideSteps), z = Step(lie.Z, SlideSteps), t = Step(lie.Turn, TurnSteps);
+        const int w = 2 * SlideSteps + 1;
+        return x == 0 && z == 0 && t == 0 ? 0 : 1 + (x + SlideSteps) + w * ((z + SlideSteps) + w * (t + TurnSteps));
+    }
+
+    public static Lie LieAt(Board board, int cell)
+    {
+        int n = board.GetCount(cell) / 1000 - 1;
+        if (n < 0) return default;
+        const int w = 2 * SlideSteps + 1;
+        return new((n % w - SlideSteps) / 100.0, (n / w % w - SlideSteps) / 100.0, (n / w / w - TurnSteps) / 100.0);
+    }
+
+    private static void SetLie(Board board, int cell, Lie lie) => board.SetCount(cell, board.GetCount(cell) % 1000 + 1000 * PackLie(lie));
+
+    /// <summary>The way a block comes out: towards the player (+x, or −z on the crossing levels), or away from them.</summary>
+    private static (double X, double Z) WayOut(int cell, bool other)
+    {
+        double s = other ? -1 : 1;
+        return LevelOf(cell) % 2 == 0 ? (s, 0) : (0, -s);
+    }
+
+    /// <summary>How far a pull drags what rests on the block, in block widths.</summary>
+    public static double DragOf(double addedShake, double tightness) => 0.03 * tightness + 0.25 * addedShake;
+
+    /// <summary>
+    /// The drag of a pull, on the tower with the block already out: the level that rested on it, and all that
+    /// stands on that level, move <paramref name="far"/> the way the block went. An edge block pulls off
+    /// centre, so it turns them as well. The block next to it slides half as far along with it.
+    /// </summary>
+    private static void Drag(Board board, int cell, bool other, double far)
+    {
+        var way = WayOut(cell, other);
+        var at = Centre(cell);
+        double turn = 0.5 * far * (at.X * way.Z - at.Z * way.X);
+        for (int c = Cell(LevelOf(cell) + 1, 0); c < TowerCells; c++)
+        {
+            if (!Has(board, c)) continue;
+            var lie = LieAt(board, c);
+            var home = Centre(c);
+            double x = home.X + lie.X, z = home.Z + lie.Z;
+            SetLie(board, c, new(lie.X + way.X * far - turn * z, lie.Z + way.Z * far + turn * x, lie.Turn + turn));
+        }
+        for (int p = 0; p < 3; p++)
+        {
+            int c = Cell(LevelOf(cell), p);
+            if (Math.Abs(p - PlaceOf(cell)) != 1 || !Has(board, c)) continue;
+            var lie = LieAt(board, c);
+            SetLie(board, c, lie with { X = lie.X + way.X * far / 2, Z = lie.Z + way.Z * far / 2 });
+        }
+    }
+
+    /// <summary>How a block laid on top lies: in line with the blocks beside it, or on a new level with the level under it.</summary>
+    private static Lie LieOnTop(Board board, int cell)
+    {
+        foreach (int level in new[] { LevelOf(cell), LevelOf(cell) - 1 })
+        {
+            var lies = Enumerable.Range(0, 3).Select(p => Cell(level, p)).Where(c => IsTower(c) && c != cell && Has(board, c)).Select(c => LieAt(board, c)).ToList();
+            if (lies.Count > 0) return new(lies.Average(l => l.X), lies.Average(l => l.Z), lies.Average(l => l.Turn));
+        }
+        return default;
+    }
+
+    /// <summary>The corners of a block seen from above, in order round it.</summary>
+    private static (double X, double Z)[] Corners(Board board, int cell)
+    {
+        var lie = LieAt(board, cell);
+        var home = Centre(cell);
+        bool alongX = LevelOf(cell) % 2 == 0;
+        double hx = alongX ? 1.5 : 0.5, hz = alongX ? 0.5 : 1.5;
+        double cos = Math.Cos(lie.Turn), sin = Math.Sin(lie.Turn), cx = home.X + lie.X, cz = home.Z + lie.Z;
+        (double X, double Z) At(double x, double z) => (cx + x * cos - z * sin, cz + x * sin + z * cos);
+        return [At(-hx, -hz), At(hx, -hz), At(hx, hz), At(-hx, hz)];
+    }
+
+    /// <summary>The part of one convex shape inside another (both with their corners in order, turning the same way).</summary>
+    private static List<(double X, double Z)> Overlap((double X, double Z)[] a, (double X, double Z)[] b)
+    {
+        var shape = a.ToList();
+        for (int i = 0; i < b.Length && shape.Count > 0; i++)
+        {
+            var (p, q) = (b[i], b[(i + 1) % b.Length]);
+            double Side((double X, double Z) c) => (q.X - p.X) * (c.Z - p.Z) - (q.Z - p.Z) * (c.X - p.X);
+            var cut = new List<(double, double)>(shape.Count + 1);
+            for (int k = 0; k < shape.Count; k++)
+            {
+                var (s, e) = (shape[k], shape[(k + 1) % shape.Count]);
+                double ds = Side(s), de = Side(e);
+                if (ds >= 0) cut.Add(s);
+                if (ds >= 0 != de >= 0) { double t = ds / (ds - de); cut.Add((s.X + (e.X - s.X) * t, s.Z + (e.Z - s.Z) * t)); }
+            }
+            shape = cut;
+        }
+        return shape;
+    }
+
+    /// <summary>The outline round a set of points, corners in order.</summary>
+    private static List<(double X, double Z)> Outline(List<(double X, double Z)> points)
+    {
+        points.Sort();
+        if (points.Count < 3) return points;
+        var hull = new List<(double X, double Z)>();
+        for (int pass = 0; pass < 2; pass++)
+        {
+            int start = hull.Count;
+            foreach (var p in points)
+            {
+                while (hull.Count >= start + 2)
+                {
+                    var (a, b) = (hull[^2], hull[^1]);
+                    if ((b.X - a.X) * (p.Z - a.Z) - (b.Z - a.Z) * (p.X - a.X) > 1e-12) break;
+                    hull.RemoveAt(hull.Count - 1);
+                }
+                hull.Add(p);
+            }
+            hull.RemoveAt(hull.Count - 1);
+            points.Reverse();
+        }
+        return hull;
+    }
+
+    /// <summary>What carries everything above <paramref name="level"/>: the outline round every spot where its blocks touch the level above (level −1 is the table).</summary>
+    private static List<(double X, double Z)> Patch(Board board, int level, (double X, double Z)[]?[] corners)
+    {
+        var points = new List<(double X, double Z)>();
+        for (int p = 0; p < 3; p++)
+        {
+            if (corners[Cell(level + 1, p)] is not { } above) continue;
+            if (level < 0) { points.AddRange(above); continue; }
+            for (int q = 0; q < 3; q++)
+                if (corners[Cell(level, q)] is { } below) points.AddRange(Overlap(above, below));
+        }
+        return Outline(points);
+    }
+
+    /// <summary>For the dragging rules: each level's margin with the tower still (index level + 1), and the side it is narrowest on.</summary>
+    private static (double Margin, int Direction)[] Margins(Board board)
+    {
+        int top = Top(board);
+        var corners = new (double X, double Z)[]?[TowerCells + 3];
+        for (int c = 0; c <= Cell(top, 2); c++) if (Has(board, c)) corners[c] = Corners(board, c);
+        var margins = new (double, int)[top + 1];
+        double sx = 0, sz = 0;
+        int n = 0;
+        for (int l = top - 1; l >= -1; l--)
+        {
+            for (int p = 0; p < 3; p++)
+            {
+                int c = Cell(l + 1, p);
+                if (!Has(board, c)) continue;
+                var (home, lie) = (Centre(c), LieAt(board, c));
+                sx += home.X + lie.X; sz += home.Z + lie.Z; n++;
+            }
+            var patch = Patch(board, l, corners);
+            if (patch.Count < 3) { margins[l + 1] = (-1, 0); continue; }
+            double best = 10;
+            int dir = 0;
+            for (int i = 0; i < patch.Count; i++)
+            {
+                var (a, b) = (patch[i], patch[(i + 1) % patch.Count]);
+                double ex = b.X - a.X, ez = b.Z - a.Z, len = Math.Sqrt(ex * ex + ez * ez);
+                if (len < 1e-9) continue;
+                double m = (ex * (sz / n - a.Z) - ez * (sx / n - a.X)) / len;
+                if (m >= best) continue;
+                best = m;
+                // The way out over this edge is to its right: (ez, −ex).
+                dir = Math.Abs(ez) >= Math.Abs(ex) ? (ez > 0 ? 0 : 1) : (ex < 0 ? 2 : 3);
+            }
+            margins[l + 1] = (best, dir);
+        }
+        return margins;
+    }
+
+    private static (double Margin, int Level, int Direction) Narrowest((double Margin, int Direction)[] margins, int top, double shake)
+    {
+        (double, int, int) best = (10, -1, 0);
+        for (int i = margins.Length - 1; i >= 0; i--)
+        {
+            double m = margins[i].Margin - shake * (top - (i - 1)) / 6.0;
+            if (m < best.Item1) best = (m, i - 1, margins[i].Direction);
+        }
+        return best;
+    }
+
     // ── IGameRules ──────────────────────────────────────────────────
 
     public GameResult CheckResult(Board board, Player playerToMove = Player.None)
     {
         if (!IsValidBoard(board)) return GameResult.InProgress;
-        if (Fallen(board)) return Toppler(board) == Player.X ? GameResult.OWins : GameResult.XWins;
+        if (Fallen(board)) return LastSafe(board).WinFor();
         if (Stacked(board) && (Holding(board) ? PlacesOnTop(board).Count == 0 : Pullable(board).Count == 0)) return GameResult.Draw;
         return GameResult.InProgress;
     }
 
+    /// <summary>Who wins when the tower falls: the player before the one who toppled it.</summary>
+    private static Player LastSafe(Board board)
+    {
+        var players = PlayerTurns.InPlay(PlayersIn(board));
+        return players.First(p => p.Next(players.Count) == Toppler(board));
+    }
+
     private bool CanAct(Board board, Player p) =>
-        IsValidBoard(board) && p is Player.X or Player.O && ToAct(board) == p && CheckResult(board) == GameResult.InProgress;
+        IsValidBoard(board) && p != Player.None && ToAct(board) == p && CheckResult(board) == GameResult.InProgress;
 
     public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) => CanAct(board, player) ? [-1] : [];
 
@@ -237,14 +456,14 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
     }
 
     public static bool IsStack(int from) => from >= StackFrom && from < StackFrom + Seeds;
-    public static bool IsPull(int from) => from >= PullFrom && from < PullFrom + 1000;
+    public static bool IsPull(int from) => from >= PullFrom && from < PullFrom + 2 * OtherWay;
 
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
     {
         if (!CanAct(board, player)) return [];
         if (!Stacked(board)) return from == -1 || IsStack(from) ? [StackCell] : [];
         if (Holding(board)) return from == -1 ? PlacesOnTop(board) : [];
-        if (IsPull(from)) return Selected(board) is int s ? [s] : [];
+        if (IsPull(from)) return Selected(board) is int s && (from < PullFrom + OtherWay || Drags(board)) ? [s] : [];
         return from == -1 ? Pullable(board) : [];
     }
 
@@ -252,7 +471,7 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
     {
         if (!GetValidDestinations(board, from, player).Contains(to)) throw new InvalidOperationException("That isn't a move open now.");
         if (IsStack(from)) { Stack(board, from - StackFrom); return; }
-        if (IsPull(from)) { Pull(board, to, player, from - PullFrom); return; }
+        if (IsPull(from)) { Pull(board, to, player, (from - PullFrom) % OtherWay, from >= PullFrom + OtherWay); return; }
         if (Holding(board)) { Place(board, to, player); return; }
         Pick(board, to);
     }
@@ -311,12 +530,14 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
         return raw / (1 + raw / 1.2);
     }
 
-    private static void Pull(Board board, int cell, Player player, int code)
+    private static void Pull(Board board, int cell, Player player, int code, bool other)
     {
         double added = ShakeOf(code, Tightness(board));
         double shake = Shake(board) + added;
-        int count = board.GetCount(cell);
+        int count = board.GetCount(cell) % 1000;
         board.UndoMove(cell);
+        if (Drags(board)) Drag(board, cell, other, DragOf(added, Tightness(board)));
+        board.SetCount(WayCell, other ? 1 : 0);
         board.MakeMove(HandCell, player, PieceType.Pawn);
         board.SetCount(HandCell, count);
         board.SetCount(SelectedCell, 0);
@@ -332,6 +553,7 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
         board.UndoMove(HandCell);
         board.MakeMove(cell, Player.None, PieceType.Pawn);
         board.SetCount(cell, count);
+        if (Drags(board)) SetLie(board, cell, LieOnTop(board, cell));
         board.SetCount(LastCell, (HandCell + 1) * 1000 + cell + 1);
         double shake = Shake(board);
         if (Settle(board, player, shake)) return;
@@ -341,7 +563,7 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
         board.SetCount(PicksCell, 0);
         board.SetCount(LastShakeCell, 0);
         board.SetCount(TurnCell, board.GetCount(TurnCell) + 1);
-        board.MakeMove(TurnCell, player.Next(), PieceType.Mark);
+        board.MakeMove(TurnCell, player.Next(PlayersIn(board)), PieceType.Mark);
     }
 
     /// <summary>Checks the balance; if the tower falls, the mover loses. Returns whether it fell.</summary>
@@ -367,8 +589,14 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
         if (!CanAct(board, player)) return [];
         if (!Stacked(board)) return [new GameAction("🪵 Stack the tower", StackFrom + _random.Next(Seeds), StackCell, Primary: true, Cell: StackCell)];
         // The pushes are added to From by the steady-hand control (PlainPull where it can't run).
-        if (!Holding(board) && Selected(board) is int sel)
-            return [new GameAction("✋ Push it out", PullFrom, sel, Primary: true, Cell: sel, Steady: Tightness(board))];
+        if (!Holding(board) && Selected(board) is int sel && Drags(board))
+            return
+            [
+                new GameAction("✋ Push it out towards you", PullFrom, sel, Primary: true, Cell: sel, Steady: Tightness(board)),
+                new GameAction("🤚 Push it out the far side", PullFrom + OtherWay, sel, Steady: Tightness(board)),
+            ];
+        if (!Holding(board) && Selected(board) is int only)
+            return [new GameAction("✋ Push it out", PullFrom, only, Primary: true, Cell: only, Steady: Tightness(board))];
         return [];
     }
 
@@ -424,7 +652,10 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
                     return Encode(-1, other.Cell);
             }
             int code = AiPush(difficulty, t) * 100 + AiPush(difficulty, t) * 10 + AiPush(difficulty, t);
-            return Encode(PullFrom + code, s);
+            bool far = Drags(board) && (difficulty == Difficulty.Easy
+                ? _random.Next(2) == 1
+                : FallChance(board, s, t, difficulty, shake, true) < FallChance(board, s, t, difficulty, shake, false));
+            return Encode(PullFrom + code + (far ? OtherWay : 0), s);
         }
         int pick = difficulty switch
         {
@@ -445,12 +676,22 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
         trial.UndoMove(HandCell);
         trial.MakeMove(cell, Player.None, PieceType.Pawn);
         trial.SetCount(cell, count);
+        if (Drags(trial)) SetLie(trial, cell, LieOnTop(trial, cell));
         return trial;
     }
 
     /// <summary>How much more shake the tower can take, on top of <paramref name="shake"/>, before it falls.</summary>
     public static double Tolerance(Board board, double shake)
     {
+        if (Drags(board))
+        {
+            // Every level's margin shrinks steadily with the shake, so this can be read off.
+            var margins = Margins(board);
+            int top = Top(board);
+            double least = 4;
+            for (int i = 0; i < margins.Length; i++) least = Math.Min(least, margins[i].Margin * 6 / (top - (i - 1)) - shake);
+            return Math.Max(0, least);
+        }
         if (Balance(board, shake).Margin < 0) return 0;
         double lo = 0, hi = 4;
         if (Balance(board, shake + hi).Margin >= 0) return hi;
@@ -463,13 +704,20 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
     }
 
     /// <summary>The chance that this level's hand topples the tower pulling the block in <paramref name="cell"/>, as tight as given.</summary>
-    private static double FallChance(Board board, int cell, double tightness, Difficulty difficulty, double shake)
+    private static double FallChance(Board board, int cell, double tightness, Difficulty difficulty, double shake) =>
+        Drags(board)
+            ? Math.Min(FallChance(board, cell, tightness, difficulty, shake, false), FallChance(board, cell, tightness, difficulty, shake, true))
+            : FallChance(board, cell, tightness, difficulty, shake, false);
+
+    private static double FallChance(Board board, int cell, double tightness, Difficulty difficulty, double shake, bool other)
     {
         var trial = board.Clone();
         trial.UndoMove(cell);
+        var samples = ShakeSamples(difficulty, tightness);
+        // The drag is judged for a pull a little worse than this hand's usual one.
+        if (Drags(board)) Drag(trial, cell, other, DragOf(samples[samples.Length * 2 / 3], tightness));
         double tol = Tolerance(trial, shake);
         if (tol <= 0) return 1;
-        var samples = ShakeSamples(difficulty, tightness);
         int i = Array.BinarySearch(samples, tol);
         if (i < 0) i = ~i;
         return (samples.Length - i) / (double)samples.Length;
@@ -536,7 +784,7 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
         _ => "teetering",
     };
 
-    public string? DescribePhase(Board board, Player toMove) => DescribePhase(board, toMove, p => p == Player.X ? "First player" : "Second player");
+    public string? DescribePhase(Board board, Player toMove) => DescribePhase(board, toMove, PlayerTurns.DefaultName);
 
     public string? DescribePhase(Board board, Player toMove, Func<Player, string> name)
     {
@@ -545,13 +793,13 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
         string tower = $"The tower is {Steadiness(board)}.";
         if (Holding(board)) return $"Lay the block on top: click where it goes. Where the weight sits matters. {tower}";
         if (Selected(board) is int s)
-            return $"{Cap(Where(s))} feels {Feel(Tightness(board))}. Click it again to push it out, or pick another (that jiggles the tower a little). {tower}";
+            return $"{Cap(Where(s))} feels {Feel(Tightness(board))}. {(Drags(board) ? "Push it out either way: what rests on it is dragged along" : "Click it again to push it out")}, or pick another (that jiggles the tower a little). {tower}";
         return $"Pick a block to pull from below the top. {tower}";
     }
 
     public string? DescribeResult(Board board, Func<Player, string> name)
     {
-        if (Fallen(board)) return $"{name(Toppler(board))} toppled the tower on pull {Pulls(board) + 1}.";
+        if (Fallen(board)) return $"{name(Toppler(board))} toppled the tower on pull {Pulls(board) + 1}." + (PlayersIn(board) > 2 ? $" {name(LastSafe(board))} laid the last block safely and wins." : "");
         if (CheckResult(board) == GameResult.Draw) return "No block left that can be moved: a draw.";
         return null;
     }
@@ -561,7 +809,7 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
         if (IsStack(from)) return "Stacked the tower";
         if (IsPull(from))
         {
-            string hand = HandWord(LastShake(after) ?? 0);
+            string hand = HandWord(LastShake(after) ?? 0) + (from >= PullFrom + OtherWay ? ", out the far side" : "");
             return Fallen(after) ? $"Pulled {Where(to)} with {hand}: the tower fell" : $"Pulled {Where(to)} with {hand}";
         }
         if (from == -1 && Holding(before)) return Fallen(after) ? $"Laid it on top, {PlaceName(to)}: the tower fell" : $"Laid it on top, {PlaceName(to)}";

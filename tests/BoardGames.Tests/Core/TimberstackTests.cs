@@ -231,4 +231,155 @@ public class TimberstackTests
         rules.ExecuteMove(board, -1, Cell(StartLevels, 0), Player.X);
         Assert.Equal("Laid it on top, left", rules.Describe(before, board, -1, Cell(StartLevels, 0), Player.X));
     }
+
+    private static (TimberstackRules Rules, Board Board) StartWith(int variant, int players = 2, int seed = 1)
+    {
+        var rules = new TimberstackRules(new Random(seed));
+        var board = new Board(new BoardConfiguration(Size, Size) { Variant = variant, Players = players });
+        rules.InitializeBoard(board);
+        rules.ExecuteMove(board, StackFrom + 1234, StackCell, Player.X);
+        return (rules, board);
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(6)]
+    public void WithMorePlayers_TurnsGoRound_AndTheLastToLayABlockSafelyWins(int players)
+    {
+        var (rules, board) = StartWith(0, players);
+        for (int i = 0; i < players; i++)
+        {
+            Assert.Equal((Player)(i + 1), ToAct(board));
+            Turn(rules, board, Cell(2 * i, 1));
+        }
+        Assert.Equal(Player.X, ToAct(board));
+        Turn(rules, board, Cell(4, 0)); // the last edge block of a level is left alone
+        Assert.True(Fallen(board));
+        Assert.Equal(Player.X, Toppler(board));
+        Assert.Equal(((Player)players).WinFor(), rules.CheckResult(board)); // the player before X
+    }
+
+    [Fact]
+    public void InTheClassicRules_BlocksNeverMove_AndThereIsOneWayOut()
+    {
+        var (rules, board) = StartWith(0);
+        rules.ExecuteMove(board, -1, Cell(5, 0), Player.X);
+        Assert.Empty(rules.GetValidDestinations(board, PullFrom + OtherWay, Player.X));
+        rules.ExecuteMove(board, PullFrom + 555, Cell(5, 0), Player.X);
+        Assert.All(Enumerable.Range(0, TowerCells), c => Assert.Equal(default, LieAt(board, c)));
+    }
+
+    [Fact]
+    public void ALie_SurvivesBeingPacked()
+    {
+        var (_, board) = StartWith(1);
+        foreach (var lie in new Lie[] { new(0.12, -0.34, 0.05), new(-0.6, 0.6, -0.3), new(0, 0, 0), new(0.01, 0, 0) })
+        {
+            board.SetCount(7, 8 + 1000 * PackLie(lie));
+            var back = LieAt(board, 7);
+            Assert.Equal(lie.X, back.X, 6);
+            Assert.Equal(lie.Z, back.Z, 6);
+            Assert.Equal(lie.Turn, back.Turn, 6);
+            Assert.Equal(7, BlockAt(board, 7));
+        }
+    }
+
+    [Fact]
+    public void TheDraggingRules_BalanceAStraightTower_JustLikeTheClassicOnes()
+    {
+        var random = new Random(5);
+        for (int g = 0; g < 40; g++)
+        {
+            var (_, plain) = StartWith(0);
+            var (_, drags) = StartWith(1);
+            for (int k = 0; k < 6; k++)
+            {
+                int c = random.Next((StartLevels - 1) * 3);
+                plain.UndoMove(c); drags.UndoMove(c);
+            }
+            if (Enumerable.Range(0, StartLevels).Any(l => InLevel(plain, l) == 0)) continue;
+            double shake = random.NextDouble() / 4;
+            double a = Balance(plain, shake).Margin, b = Balance(drags, shake).Margin;
+            if (a > 0 || b > 0) Assert.Equal(a, b, 6);
+            Assert.InRange(Tolerance(drags, shake) - Tolerance(plain, shake), -0.001, 0.001);
+        }
+    }
+
+    [Fact]
+    public void PullingAMiddleBlock_DragsWhatRestsOnIt_AndSlidesItsNeighbours()
+    {
+        var (rules, board) = StartWith(1);
+        rules.ExecuteMove(board, -1, Cell(6, 1), Player.X);
+        rules.ExecuteMove(board, PullFrom + 444, Cell(6, 1), Player.X);
+        var above = LieAt(board, Cell(7, 0));
+        Assert.True(above.X > 0.02); // level 7's blocks run along x, and come out that way
+        Assert.Equal(0, above.Z);
+        Assert.Equal(0, above.Turn);
+        Assert.Equal(above, LieAt(board, Cell(17, 2)));  // the whole tower above moved together
+        Assert.Equal(default, LieAt(board, Cell(5, 1))); // and nothing below
+        Assert.InRange(LieAt(board, Cell(6, 0)).X, above.X / 2 - 0.011, above.X / 2 + 0.011);
+        // The block laid on top lines up with the level under it.
+        rules.ExecuteMove(board, -1, Cell(StartLevels, 1), Player.X);
+        Assert.Equal(above.X, LieAt(board, Cell(StartLevels, 1)).X, 6);
+    }
+
+    [Fact]
+    public void PullingAnEdgeBlock_TwistsTheTower_AndTheOtherWayTwistsItBack()
+    {
+        var (rules, board) = StartWith(1);
+        rules.ExecuteMove(board, -1, Cell(6, 0), Player.X);
+        rules.ExecuteMove(board, PullFrom + 666, Cell(6, 0), Player.X);
+        double turn = LieAt(board, Cell(12, 1)).Turn;
+        Assert.NotEqual(0, turn);
+
+        var (rules2, board2) = StartWith(1);
+        rules2.ExecuteMove(board2, -1, Cell(6, 0), Player.X);
+        rules2.ExecuteMove(board2, PullFrom + OtherWay + 666, Cell(6, 0), Player.X);
+        Assert.Equal(-turn, LieAt(board2, Cell(12, 1)).Turn, 6);
+        Assert.True(LieAt(board2, Cell(12, 1)).X < 0);
+        Assert.Contains("out the far side", rules2.Describe(board, board2, PullFrom + OtherWay + 666, Cell(6, 0), Player.X));
+    }
+
+    [Fact]
+    public void ADraggedTower_HasLessRoom()
+    {
+        var (_, board) = StartWith(1);
+        double before = Balance(board, 0).Margin;
+        for (int c = Cell(8, 0); c < Cell(StartLevels, 0); c++) board.SetCount(c, c + 1 + 1000 * PackLie(new(0.3, 0, 0)));
+        var (margin, level, dir) = Balance(board, 0);
+        Assert.Equal(before - 0.3, margin, 1);
+        Assert.InRange(level, -1, 7);
+        Assert.Equal(0, dir); // leaning the way it was dragged
+    }
+
+    [Fact]
+    public void TheDraggingRules_OfferBothWaysOut()
+    {
+        var (rules, board) = StartWith(1);
+        rules.ExecuteMove(board, -1, Cell(5, 1), Player.X);
+        var actions = rules.GetActions(board, Player.X);
+        Assert.Equal([PullFrom, PullFrom + OtherWay], actions.Select(a => a.From));
+        Assert.All(actions, a => Assert.Equal(Tightness(board), a.Steady));
+    }
+
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(0, 6)]
+    [InlineData(1, 4)]
+    public void TheComputer_PlaysEveryRuleSet_WithAnyNumber(int variant, int players)
+    {
+        for (int g = 0; g < 3; g++)
+        {
+            var (rules, board) = StartWith(variant, players, g);
+            int moves = 0;
+            while (rules.CheckResult(board) == GameResult.InProgress && moves++ < 600)
+            {
+                var p = ToAct(board);
+                int m = rules.ChooseAiMove(board, p, (Difficulty)(moves % 3))!.Value;
+                rules.ExecuteMove(board, m / 10000 - 1, m % 10000, p);
+            }
+            Assert.True(Fallen(board));
+            Assert.True(rules.CheckResult(board).IsWin());
+        }
+    }
 }

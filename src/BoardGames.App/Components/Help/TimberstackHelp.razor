@@ -1,7 +1,7 @@
 @* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
 <section>
     <h4>Timberstack</h4>
-    <p>A stacking-tower game for two, this app's own take on the family of games that Jenga started. The tower starts 18 levels high, with three wooden blocks to a level, each level laid across the one below. There are no dice: the tower stands or falls on how well you judge its balance and how steady your hand is.</p>
+    <p>A stacking-tower game for 2 to 6, this app's own take on the family of games that Jenga started. The tower starts 18 levels high, with three wooden blocks to a level, each level laid across the one below. There are no dice: the tower stands or falls on how well you judge its balance and how steady your hand is.</p>
 
     <h5>Your turn</h5>
     <ul>
@@ -12,11 +12,21 @@
 
     <h5>What brings the tower down</h5>
     <ul>
-        <li>Whoever topples the tower loses, pulling or laying the block on top.</li>
+        <li>Whoever topples the tower loses, pulling or laying the block on top. The player before them, the last to lay a block safely, wins.</li>
         <li><strong>Balance.</strong> Everything above a level has to sit over the blocks that level still has. A full level, or one with both edge blocks, holds the full width. An edge and the middle, or the middle alone, holds only part of it, so the weight has less room to move. A level with only one edge block never holds.</li>
         <li><strong>Shake.</strong> A shaky pull sways the tower: the taller the stack above a weak level, the further it sways there. Half the sway is still there on the next player's turn.</li>
         <li><strong>The top.</strong> Where you lay your block moves the weight. A block on the middle keeps it centred; one on the side pulls it over, which matters most just under the top.</li>
         <li>The prompt says how steady the tower looks, and the tower leans towards its weakest side.</li>
+    </ul>
+
+    <h5>Blocks drag and twist</h5>
+    <p>In this rule set, from the rules list, blocks also slide and turn:</p>
+    <ul>
+        <li>Pulling a block drags the level resting on it, and everything above that, the same way. The tighter the block and the shakier your hand, the further they go.</li>
+        <li>An edge block pulls off centre, so it also twists the tower above it. The block beside it slides along a little too.</li>
+        <li>The tower stands on the spots where its blocks really touch, so a dragged tower has less room.</li>
+        <li>You can push a block out <strong>towards you</strong> or <strong>out the far side</strong>. Choose the way that drags the tower back towards the middle.</li>
+        <li>A block laid on top lines up with the blocks beside or under it.</li>
     </ul>
 
     <h5>Tips</h5>
@@ -29,6 +39,8 @@
 
     <h5>Left out</h5>
     <ul>
-        <li>Only two players for now (the real game is played by any number), and the tower is worked out from its balance rather than a full physics model (blocks don't slide or twist). Both are noted to add later.</li>
+        <li>Blocks slide and twist only when a pull drags them, worked out one pull at a time. They don't bend, tip or bounce as they would in a full physics model, and you can't straighten a block with your hand.</li>
+        <li>Online, the timing of your pushes is measured in your own browser, and the other players' screens trust it.</li>
+        <li>These are noted to add later.</li>
     </ul>
 </section>

@@ -32,7 +32,7 @@ Both games are built. How they were planned is in [Quiz games: the plan](quiz-ga
 - [ ] **Igisoro**: the positions in which taking a capture is compulsory (today it may always be declined).
 - [ ] **Tchouba**: the longest boards, up to 40 pits a row (16 is the longest here).
 - [ ] **Belot**: kontra and winning outright with eight cards of a suit in Croatian bela; the Serbian habits where they differ from the Croatian ones.
-- [ ] **Timberstack**: more than two players; a full physics model (blocks sliding, twisting and dragging their neighbours) instead of the balance check and shake; online, the steady-hand pushes are trusted from the player's browser.
+- [ ] **Timberstack**: a full rigid-body physics model (tipping, bouncing, straightening a block by hand); online, the steady-hand pushes are trusted from the player's browser.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
