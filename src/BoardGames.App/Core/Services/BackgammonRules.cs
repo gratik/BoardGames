@@ -7,7 +7,7 @@ using BoardGames.App.Core.Models;
 namespace BoardGames.App.Core.Services;
 
 /// <summary>
-/// Backgammon (single game, no doubling cube). X moves from point 24 down to 1 and bears off from
+/// Backgammon, as a single game or as a match to a number of points with the doubling cube. X moves from point 24 down to 1 and bears off from
 /// its home board (1–6); O moves from 1 up to 24 and bears off from 19–24. X rolls first.
 ///
 /// Variant 1 is <b>Nard</b> (Long Nardy): both sides travel the same way round the board, each from
@@ -17,6 +17,13 @@ namespace BoardGames.App.Core.Services;
 /// already past them. Everything is worked out in each player's own point numbers
 /// (<see cref="Num"/>, <see cref="Index"/>): 24 is where they start and 1–6 is their home.
 ///
+/// Variants 2–4 are <b>matches</b> to 3, 5 and 7 points. Each game is worth the cube, twice that for a gammon (the
+/// loser has borne nothing off) and three times for a backgammon (and still has a checker on the bar or in the
+/// winner's home). Before rolling, a player may offer to double if the cube is in the middle or on their side; the
+/// other takes it, and then holds the cube, or drops and loses the game at its old value. The first game after
+/// somebody comes within a point of the match is played without the cube (the Crawford rule). Each game opens with
+/// one die each: the higher starts, with both dice.
+///
 /// Board cells (6×6 board, counts in <see cref="Board.GetCount"/>):
 /// <code>
 ///   0–23  points 1–24 (owner = colour, count = checkers)
@@ -24,6 +31,10 @@ namespace BoardGames.App.Core.Services;
 ///   28    dice in hand: owner = player using them, count = remaining dice as base-7 digits
 ///   29    whose turn it is to roll (owner)
 ///   30    Nard only: checkers the mover may still take from the head this turn (count)
+///   31/32 matches: points won by X / O
+///   33    matches: the doubling cube (count = its value, owner = who holds it, none in the middle)
+///   34    matches: the stage (0 play, 1 a double to answer, 2 between games) + 10 × the Crawford game (1 now, 2 played)
+///   35    matches: how the last game was won: winner (1 X, 2 O) + 10 × (0 dropped, 1 to 3 its worth) + 100 × points
 /// </code>
 /// Rolling is a move whose dice are chosen by the roller and recorded in the history
 /// (<c>from = <see cref="RollFrom"/> + 10·d1 + d2</c>, <c>to = <see cref="DiceCell"/></c>), so replays,
@@ -35,11 +46,13 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     public GameType Type => GameType.Backgammon;
 
     public const int BoardDimension = 6;
-    public const int XBar = 24, OBar = 25, XOff = 26, OOff = 27, DiceCell = 28, RollerCell = 29, HeadCell = 30;
-    /// <summary>The rules variants, by <see cref="Board.Variant"/>: 0 Backgammon, 1 Nard.</summary>
-    public static readonly IReadOnlyList<string> Variants = ["Backgammon", "Nard (Long Nardy)"];
+    public const int XBar = 24, OBar = 25, XOff = 26, OOff = 27, DiceCell = 28, RollerCell = 29, HeadCell = 30,
+        XPoints = 31, OPoints = 32, CubeCell = 33, StageCell = 34, LastGameCell = 35;
+    /// <summary>The rules variants, by <see cref="Board.Variant"/>: 0 Backgammon, 1 Nard, then matches.</summary>
+    public static readonly IReadOnlyList<string> Variants = ["Backgammon", "Nard (Long Nardy)", "Match to 3 points", "Match to 5 points", "Match to 7 points"];
     public const int NardVariant = 1;
-    public const int RollFrom = 210_000;
+    public const int RollFrom = 210_000, DoubleFrom = 210_100, TakeFrom = 210_101, DropFrom = 210_102, NextGameFrom = 210_200;
+    public const int MaxCube = 64;
     public const int Checkers = 15;
 
     private readonly Random _random;
@@ -53,6 +66,100 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     public static int BarOf(Player p) => p == Player.X ? XBar : OBar;
     public static int OffOf(Player p) => p == Player.X ? XOff : OOff;
     public static bool IsNard(Board board) => board.Variant == NardVariant;
+
+    // ── Matches ─────────────────────────────────────────────────────
+
+    /// <summary>The points that win the match, or 0 for a single game.</summary>
+    public static int MatchTo(Board board) => board.Variant switch { 2 => 3, 3 => 5, 4 => 7, _ => 0 };
+    public static bool IsMatch(Board board) => MatchTo(board) > 0;
+    public static int Points(Board board, Player p) => board.GetCount(p == Player.X ? XPoints : OPoints);
+    public static int Cube(Board board) => Math.Max(1, board.GetCount(CubeCell));
+    public static Player CubeHolder(Board board) => board[CubeCell];
+
+    public enum MatchStage { Play = 0, Doubled = 1, Between = 2 }
+    public static MatchStage StageOf(Board board) => (MatchStage)(board.GetCount(StageCell) % 10);
+    /// <summary>Whether this is the Crawford game, played without the cube.</summary>
+    public static bool IsCrawford(Board board) => board.GetCount(StageCell) / 10 == 1;
+
+    private static void SetStage(Board board, MatchStage stage) => board.SetCount(StageCell, board.GetCount(StageCell) / 10 * 10 + (int)stage);
+
+    private static void SetCube(Board board, int value, Player holder)
+    {
+        board.MakeMove(CubeCell, holder, PieceType.Mark);
+        board.SetCount(CubeCell, value);
+    }
+
+    private bool CanDouble(Board board, Player p) =>
+        IsMatch(board) && MustRoll(board, p) && !IsCrawford(board) && (CubeHolder(board) == Player.None || CubeHolder(board) == p)
+        && Cube(board) < MaxCube && Points(board, p) + Cube(board) < MatchTo(board); // doubling past the points you need gains nothing
+
+    /// <summary>Whether <paramref name="p"/> has a double to answer.</summary>
+    private static bool MustAnswer(Board board, Player p) => StageOf(board) == MatchStage.Doubled && Roller(board) == Opponent(p);
+
+    /// <summary>Whether <paramref name="p"/> is to throw the opening dice of the next game.</summary>
+    private bool MustOpen(Board board, Player p) =>
+        IsMatch(board) && StageOf(board) == MatchStage.Between && Roller(board) == p && CheckResult(board) == GameResult.InProgress;
+
+    /// <summary>1 for a plain win, 2 for a gammon, 3 for a backgammon, once <paramref name="winner"/> has borne off everything.</summary>
+    public static int Worth(Board board, Player winner)
+    {
+        var loser = Opponent(winner);
+        if (board.GetCount(OffOf(loser)) > 0) return 1;
+        return board.GetCount(BarOf(loser)) > 0 || Enumerable.Range(1, 6).Any(n => board[Index(false, winner, n)] == loser) ? 3 : 2;
+    }
+
+    /// <summary>Scores a finished game (<paramref name="worth"/> 0 for a dropped double) and waits for the next, unless the match is won.</summary>
+    private static void EndGame(Board board, Player winner, int worth)
+    {
+        int points = Cube(board) * Math.Max(1, worth), cell = winner == Player.X ? XPoints : OPoints;
+        board.SetCount(cell, board.GetCount(cell) + points);
+        board.SetCount(LastGameCell, (winner == Player.X ? 1 : 2) + 10 * worth + 100 * points);
+        SetDice(board, winner, []);
+        board.MakeMove(RollerCell, Opponent(winner), PieceType.Hit); // the loser throws the next opening dice
+        SetStage(board, MatchStage.Between);
+    }
+
+    /// <summary>A fresh board for the next game, opened by the higher of the two dice.</summary>
+    private static void OpenGame(Board board, int xDie, int oDie)
+    {
+        int crawford = board.GetCount(StageCell) / 10;
+        bool nearlyWon = Math.Max(Points(board, Player.X), Points(board, Player.O)) == MatchTo(board) - 1;
+        crawford = crawford == 1 ? 2 : crawford == 0 && nearlyWon ? 1 : crawford;
+        Write(board, StartingPosition());
+        board.SetCount(StageCell, crawford * 10);
+        SetCube(board, 1, Player.None);
+        SetDice(board, xDie > oDie ? Player.X : Player.O, [xDie, oDie]);
+        board.UndoMove(RollerCell);
+    }
+
+    private static bool IsOpening(int from) =>
+        from >= NextGameFrom && from < NextGameFrom + 100 && (from - NextGameFrom) / 10 is >= 1 and <= 6
+        && (from - NextGameFrom) % 10 is >= 1 and <= 6 && (from - NextGameFrom) / 10 != (from - NextGameFrom) % 10;
+
+    private int OpeningDice()
+    {
+        int x = _random.Next(1, 7), o = _random.Next(1, 6);
+        return NextGameFrom + x * 10 + (o >= x ? o + 1 : o); // a tie is thrown again
+    }
+
+    /// <summary>"Blue won a gammon: 4 points."</summary>
+    private static string LastGameText(Board board, Func<Player, string> name)
+    {
+        int last = board.GetCount(LastGameCell);
+        if (last == 0) return "";
+        string who = name(last % 10 == 1 ? Player.X : Player.O);
+        string how = (last / 10 % 10) switch { 0 => "won, as the double was dropped", 1 => "won the game", 2 => "won a gammon", _ => "won a backgammon" };
+        return $"{who} {how}: {last / 100} point{(last / 100 == 1 ? "" : "s")}. ";
+    }
+
+    private static string ScoreText(Board board, Player me)
+    {
+        int cube = Cube(board);
+        string held = IsCrawford(board) ? "no doubling this game (Crawford rule)"
+            : cube == 1 ? "cube in the middle"
+            : $"cube at {cube}, {(CubeHolder(board) == me ? "yours" : "theirs")}";
+        return $"Match to {MatchTo(board)}: you {Points(board, me)}, them {Points(board, Opponent(me))}; {held}. ";
+    }
 
     /// <summary>
     /// <paramref name="p"/>'s own number (1–24) for point cell <paramref name="i"/>: they start at 24,
@@ -296,37 +403,52 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             p.Pt[HeadOf(Player.X)] = Checkers;   // X's head: point 24
             p.Pt[HeadOf(Player.O)] = -Checkers;  // O's head: diagonally opposite (X's point 12)
         }
-        else
-        {
-            p.Pt[23] = 2; p.Pt[12] = 5; p.Pt[7] = 3; p.Pt[5] = 5;      // X: 24, 13, 8, 6
-            p.Pt[0] = -2; p.Pt[11] = -5; p.Pt[16] = -3; p.Pt[18] = -5; // O: 1, 12, 17, 19
-        }
+        else p = StartingPosition();
         Write(board, p);
         board.MakeMove(RollerCell, Player.X, PieceType.Hit);
+        if (!IsMatch(board)) return;
+        SetCube(board, 1, Player.None);
+        SetStage(board, MatchStage.Between); // the opening dice first
+    }
+
+    private static Pos StartingPosition()
+    {
+        var p = new Pos();
+        p.Pt[23] = 2; p.Pt[12] = 5; p.Pt[7] = 3; p.Pt[5] = 5;      // X: 24, 13, 8, 6
+        p.Pt[0] = -2; p.Pt[11] = -5; p.Pt[16] = -3; p.Pt[18] = -5; // O: 1, 12, 17, 19
+        return p;
     }
 
     public GameResult CheckResult(Board board, Player playerToMove = Player.None)
     {
         if (!IsValidBoard(board)) return GameResult.InProgress;
+        if (IsMatch(board))
+            return Points(board, Player.X) >= MatchTo(board) ? GameResult.XWins
+                : Points(board, Player.O) >= MatchTo(board) ? GameResult.OWins : GameResult.InProgress;
         if (board.GetCount(XOff) >= Checkers) return GameResult.XWins;
         if (board.GetCount(OOff) >= Checkers) return GameResult.OWins;
         return GameResult.InProgress;
     }
 
     private bool MustRoll(Board board, Player p) =>
-        DiceInHand(board).Dice.Count == 0 && Roller(board) == p && CheckResult(board) == GameResult.InProgress;
+        StageOf(board) == MatchStage.Play && DiceInHand(board).Dice.Count == 0 && Roller(board) == p && CheckResult(board) == GameResult.InProgress;
 
     public IReadOnlyList<int> GetAvailableMoves(Board board, Player player)
     {
         if (!IsValidBoard(board) || player == Player.None) return [];
         if (MustRoll(board, player)) return [-1];
+        if (MustAnswer(board, player)) return [TakeFrom, DropFrom];
+        if (MustOpen(board, player)) return [-1];
         return LegalFirstSteps(board, player).Select(s => s.From).Distinct().ToList();
     }
 
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
     {
         if (!IsValidBoard(board) || player == Player.None) return [];
-        if (MustRoll(board, player)) return from == -1 || IsRoll(from) ? [DiceCell] : [];
+        if (MustRoll(board, player))
+            return from == -1 ? CanDouble(board, player) ? [DiceCell, CubeCell] : [DiceCell] : IsRoll(from) ? [DiceCell] : from == DoubleFrom && CanDouble(board, player) ? [CubeCell] : [];
+        if (MustAnswer(board, player)) return from is TakeFrom or DropFrom ? [CubeCell] : [];
+        if (MustOpen(board, player)) return from == -1 || IsOpening(from) ? [DiceCell] : [];
         return LegalFirstSteps(board, player).Where(s => s.From == from).Select(s => s.To).Distinct().ToList();
     }
 
@@ -350,6 +472,15 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             EndTurnIfStuck(board, player);
             return;
         }
+        if (from is DoubleFrom or TakeFrom or DropFrom || IsOpening(from))
+        {
+            if (!GetValidDestinations(board, from, player).Contains(to)) throw new InvalidOperationException("That can't be done now.");
+            if (from == DoubleFrom) SetStage(board, MatchStage.Doubled);
+            else if (from == TakeFrom) { SetCube(board, Cube(board) * 2, player); SetStage(board, MatchStage.Play); }
+            else if (from == DropFrom) EndGame(board, Opponent(player), 0);
+            else OpenGame(board, (from - NextGameFrom) / 10, (from - NextGameFrom) % 10);
+            return;
+        }
         if (from == -1) throw new ArgumentException("Roll the dice with an encoded roll move.");
 
         // Use the smallest die that makes this a legal first step (keeps the best sequences available).
@@ -369,6 +500,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     /// <summary>Dice used up, or none of them playable: the turn passes and the opponent rolls next.</summary>
     private void EndTurnIfStuck(Board board, Player player)
     {
+        if (IsMatch(board) && board.GetCount(OffOf(player)) >= Checkers) { EndGame(board, player, Worth(board, player)); return; }
         if (CheckResult(board) != GameResult.InProgress) { SetDice(board, player, []); board.UndoMove(HeadCell); return; }
         if (DiceInHand(board).Dice.Count == 0 || LegalFirstSteps(board, player).Count == 0)
         {
@@ -386,6 +518,9 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
     {
         if (!IsValidBoard(board)) return null;
+        if (MustOpen(board, player)) return (OpeningDice() + 1) * 10000 + DiceCell;
+        if (MustAnswer(board, player)) return ((TakesDouble(board, player, difficulty) ? TakeFrom : DropFrom) + 1) * 10000 + CubeCell;
+        if (CanDouble(board, player) && OffersDouble(board, player, difficulty)) return (DoubleFrom + 1) * 10000 + CubeCell;
         if (MustRoll(board, player))
             return (RollFrom + _random.Next(1, 7) * 10 + _random.Next(1, 7) + 1) * 10000 + DiceCell;
 
@@ -397,6 +532,56 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             : sequences.OrderByDescending(q => Evaluate(q.Result, player, difficulty == Difficulty.Hard) + _random.NextDouble()).First();
         var first = pick.Steps[0];
         return (first.From + 1) * 10000 + first.To;
+    }
+
+    /// <summary>
+    /// The chance that <paramref name="roller"/>, about to roll, wins the game from here: a logistic curve fitted to
+    /// games of Medium against itself, on the race and the shape of the position.
+    /// </summary>
+    internal static double WinChance(Board board, Player roller) => WinChance(Read(board), roller);
+
+    private static double WinChance(Pos s, Player roller)
+    {
+        var (race, lead, shape) = Features(s, roller);
+        double z = race ? 0.84 + 0.99 * lead + 0.85 * shape : 0.16 + 0.49 * lead + 0.41 * shape;
+        return 1 / (1 + Math.Exp(-z));
+    }
+
+    /// <summary>What the winning chance is read from: whether the sides are past each other, the lead in pips, and everything else.</summary>
+    private static (bool Race, double Lead, double Shape) Features(Pos s, Player roller)
+    {
+        var them = Opponent(roller);
+        double mine = Pips(s, roller), theirs = Pips(s, them), scale = Math.Sqrt(mine + theirs + 1);
+        // Each side's last checker, in its own numbers: they are past each other once these can't meet.
+        int Last(Player p) => (p == Player.X ? s.BarX : s.BarO) > 0 ? 25
+            : Enumerable.Range(1, 24).LastOrDefault(n => s.Pt[Index(false, p, n)] * (p == Player.X ? 1 : -1) > 0);
+        bool race = Last(roller) + Last(them) < 25;
+        double shape = (Evaluate(s, roller, true) - Evaluate(s, them, true)) / 2 - (theirs - mine);
+        return (race, (theirs - mine) / scale, shape / 10);
+    }
+
+    private bool OffersDouble(Board board, Player me, Difficulty difficulty)
+    {
+        var them = Opponent(me);
+        int target = MatchTo(board), theirNeed = target - Points(board, them), myNeed = target - Points(board, me), cube = Cube(board);
+        // One more loss loses the match anyway: nothing to fear from a bigger cube.
+        if (difficulty != Difficulty.Easy && theirNeed <= cube) return true;
+        double p = WinChance(board, me);
+        if (difficulty == Difficulty.Easy) return p > 0.6 && _random.Next(4) == 0;
+        // Far enough ahead with nothing of theirs borne off, play on for the gammon, unless a plain win is enough.
+        var pos = Read(board);
+        bool gammonish = !AllHome(pos, them) && board.GetCount(OffOf(them)) == 0;
+        if (p > 0.93 && gammonish && myNeed > cube && difficulty == Difficulty.Hard) return false;
+        double needed = theirNeed <= 2 * cube && myNeed > 2 * cube ? 0.76 : 0.70; // careful when losing a doubled game would lose the match
+        return p >= needed;
+    }
+
+    private bool TakesDouble(Board board, Player me, Difficulty difficulty)
+    {
+        int target = MatchTo(board), cube = Cube(board);
+        if (target - Points(board, Opponent(me)) <= cube) return true; // dropping would lose the match
+        double p = 1 - WinChance(board, Opponent(me));
+        return p >= difficulty switch { Difficulty.Easy => 0.12, _ => 0.25 };
     }
 
     private static int Pips(Pos s, Player p)
@@ -479,9 +664,37 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     public int HeuristicEvaluate(Board board, Player maximizer) => (int)Evaluate(Read(board), maximizer, false);
 
-    public string? DescribePhase(Board board, Player toMove)
+    public string? DescribeResult(Board board, Func<Player, string> name)
+    {
+        var winner = CheckResult(board).Winner();
+        if (winner == Player.None || IsNard(board)) return null;
+        if (IsMatch(board)) return $"{LastGameText(board, name)}{name(winner)} wins the match, {Points(board, winner)} to {Points(board, Opponent(winner))}.";
+        return Worth(board, winner) switch
+        {
+            3 => $"{name(winner)} wins a backgammon: nothing borne off, and a checker still in the winner's home or on the bar.",
+            2 => $"{name(winner)} wins a gammon: nothing was borne off in reply.",
+            _ => null,
+        };
+    }
+
+    public string? DescribePhase(Board board, Player toMove) => DescribePhase(board, toMove, p => p == Player.X ? "X" : "O");
+
+    public string? DescribePhase(Board board, Player toMove, Func<Player, string> name)
     {
         if (!IsValidBoard(board) || toMove == Player.None || CheckResult(board) != GameResult.InProgress) return null;
+        if (!IsMatch(board)) return DescribeTurn(board, toMove);
+        if (MustOpen(board, toMove))
+            return board.GetCount(LastGameCell) == 0
+                ? $"A match to {MatchTo(board)} points. Throw one die each: the higher starts, and plays both."
+                : $"{LastGameText(board, name)}{ScoreText(board, toMove)}Throw one die each for the next game: the higher starts.";
+        if (MustAnswer(board, toMove))
+            return $"{name(Opponent(toMove))} offers to double the game to {Cube(board) * 2}. Take it and you hold the cube, or drop and lose {Cube(board)}. {ScoreText(board, toMove)}";
+        if (CanDouble(board, toMove)) return $"{ScoreText(board, toMove)}Roll the dice, or offer to double first.";
+        return DescribeTurn(board, toMove) is { } turn ? ScoreText(board, toMove) + turn : null;
+    }
+
+    private string? DescribeTurn(Board board, Player toMove)
+    {
         if (MustRoll(board, toMove)) return "Roll the dice to start your turn.";
         var (owner, dice) = DiceInHand(board);
         if (owner != toMove || dice.Count == 0) return null;
@@ -511,12 +724,17 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     public string? Describe(Board before, Board after, int from, int to, Player mover)
     {
         if (IsRoll(from)) return $"Rolled {(from - RollFrom) / 10}-{(from - RollFrom) % 10}";
+        if (IsOpening(from)) return $"Opening dice {(from - NextGameFrom) / 10}-{(from - NextGameFrom) % 10}: {(after[DiceCell] == Player.X ? "X" : "O")} starts";
+        if (from == DoubleFrom) return $"Doubles to {Cube(before) * 2}";
+        if (from == TakeFrom) return "Takes";
+        if (from == DropFrom) return $"Drops, and loses {Cube(before)}";
         if (from < 0) return null;
         string Point(int cell) =>
             cell == BarOf(mover) ? "bar" : cell == OffOf(mover) ? "off" : Num(IsNard(before), mover, cell).ToString();
         var enemyBar = BarOf(Opponent(mover));
         bool hit = after.GetCount(enemyBar) > before.GetCount(enemyBar);
-        return $"{Point(from)}/{Point(to)}{(hit ? "*" : "")}";
+        string won = IsMatch(before) && StageOf(after) == MatchStage.Between ? ". " + LastGameText(after, p => p == Player.X ? "X" : "O").Trim() : "";
+        return $"{Point(from)}/{Point(to)}{(hit ? "*" : "")}{won}";
     }
 
     // ── Actions ─────────────────────────────────────────────────────
@@ -524,8 +742,14 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     /// <summary>Rolling is a button (or a click on the dice); the numbers are rolled here and recorded with the move.</summary>
     public IReadOnlyList<GameAction> GetActions(Board board, Player player)
     {
-        if (!IsValidBoard(board) || player == Player.None || !MustRoll(board, player)) return [];
+        if (!IsValidBoard(board) || player == Player.None) return [];
+        if (MustAnswer(board, player))
+            return [new GameAction($"Take (game worth {Cube(board) * 2})", TakeFrom, CubeCell, Primary: true), new GameAction($"Drop (lose {Cube(board)})", DropFrom, CubeCell)];
+        if (MustOpen(board, player))
+            return [new GameAction(board.GetCount(LastGameCell) == 0 ? "🎲 Throw for the start" : "🎲 Next game", OpeningDice(), DiceCell, Primary: true, Cell: DiceCell)];
+        if (!MustRoll(board, player)) return [];
         int d1 = _random.Next(1, 7), d2 = _random.Next(1, 7);
-        return [new GameAction("🎲 Roll dice", RollFrom + d1 * 10 + d2, DiceCell, Primary: true, Cell: DiceCell)];
+        var roll = new GameAction("🎲 Roll dice", RollFrom + d1 * 10 + d2, DiceCell, Primary: true, Cell: DiceCell);
+        return CanDouble(board, player) ? [roll, new GameAction($"Double to {Cube(board) * 2}", DoubleFrom, CubeCell, Cell: CubeCell)] : [roll];
     }
 }

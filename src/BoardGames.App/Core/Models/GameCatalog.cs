@@ -123,7 +123,7 @@ public static class GameCatalog
             Icon: "✳", Tagline: "Hop your marbles across the star, for 2 to 6 players",
             PlayerCounts: ChineseCheckersRules.PlayerCounts),
         new(GameType.Backgammon, "Backgammon", typeof(BackgammonRules), BackgammonRules.BoardDimension,
-            Icon: "🎲", Tagline: "Race your checkers home with the dice, or play Nard, its Persian cousin", NamedByColour: true,
+            Icon: "🎲", Tagline: "Race your checkers home with the dice, in a single game or a match with the doubling cube, or play Nard, its Persian cousin", NamedByColour: true,
             Variants: BackgammonRules.Variants.Select(v => new GameVariant(v, BackgammonRules.BoardDimension)).ToList()),
         new(GameType.SnakesAndLadders, "Snakes and Ladders", typeof(SnakesAndLaddersRules), SnakesAndLaddersRules.BoardDimension,
             FirstSide: "Roll first", SecondSide: "Roll second",

@@ -1317,6 +1317,7 @@ export function backgammonCell(i) {
         case 26: return { x: 8.0, z: -3.6, dir: 1, kind: 'off' };  // X's tray (near side)
         case 27: return { x: 8.0, z: 3.6, dir: -1, kind: 'off' };  // O's tray
         case 28: return { x: 3.5, z: 0, dir: 0, kind: 'dice' };
+        case 33: return { x: -3.5, z: 0, dir: 0, kind: 'cube' };   // the doubling cube, in matches
         default: return null;
     }
 }
@@ -1357,14 +1358,15 @@ function buildBackgammon(B, scene, mats, state) {
     tray.material = mats.wood('bg-tray', '#3d2210', '#1a0d04', 163, 0.3);
     tray.receiveShadows = true; tray.isPickable = false; tray.parent = root;
 
-    for (let i = 0; i <= 28; i++) {
+    for (let i = 0; i <= 33; i++) {
         const c = backgammonCell(i);
-        if (!c) continue;
+        if (!c || (c.kind === 'cube' && (state.variant ?? 0) < 2)) continue;
         const pos = new B.Vector3(c.x, 0, c.z);
         let size = [1.0, 4.4], centre = pos.add(new B.Vector3(0, 0, c.dir * 2.2));
         if (c.kind === 'bar') { size = [1.2, 3.2]; centre = pos.add(new B.Vector3(0, 0, c.dir * 1.4)); }
         if (c.kind === 'off') { size = [1.4, 4.2]; centre = new B.Vector3(c.x, 0, c.z * 0.6); }
         if (c.kind === 'dice') { size = [2.6, 1.6]; centre = pos; }
+        if (c.kind === 'cube') { size = [1.4, 1.4]; centre = pos; }
         const pick = B.MeshBuilder.CreateBox(`pick-${i}`, { width: size[0], height: 0.4, depth: size[1] }, scene);
         pick.position.copyFrom(centre);
         pick.isVisible = false;

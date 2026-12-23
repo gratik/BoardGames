@@ -16,6 +16,7 @@ export function variantFor(state, i, piece) {
                 for (let n = state.counts[28] ?? 0; n > 0; n = Math.floor(n / 7)) dice.push(n % 7);
                 return dice.sort().join(',');
             }
+            if (i === 33) return `cube|${state.counts[33] ?? 1}|${state.owners[33] ?? 0}|${(state.counts[34] ?? 0) % 10 === 1 ? 1 : 0}|${Math.floor((state.counts[34] ?? 0) / 10) === 1 ? 1 : 0}`; // value, holder, on offer, out of play (Crawford)
             const c = backgammonCell(i);
             return c ? `${state.counts[i] ?? 0}|${c.dir}|${c.kind}` : '';
         }

@@ -143,6 +143,7 @@ public static class CellDescription
                 case BackgammonRules.XOff: return "X's tray";
                 case BackgammonRules.OOff: return "O's tray";
                 case BackgammonRules.DiceCell: return "Dice";
+                case BackgammonRules.CubeCell: return "Doubling cube";
             }
         }
         if (game == GameType.Bao && size == BaoRules.Size && index < size * size)
@@ -1201,7 +1202,10 @@ public static class CellDescription
     /// <summary>Backgammon's bookkeeping cells (dice, next roller, Nard's head allowance) read as what they mean.</summary>
     private static string? BackgammonState(GameType game, int index, int size, Player owner, int count)
     {
-        if (game != GameType.Backgammon || size != BackgammonRules.BoardDimension || owner == Player.None) return null;
+        if (game != GameType.Backgammon || size != BackgammonRules.BoardDimension) return null;
+        if (index == BackgammonRules.CubeCell && count > 0)
+            return owner == Player.None ? "Doubling cube, in the middle" : $"Doubling cube at {count}, held by {(owner == Player.X ? "X" : "O")}";
+        if (owner == Player.None) return null;
         string who = owner == Player.X ? "X" : "O";
         switch (index)
         {

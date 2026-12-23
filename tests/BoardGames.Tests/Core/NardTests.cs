@@ -208,6 +208,6 @@ public class NardTests
     public void Catalog_OffersNard_AsABackgammonRulesChoice()
     {
         var variants = GameCatalog.Get(GameType.Backgammon).Variants!;
-        Assert.Equal(["Backgammon", "Nard (Long Nardy)"], variants.Select(v => v.Name));
+        Assert.Equal(["Backgammon", "Nard (Long Nardy)"], variants.Take(2).Select(v => v.Name)); // saved games keep their numbers
     }
 }

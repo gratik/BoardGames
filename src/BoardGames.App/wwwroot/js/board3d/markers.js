@@ -452,8 +452,9 @@ export const markerMethods = {
         // Backgammon: ghost dice invite a roll; numbers on stacks taller than five.
         if (game === 'Backgammon') {
             if (state.selected == null) {
-                for (const i of state.clickable) if (i !== 28 && has(i)) this.ring(i, COLOURS.valid, 0.8, 0.03, false, 0.5);
+                for (const i of state.clickable) if (i !== 28 && i !== 33 && has(i)) this.ring(i, COLOURS.valid, 0.8, 0.03, false, 0.5);
             }
+            if (state.clickable.includes(33)) this.ring(33, COLOURS.valid, 1.3, 0.04, true, 0.6); // offer to double
             if (state.clickable.includes(28)) {
                 const ghost = this.factory.create(game, 'Hit', state.currentPlayer, '5,2');
                 if (ghost) {

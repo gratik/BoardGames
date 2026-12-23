@@ -685,7 +685,7 @@ class BoardRenderer {
         const prev = this.pieces;
         const before = new Map([...prev].map(([i, e]) => [i, { owner: e.owner, n: parseInt(e.variant, 10) || 0 }]));
         const changed = [];
-        for (let i = 0; i <= 28; i++) if (prev.get(i)?.key !== next.get(i)?.key) changed.push(i);
+        for (let i = 0; i <= 33; i++) if (prev.get(i)?.key !== next.get(i)?.key) changed.push(i);
         for (const i of changed) {
             prev.get(i)?.node.dispose(false, false);
             prev.delete(i);

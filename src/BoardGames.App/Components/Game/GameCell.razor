@@ -129,6 +129,10 @@
             {
                 <img src="@GetPieceImage()" alt="@Piece.ToString()" class="@($"piece-img piece-{Value.ToString().ToLower()}")" />
             }
+            else if (CurrentGame == GameType.Backgammon && Index == BackgammonRules.CubeCell && Piece == PieceType.Mark)
+            {
+                <span class="yacht-cell yacht-total">×@Count</span>
+            }
             else if (Piece == PieceType.Mark && Value != Player.None)
             {
                 <div class="mark-container">

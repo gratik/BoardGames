@@ -153,7 +153,7 @@ export class PieceFactory {
             case 'Farkle': return piece === 'Hit' ? this.farkleDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, '0', false) : piece === 'King' || piece === 'Queen' ? this.yachtScore(owner, piece, variant) : null;
             case 'Yacht': return piece === 'Hit' ? this.yachtDie(variant) : piece === 'Pawn' ? this.yachtCup(owner, variant) : this.yachtScore(owner, piece, variant);
             case 'ChineseCheckers': return this.marble(owner);
-            case 'Backgammon': return piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
+            case 'Backgammon': return variant.startsWith('cube|') ? this.doublingCube(variant) : piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
             case 'SnakesAndLadders': return this.raceTokens(variant);
             case 'Knockabout': return piece === 'Pawn' ? this.ludoTokens(variant) : piece === 'Hit' ? this.knockCard(variant)
                 : piece === 'Mark' && variant.startsWith('pile|') ? this.knockPile(variant.slice(5)) : null;
@@ -760,6 +760,28 @@ export class PieceFactory {
             disc.parent = root;
         }
         proto.dispose();
+        return root;
+    }
+
+    /**
+     * The doubling cube (`cube|value|holder|offered|out`): in the middle it shows 64, as a new cube is set
+     * down; held, it lies towards its holder, showing its value. On offer it stands in the middle at the
+     * value it would go to. It is left out of a Crawford game.
+     */
+    doublingCube(variant) {
+        const [, value, holder, offered, out] = variant.split('|').map(Number);
+        if (out) return null;
+        const B = this.B, shown = offered ? value * 2 : value <= 1 ? 64 : value;
+        const root = this.root(`bg-${variant}`);
+        const faces = this.mats.canvas(`bg-cube-${shown}`, 128, 128, (ctx, w, h) => {
+            ctx.fillStyle = '#f5efe0'; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = '#b9ad93'; ctx.lineWidth = 5; ctx.strokeRect(5, 5, w - 10, h - 10);
+            ctx.fillStyle = offered ? '#b3261e' : '#1d1a16'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '700 76px Georgia, "Times New Roman", serif'; ctx.fillText(String(shown), w / 2, h / 2 + 5);
+        }, { gloss: 0.5 });
+        const cube = B.MeshBuilder.CreateBox('bg-cube', { size: 0.8 }, this.scene);
+        cube.material = faces; cube.parent = root;
+        cube.position.set(0, 0.4, offered ? 0 : holder === 1 ? -0.85 : holder === 2 ? 0.85 : 0);
         return root;
     }
 

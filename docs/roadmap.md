@@ -28,7 +28,6 @@ Both games are built. How they were planned is in [Quiz games: the plan](quiz-ga
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
 - [ ] **Baloot**: doubling (dabl, then three, four and gahwa, which ends the game on one hand); ashkal (buying Sun on a partner's behalf); play going round the other way (counter-clockwise, as in the Gulf); projects shown to the table during the first trick rather than worked out silently.
-- [ ] **Backgammon**: the doubling cube, and gammons and backgammons (double and triple wins), so games can be played as a match to a points total.
 - [ ] **Mahjong**: robbing a kong (winning on the tile someone adds to a pung); dealer bonuses; the regional extra scoring hands.
 - [ ] **The Landlord's Game**: the patent's opening draw of lot tickets; jumping between railroads on a double; sharing a lot's rent when two players stand on it; loans between players.
 - [ ] **Six Feathers**: typing the answer instead of choosing it; teams; choosing question packs; rolling on for as long as you answer right (ours stops at three questions); reaching the roost by exact roll.
