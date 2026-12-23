@@ -76,7 +76,7 @@ Win/block detection clones the board, executes the candidate move, and checks `C
 
 Ties are broken at random. Looking at every reply is skipped above `ReplyBudget` (move × reply) pairs, so Gomoku on 15×15 stays quick.
 
-Games whose rules are an `IAiMoveProvider` (39 of 45) keep their own Medium move: a generic style forced on a game-aware search would make it blunder. There a personality is its name and banter. The roadmap has this as an open item.
+Games whose rules are an `IAiMoveProvider` (39 of 45) keep their own Medium move: a generic style forced on a game-aware search would make it blunder. There a personality starts from that Medium move and swaps it for one in its style only when the game's own position score, after the best reply, rates it at least as well.
 
 ## Match me (adaptive level)
 

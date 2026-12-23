@@ -181,7 +181,7 @@ public abstract class TigersAndGoatsRules(Random random) : IGameRules, IAiMovePr
         return -Taken(board) * 300 - freedom * FreedomWeight - threats * 60 + trapped * 70 - roam * RoamWeight;
     }
 
-    // Each game's computer is tuned by playing it against itself (see the roadmap's notes).
+    // Each game's computer is tuned by playing it against itself (see the notes in docs/completed.md).
 
     /// <summary>How many moves ahead Medium and Hard look. Even depths end on the other side's reply.</summary>
     protected virtual (int Medium, int Hard) SearchDepths => (2, 4);

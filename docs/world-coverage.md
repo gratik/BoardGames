@@ -1,6 +1,6 @@
 # World coverage
 
-Where the games come from, for the world map (roadmap section 22). Generated from `Core/World/GameOrigins.cs` and `Core/World/Countries.cs` (196 countries: the 193 UN members, Vatican City, Palestine and Taiwan); regenerate it when games are added.
+Where the games come from, for the world map (see the [backlog](roadmap.md)). Generated from `Core/World/GameOrigins.cs` and `Core/World/Countries.cs` (196 countries: the 193 UN members, Vatican City, Palestine and Taiwan); regenerate it when games are added.
 
 - **By origin** (where a game was made or first recorded): 50 of 196 countries.
 - **By where games are traditionally played** (their homes included; global spread such as chess or patience isn't counted): 136 of 196 countries.

@@ -30,6 +30,8 @@ dotnet test tests/BoardGames.Tests
 | [Testing](testing.md) | Test organization, patterns, and how to add tests |
 | [Hosting](hosting.md) | Azure Container Apps, the container image and deploying from CI |
 | [Conventions & gotchas](conventions-and-gotchas.md) | Critical pitfalls, legacy quirks, known limitations |
+| [Backlog](roadmap.md) | What is left to work on |
+| [Completed](completed.md) | What has been built, fixed or closed, and how |
 
 ## Supported games
 
