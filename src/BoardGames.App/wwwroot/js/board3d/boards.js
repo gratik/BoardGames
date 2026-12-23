@@ -2891,22 +2891,26 @@ function buildShogi(B, scene, mats, state) {
 /** Same layout as BaoRules: rows 0–3 of an 8×8 grid are North's outer and inner rows, then South's inner and outer; 32 and 33 are the seeds in hand. */
 export const BAO = { handX: 32, handO: 33, nyumbaX: 2 * 8 + 4, nyumbaO: 1 * 8 + 3 };
 
+/** Pits a row by variant, as OmwesoRules.Games; the boards not named here have 8. */
+const OMWESO_PITS = { 8: 16, 9: 4, 10: 7, 11: 12 };
+
 function buildBao(B, scene, mats, state) {
     const root = new B.TransformNode('board', scene);
     const cells = new Map();
-    const gap = 1.1, W = 8 * gap + 0.6, D = 4 * gap + 0.9, depth = 0.34, res = 100;
-    const xz = (r, c) => [(c - 3.5) * gap, (1.5 - r) * gap + (r <= 1 ? 0.15 : -0.15)];
+    const cols = (state.game === 'Omweso' && OMWESO_PITS[state.variant]) || 8, size = state.game === 'Omweso' ? state.size : 8;
+    const gap = 1.1, W = cols * gap + 0.6, D = 4 * gap + 0.9, depth = 0.34, res = 100;
+    const xz = (r, c) => [(c - (cols - 1) / 2) * gap, (1.5 - r) * gap + (r <= 1 ? 0.15 : -0.15)];
     const wood = mats.wood('bao-body', '#7a4a24', '#4a2a10', 931, 0.45);
     const bowlWood = mats.wood('bao-bowl', '#5a3416', '#301a08', 937, 0.35);
 
     const top = B.MeshBuilder.CreateGround('bao-top', { width: W, height: D }, scene);
-    top.material = mats.canvas('bao-top', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+    top.material = mats.canvas(`bao-top-${cols}`, Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
         drawWoodGrain(ctx, Math.max(w, h), '#8a5630', '#4e2c12', 941, 150);
         // A carved border and the line between the two halves.
         ctx.strokeStyle = 'rgba(30, 14, 4, 0.7)'; ctx.lineWidth = 8;
         ctx.strokeRect(14, 14, w - 28, h - 28);
         ctx.beginPath(); ctx.moveTo(30, h / 2); ctx.lineTo(w - 30, h / 2); ctx.stroke();
-        for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) {
+        for (let r = 0; r < 4; r++) for (let c = 0; c < cols; c++) {
             const [x, z] = xz(r, c);
             const cx = (x + W / 2) * res, cy = (D / 2 - z) * res, rad = 0.45 * res;
             const square = state.game === 'Bao' && ((r === 2 && c === 4) || (r === 1 && c === 3)); // the nyumbas
@@ -2936,8 +2940,8 @@ function buildBao(B, scene, mats, state) {
         pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
         return pick;
     };
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) {
-        const i = r * 8 + c, [x, z] = xz(r, c);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < cols; c++) {
+        const i = r * size + c, [x, z] = xz(r, c);
         const square = state.game === 'Bao' && (i === BAO.nyumbaX || i === BAO.nyumbaO);
         // Round bowls; the nyumba's is square (a four-sided lathe, turned to line up with the rows).
         const k = square ? Math.SQRT2 : 1;

@@ -32,10 +32,8 @@ Both games are built. How they were planned is in [Quiz games: the plan](quiz-ga
 - [ ] **The Landlord's Game**: the patent's opening draw of lot tickets; jumping between railroads on a double; sharing a lot's rent when two players stand on it; loans between players.
 - [ ] **Six Feathers**: typing the answer instead of choosing it; teams; choosing question packs; rolling on for as long as you answer right (ours stops at three questions); reaching the roost by exact roll.
 - [ ] **Know Your Onions**: typing the answer to a Mangled title instead of choosing it; everyone answering privately at once online; more than four players; recorded voices (ours uses the browser's); keeping the timer running over a page reload (it starts again).
-- [ ] **Omweso**: the opening where each player arranges their 32 seeds as they like (today everyone starts with 4 in each outer pit); the special wins (emitwe-ebiri, akakyala, akawumbi); sowing on clockwise after a clockwise capture (today it goes on counter-clockwise).
-- [ ] **Igisoro**: choosing not to take a capture ("ndahise"), and the defender's "retreat" ("ndakubye") of front-row seeds; other starting layouts (seeds in the front row).
-- [ ] **Tchouba**: the capturing player choosing the two extra pits (today the two fullest are taken); longer boards (up to 40 pits a row), and the 4×4 Shimunana.
-- [ ] **Tsoro and Owela**: their usual board sizes (Tsoro commonly 7 pits a row, Owela often longer); today all rule sets use 8.
+- [ ] **Igisoro**: the positions in which taking a capture is compulsory (today it may always be declined).
+- [ ] **Tchouba**: the longest boards, up to 40 pits a row (16 is the longest here).
 - [ ] **Belot**: doubling and redoubling (contre, recontre); announcing declarations as the first card of each is played, and choosing whether a card counts in a four or a run; "hanging" points carrying over to the next hand; a valat not being able to win the game; play going counter-clockwise as in Bulgaria; the exact rounding for each contract (today a half rounds up and the other side takes the rest); the Croatian and Serbian bela forms.
 - [ ] **Timberstack**: more than two players; a full physics model (blocks sliding, twisting and dragging their neighbours) instead of the balance check and shake; online, the steady-hand pushes are trusted from the player's browser.
 

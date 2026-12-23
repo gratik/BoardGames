@@ -132,4 +132,159 @@ public class OmwesoTests
             if (set != Set.Tchouba) Assert.Equal(seeds, Seeds(board, 0) + Seeds(board, 1));
         }
     }
+
+    // ── The fuller rule sets and other boards ───────────────────────
+
+    private const int OmwesoFull = 5, IgisoroFull = 6, TchoubaPick = 7;
+
+    private Board NewVariant(int variant)
+    {
+        int n = Games[variant].GridSize;
+        var board = new Board(new BoardConfiguration(n, n) { Variant = variant });
+        _rules.InitializeBoard(board);
+        return board;
+    }
+
+    private static void SetPits(Board board, params (int P, int K, int N)[] seeds)
+    {
+        var game = GameOf(board);
+        for (int p = 0; p < 2; p++) for (int k = 0; k < game.Pits; k++) board.SetCount(CellOf(game, p, k), 0);
+        foreach (var (p, k, n) in seeds) board.SetCount(CellOf(game, p, k), n);
+    }
+
+    private void Play(Board board, int from, int to = 0) => _rules.ExecuteMove(board, from, to, ToMove(board));
+
+    /// <summary>Both players put out the usual four in each outer pit.</summary>
+    private Board Arranged()
+    {
+        var board = NewVariant(OmwesoFull);
+        for (int i = 0; i < 2; i++) { Play(board, LayoutFrom); Play(board, ReadyFrom); }
+        return board;
+    }
+
+    [Fact]
+    public void Omweso_EachPlayerPutsOutTheirOwnSeeds_ThenSouthStarts()
+    {
+        var board = NewVariant(OmwesoFull);
+        Assert.Equal(0, Seeds(board, 0));
+        Assert.Empty(_rules.GetValidDestinations(board, ReadyFrom, Player.X));
+        Play(board, BatchFrom + 8);
+        foreach (int k in new[] { 0, 3, 3, 12 }) Play(board, -1, CellOf(0, k));
+        Assert.Equal(new[] { 8, 16, 8 }, new[] { 0, 3, 12 }.Select(k => board.GetCount(CellOf(0, k))));
+        Assert.Equal(Player.X, ToMove(board)); // may still change it
+        Play(board, ReadyFrom);
+        Assert.Equal(Player.O, ToMove(board));
+        Play(board, LayoutFrom + 1);
+        Play(board, ReadyFrom);
+        Assert.Equal((Player.X, Ask.None, 32, 32), (ToMove(board), AskNow(board), Seeds(board, 0), Seeds(board, 1)));
+    }
+
+    [Fact]
+    public void Layouts_AllHold32Seeds() =>
+        Assert.All(Enumerable.Range(0, Layouts), i => Assert.Equal(32, OmwesoRules.Layout(i).Sum()));
+
+    [Fact]
+    public void Omweso_ARelayFromALeftmostPit_MayTurnClockwise_WhenThatCaptures()
+    {
+        var board = Arranged();
+        // From k=4, two seeds reach k=6, lifting 2: clockwise they'd end on k=4 (emptied, so no) … with 3 they end on k=3, which holds one and faces seeds.
+        SetPits(board, (0, 4, 2), (0, 6, 2), (0, 3, 1), (1, 4, 2), (1, 11, 2), (1, 0, 5));
+        Play(board, CellOf(0, 4), CellOf(0, 5));
+        Assert.Equal((Ask.Clockwise, Player.X), (AskNow(board), ToMove(board)));
+        var counter = board.Clone();
+        Play(counter, OptionFrom);
+        Assert.Equal(9, Seeds(counter, 1)); // no capture that way
+        Play(board, OptionFrom + 1);
+        Assert.Equal(5, Seeds(board, 1));
+    }
+
+    [Theory]
+    [InlineData(new[] { 0, 7 }, Special.EmitweEbiri)]
+    [InlineData(new[] { 2 }, Special.None)]
+    public void Omweso_CapturingAtBothEndsInOneTurn_Wins(int[] columns, Special expected)
+    {
+        var board = Arranged();
+        // One seed short of each column's pit in turn: a capture at column 0 sown on from k=14 reaches k=7.
+        if (columns.Length == 2) SetPits(board, (0, 14, 2), (0, 0, 1), (0, 7, 1), (1, 7, 5), (1, 8, 5), (1, 0, 1), (1, 15, 1), (1, 3, 4));
+        else SetPits(board, (0, 0, 2), (0, 2, 1), (1, 5, 1), (1, 10, 1), (1, 3, 4));
+        Play(board, CellOf(0, columns.Length == 2 ? 14 : 0), CellOf(0, columns.Length == 2 ? 15 : 1));
+        Assert.Equal(expected == Special.None ? GameResult.InProgress : GameResult.XWins, _rules.CheckResult(board));
+        if (expected == Special.EmitweEbiri) Assert.Contains("Emitwe-ebiri", _rules.DescribeResult(board, p => $"{p}"));
+    }
+
+    [Fact]
+    public void Igisoro_ACaptureMayBeDeclined_AndTheOtherSideMayRetreat()
+    {
+        var board = NewVariant(IgisoroFull);
+        Play(board, LayoutFrom);
+        Play(board, LayoutFrom + 2);
+        Assert.Equal(4, board.GetCount(CellOf(1, 3))); // North chose the inner row
+        SetPits(board, (0, 0, 2), (0, 2, 1), (1, 5, 3), (1, 10, 4), (1, 0, 2));
+        Play(board, CellOf(0, 0), CellOf(0, 1));
+        Assert.Equal((Ask.Capture, Player.X), (AskNow(board), ToMove(board)));
+        Play(board, OptionFrom); // ndahise
+        Assert.Equal((Ask.Retreat, Player.O), (AskNow(board), ToMove(board)));
+        Play(board, OptionFrom + 1); // ndakubye
+        Assert.Equal((0, 7), (board.GetCount(CellOf(1, 5)), board.GetCount(CellOf(1, 10))));
+        Assert.Equal((Ask.None, Player.O), (AskNow(board), ToMove(board))); // South sowed on, and it's North's turn
+        Assert.Equal(0, board.GetCount(CellOf(0, 2))); // lifted and sown on
+    }
+
+    [Fact]
+    public void Tchouba_TheCapturerPicksTheTwoExtraPits()
+    {
+        var board = NewVariant(TchoubaPick);
+        SetPits(board, (0, 0, 2), (1, 5, 3), (1, 10, 1), (1, 12, 6), (1, 13, 5), (1, 14, 2));
+        Play(board, CellOf(0, 0), CellOf(0, 1));
+        Assert.Equal((Ask.Pick, Player.X), (AskNow(board), ToMove(board)));
+        Assert.DoesNotContain(CellOf(1, 5), _rules.GetValidDestinations(board, -1, Player.X)); // already taken
+        Play(board, -1, CellOf(1, 14));
+        Play(board, -1, CellOf(1, 12));
+        Assert.Equal((Player.O, 5), (ToMove(board), Seeds(board, 1)));
+    }
+
+    [Theory]
+    [InlineData(8, 64)]
+    [InlineData(9, 16)]
+    [InlineData(10, 28)]
+    [InlineData(11, 36)]
+    public void LongerAndShorterBoards_SetUpAndName(int variant, int each)
+    {
+        var board = NewVariant(variant);
+        var game = GameOf(board);
+        Assert.Equal((each, each), (Seeds(board, 0), Seeds(board, 1)));
+        var cells = Enumerable.Range(0, 2).SelectMany(p => Enumerable.Range(0, game.Pits).Select(k => CellOf(game, p, k))).ToList();
+        Assert.Equal(4 * game.Width, cells.Distinct().Count());
+        for (int p = 0; p < 2; p++) for (int k = 0; k < game.Pits; k++) Assert.Equal((p, k), PitOf(game, CellOf(game, p, k)));
+        // Facing pits share a column.
+        for (int k = 0; k < game.Width; k++) Assert.Equal(CellOf(game, 0, k) % board.Size, CellOf(game, 1, game.Width - 1 - k) % board.Size);
+    }
+
+    [Theory]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
+    [InlineData(9)]
+    [InlineData(10)]
+    [InlineData(11)]
+    public void EveryNewRuleSet_IsPlayedToTheEnd_WithEveryMoveDescribed(int variant)
+    {
+        foreach (var level in Enum.GetValues<Difficulty>())
+        {
+            var rules = new OmwesoRules(new Random(3));
+            var board = NewVariant(variant);
+            int moves = 0;
+            while (rules.CheckResult(board) == GameResult.InProgress && moves++ < 5000)
+            {
+                var p = ToMove(board);
+                Assert.NotNull(rules.DescribePhase(board, p));
+                int m = rules.ChooseAiMove(board, p, level)!.Value;
+                var before = board.Clone();
+                rules.ExecuteMove(board, m / 10000 - 1, m % 10000, p);
+                Assert.NotNull(rules.Describe(before, board, m / 10000 - 1, m % 10000, p));
+            }
+            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+        }
+    }
 }

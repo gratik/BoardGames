@@ -198,7 +198,7 @@ public static class GameCatalog
         new(GameType.Omweso, "Omweso", typeof(OmwesoRules), OmwesoRules.Size,
             FirstSide: "South (moves first)", SecondSide: "North",
             Icon: "🌰", Tagline: "Uganda's four-row sowing game and its cousins from Rwanda to Mozambique: relay round your side and capture across",
-            Variants: OmwesoRules.Variants.Select(v => new GameVariant(v, OmwesoRules.Size)).ToList()),
+            Variants: OmwesoRules.Variants.Select((v, i) => new GameVariant(v, OmwesoRules.Games[i].GridSize)).ToList()),
         new(GameType.Patolli, "Patolli", typeof(PatolliRules), PatolliRules.Size,
             FirstSide: "Blue (throws first)", SecondSide: "Red",
             Icon: "🫘", Tagline: "The Aztec race round a cross of 52 squares, thrown with five beans",
