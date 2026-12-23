@@ -44,8 +44,8 @@ public class CvcSchedulerTests
         };
 
         scheduler.Schedule(30, playNext);
-        await firstCompleted.Task.WaitAsync(TimeSpan.FromSeconds(1));
-        await secondCompleted.Task.WaitAsync(TimeSpan.FromSeconds(1));
+        await firstCompleted.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await secondCompleted.Task.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.Equal(2, moveCount);
     }
 

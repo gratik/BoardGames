@@ -16,7 +16,7 @@ Two quiz games under our own names and looks, planned in detail in [Quiz games: 
 
 - [ ] **Six Feathers: remember the questions seen**: keep each browser's seen questions between games, so they come back only when the rest have run out. Today a question can't repeat within a game but can in a later one.
 - [ ] **Six Feathers: "Report this question"**: a button that copies the question's number and text to send to Barry. Nothing is sent anywhere.
-- [ ] **Know Your Onions: a sample of 10 questions** for Barry to judge the humour before the rest are written.
+- [ ] **Know Your Onions: a sample of 10 questions** for Barry to judge the humour before the rest are written. Written 2026-12-23 and with Barry: [the ten samples](https://claude.ai/artifact/AMV93fahivEy6hQfEKE7Hj).
 - [ ] **Acting out of turn**: let a ruleset accept a move from any seat, on one screen and online, for buzzers.
 - [ ] **Know Your Onions** (like You Don't Know Jack): a comedy quiz show for 2 to 4 with a weary host, buzzers, an onion to pass to a rival, odd rounds and a fast final. All questions and jokes written for the app.
 
