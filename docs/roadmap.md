@@ -14,10 +14,7 @@ None open.
 
 Both games are built. How they were planned is in [Quiz games: the plan](quiz-games.md).
 
-- [ ] **Six Feathers: remember the questions seen**: keep each browser's seen questions between games, so they come back only when the rest have run out. Today a question can't repeat within a game but can in a later one.
 - [ ] **Six Feathers: "Report this question"**: a button that copies the question's number and text to send to Barry. Nothing is sent anywhere.
-- [ ] **Know Your Onions: more questions**. It opened with 60 straight, 16 Mangled, 10 Fibs, 10 This, That or Both and 10 Chops: about ten Full shows before the straight ones run out. The plan's target is 120, 32, 16, 16 and 16. Edit `Core/Quiz/onions.txt`; each fact needs checking.
-- [ ] **Know Your Onions: remember the questions seen** between shows, with Six Feathers.
 
 ## Improvements
 
@@ -35,7 +32,7 @@ Both games are built. How they were planned is in [Quiz games: the plan](quiz-ga
 - [ ] **Mahjong**: robbing a kong (winning on the tile someone adds to a pung); dealer bonuses; the regional extra scoring hands.
 - [ ] **The Landlord's Game**: the patent's opening draw of lot tickets; jumping between railroads on a double; sharing a lot's rent when two players stand on it; loans between players.
 - [ ] **Six Feathers**: typing the answer instead of choosing it; teams; choosing question packs; rolling on for as long as you answer right (ours stops at three questions); reaching the roost by exact roll.
-- [ ] **Know Your Onions**: typing the answer to a Mangled title instead of choosing it; everyone answering privately at once online; more than four players; recorded voices (ours uses the browser's); keeping a show in progress over a page reload.
+- [ ] **Know Your Onions**: typing the answer to a Mangled title instead of choosing it; everyone answering privately at once online; more than four players; recorded voices (ours uses the browser's); keeping the timer running over a page reload (it starts again).
 - [ ] **Shires**: farmers, who claim fields and score for the finished towns beside them.
 - [ ] **Letter Maze**: the classic timed round, where everyone writes words at the same time against a sand timer (a solo timed mode would cover it). Today it is turn-based, claiming one word a turn.
 - [ ] **Whist**: honours (points for holding the top trumps), as an option.

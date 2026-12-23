@@ -340,10 +340,23 @@ public sealed class OnlineRoom : IDisposable
         Engine.GameStateChanged += () =>
         {
             _lastMove = Stopwatch.GetTimestamp();
+            NoteQuestion();
             RunComputersSoon();
             RunShow();
             return Task.CompletedTask;
         };
+    }
+
+    /// <summary>In a quiz, avoids questions a player at this table has been shown before.</summary>
+    public void AddQuestionsShown(IReadOnlyList<int> shown)
+    {
+        if (Engine.Rules is IRemembersQuestions quiz) quiz.QuestionsShown.Merge(shown);
+    }
+
+    private void NoteQuestion()
+    {
+        if (Engine.Rules is IRemembersQuestions quiz && Engine.MoveHistory.Count > 0
+            && quiz.QuestionAsked(Engine.MoveHistory[^1] / 10000 - 1) is { } question) quiz.QuestionsShown.Add(question);
     }
 
     public string Code { get; }

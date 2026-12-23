@@ -124,6 +124,7 @@ public sealed partial class HomeViewModel : IDisposable
         await LoadGraphicsAsync();
         await LoadTodayAsync();
         await LoadFavouritesAsync();
+        await LoadQuestionsAsync();
         AssignAiNamesIfNeeded();
         await LoadGameStateAsync();
         await LoadGauntletAsync();
@@ -223,6 +224,7 @@ public sealed partial class HomeViewModel : IDisposable
             if (Puzzle is { Status: PuzzleStatus.Playing } puzzle && puzzle.Update(_engine) == PuzzleStatus.Solved)
                 await MarkPuzzleSolvedAsync(puzzle);
             await SaveGameStateAsync();
+            await NoteQuestionsAsync();
 
             RefreshAiEvaluations();
 

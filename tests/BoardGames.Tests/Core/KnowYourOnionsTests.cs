@@ -87,8 +87,10 @@ public class KnowYourOnionsTests
             }
         });
         // Enough of each for a full show several times over.
-        Assert.True(OnionBank.Of(Round.Straight).Count >= 60);
-        Assert.All([Round.Mangled, Round.Fib, Round.ThisThat, Round.Chop], r => Assert.True(OnionBank.Of(r).Count >= 10));
+        Assert.True(OnionBank.All.Count >= 200);
+        Assert.True(OnionBank.Of(Round.Straight).Count >= 120);
+        Assert.True(OnionBank.Of(Round.Mangled).Count >= 32);
+        Assert.All([Round.Fib, Round.ThisThat, Round.Chop], r => Assert.True(OnionBank.Of(r).Count >= 16));
     }
 
     [Fact]

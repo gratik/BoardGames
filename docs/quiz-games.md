@@ -130,8 +130,8 @@ All written for the app, each fact with a source link stored beside it. Launch s
 ### Both
 
 - Each question has a permanent number that is never reused, so saved games and replays keep working as banks grow.
-- Questions already seen are to be remembered in the browser and come back only when the unseen ones run out (*not built yet: see the backlog*).
-- A **"Report this question"** button copies its number and text for Barry. Nothing is sent anywhere (*not built yet: see the backlog*).
+- Questions already seen are to be remembered in the browser and come back only when the unseen ones run out.
+- A **"Report this question"** button copies its number and text for Barry. Nothing is sent anywhere.
 
 ## How it fits the engine
 
@@ -156,7 +156,7 @@ Six Feathers goes first: it takes turns, so it fits the engine as it stands, and
 4. A sample of 10 Know Your Onions questions for Barry to judge the humour, before the rest are written. *Approved 2026-12-23.*
 5. Acting out of turn, in the engine and online. *Done 2026-12-23 (`IHostedPlay`).*
 6. Know Your Onions rules, rounds, computer players and tests. *Done 2026-12-23.*
-7. The rest of the script and questions. *106 questions 2026-12-23; more are on the roadmap.*
+7. The rest of the script and questions. *All 200, 2026-12-23.*
 8. Studio, sounds, voice, help and the rest; then live. *Done 2026-12-23.*
 
 ## Left for later

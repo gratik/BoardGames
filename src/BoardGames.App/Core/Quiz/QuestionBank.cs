@@ -97,12 +97,15 @@ public static class QuestionBank
     /// <summary>The question with this number, or null if it has been taken out.</summary>
     public static Question? Find(int id) => _byId.Value.GetValueOrDefault(id);
 
-    /// <summary>A question on <paramref name="subject"/> that isn't in <paramref name="used"/> (any, once all have been).</summary>
-    public static Question Pick(Subject subject, IReadOnlySet<int> used, Random random)
+    /// <summary>
+    /// A question on <paramref name="subject"/> that isn't in <paramref name="used"/> (any, once all have been),
+    /// and that <paramref name="shown"/> hasn't come across in an earlier game while there are such.
+    /// </summary>
+    public static Question Pick(Subject subject, IReadOnlySet<int> used, Random random, QuestionMemory? shown = null)
     {
-        var all = Of(subject);
-        var fresh = all.Where(q => !used.Contains(q.Id)).ToList();
-        return fresh.Count > 0 ? fresh[random.Next(fresh.Count)] : all[random.Next(all.Count)];
+        var all = Of(subject).Select(q => q.Id).ToList();
+        var unused = all.Where(id => !used.Contains(id)).ToList();
+        return Find((shown ?? new QuestionMemory()).Choose(unused.Count > 0 ? unused : all, random))!;
     }
 
     private static IEnumerable<Question> Load()

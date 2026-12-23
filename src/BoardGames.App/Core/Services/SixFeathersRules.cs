@@ -28,7 +28,7 @@ namespace BoardGames.App.Core.Services;
 /// <see cref="AskFrom"/> + its number, to the order of its choices. The time running out is a move too
 /// (<see cref="TimeUpFrom"/>), played by the page of the player who was answering.
 /// </summary>
-public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions, INoTakeBacks, IPacedPlay
+public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions, INoTakeBacks, IPacedPlay, IRemembersQuestions
 {
     public GameType Type => GameType.SixFeathers;
 
@@ -54,6 +54,12 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
 
     public SixFeathersRules() : this(new Random()) { }
     public SixFeathersRules(Random random) => _random = random;
+
+    /// <inheritdoc/>
+    public QuestionMemory QuestionsShown { get; set; } = new();
+
+    /// <inheritdoc/>
+    public int? QuestionAsked(int from) => IsAsk(from) ? from - AskFrom : null;
 
     // ── The map ─────────────────────────────────────────────────────
 
@@ -359,7 +365,7 @@ public sealed class SixFeathersRules : IGameRules, IAiMoveProvider, IPhaseDescri
     private (int From, int To) PickQuestion(Board board)
     {
         var used = QuestionBank.All.Where(q => IsUsed(board, q.Id)).Select(q => q.Id).ToHashSet();
-        return (AskFrom + QuestionBank.Pick(SubjectNow(board)!.Value, used, _random).Id, _random.Next(Question.Orders));
+        return (AskFrom + QuestionBank.Pick(SubjectNow(board)!.Value, used, _random, QuestionsShown).Id, _random.Next(Question.Orders));
     }
 
     // ── Computer play ───────────────────────────────────────────────

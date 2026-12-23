@@ -191,6 +191,21 @@ public class OnlineTableTests
     }
 
     [Fact]
+    public async Task AShow_AvoidsWhatAnyoneAtTheTableHasSeen()
+    {
+        var (rooms, room) = await ShowAsync(2, speed: 200);
+        rooms.Join(room.Code, "bob", "Bob", "c2");
+        var straight = BoardGames.App.Core.Quiz.OnionBank.Of(BoardGames.App.Core.Quiz.Round.Straight).Select(q => q.Id).ToList();
+        room.AddQuestionsShown(straight.Take(50).ToList());
+        room.AddQuestionsShown(straight.Skip(40).SkipLast(1).ToList());
+        Assert.True(await room.MoveAsync(Player.X, KnowYourOnionsRules.StartFrom, KnowYourOnionsRules.TurnCell));
+        await UntilAsync(() => PhaseIn(room) == KnowYourOnionsRules.Phase.Listen);
+
+        Assert.Equal(straight[^1], KnowYourOnionsRules.QuestionNow(room.Engine.Board)!.Id);
+        Assert.Equal(straight[^1], ((IRemembersQuestions)room.Engine.Rules).QuestionsShown.Seen[^1]);
+    }
+
+    [Fact]
     public async Task AShow_RunsItself_AndWaitsWhileNobodyIsThere()
     {
         var (rooms, room) = await ShowAsync(3, speed: 200);

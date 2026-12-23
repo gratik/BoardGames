@@ -214,6 +214,7 @@ public sealed partial class HomeViewModel
         PendingPromotion = null;
         ValidDestinations = null;
         SyncOnlineNames();
+        UseQuestionMemory();
         NotifyStateChanged();
         await StoreAsync(RoomKey, room.Code);
     }

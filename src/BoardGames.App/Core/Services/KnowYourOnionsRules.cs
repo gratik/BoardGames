@@ -27,7 +27,7 @@ namespace BoardGames.App.Core.Services;
 /// Row 1 is the state of the show and row 2 the choices. From <see cref="SecretFrom"/> on nothing is sent to the browser: the true scores (hidden
 /// during The Chop), the question, the order of its choices, the seed and the questions used.
 /// </summary>
-public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDescriber, IMoveNotation, INoTakeBacks
+public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDescriber, IMoveNotation, INoTakeBacks, IRemembersQuestions
 {
     public GameType Type => GameType.KnowYourOnions;
     public string HostName => "Monty";
@@ -76,6 +76,12 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
 
     public KnowYourOnionsRules() : this(new Random()) { }
     public KnowYourOnionsRules(Random random) => _random = random;
+
+    /// <inheritdoc/>
+    public QuestionMemory QuestionsShown { get; set; } = new();
+
+    /// <inheritdoc/>
+    public int? QuestionAsked(int from) => from >= AskFrom && from < StartFrom ? from - AskFrom : null;
 
     // ── State ───────────────────────────────────────────────────────
 
@@ -589,8 +595,8 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
     private int Pick(Board board)
     {
         var all = OnionBank.Of(NextRound(board));
-        var fresh = all.Where(q => !IsUsed(board, q.Id)).ToList();
-        return (fresh.Count > 0 ? fresh : all)[_random.Next(fresh.Count > 0 ? fresh.Count : all.Count)].Id;
+        var unused = all.Where(q => !IsUsed(board, q.Id)).Select(q => q.Id).ToList();
+        return QuestionsShown.Choose(unused.Count > 0 ? unused : all.Select(q => q.Id).ToList(), _random);
     }
 
     // ── Computer play ───────────────────────────────────────────────
