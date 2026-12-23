@@ -5971,7 +5971,7 @@ function buildSixFeathers(B, scene, mats, state) {
 
 // ── Know Your Onions: a television studio with a curtain, a big sign and a podium each ─
 
-/** As KnowYourOnionsRules: podiums in cells 0–3, the onions still held 4–7, who is out 8–11, whose light is on 12–15. */
+/** As KnowYourOnionsRules: podiums in cells 0–3, the onions still held 4–7, who is out 8–11, whose light is on 12–15; players five and six 48 cells on. */
 function buildQuizShow(B, scene, mats, state) {
     const root = new B.TransformNode('board', scene);
     const cells = new Map();
@@ -6030,11 +6030,12 @@ function buildQuizShow(B, scene, mats, state) {
         bow.position.set(hostX + side * 0.12, 1.5, hostZ + 0.2); bow.rotation.z = side * Math.PI / 2; bow.material = mats.plastic('#ffd76a', { gloss: 0.4 });
     }
 
-    const players = state.players ?? 2, gap = players > 3 ? 2.15 : 2.5;
+    const players = state.players ?? 2, gap = players > 4 ? 1.5 : players > 3 ? 2.15 : 2.5;
     for (let p = 0; p < players; p++) {
-        const x = 1.15 + (p - (players - 1) / 2) * gap, z = 0.1;
+        const x = 1.15 + (p - (players - 1) / 2) * gap, z = players > 4 ? (p % 2 ? 0.95 : -0.35) : 0.1; // five or six stand in two rows
         const spot = (cell, dx, y, dz) => cells.set(cell, { pos: new B.Vector3(x + dx, y, z + dz), pick: null, free: true });
-        spot(p, 0, 0, 0); spot(4 + p, -0.62, 1.45, -0.05); spot(8 + p, 0.62, 1.45, -0.05); spot(12 + p, 0.2, 1.45, -0.1);
+        const at = p < 4 ? p : 48 + p - 4;
+        spot(at, 0, 0, 0); spot(4 + at, -0.62, 1.45, -0.05); spot(8 + at, 0.62, 1.45, -0.05); spot(12 + at, 0.2, 1.45, -0.1);
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 1.38 }, markerLift: 0.03 };
 }

@@ -106,7 +106,7 @@
         }
         else if (CurrentGame == GameType.KnowYourOnions && BoardSize == KnowYourOnionsRules.Size)
         {
-            <span class="yacht-cell yacht-label">@(Index < KnowYourOnionsRules.FirstOnionCell && Piece != PieceType.None ? "🎤" : "")</span>
+            <span class="yacht-cell yacht-label">@(KnowYourOnionsRules.PodiumAt(Index) != Player.None && Piece != PieceType.None ? "🎤" : "")</span>
         }
         else if (CurrentGame == GameType.LiarsDice && BoardSize == LiarsDiceRules.Size)
         {

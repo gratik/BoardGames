@@ -17,6 +17,18 @@
             <span class="quiz-who">@(_open ? NameOf(SixFeathersRules.ToAct(Board)) : NameOf(_last.By))</span>
         </header>
         <p class="quiz-text">@(_question?.Text ?? "This question has since been taken out of the game.")</p>
+        @if (_open && SixFeathersRules.IsTyped(Board))
+        {
+            @if (CanAnswer)
+            {
+                <form class="quiz-typed" @onsubmit="SendTyped" @onsubmit:preventDefault>
+                    <input @ref="_input" @bind="_typed" @bind:event="oninput" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" placeholder="Type your answer" />
+                    <button type="submit" class="btn btn-primary" disabled="@string.IsNullOrWhiteSpace(_typed)">Answer</button>
+                </form>
+            }
+        }
+        else
+        {
         <div class="quiz-choices">
             @for (int k = 0; k < 4; k++)
             {
@@ -32,6 +44,7 @@
                 </button>
             }
         </div>
+        }
         @if (_open && _secondsLeft is { } left)
         {
             <div class="quiz-timer @(left <= 10 ? "quiz-hurry" : null)">
@@ -82,13 +95,18 @@
     [Parameter, EditorRequired] public Func<Player, string> NameOf { get; set; } = default!;
     /// <summary>The choice (0–3), or null when the time has run out.</summary>
     [Parameter] public EventCallback<int?> OnAnswer { get; set; }
+    /// <summary>An answer typed, in the rule sets where the choices aren't shown.</summary>
+    [Parameter] public EventCallback<string> OnTyped { get; set; }
+    /// <summary>When the question on show was opened here, kept over a page reload; null starts its clock now.</summary>
+    [Parameter] public DateTimeOffset? AskedAt { get; set; }
 
     /// <summary>What to do next, and the buttons for it: they stand by the board, where the next click is.</summary>
     [Parameter] public string? Prompt { get; set; }
     [Parameter] public IReadOnlyList<GameAction> Actions { get; set; } = [];
     [Parameter] public EventCallback<GameAction> OnAction { get; set; }
 
-    private ElementReference _panel;
+    private ElementReference _panel, _input;
+    private string _typed = "";
     private bool _open, _answered, _focusSoon;
     private Question? _question;
     private IReadOnlyList<string>? _choices;
@@ -101,7 +119,7 @@
 
     private string Verdict => !_answered ? ""
         : _last.Right ? "Right!"
-        : $"{(_last.Choice is null ? "Out of time." : "Wrong.")} The answer is {_question?.Right ?? "shown above"}.";
+        : $"{(SixFeathersRules.RanOut(Board) ? "Out of time." : "Wrong.")} The answer is {_question?.Right ?? "shown above"}.";
 
     protected override void OnParametersSet()
     {
@@ -115,6 +133,7 @@
         {
             _timedTurn = Turn;
             _focusSoon = true;
+            _typed = "";
             StopTimer();
             if (SixFeathersRules.IsTimed(Board)) _ = RunTimerAsync((_timer = new CancellationTokenSource()).Token);
         }
@@ -125,12 +144,14 @@
     {
         if (!_focusSoon || !_open) return;
         _focusSoon = false;
-        try { await _panel.FocusAsync(); } // so 1–4 answer it, and a screen reader starts reading here
+        try { await (SixFeathersRules.IsTyped(Board) ? _input : _panel).FocusAsync(); } // so 1–4 answer it, and a screen reader starts reading here
         catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException) { }
     }
 
     private Task OnKey(KeyboardEventArgs e) =>
-        CanAnswer && !e.Repeat && e.Key is ("1" or "2" or "3" or "4") ? OnAnswer.InvokeAsync(e.Key[0] - '1') : Task.CompletedTask;
+        CanAnswer && !SixFeathersRules.IsTyped(Board) && !e.Repeat && e.Key is ("1" or "2" or "3" or "4") ? OnAnswer.InvokeAsync(e.Key[0] - '1') : Task.CompletedTask;
+
+    private Task SendTyped() => CanAnswer && !string.IsNullOrWhiteSpace(_typed) ? OnTyped.InvokeAsync(_typed) : Task.CompletedTask;
 
     // The clock runs here, on the page of the player answering; when it reaches zero, time's up is played as a move.
     private async Task RunTimerAsync(CancellationToken stop)
@@ -138,7 +159,10 @@
         try
         {
             using var tick = new PeriodicTimer(TimeSpan.FromSeconds(1));
-            for (_secondsLeft = SixFeathersRules.SecondsToAnswer; _secondsLeft > 0; _secondsLeft--)
+            var opened = DateTimeOffset.UtcNow;
+            // AskedAt can arrive after the clock has started: a reloaded page has to fetch it from the browser.
+            int Left() => SixFeathersRules.SecondsToAnswer - (int)Math.Round((DateTimeOffset.UtcNow - (AskedAt ?? opened)).TotalSeconds);
+            while ((_secondsLeft = Left()) > 0)
             {
                 await InvokeAsync(StateHasChanged);
                 await tick.WaitForNextTickAsync(stop);

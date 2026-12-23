@@ -288,6 +288,14 @@ public sealed partial class HomeViewModel
         ? new GameAction("Answer", -1, SixFeathersRules.FirstChoiceCell + k)
         : new GameAction("Time's up", SixFeathersRules.TimeUpFrom, SixFeathersRules.TurnCell));
 
+    /// <summary>Answers the question on show with what was typed.</summary>
+    public Task AnswerQuizTypedAsync(string given)
+    {
+        if (!CanAnswerQuiz) return Task.CompletedTask;
+        var (from, to) = SixFeathersRules.TypedMove(_engine.Board, given);
+        return PerformActionAsync(new GameAction("Answer", from, to));
+    }
+
     /// <summary>Plays an action's move, if it is still legal (the button may be from an older render).</summary>
     public async Task PerformActionAsync(GameAction action)
     {

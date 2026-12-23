@@ -99,11 +99,12 @@ public static class QuestionBank
 
     /// <summary>
     /// A question on <paramref name="subject"/> that isn't in <paramref name="used"/> (any, once all have been),
-    /// and that <paramref name="shown"/> hasn't come across in an earlier game while there are such.
+    /// and that <paramref name="shown"/> hasn't come across in an earlier game while there are such. Only those
+    /// that <paramref name="suits"/> allows, if it is given.
     /// </summary>
-    public static Question Pick(Subject subject, IReadOnlySet<int> used, Random random, QuestionMemory? shown = null)
+    public static Question Pick(Subject subject, IReadOnlySet<int> used, Random random, QuestionMemory? shown = null, Func<Question, bool>? suits = null)
     {
-        var all = Of(subject).Select(q => q.Id).ToList();
+        var all = Of(subject).Where(q => suits is null || suits(q)).Select(q => q.Id).ToList();
         var unused = all.Where(id => !used.Contains(id)).ToList();
         return Find((shown ?? new QuestionMemory()).Choose(unused.Count > 0 ? unused : all, random))!;
     }

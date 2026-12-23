@@ -225,6 +225,7 @@ public sealed partial class HomeViewModel : IDisposable
                 await MarkPuzzleSolvedAsync(puzzle);
             await SaveGameStateAsync();
             await FollowRoundAsync();
+            await FollowMoveClockAsync();
             await NoteQuestionsAsync();
 
             RefreshAiEvaluations();

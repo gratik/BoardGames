@@ -9,9 +9,9 @@
 <section class="show" aria-label="Know Your Onions" data-cue="@Cue" data-game="KnowYourOnions">
     <header class="show-head">
         <span class="show-round">@RoundTitle</span>
-        @if (_phase == Phase.Listen && IsTimed(Board))
+        @if (_phase is Phase.Listen or Phase.Everyone && IsTimed(Board))
         {
-            <span class="show-worth" @key="@($"w{Turn}")"><span class="sr-only">Worth </span><output data-falls data-worth="@Worth(Board)" data-from="@Clock(Board)" data-holds="@ValueHolds" data-half="@ValueHalf">@Onions(ValueAt(Board, Clock(Board)))</output> onions</span>
+            <span class="show-worth" @key="@($"w{Turn}")"><span class="sr-only">Worth </span><output data-falls data-worth="@Worth(Board)" data-from="@(Clock(Board) + (int)(Before.TotalMilliseconds / 100))" data-holds="@ValueHolds" data-half="@ValueHalf">@Onions(ValueAt(Board, Clock(Board)))</output> onions</span>
         }
         else if (_stake > 0 && _phase is Phase.Answer)
         {
@@ -61,6 +61,13 @@
             }
             else { <p class="show-text">@q.Text</p> }
 
+            @if (_phase == Phase.Answer && CanAnswer && TypesNow)
+            {
+                <form class="show-typed" @onsubmit="SendTyped" @onsubmit:preventDefault>
+                    <input @ref="_input" @bind="_typed" @bind:event="oninput" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="The real title" placeholder="Type the real title" />
+                    <button type="submit" class="btn btn-primary" disabled="@string.IsNullOrWhiteSpace(_typed)">Answer</button>
+                </form>
+            }
             @if (ShowsChoices)
             {
                 <div class="show-choices @(_choices.Count == 3 ? "show-three" : null)">
@@ -69,14 +76,51 @@
                         int choice = k;
                         bool right = _reveals && RightAt(Board) == k;
                         bool wrong = !right && (IsStruck(Board, k) && _round != Round.ThisThat || _phase == Phase.Chopped && _choice == k);
-                        <button type="button" class="show-choice @(right ? "show-right" : wrong ? "show-wrong" : null)" data-key="@(k + 1)" disabled="@(!CanAnswer || wrong)"
-                                @onclick="() => Act(-1, FirstChoiceCell + choice)">
+                        bool mine = _phase == Phase.Everyone && Seats.Count == 1 && PickOf(Board, Seats[0])?.Choice == k;
+                        <button type="button" class="show-choice @(right ? "show-right" : wrong ? "show-wrong" : mine ? "show-mine" : null)" data-key="@(k + 1)" disabled="@(!(CanAnswer || PicksAlone) || wrong)"
+                                @onclick="() => _phase == Phase.Everyone ? Pick(Seats[0], choice) : Act(-1, FirstChoiceCell + choice)">
                             <kbd aria-hidden="true">@(k + 1)</kbd><span>@_choices[k]</span>
                             @if (right) { <span class="show-mark">✓<span class="sr-only"> right answer</span></span> }
                             @if (wrong) { <span class="show-mark">✗<span class="sr-only"> wrong</span></span> }
                         </button>
                     }
                 </div>
+            }
+            @if (_phase == Phase.Everyone)
+            {
+                @if (Seats.Count > 1)
+                {
+                    <p class="show-ask">Each pick a number. Look away while the others do.</p>
+                    @foreach (var seat in Seats)
+                    {
+                        <div class="show-picks" style="--seat:@ColourOf(seat)" role="group" aria-label="@($"{NameOf(seat)}'s answer")">
+                            <span class="show-name">@NameOf(seat)</span>
+                            @if (HasPicked(Board, seat)) { <span>Locked in</span> }
+                            else
+                            {
+                                @for (int k = 0; k < 4; k++)
+                                {
+                                    int choice = k;
+                                    <button type="button" class="btn btn-sm btn-outline" aria-label="@_choices[k]" @onclick="() => Pick(seat, choice)">@(k + 1)</button>
+                                }
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    int waiting = PlayerTurns.InPlay(Board.Players).Count(p => !HasPicked(Board, p));
+                    <p class="show-ask" role="status">@(Seats.Count == 1 && HasPicked(Board, Seats[0]) ? $"Locked in. Waiting for {waiting} more." : "Pick your answer. Nobody sees it until everyone is in.")</p>
+                }
+            }
+            @if (_phase == Phase.Reveal && IsEveryone(Board) && _round != Round.ThisThat)
+            {
+                <ul class="show-results">
+                    @foreach (var p in PlayerTurns.InPlay(Board.Players))
+                    {
+                        <li><strong>@NameOf(p)</strong> @(PickOf(Board, p) is { } pick ? $"{(pick.Choice == RightAt(Board) ? "✓ +" : "✗ −")}{Onions(pick.Stake)}" : "said nothing")</li>
+                    }
+                </ul>
             }
             @if (_phase == Phase.Reveal && (q.Fact.Length > 0 || q.Sources.Count > 0))
             {
@@ -92,7 +136,7 @@
 
     @if (IsTimed(Board) && _phase is Phase.Answer or Phase.Sort)
     {
-        <div class="show-timer" @key="@($"t{Turn}")" aria-hidden="true"><div style="animation-duration:@(AnswerMs(Board))ms"></div></div>
+        <div class="show-timer" @key="@($"t{Turn}")" aria-hidden="true"><div style="animation-duration:@(AnswerMs(Board))ms;animation-delay:-@((int)Before.TotalMilliseconds)ms"></div></div>
     }
 
     <div class="show-buttons">
@@ -145,7 +189,7 @@
     <ul class="show-podiums" aria-label="Scores">
         @foreach (var p in PlayerTurns.InPlay(Board.Players))
         {
-            bool lit = Answering(Board) == p || _phase == Phase.Chopped && _by == p;
+            bool lit = Answering(Board) == p || _phase == Phase.Everyone && HasPicked(Board, p) || _phase == Phase.Chopped && _by == p;
             <li class="@(lit ? "show-lit" : null) @(IsOut(Board, p) ? "show-out" : null)" style="--seat:@ColourOf(p)">
                 <span class="show-name">@NameOf(p)</span>
                 <strong class="show-score">@(_phase is Phase.Chop or Phase.Chopped || _round == Round.Chop && _phase == Phase.Answer ? "?" : Onions(ShownScore(Board, p)))</strong>
@@ -163,11 +207,13 @@
     [Parameter] public int Turn { get; set; }
     [Parameter, EditorRequired] public Func<Player, string> NameOf { get; set; } = default!;
     [Parameter, EditorRequired] public Func<Player, string> ColourOf { get; set; } = default!;
+    /// <summary>How long this position had already been up when the page was loaded, so its clocks carry on.</summary>
+    [Parameter] public TimeSpan Before { get; set; }
     /// <summary>A person's move, as the rules code it.</summary>
     [Parameter] public EventCallback<(int From, int To)> OnMove { get; set; }
 
-    /// <summary>One shared keyboard: a key in each corner. Alone, the space bar.</summary>
-    private static readonly string[] BuzzKeys = ["q", "p", "z", "m"];
+    /// <summary>One shared keyboard: a key in each corner, and two more between. Alone, the space bar.</summary>
+    private static readonly string[] BuzzKeys = ["q", "p", "z", "m", "t", "b"];
 
     private Phase _phase;
     private Round _round;
@@ -181,12 +227,21 @@
     private bool _reveals;
 
     private string KeyOf(Player seat) => Seats.Count > 1 ? BuzzKeys[(int)seat - 1] : " ";
+    private ElementReference _input;
+    private string _typed = "";
+    private bool _typing;
+
+    /// <summary>Whether a Mangled title is to be typed.</summary>
+    private bool TypesNow => IsTyped(Board) && _round == Round.Mangled;
+    /// <summary>Whether everyone is answering and this page's one player still has to.</summary>
+    private bool PicksAlone => Seats.Count == 1 && CanPick(Board, Seats[0]);
     private bool CanAnswer => _phase is Phase.Answer or Phase.Sort && Seats.Contains(Answering(Board));
 
     // A mangled title's choices are kept back until someone has buzzed.
     private bool ShowsChoices => _round switch
     {
-        Round.Mangled => _phase is Phase.Answer or Phase.Reveal || Enumerable.Range(0, 4).Any(k => IsStruck(Board, k)),
+        Round.Mangled when IsTyped(Board) => _phase == Phase.Reveal,
+        Round.Mangled => _phase is Phase.Answer or Phase.Reveal or Phase.Everyone || Enumerable.Range(0, 4).Any(k => IsStruck(Board, k)),
         Round.ThisThat => _phase == Phase.Sort,
         Round.Chop => !IsTimed(Board),
         _ => true,
@@ -207,6 +262,7 @@
         Phase.Ready when Number(Board) == 0 => "theme",
         Phase.Listen when _outcome == Outcome.None => "ask",
         Phase.Listen => "wrong",
+        Phase.Everyone => Clock(Board) == 0 ? "ask" : "pass",
         Phase.Answer when IsTimed(Board) => Passer(Board) != Player.None ? "onion" : "buzz",
         Phase.Answer or Phase.Sort or Phase.Reveal or Phase.Chopped => _outcome == Outcome.Right ? "right" : _outcome == Outcome.None ? "ask" : "wrong",
         Phase.Chop => Passing(Board) == 0 ? "ask" : "pass",
@@ -223,7 +279,29 @@
         _reveals = _phase == Phase.Reveal || _phase == Phase.Chopped && !IsTimed(Board);
         _says = OnionScript.Say(Board, NameOf).Trim();
         if (_phase != Phase.Listen) _passing = Player.None;
+        bool typing = _phase == Phase.Answer && CanAnswer && TypesNow;
+        if (typing && !_typing) (_typed, _focusSoon) = ("", true);
+        _typing = typing;
     }
+
+    private bool _focusSoon;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusSoon || !_typing) return;
+        _focusSoon = false;
+        try { await _input.FocusAsync(); }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException) { }
+    }
+
+    private Task SendTyped()
+    {
+        if (!_typing || string.IsNullOrWhiteSpace(_typed)) return Task.CompletedTask;
+        var (from, to) = TypedMove(Board, _typed);
+        return Act(from, to);
+    }
+
+    private Task Pick(Player seat, int choice) => Act(PickBy(seat, Clock(Board)), FirstChoiceCell + choice);
 
     private Task Act(int from, int to) => OnMove.InvokeAsync((from, to));
 

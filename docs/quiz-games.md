@@ -5,7 +5,7 @@ Barry asked for two quiz games on 2026-12-23, to be the next items built: one li
 | | **Six Feathers** (trivia board game) | **Know Your Onions** (comedy quiz show) |
 |---|---|---|
 | Feels like | An evening round the table | A daft TV show with a rude-ish host |
-| Players | 2 to 6, computers included | 2 to 4, computers included |
+| Players | 2 to 6, computers included | 2 to 6, computers included |
 | Turn or race | Turns | First to buzz |
 | Questions | A large bank of plain ones | A small bank, each written with its own jokes |
 | Hardest part | Good, correct questions | Being funny, and fair buzzing |
