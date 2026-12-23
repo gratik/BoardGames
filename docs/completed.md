@@ -404,3 +404,4 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Tsoro and Owela** (2026-12-23): Tsoro on 7 pits a row and Owela on 12, beside the 8-pit games.
 - [x] **Belot** (2026-12-23): four more rule sets, two with the full Bulgarian rules (contra and recontra, declaring with your first card and choosing between a four and a run, hanging points, exact rounding, a valat that cannot end the game, play to the right) and two of Croatian bela to 1001 or 501.
 - [x] **Baloot** (2026-12-23): two "full rules" sets with doubling, triple, four and gahwa, locked and open play, ashkal, projects declared by the player and shown after the first trick, and play to the right.
+- [x] **The Landlord's Game** (2026-12-23): two "all the patent's rules" sets with the opening draw of twelve lot tickets, railroad jumps on a double, half rent to a player already on the lot (and no room for a third), and loans between players.

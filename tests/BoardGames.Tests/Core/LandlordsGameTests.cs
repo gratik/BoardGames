@@ -348,4 +348,150 @@ public class LandlordsGameTests
         Assert.NotEqual(GameResult.InProgress, engine.Result);
         Assert.All(PlayerTurns.InPlay(players), p => Assert.True(L.Finished(engine.Board, p)));
     }
+
+    // ── All the patent's rules ──────────────────────────────────────
+
+    private static (L Rules, Board Board) PatentGame(int players = 2)
+    {
+        var (rules, board) = NewGame(players, 2);
+        rules.ExecuteMove(board, L.DrawFrom + 5, L.DiceCell, Player.X);
+        for (int k = 0; k < L.TicketsDrawn; k++) rules.ExecuteMove(board, L.DeclineFrom, L.CellOf(L.DrawnLots(board)[k]), L.ToAct(board));
+        return (rules, board);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void Patent_TwelveTicketsAreDrawn_AndEachMayBeBought(int players)
+    {
+        var (rules, board) = NewGame(players, 2);
+        Assert.Equal(L.Phase.Draw, L.PhaseOf(board));
+        rules.ExecuteMove(board, L.DrawFrom + 5, L.DiceCell, Player.X);
+        var lots = L.DrawnLots(board);
+        Assert.Equal(12, lots.Distinct().Count());
+        Assert.All(lots, s => Assert.Equal(L.Kind.Lot, L.Track[s].Kind));
+        rules.ExecuteMove(board, L.BuyFrom, L.CellOf(lots[0]), Player.X);
+        Assert.Equal(Player.X, L.Holder(board, lots[0]));
+        Assert.Equal(500 - L.Track[lots[0]].Price, L.Cash(board, Player.X));
+        for (int k = 1; k < 12; k++)
+        {
+            Assert.Equal((Player)(k % players + 1), L.ToAct(board));
+            rules.ExecuteMove(board, L.DeclineFrom, L.CellOf(lots[k]), L.ToAct(board));
+        }
+        Assert.Equal(L.Phase.Roll, L.PhaseOf(board));
+        Assert.Equal(Player.X, L.ToAct(board));
+    }
+
+    [Fact]
+    public void Patent_ADoublePastARailroad_MayJumpToTheNext()
+    {
+        var (rules, board) = PatentGame();
+        Put(board, Player.X, 3);
+        Roll(rules, board, Player.X, 2, 2); // past the railroad on 5
+        Assert.Equal(L.Phase.Jump, L.PhaseOf(board));
+        var other = board.Clone();
+        var before = board.Clone();
+        rules.ExecuteMove(board, L.JumpFrom, L.CellOf(3), Player.X);
+        Assert.Equal(17, L.SpaceOf(board, Player.X));
+        Assert.Equal(Player.X, L.Holder(board, 17)); // took the light charter
+        Assert.Contains("Light franchise", rules.Describe(before, board, L.JumpFrom, L.CellOf(3), Player.X));
+        rules.ExecuteMove(other, L.StayFrom, L.CellOf(3), Player.X);
+        Assert.Equal(7, L.SpaceOf(other, Player.X));
+        // Stopping on the railroad isn't passing it, and nor does a plain throw jump.
+        var (r2, b2) = PatentGame();
+        Put(b2, Player.X, 3);
+        Roll(r2, b2, Player.X, 1, 1);
+        Assert.Equal(5, L.SpaceOf(b2, Player.X));
+        Put(b2, Player.O, 3);
+        Roll(r2, b2, Player.O, 1, 3);
+        Assert.Equal(7, L.SpaceOf(b2, Player.O));
+    }
+
+    [Fact]
+    public void Patent_TheSecondOnALotPaysTheFirstHalf_AndThereIsNoRoomForAThird()
+    {
+        var (rules, board) = PatentGame(3);
+        int lot = 24;
+        Assert.Equal(L.Kind.Lot, L.Track[lot].Kind);
+        Put(board, Player.O, lot);
+        Put(board, Player.X, lot - 3);
+        Roll(rules, board, Player.X, 1, 2);
+        int half = (L.Track[lot].Rent + 1) / 2;
+        Assert.Equal(500 - half, L.Cash(board, Player.X));
+        Assert.Equal(500 + half, L.Cash(board, Player.O));
+        Assert.Equal(Player.O, L.ToAct(board)); // nothing to decide
+        Put(board, Player.O, 0);
+        Put(board, Player.P3, lot);
+        Put(board, Player.O, lot - 3);
+        Roll(rules, board, Player.O, 1, 2);
+        Assert.Equal(lot - 1, L.SpaceOf(board, Player.O));
+    }
+
+    [Fact]
+    public void Patent_AnOwnerStandingThereTakesTheWholeRent()
+    {
+        var (rules, board) = PatentGame();
+        board.MakeMove(L.CellOf(24), Player.O, PieceType.Pawn);
+        Put(board, Player.O, 24);
+        Put(board, Player.X, 21);
+        Roll(rules, board, Player.X, 1, 2);
+        Assert.Equal(500 - L.Track[24].Rent, L.Cash(board, Player.X));
+    }
+
+    [Fact]
+    public void Patent_PlayersLendToEachOther()
+    {
+        var (rules, board) = PatentGame();
+        Assert.DoesNotContain(rules.GetActions(board, Player.X), a => a.From >= L.AskFrom && a.From < L.LendFrom); // no lots, no loan
+        board.MakeMove(L.CellOf(24), Player.X, PieceType.Pawn);
+        board.SetCount(L.CellOf(24), 0);
+        int ask = L.AskFrom + 10 + 1; // O, at $10
+        rules.ExecuteMove(board, ask, L.PurseCell(Player.O), Player.X);
+        Assert.Equal(Player.O, L.ToAct(board));
+        rules.ExecuteMove(board, L.LendFrom, L.CellOf(L.SpaceOf(board, Player.O)), Player.O);
+        Assert.Equal(Player.X, L.ToAct(board));
+        Assert.Equal(600, L.Cash(board, Player.X));
+        Assert.Equal(400, L.Cash(board, Player.O));
+        Assert.Equal(500, L.Worth(board, Player.O));
+        Put(board, Player.X, 38);
+        Roll(rules, board, Player.X, 1, 3); // past Mother Earth to Bread: wages, $10 to O, $5
+        Assert.Equal(600 + 100 - 10 - 5, L.Cash(board, Player.X));
+        Assert.Equal(410, L.Cash(board, Player.O));
+        Put(board, Player.O, 1);
+        Roll(rules, board, Player.O, 1, 3);
+        rules.ExecuteMove(board, L.RepayLoanFrom + 1, L.PurseCell(Player.O), Player.X);
+        Assert.Equal(0, L.LoanRate(board, Player.X, Player.O));
+        // Asked and refused: not again this turn.
+        rules.ExecuteMove(board, ask, L.PurseCell(Player.O), Player.X);
+        rules.ExecuteMove(board, L.RefuseFrom, L.CellOf(L.SpaceOf(board, Player.O)), Player.O);
+        Assert.DoesNotContain(rules.GetActions(board, Player.X), a => a.From >= L.AskFrom && a.From < L.LendFrom);
+    }
+
+    [Theory]
+    [InlineData(2, Difficulty.Easy)]
+    [InlineData(4, Difficulty.Easy)]
+    [InlineData(3, Difficulty.Medium)]
+    [InlineData(4, Difficulty.Hard)]
+    public void Patent_GamesFinish_AndEveryMoveIsDescribed(int players, Difficulty level)
+    {
+        for (int seed = 0; seed < 25; seed++)
+        {
+            var rules = new L(new Random(seed));
+            var board = new Board(new BoardConfiguration(L.Size, L.Size) { Players = players, Variant = 2 });
+            rules.InitializeBoard(board);
+            for (int moves = 0; rules.CheckResult(board) == GameResult.InProgress; moves++)
+            {
+                Assert.True(moves < 5000, "The game should end.");
+                var p = L.ToAct(board);
+                Assert.NotNull(rules.DescribePhase(board, p));
+                Assert.NotEmpty(rules.GetActions(board, p));
+                int m = rules.ChooseAiMove(board, p, level)!.Value, from = m / 10000 - 1, to = m % 10000;
+                Assert.Contains(to, rules.GetValidDestinations(board, from, p));
+                var before = board.Clone();
+                rules.ExecuteMove(board, from, to, p);
+                Assert.False(string.IsNullOrEmpty(rules.Describe(before, board, from, to, p)));
+            }
+        }
+    }
 }

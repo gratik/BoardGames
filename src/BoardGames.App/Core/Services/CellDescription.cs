@@ -948,6 +948,10 @@ public static class CellDescription
             {
                 (int)LandlordsGameRules.Phase.Buy => $"{Name(owner)} is deciding whether to buy",
                 (int)LandlordsGameRules.Phase.Luxury => $"{Name(owner)} is deciding on a luxury",
+                (int)LandlordsGameRules.Phase.Draw => $"{Name(owner)} draws the lot tickets",
+                (int)LandlordsGameRules.Phase.Ticket => $"{Name(owner)} is deciding on a lot ticket",
+                (int)LandlordsGameRules.Phase.Jump => $"{Name(owner)} may jump a railroad",
+                (int)LandlordsGameRules.Phase.Loan => $"{Name(owner)} is asked for a loan",
                 _ => $"{Name(owner)} rolls next",
             };
         if (index == LandlordsGameRules.TreasuryCell) return $"Public treasury, ${count} taken";
