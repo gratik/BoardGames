@@ -145,4 +145,67 @@ public class OnlineTableTests
         Assert.Equal("k1", seats[0].Key);
         Assert.Equal("Ann", seats[0].Name);
     }
+
+    // ── Hosted shows ────────────────────────────────────────────────
+
+    private static async Task<(OnlineRoomService Rooms, OnlineRoom Room)> ShowAsync(int players, double speed = 1)
+    {
+        var rooms = new OnlineRoomService(Scopes());
+        var config = new BoardConfiguration(KnowYourOnionsRules.Size, KnowYourOnionsRules.Size, 1) { Players = players };
+        var room = await rooms.CreateAsync("ann", "Ann", GameType.KnowYourOnions, config, "c1");
+        room.ShowSpeed = speed;
+        return (rooms, room);
+    }
+
+    private static async Task UntilAsync(Func<bool> done)
+    {
+        for (int k = 0; k < 1500 && !done(); k++) await Task.Delay(10);
+        Assert.True(done());
+    }
+
+    private static KnowYourOnionsRules.Phase PhaseIn(OnlineRoom room) => KnowYourOnionsRules.PhaseOf(room.Engine.Board);
+
+    [Fact]
+    public async Task AShow_StartsWhenSomeonePresses_AndTakesOnlyTheFirstOfTwoBuzzes()
+    {
+        var (rooms, room) = await ShowAsync(2, speed: 10);
+        var start = (From: KnowYourOnionsRules.StartFrom + 5, To: KnowYourOnionsRules.TurnCell);
+        Assert.False(await room.MoveAsync(Player.X, start.From, start.To)); // nobody to play against yet
+        rooms.Join(room.Code, "bob", "Bob", "c2");
+        Assert.True(await room.MoveAsync(Player.O, start.From, start.To)); // either may
+        await UntilAsync(() => PhaseIn(room) == KnowYourOnionsRules.Phase.Listen);
+
+        Assert.False(await room.MoveAsync(Player.X, KnowYourOnionsRules.TimeUpFrom, KnowYourOnionsRules.TurnCell)); // the host's to play
+        Assert.False(await room.MoveAsync(Player.X, KnowYourOnionsRules.BuzzFrom(Player.O, 0), KnowYourOnionsRules.PodiumCell(Player.O))); // not X's buzzer
+
+        var buzzes = await Task.WhenAll(new[] { Player.O, Player.X }.Select(p =>
+            Task.Run(() => room.MoveAsync(p, KnowYourOnionsRules.BuzzFrom(p, 0), KnowYourOnionsRules.PodiumCell(p)))));
+        Assert.Single(buzzes, taken => taken);
+
+        var first = KnowYourOnionsRules.Answering(room.Engine.Board);
+        Assert.Equal(first, room.Engine.MoveMovers[^1]);
+        int choice = KnowYourOnionsRules.FirstChoiceCell + KnowYourOnionsRules.RightAt(room.Engine.Board);
+        Assert.False(await room.MoveAsync(first == Player.X ? Player.O : Player.X, -1, choice));
+        Assert.True(await room.MoveAsync(first, -1, choice));
+        Assert.True(KnowYourOnionsRules.Score(room.Engine.Board, first) > 0);
+    }
+
+    [Fact]
+    public async Task AShow_RunsItself_AndWaitsWhileNobodyIsThere()
+    {
+        var (rooms, room) = await ShowAsync(3, speed: 200);
+        room.FillWithComputers(Player.X);
+        Assert.Equal(KnowYourOnionsRules.Phase.Opening, PhaseIn(room));
+        Assert.True(await room.MoveAsync(Player.X, KnowYourOnionsRules.StartFrom, KnowYourOnionsRules.TurnCell));
+        await UntilAsync(() => room.Engine.MoveHistory.Count > 4);
+
+        rooms.Disconnect(room, "ann", "c1");
+        await Task.Delay(50);
+        int still = room.Engine.MoveHistory.Count;
+        await Task.Delay(400);
+        Assert.Equal(still, room.Engine.MoveHistory.Count);
+
+        rooms.Rejoin(room.Code, "ann", "c3");
+        await UntilAsync(() => room.Engine.Result != GameResult.InProgress);
+    }
 }

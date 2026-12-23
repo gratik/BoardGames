@@ -144,6 +144,7 @@ export class PieceFactory {
             case 'Concentration': return piece === 'King' ? this.pairsPile(owner, variant) : piece === 'Mark' ? null : this.crazyCard(variant);
             case 'LetterMaze': return this.mazePiece(piece, owner, variant);
             case 'Shires': return this.shiresPiece(piece, owner, variant);
+            case 'KnowYourOnions': return piece === 'King' ? this.podium(owner, variant) : piece === 'Pawn' ? this.onion('#d9a24a') : this.podiumLamp(owner, piece === 'Hit');
             case 'SixFeathers': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.owl(owner, parseInt(variant, 10) || 0) : null;
             case 'Timberstack': return piece === 'Pawn' ? this.timberBlock(variant) : null;
             case 'Minesweeper': return this.minePiece(piece, variant);
@@ -762,7 +763,56 @@ export class PieceFactory {
         return root;
     }
 
-    /** White dice showing the dice still to play (variant = comma-separated values). */
+    /** Know Your Onions: a contestant's podium in their colour, the score on its front, and the contestant (an onion) behind it. */
+    podium(owner, score) {
+        const B = this.B, root = this.root(`podium-${owner}-${score}`), colour = this.ownerHex(owner);
+        const add = (m, mat, x, y, z) => { m.position.set(x, y, z); m.material = mat; m.parent = root; return m; };
+        const box = (width, height, depth) => B.MeshBuilder.CreateBox('podium', { width, height, depth }, this.scene);
+        const shell = this.mats.plastic(colour, { gloss: 0.5 }), dark = this.mats.plastic('#1c1420', { gloss: 0.6 });
+        add(box(1.7, 1.35, 0.7), shell, 0, 0.675, 0);
+        add(box(1.9, 0.1, 0.9), dark, 0, 1.4, 0);
+        const n = Number(score), text = (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('en-US');
+        const face = add(B.MeshBuilder.CreatePlane('podium', { width: 1.45, height: 0.62 }, this.scene), this.mats.canvas(`score-${text}`, 384, 164, (ctx, w, h) => {
+            ctx.fillStyle = '#120a10'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = n < 0 ? '#ff7a6a' : '#ffd76a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = `700 ${text.length > 6 ? 84 : 104}px "Courier New", monospace`;
+            ctx.fillText(text, w / 2, h / 2 + 6);
+        }, { emissive: 0.6 }), 0, 0.8, -0.356);
+        face.isPickable = false;
+        const guest = this.onion(colour);
+        guest.scaling.setAll(2.1); guest.position.set(0, 1.35, 0.75); guest.parent = root;
+        return root;
+    }
+
+    /** An onion with a face: a player's own to pass, or (in their colour) the contestant. */
+    onion(hex) {
+        const B = this.B, root = this.root(`onion-${hex}`);
+        const add = (m, mat, x, y, z) => { m.position.set(x, y, z); m.material = mat; m.parent = root; return m; };
+        const ball = (d, segments = 16) => B.MeshBuilder.CreateSphere('onion', { diameter: d, segments }, this.scene);
+        const skin = this.mats.plastic(hex, { gloss: 0.6 }), white = this.mats.plastic('#fffdf4', { gloss: 0.5 }), black = this.mats.plastic('#17130f', { gloss: 0.9 }), green = this.mats.plastic('#5f8f3a', { gloss: 0.3 });
+        add(ball(0.5, 20), skin, 0, 0.22, 0).scaling.set(1.05, 0.88, 1.05);
+        const neck = B.MeshBuilder.CreateCylinder('onion', { diameterTop: 0.06, diameterBottom: 0.24, height: 0.2, tessellation: 16 }, this.scene);
+        add(neck, skin, 0, 0.47, 0);
+        for (const tilt of [-0.4, 0, 0.45]) {
+            const shoot = B.MeshBuilder.CreateCylinder('onion', { diameterTop: 0, diameterBottom: 0.05, height: 0.24, tessellation: 8 }, this.scene);
+            add(shoot, green, -tilt * 0.14, 0.64, 0).rotation.z = tilt;
+        }
+        for (const side of [-1, 1]) {
+            add(ball(0.12, 12), white, side * 0.09, 0.28, -0.22);
+            add(ball(0.055, 10), black, side * 0.085, 0.28, -0.275);
+        }
+        return root;
+    }
+
+    /** The lamp on a podium: lit for whoever is answering, red for whoever is out of the question. */
+    podiumLamp(owner, lit) {
+        const root = this.root(`lamp-${owner}-${lit}`);
+        const dome = this.B.MeshBuilder.CreateSphere('lamp', { diameter: 0.34, segments: 16, slice: 0.5 }, this.scene);
+        dome.material = this.mats.plastic(lit ? '#ffe680' : '#7a1d1d', { gloss: 0.8, emissive: lit ? 0.9 : 0.1 });
+        dome.parent = root;
+        return root;
+    }
+
     /** Six Feathers: an owl in its player's colour, wearing each feather it has won (a bitmask) in its wings. */
     owl(owner, won) {
         const B = this.B;
@@ -794,6 +844,7 @@ export class PieceFactory {
         return root;
     }
 
+    /** White dice showing the dice still to play (variant = comma-separated values). */
     dice(variant) {
         const B = this.B;
         const values = variant.split(',').map(Number).filter(v => v >= 1 && v <= 6);

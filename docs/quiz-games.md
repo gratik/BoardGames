@@ -75,7 +75,7 @@ A full show has 6 straight questions, 2 Mangled, 1 The Fib and 1 This, That or B
 | **Straight question** | General knowledge asked from an odd angle, four choices | See the sample below |
 | **Mangled** | A title written as words that only sound like it. Two hints appear as the value falls; buzz, then pick from four | "Juror Sick Bark". Hint: a film. Hint: dinosaurs, poor fencing. (*Jurassic Park*) |
 | **The Fib** | Three are true, one is made up. Find the made-up one | Which was never an Olympic event: tug of war, town planning, rope climbing, competitive ironing? (Ironing) |
-| **This, That or Both** | Whoever is last plays alone: 7 names, 30 seconds, a fifth of the question's value won or lost on each | Shakespeare character, moon of Uranus, or both? Puck (both), Umbriel (moon), Hamlet (character), Titania (both), Belinda (moon), Juliet (both), Macbeth (character) |
+| **This, That or Both** | Whoever is last plays alone: 7 names, 5 seconds each (planned as 30 seconds in all), a fifth of the question's value won or lost on each | Shakespeare character, moon of Uranus, or both? Puck (both), Umbriel (moon), Hamlet (character), Titania (both), Belinda (moon), Juliet (both), Macbeth (character) |
 | **The Chop** (the final) | A linking clue, then 7 prompts. Possible matches drift past one at a time; hit your buzzer on the right one. 2,000 won or lost each time, scores hidden until the end | Clue: *capital cities*. Prompt: *Australia*. Past go Sydney, Melbourne, **Canberra**… |
 
 ### Tone, with a sample
@@ -153,11 +153,11 @@ Six Feathers goes first: it takes turns, so it fits the engine as it stands, and
 1. Question bank and the first 1,195 questions. *Done 2026-12-23.*
 2. Six Feathers rules, computer players and tests; measure lengths and levels. *Done 2026-12-23.*
 3. Six Feathers question panel, 3D board, help and the rest; then live. *Done 2026-12-23.*
-4. A sample of 10 Know Your Onions questions for Barry to judge the humour, before the rest are written.
-5. Acting out of turn, in the engine and online.
-6. Know Your Onions rules, rounds, computer players and tests.
-7. The rest of the script and questions.
-8. Studio, sounds, voice, help and the rest; then live.
+4. A sample of 10 Know Your Onions questions for Barry to judge the humour, before the rest are written. *Approved 2026-12-23.*
+5. Acting out of turn, in the engine and online. *Done 2026-12-23 (`IHostedPlay`).*
+6. Know Your Onions rules, rounds, computer players and tests. *Done 2026-12-23.*
+7. The rest of the script and questions. *106 questions 2026-12-23; more are on the roadmap.*
+8. Studio, sounds, voice, help and the rest; then live. *Done 2026-12-23.*
 
 ## Left for later
 

@@ -27,7 +27,7 @@ public sealed partial class HomeViewModel
 
     /// <summary>True when this browser may not move right now (replaying, or not your online turn).</summary>
     public bool InputLocked => IsReplaying || TutorialBusy || Puzzle is { Status: not PuzzleStatus.Playing } || SharedView is not null
-        || (IsOnline && (Room is null || !Room.IsFull || _engine.CurrentPlayer != Seat));
+        || (IsOnline && (Room is null || !Room.IsFull || (Show is null ? _engine.CurrentPlayer != Seat : Seat == Player.None)));
 
     private const string ClientIdKey = "bg_client_id";
     private const string RoomKey = "bg_online_room";

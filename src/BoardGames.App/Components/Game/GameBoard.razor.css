@@ -30,6 +30,9 @@
     .board-canvas-wrap { height: min(calc(100svh - 10rem), 100vw); min-height: 320px; }
 }
 
+/* The quiz show's studio is scenery: kept short, so the question and the buzzers under it are on screen too. */
+.board-studio .board-canvas-wrap { height: clamp(210px, calc(100vh - 40rem), 520px); min-height: 0; }
+
 .board-canvas {
     display: block;
     width: 100%;

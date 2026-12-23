@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Services;
 
 namespace BoardGames.App.Core.Models;
@@ -297,6 +298,11 @@ public static class GameCatalog
             Icon: "🦉", Tagline: "A trivia quiz round a woodland board: win feathers by answering questions, then fly home for the last one. For 2 to 6",
             PlayerCounts: SixFeathersRules.PlayerCounts,
             Variants: SixFeathersRules.Variants.Select(v => new GameVariant(v, SixFeathersRules.Size)).ToList()),
+        new(GameType.KnowYourOnions, "Know Your Onions", typeof(KnowYourOnionsRules), KnowYourOnionsRules.Size,
+            FirstSide: "First podium", SecondSide: "Second podium",
+            Icon: "🧅", Tagline: "A late-night quiz show with a weary host: buzz first, answer fast, and pass your onion to a rival who doesn't know. For 2 to 4",
+            PlayerCounts: KnowYourOnionsRules.PlayerCounts,
+            Variants: KnowYourOnionsRules.Variants.Select(v => new GameVariant(v, KnowYourOnionsRules.Size)).ToList()),
         new(GameType.LiarsDice, "Liar's Dice", typeof(LiarsDiceRules), LiarsDiceRules.Size,
             FirstSide: "Bid first", SecondSide: "Bid second",
             Icon: "🤥", Tagline: "Five dice under your cup and a bid on everyone's: raise it, or call it a lie. Bluffing for 2 to 6",
@@ -423,6 +429,9 @@ public static class GameCatalog
     /// <summary>Whether the status bar should show each side's captured pieces.</summary>
     public static bool ShowsCaptures(GameType game) => ByType.TryGetValue(game, out var d) && d.ShowsCaptures;
 
+    /// <summary>A show run by a host against the clock, where anyone may act at any moment.</summary>
+    public static bool IsHosted(GameType game) => ByType.TryGetValue(game, out var d) && typeof(IHostedPlay).IsAssignableFrom(d.RulesType);
+
     /// <summary>Whether the game is played alone (patience).</summary>
     public static bool IsSolo(GameType game) => ByType.TryGetValue(game, out var d) && d.Solo;
 
@@ -465,6 +474,7 @@ public static class GameCatalog
             GameType.LetterMaze => ("🔤", false),
             GameType.Shires => ("🗺️", false),
             GameType.SixFeathers => ("🦉", false),
+            GameType.KnowYourOnions => ("🎤", false),
             GameType.Nim or GameType.Timberstack => ("🪵", false),
             GameType.Sprouts => (first ? "✏️" : "🖊️", false),
             GameType.Morabaraba => (first ? "🐂" : "🐄", false),

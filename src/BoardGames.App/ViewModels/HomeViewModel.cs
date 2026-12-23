@@ -87,9 +87,9 @@ public sealed partial class HomeViewModel : IDisposable
     public TimeControl? Clock { get; private set; }
 
     /// <summary>Clocks are for two players taking turns: not against each other's computers, nor in a lesson or puzzle.</summary>
-    public bool IsClockSupported => Mode != GameMode.CvC && !IsSolo && PlayerCount == 2 && Tutorial is null && Puzzle is null && SharedView is null;
+    public bool IsClockSupported => !GameCatalog.IsHosted(SelectedGame) && Mode != GameMode.CvC && !IsSolo && PlayerCount == 2 && Tutorial is null && Puzzle is null && SharedView is null;
 
-    private TimeControl? ClockFor(GameMode mode, int players) => mode != GameMode.CvC && players == 2 ? Clock : null;
+    private TimeControl? ClockFor(GameMode mode, int players) => mode != GameMode.CvC && players == 2 && !GameCatalog.IsHosted(SelectedGame) ? Clock : null;
     public IReadOnlyList<GameVariant> Variants => GameCatalog.Get(SelectedGame).Variants ?? [];
     public bool IsVariantSupported => Variants.Count > 1 && !IsOnline;
 
@@ -214,6 +214,7 @@ public sealed partial class HomeViewModel : IDisposable
     {
         try
         {
+            _sinceLastMove.Restart();
             ExitReplay();
             ComputeSpecialHighlights();
             AnnounceLastMove();
@@ -268,9 +269,13 @@ public sealed partial class HomeViewModel : IDisposable
                     ScheduleCvcRestart(dramaticHold);
                 }
             }
+            else if (Show is not null && Mode is GameMode.PvP or GameMode.PvC)
+            {
+                ScheduleShow();
+            }
             else if (Mode == GameMode.PvC && IsAiTurn && (Tutorial is null || Tutorial.IsFreePlay) && Puzzle is not { Status: not PuzzleStatus.Playing }) // lessons drive the opponent until free play
             {
-                _cvcScheduler.Schedule(ComputerPause(400), TriggerAiMoveWithIndicatorAsync);
+                ScheduleComputer(ComputerPause(400));
             }
             else if (IsWatchingTv && _engine.MoveHistory.Count >= TvMoveCap)
             {
@@ -283,7 +288,7 @@ public sealed partial class HomeViewModel : IDisposable
                     _cameraOverlay.SetCueMessage($"{GetPlayerLabel(lastPlayer)} is setting up a fork", NotifyStateChanged);
                 else
                     _cameraOverlay.ClearCueMessage(); // a note about the last move, not one from moves ago
-                _cvcScheduler.Schedule(ComputerPause(_cvcMoveDelay), TriggerAiMoveWithIndicatorAsync);
+                ScheduleComputer(ComputerPause(_cvcMoveDelay));
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -354,9 +359,9 @@ public sealed partial class HomeViewModel : IDisposable
         await _engine.StartGame(SelectedGame, Mode, Difficulty, BoardConfig);
 
         if (Mode == GameMode.CvC)
-            _cvcScheduler.Schedule(_cvcMoveDelay, TriggerAiMoveWithIndicatorAsync);
+            ScheduleComputer(_cvcMoveDelay);
         else if (IsAiTurn && Tutorial is null)
-            _cvcScheduler.Schedule(600, TriggerAiMoveWithIndicatorAsync);
+            ScheduleComputer(600);
         
         NotifyStateChanged();
     }

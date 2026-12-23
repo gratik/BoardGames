@@ -183,6 +183,8 @@ public static class WorldTour
                 "Stacking-tower games come from Jenga, which Leslie Scott made up with her family from a child's building blocks and launched in London in 1983; its name is Swahili for 'build!'. Timberstack is this app's own take."),
             new(GameType.SixFeathers, "Canada", "1979",
                 "Trivia board games took off with Trivial Pursuit, thought up in Montreal in December 1979 by Chris Haney and Scott Abbott, a photo editor and a sports editor. Six Feathers is this app's own take."),
+            new(GameType.KnowYourOnions, "United States", "1995",
+                "Comedy quiz shows on a computer go back to You Don't Know Jack, made by Jellyvision and Berkeley Systems in 1995. Know Your Onions is this app's own take."),
             new(GameType.Goofspiel, "Princeton, New Jersey", "1930s",
                 "Made up by the student Merrill Flood, who went on to help invent the Prisoner's Dilemma. Game theorists have studied it ever since as the Game of Pure Strategy."),
             new(GameType.Yacht, "United States", "1938",

@@ -50,6 +50,7 @@ public sealed partial class HomeViewModel
         {
             var r when r.IsWin() => $" {NameOf(r.Winner())} wins{(_engine.ResultReason is { } why ? $" ({why})" : "")}.",
             GameResult.Draw => " It's a draw.",
+            _ when Show is not null => "", // the show's own panel says who is to act
             _ when Mode == GameMode.PvP => $" {NameOf(_engine.CurrentPlayer)} to move.",
             _ => _engine.CurrentPlayer == ViewerSide && Mode != GameMode.CvC ? " Your turn." : "",
         };

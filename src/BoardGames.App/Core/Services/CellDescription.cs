@@ -570,6 +570,8 @@ public static class CellDescription
             }
             case GameType.SixFeathers when size == SixFeathersRules.Size:
                 return SixFeathersCell(index, count);
+            case GameType.KnowYourOnions when size == KnowYourOnionsRules.Size:
+                return KnowYourOnionsRules.DescribeCell(index, owner, piece, count);
             case GameType.Timberstack when size == TimberstackRules.Size:
                 if (TimberstackRules.IsTower(index))
                     return $"Level {TimberstackRules.LevelOf(index) + 1}, {TimberstackRules.PlaceName(index)} {(piece == PieceType.None ? "place, empty" : "block")}";

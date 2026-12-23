@@ -16,7 +16,7 @@ public sealed partial class HomeViewModel
     // ── Computer moves and the CvC loop ─────────────────────────────
 
     /// <summary>True when the computer should make the next move.</summary>
-    private bool IsAiTurn => _engine.Result == GameResult.InProgress
+    private bool IsAiTurn => _engine.Result == GameResult.InProgress && Show is null
         && (Mode == GameMode.CvC || (Mode == GameMode.PvC && _engine.CurrentPlayer != HumanSide));
 
     public string CameraOverlayClass => _cameraOverlay.ShowCameraFlash ? "active flash" : _cameraOverlay.ShowVictoryHold ? "active hold" : string.Empty;
@@ -37,6 +37,13 @@ public sealed partial class HomeViewModel
     private const int CameraFlashDurationMs = 1400;
     private const int VictoryHoldDurationMs = 1000;
     private const int DramaticHoldBonusMs = 600;
+
+    /// <summary>Sets the computer to move after this long; in a hosted game, the host keeps the time instead.</summary>
+    private void ScheduleComputer(int delayMs)
+    {
+        if (Show is not null) ScheduleShow();
+        else _cvcScheduler.Schedule(delayMs, TriggerAiMoveWithIndicatorAsync);
+    }
 
     private async Task TriggerAiMoveWithIndicatorAsync()
     {
@@ -71,8 +78,9 @@ public sealed partial class HomeViewModel
         if (!CanPauseCvc) return;
         if (_cvcScheduler.IsPaused)
         {
+            _sinceLastMove.Restart();
             if (!_cvcScheduler.Resume() && _engine.Result == GameResult.InProgress)
-                _cvcScheduler.Schedule(300, TriggerAiMoveWithIndicatorAsync);
+                ScheduleComputer(300);
             Announcement = "Resumed.";
         }
         else
@@ -90,6 +98,7 @@ public sealed partial class HomeViewModel
     {
         int pauseMs = Math.Max(120, _cvcMoveDelay * 3);
         if (dramaticHold) pauseMs += DramaticHoldBonusMs;
+        if (Show is not null) pauseMs = Math.Max(pauseMs, 9000); // time to read the scores and the good-night
         _cvcScheduler.Cancel();
         _cameraOverlay.Cancel();
         _cvcScheduler.Schedule(pauseMs, async () =>
@@ -101,7 +110,7 @@ public sealed partial class HomeViewModel
             AssignAiNamesIfNeeded();
             await _engine.StartGame(SelectedGame, GameMode.CvC, Difficulty, BoardConfig);
             NotifyStateChanged();
-            _cvcScheduler.Schedule(_cvcMoveDelay, TriggerAiMoveWithIndicatorAsync);
+            ScheduleComputer(_cvcMoveDelay);
         });
         _dramaticWinPending = false;
     }

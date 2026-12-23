@@ -1,0 +1,236 @@
+@* The quiz show, under its studio: what Monty says, the question and its choices, a buzzer for each player at
+   this page, the clocks and the podiums. Plain HTML, so it works at any text size and with a screen reader.
+   wwwroot/js/show.js gives it the buzzer keys, the falling value, the sounds and Monty's optional voice; the
+   time that counts is kept by the game, never here. *@
+@using BoardGames.App.Core.Quiz
+@using BoardGames.App.Core.Services
+@using static BoardGames.App.Core.Services.KnowYourOnionsRules
+
+<section class="show" aria-label="Know Your Onions" data-cue="@Cue" data-game="KnowYourOnions">
+    <header class="show-head">
+        <span class="show-round">@RoundTitle</span>
+        @if (_phase == Phase.Listen && IsTimed(Board))
+        {
+            <span class="show-worth" @key="@($"w{Turn}")"><span class="sr-only">Worth </span><output data-falls data-worth="@Worth(Board)" data-from="@Clock(Board)" data-holds="@ValueHolds" data-half="@ValueHalf">@Onions(ValueAt(Board, Clock(Board)))</output> onions</span>
+        }
+        else if (_stake > 0 && _phase is Phase.Answer)
+        {
+            <span class="show-worth">@Onions(_stake) onions</span>
+        }
+        else if (_phase is Phase.Sort)
+        {
+            <span class="show-worth">@Onions(Worth(Board) / 5) each</span>
+        }
+        else if (_phase is Phase.Chop or Phase.Chopped)
+        {
+            <span class="show-worth">@Onions(ChopWorth) each</span>
+        }
+        <button type="button" class="btn btn-sm btn-ghost show-voice" data-show-voice aria-pressed="false" title="Have Monty's lines read out by your browser">🔈 Voice</button>
+    </header>
+
+    @if (_says.Length > 0)
+    {
+        <p class="show-monty" role="status" data-say="@_says"><span class="show-who" aria-hidden="true">Monty</span> <q>@_says</q></p>
+    }
+
+    @if (_question is { } q && _phase is not (Phase.Opening or Phase.Ready or Phase.Over))
+    {
+        <div class="show-question" @key="@($"q{Number(Board)}")">
+            @if (_round == Round.Mangled)
+            {
+                <p class="show-ask">Say it out loud. What is it really?</p>
+                <p class="show-text show-mangled">@q.Text</p>
+                <ol class="show-hints @(_phase == Phase.Reveal || !IsTimed(Board) ? "show-hints-now" : null)">
+                    @foreach (var hint in q.Hints) { <li>@hint</li> }
+                </ol>
+            }
+            else if (_round == Round.ThisThat)
+            {
+                @if (_phase == Phase.Sort) { <p class="show-ask">Name @(Step(Board) + 1) of @Names</p><p class="show-text show-big">@q.Names[Step(Board)].Text</p> }
+                else { <p class="show-text">@Passing(Board) of @Names right</p> }
+            }
+            else if (_round == Round.Chop)
+            {
+                <p class="show-ask">@q.Text <span>(@(Step(Board) + 1) of @ChopPrompts(Board))</span></p>
+                <p class="show-text show-big">@q.Prompts[Step(Board)].Text</p>
+                @if (IsTimed(Board))
+                {
+                    <p class="show-passing @(_phase == Phase.Chopped ? "show-stopped" : null) @(_outcome == Outcome.Right ? "show-right" : _phase == Phase.Chopped ? "show-wrong" : null)"
+                       role="status" @key="@($"p{Step(Board)}-{Passing(Board)}")">@_choices[Passing(Board)]</p>
+                }
+            }
+            else { <p class="show-text">@q.Text</p> }
+
+            @if (ShowsChoices)
+            {
+                <div class="show-choices @(_choices.Count == 3 ? "show-three" : null)">
+                    @for (int k = 0; k < _choices.Count; k++)
+                    {
+                        int choice = k;
+                        bool right = _reveals && RightAt(Board) == k;
+                        bool wrong = !right && (IsStruck(Board, k) && _round != Round.ThisThat || _phase == Phase.Chopped && _choice == k);
+                        <button type="button" class="show-choice @(right ? "show-right" : wrong ? "show-wrong" : null)" data-key="@(k + 1)" disabled="@(!CanAnswer || wrong)"
+                                @onclick="() => Act(-1, FirstChoiceCell + choice)">
+                            <kbd aria-hidden="true">@(k + 1)</kbd><span>@_choices[k]</span>
+                            @if (right) { <span class="show-mark">✓<span class="sr-only"> right answer</span></span> }
+                            @if (wrong) { <span class="show-mark">✗<span class="sr-only"> wrong</span></span> }
+                        </button>
+                    }
+                </div>
+            }
+            @if (_phase == Phase.Reveal && (q.Fact.Length > 0 || q.Sources.Count > 0))
+            {
+                <p class="show-fact">@q.Fact
+                    @foreach (var (source, i) in q.Sources.Select((s, i) => (s, i)))
+                    {
+                        <a href="@source" target="_blank" rel="noopener">@(q.Sources.Count == 1 ? "Source" : $"Source {i + 1}")</a>
+                    }
+                </p>
+            }
+        </div>
+    }
+
+    @if (IsTimed(Board) && _phase is Phase.Answer or Phase.Sort)
+    {
+        <div class="show-timer" @key="@($"t{Turn}")" aria-hidden="true"><div style="animation-duration:@(AnswerMs(Board))ms"></div></div>
+    }
+
+    <div class="show-buttons">
+        @if (_phase == Phase.Opening && Seats.Count > 0)
+        {
+            <button type="button" class="btn btn-primary show-go" data-key=" " @onclick="() => Act(StartFrom + Random.Shared.Next(Seeds), TurnCell)">Start the show</button>
+        }
+        @if (_phase == Phase.Answer && !IsTimed(Board) && CanAnswer)
+        {
+            <button type="button" class="btn btn-outline" @onclick="() => Act(DontKnowFrom, TurnCell)">I don't know</button>
+        }
+        @if (_phase == Phase.Reveal && Seats.Count > 0)
+        {
+            <button type="button" class="btn btn-primary show-go" data-key=" " @onclick="() => Act(SkipFrom + (int)Seats[0], TurnCell)">Next</button>
+        }
+        @if (IsTimed(Board) && _phase is Phase.Listen or Phase.Chop or Phase.Chopped)
+        {
+            @foreach (var seat in Seats)
+            {
+                <button type="button" class="show-buzzer" style="--seat:@ColourOf(seat)" data-key="@KeyOf(seat)" disabled="@(!CanBuzz(Board, seat))"
+                        @onclick="() => Act(BuzzFrom(seat, Clock(Board)), PodiumCell(seat))">
+                    <span class="show-dome" aria-hidden="true"></span>
+                    <span>@(Seats.Count > 1 ? NameOf(seat) : "Buzz")</span> <kbd aria-hidden="true">@(KeyOf(seat) == " " ? "Space" : KeyOf(seat).ToUpperInvariant())</kbd>
+                </button>
+            }
+        }
+    </div>
+    @if (_phase == Phase.Listen && Seats.Any(s => CanPass(Board, s)))
+    {
+        <div class="show-pass">
+            @if (_passing != Player.None && CanPass(Board, _passing))
+            {
+                <span>@(Seats.Count > 1 ? $"{NameOf(_passing)} passes" : "Pass") the onion to</span>
+                @foreach (var rival in PlayerTurns.InPlay(Board.Players).Where(p => p != _passing))
+                {
+                    <button type="button" class="btn btn-sm btn-outline" @onclick="() => Pass(rival)">@NameOf(rival)</button>
+                }
+                <button type="button" class="btn btn-sm btn-ghost" @onclick="() => _passing = Player.None">Keep it</button>
+            }
+            else
+            {
+                @foreach (var seat in Seats.Where(s => CanPass(Board, s)))
+                {
+                    <button type="button" class="btn btn-sm btn-outline" title="Once a show: a rival must answer instead" @onclick="() => _passing = seat">🧅 @(Seats.Count > 1 ? $"{NameOf(seat)}: pass" : "Pass") the onion</button>
+                }
+            }
+        </div>
+    }
+
+    <ul class="show-podiums" aria-label="Scores">
+        @foreach (var p in PlayerTurns.InPlay(Board.Players))
+        {
+            bool lit = Answering(Board) == p || _phase == Phase.Chopped && _by == p;
+            <li class="@(lit ? "show-lit" : null) @(IsOut(Board, p) ? "show-out" : null)" style="--seat:@ColourOf(p)">
+                <span class="show-name">@NameOf(p)</span>
+                <strong class="show-score">@(_phase is Phase.Chop or Phase.Chopped || _round == Round.Chop && _phase == Phase.Answer ? "?" : Onions(ShownScore(Board, p)))</strong>
+                @if (HasOnion(Board, p)) { <span title="Still has an onion to pass"><span aria-hidden="true">🧅</span><span class="sr-only">has an onion</span></span> }
+            </li>
+        }
+    </ul>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public Board Board { get; set; } = default!;
+    /// <summary>The seats the person at this page may act for: all of them on a shared screen, none when watching.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Player> Seats { get; set; } = [];
+    /// <summary>How many moves have been played: each restarts the clocks on show.</summary>
+    [Parameter] public int Turn { get; set; }
+    [Parameter, EditorRequired] public Func<Player, string> NameOf { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<Player, string> ColourOf { get; set; } = default!;
+    /// <summary>A person's move, as the rules code it.</summary>
+    [Parameter] public EventCallback<(int From, int To)> OnMove { get; set; }
+
+    /// <summary>One shared keyboard: a key in each corner. Alone, the space bar.</summary>
+    private static readonly string[] BuzzKeys = ["q", "p", "z", "m"];
+
+    private Phase _phase;
+    private Round _round;
+    private Onion? _question;
+    private IReadOnlyList<string> _choices = [];
+    private string _says = "";
+    private Player _by, _passing;
+    private Outcome _outcome;
+    private int? _choice;
+    private int _stake;
+    private bool _reveals;
+
+    private string KeyOf(Player seat) => Seats.Count > 1 ? BuzzKeys[(int)seat - 1] : " ";
+    private bool CanAnswer => _phase is Phase.Answer or Phase.Sort && Seats.Contains(Answering(Board));
+
+    // A mangled title's choices are kept back until someone has buzzed.
+    private bool ShowsChoices => _round switch
+    {
+        Round.Mangled => _phase is Phase.Answer or Phase.Reveal || Enumerable.Range(0, 4).Any(k => IsStruck(Board, k)),
+        Round.ThisThat => _phase == Phase.Sort,
+        Round.Chop => !IsTimed(Board),
+        _ => true,
+    };
+
+    private string RoundTitle => _phase switch
+    {
+        Phase.Opening or Phase.Ready when Number(Board) == 0 => "Know Your Onions",
+        Phase.Ready => Number(Board) == Questions(Board) ? "The Chop is next" : $"Question {Number(Board) + 1} is next",
+        Phase.Over => "Good night",
+        _ when _round == Round.Chop => "The Chop",
+        _ => $"Question {Number(Board)} of {Questions(Board)}{(_round == Round.Straight ? "" : $": {RoundName(_round)}")}",
+    };
+
+    // The sound for the latest move; show.js plays it when this changes.
+    private string Cue => $"{Turn}:" + _phase switch
+    {
+        Phase.Ready when Number(Board) == 0 => "theme",
+        Phase.Listen when _outcome == Outcome.None => "ask",
+        Phase.Listen => "wrong",
+        Phase.Answer when IsTimed(Board) => Passer(Board) != Player.None ? "onion" : "buzz",
+        Phase.Answer or Phase.Sort or Phase.Reveal or Phase.Chopped => _outcome == Outcome.Right ? "right" : _outcome == Outcome.None ? "ask" : "wrong",
+        Phase.Chop => Passing(Board) == 0 ? "ask" : "pass",
+        _ => "",
+    };
+
+    protected override void OnParametersSet()
+    {
+        _phase = PhaseOf(Board);
+        _round = RoundOf(Board);
+        _question = QuestionNow(Board);
+        _choices = KnowYourOnionsRules.Choices(Board);
+        (_by, _outcome, _choice, _stake) = LastAnswer(Board);
+        _reveals = _phase == Phase.Reveal || _phase == Phase.Chopped && !IsTimed(Board);
+        _says = OnionScript.Say(Board, NameOf).Trim();
+        if (_phase != Phase.Listen) _passing = Player.None;
+    }
+
+    private Task Act(int from, int to) => OnMove.InvokeAsync((from, to));
+
+    private Task Pass(Player rival)
+    {
+        var from = PassFrom + (int)_passing;
+        _passing = Player.None;
+        return Act(from, PodiumCell(rival));
+    }
+}

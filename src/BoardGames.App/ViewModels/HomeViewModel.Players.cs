@@ -35,6 +35,7 @@ public sealed partial class HomeViewModel
 
     public string NameOf(Player side) => side switch
     {
+        Player.None when Show is { } show => show.HostName,
         Player.X => PlayerXName,
         Player.O => PlayerOName,
         _ => _extraNames.TryGetValue(side, out var name) ? name

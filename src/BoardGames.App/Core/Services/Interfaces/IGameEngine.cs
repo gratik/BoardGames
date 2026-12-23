@@ -84,6 +84,12 @@ public interface IGameEngine
     Task HumanMove(int from, int to);
 
     /// <summary>
+    /// In a hosted game (<see cref="IHostedPlay"/>): applies the host's or a computer's move, whatever the
+    /// mode. No-ops in other games, and if the move isn't open now.
+    /// </summary>
+    Task HostMove(int from, int to);
+
+    /// <summary>
     /// Triggers the AI to make its move for the current player.
     /// No-ops if the game is over.
     /// </summary>

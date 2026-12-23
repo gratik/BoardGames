@@ -35,9 +35,10 @@ export function fill(items) {
  * For tools/render-previews: renders every game's still (the start screen passes all of them to
  * `fill`, shipped or not) and returns WebP data URLs.
  */
-export async function renderAll(width = 640, height = 360) {
+export async function renderAll(width = 640, height = 360, only = null) {
     const out = [];
     for (const { game, json } of lastItems) {
+        if (only && !only.includes(game)) continue;
         const url = await renderPreview(json, width, height, 'image/webp', 0.86);
         if (url) out.push({ game, url });
     }

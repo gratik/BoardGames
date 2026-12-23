@@ -993,6 +993,31 @@ function paintSavanna(ctx) {
     }
 }
 
+/** A television studio: dark flats, a lighting rig, rows of empty seats and one keen member of the audience. */
+function paintQuizStudio(ctx) {
+    const w = ctx.canvas.width, h = ctx.canvas.height;
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#12080f'); g.addColorStop(0.45, '#3a1630'); g.addColorStop(1, '#1a0b16');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#0c070b'; ctx.fillRect(0, h * 0.07, w, h * 0.012); ctx.fillRect(0, h * 0.12, w, h * 0.012);
+    for (let k = 0; k < 24; k++) { // lamps on the rig, each with a soft beam
+        const x = (k + 0.5) * w / 24, warm = k % 3 ? '255, 214, 150' : '240, 120, 190';
+        const beam = ctx.createLinearGradient(0, h * 0.13, 0, h * 0.6);
+        beam.addColorStop(0, `rgba(${warm}, 0.22)`); beam.addColorStop(1, `rgba(${warm}, 0)`);
+        ctx.fillStyle = beam; ctx.beginPath();
+        ctx.moveTo(x - 6, h * 0.14); ctx.lineTo(x + 6, h * 0.14); ctx.lineTo(x + w / 26, h * 0.6); ctx.lineTo(x - w / 26, h * 0.6); ctx.fill();
+        ctx.fillStyle = '#1c1218'; ctx.fillRect(x - 9, h * 0.11, 18, h * 0.03);
+        ctx.fillStyle = `rgb(${warm})`; ctx.beginPath(); ctx.arc(x, h * 0.143, 6, 0, 7); ctx.fill();
+    }
+    for (let row = 0; row < 4; row++) // seats
+        for (let x = (row % 2) * 24; x < w; x += 48) {
+            ctx.fillStyle = `rgb(${70 + row * 16}, ${20 + row * 5}, ${40 + row * 8})`;
+            ctx.beginPath(); ctx.arc(x + 20, h * (0.47 + row * 0.03), 17, Math.PI, 0); ctx.fill();
+            ctx.fillRect(x + 3, h * (0.47 + row * 0.03), 34, h * 0.03);
+        }
+    ctx.fillStyle = '#c99a78'; ctx.beginPath(); ctx.arc(w * 0.31, h * 0.478, 10, 0, 7); ctx.fill();
+}
+
 function paintMeadow(ctx) {
     const r = rng(53);
     vgrad(ctx, 0, HORIZON, [[0, '#5fb0f0'], [0.7, '#a9dcff'], [1, '#e8f6ff']]);
@@ -2654,6 +2679,7 @@ const ENVIRONMENTS = {
     LetterMaze: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 140, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     Goofspiel: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 420, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     LiarsDice: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 520, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
+    KnowYourOnions: { pano: paintQuizStudio, floor: 'darkWood', nearTiles: 1.3, horizon: 0.42, panoX: 0, fog: '#2a1020', sun: '#fff0d8', hemi: '#f4dcec', ground: '#2a1424' },
     SixFeathers: { pano: paintAutumnWood, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 200, fog: '#d8c79a', sun: '#fff0d0', hemi: '#f6f0dc', ground: '#4a6a34' },
     Timberstack: { pano: paintCountryPub, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 800, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     Farkle: { pano: paintCountryPub, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 200, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },

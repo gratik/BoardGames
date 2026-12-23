@@ -86,7 +86,8 @@ try {
 
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     const games = await lobbyItems(page);
-    const stills = await page.evaluate(async ([W, H]) => (await import('/js/board3d/lobbyPreviews.js')).renderAll(W, H), [WIDTH, HEIGHT]);
+    const stills = await page.evaluate(async ([W, H, only]) => (await import('/js/board3d/lobbyPreviews.js')).renderAll(W, H, only),
+        [WIDTH, HEIGHT, games.map(g => g.game).filter(g => wanted(g) && !DEALT.has(g))]);
     await page.close();
     for (const { game, url: dataUrl } of stills) {
         if (!DEALT.has(game) && wanted(game)) await save(game, Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64'));

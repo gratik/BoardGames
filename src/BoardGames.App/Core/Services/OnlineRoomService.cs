@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -338,7 +339,9 @@ public sealed class OnlineRoom : IDisposable
         ResizeSeats(players);
         Engine.GameStateChanged += () =>
         {
+            _lastMove = Stopwatch.GetTimestamp();
             RunComputersSoon();
+            RunShow();
             return Task.CompletedTask;
         };
     }
@@ -405,6 +408,7 @@ public sealed class OnlineRoom : IDisposable
         _updated = DateTime.UtcNow;
         SeatsChanged?.Invoke();
         RunComputersSoon();
+        RunShow();
     }
 
     /// <summary>The seat a newcomer gets: the first nobody has, else the first a computer is keeping warm.</summary>
@@ -455,6 +459,7 @@ public sealed class OnlineRoom : IDisposable
             state.HeldUntil = state.AwaySince + hold;
         }
         SeatsChanged?.Invoke();
+        RunShow(); // if that was the last person watching, the show waits
         return true;
     }
 
@@ -616,13 +621,25 @@ public sealed class OnlineRoom : IDisposable
         return true;
     }
 
-    /// <summary>Applies a move for <paramref name="seat"/> if it is that seat's turn.</summary>
+    /// <summary>
+    /// Applies a move for <paramref name="seat"/> if it is that seat's turn; in a hosted game
+    /// (<see cref="IHostedPlay"/>), if the move is that seat's to make. Two buzzes at once are taken in the
+    /// order they reach the server, so the second finds the buzzers closed.
+    /// </summary>
     public async Task<bool> MoveAsync(Player seat, int from, int to)
     {
         await _lock.WaitAsync();
         try
         {
-            if (Engine.Result != GameResult.InProgress || Engine.CurrentPlayer != seat || !IsFull || IsComputer(seat)) return false;
+            if (Engine.Result != GameResult.InProgress || !IsFull || !IsSeated(seat)) return false;
+            if (Engine.Rules is IHostedPlay show)
+            {
+                // The host's own moves are only for people when the show is waiting for one (to start it).
+                var owner = show.SeatOf(Engine.Board, from);
+                if (owner != seat && (owner != Player.None || show.NextHostMove(Engine.Board, LevelOf) is not null)) return false;
+                from = show.Stamp(Engine.Board, from, SinceLastMove);
+            }
+            else if (Engine.CurrentPlayer != seat) return false;
             int before = Engine.MoveHistory.Count;
             _updated = DateTime.UtcNow;
             await Engine.HumanMove(from, to);
@@ -643,7 +660,7 @@ public sealed class OnlineRoom : IDisposable
 
     private bool ComputerToMove()
     {
-        if (IsDisposed || Engine.Result != GameResult.InProgress || !IsFull) return false;
+        if (IsDisposed || Engine.Result != GameResult.InProgress || !IsFull || Engine.Rules is IHostedPlay) return false;
         return IsComputer(Engine.CurrentPlayer);
     }
 
@@ -687,6 +704,61 @@ public sealed class OnlineRoom : IDisposable
     {
         var deadline = DateTime.UtcNow + timeout;
         while ((ComputerToMove() || Volatile.Read(ref _computerRunning) == 1) && DateTime.UtcNow < deadline) await Task.Delay(10);
+    }
+
+    // ── Hosted games: the room keeps the show's time ────────────────
+
+    private long _lastMove = Stopwatch.GetTimestamp();
+    private CancellationTokenSource? _showTimer;
+    private bool _showRunning;
+    private readonly object _showLock = new();
+
+    /// <summary>How fast the show runs: 1 in real time (tests run it faster).</summary>
+    internal double ShowSpeed { get; set; } = 1;
+
+    private TimeSpan SinceLastMove => Stopwatch.GetElapsedTime(_lastMove) * ShowSpeed;
+
+    private Difficulty? LevelOf(Player seat) => IsComputer(seat) ? Difficulty : null;
+
+    /// <summary>The show goes on while every seat is taken and at least one of the people is here.</summary>
+    private bool ShowCanRun()
+    {
+        if (IsDisposed || Engine.Rules is not IHostedPlay || Engine.Result != GameResult.InProgress) return false;
+        lock (_seatLock) return _seats.Values.All(s => s.Taken) && _seats.Values.Any(s => s.Key is not null && s.AwaySince is null);
+    }
+
+    /// <summary>Sets the timer for the show's next move. Safe to call at any time: the time already gone is counted.</summary>
+    private void RunShow()
+    {
+        lock (_showLock)
+        {
+            _showTimer?.Cancel();
+            _showTimer = null;
+            if (!ShowCanRun()) { _showRunning = false; return; }
+            if (!_showRunning) _lastMove = Stopwatch.GetTimestamp(); // it stood still until now
+            _showRunning = true;
+            if (((IHostedPlay)Engine.Rules).NextHostMove(Engine.Board, LevelOf) is not { } next) return;
+            _showTimer = new CancellationTokenSource();
+            _ = PlayHostMoveAsync(next, Engine.MoveHistory.Count, _showTimer.Token);
+        }
+    }
+
+    private async Task PlayHostMoveAsync(HostMove next, int moves, CancellationToken stop)
+    {
+        try
+        {
+            double wait = (next.DelayMs - SinceLastMove.TotalMilliseconds) / ShowSpeed;
+            await Task.Delay(Math.Max(1, (int)wait), stop);
+            await _lock.WaitAsync(stop);
+            try
+            {
+                if (stop.IsCancellationRequested || !ShowCanRun() || Engine.MoveHistory.Count != moves) return;
+                _updated = DateTime.UtcNow;
+                await Engine.HostMove(next.From, next.To);
+            }
+            finally { if (!IsDisposed) _lock.Release(); }
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException) { /* someone acted first, or the room closed */ }
     }
 
     // ── Rematches ───────────────────────────────────────────────────
@@ -761,6 +833,7 @@ public sealed class OnlineRoom : IDisposable
     {
         if (IsDisposed) return;
         IsDisposed = true;
+        lock (_showLock) _showTimer?.Cancel();
         _scope.Dispose();
         _lock.Dispose();
     }

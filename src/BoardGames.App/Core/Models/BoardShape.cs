@@ -62,6 +62,7 @@ public static class BoardShape
         GameType.Fourfold when size == FourfoldRules.Size => FourfoldRules.Rows, // a row a heap
         GameType.MahjongSolitaire when size == MahjongSolitaireRules.Size => MahjongSolitaireRules.Rows,
         GameType.SixFeathers when size == SixFeathersRules.Size => 4, // the spaces; the panel shows the question, the die and the feathers
+        GameType.KnowYourOnions when size == KnowYourOnionsRules.Size => 1, // the podiums; the panel shows the show
         GameType.Timberstack when size == TimberstackRules.Size => 10, // the tower and the state; the blocks' grips below stay hidden
         _ => size,
     };

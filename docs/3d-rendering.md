@@ -248,6 +248,10 @@ A sheet of squared paper on a desk (`buildSprouts`, geometry in `SPROUTS`, 0.36 
 
 Nine dark plates on a neon slab with channels between them (`buildUltimate`, geometry in `ULTIMATE`), Tic-Tac-Toe's marks on top and its synthwave backdrop. A won board's plate glows in the winner's colour under a big translucent X or O; the layout key carries the won boards (`ULTIMATE.winners`), so the board is rebuilt only when a small board is taken. The last move gets a ring, so you can see which board it sends you to.
 
+## Know Your Onions
+
+A television studio (`buildQuizShow`): a curtain, a sign ringed with bulbs, Monty (a shallot) at his desk and a podium for each player with their score on the front (`podium`, one texture per score) and the contestant, an onion in their colour, behind it. Cells 0-3 are the podiums, 4-7 the onions still to pass, 8-11 a red lamp for whoever is out of the question, 12-15 a lit one for whoever is answering. It is scenery, kept short by `.board-studio`, with the show itself in `ShowPanel.razor` below. The backdrop is `paintQuizStudio`.
+
 ## Six Feathers
 
 A clearing in a wood (`buildSixFeathers`, `FEATHERS`): 55 tree stumps on winding paths, each with its subject's colour and symbol painted on top, nests ringed with twigs and trees filling the gaps. `FEATHERS.links` repeats the rules' map. The owls are pieces on their own cells (from 96), moved to their spaces before each sync (`placeOwls`, side by side when they share one); `syncSixFeathers` flies an owl along the path between spaces. Feathers won show in the owl's wings. The question, the choices, the buttons and everyone's feathers are HTML (`QuizPanel.razor`), laid over the foot of the board, or below it on a phone.

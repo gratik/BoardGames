@@ -1,0 +1,41 @@
+@* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
+@using BoardGames.App.Core.Quiz
+<section>
+    <h4>Know Your Onions</h4>
+    <p>A comedy quiz show for 2 to 4, with a weary host, Monty Shallot. Buzz first, answer fast, and finish with the most onions. Scores can go below zero.</p>
+
+    <h5>A question</h5>
+    <ul>
+        <li><strong>Buzz</strong> when you know it. Sharing one keyboard, the keys are Q, P, Z and M. On your own page it's the space bar. The buzzers on screen work too.</li>
+        <li>The first to buzz has 5 seconds to answer, by clicking or with keys 1 to 4.</li>
+        <li><strong>Right</strong> wins the question's value. <strong>Wrong or silent</strong> loses it, and the others may buzz.</li>
+        <li>Questions are worth 1,000 onions in the first half and 2,000 in the second. After 3 seconds the value starts to fall, down to half.</li>
+        <li>The Short show has 5 questions and the Full show 10, then The Chop.</li>
+    </ul>
+
+    <h5>Passing your onion</h5>
+    <p>Once a show, before anyone has answered, you can pass your onion to a rival. They must answer, with 8 seconds to do it. If they're wrong, they lose the value and you win it. If they're right, it's the other way round.</p>
+
+    <h5>The odd rounds</h5>
+    <ul>
+        <li><strong>Mangled</strong>: a title written as words that only sound like it. Say it out loud. Two hints turn up if nobody buzzes, and the choices appear once somebody does.</li>
+        <li><strong>The Fib</strong>: three are true and one is made up. Pick the fib.</li>
+        <li><strong>This, That or Both</strong>: only for the player in last place. Seven names, 5 seconds each, a fifth of the question's value for each.</li>
+        <li><strong>The Chop</strong>: the end of every show. Seven words come up one at a time, and four matches go past each. Buzz on the right one for 2,000. A wrong one costs 2,000 and you're out until the next word. The scores are hidden until it's over.</li>
+    </ul>
+
+    <h5>With no timer</h5>
+    <p>There is no racing. Players answer in turn and the first go moves round. Nothing falls in value, "I don't know" costs nothing, and there are no onions to pass. The Chop is played as choices.</p>
+
+    <h5>The computer players</h5>
+    <p>Each knows some questions and not others, more at the harder levels. Harder ones also buzz sooner. Now and then one buzzes without knowing. From Medium up, one that is stuck may pass its onion to whoever is leading.</p>
+
+    <h5>Good to know</h5>
+    <ul>
+        <li>Everything Monty says is written on screen. The Voice button has your browser read it out too.</li>
+        <li>Online, the server's clock decides who buzzed first, so a slow connection can cost you a close one.</li>
+        <li>Moves can't be taken back, there are no hints, and a show in progress isn't kept if you reload the page.</li>
+        <li>Left out for now: typing an answer to a Mangled title, and remembering which questions you have seen in earlier shows.</li>
+        <li>There are @OnionBank.All.Count questions so far, all written for this app.</li>
+    </ul>
+</section>

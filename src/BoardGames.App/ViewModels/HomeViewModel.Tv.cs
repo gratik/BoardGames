@@ -119,7 +119,7 @@ public sealed partial class HomeViewModel
         await _engine.StartGame(SelectedGame, GameMode.CvC, Difficulty, BoardConfig);
         Announcement = $"Now playing: {game.Name}.";
         NotifyStateChanged();
-        _cvcScheduler.Schedule(_cvcMoveDelay, TriggerAiMoveWithIndicatorAsync);
+        ScheduleComputer(_cvcMoveDelay);
     }
 
     /// <summary>A TV game is over (or too long to watch): note it on the scoreboard and line up the next.</summary>

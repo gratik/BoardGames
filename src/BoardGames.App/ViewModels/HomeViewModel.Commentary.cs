@@ -28,7 +28,7 @@ public sealed partial class HomeViewModel
     /// <summary>After each change to the game: a line on what just happened.</summary>
     private void UpdateCommentary()
     {
-        if (!Graphics.Commentary || Tutorial is not null || Puzzle is not null)
+        if (!Graphics.Commentary || Show is not null /* it has a host already */ || Tutorial is not null || Puzzle is not null)
         {
             Commentary = null;
             RememberPosition();

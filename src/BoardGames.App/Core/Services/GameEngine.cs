@@ -165,7 +165,7 @@ public sealed class GameEngine : IGameEngine
             var before = board.Clone();
             _currentRules.ExecuteMove(board, from, to, toMove);
             applied.Add(encodedMove);
-            movers.Add(toMove);
+            movers.Add(MoverOf(before, from, toMove));
             notations.Add(MoveNotation.Describe(_currentRules, before, board, from, to, toMove));
             positions.Add(board.Clone());
 
@@ -190,6 +190,15 @@ public sealed class GameEngine : IGameEngine
 
         await ApplyMoveAsync(from, to);
     }
+
+    public async Task HostMove(int from, int to)
+    {
+        if (Result != GameResult.InProgress || _currentRules is not IHostedPlay) return;
+        if (_currentRules.GetValidDestinations(Board, from, CurrentPlayer).Contains(to)) await ApplyMoveAsync(from, to);
+    }
+
+    /// <summary>Whose move this is: the player to move, but in a hosted game the seat written in the move (None for the host).</summary>
+    private Player MoverOf(Board before, int from, Player toMove) => _currentRules is IHostedPlay show ? show.SeatOf(before, from) : toMove;
 
     public async Task TriggerAiMove()
     {
@@ -232,7 +241,7 @@ public sealed class GameEngine : IGameEngine
         var before = Board.Clone();
         _currentRules.ExecuteMove(Board, from, to, CurrentPlayer);
         _moveHistory.Add((from + 1) * 10000 + to);
-        _movers.Add(CurrentPlayer);
+        _movers.Add(MoverOf(before, from, CurrentPlayer));
         _notations.Add(MoveNotation.Describe(_currentRules, before, Board, from, to, CurrentPlayer));
         _positions.Add(Board.Clone());
         var mover = CurrentPlayer;

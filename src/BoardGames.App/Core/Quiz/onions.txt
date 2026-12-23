@@ -1,0 +1,1224 @@
+# The questions of Know Your Onions, all written for this app. Edit them here; no other file needs changing.
+#
+# Each question starts with @, its round and its number. NEVER reuse a number: saved games refer to it.
+#   @S a straight question   @M mangled title   @F the fib   @T this, that or both   @C the chop
+# Lines under it:
+#   ! Monty's lead-in          ? the question (for @T, the two labels: this | that)
+#   h a hint (mangled: two)    - a wrong choice | what Monty says to it      * the right one | the same
+#   ~ if nobody buzzes         = the fact, shown at the end                  > where it was checked (none: common knowledge)
+#   1 2 3  (@T, seven) a name that is this, that or both | what Monty says
+#   p      (@C, seven) a prompt | its match (the matches of the others go past with it)
+#
+# Tone: dry, silly, for all the family. No swearing, and no jokes about tragedies, groups of people or
+# private individuals. The facts must be true.
+
+# ── Straight questions ──────────────────────────────────────────
+
+@S1
+! We begin with natural history. I'm sorry, but it was this or my holiday slides.
+? Which animal leaves droppings shaped like cubes?
+- Armadillo | No. It has enough on, being a handbag with legs.
+* Wombat | Correct. Six sides, and not one of them a good place to stand.
+- Hedgehog | I think we'd have heard the screaming.
+- Badger | A badger has never made anything square in its life.
+~ Nothing? I envy you. I now know this for ever.
+= The cubes form inside the gut, in the last stretch of the colon. Wombats use them to mark their territory.
+> https://www.utas.edu.au/news/2021/1/28/1109-scientists-get-to-the-bottom-of-wombat-cubed-poo-mystery/
+
+@S2
+! Every nation picks an animal that sums it up. Some of them checked it existed.
+? What is the official national animal of Scotland?
+- Highland cow | That's the national fridge magnet.
+- Red deer | Noble, majestic, and beaten to the job by something off a pencil case.
+* Unicorn | Correct. England has a lion it's never met, so nobody's in a position to laugh.
+- Haggis | Tourists have paid good money to go hunting for that. Lovely people. Terrible shots.
+~ Scotland is disappointed. You'll notice no change.
+= In heraldry the Scottish unicorn wears gold chains, perhaps to show that only a king was strong enough to tame it.
+> https://nts.org.uk/stories/the-unicorn-scotlands-national-animal
+
+@S3
+! This next public servant has seen off prime minister after prime minister, mostly by lying down.
+? Larry the cat lives at 10 Downing Street. What is his official title?
+- Minister Without Portfolio | No, though he has been sick on several.
+* Chief Mouser to the Cabinet Office | Correct. A clear job description. It'll never catch on in there.
+- Lord Privy Paw | You were pleased with that one, weren't you? So were we.
+- Under-Secretary for Vermin | That's a completely different department.
+~ No comment. You'd do well in government.
+= Larry took the post in February 2011, and was the first cat given the title officially.
+> https://en.wikipedia.org/wiki/Chief_Mouser_to_the_Cabinet_Office
+
+@S4
+! Your headphones won't connect. Let's find out whose fault that is.
+? Bluetooth is named after whom?
+- An engineer's dentist | He'd have charged you for the pairing.
+* A Viking-age king | Correct. He united the Danes. He could not, however, unite my phone with my car.
+- A blues guitarist | Blind Lemon Bluetooth. I'd have bought the album.
+- A species of shark | Also loses you after ten metres.
+~ Searching for contestants... no contestants found.
+= Harald Bluetooth ruled Denmark in the 900s. The logo combines the runes for his initials.
+> https://en.wikipedia.org/wiki/Harald_Bluetooth
+
+@S5
+! Sport now, for those of you who enjoy it. And for the rest of us, this.
+? How did you win the "plunge for distance" at the 1904 Olympics?
+- Jump off the highest cliff | They'd have run out of athletes by lunchtime.
+* Dive in, then drift without moving | Correct. A minute of floating face down. I've had whole weeks like that.
+- Unblock the most drains | There's no medal for it. There should be.
+- Swim furthest underwater | Far too much effort. Try to think less.
+~ Drifting along without moving. You've understood it perfectly.
+= Divers had 60 seconds to glide and could not use their arms or legs. Five men entered, all from the same New York club.
+> https://en.wikipedia.org/wiki/Plunge_for_distance
+
+@S6
+! Before alarm clocks, you could pay a person to ruin your morning. Now we do it to ourselves.
+? What did a "knocker-up" in an English mill town sometimes use to wake people?
+- A trained goose | You don't train a goose. You come to terms.
+* A pea-shooter | Correct. Dried peas at the bedroom window. Still kinder than a phone.
+- A trombone | One street, one morning, one funeral for a trombone.
+- A bucket of water | That's not a job. That's a brother.
+~ Fast asleep. Somebody pass me the peas.
+= Mary Smith of London shot dried peas at windows through a rubber tube. Some knockers-up were still working in the early 1970s.
+> https://en.wikipedia.org/wiki/Knocker-up
+
+@S7
+! In 1932 Australia sent soldiers with machine guns against an enemy that couldn't fly. Do guess how it went.
+? What was the enemy?
+- Kangaroos | They'd have boxed. It would have been over in an afternoon.
+* Emus | Correct. The emus won. They have never once brought it up, which is class.
+- Koalas | You can't fight a koala. You can only wait for it to wake up.
+- Wallabies | That's the rugby. Also a loss, some years.
+~ Silence. That's exactly how they crept up on them.
+= The army tried twice to clear emus off farmland in Western Australia, and gave up both times. The birds scattered and were very hard to hit.
+> https://en.wikipedia.org/wiki/Emu_War
+
+@S8
+! Botany. The science of telling people their fruit salad is wrong.
+? To a botanist, which of these is a berry?
+- Strawberry | It's in the name, and the name is a lie.
+- Raspberry | A cluster of tiny fruits in a trench coat.
+* Banana | Correct. Botanists don't get invited to many picnics.
+- Blackberry | Also a telephone, once. Never a berry.
+~ Quite right. Never argue with a botanist. They have secateurs.
+= A botanical berry grows from a single flower with one ovary and holds its seeds in the flesh. Bananas do. Strawberries, raspberries and blackberries don't.
+> https://en.wikipedia.org/wiki/Berry_(botany)
+
+@S9
+! Somebody, somewhere, was once paid to name groups of animals. We think it was a Friday.
+? What is a group of flamingos called?
+* A flamboyance | Correct. They'd already ordered the stationery.
+- A wobble | They only have the one leg down. Be kind.
+- A cocktail | That's what's holding the umbrella.
+- An embarrassment | That's a group of quiz hosts.
+~ They're standing around in pink, looking at you.
+= "Flamboyance" is the usual word for a group of flamingos. "Stand" is used too.
+> https://en.wikipedia.org/wiki/Flamingo
+
+@S10
+! Biology now. Do keep your organs inside the podium.
+? How many hearts does an octopus have?
+- One | It has eight arms and you've given it one heart. Mean.
+- Two | One for you, one for the ex. Close, but no.
+* Three | Correct. All of them broken if you order the calamari.
+- Eight | One in each arm. Handshakes would be unbearable.
+~ No pulse from anybody. Not one, not three.
+= Two of an octopus's hearts push blood through the gills, and the third sends it round the rest of the body.
+> https://en.wikipedia.org/wiki/Octopus
+
+@S11
+! Some people are simply born to do a thing. I was born to do something else.
+? What was the maiden name of astronaut Buzz Aldrin's mother?
+- Rocket | You'd marry just to get away from it.
+- Star | That's a stage name. Behave.
+* Moon | Correct. He went to see the in-laws.
+- Lightyear | That's a different Buzz. This one takes a full-size suit.
+~ One small question for man, one giant silence from you lot.
+= His mother was born Marion Moon. Buzz Aldrin became the second person to walk on the other one, in 1969.
+> https://en.wikipedia.org/wiki/Buzz_Aldrin
+
+@S12
+! Marketing, ladies and gentlemen: the art of saying a number with confidence.
+? Why did Henry Heinz settle on "57 varieties"?
+- It was how many he made | He made more than sixty. He'd stopped listening by then.
+* He liked the sound of it | Correct. That's how I set my fee, and look what happened.
+- It was his house number | His poor postman. Tomatoes everywhere.
+- It was the year he was born | He was born in 1844. Nobody wants 1,844 beans.
+~ You could at least have said beans.
+= Heinz already sold more than 60 products when he picked the slogan in 1896. Five was his lucky number and seven was his wife's.
+> https://en.wikipedia.org/wiki/Heinz_57
+
+@S13
+! If you think today is dragging, I have a planet for you.
+? On which planet does a day last longer than a year?
+- Mars | Its day is about forty minutes longer than ours. They still don't answer emails.
+* Venus | Correct. You'd have a birthday before lunch.
+- Jupiter | Ten hours, start to finish. It's enormous and it's in a hurry.
+- Neptune | One year is 165 of ours. Imagine that January.
+~ That pause lasted about a day on Venus.
+= Venus takes 243 Earth days to turn once on its axis, but only 225 to go round the Sun.
+> https://en.wikipedia.org/wiki/Venus
+
+@S14
+! History feels tidy until somebody works out the dates and ruins it.
+? Cleopatra lived closer in time to the first Moon landing than to what?
+- The Roman invasion of Britain | Less than a century off. They'd practically have met.
+- The fall of Rome | Five hundred years. Barely a weekend, in Egypt.
+- The birth of Julius Caesar | She knew him. Rather well, in fact.
+* The building of the Great Pyramid | Correct. To her it was already an old thing her parents made her visit.
+~ I'd say take your time, but Cleopatra's had 2,000 years of that.
+= The Great Pyramid was built around 2600 BC. Cleopatra died in 30 BC, about 2,500 years later and some 2,000 years before the Moon landing.
+
+@S15
+! Four very old things. Not counting the set.
+? Which of these came first?
+* Teaching at Oxford | Correct. The same lecture is still going.
+- The Aztec capital | A mere youngster. Oxford was already looking down on it.
+- Machu Picchu | Fifteenth century. Practically a new build. Lovely views.
+- The printing press in Europe | So for centuries Oxford had students and nothing for them not to read.
+~ We'll put you down for a gap year.
+= There was teaching at Oxford by 1096. Tenochtitlan, the Aztec capital, was founded about 1325, and Machu Picchu and Gutenberg's press date from the 1400s.
+> https://en.wikipedia.org/wiki/University_of_Oxford
+
+@S16
+! Time for a snack. Lower your expectations and spread them thinly.
+? What is Marmite made from?
+- Boiled beef bones | No, that's the other jar. Never mix them up at a vegan's.
+* Leftover yeast from brewing beer | Correct. Somebody looked at the sludge and thought: toast.
+- Roasted onions | We'd have had a sponsor.
+- Fermented seaweed | You've described a beach in August.
+~ You either love it or you say nothing at all, apparently.
+= Marmite has been made since 1902, first in Burton upon Trent, where the breweries had yeast to spare.
+> https://en.wikipedia.org/wiki/Marmite
+
+@S17
+! A company history. Please contain yourselves.
+? Nintendo was founded in 1889. What did it make?
+- Umbrellas | You'd have had to blow in the end to make them work.
+- Plumbing supplies | It'd explain a great deal, I grant you.
+* Playing cards | Correct. No batteries, and the princess was always in the same pack.
+- Musical boxes | The same tune for three hours. You're thinking of the later products.
+~ Game over. Insert contestant.
+= Fusajiro Yamauchi started the business in Kyoto to make hanafuda, flower cards painted by hand. It didn't turn to video games until the 1970s.
+> https://en.wikipedia.org/wiki/Nintendo
+
+@S18
+! Money, now. In the 1630s sensible Dutch people lost their heads and their savings.
+? What were they paying a fortune for?
+- Clogs | You can only wear the one pair. They checked.
+- Windmills | Big fans, all of them. But no.
+- Cheese | That's not a bubble. That's a hole.
+* Tulip bulbs | Correct. Months of waiting, a week of flowers, then you're holding a bulb. It's a savings account.
+~ Wise. That's what everybody should have said in 1637.
+= At the height of "tulip mania" some single bulbs sold for more than ten times a skilled worker's yearly income. Prices collapsed in February 1637.
+> https://en.wikipedia.org/wiki/Tulip_mania
+
+@S19
+! The sloth spends its life up a tree doing nothing. It does make one regular appointment.
+? What does a sloth climb down for, about once a week?
+- A drink | It gets that from leaves. It's had room service all its life.
+- A swim | It's a good swimmer, in fact. It just doesn't like to boast.
+* To go to the loo | Correct. A whole week. And people say they've no ambition.
+- To find a mate | That's what the tree is for. And the shouting.
+~ Slower than the sloth. We've measured.
+= Sloths come down to the forest floor about once a week to relieve themselves, at some risk. Nobody is quite sure why they don't just let go.
+> https://en.wikipedia.org/wiki/Sloth
+
+@S20
+! Science has a scale for everything. This one was drawn up by people crying.
+? What does the Scoville scale measure?
+* How hot a chilli is | Correct. It runs from "ooh" to "call my wife".
+- How loud a thunderclap is | No. That one's in decibels and hidden dogs.
+- How hard a mineral is | That's Mohs. He also had no hobbies.
+- How bad a sunburn is | We use the lobster chart.
+~ Mouths open, nothing coming out. Exactly like a vindaloo.
+= Wilbur Scoville devised the test in 1912. Tasters tried weaker and weaker solutions of pepper until most of them could no longer feel the heat.
+> https://en.wikipedia.org/wiki/Scoville_scale
+
+@S21
+! It has brought joy to millions, and to parents at three in the morning, new words.
+? What does the name "Lego" come from?
+- The Danish for "my foot" | It should have been. There was a hearing.
+* The Danish for "play well" | Correct. It doesn't say "tidy up afterwards", and I think we all noticed.
+- The inventor's cat | Lego the cat. Came apart if you dropped it.
+- The Latin for "small brick" | Nobody ever trod on Latin in the dark.
+~ Not one of you had a piece to add.
+= Ole Kirk Christiansen took the name in 1934 from the Danish "leg godt". At the time his workshop made wooden toys.
+> https://en.wikipedia.org/wiki/Lego
+
+@S22
+! Every home needs just two things: tape for what moves, and this for what doesn't.
+? What does the 40 in WD-40 stand for?
+- The hours it lasts | It's lasted since 1953 in my father's shed.
+- The jobs it does | He claimed far more than that. Mother kept a list.
+* The attempt that worked | Correct. The first thirty-nine are holding this set together.
+- The ingredients in it | That's a secret. As is how to stop smelling of it.
+~ Seized up completely. Hold still.
+= The name is short for "Water Displacement, 40th formula". It was first used to protect the skin of Atlas missiles from rust.
+> https://en.wikipedia.org/wiki/WD-40
+
+@S23
+! We go to Westminster, where the only thing that works on time is a clock.
+? Strictly speaking, what is Big Ben?
+- The clock | It's a face. You don't name a man after his face. We tried.
+- The tower | That's the Elizabeth Tower. It had work done.
+* The bell | Correct. Thirteen tons, cracked, and still working. I've never felt so seen.
+- The builder | Ben the builder. It's a different programme.
+~ Bong. That was time running out.
+= Big Ben is the great bell inside. It cracked in 1859, only months after it was hung, which gives it its slightly off note.
+> https://en.wikipedia.org/wiki/Big_Ben
+
+@S24
+! A question about bears. The producers would like me to say no bears were consulted.
+? Under all the fur, what colour is a polar bear's skin?
+- Pink | Only when you walk in without knocking.
+- White | Lovely idea. You go and look.
+* Black | Correct. It's slimming, and nobody's going to tell it otherwise.
+- Blue | That's you, in a minute.
+~ You've frozen. Appropriate.
+= The skin is black and the hairs have no pigment at all. They only look white because of the way they scatter light.
+> https://en.wikipedia.org/wiki/Polar_bear
+
+@S25
+! A great children's book was written to win a bet. This show was made to lose one.
+? "Green Eggs and Ham" uses how few different words?
+- 26 | One for each letter. That's an alphabet, not a breakfast.
+* 50 | Correct. My contract manages with nine.
+- 100 | Twice the budget. The publisher would have fainted.
+- 214 | Very exact. You were counting something, but it wasn't words.
+~ And that's nought. Beaten by a man in a tall hat.
+= Dr. Seuss's publisher bet him he couldn't write a book with only 50 different words. It came out in 1960.
+> https://en.wikipedia.org/wiki/Green_Eggs_and_Ham
+
+@S26
+! In 1926 Agatha Christie vanished for eleven days. A thousand policemen looked for her.
+? Where was she?
+- On a train | That comes later, and it ends badly for a passenger.
+- In a library | You'd think they'd have checked for a body.
+* In a hotel in Yorkshire | Correct. In a spa, under a false name. The only sane person in this question.
+- On the Nile | Wrong book. She was in Harrogate. It's drier.
+~ No clues at all. She'd be proud of you.
+= Christie was found at a hotel in Harrogate, signed in under a surname borrowed from her husband's mistress. She never explained it in her autobiography.
+> https://en.wikipedia.org/wiki/Agatha_Christie
+
+@S27
+! There's a breed of goat in Tennessee that takes bad news very hard.
+? What does it do when startled?
+* It goes stiff and falls over | Correct. I do it when the bill comes.
+- It climbs a tree | Goats do that for pleasure. In Morocco. Look it up.
+- It screams like a man | They all do that. Go and stand by a field.
+- It changes colour | You're thinking of the audience.
+~ You've gone stiff. Is anybody holding them up?
+= They're called fainting goats, though it's their muscles that stiffen, not their nerve. The breed comes from Tennessee.
+> https://en.wikipedia.org/wiki/Fainting_goat
+
+@S28
+! Behind every great invention is somebody who was trying to do something else.
+? What was Bubble Wrap first meant to be?
+* Wallpaper | Correct. Imagine that hallway. Imagine getting any work done.
+- A lifejacket | You'd be popped before you left the harbour.
+- A greenhouse | Tomatoes, individually wrapped.
+- A mattress | One turn in the night and you've woken the street.
+~ Pop. That was your chance.
+= Alfred Fielding and Marc Chavannes made it in 1957 while trying to make plastic wallpaper with a raised pattern. It failed as wallpaper, and did rather better in the post.
+> https://en.wikipedia.org/wiki/Bubble_wrap
+
+@S29
+! Failure can be an opportunity. I've been one for thirty years.
+? The Post-it note exists because of a glue that was...
+- Too strong | Then you'd have a very yellow desk for ever.
+* Too weak | Correct. A glue that wouldn't commit. Now it's in every office in the world.
+- Too yellow | The yellow was an accident as well. They'd run out of white.
+- Edible | Please put it down. We've talked about this.
+~ You had it written on a note, didn't you? And it fell off.
+= Spencer Silver was after a strong adhesive at 3M in 1968. His colleague Art Fry later used the weak one to keep bookmarks in his hymn book.
+> https://en.wikipedia.org/wiki/Post-it_note
+
+@S30
+! Geography. An easy one, so you've a long way to fall.
+? What is the capital of Australia?
+- Sydney | It has the opera house, the bridge and the wrong answer.
+- Melbourne | It was the seat of government for a while. Still goes on about it.
+* Canberra | Correct. Built because the other two wouldn't stop arguing.
+- Perth | Nobody asked Perth. Nobody ever does. It's very far.
+~ Upside down with your mouths open. Close enough.
+= Canberra was chosen as the site in 1908, a compromise between the rivals Sydney and Melbourne. It lies between them.
+> https://en.wikipedia.org/wiki/Canberra
+
+@S31
+! For anyone who wants a country they can hoover in an afternoon.
+? What is the smallest country in the world?
+- Monaco | Second. And it's all parked cars.
+* Vatican City | Correct. One very large church and a gift shop.
+- San Marino | Enormous. Positively sprawling. It has a football team.
+- Liechtenstein | You only said that to show you could.
+~ The only smaller thing in the world is that response.
+= Vatican City covers under half a square kilometre, inside Rome. Fewer than a thousand people live there.
+> https://en.wikipedia.org/wiki/Vatican_City
+
+@S32
+! Paris, city of romance. Also of standing in a queue for a lift.
+? What does the Eiffel Tower do in hot weather?
+- It closes for lunch | That's not the heat. That's Paris.
+* It leans away from the sun | Correct. So does everyone else in Paris. They just do it from a chair.
+- It hums | That's the accordion player. He won't stop until you pay him.
+- It melts a little at the edges | That's the ice cream. And the queue.
+~ Ah, the famous Parisian shrug.
+= The iron on the sunny side expands more, which can push the top as much as 18 centimetres away from the sun.
+> https://en.wikipedia.org/wiki/Eiffel_Tower
+
+@S33
+! Shakespeare. Sit up straight and pretend you did the reading.
+? Which play has the stage direction "Exit, pursued by a bear"?
+- Macbeth | Witches, ghosts, a walking wood, and they still turned the bear down.
+* The Winter's Tale | Correct. The best exit in English drama. I've asked for one tonight.
+- As You Like It | Nobody who has met a bear likes it.
+- The Tempest | That's a shipwreck. One problem at a time.
+~ Exit, pursued by nobody at all.
+= It happens to Antigonus in Act 3. Some have wondered if the first audiences saw a real bear. Scholars now think not.
+> https://en.wikipedia.org/wiki/The_Winter%27s_Tale
+
+@S34
+! This one is for everybody who has ever been corrected at a party.
+? In Mary Shelley's novel, who is Frankenstein?
+- The monster | And somewhere, a man in a cardigan has just stood up.
+* The student who makes the monster | Correct. No bolts, no degree, and a very good reason to leave town.
+- The castle | You're thinking of a holiday let.
+- The narrator's dog | "Down, Frankenstein." I'd read it.
+~ It's alive! No. No, it isn't. My mistake.
+= Victor Frankenstein is a young student, not yet a doctor. His creature is never given a name.
+
+@S35
+! Royalty next. Do stand, if you can manage it.
+? Which birds in open water in England can the King claim as his own?
+- Every robin | He has them for one month and then it's over.
+* Unmarked mute swans | Correct. That's why they look at you like that.
+- All the ducks | He'd be ruined. The bread alone.
+- Any goose over a yard tall | If you meet one, sir, it's yours. Run.
+~ Mute. Yes. Very good.
+= The Crown has the right to any unmarked mute swan in open water. The swans on a stretch of the Thames are counted every July.
+> https://en.wikipedia.org/wiki/Swan_Upping
+
+@S36
+! It's hot under these lights. Let's talk about something worse.
+? What is odd about a hippo's "sweat"?
+- It smells of roses | It's a hippo. Think about where it stands.
+* It's red, and works as sunscreen | Correct. The hippo comes with its own factor fifty.
+- It glows in the dark | You'd hope so. You'd want the warning.
+- It's salty enough to put on chips | Who found that out, and are they all right?
+~ Now you're all sweating, and it's none of it useful.
+= The oily fluid turns red, then brown. It blocks ultraviolet light and slows the growth of bacteria. It isn't true sweat.
+> https://en.wikipedia.org/wiki/Hippopotamus
+
+@S37
+! In 2006 astronomers held a vote and made somebody very sad.
+? What did they decide Pluto was?
+- A comet | It hasn't got the tail. It's a tail-less thing standing in the cold. Like me.
+* A dwarf planet | Correct. The same size, the same place, a smaller office.
+- A moon | Of what? It's got moons of its own. It's doing its best.
+- A mistake | That was the meeting.
+~ So much empty space in here.
+= Pluto was a planet from its discovery in 1930 until August 2006, when the International Astronomical Union changed the definition.
+> https://en.wikipedia.org/wiki/Pluto
+
+@S38
+! Some questions look like a trick. Some of them are.
+? How long did the Hundred Years' War last?
+- 99 years | Somebody would have said "go on, one more".
+- 100 years | Trusting. I'd like to sell you a car.
+* 116 years | Correct. It overran. Everything in France overruns.
+- 87 years | They'd rounded up? An entire war?
+~ It felt like that long, just then.
+= The fighting ran, on and off, from 1337 to 1453. The name came centuries later.
+> https://en.wikipedia.org/wiki/Hundred_Years%27_War
+
+@S39
+! A crime has been committed. The suspect is asleep in a eucalyptus.
+? Which animal's fingerprints look so human they could confuse an expert?
+* Koala | Correct. The perfect criminal, if it could stay awake for the crime.
+- Raccoon | It already wears the mask. It doesn't need the help.
+- Panda | It'd leave bamboo everywhere. You'd have it by teatime.
+- Squirrel | It can't remember where it hid the loot.
+~ You have the right to remain silent. Not all night, though.
+= Koalas have ridged fingertips just as we do. Even under a microscope the two are hard to tell apart.
+> https://www.pbs.org/wgbh/nova/article/koala-fingerprints
+
+@S40
+! Every spring in Gloucestershire, people throw themselves down a hill. There is a reason, but not a good one.
+? What are they chasing?
+* A cheese | Correct. The cheese has a one-second start and a great deal more sense.
+- A greased pig | A pig would stop at the top and ask questions.
+- A barrel of cider | That's what they had beforehand.
+- A lost sheep | It isn't lost. It's watching.
+~ You'd rather stay at the top. Very wise.
+= At Cooper's Hill near Brockworth, runners chase a round of Double Gloucester. The winner gets to keep it.
+> https://en.wikipedia.org/wiki/Cooper%27s_Hill_Cheese-Rolling_and_Wake
+
+@S41
+! The Welsh town of Llanwrtyd Wells has a world championship. It's not one you'd train for.
+? What do people do there, in a trench cut through a peat bog?
+- Row | In what? Up what? Think it through.
+* Snorkel | Correct. All of the equipment and none of the fish.
+- Joust | The horses put their hooves down.
+- Sing | It's Wales. That goes on in all the trenches.
+~ Lost for words, like everybody who's seen the water.
+= Bog snorkellers swim two lengths of a 60-yard trench with flippers and no proper swimming strokes. The championship has run since 1985.
+> https://en.wikipedia.org/wiki/Bog_snorkelling
+
+@S42
+! Lunch. Or as we call it on this budget, a rumour.
+? The Earl of Sandwich is said to have asked for beef between bread so that he could...
+- Eat on horseback | The horse would want half.
+* Carry on playing cards | Correct. A whole lunch invented so a man needn't stand up. A hero.
+- Hide it from his wife | She'd have found the crumbs.
+- Avoid washing up | You've never met an earl, have you?
+~ An empty plate. That's an earl's idea of effort.
+= The story of the 4th Earl's all-night gambling was in print by 1772. His biographer thought he was more likely working at his desk.
+> https://en.wikipedia.org/wiki/John_Montagu,_4th_Earl_of_Sandwich
+
+@S43
+! The marathon is an odd length, and somebody's to blame.
+? Which Olympics first used 26 miles and 385 yards?
+- Athens 1896 | About 25 miles. They stopped when it hurt. Good for them.
+- Paris 1900 | Nobody's certain where that one went, including the runners.
+* London 1908 | Correct. From Windsor Castle to the royal box, and not a yard's thought for anyone's knees.
+- Berlin 1936 | They'd been doing it for years. There'd been complaints.
+~ You've hit the wall. We haven't even started running.
+= The 1908 course ran from Windsor Castle to a finish in front of the royal box. The distance became standard in 1921.
+> https://en.wikipedia.org/wiki/Marathon
+
+@S44
+! For people who can't decide where to live.
+? Which city sits on two continents?
+- Cairo | All in Africa. It's quite full enough as it is.
+* Istanbul | Correct. You can be late for work on a whole other continent.
+- Moscow | All in Europe. Don't ring them about it.
+- Athens | One continent, and very pleased with it.
+~ Sitting on the fence. Istanbul at least has a bridge.
+= The Bosphorus strait runs through the middle of Istanbul, with Europe on one side and Asia on the other.
+
+@S45
+! Look at your telephone. No, don't. You'll never come back.
+? What is an "octothorpe"?
+- An eight-legged sea creature | He'd be Mr Octothorpe to you. Lovely old family.
+- A Georgian card game | You need nine players and a grudge.
+* The # sign | Correct. It had a grand name, a good school, and now look at it.
+- A village in Lincolnshire | One pub, one bus, no octos.
+~ Please press the octothorpe key to continue.
+= The word was coined at Bell Laboratories in the 1960s for the symbol on telephone keypads. The stories of why disagree.
+> https://en.wikipedia.org/wiki/Number_sign
+
+@S46
+! Small things matter. I've been told that about my part in this show.
+? What is a "tittle"?
+* The dot on an i | Correct. A tiny thing hovering over somebody who's working. Like our producer.
+- A small tattle | They come as a pair. They're never invited separately.
+- A baby hedgehog | It's a hoglet. And that is better, I admit.
+- Half a pint | That's a disappointment.
+~ Not a jot, not a tittle.
+= The tittle is the dot over a small i or j. "To a T" may be short for "to a tittle".
+> https://en.wikipedia.org/wiki/Tittle
+
+@S47
+! You've lost hundreds of these and never once knew what to shout.
+? Where would you find an "aglet"?
+- In an eagle's nest | That's an eaglet, and its mother's behind you.
+* On the end of a shoelace | Correct. The first thing to go, and then nothing's ever the same.
+- In a church roof | Pointing at the sky, next to the aspidistra.
+- On a jeweller's scales | "Two aglets of gold, please." They'd laugh you out of the shop.
+~ Tongue-tied. We'll loosen you off a bit.
+= The aglet is the little plastic or metal tube that stops the lace fraying and gets it through the holes.
+> https://en.wikipedia.org/wiki/Aglet
+
+@S48
+! Prepare yourselves. This one is nice. I've objected.
+? What do sea otters sometimes do so they don't drift apart in their sleep?
+* Hold hands | Correct. I've nothing to add. I'm not made of stone.
+- Tie themselves together with weed | They do wrap up in kelp. But they've better things to hold than a knot.
+- Snore in turns | That's what drives them apart.
+- Drop an anchor | A sea otter owns one thing, and it's a favourite rock.
+~ Would somebody hold their hands, please?
+= Otters rest floating on their backs in groups called rafts. Some have been seen holding paws, and some wrap themselves in kelp to stay put.
+> https://en.wikipedia.org/wiki/Sea_otter
+
+@S49
+! The safety of the realm rests on some birds. I'd feel better if I hadn't met them.
+? What is said to happen if the ravens leave the Tower of London?
+- The Crown Jewels turn to glass | They'd have to dust them, then.
+* The kingdom falls | Correct. So their wings are trimmed. That's what we call a stable government.
+- It snows in July | That's just July.
+- The pigeons take over | They haven't? Have you been outside?
+~ Nevermore. Or, in your case, not even once.
+= At least six ravens are kept at the Tower, looked after by a Ravenmaster. The legend sounds ancient, but the first known mention of it is from 1944.
+> https://en.wikipedia.org/wiki/Ravens_of_the_Tower_of_London
+
+@S50
+! Fatherhood. Some do the school run. Some go further.
+? Which male animal gets pregnant and gives birth?
+- Emperor penguin | He holds the egg on his feet all winter. He'd like that noted.
+* Seahorse | Correct. More than a thousand at once, sometimes. And not one of them writes.
+- Platypus | It lays eggs, sweats milk and has a poisonous ankle. It's done enough.
+- Kangaroo | The pouch is hers. He's in the pub.
+~ Heavy breathing, but no delivery.
+= The female lays her eggs in the male's pouch. He carries them for weeks and then gives birth to tiny, finished seahorses.
+> https://en.wikipedia.org/wiki/Seahorse
+
+@S51
+! Art. Stand well back, tilt the head, and say nothing. You're already good at it.
+? What is the Mona Lisa missing?
+* Eyebrows | Correct. So nobody can tell whether she's surprised. By the queue, for instance.
+- An ear | Wrong painter altogether.
+- Her left hand | It's there. It's the one she isn't slapping you with.
+- A signature | She doesn't have one, it's true. But we wanted the thing on her face.
+~ That same faint smile. All of you.
+= She has no visible eyebrows or lashes. A 2007 scan suggested Leonardo did paint some, and that they faded or were cleaned away.
+> https://en.wikipedia.org/wiki/Mona_Lisa
+
+@S52
+! In 1966 somebody stole the World Cup, in London, months before the tournament.
+? Who found it?
+- A milkman | He'd have left it on the step.
+- Scotland Yard | They found it in the paper, like the rest of us.
+* A dog called Pickles | Correct. Beside a parked car. He'd only gone out for the tree.
+- The thief's mother | "Whose is this, and why isn't it on a shelf?"
+~ The dog did better, and he couldn't even reach the buzzer.
+= Pickles sniffed out the trophy, wrapped in newspaper, by the wheel of a car in south London. He was invited to the winners' banquet.
+> https://en.wikipedia.org/wiki/Pickles_(dog)
+
+@S53
+! A pastry question. If you've eaten the evidence, say so now.
+? The croissant's ancestor, the kipferl, comes from where?
+- France | They improved it and never mentioned it again.
+* Austria | Correct. The French added butter. The French always add butter.
+- Turkey | They had the moon. They hadn't thought of eating it.
+- Belgium | Busy with a chip.
+~ Flaky. Very flaky.
+= Crescent-shaped kipferl were baked in Austria centuries before the croissant. A Viennese bakery opened in Paris in the late 1830s and set off the craze.
+> https://en.wikipedia.org/wiki/Croissant
+
+@S54
+! Switzerland. Neutral on everything, except this.
+? Which pet is it against Swiss law to keep on its own?
+- Tortoise | It hasn't noticed. Give it a year.
+* Guinea pig | Correct. It's cruelty. I live alone and nobody's passed a thing.
+- Cat | The cat wrote to them. The cat would like to be left alone.
+- Goldfish | It meets somebody new every lap.
+~ You see? This is what loneliness sounds like.
+= Swiss animal protection law treats guinea pigs as social animals, so they must have company of their own kind.
+> https://en.wikipedia.org/wiki/Guinea_pig
+
+@S55
+! A traditional northern pastime. Please don't write in. They have already.
+? In the sport of ferret-legging, where does the ferret go?
+- Round a track | It would, if you asked nicely and wore gloves.
+* Down your trousers | Correct. Tied at the ankles. Whoever thought of it had a long winter.
+- Up a pipe | That's its day job.
+- On your head | That's a hat. In certain lights.
+~ If you had one in there, we'd have heard by now.
+= Competitors tie their trousers at the ankle, put in live ferrets and do up the belt. The one who stands it longest wins.
+> https://en.wikipedia.org/wiki/Ferret-legging
+
+@S56
+! The ostrich: the biggest bird in the world, and look what it did with it.
+? An ostrich's eye is bigger than its...
+- Foot | The foot is enormous, and it knows how to use it.
+- Egg | Then nothing would ever get out.
+* Brain | Correct. It sees everything and thinks nothing of it.
+- Heart | It has a big heart. That's what made this so awkward.
+~ Heads in the sand. They don't really do that, you know. You do.
+= An ostrich's eye is about five centimetres across, the largest of any land animal, and bigger than its brain.
+> https://www.iflscience.com/the-largest-bird-on-earth-also-has-the-largest-eyes-of-any-land-animal-73982
+
+@S57
+! A present from France to America. They kept the receipt, just in case.
+? What colour was the Statue of Liberty when it was new?
+- White | Marble, you're thinking. Try carrying that up the stairs.
+* Shiny brown | Correct. It's copper. It went green after twenty years of New York. You would.
+- Gold | They'd have had it melted down by Thursday.
+- The same green as now | It wasn't green. It was waiting.
+~ You're holding a lamp and nobody's home.
+= The copper skin turned green with verdigris by about 1906. Congress set money aside to paint it, and the public objected.
+> https://en.wikipedia.org/wiki/Statue_of_Liberty
+
+@S58
+! December 1952. A number 78 bus is crossing Tower Bridge. The bridge starts to open.
+? What did the driver, Albert Gunter, do?
+- Reverse | There were cars behind. And it's a bus. It goes one way and then it's late.
+- Ring the bell | "Any more fares? Anyone? No? Goodbye."
+* Speed up and jump the gap | Correct. They gave him ten pounds. And, I should think, a change of trousers.
+- Ask for the exact change | He'd have got it, too.
+~ You'll wait an age for an answer, and then three come at once.
+= The bus dropped about six feet on to the other side. Gunter was given £10 for his quick thinking.
+> https://en.wikipedia.org/wiki/Tower_Bridge
+
+@S59
+! A question for anyone who's ever trodden something into a carpet.
+? What was Play-Doh first sold for?
+- Filling cracks | It's done that to every floor in the land.
+* Cleaning wallpaper | Correct. Then people stopped burning coal, and somebody gave it to a child.
+- Baking | It's been eaten by more people than most bread.
+- Dentistry | "Open wide. Now, would you like a sausage or a snake?"
+~ Soft, a bit salty, and left out overnight.
+= It was made in Cincinnati to lift coal soot off wallpaper. A nursery teacher tried it with her class, and it went on sale as a toy in 1956.
+> https://en.wikipedia.org/wiki/Play-Doh
+
+@S60
+! Perfume. The question of what's in it is one most people have the sense not to ask.
+? Ambergris, long used in fine perfumes, comes from inside which animal?
+* A sperm whale | Correct. A whale is unwell, it floats about for years, and then it's behind your ears.
+- A beaver | It also makes a perfume. We'll spare you where.
+- A musk ox | That's musk. Do pay attention. And open a window.
+- A salmon | Eau de trawler. For him.
+~ There's a smell of something, and it isn't success.
+= Ambergris forms in the gut of sperm whales, perhaps to protect it from squid beaks. Lumps wash up on beaches and can be worth a fortune.
+> https://en.wikipedia.org/wiki/Ambergris
+
+# ── Mangled: a title in words that only sound like it ───────────
+
+@M101
+! The researcher typed this one with a mouthful of cake. Fittingly.
+? The Grape Brutish Bay Cough
+h A television programme.
+h A tent, and somebody crying near a sponge.
+- The Great British Sewing Bee | Right tent of mind. Wrong needles.
+* The Great British Bake Off | Correct. Have a handshake. It's all we can afford.
+- Baywatch | Slower running. Fewer scones.
+- Britain's Got Talent | On tonight's evidence, I'd want that looked into.
+~ Left it too long. Now it's got a soggy bottom.
+
+@M102
+! A film title, as heard through the wall of a cheap hotel. I heard all of it.
+? Loaf Act Chilly
+h A film.
+h Christmas, airports, and a man with a lot of cardboard signs.
+- Cool Runnings | You heard "chilly" and stopped listening. I respect that.
+* Love Actually | Correct. Two hours of people who should have just phoned.
+- The Snowman | He never says a word. I'd love to work with him.
+- Breadwinner | You've brought your own film. How enterprising.
+~ To me, that silence was perfect.
+
+@M103
+! Our typist has a cold, a new keyboard and no regrets.
+? Juror Sick Bark
+h A film.
+h A theme park, some very old residents, and a lawyer on a toilet.
+- 12 Angry Men | One of them unwell, by the sound of it. No.
+- 101 Dalmatians | Plenty of bark. Not enough teeth.
+* Jurassic Park | Correct. They spared no expense. We, on the other hand...
+- Marley & Me | Nobody needs to cry on this show. Not at that, anyway.
+~ Don't move. It can't see you if you don't move. I see you've started.
+
+@M104
+! This was read to me down a bad line by a man in a lift.
+? Dirt Heed Ants Sing
+h A film.
+h A summer holiday, a watermelon, and somebody in a corner.
+- A Bug's Life | You saw the ants. Nobody else saw the ants.
+* Dirty Dancing | Correct. Please don't attempt the lift. The floor's hired.
+- Singin' in the Rain | Nice clean fun. That's how I know it's wrong.
+- Antz | There's no Z. There's barely a sentence.
+~ Nobody puts themselves in the corner. Except you lot.
+
+@M105
+! A classic of the screen, as spelled by a parrot.
+? Fall Tea Tower Us
+h A television programme.
+h Torquay, a hotel, and a moose.
+- Downton Abbey | They'd never let the tea fall. They've a man for it.
+* Fawlty Towers | Correct. Twelve episodes, then they stopped. There's a lesson there for us.
+- The Leaning Tower of Pisa | That's a building. It doesn't have a second series.
+- Hotel Babylon | Better towels. Worse service.
+~ Don't mention it. No, you didn't. Well done.
+
+@M106
+! It's gone on since 1963 and nobody has once wiped their feet.
+? Dock Door Woo
+h A television programme.
+h A blue box, bigger on the inside.
+- Casualty | The doctor will see you now. A different one. She's twenty-six.
+- Holby City | Harbour, door, romance. I see how you got there. Go back.
+* Doctor Who | Correct. A time machine, all of history, and it's always a quarry.
+- Doc Martin | He'd have told you off for that.
+~ I'd have liked to go back in time and skip this one.
+
+@M107
+! This one's for anybody who's ever shouted at a cobbled street.
+? Corer Nation Treat
+h A television programme.
+h Manchester, a pub, and a great many weddings that go wrong.
+- The Apprentice | An apple corer. He'd have fired you for it.
+* Coronation Street | Correct. More than sixty years. Some of them still haven't finished that pint.
+- The Crown | They'd have had someone in to do the coring.
+- Come Dine with Me | "And for your treat, a cored apple." Four out of ten.
+~ Dum, dum, dum-dum-dum. Roll credits.
+
+@M108
+! And now one for the children. Don't tell them how it's spelled.
+? Bee Tar Pan
+h A story.
+h A boy, a crocodile, and a very unwise approach to windows.
+- Winnie-the-Pooh | Bees, yes. Honey, yes. Tar? What sort of childhood was this?
+* Peter Pan | Correct. He never grew up. He now runs a website.
+- Bambi | Oh, don't. Not today.
+- The Jungle Book | One of them's a panther. I can see you reaching.
+~ Clap your hands if you believe in contestants.
+
+@M109
+! Theatre. If you're superstitious, put your fingers in your ears.
+? Mag Breath
+h A play.
+h Scotland, three witches, and a spot that won't come out.
+- Hamlet | He'd still be deciding whether to buzz.
+- Phantom of the Opera | It'd explain the mask.
+* Macbeth | Correct. You've said it now. Something will fall on us by the weekend.
+- Mamma Mia! | A happier evening. Fewer stabbings.
+~ Is this a buzzer I see before me? It is. Press it.
+
+@M110
+! A great love story. Or a great deal of walking about in fields. It's hard to say.
+? Pry Dan Preach You Dish
+h A book.
+h Bonnets, five sisters, and a man in a wet shirt who isn't in the book.
+* Pride and Prejudice | Correct. He insults her, she insults him, they get a very large house.
+- Eat, Pray, Love | All the ingredients. None of the bonnets.
+- The Da Vinci Code | There's a Dan in it, I'll give you that.
+- Wuthering Heights | Also a love story, if you've no idea what one is.
+~ It is a truth universally acknowledged that nobody knew it.
+
+@M111
+! From the East End, by way of a sandwich.
+? Yeast Tenders
+h A television programme.
+h Walford, a market, and nobody having a nice Christmas.
+- The Great British Bake Off | You'd think. But no one here has ever risen.
+- Call the Midwife | The East End, yes. Much cheerier, and that's saying something.
+* EastEnders | Correct. Christmas dinner, and then the drums. Somebody always gets the drums.
+- MasterChef | Tenderised yeast. In a jus. Get out.
+~ Duff, duff, duff-duff, duff.
+
+@M112
+! Music. Six minutes of it, and nobody's ever sung the middle right.
+? Bow Hemi Ann Wrap Soda
+h A song.
+h Galileo, five times, and a headbang in a small car.
+- Bonnie Tyler's greatest hits | Something was eclipsed there. Mostly the question.
+* Bohemian Rhapsody | Correct. Opera, rock, a bit of a cry. It's my morning routine.
+- Fizzy Fruit Blues | I can't find it. I'd like to.
+- Stairway to Heaven | That's the other long one. You can go and make tea in both.
+~ Nothing really matters. Clearly.
+
+@M113
+! A song you've danced to at a wedding. With an aunt. We have footage.
+? Dan Sink Wean
+h A song.
+h Sweden, a tambourine, and somebody who's only seventeen.
+- Waterloo | You were defeated. You lost the war.
+- Killer Queen | Right monarch, wrong job.
+* Dancing Queen | Correct. Young and sweet. I was both, for about a fortnight.
+- Kitchen Sink Blues | You've made that up, and I still want to hear it.
+~ You can dance, you can jive, you can't answer.
+
+@M114
+! Saturday nights, sequins, and people from the news falling over.
+? Strict Lee Calm Tan Sing
+h A television programme.
+h A glitterball, four judges, and a very tight waistcoat.
+- The X Factor | Strict, yes. Singing, I'm told. Calm, never.
+* Strictly Come Dancing | Correct. Fake tan, real injuries.
+- Kung Fu Panda | Bruce Lee, calm, singing. I'd have a ticket for that.
+- Karaoke night | Nobody's calm. Nobody's been strict since nine o'clock.
+~ And your score is... nothing. Nothing. Nothing. And a harsh nothing.
+
+@M115
+! Dickens, mumbled by a small boy holding out a bowl.
+? Olive Her Twits
+h A book.
+h Gruel, pickpockets, and asking for seconds.
+* Oliver Twist | Correct. He asked for more. I asked for more. We both got the ladle.
+- The Twits | Two of them were in the title. You were so close to a trap, you're in it.
+- Popeye | Olive, yes. She could do better, and he only eats from tins.
+- Great Expectations | I had some, before this.
+~ Please, sir, may I have some sort of answer?
+
+@M116
+! A bedtime story. If you've read it forty times, you may weep quietly.
+? Thug Row Fellow
+h A book.
+h A deep dark wood, a mouse, and terrible tusks.
+- Mr. Tickle | He's not a thug. He's just very bad at boundaries.
+- Three Men in a Boat | A row, a fellow. Two fellows short.
+* The Gruffalo | Correct. Everybody in the wood was lying, and the mouse got lunch.
+- Where the Wild Things Are | Also a monster. Better manners.
+~ Oh help. Oh no. It's a silence, and it's getting longer.
+
+# ── The Fib: three are true, one isn't. The fib is the right answer ─
+
+@F201
+! Three of these really were Olympic events. The fourth we made up in the pub, which is also how they chose the other three.
+? Which one was never an Olympic event?
+- Solo synchronised swimming | True. In time with whom? They gave out medals before anyone asked.
+- Tug of war | True. Twenty years of it. Then someone let go.
+- Rope climbing | True. PE teachers have never got over losing it.
+* Backwards hurdles | That's the fib. Congratulations. Please stop trying it in the car park.
+~ Four choices, and you've lied to none of them.
+= Solo synchronised swimming was held in 1984, 1988 and 1992, tug of war from 1900 to 1920, and rope climbing five times from 1896 to 1932.
+> https://www.topendsports.com/events/discontinued/list.htm
+> https://en.wikipedia.org/wiki/Synchronized_swimming_at_the_Summer_Olympics
+
+@F202
+! You can be the best in the world at three of these. Your mother needn't tell anyone.
+? Which world championship is the fib?
+- Gravy wrestling | True. Lancashire. Bring a towel and a Yorkshire pudding.
+- Pea shooting | True. Cambridgeshire. Some of them use laser sights. For a pea.
+- Wife carrying | True. Finland. First prize is her weight in beer.
+* Competitive queueing | That's the fib. Britain wouldn't enter. It'd be pushing in.
+~ Fine. You can be world champion at that.
+= The gravy wrestling is held at Stacksteads in Lancashire, the pea shooting at Witcham in Cambridgeshire and the wife carrying at Sonkajärvi in Finland.
+> https://en.wikipedia.org/wiki/World_Gravy_Wrestling_Championships
+> https://en.wikipedia.org/wiki/World_Pea_Shooting_Championships
+> https://www.euronews.com/culture/2025/07/04/everything-you-need-to-know-about-the-wife-carrying-world-championship-in-finland
+
+@F203
+! Three real English villages, and one we'd like to retire to.
+? Which village is the fib?
+- Great Snoring | True. Norfolk. There's a Little Snoring too. It's the bigger one.
+- Nether Wallop | True. Hampshire. There's a Middle and an Over. Nobody ducks in time.
+- Wetwang | True. Yorkshire. It's older than your joke.
+* Upper Grumbling | That's the fib. That's not a village. That's my agent.
+~ You could have grumbled, at least.
+= Great Snoring is in Norfolk, Nether Wallop in Hampshire and Wetwang in the East Riding of Yorkshire.
+> https://en.wikipedia.org/wiki/Great_Snoring
+> https://en.wikipedia.org/wiki/Nether_Wallop
+> https://en.wikipedia.org/wiki/Wetwang
+
+@F204
+! Cheese. Three from the shop, one from the back of my head.
+? Which cheese is the fib?
+- Stinking Bishop | True. Washed in perry. The bishop has no comment.
+- Yarg | True. It's Cornish, it wears nettles, and it's the maker's name backwards.
+- Casu martzu | True. From Sardinia. It has live maggots in it. You go first.
+* Widow's Elbow | That's the fib. Although it'd go lovely with a Bachelor's Knee.
+~ You've left it out and it's gone hard.
+= Yarg was named after Alan and Jenny Gray, who sold the recipe on. Stinking Bishop is made in Gloucestershire.
+> https://en.wikipedia.org/wiki/Cornish_Yarg
+> https://en.wikipedia.org/wiki/Stinking_Bishop_cheese
+> https://en.wikipedia.org/wiki/Casu_martzu
+
+@F205
+! Astronauts. The finest minds of their generation, with nobody watching.
+? Which of these did an astronaut NOT do?
+- Play golf on the Moon | True. Alan Shepard, 1971. He said it went for miles and miles. It didn't.
+- Leave a family photo on the Moon | True. Charles Duke, 1972. It's still there. Nobody's dusted it.
+- Smuggle a sandwich into orbit | True. Corned beef, 1965. His bosses told him off about the crumbs.
+* Hang a bird feeder on the Moon | That's the fib. You'd wait a long time. Then you'd get a very determined pigeon.
+~ In space, no one can hear you think.
+= John Young smuggled the sandwich aboard Gemini 3. Alan Shepard hit two golf balls on Apollo 14, and Charles Duke left his photo on Apollo 16.
+> https://en.wikipedia.org/wiki/Gemini_3
+> https://en.wikipedia.org/wiki/Alan_Shepard
+> https://en.wikipedia.org/wiki/Charles_Duke
+
+@F206
+! Three animals who held down a job. That's three more than some of the crew.
+? Which animal's career is the fib?
+- A cat who was a stationmaster | True. Tama, in Japan. She had a hat. Passenger numbers went up.
+- A baboon who was a signalman | True. Jack, in South Africa. Paid partly in beer. They say he never made a mistake.
+- A penguin who is a knight | True. Sir Nils Olav, of Edinburgh Zoo and the Norwegian King's Guard.
+* A walrus who ran a lighthouse | That's the fib. He applied. He couldn't do the stairs.
+~ The baboon would have had something for me by now.
+= Tama ran Kishi station from 2007, Jack worked the signals at Uitenhage in the 1880s, and a king penguin called Nils Olav was knighted in 2008.
+> https://en.wikipedia.org/wiki/Tama_(cat)
+> https://en.wikipedia.org/wiki/Jack_(baboon)
+> https://en.wikipedia.org/wiki/Nils_Olav
+
+@F207
+! Everybody changes their name eventually. I used to be Tarquin.
+? Which old name is the fib?
+- Google was BackRub | True. "I'll just BackRub it." Think how close we came.
+- Snickers was Marathon | True, in Britain. People over forty will tell you, whether you ask or not.
+- Starburst was Opal Fruits | True, in Britain. They're still made to make your mouth water. And your eyes.
+* Marmite was Gloop | That's the fib. It'd have been fair warning, though.
+~ No name, no number. We'll put you down as "anon".
+= Snickers dropped the name Marathon in Britain in 1990, and Opal Fruits became Starburst in 1998. BackRub was the name of the 1996 project that grew into Google.
+> https://en.wikipedia.org/wiki/Snickers
+> https://www.shortlist.com/news/sweet-opal-fruits-set-to-return-22-years-after-they-disappeared-from-shelves-401727
+> https://en.wikipedia.org/wiki/History_of_Google
+
+@F208
+! Words, words, words. Three from the dictionary, one from the green room.
+? Which word is the fib?
+- Taradiddle | True. A small lie. So this question's full of them.
+- Lollygag | True. To waste time. See also: this round.
+- Bumfuzzle | True. To confuse. Consider yourselves bumfuzzled.
+* Snorbleton | That's the fib. I had an uncle there.
+~ A dictionary has 170,000 words, and you've used none of them.
+= A taradiddle is a petty lie, to lollygag is to dawdle and to bumfuzzle is to confuse. All three are in Merriam-Webster.
+> https://www.merriam-webster.com/dictionary/taradiddle
+> https://www.merriam-webster.com/dictionary/lollygag
+> https://www.merriam-webster.com/dictionary/bumfuzzle
+
+@F209
+! Three great discoveries made by accident. One was done on purpose, by somebody with no imagination.
+? Which was NOT found by accident?
+- Penicillin | True. A dish that had gone mouldy. So you've nearly cured something yourself.
+- The microwave oven | True. They say a bar of chocolate melted in an engineer's pocket. He was thrilled. You wouldn't be.
+- Super Glue | True. It kept sticking to everything. It took them years to see that as a good thing.
+* The umbrella | That's the fib. Nobody ever tripped and put up an umbrella.
+~ The best things happen by accident. So we'll wait.
+= Alexander Fleming noticed the mould on his dish in September 1928. Percy Spencer, the engineer of the chocolate story, patented microwave cooking after working on radar.
+> https://en.wikipedia.org/wiki/Penicillin
+> https://en.wikipedia.org/wiki/Percy_Spencer
+> https://en.wikipedia.org/wiki/Cyanoacrylate
+
+@F210
+! British laws and customs. We have a great many, and we keep them in a drawer.
+? Which custom is the fib?
+- An MP is held hostage at the Palace | True. While the King opens Parliament. They do give them a drink.
+- Swans are counted on the Thames | True. Every July, in rowing boats. The swans hate it.
+- London's freemen may drive sheep over the bridge | True. Once a year they do. The sheep have never seemed grateful.
+* The Lord Mayor is weighed in cheese | That's the fib. High Wycombe does weigh its mayor. It doesn't use cheese. It should.
+~ You've each been weighed, and found wanting.
+= The hostage MP is said to go back to Charles I, whom Parliament didn't trust. High Wycombe weighs its mayor at the start and end of the year, to see who has grown fat at the public's expense.
+> https://en.wikipedia.org/wiki/State_Opening_of_Parliament
+> https://en.wikipedia.org/wiki/Swan_Upping
+> https://en.wikipedia.org/wiki/Mayor_of_High_Wycombe
+
+# ── This, That or Both ──────────────────────────────────────────
+
+@T301
+! You're last, so here's a kindness. Is it a king of England, an engine from the Thomas the Tank Engine stories, or both? One lot were vain, bad-tempered and ran on steam. The others were trains.
+? King of England | Thomas's friend
+3 Henry | Eight of one. One of the other. Fewer wives.
+2 Percy | King Percy. We'd have had a much nicer history.
+1 Richard | Found under a car park, which a train would never stand for.
+3 James | One had a Bible. The other had red paint and opinions.
+2 Gordon | No King Gordon. Not yet.
+1 John | Lost his treasure in the Wash. Always check the pockets.
+3 Edward | Several kings, one engine. The engine was the punctual one.
+= Henry, James and Edward are both. The engines come from the Reverend W. Awdry's Railway Series, which began in 1945.
+> https://en.wikipedia.org/wiki/List_of_The_Railway_Series_characters
+
+@T302
+! Is it somebody out of Shakespeare, a moon of the planet Uranus, or both? And grow up, all of you. I heard that.
+? Shakespeare | Moon of Uranus
+3 Titania | Queen of the fairies. Also a large cold rock. Fame's like that.
+2 Umbriel | Out of a poem by Pope. It's very dark and nobody visits. The moon, too.
+1 Hamlet | He'd still be wondering whether to orbit.
+3 Puck | Goes round the Earth in forty minutes. Took a different job.
+2 Belinda | From Pope as well. She lost a bit of hair and it made the papers.
+3 Miranda | O brave new world, that has no atmosphere in it.
+1 Falstaff | He'd have needed a planet to himself.
+= Most of the moons of Uranus are named after characters from Shakespeare, and a few from Alexander Pope's poem The Rape of the Lock.
+> https://en.wikipedia.org/wiki/Moons_of_Uranus
+
+@T303
+! Is it a cheese, a place in England, or both? We asked the audience to bring samples. We regret that.
+? Cheese | Place in England
+3 Cheddar | The place has a gorge. So does anyone left alone with the cheese.
+2 Grimsby | Fish. It's all fish. Even the cheese would be fish.
+1 Halloumi | It squeaks. So does the bed in Grimsby.
+3 Stilton | By law, they couldn't make Stilton in Stilton. That's not even a joke. That's a law.
+2 Slough | It's not a cheese. It's not soft, either.
+3 Wensleydale | A valley and a cheese. One of them goes with crackers.
+1 Feta | It's only what you get if you wait. Good things come to those who feta.
+= Stilton's protected name covers only Derbyshire, Leicestershire and Nottinghamshire. The village of Stilton is in Cambridgeshire.
+> https://en.wikipedia.org/wiki/Stilton_cheese
+
+@T304
+! Is it a planet, a Roman god, or both? Clue: one group was cold, distant and full of gas. The other's in the sky.
+? Planet | Roman god
+3 Mars | God of war, planet of dust, and a snack.
+2 Vulcan | God of fire. Not a planet, whatever you've got on your ears.
+3 Neptune | God of the sea. They sent him to the driest place they had.
+1 Earth | Nobody worships it. That's rather the trouble.
+2 Cupid | A baby with a weapon. We've all been on that bus.
+3 Saturn | Ate his children, kept the rings.
+2 Bacchus | God of wine. He'd be here, but he's asleep in the coats.
+= Mercury, Venus, Mars, Jupiter and Saturn were named after Roman gods in ancient times. Neptune joined them in 1846.
+
+@T305
+! Is it a dance, something to eat, or both? If you've been to a wedding buffet, you'll know it can be hard to tell.
+? Dance | Food
+3 Salsa | Hot, quick, and it stains.
+1 Foxtrot | You wouldn't eat it. You'd barely catch it.
+3 Mashed potato | A dance from 1962. No lumps, if you did it properly.
+2 Lasagne | It has layers. It doesn't have steps.
+1 Charleston | All elbows. You'd never get it in the oven.
+2 Hummus | You dip. You don't dip and turn.
+1 Paso doble | Sounds like coffee. Ends with a cape.
+= The Mashed Potato was a dance craze of 1962, helped along by Dee Dee Sharp's hit "Mashed Potato Time".
+> https://en.wikipedia.org/wiki/Mashed_Potato_(dance)
+
+@T306
+! A London one. Is it on the Monopoly board, a stop on the Underground, or both? One will take all your money. So will the other.
+? Monopoly square | Tube station
+1 Mayfair | They don't have a station. They have a man who fetches the car.
+2 Cockfosters | Yes. We've all sat opposite somebody giggling at it.
+3 Bond Street | Green on the board. Red when you see the prices.
+1 Park Lane | Dark blue, and no Tube. You're meant to arrive by helicopter.
+3 Marylebone | Nobody can say it, on the board or off.
+2 Tooting Bec | Sounds like a small trumpet. Never made the board.
+3 King's Cross | You'd be cross, on that escalator.
+= The London streets were chosen in 1935. All four of its stations were run by the London and North Eastern Railway.
+> https://en.wikipedia.org/wiki/List_of_London_Monopoly_locations
+
+@T307
+! Is it a font, a place, or both? For the younger viewers, a font is how a letter dresses.
+? Font | Place
+3 Georgia | A font, a country and a state. She's on everybody's mind.
+1 Verdana | Sounds like an island. You'd need a wide beach.
+3 Geneva | Clean, neutral, and it costs a fortune to stay in.
+1 Helvetica | It's only Latin for Swiss. They couldn't agree on a real place, so they were neutral.
+3 Chicago | It was on the first Macintosh. The wind was extra.
+2 Bolivia | A country. It has a capital. It has two, in fact. Very bold.
+1 Arial | The Little Mermaid is spelled differently, and has better curves.
+= Chicago and Geneva were both drawn by Susan Kare for the first Macintosh in 1984. "Helvetica" comes from the Latin name for Switzerland.
+> https://en.wikipedia.org/wiki/Chicago_(typeface)
+
+@T308
+! Is it a spice, one of the Spice Girls, or both? Tell me what you want. What you really, really want. I have to say that. It's in the contract.
+? Spice | Spice Girl
+3 Ginger | Good in biscuits, and in a Union Jack.
+2 Posh | She has never been near a biscuit.
+1 Cumin | You can buy it in a jar. You can't get it to reunite.
+2 Scary | I've one or two in the cupboard I'd call that. They're from 1997 as well.
+1 Paprika | Smoky, Hungarian, and she'd have been wonderful in it.
+2 Baby | Not a spice. Please check your recipe.
+1 Turmeric | It'll never leave. It's on your worktop now. For ever.
+= The nicknames Scary, Sporty, Baby, Ginger and Posh came from a journalist at Top of the Pops magazine in 1996.
+> https://en.wikipedia.org/wiki/Spice_Girls
+
+@T309
+! Is he one of Snow White's seven dwarfs, one of the Mr. Men, or both? All of them live alone, or in a mine. All of them wear one thing.
+? Snow White's dwarf | Mr. Man
+3 Happy | The only two. It's a very small club.
+1 Doc | The one with glasses. He isn't even qualified.
+2 Tickle | Those arms. He'd never have fitted down the mine.
+3 Grumpy | One of each, and one here on a high stool.
+1 Dopey | He never says a word. He's the only one who hasn't been misquoted.
+2 Bump | Blue, bandaged, and he'd have made a dreadful miner.
+1 Bashful | He was going to buzz. He didn't like to.
+= Roger Hargreaves began the Mr. Men in 1971 with Mr. Tickle. Disney gave the dwarfs these names in 1937; the Brothers Grimm hadn't bothered.
+> https://en.wikipedia.org/wiki/Mr._Men
+
+@T310
+! Is it a Womble of Wimbledon Common, a real place on the map, or both? The Wombles tidied up after people. That's why they're made up.
+? Womble | Place
+3 Tobermory | A handy Womble, and a very colourful harbour on Mull.
+2 Skegness | Never a Womble. They took one look at the beach and lay down.
+1 Uncle Bulgaria | Bulgaria's a place. Uncle Bulgaria is a Womble with a newspaper. I'm being strict.
+3 Orinoco | A great river, and a Womble who was asleep beside it.
+1 Madame Cholet | She did the cooking. With what they'd picked up. On a common.
+3 Tomsk | The strong one. Also a city in Siberia. Also strong.
+2 Timbuktu | Too far. They only had the one tartan cape between them.
+= Young Wombles pick their own names from Great Uncle Bulgaria's atlas. Elisabeth Beresford wrote the first book in 1968.
+> https://en.wikipedia.org/wiki/The_Wombles
+
+# ── The Chop ────────────────────────────────────────────────────
+
+@C401
+! The Chop. Baby animals. The last thing you'll see tonight that isn't tired.
+? Match the animal to its young
+p Kangaroo | Joey
+p Swan | Cygnet
+p Hare | Leveret
+p Eel | Elver
+p Goat | Kid
+p Deer | Fawn
+p Seal | Pup
+
+@C402
+! The Chop. Capitals. One of these is not where you'd think, and neither is my car.
+? Match the country to its capital
+p Norway | Oslo
+p Peru | Lima
+p Canada | Ottawa
+p Kenya | Nairobi
+p Turkey | Ankara
+p New Zealand | Wellington
+p Portugal | Lisbon
+
+@C403
+! The Chop. Faithful friends, who did all the work and got second billing.
+? Match the hero to the sidekick
+p Sherlock Holmes | Dr Watson
+p Batman | Robin
+p Wallace | Gromit
+p Don Quixote | Sancho Panza
+p Inspector Morse | Sergeant Lewis
+p Shrek | Donkey
+p Asterix | Obelix
+
+@C404
+! The Chop. Money. I'm told some of you are playing for onions.
+? Match the country to its money
+p Japan | Yen
+p India | Rupee
+p Poland | Zloty
+p Denmark | Krone
+p Thailand | Baht
+p South Africa | Rand
+p Brazil | Real
+
+@C405
+! The Chop. Paintings. If you don't know, nod slowly.
+? Match the painting to the painter
+p Sunflowers | Van Gogh
+p The Scream | Munch
+p Mona Lisa | Leonardo
+p Water Lilies | Monet
+p Guernica | Picasso
+p The Birth of Venus | Botticelli
+p The Hay Wain | Constable
+
+@C406
+! The Chop. Chemistry, with symbols chosen by people who only spoke Latin.
+? Match the element to its symbol
+p Gold | Au
+p Iron | Fe
+p Lead | Pb
+p Silver | Ag
+p Tin | Sn
+p Potassium | K
+p Sodium | Na
+
+@C407
+! The Chop. Books you've told people you've read.
+? Match the book to its author
+p Emma | Jane Austen
+p Dracula | Bram Stoker
+p Middlemarch | George Eliot
+p Matilda | Roald Dahl
+p Animal Farm | George Orwell
+p Jane Eyre | Charlotte Brontë
+p The Hobbit | J. R. R. Tolkien
+
+@C408
+! The Chop. Fears. Mine is this next two minutes.
+? Match the phobia to the fear
+p Arachnophobia | Spiders
+p Claustrophobia | Small spaces
+p Triskaidekaphobia | The number 13
+p Coulrophobia | Clowns
+p Ailurophobia | Cats
+p Cynophobia | Dogs
+p Ornithophobia | Birds
+
+@C409
+! The Chop. Groups of animals. There's no word for a group of quiz contestants that I'm allowed to say.
+? Match the animals to their group
+p Geese | Gaggle
+p Lions | Pride
+p Crows | Murder
+p Owls | Parliament
+p Fish | School
+p Wolves | Pack
+p Bees | Swarm
+
+@C410
+! The Chop. Supper. Everybody's is better than ours.
+? Match the dish to where it's from
+p Paella | Spain
+p Moussaka | Greece
+p Goulash | Hungary
+p Sushi | Japan
+p Poutine | Canada
+p Haggis | Scotland
+p Pad thai | Thailand

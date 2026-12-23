@@ -132,6 +132,7 @@ public static class GameCategories
         [GameType.LetterMaze] = GameCategory.Puzzles,
 
         [GameType.SixFeathers] = GameCategory.Quiz,
+        [GameType.KnowYourOnions] = GameCategory.Quiz,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

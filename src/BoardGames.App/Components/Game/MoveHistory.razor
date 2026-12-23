@@ -70,8 +70,8 @@
                 // Turns don't always alternate (passes, extra turns, setup phases): use the recorded mover.
                 var player = Movers is not null && i < Movers.Count ? Movers[i] : (i % 2 == 0 ? Player.X : Player.O);
                 var info = Players?.FirstOrDefault(p => p.Side == player);
-                var playerName = info?.Name ?? (player == Player.X ? PlayerXName : PlayerOName);
-                var playerColor = info?.Colour ?? (player == Player.X ? PlayerXColor : PlayerOColor);
+                var playerName = player == Player.None ? HostName : info?.Name ?? (player == Player.X ? PlayerXName : PlayerOName);
+                var playerColor = player == Player.None ? "var(--text-muted)" : info?.Colour ?? (player == Player.X ? PlayerXColor : PlayerOColor);
                 var state = ReplayIndex is int shown ? (moveNumber == shown ? "history-current" : moveNumber > shown ? "history-future" : "") : "";
 
                 <div class="history-item @state" role="button" tabindex="0" title="Show the position after this move"
@@ -111,6 +111,8 @@
     [Parameter] public IReadOnlyList<PlayerInfo>? Players { get; set; }
     /// <summary>The game, so each move is marked with its side's own piece (♔ ♚ in Chess) rather than X and O.</summary>
     [Parameter] public GameType? Game { get; set; }
+    /// <summary>In a hosted game, who made the moves nobody at the table did.</summary>
+    [Parameter] public string HostName { get; set; } = "";
     [Parameter] public bool Is3D { get; set; }
     [Parameter] public int BoardSize { get; set; } = 3;
 
@@ -140,6 +142,7 @@
         // Only where the two sides' pieces differ and no one else plays (Mahjong's four seats all show 🀄).
         Player.X or Player.O when Game is { } game && (Players is null || Players.Count <= 2)
             && GameCatalog.TurnIcon(game, Player.X).Glyph != GameCatalog.TurnIcon(game, Player.O).Glyph => GameCatalog.TurnIcon(game, player).Glyph,
+        Player.None => "🎤",
         Player.X => "X",
         Player.O => "O",
         _ => ((int)player).ToString(),

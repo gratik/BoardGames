@@ -77,7 +77,7 @@
     private RenderFragment PlayerPlate(Player side, string name, string color) => __builder =>
     {
         bool playing = Engine.Result == GameResult.InProgress;
-        bool active = playing && Engine.CurrentPlayer == side;
+        bool active = playing && (Engine.Rules is BoardGames.App.Core.Interfaces.IHostedPlay ? Engine.GameType == GameType.KnowYourOnions && KnowYourOnionsRules.Answering(Engine.Board) == side : Engine.CurrentPlayer == side);
         bool won = Engine.Result.Winner() == side;
         // Pieces this player took are the ones the other side lost (two-player games only).
         var taken = side == Player.X ? _lostO : side == Player.O ? _lostX : [];
@@ -140,6 +140,7 @@
     {
         var r when r.IsWin() => $"{NameOf(r.Winner())} wins!{Because} 🎉",
         GameResult.Draw  => Engine.ResultReason is { } reason ? $"Draw — {reason.ToLowerInvariant()}" : "It's a draw!",
+        _ when Engine.Rules is BoardGames.App.Core.Interfaces.IHostedPlay => MoveCount == 0 ? "Ready when you are" : "On air", // the show's panel says who is to act
         _ => IsAiThinking
                 ? $"{NameOf(Engine.CurrentPlayer)} is thinking…"
                 : $"{NameOf(Engine.CurrentPlayer)}'s turn"

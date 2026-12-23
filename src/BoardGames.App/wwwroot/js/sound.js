@@ -434,6 +434,18 @@ window.tttSound = (function () {
             land: () => { for (const at of [0, 0.07, 0.13]) noise(0.05, { filter: 'lowpass', freq: 900, gain: 0.22, delay: at }); tone(210, 0.06, { type: 'triangle', gain: 0.08, delay: 0.16 }); },
             dice: () => { rattle(4, 2300)(); noise(0.05, { freq: 1400, q: 2, gain: 0.3, delay: 0.28 }); },
         },
+        KnowYourOnions: {
+            voice: 'brass', tune: 'major', root: 60, beat: 0.13,
+            // A cheap studio: a brass sting, a rude buzzer, a tired "wah-wah".
+            theme: () => { [[60, 0.14, 0], [64, 0.14, 0.15], [67, 0.14, 0.3], [72, 0.3, 0.45], [70, 0.12, 0.8], [72, 0.5, 0.95]].forEach(n => VOICES.brass(...n)); rattle(8, 3000)(); },
+            ask: () => { VOICES.bell(67, 0.18, 0); VOICES.bell(72, 0.22, 0.12); },
+            buzz: () => tone(150, 0.32, { type: 'sawtooth', gain: 0.16, lowpass: 1600 }),
+            right: () => { VOICES.bell(76, 0.2, 0); VOICES.bell(79, 0.2, 0.1); VOICES.bell(84, 0.35, 0.2); },
+            wrong: () => { tone(233, 0.28, { type: 'sawtooth', gain: 0.1, toFreq: 208, lowpass: 1200, attack: 0.03 }); tone(196, 0.5, { type: 'sawtooth', gain: 0.1, toFreq: 155, delay: 0.3, lowpass: 1000, attack: 0.03 }); },
+            onion: () => { tone(300, 0.4, { gain: 0.14, toFreq: 900 }); noise(0.09, { filter: 'lowpass', freq: 500, gain: 0.5, delay: 0.4 }); },
+            pass: () => noise(0.06, { freq: 2600, q: 5, gain: 0.12 }),
+            land: () => { },
+        },
         LiarsDice: { voice: 'piano', tune: 'major', root: 57, beat: 0.12, land: () => { noise(0.03, { freq: 2200, q: 4, gain: 0.3 }); }, dice: () => { rattle(6, 2500)(); noise(0.05, { freq: 1500, q: 2, gain: 0.35, delay: 0.32 }); } },
         Yacht: {
             voice: 'piano', tune: 'major', root: 62, beat: 0.12,

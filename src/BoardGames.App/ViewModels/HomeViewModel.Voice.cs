@@ -21,7 +21,7 @@ public sealed partial class HomeViewModel
     public string? VoiceFeedback { get; private set; }
 
     /// <summary>Whether a spoken move can be played now: your turn, in a live game.</summary>
-    public bool CanSpeakMove => _engine.Result == GameResult.InProgress && Mode != GameMode.CvC && !IsAiTurn && !InputLocked && !IsReplaying;
+    public bool CanSpeakMove => Show is null && _engine.Result == GameResult.InProgress && Mode != GameMode.CvC && !IsAiTurn && !InputLocked && !IsReplaying;
 
     /// <summary>Asks the browser whether it can listen.</summary>
     public async Task DetectVoiceAsync()

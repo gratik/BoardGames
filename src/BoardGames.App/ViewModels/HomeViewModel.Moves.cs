@@ -117,7 +117,7 @@ public sealed partial class HomeViewModel
     public async Task HandleHumanMoveAsync(int index)
     {
         if (_engine.Result != GameResult.InProgress || Mode == GameMode.CvC) return;
-        if (IsAiTurn || InputLocked) return;
+        if (IsAiTurn || InputLocked || Show is not null) return;
 
         HintIndex = null;
         HintExplanation = null;
@@ -216,7 +216,7 @@ public sealed partial class HomeViewModel
     public void HandleHoverStart(int index)
     {
         if (_engine.Result != GameResult.InProgress || Mode == GameMode.CvC) return;
-        if (IsAiTurn || InputLocked) return;
+        if (IsAiTurn || InputLocked || Show is not null) return;
 
         HoveredIndex = index;
         var availableMoves = _engine.GetAvailableMoves() ?? Array.Empty<int>();

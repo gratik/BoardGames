@@ -104,6 +104,10 @@
         {
             <span class="yacht-cell yacht-label">@SixFeathersFace</span>
         }
+        else if (CurrentGame == GameType.KnowYourOnions && BoardSize == KnowYourOnionsRules.Size)
+        {
+            <span class="yacht-cell yacht-label">@(Index < KnowYourOnionsRules.FirstOnionCell && Piece != PieceType.None ? "🎤" : "")</span>
+        }
         else if (CurrentGame == GameType.LiarsDice && BoardSize == LiarsDiceRules.Size)
         {
             var (text, liarClass) = LiarsDiceFace;

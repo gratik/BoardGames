@@ -94,6 +94,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'LetterMaze': return buildLetterMaze(B, scene, mats, state);
         case 'Shires': return buildShires(B, scene, mats, state);
         case 'SixFeathers': return buildSixFeathers(B, scene, mats, state);
+        case 'KnowYourOnions': return buildQuizShow(B, scene, mats, state);
         case 'Timberstack': return buildTimberstack(B, scene, mats, state);
         case 'Minesweeper': return buildMinesweeper(B, scene, mats, state);
         case 'Nonogram': return buildNonogram(B, scene, mats, state);
@@ -5960,6 +5961,76 @@ function buildSixFeathers(B, scene, mats, state) {
     for (let p = 1; p <= (state.players ?? 2); p++) spot(FEATHERS.owls + p - 1, ...FEATHERS.owlAt(state, p));
     spot(FEATHERS.die, 1.75, 0.02, -1.15);
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.62 }, markerLift: 0.03 };
+}
+
+// ── Know Your Onions: a television studio with a curtain, a big sign and a podium each ─
+
+/** As KnowYourOnionsRules: podiums in cells 0–3, the onions still held 4–7, who is out 8–11, whose light is on 12–15. */
+function buildQuizShow(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const still = m => { m.isPickable = false; m.receiveShadows = true; m.parent = root; return m; };
+    const box = (name, width, height, depth, x, y, z, mat) => { const m = still(B.MeshBuilder.CreateBox(name, { width, height, depth }, scene)); m.position.set(x, y, z); m.material = mat; return m; };
+
+    const stage = still(B.MeshBuilder.CreateCylinder('stage', { diameter: 12.5, height: 0.3, tessellation: 72 }, scene));
+    stage.position.set(0, -0.15, 1.2); stage.scaling.z = 0.42;
+    stage.material = mats.plastic('#5a2348', { gloss: 0.7 });
+    const rim = still(B.MeshBuilder.CreateTorus('stage-rim', { diameter: 12.5, thickness: 0.12, tessellation: 72 }, scene));
+    rim.scaling.z = 0.42; rim.position.set(0, -0.02, 1.2); rim.material = mats.plastic('#ffd76a', { gloss: 0.6, emissive: 0.5 });
+
+    // The curtain: a row of folds, with a pelmet over it.
+    const velvet = [mats.plastic('#8c1f33', { gloss: 0.15 }), mats.plastic('#741729', { gloss: 0.15 })];
+    for (let k = 0; k < 40; k++) {
+        const fold = still(B.MeshBuilder.CreateCylinder('curtain', { diameter: 0.34, height: 4.6, tessellation: 12 }, scene));
+        fold.position.set((k - 19.5) * 0.28, 2.3, 3.1 + (k % 2) * 0.07); fold.material = velvet[k % 2];
+    }
+    box('pelmet', 11.4, 0.55, 0.5, 0, 4.75, 3, velvet[1]);
+    box('pelmet-trim', 11.4, 0.08, 0.54, 0, 4.47, 2.99, mats.plastic('#ffd76a', { gloss: 0.6 }));
+
+    // The sign, ringed with bulbs, a few of which have gone.
+    box('sign-back', 5.4, 1.75, 0.16, 0, 3.4, 2.6, mats.plastic('#2a1024', { gloss: 0.4 }));
+    const sign = still(B.MeshBuilder.CreatePlane('sign', { width: 5.05, height: 1.4 }, scene));
+    sign.position.set(0, 3.4, 2.51);
+    sign.material = mats.canvas('onions-sign', 1010, 280, (ctx, w, h) => {
+        ctx.fillStyle = '#f7e7c4'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#8e2f5c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '600 74px Georgia, serif'; ctx.fillText('Know Your', w / 2, h * 0.27);
+        ctx.font = '800 138px Georgia, serif'; ctx.fillText('ONIONS', w / 2, h * 0.68);
+    }, { emissive: 0.45 });
+    const on = mats.plastic('#fff0b0', { gloss: 0.5, emissive: 0.9 }), off = mats.plastic('#6a5c48', { gloss: 0.5 });
+    const bulbs = [];
+    for (let k = 0; k < 19; k++) for (const y of [2.6, 4.2]) bulbs.push([(k - 9) * 0.29, y]);
+    for (let k = 1; k < 6; k++) for (const x of [-2.61, 2.61]) bulbs.push([x, 2.6 + k * 0.267]);
+    bulbs.forEach(([x, y], k) => {
+        const bulb = still(B.MeshBuilder.CreateSphere('bulb', { diameter: 0.13, segments: 8 }, scene));
+        bulb.position.set(x, y, 2.5); bulb.material = [7, 22, 41].includes(k) ? off : on;
+    });
+
+    // Monty: a shallot in a bow tie, at a desk that has seen better shows.
+    const skin = mats.plastic('#a8587a', { gloss: 0.5 }), dark = mats.plastic('#17130f', { gloss: 0.8 }), white = mats.plastic('#fffdf4', { gloss: 0.5 });
+    const ball = (d, x, y, z, mat, sx = 1, sy = 1, sz = 1) => { const m = still(B.MeshBuilder.CreateSphere('monty', { diameter: d, segments: 16 }, scene)); m.position.set(x, y, z); m.scaling.set(sx, sy, sz); m.material = mat; return m; };
+    const hostX = -4.35, hostZ = 0.9;
+    box('desk', 1.5, 1.1, 0.7, hostX, 0.55, hostZ, mats.wood('desk', '#7a4a28', '#40240f', 1995, 0.3));
+    box('desk-top', 1.7, 0.09, 0.85, hostX, 1.14, hostZ, dark);
+    box('card', 0.42, 0.02, 0.28, hostX + 0.35, 1.2, hostZ - 0.1, white);
+    ball(0.95, hostX, 1.7, hostZ + 0.65, skin, 0.85, 1.25, 0.85);
+    const tip = still(B.MeshBuilder.CreateCylinder('monty', { diameterTop: 0.05, diameterBottom: 0.42, height: 0.55, tessellation: 16 }, scene));
+    tip.position.set(hostX, 2.38, hostZ + 0.65); tip.rotation.z = 0.12; tip.material = skin;
+    for (const side of [-1, 1]) {
+        ball(0.19, hostX + side * 0.15, 1.92, hostZ + 0.29, white);
+        ball(0.085, hostX + side * 0.14, 1.89, hostZ + 0.205, dark);
+        const lid = ball(0.21, hostX + side * 0.15, 1.96, hostZ + 0.3, skin, 1, 0.75, 1); lid.position.y += 0.02; // half shut: it's late
+        const bow = still(B.MeshBuilder.CreateCylinder('monty', { diameterTop: 0.02, diameterBottom: 0.24, height: 0.24, tessellation: 4 }, scene));
+        bow.position.set(hostX + side * 0.12, 1.5, hostZ + 0.2); bow.rotation.z = side * Math.PI / 2; bow.material = mats.plastic('#ffd76a', { gloss: 0.4 });
+    }
+
+    const players = state.players ?? 2, gap = players > 3 ? 2.15 : 2.5;
+    for (let p = 0; p < players; p++) {
+        const x = 1.15 + (p - (players - 1) / 2) * gap, z = 0.1;
+        const spot = (cell, dx, y, dz) => cells.set(cell, { pos: new B.Vector3(x + dx, y, z + dz), pick: null, free: true });
+        spot(p, 0, 0, 0); spot(4 + p, -0.62, 1.45, -0.05); spot(8 + p, 0.62, 1.45, -0.05); spot(12 + p, 0.2, 1.45, -0.1);
+    }
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 1.38 }, markerLift: 0.03 };
 }
 
 // ── Timberstack: a tower of wooden blocks on a pub table ─────────────

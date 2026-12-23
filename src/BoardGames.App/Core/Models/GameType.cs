@@ -98,5 +98,6 @@ public enum GameType
     Omweso,
     Belot,
     Timberstack,
-    SixFeathers
+    SixFeathers,
+    KnowYourOnions
 }

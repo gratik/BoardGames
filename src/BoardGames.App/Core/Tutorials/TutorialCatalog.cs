@@ -446,6 +446,13 @@ public static class TutorialCatalog
             Play("Read the question, or roll again if you landed on a Second wind."),
             Say("A wrong answer passes the turn. With three feathers, go home: your rival picks the subject of the last question. " + Finish),
         ]),
+        new(GameType.KnowYourOnions,
+        [
+            Say("Welcome to the show. Monty reads a question, and the first to buzz answers it. Right wins its onions; wrong loses them, and your rival may buzz."),
+            Play("Start the show, then buzz when you know the answer: press your key or the big button."),
+            Say("A question's value falls while nobody buzzes. Once a show you can pass your onion instead: a rival must answer, and if they're wrong, you win what they lose."),
+            Say("In between come odd rounds: a mangled title to sound out, a fib to spot, and names to sort for whoever is last. The Chop ends it: buzz as the right match goes past. " + Finish),
+        ]),
         new(GameType.LiarsDice,
         [
             Say("You and the computer each hide five dice under a cup. You see only yours. 1s are wild: they count as every face."),
