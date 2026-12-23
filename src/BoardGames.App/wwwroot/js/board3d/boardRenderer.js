@@ -288,6 +288,7 @@ class BoardRenderer {
             const dt = engine.getDeltaTime();
             this.tweens.tick(dt);
             this.backdrop?.tick(dt);
+            if (this.state?.game === 'Timberstack') this.swayTower(dt);
             this.pulseMarkers();
             scene.render();
             this.tickAutoQuality(dt);
@@ -817,10 +818,12 @@ class BoardRenderer {
         const B = this.B;
         if (e && from >= 0 && this.gfx.animations) {
             const start = this.cellPos(from), end = this.cellPos(to);
-            const fromX = TOWER.alongX(Math.floor(from / 3)), toX = TOWER.alongX(Math.floor(to / 3));
+            const fromX = TOWER.cellAlongX(from), toX = TOWER.cellAlongX(to);
+            // Out of the tower towards the player, or (from the table) straight up.
             const out = start.clone();
-            if (fromX) out.x += TOWER.len + 0.3; else out.z -= TOWER.len + 0.3;
-            const high = Math.max(start.y, end.y) + 0.9;
+            if (from === TOWER.hand) out.y += 0.35;
+            else if (fromX) out.x += TOWER.len + 0.3; else out.z -= TOWER.len + 0.3;
+            const high = to === TOWER.hand ? out.y + 0.3 : Math.max(start.y, end.y) + 0.9;
             const turn = fromX === toX ? 0 : (toX ? Math.PI / 2 : -Math.PI / 2);
             e.animating = true;
             e.node.position.copyFrom(start);
@@ -837,11 +840,45 @@ class BoardRenderer {
                 },
                 done: () => { e.node.position.copyFrom(end); e.node.rotation.y = 0; e.animating = false; if (!fallen) this.sfx('land'); },
             });
+            // A shaky pull sets the tower trembling as the block comes out.
+            if (to === TOWER.hand) this._tsWobble = { amp: Math.min(0.05, ((state.counts?.[TOWER.lastShake] ?? 1) - 1) / 1000 * 0.07), t: 0 };
             if (fallen) this.collapseTower(state, true, pace * 2.3);
         } else if (fallen && !this._tsFallen) {
             this.collapseTower(state, true);
         }
         this.refreshEffects(state);
+    }
+
+    /**
+     * Timberstack, every frame: the tower leans towards the side its balance is weakest on, more the
+     * less margin it has and the more it is swaying, and trembles for a moment after a shaky pull.
+     */
+    swayTower(dt) {
+        const state = this.state;
+        if (state?.game !== 'Timberstack' || this._tsFallen) { this._tsSwaying = false; return; }
+        const c = state.counts ?? [];
+        const margin = (c[TOWER.margin] ?? 1500) / 1000, shake = (c[TOWER.shake] ?? 0) / 1000;
+        const dir = (c[TOWER.lean] ?? 0) - 1;
+        const lean = this.gfx.reduceMotion ? 0 : Math.min(0.05, Math.max(0, 0.7 - margin) * 0.07 + shake * 0.03);
+        const w = this._tsWobble;
+        let wob = 0;
+        if (w && !this.gfx.reduceMotion) {
+            w.t += dt / 1000;
+            wob = w.amp * Math.exp(-w.t / 0.9) * Math.sin(w.t * 11);
+            if (w.t > 4) this._tsWobble = null;
+        }
+        const tilt = lean + wob;
+        if (Math.abs(tilt) < 1e-4 && !this._tsSwaying) return;
+        this._tsSwaying = Math.abs(tilt) >= 1e-4;
+        const dx = dir === 0 ? 1 : dir === 1 ? -1 : 0, dz = dir === 2 ? 1 : dir === 3 ? -1 : 0;
+        for (const [i, e] of this.pieces) {
+            if (i >= 144 || e.animating) continue;
+            const base = this.cellPos(i);
+            const k = tilt * (base.y + TOWER.h / 2);
+            e.node.position.set(base.x + dx * k, base.y, base.z + dz * k);
+            e.node.rotation.z = -dx * tilt;
+            e.node.rotation.x = dz * tilt;
+        }
     }
 
     /** Timberstack: the tower topples away from the player who pulled, every block tumbling onto the table. */

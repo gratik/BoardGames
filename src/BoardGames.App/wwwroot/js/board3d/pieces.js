@@ -1497,8 +1497,9 @@ export class PieceFactory {
 
     /** A carrom coin (owner 1 white, 2 black, 0 the red queen): a flat turned disc with grooves. */
     /**
-     * Timberstack: one wooden block. Variant: along x (1) or z (0) | what a nudge found (0 none, 1 loose,
-     * 2 snug, 3 tight) | shade 0–5 | 1 when picked, so it pokes out of the tower towards the player.
+     * Timberstack: one wooden block. Variant: along x (1) or z (0) | how the picked block feels (0 not
+     * picked, 1 loose, 2 snug, 3 tight, 4 wedged) | shade 0–5 | 1 when picked, so it pokes out of the
+     * tower towards the player.
      */
     timberBlock(variant) {
         const B = this.B;
@@ -1512,8 +1513,8 @@ export class PieceFactory {
         block.material = this.mats.wood(`ts-block-${shade}`, base, grain, 31 + shade * 17, 0.2);
         block.parent = root;
         if (known) {
-            // A chalk dot on each end: green loose, amber snug, red tight.
-            const colour = ['#3a9d4a', '#e0a020', '#c8322b'][known - 1];
+            // A chalk dot on each end: green loose, amber snug, orange tight, red wedged.
+            const colour = ['#3a9d4a', '#e0c020', '#e07820', '#c8322b'][known - 1];
             const mat = this.mats.plastic(colour, { gloss: 0.1 });
             for (const s of [-1, 1]) {
                 const dot = B.MeshBuilder.CreateCylinder('ts-mark', { diameter: 0.18, height: 0.01, tessellation: 20 }, this.scene);

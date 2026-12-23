@@ -373,4 +373,4 @@ Where the count stood on 2026-12-20: 136 of 196 countries covered.
 
 ## 26. Our own versions of popular modern games
 
-- [x] **Stacking tower** (like Jenga): built 2026-12-20 as **Timberstack**. Hidden grips you can nudge to feel, and a chance of toppling from the grip, the weight above and the holes below, rather than full 3D physics.
+- [x] **Stacking tower** (like Jenga): built 2026-12-20 as **Timberstack**. Remade as a skill game 2026-12-23 (Barry: the chance roll made it boring): a balance check instead of a chance of toppling, a steady-hand control for each pull, and choosing where your block goes on top.

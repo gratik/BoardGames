@@ -283,9 +283,46 @@ public sealed partial class HomeViewModel
     {
         if (Mode == GameMode.CvC || IsAiTurn || InputLocked || _engine.Result != GameResult.InProgress) return;
         if (!_engine.GetValidDestinations(action.From).Contains(action.To)) return;
+        if (action.Steady is double tightness)
+        {
+            if (_steadying) return;
+            int pushes;
+            _steadying = true;
+            try { pushes = await SteadyHandAsync(tightness); }
+            finally { _steadying = false; }
+            if (pushes < 0) return; // let go
+            action = action with { From = action.From + pushes, Steady = null };
+            // The game may have moved on while the control was up (a resign, a new game).
+            if (Mode == GameMode.CvC || IsAiTurn || _engine.Result != GameResult.InProgress) return;
+            if (!_engine.GetValidDestinations(action.From).Contains(action.To)) return;
+        }
         SelectedSourceIndex = null;
         ValidDestinations = null;
         await PlayMoveAsync(action.From, action.To);
         await PlaySoundAsync("move");
+    }
+
+    private bool _steadying;
+
+    /// <summary>
+    /// Runs the steady-hand control (wwwroot/js/steady.js) for a block this tight: three pushes timed
+    /// against a swaying marker. Returns them as digits (0 dead centre to 9), or -1 if the player let go.
+    /// Where the control can't run, a middling pull.
+    /// </summary>
+    private async Task<int> SteadyHandAsync(double tightness)
+    {
+        try
+        {
+            return await _js.InvokeAsync<int>("bgSteady.run", TimeSpan.FromMinutes(10), new
+            {
+                zone = TimberstackRules.Zone(tightness),
+                swing = TimberstackRules.Swing(tightness),
+                feel = TimberstackRules.Feel(tightness),
+            });
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException or InvalidOperationException)
+        {
+            return TimberstackRules.PlainPull;
+        }
     }
 }

@@ -134,6 +134,19 @@ export const markerMethods = {
         }
         if (state.selected != null && has(state.selected)) this.ring(state.selected, COLOURS.selected, 0.9, 0.05);
 
+        // Timberstack: a pale block in each place on top where the pulled block may go.
+        if (game === 'Timberstack') {
+            for (const i of state.clickable) {
+                if (i >= 144 || !has(i) || this.pieces.has(i)) continue;
+                const node = this.factory.create(game, 'Pawn', 0, `${Math.floor(i / 3) % 2 === 0 ? 1 : 0}|0|5|0`);
+                if (!node) continue;
+                node.position.copyFrom(this.cellPos(i));
+                node.getChildMeshes().forEach(m => { m.visibility = 0.4; m.isPickable = false; });
+                node.parent = this.markerRoot;
+                this.markers.push({ mesh: node, pulse: true });
+            }
+        }
+
         // Legal destinations
         for (const i of state.validDestinations) {
             if (!has(i)) continue;

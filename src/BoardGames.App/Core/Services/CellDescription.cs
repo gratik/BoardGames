@@ -570,11 +570,8 @@ public static class CellDescription
             }
             case GameType.Timberstack when size == TimberstackRules.Size:
                 if (TimberstackRules.IsTower(index))
-                {
-                    if (piece == PieceType.None) return "";
-                    int known = count / 1000;
-                    return $"Level {TimberstackRules.LevelOf(index) + 1}, {TimberstackRules.PlaceName(index)} block{(known > 0 ? ", " + TimberstackRules.KnownName(known) : "")}";
-                }
+                    return $"Level {TimberstackRules.LevelOf(index) + 1}, {TimberstackRules.PlaceName(index)} {(piece == PieceType.None ? "place, empty" : "block")}";
+                if (index == TimberstackRules.HandCell) return piece == PieceType.None ? "" : "The pulled block, to lay on top";
                 return index == TimberstackRules.StackCell ? "The table" : "";
             case GameType.Carrom when size == CarromRules.Size:
                 return CarromCell(index, owner, piece, count);

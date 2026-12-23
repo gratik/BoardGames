@@ -5814,9 +5814,13 @@ function buildShires(B, scene, mats, state) {
 /** As TimberstackRules: tower cells 3 × level + place (place 1 the middle), the state from cell 144. */
 export const TOWER = {
     levels: 48, len: 1.5, w: 0.5, h: 0.3,
-    selected: 145, fallen: 147, last: 148, stack: 151,
+    selected: 145, shake: 146, fallen: 147, last: 148, margin: 149, hand: 150, stack: 151, tight: 152, lastShake: 153, lean: 154,
     /** Whether a level's blocks run along x (even levels) or along z. */
     alongX: level => level % 2 === 0,
+    /** Whether the block in a cell runs along x: the pulled block lies on the table along z. */
+    cellAlongX: cell => cell === TOWER.hand ? false : TOWER.alongX(Math.floor(cell / 3)),
+    /** Where the pulled block lies on the table, beside the tower towards the player. */
+    handPos: { x: 1.45, y: 0, z: -0.75 },
     /** The bottom centre of the block in a cell. */
     pos: cell => {
         const level = Math.floor(cell / 3), off = (cell % 3 - 1) * TOWER.w;
@@ -5852,6 +5856,12 @@ function buildTimberstack(B, scene, mats, state) {
     spot.position.set(1.6, 0.001, 1.0);
     spot.isVisible = false; spot.metadata = { cell: TOWER.stack }; spot.parent = root;
     cells.set(TOWER.stack, { pos: new B.Vector3(1.6, 0.001, 1.0), pick: spot });
+
+    // The pulled block's place on the table, until it is laid on top.
+    const hand = B.MeshBuilder.CreateBox('ts-pick-hand', { width: TOWER.w, height: TOWER.h, depth: TOWER.len }, scene);
+    hand.position.set(TOWER.handPos.x, TOWER.h / 2, TOWER.handPos.z);
+    hand.isVisible = false; hand.metadata = { cell: TOWER.hand }; hand.parent = root;
+    cells.set(TOWER.hand, { pos: new B.Vector3(TOWER.handPos.x, 0, TOWER.handPos.z), pick: hand });
 
     // What the camera frames: the table and a tower a little taller than the starting one.
     const frame = B.MeshBuilder.CreateBox('ts-frame', { width: 3.2, height: 7.4, depth: 3.2 }, scene);

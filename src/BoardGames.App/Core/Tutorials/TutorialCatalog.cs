@@ -401,9 +401,9 @@ public static class TutorialCatalog
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),
             Play("Stack the tower, then click a block below the top level to pick it."),
-            Say("Every block has its own grip. Nudge a block to feel whether it's loose, snug or tight, but each nudge makes the tower sway a little more this turn. Middle blocks carry less weight than the edges."),
-            Play("Pull out a block you think is loose."),
-            Say("Never take the last block holding up one side of a level: the tower always falls. " + Finish),
+            Say("You feel how tight it is: loose, snug, tight or wedged. To push it out, click it again. A marker swings along a bar: press Space or tap three times, each time catching it in the green. Pushes outside the green shake the tower, and a tight block's green is smaller."),
+            Play("Push a block out, then click a pale place on top to lay it there."),
+            Say("The weight above each level has to sit over the blocks it still has, so never leave one edge block alone in a level. Where you lay your block on top moves the weight. " + Finish),
         ]),
         new(GameType.Shires,
         [

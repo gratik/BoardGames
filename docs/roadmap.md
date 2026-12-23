@@ -46,7 +46,7 @@ Two quiz games under our own names and looks, planned in detail in [Quiz games: 
 - [ ] **Tsoro and Owela**: their usual board sizes (Tsoro commonly 7 pits a row, Owela often longer); today all rule sets use 8.
 - [ ] **Belot**: doubling and redoubling (contre, recontre); announcing declarations as the first card of each is played, and choosing whether a card counts in a four or a run; "hanging" points carrying over to the next hand; a valat not being able to win the game; play going counter-clockwise as in Bulgaria; the exact rounding for each contract (today a half rounds up and the other side takes the rest); the Croatian and Serbian bela forms.
 - [ ] **Spades**: the common optional extras (blind nil, jokers as top trumps, a 10-for-10 bonus), as options.
-- [ ] **Timberstack**: more than two players; choosing where on top your block goes (today it goes middle first, then the sides); a real physics model of the tower instead of a chance of toppling worked out from the grip, the weight above and the holes below; a steady-hand control when pulling.
+- [ ] **Timberstack**: more than two players; a full physics model (blocks sliding, twisting and dragging their neighbours) instead of the balance check and shake; online, the steady-hand pushes are trusted from the player's browser.
 - [ ] **Camelot**: a canter coming back to a square it has already been on; a knight whose canter ends beside an enemy piece it can jump being free to stop there (today it must jump).
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.

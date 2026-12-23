@@ -1,34 +1,34 @@
 @* Rules shown in the help dialog. HelpDialog finds this component by name: {GameType}Help. *@
 <section>
     <h4>Timberstack</h4>
-    <p>A stacking-tower game for two, this app's own take on the family of games that Jenga started. The tower starts 18 levels high, with three wooden blocks to a level, each level laid across the one below.</p>
+    <p>A stacking-tower game for two, this app's own take on the family of games that Jenga started. The tower starts 18 levels high, with three wooden blocks to a level, each level laid across the one below. There are no dice: the tower stands or falls on how well you judge its balance and how steady your hand is.</p>
 
     <h5>Your turn</h5>
     <ul>
-        <li><strong>Pick</strong> a block by clicking it. You can take any block below the top level. While the top level is unfinished, you can't take from the level under it either.</li>
-        <li><strong>Nudge</strong> it (optional) to feel how tight it is: <em>loose</em>, <em>snug</em> or <em>tight</em>. Everyone sees what you find. Each nudge makes the tower sway a little more until the end of your turn, and you can nudge up to four blocks a turn.</li>
-        <li><strong>Pull it out.</strong> It is laid on top for you, middle place first, then the sides, starting a new level across the last once the top has three blocks.</li>
+        <li><strong>Pick</strong> a block by clicking it. You can take any block below the top level; while the top level is unfinished, not from the level under it either. The block pokes out, and you feel how tight it is: <em>loose</em>, <em>snug</em>, <em>tight</em> or <em>wedged</em> (a chalk dot on its end shows it too). You can pick another instead, but feeling a second block jiggles the tower a little.</li>
+        <li><strong>Push it out</strong>: click the block again (or the Push it out button). A marker swings to and fro along a bar; press Space, or tap anywhere, three times, each time trying to catch it in the green. Every push outside the green shakes the tower, and so does a push near its edge. A tight block has a smaller green and a faster marker. Escape or Let go puts it back.</li>
+        <li><strong>Lay it on top</strong>: click one of the pale places on top. Once the top has three blocks, the next one starts a new level across it.</li>
     </ul>
 
     <h5>What brings the tower down</h5>
     <ul>
-        <li>Whoever topples the tower loses.</li>
-        <li>Tight blocks are riskier to pull than loose ones, and blocks low down carry more weight.</li>
-        <li>A middle block in a full level carries least: the two edges hold the level up. Pulling the second block from a level is much riskier.</li>
-        <li>Every gap already in the tower makes it shakier. The prompt tells you how steady it looks.</li>
-        <li>Never leave a level with only one edge block, or with nothing: the tower always falls.</li>
-        <li>After each pull the move list shows what the chance of toppling was.</li>
+        <li>Whoever topples the tower loses, pulling or laying the block on top.</li>
+        <li><strong>Balance.</strong> Everything above a level has to sit over the blocks that level still has. A full level, or one with both edge blocks, holds the full width. An edge and the middle, or the middle alone, holds only part of it, so the weight has less room to move. A level with only one edge block never holds.</li>
+        <li><strong>Shake.</strong> A shaky pull sways the tower: the taller the stack above a weak level, the further it sways there. Half the sway is still there on the next player's turn.</li>
+        <li><strong>The top.</strong> Where you lay your block moves the weight. A block on the middle keeps it centred; one on the side pulls it over, which matters most just under the top.</li>
+        <li>The prompt says how steady the tower looks, and the tower leans towards its weakest side.</li>
     </ul>
 
     <h5>Tips</h5>
     <ul>
-        <li>Early on, middle blocks are the safest pulls. Nudge before you commit when the tower is shaky.</li>
-        <li>A block someone else found loose is a gift: take it before they come back for it.</li>
-        <li>Hard nudges a few blocks before choosing and tries to leave you a worse tower. Medium nudges now and then. Easy pulls almost any block.</li>
+        <li>Middle blocks of full levels leave the tower strongest, but under a tall stack they're pinched tight. Edge blocks slide out more easily but leave a weaker level.</li>
+        <li>Blocks near the top carry little weight, so they're loose, and a shaky pull there sways only the few levels above.</li>
+        <li>Take your time with each push: the marker comes back.</li>
+        <li>Easy has a shaky hand and reads the tower roughly. Hard has the steadiest hand, picks the pull least likely to topple the tower, and lays its block to leave you as little room as it can.</li>
     </ul>
 
     <h5>Left out</h5>
     <ul>
-        <li>Only two players for now (the real game is played by any number), and you can't choose where on top your block goes. Both are noted to add later.</li>
+        <li>Only two players for now (the real game is played by any number), and the tower is worked out from its balance rather than a full physics model (blocks don't slide or twist). Both are noted to add later.</li>
     </ul>
 </section>
