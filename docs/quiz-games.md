@@ -95,7 +95,7 @@ Dry, silly and British. Monty mocks the answer, the show and himself; he doesn't
 
 So every question carries its own script: a lead-in, the question, four choices, **a line for each choice**, a line for silence, the fact behind it and the source. That is where the humour comes from, and it is why the bank is written by hand and not imported. Around it sits a general script of about 200 lines (openings, someone passing the onion, a comeback, a terrible score, the sign-off), picked by the state of the game in the way `Commentator` does, never repeating a line within a show.
 
-Captions are always on. A **voice** can be switched on, using the browser's built-in speech (`speechSynthesis`), so there are no recordings to store; it is off to begin with, because its quality varies by device. The game never waits on the voice.
+Captions are always on. Monty's **voice** is recorded, one file a line (`wwwroot/audio/monty`, made with [tools/monty-voice](../tools/monty-voice/README.md)), and can be switched off; if a recording can't be played, the browser's built-in speech reads the line. The game never waits on the voice.
 
 ### Buzzing
 
@@ -161,7 +161,4 @@ Six Feathers goes first: it takes turns, so it fits the engine as it stands, and
 
 ## Left for later
 
-To go in the roadmap's "Rules left out" list when each game is built:
-
-- **Six Feathers**: typing the answer rather than choosing it; teams; choosing question packs; unlimited rolls while you keep answering correctly (ours stops at three questions); landing on the centre by exact roll.
-- **Know Your Onions**: typed answers for Mangled; everyone answering privately at once online, rather than racing to buzz; more than four players; recorded voices.
+All of what was first left for later (typed answers, teams, more players, everyone answering at once, recorded voices and the rest) was built on 23 December 2026: see "Rules filled in" in [completed.md](completed.md).

@@ -25,12 +25,12 @@
         {
             <span class="show-worth">@Onions(ChopWorth) each</span>
         }
-        <button type="button" class="btn btn-sm btn-ghost show-voice" data-show-voice aria-pressed="false" title="Have Monty's lines read out by your browser">🔈 Voice</button>
+        <button type="button" class="btn btn-sm btn-ghost show-voice" data-show-voice aria-pressed="false" title="Hear Monty say his lines">🔈 Voice off</button>
     </header>
 
     @if (_says.Length > 0)
     {
-        <p class="show-monty" role="status" data-say="@_says"><span class="show-who" aria-hidden="true">Monty</span> <q>@_says</q></p>
+        <p class="show-monty" role="status" data-say="@_says" data-clips="@_clips"><span class="show-who" aria-hidden="true">Monty</span> <q>@_says</q></p>
     }
 
     @if (_question is { } q && _phase is not (Phase.Opening or Phase.Ready or Phase.Over))
@@ -220,6 +220,7 @@
     private Onion? _question;
     private IReadOnlyList<string> _choices = [];
     private string _says = "";
+    private string _clips = ""; // the recordings of what he says, in order
     private Player _by, _passing;
     private Outcome _outcome;
     private int? _choice;
@@ -277,7 +278,9 @@
         _choices = KnowYourOnionsRules.Choices(Board);
         (_by, _outcome, _choice, _stake) = LastAnswer(Board);
         _reveals = _phase == Phase.Reveal || _phase == Phase.Chopped && !IsTimed(Board);
-        _says = OnionScript.Say(Board, NameOf).Trim();
+        var lines = OnionScript.Lines(Board, NameOf);
+        _says = string.Join(" ", lines.Select(l => l.Text));
+        _clips = string.Join(" ", lines.Select(l => OnionScript.ClipOf(l.Aloud)));
         if (_phase != Phase.Listen) _passing = Player.None;
         bool typing = _phase == Phase.Answer && CanAnswer && TypesNow;
         if (typing && !_typing) (_typed, _focusSoon) = ("", true);

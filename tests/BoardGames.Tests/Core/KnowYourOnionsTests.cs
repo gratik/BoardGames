@@ -421,4 +421,41 @@ public class KnowYourOnionsTests
                 Assert.Equal(players, Enumerable.Range(1, players).Select(p => PodiumCell((Player)p)).Distinct().Count(c => PodiumAt(c) != Player.None && !IsSecret(c)));
             }
     }
+
+    [Fact]
+    public void EveryLineMontySays_IsRecorded()
+    {
+        string folder = System.IO.Path.Combine(AppContext.BaseDirectory, "../../../../../src/BoardGames.App/wwwroot/audio/monty");
+        var recorded = System.IO.Directory.GetFiles(folder, "*.mp3").Select(System.IO.Path.GetFileNameWithoutExtension).ToHashSet();
+        var aloud = OnionScript.AllAloud();
+        Assert.Equal(aloud.Count, aloud.Select(OnionScript.ClipOf).Distinct().Count());
+        var missing = aloud.Where(l => !recorded.Contains(OnionScript.ClipOf(l))).ToList();
+        Assert.True(missing.Count == 0, $"{missing.Count} of Monty's lines aren't recorded (see tools/monty-voice/README.md), such as: {missing.FirstOrDefault()}");
+        Assert.DoesNotContain(aloud, l => l.Contains('{'));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(4)]
+    [InlineData(6)]
+    public void WhateverMontySaysInAShow_HasARecording(int variant)
+    {
+        var aloud = OnionScript.AllAloud().ToHashSet();
+        for (int seed = 0; seed < 6; seed++)
+        {
+            var rules = new KnowYourOnionsRules(new Random(seed));
+            var board = new Board(new BoardConfiguration(KnowYourOnionsRules.Size, 3, 1) { Players = 3, Variant = variant });
+            rules.InitializeBoard(board);
+            for (int i = 0; i < 400 && rules.CheckResult(board) == GameResult.InProgress; i++)
+            {
+                var lines = OnionScript.Lines(board, p => $"Player {(int)p}");
+                Assert.All(lines, l => Assert.Contains(l.Aloud, aloud));
+                Assert.Equal(OnionScript.Say(board, p => $"Player {(int)p}"), string.Join(" ", lines.Select(l => l.Text)));
+                var next = rules.NextHostMove(board, p => p == Player.X ? Difficulty.Easy : Difficulty.Hard)!.Value;
+                rules.ExecuteMove(board, next.From, next.To, board[TurnCell]);
+            }
+            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+            Assert.All(OnionScript.Lines(board, p => p.ToString()), l => Assert.Contains(l.Aloud, aloud));
+        }
+    }
 }

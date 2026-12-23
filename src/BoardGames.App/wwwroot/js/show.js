@@ -4,8 +4,9 @@
     const VOICE_KEY = 'bg_show_voice';
     let cue = null, said = null, falling = null, fallingSince = 0;
 
+    const line = () => { const d = panel()?.querySelector('[data-say]')?.dataset; return d ? { text: d.say, clips: d.clips } : null; };
     const panel = () => document.querySelector('.show');
-    const voiceOn = () => { try { return localStorage.getItem(VOICE_KEY) === 'on'; } catch { return false; } };
+    const voiceOn = () => { try { return localStorage.getItem(VOICE_KEY) !== 'off'; } catch { return true; } };
 
     // Any of the panel's buttons can name a key. The page needn't have the focus on it, so four people can
     // share a keyboard; but typing in a box, or a key pressed on some other button, is left alone.
@@ -29,18 +30,54 @@
         if (!(e.target instanceof Element) || !e.target.closest('[data-show-voice]')) return;
         const on = !voiceOn();
         try { localStorage.setItem(VOICE_KEY, on ? 'on' : 'off'); } catch { }
-        if (on) say(said); else window.speechSynthesis?.cancel();
+        if (on) say(line()); else hush();
         tick();
     });
 
-    function say(text) {
+    // Monty's recordings, one a line (tools/monty-voice). Where one can't be played, the browser reads the
+    // rest of what he says instead.
+    let playing = null, waiting = null; // the clip being played, and a line to follow it
+    const muted = () => { try { return localStorage.getItem('ttt_muted') === 'true'; } catch { return false; } };
+    const volume = () => { try { const v = parseFloat(localStorage.getItem('bg_sfx_volume')); return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1; } catch { return 1; } };
+
+    function hush() {
+        waiting = null;
+        if (playing) { playing.onended = playing.onerror = null; playing.pause(); playing = null; }
+        window.speechSynthesis?.cancel();
+    }
+
+    /** Says a line. A new question lets him finish the sentence he is on first; anything else cuts him short. */
+    function say(line, patient = false) {
+        if (patient && playing) { waiting = line; return; }
+        hush();
+        if (!line || muted()) return;
+        const clips = (line.clips ?? '').split(' ').filter(Boolean);
+        const next = n => {
+            if (waiting) { const then = waiting; hush(); say(then); return; }
+            if (n >= clips.length) { playing = null; return; }
+            const audio = playing = new Audio(`audio/monty/${clips[n]}.mp3`);
+            audio.volume = volume();
+            audio.onplaying = () => { if (Number.isFinite(audio.duration)) window.bgMusic?.duck?.(audio.duration); };
+            audio.onended = () => next(n + 1);
+            const failed = () => { if (playing === audio) { playing = null; if (n === 0) readOut(line.text); } };
+            audio.onerror = failed;
+            // Refused because nobody has clicked yet: stay quiet rather than try another voice.
+            audio.play().catch(e => {
+                if (e.name === 'NotAllowedError') { if (playing === audio) playing = null; }
+                else if (e.name !== 'AbortError') failed();
+            });
+        };
+        if (clips.length) next(0); else readOut(line.text);
+    }
+
+    function readOut(text) {
         const synth = window.speechSynthesis;
         if (!synth || !text) return;
-        synth.cancel();
         const line = new SpeechSynthesisUtterance(text);
         line.lang = 'en-GB';
         line.voice = synth.getVoices().find(v => v.lang === 'en-GB') ?? null;
         line.rate = 1.08;
+        line.volume = volume();
         synth.speak(line);
     }
 
@@ -55,7 +92,7 @@
     function tick() {
         const show = panel();
         if (!show) {
-            if (said) window.speechSynthesis?.cancel();
+            if (said) hush();
             cue = said = falling = null;
             return;
         }
@@ -66,16 +103,16 @@
             if (!first) keepInView(show);
             if (name && !first) window.tttSound?.play(name, show.dataset.game);
         }
-        const line = show.querySelector('[data-say]')?.dataset.say ?? null;
-        if (line !== said) {
-            said = line;
-            if (voiceOn()) say(line);
+        const now = line(), text = now?.text ?? null;
+        if (text !== said) {
+            said = text;
+            const asks = cue?.endsWith(':ask');
+            if (voiceOn() && now) say(now, asks); // with nothing new to say, he finishes what he was saying
         }
         const voice = show.querySelector('[data-show-voice]');
         if (voice) {
-            voice.hidden = !window.speechSynthesis;
             voice.setAttribute('aria-pressed', voiceOn());
-            const label = voiceOn() ? '🔊 Voice on' : '🔈 Voice';
+            const label = voiceOn() ? '🔊 Voice on' : '🔈 Voice off';
             if (voice.firstChild && voice.firstChild.data !== label) voice.firstChild.data = label;
         }
         // The value on show, as KnowYourOnionsRules.ValueAt works it out.

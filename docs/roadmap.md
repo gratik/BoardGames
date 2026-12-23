@@ -28,7 +28,6 @@ Both games are built. How they were planned is in [Quiz games: the plan](quiz-ga
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
 - [ ] **Mahjong**: winning outright by collecting seven or eight flowers, and bonuses for a dealer who keeps winning (the double dealer and the other extra hands are in).
-- [ ] **Know Your Onions**: recorded voices for Monty (ours uses the browser's own).
 - [ ] **Igisoro**: the positions in which taking a capture is compulsory (today it may always be declined).
 - [ ] **Tchouba**: the longest boards, up to 40 pits a row (16 is the longest here).
 - [ ] **Belot**: kontra and winning outright with eight cards of a suit in Croatian bela; the Serbian habits where they differ from the Croatian ones.

@@ -408,3 +408,4 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Six Feathers** (2026-12-23): rule sets with typed answers, rolling on for as long as you are right with an exact roll to the roost, gentle or tough questions, and pairs; the timer keeps running over a page reload.
 - [x] **Know Your Onions** (2026-12-23): shows where Mangled titles are typed, shows where everyone answers at once in secret, up to six players, and a timer that keeps running over a page reload.
 - [x] **Timberstack** (2026-12-23): two to six players (the last to lay a block safely wins), and a rule set where a pull drags and twists the blocks above and beside it, either way out, with the balance taken from where the blocks really touch.
+- [x] **Know Your Onions** (2026-12-23): Monty's 1,289 lines are recorded (voice made with the free Kokoro model), and he speaks unless you turn him off.

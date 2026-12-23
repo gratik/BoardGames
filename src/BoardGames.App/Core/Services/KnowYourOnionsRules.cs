@@ -649,7 +649,7 @@ public sealed class KnowYourOnionsRules : IHostedPlay, IAiMoveProvider, IPhaseDe
                 var (from, to) = Start();
                 return new HostMove(2500, from, to);
             case Phase.Ready:
-                return new HostMove(Number(board) == 0 ? 4500 : Number(board) == Questions(board) ? 6000 : 700, AskFrom + Pick(board), _random.Next(24));
+                return new HostMove(Number(board) == 0 ? 6500 : Number(board) == Questions(board) ? 11_000 : 700, AskFrom + Pick(board), _random.Next(24));
             case Phase.Listen:
                 var due = new HostMove((ClosesAt(board) - Clock(board)) * 100, TimeUpFrom, TurnCell);
                 foreach (var p in Seats(board).Where(p => CanBuzz(board, p)))
