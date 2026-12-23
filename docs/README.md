@@ -31,6 +31,7 @@ dotnet test tests/BoardGames.Tests
 | [Hosting](hosting.md) | Azure Container Apps, the container image and deploying from CI |
 | [Conventions & gotchas](conventions-and-gotchas.md) | Critical pitfalls, legacy quirks, known limitations |
 | [Backlog](roadmap.md) | What is left to work on |
+| [Quiz games: the plan](quiz-games.md) | Detailed plan for the next two games, Six Feathers and Know Your Onions |
 | [Completed](completed.md) | What has been built, fixed or closed, and how |
 
 ## Supported games

@@ -10,6 +10,16 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 None open.
 
+## Quiz games (Barry, 2026-12-23; the next items to build, in order)
+
+Two quiz games under our own names and looks, planned in detail in [Quiz games: the plan](quiz-games.md): rules, boards, computer players, where the questions come from and their licences, and what the engine needs.
+
+- [ ] **Question bank**: shared by both games. Import tool, checks, and 1,200 reviewed questions (Open Trivia Database, CC BY-SA 4.0, credited, plus our own).
+- [ ] **Six Feathers** (like Trivial Pursuit): 2 to 6 owls win a feather in each of six subjects on a woodland board, then fly home for a last question. Full or Short.
+- [ ] **Know Your Onions: a sample of 10 questions** for Barry to judge the humour before the rest are written.
+- [ ] **Acting out of turn**: let a ruleset accept a move from any seat, on one screen and online, for buzzers.
+- [ ] **Know Your Onions** (like You Don't Know Jack): a comedy quiz show for 2 to 4 with a weary host, buzzers, an onion to pass to a rival, odd rounds and a fast final. All questions and jokes written for the app.
+
 ## Improvements
 
 - [ ] **Quick match** — online play pairs you with whoever is waiting, without a room code.
