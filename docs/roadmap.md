@@ -14,7 +14,6 @@ None open.
 
 Two quiz games under our own names and looks, planned in detail in [Quiz games: the plan](quiz-games.md): rules, boards, computer players, where the questions come from and their licences, and what the engine needs.
 
-- [ ] **Question bank**: shared by both games. Import tool, checks, and 1,200 reviewed questions (Open Trivia Database, CC BY-SA 4.0, credited, plus our own).
 - [ ] **Six Feathers** (like Trivial Pursuit): 2 to 6 owls win a feather in each of six subjects on a woodland board, then fly home for a last question. Full or Short.
 - [ ] **Know Your Onions: a sample of 10 questions** for Barry to judge the humour before the rest are written.
 - [ ] **Acting out of turn**: let a ruleset accept a move from any seat, on one screen and online, for buzzers.

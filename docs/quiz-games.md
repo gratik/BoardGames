@@ -118,8 +118,8 @@ A small 3D studio: a podium for each player with name, score and onion, a big sc
 | The app's own data (`Countries`, `GameOrigins`) and new ones written for it | Ours | **Second source**: where and when games come from, for Games and sport |
 | [OpenTriviaQA](https://github.com/uberspot/OpenTriviaQA) | CC BY-SA 4.0 in its README | **Not used unless we run short.** Its 22 files hold about 49,700 questions, of which about 35,800 passed a quick shape check on 2026-12-23, but some have nonsense choices, and its README says only that they were "gathered", not from where |
 
-- **Launch size**: 1,200 questions, 200 a subject, mixed in difficulty. *To confirm*: how many usable questions the Open Trivia Database has for each subject. Its site couldn't be reached from the build machine while planning.
-- **Copied in once, not fetched while playing**: a small tool in `tools/` downloads, filters and writes the file, so the game doesn't depend on another site and every question can be reviewed.
+- **Launch size**: 1,195 questions, at least 183 a subject, mixed in difficulty. *Done 2026-12-23.*
+- **Copied in once, not fetched while playing**: the bank is a plain text file, `Core/Quiz/questions.tsv`, one question a line, so any question can be read, corrected or dropped by editing it. The site could not be reached from the build machine, so the questions came from a copy shared in December 2024 (see `Core/Quiz/CREDITS.md`).
 - **Filter**: four different choices; question up to 160 characters, choices up to 45; no true/false; nothing that goes stale ("the current…", "the latest…"); no repeats or offensive content. Then every question is read, and doubtful answers are checked or dropped.
 - **Licence**: the bank keeps its CC BY-SA licence in its own file, with a `CREDITS.md` next to it and a credit in the game's help. Anyone may reuse our edited bank on the same terms. My reading is that this covers the question file and not the app's code; that is not legal advice.
 
@@ -137,7 +137,7 @@ All written for the app, each fact with a source link stored beside it. Launch s
 
 The first three are shared, so they are built with Six Feathers.
 
-1. **Question bank** (`Core/Quiz/`): loads the embedded, zipped files as `WordList` does; picks by subject, difficulty and what has been seen. Tests check every entry: four different choices, one right answer, lengths, unique numbers, a source for each Know Your Onions fact.
+1. **Question bank** (`Core/Quiz/`): loads the embedded file as `WordList` does; picks by subject, difficulty and what has been seen. Tests check every entry: four different choices, one right answer, lengths, unique numbers, a source for each Know Your Onions fact.
 2. **Asking is a move.** The move carries the question's number and the order of the choices, so replays, saved games and online rooms all show the same question. This is how shakes and deals already work. The question's number and right answer sit in cells that are never sent to the browser until the answer is in, and both games join `PieceVisibility.HidesInformation`.
 3. **Question panel** (`QuizPanel.razor`): question, choices (keys 1 to 4), timer bar, result and fact. New to the app, since boards so far only hold short text in cells.
 4. **Timers.** Rules have no clock, so whoever hosts the game (the page, or the online room) plays a "time's up" move when the time runs out. `GameClock` isn't reused: it is a whole-game clock for two players.
@@ -150,7 +150,7 @@ Each also needs the usual pieces in [Adding a game](adding-a-game.md): catalogue
 
 Six Feathers goes first: it takes turns, so it fits the engine as it stands, and it builds the question bank and panel that the second game needs. Each step is its own commit, with the game kept off the start screen until it is playable.
 
-1. Question bank, import tool and the first 1,200 questions.
+1. Question bank and the first 1,195 questions. *Done 2026-12-23.*
 2. Six Feathers rules, computer players and tests; measure lengths and levels.
 3. Six Feathers question panel, 3D board, help and the rest; then live.
 4. A sample of 10 Know Your Onions questions for Barry to judge the humour, before the rest are written.
