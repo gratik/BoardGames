@@ -133,5 +133,6 @@ public enum GameType
     TienLen,
     DouDizhu,
     Arimaa,
-    Homeworlds
+    Homeworlds,
+    Motley
 }

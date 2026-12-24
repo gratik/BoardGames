@@ -158,6 +158,9 @@ public static class GameTraits
         [GameType.UnderTheLog] = (GameLength.Medium, GameEase.Some),
         [GameType.Dameo] = (GameLength.Medium, GameEase.Some),
         [GameType.Tumbleweed] = (GameLength.Medium, GameEase.Some),
+        [GameType.Arimaa] = (GameLength.Long, GameEase.Hard),
+        [GameType.Motley] = (GameLength.Medium, GameEase.Easy),
+        [GameType.Homeworlds] = (GameLength.Medium, GameEase.Hard),
     };
 
     /// <summary>The game's length (Medium for a game added without one, which a test catches).</summary>

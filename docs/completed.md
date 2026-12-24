@@ -438,6 +438,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Tumbleweed** (2026-12-24): Mike Zapawa's line-of-sight territory game on boards of 6, 8 and 11 hexes a side, with the opening swap.
 - [x] **Arimaa** (2026-12-24): Omar Syed's animal game: four steps a turn, pushing, pulling, freezing and traps. The computer weighs the other side's best answer to each turn.
 - [x] **Homeworlds** (2026-12-24): John Cooper's space game for two: four colours that are powers, sacrifices and catastrophes. The computer weighs whole turns against the best answer.
+- [x] **Motley** (2026-12-24): colour and shape tiles (like Qwirkle) for 2 to 4. Hard guesses what the next player holds and plays against their best answer.
 
 ## Making it more fun (suggested and approved 2026-12-24)
 

@@ -416,6 +416,11 @@ window.tttSound = (function () {
             voice: 'marimba', tune: 'pentatonic', root: 67, beat: 0.12,
             land: () => { noise(0.04, { freq: 2100, q: 3, gain: 0.35 }); tone(520, 0.08, { gain: 0.09 }); tone(780, 0.12, { gain: 0.04 }); },
         },
+        Motley: {
+            // A wooden tile clicks down.
+            voice: 'marimba', tune: 'pentatonic', root: 65, beat: 0.12,
+            land: () => { noise(0.035, { freq: 1900, q: 3, gain: 0.45 }); tone(380, 0.05, { gain: 0.1 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

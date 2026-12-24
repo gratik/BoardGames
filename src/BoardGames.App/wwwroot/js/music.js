@@ -230,6 +230,7 @@ window.bgMusic = (function () {
         Tumbleweed: 'andalus',
         Arimaa: 'savanna',
         Homeworlds: 'cooljazz',
+        Motley: 'cooljazz',
         Highstead: 'andalus',
         Cornerstones: 'lounge',
     };

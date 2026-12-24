@@ -167,6 +167,7 @@ public static class GameCategories
         [GameType.DouDizhu] = GameCategory.CardsAndTiles,
         [GameType.Arimaa] = GameCategory.ChessAndDraughts,
         [GameType.Homeworlds] = GameCategory.Territory,
+        [GameType.Motley] = GameCategory.CardsAndTiles,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

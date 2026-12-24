@@ -469,6 +469,14 @@ public static class TutorialCatalog
             Play("Press Build, then click your green ship to build a small green one beside it.", showMoves: true),
             Say("You can also give up a ship for one, two or three actions of its colour. And when four pieces of one colour are in one place, you can blow them all up. Watch your homeworld! " + Finish),
         ]),
+        new(GameType.Motley,
+        [
+            Say("There are 36 different tiles: six shapes in six colours. In every row and column on the table the tiles share a colour and differ in shape, or share a shape and differ in colour."),
+            Do("First fill the hands: press the button.", 100007, 899),
+            Play("Pick a tile from your hand and place it."),
+            Say("You may lay several tiles in one turn, as long as they are all in the same row. When you're happy, press Done."),
+            Say("Each row you make or lengthen scores a point for every tile in it. A complete row of six scores twelve. If nothing fits, swap some tiles instead. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

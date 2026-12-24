@@ -161,3 +161,36 @@ export function squareBoard(B, scene, mats, { name, rows, cols, n, fill, line = 
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const i = (r + first) * n + c; board.spot(i, ...at(i)); }
     return board;
 }
+
+/** Where a seat (1, 2, 3…) sits, seen by the viewer: 0 near, 1 left, 2 far, 3 right. The module must say seats: true. */
+export function sideOf(seat, state) {
+    const n = state.players ?? 2, r = (seat - (state.viewer ?? 1) + n) % n;
+    return n === 2 ? r * 2 : n === 3 ? [0, 1, 3][r] : r;
+}
+
+/** Turns a place worked out for the near side (x across, z negative) round to another side. */
+export const turned = (side, x, z) => side === 0 ? [x, z] : side === 1 ? [z, -x] : side === 2 ? [-x, -z] : [-z, x];
+/** How far a piece must turn to face the player on that side. */
+export const facing = side => [0, Math.PI / 2, Math.PI, -Math.PI / 2][side];
+
+/** The colour of a square card back or tile back: a plain pattern of diamonds. */
+export function backPattern(ctx, w, h, base = '#2f4a6b', light = 'rgba(255,255,255,0.22)') {
+    ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = light; ctx.lineWidth = Math.max(2, w / 50);
+    const s = w / 6;
+    for (let k = -h; k < w + h; k += s) { ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k + h, h); ctx.moveTo(k, 0); ctx.lineTo(k - h, h); ctx.stroke(); }
+    ctx.strokeRect(w * 0.05, h * 0.05, w * 0.9, h * 0.9);
+}
+
+/** Flies every new piece in from where one that looks the same (by keyOf) has just gone, or drops it from above. */
+export function flyIn(r, changed, keyOf, { height = 0.8, sound = 'land', drop = 0.9, skip } = {}) {
+    const gone = changed.filter(([, was, now]) => was && (!now || keyOf(now.variant) !== keyOf(was.variant)));
+    let first = true;
+    for (const [i, , now] of changed) {
+        if (!now || skip?.(i, now)) continue;
+        const k = gone.findIndex(([j, was]) => j !== i && keyOf(was.variant) === keyOf(now.variant)), end = r.cellPos(i).clone();
+        const from = k >= 0 ? gone.splice(k, 1)[0] : null;
+        hop(r, now.node, from ? r.cellPos(from[0]).clone() : end.add(new r.B.Vector3(0, drop, 0)), end, { height: from ? height : 0, sound: first ? sound : null });
+        first = false;
+    }
+}
