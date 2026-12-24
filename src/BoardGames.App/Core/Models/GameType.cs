@@ -139,5 +139,6 @@ public enum GameType
     Tilewright,
     TileRummy,
     Wordweave,
-    Whispers
+    Whispers,
+    SneezingDragons
 }

@@ -57,6 +57,7 @@ None open.
 - [ ] **Wordweave**: playing with challenges, where a wrong word may be laid and another player can call it; word lists in British spelling and in other languages.
 - [ ] **Crazy Eights with action cards**: answering a 2 with a 2 to pass the draw on, calling "last card", and shuffling the discards into a new stock.
 - [ ] **Whispers at Court**: the newer set of 21 cards with two more characters, for up to six players.
+- [ ] **Sneezing Dragons**: asking every player whether they say Nuh-uh, so that nobody can tell who holds one; and the cards of the later expansions.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 

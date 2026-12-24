@@ -522,6 +522,15 @@ public static class TutorialCatalog
             Say("The Page is the one to watch. Name a card, and if the other player holds it, they're out of the round. Look at what has been played to guess well."),
             Say("Each round won scores one, and a few rounds win the game. " + Finish),
         ]),
+        new(GameType.SneezingDragons,
+        [
+            Say("Somewhere in this pack are dragons with a cold. Draw one and it sneezes on you: you're out. The last one left wins. The row in the middle shows every card and what it does."),
+            Do("First deal the cards: press the button.", 100007, 899),
+            Play("Play as many cards as you like, or none, then draw one. To play a card, click it and press its button, or click the player it is for. To draw, click the pack."),
+            Say("You start with one Hanky, which catches one sneeze. You then tuck the dragon back into the pack wherever you like, and only you know where."),
+            Say("Any two cards alike let you steal a card from someone, and three alike let you ask for the one you want. A Nuh-uh stops whatever has just been played."),
+            Say("Early on, drawing is fairly safe and fills your hand. Keep Shoves, Tiptoes and Peeks for the end, when the pack is thin. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

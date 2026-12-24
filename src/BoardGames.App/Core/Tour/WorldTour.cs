@@ -313,6 +313,8 @@ public static class WorldTour
                 "Words laid crossword fashion, in the family of Scrabble, which the architect Alfred Butts of New York first called Criss-Crosswords."),
             new(GameType.Whispers, "Japan", "2012",
                 "Sixteen cards of bluff and guesswork, in the family of Love Letter by the Japanese designer Seiji Kanai."),
+            new(GameType.SneezingDragons, "United States", "2015",
+                "A card game of nerve in the family of Exploding Kittens, which had more backers on Kickstarter than any project before it."),
             new(GameType.TakeTheBrain, "Family board game", "1970s",
                 "A 1970s family game with arrows on every square deciding where the pieces may go."),
             new(GameType.RainbowTrail, "Made for this collection", "New",

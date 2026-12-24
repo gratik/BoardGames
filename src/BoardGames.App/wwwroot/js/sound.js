@@ -446,6 +446,11 @@ window.tttSound = (function () {
             voice: 'harpsichord', tune: 'minor', root: 62, beat: 0.13,
             land: () => { noise(0.06, { freq: 2600, q: 0.8, gain: 0.3 }); },
         },
+        SneezingDragons: {
+            // A card slapped down, with a puff of dragon breath.
+            voice: 'marimba', tune: 'funky', root: 60, beat: 0.12,
+            land: () => { noise(0.07, { freq: 1900, q: 0.7, gain: 0.4 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

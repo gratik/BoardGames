@@ -199,6 +199,7 @@ public static class GameOrigins
         O(GameType.TileRummy, "Israel", "1950s", 1950, "IL", family: true),
         O(GameType.Wordweave, "United States", "1931", 1931, "US", family: true),
         O(GameType.Whispers, "Japan", "2012", 2012, "JP", exact: true, family: true),
+        O(GameType.SneezingDragons, "United States", "2015", 2015, "US", exact: true, family: true),
         O(GameType.TakeTheBrain, "Family board game", "1970s", 1975, ""),
         O(GameType.RainbowTrail, "Made for this collection", "New", 2026, "", exact: true),
         O(GameType.Knockabout, "Made for this collection", "New", 2026, "", exact: true),

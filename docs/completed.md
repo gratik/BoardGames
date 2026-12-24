@@ -445,6 +445,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Wordweave** (2026-12-24): crossword tiles (like Scrabble) for 2 to 4, with our own board, values and letters, and the public domain ENABLE word list. Hard sees every word there is. Challenges are left for later.
 - [x] **Crazy Eights: action cards** (2026-12-24): a second rule set in the manner of Uno, with the ordinary pack: twos draw two, queens skip, aces reverse, the 8♠ draws four.
 - [x] **Whispers at Court** (2026-12-24): little deduction cards (like Love Letter) for 2 to 4, with our own characters, a short and a full game. Hard deals the unseen cards many times and plays each round out.
+- [x] **Sneezing Dragons** (2026-12-24): a card game of nerve (like Exploding Kittens), at Barry's ask, for 2 to 5, with our own dragons and cards. Any card can be stopped with a Nuh-uh. Hard deals the unseen cards many times and plays each choice out.
 
 ## Making it more fun (suggested and approved 2026-12-24)
 
