@@ -247,6 +247,8 @@ public static class WorldTour
                 "Invented by Dan Troyka, it won a 2001 design contest for games on an 8×8 board."),
             new(GameType.Highstead, "Canada", "2004",
                 "A climb-and-build game in the family of Santorini, which the mathematician Gordon Hamilton worked on from 1985 and published himself in plain white wood in 2004."),
+            new(GameType.Cornerstones, "France", "2000",
+                "Shapes that touch only at their corners, in the family of Blokus, which the biophysicist Bernard Tavitian published in 2000 and which won the Mensa Select award in 2003."),
             new(GameType.TakeTheBrain, "Family board game", "1970s",
                 "A 1970s family game with arrows on every square deciding where the pieces may go."),
             new(GameType.RainbowTrail, "Made for this collection", "New",

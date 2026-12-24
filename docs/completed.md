@@ -424,3 +424,4 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 ## Modern games (from 2026-12-24)
 
 - [x] **Highstead** (2026-12-24): climb and build (like Santorini): two builders each on 5×5, step then build, first onto a third storey wins. Hard searches up to six turns ahead.
+- [x] **Cornerstones** (2026-12-24): polyomino placing (like Blokus) for 2 to 4: 21 shapes a colour, touching their own only at corners; a quick 14×14 game for two and the full 20×20.

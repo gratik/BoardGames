@@ -386,6 +386,11 @@ window.tttSound = (function () {
             voice: 'lute', tune: 'modal', root: 62, beat: 0.12,
             land: () => { noise(0.05, { freq: 1500, q: 2, gain: 0.4 }); tone(180, 0.09, { gain: 0.14, toFreq: 110 }); },
         },
+        Cornerstones: {
+            // A chunky plastic shape pressed home.
+            voice: 'marimba', tune: 'pentatonic', root: 64, beat: 0.12,
+            land: () => { noise(0.04, { freq: 1900, q: 3, gain: 0.4 }); tone(420, 0.06, { gain: 0.1 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

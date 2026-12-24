@@ -405,6 +405,14 @@ public static class TutorialCatalog
             Play("Step a builder: click it, then a marked square. Then click a square beside it to build."),
             Say("Buildings grow to three storeys, and a roof on top closes the square for good. If Red is on a second storey next to a third, put a roof on it, quickly! " + Finish),
         ]),
+        new(GameType.Cornerstones,
+        [
+            Say("You and the computer each have the same 21 shapes, made of one to five squares. Cover as much of the garden as you can."),
+            Play("Pick a big shape from beside the garden. Turn or flip it with the buttons if you like, then click where its middle goes so that it covers your starting square."),
+            Say("From now on every shape must touch one of your own at a corner, but never along an edge. Touching the other colour is fine, and a good way to squeeze through."),
+            Play("Place another shape at a corner of your first. The dots show where its middle can go."),
+            Say("When you can't place anything you're out, and the other side carries on. Every square placed is a point. Use the big shapes early, while there's room for them. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

@@ -260,6 +260,10 @@ A clearing in a wood (`buildSixFeathers`, `FEATHERS`): 55 tree stumps on winding
 
 A grassy hilltop on a stone slab (`modern/highstead.js`). A cell's building and the builder on it are one piece, drawn from the count; `sync` swaps the changed buildings in place and hops the builder from roof to roof.
 
+## Cornerstones
+
+Paving ten units wide whatever the size, shapes left on the right, points and the shape in hand on the left (`modern/cornerstones.js`). Each covered cell is a block joined to its neighbours of the same shape. Hovering shows the shape where it would go (`ICellLook.ShowsGhost`). The list of shapes and how they turn must match `CornerstonesRules`.
+
 ## Timberstack
 
 A tower of wooden blocks on a round pub table (`buildTimberstack`, `TOWER`). Every place in the tower has an invisible block-sized box to click; the boxes and the table are left out of the camera's framing, which uses a fixed box a little taller than the starting tower. Each block is drawn along x or z by its level, in one of six wood shades; the picked block pokes out towards the player with a chalk dot on its ends for how tight it felt (green loose, yellow snug, orange tight, red wedged). Where blocks drag and twist, `TOWER.lie` reads how far each has slid and turned from its count, `cellPos` adds the slide and `turnBlocks` the turn. The pulled block lies on the table in front (`TOWER.hand`) until it is laid on top, where the free places show as pale blocks. `syncTimberstack` slides a pulled block out and onto the table, then lifts it over the top, turns it across and sets it down; `swayTower` runs every frame, leaning the tower towards its weakest side (the margin and shake the rules send) and making it tremble for a moment after a shaky pull. When the tower falls, `collapseTower` tips every block over and drops it onto the table, top first. The steady-hand control itself is an HTML panel (`wwwroot/js/steady.js`), so it works on the flat board too.

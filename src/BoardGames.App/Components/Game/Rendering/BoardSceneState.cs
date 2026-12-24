@@ -80,7 +80,7 @@ public sealed record BoardSceneState
     /// <summary>AI evaluation overlay for one cell; <c>T</c> is the score normalised to 0..1.</summary>
     public sealed record HeatCell(int Index, double? T, int? Score, string? Label);
 
-    public sealed record GhostCell(int Index, int Owner, string Piece);
+    public sealed record GhostCell(int Index, int Owner, string Piece, int Count = 0);
 
     /// <summary>One lost piece: <c>Owner</c> is the side it belonged to.</summary>
     public sealed record CapturedPiece(int Owner, string Piece);
@@ -272,7 +272,7 @@ public sealed record BoardSceneState
     /// </summary>
     private static GhostCell[] BuildGhost(IGameEngine engine, ViewOptions view, IReadOnlyList<int> clickable)
     {
-        if (engine.GameType != GameType.Battleship || view.HoveredIndex is not int hovered || !clickable.Contains(hovered))
+        if (engine.GameType != GameType.Battleship && CellLooks.For(engine.GameType) is not { ShowsGhost: true } || view.HoveredIndex is not int hovered || !clickable.Contains(hovered))
             return [];
         var player = engine.CurrentPlayer;
         var before = engine.Board;
@@ -284,8 +284,8 @@ public sealed record BoardSceneState
         for (int i = 0; i < after.CellCount; i++)
         {
             var piece = after.GetPiece(i);
-            if (after[i] != player || piece == before.GetPiece(i) || piece is PieceType.Hit or PieceType.Miss) continue;
-            ghost.Add(new GhostCell(i, (int)player, piece.ToString()));
+            if (after[i] != player || piece == before.GetPiece(i) || engine.GameType != GameType.Battleship && before.GetPiece(i) != PieceType.None || piece is PieceType.Hit or PieceType.Miss) continue;
+            ghost.Add(new GhostCell(i, (int)player, piece.ToString(), after.GetCount(i)));
         }
         return [.. ghost];
     }

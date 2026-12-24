@@ -208,6 +208,7 @@ window.bgMusic = (function () {
         ChineseCheckers: 'silk', Backgammon: 'bazaar', SnakesAndLadders: 'fairground', Ludo: 'skiffle', Pachisi: 'raga', Carrom: 'raga',
         RainbowTrail: 'musicbox', Knockabout: 'boardwalk', Xiangqi: 'teahouse', Janggi: 'hanok', Ur: 'lyre', Senet: 'nile', Puluc: 'marimbaplaza', Goose: 'polder', KnowYourOnions: 'boardwalk', Yacht: 'shanty', Farkle: 'skiffle', Timberstack: 'skiffle', SixFeathers: 'musicbox', LiarsDice: 'shanty', Goofspiel: 'ragtime', Concentration: 'musicbox', LetterMaze: 'lounge', Shires: 'medieval', Minesweeper: 'chiptune', Nonogram: 'zen', ShutTheBox: 'skiffle', Nim: 'lounge', Focus: 'cooljazz', Hedgerow: 'bells', Fourfold: 'lounge', Sprouts: 'cooljazz', Morabaraba: 'savanna', Chamgonu: 'hanok', Sittuyin: 'gamelan', Shatar: 'himalaya', Senterej: 'savanna', Makruk: 'gamelan', Shatranj: 'andalus', LandlordsGame: 'ragtime',
         Highstead: 'andalus',
+        Cornerstones: 'lounge',
     };
 
     // ── Audio plumbing ──────────────────────────────────────────────────────────────────────

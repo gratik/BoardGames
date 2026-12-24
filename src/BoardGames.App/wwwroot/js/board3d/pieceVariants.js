@@ -214,7 +214,7 @@ export function variantFor(state, i, piece) {
 }
 
 /** Hull-segment shape for a Battleship cell: orientation plus which ends are bow/stern. */
-function shipVariant(pieces, owners, s, i) {
+export function shipVariant(pieces, owners, s, i) {
     const p = pieces[i], o = owners[i];
     if (p === 'Hit' || p === 'Miss') return '';
     const layerStart = Math.floor(i / (s * s)) * s * s;   // each player has their own 10×10 layer

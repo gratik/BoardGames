@@ -29,6 +29,9 @@ public interface ICellLook
     /// <summary>Whether to mark every place that can be clicked, not only the one under the pointer.</summary>
     bool MarksEveryChoice => true;
 
+    /// <summary>Whether hovering over a move shows a see-through preview of what it would put on the board.</summary>
+    bool ShowsGhost => false;
+
     /// <summary>What a side is called ("Red"), or null for X, O, player 3…</summary>
     string? SideWord(Player side) => null;
 

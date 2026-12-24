@@ -10,9 +10,11 @@
 
 import { MOVEMENT_GAMES, LAST_MOVE_TILES, LAST_MOVE_RINGS } from '../palette.js';
 import highstead from './highstead.js';
+import cornerstones from './cornerstones.js';
 
 export const MODERN = {
     Highstead: highstead,
+    Cornerstones: cornerstones,
 };
 
 for (const [game, m] of Object.entries(MODERN)) {

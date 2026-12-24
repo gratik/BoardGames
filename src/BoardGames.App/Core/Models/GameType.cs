@@ -105,5 +105,6 @@ public enum GameType
     Senterej,
     Shatar,
     Sittuyin,
-    Highstead
+    Highstead,
+    Cornerstones
 }

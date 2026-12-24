@@ -119,7 +119,6 @@ Free to play, using the inventors' own names:
 
 Well-known modern ways of playing, under our own names and looks (only the way of playing is borrowed):
 
-- [ ] **Polyomino placing** (like Blokus): 2 to 4 players, pieces touch only at corners. *Suggested first.*
 - [ ] **Bug tiles with no board** (like Hive): surround the other side's queen. *Suggested first.*
 - [ ] **Tile drafting** (like Azul): take tiles from shared displays, fill pattern rows on your wall.
 - [ ] **Gem engine building** (like Splendor): cards that make later cards cheaper.
