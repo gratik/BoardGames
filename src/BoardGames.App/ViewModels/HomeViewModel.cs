@@ -51,6 +51,7 @@ public sealed partial class HomeViewModel : IDisposable
         _cameraOverlay = new CameraOverlayManager(cameraLogger);
 
         _engine.GameStateChanged += OnLocalStateChanged;
+        if (_rooms is not null) _rooms.WaitingChanged += OnWaitingChanged;
     }
 
     public event Action? StateChanged;
@@ -508,6 +509,7 @@ public sealed partial class HomeViewModel : IDisposable
     public void Dispose()
     {
         _lifetime.Cancel(); // stops replay, step play, reactions and countdowns, and refuses dispatched work
+        if (_rooms is not null) _rooms.WaitingChanged -= OnWaitingChanged;
         // The page went away without leaving: hold the seat so a refresh or reconnect can rejoin.
         if (Room is { } room)
         {

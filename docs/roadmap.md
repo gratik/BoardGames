@@ -12,7 +12,6 @@ None open.
 
 ## Improvements
 
-- [ ] **Quick match** — online play pairs you with whoever is waiting, without a room code.
 - [ ] **Game review for smaller mistakes** — the review only reports missed forced wins and blunders that lose at once. A dropped piece or a worse position would need a scoring scale for each game.
 - [ ] **Puzzles for more games** — a "capture" or "make a living group" goal would open up Go. Reversi, Shogi, Nine Men's Morris, Lines of Action, Alquerque, Kōnane and Fox and Geese have none yet.
 - [ ] **A stronger Spider computer** — at two and four suits it rarely wins.

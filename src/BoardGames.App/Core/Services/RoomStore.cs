@@ -43,6 +43,9 @@ public sealed record RoomSnapshot
     /// <summary>Every seat (version 2 on); older saves have only <see cref="XKey"/> and <see cref="OKey"/>.</summary>
     public List<SeatSnapshot>? Seats { get; init; }
 
+    /// <summary>True for a quick match's room, where anyone may be given a free seat.</summary>
+    public bool Open { get; init; }
+
     /// <summary>One seat as saved: the side, the hashed key of whoever holds it, their name, and whether a computer plays it.</summary>
     public sealed record SeatSnapshot(string Side, string? Key, string Name, bool Computer);
 
