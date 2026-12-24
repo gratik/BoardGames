@@ -40,6 +40,8 @@ public static class WorldTour
                 "Chess as it was played for almost a thousand years. In 9th- and 10th-century Baghdad its masters wrote books of openings and problems, and \"checkmate\" comes from the Persian for \"the king is helpless\"."),
             new(GameType.Tarneeb, "The Levant", "Traditional",
                 "Coffee, thirteen cards each, and a bid. In Syria, Lebanon, Jordan and Palestine four friends around a table are most likely playing Tarneeb."),
+            new(GameType.Tab, "Egypt", "1600s",
+                "Edward Lane saw it in Cairo in the 1820s, played with palm sticks on squares scratched in the ground. Throw a one, and a man wakes up."),
         ]),
         new("africa", "Africa", "🌍", "Sowing games, hunts and Madagascar's national game.",
         [
@@ -82,6 +84,8 @@ public static class WorldTour
                 "'Nine stones' in Kyrgyz (togyz kumalak in Kazakh): the mancala of the Central Asian steppe, now played in national leagues and at the World Nomad Games."),
             new(GameType.TienLen, "Vietnam", "Traditional",
                 "The name means go forward. Twos are the highest cards, until somebody strikes them down with three pairs in a row."),
+            new(GameType.Sho, "Tibet and Bhutan", "Traditional",
+                "Two dice are slammed down on a yak-hide pad with a shout. Nine coins a side race along a trail of 64 cowrie shells."),
         ]),
         new("east-asia", "East Asia", "🏯", "Stones, generals, dropped pieces and tiles.",
         [
@@ -109,6 +113,8 @@ public static class WorldTour
                 "In Burma's chess the battle starts before the first move: each player sets out the army behind a slanting line of pawns."),
             new(GameType.DouDizhu, "China", "Traditional",
                 "Hundreds of millions play it online. One is the landlord, and the two farmers win or lose together."),
+            new(GameType.YutNori, "Korea", "Goryeo times",
+                "At New Year whole families throw four wooden sticks and shout for a mo. Stop on a corner and you may cut across the board."),
         ]),
         new("pacific-americas", "The Pacific and the Americas", "🌊", "Loops, lava stones and a lost Aztec race.",
         [

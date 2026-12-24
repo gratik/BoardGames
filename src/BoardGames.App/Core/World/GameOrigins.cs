@@ -138,6 +138,9 @@ public static class GameOrigins
         O(GameType.Murlan, "Albania", "1900s", null, "AL"),
         O(GameType.TienLen, "Vietnam", "1900s", null, "VN"),
         O(GameType.DouDizhu, "Hubei, China", "1900s", 1950, "CN"),
+        O(GameType.YutNori, "Korea", "Before 1400", 1300, "KR KP"),
+        O(GameType.Sho, "Tibet and Bhutan", "Traditional", null, "CN BT"),
+        O(GameType.Tab, "Egypt and the Arab world", "By 1694", 1694, "EG"),
         // Pen and paper
         O(GameType.TicTacToe, "Everywhere", "Centuries old", null, ""),
         O(GameType.UltimateTicTacToe, "Classrooms and the internet", "Spread in 2013", 2013, "US", exact: true),

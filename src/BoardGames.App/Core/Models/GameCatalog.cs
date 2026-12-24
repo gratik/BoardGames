@@ -595,6 +595,18 @@ public static class GameCatalog
             Icon: "🃏", Tagline: "Fight the landlord: China's favourite, two farmers against one with three cards more",
             PlayerCounts: DouDizhuRules.PlayerCounts,
             Variants: DouDizhuRules.Variants.Select(v => new GameVariant(v, CardRules.Size)).ToList()),
+        new(GameType.YutNori, "Yut Nori", typeof(YutNoriRules), RaceState.Size,
+            FirstSide: "First thrower", SecondSide: "Second thrower",
+            Icon: "🥢", Tagline: "Korea's New Year race: throw four sticks, take the short cuts, and send the others back to the start",
+            PlayerCounts: YutNoriRules.PlayerCounts,
+            Variants: YutNoriRules.Variants.Select(v => new GameVariant(v, RaceState.Size)).ToList()),
+        new(GameType.Sho, "Sho", typeof(ShoRules), RaceState.Size,
+            FirstSide: "First thrower", SecondSide: "Second thrower",
+            Icon: "🐚", Tagline: "The dice game of Tibet and Bhutan: slam down the cup, stack your coins, and chase along 64 shells",
+            PlayerCounts: ShoRules.PlayerCounts),
+        new(GameType.Tab, "Tâb", typeof(TabRules), RaceState.Size,
+            FirstSide: "First thrower", SecondSide: "Second thrower",            Icon: "⚔️", Tagline: "Egypt's running battle: no man may stir until his side throws a tâb, and the last army standing wins",
+            Variants: TabRules.Variants.Select(v => new GameVariant(v, RaceState.Size)).ToList()),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);

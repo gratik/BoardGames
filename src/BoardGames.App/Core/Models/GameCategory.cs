@@ -176,6 +176,9 @@ public static class GameCategories
         [GameType.SneezingDragons] = GameCategory.CardsAndTiles,
         [GameType.Picnic] = GameCategory.CardsAndTiles,
         [GameType.Lapidary] = GameCategory.CardsAndTiles,
+        [GameType.YutNori] = GameCategory.RaceAndDice,
+        [GameType.Sho] = GameCategory.RaceAndDice,
+        [GameType.Tab] = GameCategory.RaceAndDice,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>
