@@ -122,7 +122,7 @@ function piece(f, kind, owner, variant) {
     const root = f.root(`creature-${variant}`);
     if (k === 'f') { layers(+a).forEach((t, n) => tile(f, root, t, n * (H + 0.012))); return root; }
     for (let n = 0; n < +b; n++) tile(f, root, +a, n * (H * 0.62), S * 0.95);
-    if (+b > 1) { const t = flatText(f, `left-${b}`, `×${b}`, { w: 0.7, d: 0.44, size: 0.36, colour: '#fff1cf' }); t.parent = root; t.position.set(0, 0.01, -0.64); }
+    if (+b > 1) { const t = flatText(f, `left-${b}`, `×${b}`, { w: 0.7, d: 0.44, size: 0.36, colour: '#fff1cf' }); t.parent = root; t.position.set(+a > 8 ? -0.84 : 0.84, 0.01, 0); }
     return root;
 }
 
@@ -147,8 +147,7 @@ export default {
     build, piece, sync,
     variant: (state, i) => isHex(i) ? `f|${state.counts[i] ?? 0}` : `h|${(i % N) + 1 + (i >= (HANDS + 1) * N ? 8 : 0)}|${state.counts[i] ?? 0}`,
     mark(r, i, state) {
-        const high = isHex(i) ? layers(state.counts[i] ?? 0).length : 0;
-        const m = r.dot(i, r.colours.valid, isHex(i) ? 0.24 : 0.2, 0.85);
-        if (isHex(i)) m.position.y += high * (H + 0.012); else m.position.x += i < (HANDS + 1) * N ? 0.62 : -0.62;
+        if (!isHex(i)) { r.ring(i, r.colours.valid, 1.02, 0.05); return; }
+        r.dot(i, r.colours.valid, 0.24, 0.85).position.y += layers(state.counts[i] ?? 0).length * (H + 0.012);
     },
 };

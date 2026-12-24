@@ -436,3 +436,4 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 
 - [x] **Turn to Stone** (2026-12-24): Barry asked for a game of our own, "challenging at different levels" and above all fun, and not a derivative of an existing one. However far your thief moves, the Gorgon sisters turn that far too. A first idea with smugglers and a lighthouse was dropped because Insel der Schmuggler already has both. Three rule sets, three levels, a 3D temple, help, history and tutorial.
 - [x] **Under the Log** (2026-12-24): bug tiles with no board (like Hive): snail, beetle, cricket, spider and ant, one group always, plus a set with a ladybird and a gnat.
+- [x] **Dameo** (2026-12-24): Christian Freeling's draughts on all 64 squares, with lines of men moving together. Alpha-beta over whole turns.

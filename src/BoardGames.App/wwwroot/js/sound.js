@@ -396,6 +396,11 @@ window.tttSound = (function () {
             voice: 'marimba', tune: 'pentatonic', root: 60, beat: 0.12,
             land: () => { noise(0.05, { freq: 1300, q: 2.5, gain: 0.45 }); tone(300, 0.05, { gain: 0.12 }); },
         },
+        Dameo: {
+            // A wooden man slid and set down.
+            voice: 'marimba', tune: 'diatonic', root: 60, beat: 0.12,
+            land: () => { noise(0.05, { freq: 1100, q: 2, gain: 0.4 }); tone(210, 0.06, { gain: 0.12 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

@@ -13,12 +13,14 @@ import highstead from './highstead.js';
 import { TRADITIONAL } from '../traditional/index.js';
 import cornerstones from './cornerstones.js';
 import underTheLog from './underTheLog.js';
+import dameo from './dameo.js';
 
 export const MODERN = {
     ...TRADITIONAL,
     Highstead: highstead,
     Cornerstones: cornerstones,
     UnderTheLog: underTheLog,
+    Dameo: dameo,
 };
 
 for (const [game, m] of Object.entries(MODERN)) {

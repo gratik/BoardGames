@@ -115,5 +115,6 @@ public enum GameType
     Sueca,
     Tarneeb,
     Briscola,
-    UnderTheLog
+    UnderTheLog,
+    Dameo
 }

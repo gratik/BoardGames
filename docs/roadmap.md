@@ -112,7 +112,6 @@ Still to research (no well-recorded traditional game found yet):
 Free to play, using the inventors' own names:
 
 - [ ] **Tumbleweed** (Mike Zapawa, 2020): stacking territory game on hexes.
-- [ ] **Dameo** (Christian Freeling, 2000): draughts variant where lines of men move together.
 - [ ] **Homeworlds** (John Cooper, 1990s): space empires built from coloured pyramids.
 - [ ] **Arimaa** (Omar Syed, 2002): played with a chess set and built to be hard for computers.
 

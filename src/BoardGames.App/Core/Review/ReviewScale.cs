@@ -84,6 +84,7 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         [GameType.TakeTheBrain] = new(Material(t => t switch { PieceType.Numskull => 100, PieceType.Ninny => 25, _ => 0 }), 25,
             v => v >= 85 ? Count(v, 100, "a numskull", "numskulls") : Count(v, 25, "a ninny", "ninnies")) { Plain = true },
         [GameType.Draughts] = new(DraughtsMaterial, 90, v => v >= 230 ? "a king or more" : v >= 130 ? "a king" : "a man", 3),
+        [GameType.Dameo] = new(Material(t => t == PieceType.King ? 350 : 100), 90, v => v >= 330 ? "a king or more" : v >= 230 && v < 270 ? "a king for a man" : Count(v, 100, "a man", "men")),
         [GameType.Lasca] = new(LascaMaterial, 90, v => v >= 350 ? "several pieces" : Count(v, 140, "a piece", "pieces"), 3),
         [GameType.Camelot] = new(Material(t => t == PieceType.Knight ? 150 : 100), 90, v => v is >= 130 and < 180 ? "a knight" : Count(v, 110, "a piece", "pieces")),
 

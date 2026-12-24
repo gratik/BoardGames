@@ -432,6 +432,14 @@ public static class TutorialCatalog
             Play("Place another tile, or click one you have placed to see where it can go."),
             Say("A tile can't leave if the group would fall apart without it. So a creature next to the other side's last tile often pins it there. " + Finish),
         ]),
+        new(GameType.Dameo,
+        [
+            Say("Dameo is draughts on all the squares, not just the dark ones. You are Blue, at the bottom. Take every red piece, or leave Red without a move."),
+            Play("Men step one square forward, straight or slantwise. Move any man."),
+            Say("A line of men can move up together. Click the man at the back of a line: it comes round to the front, which is the same as the whole line stepping one square."),
+            Play("Try it: click a man with another right in front of it, and move past the line."),
+            Say("Pieces take by jumping straight ahead, sideways or back, never slantwise. You must take when you can, and as many as you can. The far row makes a man a king, which moves like a chess queen. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

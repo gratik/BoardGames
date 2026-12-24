@@ -149,6 +149,7 @@ public static class GameCategories
         [GameType.Tarneeb] = GameCategory.CardsAndTiles,
         [GameType.Briscola] = GameCategory.CardsAndTiles,
         [GameType.UnderTheLog] = GameCategory.Territory,
+        [GameType.Dameo] = GameCategory.ChessAndDraughts,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

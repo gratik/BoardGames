@@ -212,6 +212,7 @@ window.bgMusic = (function () {
         Briscola: 'skiffle',
         Zamma: 'andalus',
         UnderTheLog: 'marimbaplaza',
+        Dameo: 'polder',
         Highstead: 'andalus',
         Cornerstones: 'lounge',
     };
