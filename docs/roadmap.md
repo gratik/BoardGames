@@ -61,6 +61,7 @@ None open.
 - [ ] **Clatter**: the original's one pull a turn, and having to pull a stick once it is touched.
 - [ ] **Mind the Teeth** and **Grumpy Donkey**: online, the steady-hand results are trusted from the player's browser.
 - [ ] **Grumpy Donkey**: putting the saddle on first, and a switch for how touchy the donkey is.
+- [ ] **Market Town**: showing or hiding the Watchdog by choice (it always guards), holding coins back, and the action cards of the later sets.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -130,5 +131,4 @@ Barry asked for open-source or derived versions of popular games. Game rules can
 - [ ] **World conquest** (like Risk; open-source TripleA and Domination): armies, dice battles, continents. Could use the world map.
 - [ ] **Country-house mystery** (like Cluedo): move through rooms, suggest and disprove to find who, where and with what.
 - [ ] **Working together against the board** (like Pandemic): the first fully cooperative game in the app.
-- [ ] **Deck building** (like Dominion): buy cards to improve your own deck.
 - [ ] **Word spies** (like Codenames): give one-word clues to find your team's words. Hard: the computer needs a sense of word meaning.

@@ -152,5 +152,6 @@ public enum GameType
     FaceFacts,
     Clatter,
     MindTheTeeth,
-    GrumpyDonkey
+    GrumpyDonkey,
+    MarketTown
 }

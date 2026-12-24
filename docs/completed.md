@@ -465,6 +465,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Sneezing Dragons** (2026-12-24): a card game of nerve (like Exploding Kittens), at Barry's ask, for 2 to 5, with our own dragons and cards. Any card can be stopped with a Nuh-uh. Hard deals the unseen cards many times and plays each choice out.
 - [x] **Picnic** (2026-12-24): pass-the-hand drafting (like Sushi Go!) for 2 to 4, with a picnic of our own. Hard remembers the hands it has held and plays the round out.
 - [x] **Lapidary** (2026-12-24): gem engine building (like Splendor) for 2 to 4, with a set of 90 cards of our own. Hard plays its best options on with the packs shuffled anew each time.
+- [x] **Market Town** (2026-12-24): deck building (like Dominion) for 2 to 4, with sixteen action cards, a fixed first market or ten at random. Hard plays each purchase on to the end many times.
 
 ## Childhood favourites (Barry asked for them 2026-12-24)
 

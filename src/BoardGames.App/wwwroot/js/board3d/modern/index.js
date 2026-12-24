@@ -32,6 +32,7 @@ import faceFacts from './faceFacts.js';
 import clatter from './clatter.js';
 import mindTheTeeth from './mindTheTeeth.js';
 import grumpyDonkey from './grumpyDonkey.js';
+import marketTown from './marketTown.js';
 
 export const MODERN = {
     ...TRADITIONAL,
@@ -56,6 +57,7 @@ export const MODERN = {
     Clatter: clatter,
     MindTheTeeth: mindTheTeeth,
     GrumpyDonkey: grumpyDonkey,
+    MarketTown: marketTown,
 };
 
 for (const [game, m] of Object.entries(MODERN)) {

@@ -1,0 +1,197 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using static BoardGames.App.Core.Services.TownDeck;
+using M = BoardGames.App.Core.Services.MarketTownRules;
+
+namespace BoardGames.Tests.Core;
+
+/// <summary>Market Town: the start, buying, every action card, the end, secrecy and the computer.</summary>
+public class MarketTownTests
+{
+    private static readonly Random Rng = new(3);
+
+    private static (M Rules, Board Board) NewGame(int players = 2, int seed = 7, int variant = 0)
+    {
+        var rules = new M(new Random(1));
+        var board = new Board(new BoardConfiguration(M.Size, M.Size) { Players = players, Variant = variant });
+        rules.InitializeBoard(board);
+        rules.ExecuteMove(board, M.DealFrom + seed, board.CellCount - 1, Player.X);
+        return (rules, board);
+    }
+
+    /// <summary>A two-player game with the first to move, every action card on sale, this hand, and pennies in both packs.</summary>
+    private static TownDeck Town(params int[] hand)
+    {
+        var d = Deal(2, Enumerable.Range(Bonfire, 16), new Random(4));
+        for (int p = 0; p < 2; p++) { Array.Clear(d.Hand[p]); Array.Clear(d.Used[p]); d.Pack[p] = [.. Enumerable.Repeat(Penny, 10)]; }
+        foreach (int c in hand) d.Hand[0][c]++;
+        d.Hand[1][Penny] = 5;
+        (d.Turn, d.Now, d.Actions, d.Buys, d.Coins) = (0, Phase.Act, 1, 1, 0);
+        Array.Clear(d.Played);
+        return d;
+    }
+
+    private static void Card(TownDeck d, int k) => d.Do(new(Kind.Card, k), Rng);
+    private static void Pile(TownDeck d, int k) => d.Do(new(Kind.Pile, k), Rng);
+    private static void Done(TownDeck d) => d.Do(new(Kind.Done), Rng);
+
+    [Theory, InlineData(2, 8), InlineData(3, 12), InlineData(4, 12)]
+    public void TheStart(int players, int estates)
+    {
+        var (rules, board) = NewGame(players, variant: 1);
+        var d = rules.Read(board);
+        Assert.Equal(17, d.Sold.Count(s => s));
+        Assert.Equal((estates, 10 * (players - 1), 60 - 7 * players), (d.Supply[TownDeck.Castle], d.Supply[Rumour], d.Supply[Penny]));
+        for (int p = 0; p < players; p++) Assert.Equal((7, 3, 3), (d.CardsOf(p, Penny), d.CardsOf(p, Cottage), d.Score(p)));
+        // With no action cards yet, the coins are on the table at once.
+        Assert.Equal((Phase.Market, 5), (d.Now, d.Played[Penny] + d.Hand[d.Turn].Sum()));
+        Assert.True(rules.IsSecret(M.Packs) && rules.IsSecret(M.UsedCells) && rules.IsPrivate(M.HandCell(Player.O, 0), PieceType.Pawn));
+    }
+
+    [Fact]
+    public void Buying_CostsCoinsAndABuy_AndTheHandIsReplaced()
+    {
+        var d = Town(Crown, Crown, Florin, Cottage);
+        Done(d);
+        Assert.Equal(8, d.Coins);
+        Assert.Contains(new(Kind.Pile, TownDeck.Castle), d.Options());
+        Pile(d, TownDeck.Castle);
+        Assert.Equal((1, 5, 0, 7), (d.Turn, d.HandSize(0), d.Coins == 5 ? 0 : 1, d.Score(0)));
+        Assert.Equal(7, d.Supply[TownDeck.Castle]);
+    }
+
+    [Fact]
+    public void CardsThatSimplyGiveThings()
+    {
+        var d = Town(Inn, Fair, Academy, MarketHall, Council);
+        Card(d, Inn);
+        Assert.Equal((2, 5), (d.Actions, d.HandSize(0)));
+        Card(d, Fair);
+        Card(d, Academy);
+        Card(d, MarketHall);
+        Assert.Equal((3, 3, 3), (d.Actions, d.Buys, d.Coins));
+        Card(d, Council);
+        Assert.Equal((4, 6), (d.Buys, d.HandSize(1)));
+        d = Town(Stall, Watchdog);
+        Card(d, Stall);
+        Assert.Equal((Phase.Market, 2, 2), (d.Now, d.Buys, d.Coins)); // no action left, so on to buying
+        d = Town(Schoolhouse, Inn);
+        Card(d, Schoolhouse);
+        Assert.Equal(3, d.Coins);
+    }
+
+    [Fact]
+    public void CardsThatAskForAChoice()
+    {
+        var d = Town(Cart, Cottage, Manor, Inn);
+        Card(d, Cart);
+        Card(d, Cottage);
+        Card(d, Manor);
+        Done(d);
+        Assert.Equal((Phase.Act, 2, 1), (d.Now, d.Hand[0][Penny], d.Actions));
+
+        d = Town(Bonfire, Cottage, Rumour, Penny);
+        Card(d, Bonfire);
+        Card(d, Cottage);
+        Card(d, Rumour);
+        Done(d);
+        Assert.Equal((0, 0, 1), (d.CardsOf(0, Cottage), d.CardsOf(0, Rumour), d.Coins));
+
+        d = Town(Carpenter, Manor);
+        Card(d, Carpenter);
+        Card(d, Manor);
+        Assert.Equal((Phase.Gain, 7), (d.Now, d.Count));
+        Assert.DoesNotContain(new(Kind.Pile, TownDeck.Castle), d.Options());
+        Pile(d, Crown);
+        Assert.Equal((0, 1), (d.CardsOf(0, Manor), d.CardsOf(0, Crown)));
+
+        d = Town(Workshop);
+        Card(d, Workshop);
+        Assert.All(d.Options(), m => Assert.True(Cost[m.What] <= 4));
+        Pile(d, Schoolhouse);
+        Assert.Equal(1, d.Used[0][Schoolhouse]);
+
+        d = Town(Mint, Florin);
+        Card(d, Mint);
+        Card(d, Florin);
+        Assert.Equal((3, 0), (d.Coins, d.CardsOf(0, Florin)));
+
+        d = Town(Goldsmith, Penny);
+        Card(d, Goldsmith);
+        Assert.Equal((3, 0), (d.Coins, d.Hand[0][Penny] + d.Played[Penny]));
+    }
+
+    [Fact]
+    public void AttacksOnTheOthers_AndTheWatchdog()
+    {
+        var d = Town(Bailiff);
+        Card(d, Bailiff);
+        Assert.Equal((Phase.Hand, 1), (d.Now, d.ToAct));
+        Card(d, Penny);
+        Card(d, Penny);
+        Assert.Equal((Phase.Market, 0, 3), (d.Now, d.ToAct, d.HandSize(1)));
+        d = Town(Gossip);
+        Card(d, Gossip);
+        Assert.Equal((-1, 9), (d.Score(1), d.Supply[Rumour]));
+
+        foreach (int attack in new[] { Bailiff, Gossip })
+        {
+            d = Town(attack);
+            d.Hand[1][Watchdog] = 1;
+            Card(d, attack);
+            Assert.Equal((Phase.Market, 6, 0), (d.Now, d.HandSize(1), d.CardsOf(1, Rumour)));
+        }
+    }
+
+    [Fact]
+    public void TheEnd_WhenTheCastlesOrThreePilesAreGone_AndFewerTurnsWinTies()
+    {
+        var d = Town(Crown, Crown, Crown);
+        d.Supply[TownDeck.Castle] = 1;
+        Done(d);
+        Pile(d, TownDeck.Castle);
+        Assert.Equal(Phase.Over, d.Now);
+        d = Town(Penny);
+        d.Supply[Inn] = d.Supply[Stall] = 0;
+        Done(d);
+        Done(d);
+        Assert.NotEqual(Phase.Over, d.Now);
+        d.Supply[Cart] = 0;
+        if (d.Now == Phase.Act) Done(d);
+        Done(d);
+        Assert.Equal(Phase.Over, d.Now);
+    }
+
+    [Fact]
+    public void AnEmptyPack_IsTheDiscardsShuffled_AndAGuessKeepsEveryCard()
+    {
+        var d = Town();
+        d.Pack[0] = [Crown];
+        d.Used[0][Florin] = 4;
+        d.Draw(0, 3, Rng);
+        Assert.Equal((1, 2, 2, 0), (d.Hand[0][Crown], d.Hand[0][Florin], d.Pack[0].Count, d.Used[0].Sum()));
+        var g = d.Guessed(0, Rng);
+        Assert.Equal(d.Hand[0], g.Hand[0]);
+        Assert.Equal(d.HandSize(1), g.HandSize(1));
+        for (int p = 0; p < 2; p++) for (int k = 1; k <= Kinds; k++) Assert.Equal(d.CardsOf(p, k), g.CardsOf(p, k));
+    }
+
+    [Theory, InlineData(2, Difficulty.Medium, 0), InlineData(3, Difficulty.Easy, 1), InlineData(4, Difficulty.Medium, 1), InlineData(2, Difficulty.Hard, 0)]
+    public void TheComputersPlayAWholeGame(int players, Difficulty level, int variant)
+    {
+        for (int seed = 0; seed < (level == Difficulty.Hard ? 1 : 6); seed++)
+        {
+            var (rules, board) = NewGame(players, seed, variant);
+            for (int k = 0; k < 4000 && rules.CheckResult(board) == GameResult.InProgress; k++)
+            {
+                var p = M.ToAct(board);
+                int move = rules.ChooseAiMove(board, p, level)!.Value;
+                var before = board.Clone();
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+                Assert.False(string.IsNullOrEmpty(rules.Describe(before, board, move / 10000 - 1, move % 10000, p)));
+            }
+            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+        }
+    }
+}

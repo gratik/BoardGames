@@ -249,6 +249,7 @@ window.bgMusic = (function () {
         Clatter: 'marimbaplaza',
         MindTheTeeth: 'cooljazz',
         GrumpyDonkey: 'polder',
+        MarketTown: 'lute',
         Highstead: 'andalus',
         Cornerstones: 'lounge',
     };

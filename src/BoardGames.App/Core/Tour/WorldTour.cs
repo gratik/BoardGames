@@ -339,6 +339,8 @@ public static class WorldTour
                 "Junk to be hooked out of a shark, in the family of the game Ideal made for the film Jaws in 1975."),
             new(GameType.FaceFacts, "Israel", "1979",
                 "Yes-or-no questions about a crowd of faces, in the family of Guess Who?, by the designers Ora and Theo Coster."),
+            new(GameType.MarketTown, "United States", "2008",
+                "A game of building your own pack of cards while you play, in the family of Dominion by the American designer Donald X. Vaccarino, the first of its kind."),
             new(GameType.TakeTheBrain, "Family board game", "1970s",
                 "A 1970s family game with arrows on every square deciding where the pieces may go."),
             new(GameType.RainbowTrail, "Made for this collection", "New",

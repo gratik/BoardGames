@@ -186,6 +186,7 @@ public static class GameCategories
         [GameType.Clatter] = GameCategory.Skill,
         [GameType.MindTheTeeth] = GameCategory.Skill,
         [GameType.GrumpyDonkey] = GameCategory.Skill,
+        [GameType.MarketTown] = GameCategory.CardsAndTiles,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

@@ -215,6 +215,7 @@ public static class GameOrigins
         O(GameType.LastMarble, "United States", "1971", 1971, "US", exact: true, family: true),
         O(GameType.MindTheTeeth, "United States", "1975", 1975, "US", exact: true, family: true),
         O(GameType.FaceFacts, "Israel", "1979", 1979, "IL", exact: true, family: true),
+        O(GameType.MarketTown, "United States", "2008", 2008, "US", exact: true, family: true),
         O(GameType.TakeTheBrain, "Family board game", "1970s", 1975, ""),
         O(GameType.RainbowTrail, "Made for this collection", "New", 2026, "", exact: true),
         O(GameType.Knockabout, "Made for this collection", "New", 2026, "", exact: true),

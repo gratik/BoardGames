@@ -491,6 +491,11 @@ window.tttSound = (function () {
             // Hee-haw, and everything goes flying.
             capture: () => { for (const [at, hz, to] of [[0, 620, 760], [0.28, 330, 230], [0.62, 600, 740], [0.88, 320, 210]]) tone(hz, 0.26, { type: 'sawtooth', gain: 0.11, delay: at, lowpass: 1500, toFreq: to }); for (const at of [0.1, 0.3, 0.45, 0.7]) noise(0.08, { freq: 900, q: 1, gain: 0.35, delay: at }); },
         },
+        MarketTown: {
+            // A card on a market table, with a clink of coins.
+            voice: 'lute', tune: 'major', root: 65, beat: 0.13,
+            land: () => { noise(0.05, { freq: 3400, q: 1.6, gain: 0.32 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

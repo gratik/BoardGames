@@ -594,6 +594,15 @@ public static class TutorialCatalog
             Play("Load something else."),
             Say("Put things opposite each other to keep it level, and the light ones on when it's nearly had enough. " + Finish),
         ]),
+        new(GameType.MarketTown,
+        [
+            Say("You start with a poor pack of ten cards: seven pennies and three cottages. Everything you buy goes into that pack, so it gets better and better. The most points at the end win."),
+            Do("First open the market: press the button.", 100007, 1599),
+            Play("You draw five cards each turn, and your coins are laid out for you. Click a card in the market that you can pay for. A florin is a good first buy."),
+            Say("What you buy goes on your discards. When your pack runs out, the discards are shuffled and become your pack, and then your new cards turn up in your hand."),
+            Say("Action cards do special things. You may play one a turn before you buy, and some of them, like the Inn, let you play more."),
+            Say("Castles are worth six points but do nothing in your hand. First build a pack that can pay for them, then buy as many as you can. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),
