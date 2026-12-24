@@ -112,7 +112,6 @@ Still to research (no well-recorded traditional game found yet):
 Free to play, using the inventors' own names:
 
 - [ ] **Homeworlds** (John Cooper, 1990s): space empires built from coloured pyramids.
-- [ ] **Arimaa** (Omar Syed, 2002): played with a chess set and built to be hard for computers.
 
 Well-known modern ways of playing, under our own names and looks (only the way of playing is borrowed):
 

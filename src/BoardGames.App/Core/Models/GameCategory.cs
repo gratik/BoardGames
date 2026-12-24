@@ -165,6 +165,7 @@ public static class GameCategories
         [GameType.Murlan] = GameCategory.CardsAndTiles,
         [GameType.TienLen] = GameCategory.CardsAndTiles,
         [GameType.DouDizhu] = GameCategory.CardsAndTiles,
+        [GameType.Arimaa] = GameCategory.ChessAndDraughts,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

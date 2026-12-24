@@ -297,6 +297,8 @@ public static class WorldTour
                 "Christian Freeling's draughts on all 64 squares, where whole lines of men march together. He finished it in 2000."),
             new(GameType.Tumbleweed, "Poland", "2020",
                 "A territory game of lines of sight that Mike Zapawa put online in 2020. It soon had its own tournaments."),
+            new(GameType.Arimaa, "United States", "2002",
+                "Omar Syed's animal game, made to be easy for children and hard for computers after Deep Blue beat Garry Kasparov at chess."),
             new(GameType.TakeTheBrain, "Family board game", "1970s",
                 "A 1970s family game with arrows on every square deciding where the pieces may go."),
             new(GameType.RainbowTrail, "Made for this collection", "New",

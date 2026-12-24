@@ -15,6 +15,7 @@ import cornerstones from './cornerstones.js';
 import underTheLog from './underTheLog.js';
 import dameo from './dameo.js';
 import tumbleweed from './tumbleweed.js';
+import arimaa from './arimaa.js';
 
 export const MODERN = {
     ...TRADITIONAL,
@@ -23,6 +24,7 @@ export const MODERN = {
     UnderTheLog: underTheLog,
     Dameo: dameo,
     Tumbleweed: tumbleweed,
+    Arimaa: arimaa,
 };
 
 for (const [game, m] of Object.entries(MODERN)) {

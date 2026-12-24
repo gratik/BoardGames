@@ -2755,6 +2755,7 @@ const ENVIRONMENTS = {
     UnderTheLog: { pano: paintMeadow, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 600, fog: '#cfe8f5', sun: '#fffaf0', hemi: '#eef8ff', ground: '#3f8a37', extras: 'petals' },
     Dameo: { pano: paintParlour, floor: 'parlourCloth', nearTiles: 1.2, horizon: 0.42, panoX: 0, fog: '#3a1f18', sun: '#ffd9a8', hemi: '#ffe3c4', ground: '#3a2016', extras: 'fire' },
     Tumbleweed: { pano: paintMesa, floor: 'sandstone', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#ecd8c0', sun: '#fff2dc', hemi: '#f2ece4', ground: '#9a6a44' },
+    Arimaa: { pano: paintSavanna, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.42, panoX: 160, fog: '#c47a45', sun: '#ffd9a8', hemi: '#ffe1c4', ground: '#5a2a18' },
     Overboard: { pano: paintDeck, floor: 'planks', nearTiles: 1.6, horizon: 0.46, panoX: 0, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
     Belot: { pano: paintKaffeehaus, floor: 'darkWood', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#3a2a1c', sun: '#ffe0b0', hemi: '#ffecd0', ground: '#2e1c10' },
     Baloot: { pano: paintMajlis, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#3a2a1c', sun: '#ffd9a0', hemi: '#ffe6c4', ground: '#4a2a18' },

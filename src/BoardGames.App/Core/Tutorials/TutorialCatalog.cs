@@ -449,6 +449,16 @@ public static class TutorialCatalog
             Play("Place a stack on a marked hex. Ringed hexes are ones where you'd replace a lower stack, even one of the other side's."),
             Say("When both sides pass, everyone counts the hexes they hold and the empty ones more of their stacks see. Most wins. " + Finish),
         ]),
+        new(GameType.Arimaa,
+        [
+            Say("Arimaa is a race for rabbits. Get one of your rabbits to the far row and you win. Stronger animals help by shoving the weaker ones out of the way: elephant, camel, horse, dog, cat, rabbit."),
+            Say("You start by setting up your two rows. Swap any two of your animals if you like, then press Ready. The usual set-up is already in place."),
+            Do("Press Ready.", 200001, 0, 200001, 0),
+            Say("Each turn you have up to four steps, for one animal or several. A step is one square along or up and down, never slantwise. Rabbits can't step backwards."),
+            Play("Take your first step: click an animal in front, then a marked square. Press End turn when you want to stop."),
+            Say("An animal next to a stronger enemy is frozen, unless a friend stands beside it. To push a weaker enemy, click it and then where it should go, and then step in after it."),
+            Say("The four dark pits are traps. An animal in one is lost unless a friend stands next to it. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

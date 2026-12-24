@@ -436,6 +436,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Under the Log** (2026-12-24): bug tiles with no board (like Hive): snail, beetle, cricket, spider and ant, one group always, plus a set with a ladybird and a gnat.
 - [x] **Dameo** (2026-12-24): Christian Freeling's draughts on all 64 squares, with lines of men moving together. Alpha-beta over whole turns.
 - [x] **Tumbleweed** (2026-12-24): Mike Zapawa's line-of-sight territory game on boards of 6, 8 and 11 hexes a side, with the opening swap.
+- [x] **Arimaa** (2026-12-24): Omar Syed's animal game: four steps a turn, pushing, pulling, freezing and traps. The computer weighs the other side's best answer to each turn.
 
 ## Making it more fun (suggested and approved 2026-12-24)
 
