@@ -117,6 +117,15 @@ Components subscribe in `OnInitialized` and unsubscribe in `Dispose`.
 - **Games night:** `OnlineRoom.Night` holds the games, players and winners. `BeginNight` starts it, each result is noted once, and when everyone is ready the rematch opens the night's next game with the seats moved round. It is saved in `RoomSnapshot`.
 - **Reactions:** 👍 👏 😮 😂 🔥 🤝 buttons in the room bar call `OnlineRoom.React`, which allows one reaction per connection every 0.7 s and only these emoji and the phrases in `ReactionPhrases`. The `Reacted` event reaches every circuit in the room, and each shows the emoji and the sender's name floating up over the board for 2.6 s (`ViewModel.Reactions`).
 
+## The connection
+
+Every page lives on its WebSocket to the server, so how it copes with a poor network decides how the site feels. When a network loses data, an open connection can stall for 20 seconds while a new one would work at once.
+
+- **Noticing:** the server sends something every 5 seconds (`KeepAliveInterval` in `Program.cs`), and the page gives up after 15 seconds of silence (`js/connection.js`, which starts Blazor in place of its autostart).
+- **Coming back:** once a WebSocket has worked on the page, reconnecting opens a new one directly instead of asking over HTTP first, because that request would go down the connection that has stalled. Every third attempt asks as usual, in case WebSockets have stopped working. An attempt that hasn't opened in 8 seconds is dropped, and attempts go on every few seconds for about as long as the server keeps the page's place (3 minutes).
+- **What the player sees** (`ReconnectModal`): nothing for 2 seconds, then a small note at the bottom with the board still in view, and the box over the page only after 20 seconds. Blazor's "unhandled error" bar, which it raises for each failed attempt, is hidden meanwhile.
+- **After a restart** (a deploy) the server no longer knows the page, so it reloads, and the game comes back from the browser's storage.
+
 ## Clocks
 
 A game can be played with a clock: `BoardConfiguration.Clock` holds a `TimeControl` (minutes + seconds a move, from `TimeControl.Presets`), and `GameEngine` gives it a `GameClock` for two-player games not played computer against computer.

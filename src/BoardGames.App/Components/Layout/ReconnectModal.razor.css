@@ -1,5 +1,5 @@
-.components-reconnect-first-attempt-visible,
-.components-reconnect-repeated-attempt-visible,
+.reconnect-note,
+.reconnect-long,
 .components-reconnect-failed-visible,
 .components-pause-visible,
 .components-resume-failed-visible,
@@ -7,21 +7,33 @@
     display: none;
 }
 
-#components-reconnect-modal.components-reconnect-show .components-reconnect-first-attempt-visible,
-#components-reconnect-modal.components-reconnect-show .components-rejoining-animation,
+#components-reconnect-modal[data-look="note"] .reconnect-note,
+#components-reconnect-modal[data-look="box"]:is(.components-reconnect-show, .components-reconnect-retrying) .reconnect-long,
+#components-reconnect-modal[data-look="box"]:is(.components-reconnect-show, .components-reconnect-retrying) .components-rejoining-animation,
 #components-reconnect-modal.components-reconnect-paused .components-pause-visible,
 #components-reconnect-modal.components-reconnect-resume-failed .components-resume-failed-visible,
-#components-reconnect-modal.components-reconnect-retrying,
-#components-reconnect-modal.components-reconnect-retrying .components-reconnect-repeated-attempt-visible,
-#components-reconnect-modal.components-reconnect-retrying .components-rejoining-animation,
-#components-reconnect-modal.components-reconnect-failed,
 #components-reconnect-modal.components-reconnect-failed .components-reconnect-failed-visible {
     display: block;
 }
 
+/* A short drop: a small note in the corner that covers nothing and takes no clicks. */
+#components-reconnect-modal[data-look="note"] {
+    position: fixed;
+    inset: auto auto 1rem 50%;
+    translate: -50% 0;
+    z-index: 2000;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    margin: 0;
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    font-size: 0.9rem;
+    pointer-events: none;
+}
 
 #components-reconnect-modal {
     background-color: white;
+    color: #1c2333;
     width: 20rem;
     margin: 20vh auto;
     padding: 2rem;

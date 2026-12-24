@@ -422,6 +422,8 @@ label {
     gap: 1rem;
 }
 /* Blazor sets display:flex on this element when an error occurs */
+/* While reconnecting, ReconnectModal says what is happening. */
+html[data-reconnecting] #blazor-error-ui { display: none !important; }
 #blazor-error-ui .reload { color: #92400e; font-weight: 600; }
 #blazor-error-ui .dismiss { cursor: pointer; font-size: 1.1rem; }
 

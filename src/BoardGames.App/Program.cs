@@ -11,7 +11,14 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+    .AddInteractiveServerComponents()
+    // On a poor network the page needs to notice a dead connection quickly, so the server speaks up often
+    // (js/connection.js gives up after three silences); a slow page is given longer than the usual 30 seconds.
+    .AddHubOptions(o =>
+    {
+        o.KeepAliveInterval = TimeSpan.FromSeconds(5);
+        o.ClientTimeoutInterval = TimeSpan.FromSeconds(60);
+    });
 
 
 // Register rulesets

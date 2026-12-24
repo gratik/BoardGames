@@ -129,7 +129,7 @@ BoardGames.App/
 │   │   ├── GamePicker.razor     # Visual game chooser (icons and taglines from GameCatalog)
 │   │   ├── PrintLayout.razor    # Bare layout for printable pages
 │   │   ├── ThemeToggle.razor
-│   │   └── ReconnectModal.razor # Blazor reconnect overlay
+│   │   └── ReconnectModal.razor # Lost connection: a small note, then a box if it lasts
 │   ├── Game/
 │   │   ├── GameBoard.razor      # 3D canvas host + accessible DOM grid
 │   │   ├── GameCell.razor       # Per-cell DOM rendering (fallback / a11y)
