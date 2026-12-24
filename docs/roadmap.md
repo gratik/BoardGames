@@ -4,7 +4,7 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 - When an item is finished, move it to `completed.md` in the same commit, with the date and a line on how it was done.
 - Bugs and niggles found in passing go in straight away under *Bugs and niggles*, with when and how they were found, so they are not lost.
-- New games are backlog only: ask Barry before building one.
+- New games: Barry gave the go-ahead for the ones listed here on 24 December 2026. Ask before building anything new.
 
 ## Bugs and niggles
 
@@ -25,6 +25,9 @@ None open.
 - [ ] **Tchouba**: the longest boards, up to 40 pits a row (16 is the longest here).
 - [ ] **Belot**: the Serbian habits where they differ from the Croatian ones (looked for on 23 December 2026: no reliable written source found). No Croatian source was found for scoring kontra either, so it follows the Bulgarian way: check it with a player.
 - [ ] **Timberstack**: a full rigid-body physics model (tipping, bouncing, straightening a block by hand); online, the steady-hand pushes are trusted from the player's browser.
+- [ ] **Senterej**: the werera with both sides moving at the same moment (today turns of up to three moves), and taking moves back during it.
+- [ ] **Shatar**: the older promotion, where a pawn becomes a lesser bers until it has stepped back from the last row; and the count of extra checks before mate (*tuuxei*).
+- [ ] **Sittuyin**: setting up behind a curtain, unseen by the other player.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -32,8 +35,8 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 136 of 196 countries have a game, 60 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
-- [ ] **Dates still to research:** 34 entries have no recorded year (for example Bao, Omweso, Morabaraba, Fanorona, Snakes and Ladders, Janggi, Konane, Belot, Baloot and most draughts variants), so they sit in the undated group at the end. Find a first-record date with a source for each and fill in `Year` in `GameOrigins`.
+- [ ] **Fill the gaps** — 141 of 196 countries have a game, 55 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
+- [ ] **Dates still to research:** 37 entries have no recorded year (for example Bao, Omweso, Morabaraba, Fanorona, Snakes and Ladders, Janggi, Konane, Belot, Baloot and most draughts variants), so they sit in the undated group at the end. Find a first-record date with a source for each and fill in `Year` in `GameOrigins`.
 - [ ] **A source for each game's origin** — `GameOrigins` has places and dates, but no source per game yet.
 
 ## Traditional games
@@ -43,11 +46,9 @@ The first batch towards a game in every country (Barry, 2026-12-20): traditional
 Africa
 - [ ] **Dara** (Nigeria and Niger) — drop twelve stones each, then move them to make lines of three and take.
 - [ ] **Shax** (Somalia) — the Somali morris: place all your pieces, then move and capture in lines of three.
-- [ ] **Senterej** (Ethiopia) — Ethiopian chess, where both sides set up their opening moves freely before play proper begins.
 
 The Middle East
 - [ ] **Tâb** (Egypt and the Arab world) — a race and capture game thrown with four stick dice, four rows of pieces fighting their way round.
-- [ ] **Shatranj** (Persia, now Iran) — medieval chess as played in Baghdad, with the weak fers and the leaping elephant.
 - [ ] **Okey** (Turkey) — Turkey's favourite tile rummy for four, played with numbered tiles on racks.
 
 Europe
@@ -62,8 +63,6 @@ Asia
 - [ ] **Koi-Koi** (Japan) — the flower cards (hanafuda): match cards by month to build scoring sets, then risk it all by calling "koi-koi".
 - [ ] **Yut Nori** (Korea) — the New Year race game thrown with four sticks, with shortcuts across the board and stacked pieces.
 - [ ] **Tiến lên** (Vietnam) — the climbing card game: beat the last play with a higher single, pair, run or bomb and be first out.
-- [ ] **Makruk** (Thailand) — Thai chess, still played in its homeland more than international chess.
-- [ ] **Shatar** (Mongolia) — Mongolian chess, with its own rules for the start and for checkmate.
 - [ ] **Congkak's simultaneous start** (Malaysia and Indonesia) — Congkak is here as a Mancala variant; still to add is the opening where both players sow at the same time.
 
 The Americas
@@ -76,15 +75,13 @@ A game counts for every country where it is traditionally played (Barry's choice
 Games from the list above, and the countries they would cover:
 
 - [ ] **Shax**: Somalia, Djibouti
-- [ ] **Senterej**: Ethiopia, Eritrea
 - [ ] **Tâb**: Sudan, Libya, South Sudan (*to confirm*)
 - [ ] **Durak**: Moldova, Estonia, Lithuania
 - [ ] **Mus**: Andorra
 - [ ] **Truco**: Uruguay, Paraguay
-- [ ] **Shatar**: Mongolia
 - [ ] **Dara**: Niger, Chad (*to confirm*)
 
-New games:
+New games (Laos still needs one: Ouk Chatrang covers Cambodia only):
 
 - [ ] **Songo** (Fang sowing game, as a Mancala variant): Gabon, Equatorial Guinea, Republic of the Congo, Central African Republic (*to confirm*)
 - [ ] **Tarneeb** (Levant partnership trick game): Jordan, Palestine
@@ -98,8 +95,6 @@ New games:
 - [ ] **Zolīte**: Latvia
 - [ ] **Remi** (Romanian tile rummy, could share Okey's tiles): Romania
 - [ ] **Jass** (Swiss trick game): Liechtenstein
-- [ ] **Sittuyin** (Burmese chess): Myanmar
-- [ ] **Ouk Chatrang** (Khmer chess, close to Makruk): Cambodia, Laos (*to confirm*)
 - [ ] **Sho** (Bhutanese and Tibetan dice race): Bhutan
 - [ ] **Ohvalhu** (Maldivian sowing game, as a Mancala variant): Maldives
 - [ ] **Five Hundred**: Australia

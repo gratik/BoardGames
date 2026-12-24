@@ -355,6 +355,7 @@ Games whose play is unlike anything already here. Barry asked for all of them in
 ## 21. Games from more of the world
 
 - [x] **Oware** (Ghana and the Akan, played across West Africa) — already here as a Mancala variant (section 9), so its backlog entry is closed.
+- [x] **Shatranj, Makruk, Senterej, Shatar and Sittuyin** (2026-12-24): five of chess's older relatives on one engine (`HeritageChess`, `HeritageChessRules`), with Cambodia's Ouk Chatrang as a variant of Makruk. Each keeps its own endings: Shatranj's bare king and winning stalemate, the Thai and Burmese counts, Senterej's werera (up to three moves a turn until the first capture), Shatar's shak and niol, and Sittuyin's placing phase and promotion on the diagonals. Boards and sets are in `heritage.js`. Covers Mongolia, Myanmar, Cambodia, Ethiopia and Eritrea. Laos wasn't counted: no source for the game being traditional there was found.
 
 ## 22. World map and timeline
 

@@ -210,6 +210,7 @@ public sealed partial class HomeViewModel : IDisposable
     private bool SideToMoveInCheck() =>
         _engine.GameType == GameType.Chess && ChessRules.IsInCheck(_engine.Board, _engine.CurrentPlayer)
         || _engine.Rules is PalaceChessRules palace && palace.IsInCheck(_engine.Board, _engine.CurrentPlayer)
+        || _engine.Rules is HeritageChessRules heritage && heritage.IsInCheck(_engine.Board, _engine.CurrentPlayer)
         || _engine.Rules is ShogiRules shogi && shogi.IsInCheck(_engine.Board, _engine.CurrentPlayer);
 
     private async Task OnGameStateChanged()

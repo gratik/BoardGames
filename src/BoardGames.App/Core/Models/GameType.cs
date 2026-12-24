@@ -99,5 +99,10 @@ public enum GameType
     Belot,
     Timberstack,
     SixFeathers,
-    KnowYourOnions
+    KnowYourOnions,
+    Shatranj,
+    Makruk,
+    Senterej,
+    Shatar,
+    Sittuyin
 }

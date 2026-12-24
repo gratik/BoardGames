@@ -1,6 +1,7 @@
 // Static board geometry per game, plus the cell → world position map used for pieces and picking.
 
 import { drawWoodGrain, drawNoise } from './materials.js';
+import { buildHeritageBoard } from './heritage.js';
 import { CARROM } from './carromPhysics.js';
 
 const TILE_H = 0.05;
@@ -58,6 +59,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'MuTorere': return buildMuTorere(B, scene, mats, state);
         case 'HasamiShogi': return buildHasamiShogi(B, scene, mats, state);
         case 'MakYek': return buildMakYek(B, scene, mats, state);
+        case 'Shatranj': case 'Makruk': case 'Senterej': case 'Shatar': case 'Sittuyin': return buildHeritageBoard(B, scene, mats, state);
         case 'Camelot': return buildCamelot(B, scene, mats, state);
         case 'Outbreak': return buildOutbreak(B, scene, mats, state);
         case 'LAttaque': return buildLAttaque(B, scene, mats, state);

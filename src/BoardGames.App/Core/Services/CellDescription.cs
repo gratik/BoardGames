@@ -16,6 +16,7 @@ public static class CellDescription
         GameType.Gomoku, GameType.Othello, GameType.Hex, GameType.TakeTheBrain, GameType.Xiangqi, GameType.Janggi,
         GameType.FoxAndGeese, GameType.BaghChal, GameType.AaduPuli, GameType.HareAndHounds, GameType.Alquerque, GameType.Konane, GameType.Fanorona, GameType.LinesOfAction,
         GameType.Surakarta, GameType.Amazons, GameType.HasamiShogi, GameType.MakYek, GameType.Yote,
+        GameType.Shatranj, GameType.Makruk, GameType.Senterej, GameType.Shatar,
     ];
 
     /// <summary>The colour or name a side's pieces go by in <paramref name="game"/>, or null to use "X"/"O".</summary>
@@ -57,6 +58,16 @@ public static class CellDescription
         (GameType.LAttaque, Player.O) => "Blue",
         (GameType.Outbreak, Player.X) => "Green",
         (GameType.Outbreak, Player.O) => "Purple",
+        (GameType.Shatranj, Player.X) => "White",
+        (GameType.Shatranj, Player.O) => "Black",
+        (GameType.Makruk, Player.X) => "White",
+        (GameType.Makruk, Player.O) => "Black",
+        (GameType.Senterej, Player.X) => "White",
+        (GameType.Senterej, Player.O) => "Black",
+        (GameType.Shatar, Player.X) => "White",
+        (GameType.Shatar, Player.O) => "Black",
+        (GameType.Sittuyin, Player.X) => "Red",
+        (GameType.Sittuyin, Player.O) => "Black",
         (GameType.Chamgonu, Player.X) => "Black",
         (GameType.Chamgonu, Player.O) => "White",
         (GameType.Morabaraba, Player.X) => "Dark",
@@ -111,6 +122,9 @@ public static class CellDescription
                 : PachisiBoard.Castles.Contains(index) ? $"Row {r}, column {c}, castle"
                 : $"Row {r}, column {c}";
         }
+        if (game == GameType.Sittuyin && size == SittuyinRules.Size)
+            return SittuyinRules.IsSquare(index) ? $"{(char)('a' + index % size)}{9 - index / size}"
+                : index % size < SittuyinRules.Columns && index / size is 0 or 9 ? $"Waiting place {index % size + 1}" : "Off the board";
         if (game == GameType.Knockabout && size == LudoBoard.Size && index < size * size)
         {
             int r = index / size + 1, c = index % size + 1;
@@ -246,6 +260,7 @@ public static class CellDescription
             PieceType.Pawn when game is GameType.Draughts or GameType.Alquerque => "man",
             PieceType.Pawn when game is GameType.Fanorona or GameType.LinesOfAction or GameType.Surakarta or GameType.MuTorere or GameType.HasamiShogi or GameType.MakYek or GameType.Yote => "piece",
             PieceType.Pawn when game is GameType.Backgammon => "checker",
+            _ when HeritageName(game, piece) is { } name => name,
             _ when PalaceChess.IsPalaceGame(game) => PalaceChess.PieceName(game, piece),
             _ when game is GameType.FoxAndGeese or GameType.BaghChal or GameType.AaduPuli or GameType.HareAndHounds => null,
             PieceType.BlackPeg => "black peg",
@@ -259,6 +274,21 @@ public static class CellDescription
         var label = what is null ? $"marked {side}" : $"{side} {what}";
         return count > 1 ? $"{label} ×{count}" : label;
     }
+
+    /// <summary>What chess's older relatives call their pieces, where it isn't the chess name.</summary>
+    private static string? HeritageName(GameType game, PieceType piece) => (game, piece) switch
+    {
+        (GameType.Shatranj, PieceType.King) => "shah",
+        (GameType.Shatranj or GameType.Senterej, PieceType.Queen) => "ferz",
+        (GameType.Makruk, PieceType.Queen) => "met",
+        (GameType.Makruk, PieceType.Elephant) => "khon",
+        (GameType.Shatar, PieceType.Queen) => "bers",
+        (GameType.Shatar, PieceType.Bishop) => "camel",
+        (GameType.Shatar or GameType.Sittuyin, PieceType.Knight) => "horse",
+        (GameType.Sittuyin, PieceType.Queen) => "general",
+        (GameType.Sittuyin, PieceType.Rook) => "chariot",
+        _ => null,
+    };
 
     /// <summary>The full label, e.g. "e4, White knight".</summary>
     public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>

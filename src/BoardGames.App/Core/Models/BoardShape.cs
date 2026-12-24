@@ -23,6 +23,7 @@ public static class BoardShape
         GameType.Surakarta when size == SurakartaRules.Size => SurakartaRules.Columns, // likewise, 6×6
         GameType.Amazons when size == AmazonsRules.Size => AmazonsRules.Columns, // likewise, 10×10
         GameType.HasamiShogi when size == HasamiShogiRules.Size => HasamiShogiRules.Columns, // likewise, 9×9
+        GameType.Sittuyin when size == SittuyinRules.Size => SittuyinRules.Columns, // the board in rows 1–8, the pieces still to place above and below it
         GameType.MakYek when size == MakYekRules.Size => MakYekRules.Columns, // likewise, 8×8
         GameType.Overboard when size == OverboardRules.Size => OverboardRules.Columns, // a row that keeps count, then the hexagon's 9 rows
         GameType.LAttaque when size == LAttaqueRules.Size => LAttaqueRules.Columns, // files a–i; the column beyond keeps the state

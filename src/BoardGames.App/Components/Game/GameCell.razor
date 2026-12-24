@@ -582,7 +582,7 @@
             if (BoardGames.App.Core.Services.PalaceChess.IsPalaceGame(CurrentGame))
                 return BoardGames.App.Core.Services.PalaceChess.Glyph(CurrentGame, Piece, Value);
 
-            if (CurrentGame == GameType.Chess)
+            if (CurrentGame is GameType.Chess or GameType.Shatranj or GameType.Makruk or GameType.Senterej or GameType.Shatar or GameType.Sittuyin)
             {
                 var white = Value == Player.X;
                 return Piece switch
@@ -590,7 +590,7 @@
                     PieceType.Pawn => white ? "♙" : "♟",
                     PieceType.Rook => white ? "♖" : "♜",
                     PieceType.Knight => white ? "♘" : "♞",
-                    PieceType.Bishop => white ? "♗" : "♝",
+                    PieceType.Bishop or PieceType.Elephant => white ? "♗" : "♝",
                     PieceType.Queen => white ? "♕" : "♛",
                     PieceType.King => white ? "♔" : "♚",
                     _ => ""

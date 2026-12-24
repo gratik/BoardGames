@@ -137,6 +137,11 @@ dotnet test tests/BoardGames.Tests
 | Senet | `SenetRules` | Throw four sticks (encoded move, a bit mask), then move one piece; 1, 4 and 5 throw again; swaps, guards, blockades, the houses | 10×10 grid, 4 columns in play (`BoardShape`): three rows plus the borne-off piles |
 | Royal Game of Ur | `UrRules` | Throw four pyramid dice (encoded move, a bit mask), then move one piece; rosettes throw again | 8×8 grid, 3 columns in play (`BoardShape`); start and finish piles in the board's gaps |
 | Pachisi | `PachisiRules` (geometry in `PachisiBoard`) | Cowrie throw (encoded move), then move one piece; grace throws throw again; 2 to 4 players, partners in 4. Variant 1: two dice (Western rules) | 19×19 cross (counts hold two base-5 digits per player: out and back) |
+| Shatranj | `ShatranjRules` (engine in `HeritageChess`) | Movement; medieval chess: one-step ferz, leaping elephants, stalemate and a bare king lose | 8×8 |
+| Makruk | `MakrukRules` (engine in `HeritageChess`) | Movement; pawns on the third row promote to a one-step met on the sixth, the khon steps diagonally or ahead; the Thai endgame count; Ouk Chatrang as a variant with its first-move leaps | 8×8 |
+| Senterej | `SenterejRules` (engine in `HeritageChess`) | Movement; Shatranj's moves with the werera opening (up to three moves a turn until the first capture); a side without pieces can't be mated | 8×8 |
+| Shatar | `ShatarRules` (engine in `HeritageChess`) | Movement; the bers moves as a rook or one step diagonally, fixed first moves, and only a mate with a shak wins (others are niol, a draw) | 8×8 |
+| Sittuyin | `SittuyinRules` (engine in `HeritageChess`) | Placement of eight pieces each behind the pawns, then movement; pawns promote on marked diagonals once the general is lost; the Burmese count | 8×8 (in a 10×10 grid with rows for the waiting pieces) |
 
 ## Core concepts (read these first)
 

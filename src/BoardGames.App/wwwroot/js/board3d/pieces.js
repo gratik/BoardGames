@@ -1,6 +1,7 @@
 // Procedural piece meshes. Every piece is a TransformNode whose origin sits on the cell surface.
 // Templates are built once per (game, piece, owner, variant) and cloned for each board cell.
 
+import { heritagePiece } from './heritage.js';
 import { mixHex, drawWoodGrain } from './materials.js';
 import { RAINBOW, PEGBRIDGE, CRIB, TOWER, FEATHERS } from './boards.js';
 
@@ -72,6 +73,7 @@ export class PieceFactory {
     build(game, piece, owner, variant) {
         switch (game) {
             case 'Chess': return this.chess(piece, owner);
+            case 'Shatranj': case 'Makruk': case 'Senterej': case 'Shatar': case 'Sittuyin': return heritagePiece(this, game, piece, owner);
             case 'Breakthrough': return piece === 'Pawn' ? this.chessPawnColoured(owner) : null;
             case 'Draughts': return this.checker(owner, piece === 'King');
             case 'Lasca': return this.lascaColumn(owner, variant);

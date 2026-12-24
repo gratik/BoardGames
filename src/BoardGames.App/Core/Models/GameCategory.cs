@@ -133,6 +133,11 @@ public static class GameCategories
 
         [GameType.SixFeathers] = GameCategory.Quiz,
         [GameType.KnowYourOnions] = GameCategory.Quiz,
+        [GameType.Shatranj] = GameCategory.ChessAndDraughts,
+        [GameType.Makruk] = GameCategory.ChessAndDraughts,
+        [GameType.Senterej] = GameCategory.ChessAndDraughts,
+        [GameType.Shatar] = GameCategory.ChessAndDraughts,
+        [GameType.Sittuyin] = GameCategory.ChessAndDraughts,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

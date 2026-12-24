@@ -452,6 +452,10 @@ Pieces are flat discs with five inlaid dots (`urStack`; a cell's count is how ma
 
 A carved wooden board: the top is a wood plane with the pit openings cut out (alpha-tested, so it never hides the far row's labels), with lathed bowls beneath. Each pit's stones are one cached template per seed count (`seeds` in `pieces.js`); each stone is coloured glass (`mats.glass`: clear in the middle, denser and brighter at the edges through fresnel opacity and emission). Count labels sit on the rim. A move swaps the changed piles and pops them in a ripple around the board in sowing order (`sowMancala`).
 
+## Shatranj, Makruk, Senterej, Shatar and Sittuyin
+
+All five are in `heritage.js`: `buildHeritageBoard` rules the board to each game's `STYLES` entry (cloth, wood or Shatar's painted squares; Sittuyin adds the two diagonals and a shelf at each end for the pieces still to place), and `heritagePiece` turns the sets: domes and thrones for Shatranj and Senterej, stupas, boats and cowries for Makruk and Sittuyin, carved animals and carts for Shatar.
+
 ## Start-screen previews
 
 `renderPreview(json)` builds a throwaway `BoardRenderer` on a hidden 480×270 canvas (render loop stopped, animations and particles off), waits for `scene.executeWhenReady`, renders one frame and returns a JPEG data URL. It is marked `preview` so disposing it doesn't switch off the live board's sounds. `lobbyPreviews.js` queues one game at a time and skips games once the start screen has closed. It only renders games without a shipped still in `wwwroot/images/previews` (see `tools/render-previews`, which calls its `renderAll` to make them).

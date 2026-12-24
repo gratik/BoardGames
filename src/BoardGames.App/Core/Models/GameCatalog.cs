@@ -419,6 +419,22 @@ public static class GameCatalog
         new(GameType.Outbreak, "Outbreak", typeof(OutbreakRules), OutbreakRules.Size,
             FirstSide: "Green (moves first)", SecondSide: "Purple",
             Icon: "🦠", Tagline: "Grow or jump across a 7×7 dish, turning every enemy next to where you land: the arcade game of 1990, on a board"),
+        new(GameType.Shatranj, "Shatranj", typeof(ShatranjRules), 8,
+            FirstSide: "White (moves first)", SecondSide: "Black", ShowsCaptures: true,
+            Icon: "♛", Tagline: "The chess of Baghdad and Persia: a weak ferz, leaping elephants, and a bare king loses"),
+        new(GameType.Makruk, "Makruk", typeof(MakrukRules), 8,
+            FirstSide: "White (moves first)", SecondSide: "Black", ShowsCaptures: true,
+            Icon: "🐚", Tagline: "Thai chess, played at home more than chess itself, and its Cambodian sister Ouk Chatrang. Cowrie pawns, and a count that saves the loser",
+            Variants: MakrukRules.Variants.Select(v => new GameVariant(v, 8)).ToList()),
+        new(GameType.Senterej, "Senterej", typeof(SenterejRules), 8,
+            FirstSide: "White (moves first)", SecondSide: "Black", ShowsCaptures: true,
+            Icon: "🦁", Tagline: "Ethiopian chess with a flying start: both armies rush into place until the first capture"),
+        new(GameType.Shatar, "Shatar", typeof(ShatarRules), 8,
+            FirstSide: "White (moves first)", SecondSide: "Black", ShowsCaptures: true,
+            Icon: "🐪", Tagline: "Mongolian chess: camels, carts and a snow leopard, and a mate only counts if you give the right kind of check"),
+        new(GameType.Sittuyin, "Sittuyin", typeof(SittuyinRules), SittuyinRules.Size,
+            FirstSide: "Red (moves first)", SecondSide: "Black", ShowsCaptures: true,
+            Icon: "🐘", Tagline: "Burmese chess: only the pawns start on the board, and you place your own army behind them"),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
@@ -489,6 +505,11 @@ public static class GameCatalog
             GameType.Hex => ("⬢", true),
             GameType.DotsAndBoxes => ("▦", true),
             GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.Patolli or GameType.Puluc or GameType.LandlordsGame => ("●", true),
+            GameType.Shatranj => (first ? "♔" : "♚", false),
+            GameType.Makruk => (first ? "♔" : "♚", false),
+            GameType.Senterej => (first ? "♔" : "♚", false),
+            GameType.Shatar => (first ? "♔" : "♚", false),
+            GameType.Sittuyin => (first ? "🔴" : "⚫", false),
             _ => ("●", true), // Connect Four, Reversi, Nine Men's Morris, Chinese Checkers
         };
     }

@@ -799,6 +799,46 @@ public static class TutorialCatalog
             Play("Your move. You may also press Pass instead of moving, unless you are in check."),
             Say("Checkmate wins. If the game stops otherwise, the pieces left are counted, with 1.5 points for Han, and the higher total wins. " + Finish),
         ]),
+        new(GameType.Shatranj,
+        [
+            Say("This is chess as Baghdad played it. The shah, horse and rukh move like today's king, knight and rook, but the ferz beside the shah moves only one square diagonally, and the elephants leap exactly two."),
+            Play("Pawns go one square at a time. Move a pawn in front of a rukh or the ferz."),
+            Say("You can win in three ways: checkmate, leaving the computer with no legal move, or taking everything but its shah."),
+            Play("Your move. The rukhs are the only pieces that reach far, so open a file for one."),
+            Say("With so few long-range pieces, plan slowly and count material. " + Finish),
+        ]),
+        new(GameType.Makruk,
+        [
+            Say("Thai chess starts with the pawns already on the third row. The horse and boat are chess's knight and rook. The met beside your king moves one square diagonally; the khon moves one square diagonally or straight ahead."),
+            Play("Move a pawn or a khon."),
+            Say("A pawn that reaches the sixth row turns over and becomes a met. Checkmate wins."),
+            Play("Your move. Pieces that guard each other are hard to break up here."),
+            Say("When all the pawns are gone, the weaker side counts its moves: mate must come before the count runs out. " + Finish),
+        ]),
+        new(GameType.Senterej,
+        [
+            Say("Ethiopian chess begins with the werera, a rush to get your army into place. Until somebody takes a piece, you make up to three moves each turn."),
+            Play("Make your first move of the turn: a pawn or a horse."),
+            Play("Move again, or press Done moving."),
+            Say("Only the first move of a turn may take a piece. The first capture ends the rush, and then it's one move each."),
+            Say("Checkmate wins, but leave your opponent at least one piece besides pawns: a side with only a king and pawns can't be mated. " + Finish),
+        ]),
+        new(GameType.Shatar,
+        [
+            Say("Mongolian chess is close to chess. The bers beside your king moves like a rook or one square diagonally; camels are bishops, carts are rooks. Each side's first pawn move has been made already."),
+            Play("Your move. Pawns step one square at a time."),
+            Say("To win you must mate with a shak, a check from your bers or a cart, or with a run of checks that had one in it. A horse can't give mate."),
+            Play("Your move. Bring out a horse or a camel."),
+            Say("Don't take every enemy piece: a bare king is a draw. " + Finish),
+        ]),
+        new(GameType.Sittuyin,
+        [
+            Say("In Burmese chess only the pawns start on the board. You and the computer take turns placing the other pieces."),
+            Play("Place a piece: click one waiting in front of you, then a square behind your pawns. Chariots go on the back row."),
+            Play("Place another, or press Place one for me."),
+            Say("When all are down, the fight begins. Elephants step diagonally or straight ahead, the general only diagonally; horses and chariots are knights and rooks."),
+            Say("Checkmate wins. If your general is lost, a pawn on one of the long diagonals in the enemy half can take its place. " + Finish),
+        ]),
     }.ToDictionary(t => t.Game);
 
     /// <summary>The tutorial for <paramref name="game"/>, if there is one.</summary>

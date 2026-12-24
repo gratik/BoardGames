@@ -104,6 +104,12 @@ public static class GameOrigins
         O(GameType.Othello, "London", "1880s", 1883, "GB", "GB JP"),
         O(GameType.HareAndHounds, "France", "1800s", 1850, "FR"),
 
+        O(GameType.Shatranj, "Persia and Baghdad", "From about 600", 600, "IR", "IR IQ"),
+        O(GameType.Makruk, "Thailand", "Traditional", null, "TH"),
+        O(GameType.Makruk, "Cambodia", "By the 1100s", 1150, "KH", variant: "Ouk Chatrang (Cambodia)"),
+        O(GameType.Senterej, "Ethiopia and Eritrea", "By the 1500s", 1520, "ET", "ET ER"),
+        O(GameType.Shatar, "Mongolia", "Traditional", null, "MN"),
+        O(GameType.Sittuyin, "Myanmar", "Traditional", null, "MM"),
         // Pen and paper
         O(GameType.TicTacToe, "Everywhere", "Centuries old", null, ""),
         O(GameType.UltimateTicTacToe, "Classrooms and the internet", "Spread in 2013", 2013, "US", exact: true),

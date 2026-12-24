@@ -36,6 +36,8 @@ public static class WorldTour
                 "Dice-and-race 'tables' games are ancient across the Near East. Nard is still played from Iran to the Caucasus; the English name backgammon is from the 1600s."),
             new(GameType.Alquerque, "The Arab world and Spain", "By the 900s",
                 "Named in a 10th-century Arabic book of songs as el-qirkat, and set out in a Spanish book of games made for Alfonso X in 1283. Draughts grew from it."),
+            new(GameType.Shatranj, "Persia and Baghdad", "From about 600",
+                "Chess as it was played for almost a thousand years. In 9th- and 10th-century Baghdad its masters wrote books of openings and problems, and \"checkmate\" comes from the Persian for \"the king is helpless\"."),
         ]),
         new("africa", "Africa", "🌍", "Sowing games, hunts and Madagascar's national game.",
         [
@@ -51,6 +53,8 @@ public static class WorldTour
                 "Often played on holes scooped in the sand, with pebbles against sticks. Every capture takes a second piece too, so a game can turn in a few moves."),
             new(GameType.Fanorona, "Madagascar", "Traditional",
                 "Madagascar's national game: the alquerque grid made bigger, with captures by moving towards a piece or away from it."),
+            new(GameType.Senterej, "Ethiopia and Eritrea", "By the 1500s",
+                "Ethiopia's chess kept the old Arabian moves and added the werera, an opening rush in which nobody waits for turns. Emperors and empresses played it."),
         ]),
         new("south-asia", "South and Central Asia", "🪷", "Royal race games, tigers hunting goats and the sowing game of the steppe.",
         [
@@ -85,6 +89,12 @@ public static class WorldTour
                 "A simple game played with shogi pieces: hasami means 'pinching', which is how pieces are taken."),
             new(GameType.Gomoku, "Japan", "Named in the late 1800s",
                 "Five in a row with Go stones, on a Go board. The capturing rule is from Ninuki-renju."),
+            new(GameType.Makruk, "Thailand and Cambodia", "Traditional",
+                "Thailand's own chess, where the pawns were cowrie shells. The Cambodian form, ouk chatrang, is older than the carvings of chess players at Angkor."),
+            new(GameType.Shatar, "Mongolia", "Traditional",
+                "The chess of the steppe, with finely carved camels, horses and carts. A horse may never give mate, and a clumsy mate is only a draw."),
+            new(GameType.Sittuyin, "Myanmar", "Traditional",
+                "In Burma's chess the battle starts before the first move: each player sets out the army behind a slanting line of pawns."),
         ]),
         new("pacific-americas", "The Pacific and the Americas", "🌊", "Loops, lava stones and a lost Aztec race.",
         [
