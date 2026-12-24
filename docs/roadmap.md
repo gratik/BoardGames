@@ -10,18 +10,13 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 None open.
 
-## Quiz games (Barry, 2026-12-23)
-
-Both games are built. How they were planned is in [Quiz games: the plan](quiz-games.md).
-
-- [ ] **Six Feathers: "Report this question"**: a button that copies the question's number and text to send to Barry. Nothing is sent anywhere.
-
 ## Improvements
 
 - [ ] **Quick match** — online play pairs you with whoever is waiting, without a room code.
 - [ ] **Game review for smaller mistakes** — the review only reports missed forced wins and blunders that lose at once. A dropped piece or a worse position would need a scoring scale for each game.
 - [ ] **Puzzles for more games** — a "capture" or "make a living group" goal would open up Go. Reversi, Shogi, Nine Men's Morris, Lines of Action, Alquerque, Kōnane and Fox and Geese have none yet.
 - [ ] **A stronger Spider computer** — at two and four suits it rarely wins.
+- [ ] **Six Feathers: "Report this question"**: a button that copies the question's number and text to send to Barry. Nothing is sent anywhere.
 
 ## Rules left out, to add later
 
@@ -29,7 +24,7 @@ Both games are built. How they were planned is in [Quiz games: the plan](quiz-ga
 
 - [ ] **Igisoro**: the positions in which taking a capture is compulsory (today it may always be declined).
 - [ ] **Tchouba**: the longest boards, up to 40 pits a row (16 is the longest here).
-- [ ] **Belot**: the Serbian habits where they differ from the Croatian ones (looked for on 23 December 2026: no reliable written source found).
+- [ ] **Belot**: the Serbian habits where they differ from the Croatian ones (looked for on 23 December 2026: no reliable written source found). No Croatian source was found for scoring kontra either, so it follows the Bulgarian way: check it with a player.
 - [ ] **Timberstack**: a full rigid-body physics model (tipping, bouncing, straightening a block by hand); online, the steady-hand pushes are trusted from the player's browser.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
