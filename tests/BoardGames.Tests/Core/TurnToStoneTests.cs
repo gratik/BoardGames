@@ -12,17 +12,17 @@ public class TurnToStoneTests
     private static int At(string name) => TurnToStoneRules.Cell(name[1] - '0', name[0] - 'A');
 
     /// <summary>An awake temple with only these pieces: "X C2" a thief, "X* C3" with gold, "# F1" a statue.</summary>
-    private static Board Temple(char gaze, string pieces, Player toMove = X, int variant = 0)
+    private static Board Temple(char gaze, string pieces, Player toMove = X, int variant = 0, int players = 2)
     {
-        var board = new Board(new BoardConfiguration(TurnToStoneRules.Size, TurnToStoneRules.Size) { Variant = variant });
+        var board = new Board(new BoardConfiguration(TurnToStoneRules.Size, TurnToStoneRules.Size) { Variant = variant, Players = players });
         foreach (var piece in pieces.Split(',', StringSplitOptions.TrimEntries))
         {
             var part = piece.Split(' ');
             if (part[0] == "#") board.MakeMove(At(part[1]), Player.None, PieceType.Statue);
-            else board.MakeMove(At(part[1]), part[0][0] == 'X' ? X : O, part[0].EndsWith('*') ? PieceType.King : PieceType.Pawn);
+            else board.MakeMove(At(part[1]), part[0][0] switch { 'X' => X, 'O' => O, var c => (Player)(c - '0') }, part[0].EndsWith('*') ? PieceType.King : PieceType.Pawn);
         }
         board.SetCount(TurnToStoneRules.SistersCell, gaze - 'A' + 1);
-        board.SetCount(TurnToStoneRules.TurnCell, toMove == O ? 1 : 0);
+        board.SetCount(TurnToStoneRules.TurnCell, (int)toMove - 1);
         return board;
     }
 
@@ -216,6 +216,93 @@ public class TurnToStoneTests
         winning.SetCount(TurnToStoneRules.HomeCell, 1);
         foreach (var level in new[] { Difficulty.Medium, Difficulty.Hard })
             Assert.Equal((At("C2") + 1) * 10000 + At("C0"), Rules.ChooseAiMove(winning, X, level));
+    }
+
+    // ── Three and four gangs ────────────────────────────────────────
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void MoreGangs_StartWithThreeEach_AndTakeTurns(int players)
+    {
+        var board = new Board(new BoardConfiguration(16, 16) { Players = players });
+        Rules.InitializeBoard(board);
+        Rules.ExecuteMove(board, -1, TurnToStoneRules.SistersCell, X);
+        Assert.All(PlayerTurns.InPlay(players), gang => Assert.Equal((3, 2), (TurnToStoneRules.Standing(board, gang), TurnToStoneRules.Waiting(board, gang))));
+        foreach (var gang in PlayerTurns.InPlay(players))
+        {
+            Assert.Equal(gang, TurnToStoneRules.ToMove(board));
+            int from = Rules.GetAvailableMoves(board, gang)[0];
+            Rules.ExecuteMove(board, from, from + 16, gang);
+        }
+        Assert.Equal(X, TurnToStoneRules.ToMove(board));
+    }
+
+    [Fact]
+    public void ARivalTurnedToStone_IsAPoint_AndAWaitingThiefTakesTheDoorway()
+    {
+        var board = Temple('G', "X C0, X M0, O H2, O K0, 3 H0, 3 F0", players: 3);
+        Rules.ExecuteMove(board, At("C0"), At("C1"), X);
+        Assert.Equal(1, TurnToStoneRules.Home(board, X));
+        Assert.Equal(PieceType.Statue, board.GetPiece(At("H2")));
+        Assert.Equal(O, board[At("I0")]); // H's doorway is taken, so the next one round
+        Assert.Equal(1, TurnToStoneRules.Waiting(board, O));
+        Assert.Equal(2, TurnToStoneRules.Standing(board, O));
+    }
+
+    [Fact]
+    public void YourOwnThiefTurnedToStone_IsNoPoint_AndGoldHomeIsTwo()
+    {
+        var own = Temple('A', "X C0, X M0, O K0, 3 F0", players: 3);
+        Rules.ExecuteMove(own, At("C0"), At("C2"), X);
+        Assert.Equal(0, TurnToStoneRules.Home(own, X));
+        Assert.Equal(X, own[At("C0")]); // a waiting thief, where he came in
+
+        var home = Temple('G', "3* C1, 3 M0, X K0, O F0", Player.P3, players: 3);
+        home.SetCount(TurnToStoneRules.HomeCellOf(2), 3);
+        Rules.ExecuteMove(home, At("C1"), At("C0"), Player.P3);
+        Assert.Equal(5, TurnToStoneRules.Home(home, Player.P3));
+        Assert.Equal(GameResult.P3Wins, Rules.CheckResult(home));
+    }
+
+    [Fact]
+    public void AGangWithNoThievesLeft_EndsTheGame_ForTheMostPoints()
+    {
+        // O has used up both waiting thieves.
+        var board = Temple('G', "X C0, X M0, O H2, 3 F0, 4 E0", players: 4);
+        foreach (var name in new[] { "A2", "B2" }) { board.MakeMove(At(name), Player.None, PieceType.Statue); board.SetCount(At(name), (int)O); }
+        board.SetCount(TurnToStoneRules.HomeCellOf(3), 2);
+        Rules.ExecuteMove(board, At("C0"), At("C1"), X);
+        Assert.Equal(GameResult.P4Wins, Rules.CheckResult(board));
+        Assert.StartsWith("Every thief of O's gang is stone. Points: X 1, O 0", Rules.DescribeResult(board, p => p.ToString()));
+
+        board.SetCount(TurnToStoneRules.HomeCellOf(3), 1);
+        Assert.Equal(GameResult.XWins, Rules.CheckResult(board)); // level with P4, who has a thief fewer
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void WithMoreGangs_EveryGameHasAWinner_AndHardWinsMoreThanItsShare(int players)
+    {
+        const int games = 24;
+        int wins = 0;
+        for (int g = 0; g < games; g++)
+        {
+            var rules = new TurnToStoneRules(new Random(g), TimeSpan.FromMilliseconds(25));
+            var board = new Board(new BoardConfiguration(16, 16) { Players = players, Variant = g % 3 });
+            rules.InitializeBoard(board);
+            var strong = (Player)(g % players + 1);
+            for (int k = 0; k < 1000 && rules.CheckResult(board) == GameResult.InProgress; k++)
+            {
+                var mover = TurnToStoneRules.ToMove(board);
+                int move = rules.ChooseAiMove(board, mover, mover == strong ? Difficulty.Hard : Difficulty.Easy)!.Value;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, mover);
+            }
+            Assert.True(rules.CheckResult(board).IsWin());
+            if (rules.CheckResult(board).Winner() == strong) wins++;
+        }
+        Assert.InRange(wins, games / players + 1, games);
     }
 
     [Fact]

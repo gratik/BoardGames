@@ -303,7 +303,7 @@ public static class CellDescription
     /// <summary>Turn to Stone: the thieves and statues by spoke and ring, the sisters and the gold brought home.</summary>
     private static string TurnToStoneCell(int index, Player owner, PieceType piece, int count)
     {
-        static string Seat(Player p) => p == Player.O ? "O" : "X";
+        static string Seat(Player p) => p switch { Player.X => "X", Player.O => "O", _ => PlayerTurns.DefaultName(p) };
         if (TurnToStoneRules.IsFloor(index))
         {
             string what = piece switch
@@ -322,6 +322,7 @@ public static class CellDescription
             TurnToStoneRules.AnticlockwiseCell => count == 0 ? "The sisters turn clockwise, towards later letters" : "The sisters turn anticlockwise, towards earlier letters",
             TurnToStoneRules.HomeCell => $"X's gold home: {count}",
             TurnToStoneRules.HomeCell + 1 => $"O's gold home: {count}",
+            TurnToStoneRules.MoreHomeCell or TurnToStoneRules.MoreHomeCell + 1 => $"{Seat((Player)(index - TurnToStoneRules.MoreHomeCell + 3))}'s points: {count}",
             _ => "Outside the temple",
         };
     }
