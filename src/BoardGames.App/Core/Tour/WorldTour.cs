@@ -181,6 +181,8 @@ public static class WorldTour
                 "Tile-laying map games took off with Carcassonne, Klaus-Jürgen Wrede's game named after the walled French city, which won Germany's Spiel des Jahres in 2001. Shires is this app's own take."),
             new(GameType.Timberstack, "Britain", "1983",
                 "Stacking-tower games come from Jenga, which Leslie Scott made up with her family from a child's building blocks and launched in London in 1983; its name is Swahili for 'build!'. Timberstack is this app's own take."),
+            new(GameType.SwingsAndRoundabouts, "United States", "1860 and 1960",
+                "Road-of-life games began with Milton Bradley's Checkered Game of Life in 1860, and the 1960 remake by Reuben Klamer and Bill Markham gave them cars, a spinner and pay days. Swings and Roundabouts is this app's own take."),
             new(GameType.SixFeathers, "Canada", "1979",
                 "Trivia board games took off with Trivial Pursuit, thought up in Montreal in December 1979 by Chris Haney and Scott Abbott, a photo editor and a sports editor. Six Feathers is this app's own take."),
             new(GameType.KnowYourOnions, "United States", "1995",

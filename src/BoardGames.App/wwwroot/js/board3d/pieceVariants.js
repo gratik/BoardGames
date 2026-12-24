@@ -1,4 +1,4 @@
-import { backgammonCell, mancalaLayout, DOMINOES, LANDLORD, CRAZY, GIN, CRIB, HEARTS, WHIST, MAHJONG, FEATHERS } from './boards.js';
+import { backgammonCell, mancalaLayout, DOMINOES, LANDLORD, CRAZY, GIN, CRIB, HEARTS, WHIST, MAHJONG, FEATHERS, ROAD } from './boards.js';
 
 /** Per-cell shape variant a piece needs beyond its type (ship hull ends, seed counts, line direction). */
 export function variantFor(state, i, piece) {
@@ -65,6 +65,10 @@ export function variantFor(state, i, piece) {
             return i < state.size - 1 ? `${i + 1}|${n}` : i === state.size + 2 ? `${n}` : `${n}`; // a tile and its state, a die, the turn, or a score
         }
         case 'KnowYourOnions': return i < 4 || i === 48 || i === 49 ? `${(state.counts[i] ?? 1e6) - 1e6}` : '';
+        case 'SwingsAndRoundabouts': {
+            if (i === ROAD.spinner) return `${state.counts[i] ?? 0}`;
+            return i >= ROAD.cars ? `${state.counts[i + 5] === 1 ? 1 : 0}|${state.counts[i + 8] ?? 0}` : ''; // a partner aboard, and the children
+        }
         case 'SixFeathers': {
             if (i === FEATHERS.die) return `${state.counts[i] ?? 0}`;
             const p = i - FEATHERS.owls;

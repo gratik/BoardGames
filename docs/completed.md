@@ -376,6 +376,8 @@ Where the count stood on 2026-12-20: 136 of 196 countries covered.
 - [x] **Card-driven race home** (like Sorry!, from Pachisi): closed 2026-12-23 as a duplicate, already here as **Knockabout** (section 7).
 - [x] **Stacking tower** (like Jenga): built 2026-12-20 as **Timberstack**. Remade as a skill game 2026-12-23 (Barry: the chance roll made it boring): a balance check instead of a chance of toppling, a steady-hand control for each pull, and choosing where your block goes on top.
 
+- [x] **Road of life** (like The Game of Life): built 2026-12-24 as **Swings and Roundabouts**, at Barry's ask ("an open source version of Game of Life, if there is not one already"). The open-source versions found on GitHub were small, unmaintained projects, the closest an Android game last updated in 2023. 2 to 6 players, university or work, love, a home, insurance, two forks in the road and a last flutter. Hard beats Medium 70% (two players).
+
 ## Quiz games
 
 - [x] **Question bank** for Six Feathers (2026-12-23): 1,195 checked questions in six subjects, in `Core/Quiz/questions.tsv`. 1,102 come from the Open Trivia Database (CC BY-SA 4.0, credited in `Core/Quiz/CREDITS.md`), 93 were written for the app; over 200 were reworded or corrected and stale or doubtful ones dropped.

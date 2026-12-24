@@ -99,5 +99,6 @@ public enum GameType
     Belot,
     Timberstack,
     SixFeathers,
-    KnowYourOnions
+    KnowYourOnions,
+    SwingsAndRoundabouts
 }

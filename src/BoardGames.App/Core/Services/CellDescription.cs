@@ -569,6 +569,8 @@ public static class CellDescription
                 var where = $"{UltimateTicTacToeRules.NameOfSquare(b)} board, {UltimateTicTacToeRules.NameOfSquare(s)} square";
                 return owner == Player.None ? $"Empty, {where}" : $"{(owner == Player.X ? "X" : "O")}, {where}";
             }
+            case GameType.SwingsAndRoundabouts when size == SwingsAndRoundaboutsRules.Size:
+                return RoadCell(index, count);
             case GameType.SixFeathers when size == SixFeathersRules.Size:
                 return SixFeathersCell(index, count);
             case GameType.KnowYourOnions when size == KnowYourOnionsRules.Size:
@@ -878,6 +880,15 @@ public static class CellDescription
     }
 
     /// <summary>"The nest of Places, space 1, with the owl of player 2".</summary>
+    private static string RoadCell(int index, int cars)
+    {
+        if (index >= SwingsAndRoundaboutsRules.Spaces) return "";
+        var space = SwingsAndRoundaboutsRules.Track[index];
+        string text = $"Space {index}, {space.Text}" + (space.Amount != 0 ? $", {SwingsAndRoundaboutsRules.Money(space.Amount)}{(space.Kind == SwingsAndRoundaboutsRules.Kind.School ? " a child" : "")}" : "");
+        var here = Enumerable.Range(0, 6).Where(k => (cars >> k & 1) == 1).Select(k => k + 1).ToList();
+        return here.Count == 0 ? text : $"{text}. {(here.Count == 1 ? "Car" : "Cars")} {string.Join(", ", here)} here";
+    }
+
     private static string SixFeathersCell(int index, int owls)
     {
         if (index >= SixFeathersRules.Spaces) return "";

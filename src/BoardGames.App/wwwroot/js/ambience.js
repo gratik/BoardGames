@@ -16,7 +16,7 @@ window.bgAmbience = (function () {
         Go: 'garden', Gomoku: 'garden', Xiangqi: 'garden', Janggi: 'wind', SnakesAndLadders: 'garden', Goose: 'garden', Pachisi: 'garden', Carrom: 'garden', RainbowTrail: 'garden',
         Mancala: 'savanna', Omweso: 'savanna', Ur: 'savanna', ChineseCheckers: 'night',
         TicTacToe: 'synth', UltimateTicTacToe: 'synth', TakeTheBrain: 'synth',
-        CodeBreaker: 'hq', Outbreak: 'hq', Othello: 'room', ConnectFour: 'room', Ludo: 'room', LandlordsGame: 'room', Yacht: 'sea', Farkle: 'room', Timberstack: 'room', KnowYourOnions: 'room', SixFeathers: 'garden', LiarsDice: 'fireside', Goofspiel: 'study', Concentration: 'room', LetterMaze: 'study', Shires: 'garden', Minesweeper: 'hq', Nonogram: 'garden', ShutTheBox: 'room', Nim: 'room', Focus: 'room', Hedgerow: 'garden', Fourfold: 'room', Sprouts: 'study', Morabaraba: 'savanna', Chamgonu: 'wind',
+        CodeBreaker: 'hq', Outbreak: 'hq', Othello: 'room', ConnectFour: 'room', Ludo: 'room', LandlordsGame: 'room', Yacht: 'sea', Farkle: 'room', Timberstack: 'room', KnowYourOnions: 'room', SixFeathers: 'garden', SwingsAndRoundabouts: 'garden', LiarsDice: 'fireside', Goofspiel: 'study', Concentration: 'room', LetterMaze: 'study', Shires: 'garden', Minesweeper: 'hq', Nonogram: 'garden', ShutTheBox: 'room', Nim: 'room', Focus: 'room', Hedgerow: 'garden', Fourfold: 'room', Sprouts: 'study', Morabaraba: 'savanna', Chamgonu: 'wind',
     };
 
     let ctx = null, master = null, current = null, wanted = null, noise = null;

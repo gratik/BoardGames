@@ -93,6 +93,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'Concentration': return buildConcentration(B, scene, mats, state);
         case 'LetterMaze': return buildLetterMaze(B, scene, mats, state);
         case 'Shires': return buildShires(B, scene, mats, state);
+        case 'SwingsAndRoundabouts': return buildRoad(B, scene, mats, state);
         case 'SixFeathers': return buildSixFeathers(B, scene, mats, state);
         case 'KnowYourOnions': return buildQuizShow(B, scene, mats, state);
         case 'Timberstack': return buildTimberstack(B, scene, mats, state);
@@ -5815,6 +5816,231 @@ function buildShires(B, scene, mats, state) {
         place(19 * SHIRES.size + p - 1, half + 3.8, z, 1.5, 0.82);
     }
     return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.5 }, markerLift: 0.06 };
+}
+
+// ── Swings and Roundabouts: a winding road through the countryside, a fairground wheel to spin ─
+
+/**
+ * As SwingsAndRoundaboutsRules: spaces 0–97 the road (university 1–11 or work 12–18, the family way 45–55 or the
+ * fast lane 56–64, the sensible road 76–83 or the scenic route 84–91), the spinner at 99, and each player's row
+ * of 14 cells from 112, its first cell the car's space.
+ */
+export const ROAD = (() => {
+    /** Each space's kind, picture and money (in thousands), in the order of the rules' Track. */
+    const spaces = [
+        ['start', '🎒', 0], ['cash', '🎉', -30], ['card', '🎠', 0], ['cash', '📚', -5], ['cash', '🍺', 10], ['cash', '🚧', -10], ['card', '🎠', 0],
+        ['cash', '🏅', 10], ['cash', '☕', -10], ['cash', '📝', 10], ['card', '🎠', 0], ['graduation', '🎓', 0], ['cash', '👔', -5], ['payday', '💷', 0],
+        ['card', '🎠', 0], ['cash', '⭐', 10], ['cash', '📧', -10], ['payday', '💷', 0], ['card', '🎠', 0], ['payday', '💷', 0], ['cash', '📦', -20],
+        ['card', '🎠', 0], ['raise', '📈', 0], ['cash', '🏋️', -10], ['share', '🍀', 0], ['payday', '💷', 0], ['card', '🎠', 0], ['cash', '🎤', 15],
+        ['love', '💍', 0], ['cash', '🌧️', -10], ['payday', '💷', 0], ['card', '🎠', 0], ['cash', '🪑', -15], ['job', '📰', 0], ['cash', '🎟️', 20],
+        ['card', '🎠', 0], ['payday', '💷', 0], ['home', '🏠', 0], ['cash', '🛋️', -10], ['card', '🎠', 0], ['baby', '👶', 0], ['payday', '💷', 0],
+        ['cash', '🫖', 20], ['tax', '🧾', 0], ['crossroads', '🔀', 0], ['baby', '👶', 0], ['cash', '🎨', -10], ['baby', '👶', 0], ['payday', '💷', 0],
+        ['twins', '👯', 0], ['card', '🎠', 0], ['school', '🚌', -5], ['baby', '👶', 0], ['payday', '💷', 0], ['cash', '🍰', 20], ['card', '🎠', 0],
+        ['raise', '📈', 0], ['card', '🎠', 0], ['payday', '💷', 0], ['cash', '🥂', -20], ['raise', '📈', 0], ['job', '📞', 0], ['payday', '💷', 0],
+        ['cash', '💼', 30], ['card', '🎠', 0], ['payday', '💷', 0], ['card', '🎠', 0], ['school', '🎻', -10], ['share', '🍀', 0], ['cash', '🚿', -20],
+        ['raise', '📈', 0], ['payday', '💷', 0], ['cash', '🐎', 25], ['card', '🎠', 0], ['tax', '🧾', 0], ['midlife', '🏍️', 0], ['cash', '🧦', 10],
+        ['cash', '🌱', -5], ['payday', '💷', 0], ['cash', '🫙', 10], ['card', '🎠', 0], ['cash', '🏦', 15], ['cash', '🥾', -5], ['payday', '💷', 0],
+        ['cash', '🏍️', -60], ['cash', '🎸', 70], ['payday', '💷', 0], ['cash', '🪂', -40], ['payday', '💷', 0], ['cash', '📖', 60], ['cash', '🦙', -50],
+        ['cash', '🎬', 60], ['card', '🎠', 0], ['payday', '💷', 0], ['cash', '🚢', -20], ['cash', '🖼️', 25], ['tax', '🧾', 0], ['finish', '🏖️', 0],
+    ];
+    // Smooth roads through a few points, with the spaces evenly along each: [first space, how many, points].
+    const roads = [
+        [0, 1, [[-9.4, 5.0], [-9.3, 5.0]]],
+        [1, 11, [[-8.4, 5.9], [-5.4, 6.3], [-2, 5.8], [1.3, 5.9]]],
+        [12, 7, [[-8.2, 3.9], [-5, 3.5], [-2, 4.0], [1.2, 3.9]]],
+        [19, 26, [[2.5, 4.9], [5.2, 5.4], [8.2, 4.7], [9.3, 3.1], [8.0, 1.6], [4, 1.2], [0, 1.7], [-4, 1.2], [-8, 1.6], [-9.7, 0.0]]],
+        [45, 11, [[-8.6, -0.9], [-5.4, -0.5], [-2, -1.0], [2.1, -0.8]]],
+        [56, 9, [[-8.6, -2.5], [-5, -2.9], [-2, -2.5], [2.1, -2.8]]],
+        [65, 11, [[3.4, -1.8], [6.2, -1.4], [8.8, -2.0], [9.4, -3.8], [7.6, -5.0], [5.3, -5.2]]],
+        [76, 8, [[4.2, -4.4], [1.6, -4.1], [-1.2, -4.5], [-3.7, -4.4]]],
+        [84, 8, [[4.2, -6.1], [1.6, -6.4], [-1.2, -5.9], [-3.7, -6.1]]],
+        [92, 6, [[-4.9, -5.2], [-6.6, -4.9], [-8.4, -5.4], [-9.9, -5.2]]],
+    ];
+    const at = [];
+    for (const [first, n, pts] of roads) {
+        const line = [];
+        for (let k = 0; k < pts.length - 1; k++) {
+            const p = j => pts[Math.max(0, Math.min(pts.length - 1, j))], [a, b, c, d] = [p(k - 1), p(k), p(k + 1), p(k + 2)];
+            for (let i = 0; i < 24; i++) {
+                const t = i / 24;
+                line.push([0, 1].map(x => 0.5 * (2 * b[x] + (c[x] - a[x]) * t + (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x]) * t * t + (3 * b[x] - a[x] - 3 * c[x] + d[x]) * t * t * t)));
+            }
+        }
+        line.push(pts[pts.length - 1]);
+        const run = [0];
+        for (let k = 1; k < line.length; k++) run.push(run[k - 1] + Math.hypot(line[k][0] - line[k - 1][0], line[k][1] - line[k - 1][1]));
+        for (let i = 0, k = 0; i < n; i++) {
+            const want = n > 1 ? run[run.length - 1] * i / (n - 1) : 0;
+            while (k < line.length - 2 && run[k + 1] < want) k++;
+            const f = (want - run[k]) / (run[k + 1] - run[k] || 1);
+            at[first + i] = [0, 1].map(x => line[k][x] + (line[k + 1][x] - line[k][x]) * f);
+        }
+    }
+    const next = s => (s === 0 ? [1, 12] : s === 11 ? [19] : s === 44 ? [45, 56] : s === 55 ? [65] : s === 75 ? [76, 84] : s === 83 ? [92] : s === 97 ? [] : [s + 1]);
+    const stops = new Set(['start', 'graduation', 'love', 'home', 'crossroads', 'midlife', 'finish']);
+    const links = [];
+    for (let s = 0; s < 98; s++) for (const n of next(s)) links.push([s, n]);
+    return {
+        spaces, next, links, spinner: 99, cars: 112, xz: s => at[s], isStop: s => stops.has(spaces[s][0]),
+        wheel: { x: 12.1, z: 0, r: 1.95 },
+        colours: ['#c0392b', '#e08e1b', '#d9bf1f', '#4f9d3a', '#2a9d8f', '#2f7fc1', '#3f51a8', '#7a45a8', '#b83280', '#8a5a34'],
+        /** The turn of the arrow that points at a number: 1 at the top, going clockwise. */
+        turn: n => (n < 1 ? 0 : (n - 1) * Math.PI / 5),
+        carCell: p => 112 + (p - 1) * 14,
+        /** The way a car on space s faces: along the road. */
+        heading(s) {
+            const [a, b] = s === 97 ? [96, 97] : [s, next(s)[0]];
+            return -Math.atan2(at[b][1] - at[a][1], at[b][0] - at[a][0]);
+        },
+        /** The spaces driven through from one to another. */
+        path(from, to) {
+            const seen = new Map([[from, null]]), queue = [from];
+            while (queue.length && !seen.has(to)) {
+                const s = queue.shift();
+                for (const n of next(s)) if (!seen.has(n)) { seen.set(n, s); queue.push(n); }
+            }
+            if (!seen.has(to)) return [from, to];
+            const way = [];
+            for (let s = to; s !== null; s = seen.get(s)) way.unshift(s);
+            return way;
+        },
+        /** Where player p's car stands: on its space, and beside the others there. */
+        carAt(state, p) {
+            const space = q => state.counts?.[this.carCell(q)] ?? 0, s = space(p), here = [];
+            for (let q = 1; q <= (state.players ?? 2); q++) if (space(q) === s) here.push(q);
+            const [x, z] = at[s];
+            if (here.length < 2) return [x, 0.02, z];
+            const k = here.indexOf(p), n = here.length, rows = Math.ceil(n / 2);
+            return [x + (n === 2 ? 0 : k % 2 ? 0.36 : -0.36), 0.02, z + (n === 2 ? (k ? -0.24 : 0.24) : (rows - 1) * 0.22 - Math.floor(k / 2) * 0.44)];
+        },
+    };
+})();
+
+const ROAD_FILLS = {
+    payday: '#8fce7a', cash: '#f6efdc', baby: '#f7c6d6', twins: '#f7c6d6', card: '#f3b95f', raise: '#a5dfc0', job: '#a9cbee',
+    share: '#c5e88a', school: '#f6d9a8', tax: '#d9b3a6', start: '#2f7fc1', graduation: '#3f51a8', love: '#b83268', home: '#b8541a', crossroads: '#7a45a8', midlife: '#8a3b3b', finish: '#1f7a55',
+};
+const ROAD_NAMES = { start: 'START', graduation: 'JOB', love: 'LOVE', home: 'HOME', crossroads: 'CHOOSE', midlife: 'CHOOSE', finish: 'RETIRE', payday: 'PAY DAY', baby: 'BABY', twins: 'TWINS', card: 'CARD', raise: 'RISE', job: 'JOBS', share: 'TIP', school: 'A CHILD', tax: 'TAX' };
+
+function buildRoad(B, scene, mats, state) {
+    const root = new B.TransformNode('board', scene);
+    const cells = new Map();
+    const X0 = -10.9, X1 = 14.4, D = 14.6, W = X1 - X0, mid = (X0 + X1) / 2, res = 104;
+    const still = m => { m.isPickable = false; m.receiveShadows = true; m.parent = root; return m; };
+    const put = (m, x, y, z, mat) => { still(m).position.set(x, y, z); m.material = mat; return m; };
+
+    put(B.MeshBuilder.CreateBox('road-slab', { width: W + 0.5, height: 0.35, depth: D + 0.5 }, scene), mid, -0.18, 0, mats.wood('road-rim', '#6b4a2c', '#33200f', 1860, 0.4));
+    const px = ([x, z]) => [(x - X0) * res, (D / 2 - z) * res];
+    const W1 = ROAD.wheel;
+    put(B.MeshBuilder.CreateGround('road-ground', { width: W, height: D }, scene), mid, 0.002, 0, mats.canvas('road-ground', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+        ctx.fillStyle = '#7fb35a'; ctx.fillRect(0, 0, w, h);
+        // Fields: soft patches in different greens and a yellow one, with a stream between.
+        for (const [x, z, rx, rz, turn, colour] of [[-7, 2.6, 3.4, 1.2, 0.1, '#95c268'], [1, 2.9, 3.6, 1, -0.1, '#d9cf6a'], [6, 3.2, 2.2, 1, 0.2, '#8dbd62'], [-6, -4.2, 2.6, 0.8, 0, '#a5cb73'],
+            [6.3, -3.3, 2, 1.1, 0.2, '#d9cf6a'], [-3, 0.3, 5, 0.6, 0.03, '#6fa450'], [5.5, 0, 3, 0.9, 0, '#95c268'], [12, 5, 3, 2.6, 0, '#95c268'], [12, -5, 3, 2.6, 0, '#a5cb73']]) {
+            ctx.fillStyle = colour; ctx.beginPath(); ctx.ellipse(...px([x, z]), rx * res, rz * res, turn, 0, 7); ctx.fill();
+        }
+        for (let k = 0; k < 9000; k++) {
+            ctx.fillStyle = k % 2 ? 'rgba(30, 80, 20, 0.14)' : 'rgba(250, 255, 200, 0.14)';
+            ctx.fillRect((k * 7919) % w, (k * 104729) % h, 2 + k % 3, 5 + k % 5);
+        }
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        for (const [width, colour, dash] of [[1.12, '#5a6350', []], [1.0, '#4b4f57', []], [0.05, '#f5efcf', [18, 14]]]) {
+            ctx.lineWidth = width * res; ctx.strokeStyle = colour; ctx.setLineDash(dash);
+            for (const [a, b] of ROAD.links) { ctx.beginPath(); ctx.moveTo(...px(ROAD.xz(a))); ctx.lineTo(...px(ROAD.xz(b))); ctx.stroke(); }
+        }
+        ctx.setLineDash([]); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const emoji = size => `${Math.round(size * res)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+        ROAD.spaces.forEach(([kind, icon, amount], s) => {
+            const [x, y] = px(ROAD.xz(s)), stop = ROAD.isStop(s), r = (stop ? 0.66 : 0.43) * res;
+            ctx.save(); ctx.translate(x, y); ctx.rotate(stop ? 0 : ROAD.heading(s));
+            ctx.fillStyle = ROAD_FILLS[kind]; ctx.strokeStyle = stop ? '#fff4c8' : 'rgba(40, 36, 28, 0.75)'; ctx.lineWidth = stop ? 7 : 3;
+            ctx.beginPath(); ctx.roundRect(-r, -r, r * 2, r * 2, stop ? r * 0.6 : r * 0.25); ctx.fill(); ctx.stroke();
+            ctx.restore();
+            ctx.font = emoji(stop ? 0.62 : 0.42); ctx.fillStyle = '#1d1a14';
+            ctx.fillText(icon, x, y - (stop ? 0.16 : 0.1) * res);
+            ctx.fillStyle = stop ? '#fff' : kind === 'cash' ? (amount < 0 ? '#a3201a' : '#1c6b2c') : '#1d1a14';
+            const text = kind === 'cash' ? `${amount < 0 ? '\u2212' : '+'}\u00a3${Math.abs(amount)}k` : kind === 'school' ? `\u2212\u00a3${-amount}k each` : ROAD_NAMES[kind];
+            ctx.font = `800 ${Math.round((stop ? 0.27 : text.length > 7 ? 0.16 : kind === 'cash' ? 0.24 : 0.19) * res)}px system-ui, "Segoe UI", sans-serif`;
+            ctx.fillText(text, x, y + (stop ? 0.42 : 0.27) * res);
+        });
+        const name = (text, x, z) => {
+            ctx.font = `italic 700 ${Math.round(0.31 * res)}px Georgia, serif`; ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(255, 255, 240, 0.75)'; ctx.fillStyle = '#28401c';
+            const at = px([x, z]); ctx.strokeText(text, ...at); ctx.fillText(text, ...at);
+        };
+        name('University', -3.4, 5.03); name('Straight to work', -3.4, 4.68); name('The family way', -3.2, -1.55); name('The fast lane', -3.2, -1.89);
+        name('The sensible road', 0.2, -5.08); name('The scenic route', 0.2, -5.42);
+        // The wheel: ten numbered wedges, 1 at the top.
+        const [cx, cy] = px([W1.x, W1.z]);
+        ROAD.colours.forEach((colour, k) => {
+            const a = -Math.PI / 2 + (k - 0.5) * Math.PI / 5;
+            ctx.fillStyle = colour; ctx.strokeStyle = '#fff4d8'; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, W1.r * res, a, a + Math.PI / 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(0.6 * res)}px Georgia, serif`;
+            ctx.fillText(String(k + 1), cx + Math.cos(a + Math.PI / 10) * W1.r * 0.76 * res, cy + Math.sin(a + Math.PI / 10) * W1.r * 0.76 * res);
+        });
+    }, { gloss: 0.05 }));
+
+    ROAD.spaces.forEach((_, s) => {
+        const [x, z] = ROAD.xz(s), size = ROAD.isStop(s) ? 1.3 : 0.92;
+        const pick = B.MeshBuilder.CreateBox(`tile-${s}`, { width: size, height: 0.04, depth: size }, scene);
+        pick.position.set(x, 0, z); pick.rotation.y = ROAD.isStop(s) ? 0 : ROAD.heading(s);
+        pick.isVisible = false; pick.metadata = { cell: s }; pick.parent = root;
+        cells.set(s, { pos: new B.Vector3(x, 0.01, z), pick });
+    });
+
+    const cream = mats.plastic('#f6ecd0', { gloss: 0.3 }), red = mats.plastic('#c0392b', { gloss: 0.4 }), blue = mats.plastic('#2f7fc1', { gloss: 0.4 }), bark = mats.wood('road-bark', '#6b4a2c', '#33200f', 1861, 0.15);
+    const cyl = (top, bottom, height, tessellation = 16) => B.MeshBuilder.CreateCylinder('scenery', { diameterTop: top, diameterBottom: bottom, height, tessellation }, scene);
+    const box = (width, height, depth) => B.MeshBuilder.CreateBox('scenery', { width, height, depth }, scene);
+    put(B.MeshBuilder.CreateTorus('wheel-rim', { diameter: W1.r * 2 + 0.12, thickness: 0.16, tessellation: 60 }, scene), W1.x, 0.05, W1.z, cream);
+
+    // The roundabout: a striped roof on a pole, with horses under it.
+    const rx = 12.1, rz = 4.75;
+    put(cyl(2.5, 2.6, 0.16, 32), rx, 0.08, rz, red); put(cyl(0.22, 0.22, 1.3), rx, 0.75, rz, cream);
+    for (let k = 0; k < 10; k++) {
+        const wedge = B.MeshBuilder.CreateCylinder('scenery', { diameterTop: 0, diameterBottom: 2.7, height: 0.75, tessellation: 4, arc: 0.1, enclose: true }, scene);
+        put(wedge, rx, 1.72, rz, k % 2 ? cream : red).rotation.y = k * Math.PI / 5;
+    }
+    put(B.MeshBuilder.CreateSphere('scenery', { diameter: 0.22, segments: 10 }, scene), rx, 2.15, rz, mats.metal('#d8b24a'));
+    for (let k = 0; k < 6; k++) {
+        const a = k * Math.PI / 3, x = rx + Math.cos(a) * 0.92, z = rz + Math.sin(a) * 0.92, y = 0.55 + (k % 2) * 0.16;
+        put(cyl(0.04, 0.04, 1.25, 6), x, 0.75, z, mats.metal('#d8b24a'));
+        const coat = mats.plastic(['#f4f0e6', '#8a5a34', '#3a3a44'][k % 3], { gloss: 0.4 });
+        const body = put(B.MeshBuilder.CreateSphere('scenery', { diameter: 0.3, segments: 8 }, scene), x, y, z, coat); body.scaling.set(1.5, 0.8, 0.6); body.rotation.y = -a - Math.PI / 2;
+        const head = put(B.MeshBuilder.CreateSphere('scenery', { diameter: 0.18, segments: 8 }, scene), x - Math.sin(a) * 0.22, y + 0.15, z + Math.cos(a) * 0.22, coat); head.scaling.y = 1.3;
+    }
+    // The swings: a frame and three seats.
+    const sx = 12.1, sz = -4.9;
+    for (const side of [-1.25, 1.25]) for (const lean of [-1, 1]) put(cyl(0.09, 0.09, 1.75, 8), sx + side, 0.83, sz + lean * 0.3, blue).rotation.x = lean * 0.36;
+    put(cyl(0.1, 0.1, 2.6, 8), sx, 1.65, sz, blue).rotation.z = Math.PI / 2;
+    for (const [k, x] of [-0.75, 0, 0.75].entries()) {
+        const swing = [0.35, -0.25, 0.1][k], seat = put(box(0.4, 0.05, 0.2), sx + x, 1.65 - Math.cos(swing) * 1.15, sz + Math.sin(swing) * 1.15, red); seat.rotation.x = -swing;
+        for (const s of [-0.17, 0.17]) put(cyl(0.025, 0.025, 1.15, 6), sx + x + s, 1.65 - Math.cos(swing) * 0.575, sz + Math.sin(swing) * 0.575, cream).rotation.x = -swing;
+    }
+
+    // Trees and cottages wherever there's no road, wheel, sign or fairground.
+    const spots = ROAD.spaces.map((_, s) => ROAD.xz(s));
+    const free = (x, z, gap) => spots.every(([a, b]) => Math.hypot(a - x, b - z) > gap) && Math.hypot(x - W1.x, z - W1.z) > 2.5 && Math.hypot(x - rx, z - rz) > 1.7 && !(Math.abs(x - sx) < 1.7 && Math.abs(z - sz) < 1)
+        && !(Math.abs(x + 3.3) < 1.9 && z > 4.3 && z < 5.4) && !(Math.abs(x + 3.2) < 1.7 && z < -1.2 && z > -2.3) && !(Math.abs(x - 0.2) < 1.9 && z < -4.7 && z > -5.7);
+    const leaf = ['#3d7a3a', '#4e8f42', '#66a34a'].map(c => mats.plastic(c, { gloss: 0.1 })), roof = mats.plastic('#a4482f', { gloss: 0.2 });
+    let trees = 0, cottages = 0;
+    for (let k = 1; k < 700 && trees < 46; k++) {
+        const x = X0 + 0.4 + ((k * 0.6180339) % 1) * (W - 0.8), z = (((k * 0.7548777) % 1) - 0.5) * (D - 0.8);
+        if (cottages < 5 && free(x, z, 1.25)) {
+            cottages++; spots.push([x, z]);
+            put(box(0.62, 0.36, 0.46), x, 0.18, z, cream);
+            const top = put(cyl(0.5, 0.5, 0.7, 3), x, 0.46, z, roof); top.rotation.z = Math.PI / 2; top.rotation.x = Math.PI / 2; top.scaling.y = 1;
+            put(box(0.09, 0.26, 0.09), x + 0.2, 0.68, z, roof);
+        } else if (free(x, z, 0.86)) {
+            trees++; spots.push([x, z]);
+            put(cyl(0.1, 0.13, 0.26, 8), x, 0.13, z, bark);
+            put(k % 3 ? B.MeshBuilder.CreateSphere('scenery', { diameter: 0.5, segments: 10 }, scene) : cyl(0, 0.52, 0.7, 12), x, 0.46, z, leaf[k % 3]);
+        }
+    }
+
+    const spot = (cell, x, y, z) => cells.set(cell, { pos: new B.Vector3(x, y, z), pick: null, free: true });
+    for (let p = 1; p <= (state.players ?? 2); p++) spot(ROAD.carCell(p), ...ROAD.carAt(state, p));
+    spot(ROAD.spinner, W1.x, 0.03, W1.z);
+    return { root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.55 }, markerLift: 0.03 };
 }
 
 // ── Six Feathers: a clearing in a wood, seen from above, with tree stumps to fly between ─

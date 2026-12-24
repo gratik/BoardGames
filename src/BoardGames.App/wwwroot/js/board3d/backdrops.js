@@ -2680,6 +2680,7 @@ const ENVIRONMENTS = {
     Goofspiel: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 420, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     LiarsDice: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 520, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     KnowYourOnions: { pano: paintQuizStudio, floor: 'darkWood', nearTiles: 1.3, horizon: 0.42, panoX: 0, fog: '#2a1020', sun: '#fff0d8', hemi: '#f4dcec', ground: '#2a1424' },
+    SwingsAndRoundabouts: { pano: paintMeadow, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 420, fog: '#cfe8f5', sun: '#fffaf0', hemi: '#eef8ff', ground: '#3f8a37' },
     SixFeathers: { pano: paintAutumnWood, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 200, fog: '#d8c79a', sun: '#fff0d0', hemi: '#f6f0dc', ground: '#4a6a34' },
     Timberstack: { pano: paintCountryPub, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 800, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     Farkle: { pano: paintCountryPub, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 200, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },

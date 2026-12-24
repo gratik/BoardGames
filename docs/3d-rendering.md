@@ -252,6 +252,10 @@ Nine dark plates on a neon slab with channels between them (`buildUltimate`, geo
 
 A television studio (`buildQuizShow`): a curtain, a sign ringed with bulbs, Monty (a shallot) at his desk and a podium for each player with their score on the front (`podium`, one texture per score) and the contestant, an onion in their colour, behind it. Cells 0-3 are the podiums, 4-7 the onions still to pass, 8-11 a red lamp for whoever is out of the question, 12-15 a lit one for whoever is answering. It is scenery, kept short by `.board-studio`, with the show itself in `ShowPanel.razor` below. The backdrop is `paintQuizStudio`.
 
+## Swings and Roundabouts
+
+A country road on a wooden board (`buildRoad`, `ROAD`), with a numbered wheel, a carousel and swings beside it. `ROAD.spaces` repeats the rules' `Track` (kind, picture, money; a test compares them) and the roads are smooth curves with the spaces evenly along them, all painted on one ground texture. Cars are pieces on their own cells (from 112, 14 apart), moved to their spaces before each sync (`placeCars`), with a head for everyone in the family. `syncRoad` whirls the arrow to the number, then drives the car along the road, turning with it. The prompt, buttons and table of players are HTML (`RoadPanel.razor`).
+
 ## Six Feathers
 
 A clearing in a wood (`buildSixFeathers`, `FEATHERS`): 55 tree stumps on winding paths, each with its subject's colour and symbol painted on top, nests ringed with twigs and trees filling the gaps. `FEATHERS.links` repeats the rules' map. The owls are pieces on their own cells (from 96), moved to their spaces before each sync (`placeOwls`, side by side when they share one); `syncSixFeathers` flies an owl along the path between spaces. Feathers won show in the owl's wings. The question, the choices, the buttons and everyone's feathers are HTML (`QuizPanel.razor`), laid over the foot of the board, or below it on a phone.

@@ -145,6 +145,7 @@ export class PieceFactory {
             case 'LetterMaze': return this.mazePiece(piece, owner, variant);
             case 'Shires': return this.shiresPiece(piece, owner, variant);
             case 'KnowYourOnions': return piece === 'King' ? this.podium(owner, variant) : piece === 'Pawn' ? this.onion('#d9a24a') : this.podiumLamp(owner, piece === 'Hit');
+            case 'SwingsAndRoundabouts': return piece === 'Pawn' ? this.roadCar(owner, variant) : piece === 'Hit' ? this.wheelArrow() : null;
             case 'SixFeathers': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.owl(owner, parseInt(variant, 10) || 0) : null;
             case 'Timberstack': return piece === 'Pawn' ? this.timberBlock(variant) : null;
             case 'Minesweeper': return this.minePiece(piece, variant);
@@ -836,6 +837,52 @@ export class PieceFactory {
     }
 
     /** Six Feathers: an owl in its player's colour, wearing each feather it has won (a bitmask) in its wings. */
+    /** A little open-topped car facing along +x (variant: partner aboard|children), with a passenger for everyone in the family. */
+    roadCar(owner, variant) {
+        const B = this.B, [partner, children] = variant.split('|').map(Number);
+        const root = this.root(`road-car-${owner}-${variant}`);
+        const add = (m, mat, x, y, z) => { m.position.set(x, y, z); m.material = mat; m.parent = root; m.isPickable = false; return m; };
+        const box = (width, height, depth) => B.MeshBuilder.CreateBox('car', { width, height, depth }, this.scene);
+        const paint = this.mats.plastic(this.ownerHex(owner), { gloss: 0.85 }), dark = this.mats.plastic('#22242a', { gloss: 0.3 }), chrome = this.mats.metal('#d6dade');
+        const seat = this.mats.plastic('#ead9b8', { gloss: 0.2 }), lamp = this.mats.plastic('#fff3b0', { gloss: 0.8, emissive: 0.5 });
+        add(box(0.8, 0.15, 0.4), paint, 0, 0.17, 0);
+        for (const [x, d] of [[0.4, 0.15], [-0.4, 0.15]]) { // rounded ends
+            const end = add(B.MeshBuilder.CreateCylinder('car', { diameter: d, height: 0.4, tessellation: 16 }, this.scene), paint, x, 0.17, 0); end.rotation.x = Math.PI / 2;
+        }
+        const bonnet = add(B.MeshBuilder.CreateSphere('car', { diameter: 0.38, segments: 12 }, this.scene), paint, 0.27, 0.23, 0); bonnet.scaling.set(1, 0.42, 1);
+        add(box(0.5, 0.05, 0.32), seat, -0.12, 0.25, 0);
+        const screen = add(box(0.02, 0.14, 0.34), this.mats.plastic('#bfe3f2', { gloss: 0.9 }), 0.13, 0.32, 0); screen.rotation.z = 0.35;
+        for (const side of [-1, 1]) {
+            for (const x of [-0.24, 0.25]) {
+                const tyre = add(B.MeshBuilder.CreateCylinder('car', { diameter: 0.19, height: 0.08, tessellation: 18 }, this.scene), dark, x, 0.1, side * 0.2); tyre.rotation.x = Math.PI / 2;
+                const hub = add(B.MeshBuilder.CreateCylinder('car', { diameter: 0.09, height: 0.09, tessellation: 12 }, this.scene), chrome, x, 0.1, side * 0.2); hub.rotation.x = Math.PI / 2;
+            }
+            add(B.MeshBuilder.CreateSphere('car', { diameter: 0.07, segments: 8 }, this.scene), lamp, 0.46, 0.19, side * 0.12);
+        }
+        // Heads: the driver, a partner beside, then children in the back (they get smaller to fit).
+        const head = (x, z, size, hex) => {
+            const coat = this.mats.plastic(hex, { gloss: 0.3 });
+            add(B.MeshBuilder.CreateCylinder('car', { diameterTop: size * 0.7, diameterBottom: size, height: size * 1.1, tessellation: 12 }, this.scene), coat, x, 0.27 + size * 0.5, z);
+            add(B.MeshBuilder.CreateSphere('car', { diameter: size, segments: 10 }, this.scene), this.mats.plastic('#f2d7a6', { gloss: 0.3 }), x, 0.27 + size * 1.4, z);
+        };
+        head(0.0, -0.08, 0.13, '#3c4a63');
+        if (partner) head(0.0, 0.08, 0.13, '#7b4a63');
+        for (let k = 0; k < Math.min(children, 8); k++) head(-0.13 - Math.floor(k / 2) * 0.085, k % 2 ? 0.075 : -0.075, 0.085, ['#c0392b', '#2f7fc1', '#4f9d3a', '#e08e1b'][k % 4]);
+        return root;
+    }
+
+    /** The wheel's arrow, pointing to the top (number 1) until it is turned. */
+    wheelArrow() {
+        const B = this.B, root = this.root('wheel-arrow');
+        const paint = this.mats.plastic('#1f1d1a', { gloss: 0.6 });
+        const add = (m, mat, y, z) => { m.position.set(0, y, z); m.material = mat; m.parent = root; m.isPickable = false; return m; };
+        add(B.MeshBuilder.CreateBox('arrow', { width: 0.14, height: 0.06, depth: 1.5 }, this.scene), paint, 0.16, 0.2);
+        const tip = add(B.MeshBuilder.CreateCylinder('arrow', { diameterTop: 0, diameterBottom: 0.42, height: 0.42, tessellation: 4 }, this.scene), paint, 0.16, 1.1);
+        tip.rotation.x = Math.PI / 2; tip.scaling.z = 0.3;
+        add(B.MeshBuilder.CreateCylinder('arrow', { diameterTop: 0.4, diameterBottom: 0.55, height: 0.24, tessellation: 28 }, this.scene), this.mats.metal('#d8b24a'), 0.12, 0);
+        return root;
+    }
+
     owl(owner, won) {
         const B = this.B;
         const root = this.root(`owl-${owner}-${won}`);

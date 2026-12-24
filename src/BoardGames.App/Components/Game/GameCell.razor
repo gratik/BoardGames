@@ -100,6 +100,10 @@
             var (text, goofClass) = GoofspielFace;
             <span class="yacht-cell @goofClass">@text</span>
         }
+        else if (CurrentGame == GameType.SwingsAndRoundabouts && BoardSize == SwingsAndRoundaboutsRules.Size)
+        {
+            <span class="yacht-cell yacht-label">@RoadFace</span>
+        }
         else if (CurrentGame == GameType.SixFeathers && BoardSize == SixFeathersRules.Size)
         {
             <span class="yacht-cell yacht-label">@SixFeathersFace</span>
@@ -377,6 +381,17 @@
     }
 
     /// <summary>Liar's Dice: a die (hidden ones as a ?), a cup with the dice left, a bid, or a pad quantity.</summary>
+    /// <summary>Swings and Roundabouts: the space's picture, and the number of each car on it.</summary>
+    private string RoadFace
+    {
+        get
+        {
+            if (Index >= SwingsAndRoundaboutsRules.Spaces) return "";
+            string cars = string.Concat(Enumerable.Range(0, 6).Where(k => (Count >> k & 1) == 1).Select(k => k + 1));
+            return SwingsAndRoundaboutsRules.Track[Index].Icon + (cars.Length == 0 ? "" : $"🚗{cars}");
+        }
+    }
+
     /// <summary>Six Feathers: the space's subject or use, and the number of each owl on it.</summary>
     private string SixFeathersFace
     {

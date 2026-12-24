@@ -316,6 +316,15 @@ else
                        ReplayMoveCount="ViewModel.ReplayIndex"
                        PlayerSide="ViewModel.ViewerSide"
                        InputLocked="ViewModel.InputLocked" />
+            @if (ViewModel.SelectedGame == GameType.SwingsAndRoundabouts && ViewModel.Engine.GameType == GameType.SwingsAndRoundabouts)
+            {
+                <RoadPanel Board="ViewModel.ReplayBoard ?? ViewModel.Engine.Board"
+                           Seats="ViewModel.PlayersInPlay.Select(p => p.Colour).ToList()"
+                           NameOf="ViewModel.NameOf"
+                           Prompt="@ViewModel.PhaseHint"
+                           Actions="ViewModel.Actions"
+                           OnAction="ViewModel.PerformActionAsync" />
+            }
             @if (ViewModel.SelectedGame == GameType.SixFeathers && ViewModel.Engine.GameType == GameType.SixFeathers)
             {
                 <QuizPanel Board="ViewModel.ReplayBoard ?? ViewModel.Engine.Board"
@@ -363,7 +372,7 @@ else
                     <button class="btn btn-sm btn-ghost" @onclick="ViewModel.CancelPromotion">Cancel</button>
                 </div>
             }
-            else if (ViewModel.SelectedGame is not (GameType.SixFeathers or GameType.KnowYourOnions) && ViewModel.RoundNow is null && ViewModel.Actions is var actions && (ViewModel.PhaseHint is not null || actions.Count > 0 || ViewModel.CanAutoFinish || ViewModel.CanChooseDeal))
+            else if (ViewModel.SelectedGame is not (GameType.SixFeathers or GameType.KnowYourOnions or GameType.SwingsAndRoundabouts) && ViewModel.RoundNow is null && ViewModel.Actions is var actions && (ViewModel.PhaseHint is not null || actions.Count > 0 || ViewModel.CanAutoFinish || ViewModel.CanChooseDeal))
             {
                 <div class="phase-hint" role="status" aria-live="polite">
                     <span>@ViewModel.PhaseHint</span>
