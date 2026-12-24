@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
 using BoardGames.App.Core.Sharing;
@@ -26,8 +27,11 @@ public sealed partial class HomeViewModel
     /// Not while a game with hidden pieces is being played: its moves would show the other side's fleet,
     /// hand or code.</summary>
     public bool CanShareGame => _engine.MoveHistory.Count > 0 && Tutorial is null && Puzzle is null
-        && !(PieceVisibility.HidesInformation(_engine.GameType) && _engine.Result == GameResult.InProgress
+        && !((PieceVisibility.HidesInformation(_engine.GameType) || StillConcealing) && _engine.Result == GameResult.InProgress
              && _engine.Mode != GameMode.CvC && SharedView is null);
+
+    /// <summary>Whether one side has still to see something the other has done.</summary>
+    private bool StillConcealing => _engine.Rules is IConcealing hides && !ReferenceEquals(hides.SeenBy(_engine.Board, Player.None), _engine.Board);
 
     /// <summary>The standard format for this game (PGN, SGF), if it has one.</summary>
     public string? StandardFormatName => GameExport.StandardFormat(_engine.GameType)?.Extension.ToUpperInvariant();

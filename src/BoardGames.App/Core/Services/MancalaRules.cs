@@ -23,9 +23,11 @@ namespace BoardGames.App.Core.Services;
 /// then only along the enemy row. The last pit of your row needs 3 seeds to be played. Over 35 wins.</item>
 /// <item><b>Ohvalhu</b> (4), from the Maldives: Congkak's sowing with 8 pits and 8 shells, over several
 /// rounds. Each side refills its pits from its own shells, and pits it can't fill are closed with a
-/// leaf. A side that can't fill one pit has lost.</item>
-/// <item><b>Congkak, starting together</b> (5): Congkak, but both sides sow their first pit at the same
-/// time, seed for seed, and whoever finishes first has the next turn.</item>
+/// leaf. A side that can't fill one pit has lost. Stopped after 12 rounds, or (6) played to the end; also
+/// on 6, 7 and 10 pits (7 to 9), with as many shells to a pit as there are pits in a row.</item>
+/// <item><b>Congkak, starting together</b> (5): Congkak, but both sides choose their first pit unseen and
+/// sow at the same time, seed for seed. A hand that ends in its store takes another pit at once; whoever
+/// comes to rest first has the next turn.</item>
 /// <item><b>Toguz Korgool</b> (its own game, <see cref="ToguzKorgoolRules"/>, told apart by its 6×6
 /// board): 9 pits, 9 stones. Sowing drops the first stone back in the pit it came from (a lone stone
 /// moves on). A last stone that makes an even number in an enemy pit takes it; one that makes exactly
@@ -34,7 +36,8 @@ namespace BoardGames.App.Core.Services;
 /// </list>
 /// Seeds are stored with <see cref="Board.GetCount"/>; a non-empty cell is also marked with its side.
 ///
-/// Cell layout, for P pits a side (6 on a 4×4 board, 7 on a 5×5 for Congkak and Songo, 8 on a 7×7 for Ohvalhu):
+/// Cell layout, for P pits a side (6 on a 4×4 board, 7 on a 5×5 for Congkak and Songo, 8 on a 7×7 for Ohvalhu,
+/// which has 6 on an 8×8, 7 on a 9×9 and 10 on a 10×10 as well):
 /// <code>
 ///   0 … P−1        X's pits, left to right from X's seat
 ///   P              X's store
@@ -43,18 +46,20 @@ namespace BoardGames.App.Core.Services;
 ///   2P+2           "extra turn" marker: owned by the player whose last seed landed in their own store
 ///   2P+3, 2P+4     Toguz Korgool only: X's and O's tuzdyk, as the pit's index + 1 (0 for none)
 ///   2P+3 … 2P+5    Ohvalhu only: the pits closed by a leaf (a bit each), the round (from 1), who opened it (1 X, 2 O)
-///   2P+3, 2P+4     Congkak starting together: X's first pit + 1 while O chooses; 1 once both have started
+///   2P+3, 2P+4     Congkak starting together: X's first pit + 1 while O chooses; 1 once the start is over
+///   2P+5 … 2P+10   the same, during the start: where X's hand is and what it holds, the same for O, who came
+///                  to rest first (1 X, 2 O), and who must take another pit (1 X, 2 O, 3 both)
 /// </code>
 /// Sowing runs counter-clockwise (increasing index, wrapping to 0) and skips the opponent's store
 /// (Songo runs the other way, and into neither store).
 /// The marker makes the opponent have no legal move, so the engine's normal "keep the turn if the
 /// opponent can't move" rule gives the extra turn.
 /// </summary>
-public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IPositionHistoryRules
+public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IPositionHistoryRules, IConcealing
 {
     public virtual GameType Type => GameType.Mancala;
 
-    public const int Kalah = 0, Oware = 1, Congkak = 2, Songo = 3, Ohvalhu = 4, CongkakTogether = 5;
+    public const int Kalah = 0, Oware = 1, Congkak = 2, Songo = 3, Ohvalhu = 4, CongkakTogether = 5, OhvalhuToTheEnd = 6;
     private const int Toguz = 100; // its own game, never a Board.Variant
 
     /// <summary>Toguz Korgool's board: big enough for 9 pits a side, the stores and the tuzdyks.</summary>
@@ -66,15 +71,19 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
     /// <summary>Songo: more than half the 70 seeds wins.</summary>
     public const int SongoWinning = 36;
 
-    /// <summary>Ohvalhu: shells a pit holds at the start of a round, and the last round, after which the shells are counted.</summary>
-    public const int OhvalhuShells = 8, OhvalhuRounds = 12;
+    /// <summary>
+    /// Ohvalhu: the last round, after which the shells are counted. Played to the end there is no set limit,
+    /// only a stop far beyond where games finish.
+    /// </summary>
+    public const int OhvalhuRounds = 12, OhvalhuLongestGame = 100;
 
     /// <summary>Toguz Korgool: more than half the 162 stones wins.</summary>
     public const int ToguzWinning = 82;
 
     /// <summary>The rules variants, in <see cref="Board.Variant"/> order, with the board size each needs.</summary>
     public static readonly IReadOnlyList<(string Name, int BoardSize)> Variants =
-        [("Kalah", 4), ("Oware", 4), ("Congkak / Sungka", 5), ("Songo", 5), ("Ohvalhu", OhvalhuBoardDimension), ("Congkak, starting together", 5)];
+        [("Kalah", 4), ("Oware", 4), ("Congkak / Sungka", 5), ("Songo", 5), ("Ohvalhu", OhvalhuBoardDimension), ("Congkak, starting together", 5),
+         ("Ohvalhu, played to the end", OhvalhuBoardDimension), ("Ohvalhu, 6 pits, to the end", 8), ("Ohvalhu, 7 pits, to the end", 9), ("Ohvalhu, 10 pits, to the end", 10)];
 
     // Kalah's layout, kept as constants for the callers that only know standard Mancala.
     public const int PitsPerSide = 6;
@@ -95,7 +104,7 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
     public MancalaRules(Random random) => _random = random;
 
     /// <summary>The rule set and pit count a board is played with.</summary>
-    private readonly record struct Kind(int Rules, int Pits, bool Together = false)
+    private readonly record struct Kind(int Rules, int Pits, bool Together = false, int Rounds = 0)
     {
         public int XStore => Pits;
         public int OStore => 2 * Pits + 1;
@@ -103,8 +112,8 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
         public int ExtraTurnCell => Ring;
         /// <summary>Toguz Korgool: where each side's tuzdyk is kept (the state array is this much longer).</summary>
         public int TuzdykCell(Player p) => Ring + (p == Player.X ? 1 : 2);
-        public int StateLength => Rules == Toguz || Together ? Ring + 3 : Rules == Ohvalhu ? Ring + 4 : Ring;
-        public int Seeds => Rules switch { Congkak => 7, Toguz => 9, Songo => 5, Ohvalhu => OhvalhuShells, _ => 4 };
+        public int StateLength => Together ? Ring + 9 : Rules == Toguz ? Ring + 3 : Rules == Ohvalhu ? Ring + 4 : Ring;
+        public int Seeds => Rules switch { Congkak => 7, Toguz => 9, Songo => 5, Ohvalhu => Pits, _ => 4 };
         /// <summary>More than half the seeds, where that ends the game at once; 0 where it doesn't.</summary>
         public int Winning => Rules switch { Oware => OwareWinning, Toguz => ToguzWinning, Songo => SongoWinning, _ => 0 };
         /// <summary>A last seed in an occupied pit lifts it and sows on.</summary>
@@ -113,9 +122,14 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
         public int LeafCell => Ring + 1;
         public int RoundCell => Ring + 2;
         public int OpenerCell => Ring + 3;
-        /// <summary>Congkak starting together: X's first pit + 1 while O chooses, and 1 once both have sown it.</summary>
+        /// <summary>Congkak starting together: X's first pit + 1 while O chooses, and 1 once the start is over.</summary>
         public int PickCell => Ring + 1;
         public int StartedCell => Ring + 2;
+        /// <summary>During that start: each hand's place and seeds, who came to rest first, and who must take another pit.</summary>
+        public int AtCell(Player p) => Ring + (p == Player.X ? 3 : 5);
+        public int HandCell(Player p) => AtCell(p) + 1;
+        public int FirstCell => Ring + 7;
+        public int AgainCell => Ring + 8;
         public int StoreOf(Player p) => p == Player.X ? XStore : OStore;
         public int FirstPit(Player p) => p == Player.X ? 0 : Pits + 1;
         public bool IsPitOf(int cell, Player p) => cell >= FirstPit(p) && cell < FirstPit(p) + Pits;
@@ -126,8 +140,9 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
 
     private static Kind KindOf(Board board)
     {
-        if (board.Size == OhvalhuBoardDimension) return new Kind(Ohvalhu, 8);
-        if (board.Size >= ToguzBoardDimension) return new Kind(Toguz, 9);
+        if (board.Size >= OhvalhuBoardDimension)
+            return new Kind(Ohvalhu, PitsFor(board.Size), Rounds: board.Variant < OhvalhuToTheEnd ? OhvalhuRounds : OhvalhuLongestGame);
+        if (board.Size == ToguzBoardDimension) return new Kind(Toguz, 9);
         return board.Variant switch
         {
             Oware => new Kind(Oware, 6),
@@ -139,7 +154,7 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
     }
 
     /// <summary>Pits a side for a board of <paramref name="size"/> (the renderer and grid use this).</summary>
-    public static int PitsFor(int size) => size == OhvalhuBoardDimension ? 8 : size >= ToguzBoardDimension ? 9 : size >= 5 ? 7 : 6;
+    public static int PitsFor(int size) => size switch { ToguzBoardDimension => 9, OhvalhuBoardDimension => 8, 5 or 9 => 7, 10 => 10, _ => 6 };
 
     /// <summary>Toguz Korgool: the pit that is <paramref name="side"/>'s tuzdyk, or -1.</summary>
     public static int TuzdykOf(Board board, Player side)
@@ -424,20 +439,20 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
 
     /// <summary>
     /// Ohvalhu: with a round's shells all banked, each side refills its pits from its left with
-    /// <see cref="OhvalhuShells"/> each, closing those it can't fill, and the sides take turns to open. Null
+    /// <see cref="Kind.Seeds"/> each, closing those it can't fill, and the sides take turns to open. Null
     /// (and nothing laid out) once somebody can't fill a single pit, or after the last round.
     /// </summary>
     private static Player? NextRound(int[] s, Kind k)
     {
-        if (Math.Min(s[k.XStore], s[k.OStore]) < OhvalhuShells || s[k.RoundCell] >= OhvalhuRounds) return null;
+        if (Math.Min(s[k.XStore], s[k.OStore]) < k.Seeds || s[k.RoundCell] >= k.Rounds) return null;
         s[k.LeafCell] = 0;
         foreach (var p in new[] { Player.X, Player.O })
             for (int c = 0; c < k.Pits; c++)
             {
                 int cell = k.FirstPit(p) + c;
-                if (s[k.StoreOf(p)] < OhvalhuShells) { s[k.LeafCell] |= 1 << cell; continue; }
-                s[k.StoreOf(p)] -= OhvalhuShells;
-                s[cell] = OhvalhuShells;
+                if (s[k.StoreOf(p)] < k.Seeds) { s[k.LeafCell] |= 1 << cell; continue; }
+                s[k.StoreOf(p)] -= k.Seeds;
+                s[cell] = k.Seeds;
             }
         s[k.RoundCell]++;
         s[k.OpenerCell] = 3 - s[k.OpenerCell];
@@ -446,42 +461,72 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
 
     /// <summary>
     /// Congkak starting together. X's pit is only noted; when O has chosen too, both hands sow at once, a
-    /// seed each at a time, with the usual relays. The hand that comes to rest first has the next turn.
+    /// seed each at a time, with the usual relays. A hand that ends in its store stops both until its
+    /// owner has taken another pit. The hand that comes to rest first has the next turn.
     /// </summary>
     private static SowOutcome StartTogether(int[] s, Kind k, int pit, Player player)
     {
-        if (s[k.PickCell] == 0) { s[k.PickCell] = pit + 1; return default; }
-        int xPit = s[k.PickCell] - 1;
-        s[k.PickCell] = 0;
-        s[k.StartedCell] = 1;
-        var x = (Player: Player.X, At: xPit, Hand: s[xPit]);
-        var o = (Player: Player.O, At: pit, Hand: s[pit]);
-        s[xPit] = 0;
-        s[pit] = 0;
-        var first = Player.None;
-        while (x.Hand > 0 || o.Hand > 0)
+        if (s[k.AgainCell] != 0)
         {
-            x = Drop(x);
-            o = Drop(o);
-            if (first == Player.None && (x.Hand == 0 || o.Hand == 0)) first = x.Hand == 0 ? Player.X : Player.O;
+            Lift(player, pit);
+            s[k.AgainCell] &= ~Bit(player);
         }
-        if (RowSeeds(s, k, Player.X) == 0 || RowSeeds(s, k, Player.O) == 0) Sweep(s, k);
-        return new SowOutcome(first == player, false);
+        else if (s[k.PickCell] == 0) { s[k.PickCell] = pit + 1; return default; }
+        else
+        {
+            Lift(Player.X, s[k.PickCell] - 1);
+            Lift(Player.O, pit);
+            s[k.PickCell] = 0;
+        }
+        while (s[k.AgainCell] == 0 && s[k.HandCell(Player.X)] + s[k.HandCell(Player.O)] > 0)
+        {
+            Drop(Player.X);
+            Drop(Player.O);
+        }
+        if (s[k.AgainCell] != 0) return new SowOutcome(((s[k.AgainCell] & 1) != 0 ? Player.X : Player.O) == player, false);
 
-        (Player Player, int At, int Hand) Drop((Player Player, int At, int Hand) h)
+        bool first = s[k.FirstCell] == Bit(player);
+        for (int i = k.PickCell; i < k.StateLength; i++) s[i] = 0;
+        s[k.StartedCell] = 1;
+        if (RowSeeds(s, k, Player.X) == 0 || RowSeeds(s, k, Player.O) == 0) Sweep(s, k);
+        return new SowOutcome(first, false);
+
+        static int Bit(Player p) => p == Player.X ? 1 : 2;
+
+        void Lift(Player p, int from)
         {
-            if (h.Hand == 0) return h;
-            do h.At = (h.At + 1) % k.Ring; while (h.At == k.StoreOf(Opponent(h.Player)));
-            s[h.At]++;
-            if (--h.Hand > 0 || k.IsStore(h.At)) return h;
-            if (s[h.At] > 1) { h.Hand = s[h.At]; s[h.At] = 0; return h; }
-            int opposite = k.Opposite(h.At);
-            if (!k.IsPitOf(h.At, h.Player) || s[opposite] == 0) return h;
-            s[k.StoreOf(h.Player)] += s[opposite] + 1;
-            s[opposite] = 0;
-            s[h.At] = 0;
-            return h;
+            s[k.AtCell(p)] = from;
+            s[k.HandCell(p)] = s[from];
+            s[from] = 0;
         }
+
+        void Drop(Player p)
+        {
+            if (s[k.HandCell(p)] == 0) return;
+            int at = s[k.AtCell(p)];
+            do at = (at + 1) % k.Ring; while (at == k.StoreOf(Opponent(p)));
+            s[k.AtCell(p)] = at;
+            s[at]++;
+            if (--s[k.HandCell(p)] > 0) return;
+            if (at == k.StoreOf(p) && RowSeeds(s, k, p) > 0) { s[k.AgainCell] |= Bit(p); return; }
+            if (!k.IsStore(at) && s[at] > 1) { Lift(p, at); return; }
+            if (s[k.FirstCell] == 0) s[k.FirstCell] = Bit(p);
+            if (!k.IsPitOf(at, p) || s[k.Opposite(at)] == 0) return;
+            s[k.StoreOf(p)] += s[k.Opposite(at)] + 1;
+            s[k.Opposite(at)] = 0;
+            s[at] = 0;
+        }
+    }
+
+    /// <summary>Whether a side has chosen its first pit and the other, who mustn't know which, has yet to.</summary>
+    private static bool HasSecretPick(Board board) => KindOf(board) is { Together: true } k && board.GetCount(k.PickCell) != 0;
+
+    public Board SeenBy(Board board, Player viewer)
+    {
+        if (viewer == Player.X || !IsValidBoard(board) || !HasSecretPick(board)) return board;
+        var seen = board.Clone();
+        seen.SetCount(KindOf(board).PickCell, 0);
+        return seen;
     }
 
     // ── Songo ───────────────────────────────────────────────────────
@@ -620,6 +665,7 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
 
     private static bool IsOver(int[] s, Kind k)
     {
+        if (k.Together && s[k.StartedCell] == 0) return false; // seeds are still in the hands
         if (k.Winning > 0 && Math.Max(s[k.XStore], s[k.OStore]) >= k.Winning) return true;
         return RowSeeds(s, k, Player.X) == 0 && RowSeeds(s, k, Player.O) == 0;
     }
@@ -672,6 +718,8 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
 
         int pick = difficulty switch
         {
+            Difficulty.Medium or Difficulty.Hard when k.Together && s[k.StartedCell] == 0 && s[k.AgainCell] == 0
+                => BestBy(moves, m => FirstPit(s, k, m, player, difficulty == Difficulty.Hard ? 4 : 1)),
             Difficulty.Easy => moves[_random.Next(moves.Count)],
             Difficulty.Medium => BestBy(moves, m => Greedy(s, k, m, player)),
             _ => BestBy(moves, m => SearchMove(s, k, m, player, depth)),
@@ -688,6 +736,25 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
             if (v > bestScore || (v == bestScore && _random.Next(2) == 0)) { best = m; bestScore = v; }
         }
         return best;
+    }
+
+    /// <summary>
+    /// The worth of a first pit when both sides start together: over every pit the other side might
+    /// choose, as what it did choose is a secret from the computer too.
+    /// </summary>
+    private static int FirstPit(int[] s, Kind k, int pit, Player me, int depth)
+    {
+        int sum = 0;
+        var them = Opponent(me);
+        for (int i = 0; i < k.Pits; i++)
+        {
+            int theirs = k.FirstPit(them) + i;
+            var next = (int[])s.Clone();
+            next[k.PickCell] = (me == Player.X ? pit : theirs) + 1;
+            var outcome = Sow(next, k, me == Player.X ? theirs : pit, Player.O);
+            sum += Search(next, k, outcome.ExtraTurn ? Player.O : Player.X, me, depth, int.MinValue + 1, int.MaxValue - 1);
+        }
+        return sum;
     }
 
     private static int Greedy(int[] s, Kind k, int pit, Player me)
@@ -768,7 +835,7 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
     public string? DescribePhase(Board board, Player toMove)
     {
         if (toMove == Player.None || !IsValidBoard(board)) return null;
-        if (PhaseOfStart(board) is { } start) return start;
+        if (PhaseOfStart(board, toMove) is { } start) return start;
         if (ExtraTurnFor(board) == toMove) return "Your last seed landed in your store, so you go again!";
         var k = KindOf(board);
         if (k.Winning == 0) return null;
@@ -785,17 +852,19 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
     }
 
     /// <summary>The start both sides of Congkak sow together, and Ohvalhu's rounds as they open.</summary>
-    private static string? PhaseOfStart(Board board)
+    private static string? PhaseOfStart(Board board, Player toMove)
     {
         var k = KindOf(board);
         var s = Read(board);
         if (k.Together && s[k.StartedCell] == 0)
-            return s[k.PickCell] == 0
-                ? "Both sides sow together to start. Choose your first pit; nothing moves until your opponent has chosen."
-                : FormattableString.Invariant($"Your opponent starts from their pit {s[k.PickCell]}. Choose yours, and both are sown at once.");
+            return s[k.AgainCell] != 0
+                ? FormattableString.Invariant($"Your last seed fell in your store: take another pit and keep sowing. Your opponent has {s[k.HandCell(Opponent(toMove))]} in hand.")
+                : s[k.PickCell] == 0
+                ? "Both sides sow together to start. Choose your first pit; your opponent won't see which."
+                : "Your opponent has chosen a first pit in secret. Choose yours, and both are sown at once.";
         if (k.Rules != Ohvalhu || Result(s, k) != GameResult.InProgress) return null;
         int closed = System.Numerics.BitOperations.PopCount((uint)s[k.LeafCell]);
-        bool fresh = Enumerable.Range(0, k.Ring).All(c => k.IsStore(c) || IsClosed(s, k, c) || s[c] == OhvalhuShells);
+        bool fresh = Enumerable.Range(0, k.Ring).All(c => k.IsStore(c) || IsClosed(s, k, c) || s[c] == k.Seeds);
         if (!fresh) return null;
         return s[k.RoundCell] == 1 ? "Round 1: pick a pit to sow from."
             : FormattableString.Invariant($"Round {s[k.RoundCell]}: the pits are filled again, and {closed} {(closed == 1 ? "is" : "are")} closed with a leaf. You open.");
@@ -813,6 +882,8 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
         var k = KindOf(before);
         int pit = to - k.FirstPit(mover) + 1;
         int seeds = before.GetCount(to);
+        if (k.Together && before.GetCount(k.StartedCell) == 0 && before.GetCount(k.AgainCell) == 0)
+            return before.GetCount(k.PickCell) is var theirs and > 0 ? $"Pit {pit}, sown together with pit {theirs}" : "chooses a first pit in secret";
         return $"Pit {pit} ({seeds} seed{(seeds == 1 ? "" : "s")})";
     }
 }

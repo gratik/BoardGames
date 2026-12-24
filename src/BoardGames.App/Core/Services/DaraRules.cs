@@ -10,7 +10,7 @@ namespace BoardGames.App.Core.Services;
 /// Dara, a game of lines from Nigeria, Niger and Burkina Faso, played in five rows of six holes in the sand.
 /// <list type="bullet">
 /// <item>Each side drops its <see cref="Pieces"/> pieces in turn on empty holes. As in Niger, a drop may not
-/// make three in a row.</item>
+/// make three in a row; in the second rule set, as in Nigeria, it may, but takes nothing. Four is never allowed.</item>
 /// <item>Then the pieces move, one hole at a time across or up and down. A move that makes exactly three in a
 /// row, across or up and down, takes an enemy piece that isn't itself in a three (any, if all are). One piece
 /// is taken even if two threes are made. A line of four or more may never be made.</item>
@@ -25,6 +25,7 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
     public GameType Type => GameType.Dara;
 
     public const int Size = 6, Rows = 5, Cols = 6, Pieces = 12, QuietLimit = 100;
+    public static readonly IReadOnlyList<string> Variants = ["As in Niger (no threes while dropping)", "As in Nigeria (threes allowed while dropping)"];
     public const int QuietCell = 1, TakeCell = 2, HandX = 3, HandO = 4;
     private const int Points = Rows * Cols;
 
@@ -67,7 +68,7 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
     {
         public readonly sbyte[] At = new sbyte[Points]; // 1 X, -1 O
         public int XHand, OHand, Quiet;
-        public bool XMoves, MustTake;
+        public bool XMoves, MustTake, DropThrees;
 
         public bool FirstToMove => XMoves;
         public int Side => XMoves ? 1 : -1;
@@ -103,7 +104,7 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
         {
             var open = new List<int>(Points);
             for (int c = 0; c < Points; c++) if (At[c] == 0) open.Add(c);
-            var fair = open.FindAll(c => Longest(c, Side) < 3);
+            var fair = open.FindAll(c => Longest(c, Side) < (DropThrees ? 4 : 3));
             return fair.Count > 0 ? fair : open;
         }
 
@@ -142,7 +143,7 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
 
         public Position Play(Move m)
         {
-            var next = new Position { XHand = XHand, OHand = OHand, Quiet = Quiet, XMoves = XMoves };
+            var next = new Position { XHand = XHand, OHand = OHand, Quiet = Quiet, XMoves = XMoves, DropThrees = DropThrees };
             Array.Copy(At, next.At, Points);
             if (m.Take)
             {
@@ -218,7 +219,7 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
 
     private static Position Read(Board board, Player toMove)
     {
-        var p = new Position { XHand = board.GetCount(HandX), OHand = board.GetCount(HandO), Quiet = board.GetCount(QuietCell) };
+        var p = new Position { XHand = board.GetCount(HandX), OHand = board.GetCount(HandO), Quiet = board.GetCount(QuietCell), DropThrees = board.Variant == 1 };
         for (int c = 0; c < Points; c++) p.At[c] = (sbyte)(board[c + Size] switch { Player.X => 1, Player.O => -1, _ => 0 });
         var taker = board[TakeCell];
         p.MustTake = taker != Player.None;
@@ -300,7 +301,7 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
         if (!IsValidBoard(board) || toMove == Player.None || CheckResult(board, toMove) != GameResult.InProgress) return null;
         if (board[TakeCell] == toMove) return "Three in a row! Take an enemy piece (one that isn't in a three, unless they all are).";
         int hand = board.GetCount(HandOf(toMove));
-        if (hand > 0) return $"Drop a piece on an empty hole ({hand} left). No three in a row yet.";
+        if (hand > 0) return $"Drop a piece on an empty hole ({hand} left). {(board.Variant == 1 ? "Three in a row is allowed, but takes nothing yet." : "No three in a row yet.")}";
         int left = QuietLimit - board.GetCount(QuietCell);
         return left <= 20 ? $"Move a piece one hole. {left} moves left without a capture before it's a draw." : "Move a piece one hole across or up and down. Exactly three in a row takes a piece; four isn't allowed.";
     }

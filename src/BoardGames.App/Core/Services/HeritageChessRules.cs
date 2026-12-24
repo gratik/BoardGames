@@ -41,6 +41,8 @@ public abstract class HeritageChessRules : IGameRules, IAiMoveProvider, IMoveNot
 
     /// <summary>The count that marks a king or queen whose leap is unused (Ouk Chatrang).</summary>
     private const int LeapNote = 1;
+    /// <summary>The counts that mark Shatar's bers made from a pawn, before and after it has stepped back.</summary>
+    private const int PawnBersNote = 2, FullBersNote = 3;
 
     protected static PieceType Piece(int code) => HeritageChess.Kind(code) switch
     {
@@ -62,7 +64,7 @@ public abstract class HeritageChessRules : IGameRules, IAiMoveProvider, IMoveNot
             s[i] = HeritageChess.SideOf(board[cell]) * (board.GetPiece(cell) switch
             {
                 PieceType.King => leap ? HeritageChess.LeapKing : HeritageChess.King,
-                PieceType.Queen => leap ? HeritageChess.LeapQueen : HeritageChess.Queen,
+                PieceType.Queen => leap ? HeritageChess.LeapQueen : board.GetCount(cell) switch { PawnBersNote => HeritageChess.PawnBers, FullBersNote => HeritageChess.FullBers, _ => HeritageChess.Queen },
                 PieceType.Elephant => HeritageChess.Elephant, PieceType.Knight => HeritageChess.Knight,
                 PieceType.Rook => HeritageChess.Rook, PieceType.Bishop => HeritageChess.Bishop, _ => HeritageChess.Pawn,
             });
@@ -77,6 +79,7 @@ public abstract class HeritageChessRules : IGameRules, IAiMoveProvider, IMoveNot
         if (code == 0) return;
         board.MakeMove(cell, PlayerOf(code), Piece(code));
         if (Math.Abs(code) is HeritageChess.LeapKing or HeritageChess.LeapQueen) board.SetCount(cell, LeapNote);
+        if (Math.Abs(code) is HeritageChess.PawnBers or HeritageChess.FullBers) board.SetCount(cell, Math.Abs(code) == HeritageChess.PawnBers ? PawnBersNote : FullBersNote);
     }
 
     /// <summary>What the game remembers with a side's king: the count on its cell (0 for nothing).</summary>
@@ -260,7 +263,7 @@ public abstract class HeritageChessRules : IGameRules, IAiMoveProvider, IMoveNot
     // once it reaches the limit. The note is limit × 1000 + count + 10 on the counting side's king.
 
     /// <summary>The count and its limit for a side, or null when it isn't counting.</summary>
-    public (int Count, int Limit)? Counting(Board board, Player side) =>
+    public virtual (int Count, int Limit)? Counting(Board board, Player side) =>
         Note(board, side) is >= 1000 and var note ? (note % 1000 - 10, note % BareMark / 1000) : null;
 
     /// <summary>Starts or carries on the count after a move. <paramref name="limit"/> gives the limit against a bare king from the stronger side's pieces.</summary>

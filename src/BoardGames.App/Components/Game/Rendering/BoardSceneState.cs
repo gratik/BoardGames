@@ -125,6 +125,9 @@ public sealed record BoardSceneState
         bool live = board is null || ReferenceEquals(board, engine.Board);
         board ??= engine.Board;
         var mover = toMove ?? engine.CurrentPlayer;
+        var real = board;
+        board = PieceVisibility.SeenBoard(engine.Rules, board, engine.Result, engine.Mode, mover, viewer ?? engine.HumanSide);
+        bool concealed = !ReferenceEquals(real, board);
         int count = board.CellCount;
         var owners = new int[count];
         var pieces = new string[count];
@@ -188,10 +191,10 @@ public sealed record BoardSceneState
             ResetAnim = view.ResetAnim,
             Ghost = live ? BuildGhost(engine, view, clickable) : [],
             Graphics = view.Graphics,
-            LastMove = live ? LastMoveCells(engine, engine.MoveHistory?.Count ?? 0)
+            LastMove = concealed ? [] : live ? LastMoveCells(engine, engine.MoveHistory?.Count ?? 0)
                 : movesPlayed is int played ? LastMoveCells(engine, played) : [],
             Captured = live ? BuildCaptured(CapturedPieces.Of(engine))
-                : movesPlayed is not null ? BuildCaptured(CapturedPieces.At(engine, board)) : [],
+                : movesPlayed is not null ? BuildCaptured(CapturedPieces.At(engine, real)) : [],
             Territory = engine.GameType == GameType.Go && engine.Result != GameResult.InProgress
                 ? GoRules.Territory(board).Select(p => (int)p).ToArray()
                 : [],

@@ -1,3 +1,4 @@
+using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Models;
 
 namespace BoardGames.App.Core.Services;
@@ -17,6 +18,14 @@ public static class PieceVisibility
     /// </summary>
     public static bool HidesInformation(GameType game) =>
         CellLooks.For(game) is { HidesInformation: true } || game is GameType.Battleship or GameType.CodeBreaker or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.Mahjong or GameType.LAttaque or GameType.LiarsDice or GameType.Goofspiel or GameType.Concentration or GameType.Shires or GameType.Timberstack or GameType.SixFeathers or GameType.KnowYourOnions;
+
+    /// <summary>
+    /// The board to show: the real one, or without what a side has done out of the other's sight
+    /// (<see cref="IConcealing"/>). Computer games and finished games hide nothing.
+    /// </summary>
+    public static Board SeenBoard(IGameRules rules, Board board, GameResult result, GameMode mode, Player currentPlayer, Player humanSide) =>
+        rules is IConcealing hides && result == GameResult.InProgress && mode != GameMode.CvC
+            ? hides.SeenBy(board, Viewer(mode, currentPlayer, humanSide)) : board;
 
     /// <param name="humanSide">The human's side in PvC, or the viewer's seat online (<see cref="Player.None"/>
     /// for a spectator, who sees nothing hidden); ignored in hot-seat PvP and CvC.</param>
@@ -133,7 +142,7 @@ public static class PieceVisibility
     /// one for a spectator (a second tab mustn't show a player the other side's secrets); in hot-seat PvP,
     /// whoever is to move.
     /// </summary>
-    private static Player Viewer(GameMode mode, Player currentPlayer, Player humanSide) => mode switch
+    public static Player Viewer(GameMode mode, Player currentPlayer, Player humanSide) => mode switch
     {
         GameMode.Online => humanSide,
         GameMode.PvC => humanSide == Player.O ? Player.O : Player.X,

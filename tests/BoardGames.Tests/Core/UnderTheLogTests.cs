@@ -128,4 +128,61 @@ public class UnderTheLogTests
         Assert.Equal(L.Tile(Player.X, L.Snail), board.GetCount(ant + 1));
         Assert.Equal(L.Tile(Player.O, L.Snail), board.GetCount(ant + 2));
     }
+
+    // ── The pillbug ─────────────────────────────────────────────────
+
+    /// <summary>X's pillbug in the middle with its snail to the left and O's ant to the right, whose own snail is beyond X's.</summary>
+    private static (L Rules, Board Board) Rolling()
+    {
+        var (rules, board) = NewGame(2);
+        L.SetPile(board, M, L.Pack([(Player.X, L.Pillbug)]));
+        L.SetPile(board, M - 1, L.Pack(X(L.Snail)));
+        L.SetPile(board, M - 2, L.Pack(O(L.Snail)));
+        L.SetPile(board, M + 1, L.Pack(O(L.Ant)));
+        return (rules, board);
+    }
+
+    [Fact]
+    public void Piles_KeepBothPillbugs()
+    {
+        (Player, int)[] pile = [(Player.O, L.Pillbug), (Player.X, L.Beetle), (Player.O, L.Gnat)];
+        Assert.Equal(pile, L.Layers(L.Pack(pile)));
+        Assert.Equal((Player.X, L.Pillbug), Assert.Single(L.Layers(L.Pack([(Player.X, L.Pillbug)]))));
+    }
+
+    [Fact]
+    public void ThePillbug_RollsAnEnemyTileOverItsBack_WhichThenRests()
+    {
+        var (rules, board) = Rolling();
+        Assert.Contains(M + 1, rules.GetAvailableMoves(board, Player.X));
+        Assert.DoesNotContain(M - 1, rules.GetAvailableMoves(board, Player.O)); // only a pillbug may touch the other side's tiles
+        var to = rules.GetValidDestinations(board, M + 1, Player.X);
+        Assert.Equal(L.Neighbours(M).Where(n => n != M + 1 && n != M - 1).Order(), to);
+        var before = board.Clone();
+        rules.ExecuteMove(board, M + 1, to[0], Player.X);
+        Assert.Equal((Player.O, L.Ant), L.Layers(board.GetCount(to[0]))[^1]);
+        Assert.Contains("rolls the red ant", rules.Describe(before, board, M + 1, to[0], Player.X));
+        Assert.DoesNotContain(to[0], rules.GetAvailableMoves(board, Player.O)); // rolled, so it rests a turn
+    }
+
+    [Fact]
+    public void ThePillbug_CantRollATileJustMoved_ButCanOneJustPlaced()
+    {
+        var (rules, board) = Rolling();
+        int to = rules.GetValidDestinations(board, M + 1, Player.O).First(t => L.Neighbours(M).Contains(t));
+        var moved = board.Clone();
+        rules.ExecuteMove(moved, M + 1, to, Player.O);
+        Assert.DoesNotContain(to, rules.GetAvailableMoves(moved, Player.X));
+
+        int spot = rules.GetValidDestinations(board, L.HandCell(Player.O, L.Beetle), Player.O)[0];
+        rules.ExecuteMove(board, L.HandCell(Player.O, L.Beetle), spot, Player.O);
+        Assert.Equal(0, board.GetCount(L.LastCell));
+    }
+
+    [Fact]
+    public void OnlyTheFourteenTileGame_HasPillbugs()
+    {
+        Assert.Equal(0, NewGame(1).Board.GetCount(L.HandCell(Player.X, L.Pillbug)));
+        Assert.Equal(1, NewGame(2).Board.GetCount(L.HandCell(Player.O, L.Pillbug)));
+    }
 }
