@@ -194,7 +194,6 @@ The board (`buildSurakarta`) is teak with a batik border; the grid, the two circ
 
 The board (`buildAmazons`) is a 10×10 of cream and forest-green squares in a wooden frame. Queens are Chess's queens; an arrow (`amazonArrow` in `pieces.js`) is a charred block with a cane shaft stuck in it, fletched in the shooter's colour. Arrows land with their own sound (`arrow`).
 
-
 ## Mū Tōrere
 
 The board (`buildMuTorere`) is a tōtara disc carved with the eight-point star, with a pāua inlay at the centre. `MUTORERE` in `boards.js` gives the ring points' positions; pieces are Go's stones.
@@ -206,6 +205,7 @@ The board (`buildHasamiShogi`) is Shogi's kaya board, 9×9 with no hand stands. 
 ## The Landlord's Game
 
 `buildLandlord` paints the 1904 board on one canvas: the ring of 40 spaces in the patent's colours (lots green, necessities blue, luxuries purple, franchises yellow), the title, and the patent's boxes in the middle. `landlordSpace` draws a space from its holder and the players on it: a little house in the holder's colour at the back, tokens in front. `landlordPurse` stacks banknotes by cash and leans a card in front reading the cash, the round and any notes, luxury tickets or jail; `landlordTreasury` heaps coins as the public treasury fills. `syncLandlord` walks a rolled token round the ring space by space, and flies it to jail or the poorhouse.
+
 ## L'Attaque
 
 `buildLAttaque` paints a printed battlefield, 9 × 10, with the three lakes as water; cells are `row*10+col`, column 9 left for the rules' state. Each piece is a standing card in a wooden foot (`lattaqueCard`). Its variant is its rank (`counts & 15`), which `BoardSceneState` blanks wherever the viewer mustn't know it (a hidden card is sent as owner and `Concealed`, like a domino's back), so a card shows its rank on both faces where the viewer knows it, and the crossed-sabres back on both where they don't: the board never shows which way a card faces. A card revealed in a battle wears a white cap and pennant. The backdrop (`paintMapRoom`) is a 1910 map room.
@@ -275,11 +275,17 @@ Everything is in `turnToStone.js`: the round temple (`buildTurnToStone`, with `S
 The floor's texture has clear corners, so it has `alphaIndex = 0`: without it, lights lying on the far half are drawn first and vanish under it.
 
 ## Under the Log
+
 Six-sided tiles on a forest floor, the tiles left on a log at each side (`modern/underTheLog.js`). A hex's whole pile is one piece, drawn from the count; `sync` lifts the top tile off it and hops it from where it was. The creatures are drawn on canvas in `CREATURES`.
+
 ## Dameo
+
 A plain 8×8 board from the kit's `squareBoard`, with the draughts set's men and kings (`modern/dameo.js`). Pieces already jumped shrink and fade until the chain ends.
+
 ## Tumbleweed
+
 Desert hexes and stacks of discs with their height on top (`modern/tumbleweed.js`). The board is the same width whatever its size; `board.markScale` keeps the last-move ring in proportion.
+
 ## Timberstack
 
 A tower of wooden blocks on a round pub table (`buildTimberstack`, `TOWER`). Every place in the tower has an invisible block-sized box to click; the boxes and the table are left out of the camera's framing, which uses a fixed box a little taller than the starting tower. Each block is drawn along x or z by its level, in one of six wood shades; the picked block pokes out towards the player with a chalk dot on its ends for how tight it felt (green loose, yellow snug, orange tight, red wedged). Where blocks drag and twist, `TOWER.lie` reads how far each has slid and turned from its count, `cellPos` adds the slide and `turnBlocks` the turn. The pulled block lies on the table in front (`TOWER.hand`) until it is laid on top, where the free places show as pale blocks. `syncTimberstack` slides a pulled block out and onto the table, then lifts it over the top, turns it across and sets it down; `swayTower` runs every frame, leaning the tower towards its weakest side (the margin and shake the rules send) and making it tremble for a moment after a shaky pull. When the tower falls, `collapseTower` tips every block over and drops it onto the table, top first. The steady-hand control itself is an HTML panel (`wwwroot/js/steady.js`), so it works on the flat board too.
@@ -436,6 +442,7 @@ The table (`buildDominoes`) is green baize in a wooden frame. `DOMINOES` in `boa
 - the boneyard is a face-down pile, its size from `BoneyardCell`'s count.
 
 Tiles are ivory with black pips and a brass spinner (`pieces.js` `domino`); the variant is `code|yaw`, and code 0 is a face-down tile. Doubles lie across the line. Hidden tiles reach JS with their owner but count 0, and the boneyard's order never does (`BoardSceneState`).
+
 ## Kōnane
 
 The board (`buildKonane`) is a *papamū*: a lava slab with a cup pecked in for each point, built for whichever size (6, 8 or 10) the game uses. The stones are Go's slate and shell (`goStone`), for black basalt and white coral. In the opening (fewer than two holes), `markers.js` rings the stones that may be lifted, which are the clickable cells, since a lift is a move from -1.
