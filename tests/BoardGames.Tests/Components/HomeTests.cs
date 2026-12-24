@@ -134,6 +134,10 @@ public class HomeTests : BunitContext
         var cut = Render<Home>();
 
         cut.FindAll(".lobby-card").Single(c => c.GetAttribute("aria-label") == "Play Chess").Click();
+        // The first time, the layout's start dialog asks how to play; answer it.
+        var viewModel = Services.GetRequiredService<HomeViewModel>();
+        Assert.Equal(GameType.Chess, viewModel.Starting);
+        cut.InvokeAsync(() => viewModel.StartAsync(StartChoice.Computer));
 
         Assert.Empty(cut.FindAll(".lobby"));
         // StartNewGameAsync waits for the reset animation before starting the game.

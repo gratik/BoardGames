@@ -10,7 +10,8 @@
 
 @if (ViewModel.ShowLobby)
 {
-    <GameLobby Current="ViewModel.SelectedGame" InProgress="@(ViewModel.Engine.MoveHistory?.Count > 0)" OnPick="ViewModel.PlayFromLobbyAsync"
+    <GameLobby Current="ViewModel.SelectedGame" InProgress="@(ViewModel.Engine.MoveHistory?.Count > 0)" OnPick="ViewModel.OpenGameAsync"
+               OnSurprise="@(ViewModel.IsOnline ? default(EventCallback<IReadOnlyList<GameType>>) : EventCallback.Factory.Create<IReadOnlyList<GameType>>(this, ViewModel.Surprise))"
                Daily="@(ViewModel.IsOnline ? null : ViewModel.DailyPuzzle)" DailySolved="ViewModel.DailySolvedToday" DailyStreak="ViewModel.DailyStreak"
                OnDaily="ViewModel.StartDailyPuzzleAsync"
                TourProgress="@(ViewModel.IsOnline ? null : ViewModel.Progress)" ShowTour="ViewModel.ShowTour"

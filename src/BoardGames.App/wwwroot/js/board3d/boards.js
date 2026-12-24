@@ -2876,17 +2876,20 @@ function buildShogi(B, scene, mats, state) {
     // The komadai: Black's beside its right hand, White's mirrored across the board. Two columns of slots.
     const standMat = mats.wood('shogi-stand', '#c8964f', '#8f6128', 917, 0.4);
     for (const [hand, sx, sz] of [[SHOGI.handX, 1, -1], [SHOGI.handO, -1, 1]]) {
-        const cx = sx * (W / 2 + 1.55), cz = sz * (D / 2 - 2.1);
-        const stand = B.MeshBuilder.CreateBox('komadai', { width: 2.3, height: 0.12, depth: 4.4 }, scene);
+        // On a phone they lie along each player's edge instead, one row of slots, so the board fills the width.
+        const compact = state.compact;
+        const cx = compact ? 0 : sx * (W / 2 + 1.55), cz = compact ? sz * (D / 2 + 0.85) : sz * (D / 2 - 2.1);
+        const sw = compact ? 7.7 : 2.3, sd = compact ? 1.3 : 4.4;
+        const stand = B.MeshBuilder.CreateBox('komadai', { width: sw, height: 0.12, depth: sd }, scene);
         stand.position.set(cx, -0.06, cz);
         stand.material = standMat; stand.receiveShadows = true; stand.isPickable = false; stand.parent = root;
-        const lip = B.MeshBuilder.CreateBox('komadai-leg', { width: 1.6, height: 0.6, depth: 3.6 }, scene);
+        const lip = B.MeshBuilder.CreateBox('komadai-leg', { width: sw - 0.7, height: 0.6, depth: compact ? 0.8 : 3.6 }, scene);
         lip.position.set(cx, -0.42, cz);
         lip.material = standMat; lip.isPickable = false; lip.parent = root;
         hand.forEach((p, k) => {
             const col = k === 0 ? 0.5 : (k + 1) % 2, row = Math.ceil(k / 2); // the rook alone at the back, then pairs
-            const x = cx + sx * (col - 0.5) * 1.05 * (k === 0 ? 0 : 1);
-            const z = cz - sz * (row - 1.5) * 1.0;
+            const x = compact ? sx * (k - 3) * 1.06 : cx + sx * (col - 0.5) * 1.05 * (k === 0 ? 0 : 1);
+            const z = compact ? cz : cz - sz * (row - 1.5) * 1.0;
             pick(p, new B.Vector3(x, 0, z), 1.0, 0.95);
         });
     }

@@ -22,7 +22,7 @@
             {
             @* The start screen is the game list, so the game's settings only show once a game is open. *@
             <div class="header-game-controls">
-                <GamePicker Selected="ViewModel.SelectedGame" OnPick="ViewModel.PlayFromLobbyAsync" OnBrowseAll="ViewModel.OpenLobbyAsync" />
+                <GamePicker Selected="ViewModel.SelectedGame" OnPick="ViewModel.OpenGameAsync" OnBrowseAll="ViewModel.OpenLobbyAsync" />
                 <div class="header-separator"></div>
                 <select class="select-sm" value="@ViewModel.Mode" @onchange="HandleModeChange">
                     @if (ViewModel.IsSolo)
@@ -270,3 +270,10 @@
 </div>
 
 <HelpDialog />
+
+@if (ViewModel.Starting is { } starting)
+{
+    <StartDialog Game="starting" HasLesson="ViewModel.StartingHasLesson" CanPlayOnline="ViewModel.OnlineAvailable && GameCatalog.IsOnlinePlayable(starting)"
+                 OnChoose="ViewModel.StartAsync" OnCancel="ViewModel.CancelStart"
+                 OnAnother="@(ViewModel.CanSurpriseAgain ? EventCallback.Factory.Create(this, ViewModel.SurpriseAgain) : default)" />
+}

@@ -26,8 +26,23 @@ export const cameraMethods = {
         const box = this.boardBounds();
         if (!box) return null;
         const min = box.min.clone(), max = box.max.clone();
-        if (!this.board.vertical) max.y += 0.8; // room for tall pieces
+        if (!this.board.vertical) max.y += this.smallCanvas() ? 0.3 : 0.8; // room for tall pieces
         return { min, max, center: this.B.Vector3.Center(min, max) };
+    },
+
+    /** A phone's near-square canvas, where the board needs every pixel. */
+    smallCanvas() {
+        return !this.preview && this.canvas.clientWidth > 0 && this.canvas.clientWidth <= 600;
+    },
+
+    /**
+     * The angle the board opens at. On a phone the width decides a flat board's size and the height goes
+     * spare, so look from higher up: the rows come out taller, and easier to tap.
+     */
+    homeAngles() {
+        const { alpha, beta } = this.board.camera;
+        const steeper = this.smallCanvas() && !this.board.vertical && beta >= 0.6 && beta <= 0.9;
+        return { alpha, beta: steeper ? beta * 0.72 : beta };
     },
 
     /** Refits the distance of the camera move in progress for the canvas's current shape. */
@@ -49,12 +64,13 @@ export const cameraMethods = {
         const { min, max, center } = frame;
         const cam = this.camera;
         // keepAngles (resize): refit distance for the new aspect ratio but leave the user's orbit alone.
-        const angles = keepAngles ? { alpha: cam.alpha, beta: cam.beta } : this.board.camera;
+        const angles = keepAngles ? { alpha: cam.alpha, beta: cam.beta } : this.homeAngles();
+        const home = this.homeAngles();
         const dist = this.fitDistance(min, max, center, angles.alpha, angles.beta);
-        const homeDist = keepAngles ? this.fitDistance(min, max, center, this.board.camera.alpha, this.board.camera.beta) : dist;
+        const homeDist = keepAngles ? this.fitDistance(min, max, center, home.alpha, home.beta) : dist;
         cam.lowerRadiusLimit = Math.min(dist, homeDist) * 0.45;
         cam.upperRadiusLimit = Math.max(dist, homeDist) * 1.8;
-        this.home = { alpha: this.board.camera.alpha, beta: this.board.camera.beta, radius: homeDist, target: center };
+        this.home = { ...home, radius: homeDist, target: center };
         const view = { ...angles, radius: dist, target: center };
         if (animate) this.moveCamera(view, 600);
         else {
@@ -104,7 +120,7 @@ export const cameraMethods = {
                 Math.abs(B.Vector3.Dot(p, right)) / tanH - depth,
                 Math.abs(B.Vector3.Dot(p, up)) / tanV - depth);
         }
-        return d * 1.06;
+        return d * (this.smallCanvas() ? 1.01 : 1.06);
     },
 
     moveCamera(view, duration, easing = ease.inOutCubic) {

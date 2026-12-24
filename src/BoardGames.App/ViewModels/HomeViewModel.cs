@@ -125,6 +125,7 @@ public sealed partial class HomeViewModel : IDisposable
         await LoadGraphicsAsync();
         await LoadTodayAsync();
         await LoadFavouritesAsync();
+        await LoadMetAsync();
         await LoadQuestionsAsync();
         AssignAiNamesIfNeeded();
         await LoadGameStateAsync();
@@ -455,6 +456,13 @@ public sealed partial class HomeViewModel : IDisposable
 
     public async Task HandleGameTypeChangedAsync(GameType type)
     {
+        SelectGame(type);
+        await StartNewGameAsync();
+    }
+
+    /// <summary>Puts <paramref name="type"/> on the table at its usual settings, without starting it yet.</summary>
+    private void SelectGame(GameType type)
+    {
         EndTutorial();
         EndPuzzle();
         CancelReview();
@@ -478,7 +486,6 @@ public sealed partial class HomeViewModel : IDisposable
             if (HumanSide > Player.O) HumanSide = Player.X;
             AssignAiNamesIfNeeded();
         }
-        await StartNewGameAsync();
     }
 
     public async Task HandleBoardSizeChangedAsync(int size)

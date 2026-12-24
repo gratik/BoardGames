@@ -46,6 +46,7 @@ async function photographDealt(name) {
         const page = await context.newPage();
         await lobbyItems(page);
         await page.getByRole('button', { name: `Play ${name}`, exact: true }).click();
+        await page.locator('.start-dialog .start-choice[data-choice=Computer]').click(); // how to play it
         await page.waitForSelector('canvas.board-canvas');
         await page.waitForTimeout(2000);
         const mode = page.locator('select.select-sm').first(); // PvP / PvC / CvC, or Play / Watch

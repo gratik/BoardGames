@@ -121,4 +121,30 @@ public class GameLobbyTests : BunitContext
 
     [Fact]
     public void NoWatchHandler_NoTvCard() => Assert.Empty(Render<GameLobby>().FindAll(".lobby-tv"));
+
+    [Fact]
+    public void HelpMeChoose_NarrowsTheCards_SurpriseUsesThem_AndClearBringsAllBack()
+    {
+        IReadOnlyList<GameType>? pool = null;
+        var cut = Render<GameLobby>(p => p.Add(l => l.OnSurprise, (IReadOnlyList<GameType> g) => pool = g));
+        int Showing() => cut.FindAll(".lobby-card-wrap").Count(c => !c.HasAttribute("hidden"));
+        Assert.Empty(cut.FindAll(".lobby-clear"));
+
+        cut.FindAll(".lobby-trait")[0].Change(nameof(GameParty.Four));
+        cut.FindAll(".lobby-trait")[1].Change(nameof(GameLength.Quick));
+        cut.FindAll(".lobby-trait")[2].Change(nameof(GameEase.Easy));
+        cut.Find(".lobby-surprise").Click();
+
+        Assert.NotNull(pool);
+        Assert.Contains(GameType.SnakesAndLadders, pool);
+        Assert.All(pool, g => Assert.True(GameTraits.Suits(GameCatalog.Get(g), GameParty.Four)
+            && GameTraits.Length(g) == GameLength.Quick && GameTraits.Ease(g) == GameEase.Easy));
+        Assert.Equal(pool.Count, Showing());
+
+        cut.Find(".lobby-clear").Click();
+        Assert.Equal(GameCatalog.All.Count, Showing());
+    }
+
+    [Fact]
+    public void NoSurpriseHandler_NoSurpriseButton() => Assert.Empty(Render<GameLobby>().FindAll(".lobby-surprise"));
 }

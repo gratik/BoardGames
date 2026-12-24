@@ -4,29 +4,21 @@
 <section class="lobby" aria-labelledby="lobby-title">
     <header class="lobby-hero">
         <h1 id="lobby-title" class="lobby-title">Pick a game</h1>
-        <p class="lobby-subtitle">@GameCatalog.All.Count classic board and card games in 3D. Play a friend, take on the computer, or watch two AIs battle it out.</p>
+        <p class="lobby-subtitle">@GameCatalog.All.Count board and card games, against the computer or a friend.</p>
     </header>
 
-    @* Your own games first: the ones you starred and the ones you played last. *@
-    @if (Favourites.Count > 0)
-    {
-        @RenderShelf("lobby-favourites", "★ Favourites", Favourites)
-    }
-    @if (Recent.Count > 0)
-    {
-        @RenderShelf("lobby-recent", "Recently played", Recent)
-    }
-
+    @* One short row, so the games themselves show without scrolling. *@
+    <div class="lobby-extras">
     @if (Daily is { } daily)
     {
         var dailyGame = GameCatalog.Get(daily.Game);
         <button class="lobby-daily @(DailySolved ? "is-solved" : null)" @onclick="OnDaily"
+                title="@($"{dailyGame.Name}, {daily.Title}. A new puzzle every day, the same for everyone.")"
                 aria-label="@($"Daily puzzle: {dailyGame.Name}, {daily.Title}{(DailySolved ? ", solved today" : "")}{StreakText(", ")}")">
             <span class="lobby-daily-icon" aria-hidden="true">@(DailySolved ? "✅" : "🧩")</span>
             <span class="lobby-daily-body">
                 <span class="lobby-daily-label">Daily puzzle</span>
-                <span class="lobby-daily-title">@dailyGame.Name · @daily.Title</span>
-                <span class="lobby-daily-note">@(DailySolved ? "Solved today. A new one tomorrow." : "A new puzzle every day, the same for everyone.")</span>
+                <span class="lobby-daily-title">@(DailySolved ? "Solved today" : $"{dailyGame.Name} · {daily.Title}")</span>
             </span>
             @if (DailyStreak > 0)
             {
@@ -37,12 +29,11 @@
 
     @if (OnWatch.HasDelegate)
     {
-        <button class="lobby-daily lobby-tv" @onclick="OnWatch">
+        <button class="lobby-daily lobby-tv" @onclick="OnWatch" title="Game after game, a different one each time. Stop whenever you like.">
             <span class="lobby-daily-icon" aria-hidden="true">📺</span>
             <span class="lobby-daily-body">
                 <span class="lobby-daily-label">CvC TV</span>
                 <span class="lobby-daily-title">Watch the computers play</span>
-                <span class="lobby-daily-note">Game after game, a different one each time. Stop whenever you like.</span>
             </span>
         </button>
     }
@@ -50,18 +41,29 @@
     @if (OnGauntlet.HasDelegate)
     {
         bool going = Gauntlet is { IsOver: false };
-        <button class="lobby-daily lobby-gauntlet" @onclick="OnGauntlet">
+        <button class="lobby-daily lobby-gauntlet" @onclick="OnGauntlet"
+                title="A line game, a capture game, a race, a sowing game and one more, against the computer. 3 points a win, 1 a draw.">
             <span class="lobby-daily-icon" aria-hidden="true">🏁</span>
             <span class="lobby-daily-body">
                 <span class="lobby-daily-label">Gauntlet</span>
-                <span class="lobby-daily-title">@(going ? $"Carry on: game {Gauntlet!.Results.Count + 1} of {Gauntlet.Games.Count}, {Gauntlet.Score} points so far" : "Five games, one score")</span>
-                <span class="lobby-daily-note">@(going ? "Your gauntlet is waiting." : "A line game, a capture game, a race, a sowing game and one more, against the computer. 3 points a win, 1 a draw.")</span>
+                <span class="lobby-daily-title">@(going ? $"Carry on: game {Gauntlet!.Results.Count + 1} of {Gauntlet.Games.Count}" : "Five games, one score")</span>
             </span>
             @if (GauntletBest is int best)
             {
                 <span class="lobby-daily-streak" aria-label="@($"Best score {best}")">🏆 @best</span>
             }
         </button>
+    }
+    </div>
+
+    @* Your own games first: the ones you starred and the ones you played last. *@
+    @if (Favourites.Count > 0)
+    {
+        @RenderShelf("lobby-favourites", "★ Favourites", Favourites)
+    }
+    @if (Recent.Count > 0)
+    {
+        @RenderShelf("lobby-recent", "Recently played", Recent)
     }
 
     @if (TourProgress is not null)
@@ -105,11 +107,45 @@
     @if (!(TourProgress is not null && (ShowTour || _showMap || _showTimeline)))
     {
         <div class="lobby-filters">
+            <div class="lobby-find">
             <label class="lobby-search">
                 <Icon Name="search" Size="18" />
                 <input type="search" placeholder="@($"Search {GameCatalog.All.Count} games")" aria-label="Search games"
                        @bind="_query" @bind:event="oninput" />
             </label>
+            @if (OnSurprise.HasDelegate)
+            {
+                <button class="lobby-surprise" disabled="@(!GameCatalog.All.Any(Shown))" @onclick="SurpriseAsync"
+                        title="Pick a game for me, from the ones showing">🎲 Surprise me</button>
+            }
+            </div>
+            <div class="lobby-traits" role="group" aria-label="Help me choose">
+                <select class="lobby-trait @(_party is null ? null : "is-active")" aria-label="How many players" @bind="_party">
+                    <option value="">Any players</option>
+                    @foreach (var party in Enum.GetValues<GameParty>())
+                    {
+                        <option value="@party">@GameTraits.Name(party)</option>
+                    }
+                </select>
+                <select class="lobby-trait @(_length is null ? null : "is-active")" aria-label="How long a game takes" @bind="_length">
+                    <option value="">Any length</option>
+                    @foreach (var length in Enum.GetValues<GameLength>())
+                    {
+                        <option value="@length">@GameTraits.Name(length)</option>
+                    }
+                </select>
+                <select class="lobby-trait @(_ease is null ? null : "is-active")" aria-label="How hard it is to learn" @bind="_ease">
+                    <option value="">Easy or hard</option>
+                    @foreach (var ease in Enum.GetValues<GameEase>())
+                    {
+                        <option value="@ease">@GameTraits.Name(ease)</option>
+                    }
+                </select>
+                @if (Filtered)
+                {
+                    <button class="lobby-clear" @onclick="ClearFilters">Clear · @GameCatalog.All.Count(Shown) @(GameCatalog.All.Count(Shown) == 1 ? "game" : "games")</button>
+                }
+            </div>
             <div class="lobby-chips" role="group" aria-label="Kinds of game">
                 <button class="lobby-chip @(_category is null ? "is-active" : null)" aria-pressed="@(_category is null ? "true" : "false")"
                         @onclick="() => _category = null">All</button>
@@ -125,7 +161,7 @@
         </div>
         @if (!GameCatalog.All.Any(Shown))
         {
-            <p class="lobby-no-match" role="status">No games match “@_query”@(_category is { } c ? $" in {GameCategories.Name(c)}" : null).
+            <p class="lobby-no-match" role="status">No games match@(_query.Length > 0 ? $" “{_query}” with these choices" : " all of these choices").
                 <button class="btn btn-link" @onclick="ClearFilters">Show all games</button></p>
         }
     }
@@ -189,14 +225,30 @@
     private string _query = "";
     private GameCategory? _category;
 
+    private GameParty? _party;
+    private GameLength? _length;
+    private GameEase? _ease;
+
     private bool Shown(GameDescriptor game) =>
-        (_category is null || GameCategories.For(game.Type) == _category) && GameCategories.Matches(game, _query);
+        (_category is null || GameCategories.For(game.Type) == _category)
+        && (_party is not { } party || GameTraits.Suits(game, party))
+        && (_length is null || GameTraits.Length(game.Type) == _length)
+        && (_ease is null || GameTraits.Ease(game.Type) == _ease)
+        && GameCategories.Matches(game, _query);
+
+    private bool Filtered => _query.Length > 0 || _category is not null || _party is not null || _length is not null || _ease is not null;
+
+    private Task SurpriseAsync() => OnSurprise.InvokeAsync(GameCatalog.All.Where(Shown).Select(g => g.Type).ToList());
 
     private void ClearFilters()
     {
         _query = "";
         _category = null;
+        _party = null;
+        _length = null;
+        _ease = null;
     }
+
     [Inject] private IServiceProvider Services { get; set; } = default!;
 
     private static string ShippedPath(GameType type) => $"images/previews/{type}.webp";
@@ -238,6 +290,9 @@
     [Parameter] public bool InProgress { get; set; }
 
     [Parameter] public EventCallback<GameType> OnPick { get; set; }
+
+    /// <summary>"Surprise me", with the games the filters are showing; none hides the button (e.g. while online).</summary>
+    [Parameter] public EventCallback<IReadOnlyList<GameType>> OnSurprise { get; set; }
 
     /// <summary>Today's puzzle, shown above the games (none hides the card, e.g. while online).</summary>
     [Parameter] public BoardGames.App.Core.Puzzles.Puzzle? Daily { get; set; }

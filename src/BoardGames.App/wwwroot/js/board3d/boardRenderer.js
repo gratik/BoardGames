@@ -344,7 +344,7 @@ class BoardRenderer {
         this.pace = prev ? Math.max(90, Math.min(360, (now - this.lastUpdate) * 0.7)) : 360;
         this.lastUpdate = now;
 
-        const key = [state.game, state.size, state.depth, state.perspective,
+        const key = [state.game, state.size, state.depth, state.perspective, this.smallCanvas(), // a phone's layout puts trays above and below
             state.depth > 1 && state.perspective ? state.spacing : '',
             normaliseHex(state.xColor), normaliseHex(state.oColor), state.players ?? 2, state.variant ?? 0, ['Dominoes', 'CrazyEights', 'GinRummy', 'Cribbage', 'Hearts', 'Whist', 'Spades', 'Baloot', 'Belot', 'Mahjong', 'Goofspiel', 'LiarsDice'].includes(state.game) ? state.viewer : '', (state.colours ?? []).slice(2).join(','),
             STONE_GAMES.has(state.game) ? this.gfx.traditionalStones : '',
@@ -413,7 +413,7 @@ class BoardRenderer {
         this.hoverCell = -1;
 
         this.factory = new PieceFactory(B, this.scene, this.mats, { xColor: state.xColor, oColor: state.oColor, all: state.colours }, { traditionalStones: this.gfx.traditionalStones });
-        this.board = buildBoard(B, this.scene, this.mats, state);
+        this.board = buildBoard(B, this.scene, this.mats, { ...state, compact: this.smallCanvas() });
         this.board.root.getChildMeshes().forEach(m => {
             if (m.name.startsWith('c4-rail') || m.name.startsWith('c4-foot') || m.name.startsWith('c4-bottom') || m.name === 'cb-shield') {
                 this.shadows.addShadowCaster(m);

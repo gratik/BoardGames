@@ -67,3 +67,20 @@
 
 .sound-credits p { margin: 0 0 0.25rem; }
 .sound-credits ul { margin: 0; padding-left: 1.1rem; }
+
+.sound-fold { display: none; }
+
+@media (max-width: 600px) {
+    .sound-fold {
+        display: block;
+        flex-basis: 100%;
+        padding: 0.1rem 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .sound-bar:not(.is-open) > :not(.sound-fold) { display: none; }
+}

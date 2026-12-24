@@ -114,7 +114,11 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         await page.WaitForSelectorAsync(".lobby-card");
         for (var attempt = 0; attempt < 20 && await lobby.IsVisibleAsync(); attempt++)
         {
-            await page.Locator(".lobby-card").First.ClickAsync();
+            // The card asks how to play; the first click may have gone before the page was connected.
+            var friend = page.Locator(".start-choice[data-choice=Friend]");
+            if (!await friend.IsVisibleAsync()) await page.Locator(".lobby-card").First.ClickAsync();
+            try { await friend.ClickAsync(new() { Timeout = 1500 }); }
+            catch (TimeoutException) { continue; }
             try { await lobby.WaitForAsync(new() { State = WaitForSelectorState.Detached, Timeout = 1500 }); }
             catch (TimeoutException) { }
         }

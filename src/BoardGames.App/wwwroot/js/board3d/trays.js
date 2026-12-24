@@ -6,7 +6,8 @@ export const trayMethods = {
     /**
      * Two wooden trays beside the board. Pieces X has taken sit in the right-hand tray starting
      * at X's end of the board; pieces O has taken sit in the left-hand tray from O's end.
-     * The trays belong to the board, so the camera frames them too.
+     * The trays belong to the board, so the camera frames them too. On a phone they lie along each
+     * player's edge of the board instead, so the board can fill the width.
      */
     buildTrays() {
         const B = this.B;
@@ -15,29 +16,42 @@ export const trayMethods = {
         const keys = [...this.board.cells.keys()];
         const first = this.cellPos(Math.min(...keys)), last = this.cellPos(Math.max(...keys));
         const y = first.y;
-        const length = box.max.z - box.min.z - 0.2;
+        const across = this.smallCanvas();
+        const length = (across ? box.max.x - box.min.x : box.max.z - box.min.z) - 0.2;
         const mat = this.mats.wood('tray', '#4a2f1b', '#2e1c0f', 11, 0.35);
         const felt = this.mats.plastic('#1f3b2d', { gloss: 0.05 });
-        const make = (name, x) => {
-            const tray = B.MeshBuilder.CreateBox(name, { width: 1.05, depth: length, height: 0.14 }, this.scene);
-            tray.position.set(x, y - 0.07, box.center.z);
+        const make = (name, x, z) => {
+            const tray = B.MeshBuilder.CreateBox(name, { width: across ? length : 1.05, depth: across ? 1.05 : length, height: 0.14 }, this.scene);
+            tray.position.set(x, y - 0.07, z);
             tray.material = mat;
             tray.receiveShadows = true;
             tray.isPickable = false;
             tray.parent = this.board.root;
-            const lining = B.MeshBuilder.CreateGround(name + '-felt', { width: 0.85, height: length - 0.2 }, this.scene);
-            lining.position.set(x, y + 0.002, box.center.z);
+            const lining = B.MeshBuilder.CreateGround(name + '-felt', { width: across ? length - 0.2 : 0.85, height: across ? 0.85 : length - 0.2 }, this.scene);
+            lining.position.set(x, y + 0.002, z);
             lining.material = felt;
             lining.receiveShadows = true;
             lining.isPickable = false;
             lining.parent = this.board.root;
             this.shadows.addShadowCaster(tray);
         };
-        const right = box.max.x + 0.75, left = box.min.x - 0.75;
-        make('tray-x', right);
-        make('tray-o', left);
         // Direction from each player's end of the board towards the middle.
         const towardsO = Math.sign(first.z - last.z) || 1;
+        if (across) {
+            const near = box.min.z - 0.75, far = box.max.z + 0.75;
+            const xEdge = towardsO > 0 ? near : far, oEdge = towardsO > 0 ? far : near;
+            make('tray-x', box.center.x, xEdge);
+            make('tray-o', box.center.x, oEdge);
+            const start = box.min.x + 0.35;
+            return {
+                y, length, across,
+                2: { z: xEdge, from: start, dir: 1 },
+                1: { z: oEdge, from: start, dir: 1 },
+            };
+        }
+        const right = box.max.x + 0.75, left = box.min.x - 0.75;
+        make('tray-x', right, box.center.z);
+        make('tray-o', left, box.center.z);
         return {
             y, length,
             // Pieces O lost were taken by X: X's tray.
@@ -51,7 +65,8 @@ export const trayMethods = {
         const span = this.trays.length - 0.5;
         const step = Math.min(0.62, span / Math.max(n, 1));
         const start = t.from - t.dir * 0.15; // a little in from the board's end
-        return new this.B.Vector3(t.x, this.trays.y, start + t.dir * (k * step));
+        const along = start + t.dir * (k * step);
+        return this.trays.across ? new this.B.Vector3(along + 0.15, this.trays.y, t.z) : new this.B.Vector3(t.x, this.trays.y, along);
     },
 
     clearTrays() {

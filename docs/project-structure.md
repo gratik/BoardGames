@@ -137,7 +137,8 @@ BoardGames.App/
 │   │   ├── StatsPanel.razor
 │   │   └── ProgressPanel.razor  # This game's record + achievements list
 │   ├── Dialogs/
-│   │   └── HelpDialog.razor     # Help modal: sidebar from GameCatalog, page per game
+│   │   ├── HelpDialog.razor     # Help modal: sidebar from GameCatalog, page per game
+│   │   └── StartDialog.razor    # "How do you want to play?", the first time a game is opened
 │   └── Help/
 │       └── {GameType}Help.razor # One rules page per game (ChessHelp.razor, GoHelp.razor…)
 │   └── History/

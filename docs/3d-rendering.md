@@ -56,6 +56,10 @@ No binary assets are needed: every texture, background and model is generated in
 
 Animation speed adapts to how quickly updates arrive, so fast CvC games never lag behind the engine. Dust needs the *effects* graphics switch; with *animations* off every move lands instantly.
 
+### Phones
+
+On a canvas up to 600px wide (`smallCanvas()` in `camera.js`) the width decides a flat board's size while the height goes spare. So `homeAngles()` looks from higher up, the fit leaves less margin, capture trays lie above and below the board, and `buildBoard` gets `state.compact`, which does the same for Shogi's piece stands. The board is rebuilt when a canvas crosses that width and the next change arrives. A new board with things at its sides should lay them out this way when `state.compact` is set.
+
 ### Capture trays
 
 In Draughts, Take the Brain, Chess, Breakthrough, Hnefatafl, Xiangqi and Janggi (`CAPTURE_GAMES`, matching `GameDescriptor.ShowsCaptures`) `buildTrays()` adds two felt-lined wooden trays beside the board, as part of the board so the camera frames them. Pieces X has taken sit in the right tray from X's end of the board; pieces O has taken sit in the left tray from O's end.

@@ -8,6 +8,7 @@ This guide walks through implementing a new board game from scratch. Follow ever
 - [ ] Implement `IGameRules`
 - [ ] Add one entry to `GameCatalog.All` (name, rules class, board size, side names)
 - [ ] Give it a kind in `GameCategories` (`Core/Models/GameCategory.cs`): the start screen's and Help's filters use it, and `GameCategoryTests` fails without one
+- [ ] Give it a length and how hard it is to learn in `GameTraits` (`Core/Models/GameTraits.cs`): the start screen's "help me choose" lists use them, and `GameTraitsTests` fails without them
 - [ ] Make its start-screen still: run the app and `tools/render-previews` (see [UI and components](ui-and-components.md)); add it to `DEALT` there if it starts on an empty table
 - [ ] Two players, no luck, nothing hidden: give it a scale in `Core/Review/ReviewScale.cs` for the game review; anything else goes in `GameReviewer.Unsupported` (a test fails until one is done)
 - [ ] Add the rules page `Components/Help/{GameType}Help.razor`

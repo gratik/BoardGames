@@ -18,6 +18,17 @@ None open.
 - [ ] **Turn to Stone for three and four gangs**: an idea from building it (2026-12-24), not asked for yet. The temple has room; the computer would need a search for more than two sides.
 - [ ] **Six Feathers: "Report this question"**: a button that copies the question's number and text to send to Barry. Nothing is sent anywhere.
 
+## Making it more fun
+
+Suggested and approved by Barry on 24 December 2026, along with four about getting into a game faster (done, in `completed.md`). Suggested order; ask before starting on them.
+
+- [ ] **Games night** — friends play a series of short games, online or on one device, with a running scoreboard and a winner at the end. Like the Gauntlet, but against each other. *Suggested first.*
+- [ ] **Hints that explain** — a hint now gives a stock line for the difficulty ("This move is a strong strategic choice"). Say why instead: takes a piece, blocks their line, gets a piece out of danger. The commentator already works some of this out.
+- [ ] **Rivals who remember you** — Blaze, Magpie and Echo mention your past games ("That's two you owe me"), and there is a ladder of rivals to climb.
+- [ ] **Rewards you can use** — world tour stops and achievements unlock new boards, pieces and tables. Nothing that is free today gets locked.
+- [ ] **A daily challenge to share** — the same deal or dice for everyone, with a score to send to friends. There are 38 puzzles, so the daily puzzle comes round again in about five weeks.
+- [ ] **More online reactions** — rooms have 👍 👏 😮 😂 🔥 🤝; add a few short phrases ("Good game", "Your turn!"). No typing, so nothing to moderate.
+
 ## Rules left out, to add later
 
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.

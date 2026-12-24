@@ -4,7 +4,11 @@
 @* The sound bar under the board: music, effects and ambience each with an on/off switch and a
    volume, the track playing (with skip) and the music credits. Settings live in localStorage
    through wwwroot/js/audioSettings.js; the header's Mute still silences everything. *@
-<section class="sound-bar @(Muted ? "is-muted" : null)" aria-label="Sound and music">
+<section class="sound-bar @(Muted ? "is-muted" : null) @(_open ? "is-open" : null)" aria-label="Sound and music">
+    @* Phones only: the switches and volumes fold behind this, so the board has the room. *@
+    <button class="sound-fold" aria-expanded="@Pressed(_open)" @onclick="() => _open = !_open">
+        <span aria-hidden="true">@(Muted ? "🔇" : "🔊")</span> Sound and music <span aria-hidden="true">@(_open ? "▴" : "▾")</span>
+    </button>
     <div class="sound-group sound-music">
         <button class="sound-toggle @(_s.MusicOn ? null : "is-off")" aria-pressed="@Pressed(_s.MusicOn)"
                 title="@(_s.MusicOn ? "Turn music off" : "Turn music on")" @onclick="ToggleMusicAsync">
@@ -56,6 +60,7 @@
 
     private Settings _s = new();
     private bool _showCredits;
+    private bool _open;
     private List<Credit> _credits = [];
     private DotNetObjectReference<SoundControls>? _self;
     private int? _watchId;

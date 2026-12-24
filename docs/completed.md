@@ -430,6 +430,13 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Highstead** (2026-12-24): climb and build (like Santorini): two builders each on 5×5, step then build, first onto a third storey wins. Hard searches up to six turns ahead.
 - [x] **Cornerstones** (2026-12-24): polyomino placing (like Blokus) for 2 to 4: 21 shapes a colour, touching their own only at corners; a quick 14×14 game for two and the full 20×20.
 
+## Making it more fun (suggested and approved 2026-12-24)
+
+- [x] **Games first on the start screen** (2026-12-24): none of the 106 games showed until you scrolled. The daily puzzle, CvC TV and Gauntlet cards are now one short row (three small tiles on a phone), and the views and kinds each take one scrolling row on a phone.
+- [x] **Help me choose** (2026-12-24): lists for how many are playing, how long you have and how hard it is to learn, and a *Surprise me* button that picks from the games showing. Lengths and ease are our own estimates, in `GameTraits`; a test fails for a game without them.
+- [x] **A better first game** (2026-12-24): new visitors landed in Pass and play, moving both sides. The first time you open a game it now asks how: teach me, play the computer, play a friend here, or play online. Asked once per game, and not for games already played.
+- [x] **Bigger boards on phones** (2026-12-24): boards are seen from higher up and fill the width, capture trays and Shogi's piece stands lie above and below the board instead of beside it, and the sound switches fold behind one button.
+
 ## Our own inventions
 
 - [x] **Turn to Stone** (2026-12-24): Barry asked for a game of our own, "challenging at different levels" and above all fun, and not a derivative of an existing one. However far your thief moves, the Gorgon sisters turn that far too. A first idea with smugglers and a lighthouse was dropped because Insel der Schmuggler already has both. Three rule sets, three levels, a 3D temple, help, history and tutorial.

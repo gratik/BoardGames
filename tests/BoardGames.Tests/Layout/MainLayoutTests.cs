@@ -167,6 +167,7 @@ public class MainLayoutTests : BunitContext
         {
             cut.Find(".game-picker-button").Click();
             cut.FindAll(".game-picker-menu [role=menuitemradio]").First(i => i.TextContent.Contains(name)).Click();
+            cut.Find(".start-choice[data-choice=Computer]").Click(); // asked the first time each game is opened
         }
         string OpenHelp()
         {

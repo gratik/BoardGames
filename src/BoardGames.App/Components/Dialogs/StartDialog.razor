@@ -1,0 +1,80 @@
+@using BoardGames.App.ViewModels
+@* "How do you want to play?": asked the first time a game is opened, and for each surprise game. *@
+<div class="start-backdrop" @onclick="OnCancel">
+    <div class="start-dialog" role="dialog" aria-modal="true" aria-labelledby="start-title" @onclick:stopPropagation @onkeydown="OnKeyDown">
+        <button class="start-close" aria-label="Close" title="Close" @onclick="OnCancel">✕</button>
+        <div class="start-art" style="background-image: url('images/previews/@(Game).webp')" aria-hidden="true">
+            <span class="start-icon">@Descriptor.Icon</span>
+        </div>
+        <div class="start-body">
+            <h2 id="start-title" class="start-title">@Descriptor.Name</h2>
+            <p class="start-tagline">@Descriptor.Tagline</p>
+            <p class="start-facts">
+                <span>👥 @GameTraits.Players(Descriptor)</span>
+                <span>⏱ @GameTraits.Name(GameTraits.Length(Game))</span>
+                <span>🎓 @GameTraits.Name(GameTraits.Ease(Game))</span>
+            </p>
+            <div class="start-choices">
+                @if (HasLesson)
+                {
+                    <button class="start-choice" data-choice="Learn" @ref="_first" @onclick="() => OnChoose.InvokeAsync(StartChoice.Learn)">
+                        <span class="start-choice-icon" aria-hidden="true">🎓</span>
+                        <span><strong>Teach me</strong><small>A short lesson on the board, step by step</small></span>
+                    </button>
+                }
+                <button class="start-choice" data-choice="Computer" @onclick="() => OnChoose.InvokeAsync(StartChoice.Computer)">
+                    <span class="start-choice-icon" aria-hidden="true">@(Descriptor.Solo ? "▶" : "🤖")</span>
+                    @if (Descriptor.Solo)
+                    {
+                        <span><strong>Play</strong><small>Straight in, on your own</small></span>
+                    }
+                    else
+                    {
+                        <span><strong>Play the computer</strong><small>Change its level at any time</small></span>
+                    }
+                </button>
+                @if (!Descriptor.Solo)
+                {
+                    <button class="start-choice" data-choice="Friend" @onclick="() => OnChoose.InvokeAsync(StartChoice.Friend)">
+                        <span class="start-choice-icon" aria-hidden="true">👋</span>
+                        <span><strong>Play a friend here</strong><small>Take turns on this screen</small></span>
+                    </button>
+                    @if (CanPlayOnline)
+                    {
+                        <button class="start-choice" data-choice="Online" @onclick="() => OnChoose.InvokeAsync(StartChoice.Online)">
+                            <span class="start-choice-icon" aria-hidden="true">🌐</span>
+                            <span><strong>Play online</strong><small>Invite a friend, or play whoever is waiting</small></span>
+                        </button>
+                    }
+                }
+            </div>
+            @if (OnAnother.HasDelegate)
+            {
+                <button class="start-another" @onclick="OnAnother">🎲 Show me another</button>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public GameType Game { get; set; }
+    [Parameter] public bool HasLesson { get; set; }
+    [Parameter] public bool CanPlayOnline { get; set; }
+    [Parameter] public EventCallback<StartChoice> OnChoose { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    /// <summary>Offers a different surprise game; none hides the button.</summary>
+    [Parameter] public EventCallback OnAnother { get; set; }
+
+    private ElementReference _first;
+    private GameDescriptor Descriptor => GameCatalog.Get(Game);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || !HasLesson) return;
+        try { await _first.FocusAsync(); } // the keyboard starts in the dialog, and Escape reaches it
+        catch (Exception) { } // best effort: the page may be gone
+    }
+
+    private Task OnKeyDown(KeyboardEventArgs e) => e.Key == "Escape" ? OnCancel.InvokeAsync() : Task.CompletedTask;
+}
