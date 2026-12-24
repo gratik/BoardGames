@@ -234,6 +234,7 @@ window.bgMusic = (function () {
         Smallholding: 'polder',
         Tilewright: 'lute',
         TileRummy: 'lounge',
+        Wordweave: 'cooljazz',
         Highstead: 'andalus',
         Cornerstones: 'lounge',
     };

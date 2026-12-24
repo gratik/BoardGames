@@ -137,5 +137,6 @@ public enum GameType
     Motley,
     Smallholding,
     Tilewright,
-    TileRummy
+    TileRummy,
+    Wordweave
 }

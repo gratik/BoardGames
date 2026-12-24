@@ -504,6 +504,15 @@ public static class TutorialCatalog
             Say("Tiles that stand side by side make a set, so leave a gap between sets. After your first sets you may move everything on the table, as long as it is all in sets again when you end your turn."),
             Say("If you get in a muddle, put it all back and start the turn again. " + Finish),
         ]),
+        new(GameType.Wordweave,
+        [
+            Say("Lay words on the board like a crossword. Rare letters are worth more, and coloured squares multiply a letter or a whole word."),
+            Do("First take your letters: press the button.", 100007, 899),
+            Play("Click a letter on your rack, then a square. The first word must cover the star in the middle."),
+            Say("All the letters of a turn go in one line. When they make words, a button shows what they score. Every line of letters on the board must be a word."),
+            Say("Words are checked for you, so nothing wrong can be played. If you're stuck, take the letters back, swap some, or pass."),
+            Say("Using all seven letters at once earns 40 points more. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

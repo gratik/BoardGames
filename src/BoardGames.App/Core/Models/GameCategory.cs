@@ -171,6 +171,7 @@ public static class GameCategories
         [GameType.Smallholding] = GameCategory.Territory,
         [GameType.Tilewright] = GameCategory.CardsAndTiles,
         [GameType.TileRummy] = GameCategory.CardsAndTiles,
+        [GameType.Wordweave] = GameCategory.CardsAndTiles,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

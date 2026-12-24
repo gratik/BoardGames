@@ -54,6 +54,7 @@ None open.
 - [ ] **Homeworlds**: the game for three or more players, with its secret good and evil roles.
 - [ ] **Tilewright**: the open wall (the back of the board in Azul), where each player chooses where a colour goes.
 - [ ] **Tile Rummy**: a joker on the table may only be taken if the tile it stands for is put in its place; a match over several rounds with points; a clock on each turn.
+- [ ] **Wordweave**: playing with challenges, where a wrong word may be laid and another player can call it; word lists in British spelling and in other languages.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -130,7 +131,6 @@ Barry asked for open-source or derived versions of popular games. Game rules can
 
 - [ ] **Island settling and trading** (like Catan; open-source Pioneers): hex island, roll for resources, trade, build roads and towns to 10 points.
 - [ ] **World conquest** (like Risk; open-source TripleA and Domination): armies, dice battles, continents. Could use the world map.
-- [ ] **Crossword tiles** (like Scrabble): letter tiles on a premium-square board; reuses Letter Maze's word list.
 - [ ] **Action cards on Crazy Eights** (like Uno, itself from Mau-Mau): skip, reverse, draw two, wild draw four, as a Crazy Eights variant.
 - [ ] **Country-house mystery** (like Cluedo): move through rooms, suggest and disprove to find who, where and with what.
 - [ ] **Working together against the board** (like Pandemic): the first fully cooperative game in the app.

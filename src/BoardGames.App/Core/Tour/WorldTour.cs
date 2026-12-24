@@ -309,6 +309,8 @@ public static class WorldTour
                 "Glazed tiles taken by colour for a wall, in the family of Azul by the German designer Michael Kiesling, the Game of the Year in Germany in 2018."),
             new(GameType.TileRummy, "Israel", "1950s",
                 "Rummy with numbered tiles, in the family of Rummikub, whose first sets Ephraim Hertzano made by hand with his family."),
+            new(GameType.Wordweave, "United States", "1931",
+                "Words laid crossword fashion, in the family of Scrabble, which the architect Alfred Butts of New York first called Criss-Crosswords."),
             new(GameType.TakeTheBrain, "Family board game", "1970s",
                 "A 1970s family game with arrows on every square deciding where the pieces may go."),
             new(GameType.RainbowTrail, "Made for this collection", "New",

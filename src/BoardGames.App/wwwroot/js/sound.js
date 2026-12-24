@@ -436,6 +436,11 @@ window.tttSound = (function () {
             voice: 'piano', tune: 'major', root: 62, beat: 0.12,
             land: () => { noise(0.03, { freq: 2300, q: 3, gain: 0.5 }); tone(520, 0.04, { gain: 0.09 }); },
         },
+        Wordweave: {
+            // A wooden letter set down.
+            voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.13,
+            land: () => { noise(0.035, { freq: 1500, q: 2.5, gain: 0.45 }); tone(300, 0.05, { gain: 0.1 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

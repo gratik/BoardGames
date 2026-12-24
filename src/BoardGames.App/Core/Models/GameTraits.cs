@@ -163,6 +163,7 @@ public static class GameTraits
         [GameType.Smallholding] = (GameLength.Quick, GameEase.Easy),
         [GameType.Tilewright] = (GameLength.Medium, GameEase.Some),
         [GameType.TileRummy] = (GameLength.Medium, GameEase.Some),
+        [GameType.Wordweave] = (GameLength.Long, GameEase.Some),
         [GameType.Homeworlds] = (GameLength.Medium, GameEase.Hard),
     };
 
