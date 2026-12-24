@@ -181,6 +181,7 @@ public static class GameTraits
         [GameType.MarketTown] = (GameLength.Medium, GameEase.Some),
         [GameType.BranchLines] = (GameLength.Long, GameEase.Easy),
         [GameType.Landfall] = (GameLength.Long, GameEase.Some),
+        [GameType.Continents] = (GameLength.Long, GameEase.Some),
         [GameType.Homeworlds] = (GameLength.Medium, GameEase.Hard),
     };
 

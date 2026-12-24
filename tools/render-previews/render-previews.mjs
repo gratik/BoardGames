@@ -17,7 +17,7 @@ import path from 'node:path';
 const url = process.argv[2] ?? 'http://localhost:5199';
 const outDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/BoardGames.App/wwwroot/images/previews');
 const WIDTH = 640, HEIGHT = 360;
-const DEALT = new Set(['Landfall', 'BranchLines', 'MarketTown', 
+const DEALT = new Set(['Continents', 'Landfall', 'BranchLines', 'MarketTown', 
     'Picnic', 'SneezingDragons', 'Whispers', 'Wordweave', 'TileRummy', 'Tilewright', 'Smallholding', 'Motley', 'Lapidary', 'Sueca',
     'Tarneeb', 'Briscola', 'Zole', 'Skat', 'Marias', 'Jass', 'FiveHundred', 'Tarok', 'Scopa', 'Chkobba',
     'Casino', 'Durak', 'Zsir', 'Murlan', 'TienLen', 'DouDizhu', 'Cornerstones', 'Highstead', 'Timberstack', 'TurnToStone',

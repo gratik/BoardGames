@@ -64,6 +64,7 @@ None open.
 - [ ] **Market Town**: showing or hiding the Watchdog by choice (it always guards), holding coins back, and the action cards of the later sets.
 - [ ] **Branch Lines**: a fifth player, paying with more engines than needed, and the ferries, tunnels and stations of the later maps.
 - [ ] **Landfall**: offers of several kinds of goods at once, offers and counter-offers made by the players whose turn it isn't, choosing whom to offer to, and the larger island for five and six.
+- [ ] **Continents**: choosing which three cards to hand in, choosing how many dice to throw, placing the first armies one at a time in turn, and secret missions.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -128,7 +129,6 @@ Also worth a look, from an earlier list: Entropy (1977) and Black Box (1976, sol
 
 Barry asked for open-source or derived versions of popular games. Game rules can be used freely; names, art, characters and look can't, so each gets its own name and look. Open-source versions exist for some (noted), but they're in other languages and licences (often GPL), so they're a reference for rules, not code to copy. Already in the app, so left out: Monopoly (The Landlord's Game), The Game of Life (Swings and Roundabouts), Jenga (Timberstack), Sorry! (Knockabout), Yahtzee (Yacht), Stratego (L'Attaque), Carcassonne (Shires), Boggle (Letter Maze), Battleship, Connect Four, Othello, Mastermind (Code Breaker), Guess Who (Face Facts), Quoridor (Hedgerow), Quarto (Fourfold), Abalone (Overboard), Ataxx (Outbreak).
 
-- [ ] **World conquest** (like Risk; open-source TripleA and Domination): armies, dice battles, continents. Could use the world map.
 - [ ] **Country-house mystery** (like Cluedo): move through rooms, suggest and disprove to find who, where and with what.
 - [ ] **Working together against the board** (like Pandemic): the first fully cooperative game in the app.
 - [ ] **Word spies** (like Codenames): give one-word clues to find your team's words. Hard: the computer needs a sense of word meaning.

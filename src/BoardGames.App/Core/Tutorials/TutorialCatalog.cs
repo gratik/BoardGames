@@ -621,6 +621,15 @@ public static class TutorialCatalog
             Say("To trade, click one of your goods, then the good you want in the bank. The bank asks four for one, or fewer at a harbour. You can also offer it to the others."),
             Say("On a seven nobody gets anything. Whoever holds more than seven cards gives up half, and the smuggler moves to block a land and take a card. " + Finish),
         ]),
+        new(GameType.Continents,
+        [
+            Say("Take the world, region by region. In the short game the first to hold 26 of the 40 regions wins."),
+            Do("First share out the regions: press the button.", 100007, 399),
+            Play("Place your armies: a click on one of your regions puts one there, and a button puts the rest beside it. Think of the borders of a continent you nearly hold."),
+            Say("Each turn brings new armies: one for every three regions, and more for a whole continent. The list on the map shows how many."),
+            Say("Then attack. Click your region and one next to it. You throw up to three dice, the defender two. The highest are compared, then the next, and a tie is won by the defender."),
+            Say("If you took a region this turn you get a card at the end of it. Three alike, or three different, can be handed in for more armies. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),
