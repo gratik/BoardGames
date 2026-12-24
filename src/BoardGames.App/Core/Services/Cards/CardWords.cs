@@ -11,6 +11,9 @@ public static class CardWords
     /// <summary>The first of the 22 tarot trumps: I is 60, XXI is 80 and the Skeench (or Fool) 81.</summary>
     public const int FirstTarot = 60;
     public static bool IsTarot(int card) => card is >= FirstTarot and < FirstTarot + 22;
+    /// <summary>The tarot pack's knights, one a suit, between the jack and the queen.</summary>
+    public const int FirstKnight = 82;
+    public static bool IsKnight(int card) => card is >= FirstKnight and < FirstKnight + 4;
 
     // ♠ ♥ ♦ ♣ in the other packs.
     private static readonly string[] LatinSuits = ["swords", "cups", "coins", "clubs"];
@@ -27,6 +30,7 @@ public static class CardWords
         Pack.Latin => $"{LatinRanks[Card.Rank(card) - 1]} of {LatinSuits[Card.Suit(card)]}",
         Pack.German => $"{GermanRanks[Card.Rank(card) - 1]} of {GermanSuits[Card.Suit(card)]}",
         Pack.Tarock when IsTarot(card) => TarotNames[card - FirstTarot],
+        Pack.Tarock when IsKnight(card) => $"Knight of {Card.SuitWords[card - FirstKnight]}",
         Pack.Tarock when Card.Rank(card) is var r and >= 11 => $"{(r == 11 ? "Jack" : r == 12 ? "Queen" : "King")} of {Card.SuitWords[Card.Suit(card)]}",
         _ => Card.Name(card),
     };
@@ -35,6 +39,7 @@ public static class CardWords
     public static (string Text, string Class) Face(Pack pack, int card)
     {
         if (pack is Pack.Tarock && IsTarot(card)) return (TarotNames[card - FirstTarot], "playing-card card-black");
+        if (pack is Pack.Tarock && IsKnight(card)) return ($"C{Card.Suits[card - FirstKnight]}", card - FirstKnight is 1 or 2 ? "playing-card card-red" : "playing-card card-black");
         string[] marks = pack switch { Pack.Latin => ["⚔", "🏆", "🪙", "🌿"], Pack.German => ["🍃", "♥", "🔔", "🌰"], _ => Card.Suits };
         string rank = pack switch
         {

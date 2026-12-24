@@ -24,3 +24,41 @@ export const briscola = cardTable({
     name: 'briscola', pack: 'Latin', hand: 3, perRow: 3, mirror: true, cloth: '#2d6a3e', border: '#efe3c0', wood: ['#8a5a30', '#4a2c14'],
     pattern: band(150, (ctx, k) => { ctx.fillStyle = ['rgba(240,240,230,0.5)', 'rgba(192,38,45,0.6)', 'rgba(20,60,30,0.6)'][k % 3]; ctx.fillRect(-60, -5, 120, 10); }),
 });
+
+// Latvian: dark red wool with the woven belt of Lielvārde round the edge.
+export const zole = cardTable({
+    name: 'zole', hand: 10, perRow: 10, cloth: '#7a1f22', border: '#f0e6d2', wood: ['#a9814e', '#6a4a28'],
+    pattern: band(40, (ctx, k) => { ctx.strokeStyle = '#f0e6d2'; ctx.lineWidth = 4; ctx.beginPath(); if (k % 2) { ctx.moveTo(-12, -12); ctx.lineTo(12, 12); ctx.moveTo(12, -12); ctx.lineTo(-12, 12); } else { ctx.moveTo(0, -13); ctx.lineTo(13, 0); ctx.lineTo(0, 13); ctx.lineTo(-13, 0); ctx.closePath(); } ctx.stroke(); }),
+});
+
+// A German inn: plain oak-green cloth and a chequered edge.
+export const skat = cardTable({
+    name: 'skat', hand: 12, perRow: 12, cloth: '#2f5a35', border: '#e9dcb8', wood: ['#7a5228', '#3e2611'],
+    pattern: band(28, (ctx, k) => { ctx.fillStyle = k % 2 ? 'rgba(255,255,255,0.75)' : 'rgba(38,84,150,0.8)'; ctx.fillRect(-14, -10, 14, 10); ctx.fillRect(0, 0, 14, 10); ctx.fillStyle = k % 2 ? 'rgba(38,84,150,0.8)' : 'rgba(255,255,255,0.75)'; ctx.fillRect(0, -10, 14, 10); ctx.fillRect(-14, 0, 14, 10); }),
+});
+
+// Moravian embroidery on a dark blue cloth.
+export const marias = cardTable({
+    name: 'marias', pack: 'German', hand: 12, perRow: 12, cloth: '#27375c', border: '#e8d9a8', wood: ['#8a5a30', '#4a2c14'],
+    pattern: band(64, (ctx, k) => { for (let p = 0; p < 5; p++) { ctx.save(); ctx.rotate(p * Math.PI * 0.4); ctx.fillStyle = k % 2 ? '#d9483b' : '#e5b32c'; ctx.beginPath(); ctx.ellipse(0, -9, 5, 8, 0, 0, 7); ctx.fill(); ctx.restore(); } ctx.fillStyle = '#f4ead0'; ctx.beginPath(); ctx.arc(0, 0, 4, 0, 7); ctx.fill(); }),
+});
+
+// Alpine: slate grey felt with a row of edelweiss.
+export const jass = cardTable({
+    name: 'jass', hand: 9, perRow: 9, mirror: true, cloth: '#3b5a52', border: '#e8e4d4', wood: ['#b08a58', '#6e4a28'],
+    pattern: band(70, ctx => { ctx.fillStyle = '#f2efe4'; for (let p = 0; p < 7; p++) { ctx.save(); ctx.rotate(p * Math.PI * 2 / 7); ctx.beginPath(); ctx.ellipse(0, -10, 4, 9, 0, 0, 7); ctx.fill(); ctx.restore(); } ctx.fillStyle = '#d9b23a'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, 7); ctx.fill(); }),
+});
+
+// Australia: red earth, with gum leaves and wattle blossom round the edge.
+export const fiveHundred = cardTable({
+    name: 'fivehundred', hand: 13, cloth: '#8a4526', border: '#f0dcb0', wood: ['#a8683c', '#54301a'],
+    pattern: band(60, (ctx, k) => { if (k % 2) { ctx.fillStyle = '#eac23a'; for (const [x, y] of [[0, -8], [-9, 2], [9, 2], [0, 8]]) { ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill(); } } else { ctx.fillStyle = '#7f9a6a'; ctx.rotate(0.6); ctx.beginPath(); ctx.ellipse(0, 0, 20, 6, 0, 0, 7); ctx.fill(); } }),
+});
+
+// Slovenia: a lime-green cloth with red carnations.
+export const tarok = cardTable({
+    // Slots 4 to 9 hold the talon, laid open in a row for the lone player to pick from.
+    table: (k, state, trick) => k < 4 ? trick(k, state) : [(k - 6.5) * 1.25, 0, 0],
+    name: 'tarok', pack: 'Tarock', hand: 19, perRow: 10, slots: 10, mirror: true, cloth: '#33523a', border: '#efe6cf', wood: ['#9a6a3c', '#4e3018'],
+    pattern: band(66, (ctx, k) => { ctx.fillStyle = k % 2 ? '#c8323a' : '#efe6cf'; for (let p = 0; p < 4; p++) { ctx.save(); ctx.rotate(p * Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, -8, 7, Math.PI * 0.9, Math.PI * 2.1); ctx.fill(); ctx.restore(); } }),
+});

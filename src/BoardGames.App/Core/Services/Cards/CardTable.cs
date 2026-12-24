@@ -27,7 +27,7 @@ public sealed class CardTable
     /// <summary>Marks a card as out of the hand's play, taken by nobody.</summary>
     public const int Gone = 9;
 
-    private const int TurnAt = 0, StageAt = 1, DealerAt = 2, HandNoAt = 3, LeaderAt = 4, CountAt = 5, OpenAt = 6, ScoreAt = 8, VoidAt = 14;
+    private const int TurnAt = 0, StageAt = 1, DealerAt = 2, HandNoAt = 3, LeaderAt = 4, CountAt = 5, OpenAt = 6, AsideAt = 7, ScoreAt = 8, VoidAt = 14;
     /// <summary>The first number free for a game's own use, in <see cref="Numbers"/>. Trick games keep theirs from Free + 26 on.</summary>
     public const int Free = 20;
 
@@ -73,7 +73,15 @@ public sealed class CardTable
     public int Voids(int seat) => Numbers[VoidAt + seat];
     public void ShowVoid(int seat, int suit) => Numbers[VoidAt + seat] |= 1 << suit;
 
-    public int Next(int seat) => (seat + 1) % Players;
+    /// <summary>The seat that has laid its cards down and takes no part, or −1.</summary>
+    public int Aside { get => Numbers[AsideAt] - 1; set => Numbers[AsideAt] = value + 1; }
+    /// <summary>How many cards make a trick.</summary>
+    public int TrickSize => Aside < 0 ? Players : Players - 1;
+    /// <summary>Whether the trick on the table is finished.</summary>
+    public bool TrickFull => TrickCount == TrickSize;
+
+    /// <summary>The seat after this one, passing over one that is sitting out.</summary>
+    public int Next(int seat) => (seat + 1) % Players is var n && n == Aside ? (n + 1) % Players : n;
 
     public CardTable(int players, int variant = 0)
     {
@@ -108,6 +116,7 @@ public sealed class CardTable
         Array.Clear(Where);
         Picked.Clear();
         Open = 0;
+        Aside = -1;
         for (int s = 0; s < MaxSeats; s++) Numbers[VoidAt + s] = 0;
         Array.Clear(Numbers, Free, NumberCount - Free);
     }
@@ -122,11 +131,7 @@ public sealed class CardTable
     public List<(int Seat, int Card)> Trick()
     {
         var trick = new List<(int, int)>(TrickCount);
-        for (int k = 0; k < TrickCount; k++)
-        {
-            int seat = (Leader + k) % Players;
-            trick.Add((seat, Table[seat]));
-        }
+        for (int k = 0, seat = Leader; k < TrickCount; k++, seat = Next(seat)) trick.Add((seat, Table[seat]));
         return trick;
     }
 

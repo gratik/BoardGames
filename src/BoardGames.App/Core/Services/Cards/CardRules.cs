@@ -367,7 +367,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     protected virtual void Guess(CardTable t, int me, Random rng)
     {
         var need = t.Hands.Select(h => h.Count).ToArray();
-        var pool = new List<int>(t.Stock);
+        var pool = KnowsStock(t, me) ? [] : new List<int>(t.Stock);
         var known = new List<int>[t.Players];
         for (int s = 0; s < t.Players; s++)
         {
@@ -396,11 +396,15 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
             if (!ok && strict) continue;
             for (int s = 0; s < t.Players; s++) if (hands[s] is not null) { t.Hands[s].Clear(); t.Hands[s].AddRange(hands[s]); }
             if (hidden > 0) { PutHidden(t, left.GetRange(0, hidden)); left.RemoveRange(0, hidden); }
+            if (KnowsStock(t, me)) return;
             t.Stock.Clear();
             t.Stock.AddRange(left);
             return;
         }
     }
+
+    /// <summary>Whether a seat knows what lies in the stock (a talon it buried itself).</summary>
+    protected virtual bool KnowsStock(CardTable t, int seat) => false;
 
     /// <summary>Adds cards hidden elsewhere (a talon) to the unseen ones, and says how many there are.</summary>
     protected virtual int HideMore(CardTable t, int me, List<int> pool) => 0;

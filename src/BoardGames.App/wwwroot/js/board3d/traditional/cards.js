@@ -46,7 +46,7 @@ export function cardMesh(f, pack, id, parent, y = 0) {
  * in the middle lies, as (k, state, trickPlace) → [x, z, turn, lift]; slots: how many there are; cloth: the colours;
  * mirror: play goes to the right.
  */
-export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slots = 4, table, mirror = false, cloth = '#1f5a3a', border = '#d6b260', pattern, wood = ['#5a3418', '#2a160a'], stock = [-3.3, 0.1], turned = [-2.1, 0.1] }) {
+export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slots = 4, table, mirror = false, cloth = '#1f5a3a', border = '#d6b260', pattern, wood = ['#5a3418', '#2a160a'], stock = [-2.65, 1.9], turned = [-1.47, 1.9] }) {
     const trick = (k, state) => { const p = place(k, state, mirror); return [...turn(p, 0, -1.15).map((v, a) => a ? v * 0.95 : v * 0.82), YAW[p]]; };
     const spotOf = (k, state) => (table ?? trick)(k, state, trick);
     const step = Math.min(0.78, 10.4 / Math.max(1, perRow - 1));
@@ -79,8 +79,8 @@ export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slo
             }
             for (let seat = 0; seat < (state.players ?? 4); seat++) {
                 const p = place(seat, state, mirror);
-                board.spot(PLATE + seat, ...turn(p, 0, -3.15), 1.7, 0.6);
-                board.spot(PILE + seat, ...turn(p, 4.1, -3.0).map((v, a) => p % 2 && a ? v * 0.95 : v), W, D);
+                board.spot(PLATE + seat, ...(p % 2 ? [p === 1 ? -4.45 : 4.45, 0] : turn(p, 0, -3.15)), 1.7, 0.6);
+                board.spot(PILE + seat, ...(p % 2 ? [p === 1 ? -4.4 : 4.4, p === 1 ? -2.0 : 2.0] : turn(p, 4.1, -3.0)), p % 2 ? D : W, p % 2 ? W : D);
                 for (let k = 0; k < hand; k++) {
                     const [x, z, , lift, s] = handAt(seat, k, state);
                     board.spot(handCell(seat, k), x, z, p % 2 ? D : s, p % 2 ? s : D, lift);

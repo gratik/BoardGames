@@ -94,7 +94,8 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
 
 /** The material of a card's face in the given pack ('French', 'Latin', 'German' or 'Tarock'). */
 export function faceOf(f, pack, id) {
-    if (pack === 'Tarock' && id >= 60) return tarot(f, id - 60);
+    if (pack === 'Tarock' && id >= 60 && id < 82) return tarot(f, id - 60);
+    if (pack === 'Tarock' && id >= 82) return knight(f, id - 82);
     if (pack !== 'Latin' && pack !== 'German') return f.klondikeFace(id);
     const suit = Math.floor(id / 13), rank = id % 13 + 1, colour = (pack === 'Latin' ? LATIN : GERMAN)[suit];
     const word = pack === 'Latin' ? (rank > 10 ? `${rank - 1}` : `${rank}`) : { 1: 'A', 11: 'U', 12: 'O', 13: 'K' }[rank] ?? `${rank}`;
@@ -112,6 +113,18 @@ export function faceOf(f, pack, id) {
         if (rank === 1) { sign(ctx, pack, suit, w / 2, h / 2, 170); return; }
         const top = 104, bottom = h - 104;
         for (const [x, y] of LAYOUTS(76, w / 2, w - 76)[rank]) sign(ctx, pack, suit, x, top + (bottom - top) * y, rank > 7 ? 46 : 54);
+    }, { gloss: 0.35 });
+}
+
+/** The tarot pack's knight: a rider, with C and the French suit in the corner. */
+function knight(f, suit) {
+    const ink = suit === 1 || suit === 2 ? '#c0262d' : '#1b1b1f';
+    return f.mats.canvas(`card-knight-${suit}`, 350, 256, ctx => {
+        const w = 256, h = 350;
+        f.cardUpright(ctx); paper(ctx, w, h);
+        ctx.fillStyle = ink; ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.font = '800 62px "Segoe UI", system-ui, sans-serif'; ctx.fillText('C', 12, 8);
+        ctx.font = '700 54px "Segoe UI Symbol", "Segoe UI", sans-serif'; ctx.fillText(['♠', '♥', '♦', '♣'][suit], 62, 12);
+        figure(ctx, w, h, 12, ink, 'Latin');
     }, { gloss: 0.35 });
 }
 

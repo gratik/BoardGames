@@ -155,6 +155,12 @@ dotnet test tests/BoardGames.Tests
 | Sueca | `SuecaRules` (on `CardRules`) | Tricks for card points with an unusual order (A 7 K J Q); partners, no signals | 25×25 (20×15 shown: calls, table, hands) |
 | Tarneeb | `TarneebRules` (on `CardRules`) | Bidding for tricks and the choice of trumps, then partnership tricks; Egyptian rules with suits and doubles as a variant | 25×25 (20×15 shown: calls, table, hands) |
 | Briscola | `BriscolaRules` (on `CardRules`) | Tricks for card points with no following suit, three cards in hand and a stock to draw from; 2, 3 or 4 players | 25×25 (20×15 shown: calls, table, hands) |
+| Zole | `ZoleRules` (on `CardRules`) | Three players, one alone against two; 26 cards of which 14 are trumps; ordinary game, zole, small zole and the table | 25×25 (20×15 shown: calls, table, hands) |
+| Skat | `SkatRules` (on `CardRules`) | Three players; bidding by game value, suit games, grand and null, with or without the skat, by the official rules | 25×25 (20×15 shown: calls, table, hands) |
+| Mariáš | `MariasRules` (on `CardRules`) | Three players; trumps picked from the first seven cards, marriages, seven and hundred, betl and durch, flek | 25×25 (20×15 shown: calls, table, hands) |
+| Jass | `JassRules` (on `CardRules`) | Schieber: four players in partnerships; six contracts, Weis and Stöck, 3000 points or 1000 single | 25×25 (20×15 shown: calls, table, hands) |
+| Five Hundred | `FiveHundredRules` (on `CardRules`) | Four players in partnerships; 43 cards with a joker, kitty of three, Avondale values, misère and open misère | 25×25 (20×15 shown: calls, table, hands) |
+| Tarok | `TarokRules` (on `CardRules`) | Three players; 54 tarot cards, contracts three, two, one, beggar, solo without and klop, bonuses | 25×25 (20×15 shown: calls, table, hands) |
 
 ## Core concepts (read these first)
 

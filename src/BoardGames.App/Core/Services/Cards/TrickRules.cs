@@ -51,6 +51,9 @@ public abstract class TrickRules(Random random) : CardRules(random)
         return best.Seat;
     }
 
+    /// <summary>Who takes a finished trick, where a game has an exception to the strongest card.</summary>
+    protected virtual int Taker(CardTable t, IReadOnlyList<(int Seat, int Card)> trick) => Winning(t, trick);
+
     /// <summary>Whether a card played later takes the trick from the one winning it.</summary>
     public virtual bool Beats(CardTable t, int card, int best)
     {
@@ -62,7 +65,7 @@ public abstract class TrickRules(Random random) : CardRules(random)
     public virtual List<int> Legal(CardTable t)
     {
         var hand = t.Hands[t.Turn];
-        if (t.TrickCount == 0 || t.TrickCount == t.Players) return [.. hand];
+        if (t.TrickCount == 0 || t.TrickFull) return [.. hand];
         int led = SuitOf(t, t.Table[t.Leader]);
         var follow = hand.Where(c => SuitOf(t, c) == led).ToList();
         return follow.Count > 0 ? follow : [.. hand];
@@ -70,6 +73,12 @@ public abstract class TrickRules(Random random) : CardRules(random)
 
     /// <summary>Whether not following suit shows a void (it doesn't where following isn't compulsory).</summary>
     protected virtual bool MustFollow(CardTable t) => true;
+
+    /// <summary>Whether playing a card shows that the seat has none of the suit led.</summary>
+    protected virtual bool ShowsVoid(CardTable t, int card) => MustFollow(t) && SuitOf(t, card) != SuitOf(t, t.Table[t.Leader]);
+
+    /// <summary>A trick's points in words.</summary>
+    protected virtual string PointWord(int points) => Count(points, "point");
 
     public override IReadOnlyList<int> Moves(CardTable t) => t.Stage == PlayStage ? Legal(t) : Calls(t);
     protected virtual IReadOnlyList<int> Calls(CardTable t) => [];
@@ -87,17 +96,17 @@ public abstract class TrickRules(Random random) : CardRules(random)
     {
         if (t.Stage != PlayStage) { Call(t, code); return; }
         int seat = t.Turn;
-        if (t.TrickCount == t.Players) t.ClearTable();
+        if (t.TrickFull) t.ClearTable();
         if (t.TrickCount == 0) t.Leader = seat;
-        else if (MustFollow(t) && SuitOf(t, code) != SuitOf(t, t.Table[t.Leader])) t.ShowVoid(seat, SuitOf(t, t.Table[t.Leader]));
+        else if (ShowsVoid(t, code)) t.ShowVoid(seat, SuitOf(t, t.Table[t.Leader]));
         t.Hands[seat].Remove(code);
         t.Table[seat] = code;
         t.TrickCount++;
         t.Where[code] = CardTable.Gone;
-        if (t.TrickCount < t.Players) { t.Turn = t.Next(seat); return; }
+        if (!t.TrickFull) { t.Turn = t.Next(seat); return; }
 
         var trick = t.Trick();
-        int winner = Winning(t, trick);
+        int winner = Taker(t, trick);
         t.Numbers[TricksAt + winner]++;
         foreach (var (_, card) in trick) { t.Numbers[PointsAt + winner] += Points(t, card); t.Where[card] = winner + 1; }
         t.Piles[winner]++;
@@ -116,11 +125,11 @@ public abstract class TrickRules(Random random) : CardRules(random)
     {
         if (before.Stage != PlayStage) return TellCall(before, after, code);
         string text = $"plays the {Name(code)}";
-        if (after.TrickCount == after.Players)
+        if (after.TrickFull)
         {
             var trick = after.Trick();
-            int winner = Winning(before, trick), points = trick.Sum(x => Points(before, x.Card));
-            text += $"; {Seat(winner)} takes the trick{(points > 0 ? $" ({Count(points, "point")})" : "")}";
+            int winner = Taker(before, trick), points = trick.Sum(x => Points(before, x.Card));
+            text += $"; {Seat(winner)} takes the trick{(points > 0 ? $" ({PointWord(points)})" : "")}";
         }
         return text;
     }
@@ -132,7 +141,7 @@ public abstract class TrickRules(Random random) : CardRules(random)
     /// <summary>"Your lead." or what may be played to the trick.</summary>
     protected string TrickPrompt(CardTable t)
     {
-        if (t.TrickCount == 0 || t.TrickCount == t.Players) return "Your lead.";
+        if (t.TrickCount == 0 || t.TrickFull) return "Your lead.";
         int led = SuitOf(t, t.Table[t.Leader]);
         string word = SuitName(t, led);
         if (!MustFollow(t)) return "Play any card.";
@@ -166,7 +175,7 @@ public abstract class TrickRules(Random random) : CardRules(random)
         if (legal.Count == 1) return legal[0];
         int seat = t.Turn, trumps = Trumps(t);
         var hand = t.Hands[seat];
-        bool leading = t.TrickCount == 0 || t.TrickCount == t.Players;
+        bool leading = t.TrickCount == 0 || t.TrickFull;
         if (leading && !MustFollow(t)) return legal.MinBy(c => Cost(t, c));
         if (leading)
         {
@@ -182,7 +191,7 @@ public abstract class TrickRules(Random random) : CardRules(random)
         }
         var trick = t.Trick();
         int winner = Winning(t, trick), winning = trick.First(x => x.Seat == winner).Card;
-        bool last = trick.Count == t.Players - 1, ours = Together(t, seat, winner);
+        bool last = trick.Count == t.TrickSize - 1, ours = Together(t, seat, winner);
         double worth = trick.Sum(x => Points(t, x.Card)) + TrickWorth(t);
         var beats = legal.Where(c => Beats(t, c, winning)).ToList();
         bool safe = last || IsTop(t, winning, hand) && (SuitOf(t, winning) == trumps || trumps < 0);

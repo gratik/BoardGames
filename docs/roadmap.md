@@ -38,6 +38,12 @@ None open.
 - [ ] **Tarneeb**: redoubling in the Egyptian game, and the Lebanese tables where everyone bids once.
 - [ ] **Briscola**: the version for five with a secret partner (*briscola chiamata*), and partners looking at each other's last three cards.
 - [ ] **Under the Log**: the third extra creature of the original, the pillbug, which can move its neighbours.
+- [ ] **Skat**: jump bids (the app always offers the next value), and a table for four with the dealer sitting out.
+- [ ] **Mariáš**: separate doubles for the game, the seven and the hundred; the opponents' own announcements (*seven against*, *hundred against*); picking trumps "from the people"; a quiet seven that is beaten; and conceding a plain game, which is always played out here.
+- [ ] **Zole**: pools, giving up, and a table for four. What small zole pays (6 or 7) is the app's choice, as sources differ.
+- [ ] **Jass**: only Schieber is there, not the many other forms (Differenzler, Coiffeur, Sidi). Weis are announced automatically, and the target is checked at the end of a deal, not the moment a side reaches it.
+- [ ] **Five Hundred**: the tables for two, three, five and six players, and bidding without looking at the hand (blind misère).
+- [ ] **Tarok**: the game for four with a called king; announcing bonuses and doubling them (*kontra*); bidding a valat; *radli*, the double games owed after a klop; and laying taroks away face up.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -45,7 +51,7 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 157 of 196 countries have a game, 39 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
+- [ ] **Fill the gaps** — 162 of 196 countries have a game, 34 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
 - [ ] **Dates still to research:** 37 entries have no recorded year (for example Bao, Omweso, Morabaraba, Fanorona, Snakes and Ladders, Janggi, Konane, Belot, Baloot and most draughts variants), so they sit in the undated group at the end. Find a first-record date with a source for each and fill in `Year` in `GameOrigins`.
 - [ ] **A source for each game's origin** — `GameOrigins` has places and dates, but no source per game yet.
 
@@ -61,7 +67,6 @@ The Middle East
 
 Europe
 - [ ] **Durak** (Russia) — the "fool" card game: attack and defend, and don't be the last one holding cards.
-- [ ] **Skat** (Germany) — Germany's national card game, three players bidding to play alone against two.
 - [ ] **Mus** (Spain, the Basque Country) — the partnership card game of bluffing and signals with a Spanish pack.
 
 Asia
@@ -91,13 +96,9 @@ New games (Laos still needs one: Ouk Chatrang covers Cambodia only):
 - [ ] **Timor-Leste**: no source found that Sueca is played there; still to research.
 - [ ] **Monaco**: no source found for Briscola there; still to research.
 - [ ] **Shkopi** (Albanian trick game): Albania
-- [ ] **Tarokk** (tarot trick game): Hungary, Slovenia
-- [ ] **Mariáš**: Czechia, Slovakia
-- [ ] **Zolīte**: Latvia
+- [ ] **Tarokk** (tarot trick game): Hungary (Slovenia has its own Tarok now)
 - [ ] **Remi** (Romanian tile rummy, could share Okey's tiles): Romania
-- [ ] **Jass** (Swiss trick game): Liechtenstein
 - [ ] **Sho** (Bhutanese and Tibetan dice race): Bhutan
-- [ ] **Five Hundred**: Australia
 - [ ] **Lafo** (Tongan disc game, a Carrom-like skill game): Tonga, Samoa (*to confirm*)
 
 Still to research (no well-recorded traditional game found yet):

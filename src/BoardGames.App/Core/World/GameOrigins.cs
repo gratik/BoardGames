@@ -121,6 +121,12 @@ public static class GameOrigins
         O(GameType.Sueca, "Portugal", "Traditional", null, "PT", "PT BR AO MZ"),
         O(GameType.Tarneeb, "The Levant", "Traditional", null, "SY LB JO PS", "SY LB JO PS"),
         O(GameType.Briscola, "Italy", "Traditional", null, "IT", "IT SM VA MT SI HR ME"),
+        O(GameType.Zole, "Latvia", "By the 1900s", 1900, "LV"),
+        O(GameType.Skat, "Altenburg, Germany", "1810s", 1813, "DE"),
+        O(GameType.Marias, "Czechia and Slovakia", "Early 1800s", 1820, "CZ SK"),
+        O(GameType.Jass, "Switzerland", "1796", 1796, "CH", played: "LI"),
+        O(GameType.FiveHundred, "United States", "Around 1904", 1904, "US", played: "AU NZ"),
+        O(GameType.Tarok, "Slovenia", "1700s", 1750, "SI"),
         // Pen and paper
         O(GameType.TicTacToe, "Everywhere", "Centuries old", null, ""),
         O(GameType.UltimateTicTacToe, "Classrooms and the internet", "Spread in 2013", 2013, "US", exact: true),

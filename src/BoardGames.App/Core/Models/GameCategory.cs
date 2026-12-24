@@ -151,6 +151,12 @@ public static class GameCategories
         [GameType.UnderTheLog] = GameCategory.Territory,
         [GameType.Dameo] = GameCategory.ChessAndDraughts,
         [GameType.Tumbleweed] = GameCategory.Territory,
+        [GameType.Zole] = GameCategory.CardsAndTiles,
+        [GameType.Skat] = GameCategory.CardsAndTiles,
+        [GameType.Marias] = GameCategory.CardsAndTiles,
+        [GameType.Jass] = GameCategory.CardsAndTiles,
+        [GameType.FiveHundred] = GameCategory.CardsAndTiles,
+        [GameType.Tarok] = GameCategory.CardsAndTiles,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

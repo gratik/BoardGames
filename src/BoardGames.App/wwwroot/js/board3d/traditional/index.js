@@ -11,4 +11,10 @@ export const TRADITIONAL = {
     Sueca: tricks.sueca,
     Tarneeb: tricks.tarneeb,
     Briscola: tricks.briscola,
+    Zole: tricks.zole,
+    Skat: tricks.skat,
+    Marias: tricks.marias,
+    Jass: tricks.jass,
+    FiveHundred: tricks.fiveHundred,
+    Tarok: tricks.tarok,
 };

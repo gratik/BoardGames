@@ -117,5 +117,11 @@ public enum GameType
     Briscola,
     UnderTheLog,
     Dameo,
-    Tumbleweed
+    Tumbleweed,
+    Zole,
+    Skat,
+    Marias,
+    Jass,
+    FiveHundred,
+    Tarok,
 }
