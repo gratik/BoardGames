@@ -15,7 +15,6 @@ None open.
 - [ ] **Game review: position in the piece games** — Chess, Xiangqi, Janggi, Shogi, Draughts and the other capturing games are weighed on pieces alone, so a move that only weakens the position (a broken king's shelter, a bad pawn structure) isn't mentioned. Each would need its own judge of position, checked against a strong engine.
 - [ ] **Game review for the games it still skips** — Go, Bao, Omweso, Amazons, Yoté, Senterej and Chinese Checkers aren't reviewed at all (scored at the end, several choices to a turn, or more than two players).
 - [ ] **A stronger Spider computer** — at two and four suits it rarely wins.
-- [ ] **Turn to Stone for three and four gangs**: an idea from building it (2026-12-24), not asked for yet. The temple has room; the computer would need a search for more than two sides.
 - [ ] **Six Feathers: "Report this question"**: a button that copies the question's number and text to send to Barry. Nothing is sent anywhere.
 
 ## Rules left out, to add later

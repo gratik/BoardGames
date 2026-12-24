@@ -17,7 +17,9 @@ export const STONE = (() => {
     const at = (r, a) => [Math.sin(a) * r, Math.cos(a) * r];
     return {
         spokes, notch, radius, ring, spoke, angle, at, floor: 64,
-        sisters: 64, anticlockwise: 65, home: [67, 68], lastMoved: [69, 70],
+        sisters: 64, anticlockwise: 65, home: [67, 68, 73, 74], lastMoved: [69, 70, 75, 76],
+        /** With three or four gangs: thieves waiting outside at first. */
+        outside: 2,
         xz: cell => at(radius[ring(cell)], angle(spoke(cell))),
         /** How many spaces a move is, and so how many notches the sisters turn. */
         steps: (from, to) => {
@@ -25,11 +27,12 @@ export const STONE = (() => {
             const d = Math.abs(spoke(from) - spoke(to));
             return Math.min(d, spokes - d);
         },
-        target: variant => variant === 1 ? 2 : 3,
+        /** Hauls to win for two gangs, points for more. */
+        target: (variant, players) => players > 2 ? (variant === 1 ? 3 : 5) : variant === 1 ? 2 : 3,
         marks: ['#ffd54a', '#ff9a3c', '#ff5f7e'],
         read: state => {
             const c = state.counts ?? [], g = c[64] ?? 0;
-            return { awake: g > 0, gaze: g - 1, dir: c[65] === 1 ? -1 : 1, home: [c[67] ?? 0, c[68] ?? 0] };
+            return { awake: g > 0, gaze: g - 1, dir: c[65] === 1 ? -1 : 1, home: STONE.home.map(i => c[i] ?? 0) };
         },
     };
 })();
@@ -227,24 +230,38 @@ export function buildTurnToStone(B, scene, mats, state) {
         return strip;
     });
 
-    // Each gang's haul: a stand in the front corners with a place for every sack it needs.
-    const target = STONE.target(state.variant), homes = [];
-    [[-5.7, state.xColor], [5.7, state.oColor]].forEach(([x, hex], side) => {
+    // Each gang's haul: a stand in a corner with a place for every sack it needs. Two gangs have the front
+    // corners; more go round from the front left, with whoever is still waiting outside beside the stand.
+    const players = state.players ?? 2, colours = state.colours?.length ? state.colours : [state.xColor, state.oColor];
+    const target = STONE.target(state.variant, players), homes = [], waiting = [];
+    const corners = players > 2 ? [[-5.7, -5.3], [-5.7, 5.3], [5.7, 5.3], [5.7, -5.3]] : [[-5.7, -5.3], [5.7, -5.3]];
+    corners.slice(0, players).forEach(([x, cz], side) => {
+        const hex = colours[side];
         const stand = still(B.MeshBuilder.CreateCylinder('tts-stand', { diameter: 1.9, height: 0.3, tessellation: 36 }, scene), stone);
-        stand.position.set(x, -0.15, -5.3);
+        stand.position.set(x, -0.15, cz);
         const cloth = still(B.MeshBuilder.CreateCylinder('tts-cloth', { diameter: 1.62, height: 0.03, tessellation: 36 }, scene), mats.plastic(hex, { gloss: 0.15 }));
-        cloth.position.set(x, 0.012, -5.3);
+        cloth.position.set(x, 0.012, cz);
         const sacks = [];
         for (let k = 0; k < target; k++) {
-            const a = k / target * TAU + (target === 2 ? Math.PI / 2 : 0), pos = new B.Vector3(x + Math.sin(a) * 0.44, 0.03, -5.3 + Math.cos(a) * 0.44);
+            const a = k / target * TAU + (target === 2 ? Math.PI / 2 : 0), out = target > 3 ? 0.55 : 0.44, pos = new B.Vector3(x + Math.sin(a) * out, 0.03, cz + Math.cos(a) * out);
             const place = still(B.MeshBuilder.CreateTorus('tts-place', { diameter: 0.42, thickness: 0.035, tessellation: 24 }, scene), mats.plastic('#f3e7c8', { gloss: 0.2 }));
             place.position.copyFrom(pos);
-            const sack = goldSack(B, scene, mats, 1.35);
+            const sack = goldSack(B, scene, mats, target > 3 ? 1.1 : 1.35);
             sack.position.copyFrom(pos); sack.parent = root; sack.getChildMeshes().forEach(m => { m.isPickable = false; });
             sack.setEnabled(false);
             sacks.push(sack);
         }
         homes.push(sacks);
+        const crew = [];
+        for (let k = 0; players > 2 && k < STONE.outside; k++) {
+            const thief = new B.TransformNode('tts-waiting', scene), cloak = mats.plastic(hex, { gloss: 0.25 });
+            const body = still(B.MeshBuilder.CreateCylinder('tts-waiting-body', { diameterBottom: 0.46, diameterTop: 0.18, height: 0.46, tessellation: 18 }, scene), cloak, thief);
+            const hood = still(B.MeshBuilder.CreateSphere('tts-waiting-hood', { diameter: 0.3, segments: 12 }, scene), cloak, thief);
+            body.position.y = 0.23; hood.position.y = 0.54;
+            thief.parent = root; thief.position.set(x + Math.sign(x) * (0.35 - k * 0.6), -0.3, cz + Math.sign(cz) * (1.1 + k * 0.12));
+            crew.push(thief);
+        }
+        waiting.push(crew);
     });
 
     for (let cell = 0; cell < STONE.floor; cell++) {
@@ -262,7 +279,7 @@ export function buildTurnToStone(B, scene, mats, state) {
 
     return {
         root, cells, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.64 }, markerLift: 0.02, hoverSize: 0.7,
-        temple: { sisters, snakes, eyes, beams, marks, preview, homes, casters },
+        temple: { sisters, snakes, eyes, beams, marks, preview, homes, waiting, casters },
     };
 }
 
@@ -342,6 +359,10 @@ export const turnToStoneMethods = {
             disc.rotation.y = -node.rotation.y; // the number stays upright
         }
         T.homes.forEach((sacks, side) => sacks.forEach((s, k) => s.setEnabled(k < now.home[side])));
+        T.waiting.forEach((crew, side) => {
+            const stone = state.pieces.filter((p, i) => p === 'Statue' && state.counts[i] === side + 1).length;
+            crew.forEach((thief, k) => thief.setEnabled(k < STONE.outside - stone));
+        });
     },
 
     /** How far along a spoke she sees: to the first thief or statue, or the last space before the doorway. */
@@ -430,7 +451,8 @@ export const turnToStoneMethods = {
         }
 
         const steps = from < STONE.floor && to < STONE.floor ? STONE.steps(from, to) : 0;
-        const forward = steps > 0 && was.awake && mover && landed && !next.has(from) && !prev.has(to)
+        const refilled = next.get(from)?.piece === 'Pawn' && STONE.ring(from) === 0; // a waiting thief took the mover's doorway
+        const forward = steps > 0 && was.awake && mover && landed && (!next.has(from) || refilled) && !prev.has(to)
             && ((was.gaze + was.dir * steps) % 16 + 16) % 16 === now.gaze;
         if (!forward) { // an undo, or a jump through a replay
             for (const i of changed) { prev.get(i)?.node.dispose(false, false); prev.delete(i); if (next.has(i)) this.spawn(i, next.get(i)); }
@@ -452,6 +474,14 @@ export const turnToStoneMethods = {
         const caughtLanding = landed.piece === 'Statue';
         const arrived = caughtLanding ? null : this.spawn(to, landed);
         arrived?.node.setEnabled(false);
+
+        // Thieves who were waiting outside step into the doorways once their fellows are stone.
+        const fresh = changed.filter(i => i !== to && next.has(i) && next.get(i).piece !== 'Statue').map(i => {
+            prev.get(i)?.node.dispose(false, false); prev.delete(i);
+            const e = this.spawn(i, next.get(i));
+            e?.node.setEnabled(false);
+            return { cell: i, e };
+        });
 
         // Creep, a hop to a space: along the spoke, or round the ring.
         const hop = pace * 0.62, walk = hop * steps;
@@ -480,9 +510,10 @@ export const turnToStoneMethods = {
 
         // Gold brought home flies to the gang's stand.
         const side = now.home.findIndex((n, k) => n > was.home[k]);
-        let inTheAir = side >= 0;
-        if (side >= 0) {
-            const place = T.homes[side][now.home[side] - 1], bag = goldSack(B, this.scene, this.mats, 1.35);
+        const spot = side >= 0 ? T.homes[side][Math.min(now.home[side], T.homes[side].length) - 1] : null; // a point may also be for a rival turned to stone
+        let inTheAir = side >= 0 && STONE.ring(to) === 0;
+        if (inTheAir) {
+            const place = spot, bag = goldSack(B, this.scene, this.mats, 1.35);
             const [x, z] = STONE.xz(to), end = place?.position ?? new B.Vector3(x, 0, z);
             bag.getChildMeshes().forEach(m => { m.isPickable = false; });
             bag.setEnabled(false);
@@ -507,7 +538,9 @@ export const turnToStoneMethods = {
             },
             done: () => {
                 this.placeSisters(state);
-                if (inTheAir) T.homes[side][now.home[side] - 1]?.setEnabled(false); // it lands on the stand by itself
+                if (inTheAir) spot?.setEnabled(false); // it lands on the stand by itself
+                else if (spot) { this.sfx('coin'); this.burst(spot.position.add(new B.Vector3(0, 0.4, 0)), '#ffe58a', '#f2c230', 26, 1.8); }
+                for (const { cell, e } of fresh) { if (e) { e.node.setEnabled(true); this.animateDrop(e, cell, 120, false); } }
                 for (const v of victims) {
                     v.old?.dispose(false, false);
                     if (!v.e) continue;

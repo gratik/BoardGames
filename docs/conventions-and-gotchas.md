@@ -251,6 +251,7 @@ Moves are stored as `(from + 1) * 10000 + to`.
 
 - Cells: row = ring (0 the doorways, 3 at the sisters' feet), column = spoke, clockwise from above. Row 4 keeps the state in counts: where they look, which way they turn, whose turn, hauls home, who moved last, the quiet-move clock
 - A thief is a `Pawn`, with gold a `King`. A statue is `PieceType.Statue` with no owner; its count is who it was (0 = a fallen pillar)
+- The third and fourth gangs' cells follow the rest of the state (`HomeCellOf`, `LastMovedCellOf`). How many thieves still wait outside isn't stored: it is two less the gang's statues
 - The first move wakes the sisters (`WakeFrom` + where they look + 8 × where the pillars lie), so the start differs each game and replays agree. The same player then moves
 - The rules came out of simulations, and each one earns its place: gold must be carried out (otherwise it is only a race), the thief who moved last rests (otherwise good players dither and most games never end), and the sisters turn back after a catch (that is where the changes of lead come from). Measure again before changing one
 - The computer searches a small struct (`Position`), not the `Board`: Easy one move with one random in four, Medium two, Hard as deep as 0.7 s allows (up to eight). Measured 2026-12-24: Medium beat Easy in 95% of 900 games, Hard beat Medium in 179 of 180, and the first player won 49% between equals
