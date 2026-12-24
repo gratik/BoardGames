@@ -341,6 +341,8 @@ public static class WorldTour
                 "Yes-or-no questions about a crowd of faces, in the family of Guess Who?, by the designers Ora and Theo Coster."),
             new(GameType.MarketTown, "United States", "2008",
                 "A game of building your own pack of cards while you play, in the family of Dominion by the American designer Donald X. Vaccarino, the first of its kind."),
+            new(GameType.BranchLines, "United States", "2004",
+                "Railways across a map of Great Britain, in the family of Ticket to Ride by Alan R. Moon, which has sold more than twenty million copies."),
             new(GameType.TakeTheBrain, "Family board game", "1970s",
                 "A 1970s family game with arrows on every square deciding where the pieces may go."),
             new(GameType.RainbowTrail, "Made for this collection", "New",

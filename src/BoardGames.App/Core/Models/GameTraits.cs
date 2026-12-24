@@ -179,6 +179,7 @@ public static class GameTraits
         [GameType.MindTheTeeth] = (GameLength.Quick, GameEase.Easy),
         [GameType.GrumpyDonkey] = (GameLength.Quick, GameEase.Easy),
         [GameType.MarketTown] = (GameLength.Medium, GameEase.Some),
+        [GameType.BranchLines] = (GameLength.Long, GameEase.Easy),
         [GameType.Homeworlds] = (GameLength.Medium, GameEase.Hard),
     };
 

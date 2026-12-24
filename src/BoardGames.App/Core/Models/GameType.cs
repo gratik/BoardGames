@@ -153,5 +153,6 @@ public enum GameType
     Clatter,
     MindTheTeeth,
     GrumpyDonkey,
-    MarketTown
+    MarketTown,
+    BranchLines
 }

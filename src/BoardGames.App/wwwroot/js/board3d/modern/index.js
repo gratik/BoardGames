@@ -33,6 +33,7 @@ import clatter from './clatter.js';
 import mindTheTeeth from './mindTheTeeth.js';
 import grumpyDonkey from './grumpyDonkey.js';
 import marketTown from './marketTown.js';
+import branchLines from './branchLines.js';
 
 export const MODERN = {
     ...TRADITIONAL,
@@ -58,6 +59,7 @@ export const MODERN = {
     MindTheTeeth: mindTheTeeth,
     GrumpyDonkey: grumpyDonkey,
     MarketTown: marketTown,
+    BranchLines: branchLines,
 };
 
 for (const [game, m] of Object.entries(MODERN)) {

@@ -603,6 +603,15 @@ public static class TutorialCatalog
             Say("Action cards do special things. You may play one a turn before you buy, and some of them, like the Inn, let you play more."),
             Say("Castles are worth six points but do nothing in your hand. First build a pack that can pay for them, then buy as many as you can. " + Finish),
         ]),
+        new(GameType.BranchLines,
+        [
+            Say("Build railways across Great Britain. You score for every line you build, and for your secret tickets: each names two towns to join."),
+            Do("First deal the cards: press the button.", 100007, 899),
+            Play("Choose your first tickets. Click at least two of the three, then press Keep. Towns that lie on the same way are easiest."),
+            Say("On your turn do one thing: take two cards, build a line, or draw new tickets. To build a red line of three you need three red cards. A grey line takes any one colour."),
+            Say("Engines go with any colour. If you take one that lies open, it is the only card you take that turn."),
+            Say("When someone has two carriages or fewer left, everyone has one more turn. Tickets you haven't finished cost their points. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

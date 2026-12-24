@@ -496,6 +496,11 @@ window.tttSound = (function () {
             voice: 'lute', tune: 'major', root: 65, beat: 0.13,
             land: () => { noise(0.05, { freq: 3400, q: 1.6, gain: 0.32 }); },
         },
+        BranchLines: {
+            // A carriage set on the rails, with a short whistle for the tune.
+            voice: 'whistle', tune: 'major', root: 67, beat: 0.14,
+            land: () => { noise(0.05, { freq: 2100, q: 1.8, gain: 0.38 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.
