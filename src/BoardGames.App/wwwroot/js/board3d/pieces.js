@@ -736,10 +736,10 @@ export class PieceFactory {
 
     // Backgammon --------------------------------------------------------------
 
-    /** variant = "count|dir|kind": a row of flat checkers along a point, a pile on the bar, or slices in the tray. */
+    /** variant = "count|dir|kind", with "|pin" when an enemy checker lies under the first (Plakoto): a row of flat checkers along a point, a pile on the bar, or slices in the tray. */
     checkerStack(owner, variant) {
         const B = this.B;
-        const [n, dir, kind] = variant.split('|');
+        const [n, dir, kind, pin] = variant.split('|');
         const count = parseInt(n, 10) || 0;
         if (!count) return null;
         const hex = this.ownerHex(owner);
@@ -757,12 +757,17 @@ export class PieceFactory {
             let x = 0, y, z;
             if (kind === 'off') { y = 0.03 + i * 0.065; z = -parseInt(dir, 10) * 0.05 * (i % 2); }
             else if (kind === 'bar') { y = 0.08 + i * 0.15; z = 0; }
-            else { const row = i % 5, layer = Math.floor(i / 5); y = 0.08 + layer * 0.15; z = parseInt(dir, 10) * (0.45 + row * 0.86); }
+            else { const row = i % 5, layer = Math.floor(i / 5) + (pin && row === 0 ? 1 : 0); y = 0.08 + layer * 0.15; z = parseInt(dir, 10) * (0.45 + row * 0.86); }
             const disc = proto.clone('checker');
             disc.setEnabled(true);
             disc.position.set(x, y, z);
             disc.rotation.y = i * 0.9; // so the marbling differs from checker to checker
             disc.parent = root;
+        }
+        if (pin) {
+            const under = this.lathe('checker', thick(0.14), this.mats.marbled(this.ownerHex(3 - owner), (3 - owner) * 17), null, 40);
+            under.position.set(0, 0.08, parseInt(dir, 10) * 0.45);
+            under.parent = root;
         }
         proto.dispose();
         return root;

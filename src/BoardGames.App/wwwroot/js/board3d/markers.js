@@ -510,6 +510,27 @@ export const markerMethods = {
                     if (pit >= 0 && has(pit)) this.ring(pit, colour, 1.06, 0.07, false, 0.95);
                 });
             }
+            // Ohvalhu: a leaf over every pit its owner couldn't fill this round.
+            if (game === 'Mancala' && state.size === 7) {
+                const { ring } = mancalaLayout(state.size);
+                for (const [i, cell] of this.board.cells) {
+                    if (cell.store || !((state.counts[ring + 1] ?? 0) >> i & 1)) continue;
+                    const leaf = B.MeshBuilder.CreateGround('leaf', { width: 0.95, height: 0.95 }, this.scene);
+                    leaf.position.set(cell.pos.x, 0.012, cell.pos.z);
+                    leaf.material = this.mats.canvas('ohvalhu-leaf', 128, 128, ctx => {
+                        ctx.clearRect(0, 0, 128, 128);
+                        ctx.fillStyle = '#4f8a3a';
+                        ctx.beginPath(); ctx.moveTo(10, 118); ctx.quadraticCurveTo(0, 20, 118, 10); ctx.quadraticCurveTo(116, 116, 10, 118); ctx.fill();
+                        ctx.strokeStyle = '#b9d98a'; ctx.lineWidth = 4;
+                        ctx.beginPath(); ctx.moveTo(10, 118); ctx.lineTo(100, 28);
+                        for (const t of [0.3, 0.5, 0.7]) { const x = 10 + 90 * t, y = 118 - 90 * t; ctx.moveTo(x, y); ctx.lineTo(x + 4, y - 26); ctx.moveTo(x, y); ctx.lineTo(x + 26, y - 4); }
+                        ctx.stroke();
+                    }, { alpha: true });
+                    leaf.isPickable = false;
+                    leaf.parent = this.markerRoot;
+                    this.markers.push({ mesh: leaf, pulse: false });
+                }
+            }
             for (const i of state.clickable) if (has(i)) this.ring(i, COLOURS.valid, 1.02, 0.035, state.validDestinations.includes(i), 0.6);
             for (const [i, cell] of this.board.cells) {
                 const n = state.counts[i] ?? 0;

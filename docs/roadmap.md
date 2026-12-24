@@ -14,7 +14,6 @@ None open.
 
 - [ ] **Game review: position in the piece games** — Chess, Xiangqi, Janggi, Shogi, Draughts and the other capturing games are weighed on pieces alone, so a move that only weakens the position (a broken king's shelter, a bad pawn structure) isn't mentioned. Each would need its own judge of position, checked against a strong engine.
 - [ ] **Game review for the games it still skips** — Go, Bao, Omweso, Amazons, Yoté, Senterej and Chinese Checkers aren't reviewed at all (scored at the end, several choices to a turn, or more than two players).
-- [ ] **Puzzles for more games** — a "capture" or "make a living group" goal would open up Go. Reversi, Shogi, Nine Men's Morris, Lines of Action, Alquerque, Kōnane and Fox and Geese have none yet.
 - [ ] **A stronger Spider computer** — at two and four suits it rarely wins.
 - [ ] **Six Feathers: "Report this question"**: a button that copies the question's number and text to send to Barry. Nothing is sent anywhere.
 
@@ -30,6 +29,9 @@ None open.
 - [ ] **Shatar**: the older promotion, where a pawn becomes a lesser bers until it has stepped back from the last row; and the count of extra checks before mate (*tuuxei*).
 - [ ] **Sittuyin**: setting up behind a curtain, unseen by the other player.
 - [ ] **Highstead**: the optional power cards of the original (one special ability each), and its games for three and four players.
+- [ ] **Congkak, starting together**: the first pits chosen in secret (today you see your opponent's pick), and a first sowing that ends in the store earning another pit.
+- [ ] **Ohvalhu**: play stops after 12 rounds instead of going on until a side can't fill one pit; boards of 6, 7 and 10 pits.
+- [ ] **Plakoto and Fevga**: a match of tavli (Portes, Plakoto and Fevga in turn, a double game counting two points).
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -37,7 +39,7 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 141 of 196 countries have a game, 55 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
+- [ ] **Fill the gaps** — 145 of 196 countries have a game, 51 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
 - [ ] **Dates still to research:** 37 entries have no recorded year (for example Bao, Omweso, Morabaraba, Fanorona, Snakes and Ladders, Janggi, Konane, Belot, Baloot and most draughts variants), so they sit in the undated group at the end. Find a first-record date with a source for each and fill in `Year` in `GameOrigins`.
 - [ ] **A source for each game's origin** — `GameOrigins` has places and dates, but no source per game yet.
 
@@ -56,8 +58,6 @@ The Middle East
 Europe
 - [ ] **Durak** (Russia) — the "fool" card game: attack and defend, and don't be the last one holding cards.
 - [ ] **Skat** (Germany) — Germany's national card game, three players bidding to play alone against two.
-- [ ] **Brandubh** (Ireland) — the Irish tafl on a 7 × 7 board: a king and four defenders against eight attackers.
-- [ ] **Plakoto and Fevga** (Greece) — two Greek forms of backgammon, played as variants of the backgammon already here: pinning instead of hitting, and all pieces running the same way.
 - [ ] **Mus** (Spain, the Basque Country) — the partnership card game of bluffing and signals with a Spanish pack.
 
 Asia
@@ -65,7 +65,6 @@ Asia
 - [ ] **Koi-Koi** (Japan) — the flower cards (hanafuda): match cards by month to build scoring sets, then risk it all by calling "koi-koi".
 - [ ] **Yut Nori** (Korea) — the New Year race game thrown with four sticks, with shortcuts across the board and stacked pieces.
 - [ ] **Tiến lên** (Vietnam) — the climbing card game: beat the last play with a higher single, pair, run or bomb and be first out.
-- [ ] **Congkak's simultaneous start** (Malaysia and Indonesia) — Congkak is here as a Mancala variant; still to add is the opening where both players sow at the same time.
 
 The Americas
 - [ ] **Truco** (Argentina, Uruguay and Brazil) — the bluffing trick game for two or four: raise the stakes with "truco!" and call "envido" on your cards.
@@ -85,7 +84,6 @@ Games from the list above, and the countries they would cover:
 
 New games (Laos still needs one: Ouk Chatrang covers Cambodia only):
 
-- [ ] **Songo** (Fang sowing game, as a Mancala variant): Gabon, Equatorial Guinea, Republic of the Congo, Central African Republic (*to confirm*)
 - [ ] **Tarneeb** (Levant partnership trick game): Jordan, Palestine
 - [ ] **Chkobba** (North African fishing game): Tunisia, Algeria
 - [ ] **Zamma** (Mauritanian alquerque): Mauritania
@@ -98,7 +96,6 @@ New games (Laos still needs one: Ouk Chatrang covers Cambodia only):
 - [ ] **Remi** (Romanian tile rummy, could share Okey's tiles): Romania
 - [ ] **Jass** (Swiss trick game): Liechtenstein
 - [ ] **Sho** (Bhutanese and Tibetan dice race): Bhutan
-- [ ] **Ohvalhu** (Maldivian sowing game, as a Mancala variant): Maldives
 - [ ] **Five Hundred**: Australia
 - [ ] **Lafo** (Tongan disc game, a Carrom-like skill game): Tonga, Samoa (*to confirm*)
 

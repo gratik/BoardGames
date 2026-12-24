@@ -42,7 +42,7 @@ public static class WorldTour
         new("africa", "Africa", "🌍", "Sowing games, hunts and Madagascar's national game.",
         [
             new(GameType.Mancala, "Across Africa", "Ancient",
-                "Mancala is a family of hundreds of sowing games. Oware is West Africa's; Kalah is an American version of the 1940s; Congkak is played in Malaysia and Indonesia."),
+                "Mancala is a family of hundreds of sowing games. Oware is West Africa's; Kalah is an American version of the 1940s; Congkak is played in Malaysia and Indonesia, Songo in Gabon and Cameroon, and Ohvalhu in the Maldives."),
             new(GameType.Omweso, "Uganda", "Traditional",
                 "The national game of the Baganda, once played at the court of the Kabaka. Its cousins on four rows of pits are played from Rwanda and Burundi down to Namibia, Zimbabwe and Mozambique."),
             new(GameType.Bao, "East Africa", "Traditional",

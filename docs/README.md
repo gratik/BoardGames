@@ -48,12 +48,12 @@ dotnet test tests/BoardGames.Tests
 | Breakthrough | `BreakthroughRules` | Movement | 8×8 |
 | Battleship | `BattleshipRules` | Placement (shots) | 10×10 |
 | Code Breaker | `CodeBreakerRules` | Placement (pegs) | 11×11 |
-| Mancala (Kalah, Oware, Congkak) | `MancalaRules` | Placement (pick a pit; seeds in `Board.GetCount`); rules variants | 4×4 (14 cells used), 5×5 for Congkak (16) |
+| Mancala (Kalah, Oware, Congkak, Songo, Ohvalhu) | `MancalaRules` | Placement (pick a pit; seeds in `Board.GetCount`); rules variants | 4×4 (14 cells used), 5×5 for Congkak and Songo (16), 7×7 for Ohvalhu (18) |
 | Toguz Korgool | `ToguzKorgoolRules` (Mancala's engine) | Kyrgyz and Kazakh mancala: 9 pits, 9 stones; sowing starts in the emptied pit; even piles are taken; a pile made 3 can become a tuzdyk that banks for its owner. 82 wins | 6×6 (20 cells, plus the two tuzdyks) |
 | Nine Men's Morris | `NineMensMorrisRules` | Placement, then movement (phases) | 7×7 (24 points used) |
 | Hex | `HexRules` | Placement | 11×11 rhombus |
 | Dots and Boxes | `DotsAndBoxesRules` | Placement (draw a line) | 11×11 grid = 5×5 boxes |
-| Hnefatafl | `HnefataflRules` | Movement (rook-like); Tablut as a 9×9 variant | 11×11, or 9×9 for Tablut |
+| Hnefatafl | `HnefataflRules` | Movement (rook-like); Tablut as a 9×9 variant, Brandubh as a 7×7 one | 11×11, 9×9 for Tablut or 7×7 for Brandubh |
 | Xiangqi | `XiangqiRules` (engine in `PalaceChess`) | Movement on the points; river and palaces | 10×10 grid, 9 columns used |
 | Janggi | `JanggiRules` (engine in `PalaceChess`) | Movement (plus a pass move); four set-ups as variants | 10×10 grid, 9 columns used |
 | Go | `GoRules` | Placement (plus a pass move) | 9×9, 13×13 or 19×19 |

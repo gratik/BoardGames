@@ -120,7 +120,7 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - An extra turn works by making the opponent have no legal moves while the marker is set, so the engine keeps the turn with the mover — no engine changes needed
 - When either row empties, the move that emptied it banks every remaining seed into its owner's store, so `CheckResult` only has to compare stores
 - The computer (`IAiMoveProvider`) searches on a plain `int[]` copy with extra-turn-aware alpha-beta (Hard, depth 9; 6 for Congkak, whose relay sowing makes each move long)
-- Rules variants by `Board.Variant` (`MancalaRules.Variants`): 0 Kalah, 1 Oware, 2 Congkak / Sungka. The layout is P pits a side: X pits 0…P−1, X store P, O pits P+1…2P, O store 2P+1, marker 2P+2. Congkak has 7 pits, so it needs a 5×5 board; the grid and 3D board take P from the board size (`MancalaRules.PitsFor`, `mancalaLayout` in `boards.js`)
+- Rules variants by `Board.Variant` (`MancalaRules.Variants`): 0 Kalah, 1 Oware, 2 Congkak / Sungka, 3 Songo (sown clockwise, by decreasing index), 4 Ohvalhu (8 pits on a 7×7 board; closed pits, round and opener kept after the marker), 5 Congkak starting together. The layout is P pits a side: X pits 0…P−1, X store P, O pits P+1…2P, O store 2P+1, marker 2P+2. Congkak has 7 pits, so it needs a 5×5 board; the grid and 3D board take P from the board size (`MancalaRules.PitsFor`, `mancalaLayout` in `boards.js`)
 - Oware: stores are never sown into; the end-of-game sweep is replaced by the feeding rule (a starving side that can't be fed ends the game, the other keeps its row) and `CheckHistory` ends a threefold-repeated position the same way. 25 captured wins at once
 - Congkak: relay sowing (a last seed in a non-empty pit lifts it and sows on); otherwise Kalah's rules, including the sweep
 

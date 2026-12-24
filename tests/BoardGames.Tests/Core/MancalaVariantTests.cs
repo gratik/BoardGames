@@ -205,10 +205,10 @@ public class MancalaVariantTests
     }
 
     [Fact]
-    public void Catalog_OffersTheThreeRuleSets()
+    public void Catalog_OffersEveryRuleSet()
     {
         var variants = GameCatalog.Get(GameType.Mancala).Variants!;
-        Assert.Equal(["Kalah", "Oware", "Congkak / Sungka"], variants.Select(v => v.Name));
-        Assert.Equal([4, 4, 5], variants.Select(v => v.BoardSize));
+        Assert.Equal(["Kalah", "Oware", "Congkak / Sungka", "Songo", "Ohvalhu", "Congkak, starting together"], variants.Select(v => v.Name));
+        Assert.Equal([4, 4, 5, 5, 7, 5], variants.Select(v => v.BoardSize));
     }
 }
