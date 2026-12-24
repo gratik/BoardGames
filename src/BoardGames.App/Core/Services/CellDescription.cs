@@ -68,6 +68,8 @@ public static class CellDescription
         (GameType.Shatar, Player.O) => "Black",
         (GameType.Sittuyin, Player.X) => "Red",
         (GameType.Sittuyin, Player.O) => "Black",
+        (GameType.Shax, Player.X) => "Dark",
+        (GameType.Shax, Player.O) => "Light",
         (GameType.Chamgonu, Player.X) => "Black",
         (GameType.Chamgonu, Player.O) => "White",
         (GameType.Morabaraba, Player.X) => "Dark",
@@ -690,6 +692,16 @@ public static class CellDescription
                     NineMensMorrisRules.OPlacedCell => $"Light has placed {count} of {MorabarabaRules.Cows} cows",
                     NineMensMorrisRules.RemoveMarkerCell when owner != Player.None => $"{who} must shoot one of the other side's cows",
                     NineMensMorrisRules.QuietMovesCell => count == 1 ? "1 move without a mill" : $"{count} moves without a mill",
+                    _ => "Not a point",
+                };
+            case GameType.Shax when size == NineMensMorrisRules.BoardDimension && !NineMensMorrisRules.Points.Contains(index):
+                return index switch
+                {
+                    NineMensMorrisRules.XPlacedCell => $"Dark has placed {count} of {ShaxRules.MenEach} men",
+                    NineMensMorrisRules.OPlacedCell => $"Light has placed {count} of {ShaxRules.MenEach} men",
+                    NineMensMorrisRules.RemoveMarkerCell when owner != Player.None => $"{who} must take one of the other side's men",
+                    NineMensMorrisRules.QuietMovesCell => count == 1 ? "1 move without a capture" : $"{count} moves without a capture",
+                    ShaxRules.FirstLineCell when owner != Player.None => $"{who} made the first line of three",
                     _ => "Not a point",
                 };
             case GameType.NineMensMorris when size == NineMensMorrisRules.BoardDimension && !NineMensMorrisRules.Points.Contains(index):

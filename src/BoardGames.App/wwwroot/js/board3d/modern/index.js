@@ -1,4 +1,4 @@
-// The modern games' looks, one module a game. Each says how its board and pieces are built:
+// The looks of the modern games (and, from ../traditional, of the newer traditional ones), one module a game. Each says how its board and pieces are built:
 //   build(B, scene, mats, state)            → the board, as buildBoard returns it
 //   piece(factory, piece, owner, variant)   → a piece node, or null for nothing
 //   variant(state, i, piece)                → what a piece's look depends on beyond its type (a string)
@@ -10,9 +10,11 @@
 
 import { MOVEMENT_GAMES, LAST_MOVE_TILES, LAST_MOVE_RINGS } from '../palette.js';
 import highstead from './highstead.js';
+import { TRADITIONAL } from '../traditional/index.js';
 import cornerstones from './cornerstones.js';
 
 export const MODERN = {
+    ...TRADITIONAL,
     Highstead: highstead,
     Cornerstones: cornerstones,
 };

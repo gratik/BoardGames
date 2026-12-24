@@ -142,6 +142,9 @@ public static class GameCategories
         [GameType.Sittuyin] = GameCategory.ChessAndDraughts,
         [GameType.Highstead] = GameCategory.Territory,
         [GameType.Cornerstones] = GameCategory.Territory,
+        [GameType.Shax] = GameCategory.Capture,
+        [GameType.Dara] = GameCategory.Capture,
+        [GameType.Zamma] = GameCategory.ChessAndDraughts,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

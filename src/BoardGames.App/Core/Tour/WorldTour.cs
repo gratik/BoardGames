@@ -55,6 +55,12 @@ public static class WorldTour
                 "Madagascar's national game: the alquerque grid made bigger, with captures by moving towards a piece or away from it."),
             new(GameType.Senterej, "Ethiopia and Eritrea", "By the 1500s",
                 "Ethiopia's chess kept the old Arabian moves and added the werera, an opening rush in which nobody waits for turns. Emperors and empresses played it."),
+            new(GameType.Shax, "Somalia and Djibouti", "Traditional",
+                "The game of Somali herders, scratched in the ground and played with stones and sticks. All 24 points are filled before anything is taken, and a player with no way out can ask for one."),
+            new(GameType.Dara, "Nigeria, Niger and Burkina Faso", "By the 1800s",
+                "Thirty holes in the sand, doum nuts against sticks. The Dakarkari of Nigeria hold it in high esteem, the Zarma of Niger call it dili, and in Hausa it is doki, the horse."),
+            new(GameType.Zamma, "Mauritania", "Traditional",
+                "Alquerque grown to 81 points. In Mauritania, where it is also called srand, it is a national game, played on lines in the sand with sticks and camel dung."),
         ]),
         new("south-asia", "South and Central Asia", "🪷", "Royal race games, tigers hunting goats and the sowing game of the steppe.",
         [
