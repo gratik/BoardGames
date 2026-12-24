@@ -244,6 +244,11 @@ window.bgMusic = (function () {
         SneezingDragons: 'skiffle',
         Picnic: 'skiffle',
         Lapidary: 'parlour',
+        LastMarble: 'cooljazz',
+        FaceFacts: 'lounge',
+        Clatter: 'marimbaplaza',
+        MindTheTeeth: 'cooljazz',
+        GrumpyDonkey: 'polder',
         Highstead: 'andalus',
         Cornerstones: 'lounge',
     };

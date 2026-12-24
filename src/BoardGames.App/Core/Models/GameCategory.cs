@@ -181,6 +181,11 @@ public static class GameCategories
         [GameType.Tab] = GameCategory.RaceAndDice,
         [GameType.Okey] = GameCategory.CardsAndTiles,
         [GameType.Remi] = GameCategory.CardsAndTiles,
+        [GameType.LastMarble] = GameCategory.Capture,
+        [GameType.FaceFacts] = GameCategory.Deduction,
+        [GameType.Clatter] = GameCategory.Skill,
+        [GameType.MindTheTeeth] = GameCategory.Skill,
+        [GameType.GrumpyDonkey] = GameCategory.Skill,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

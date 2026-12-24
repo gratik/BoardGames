@@ -461,6 +461,36 @@ window.tttSound = (function () {
             voice: 'bell', tune: 'major', root: 72, beat: 0.12,
             land: () => { noise(0.03, { freq: 5200, q: 2.5, gain: 0.3 }); },
         },
+        LastMarble: {
+            // A plastic slide clicks a notch along; a glass marble drops into the tray.
+            voice: 'marimba', tune: 'major', root: 64, beat: 0.12,
+            land: () => { noise(0.03, { freq: 1900, q: 3, gain: 0.45 }); },
+            capture: () => { tone(2300, 0.09, { gain: 0.09 }); for (const at of [0.09, 0.17, 0.23]) { noise(0.02, { freq: 3800, q: 6, gain: 0.3, delay: at }); tone(1900, 0.05, { gain: 0.05, delay: at }); } },
+        },
+        FaceFacts: {
+            // A little plastic door flaps down.
+            voice: 'piano', tune: 'major', root: 65, beat: 0.12,
+            land: () => { noise(0.03, { freq: 1500, q: 2, gain: 0.4 }); tone(420, 0.04, { gain: 0.07 }); },
+        },
+        Clatter: {
+            voice: 'marimba', tune: 'major', root: 67, beat: 0.11,
+            land: () => { noise(0.09, { freq: 1400, q: 1.5, gain: 0.25 }); },
+            // Glass on glass, and a marble into the tray.
+            seed: () => { tone(2600, 0.05, { gain: 0.05 }); noise(0.015, { freq: 4600, q: 8, gain: 0.22 }); },
+            capture: () => { noise(0.03, { freq: 2600, q: 5, gain: 0.45 }); tone(1500, 0.07, { gain: 0.08 }); noise(0.02, { freq: 3300, q: 6, gain: 0.2, delay: 0.08 }); },
+        },
+        MindTheTeeth: {
+            voice: 'marimba', tune: 'minor', root: 50, beat: 0.15,
+            land: thunk(900, 180),
+            // Snap! Two rows of teeth and a hollow boom.
+            capture: () => { noise(0.05, { freq: 1800, q: 1.5, gain: 0.8 }); noise(0.3, { filter: 'lowpass', freq: 320, gain: 0.5, delay: 0.02 }); tone(90, 0.35, { type: 'sawtooth', gain: 0.12, lowpass: 500, toFreq: 55 }); },
+        },
+        GrumpyDonkey: {
+            voice: 'whistle', tune: 'major', root: 65, beat: 0.12,
+            land: thunk(700, 150),
+            // Hee-haw, and everything goes flying.
+            capture: () => { for (const [at, hz, to] of [[0, 620, 760], [0.28, 330, 230], [0.62, 600, 740], [0.88, 320, 210]]) tone(hz, 0.26, { type: 'sawtooth', gain: 0.11, delay: at, lowpass: 1500, toFreq: to }); for (const at of [0.1, 0.3, 0.45, 0.7]) noise(0.08, { freq: 900, q: 1, gain: 0.35, delay: at }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

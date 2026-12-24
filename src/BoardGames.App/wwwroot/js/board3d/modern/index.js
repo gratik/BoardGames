@@ -27,6 +27,11 @@ import whispers from './whispers.js';
 import sneezingDragons from './sneezingDragons.js';
 import picnic from './picnic.js';
 import lapidary from './lapidary.js';
+import lastMarble from './lastMarble.js';
+import faceFacts from './faceFacts.js';
+import clatter from './clatter.js';
+import mindTheTeeth from './mindTheTeeth.js';
+import grumpyDonkey from './grumpyDonkey.js';
 
 export const MODERN = {
     ...TRADITIONAL,
@@ -46,6 +51,11 @@ export const MODERN = {
     SneezingDragons: sneezingDragons,
     Picnic: picnic,
     Lapidary: lapidary,
+    LastMarble: lastMarble,
+    FaceFacts: faceFacts,
+    Clatter: clatter,
+    MindTheTeeth: mindTheTeeth,
+    GrumpyDonkey: grumpyDonkey,
 };
 
 for (const [game, m] of Object.entries(MODERN)) {

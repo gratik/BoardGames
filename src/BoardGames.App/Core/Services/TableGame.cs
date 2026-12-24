@@ -70,6 +70,8 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
     protected virtual IEnumerable<GameAction> Buttons(Board board, Player player) => [];
     /// <summary>Whether a "from" is a button's that carries a seed or the like, so any in its range will do.</summary>
     protected virtual bool AllowsHidden(Board board, Player player, int from, int to) => false;
+    /// <summary>Where a "from" that no button lists may go: a skill move, whose steady-hand pushes are added to its button's "from".</summary>
+    protected virtual IEnumerable<int> SkillDestinations(Board board, Player player, int from) => [];
     protected abstract void Play(Board board, int from, int to, Player player);
     public abstract int ScoreOf(Board board, Player player);
     /// <summary>Settles equal points: more is better.</summary>
@@ -108,6 +110,7 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
         if (StageOf(board) == Stage.Undealt) return IsDeal(from) ? [TurnCellOf(board)] : [];
         var list = Moves(board, player).Where(m => m.From == from).Select(m => m.To).ToList();
         if (list.Count == 0) list.AddRange(Buttons(board, player).Where(a => a.From == from).Select(a => a.To));
+        if (list.Count == 0 && StageOf(board) == Stage.Playing) list.AddRange(SkillDestinations(board, player, from));
         return [.. list.Distinct()];
     }
 

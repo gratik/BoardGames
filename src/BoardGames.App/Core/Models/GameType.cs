@@ -148,4 +148,9 @@ public enum GameType
     Tab,
     Okey,
     Remi,
+    LastMarble,
+    FaceFacts,
+    Clatter,
+    MindTheTeeth,
+    GrumpyDonkey
 }

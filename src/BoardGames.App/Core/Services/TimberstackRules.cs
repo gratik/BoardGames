@@ -507,6 +507,10 @@ public sealed class TimberstackRules : IGameRules, IAiMoveProvider, IPhaseDescri
     /// <summary>How fast the marker swings, in radians a second, for a block this tight.</summary>
     public static double Swing(double tightness) => 2.0 + 2.0 * tightness;
 
+    /// <summary>The steady-hand control for a block this tight.</summary>
+    public static HandControl Hand(double tightness) =>
+        new("steady", "Push it out: catch the marker in the green", $"It feels {Feel(tightness)}", Zone(tightness), Swing(tightness), PlainPull);
+
     /// <summary>The three pushes of a pull code, each 0 (dead centre) to 9 (the end of the swing).</summary>
     public static int[] Pushes(int code) => [code / 100 % 10, code / 10 % 10, code % 10];
 

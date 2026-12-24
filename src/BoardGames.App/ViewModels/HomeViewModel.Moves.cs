@@ -302,15 +302,15 @@ public sealed partial class HomeViewModel
     {
         if (Mode == GameMode.CvC || IsAiTurn || InputLocked || _engine.Result != GameResult.InProgress) return;
         if (!_engine.GetValidDestinations(action.From).Contains(action.To)) return;
-        if (action.Steady is double tightness)
+        if ((action.Hand ?? (action.Steady is double tight ? TimberstackRules.Hand(tight) : null)) is { } hand)
         {
             if (_steadying) return;
             int pushes;
             _steadying = true;
-            try { pushes = await SteadyHandAsync(tightness); }
+            try { pushes = await SteadyHandAsync(hand); }
             finally { _steadying = false; }
             if (pushes < 0) return; // let go
-            action = action with { From = action.From + pushes, Steady = null };
+            action = action with { From = action.From + pushes, Steady = null, Hand = null };
             // The game may have moved on while the control was up (a resign, a new game).
             if (Mode == GameMode.CvC || IsAiTurn || _engine.Result != GameResult.InProgress) return;
             if (!_engine.GetValidDestinations(action.From).Contains(action.To)) return;
@@ -324,24 +324,26 @@ public sealed partial class HomeViewModel
     private bool _steadying;
 
     /// <summary>
-    /// Runs the steady-hand control (wwwroot/js/steady.js) for a block this tight: three pushes timed
-    /// against a swaying marker. Returns them as digits (0 dead centre to 9), or -1 if the player let go.
-    /// Where the control can't run, a middling pull.
+    /// Runs a steady-hand control (wwwroot/js/steady.js). Returns its result (see <see cref="HandControl"/>),
+    /// or -1 if the player let go. Where the control can't run, a middling one.
     /// </summary>
-    private async Task<int> SteadyHandAsync(double tightness)
+    private async Task<int> SteadyHandAsync(HandControl hand)
     {
         try
         {
-            return await _js.InvokeAsync<int>("bgSteady.run", TimeSpan.FromMinutes(10), new
+            return await _js.InvokeAsync<int>(hand.Kind == "lower" ? "bgSteady.lower" : "bgSteady.run", TimeSpan.FromMinutes(10), new
             {
-                zone = TimberstackRules.Zone(tightness),
-                swing = TimberstackRules.Swing(tightness),
-                feel = TimberstackRules.Feel(tightness),
+                title = hand.Title,
+                zone = hand.Zone,
+                swing = hand.Speed,
+                feel = hand.Feel,
+                good = hand.Good,
+                bad = hand.Bad,
             });
         }
         catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException or InvalidOperationException)
         {
-            return TimberstackRules.PlainPull;
+            return hand.Plain;
         }
     }
 }

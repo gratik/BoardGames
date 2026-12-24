@@ -239,6 +239,10 @@ public IReadOnlyList<GameAction> GetActions(Board board, Player player) =>
 
 Each `GameAction` is a button in the bar under the board (`Primary: true` for the main call to action) and plays the move (`From`, `To`) when pressed. Give it a `Cell` to make clicking that board cell trigger it too. Decide anything random (dice, seeds) inside `GetActions` and encode it in the move, so replays, undo and online play see the same result. The view model needs no changes.
 
+### A steady hand (optional)
+
+For a button that needs skill, give its `GameAction` a `Hand` (`HandControl`): the browser shows a panel, and the result is added to the action's `From` before the move is played. `"steady"` catches a swinging marker three times (three digits, 0 perfect to 9), `"lower"` stops a falling rope (one digit, how high above the target it stopped). In a `TableGame`, list where such a move may go in `SkillDestinations`. The computer's hand is drawn from `SteadyHand`. Timberstack, Mind the Teeth and Grumpy Donkey do this.
+
 ### Move notation (optional)
 
 Move History shows a1-style squares by default (`c3`, `a3–a4`, `a3×c5`). If your game has its own notation, or uses encoded special moves (`from ≥ 1000`, shown as "Special move" by default), implement `IMoveNotation` on the rules class. See [Move notation](game-engine-and-moves.md#move-notation).

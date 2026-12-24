@@ -336,6 +336,16 @@ A gingham blanket on the grass for each player in their colour, with the scoring
 
 A jeweller's counter: cards and patrons on the left, piles of gems in the middle, the others' shops on the right and the viewer's in front (`modern/lapidary.js`, which repeats the prices in `GemShop`). Each gem has its own shape as well as its colour.
 
+## Last Marble Standing, Face Facts, Clatter, Mind the Teeth and Grumpy Donkey
+
+One module each in `modern/`, with shared solid shapes, weight tags and flights through the air in `modern/toys.js`.
+
+- **Last Marble Standing** (`lastMarble.js`): the slides really move, and stick out by their position. A resting slide is dull. The holes show the two layers under them, as far as they are known.
+- **Face Facts** (`faceFacts.js`): the faces are painted on canvas from the same bits the questions ask about. The viewer's frame is in front, the other player's behind.
+- **Clatter** (`clatter.js`): glass tube, sticks and marbles. Falling marbles are matched by their number.
+- **Mind the Teeth** (`mindTheTeeth.js`): the upper jaw hangs on a hinge, and how wide it stands follows the weight to spare. `PLACES` must match `LyingOn` in the rules.
+- **Grumpy Donkey** (`grumpyDonkey.js`): the ears, eyes and head follow its temper, worked out as in `Burden`. The thing picked hangs over the place picked until it is lowered.
+
 ## Timberstack
 
 A tower of wooden blocks on a round pub table (`buildTimberstack`, `TOWER`). Every place in the tower has an invisible block-sized box to click; the boxes and the table are left out of the camera's framing, which uses a fixed box a little taller than the starting tower. Each block is drawn along x or z by its level, in one of six wood shades; the picked block pokes out towards the player with a chalk dot on its ends for how tight it felt (green loose, yellow snug, orange tight, red wedged). Where blocks drag and twist, `TOWER.lie` reads how far each has slid and turned from its count, `cellPos` adds the slide and `turnBlocks` the turn. The pulled block lies on the table in front (`TOWER.hand`) until it is laid on top, where the free places show as pale blocks. `syncTimberstack` slides a pulled block out and onto the table, then lifts it over the top, turns it across and sets it down; `swayTower` runs every frame, leaning the tower towards its weakest side (the margin and shake the rules send) and making it tremble for a moment after a shaky pull. When the tower falls, `collapseTower` tips every block over and drops it onto the table, top first. The steady-hand control itself is an HTML panel (`wwwroot/js/steady.js`), so it works on the flat board too.

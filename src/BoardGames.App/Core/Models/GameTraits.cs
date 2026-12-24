@@ -173,6 +173,11 @@ public static class GameTraits
         [GameType.SneezingDragons] = (GameLength.Quick, GameEase.Easy),
         [GameType.Picnic] = (GameLength.Quick, GameEase.Easy),
         [GameType.Lapidary] = (GameLength.Medium, GameEase.Some),
+        [GameType.LastMarble] = (GameLength.Quick, GameEase.Easy),
+        [GameType.FaceFacts] = (GameLength.Quick, GameEase.Easy),
+        [GameType.Clatter] = (GameLength.Quick, GameEase.Easy),
+        [GameType.MindTheTeeth] = (GameLength.Quick, GameEase.Easy),
+        [GameType.GrumpyDonkey] = (GameLength.Quick, GameEase.Easy),
         [GameType.Homeworlds] = (GameLength.Medium, GameEase.Hard),
     };
 

@@ -452,6 +452,16 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Picnic** (2026-12-24): pass-the-hand drafting (like Sushi Go!) for 2 to 4, with a picnic of our own. Hard remembers the hands it has held and plays the round out.
 - [x] **Lapidary** (2026-12-24): gem engine building (like Splendor) for 2 to 4, with a set of 90 cards of our own. Hard plays its best options on with the packs shuffled anew each time.
 
+## Childhood favourites (Barry asked for them 2026-12-24)
+
+Our own versions of five family games of the 1960s and 70s, each with its own name and look, and leaning on skill rather than luck. Each was tried in hundreds of computer games before its rules were settled.
+
+- [x] **Last Marble Standing** (2026-12-24, like Stay Alive): slides with holes under a board of marbles, for 2 to 4, with hidden slides or a glass board. Medium beats Easy 180 to 20.
+- [x] **Face Facts** (2026-12-24, like Guess Who): a new cast of 24 every game, 19 questions, one guess only or a wrong guess costs a turn. Hard knows when to ask a bold question.
+- [x] **Clatter** (2026-12-24, like KerPlunk): marbles in a tube of sticks, with no luck once the tube is filled. A quiet pull may be followed by another, or whoever pulled last lost.
+- [x] **Mind the Teeth** (2026-12-24, like the 1975 Jaws game): junk with weights and a hook on the steady-hand panel.
+- [x] **Grumpy Donkey** (2026-12-24, like Buckaroo): weight, balance and a gentle hand, with a new lowering control.
+
 ## Making it more fun (suggested and approved 2026-12-24)
 
 - [x] **Games first on the start screen** (2026-12-24): none of the 106 games showed until you scrolled. The daily puzzle, CvC TV and Gauntlet cards are now one short row (three small tiles on a phone), and the views and kinds each take one scrolling row on a phone.
