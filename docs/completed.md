@@ -447,6 +447,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Whispers at Court** (2026-12-24): little deduction cards (like Love Letter) for 2 to 4, with our own characters, a short and a full game. Hard deals the unseen cards many times and plays each round out.
 - [x] **Sneezing Dragons** (2026-12-24): a card game of nerve (like Exploding Kittens), at Barry's ask, for 2 to 5, with our own dragons and cards. Any card can be stopped with a Nuh-uh. Hard deals the unseen cards many times and plays each choice out.
 - [x] **Picnic** (2026-12-24): pass-the-hand drafting (like Sushi Go!) for 2 to 4, with a picnic of our own. Hard remembers the hands it has held and plays the round out.
+- [x] **Lapidary** (2026-12-24): gem engine building (like Splendor) for 2 to 4, with a set of 90 cards of our own. Hard plays its best options on with the packs shuffled anew each time.
 
 ## Making it more fun (suggested and approved 2026-12-24)
 

@@ -456,6 +456,11 @@ window.tttSound = (function () {
             voice: 'whistle', tune: 'major', root: 72, beat: 0.12,
             land: () => { noise(0.05, { freq: 1500, q: 0.7, gain: 0.32 }); },
         },
+        Lapidary: {
+            // A gem set down on a glass counter.
+            voice: 'bell', tune: 'major', root: 72, beat: 0.12,
+            land: () => { noise(0.03, { freq: 5200, q: 2.5, gain: 0.3 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

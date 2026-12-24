@@ -238,6 +238,7 @@ window.bgMusic = (function () {
         Whispers: 'lute',
         SneezingDragons: 'skiffle',
         Picnic: 'skiffle',
+        Lapidary: 'parlour',
         Highstead: 'andalus',
         Cornerstones: 'lounge',
     };

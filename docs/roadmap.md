@@ -59,6 +59,7 @@ None open.
 - [ ] **Whispers at Court**: the newer set of 21 cards with two more characters, for up to six players.
 - [ ] **Sneezing Dragons**: asking every player whether they say Nuh-uh, so that nobody can tell who holds one; and the cards of the later expansions.
 - [ ] **Picnic**: a fifth player, and the larger party set with a choice of dishes.
+- [ ] **Lapidary**: choosing to pay with gold while keeping a gem, and choosing between two patrons who would come on the same turn (the first in the row comes).
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -122,7 +123,6 @@ Free to play, using the inventors' own names:
 
 Well-known modern ways of playing, under our own names and looks (only the way of playing is borrowed):
 
-- [ ] **Gem engine building** (like Splendor): cards that make later cards cheaper.
 - [ ] **Route building** (like Ticket to Ride): claim rail links between cities with coloured cards.
 
 Also worth a look, from an earlier list: Entropy (1977) and Black Box (1976, solo deduction).

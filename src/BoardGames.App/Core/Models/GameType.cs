@@ -141,5 +141,6 @@ public enum GameType
     Wordweave,
     Whispers,
     SneezingDragons,
-    Picnic
+    Picnic,
+    Lapidary
 }

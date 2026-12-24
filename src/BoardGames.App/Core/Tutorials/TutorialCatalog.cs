@@ -540,6 +540,15 @@ public static class TutorialCatalog
             Say("Pies count only after the third round: most pies gain six points, fewest lose six. With two players, nobody loses any."),
             Say("There are three rounds, and the most points win. " + Finish),
         ]),
+        new(GameType.Lapidary,
+        [
+            Say("You run a jeweller's shop. Collect gems, spend them on pieces of jewellery, and each piece you own makes the next ones cheaper. The first to fifteen points wins."),
+            Do("First lay out the shop: press the button.", 100007, 399),
+            Play("Take gems by clicking the piles: three different ones, or two alike from a pile of four or more. Or click a card to buy it or reserve it."),
+            Say("A card shows its price down the left, and at the top the gem it gives you. That gem counts towards every later price, and you never have to spend it."),
+            Say("Reserving keeps a card for you alone and gives you a gold, which stands for any gem. You can hold three reserved cards and ten gems."),
+            Say("The patrons on the left are worth three points each. They come by themselves to whoever first owns the jewellery they ask for. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

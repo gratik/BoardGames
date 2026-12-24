@@ -175,6 +175,7 @@ public static class GameCategories
         [GameType.Whispers] = GameCategory.Deduction,
         [GameType.SneezingDragons] = GameCategory.CardsAndTiles,
         [GameType.Picnic] = GameCategory.CardsAndTiles,
+        [GameType.Lapidary] = GameCategory.CardsAndTiles,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

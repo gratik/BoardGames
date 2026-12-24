@@ -317,6 +317,8 @@ public static class WorldTour
                 "A card game of nerve in the family of Exploding Kittens, which had more backers on Kickstarter than any project before it."),
             new(GameType.Picnic, "Australia", "2013",
                 "A quick game of picking one card and passing the rest on, in the family of Sushi Go! by the Australian designer Phil Walker-Harding."),
+            new(GameType.Lapidary, "France", "2014",
+                "A race to build up a jeweller's shop, in the family of Splendor by the French designer Marc André."),
             new(GameType.TakeTheBrain, "Family board game", "1970s",
                 "A 1970s family game with arrows on every square deciding where the pieces may go."),
             new(GameType.RainbowTrail, "Made for this collection", "New",

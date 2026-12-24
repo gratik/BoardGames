@@ -25,6 +25,7 @@ import wordweave from './wordweave.js';
 import whispers from './whispers.js';
 import sneezingDragons from './sneezingDragons.js';
 import picnic from './picnic.js';
+import lapidary from './lapidary.js';
 
 export const MODERN = {
     ...TRADITIONAL,
@@ -43,6 +44,7 @@ export const MODERN = {
     Whispers: whispers,
     SneezingDragons: sneezingDragons,
     Picnic: picnic,
+    Lapidary: lapidary,
 };
 
 for (const [game, m] of Object.entries(MODERN)) {
