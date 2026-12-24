@@ -7,10 +7,14 @@ import { ease } from './tween.js';
 import { normaliseHex } from './materials.js';
 import { backgammonCell, mancalaLayout } from './boards.js';
 import { MOVEMENT_GAMES, LINE_GAMES, LAST_MOVE_TILES, LAST_MOVE_RINGS, GHOST_GAMES, COLOURS } from './palette.js';
-import { variantFor } from './pieceVariants.js';
+import { MODERN } from './modern/index.js';
+import { variantFor, shipVariant } from './pieceVariants.js';
 import { CARROM, firstContact } from './carromPhysics.js';
 
 export const markerMethods = {
+    /** The active palette's marker colours, for the modern games' own marks. */
+    get colours() { return COLOURS; },
+
     // ── Markers & highlights ────────────────────────────────────────
 
     clearMarkers() {
@@ -80,11 +84,13 @@ export const markerMethods = {
     /** Translucent preview of a hovered placement (Battleship ships), shaped like the real hull. */
     ghostPreview(state) {
         if (!state.ghost?.length) return;
-        const pieces = state.pieces.slice(), owners = state.owners.slice();
-        for (const g of state.ghost) { pieces[g.index] = g.piece; owners[g.index] = g.owner; }
+        const pieces = state.pieces.slice(), owners = state.owners.slice(), counts = (state.counts ?? []).slice();
+        const modern = MODERN[state.game];
+        for (const g of state.ghost) { pieces[g.index] = g.piece; owners[g.index] = g.owner; counts[g.index] = g.count; }
         for (const g of state.ghost) {
             if (!this.board.cells.has(g.index)) continue;
-            const node = this.factory.create(state.game, g.piece, g.owner, shipVariant(pieces, owners, state.size, g.index));
+            const node = this.factory.create(state.game, g.piece, g.owner,
+                modern ? modern.variant({ ...state, pieces, owners, counts }, g.index, g.piece) : shipVariant(pieces, owners, state.size, g.index));
             if (!node) continue;
             node.position.copyFrom(this.cellPos(g.index));
             node.getChildMeshes().forEach(m => { m.visibility = 0.5; m.isPickable = false; });
@@ -150,7 +156,9 @@ export const markerMethods = {
         // Legal destinations
         for (const i of state.validDestinations) {
             if (!has(i)) continue;
-            if (MOVEMENT_GAMES.has(game)) {
+            if (MODERN[game]?.mark) {
+                MODERN[game].mark(this, i, state);
+            } else if (MOVEMENT_GAMES.has(game)) {
                 const occupant = this.pieces.get(i);
                 if (occupant && occupant.owner !== state.currentPlayer) {
                     this.ring(i, COLOURS.capture, 0.88, 0.06, true);
@@ -169,6 +177,8 @@ export const markerMethods = {
                 this.dot(i, COLOURS.valid, 0.7, 0.18);
             } else if (game === 'Backgammon') {
                 this.dot(i, COLOURS.valid, 0.42, 0.85, true);
+            } else if (MODERN[game]) {
+                this.dot(i, COLOURS.valid, 0.3, 0.7, true);
             } else if (game === 'Battleship' && !state.ghost?.length) {
                 this.ring(i, COLOURS.target, 0.6, 0.04, true);
                 this.dot(i, COLOURS.target, 0.12);

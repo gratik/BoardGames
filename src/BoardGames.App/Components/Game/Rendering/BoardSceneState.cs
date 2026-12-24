@@ -80,7 +80,7 @@ public sealed record BoardSceneState
     /// <summary>AI evaluation overlay for one cell; <c>T</c> is the score normalised to 0..1.</summary>
     public sealed record HeatCell(int Index, double? T, int? Score, string? Label);
 
-    public sealed record GhostCell(int Index, int Owner, string Piece);
+    public sealed record GhostCell(int Index, int Owner, string Piece, int Count = 0);
 
     /// <summary>One lost piece: <c>Owner</c> is the side it belonged to.</summary>
     public sealed record CapturedPiece(int Owner, string Piece);
@@ -132,6 +132,7 @@ public sealed record BoardSceneState
         bool hasPointers = engine.GameType == GameType.TakeTheBrain;
         var pointers = hasPointers ? new int[count] : [];
 
+        var look = CellLooks.For(engine.GameType);
         for (int i = 0; i < count; i++)
         {
             var owner = board[i];
@@ -140,10 +141,10 @@ public sealed record BoardSceneState
             bool shown = visible && piece != PieceType.None;
             // A domino in someone else's hand shows its back: its owner and place, never its pips. So does a
             // hidden L'Attaque piece: where it stands, never its rank.
-            bool back = !visible && engine.GameType is GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.Mahjong or GameType.LAttaque or GameType.Goofspiel && piece != PieceType.None;
+            bool back = !visible && piece != PieceType.None && look is not null || !visible && engine.GameType is GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.Mahjong or GameType.LAttaque or GameType.Goofspiel && piece != PieceType.None;
             owners[i] = shown || back ? (int)owner : 0;
             pieces[i] = shown || back ? piece.ToString() : string.Empty;
-            if (!visible || (engine.GameType == GameType.Dominoes && DominoesRules.IsSecret(i)) || (engine.GameType == GameType.CrazyEights && CrazyEightsRules.IsSecret(i)) || (engine.GameType == GameType.GinRummy && GinRummyRules.IsSecret(i)) || (engine.GameType == GameType.Cribbage && CribbageRules.IsSecret(i)) || (engine.GameType == GameType.Hearts && HeartsRules.IsSecret(i)) || (engine.GameType == GameType.Spades && SpadesRules.IsSecret(i)) || (engine.GameType == GameType.Mahjong && MahjongRules.IsSecret(i)) || (engine.GameType == GameType.Goofspiel && GoofspielRules.IsSecret(i)) || (engine.GameType == GameType.Minesweeper && MinesweeperRules.IsSecret(i, board.Size)) || (engine.GameType == GameType.Concentration && ConcentrationRules.IsSecret(i)) || (engine.GameType == GameType.Shires && ShiresRules.IsSecret(i)) || (engine.GameType == GameType.Timberstack && TimberstackRules.IsSecret(i)) || (engine.GameType == GameType.SixFeathers && SixFeathersRules.IsSecret(i)) || (engine.GameType == GameType.KnowYourOnions && KnowYourOnionsRules.IsSecret(i))) secret.Add(i);
+            if (!visible || look?.IsSecret(i) == true || (engine.GameType == GameType.Dominoes && DominoesRules.IsSecret(i)) || (engine.GameType == GameType.CrazyEights && CrazyEightsRules.IsSecret(i)) || (engine.GameType == GameType.GinRummy && GinRummyRules.IsSecret(i)) || (engine.GameType == GameType.Cribbage && CribbageRules.IsSecret(i)) || (engine.GameType == GameType.Hearts && HeartsRules.IsSecret(i)) || (engine.GameType == GameType.Spades && SpadesRules.IsSecret(i)) || (engine.GameType == GameType.Mahjong && MahjongRules.IsSecret(i)) || (engine.GameType == GameType.Goofspiel && GoofspielRules.IsSecret(i)) || (engine.GameType == GameType.Minesweeper && MinesweeperRules.IsSecret(i, board.Size)) || (engine.GameType == GameType.Concentration && ConcentrationRules.IsSecret(i)) || (engine.GameType == GameType.Shires && ShiresRules.IsSecret(i)) || (engine.GameType == GameType.Timberstack && TimberstackRules.IsSecret(i)) || (engine.GameType == GameType.SixFeathers && SixFeathersRules.IsSecret(i)) || (engine.GameType == GameType.KnowYourOnions && KnowYourOnionsRules.IsSecret(i))) secret.Add(i);
             if (hasPointers) pointers[i] = engine.Rules.GetPointers(i);
         }
 
@@ -271,7 +272,7 @@ public sealed record BoardSceneState
     /// </summary>
     private static GhostCell[] BuildGhost(IGameEngine engine, ViewOptions view, IReadOnlyList<int> clickable)
     {
-        if (engine.GameType != GameType.Battleship || view.HoveredIndex is not int hovered || !clickable.Contains(hovered))
+        if (engine.GameType != GameType.Battleship && CellLooks.For(engine.GameType) is not { ShowsGhost: true } || view.HoveredIndex is not int hovered || !clickable.Contains(hovered))
             return [];
         var player = engine.CurrentPlayer;
         var before = engine.Board;
@@ -283,8 +284,8 @@ public sealed record BoardSceneState
         for (int i = 0; i < after.CellCount; i++)
         {
             var piece = after.GetPiece(i);
-            if (after[i] != player || piece == before.GetPiece(i) || piece is PieceType.Hit or PieceType.Miss) continue;
-            ghost.Add(new GhostCell(i, (int)player, piece.ToString()));
+            if (after[i] != player || piece == before.GetPiece(i) || engine.GameType != GameType.Battleship && before.GetPiece(i) != PieceType.None || piece is PieceType.Hit or PieceType.Miss) continue;
+            ghost.Add(new GhostCell(i, (int)player, piece.ToString(), after.GetCount(i)));
         }
         return [.. ghost];
     }
@@ -321,5 +322,5 @@ public sealed record BoardSceneState
     }
 
     /// <summary>Games whose 3D view reads the cells' counts (seeds, stacks, dice, promotions, pieces in hand).</summary>
-    private static bool SendsCounts(GameType game) => game is GameType.SwingsAndRoundabouts or GameType.SixFeathers or GameType.KnowYourOnions or GameType.LAttaque or GameType.Klondike or GameType.FreeCell or GameType.Spider or GameType.Pyramid or GameType.Golf or GameType.Pegbridge or GameType.Mancala or GameType.ToguzKorgool or GameType.NineMensMorris or GameType.Morabaraba or GameType.Sprouts or GameType.Chamgonu or GameType.Backgammon or GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.BaghChal or GameType.AaduPuli or GameType.Shogi or GameType.Bao or GameType.Omweso or GameType.Patolli or GameType.Puluc or GameType.Lasca or GameType.Focus or GameType.Hedgerow or GameType.Fourfold or GameType.Yote or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Mahjong or GameType.MahjongSolitaire or GameType.LandlordsGame or GameType.Yacht or GameType.ShutTheBox or GameType.Farkle or GameType.Carrom or GameType.LiarsDice or GameType.Goofspiel or GameType.Minesweeper or GameType.Nonogram or GameType.Concentration or GameType.LetterMaze or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.Shires or GameType.Timberstack;
+    private static bool SendsCounts(GameType game) => CellLooks.For(game) is not null || game is GameType.SwingsAndRoundabouts or GameType.SixFeathers or GameType.KnowYourOnions or GameType.LAttaque or GameType.Klondike or GameType.FreeCell or GameType.Spider or GameType.Pyramid or GameType.Golf or GameType.Pegbridge or GameType.Mancala or GameType.ToguzKorgool or GameType.NineMensMorris or GameType.Morabaraba or GameType.Sprouts or GameType.Chamgonu or GameType.Backgammon or GameType.SnakesAndLadders or GameType.Ludo or GameType.Pachisi or GameType.RainbowTrail or GameType.Knockabout or GameType.Ur or GameType.Senet or GameType.Goose or GameType.BaghChal or GameType.AaduPuli or GameType.Shogi or GameType.Bao or GameType.Omweso or GameType.Patolli or GameType.Puluc or GameType.Lasca or GameType.Focus or GameType.Hedgerow or GameType.Fourfold or GameType.Yote or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Mahjong or GameType.MahjongSolitaire or GameType.LandlordsGame or GameType.Yacht or GameType.ShutTheBox or GameType.Farkle or GameType.Carrom or GameType.LiarsDice or GameType.Goofspiel or GameType.Minesweeper or GameType.Nonogram or GameType.Concentration or GameType.LetterMaze or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.Shires or GameType.Timberstack;
 }

@@ -29,6 +29,7 @@ None open.
 - [ ] **Senterej**: the werera with both sides moving at the same moment (today turns of up to three moves), and taking moves back during it.
 - [ ] **Shatar**: the older promotion, where a pawn becomes a lesser bers until it has stepped back from the last row; and the count of extra checks before mate (*tuuxei*).
 - [ ] **Sittuyin**: setting up behind a curtain, unseen by the other player.
+- [ ] **Highstead**: the optional power cards of the original (one special ability each), and its games for three and four players.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -118,8 +119,6 @@ Free to play, using the inventors' own names:
 
 Well-known modern ways of playing, under our own names and looks (only the way of playing is borrowed):
 
-- [ ] **Polyomino placing** (like Blokus): 2 to 4 players, pieces touch only at corners. *Suggested first.*
-- [ ] **Climb and build** (like Santorini): move a worker, add a block, first to stand on level three wins. *Suggested first.*
 - [ ] **Bug tiles with no board** (like Hive): surround the other side's queen. *Suggested first.*
 - [ ] **Tile drafting** (like Azul): take tiles from shared displays, fill pattern rows on your wall.
 - [ ] **Gem engine building** (like Splendor): cards that make later cards cheaper.

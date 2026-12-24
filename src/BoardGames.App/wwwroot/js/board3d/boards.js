@@ -3,6 +3,7 @@
 import { drawWoodGrain, drawNoise } from './materials.js';
 import { buildHeritageBoard } from './heritage.js';
 import { CARROM } from './carromPhysics.js';
+import { MODERN } from './modern/index.js';
 
 const TILE_H = 0.05;
 
@@ -25,6 +26,7 @@ const CHECKER_STYLES = {
  * }}
  */
 export function buildBoard(B, scene, mats, state) {
+    if (MODERN[state.game]) return MODERN[state.game].build(B, scene, mats, state);
     switch (state.game) {
         case 'ConnectFour': return buildConnectFour(B, scene, mats, state);
         case 'CodeBreaker': return buildCodeBreaker(B, scene, mats, state);

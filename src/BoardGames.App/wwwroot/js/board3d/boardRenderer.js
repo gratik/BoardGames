@@ -12,6 +12,7 @@ import { CARROM, replay as carromReplay } from './carromPhysics.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS } from './palette.js';
+import { MODERN } from './modern/index.js';
 import { variantFor } from './pieceVariants.js';
 import { qualityMethods } from './quality.js';
 import { trayMethods } from './trays.js';
@@ -513,6 +514,7 @@ class BoardRenderer {
             return;
         }
 
+        if (MODERN[state.game]?.sync?.(this, state, next)) return;
         if (state.game === 'Timberstack') {
             this.syncTimberstack(state, next);
             return;

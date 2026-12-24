@@ -314,3 +314,11 @@
 .nono-square { background: #f6f3ea; border: 1px solid #c9c2b0; }
 .nono-filled { background: #23262f; }
 .nono-crossed { color: #b0a890; }
+
+/* Games that draw their own cells (ICellLook): tinted by owner, tiles, and plain notes. */
+.look-x { color: var(--x-color); font-weight: 800; }
+.look-o { color: var(--o-color); font-weight: 800; }
+.look-p { color: var(--look-color, inherit); font-weight: 800; }
+.look-tile { background: #efe3c8; color: #2a2016; border-radius: 0.2em; padding: 0.1em 0.25em; font-weight: 700; }
+.look-note { opacity: 0.8; font-size: 0.75em; }
+.look-off { opacity: 0.25; }

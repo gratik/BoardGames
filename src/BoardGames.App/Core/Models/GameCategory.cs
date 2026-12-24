@@ -139,6 +139,8 @@ public static class GameCategories
         [GameType.Senterej] = GameCategory.ChessAndDraughts,
         [GameType.Shatar] = GameCategory.ChessAndDraughts,
         [GameType.Sittuyin] = GameCategory.ChessAndDraughts,
+        [GameType.Highstead] = GameCategory.Territory,
+        [GameType.Cornerstones] = GameCategory.Territory,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

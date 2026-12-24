@@ -2,6 +2,7 @@
    The DOM grid keeps keyboard and screen-reader play working and becomes the visible
    board if WebGL / Babylon.js is unavailable. *@
 @using BoardGames.App.Components.Game.Rendering
+@using BoardGames.App.Core.Services
 @inject IJSRuntime JSRuntime
 @implements IAsyncDisposable
 
@@ -53,7 +54,7 @@
                                       IsBlockCell="@IsBlock(index)"
                                       IsDrawCell="@IsDraw(index)"
                                       IsSelected="@(SelectedSourceIndex == index)"
-                                      IsValidDestination="@((ValidDestinations?.Contains(index) ?? false) || (HoveredValidDestinations?.Contains(index) ?? false) || (Engine.GameType == GameType.Shires && IsHumanClickable(index)))"
+                                      IsValidDestination="@((ValidDestinations?.Contains(index) ?? false) || (HoveredValidDestinations?.Contains(index) ?? false) || (MarksEveryChoice && IsHumanClickable(index)))"
                                       IsClickable="@IsHumanClickable(index)"
                                       PlayerXColor="@PlayerXColor"
                                       PlayerOColor="@PlayerOColor"
@@ -136,6 +137,9 @@
     [Parameter] public bool Flat { get; set; }
 
     /// <summary>Boards with light and dark squares (as the 3D renderer draws them).</summary>
+    /// <summary>Whether every place that can be clicked is marked, not just the one under the pointer (Shires: where the tile in hand fits).</summary>
+    private bool MarksEveryChoice => Engine.GameType == GameType.Shires || CellLooks.For(Engine.GameType) is { MarksEveryChoice: true };
+
     private bool Chequered => Engine.GameType is GameType.Chess or GameType.Draughts or GameType.Breakthrough or GameType.Lasca;
 
     private Board ViewBoard => ReplayBoard ?? Engine.Board;
@@ -293,7 +297,7 @@
             Selected = SelectedSourceIndex,
             Hint = HintIndex,
             // Shires shows every place the tile in hand fits, not just the one under the pointer.
-            ValidDestinations = Engine.GameType == GameType.Shires ? clickable : ValidDestinations,
+            ValidDestinations = MarksEveryChoice && Engine.GetAvailableMoves().Contains(-1) ? clickable : ValidDestinations,
             HoveredValidDestinations = HoveredValidDestinations,
             Fork = ForkCells,
             Block = BlockCells,

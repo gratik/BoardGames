@@ -1,7 +1,9 @@
+import { MODERN } from './modern/index.js';
 import { backgammonCell, mancalaLayout, DOMINOES, LANDLORD, CRAZY, GIN, CRIB, HEARTS, WHIST, MAHJONG, FEATHERS, ROAD } from './boards.js';
 
 /** Per-cell shape variant a piece needs beyond its type (ship hull ends, seed counts, line direction). */
 export function variantFor(state, i, piece) {
+    if (MODERN[state.game]) return MODERN[state.game].variant(state, i, piece);
     switch (state.game) {
         case 'Battleship': return shipVariant(state.pieces, state.owners, state.size, i);
         case 'Mancala':
@@ -216,7 +218,7 @@ export function variantFor(state, i, piece) {
 }
 
 /** Hull-segment shape for a Battleship cell: orientation plus which ends are bow/stern. */
-function shipVariant(pieces, owners, s, i) {
+export function shipVariant(pieces, owners, s, i) {
     const p = pieces[i], o = owners[i];
     if (p === 'Hit' || p === 'Miss') return '';
     const layerStart = Math.floor(i / (s * s)) * s * s;   // each player has their own 10×10 layer

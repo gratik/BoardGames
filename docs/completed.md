@@ -422,3 +422,8 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Know Your Onions** (2026-12-23): Monty's 1,289 lines are recorded (voice made with the free Kokoro model), and he speaks unless you turn him off.
 - [x] **Mahjong** (2026-12-23): rule sets with winning on seven or eight flowers and seasons, 2 faan for a full set of either, and a dealer who wins and loses a share more for each hand they keep.
 - [x] **Belot** (2026-12-23): Croatian bela: winning outright with all eight cards of a suit, and rule sets with kontra and rekontra.
+
+## Modern games (from 2026-12-24)
+
+- [x] **Highstead** (2026-12-24): climb and build (like Santorini): two builders each on 5×5, step then build, first onto a third storey wins. Hard searches up to six turns ahead.
+- [x] **Cornerstones** (2026-12-24): polyomino placing (like Blokus) for 2 to 4: 21 shapes a colour, touching their own only at corners; a quick 14×14 game for two and the full 20×20.

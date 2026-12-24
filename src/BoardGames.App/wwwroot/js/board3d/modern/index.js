@@ -1,0 +1,24 @@
+// The modern games' looks, one module a game. Each says how its board and pieces are built:
+//   build(B, scene, mats, state)            → the board, as buildBoard returns it
+//   piece(factory, piece, owner, variant)   → a piece node, or null for nothing
+//   variant(state, i, piece)                → what a piece's look depends on beyond its type (a string)
+//   movement   pieces slide from cell to cell (rather than drop in and lift off)
+//   lastMove   'tile' or 'ring' to show the last move; leave out for none
+//   mark(renderer, i, state)                → marks a cell that can be clicked (a dot unless given)
+//   sync(renderer, state, next)             → animates a change itself and returns true, or false for the usual way
+// Adding a game here is all the 3D board needs: boards.js, pieces.js and pieceVariants.js look it up.
+
+import { MOVEMENT_GAMES, LAST_MOVE_TILES, LAST_MOVE_RINGS } from '../palette.js';
+import highstead from './highstead.js';
+import cornerstones from './cornerstones.js';
+
+export const MODERN = {
+    Highstead: highstead,
+    Cornerstones: cornerstones,
+};
+
+for (const [game, m] of Object.entries(MODERN)) {
+    if (m.movement) MOVEMENT_GAMES.add(game);
+    if (m.lastMove === 'tile') LAST_MOVE_TILES.add(game);
+    if (m.lastMove === 'ring') LAST_MOVE_RINGS.add(game);
+}

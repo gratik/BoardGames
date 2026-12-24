@@ -105,5 +105,7 @@ public enum GameType
     Senterej,
     Shatar,
     Sittuyin,
-    SwingsAndRoundabouts
+    SwingsAndRoundabouts,
+    Highstead,
+    Cornerstones
 }

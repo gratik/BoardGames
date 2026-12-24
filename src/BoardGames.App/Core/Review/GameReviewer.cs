@@ -71,7 +71,7 @@ public sealed class GameReviewer(IGameRules rules)
         GameType.Battleship, GameType.CodeBreaker, GameType.Dominoes, GameType.CrazyEights, GameType.GinRummy, GameType.Cribbage, GameType.Hearts, GameType.Whist, GameType.Spades, GameType.Baloot, GameType.Belot, GameType.Mahjong,
         // Two moves to a turn (a queen, then its arrow; a jump, then the second piece taken):
         // "a win in two moves" would count half-turns.
-        GameType.Amazons, GameType.Yote,
+        GameType.Amazons, GameType.Yote, GameType.Highstead,
         // More than two players, or no win until the end (scored).
         GameType.ChineseCheckers, GameType.Go, GameType.Bao, GameType.Omweso,
         // A quiz: the questions decide it.
