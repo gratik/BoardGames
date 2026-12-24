@@ -134,5 +134,6 @@ public enum GameType
     DouDizhu,
     Arimaa,
     Homeworlds,
-    Motley
+    Motley,
+    Smallholding
 }

@@ -160,6 +160,7 @@ public static class GameTraits
         [GameType.Tumbleweed] = (GameLength.Medium, GameEase.Some),
         [GameType.Arimaa] = (GameLength.Long, GameEase.Hard),
         [GameType.Motley] = (GameLength.Medium, GameEase.Easy),
+        [GameType.Smallholding] = (GameLength.Quick, GameEase.Easy),
         [GameType.Homeworlds] = (GameLength.Medium, GameEase.Hard),
     };
 

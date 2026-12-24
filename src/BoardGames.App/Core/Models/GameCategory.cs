@@ -168,6 +168,7 @@ public static class GameCategories
         [GameType.Arimaa] = GameCategory.ChessAndDraughts,
         [GameType.Homeworlds] = GameCategory.Territory,
         [GameType.Motley] = GameCategory.CardsAndTiles,
+        [GameType.Smallholding] = GameCategory.Territory,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

@@ -303,6 +303,8 @@ public static class WorldTour
                 "John Cooper's space game for the stackable pyramids that Andrew Looney dreamed up in 1987."),
             new(GameType.Motley, "United States", "2006",
                 "Colours and shapes in rows, in the family of Qwirkle by Susan McKinley Ross, which was named Game of the Year in Germany in 2011."),
+            new(GameType.Smallholding, "France", "2016",
+                "Dominoes of land round a farmhouse, in the family of Kingdomino by the French designer Bruno Cathala, the Game of the Year in Germany in 2017."),
             new(GameType.TakeTheBrain, "Family board game", "1970s",
                 "A 1970s family game with arrows on every square deciding where the pieces may go."),
             new(GameType.RainbowTrail, "Made for this collection", "New",

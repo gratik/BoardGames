@@ -477,6 +477,15 @@ public static class TutorialCatalog
             Say("You may lay several tiles in one turn, as long as they are all in the same row. When you're happy, press Done."),
             Say("Each row you make or lengthen scores a point for every tile in it. A complete row of six scores twelve. If nothing fits, swap some tiles instead. " + Finish),
         ]),
+        new(GameType.Smallholding,
+        [
+            Say("Build the best farm from dominoes of land. Each domino has two squares, and some squares have barns. An area of one kind of land scores its squares times its barns."),
+            Do("First draw the dominoes: press the button.", 100007, 899),
+            Play("Choose one of the dominoes in the middle."),
+            Say("The dominoes stand in order. The plain ones are at the top, and whoever chooses near the top goes sooner next time."),
+            Say("Each turn you lay the domino you chose last time, then choose a new one. One end must touch the same kind of land, or your farmhouse. Press Turn, or click the domino, to turn it."),
+            Say("Your holding may be at most five squares wide and five high, so leave no holes. A field with no barns scores nothing. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

@@ -135,5 +135,4 @@ Barry asked for open-source or derived versions of popular games. Game rules can
 - [ ] **Numbered tile rummy** (like Rummikub, from Okey): build and rearrange runs and groups on the table. Pairs with Okey under *Traditional games*.
 - [ ] **Working together against the board** (like Pandemic): the first fully cooperative game in the app.
 - [ ] **Deck building** (like Dominion): buy cards to improve your own deck.
-- [ ] **Domino kingdoms** (like Kingdomino): pick domino tiles of land and build a 5×5 kingdom.
 - [ ] **Word spies** (like Codenames): give one-word clues to find your team's words. Hard: the computer needs a sense of word meaning.

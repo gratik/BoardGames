@@ -439,6 +439,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Arimaa** (2026-12-24): Omar Syed's animal game: four steps a turn, pushing, pulling, freezing and traps. The computer weighs the other side's best answer to each turn.
 - [x] **Homeworlds** (2026-12-24): John Cooper's space game for two: four colours that are powers, sacrifices and catastrophes. The computer weighs whole turns against the best answer.
 - [x] **Motley** (2026-12-24): colour and shape tiles (like Qwirkle) for 2 to 4. Hard guesses what the next player holds and plays against their best answer.
+- [x] **Smallholding** (2026-12-24): domino kingdoms (like Kingdomino) for 2 to 4, with our own 48 dominoes, bonuses and a 7×7 game for two as choices. Hard plays its farm on to the end with random dominoes.
 
 ## Making it more fun (suggested and approved 2026-12-24)
 

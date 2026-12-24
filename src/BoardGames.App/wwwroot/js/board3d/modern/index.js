@@ -18,6 +18,7 @@ import tumbleweed from './tumbleweed.js';
 import arimaa from './arimaa.js';
 import homeworlds from './homeworlds.js';
 import motley from './motley.js';
+import smallholding from './smallholding.js';
 
 export const MODERN = {
     ...TRADITIONAL,
@@ -29,6 +30,7 @@ export const MODERN = {
     Arimaa: arimaa,
     Homeworlds: homeworlds,
     Motley: motley,
+    Smallholding: smallholding,
 };
 
 for (const [game, m] of Object.entries(MODERN)) {

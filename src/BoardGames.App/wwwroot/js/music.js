@@ -231,6 +231,7 @@ window.bgMusic = (function () {
         Arimaa: 'savanna',
         Homeworlds: 'cooljazz',
         Motley: 'cooljazz',
+        Smallholding: 'polder',
         Highstead: 'andalus',
         Cornerstones: 'lounge',
     };
