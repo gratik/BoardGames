@@ -441,6 +441,11 @@ window.tttSound = (function () {
             voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.13,
             land: () => { noise(0.035, { freq: 1500, q: 2.5, gain: 0.45 }); tone(300, 0.05, { gain: 0.1 }); },
         },
+        Whispers: {
+            // A card laid softly on velvet.
+            voice: 'harpsichord', tune: 'minor', root: 62, beat: 0.13,
+            land: () => { noise(0.06, { freq: 2600, q: 0.8, gain: 0.3 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

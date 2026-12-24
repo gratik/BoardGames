@@ -22,6 +22,7 @@ import smallholding from './smallholding.js';
 import tilewright from './tilewright.js';
 import tileRummy from './tileRummy.js';
 import wordweave from './wordweave.js';
+import whispers from './whispers.js';
 
 export const MODERN = {
     ...TRADITIONAL,
@@ -37,6 +38,7 @@ export const MODERN = {
     Tilewright: tilewright,
     TileRummy: tileRummy,
     Wordweave: wordweave,
+    Whispers: whispers,
 };
 
 for (const [game, m] of Object.entries(MODERN)) {

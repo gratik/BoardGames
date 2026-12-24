@@ -172,6 +172,7 @@ public static class GameCategories
         [GameType.Tilewright] = GameCategory.CardsAndTiles,
         [GameType.TileRummy] = GameCategory.CardsAndTiles,
         [GameType.Wordweave] = GameCategory.CardsAndTiles,
+        [GameType.Whispers] = GameCategory.Deduction,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

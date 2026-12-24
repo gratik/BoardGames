@@ -513,6 +513,15 @@ public static class TutorialCatalog
             Say("Words are checked for you, so nothing wrong can be played. If you're stuck, take the letters back, swap some, or pass."),
             Say("Using all seven letters at once earns 40 points more. " + Finish),
         ]),
+        new(GameType.Whispers,
+        [
+            Say("There are only sixteen cards, each a character at court. The row in the middle shows all eight characters, their numbers, what they do and how many of each there are."),
+            Do("First deal the cards: press the button.", 100007, 399),
+            Play("You hold one card and have drawn another. Click one of them, then the player it is meant for, or its picture in the row if it is for nobody."),
+            Say("The card you keep matters: if the pack runs out, the highest card wins the round. But the higher your card, the more others want to find it."),
+            Say("The Page is the one to watch. Name a card, and if the other player holds it, they're out of the round. Look at what has been played to guess well."),
+            Say("Each round won scores one, and a few rounds win the game. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

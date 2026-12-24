@@ -56,6 +56,7 @@ None open.
 - [ ] **Tile Rummy**: a joker on the table may only be taken if the tile it stands for is put in its place; a match over several rounds with points; a clock on each turn.
 - [ ] **Wordweave**: playing with challenges, where a wrong word may be laid and another player can call it; word lists in British spelling and in other languages.
 - [ ] **Crazy Eights with action cards**: answering a 2 with a 2 to pass the draw on, calling "last card", and shuffling the discards into a new stock.
+- [ ] **Whispers at Court**: the newer set of 21 cards with two more characters, for up to six players.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -121,7 +122,6 @@ Well-known modern ways of playing, under our own names and looks (only the way o
 
 - [ ] **Gem engine building** (like Splendor): cards that make later cards cheaper.
 - [ ] **Route building** (like Ticket to Ride): claim rail links between cities with coloured cards.
-- [ ] **Little deduction cards** (like Love Letter): 16 cards, knock others out with clues and bluffs.
 - [ ] **Pass-the-hand drafting** (like Sushi Go): pick a card, pass the rest on.
 
 Also worth a look, from an earlier list: Entropy (1977) and Black Box (1976, solo deduction).

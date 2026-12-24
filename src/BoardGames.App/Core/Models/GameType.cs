@@ -138,5 +138,6 @@ public enum GameType
     Smallholding,
     Tilewright,
     TileRummy,
-    Wordweave
+    Wordweave,
+    Whispers
 }

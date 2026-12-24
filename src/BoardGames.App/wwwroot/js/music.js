@@ -235,6 +235,7 @@ window.bgMusic = (function () {
         Tilewright: 'lute',
         TileRummy: 'lounge',
         Wordweave: 'cooljazz',
+        Whispers: 'lute',
         Highstead: 'andalus',
         Cornerstones: 'lounge',
     };

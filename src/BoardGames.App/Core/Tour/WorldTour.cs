@@ -311,6 +311,8 @@ public static class WorldTour
                 "Rummy with numbered tiles, in the family of Rummikub, whose first sets Ephraim Hertzano made by hand with his family."),
             new(GameType.Wordweave, "United States", "1931",
                 "Words laid crossword fashion, in the family of Scrabble, which the architect Alfred Butts of New York first called Criss-Crosswords."),
+            new(GameType.Whispers, "Japan", "2012",
+                "Sixteen cards of bluff and guesswork, in the family of Love Letter by the Japanese designer Seiji Kanai."),
             new(GameType.TakeTheBrain, "Family board game", "1970s",
                 "A 1970s family game with arrows on every square deciding where the pieces may go."),
             new(GameType.RainbowTrail, "Made for this collection", "New",
