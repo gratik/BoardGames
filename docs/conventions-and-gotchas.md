@@ -484,6 +484,9 @@ When debugging "game stopped responding", check logs for swallowed exceptions fi
 
 ---
 
+### Card games on `CardRules`
+Traditional card games share `Core/Services/Cards`. A game works on a `CardTable` (hands, table, stock, plates, scores) and describes its moves as whole-number codes: under 100 plays that card, anything else is a call or a play of its own. `CardRules` turns codes into board moves, buttons, hidden cards, notes and a computer player (Hard deals the unseen cards out many times and plays each choice on with `Policy`). `TrickRules` adds tricks. `Numbers` from `CardTable.Free` on are the game's own and are cleared at each deal; whatever must last from hand to hand goes in the spare `Score` places. The words on the plates are listed twice, in `CardWords.PlateWords` and `board3d/traditional/cards.js`: only add at the end.
+
 ## Debugging checklist
 
 When something breaks after your change:

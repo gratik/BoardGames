@@ -38,6 +38,8 @@ public static class WorldTour
                 "Named in a 10th-century Arabic book of songs as el-qirkat, and set out in a Spanish book of games made for Alfonso X in 1283. Draughts grew from it."),
             new(GameType.Shatranj, "Persia and Baghdad", "From about 600",
                 "Chess as it was played for almost a thousand years. In 9th- and 10th-century Baghdad its masters wrote books of openings and problems, and \"checkmate\" comes from the Persian for \"the king is helpless\"."),
+            new(GameType.Tarneeb, "The Levant", "Traditional",
+                "Coffee, thirteen cards each, and a bid. In Syria, Lebanon, Jordan and Palestine four friends around a table are most likely playing Tarneeb."),
         ]),
         new("africa", "Africa", "🌍", "Sowing games, hunts and Madagascar's national game.",
         [
@@ -163,6 +165,10 @@ public static class WorldTour
                 "Reversi was invented in London in the 1880s. A Japanese edition of 1971, Othello, is the version most people know."),
             new(GameType.HareAndHounds, "France", "1800s",
                 "A small French game of the 1800s, later made known in English by the puzzle writer Martin Gardner."),
+            new(GameType.Sueca, "Portugal", "Traditional",
+                "Played in every café from Lisbon to Luanda, by partners who may not say a word. The seven outranks the king, and the queen comes below the jack."),
+            new(GameType.Briscola, "Italy", "Traditional",
+                "Every Italian bar has a worn pack of forty cards behind the counter. Briscola needs no arithmetic beyond 61, and Malta plays it as Bixkla."),
         ]),
         new("pen-and-paper", "Pen and paper", "✏️", "Games for the back of an envelope.",
         [

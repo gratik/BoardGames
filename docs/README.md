@@ -149,6 +149,9 @@ dotnet test tests/BoardGames.Tests
 | Shax | `ShaxRules` (engine in `NineMensMorrisRules`) | Placement then movement; twelve men fill the board, the first line of three opens it, and a blocked side is let out | 7×7 (24 points) |
 | Dara | `DaraRules` | Drops, then orthogonal steps; exactly three in a row takes a piece, four is never allowed | 6×6 (5 rows of 6, and a row for the state) |
 | Zamma | `ZammaRules` | Movement along the lines of a 9×9 alquerque board; forward steps, jumps every way, the most pieces must be taken; flying mullahs | 10×10 (9×9 points, and a row for the state) |
+| Sueca | `SuecaRules` (on `CardRules`) | Tricks for card points with an unusual order (A 7 K J Q); partners, no signals | 25×25 (20×15 shown: calls, table, hands) |
+| Tarneeb | `TarneebRules` (on `CardRules`) | Bidding for tricks and the choice of trumps, then partnership tricks; Egyptian rules with suits and doubles as a variant | 25×25 (20×15 shown: calls, table, hands) |
+| Briscola | `BriscolaRules` (on `CardRules`) | Tricks for card points with no following suit, three cards in hand and a stock to draw from; 2, 3 or 4 players | 25×25 (20×15 shown: calls, table, hands) |
 
 ## Core concepts (read these first)
 

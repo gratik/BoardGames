@@ -112,4 +112,7 @@ public enum GameType
     Shax,
     Dara,
     Zamma,
+    Sueca,
+    Tarneeb,
+    Briscola,
 }

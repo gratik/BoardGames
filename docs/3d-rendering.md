@@ -578,5 +578,8 @@ The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the
 - Gotcha: `StandardMaterial.clone()` copies textures, and a copy of a canvas (`DynamicTexture`) is never ready, so the mesh silently stops drawing. The lacquer clone shares the original textures instead.
 - During a replay `GameBoard` renders `ReplayBoard` instead of the live board and accepts no input. Because the renderer diffs snapshots, stepping through a replay animates the moves.
 
+### The shared card table
+`traditional/cards.js` draws every game on C#'s `CardRules`: `cardTable({...})` takes the pack, the cloth, the size of a hand and where the cards in the middle lie, and returns the module. `traditional/faces.js` paints the Latin, German and tarot packs; the French one is Klondike's.
+
 ### Shax, Dara and Zamma
 Shax is Morabaraba's ground without the diagonals (`buildMorris`). Dara borrows Yoté's sand board (`buildYote`) with doum nuts and peeled sticks, and shows the pieces still to drop beside it (`traditional/dara.js`). Zamma is a 9 × 9 alquerque on tooled leather (`traditional/zamma.js`). `traditional/index.js` is merged into the table in `modern/index.js`, so a new traditional game needs only a module and a line there.

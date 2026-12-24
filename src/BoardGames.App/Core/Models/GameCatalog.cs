@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Services;
+using BoardGames.App.Core.Services.Cards;
 
 namespace BoardGames.App.Core.Models;
 
@@ -459,6 +460,20 @@ public static class GameCatalog
         new(GameType.Zamma, "Zamma", typeof(ZammaRules), ZammaRules.Size,
             FirstSide: "Black (moves first)", SecondSide: "White", ShowsCaptures: true,
             Icon: "🏜️", Tagline: "Forty pieces each and one empty point: the great draughts of the Mauritanian desert"),
+        new(GameType.Sueca, "Sueca", typeof(SuecaRules), CardRules.Size,
+            FirstSide: "First dealer", SecondSide: "Second seat",
+            Icon: "🃏", Tagline: "Portugal's favourite trick game: the seven beats the king, and four games win the rubber",
+            PlayerCounts: SuecaRules.PlayerCounts),
+        new(GameType.Tarneeb, "Tarneeb", typeof(TarneebRules), CardRules.Size,
+            FirstSide: "First dealer", SecondSide: "Second seat",
+            Icon: "🃏", Tagline: "Bid how many tricks you'll take, name the trumps and make good: the card game of the Levant",
+            PlayerCounts: TarneebRules.PlayerCounts,
+            Variants: TarneebRules.Variants.Select(v => new GameVariant(v, CardRules.Size)).ToList()),
+        new(GameType.Briscola, "Briscola", typeof(BriscolaRules), CardRules.Size,
+            FirstSide: "First dealer", SecondSide: "Second seat",
+            Icon: "🃏", Tagline: "Three cards in hand, no need to follow suit, and an ace worth eleven",
+            PlayerCounts: BriscolaRules.PlayerCounts,
+            Variants: BriscolaRules.Variants.Select(v => new GameVariant(v, CardRules.Size)).ToList()),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);

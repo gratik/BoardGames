@@ -898,6 +898,30 @@ public static class TutorialCatalog
             Play("Take, or move. Follow each exchange to its end."),
             Say("Reach the far row and your man becomes a mullah, which flies along the lines. Take everything to win. " + Finish),
         ]),
+        new(GameType.Sueca,
+        [
+            Say("Sueca is for four in two partnerships: you and player 3, sitting opposite, against O and player 4."),
+            Play("Shuffle and deal ten cards each. One of the dealer's cards is shown, and its suit is trumps."),
+            Say("The order is ace, 7, king, jack, queen, then 6 down to 2. The ace is worth 11 and the 7 is worth 10."),
+            Play("Follow suit if you can. Pick a card, then your place in the trick."),
+            Say("More than 60 points win a game, 91 win two, and four games win the rubber. " + Finish),
+        ]),
+        new(GameType.Tarneeb,
+        [
+            Say("Tarneeb is for four in two partnerships: you and player 3 against O and player 4."),
+            Play("Shuffle and deal 13 cards each. Then bid the tricks your side will take, from 7 up, or pass."),
+            Say("The highest bidder names the trumps and leads. Making the bid scores every trick taken; failing loses the bid."),
+            Play("Follow suit if you can. Pick a card, then your place in the trick."),
+            Say("The first side to 31 points wins. " + Finish),
+        ]),
+        new(GameType.Briscola,
+        [
+            Say("Briscola is played with the 40 Latin cards. You have three in hand, and draw a new one after every trick."),
+            Play("Shuffle and deal. The turned-up card shows the trump suit."),
+            Say("You never have to follow suit. The ace is worth 11, the 3 is worth 10, then the king, horse and page."),
+            Play("Play any card: pick it, then your place in the trick."),
+            Say("More than 60 of the 120 points wins the hand. " + Finish),
+        ]),
     }.ToDictionary(t => t.Game);
 
     /// <summary>The tutorial for <paramref name="game"/>, if there is one.</summary>

@@ -36,6 +36,8 @@ None open.
 - [ ] **Dara**: the Nigerian custom that allows threes while dropping (today the rule of Niger, which forbids them, is used).
 - [ ] **Zamma**: the smaller 5 × 5 board, and the custom of lifting the taken pieces only at the end of the turn.
 - [ ] **Shax**: whether men in a line are safe from capture wasn't stated in the sources found, so it follows Nine Men's Morris: check it with a player.
+- [ ] **Tarneeb**: redoubling in the Egyptian game, and the Lebanese tables where everyone bids once.
+- [ ] **Briscola**: the version for five with a secret partner (*briscola chiamata*), and partners looking at each other's last three cards.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -43,7 +45,7 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 149 of 196 countries have a game, 47 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
+- [ ] **Fill the gaps** — 157 of 196 countries have a game, 39 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
 - [ ] **Dates still to research:** 37 entries have no recorded year (for example Bao, Omweso, Morabaraba, Fanorona, Snakes and Ladders, Janggi, Konane, Belot, Baloot and most draughts variants), so they sit in the undated group at the end. Find a first-record date with a source for each and fill in `Year` in `GameOrigins`.
 - [ ] **A source for each game's origin** — `GameOrigins` has places and dates, but no source per game yet.
 
@@ -85,10 +87,9 @@ Games from the list above, and the countries they would cover:
 
 New games (Laos still needs one: Ouk Chatrang covers Cambodia only):
 
-- [ ] **Tarneeb** (Levant partnership trick game): Jordan, Palestine
 - [ ] **Chkobba** (North African fishing game): Tunisia, Algeria
-- [ ] **Sueca** (Portuguese trick game): Portugal, Timor-Leste
-- [ ] **Briscola**: Malta, San Marino, Vatican City, Monaco (*to confirm*)
+- [ ] **Timor-Leste**: no source found that Sueca is played there; still to research.
+- [ ] **Monaco**: no source found for Briscola there; still to research.
 - [ ] **Shkopi** (Albanian trick game): Albania
 - [ ] **Tarokk** (tarot trick game): Hungary, Slovenia
 - [ ] **Mariáš**: Czechia, Slovakia

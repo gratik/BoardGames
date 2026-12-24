@@ -145,6 +145,9 @@ public static class GameCategories
         [GameType.Shax] = GameCategory.Capture,
         [GameType.Dara] = GameCategory.Capture,
         [GameType.Zamma] = GameCategory.ChessAndDraughts,
+        [GameType.Sueca] = GameCategory.CardsAndTiles,
+        [GameType.Tarneeb] = GameCategory.CardsAndTiles,
+        [GameType.Briscola] = GameCategory.CardsAndTiles,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>
