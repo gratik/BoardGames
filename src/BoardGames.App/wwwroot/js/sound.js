@@ -501,6 +501,11 @@ window.tttSound = (function () {
             voice: 'whistle', tune: 'major', root: 67, beat: 0.14,
             land: () => { noise(0.05, { freq: 2100, q: 1.8, gain: 0.38 }); },
         },
+        Landfall: {
+            // A wooden camp set down on the ground.
+            voice: 'marimba', tune: 'major', root: 62, beat: 0.15,
+            land: () => { noise(0.06, { freq: 620, q: 1.3, gain: 0.45 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

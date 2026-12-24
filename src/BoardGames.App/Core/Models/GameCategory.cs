@@ -188,6 +188,7 @@ public static class GameCategories
         [GameType.GrumpyDonkey] = GameCategory.Skill,
         [GameType.MarketTown] = GameCategory.CardsAndTiles,
         [GameType.BranchLines] = GameCategory.LinesAndConnections,
+        [GameType.Landfall] = GameCategory.Territory,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

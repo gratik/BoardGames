@@ -612,6 +612,15 @@ public static class TutorialCatalog
             Say("Engines go with any colour. If you take one that lies open, it is the only card you take that turn."),
             Say("When someone has two carriages or fewer left, everyone has one more turn. Tickets you haven't finished cost their points. " + Finish),
         ]),
+        new(GameType.Landfall,
+        [
+            Say("Settle the island. The first to ten points wins: a camp is worth one and a town two."),
+            Do("First lay out the island: press the button.", 100007, 399),
+            Play("Place your first camp on a corner. Its lands give you goods when their number is rolled. The dots show how often: 6 and 8 are the best."),
+            Say("On your turn you roll the dice, and every camp beside a land with that number gets its good. Then you trade and build. The foot of the board shows what things cost."),
+            Say("To trade, click one of your goods, then the good you want in the bank. The bank asks four for one, or fewer at a harbour. You can also offer it to the others."),
+            Say("On a seven nobody gets anything. Whoever holds more than seven cards gives up half, and the smuggler moves to block a land and take a card. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),
