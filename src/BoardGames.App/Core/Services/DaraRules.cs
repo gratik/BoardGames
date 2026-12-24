@@ -16,8 +16,11 @@ namespace BoardGames.App.Core.Services;
 /// is taken even if two threes are made. A line of four or more may never be made.</item>
 /// <item>A side with fewer than three pieces, or with no move, loses. <see cref="QuietLimit"/> moves without
 /// a capture is a draw.</item>
+/// <item><b>Dala</b>, the third rule set, is the Baggara's game in Sudan: six rows of six, the four holes in the
+/// middle filled first, threes allowed while dropping (taking nothing), any enemy piece may be taken, and longer
+/// lines are allowed but take nothing.</item>
 /// </list>
-/// Board cells: a 6×6 grid, the board in its lower five rows. The top row keeps <see cref="QuietCell"/>,
+/// Board cells: a 6×6 grid, the board in its lower five rows (Dala: the left six columns of a 7×7 grid). The top row keeps <see cref="QuietCell"/>,
 /// <see cref="TakeCell"/> (owned by the side that must take a piece) and the hands.
 /// </summary>
 public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, ICellLook
@@ -25,9 +28,13 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
     public GameType Type => GameType.Dara;
 
     public const int Size = 6, Rows = 5, Cols = 6, Pieces = 12, QuietLimit = 100;
-    public static readonly IReadOnlyList<string> Variants = ["As in Niger (no threes while dropping)", "As in Nigeria (threes allowed while dropping)"];
+    public static readonly IReadOnlyList<string> Variants = ["As in Niger (no threes while dropping)", "As in Nigeria (threes allowed while dropping)", "Dala (Sudan)"];
+
+    /// <summary>Dala's board: six rows of six holes, one more than Dara, under the same row of bookkeeping.</summary>
+    public const int Dala = 2, DalaSize = 7;
+    /// <summary>The grid a rule set is played on.</summary>
+    public static int SizeFor(int variant) => variant == Dala ? DalaSize : Size;
     public const int QuietCell = 1, TakeCell = 2, HandX = 3, HandO = 4;
-    private const int Points = Rows * Cols;
 
     private readonly Random _random;
 
@@ -36,13 +43,17 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
     public DaraRules(Random random) => _random = random;
 
     public static int Cell(int row, int col) => (row + 1) * Size + col;
-    public static bool IsHole(int cell) => cell is >= Size and < Size * Size;
+    public static bool IsHole(int cell, int size = Size) => cell >= size && cell < size * size && cell % size < Cols;
+    /// <summary>The cell of a hole, numbered along the rows, and back.</summary>
+    private static int CellOf(int size, int hole) => (hole / Cols + 1) * size + hole % Cols;
+    private static int HoleOf(int size, int cell) => (cell / size - 1) * Cols + cell % size;
+    private static int Holes(int size) => (size - 1) * Cols;
     private static int HandOf(Player p) => p == Player.X ? HandX : HandO;
-    private static bool IsValidBoard(Board board) => board.Size == Size && board.Depth == 1;
+    private static bool IsValidBoard(Board board) => board.Size == SizeFor(board.Variant) && board.Depth == 1;
 
     /// <summary>A side's pieces, on the board and in hand.</summary>
     public static int Total(Board board, Player p) =>
-        board.GetCount(HandOf(p)) + Enumerable.Range(Size, Points).Count(c => board[c] == p);
+        board.GetCount(HandOf(p)) + Enumerable.Range(board.Size, board.Size * (board.Size - 1)).Count(c => board[c] == p);
 
     public void InitializeBoard(Board board)
     {
@@ -66,7 +77,12 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
 
     private sealed class Position : ITurnPosition<Position, Move>
     {
-        public readonly sbyte[] At = new sbyte[Points]; // 1 X, -1 O
+        public readonly sbyte[] At; // 1 X, -1 O
+        private readonly int Points, Rows;
+        public bool Dala;
+
+        public Position(int holes) => (At, Points, Rows) = (new sbyte[holes], holes, holes / Cols);
+
         public int XHand, OHand, Quiet;
         public bool XMoves, MustTake, DropThrees;
 
@@ -95,7 +111,7 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
             {
                 int c = from + d;
                 if (c < 0 || c >= Points || Math.Abs(d) == 1 && c / Cols != from / Cols || At[c] != 0) continue;
-                if (Longest(c, At[from], from) <= 3) to.Add(c);
+                if (Dala || Longest(c, At[from], from) <= 3) to.Add(c);
             }
             return to;
         }
@@ -104,14 +120,22 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
         {
             var open = new List<int>(Points);
             for (int c = 0; c < Points; c++) if (At[c] == 0) open.Add(c);
+            if (Dala) return open.FindAll(Middle) is { Count: > 0 } middle ? middle : open;
             var fair = open.FindAll(c => Longest(c, Side) < (DropThrees ? 4 : 3));
             return fair.Count > 0 ? fair : open;
         }
+
+        private bool Middle(int c) => (c % Cols is 2 or 3) && (c / Cols is 2 or 3);
+
+        /// <summary>Whether a piece that came to <paramref name="cell"/> makes a three that takes.</summary>
+        private bool Strikes(int cell, int side, int without = -1) =>
+            Dala ? Run(cell, side, true, without) == 3 || Run(cell, side, false, without) == 3 : Longest(cell, side, without) == 3;
 
         public List<int> Takes()
         {
             var theirs = new List<int>(Pieces);
             for (int c = 0; c < Points; c++) if (At[c] == -Side) theirs.Add(c);
+            if (Dala) return theirs;
             var loose = theirs.FindAll(c => !InThree(c));
             return loose.Count > 0 ? loose : theirs;
         }
@@ -135,7 +159,7 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
                 var quiet = new List<Move>();
                 for (int c = 0; c < Points; c++)
                     if (At[c] == Side)
-                        foreach (int to in Steps(c)) (Longest(to, Side, c) == 3 ? list : quiet).Add(new Move(c, to));
+                        foreach (int to in Steps(c)) (Strikes(to, Side, c) ? list : quiet).Add(new Move(c, to));
                 list.AddRange(quiet);
             }
             return _moves = list;
@@ -143,7 +167,7 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
 
         public Position Play(Move m)
         {
-            var next = new Position { XHand = XHand, OHand = OHand, Quiet = Quiet, XMoves = XMoves, DropThrees = DropThrees };
+            var next = new Position(Points) { Dala = Dala, XHand = XHand, OHand = OHand, Quiet = Quiet, XMoves = XMoves, DropThrees = DropThrees };
             Array.Copy(At, next.At, Points);
             if (m.Take)
             {
@@ -161,7 +185,7 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
             {
                 next.At[m.From] = 0;
                 next.Quiet++;
-                next.MustTake = Longest(m.To, Side, m.From) == 3;
+                next.MustTake = Strikes(m.To, Side, m.From);
             }
             if (!next.MustTake) next.XMoves = !XMoves;
             return next;
@@ -209,8 +233,7 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
                     int to = c + d;
                     if (to < 0 || to >= Points || Math.Abs(d) == 1 && to / Cols != row || At[to] != 0) continue;
                     score += side * 2;
-                    int run = Longest(to, side, c);
-                    if (run == 3) score += side * (side == Side ? 45 : 22);
+                    if (Strikes(to, side, c)) score += side * (side == Side ? 45 : 22);
                 }
             }
             return score;
@@ -219,8 +242,8 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
 
     private static Position Read(Board board, Player toMove)
     {
-        var p = new Position { XHand = board.GetCount(HandX), OHand = board.GetCount(HandO), Quiet = board.GetCount(QuietCell), DropThrees = board.Variant == 1 };
-        for (int c = 0; c < Points; c++) p.At[c] = (sbyte)(board[c + Size] switch { Player.X => 1, Player.O => -1, _ => 0 });
+        var p = new Position(Holes(board.Size)) { Dala = board.Variant == Dala, XHand = board.GetCount(HandX), OHand = board.GetCount(HandO), Quiet = board.GetCount(QuietCell), DropThrees = board.Variant == 1 };
+        for (int c = 0; c < p.At.Length; c++) p.At[c] = (sbyte)(board[CellOf(board.Size, c)] switch { Player.X => 1, Player.O => -1, _ => 0 });
         var taker = board[TakeCell];
         p.MustTake = taker != Player.None;
         p.XMoves = (p.MustTake ? taker : toMove) == Player.X;
@@ -245,7 +268,7 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
         if (!Acts(board, player)) return [];
         var p = Read(board, player);
         if (p.Result() != GameResult.InProgress) return [];
-        return p.Moves().Select(m => m.From < 0 ? -1 : m.From + Size).Distinct().ToList();
+        return p.Moves().Select(m => m.From < 0 ? -1 : CellOf(board.Size, m.From)).Distinct().ToList();
     }
 
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
@@ -253,14 +276,14 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
         if (!Acts(board, player)) return [];
         var p = Read(board, player);
         if (p.Result() != GameResult.InProgress) return [];
-        return p.Moves().Where(m => (m.From < 0 ? -1 : m.From + Size) == from).Select(m => m.To + Size).ToList();
+        return p.Moves().Where(m => (m.From < 0 ? -1 : CellOf(board.Size, m.From)) == from).Select(m => CellOf(board.Size, m.To)).ToList();
     }
 
     public void ExecuteMove(Board board, int from, int to, Player player)
     {
         if (!GetValidDestinations(board, from, player).Contains(to)) throw new ArgumentOutOfRangeException(nameof(to), "Not a legal Dara move.");
         var before = Read(board, player);
-        var after = before.Play(new Move(from < 0 ? -1 : from - Size, to - Size, before.MustTake));
+        var after = before.Play(new Move(from < 0 ? -1 : HoleOf(board.Size, from), HoleOf(board.Size, to), before.MustTake));
         if (before.MustTake) board.UndoMove(to);
         else
         {
@@ -284,26 +307,26 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
         var pick = difficulty == Difficulty.Easy && _random.Next(3) == 0
             ? moves[_random.Next(moves.Count)]
             : TurnSearch.Best<Position, Move>(start, difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => 2, _ => 9 }, 700, _random);
-        return ((pick.From < 0 ? -1 : pick.From + Size) + 1) * 10000 + pick.To + Size;
+        return ((pick.From < 0 ? -1 : CellOf(board.Size, pick.From)) + 1) * 10000 + CellOf(board.Size, pick.To);
     }
 
     public int HeuristicEvaluate(Board board, Player maximizer) => Read(board, maximizer).Score() * (maximizer == Player.X ? 1 : -1);
 
     // ── Words and looks ─────────────────────────────────────────────
 
-    private static string Name(int cell) => $"{(char)('a' + cell % Size)}{Size - cell / Size}";
+    private static string Name(int cell, int size) => $"{(char)('a' + cell % size)}{size - cell / size}";
 
     public string? Describe(Board before, Board after, int from, int to, Player mover) =>
-        before[TakeCell] == mover ? $"takes {Name(to)}" : from < 0 ? $"@{Name(to)}" : $"{Name(from)}–{Name(to)}{(after[TakeCell] == mover ? ", a three" : "")}";
+        before[TakeCell] == mover ? $"takes {Name(to, before.Size)}" : from < 0 ? $"@{Name(to, before.Size)}" : $"{Name(from, before.Size)}–{Name(to, before.Size)}{(after[TakeCell] == mover ? ", a three" : "")}";
 
     public string? DescribePhase(Board board, Player toMove)
     {
         if (!IsValidBoard(board) || toMove == Player.None || CheckResult(board, toMove) != GameResult.InProgress) return null;
-        if (board[TakeCell] == toMove) return "Three in a row! Take an enemy piece (one that isn't in a three, unless they all are).";
+        if (board[TakeCell] == toMove) return board.Variant == Dala ? "Three in a row! Take any enemy piece." : "Three in a row! Take an enemy piece (one that isn't in a three, unless they all are).";
         int hand = board.GetCount(HandOf(toMove));
-        if (hand > 0) return $"Drop a piece on an empty hole ({hand} left). {(board.Variant == 1 ? "Three in a row is allowed, but takes nothing yet." : "No three in a row yet.")}";
+        if (hand > 0) return $"Drop a piece on an empty hole ({hand} left). {(board.Variant == Dala ? (hand > Pieces - 2 ? "The four in the middle go first." : "Threes take nothing yet.") : board.Variant == 1 ? "Three in a row is allowed, but takes nothing yet." : "No three in a row yet.")}";
         int left = QuietLimit - board.GetCount(QuietCell);
-        return left <= 20 ? $"Move a piece one hole. {left} moves left without a capture before it's a draw." : "Move a piece one hole across or up and down. Exactly three in a row takes a piece; four isn't allowed.";
+        return left <= 20 ? $"Move a piece one hole. {left} moves left without a capture before it's a draw." : $"Move a piece one hole across or up and down. Exactly three in a row takes a piece; four {(board.Variant == Dala ? "takes nothing" : "isn't allowed")}.";
     }
 
     int ICellLook.Columns(int size) => Cols;
@@ -316,12 +339,12 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
         TakeCell when owner != Player.None => $"{(owner == Player.X ? "Nuts" : "Sticks")} must take a piece",
         HandX => $"Nuts in hand: {count}",
         HandO => $"Sticks in hand: {count}",
-        _ when !IsHole(cell) => "Not a hole",
-        _ => $"{Name(cell)}, {owner switch { Player.X => "nut", Player.O => "stick", _ => "empty" }}",
+        _ when !IsHole(cell, size) => "Not a hole",
+        _ => $"{Name(cell, size)}, {owner switch { Player.X => "nut", Player.O => "stick", _ => "empty" }}",
     };
 
     (string Text, string Class) ICellLook.Face(int cell, int size, Player owner, PieceType piece, int count, bool visible) =>
         cell is HandX or HandO ? (count > 0 ? $"{(cell == HandX ? "●" : "❙")}{count}" : "", cell == HandX ? "look-x" : "look-o")
-        : !IsHole(cell) ? ("", "look-off")
+        : !IsHole(cell, size) ? ("", "look-off")
         : owner == Player.None ? ("·", "look-off") : owner == Player.X ? ("●", "look-x") : ("❙", "look-o");
 }

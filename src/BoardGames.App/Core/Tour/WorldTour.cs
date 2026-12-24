@@ -42,6 +42,8 @@ public static class WorldTour
                 "Coffee, thirteen cards each, and a bid. In Syria, Lebanon, Jordan and Palestine four friends around a table are most likely playing Tarneeb."),
             new(GameType.Tab, "Egypt", "1600s",
                 "Edward Lane saw it in Cairo in the 1820s, played with palm sticks on squares scratched in the ground. Throw a one, and a man wakes up."),
+            new(GameType.Okey, "Turkey", "1900s",
+                "In every Turkish tea house somebody is clicking tiles on a wooden rack. One tile is turned up, and the next number is wild: the okey."),
         ]),
         new("africa", "Africa", "🌍", "Sowing games, hunts and Madagascar's national game.",
         [
@@ -203,6 +205,8 @@ public static class WorldTour
                 "Any card may be played, and the last one that matches takes the trick. Sevens match everything, and aces and tens are the fat worth having."),
             new(GameType.Murlan, "Albania and Kosovo", "Traditional",
                 "The card game of Albanian cafés. The last one out must hand their best card to the winner before the next deal."),
+            new(GameType.Remi, "Romania", "Traditional",
+                "A family classic of the Black Sea holidays: numbered tiles, wooden racks, and a big reward for whoever dares to collect a single colour."),
         ]),
         new("pen-and-paper", "Pen and paper", "✏️", "Games for the back of an envelope.",
         [

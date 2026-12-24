@@ -179,6 +179,8 @@ public static class GameCategories
         [GameType.YutNori] = GameCategory.RaceAndDice,
         [GameType.Sho] = GameCategory.RaceAndDice,
         [GameType.Tab] = GameCategory.RaceAndDice,
+        [GameType.Okey] = GameCategory.CardsAndTiles,
+        [GameType.Remi] = GameCategory.CardsAndTiles,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

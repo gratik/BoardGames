@@ -788,10 +788,10 @@ function buildCodeBreaker(B, scene, mats, state) {
 
 /**
  * Pits a side and the cells of the stores: 6 pits on Kalah and Oware's 4×4 board, 7 on Congkak and Songo's 5×5,
- * 8 on Ohvalhu's 7×7 (and 6, 7 and 10 on its 8×8, 9×9 and 10×10), 9 on Toguz Korgool's 6×6 (mirrors MancalaRules.PitsFor).
+ * 8 on Ohvalhu's 7×7 (and 6, 7 and 10 on its 8×8, 9×9 and 10×10), 12 on Anywoli's 11×11, 9 on Toguz Korgool's 6×6 (mirrors MancalaRules.PitsFor).
  */
 export function mancalaLayout(size) {
-    const pits = { 5: 7, 6: 9, 7: 8, 9: 7, 10: 10 }[size] ?? 6;
+    const pits = { 5: 7, 6: 9, 7: 8, 9: 7, 10: 10, 11: 12 }[size] ?? 6;
     return { pits, xStore: pits, oStore: 2 * pits + 1, ring: 2 * pits + 2 };
 }
 
@@ -819,7 +819,7 @@ function buildMancala(B, scene, mats, state) {
     // Top surface: wood with the pit openings cut out (alpha), so the bowls below show through.
     const res = 100;
     const top = B.MeshBuilder.CreateGround('mancala-top', { width: MANCALA_W, height: MANCALA_D }, scene);
-    top.material = mats.canvas('mancala-top', MANCALA_W * res, MANCALA_D * res, (ctx, w, h) => {
+    top.material = mats.canvas(`mancala-top-${pits}`, MANCALA_W * res, MANCALA_D * res, (ctx, w, h) => {
         drawWoodGrain(ctx, Math.max(w, h), '#a0602e', '#5e3416', 97, 160);
         // rounded ends: clear the corners outside a stadium shape
         ctx.globalCompositeOperation = 'destination-in';
@@ -2904,7 +2904,7 @@ function buildShogi(B, scene, mats, state) {
 export const BAO = { handX: 32, handO: 33, nyumbaX: 2 * 8 + 4, nyumbaO: 1 * 8 + 3 };
 
 /** Pits a row by variant, as OmwesoRules.Games; the boards not named here have 8. */
-const OMWESO_PITS = { 8: 16, 9: 4, 10: 7, 11: 12, 13: 24, 14: 40 };
+const OMWESO_PITS = { 8: 16, 9: 4, 10: 7, 11: 12, 13: 24, 14: 40, 16: 12 };
 
 function buildBao(B, scene, mats, state) {
     const root = new B.TransformNode('board', scene);
@@ -3692,7 +3692,7 @@ export const YOTE = { size: 6, handX: 3, handO: 4 };
 export function buildYote(B, scene, mats, state) {
     const root = new B.TransformNode('board', scene);
     const cells = new Map();
-    const rows = 5, cols = 6, sq = 1.05;
+    const rows = state.size - 1, cols = 6, sq = 1.05; // Yoté and Dara have five rows, Dala six
     const W = cols * sq + 0.9, D = rows * sq + 0.9, res = 110;
     const slab = B.MeshBuilder.CreateBox('yote-slab', { width: W, height: 0.24, depth: D }, scene);
     slab.position.y = -0.12;
@@ -3703,7 +3703,7 @@ export function buildYote(B, scene, mats, state) {
     slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
     const top = B.MeshBuilder.CreateGround('yote-top', { width: W, height: D }, scene);
     top.position.y = 0.001;
-    top.material = mats.canvas('yote-top', Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+    top.material = mats.canvas(`yote-top-${rows}`, Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
         ctx.fillStyle = '#d8b47a'; ctx.fillRect(0, 0, w, h);
         let seed = 977;
         const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -3733,7 +3733,7 @@ export function buildYote(B, scene, mats, state) {
         cells.set(p, { pos, pick });
     };
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        add((r + 1) * YOTE.size + c, (c - (cols - 1) / 2) * sq, ((rows - 1) / 2 - r) * sq, sq * 0.96, sq * 0.96);
+        add((r + 1) * state.size + c, (c - (cols - 1) / 2) * sq, ((rows - 1) / 2 - r) * sq, sq * 0.96, sq * 0.96);
     }
     // The hands: the pebbles' heap off the near right corner, the sticks' bundle off the far left.
     add(YOTE.handX, W / 2 + 1.0, -D / 2 + 0.9, 1.6, 1.6);

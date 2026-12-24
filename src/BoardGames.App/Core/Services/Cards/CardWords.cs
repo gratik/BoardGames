@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace BoardGames.App.Core.Services.Cards;
 
 /// <summary>The look of a pack: what its suits and court cards are called, and how its faces are drawn.</summary>
-public enum Pack { French, Latin, German, Tarock, Flower }
+public enum Pack { French, Latin, German, Tarock, Flower, Tiles }
 
 /// <summary>Cards and calls in words. The cards of every pack share <see cref="Card"/>'s numbering, so a Latin horseman is a queen here.</summary>
 public static class CardWords
@@ -22,13 +22,16 @@ public static class CardWords
     private static readonly string[] GermanRanks = ["Ace", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Unter", "Ober", "King"];
     private static readonly string[] TarotNames = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "Fool"];
 
-    public static string Suit(Pack pack, int suit) => pack switch { Pack.Latin => LatinSuits[suit], Pack.German => GermanSuits[suit], _ => Card.SuitWords[suit] };
+    public static string Suit(Pack pack, int suit) => pack switch { Pack.Latin => LatinSuits[suit], Pack.German => GermanSuits[suit], Pack.Tiles => TileColours[suit], _ => Card.SuitWords[suit] };
+
+    private static readonly string[] TileColours = ["black", "red", "yellow", "blue"], TileMarks = ["⚫", "🔴", "🟡", "🔵"];
 
     /// <summary>A card by its short name: "7♥", "King of cups", "XXI".</summary>
     public static string Name(Pack pack, int card) => pack switch
     {
         Pack.Latin => $"{LatinRanks[Card.Rank(card) - 1]} of {LatinSuits[Card.Suit(card)]}",
         Pack.German => $"{GermanRanks[Card.Rank(card) - 1]} of {GermanSuits[Card.Suit(card)]}",
+        Pack.Tiles => card >= 52 ? "joker" : $"{TileColours[Card.Suit(card)]} {Card.Rank(card)}",
         Pack.Tarock when IsTarot(card) => TarotNames[card - FirstTarot],
         Pack.Tarock when IsKnight(card) => $"Knight of {Card.SuitWords[card - FirstKnight]}",
         Pack.Tarock when Card.Rank(card) is var r and >= 11 => $"{(r == 11 ? "Jack" : r == 12 ? "Queen" : "King")} of {Card.SuitWords[Card.Suit(card)]}",
@@ -38,6 +41,7 @@ public static class CardWords
     /// <summary>The flat board's face for a card, and its class.</summary>
     public static (string Text, string Class) Face(Pack pack, int card)
     {
+        if (pack is Pack.Tiles) return (card >= 52 ? "★" : $"{TileMarks[Card.Suit(card)]}{Card.Rank(card)}", "look-tile");
         if (pack is Pack.Tarock && IsTarot(card)) return (TarotNames[card - FirstTarot], "playing-card card-black");
         if (pack is Pack.Tarock && IsKnight(card)) return ($"C{Card.Suits[card - FirstKnight]}", card - FirstKnight is 1 or 2 ? "playing-card card-red" : "playing-card card-black");
         string[] marks = pack switch { Pack.Latin => ["⚔", "🏆", "🪙", "🌿"], Pack.German => ["🍃", "♥", "🔔", "🌰"], _ => Card.Suits };

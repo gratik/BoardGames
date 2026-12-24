@@ -574,6 +574,14 @@ window.tttSound = (function () {
             capture: () => { noise(0.09, { freq: 900, q: 2, gain: 0.35 }); tone(190, 0.18, { type: 'triangle', gain: 0.12, toFreq: 90 }); },
             dice: () => { for (let k = 0; k < 4; k++) { noise(0.04, { freq: 1100 + Math.random() * 700, q: 5, gain: 0.3, delay: k * 0.05 + Math.random() * 0.04 }); tone(420 + k * 60, 0.05, { type: 'triangle', gain: 0.05, delay: k * 0.05 }); } },
         },
+        Okey: {
+            voice: 'koto', tune: 'minor', root: 59, beat: 0.11,
+            land: () => { tone(1250, 0.03, { type: 'triangle', gain: 0.1 }); noise(0.03, { freq: 2600, q: 3, gain: 0.3 }); },
+        },
+        Remi: {
+            voice: 'accordion', tune: 'minor', root: 57, beat: 0.11,
+            land: () => { tone(1250, 0.03, { type: 'triangle', gain: 0.1 }); noise(0.03, { freq: 2600, q: 3, gain: 0.3 }); },
+        },
         Morabaraba: { voice: 'marimba', tune: 'major', root: 62, beat: 0.13, land: thunk(900, 180), capture: knock(1100, 160) },
         Chamgonu: { voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.14, land: clack(1800), capture: knock(1300, 180) },
         Sprouts: { voice: 'piano', tune: 'major', root: 64, beat: 0.12, land: () => { noise(0.12, { freq: 4000, q: 1, gain: 0.08 }); } },

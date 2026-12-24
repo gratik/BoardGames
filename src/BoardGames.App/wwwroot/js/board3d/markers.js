@@ -153,6 +153,8 @@ export const markerMethods = {
             }
         }
 
+        if (MODERN[game]?.invite) for (const i of state.clickable) if (has(i)) MODERN[game].invite(this, i, state);
+
         // Legal destinations
         for (const i of state.validDestinations) {
             if (!has(i)) continue;
@@ -514,7 +516,7 @@ export const markerMethods = {
                 });
             }
             // Ohvalhu: a leaf over every pit its owner couldn't fill this round.
-            if (game === 'Mancala' && state.size >= 7) {
+            if (game === 'Mancala' && state.size >= 7 && state.size <= 10) {
                 const { ring } = mancalaLayout(state.size);
                 for (const [i, cell] of this.board.cells) {
                     if (cell.store || !((state.counts[ring + 1] ?? 0) >> i & 1)) continue;

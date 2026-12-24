@@ -102,8 +102,13 @@ function race({ build, one, thrown, tray = 0.3 }) {
             }
             return true;
         },
+        /** A glowing mat asks for a throw; rings show what can move. */
+        invite(r, i, state) {
+            if (i === THROWN) r.ring(i, r.colours.submit, 1.9, 0.05, true, 0.8);
+            else if (state.selected == null) r.ring(i, r.colours.valid, i >= HOME ? 1.05 : 0.8, 0.03, false, 0.6);
+        },
         mark(r, i, state) {
-            if (i === THROWN) return r.ring(i, r.colours.submit, 1.9, 0.05, true, 0.8);
+            if (i === THROWN) return;
             const there = r.pieces.get(i);
             if (i < HOME && there) return r.ring(i, there.owner !== state.currentPlayer ? r.colours.capture : r.colours.valid, 0.82, 0.05, true);
             r.dot(i, r.colours.valid, 0.24, 0.85, true);

@@ -142,9 +142,10 @@ public enum GameType
     Whispers,
     SneezingDragons,
     Picnic,
-    Lapidary
-    Whispers
+    Lapidary,
     YutNori,
     Sho,
     Tab,
+    Okey,
+    Remi,
 }

@@ -227,6 +227,8 @@ window.bgMusic = (function () {
         YutNori: 'hanok',
         Sho: 'himalaya',
         Tab: 'andalus',
+        Okey: 'andalus',
+        Remi: 'polder',
         Zamma: 'andalus',
         UnderTheLog: 'marimbaplaza',
         Dameo: 'polder',

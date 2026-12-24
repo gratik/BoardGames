@@ -2732,6 +2732,8 @@ const ENVIRONMENTS = {
     YutNori: { pano: paintHanokCourtyard, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 340, fog: '#e4e9ea', sun: '#fff7ea', hemi: '#f0f4f6', ground: '#9c8f74' },
     Sho: { pano: paintSteppe, floor: 'wovenMat', nearTiles: 1.6, horizon: 0.44, panoX: 300, fog: '#dfe9ee', sun: '#fff4de', hemi: '#eef3f8', ground: '#5d7a3a' },
     Tab: { pano: paintNileTemple, floor: 'sandstone', nearTiles: 1.5, horizon: 0.44, panoX: 900, fog: '#f1e2bf', sun: '#fff4d8', hemi: '#fff2dc', ground: '#9c7f52' },
+    Okey: { pano: paintMajlis, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#3a2a1c', sun: '#ffd9a0', hemi: '#ffe6c4', ground: '#4a2a18' },
+    Remi: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     Chamgonu: { pano: paintHanokCourtyard, floor: 'tatami', nearTiles: 1.3, horizon: 0.44, panoX: 500, fog: '#d8c8a8', sun: '#fff2dc', hemi: '#fff4e4', ground: '#7a6a4a' },
     Sprouts: { pano: paintBookshelfDen, floor: 'darkWood', nearTiles: 1.4, horizon: 0.44, panoX: 350, fog: '#3a2a1e', sun: '#ffeccc', hemi: '#f6ead8', ground: '#2a1a10' },
     Fourfold: { pano: paintLounge, floor: 'darkWood', nearTiles: 1.4, horizon: 0.44, panoX: 400, fog: '#3a2a20', sun: '#ffe8c8', hemi: '#f4e6d8', ground: '#2a1a10' },
