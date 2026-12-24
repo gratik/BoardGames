@@ -440,6 +440,15 @@ public static class TutorialCatalog
             Play("Try it: click a man with another right in front of it, and move past the line."),
             Say("Pieces take by jumping straight ahead, sideways or back, never slantwise. You must take when you can, and as many as you can. The far row makes a man a king, which moves like a chess queen. " + Finish),
         ]),
+        new(GameType.Tumbleweed,
+        [
+            Say("Tumbleweed is a fight for land on a six-sided board. A stack sees along the six rows out of its hex, as far as the first stack in the way."),
+            Play("You start by placing one stack for each side. Put a blue one anywhere: a little way from the middle is good."),
+            Play("Now place a red one. The computer may swap the two, so don't give yourself too much of a head start."),
+            Say("From now on, a stack can only go where at least one of yours can see. It is as high as the number of your stacks that see that hex."),
+            Play("Place a stack on a marked hex. Ringed hexes are ones where you'd replace a lower stack, even one of the other side's."),
+            Say("When both sides pass, everyone counts the hexes they hold and the empty ones more of their stacks see. Most wins. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

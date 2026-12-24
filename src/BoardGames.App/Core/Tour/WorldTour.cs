@@ -267,6 +267,8 @@ public static class WorldTour
                 "Creatures on six-sided tiles and no board, in the family of Hive, which John Yianni published in 2001."),
             new(GameType.Dameo, "Netherlands", "2000",
                 "Christian Freeling's draughts on all 64 squares, where whole lines of men march together. He finished it in 2000."),
+            new(GameType.Tumbleweed, "Poland", "2020",
+                "A territory game of lines of sight that Mike Zapawa put online in 2020. It soon had its own tournaments."),
             new(GameType.TakeTheBrain, "Family board game", "1970s",
                 "A 1970s family game with arrows on every square deciding where the pieces may go."),
             new(GameType.RainbowTrail, "Made for this collection", "New",

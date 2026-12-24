@@ -173,6 +173,7 @@ public static class GameOrigins
         O(GameType.Cornerstones, "France", "2000", 2000, "FR", exact: true, family: true),
         O(GameType.UnderTheLog, "England", "2001", 2001, "GB", exact: true, family: true),
         O(GameType.Dameo, "Netherlands", "2000", 2000, "NL", exact: true),
+        O(GameType.Tumbleweed, "Poland", "2020", 2020, "PL", exact: true),
         O(GameType.TakeTheBrain, "Family board game", "1970s", 1975, ""),
         O(GameType.RainbowTrail, "Made for this collection", "New", 2026, "", exact: true),
         O(GameType.Knockabout, "Made for this collection", "New", 2026, "", exact: true),

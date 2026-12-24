@@ -116,5 +116,6 @@ public enum GameType
     Tarneeb,
     Briscola,
     UnderTheLog,
-    Dameo
+    Dameo,
+    Tumbleweed
 }

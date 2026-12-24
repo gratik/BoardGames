@@ -213,6 +213,7 @@ window.bgMusic = (function () {
         Zamma: 'andalus',
         UnderTheLog: 'marimbaplaza',
         Dameo: 'polder',
+        Tumbleweed: 'andalus',
         Highstead: 'andalus',
         Cornerstones: 'lounge',
     };
