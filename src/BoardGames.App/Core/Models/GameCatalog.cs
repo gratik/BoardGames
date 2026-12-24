@@ -450,6 +450,15 @@ public static class GameCatalog
         new(GameType.Sittuyin, "Sittuyin", typeof(SittuyinRules), SittuyinRules.Size,
             FirstSide: "Red (moves first)", SecondSide: "Black", ShowsCaptures: true,
             Icon: "🐘", Tagline: "Burmese chess: only the pawns start on the board, and you place your own army behind them"),
+        new(GameType.Shax, "Shax", typeof(ShaxRules), NineMensMorrisRules.BoardDimension,
+            FirstSide: "Dark", SecondSide: "Light", ShowsCaptures: true,
+            Icon: "🐫", Tagline: "The Somali morris: fill the board first, then whoever made the first line opens it"),
+        new(GameType.Dara, "Dara", typeof(DaraRules), DaraRules.Size,
+            FirstSide: "Nuts", SecondSide: "Sticks", ShowsCaptures: true,
+            Icon: "🌴", Tagline: "Drop twelve pieces in the sand, then slide them into lines of exactly three"),
+        new(GameType.Zamma, "Zamma", typeof(ZammaRules), ZammaRules.Size,
+            FirstSide: "Black (moves first)", SecondSide: "White", ShowsCaptures: true,
+            Icon: "🏜️", Tagline: "Forty pieces each and one empty point: the great draughts of the Mauritanian desert"),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
@@ -528,6 +537,7 @@ public static class GameCatalog
             GameType.Senterej => (first ? "♔" : "♚", false),
             GameType.Shatar => (first ? "♔" : "♚", false),
             GameType.Sittuyin => (first ? "🔴" : "⚫", false),
+            GameType.Shax => (first ? "⚫" : "⚪", false),
             _ => ("●", true), // Connect Four, Reversi, Nine Men's Morris, Chinese Checkers
         };
     }

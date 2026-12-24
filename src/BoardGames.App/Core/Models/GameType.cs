@@ -108,5 +108,8 @@ public enum GameType
     SwingsAndRoundabouts,
     Highstead,
     Cornerstones,
-    TurnToStone
+    TurnToStone,
+    Shax,
+    Dara,
+    Zamma,
 }

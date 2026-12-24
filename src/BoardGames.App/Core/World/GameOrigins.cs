@@ -115,6 +115,9 @@ public static class GameOrigins
         O(GameType.Senterej, "Ethiopia and Eritrea", "By the 1500s", 1520, "ET", "ET ER"),
         O(GameType.Shatar, "Mongolia", "Traditional", null, "MN"),
         O(GameType.Sittuyin, "Myanmar", "Traditional", null, "MM"),
+        O(GameType.Shax, "Somalia and Djibouti", "Traditional", null, "SO DJ"),
+        O(GameType.Dara, "Nigeria, Niger and Burkina Faso", "By the 1800s", 1850, "NG NE", "NG NE BF"),
+        O(GameType.Zamma, "Mauritania", "Traditional", null, "MR"),
         // Pen and paper
         O(GameType.TicTacToe, "Everywhere", "Centuries old", null, ""),
         O(GameType.UltimateTicTacToe, "Classrooms and the internet", "Spread in 2013", 2013, "US", exact: true),

@@ -33,6 +33,9 @@ None open.
 - [ ] **Congkak, starting together**: the first pits chosen in secret (today you see your opponent's pick), and a first sowing that ends in the store earning another pit.
 - [ ] **Ohvalhu**: play stops after 12 rounds instead of going on until a side can't fill one pit; boards of 6, 7 and 10 pits.
 - [ ] **Plakoto and Fevga**: a match of tavli (Portes, Plakoto and Fevga in turn, a double game counting two points).
+- [ ] **Dara**: the Nigerian custom that allows threes while dropping (today the rule of Niger, which forbids them, is used).
+- [ ] **Zamma**: the smaller 5 × 5 board, and the custom of lifting the taken pieces only at the end of the turn.
+- [ ] **Shax**: whether men in a line are safe from capture wasn't stated in the sources found, so it follows Nine Men's Morris: check it with a player.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -40,7 +43,7 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 145 of 196 countries have a game, 51 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
+- [ ] **Fill the gaps** — 149 of 196 countries have a game, 47 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
 - [ ] **Dates still to research:** 37 entries have no recorded year (for example Bao, Omweso, Morabaraba, Fanorona, Snakes and Ladders, Janggi, Konane, Belot, Baloot and most draughts variants), so they sit in the undated group at the end. Find a first-record date with a source for each and fill in `Year` in `GameOrigins`.
 - [ ] **A source for each game's origin** — `GameOrigins` has places and dates, but no source per game yet.
 
@@ -49,8 +52,6 @@ The aim (Barry, 2026-12-20): a world map with at least one game in every country
 The first batch towards a game in every country (Barry, 2026-12-20): traditional games with their own rules.
 
 Africa
-- [ ] **Dara** (Nigeria and Niger) — drop twelve stones each, then move them to make lines of three and take.
-- [ ] **Shax** (Somalia) — the Somali morris: place all your pieces, then move and capture in lines of three.
 
 The Middle East
 - [ ] **Tâb** (Egypt and the Arab world) — a race and capture game thrown with four stick dice, four rows of pieces fighting their way round.
@@ -76,18 +77,16 @@ A game counts for every country where it is traditionally played (Barry's choice
 
 Games from the list above, and the countries they would cover:
 
-- [ ] **Shax**: Somalia, Djibouti
 - [ ] **Tâb**: Sudan, Libya, South Sudan (*to confirm*)
 - [ ] **Durak**: Moldova, Estonia, Lithuania
 - [ ] **Mus**: Andorra
 - [ ] **Truco**: Uruguay, Paraguay
-- [ ] **Dara**: Niger, Chad (*to confirm*)
+- [ ] **Chad**: no source found that Dara is played there; still to research.
 
 New games (Laos still needs one: Ouk Chatrang covers Cambodia only):
 
 - [ ] **Tarneeb** (Levant partnership trick game): Jordan, Palestine
 - [ ] **Chkobba** (North African fishing game): Tunisia, Algeria
-- [ ] **Zamma** (Mauritanian alquerque): Mauritania
 - [ ] **Sueca** (Portuguese trick game): Portugal, Timor-Leste
 - [ ] **Briscola**: Malta, San Marino, Vatican City, Monaco (*to confirm*)
 - [ ] **Shkopi** (Albanian trick game): Albania

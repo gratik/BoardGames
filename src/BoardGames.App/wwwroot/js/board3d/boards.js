@@ -36,6 +36,7 @@ export function buildBoard(B, scene, mats, state) {
         case 'ToguzKorgool': return buildMancala(B, scene, mats, state);
         case 'NineMensMorris':
         case 'Morabaraba':
+        case 'Shax':
         case 'Chamgonu': return buildMorris(B, scene, mats, state);
         case 'Hex': return buildHex(B, scene, mats, state);
         case 'Y': return buildY(B, scene, mats, state);
@@ -899,12 +900,13 @@ function buildMorris(B, scene, mats, state) {
     slab.material = frame; slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
 
     // Morabaraba: lines scratched into a slab of sandstone; Chamgonu: ink on oiled paper over a low table.
-    // Both add the diagonals from the outer corners to the inner ones.
-    const style = state.game === 'Morabaraba' ? 'rock' : state.game === 'Chamgonu' ? 'paper' : 'wood';
+    // Shax is scratched in the same ground as Morabaraba, without the diagonals. The other two
+    // both add the diagonals from the outer corners to the inner ones.
+    const style = state.game === 'Morabaraba' || state.game === 'Shax' ? 'rock' : state.game === 'Chamgonu' ? 'paper' : 'wood';
     if (style === 'rock') slab.material = mats.canvas('morabaraba-stone', 256, 256, (ctx, w) => drawNoise(ctx, w, '#8a6a4a', '#c9a57a', 41, 6000, 0.25), { gloss: 0.1 });
     const top = B.MeshBuilder.CreateGround('morris-top', { width: W, height: W }, scene);
     top.position.y = 0.001;
-    top.material = mats.canvas(`morris-top-${style}`, W * res, W * res, (ctx, w) => {
+    top.material = mats.canvas(`morris-top-${style}${state.game === 'Shax' ? '-shax' : ''}`, W * res, W * res, (ctx, w) => {
         if (style === 'rock') drawNoise(ctx, w, '#9a7752', '#d8b488', 43, 40000, 0.3);
         else if (style === 'paper') {
             ctx.fillStyle = '#ecdcb4'; ctx.fillRect(0, 0, w, w);
@@ -916,7 +918,7 @@ function buildMorris(B, scene, mats, state) {
         ctx.lineCap = 'round';
         for (const half of [3, 2, 1]) ctx.strokeRect(at(-half), at(-half), half * 2 * res, half * 2 * res);
         const spokes = [[0, -3, 0, -1], [0, 1, 0, 3], [-3, 0, -1, 0], [1, 0, 3, 0]];
-        if (style !== 'wood') spokes.push([-3, -3, -1, -1], [3, -3, 1, -1], [-3, 3, -1, 1], [3, 3, 1, 1]);
+        if (style !== 'wood' && state.game !== 'Shax') spokes.push([-3, -3, -1, -1], [3, -3, 1, -1], [-3, 3, -1, 1], [3, 3, 1, 1]);
         for (const [x1, y1, x2, y2] of spokes) {
             ctx.beginPath(); ctx.moveTo(at(x1), at(y1)); ctx.lineTo(at(x2), at(y2)); ctx.stroke();
         }
@@ -3684,7 +3686,7 @@ function buildKolowis(B, scene, mats, state) {
 
 export const YOTE = { size: 6, handX: 3, handO: 4 };
 
-function buildYote(B, scene, mats, state) {
+export function buildYote(B, scene, mats, state) {
     const root = new B.TransformNode('board', scene);
     const cells = new Map();
     const rows = 5, cols = 6, sq = 1.05;

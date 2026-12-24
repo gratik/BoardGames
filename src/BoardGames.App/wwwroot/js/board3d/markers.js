@@ -192,7 +192,7 @@ export const markerMethods = {
 
         // Nine Men's Morris: stack the men each side still has in hand beside the board,
         // and mark legal placements / removals.
-        if ((game === 'NineMensMorris' || game === 'Morabaraba' || game === 'Chamgonu') && this.board.hand) {
+        if ((game === 'NineMensMorris' || game === 'Morabaraba' || game === 'Chamgonu' || game === 'Shax') && this.board.hand) {
             const men = game === 'NineMensMorris' ? 9 : 12;
             for (const [owner, cell, side] of [[1, 1, 'X'], [2, 2, 'O']]) {
                 const inHand = men - (state.counts[cell] ?? 0);

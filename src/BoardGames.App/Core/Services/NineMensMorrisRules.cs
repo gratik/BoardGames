@@ -89,7 +89,17 @@ public class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDescriber
     public static int OnBoard(Board board, Player p) => Points.Count(i => board[i] == p);
     private static Player MustRemove(Board board) => board[RemoveMarkerCell];
     protected bool IsPlacing(Board board, Player p) => Placed(board, p) < _men;
-    private bool CanFly(Board board, Player p) => !IsPlacing(board, p) && OnBoard(board, p) == 3;
+    private bool CanFly(Board board, Player p) => MayFly && !IsPlacing(board, p) && OnBoard(board, p) == 3;
+
+    /// <summary>Whether a side down to three men may move to any empty point (Shax has no flying).</summary>
+    protected virtual bool MayFly => true;
+
+    /// <summary>Whether a side that can't move loses. If not (Shax), it passes and the other side must open a way.</summary>
+    protected virtual bool BlockedLoses => true;
+
+    /// <summary>Men on the board of <paramref name="p"/>'s that could slide.</summary>
+    protected bool HasSlide(Board board, Player p) =>
+        Points.Any(i => board[i] == p && (CanFly(board, p) ? EmptyPoints(board).Any() : _neighbours[i].Any(n => board[n] == Player.None)));
 
     private static void SetPlaced(Board board, Player p, int n) => board.SetCount(p == Player.X ? XPlacedCell : OPlacedCell, n);
 
@@ -136,7 +146,7 @@ public class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDescriber
         if (playerToMove != Player.None && IsPlacing(board, playerToMove) && !PlacePoints(board).Any()) return GameResult.Draw;
 
         // A player who cannot move on their turn loses.
-        if (playerToMove != Player.None && !IsPlacing(board, playerToMove) && GetAvailableMoves(board, playerToMove).Count == 0)
+        if (BlockedLoses && playerToMove != Player.None && !IsPlacing(board, playerToMove) && GetAvailableMoves(board, playerToMove).Count == 0)
             return playerToMove == Player.X ? GameResult.OWins : GameResult.XWins;
 
         if (board.GetCount(QuietMovesCell) >= DrawAfterQuietMoves) return GameResult.Draw;
@@ -165,7 +175,13 @@ public class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDescriber
     }
 
     private IEnumerable<int> Destinations(Board board, int from, Player player) =>
+        SlideAllowed(board, player, from) ? Slides(board, from, player) : [];
+
+    protected IEnumerable<int> Slides(Board board, int from, Player player) =>
         CanFly(board, player) ? EmptyPoints(board) : _neighbours[from].Where(n => board[n] == Player.None);
+
+    /// <summary>Whether the man on <paramref name="from"/> may slide now (in Shax only some may while the other side is blocked).</summary>
+    protected virtual bool SlideAllowed(Board board, Player player, int from) => true;
 
     public void ExecuteMove(Board board, int from, int to, Player player)
     {
@@ -175,8 +191,8 @@ public class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDescriber
         if (MustRemove(board) == player)
         {
             board.UndoMove(to);
-            AfterRemoval(board, to, player);
             board.UndoMove(RemoveMarkerCell);
+            AfterRemoval(board, to, player);
             board.SetCount(QuietMovesCell, 0);
             return;
         }
@@ -217,7 +233,12 @@ public class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDescriber
     }
 
     /// <summary>Who acts next after <paramref name="mover"/>: themselves if they owe a removal.</summary>
-    private static Player NextToAct(Board board, Player mover) => MustRemove(board) == mover ? mover : Opponent(mover);
+    private Player NextToAct(Board board, Player mover)
+    {
+        var them = Opponent(mover);
+        if (MustRemove(board) is var remover && remover != Player.None) return remover;
+        return BlockedLoses || IsPlacing(board, them) || HasSlide(board, them) ? them : mover;
+    }
 
     public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
     {
@@ -297,12 +318,13 @@ public class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDescriber
     protected virtual string ManWord => "a man";
     protected virtual string RemovePrompt => "Remove one of your opponent's men (men in a mill are safe unless every one is).";
     protected virtual string PluralWord => "men";
+    protected virtual string MillWord => "Mill!";
 
-    public string? DescribePhase(Board board, Player toMove)
+    public virtual string? DescribePhase(Board board, Player toMove)
     {
         if (!IsValidBoard(board) || toMove == Player.None) return null;
         if (MustRemove(board) == toMove)
-            return $"Mill! {RemovePrompt}";
+            return $"{MillWord} {RemovePrompt}";
         if (IsPlacing(board, toMove))
             return $"Place {ManWord} on any empty point ({Hand(board, toMove)} left in hand).";
         if (CanFly(board, toMove))

@@ -146,6 +146,9 @@ dotnet test tests/BoardGames.Tests
 | Senterej | `SenterejRules` (engine in `HeritageChess`) | Movement; Shatranj's moves with the werera opening (up to three moves a turn until the first capture); a side without pieces can't be mated | 8×8 |
 | Shatar | `ShatarRules` (engine in `HeritageChess`) | Movement; the bers moves as a rook or one step diagonally, fixed first moves, and only a mate with a shak wins (others are niol, a draw) | 8×8 |
 | Sittuyin | `SittuyinRules` (engine in `HeritageChess`) | Placement of eight pieces each behind the pawns, then movement; pawns promote on marked diagonals once the general is lost; the Burmese count | 8×8 (in a 10×10 grid with rows for the waiting pieces) |
+| Shax | `ShaxRules` (engine in `NineMensMorrisRules`) | Placement then movement; twelve men fill the board, the first line of three opens it, and a blocked side is let out | 7×7 (24 points) |
+| Dara | `DaraRules` | Drops, then orthogonal steps; exactly three in a row takes a piece, four is never allowed | 6×6 (5 rows of 6, and a row for the state) |
+| Zamma | `ZammaRules` | Movement along the lines of a 9×9 alquerque board; forward steps, jumps every way, the most pieces must be taken; flying mullahs | 10×10 (9×9 points, and a row for the state) |
 
 ## Core concepts (read these first)
 

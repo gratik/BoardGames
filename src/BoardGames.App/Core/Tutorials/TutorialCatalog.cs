@@ -874,6 +874,30 @@ public static class TutorialCatalog
             Say("When all are down, the fight begins. Elephants step diagonally or straight ahead, the general only diagonally; horses and chariots are knights and rooks."),
             Say("Checkmate wins. If your general is lost, a pawn on one of the long diagonals in the enemy half can take its place. " + Finish),
         ]),
+        new(GameType.Shax,
+        [
+            Say("Shax is the morris of the Somali herders. First you and the computer fill all 24 points, twelve men each. Nothing is taken while placing."),
+            Play("Place a man on any point. Remember: whoever makes the first line of three will open the board."),
+            Say("Once the board is full, the player who made the first line takes an enemy man, and the other takes one in reply. Then men slide along the lines."),
+            Play("Place another. Two in a line with an empty third point is a threat."),
+            Say("If a player has no move, the other must open a way for them. Get the other side down to two men to win. " + Finish),
+        ]),
+        new(GameType.Dara,
+        [
+            Say("Dara is played in 30 holes in the sand. You and the computer drop twelve pieces each, one at a time. Making three in a row isn't allowed yet."),
+            Play("Drop a piece in any hole."),
+            Say("When all the pieces are down, they move one hole at a time. Then exactly three in a row takes an enemy piece."),
+            Play("Drop another. Pairs with a third piece close by will be useful later."),
+            Say("Never four in a row, and never fewer than three pieces: then you've lost. " + Finish),
+        ]),
+        new(GameType.Zamma,
+        [
+            Say("Zamma is draughts on lines. Forty pieces each fill the board, all but the centre point. You are Black."),
+            Play("Only pieces beside the centre can move. Step one forward into it."),
+            Say("Taking is compulsory: you jump an enemy next to you, in any direction along a line, and you must choose the way that takes the most."),
+            Play("Take, or move. Follow each exchange to its end."),
+            Say("Reach the far row and your man becomes a mullah, which flies along the lines. Take everything to win. " + Finish),
+        ]),
     }.ToDictionary(t => t.Game);
 
     /// <summary>The tutorial for <paramref name="game"/>, if there is one.</summary>
