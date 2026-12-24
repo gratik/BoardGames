@@ -208,7 +208,8 @@ public class MancalaVariantTests
     public void Catalog_OffersEveryRuleSet()
     {
         var variants = GameCatalog.Get(GameType.Mancala).Variants!;
-        Assert.Equal(["Kalah", "Oware", "Congkak / Sungka", "Songo", "Ohvalhu", "Congkak, starting together"], variants.Select(v => v.Name));
-        Assert.Equal([4, 4, 5, 5, 7, 5], variants.Select(v => v.BoardSize));
+        Assert.Equal(["Kalah", "Oware", "Congkak / Sungka", "Songo", "Ohvalhu", "Congkak, starting together", "Ohvalhu, played to the end",
+            "Ohvalhu, 6 pits, to the end", "Ohvalhu, 7 pits, to the end", "Ohvalhu, 10 pits, to the end", "Anywoli"], variants.Select(v => v.Name));
+        Assert.Equal([4, 4, 5, 5, 7, 5, 7, 8, 9, 10, 11], variants.Select(v => v.BoardSize));
     }
 }

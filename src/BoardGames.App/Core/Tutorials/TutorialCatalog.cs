@@ -1158,6 +1158,22 @@ public static class TutorialCatalog
             Play("Use your throws in any order. Landing on an enemy takes everything there."),
             Say("Once each, your men may raid the enemy's row. " + Finish),
         ]),
+        new(GameType.Okey,
+        [
+            Say("Build a hand of sets and runs out of 14 tiles. The okey, named above the buttons, is wild."),
+            Play("Deal. The first player discards one of 15 tiles. After that, draw or take the last discard."),
+            Say("Sets are one number in different colours. Runs are three or more in a row of one colour."),
+            Play("Discard the tile that fits least."),
+            Say("When 14 tiles fit, a Finish button appears. " + Finish),
+        ]),
+        new(GameType.Remi,
+        [
+            Say("Build a hand out of 14 tiles: sets of one number in different colours, and runs of one colour."),
+            Play("Deal. The first player discards one of 15 tiles. After that, draw or take the last discard."),
+            Say("The star tiles are jokers and stand for anything."),
+            Play("Discard the tile that fits least."),
+            Say("Fine hands pay more: two colours, one colour or seven doubles. " + Finish),
+        ]),
     }.ToDictionary(t => t.Game);
 
     /// <summary>The tutorial for <paramref name="game"/>, if there is one.</summary>

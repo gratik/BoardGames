@@ -47,14 +47,14 @@ public class CardGamesTests
     {
         var rules = Rules(game, 9);
         var board = CardTestKit.Dealt(rules, players, variant, 21);
-        int all = Held(board).Count;
+        int all = Held(board).Count, copies = game is GameType.Okey or GameType.Remi ? 2 : 1; // the tile set has every tile twice
         for (int i = 0; i < 60 && rules.CheckResult(board) == GameResult.InProgress; i++)
         {
             var t = CardTable.Load(board);
             if (t.Stage == CardRules.DealStage) break;
             var held = Held(board);
             Assert.True(held.Count <= all);
-            Assert.Equal(held.Count, held.Distinct().Count());
+            Assert.All(held.GroupBy(c => c), c => Assert.True(c.Count() <= copies));
             var player = (Player)(t.Turn + 1);
             for (int s = 0; s < players; s++) if (s != t.Turn) Assert.Empty(rules.GetAvailableMoves(board, (Player)(s + 1)));
             Assert.False(string.IsNullOrWhiteSpace(rules.DescribePhase(board, player)));

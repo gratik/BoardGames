@@ -5,6 +5,7 @@
 //   movement   pieces slide from cell to cell (rather than drop in and lift off)
 //   lastMove   'tile' or 'ring' to show the last move; leave out for none
 //   mark(renderer, i, state)                → marks a cell that can be clicked (a dot unless given)
+//   invite(renderer, i, state)              → marks a cell a turn can start from (nothing unless given)
 //   sync(renderer, state, next)             → animates a change itself and returns true, or false for the usual way
 // Adding a game here is all the 3D board needs: boards.js, pieces.js and pieceVariants.js look it up.
 

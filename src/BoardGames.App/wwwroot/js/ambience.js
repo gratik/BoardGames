@@ -35,6 +35,8 @@ window.bgAmbience = (function () {
         YutNori: 'garden',
         Sho: 'wind',
         Tab: 'wind',
+        Okey: 'room',
+        Remi: 'room',
         Zamma: 'wind',
         Highstead: 'shore',
         Cornerstones: 'room',

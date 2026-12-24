@@ -57,6 +57,14 @@ None open.
 - [ ] **Wordweave**: playing with challenges, where a wrong word may be laid and another player can call it; word lists in British spelling and in other languages.
 - [ ] **Crazy Eights with action cards**: answering a 2 with a 2 to pass the draw on, calling "last card", and shuffling the discards into a new stock.
 - [ ] **Whispers at Court**: the newer set of 21 cards with two more characters, for up to six players.
+- [ ] **Yut Nori**: teams sharing four horses, and the other rules for a back-do with nothing on the board (counting it as a do, or waiting by the start).
+- [ ] **Sho**: four players (six in some places), and the names and calls for the numbers. After killing the other side's last stack the extra throw is always given; some don't.
+- [ ] **Tâb**: choosing who begins by throwing first for a tâb, and boards of 11 and 15 squares a row.
+- [ ] **Nsolo**: choosing which seeds to take after a capture (the app takes them from the fullest pits), and the longest boards, up to 36 pits a row.
+- [ ] **Anywoli**: a player with no seeds misses a turn, and repeated positions end the game. Both are the app's choice, as the source doesn't say.
+- [ ] **Dala**: the source leaves open what two threes in one move take; the app takes one piece.
+- [ ] **Okey**: partners with a shared score, players who run out of points leaving while the rest go on, and Okey 101.
+- [ ] **Remi pe tablă**: the hand of eight tiles of one number (*grand careu*), calling a deal off with three doubles, and the version laid out on the table (*etalat*).
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -64,7 +72,7 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 171 of 196 countries have a game, 25 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
+- [ ] **Fill the gaps** — 176 of 196 countries have a game, 20 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
 - [ ] **Dates still to research:** 37 entries have no recorded year (for example Bao, Omweso, Morabaraba, Fanorona, Snakes and Ladders, Janggi, Konane, Belot, Baloot and most draughts variants), so they sit in the undated group at the end. Find a first-record date with a source for each and fill in `Year` in `GameOrigins`.
 - [ ] **A source for each game's origin** — `GameOrigins` has places and dates, but no source per game yet.
 
@@ -75,15 +83,12 @@ The first batch towards a game in every country (Barry, 2026-12-20): traditional
 Africa
 
 The Middle East
-- [ ] **Tâb** (Egypt and the Arab world) — a race and capture game thrown with four stick dice, four rows of pieces fighting their way round.
-- [ ] **Okey** (Turkey) — Turkey's favourite tile rummy for four, played with numbered tiles on racks.
 
 Europe
 - [ ] **Mus** (Spain, the Basque Country) — the partnership card game of bluffing and signals with a Spanish pack.
 
 Asia
 - [ ] **Koi-Koi** (Japan) — the flower cards (hanafuda): match cards by month to build scoring sets, then risk it all by calling "koi-koi".
-- [ ] **Yut Nori** (Korea) — the New Year race game thrown with four sticks, with shortcuts across the board and stacked pieces.
 
 The Americas
 - [ ] **Truco** (Argentina, Uruguay and Brazil) — the bluffing trick game for two or four: raise the stakes with "truco!" and call "envido" on your cards.
@@ -94,24 +99,21 @@ A game counts for every country where it is traditionally played (Barry's choice
 
 Games from the list above, and the countries they would cover:
 
-- [ ] **Tâb**: Sudan, Libya, South Sudan (*to confirm*)
-- [ ] **Mus**: Andorra
-- [ ] **Truco**: Uruguay, Paraguay
+- [ ] **Mus**: Andorra (no source found yet that it is played there)
+- [ ] **Truco**: Uruguay, Paraguay (rules on pagat.com; Uruguay plays with the *muestra*, a turned card that makes extra trumps)
 - [ ] **Chad**: no source found that Dara is played there; still to research.
 
 New games (Laos still needs one: Ouk Chatrang covers Cambodia only):
 
 - [ ] **Timor-Leste**: no source found that Sueca is played there; still to research.
 - [ ] **Monaco**: no source found for Briscola there; still to research.
-- [ ] **Remi** (Romanian tile rummy, could share Okey's tiles): Romania
-- [ ] **Sho** (Bhutanese and Tibetan dice race): Bhutan
-- [ ] **Lafo** (Tongan disc game, a Carrom-like skill game): Tonga
+- [ ] **Lafo** (Tongan disc game, a Carrom-like skill game): Tonga (also Samoa, as *taulafoga*: coconut-shell discs pitched along a mat, up to five each, scoring for those beyond the other side's farthest; traditionalsports.org)
 
 Still to research (no well-recorded traditional game found yet):
 
-- [ ] Zambia and Angola (a four-row sowing game is likely; Omweso could take another rule set)
-- [ ] Luxembourg
-- [ ] Fiji, Papua New Guinea, Solomon Islands, Vanuatu, Kiribati, Tuvalu, Nauru, Micronesia, Marshall Islands, Palau
+- [ ] Libya (no source found that Tâb is played there)
+- [ ] Luxembourg (leads: the card games Kujong and Konter a Matt)
+- [ ] Fiji, Papua New Guinea, Solomon Islands, Vanuatu, Kiribati, Tuvalu, Nauru, Micronesia, Marshall Islands, Palau (lead for Palau: *hanahuda*, a flower card game with its own scoring sets, rules at tekinged.com/hanahuda; it could share its cards with Koi-Koi)
 
 ## Modern games
 

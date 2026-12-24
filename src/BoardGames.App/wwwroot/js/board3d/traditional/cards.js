@@ -1,7 +1,7 @@
 // The table for the traditional card games: everyone's hand along their edge, the cards in play in the middle, a
 // plate with what each player called, and their pile of cards won. The cells are those of C#'s CardTable.
 
-import { startBoard, speckle, slab, text } from '../modern/kit.js';
+import { startBoard, speckle, slab, text, flatText } from '../modern/kit.js';
 import { faceOf } from './faces.js';
 
 const SIZE = 25, COLUMNS = 20, PLATE = 0, PILE = 6, STOCK = 12, TURNED = 13, TABLE = 25, HAND = 75, HAND_END = 375;
@@ -33,8 +33,38 @@ const YAW = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
 /** Turns a place worked out for the near seat round to another one; side seats sit further out along their edge. */
 const turn = (p, x, z) => p === 0 ? [x, z] : p === 2 ? [-x, -z] : p === 1 ? [z * 1.36, -x] : [-z * 1.36, x];
 
+const TILE = { w: 0.74, h: 0.2, d: 1.04, inks: ['#1d1d20', '#c4262e', '#d18a12', '#1f5fb0'] };
+
+/** A numbered rummy tile (a joker is a star), or a blank back for −1. */
+function tileMesh(f, id, parent, y = 0) {
+    const tile = slab(f, id < 0 ? 'tile-back' : `tile-${id}`, {
+        w: TILE.w, d: TILE.d, h: TILE.h, body: '#f1e7cf', gloss: 0.6, res: 170, draw: (ctx, w, h) => {
+            speckle(ctx, w, h, id < 0 ? '#e6d8b8' : '#f7efdc', 'rgba(120,90,40,0.06)', 'rgba(255,255,255,0.12)', 700);
+            if (id < 0) { ctx.strokeStyle = 'rgba(120,90,40,0.25)'; ctx.lineWidth = 5; ctx.strokeRect(12, 12, w - 24, h - 24); return; }
+            const ink = id >= 52 ? '#3a7d44' : TILE.inks[Math.floor(id / 13)];
+            text(ctx, id >= 52 ? '★' : `${id % 13 + 1}`, w / 2, h * 0.36, h * 0.46, ink, { font: '"Segoe UI", system-ui, sans-serif', weight: 800 });
+            if (id >= 52) return;
+            ctx.strokeStyle = ink; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(w / 2, h * 0.76, w * 0.13, 0, Math.PI * 2); ctx.stroke();
+        },
+    });
+    tile.parent = parent; tile.position.y = y;
+}
+
+/** The face-down stock of a tile game: a few stacks, fewer as it runs down, with how many are left. */
+function tileStock(f, n) {
+    const root = f.root(`tiles-${n}`), stacks = Math.min(3, Math.ceil(n / 25));
+    for (let s = 0; s < stacks; s++) for (let k = 0; k < Math.min(4, Math.ceil((n - s * 25) / 6)); k++) {
+        const at = f.root('stock-tile'); at.parent = root; at.position.set((s - 1) * (TILE.w + 0.05), k * (TILE.h + 0.01), 0);
+        tileMesh(f, -1, at);
+    }
+    const label = flatText(f, `left-${n}`, `${n}`, { w: 0.9, d: 0.5, size: 0.4, colour: '#f3e6c4' });
+    label.parent = root; label.position.set(0, 0.01, -0.85);
+    return root;
+}
+
 /** A card id lying face up, or a back for −1. */
 export function cardMesh(f, pack, id, parent, y = 0) {
+    if (pack === 'Tiles') return tileMesh(f, id, parent, y);
     const box = f.B.MeshBuilder.CreateBox('card', { width: W, height: T, depth: D, faceUV: f.cardUV() }, f.scene);
     box.position.y = y + T / 2;
     box.material = id < 0 ? f.klondikeBack() : faceOf(f, pack, id);
@@ -110,6 +140,7 @@ export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slo
                 return root;
             }
             if (kind === 'back') {
+                if (pack === 'Tiles') return n > 0 ? tileStock(f, n) : null;
                 const pile = f.klondikeCards(`s|${n}`);
                 if (!pile) return null;
                 const root = f.root(`pile-${n}-${yaw}`); pile.parent = root; pile.rotation.y = parseFloat(yaw);

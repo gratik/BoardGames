@@ -139,8 +139,10 @@ public enum GameType
     Tilewright,
     TileRummy,
     Wordweave,
-    Whispers
+    Whispers,
     YutNori,
     Sho,
     Tab,
+    Okey,
+    Remi,
 }

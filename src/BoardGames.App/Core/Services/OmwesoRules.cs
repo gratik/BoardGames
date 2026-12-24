@@ -26,6 +26,8 @@ namespace BoardGames.App.Core.Services;
 /// <item><b>Tchouba</b> (Mozambique): 2 seeds in every pit. A last seed in an <i>empty</i> inner pit, facing
 /// seeds, captures the opponent's two pits in that column and two more (here the two fullest); captured
 /// seeds leave the game. A single seed may be moved only when no pit holds two, and only into an empty pit.</item>
+/// <item><b>Nsolo</b> (the Angoni of Zambia and Malawi): 2 seeds in every pit but the rightmost inner one. As Tchouba,
+/// but a capture takes the facing inner pit and as many seeds again from anywhere (here the fullest pits).</item>
 /// </list>
 /// A player who can't move on their turn loses. 300 turns without a result is a draw, and a turn stops
 /// after 2,000 seeds sown, so that no game runs on for ever.
@@ -50,7 +52,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     public const int Size = 8, TurnCell = 32, TurnsCell = 33, DrawAfter = 300, SowCap = 2000;
     public const int OptionFrom = 300, ReadyFrom = 320, TakeUpFrom = 321, BatchFrom = 330, LayoutFrom = 400, Layouts = 60;
 
-    public enum Set { Omweso = 0, Igisoro = 1, Owela = 2, Tsoro = 3, Tchouba = 4 }
+    public enum Set { Omweso = 0, Igisoro = 1, Owela = 2, Tsoro = 3, Tchouba = 4, Nsolo = 5 }
 
     /// <summary>A variant: whose rules, how many pits a row, and whether the choices left out of the plain sets are in.</summary>
     public readonly record struct Game(Set Set, int Width = 8, bool Full = false, bool MustCapture = false)
@@ -66,7 +68,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         Set.Omweso, Set.Igisoro, Set.Owela, Set.Tsoro, Set.Tchouba,
         new(Set.Omweso, Full: true), new(Set.Igisoro, Full: true), new(Set.Tchouba, Full: true),
         new(Set.Tchouba, 16, Full: true), new(Set.Tchouba, 4, Full: true), new(Set.Tsoro, 7), new(Set.Owela, 12),
-        new(Set.Igisoro, Full: true, MustCapture: true), new(Set.Tchouba, 24, Full: true), new(Set.Tchouba, 40, Full: true),
+        new(Set.Igisoro, Full: true, MustCapture: true), new(Set.Tchouba, 24, Full: true), new(Set.Tchouba, 40, Full: true), Set.Nsolo, new(Set.Nsolo, 12),
     ];
 
     public static readonly string[] Variants =
@@ -74,7 +76,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         "Omweso (Uganda)", "Igisoro (Rwanda and Burundi)", "Owela (Namibia)", "Tsoro (Zimbabwe)", "Tchouba (Mozambique)",
         "Omweso, arranging the seeds, with special wins", "Igisoro, with declining and retreat", "Tchouba, choosing the extra pits",
         "Tchouba, 16 pits a row", "Shimunana (4 × 4 Tchouba)", "Tsoro, 7 pits a row", "Owela, 12 pits a row",
-        "Igisoro, choosing a layout, captures compulsory", "Tchouba, 24 pits a row", "Tchouba, 40 pits a row",
+        "Igisoro, choosing a layout, captures compulsory", "Tchouba, 24 pits a row", "Tchouba, 40 pits a row", "Nsolo (Zambia and Malawi)", "Nsolo, 12 pits a row",
     ];
 
     private readonly Random _random;
@@ -140,6 +142,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
                 {
                     Set.Omweso when game.Full => 0, // each player puts out their own
                     Set.Omweso or Set.Igisoro => outer ? 4 : 0,
+                    Set.Nsolo => k == 0 ? 0 : 2,
                     Set.Owela => outer || k < game.Width / 2 ? 2 : 0,
                     _ => 2,
                 };
@@ -247,7 +250,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
                     pits[side + k] = n;
                 }
             }
-            else if (n == 1 && game.Set == Set.Tchouba && !any2 && pits[side + Wrap(game, k + 1)] == 0)
+            else if (n == 1 && game.Set is Set.Tchouba or Set.Nsolo && !any2 && pits[side + Wrap(game, k + 1)] == 0)
                 starts.Add((k, 1));
         }
         return starts;
@@ -264,7 +267,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     private static bool Capturable(int[] pits, int p, int k, Game game)
     {
         int o = (1 - p) * game.Pits, inner = pits[o + game.Width - 1 - k], outer = pits[o + game.Width + k];
-        return game.Set is Set.Tsoro or Set.Tchouba ? inner > 0 : inner > 0 && outer > 0;
+        return game.Set is Set.Tsoro or Set.Tchouba or Set.Nsolo ? inner > 0 : inner > 0 && outer > 0;
     }
 
     /// <summary>Plays a whole turn on <paramref name="pits"/>, taking every capture where there is a choice.</summary>
@@ -315,7 +318,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     {
         int here = pits[lap.Player * game.Pits + lap.Last];
         bool inner = lap.Last < game.Width;
-        bool capture = inner && Capturable(pits, lap.Player, lap.Last, game) && game.Set switch { Set.Tsoro => true, Set.Tchouba => here == 1, _ => here > 1 };
+        bool capture = inner && Capturable(pits, lap.Player, lap.Last, game) && game.Set switch { Set.Tsoro => true, Set.Tchouba or Set.Nsolo => here == 1, _ => here > 1 };
         if (capture)
         {
             if (game is { Set: Set.Igisoro, Full: true, MustCapture: false }) lap.Ask = Ask.Capture;
@@ -344,6 +347,21 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     private static void TakeColumn(int[] pits, Game game, ref Lap lap)
     {
         int o = (1 - lap.Player) * game.Pits, take = 0;
+        if (game.Set == Set.Nsolo)
+        {
+            // The seeds in the facing pit leave the game, and as many again from the opponent's fullest pits.
+            int facing = o + game.Width - 1 - lap.Last, n = pits[facing];
+            pits[facing] = 0;
+            lap.Captured += n;
+            while (n > 0 && Fullest(pits, 1 - lap.Player, game) is >= 0 and var full)
+            {
+                int taken = Math.Min(n, pits[o + full]);
+                pits[o + full] -= taken;
+                n -= taken;
+                lap.Captured += taken;
+            }
+            return;
+        }
         foreach (int j in new[] { game.Width - 1 - lap.Last, game.Width + lap.Last })
         {
             take += pits[o + j];
@@ -677,7 +695,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             case Ask.Retreat: return seeds + $"They left your seeds in {PitName(CellOf(game, p, game.Width - 1 - lap.Last), board.Size)}. You may move them to the pit behind before they sow on.";
             case Ask.Pick: return seeds + $"Pick {(lap.Picks == 2 ? "two more of their pits" : "one more of their pits")} to empty.";
         }
-        string how = game.Set == Set.Tchouba && !Enumerable.Range(0, game.Pits).Any(k => board.GetCount(CellOf(game, p, k)) >= 2)
+        string how = game.Set is Set.Tchouba or Set.Nsolo && !Enumerable.Range(0, game.Pits).Any(k => board.GetCount(CellOf(game, p, k)) >= 2)
             ? "No pit has two seeds, so move a single seed into an empty pit: pick it, then the pit after it."
             : "Pick a pit with two or more seeds, then the pit next to it counter-clockwise to sow.";
         if (Starts(Read(board), p, game).Any(st => st.Dir < 0))

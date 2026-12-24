@@ -28,6 +28,8 @@ namespace BoardGames.App.Core.Services;
 /// <item><b>Congkak, starting together</b> (5): Congkak, but both sides choose their first pit unseen and
 /// sow at the same time, seed for seed. A hand that ends in its store takes another pit at once; whoever
 /// comes to rest first has the next turn.</item>
+/// <item><b>Anywoli</b> (10), the Anuak's game in South Sudan and Ethiopia: 12 pits, 4 seeds, relay sowing. A pit
+/// that comes to hold four is taken by the side it belongs to, or by the mover if the last seed made it so.</item>
 /// <item><b>Toguz Korgool</b> (its own game, <see cref="ToguzKorgoolRules"/>, told apart by its 6×6
 /// board): 9 pits, 9 stones. Sowing drops the first stone back in the pit it came from (a lone stone
 /// moves on). A last stone that makes an even number in an enemy pit takes it; one that makes exactly
@@ -37,7 +39,7 @@ namespace BoardGames.App.Core.Services;
 /// Seeds are stored with <see cref="Board.GetCount"/>; a non-empty cell is also marked with its side.
 ///
 /// Cell layout, for P pits a side (6 on a 4×4 board, 7 on a 5×5 for Congkak and Songo, 8 on a 7×7 for Ohvalhu,
-/// which has 6 on an 8×8, 7 on a 9×9 and 10 on a 10×10 as well):
+/// which has 6 on an 8×8, 7 on a 9×9 and 10 on a 10×10 as well, and 12 on an 11×11 for Anywoli):
 /// <code>
 ///   0 … P−1        X's pits, left to right from X's seat
 ///   P              X's store
@@ -59,7 +61,10 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
 {
     public virtual GameType Type => GameType.Mancala;
 
-    public const int Kalah = 0, Oware = 1, Congkak = 2, Songo = 3, Ohvalhu = 4, CongkakTogether = 5, OhvalhuToTheEnd = 6;
+    public const int Kalah = 0, Oware = 1, Congkak = 2, Songo = 3, Ohvalhu = 4, CongkakTogether = 5, OhvalhuToTheEnd = 6, Anywoli = 10;
+
+    /// <summary>Anywoli's board (12 pits a side), its 96 seeds' majority, and the last seeds, which go to whoever began.</summary>
+    public const int AnywoliBoardDimension = 11, AnywoliWinning = 49, AnywoliLast = 8;
     private const int Toguz = 100; // its own game, never a Board.Variant
 
     /// <summary>Toguz Korgool's board: big enough for 9 pits a side, the stores and the tuzdyks.</summary>
@@ -83,7 +88,7 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
     /// <summary>The rules variants, in <see cref="Board.Variant"/> order, with the board size each needs.</summary>
     public static readonly IReadOnlyList<(string Name, int BoardSize)> Variants =
         [("Kalah", 4), ("Oware", 4), ("Congkak / Sungka", 5), ("Songo", 5), ("Ohvalhu", OhvalhuBoardDimension), ("Congkak, starting together", 5),
-         ("Ohvalhu, played to the end", OhvalhuBoardDimension), ("Ohvalhu, 6 pits, to the end", 8), ("Ohvalhu, 7 pits, to the end", 9), ("Ohvalhu, 10 pits, to the end", 10)];
+         ("Ohvalhu, played to the end", OhvalhuBoardDimension), ("Ohvalhu, 6 pits, to the end", 8), ("Ohvalhu, 7 pits, to the end", 9), ("Ohvalhu, 10 pits, to the end", 10), ("Anywoli", AnywoliBoardDimension)];
 
     // Kalah's layout, kept as constants for the callers that only know standard Mancala.
     public const int PitsPerSide = 6;
@@ -115,7 +120,7 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
         public int StateLength => Together ? Ring + 9 : Rules == Toguz ? Ring + 3 : Rules == Ohvalhu ? Ring + 4 : Ring;
         public int Seeds => Rules switch { Congkak => 7, Toguz => 9, Songo => 5, Ohvalhu => Pits, _ => 4 };
         /// <summary>More than half the seeds, where that ends the game at once; 0 where it doesn't.</summary>
-        public int Winning => Rules switch { Oware => OwareWinning, Toguz => ToguzWinning, Songo => SongoWinning, _ => 0 };
+        public int Winning => Rules switch { Oware => OwareWinning, Toguz => ToguzWinning, Songo => SongoWinning, Anywoli => AnywoliWinning, _ => 0 };
         /// <summary>A last seed in an occupied pit lifts it and sows on.</summary>
         public bool Relay => Rules is Congkak or Ohvalhu;
         /// <summary>Ohvalhu: the pits closed by a leaf (a bit each), the round, and who opened it (1 X, 2 O).</summary>
@@ -140,6 +145,7 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
 
     private static Kind KindOf(Board board)
     {
+        if (board.Size >= AnywoliBoardDimension) return new Kind(Anywoli, 12);
         if (board.Size >= OhvalhuBoardDimension)
             return new Kind(Ohvalhu, PitsFor(board.Size), Rounds: board.Variant < OhvalhuToTheEnd ? OhvalhuRounds : OhvalhuLongestGame);
         if (board.Size == ToguzBoardDimension) return new Kind(Toguz, 9);
@@ -154,7 +160,7 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
     }
 
     /// <summary>Pits a side for a board of <paramref name="size"/> (the renderer and grid use this).</summary>
-    public static int PitsFor(int size) => size switch { ToguzBoardDimension => 9, OhvalhuBoardDimension => 8, 5 or 9 => 7, 10 => 10, _ => 6 };
+    public static int PitsFor(int size) => size switch { ToguzBoardDimension => 9, OhvalhuBoardDimension => 8, 5 or 9 => 7, 10 => 10, AnywoliBoardDimension => 12, _ => 6 };
 
     /// <summary>Toguz Korgool: the pit that is <paramref name="side"/>'s tuzdyk, or -1.</summary>
     public static int TuzdykOf(Board board, Player side)
@@ -322,6 +328,7 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
         Oware => SowOware(s, k, pit, player),
         Toguz => SowToguz(s, k, pit, player),
         Songo => SowSongo(s, k, pit, player),
+        Anywoli => SowAnywoli(s, k, pit, player),
         Congkak when k.Together && s[k.StartedCell] == 0 => StartTogether(s, k, pit, player),
         _ => SowKalah(s, k, pit, player),
     };
@@ -606,6 +613,38 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
         return new SowOutcome(false, captured);
     }
 
+    // ── Anywoli ─────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Anywoli: a last seed in an occupied pit lifts it and sows on. A pit that comes to hold four on the way
+    /// goes to the side whose row it is in; one filled to four by the last seed goes to the mover, wherever it
+    /// is, and ends the turn. The last eight seeds go to the side that began.
+    /// </summary>
+    private static SowOutcome SowAnywoli(int[] s, Kind k, int pit, Player player)
+    {
+        int i = pit, seeds = s[pit];
+        bool captured = false;
+        s[pit] = 0;
+        for (int laps = 0; seeds > 0; laps++)
+        {
+            for (; seeds > 0; seeds--)
+            {
+                do i = (i + 1) % k.Ring; while (k.IsStore(i));
+                if (++s[i] != 4) continue;
+                s[k.StoreOf(seeds == 1 ? player : k.SideOf(i))] += 4;
+                s[i] = 0;
+                captured |= seeds == 1;
+            }
+            if (s[i] <= 1 || laps > 200) break;
+            seeds = s[i];
+            s[i] = 0;
+        }
+        if (RowSeeds(s, k, Player.X) + RowSeeds(s, k, Player.O) <= AnywoliLast)
+            for (int c = 0; c < k.Ring; c++)
+                if (!k.IsStore(c)) { s[k.XStore] += s[c]; s[c] = 0; }
+        return new SowOutcome(false, captured);
+    }
+
     private static void Sweep(int[] s, Kind k)
     {
         for (int i = 0; i < k.Pits; i++)
@@ -679,7 +718,7 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
     /// </summary>
     public (GameResult Result, string Reason)? CheckHistory(IReadOnlyList<Board> positions, Player toMove)
     {
-        if (positions.Count < 9 || KindOf(positions[^1]).Rules is not (Oware or Songo)) return null;
+        if (positions.Count < 9 || KindOf(positions[^1]).Rules is not (Oware or Songo or Anywoli)) return null;
         var k = KindOf(positions[^1]);
         var now = Read(positions[^1]);
         if (Result(now, k) != GameResult.InProgress) return null;
@@ -714,7 +753,7 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
         var s = Read(board);
         // Relay sowing makes each Congkak move long, and Toguz Korgool has 9 pits to choose from,
         // so they search less deep.
-        int depth = k.Rules switch { Congkak => 6, Ohvalhu => 5, Toguz => 6, Songo => 7, _ => 9 };
+        int depth = k.Rules switch { Congkak => 6, Ohvalhu => 5, Toguz => 6, Songo => 7, Anywoli => 5, _ => 9 };
 
         int pick = difficulty switch
         {
@@ -783,7 +822,7 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
         int best = maximising ? int.MinValue + 1 : int.MaxValue - 1;
 
         // Try moves that end in the store first: they are usually best and prune well.
-        if (k.Rules is not (Oware or Songo))
+        if (k.Rules is not (Oware or Songo or Anywoli))
             moves.Sort((a, b) => ((b + s[b]) % k.Ring == k.StoreOf(toMove) ? 1 : 0) - ((a + s[a]) % k.Ring == k.StoreOf(toMove) ? 1 : 0));
 
         foreach (var pit in moves)
@@ -814,7 +853,7 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
             int tuzdyks = (s[k.TuzdykCell(me)] != 0 ? 1 : 0) - (s[k.TuzdykCell(them)] != 0 ? 1 : 0);
             return 4 * banked + 12 * tuzdyks;
         }
-        if (k.Rules == Songo) return 4 * banked;
+        if (k.Rules is Songo or Anywoli) return 4 * banked;
         if (k.Rules == Oware)
         {
             int targets = 0;

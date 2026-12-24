@@ -57,6 +57,10 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
 
     /// <summary>What a code's button says.</summary>
     protected virtual string Label(CardTable t, int code) => "Play";
+    /// <summary>A cell of the table that does the same as a code's button when clicked, or null.</summary>
+    protected virtual int? ButtonCell(CardTable t, int code) => null;
+    /// <summary>Whether a code's button is the one to stand out.</summary>
+    protected virtual bool IsMain(CardTable t, int code) => false;
     /// <summary>What a code did, for the list of moves ("bids 7 hearts").</summary>
     protected abstract string Tell(CardTable before, CardTable after, int code);
     /// <summary>What the seat to move should do.</summary>
@@ -125,6 +129,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
             return Moves(t).Contains(code) && MoveOf(t, code) == (from, to) ? code : -1;
         }
         if (!CardTable.IsHandCell(from) || CardTable.HandSeat(from) != t.Turn) return -1;
+        from = First(t, from);
         foreach (int code in Moves(t)) if (MoveOf(t, code) == (from, to)) return code;
         return -1;
     }
@@ -134,14 +139,23 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
         if (!Turn(board, player, out var t)) return [];
         if (t.Stage == DealStage) return [DealFrom];
         if (Picks(t)) return [-1];
-        return Moves(t).Select(c => MoveOf(t, c).From).Distinct().ToList();
+        var from = Moves(t).Select(c => MoveOf(t, c).From).Distinct().ToList();
+        var hand = t.Hands[t.Turn];
+        for (int k = 1; k < hand.Count; k++) // a second tile like the first can be clicked too
+            if (First(t, CardTable.HandCell(t.Turn, k)) is var first && first != CardTable.HandCell(t.Turn, k) && from.Contains(first)) from.Add(CardTable.HandCell(t.Turn, k));
+        return from;
     }
+
+    /// <summary>In a pack with several cards alike, the first cell of the hand that holds the same card as this one.</summary>
+    private static int First(CardTable t, int from) =>
+        CardTable.IsHandCell(from) && CardTable.HandSeat(from) == t.Turn && CardTable.HandSlot(from) < t.Hands[t.Turn].Count ? CellOf(t, t.Hands[t.Turn][CardTable.HandSlot(from)]) : from;
 
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
     {
         if (!Turn(board, player, out var t)) return [];
         if (t.Stage == DealStage) return from >= DealFrom && from < DealFrom + Seeds ? [CardTable.StockCell] : [];
         if (from == -1) return Picks(t) ? Enumerable.Range(0, t.Hands[t.Turn].Count).Select(k => CardTable.HandCell(t.Turn, k)).ToList() : [];
+        from = First(t, from);
         return Moves(t).Select(c => MoveOf(t, c)).Where(m => m.From == from).Select(m => m.To).Distinct().ToList();
     }
 
@@ -222,7 +236,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
             var cards = CardsOf(t, code);
             if (cards is not null && !PickFits(t, code, cards)) continue;
             var (from, to) = MoveOf(t, code);
-            actions.Add(new GameAction(Label(t, code), from, to, Primary: cards is not null));
+            actions.Add(new GameAction(Label(t, code), from, to, Primary: cards is not null || IsMain(t, code), Cell: ButtonCell(t, code)));
         }
         return actions;
     }

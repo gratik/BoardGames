@@ -147,6 +147,8 @@ public static class GameTraits
         [GameType.Jass] = (GameLength.Long, GameEase.Hard),
         [GameType.FiveHundred] = (GameLength.Medium, GameEase.Hard),
         [GameType.Tarok] = (GameLength.Medium, GameEase.Hard),
+        [GameType.Remi] = (GameLength.Medium, GameEase.Some),
+        [GameType.Okey] = (GameLength.Medium, GameEase.Some),
         [GameType.Tab] = (GameLength.Medium, GameEase.Some),
         [GameType.Sho] = (GameLength.Medium, GameEase.Easy),
         [GameType.YutNori] = (GameLength.Quick, GameEase.Easy),
