@@ -15,11 +15,13 @@ namespace BoardGames.App.Core.Services;
 /// <item>Taking is compulsory, and so is the way that takes the most pieces.</item>
 /// <item>A man that ends its move on the far row becomes a mullah, which moves any distance along a line and
 /// takes from any distance, landing anywhere beyond. A man passing through the far row while taking stays a man.</item>
-/// <item>As in Mauritania, a taken piece is lifted at once, so a mullah may cross the point it stood on.</item>
+/// <item>As in Mauritania, a taken piece is lifted at once, so a mullah may cross the point it stood on. In the
+/// second rule set the taken pieces are lifted at the end of the turn, and can't be jumped again.</item>
 /// <item>A side with no pieces, or no move, loses. <see cref="QuietLimit"/> mullah moves in a row without a
 /// capture is a draw.</item>
 /// </list>
-/// Board cells: a 10×10 grid, the points in rows 1–9 and columns 0–8. The top row keeps <see cref="ChainCell"/>
+/// The third rule set is the small game on 5×5 points, with twelve each. Board cells: a grid one wider than the
+/// points (10×10 or 6×6), the points in the rows below the first. The top row keeps <see cref="ChainCell"/>
 /// (the taking piece's cell + 1 part-way through a turn) and <see cref="QuietCell"/>.
 /// </summary>
 public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, ICellLook
@@ -27,10 +29,13 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
     public GameType Type => GameType.Zamma;
 
     public const int Size = 10, N = 9, ChainCell = 0, QuietCell = 1, PiecesEach = 40, QuietLimit = 50;
-    private const int Points = N * N;
+    public static readonly IReadOnlyList<string> Variants = ["Nine by nine, as in Mauritania", "Nine by nine, taken pieces lifted at the end", "Five by five (12 pieces each)"];
+    /// <summary>The count that marks a piece taken but not yet lifted.</summary>
+    public const int TakenMark = 1;
+    public static int SizeOf(int variant) => variant == 2 ? 6 : Size;
 
     /// <summary>For each point, the points along each line leading from it.</summary>
-    private static readonly int[][][] Rays = BuildRays();
+    private static readonly int[][][] LargeRays = BuildRays(N), SmallRays = BuildRays(5);
 
     private readonly Random _random;
 
@@ -40,14 +45,16 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
 
     /// <summary>The cell of a point by row (0 at the top) and column.</summary>
     public static int Cell(int row, int col) => (row + 1) * Size + col;
-    private static int CellOf(int point) => Cell(point / N, point % N);
-    private static int PointOf(int cell) => (cell / Size - 1) * N + cell % Size;
-    public static bool IsPoint(int cell) => cell is >= Size and < Size * Size && cell % Size < N;
-    private static bool IsValidBoard(Board board) => board.Size == Size && board.Depth == 1;
+    /// <summary>The cell of a point on a grid <paramref name="size"/> wide.</summary>
+    private static int CellOf(int point, int size) => (point / (size - 1) + 1) * size + point % (size - 1);
+    private static int PointOf(int cell, int size) => (cell / size - 1) * (size - 1) + cell % size;
+    public static bool IsPoint(int cell, int size = Size) => cell >= size && cell < size * size && cell % size < size - 1;
+    private static bool IsValidBoard(Board board) => board.Size is Size or 6 && board.Depth == 1;
+    private static int PointsOn(Board board) => (board.Size - 1) * (board.Size - 1);
 
-    private static int[][][] BuildRays()
+    private static int[][][] BuildRays(int n)
     {
-        var grid = new AlquerqueGrid(N, N);
+        var grid = new AlquerqueGrid(n, n);
         return grid.Points.Select(p => grid.Directions(p).Select(d =>
         {
             var ray = new List<int>();
@@ -59,11 +66,12 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
     public void InitializeBoard(Board board)
     {
         if (!IsValidBoard(board)) return;
-        for (int p = 0; p < Points; p++)
+        int points = PointsOn(board);
+        for (int p = 0; p < points; p++)
         {
-            if (p == Points / 2) continue;
-            // Four rows each, and the four points to a side's right of the middle row (X looks up the board).
-            board.MakeMove(CellOf(p), p > Points / 2 ? Player.X : Player.O, PieceType.Pawn);
+            if (p == points / 2) continue;
+            // Four rows each (two on the small board), and the points to a side's right of the middle row (X looks up the board).
+            board.MakeMove(CellOf(p, board.Size), p > points / 2 ? Player.X : Player.O, PieceType.Pawn);
         }
     }
 
@@ -72,9 +80,14 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
     /// <summary>A whole turn: where it starts, where it goes first, and the position it leads to.</summary>
     private sealed record Turn(int From, int FirstTo, Position After);
 
-    private sealed class Position : ITurnPosition<Position, Turn>
+    private sealed class Position(int n, bool liftLater) : ITurnPosition<Position, Turn>
     {
-        public readonly sbyte[] At = new sbyte[Points]; // ±1 a man, ±2 a mullah; X positive
+        /// <summary>±1 a man, ±2 a mullah; X positive. A taken piece not yet lifted is the taker's sign × <see cref="Taken"/>: it blocks, and can't be jumped.</summary>
+        public readonly sbyte[] At = new sbyte[n * n];
+        private const int Taken = 3;
+        private int N => n;
+        private int Points => n * n;
+        private int[][][] Rays => n == 5 ? SmallRays : LargeRays;
         public int Chain = -1, Quiet;
         public bool XMoves;
 
@@ -83,7 +96,7 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
 
         public Position Clone()
         {
-            var c = new Position { Chain = Chain, Quiet = Quiet, XMoves = XMoves };
+            var c = new Position(n, liftLater) { Chain = Chain, Quiet = Quiet, XMoves = XMoves };
             Array.Copy(At, c.At, Points);
             return c;
         }
@@ -125,7 +138,7 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
             {
                 if (--_effort < 0) return Math.Max(best, 1);
                 sbyte piece = At[from], taken = At[over];
-                At[from] = 0; At[over] = 0; At[to] = piece;
+                At[from] = 0; At[over] = liftLater ? (sbyte)(Math.Sign(piece) * Taken) : (sbyte)0; At[to] = piece;
                 best = Math.Max(best, 1 + MostFrom(to));
                 At[to] = 0; At[over] = taken; At[from] = piece;
             }
@@ -171,7 +184,7 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
             var next = Clone();
             next.At[to] = At[from];
             next.At[from] = 0;
-            next.At[over] = 0;
+            next.At[over] = liftLater && over != from ? (sbyte)(Math.Sign(At[from]) * Taken) : (sbyte)0;
             return next;
         }
 
@@ -183,6 +196,7 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
             next.Quiet = over < 0 && !man ? Quiet + 1 : 0;
             if (over >= 0 && next.Jumps(to).Count > 0) { next.Chain = to; return next; }
             next.Chain = -1;
+            if (liftLater && over >= 0) for (int p = 0; p < next.At.Length; p++) if (Math.Abs(next.At[p]) == Taken) next.At[p] = 0;
             if (man && to / N == (XMoves ? 0 : N - 1)) next.At[to] = (sbyte)(2 * Side);
             next.XMoves = !XMoves;
             return next;
@@ -230,7 +244,7 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
                 int row = p / N, col = p % N, ahead = piece > 0 ? N - 1 - row : row;
                 // A home row held keeps mullahs away; pieces on the side lines are harder to take.
                 score += Math.Abs(piece) == 2 ? 200 * piece
-                    : piece * (100 + 2 * ahead + (ahead == 0 ? 8 : 0) + (col is 0 or N - 1 ? 3 : 0));
+                    : piece * (100 + 2 * ahead + (ahead == 0 ? 8 : 0) + (col == 0 || col == N - 1 ? 3 : 0));
             }
             // A capture waiting for the side to move is worth most of what it takes.
             foreach (var (from, over, to) in FirstSteps())
@@ -244,15 +258,17 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
 
     private static Position Read(Board board, Player toMove)
     {
-        var p = new Position { XMoves = toMove == Player.X, Quiet = board.GetCount(QuietCell) };
-        for (int i = 0; i < Points; i++)
+        var p = new Position(board.Size - 1, board.Variant == 1) { XMoves = toMove == Player.X, Quiet = board.GetCount(QuietCell) };
+        int points = PointsOn(board);
+        for (int i = 0; i < points; i++)
         {
-            int cell = CellOf(i), rank = board.GetPiece(cell) == PieceType.King ? 2 : 1;
+            int cell = CellOf(i, board.Size), rank = board.GetPiece(cell) == PieceType.King ? 2 : 1;
+            if (board.GetCount(cell) == TakenMark) rank = -3; // the other side's now, in the way
             p.At[i] = (sbyte)(board[cell] switch { Player.X => rank, Player.O => -rank, _ => 0 });
         }
         if (board.GetCount(ChainCell) is > 0 and var chain)
         {
-            p.Chain = PointOf(chain - 1);
+            p.Chain = PointOf(chain - 1, board.Size);
             p.XMoves = board[chain - 1] == Player.X;
         }
         return p;
@@ -273,24 +289,29 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
         if (!IsValidBoard(board)) return GameResult.InProgress;
         if (playerToMove != Player.None) return Read(board, playerToMove).Result();
         foreach (var p in new[] { Player.X, Player.O })
-            if (Enumerable.Range(0, Points).All(i => board[CellOf(i)] != p)) return p == Player.X ? GameResult.OWins : GameResult.XWins;
+            if (Enumerable.Range(0, PointsOn(board)).All(i => board[CellOf(i, board.Size)] != p)) return p == Player.X ? GameResult.OWins : GameResult.XWins;
         return GameResult.InProgress;
     }
 
     public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) =>
-        For(board, player)?.FirstSteps().Select(s => CellOf(s.From)).Distinct().ToList() ?? [];
+        For(board, player)?.FirstSteps().Select(s => CellOf(s.From, board.Size)).Distinct().ToList() ?? [];
 
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player) =>
-        !IsPoint(from) ? [] : For(board, player)?.FirstSteps().Where(s => CellOf(s.From) == from).Select(s => CellOf(s.To)).Distinct().ToList() ?? [];
+        !IsPoint(from, board.Size) ? [] : For(board, player)?.FirstSteps().Where(s => CellOf(s.From, board.Size) == from).Select(s => CellOf(s.To, board.Size)).Distinct().ToList() ?? [];
 
     public void ExecuteMove(Board board, int from, int to, Player player)
     {
-        var step = IsPoint(from) && For(board, player) is { } p
-            ? p.FirstSteps().Where(s => CellOf(s.From) == from && CellOf(s.To) == to).Cast<(int From, int Over, int To)?>().FirstOrDefault() : null;
+        var step = IsPoint(from, board.Size) && For(board, player) is { } p
+            ? p.FirstSteps().Where(s => CellOf(s.From, board.Size) == from && CellOf(s.To, board.Size) == to).Cast<(int From, int Over, int To)?>().FirstOrDefault() : null;
         if (step is not { } s) throw new ArgumentOutOfRangeException(nameof(to), "Not a legal Zamma move.");
         var after = Read(board, player).Step(s.From, s.Over, s.To);
         board.UndoMove(from);
-        if (s.Over >= 0) board.UndoMove(CellOf(s.Over));
+        if (s.Over >= 0)
+        {
+            board.SetCount(CellOf(s.Over, board.Size), TakenMark);
+            bool lift = board.Variant != 1 || after.Chain < 0;
+            for (int i = 0; lift && i < PointsOn(board); i++) if (board.GetCount(CellOf(i, board.Size)) == TakenMark) board.UndoMove(CellOf(i, board.Size));
+        }
         board.MakeMove(to, player, Math.Abs(after.At[s.To]) == 2 ? PieceType.King : PieceType.Pawn);
         board.SetCount(ChainCell, after.Chain >= 0 ? to + 1 : 0);
         board.SetCount(QuietCell, after.Quiet);
@@ -308,21 +329,22 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
         var pick = difficulty == Difficulty.Easy && _random.Next(3) == 0
             ? turns[_random.Next(turns.Count)]
             : TurnSearch.Best<Position, Turn>(start, difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => 2, _ => 10 }, 800, _random);
-        return (CellOf(pick.From) + 1) * 10000 + CellOf(pick.FirstTo);
+        return (CellOf(pick.From, board.Size) + 1) * 10000 + CellOf(pick.FirstTo, board.Size);
     }
 
     public int HeuristicEvaluate(Board board, Player maximizer) => Read(board, maximizer).Score() * (maximizer == Player.X ? 1 : -1);
 
     // ── Words and looks ─────────────────────────────────────────────
 
-    private static string Name(int cell) => $"{(char)('a' + cell % Size)}{Size - cell / Size}";
+    private static string Name(int cell, int size) => $"{(char)('a' + cell % size)}{size - cell / size}";
 
     public string? Describe(Board before, Board after, int from, int to, Player mover)
     {
         var enemy = mover == Player.X ? Player.O : Player.X;
-        int Left(Board b) => Enumerable.Range(0, Points).Count(i => b[CellOf(i)] == enemy);
+        int size = before.Size;
+        int Left(Board b) => Enumerable.Range(0, PointsOn(b)).Count(i => b[CellOf(i, size)] == enemy && b.GetCount(CellOf(i, size)) != TakenMark);
         bool crowned = before.GetPiece(from) == PieceType.Pawn && after.GetPiece(to) == PieceType.King;
-        return $"{Name(from)}{(Left(after) < Left(before) ? "×" : "–")}{Name(to)}{(crowned ? ", a mullah" : "")}";
+        return $"{Name(from, size)}{(Left(after) < Left(before) ? "×" : "–")}{Name(to, size)}{(crowned ? ", a mullah" : "")}";
     }
 
     public string? DescribePhase(Board board, Player toMove)
@@ -339,19 +361,19 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
             : "Move a man one point forward along a line, straight or diagonally. Mullahs go any distance.";
     }
 
-    int ICellLook.Columns(int size) => N;
+    int ICellLook.Columns(int size) => size - 1;
     string? ICellLook.SideWord(Player side) => side switch { Player.X => "Black", Player.O => "White", _ => null };
     (string Glyph, bool Tinted) ICellLook.TurnIcon(Player side) => (side == Player.X ? "⚫" : "⚪", false);
 
     string ICellLook.Label(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
-        if (!IsPoint(cell))
-            return cell == ChainCell && count > 0 ? $"The piece on {Name(count - 1)} must go on taking"
+        if (!IsPoint(cell, size))
+            return cell == ChainCell && count > 0 ? $"The piece on {Name(count - 1, size)} must go on taking"
                 : cell == QuietCell && count > 0 ? $"{count} mullah moves without a capture" : "Not a point";
-        return $"{Name(cell)}, {(owner == Player.None ? "empty" : $"{(owner == Player.X ? "black" : "white")} {(piece == PieceType.King ? "mullah" : "man")}")}";
+        return $"{Name(cell, size)}, {(count == TakenMark ? "taken: " : "")}{(owner == Player.None ? "empty" : $"{(owner == Player.X ? "black" : "white")} {(piece == PieceType.King ? "mullah" : "man")}")}";
     }
 
     (string Text, string Class) ICellLook.Face(int cell, int size, Player owner, PieceType piece, int count, bool visible) =>
-        !IsPoint(cell) ? ("", "look-off") : owner == Player.None ? ("·", "look-off")
+        !IsPoint(cell, size) ? ("", "look-off") : count == TakenMark ? ("✕", "look-off") : owner == Player.None ? ("·", "look-off")
         : (piece == PieceType.King ? owner == Player.X ? "♛" : "♕" : owner == Player.X ? "●" : "○", "");
 }

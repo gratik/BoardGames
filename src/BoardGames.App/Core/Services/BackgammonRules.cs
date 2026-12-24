@@ -30,6 +30,10 @@ namespace BoardGames.App.Core.Services;
 /// mothers pinned is a draw. In <b>Fevga</b> both sides go the same way round, as in Nard, one checker blocks a
 /// point, and the first checker must pass the opponent's starting point before any other may move.
 ///
+/// Variants 7–9 are <b>tavli</b>, the match the Greeks play: Portes (Backgammon), Plakoto and Fevga in turn, one
+/// point for a game and two for a double one, never three, with no cube. The first game opens with one die each;
+/// after that the winner of the last game rolls first.
+///
 /// Board cells (6×6 board, counts in <see cref="Board.GetCount"/>):
 /// <code>
 ///   0–23  points 1–24 (owner = colour, count = checkers)
@@ -42,6 +46,7 @@ namespace BoardGames.App.Core.Services;
 ///   33    matches: the doubling cube (count = its value, owner = who holds it, none in the middle)
 ///   34    matches: the stage (0 play, 1 a double to answer, 2 between games) + 10 × the Crawford game (1 now, 2 played)
 ///   35    matches: how the last game was won: winner (1 X, 2 O) + 10 × (0 dropped, 1 to 3 its worth) + 100 × points
+///         tavli: O's points are in 32, X's in thousands in 35, and 34 has 10 × the game being played (0 Portes to 2 Fevga)
 /// </code>
 /// Rolling is a move whose dice are chosen by the roller and recorded in the history
 /// (<c>from = <see cref="RollFrom"/> + 10·d1 + d2</c>, <c>to = <see cref="DiceCell"/></c>), so replays,
@@ -56,8 +61,9 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     public const int XBar = 24, OBar = 25, XOff = 26, OOff = 27, DiceCell = 28, RollerCell = 29, HeadCell = 30,
         XPoints = 31, OPoints = 32, CubeCell = 33, StageCell = 34, LastGameCell = 35, PinCell = 31;
     /// <summary>The rules variants, by <see cref="Board.Variant"/>: 0 Backgammon, 1 Nard, then matches, then Plakoto and Fevga.</summary>
-    public static readonly IReadOnlyList<string> Variants = ["Backgammon", "Nard (Long Nardy)", "Match to 3 points", "Match to 5 points", "Match to 7 points", "Plakoto", "Fevga"];
-    public const int NardVariant = 1, PlakotoVariant = 5, FevgaVariant = 6;
+    public static readonly IReadOnlyList<string> Variants = ["Backgammon", "Nard (Long Nardy)", "Match to 3 points", "Match to 5 points", "Match to 7 points", "Plakoto", "Fevga",
+        "Tavli to 3 points (three games in turn)", "Tavli to 5 points (three games in turn)", "Tavli to 7 points (three games in turn)"];
+    public const int NardVariant = 1, PlakotoVariant = 5, FevgaVariant = 6, TavliVariant = 7;
     public const int RollFrom = 210_000, DoubleFrom = 210_100, TakeFrom = 210_101, DropFrom = 210_102, NextGameFrom = 210_200;
     public const int MaxCube = 64;
     public const int Checkers = 15;
@@ -73,8 +79,12 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     public static int BarOf(Player p) => p == Player.X ? XBar : OBar;
     public static int OffOf(Player p) => p == Player.X ? XOff : OOff;
     public static bool IsNard(Board board) => board.Variant == NardVariant;
-    public static bool IsPlakoto(Board board) => board.Variant == PlakotoVariant;
-    public static bool IsFevga(Board board) => board.Variant == FevgaVariant;
+    public static bool IsPlakoto(Board board) => board.Variant == PlakotoVariant || TavliGame(board) == 1;
+    public static bool IsFevga(Board board) => board.Variant == FevgaVariant || TavliGame(board) == 2;
+    public static bool IsTavli(Board board) => board.Variant >= TavliVariant;
+    /// <summary>Tavli: the game being played (0 Portes, 1 Plakoto, 2 Fevga); -1 in the other variants.</summary>
+    private static int TavliGame(Board board) => IsTavli(board) ? board.GetCount(StageCell) / 10 : -1;
+    private static readonly string[] TavliGames = ["Portes", "Plakoto", "Fevga"];
     /// <summary>Nard and Fevga: both sides travel the same way round.</summary>
     public static bool SameWay(Board board) => IsNard(board) || IsFevga(board);
     /// <summary>Plakoto: whose checker lies pinned on point cell <paramref name="i"/>, if any.</summary>
@@ -84,16 +94,16 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     // ── Matches ─────────────────────────────────────────────────────
 
     /// <summary>The points that win the match, or 0 for a single game.</summary>
-    public static int MatchTo(Board board) => board.Variant switch { 2 => 3, 3 => 5, 4 => 7, _ => 0 };
+    public static int MatchTo(Board board) => board.Variant switch { 2 or 7 => 3, 3 or 8 => 5, 4 or 9 => 7, _ => 0 };
     public static bool IsMatch(Board board) => MatchTo(board) > 0;
-    public static int Points(Board board, Player p) => board.GetCount(p == Player.X ? XPoints : OPoints);
+    public static int Points(Board board, Player p) => IsTavli(board) && p == Player.X ? board.GetCount(LastGameCell) / 1000 : board.GetCount(p == Player.X ? XPoints : OPoints);
     public static int Cube(Board board) => Math.Max(1, board.GetCount(CubeCell));
     public static Player CubeHolder(Board board) => board[CubeCell];
 
     public enum MatchStage { Play = 0, Doubled = 1, Between = 2 }
     public static MatchStage StageOf(Board board) => (MatchStage)(board.GetCount(StageCell) % 10);
     /// <summary>Whether this is the Crawford game, played without the cube.</summary>
-    public static bool IsCrawford(Board board) => board.GetCount(StageCell) / 10 == 1;
+    public static bool IsCrawford(Board board) => !IsTavli(board) && board.GetCount(StageCell) / 10 == 1;
 
     private static void SetStage(Board board, MatchStage stage) => board.SetCount(StageCell, board.GetCount(StageCell) / 10 * 10 + (int)stage);
 
@@ -104,7 +114,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     }
 
     private bool CanDouble(Board board, Player p) =>
-        IsMatch(board) && MustRoll(board, p) && !IsCrawford(board) && (CubeHolder(board) == Player.None || CubeHolder(board) == p)
+        IsMatch(board) && !IsTavli(board) && MustRoll(board, p) && !IsCrawford(board) && (CubeHolder(board) == Player.None || CubeHolder(board) == p)
         && Cube(board) < MaxCube && Points(board, p) + Cube(board) < MatchTo(board); // doubling past the points you need gains nothing
 
     /// <summary>Whether <paramref name="p"/> has a double to answer.</summary>
@@ -118,6 +128,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     public static int Worth(Board board, Player winner)
     {
         var loser = Opponent(winner);
+        if (IsTavli(board)) return board.GetCount(OffOf(loser)) == 0 || board.GetCount(OffOf(winner)) < Checkers ? 2 : 1; // or the mother pinned
         if (board.GetCount(OffOf(loser)) > 0) return 1;
         return board.GetCount(BarOf(loser)) > 0 || Enumerable.Range(1, 6).Any(n => board[Index(false, winner, n)] == loser) ? 3 : 2;
     }
@@ -133,9 +144,35 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         SetStage(board, MatchStage.Between);
     }
 
+    /// <summary>Tavli: scores a finished game (<paramref name="winner"/> none when both mothers are pinned); the winner starts the next.</summary>
+    private static void EndTavliGame(Board board, Player winner, Player mover)
+    {
+        int worth = winner == Player.None ? 0 : Worth(board, winner), x = Points(board, Player.X) + (winner == Player.X ? worth : 0);
+        if (winner == Player.O) board.SetCount(OPoints, board.GetCount(OPoints) + worth);
+        board.SetCount(LastGameCell, 1000 * x + (winner == Player.None ? 3 : (int)winner + 10 * worth + 100 * worth));
+        SetDice(board, mover, []);
+        board.MakeMove(RollerCell, winner == Player.None ? mover : winner, PieceType.Hit);
+        SetStage(board, MatchStage.Between);
+    }
+
+    /// <summary>Tavli: sets out the next of the three games, for the last one's winner to roll first.</summary>
+    private void NextTavliGame(Board board)
+    {
+        board.UndoMove(PinCell);
+        board.SetCount(StageCell, (TavliGame(board) + 1) % 3 * 10);
+        Write(board, StartOf(board));
+    }
+
     /// <summary>A fresh board for the next game, opened by the higher of the two dice.</summary>
     private static void OpenGame(Board board, int xDie, int oDie)
     {
+        if (IsTavli(board)) // the first game: Portes
+        {
+            SetStage(board, MatchStage.Play);
+            SetDice(board, xDie > oDie ? Player.X : Player.O, [xDie, oDie]);
+            board.UndoMove(RollerCell);
+            return;
+        }
         int crawford = board.GetCount(StageCell) / 10;
         bool nearlyWon = Math.Max(Points(board, Player.X), Points(board, Player.O)) == MatchTo(board) - 1;
         crawford = crawford == 1 ? 2 : crawford == 0 && nearlyWon ? 1 : crawford;
@@ -159,15 +196,17 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     /// <summary>"Blue won a gammon: 4 points."</summary>
     private static string LastGameText(Board board, Func<Player, string> name)
     {
-        int last = board.GetCount(LastGameCell);
+        int last = board.GetCount(LastGameCell) % 1000;
         if (last == 0) return "";
+        if (last == 3) return "Both mothers were pinned, so nobody scores. ";
         string who = name(last % 10 == 1 ? Player.X : Player.O);
-        string how = (last / 10 % 10) switch { 0 => "won, as the double was dropped", 1 => "won the game", 2 => "won a gammon", _ => "won a backgammon" };
+        string how = (last / 10 % 10) switch { 0 => "won, as the double was dropped", 1 => "won the game", 2 => IsTavli(board) ? "won a double game" : "won a gammon", _ => "won a backgammon" };
         return $"{who} {how}: {last / 100} point{(last / 100 == 1 ? "" : "s")}. ";
     }
 
     private static string ScoreText(Board board, Player me)
     {
+        if (IsTavli(board)) return $"Tavli to {MatchTo(board)}, now {TavliGames[TavliGame(board)]}: you {Points(board, me)}, them {Points(board, Opponent(me))}. ";
         int cube = Cube(board);
         string held = IsCrawford(board) ? "no doubling this game (Crawford rule)"
             : cube == 1 ? "cube in the middle"
@@ -450,7 +489,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         if (owner != p || dice.Count == 0) return [];
         var pos = Read(board);
         int headLeft = pos.Nard && !pos.Fevga ? board.GetCount(HeadCell) : 0;
-        string key = $"{p}|{string.Join(',', dice)}|{pos.Key}|{pos.Nard}|{pos.Fevga}|{headLeft}";
+        string key = $"{p}|{string.Join(',', dice)}|{pos.Key}|{pos.Nard}|{pos.Fevga}|{pos.Plakoto}|{headLeft}";
         if (key == _cacheKey) return _cache;
         _cache = Sequences(pos, p, dice, headLeft); // doubles are stored as four dice, so this is exactly what's left
         _cacheKey = key;
@@ -465,6 +504,16 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     public void InitializeBoard(Board board)
     {
         if (!IsValidBoard(board)) return;
+        Write(board, StartOf(board));
+        board.MakeMove(RollerCell, Player.X, PieceType.Hit);
+        if (!IsMatch(board)) return;
+        if (!IsTavli(board)) SetCube(board, 1, Player.None);
+        SetStage(board, MatchStage.Between); // the opening dice first
+    }
+
+    /// <summary>How the game now being played is set out.</summary>
+    private static Pos StartOf(Board board)
+    {
         var p = new Pos();
         if (IsPlakoto(board))
         {
@@ -477,11 +526,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             p.Pt[HeadOf(Player.O)] = -Checkers;  // O's head: diagonally opposite (X's point 12)
         }
         else p = StartingPosition();
-        Write(board, p);
-        board.MakeMove(RollerCell, Player.X, PieceType.Hit);
-        if (!IsMatch(board)) return;
-        SetCube(board, 1, Player.None);
-        SetStage(board, MatchStage.Between); // the opening dice first
+        return p;
     }
 
     private static Pos StartingPosition()
@@ -498,6 +543,12 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         if (IsMatch(board))
             return Points(board, Player.X) >= MatchTo(board) ? GameResult.XWins
                 : Points(board, Player.O) >= MatchTo(board) ? GameResult.OWins : GameResult.InProgress;
+        return GameOver(board);
+    }
+
+    /// <summary>The result of the one game on the board, whatever the match stands at.</summary>
+    private static GameResult GameOver(Board board)
+    {
         if (IsPlakoto(board))
         {
             // A side's mother is pinned: the game, unless the pinner's own mother may still be caught.
@@ -529,9 +580,12 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         if (MustRoll(board, player))
             return from == -1 ? CanDouble(board, player) ? [DiceCell, CubeCell] : [DiceCell] : IsRoll(from) ? [DiceCell] : from == DoubleFrom && CanDouble(board, player) ? [CubeCell] : [];
         if (MustAnswer(board, player)) return from is TakeFrom or DropFrom ? [CubeCell] : [];
-        if (MustOpen(board, player)) return from == -1 || IsOpening(from) ? [DiceCell] : [];
+        if (MustOpen(board, player)) return from == -1 || (StartsPlainly(board) ? from == NextGameFrom : IsOpening(from)) ? [DiceCell] : [];
         return LegalFirstSteps(board, player).Where(s => s.From == from).Select(s => s.To).Distinct().ToList();
     }
+
+    /// <summary>Tavli after the first game: the next is set out without dice (encoded as opening dice 0-0), as the last winner starts.</summary>
+    private static bool StartsPlainly(Board board) => IsTavli(board) && board.GetCount(LastGameCell) > 0;
 
     public static bool IsRoll(int from) => from >= RollFrom && from < RollFrom + 100;
 
@@ -553,12 +607,13 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             EndTurnIfStuck(board, player);
             return;
         }
-        if (from is DoubleFrom or TakeFrom or DropFrom || IsOpening(from))
+        if (from is DoubleFrom or TakeFrom or DropFrom or NextGameFrom || IsOpening(from))
         {
             if (!GetValidDestinations(board, from, player).Contains(to)) throw new InvalidOperationException("That can't be done now.");
             if (from == DoubleFrom) SetStage(board, MatchStage.Doubled);
             else if (from == TakeFrom) { SetCube(board, Cube(board) * 2, player); SetStage(board, MatchStage.Play); }
             else if (from == DropFrom) EndGame(board, Opponent(player), 0);
+            else if (from == NextGameFrom) NextTavliGame(board);
             else OpenGame(board, (from - NextGameFrom) / 10, (from - NextGameFrom) % 10);
             return;
         }
@@ -581,6 +636,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     /// <summary>Dice used up, or none of them playable: the turn passes and the opponent rolls next.</summary>
     private void EndTurnIfStuck(Board board, Player player)
     {
+        if (IsTavli(board) && GameOver(board) is var over and not GameResult.InProgress) { EndTavliGame(board, over.Winner(), player); return; }
         if (IsMatch(board) && board.GetCount(OffOf(player)) >= Checkers) { EndGame(board, player, Worth(board, player)); return; }
         if (CheckResult(board) != GameResult.InProgress) { SetDice(board, player, []); board.UndoMove(HeadCell); return; }
         if (DiceInHand(board).Dice.Count == 0 || LegalFirstSteps(board, player).Count == 0)
@@ -599,7 +655,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
     {
         if (!IsValidBoard(board)) return null;
-        if (MustOpen(board, player)) return (OpeningDice() + 1) * 10000 + DiceCell;
+        if (MustOpen(board, player)) return ((StartsPlainly(board) ? NextGameFrom : OpeningDice()) + 1) * 10000 + DiceCell;
         if (MustAnswer(board, player)) return ((TakesDouble(board, player, difficulty) ? TakeFrom : DropFrom) + 1) * 10000 + CubeCell;
         if (CanDouble(board, player) && OffersDouble(board, player, difficulty)) return (DoubleFrom + 1) * 10000 + CubeCell;
         if (MustRoll(board, player))
@@ -795,6 +851,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         if (winner == Player.None && IsPlakoto(board) && CheckResult(board) == GameResult.Draw)
             return "Both mothers are pinned: a draw.";
         if (winner == Player.None || IsNard(board)) return null;
+        if (IsTavli(board)) return $"{LastGameText(board, name)}{name(winner)} wins the match, {Points(board, winner)} to {Points(board, Opponent(winner))}.";
         if (IsPlakoto(board) || IsFevga(board))
         {
             if (board.GetCount(OffOf(winner)) < Checkers) return $"{name(winner)} pins the mother: a double game.";
@@ -816,7 +873,9 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         if (!IsValidBoard(board) || toMove == Player.None || CheckResult(board) != GameResult.InProgress) return null;
         if (!IsMatch(board)) return DescribeTurn(board, toMove);
         if (MustOpen(board, toMove))
-            return board.GetCount(LastGameCell) == 0
+            return StartsPlainly(board) ? $"{LastGameText(board, name)}{ScoreText(board, toMove).Replace("now", "just played")}Next comes {TavliGames[(TavliGame(board) + 1) % 3]}, and you roll first."
+                : IsTavli(board) ? $"Tavli to {MatchTo(board)} points, starting with Portes. Throw one die each: the higher starts, and plays both."
+                : board.GetCount(LastGameCell) == 0
                 ? $"A match to {MatchTo(board)} points. Throw one die each: the higher starts, and plays both."
                 : $"{LastGameText(board, name)}{ScoreText(board, toMove)}Throw one die each for the next game: the higher starts.";
         if (MustAnswer(board, toMove))
@@ -868,6 +927,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         if (IsRoll(from)) return $"Rolled {(from - RollFrom) / 10}-{(from - RollFrom) % 10}";
         if (IsOpening(from)) return $"Opening dice {(from - NextGameFrom) / 10}-{(from - NextGameFrom) % 10}: {(after[DiceCell] == Player.X ? "X" : "O")} starts";
+        if (from == NextGameFrom) return $"Sets out {TavliGames[TavliGame(after)]}";
         if (from == DoubleFrom) return $"Doubles to {Cube(before) * 2}";
         if (from == TakeFrom) return "Takes";
         if (from == DropFrom) return $"Drops, and loses {Cube(before)}";
@@ -889,6 +949,8 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         if (!IsValidBoard(board) || player == Player.None) return [];
         if (MustAnswer(board, player))
             return [new GameAction($"Take (game worth {Cube(board) * 2})", TakeFrom, CubeCell, Primary: true), new GameAction($"Drop (lose {Cube(board)})", DropFrom, CubeCell)];
+        if (MustOpen(board, player) && StartsPlainly(board))
+            return [new GameAction($"Set out {TavliGames[(TavliGame(board) + 1) % 3]}", NextGameFrom, DiceCell, Primary: true, Cell: DiceCell)];
         if (MustOpen(board, player))
             return [new GameAction(board.GetCount(LastGameCell) == 0 ? "🎲 Throw for the start" : "🎲 Next game", OpeningDice(), DiceCell, Primary: true, Cell: DiceCell)];
         if (!MustRoll(board, player)) return [];

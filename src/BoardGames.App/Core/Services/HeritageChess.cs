@@ -19,6 +19,8 @@ public sealed class HeritageChess
     public const int King = 1, Queen = 2, Elephant = 3, Knight = 4, Rook = 5, Pawn = 6, Bishop = 7;
     /// <summary>Ouk Chatrang's king and queen while their one-off leap is still to be used.</summary>
     public const int LeapKing = 8, LeapQueen = 9;
+    /// <summary>Old Shatar: a pawn's bers, and what it becomes once it has stepped back: a queen as in today's chess.</summary>
+    public const int PawnBers = 10, FullBers = 11;
     public const int Mate = 100_000;
 
     /// <summary>How the piece on the queen's square moves: one step diagonally, or as a rook with a one-step diagonal (Shatar's bers).</summary>
@@ -30,6 +32,8 @@ public sealed class HeritageChess
     public ElephantMove Elephants { get; init; } = ElephantMove.Silver;
     /// <summary>The row (from the mover's own back row, 0–7) on which a pawn promotes; 0 for never by moving (Sittuyin).</summary>
     public int PromotionRank { get; init; } = 7;
+    /// <summary>Old Shatar: a promoted pawn that goes back from the last row to the sixth gains the whole power of a queen.</summary>
+    public bool StepBackPromotion { get; init; }
     /// <summary>Shatranj: stalemate and a bare king lose.</summary>
     public bool StalemateLoses { get; init; }
     public bool BareKingLoses { get; init; }
@@ -41,7 +45,7 @@ public sealed class HeritageChess
     /// <summary>Positions the rules call drawn whoever is to move (Shatar's bare king); null for none.</summary>
     public Func<int[], bool>? Drawn { get; init; }
 
-    public static int Kind(int code) => Math.Abs(code) switch { LeapKing => King, LeapQueen => Queen, var k => k };
+    public static int Kind(int code) => Math.Abs(code) switch { LeapKing => King, LeapQueen or PawnBers or FullBers => Queen, var k => k };
     public static int SideOf(Player p) => p == Player.X ? 1 : -1;
     private static bool On(int r, int c) => (uint)r < 8 && (uint)c < 8;
     private static int Forward(int side) => side > 0 ? -1 : 1;
@@ -81,7 +85,7 @@ public sealed class HeritageChess
                 break;
             case Queen:
                 if (Queens == QueenMove.Bers) foreach (var (dr, dc) in Straight) Slide(dr, dc);
-                foreach (var (dr, dc) in Diagonal) Step(dr, dc);
+                foreach (var (dr, dc) in Diagonal) if (Math.Abs(code) == FullBers) Slide(dr, dc); else Step(dr, dc);
                 if (Math.Abs(code) == LeapQueen && On(r + 2 * f, c) && s[(r + 2 * f) * 8 + c] == 0) to.Add((r + 2 * f) * 8 + c);
                 break;
             case Elephant:
@@ -145,14 +149,16 @@ public sealed class HeritageChess
             int near = At(dr, dc);
             if (near is King or Queen || near == Elephant && Elephants == ElephantMove.Silver || near == Pawn && dr == -f) yield return near;
             if (Elephants == ElephantMove.Leaper && At(2 * dr, 2 * dc) == Elephant) yield return Elephant;
-            if (Ray(dr, dc) == Bishop) yield return Bishop;
+            int along = Ray(dr, dc, whole: true);
+            if (along == Bishop) yield return Bishop;
+            if (along == FullBers && near != Queen) yield return Queen;
         }
         foreach (var (dr, dc) in KnightSteps) if (At(dr, dc) == Knight) yield return Knight;
 
-        int Ray(int dr, int dc)
+        int Ray(int dr, int dc, bool whole = false)
         {
             for (int nr = r + dr, nc = c + dc; On(nr, nc); nr += dr, nc += dc)
-                if (s[nr * 8 + nc] is var t and not 0) return Math.Sign(t) == by ? Kind(t) : 0;
+                if (s[nr * 8 + nc] is var t and not 0) return Math.Sign(t) != by ? 0 : whole && Math.Abs(t) == FullBers ? FullBers : Kind(t);
             return 0;
         }
     }
@@ -170,9 +176,10 @@ public sealed class HeritageChess
     {
         int code = s[from], side = Math.Sign(code), taken = from == to ? 0 : s[to];
         s[from] = 0;
-        s[to] = side * Kind(code);
+        s[to] = side * (Math.Abs(code) is PawnBers or FullBers ? Math.Abs(code) : Kind(code));
+        if (Math.Abs(code) == PawnBers && Rank(to, side) == 5) s[to] = side * FullBers;
         if (MarkedPromotion && Kind(code) == Pawn && taken == 0 && (from == to || from % 8 != to % 8)) s[to] = side * Queen;
-        if (Kind(code) == Pawn && PromotionRank > 0 && Rank(to, side) == PromotionRank) s[to] = side * Queen;
+        if (Kind(code) == Pawn && PromotionRank > 0 && Rank(to, side) == PromotionRank) s[to] = side * (StepBackPromotion ? PawnBers : Queen);
         // Ouk Chatrang: a rook coming to bear on the king's row or file ends its right to leap.
         if (Kind(code) == Rook && Array.IndexOf(s, -side * LeapKing) is var k and >= 0 && (k / 8 == to / 8 || k % 8 == to % 8)) s[k] = -side * King;
         return taken;
@@ -219,7 +226,7 @@ public sealed class HeritageChess
         for (int i = 0; i < 64; i++)
         {
             if (s[i] == 0) continue;
-            int owner = Math.Sign(s[i]), kind = Kind(s[i]), v = Value(kind);
+            int owner = Math.Sign(s[i]), kind = Kind(s[i]), v = Value(kind) + (Math.Abs(s[i]) == FullBers ? 120 : 0);
             if (kind == King) continue;
             if (owner > 0) xOther += v; else oOther += v;
             int central = 6 - (Math.Abs(2 * (i / 8) - 7) + Math.Abs(2 * (i % 8) - 7)) / 2;
