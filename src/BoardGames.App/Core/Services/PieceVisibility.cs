@@ -16,7 +16,7 @@ public static class PieceVisibility
     /// in progress isn't shared or saved, and a spectator online sees none of it.
     /// </summary>
     public static bool HidesInformation(GameType game) =>
-        game is GameType.Battleship or GameType.CodeBreaker or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.Mahjong or GameType.LAttaque or GameType.LiarsDice or GameType.Goofspiel or GameType.Concentration or GameType.Shires or GameType.Timberstack or GameType.SixFeathers or GameType.KnowYourOnions;
+        CellLooks.For(game) is { HidesInformation: true } || game is GameType.Battleship or GameType.CodeBreaker or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.Mahjong or GameType.LAttaque or GameType.LiarsDice or GameType.Goofspiel or GameType.Concentration or GameType.Shires or GameType.Timberstack or GameType.SixFeathers or GameType.KnowYourOnions;
 
     /// <param name="humanSide">The human's side in PvC, or the viewer's seat online (<see cref="Player.None"/>
     /// for a spectator, who sees nothing hidden); ignored in hot-seat PvP and CvC.</param>
@@ -32,6 +32,9 @@ public static class PieceVisibility
     {
         if (owner == Player.None) return true;
         if (result != GameResult.InProgress) return true;
+
+        if (CellLooks.For(game) is { } look)
+            return !look.IsPrivate(index, piece) || mode == GameMode.CvC || owner == Viewer(mode, currentPlayer, humanSide);
 
         if (game == GameType.CrazyEights)
         {

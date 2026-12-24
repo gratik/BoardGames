@@ -3,6 +3,7 @@
 
 import { heritagePiece } from './heritage.js';
 import { mixHex, drawWoodGrain } from './materials.js';
+import { MODERN } from './modern/index.js';
 import { RAINBOW, PEGBRIDGE, CRIB, TOWER, FEATHERS } from './boards.js';
 
 const IVORY = '#efe6d2';
@@ -71,6 +72,7 @@ export class PieceFactory {
     // ── builders ────────────────────────────────────────────────────
 
     build(game, piece, owner, variant) {
+        if (MODERN[game]) return MODERN[game].piece(this, piece, owner, variant);
         switch (game) {
             case 'Chess': return this.chess(piece, owner);
             case 'Shatranj': case 'Makruk': case 'Senterej': case 'Shatar': case 'Sittuyin': return heritagePiece(this, game, piece, owner);

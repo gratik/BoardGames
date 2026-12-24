@@ -397,6 +397,14 @@ public static class TutorialCatalog
             Play("Line up another shot."),
             Say("Clear all nine of your coins once the queen is covered to win. " + Finish),
         ]),
+        new(GameType.Highstead,
+        [
+            Say("You are Blue, with two builders on a hilltop of 5×5 squares. Be the first to climb onto a third storey."),
+            Play("Place your two builders. The middle is a good place to start: it has the most neighbours."),
+            Say("Every turn has two halves. First step a builder to a neighbouring square, up at most one storey, though it may hop down from any height. Then that same builder builds next to itself."),
+            Play("Step a builder: click it, then a marked square. Then click a square beside it to build."),
+            Say("Buildings grow to three storeys, and a roof on top closes the square for good. If Red is on a second storey next to a third, put a roof on it, quickly! " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

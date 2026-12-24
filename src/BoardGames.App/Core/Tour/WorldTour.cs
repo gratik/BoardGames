@@ -245,6 +245,8 @@ public static class WorldTour
                 "Invented by Walter Zamkauskas. Every arrow shrinks the board, so the end is a battle over the space that is left."),
             new(GameType.Breakthrough, "United States", "2000",
                 "Invented by Dan Troyka, it won a 2001 design contest for games on an 8×8 board."),
+            new(GameType.Highstead, "Canada", "2004",
+                "A climb-and-build game in the family of Santorini, which the mathematician Gordon Hamilton worked on from 1985 and published himself in plain white wood in 2004."),
             new(GameType.TakeTheBrain, "Family board game", "1970s",
                 "A 1970s family game with arrows on every square deciding where the pieces may go."),
             new(GameType.RainbowTrail, "Made for this collection", "New",

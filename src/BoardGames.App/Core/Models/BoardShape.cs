@@ -10,7 +10,7 @@ namespace BoardGames.App.Core.Models;
 public static class BoardShape
 {
     /// <summary>How many columns of a <paramref name="size"/>-wide grid are in play.</summary>
-    public static int Columns(GameType game, int size) => game switch
+    public static int Columns(GameType game, int size) => CellLooks.For(game)?.Columns(size) ?? game switch
     {
         GameType.TakeTheBrain when size == 8 => TakeTheBrainRules.Columns,
         GameType.Xiangqi or GameType.Janggi when size == PalaceChess.GridSize => PalaceChess.Cols, // 9 points by 10
@@ -47,7 +47,7 @@ public static class BoardShape
     };
 
     /// <summary>How many rows of a <paramref name="size"/>-high grid the flat board shows (the rest keep hidden state).</summary>
-    public static int Rows(GameType game, int size) => game switch
+    public static int Rows(GameType game, int size) => CellLooks.For(game)?.Rows(size) ?? game switch
     {
         GameType.Pyramid when size == PyramidRules.Size => PyramidRules.Rows,
         GameType.Golf when size == GolfRules.Size => GolfRules.Rows,

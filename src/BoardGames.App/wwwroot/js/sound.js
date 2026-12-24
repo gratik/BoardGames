@@ -381,6 +381,11 @@ window.tttSound = (function () {
             land: () => { noise(0.04, { freq: 3200, q: 5, gain: 0.4 }); tone(1700, 0.04, { gain: 0.05 }); },
             capture: () => { noise(0.45, { filter: 'lowpass', freq: 380, gain: 0.35 }); tone(95, 0.4, { type: 'sawtooth', gain: 0.07, lowpass: 400, toFreq: 70 }); },
         },
+        Highstead: {
+            // A boot on a stone roof; a storey set down with a thud.
+            voice: 'lute', tune: 'modal', root: 62, beat: 0.12,
+            land: () => { noise(0.05, { freq: 1500, q: 2, gain: 0.4 }); tone(180, 0.09, { gain: 0.14, toFreq: 110 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

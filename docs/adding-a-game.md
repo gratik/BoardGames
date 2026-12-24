@@ -150,6 +150,7 @@ Implement these on the rules class only when the game needs them; the engine and
 | `IPhaseDescriber` | A hint under the board telling the human what to do next | Battleship placement, Code Breaker |
 | `IGameActions` | Buttons for moves that aren't board clicks | Pass, Roll dice, Random fleet, Dominoes' shuffle and deal (randomness decided as a move, so replays repeat it) |
 | `IPatienceAssist` | Patience helpers: where a double-clicked card goes home, and whether the deal can no longer be lost (shows a Finish button) | Klondike, FreeCell |
+| `ICellLook` | How the game's cells read and look, all in the rules class: screen-reader labels, the flat board's text, rows and columns shown, what is private or secret, side names and the turn icon. A game with this needs no branches in `CellDescription`, `GameCell`, `PieceVisibility`, `BoardShape` or `BoardSceneState` (`CellLooks.For` finds it) | Highstead and the other modern games |
 | `IMoveNotation` | Your own Move History notation | Chess algebraic, Go points |
 | `IPositionHistoryRules` | Results that depend on earlier positions | Chess repetition and 50-move draws |
 
@@ -221,6 +222,8 @@ Create `Components/Help/{GameType}Help.razor` (for example `YourGameHelp.razor`)
 Create `Components/History/{GameType}History.razor`: a `<section class="history">` with the game's name as `<h4>`, a `<p class="history-lead">` summing it up, then `<h5>` sections in this order: *Where it comes from*, *Its story*, *How popular it is* (or *was*), *Did you know?* (a `<ul class="history-facts">`) and *Sources and further reading* (a `<ul class="history-sources">`; link a page where there is one). Copy an existing page for the markup. Keep to what sources support, and say so when a story is a legend or a date is uncertain. `GameCatalogTests.EveryGame_HasAHistoryPage` checks it exists; the help dialog shows it on its *History* tab and the world tour links to it from the game's stop.
 
 ### 3D board and pieces
+
+The simplest way for a new game is one module in `wwwroot/js/board3d/modern/`, listed in its `index.js`: it says how to build the board and pieces, how moves are animated and how clickable cells are marked, with shared parts in `kit.js`. The older games are spread over the shared files instead:
 
 Add a board style in `wwwroot/js/board3d/boards.js` and a piece builder in `pieces.js`. Movement games also go in `MOVEMENT_GAMES` in `palette.js`. See [3D rendering](3d-rendering.md#adding-a-game).
 

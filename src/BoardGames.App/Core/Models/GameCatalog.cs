@@ -397,6 +397,9 @@ public static class GameCatalog
             FirstSide: "Draws first", SecondSide: "Draws second",
             Icon: "🌱", Tagline: "Join spots with lines that never cross, sprouting a new spot on each; no spot may have more than three lines. Conway and Paterson's pencil-and-paper game",
             Variants: SproutsRules.Variants.Select(v => new GameVariant(v, SproutsRules.Size)).ToList()),
+        new(GameType.Highstead, "Highstead", typeof(HighsteadRules), HighsteadRules.Size,
+            FirstSide: "Blue (moves first)", SecondSide: "Red",
+            Icon: "🏘️", Tagline: "Step, then build: raise a hilltop town storey by storey and be first to climb onto a third floor. In the family of Santorini"),
         new(GameType.Nim, "Nim", typeof(NimRules), NimRules.Size,
             FirstSide: "Take first", SecondSide: "Take second",
             Icon: "🪵", Tagline: "Take any number of matches from one heap; don't be the one left with the last. There's a formula to never lose",
@@ -461,6 +464,7 @@ public static class GameCatalog
     /// </summary>
     public static (string Glyph, bool Tinted) TurnIcon(GameType game, Player side)
     {
+        if (CellLooks.For(game) is { } look) return look.TurnIcon(side);
         bool first = side != Player.O;
         return game switch
         {

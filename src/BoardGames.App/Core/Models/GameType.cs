@@ -104,5 +104,6 @@ public enum GameType
     Makruk,
     Senterej,
     Shatar,
-    Sittuyin
+    Sittuyin,
+    Highstead
 }

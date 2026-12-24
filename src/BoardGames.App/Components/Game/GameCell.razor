@@ -25,7 +25,12 @@
         {
             <span class="mahjong-tile mahjong-back"></span>
         }
-        @if (CurrentGame == GameType.Sprouts)
+        @if (CellLooks.For(CurrentGame) is { } look)
+        {
+            var (lookText, lookClass) = look.Face(Index, BoardSize, Value, Piece, Count, IsPieceVisible);
+            <span class="yacht-cell @lookClass" style="@(Value > Player.O && ExtraColours?.Count > (int)Value - 3 ? $"--look-color: {ExtraColours[(int)Value - 3]}" : null)">@lookText</span>
+        }
+        else if (CurrentGame == GameType.Sprouts)
         {
             if (Value != Player.None && SproutsRules.IsPaper(Index))
             {

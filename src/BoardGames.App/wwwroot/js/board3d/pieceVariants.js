@@ -1,7 +1,9 @@
+import { MODERN } from './modern/index.js';
 import { backgammonCell, mancalaLayout, DOMINOES, LANDLORD, CRAZY, GIN, CRIB, HEARTS, WHIST, MAHJONG, FEATHERS } from './boards.js';
 
 /** Per-cell shape variant a piece needs beyond its type (ship hull ends, seed counts, line direction). */
 export function variantFor(state, i, piece) {
+    if (MODERN[state.game]) return MODERN[state.game].variant(state, i, piece);
     switch (state.game) {
         case 'Battleship': return shipVariant(state.pieces, state.owners, state.size, i);
         case 'Mancala':
