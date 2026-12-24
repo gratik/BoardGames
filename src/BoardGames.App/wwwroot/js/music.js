@@ -232,6 +232,7 @@ window.bgMusic = (function () {
         Homeworlds: 'cooljazz',
         Motley: 'cooljazz',
         Smallholding: 'polder',
+        Tilewright: 'lute',
         Highstead: 'andalus',
         Cornerstones: 'lounge',
     };

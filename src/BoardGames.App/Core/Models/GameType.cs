@@ -135,5 +135,6 @@ public enum GameType
     Arimaa,
     Homeworlds,
     Motley,
-    Smallholding
+    Smallholding,
+    Tilewright
 }

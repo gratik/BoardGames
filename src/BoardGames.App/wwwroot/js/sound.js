@@ -426,6 +426,11 @@ window.tttSound = (function () {
             voice: 'marimba', tune: 'major', root: 60, beat: 0.12,
             land: () => { noise(0.05, { freq: 700, q: 1.2, gain: 0.5 }); tone(170, 0.06, { gain: 0.12 }); },
         },
+        Tilewright: {
+            // A glazed tile clicks into place.
+            voice: 'marimba', tune: 'major', root: 67, beat: 0.12,
+            land: () => { noise(0.03, { freq: 3200, q: 4, gain: 0.35 }); tone(820, 0.05, { gain: 0.08 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

@@ -169,6 +169,7 @@ public static class GameCategories
         [GameType.Homeworlds] = GameCategory.Territory,
         [GameType.Motley] = GameCategory.CardsAndTiles,
         [GameType.Smallholding] = GameCategory.Territory,
+        [GameType.Tilewright] = GameCategory.CardsAndTiles,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

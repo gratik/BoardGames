@@ -486,6 +486,15 @@ public static class TutorialCatalog
             Say("Each turn you lay the domino you chose last time, then choose a new one. One end must touch the same kind of land, or your farmhouse. Press Turn, or click the domino, to turn it."),
             Say("Your holding may be at most five squares wide and five high, so leave no holes. A field with no barns scores nothing. " + Finish),
         ]),
+        new(GameType.Tilewright,
+        [
+            Say("You are tiling a wall. Tiles lie on round trays, four to a tray. You take all the tiles of one colour from a tray, and the rest slide to the middle."),
+            Do("First fill the trays: press the button.", 100007, 899),
+            Play("Click a tile, then one of your five rows on the left."),
+            Say("A row holds only one colour. When every tile has been taken, each full row moves one tile to the wall beside it, and the row is empty again. Rows that aren't full stay as they are."),
+            Say("A tile on the wall scores one point, or as many as the tiles in the line it joins, across and down. Tiles that don't fit in a row fall on your floor and cost points."),
+            Say("You can take from the middle too. The first to do so gets the marker: it costs a point, but you start the next round. The game ends when someone finishes a line across the wall. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

@@ -161,6 +161,7 @@ public static class GameTraits
         [GameType.Arimaa] = (GameLength.Long, GameEase.Hard),
         [GameType.Motley] = (GameLength.Medium, GameEase.Easy),
         [GameType.Smallholding] = (GameLength.Quick, GameEase.Easy),
+        [GameType.Tilewright] = (GameLength.Medium, GameEase.Some),
         [GameType.Homeworlds] = (GameLength.Medium, GameEase.Hard),
     };
 
