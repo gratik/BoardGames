@@ -251,6 +251,7 @@ window.bgMusic = (function () {
         GrumpyDonkey: 'polder',
         MarketTown: 'lute',
         BranchLines: 'skiffle',
+        Landfall: 'shanty',
         Highstead: 'andalus',
         Cornerstones: 'lounge',
     };

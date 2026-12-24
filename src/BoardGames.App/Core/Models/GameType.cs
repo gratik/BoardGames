@@ -154,5 +154,6 @@ public enum GameType
     MindTheTeeth,
     GrumpyDonkey,
     MarketTown,
-    BranchLines
+    BranchLines,
+    Landfall
 }

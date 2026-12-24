@@ -217,6 +217,7 @@ public static class GameOrigins
         O(GameType.FaceFacts, "Israel", "1979", 1979, "IL", exact: true, family: true),
         O(GameType.MarketTown, "United States", "2008", 2008, "US", exact: true, family: true),
         O(GameType.BranchLines, "United States", "2004", 2004, "US", exact: true, family: true),
+        O(GameType.Landfall, "Germany", "1995", 1995, "DE", exact: true, family: true),
         O(GameType.TakeTheBrain, "Family board game", "1970s", 1975, ""),
         O(GameType.RainbowTrail, "Made for this collection", "New", 2026, "", exact: true),
         O(GameType.Knockabout, "Made for this collection", "New", 2026, "", exact: true),

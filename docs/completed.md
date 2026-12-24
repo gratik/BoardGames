@@ -467,6 +467,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Lapidary** (2026-12-24): gem engine building (like Splendor) for 2 to 4, with a set of 90 cards of our own. Hard plays its best options on with the packs shuffled anew each time.
 - [x] **Market Town** (2026-12-24): deck building (like Dominion) for 2 to 4, with sixteen action cards, a fixed first market or ten at random. Hard plays each purchase on to the end many times.
 - [x] **Branch Lines** (2026-12-24): route building (like Ticket to Ride) for 2 to 4, on our own map of Great Britain with 31 towns, 81 lines and 30 tickets. Hard plays its best options on to the end with the unseen cards dealt anew.
+- [x] **Landfall** (2026-12-24): island settling and trading (like Catan) for 2 to 4, with harbours, trade between players, fortune cards and a new island each game. Hard plays its best options on with the unseen cards dealt anew.
 
 ## Childhood favourites (Barry asked for them 2026-12-24)
 
