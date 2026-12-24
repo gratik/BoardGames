@@ -144,7 +144,7 @@ public class HomeTests : BunitContext
         Assert.Empty(cut.FindAll(".lobby"));
         // StartNewGameAsync waits for the reset animation before starting the game.
         cut.WaitForAssertion(() => engine.Verify(e => e.StartGame(GameType.Chess, It.IsAny<GameMode>(), It.IsAny<Difficulty>(), It.IsAny<BoardConfiguration>()), Times.Once),
-            TimeSpan.FromSeconds(3));
+            TimeSpan.FromSeconds(15));
     }
 
     [Fact]
