@@ -47,7 +47,12 @@ public sealed record RoomSnapshot
     public bool Open { get; init; }
 
     /// <summary>One seat as saved: the side, the hashed key of whoever holds it, their name, and whether a computer plays it.</summary>
-    public sealed record SeatSnapshot(string Side, string? Key, string Name, bool Computer);
+    public sealed record SeatSnapshot(string Side, string? Key, string Name, bool Computer, int NightPlayer = 0);
+
+    /// <summary>A games night under way: its games, who won the finished ones, and whether one is being played.</summary>
+    public string[]? NightGames { get; init; }
+    public int[]? NightWinners { get; init; }
+    public bool NightPlaying { get; init; }
 
     /// <summary>The seats, from the seat list or, in a version 1 save, from the two fixed seats.</summary>
     public IReadOnlyList<SeatSnapshot> AllSeats() => Seats is { Count: > 0 } seats ? seats :

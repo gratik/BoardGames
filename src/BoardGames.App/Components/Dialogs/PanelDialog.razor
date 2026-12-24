@@ -1,0 +1,36 @@
+@* A plain dialog with a heading and a close button: the rivals' ladder, Games night, the rewards. *@
+<div class="panel-backdrop" @onclick="OnClose">
+    <div class="panel-dialog" role="dialog" aria-modal="true" aria-labelledby="@_titleId" tabindex="-1" @ref="_dialog"
+         @onclick:stopPropagation @onkeydown="OnKeyDown">
+        <header class="panel-head">
+            <span class="panel-icon" aria-hidden="true">@Icon</span>
+            <h2 id="@_titleId" class="panel-title">@Title</h2>
+            <button class="panel-close" aria-label="Close" title="Close" @onclick="OnClose">✕</button>
+        </header>
+        @if (Intro is not null)
+        {
+            <p class="panel-intro">@Intro</p>
+        }
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string Icon { get; set; } = "";
+    [Parameter] public string? Intro { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private readonly string _titleId = $"panel-{Guid.NewGuid():N}";
+    private ElementReference _dialog;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try { await _dialog.FocusAsync(); } // the keyboard starts in the dialog, and Escape reaches it
+        catch (Exception) { } // best effort: the page may be gone
+    }
+
+    private Task OnKeyDown(KeyboardEventArgs e) => e.Key == "Escape" ? OnClose.InvokeAsync() : Task.CompletedTask;
+}

@@ -100,6 +100,14 @@ window.bgShare = {
         }
         try { await navigator.clipboard.writeText(url); return 'copied'; } catch { return 'failed'; }
     },
+    /** Sends a message: the phone's share sheet where there is one, else the clipboard. */
+    text: async function (text) {
+        if (matchMedia('(pointer: coarse)').matches && navigator.share) {
+            try { await navigator.share({ text }); return 'shared'; }
+            catch (e) { if (e && e.name === 'AbortError') return 'shared'; } // closed the sheet: nothing to do
+        }
+        try { await navigator.clipboard.writeText(text); return 'copied'; } catch { return 'failed'; }
+    },
     /** Drops ?room= or ?game= from the address once it has been opened, so a refresh doesn't open it again. */
     clearParam: function (name) {
         const u = new URL(location.href);

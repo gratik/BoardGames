@@ -1,0 +1,25 @@
+.reward-heading { margin: 0.9rem 0 0.4rem; font-size: 1rem; }
+.reward-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.reward {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-alt);
+    color: inherit;
+    font: inherit;
+    font-size: 0.9rem;
+    text-align: left;
+    cursor: pointer;
+}
+.reward:disabled { cursor: default; }
+.reward:disabled strong { color: var(--text-secondary); }
+.reward:not(:disabled):hover { border-color: var(--accent); }
+.reward.is-on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.reward:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.reward-icon { font-size: 1.3rem; line-height: 1; }
+.reward small { display: block; color: var(--text-secondary); font-size: 0.78rem; }
+.reward-note { margin: 0.9rem 0 0; color: var(--text-secondary); font-size: 0.82rem; }

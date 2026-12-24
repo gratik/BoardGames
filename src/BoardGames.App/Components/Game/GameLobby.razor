@@ -1,4 +1,5 @@
 @using BoardGames.App.Components.Game.Rendering
+@using BoardGames.App.Core.Personalities
 @* The start screen: a card for every game in the catalog. The current game's card says
    "Continue" when it has moves to come back to. *@
 <section class="lobby" aria-labelledby="lobby-title">
@@ -27,6 +28,30 @@
         </button>
     }
 
+    @if (Challenge is { } challenge && OnChallenge.HasDelegate)
+    {
+        var challengeGame = GameCatalog.Get(challenge.Game);
+        <button class="lobby-daily lobby-challenge @(ChallengeResult is not null ? "is-solved" : null)" @onclick="OnChallenge"
+                title="The same deal for everyone. Your first go is your score, to send to friends.">
+            <span class="lobby-daily-icon" aria-hidden="true">🎯</span>
+            <span class="lobby-daily-body">
+                <span class="lobby-daily-label">Daily challenge</span>
+                <span class="lobby-daily-title">@challengeGame.Name@(ChallengeResult is { } score ? $" · {score.Done} of {score.Total}" : ChallengeFromFriend ? " · from a friend" : "")</span>
+            </span>
+        </button>
+    }
+
+    @if (OnNight.HasDelegate)
+    {
+        <button class="lobby-daily lobby-night" @onclick="OnNight" title="Play a series of short games with friends, here or online, for one running score.">
+            <span class="lobby-daily-icon" aria-hidden="true">🎉</span>
+            <span class="lobby-daily-body">
+                <span class="lobby-daily-label">Games night</span>
+                <span class="lobby-daily-title">@(Night is { IsOver: false } night ? $"Carry on: game {night.Winners.Count + 1} of {night.Games.Count}" : "Friends, one score")</span>
+            </span>
+        </button>
+    }
+
     @if (OnWatch.HasDelegate)
     {
         <button class="lobby-daily lobby-tv" @onclick="OnWatch" title="Game after game, a different one each time. Stop whenever you like.">
@@ -51,6 +76,20 @@
             @if (GauntletBest is int best)
             {
                 <span class="lobby-daily-streak" aria-label="@($"Best score {best}")">🏆 @best</span>
+            }
+        </button>
+    }
+    @if (OnRivals.HasDelegate)
+    {
+        <button class="lobby-daily lobby-rivals" @onclick="OnRivals" title="Five computer rivals who remember your games. Beat each at two different games to climb.">
+            <span class="lobby-daily-icon" aria-hidden="true">🪜</span>
+            <span class="lobby-daily-body">
+                <span class="lobby-daily-label">Rivals</span>
+                <span class="lobby-daily-title">@(Climbed == 0 ? "Climb the ladder" : Climbed == RivalLadder.Rungs.Count ? "Top of the ladder" : $"Next: {RivalLadder.Rungs[Climbed].Name}")</span>
+            </span>
+            @if (Climbed > 0)
+            {
+                <span class="lobby-daily-streak" aria-label="@($"{Climbed} of {RivalLadder.Rungs.Count} beaten")">@Climbed/@RivalLadder.Rungs.Count</span>
             }
         </button>
     }
@@ -220,6 +259,24 @@
 </section>
 
 @code {
+    /// <summary>The day's challenge, and the score in it if it has been played.</summary>
+    [Parameter] public BoardGames.App.Core.Challenges.DailyChallenge? Challenge { get; set; }
+    [Parameter] public BoardGames.App.Core.Challenges.ChallengeScore? ChallengeResult { get; set; }
+
+    /// <summary>The challenge is another day's, opened from a friend's link.</summary>
+    [Parameter] public bool ChallengeFromFriend { get; set; }
+    [Parameter] public EventCallback OnChallenge { get; set; }
+
+    /// <summary>The games night under way on this screen, if any.</summary>
+    [Parameter] public BoardGames.App.Core.GamesNight.NightRun? Night { get; set; }
+    [Parameter] public EventCallback OnNight { get; set; }
+
+    /// <summary>Rungs of the rivals' ladder climbed.</summary>
+    [Parameter] public int Climbed { get; set; }
+
+    /// <summary>Opens the rivals' ladder; none hides the tile.</summary>
+    [Parameter] public EventCallback OnRivals { get; set; }
+
     [Inject] private IJSRuntime JS { get; set; } = default!;
 
     private string _query = "";

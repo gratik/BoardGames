@@ -1,3 +1,4 @@
+using BoardGames.App.Core.Challenges;
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Progress;
 
@@ -24,6 +25,12 @@ public interface IProgressService
     /// <summary>Records a finished gauntlet's score and returns any achievements it unlocked.</summary>
     Task<IReadOnlyList<Achievement>> FinishGauntletAsync(int score);
 
-    /// <summary>Clears the per-game records (tutorials, puzzles and achievements are kept).</summary>
+    /// <summary>Adds a finished game against a computer personality to the tally between you.</summary>
+    Task<IReadOnlyList<Achievement>> RecordRivalAsync(string rival, GameType game, Outcome outcome);
+
+    /// <summary>Records the score in <paramref name="day"/>'s challenge; the first one stands.</summary>
+    Task<IReadOnlyList<Achievement>> RecordChallengeAsync(DateOnly day, ChallengeScore score);
+
+    /// <summary>Clears the per-game records (tutorials, puzzles, rivals and achievements are kept).</summary>
     Task ResetRecordsAsync();
 }

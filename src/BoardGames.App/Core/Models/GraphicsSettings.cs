@@ -13,6 +13,9 @@ namespace BoardGames.App.Core.Models;
 /// <param name="AutoQuality">Watch the frame rate and, on a slow device, turn off high quality, then effects, then shadows (and lower the render resolution) until the board runs smoothly.</param>
 /// <param name="Commentary">A commentator's line on each move, under the board. Off by default.</param>
 /// <param name="HighQuality">Lacquered boards that reflect the pieces, and softer contact shadows. Off by default: it costs a second render of the pieces.</param>
+/// <param name="BoardLook">A wood for the boards, earned as a reward (<see cref="Progress.RewardCatalog"/>); empty for each game's own.</param>
+/// <param name="PieceLook">What the pieces are made of, earned likewise.</param>
+/// <param name="Place">The place behind the board, earned likewise.</param>
 public sealed record GraphicsSettings(
     bool Backgrounds = true,
     bool Shadows = true,
@@ -23,7 +26,10 @@ public sealed record GraphicsSettings(
     string Palette = Palettes.Standard,
     bool ReduceMotion = false,
     bool AutoQuality = true,
-    bool Commentary = false);
+    bool Commentary = false,
+    string BoardLook = "",
+    string PieceLook = "",
+    string Place = "");
 
 /// <summary>The colour sets for board markers and the matching default player colours.</summary>
 public static class Palettes

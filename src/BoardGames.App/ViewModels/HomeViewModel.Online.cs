@@ -262,10 +262,7 @@ public sealed partial class HomeViewModel
         Seat = seat;
         room.SeatsChanged += OnRoomSeatsChanged;
         room.Reacted += OnRoomReacted;
-        SelectedGame = room.Engine.GameType;
-        BoardSize = room.Engine.CurrentConfiguration.Size;
-        PlayerCount = room.Engine.CurrentConfiguration.Players;
-        Variant = room.Engine.CurrentConfiguration.Variant;
+        ShowRoomGame();
         _resultPersisted = room.Engine.Result != GameResult.InProgress;
         HintIndex = null;
         SelectedSourceIndex = null;
@@ -342,6 +339,22 @@ public sealed partial class HomeViewModel
         return Task.CompletedTask;
     }
 
+    /// <summary>A new game in the room: it may be a different one (a games night), and it counts afresh.</summary>
+    private void FollowRoomGame()
+    {
+        if (Room is null || _engine.MoveHistory.Count > 0) return;
+        _resultPersisted = false;
+        ShowRoomGame();
+    }
+
+    private void ShowRoomGame()
+    {
+        SelectedGame = _engine.GameType;
+        BoardSize = _engine.CurrentConfiguration.Size;
+        PlayerCount = _engine.CurrentConfiguration.Players;
+        Variant = _engine.CurrentConfiguration.Variant;
+    }
+
     private void OnRoomSeatsChanged() => _ = DispatchAsync(OnSeatsChanged);
     private void OnRoomReacted(RoomReaction reaction) => _ = DispatchAsync(() => OnReactedAsync(reaction));
 
@@ -375,7 +388,7 @@ public sealed partial class HomeViewModel
         _reactions.Add(reaction);
         if (_reactions.Count > 6) _reactions.RemoveAt(0);
         NotifyStateChanged();
-        if (!await DelayAsync(ReactionMs)) return;
+        if (!await DelayAsync(ReactionMs)) return; // as long as the bubble's animation
         _reactions.Remove(reaction);
         NotifyStateChanged();
     }

@@ -1,0 +1,70 @@
+@using BoardGames.App.Core.GamesNight
+@using BoardGames.App.ViewModels
+@* The games night's scoreboard, above the board: the score, the games so far, and what's next. *@
+<div class="night-panel" role="region" aria-label="Games night">
+    <div class="night-top">
+        <span>🎉 <strong>Games night</strong> · @(Night.IsOver ? "Finished" : $"Game {Night.Winners.Count + 1} of {Night.Games.Count}")</span>
+        <ol class="night-score" aria-label="Score">
+            @foreach (int p in Enumerable.Range(0, Night.Players.Count).OrderByDescending(Night.Points))
+            {
+                <li class="@(Night.Winners.Count > 0 && Night.Leaders.Contains(p) ? "is-ahead" : null)">@Night.Players[p]@(p == Me ? " (you)" : "") <strong>@Night.Points(p)</strong></li>
+            }
+        </ol>
+    </div>
+    <ol class="night-games" aria-label="The games">
+        @for (int i = 0; i < Night.Games.Count; i++)
+        {
+            var g = GameCatalog.Get(Night.Games[i]);
+            if (i < Night.Winners.Count)
+            {
+                <li class="is-done">@g.Icon @g.Name: @(Night.Winners[i] == NightRun.Drawn ? "drawn" : Night.Players[Night.Winners[i]])</li>
+            }
+            else if (i == Night.Winners.Count)
+            {
+                <li class="is-current">@g.Icon @g.Name</li>
+            }
+            else
+            {
+                <li class="is-next">Game @(i + 1)</li>
+            }
+        }
+    </ol>
+    <div class="night-actions">
+        @if (Night.IsOver)
+        {
+            <strong class="night-verdict">@(Night.IsTied ? "" : "🏆 ")@HomeViewModel.NightVerdict(Night)</strong>
+        }
+        @if (CanAct)
+        {
+            @if (Night.IsTied)
+            {
+                <button class="btn btn-sm btn-primary" @onclick="OnDecider">One more to settle it</button>
+            }
+            else if (!Night.IsOver && !Playing)
+            {
+                <button class="btn btn-sm btn-primary night-next" disabled="@Ready" @onclick="OnNext">@(Ready ? "Waiting for the others…" : $"Next: {GameCatalog.Get(Night.Current!.Value).Name} →")</button>
+            }
+            <button class="btn btn-sm btn-outline night-end" @onclick="OnEnd">@(Night.IsOver ? "Close" : "End the night")</button>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public NightRun Night { get; set; } = null!;
+
+    /// <summary>The current game is on the board, without a result yet.</summary>
+    [Parameter] public bool Playing { get; set; }
+
+    /// <summary>This player has said they are ready for the next game (online).</summary>
+    [Parameter] public bool Ready { get; set; }
+
+    /// <summary>False for someone only watching.</summary>
+    [Parameter] public bool CanAct { get; set; } = true;
+
+    /// <summary>This browser's player (online).</summary>
+    [Parameter] public int? Me { get; set; }
+
+    [Parameter] public EventCallback OnNext { get; set; }
+    [Parameter] public EventCallback OnDecider { get; set; }
+    [Parameter] public EventCallback OnEnd { get; set; }
+}

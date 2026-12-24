@@ -1,0 +1,68 @@
+@using BoardGames.App.Core.GamesNight
+@* Sets up a games night: here or online, who is playing, and how many games. *@
+<PanelDialog Title="Games night" Icon="🎉" OnClose="OnClose"
+             Intro="Short games, one after another, with one running score: 3 points for a win, 1 each for a draw. The games are a surprise.">
+    <div class="night-field" role="group" aria-label="Where to play">
+        <button class="night-pick @(_online ? null : "is-on")" aria-pressed="@(_online ? "false" : "true")" @onclick="() => _online = false">👋 On this screen</button>
+        @if (CanPlayOnline)
+        {
+            <button class="night-pick @(_online ? "is-on" : null)" aria-pressed="@(_online ? "true" : "false")" @onclick="() => _online = true">🌐 Online</button>
+        }
+    </div>
+    <div class="night-row">
+        <span id="night-players">Players</span>
+        <div class="night-field" role="group" aria-labelledby="night-players">
+            @for (int n = NightCatalog.MinPlayers; n <= NightCatalog.MaxPlayers; n++)
+            {
+                int count = n;
+                <button class="night-pick night-count @(_players == count ? "is-on" : null)" aria-pressed="@(_players == count ? "true" : "false")" @onclick="() => _players = count">@count</button>
+            }
+        </div>
+    </div>
+    <div class="night-row">
+        <span id="night-games">Games</span>
+        <div class="night-field" role="group" aria-labelledby="night-games">
+            @foreach (int length in NightCatalog.Lengths)
+            {
+                <button class="night-pick night-length @(_games == length ? "is-on" : null)" aria-pressed="@(_games == length ? "true" : "false")" @onclick="() => _games = length">@length</button>
+            }
+        </div>
+    </div>
+    @if (_online)
+    {
+        <p class="night-note">You get a link to send. The first game starts when everyone has arrived.</p>
+    }
+    else
+    {
+        <div class="night-names">
+            @for (int i = 0; i < _players; i++)
+            {
+                int p = i;
+                <input class="night-name" maxlength="12" aria-label="@($"Player {p + 1}'s name")" placeholder="@($"Player {p + 1}")" @bind="_names[p]" />
+            }
+        </div>
+    }
+    <button class="btn btn-primary night-start" @onclick="Start">@(_online ? "Open the room" : "Start the night")</button>
+</PanelDialog>
+
+@code {
+    [Parameter] public bool CanPlayOnline { get; set; }
+
+    /// <summary>The name to offer for each player, numbered from 0.</summary>
+    [Parameter] public Func<int, string> NameFor { get; set; } = p => $"Player {p + 1}";
+
+    [Parameter] public EventCallback<(IReadOnlyList<string> Names, int Games)> OnStartHere { get; set; }
+    [Parameter] public EventCallback<(int Players, int Games)> OnStartOnline { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private bool _online;
+    private int _players = 2, _games = 5;
+    private readonly string[] _names = new string[NightCatalog.MaxPlayers];
+
+    protected override void OnInitialized()
+    {
+        for (int i = 0; i < _names.Length; i++) _names[i] = NameFor(i);
+    }
+
+    private Task Start() => _online ? OnStartOnline.InvokeAsync((_players, _games)) : OnStartHere.InvokeAsync(([.. _names.Take(_players)], _games));
+}

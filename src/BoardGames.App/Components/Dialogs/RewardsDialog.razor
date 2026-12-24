@@ -1,0 +1,41 @@
+@using BoardGames.App.Core.Progress
+@* Boards, pieces and places: the ones earned, to use, and what earns the others. *@
+<PanelDialog Title="Boards, pieces and places" Icon="🎁" OnClose="OnClose" Intro="Earn new looks as you play, and use them in every game they suit.">
+    @foreach (var kind in Enum.GetValues<RewardKind>())
+    {
+        string chosen = RewardCatalog.Chosen(Graphics, kind);
+        <h3 class="reward-heading">@Heading(kind)</h3>
+        <div class="reward-list" role="group" aria-label="@Heading(kind)">
+            <button class="reward @(chosen == "" ? "is-on" : null)" aria-pressed="@(chosen == "" ? "true" : "false")" @onclick="() => OnChoose.InvokeAsync((kind, string.Empty))">
+                <span class="reward-icon" aria-hidden="true">🎲</span>
+                <span><strong>Each game's own</strong></span>
+            </button>
+            @foreach (var reward in RewardCatalog.All.Where(r => r.Kind == kind))
+            {
+                bool earned = RewardCatalog.IsEarned(Progress, reward);
+                var (done, of) = reward.Progress(Progress);
+                <button class="reward @(chosen == reward.Id ? "is-on" : null)" data-reward="@reward.Id" disabled="@(!earned)"
+                        aria-pressed="@(chosen == reward.Id ? "true" : "false")" @onclick="() => OnChoose.InvokeAsync((kind, reward.Id))">
+                    <span class="reward-icon" aria-hidden="true">@(earned ? reward.Icon : "🔒")</span>
+                    <span>
+                        <strong>@reward.Name</strong>
+                        @if (!earned)
+                        {
+                            <small>@reward.HowTo@(of > 1 ? $" {done} of {of} so far." : "")</small>
+                        }
+                    </span>
+                </button>
+            }
+        </div>
+    }
+    <p class="reward-note">Woods change wooden boards, and pieces change where they are in the players' colours.</p>
+</PanelDialog>
+
+@code {
+    [Parameter, EditorRequired] public PlayerProgress Progress { get; set; } = PlayerProgress.Empty;
+    [Parameter, EditorRequired] public GraphicsSettings Graphics { get; set; } = new();
+    [Parameter] public EventCallback<(RewardKind Kind, string Id)> OnChoose { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private static string Heading(RewardKind kind) => kind switch { RewardKind.Board => "Boards", RewardKind.Pieces => "Pieces", _ => "Places" };
+}

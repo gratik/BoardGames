@@ -122,8 +122,9 @@ public class OnlineAndReplayTests
         Assert.False(room.React("host", Player.X, "Host", "🔥")); // cooldown
         Assert.False(room.React("other", Player.None, "Spectator", "💩")); // not on the list
         Assert.True(room.React("other", Player.None, "Spectator", "👏"));
+        Assert.True(room.React("guest", Player.O, "Guest", "Good game!"));
 
-        Assert.Equal(["🔥", "👏"], seen.Select(x => x.Emoji));
+        Assert.Equal(["🔥", "👏", "Good game!"], seen.Select(x => x.Emoji));
         Assert.Equal("Host", seen[0].Name);
     }
 

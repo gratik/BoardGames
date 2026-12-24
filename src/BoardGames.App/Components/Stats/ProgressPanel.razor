@@ -60,12 +60,22 @@
             }
         </ul>
     }
+    @if (OnRewards.HasDelegate)
+    {
+        <button class="achievements-toggle rewards-open" @onclick="OnRewards">
+            <span aria-hidden="true">🎁</span>
+            <span class="achievements-count">Boards, pieces and places</span>
+            <span aria-hidden="true">@RewardCatalog.Earned(Progress).Count/@RewardCatalog.All.Count</span>
+        </button>
+    }
 </section>
 
 @code {
     [Parameter, EditorRequired] public PlayerProgress Progress { get; set; } = PlayerProgress.Empty;
     [Parameter] public GameType Game { get; set; }
     [Parameter] public bool Expanded { get; set; }
+    /// <summary>Opens the rewards; none hides the button.</summary>
+    [Parameter] public EventCallback OnRewards { get; set; }
     [Parameter] public EventCallback OnToggle { get; set; }
 
     private GameRecord Record => Progress.RecordFor(Game);

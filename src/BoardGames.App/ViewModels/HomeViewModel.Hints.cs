@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
+using BoardGames.App.Core.Hints;
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
 using BoardGames.App.Core.Services.Interfaces;
@@ -16,6 +17,14 @@ public sealed partial class HomeViewModel
 
     public int? HintIndex { get; private set; }
 
+    /// <summary>The piece (or card) the hint moves, marked beside its destination; null when nothing moves.</summary>
+    public IReadOnlyList<int>? HintSpotlight => HintIndex is not null && _hintFrom is { } from ? [from] : null;
+
+    private int? _hintFrom;
+
+    /// <summary>The suggested move in words; null when there are none that give nothing hidden away.</summary>
+    public string? HintMove { get; private set; }
+
     public string? HintExplanation { get; private set; }
     public IReadOnlyList<AiMoveEvaluation>? AiMoveEvaluations { get; private set; }
     public IReadOnlyList<int>? ForkCells { get; private set; }
@@ -29,14 +38,14 @@ public sealed partial class HomeViewModel
         if (Mode != GameMode.PvC || _engine.Result != GameResult.InProgress || !HintsOffered)
             return;
 
-        var move = _aiPlayer.ChooseMove(_engine.Board.Clone(), _engine.CurrentPlayer, Difficulty, _engine.Rules);
-        HintIndex = move % 10000 % _engine.Board.CellCount;
-        HintExplanation = Difficulty switch
-        {
-            Difficulty.Hard => "This move is optimal according to AI analysis.",
-            Difficulty.Medium => "This move is a strong strategic choice.",
-            _ => "This move is chosen to keep the game interesting."
-        };
+        // Against an Easy computer the advice still has to be good: Easy plays at random.
+        var level = Difficulty == Difficulty.Easy ? Difficulty.Medium : Difficulty;
+        var (board, player) = (_engine.Board.Clone(), _engine.CurrentPlayer);
+        var move = _aiPlayer.ChooseMove(board.Clone(), player, level, _engine.Rules);
+        var (from, to) = (move / 10000 - 1, move % 10000);
+        HintIndex = to % board.CellCount;
+        _hintFrom = from >= 0 && from < board.CellCount && from != HintIndex ? from : null;
+        (HintMove, HintExplanation) = new HintExplainer(_engine.Rules).Explain(board, player, from, to, InCheck);
         NotifyStateChanged();
     }
 

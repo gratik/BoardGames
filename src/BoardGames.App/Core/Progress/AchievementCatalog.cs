@@ -1,11 +1,16 @@
 using BoardGames.App.Core.Models;
+using BoardGames.App.Core.Personalities;
 using BoardGames.App.Core.Puzzles;
 using BoardGames.App.Core.Tour;
 
 namespace BoardGames.App.Core.Progress;
 
 /// <summary>A badge earned once, when <see cref="IsEarned"/> first holds.</summary>
-public sealed record Achievement(string Id, string Icon, string Name, string Description, Func<PlayerProgress, bool> IsEarned);
+public sealed record Achievement(string Id, string Icon, string Name, string Description, Func<PlayerProgress, bool> IsEarned)
+{
+    /// <summary>What the announcement calls it.</summary>
+    public string Heading { get; init; } = "Achievement unlocked";
+}
 
 /// <summary>The achievements, in the order they are listed.</summary>
 public static class AchievementCatalog
@@ -25,8 +30,12 @@ public static class AchievementCatalog
         new("scholar", "📚", "Scholar", "Finish five tutorials.", p => p.TutorialsDone.Count >= 5),
         new("puzzler", "🧩", "Puzzler", "Solve a puzzle.", p => p.PuzzlesSolved.Count >= 1),
         new("daily-week", "📅", "Seven days running", "Solve the daily puzzle seven days in a row.", p => p.BestDailyStreak >= 7),
+        new("challenger", "🎯", "Challenger", "Finish a daily challenge.", p => p.Challenges.Count >= 1),
+        new("challenge-week", "🗓️", "A week of challenges", "Finish seven daily challenges.", p => p.Challenges.Count >= 7),
         new("gauntlet", "🏁", "Ran the gauntlet", "Play a gauntlet to the end.", p => p.GauntletsFinished >= 1),
         new("clean-sweep", "🧹", "Clean sweep", "Win all five games of a gauntlet.", p => p.GauntletBest >= Gauntlet.GauntletCatalog.MaxScore),
+        new("first-rival", "🪜", "First rung", "Beat Dozy at two different games.", p => RivalLadder.Climbed(p) >= 1),
+        new("ladder-top", "👑", "Top of the ladder", "Beat every rival at two different games.", p => RivalLadder.Climbed(p) == RivalLadder.Rungs.Count),
         new("globetrotter", "🧳", "Globetrotter", "Clear a world tour stop in every region.", WorldTour.EveryRegionVisited),
         new("world-champion", "🌐", "World champion", "Clear every stop on the world tour.",
             p => WorldTour.Cleared(p) == WorldTour.AllStops.Count()),

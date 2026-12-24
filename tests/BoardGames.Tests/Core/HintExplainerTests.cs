@@ -1,0 +1,119 @@
+using BoardGames.App.Core.Hints;
+using BoardGames.App.Core.Interfaces;
+using BoardGames.App.Core.Models;
+using BoardGames.App.Core.Services;
+
+namespace BoardGames.Tests.Core;
+
+public class HintExplainerTests
+{
+    private static readonly TimeSpan Plenty = TimeSpan.FromSeconds(30);
+
+    private static HintText Explain(IGameRules rules, Board board, Player player, int from, int to, Func<Board, Player, bool>? inCheck = null) =>
+        new HintExplainer(rules) { TimeLimit = Plenty }.Explain(board, player, from, to, inCheck);
+
+    private static Board Noughts(string cells)
+    {
+        var board = new Board();
+        for (int i = 0; i < 9; i++)
+            if (cells[i] != '.') board.MakeMove(i, cells[i] == 'X' ? Player.X : Player.O, PieceType.None);
+        return board;
+    }
+
+    [Theory]
+    [InlineData("XX..OO...", 2, "This wins the game.")]
+    [InlineData("X...OO.X.", 3, "This stops the other side winning next move.")]
+    [InlineData("X...O....", 1, "This threatens to win next turn.")]
+    [InlineData(".........", 4, HintExplainer.NothingForcing)]
+    public void NoughtsAndCrosses_SaysWhatTheMoveDoes(string cells, int to, string reason) =>
+        Assert.Equal(reason, Explain(new TicTacToeRules(), Noughts(cells), Player.X, -1, to).Reason);
+
+    [Fact]
+    public void Chess_NamesThePieceTaken_AndTheCheck()
+    {
+        var rules = new ChessRules();
+        var board = Empty(rules);
+        Put(board, "e1", Player.X, PieceType.King);
+        Put(board, "a1", Player.X, PieceType.Rook);
+        Put(board, "a8", Player.O, PieceType.Knight);
+        Put(board, "h8", Player.O, PieceType.King);
+
+        var hint = Explain(rules, board, Player.X, Cell("a1"), Cell("a8"), ChessRules.IsInCheck);
+
+        Assert.Equal("This takes a knight or bishop. It also gives check.", hint.Reason);
+        Assert.Contains("a8", hint.Move);
+    }
+
+    [Fact]
+    public void Chess_SaysWhenAMoveSavesAPiece()
+    {
+        var rules = new ChessRules();
+        var board = Empty(rules);
+        Put(board, "e1", Player.X, PieceType.King);
+        Put(board, "d4", Player.X, PieceType.Rook);
+        Put(board, "g7", Player.O, PieceType.Bishop);
+        Put(board, "h8", Player.O, PieceType.King);
+
+        Assert.Equal("This keeps a rook from being taken.", Explain(rules, board, Player.X, Cell("d4"), Cell("d2"), ChessRules.IsInCheck).Reason);
+    }
+
+    [Fact]
+    public void OutOfTime_FallsBackToAnHonestLine()
+    {
+        var hints = new HintExplainer(new ConnectFourRules()) { TimeLimit = TimeSpan.FromTicks(1) };
+        var board = new Board(new BoardConfiguration(7, 4));
+        Assert.Equal(HintExplainer.ComputersChoice, hints.Explain(board, Player.X, -1, 3).Reason);
+    }
+
+    /// <summary>Whatever is face down or still to be rolled, a hint says nothing about it.</summary>
+    [Fact]
+    public void HiddenGames_OnlyPointAtTheMove()
+    {
+        var rules = new WhistRules();
+        var board = new Board(new BoardConfiguration(WhistRules.Size, WhistRules.Size) { Players = 4 });
+        rules.InitializeBoard(board);
+        var deal = rules.GetActions(board, Player.X).Single();
+
+        var hint = Explain(rules, board, Player.X, deal.From, deal.To);
+
+        Assert.Equal(HintExplainer.ComputersChoice, hint.Reason);
+        Assert.Equal($"press {deal.Label}", hint.Move);
+    }
+
+    /// <summary>Every game that can be looked into: a few moves of the computer's own play are all explained.</summary>
+    [Fact]
+    public void EveryOpenGame_ExplainsItsOpeningMoves()
+    {
+        foreach (var game in GameCatalog.All.Where(g => BoardGames.App.Core.Review.GameReviewer.Supports(g.Type)))
+        {
+            var rules = (IGameRules)Activator.CreateInstance(game.RulesType)!;
+            var board = new Board(new BoardConfiguration(game.BoardSize, game.WinLength ?? game.BoardSize, game.Depth));
+            rules.InitializeBoard(board);
+            var player = Player.X;
+            for (int i = 0; i < 4 && rules.CheckResult(board, player) == GameResult.InProgress; i++)
+            {
+                var from = rules.GetAvailableMoves(board, player);
+                if (from.Count == 0) break;
+                int f = from[from.Count / 2];
+                var tos = rules.GetValidDestinations(board, f, player);
+                if (tos.Count == 0) break;
+                var hint = new HintExplainer(rules).Explain(board, player, f, tos[0]);
+                Assert.True(hint.Move is { Length: > 0 } && hint.Reason.EndsWith('.') && !hint.Reason.Contains("  "), $"{game.Name}: {hint}");
+                rules.ExecuteMove(board, f, tos[0], player);
+                player = player == Player.X ? Player.O : Player.X;
+            }
+        }
+    }
+
+    private static Board Empty(ChessRules rules)
+    {
+        var board = new Board(new BoardConfiguration(8, 8));
+        rules.InitializeBoard(board);
+        for (int i = 0; i < 64; i++) board.UndoMove(i);
+        return board;
+    }
+
+    private static int Cell(string square) => (8 - (square[1] - '0')) * 8 + square[0] - 'a';
+
+    private static void Put(Board board, string square, Player owner, PieceType piece) => board.MakeMove(Cell(square), owner, piece);
+}

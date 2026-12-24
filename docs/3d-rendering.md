@@ -73,6 +73,8 @@ The tray contents come from the server, not from the animation: `BoardSceneState
 
 ## Backgrounds
 
+Rewards can change three things: `boardLook` in `materials.js` tints wooden boards, `pieceMaterials` gives glass, metal or marble to pieces in the players' colours, and `PLACES` in `palette.js` borrows another game's background.
+
 Each game has a themed background behind the board, drawn once per game switch by `backdrops.js`:
 
 | Game | Scene |

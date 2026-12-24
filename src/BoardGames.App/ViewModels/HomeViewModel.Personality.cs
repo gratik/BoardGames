@@ -1,5 +1,8 @@
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Personalities;
+using BoardGames.App.Core.Progress;
+using BoardGames.App.Infrastructure;
+using Microsoft.JSInterop;
 using BoardGames.App.Core.Services.Strategies;
 
 namespace BoardGames.App.ViewModels;
@@ -16,6 +19,9 @@ public sealed partial class HomeViewModel
 
     /// <summary>The personality playing now: only in PvC.</summary>
     public Personality? ActivePersonality => Mode == GameMode.PvC && !IsSolo ? Personality : null; // nobody to banter with at patience
+
+    /// <summary>The personality whose tally this game counts towards: one against one only, so a win is over it alone.</summary>
+    private Personality? PlayingRival => PlayerCount == 2 ? ActivePersonality : null;
 
     /// <summary>What the personality said last, for the speech bubble; null when there's nothing to say.</summary>
     public string? Banter { get; private set; }
@@ -41,16 +47,52 @@ public sealed partial class HomeViewModel
         await StartNewGameAsync();
     }
 
-    /// <summary>Plays against a personality (or, with null, back to the plain levels): a new game at Medium.</summary>
+    /// <summary>Plays against a personality (or, with null, back to the plain levels): a new game at its level.</summary>
     public async Task SetPersonalityAsync(string? id)
     {
         EndTutorial();
         EndPuzzle();
         MatchLevel = false;
         Personality = PersonalityCatalog.Find(id);
-        Difficulty = Difficulty.Medium;
+        Difficulty = Personality?.Level ?? Difficulty.Medium;
         ApplyPersonality();
         await StartNewGameAsync();
+    }
+
+    // ── The ladder of rivals ──
+
+    /// <summary>Whether the ladder is open.</summary>
+    public bool ShowRivals { get; private set; }
+
+    public void OpenRivals()
+    {
+        if (IsOnline) return;
+        ShowRivals = true;
+        NotifyStateChanged();
+    }
+
+    public void CloseRivals()
+    {
+        ShowRivals = false;
+        NotifyStateChanged();
+    }
+
+    /// <summary>Starts a game against a rival from the ladder.</summary>
+    public async Task PlayRivalAsync(string id, GameType game)
+    {
+        if (IsOnline || PersonalityCatalog.Find(id) is not { } rival || !RivalLadder.Plays(GameCatalog.Get(game))) return;
+        ShowRivals = false;
+        if (IsWatchingTv) await StopTvAsync();
+        await NoteRecentAsync(game);
+        SelectGame(game);
+        PlayerCount = 2;
+        if (HumanSide > Player.O) HumanSide = Player.X;
+        MatchLevel = false;
+        Personality = rival;
+        Difficulty = rival.Level;
+        ApplyPersonality();
+        await HandleModeChangedAsync(GameMode.PvC);
+        await _js.TryInvokeVoidAsync("scrollTo", 0, 0);
     }
 
     /// <summary>Tells the engine how the computer plays, and names it.</summary>
@@ -78,12 +120,19 @@ public sealed partial class HomeViewModel
             var lines = _engine.Result == GameResult.Draw ? p.Shrug
                 : _engine.Result == HumanSide.WinFor() ? p.Concede
                 : p.Gloat;
-            if (!_banterForResult) Banter = Pick(lines);
+            if (!_banterForResult)
+            {
+                // The game about to be counted is part of the tally; one counted before (taken back and finished again) isn't new.
+                var outcome = _engine.Result == GameResult.Draw ? Outcome.Draw : _engine.Result == HumanSide.WinFor() ? Outcome.Win : Outcome.Loss;
+                string? tally = PlayingRival is null || _resultPersisted ? null
+                    : RivalMemory.AfterGame(p, Progress.RivalFor(p.Id).With(SelectedGame, outcome), _banterRandom);
+                Banter = tally is null ? Pick(lines) : $"{Pick(lines)} {tally}";
+            }
             _banterForResult = true;
         }
         else if (history.Count == 0)
         {
-            Banter = Pick(p.Hello);
+            Banter = (PlayingRival is null ? null : RivalMemory.Greeting(p, Progress.RivalFor(p.Id), _banterRandom)) ?? Pick(p.Hello);
             _banterForResult = false;
         }
         else

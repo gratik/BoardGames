@@ -1,4 +1,6 @@
+using BoardGames.App.Core.Challenges;
 using BoardGames.App.Core.Models;
+using BoardGames.App.Core.Personalities;
 
 namespace BoardGames.App.Core.Progress;
 
@@ -13,6 +15,17 @@ public sealed record PlayerProgress(
         new Dictionary<GameType, GameRecord>(), new HashSet<GameType>(), new HashSet<string>(), new Dictionary<string, DateTime>());
 
     public GameRecord RecordFor(GameType game) => Records.GetValueOrDefault(game, GameRecord.Empty);
+
+    /// <summary>Your games against each computer personality, by its id.</summary>
+    public IReadOnlyDictionary<string, RivalRecord> Rivals { get; init; } = new Dictionary<string, RivalRecord>();
+
+    public RivalRecord RivalFor(string id) => Rivals.GetValueOrDefault(id, RivalRecord.Empty);
+
+    /// <summary>Daily challenge scores, by day.</summary>
+    public IReadOnlyDictionary<DateOnly, ChallengeScore> Challenges { get; init; } = new Dictionary<DateOnly, ChallengeScore>();
+
+    /// <summary>Rewards earned, by id: kept even if the records that earned them are cleared.</summary>
+    public IReadOnlySet<string> Rewards { get; init; } = new HashSet<string>();
 
     public int TotalPlayed => Records.Values.Sum(r => r.Played);
     public int TotalWins => Records.Values.Sum(r => r.Wins);

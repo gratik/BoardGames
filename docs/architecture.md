@@ -114,7 +114,8 @@ Components subscribe in `OnInitialized` and unsubscribe in `Dispose`.
   - After a refresh, `InitializeAsync` reads the room code from `sessionStorage` (`bg_online_room`) and calls `Rejoin`.
   - When the grace period runs out, the seat is freed: someone else can join, and the dropped page is told its seat was given up.
   - **Leave** frees the seat at once. A room with no players and no spectators closes.
-- **Reactions:** 👍 👏 😮 😂 🔥 🤝 buttons in the room bar call `OnlineRoom.React`, which allows one reaction per connection every 0.7 s and only these emoji. The `Reacted` event reaches every circuit in the room, and each shows the emoji and the sender's name floating up over the board for 2.6 s (`ViewModel.Reactions`).
+- **Games night:** `OnlineRoom.Night` holds the games, players and winners. `BeginNight` starts it, each result is noted once, and when everyone is ready the rematch opens the night's next game with the seats moved round. It is saved in `RoomSnapshot`.
+- **Reactions:** 👍 👏 😮 😂 🔥 🤝 buttons in the room bar call `OnlineRoom.React`, which allows one reaction per connection every 0.7 s and only these emoji and the phrases in `ReactionPhrases`. The `Reacted` event reaches every circuit in the room, and each shows the emoji and the sender's name floating up over the board for 2.6 s (`ViewModel.Reactions`).
 
 ## Clocks
 

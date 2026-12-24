@@ -396,6 +396,36 @@
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
 }
 
+.reaction-phrases {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.reaction-phrase {
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+.reaction-phrase:hover { border-color: var(--accent); }
+
+.reaction-said {
+    padding: 0.4rem 0.9rem;
+    margin-bottom: 0.2rem;
+    border-radius: 14px;
+    background: #fff;
+    color: #1d2338;
+    font-size: 1rem;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
 .reaction-name {
     font-size: 0.7rem;
     font-weight: 700;

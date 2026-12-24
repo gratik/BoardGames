@@ -121,11 +121,12 @@ public class PersonalityTests
     public void Personalities_HaveDistinctNamesStylesAndLines()
     {
         Assert.Equal(PersonalityCatalog.All.Count, PersonalityCatalog.All.Select(p => p.Id).Distinct().Count());
-        Assert.Equal(PersonalityCatalog.All.Count, PersonalityCatalog.All.Select(p => p.Style).Distinct().Count());
+        var styles = PersonalityCatalog.All.Select(p => p.Style).Where(s => s != AiStyle.None).ToList(); // the others play a plain level
+        Assert.Equal(styles.Count, styles.Distinct().Count());
         Assert.All(PersonalityCatalog.All, p =>
         {
-            Assert.NotEqual(AiStyle.None, p.Style);
-            Assert.All(new[] { p.Hello, p.Taunt, p.Gloat, p.Concede, p.Shrug }, lines => Assert.NotEmpty(lines));
+            Assert.True(p.Style == AiStyle.None || p.Level == Difficulty.Medium); // a style plays on top of Medium
+            Assert.All(new[] { p.Hello, p.Taunt, p.Gloat, p.Concede, p.Shrug, p.Ahead, p.Behind, p.AllSquare, p.WonLast, p.LostLast }, lines => Assert.NotEmpty(lines));
         });
     }
 

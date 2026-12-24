@@ -69,6 +69,28 @@ public class RoomStorageTests : IDisposable
     }
 
     [Fact]
+    public async Task AGamesNight_SurvivesARestart_AndCarriesOnScoring()
+    {
+        var store = new MemoryRoomStore();
+        var rooms = Rooms(store);
+        var before = await rooms.CreateAsync("host-id", "Ann", GameType.TicTacToe, TicTacToe, "c1");
+        rooms.Join(before.Code, "guest-id", "Bob", "c2");
+        before.BeginNight([GameType.TicTacToe, GameType.Mancala, GameType.TicTacToe]);
+        foreach (int cell in new[] { 0, 3, 1, 4 }) await before.MoveAsync(before.Engine.CurrentPlayer, -1, cell);
+        await rooms.FlushAsync();
+
+        var after = Rooms(store);
+        await after.RestoreAllAsync();
+        var room = after.Find(before.Code)!;
+        Assert.True(room.NightPlaying);
+        await room.MoveAsync(Player.X, -1, 2);
+
+        Assert.Equal((3, 0), (room.Night!.Points(0), room.Night.Points(1)));
+        Assert.Equal(["Ann", "Bob"], room.Night.Players);
+        Assert.Equal(GameType.Mancala, room.Night.Current);
+    }
+
+    [Fact]
     public async Task AfterARestart_PlayersRejoinTheirSeats_AndPlayOn()
     {
         var store = new MemoryRoomStore();

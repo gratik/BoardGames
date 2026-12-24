@@ -121,6 +121,7 @@ public sealed partial class HomeViewModel : IDisposable
     {
         await InitializeMuteAsync();
         await RefreshProgressAsync();
+        _ = NewRewards(); // what was earned before this visit is no news
         await LoadClientIdAsync();
         await LoadGraphicsAsync();
         await LoadTodayAsync();
@@ -130,6 +131,7 @@ public sealed partial class HomeViewModel : IDisposable
         AssignAiNamesIfNeeded();
         await LoadGameStateAsync();
         await LoadGauntletAsync();
+        await LoadNightAsync();
         
         // If no game was restored, start a default one
         if (_engine.Board == null || _engine.Board.GetAvailableMoves().Count == _engine.Board.CellCount)
@@ -208,17 +210,20 @@ public sealed partial class HomeViewModel : IDisposable
     private Task OnLocalStateChanged() => DispatchAsync(OnGameStateChanged);
 
     /// <summary>Chess, Xiangqi or Shogi, with the side to move in check.</summary>
-    private bool SideToMoveInCheck() =>
-        _engine.GameType == GameType.Chess && ChessRules.IsInCheck(_engine.Board, _engine.CurrentPlayer)
-        || _engine.Rules is PalaceChessRules palace && palace.IsInCheck(_engine.Board, _engine.CurrentPlayer)
-        || _engine.Rules is HeritageChessRules heritage && heritage.IsInCheck(_engine.Board, _engine.CurrentPlayer)
-        || _engine.Rules is ShogiRules shogi && shogi.IsInCheck(_engine.Board, _engine.CurrentPlayer);
+    private bool SideToMoveInCheck() => InCheck(_engine.Board, _engine.CurrentPlayer);
+
+    private bool InCheck(Board board, Player side) =>
+        _engine.GameType == GameType.Chess && ChessRules.IsInCheck(board, side)
+        || _engine.Rules is PalaceChessRules palace && palace.IsInCheck(board, side)
+        || _engine.Rules is HeritageChessRules heritage && heritage.IsInCheck(board, side)
+        || _engine.Rules is ShogiRules shogi && shogi.IsInCheck(board, side);
 
     private async Task OnGameStateChanged()
     {
         try
         {
             _sinceLastMove.Restart();
+            FollowRoomGame();
             ExitReplay();
             ComputeSpecialHighlights();
             AnnounceLastMove();
@@ -240,6 +245,8 @@ public sealed partial class HomeViewModel : IDisposable
             {
                 await PersistResultAsync();
                 await RecordGauntletResultAsync();
+                await RecordNightResultAsync();
+                await RecordChallengeAsync();
                 if (StatsRefreshRequested != null)
                     await StatsRefreshRequested();
 
@@ -325,6 +332,7 @@ public sealed partial class HomeViewModel : IDisposable
         if (IsOnline)
         {
             // Online "new game" offers a rematch (or accepts one); it starts once both players agree.
+            if (Night is { IsOver: true }) Room!.EndNight(Seat); // the night is done: back to ordinary games
             if (Room is not null && Seat != Player.None) await Room.RequestRematchAsync(Seat, SelectedGame, BoardConfig);
             return;
         }
@@ -344,6 +352,8 @@ public sealed partial class HomeViewModel : IDisposable
         EndTv(); // a new game of your own: TV is over
         VoiceFeedback = null;
         if (!_gauntletStarting) await DropGauntletAsync(); // and so is the gauntlet, unless this is its next game
+        // Starting a night's game over (a misclick, a false start) keeps the night; another game ends it.
+        if (!_nightStarting && !(_nightPlaying && Mode == GameMode.PvP && SelectedGame == _night?.Current && PlayerCount == _night.Players.Count)) await DropNightAsync();
         _cvcScheduler.Cancel();
         _cvcScheduler.ClearPause(); // a new game plays
         _cameraOverlay.Reset();
@@ -379,6 +389,7 @@ public sealed partial class HomeViewModel : IDisposable
         if (mode != GameMode.Online) LeaveRoom();
         EndTv();
         await DropGauntletAsync();
+        if (!_nightStarting) await DropNightAsync();
         EndTutorial();
         EndPuzzle();
         Mode = mode;

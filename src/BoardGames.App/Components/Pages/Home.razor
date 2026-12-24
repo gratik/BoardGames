@@ -20,6 +20,11 @@
                Gauntlet="ViewModel.Gauntlet" GauntletBest="ViewModel.Progress.GauntletBest"
                Favourites="ViewModel.Favourites" Recent="ViewModel.RecentGames" OnToggleFavourite="ViewModel.ToggleFavouriteAsync"
                ShowTransfer="!ViewModel.IsOnline"
+               Challenge="ViewModel.Challenge" ChallengeResult="ViewModel.ChallengeResult" ChallengeFromFriend="@(ViewModel.Challenge.Day != ViewModel.Today)"
+               OnChallenge="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.StartChallengeAsync))"
+               Night="ViewModel.Night" OnNight="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.NightFromLobbyAsync))"
+               Climbed="@BoardGames.App.Core.Personalities.RivalLadder.Climbed(ViewModel.Progress)"
+               OnRivals="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.OpenRivals))"
                OnGauntlet="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.GauntletFromLobbyAsync))" />
 }
 else
@@ -147,6 +152,28 @@ else
                     }
                 </div>
             }
+            @if (ViewModel.Night is { } night)
+            {
+                <NightPanel Night="night" Playing="ViewModel.NightPlaying" Ready="ViewModel.RematchPending" Me="ViewModel.NightMe" CanAct="!ViewModel.IsSpectator"
+                            OnNext="ViewModel.NextNightGameAsync" OnDecider="ViewModel.NightDeciderAsync" OnEnd="ViewModel.EndNightAsync" />
+            }
+            @if (ViewModel.PlayingChallenge)
+            {
+                var soFar = ViewModel.ChallengeSoFar;
+                <div class="online-panel challenge-panel" role="region" aria-label="Daily challenge">
+                    <span>🎯 <strong>Daily challenge</strong> · @ViewModel.Challenge.Day.ToString("d MMMM", System.Globalization.CultureInfo.InvariantCulture)</span>
+                    @if (ViewModel.ChallengeResult is { } result)
+                    {
+                        <span class="challenge-score">Your score: <strong>@result.Done of @result.Total</strong> @ViewModel.Challenge.Unit in @result.Moves moves.</span>
+                        <button class="btn btn-sm btn-primary challenge-share" @onclick="() => ViewModel.ShareChallengeAsync(Nav.BaseUri)">@(ViewModel.ChallengeCopied ? "✓ Copied" : "🔗 Send to friends")</button>
+                    }
+                    else
+                    {
+                        <span class="challenge-score"><strong>@soFar.Done of @soFar.Total</strong> @ViewModel.Challenge.Unit</span>
+                        <button class="btn btn-sm btn-outline challenge-finish" disabled="@(soFar.Moves == 0)" @onclick="ViewModel.FinishChallengeAsync" title="Your first go is the one that counts">Stop here and take the score</button>
+                    }
+                </div>
+            }
             @if (ViewModel.SharedView is { } shared)
             {
                 <div class="online-panel shared-panel" role="region" aria-label="Shared game">
@@ -228,7 +255,18 @@ else
                             {
                                 <button class="reaction-button" title="Send @emoji" aria-label="Send @emoji" @onclick="() => ViewModel.SendReaction(emoji)">@emoji</button>
                             }
+                            <button class="reaction-button reaction-more" title="Send a phrase" aria-label="Send a phrase" aria-expanded="@(_showPhrases ? "true" : "false")"
+                                    @onclick="() => _showPhrases = !_showPhrases">💬</button>
                         </span>
+                        @if (_showPhrases)
+                        {
+                            <span class="reaction-phrases" role="group" aria-label="Phrases to send">
+                                @foreach (var phrase in OnlineRoom.ReactionPhrases)
+                                {
+                                    <button class="reaction-phrase" @onclick="() => SendPhrase(phrase)">@phrase</button>
+                                }
+                            </span>
+                        }
                         @if (ViewModel.OpponentOffersRematch)
                         {
                             <button class="btn btn-sm btn-primary" @onclick="ViewModel.StartNewGameAsync">Accept</button>
@@ -266,7 +304,7 @@ else
                     @foreach (var r in reactions)
                     {
                         <div @key="r.Id" class="reaction-bubble @(r.From == Player.O ? "from-o" : r.From == Player.X ? "from-x" : "from-spectator")" style="--lane:@(r.Id % 5)">
-                            <span class="reaction-emoji">@r.Emoji</span>
+                            <span class="@(r.IsPhrase ? "reaction-said" : "reaction-emoji")">@r.Emoji</span>
                             <span class="reaction-name">@r.Name</span>
                         </div>
                     }
@@ -324,7 +362,7 @@ else
                        ForkCells="@ViewModel.ForkCells"
                        BlockCells="@ViewModel.BlockCells"
                        DrawCells="@ViewModel.DrawCells"
-                       Spotlight="ViewModel.TutorialSpotlight ?? ViewModel.PuzzleSpotlight"
+                       Spotlight="ViewModel.TutorialSpotlight ?? ViewModel.PuzzleSpotlight ?? ViewModel.HintSpotlight"
                        ShowResetAnim="@ViewModel.ShowResetAnim"
                        AiMoveEvaluations="ViewModel.ShowAiVisualization && !ViewModel.IsReplaying ? ViewModel.AiMoveEvaluations : null"
                        VisualizationMode="@ViewModel.VisualizationMode"
@@ -419,8 +457,8 @@ else
             }
             @if (ViewModel.HintIndex.HasValue && ViewModel.Mode == GameMode.PvC && ViewModel.Engine.Result == GameResult.InProgress)
             {
-                <div class="hint-explanation">
-                    <strong>Hint:</strong> Cell @(ViewModel.HintIndex.Value + 1) — @ViewModel.HintExplanation
+                <div class="hint-explanation" role="status">
+                    <strong>Hint:</strong> @(ViewModel.HintMove is { } hintMove ? $"{hintMove}." : "look at the marked place.") @ViewModel.HintExplanation
                     <button class="btn btn-link" @onclick="ViewModel.ClearHint">Clear</button>
                 </div>
             }
@@ -474,7 +512,7 @@ else
     </div>
     <div class="stats-column">
         <StatsPanel @ref="_statsPanel" ActiveMode="ViewModel.Mode" OnReset="ViewModel.ResetRecordsAsync" />
-        <ProgressPanel Progress="ViewModel.Progress" Game="ViewModel.SelectedGame" Expanded="ViewModel.ShowAchievements" OnToggle="ViewModel.ToggleAchievements" />
+        <ProgressPanel Progress="ViewModel.Progress" Game="ViewModel.SelectedGame" Expanded="ViewModel.ShowAchievements" OnToggle="ViewModel.ToggleAchievements" OnRewards="ViewModel.ToggleRewards" />
         <MoveHistory History="ViewModel.Engine.MoveHistory"
                      Game="ViewModel.SelectedGame"
                      Movers="ViewModel.Engine.MoveMovers"
@@ -552,7 +590,7 @@ else
     <div class="achievement-toast" role="status" aria-live="polite" @onclick="ViewModel.DismissAchievementToast">
         <span class="achievement-toast-icon" aria-hidden="true">@earned.Icon</span>
         <span class="achievement-toast-text">
-            <span class="achievement-toast-label">Achievement unlocked</span>
+            <span class="achievement-toast-label">@ViewModel.AchievementToast?.Heading</span>
             <strong>@earned.Name</strong>
             <span class="achievement-toast-desc">@earned.Description</span>
         </span>
@@ -561,6 +599,14 @@ else
 
 @code {
     private StatsPanel? _statsPanel;
+    private bool _showPhrases;
+
+    private void SendPhrase(string phrase)
+    {
+        _showPhrases = false;
+        ViewModel.SendReaction(phrase);
+    }
+
     private int? _dealNumber;
 
     private async Task PlayChosenDealAsync()
@@ -574,6 +620,9 @@ else
 
     /// <summary>The room an invite link opens (<c>/?room=CODE</c>).</summary>
     [SupplyParameterFromQuery(Name = "room")] public string? RoomFromLink { get; set; }
+
+    /// <summary>The day of the challenge a friend's link opens (<c>/?challenge=2026-12-24</c>).</summary>
+    [SupplyParameterFromQuery(Name = "challenge")] public string? ChallengeFromLink { get; set; }
 
     /// <summary>The game a share link opens (<c>/?game=…</c>).</summary>
     [SupplyParameterFromQuery(Name = "game")] public string? GameFromLink { get; set; }
@@ -600,6 +649,7 @@ else
                                    && ViewModel.Puzzle is null
                                    && !ViewModel.IsWatchingTv // the TV banner shows each result
                                    && ViewModel.Gauntlet is null // and so does the gauntlet's
+                                   && ViewModel.Night is null // and the games night's
                                    && _dismissedResult != ResultKey;
 
     private void DismissResult() => _dismissedResult = ResultKey;
@@ -644,6 +694,7 @@ else
             await DetectClipAsync();
             if (!string.IsNullOrWhiteSpace(RoomFromLink)) await ViewModel.JoinFromLinkAsync(RoomFromLink);
             else if (!string.IsNullOrWhiteSpace(GameFromLink)) await ViewModel.OpenGameLinkAsync(GameFromLink);
+            else if (!string.IsNullOrWhiteSpace(ChallengeFromLink)) await ViewModel.OpenChallengeLinkAsync(ChallengeFromLink);
             StateHasChanged();
         }
     }

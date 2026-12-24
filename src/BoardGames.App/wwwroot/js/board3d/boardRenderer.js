@@ -5,13 +5,13 @@
 // and reports cell clicks / hovers back through a DotNetObjectReference.
 
 import { loadBabylon } from './babylonLoader.js';
-import { MaterialLibrary, normaliseHex } from './materials.js';
+import { MaterialLibrary, normaliseHex, pieceMaterials } from './materials.js';
 import { PieceFactory } from './pieces.js';
 import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, GOOSE, LANDLORD, RAINBOW, KNOCK, SURA, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath, ULTIMATE, carromOffset, TOWER, FEATHERS, ROAD } from './boards.js';
 import { CARROM, replay as carromReplay } from './carromPhysics.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
-import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS } from './palette.js';
+import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS, PLACES } from './palette.js';
 import { MODERN } from './modern/index.js';
 import { turnToStoneMethods } from './turnToStone.js';
 import { variantFor } from './pieceVariants.js';
@@ -327,7 +327,7 @@ class BoardRenderer {
         const prev = this.state;
         this.state = state;
         this.gfx = { backgrounds: true, shadows: true, effects: true, animations: true, highQuality: false, traditionalStones: true,
-            palette: 'standard', reduceMotion: false, autoQuality: true, ...(state.graphics ?? {}) };
+            palette: 'standard', reduceMotion: false, autoQuality: true, boardLook: '', pieceLook: '', place: '', ...(state.graphics ?? {}) };
         // Measure the frame rate afresh for each game (and when automatic quality is switched on).
         if (!prev || prev.game !== state.game || (this.gfx.autoQuality && !prev.graphics?.autoQuality)) this.resetAutoQuality();
         if (!this.preview && (!prev || prev.game !== state.game)) {
@@ -348,6 +348,7 @@ class BoardRenderer {
             state.depth > 1 && state.perspective ? state.spacing : '',
             normaliseHex(state.xColor), normaliseHex(state.oColor), state.players ?? 2, state.variant ?? 0, ['Dominoes', 'CrazyEights', 'GinRummy', 'Cribbage', 'Hearts', 'Whist', 'Spades', 'Baloot', 'Belot', 'Mahjong', 'Goofspiel', 'LiarsDice'].includes(state.game) || MODERN[state.game]?.seats ? state.viewer : '', (state.colours ?? []).slice(2).join(','),
             STONE_GAMES.has(state.game) ? this.gfx.traditionalStones : '',
+            this.gfx.boardLook, this.gfx.pieceLook,
             state.game === 'UltimateTicTacToe' ? ULTIMATE.winners(state.owners ?? []).join('') : ''].join('|'); // won boards are drawn on the board
 
         if (key !== this.layoutKey) {
@@ -377,7 +378,7 @@ class BoardRenderer {
     }
 
     syncBackdrop(state) {
-        const switches = `${state.game}|${this.gfx.backgrounds}|${this.gfx.effects}`;
+        const switches = `${state.game}|${this.gfx.backgrounds}|${this.gfx.effects}|${this.gfx.place}`;
         if (!this.layoutChanged && this.backdropKey?.startsWith(switches + '|')) return;
         this.layoutChanged = false;
         const box = this.boardBounds();
@@ -389,7 +390,7 @@ class BoardRenderer {
         this.backdrop = null;
         if (this.gfx.backgrounds) {
             if (box) {
-                this.backdrop = buildBackdrop(this.B, this.scene, state.game, box, {
+                this.backdrop = buildBackdrop(this.B, this.scene, PLACES[this.gfx.place] ?? state.game, box, {
                     engine: this.engine, camera: this.camera, home: this.board.camera,
                     lights: { sun: this.sun, hemi: this.hemi }, effects: this.gfx.effects,
                 });
@@ -412,7 +413,8 @@ class BoardRenderer {
         this.hoverMesh?.dispose();
         this.hoverCell = -1;
 
-        this.factory = new PieceFactory(B, this.scene, this.mats, { xColor: state.xColor, oColor: state.oColor, all: state.colours }, { traditionalStones: this.gfx.traditionalStones });
+        this.factory = new PieceFactory(B, this.scene, pieceMaterials(this.mats, this.gfx.pieceLook, [state.xColor, state.oColor, ...(state.colours ?? [])]), { xColor: state.xColor, oColor: state.oColor, all: state.colours }, { traditionalStones: this.gfx.traditionalStones });
+        this.mats.boardLook = this.gfx.boardLook;
         this.board = buildBoard(B, this.scene, this.mats, { ...state, compact: this.smallCanvas() });
         this.board.root.getChildMeshes().forEach(m => {
             if (m.name.startsWith('c4-rail') || m.name.startsWith('c4-foot') || m.name.startsWith('c4-bottom') || m.name === 'cb-shield') {

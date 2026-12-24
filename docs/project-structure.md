@@ -40,6 +40,9 @@ BoardGames.App/
 │   ├── HomeViewModel.Commentary.cs # Works out each move's facts for the commentator
 │   ├── HomeViewModel.Voice.cs   # The 🎤 button: listen, match, play
 │   ├── HomeViewModel.Gauntlet.cs # The gauntlet: its games in turn, the score, and keeping it across a reload
+│   ├── HomeViewModel.Night.cs   # Games night: on one screen or in the online room
+│   ├── HomeViewModel.Challenge.cs # The daily challenge, its first score and sharing it
+│   ├── HomeViewModel.Rewards.cs # Earned boards, pieces and places
 │   └── HomeViewModel.Tv.cs      # CvC TV: a different computer-vs-computer game after each one, and the scoreboard
 ├── Core/
 │   ├── Interfaces/
@@ -73,11 +76,18 @@ BoardGames.App/
 │   │   ├── PuzzleSession.cs     # One attempt: solved / failed / playing, hint and solution
 │   │   └── TimeControl.cs       # A clock setting ("5+3") and the presets on offer
 │   ├── Personalities/
-│   │   └── Personality.cs       # The named computer opponents: style, portrait and banter
+│   │   ├── Personality.cs       # The named computer opponents: style, portrait and banter
+│   │   └── Rivals.cs            # Your score with each rival, the ladder and what they remember
 │   ├── Commentary/
 │   │   └── Commentator.cs       # A move's facts (capture, check, threat, blunder, result) into a line of commentary
 │   ├── Gauntlet/
 │   │   └── GauntletRun.cs       # The gauntlet's game pools and draw, and one run's results and score
+│   ├── GamesNight/
+│   │   └── NightRun.cs          # A night's games, players and points, and the pool of short games
+│   ├── Challenges/
+│   │   └── DailyChallenge.cs    # The day's deal, its score and the text to share
+│   ├── Hints/
+│   │   └── HintExplainer.cs     # Why a hinted move is good
 │   ├── Tour/
 │   │   └── WorldTour.cs         # The world tour: regions, stops with history, which are cleared and open
 │   ├── Voice/
@@ -138,7 +148,11 @@ BoardGames.App/
 │   │   └── ProgressPanel.razor  # This game's record + achievements list
 │   ├── Dialogs/
 │   │   ├── HelpDialog.razor     # Help modal: sidebar from GameCatalog, page per game
-│   │   └── StartDialog.razor    # "How do you want to play?", the first time a game is opened
+│   │   ├── StartDialog.razor    # "How do you want to play?", the first time a game is opened
+│   │   ├── PanelDialog.razor    # Shared shell of the three below
+│   │   ├── NightDialog.razor    # Set up a games night
+│   │   ├── RivalsDialog.razor   # The ladder
+│   │   └── RewardsDialog.razor  # Choose earned boards, pieces and places
 │   └── Help/
 │       └── {GameType}Help.razor # One rules page per game (ChessHelp.razor, GoHelp.razor…)
 │   └── History/

@@ -61,7 +61,7 @@ public sealed partial class HomeViewModel
     private async Task AnnounceAsync(IReadOnlyList<Achievement> earned)
     {
         await RefreshProgressAsync();
-        foreach (var a in earned) _toasts.Enqueue(a);
+        foreach (var a in earned.Concat(NewRewards())) _toasts.Enqueue(a);
         if (_showingToasts || _toasts.Count == 0) return;
         _ = ShowToastsAsync(); // runs on after this move has been handled
     }

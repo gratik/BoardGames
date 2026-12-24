@@ -1,0 +1,30 @@
+.night-field { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.night-row { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.8rem; font-weight: 600; }
+.night-row > span { width: 4.2rem; }
+
+.night-pick {
+    min-width: 2.6rem;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-alt);
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.night-pick.is-on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.night-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.night-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.9rem; }
+.night-name {
+    min-width: 0;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: inherit;
+    font: inherit;
+}
+.night-note { margin: 0.9rem 0 0; color: var(--text-secondary); font-size: 0.9rem; }
+.night-start { width: 100%; margin-top: 1.1rem; }

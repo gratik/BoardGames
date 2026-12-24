@@ -441,6 +441,12 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Help me choose** (2026-12-24): lists for how many are playing, how long you have and how hard it is to learn, and a *Surprise me* button that picks from the games showing. Lengths and ease are our own estimates, in `GameTraits`; a test fails for a game without them.
 - [x] **A better first game** (2026-12-24): new visitors landed in Pass and play, moving both sides. The first time you open a game it now asks how: teach me, play the computer, play a friend here, or play online. Asked once per game, and not for games already played.
 - [x] **Bigger boards on phones** (2026-12-24): boards are seen from higher up and fill the width, capture trays and Shogi's piece stands lie above and below the board instead of beside it, and the sound switches fold behind one button.
+- [x] **Hints that explain** (2026-12-24): a hint says what the move does (takes a piece, stops a win, gets out of check, keeps a piece from being taken) in place of a stock line for the difficulty. Worked out by `HintExplainer` from the board before and after; in games with hidden cards or dice it only points at the move.
+- [x] **Rivals who remember you** (2026-12-24): Blaze, Magpie and Echo, with two new ones, Dozy (Easy) and The Duchess (Hard), greet you with the score between you and the last game. A ladder of the five on the start screen: beat a rival at two different games to climb past them.
+- [x] **Rewards you can use** (2026-12-24): four boards, three kinds of piece and four places, earned with stamps, wins and achievements, and kept once earned. Nothing that was free is locked.
+- [x] **A daily challenge to share** (2026-12-24): one deal a day, the same for everyone, from seven patience and puzzle games, one for each day of the week. The first go counts, and the score goes to friends with a link to the same deal.
+- [x] **More online reactions** (2026-12-24): eight short phrases behind a 💬 button, from "Good luck!" to "One more?".
+- [x] **Games night** (2026-12-24): three, five or seven short games for two to six friends, on one screen or online, 3 points for a win and 1 each for a draw, with a decider for a tie. Seats move round each game, and it survives a reload or a server restart. Along the way: online rematches now count in your record (only the first game in a room did).
 
 ## Our own inventions
 

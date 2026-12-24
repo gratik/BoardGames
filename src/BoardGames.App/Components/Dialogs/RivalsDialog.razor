@@ -1,0 +1,71 @@
+@using BoardGames.App.Core.Personalities
+@using BoardGames.App.Core.Progress
+@* The ladder of rivals: who you have beaten, who is next, and a game against any of them. *@
+<PanelDialog Title="Rivals" Icon="🪜" OnClose="OnClose"
+             Intro="@($"Beat a rival at {RivalLadder.GamesToBeat} different games to climb past them. They remember every game you play.")">
+    <label class="rival-game">
+        <span>Play them at</span>
+        <select @bind="_game">
+            @foreach (var g in Games)
+            {
+                <option value="@g.Type">@g.Name</option>
+            }
+        </select>
+    </label>
+    <ol class="rivals" reversed>
+        @foreach (var rival in RivalLadder.Rungs.Reverse())
+        {
+            var record = Progress.RivalFor(rival.Id);
+            bool beaten = RivalLadder.IsBeaten(Progress, rival), next = rival == Next;
+            <li class="rival @(beaten ? "is-beaten" : next ? "is-next" : null)" @key="rival.Id">
+                <span class="rival-icon" aria-hidden="true">@rival.Icon</span>
+                <span class="rival-body">
+                    <strong>@rival.Name</strong>
+                    <span class="rival-level">@rival.Level</span>
+                    @if (beaten)
+                    {
+                        <span class="rival-mark">✓ Beaten</span>
+                    }
+                    else if (next)
+                    {
+                        <span class="rival-mark">Next</span>
+                    }
+                    <small>@rival.Blurb</small>
+                    @if (record.Played > 0)
+                    {
+                        <small class="rival-tally">You @record.Wins, @rival.Name @record.Losses@(record.Draws > 0 ? $", {record.Draws} drawn" : "")@(record.BeatenAt.Count > 0 ? $". Beaten at {BeatenAt(record)}." : ".")</small>
+                    }
+                </span>
+                <button class="btn btn-sm @(next ? "btn-primary" : "btn-outline") rival-play" aria-label="@($"Play {rival.Name}")" @onclick="() => OnPlay.InvokeAsync((rival.Id, _game))">Play</button>
+            </li>
+        }
+    </ol>
+</PanelDialog>
+
+@code {
+    [Parameter, EditorRequired] public PlayerProgress Progress { get; set; } = PlayerProgress.Empty;
+
+    /// <summary>The game to offer first, if rivals play it.</summary>
+    [Parameter] public GameType Game { get; set; }
+
+    [Parameter] public EventCallback<(string Rival, GameType Game)> OnPlay { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private static readonly List<GameDescriptor> Games = [.. GameCatalog.All.Where(RivalLadder.Plays).OrderBy(g => g.Name)];
+    private GameType _game = GameType.ConnectFour;
+
+    private Personality? Next => RivalLadder.Next(Progress);
+
+    protected override void OnInitialized()
+    {
+        // A game that would climb the ladder: not one the next rival has been beaten at already.
+        if (Games.Any(g => g.Type == Game) && (Next is null || !Progress.RivalFor(Next.Id).BeatenAt.Contains(Game))) _game = Game;
+        else if (Next is { } next && Progress.RivalFor(next.Id).BeatenAt.Contains(_game)) _game = GameType.DotsAndBoxes;
+    }
+
+    private static string BeatenAt(RivalRecord record)
+    {
+        var names = record.BeatenAt.Select(g => GameCatalog.Get(g).Name).ToList();
+        return names.Count switch { <= 2 => string.Join(" and ", names), _ => $"{names[0]}, {names[1]} and {names.Count - 2} more" };
+    }
+}

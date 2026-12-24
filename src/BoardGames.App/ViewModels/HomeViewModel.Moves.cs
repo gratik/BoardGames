@@ -252,7 +252,7 @@ public sealed partial class HomeViewModel
 
     public async Task HandleUndoMoveAsync()
     {
-        if (!_engine.CanUndo || IsOnline || Tutorial is not null || Puzzle is not null || _gauntletPlaying) return; // a gauntlet game stands, like one with a clock
+        if (!_engine.CanUndo || IsOnline || Tutorial is not null || Puzzle is not null || _gauntletPlaying || _night is not null && !_nightPlaying) return; // a gauntlet game stands, like one with a clock
         IsAiThinking = false;
         _cvcScheduler.Cancel();
         await _engine.UndoMove();

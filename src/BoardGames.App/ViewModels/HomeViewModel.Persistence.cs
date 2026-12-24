@@ -175,6 +175,7 @@ public sealed partial class HomeViewModel
                 ? new RatingChange(SelectedGame, _engine.MoveHistory.Count, after, after - (before ?? Core.Progress.Rating.Start))
                 : null;
             await AnnounceAsync(earned);
+            if (PlayingRival is { } rival) await AnnounceAsync(await _progress.RecordRivalAsync(rival.Id, SelectedGame, outcome));
         }
     }
 }

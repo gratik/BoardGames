@@ -187,8 +187,9 @@
 
 /* The daily puzzle, CvC TV and the gauntlet: one short row above the games. */
 .lobby-extras {
-    display: flex;
-    gap: 0.75rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
     max-width: 960px;
     margin: 0 auto 1rem;
 }
@@ -556,7 +557,7 @@
 }
 
 @media (max-width: 600px) {
-    /* Three small tiles: an icon and a name each. */
+    /* Small tiles, three to a row: an icon and a name each. */
     .lobby-extras { gap: 0.5rem; margin-bottom: 0.75rem; }
     .lobby-daily {
         position: relative;

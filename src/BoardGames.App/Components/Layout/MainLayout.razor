@@ -277,3 +277,17 @@
                  OnChoose="ViewModel.StartAsync" OnCancel="ViewModel.CancelStart"
                  OnAnother="@(ViewModel.CanSurpriseAgain ? EventCallback.Factory.Create(this, ViewModel.SurpriseAgain) : default)" />
 }
+
+@if (ViewModel.ShowRivals)
+{
+    <RivalsDialog Progress="ViewModel.Progress" Game="ViewModel.SelectedGame" OnPlay="p => ViewModel.PlayRivalAsync(p.Rival, p.Game)" OnClose="ViewModel.CloseRivals" />
+}
+@if (ViewModel.ShowNight)
+{
+    <NightDialog CanPlayOnline="ViewModel.OnlineAvailable" NameFor="ViewModel.NightNameFor" OnClose="ViewModel.CloseNight"
+                 OnStartHere="n => ViewModel.StartNightAsync(n.Names, n.Games)" OnStartOnline="n => ViewModel.StartNightOnlineAsync(n.Players, n.Games)" />
+}
+@if (ViewModel.ShowRewards)
+{
+    <RewardsDialog Progress="ViewModel.Progress" Graphics="ViewModel.Graphics" OnChoose="r => ViewModel.ChooseRewardAsync(r.Kind, r.Id)" OnClose="ViewModel.ToggleRewards" />
+}

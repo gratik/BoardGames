@@ -1,4 +1,6 @@
+using BoardGames.App.Core.Challenges;
 using BoardGames.App.Core.Models;
+using BoardGames.App.Core.Personalities;
 using BoardGames.App.Core.Progress;
 using BoardGames.App.Core.Services.Interfaces;
 
@@ -23,6 +25,9 @@ public sealed class LocalStorageProgressService(IBrowserStorage storage) : IProg
         public HashSet<DateOnly> Dailies { get; set; } = [];
         public int GauntletsFinished { get; set; }
         public int? GauntletBest { get; set; }
+        public Dictionary<string, RivalRecord> Rivals { get; set; } = [];
+        public Dictionary<DateOnly, ChallengeScore> Challenges { get; set; } = [];
+        public HashSet<string> Rewards { get; set; } = [];
     }
 
     private Stored? _data;
@@ -54,9 +59,16 @@ public sealed class LocalStorageProgressService(IBrowserStorage storage) : IProg
         d.GauntletBest = Math.Max(d.GauntletBest ?? 0, score);
     });
 
+    public Task<IReadOnlyList<Achievement>> RecordRivalAsync(string rival, GameType game, Outcome outcome) =>
+        UpdateAsync(d => d.Rivals[rival] = d.Rivals.GetValueOrDefault(rival, RivalRecord.Empty).With(game, outcome));
+
+    public Task<IReadOnlyList<Achievement>> RecordChallengeAsync(DateOnly day, ChallengeScore score) =>
+        UpdateAsync(d => d.Challenges.TryAdd(day, score));
+
     public async Task ResetRecordsAsync()
     {
         var data = await LoadAsync();
+        data.Rewards.UnionWith(RewardCatalog.Earned(Snapshot(data)).Select(r => r.Id)); // what was earned stays earned
         data.Records.Clear();
         await SaveAsync(data);
     }
@@ -67,13 +79,16 @@ public sealed class LocalStorageProgressService(IBrowserStorage storage) : IProg
         change(data);
         var earned = AchievementCatalog.NewlyEarned(Snapshot(data));
         foreach (var a in earned) data.Unlocked[a.Id] = DateTime.UtcNow;
+        data.Rewards.UnionWith(RewardCatalog.Earned(Snapshot(data)).Select(r => r.Id));
         await SaveAsync(data);
         return earned;
     }
 
     private static PlayerProgress Snapshot(Stored d) =>
         new(new Dictionary<GameType, GameRecord>(d.Records), new HashSet<GameType>(d.Tutorials), new HashSet<string>(d.Puzzles),
-            new Dictionary<string, DateTime>(d.Unlocked)) { DailiesSolved = new HashSet<DateOnly>(d.Dailies), GauntletsFinished = d.GauntletsFinished, GauntletBest = d.GauntletBest };
+            new Dictionary<string, DateTime>(d.Unlocked)) { DailiesSolved = new HashSet<DateOnly>(d.Dailies), GauntletsFinished = d.GauntletsFinished, GauntletBest = d.GauntletBest,
+                Rivals = new Dictionary<string, RivalRecord>(d.Rivals),
+                Challenges = new Dictionary<DateOnly, ChallengeScore>(d.Challenges), Rewards = new HashSet<string>(d.Rewards) };
 
     private async Task<Stored> LoadAsync()
     {

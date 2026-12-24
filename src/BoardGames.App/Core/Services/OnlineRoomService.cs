@@ -1,3 +1,4 @@
+using BoardGames.App.Core.GamesNight;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -334,7 +335,11 @@ public sealed class OnlineRoomService
 }
 
 /// <summary>A short-lived emoji sent to everyone in a room.</summary>
-public sealed record RoomReaction(long Id, Player From, string Name, string Emoji);
+public sealed record RoomReaction(long Id, Player From, string Name, string Emoji)
+{
+    /// <summary>Whether it is one of the phrases rather than an emoji.</summary>
+    public bool IsPhrase => OnlineRoom.ReactionPhrases.Contains(Emoji);
+}
 
 /// <summary>
 /// One online game: a seat for each player the game takes (two to six), spectators, a shared engine
@@ -345,6 +350,9 @@ public sealed class OnlineRoom : IDisposable
 {
     /// <summary>The reactions players and spectators can send.</summary>
     public static readonly IReadOnlyList<string> ReactionEmoji = ["👍", "👏", "😮", "😂", "🔥", "🤝"];
+
+    /// <summary>The phrases a player can send. A fixed list, so there is no typing and nothing to moderate.</summary>
+    public static readonly IReadOnlyList<string> ReactionPhrases = ["Hello!", "Good luck!", "Nice move!", "Your turn!", "Thinking…", "Oops!", "Good game!", "One more?"];
 
     private static readonly TimeSpan ReactionCooldown = TimeSpan.FromMilliseconds(700);
 
@@ -360,6 +368,9 @@ public sealed class OnlineRoom : IDisposable
         public DateTime? HeldUntil;
         public string Name = "";
         public bool Computer;
+
+        /// <summary>The number on a games night of whoever sits here; it moves round the table with them.</summary>
+        public int NightPlayer;
 
         public bool Taken => Key is not null || Computer;
     }
@@ -384,6 +395,7 @@ public sealed class OnlineRoom : IDisposable
         Engine.GameStateChanged += () =>
         {
             _lastMove = Stopwatch.GetTimestamp();
+            NoteNightResult();
             NoteQuestion();
             RunComputersSoon();
             RunShow();
@@ -622,11 +634,18 @@ public sealed class OnlineRoom : IDisposable
                 state.Key = seat.Computer ? null : seat.Key;
                 state.Computer = seat.Computer;
                 state.Name = seat.Name;
+                state.NightPlayer = seat.NightPlayer;
                 state.Connection = null;
                 state.AwaySince = state.Key is null ? null : now;
                 state.HeldUntil = state.Key is null ? null : now + hold;
             }
             _updated = saved.UpdatedUtc;
+            // A night naming a game this version doesn't have is dropped; the room itself still works.
+            if (saved.NightGames is { Length: > 0 } names && names.All(n => Enum.TryParse<GameType>(n, out _)))
+            {
+                _night = new NightRun([.. names.Select(Enum.Parse<GameType>)], [.. _seats.Values.Select(s => s.Name)], saved.NightWinners ?? []);
+                _nightPlaying = saved.NightPlaying;
+            }
         }
     }
 
@@ -637,7 +656,7 @@ public sealed class OnlineRoom : IDisposable
         lock (_seatLock)
         {
             var seats = _seats.OrderBy(s => s.Key)
-                .Select(s => new RoomSnapshot.SeatSnapshot(s.Key.ToString(), s.Value.Key, s.Value.Name, s.Value.Computer)).ToList();
+                .Select(s => new RoomSnapshot.SeatSnapshot(s.Key.ToString(), s.Value.Key, s.Value.Name, s.Value.Computer, s.Value.NightPlayer)).ToList();
             return new RoomSnapshot
             {
                 Code = Code,
@@ -655,6 +674,9 @@ public sealed class OnlineRoom : IDisposable
                 XName = _seats.GetValueOrDefault(Player.X)?.Name ?? "Host",
                 OName = _seats.GetValueOrDefault(Player.O)?.Name ?? "Guest",
                 Seats = seats,
+                NightGames = _night is null ? null : [.. _night.Games.Select(g => g.ToString())],
+                NightWinners = _night is null ? null : [.. _night.Winners],
+                NightPlaying = _nightPlaying,
                 Open = IsOpen,
                 UpdatedUtc = DateTime.UtcNow > _updated ? DateTime.UtcNow : _updated,
             };
@@ -708,7 +730,7 @@ public sealed class OnlineRoom : IDisposable
     /// <summary>Sends a reaction from <paramref name="connection"/>; ignored if unknown or sent too quickly.</summary>
     public bool React(string connection, Player from, string name, string emoji)
     {
-        if (!ReactionEmoji.Contains(emoji)) return false;
+        if (!ReactionEmoji.Contains(emoji) && !ReactionPhrases.Contains(emoji)) return false;
         RoomReaction reaction;
         lock (_seatLock)
         {
@@ -890,6 +912,12 @@ public sealed class OnlineRoom : IDisposable
             lock (_seatLock)
             {
                 if (!_seats.TryGetValue(seat, out var mine) || mine.Key is null || !_seats.Values.All(s => s.Taken)) return false;
+                if (_night is { } night)
+                {
+                    // The night says what is next: not a game of one player's choosing.
+                    if (night.Current is not { } tonight) return false;
+                    (game, config) = (tonight, NightCatalog.Configuration(tonight, _seats.Count));
+                }
                 _rematch ??= (seat, game, config, []);
                 _rematch.Value.Agreed.Add(seat);
                 var people = _seats.Where(s => s.Value.Key is not null).Select(s => s.Key);
@@ -903,10 +931,79 @@ public sealed class OnlineRoom : IDisposable
             Changed();
             if (start is not { } next) return false;
             if (next.Config.Players != _seats.Count) ResizeSeats(next.Config.Players);
+            _nightPlaying = _night is { IsOver: false };
             await Engine.StartGame(next.Game, GameMode.Online, Difficulty, next.Config);
             return true;
         }
         finally { _lock.Release(); }
+    }
+
+    // ── Games night ─────────────────────────────────────────────────
+
+    private NightRun? _night;
+    private bool _nightPlaying; // the night's current game is on the board, without a result yet
+
+    /// <summary>The games night this room is playing, with the players' names as they are now; null when there is none.</summary>
+    public NightRun? Night
+    {
+        get
+        {
+            lock (_seatLock)
+                return _night is null ? null : _night with { Players = [.. _seats.Values.OrderBy(s => s.NightPlayer).Select(s => s.Taken ? s.Name : "Waiting…")] };
+        }
+    }
+
+    public bool NightPlaying { get { lock (_seatLock) return _nightPlaying; } }
+
+    /// <summary>The games-night number of whoever sits in <paramref name="seat"/>.</summary>
+    public int NightPlayerAt(Player seat)
+    {
+        lock (_seatLock) return _seats.TryGetValue(seat, out var state) ? state.NightPlayer : NightRun.Drawn;
+    }
+
+    /// <summary>Makes this a games night, its first game being the one just set up.</summary>
+    internal void BeginNight(IReadOnlyList<GameType> games)
+    {
+        lock (_seatLock)
+        {
+            int n = 0;
+            foreach (var state in _seats.OrderBy(s => s.Key).Select(s => s.Value)) state.NightPlayer = n++;
+            _night = new NightRun(games, [.. _seats.Values.Select(s => s.Name)], []);
+            _nightPlaying = true;
+        }
+        Changed();
+    }
+
+    private void NoteNightResult()
+    {
+        lock (_seatLock)
+        {
+            if (!_nightPlaying || _night is null || Engine.Result == GameResult.InProgress) return;
+            _nightPlaying = false;
+            _night = _night.With(_seats.TryGetValue(Engine.Result.Winner(), out var winner) ? winner.NightPlayer : NightRun.Drawn);
+        }
+    }
+
+    /// <summary>Adds a game to settle a tied night; any player may.</summary>
+    public void AddNightDecider(Player seat)
+    {
+        lock (_seatLock)
+        {
+            if (!_seats.ContainsKey(seat) || _night is not { IsTied: true }) return;
+            _night = _night.WithDecider(Random.Shared);
+        }
+        Changed();
+    }
+
+    /// <summary>Ends the night (or closes a finished one); the room stays open for ordinary games. Any player may.</summary>
+    public void EndNight(Player seat)
+    {
+        lock (_seatLock)
+        {
+            if (!_seats.ContainsKey(seat) || _night is null) return;
+            (_night, _nightPlaying, _rematch) = (null, false, null);
+        }
+        Changed();
     }
 
     /// <summary>Everyone moves one seat on in turn order (the last to the first): with two, they swap sides.</summary>

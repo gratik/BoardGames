@@ -10,6 +10,9 @@ export const LAST_MOVE_TILES = new Set(['Sittuyin', 'Shatar', 'Senterej', 'Makru
 export const LAST_MOVE_RINGS = new Set(['Shax', 'Gomoku', 'UltimateTicTacToe', 'Go', 'Hex', 'Y', 'Threeways', 'Pegbridge', 'NineMensMorris', 'Morabaraba', 'Chamgonu', 'ChineseCheckers', 'ConnectFour', 'Xiangqi', 'Janggi', 'Ur', 'Puluc', 'Senet', 'FoxAndGeese', 'BaghChal', 'AaduPuli', 'HareAndHounds', 'Alquerque', 'Kolowis', 'Konane', 'Fanorona', 'LinesOfAction', 'Patolli', 'Surakarta', 'MuTorere', 'Yote']);
 export const GHOST_GAMES = new Set(['TicTacToe', 'UltimateTicTacToe', 'Gomoku', 'ConnectFour', 'Othello', 'Hex', 'Y', 'Threeways', 'DotsAndBoxes', 'Go']);
 
+/** Places earned as rewards: whose surroundings each one borrows. */
+export const PLACES = { garden: 'Go', longhall: 'Hnefatafl', neon: 'TicTacToe', mountain: 'BaghChal' };
+
 // Marker colours for each palette (graphics setting); COLOURS holds the active one.
 export const PALETTES = {
     standard: {

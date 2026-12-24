@@ -25,6 +25,45 @@ export function mixHex(a, b, t) {
     return '#' + ((1 << 24) | (m(16) << 16) | (m(8) << 8) | m(0)).toString(16).slice(1);
 }
 
+// Woods earned as rewards: each colour keeps its place from dark to light, so squares stay easy to tell apart.
+const WOODS = {
+    cherry: { h: 0.025, s: 0.55, l: v => v * 0.86 },
+    ebony: { h: 0.07, s: 0.16, l: v => 0.04 + v * 0.5 },
+    frost: { h: 0.57, s: 0.24, l: v => 0.32 + v * 0.64 },
+    jade: { h: 0.43, s: 0.42, l: v => 0.06 + v * 0.74 },
+};
+
+/** A wood colour in an earned wood; unchanged when none is chosen. */
+export function woodTone(hex, look) {
+    const w = WOODS[look];
+    if (!w) return hex;
+    const n = parseInt(normaliseHex(hex).slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => v / 255);
+    const l = Math.min(0.96, w.l((Math.max(...c) + Math.min(...c)) / 2));
+    const q = l < 0.5 ? l * (1 + w.s) : l + w.s - l * w.s, p = 2 * l - q;
+    const channel = t => {
+        t = (t + 1) % 1;
+        const v = t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p;
+        return Math.round(v * 255).toString(16).padStart(2, '0');
+    };
+    return `#${channel(w.h + 1 / 3)}${channel(w.h)}${channel(w.h - 1 / 3)}`;
+}
+
+/**
+ * The library as the piece factory sees it when a look for the pieces is chosen: plastic in a player's
+ * colour comes out as glass, metal or marble; everything else (eyes, pips, dice) as it was.
+ */
+export function pieceMaterials(mats, look, playerColours) {
+    if (!['glass', 'metal', 'marble'].includes(look)) return mats;
+    const own = new Set(playerColours.filter(Boolean).map(c => normaliseHex(c)));
+    const styled = Object.create(mats);
+    styled.plastic = (hex, options = {}) => {
+        const c = normaliseHex(hex);
+        if (!own.has(c) || (options.alpha ?? 1) < 1) return mats.plastic(hex, options);
+        return look === 'glass' ? mats.glass(c) : look === 'metal' ? mats.metal(c) : mats.marbled(c, 23);
+    };
+    return styled;
+}
+
 export function drawWoodGrain(ctx, size, base, grain, seed, lines = 90) {
     const rnd = mulberry32(seed);
     ctx.fillStyle = base;
@@ -195,7 +234,8 @@ export class MaterialLibrary {
     }
 
     wood(name, base, grain, seed, gloss = 0.25) {
-        return this.canvas(`wood:${name}`, 512, 512, (ctx, w) => drawWoodGrain(ctx, w, base, grain, seed), { gloss });
+        const look = this.boardLook ?? '';
+        return this.canvas(`wood:${name}:${look}`, 512, 512, (ctx, w) => drawWoodGrain(ctx, w, woodTone(base, look), woodTone(grain, look), seed), { gloss });
     }
 
     image(url, gloss = 0.3) {
