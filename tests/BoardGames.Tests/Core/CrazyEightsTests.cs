@@ -165,4 +165,76 @@ public class CrazyEightsTests
         for (int i = 0; i < Size * Size; i++)
             if (!IsSecret(i)) Assert.NotEqual(54321, board.GetCount(i));
     }
+
+    // ── Action cards ────────────────────────────────────────────────
+
+    private static Board WithActions(string[][] hands, string top, params string[] stock)
+    {
+        var board = new Board(new BoardConfiguration(Size, Size) { Players = hands.Length, Variant = 1 });
+        new CrazyEightsRules().InitializeBoard(board);
+        Arrange(board, hands.Select(h => (IReadOnlyList<int>)Cs(h)).ToList(), C(top), Cs(stock));
+        return board;
+    }
+
+    [Theory]
+    [InlineData("2♥", 2, 3)]   // the next draws two and misses a turn
+    [InlineData("Q♥", 0, 3)]   // the next misses a turn
+    [InlineData("A♥", 0, 3)]   // the other way round: seat 3 of 3
+    [InlineData("9♥", 0, 2)]
+    public void ActionCards_DoSomethingToTheNextPlayer(string card, int draws, int then)
+    {
+        var board = WithActions([[card, "3♣"], ["4♣", "5♣"], ["6♣", "7♣"]], "K♥", "9♦", "10♦", "J♦");
+        _rules.ExecuteMove(board, CellOf(board, 0, card), DiscardCell, Player.X);
+        Assert.Equal(2 + draws, HandCount(board, 1));
+        Assert.Equal((Player)then, ToMove(board));
+        Assert.Equal(3 - draws, StockLeft(board));
+    }
+
+    [Fact]
+    public void TheEightOfSpades_CallsASuitAndDrawsFour_OtherEightsDont()
+    {
+        var board = WithActions([["8♠", "8♦", "3♣"], ["4♣", "5♣"]], "K♥", "9♦", "10♦", "J♦", "K♦", "7♦");
+        _rules.ExecuteMove(board, CellOf(board, 0, "8♠"), SuitCell(Array.IndexOf(Card.Suits, "♣")), Player.X);
+        Assert.Equal(6, HandCount(board, 1));
+        Assert.Equal(Player.X, ToMove(board)); // with two players, missing a turn means playing again
+        _rules.ExecuteMove(board, CellOf(board, 0, "8♦"), SuitCell(Array.IndexOf(Card.Suits, "♣")), Player.X);
+        Assert.Equal((6, Player.O), (HandCount(board, 1), ToMove(board)));
+    }
+
+    [Fact]
+    public void WithActionCards_OnlyOneCardIsDrawn()
+    {
+        var board = WithActions([["3♣", "4♣"], ["5♣", "6♣"]], "K♥", "7♥", "9♦");
+        _rules.ExecuteMove(board, StockCell, _rules.GetValidDestinations(board, StockCell, Player.X)[0], Player.X);
+        Assert.Equal((3, Player.O), (HandCount(board, 0), ToMove(board)));
+        _rules.ExecuteMove(board, StockCell, _rules.GetValidDestinations(board, StockCell, Player.O)[0], Player.O);
+        Assert.Equal(Player.O, ToMove(board)); // the 7♥ fits, so O may play it
+    }
+
+    [Fact]
+    public void ActionCards_DoNothingInThePlainGame()
+    {
+        var board = Arranged([["2♥", "3♣"], ["4♣", "5♣"]], "K♥", ["9♦", "10♦"]);
+        _rules.ExecuteMove(board, CellOf(board, 0, "2♥"), DiscardCell, Player.X);
+        Assert.Equal((2, Player.O), (HandCount(board, 1), ToMove(board)));
+    }
+
+    [Theory, InlineData(2), InlineData(3), InlineData(4)]
+    public void ActionCards_EveryGameEnds(int players)
+    {
+        for (int seed = 0; seed < 5; seed++)
+        {
+            var board = new Board(new BoardConfiguration(Size, Size) { Players = players, Variant = 1 });
+            _rules.InitializeBoard(board);
+            for (int k = 0; k < 600 && _rules.CheckResult(board) == GameResult.InProgress; k++)
+            {
+                var p = ToMove(board);
+                int move = _rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value;
+                _rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+                int cards = Enumerable.Range(0, players).Sum(s => HandCount(board, s)) + StockLeft(board);
+                Assert.InRange(cards, 0, 52);
+            }
+            Assert.NotEqual(GameResult.InProgress, _rules.CheckResult(board));
+        }
+    }
 }

@@ -443,6 +443,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Tilewright** (2026-12-24): tile drafting (like Azul) for 2 to 4, with our own patterns and wall. Hard plays each round out many times. The open wall is left for later.
 - [x] **Tile Rummy** (2026-12-24): numbered tile rummy (like Rummikub) for 2 to 4, with the table free to rearrange. Hard finds the best arrangement of table and rack there is. A stricter joker rule and a match over rounds are left for later.
 - [x] **Wordweave** (2026-12-24): crossword tiles (like Scrabble) for 2 to 4, with our own board, values and letters, and the public domain ENABLE word list. Hard sees every word there is. Challenges are left for later.
+- [x] **Crazy Eights: action cards** (2026-12-24): a second rule set in the manner of Uno, with the ordinary pack: twos draw two, queens skip, aces reverse, the 8♠ draws four.
 
 ## Making it more fun (suggested and approved 2026-12-24)
 

@@ -18,6 +18,10 @@ namespace BoardGames.App.Core.Services;
 /// <item>The first player to empty their hand wins. If everyone passes in turn, the game is blocked and
 /// the lowest hand wins, counting eights 50, court cards 10 and the rest their pips (aces 1); a tie for
 /// lowest is a draw.</item>
+/// <item>The second variant adds action cards, as Uno and the action-card games of the Eights family do: a two makes the
+/// next player draw two and miss a turn, a queen skips them, an ace turns the order round (with two players
+/// it skips too), and the eight of spades makes them draw four and miss a turn besides calling a suit.
+/// A player who can't play draws one card, and the turn passes if that doesn't fit either.</item>
 /// </list>
 /// The shuffle is part of the deal move (a seed), so replays, undo and shared games deal the same cards.
 /// <para>
@@ -34,12 +38,31 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
     public GameType Type => GameType.CrazyEights;
 
     public const int Size = 20;
-    public const int TurnCell = 0, DealtCell = 1, PassCell = 2, DiscardCountCell = 5, LacksStart = 6;
+    public const int TurnCell = 0, DealtCell = 1, PassCell = 2, TurnedCell = 3, DiscardCountCell = 5, LacksStart = 6;
     public const int StockStart = 20, DiscardStart = 80;
     public const int StockCell = 145, DiscardCell = 147, CalledCell = 149, SuitStart = 160;
     public const int HandStart = 200, HandSlots = 50;
     public const int DealFrom = 1000, Seeds = 100_000, PassFrom = 900;
     public static readonly int[] PlayerCounts = [2, 3, 4];
+    public static readonly string[] Variants = ["Crazy Eights", "Action cards"];
+
+    /// <summary>Whether twos, queens, aces and the eight of spades do something to the next player.</summary>
+    public static bool HasActions(Board board) => board.Variant == 1;
+
+    /// <summary>What a card does to the next player: how many they draw, whether they miss a turn, and whether the order turns round.</summary>
+    public static (int Draws, bool Skips, bool Turns) ActionOf(int card) => Card.Rank(card) switch
+    {
+        2 => (2, true, false),
+        8 when Card.Suit(card) == Spades => (4, true, false),
+        12 => (0, true, false),
+        1 => (0, false, true),
+        _ => (0, false, false)
+    };
+
+    private static readonly int Spades = Array.FindIndex(Card.SuitWords, w => w.StartsWith("spade", StringComparison.OrdinalIgnoreCase));
+    private static bool Reversed(Board board) => board.GetCount(TurnedCell) == 1;
+    /// <summary>The seat so many turns on, the way the game is going round.</summary>
+    private static int SeatAfter(int seat, int players, bool reversed, int turns = 1) => ((seat + (reversed ? -turns : turns)) % players + players) % players;
 
     private readonly Random _random;
 
@@ -177,6 +200,7 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
         Discard(board, starter);
         board.SetCount(DealtCell, 1);
         board.SetCount(TurnCell, 0);
+        board.SetCount(TurnedCell, 0);
     }
 
     /// <summary>
@@ -292,12 +316,14 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
             // Drawing shows they held nothing of this suit (and no eight).
             board.SetCount(LacksStart + seat, board.GetCount(LacksStart + seat) | (1 << SuitToFollow(board)));
             board.SetCount(PassCell, 0);
-            return; // the same player goes on: draw until you can play
+            // The same player goes on, drawing until they can play; with action cards, one card is all they get.
+            if (HasActions(board) && !CanPlay(board, seat)) board.SetCount(TurnCell, SeatAfter(seat, players, Reversed(board)));
+            return;
         }
         if (from == PassFrom)
         {
             board.SetCount(PassCell, board.GetCount(PassCell) + 1);
-            board.SetCount(TurnCell, (seat + 1) % players);
+            board.SetCount(TurnCell, SeatAfter(seat, players, Reversed(board)));
             return;
         }
 
@@ -310,7 +336,24 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
         board.SetCount(LacksStart + seat, board.GetCount(LacksStart + seat) & ~(1 << Card.Suit(played)));
         Call(board, IsSuitCell(to) ? to - SuitStart : -1);
         board.SetCount(PassCell, 0);
-        board.SetCount(TurnCell, (seat + 1) % players);
+        bool turned = Reversed(board);
+        var (draws, skips, turns) = HasActions(board) ? ActionOf(played) : default;
+        if (turns)
+        {
+            turned = !turned;
+            board.SetCount(TurnedCell, turned ? 1 : 0);
+            skips = players == 2;
+        }
+        int next = SeatAfter(seat, players, turned);
+        if (draws > 0 && rest.Count > 0)
+        {
+            var stock = Stock(board);
+            var taken = stock.TakeLast(draws).ToList();
+            SetStock(board, stock.Take(stock.Count - taken.Count).ToList());
+            SetHand(board, next, Hand(board, next).Concat(taken));
+            if (taken.Count > 0) board.SetCount(LacksStart + next, 0); // they may hold anything now
+        }
+        board.SetCount(TurnCell, SeatAfter(seat, players, turned, skips ? 2 : 1));
     }
 
     // ── Result ──────────────────────────────────────────────────────
@@ -351,7 +394,14 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
         if (from == PassFrom) return "passes";
         if (!IsHandCell(from)) return null;
         string card = Card.Name(before.GetCount(from) - 1);
-        return IsSuitCell(to) ? $"{card}, calls {Card.SuitWords[to - SuitStart]}" : card;
+        string did = !HasActions(before) || HandCount(after, SeatOf(mover)) == 0 ? "" : ActionOf(before.GetCount(from) - 1) switch
+        {
+            (var n and > 0, _, _) => $", next player draws {n}",
+            (_, true, _) => ", next player misses a turn",
+            (_, _, true) => before.Players == 2 ? ", plays again" : ", the other way round",
+            _ => ""
+        };
+        return (IsSuitCell(to) ? $"{card}, calls {Card.SuitWords[to - SuitStart]}" : card) + did;
     }
 
     public string? DescribePhase(Board board, Player toMove)
@@ -364,7 +414,7 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
             : $"On the {Card.Words(top)}: play a {Card.SuitWords[suit][..^1]}, a {RankWord(top)}, or an eight.";
         int seat = SeatOf(toMove);
         if (CanPlay(board, seat)) return $"{on} An eight goes on anything: then pick the suit to call.";
-        return CanDraw(board) ? $"{on} You can't: draw from the stock." : $"{on} You can't, and there's nothing to draw: pass.";
+        return CanDraw(board) ? $"{on} You can't: draw {(HasActions(board) ? "a card" : "from the stock")}." : $"{on} You can't, and there's nothing to draw: pass.";
     }
 
     private static string RankWord(int card) => Card.Words(card).Split(' ')[0];
@@ -454,7 +504,7 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
             var guess = Guess(unseen, counts, lacks, seat, rng);
             for (int k = 0; k < plays.Count; k++)
             {
-                var sim = new Sim(players, guess.Hands, guess.Stock, TopCard(board), SuitToFollow(board), seat);
+                var sim = new Sim(players, guess.Hands, guess.Stock, TopCard(board), SuitToFollow(board), seat, HasActions(board), Reversed(board));
                 sim.Hands[seat] = [.. mine];
                 sim.Play(seat, board.GetCount(plays[k].From) - 1, IsSuitCell(plays[k].To) ? plays[k].To - SuitStart : -1);
                 if (sim.PlayOut(rng) == seat) wins[k]++;
@@ -488,11 +538,12 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
     }
 
     /// <summary>A quick copy of a game for playing out: hands, stock, top card and suit to follow.</summary>
-    private sealed class Sim(int players, List<int>[] hands, List<int> stock, int top, int suit, int turn)
+    private sealed class Sim(int players, List<int>[] hands, List<int> stock, int top, int suit, int turn, bool actions, bool reversed)
     {
         public readonly List<int>[] Hands = hands.Select(h => new List<int>(h)).ToArray();
         private readonly List<int> _stock = [.. stock];
         private int _top = top, _suit = suit, _turn = turn, _passes;
+        private bool _reversed = reversed;
 
         private bool Fits(int c) => Card.Rank(c) == 8 || Card.Suit(c) == _suit || Card.Rank(c) == Card.Rank(_top);
 
@@ -502,7 +553,11 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
             _top = card;
             _suit = Card.Rank(card) == 8 ? (call >= 0 ? call : BestSuit(Hands[seat])) : Card.Suit(card);
             _passes = 0;
-            _turn = (seat + 1) % players;
+            var (draws, skips, turns) = actions ? ActionOf(card) : default;
+            if (turns) { _reversed = !_reversed; skips = players == 2; }
+            var next = Hands[SeatAfter(seat, players, _reversed)];
+            for (; draws > 0 && _stock.Count > 0; draws--) { next.Add(_stock[^1]); _stock.RemoveAt(_stock.Count - 1); }
+            _turn = SeatAfter(seat, players, _reversed, skips ? 2 : 1);
         }
 
         /// <summary>Plays on, every seat Medium's way, and returns the winner's seat (-1 for a draw).</summary>
@@ -516,10 +571,11 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
                 var fits = hand.Where(Fits).ToList();
                 if (fits.Count == 0)
                 {
-                    if (_stock.Count == 0) { _passes++; _turn = (_turn + 1) % players; continue; }
+                    if (_stock.Count == 0) { _passes++; _turn = SeatAfter(_turn, players, _reversed); continue; }
                     int drawn = _stock[^1]; _stock.RemoveAt(_stock.Count - 1);
                     hand.Add(drawn);
                     _passes = 0;
+                    if (actions && !Fits(drawn)) _turn = SeatAfter(_turn, players, _reversed);
                     continue;
                 }
                 int best = int.MinValue, pick = fits[0];
