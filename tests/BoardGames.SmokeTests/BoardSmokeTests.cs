@@ -68,6 +68,12 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             try
             {
                 await item.ClickAsync();
+                if (k > 0) // the first is the game already open; the others ask how to play the first time
+                {
+                    await page.Locator(".start-dialog").WaitForAsync(new() { Timeout = 15000 });
+                    var friend = page.Locator(".start-choice[data-choice=Friend]");
+                    await (await friend.CountAsync() > 0 ? friend : page.Locator(".start-choice[data-choice=Computer]")).ClickAsync();
+                }
 
                 // The board card with its canvas, then a moment for the scene to build and animate in.
                 // Switching games replaces the canvas, so wait for it again rather than holding on to the old one.

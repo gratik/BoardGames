@@ -59,6 +59,9 @@ public static class GameTraits
         [GameType.Chamgonu] = (GameLength.Medium, GameEase.Easy),
         [GameType.Overboard] = (GameLength.Medium, GameEase.Some),
         [GameType.PegSolitaire] = (GameLength.Quick, GameEase.Easy),
+        [GameType.Shax] = (GameLength.Medium, GameEase.Easy),
+        [GameType.Dara] = (GameLength.Medium, GameEase.Easy),
+        [GameType.Zamma] = (GameLength.Medium, GameEase.Easy),
 
         [GameType.Go] = (GameLength.Medium, GameEase.Hard),
         [GameType.Shires] = (GameLength.Long, GameEase.Some),

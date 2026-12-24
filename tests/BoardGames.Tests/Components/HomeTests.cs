@@ -91,6 +91,7 @@ public class HomeTests : BunitContext
         var (engine, _) = SetupServices();
         var cut = Render<Home>();
         cut.Find("button.lobby-card.is-current").Click(); // leave the start screen
+        cut.InvokeAsync(() => Services.GetRequiredService<HomeViewModel>().StartAsync(StartChoice.Friend)); // the layout's start dialog
 
         cut.FindAll("button.cell")[4].Click();
 
@@ -108,6 +109,7 @@ public class HomeTests : BunitContext
             .Returns([.. Enumerable.Range(0, 9).Select(i => new AiMoveEvaluation(i, i == 4 ? 2 : 0, null))]);
         var cut = Render<Home>();
         cut.Find("button.lobby-card.is-current").Click(); // leave the start screen
+        cut.InvokeAsync(() => Services.GetRequiredService<HomeViewModel>().StartAsync(StartChoice.Friend)); // the layout's start dialog
 
         cut.Find("#ai-visualization-toggle").Change(true);
 
