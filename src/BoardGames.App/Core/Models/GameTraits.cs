@@ -137,6 +137,13 @@ public static class GameTraits
 
         [GameType.SixFeathers] = (GameLength.Long, GameEase.Easy),
         [GameType.KnowYourOnions] = (GameLength.Medium, GameEase.Easy),
+
+        [GameType.Sueca] = (GameLength.Medium, GameEase.Some),
+        [GameType.Tarneeb] = (GameLength.Long, GameEase.Some),
+        [GameType.Briscola] = (GameLength.Quick, GameEase.Some),
+        [GameType.UnderTheLog] = (GameLength.Medium, GameEase.Some),
+        [GameType.Dameo] = (GameLength.Medium, GameEase.Some),
+        [GameType.Tumbleweed] = (GameLength.Medium, GameEase.Some),
     };
 
     /// <summary>The game's length (Medium for a game added without one, which a test catches).</summary>
