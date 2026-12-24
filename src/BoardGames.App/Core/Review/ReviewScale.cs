@@ -87,6 +87,9 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         [GameType.Lasca] = new(LascaMaterial, 90, v => v >= 350 ? "several pieces" : Count(v, 140, "a piece", "pieces"), 3),
         [GameType.Camelot] = new(Material(t => t == PieceType.Knight ? 150 : 100), 90, v => v is >= 130 and < 180 ? "a knight" : Count(v, 110, "a piece", "pieces")),
 
+        // The aim is to take the sides of the other snail; one more or less comes and goes, two is worth a word.
+        [GameType.UnderTheLog] = new((_, b, p) => UnderTheLogRules.SidesTaken(b, Other(p)) - UnderTheLogRules.SidesTaken(b, p), 2, v => $"{v} sides of a snail") { Counts = false },
+
         // Pieces that are all alike.
         [GameType.Breakthrough] = Pieces(Material(_ => 100), "a pawn", "pawns") with { Plain = true },
         [GameType.Hnefatafl] = Pieces(Material(t => t == PieceType.King ? 0 : 100), "a piece", "pieces") with { Plain = true },

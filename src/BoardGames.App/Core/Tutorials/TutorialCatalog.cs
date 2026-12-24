@@ -422,6 +422,16 @@ public static class TutorialCatalog
             Play("Place another shape at a corner of your first. The dots show where its middle can go."),
             Say("When you can't place anything you're out, and the other side carries on. Every square placed is a point. Use the big shapes early, while there's room for them. " + Finish),
         ]),
+        new(GameType.UnderTheLog,
+        [
+            Say("There is no board here. You and the computer take turns to put a creature down or move one, and all of them must always touch in one group. Hem in the other snail on all six sides to win."),
+            Play("Pick any tile from the log on your side except the snail, and place it."),
+            Say("A new tile has to touch your own tiles and none of the other side's. That is only allowed on the very first turn."),
+            Play("Place your snail now. Nothing of yours can move until it is out, and it must be out by your fourth turn."),
+            Say("Each creature moves in its own way. The ant runs round the outside as far as it likes. The spider goes exactly three steps. The cricket jumps in a straight line over others. The beetle goes one step and can climb on top. The snail goes one step."),
+            Play("Place another tile, or click one you have placed to see where it can go."),
+            Say("A tile can't leave if the group would fall apart without it. So a creature next to the other side's last tile often pins it there. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

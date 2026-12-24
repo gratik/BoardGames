@@ -391,6 +391,11 @@ window.tttSound = (function () {
             voice: 'marimba', tune: 'pentatonic', root: 64, beat: 0.12,
             land: () => { noise(0.04, { freq: 1900, q: 3, gain: 0.4 }); tone(420, 0.06, { gain: 0.1 }); },
         },
+        UnderTheLog: {
+            // A thick tile clacks down among the leaves.
+            voice: 'marimba', tune: 'pentatonic', root: 60, beat: 0.12,
+            land: () => { noise(0.05, { freq: 1300, q: 2.5, gain: 0.45 }); tone(300, 0.05, { gain: 0.12 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

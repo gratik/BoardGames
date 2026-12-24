@@ -148,6 +148,7 @@ public static class GameCategories
         [GameType.Sueca] = GameCategory.CardsAndTiles,
         [GameType.Tarneeb] = GameCategory.CardsAndTiles,
         [GameType.Briscola] = GameCategory.CardsAndTiles,
+        [GameType.UnderTheLog] = GameCategory.Territory,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

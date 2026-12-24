@@ -38,6 +38,7 @@ None open.
 - [ ] **Shax**: whether men in a line are safe from capture wasn't stated in the sources found, so it follows Nine Men's Morris: check it with a player.
 - [ ] **Tarneeb**: redoubling in the Egyptian game, and the Lebanese tables where everyone bids once.
 - [ ] **Briscola**: the version for five with a secret partner (*briscola chiamata*), and partners looking at each other's last three cards.
+- [ ] **Under the Log**: the third extra creature of the original, the pillbug, which can move its neighbours.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -117,7 +118,6 @@ Free to play, using the inventors' own names:
 
 Well-known modern ways of playing, under our own names and looks (only the way of playing is borrowed):
 
-- [ ] **Bug tiles with no board** (like Hive): surround the other side's queen. *Suggested first.*
 - [ ] **Tile drafting** (like Azul): take tiles from shared displays, fill pattern rows on your wall.
 - [ ] **Gem engine building** (like Splendor): cards that make later cards cheaper.
 - [ ] **Route building** (like Ticket to Ride): claim rail links between cities with coloured cards.

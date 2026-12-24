@@ -171,6 +171,7 @@ public static class GameOrigins
         O(GameType.Overboard, "France", "1987", 1987, "FR", exact: true, family: true),
         O(GameType.Highstead, "Canada", "2004", 2004, "CA", exact: true, family: true),
         O(GameType.Cornerstones, "France", "2000", 2000, "FR", exact: true, family: true),
+        O(GameType.UnderTheLog, "England", "2001", 2001, "GB", exact: true, family: true),
         O(GameType.TakeTheBrain, "Family board game", "1970s", 1975, ""),
         O(GameType.RainbowTrail, "Made for this collection", "New", 2026, "", exact: true),
         O(GameType.Knockabout, "Made for this collection", "New", 2026, "", exact: true),
