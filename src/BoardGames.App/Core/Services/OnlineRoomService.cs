@@ -40,6 +40,7 @@ public sealed class OnlineRoomService
     private readonly ConcurrentDictionary<string, OnlineRoom> _rooms = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, Task> _saving = new(StringComparer.OrdinalIgnoreCase);
     private readonly object _createLock = new();
+    private readonly SemaphoreSlim _matching = new(1, 1);
 
     public OnlineRoomService(IServiceScopeFactory scopes, IRoomStore? store = null, ILogger<OnlineRoomService>? logger = null)
     {
@@ -108,11 +109,49 @@ public sealed class OnlineRoomService
             room.ReturnKey(key, connection);
             return room;
         }
-        var seat = room.FreeSeat();
-        if (seat != Player.None) room.SeatKey(seat, key, seat == Player.O ? name : $"{name} {(int)seat - 1}", connection);
-        else room.AddSpectator(connection);
+        if (room.TakeSeat(key, seat => seat == Player.O ? name : $"{name} {(int)seat - 1}", connection) == Player.None) room.AddSpectator(connection);
         return room;
     }
+
+    // ── Quick match ─────────────────────────────────────────────────
+
+    /// <summary>
+    /// Pairs this player with someone waiting for the same game, or opens a room for the next one to find.
+    /// Someone waiting with the same settings comes first; failing that, anyone waiting for the game, on
+    /// their settings. Only one match is made at a time, so two people asking together find each other.
+    /// </summary>
+    /// <exception cref="RoomLimitException">Nobody is waiting, and another room can't be opened.</exception>
+    public async Task<OnlineRoom> QuickMatchAsync(string clientId, GameType game, BoardConfiguration config, string? connection = null,
+        Difficulty difficulty = Difficulty.Medium)
+    {
+        string key = RoomSnapshot.ClientKey(clientId);
+        await _matching.WaitAsync();
+        try
+        {
+            var waiting = WaitingRooms(key).Where(r => r.Engine.GameType == game)
+                .OrderByDescending(r => r.Engine.CurrentConfiguration == config)
+                .ThenBy(r => r.EmptySeats)
+                .ThenBy(r => r.CreatedUtc);
+            foreach (var found in waiting)
+                if (found.TakeSeat(key, _ => found.NextPlayerName(), connection ?? clientId, computersToo: false) != Player.None) return found;
+
+            var room = await CreateAsync(clientId, "Player 1", game, config, connection, difficulty);
+            room.IsOpen = true;
+            SaveSoon(room);
+            WaitingChanged?.Invoke();
+            return room;
+        }
+        finally { _matching.Release(); }
+    }
+
+    /// <summary>The games someone is waiting to play with anyone, longest wait first (not counting this player's own rooms).</summary>
+    public IReadOnlyList<GameType> WaitingGames(string clientId) =>
+        [.. WaitingRooms(RoomSnapshot.ClientKey(clientId)).OrderBy(r => r.CreatedUtc).Select(r => r.Engine.GameType).Distinct()];
+
+    private IEnumerable<OnlineRoom> WaitingRooms(string key) => _rooms.Values.Where(r => r.IsWaitingForAnyone && r.SeatOfKey(key) == Player.None);
+
+    /// <summary>Raised when the rooms waiting for a quick match may have changed.</summary>
+    public event Action? WaitingChanged;
 
     /// <summary>Back into a room you hold a seat in (after a refresh or a restart); null if the seat is gone.</summary>
     public OnlineRoom? Rejoin(string code, string clientId, string connection)
@@ -192,7 +231,11 @@ public sealed class OnlineRoomService
     /// <summary>Saves the room whenever a move is made or someone sits down, stands up or swaps sides.</summary>
     private void Watch(OnlineRoom room)
     {
-        room.SeatsChanged += () => SaveSoon(room);
+        room.SeatsChanged += () =>
+        {
+            SaveSoon(room);
+            if (room.IsOpen) WaitingChanged?.Invoke();
+        };
         room.Engine.GameStateChanged += () =>
         {
             SaveSoon(room);
@@ -281,6 +324,7 @@ public sealed class OnlineRoomService
             return false;
         }
         room.RestoreSeats(saved, RestoredGrace);
+        room.IsOpen = saved.Open;
         _rooms[saved.Code] = room;
         Watch(room);
         foreach (var key in room.SeatedKeys())
@@ -360,6 +404,34 @@ public sealed class OnlineRoom : IDisposable
     }
 
     public string Code { get; }
+
+    /// <summary>True when the room was opened by a quick match: anyone may be given a free seat, without the code.</summary>
+    public bool IsOpen { get; internal set; }
+
+    internal DateTime CreatedUtc { get; } = DateTime.UtcNow;
+
+    /// <summary>
+    /// True when a quick match may seat someone here: an open room with an empty seat, a game that hasn't
+    /// begun, and at least one player who is here now (not one who has dropped out and may never return).
+    /// </summary>
+    internal bool IsWaitingForAnyone
+    {
+        get
+        {
+            if (!IsOpen || IsDisposed || Engine.MoveHistory.Count > 0) return false;
+            lock (_seatLock) return _seats.Values.Any(s => !s.Taken) && _seats.Values.Any(s => s.Key is not null && s.AwaySince is null);
+        }
+    }
+
+    /// <summary>The first "Player n" that nobody at the table is called (names move round with a rematch).</summary>
+    internal string NextPlayerName()
+    {
+        lock (_seatLock)
+        {
+            var used = _seats.Values.Where(s => s.Taken).Select(s => s.Name).ToHashSet();
+            return Enumerable.Range(1, _seats.Count + 1).Select(n => $"Player {n}").First(n => !used.Contains(n));
+        }
+    }
     public IGameEngine Engine { get; }
 
     /// <summary>How well the computers in empty seats play (the host's level when the room was made).</summary>
@@ -424,15 +496,34 @@ public sealed class OnlineRoom : IDisposable
         RunShow();
     }
 
-    /// <summary>The seat a newcomer gets: the first nobody has, else the first a computer is keeping warm.</summary>
-    internal Player FreeSeat()
+    /// <summary>
+    /// Seats a newcomer: in the first seat nobody has, else (with <paramref name="computersToo"/>) the first
+    /// a computer is keeping warm. Finding and taking the seat is one step, so two arrivals can't get the
+    /// same one. Returns the seat, or <see cref="Player.None"/> if there is none.
+    /// </summary>
+    internal Player TakeSeat(string key, Func<Player, string> name, string connection, bool computersToo = true)
     {
+        Player seat;
         lock (_seatLock)
         {
-            foreach (var (side, state) in _seats.OrderBy(s => s.Key)) if (!state.Taken) return side;
-            foreach (var (side, state) in _seats.OrderBy(s => s.Key)) if (state.Computer) return side;
-            return Player.None;
+            var order = _seats.OrderBy(s => s.Key).ToList();
+            seat = order.FirstOrDefault(s => !s.Value.Taken).Key;
+            if (seat == Player.None && computersToo) seat = order.FirstOrDefault(s => s.Value.Computer).Key;
+            if (seat == Player.None) return seat;
+            Sit(_seats[seat], key, name(seat), connection);
         }
+        Changed();
+        return seat;
+    }
+
+    private static void Sit(SeatState state, string key, string name, string connection)
+    {
+        state.Key = key;
+        state.Connection = connection;
+        state.AwaySince = null;
+        state.HeldUntil = null;
+        state.Computer = false;
+        state.Name = name;
     }
 
     internal void SeatKey(Player seat, string key, string name, string connection)
@@ -440,12 +531,7 @@ public sealed class OnlineRoom : IDisposable
         lock (_seatLock)
         {
             if (!_seats.TryGetValue(seat, out var state)) return;
-            state.Key = key;
-            state.Connection = connection;
-            state.AwaySince = null;
-            state.HeldUntil = null;
-            state.Computer = false;
-            state.Name = name;
+            Sit(state, key, name, connection);
         }
         Changed();
     }
@@ -569,6 +655,7 @@ public sealed class OnlineRoom : IDisposable
                 XName = _seats.GetValueOrDefault(Player.X)?.Name ?? "Host",
                 OName = _seats.GetValueOrDefault(Player.O)?.Name ?? "Guest",
                 Seats = seats,
+                Open = IsOpen,
                 UpdatedUtc = DateTime.UtcNow > _updated ? DateTime.UtcNow : _updated,
             };
         }

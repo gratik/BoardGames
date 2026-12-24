@@ -152,6 +152,16 @@
 
 .online-title { font-weight: 700; }
 .online-or { color: var(--text-muted); }
+.online-rules { color: var(--text-muted); font-size: 0.85rem; }
+
+.online-waiting {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    flex-basis: 100%;
+    color: var(--text-secondary);
+}
 .online-status { color: var(--text-secondary); margin-left: auto; }
 .online-error { color: #e53e3e; font-weight: 600; }
 

@@ -104,6 +104,64 @@ public sealed partial class HomeViewModel
         await AttachRoomAsync(room, Player.X);
     }
 
+    private bool _matching;
+
+    /// <summary>
+    /// Plays whoever is waiting for this game (the selected one, unless <paramref name="game"/> names
+    /// another), or waits for the next player to ask. Leaves any room this page is in first.
+    /// </summary>
+    public async Task QuickMatchAsync(GameType? game = null)
+    {
+        if (_rooms is null || _matching) return; // a double click asks once
+        _matching = true;
+        try
+        {
+            LeaveRoom();
+            if (game is { } other && other != SelectedGame) await HandleGameTypeChangedAsync(other);
+            OnlineRoom room;
+            try { room = await _rooms.QuickMatchAsync(_clientId, SelectedGame, BoardConfig, _connectionId, Difficulty); }
+            catch (RoomLimitException ex)
+            {
+                OnlineError = ex.Message;
+                NotifyStateChanged();
+                return;
+            }
+            if (_lifetime.IsCancellationRequested) // the page went away while we looked
+            {
+                _rooms.Leave(room, _clientId, _connectionId);
+                return;
+            }
+            await AttachRoomAsync(room, room.SeatOf(_clientId));
+        }
+        finally { _matching = false; }
+    }
+
+    /// <summary>Games someone is waiting to play with anyone, for the online panel before a room is opened.</summary>
+    public IReadOnlyList<GameType> WaitingGames => IsOnline && Room is null ? _rooms?.WaitingGames(_clientId) ?? [] : [];
+
+    /// <summary>In a quick match whose game has begun or ended and whose other player has left: offer to look for another.</summary>
+    public bool CanFindSomeoneNew => OnlineWaiting && Seat != Player.None && Room is { IsOpen: true } room && room.Engine.MoveHistory.Count > 0;
+
+    /// <summary>The rules a quick match is played by, where the game has a choice (they may be the other player's).</summary>
+    public string? QuickMatchRules => Room is { IsOpen: true } room && GameCatalog.Get(room.Engine.GameType).Variants is { Count: > 1 } variants
+        && room.Engine.CurrentConfiguration.Variant is var v && v < variants.Count ? variants[v].Name : null;
+
+    private void OnWaitingChanged()
+    {
+        if (IsOnline && Room is null) _ = DispatchAsync(NotifyStateChanged);
+    }
+
+    /// <summary>
+    /// While this player was away nobody could be paired with them, so someone else may have started
+    /// waiting for the same game. Back again and still alone, join them rather than both wait.
+    /// </summary>
+    private async Task MatchAgainIfAloneAsync()
+    {
+        if (Room is { IsOpen: true, IsWaitingForAnyone: true } room && room.SeatedKeys().Count == 1
+            && _rooms!.WaitingGames(_clientId).Contains(room.Engine.GameType))
+            await QuickMatchAsync(room.Engine.GameType);
+    }
+
     /// <summary>Joins a friend's room by its code (to play if a seat is free, otherwise to watch).</summary>
     public async Task JoinRoomAsync(string? code)
     {
@@ -259,6 +317,7 @@ public sealed partial class HomeViewModel
         Mode = GameMode.Online;
         ShowLobby = false;
         await AttachRoomAsync(room, room.SeatOf(_clientId));
+        await MatchAgainIfAloneAsync();
     }
 
     private async Task LoadClientIdAsync()
@@ -331,7 +390,11 @@ public sealed partial class HomeViewModel
     public void OnConnectionUp()
     {
         if (Room is not { } room || _rooms is null) return;
-        if (_rooms.Resume(room, _clientId, _connectionId, Seat)) return;
+        if (_rooms.Resume(room, _clientId, _connectionId, Seat))
+        {
+            _ = DispatchAsync(MatchAgainIfAloneAsync);
+            return;
+        }
         DetachRoom();
         OnlineError = "You were away too long and your seat was given up.";
         _ = StoreAsync(RoomKey, null);

@@ -165,14 +165,27 @@ else
                 <div class="online-panel" role="region" aria-label="Online play">
                     @if (ViewModel.Room is null)
                     {
-                        <span class="online-title">Play a friend online</span>
-                        <button class="btn btn-sm btn-primary" @onclick="ViewModel.CreateRoomAsync">Create room</button>
+                        <span class="online-title">Play online</span>
+                        <button class="btn btn-sm btn-primary" @onclick="() => ViewModel.QuickMatchAsync()"
+                                title="Play whoever is waiting for this game, or wait for the next player">⚡ Quick match</button>
+                        <span class="online-or">or with a friend:</span>
+                        <button class="btn btn-sm btn-outline" @onclick="ViewModel.CreateRoomAsync">Create room</button>
                         <span class="online-or">or</span>
                         <input class="room-input" placeholder="Room code" maxlength="5" @bind="_joinCode" @bind:event="oninput" aria-label="Room code" />
                         <button class="btn btn-sm btn-outline" @onclick="() => ViewModel.JoinRoomAsync(_joinCode)" disabled="@(string.IsNullOrWhiteSpace(_joinCode))">Join</button>
                         @if (ViewModel.OnlineError is { } error)
                         {
                             <span class="online-error" role="alert">@error</span>
+                        }
+                        @if (ViewModel.WaitingGames is { Count: > 0 } waitingGames)
+                        {
+                            <div class="online-waiting" role="group" aria-label="Players waiting for a match">
+                                <span>Someone is waiting to play:</span>
+                                @foreach (var game in waitingGames.Take(6))
+                                {
+                                    <button @key="game" class="btn btn-sm btn-outline" @onclick="() => ViewModel.QuickMatchAsync(game)">@GameCatalog.DisplayName(game)</button>
+                                }
+                            </div>
                         }
                     }
                     else
@@ -185,6 +198,8 @@ else
                         <span class="online-status">
                             @(ViewModel.OpponentAwaySince is not null ? ViewModel.OpponentAwayMessage :
                               ViewModel.OnlineWaiting ? (ViewModel.IsSpectator ? "Waiting for the players…" :
+                                  ViewModel.CanFindSomeoneNew ? (ViewModel.Room.Seats.Count > 2 ? "A player has left the game." : "Your opponent has left.") :
+                                  ViewModel.Room.IsOpen ? $"Looking for {(ViewModel.OnlineSeatsToFill > 1 ? $"{ViewModel.OnlineSeatsToFill} more players" : "another player")}… The game starts when they arrive." :
                                   ViewModel.OnlineSeatsToFill > 1 ? $"Waiting for {ViewModel.OnlineSeatsToFill} more players: send them the invite link or the room code." :
                                   "Waiting for your friend: send them the invite link or the room code.") :
                               ViewModel.OpponentOffersRematch ? $"{ViewModel.NameOf(ViewModel.RematchOfferedBy)} offers a {(ViewModel.Engine.Result == GameResult.InProgress ? "new game" : "rematch")}: {(ViewModel.Room.Seats.Count > 2 ? "everyone moves round a seat" : "you'd swap sides")}." :
@@ -194,6 +209,14 @@ else
                               ViewModel.IsSpectator ? $"{ViewModel.NameOf(ViewModel.Engine.CurrentPlayer)} to move" :
                               ViewModel.InputLocked ? (ViewModel.Room.Seats.Count > 2 ? $"{ViewModel.NameOf(ViewModel.Engine.CurrentPlayer)}'s turn…" : "Opponent's turn…") : "Your turn")
                         </span>
+                        @if (ViewModel.QuickMatchRules is { } rules)
+                        {
+                            <span class="online-rules" title="The rules this match is played by">@rules</span>
+                        }
+                        @if (ViewModel.CanFindSomeoneNew)
+                        {
+                            <button class="btn btn-sm btn-primary" @onclick="() => ViewModel.QuickMatchAsync()">⚡ Find someone new</button>
+                        }
                         @if (ViewModel.CanFillWithComputers)
                         {
                             <button class="btn btn-sm btn-outline" @onclick="ViewModel.FillWithComputers"

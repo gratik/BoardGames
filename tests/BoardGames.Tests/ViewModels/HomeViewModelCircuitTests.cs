@@ -173,6 +173,56 @@ public class HomeViewModelCircuitTests
     }
 
     [Fact]
+    public async Task QuickMatch_PairsTwoPages_AndFindsSomeoneNewWhenTheOpponentLeaves()
+    {
+        var rooms = NewRooms();
+        var ann = NewViewModel(rooms: rooms);
+        var bob = NewViewModel(rooms: rooms);
+        await ann.HandleModeChangedAsync(GameMode.Online);
+        await bob.HandleModeChangedAsync(GameMode.Online);
+        var redraws = 0;
+        bob.StateChanged += () => Interlocked.Increment(ref redraws);
+
+        await ann.QuickMatchAsync();
+        Assert.True(ann.OnlineWaiting);
+        await WaitUntil(() => redraws > 0); // bob's page hears that someone is waiting
+        Assert.Equal([GameType.TicTacToe], bob.WaitingGames);
+
+        await Task.WhenAll(bob.QuickMatchAsync(), bob.QuickMatchAsync()); // a double click
+        Assert.Same(ann.Room, bob.Room);
+        Assert.Equal(1, rooms.RoomCount);
+        Assert.False(ann.OnlineWaiting);
+
+        await ann.HandleHumanMoveAsync(4);
+        bob.LeaveRoom();
+        Assert.True(ann.CanFindSomeoneNew);
+        var old = ann.Room;
+        await ann.QuickMatchAsync();
+        Assert.NotSame(old, ann.Room);
+        Assert.False(ann.CanFindSomeoneNew);
+        Assert.Equal(1, rooms.RoomCount); // the old room closed
+    }
+
+    [Fact]
+    public async Task QuickMatch_TwoWhoEndedUpWaitingApart_AreJoinedWhenOneComesBack()
+    {
+        var rooms = NewRooms();
+        var ann = NewViewModel(rooms: rooms);
+        var bob = NewViewModel(rooms: rooms);
+        await ann.HandleModeChangedAsync(GameMode.Online);
+        await bob.HandleModeChangedAsync(GameMode.Online);
+        await ann.QuickMatchAsync();
+        ann.OnConnectionDown();
+        await bob.QuickMatchAsync();
+        Assert.NotSame(ann.Room, bob.Room);
+
+        ann.OnConnectionUp();
+        await WaitUntil(() => ann.Room == bob.Room);
+        Assert.Same(bob.Room, ann.Room);
+        Assert.True(bob.Room!.IsFull);
+    }
+
+    [Fact]
     public async Task PressingPlayTwice_StillStepsOneMoveAtATime()
     {
         var engine = NewEngine();
