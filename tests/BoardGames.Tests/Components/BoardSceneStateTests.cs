@@ -46,6 +46,27 @@ public class BoardSceneStateTests
     }
 
     [Fact]
+    public void AnArmyBehindACurtain_NeverReachesTheOtherSidesBrowser()
+    {
+        var rules = new SittuyinRules(new Random(1));
+        var board = new Board(new BoardConfiguration(SittuyinRules.Size, SittuyinRules.Size) { Variant = 1 });
+        rules.InitializeBoard(board);
+        int king = SittuyinRules.HandCell(Player.X, 0), to = rules.GetValidDestinations(board, king, Player.X)[0];
+        rules.ExecuteMove(board, king, to, Player.X);
+        var engine = Engine(rules, board, GameMode.Online, Player.O);
+        engine.Setup(e => e.MoveHistory).Returns([(king + 1) * 10000 + to]);
+
+        var theirs = BoardSceneState.Build(engine.Object, new(), [], null, viewer: Player.O);
+        Assert.Equal(0, theirs.Owners[to]);
+        Assert.Equal((int)Player.X, theirs.Owners[king]);
+        Assert.Empty(theirs.LastMove);
+        var own = BoardSceneState.Build(engine.Object, new(), [], null, viewer: Player.X);
+        Assert.Equal((int)Player.X, own.Owners[to]);
+        engine.Setup(e => e.Result).Returns(GameResult.OWins);
+        Assert.Equal((int)Player.X, BoardSceneState.Build(engine.Object, new(), [], null, viewer: Player.O).Owners[to]);
+    }
+
+    [Fact]
     public void Battleship_HidesOpponentFleet_FromTheBrowser()
     {
         var rules = new BattleshipRules();

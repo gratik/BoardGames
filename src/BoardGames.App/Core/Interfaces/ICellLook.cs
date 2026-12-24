@@ -23,6 +23,9 @@ public interface ICellLook
     /// <summary>Whether only its owner may see what lies in <paramref name="cell"/>; others see a back.</summary>
     bool IsPrivate(int cell, PieceType piece) => false;
 
+    /// <summary>Whether a private piece may be seen by <paramref name="viewer"/> as well as its owner (a partner's hand laid open to you).</summary>
+    bool IsSharedWith(Player owner, PieceType piece, Player viewer) => false;
+
     /// <summary>Whether the cell's count must never reach the browser (a shuffled stack).</summary>
     bool IsSecret(int cell) => false;
 

@@ -19,9 +19,12 @@ export const tarneeb = cardTable({
     pattern: band(56, ctx => { ctx.fillStyle = 'rgba(217, 180, 90, 0.8)'; ctx.fillRect(-9, -9, 18, 18); ctx.rotate(Math.PI / 4); ctx.fillRect(-9, -9, 18, 18); }),
 });
 
+/** Three cards each, or eight with five players. */
+const briscolaHand = state => state.players === 5 ? 8 : 3;
+
 // A bar table's worn green baize.
 export const briscola = cardTable({
-    name: 'briscola', pack: 'Latin', hand: 3, perRow: 3, mirror: true, cloth: '#2d6a3e', border: '#efe3c0', wood: ['#8a5a30', '#4a2c14'],
+    name: 'briscola', pack: 'Latin', hand: briscolaHand, perRow: briscolaHand, mirror: true, cloth: '#2d6a3e', border: '#efe3c0', wood: ['#8a5a30', '#4a2c14'],
     pattern: band(150, (ctx, k) => { ctx.fillStyle = ['rgba(240,240,230,0.5)', 'rgba(192,38,45,0.6)', 'rgba(20,60,30,0.6)'][k % 3]; ctx.fillRect(-60, -5, 120, 10); }),
 });
 

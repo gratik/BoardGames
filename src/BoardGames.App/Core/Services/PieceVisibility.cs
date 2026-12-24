@@ -43,7 +43,8 @@ public static class PieceVisibility
         if (result != GameResult.InProgress) return true;
 
         if (CellLooks.For(game) is { } look)
-            return !look.IsPrivate(index, piece) || mode == GameMode.CvC || owner == Viewer(mode, currentPlayer, humanSide);
+            return !look.IsPrivate(index, piece) || mode == GameMode.CvC || owner == Viewer(mode, currentPlayer, humanSide)
+                || look.IsSharedWith(owner, piece, Viewer(mode, currentPlayer, humanSide));
 
         if (game == GameType.CrazyEights)
         {

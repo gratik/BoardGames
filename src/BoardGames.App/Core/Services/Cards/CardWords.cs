@@ -58,7 +58,7 @@ public static class CardWords
     public static readonly IReadOnlyList<string> PlateWords =
     [
         "", "pass", "bid", "double", "redouble", "trumps", "no trumps", "alone", "attacks", "defends", "out", "takes", "tricks", "points", "landlord",
-        "farmer", "koi-koi", "hold", "raise", "truco", "envido", "game", "misère", "solo", "null", "grand", "pairs", "play", "big", "small", "yes", "no",
+        "farmer", "koi-koi", "hold", "raise", "truco", "envido", "game", "misère", "solo", "null", "grand", "pairs", "play", "big", "small", "yes", "no", "ace", "king", "horse", "page", "calls",
     ];
 
     /// <summary>A plate that says a word, then a number and a suit (0 to 3, or 4 for no trumps) if given.</summary>
@@ -69,7 +69,7 @@ public static class CardWords
         return 1 + w + (number + 1) * 100 + (suit + 1) * 100_000;
     }
 
-    public static string PlateText(int plate)
+    public static string PlateText(int plate, Pack pack = Pack.French)
     {
         if (plate <= 0) return "";
         plate--;
@@ -78,7 +78,7 @@ public static class CardWords
         var parts = new List<string>();
         if (word.Length > 0) parts.Add(word);
         if (number >= 0) parts.Add($"{number}");
-        if (suit >= 0) parts.Add(suit < 4 ? Card.Suits[suit] : "no trumps");
+        if (suit >= 0) parts.Add(suit == 4 ? "no trumps" : pack == Pack.Latin ? Suit(pack, suit) : Card.Suits[suit]);
         return string.Join(' ', parts);
     }
 }

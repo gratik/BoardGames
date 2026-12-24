@@ -16,28 +16,16 @@ None open.
 - [ ] **Game review for the games it still skips** — Go, Bao, Omweso, Amazons, Yoté, Senterej and Chinese Checkers aren't reviewed at all (scored at the end, several choices to a turn, or more than two players).
 - [ ] **A stronger Spider computer** — at two and four suits it rarely wins.
 - [ ] **Six Feathers: "Report this question"**: a button that copies the question's number and text to send to Barry. Nothing is sent anywhere.
+- [ ] **A computer that can finish a won game** in Makruk, Sittuyin, Shatar, Senterej and Zamma: it takes most of the pieces and then rarely forces the win. In a small trial (24 December 2026, six games each) all the chess games between Hard and Medium, and Hard and Easy, were draws, and so was Medium against Easy in Zamma.
 
 ## Rules left out, to add later
 
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
-- [ ] **Igisoro**: the positions in which taking a capture is compulsory (today it may always be declined).
-- [ ] **Tchouba**: the longest boards, up to 40 pits a row (16 is the longest here).
 - [ ] **Belot**: the Serbian habits where they differ from the Croatian ones (looked for on 23 December 2026: no reliable written source found). No Croatian source was found for scoring kontra either, so it follows the Bulgarian way: check it with a player.
 - [ ] **Timberstack**: a full rigid-body physics model (tipping, bouncing, straightening a block by hand); online, the steady-hand pushes are trusted from the player's browser.
-- [ ] **Senterej**: the werera with both sides moving at the same moment (today turns of up to three moves), and taking moves back during it.
-- [ ] **Shatar**: the older promotion, where a pawn becomes a lesser bers until it has stepped back from the last row; and the count of extra checks before mate (*tuuxei*).
-- [ ] **Sittuyin**: setting up behind a curtain, unseen by the other player.
-- [ ] **Highstead**: the optional power cards of the original (one special ability each), and its games for three and four players.
-- [ ] **Congkak, starting together**: the first pits chosen in secret (today you see your opponent's pick), and a first sowing that ends in the store earning another pit.
-- [ ] **Ohvalhu**: play stops after 12 rounds instead of going on until a side can't fill one pit; boards of 6, 7 and 10 pits.
-- [ ] **Plakoto and Fevga**: a match of tavli (Portes, Plakoto and Fevga in turn, a double game counting two points).
-- [ ] **Dara**: the Nigerian custom that allows threes while dropping (today the rule of Niger, which forbids them, is used).
-- [ ] **Zamma**: the smaller 5 × 5 board, and the custom of lifting the taken pieces only at the end of the turn.
+- [ ] **Senterej**: the werera with both sides moving at the same moment (today turns of up to three moves).
 - [ ] **Shax**: whether men in a line are safe from capture wasn't stated in the sources found, so it follows Nine Men's Morris: check it with a player.
-- [ ] **Tarneeb**: redoubling in the Egyptian game, and the Lebanese tables where everyone bids once.
-- [ ] **Briscola**: the version for five with a secret partner (*briscola chiamata*), and partners looking at each other's last three cards.
-- [ ] **Under the Log**: the third extra creature of the original, the pillbug, which can move its neighbours.
 - [ ] **Skat**: jump bids (the app always offers the next value), and a table for four with the dealer sitting out.
 - [ ] **Mariáš**: separate doubles for the game, the seven and the hundred; the opponents' own announcements (*seven against*, *hundred against*); picking trumps "from the people"; a quiet seven that is beaten; and conceding a plain game, which is always played out here.
 - [ ] **Zole**: pools, giving up, and a table for four. What small zole pays (6 or 7) is the app's choice, as sources differ.

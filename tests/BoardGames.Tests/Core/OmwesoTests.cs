@@ -287,4 +287,40 @@ public class OmwesoTests
             Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
         }
     }
+
+    [Theory]
+    [InlineData(13, 24)]
+    [InlineData(14, 40)]
+    public void Tchouba_OnTheLongestBoards_PlaysToAnEnd(int variant, int pits)
+    {
+        var board = new Board(new BoardConfiguration(pits, pits) { Variant = variant });
+        _rules.InitializeBoard(board);
+        Assert.Equal(4 * pits, Seeds(board, 0));
+        Assert.Equal(pits > 26 ? "aa1" : "b1", PitName(3 * pits + (pits > 26 ? 26 : 1), pits));
+        for (int i = 0; i < 2000 && _rules.CheckResult(board) == GameResult.InProgress; i++)
+        {
+            var side = ToMove(board);
+            int move = _rules.ChooseAiMove(board, side, Difficulty.Medium)!.Value;
+            _rules.ExecuteMove(board, move / 10000 - 1, move % 10000, side);
+        }
+        Assert.NotEqual(GameResult.InProgress, _rules.CheckResult(board));
+    }
+
+    [Theory]
+    [InlineData(6, true)]
+    [InlineData(12, false)]
+    public void Igisoro_MayDeclineACapture_UnlessCapturesAreCompulsory(int variant, bool asks)
+    {
+        var board = new Board(new BoardConfiguration(Size, Size) { Variant = variant });
+        _rules.InitializeBoard(board);
+        Assert.Equal(Ask.Layout, AskNow(board));
+        for (int i = 0; i < 40 && _rules.CheckResult(board) == GameResult.InProgress; i++)
+        {
+            var side = ToMove(board);
+            int move = _rules.ChooseAiMove(board, side, Difficulty.Medium)!.Value;
+            _rules.ExecuteMove(board, move / 10000 - 1, move % 10000, side);
+            if (AskNow(board) == Ask.Capture) { Assert.True(asks); return; }
+        }
+        Assert.False(asks);
+    }
 }

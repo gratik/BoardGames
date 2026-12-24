@@ -66,6 +66,12 @@ public sealed class CardTable
     /// <summary>A bit for each seat whose hand lies open on the table.</summary>
     public int Open { get => Numbers[OpenAt]; set => Numbers[OpenAt] = value; }
 
+    /// <summary>Whether partners have shown each other their hands (the seats opposite).</summary>
+    public bool PartnersShow { get => (Open >> 8 & 1) == 1; set => Open = value ? Open | 256 : Open & ~256; }
+
+    /// <summary>Whether one seat may look at another's hand.</summary>
+    public bool Sees(int seat, int other) => seat == other || (Open >> other & 1) == 1 || PartnersShow && (seat + 2) % Players == other;
+
     public int Score(int side) => Numbers[ScoreAt + side];
     public void AddScore(int side, int points) => Numbers[ScoreAt + side] += points;
     public void SetScore(int side, int points) => Numbers[ScoreAt + side] = points;
@@ -186,7 +192,7 @@ public sealed class CardTable
         for (int s = 0; s < Players; s++)
             for (int k = 0; k < HandSlots; k++)
                 Put(board, HandCell(s, k), k < Hands[s].Count ? Hands[s][k] + 1 : 0, (Player)(s + 1),
-                    k < Hands[s].Count && Picked.Contains(Hands[s][k]) ? PieceType.King : (Open >> s & 1) == 1 ? PieceType.Queen : PieceType.Pawn);
+                    k < Hands[s].Count && Picked.Contains(Hands[s][k]) ? PieceType.King : (Open >> s & 1) == 1 ? PieceType.Queen : PartnersShow ? PieceType.Rook : PieceType.Pawn);
     }
 
     private static void Put(Board board, int cell, int count, Player owner, PieceType piece = PieceType.Pawn)

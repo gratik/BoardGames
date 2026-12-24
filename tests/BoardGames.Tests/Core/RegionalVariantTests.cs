@@ -234,6 +234,51 @@ public class RegionalVariantTests
         Assert.Single(new[] { Player.X, Player.O }, p => rules.GetAvailableMoves(board, p).Count > 0 && board[16] == p || board[16] == Player.None && p == Player.X);
     }
 
+    [Fact]
+    public void CongkakTogether_KeepsTheFirstPitSecret()
+    {
+        var rules = new MancalaRules();
+        var board = Pits(MancalaRules.CongkakTogether, 5);
+        rules.InitializeBoard(board);
+        var before = board.Clone();
+        rules.ExecuteMove(board, -1, 3, Player.X);
+        Assert.Equal("chooses a first pit in secret", rules.Describe(before, board, -1, 3, Player.X));
+        Assert.DoesNotContain("4", rules.DescribePhase(board, Player.O));
+        Assert.Same(board, rules.SeenBy(board, Player.X));
+        Assert.Equal(0, rules.SeenBy(board, Player.O).GetCount(17));
+        Assert.Equal(4, board.GetCount(17));
+    }
+
+    [Fact]
+    public void CongkakTogether_AHandThatEndsInItsStore_TakesAnotherPit()
+    {
+        var rules = new MancalaRules();
+        // X's lone seed from the last pit drops in the store at once; O still has four in hand.
+        var board = Pits(MancalaRules.CongkakTogether, 5, (6, 1), (0, 3), (8, 5), (13, 2));
+        rules.ExecuteMove(board, -1, 6, Player.X);
+        rules.ExecuteMove(board, -1, 8, Player.O);
+        Assert.Equal(1, board.GetCount(7));
+        Assert.Equal(1, board.GetCount(9)); // one of O's five is down
+        Assert.Equal([0], rules.GetValidDestinations(board, -1, Player.X));
+        Assert.Contains("4 in hand", rules.DescribePhase(board, Player.X));
+        rules.ExecuteMove(board, -1, 0, Player.X);
+        Assert.Equal(11, Enumerable.Range(0, 16).Sum(board.GetCount)); // nothing left in the hands
+        Assert.NotEmpty(rules.GetAvailableMoves(board, Player.X));     // three seeds were down before O's four
+    }
+
+    [Theory]
+    [InlineData(6, 7, 8)]
+    [InlineData(7, 8, 6)]
+    [InlineData(8, 9, 7)]
+    [InlineData(9, 10, 10)]
+    public void Ohvalhu_HasAsManyShellsToAPitAsPitsInARow(int variant, int size, int pits)
+    {
+        var board = Pits(variant, size);
+        new MancalaRules().InitializeBoard(board);
+        Assert.Equal(pits, MancalaRules.PitsFor(size));
+        Assert.Equal(2 * pits * pits, Enumerable.Range(0, MancalaRules.RingFor(size)).Sum(board.GetCount));
+    }
+
     // ── Whole games ─────────────────────────────────────────────────
 
     [Theory]
@@ -243,6 +288,10 @@ public class RegionalVariantTests
     [InlineData(GameType.Mancala, 5, 3)]
     [InlineData(GameType.Mancala, 7, 4)]
     [InlineData(GameType.Mancala, 5, 5)]
+    [InlineData(GameType.Mancala, 7, 6)]
+    [InlineData(GameType.Mancala, 8, 7)]
+    [InlineData(GameType.Mancala, 10, 9)]
+    [InlineData(GameType.Backgammon, 6, 7)]
     public async Task ComputerVsComputer_PlaysToAResult(GameType game, int size, int variant)
     {
         Assert.Equal(size, GameCatalog.Get(game).Variants![variant].BoardSize);

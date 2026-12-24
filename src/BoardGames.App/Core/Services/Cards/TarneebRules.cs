@@ -16,17 +16,18 @@ namespace BoardGames.App.Core.Services.Cards;
 /// and doubles the others' tricks.</item>
 /// <item>The first side to 31 wins.</item>
 /// </list>
-/// Variants: to 41; and the Egyptian game to 41, where a bid names its trumps too, a pass isn't final and the other
-/// side's bid can be doubled.
+/// Variants: to 41; the Egyptian game to 41, where a bid names its trumps too, a pass isn't final and the other
+/// side's bid can be doubled, and redoubled by the bidders; and a Lebanese table to 41 where everyone bids once and
+/// the dealer, who speaks last, may take over the highest bid without raising it.
 /// </summary>
 public sealed class TarneebRules(Random random) : TrickRules(random)
 {
     public TarneebRules() : this(new Random()) { }
 
     public static readonly int[] PlayerCounts = [4];
-    public static readonly string[] Variants = ["To 31", "To 41", "Egyptian, to 41"];
+    public static readonly string[] Variants = ["To 31", "To 41", "Egyptian, to 41", "Lebanese, one bid each, to 41"];
     public const int BidStage = 2, TrumpStage = 3;
-    public const int Pass = 100, Double = 101, NameTrumps = 120, SuitBid = 200;
+    public const int Pass = 100, Double = 101, Redouble = 102, NameTrumps = 120, SuitBid = 200;
     private const int NoTrumps = 4;
     private const int TrumpAt = CardTable.Free, BidAt = CardTable.Free + 1, BidderAt = CardTable.Free + 2, PassedAt = CardTable.Free + 3,
         QuietAt = CardTable.Free + 4, DoubledAt = CardTable.Free + 5, GainAt = CardTable.Free + 6, OthersAt = CardTable.Free + 7;
@@ -45,6 +46,9 @@ public sealed class TarneebRules(Random random) : TrickRules(random)
 
     public static int Target(CardTable t) => t.Variant == 0 ? 31 : 41;
     private static bool Egyptian(CardTable t) => t.Variant == 2;
+    private static bool OneBid(CardTable t) => t.Variant == 3;
+    /// <summary>What the bidders' win or loss is multiplied by.</summary>
+    public static int Stakes(CardTable t) => 1 << t.Numbers[DoubledAt];
     /// <summary>The tricks bid so far.</summary>
     public static int Bid(CardTable t) => t.Numbers[BidAt];
     /// <summary>The highest bidder, or −1.</summary>
@@ -69,11 +73,12 @@ public sealed class TarneebRules(Random random) : TrickRules(random)
         var calls = new List<int> { Pass };
         if (!Egyptian(t))
         {
-            for (int n = Math.Max(7, Bid(t) + 1); n <= 13; n++) calls.Add(100 + n);
+            for (int n = Math.Max(7, Bid(t) + (OneBid(t) && t.Turn == t.Dealer ? 0 : 1)); n <= 13; n++) calls.Add(100 + n);
             return calls;
         }
         for (int n = Math.Max(35, Rank(t) + 1); n < 70; n++) calls.Add(SuitBid + n);
         if (Bidder(t) >= 0 && Bidder(t) % 2 != t.Turn % 2 && t.Numbers[DoubledAt] == 0) calls.Add(Double);
+        if (Bidder(t) >= 0 && Bidder(t) % 2 == t.Turn % 2 && t.Numbers[DoubledAt] == 1) calls.Add(Redouble);
         return calls;
     }
 
@@ -93,10 +98,10 @@ public sealed class TarneebRules(Random random) : TrickRules(random)
             t.Numbers[PassedAt] |= 1 << seat;
             t.Numbers[QuietAt]++;
         }
-        else if (code == Double)
+        else if (code is Double or Redouble)
         {
-            t.Plates[seat] = CardWords.Plate("double");
-            t.Numbers[DoubledAt] = 1;
+            t.Plates[seat] = CardWords.Plate(code == Double ? "double" : "redouble");
+            t.Numbers[DoubledAt] = code == Double ? 1 : 2;
             t.Numbers[QuietAt] = 1;
         }
         else
@@ -107,6 +112,7 @@ public sealed class TarneebRules(Random random) : TrickRules(random)
             t.Numbers[BidderAt] = seat + 1;
             t.Numbers[DoubledAt] = 0;
             t.Numbers[QuietAt] = 0;
+            if (OneBid(t)) t.Numbers[PassedAt] |= 1 << seat;
             t.Plates[seat] = CardWords.Plate("", Bid(t), suit ? BidSuits[(code - SuitBid) % 5] : -1);
         }
 
@@ -115,11 +121,11 @@ public sealed class TarneebRules(Random random) : TrickRules(random)
         if (Egyptian(t))
         {
             // The auction ends once everyone else has let the last bid (or double) stand.
-            if (bidder >= 0 && t.Numbers[QuietAt] == (t.Numbers[DoubledAt] == 1 ? 4 : 3)) Begin(t, bidder);
+            if (bidder >= 0 && t.Numbers[QuietAt] == (t.Numbers[DoubledAt] > 0 ? 4 : 3)) Begin(t, bidder);
             else t.Turn = t.Next(seat);
             return;
         }
-        if (bidder >= 0 && (Bid(t) == 13 || Enumerable.Range(0, 4).All(s => s == bidder || (t.Numbers[PassedAt] >> s & 1) == 1)))
+        if (bidder >= 0 && (Bid(t) == 13 && !OneBid(t) || Enumerable.Range(0, 4).All(s => s == bidder || (t.Numbers[PassedAt] >> s & 1) == 1)))
         {
             Begin(t, bidder);
             return;
@@ -129,7 +135,7 @@ public sealed class TarneebRules(Random random) : TrickRules(random)
 
     private static void Begin(CardTable t, int bidder)
     {
-        for (int s = 0; s < 4; s++) if (s != bidder && !(t.Numbers[DoubledAt] == 1 && t.Plates[s] == CardWords.Plate("double"))) t.Plates[s] = 0;
+        for (int s = 0; s < 4; s++) if (s != bidder && !(t.Plates[s] == CardWords.Plate("double") || t.Plates[s] == CardWords.Plate("redouble"))) t.Plates[s] = 0;
         t.Turn = bidder;
         if (Egyptian(t)) Lead(t, bidder);
         else t.Stage = TrumpStage;
@@ -137,7 +143,7 @@ public sealed class TarneebRules(Random random) : TrickRules(random)
 
     protected override void EndHand(CardTable t)
     {
-        int side = Bidder(t) % 2, bid = Bid(t), took = SideTricks(t, side), times = t.Numbers[DoubledAt] == 1 ? 2 : 1;
+        int side = Bidder(t) % 2, bid = Bid(t), took = SideTricks(t, side), times = Stakes(t);
         int gain, others = 0;
         if (took >= bid) gain = (took == 13 ? bid == 13 ? 26 : 16 : took) * times;
         else
@@ -199,11 +205,15 @@ public sealed class TarneebRules(Random random) : TrickRules(random)
         int limit = (int)Math.Floor(able);
         if (Egyptian(t))
         {
+            // Only a sure thing: about two tricks more than the bid.
+            if (moves.Contains(Redouble)) return Estimate(hand, t.Numbers[TrumpAt] - 1) + PartnerTricks >= Bid(t) + 2 ? Redouble : Pass;
             if (moves.Contains(Double) && Estimate(hand, t.Numbers[TrumpAt] - 1) >= 14.3 - Bid(t)) return Double;
             int index = Array.IndexOf(BidSuits, suit);
             return moves.Where(m => m >= SuitBid && (m - SuitBid) % 5 == index && (m - SuitBid) / 5 <= limit).DefaultIfEmpty(Pass).Min();
         }
-        return moves.Where(m => m > 101 && m - 100 <= limit).DefaultIfEmpty(Pass).Min();
+        // With a single bid each there is no second chance: say what the hand is worth.
+        var bids = moves.Where(m => m > 102 && m - 100 <= limit).DefaultIfEmpty(Pass);
+        return OneBid(t) && t.Turn != t.Dealer ? bids.Max() : bids.Min();
     }
 
     /// <summary>Passing, the cheapest bids in the hand's two best suits, and whatever Medium would say.</summary>
@@ -212,10 +222,10 @@ public sealed class TarneebRules(Random random) : TrickRules(random)
         if (t.Stage != BidStage) return moves;
         var hand = t.Hands[t.Turn];
         var suits = Enumerable.Range(0, 5).OrderByDescending(s => Estimate(hand, s)).Take(2).Select(s => Array.IndexOf(BidSuits, s)).ToList();
-        var some = moves.Where(m => m is Pass or Double).ToList();
+        var some = moves.Where(m => m is Pass or Double or Redouble).ToList();
         some.Add(Policy(t, moves, rng));
         if (Egyptian(t)) foreach (int s in suits) some.AddRange(moves.Where(m => m >= SuitBid && (m - SuitBid) % 5 == s).Take(2));
-        else some.AddRange(moves.Where(m => m > 101).Take(2));
+        else some.AddRange(moves.Where(m => m > 102).Take(OneBid(t) ? 3 : 2));
         return some;
     }
 
@@ -227,6 +237,7 @@ public sealed class TarneebRules(Random random) : TrickRules(random)
     {
         Pass => "Pass",
         Double => "Double",
+        Redouble => "Redouble",
         >= SuitBid => $"{(code - SuitBid) / 5} {(BidSuits[(code - SuitBid) % 5] is var s && s == NoTrumps ? "no trumps" : Card.Suits[s])}",
         >= NameTrumps => code - NameTrumps == NoTrumps ? "No trumps" : $"{Card.Suits[code - NameTrumps]} {Capital(Card.SuitWords[code - NameTrumps])}",
         _ => $"Bid {code - 100}",
@@ -236,6 +247,7 @@ public sealed class TarneebRules(Random random) : TrickRules(random)
     {
         Pass => "passes",
         Double => "doubles",
+        Redouble => "redoubles",
         >= SuitBid => $"bids {(code - SuitBid) / 5} {TrumpWord(BidSuits[(code - SuitBid) % 5])}",
         >= NameTrumps => code - NameTrumps == NoTrumps ? "plays without trumps" : $"makes {TrumpWord(code - NameTrumps)} trumps",
         _ => $"bids {code - 100}",
@@ -256,8 +268,8 @@ public sealed class TarneebRules(Random random) : TrickRules(random)
     {
         if (t.Stage == TrumpStage) return "You won the bidding. Name the trumps.";
         if (t.Stage == BidStage)
-            return Bidder(t) < 0 ? "Bid the tricks your side will take, or pass."
-                : $"{name(Bidder(t))} bids {Bid(t)}{(Egyptian(t) ? " " + TrumpWord(t.Numbers[TrumpAt] - 1) : "")}{(t.Numbers[DoubledAt] == 1 ? ", doubled" : "")}. Bid higher, or pass.";
+            return Bidder(t) < 0 ? OneBid(t) ? "Bid the tricks your side will take, or pass. You speak only once." : "Bid the tricks your side will take, or pass."
+                : $"{name(Bidder(t))} bids {Bid(t)}{(Egyptian(t) ? " " + TrumpWord(t.Numbers[TrumpAt] - 1) : "")}{(t.Numbers[DoubledAt] switch { 1 => ", doubled", 2 => ", redoubled", _ => "" })}. {(OneBid(t) && t.Turn == t.Dealer ? "As the dealer you may take the bid over, raise it, or pass" : "Bid higher, or pass")}.";
         int side = Bidder(t) % 2;
         return $"{name(side)} and {name(side + 2)} need {Bid(t)} tricks and have {SideTricks(t, side)}. {(Trumps(t) < 0 ? "There are no trumps." : $"Trumps are {TrumpWord(Trumps(t))}.")} {TrickPrompt(t)}";
     }

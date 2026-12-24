@@ -290,4 +290,34 @@ public class BackgammonTests
         Assert.NotEqual(GameResult.InProgress, engine.Result);
         Assert.NotNull(rules.DescribeResult(engine.Board, p => p.ToString()));
     }
+
+    // ── Tavli ───────────────────────────────────────────────────────
+
+    [Fact]
+    public void Tavli_PlaysPortesPlakotoAndFevgaInTurn_AndADoubleGameCountsTwo()
+    {
+        var rules = new BackgammonRules();
+        // Portes won before O has borne off a checker: two points, and the winner starts Plakoto.
+        var board = MatchBoard(BackgammonRules.TavliVariant, (0, Player.X, 1), (BackgammonRules.XOff, Player.X, 14), (18, Player.O, 15));
+        BearOffLast(rules, board);
+        Assert.Equal((2, 0), (BackgammonRules.Points(board, Player.X), BackgammonRules.Points(board, Player.O)));
+        Assert.Equal(GameResult.InProgress, rules.CheckResult(board));
+        var next = Assert.Single(rules.GetActions(board, Player.X));
+        Assert.Equal("Set out Plakoto", next.Label);
+        rules.ExecuteMove(board, next.From, next.To, Player.X);
+        Assert.True(BackgammonRules.IsPlakoto(board));
+        Assert.NotEmpty(rules.GetAvailableMoves(board, Player.X));
+        Assert.Equal((2, 0), (BackgammonRules.Points(board, Player.X), BackgammonRules.Points(board, Player.O)));
+    }
+
+    [Fact]
+    public void Tavli_EndsWhenASideReachesTheTarget()
+    {
+        var rules = new BackgammonRules();
+        var board = MatchBoard(BackgammonRules.TavliVariant, (0, Player.X, 1), (BackgammonRules.XOff, Player.X, 14), (18, Player.O, 15));
+        board.SetCount(BackgammonRules.LastGameCell, 1000); // a point already
+        BearOffLast(rules, board);
+        Assert.Equal(GameResult.XWins, rules.CheckResult(board));
+        Assert.Contains("wins the match, 3 to 0", rules.DescribeResult(board, p => p.ToString()));
+    }
 }

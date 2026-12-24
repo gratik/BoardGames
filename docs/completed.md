@@ -431,6 +431,20 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Know Your Onions** (2026-12-23): Monty's 1,289 lines are recorded (voice made with the free Kokoro model), and he speaks unless you turn him off.
 - [x] **Mahjong** (2026-12-23): rule sets with winning on seven or eight flowers and seasons, 2 faan for a full set of either, and a dealer who wins and loses a share more for each hand they keep.
 - [x] **Belot** (2026-12-23): Croatian bela: winning outright with all eight cards of a suit, and rule sets with kontra and rekontra.
+- [x] **Igisoro** (2026-12-24): a rule set where, as in some places, no capture may be declined, with the choice of layouts.
+- [x] **Tchouba** (2026-12-24): boards of 24 and 40 pits a row, beside 8 and 16.
+- [x] **Senterej** (2026-12-24): the last move of a werera turn can be taken back.
+- [x] **Shatar** (2026-12-24): an "oldest rules" set: a pawn's bers gains the whole power of a queen once it has stepped back to the sixth row, and a mate is worth a *tuuxei* for each check that led to it.
+- [x] **Sittuyin** (2026-12-24): a rule set where each army is placed behind a curtain, unseen until both are ready (`IConcealing`).
+- [x] **Highstead** (2026-12-24): a rule set with nine special powers under our own names, and games for three and for four in pairs.
+- [x] **Congkak, starting together** (2026-12-24): the first pits are chosen unseen, by the computer too, and a hand that ends in its store takes another pit at once.
+- [x] **Ohvalhu** (2026-12-24): rule sets played until a side can't fill one pit, on 8, 6, 7 and 10 pits.
+- [x] **Plakoto and Fevga** (2026-12-24): matches of tavli to 3, 5 or 7 points under Backgammon.
+- [x] **Dara** (2026-12-24): a rule set with the Nigerian custom that allows threes while dropping.
+- [x] **Zamma** (2026-12-24): the small 5 × 5 board, and a rule set where taken pieces are lifted at the end of the turn.
+- [x] **Under the Log** (2026-12-24): a rule set with the pillbug, which rolls the tiles beside it.
+- [x] **Tarneeb** (2026-12-24): redoubling in the Egyptian game, and a rule set for the Lebanese tables where everyone bids once and the dealer may take the bid over.
+- [x] **Briscola** (2026-12-24): five players with a secret partner (*briscola chiamata*), and partners see each other's last three cards.
 
 ## Modern games (from 2026-12-24)
 

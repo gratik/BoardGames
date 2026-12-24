@@ -195,4 +195,98 @@ public class PointTrickTests
         var t = Read(board);
         Assert.Equal((TrickRules.PlayStage, 1, 1), (t.Stage, t.Turn, rules.Trumps(t)));
     }
+
+    [Fact]
+    public void Tarneeb_TheBiddersMayRedouble_ForFourTimesTheStake()
+    {
+        var rules = new TarneebRules();
+        var board = Dealt(rules, 4, 2);
+        Call(rules, board, TarneebRules.SuitBid + 7 * 5 + 2);
+        Call(rules, board, TarneebRules.Double);
+        Assert.Throws<InvalidOperationException>(() => Call(rules, board, TarneebRules.Double));
+        Call(rules, board, TarneebRules.Redouble); // the bidder's partner
+        Call(rules, board, TarneebRules.Pass); Call(rules, board, TarneebRules.Pass); Call(rules, board, TarneebRules.Pass);
+        var t = Read(board);
+        Assert.Equal((TrickRules.PlayStage, 1, 4), (t.Stage, t.Turn, TarneebRules.Stakes(t)));
+    }
+
+    [Fact]
+    public void Tarneeb_OneBidEach_LetsTheDealerTakeTheBidOver()
+    {
+        var rules = new TarneebRules();
+        var board = Dealt(rules, 4, 3);
+        Call(rules, board, 108); Call(rules, board, TarneebRules.Pass);
+        Assert.Throws<InvalidOperationException>(() => Call(rules, board, 108));
+        Call(rules, board, TarneebRules.Pass);
+        Assert.Equal((TarneebRules.BidStage, 0), (Read(board).Stage, Read(board).Turn));
+        Call(rules, board, 108);
+        Assert.Equal((TarneebRules.TrumpStage, 0, 8), (Read(board).Stage, Read(board).Turn, TarneebRules.Bid(Read(board))));
+    }
+
+    // ── Briscola: partners' last cards, and five players ────────────
+
+    [Fact]
+    public void Briscola_PartnersSeeEachOthersLastCards_AndNobodyElse()
+    {
+        var rules = new BriscolaRules();
+        var board = Arrange(Dealt(rules, 4), t =>
+        {
+            SetHands(t, "2S KD 5C", "AH 3D 4C", "6D 7D 4D", "5D 5S 5H");
+            t.Numbers[CardTable.Free] = 1;
+            t.Stock.Clear(); t.Stock.AddRange(Pack("6H 7H 2C"));
+            t.Turned = C("7S");
+            t.Turn = t.Leader = 1;
+        });
+        int partners = CardTable.HandCell(2, 0);
+        bool Seen(int cell, Player viewer) => PieceVisibility.IsVisible(GameType.Briscola, cell, board[cell], board.GetPiece(cell), GameResult.InProgress, GameMode.Online, Player.X, viewer);
+        Assert.False(Seen(partners, Player.X));
+        PlayCard(rules, board, "4C"); PlayCard(rules, board, "4D"); PlayCard(rules, board, "5D"); PlayCard(rules, board, "2S");
+        Assert.True(Seen(partners, Player.X));
+        Assert.True(Seen(partners, (Player)3));
+        Assert.False(Seen(partners, Player.O));
+        Assert.False(Seen(partners, (Player)4));
+        Assert.False(Seen(partners, Player.None));
+    }
+
+    [Fact]
+    public void Briscola_Five_BidDownToACard_AndItsHolderIsTheSecretPartner()
+    {
+        var rules = new BriscolaRules();
+        var board = Arrange(Dealt(rules, 5), t => SetHands(t, "2S", "3S", "AS", "4C", "5C"));
+        Call(rules, board, BriscolaRules.BidRank + 9); // a 3
+        Assert.Throws<InvalidOperationException>(() => Call(rules, board, BriscolaRules.BidRank + 10)); // an ace is higher
+        Call(rules, board, BriscolaRules.BidRank + 1); // a 2
+        Call(rules, board, BriscolaRules.BidPoints + 62);
+        for (int k = 0; k < 4; k++) Call(rules, board, BriscolaRules.Pass);
+        Assert.Equal((BriscolaRules.TrumpStage, 3), (Read(board).Stage, Read(board).Turn));
+        Call(rules, board, BriscolaRules.NameTrumps);
+        var t = Read(board);
+        Assert.Equal((TrickRules.PlayStage, 1, C("2S"), -1), (t.Stage, t.Turn, BriscolaRules.Called(t), BriscolaRules.Partner(t)));
+        Assert.Equal("calls 2 swords", CardWords.PlateText(t.Plates[3], BoardGames.App.Core.Services.Cards.Pack.Latin));
+        Assert.DoesNotContain("secret", rules.DescribePhase(board, Player.O));
+        PlayCard(rules, board, "3S"); PlayCard(rules, board, "AS"); PlayCard(rules, board, "4C"); PlayCard(rules, board, "5C");
+        Assert.Contains("You are the secret partner", rules.DescribePhase(board, Player.X));
+        PlayCard(rules, board, "2S");
+        t = Read(board);
+        Assert.Equal(0, BriscolaRules.Partner(t));
+        // The other side took the only trick, so it counts double.
+        Assert.Equal([-2, 2, 2, -4, 2], Enumerable.Range(0, 5).Select(t.Score));
+    }
+
+    [Fact]
+    public void Briscola_Five_CallingYourOwnCard_IsPlayingAlone()
+    {
+        var rules = new BriscolaRules();
+        var board = Arrange(Dealt(rules, 5), t =>
+        {
+            SetHands(t, "4C", "AS", "KD", "2D", "2H");
+            t.Numbers[CardTable.Free + 26] = 1; // a trick to seat 0 before
+            t.Numbers[CardTable.Free + 33] = 57;
+        });
+        Call(rules, board, BriscolaRules.BidRank + 10);
+        for (int k = 0; k < 4; k++) Call(rules, board, BriscolaRules.Pass);
+        Call(rules, board, BriscolaRules.NameTrumps);
+        PlayCard(rules, board, "AS"); PlayCard(rules, board, "KD"); PlayCard(rules, board, "2D"); PlayCard(rules, board, "2H"); PlayCard(rules, board, "4C");
+        Assert.Equal([-1, 4, -1, -1, -1], Enumerable.Range(0, 5).Select(Read(board).Score));
+    }
 }

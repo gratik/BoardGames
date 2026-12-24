@@ -16,22 +16,26 @@ const slotOf = i => Math.floor((i - TABLE) / SIZE) * COLUMNS + (i - TABLE) % SIZ
 
 // CardWords.PlateWords, in the same order.
 const WORDS = ['', 'pass', 'bid', 'double', 'redouble', 'trumps', 'no trumps', 'alone', 'attacks', 'defends', 'out', 'takes', 'tricks', 'points', 'landlord',
-    'farmer', 'koi-koi', 'hold', 'raise', 'truco', 'envido', 'game', 'misère', 'solo', 'null', 'grand', 'pairs', 'play', 'big', 'small', 'yes', 'no'];
-function plateText(n) {
+    'farmer', 'koi-koi', 'hold', 'raise', 'truco', 'envido', 'game', 'misère', 'solo', 'null', 'grand', 'pairs', 'play', 'big', 'small', 'yes', 'no', 'ace', 'king', 'horse', 'page', 'calls'];
+const FRENCH_SUITS = ['♠', '♥', '♦', '♣'], LATIN_SUITS = ['swords', 'cups', 'coins', 'clubs'];
+function plateText(n, pack) {
     n--;
     const number = Math.floor(n / 100) % 1000 - 1, suit = Math.floor(n / 100000) - 1;
-    return [WORDS[n % 100], number >= 0 ? `${number}` : '', suit >= 0 ? ['♠', '♥', '♦', '♣', 'no trumps'][suit] : ''].filter(Boolean).join(' ');
+    return [WORDS[n % 100], number >= 0 ? `${number}` : '', suit >= 0 ? [...(pack === 'Latin' ? LATIN_SUITS : FRENCH_SUITS), 'no trumps'][suit] : ''].filter(Boolean).join(' ');
 }
 
-/** Where a seat sits, seen by the viewer: 0 near, 1 left, 2 far, 3 right. */
+/** Where a seat sits, seen by the viewer: 0 near, 1 left, 2 far, 3 right; with five, two share the far edge, 4 on its left and 5 on its right. */
 function place(seat, state, mirror) {
     const n = state.players ?? 4, r = (seat - ((state.viewer ?? 1) - 1) + n) % n;
-    const at = n === 2 ? r * 2 : n === 3 ? [0, 1, 3][r] : r;
-    return mirror && at % 2 === 1 ? 4 - at : at;
+    const at = n === 2 ? r * 2 : n === 3 ? [0, 1, 3][r] : n === 5 ? [0, 1, 4, 5, 3][r] : r;
+    return !mirror ? at : [0, 3, 2, 1, 5, 4][at];
 }
-const YAW = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
+const YAW = [0, Math.PI / 2, Math.PI, -Math.PI / 2, Math.PI, Math.PI];
+const atSide = p => p === 1 || p === 3;
+/** How far along the far edge its two players sit. */
+const HALF = 3.1;
 /** Turns a place worked out for the near seat round to another one; side seats sit further out along their edge. */
-const turn = (p, x, z) => p === 0 ? [x, z] : p === 2 ? [-x, -z] : p === 1 ? [z * 1.36, -x] : [-z * 1.36, x];
+const turn = (p, x, z) => p === 0 ? [x, z] : p === 2 ? [-x, -z] : p > 3 ? [-x + (p === 4 ? -HALF : HALF), -z] : p === 1 ? [z * 1.36, -x] : [-z * 1.36, x];
 
 const TILE = { w: 0.74, h: 0.2, d: 1.04, inks: ['#1d1d20', '#c4262e', '#d18a12', '#1f5fb0'] };
 
@@ -72,19 +76,20 @@ export function cardMesh(f, pack, id, parent, y = 0) {
 }
 
 /**
- * A card game's look. hand: how many cards a hand can hold and how many to a row; table: where slot k of the cards
+ * A card game's look. hand: how many cards a hand can hold and how many to a row (either can be a function of state); table: where slot k of the cards
  * in the middle lies, as (k, state, trickPlace) → [x, z, turn, lift]; slots: how many there are; cloth: the colours;
  * mirror: play goes to the right.
  */
 export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slots = 4, table, mirror = false, cloth = '#1f5a3a', border = '#d6b260', pattern, wood = ['#5a3418', '#2a160a'], stock = [-2.65, 1.9], turned = [-1.47, 1.9] }) {
     const trick = (k, state) => { const p = place(k, state, mirror); return [...turn(p, 0, -1.15).map((v, a) => a ? v * 0.95 : v * 0.82), YAW[p]]; };
     const spotOf = (k, state) => (table ?? trick)(k, state, trick);
-    const step = Math.min(0.78, 10.4 / Math.max(1, perRow - 1));
+    const of = (v, state) => typeof v === 'function' ? v(state) : v;
     const handAt = (seat, k, state) => {
-        const p = place(seat, state, mirror), row = Math.floor(k / perRow), c = k % perRow, near = p === 0;
-        const s = near ? step : Math.min(step, 7.4 / Math.max(1, perRow - 1));
+        const across = of(perRow, state), step = Math.min(0.78, 10.4 / Math.max(1, across - 1));
+        const p = place(seat, state, mirror), row = Math.floor(k / across), c = k % across, near = p === 0;
+        const s = near ? step : Math.min(step, (p > 3 ? 4.2 : 7.4) / Math.max(1, across - 1));
         // The second row of the near hand lies behind the first, nearer the middle, so both show their corners.
-        const [x, z] = turn(p, (c - (perRow - 1) / 2) * s, -4.75 + row * (near ? 1.15 : 0.5));
+        const [x, z] = turn(p, (c - (across - 1) / 2) * s, -4.75 + row * (near ? 1.15 : 0.5));
         return [x, z, YAW[p], c * 0.004 + (near ? (3 - row) * 0.05 : row * 0.09), s];
     };
     return {
@@ -109,11 +114,11 @@ export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slo
             }
             for (let seat = 0; seat < (state.players ?? 4); seat++) {
                 const p = place(seat, state, mirror);
-                board.spot(PLATE + seat, ...(p % 2 ? [p === 1 ? -4.45 : 4.45, 0] : turn(p, 0, -3.15)), 1.7, 0.6);
-                board.spot(PILE + seat, ...(p % 2 ? [p === 1 ? -4.4 : 4.4, p === 1 ? -2.0 : 2.0] : turn(p, 4.1, -3.0)), p % 2 ? D : W, p % 2 ? W : D);
-                for (let k = 0; k < hand; k++) {
+                board.spot(PLATE + seat, ...(atSide(p) ? [p === 1 ? -4.45 : 4.45, 0] : turn(p, 0, -3.15)), 1.7, 0.6);
+                board.spot(PILE + seat, ...(atSide(p) ? [p === 1 ? -4.4 : 4.4, p === 1 ? -2.0 : 2.0] : turn(p, p > 3 ? 1.6 : 4.1, -3.0)), atSide(p) ? D : W, atSide(p) ? W : D);
+                for (let k = 0; k < of(hand, state); k++) {
                     const [x, z, , lift, s] = handAt(seat, k, state);
-                    board.spot(handCell(seat, k), x, z, p % 2 ? D : s, p % 2 ? s : D, lift);
+                    board.spot(handCell(seat, k), x, z, atSide(p) ? D : s, atSide(p) ? s : D, lift);
                 }
             }
             return board;
@@ -132,7 +137,7 @@ export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slo
             const [kind, count, yaw = '0', up] = variant.split('|'), n = parseInt(count, 10) || 0;
             if (kind === 'plate') {
                 if (!n) return null;
-                const word = plateText(n), hex = f.ownerHex(owner), root = f.root(`plate-${owner}-${n}`), red = /[♥♦]/.test(word);
+                const word = plateText(n, pack), hex = f.ownerHex(owner), root = f.root(`plate-${owner}-${n}`), red = /[♥♦]/.test(word);
                 slab(f, `call-${hex}-${word}`, { w: 1.6, d: 0.56, h: 0.05, body: hex, draw: (ctx, w, h) => {
                     ctx.fillStyle = '#fbf6e6'; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = hex; ctx.lineWidth = 9; ctx.strokeRect(4, 4, w - 8, h - 8);
                     text(ctx, word, w / 2, h / 2 + 2, Math.min(40, 330 / Math.max(4, word.length)), red ? '#c0262d' : '#2a2016');

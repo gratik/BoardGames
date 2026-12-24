@@ -205,7 +205,81 @@ public class HeritageChessTests
         Assert.Equal(GameResult.Draw, rules.CheckResult(Position(rules, "Ka1 Rb1", "Kh8"), O));
     }
 
+    [Fact]
+    public void OldestShatar_APawnsBersGainsTheQueensPower_OnceItHasSteppedBack()
+    {
+        var rules = new ShatarRules();
+        var board = Position(rules, "Ka1 Ph7", "Kb6", 1);
+        Play(rules, board, "h7", "h8", X);
+        Assert.DoesNotContain("f6", To(rules, board, "h8", X)); // one step diagonally, as every bers
+        Play(rules, board, "h8", "g8", X);
+        Assert.DoesNotContain("e6", To(rules, board, "g8", X));
+        Play(rules, board, "g8", "g6", X);
+        Assert.Contains("e8", To(rules, board, "g6", X));
+        Assert.Contains("d3", To(rules, board, "g6", X));
+    }
+
+    [Fact]
+    public void OldestShatar_CountsATuuxeiForEachCheckOfTheRun()
+    {
+        var rules = new ShatarRules();
+        var board = Position(rules, "Kf7 Bc1", "Kh8 Ph7 Pa5", 1);
+        board.SetCount(At(rules, "h8"), 4 + 2); // one shak already
+        Play(rules, board, "c1", "b2", X);
+        var (result, reason) = rules.CheckHistory([board], O)!.Value;
+        Assert.Equal(GameResult.XWins, result);
+        Assert.EndsWith("worth 2 tuuxei", reason);
+    }
+
+    [Fact]
+    public void Senterej_AMoveOfTheWereraCanBeTakenBack()
+    {
+        var rules = new SenterejRules();
+        var board = NewGame(rules);
+        var start = rules.Snapshot(board);
+        Assert.Empty(rules.GetActions(board, X));
+        Play(rules, board, "e2", "e3", X);
+        Assert.Null(rules.Counting(board, X));
+        rules.ExecuteMove(board, SenterejRules.BackFrom, 0, X);
+        Assert.Equal(start, rules.Snapshot(board));
+        Assert.Empty(rules.GetAvailableMoves(board, O)); // still White's turn, with all its moves
+        Assert.Empty(rules.GetActions(board, X));
+        foreach (var (from, to) in new[] { ("e2", "e3"), ("d2", "d3") }) Play(rules, board, from, to, X);
+        rules.ExecuteMove(board, SenterejRules.BackFrom, 0, X);
+        Assert.Equal(X, board[At(rules, "d2")]);
+        Assert.Equal(X, board[At(rules, "e3")]);
+        Assert.DoesNotContain(rules.GetActions(board, X), a => a.From == SenterejRules.BackFrom); // only the last move
+        Play(rules, board, "d2", "d3", X);
+        Play(rules, board, "c2", "c3", X);
+        Assert.Empty(rules.GetActions(board, X)); // three moves made: the turn is over
+        Assert.NotEmpty(rules.GetAvailableMoves(board, O));
+    }
+
     // ── Sittuyin ────────────────────────────────────────────────────
+
+    [Fact]
+    public void Sittuyin_BehindTheCurtain_NeitherSideSeesTheOthersArmy()
+    {
+        var rules = new SittuyinRules(new Random(3));
+        var board = NewGame(rules, 1);
+        var untouched = NewGame(rules, 1);
+        var side = X;
+        for (int i = 0; i < 15; i++)
+        {
+            int move = rules.ChooseAiMove(board, side, Difficulty.Medium)!.Value;
+            var before = board.Clone();
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, side);
+            Assert.DoesNotContain("@", rules.Describe(before, board, move / 10000 - 1, move % 10000, side));
+            side = side == X ? O : X;
+        }
+        var seen = rules.SeenBy(board, O);
+        for (int cell = 0; cell < board.CellCount; cell++)
+            if (board[cell] == O) Assert.Equal((O, board.GetPiece(cell)), (seen[cell], seen.GetPiece(cell)));
+            else Assert.Equal((untouched[cell] == X, untouched[cell] == X ? untouched.GetPiece(cell) : PieceType.None), (seen[cell] == X, seen.GetPiece(cell)));
+        int last = rules.ChooseAiMove(board, O, Difficulty.Medium)!.Value;
+        rules.ExecuteMove(board, last / 10000 - 1, last % 10000, O);
+        Assert.Same(board, rules.SeenBy(board, O)); // the curtain is up
+    }
 
     [Fact]
     public void Sittuyin_PlacesPiecesInTurn_ChariotsOnTheBackRow()

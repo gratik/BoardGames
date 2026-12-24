@@ -297,6 +297,8 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     public int Rows(int size) => CardTable.Rows;
     public bool HidesInformation => true;
     public bool IsPrivate(int cell, PieceType piece) => CardTable.IsHandCell(cell) && piece != PieceType.Queen;
+    /// <summary>Hands partners show each other are marked with a rook.</summary>
+    public bool IsSharedWith(Player owner, PieceType piece, Player viewer) => piece == PieceType.Rook && owner != Player.None && viewer != Player.None && Math.Abs(owner - viewer) == 2;
     public bool IsSecret(int cell) => cell >= CardTable.StockStart || cell >= CardTable.NumberStart && cell < CardTable.WhereStart && IsSecretNumber(cell - CardTable.NumberStart);
     /// <summary>Whether a number would give away something hidden.</summary>
     protected virtual bool IsSecretNumber(int number) => false;
@@ -304,7 +306,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     public string Label(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
         string who = owner == Player.None ? "" : Capital(Seat(SeatOf(owner)));
-        if (CardTable.IsPlate(cell)) return count > 0 ? $"{who}: {CardWords.PlateText(count)}" : "No call";
+        if (CardTable.IsPlate(cell)) return count > 0 ? $"{who}: {CardWords.PlateText(count, Pack)}" : "No call";
         if (CardTable.IsPile(cell)) return count > 0 ? $"{who} has won {count}" : "Nothing won";
         if (cell == CardTable.StockCell) return count > 0 ? $"Stock, {Count(count, "card")} left" : "No stock";
         if (cell == CardTable.TurnedCell) return count > 0 ? $"Turned up: {Name(count - 1)}" : "No card turned up";
@@ -320,7 +322,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     public (string Text, string Class) Face(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
         if (piece == PieceType.None) return ("", "");
-        if (CardTable.IsPlate(cell)) return (CardWords.PlateText(count), "look-tile");
+        if (CardTable.IsPlate(cell)) return (CardWords.PlateText(count, Pack), "look-tile");
         if (CardTable.IsPile(cell) || cell == CardTable.StockCell) return ($"{count}", "playing-card card-back");
         if (!visible) return ("", "playing-card card-back");
         var (text, look) = CardWords.Face(Pack, count - 1);
@@ -394,7 +396,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
         for (int s = 0; s < t.Players; s++)
         {
             known[s] = [];
-            if (s == me || (t.Open >> s & 1) == 1) continue;
+            if (t.Sees(me, s)) continue;
             foreach (int c in t.Hands[s])
                 if (t.Where[c] == CardTable.InHand + s + 1) known[s].Add(c);
                 else pool.Add(c);
@@ -407,7 +409,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
             var hands = new List<int>[t.Players];
             bool ok = true;
             // The seats that can hold the fewest suits choose first.
-            foreach (int s in Enumerable.Range(0, t.Players).Where(s => s != me && (t.Open >> s & 1) == 0)
+            foreach (int s in Enumerable.Range(0, t.Players).Where(s => !t.Sees(me, s))
                          .OrderByDescending(s => System.Numerics.BitOperations.PopCount((uint)t.Voids(s))))
             {
                 hands[s] = [.. known[s]];
