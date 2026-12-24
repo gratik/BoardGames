@@ -107,5 +107,6 @@ public enum GameType
     Sittuyin,
     SwingsAndRoundabouts,
     Highstead,
-    Cornerstones
+    Cornerstones,
+    TurnToStone
 }

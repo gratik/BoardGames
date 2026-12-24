@@ -78,6 +78,7 @@ public static class GameCategories
         [GameType.BaghChal] = GameCategory.Hunts,
         [GameType.AaduPuli] = GameCategory.Hunts,
         [GameType.HareAndHounds] = GameCategory.Hunts,
+        [GameType.TurnToStone] = GameCategory.Hunts,
 
         [GameType.Backgammon] = GameCategory.RaceAndDice,
         [GameType.Ludo] = GameCategory.RaceAndDice,

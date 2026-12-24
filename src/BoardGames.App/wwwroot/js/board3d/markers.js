@@ -169,6 +169,8 @@ export const markerMethods = {
                 }
             } else if (GHOST_GAMES.has(game)) {
                 if (!this.pieces.has(i)) this.ghost(i);
+            } else if (game === 'TurnToStone') {
+                this.markStoneMove(i, state.selected ?? this.hoverCell);
             } else if (game === 'SixFeathers') {
                 const big = i % 6 === 0 && i < 36 || i === 54;
                 this.ring(i, COLOURS.valid, big ? 1.5 : 1.0, 0.07, true);
@@ -186,6 +188,7 @@ export const markerMethods = {
         }
 
         this.ghostPreview(state);
+        if (game === 'TurnToStone') this.markStoneRest(state);
 
         // Nine Men's Morris: stack the men each side still has in hand beside the board,
         // and mark legal placements / removals.

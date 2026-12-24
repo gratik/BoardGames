@@ -56,5 +56,7 @@ public enum PieceType
     /// <summary>L'Attaque: a piece whose rank only its owner knows (the rank is in the cell's count).</summary>
     Concealed,
     /// <summary>L'Attaque: a piece whose rank both sides have seen in a battle.</summary>
-    Revealed
+    Revealed,
+    /// <summary>Turn to Stone: a petrified thief or a fallen pillar, which belongs to nobody.</summary>
+    Statue
 }

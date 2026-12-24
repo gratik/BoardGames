@@ -11,6 +11,7 @@ export function variantFor(state, i, piece) {
             const { xStore, oStore } = mancalaLayout(state.size);
             return `${state.counts[i]}${i === xStore || i === oStore ? 's' : ''}`;
         }
+        case 'TurnToStone': return piece === 'Statue' ? `${state.counts[i] ?? 0}` : ''; // who the statue was (0: a pillar)
         case 'DotsAndBoxes': return piece === 'Mark' ? (Math.floor(i / state.size) % 2 === 0 ? 'h' : 'v') : '';
         case 'Backgammon': {
             if (i === 28) { // remaining dice, stored as base-7 digits

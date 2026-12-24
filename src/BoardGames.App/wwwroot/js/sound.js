@@ -436,6 +436,15 @@ window.tttSound = (function () {
             land: () => { noise(0.04, { freq: 1500, q: 3, gain: 0.4 }); tone(300, 0.05, { type: 'triangle', gain: 0.08 }); },
             dice: () => { rattle(5, 2200)(); noise(0.05, { freq: 1400, q: 2, gain: 0.3, delay: 0.3 }); },
         },
+        TurnToStone: {
+            voice: 'oud', tune: 'phrygian', root: 50, beat: 0.14,
+            // Soft feet on marble; the block grinding round a notch; a hiss as they wake; coins; flesh to stone.
+            land: () => { noise(0.05, { filter: 'lowpass', freq: 520, gain: 0.3 }); tone(150, 0.05, { type: 'triangle', gain: 0.07 }); },
+            grind: () => { noise(0.26, { filter: 'lowpass', freq: 420, gain: 0.4, toFreq: 180 }); noise(0.12, { freq: 900, q: 2, gain: 0.08, delay: 0.03 }); },
+            hiss: () => { noise(1.1, { filter: 'highpass', freq: 5200, gain: 0.1 }); noise(0.7, { freq: 7000, q: 3, gain: 0.08, delay: 0.5 }); },
+            coin: () => { for (const [f, at] of [[1900, 0], [2500, 0.06], [2200, 0.13]]) tone(f, 0.22, { gain: 0.05, delay: at }); },
+            petrify: () => { noise(0.45, { filter: 'highpass', freq: 4200, gain: 0.09 }); rattle(9, 1500)(); tone(92, 0.7, { type: 'triangle', gain: 0.24, toFreq: 48, delay: 0.12 }); noise(0.25, { filter: 'lowpass', freq: 300, gain: 0.45, delay: 0.14 }); },
+        },
         Timberstack: {
             voice: 'piano', tune: 'major', root: 60, beat: 0.12,
             // A block sliding out and set down on top; the tower crashing to the table.

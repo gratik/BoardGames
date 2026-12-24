@@ -257,6 +257,8 @@ public static class WorldTour
                 "A colour-card race for young children: no reading or counting, the cards decide every move."),
             new(GameType.Knockabout, "Made for this collection", "New",
                 "Ludo's race with cards instead of a die, each with its own rule."),
+            new(GameType.TurnToStone, "Invented for this collection", "Christmas Eve 2026",
+                "A new game, not a version of an old one. In the myth Perseus killed Medusa and fled from her two immortal sisters, Stheno and Euryale. Here they have gone home to guard the gold, back to back."),
             new(GameType.Overboard, "Made for this collection", "New",
                 "A marble-shoving game in the family of Abalone, the French hit of 1987: outnumber a line to push it, and push five over the edge."),
         ]),

@@ -677,6 +677,16 @@ public static class TutorialCatalog
             Play("Make another move. Before you leave a piece next to one of White's, check White can't land on its other side."),
             Say("Leave White with one piece or none and you win: one piece can never capture. After 60 moves without a capture, whoever has more pieces wins. " + Finish),
         ]),
+        new(GameType.TurnToStone,
+        [
+            Say("Two gangs of thieves are after the gold at the feet of the Gorgon sisters. The sisters stand back to back in the middle and look along two spokes at once. Whoever they see turns to stone."),
+            Play("Wake the sisters: click them, or press the button."),
+            Say("However far your thief moves, the sisters turn that far too. The numbers 1, 2 and 3 on the floor show where they will look if you move 1, 2 or 3 spaces."),
+            Play("Send a thief in from a doorway, in a straight line towards the middle. Look at the number for that many spaces first: don't let it be his own spoke."),
+            Say("They only see the first thief on a spoke. Behind another thief, or behind a statue, you are safe. When someone turns to stone the sisters start turning the other way, so the numbers jump to their other side."),
+            Play("Move again. The thief who moved last must rest, so it has to be a different one."),
+            Say("Stop at the sisters' feet to pick up gold, then carry it out to any empty doorway. You can use a move to turn the sisters onto the other gang, too. First to three hauls wins. " + Finish),
+        ]),
         new(GameType.MuTorere,
         [
             Say("You play White, on the four points at the bottom of the star, and move first. One place is always empty: every move fills it, and opens another."),

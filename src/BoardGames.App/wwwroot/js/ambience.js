@@ -18,7 +18,7 @@ window.bgAmbience = (function () {
         Highstead: 'shore',
         Cornerstones: 'room',
         TicTacToe: 'synth', UltimateTicTacToe: 'synth', TakeTheBrain: 'synth',
-        CodeBreaker: 'hq', Outbreak: 'hq', Othello: 'room', ConnectFour: 'room', Ludo: 'room', LandlordsGame: 'room', Yacht: 'sea', Farkle: 'room', Timberstack: 'room', KnowYourOnions: 'room', SixFeathers: 'garden', SwingsAndRoundabouts: 'garden', LiarsDice: 'fireside', Goofspiel: 'study', Concentration: 'room', LetterMaze: 'study', Shires: 'garden', Minesweeper: 'hq', Nonogram: 'garden', ShutTheBox: 'room', Nim: 'room', Focus: 'room', Hedgerow: 'garden', Fourfold: 'room', Sprouts: 'study', Morabaraba: 'savanna', Chamgonu: 'wind', Sittuyin: 'garden', Shatar: 'wind', Senterej: 'savanna', Makruk: 'garden', Shatranj: 'study',
+        CodeBreaker: 'hq', Outbreak: 'hq', Othello: 'room', ConnectFour: 'room', Ludo: 'room', LandlordsGame: 'room', Yacht: 'sea', Farkle: 'room', Timberstack: 'room', TurnToStone: 'fireside', KnowYourOnions: 'room', SixFeathers: 'garden', SwingsAndRoundabouts: 'garden', LiarsDice: 'fireside', Goofspiel: 'study', Concentration: 'room', LetterMaze: 'study', Shires: 'garden', Minesweeper: 'hq', Nonogram: 'garden', ShutTheBox: 'room', Nim: 'room', Focus: 'room', Hedgerow: 'garden', Fourfold: 'room', Sprouts: 'study', Morabaraba: 'savanna', Chamgonu: 'wind', Sittuyin: 'garden', Shatar: 'wind', Senterej: 'savanna', Makruk: 'garden', Shatranj: 'study',
     };
 
     let ctx = null, master = null, current = null, wanted = null, noise = null;

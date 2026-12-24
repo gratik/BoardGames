@@ -65,6 +65,7 @@ public static class BoardShape
         GameType.SwingsAndRoundabouts when size == SwingsAndRoundaboutsRules.Size => SwingsAndRoundaboutsRules.TrackRows, // the road; the panel shows the players
         GameType.SixFeathers when size == SixFeathersRules.Size => 4, // the spaces; the panel shows the question, the die and the feathers
         GameType.KnowYourOnions when size == KnowYourOnionsRules.Size => 1, // the podiums; the panel shows the show
+        GameType.TurnToStone when size == TurnToStoneRules.Size => TurnToStoneRules.Rings + 1, // the four rings, then the sisters and the state
         GameType.Timberstack when size == TimberstackRules.Size => 10, // the tower and the state; the blocks' grips below stay hidden
         _ => size,
     };

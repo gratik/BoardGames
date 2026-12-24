@@ -5,7 +5,7 @@ Where the games come from, for the world map (see the [backlog](roadmap.md)). Ge
 - **By origin** (where a game was made or first recorded): 61 of 196 countries.
 - **By where games are traditionally played** (their homes included; global spread such as chess or patience isn't counted): 145 of 196 countries.
 - Variants with their own homes count too: Oware, Congkak/Sungka, Songo and Ohvalhu in Mancala, Nard, Plakoto and Fevga in Backgammon, Brandubh in Hnefatafl, and the English, International, Brazilian, Russian and pool forms of draughts.
-- Games made for this collection in the style of an older game (Letter Maze, Shires, Hedgerow, Fourfold, Threeways, Pegbridge, Outbreak, Overboard) are placed with that game's family. Rainbow Trail and Knockabout, and games played everywhere (noughts and crosses, Battleship, Code Breaker, Pyramid, Golf, Take the Brain), have no country.
+- Games made for this collection in the style of an older game (Letter Maze, Shires, Hedgerow, Fourfold, Threeways, Pegbridge, Outbreak, Overboard) are placed with that game's family. Rainbow Trail, Knockabout and Turn to Stone (invented here), and games played everywhere (noughts and crosses, Battleship, Code Breaker, Pyramid, Golf, Take the Brain), have no country.
 
 ## Countries with a game (games counted where played)
 

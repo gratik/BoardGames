@@ -13,6 +13,7 @@ import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
 import { MOVEMENT_GAMES, STONE_GAMES, CAPTURE_GAMES, PALETTES, COLOURS } from './palette.js';
 import { MODERN } from './modern/index.js';
+import { turnToStoneMethods } from './turnToStone.js';
 import { variantFor } from './pieceVariants.js';
 import { qualityMethods } from './quality.js';
 import { trayMethods } from './trays.js';
@@ -290,6 +291,7 @@ class BoardRenderer {
             this.tweens.tick(dt);
             this.backdrop?.tick(dt);
             if (this.state?.game === 'Timberstack') this.swayTower(dt);
+            if (this.state?.game === 'TurnToStone') this.wiggleSnakes();
             this.pulseMarkers();
             scene.render();
             this.tickAutoQuality(dt);
@@ -370,7 +372,7 @@ class BoardRenderer {
         this.updateResult(prev, state);
         this.updateMarkers(state);
         this.syncQuality();
-        if (this.hoverCell >= 0) this.updateHoverMesh();
+        if (this.hoverCell >= 0 || state.game === 'TurnToStone') this.updateHoverMesh();
         if (!this.gfx.animations) this.tweens.finishAll(); // every change lands instantly
     }
 
@@ -476,6 +478,7 @@ class BoardRenderer {
         if (!node) return null;
         node.position.copyFrom(this.cellPos(i));
         node.metadata = { cell: i };
+        if (this.state.game === 'TurnToStone') node.rotation.y = this.stoneFacing(i, d.piece);
         node.getChildMeshes().forEach(m => this.shadows.addShadowCaster(m));
         const entry = { ...d, node, animating: false };
         this.pieces.set(i, entry);
@@ -494,6 +497,8 @@ class BoardRenderer {
         if (state.game === 'SixFeathers') this.placeOwls(state);
         if (state.game === 'SwingsAndRoundabouts') this.placeCars(state);
         const next = this.desiredPieces(state);
+        const before = this._ttsState;
+        this._ttsState = state.game === 'TurnToStone' ? state : null;
 
         if (mode !== 'diff' && state.game === 'Timberstack') {
             this.tweens.cancelOwner('tower', false);
@@ -509,6 +514,7 @@ class BoardRenderer {
             }
             if (state.game === 'SwingsAndRoundabouts') this.parkCars(state);
             if (state.game === 'Timberstack') this.turnBlocks(state);
+            if (state.game === 'TurnToStone') this.placeSisters(state);
             if (state.game === 'Timberstack' && (state.counts?.[TOWER.fallen] ?? 0) > 0) this.collapseTower(state, false);
             this.refreshEffects(state);
             return;
@@ -517,6 +523,10 @@ class BoardRenderer {
         if (MODERN[state.game]?.sync?.(this, state, next)) return;
         if (state.game === 'Timberstack') {
             this.syncTimberstack(state, next);
+            return;
+        }
+        if (state.game === 'TurnToStone') {
+            this.syncTurnToStone(state, next, before ?? state);
             return;
         }
         if (state.game === 'Mancala' || state.game === 'ToguzKorgool') {
@@ -1626,6 +1636,7 @@ class BoardRenderer {
 
     updateHoverMesh() {
         const c = this.hoverCell;
+        if (this.state?.game === 'TurnToStone') this.previewGaze(c);
         const target = this.resolveTarget(c);
         const active = c >= 0 && (this.clickable.has(target) || this.pieces.has(c));
         this.canvas.style.cursor = c >= 0 && this.clickable.has(target) ? 'pointer' : 'grab';
@@ -1688,4 +1699,4 @@ function perspectiveAngles(state) {
     };
 }
 
-Object.assign(BoardRenderer.prototype, qualityMethods, trayMethods, landingMethods, markerMethods, cameraMethods, autoQualityMethods);
+Object.assign(BoardRenderer.prototype, qualityMethods, trayMethods, landingMethods, markerMethods, turnToStoneMethods, cameraMethods, autoQualityMethods);

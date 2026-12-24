@@ -4,6 +4,7 @@
 import { heritagePiece } from './heritage.js';
 import { mixHex, drawWoodGrain } from './materials.js';
 import { MODERN } from './modern/index.js';
+import { turnToStonePiece } from './turnToStone.js';
 import { RAINBOW, PEGBRIDGE, CRIB, TOWER, FEATHERS } from './boards.js';
 
 const IVORY = '#efe6d2';
@@ -76,6 +77,7 @@ export class PieceFactory {
         switch (game) {
             case 'Chess': return this.chess(piece, owner);
             case 'Shatranj': case 'Makruk': case 'Senterej': case 'Shatar': case 'Sittuyin': return heritagePiece(this, game, piece, owner);
+            case 'TurnToStone': return turnToStonePiece(this, piece, owner, variant);
             case 'Breakthrough': return piece === 'Pawn' ? this.chessPawnColoured(owner) : null;
             case 'Draughts': return this.checker(owner, piece === 'King');
             case 'Lasca': return this.lascaColumn(owner, variant);

@@ -292,11 +292,37 @@ public static class CellDescription
 
     /// <summary>The full label, e.g. "e4, White knight".</summary>
     public static string Describe(GameType game, int index, int size, Player owner, PieceType piece, int count = 0, bool visible = true) =>
-        CellLooks.For(game)?.Label(index, size, owner, piece, count, visible) ?? DominoesState(game, index, size, owner, piece, count, visible) ?? CrazyEightsState(game, index, size, owner, piece, count, visible) ?? GinRummyState(game, index, size, owner, piece, count, visible) ?? CribbageState(game, index, size, owner, piece, count, visible) ?? HeartsState(game, index, size, owner, piece, count, visible) ?? MahjongState(game, index, size, owner, piece, count, visible) ?? WhistState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? (game == GameType.Shires && size == ShiresRules.Size ? ShiresCell(index, owner, piece, count) : null) ?? (game == GameType.LetterMaze && size == LetterMazeRules.Size ? LetterMazeCell(index, owner, piece, count) : null) ?? (game == GameType.Concentration && size == ConcentrationRules.Size ? ConcentrationCell(index, owner, piece, count) : null) ?? (game == GameType.Minesweeper && MinesweeperRules.Sizes.Contains(size) ? MinesweeperCell(index, size, piece, count) : null) ?? (game == GameType.Nonogram && NonogramRules.Sizes.Contains(size) ? NonogramCell(index, size, piece, count) : null) ?? (game == GameType.Goofspiel && size == GoofspielRules.Size ? GoofspielCell(index, owner, piece, visible ? count : 0) : null) ?? (game == GameType.LiarsDice && size == LiarsDiceRules.Size ? LiarsDiceCell(index, owner, piece, visible ? count : 0) : null) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
+        CellLooks.For(game)?.Label(index, size, owner, piece, count, visible) ?? (game == GameType.TurnToStone && size == TurnToStoneRules.Size ? TurnToStoneCell(index, owner, piece, count) : null) ?? DominoesState(game, index, size, owner, piece, count, visible) ?? CrazyEightsState(game, index, size, owner, piece, count, visible) ?? GinRummyState(game, index, size, owner, piece, count, visible) ?? CribbageState(game, index, size, owner, piece, count, visible) ?? HeartsState(game, index, size, owner, piece, count, visible) ?? MahjongState(game, index, size, owner, piece, count, visible) ?? WhistState(game, index, size, owner, piece, count, visible) ?? LAttaqueState(game, index, size, owner, piece, count, visible) ?? (game == GameType.Shires && size == ShiresRules.Size ? ShiresCell(index, owner, piece, count) : null) ?? (game == GameType.LetterMaze && size == LetterMazeRules.Size ? LetterMazeCell(index, owner, piece, count) : null) ?? (game == GameType.Concentration && size == ConcentrationRules.Size ? ConcentrationCell(index, owner, piece, count) : null) ?? (game == GameType.Minesweeper && MinesweeperRules.Sizes.Contains(size) ? MinesweeperCell(index, size, piece, count) : null) ?? (game == GameType.Nonogram && NonogramRules.Sizes.Contains(size) ? NonogramCell(index, size, piece, count) : null) ?? (game == GameType.Goofspiel && size == GoofspielRules.Size ? GoofspielCell(index, owner, piece, visible ? count : 0) : null) ?? (game == GameType.LiarsDice && size == LiarsDiceRules.Size ? LiarsDiceCell(index, owner, piece, visible ? count : 0) : null) ?? BackgammonState(game, index, size, owner, count) ?? DiceState(game, index, size, owner, piece, count)
         ?? MarkerState(game, index, size, owner, piece, count) ?? ShogiState(game, index, size, owner, piece, count)
         ?? (game == GameType.Omweso && size >= OmwesoRules.Size && index < size * size && index >= 4 * size ? "Not a pit" : null)
         ?? (game == GameType.Bao && size == BaoRules.Size && index < size * size && BaoRules.PitOf(index) is null && index is not (BaoRules.HandX or BaoRules.HandO) ? "Not a pit" : null)
         ?? $"{Position(game, index, size)}, {Contents(game, owner, piece, count, visible)}";
+
+    /// <summary>Turn to Stone: the thieves and statues by spoke and ring, the sisters and the gold brought home.</summary>
+    private static string TurnToStoneCell(int index, Player owner, PieceType piece, int count)
+    {
+        static string Seat(Player p) => p == Player.O ? "O" : "X";
+        if (TurnToStoneRules.IsFloor(index))
+        {
+            string what = piece switch
+            {
+                PieceType.Pawn => $"{Seat(owner)} thief",
+                PieceType.King => $"{Seat(owner)} thief with gold",
+                PieceType.Statue => count == 0 ? "fallen pillar" : $"statue of {Seat((Player)count)}'s thief",
+                _ => "empty",
+            };
+            return $"{TurnToStoneRules.SpokenName(index)}, {what}";
+        }
+        return index switch
+        {
+            TurnToStoneRules.SistersCell => count == 0 ? "The Gorgon sisters, asleep"
+                : $"The Gorgon sisters, looking along {(char)('A' + count - 1)} and {(char)('A' + (count - 1 + TurnToStoneRules.Spokes / 2) % TurnToStoneRules.Spokes)}",
+            TurnToStoneRules.AnticlockwiseCell => count == 0 ? "The sisters turn clockwise, towards later letters" : "The sisters turn anticlockwise, towards earlier letters",
+            TurnToStoneRules.HomeCell => $"X's gold home: {count}",
+            TurnToStoneRules.HomeCell + 1 => $"O's gold home: {count}",
+            _ => "Outside the temple",
+        };
+    }
 
     /// <summary>Dominoes: the line of play, the hands (face down unless they're yours) and the boneyard.</summary>
     private static string? DominoesState(GameType game, int index, int size, Player owner, PieceType piece, int count, bool visible)

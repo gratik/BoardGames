@@ -247,6 +247,14 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - The computer plans the whole turn (queen and arrow) at once and caches the plan, so the arrow move it is asked for next is the one it chose. Game review skips Amazons: a two-move turn doesn't fit its search.
 
 
+### Turn to Stone (`TurnToStoneRules`)
+
+- Cells: row = ring (0 the doorways, 3 at the sisters' feet), column = spoke, clockwise from above. Row 4 keeps the state in counts: where they look, which way they turn, whose turn, hauls home, who moved last, the quiet-move clock
+- A thief is a `Pawn`, with gold a `King`. A statue is `PieceType.Statue` with no owner; its count is who it was (0 = a fallen pillar)
+- The first move wakes the sisters (`WakeFrom` + where they look + 8 × where the pillars lie), so the start differs each game and replays agree. The same player then moves
+- The rules came out of simulations, and each one earns its place: gold must be carried out (otherwise it is only a race), the thief who moved last rests (otherwise good players dither and most games never end), and the sisters turn back after a catch (that is where the changes of lead come from). Measure again before changing one
+- The computer searches a small struct (`Position`), not the `Board`: Easy one move with one random in four, Medium two, Hard as deep as 0.7 s allows (up to eight). Measured 2026-12-24: Medium beat Easy in 95% of 900 games, Hard beat Medium in 179 of 180, and the first player won 49% between equals
+
 ### Mū Tōrere (`MuTorereRules`)
 
 - A 3×3 grid: the centre is cell 4 and `Ring` lists the eight points in order round it. There is always exactly one empty point.

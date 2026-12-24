@@ -429,3 +429,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 
 - [x] **Highstead** (2026-12-24): climb and build (like Santorini): two builders each on 5×5, step then build, first onto a third storey wins. Hard searches up to six turns ahead.
 - [x] **Cornerstones** (2026-12-24): polyomino placing (like Blokus) for 2 to 4: 21 shapes a colour, touching their own only at corners; a quick 14×14 game for two and the full 20×20.
+
+## Our own inventions
+
+- [x] **Turn to Stone** (2026-12-24): Barry asked for a game of our own, "challenging at different levels" and above all fun, and not a derivative of an existing one. However far your thief moves, the Gorgon sisters turn that far too. A first idea with smugglers and a lighthouse was dropped because Insel der Schmuggler already has both. Three rule sets, three levels, a 3D temple, help, history and tutorial.

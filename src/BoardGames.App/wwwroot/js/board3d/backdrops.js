@@ -1455,6 +1455,45 @@ function paintHanokCourtyard(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#d6ccb6'], [1, '#9c8f74']]);
 }
 
+function paintGorgonTemple(ctx) {
+    const r = rng(131);
+    // Night in the Gorgons' temple: great columns, the moon over the sea between them, torches, and the statues of those who came before.
+    vgrad(ctx, 0, PANO_H, [[0, '#0b1230'], [0.35, '#24305e'], [0.5, '#4a4f7c'], [0.56, '#2a2438'], [1, '#17131f']]);
+    for (let k = 0; k < 150; k++) blob(ctx, r() * PANO_W, r() * HORIZON * 0.75, 1 + r() * 1.4, 1 + r() * 1.4, `rgba(255, 255, 240, ${0.3 + r() * 0.6})`);
+    glowDot(ctx, 1010, 170, 230, 'rgba(210, 225, 255, 0.4)');
+    blob(ctx, 1010, 170, 48, 48, '#f3f1e2');
+    // The sea, with the moon's track on it.
+    ctx.fillStyle = '#1c2a55'; ctx.fillRect(0, HORIZON - 90, PANO_W, 60);
+    for (let k = 0; k < 40; k++) { ctx.fillStyle = `rgba(230, 235, 255, ${0.15 + r() * 0.3})`; ctx.fillRect(1010 + (r() - 0.5) * (30 + k * 3), HORIZON - 88 + k * 1.4, 16 + r() * 34, 1.6); }
+    ctx.fillStyle = '#3a3448'; ctx.fillRect(0, HORIZON - 30, PANO_W, 30);
+    // A frieze above, and fluted columns to the floor.
+    ctx.fillStyle = '#4d4660'; ctx.fillRect(0, 0, PANO_W, 62);
+    ctx.strokeStyle = '#8b7f66'; ctx.lineWidth = 5;
+    for (let x = 0; x < PANO_W; x += 58) { ctx.beginPath(); ctx.moveTo(x, 50); ctx.lineTo(x, 16); ctx.lineTo(x + 40, 16); ctx.lineTo(x + 40, 38); ctx.lineTo(x + 20, 38); ctx.lineTo(x + 20, 28); ctx.stroke(); }
+    const statue = (x, h) => {
+        const y = HORIZON - 6;
+        ctx.fillStyle = '#77768a';
+        ctx.fillRect(x - 24, y - 16, 48, 16);
+        ctx.beginPath(); ctx.moveTo(x - 17, y - 16); ctx.lineTo(x - 11, y - h * 0.72); ctx.lineTo(x + 11, y - h * 0.72); ctx.lineTo(x + 17, y - 16); ctx.closePath(); ctx.fill();
+        blob(ctx, x, y - h * 0.83, 11, 13, '#8a899c');
+        ctx.strokeStyle = '#77768a'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+        for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + s * 10, y - h * 0.68); ctx.lineTo(x + s * 26, y - h * 0.8); ctx.lineTo(x + s * 20, y - h); ctx.stroke(); }
+    };
+    for (let x = 60; x < PANO_W; x += 230) {
+        const g = ctx.createLinearGradient(x, 0, x + 74, 0);
+        g.addColorStop(0, '#50485e'); g.addColorStop(0.35, '#a69a8c'); g.addColorStop(1, '#332d40');
+        ctx.fillStyle = g; ctx.fillRect(x, 78, 74, HORIZON - 78);
+        ctx.fillRect(x - 14, 62, 102, 18); ctx.fillRect(x - 12, HORIZON - 16, 98, 16);
+        ctx.strokeStyle = 'rgba(25, 18, 34, 0.35)'; ctx.lineWidth = 3;
+        for (let k = 1; k < 6; k++) { ctx.beginPath(); ctx.moveTo(x + k * 12.3, 80); ctx.lineTo(x + k * 12.3, HORIZON - 16); ctx.stroke(); }
+        // A torch on every column, and somebody unlucky beside every other one.
+        glowDot(ctx, x + 37, 250, 130, 'rgba(255, 150, 50, 0.5)');
+        ctx.fillStyle = '#2c2018'; ctx.fillRect(x + 32, 262, 10, 46);
+        blob(ctx, x + 37, 248, 10, 20, '#ff9a34'); blob(ctx, x + 37, 253, 5, 11, '#ffe9a0');
+        if ((x - 60) / 230 % 2) statue(x + 150, 120 + r() * 26);
+    }
+}
+
 function paintUrZiggurat(ctx) {
     const r = rng(97);
     // Evening over the Euphrates plain: a warm sky, the great ziggurat, date palms and a mud-brick wall.
@@ -2687,6 +2726,7 @@ const ENVIRONMENTS = {
     KnowYourOnions: { pano: paintQuizStudio, floor: 'darkWood', nearTiles: 1.3, horizon: 0.42, panoX: 0, fog: '#2a1020', sun: '#fff0d8', hemi: '#f4dcec', ground: '#2a1424' },
     SwingsAndRoundabouts: { pano: paintMeadow, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 420, fog: '#cfe8f5', sun: '#fffaf0', hemi: '#eef8ff', ground: '#3f8a37' },
     SixFeathers: { pano: paintAutumnWood, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 200, fog: '#d8c79a', sun: '#fff0d0', hemi: '#f6f0dc', ground: '#4a6a34' },
+    TurnToStone: { pano: paintGorgonTemple, floor: 'flagstone', nearTiles: 1.4, horizon: 0.42, panoX: 0, fog: '#2a2438', sun: '#ffe3bc', hemi: '#c9cdf0', ground: '#3a3346', extras: 'fireflies' },
     Timberstack: { pano: paintCountryPub, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 800, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     Farkle: { pano: paintCountryPub, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 200, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     Yacht: { pano: paintDeck, floor: 'planks', nearTiles: 1.5, horizon: 0.46, panoX: 600, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },

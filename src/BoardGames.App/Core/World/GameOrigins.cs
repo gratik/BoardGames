@@ -168,6 +168,7 @@ public static class GameOrigins
         O(GameType.TakeTheBrain, "Family board game", "1970s", 1975, ""),
         O(GameType.RainbowTrail, "Made for this collection", "New", 2026, "", exact: true),
         O(GameType.Knockabout, "Made for this collection", "New", 2026, "", exact: true),
+        O(GameType.TurnToStone, "Invented for this collection", "Christmas Eve 2026", 2026, "", exact: true),
     ];
 
     /// <summary>The origins recorded for a game: the game as a whole first, then any variants with their own home.</summary>

@@ -1,0 +1,254 @@
+using Microsoft.Extensions.Logging;
+using BoardGames.App.Core.Interfaces;
+
+namespace BoardGames.Tests.Core;
+
+public class TurnToStoneTests
+{
+    private const Player X = Player.X, O = Player.O;
+    private static readonly TurnToStoneRules Rules = new(new Random(1), TimeSpan.FromMilliseconds(40));
+
+    /// <summary>"C2": spoke C, ring 2.</summary>
+    private static int At(string name) => TurnToStoneRules.Cell(name[1] - '0', name[0] - 'A');
+
+    /// <summary>An awake temple with only these pieces: "X C2" a thief, "X* C3" with gold, "# F1" a statue.</summary>
+    private static Board Temple(char gaze, string pieces, Player toMove = X, int variant = 0)
+    {
+        var board = new Board(new BoardConfiguration(TurnToStoneRules.Size, TurnToStoneRules.Size) { Variant = variant });
+        foreach (var piece in pieces.Split(',', StringSplitOptions.TrimEntries))
+        {
+            var part = piece.Split(' ');
+            if (part[0] == "#") board.MakeMove(At(part[1]), Player.None, PieceType.Statue);
+            else board.MakeMove(At(part[1]), part[0][0] == 'X' ? X : O, part[0].EndsWith('*') ? PieceType.King : PieceType.Pawn);
+        }
+        board.SetCount(TurnToStoneRules.SistersCell, gaze - 'A' + 1);
+        board.SetCount(TurnToStoneRules.TurnCell, toMove == O ? 1 : 0);
+        return board;
+    }
+
+    private static List<string> From(Board board, string from, Player player = X) =>
+        Rules.GetValidDestinations(board, At(from), player).Select(TurnToStoneRules.Name).Order().ToList();
+
+    private static (char, char) Gaze(Board board) => ((char)('A' + TurnToStoneRules.Gaze(board).First), (char)('A' + TurnToStoneRules.Gaze(board).Second));
+
+    [Fact]
+    public void TheGame_StartsByWakingTheSisters_AndTheSamePlayerMoves()
+    {
+        var board = new Board(new BoardConfiguration(16, 16));
+        Rules.InitializeBoard(board);
+        Assert.Equal(6, TurnToStoneRules.Standing(board, X));
+        Assert.Equal(6, TurnToStoneRules.Standing(board, O));
+
+        var wake = Assert.Single(Rules.GetActions(board, X));
+        Assert.Empty(Rules.GetActions(board, O));
+        Rules.ExecuteMove(board, wake.From, wake.To, X);
+        Assert.True(TurnToStoneRules.Awake(board));
+        Assert.Empty(Rules.GetActions(board, X));
+        Assert.Equal(6, Rules.GetAvailableMoves(board, X).Count);
+        Assert.Empty(Rules.GetAvailableMoves(board, O));
+    }
+
+    [Fact]
+    public void AThief_GoesInOrRound_OneToThreeSpaces_AndNotThroughAnyone()
+    {
+        var board = Temple('H', "X C1, O E1, O K0");
+        Assert.Equal(["A1", "B1", "C2", "C3", "D1", "P1"], From(board, "C1")); // round past A to P; E is taken; never back out empty-handed
+        Assert.Equal(["C1", "C2", "C3"], From(Temple('H', "X C0, O K0"), "C0"));
+        Assert.Equal(["C1"], From(Temple('H', "X C0, # C2, O K0"), "C0"));
+    }
+
+    [Fact]
+    public void AThiefWithGold_GoesOutOrRound()
+    {
+        Assert.Equal(["A2", "B2", "C0", "C1", "D2", "E2", "F2", "P2"], From(Temple('H', "X* C2, O K0"), "C2"));
+        Assert.DoesNotContain("C0", From(Temple('H', "X* C2, O C0"), "C2")); // the doorway is taken
+    }
+
+    [Theory]
+    [InlineData("C1", 'H', 'P')]
+    [InlineData("C2", 'I', 'A')]
+    [InlineData("C3", 'J', 'B')]
+    public void TheSisters_TurnAsFarAsTheThiefMoved(string to, char first, char second)
+    {
+        var board = Temple('G', "X C0, O K0");
+        Rules.ExecuteMove(board, At("C0"), At(to), X);
+        Assert.Equal((first, second), Gaze(board));
+        Assert.Equal(O, TurnToStoneRules.ToMove(board));
+    }
+
+    [Fact]
+    public void SheTurnsOnlyTheFirstThiefToStone_WhereSheStops_AndThenTurnsTheOtherWay()
+    {
+        // From G two notches on: past H (safe) to I, where the thief in front shelters the one behind.
+        var board = Temple('G', "X C0, X M0, O H2, O* I2, O I1, O K0");
+        Rules.ExecuteMove(board, At("C0"), At("C2"), X);
+        Assert.Equal(PieceType.Statue, board.GetPiece(At("I2")));
+        Assert.Equal(Player.None, board[At("I2")]);
+        Assert.Equal((int)O, board.GetCount(At("I2")));
+        Assert.Equal(O, board[At("I1")]);
+        Assert.Equal(O, board[At("H2")]);
+
+        Rules.ExecuteMove(board, At("K0"), At("K1"), O);
+        Assert.Equal('H', Gaze(board).Item1); // back the way she came
+        Assert.Equal(PieceType.Statue, board.GetPiece(At("H2")));
+    }
+
+    [Fact]
+    public void AStatue_SheltersEveryoneBehindIt_AndDoorwaysAreSafe()
+    {
+        var board = Temple('G', "X C0, X M0, # H3, O H1, O P0");
+        Rules.ExecuteMove(board, At("C0"), At("C1"), X); // they look along H and P
+        Assert.Equal(O, board[At("H1")]);
+        Assert.Equal(O, board[At("P0")]);
+        Assert.Equal(0, board.GetCount(TurnToStoneRules.AnticlockwiseCell));
+    }
+
+    [Fact]
+    public void AThief_CanTurnHimselfToStone_AndLoseHisGold()
+    {
+        var board = Temple('A', "X C0, X M0, O K0");
+        Rules.ExecuteMove(board, At("C0"), At("C2"), X); // two notches on from A is C
+        Assert.Equal(PieceType.Statue, board.GetPiece(At("C2")));
+        Assert.Equal((int)X, board.GetCount(At("C2")));
+        Assert.Equal(PieceType.None, board.GetPiece(At("C0")));
+    }
+
+    [Fact]
+    public void GoldIsPickedUpAtTheirFeet_AndCountsAtADoorway()
+    {
+        var board = Temple('A', "X C2, X M0, O K0, O F0");
+        Rules.ExecuteMove(board, At("C2"), At("C3"), X);
+        Assert.Equal(PieceType.King, board.GetPiece(At("C3")));
+        Rules.ExecuteMove(board, At("K0"), At("K2"), O);
+        Assert.DoesNotContain(At("C3"), Rules.GetAvailableMoves(board, X)); // he moved last, so he rests
+        Rules.ExecuteMove(board, At("M0"), At("M1"), X);
+        Rules.ExecuteMove(board, At("F0"), At("F1"), O);
+        Rules.ExecuteMove(board, At("C3"), At("C0"), X);
+        Assert.Equal(1, TurnToStoneRules.Home(board, X));
+        Assert.Equal(PieceType.Pawn, board.GetPiece(At("C0")));
+    }
+
+    [Fact]
+    public void TheOnlyThiefWhoCanMove_NeedNotRest()
+    {
+        var board = Temple('G', "X C1, O K0, O F0");
+        Rules.ExecuteMove(board, At("C1"), At("C2"), X);
+        Rules.ExecuteMove(board, At("K0"), At("K1"), O);
+        Assert.Equal([At("C2")], Rules.GetAvailableMoves(board, X));
+    }
+
+    [Theory]
+    [InlineData(0, 3)]
+    [InlineData(1, 2)]
+    public void TheLastHaul_Wins(int variant, int target)
+    {
+        var board = Temple('G', "X* C1, X M0, O K0", variant: variant);
+        board.SetCount(TurnToStoneRules.HomeCell, target - 1);
+        Assert.Equal(GameResult.InProgress, Rules.CheckResult(board));
+        Rules.ExecuteMove(board, At("C1"), At("C0"), X);
+        Assert.Equal(GameResult.XWins, Rules.CheckResult(board));
+        Assert.Contains($"X {target}, O 0", Rules.DescribeResult(board, p => p.ToString()));
+    }
+
+    [Fact]
+    public void AGangAllTurnedToStone_Loses_AndBothAtOnceGoesToTheRicher()
+    {
+        var one = Temple('G', "X C0, O H2");
+        Rules.ExecuteMove(one, At("C0"), At("C1"), X);
+        Assert.Equal(GameResult.XWins, Rules.CheckResult(one));
+
+        // H and P at once: the mover on P and the last O on H.
+        var both = Temple('G', "X O1, O H2");
+        Rules.ExecuteMove(both, At("O1"), At("P1"), X);
+        Assert.Equal(2, both.GetCount(TurnToStoneRules.CaughtCell));
+        Assert.Equal(GameResult.Draw, Rules.CheckResult(both));
+        both.SetCount(TurnToStoneRules.HomeCell + 1, 1);
+        Assert.Equal(GameResult.OWins, Rules.CheckResult(both));
+    }
+
+    [Fact]
+    public void AGangWithNoMove_Passes()
+    {
+        var board = Temple('G', "X C0, X M0, O K0, # K1");
+        Rules.ExecuteMove(board, At("C0"), At("C1"), X);
+        Assert.Equal(X, TurnToStoneRules.ToMove(board));
+        Assert.NotEmpty(Rules.GetAvailableMoves(board, X));
+        Assert.Empty(Rules.GetAvailableMoves(board, O));
+    }
+
+    [Fact]
+    public void AQuietGame_GoesToTheRicherGang()
+    {
+        var board = Temple('G', "X C1, X M0, O K0");
+        board.SetCount(TurnToStoneRules.QuietCell, TurnToStoneRules.QuietLimit - 1);
+        board.SetCount(TurnToStoneRules.HomeCell + 1, 1);
+        Rules.ExecuteMove(board, At("C1"), At("C2"), X);
+        Assert.Equal(GameResult.OWins, Rules.CheckResult(board));
+    }
+
+    [Fact]
+    public void FallenPillars_LieAcrossFromEachOther()
+    {
+        for (int code = 0; code < TurnToStoneRules.WakeCodes; code++)
+        {
+            var board = new Board(new BoardConfiguration(16, 16) { Variant = 2 });
+            Rules.InitializeBoard(board);
+            Rules.ExecuteMove(board, TurnToStoneRules.WakeFrom + code, TurnToStoneRules.SistersCell, X);
+            var pillars = Enumerable.Range(0, TurnToStoneRules.Floor).Where(i => board.GetPiece(i) == PieceType.Statue).ToList();
+            Assert.Equal(2, pillars.Count);
+            Assert.Equal(8, pillars[1] - pillars[0]);
+        }
+    }
+
+    [Fact]
+    public void TheComputer_TurnsAThiefWithGoldToStone_AndTakesTheWinningHaul()
+    {
+        var catching = Temple('G', "X C0, X M0, O* I2, O K0, O A0");
+        foreach (var level in new[] { Difficulty.Medium, Difficulty.Hard })
+        {
+            var after = catching.Clone();
+            int move = Rules.ChooseAiMove(after, X, level)!.Value;
+            Rules.ExecuteMove(after, move / 10000 - 1, move % 10000, X);
+            Assert.Equal(PieceType.Statue, after.GetPiece(At("I2")));
+        }
+
+        var winning = Temple('G', "X* C2, X M0, O K0, O A0", variant: 1);
+        winning.SetCount(TurnToStoneRules.HomeCell, 1);
+        foreach (var level in new[] { Difficulty.Medium, Difficulty.Hard })
+            Assert.Equal((At("C2") + 1) * 10000 + At("C0"), Rules.ChooseAiMove(winning, X, level));
+    }
+
+    [Fact]
+    public async Task EachLevel_BeatsTheOneBelow()
+    {
+        Assert.InRange(await Wins(Difficulty.Medium, Difficulty.Easy, 24), 16, 24);
+        Assert.InRange(await Wins(Difficulty.Hard, Difficulty.Medium, 12), 8, 12);
+    }
+
+    private static async Task<int> Wins(Difficulty strong, Difficulty weak, int games)
+    {
+        var ai = new AiPlayer([new RandomStrategy(new Random(1)), new WeightedStrategy(), new MinimaxStrategy()]);
+        int wins = 0;
+        for (int g = 0; g < games; g++)
+        {
+            var rules = new TurnToStoneRules(new Random(g), TimeSpan.FromMilliseconds(25));
+            var side = g % 2 == 0 ? X : O;
+            var engine = new GameEngine(new PerSide(ai, side == X ? strong : weak, side == X ? weak : strong), [new TicTacToeRules(), rules], Mock.Of<ILogger<GameEngine>>());
+            await engine.StartGame(GameType.TurnToStone, GameMode.CvC, Difficulty.Medium, new BoardConfiguration(16, 16) { Variant = g % 3 });
+            while (engine.Result == GameResult.InProgress && engine.MoveHistory.Count < 1000) await engine.TriggerAiMove();
+            Assert.NotEqual(GameResult.InProgress, engine.Result);
+            if (engine.Result == side.WinFor()) wins++;
+
+            // Replaying the moves gives the same game.
+            var (replayed, _) = engine.GetPositionAfter(engine.MoveHistory.Count);
+            for (int i = 0; i < replayed.CellCount; i++) Assert.Equal((engine.Board[i], engine.Board.GetPiece(i), engine.Board.GetCount(i)), (replayed[i], replayed.GetPiece(i), replayed.GetCount(i)));
+        }
+        return wins;
+    }
+
+    private sealed class PerSide(IAiPlayer inner, Difficulty x, Difficulty o) : IAiPlayer
+    {
+        public int ChooseMove(Board b, Player p, Difficulty d, IGameRules r) => inner.ChooseMove(b, p, p == X ? x : o, r);
+        public IReadOnlyList<AiMoveEvaluation> GetMoveEvaluations(Board b, Player p, Difficulty d, IGameRules r) => inner.GetMoveEvaluations(b, p, p == X ? x : o, r);
+    }
+}
