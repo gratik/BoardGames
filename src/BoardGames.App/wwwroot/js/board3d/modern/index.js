@@ -35,6 +35,7 @@ import grumpyDonkey from './grumpyDonkey.js';
 import marketTown from './marketTown.js';
 import branchLines from './branchLines.js';
 import landfall from './landfall.js';
+import continents from './continents.js';
 
 export const MODERN = {
     ...TRADITIONAL,
@@ -62,6 +63,7 @@ export const MODERN = {
     MarketTown: marketTown,
     BranchLines: branchLines,
     Landfall: landfall,
+    Continents: continents,
 };
 
 for (const [game, m] of Object.entries(MODERN)) {

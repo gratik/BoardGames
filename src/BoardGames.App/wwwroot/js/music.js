@@ -252,6 +252,7 @@ window.bgMusic = (function () {
         MarketTown: 'lute',
         BranchLines: 'skiffle',
         Landfall: 'shanty',
+        Continents: 'fanfare',
         Highstead: 'andalus',
         Cornerstones: 'lounge',
     };

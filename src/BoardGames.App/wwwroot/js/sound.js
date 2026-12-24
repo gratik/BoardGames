@@ -506,6 +506,11 @@ window.tttSound = (function () {
             voice: 'marimba', tune: 'major', root: 62, beat: 0.15,
             land: () => { noise(0.06, { freq: 620, q: 1.3, gain: 0.45 }); },
         },
+        Continents: {
+            // A lead soldier set down, and a drum for the tune.
+            voice: 'brass', tune: 'fanfare', root: 58, beat: 0.13,
+            land: () => { noise(0.04, { freq: 1500, q: 2.4, gain: 0.4 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

@@ -155,5 +155,6 @@ public enum GameType
     GrumpyDonkey,
     MarketTown,
     BranchLines,
-    Landfall
+    Landfall,
+    Continents
 }
