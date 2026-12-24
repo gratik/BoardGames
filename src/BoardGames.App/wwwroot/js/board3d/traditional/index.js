@@ -3,8 +3,12 @@
 
 import dara from './dara.js';
 import zamma from './zamma.js';
+import * as tricks from './trickGames.js';
 
 export const TRADITIONAL = {
     Dara: dara,
     Zamma: zamma,
+    Sueca: tricks.sueca,
+    Tarneeb: tricks.tarneeb,
+    Briscola: tricks.briscola,
 };

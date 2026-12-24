@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Services;
+using BoardGames.App.Core.Services.Cards;
 
 namespace BoardGames.App.Core.Models;
 
@@ -412,6 +413,15 @@ public static class GameCatalog
             Icon: "🧩", Tagline: "Fill the garden with 21 shapes that may touch their own colour only at the corners, and fence the others in. In the family of Blokus",
             PlayerCounts: CornerstonesRules.PlayerCounts,
             Variants: CornerstonesRules.Variants.Select(v => new GameVariant(v, CornerstonesRules.Size)).ToList()),
+        new(GameType.UnderTheLog, "Under the Log", typeof(UnderTheLogRules), UnderTheLogRules.Size,
+            Icon: "🐌", Tagline: "Beetles, crickets, spiders and ants, and no board: keep them all in one group and hem in the other snail. In the family of Hive",
+            Variants: UnderTheLogRules.Variants.Select(v => new GameVariant(v, UnderTheLogRules.Size)).ToList()),
+        new(GameType.Dameo, "Dameo", typeof(DameoRules), DameoRules.Size,
+            FirstSide: "Blue (moves first)", SecondSide: "Red", ShowsCaptures: true,
+            Icon: "⛀", Tagline: "Draughts on every square, where a whole line of men can step forward at once. Christian Freeling's modern classic"),
+        new(GameType.Tumbleweed, "Tumbleweed", typeof(TumbleweedRules), 16,
+            Icon: "🌵", Tagline: "Place a stack where yours can see, as high as the number that see it, and hold more of the desert. Mike Zapawa's modern classic",
+            Variants: [new("Usual board (8 a side)", 16), new("Small board (6 a side)", 12), new("Large board (11 a side)", 22)]),
         new(GameType.Nim, "Nim", typeof(NimRules), NimRules.Size,
             FirstSide: "Take first", SecondSide: "Take second",
             Icon: "🪵", Tagline: "Take any number of matches from one heap; don't be the one left with the last. There's a formula to never lose",
@@ -459,6 +469,20 @@ public static class GameCatalog
         new(GameType.Zamma, "Zamma", typeof(ZammaRules), ZammaRules.Size,
             FirstSide: "Black (moves first)", SecondSide: "White", ShowsCaptures: true,
             Icon: "🏜️", Tagline: "Forty pieces each and one empty point: the great draughts of the Mauritanian desert"),
+        new(GameType.Sueca, "Sueca", typeof(SuecaRules), CardRules.Size,
+            FirstSide: "First dealer", SecondSide: "Second seat",
+            Icon: "🃏", Tagline: "Portugal's favourite trick game: the seven beats the king, and four games win the rubber",
+            PlayerCounts: SuecaRules.PlayerCounts),
+        new(GameType.Tarneeb, "Tarneeb", typeof(TarneebRules), CardRules.Size,
+            FirstSide: "First dealer", SecondSide: "Second seat",
+            Icon: "🃏", Tagline: "Bid how many tricks you'll take, name the trumps and make good: the card game of the Levant",
+            PlayerCounts: TarneebRules.PlayerCounts,
+            Variants: TarneebRules.Variants.Select(v => new GameVariant(v, CardRules.Size)).ToList()),
+        new(GameType.Briscola, "Briscola", typeof(BriscolaRules), CardRules.Size,
+            FirstSide: "First dealer", SecondSide: "Second seat",
+            Icon: "🃏", Tagline: "Three cards in hand, no need to follow suit, and an ace worth eleven",
+            PlayerCounts: BriscolaRules.PlayerCounts,
+            Variants: BriscolaRules.Variants.Select(v => new GameVariant(v, CardRules.Size)).ToList()),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);

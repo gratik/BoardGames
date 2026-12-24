@@ -123,7 +123,7 @@ export const markerMethods = {
             last.forEach((i, k) => this.tile(i, COLOURS.lastMove, k === last.length - 1 ? 0.34 : 0.2));
         } else if (LAST_MOVE_RINGS.has(game)) {
             const i = last[last.length - 1];
-            if (i !== undefined) this.ring(i, COLOURS.lastMove, game === 'ConnectFour' ? 0.98 : 1.12, 0.05, false, 0.85);
+            if (i !== undefined) this.ring(i, COLOURS.lastMove, (game === 'ConnectFour' ? 0.98 : 1.12) * (this.board.markScale ?? 1), 0.05, false, 0.85);
         }
 
         // Selected piece: lift it and outline it.

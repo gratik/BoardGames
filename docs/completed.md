@@ -359,6 +359,7 @@ Games whose play is unlike anything already here. Barry asked for all of them in
 - [x] **Shatranj, Makruk, Senterej, Shatar and Sittuyin** (2026-12-24): five of chess's older relatives on one engine (`HeritageChess`, `HeritageChessRules`), with Cambodia's Ouk Chatrang as a variant of Makruk. Each keeps its own endings: Shatranj's bare king and winning stalemate, the Thai and Burmese counts, Senterej's werera (up to three moves a turn until the first capture), Shatar's shak and niol, and Sittuyin's placing phase and promotion on the diagonals. Boards and sets are in `heritage.js`. Covers Mongolia, Myanmar, Cambodia, Ethiopia and Eritrea. Laos wasn't counted: no source for the game being traditional there was found.
 - [x] **Brandubh, Plakoto, Fevga, Songo, Ohvalhu and Congkak's shared start** (2026-12-24): rule sets added to games already here. Brandubh is Hnefatafl's 7 × 7 board, with its own look-ahead search for the Hard computer (`BrandubhSearch`). Plakoto and Fevga join Nard in `BackgammonRules`; pinned checkers are drawn under the ones holding them. `MancalaRules` gains Songo (clockwise, taking 2s, 3s and 4s), Ohvalhu (Congkak's sowing over rounds, with leaves on the pits a side can't fill) and Congkak starting together. Covers Gabon, Equatorial Guinea, the Republic of the Congo and the Maldives. The Central African Republic wasn't counted for Songo: no source was found.
 - [x] **Shax, Dara and Zamma** (2026-12-24): three games of the Sahel and the Horn of Africa. Shax (Somalia, Djibouti) builds on `NineMensMorrisRules`: the board is filled first, the first line of three opens it, and a blocked side is let out. Dara (Nigeria, Niger, Burkina Faso) shares Yoté's sand board; no source was found for Chad, so that country stays open. Zamma (Mauritania) is draughts on a 9 × 9 alquerque board. Dara and Zamma use a new shared look-ahead search, `TurnSearch`, and their 3D looks are the first modules in `board3d/traditional/`.
+- [x] **Sueca, Tarneeb and Briscola** (2026-12-24): the first games on a shared card table (`Core/Services/Cards`: `CardTable`, `CardRules`, `TrickRules`, and `board3d/traditional/cards.js`), which new card games can use with little of their own. Sueca covers Portugal, Brazil, Angola and Mozambique; Tarneeb Syria, Lebanon, Jordan and Palestine, with the Egyptian game as a rule set; Briscola Italy, Malta, Slovenia, Croatia and Montenegro, and San Marino and the Vatican as enclaves of Italy (no separate source found for those two).
 
 ## 22. World map and timeline
 
@@ -430,6 +431,9 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 
 - [x] **Highstead** (2026-12-24): climb and build (like Santorini): two builders each on 5×5, step then build, first onto a third storey wins. Hard searches up to six turns ahead.
 - [x] **Cornerstones** (2026-12-24): polyomino placing (like Blokus) for 2 to 4: 21 shapes a colour, touching their own only at corners; a quick 14×14 game for two and the full 20×20.
+- [x] **Under the Log** (2026-12-24): bug tiles with no board (like Hive): snail, beetle, cricket, spider and ant, one group always, plus a set with a ladybird and a gnat.
+- [x] **Dameo** (2026-12-24): Christian Freeling's draughts on all 64 squares, with lines of men moving together. Alpha-beta over whole turns.
+- [x] **Tumbleweed** (2026-12-24): Mike Zapawa's line-of-sight territory game on boards of 6, 8 and 11 hexes a side, with the opening swap.
 
 ## Making it more fun (suggested and approved 2026-12-24)
 

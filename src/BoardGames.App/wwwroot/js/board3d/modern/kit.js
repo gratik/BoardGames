@@ -137,3 +137,27 @@ export function hop(r, node, from, to, { height = 0.5, delay = 0, sound = 'land'
         done: () => { node.position.copyFrom(to); if (sound) r.sfx(sound); },
     });
 }
+
+/**
+ * A square board of rows × cols one-unit squares on a grid n wide, with letters along the bottom and
+ * numbers up the side. fill(r, c) gives a square's colour; extra(ctx, px, res) paints over the top.
+ */
+export function squareBoard(B, scene, mats, { name, rows, cols, n, fill, line = 'rgba(0,0,0,0.25)', edge, ink = '#fff', wood, beta = 0.72, border = 0.7, extra, first = 0 }) {
+    const w = cols + border, d = rows + border;
+    const at = i => { const r = Math.floor(i / n) - first, c = i % n; return [c - (cols - 1) / 2, (rows - 1) / 2 - r]; };
+    const board = startBoard(B, scene, mats, {
+        name, w, d, wood, beta, draw: (ctx, px, res) => {
+            speckle(ctx, w * res, d * res, edge);
+            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+                const [x, y] = px(c - cols / 2, rows / 2 - r);
+                ctx.fillStyle = fill(r, c); ctx.fillRect(x, y, res, res);
+                ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.strokeRect(x, y, res, res);
+            }
+            for (let c = 0; c < cols; c++) { const [x, y] = px(c - (cols - 1) / 2, -rows / 2 - border / 4); text(ctx, 'abcdefghij'[c], x, y, 22, ink); }
+            for (let r = 0; r < rows; r++) { const [x, y] = px(-cols / 2 - border / 4, (rows - 1) / 2 - r); text(ctx, `${rows - r}`, x, y, 22, ink); }
+            extra?.(ctx, px, res);
+        },
+    });
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const i = (r + first) * n + c; board.spot(i, ...at(i)); }
+    return board;
+}

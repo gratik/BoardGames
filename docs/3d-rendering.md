@@ -198,7 +198,6 @@ The board (`buildSurakarta`) is teak with a batik border; the grid, the two circ
 
 The board (`buildAmazons`) is a 10×10 of cream and forest-green squares in a wooden frame. Queens are Chess's queens; an arrow (`amazonArrow` in `pieces.js`) is a charred block with a cane shaft stuck in it, fletched in the shooter's colour. Arrows land with their own sound (`arrow`).
 
-
 ## Mū Tōrere
 
 The board (`buildMuTorere`) is a tōtara disc carved with the eight-point star, with a pāua inlay at the centre. `MUTORERE` in `boards.js` gives the ring points' positions; pieces are Go's stones.
@@ -210,6 +209,7 @@ The board (`buildHasamiShogi`) is Shogi's kaya board, 9×9 with no hand stands. 
 ## The Landlord's Game
 
 `buildLandlord` paints the 1904 board on one canvas: the ring of 40 spaces in the patent's colours (lots green, necessities blue, luxuries purple, franchises yellow), the title, and the patent's boxes in the middle. `landlordSpace` draws a space from its holder and the players on it: a little house in the holder's colour at the back, tokens in front. `landlordPurse` stacks banknotes by cash and leans a card in front reading the cash, the round and any notes, luxury tickets or jail; `landlordTreasury` heaps coins as the public treasury fills. `syncLandlord` walks a rolled token round the ring space by space, and flies it to jail or the poorhouse.
+
 ## L'Attaque
 
 `buildLAttaque` paints a printed battlefield, 9 × 10, with the three lakes as water; cells are `row*10+col`, column 9 left for the rules' state. Each piece is a standing card in a wooden foot (`lattaqueCard`). Its variant is its rank (`counts & 15`), which `BoardSceneState` blanks wherever the viewer mustn't know it (a hidden card is sent as owner and `Concealed`, like a domino's back), so a card shows its rank on both faces where the viewer knows it, and the crossed-sabres back on both where they don't: the board never shows which way a card faces. A card revealed in a battle wears a white cap and pennant. The backdrop (`paintMapRoom`) is a 1910 map room.
@@ -277,6 +277,18 @@ Paving ten units wide whatever the size, shapes left on the right, points and th
 Everything is in `turnToStone.js`: the round temple (`buildTurnToStone`, with `STONE` copying the layout in `TurnToStoneRules`: keep the two in step), the thieves and statues (`turnToStonePiece`), and a renderer mixin. The sisters stand on one node that turns, with a strip of light each that stops at the first thief or statue. The numbers 1, 2 and 3 at the rim and on the spaces a chosen thief can go to are the same numerals: move two spaces and the sisters stop at the 2. Pointing at a space previews their light there. `syncTurnToStone` plays a move out (the thief creeps, the sisters grind round a notch at a time, then flesh turns to stone, or a sack flies to the gang's stand); an undo or a jump in a replay is shown at once. A "zz" marks the thief who has to rest. Meshes with `unframed` set (the sisters) are left out of the camera's framing.
 
 The floor's texture has clear corners, so it has `alphaIndex = 0`: without it, lights lying on the far half are drawn first and vanish under it.
+
+## Under the Log
+
+Six-sided tiles on a forest floor, the tiles left on a log at each side (`modern/underTheLog.js`). A hex's whole pile is one piece, drawn from the count; `sync` lifts the top tile off it and hops it from where it was. The creatures are drawn on canvas in `CREATURES`.
+
+## Dameo
+
+A plain 8×8 board from the kit's `squareBoard`, with the draughts set's men and kings (`modern/dameo.js`). Pieces already jumped shrink and fade until the chain ends.
+
+## Tumbleweed
+
+Desert hexes and stacks of discs with their height on top (`modern/tumbleweed.js`). The board is the same width whatever its size; `board.markScale` keeps the last-move ring in proportion.
 
 ## Timberstack
 
@@ -434,6 +446,7 @@ The table (`buildDominoes`) is green baize in a wooden frame. `DOMINOES` in `boa
 - the boneyard is a face-down pile, its size from `BoneyardCell`'s count.
 
 Tiles are ivory with black pips and a brass spinner (`pieces.js` `domino`); the variant is `code|yaw`, and code 0 is a face-down tile. Doubles lie across the line. Hidden tiles reach JS with their owner but count 0, and the boneyard's order never does (`BoardSceneState`).
+
 ## Kōnane
 
 The board (`buildKonane`) is a *papamū*: a lava slab with a cup pecked in for each point, built for whichever size (6, 8 or 10) the game uses. The stones are Go's slate and shell (`goStone`), for black basalt and white coral. In the opening (fewer than two holes), `markers.js` rings the stones that may be lifted, which are the clickable cells, since a lift is a move from -1.
@@ -581,6 +594,9 @@ The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the
   - **Testing it:** throttle `requestAnimationFrame` in the console (`const raf = requestAnimationFrame.bind(window); window.requestAnimationFrame = cb => setTimeout(() => raf(cb), 60);`), then switch games. `console.info` logs each step.
 - Gotcha: `StandardMaterial.clone()` copies textures, and a copy of a canvas (`DynamicTexture`) is never ready, so the mesh silently stops drawing. The lacquer clone shares the original textures instead.
 - During a replay `GameBoard` renders `ReplayBoard` instead of the live board and accepts no input. Because the renderer diffs snapshots, stepping through a replay animates the moves.
+
+### The shared card table
+`traditional/cards.js` draws every game on C#'s `CardRules`: `cardTable({...})` takes the pack, the cloth, the size of a hand and where the cards in the middle lie, and returns the module. `traditional/faces.js` paints the Latin, German and tarot packs; the French one is Klondike's.
 
 ### Shax, Dara and Zamma
 Shax is Morabaraba's ground without the diagonals (`buildMorris`). Dara borrows Yoté's sand board (`buildYote`) with doum nuts and peeled sticks, and shows the pieces still to drop beside it (`traditional/dara.js`). Zamma is a 9 × 9 alquerque on tooled leather (`traditional/zamma.js`). `traditional/index.js` is merged into the table in `modern/index.js`, so a new traditional game needs only a module and a line there.

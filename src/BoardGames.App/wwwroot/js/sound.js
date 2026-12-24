@@ -391,6 +391,21 @@ window.tttSound = (function () {
             voice: 'marimba', tune: 'pentatonic', root: 64, beat: 0.12,
             land: () => { noise(0.04, { freq: 1900, q: 3, gain: 0.4 }); tone(420, 0.06, { gain: 0.1 }); },
         },
+        UnderTheLog: {
+            // A thick tile clacks down among the leaves.
+            voice: 'marimba', tune: 'pentatonic', root: 60, beat: 0.12,
+            land: () => { noise(0.05, { freq: 1300, q: 2.5, gain: 0.45 }); tone(300, 0.05, { gain: 0.12 }); },
+        },
+        Dameo: {
+            // A wooden man slid and set down.
+            voice: 'marimba', tune: 'diatonic', root: 60, beat: 0.12,
+            land: () => { noise(0.05, { freq: 1100, q: 2, gain: 0.4 }); tone(210, 0.06, { gain: 0.12 }); },
+        },
+        Tumbleweed: {
+            // Clay discs stacked on sand.
+            voice: 'marimba', tune: 'pentatonic', root: 62, beat: 0.12,
+            land: () => { noise(0.05, { freq: 1500, q: 2, gain: 0.4 }); tone(260, 0.06, { gain: 0.12 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.
@@ -418,6 +433,18 @@ window.tttSound = (function () {
         Shax: { voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.13, land: clack(1500), capture: knock(900, 150) },
         Dara: { voice: 'marimba', tune: 'pentatonic', root: 60, beat: 0.13, land: knock(300, 70), capture: knock(700, 160) },
         Zamma: { voice: 'oud', tune: 'minor', root: 55, beat: 0.13, land: knock(420, 100), capture: knock(800, 160) },
+        Sueca: {
+            voice: 'lute', tune: 'minor', root: 57, beat: 0.11,
+            land: () => { noise(0.03, { freq: 2500, q: 2, gain: 0.26 }); noise(0.05, { freq: 620, q: 0.8, gain: 0.1, delay: 0.01 }); },
+        },
+        Tarneeb: {
+            voice: 'oud', tune: 'phrygian', root: 57, beat: 0.11,
+            land: () => { noise(0.03, { freq: 2700, q: 2, gain: 0.26 }); noise(0.05, { freq: 620, q: 0.8, gain: 0.1, delay: 0.01 }); },
+        },
+        Briscola: {
+            voice: 'accordion', tune: 'major', root: 60, beat: 0.11,
+            land: () => { noise(0.03, { freq: 2500, q: 2, gain: 0.26 }); noise(0.05, { freq: 620, q: 0.8, gain: 0.1, delay: 0.01 }); },
+        },
         Morabaraba: { voice: 'marimba', tune: 'major', root: 62, beat: 0.13, land: thunk(900, 180), capture: knock(1100, 160) },
         Chamgonu: { voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.14, land: clack(1800), capture: knock(1300, 180) },
         Sprouts: { voice: 'piano', tune: 'major', root: 64, beat: 0.12, land: () => { noise(0.12, { freq: 4000, q: 1, gain: 0.08 }); } },
