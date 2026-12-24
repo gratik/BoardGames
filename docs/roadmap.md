@@ -14,7 +14,6 @@ None open.
 
 - [ ] **Game review: position in the piece games** — Chess, Xiangqi, Janggi, Shogi, Draughts and the other capturing games are weighed on pieces alone, so a move that only weakens the position (a broken king's shelter, a bad pawn structure) isn't mentioned. Each would need its own judge of position, checked against a strong engine.
 - [ ] **Game review for the games it still skips** — Go, Bao, Omweso, Amazons, Yoté, Senterej and Chinese Checkers aren't reviewed at all (scored at the end, several choices to a turn, or more than two players).
-- [ ] **Puzzles for more games** — a "capture" or "make a living group" goal would open up Go. Reversi, Shogi, Nine Men's Morris, Lines of Action, Alquerque, Kōnane and Fox and Geese have none yet.
 - [ ] **A stronger Spider computer** — at two and four suits it rarely wins.
 - [ ] **Six Feathers: "Report this question"**: a button that copies the question's number and text to send to Barry. Nothing is sent anywhere.
 

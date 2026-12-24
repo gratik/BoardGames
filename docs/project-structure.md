@@ -68,6 +68,8 @@ BoardGames.App/
 │   ├── Puzzles/
 │   │   ├── Puzzle.cs            # A set position (setup moves from the opening) and its goal
 │   │   ├── PuzzleCatalog.cs     # The puzzles per game, easiest first, and the daily puzzle
+│   │   ├── PuzzleSolver.cs      # Exact search: the defence in play, and the proof in the tests
+│   │   ├── GoLife.cs            # Whether a Go group is alive for certain (Benson's rule)
 │   │   ├── PuzzleSession.cs     # One attempt: solved / failed / playing, hint and solution
 │   │   └── TimeControl.cs       # A clock setting ("5+3") and the presets on offer
 │   ├── Personalities/
