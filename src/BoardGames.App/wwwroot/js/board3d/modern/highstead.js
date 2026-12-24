@@ -3,8 +3,10 @@ import { startBoard, speckle, text, swapPieces, hop } from './kit.js';
 
 const xz = i => [(i % 6) - 2, 2 - Math.floor(i / 6)];
 const STOREY = [[0.9, 0.34, '#e9dcc3'], [0.76, 0.3, '#e2cfae'], [0.6, 0.26, '#d8bf98']];
+/** The storeys in a count: 4 is three with a roof, 5 to 7 are none to two with a roof (the roofer's). */
+const storeys = n => n > 4 ? n - 5 : Math.min(3, n);
 /** How high the top of a building n storeys tall is. */
-const top = n => STOREY.slice(0, Math.min(3, n)).reduce((y, s) => y + s[1], 0);
+const top = n => STOREY.slice(0, storeys(n)).reduce((y, s) => y + s[1], 0);
 
 function build(B, scene, mats) {
     const board = startBoard(B, scene, mats, {
@@ -33,7 +35,7 @@ function piece(f, kind, owner, variant) {
     const B = f.B, [n, worker] = variant.split('|').map(Number);
     const root = f.root(`highstead-${variant}`);
     let y = 0;
-    STOREY.slice(0, Math.min(3, n)).forEach(([w, h, hex], k) => {
+    STOREY.slice(0, storeys(n)).forEach(([w, h, hex], k) => {
         const wall = B.MeshBuilder.CreateBox('house', { size: 1, width: w, height: h, depth: w }, f.scene);
         wall.position.y = y + h / 2; wall.parent = root;
         wall.material = f.mats.canvas(`house-${k}`, 256, 128, (ctx, cw, ch) => {
@@ -65,18 +67,21 @@ function piece(f, kind, owner, variant) {
     return root;
 }
 
-/** A builder hops from roof to roof; a new storey settles into place. */
+/** Builders hop from roof to roof (two of them, when one is pushed or swapped); a new storey settles into place. */
 function sync(r, state, next) {
-    const changed = swapPieces(r, next), had = e => e?.variant.endsWith('|1');
-    const from = changed.find(([, was, now]) => had(was) && !had(now)), to = changed.find(([, was, now]) => had(now) && !had(was));
-    if (to) {
-        const man = to[2].node.getChildTransformNodes(true).find(n => n.name.includes('builder'));
-        if (man) {
-            const end = man.position.clone();
-            const start = from ? r.cellPos(from[0]).subtract(r.cellPos(to[0])).add(new r.B.Vector3(0, top(parseInt(from[1].variant, 10)), 0)) : end.add(new r.B.Vector3(0, 1.4, 0));
-            hop(r, man, start, end, { height: from ? 0.45 : 0 });
-        }
-    } else for (const [i, , now] of changed) {
+    const changed = swapPieces(r, next), who = e => e?.variant.endsWith('|1') ? e.owner : 0;
+    let moved = false;
+    for (const [i, was, now] of changed) {
+        if (!who(now) || who(was) === who(now)) continue;
+        const man = now.node.getChildTransformNodes(true).find(n => n.name.includes('builder'));
+        if (!man) continue;
+        moved = true;
+        const from = changed.find(([, before, after]) => who(before) === who(now) && who(after) !== who(now));
+        const end = man.position.clone();
+        const start = from ? r.cellPos(from[0]).subtract(r.cellPos(i)).add(new r.B.Vector3(0, top(parseInt(from[1].variant, 10)), 0)) : end.add(new r.B.Vector3(0, 1.4, 0));
+        hop(r, man, start, end, { height: from ? 0.45 : 0 });
+    }
+    if (!moved) for (const [i, , now] of changed) {
         if (!now) continue;
         const end = r.cellPos(i);
         hop(r, now.node, end.add(new r.B.Vector3(0, 0.35, 0)), end, { height: 0 });
@@ -89,7 +94,7 @@ export default {
     variant: (state, i, p) => `${state.counts[i] ?? 0}|${p === 'Pawn' ? 1 : 0}`,
     /** Rings float at the height of the roof they are on. */
     mark(r, i, state) {
-        const y = top(state.counts[i] ?? 0), building = (state.counts[33] ?? 0) === 2;
+        const y = top(state.counts[i] ?? 0), building = [2, 4, 5, 7].includes(state.counts[33] ?? 0); // the steps that build
         const ring = r.ring(i, building ? '#f2c230' : r.colours.valid, 0.62, 0.05, true);
         ring.position.y += y;
     },

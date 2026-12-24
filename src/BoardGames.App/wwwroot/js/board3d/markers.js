@@ -514,7 +514,7 @@ export const markerMethods = {
                 });
             }
             // Ohvalhu: a leaf over every pit its owner couldn't fill this round.
-            if (game === 'Mancala' && state.size === 7) {
+            if (game === 'Mancala' && state.size >= 7) {
                 const { ring } = mancalaLayout(state.size);
                 for (const [i, cell] of this.board.cells) {
                     if (cell.store || !((state.counts[ring + 1] ?? 0) >> i & 1)) continue;

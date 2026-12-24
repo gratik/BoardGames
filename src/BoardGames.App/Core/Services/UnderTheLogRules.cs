@@ -13,9 +13,11 @@ namespace BoardGames.App.Core.Services;
 /// snail is hemmed in on all six sides loses.
 /// <para>
 /// The grid is 15 × 15. Its first 13 rows and columns are a field of hexes, odd rows half a hex to the right;
-/// a hex's count is the pile of tiles on it, four bits each from the bottom (kind + 1, + 8 for O's), and its
+/// a hex's count is the pile of tiles on it, four bits each from the bottom (kind + 1, + 8 for O's; the
+/// pillbug, which is always at the bottom, is 8 with <see cref="RedPillbug"/> added for O's), and its
 /// owner is the top tile's. The group is moved back to the middle whenever it reaches the edge of the field.
-/// Rows 13 and 14 are the tiles each side has left, a column a kind.
+/// Rows 13 and 14 are the tiles each side has left, a column a kind; <see cref="LastCell"/> keeps the last
+/// tile moved in games with the pillbug (count = its hex + 1, owner = who moved it).
 /// </para>
 /// </summary>
 public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IPositionHistoryRules, ICellLook
@@ -23,12 +25,13 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
     public GameType Type => GameType.UnderTheLog;
 
     public const int Size = 15, Field = 13, HandRow = 13, Middle = 6 * Size + 6;
-    public static readonly IReadOnlyList<string> Variants = ["Eleven tiles each", "Thirteen tiles each (with a ladybird and a gnat)"];
+    public static readonly IReadOnlyList<string> Variants = ["Eleven tiles each", "Thirteen tiles each (with a ladybird and a gnat)", "Fourteen tiles each (with a pillbug as well)"];
 
-    public const int Snail = 0, Beetle = 1, Cricket = 2, Spider = 3, Ant = 4, Ladybird = 5, Gnat = 6, Kinds = 7;
-    private static readonly string[] Names = ["snail", "beetle", "cricket", "spider", "ant", "ladybird", "gnat"];
-    private static readonly string[] Glyphs = ["🐌", "🪲", "🦗", "🕷", "🐜", "🐞", "🦟"];
-    private static readonly int[] Has = [1, 2, 3, 2, 3, 1, 1];
+    public const int Snail = 0, Beetle = 1, Cricket = 2, Spider = 3, Ant = 4, Ladybird = 5, Gnat = 6, Pillbug = 7, Kinds = 8;
+    public const int LastCell = HandRow * Size + 10, RedPillbug = 1 << 28;
+    private static readonly string[] Names = ["snail", "beetle", "cricket", "spider", "ant", "ladybird", "gnat", "pillbug"];
+    private static readonly string[] Glyphs = ["🐌", "🪲", "🦗", "🕷", "🐜", "🐞", "🦟", "🪳"];
+    private static readonly int[] Has = [1, 2, 3, 2, 3, 1, 1, 1];
 
     private readonly Random _random;
     public UnderTheLogRules() : this(new Random()) { }
@@ -56,20 +59,30 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
     private static Player PlayerOf(int side) => side == 1 ? Player.O : Player.X;
     private static Player Other(Player p) => p == Player.X ? Player.O : Player.X;
     public static string HexName(int cell) => $"{(char)('a' + cell % Size)}{Field - cell / Size}";
-    /// <summary>One tile as it is kept in a pile.</summary>
+    /// <summary>One tile as it is kept in a pile (not the pillbug: see <see cref="Pack"/>).</summary>
     public static int Tile(Player p, int kind) => kind + 1 + 8 * SideOf(p);
     public static string KindName(int kind) => Names[kind];
 
-    private static int HeightOf(int pile)
+    /// <summary>The tiles in a pile from the bottom, as kept on the board.</summary>
+    public static List<(Player Side, int Kind)> Layers(int pile)
     {
-        int h = 0;
-        for (; pile != 0; pile >>= 4) h++;
-        return h;
+        var tiles = new List<(Player, int)>();
+        bool red = (pile & RedPillbug) != 0;
+        for (int p = pile & (RedPillbug - 1); p != 0; p >>= 4)
+            tiles.Add((p & 15) == 8 ? (red ? Player.O : Player.X, Pillbug) : (PlayerOf((p & 15) >> 3), (p & 7) - 1));
+        return tiles;
     }
 
-    private static int TopOf(int pile)
+    /// <summary>A pile of tiles, from the bottom, as it is kept on the board.</summary>
+    public static int Pack(IReadOnlyList<(Player Side, int Kind)> tiles)
     {
-        while (pile > 15) pile >>= 4;
+        int pile = 0;
+        for (int i = 0; i < tiles.Count; i++)
+        {
+            var (side, kind) = tiles[i];
+            pile |= (kind == Pillbug ? 8 : Tile(side, kind)) << (4 * i);
+            if (kind == Pillbug && side == Player.O) pile |= RedPillbug;
+        }
         return pile;
     }
 
@@ -77,7 +90,7 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
     {
         if (!IsValidBoard(board)) return;
         foreach (var p in new[] { Player.X, Player.O })
-            for (int k = 0; k < (board.Variant == 1 ? Kinds : Ladybird); k++) SetHand(board, HandCell(p, k), p, Has[k]);
+            for (int k = 0; k < board.Variant switch { 0 => Ladybird, 1 => Pillbug, _ => Kinds }; k++) SetHand(board, HandCell(p, k), p, Has[k]);
     }
 
     private static void SetHand(Board board, int cell, Player p, int left)
@@ -89,7 +102,7 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
     /// <summary>Sets the pile of tiles on a hex.</summary>
     public static void SetPile(Board board, int cell, int pile)
     {
-        board.MakeMove(cell, pile == 0 ? Player.None : PlayerOf(TopOf(pile) >> 3), pile == 0 ? PieceType.None : PieceType.Pawn);
+        board.MakeMove(cell, pile == 0 ? Player.None : Layers(pile)[^1].Side, pile == 0 ? PieceType.None : PieceType.Pawn);
         board.SetCount(cell, pile);
     }
 
@@ -97,12 +110,16 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
 
     private sealed class Pos
     {
-        public readonly int[] Pile = new int[Size * Size];
+        /// <summary>Each pile, five bits a tile from the bottom: kind + 1, + 16 for the second side.</summary>
+        public readonly long[] Pile = new long[Size * Size];
         public readonly int[] Height = new int[Size * Size];
         public readonly int[][] Hand = [new int[Kinds], new int[Kinds]];
         public readonly int[] SnailAt = [-1, -1];
         public readonly int[] Placed = [0, 0];
         public int OnField;
+        /// <summary>With the pillbug: the hex of the last tile moved, which rests for a turn, and the side that moved it.</summary>
+        public int Last = -1, LastBy;
+        public readonly bool Rolls;
         /// <summary>The hexes that can't be left without splitting the group (worked out by <see cref="FindPins"/>).</summary>
         public readonly bool[] Pinned = new bool[Size * Size];
         private readonly int[] _order = new int[Size * Size], _low = new int[Size * Size];
@@ -113,33 +130,36 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
             for (int c = 0; c < Size * Field; c++)
             {
                 if (!IsHex(c) || board.GetCount(c) == 0) continue;
-                Pile[c] = board.GetCount(c);
-                Height[c] = HeightOf(Pile[c]);
-                OnField += Height[c];
-                for (int p = Pile[c]; p != 0; p >>= 4)
+                foreach (var (who, kind) in Layers(board.GetCount(c)))
                 {
-                    int t = p & 15;
-                    Placed[t >> 3]++;
-                    if ((t & 7) == Snail + 1) SnailAt[t >> 3] = c;
+                    int t = kind + 1 + 16 * SideOf(who);
+                    Placed[t >> 4]++;
+                    OnField++;
+                    Put(c, t);
                 }
             }
+            Rolls = board.Variant >= 2;
+            (Last, LastBy) = (board.GetCount(LastCell) - 1, SideOf(board[LastCell]));
             for (int s = 0; s < 2; s++) for (int k = 0; k < Kinds; k++) Hand[s][k] = board.GetCount(HandCell(PlayerOf(s), k));
         }
 
         public int Take(int cell)
         {
-            int shift = 4 * (--Height[cell]), t = Pile[cell] >> shift;
-            Pile[cell] &= (1 << shift) - 1;
+            int shift = 5 * (--Height[cell]), t = (int)(Pile[cell] >> shift);
+            Pile[cell] &= (1L << shift) - 1;
             return t;
         }
 
         public void Put(int cell, int tile)
         {
-            Pile[cell] |= tile << (4 * Height[cell]++);
-            if ((tile & 7) == Snail + 1) SnailAt[tile >> 3] = cell;
+            Pile[cell] |= (long)tile << (5 * Height[cell]++);
+            if ((tile & 15) == Snail + 1) SnailAt[tile >> 4] = cell;
         }
 
-        public int Top(int cell) => Pile[cell] >> (4 * (Height[cell] - 1));
+        public int Top(int cell) => (int)(Pile[cell] >> (5 * (Height[cell] - 1)));
+
+        /// <summary>Whether the tile on top here was moved by the other side a moment ago, and so may not be moved.</summary>
+        private bool Rests(int cell, int side) => cell == Last && LastBy != side;
 
         public void FindPins()
         {
@@ -185,7 +205,7 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
                 foreach (int n in Round[c])
                 {
                     if (n < 0 || Pile[n] == 0) continue;
-                    if (Top(n) >> 3 == side) mine = true; else theirs = true;
+                    if (Top(n) >> 4 == side) mine = true; else theirs = true;
                 }
                 if (Placed[side] == 0 ? theirs : mine && !theirs) list.Add(c);
             }
@@ -208,8 +228,8 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
         public void Moves(int cell, HashSet<int> into)
         {
             if (Height[cell] == 0 || (Height[cell] == 1 && Pinned[cell])) return;
-            int tile = Top(cell), kind = (tile & 7) - 1;
-            if (SnailAt[tile >> 3] < 0) return; // nothing moves until its snail is out
+            int tile = Top(cell), kind = (tile & 15) - 1;
+            if (SnailAt[tile >> 4] < 0 || Rests(cell, tile >> 4)) return; // nothing moves until its snail is out
             Take(cell);
             if (kind != Gnat) As(Height[cell] > 0 ? Beetle : kind, cell, into);
             else if (Height[cell] > 0) As(Beetle, cell, into);
@@ -219,14 +239,45 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
                 foreach (int n in Round[cell])
                 {
                     if (n < 0 || Pile[n] == 0) continue;
-                    int k = (Top(n) & 7) - 1;
+                    int k = (Top(n) & 15) - 1;
                     if ((done & 1 << k) != 0) continue;
                     done |= 1 << k;
                     As(k, cell, into);
                 }
             }
             into.Remove(cell);
-            Pile[cell] |= tile << (4 * Height[cell]++);
+            Pile[cell] |= (long)tile << (5 * Height[cell]++);
+        }
+
+        /// <summary>
+        /// The tiles, of either side, that <paramref name="side"/>'s pillbug (or its gnat, touching a pillbug) can
+        /// roll over its back: up from one side of it and down on an empty hex at another.
+        /// </summary>
+        public void RollMoves(int side, Action<int, int> add)
+        {
+            if (!Rolls || SnailAt[side] < 0) return;
+            for (int q = 0; q < Size * Field; q++)
+            {
+                if (Height[q] != 1 || Top(q) >> 4 != side || Rests(q, side) || !CanRoll(q)) continue;
+                for (int d = 0; d < 6; d++)
+                {
+                    int n = Round[q][d];
+                    if (n < 0 || Height[n] != 1 || Pinned[n] || Rests(n, side)) continue;
+                    int tile = Take(n);
+                    if (Step(n, (d + 3) % 6, q))
+                        for (int e = 0; e < 6; e++)
+                            if (Round[q][e] is var to and >= 0 && to != n && Pile[to] == 0 && Step(q, e, to)) add(n, to);
+                    Put(n, tile);
+                }
+            }
+        }
+
+        private bool CanRoll(int cell)
+        {
+            int kind = (Top(cell) & 15) - 1;
+            if (kind != Gnat) return kind == Pillbug;
+            foreach (int n in Round[cell]) if (n >= 0 && Pile[n] != 0 && (Top(n) & 15) - 1 == Pillbug) return true;
+            return false;
         }
 
         private void As(int kind, int cell, HashSet<int> into)
@@ -235,6 +286,7 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
             switch (kind)
             {
                 case Snail:
+                case Pillbug:
                 case Beetle:
                     for (int d = 0; d < 6; d++)
                         if (round[d] is var n and >= 0 && (kind == Beetle || Pile[n] == 0) && Step(cell, d, n)) into.Add(n);
@@ -316,37 +368,44 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
             p.Moves(c, to);
             if (to.Count > 0) list.Add(c);
         }
+        p.RollMoves(side, (from, _) => { if (!list.Contains(from)) list.Add(from); });
         return list;
     }
 
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
     {
-        if (!IsValidBoard(board) || from < 0 || from >= board.CellCount || player is not (Player.X or Player.O) || board[from] != player) return [];
+        if (!IsValidBoard(board) || from < 0 || from >= board.CellCount || player is not (Player.X or Player.O) || board[from] == Player.None) return [];
         var p = new Pos(board);
-        if (IsHand(from)) return p.MayPlace(SideOf(player), from % Size) ? p.Openings(SideOf(player)) : [];
+        if (IsHand(from)) return board[from] != player ? [] : p.MayPlace(SideOf(player), from % Size) ? p.Openings(SideOf(player)) : [];
         p.FindPins();
         var to = new HashSet<int>();
-        p.Moves(from, to);
+        if (board[from] == player) p.Moves(from, to);
+        p.RollMoves(SideOf(player), (tile, hex) => { if (tile == from) to.Add(hex); });
         return [.. to.Order()];
     }
 
     public void ExecuteMove(Board board, int from, int to, Player player)
     {
         if (!GetValidDestinations(board, from, player).Contains(to)) throw new InvalidOperationException("That tile can't go there.");
-        int tile;
+        (Player, int) tile;
         if (IsHand(from))
         {
-            tile = Tile(player, from % Size);
+            tile = (player, from % Size);
             SetHand(board, from, player, board.GetCount(from) - 1);
         }
         else
         {
-            int pile = board.GetCount(from), shift = 4 * (HeightOf(pile) - 1);
-            tile = pile >> shift;
-            SetPile(board, from, pile & ((1 << shift) - 1));
+            var pile = Layers(board.GetCount(from));
+            tile = pile[^1];
+            SetPile(board, from, Pack(pile[..^1]));
         }
-        int under = board.GetCount(to);
-        SetPile(board, to, under | tile << (4 * HeightOf(under)));
+        SetPile(board, to, Pack([.. Layers(board.GetCount(to)), tile]));
+        if (board.Variant >= 2)
+        {
+            bool placed = IsHand(from); // a tile just placed may be rolled at once
+            board.MakeMove(LastCell, placed ? Player.None : player, PieceType.None);
+            board.SetCount(LastCell, placed ? 0 : to + 1);
+        }
         Recentre(board);
     }
 
@@ -361,6 +420,7 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
         if (down == 0 && across == 0) return;
         foreach (var t in tiles) SetPile(board, t.R * Size + t.C, 0);
         foreach (var t in tiles) SetPile(board, (t.R + down) * Size + t.C + across, t.Pile);
+        if (board.GetCount(LastCell) > 0) board.SetCount(LastCell, board.GetCount(LastCell) + down * Size + across);
     }
 
     public int[]? GetWinningLine(Board board)
@@ -376,7 +436,7 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
 
     private const int Win = 100_000;
     private static readonly int[] Danger = [0, 8, 22, 45, 90, 170, Win];
-    private static readonly int[] FreeWorth = [6, 16, 10, 8, 20, 14, 14];
+    private static readonly int[] FreeWorth = [6, 16, 10, 8, 20, 14, 14, 16];
 
     /// <summary>
     /// How well things stand for a side: its snail's danger, tiles free to move, beetles on top. The bold
@@ -388,22 +448,22 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
         for (int s = 0; s < 2; s++)
         {
             int mine = -Danger[p.Hemmed(s)] * (bold == 1 - s ? 3 : 2) / 2;
-            if (p.SnailAt[s] is var q and >= 0 && p.Top(q) >> 3 != s) mine -= 60; // sat on by the other side
+            if (p.SnailAt[s] is var q and >= 0 && p.Top(q) >> 4 != s) mine -= 60; // sat on by the other side
             score += s == side ? mine : -mine;
         }
         for (int c = 0; c < Size * Field; c++)
         {
             if (p.Height[c] == 0) continue;
-            int t = p.Top(c), kind = (t & 7) - 1;
+            int t = p.Top(c), kind = (t & 15) - 1;
             int worth = p.Height[c] > 1 ? 30 : p.Pinned[c] ? 0 : FreeWorth[kind];
-            if (worth > 0 && p.Height[c] == 1 && kind is Snail or Spider or Ant)
+            if (worth > 0 && p.Height[c] == 1 && kind is Snail or Spider or Ant or Pillbug)
             {
                 // Shut in on the ground: five or six neighbours leave no way out.
                 int n = 0;
                 foreach (int x in Round[c]) if (x >= 0 && p.Pile[x] != 0) n++;
                 if (n >= 5) worth = 0;
             }
-            score += t >> 3 == side ? worth : -worth;
+            score += t >> 4 == side ? worth : -worth;
         }
         return score;
     }
@@ -436,11 +496,17 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
             var to = new HashSet<int>();
             for (int c = 0; c < Size * Field; c++)
             {
-                if (p.Height[c] == 0 || p.Top(c) >> 3 != side) continue;
+                if (p.Height[c] == 0 || p.Top(c) >> 4 != side) continue;
                 to.Clear();
                 p.Moves(c, to);
                 foreach (int t in to) list.Add(new Play(c, t));
             }
+            int own = list.Count;
+            p.RollMoves(side, (from, t) =>
+            {
+                var roll = new Play(from, t);
+                if (p.Top(from) >> 4 != side || list.IndexOf(roll, 0, own) < 0) list.Add(roll); // it may have been able to go there itself
+            });
             var open = p.Openings(side);
             for (int k = 0; k < Kinds; k++)
                 if (p.MayPlace(side, k)) foreach (int t in open) list.Add(new Play(FromHand + k, t));
@@ -490,15 +556,17 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
         /// <summary>The value to the other side of the position after a play.</summary>
         public int After(Play m, int side, int depth, int alpha, int beta, int ply = 1)
         {
-            int tile, kind = m.From - FromHand, snail = p.SnailAt[side];
-            if (kind >= 0) { tile = kind + 1 + 8 * side; p.Hand[side][kind]--; p.Placed[side]++; p.OnField++; }
+            int tile, kind = m.From - FromHand;
+            var (mine, theirs, last, by) = (p.SnailAt[side], p.SnailAt[1 - side], p.Last, p.LastBy);
+            if (kind >= 0) { tile = kind + 1 + 16 * side; p.Hand[side][kind]--; p.Placed[side]++; p.OnField++; }
             else tile = p.Take(m.From);
             p.Put(m.To, tile);
+            if (p.Rolls) (p.Last, p.LastBy) = (kind >= 0 ? -1 : m.To, side);
             int v = Value(1 - side, depth - 1, alpha, beta, ply);
             p.Take(m.To);
             if (kind >= 0) { p.Hand[side][kind]++; p.Placed[side]--; p.OnField--; }
             else p.Put(m.From, tile);
-            p.SnailAt[side] = snail;
+            (p.SnailAt[side], p.SnailAt[1 - side], p.Last, p.LastBy) = (mine, theirs, last, by);
             return v;
         }
     }
@@ -551,12 +619,15 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
         int side = SideOf(toMove);
         if (p.Placed[side] == 0) return "Pick any tile but the snail and place it.";
         if (p.SnailAt[side] < 0) return p.Placed[side] == 3 ? "Your fourth tile must be the snail. It has to touch your own tiles only." : "Place a tile where it touches your own tiles only. Nothing can move until your snail is out.";
+        string roll = "";
+        p.FindPins();
+        p.RollMoves(side, (from, _) => { if (board[from] != toMove) roll = " Your pillbug can roll a tile of theirs over its back: click that tile."; });
         return p.Hemmed(side) switch
         {
             5 => "Your snail has one side free! Place a tile, or move one.",
             4 => "Your snail has two sides free. Place a tile, or move one.",
             _ => "Place a tile where it touches your own tiles only, or move one. Hem the other snail in on all six sides.",
-        };
+        } + roll;
     }
 
     public string? Describe(Board before, Board after, int from, int to, Player mover)
@@ -564,7 +635,9 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
         if (!IsValidBoard(before)) return null;
         string Cap(int kind) => char.ToUpperInvariant(Names[kind][0]) + Names[kind][1..];
         if (IsHand(from)) return $"{Cap(from % Size)} to {HexName(to)}";
-        return $"{Cap((TopOf(before.GetCount(from)) & 7) - 1)} {HexName(from)}–{HexName(to)}{(before.GetCount(to) > 0 ? ", climbing on top" : "")}";
+        var (owner, moved) = Layers(before.GetCount(from))[^1];
+        if (owner != mover) return $"rolls the {(owner == Player.X ? "blue" : "red")} {Names[moved]} over, {HexName(from)}–{HexName(to)}";
+        return $"{Cap(moved)} {HexName(from)}–{HexName(to)}{(before.GetCount(to) > 0 ? ", climbing on top" : "")}";
     }
 
     // ── How the cells look ──────────────────────────────────────────
@@ -579,14 +652,14 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
         if (IsHand(cell)) return $"{Colour(cell / Size - HandRow)} {Names[cell % Size]}, {(count == 0 ? "none" : $"{count}")} left to place";
         if (!IsHex(cell)) return "Off the field";
         if (count == 0) return $"{HexName(cell)}, empty";
-        int top = TopOf(count);
-        return $"{HexName(cell)}, {Colour(top >> 3)} {Names[(top & 7) - 1]}{(count > 15 ? $" on top of {HeightOf(count) - 1}" : "")}";
+        var pile = Layers(count);
+        return $"{HexName(cell)}, {Colour(SideOf(pile[^1].Side))} {Names[pile[^1].Kind]}{(pile.Count > 1 ? $" on top of {pile.Count - 1}" : "")}";
     }
 
     (string, string) ICellLook.Face(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
-        if (count == 0) return ("", IsHex(cell) ? "" : "look-off");
+        if (count == 0 || cell == LastCell) return ("", IsHex(cell) ? "" : "look-off");
         string look = owner == Player.X ? "look-x" : "look-o";
-        return IsHand(cell) ? ($"{Glyphs[cell % Size]}{count}", look) : (Glyphs[(TopOf(count) & 7) - 1], look);
+        return IsHand(cell) ? ($"{Glyphs[cell % Size]}{count}", look) : (Glyphs[Layers(count)[^1].Kind], look);
     }
 }

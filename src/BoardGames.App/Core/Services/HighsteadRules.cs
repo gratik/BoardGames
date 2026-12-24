@@ -13,20 +13,64 @@ namespace BoardGames.App.Core.Services;
 /// at most one storey up (any way down), and then adds a storey, or a roof on a third storey, to a square
 /// next to where it stands. Stepping up onto a third storey wins. A side whose builders can't step loses.
 /// <para>
-/// The grid is 6 × 6: the hilltop is the top-left 5 × 5, a cell's count its storeys (4 = roofed), its owner
-/// the builder on it. Row 5 keeps the turn: <see cref="TurnCell"/> (owner = to act),
-/// <see cref="BuilderCell"/> (the cell of the builder that has just stepped, + 1), <see cref="WinnerCell"/>
-/// (owner) and <see cref="StepCell"/> (count = the <see cref="Step"/>).
+/// Three play each for themselves, and one who can't step drops out; four play as two pairs, partners
+/// taking turns to move the same two builders. In the second rule set each side has a <see cref="Power"/>:
+/// the first player lays out as many as there are sides, and gets the one the others leave.
+/// </para>
+/// <para>
+/// The grid is 6 × 6: the hilltop is the top-left 5 × 5, a cell's count its storeys (4 = roofed at full
+/// height, 5 to 7 = roofed on 0 to 2 storeys), its owner the builder on it. The rest keeps the turn, as
+/// <see cref="HighsteadPosition"/> reads and writes it.
 /// </para>
 /// </summary>
-public sealed class HighsteadRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, ICellLook
+public sealed class HighsteadRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions, ICellLook
 {
     public GameType Type => GameType.Highstead;
 
     public const int Size = 6, Side = 5, Roof = 4, BuildersEach = 2;
     public const int TurnCell = 30, BuilderCell = 31, WinnerCell = 32, StepCell = 33;
+    /// <summary>The side whose builder climbed last turn with <see cref="Power.HeavyBoots"/> (owner).</summary>
+    public const int ClimbedCell = 23;
+    /// <summary>Each side's power (count = the <see cref="Power"/> + 1), and the powers laid out to choose from.</summary>
+    public static readonly IReadOnlyList<int> PowerCells = [5, 11, 17], OfferCells = [34, 35, 29];
 
-    public enum Step { Place = 0, Move = 1, Build = 2 }
+    public static readonly IReadOnlyList<string> Variants = ["Usual game", "With a special power each"];
+    public static readonly int[] PlayerCounts = [2, 3, 4];
+
+    public enum Step
+    {
+        Place = 0, Move = 1, Build = 2,
+        /// <summary>A nimble builder may step once more, or stay.</summary>
+        StepAgain = 3,
+        /// <summary>A mason or stacker may build once more, or leave it.</summary>
+        BuildAgain = 4,
+        /// <summary>An early bird builds before stepping…</summary>
+        BuildFirst = 5,
+        /// <summary>…and then may not climb.</summary>
+        MoveAfter = 6,
+        /// <summary>A roofer puts a roof on a building of any height.</summary>
+        RoofAny = 7,
+        Offer = 8, Pick = 9,
+    }
+
+    public enum Power { Nimble, Mason, Stacker, Shover, Trader, Roofer, Jumper, EarlyBird, HeavyBoots }
+
+    private static readonly (string Name, string Does)[] PowerWords =
+    [
+        ("Nimble", "your builder may step twice, but not back to where it started"),
+        ("Mason", "you may build twice, on two different squares"),
+        ("Stacker", "you may add a second storey on top of the one you just built, but not a roof"),
+        ("Shover", "you may step into a rival's square and push them straight on, if the square behind is free"),
+        ("Trader", "you may step into a rival's square and swap places"),
+        ("Roofer", "you may put a roof on a building of any height"),
+        ("Jumper", "you also win by stepping down two storeys or more"),
+        ("Early Bird", "you may build before you step as well as after, if you don't climb"),
+        ("Heavy Boots", "after one of your builders climbs, nobody else can climb until your next turn"),
+    ];
+    public static string PowerName(Power p) => PowerWords[(int)p].Name;
+
+    /// <summary>Encoded "from" of the buttons: laying out a power, picking one (each + the power), going on without the extra step or build, and switching to or from the special build.</summary>
+    public const int OfferFrom = 200_000, PickFrom = 201_000, SkipFrom = 202_000, SwitchFrom = 203_000;
 
     private readonly Random _random;
     public HighsteadRules() : this(new Random()) { }
@@ -36,94 +80,65 @@ public sealed class HighsteadRules : IGameRules, IAiMoveProvider, IPhaseDescribe
     public static bool IsSquare(int cell) => cell >= 0 && cell / Size < Side && cell % Size < Side;
     public static int Cell(int row, int col) => row * Size + col;
     public static string SquareName(int cell) => $"{(char)('a' + cell % Size)}{Side - cell / Size}";
-    private static readonly int[] Squares = [.. Enumerable.Range(0, Size * Side).Where(IsSquare)];
-    private static readonly int[][] Next = [.. Enumerable.Range(0, Size * Size).Select(c => !IsSquare(c) ? [] :
+    internal static readonly int[] Squares = [.. Enumerable.Range(0, Size * Side).Where(IsSquare)];
+    internal static readonly int[][] Next = [.. Enumerable.Range(0, Size * Size).Select(c => !IsSquare(c) ? [] :
         Squares.Where(s => s != c && Math.Abs(s / Size - c / Size) <= 1 && Math.Abs(s % Size - c % Size) <= 1).ToArray())];
 
     public static Step StepOf(Board board) => (Step)board.GetCount(StepCell);
     public static int Storeys(Board board, int cell) => board.GetCount(cell);
-    private static Player Other(Player p) => p == Player.X ? Player.O : Player.X;
+    /// <summary>The side a player plays for: with four, partners share the builders of the first of them.</summary>
+    public static Player SideOf(Board board, Player p) => board.Players == 4 && p > Player.O ? p - 2 : p;
+    /// <summary>A side's power, if the game has them and it has been given out.</summary>
+    public static Power? PowerOf(Board board, Player side) =>
+        side is >= Player.X and <= Player.P3 && board.GetCount(PowerCells[(int)side - 1]) is var n and > 0 ? (Power)(n - 1) : null;
 
     public void InitializeBoard(Board board)
     {
-        if (IsValidBoard(board)) board.MakeMove(TurnCell, Player.X, PieceType.None);
+        if (!IsValidBoard(board)) return;
+        board.MakeMove(TurnCell, Player.X, PieceType.None);
+        if (board.Variant == 1) board.SetCount(StepCell, (int)Step.Offer);
     }
 
     public GameResult CheckResult(Board board, Player playerToMove = Player.None)
     {
         if (!IsValidBoard(board)) return GameResult.InProgress;
         if (board[WinnerCell] != Player.None) return board[WinnerCell].WinFor();
-        var mover = board[TurnCell];
-        return StepOf(board) == Step.Move && !Squares.Any(s => board[s] == mover && Steps(board, s).Any()) ? Other(mover).WinFor() : GameResult.InProgress;
+        var p = HighsteadPosition.Read(board);
+        return p.Stuck ? PlayerOf(1 - p.Side).WinFor() : GameResult.InProgress;
     }
 
-    private static IEnumerable<int> Steps(Board board, int from) =>
-        Next[from].Where(t => board[t] == Player.None && board.GetCount(t) < Roof && board.GetCount(t) <= board.GetCount(from) + 1);
-
-    private static IEnumerable<int> Builds(Board board, int from) => Next[from].Where(t => board[t] == Player.None && board.GetCount(t) < Roof);
+    private static Player PlayerOf(int side) => (Player)(side + 1);
 
     private static bool CanAct(Board board, Player p) => IsValidBoard(board) && p != Player.None && board[TurnCell] == p && board[WinnerCell] == Player.None;
 
-    public IReadOnlyList<int> GetAvailableMoves(Board board, Player player)
-    {
-        if (!CanAct(board, player)) return [];
-        return StepOf(board) switch
-        {
-            Step.Place => [-1],
-            Step.Build => [board.GetCount(BuilderCell) - 1],
-            _ => Squares.Where(s => board[s] == player && Steps(board, s).Any()).ToList(),
-        };
-    }
+    public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) =>
+        CanAct(board, player) ? HighsteadPosition.Read(board).Moves().Select(m => m.From).Distinct().ToList() : [];
 
-    public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
-    {
-        if (!CanAct(board, player)) return [];
-        switch (StepOf(board))
-        {
-            case Step.Place: return from == -1 ? Squares.Where(s => board[s] == Player.None).ToList() : [];
-            case Step.Build: return from == board.GetCount(BuilderCell) - 1 ? Builds(board, from).ToList() : [];
-            default: return IsSquare(from) && board[from] == player ? Steps(board, from).ToList() : [];
-        }
-    }
-
-    /// <summary>A square's piece: a builder, a building with nobody on it, or nothing.</summary>
-    private static void Put(Board board, int cell, Player builder)
-    {
-        int storeys = board.GetCount(cell);
-        board.MakeMove(cell, builder, builder != Player.None ? PieceType.Pawn : storeys > 0 ? PieceType.Rook : PieceType.None);
-    }
+    public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player) =>
+        CanAct(board, player) ? HighsteadPosition.Read(board).Moves().Where(m => m.From == from).Select(m => m.To).ToList() : [];
 
     public void ExecuteMove(Board board, int from, int to, Player player)
     {
         if (!GetValidDestinations(board, from, player).Contains(to)) throw new InvalidOperationException("A builder can't do that there.");
-        switch (StepOf(board))
-        {
-            case Step.Place:
-                Put(board, to, player);
-                if (Squares.Count(s => board[s] == player) < BuildersEach) return;
-                board.MakeMove(TurnCell, Other(player), PieceType.None);
-                if (player == Player.O) board.SetCount(StepCell, (int)Step.Move);
-                return;
-            case Step.Move:
-                bool wins = board.GetCount(to) == 3 && board.GetCount(from) < 3;
-                Put(board, from, Player.None);
-                Put(board, to, player);
-                if (wins) { board.MakeMove(WinnerCell, player, PieceType.None); return; }
-                board.SetCount(BuilderCell, to + 1);
-                board.SetCount(StepCell, (int)Step.Build);
-                return;
-            default:
-                board.SetCount(to, board.GetCount(to) + 1);
-                Put(board, to, Player.None);
-                board.SetCount(BuilderCell, 0);
-                board.SetCount(StepCell, (int)Step.Move);
-                board.MakeMove(TurnCell, Other(player), PieceType.None);
-                return;
-        }
+        HighsteadPosition.Read(board).Play(new(from, to)).Write(board);
     }
 
-    public int[]? GetWinningLine(Board board) =>
-        IsValidBoard(board) && board[WinnerCell] is var w && w != Player.None ? Squares.Where(s => board[s] == w && board.GetCount(s) == 3).Take(1).ToArray() : null;
+    public IReadOnlyList<GameAction> GetActions(Board board, Player player)
+    {
+        if (!CanAct(board, player)) return [];
+        var step = StepOf(board);
+        return HighsteadPosition.Read(board).Moves().Where(m => m.From >= OfferFrom).Select(m => new GameAction(
+            m.From >= SwitchFrom ? step switch { Step.Build => "Build a roof here instead", Step.RoofAny => "Build a storey instead", Step.Move => "Build before stepping", _ => "Step first after all" }
+            : m.From >= SkipFrom ? step == Step.StepAgain ? "Stay here and build" : "That's enough building"
+            : PowerName((Power)(m.From % 1000)), m.From, m.To, Primary: m.From is >= SkipFrom and < SwitchFrom)).ToList();
+    }
+
+    public int[]? GetWinningLine(Board board)
+    {
+        if (!IsValidBoard(board) || board[WinnerCell] is not (var w and not Player.None)) return null;
+        int at = board.GetCount(BuilderCell) - 1;
+        return at >= 0 ? [at] : Squares.Where(s => board[s] == w && board.GetCount(s) == 3).Take(1).ToArray();
+    }
 
     public int GetPointers(int index) => 0;
 
@@ -150,6 +165,9 @@ public sealed class HighsteadRules : IGameRules, IAiMoveProvider, IPhaseDescribe
         return p;
     }
 
+    /// <summary>Whether the game has just two sides and no powers, so that the quicker search below knows it all.</summary>
+    private static bool IsPlain(Board board) => board.Variant == 0 && board.Players != 3;
+
     private const int Win = 100_000;
     private static readonly int[] HeightWorth = [0, 40, 100, 160];
 
@@ -175,6 +193,8 @@ public sealed class HighsteadRules : IGameRules, IAiMoveProvider, IPhaseDescribe
     public int HeuristicEvaluate(Board board, Player maximizer)
     {
         if (!IsValidBoard(board)) return 0;
+        maximizer = SideOf(board, maximizer);
+        if (!IsPlain(board)) return HighsteadPosition.Read(board, (int)maximizer - 1).Score();
         var p = Read(board);
         int me = maximizer == Player.O ? 1 : 0;
         return Standing(p, me) - Standing(p, 1 - me);
@@ -273,6 +293,17 @@ public sealed class HighsteadRules : IGameRules, IAiMoveProvider, IPhaseDescribe
             if (difficulty == Difficulty.Easy) return free[_random.Next(free.Count)];
             return free.OrderBy(s => Math.Max(Math.Abs(s / Size - 2), Math.Abs(s % Size - 2))).ThenBy(_ => _random.Next()).First();
         }
+        player = SideOf(board, player);
+        if (!IsPlain(board))
+        {
+            var start = HighsteadPosition.Read(board, (int)player - 1);
+            var moves = start.Sensible();
+            bool guess = StepOf(board) is Step.Offer or Step.Pick || difficulty == Difficulty.Easy && _random.NextDouble() < 0.4;
+            // Depth counts steps and builds: a win is found by looking to the other sides' next step.
+            var m = guess ? moves[_random.Next(moves.Count)]
+                : TurnSearch.Best<HighsteadPosition, HighsteadMove>(start, difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => 4, _ => 14 }, difficulty == Difficulty.Hard ? 900 : 400, _random);
+            return (m.From + 1) * 10000 + m.To;
+        }
         var p = Read(board);
         int side = player == Player.O ? 1 : 0;
         var (depth, ms) = difficulty == Difficulty.Hard ? (6, 700) : (2, 400);
@@ -280,7 +311,7 @@ public sealed class HighsteadRules : IGameRules, IAiMoveProvider, IPhaseDescribe
         if (StepOf(board) == Step.Build)
         {
             int at = board.GetCount(BuilderCell) - 1, b = Array.IndexOf(p.Who, at);
-            var builds = Builds(board, at).Select(s => new Turn(b, at, s)).ToList();
+            var builds = GetValidDestinations(board, at, board[TurnCell]).Select(s => new Turn(b, at, s)).ToList();
             if (difficulty == Difficulty.Easy && _random.NextDouble() < 0.4) turn = builds[_random.Next(builds.Count)];
             else turn = Best(p, side, builds, depth, ms);
             return (at + 1) * 10000 + turn.Build;
@@ -298,23 +329,58 @@ public sealed class HighsteadRules : IGameRules, IAiMoveProvider, IPhaseDescribe
     public string? DescribePhase(Board board, Player toMove)
     {
         if (!CanAct(board, toMove)) return null;
-        return StepOf(board) switch
+        var side = SideOf(board, toMove);
+        string team = board.Players == 4 ? $"You move {Colour(side)}'s builders, in turn with your partner. " : "";
+        string text = StepOf(board) switch
         {
-            Step.Place => Squares.Any(s => board[s] == toMove) ? "Place your second builder on any free square." : "Place your first builder on any free square.",
+            Step.Offer => $"Lay out {Sides(board)} powers. The others choose first, and you get the one that's left.",
+            Step.Pick => "Choose your power. " + string.Join(" ", OfferCells.Select(c => board.GetCount(c)).Where(n => n > 0).Select(n => $"{PowerWords[n - 1].Name}: {PowerWords[n - 1].Does}.")),
+            Step.Place => board.Players == 4 ? "Place a builder on any free square." : Squares.Any(s => board[s] == side) ? "Place your second builder on any free square." : "Place your first builder on any free square.",
             Step.Move => "Step one of your builders to a neighbouring square, up at most one storey. Stepping onto a third storey wins.",
+            Step.StepAgain => "Step the same builder again, or stay and build.",
+            Step.BuildAgain => PowerOf(board, side) == Power.Stacker ? "Add another storey on top, or leave it." : "Build on a second square, or leave it.",
+            Step.BuildFirst => "Click a builder, then the square it builds on. After that it must step without climbing.",
+            Step.MoveAfter => "Now step that builder. It can't climb this turn.",
+            Step.RoofAny => "Click any square next to that builder to put a roof on it.",
             _ => "Now build next to that builder: add a storey, or a roof on a third storey.",
         };
+        if (StepOf(board) is Step.Move && board[ClimbedCell] is var boots and not Player.None && boots != side) text += $" You can't climb this turn: {Colour(boots)} has just climbed in heavy boots.";
+        return team + text + PowersText(board, side);
     }
+
+    private static int Sides(Board board) => board.Players == 3 ? 3 : 2;
+
+    private static string Colour(Player side) => side switch { Player.X => "Blue", Player.O => "Red", _ => "Green" };
+
+    /// <summary>What everyone's power is, the reader's own first.</summary>
+    private static string PowersText(Board board, Player side)
+    {
+        if (PowerOf(board, side) is not { } mine || StepOf(board) is Step.Offer or Step.Pick) return "";
+        var others = Enumerable.Range(1, Sides(board)).Select(n => (Player)n).Where(p => p != side && PowerOf(board, p) is not null)
+            .Select(p => $"{Colour(p)} is {PowerName(PowerOf(board, p)!.Value)}: {PowerWords[(int)PowerOf(board, p)!.Value].Does.Replace("your ", "their ").Replace("you ", "they ")}.");
+        return $" You are {PowerName(mine)}: {PowerWords[(int)mine].Does}. {string.Join(" ", others)}";
+    }
+
+    public string? DescribeResult(Board board, Func<Player, string> name) =>
+        IsValidBoard(board) && board.Players == 4 && CheckResult(board).Winner() is var w and not Player.None ? $"{name(w)} and {name(w + 2)} win." : null;
 
     public string? Describe(Board before, Board after, int from, int to, Player mover)
     {
         if (!IsValidBoard(before)) return null;
-        return StepOf(before) switch
+        if (from >= SwitchFrom) return StepOf(after) switch { Step.BuildFirst => "will build before stepping", Step.RoofAny => "will build a roof", _ => "thinks again" };
+        if (from >= SkipFrom) return StepOf(before) == Step.StepAgain ? "stays there" : "stops building";
+        if (from >= PickFrom) return $"takes {PowerName((Power)(from - PickFrom))}";
+        if (from >= OfferFrom) return $"lays out {PowerName((Power)(from - OfferFrom))}";
+        switch (StepOf(before))
         {
-            Step.Place => $"Builder on {SquareName(to)}",
-            Step.Move => $"{SquareName(from)}–{SquareName(to)}{(after[WinnerCell] != Player.None ? ", up to the third storey" : before.GetCount(to) > before.GetCount(from) ? " (up)" : before.GetCount(to) < before.GetCount(from) ? " (down)" : "")}",
-            _ => after.GetCount(to) == Roof ? $"roofs {SquareName(to)}" : $"builds {SquareName(to)} to {after.GetCount(to)}",
-        };
+            case Step.Place: return $"Builder on {SquareName(to)}";
+            case Step.Move or Step.StepAgain or Step.MoveAfter:
+                int up = before.GetCount(to) - before.GetCount(from);
+                string met = before[to] == Player.None ? "" : PowerOf(before, SideOf(before, mover)) == Power.Trader ? ", swapping places" : ", pushing the builder there";
+                bool won = after[WinnerCell] == SideOf(before, mover) && (up > 0 && before.GetCount(to) == 3 || up <= -2);
+                return $"{SquareName(from)}–{SquareName(to)}{met}{(won ? up > 0 ? ", up to the third storey" : ", jumping down to win" : up > 0 ? " (up)" : up < 0 ? " (down)" : "")}";
+            default: return after.GetCount(to) >= Roof ? $"roofs {SquareName(to)}" : $"builds {SquareName(to)} to {after.GetCount(to)}";
+        }
     }
 
     // ── How the cells look ──────────────────────────────────────────
@@ -328,13 +394,13 @@ public sealed class HighsteadRules : IGameRules, IAiMoveProvider, IPhaseDescribe
     string ICellLook.Label(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
         if (!IsSquare(cell)) return "Off the hilltop";
-        string building = count switch { 0 => "open ground", 1 => "one storey", Roof => "roofed", _ => $"{(count == 2 ? "two" : "three")} storeys" };
-        return $"{SquareName(cell)}, {building}{(owner == Player.None ? "" : $", {(owner == Player.X ? "Blue" : "Red")} builder")}";
+        string building = count switch { 0 => "open ground", 1 => "one storey", >= Roof => "roofed", _ => $"{(count == 2 ? "two" : "three")} storeys" };
+        return $"{SquareName(cell)}, {building}{(owner == Player.None ? "" : $", {Colour(owner)} builder")}";
     }
 
     (string, string) ICellLook.Face(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
-        string building = count switch { 0 => "", Roof => "⌂", _ => $"{count}" };
-        return owner == Player.None ? (building, count == Roof ? "look-off" : "look-tile") : ($"⛑{building}", owner == Player.X ? "look-x" : "look-o");
+        string building = count switch { 0 => "", >= Roof => "⌂", _ => $"{count}" };
+        return owner == Player.None ? (building, count >= Roof ? "look-off" : "look-tile") : ($"⛑{building}", owner switch { Player.X => "look-x", Player.O => "look-o", _ => "look-p" });
     }
 }

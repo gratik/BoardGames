@@ -11,7 +11,11 @@ namespace BoardGames.App.Core.Services;
 /// shak from a bers, rook or horse, tuk from a camel, zod from a pawn. Mate wins only with a shak from a
 /// bers or rook, or at the end of an unbroken run of checks that included a shak; a horse can't give
 /// mate. Any other mate is niol, a draw, and so is leaving the enemy with a bare king.
-/// <para>Each king's note: 0 not in check, 1 in a run of checks without a shak, 2 in a run with one.</para>
+/// <para>
+/// The second rule set adds the oldest customs: a pawn's bers gains the whole power of a queen once it has gone
+/// back from the last row to the sixth, and a mate is worth a <em>tuuxei</em> for each check in the run that led to it.
+/// </para>
+/// <para>Each king's note: 0 not in check, 1 in a run of checks without a shak, 2 in a run with one; in the second rule set + 4 for each check of the run.</para>
 /// </summary>
 public sealed class ShatarRules : HeritageChessRules
 {
@@ -20,20 +24,22 @@ public sealed class ShatarRules : HeritageChessRules
 
     public override GameType Type => GameType.Shatar;
 
-    private static readonly H Chess = Create();
+    public static readonly System.Collections.Generic.IReadOnlyList<string> Variants = ["Old rules", "Oldest rules (promotion in two steps, tuuxei counted)"];
 
-    private static H Create()
+    private static readonly H Chess = Create(false), Oldest = Create(true);
+
+    private static H Create(bool stepBack)
     {
         H? game = null;
         return game = new H
         {
-            Queens = H.QueenMove.Bers,
+            Queens = H.QueenMove.Bers, StepBackPromotion = stepBack,
             Drawn = s => H.Bare(s, 1) || H.Bare(s, -1),
             SpoiltMate = (s, side) => !game!.Attackers(s, H.KingOf(s, side), -side).Any(k => k is H.Queen or H.Rook),
         };
     }
 
-    protected override H Game(Board board) => Chess;
+    protected override H Game(Board board) => board.Variant == 1 ? Oldest : Chess;
 
     public override void InitializeBoard(Board board)
     {
@@ -51,7 +57,8 @@ public sealed class ShatarRules : HeritageChessRules
     {
         int them = -H.SideOf(mover);
         var checks = Chess.Attackers(s, H.KingOf(s, them), -them).ToList();
-        theirs = checks.Count == 0 ? 0 : theirs == 2 || checks.Any(IsShak) ? 2 : 1;
+        int run = board.Variant == 1 ? (theirs / 4 + 1) * 4 : 0;
+        theirs = checks.Count == 0 ? 0 : run + (theirs % 4 == 2 || checks.Any(IsShak) ? 2 : 1);
     }
 
     protected override string? Drawn(H game, int[] s) =>
@@ -61,10 +68,12 @@ public sealed class ShatarRules : HeritageChessRules
     {
         int side = H.SideOf(mated);
         var checks = game.Attackers(s, H.KingOf(s, side), -side).ToList();
-        if (checks.Any(k => k is H.Queen or H.Rook)) return (Opponent(mated).WinFor(), "Checkmate");
+        int run = Note(board, mated) / 4;
+        string worth = board.Variant == 1 && run > 0 ? $", worth {run} tuuxei" : "";
+        if (checks.Any(k => k is H.Queen or H.Rook)) return (Opponent(mated).WinFor(), "Checkmate" + worth);
         if (checks.All(k => k == H.Knight)) return (GameResult.Draw, "Niol: a horse can't give mate");
-        return Note(board, mated) == 2
-            ? (Opponent(mated).WinFor(), "Checkmate, after a run of checks with a shak")
+        return Note(board, mated) % 4 == 2
+            ? (Opponent(mated).WinFor(), "Checkmate, after a run of checks with a shak" + worth)
             : (GameResult.Draw, "Niol: mate without a shak");
     }
 
@@ -78,6 +87,7 @@ public sealed class ShatarRules : HeritageChessRules
     public override string? Describe(Board before, Board after, int from, int to, Player mover)
     {
         var text = base.Describe(before, after, from, to, mover);
+        if (text is not null && before.GetPiece(from) == PieceType.Queen && after.GetCount(to) > before.GetCount(from)) text += ", now with a queen's whole power";
         if (text is null || !IsInCheck(after, Opponent(mover))) return text;
         int them = H.SideOf(Opponent(mover));
         var s = Snapshot(after);

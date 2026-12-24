@@ -32,8 +32,8 @@ namespace BoardGames.App.Core.Services;
 /// <para>
 /// The later variants (<see cref="Games"/>) add what the first five leave out, or change the board's length:
 /// Omweso with each player arranging their 32 seeds, turning clockwise in the middle of a turn, and the special
-/// wins; Igisoro with a choice of layout, captures that may be declined and the opponent's retreat; Tchouba
-/// with the two extra pits chosen, also on 16 pits a row and on the 4×4 Shimunana; Tsoro on 7 and Owela on 12.
+/// wins; Igisoro with a choice of layout, captures that may be declined and the opponent's retreat (or, as in some places, none declined); Tchouba
+/// with the two extra pits chosen, also on 16, 24 and 40 pits a row and on the 4×4 Shimunana; Tsoro on 7 and Owela on 12.
 /// Where a turn stops for a choice (<see cref="Ask"/>), the lap in progress is kept on the board
 /// (<see cref="Lap"/>) and the choice is a move of its own.
 /// </para>
@@ -53,7 +53,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     public enum Set { Omweso = 0, Igisoro = 1, Owela = 2, Tsoro = 3, Tchouba = 4 }
 
     /// <summary>A variant: whose rules, how many pits a row, and whether the choices left out of the plain sets are in.</summary>
-    public readonly record struct Game(Set Set, int Width = 8, bool Full = false)
+    public readonly record struct Game(Set Set, int Width = 8, bool Full = false, bool MustCapture = false)
     {
         public static implicit operator Game(Set set) => new(set);
         /// <summary>The pits on one player's side.</summary>
@@ -66,6 +66,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         Set.Omweso, Set.Igisoro, Set.Owela, Set.Tsoro, Set.Tchouba,
         new(Set.Omweso, Full: true), new(Set.Igisoro, Full: true), new(Set.Tchouba, Full: true),
         new(Set.Tchouba, 16, Full: true), new(Set.Tchouba, 4, Full: true), new(Set.Tsoro, 7), new(Set.Owela, 12),
+        new(Set.Igisoro, Full: true, MustCapture: true), new(Set.Tchouba, 24, Full: true), new(Set.Tchouba, 40, Full: true),
     ];
 
     public static readonly string[] Variants =
@@ -73,6 +74,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         "Omweso (Uganda)", "Igisoro (Rwanda and Burundi)", "Owela (Namibia)", "Tsoro (Zimbabwe)", "Tchouba (Mozambique)",
         "Omweso, arranging the seeds, with special wins", "Igisoro, with declining and retreat", "Tchouba, choosing the extra pits",
         "Tchouba, 16 pits a row", "Shimunana (4 × 4 Tchouba)", "Tsoro, 7 pits a row", "Owela, 12 pits a row",
+        "Igisoro, choosing a layout, captures compulsory", "Tchouba, 24 pits a row", "Tchouba, 40 pits a row",
     ];
 
     private readonly Random _random;
@@ -100,8 +102,8 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         return r switch { 2 => (0, w - 1 - c), 3 => (0, c + w), 1 => (1, c), _ => (1, 2 * w - 1 - c) };
     }
 
-    /// <summary>A pit by its column letter and row, counted from South's side.</summary>
-    public static string PitName(int cell, int size) => $"{(char)('a' + cell % size)}{4 - cell / size}";
+    /// <summary>A pit by its column letter (aa, ab… past z) and row, counted from South's side.</summary>
+    public static string PitName(int cell, int size) => $"{(cell % size >= 26 ? "a" : "")}{(char)('a' + cell % size % 26)}{4 - cell / size}";
 
     private static int Wrap(Game g, int k) => ((k % g.Pits) + g.Pits) % g.Pits;
     private static Player PlayerOf(int p) => p == 0 ? Player.X : Player.O;
@@ -316,7 +318,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         bool capture = inner && Capturable(pits, lap.Player, lap.Last, game) && game.Set switch { Set.Tsoro => true, Set.Tchouba => here == 1, _ => here > 1 };
         if (capture)
         {
-            if (game.Set == Set.Igisoro && game.Full) lap.Ask = Ask.Capture;
+            if (game is { Set: Set.Igisoro, Full: true, MustCapture: false }) lap.Ask = Ask.Capture;
             else TakeColumn(pits, game, ref lap);
         }
         else if (here > 1 && !(game.Set == Set.Tsoro && inner)) Relay(pits, game, ref lap);
@@ -348,7 +350,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             pits[o + j] = 0;
         }
         lap.Captured += take;
-        lap.Columns |= 1 << lap.Last;
+        if (game.Set == Set.Omweso) lap.Columns |= 1 << lap.Last; // only its special wins ask
         if (game.Set == Set.Tchouba)
         {
             // Captured seeds leave the game, and two more pits go with them.
@@ -745,7 +747,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         var pits = Read(board);
         var lap = ReadLap(board);
         var turns = (At(board, Keep.CapturingX), At(board, Keep.CapturingO));
-        int depth = difficulty == Difficulty.Hard ? 3 : 1;
+        int depth = difficulty != Difficulty.Hard ? 1 : game.Width > 16 ? 2 : 3; // the longest boards have too many turns to look further
         static int Encode(int from, int to) => (from + 1) * 10000 + to;
 
         // Every option as a move, with what it is worth.

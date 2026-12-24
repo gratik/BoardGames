@@ -16,7 +16,7 @@ namespace BoardGames.App.Core.Services;
 /// to be placed and row 9 X's.
 /// </para>
 /// </summary>
-public sealed class SittuyinRules : HeritageChessRules, IGameActions
+public sealed class SittuyinRules : HeritageChessRules, IGameActions, IConcealing
 {
     public SittuyinRules() : this(new Random()) { }
     public SittuyinRules(Random random) : base(random) { }
@@ -33,6 +33,25 @@ public sealed class SittuyinRules : HeritageChessRules, IGameActions
     private static readonly H Chess = new() { Queens = H.QueenMove.Ferz, PromotionRank = 0, MarkedPromotion = true };
 
     protected override H Game(Board board) => Chess;
+
+    public static readonly string[] Variants = ["Placing in turn, in view", "Placing behind a curtain"];
+    private static bool HasCurtain(Board board) => board.Variant == 1;
+
+    /// <summary>With the curtain, the other side's army seems to be waiting beside the board until both are set up.</summary>
+    public Board SeenBy(Board board, Player viewer)
+    {
+        if (!HasCurtain(board) || !IsValidBoard(board) || !Placing(board)) return board;
+        var seen = board.Clone();
+        foreach (var side in new[] { Player.X, Player.O })
+        {
+            if (side == viewer) continue;
+            foreach (int cell in Enumerable.Range(0, 64).Select(Cell))
+                if (seen[cell] == side && seen.GetPiece(cell) != PieceType.Pawn) seen.UndoMove(cell);
+            for (int k = 0; k < Army.Length; k++)
+                if (seen[HandCell(side, k)] == Player.None) seen.MakeMove(HandCell(side, k), side, Army[k]);
+        }
+        return seen;
+    }
 
     private static readonly PieceType[] Army =
         [PieceType.King, PieceType.Queen, PieceType.Elephant, PieceType.Elephant, PieceType.Knight, PieceType.Knight, PieceType.Rook, PieceType.Rook];
@@ -158,12 +177,13 @@ public sealed class SittuyinRules : HeritageChessRules, IGameActions
     };
 
     public override string? Describe(Board before, Board after, int from, int to, Player mover) =>
-        IsValidBoard(before) && Placing(before) ? $"{Letter(before.GetPiece(from))}@{SquareName(to)}" : base.Describe(before, after, from, to, mover);
+        IsValidBoard(before) && Placing(before) ? HasCurtain(before) ? "places a piece behind the curtain" : $"{Letter(before.GetPiece(from))}@{SquareName(to)}" : base.Describe(before, after, from, to, mover);
 
     public override string? DescribePhase(Board board, Player toMove)
     {
         if (!IsValidBoard(board) || toMove is not (Player.X or Player.O)) return null;
-        if (Placing(board)) return "Place a waiting piece: click it, then a square behind your pawns. Chariots go on the back row.";
+        if (Placing(board)) return "Place a waiting piece: click it, then a square behind your pawns. Chariots go on the back row."
+            + (HasCurtain(board) ? " The other army stays behind the curtain until both are ready." : "");
         if (base.DescribePhase(board, toMove) is { } text) return text;
         return GetActions(board, toMove).Count > 0 ? "A pawn on a marked diagonal can become your new general: promote it where it stands, or move it one step diagonally." : null;
     }

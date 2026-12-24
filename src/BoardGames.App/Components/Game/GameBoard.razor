@@ -21,6 +21,7 @@
 
     <div class="@ContainerClass" @ref="_boardContainer" @onkeydown="HandleKeyDown" aria-describedby="@_helpId">
         <p id="@_helpId" class="board-keys-help">Arrow keys move between squares; Enter or Space plays; Escape drops a selected piece.</p>
+        @{ var seen = SeenBoard; }
         @for (int layer = 0; layer < Engine.Board.Depth; layer++)
         {
             var currentLayer = layer;
@@ -45,8 +46,8 @@
 
                             <GameCell Index="index"
                                       CurrentGame="Engine.GameType"
-                                      Value="ViewBoard[index]"
-                                      Piece="ViewBoard.GetPiece(index)"
+                                      Value="seen[index]"
+                                      Piece="seen.GetPiece(index)"
                                       Pointers="Engine.Rules.GetPointers(index)"
                                       IsWinningCell="@IsWinning(index)"
                                       IsHintCell="@IsHint(index)"
@@ -72,7 +73,7 @@
                                       BoardSize="Engine.Board.Size"
                                       CurrentPlayer="ReplayToMove ?? Engine.CurrentPlayer"
                                       HumanSide="PlayerSide"
-                                      Count="ViewBoard.GetCount(index)"
+                                      Count="seen.GetCount(index)"
                                       Mode="Engine.Mode"
                                       Result="Engine.Result"
                                       class="@resetClass" />
@@ -143,6 +144,9 @@
     private bool Chequered => Engine.GameType is GameType.Chess or GameType.Draughts or GameType.Breakthrough or GameType.Lasca;
 
     private Board ViewBoard => ReplayBoard ?? Engine.Board;
+
+    /// <summary>The board as the person at the screen may see it: an army behind a curtain is left out.</summary>
+    private Board SeenBoard => PieceVisibility.SeenBoard(Engine.Rules, ViewBoard, Engine.Result, Engine.Mode, ReplayToMove ?? Engine.CurrentPlayer, PlayerSide);
 
     private enum RendererStatus { Loading, Ready, Fallback }
 

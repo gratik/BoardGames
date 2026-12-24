@@ -208,7 +208,8 @@ public sealed partial class HomeViewModel
     private void KeepSelectedIfItMustGoOn(int movedTo, Player mover)
     {
         if (_engine.Result != GameResult.InProgress || _engine.CurrentPlayer != mover || IsAiTurn) return;
-        if (_engine.GetAvailableMoves() is not [var only] || only != movedTo) return;
+        // Codes beyond the board are buttons ("Stay here and build"), which can still be pressed.
+        if (_engine.GetAvailableMoves().Where(m => m < _engine.Board.CellCount).ToList() is not [var only] || only != movedTo) return;
         SelectedSourceIndex = movedTo;
         ValidDestinations = OnBoard(_engine.GetValidDestinations(movedTo));
     }

@@ -225,4 +225,73 @@ public class DesertGamesTests
         await engine.RestoreGame(game, GameMode.CvC, Difficulty.Easy, config, moves);
         Assert.Equal(result, engine.Result);
     }
+
+    // ── The other rule sets ─────────────────────────────────────────
+
+    [Fact]
+    public void Dara_AsInNigeria_AThreeMayBeDropped_ButNotAFour_AndTakesNothing()
+    {
+        var rules = new DaraRules();
+        var board = new Board(new BoardConfiguration(6, 6) { Variant = 1 });
+        rules.InitializeBoard(board);
+        foreach (int c in new[] { 0, 1 }) board.MakeMove(DaraRules.Cell(0, c), Player.X, PieceType.Pawn);
+        rules.ExecuteMove(board, -1, DaraRules.Cell(0, 2), Player.X);
+        Assert.Equal(Player.None, board[DaraRules.TakeCell]);
+        Assert.DoesNotContain(DaraRules.Cell(0, 3), rules.GetValidDestinations(board, -1, Player.X));
+    }
+
+    [Fact]
+    public void Zamma_LiftedAtTheEnd_ATakenPieceStaysInTheWay()
+    {
+        var rules = new ZammaRules();
+        Board Taking(int variant)
+        {
+            var board = new Board(new BoardConfiguration(10, 10) { Variant = variant });
+            foreach (var (r, c, p) in new[] { (6, 6, Player.X), (5, 6, Player.O), (4, 7, Player.O), (0, 0, Player.O) }) board.MakeMove(ZammaRules.Cell(r, c), p, PieceType.Pawn);
+            rules.ExecuteMove(board, ZammaRules.Cell(6, 6), ZammaRules.Cell(4, 6), Player.X);
+            return board;
+        }
+        Assert.Equal(Player.None, Taking(0)[ZammaRules.Cell(5, 6)]);
+        var later = Taking(1);
+        Assert.Equal((Player.O, ZammaRules.TakenMark), (later[ZammaRules.Cell(5, 6)], later.GetCount(ZammaRules.Cell(5, 6))));
+        Assert.Equal([ZammaRules.Cell(4, 8)], rules.GetValidDestinations(later, ZammaRules.Cell(4, 6), Player.X)); // not back over the taken one
+        rules.ExecuteMove(later, ZammaRules.Cell(4, 6), ZammaRules.Cell(4, 8), Player.X);
+        Assert.Equal((Player.None, Player.None), (later[ZammaRules.Cell(5, 6)], later[ZammaRules.Cell(4, 7)]));
+        Assert.NotEmpty(rules.GetAvailableMoves(later, Player.O));
+    }
+
+    [Fact]
+    public void Zamma_OnTheSmallBoard_HasTwelveEach()
+    {
+        var rules = new ZammaRules();
+        var board = new Board(new BoardConfiguration(6, 6) { Variant = 2 });
+        rules.InitializeBoard(board);
+        Assert.Equal((12, 12), (Enumerable.Range(0, 36).Count(c => board[c] == Player.X), Enumerable.Range(0, 36).Count(c => board[c] == Player.O)));
+        Assert.Equal(3, rules.GetAvailableMoves(board, Player.X).Count);
+    }
+
+    [Theory]
+    [InlineData(GameType.Dara, 1)]
+    [InlineData(GameType.Zamma, 1)]
+    [InlineData(GameType.Zamma, 2)]
+    public void OtherRuleSets_PlayToTheEnd(GameType game, int variant)
+    {
+        var info = GameCatalog.Get(game);
+        for (int seed = 0; seed < 6; seed++)
+        {
+            var rules = (IGameRules)Activator.CreateInstance(info.RulesType, new Random(seed))!;
+            int size = info.BoardSizeFor(variant);
+            var board = new Board(new BoardConfiguration(size, size) { Variant = variant });
+            rules.InitializeBoard(board);
+            var p = Player.X;
+            for (int k = 0; rules.CheckResult(board, p) == GameResult.InProgress; k++)
+            {
+                Assert.True(k < 2000);
+                int m = ((IAiMoveProvider)rules).ChooseAiMove(board, p, Difficulty.Easy)!.Value;
+                rules.ExecuteMove(board, m / 10000 - 1, m % 10000, p);
+                var other = p == Player.X ? Player.O : Player.X;
+                if (rules.GetAvailableMoves(board, other).Count > 0 || rules.GetAvailableMoves(board, p).Count == 0) p = other;
+            }
+        }
+    }
 }

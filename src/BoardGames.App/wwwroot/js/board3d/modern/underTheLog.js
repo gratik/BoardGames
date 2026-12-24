@@ -2,12 +2,12 @@
 // The field, the hands and how piles are kept must match UnderTheLogRules.
 import { startBoard, speckle, swapPieces, hop, flatText } from './kit.js';
 
-const N = 15, FIELD = 13, S = 0.8, HANDS = 13, H = 0.2, KINDS = 7;
+const N = 15, FIELD = 13, S = 0.8, HANDS = 13, H = 0.2, KINDS = 8;
 const isHex = i => i < N * HANDS && i % N < FIELD;
 const place = i => {
     const r = Math.floor(i / N), c = i % N;
     if (isHex(i)) return [(c + (r % 2) / 2 - 6.25) * S, (6 - r) * S * 0.866];
-    return [r === HANDS ? -6.5 : 6.5, 3.6 - c * 1.2]; // the tiles left: a column a side
+    return [r === HANDS ? -6.5 : 6.5, 3.85 - c * 1.1]; // the tiles left: a column a side
 };
 
 function hexPath(ctx, x, y, r) {
@@ -97,11 +97,21 @@ const CREATURES = [
         blob(ctx, 0, 0.18, 0.11, 0.42, '#7c858b'); blob(ctx, 0, -0.32, 0.15, 0.15, '#3f4549');
         ctx.beginPath(); ctx.moveTo(0, -0.4); ctx.lineTo(0, -0.76); ctx.stroke();
     },
+    ctx => { // pillbug
+        ctx.strokeStyle = '#3f4a52'; ctx.lineWidth = 0.055; legs(ctx, 6, 0.56, 1.1); feelers(ctx, -0.54, 0.34, 0.2);
+        blob(ctx, 0, 0, 0.42, 0.66, '#6f8391');
+        ctx.strokeStyle = '#3f4a52'; ctx.lineWidth = 0.05;
+        for (let k = -3; k <= 3; k++) { const y = k * 0.17, w = 0.42 * Math.sqrt(Math.max(0, 1 - (y / 0.66) ** 2)); ctx.beginPath(); ctx.moveTo(-w, y); ctx.quadraticCurveTo(0, y + 0.1, w, y); ctx.stroke(); }
+        blob(ctx, -0.14, -0.2, 0.07, 0.2, 'rgba(255,255,255,0.35)');
+    },
 ];
+
+/** The most a tile's code can be for the first side; the second side's have RED added. */
+const RED = 16;
 
 /** One tile: a hexagon in its side's colour with a pale face and its creature. */
 function tile(f, parent, code, y, size = S) {
-    const B = f.B, kind = (code & 7) - 1, hex = f.ownerHex(code > 8 ? 2 : 1), d = size * 1.1;
+    const B = f.B, kind = (code & 15) - 1, hex = f.ownerHex(code > RED ? 2 : 1), d = size * 1.1;
     const body = B.MeshBuilder.CreateCylinder('hex-tile', { diameter: d, height: H, tessellation: 6 }, f.scene);
     body.rotation.y = Math.PI / 6; body.position.y = y + H / 2; body.material = f.mats.plastic(hex, { gloss: 0.6 }); body.parent = parent;
     const face = B.MeshBuilder.CreateGround('hex-face', { width: d, height: d }, f.scene);
@@ -115,14 +125,19 @@ function tile(f, parent, code, y, size = S) {
     }, { alpha: true, gloss: 0.3 });
 }
 
-const layers = pile => { const out = []; for (let p = pile; p; p >>>= 4) out.push(p & 15); return out; };
+/** A pile's tiles from the bottom, as kind + 1 (+ RED). On the board a pillbug is 8, and bit 28 says it is the second side's. */
+const layers = pile => {
+    const out = [], red = pile & (1 << 28);
+    for (let p = pile & 0xfffffff; p; p >>>= 4) { const t = p & 15; out.push(t === 8 ? 8 + (red ? RED : 0) : (t & 7) + (t & 8 ? RED : 0)); }
+    return out;
+};
 
 function piece(f, kind, owner, variant) {
     const [k, a, b] = variant.split('|');
     const root = f.root(`creature-${variant}`);
     if (k === 'f') { layers(+a).forEach((t, n) => tile(f, root, t, n * (H + 0.012))); return root; }
     for (let n = 0; n < +b; n++) tile(f, root, +a, n * (H * 0.62), S * 0.95);
-    if (+b > 1) { const t = flatText(f, `left-${b}`, `×${b}`, { w: 0.7, d: 0.44, size: 0.36, colour: '#fff1cf' }); t.parent = root; t.position.set(+a > 8 ? -0.84 : 0.84, 0.01, 0); }
+    if (+b > 1) { const t = flatText(f, `left-${b}`, `×${b}`, { w: 0.7, d: 0.44, size: 0.36, colour: '#fff1cf' }); t.parent = root; t.position.set(+a > RED ? -0.84 : 0.84, 0.01, 0); }
     return root;
 }
 
@@ -134,7 +149,7 @@ function sync(r, state, next) {
     const [to, was, now] = grew[0], tiles = now.node.getChildMeshes(true), top = tiles.slice(-2);
     const code = layers(+now.variant.split('|')[1]).at(-1);
     const left = changed.find(([i, before]) => i !== to && before);
-    const start = left ? r.cellPos(left[0]) : r.cellPos((HANDS + (code > 8 ? 1 : 0)) * N + (code & 7) - 1);
+    const start = left ? r.cellPos(left[0]) : r.cellPos((HANDS + (code > RED ? 1 : 0)) * N + (code & 15) - 1);
     const mover = new r.B.TransformNode('hopper', r.scene);
     mover.parent = now.node;
     for (const m of top) m.parent = mover;
@@ -145,7 +160,7 @@ function sync(r, state, next) {
 
 export default {
     build, piece, sync,
-    variant: (state, i) => isHex(i) ? `f|${state.counts[i] ?? 0}` : `h|${(i % N) + 1 + (i >= (HANDS + 1) * N ? 8 : 0)}|${state.counts[i] ?? 0}`,
+    variant: (state, i) => isHex(i) ? `f|${state.counts[i] ?? 0}` : `h|${(i % N) + 1 + (i >= (HANDS + 1) * N ? RED : 0)}|${state.counts[i] ?? 0}`,
     mark(r, i, state) {
         if (!isHex(i)) { r.ring(i, r.colours.valid, 1.02, 0.05); return; }
         r.dot(i, r.colours.valid, 0.24, 0.85).position.y += layers(state.counts[i] ?? 0).length * (H + 0.012);

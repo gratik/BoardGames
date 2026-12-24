@@ -788,10 +788,10 @@ function buildCodeBreaker(B, scene, mats, state) {
 
 /**
  * Pits a side and the cells of the stores: 6 pits on Kalah and Oware's 4×4 board, 7 on Congkak and Songo's 5×5,
- * 8 on Ohvalhu's 7×7, 9 on Toguz Korgool's 6×6 (mirrors MancalaRules.PitsFor).
+ * 8 on Ohvalhu's 7×7 (and 6, 7 and 10 on its 8×8, 9×9 and 10×10), 9 on Toguz Korgool's 6×6 (mirrors MancalaRules.PitsFor).
  */
 export function mancalaLayout(size) {
-    const pits = size === 7 ? 8 : size >= 6 ? 9 : size >= 5 ? 7 : 6;
+    const pits = { 5: 7, 6: 9, 7: 8, 9: 7, 10: 10 }[size] ?? 6;
     return { pits, xStore: pits, oStore: 2 * pits + 1, ring: 2 * pits + 2 };
 }
 
@@ -2904,7 +2904,7 @@ function buildShogi(B, scene, mats, state) {
 export const BAO = { handX: 32, handO: 33, nyumbaX: 2 * 8 + 4, nyumbaO: 1 * 8 + 3 };
 
 /** Pits a row by variant, as OmwesoRules.Games; the boards not named here have 8. */
-const OMWESO_PITS = { 8: 16, 9: 4, 10: 7, 11: 12 };
+const OMWESO_PITS = { 8: 16, 9: 4, 10: 7, 11: 12, 13: 24, 14: 40 };
 
 function buildBao(B, scene, mats, state) {
     const root = new B.TransformNode('board', scene);
