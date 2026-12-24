@@ -162,6 +162,7 @@ public static class GameTraits
         [GameType.Motley] = (GameLength.Medium, GameEase.Easy),
         [GameType.Smallholding] = (GameLength.Quick, GameEase.Easy),
         [GameType.Tilewright] = (GameLength.Medium, GameEase.Some),
+        [GameType.TileRummy] = (GameLength.Medium, GameEase.Some),
         [GameType.Homeworlds] = (GameLength.Medium, GameEase.Hard),
     };
 

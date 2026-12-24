@@ -136,5 +136,6 @@ public enum GameType
     Homeworlds,
     Motley,
     Smallholding,
-    Tilewright
+    Tilewright,
+    TileRummy
 }

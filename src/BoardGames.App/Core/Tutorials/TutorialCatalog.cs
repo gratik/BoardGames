@@ -495,6 +495,15 @@ public static class TutorialCatalog
             Say("A tile on the wall scores one point, or as many as the tiles in the line it joins, across and down. Tiles that don't fit in a row fall on your floor and cost points."),
             Say("You can take from the middle too. The first to do so gets the marker: it costs a point, but you start the next round. The game ends when someone finishes a line across the wall. " + Finish),
         ]),
+        new(GameType.TileRummy,
+        [
+            Say("You want to be the first to empty your rack. Tiles go on the table in sets: a run is three or more numbers in a row in one colour, and a group is three or four of the same number in different colours."),
+            Do("First take the tiles: press the button.", 100007, 899),
+            Say("The first time you put anything down, your sets must come to at least 30 points and be all your own. Until then, draw a tile when you can't."),
+            Play("Draw a tile, or click a tile on your rack and then a place on the table."),
+            Say("Tiles that stand side by side make a set, so leave a gap between sets. After your first sets you may move everything on the table, as long as it is all in sets again when you end your turn."),
+            Say("If you get in a muddle, put it all back and start the turn again. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

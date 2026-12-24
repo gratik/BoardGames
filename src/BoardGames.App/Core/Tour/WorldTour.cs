@@ -307,6 +307,8 @@ public static class WorldTour
                 "Dominoes of land round a farmhouse, in the family of Kingdomino by the French designer Bruno Cathala, the Game of the Year in Germany in 2017."),
             new(GameType.Tilewright, "Germany", "2017",
                 "Glazed tiles taken by colour for a wall, in the family of Azul by the German designer Michael Kiesling, the Game of the Year in Germany in 2018."),
+            new(GameType.TileRummy, "Israel", "1950s",
+                "Rummy with numbered tiles, in the family of Rummikub, whose first sets Ephraim Hertzano made by hand with his family."),
             new(GameType.TakeTheBrain, "Family board game", "1970s",
                 "A 1970s family game with arrows on every square deciding where the pieces may go."),
             new(GameType.RainbowTrail, "Made for this collection", "New",

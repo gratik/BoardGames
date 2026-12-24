@@ -20,6 +20,7 @@ import homeworlds from './homeworlds.js';
 import motley from './motley.js';
 import smallholding from './smallholding.js';
 import tilewright from './tilewright.js';
+import tileRummy from './tileRummy.js';
 
 export const MODERN = {
     ...TRADITIONAL,
@@ -33,6 +34,7 @@ export const MODERN = {
     Motley: motley,
     Smallholding: smallholding,
     Tilewright: tilewright,
+    TileRummy: tileRummy,
 };
 
 for (const [game, m] of Object.entries(MODERN)) {

@@ -170,6 +170,7 @@ public static class GameCategories
         [GameType.Motley] = GameCategory.CardsAndTiles,
         [GameType.Smallholding] = GameCategory.Territory,
         [GameType.Tilewright] = GameCategory.CardsAndTiles,
+        [GameType.TileRummy] = GameCategory.CardsAndTiles,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

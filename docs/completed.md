@@ -441,6 +441,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Motley** (2026-12-24): colour and shape tiles (like Qwirkle) for 2 to 4. Hard guesses what the next player holds and plays against their best answer.
 - [x] **Smallholding** (2026-12-24): domino kingdoms (like Kingdomino) for 2 to 4, with our own 48 dominoes, bonuses and a 7×7 game for two as choices. Hard plays its farm on to the end with random dominoes.
 - [x] **Tilewright** (2026-12-24): tile drafting (like Azul) for 2 to 4, with our own patterns and wall. Hard plays each round out many times. The open wall is left for later.
+- [x] **Tile Rummy** (2026-12-24): numbered tile rummy (like Rummikub) for 2 to 4, with the table free to rearrange. Hard finds the best arrangement of table and rack there is. A stricter joker rule and a match over rounds are left for later.
 
 ## Making it more fun (suggested and approved 2026-12-24)
 
