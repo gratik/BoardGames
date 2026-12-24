@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
@@ -11,25 +12,55 @@ public enum ReviewVerdict
 
     /// <summary>The move let the other side win straight away, when another move didn't.</summary>
     Blunder,
+
+    /// <summary>The move let the other side force a win a few moves on, when another move didn't.</summary>
+    LetWinSlip,
+
+    /// <summary>The move cost pieces (or boxes, geese…) that another move would have kept.</summary>
+    Loss,
+
+    /// <summary>Another move would have won pieces (or boxes, geese…).</summary>
+    MissedGain,
+
+    /// <summary>The move left the mover clearly worse off than another would have.</summary>
+    WorsePosition,
 }
 
 /// <summary>A move the review flags, by its index in the game's history.</summary>
 /// <param name="Better">A move that would have been better (the win, or a safe move).</param>
 /// <param name="Threat">For a blunder, the reply that wins for the other side.</param>
-/// <param name="WinIn">For a missed win, how many of the mover's own moves the win took.</param>
-public sealed record MoveReview(int MoveIndex, Player Mover, ReviewVerdict Verdict, string Played, string Better, string? Threat = null, int WinIn = 0);
+/// <param name="WinIn">For a missed win, how many of the mover's own moves the win took; 0 when it took longer than two.</param>
+/// <param name="Cost">What the move lost or missed, in words ("a rook", "2 seeds"); empty when the game has no words for it.</param>
+/// <param name="Solved">The game is solved, so the verdict is what best play gives, not a search a few moves deep.</param>
+public sealed record MoveReview(int MoveIndex, Player Mover, ReviewVerdict Verdict, string Played, string Better, string? Threat = null, int WinIn = 0,
+    string Cost = "", bool Solved = false)
+{
+    /// <summary>A move that decided the game, rather than a smaller slip.</summary>
+    public bool Decisive => Verdict is ReviewVerdict.Blunder or ReviewVerdict.MissedWin;
+}
 
 /// <summary>
-/// Looks back over a finished game for the moments that decided it: forced wins that were missed and
-/// moves that handed the other side a win. Every verdict comes from an exact search, not the computer
-/// players' scoring, so it is only ever claimed when it is certain; anything the search can't settle
-/// within its budget is left alone. Only two-player games without dice, cards, hidden pieces or extra
-/// actions (passes, drops) are reviewed: in those, a "forced win" could be wrong.
+/// Looks back over a finished game for its mistakes. Forced wins that were missed and moves that handed
+/// the other side a win come from an exact search, so they are only claimed when certain. Smaller
+/// mistakes (a dropped piece, a worse position) are weighed on the game's <see cref="ReviewScale"/> a few
+/// moves deep, and only claimed when two depths of search agree. Anything a search can't settle within
+/// its budget is left alone. Only two-player games without dice, cards or hidden pieces are reviewed.
 /// </summary>
 public sealed class GameReviewer(IGameRules rules)
 {
+    private readonly ReviewScale? _scale = ReviewScale.For(rules.Type);
+
     /// <summary>How many positions one verdict may search before it is given up.</summary>
     public const int NodeBudget = 60_000;
+
+    /// <summary>How many positions weighing one move may take, on top of that.</summary>
+    public const int WeighBudget = 20_000;
+
+    /// <summary>
+    /// How long a move's search for wins may run; the searches for blunders and for smaller mistakes get half as long each. A
+    /// position costs far more to work out in some games than others, so counting positions alone doesn't bound it.
+    /// </summary>
+    public TimeSpan TimeLimit { get; init; } = TimeSpan.FromSeconds(1);
 
     private static readonly HashSet<GameType> Unsupported =
     [
@@ -42,27 +73,43 @@ public sealed class GameReviewer(IGameRules rules)
         // "a win in two moves" would count half-turns.
         GameType.Amazons, GameType.Yote,
         // More than two players, or no win until the end (scored).
-        GameType.ChineseCheckers, GameType.Go, GameType.DotsAndBoxes, GameType.Mancala, GameType.ToguzKorgool, GameType.Bao, GameType.Omweso, GameType.Othello,
+        GameType.ChineseCheckers, GameType.Go, GameType.Bao, GameType.Omweso,
+        // A quiz: the questions decide it.
+        GameType.KnowYourOnions,
     ];
 
-    /// <summary>Whether <paramref name="game"/> can be reviewed (see the class summary).</summary>
-    public static bool Supports(GameType game) => !Unsupported.Contains(game) && !typeof(IGameActions).IsAssignableFrom(GameCatalog.Get(game).RulesType);
+    /// <summary>
+    /// Games with buttons beside the board (a pass, a pie-rule swap, promoting, stopping a chain) that the
+    /// search plays like any other move. Other games with buttons aren't reviewed.
+    /// </summary>
+    private static readonly HashSet<GameType> ActionsUnderstood =
+        [GameType.Janggi, GameType.Shogi, GameType.Fanorona, GameType.Y, GameType.Pegbridge, GameType.Threeways, GameType.Sittuyin];
 
-    private int _nodes;
+    /// <summary>Whether <paramref name="game"/> can be reviewed (see the class summary).</summary>
+    public static bool Supports(GameType game) => !Unsupported.Contains(game)
+        && (ActionsUnderstood.Contains(game) || !typeof(IGameActions).IsAssignableFrom(GameCatalog.Get(game).RulesType));
+
+    private int _nodes, _limit = NodeBudget;
+    private long _started;
+    private TimeSpan _allowed;
+    private CancellationToken _cancel;
 
     /// <summary>
     /// Reviews the moves of <paramref name="sides"/> (both sides when null).
-    /// <paramref name="positionBefore"/> gives the board and the side to move before each move.
+    /// <paramref name="positionBefore"/> gives the board and the side to move before each move;
+    /// <paramref name="progress"/> is told each move's index as it is looked at.
     /// </summary>
     public IReadOnlyList<MoveReview> Review(IReadOnlyList<int> history, IReadOnlyList<Player> movers,
-        Func<int, (Board Board, Player ToMove)> positionBefore, IReadOnlySet<Player>? sides = null, CancellationToken cancel = default)
+        Func<int, (Board Board, Player ToMove)> positionBefore, IReadOnlySet<Player>? sides = null, CancellationToken cancel = default, Action<int>? progress = null)
     {
+        _cancel = cancel;
         var found = new List<MoveReview>();
         for (int i = 0; i < history.Count && i < movers.Count; i++)
         {
             cancel.ThrowIfCancellationRequested();
             var mover = movers[i];
             if (sides is not null && !sides.Contains(mover)) continue;
+            progress?.Invoke(i);
             var (board, toMove) = positionBefore(i);
             if (toMove != mover) continue; // a replay that doesn't match: say nothing
             if (ReviewMove(i, board, mover, (history[i] / 10000 - 1, history[i] % 10000)) is { } review) found.Add(review);
@@ -73,44 +120,235 @@ public sealed class GameReviewer(IGameRules rules)
     /// <summary>The verdict on one move, or null if it was fine (or the search couldn't tell in time).</summary>
     public MoveReview? ReviewMove(int index, Board board, Player mover, (int From, int To) played)
     {
+        string playedText = Describe(board, played, mover);
         try
         {
-            string playedText = Describe(board, played, mover);
-
             // A missed win: a forced win in 1 (or 2) was there, and the move played keeps none.
-            for (int k = 1; k <= 2; k++)
+            Begin(NodeBudget, TimeLimit);
+            for (int k = 1; k <= 2 && _scale?.WonOnCount != true; k++)
             {
                 _nodes = 0;
-                var win = Moves(board, mover).FirstOrDefault(m => WinsWith(board, mover, m, k));
-                if (win == default) continue;
+                var win = Moves(board, mover).FirstOrDefault(m => WinsWith(board, mover, m, k), None);
+                if (win == None) continue;
                 _nodes = 0;
                 if (WinsWith(board, mover, played, 2)) return null; // took it, or still wins as good as at once
                 return new MoveReview(index, mover, ReviewVerdict.MissedWin, playedText, Describe(board, win, mover), WinIn: k);
             }
-
-            // A blunder: after the move the other side wins at once, though another move would have stopped that.
-            _nodes = 0;
-            if (ThreatAfter(board, mover, played) is not { } threat) return null;
-            var safe = Moves(board, mover).Where(m => m != played && ThreatAfter(board, mover, m) is null)
-                .OrderByDescending(m => Score(board, mover, m)).FirstOrDefault();
-            if (safe == default) return null; // every move loses: not the move's fault
-            return new MoveReview(index, mover, ReviewVerdict.Blunder, playedText, Describe(board, safe, mover), threat);
         }
         catch (SearchBudgetExceeded)
         {
-            return null;
+            // Too wide open to be sure of a win: a mistake may still show.
         }
+
+        try
+        {
+            // A blunder: after the move the other side wins at once, though another move would have stopped that.
+            Begin(NodeBudget, TimeLimit / 2);
+            if (ThreatAfter(board, mover, played) is { } threat)
+            {
+                var safe = Moves(board, mover).Where(m => m != played && ThreatAfter(board, mover, m) is null)
+                    .OrderByDescending(m => Score(board, mover, m)).FirstOrDefault(None);
+                if (safe == None) return null; // every move loses: not the move's fault
+                return new MoveReview(index, mover, ReviewVerdict.Blunder, playedText, Describe(board, safe, mover), threat);
+            }
+        }
+        catch (SearchBudgetExceeded)
+        {
+        }
+
+        if (_scale is null) return null;
+        return _scale.Solved is { } solved ? CheckSolved(solved, index, board, mover, played, playedText)
+            : _scale.When?.Invoke(rules, board, mover) == false ? null
+            : Weigh(_scale, index, board, mover, played, playedText);
+    }
+
+    // ── Smaller mistakes ────────────────────────────────────────────
+
+    private static readonly (int From, int To) None = (int.MinValue, 0);
+
+    /// <summary>In a solved game, whether the move gave up a win or a draw that best play held.</summary>
+    private MoveReview? CheckSolved(Func<Board, Player, Player, int> solved, int index, Board board, Player mover, (int From, int To) played, string playedText)
+    {
+        Begin(NodeBudget, TimeLimit);
+        int Outcome((int From, int To) m)
+        {
+            var after = Play(board, m, mover);
+            var (result, next) = After(after, mover);
+            return result == GameResult.InProgress ? solved(after, mover, next) : result == WinFor(mover) ? 1 : result == GameResult.Draw ? 0 : -1;
+        }
+        int got = Outcome(played);
+        if (got == 1) return null;
+        var best = Moves(board, mover).Select(m => (Move: m, Value: Outcome(m))).MaxBy(m => m.Value);
+        return best.Value <= got ? null
+            : new MoveReview(index, mover, best.Value == 1 ? ReviewVerdict.MissedWin : ReviewVerdict.LetWinSlip, playedText, Describe(board, best.Move, mover), Solved: true);
+    }
+
+    private const int Won = 10_000_000, Decided = Won - 1000, Everything = int.MaxValue;
+
+    /// <summary>How many captures in a row are followed past the depth, and how long any line may get.</summary>
+    private const int MaxCaptures = 8, MaxLine = 24;
+
+    /// <summary>
+    /// Weighs the move against the others, a move deeper each time. A verdict stands when the last two
+    /// depths that finished both give it, so a loss that is only pushed past the end of the search isn't
+    /// taken for one that is avoided. (A forced win for the other side is exact: one depth is enough.)
+    /// </summary>
+    private MoveReview? Weigh(ReviewScale scale, int index, Board board, Player mover, (int From, int To) played, string playedText)
+    {
+        Begin(WeighBudget, TimeLimit / 2);
+        MoveReview? verdict = null;
+        _confirmed = null;
+        try
+        {
+            int now = scale.Score(rules, board, mover);
+            var others = Moves(board, mover).Where(m => m != played)
+                .Select(m => (Move: m, After: Play(board, m, mover)))
+                .OrderByDescending(m => scale.Score(rules, m.After, mover)).ToList();
+            var after = Play(board, played, mover);
+            for (int depth = 0; depth <= scale.MaxDepth; depth++)
+            {
+                var found = WeighAt(depth);
+                bool sure = scale.MaxDepth == 0 || found is null || found.Verdict == ReviewVerdict.LetWinSlip
+                    || verdict is not null && verdict.Verdict == found.Verdict;
+                verdict = found;
+                if (depth == scale.MaxDepth && !sure) return null;
+                if (depth >= 1) (_confirmed, _confirmedDepth, _confirmedAim) = (sure ? found : null, _aimDepth, _aim);
+                if (found is null && depth == scale.MaxDepth - 1) return null; // the last depth would have to agree
+            }
+            return verdict is null ? null : Advise(scale, board, verdict, _aimDepth, _aim);
+
+            MoveReview? WeighAt(int depth)
+            {
+                _threat = null;
+                int got = Value(scale, after, mover, mover, depth, -Everything, Everything, 1, 0);
+                if (got >= Decided) return null;
+                string? threat = _threat is { } t ? Describe(after, t, Other(mover)) : null;
+                bool lost = got <= -Decided;
+                int floor = lost ? -Decided : got + scale.Margin - 1, best = floor;
+                var better = None;
+                foreach (var (move, position) in others)
+                {
+                    int v = Value(scale, position, mover, mover, depth, best, Everything, 1, 0);
+                    if (v <= best) continue;
+                    (best, better) = (v, move);
+                    if (v >= Decided) break;
+                }
+                if (better == None) return null;
+                string betterText = Describe(board, better, mover);
+                (_aimDepth, _aim) = (depth, best);
+                if (best >= Decided) return scale.WonOnCount ? null : new MoveReview(index, mover, ReviewVerdict.MissedWin, playedText, betterText);
+                if (lost) return new MoveReview(index, mover, ReviewVerdict.LetWinSlip, playedText, betterText, threat);
+                if (!scale.Counts) return new MoveReview(index, mover, ReviewVerdict.WorsePosition, playedText, betterText, Cost: scale.Words(best - got));
+                int dropped = Math.Min(best, now) - got, missed = best - Math.Max(got, now);
+                if (dropped >= scale.Margin)
+                    return new MoveReview(index, mover, ReviewVerdict.Loss, playedText, betterText, threat, Cost: scale.Words(now - got));
+                if (missed >= scale.Margin)
+                    return new MoveReview(index, mover, ReviewVerdict.MissedGain, playedText, betterText, Cost: scale.Words(best - now));
+                return null;
+            }
+        }
+        catch (SearchBudgetExceeded)
+        {
+            return _confirmed is null ? null : Advise(scale, board, _confirmed, _confirmedDepth, _confirmedAim);
+        }
+    }
+
+    /// <summary>
+    /// Many moves often do equally well on the scale: name the computer player's choice if it is one of
+    /// them, which makes better advice than the first that was found.
+    /// </summary>
+    private MoveReview Advise(ReviewScale scale, Board board, MoveReview review, int depth, int value)
+    {
+        if ((rules as IAiMoveProvider)?.ChooseAiMove(board.Clone(), review.Mover, Difficulty.Medium) is not int code) return review;
+        var move = (From: code / 10000 - 1, To: code % 10000);
+        if (!Moves(board, review.Mover).Contains(move)) return review;
+        Begin(WeighBudget, TimeLimit / 2);
+        try
+        {
+            bool asGood = Value(scale, Play(board, move, review.Mover), review.Mover, review.Mover, depth, value - 1, Everything, 1, 0) >= value;
+            return asGood ? review with { Better = Describe(board, move, review.Mover) } : review;
+        }
+        catch (SearchBudgetExceeded)
+        {
+            return review;
+        }
+    }
+
+    private MoveReview? _confirmed;
+    private int _aimDepth, _aim, _confirmedDepth, _confirmedAim;
+    private (int From, int To)? _threat;
+
+    /// <summary>
+    /// What the position is worth to <paramref name="me"/> (alpha-beta), <paramref name="last"/> having just
+    /// moved: <paramref name="depth"/> more moves, then captures only. Forced wins and losses come out past
+    /// <see cref="Decided"/>.
+    /// </summary>
+    private int Value(ReviewScale scale, Board b, Player last, Player me, int depth, int alpha, int beta, int ply, int captures)
+    {
+        var next = Other(last);
+        int still = scale.Score(rules, b, me);
+        if (depth <= 0 && scale.Plain && (next == me ? still >= beta : still <= alpha)) return still;
+        var result = rules.CheckResult(b, next);
+        if (result == GameResult.Draw) return still;
+        if (result != GameResult.InProgress) return result == WinFor(me) ? Won - ply : ply - Won;
+        if (depth <= 0 && (!scale.Counts || captures >= MaxCaptures) || ply >= MaxLine) return still;
+
+        var moves = Moves(b, next);
+        if (moves.Count == 0)
+        {
+            next = last; // the other side has no move, or the turn goes on (a chain, an extra turn)
+            moves = Moves(b, next);
+            if (moves.Count == 0) return still;
+            if (depth > 0) depth++; // the same turn still: it doesn't use up a move of the look-ahead
+        }
+        bool mine = next == me;
+        var children = moves.Select(m => (Move: m, After: Play(b, m, next))).Select(m => (m.Move, m.After, Score: scale.Score(rules, m.After, me)));
+        List<((int From, int To) Move, Board After, int Score)> line;
+        int best = mine ? -Everything : Everything;
+        if (depth <= 0)
+        {
+            var all = children.ToList();
+            line = all.Where(c => mine ? c.Score >= still + scale.Margin : c.Score <= still - scale.Margin).ToList();
+            if (line.Count < all.Count)
+            {
+                // Something other than a capture is allowed, so the side to move can leave it there.
+                best = still;
+                if (mine) alpha = Math.Max(alpha, best); else beta = Math.Min(beta, best);
+                if (alpha >= beta) return best;
+            }
+        }
+        else line = children.ToList();
+        line.Sort((x, y) => mine ? y.Score.CompareTo(x.Score) : x.Score.CompareTo(y.Score));
+
+        foreach (var (move, after, _) in line)
+        {
+            int v = Value(scale, after, next, me, depth - 1, alpha, beta, ply + 1, depth <= 0 ? captures + 1 : 0);
+            if (mine ? v > best : v < best)
+            {
+                best = v;
+                if (ply == 1 && !mine) _threat = move;
+            }
+            if (mine) alpha = Math.Max(alpha, best); else beta = Math.Min(beta, best);
+            if (alpha >= beta) break;
+        }
+        return best;
     }
 
     // ── Search ──────────────────────────────────────────────────────
 
     private sealed class SearchBudgetExceeded : Exception;
 
+    /// <summary>Starts a search: how many positions it may play and how long it may take.</summary>
+    private void Begin(int positions, TimeSpan time) => (_nodes, _limit, _allowed, _started) = (0, positions, time, Stopwatch.GetTimestamp());
+
     private List<(int From, int To)> Moves(Board b, Player p)
     {
         var list = new List<(int, int)>();
         foreach (var f in rules.GetAvailableMoves(b, p))
             foreach (var t in rules.GetValidDestinations(b, f, p)) list.Add((f, t));
+        if (rules is IGameActions actions)
+            foreach (var a in actions.GetActions(b, p))
+                if (!list.Contains((a.From, a.To))) list.Add((a.From, a.To));
         return list;
     }
 
@@ -128,7 +366,8 @@ public sealed class GameReviewer(IGameRules rules)
 
     private Board Play(Board b, (int From, int To) m, Player p)
     {
-        if (++_nodes > NodeBudget) throw new SearchBudgetExceeded();
+        _cancel.ThrowIfCancellationRequested();
+        if (++_nodes > _limit || Stopwatch.GetElapsedTime(_started) > _allowed) throw new SearchBudgetExceeded();
         var copy = b.Clone();
         rules.ExecuteMove(copy, m.From, m.To, p);
         return copy;
@@ -182,7 +421,11 @@ public sealed class GameReviewer(IGameRules rules)
 }
 
 /// <summary>How the move list marks a reviewed move.</summary>
-/// <param name="Symbol">Short mark beside the move, chess-style: ?? for a blunder, ?! for a missed win.</param>
+/// <param name="Symbol">Short mark beside the move, chess-style: ?? for a blunder, ? for a mistake, ?! for something missed.</param>
 /// <param name="Label">The verdict in words, for the tooltip and screen readers.</param>
 /// <param name="Note">What happened and what was better, shown when the move is replayed.</param>
-public sealed record ReviewMark(string Symbol, string Label, string Note);
+public sealed record ReviewMark(string Symbol, string Label, string Note)
+{
+    /// <summary>The style the mark and its note are drawn in.</summary>
+    public string Kind => Symbol switch { "??" => "blunder", "?" => "mistake", _ => "missed" };
+}

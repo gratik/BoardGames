@@ -81,7 +81,8 @@ BoardGames.App/
 │   ├── Voice/
 │   │   └── VoiceMoves.cs        # What was said ("knight to f3", "column four") into one of the legal moves
 │   ├── Review/
-│   │   └── GameReviewer.cs      # Missed wins and blunders in a finished game, by exact search
+│   │   ├── GameReviewer.cs      # Finds the mistakes in a finished game
+│   │   └── ReviewScale.cs       # What each game counts (pieces, boxes, steps…) to weigh smaller mistakes
 │   └── Services/
 │       ├── GameEngine.cs        # Turn engine
 │       ├── GameClock.cs         # Two-player game clock: runs from the first move, increment, time-out

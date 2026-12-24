@@ -69,7 +69,8 @@ public sealed class DraughtsRules : IGameRules, IAiMoveProvider, IMoveNotation
     /// <summary>The piece in the middle of a capture sequence, or -1.</summary>
     public static int Capturing(Board board) => board.GetCount(ChainCell) - 1;
 
-    private static bool IsTaken(Board board, int cell) => board[cell] != Player.None && board.GetCount(cell) == 1;
+    /// <summary>Whether the piece on <paramref name="cell"/> has been jumped and comes off when the capture ends.</summary>
+    public static bool IsTaken(Board board, int cell) => board[cell] != Player.None && board.GetCount(cell) == 1;
 
     // ── Steps ───────────────────────────────────────────────────────
 

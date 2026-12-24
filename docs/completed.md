@@ -390,6 +390,10 @@ Where the count stood on 2026-12-20: 136 of 196 countries covered.
 - [x] **Both quizzes remember what has been shown** (Barry, 2026-12-23): `QuestionMemory` keeps each question's number, longest ago first, in the browser (`bg_questions_<game>`, so it goes in the progress file). A question comes back only when the rest of its subject or round have been shown, starting with the oldest. An online room pools the lists of everyone at the table. The rules take it through `IRemembersQuestions`.
 - [x] **Know Your Onions: 200 questions** (Barry, 2026-12-23): 94 more, making 120 straight, 32 Mangled, 16 Fibs, 16 This, That or Both and 16 Chops, the size first planned. That is 16 Full shows before a Mangled title, a Fib, a This, That or Both or a Chop comes round again, and 20 for a straight question.
 
+## Improvements since December 2026
+
+- [x] **Game review for smaller mistakes** (Barry, 2026-12-24): the review now marks dropped pieces (*?*, "Ba3 lost a knight or bishop after bxa3"), missed captures (*?!*), clearly worse positions and moves that let the other side force a win. Each game has its own scale (`ReviewScale`): pieces, boxes, seeds, steps in a race, the rules' own score, or the solved answer (Nim, Hare and Hounds, Mū Tōrere). A verdict needs two depths of search to agree. It also covers ten more games: Reversi, Dots and Boxes, Mancala, Toguz Korgool, Shogi, Janggi, Fanorona, Y, Pegbridge and Threeways, and the new chess relatives except Senterej. Checked on whole computer games, where the strong side gets few marks and the easy side many. In Chess, Stockfish was asked about 31 marked moves from games still in the balance: it clearly agreed with 24 and disagreed with 2. A review takes up to about two seconds a move in the slowest games, and shows which move it is at.
+
 ## Rules filled in
 
 Rules that games were first built without (Barry, 2026-12-23: "work on the rule gaps in the roadmap now").

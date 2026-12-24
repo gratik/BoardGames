@@ -1,0 +1,234 @@
+using BoardGames.App.Core.Interfaces;
+using BoardGames.App.Core.Models;
+using BoardGames.App.Core.Services;
+
+namespace BoardGames.App.Core.Review;
+
+/// <summary>
+/// How the review weighs a position in one game, so it can spot mistakes short of a lost or missed win.
+/// The computer players' own scores are tuned for choosing moves, not for explaining them, so most games
+/// get a plain count here: pieces, boxes, seeds or steps, where the difference can be said in words.
+/// </summary>
+/// <param name="Score">The position from the given player's side: higher is better, zero-sum between the two.</param>
+/// <param name="Margin">The smallest difference worth reporting.</param>
+/// <param name="Words">Says a difference in words: "a rook", "2 seeds", "3 steps in the race".</param>
+/// <param name="MaxDepth">How many moves past the one reviewed to look (captures are followed further).</param>
+public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int Margin, Func<int, string> Words, int MaxDepth = 2)
+{
+    /// <summary>The score counts things won and lost, so captures are followed past the depth and a loss can be named.</summary>
+    public bool Counts { get; init; } = true;
+
+    /// <summary>
+    /// Turns strictly alternate and captures are never compulsory, so a position can be cut off on its
+    /// score before its moves are worked out (much faster).
+    /// </summary>
+    public bool Plain { get; init; }
+
+    /// <summary>
+    /// Won on a final count, so a win can take many moves to finish: finishing it later than possible is
+    /// no mistake, and missed wins aren't looked for.
+    /// </summary>
+    public bool WonOnCount { get; init; }
+
+    /// <summary>When set, only positions where this holds are weighed.</summary>
+    public Func<IGameRules, Board, Player, bool>? When { get; init; }
+
+    /// <summary>
+    /// For solved games: 1, 0 or -1 as <c>me</c> wins, draws or loses with best play, <c>toMove</c> to move.
+    /// Replaces the search.
+    /// </summary>
+    public Func<Board, Player, Player, int>? Solved { get; init; }
+
+    private static Player Other(Player p) => p == Player.X ? Player.O : Player.X;
+
+    // ── The scales ──────────────────────────────────────────────────
+
+    /// <summary>The scale for <paramref name="game"/>; null when it can't be reviewed or has nothing to weigh.</summary>
+    public static ReviewScale? For(GameType game) => Scales.GetValueOrDefault(game);
+
+    private static readonly Dictionary<GameType, ReviewScale> Scales = new()
+    {
+        // Pieces of different worth.
+        [GameType.Chess] = new(Material(t => t switch
+        {
+            PieceType.Pawn => 100, PieceType.Knight => 320, PieceType.Bishop => 330, PieceType.Rook => 500, PieceType.Queen => 900, _ => 0,
+        }), 90, v => v switch
+        {
+            >= 1050 => "more than a queen", >= 800 => "a queen", >= 450 => "a rook", >= 280 => "a knight or bishop",
+            >= 180 => "two pawns", >= 130 => "a rook for a knight or bishop", _ => "a pawn",
+        }) { Plain = true },
+        // Chess's older relatives, at the worth their own engine gives each piece.
+        [GameType.Shatranj] = ChessKin(queen: 180, elephant: 140, "a ferz", "an elephant"),
+        [GameType.Makruk] = ChessKin(queen: 180, elephant: 270, "a met", "a khon"),
+        [GameType.Shatar] = ChessKin(queen: 800, elephant: 0, "a bers", ""),
+        [GameType.Sittuyin] = ChessKin(queen: 180, elephant: 270, "a general", "an elephant") with { When = (_, b, _) => !SittuyinRules.Placing(b) },
+        [GameType.Xiangqi] = new(Material(t => t switch
+        {
+            PieceType.Rook => 900, PieceType.Cannon => 450, PieceType.Knight => 400, PieceType.Elephant or PieceType.Advisor => 200, PieceType.Pawn => 100, _ => 0,
+        }), 90, v => v switch
+        {
+            >= 1050 => "more than a chariot", >= 750 => "a chariot", >= 330 => "a horse or cannon", >= 180 => "an advisor or elephant", _ => "a soldier",
+        }) { Plain = true },
+        [GameType.Janggi] = new(Material(t => t switch
+        {
+            PieceType.Rook => 1300, PieceType.Cannon => 700, PieceType.Knight => 500, PieceType.Elephant => 300, PieceType.Advisor => 300, PieceType.Pawn => 200, _ => 0,
+        }), 180, v => v switch
+        {
+            >= 1500 => "more than a chariot", >= 1000 => "a chariot", >= 600 => "a cannon", >= 400 => "a horse", >= 260 => "an elephant or guard", _ => "a soldier",
+        }) { Plain = true },
+        // Its own score is nearly all material, pieces in hand included; the margin is above everything else in it.
+        [GameType.Shogi] = new((r, b, p) => r.HeuristicEvaluate(b, p), 260, v => v switch
+        {
+            >= 1100 => "a rook or bishop, or more", >= 700 => "a rook or bishop", >= 420 => "a gold or silver", _ => "a knight or lance",
+        }),
+        [GameType.TakeTheBrain] = new(Material(t => t switch { PieceType.Numskull => 100, PieceType.Ninny => 25, _ => 0 }), 25,
+            v => v >= 85 ? Count(v, 100, "a numskull", "numskulls") : Count(v, 25, "a ninny", "ninnies")) { Plain = true },
+        [GameType.Draughts] = new(DraughtsMaterial, 90, v => v >= 230 ? "a king or more" : v >= 130 ? "a king" : "a man", 3),
+        [GameType.Lasca] = new(LascaMaterial, 90, v => v >= 350 ? "several pieces" : Count(v, 140, "a piece", "pieces"), 3),
+        [GameType.Camelot] = new(Material(t => t == PieceType.Knight ? 150 : 100), 90, v => v is >= 130 and < 180 ? "a knight" : Count(v, 110, "a piece", "pieces")),
+
+        // Pieces that are all alike.
+        [GameType.Breakthrough] = Pieces(Material(_ => 100), "a pawn", "pawns") with { Plain = true },
+        [GameType.Hnefatafl] = Pieces(Material(t => t == PieceType.King ? 0 : 100), "a piece", "pieces") with { Plain = true },
+        [GameType.NineMensMorris] = Pieces(MorrisMen, "a man", "men"),
+        [GameType.Morabaraba] = Pieces(MorrisMen, "a cow", "cows"),
+        [GameType.Chamgonu] = Pieces(MorrisMen, "a man", "men"),
+        [GameType.FoxAndGeese] = Pieces((_, b, p) => FoxAndGeeseRules.GeeseLeft(b) * (p == FoxAndGeeseRules.Geese ? 100 : -100), "a goose", "geese"),
+        [GameType.BaghChal] = Pieces(Goats, "a goat", "goats"),
+        [GameType.AaduPuli] = Pieces(Goats, "a goat", "goats"),
+        [GameType.Alquerque] = Pieces(Material(_ => 100), "a piece", "pieces", 3),
+        [GameType.Kolowis] = Pieces(Material(_ => 100), "a piece", "pieces", 3),
+        [GameType.Fanorona] = Pieces(Material(_ => 100), "a piece", "pieces"),
+        [GameType.Surakarta] = Pieces((_, b, p) => 100 * (SurakartaRules.Pieces(b, p) - SurakartaRules.Pieces(b, Other(p))), "a piece", "pieces"),
+        [GameType.HasamiShogi] = Pieces(SandwichMen, "a piece", "pieces"),
+        [GameType.MakYek] = Pieces(SandwichMen, "a piece", "pieces"),
+        [GameType.Overboard] = Pieces((_, b, p) => 100 * (OverboardRules.Lost(b, Other(p)) - OverboardRules.Lost(b, p)), "a marble", "marbles"),
+        // Counters change hands by the handful every turn: only a big swing means anything.
+        [GameType.Outbreak] = new((_, b, p) => 100 * (OutbreakRules.Count(b, p) - OutbreakRules.Count(b, Other(p))), 300, v => Count(v, 100, "a counter", "counters")) { Counts = false },
+
+        // Won on a count.
+        // Only a move that gives boxes away: leaving the last two of a chain on purpose is good play, not a slip.
+        [GameType.DotsAndBoxes] = new((_, b, p) => 100 * (DotsAndBoxesRules.Score(b, p) - DotsAndBoxesRules.Score(b, Other(p))), 100, v => Count(v, 100, "a box", "boxes"), 0)
+        {
+            WonOnCount = true,
+            When = (r, b, p) => !r.GetValidDestinations(b, -1, p).Any(l => ClosesABox(r, b, l, p)),
+        },
+        [GameType.Mancala] = new(SeedsBanked, 400, v => Count(v, 100, "a seed", "seeds"), 4) { Counts = false, WonOnCount = true },
+        [GameType.ToguzKorgool] = new(SeedsBanked, 800, v => Count(v, 100, "a seed", "seeds"), 4) { Counts = false, WonOnCount = true },
+
+        // Races and connections: how much further one side has to go than the other.
+        [GameType.Hedgerow] = new((r, b, p) => r.HeuristicEvaluate(b, p), 200, v => Count(v, 100, "a step in the race", "steps in the race")) { Counts = false },
+        [GameType.Hex] = new((_, b, p) => Gap(HexRules.Distance(b, p), HexRules.Distance(b, Other(p))), 200, StonesBehind) { Counts = false },
+        [GameType.Y] = new((_, b, p) => Gap(YRules.Distance(b, p), YRules.Distance(b, Other(p))), 200, StonesBehind) { Counts = false },
+        [GameType.Pegbridge] = new((_, b, p) => Gap(PegbridgeRules.Distance(b, p), PegbridgeRules.Distance(b, Other(p))), 200, StonesBehind) { Counts = false },
+
+        // Position is all there is: the rules' own score, and only a clear difference.
+        [GameType.Othello] = Position(50) with { WonOnCount = true },
+        [GameType.Konane] = Position(30),
+        [GameType.LinesOfAction] = Position(70),
+        [GameType.Focus] = Position(50),
+        [GameType.UltimateTicTacToe] = Position(800),
+
+        // Solved: whether best play still wins is known exactly.
+        [GameType.Nim] = Exact((b, me, toMove) => NimRules.WinningMove(NimRules.Heaps(b), NimRules.Misere(b)) is not null == (toMove == me) ? 1 : -1),
+        [GameType.HareAndHounds] = Exact((b, me, _) => Math.Sign(HareAndHoundsRules.Value(b, me))),
+        [GameType.MuTorere] = Exact((b, me, toMove) => (MuTorereRules.SolvedValue(b, toMove).Split(' ')[0] switch { "Win" => 1, "Loss" => -1, _ => 0 }) * (toMove == me ? 1 : -1)),
+
+        // Nothing to count: only wins the other side could now force.
+        [GameType.TicTacToe] = ForcedOnly(4),
+        [GameType.ConnectFour] = ForcedOnly(6),
+        [GameType.Gomoku] = ForcedOnly(4),
+        [GameType.Fourfold] = ForcedOnly(4),
+        [GameType.Threeways] = ForcedOnly(4),
+        [GameType.Sprouts] = ForcedOnly(4),
+    };
+
+    private static ReviewScale Pieces(Func<IGameRules, Board, Player, int> score, string one, string many, int depth = 2) =>
+        new(score, 100, v => Count(v, 100, one, many), depth);
+
+    private static ReviewScale ChessKin(int queen, int elephant, string queenName, string elephantName)
+    {
+        // Names the piece nearest in worth to the difference.
+        List<(int Worth, string Name)> names = [(100, "a pawn"), (queen, queenName), (elephant, elephantName), (350, "a knight"), (600, "a rook")];
+        return new(Material(t => t switch
+        {
+            PieceType.Pawn => 100, PieceType.Rook => 600, PieceType.Knight => 360, PieceType.Bishop => 340, PieceType.Queen => queen, PieceType.Elephant => elephant, _ => 0,
+        }), 90, v => v >= 950 ? "several pieces" : names.Where(n => n.Name.Length > 0).MinBy(n => Math.Abs(n.Worth - v)).Name) { Plain = true };
+    }
+
+    private static ReviewScale Position(int margin) => new((r, b, p) => r.HeuristicEvaluate(b, p), margin, _ => "") { Counts = false };
+
+    private static ReviewScale ForcedOnly(int depth) => new((_, _, _) => 0, 1, _ => "", depth) { Counts = false };
+
+    private static ReviewScale Exact(Func<Board, Player, Player, int> solved) => new((_, _, _) => 0, 1, _ => "", 0) { Counts = false, Solved = solved };
+
+    // ── Counting ────────────────────────────────────────────────────
+
+    private static string Count(int value, int each, string one, string many) =>
+        Math.Max(1, (int)Math.Round((double)value / each)) is var n && n == 1 ? one : $"{n} {many}";
+
+    private static string StonesBehind(int v) => Count(v, 100, "a move in the race to connect", "moves in the race to connect");
+
+    /// <summary>How many moves nearer you are than the other side; a side that is cut off counts as very far.</summary>
+    private static int Gap(int mine, int theirs) => 100 * (Math.Min(theirs, 50) - Math.Min(mine, 50));
+
+    private static Func<IGameRules, Board, Player, int> Material(Func<PieceType, int> worth) => (_, board, me) =>
+    {
+        int score = 0;
+        for (int i = 0; i < board.CellCount; i++)
+        {
+            if (board[i] == Player.None || board.GetPiece(i) == PieceType.None) continue;
+            int v = worth(board.GetPiece(i));
+            score += board[i] == me ? v : -v;
+        }
+        return score;
+    };
+
+    private static int DraughtsMaterial(IGameRules rules, Board board, Player me)
+    {
+        int score = 0;
+        for (int i = 0; i < board.CellCount; i++)
+        {
+            // A piece already jumped stays on the board, marked, until the capture is finished.
+            if (board[i] == Player.None || DraughtsRules.IsTaken(board, i)) continue;
+            int v = board.GetPiece(i) == PieceType.King ? 250 : 100;
+            score += board[i] == me ? v : -v;
+        }
+        return score;
+    }
+
+    private static int LascaMaterial(IGameRules rules, Board board, Player me)
+    {
+        int score = 0;
+        for (int i = 0; i < board.CellCount; i += 2)
+        {
+            if (LascaRules.ColumnAt(board, i) is not { } c) continue;
+            int v = 100 * c.Own + (c.CommanderIsOfficer ? 100 : 0) + 40 * c.Prisoners; // prisoners are out of play, not gone
+            score += c.Top == me ? v : -v;
+        }
+        return score;
+    }
+
+    // Men still to be placed count too; both sides start with the same number, so it drops out.
+    private static int MorrisMen(IGameRules rules, Board board, Player me)
+    {
+        int Men(Player p) => NineMensMorrisRules.OnBoard(board, p) - NineMensMorrisRules.Placed(board, p);
+        return 100 * (Men(me) - Men(Other(me)));
+    }
+
+    private static int Goats(IGameRules rules, Board board, Player me) =>
+        TigersAndGoatsRules.Taken(board) * (me == TigersAndGoatsRules.Tigers ? 100 : -100);
+
+    private static int SandwichMen(IGameRules rules, Board board, Player me) =>
+        100 * (SandwichRules.Pieces(board, me) - SandwichRules.Pieces(board, Other(me)));
+
+    private static int SeedsBanked(IGameRules rules, Board board, Player me) =>
+        100 * (MancalaRules.Banked(board, me) - MancalaRules.Banked(board, Other(me)));
+
+    private static bool ClosesABox(IGameRules rules, Board board, int line, Player p)
+    {
+        var after = board.Clone();
+        rules.ExecuteMove(after, -1, line, p);
+        return DotsAndBoxesRules.Score(after, p) > DotsAndBoxesRules.Score(board, p);
+    }
+}

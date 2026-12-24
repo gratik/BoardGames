@@ -138,6 +138,9 @@ public class MancalaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveN
         board.SetCount(cell, seeds);
     }
 
+    /// <summary>The seeds in <paramref name="p"/>'s store, on any of the boards.</summary>
+    public static int Banked(Board board, Player p) => board.GetCount(KindOf(board).StoreOf(p));
+
     private static Player ExtraTurnFor(Board board) => board[KindOf(board).ExtraTurnCell];
 
     // ── IGameRules ──────────────────────────────────────────────────

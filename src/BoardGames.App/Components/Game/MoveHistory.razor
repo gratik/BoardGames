@@ -34,7 +34,7 @@
         }
         else if (ReviewRunning)
         {
-            <div class="review-summary" role="status">🔍 Reviewing the game…</div>
+            <div class="review-summary" role="status">🔍 Reviewing the game…@(ReviewingMove is int looking ? $" move {looking + 1} of {History?.Count}" : "")</div>
         }
         else if (CanReview)
         {
@@ -43,7 +43,7 @@
 
         @if (ReplayIndex is int at && ReviewMarks is not null && ReviewMarks.TryGetValue(at - 1, out var current))
         {
-            <div class="review-note review-@(current.Symbol == "??" ? "blunder" : "missed")" aria-live="polite">
+            <div class="review-note review-@current.Kind" aria-live="polite">
                 <strong>Move @at: @current.Label.</strong> @current.Note
                 @if (CanTryAgainFrom?.Invoke(at - 1) == true)
                 {
@@ -84,7 +84,7 @@
                     </span>
                     @if (ReviewMarks is not null && ReviewMarks.TryGetValue(index, out var mark))
                     {
-                        <span class="review-mark review-@(mark.Symbol == "??" ? "blunder" : "missed")" title="@mark.Label: @mark.Note"
+                        <span class="review-mark review-@mark.Kind" title="@mark.Label: @mark.Note"
                               aria-label="@mark.Label">@mark.Symbol</span>
                     }
                     @if (Is3D)
@@ -128,6 +128,9 @@
     [Parameter] public string? ReviewSummary { get; set; }
     [Parameter] public bool CanReview { get; set; }
     [Parameter] public bool ReviewRunning { get; set; }
+
+    /// <summary>The move the running review is looking at.</summary>
+    [Parameter] public int? ReviewingMove { get; set; }
     [Parameter] public EventCallback OnReview { get; set; }
 
     /// <summary>Whether the game can go back to before the reviewed move at this index, to play it again.</summary>

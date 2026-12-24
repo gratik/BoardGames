@@ -54,12 +54,48 @@ public class HomeViewModelReviewTests
         var (vm, _) = await TicTacToeAsync(0, 4, 8, 2, 1, 6);
         await vm.StartReviewAsync();
 
-        var review = Assert.Single(vm.Review!);
+        // O's corner is the classic mistake against two opposite corners: an edge would have held.
+        var letSlip = vm.Review!.Single(r => r.MoveIndex == 3);
+        Assert.Equal(ReviewVerdict.LetWinSlip, letSlip.Verdict);
+        Assert.Contains("force a win", vm.ReviewMarks![3].Note);
+
+        var review = Assert.Single(vm.Review!, r => r.Decisive);
         Assert.Equal(4, review.MoveIndex);
         Assert.Equal(ReviewVerdict.MissedWin, review.Verdict);
         Assert.Equal(2, review.WinIn);
         Assert.Equal("?!", vm.ReviewMarks![4].Symbol);
         Assert.Contains("forced a win in two moves", vm.ReviewMarks[4].Note);
+    }
+
+    [Fact]
+    public async Task Review_NamesADroppedPiece_AndStartsAtTheMoveThatDecidedIt()
+    {
+        static int Sq(string s) => (8 - (s[1] - '0')) * 8 + (s[0] - 'a');
+        var browser = new FakeBrowser();
+        var ai = new AiPlayer([new RandomStrategy(new Random(1)), new WeightedStrategy(), new MinimaxStrategy()]);
+        var engine = new GameEngine(ai, [new TicTacToeRules(), new ChessRules()], Mock.Of<ILogger<GameEngine>>());
+        var vm = new HomeViewModel(engine, ai, Mock.Of<IStatsService>(), browser.Storage, browser,
+            Mock.Of<ILogger<HomeViewModel>>(), Mock.Of<ILogger<CvcScheduler>>(), Mock.Of<ILogger<CameraOverlayManager>>());
+        await vm.InitializeAsync();
+        await vm.HandleGameTypeChangedAsync(GameType.Chess);
+        await vm.HandleModeChangedAsync(GameMode.PvP);
+        // Black leaves a bishop where it can be taken, then lets White mate on f7.
+        foreach (var move in "e2e4 e7e5 f1c4 f8a3 d1h5 g8f6 h5f7".Split(' ')) await engine.HumanMove(Sq(move[..2]), Sq(move[2..]));
+        Assert.Equal(GameResult.XWins, engine.Result);
+
+        await vm.StartReviewAsync();
+
+        Assert.Equal("?", vm.ReviewMarks![3].Symbol);
+        Assert.Equal("mistake", vm.ReviewMarks[3].Kind);
+        Assert.Contains("lost a knight or bishop after", vm.ReviewMarks[3].Note);
+        Assert.Equal("??", vm.ReviewMarks[5].Symbol);
+        Assert.Equal(5, vm.FirstReviewedMove);
+        Assert.Contains("1 blunder", vm.ReviewSummary);
+        Assert.Contains("1 mistake", vm.ReviewSummary);
+        Assert.Null(vm.ReviewingMove);
+
+        await vm.TryAgainFromAsync(3);
+        Assert.Contains("lost a knight or bishop", vm.RetryNote);
     }
 
     [Fact]

@@ -168,6 +168,11 @@
     --review-colour: var(--danger, #d32f2f);
 }
 
+.review-mark.review-mistake,
+.review-note.review-mistake {
+    --review-colour: #c2410c;
+}
+
 .review-mark.review-missed,
 .review-note.review-missed {
     --review-colour: var(--warning, #c77700);

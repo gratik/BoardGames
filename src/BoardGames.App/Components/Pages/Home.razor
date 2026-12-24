@@ -487,6 +487,7 @@ else
                      ReviewSummary="@ViewModel.ReviewSummary"
                      CanReview="ViewModel.CanReview"
                      ReviewRunning="ViewModel.ReviewRunning"
+                     ReviewingMove="ViewModel.ReviewingMove"
                      OnReview="ReviewGameAsync"
                      CanTryAgainFrom="ViewModel.CanTryAgainFrom"
                      OnTryAgain="ViewModel.TryAgainFromAsync"
@@ -599,12 +600,12 @@ else
         ViewModel.ToggleReplayPlayback();
     }
 
-    /// <summary>Reviews the game, then shows the first move it flags.</summary>
+    /// <summary>Reviews the game, then shows the first move that decided it (or the first mistake).</summary>
     private async Task ReviewGameAsync()
     {
         DismissResult();
         await ViewModel.StartReviewAsync();
-        if (ViewModel.Review is { Count: > 0 } found) ViewModel.ReplayGoTo(found[0].MoveIndex + 1);
+        if (ViewModel.FirstReviewedMove is int first) ViewModel.ReplayGoTo(first + 1);
     }
 
     protected override void OnInitialized()
