@@ -504,11 +504,14 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         {
             // Two stars of different sizes and colours, blue among them, then a large green ship: the usual opening.
             int which = g.Picks % 3;
-            if (which == 2) return Encode(-1, BankCell(Kind(difficulty == Difficulty.Easy ? _random.Next(4) : Green, 2)));
+            if (which == 2) return Pick(Kind(difficulty == Difficulty.Easy ? _random.Next(4) : Green, 2));
             int other = g.Side == 1 ? (g.Stars[0] - 1) % 3 + (g.Stars[1] - 1) % 3 : -1;
             int[] sizes = other == 1 ? [2, 1] : other == 3 ? [1, 0] : _random.Next(2) == 0 ? [2, 0] : [2, 1];
             int first = g.Stars[g.Side * 2] - 1;
-            return Encode(-1, BankCell(which == 0 ? Kind(Blue, sizes[0]) : Kind(_random.Next(2) == 0 ? Red : Yellow, first % 3 == sizes[0] ? sizes[1] : sizes[0])));
+            return Pick(which == 0 ? Kind(Blue, sizes[0]) : Kind(_random.Next(2) == 0 ? Red : Yellow, first % 3 == sizes[0] ? sizes[1] : sizes[0]));
+
+            // There are only three of each piece, and the wanted one may be gone: then the nearest thing to it.
+            int Pick(int kind) => Encode(-1, BankCell(Options(g).Select(m => m.To % Size).OrderBy(k => k == kind ? 0 : k % 3 == kind % 3 ? 1 : 2).First()));
         }
         if (_plan.TryGetValue(PlanKey(g), out int planned)) return planned;
         _plan.Clear();

@@ -122,4 +122,23 @@ public class HomeworldsTests
         }
         Assert.Equal(GameResult.XWins, rules.CheckResult(board));
     }
+
+    [Theory, InlineData(H.Blue), InlineData(H.Yellow), InlineData(H.Red)]
+    public void TheComputerSettles_EvenWhenAColourHasRunOut(int colour)
+    {
+        // South takes all it can of the large pieces of one colour, so North may want one that is gone.
+        for (int seed = 0; seed < 40; seed++)
+        {
+            var rules = new H(new Random(seed));
+            var board = new Board(new BoardConfiguration(H.Size, H.Size));
+            rules.InitializeBoard(board);
+            for (int k = 0; k < 3; k++) rules.ExecuteMove(board, -1, H.BankCell(H.Kind(colour, Large)), Player.X);
+            for (int k = 0; k < 3; k++)
+            {
+                int move = rules.ChooseAiMove(board, Player.O, Difficulty.Easy)!.Value;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, Player.O);
+            }
+            Assert.Equal(36, Pieces(board));
+        }
+    }
 }
