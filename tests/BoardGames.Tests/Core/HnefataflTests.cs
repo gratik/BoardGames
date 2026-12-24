@@ -259,7 +259,7 @@ public class HnefataflTests
     public void Catalog_OffersHnefataflAndTablut()
     {
         var game = GameCatalog.Get(GameType.Hnefatafl);
-        Assert.Equal(["Hnefatafl 11×11", "Tablut 9×9"], game.Variants!.Select(v => v.Name));
+        Assert.Equal(["Hnefatafl 11×11", "Tablut 9×9", "Brandubh 7×7"], game.Variants!.Select(v => v.Name));
         Assert.Equal(T, game.BoardSizeFor(1));
     }
 }

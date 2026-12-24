@@ -8,7 +8,7 @@ namespace BoardGames.App.Core.Services;
 
 /// <summary>
 /// Hnefatafl ("Viking chess"). The board size picks the rules: 11×11 plays Copenhagen-style rules,
-/// 9×9 plays Tablut (see <see cref="TablutSize"/>). On 11×11:
+/// 9×9 plays Tablut (<see cref="TablutSize"/>) and 7×7 Brandubh (<see cref="BrandubhSize"/>). On 11×11:
 /// <list type="bullet">
 ///   <item>X = 24 attackers (move first); O = 12 defenders plus the king (<see cref="PieceType.King"/>).</item>
 ///   <item>Every piece moves like a rook and cannot jump. Only the king may stop on the throne
@@ -25,6 +25,9 @@ namespace BoardGames.App.Core.Services;
 /// defenders and the king on 9×9. No corner squares: the king wins on reaching <em>any</em> edge square.
 /// On or beside the throne he must be surrounded on four sides (three and the throne); anywhere else
 /// two attackers sandwiching him take him like any other piece.
+///
+/// Brandubh, the Irish game of the old poems, as it is played today on 7×7: 8 attackers in four pairs against
+/// 4 defenders and the king. He escapes to a corner, as on 11×11, and is captured as in Tablut.
 /// </summary>
 public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescriber
 {
@@ -34,8 +37,10 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
     public const int Size = 11;
     /// <summary>Tablut's board.</summary>
     public const int TablutSize = 9;
+    /// <summary>Brandubh's board.</summary>
+    public const int BrandubhSize = 7;
     /// <summary>The boards on offer, in the order of the rules choice.</summary>
-    public static IReadOnlyList<int> Sizes { get; } = [Size, TablutSize];
+    public static IReadOnlyList<int> Sizes { get; } = [Size, TablutSize, BrandubhSize];
     public const int Throne = 60;           // (5, 5) on 11×11
     public static readonly int[] Corners = [0, 10, 110, 120];
     // The quiet-move count lives on cell 0. A piece standing there doesn't disturb it: ExecuteMove
@@ -56,12 +61,15 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
     public static bool IsTablut(Board board) => board.Size == TablutSize;
     /// <summary>The centre square of a board of <paramref name="size"/>.</summary>
     public static int ThroneOf(int size) => size / 2 * size + size / 2;
-    private static bool IsCorner(int cell, int size) => size == Size && Corners.Contains(cell);
-    /// <summary>Squares only the king may stop on: the throne, and the corners on 11×11.</summary>
+    /// <summary>Tablut's and Brandubh's king is taken by two attackers once he is clear of the throne.</summary>
+    private static bool WeakKing(Board board) => board.Size != Size;
+    private static bool IsCorner(int cell, int size) =>
+        size != TablutSize && (cell / size == 0 || cell / size == size - 1) && (cell % size == 0 || cell % size == size - 1);
+    /// <summary>Squares only the king may stop on: the throne, and the corners on 11×11 and 7×7.</summary>
     public static bool IsRestricted(int cell, int size) => cell == ThroneOf(size) || IsCorner(cell, size);
-    /// <summary>Where the king escapes: a corner on 11×11, any edge square in Tablut.</summary>
+    /// <summary>Where the king escapes: a corner, or in Tablut any edge square.</summary>
     public static bool IsEscape(int cell, int size) =>
-        size == Size ? Corners.Contains(cell) : cell / size == 0 || cell / size == size - 1 || cell % size == 0 || cell % size == size - 1;
+        size != TablutSize ? IsCorner(cell, size) : cell / size == 0 || cell / size == size - 1 || cell % size == 0 || cell % size == size - 1;
     private static bool Inside(int r, int c, int size) => r >= 0 && r < size && c >= 0 && c < size;
 
     public void InitializeBoard(Board board)
@@ -83,6 +91,19 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
             foreach (var (r, c) in new[] { (2, 4), (3, 4), (5, 4), (6, 4), (4, 2), (4, 3), (4, 5), (4, 6) })
                 Put(r, c, Player.O, PieceType.Pawn);
             Put(4, 4, Player.O, PieceType.King);
+            return;
+        }
+
+        if (size == BrandubhSize)
+        {
+            // A cross: pairs of attackers on each arm, a defender on each side of the king.
+            foreach (var (dr, dc) in Orthogonal)
+            {
+                Put(3 + 3 * dr, 3 + 3 * dc, Player.X, PieceType.Pawn);
+                Put(3 + 2 * dr, 3 + 2 * dc, Player.X, PieceType.Pawn);
+                Put(3 + dr, 3 + dc, Player.O, PieceType.Pawn);
+            }
+            Put(3, 3, Player.O, PieceType.King);
             return;
         }
 
@@ -195,8 +216,8 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
             int victim = vr * size + vc;
             if (board[victim] != enemy) continue;
 
-            // Tablut's king away from the throne is taken by two attackers, like any other piece.
-            if (board.GetPiece(victim) == PieceType.King && !(IsTablut(board) && !NearThrone(victim, size)))
+            // Tablut's and Brandubh's king away from the throne is taken by two attackers, like any other piece.
+            if (board.GetPiece(victim) == PieceType.King && !(WeakKing(board) && !NearThrone(victim, size)))
             {
                 if (KingSurrounded(board, victim)) { board.UndoMove(victim); taken++; }
                 continue;
@@ -247,8 +268,8 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
     }
 
     /// <summary>
-    /// Fewest rook-moves for the king to escape through empty squares (99 if blocked): to a corner on
-    /// 11×11, to any edge square in Tablut.
+    /// Fewest rook-moves for the king to escape through empty squares (99 if blocked): to a corner, or
+    /// in Tablut to any edge square in Tablut.
     /// </summary>
     public static int KingEscapeDistance(Board board)
     {
@@ -311,6 +332,9 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
         var moves = AllMoves(board, player);
         if (moves.Count == 0) return null;
         int Encode(Move m) => (m.From + 1) * 10000 + m.To;
+
+        if (board.Size == BrandubhSize && difficulty == Difficulty.Hard && BrandubhSearch.Choose(board, player, _random) is { } deep)
+            return Encode(new Move(deep.From, deep.To));
 
         // Score each move one ply deep; this also finds immediate wins.
         var scored = moves.Select(m =>

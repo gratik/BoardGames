@@ -33,12 +33,16 @@ public static class GameOrigins
         O(GameType.Ur, "Mesopotamia (Iraq)", "About 2600 BCE", -2600, "IQ"),
         O(GameType.Backgammon, "Persia to England", "Tables games since antiquity", 500, "IR", "IR TR GR CY LB SY IL EG IT GB US"),
         O(GameType.Backgammon, "Persia and the Caucasus", "Traditional", null, "IR", "IR AZ AM GE RU UA KZ UZ TJ TM KG AF", variant: "Nard (Long Nardy)"),
+        O(GameType.Backgammon, "Greece and Cyprus", "Traditional", null, "GR", "GR CY", variant: "Plakoto"),
+        O(GameType.Backgammon, "Greece and Cyprus", "Traditional", null, "GR", "GR CY", variant: "Fevga"),
         O(GameType.Alquerque, "The Arab world and Spain", "By the 900s", 950, "ES", "ES MA EG"),
 
         // Africa
         O(GameType.Mancala, "United States (Kalah), from Africa's sowing games", "1940s", 1940, "US"),
         O(GameType.Mancala, "Ghana and West Africa", "Traditional", null, "GH", "GH CI TG BJ NG BF ML SN GM SL LR GN CM AG BB CV GW ST", variant: "Oware"),
         O(GameType.Mancala, "Malaysia, Indonesia and the Philippines", "Traditional", null, "MY ID PH", "MY ID PH BN SG", variant: "Congkak / Sungka"),
+        O(GameType.Mancala, "The Fang and Beti peoples of Central Africa", "Traditional", null, "GA CM GQ", "GA CM GQ CG CD", variant: "Songo"),
+        O(GameType.Mancala, "The Maldives", "Traditional", null, "MV", variant: "Ohvalhu"),
         O(GameType.Bao, "East Africa", "Traditional", null, "TZ KE", "TZ KE KM MW CD"),
         O(GameType.Omweso, "Uganda", "Traditional", null, "UG"),
         O(GameType.Omweso, "Rwanda and Burundi", "Traditional", null, "RW BI", variant: "Igisoro (Rwanda and Burundi)"),
@@ -81,6 +85,7 @@ public static class GameOrigins
 
         // Europe
         O(GameType.Hnefatafl, "Scandinavia", "From about 400 CE", 400, "NO SE DK", "NO SE DK IS FI GB IE"),
+        O(GameType.Hnefatafl, "Ireland", "Named in medieval poems", 1000, "IE", variant: "Brandubh 7×7"),
         O(GameType.NineMensMorris, "Rome to medieval England", "Over 2,000 years", -100, "IT", "IT GB IE FR DE NL BE AT CH DK SE NO ES"),
         O(GameType.Concentration, "Britain", "Early 1900s", 1900, "GB"),
         O(GameType.PegSolitaire, "France", "1697", 1697, "FR", exact: true),

@@ -20,7 +20,8 @@ export function variantFor(state, i, piece) {
             }
             if (i === 33) return `cube|${state.counts[33] ?? 1}|${state.owners[33] ?? 0}|${(state.counts[34] ?? 0) % 10 === 1 ? 1 : 0}|${Math.floor((state.counts[34] ?? 0) / 10) === 1 ? 1 : 0}`; // value, holder, on offer, out of play (Crawford)
             const c = backgammonCell(i);
-            return c ? `${state.counts[i] ?? 0}|${c.dir}|${c.kind}` : '';
+            const pinned = state.variant === 5 && i < 24 && (state.counts[31] ?? 0) >> i & 1; // Plakoto: an enemy checker underneath
+            return c ? `${state.counts[i] ?? 0}|${c.dir}|${c.kind}${pinned ? '|pin' : ''}` : '';
         }
         case 'SnakesAndLadders': return `${state.counts[i] ?? 0}`; // bitmask of the players on the square
         case 'Knockabout': return i === 14 ? `pile|${state.counts[i] ?? 0}` : `${state.counts[i] ?? 0}`; // cards left, card + 1, or tokens as base-5 digits

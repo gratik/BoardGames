@@ -24,6 +24,12 @@ namespace BoardGames.App.Core.Services;
 /// somebody comes within a point of the match is played without the cube (the Crawford rule). Each game opens with
 /// one die each: the higher starts, with both dice.
 ///
+/// Variants 5 and 6 are the other two games of Greek tavli. In <b>Plakoto</b> all 15 checkers start on the
+/// opponent's 1-point and nothing is hit: landing on a single enemy checker <i>pins</i> it there until you leave.
+/// Pinning the last checker on their starting point (the "mother") wins at once, if your own has set out; both
+/// mothers pinned is a draw. In <b>Fevga</b> both sides go the same way round, as in Nard, one checker blocks a
+/// point, and the first checker must pass the opponent's starting point before any other may move.
+///
 /// Board cells (6×6 board, counts in <see cref="Board.GetCount"/>):
 /// <code>
 ///   0–23  points 1–24 (owner = colour, count = checkers)
@@ -31,6 +37,7 @@ namespace BoardGames.App.Core.Services;
 ///   28    dice in hand: owner = player using them, count = remaining dice as base-7 digits
 ///   29    whose turn it is to roll (owner)
 ///   30    Nard only: checkers the mover may still take from the head this turn (count)
+///   31    Plakoto only: the points where a checker lies pinned under the owner's (a bit each)
 ///   31/32 matches: points won by X / O
 ///   33    matches: the doubling cube (count = its value, owner = who holds it, none in the middle)
 ///   34    matches: the stage (0 play, 1 a double to answer, 2 between games) + 10 × the Crawford game (1 now, 2 played)
@@ -47,10 +54,10 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     public const int BoardDimension = 6;
     public const int XBar = 24, OBar = 25, XOff = 26, OOff = 27, DiceCell = 28, RollerCell = 29, HeadCell = 30,
-        XPoints = 31, OPoints = 32, CubeCell = 33, StageCell = 34, LastGameCell = 35;
-    /// <summary>The rules variants, by <see cref="Board.Variant"/>: 0 Backgammon, 1 Nard, then matches.</summary>
-    public static readonly IReadOnlyList<string> Variants = ["Backgammon", "Nard (Long Nardy)", "Match to 3 points", "Match to 5 points", "Match to 7 points"];
-    public const int NardVariant = 1;
+        XPoints = 31, OPoints = 32, CubeCell = 33, StageCell = 34, LastGameCell = 35, PinCell = 31;
+    /// <summary>The rules variants, by <see cref="Board.Variant"/>: 0 Backgammon, 1 Nard, then matches, then Plakoto and Fevga.</summary>
+    public static readonly IReadOnlyList<string> Variants = ["Backgammon", "Nard (Long Nardy)", "Match to 3 points", "Match to 5 points", "Match to 7 points", "Plakoto", "Fevga"];
+    public const int NardVariant = 1, PlakotoVariant = 5, FevgaVariant = 6;
     public const int RollFrom = 210_000, DoubleFrom = 210_100, TakeFrom = 210_101, DropFrom = 210_102, NextGameFrom = 210_200;
     public const int MaxCube = 64;
     public const int Checkers = 15;
@@ -66,6 +73,13 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     public static int BarOf(Player p) => p == Player.X ? XBar : OBar;
     public static int OffOf(Player p) => p == Player.X ? XOff : OOff;
     public static bool IsNard(Board board) => board.Variant == NardVariant;
+    public static bool IsPlakoto(Board board) => board.Variant == PlakotoVariant;
+    public static bool IsFevga(Board board) => board.Variant == FevgaVariant;
+    /// <summary>Nard and Fevga: both sides travel the same way round.</summary>
+    public static bool SameWay(Board board) => IsNard(board) || IsFevga(board);
+    /// <summary>Plakoto: whose checker lies pinned on point cell <paramref name="i"/>, if any.</summary>
+    public static Player PinnedOn(Board board, int i) =>
+        IsPlakoto(board) && (board.GetCount(PinCell) >> i & 1) != 0 ? Opponent(board[i]) : Player.None;
 
     // ── Matches ─────────────────────────────────────────────────────
 
@@ -170,7 +184,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     /// <summary>The point cell that is <paramref name="p"/>'s number <paramref name="n"/> (1–24).</summary>
     public static int Index(bool nard, Player p, int n) => p == Player.X ? n - 1 : nard ? (n + 11) % 24 : 24 - n;
 
-    /// <summary>The cell where <paramref name="p"/>'s checkers start in Nard.</summary>
+    /// <summary>The cell where <paramref name="p"/>'s checkers start in Nard and Fevga.</summary>
     public static int HeadOf(Player p) => Index(true, p, 24);
 
     // ── Plain position used for move generation and search ───────────
@@ -180,24 +194,36 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         public readonly int[] Pt = new int[24];
         public int BarX, BarO, OffX, OffO;
+        /// <summary>Both sides go the same way round and one checker blocks a point (Nard and Fevga).</summary>
         public bool Nard;
+        public bool Fevga, Plakoto;
+        /// <summary>Plakoto: the points with a checker pinned under the owner's, a bit each.</summary>
+        public int Pins;
+
+        /// <summary><paramref name="p"/>'s checkers on point cell <paramref name="i"/>, a pinned one included.</summary>
+        public int CountOf(Player p, int i)
+        {
+            int n = p == Player.X ? Pt[i] : -Pt[i];
+            return n > 0 ? n : n < 0 && (Pins >> i & 1) != 0 ? 1 : 0;
+        }
 
         public Pos Clone()
         {
-            var c = new Pos { BarX = BarX, BarO = BarO, OffX = OffX, OffO = OffO, Nard = Nard };
+            var c = new Pos { BarX = BarX, BarO = BarO, OffX = OffX, OffO = OffO, Nard = Nard, Fevga = Fevga, Plakoto = Plakoto, Pins = Pins };
             Array.Copy(Pt, c.Pt, 24);
             return c;
         }
 
-        public string Key => string.Join(',', Pt) + $"|{BarX},{BarO},{OffX},{OffO}";
+        public string Key => string.Join(',', Pt) + $"|{BarX},{BarO},{OffX},{OffO},{Pins}";
     }
 
     private static Pos Read(Board board)
     {
-        var p = new Pos { Nard = IsNard(board) };
+        var p = new Pos { Nard = SameWay(board), Fevga = IsFevga(board), Plakoto = IsPlakoto(board) };
         for (int i = 0; i < 24; i++)
             p.Pt[i] = board[i] == Player.X ? board.GetCount(i) : board[i] == Player.O ? -board.GetCount(i) : 0;
         p.BarX = board.GetCount(XBar); p.BarO = board.GetCount(OBar);
+        if (p.Plakoto) p.Pins = board.GetCount(PinCell);
         p.OffX = board.GetCount(XOff); p.OffO = board.GetCount(OOff);
         return p;
     }
@@ -215,6 +241,9 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             SetCell(board, i, p.Pt[i] > 0 ? Player.X : Player.O, Math.Abs(p.Pt[i]));
         SetCell(board, XBar, Player.X, p.BarX); SetCell(board, OBar, Player.O, p.BarO);
         SetCell(board, XOff, Player.X, p.OffX); SetCell(board, OOff, Player.O, p.OffO);
+        if (!p.Plakoto) return;
+        if (p.Pins == 0) board.UndoMove(PinCell);
+        else { board.MakeMove(PinCell, Player.X, PieceType.Hit); board.SetCount(PinCell, p.Pins); }
     }
 
     // ── Dice state ──────────────────────────────────────────────────
@@ -244,10 +273,9 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     private static bool AllHome(Pos s, Player p)
     {
-        int sign = p == Player.X ? 1 : -1;
         if ((p == Player.X ? s.BarX : s.BarO) > 0) return false;
         for (int i = 0; i < 24; i++)
-            if (s.Pt[i] * sign > 0 && Num(s.Nard, p, i) > 6) return false;
+            if (s.CountOf(p, i) > 0 && Num(s.Nard, p, i) > 6) return false;
         return true;
     }
 
@@ -255,8 +283,9 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         int sign = p == Player.X ? 1 : -1;
         bool Mine(int i) => s.Pt[i] * sign > 0;
-        // Empty or ours; in Backgammon also a single enemy checker (a blot) to hit.
-        bool Open(int i) => s.Pt[i] * sign >= (s.Nard ? 0 : -1);
+        // Empty or ours; in Backgammon also a single enemy checker (a blot) to hit, and in Plakoto one to
+        // pin, unless it is holding one of ours down.
+        bool Open(int i) => s.Pt[i] * sign >= (s.Nard || (s.Pins >> i & 1) != 0 ? 0 : -1);
 
         int bar = p == Player.X ? s.BarX : s.BarO;
         if (bar > 0)
@@ -267,9 +296,11 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         }
 
         bool home = AllHome(s, p);
+        // Fevga: once one checker is out, the rest wait on the start until it has passed the opponent's.
+        bool runnerOnly = s.Fevga && s.Pt[HeadOf(p)] * sign < Checkers && !RunnerThrough(s, p);
         for (int i = 0; i < 24; i++)
         {
-            if (!Mine(i)) continue;
+            if (!Mine(i) || runnerOnly && i == HeadOf(p)) continue;
             int n = Num(s.Nard, p, i), target = n - die;
             if (target >= 1)
             {
@@ -279,7 +310,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             }
             if (!home) continue;
             // A larger die may bear off only the furthest checker from home.
-            bool furthest = Enumerable.Range(0, 24).All(k => !Mine(k) || Num(s.Nard, p, k) <= n);
+            bool furthest = Enumerable.Range(0, 24).All(k => s.CountOf(p, k) == 0 || Num(s.Nard, p, k) <= n);
             if (target == 0 || furthest) yield return new Step(i, OffOf(p), die);
         }
     }
@@ -304,13 +335,48 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         return false;
     }
 
+    /// <summary>Fevga: has a checker of <paramref name="p"/>'s passed the opponent's starting point (their 12)?</summary>
+    private static bool RunnerThrough(Pos s, Player p) =>
+        (p == Player.X ? s.OffX : s.OffO) > 0 || Enumerable.Range(1, 11).Any(n => s.CountOf(p, Index(true, p, n)) > 0);
+
+    /// <summary>Fevga: all six points of <paramref name="p"/>'s starting quarter (19–24) blocked at once.</summary>
+    private static bool StartWalled(Pos s, Player p) =>
+        Enumerable.Range(19, 6).All(n => s.CountOf(p, Index(true, p, n)) > 0);
+
+    /// <summary>
+    /// Fevga: six points in a row with all 15 enemy checkers gathered right behind them. Such a wall
+    /// must be opened, if the dice allow it, so that the opponent can move.
+    /// </summary>
+    private static bool Smothers(Pos s, Player p)
+    {
+        var them = Opponent(p);
+        for (int m = 7; m <= 24; m++)
+            if (s.CountOf(them, Index(true, them, m)) == Checkers)
+                return Enumerable.Range(m - 6, 6).All(n => s.CountOf(p, Index(true, them, n)) > 0);
+        return false;
+    }
+
     private static void Apply(Pos s, Player p, Step st)
     {
         int sign = p == Player.X ? 1 : -1;
         if (st.From == BarOf(p)) { if (p == Player.X) s.BarX--; else s.BarO--; }
-        else s.Pt[st.From] -= sign;
+        else
+        {
+            s.Pt[st.From] -= sign;
+            if (s.Pt[st.From] == 0 && (s.Pins >> st.From & 1) != 0) // Plakoto: the pinned checker is free again
+            {
+                s.Pt[st.From] = -sign;
+                s.Pins &= ~(1 << st.From);
+            }
+        }
 
         if (st.To == OffOf(p)) { if (p == Player.X) s.OffX++; else s.OffO++; return; }
+        if (s.Plakoto && s.Pt[st.To] * sign == -1) // pin it
+        {
+            s.Pt[st.To] = sign;
+            s.Pins |= 1 << st.To;
+            return;
+        }
         if (s.Pt[st.To] * sign == -1) // hit a blot
         {
             s.Pt[st.To] = 0;
@@ -332,7 +398,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         var results = new Dictionary<string, Sequence>();
         var seen = new HashSet<string>();
         int best = 0;
-        int head = start.Nard ? HeadOf(p) : -1;
+        int head = start.Nard && !start.Fevga ? HeadOf(p) : -1;
 
         void Walk(Pos s, List<int> left, List<Step> path, int fromHead)
         {
@@ -348,7 +414,8 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
                     if (leavesHead && fromHead == 0) continue;
                     var next = s.Clone();
                     Apply(next, p, st);
-                    if (s.Nard && IllegalPrime(next, p) && !IllegalPrime(s, p)) continue;
+                    if (s.Fevga ? StartWalled(next, p) && !StartWalled(s, p)
+                        : s.Nard && IllegalPrime(next, p) && !IllegalPrime(s, p)) continue;
                     any = true;
                     var rest = new List<int>(left);
                     rest.Remove(die);
@@ -364,6 +431,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         Walk(start, dice, [], headLeft);
 
         var list = results.Values.ToList();
+        if (start.Fevga && list.Any(q => !Smothers(q.Result, p))) list = list.Where(q => !Smothers(q.Result, p)).ToList();
         // Only one die playable from two different dice: the larger must be used if it can be.
         if (best == 1 && dice.Count == 2 && dice[0] != dice[1])
         {
@@ -381,8 +449,8 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         var (owner, dice) = DiceInHand(board);
         if (owner != p || dice.Count == 0) return [];
         var pos = Read(board);
-        int headLeft = pos.Nard ? board.GetCount(HeadCell) : 0;
-        string key = $"{p}|{string.Join(',', dice)}|{pos.Key}|{pos.Nard}|{headLeft}";
+        int headLeft = pos.Nard && !pos.Fevga ? board.GetCount(HeadCell) : 0;
+        string key = $"{p}|{string.Join(',', dice)}|{pos.Key}|{pos.Nard}|{pos.Fevga}|{headLeft}";
         if (key == _cacheKey) return _cache;
         _cache = Sequences(pos, p, dice, headLeft); // doubles are stored as four dice, so this is exactly what's left
         _cacheKey = key;
@@ -398,7 +466,12 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         if (!IsValidBoard(board)) return;
         var p = new Pos();
-        if (IsNard(board))
+        if (IsPlakoto(board))
+        {
+            p.Pt[23] = Checkers;  // X on O's 1-point, O on X's
+            p.Pt[0] = -Checkers;
+        }
+        else if (SameWay(board))
         {
             p.Pt[HeadOf(Player.X)] = Checkers;   // X's head: point 24
             p.Pt[HeadOf(Player.O)] = -Checkers;  // O's head: diagonally opposite (X's point 12)
@@ -425,6 +498,14 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         if (IsMatch(board))
             return Points(board, Player.X) >= MatchTo(board) ? GameResult.XWins
                 : Points(board, Player.O) >= MatchTo(board) ? GameResult.OWins : GameResult.InProgress;
+        if (IsPlakoto(board))
+        {
+            // A side's mother is pinned: the game, unless the pinner's own mother may still be caught.
+            bool xPinned = PinnedOn(board, 23) == Player.X, oPinned = PinnedOn(board, 0) == Player.O;
+            if (xPinned && oPinned) return GameResult.Draw;
+            if (oPinned && board[23] != Player.X) return GameResult.XWins;
+            if (xPinned && board[0] != Player.O) return GameResult.OWins;
+        }
         if (board.GetCount(XOff) >= Checkers) return GameResult.XWins;
         if (board.GetCount(OOff) >= Checkers) return GameResult.OWins;
         return GameResult.InProgress;
@@ -490,7 +571,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         var pos = Read(board);
         Apply(pos, player, step);
         Write(board, pos);
-        if (pos.Nard && step.From == HeadOf(player)) SetCell(board, HeadCell, player, board.GetCount(HeadCell) - 1);
+        if (IsNard(board) && step.From == HeadOf(player)) SetCell(board, HeadCell, player, board.GetCount(HeadCell) - 1);
         var dice = DiceInHand(board).Dice;
         dice.Remove(step.Die);
         SetDice(board, player, dice);
@@ -586,9 +667,9 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     private static int Pips(Pos s, Player p)
     {
-        int pips = 0, sign = p == Player.X ? 1 : -1;
+        int pips = 0;
         for (int i = 0; i < 24; i++)
-            if (s.Pt[i] * sign > 0) pips += s.Pt[i] * sign * Num(s.Nard, p, i);
+            pips += s.CountOf(p, i) * Num(s.Nard, p, i);
         return pips + 25 * (p == Player.X ? s.BarX : s.BarO);
     }
 
@@ -602,6 +683,8 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         int sign = me == Player.X ? 1 : -1;
         double score = Pips(s, them) - Pips(s, me);
         score += 6 * ((me == Player.X ? s.OffX : s.OffO) - (me == Player.X ? s.OffO : s.OffX));
+        if (s.Plakoto) return score + PlakotoShape(s, me, hard) - PlakotoShape(s, them, hard);
+        if (s.Fevga && !RunnerThrough(s, me)) score -= 12;
         if (s.Nard) return score + NardShape(s, me, hard);
         score += 8 * (me == Player.X ? s.BarO : s.BarX);
 
@@ -628,6 +711,48 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
                     return from >= 0 && from < 24 && s.Pt[from] * sign < 0;
                 }) || (me == Player.X ? s.BarO : s.BarX) > 0;
                 if (exposed) score -= homeBoard ? 9 : 6;
+            }
+        }
+        return score;
+    }
+
+    /// <summary>
+    /// Plakoto, from one side: enemy checkers pinned (the further from home the better, the mother most of
+    /// all), points held, and single checkers left where they could be pinned.
+    /// </summary>
+    private static double PlakotoShape(Pos s, Player me, bool hard)
+    {
+        var them = Opponent(me);
+        int sign = me == Player.X ? 1 : -1, myStart = Index(false, me, 24), theirStart = Index(false, them, 24);
+        double score = 0;
+        int run = 0;
+        for (int i = 0; i < 24; i++)
+        {
+            int mine = s.Pt[i] * sign;
+            bool pinning = mine > 0 && (s.Pins >> i & 1) != 0;
+            if (pinning) score += i == theirStart ? s.CountOf(me, myStart) == 0 ? 1000 : 80 : 12 + 1.5 * Num(false, them, i);
+            if (mine >= 2 || pinning)
+            {
+                score += 2.5;
+                run++;
+                if (hard && run >= 3) score += run * 1.5;
+            }
+            else run = 0;
+            if (mine != 1 || pinning) continue;
+            // A lone checker: how many of the 36 rolls bring an enemy onto it (one die, or both by way of an open point)?
+            int hits = 0;
+            for (int d = 1; d <= 6; d++)
+                if (Reaches(d)) hits += 11;
+            if (hard)
+                for (int d = 2; d <= 12; d++)
+                    if (d > 6 ? Reaches(d) : Reaches(d) && !Reaches(d - 1)) hits += Math.Max(0, 6 - Math.Abs(7 - d)) / 2;
+            double risk = Math.Min(hits, 30) / 36.0;
+            score -= risk * (i == myStart ? 90 : 8 + 1.5 * Num(false, me, i));
+
+            bool Reaches(int distance)
+            {
+                int from = me == Player.X ? i - distance : i + distance;
+                return from is >= 0 and < 24 && s.Pt[from] * sign < 0;
             }
         }
         return score;
@@ -667,7 +792,14 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     public string? DescribeResult(Board board, Func<Player, string> name)
     {
         var winner = CheckResult(board).Winner();
+        if (winner == Player.None && IsPlakoto(board) && CheckResult(board) == GameResult.Draw)
+            return "Both mothers are pinned: a draw.";
         if (winner == Player.None || IsNard(board)) return null;
+        if (IsPlakoto(board) || IsFevga(board))
+        {
+            if (board.GetCount(OffOf(winner)) < Checkers) return $"{name(winner)} pins the mother: a double game.";
+            return board.GetCount(OffOf(Opponent(winner))) == 0 ? $"{name(winner)} wins a double game: nothing was borne off in reply." : null;
+        }
         if (IsMatch(board)) return $"{LastGameText(board, name)}{name(winner)} wins the match, {Points(board, winner)} to {Points(board, Opponent(winner))}.";
         return Worth(board, winner) switch
         {
@@ -699,6 +831,17 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         var (owner, dice) = DiceInHand(board);
         if (owner != toMove || dice.Count == 0) return null;
         string left = string.Join(" · ", dice);
+        if (IsPlakoto(board) || IsFevga(board))
+        {
+            var pos2 = Read(board);
+            if (AllHome(pos2, toMove)) return $"Dice left: {left}. All your checkers are home: bear off by moving to your tray.";
+            if (IsFevga(board))
+                return RunnerThrough(pos2, toMove) ? $"Dice left: {left}. Pick a checker, then where to move it. A single checker blocks a point."
+                    : $"Dice left: {left}. Your first checker must pass the other side's starting point before any other may move.";
+            var pinned = Enumerable.Range(0, 24).Where(i => PinnedOn(board, i) == toMove).Select(i => Num(false, toMove, i)).OrderDescending().ToList();
+            return pinned.Count == 0 ? $"Dice left: {left}. Land on a single enemy checker to pin it."
+                : $"Dice left: {left}. You have {(pinned.Count == 1 ? "a checker" : "checkers")} pinned on your point{(pinned.Count == 1 ? "" : "s")} {string.Join(", ", pinned)}.";
+        }
         if (IsNard(board))
         {
             var nard = Read(board);
@@ -719,7 +862,7 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     /// <summary>
     /// Points numbered 1–24 from the mover's side (their home board is 1–6): "13/8", "bar/22",
-    /// "6/off", with "*" when a blot is hit; rolls read "Rolled 3-1".
+    /// "6/off", with "*" when a blot is hit (or, in Plakoto, pinned); rolls read "Rolled 3-1".
     /// </summary>
     public string? Describe(Board before, Board after, int from, int to, Player mover)
     {
@@ -730,9 +873,10 @@ public sealed class BackgammonRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         if (from == DropFrom) return $"Drops, and loses {Cube(before)}";
         if (from < 0) return null;
         string Point(int cell) =>
-            cell == BarOf(mover) ? "bar" : cell == OffOf(mover) ? "off" : Num(IsNard(before), mover, cell).ToString();
+            cell == BarOf(mover) ? "bar" : cell == OffOf(mover) ? "off" : Num(SameWay(before), mover, cell).ToString();
         var enemyBar = BarOf(Opponent(mover));
         bool hit = after.GetCount(enemyBar) > before.GetCount(enemyBar);
+        if (IsPlakoto(before) && to is >= 0 and < 24 && PinnedOn(after, to) == Opponent(mover) && PinnedOn(before, to) == Player.None) hit = true;
         string won = IsMatch(before) && StageOf(after) == MatchStage.Between ? ". " + LastGameText(after, p => p == Player.X ? "X" : "O").Trim() : "";
         return $"{Point(from)}/{Point(to)}{(hit ? "*" : "")}{won}";
     }

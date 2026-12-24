@@ -628,7 +628,7 @@ public static class CellDescription
             }
             case GameType.Yacht when size is YachtRules.ClassicSize or YachtRules.ModernSize:
                 return YachtCell(index, size, owner, piece, count);
-            case GameType.Mancala when size is MancalaRules.BoardDimension or 5:
+            case GameType.Mancala when size is MancalaRules.BoardDimension or 5 or MancalaRules.OhvalhuBoardDimension:
             case GameType.ToguzKorgool when size == ToguzKorgoolRules.BoardDimension:
             {
                 int pits = MancalaRules.PitsFor(size), ring = MancalaRules.RingFor(size);

@@ -274,11 +274,11 @@ function buildFlat(B, scene, mats, state) {
                     const [n, b, g, seed] = dark ? checker.dark : checker.light;
                     tile.material = mats.wood(n, b, g, seed, 0.45);
                 } else if (game === 'Hnefatafl') {
-                    // Throne and corners (11×11 only) are dark, carved squares; everything else is pale
+                    // Throne and corners (not Tablut's 9×9) are dark, carved squares; everything else is pale
                     // birch. Tablut's king escapes to any edge square, so its edge is a darker birch.
                     const last = size - 1;
                     const throne = row === last / 2 && col === last / 2;
-                    const corner = size === 11 && (row === 0 || row === last) && (col === 0 || col === last);
+                    const corner = size !== 9 && (row === 0 || row === last) && (col === 0 || col === last);
                     const special = throne || corner;
                     const escapeEdge = size === 9 && (row === 0 || row === last || col === 0 || col === last);
                     tile.material = special
@@ -783,11 +783,11 @@ function buildCodeBreaker(B, scene, mats, state) {
 // ── Mancala: carved wooden board ─────────────────────────────────────
 
 /**
- * Pits a side and the cells of the stores: 6 pits on Kalah and Oware's 4×4 board, 7 on Congkak's 5×5,
- * 9 on Toguz Korgool's 6×6 (mirrors MancalaRules.PitsFor).
+ * Pits a side and the cells of the stores: 6 pits on Kalah and Oware's 4×4 board, 7 on Congkak and Songo's 5×5,
+ * 8 on Ohvalhu's 7×7, 9 on Toguz Korgool's 6×6 (mirrors MancalaRules.PitsFor).
  */
 export function mancalaLayout(size) {
-    const pits = size >= 6 ? 9 : size >= 5 ? 7 : 6;
+    const pits = size === 7 ? 8 : size >= 6 ? 9 : size >= 5 ? 7 : 6;
     return { pits, xStore: pits, oStore: 2 * pits + 1, ring: 2 * pits + 2 };
 }
 
@@ -1364,7 +1364,7 @@ function buildBackgammon(B, scene, mats, state) {
 
     for (let i = 0; i <= 33; i++) {
         const c = backgammonCell(i);
-        if (!c || (c.kind === 'cube' && (state.variant ?? 0) < 2)) continue;
+        if (!c || (c.kind === 'cube' && !((state.variant ?? 0) >= 2 && state.variant <= 4))) continue;
         const pos = new B.Vector3(c.x, 0, c.z);
         let size = [1.0, 4.4], centre = pos.add(new B.Vector3(0, 0, c.dir * 2.2));
         if (c.kind === 'bar') { size = [1.2, 3.2]; centre = pos.add(new B.Vector3(0, 0, c.dir * 1.4)); }

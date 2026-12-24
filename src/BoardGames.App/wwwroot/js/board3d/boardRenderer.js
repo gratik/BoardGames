@@ -671,7 +671,8 @@ class BoardRenderer {
             if (!n) continue;
             const e = this.spawn(i, n);
             if (!e) continue;
-            const delay = ((i - source + ring) % ring) * step;
+            const songo = state.game === 'Mancala' && state.size === 5 && state.variant === 3; // sown the other way round
+            const delay = ((songo ? source - i + ring : i - source + ring) % ring) * step;
             this.sfx('seed', delay);
             const node = e.node, base = node.scaling.clone();
             node.scaling.copyFrom(base.scale(0.6));
