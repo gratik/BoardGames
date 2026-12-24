@@ -469,6 +469,38 @@ window.tttSound = (function () {
             voice: 'accordion', tune: 'minor', root: 57, beat: 0.11,
             land: () => { noise(0.03, { freq: 2400, q: 2, gain: 0.26 }); noise(0.05, { freq: 620, q: 0.8, gain: 0.1, delay: 0.01 }); },
         },
+        Scopa: {
+            voice: 'piano', tune: 'major', root: 65, beat: 0.11,
+            land: () => { noise(0.03, { freq: 2600, q: 2, gain: 0.26 }); noise(0.05, { freq: 620, q: 0.8, gain: 0.1, delay: 0.01 }); },
+        },
+        Chkobba: {
+            voice: 'koto', tune: 'minor', root: 62, beat: 0.11,
+            land: () => { noise(0.03, { freq: 2600, q: 2, gain: 0.26 }); noise(0.05, { freq: 620, q: 0.8, gain: 0.1, delay: 0.01 }); },
+        },
+        Casino: {
+            voice: 'marimba', tune: 'major', root: 60, beat: 0.11,
+            land: () => { noise(0.03, { freq: 2600, q: 2, gain: 0.26 }); noise(0.05, { freq: 620, q: 0.8, gain: 0.1, delay: 0.01 }); },
+        },
+        Durak: {
+            voice: 'accordion', tune: 'minor', root: 57, beat: 0.11,
+            land: () => { noise(0.03, { freq: 2400, q: 2, gain: 0.26 }); noise(0.05, { freq: 620, q: 0.8, gain: 0.1, delay: 0.01 }); },
+        },
+        Zsir: {
+            voice: 'harpsichord', tune: 'minor', root: 62, beat: 0.11,
+            land: () => { noise(0.03, { freq: 2500, q: 2, gain: 0.26 }); noise(0.05, { freq: 620, q: 0.8, gain: 0.1, delay: 0.01 }); },
+        },
+        Murlan: {
+            voice: 'strum', tune: 'minor', root: 57, beat: 0.11,
+            land: () => { noise(0.03, { freq: 2500, q: 2, gain: 0.26 }); noise(0.05, { freq: 620, q: 0.8, gain: 0.1, delay: 0.01 }); },
+        },
+        TienLen: {
+            voice: 'koto', tune: 'major', root: 62, beat: 0.11,
+            land: () => { noise(0.03, { freq: 2600, q: 2, gain: 0.26 }); noise(0.05, { freq: 620, q: 0.8, gain: 0.1, delay: 0.01 }); },
+        },
+        DouDizhu: {
+            voice: 'koto', tune: 'minor', root: 64, beat: 0.11,
+            land: () => { noise(0.03, { freq: 2600, q: 2, gain: 0.26 }); noise(0.05, { freq: 620, q: 0.8, gain: 0.1, delay: 0.01 }); },
+        },
         Morabaraba: { voice: 'marimba', tune: 'major', root: 62, beat: 0.13, land: thunk(900, 180), capture: knock(1100, 160) },
         Chamgonu: { voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.14, land: clack(1800), capture: knock(1300, 180) },
         Sprouts: { voice: 'piano', tune: 'major', root: 64, beat: 0.12, land: () => { noise(0.12, { freq: 4000, q: 1, gain: 0.08 }); } },

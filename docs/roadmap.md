@@ -44,6 +44,13 @@ None open.
 - [ ] **Jass**: only Schieber is there, not the many other forms (Differenzler, Coiffeur, Sidi). Weis are announced automatically, and the target is checked at the end of a deal, not the moment a side reaches it.
 - [ ] **Five Hundred**: the tables for two, three, five and six players, and bidding without looking at the hand (blind misère).
 - [ ] **Tarok**: the game for four with a called king; announcing bonuses and doubling them (*kontra*); bidding a valat; *radli*, the double games owed after a klop; and laying taroks away face up.
+- [ ] **Scopa and Chkobba**: the player who cuts may keep a card or give it to the table (Chkobba); Scopone with all the cards dealt out; three players; regional captures and bonus cards.
+- [ ] **Casino**: at most three builds lie on the table at a time, of five cards each; Royal Casino, where court cards have numbers. No full rules for Suipi's builds were found, so it uses Casino's.
+- [ ] **Durak**: five and six players, the game for two pairs, and passing on by just showing a trump. With three or four players the first one out counts as the winner.
+- [ ] **Zsírozás**: the calls partners may make to each other, Sedma for three, and Sedma with wild eights.
+- [ ] **Murlan**: two or three players, and jokers or 2s in runs. Runs without them are the app's choice, as sources don't say.
+- [ ] **Tiến lên**: hands that win at once (four 2s), trading cards, and the northern rules. 3, 2 and 1 points are the app's choice; at the table the loser pays the others.
+- [ ] **Dou Dizhu**: a turned-up card to choose who bids first (the player after the dealer does), and the game for four.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -51,7 +58,7 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 162 of 196 countries have a game, 34 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
+- [ ] **Fill the gaps** — 171 of 196 countries have a game, 25 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
 - [ ] **Dates still to research:** 37 entries have no recorded year (for example Bao, Omweso, Morabaraba, Fanorona, Snakes and Ladders, Janggi, Konane, Belot, Baloot and most draughts variants), so they sit in the undated group at the end. Find a first-record date with a source for each and fill in `Year` in `GameOrigins`.
 - [ ] **A source for each game's origin** — `GameOrigins` has places and dates, but no source per game yet.
 
@@ -66,14 +73,11 @@ The Middle East
 - [ ] **Okey** (Turkey) — Turkey's favourite tile rummy for four, played with numbered tiles on racks.
 
 Europe
-- [ ] **Durak** (Russia) — the "fool" card game: attack and defend, and don't be the last one holding cards.
 - [ ] **Mus** (Spain, the Basque Country) — the partnership card game of bluffing and signals with a Spanish pack.
 
 Asia
-- [ ] **Dou Dizhu** ("Fight the Landlord", China) — the most played card game in China: one landlord against two farmers, playing combinations that beat the last.
 - [ ] **Koi-Koi** (Japan) — the flower cards (hanafuda): match cards by month to build scoring sets, then risk it all by calling "koi-koi".
 - [ ] **Yut Nori** (Korea) — the New Year race game thrown with four sticks, with shortcuts across the board and stacked pieces.
-- [ ] **Tiến lên** (Vietnam) — the climbing card game: beat the last play with a higher single, pair, run or bomb and be first out.
 
 The Americas
 - [ ] **Truco** (Argentina, Uruguay and Brazil) — the bluffing trick game for two or four: raise the stakes with "truco!" and call "envido" on your cards.
@@ -85,21 +89,17 @@ A game counts for every country where it is traditionally played (Barry's choice
 Games from the list above, and the countries they would cover:
 
 - [ ] **Tâb**: Sudan, Libya, South Sudan (*to confirm*)
-- [ ] **Durak**: Moldova, Estonia, Lithuania
 - [ ] **Mus**: Andorra
 - [ ] **Truco**: Uruguay, Paraguay
 - [ ] **Chad**: no source found that Dara is played there; still to research.
 
 New games (Laos still needs one: Ouk Chatrang covers Cambodia only):
 
-- [ ] **Chkobba** (North African fishing game): Tunisia, Algeria
 - [ ] **Timor-Leste**: no source found that Sueca is played there; still to research.
 - [ ] **Monaco**: no source found for Briscola there; still to research.
-- [ ] **Shkopi** (Albanian trick game): Albania
-- [ ] **Tarokk** (tarot trick game): Hungary (Slovenia has its own Tarok now)
 - [ ] **Remi** (Romanian tile rummy, could share Okey's tiles): Romania
 - [ ] **Sho** (Bhutanese and Tibetan dice race): Bhutan
-- [ ] **Lafo** (Tongan disc game, a Carrom-like skill game): Tonga, Samoa (*to confirm*)
+- [ ] **Lafo** (Tongan disc game, a Carrom-like skill game): Tonga
 
 Still to research (no well-recorded traditional game found yet):
 

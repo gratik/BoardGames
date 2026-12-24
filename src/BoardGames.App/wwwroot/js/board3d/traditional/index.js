@@ -4,6 +4,7 @@
 import dara from './dara.js';
 import zamma from './zamma.js';
 import * as tricks from './trickGames.js';
+import * as tables from './tableGames.js';
 
 export const TRADITIONAL = {
     Dara: dara,
@@ -17,4 +18,12 @@ export const TRADITIONAL = {
     Jass: tricks.jass,
     FiveHundred: tricks.fiveHundred,
     Tarok: tricks.tarok,
+    Scopa: tables.scopa,
+    Chkobba: tables.chkobba,
+    Casino: tables.casino,
+    Durak: tables.durak,
+    Zsir: tables.zsir,
+    Murlan: tables.murlan,
+    TienLen: tables.tienLen,
+    DouDizhu: tables.douDizhu,
 };

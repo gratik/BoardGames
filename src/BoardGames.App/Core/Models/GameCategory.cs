@@ -157,6 +157,14 @@ public static class GameCategories
         [GameType.Jass] = GameCategory.CardsAndTiles,
         [GameType.FiveHundred] = GameCategory.CardsAndTiles,
         [GameType.Tarok] = GameCategory.CardsAndTiles,
+        [GameType.Scopa] = GameCategory.CardsAndTiles,
+        [GameType.Chkobba] = GameCategory.CardsAndTiles,
+        [GameType.Casino] = GameCategory.CardsAndTiles,
+        [GameType.Durak] = GameCategory.CardsAndTiles,
+        [GameType.Zsir] = GameCategory.CardsAndTiles,
+        [GameType.Murlan] = GameCategory.CardsAndTiles,
+        [GameType.TienLen] = GameCategory.CardsAndTiles,
+        [GameType.DouDizhu] = GameCategory.CardsAndTiles,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

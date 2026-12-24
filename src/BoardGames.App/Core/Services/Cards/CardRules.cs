@@ -72,6 +72,10 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     protected virtual IReadOnlyList<int>? CardsOf(CardTable t, int code) => null;
     /// <summary>Whether the player picks cards in this position.</summary>
     protected virtual bool Picks(CardTable t) => false;
+    /// <summary>Whether only one card is picked at a time, to choose among what it can do.</summary>
+    protected virtual bool PicksOne => false;
+    /// <summary>Whether the cards picked are the ones a code plays; a game may let equal cards stand in for each other.</summary>
+    protected virtual bool PickFits(CardTable t, int code, IReadOnlyList<int> cards) => t.Picked.SetEquals(cards);
     /// <summary>The order of a hand, lowest first.</summary>
     protected virtual int SortKey(CardTable t, int card) => SuitOrder(Card.Suit(card)) * 20 + (Card.Rank(card) == 1 ? 14 : Card.Rank(card));
     /// <summary>Whether, as far as everyone can tell, a seat may hold a card.</summary>
@@ -148,14 +152,18 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
         if (from == -1)
         {
             int card = t.Hands[t.Turn][CardTable.HandSlot(to)];
-            if (!t.Picked.Remove(card)) t.Picked.Add(card);
+            if (!t.Picked.Remove(card))
+            {
+                if (PicksOne) t.Picked.Clear();
+                t.Picked.Add(card);
+            }
         }
         else if (t.Stage == DealStage) DealFromSeed(t, from - DealFrom);
         else
         {
             int code = CodeOf(t, from, to);
+            Play(t, code); // it may look at the cards picked
             t.Picked.Clear();
-            Play(t, code);
             Sort(t);
         }
         t.Save(board);
@@ -212,7 +220,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
         {
             if (PlayedTo(t, code) is not null) continue;
             var cards = CardsOf(t, code);
-            if (cards is not null && !t.Picked.SetEquals(cards)) continue;
+            if (cards is not null && !PickFits(t, code, cards)) continue;
             var (from, to) = MoveOf(t, code);
             actions.Add(new GameAction(Label(t, code), from, to, Primary: cards is not null));
         }

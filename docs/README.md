@@ -161,6 +161,14 @@ dotnet test tests/BoardGames.Tests
 | Jass | `JassRules` (on `CardRules`) | Schieber: four players in partnerships; six contracts, Weis and Stöck, 3000 points or 1000 single | 25×25 (20×15 shown: calls, table, hands) |
 | Five Hundred | `FiveHundredRules` (on `CardRules`) | Four players in partnerships; 43 cards with a joker, kitty of three, Avondale values, misère and open misère | 25×25 (20×15 shown: calls, table, hands) |
 | Tarok | `TarokRules` (on `CardRules`) | Three players; 54 tarot cards, contracts three, two, one, beggar, solo without and klop, bonuses | 25×25 (20×15 shown: calls, table, hands) |
+| Scopa | `ScopaRules` (on `FishingRules`) | Two or four players; 40 Latin cards; Scopa with the primiera, and Escoba where cards make fifteen | 25×25 (20×15 shown: calls, table, hands) |
+| Chkobba | `ChkobbaRules` (on `FishingRules`) | Two or four players; Scopa with 40 French cards, queen 8, jack 9, a point for the most sevens, to 21 | 25×25 (20×15 shown: calls, table, hands) |
+| Casino | `CasinoRules` (on `FishingRules`) | Two to four players; captures, sums, single and multiple builds; sweeps and the Samoan match of one deal each as rule sets | 25×25 (20×15 shown: calls, table, hands) |
+| Durak | `DurakRules` (on `CardRules`) | Two to four players each for themselves; throwing in and passing on; the six of trumps swaps for the turned card | 25×25 (20×15 shown: calls, table, hands) |
+| Zsírozás | `ZsirRules` (on `CardRules`) | Two or four players; 32 German cards; tricks taken by the last matching card or a seven; Sedma as a rule set | 25×25 (20×15 shown: calls, table, hands) |
+| Murlan | `MurlanRules` (on `ClimbingRules`) | Four players; 54 cards; singles, pairs, triples, runs of five and fours of a kind; a card given up after each hand | 25×25 (20×15 shown: calls, table, hands) |
+| Tiến lên | `TienLenRules` (on `ClimbingRules`) | Two to four players; 13 cards; suits break ties; runs of three, pair runs, and plays that strike down 2s | 25×25 (20×15 shown: calls, table, hands) |
+| Dou Dizhu | `DouDizhuRules` (on `ClimbingRules`) | Three players; 54 cards; auction to be landlord; runs, triples with cards along, bombs, rocket and springs | 25×25 (20×15 shown: calls, table, hands) |
 
 ## Core concepts (read these first)
 

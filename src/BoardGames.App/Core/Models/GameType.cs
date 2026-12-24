@@ -124,4 +124,12 @@ public enum GameType
     Jass,
     FiveHundred,
     Tarok,
+    Scopa,
+    Chkobba,
+    Casino,
+    Durak,
+    Zsir,
+    Murlan,
+    TienLen,
+    DouDizhu,
 }

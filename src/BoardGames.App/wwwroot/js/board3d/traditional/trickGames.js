@@ -2,7 +2,7 @@
 import { cardTable } from './cards.js';
 
 /** A band of repeated shapes round the edge of the cloth. */
-const band = (step, draw) => (ctx, px, res, w, h) => {
+export const band = (step, draw) => (ctx, px, res, w, h) => {
     for (let x = 60 + step / 2; x < w - 60; x += step) for (const y of [70, h - 70]) { ctx.save(); ctx.translate(x, y); draw(ctx, Math.round((x - 60) / step)); ctx.restore(); }
 };
 const diamond = (ctx, s) => { ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s, 0); ctx.lineTo(0, s); ctx.lineTo(-s, 0); ctx.fill(); };

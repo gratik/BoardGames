@@ -63,6 +63,8 @@ public static class WorldTour
                 "Thirty holes in the sand, doum nuts against sticks. The Dakarkari of Nigeria hold it in high esteem, the Zarma of Niger call it dili, and in Hausa it is doki, the horse."),
             new(GameType.Zamma, "Mauritania", "Traditional",
                 "Alquerque grown to 81 points. In Mauritania, where it is also called srand, it is a national game, played on lines in the sand with sticks and camel dung."),
+            new(GameType.Chkobba, "Tunisia and Algeria", "Traditional",
+                "Italian settlers brought Scopa to Tunis, and the coffee houses made it their own, with French cards and a prize for the most sevens."),
         ]),
         new("south-asia", "South and Central Asia", "🪷", "Royal race games, tigers hunting goats and the sowing game of the steppe.",
         [
@@ -78,6 +80,8 @@ public static class WorldTour
                 "Flicked on powdered wooden boards in homes and clubs across South Asia; a maharaja's glass-topped board is still in the palace at Patiala."),
             new(GameType.ToguzKorgool, "Kyrgyzstan and Kazakhstan", "Traditional",
                 "'Nine stones' in Kyrgyz (togyz kumalak in Kazakh): the mancala of the Central Asian steppe, now played in national leagues and at the World Nomad Games."),
+            new(GameType.TienLen, "Vietnam", "Traditional",
+                "The name means go forward. Twos are the highest cards, until somebody strikes them down with three pairs in a row."),
         ]),
         new("east-asia", "East Asia", "🏯", "Stones, generals, dropped pieces and tiles.",
         [
@@ -103,6 +107,8 @@ public static class WorldTour
                 "The chess of the steppe, with finely carved camels, horses and carts. A horse may never give mate, and a clumsy mate is only a draw."),
             new(GameType.Sittuyin, "Myanmar", "Traditional",
                 "In Burma's chess the battle starts before the first move: each player sets out the army behind a slanting line of pawns."),
+            new(GameType.DouDizhu, "China", "Traditional",
+                "Hundreds of millions play it online. One is the landlord, and the two farmers win or lose together."),
         ]),
         new("pacific-americas", "The Pacific and the Americas", "🌊", "Loops, lava stones and a lost Aztec race.",
         [
@@ -128,6 +134,8 @@ public static class WorldTour
                 "Spanish chroniclers wrote of Aztec nobles betting heavily on it. The full rules are lost; this is a reconstruction, played as a race only."),
             new(GameType.FiveHundred, "Australia", "1900s",
                 "Euchre grown up, with a joker, a kitty and an auction. It was born in America, but Australia made it the national card game."),
+            new(GameType.Casino, "Britain, America and Samoa", "1790s",
+                "A parlour game of the 1790s that sailed to the Pacific. In Samoa it became Suipi, the national card game."),
         ]),
         new("europe", "Europe", "🏰", "Vikings, cloister boards and the games of kings.",
         [
@@ -181,6 +189,14 @@ public static class WorldTour
                 "Dutch soldiers brought it to Switzerland, where it became the national game. In trumps the jack beats everything, followed by the nine."),
             new(GameType.Tarok, "Slovenia", "1700s",
                 "Tarot cards were made for playing, long before anyone told fortunes with them. Slovenia still uses them for that."),
+            new(GameType.Scopa, "Italy and Spain", "1700s",
+                "Every Italian bar has a pack for it. Clear the table with one card and you've made a scopa, a broom."),
+            new(GameType.Durak, "Russia and its neighbours", "1700s",
+                "The card game everyone knows from Tallinn to Vladivostok. Nobody wins it. Somebody is left with the cards, and is the fool."),
+            new(GameType.Zsir, "Hungary, Czechia and Slovakia", "Traditional",
+                "Any card may be played, and the last one that matches takes the trick. Sevens match everything, and aces and tens are the fat worth having."),
+            new(GameType.Murlan, "Albania and Kosovo", "Traditional",
+                "The card game of Albanian cafés. The last one out must hand their best card to the winner before the next deal."),
         ]),
         new("pen-and-paper", "Pen and paper", "✏️", "Games for the back of an envelope.",
         [
