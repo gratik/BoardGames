@@ -140,4 +140,7 @@ public enum GameType
     TileRummy,
     Wordweave,
     Whispers
+    YutNori,
+    Sho,
+    Tab,
 }

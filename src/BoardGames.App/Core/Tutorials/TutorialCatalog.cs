@@ -1134,6 +1134,30 @@ public static class TutorialCatalog
             Play("Pick cards and press Play. Triples can take a card or a pair along."),
             Say("The first side with an empty hand wins the deal. " + Finish),
         ]),
+        new(GameType.YutNori,
+        [
+            Say("Bring four horses round the board and past the start. Throw the sticks to see how far they go."),
+            Play("Throw, then pick a horse at your side and where it goes."),
+            Say("A horse that stops on a corner may take the short cut across the middle."),
+            Play("Land on your own horse to run together, or on another side's to send it back and throw again."),
+            Say("Four or five steps throw again too. " + Finish),
+        ]),
+        new(GameType.Sho,
+        [
+            Say("Bring nine coins along the 64 shells and off the end."),
+            Play("Slam down the dice, then enter your first coins."),
+            Say("Coins that meet stay together and throw again. An equal or larger stack may kill an enemy one."),
+            Play("Enter another coin or move a stack on."),
+            Say("Two ones throw again and give you both throws. " + Finish),
+        ]),
+        new(GameType.Tab,
+        [
+            Say("Take all the enemy's men. Yours can't move until a tâb, a throw of 1, wakes them."),
+            Play("Throw the sticks. A 1, 4 or 6 throws again."),
+            Say("Men run along their own row, into the middle, and round. The arrows show the way."),
+            Play("Use your throws in any order. Landing on an enemy takes everything there."),
+            Say("Once each, your men may raid the enemy's row. " + Finish),
+        ]),
     }.ToDictionary(t => t.Game);
 
     /// <summary>The tutorial for <paramref name="game"/>, if there is one.</summary>

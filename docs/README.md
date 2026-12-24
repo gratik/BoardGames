@@ -177,6 +177,9 @@ dotnet test tests/BoardGames.Tests
 | Murlan | `MurlanRules` (on `ClimbingRules`) | Four players; 54 cards; singles, pairs, triples, runs of five and fours of a kind; a card given up after each hand | 25×25 (20×15 shown: calls, table, hands) |
 | Tiến lên | `TienLenRules` (on `ClimbingRules`) | Two to four players; 13 cards; suits break ties; runs of three, pair runs, and plays that strike down 2s | 25×25 (20×15 shown: calls, table, hands) |
 | Dou Dizhu | `DouDizhuRules` (on `ClimbingRules`) | Three players; 54 cards; auction to be landlord; runs, triples with cards along, bombs, rocket and springs | 25×25 (20×15 shown: calls, table, hands) |
+| Yut Nori | `YutNoriRules` (on `ThrowRace`) | Two to four players; four horses, short cuts, stacking and extra throws; back-do as a rule set | 12×12 (track, waiting and finished pieces, throws) |
+| Sho | `ShoRules` (on `ThrowRace`) | Two or three players; nine coins, stacks that never part, kills by an equal or larger stack, pa ra, and 3 and 6 | 12×12 (track, waiting and finished pieces, throws) |
+| Tâb | `TabRules` (on `ThrowRace`) | Two players; four rows of 7, 9 or 13 squares, men freed by a tâb, stacks, raids into the enemy row, and no pieces left loses | 12×12 (track, waiting and finished pieces, throws) |
 
 ## Core concepts (read these first)
 

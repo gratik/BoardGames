@@ -173,6 +173,9 @@ public static class GameCategories
         [GameType.TileRummy] = GameCategory.CardsAndTiles,
         [GameType.Wordweave] = GameCategory.CardsAndTiles,
         [GameType.Whispers] = GameCategory.Deduction,
+        [GameType.YutNori] = GameCategory.RaceAndDice,
+        [GameType.Sho] = GameCategory.RaceAndDice,
+        [GameType.Tab] = GameCategory.RaceAndDice,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

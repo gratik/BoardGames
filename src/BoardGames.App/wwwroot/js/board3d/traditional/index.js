@@ -5,6 +5,7 @@ import dara from './dara.js';
 import zamma from './zamma.js';
 import * as tricks from './trickGames.js';
 import * as tables from './tableGames.js';
+import * as races from './raceTracks.js';
 
 export const TRADITIONAL = {
     Dara: dara,
@@ -26,4 +27,7 @@ export const TRADITIONAL = {
     Murlan: tables.murlan,
     TienLen: tables.tienLen,
     DouDizhu: tables.douDizhu,
+    YutNori: races.yutNori,
+    Sho: races.sho,
+    Tab: races.tab,
 };
