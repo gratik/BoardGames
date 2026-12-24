@@ -51,6 +51,7 @@ None open.
 - [ ] **Murlan**: two or three players, and jokers or 2s in runs. Runs without them are the app's choice, as sources don't say.
 - [ ] **Tiến lên**: hands that win at once (four 2s), trading cards, and the northern rules. 3, 2 and 1 points are the app's choice; at the table the loser pays the others.
 - [ ] **Dou Dizhu**: a turned-up card to choose who bids first (the player after the dealer does), and the game for four.
+- [ ] **Homeworlds**: the game for three or more players, with its secret good and evil roles.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -111,7 +112,6 @@ Still to research (no well-recorded traditional game found yet):
 
 Free to play, using the inventors' own names:
 
-- [ ] **Homeworlds** (John Cooper, 1990s): space empires built from coloured pyramids.
 
 Well-known modern ways of playing, under our own names and looks (only the way of playing is borrowed):
 

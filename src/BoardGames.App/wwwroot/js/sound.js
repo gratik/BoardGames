@@ -411,6 +411,11 @@ window.tttSound = (function () {
             voice: 'marimba', tune: 'pentatonic', root: 55, beat: 0.12,
             land: () => { noise(0.05, { freq: 900, q: 2, gain: 0.4 }); tone(170, 0.08, { gain: 0.14, toFreq: 120 }); },
         },
+        Homeworlds: {
+            // A plastic pyramid set down, with a little space echo.
+            voice: 'marimba', tune: 'pentatonic', root: 67, beat: 0.12,
+            land: () => { noise(0.04, { freq: 2100, q: 3, gain: 0.35 }); tone(520, 0.08, { gain: 0.09 }); tone(780, 0.12, { gain: 0.04 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

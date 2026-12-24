@@ -132,5 +132,6 @@ public enum GameType
     Murlan,
     TienLen,
     DouDizhu,
-    Arimaa
+    Arimaa,
+    Homeworlds
 }

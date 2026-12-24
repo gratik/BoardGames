@@ -459,6 +459,16 @@ public static class TutorialCatalog
             Say("An animal next to a stronger enemy is frozen, unless a friend stands beside it. To push a weaker enemy, click it and then where it should go, and then step in after it."),
             Say("The four dark pits are traps. An animal in one is lost unless a friend stands next to it. " + Finish),
         ]),
+        new(GameType.Homeworlds,
+        [
+            Say("Homeworlds is a space war with pyramids. Standing ones are stars, lying ones are ships, and yours point away from you. You win when the other side has no ship left at its homeworld."),
+            Play("First build your homeworld. Pick a star from the bank on the right: a large blue one is a good start."),
+            Play("Pick a second star of another size and colour, such as a small yellow one."),
+            Play("Now your first ship, always a large one. Green can build more ships, so most people take that."),
+            Say("Each turn you do one thing. Colours are powers: red attacks, yellow moves, green builds and blue trades. You can use the colours of your ships and stars, wherever you have a ship."),
+            Play("Press Build, then click your green ship to build a small green one beside it.", showMoves: true),
+            Say("You can also give up a ship for one, two or three actions of its colour. And when four pieces of one colour are in one place, you can blow them all up. Watch your homeworld! " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

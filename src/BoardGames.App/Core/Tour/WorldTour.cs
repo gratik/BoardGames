@@ -299,6 +299,8 @@ public static class WorldTour
                 "A territory game of lines of sight that Mike Zapawa put online in 2020. It soon had its own tournaments."),
             new(GameType.Arimaa, "United States", "2002",
                 "Omar Syed's animal game, made to be easy for children and hard for computers after Deep Blue beat Garry Kasparov at chess."),
+            new(GameType.Homeworlds, "United States", "2001",
+                "John Cooper's space game for the stackable pyramids that Andrew Looney dreamed up in 1987."),
             new(GameType.TakeTheBrain, "Family board game", "1970s",
                 "A 1970s family game with arrows on every square deciding where the pieces may go."),
             new(GameType.RainbowTrail, "Made for this collection", "New",

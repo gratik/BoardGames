@@ -229,6 +229,7 @@ window.bgMusic = (function () {
         Dameo: 'polder',
         Tumbleweed: 'andalus',
         Arimaa: 'savanna',
+        Homeworlds: 'cooljazz',
         Highstead: 'andalus',
         Cornerstones: 'lounge',
     };
