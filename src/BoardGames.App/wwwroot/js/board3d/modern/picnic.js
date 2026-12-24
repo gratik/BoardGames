@@ -1,0 +1,120 @@
+// Picnic: a blanket on the grass for each player, the viewer's hand in front. The cells must match PicnicRules.
+import { startBoard, speckle, slab, plate, flatText, swapPieces, flyIn, backPattern, roundRect, text, wrap } from './kit.js';
+
+const N = 24, ZERO = 100, W = 20.4, D = 16.4;
+const NAMES = ['', 'Sandwich', 'Cheese', 'Berries', 'Lemonade', 'Lemonade', 'Lemonade', 'Biscuit', 'Cupcake', 'Slice of cake', 'Cream', 'Pie', 'Basket'];
+const DOES = ['', 'Two: 5', 'Three: 10', '1  3  6  10  15', 'Most: 6. Next: 3', 'Most: 6. Next: 3', 'Most: 6. Next: 3', '1 point', '2 points', '3 points', 'Next cake × 3', 'Counts at the end', 'Later: take two'];
+const ART = ['', '🥪', '🧀', '🍓', '🍋', '🍋', '🍋', '🍪', '🧁', '🍰', '🍦', '🥧', '🧺'];
+const COLOURS = ['', '#3f7fa8', '#d59a1c', '#b8405e', '#6f9c2f', '#6f9c2f', '#6f9c2f', '#a8703d', '#a05aa8', '#7a4632', '#4f9a94', '#c0662c', '#6b5a3a'];
+const CHART = [[1, 'Sandwich', 'every two: 5'], [2, 'Cheese', 'every three: 10'], [3, 'Berries', '1, 3, 6, 10, 15'], [4, 'Lemonade', 'most glasses 6, second 3'], [8, 'Cakes', '1, 2 or 3 as shown'], [10, 'Cream', 'the next cake counts three times'],
+    [11, 'Pie', 'after three rounds: most +6, fewest −6'], [12, 'Basket', 'later on, swap it for a second card']];
+
+function where(i) {
+    const row = Math.floor(i / N), c = i % N;
+    if (row < 4) return c < 10 ? { kind: 'hand', seat: row + 1, k: c } : c < 12 ? { kind: 'pick', seat: row + 1, k: c - 10 } : null;
+    if (row > 7) return null;
+    return c < 16 ? { kind: 'table', seat: row - 3, k: c } : c > 17 && c < 21 ? { kind: ['pies', 'points', 'gain'][c - 18], seat: row - 3 } : null;
+}
+
+const across = (seat, s) => { const n = s.players ?? 2; return (seat - (s.viewer ?? 1) + n) % n; }; // 0 is the viewer, then the others from left to right
+const middle = (r, s) => (r - (s.players ?? 2) / 2) * 6.6;
+
+function place(i, s) {
+    const { kind, seat, k } = where(i), r = across(seat, s), x = middle(r, s);
+    if (r === 0) return {
+        hand: () => [(k - 4.5) * 1.92, -6.6], pick: () => [2.2 + k * 1.3, -3.1], table: () => [-9.1 + (k % 8) * 1.25, k < 8 ? -2.25 : -3.95],
+        points: () => [6.4, -2.55], pies: () => [8.6, -2.55], gain: () => [6.4, -3.75],
+    }[kind]();
+    return {
+        hand: () => [x - 2.7 + k * 0.17, 7], pick: () => [x + 0.1 + k * 0.4, 7], table: () => [x + (k % 8 - 3.5) * 0.79, k < 8 ? 4.5 : 3.3],
+        points: () => [x - 1.5, 5.75], pies: () => [x + 1.5, 5.75], gain: () => [x + 2.1, 7],
+    }[kind]();
+}
+
+function gingham(ctx, x, y, w, h, colour, res) {
+    ctx.save(); roundRect(ctx, x, y, w, h, 12); ctx.clip();
+    ctx.fillStyle = '#f6efe2'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = colour; ctx.globalAlpha = 0.38; const q = res * 0.32;
+    for (let a = x; a < x + w; a += q * 2) ctx.fillRect(a, y, q, h);
+    for (let b = y; b < y + h; b += q * 2) ctx.fillRect(x, b, w, q);
+    ctx.restore();
+}
+
+function build(B, scene, mats, s) {
+    const n = s.players ?? 2;
+    const board = startBoard(B, scene, mats, {
+        name: `picnic-${n}`, w: W, d: D, res: 64, wood: ['#8a6238', '#543a1e', 59], beta: 0.4,
+        draw: (ctx, px, res) => {
+            speckle(ctx, W * res, D * res, '#5f8f3c', 'rgba(20,50,0,0.22)', 'rgba(220,255,150,0.12)', 26000);
+            for (let r = 0; r < n; r++) {
+                const [cx, cz, w, h] = r === 0 ? [-4.73, -3.1, 10.3, 3.6] : [middle(r, s), 3.9, 6.45, 2.6], [x, y] = px(cx - w / 2, cz + h / 2);
+                gingham(ctx, x, y, w * res, h * res, '#c8453c', res);
+            }
+            // What everything is worth.
+            const [x, y] = px(-9.9, 2.05); ctx.fillStyle = 'rgba(252,244,222,0.94)'; roundRect(ctx, x, y, 19.8 * res, 2.65 * res, 16); ctx.fill();
+            CHART.forEach(([c, name, does], k) => {
+                const [cx, cy] = px((k - 3.5) * 2.46, 0.72);
+                ctx.fillStyle = '#000'; ctx.font = `${0.72 * res}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ART[c], cx, cy - 0.78 * res);
+                text(ctx, name, cx, cy - 0.12 * res, 0.32 * res, COLOURS[c]);
+                wrap(ctx, does, cx, cy + 0.26 * res, 2.3 * res, 0.27 * res, '#3a2f20', { weight: 600 });
+            });
+        },
+    });
+    for (let i = 0; i < 8 * N; i++) {
+        const w = where(i);
+        if (!w || w.seat > n) continue;
+        const near = across(w.seat, s) === 0, size = near ? { hand: 1.8, pick: 1.2, table: 1.18, points: 2, pies: 2, gain: 2 }[w.kind] : { hand: 0.3, pick: 0.4, table: 0.75, points: 2, pies: 2, gain: 1.4 }[w.kind];
+        board.spot(i, ...place(i, s), size, ['points', 'pies', 'gain'].includes(w.kind) ? 0.8 : size * 1.4);
+    }
+    return board;
+}
+
+function drawCard(ctx, c, w, h) {
+    const u = w / 100, glasses = c >= 4 && c <= 6 ? c - 3 : 0;
+    ctx.fillStyle = '#fffaf0'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = COLOURS[c]; roundRect(ctx, 5 * u, 5 * u, w - 10 * u, h - 10 * u, 9 * u); ctx.fill();
+    ctx.fillStyle = 'rgba(255,250,235,0.95)'; roundRect(ctx, 10 * u, 28 * u, 80 * u, 78 * u, 8 * u); ctx.fill();
+    ctx.fillStyle = '#000'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (glasses) {
+        // Tall glasses of lemonade, as many as the card counts for.
+        for (let k = 0; k < glasses; k++) {
+            const x = (50 + (k - (glasses - 1) / 2) * 25) * u;
+            ctx.fillStyle = '#f7e27a'; ctx.beginPath(); ctx.moveTo(x - 9 * u, 52 * u); ctx.lineTo(x + 9 * u, 52 * u); ctx.lineTo(x + 7 * u, 92 * u); ctx.lineTo(x - 7 * u, 92 * u); ctx.fill();
+            ctx.strokeStyle = '#7f9a9a'; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.moveTo(x - 10.5 * u, 44 * u); ctx.lineTo(x - 7.5 * u, 94 * u); ctx.lineTo(x + 7.5 * u, 94 * u); ctx.lineTo(x + 10.5 * u, 44 * u); ctx.stroke();
+            ctx.strokeStyle = '#d2453c'; ctx.lineWidth = 2.6 * u; ctx.beginPath(); ctx.moveTo(x, 86 * u); ctx.lineTo(x + 7 * u, 35 * u); ctx.stroke();
+        }
+    } else { ctx.font = `${54 * u}px sans-serif`; ctx.fillText(ART[c], 50 * u, 69 * u); }
+    text(ctx, NAMES[c], 50 * u, 17 * u, (NAMES[c].length > 9 ? 13 : 16) * u, '#fff');
+    text(ctx, DOES[c], 50 * u, 120 * u, (DOES[c].length > 14 ? 10 : 13) * u, '#fff', { weight: 700 });
+}
+
+function piece(f, kind, owner, variant) {
+    const [k, a, b, lift] = variant.split('|'), n = +a, w = +b, root = f.root('picnic-card');
+    let node;
+    if (k === 'none') return root;
+    if (k === 'points') node = plate(f, owner, n, n === 1 ? 'point' : 'points', { w, d: 0.95 });
+    else if (k === 'pies') node = plate(f, owner, n, n === 1 ? 'pie' : 'pies', { w, d: 0.95 });
+    else if (k === 'gain') node = flatText(f, `gain-${a}`, `${n < 0 ? '−' : '+'}${Math.abs(n)} this round`, { w: 2.8, d: 0.6, size: 0.32, colour: '#fff7c8' });
+    else node = slab(f, `picnic-${n || 'back'}-${w}`, { w, d: w * 1.4, h: 0.04, body: '#f6efdf', res: 200 / w, gloss: 0.35, draw: n ? (ctx, cw, ch) => drawCard(ctx, n, cw, ch) : (ctx, cw, ch) => backPattern(ctx, cw, ch, '#a03a34', 'rgba(255,245,225,0.45)') });
+    node.parent = root; node.position.y = +lift;
+    return root;
+}
+
+export default {
+    build, piece, seats: true,
+    variant(s, i) {
+        const w = where(i), n = s.counts[i] ?? 0, near = across(w.seat, s) === 0;
+        if (w.kind === 'points') return `points|${n - ZERO}|${near ? 2 : 1.9}|0`;
+        if (w.kind === 'gain') return `gain|${n - ZERO}|0|0`;
+        // The pies on the blanket count with those of the rounds before.
+        if (w.kind === 'pies') { const row = (w.seat + 3) * N; let pies = n; for (let k = 0; k < 16; k++) if (s.counts[row + k] === 11) pies++; return `pies|${pies}|${near ? 2 : 1.9}|0`; }
+        if (!near && w.kind !== 'table') return `card|0|0.75|${(0.012 * (w.k + (w.kind === 'pick' ? 1 : 0))).toFixed(3)}`;
+        return `card|${n}|${near ? { hand: 1.8, pick: 1.2, table: 1.18 }[w.kind] : 0.76}|0`;
+    },
+    sync(r, s, next) {
+        const moved = swapPieces(r, next).filter(([i, was, now]) => ['pick', 'table'].includes(where(i).kind) && !(was && now));
+        flyIn(r, moved, v => v.split('|')[1], { drop: 0.6, height: 0.6 });
+        return true;
+    },
+    mark(r, i) { r.ring(i, r.colours.valid, 1.9, 0.06); },
+};

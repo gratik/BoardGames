@@ -451,6 +451,11 @@ window.tttSound = (function () {
             voice: 'marimba', tune: 'funky', root: 60, beat: 0.12,
             land: () => { noise(0.07, { freq: 1900, q: 0.7, gain: 0.4 }); },
         },
+        Picnic: {
+            // A card dropped on a blanket on the grass.
+            voice: 'whistle', tune: 'major', root: 72, beat: 0.12,
+            land: () => { noise(0.05, { freq: 1500, q: 0.7, gain: 0.32 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

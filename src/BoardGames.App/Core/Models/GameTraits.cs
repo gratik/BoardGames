@@ -166,6 +166,7 @@ public static class GameTraits
         [GameType.Wordweave] = (GameLength.Long, GameEase.Some),
         [GameType.Whispers] = (GameLength.Quick, GameEase.Easy),
         [GameType.SneezingDragons] = (GameLength.Quick, GameEase.Easy),
+        [GameType.Picnic] = (GameLength.Quick, GameEase.Easy),
         [GameType.Homeworlds] = (GameLength.Medium, GameEase.Hard),
     };
 

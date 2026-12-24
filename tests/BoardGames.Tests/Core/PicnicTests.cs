@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using static BoardGames.App.Core.Services.PicnicRules;
+using P = BoardGames.App.Core.Services.PicnicRules;
+
+namespace BoardGames.Tests.Core;
+
+/// <summary>Picnic: the deal, picking and passing, the basket, each card's points, secrecy and the computer.</summary>
+public class PicnicTests
+{
+    private static (P Rules, Board Board) NewGame(int players = 3, int seed = 7)
+    {
+        var rules = new P(new Random(1));
+        var board = new Board(new BoardConfiguration(P.Size, P.Size) { Players = players });
+        rules.InitializeBoard(board);
+        rules.ExecuteMove(board, P.DealFrom + seed, board.CellCount - 1, Player.X);
+        return (rules, board);
+    }
+
+    private static List<int> Row(Board b, int first, int room) => [.. Enumerable.Range(first, room).Select(b.GetCount).Where(c => c > 0)];
+    private static List<int> Hand(Board b, Player p) => Row(b, P.HandCell(p, 0), P.HandRoom);
+    private static List<int> Table(Board b, Player p) => Row(b, P.TableCell(p, 0), P.TableRoom);
+
+    private static void Give(Board b, Player p, params int[] cards)
+    {
+        for (int k = 0; k < P.HandRoom; k++)
+        {
+            b.UndoMove(P.HandCell(p, k));
+            if (k < cards.Length) { b.MakeMove(P.HandCell(p, k), p, PieceType.Pawn); b.SetCount(P.HandCell(p, k), cards[k]); }
+        }
+    }
+
+    [Theory, InlineData(2, 10), InlineData(3, 9), InlineData(4, 8)]
+    public void TheDeal(int players, int each)
+    {
+        var (rules, board) = NewGame(players);
+        Assert.Equal(108, P.HowMany.Sum());
+        foreach (var p in PlayerTurns.InPlay(players)) Assert.Equal(each, Hand(board, p).Count);
+        Assert.True(rules.IsSecret(P.Deck) && rules.IsPrivate(P.HandCell(Player.X, 0), PieceType.Pawn) && rules.IsPrivate(P.PickCell(Player.X, 0), PieceType.Pawn) && !rules.IsPrivate(P.TableCell(Player.X, 0), PieceType.Queen));
+    }
+
+    [Fact]
+    public void PicksStayHidden_UntilAllHavePicked_ThenHandsGoRound()
+    {
+        var (rules, board) = NewGame(3);
+        var hands = PlayerTurns.InPlay(3).Select(p => Hand(board, p)).ToList();
+        rules.ExecuteMove(board, -1, P.HandCell(Player.X, 0), Player.X);
+        Assert.Empty(Table(board, Player.X));
+        Assert.Equal(PieceType.Pawn, board.GetPiece(P.PickCell(Player.X, 0)));
+        rules.ExecuteMove(board, -1, P.HandCell(Player.O, 0), Player.O);
+        rules.ExecuteMove(board, -1, P.HandCell(Player.P3, 0), Player.P3);
+        Assert.Equal([hands[0][0]], Table(board, Player.X));
+        Assert.Equal(hands[0].Skip(1), Hand(board, Player.O));
+        Assert.Equal(hands[2].Skip(1), Hand(board, Player.X));
+        Assert.Equal(Player.X, P.ToAct(board));
+    }
+
+    [Fact]
+    public void TheBasket_TakesTwo_AndGoesBackInTheHand()
+    {
+        var (rules, board) = NewGame(2);
+        Give(board, Player.X, Biscuit, Cream, Pie);
+        Give(board, Player.O, Cupcake, Cupcake, Cupcake);
+        board.MakeMove(P.TableCell(Player.X, 0), Player.X, PieceType.Queen); board.SetCount(P.TableCell(Player.X, 0), Basket);
+        rules.ExecuteMove(board, P.UseFrom, 0, Player.X);
+        rules.ExecuteMove(board, -1, P.HandCell(Player.X, 1), Player.X);
+        Assert.Equal(Player.X, P.ToAct(board));
+        rules.ExecuteMove(board, -1, P.HandCell(Player.X, 0), Player.X);
+        rules.ExecuteMove(board, -1, P.HandCell(Player.O, 0), Player.O);
+        Assert.Equal([Cream, Biscuit], Table(board, Player.X));
+        Assert.Equal([Pie, Basket], Hand(board, Player.O));
+    }
+
+    [Theory]
+    [InlineData(5, Sandwich, Sandwich, Sandwich)]
+    [InlineData(10, Cheese, Cheese, Cheese, Cheese)]
+    [InlineData(10, Berries, Berries, Berries, Berries)]
+    [InlineData(15, Berries, Berries, Berries, Berries, Berries, Berries)]
+    [InlineData(11, Cream, Gateau, Cupcake)]
+    [InlineData(5, Cupcake, Cream, Biscuit)]
+    [InlineData(12, Cream, Cream, Biscuit, Gateau)]
+    [InlineData(0, Basket, Pie, Cream)]
+    public void WhatABlanketIsWorth(int points, params int[] cards) => Assert.Equal(points, Blankets.Worth([.. cards]));
+
+    [Fact]
+    public void LemonadeAndPies_AreShared()
+    {
+        static Blankets With(params int[][] tables) => new() { N = tables.Length, Table = [.. tables.Select(t => t.ToList())], Pies = new int[tables.Length], Points = new int[tables.Length], Hands = [] };
+        Assert.Equal([6, 3, 0], With([ThreeGlasses, OneGlass], [ThreeGlasses], [TwoGlasses]).Score());
+        Assert.Equal([3, 3, 0], With([ThreeGlasses], [OneGlass, TwoGlasses], [TwoGlasses]).Score());
+        Assert.Equal([6, 1, 1], With([ThreeGlasses], [TwoGlasses], [TwoGlasses]).Score());
+        Assert.Equal([6, 0], With([ThreeGlasses], []).Score());
+        Assert.Equal([6, -3, -3], With([Pie], [], []).PieScore());
+        Assert.Equal([3, 3, -6], With([Pie], [Pie], []).PieScore());
+        Assert.Equal([6, 0], With([Pie], []).PieScore());
+        Assert.Equal([0, 0], With([Pie], [Pie]).PieScore());
+    }
+
+    [Theory, InlineData(2, Difficulty.Medium), InlineData(3, Difficulty.Easy), InlineData(4, Difficulty.Medium), InlineData(4, Difficulty.Hard)]
+    public void TheComputersPlayAWholeGame(int players, Difficulty level)
+    {
+        for (int seed = 0; seed < (level == Difficulty.Hard ? 1 : 10); seed++)
+        {
+            var (rules, board) = NewGame(players, seed);
+            for (int k = 0; k < 400 && rules.CheckResult(board) == GameResult.InProgress; k++)
+            {
+                var p = P.ToAct(board);
+                int move = rules.ChooseAiMove(board, p, level)!.Value;
+                var before = board.Clone();
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+                Assert.False(string.IsNullOrEmpty(rules.Describe(before, board, move / 10000 - 1, move % 10000, p)));
+            }
+            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+            Assert.Equal(P.Rounds, board.GetCount(P.RoundCell));
+        }
+    }
+}

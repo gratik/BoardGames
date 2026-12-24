@@ -531,6 +531,15 @@ public static class TutorialCatalog
             Say("Any two cards alike let you steal a card from someone, and three alike let you ask for the one you want. A Nuh-uh stops whatever has just been played."),
             Say("Early on, drawing is fairly safe and fills your hand. Keep Shoves, Tiptoes and Peeks for the end, when the pack is thin. " + Finish),
         ]),
+        new(GameType.Picnic,
+        [
+            Say("Everyone holds a hand of food. You all pick one card in secret, show them together, and pass the rest on to the next player. The chart in the middle says what each thing is worth."),
+            Do("First deal the cards: press the button.", 100007, 575),
+            Play("Click the card you want to keep. The others pick too, all the picks are laid on the blankets, and you get a new hand with one card fewer."),
+            Say("Some things only count in sets: two sandwiches, three pieces of cheese. Others are a race, like the lemonade. Watch what the others collect."),
+            Say("Pies count only after the third round: most pies gain six points, fewest lose six. With two players, nobody loses any."),
+            Say("There are three rounds, and the most points win. " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),
