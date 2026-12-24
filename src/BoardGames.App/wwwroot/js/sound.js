@@ -433,6 +433,12 @@ window.tttSound = (function () {
             capture: () => { rattle(14, 900)(); noise(0.5, { filter: 'lowpass', freq: 500, gain: 0.5, delay: 0.05 }); },
         },
         Farkle: { voice: 'piano', tune: 'major', root: 62, beat: 0.12, land: () => { noise(0.03, { freq: 2200, q: 4, gain: 0.3 }); }, dice: () => { rattle(6, 2500)(); noise(0.05, { freq: 1500, q: 2, gain: 0.35, delay: 0.32 }); } },
+        SwingsAndRoundabouts: {
+            voice: 'piano', tune: 'major', root: 65, beat: 0.12,
+            // The car pulls up with a toot; the wheel clicks round, slower and slower.
+            land: () => { for (const at of [0, 0.13]) tone(392, 0.09, { type: 'square', gain: 0.04, delay: at, lowpass: 1500 }); },
+            dice: () => { for (let k = 0, at = 0; k < 16; k++, at += 0.018 + k * 0.004) noise(0.02, { freq: 2400, q: 6, gain: 0.3, delay: at }); },
+        },
         SixFeathers: {
             voice: 'harp', tune: 'major', root: 62, beat: 0.12,
             // An owl settling on a stump with a flutter of wings.

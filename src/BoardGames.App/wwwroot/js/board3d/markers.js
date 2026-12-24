@@ -242,6 +242,9 @@ export const markerMethods = {
         }
 
         // The Landlord's Game: likewise the space of the player to act (clicking it rolls, or buys the lot).
+        if (game === 'SwingsAndRoundabouts') {
+            for (const i of state.clickable) if (has(i)) this.ring(i, COLOURS.submit, 1.3, 0.07, true, 0.8);
+        }
         if (game === 'LandlordsGame') {
             for (const i of state.clickable) if (has(i)) this.ring(i, COLOURS.submit, 0.9, 0.05, true, 0.8);
         }

@@ -1,0 +1,77 @@
+@* Swings and Roundabouts: what last happened to each player, and how they stand, under the board. *@
+@using BoardGames.App.Core.Services
+@{ int players = Seats.Count; bool over = PlayerTurns.InPlay(players).All(p => SwingsAndRoundaboutsRules.Retired(Board, p)); }
+@if (Prompt is not null || Actions.Count > 0)
+{
+    <div class="road-dock">
+        <div class="road-bar" role="status" aria-live="polite">
+            <span>@Prompt</span>
+            <span class="road-buttons">
+                @foreach (var action in Actions)
+                {
+                    <button type="button" class="btn btn-sm @(action.Primary ? "btn-primary" : "btn-outline")" @onclick="() => OnAction.InvokeAsync(action)">@action.Label</button>
+                }
+            </span>
+        </div>
+    </div>
+}
+<div class="road-panel">
+    <table>
+        <caption class="visually-hidden">How each player stands</caption>
+        <thead>
+            <tr><th scope="col">Player</th><th scope="col">What just happened</th><th scope="col">Work</th><th scope="col">Home and family</th><th scope="col">Cash</th><th scope="col">Loans</th><th scope="col" title="Cash, the home's price and £40,000 a child, less the loans">Worth</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var p in PlayerTurns.InPlay(players))
+            {
+                var last = SwingsAndRoundaboutsRules.LastEvent(Board, p);
+                bool turn = !over && SwingsAndRoundaboutsRules.ToAct(Board) == p;
+                <tr class="@(turn ? "road-turn" : null)" aria-current="@(turn ? "true" : null)">
+                    <th scope="row"><span class="road-dot" style="background:@Seats[(int)p - 1]" aria-hidden="true"></span>@NameOf(p)</th>
+                    <td class="road-event">
+                        @if (last is { } it)
+                        {
+                            <span aria-hidden="true">@it.Icon&nbsp;</span>@it.Text@if (it.Change != 0) {<text>: </text><strong class="@(it.Change < 0 ? "road-out" : "road-in")">@Signed(it.Change)</strong>}
+                            @if (it.Paid != 0) { <span class="road-paid">Pay on the way: @Signed(it.Paid)</span> }
+                        }
+                        else { <span class="road-paid">Leaving school</span> }
+                    </td>
+                    <td data-label="Work">@Work(p)</td>
+                    <td data-label="Home and family">@Life(p)</td>
+                    <td data-label="Cash" class="road-money">@SwingsAndRoundaboutsRules.Money(SwingsAndRoundaboutsRules.Purse(Board, p))</td>
+                    <td data-label="Loans" class="road-money">@(SwingsAndRoundaboutsRules.Loans(Board, p) is > 0 and var n ? SwingsAndRoundaboutsRules.Money(n * SwingsAndRoundaboutsRules.LoanSize) : "none")</td>
+                    <td data-label="Worth" class="road-money"><strong>@SwingsAndRoundaboutsRules.Money(SwingsAndRoundaboutsRules.Worth(Board, p))</strong></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Board Board { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<string> Seats { get; set; } = [];
+    [Parameter, EditorRequired] public Func<Player, string> NameOf { get; set; } = default!;
+
+    /// <summary>What to do next, and the buttons for it: they stand over the foot of the board, by the wheel.</summary>
+    [Parameter] public string? Prompt { get; set; }
+    [Parameter] public IReadOnlyList<GameAction> Actions { get; set; } = [];
+    [Parameter] public EventCallback<GameAction> OnAction { get; set; }
+
+    private static string Signed(int amount) => (amount > 0 ? "+" : "") + SwingsAndRoundaboutsRules.Money(amount);
+
+    private string Work(Player p) =>
+        SwingsAndRoundaboutsRules.Retired(Board, p) ? "🏖️ Retired"
+        : SwingsAndRoundaboutsRules.JobOf(Board, p) is { } job ? $"{job.Icon} {job.Name}, {SwingsAndRoundaboutsRules.Money(SwingsAndRoundaboutsRules.Salary(Board, p))}"
+        : SwingsAndRoundaboutsRules.SpaceOf(Board, p) is > 0 and < SwingsAndRoundaboutsRules.FirstJob ? "🎓 Student" : "None yet";
+
+    private string Life(Player p)
+    {
+        var parts = new List<string>();
+        if (SwingsAndRoundaboutsRules.HomeOf(Board, p) is { } home) parts.Add($"{home.Icon} {home.Name}{(SwingsAndRoundaboutsRules.IsInsured(Board, p) ? ", insured" : "")}");
+        if (SwingsAndRoundaboutsRules.HasPartner(Board, p)) parts.Add("💍 Partner");
+        if (SwingsAndRoundaboutsRules.IsFootloose(Board, p)) parts.Add("🎈 Footloose");
+        if (SwingsAndRoundaboutsRules.Children(Board, p) is > 0 and var n) parts.Add($"👶 {n} {(n == 1 ? "child" : "children")}");
+        if (SwingsAndRoundaboutsRules.ShareOf(Board, p) is > 0 and var share) parts.Add($"🍀 Share in {share}");
+        return parts.Count == 0 ? "Nothing yet" : string.Join(" · ", parts);
+    }
+}

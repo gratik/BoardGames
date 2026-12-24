@@ -92,6 +92,7 @@ public static class GameCategories
         [GameType.Knockabout] = GameCategory.RaceAndDice,
         [GameType.ChineseCheckers] = GameCategory.RaceAndDice,
         [GameType.LandlordsGame] = GameCategory.RaceAndDice,
+        [GameType.SwingsAndRoundabouts] = GameCategory.RaceAndDice,
         [GameType.Yacht] = GameCategory.RaceAndDice,
         [GameType.Farkle] = GameCategory.RaceAndDice,
         [GameType.ShutTheBox] = GameCategory.RaceAndDice,

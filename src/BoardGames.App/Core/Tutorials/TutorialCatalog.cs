@@ -357,6 +357,15 @@ public static class TutorialCatalog
             Play("Keep rolling and deciding."),
             Say("Each pass of Mother Earth pays $100 wages. After five rounds the richest wins, counting cash, lots and luxury tickets, less any notes owed to the bank. " + Finish),
         ]),
+        new(GameType.SwingsAndRoundabouts,
+        [
+            Say("You and the computer drive from leaving school to retirement. The best off at the end wins: cash, your home, and £40,000 a child, less any loans."),
+            Play("First choice: university costs £100,000 in loans and takes longer, but the jobs pay more. Or go straight to work."),
+            Play("Spin (or choose a job), and drive on."),
+            Say("Passing a pay day pays your salary. A 🎠 space draws a card, for better or worse. If you run short, the bank lends you £50,000 at £5,000 a pay day."),
+            Play("Keep spinning. The big signposts always stop you for a decision, and then you spin again."),
+            Say("Love, a home, the family way or the fast lane, the scenic route or the sensible road: each has its price. The first car home gets a bonus. " + Finish),
+        ]),
         new(GameType.Sprouts,
         [
             Say("Three spots on a sheet of paper. On your turn, draw a line from a spot to another spot, or back to itself, and a new spot sprouts in the middle of it."),

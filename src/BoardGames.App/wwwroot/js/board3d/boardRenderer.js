@@ -7,7 +7,7 @@
 import { loadBabylon } from './babylonLoader.js';
 import { MaterialLibrary, normaliseHex } from './materials.js';
 import { PieceFactory } from './pieces.js';
-import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, GOOSE, LANDLORD, RAINBOW, KNOCK, SURA, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath, ULTIMATE, carromOffset, TOWER, FEATHERS } from './boards.js';
+import { buildBoard, backgammonCell, mancalaLayout, LUDO, PACHISI, UR, SENET, GOOSE, LANDLORD, RAINBOW, KNOCK, SURA, SL_START, SL_LADDERS, SL_SNAKES, slSquare, slXZ, slDestination, slSnakePath, ULTIMATE, carromOffset, TOWER, FEATHERS, ROAD } from './boards.js';
 import { CARROM, replay as carromReplay } from './carromPhysics.js';
 import { buildBackdrop } from './backdrops.js';
 import { Tweens, ease } from './tween.js';
@@ -491,6 +491,7 @@ class BoardRenderer {
         this.tweens.cancelOwner('piece', true);
         if (state.game === 'Carrom') this.placeCarromCells(state);
         if (state.game === 'SixFeathers') this.placeOwls(state);
+        if (state.game === 'SwingsAndRoundabouts') this.placeCars(state);
         const next = this.desiredPieces(state);
 
         if (mode !== 'diff' && state.game === 'Timberstack') {
@@ -505,6 +506,7 @@ class BoardRenderer {
                 const e = this.spawn(i, d);
                 if (e && mode === 'dropAll') this.animateDrop(e, i, Math.min(k++ * 12, 600), true);
             }
+            if (state.game === 'SwingsAndRoundabouts') this.parkCars(state);
             if (state.game === 'Timberstack') this.turnBlocks(state);
             if (state.game === 'Timberstack' && (state.counts?.[TOWER.fallen] ?? 0) > 0) this.collapseTower(state, false);
             this.refreshEffects(state);
@@ -541,6 +543,10 @@ class BoardRenderer {
         }
         if (state.game === 'LandlordsGame') {
             this.syncLandlord(state, next);
+            return;
+        }
+        if (state.game === 'SwingsAndRoundabouts') {
+            this.syncRoad(state, next);
             return;
         }
         if (state.game === 'SixFeathers') {
@@ -982,6 +988,70 @@ class BoardRenderer {
             } else if (feathers !== feathersWas) {
                 this.runToken(token(), [{ pts: [end, end], hop: 0.9, dur: this.pace * 1.4, sfx: 'promote' }], i);
             }
+        }
+        this.refreshEffects(state);
+    }
+
+    placeCars(state) {
+        for (let p = 1; p <= (state.players ?? 2); p++) {
+            const c = this.board.cells.get(ROAD.carCell(p));
+            if (c) c.pos = new this.B.Vector3(...ROAD.carAt(state, p));
+        }
+    }
+
+    /** Swings and Roundabouts: every car on its space, facing along the road, and the arrow at its number. */
+    parkCars(state) {
+        for (let p = 1; p <= (state.players ?? 2); p++) {
+            const e = this.pieces.get(ROAD.carCell(p));
+            if (!e) continue;
+            e.space = state.counts?.[ROAD.carCell(p)] ?? 0;
+            e.node.position.copyFrom(this.cellPos(ROAD.carCell(p)));
+            e.node.rotation.y = ROAD.heading(e.space);
+        }
+        const arrow = this.pieces.get(ROAD.spinner);
+        if (arrow) arrow.node.rotation.y = ROAD.turn(state.counts?.[ROAD.spinner] ?? 0);
+    }
+
+    /** Swings and Roundabouts: the arrow whirls round to the number spun, then the car drives there along the road. */
+    syncRoad(state, next) {
+        const prev = this.pieces, B = this.B;
+        let wait = 0;
+        const arrow = prev.get(ROAD.spinner), spun = next.get(ROAD.spinner);
+        if (arrow && spun && arrow.key !== spun.key) {
+            Object.assign(arrow, spun);
+            const start = arrow.node.rotation.y % (2 * Math.PI), end = ROAD.turn(+spun.variant) + 6 * Math.PI;
+            wait = this.pace * 2;
+            this.sfx('dice');
+            this.tweens.add({ owner: 'piece', duration: wait, easing: ease.outCubic, update: t => { arrow.node.rotation.y = start + (end - start) * t; } });
+        }
+        for (let p = 1; p <= (state.players ?? 2); p++) {
+            const i = ROAD.carCell(p), n = next.get(i), was = prev.get(i), to = state.counts?.[i] ?? 0;
+            if (!n) continue;
+            const from = was?.space ?? to, at = was?.node.position.clone(), facing = was?.node.rotation.y ?? ROAD.heading(to);
+            let e = was;
+            if (was?.key !== n.key) { // the family has grown
+                was?.node.dispose(false, false);
+                prev.delete(i);
+                e = this.spawn(i, n);
+            }
+            const end = this.cellPos(i).clone();
+            e.space = to;
+            if (from === to || !at) { e.node.position.copyFrom(end); e.node.rotation.y = ROAD.heading(to); continue; }
+            const way = ROAD.path(from, to);
+            const pts = way.map(s => { const [x, z] = ROAD.xz(s); return new B.Vector3(x, 0.02, z); });
+            pts[0] = at; pts[pts.length - 1] = end;
+            e.node.position.copyFrom(at); e.node.rotation.y = facing;
+            this.tweens.add({
+                owner: 'piece', delay: wait, duration: Math.min(this.pace * 4, this.pace * (0.6 + 0.35 * way.length)), easing: ease.inOutCubic,
+                update: t => {
+                    const f = t * (pts.length - 1), k = Math.min(pts.length - 2, Math.floor(f)), a = pts[k], b = pts[k + 1];
+                    e.node.position.copyFrom(B.Vector3.Lerp(a, b, f - k));
+                    // Turn smoothly from this stretch's heading to the next one's.
+                    const h0 = -Math.atan2(b.z - a.z, b.x - a.x), c = pts[Math.min(pts.length - 1, k + 2)], h1 = c === b ? h0 : -Math.atan2(c.z - b.z, c.x - b.x);
+                    e.node.rotation.y = h0 + Math.atan2(Math.sin(h1 - h0), Math.cos(h1 - h0)) * (f - k);
+                },
+                done: () => { e.node.position.copyFrom(end); e.node.rotation.y = ROAD.heading(to); this.sfx('land'); },
+            });
         }
         this.refreshEffects(state);
     }

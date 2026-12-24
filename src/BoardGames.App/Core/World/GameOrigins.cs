@@ -132,6 +132,7 @@ public static class GameOrigins
         O(GameType.LetterMaze, "United States", "1970s", 1972, "US", exact: true, family: true),
         O(GameType.Shires, "Germany", "2000", 2000, "DE", exact: true, family: true),
         O(GameType.Timberstack, "Britain", "1983", 1983, "GB", exact: true, family: true),
+        O(GameType.SwingsAndRoundabouts, "United States", "1860 and 1960", 1860, "US", exact: true, family: true),
         O(GameType.SixFeathers, "Canada", "1979", 1979, "CA", exact: true, family: true),
         O(GameType.KnowYourOnions, "United States", "1995", 1995, "US", exact: true, family: true),
         O(GameType.Goofspiel, "Princeton, New Jersey", "1930s", 1935, "US"),

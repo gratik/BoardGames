@@ -1,0 +1,53 @@
+/* The prompt and its buttons sit over the grass at the foot of the board, so nobody has to scroll to spin. */
+.road-dock { position: relative; z-index: 5; height: 0; }
+.road-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 1.75rem;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    width: max-content;
+    max-width: min(46rem, 96%);
+    padding: 0.6rem 1rem;
+    text-align: center;
+    background: var(--surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+.road-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+
+.road-panel { margin: 0.75rem 0; overflow-x: auto; background: var(--surface); color: var(--text-primary); border: 1px solid var(--border); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+thead th { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
+tbody tr { border-top: 1px solid var(--border); }
+tbody th { font-weight: 600; white-space: nowrap; }
+.road-turn { background: color-mix(in srgb, var(--accent, #4f46e5) 10%, transparent); }
+.road-dot { display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.45rem; border-radius: 50%; border: 1px solid var(--border); }
+.road-event { min-width: 16rem; }
+.road-paid { display: block; color: var(--text-secondary); font-size: 0.85rem; }
+.road-money { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.road-in, .road-out { white-space: nowrap; }
+.road-in { color: #15803d; }
+.road-out { color: #b91c1c; }
+[data-theme="dark"] .road-in { color: #4ade80; }
+[data-theme="dark"] .road-out { color: #f87171; }
+
+/* On a phone each player is a card: the event first, then the figures with their names. */
+@media (max-width: 720px) {
+    /* Too little room over the board: the bar takes its own place under it. */
+    .road-dock { height: auto; }
+    .road-bar { position: static; transform: none; width: auto; max-width: none; margin-top: 0.75rem; box-shadow: none; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody, tr, th, td { display: block; }
+    tbody tr { padding: 0.5rem 0; }
+    th, td { padding: 0.15rem 0.85rem; }
+    .road-event { min-width: 0; padding-bottom: 0.35rem; }
+    td[data-label] { display: flex; justify-content: space-between; gap: 1rem; }
+    td[data-label]::before { content: attr(data-label); flex: none; color: var(--text-secondary); }
+}
