@@ -630,6 +630,15 @@ public static class TutorialCatalog
             Say("Then attack. Click your region and one next to it. You throw up to three dice, the defender two. The highest are compared, then the next, and a tie is won by the defender."),
             Say("If you took a region this turn you get a card at the end of it. Three alike, or three different, can be handed in for more armies. " + Finish),
         ]),
+        new(GameType.BlackthornManor,
+        [
+            Say("The Blackthorn emerald is gone. Find out who took it, what it is hidden in, and in which room."),
+            Do("First deal the cards: press the button.", 100007, 899),
+            Say("One person, one thing and one room are set aside: that is the answer. All the other cards are dealt out, so a card that someone holds is not part of it."),
+            Play("Roll the dice and walk to a room. Then click a person and a thing in your notebook, and ask about them in that room."),
+            Say("The others are asked in turn. The first who has one of the three cards shows you one of them, and nobody else sees which. The notebook writes down what you see: a tick for who has a card, a cross for who hasn\u0027t."),
+            Say("When you are sure, press Name the thief on your turn. If you are right you win. If you are wrong you are out! " + Finish),
+        ]),
         new(GameType.Timberstack,
         [
             Say("Timberstack is a tower of wooden blocks, three to a level. Take turns pulling one block out and laying it on top. Whoever topples the tower loses."),

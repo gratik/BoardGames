@@ -190,6 +190,7 @@ public static class GameCategories
         [GameType.BranchLines] = GameCategory.LinesAndConnections,
         [GameType.Landfall] = GameCategory.Territory,
         [GameType.Continents] = GameCategory.Capture,
+        [GameType.BlackthornManor] = GameCategory.Deduction,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

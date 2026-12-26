@@ -253,6 +253,7 @@ window.bgMusic = (function () {
         BranchLines: 'skiffle',
         Landfall: 'shanty',
         Continents: 'fanfare',
+        BlackthornManor: 'lounge',
         Highstead: 'andalus',
         Cornerstones: 'lounge',
     };

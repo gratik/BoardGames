@@ -470,6 +470,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Branch Lines** (2026-12-24): route building (like Ticket to Ride) for 2 to 4, on our own map of Great Britain with 31 towns, 81 lines and 30 tickets. Hard plays its best options on to the end with the unseen cards dealt anew.
 - [x] **Landfall** (2026-12-24): island settling and trading (like Catan) for 2 to 4, with harbours, trade between players, fortune cards and a new island each game. Hard plays its best options on with the unseen cards dealt anew.
 - [x] **Continents** (2026-12-24): world conquest (like Risk) for 2 to 6, on our own map of 40 regions, as a short game or to the last. Hard plays its best options on for two rounds.
+- [x] **Blackthorn Manor** (2026-12-24): a country-house mystery (like Cluedo) for 2 to 6: a stolen emerald, a house of nine rooms and a notebook that writes down what you have seen. Hard works out everything that follows from the questions.
 
 ## Childhood favourites (Barry asked for them 2026-12-24)
 

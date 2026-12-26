@@ -511,6 +511,11 @@ window.tttSound = (function () {
             voice: 'brass', tune: 'fanfare', root: 58, beat: 0.13,
             land: () => { noise(0.04, { freq: 1500, q: 2.4, gain: 0.4 }); },
         },
+        BlackthornManor: {
+            // A step on an old floorboard, and a clock's chime for the tune.
+            voice: 'bell', tune: 'minor', root: 60, beat: 0.17,
+            land: () => { noise(0.05, { freq: 380, q: 1.6, gain: 0.5 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

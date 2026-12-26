@@ -156,5 +156,6 @@ public enum GameType
     MarketTown,
     BranchLines,
     Landfall,
-    Continents
+    Continents,
+    BlackthornManor
 }

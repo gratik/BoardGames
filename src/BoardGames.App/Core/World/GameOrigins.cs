@@ -219,6 +219,7 @@ public static class GameOrigins
         O(GameType.BranchLines, "United States", "2004", 2004, "US", exact: true, family: true),
         O(GameType.Landfall, "Germany", "1995", 1995, "DE", exact: true, family: true),
         O(GameType.Continents, "France", "1957", 1957, "FR", exact: true, family: true),
+        O(GameType.BlackthornManor, "United Kingdom", "1949", 1949, "GB", exact: true, family: true),
         O(GameType.TakeTheBrain, "Family board game", "1970s", 1975, ""),
         O(GameType.RainbowTrail, "Made for this collection", "New", 2026, "", exact: true),
         O(GameType.Knockabout, "Made for this collection", "New", 2026, "", exact: true),

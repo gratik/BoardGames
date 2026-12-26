@@ -63,6 +63,7 @@ window.bgAmbience = (function () {
         BranchLines: 'room',
         Landfall: 'shore',
         Continents: 'hq',
+        BlackthornManor: 'night',
         TicTacToe: 'synth', UltimateTicTacToe: 'synth', TakeTheBrain: 'synth',
         CodeBreaker: 'hq', Outbreak: 'hq', Othello: 'room', ConnectFour: 'room', Ludo: 'room', LandlordsGame: 'room', Yacht: 'sea', Farkle: 'room', Timberstack: 'room', TurnToStone: 'fireside', KnowYourOnions: 'room', SixFeathers: 'garden', SwingsAndRoundabouts: 'garden', LiarsDice: 'fireside', Goofspiel: 'study', Concentration: 'room', LetterMaze: 'study', Shires: 'garden', Minesweeper: 'hq', Nonogram: 'garden', ShutTheBox: 'room', Nim: 'room', Focus: 'room', Hedgerow: 'garden', Fourfold: 'room', Sprouts: 'study', Morabaraba: 'savanna', Chamgonu: 'wind', Sittuyin: 'garden', Shatar: 'wind', Senterej: 'savanna', Makruk: 'garden', Shatranj: 'study', Dara: 'savanna', Shax: 'savanna',
     };

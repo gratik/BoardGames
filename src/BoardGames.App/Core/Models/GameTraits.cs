@@ -182,6 +182,7 @@ public static class GameTraits
         [GameType.BranchLines] = (GameLength.Long, GameEase.Easy),
         [GameType.Landfall] = (GameLength.Long, GameEase.Some),
         [GameType.Continents] = (GameLength.Long, GameEase.Some),
+        [GameType.BlackthornManor] = (GameLength.Medium, GameEase.Some),
         [GameType.Homeworlds] = (GameLength.Medium, GameEase.Hard),
     };
 
