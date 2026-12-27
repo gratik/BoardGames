@@ -27,7 +27,9 @@ export function chalk(ctx, w, h, W, colours, partners) {
         const pw = (W - 0.9) / 2, narrow = pw < 2.5, x = 0.35 + s * (pw + 0.2), y = 0.32;
         panel(x, y, pw, 0.98, 'rgba(255,251,234,0.09)');
         if (partners) side(s, x + (narrow ? 0.52 : 0.72), y + 0.42, narrow ? 0.21 : 0.29); else side(s, x + 0.5, y + 0.42, 0.29);
-        if (narrow) say(`${p}`, x + pw - 0.16, y + 0.44, 0.62, GOLD, { align: 'right' }); else say(`${p}`, x + 2.35, y + 0.44, 0.78, GOLD);
+        if (narrow) say(`${p}`, x + pw - 0.16, y + 0.44, 0.62, GOLD, { align: 'right' });
+        else if (String(p).length > 3) say(String(p), x + pw - 0.12, y + 0.44, 2.45 / String(p).length, GOLD, { align: 'right' });
+        else say(`${p}`, x + 2.35, y + 0.44, 0.78, GOLD);
         ctx.fillStyle = 'rgba(255,251,234,0.18)'; ctx.fillRect((x + 0.14) * u, (y + 0.83) * u, (pw - 0.28) * u, 0.07 * u);
         ctx.fillStyle = GOLD; ctx.fillRect((x + 0.14) * u, (y + 0.83) * u, (pw - 0.28) * u * Math.min(1, p / target), 0.07 * u);
     });

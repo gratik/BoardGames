@@ -21,7 +21,7 @@ function slate(state) {
         return [NAMES[r], contests && r < round ? 'No bet' : '', -1, 0];
     };
     const punto = round === 4 || n(WON + 4) ? 4 : 3;
-    return { score: [n(SCORE), n(SCORE + 1)], rows: [0, 1, 2, punto].map(row), mano: (n(DEALER) + 1) % 4,
+    return { games: (state.variant & 1) ? [n(10), n(11)] : null, score: [n(SCORE), n(SCORE + 1)], rows: [0, 1, 2, punto].map(row), mano: (n(DEALER) + 1) % 4,
         title: stage === 1 ? 'New cards?' : stage === 2 ? 'Discarding' : '', colours: (state.colours ?? []).slice(0, 4), dealt };
 }
 
@@ -32,13 +32,14 @@ function drawSlate(ctx, w, h, s) {
         const y = 1.72 + r * 0.6, ink = live ? INK : note ? CHALK : 'rgba(255,251,234,0.5)';
         if (live) c.panel(0.35, y - 0.29, W - 0.7, 0.58, GOLD, 0.1);
         c.say(name, 0.6, y + 0.02, 0.46, ink, { align: 'left' });
-        c.say(note, W - 0.6, y + 0.02, 0.46, ink, { align: 'right' });
+        c.say(note, W - 0.6, y + 0.02, Math.min(0.46, 3.15 / note.length), ink, { align: 'right' });
         if (side >= 0) c.side(side, 4.15, y, 0.21);
     });
     if (!s.dealt && !s.rows.some(r => r[1])) return;
     c.say('Speaks first', 0.6, 4.18, 0.36, '#cfd8c8', { align: 'left', weight: 600 });
     c.dot(s.mano, 3.05, 4.17, 0.2);
-    if (s.title) c.say(s.title, W - 0.6, 4.18, 0.42, GOLD, { align: 'right' });
+    if (s.games) c.say(`Games ${s.games.join('–')}`, W - 0.6, 4.18, 0.4, GOLD, { align: 'right' });
+    else if (s.title) c.say(s.title, W - 0.6, 4.18, 0.42, GOLD, { align: 'right' });
 }
 
 export default {

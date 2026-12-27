@@ -1224,7 +1224,7 @@ public static class TutorialCatalog
             Say("You and player 3 share a score. Reach 40 before the other pair."),
             Play("Deal four cards each. The seat to your right speaks first."),
             Say("Mus asks for a draw. One refusal starts Grande for high cards, then Chica for low cards, Pares and Juego."),
-            Play("Back your side or pass. A three is a king and a two is an ace."),
+            Play("Back your side or pass. With eight kings, threes are kings and twos are aces. With four, both keep their own rank."),
             Say("If both sides accept an órdago, this one contest decides the game. " + Finish),
         ]),
         new(GameType.Kwin,

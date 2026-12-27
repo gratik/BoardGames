@@ -1,0 +1,28 @@
+.mus-wager {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    max-width: 100%;
+    margin-left: auto;
+}
+
+.mus-wager .btn {
+    margin-left: 0;
+}
+
+.mus-wager input {
+    width: 3.2rem;
+    padding: 0.25rem;
+    border: 1px solid var(--border-color, #c8c8d0);
+    border-radius: 6px;
+    background: var(--surface, transparent);
+    color: var(--text-primary);
+    font: inherit;
+    text-align: center;
+    appearance: textfield;
+}
+
+.mus-wager input::-webkit-inner-spin-button {
+    display: none;
+}
