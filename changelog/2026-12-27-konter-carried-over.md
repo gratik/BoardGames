@@ -1,0 +1,1 @@
+- New: Konter a Matt has a rule set where a drawn hand is carried over to the next one

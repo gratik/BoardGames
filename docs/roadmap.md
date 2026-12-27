@@ -34,7 +34,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Belot**: the Serbian habits where they differ from the Croatian ones (looked for on 23 December 2026: no reliable written source found). No Croatian source was found for scoring kontra either, so it follows the Bulgarian way: check it with a player.
 - [ ] **Botifarra**: the duplicate scoring of championships, where several tables play the same hands.
 - [ ] **Kwin**: playing for a stake, as the source describes it (ours counts hands won); a hand is void after four reshuffles, which is the app's choice.
-- [ ] **Konter a Matt**: carrying the points of a 20–20 hand over to the next one, instead of adding lines, and losing the hand for a wrong card (the computer allows only legal cards).
+- [ ] **Konter a Matt**: losing the hand for a wrong card (the computer allows only legal cards).
 - [ ] **Timberstack**: a full rigid-body physics model (tipping, bouncing, straightening a block by hand); online, the steady-hand pushes are trusted from the player's browser.
 - [ ] **Senterej**: the werera with both sides moving at the same moment (today turns of up to three moves).
 - [ ] **Shax**: whether men in a line are safe from capture wasn't stated in the sources found, so it follows Nine Men's Morris: check it with a player.
@@ -53,7 +53,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Sho**: six players, and the names and calls for the numbers. After killing the other side's last stack the extra throw is always given; some don't.
 - [ ] **Anywoli**: a player with no seeds misses a turn, and repeated positions end the game. Both are the app's choice, as the source doesn't say.
 - [ ] **Dala**: the source leaves open what two threes in one move take; the app takes one piece.
-- [ ] **Remi pe tablă**: in Remi etalat, opening from 45 points and the bonus for the turned-up tile, as one Romanian site has them. Hard won 627/1,200 against Medium (one deal, seeds 1000–1599, both seats). A trial counting live draws won 637 with two draws, too close to justify a change.
+- [ ] **Remi pe tablă**: Hard won 627/1,200 against Medium (one deal, seeds 1000–1599, both seats). A trial counting live draws won 637 with two draws, too close to justify a change.
 - [ ] **Last Marble Standing**: the original's rule that only the slide just pushed stays put (ours rests the last three, as games didn't end otherwise).
 - [ ] **The Penny Drops**: the original's game for two pairs, two sets of pennies each. In the original a turn need not drop anything (ours must when it can, as games didn't end otherwise).
 - [ ] **Face Facts**: typing questions of your own.

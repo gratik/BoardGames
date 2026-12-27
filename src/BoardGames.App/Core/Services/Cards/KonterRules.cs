@@ -26,11 +26,13 @@ public sealed class KonterRules(Random random) : TrickRules(random)
     public KonterRules() : this(new Random()) { }
 
     public static readonly int[] PlayerCounts = [4];
-    public static readonly string[] Variants = ["Nine lines", "Five lines (a short match)"];
+    public static readonly string[] Variants = ["Nine lines", "Five lines (a short match)", "Nine lines, drawn hands carried over"];
     public const int NameStage = 2;
     /// <summary>Codes: naming a trump suit (+ the suit), and announcing Konter, Matt or both (+ 0 to 2).</summary>
     public const int NameTrumps = 110, Announce = 120;
     private const int TrumpAt = CardTable.Free, WorthAt = CardTable.Free + 1, SaidAt = CardTable.Free + 2, CrossedAt = CardTable.Free + 3, AddedAt = CardTable.Free + 4;
+    /// <summary>The score after the two sides' holds what is carried: scores last from hand to hand.</summary>
+    private const int CarriedScore = 2;
     private static readonly int[] AllCards = [.. Suited(1, 9, 10, 11, 12, 13)];
     private static readonly int Matt = Card.Of(0, 12), HeartKonter = Card.Of(1, 12), DiamondKonter = Card.Of(2, 12);
     private static readonly string[] Calling = ["Konter", "Matt", "Konter a Matt"];
@@ -41,6 +43,9 @@ public sealed class KonterRules(Random random) : TrickRules(random)
     protected override IReadOnlyList<int> PackCards => AllCards;
 
     public static int Lines(int variant) => variant == 1 ? 5 : 9;
+    private static bool CarriesOver(CardTable t) => t.Variant == 2;
+    /// <summary>What drawn hands have left for the winners of this one.</summary>
+    public static int Carried(CardTable t) => CarriesOver(t) ? t.Score(CarriedScore) : 0;
     /// <summary>The lines a side still has to cross out. The score holds those it has crossed out, less any added.</summary>
     public static int Left(CardTable t, int side) => Lines(t.Variant) - t.Score(side);
     /// <summary>What the hand counts: 1, or 2 or 3 once something is announced.</summary>
@@ -128,11 +133,13 @@ public sealed class KonterRules(Random random) : TrickRules(random)
     protected override void EndHand(CardTable t)
     {
         int ours = SidePoints(t, 0), worth = Worth(t), named = Forehand(t) % 2;
+        if (ours == 20 && CarriesOver(t)) { t.AddScore(CarriedScore, worth); return; }
         int loser = ours > 20 ? 1 : ours < 20 ? 0 : named;
         if (ours != 20)
         {
-            t.Numbers[CrossedAt] = worth + (SideTricks(t, loser) == 0 ? 1 : 0);
+            t.Numbers[CrossedAt] = worth + (SideTricks(t, loser) == 0 ? 1 : 0) + Carried(t);
             t.AddScore(1 - loser, t.Numbers[CrossedAt]);
+            if (CarriesOver(t)) t.SetScore(CarriedScore, 0);
         }
         if (loser != named) return;
         t.Numbers[AddedAt] = worth;
@@ -160,19 +167,24 @@ public sealed class KonterRules(Random random) : TrickRules(random)
     {
         string Side(int side) => $"{name(side)} and {name(side + 2)}";
         int ours = SidePoints(t, 0), added = t.Numbers[AddedAt];
+        if (ours == 20 && CarriesOver(t))
+            return $"Twenty points each: nobody crosses out a line, and {Carried(t)} {(Carried(t) == 1 ? "is" : "are")} carried over to the next hand.";
         if (ours == 20) return $"Twenty points each: {Side(Forehand(t) % 2)} named trumps and add {Count(added, "line")}.";
         int winner = ours > 20 ? 0 : 1;
-        string took = SideTricks(t, 1 - winner) == 0 ? "every trick" : $"{Math.Max(ours, 40 - ours)} points";
-        return $"{Side(winner)} took {took} and cross out {Count(t.Numbers[CrossedAt], "line")}.{(added > 0 ? $" {Side(1 - winner)} named trumps and add {added}." : "")}";
+        bool all = SideTricks(t, 1 - winner) == 0;
+        string took = all ? "every trick" : $"{Math.Max(ours, 40 - ours)} points";
+        int drawn = t.Numbers[CrossedAt] - Worth(t) - (all ? 1 : 0);
+        return $"{Side(winner)} took {took} and cross out {Count(t.Numbers[CrossedAt], "line")}{(drawn > 0 ? $", {drawn} of them carried over" : "")}.{(added > 0 ? $" {Side(1 - winner)} named trumps and add {added}." : "")}";
     }
 
     protected override string ScoreText(CardTable t, Func<int, string> name) => $"Lines left: {name(0)} and {name(2)} {Math.Max(0, Left(t, 0))}, {name(1)} and {name(3)} {Math.Max(0, Left(t, 1))}.";
 
     protected override string Prompt(CardTable t, Func<int, string> name)
     {
-        if (t.Stage == NameStage) return "Name trumps from your first three cards. The queens of spades, hearts and diamonds are always trumps.";
+        string carried = Carried(t) > 0 ? $" The winners also take the {Count(Carried(t), "line")} carried over." : "";
+        if (t.Stage == NameStage) return "Name trumps from your first three cards. The queens of spades, hearts and diamonds are always trumps." + carried;
         string counts = Worth(t) > 1 ? $" The hand counts {Worth(t)}." : "";
-        return $"Trumps are {Card.SuitWords[Trumps(t)]}.{counts} Points: yours {SidePoints(t, t.Turn)}, theirs {SidePoints(t, t.Next(t.Turn))}. {Follow(t)}{(Announcements(t).Count > 0 ? " You may announce first." : "")}";
+        return $"Trumps are {Card.SuitWords[Trumps(t)]}.{counts} Points: yours {SidePoints(t, t.Turn)}, theirs {SidePoints(t, t.Next(t.Turn))}. {Follow(t)}{(Announcements(t).Count > 0 ? " You may announce first." : "")}{carried}";
     }
 
     private string Follow(CardTable t)
