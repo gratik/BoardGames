@@ -5,6 +5,8 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 ## 2026-12-27
 
 - [x] **Sho with leftover steps** (2026-12-27): a second rule set after Wikipedia's special rules. Killing a side's last stack ends the turn, and what a stack doesn't need to get home moves another.
+- **Orchard Echo** refuses clues that are irregular forms or other spellings of an open word, such as "mice" for "mouse" (`OtherForms`). Only new clues are checked this way, so saved games still replay.
+
 - [x] **A pale strip behind the grass** (2026-12-27): seven games with a lawn had a grey-blue band below the hills. Their haze is green now, and their preview pictures are redrawn.
 - [x] **Know Your Onions, the online buzzer test** (2026-12-27): it failed on a busy PC, as the sped-up show closed the buzzers after two seconds. Now only the opening runs fast.
 - [x] **Picnic, fruit** (2026-12-27): three fruits scored after the last round, and a menu that has them. The publisher's rules don't say what is on each card, so that is the app's choice.

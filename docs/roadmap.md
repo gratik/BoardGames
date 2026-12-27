@@ -27,7 +27,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Truco**. Add a second Real envido, best of three, partner signals, six players, asking for a Flor someone kept quiet, betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
 - [ ] **Mus**. Partner signals, ten kings, games for three, five or six players and letting a partner raise after a see without adding a confirmation to every bet.
 - [ ] **Firebreak**. Stations are unlimited, with no relocation. Event targets are chosen by the holder between reveals. A flare chain still resolves in one move.
-- [ ] **Orchard Echo**: two-player cooperation, clues outside the built-in dictionary, and checking irregular word forms beyond the common endings.
+- [ ] **Orchard Echo**: two-player cooperation, and clues outside the built-in dictionary.
 - [ ] **Belot**: the Serbian habits where they differ from the Croatian ones (looked for on 23 December 2026: no reliable written source found). No Croatian source was found for scoring kontra either, so it follows the Bulgarian way: check it with a player.
 - [ ] **Botifarra**: the duplicate scoring of championships, where several tables play the same hands.
 - [ ] **Kwin**: playing for a stake, as the source describes it (ours counts hands won); a hand is void after four reshuffles, which is the app's choice.

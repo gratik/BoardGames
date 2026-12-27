@@ -20,7 +20,7 @@
         </form>
         @if (invalid)
         {
-            <div role="alert">Use a dictionary word that doesn't overlap an open word.</div>
+            <div role="alert">Use a dictionary word that isn't an open word, part of one or another form of one.</div>
         }
     }
 }
@@ -36,7 +36,7 @@
     private async Task Submit()
     {
         string clue = word.Trim().ToLowerInvariant();
-        invalid = !R.Legal(Board,clue);
+        invalid = !R.Allowed(Board,clue);
         if (invalid || !CanGive) return;
         word = "";
         await OnAction.InvokeAsync(R.Clue(clue,number));

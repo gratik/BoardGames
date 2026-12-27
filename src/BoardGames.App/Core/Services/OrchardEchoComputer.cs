@@ -66,7 +66,7 @@ public sealed partial class OrchardEchoRules
             : open.Where(i => Colour(b,i)==team).SelectMany(i => Links[Word(b,i)].Keys).Distinct();
         double best = double.NegativeInfinity;
         GameAction? choice = null;
-        foreach (string clue in candidates.Where(c => Legal(b,c)))
+        foreach (string clue in candidates.Where(c => Allowed(b,c)))
         {
             int[] suits = Suits.GetOrAdd(clue, static c => [.. Words.Select(w => Affinity(w,c))]);
             var linked = open.Select(i => (Colour: Colour(b,i), Weight: suits[b.GetCount(i)-1])).Where(x => x.Weight>0).ToArray();
@@ -81,7 +81,7 @@ public sealed partial class OrchardEchoRules
             best = score;
             choice = Clue(clue,Math.Max(safe.Length,1));
         }
-        var a = choice ?? Clue(WordList.Words.First(w => Legal(b,w)),1);
+        var a = choice ?? Clue(WordList.Words.First(w => Allowed(b,w)),1);
         return Encode(a.From,a.To);
     }
 

@@ -80,6 +80,32 @@ public class OrchardEchoTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void OtherFormsAreRefusedOnlyForNewClues()
+    {
+        string[] words = [.. R.Links.Keys];
+        foreach (var (word, forms) in R.OtherForms)
+        {
+            Assert.Contains(word, words);
+            var b = Deal();
+            foreach (string form in forms)
+            {
+                Assert.True(WordList.Contains(form), form);
+                foreach (int i in R.Tiles) b.SetCount(i, Array.IndexOf(words, "piano") + 1);
+                Assert.True(R.Allowed(b, form), form);
+                b.SetCount(R.Tiles[3], Array.IndexOf(words, word) + 1);
+                Assert.False(R.Allowed(b, form), form);
+                // The list holds only what the older check lets through, and saved games may hold such a clue.
+                var a = R.Clue(form, 1);
+                Assert.True(rules.IsLegalAction(b, a.From, a.To, Player.X), form);
+                // Once the word is picked, its forms may be used.
+                b.SetCount(R.Tiles[3], b.GetCount(R.Tiles[3]) + 1000);
+                Assert.True(R.Allowed(b, form), form);
+            }
+        }
+        Assert.DoesNotContain("pumice", R.OtherForms["mouse"]);
+    }
+
+    [Fact]
     public void DealAndClues()
     {
         var b = Deal();
