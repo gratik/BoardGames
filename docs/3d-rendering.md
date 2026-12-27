@@ -368,6 +368,10 @@ The island of six-sided lands with trees, sheep, grain and hills on the left, an
 
 A map of the world drawn from the outlines of the world map (`modern/continentsMap.js`, generated and simplified), each region laid over in its holder's colour with its continent's colour along the edge, and a token with the number of armies (`modern/continents.js`).
 
+## Orchard Echo
+
+The five rows of word tiles in `modern/orchardEcho.js` use a stride of 12. The server projects colours onto the words for the guides and strips the private key cells for every viewer.
+
 ## Blackthorn Manor
 
 The house from above with rooms, doors and secret passages, people who walk from place to place, and a notebook that fills itself in with what you alone have seen (`modern/blackthornManor.js`, which repeats the plan in `Mystery`).

@@ -319,6 +319,16 @@
 .look-x { color: var(--x-color); font-weight: 800; }
 .look-o { color: var(--o-color); font-weight: 800; }
 .look-p { color: var(--look-color, inherit); font-weight: 800; }
+.yacht-cell.orchard { font: bold clamp(9px, 2.6vw, 18px) sans-serif; color:#21190e; background:#fff7de; display:grid; place-items:center; width:100%; height:100%; }
+.orchard.fruit-1 { background:#ff9991; }
+.orchard.fruit-2 { background:#b6e984; }
+.orchard.fruit-3 { background:#d2c096; }
+.orchard.fruit-4 { background:#91c3fa; }
+.orchard.fruit-1::after { content:"Apple"; }
+.orchard.fruit-2::after { content:"Pear"; }
+.orchard.fruit-3::after { content:"Leaf"; }
+.orchard.fruit-4::after { content:"Frost"; }
+.orchard.picked { text-decoration:line-through; }
 .look-tile { background: #efe3c8; color: #2a2016; border-radius: 0.2em; padding: 0.1em 0.25em; font-weight: 700; }
 .look-note { opacity: 0.8; font-size: 0.75em; }
 .look-off { opacity: 0.25; }

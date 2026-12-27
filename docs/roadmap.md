@@ -24,6 +24,8 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 ## Rules left out, to add later
 
+- [ ] **Orchard Echo**: two-player cooperation, clues outside the built-in dictionary, and checking irregular word forms beyond the common endings.
+
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
 - [ ] **Belot**: the Serbian habits where they differ from the Croatian ones (looked for on 23 December 2026: no reliable written source found). No Croatian source was found for scoring kontra either, so it follows the Bulgarian way: check it with a player.
@@ -137,4 +139,3 @@ Also worth a look, from an earlier list: Entropy (1977) and Black Box (1976, sol
 Barry asked for open-source or derived versions of popular games. Game rules can be used freely; names, art, characters and look can't, so each gets its own name and look. Open-source versions exist for some (noted), but they're in other languages and licences (often GPL), so they're a reference for rules, not code to copy. Already in the app, so left out: Monopoly (The Landlord's Game), The Game of Life (Swings and Roundabouts), Jenga (Timberstack), Sorry! (Knockabout), Yahtzee (Yacht), Stratego (L'Attaque), Carcassonne (Shires), Boggle (Letter Maze), Battleship, Connect Four, Othello, Mastermind (Code Breaker), Guess Who (Face Facts), Quoridor (Hedgerow), Quarto (Fourfold), Abalone (Overboard), Ataxx (Outbreak).
 
 - [ ] **Working together against the board** (like Pandemic): the first fully cooperative game in the app.
-- [ ] **Word spies** (like Codenames): give one-word clues to find your team's words. Hard: the computer needs a sense of word meaning.

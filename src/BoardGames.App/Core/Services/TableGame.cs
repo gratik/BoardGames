@@ -110,7 +110,7 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
         if (StageOf(board) == Stage.Undealt) return IsDeal(from) ? [TurnCellOf(board)] : [];
         var list = Moves(board, player).Where(m => m.From == from).Select(m => m.To).ToList();
         if (list.Count == 0) list.AddRange(Buttons(board, player).Where(a => a.From == from).Select(a => a.To));
-        if (list.Count == 0 && StageOf(board) == Stage.Playing) list.AddRange(SkillDestinations(board, player, from));
+        if (StageOf(board) == Stage.Playing && (list.Count == 0 || this is OrchardEchoRules)) list.AddRange(SkillDestinations(board, player, from));
         return [.. list.Distinct()];
     }
 
@@ -174,7 +174,7 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
     {
         if (!CanAct(board, player)) return null;
         if (StageOf(board) == Stage.Undealt) return Encode(DealFrom + Random.Next(Seeds), TurnCellOf(board));
-        if (_plan.TryGetValue(Fingerprint(board), out int planned)
+        if (_plan.Count > 0 && _plan.TryGetValue(Fingerprint(board), out int planned)
             && (GetValidDestinations(board, planned / 10000 - 1, player).Contains(planned % 10000) || AllowsHidden(board, player, planned / 10000 - 1, planned % 10000))) return planned;
         return Choose(board, player, difficulty);
     }

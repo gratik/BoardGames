@@ -437,6 +437,11 @@ else
                        ReplayMoveCount="ViewModel.ReplayIndex"
                        PlayerSide="ViewModel.ViewerSide"
                        InputLocked="ViewModel.InputLocked" />
+            @if (ViewModel.Engine.GameType == GameType.OrchardEcho)
+            {
+                <OrchardPanel Board="ViewModel.ReplayBoard ?? ViewModel.Engine.Board"
+                              CanGive="@ViewModel.CanGiveOrchardClue" OnAction="ViewModel.PerformActionAsync" />
+            }
             @if (ViewModel.SelectedGame == GameType.SwingsAndRoundabouts && ViewModel.Engine.GameType == GameType.SwingsAndRoundabouts)
             {
                 <RoadPanel Board="ViewModel.ReplayBoard ?? ViewModel.Engine.Board"

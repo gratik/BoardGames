@@ -1,4 +1,4 @@
-﻿using BoardGames.App.Core.Models;
+using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
 
 namespace BoardGames.App.Core.Tutorials;
@@ -649,6 +649,14 @@ public static class TutorialCatalog
             Say("Each turn brings new armies: one for every three regions, and more for a whole continent. The list on the map shows how many."),
             Say("Then attack. Click your region and one next to it. You throw up to three dice, the defender two. The highest are compared, then the next, and a tie is won by the defender."),
             Say("If you took a region this turn you get a card at the end of it. Three alike, or three different, can be handed in for more armies. " + Finish),
+        ]),
+        new(GameType.OrchardEcho,
+        [
+            Say("Seats one and three pick apples. Two and four pick pears."),
+            Do("Deal the words.", 100007, 143),
+            Say("Only the guides see the fruit. Find a word that connects several apples without pointing to frost."),
+            Play("Enter one clue and the number of apples it suggests. Then pass to your picker."),
+            Say("Pick at least once. A leaf ends your turn and frost loses the game. " + Finish),
         ]),
         new(GameType.BlackthornManor,
         [

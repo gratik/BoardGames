@@ -192,6 +192,7 @@ public static class GameCategories
         [GameType.BranchLines] = GameCategory.LinesAndConnections,
         [GameType.Landfall] = GameCategory.Territory,
         [GameType.Continents] = GameCategory.Capture,
+        [GameType.OrchardEcho] = GameCategory.Deduction,
         [GameType.BlackthornManor] = GameCategory.Deduction,
     };
 

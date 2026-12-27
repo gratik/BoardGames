@@ -255,6 +255,7 @@ window.bgMusic = (function () {
         BranchLines: 'skiffle',
         Landfall: 'shanty',
         Continents: 'fanfare',
+        OrchardEcho: 'lounge',
         BlackthornManor: 'lounge',
         Highstead: 'andalus',
         Cornerstones: 'lounge',

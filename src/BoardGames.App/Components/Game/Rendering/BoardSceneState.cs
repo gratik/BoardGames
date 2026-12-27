@@ -39,6 +39,7 @@ public sealed record BoardSceneState
     public required string[] Pieces { get; init; }
 
     /// <summary>Per-cell quantities (Mancala seeds), otherwise empty.</summary>
+    public string?[]? OrchardWords { get; init; }
     public int[] Counts { get; init; } = [];
 
     /// <summary>Direction pointer bit-masks per cell (Take the Brain only, otherwise empty).</summary>
@@ -171,6 +172,9 @@ public sealed record BoardSceneState
             Owners = owners,
             Pieces = pieces,
             Pointers = pointers,
+            OrchardWords = engine.GameType == GameType.OrchardEcho && TableGame.StageOf(board) != TableGame.Stage.Undealt
+                ? Enumerable.Range(0,count).Select(i => OrchardEchoRules.Tiles.Contains(i) ? OrchardEchoRules.Word(board,i) : null).ToArray()
+                : null,
             Counts = SendsCounts(engine.GameType)
                 ? Enumerable.Range(0, count).Select(i => secret.Contains(i) ? 0 : board.GetCount(i)).ToArray()
                 : [],

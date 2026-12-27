@@ -1,0 +1,4 @@
+.orchard-score { text-align:center; font-weight:700; }
+form { display:flex; gap:.4rem; justify-content:center; padding:.4rem; }
+input { min-width:0; width:10em; }
+input, select { border-radius:.4rem; padding:.4rem; font:inherit; }

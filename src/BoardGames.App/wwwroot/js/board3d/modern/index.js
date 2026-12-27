@@ -40,6 +40,7 @@ import marketTown from './marketTown.js';
 import branchLines from './branchLines.js';
 import landfall from './landfall.js';
 import continents from './continents.js';
+import orchardEcho from './orchardEcho.js';
 import blackthornManor from './blackthornManor.js';
 
 export const MODERN = {
@@ -71,6 +72,7 @@ export const MODERN = {
     BranchLines: branchLines,
     Landfall: landfall,
     Continents: continents,
+    OrchardEcho: orchardEcho,
     BlackthornManor: blackthornManor,
 };
 

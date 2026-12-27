@@ -32,6 +32,12 @@ public static class PieceVisibility
     /// (<see cref="IConcealing"/>). Computer games and finished games hide nothing.
     /// </summary>
     public static Board SeenBoard(IGameRules rules, Board board, GameResult result, GameMode mode, Player currentPlayer, Player humanSide) =>
+        rules is OrchardEchoRules orchard ? orchard.SeenBy(board, mode switch
+        {
+            GameMode.PvP when result == GameResult.InProgress => currentPlayer,
+            GameMode.PvC or GameMode.Online => humanSide,
+            _ => Player.None
+        }) :
         rules is IConcealing hides && result == GameResult.InProgress && mode != GameMode.CvC
             ? hides.SeenBy(board, Viewer(mode, currentPlayer, humanSide)) : board;
 

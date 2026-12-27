@@ -31,7 +31,7 @@ public sealed partial class HomeViewModel
     public IReadOnlyList<int>? BlockCells { get; private set; }
     public IReadOnlyList<int>? DrawCells { get; private set; }
 
-    public bool HintsOffered => _engine.Rules is not BoardGames.App.Core.Interfaces.INoTakeBacks && RoundNow is null;
+    public bool HintsOffered => _engine.GameType != GameType.OrchardEcho && _engine.Rules is not BoardGames.App.Core.Interfaces.INoTakeBacks && RoundNow is null;
 
     public void HandleHintRequested()
     {
