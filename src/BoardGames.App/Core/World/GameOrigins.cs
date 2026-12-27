@@ -126,6 +126,7 @@ public static class GameOrigins
         O(GameType.Dara, "Sudan (the Baggara)", "Recorded in 1925", 1925, "SD", variant: "Dala (Sudan)"),
         O(GameType.Zamma, "Mauritania", "Traditional", null, "MR"),
         O(GameType.Sueca, "Portugal", "Traditional", null, "PT", "PT BR AO MZ"),
+        O(GameType.Konter, "Luxembourg", "Traditional", null, "LU"),
         O(GameType.Tarneeb, "The Levant", "Traditional", null, "SY LB JO PS", "SY LB JO PS"),
         O(GameType.Briscola, "Italy", "Traditional", null, "IT", "IT SM VA MT SI HR ME"),
         O(GameType.Zole, "Latvia", "By the 1900s", 1900, "LV"),

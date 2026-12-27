@@ -1202,6 +1202,15 @@ public static class TutorialCatalog
             Play("Follow suit if you can. Pick a card, then your place in the trick."),
             Say("More than 60 points win a game, 91 win two, and four games win the rubber. " + Finish),
         ]),
+        new(GameType.Konter,
+        [
+            Say("Konter a Matt is for four in two partnerships: you and player 3, sitting opposite, against O and player 4."),
+            Play("Shuffle and deal. The player after the dealer gets three cards and names trumps from them, then everyone gets six."),
+            Say("The queens of spades, hearts and diamonds are always trumps, just below the ace of trumps. Aces are worth 4, kings 3, queens 2 and jacks 1."),
+            Play("Follow suit or play a trump. Pick a card, then your place in the trick."),
+            Say("Hold the queen of spades, or both red queens? Announce them before your first card and the hand counts double, or triple for all three."),
+            Say("More than 20 points win the hand and cross out a line. Losers who named trumps add one. The first side with no lines left wins. " + Finish),
+        ]),
         new(GameType.Tarneeb,
         [
             Say("Tarneeb is for four in two partnerships: you and player 3 against O and player 4."),

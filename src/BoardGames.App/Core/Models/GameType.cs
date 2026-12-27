@@ -166,5 +166,6 @@ public enum GameType
     EchoCave,
     KoiKoi,
     Lafo,
-    Hanahuda
+    Hanahuda,
+    Konter
 }

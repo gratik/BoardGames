@@ -66,7 +66,7 @@ public static class CardWords
     public static readonly IReadOnlyList<string> PlateWords =
     [
         "", "pass", "bid", "double", "redouble", "trumps", "no trumps", "alone", "attacks", "defends", "out", "takes", "tricks", "points", "landlord",
-        "farmer", "koi-koi", "hold", "raise", "truco", "envido", "game", "misère", "solo", "null", "grand", "pairs", "play", "big", "small", "yes", "no", "ace", "king", "horse", "page", "calls",
+        "farmer", "koi-koi", "hold", "raise", "truco", "envido", "game", "misère", "solo", "null", "grand", "pairs", "play", "big", "small", "yes", "no", "ace", "king", "horse", "page", "calls", "Konter", "Matt", "Konter a Matt",
     ];
 
     /// <summary>A plate that says a word, then a number and a suit (0 to 3, or 4 for no trumps) if given.</summary>

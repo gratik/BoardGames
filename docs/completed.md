@@ -412,6 +412,7 @@ Games whose play is unlike anything already here. Barry asked for all of them in
 - [x] **Hanahuda** (2026-12-27, Palau): the flower cards with Palau's sets, for two, three or two pairs. First to 2,000, 1,000 or 5,000, three levels (Medium wins about three games in four against Easy, Hard about seven in ten against Medium), a 3D table by the rock islands, help, history and tutorial. Two drafts by Copilot, then rewritten.
 - [x] **A source for each game's origin** (2026-12-27): the world map and the timeline link to where each game's place and date can be read about (`Core/World/GameSources.cs`, 161 games; three have none). 14 games and variants that had no year now have a first-record date with its source. Chosen from the history pages by Copilot, checked by Claude.
 - [x] **Mangola** (2026-12-27): the four-row sowing game of DR Congo, played as far as Bangui, as a rule set of Omweso. The Central African Republic now has a game.
+- [x] **Konter a Matt** (2026-12-27, Luxembourg): the trick game with three queens that are always trumps, on the shared card table (`KonterRules`). Announcements, lines crossed out and added, nine or five lines, a cloth with roses and the old town on its cliffs. The leaflet its Wikipedia rules come from is no longer online.
 
 ## 22. World map and timeline
 

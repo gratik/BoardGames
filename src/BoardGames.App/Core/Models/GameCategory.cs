@@ -148,6 +148,7 @@ public static class GameCategories
         [GameType.Dara] = GameCategory.Capture,
         [GameType.Zamma] = GameCategory.ChessAndDraughts,
         [GameType.Sueca] = GameCategory.CardsAndTiles,
+        [GameType.Konter] = GameCategory.CardsAndTiles,
         [GameType.Tarneeb] = GameCategory.CardsAndTiles,
         [GameType.Briscola] = GameCategory.CardsAndTiles,
         [GameType.UnderTheLog] = GameCategory.Territory,

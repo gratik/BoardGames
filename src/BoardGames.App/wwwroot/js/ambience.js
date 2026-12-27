@@ -16,6 +16,7 @@ window.bgAmbience = (function () {
         Go: 'garden', Gomoku: 'garden', Xiangqi: 'garden', Janggi: 'wind', SnakesAndLadders: 'garden', Goose: 'garden', Pachisi: 'garden', Carrom: 'garden', RainbowTrail: 'garden',
         Mancala: 'savanna', Omweso: 'savanna', Ur: 'savanna', ChineseCheckers: 'night',
         Sueca: 'room',
+        Konter: 'room',
         Tarneeb: 'room',
         Briscola: 'room',
         Zole: 'fireside',
