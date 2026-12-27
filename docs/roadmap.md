@@ -9,7 +9,6 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 ## Bugs and niggles
 
-- [ ] **Private hands in seats 3–6** (2026-12-27). While checking Mus, found that PieceVisibility.Viewer maps human seats after O to X in PvC. Mus uses the actual human seat. Check other games with private hands.
 
 - [ ] **Turn to Stone** (2026-12-27). The full suite during Firebreak review flagged `EachLevel_BeatsTheOneBelow`. Check the win thresholds under concurrent test load.
 
