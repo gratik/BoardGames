@@ -531,6 +531,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Continents** (2026-12-27): in the game where you choose your dice, a standing choice to defend with one die or two.
 - [x] **Picnic** (2026-12-27): seven new dishes (eggs, grapes, olives, soup, teapot, checked cloth, ice lollies) and three more menus, one of them chosen by the deal.
 - [x] **Tarok** (2026-12-27): compulsory klop after a score of 0 or a hand without a tarok, and naming a higher game than the one that won the bidding, as a rule set of 12 deals.
+- [x] **Sneezing Dragons** (2026-12-27): a bigger pack with twenty more cards, in the manner of the first expansion, as two more rule sets. It is for 2 to 5, not 6. The still later expansions are left out on purpose.
 
 ## Modern games (from 2026-12-24)
 

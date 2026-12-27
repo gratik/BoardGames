@@ -53,7 +53,6 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Dou Dizhu**: the game for four with two packs, which needs a table that can hold two of the same card.
 - [ ] **Homeworlds**: the good-and-evil game with secret roles for three or more, which needs a rule set of its own that hides something and a win shared by several; five or more players.
 - [ ] **Wordweave**: with three or four players, a challenge by anyone and not only the next player; word lists in other languages; the British spellings in Letter Maze too (its saved games store places in the list).
-- [ ] **Sneezing Dragons**: the cards of the later expansions.
 - [ ] **Picnic**: from the party set: the spoon, the menu and special order cards, the set-collecting riceballs and fruit, and tables of six to eight. One pack lasts all three rounds, where the party set shuffles afresh each round.
 - [ ] **Sho**: six players, and the names and calls for the numbers. After killing the other side's last stack the extra throw is always given; some don't.
 - [ ] **Anywoli**: a player with no seeds misses a turn, and repeated positions end the game. Both are the app's choice, as the source doesn't say.
