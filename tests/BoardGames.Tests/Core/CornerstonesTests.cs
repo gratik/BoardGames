@@ -91,17 +91,24 @@ public class CornerstonesTests
     [InlineData(4, 1)]
     public void AWholeGame_KeepsToTheCorners_AndPointsAreSquares(int players, int variant)
     {
-        var (rules, board) = NewGame(players, variant, 5);
         long slowest = 0;
-        int moves = 0;
-        while (rules.CheckResult(board) == GameResult.InProgress && moves++ < 100)
+        Board board = null!;
+        Timing.Within(TimeSpan.FromMilliseconds(3000), () =>
         {
-            var clock = Stopwatch.StartNew();
-            int move = rules.ChooseAiMove(board, C.ToAct(board), moves % 2 == 0 ? Difficulty.Hard : Difficulty.Medium)!.Value;
-            slowest = Math.Max(slowest, clock.ElapsedMilliseconds);
-            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, C.ToAct(board));
-        }
-        Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+            var (rules, freshBoard) = NewGame(players, variant, 5);
+            board = freshBoard;
+            slowest = 0;
+            int moves = 0;
+            while (rules.CheckResult(board) == GameResult.InProgress && moves++ < 100)
+            {
+                var clock = Stopwatch.StartNew();
+                int move = rules.ChooseAiMove(board, C.ToAct(board), moves % 2 == 0 ? Difficulty.Hard : Difficulty.Medium)!.Value;
+                slowest = Math.Max(slowest, clock.ElapsedMilliseconds);
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, C.ToAct(board));
+            }
+            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+            return TimeSpan.FromMilliseconds(slowest);
+        });
         Assert.True(slowest < 3000, $"slowest {slowest} ms");
         // No two shapes of a colour share an edge.
         for (int r = 0; r < 20; r++)

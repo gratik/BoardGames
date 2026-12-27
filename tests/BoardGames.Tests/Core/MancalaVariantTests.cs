@@ -179,29 +179,31 @@ public class MancalaVariantTests
     public void HardComputer_BeatsRandomPlay_Quickly(int variant)
     {
         int hardWins = 0;
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        for (int game = 0; game < 4; game++)
+        Timing.Within(TimeSpan.FromSeconds(20), () =>
         {
-            var (rules, board) = NewGame(variant, game);
-            var hard = game % 2 == 0 ? Player.X : Player.O;
-            var positions = new List<Board> { board.Clone() };
-            var toMove = Player.X;
-            for (int i = 0; i < 400 && rules.CheckResult(board) == GameResult.InProgress; i++)
+            hardWins = 0;
+            for (int game = 0; game < 4; game++)
             {
-                if (rules.GetAvailableMoves(board, toMove).Count == 0) toMove = toMove == Player.X ? Player.O : Player.X;
-                int m = rules.ChooseAiMove(board, toMove, toMove == hard ? Difficulty.Hard : Difficulty.Easy)!.Value;
-                rules.ExecuteMove(board, -1, m, toMove);
-                positions.Add(board.Clone());
-                toMove = toMove == Player.X ? Player.O : Player.X;
-                if (rules.CheckHistory(positions, toMove) is not null) break;
+                var (rules, board) = NewGame(variant, game);
+                var hard = game % 2 == 0 ? Player.X : Player.O;
+                var positions = new List<Board> { board.Clone() };
+                var toMove = Player.X;
+                for (int i = 0; i < 400 && rules.CheckResult(board) == GameResult.InProgress; i++)
+                {
+                    if (rules.GetAvailableMoves(board, toMove).Count == 0) toMove = toMove == Player.X ? Player.O : Player.X;
+                    int m = rules.ChooseAiMove(board, toMove, toMove == hard ? Difficulty.Hard : Difficulty.Easy)!.Value;
+                    rules.ExecuteMove(board, -1, m, toMove);
+                    positions.Add(board.Clone());
+                    toMove = toMove == Player.X ? Player.O : Player.X;
+                    if (rules.CheckHistory(positions, toMove) is not null) break;
+                }
+                int ring = MancalaRules.RingFor(board.Size), xStore = ring / 2 - 1, oStore = ring - 1;
+                int mine = board.GetCount(hard == Player.X ? xStore : oStore);
+                int theirs = board.GetCount(hard == Player.X ? oStore : xStore);
+                if (mine > theirs) hardWins++;
             }
-            int ring = MancalaRules.RingFor(board.Size), xStore = ring / 2 - 1, oStore = ring - 1;
-            int mine = board.GetCount(hard == Player.X ? xStore : oStore);
-            int theirs = board.GetCount(hard == Player.X ? oStore : xStore);
-            if (mine > theirs) hardWins++;
-        }
+        });
         Assert.True(hardWins >= 3, $"Hard won {hardWins} of 4");
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(20), $"took {clock.Elapsed.TotalSeconds:0.0}s");
     }
 
     [Fact]

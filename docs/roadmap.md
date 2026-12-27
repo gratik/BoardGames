@@ -13,12 +13,9 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 - [ ] **Music style** (2026-12-27). Browser checks for Firebreak exposed a missing BPM. Tilewright, Whispers and Market Town also select `lute`, an instrument without a matching style in `music.js`. Check playback on these tables.
 
-- [ ] **Go timing test** (2026-12-27). During the full Firebreak test run, `Computer_On19x19_AnswersQuickly_InTheMiddleGame` took 5.5 seconds against its five-second limit. It passed in isolation. Check how sensitive this test is to concurrent work.
-- [ ] **Move History** (2026-12-27). After the first deal in Firebreak on a phone, the history heading says “1 moves”. Check singular wording after the first move in any game.
 
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
 
-- [ ] **Unit tests that fail when the PC is busy** (2026-12-27): with other jobs taking all the processors, up to 18 tests fail and then pass when run by themselves. Most have a time limit on a computer player (names ending in `Quickly`). `RoomStorageTests.ARestoredSeat_IsGivenUp_IfItsPlayerNeverComesBack` and `CvcSchedulerTests.Schedule_ExecutesActionAfterDelay` wait for a fixed time. Measure work done, or use a fake clock, instead of real time.
 
 ## Improvements
 

@@ -130,18 +130,23 @@ public class PegbridgeTests
     [InlineData(Difficulty.Hard)]
     public void TheComputer_PlaysLegalMoves_Quickly(Difficulty difficulty)
     {
-        var board = Empty();
-        var p = Player.X;
         var slowest = TimeSpan.Zero;
-        for (int ply = 0; ply < 30 && _rules.CheckResult(board) == GameResult.InProgress; ply++)
+        Timing.Within(TimeSpan.FromSeconds(5), () =>
         {
-            var watch = Stopwatch.StartNew();
-            int to = _rules.ChooseAiMove(board, p, difficulty)!.Value;
-            slowest = watch.Elapsed > slowest ? watch.Elapsed : slowest;
-            Assert.Contains(to, _rules.GetValidDestinations(board, -1, p));
-            _rules.ExecuteMove(board, -1, to, p);
-            p = p == Player.X ? Player.O : Player.X;
-        }
+            var board = Empty();
+            var p = Player.X;
+            slowest = TimeSpan.Zero;
+            for (int ply = 0; ply < 30 && _rules.CheckResult(board) == GameResult.InProgress; ply++)
+            {
+                var watch = Stopwatch.StartNew();
+                int to = _rules.ChooseAiMove(board, p, difficulty)!.Value;
+                slowest = watch.Elapsed > slowest ? watch.Elapsed : slowest;
+                Assert.Contains(to, _rules.GetValidDestinations(board, -1, p));
+                _rules.ExecuteMove(board, -1, to, p);
+                p = p == Player.X ? Player.O : Player.X;
+            }
+            return slowest;
+        });
         Assert.True(slowest < TimeSpan.FromSeconds(5), $"slowest move {slowest.TotalSeconds:0.0}s");
     }
 }

@@ -4,6 +4,8 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
+- [x] **Tests on a busy PC** (2026-12-27): time limits on computer players are tried three times (`Timing.Within`), and tests that wait for a timer leave xUnit's test threads (`Timing.LeaveTheTestQueue`), where they could wait half a minute behind other classes.
+- [x] **"1 moves"** in the move history (2026-12-27).
 - [x] **Six Feathers: Report this question** (2026-12-27): a secondary button copies the question number, subject, text, choices and right answer for Barry to review. Nothing is sent anywhere.
 - **Private hands in seats three to six.** Against the computer, a person in one of these seats was treated as the first player, and could be shown that hand instead of their own. Found while building Mus, and fixed for every game in `PieceVisibility.Viewer`.
 

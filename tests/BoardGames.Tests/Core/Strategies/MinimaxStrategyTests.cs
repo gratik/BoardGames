@@ -53,19 +53,13 @@ public class MinimaxStrategyTests
     [Fact]
     public void ChooseMove_On5x5Board_CompletesWithinTimeLimit()
     {
-        // Arrange
-        var config = new BoardConfiguration(5, 4);
-        var board = new Board(config);
-        var stopwatch = new Stopwatch();
-
-        // Act
-        stopwatch.Start();
-        int move = _strategy.ChooseMove(board, Player.X, _rules);
-        stopwatch.Stop();
-
-        // Assert
-        Assert.InRange(move % 10000, 0, 24);
-        Assert.True(stopwatch.ElapsedMilliseconds < 2000, $"AI took too long: {stopwatch.ElapsedMilliseconds}ms");
+        Timing.Within(TimeSpan.FromMilliseconds(2000), () =>
+        {
+            var config = new BoardConfiguration(5, 4);
+            var board = new Board(config);
+            int move = _strategy.ChooseMove(board, Player.X, _rules);
+            Assert.InRange(move % 10000, 0, 24);
+        });
     }
 
     [Fact]

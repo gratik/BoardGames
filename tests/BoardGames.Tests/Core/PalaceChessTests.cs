@@ -185,12 +185,13 @@ public class PalaceChessTests
     [Fact]
     public void Xiangqi_HardComputer_AnswersTheOpeningQuickly()
     {
-        var rules = new XiangqiRules(new Random(2));
-        var b = Start(rules);
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        int move = rules.ChooseAiMove(b, Player.X, Difficulty.Hard)!.Value;
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5), $"Hard took {clock.Elapsed.TotalSeconds:0.0}s");
-        Assert.Contains(move % 10000, rules.GetValidDestinations(b, move / 10000 - 1, Player.X));
+        Timing.Within(TimeSpan.FromSeconds(5), () =>
+        {
+            var rules = new XiangqiRules(new Random(2));
+            var b = Start(rules);
+            int move = rules.ChooseAiMove(b, Player.X, Difficulty.Hard)!.Value;
+            Assert.Contains(move % 10000, rules.GetValidDestinations(b, move / 10000 - 1, Player.X));
+        });
     }
 
     [Fact]
@@ -347,9 +348,10 @@ public class PalaceChessTests
             Assert.NotEmpty(rules.GetAvailableMoves(b, Player.X));
             Assert.NotEmpty(rules.GetAvailableMoves(b, Player.O));
         }
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        Assert.NotNull(rules.ChooseAiMove(Start(rules), Player.X, Difficulty.Hard));
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5), $"Hard took {clock.Elapsed.TotalSeconds:0.0}s");
+        Timing.Within(TimeSpan.FromSeconds(5), () =>
+        {
+            Assert.NotNull(rules.ChooseAiMove(Start(rules), Player.X, Difficulty.Hard));
+        });
     }
 
     [Fact]
