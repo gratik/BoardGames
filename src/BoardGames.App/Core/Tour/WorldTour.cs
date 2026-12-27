@@ -44,6 +44,8 @@ public static class WorldTour
                 "Edward Lane saw it in Cairo in the 1820s, played with palm sticks on squares scratched in the ground. Throw a one, and a man wakes up."),
             new(GameType.Okey, "Turkey", "1900s",
                 "In every Turkish tea house somebody is clicking tiles on a wooden rack. One tile is turned up, and the next number is wild: the okey."),
+            new(GameType.Okey101, "Turkey", "1900s",
+                "The same tiles and the same okey, but the hands come out on the table. Nobody may lay down a thing until they can show 101 points."),
         ]),
         new("africa", "Africa", "🌍", "Sowing games, hunts and Madagascar's national game.",
         [
@@ -207,6 +209,8 @@ public static class WorldTour
                 "The card game of Albanian cafés. The last one out must hand their best card to the winner before the next deal."),
             new(GameType.Remi, "Romania", "Traditional",
                 "A family classic of the Black Sea holidays: numbered tiles, wooden racks, and a big reward for whoever dares to collect a single colour."),
+            new(GameType.RemiEtalat, "Romania", "Traditional",
+                "Remi with everything out in the open: a long row of discards to raid, and jokers to steal from other people's runs."),
         ]),
         new("pen-and-paper", "Pen and paper", "✏️", "Games for the back of an envelope.",
         [

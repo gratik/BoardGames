@@ -684,6 +684,14 @@ public static class GameCatalog
             Icon: "🎴", Tagline: "Romania's rummy on the rack: finish fast for a little, or build one colour for a lot",
             PlayerCounts: RemiRules.PlayerCounts,
             Variants: RemiRules.Variants.Select(v => new GameVariant(v, CardRules.Size)).ToList()),
+        new(GameType.Okey101, "Okey 101", typeof(Okey101Rules), LaidRummyRules.Size,
+            Icon: "💯", Tagline: "Turkey's other tile rummy: save up 101 points, lay them on the table, then get rid of the rest on everyone's sets",
+            PlayerCounts: LaidRummyRules.PlayerCounts,
+            Variants: Okey101Rules.Variants.Select(v => new GameVariant(v, LaidRummyRules.Size)).ToList()),
+        new(GameType.RemiEtalat, "Remi etalat", typeof(RemiEtalatRules), LaidRummyRules.Size,
+            Icon: "🧱", Tagline: "Romania's rummy laid out on the table: open with 50, raid the row of discards and steal the jokers",
+            PlayerCounts: LaidRummyRules.PlayerCounts,
+            Variants: RemiEtalatRules.Variants.Select(v => new GameVariant(v, LaidRummyRules.Size)).ToList()),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);

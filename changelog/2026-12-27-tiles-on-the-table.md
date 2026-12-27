@@ -1,0 +1,2 @@
+- New: Okey 101, Turkey's other tile rummy, where you save up 101 points before you lay your tiles on the table
+- New: Remi etalat, Romania's rummy laid out on the table, with a row of discards to raid and jokers to steal

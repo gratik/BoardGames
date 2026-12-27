@@ -147,6 +147,8 @@ public static class GameOrigins
         O(GameType.Tab, "Egypt and the Arab world", "By 1694", 1694, "EG"),
         O(GameType.Okey, "Turkey", "1900s", 1950, "TR"),
         O(GameType.Remi, "Romania", "1900s", 1950, "RO"),
+        O(GameType.Okey101, "Turkey", "1900s", null, "TR"),
+        O(GameType.RemiEtalat, "Romania", "1900s", null, "RO"),
         // Pen and paper
         O(GameType.TicTacToe, "Everywhere", "Centuries old", null, ""),
         O(GameType.UltimateTicTacToe, "Classrooms and the internet", "Spread in 2013", 2013, "US", exact: true),

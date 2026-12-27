@@ -24,6 +24,7 @@ import motley from './motley.js';
 import smallholding from './smallholding.js';
 import tilewright from './tilewright.js';
 import tileRummy from './tileRummy.js';
+import laidRummy from './laidRummy.js';
 import wordweave from './wordweave.js';
 import whispers from './whispers.js';
 import sneezingDragons from './sneezingDragons.js';
@@ -60,6 +61,8 @@ export const MODERN = {
     Smallholding: smallholding,
     Tilewright: tilewright,
     TileRummy: tileRummy,
+    Okey101: laidRummy,
+    RemiEtalat: laidRummy,
     Wordweave: wordweave,
     Whispers: whispers,
     SneezingDragons: sneezingDragons,

@@ -37,6 +37,8 @@ window.bgAmbience = (function () {
         Tab: 'wind',
         Okey: 'room',
         Remi: 'room',
+        Okey101: 'room',
+        RemiEtalat: 'room',
         Zamma: 'wind',
         Highstead: 'shore',
         Cornerstones: 'room',

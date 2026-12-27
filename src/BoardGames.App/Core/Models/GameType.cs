@@ -164,5 +164,7 @@ public enum GameType
     Firebreak,
     OrchardEcho,
     EchoCave,
-    KoiKoi
+    KoiKoi,
+    Okey101,
+    RemiEtalat
 }
