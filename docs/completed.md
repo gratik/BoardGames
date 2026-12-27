@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
+- [x] **Sho with leftover steps** (2026-12-27): a second rule set after Wikipedia's special rules. Killing a side's last stack ends the turn, and what a stack doesn't need to get home moves another.
 - [x] **Know Your Onions, the online buzzer test** (2026-12-27): it failed on a busy PC, as the sped-up show closed the buzzers after two seconds. Now only the opening runs fast.
 - [x] **Picnic, fruit** (2026-12-27): three fruits scored after the last round, and a menu that has them. The publisher's rules don't say what is on each card, so that is the app's choice.
 - [x] **Picnic, crackers in four shapes** (2026-12-27): a set-collecting dish and a menu that has it, after the publisher's rules of the party set. The surprise menu leaves them out, as saved games deal it again.

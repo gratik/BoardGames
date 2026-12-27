@@ -1,0 +1,1 @@
+- New: Sho has a second rule set, where the steps a stack has to spare when it gets home move another stack

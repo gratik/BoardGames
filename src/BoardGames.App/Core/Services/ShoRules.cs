@@ -20,6 +20,8 @@ namespace BoardGames.App.Core.Services;
 /// that is empty.</item>
 /// <item>The first to bring all nine off the end wins.</item>
 /// <item>Four play in two pairs, partners opposite and sharing nine coins.</item>
+/// <item>The second rule set: killing the last stack a side has on the track ends the turn, and what a stack doesn't
+/// need to get home moves another stack.</item>
 /// </list>
 /// </summary>
 public sealed class ShoRules(Random random) : ThrowRace(random)
@@ -27,9 +29,11 @@ public sealed class ShoRules(Random random) : ThrowRace(random)
     public ShoRules() : this(new Random()) { }
 
     public static readonly int[] PlayerCounts = [2, 3, 4];
+    public static readonly string[] Variants = ["Sho", "With leftover steps"];
     public const int Coins = 9, Length = 64, PaRa = 2;
-    // Own numbers: whether each seat has entered before (0–3), and whether the last throw was a 3 and a 6.
-    private const int CrookedAt = 4;
+    // Own numbers: whether each seat has entered before (0–3), whether the last throw was a 3 and a 6, and the
+    // steps left over by a stack that went home, which wait among the throws but have to be used first.
+    private const int CrookedAt = 4, LeftOverAt = 5;
 
     public override GameType Type => GameType.Sho;
     protected override bool PlaysWith(int players) => players is >= 2 and <= 4;
@@ -53,10 +57,11 @@ public sealed class ShoRules(Random random) : ThrowRace(random)
 
     protected override List<RaceMove> Moves(RaceState s)
     {
-        int seat = Side(s), hand = RaceState.HomeStart + seat;
+        int seat = Side(s), hand = RaceState.HomeStart + seat, left = s.Own[LeftOverAt];
         bool none = s.OnTrack(seat) == 0;
         var ways = s.Pending.Distinct().Select(v => (int[])[v]).ToList();
         if (s.Pending.Count > 1) ways.Add([.. s.Pending]);
+        if (left > 0) ways = [[left]];
         var moves = new List<RaceMove>();
         void Add(int from, int to, int[] uses, int size, bool any = false)
         {
@@ -67,7 +72,7 @@ public sealed class ShoRules(Random random) : ThrowRace(random)
         foreach (var uses in ways)
         {
             int n = uses.Sum();
-            if (s.Home[seat] > 0) Add(hand, n - 1, uses, 1, none);
+            if (s.Home[seat] > 0 && left == 0) Add(hand, n - 1, uses, 1, none);
             for (int k = 0; k < Length; k++) if (s.Owner[k] == seat) Add(k, k + n, uses, s.Count[k]);
         }
         return moves;
@@ -79,6 +84,7 @@ public sealed class ShoRules(Random random) : ThrowRace(random)
         bool none = s.OnTrack(seat) == 0, entering = move.From >= RaceState.HomeStart;
         int there = move.To < Length ? s.Owner[move.To] : -1;
         bool kills = there >= 0 && there != seat, joins = there == seat;
+        s.Own[LeftOverAt] = 0;
         if (entering)
         {
             int throwOf = move.Uses.Sum();
@@ -88,9 +94,22 @@ public sealed class ShoRules(Random random) : ThrowRace(random)
             s.Own[seat] = 1;
         }
         else { n = s.Count[move.From]; s.Put(move.From, -1, 0); }
-        if (move.To >= RaceState.DoneStart) { s.Done[seat] += n; return false; }
+        if (move.To >= RaceState.DoneStart)
+        {
+            s.Done[seat] += n;
+            int over = move.From + move.Uses.Sum() - Length;
+            if (s.Variant == 0 || over == 0 || s.Done[seat] == Coins) return false;
+            s.Own[LeftOverAt] = over;
+            s.Pending.Add(over);
+            if (Moves(s).Count > 0) return false;
+            // No stack can use it: it is lost.
+            s.Own[LeftOverAt] = 0;
+            s.Pending.RemoveAt(s.Pending.Count - 1);
+            return false;
+        }
         if (kills) s.Home[there] += s.Count[move.To];
         s.Put(move.To, seat, n + (joins ? s.Count[move.To] : 0));
+        if (s.Variant > 0 && kills && s.OnTrack(there) == 0) { s.Pending.Clear(); return false; }
         return joins || kills && !(entering && none);
     }
 
@@ -114,5 +133,5 @@ public sealed class ShoRules(Random random) : ThrowRace(random)
 
     protected override string PieceWord(int n) => n == 1 ? "a coin" : $"{n} coins";
     protected override string PlaceWord(RaceState s, int place) => $"shell {place + 1}";
-    protected override string Rule(RaceState s) => s.OnTrack(Side(s)) == 0 ? "Enter your coins." : "Enter a coin, or move a stack on.";
+    protected override string Rule(RaceState s) => s.Own[LeftOverAt] is var left and > 0 ? $"{left} left over: move another stack on." : s.OnTrack(Side(s)) == 0 ? "Enter your coins." : "Enter a coin, or move a stack on.";
 }
