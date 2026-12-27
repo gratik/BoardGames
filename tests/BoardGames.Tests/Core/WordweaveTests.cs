@@ -7,10 +7,10 @@ namespace BoardGames.Tests.Core;
 /// <summary>Wordweave: the board, laying and scoring words, blanks, swapping, the search and the computer.</summary>
 public class WordweaveTests
 {
-    private static (W Rules, Board Board) NewGame(int players = 2, int seed = 7)
+    private static (W Rules, Board Board) NewGame(int players = 2, int seed = 7, int variant = 0)
     {
         var rules = new W(new Random(1));
-        var board = new Board(new BoardConfiguration(W.Size, W.Size) { Players = players });
+        var board = new Board(new BoardConfiguration(W.Size, W.Size) { Players = players, Variant = variant });
         rules.InitializeBoard(board);
         rules.ExecuteMove(board, W.DealFrom + seed, board.CellCount - 1, Player.X);
         return (rules, board);
@@ -20,9 +20,9 @@ public class WordweaveTests
     private static void Put(Board board, int cell, int tile, Player p) { board.MakeMove(cell, p, PieceType.Mark); board.SetCount(cell, tile); }
 
     /// <summary>X to play with this rack and one word already across the middle.</summary>
-    private static (W Rules, Board Board) With(string rack, string word = "")
+    private static (W Rules, Board Board) With(string rack, string word = "", int variant = 0)
     {
-        var (rules, board) = NewGame();
+        var (rules, board) = NewGame(variant: variant);
         board.MakeMove(board.CellCount - 1, Player.X, PieceType.None);
         for (int k = 0; k < W.HandSize; k++) if (k < rack.Length) Put(board, W.HandCell(Player.X, k), Tile(rack[k]), Player.X); else board.UndoMove(W.HandCell(Player.X, k));
         for (int k = 0; k < word.Length; k++) Put(board, W.Middle + k, Tile(word[k]), Player.None);
@@ -163,6 +163,91 @@ public class WordweaveTests
     {
         var (rules, board) = NewGame(players);
         for (int k = 0; k < 2000 && rules.CheckResult(board) == GameResult.InProgress; k++)
+        {
+            var p = W.ToAct(board);
+            int move = rules.ChooseAiMove(board, p, level)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+        }
+        Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+    }
+
+    [Fact]
+    public void BritishSpellingsCount_WithTheAmericanOnes()
+    {
+        foreach (string w in new[] { "favourite", "favorite", "kilometre", "neighbourhood", "colour", "pyjama" }) Assert.True(BoardGames.App.Core.Services.WordweaveSearch.IsWord(w), w);
+        Assert.False(BoardGames.App.Core.Services.WordweaveSearch.IsWord("sheeps"));
+        Assert.All(BoardGames.App.Core.Words.WordList.British(), w => Assert.True(w.Length is > 2 and < 16 && w.All(char.IsAsciiLetterLower), w));
+    }
+
+    [Fact]
+    public void AWrongWordGoesBack_WhenChallenged()
+    {
+        var (rules, board) = With("s?txqei", "sheep", 1);
+        Lay(rules, board, "s", W.Middle + 5, 1);
+        rules.ExecuteMove(board, W.DoneFrom, 0, Player.X);                 // SHEEPS
+        Assert.True(rules.ScoreOf(board, Player.X) > 0);
+        Assert.Equal(6, Enumerable.Range(0, 7).Count(k => board.GetCount(W.HandCell(Player.X, k)) > 0)); // not drawn yet
+        Assert.Contains("SHEEPS", rules.DescribePhase(board, Player.O));
+        var before = board.Clone();
+        rules.ExecuteMove(board, W.ChallengeFrom, 0, Player.O);
+        Assert.Contains("isn't a word", rules.Describe(before, board, W.ChallengeFrom, 0, Player.O));
+        Assert.Equal(0, rules.ScoreOf(board, Player.X));
+        Assert.Equal(0, board.GetCount(W.Middle + 5));
+        Assert.Equal(7, Enumerable.Range(0, 7).Count(k => board.GetCount(W.HandCell(Player.X, k)) > 0));
+        Assert.Equal(Player.O, W.ToAct(board));                            // and still has a turn
+        Assert.DoesNotContain(W.ChallengeFrom, rules.GetAvailableMoves(board, Player.O));
+    }
+
+    [Fact]
+    public void ChallengingARightWord_LosesTheTurn_AndPlayingOnLetsItStand()
+    {
+        var (rules, board) = With("sztxqei", "cat", 1);
+        Lay(rules, board, "s", W.Middle + 3, 1);
+        rules.ExecuteMove(board, W.DoneFrom, 0, Player.X);
+        int score = rules.ScoreOf(board, Player.X);
+        var other = board.Clone();
+        rules.ExecuteMove(board, W.ChallengeFrom, 0, Player.O);
+        Assert.Equal((Player.X, score), (W.ToAct(board), rules.ScoreOf(board, Player.X)));
+        Assert.True(board.GetCount(W.HandCell(Player.X, 0)) > 0);
+
+        rules.ExecuteMove(other, W.HandCell(Player.O, 0), W.Cell(0, 0), Player.O);
+        Assert.Equal(Player.None, W.Waiting(other));
+        Assert.True(other.GetCount(W.HandCell(Player.X, 0)) > 0);
+        Assert.DoesNotContain(W.ChallengeFrom, rules.GetAvailableMoves(other, Player.O));
+    }
+
+    [Fact]
+    public void ABlankIsNamed_AndComesBackBlank()
+    {
+        var (rules, board) = With("??", "cat", 1);
+        Lay(rules, board, "??", W.Middle + 3, 1);
+        Assert.False(CanPlay(rules, board));
+        rules.ExecuteMove(board, W.LetterFrom + 23, 0, Player.X);
+        rules.ExecuteMove(board, W.LetterFrom + 25, 0, Player.X);
+        Assert.Contains(rules.GetActions(board, Player.X), a => a.Label.Contains("CATXZ"));
+        rules.ExecuteMove(board, W.DoneFrom, 0, Player.X);
+        rules.ExecuteMove(board, W.ChallengeFrom, 0, Player.O);
+        Assert.Equal([W.Blank, W.Blank], Enumerable.Range(0, 7).Select(k => board.GetCount(W.HandCell(Player.X, k))).Where(n => n > 0));
+    }
+
+    [Theory, InlineData("s", true), InlineData("z", false)]
+    public void TheLastWord_WaitsForAnAnswer_BeforeTheGameEnds(string letter, bool right)
+    {
+        var (rules, board) = With(letter, "cat", 1);
+        board.SetCount(W.DrawnCell, W.Tiles);
+        Lay(rules, board, letter, W.Middle + 3, 1);
+        rules.ExecuteMove(board, W.DoneFrom, 0, Player.X);
+        Assert.Equal(GameResult.InProgress, rules.CheckResult(board));
+        Assert.Equal([W.ChallengeFrom, W.StandFrom], rules.GetAvailableMoves(board, Player.O).Order());
+        rules.ExecuteMove(board, W.ChallengeFrom, 0, Player.O);
+        Assert.Equal(right, rules.CheckResult(board) != GameResult.InProgress);
+    }
+
+    [Theory, InlineData(2, Difficulty.Hard), InlineData(3, Difficulty.Easy), InlineData(4, Difficulty.Medium)]
+    public void TheComputersPlayAWholeGame_WithChallenges(int players, Difficulty level)
+    {
+        var (rules, board) = NewGame(players, 5, 1);
+        for (int k = 0; k < 3000 && rules.CheckResult(board) == GameResult.InProgress; k++)
         {
             var p = W.ToAct(board);
             int move = rules.ChooseAiMove(board, p, level)!.Value;

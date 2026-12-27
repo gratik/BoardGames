@@ -31,6 +31,9 @@ import picnic from './picnic.js';
 import lapidary from './lapidary.js';
 import lastMarble from './lastMarble.js';
 import pennyDrops from './pennyDrops.js';
+import echoCave from './echoCave.js';
+import koiKoi from './koiKoi.js';
+import lafo from './lafo.js';
 import faceFacts from './faceFacts.js';
 import clatter from './clatter.js';
 import mindTheTeeth from './mindTheTeeth.js';
@@ -38,9 +41,9 @@ import grumpyDonkey from './grumpyDonkey.js';
 import rattletrap from './rattletrap.js';
 import marketTown from './marketTown.js';
 import branchLines from './branchLines.js';
-import firebreak from './firebreak.js';
 import landfall from './landfall.js';
 import continents from './continents.js';
+import orchardEcho from './orchardEcho.js';
 import blackthornManor from './blackthornManor.js';
 import muddle from './muddle.js';
 
@@ -64,6 +67,9 @@ export const MODERN = {
     Lapidary: lapidary,
     LastMarble: lastMarble,
     PennyDrops: pennyDrops,
+    EchoCave: echoCave,
+    KoiKoi: koiKoi,
+    Lafo: lafo,
     FaceFacts: faceFacts,
     Clatter: clatter,
     MindTheTeeth: mindTheTeeth,
@@ -71,9 +77,9 @@ export const MODERN = {
     Rattletrap: rattletrap,
     MarketTown: marketTown,
     BranchLines: branchLines,
-    Firebreak: firebreak,
     Landfall: landfall,
     Continents: continents,
+    OrchardEcho: orchardEcho,
     BlackthornManor: blackthornManor,
     Muddle: muddle,
 };

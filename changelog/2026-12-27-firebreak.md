@@ -1,1 +1,0 @@
-- New: Firebreak, a co-operative wildfire rescue for two to four players

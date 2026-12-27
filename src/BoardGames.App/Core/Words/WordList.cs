@@ -30,6 +30,18 @@ public static class WordList
         return array;
     }
 
+    /// <summary>
+    /// British spellings the list lacks (colourful, favourite, kilometre), from SCOWL. They are kept apart because
+    /// Letter Maze's saved games store a word as its place in the list, which mustn't move.
+    /// </summary>
+    public static string[] British()
+    {
+        using var stream = typeof(WordList).Assembly.GetManifestResourceStream("BoardGames.British.txt")
+            ?? throw new InvalidOperationException("The British word list is missing from the build.");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+
     /// <summary>The word's place in the list, or −1 when it isn't a word.</summary>
     public static int IndexOf(string word)
     {

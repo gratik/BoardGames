@@ -237,4 +237,72 @@ public class CrazyEightsTests
             Assert.NotEqual(GameResult.InProgress, _rules.CheckResult(board));
         }
     }
+
+    // ── Answering twos, "last card" and a new stock ─────────────────
+
+    private static Board WithMore(string[][] hands, string top, string[] stock, string[]? below = null)
+    {
+        var board = new Board(new BoardConfiguration(Size, Size) { Players = hands.Length, Variant = 2 });
+        new CrazyEightsRules().InitializeBoard(board);
+        Arrange(board, hands.Select(h => (IReadOnlyList<int>)Cs(h)).ToList(), C(top), Cs(stock), below is null ? null : Cs(below));
+        return board;
+    }
+
+    [Fact]
+    public void ATwo_CanBeAnsweredWithATwo_AndTheDrawGrows()
+    {
+        var board = WithMore([["2♥", "3♣", "4♣"], ["2♠", "K♥", "5♣"], ["6♣", "7♥", "9♥"]], "Q♥", ["9♦", "10♦", "J♦", "K♦", "7♦"]);
+        _rules.ExecuteMove(board, CellOf(board, 0, "2♥"), DiscardCell, Player.X);
+        Assert.Equal((3, 2, Player.O), (HandCount(board, 1), Owed(board), ToMove(board)));
+        Assert.Empty(_rules.GetValidDestinations(board, CellOf(board, 1, "K♥"), Player.O)); // a heart isn't an answer
+        Assert.NotEmpty(_rules.GetValidDestinations(board, StockCell, Player.O));           // but drawing is allowed
+        _rules.ExecuteMove(board, CellOf(board, 1, "2♠"), DiscardCell, Player.O);
+        Assert.Equal(4, Owed(board));
+        var draw = Assert.Single(_rules.GetActions(board, (Player)3));
+        Assert.Equal("Draw 4 cards", draw.Label);
+        _rules.ExecuteMove(board, draw.From, draw.To, (Player)3);
+        Assert.Equal((7, 0, Player.X), (HandCount(board, 2), Owed(board), ToMove(board)));
+    }
+
+    [Theory, InlineData(true, 1), InlineData(false, 3)]
+    public void LastCard_IsSaid_OrCostsTwoCards(bool says, int left)
+    {
+        var board = WithMore([["4♥", "3♣"], ["4♣", "5♣"]], "Q♥", ["9♦", "10♦", "J♦"]);
+        if (says) _rules.ExecuteMove(board, SayFrom, SaidCell, Player.X);
+        Assert.Equal(says, _rules.GetActions(board, Player.X).Count == 0);
+        _rules.ExecuteMove(board, CellOf(board, 0, "4♥"), DiscardCell, Player.X);
+        Assert.Equal((left, Player.O), (HandCount(board, 0), ToMove(board)));
+    }
+
+    [Fact]
+    public void TheDiscards_BecomeANewStock_WithTheTopCardLeftLying()
+    {
+        var board = WithMore([["4♣", "3♣", "5♣"], ["4♠", "5♠"]], "Q♥", ["9♦"], ["K♥", "J♥", "10♥"]);
+        _rules.ExecuteMove(board, StockCell, HandCell(0, 3), Player.X);
+        Assert.Equal((C("Q♥"), 3, Player.O), (TopCard(board), StockLeft(board), ToMove(board)));
+        Assert.Equal(Cs("K♥", "J♥", "10♥").Order(), Enumerable.Range(0, 3).Select(i => board.GetCount(StockStart + i) - 1).Order());
+    }
+
+    [Theory, InlineData(Difficulty.Easy, 2), InlineData(Difficulty.Medium, 4), InlineData(Difficulty.Hard, 3)]
+    public void WithTheExtraRules_NoCardIsLost_AndEveryGameEnds(Difficulty level, int players)
+    {
+        for (int seed = 1; seed <= (level == Difficulty.Hard ? 2 : 12); seed++)
+        {
+            var rules = new CrazyEightsRules(new Random(seed));
+            var board = new Board(new BoardConfiguration(Size, Size) { Players = players, Variant = 2 });
+            rules.InitializeBoard(board);
+            rules.ExecuteMove(board, DealFrom + seed, StockCell, Player.X);
+            for (int moves = 0; rules.CheckResult(board) == GameResult.InProgress; moves++)
+            {
+                Assert.True(moves < 3000);
+                var p = ToMove(board);
+                int m = rules.ChooseAiMove(board, p, level)!.Value;
+                rules.ExecuteMove(board, m / 10000 - 1, m % 10000, p);
+                var all = Enumerable.Range(0, players).SelectMany(s => Hand(board, s)).Append(TopCard(board))
+                    .Concat(Enumerable.Range(0, StockLeft(board)).Select(i => board.GetCount(StockStart + i) - 1))
+                    .Concat(Enumerable.Range(0, board.GetCount(DiscardCountCell)).Select(i => board.GetCount(DiscardStart + i) - 1));
+                Assert.Equal(52, all.Distinct().Count());
+            }
+        }
+    }
 }

@@ -107,4 +107,42 @@ public class SproutsTests
         Assert.InRange(lines, 6, 8);
         Assert.True(slowest < 4000, $"slowest {slowest} ms");
     }
+
+    [Fact]
+    public void EveryCellOffered_StillLeadsToASpot()
+    {
+        for (int seed = 0; seed < 4; seed++)
+        {
+            var rng = new Random(seed);
+            var (rules, board) = NewGame(seed, seed);
+            var toMove = Player.X;
+            for (int move = 0; move < 8 && rules.CheckResult(board) == GameResult.InProgress; move++)
+            {
+                var from = rules.GetAvailableMoves(board, toMove);
+                int start = from[rng.Next(from.Count)];
+                var offered = rules.GetValidDestinations(board, start, toMove);
+                Assert.NotEmpty(offered);
+                foreach (int to in offered.Where((c, i) => S.IsSpot(board, c) || i % 40 == 0))
+                {
+                    var after = board.Clone();
+                    rules.ExecuteMove(after, start, to, toMove);
+                    if (S.Drawing(after) >= 0)
+                        Assert.Contains(rules.GetValidDestinations(after, S.Head(after), toMove), c => S.IsSpot(after, c));
+                }
+                rules.ExecuteMove(board, start, offered[rng.Next(offered.Count)], toMove);
+                if (S.Drawing(board) < 0) toMove = toMove == Player.X ? Player.O : Player.X;
+            }
+        }
+    }
+
+    [Fact]
+    public void WhereALineCanGo_IsWorkedOutQuickly()
+    {
+        var (rules, board) = NewGame(0);
+        int from = rules.GetAvailableMoves(board, Player.X)[0];
+        rules.GetValidDestinations(board, from, Player.X);
+        var sw = Stopwatch.StartNew();
+        for (int i = 0; i < 5; i++) rules.GetValidDestinations(board, from, Player.X);
+        Assert.True(sw.ElapsedMilliseconds < 1000, $"{sw.ElapsedMilliseconds / 5} ms each");
+    }
 }

@@ -164,4 +164,75 @@ public class LapidaryTests
             Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
         }
     }
+
+    [Fact]
+    public void ABuyer_MayPayGold_AndKeepAGem()
+    {
+        var (rules, board) = NewGame();
+        var p = L.ToAct(board);
+        int card = Array.FindIndex(GemShop.Cards, c => c.Level == 1 && c.Gem == 0 && c.Points == 1 && c.Cost[1] == 3); // 3 jade, 2 lapis, 2 pearl
+        board.SetCount(L.TableCell(4), card + 1);
+        foreach (var (gem, n) in new[] { (1, 3), (2, 2), (3, 1), (5, 2) }) board.SetCount(L.HeldCell(p, gem), n); // one pearl short, one gold over
+        Click(rules, board, L.TableCell(4));
+        Assert.Contains(rules.GetActions(board, p), a => a.Label == "Buy it, with 1 gold");
+        Press(rules, board, L.SpareFrom + 1);
+        Assert.Contains(rules.GetActions(board, p), a => a.Label == "Buy it, with 2 gold");
+        Assert.DoesNotContain(rules.GetActions(board, p), a => a.From >= L.SpareFrom); // the gold is spent
+        Press(rules, board, L.BuyFrom);
+        Assert.Equal([0, 1, 0, 0, 0, 0], rules.Read(board).Held[(int)p - 1]);
+        Assert.Equal(Other(p), L.ToAct(board));
+    }
+
+    [Fact]
+    public void LettingTheCardGo_ForgetsTheGemsToKeep()
+    {
+        var (rules, board) = NewGame();
+        var p = L.ToAct(board);
+        int card = Array.FindIndex(GemShop.Cards, c => c.Level == 0 && c.Points == 0);
+        board.SetCount(L.TableCell(0), card + 1);
+        for (int g = 0; g < 6; g++) board.SetCount(L.HeldCell(p, g), g == 5 ? 2 : 1);
+        Click(rules, board, L.TableCell(0));
+        Press(rules, board, rules.GetActions(board, p).First(a => a.From >= L.SpareFrom).From);
+        Press(rules, board, L.BackFrom);
+        Click(rules, board, L.TableCell(0));
+        Assert.Contains(rules.GetActions(board, p), a => a.Label == "Buy it");
+    }
+
+    [Fact]
+    public void OfTwoPatrons_ThePlayerChooses()
+    {
+        var (rules, board) = NewGame();
+        var p = L.ToAct(board);
+        var first = rules.Read(board);
+        int[] patrons = [first.Waiting[0], first.Waiting[1]];
+        for (int g = 0; g < Colours; g++) board.SetCount(L.MadeCell(p, g), Math.Max(Patrons[patrons[0]][g], Patrons[patrons[1]][g]));
+        board.SetCount(L.TableCell(0), Array.FindIndex(GemShop.Cards, c => c.Level == 0 && c.Points == 0) + 1);
+        for (int g = 0; g < Colours; g++) board.SetCount(L.HeldCell(p, g), 2);
+        Click(rules, board, L.TableCell(0));
+        Press(rules, board, L.BuyFrom);
+        Assert.Equal((p, 0), (L.ToAct(board), rules.ScoreOf(board, p)));
+        Assert.True(rules.GetValidDestinations(board, -1, p) is var open && open.Contains(0) && open.Contains(1));
+        Assert.InRange(rules.ChooseAiMove(board, p, Difficulty.Hard)!.Value, 0, 2);
+        Click(rules, board, 1);
+        var s = rules.Read(board);
+        Assert.Equal((3, Other(p)), (rules.ScoreOf(board, p), L.ToAct(board)));
+        Assert.Contains(patrons[0], s.Waiting);
+        Assert.DoesNotContain(patrons[1], s.Waiting);
+    }
+
+    [Fact]
+    public void WithOneKindOfGemLeft_TheComputerDoesntPickItUpAndPutItBackForEver()
+    {
+        var (rules, board) = NewGame();
+        var p = L.ToAct(board);
+        for (int g = 0; g < 6; g++) board.SetCount(L.BankCells + g, g == 1 ? 4 : 0);
+        for (int k = 0; k < 3; k++) board.SetCount(L.ReservedCell(p, k), 80 + k);
+        board.SetCount(L.HeldCell(p, 1), 3); // enough jade already: the options are one or two more
+        for (int i = 0; i < 40 && L.ToAct(board) == p; i++)
+        {
+            int m = rules.ChooseAiMove(board, p, Difficulty.Easy)!.Value;
+            rules.ExecuteMove(board, m / 10000 - 1, m % 10000, p);
+        }
+        Assert.Equal(Other(p), L.ToAct(board));
+    }
 }

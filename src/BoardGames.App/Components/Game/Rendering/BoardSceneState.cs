@@ -39,6 +39,7 @@ public sealed record BoardSceneState
     public required string[] Pieces { get; init; }
 
     /// <summary>Per-cell quantities (Mancala seeds), otherwise empty.</summary>
+    public string?[]? OrchardWords { get; init; }
     public int[] Counts { get; init; } = [];
 
     /// <summary>Direction pointer bit-masks per cell (Take the Brain only, otherwise empty).</summary>
@@ -172,16 +173,20 @@ public sealed record BoardSceneState
             Owners = owners,
             Pieces = pieces,
             Pointers = pointers,
+            OrchardWords = engine.GameType == GameType.OrchardEcho && TableGame.StageOf(board) != TableGame.Stage.Undealt
+                ? Enumerable.Range(0,count).Select(i => OrchardEchoRules.Tiles.Contains(i) ? OrchardEchoRules.Word(board,i)
+                    : i == OrchardEchoRules.ClueCell ? OrchardEchoRules.ClueInPlay(board) : null).ToArray()
+                : null,
             Counts = SendsCounts(engine.GameType)
                 ? Enumerable.Range(0, count).Select(i => secret.Contains(i) ? 0 : board.GetCount(i)).ToArray()
                 : [],
-            Clickable = engine.GameType is GameType.Firebreak or GameType.Mus ? [.. clickable.Where(i => i >= 0 && i < count)] : [.. clickable],
+            Clickable = engine.GameType == GameType.Mus ? [.. clickable.Where(i => i >= 0 && i < count)] : [.. clickable],
             ValidDestinations = [.. destinations],
             WinLine = winLine ?? [],
             Fork = [.. view.Fork ?? []],
             Block = [.. view.Block ?? []],
             Draw = [.. view.Draw ?? []],
-            Spotlight = engine.GameType is GameType.Firebreak or GameType.Mus ? [.. (view.Spotlight ?? []).Where(i => i >= 0 && i < count)] : [.. view.Spotlight ?? []],
+            Spotlight = engine.GameType == GameType.Mus ? [.. (view.Spotlight ?? []).Where(i => i >= 0 && i < count)] : [.. view.Spotlight ?? []],
             Selected = view.Selected,
             Hint = view.Hint,
             Heat = BuildHeat(view, board),
@@ -260,8 +265,6 @@ public sealed record BoardSceneState
         if (engine.GameType == GameType.Mus) return []; // Seed, picked slot or discard mask
         int move = history[movesPlayed - 1];
         int from = move / 10000 - 1, to = move % 10000;
-        // Firebreak button sources encode actions, including the secret shuffle seed.
-        if (engine.GameType == GameType.Firebreak && from != -1) return [];
         return from >= 0 && from != to ? [from, to] : [to];
     }
 

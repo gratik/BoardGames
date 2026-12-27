@@ -348,6 +348,10 @@ One module each in `modern/`, with shared solid shapes, weight tags and flights 
 - **Mind the Teeth** (`mindTheTeeth.js`): the upper jaw hangs on a hinge, and how wide it stands follows the weight to spare. `PLACES` must match `LyingOn` in the rules.
 - **Grumpy Donkey** (`grumpyDonkey.js`): the ears, eyes and head follow its temper, worked out as in `Burden`. The thing picked hangs over the place picked until it is lowered.
 
+## Echo Cave
+
+A dark cavern floor in a ring of rock, with a stone mouth at the end of every row and column (`modern/echoCave.js`). Discs in the mouths show what each call answered: a cross, an arrow that turns back, or a number shared by both ends. Marks are pale crystals; in the lit cave the right ones glow, wrong ones lie under a red cross and missed ones stand in an amber ring.
+
 ## The Penny Drops
 
 The viewer's face of the board is large and the other one stands small beside it (`modern/pennyDrops.js`); with two at one screen they change places each turn. The module draws everything itself from the counts (`place` and `sync`; `piece` returns nothing) and moves it in a step before each frame. Wheels are dragged with `grab`: what falls is worked out in the browser click by click, by the same steps as `PennyTable`, so **the two must be changed together**. A green rim means the wheel may be let go there, going by the bits in row 15 of the grid. The board says `upright`, which stands rings up like a `vertical` board's but leaves the camera and hovering alone.
@@ -368,9 +372,9 @@ The island of six-sided lands with trees, sheep, grain and hills on the left, an
 
 A map of the world drawn from the outlines of the world map (`modern/continentsMap.js`, generated and simplified), each region laid over in its holder's colour with its continent's colour along the edge, and a token with the number of armies (`modern/continents.js`).
 
-## Firebreak
+## Orchard Echo
 
-Veyra’s coastline, four landscapes, two public tracks, supply strip and crew cards are drawn in `modern/firebreak.js`. The town names and stride of 18 match `FirebreakRules`. Each region is painted with its terrain inside a wandering border, and each town shows its flames, a hut for a station and a figure in the player’s colour for each crew. A raised oval marks the towns and cards you can choose. RoadList drives breadth-first distances and a test compares the renderer copy. The eight spare columns hold open card slots. Cell 178 draws the tracks. The two packs and shuffle state stay in secret cells.
+Word tags lie on the orchard grass under a wooden sign that shows the clue and the fruit left (`modern/orchardEcho.js`). A guide sees a coloured edge and a small picture on each tag, and a picked tag turns over. The tags use a stride of 12. The server projects colours onto the words for the guides and strips the private key cells for every viewer.
 
 ## Blackthorn Manor
 
@@ -696,3 +700,11 @@ The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the
 
 ### Shax, Dara and Zamma
 Shax is Morabaraba's ground without the diagonals (`buildMorris`). Dara borrows Yoté's sand board (`buildYote`) with doum nuts and peeled sticks, and shows the pieces still to drop beside it (`traditional/dara.js`). Zamma is a 9 × 9 alquerque on tooled leather (`traditional/zamma.js`). `traditional/index.js` is merged into the table in `modern/index.js`, so a new traditional game needs only a module and a line there.
+
+## Koi-Koi
+
+The 48 flower cards are painted in `modern/flowerCards.js`, a function for each flower and one for each special card, with the month's number in the corner. `modern/koiKoi.js` lays the table: each taken card has its own place in a row sorted by kind, so a gap is a card still to be had.
+
+## Lafo
+
+`modern/lafo.js` repeats `Core/Services/LafoPhysics.cs` step for step, in the same order, to show each pitch: change one and change the other. The discs' cells move with their counts (`setPlaces`), and the slide has its own tween owner so that the next aim doesn't cut it short.

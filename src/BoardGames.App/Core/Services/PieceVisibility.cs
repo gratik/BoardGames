@@ -25,13 +25,19 @@ public static class PieceVisibility
     /// </summary>
     public static bool HasPrivateInformation(GameType game) => HidesInformation(game)
         && game is not (GameType.Concentration or GameType.Shires or GameType.Timberstack or GameType.SixFeathers
-            or GameType.KnowYourOnions or GameType.Firebreak or GameType.Tilewright or GameType.Smallholding or GameType.LastMarble);
+            or GameType.KnowYourOnions or GameType.Tilewright or GameType.Smallholding or GameType.LastMarble);
 
     /// <summary>
     /// The board to show: the real one, or without what a side has done out of the other's sight
     /// (<see cref="IConcealing"/>). Computer games and finished games hide nothing.
     /// </summary>
     public static Board SeenBoard(IGameRules rules, Board board, GameResult result, GameMode mode, Player currentPlayer, Player humanSide) =>
+        rules is OrchardEchoRules orchard ? orchard.SeenBy(board, mode switch
+        {
+            GameMode.PvP when result == GameResult.InProgress => currentPlayer,
+            GameMode.PvC or GameMode.Online => humanSide,
+            _ => Player.None
+        }) :
         rules is IConcealing hides && result == GameResult.InProgress && mode != GameMode.CvC
             ? hides.SeenBy(board, Viewer(mode, currentPlayer, humanSide)) : board;
 

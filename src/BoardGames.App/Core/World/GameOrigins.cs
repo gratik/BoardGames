@@ -70,12 +70,14 @@ public static class GameOrigins
         O(GameType.Chamgonu, "Korea", "Traditional", null, "KR", "KR KP"),
         O(GameType.Janggi, "Korea", "From Xiangqi", null, "KR", "KR KP"),
         O(GameType.Shogi, "Japan", "Drops by the 1500s", 1550, "JP"),
+        O(GameType.KoiKoi, "Japan", "Flower cards by 1816", 1816, "JP"),
         O(GameType.HasamiShogi, "Japan", "Traditional", null, "JP"),
         O(GameType.Gomoku, "Japan", "Named in the late 1800s", 1890, "JP"),
         O(GameType.Surakarta, "Java, Indonesia", "Traditional", null, "ID"),
         O(GameType.MakYek, "Thailand", "Traditional", null, "TH"),
 
         // The Pacific and the Americas
+        O(GameType.Lafo, "Tonga and Samoa", "Traditional", null, "TO WS"),
         O(GameType.Konane, "Hawaiʻi", "Traditional", null, "US"),
         O(GameType.MuTorere, "Aotearoa New Zealand", "Traditional", null, "NZ"),
         O(GameType.LiarsDice, "The Andes", "Said to be 1500s", 1550, "PE BO CL", "PE BO CL EC"),
@@ -165,6 +167,7 @@ public static class GameOrigins
 
         // Modern inventions
         O(GameType.Minesweeper, "United States", "1980s; Windows from 1990", 1985, "US"),
+        O(GameType.EchoCave, "United Kingdom", "1976", 1976, "GB", exact: true, family: true),
         O(GameType.Nonogram, "Japan", "1987", 1987, "JP", exact: true),
         O(GameType.LetterMaze, "United States", "1970s", 1972, "US", exact: true, family: true),
         O(GameType.Shires, "Germany", "2000", 2000, "DE", exact: true, family: true),
@@ -220,9 +223,9 @@ public static class GameOrigins
         O(GameType.FaceFacts, "Israel", "1979", 1979, "IL", exact: true, family: true),
         O(GameType.MarketTown, "United States", "2008", 2008, "US", exact: true, family: true),
         O(GameType.BranchLines, "United States", "2004", 2004, "US", exact: true, family: true),
-        O(GameType.Firebreak, "United States", "2008", 2008, "US", exact: true, family: true),
         O(GameType.Landfall, "Germany", "1995", 1995, "DE", exact: true, family: true),
         O(GameType.Continents, "France", "1957", 1957, "FR", exact: true, family: true),
+        O(GameType.OrchardEcho, "Czech Republic", "2015", 2015, "CZ", exact: true, family: true),
         O(GameType.BlackthornManor, "United Kingdom", "1949", 1949, "GB", exact: true, family: true),
         O(GameType.Muddle, "United Kingdom", "1977", 1977, "GB", exact: true, family: true),
         O(GameType.TakeTheBrain, "Family board game", "1970s", 1975, ""),

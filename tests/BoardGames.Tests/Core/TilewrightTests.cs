@@ -7,10 +7,10 @@ namespace BoardGames.Tests.Core;
 /// <summary>Tilewright: the trays, taking a colour, the floor, scoring the wall and the computer.</summary>
 public class TilewrightTests
 {
-    private static (T Rules, Board Board) NewGame(int players = 2, int seed = 7)
+    private static (T Rules, Board Board) NewGame(int players = 2, int seed = 7, int variant = 0)
     {
         var rules = new T(new Random(1));
-        var board = new Board(new BoardConfiguration(T.Size, T.Size) { Players = players });
+        var board = new Board(new BoardConfiguration(T.Size, T.Size) { Players = players, Variant = variant });
         rules.InitializeBoard(board);
         rules.ExecuteMove(board, T.DealFrom + seed, board.CellCount - 1, Player.X);
         return (rules, board);
@@ -19,9 +19,11 @@ public class TilewrightTests
     private static void Put(Board board, int cell, int tile, Player p = Player.None) { board.MakeMove(cell, p, PieceType.Mark); board.SetCount(cell, tile); }
 
     /// <summary>X to move with only these tiles left, all on the first tray, and no marker.</summary>
-    private static (T Rules, Board Board) With(params int[] tray)
+    private static (T Rules, Board Board) With(params int[] tray) => WithWall(0, tray);
+
+    private static (T Rules, Board Board) WithWall(int variant, params int[] tray)
     {
-        var (rules, board) = NewGame();
+        var (rules, board) = NewGame(variant: variant);
         for (int c = T.TrayRow * T.Size; c < T.Centre + T.Size; c++) if (board.GetCount(c) > 0) board.UndoMove(c);
         for (int k = 0; k < tray.Length; k++) Put(board, T.TrayCell(0, k), tray[k]);
         board.MakeMove(board.CellCount - 1, Player.X, PieceType.None);
@@ -99,10 +101,10 @@ public class TilewrightTests
         Assert.Equal(GameResult.XWins, rules.CheckResult(board));
     }
 
-    [Theory, InlineData(2, Difficulty.Medium), InlineData(3, Difficulty.Easy), InlineData(4, Difficulty.Medium)]
-    public void TheComputersPlayAWholeGame_WithNoTileLost(int players, Difficulty level)
+    [Theory, InlineData(2, Difficulty.Medium), InlineData(3, Difficulty.Easy), InlineData(4, Difficulty.Medium), InlineData(2, Difficulty.Medium, 1), InlineData(4, Difficulty.Easy, 1)]
+    public void TheComputersPlayAWholeGame_WithNoTileLost(int players, Difficulty level, int variant = 0)
     {
-        var (rules, board) = NewGame(players);
+        var (rules, board) = NewGame(players, variant: variant);
         for (int k = 0; k < 2000 && rules.CheckResult(board) == GameResult.InProgress; k++)
         {
             var p = T.ToAct(board);
@@ -112,5 +114,33 @@ public class TilewrightTests
             Assert.Equal(100, table + Enumerable.Range(T.BoxCells, 5).Sum(board.GetCount) + board.GetCount(T.BagSizeCell) - board.GetCount(T.DrawnCell));
         }
         Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+    }
+
+    [Fact]
+    public void OnTheOpenWall_ThePlayerChoosesTheColumn_ButNeverAColourTwice()
+    {
+        var (rules, board) = WithWall(1, 1);
+        Put(board, T.WallCell(Player.X, 0, 0), 2, Player.X);
+        Put(board, T.WallCell(Player.X, 3, 2), 1, Player.X);   // blue is in the third column already
+        rules.ExecuteMove(board, T.TrayCell(0, 0), T.RowCell(Player.X, 0, 0), Player.X);
+        Assert.Equal(Player.X, T.ToAct(board));                // no new round yet: the tile has to be placed
+        Assert.Equal([1, 3, 4], rules.GetValidDestinations(board, -1, Player.X).Select(c => T.PartOf(c).Col).Order());
+        rules.ExecuteMove(board, -1, T.WallCell(Player.X, 0, 1), Player.X);
+        Assert.Equal((1, 2), (board.GetCount(T.WallCell(Player.X, 0, 1)), rules.ScoreOf(board, Player.X)));
+        Assert.True(board.GetCount(T.TrayCell(0, 0)) > 0);     // the next round
+    }
+
+    [Fact]
+    public void OnTheOpenWall_ARowThatFitsNowhereBreaks()
+    {
+        var (rules, board) = WithWall(1, 1, 1);
+        // Line 2 has one place left, in a column that has blue.
+        for (int c = 0; c < 4; c++) Put(board, T.WallCell(Player.X, 1, c), c + 2, Player.X);
+        Put(board, T.WallCell(Player.X, 4, 4), 1, Player.X);
+        board.SetCount(T.PointsCell(Player.X), 10);
+        rules.ExecuteMove(board, T.TrayCell(0, 0), T.RowCell(Player.X, 1, 0), Player.X);
+        Assert.Equal(0, board.GetCount(T.WallCell(Player.X, 1, 4)));
+        Assert.Equal(8, rules.ScoreOf(board, Player.X));       // two tiles on the floor
+        Assert.Equal(0, board.GetCount(T.RowCell(Player.X, 1, 0)));
     }
 }

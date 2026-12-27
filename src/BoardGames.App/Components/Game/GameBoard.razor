@@ -21,7 +21,7 @@
 
     <div class="@ContainerClass" @ref="_boardContainer" @onkeydown="HandleKeyDown" aria-describedby="@_helpId">
         <p id="@_helpId" class="board-keys-help">Arrow keys move between squares; Enter or Space plays; Escape drops a selected piece.</p>
-        @{ var seen = SeenBoard; }
+        @{ var seen = SeenBoard; var canClick = HumanClickable(); }
         @for (int layer = 0; layer < Engine.Board.Depth; layer++)
         {
             var currentLayer = layer;
@@ -55,8 +55,8 @@
                                       IsBlockCell="@IsBlock(index)"
                                       IsDrawCell="@IsDraw(index)"
                                       IsSelected="@(SelectedSourceIndex == index)"
-                                      IsValidDestination="@((ValidDestinations?.Contains(index) ?? false) || (HoveredValidDestinations?.Contains(index) ?? false) || (MarksEveryChoice && IsHumanClickable(index)))"
-                                      IsClickable="@IsHumanClickable(index)"
+                                      IsValidDestination="@((ValidDestinations?.Contains(index) ?? false) || (HoveredValidDestinations?.Contains(index) ?? false) || (MarksEveryChoice && canClick.Contains(index)))"
+                                      IsClickable="@canClick.Contains(index)"
                                       PlayerXColor="@PlayerXColor"
                                       PlayerOColor="@PlayerOColor"
                                       ExtraColours="ExtraColours"
@@ -64,7 +64,7 @@
                                       OnCellDoubleClick="HandleCellDoubleClick"
                                       OnDragFrom="HandleDragFrom"
                                       OnDropOn="HandleDropOn"
-                                      Draggable="@(GameCatalog.IsSolo(Engine.GameType) && IsHumanClickable(index) && ViewBoard[index] != Player.None)"
+                                      Draggable="@(GameCatalog.IsSolo(Engine.GameType) && canClick.Contains(index) && ViewBoard[index] != Player.None)"
                                       OnHoverStart="HandleHoverStart"
                                       OnHoverEnd="HandleHoverEnd"
                                       AiEvaluation="aiEval"
@@ -331,21 +331,15 @@
         return true;
     }
 
-    private bool IsHumanClickable(int index)
+    /// <summary>The cells the player to move can click: their own pieces that can move, and where a move can go.
+    /// Worked out once for each drawing of the board: asking the rules again for each cell held the server up for
+    /// over a second on a big board (Sprouts, 625 cells).</summary>
+    private HashSet<int> HumanClickable()
     {
-        if (!IsHumanTurn()) return false;
-
+        if (!IsHumanTurn()) return [];
         var available = Engine.GetAvailableMoves();
-        if (available.Contains(-1))
-        {
-            var destinations = Engine.GetValidDestinations(-1);
-            return destinations?.Contains(index) ?? false;
-        }
-        else // Movement
-        {
-            // Can click own piece OR valid destination
-            return available.Contains(index) || (ValidDestinations?.Contains(index) ?? false);
-        }
+        if (available.Contains(-1)) return [.. Engine.GetValidDestinations(-1) ?? []];
+        return [.. available, .. ValidDestinations ?? []];
     }
 
     private void HandleCellClick(int index) => OnHumanMove.InvokeAsync(index);
