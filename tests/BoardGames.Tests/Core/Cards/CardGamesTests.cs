@@ -55,8 +55,8 @@ public class CardGamesTests
             var held = Held(board);
             Assert.True(held.Count <= all);
             Assert.All(held.GroupBy(c => c), c => Assert.True(c.Count() <= copies));
-            var player = (Player)(t.Turn + 1);
-            for (int s = 0; s < players; s++) if (s != t.Turn) Assert.Empty(rules.GetAvailableMoves(board, (Player)(s + 1)));
+            var player = (Player)(t.Person(t.Turn) + 1);
+            for (int s = 0; s < players; s++) if (s != t.Person(t.Turn)) Assert.Empty(rules.GetAvailableMoves(board, (Player)(s + 1)));
             Assert.False(string.IsNullOrWhiteSpace(rules.DescribePhase(board, player)));
             Assert.All(rules.GetActions(board, player), a => Assert.Contains(a.To, rules.GetValidDestinations(board, a.From, player)));
             int move = rules.ChooseAiMove(board, player, i % 2 == 0 ? Difficulty.Easy : Difficulty.Medium)!.Value;
@@ -74,7 +74,7 @@ public class CardGamesTests
         for (int i = 0; i < 3; i++)
         {
             var t = CardTable.Load(board);
-            var player = (Player)(t.Turn + 1);
+            var player = (Player)(t.Person(t.Turn) + 1);
             int move = rules.ChooseAiMove(board, player, Difficulty.Hard)!.Value;
             Assert.Contains(move % 10000, rules.GetValidDestinations(board, move / 10000 - 1, player));
             rules.ExecuteMove(board, move / 10000 - 1, move % 10000, player);

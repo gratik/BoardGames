@@ -24,6 +24,7 @@ namespace BoardGames.App.Core.Models;
 /// <param name="Tagline">One line saying what the game is about.</param>
 /// <param name="ShowsCaptures">Pieces only ever leave the board by capture, so the status bar shows what each side has taken.</param>
 /// <param name="PlayerCounts">How many players the game can be played by; null means two only.</param>
+/// <param name="UsualPlayers">How many it starts with; null means two, or the fewest it can be played by.</param>
 /// <param name="Variants">Rules the player can choose between (the first is the default); null means one set of rules.</param>
 /// <param name="NamedByColour">The sides are told apart only by the players' colours (Backgammon's checkers), so two players at one screen are called by their colour ("Blue", "Red") while those are the default colours.</param>
 /// <param name="Solo">Played alone (patience): only X ever moves, the computer can play it for you but never against you, and it isn't played online.</param>
@@ -41,6 +42,7 @@ public sealed record GameDescriptor(
     string Tagline = "",
     bool ShowsCaptures = false,
     IReadOnlyList<int>? PlayerCounts = null,
+    int? UsualPlayers = null,
     IReadOnlyList<GameVariant>? Variants = null,
     bool Solo = false,
     bool NamedByColour = false)
@@ -49,7 +51,7 @@ public sealed record GameDescriptor(
     public IReadOnlyList<int> SupportedPlayerCounts => PlayerCounts ?? [2];
 
     /// <summary>How many play when nothing else is chosen: two if the game allows it, else the fewest it allows (Hearts: four).</summary>
-    public int DefaultPlayers => SupportedPlayerCounts.Contains(2) ? 2 : SupportedPlayerCounts.Min();
+    public int DefaultPlayers => UsualPlayers ?? (SupportedPlayerCounts.Contains(2) ? 2 : SupportedPlayerCounts.Min());
 
     /// <summary>Whether the game can be played in an online room, which seats two: not patience, and not a game for more.</summary>
     public bool Online => !Solo; // rooms seat two to six, with computers in any seats left empty
@@ -617,7 +619,7 @@ public static class GameCatalog
         new(GameType.FiveHundred, "Five Hundred", typeof(FiveHundredRules), CardRules.Size,
             FirstSide: "First dealer", SecondSide: "Second seat",
             Icon: "🃏", Tagline: "Australia's national card game: bid for the kitty, and beware the two jacks and the joker",
-            PlayerCounts: FiveHundredRules.PlayerCounts),
+            PlayerCounts: FiveHundredRules.PlayerCounts, UsualPlayers: 4),
         new(GameType.Tarok, "Tarok", typeof(TarokRules), CardRules.Size,
             FirstSide: "First dealer", SecondSide: "Second seat",
             Icon: "🃏", Tagline: "Slovenia's tarot game: 22 trumps, open talons, and a fool who fears nobody but the smallest",

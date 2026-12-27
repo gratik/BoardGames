@@ -12,7 +12,7 @@ public class SoloVariantsTests
 {
     private static void Call(CardRules rules, Board board, params int[] codes)
     {
-        foreach (int code in codes) rules.ExecuteMove(board, CardRules.CodeFrom + code, 0, (Player)(Read(board).Turn + 1));
+        foreach (int code in codes) rules.ExecuteMove(board, CardRules.CodeFrom + code, 0, (Player)(Read(board).Person(Read(board).Turn) + 1));
     }
 
     private static void PlayCards(CardRules rules, Board board, params string[] cards)
@@ -20,7 +20,7 @@ public class SoloVariantsTests
         foreach (string card in cards)
         {
             var t = Read(board);
-            rules.ExecuteMove(board, CardTable.HandCell(t.Turn, t.Hands[t.Turn].IndexOf(C(card))), CardTable.TableCell(t.Turn), (Player)(t.Turn + 1));
+            rules.ExecuteMove(board, CardTable.HandCell(t.Turn, t.Hands[t.Turn].IndexOf(C(card))), CardTable.TableCell(t.Turn), (Player)(t.Person(t.Turn) + 1));
         }
     }
 
@@ -29,7 +29,7 @@ public class SoloVariantsTests
         while (Read(board) is { Stage: SoloRules.BuryStage } t)
         {
             int card = rules.Moves(t).Select(m => m - SoloRules.Bury).First(c => Card.Rank(c) is not (1 or 10));
-            rules.ExecuteMove(board, CardTable.HandCell(t.Turn, t.Hands[t.Turn].IndexOf(card)), CardTable.StockCell, (Player)(t.Turn + 1));
+            rules.ExecuteMove(board, CardTable.HandCell(t.Turn, t.Hands[t.Turn].IndexOf(card)), CardTable.StockCell, (Player)(t.Person(t.Turn) + 1));
         }
     }
 
@@ -192,7 +192,7 @@ public class SoloVariantsTests
         PlayLast(rules, board);
         var t = Read(board);
         Assert.Equal((0, 8), (t.Score(0), t.Score(1)));
-        rules.ExecuteMove(board, CardRules.DealFrom + 5, CardTable.StockCell, (Player)(t.Turn + 1));
+        rules.ExecuteMove(board, CardRules.DealFrom + 5, CardTable.StockCell, (Player)(t.Person(t.Turn) + 1));
         Assert.Contains(JassRules.Joker + 10, rules.Moves(Read(board))); // the other side still has it
         Call(rules, board, JassRules.Push);
         Assert.DoesNotContain(JassRules.Joker + 10, rules.Moves(Read(board)));
@@ -360,5 +360,82 @@ public class SoloVariantsTests
         Assert.Equal((TarokRules.KingStage, TarokRules.Two), (Read(asBid).Stage, SoloRules.Contract(Read(asBid))));
         Call(rules, board, SoloRules.Pass + TarokRules.SoloOne);
         Assert.Equal((TarokRules.PickStage, TarokRules.SoloOne), (Read(board).Stage, SoloRules.Contract(Read(board))));
+    }
+
+    // ── Five Hundred for two ────────────────────────────────────────
+
+    [Fact]
+    public void FiveHundred_Two_EachHasAHandAndFiveFaceUpCardsOnFiveOthers()
+    {
+        var rules = new FiveHundredRules();
+        var board = Dealt(rules, 2);
+        var t = Read(board);
+        Assert.Equal([10, 10, 5, 5], t.Hands.Select(h => h.Count));
+        Assert.Equal((3, 10, 1), (t.Stock.Count, t.Covering.Count, t.Turn));
+        Assert.True(t.Sees(0, 2) && t.Sees(0, 3) && !t.Sees(2, 1));
+        Assert.True(!rules.IsPrivate(CardTable.HandCell(2, 0), board.GetPiece(CardTable.HandCell(2, 0))) && rules.IsPrivate(CardTable.HandCell(0, 0), PieceType.Pawn));
+        Assert.Equal(10, Enumerable.Range(0, CardTable.NumberCount).Count(n => rules.IsSecret(CardTable.NumberStart + n) && board.GetCount(CardTable.NumberStart + n) > 0));
+        Assert.Contains(FiveHundredRules.Misere, rules.Moves(t));
+        Assert.DoesNotContain(FiveHundredRules.OpenMisere, rules.Moves(t));
+        Assert.Equal(Player.O, board[CardTable.HandCell(3, 0)]);
+    }
+
+    [Theory]
+    [InlineData(0, new[] { 0, 1, 2, 3 })]
+    [InlineData(1, new[] { 1, 0, 3, 2 })]
+    [InlineData(2, new[] { 2, 3, 0, 1 })]
+    [InlineData(3, new[] { 3, 2, 1, 0 })]
+    public void FiveHundred_Two_TheOtherPlayerFollowsFromTheSameKindOfCards(int leader, int[] order)
+    {
+        var t = new CardTable(4) { Doubled = true, Leader = leader };
+        var seats = new List<int> { leader };
+        while (seats.Count < 4) seats.Add(t.Next(seats[^1]));
+        Assert.Equal(order, seats);
+    }
+
+    [Fact]
+    public void FiveHundred_Two_ACardPlayedFromTheTableUncoversTheOneBelow_AndItsWinnerLeadsFromThere()
+    {
+        var rules = new FiveHundredRules();
+        var board = Dealt(rules, 2);
+        Call(rules, board, FiveHundredRules.SuitBid + 30, SoloRules.Pass); // six spades, by O
+        Bury(rules, board);
+        Assert.Equal((TrickRules.PlayStage, 1), (Read(board).Stage, Read(board).Turn));
+        Assert.True(Enumerable.Range(0, 4).All(_ =>
+        {
+            var before = Read(board);
+            int code = rules.Moves(before)[0];
+            rules.ExecuteMove(board, code < 100 ? CardTable.HandCell(before.Turn, before.Hands[before.Turn].IndexOf(code)) : CardRules.CodeFrom + code, code < 100 ? CardTable.TableCell(before.Turn) : 0, (Player)(before.Person(before.Turn) + 1));
+            return true;
+        }));
+        var t = Read(board);
+        Assert.Equal([9, 9, 5, 5], t.Hands.Select(h => h.Count));
+        Assert.Equal((8, 1, 0), (t.Covering.Count, t.Piles[0] + t.Piles[1], t.Piles[2] + t.Piles[3]));
+        Assert.Equal(1, TrickRules.TricksOf(t, t.Turn));
+    }
+
+    [Theory]
+    [InlineData(Difficulty.Easy)]
+    [InlineData(Difficulty.Medium)]
+    [InlineData(Difficulty.Hard)]
+    public void FiveHundred_Two_TheComputersPlayHandsOut_AndNoCardIsLost(Difficulty level)
+    {
+        var rules = new FiveHundredRules(new Random(5));
+        var board = Dealt(rules, 2);
+        for (int k = 0; k < (level == Difficulty.Hard ? 60 : 2000) && rules.CheckResult(board) == GameResult.InProgress; k++)
+        {
+            var t = Read(board);
+            var p = (Player)(t.Person(t.Turn) + 1);
+            Assert.Empty(rules.GetAvailableMoves(board, p == Player.X ? Player.O : Player.X));
+            int move = rules.ChooseAiMove(board, p, level)!.Value;
+            Assert.Contains(move % 10000, rules.GetValidDestinations(board, move / 10000 - 1, p));
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+            t = Read(board);
+            if (t.Stage != TrickRules.PlayStage) continue;
+            var seen = t.Hands.SelectMany(h => h).Concat(t.Stock).ToList();
+            Assert.Equal(seen.Count, seen.Distinct().Count());
+            int under = Enumerable.Range(0, CardTable.NumberCount).Count(n => rules.IsSecret(CardTable.NumberStart + n) && t.Numbers[n] > 0);
+            Assert.Equal(43, seen.Count + under + Enumerable.Range(0, 100).Count(c => t.Where[c] is > 0 and < CardTable.InHand));
+        }
     }
 }

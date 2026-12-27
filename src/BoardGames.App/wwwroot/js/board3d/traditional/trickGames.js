@@ -54,7 +54,7 @@ export const jass = cardTable({
 
 // Australia: red earth, with gum leaves and wattle blossom round the edge.
 export const fiveHundred = cardTable({
-    name: 'fivehundred', hand: 13, cloth: '#8a4526', border: '#f0dcb0', wood: ['#a8683c', '#54301a'],
+    name: 'fivehundred', hand: 13, doubled: true, cloth: '#8a4526', border: '#f0dcb0', wood: ['#a8683c', '#54301a'],
     pattern: band(60, (ctx, k) => { if (k % 2) { ctx.fillStyle = '#eac23a'; for (const [x, y] of [[0, -8], [-9, 2], [9, 2], [0, 8]]) { ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill(); } } else { ctx.fillStyle = '#7f9a6a'; ctx.rotate(0.6); ctx.beginPath(); ctx.ellipse(0, 0, 20, 6, 0, 0, 7); ctx.fill(); } }),
 });
 

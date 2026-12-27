@@ -44,7 +44,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Shax**: whether men in a line are safe from capture wasn't stated in the sources found, so it follows Nine Men's Morris: check it with a player.
 - [ ] **Zole**: what small zole pays (6 or 7), and forgetting the pools left after the last deal, are the app's choices, as sources differ or say nothing.
 - [ ] **Jass**: Weis are announced automatically, so a player can't keep one quiet.
-- [ ] **Five Hundred**: the game for two, in which each player also has five face-up cards with five more hidden under them and every trick has four cards, so it needs a table of its own. Blind misère: no written source found on 27 December 2026.
+- [ ] **Five Hundred**: blind misère: no written source found on 27 December 2026.
 - [ ] **Casino**: at most three builds lie on the table at a time, of five cards each. No full rules for Suipi's builds were found, so it uses Casino's.
 - [ ] **Durak**: with three or more players the first one out counts as the winner, and a trump may be shown once a round: both are the app's choices.
 - [ ] **Zsírozás**: the four calls partners may make to each other when it is the other's turn (beat it, don't beat it, grease it, don't grease it).

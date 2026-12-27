@@ -1,2 +1,3 @@
 - New: Tarok has a rule set with compulsory klop, where the winner of the bidding may also name a higher game
 - New: Sneezing Dragons has a bigger pack with twenty more cards, among them a dragon with flu that no hanky helps against
+- New: Five Hundred for two, where each player also has cards lying face up on the table
