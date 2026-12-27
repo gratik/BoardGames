@@ -128,7 +128,7 @@ Free to play, using the inventors' own names:
 Well-known modern ways of playing, under our own names and looks (only the way of playing is borrowed):
 
 
-Also worth a look, from an earlier list: Entropy (1977) and Black Box (1976, solo deduction).
+Also worth a look, from an earlier list: Black Box (1976, solo deduction).
 
 ## Our own versions of popular modern games
 

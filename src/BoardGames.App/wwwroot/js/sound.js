@@ -533,6 +533,11 @@ window.tttSound = (function () {
             voice: 'bell', tune: 'minor', root: 60, beat: 0.17,
             land: () => { noise(0.05, { freq: 380, q: 1.6, gain: 0.5 }); },
         },
+        Muddle: {
+            // A glazed counter set down in a slate dish.
+            voice: 'marimba', tune: 'pentatonic', root: 64, beat: 0.12,
+            land: () => { noise(0.03, { freq: 2600, q: 3, gain: 0.35 }); tone(620, 0.06, { gain: 0.08, toFreq: 540 }); },
+        },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,
             // Pieces of cast brass on a brass board.

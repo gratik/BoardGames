@@ -41,6 +41,7 @@ import branchLines from './branchLines.js';
 import landfall from './landfall.js';
 import continents from './continents.js';
 import blackthornManor from './blackthornManor.js';
+import muddle from './muddle.js';
 
 export const MODERN = {
     ...TRADITIONAL,
@@ -72,6 +73,7 @@ export const MODERN = {
     Landfall: landfall,
     Continents: continents,
     BlackthornManor: blackthornManor,
+    Muddle: muddle,
 };
 
 for (const [game, m] of Object.entries(MODERN)) {

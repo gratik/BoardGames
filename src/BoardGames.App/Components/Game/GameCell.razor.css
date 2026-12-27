@@ -320,5 +320,14 @@
 .look-o { color: var(--o-color); font-weight: 800; }
 .look-p { color: var(--look-color, inherit); font-weight: 800; }
 .look-tile { background: #efe3c8; color: #2a2016; border-radius: 0.2em; padding: 0.1em 0.25em; font-weight: 700; }
+/* Muddle's counters: a colour and a mark each */
+[class*="muddle-"] { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; color: #fff; font-weight: 800; line-height: 1; }
+.muddle-1 { background: #c92d24; }
+.muddle-2 { background: #b85c0c; }
+.muddle-3 { background: #f3c823; color: #33302a; }
+.muddle-4 { background: #23803d; }
+.muddle-5 { background: #1f6fd0; }
+.muddle-6 { background: #8240bd; }
+.muddle-7 { background: #f4f1e8; color: #33302a; }
 .look-note { opacity: 0.8; font-size: 0.75em; }
 .look-off { opacity: 0.25; }

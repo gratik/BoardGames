@@ -256,6 +256,7 @@ window.bgMusic = (function () {
         Landfall: 'shanty',
         Continents: 'fanfare',
         BlackthornManor: 'lounge',
+        Muddle: 'marimbaplaza',
         Highstead: 'andalus',
         Cornerstones: 'lounge',
     };
