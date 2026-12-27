@@ -22,6 +22,9 @@ namespace BoardGames.App.Core.Services;
 /// next player draw two and miss a turn, a queen skips them, an ace turns the order round (with two players
 /// it skips too), and the eight of spades makes them draw four and miss a turn besides calling a suit.
 /// A player who can't play draws one card, and the turn passes if that doesn't fit either.</item>
+/// <item>The third variant adds three more habits of that family. A two may be answered with another two, so that the
+/// draw grows and passes on. A player about to be left with one card says "last card" first, or draws two. And when the
+/// stock runs out, the discards under the top one are shuffled into a new stock, up to <see cref="MostReshuffles"/> times.</item>
 /// </list>
 /// The shuffle is part of the deal move (a seed), so replays, undo and shared games deal the same cards.
 /// <para>
@@ -38,16 +41,25 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
     public GameType Type => GameType.CrazyEights;
 
     public const int Size = 20;
-    public const int TurnCell = 0, DealtCell = 1, PassCell = 2, TurnedCell = 3, DiscardCountCell = 5, LacksStart = 6;
+    public const int TurnCell = 0, DealtCell = 1, PassCell = 2, TurnedCell = 3, OwedCell = 4, DiscardCountCell = 5, LacksStart = 6, SaidCell = 10, ReshuffledCell = 11;
     public const int StockStart = 20, DiscardStart = 80;
     public const int StockCell = 145, DiscardCell = 147, CalledCell = 149, SuitStart = 160;
     public const int HandStart = 200, HandSlots = 50;
-    public const int DealFrom = 1000, Seeds = 100_000, PassFrom = 900;
+    public const int DealFrom = 1000, Seeds = 100_000, PassFrom = 900, SayFrom = 901, MostReshuffles = 10;
     public static readonly int[] PlayerCounts = [2, 3, 4];
-    public static readonly string[] Variants = ["Crazy Eights", "Action cards"];
+    public static readonly string[] Variants = ["Crazy Eights", "Action cards", "Action cards: answer a two, say \"last card\""];
 
     /// <summary>Whether twos, queens, aces and the eight of spades do something to the next player.</summary>
-    public static bool HasActions(Board board) => board.Variant == 1;
+    public static bool HasActions(Board board) => board.Variant is 1 or 2;
+
+    /// <summary>Whether twos can be answered, "last card" must be said and the discards become a new stock.</summary>
+    public static bool HasMore(Board board) => board.Variant == 2;
+
+    /// <summary>How many cards the twos on the table make the player to move draw, unless they answer with another.</summary>
+    public static int Owed(Board board) => board.GetCount(OwedCell);
+
+    /// <summary>Whether the player to move is about to be left with one card and hasn't said so.</summary>
+    public static bool ShouldSay(Board board, int seat) => HasMore(board) && board.GetCount(SaidCell) == 0 && HandCount(board, seat) == 2 && CanPlay(board, seat);
 
     /// <summary>What a card does to the next player: how many they draw, whether they miss a turn, and whether the order turns round.</summary>
     public static (int Draws, bool Skips, bool Turns) ActionOf(int card) => Card.Rank(card) switch
@@ -201,6 +213,39 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
         board.SetCount(DealtCell, 1);
         board.SetCount(TurnCell, 0);
         board.SetCount(TurnedCell, 0);
+        foreach (int cell in new[] { OwedCell, SaidCell, ReshuffledCell }) board.SetCount(cell, 0);
+    }
+
+    /// <summary>
+    /// Shuffles the discards under the top one into a new stock once the old one is gone. The order comes from all the
+    /// cards as they lie, hands included, so it is the same in a replay and nobody at the table can work it out.
+    /// </summary>
+    private static void Refill(Board board)
+    {
+        int below = DiscardsBelow(board);
+        if (!HasMore(board) || StockLeft(board) > 0 || below == 0 || board.GetCount(ReshuffledCell) >= MostReshuffles) return;
+        int seed = 17;
+        for (int i = DiscardStart; i < HandStart + board.Players * HandSlots; i++) seed = unchecked(seed * 31 + board.GetCount(i));
+        var cards = Enumerable.Range(0, below).Select(i => board.GetCount(DiscardStart + i) - 1).ToList();
+        for (int i = 0; i < below; i++) board.SetCount(DiscardStart + i, 0);
+        board.SetCount(DiscardCountCell, 0);
+        SetStock(board, Shuffled(cards, seed));
+        board.SetCount(ReshuffledCell, board.GetCount(ReshuffledCell) + 1);
+    }
+
+    /// <summary>Gives a seat so many cards from the stock, or as many as there are.</summary>
+    private static void Take(Board board, int seat, int cards)
+    {
+        for (; cards > 0; cards--)
+        {
+            Refill(board);
+            var stock = Stock(board);
+            if (stock.Count == 0) break;
+            SetHand(board, seat, Hand(board, seat).Append(stock[^1]));
+            SetStock(board, stock.Take(stock.Count - 1).ToList());
+            board.SetCount(LacksStart + seat, 0); // they may hold anything now
+        }
+        Refill(board);
     }
 
     /// <summary>
@@ -224,7 +269,7 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
 
     // ── Moves ───────────────────────────────────────────────────────
 
-    public static bool Fits(Board board, int card) =>
+    public static bool Fits(Board board, int card) => Owed(board) > 0 ? Card.Rank(card) == 2 :
         Card.Rank(card) == 8 || Card.Suit(card) == SuitToFollow(board) || Card.Rank(card) == Card.Rank(TopCard(board));
 
     private static bool CanPlay(Board board, int seat) => Hand(board, seat).Any(c => Fits(board, c));
@@ -248,7 +293,8 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
             yield break;
         }
         bool canPlay = CanPlay(board, seat);
-        if (!canPlay && from == StockCell && CanDraw(board)) yield return HandCell(seat, HandCount(board, seat));
+        if ((!canPlay || Owed(board) > 0) && from == StockCell && CanDraw(board)) yield return HandCell(seat, HandCount(board, seat));
+        if (from == SayFrom && ShouldSay(board, seat)) yield return SaidCell;
         if (!canPlay && from == PassFrom && !CanDraw(board)) yield return PassCell;
     }
 
@@ -284,8 +330,9 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
     {
         if (!Turn(board, player)) return [];
         if (!Dealt(board)) return [new GameAction("🃏 Shuffle and deal", DealFrom + _random.Next(Seeds), StockCell, Primary: true, Cell: StockCell)];
+        if (ShouldSay(board, SeatOf(player))) return [new GameAction("Say \"last card\"", SayFrom, SaidCell)];
         if (Destinations(board, StockCell, player).FirstOrDefault(-1) is var slot and >= 0)
-            return [new GameAction("Draw a card", StockCell, slot, Primary: true, Cell: StockCell)];
+            return [new GameAction(Owed(board) is var owed and > 0 ? $"Draw {owed} cards" : "Draw a card", StockCell, slot, Primary: true, Cell: StockCell)];
         if (Destinations(board, PassFrom, player).Any()) return [new GameAction("Pass", PassFrom, PassCell, Primary: true)];
         return [];
     }
@@ -304,6 +351,19 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
             Deal(board, from - DealFrom);
             return;
         }
+        if (from == SayFrom)
+        {
+            board.SetCount(SaidCell, 1);
+            return;
+        }
+        if (from == StockCell && Owed(board) is var owed and > 0)
+        {
+            Take(board, seat, owed);
+            board.SetCount(OwedCell, 0);
+            board.SetCount(PassCell, 0);
+            board.SetCount(TurnCell, SeatAfter(seat, players, Reversed(board)));
+            return;
+        }
         if (from == StockCell)
         {
             var stock = Stock(board);
@@ -316,6 +376,7 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
             // Drawing shows they held nothing of this suit (and no eight).
             board.SetCount(LacksStart + seat, board.GetCount(LacksStart + seat) | (1 << SuitToFollow(board)));
             board.SetCount(PassCell, 0);
+            Refill(board);
             // The same player goes on, drawing until they can play; with action cards, one card is all they get.
             if (HasActions(board) && !CanPlay(board, seat)) board.SetCount(TurnCell, SeatAfter(seat, players, Reversed(board)));
             return;
@@ -323,6 +384,7 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
         if (from == PassFrom)
         {
             board.SetCount(PassCell, board.GetCount(PassCell) + 1);
+            board.SetCount(OwedCell, 0);
             board.SetCount(TurnCell, SeatAfter(seat, players, Reversed(board)));
             return;
         }
@@ -345,14 +407,19 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
             skips = players == 2;
         }
         int next = SeatAfter(seat, players, turned);
-        if (draws > 0 && rest.Count > 0)
+        if (HasMore(board))
         {
-            var stock = Stock(board);
-            var taken = stock.TakeLast(draws).ToList();
-            SetStock(board, stock.Take(stock.Count - taken.Count).ToList());
-            SetHand(board, next, Hand(board, next).Concat(taken));
-            if (taken.Count > 0) board.SetCount(LacksStart + next, 0); // they may hold anything now
+            if (rest.Count == 1 && board.GetCount(SaidCell) == 0) Take(board, seat, 2); // forgot to say "last card"
+            board.SetCount(SaidCell, 0);
+            if (Card.Rank(played) == 2 && rest.Count > 0)
+            {
+                // The next player may answer with a two, so they draw nothing yet and have their turn.
+                board.SetCount(OwedCell, Owed(board) + draws);
+                (draws, skips) = (0, false);
+            }
         }
+        if (draws > 0 && rest.Count > 0) Take(board, next, draws);
+        Refill(board);
         board.SetCount(TurnCell, SeatAfter(seat, players, turned, skips ? 2 : 1));
     }
 
@@ -390,7 +457,8 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
     public string? Describe(Board before, Board after, int from, int to, Player mover)
     {
         if (from >= DealFrom) return "shuffles and deals";
-        if (from == StockCell) return "draws";
+        if (from == SayFrom) return "says \"last card\"";
+        if (from == StockCell) return Owed(before) > 0 ? $"draws {HandCount(after, SeatOf(mover)) - HandCount(before, SeatOf(mover))}" : "draws";
         if (from == PassFrom) return "passes";
         if (!IsHandCell(from)) return null;
         string card = Card.Name(before.GetCount(from) - 1);
@@ -401,6 +469,11 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
             (_, _, true) => before.Players == 2 ? ", plays again" : ", the other way round",
             _ => ""
         };
+        if (HasMore(before))
+        {
+            if (Owed(after) is var owed and > 0) did = $", next player answers it or draws {owed}";
+            if (HandCount(before, SeatOf(mover)) == 2 && before.GetCount(SaidCell) == 0) did += "; forgot to say \"last card\" and draws two";
+        }
         return (IsSuitCell(to) ? $"{card}, calls {Card.SuitWords[to - SuitStart]}" : card) + did;
     }
 
@@ -413,6 +486,9 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
             ? $"{Card.Name(top)} called {Card.SuitWords[suit]}: play a {Card.SuitWords[suit][..^1]} or an eight."
             : $"On the {Card.Words(top)}: play a {Card.SuitWords[suit][..^1]}, a {RankWord(top)}, or an eight.";
         int seat = SeatOf(toMove);
+        if (Owed(board) is var owed and > 0)
+            return !CanPlay(board, seat) ? CanDraw(board) ? $"You have no two to answer with: draw {owed} and miss your turn." : "You have no two, and there's nothing to draw: pass."
+                : $"Answer with a two of yours, and the next player faces {owed + 2}. Or keep it and draw {owed}.";
         if (CanPlay(board, seat)) return $"{on} An eight goes on anything: then pick the suit to call.";
         return CanDraw(board) ? $"{on} You can't: draw {(HasActions(board) ? "a card" : "from the stock")}." : $"{on} You can't, and there's nothing to draw: pass.";
     }
@@ -447,6 +523,8 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
             if (Destinations(board, StockCell, player).FirstOrDefault(-1) is var slot and >= 0) return Encode(StockCell, slot);
             return Encode(PassFrom, PassCell);
         }
+        // Easy forgets to say it now and then.
+        if (ShouldSay(board, seat) && (difficulty != Difficulty.Easy || _random.Next(3) > 0)) return Encode(SayFrom, SaidCell);
         if (difficulty == Difficulty.Easy)
         {
             var (f, _) = plays[_random.Next(plays.Count)];
@@ -504,7 +582,7 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
             var guess = Guess(unseen, counts, lacks, seat, rng);
             for (int k = 0; k < plays.Count; k++)
             {
-                var sim = new Sim(players, guess.Hands, guess.Stock, TopCard(board), SuitToFollow(board), seat, HasActions(board), Reversed(board));
+                var sim = new Sim(players, guess.Hands, guess.Stock, TopCard(board), SuitToFollow(board), seat, HasActions(board), Reversed(board), HasMore(board) ? Enumerable.Range(0, DiscardsBelow(board)).Select(i => board.GetCount(DiscardStart + i) - 1).ToList() : null, Owed(board));
                 sim.Hands[seat] = [.. mine];
                 sim.Play(seat, board.GetCount(plays[k].From) - 1, IsSuitCell(plays[k].To) ? plays[k].To - SuitStart : -1);
                 if (sim.PlayOut(rng) == seat) wins[k]++;
@@ -538,26 +616,45 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
     }
 
     /// <summary>A quick copy of a game for playing out: hands, stock, top card and suit to follow.</summary>
-    private sealed class Sim(int players, List<int>[] hands, List<int> stock, int top, int suit, int turn, bool actions, bool reversed)
+    private sealed class Sim(int players, List<int>[] hands, List<int> stock, int top, int suit, int turn, bool actions, bool reversed, List<int>? below, int owed)
     {
         public readonly List<int>[] Hands = hands.Select(h => new List<int>(h)).ToArray();
         private readonly List<int> _stock = [.. stock];
         private int _top = top, _suit = suit, _turn = turn, _passes;
         private bool _reversed = reversed;
+        private readonly List<int>? _below = below is null ? null : [.. below]; // the discards that can come back, if they can
+        private int _owed = owed;
 
-        private bool Fits(int c) => Card.Rank(c) == 8 || Card.Suit(c) == _suit || Card.Rank(c) == Card.Rank(_top);
+        private bool Fits(int c) => _owed > 0 ? Card.Rank(c) == 2 : Card.Rank(c) == 8 || Card.Suit(c) == _suit || Card.Rank(c) == Card.Rank(_top);
 
         public void Play(int seat, int card, int call)
         {
             Hands[seat].Remove(card);
+            _below?.Add(_top);
             _top = card;
             _suit = Card.Rank(card) == 8 ? (call >= 0 ? call : BestSuit(Hands[seat])) : Card.Suit(card);
             _passes = 0;
             var (draws, skips, turns) = actions ? ActionOf(card) : default;
             if (turns) { _reversed = !_reversed; skips = players == 2; }
-            var next = Hands[SeatAfter(seat, players, _reversed)];
-            for (; draws > 0 && _stock.Count > 0; draws--) { next.Add(_stock[^1]); _stock.RemoveAt(_stock.Count - 1); }
+            if (_below is not null && Card.Rank(card) == 2 && Hands[seat].Count > 0) { _owed += draws; (draws, skips) = (0, false); }
+            Draw(Hands[SeatAfter(seat, players, _reversed)], draws);
             _turn = SeatAfter(seat, players, _reversed, skips ? 2 : 1);
+        }
+
+        private void Draw(List<int> hand, int cards)
+        {
+            for (; cards > 0; cards--)
+            {
+                if (_stock.Count == 0 && _below is { Count: > 0 })
+                {
+                    // They went down in no order anyone keeps track of: turning them over will do for a guess.
+                    _stock.AddRange(_below);
+                    _below.Clear();
+                }
+                if (_stock.Count == 0) return;
+                hand.Add(_stock[^1]);
+                _stock.RemoveAt(_stock.Count - 1);
+            }
         }
 
         /// <summary>Plays on, every seat Medium's way, and returns the winner's seat (-1 for a draw).</summary>
@@ -571,9 +668,15 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
                 var fits = hand.Where(Fits).ToList();
                 if (fits.Count == 0)
                 {
-                    if (_stock.Count == 0) { _passes++; _turn = SeatAfter(_turn, players, _reversed); continue; }
-                    int drawn = _stock[^1]; _stock.RemoveAt(_stock.Count - 1);
-                    hand.Add(drawn);
+                    if (_owed > 0)
+                    {
+                        Draw(hand, _owed);
+                        (_owed, _passes, _turn) = (0, 0, SeatAfter(_turn, players, _reversed));
+                        continue;
+                    }
+                    if (_stock.Count == 0 && _below is not { Count: > 0 }) { _passes++; _turn = SeatAfter(_turn, players, _reversed); continue; }
+                    Draw(hand, 1);
+                    int drawn = hand[^1];
                     _passes = 0;
                     if (actions && !Fits(drawn)) _turn = SeatAfter(_turn, players, _reversed);
                     continue;

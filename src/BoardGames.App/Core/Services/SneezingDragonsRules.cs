@@ -32,6 +32,7 @@ public sealed class SneezingDragonsRules(Random random) : TableGame(random)
     public const int DrawFrom = 200_000, PlayFrom = 200_001, NopeFrom = 200_002, LetFrom = 200_003, BackFrom = 200_004, FiveFrom = 200_005, TuckFrom = 200_100;
 
     public static readonly int[] PlayerCounts = [2, 3, 4, 5];
+    public static readonly string[] Variants = ["Those with a Nuh-uh are asked", "Everyone is asked about a Nuh-uh"];
     public static readonly string[] Names = ["", "Dragon", "Hanky", "Nuh-uh", "Shove", "Tiptoe", "Pretty Please", "Stir", "Peek", "Burnt Toast", "Goat in a Hat", "Soggy Knight", "Lost Wizard", "Tax Collector"];
     /// <summary>How many of each kind there are; dragons and hankies depend on the number of players.</summary>
     public static readonly int[] HowMany = [0, 4, 6, 5, 4, 4, 4, 4, 5, 4, 4, 4, 4, 4];
@@ -62,7 +63,7 @@ public sealed class SneezingDragonsRules(Random random) : TableGame(random)
         int n = PlayersIn(board);
         return new DragonDen
         {
-            N = n, Turn = board.GetCount(TurnOfCell), Owed = Math.Max(1, board.GetCount(OwedCell)), Shoved = board.GetCount(ShovedCell) == 1, Now = (Phase)board.GetCount(PhaseCell),
+            N = n, AskAll = board.Variant == 1, Turn = board.GetCount(TurnOfCell), Owed = Math.Max(1, board.GetCount(OwedCell)), Shoved = board.GetCount(ShovedCell) == 1, Now = (Phase)board.GetCount(PhaseCell),
             Actor = board.GetCount(ActorCell) - 1, Asked = board.GetCount(AskedCell), Noped = board.GetCount(NopedCell) == 1, Top = board.GetCount(TopCell),
             Pending = new Option(Act.Play, board.GetCount(PendKind), board.GetCount(PendCount), board.GetCount(PendTarget) - 1, board.GetCount(PendNamed)),
             Hands = [.. Enumerable.Range(1, n).Select(p =>
@@ -121,7 +122,7 @@ public sealed class SneezingDragonsRules(Random random) : TableGame(random)
         // Everyone is dealt seven cards and a hanky; only then do the dragons and the other hankies go in.
         int[] plain = [.. Enumerable.Range(NuhUh, Kinds - NuhUh + 1).SelectMany(k => Enumerable.Repeat(k, all[k]))];
         var pack = Shuffled(plain.Length, rng).Select(i => plain[i]).ToList();
-        var d = new DragonDen { N = n, Turn = rng.Next(n), Out = new bool[n], Known = [.. Enumerable.Range(0, n).Select(_ => new int[Memory])], Hands = [.. Enumerable.Range(0, n).Select(_ => new int[Kinds + 1])] };
+        var d = new DragonDen { N = n, AskAll = board.Variant == 1, Turn = rng.Next(n), Out = new bool[n], Known = [.. Enumerable.Range(0, n).Select(_ => new int[Memory])], Hands = [.. Enumerable.Range(0, n).Select(_ => new int[Kinds + 1])] };
         foreach (var hand in d.Hands)
         {
             hand[Hanky] = 1;
@@ -163,7 +164,7 @@ public sealed class SneezingDragonsRules(Random random) : TableGame(random)
         {
             case Phase.React:
                 yield return new GameAction("Let it be", LetFrom, 0, Primary: true);
-                yield return new GameAction("Nuh-uh!", NopeFrom, 0);
+                if (Read(board).Options().Count > 1) yield return new GameAction("Nuh-uh!", NopeFrom, 0);
                 yield break;
             case Phase.Give: yield break;
             case Phase.Tuck:
@@ -281,6 +282,7 @@ public sealed class SneezingDragonsRules(Random random) : TableGame(random)
         for (int round = 0; round < 500 && (round < 20 || clock.ElapsedMilliseconds < 500); round++)
         {
             var guess = now.Guessed(me, all, Random);
+            guess.AskAll = false; // it makes no difference to how a game ends, only to how long it takes
             int luck = Random.Next();
             for (int i = 0; i < options.Count; i++)
             {
@@ -330,7 +332,7 @@ public sealed class SneezingDragonsRules(Random random) : TableGame(random)
         var d = Read(board);
         switch (d.Now)
         {
-            case Phase.React: return $"{Said(d, name)}{(d.Noped ? ", and was told Nuh-uh" : "")}. Do you say Nuh-uh{(d.Noped ? " to that" : "")}?";
+            case Phase.React: return $"{Said(d, name)}{(d.Noped ? ", and was told Nuh-uh" : "")}. {(d.Options().Count > 1 ? $"Do you say Nuh-uh{(d.Noped ? " to that" : "")}?" : "You have no Nuh-uh to say, but nobody else knows.")}";
             case Phase.Give: return $"{name((Player)(d.Turn + 1))} says Pretty Please. Click the card you'll give away.";
             case Phase.Tuck: return "A dragon! You caught the sneeze in a hanky. Where in the pack do you tuck the dragon back in? Nobody else will know.";
         }

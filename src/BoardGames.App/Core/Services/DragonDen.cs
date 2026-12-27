@@ -24,6 +24,7 @@ public sealed class DragonDen
     public readonly record struct Option(Act Act, int Kind = 0, int Count = 0, int Target = -1, int Named = 0);
 
     public int N, Turn, Owed = 1, Actor = -1;                 // Turn: whose turn it is; Actor: who must answer in another phase
+    public bool AskAll;                                       // everyone is asked about a Nuh-uh, whether they hold one or not
     public bool Shoved, Noped;                                // Shoved: the turns owed come from a shove
     public Phase Now;
     public Option Pending;                                    // what is waiting to be answered or carried out
@@ -56,7 +57,7 @@ public sealed class DragonDen
         var hand = Hands[ToAct];
         switch (Now)
         {
-            case Phase.React: return [new(Act.Let), new(Act.Nope)];
+            case Phase.React: return hand[NuhUh] > 0 ? [new(Act.Let), new(Act.Nope)] : [new(Act.Let)];
             case Phase.Give: for (int k = 1; k <= Kinds; k++) if (hand[k] > 0) list.Add(new(Act.Give, k)); return list;
             case Phase.Tuck: for (int k = 0; k <= Pack.Count; k++) list.Add(new(Act.Tuck, k)); return list;
             case Phase.Over: return list;
@@ -122,13 +123,13 @@ public sealed class DragonDen
 
     private void Spend(int p, int kind) { Hands[p][kind]--; Used[kind]++; Top = kind; }
 
-    /// <summary>Asks the next player who holds a Nuh-uh, or carries the thing out when nobody is left to ask.</summary>
+    /// <summary>Asks the next player who holds a Nuh-uh (or simply the next, if all are asked), or carries the thing out when nobody is left to ask.</summary>
     private void Ask(Random rng)
     {
         for (int k = 1; k <= N; k++)
         {
             int q = (Turn + k) % N;
-            if (Out[q] || (Asked >> q & 1) == 1 || Hands[q][NuhUh] == 0) continue;
+            if (Out[q] || (Asked >> q & 1) == 1 || Hands[q][NuhUh] == 0 && !AskAll) continue;
             (Now, Actor) = (Phase.React, q);
             return;
         }
@@ -206,6 +207,7 @@ public sealed class DragonDen
         switch (Now)
         {
             case Phase.React:
+                if (hand[NuhUh] == 0) return new(Act.Let);
                 bool against = Pending.Target == p || Pending.Kind == Shove && Pending.Count == 1 && Next(Turn) == p;
                 bool wants = Turn == p ? Noped : against && !Noped;
                 double keen = Turn == p ? 0.55 : Pending.Kind == Shove && Pending.Count == 1 ? 0.35 + danger * 2 : hand[Hanky] > 0 || HandSize(p) <= 3 ? 0.7 : 0.35;

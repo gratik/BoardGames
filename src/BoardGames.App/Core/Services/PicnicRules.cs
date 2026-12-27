@@ -7,13 +7,14 @@ using BoardGames.App.Core.Models;
 namespace BoardGames.App.Core.Services;
 
 /// <summary>
-/// Picnic: a quick game of picking a card and passing the rest on, for 2 to 4, in the manner of Sushi Go!.
+/// Picnic: a quick game of picking a card and passing the rest on, for 2 to 5, in the manner of Sushi Go!.
 /// Everyone picks in secret, all picks are shown together, and the hands go round to the left. Three rounds.
 /// <para>
 /// 24×24 grid. Rows 0 to 3: the hands (columns 0 to 9) and what is picked but not yet shown (10 and 11).
 /// Rows 4 to 7: what each player has on their blanket, in order (columns 0 to 15), then the pies (18), points (19)
 /// and points of the round just scored (20). Row 8: round and trick. Row 9: the cards used up in earlier rounds, by
-/// kind. From row 10: the rest of the pack (secret).
+/// kind. From row 10: the rest of the pack (secret). The fifth player's cards lie to the right of the others': the
+/// hand and picks in row 0 from column 12, the blanket in row 1 from column 12, and the pies and points in row 2.
 /// </para>
 /// </summary>
 public sealed class PicnicRules(Random random) : TableGame(random)
@@ -26,20 +27,24 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     public const int NextFrom = 10_000, UseFrom = 10_001, BackFrom = 10_002;
 
     public const int Sandwich = 1, Cheese = 2, Berries = 3, OneGlass = 4, TwoGlasses = 5, ThreeGlasses = 6, Biscuit = 7, Cupcake = 8, Gateau = 9, Cream = 10, Pie = 11, Basket = 12;
-    public static readonly int[] PlayerCounts = [2, 3, 4];
+    public static readonly int[] PlayerCounts = [2, 3, 4, 5];
     public static readonly string[] Names = ["", "Sandwich", "Cheese", "Berries", "Lemonade, one glass", "Lemonade, two glasses", "Lemonade, three glasses", "Biscuit", "Cupcake", "Slice of cake", "Cream", "Pie", "Basket"];
     public static readonly int[] HowMany = [0, 14, 14, 14, 6, 12, 8, 5, 10, 5, 6, 10, 4];
     private static readonly int[] BerryPoints = [0, 1, 3, 6, 10, 15];
 
     public override GameType Type => GameType.Picnic;
     protected override int GridSize => Size;
+    protected override int MostPlayers => 5;
 
-    public static int HandCell(Player p, int k) => ((int)p - 1) * Size + k;
+    public static int HandCell(Player p, int k) => ((int)p == 5 ? Side : ((int)p - 1) * Size) + k;
     public static int PickCell(Player p, int k) => HandCell(p, 10 + k);
-    public static int TableCell(Player p, int k) => ((int)p + 3) * Size + k;
-    public static int PiesCell(Player p) => TableCell(p, 18);
-    public static int PointsCell(Player p) => TableCell(p, 19);
-    public static int GainCell(Player p) => TableCell(p, 20);
+    public static int TableCell(Player p, int k) => (p == (Player)5 ? Size + Side : ((int)p + 3) * Size) + k;
+    /// <summary>How many cards a blanket holds. Five players get seven cards each, and a few more by the basket.</summary>
+    public static int Room(Player p) => (int)p == 5 ? Size - Side : TableRoom;
+    private const int Side = 12;
+    public static int PiesCell(Player p) => (int)p == 5 ? 2 * Size + Side : TableCell(p, 18);
+    public static int PointsCell(Player p) => PiesCell(p) + 1;
+    public static int GainCell(Player p) => PiesCell(p) + 2;
     public static int HandSize(int players) => 12 - players;
     private static bool Pausing(Board board) => board.GetCount(PauseCell) == 1;
 
@@ -167,7 +172,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
         return new Blankets
         {
             N = all.Count, Passed = board.GetCount(PassedCell),
-            Hands = [.. all.Select(p => Cards(board, HandCell(p, 0), HandRoom))], Table = [.. all.Select(p => Cards(board, TableCell(p, 0), TableRoom))],
+            Hands = [.. all.Select(p => Cards(board, HandCell(p, 0), HandRoom))], Table = [.. all.Select(p => Cards(board, TableCell(p, 0), Room(p)))],
             Pies = [.. all.Select(p => board.GetCount(PiesCell(p)))], Points = [.. all.Select(p => board.GetCount(PointsCell(p)) - PointsZero)]
         };
     }
@@ -189,7 +194,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
         {
             Lay(board, HandCell(p, 0), HandRoom, p, [.. b.Hands[(int)p - 1].Order()], PieceType.Pawn);
             Lay(board, PickCell(p, 0), 2, p, [], PieceType.Pawn);
-            Lay(board, TableCell(p, 0), TableRoom, p, b.Table[(int)p - 1], PieceType.Queen);
+            Lay(board, TableCell(p, 0), Room(p), p, b.Table[(int)p - 1], PieceType.Queen);
         }
         board.SetCount(PassedCell, b.Passed);
     }
@@ -291,7 +296,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
 
     public override int ScoreOf(Board board, Player player) => IsValidBoard(board) ? board.GetCount(PointsCell(player)) - PointsZero : 0;
     protected override int TieBreak(Board board, Player player) => AllPies(board, player);
-    private static int AllPies(Board board, Player player) => board.GetCount(PiesCell(player)) + Cards(board, TableCell(player, 0), TableRoom).Count(c => c == Pie);
+    private static int AllPies(Board board, Player player) => board.GetCount(PiesCell(player)) + Cards(board, TableCell(player, 0), Room(player)).Count(c => c == Pie);
 
     // ── The computer ────────────────────────────────────────────────
 
@@ -408,21 +413,31 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     public override string Label(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
         if (piece == PieceType.None) return "";
-        if (cell < 4 * Size) return !visible ? "A hidden card" : count > 0 ? $"{(cell % Size < HandRoom ? "In hand" : "Picked")}: {Names[count]}" : "";
-        return (cell % Size) switch
+        var (kind, col) = WhatIs(cell);
+        return kind switch
         {
-            < TableRoom => count > 0 ? $"On the blanket: {Names[count]}" : "",
-            18 => $"{count} pies from earlier rounds",
-            19 => $"{count - PointsZero} points",
+            'h' => !visible ? "A hidden card" : count > 0 ? $"{(col < HandRoom ? "In hand" : "Picked")}: {Names[count]}" : "",
+            't' => count > 0 ? $"On the blanket: {Names[count]}" : "",
+            _ when col == 0 => $"{count} pies from earlier rounds",
+            _ when col == 1 => $"{count - PointsZero} points",
             _ => $"{count - PointsZero} points this round"
         };
+    }
+
+    /// <summary>A hand (h), a blanket (t) or the numbers (n: pies, points and the round's points), and which place in it.</summary>
+    private static (char Kind, int Col) WhatIs(int cell)
+    {
+        int row = cell / Size, col = cell % Size;
+        if (row < 4 && col >= Side) return (row == 0 ? 'h' : row == 1 ? 't' : 'n', col - Side);
+        return row < 4 ? ('h', col) : col < TableRoom ? ('t', col) : ('n', col - 18);
     }
 
     public override (string Text, string Class) Face(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
         if (piece == PieceType.None) return ("", "look-off");
         if (!visible) return ("?", LookOf(owner));
-        return (cell >= 4 * Size && cell % Size >= 19 ? $"{count - PointsZero}" : cell >= 4 * Size && cell % Size == 18 ? $"{count}🥧" : count is > 0 and <= Kinds ? Glyphs[count] : "", LookOf(owner));
+        var (kind, col) = WhatIs(cell);
+        return (kind == 'n' && col > 0 ? $"{count - PointsZero}" : kind == 'n' ? $"{count}🥧" : count is > 0 and <= Kinds ? Glyphs[count] : "", LookOf(owner));
     }
 
     private static readonly string[] Glyphs = ["", "🥪", "🧀", "🍓", "1🍋", "2🍋", "3🍋", "🍪", "🧁", "🍰", "🍦", "🥧", "🧺"];

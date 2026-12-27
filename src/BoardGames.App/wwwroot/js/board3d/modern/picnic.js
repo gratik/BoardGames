@@ -11,23 +11,25 @@ const CHART = [[1, 'Sandwich', 'every two: 5'], [2, 'Cheese', 'every three: 10']
 
 function where(i) {
     const row = Math.floor(i / N), c = i % N;
+    if (row < 3 && c > 11) { const k = c - 12, seat = 5; return row === 0 ? k < 10 ? { kind: 'hand', seat, k } : { kind: 'pick', seat, k: k - 10 } : row === 1 ? { kind: 'table', seat, k } : k < 3 ? { kind: ['pies', 'points', 'gain'][k], seat } : null; }
     if (row < 4) return c < 10 ? { kind: 'hand', seat: row + 1, k: c } : c < 12 ? { kind: 'pick', seat: row + 1, k: c - 10 } : null;
     if (row > 7) return null;
     return c < 16 ? { kind: 'table', seat: row - 3, k: c } : c > 17 && c < 21 ? { kind: ['pies', 'points', 'gain'][c - 18], seat: row - 3 } : null;
 }
 
 const across = (seat, s) => { const n = s.players ?? 2; return (seat - (s.viewer ?? 1) + n) % n; }; // 0 is the viewer, then the others from left to right
-const middle = (r, s) => (r - (s.players ?? 2) / 2) * 6.6;
+const tight = s => (s.players ?? 2) > 4 ? 0.75 : 1; // four others across the table leave less room for each
+const middle = (r, s) => (r - (s.players ?? 2) / 2) * 6.6 * tight(s);
 
 function place(i, s) {
-    const { kind, seat, k } = where(i), r = across(seat, s), x = middle(r, s);
+    const { kind, seat, k } = where(i), r = across(seat, s), x = middle(r, s), t = tight(s);
     if (r === 0) return {
         hand: () => [(k - 4.5) * 1.92, -6.6], pick: () => [2.2 + k * 1.3, -3.1], table: () => [-9.1 + (k % 8) * 1.25, k < 8 ? -2.25 : -3.95],
         points: () => [6.4, -2.55], pies: () => [8.6, -2.55], gain: () => [6.4, -3.75],
     }[kind]();
     return {
-        hand: () => [x - 2.7 + k * 0.17, 7], pick: () => [x + 0.1 + k * 0.4, 7], table: () => [x + (k % 8 - 3.5) * 0.79, k < 8 ? 4.5 : 3.3],
-        points: () => [x - 1.5, 5.75], pies: () => [x + 1.5, 5.75], gain: () => [x + 2.1, 7],
+        hand: () => [x + (k * 0.17 - 2.7) * t, 7], pick: () => [x + (0.1 + k * 0.4) * t, 7], table: () => [x + (k % 8 - 3.5) * 0.79 * t, k < 8 ? 4.5 : 3.3],
+        points: () => [x - 1.5 * t, 5.75], pies: () => [x + 1.5 * t, 5.75], gain: () => [x + 2.1 * t, 7],
     }[kind]();
 }
 
@@ -47,7 +49,7 @@ function build(B, scene, mats, s) {
         draw: (ctx, px, res) => {
             speckle(ctx, W * res, D * res, '#5f8f3c', 'rgba(20,50,0,0.22)', 'rgba(220,255,150,0.12)', 26000);
             for (let r = 0; r < n; r++) {
-                const [cx, cz, w, h] = r === 0 ? [-4.73, -3.1, 10.3, 3.6] : [middle(r, s), 3.9, 6.45, 2.6], [x, y] = px(cx - w / 2, cz + h / 2);
+                const [cx, cz, w, h] = r === 0 ? [-4.73, -3.1, 10.3, 3.6] : [middle(r, s), 3.9, 6.45 * tight(s), 2.6], [x, y] = px(cx - w / 2, cz + h / 2);
                 gingham(ctx, x, y, w * res, h * res, '#c8453c', res);
             }
             // What everything is worth.
@@ -63,8 +65,8 @@ function build(B, scene, mats, s) {
     for (let i = 0; i < 8 * N; i++) {
         const w = where(i);
         if (!w || w.seat > n) continue;
-        const near = across(w.seat, s) === 0, size = near ? { hand: 1.8, pick: 1.2, table: 1.18, points: 2, pies: 2, gain: 2 }[w.kind] : { hand: 0.3, pick: 0.4, table: 0.75, points: 2, pies: 2, gain: 1.4 }[w.kind];
-        board.spot(i, ...place(i, s), size, ['points', 'pies', 'gain'].includes(w.kind) ? 0.8 : size * 1.4);
+        const near = across(w.seat, s) === 0, t = near ? 1 : tight(s), size = near ? { hand: 1.8, pick: 1.2, table: 1.18, points: 2, pies: 2, gain: 2 }[w.kind] : { hand: 0.3, pick: 0.4, table: 0.75, points: 2, pies: 2, gain: 1.4 }[w.kind];
+        board.spot(i, ...place(i, s), size * t, ['points', 'pies', 'gain'].includes(w.kind) ? 0.8 : size * 1.4 * t);
     }
     return board;
 }
@@ -94,7 +96,7 @@ function piece(f, kind, owner, variant) {
     if (k === 'none') return root;
     if (k === 'points') node = plate(f, owner, n, n === 1 ? 'point' : 'points', { w, d: 0.95 });
     else if (k === 'pies') node = plate(f, owner, n, n === 1 ? 'pie' : 'pies', { w, d: 0.95 });
-    else if (k === 'gain') node = flatText(f, `gain-${a}`, `${n < 0 ? '−' : '+'}${Math.abs(n)} this round`, { w: 2.8, d: 0.6, size: 0.32, colour: '#fff7c8' });
+    else if (k === 'gain') node = flatText(f, `gain-${a}-${w}`, `${n < 0 ? '−' : '+'}${Math.abs(n)} this round`, { w: 2.8 * w, d: 0.6, size: 0.32 * w, colour: '#fff7c8' });
     else node = slab(f, `picnic-${n || 'back'}-${w}`, { w, d: w * 1.4, h: 0.04, body: '#f6efdf', res: 200 / w, gloss: 0.35, draw: n ? (ctx, cw, ch) => drawCard(ctx, n, cw, ch) : (ctx, cw, ch) => backPattern(ctx, cw, ch, '#a03a34', 'rgba(255,245,225,0.45)') });
     node.parent = root; node.position.y = +lift;
     return root;
@@ -103,13 +105,13 @@ function piece(f, kind, owner, variant) {
 export default {
     build, piece, seats: true,
     variant(s, i) {
-        const w = where(i), n = s.counts[i] ?? 0, near = across(w.seat, s) === 0;
-        if (w.kind === 'points') return `points|${n - ZERO}|${near ? 2 : 1.9}|0`;
-        if (w.kind === 'gain') return `gain|${n - ZERO}|0|0`;
+        const w = where(i), n = s.counts[i] ?? 0, near = across(w.seat, s) === 0, t = tight(s);
+        if (w.kind === 'points') return `points|${n - ZERO}|${near ? 2 : 1.9 * t}|0`;
+        if (w.kind === 'gain') return `gain|${n - ZERO}|${near ? 1 : t}|0`;
         // The pies on the blanket count with those of the rounds before.
-        if (w.kind === 'pies') { const row = (w.seat + 3) * N; let pies = n; for (let k = 0; k < 16; k++) if (s.counts[row + k] === 11) pies++; return `pies|${pies}|${near ? 2 : 1.9}|0`; }
-        if (!near && w.kind !== 'table') return `card|0|0.75|${(0.012 * (w.k + (w.kind === 'pick' ? 1 : 0))).toFixed(3)}`;
-        return `card|${n}|${near ? { hand: 1.8, pick: 1.2, table: 1.18 }[w.kind] : 0.76}|0`;
+        if (w.kind === 'pies') { const row = w.seat === 5 ? N + 12 : (w.seat + 3) * N; let pies = n; for (let k = 0; k < (w.seat === 5 ? 12 : 16); k++) if (s.counts[row + k] === 11) pies++; return `pies|${pies}|${near ? 2 : 1.9 * t}|0`; }
+        if (!near && w.kind !== 'table') return `card|0|${0.75 * t}|${(0.012 * (w.k + (w.kind === 'pick' ? 1 : 0))).toFixed(3)}`;
+        return `card|${n}|${near ? { hand: 1.8, pick: 1.2, table: 1.18 }[w.kind] : 0.76 * t}|0`;
     },
     sync(r, s, next) {
         const moved = swapPieces(r, next).filter(([i, was, now]) => ['pick', 'table'].includes(where(i).kind) && !(was && now));

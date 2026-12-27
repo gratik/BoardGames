@@ -213,7 +213,7 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
     /// <summary>
     /// Picks a game from the open menu and waits for the question how to play. On a slow machine the menu may have
     /// been clicked twice before it showed: the second click then closes it just as the game is picked, and the pick
-    /// is lost (it stopped a deploy on 2026-12-27). So open the menu and pick again when no question comes.
+    /// is lost (the likely cause of a stopped deploy on 2026-12-27). So open the menu and pick again when no question comes.
     /// </summary>
     private async Task PickNewGameAsync(IPage page, ILocator item, string name)
     {

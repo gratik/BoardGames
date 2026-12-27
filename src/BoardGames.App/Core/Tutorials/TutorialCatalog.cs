@@ -536,7 +536,7 @@ public static class TutorialCatalog
         ]),
         new(GameType.Whispers,
         [
-            Say("There are only sixteen cards, each a character at court. The row in the middle shows all eight characters, their numbers, what they do and how many of each there are."),
+            Say("There are only sixteen cards, each a character at court (the larger court has twenty-one). The row in the middle shows all eight characters, their numbers, what they do and how many of each there are."),
             Do("First deal the cards: press the button.", 100007, 399),
             Play("You hold one card and have drawn another. Click one of them, then the player it is meant for, or its picture in the row if it is for nobody."),
             Say("The card you keep matters: if the pack runs out, the highest card wins the round. But the higher your card, the more others want to find it."),

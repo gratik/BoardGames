@@ -23,6 +23,7 @@
     <EmbeddedResource Include="Core\Words\orchard.txt" LogicalName="BoardGames.Orchard.txt" />
     <EmbeddedResource Include="Core\Words\orchard-near.txt" LogicalName="BoardGames.OrchardNear.txt" />
     <EmbeddedResource Include="Core\Words\words.txt.gz" LogicalName="BoardGames.Words.gz" />
+    <EmbeddedResource Include="Core\Words\british.txt" LogicalName="BoardGames.British.txt" />
     <EmbeddedResource Include="Core\Quiz\onions.txt" LogicalName="BoardGames.Onions.txt" />
     <EmbeddedResource Include="Core\Quiz\questions.tsv" LogicalName="BoardGames.Questions.tsv" />
     <EmbeddedResource Include="Core\World\world-map.json.gz" LogicalName="BoardGames.WorldMap.gz" />

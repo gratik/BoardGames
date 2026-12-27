@@ -15,6 +15,10 @@ namespace BoardGames.App.Core.Services;
 /// fit the blanks stand for. Rows 18 to 21: the bag (secret). A letter is 1–26 and a blank 27; on the board a
 /// blank is its letter + 50, and a tile laid this turn has + 100, as has one picked to be swapped.
 /// </para>
+/// <para>
+/// With challenges any letters may be laid. The last lay then waits in row 22 (its squares, points and owner) and its
+/// owner draws only once the next player has gone on without challenging it.
+/// </para>
 /// </summary>
 public sealed class WordweaveRules(Random random) : TableGame(random)
 {
@@ -23,6 +27,13 @@ public sealed class WordweaveRules(Random random) : TableGame(random)
     public const int Size = 30, N = WordweaveSearch.N, HandSize = 7, Tiles = 100, Blank = 27, AsBlank = 50, Fresh = 100, AllTilesBonus = 40;
     public const int Hands = 15 * Size, Points = 16 * Size, SwapCell = Points + 5, PassCell = Points + 6, DrawnCell = Points + 7, PickCell = Points + 8, Bag = 18 * Size;
     public const int DoneFrom = 200_000, BackFrom = 200_001, SwapFrom = 200_002, PassFrom = 200_003, PickFrom = 200_004, ThrowFrom = 10_000, ThrowSeeds = 80_000;
+    /// <summary>The next player's answer to a lay, and the letters a blank may be told to be.</summary>
+    public const int ChallengeFrom = 200_010, StandFrom = 200_011, LetterFrom = 200_030;
+    private const int Laid = 22 * Size, LaidScore = Laid + 7, LaidBy = Laid + 8, LaidPasses = Laid + 9;
+
+    public static readonly string[] Variants = ["Only right words can be laid", "Any word can be laid, and challenged"];
+    public static bool MayChallenge(Board board) => board.Variant == 1;
+
     public static int Middle => Cell(N / 2, N / 2);
 
     public static readonly int[] PlayerCounts = [2, 3, 4];
@@ -79,16 +90,7 @@ public sealed class WordweaveRules(Random random) : TableGame(random)
         if (!first && !fresh.Any(c => new[] { 1, -1, Size, -Size }.Any(d => OnBoard(c + d) && board.GetCount(c + d) is > 0 and < Fresh)))
             return ([], "The word must join the ones on the board.");
 
-        var lines = new List<List<int>>();
-        foreach (int c in fresh)
-            foreach (int d in new[] { 1, Size })
-            {
-                int a = c, b = c;
-                while (OnBoard(a - d) && board.GetCount(a - d) > 0) a -= d;
-                while (OnBoard(b + d) && board.GetCount(b + d) > 0) b += d;
-                if (a != b && !lines.Any(l => l[0] == a && l[1] == a + d)) lines.Add([.. Enumerable.Range(0, (b - a) / d + 1).Select(k => a + k * d)]);
-            }
-
+        var lines = LinesThrough(board, fresh);
         var blanks = fresh.Where(c => board.GetCount(c) == Fresh + Blank).ToList();
         int score = fresh.Count == HandSize ? AllTilesBonus : 0;
         foreach (var line in lines)
@@ -104,6 +106,13 @@ public sealed class WordweaveRules(Random random) : TableGame(random)
             score += sum * times;
         }
 
+        if (MayChallenge(board))
+        {
+            int[] said = SaidLetters(board, blanks.Count);
+            if (said.Contains(-1)) return ([], "Say which letter the blank stands for.");
+            return ([new Reading(said, [.. lines.Select(l => string.Concat(l.Select(c => board.GetCount(c) == Fresh + Blank ? (char)('a' + said[blanks.IndexOf(c)]) : LetterOn(board, c))))], score)], null);
+        }
+
         var good = new List<Reading>();
         string? bad = null;
         for (int pick = 0; pick < (int)Math.Pow(26, blanks.Count); pick++)
@@ -115,6 +124,74 @@ public sealed class WordweaveRules(Random random) : TableGame(random)
             if (wrong is null) good.Add(new Reading(letters, words, score)); else if (blanks.Count == 0) bad = $"{wrong.ToUpperInvariant()} isn't in the word list.";
         }
         return (good, good.Count > 0 ? null : bad ?? "No letter for the blank makes a word here.");
+    }
+
+    /// <summary>The lines of two or more letters that go through these squares.</summary>
+    private static List<List<int>> LinesThrough(Board board, IEnumerable<int> cells)
+    {
+        var lines = new List<List<int>>();
+        foreach (int c in cells)
+            foreach (int d in new[] { 1, Size })
+            {
+                int a = c, b = c;
+                while (OnBoard(a - d) && board.GetCount(a - d) > 0) a -= d;
+                while (OnBoard(b + d) && board.GetCount(b + d) > 0) b += d;
+                if (a != b && !lines.Any(l => l[0] == a && l[1] == a + d)) lines.Add([.. Enumerable.Range(0, (b - a) / d + 1).Select(k => a + k * d)]);
+            }
+        return lines;
+    }
+
+    private static char LetterOn(Board board, int cell) => (char)('a' + board.GetCount(cell) % 50 - 1);
+
+    // ── Challenges ──────────────────────────────────────────────────
+
+    /// <summary>What the player has said each blank stands for: 0–25, or −1 when not yet said.</summary>
+    private static int[] SaidLetters(Board board, int blanks) => [.. new[] { board.GetCount(PickCell) % 27 - 1, board.GetCount(PickCell) / 27 - 1 }.Take(blanks)];
+    private static int BlanksLaid(Board board) => FreshCells(board).Count(c => board.GetCount(c) == Fresh + Blank);
+
+    /// <summary>Whose word waits to be challenged or let stand; none without one.</summary>
+    public static Player Waiting(Board board) => (Player)board.GetCount(LaidBy);
+    private static List<int> LaidCells(Board board) => [.. Enumerable.Range(0, HandSize).Select(k => board.GetCount(Laid + k) - 1).Where(c => c >= 0)];
+    private static List<string> LaidWords(Board board) => [.. LinesThrough(board, LaidCells(board)).Select(l => string.Concat(l.Select(c => LetterOn(board, c)))).OrderByDescending(w => w.Length)];
+    /// <summary>Whether the word waiting would end the game: its owner has no letters left, and nor has the bag.</summary>
+    private static bool WouldEnd(Board board) => Waiting(board) != Player.None && InBag(board) == 0 && !HandCells(board, Waiting(board)).Any();
+    /// <summary>What the bag will hold once the owner of the waiting word has drawn.</summary>
+    private static int LeftInBag(Board board) => Math.Max(0, InBag(board) - (Waiting(board) == Player.None ? 0 : HandSize - HandCells(board, Waiting(board)).Count()));
+
+    private static void ClearLaid(Board board) { for (int k = 0; k <= LaidPasses - Laid; k++) board.SetCount(Laid + k, 0); }
+
+    /// <summary>The word stands: its owner draws. True when that ends the game.</summary>
+    private bool LetStand(Board board)
+    {
+        var owner = Waiting(board);
+        ClearLaid(board);
+        Draw(board, owner);
+        if (HandCells(board, owner).Any()) return false;
+        Settle(board, owner);
+        return true;
+    }
+
+    private void Challenge(Board board, Player player)
+    {
+        if (LaidWords(board).All(WordweaveSearch.IsWord))
+        {
+            // A right word: the challenger loses the turn.
+            if (LetStand(board)) return;
+            board.SetCount(PassCell, 1);
+            SetTurn(board, After(board, player));
+            return;
+        }
+        var owner = Waiting(board);
+        board.SetCount(PointsOf(owner), ScoreOf(board, owner) - board.GetCount(LaidScore));
+        foreach (int c in LaidCells(board))
+        {
+            int n = board.GetCount(c);
+            Set(board, Enumerable.Range(0, HandSize).Select(k => HandCell(owner, k)).First(h => board.GetCount(h) == 0), owner, PieceType.Mark, n > AsBlank ? Blank : n);
+            board.UndoMove(c);
+        }
+        board.SetCount(PassCell, board.GetCount(LaidPasses) + 1);
+        ClearLaid(board);
+        if (board.GetCount(PassCell) >= 2 * PlayersIn(board)) Settle(board, Player.None);
     }
 
     private static Reading Picked(Board board, List<Reading> good) => good[board.GetCount(PickCell) % good.Count];
@@ -149,6 +226,7 @@ public sealed class WordweaveRules(Random random) : TableGame(random)
 
     protected override void AddMoves(Board board, Player player, List<(int From, int To)> into)
     {
+        if (WouldEnd(board)) return;
         if (Swapping(board)) { foreach (int h in HandCells(board, player)) into.Add((-1, h)); return; }
         var free = Enumerable.Range(0, N * N).Select(i => Cell(i / N, i % N)).Where(c => board.GetCount(c) == 0).ToList();
         foreach (int h in HandCells(board, player)) foreach (int c in free) into.Add((h, c));
@@ -169,7 +247,19 @@ public sealed class WordweaveRules(Random random) : TableGame(random)
             yield return new GameAction("Never mind", BackFrom, 0);
             yield break;
         }
+        if (Waiting(board) != Player.None)
+        {
+            yield return new GameAction($"Challenge {string.Join(", ", LaidWords(board).Select(w => w.ToUpperInvariant()))}", ChallengeFrom, 0);
+            if (WouldEnd(board)) { yield return new GameAction("Let it stand", StandFrom, 0, Primary: true); yield break; }
+        }
         var (good, _) = Read(board);
+        if (MayChallenge(board) && BlanksLaid(board) is > 0 and var blanks)
+        {
+            var said = SaidLetters(board, blanks);
+            int next = Array.IndexOf(said, -1);
+            if (next >= 0) for (int l = 0; l < 26; l++) yield return new GameAction($"{(char)('A' + l)}", LetterFrom + l, 0);
+            else yield return new GameAction($"Blank is {string.Join(" and ", said.Select(b => (char)('A' + b)))}: change", PickFrom, 0);
+        }
         if (good.Count > 0)
         {
             var now = Picked(board, good);
@@ -179,7 +269,7 @@ public sealed class WordweaveRules(Random random) : TableGame(random)
         if (FreshCells(board).Count > 0) yield return new GameAction("Take them back", BackFrom, 0);
         else
         {
-            if (InBag(board) >= HandSize) yield return new GameAction("Swap letters", SwapFrom, 0);
+            if (LeftInBag(board) >= HandSize) yield return new GameAction("Swap letters", SwapFrom, 0);
             yield return new GameAction("Pass", PassFrom, 0);
         }
     }
@@ -189,6 +279,9 @@ public sealed class WordweaveRules(Random random) : TableGame(random)
 
     protected override void Play(Board board, int from, int to, Player player)
     {
+        if (from == ChallengeFrom) { Challenge(board, player); return; }
+        // Anything else lets the last word stand.
+        if (Waiting(board) != Player.None && LetStand(board)) return;
         if (from == -1) { board.SetCount(to, (board.GetCount(to) + Fresh) % (2 * Fresh)); return; }
         if (IsHand(from) || OnBoard(from))
         {
@@ -200,6 +293,11 @@ public sealed class WordweaveRules(Random random) : TableGame(random)
         }
         switch (from)
         {
+            case >= LetterFrom and < LetterFrom + 26:
+                int told = board.GetCount(PickCell);
+                board.SetCount(PickCell, told + (from - LetterFrom + 1) * (told == 0 ? 1 : 27));
+                return;
+            case PickFrom when MayChallenge(board): board.SetCount(PickCell, 0); return;
             case PickFrom: board.SetCount(PickCell, (board.GetCount(PickCell) + 1) % Read(board).Good.Count); return;
             case SwapFrom: board.SetCount(SwapCell, 1); return;
             case BackFrom:
@@ -214,10 +312,20 @@ public sealed class WordweaveRules(Random random) : TableGame(random)
             case DoneFrom:
                 var now = Picked(board, Read(board).Good);
                 int blank = 0;
+                var laid = FreshCells(board);
                 foreach (int c in FreshCells(board)) board.SetCount(c, board.GetCount(c) == Fresh + Blank ? AsBlank + now.Blanks[blank++] + 1 : board.GetCount(c) - Fresh);
                 board.SetCount(PointsOf(player), ScoreOf(board, player) + now.Score);
+                int passes = board.GetCount(PassCell);
                 board.SetCount(PassCell, 0);
                 board.SetCount(PickCell, 0);
+                if (MayChallenge(board))
+                {
+                    for (int k = 0; k < laid.Count; k++) board.SetCount(Laid + k, laid[k] + 1);
+                    board.SetCount(LaidScore, now.Score);
+                    board.SetCount(LaidBy, (int)player);
+                    board.SetCount(LaidPasses, passes);
+                    break;
+                }
                 Draw(board, player);
                 if (!HandCells(board, player).Any()) { Settle(board, player); return; }
                 break;
@@ -273,7 +381,7 @@ public sealed class WordweaveRules(Random random) : TableGame(random)
     }
 
     /// <summary>Every word this player could lay.</summary>
-    public static List<WordweaveSearch.Lay> Lays(Board board, Player player)
+    public static List<WordweaveSearch.Lay> Lays(Board board, Player player, bool bluffing = false)
     {
         var grid = new int[N * N];
         var worthless = new bool[N * N];
@@ -282,28 +390,38 @@ public sealed class WordweaveRules(Random random) : TableGame(random)
             int n = board.GetCount(Cell(i / N, i % N));
             (grid[i], worthless[i]) = (n == 0 ? -1 : n % AsBlank - 1, n > AsBlank);
         }
-        return WordweaveSearch.All(grid, worthless, RackOf(board, player), l => Values[l], i => Premium(Cell(i / N, i % N)), AllTilesBonus);
+        return WordweaveSearch.All(grid, worthless, RackOf(board, player), l => Values[l], i => Premium(Cell(i / N, i % N)), AllTilesBonus, bluffing);
     }
 
     protected override int Choose(Board board, Player player, Difficulty difficulty)
     {
         if (Swapping(board)) return Encode(BackFrom, 0);
         if (FreshCells(board).Count > 0) return Encode(BackFrom, 0);
+        if (Waiting(board) != Player.None && Doubts(LaidWords(board), difficulty)) return Encode(ChallengeFrom, 0);
+        if (WouldEnd(board)) return Encode(StandFrom, 0);
         var lays = Lays(board, player);
         var rack = RackOf(board, player);
         // The easier levels don't know the long words, nor always see the best place.
         if (difficulty == Difficulty.Easy) lays = [.. lays.Where(l => l.Length <= 4)];
         else if (difficulty == Difficulty.Medium) lays = [.. lays.Where(l => l.Length <= 6)];
+        bool bluff = MayChallenge(board) && Random.NextDouble() < difficulty switch { Difficulty.Easy => 0.15, Difficulty.Medium => 0.1, _ => 0.05 };
+        if (bluff)
+        {
+            static string KeyOf(WordweaveSearch.Lay l) => string.Join(',', l.Tiles);
+            var known = Lays(board, player).Select(KeyOf).ToHashSet();
+            var made = Lays(board, player, bluffing: true).Where(l => !known.Contains(KeyOf(l))).OrderByDescending(l => l.Score).Take(5).ToList();
+            if (made.Count > 0) lays = [made[Random.Next(made.Count)]];
+        }
         if (lays.Count == 0)
         {
-            if (InBag(board) < HandSize) return Encode(PassFrom, 0);
+            if (LeftInBag(board) < HandSize) return Encode(PassFrom, 0);
             var clicks = new List<int> { Encode(SwapFrom, 0) };
             clicks.AddRange(HandCells(board, player).Where(h => board.GetCount(h) != Blank).Select(h => Encode(-1, h)));
             if (clicks.Count == 1) return Encode(PassFrom, 0);
             clicks.Add(Encode(ThrowFrom + Random.Next(ThrowSeeds), 0));
             return Plan(board, player, clicks);
         }
-        var ranked = lays.OrderByDescending(l => l.Score + Random.NextDouble() * 0.1 + (difficulty is Difficulty.Easy or Difficulty.Medium ? 0 : Keep(rack, l, InBag(board)))).ToList();
+        var ranked = lays.OrderByDescending(l => l.Score + Random.NextDouble() * 0.1 + (difficulty is Difficulty.Easy or Difficulty.Medium ? 0 : Keep(rack, l, LeftInBag(board)))).ToList();
         var pick = difficulty switch
         {
             Difficulty.Easy => ranked[Random.Next(ranked.Count / 4, Math.Max(ranked.Count / 4 + 1, ranked.Count * 3 / 4))],
@@ -318,8 +436,21 @@ public sealed class WordweaveRules(Random random) : TableGame(random)
             hand.Remove(h);
             steps.Add(Encode(h, Cell(cell / N, cell % N)));
         }
+        if (MayChallenge(board)) steps.AddRange(pick.Tiles.Where(t => t.Blank).OrderBy(t => t.Cell).Select(t => Encode(LetterFrom + t.Letter, 0)));
         steps.Add(Encode(DoneFrom, 0));
         return Plan(board, player, steps);
+    }
+
+    /// <summary>Whether the computer challenges: the easier levels miss wrong words, and now and then doubt a right one.</summary>
+    private bool Doubts(List<string> words, Difficulty difficulty)
+    {
+        bool wrong = !words.All(WordweaveSearch.IsWord);
+        double chance = (difficulty, wrong) switch
+        {
+            (Difficulty.Easy, true) => 0.35, (Difficulty.Medium, true) => 0.65, (_, true) => 0.95,
+            (Difficulty.Easy, _) => words[0].Length > 4 ? 0.05 : 0, (Difficulty.Medium, _) => words[0].Length > 6 ? 0.05 : 0, _ => 0
+        };
+        return Random.NextDouble() < chance;
     }
 
     /// <summary>What the letters kept are worth: blanks and an S are saved, doubles and a lopsided rack are not.</summary>
@@ -342,8 +473,10 @@ public sealed class WordweaveRules(Random random) : TableGame(random)
     protected override string? Hint(Board board, Player player, Func<Player, string> name)
     {
         if (Swapping(board)) return "Click the letters you want to swap. It uses up your turn.";
+        if (Waiting(board) != Player.None)
+            return $"{name(Waiting(board))} laid {string.Join(", ", LaidWords(board).Select(w => w.ToUpperInvariant()))}. Challenge it if you think it's wrong, or {(WouldEnd(board) ? "let it stand" : "take your turn")}.";
         if (FreshCells(board).Count == 0) return $"Lay a word: click a letter, then a square. {InBag(board)} left in the bag.";
-        return Read(board).Trouble ?? "That works. Play it, or go on.";
+        return Read(board).Trouble ?? (MayChallenge(board) ? "Play it if you trust it: nobody has checked it." : "That works. Play it, or go on.");
     }
 
     public override string? Describe(Board before, Board after, int from, int to, Player mover)
@@ -355,8 +488,13 @@ public sealed class WordweaveRules(Random random) : TableGame(random)
             var now = Picked(before, good);
             return $"{string.Join(", ", now.Words.OrderByDescending(w => w.Length).Select(w => w.ToUpperInvariant()))}: {PointsWord(now.Score)}";
         }
+        if (from == ChallengeFrom)
+        {
+            var wrong = LaidWords(before).Where(w => !WordweaveSearch.IsWord(w)).Select(w => w.ToUpperInvariant()).ToList();
+            return wrong.Count > 0 ? $"Challenged: {string.Join(", ", wrong)} isn't a word, and is taken back" : "Challenged, but it is a word: the turn is lost";
+        }
         // Which letter was moved is for its owner alone until the word is played.
-        return from switch { -1 => "Picked a letter to swap", BackFrom => "Took them back", SwapFrom => "Swapping…", PassFrom => "Pass", PickFrom => "Changed the blank", >= ThrowFrom => "Swapped letters", _ => OnBoard(to) ? "Laid a letter" : "Took one back" };
+        return from switch { -1 => "Picked a letter to swap", BackFrom => "Took them back", SwapFrom => "Swapping…", PassFrom => "Pass", PickFrom => "Changed the blank", StandFrom => "Let it stand", >= LetterFrom and < LetterFrom + 26 => "Named the blank", >= ThrowFrom => "Swapped letters", _ => OnBoard(to) ? "Laid a letter" : "Took one back" };
     }
 
     // ── How the cells look ──────────────────────────────────────────
