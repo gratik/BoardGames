@@ -160,7 +160,7 @@ public static class PieceVisibility
     public static Player Viewer(GameMode mode, Player currentPlayer, Player humanSide) => mode switch
     {
         GameMode.Online => humanSide,
-        GameMode.PvC => humanSide == Player.O ? Player.O : Player.X,
+        GameMode.PvC => humanSide == Player.None ? Player.X : humanSide,
         _ => currentPlayer,
     };
 }
