@@ -132,7 +132,7 @@ const flower = [null,
         }
     },
     (g, n) => { // paulownia: broad leaves with upright flowers
-        for (const [x, y, a, len] of [[50, 128, 2.7, 44], [50, 128, 0.44, 44], [50, 126, 1.57, 34]]) leaf(g, x, y, len, a, n === 3 ? '#b9892c' : DEEP, 0.55);
+        for (const [x, y, a, len] of [[50, 128, 2.7, 44], [50, 128, 0.44, 44], [50, 126, 1.57, 34]]) leaf(g, x, y, len, a, n === 1 ? '#c9982c' : DEEP, 0.55);
         for (const [x, top] of [[28, 86], [50, 62], [72, 86]]) { line(g, '#4a6b3a', 2.4, [[x, 128], [x, top]]); for (let k = 0; k < (x === 50 ? 6 : 4); k++) for (const q of [-1, 1]) oval(g, x + q * 5.5, top + 5 + k * 8.5, 5, 3.6, q * 0.5, k % 2 ? '#8a5fc0' : '#6a3fa0'); disc(g, x, top, 4, '#a887d8'); }
     },
 ];

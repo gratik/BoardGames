@@ -534,6 +534,17 @@ public static class TutorialCatalog
             Say("If you like how the discs lie, you can keep one back so as not to spoil it. It still counts as used."),
             Say("The side that scores pitches first in the next end. First to the target wins. " + Finish),
         ]),
+        new(GameType.Hanahuda,
+        [
+            Say("Hanahuda is Palau's game with the flower cards. There are twelve flowers, one for each month, and four cards of each. The number in the corner is the month."),
+            Do("First deal the cards: press the button.", 100007, 255),
+            Say("Your hand is in front of you, and ten cards lie face up in the middle, the field. You take cards by matching months."),
+            Play("Click a card in your hand, then a card of the same month on the field to take both. If nothing matches, your card has to stay on the field."),
+            Say("After your card, the top card of the pack is turned over, and it takes a match in the same way. What you take lies in front of you, sorted into fifties, ribbons, tens and plains."),
+            Say("Sets of taken cards score when the round ends. The three ribbons with writing are worth 150, and the boar, the deer and the butterflies 300. The crane, the moon and the phoenix are worth 300, and more with the curtain and the rain man."),
+            Say("All six fifties are Arasi, worth 1,000, and any seven ribbons are Nanatang, worth 700. With either you may end the round at once. Then only that set scores, and nobody else gets anything."),
+            Say("The first to 2,000 wins. The help lists every set. " + Finish),
+        ]),
         new(GameType.KoiKoi,
         [
             Say("These are Japan's flower cards. There are twelve flowers, one for each month, and four cards of each. The number in the corner is the month."),
