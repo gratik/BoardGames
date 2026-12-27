@@ -23,7 +23,7 @@ Test projects:
 
 ## 3D smoke test
 
-`BoardSmokeTests.EveryGame_RendersIn3D_WithoutConsoleErrors` runs the real app in-process (`WebApplicationFactory<Program>` with `UseKestrel(0)`, so a real port) and drives it with Playwright in headless **Edge, or Chrome if Edge is missing**. It uses the browser already installed on the machine (`Channel = "msedge"` / `"chrome"`), so there is no `playwright install` step. Software WebGL flags (`--use-angle=swiftshader`) let it run without a GPU.
+`BoardSmokeTests.EveryGame_RendersIn3D_WithoutConsoleErrors` runs the real app in-process (`WebApplicationFactory<Program>` with `UseKestrel(0)`, so a real port) and drives it with Playwright in headless **Edge, or Chrome if Edge is missing**. It uses the browser already installed on the machine (`Channel = "msedge"` / `"chrome"`), so there is no `playwright install` step. Three browsers share the games out between them, which keeps it to about six minutes on four cores (one alone passed CI's time limit on 2026-12-27). Software WebGL flags (`--use-angle=swiftshader`) let it run without a GPU.
 
 For every game in `GameCatalog.All` it picks the game from the header picker, waits for the board, hovers the canvas and clicks the first cell. It fails if:
 
