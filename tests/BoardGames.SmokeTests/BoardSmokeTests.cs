@@ -215,8 +215,13 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         var menu = page.Locator(".game-picker-menu");
         for (var attempt = 0; attempt < 20 && !await menu.IsVisibleAsync(); attempt++)
         {
-            await page.ClickAsync(".game-picker-button");
-            try { await menu.WaitForAsync(new() { Timeout = 1500 }); }
+            // On a slow machine the menu can open after the wait below, just as the next click starts;
+            // its backdrop then blocks that click, so give up quickly and look again.
+            try
+            {
+                await page.ClickAsync(".game-picker-button", new() { Timeout = 3000 });
+                await menu.WaitForAsync(new() { Timeout = 1500 });
+            }
             catch (TimeoutException) { }
         }
         await menu.WaitForAsync(new() { Timeout = 5000 });

@@ -159,5 +159,7 @@ public enum GameType
     Continents,
     BlackthornManor,
     Rattletrap,
-    PennyDrops
+    PennyDrops,
+    Muddle,
+    Firebreak
 }

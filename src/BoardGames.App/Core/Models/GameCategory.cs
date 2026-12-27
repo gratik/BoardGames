@@ -190,9 +190,11 @@ public static class GameCategories
         [GameType.Rattletrap] = GameCategory.Skill,
         [GameType.MarketTown] = GameCategory.CardsAndTiles,
         [GameType.BranchLines] = GameCategory.LinesAndConnections,
+        [GameType.Firebreak] = GameCategory.Territory,
         [GameType.Landfall] = GameCategory.Territory,
         [GameType.Continents] = GameCategory.Capture,
         [GameType.BlackthornManor] = GameCategory.Deduction,
+        [GameType.Muddle] = GameCategory.CardsAndTiles,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>

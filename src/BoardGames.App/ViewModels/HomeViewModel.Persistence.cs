@@ -1,6 +1,7 @@
 using BoardGames.App.Core.Personalities;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
+
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
 using BoardGames.App.Core.Services.Interfaces;
@@ -170,18 +171,20 @@ public sealed partial class HomeViewModel
         var reference = Mode == GameMode.PvC ? HumanSide : Mode == GameMode.Online ? Seat : Player.X;
         var referenceWins = reference.WinFor();
         // Patience isn't played against anyone, so it stays out of the vs-computer tallies; its own record (below) keeps the deals solved.
-        if (!IsSolo)
+        if (!IsSolo && !(Mode == GameMode.CvC && _engine.Result.IsShared()))
         switch (_engine.Result)
         {
             case GameResult.Draw: await _statsService.IncrementDrawAsync(Mode); break;
+            case GameResult.SharedLoss: await _statsService.IncrementLossAsync(Mode); break;
+            case GameResult.SharedWin:
             case var r when r == referenceWins: await _statsService.IncrementWinAsync(Mode); break;
             case var r when r.IsWin(): await _statsService.IncrementLossAsync(Mode); break;
         }
 
-        // Per-game records only count games that are yours to win: against the computer or online.
-        if (_progress is not null && Mode is GameMode.PvC or GameMode.Online)
+        // A local crew shares one browser record. Online, each seated person records the result.
+        if (_progress is not null && (Mode is GameMode.PvC or GameMode.Online || Mode == GameMode.PvP && _engine.Result.IsShared()))
         {
-            var outcome = _engine.Result == GameResult.Draw ? Outcome.Draw : _engine.Result == referenceWins ? Outcome.Win : Outcome.Loss;
+            var outcome = _engine.Result == GameResult.Draw ? Outcome.Draw : _engine.Result.WonBy(reference) ? Outcome.Win : Outcome.Loss;
             // A solved deal is no win over the computer, whatever the hint level: no "beat it on Hard" credit.
             int? before = Progress.RecordFor(SelectedGame).Rating;
             var earned = await _progress.RecordGameAsync(SelectedGame, outcome, _engine.MoveHistory.Count, IsSolo ? Difficulty.Medium : Difficulty, Mode);

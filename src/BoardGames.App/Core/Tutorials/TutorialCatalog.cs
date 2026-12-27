@@ -632,6 +632,14 @@ public static class TutorialCatalog
             Say("Engines go with any colour. If you take one that lies open, it is the only card you take that turn."),
             Say("When someone has two carriages or fewer left, everyone has one more turn. Tickets you haven't finished cost their points. " + Finish),
         ]),
+        new(GameType.Firebreak,
+        [
+            Say("Save the country together. Everyone needs the same four containment plans."),
+            Do("Call the crew to the station.", 100007, 323),
+            Play("Follow a pale road or tap a town card to fly. Use the controls below the table to finish your turn."),
+            Say("Tackle towns with three fires first. A fourth spreads fire along every road."),
+            Say("Meet and choose Share a card. Bring five matching cards to a station and choose Make a plan. Watch the track above the map for ticks and the remaining supply.")
+        ]),
         new(GameType.Landfall,
         [
             Say("Settle the island. The first to ten points wins: a camp is worth one and a town two."),
@@ -1310,6 +1318,15 @@ public static class TutorialCatalog
             Say("The star tiles are jokers and stand for anything."),
             Play("Discard the tile that fits least."),
             Say("Fine hands pay more: two colours, one colour or seven doubles. " + Finish),
+        ]),
+        new(GameType.Muddle,
+        [
+            Say("One player is the Muddler and makes a mess. The other is the Tidier, who slides counters into patterns. Then you swap, and the better Tidier wins."),
+            Do("First fill the bag: press the button.", 100007, 168),
+            Play("You are the Muddler. The next counter from the bag is shown beside the board. Put it on any empty square."),
+            Say("The Tidier may slide one counter in a straight line, as far as the way is clear, or pass."),
+            Say("A run in a row or column scores its length if its colours read the same both ways. Red, blue, red scores three. Red, red, red scores seven: two, two and three."),
+            Say("The round ends when the board is full. " + Finish),
         ]),
     }.ToDictionary(t => t.Game);
 

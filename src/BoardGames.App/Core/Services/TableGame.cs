@@ -126,10 +126,14 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
         {
             board.SetCount(TurnCellOf(board), (int)Stage.Playing);
             Deal(board, new Random(from - DealFrom));
+            RefreshTable(board);
             return;
         }
         Play(board, from, to, player);
+        RefreshTable(board);
     }
+
+    protected virtual void RefreshTable(Board board) { }
 
     public IReadOnlyList<GameAction> GetActions(Board board, Player player) => !CanAct(board, player) ? []
         : StageOf(board) == Stage.Undealt ? [new GameAction(DealLabel, DealFrom + Random.Next(Seeds), TurnCellOf(board), Primary: true)]
@@ -174,7 +178,7 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
     {
         if (!CanAct(board, player)) return null;
         if (StageOf(board) == Stage.Undealt) return Encode(DealFrom + Random.Next(Seeds), TurnCellOf(board));
-        if (_plan.TryGetValue(Fingerprint(board), out int planned)
+        if (_plan.Count != 0 && _plan.TryGetValue(Fingerprint(board), out int planned)
             && (GetValidDestinations(board, planned / 10000 - 1, player).Contains(planned % 10000) || AllowsHidden(board, player, planned / 10000 - 1, planned % 10000))) return planned;
         return Choose(board, player, difficulty);
     }

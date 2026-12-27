@@ -9,6 +9,13 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 ## Bugs and niggles
 
+- [ ] **Turn to Stone** (2026-12-27). The full suite during Firebreak review flagged `EachLevel_BeatsTheOneBelow`. Check the win thresholds under concurrent test load.
+
+- [ ] **Music style** (2026-12-27). Browser checks for Firebreak exposed a missing BPM. Tilewright, Whispers and Market Town also select `lute`, an instrument without a matching style in `music.js`. Check playback on these tables.
+
+- [ ] **Go timing test** (2026-12-27). During the full Firebreak test run, `Computer_On19x19_AnswersQuickly_InTheMiddleGame` took 5.5 seconds against its five-second limit. It passed in isolation. Check how sensitive this test is to concurrent work.
+- [ ] **Move History** (2026-12-27). After the first deal in Firebreak on a phone, the history heading says “1 moves”. Check singular wording after the first move in any game.
+
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
 
 ## Improvements
@@ -23,6 +30,8 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **7/10 — Alquerque draws.** After tuning, 23 of 30 Medium games drew on seed 402. Review endgame cycles and the two choices after 27→20. Only add a defensive puzzle if a missed escape is confirmed.
 
 ## Rules left out, to add later
+
+- [ ] **Firebreak**. Stations are unlimited, with no relocation. Event targets are chosen by the holder between reveals. A flare chain still resolves in one move.
 
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
@@ -122,11 +131,10 @@ Free to play, using the inventors' own names:
 Well-known modern ways of playing, under our own names and looks (only the way of playing is borrowed):
 
 
-Also worth a look, from an earlier list: Entropy (1977) and Black Box (1976, solo deduction).
+Also worth a look, from an earlier list: Black Box (1976, solo deduction).
 
 ## Our own versions of popular modern games
 
 Barry asked for open-source or derived versions of popular games. Game rules can be used freely; names, art, characters and look can't, so each gets its own name and look. Open-source versions exist for some (noted), but they're in other languages and licences (often GPL), so they're a reference for rules, not code to copy. Already in the app, so left out: Monopoly (The Landlord's Game), The Game of Life (Swings and Roundabouts), Jenga (Timberstack), Sorry! (Knockabout), Yahtzee (Yacht), Stratego (L'Attaque), Carcassonne (Shires), Boggle (Letter Maze), Battleship, Connect Four, Othello, Mastermind (Code Breaker), Guess Who (Face Facts), Quoridor (Hedgerow), Quarto (Fourfold), Abalone (Overboard), Ataxx (Outbreak).
 
-- [ ] **Working together against the board** (like Pandemic): the first fully cooperative game in the app.
 - [ ] **Word spies** (like Codenames): give one-word clues to find your team's words. Hard: the computer needs a sense of word meaning.

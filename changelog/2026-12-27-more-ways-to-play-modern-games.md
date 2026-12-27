@@ -1,0 +1,11 @@
+- New: Homeworlds for three and four star empires
+- New: Wordweave where any word can be laid, and the next player may challenge it
+- New: Tile Rummy as a match of four rounds, with a two-minute clock on each turn, or with jokers that must be replaced
+- New: Tilewright with an open wall, where you choose which column each tile goes in
+- New: Whispers at Court with a larger court of 21 cards, and for five and six players
+- New: Picnic for five players
+- New: Crazy Eights where you answer a two with a two and must say "last card"
+- New: Sneezing Dragons where everyone is asked whether they want to say Nuh-uh
+- Better: Wordweave knows British spellings such as favourite and kilometre
+- Better: In Lapidary you may pay gold to keep a gem, and choose between patrons who call together
+- Better: Homeworlds computers no longer go round in circles
