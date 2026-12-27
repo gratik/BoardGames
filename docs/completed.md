@@ -5,6 +5,10 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 ## 2026-12-27
 
 - **Truco (Argentina).** Added the two-player and partnership game to 30 on the shared Spanish card table with separate Envido and Truco bets and computer players that sample unseen cards.
+- [x] **Backlog brought up to date** (Barry, 2026-12-27): checked against what is built. Finished and repeated entries came out, the 16 countries without a game are in one list, and the world coverage counts were worked out again.
+- [x] **No music at four tables** (2026-12-27): Tilewright, Whispers at Court, Market Town and Continents named a style that `music.js` didn't have, so nothing played. Found during Firebreak's browser checks. `ScriptSanityTests` now checks every game's style.
+- [x] **Lessons stuck at the Deal button** in 24 games, and **buttons that did nothing**: the next round in Muddle and Whispers at Court, swapping in Motley and Wordweave (2026-12-27).
+- [x] **A quicker, sturdier update** (2026-12-27): the 3D smoke test had outgrown the 20-minute limit and stopped a deploy. The games are now shared between three jobs, and a build and deploy takes about 12 minutes.
 - [x] **Tests on a busy PC** (2026-12-27): time limits on computer players are tried three times (`Timing.Within`), and tests that wait for a timer leave xUnit's test threads (`Timing.LeaveTheTestQueue`), where they could wait half a minute behind other classes.
 - [x] **"1 moves"** in the move history (2026-12-27).
 - **Private hands in seats three to six.** Against the computer, a person in one of these seats was treated as the first player, and could be shown that hand instead of their own. Found while building Mus, and fixed for every game in `PieceVisibility.Viewer`.
