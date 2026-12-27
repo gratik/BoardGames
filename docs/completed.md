@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
+- [x] **Picnic, crackers in four shapes** (2026-12-27): a set-collecting dish and a menu that has it, after the publisher's rules of the party set. The surprise menu leaves them out, as saved games deal it again.
 - [x] **Turn to Stone's strength tests** (2026-12-27): they count the positions Hard looks into instead of timing it, so a busy PC gives the same result.
 - [x] **Wordweave, anyone may challenge** (2026-12-27): a rule set for three or four where the others are asked about a word before the next player goes on. A wrong challenge out of turn costs the next turn.
 - [x] **Konter a Matt, drawn hands carried over** (2026-12-27): a rule set where a hand of 20 points each adds what it counted to the next one.

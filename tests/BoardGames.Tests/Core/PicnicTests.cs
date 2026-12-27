@@ -86,6 +86,15 @@ public class PicnicTests
     [InlineData(6, Grapes, Grapes)]
     [InlineData(0, Grapes, Grapes, Grapes)]
     [InlineData(6, OneGlass, TwoGlasses, Soup, ThreeGlasses, Teapot)]
+    [InlineData(1, RoundCracker)]
+    [InlineData(4, RoundCracker, SquareCracker)]
+    [InlineData(9, RoundCracker, SquareCracker, TriangleCracker)]
+    [InlineData(16, RoundCracker, SquareCracker, TriangleCracker, StarCracker)]
+    [InlineData(10, RoundCracker, TriangleCracker, SquareCracker, SquareCracker)]
+    [InlineData(5, TriangleCracker, SquareCracker, SquareCracker)]
+    [InlineData(32, RoundCracker, RoundCracker, SquareCracker, SquareCracker, TriangleCracker, TriangleCracker, StarCracker, StarCracker)]
+    [InlineData(2, RoundCracker, RoundCracker)]
+    [InlineData(12, RoundCracker, SquareCracker, TriangleCracker, Teapot)]
     public void WhatABlanketIsWorth(int points, params int[] cards) => Assert.Equal(points, Blankets.Worth([.. cards]));
 
     [Fact]
@@ -169,8 +178,52 @@ public class PicnicTests
         Assert.Equal([12, 0], b.PieScore());
     }
 
+    [Fact]
+    public void SurpriseMenu_IsStillTheOldDeal()
+    {
+        int[] expected = [200694, 903152, 217076, 339956, 813042, 293874, 266238, 873460, 176120, 587760];
+        for (int seed = 0; seed < 10; seed++)
+        {
+            var rules = new P(new Random(seed));
+            var board = new Board(new BoardConfiguration(P.Size, P.Size) { Players = 3, Variant = 3 });
+            rules.InitializeBoard(board);
+            rules.ExecuteMove(board, P.DealFrom + seed, board.CellCount - 1, Player.X);
+            Assert.Equal(expected[seed], board.GetCount(P.MenuCell));
+        }
+    }
+
+    [Fact]
+    public void OlderMenus_MediumGamesAreTheSame()
+    {
+        int[][][] expected =
+        [
+            [[64,50],[42,59],[50,61],[49,54],[59,32],[46,44],[51,41],[54,58],[63,50],[50,43]],
+            [[52,45],[67,39],[63,59],[49,62],[63,56],[60,37],[57,57],[65,65],[50,53],[62,66]],
+            [[50,51],[42,48],[49,67],[49,59],[50,57],[59,46],[76,60],[53,48],[47,36],[57,55]],
+            [[52,58],[50,64],[64,65],[53,42],[46,41],[63,65],[65,65],[69,64],[62,76],[55,64]]
+        ];
+        for (int variant = 0; variant < 4; variant++)
+        for (int seed = 0; seed < 10; seed++)
+        {
+            var rules = new P(new Random(seed));
+            var board = new Board(new BoardConfiguration(P.Size, P.Size) { Players = 2, Variant = variant });
+            rules.InitializeBoard(board);
+            rules.ExecuteMove(board, P.DealFrom + seed, board.CellCount - 1, Player.X);
+            for (int k = 0; k < 400 && rules.CheckResult(board) == GameResult.InProgress; k++)
+            {
+                var p = P.ToAct(board);
+                int move = rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+            }
+            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+            Assert.Equal(expected[variant][seed][0], rules.ScoreOf(board, Player.X));
+            Assert.Equal(expected[variant][seed][1], rules.ScoreOf(board, Player.O));
+        }
+    }
+
     [Theory]
     [InlineData(1, 2), InlineData(2, 2), InlineData(2, 5), InlineData(3, 3), InlineData(3, 5)]
+    [InlineData(4, 2), InlineData(4, 5)]
     public void EveryMenu_HasCardsEnough_AndIsPlayedToTheEnd(int variant, int players)
     {
         for (int seed = 0; seed < 6; seed++)
@@ -182,13 +235,14 @@ public class PicnicTests
             int menu = board.GetCount(P.MenuCell), all = P.PackOf(menu).Sum();
             Assert.InRange(all, players * P.HandSize(players) * P.Rounds, 108);
             Assert.False(players == 2 && (menu >> Olives & 1) == 1);
-            while (rules.CheckResult(board) == GameResult.InProgress)
+            for (int k = 0; k < 400 && rules.CheckResult(board) == GameResult.InProgress; k++)
             {
                 var p = P.ToAct(board);
                 int move = rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value;
                 rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
                 Assert.Equal(menu, board.GetCount(P.MenuCell));
             }
+            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
         }
     }
 }

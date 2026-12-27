@@ -1,0 +1,1 @@
+- New: Picnic has a menu with crackers in four shapes, worth more the more different shapes you collect
