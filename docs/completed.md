@@ -7,6 +7,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 - **Private hands in seats three to six.** Against the computer, a person in one of these seats was treated as the first player, and could be shown that hand instead of their own. Found while building Mus, and fixed for every game in `PieceVisibility.Viewer`.
 - [x] **Six Feathers: Report this question** (2026-12-27): a secondary button copies the question number, subject, text, choices and right answer for Barry to review. Nothing is sent anywhere.
 - **Working together against the board.** Firebreak gives two to four players open hands, a shared wildfire map and a single crew win or loss. It was held back for one update on 2026-12-27: painting its map through the coastline froze Edge for four seconds without a graphics card, which stopped two deploys. The land is now cut to the coast once.
+- **Sprouts held the server up.** Pointing at a spot took the server about three seconds, longer on a busy machine, because every cell asked the rules again what could be clicked and each free cell copied the board. `GameBoard` now asks once for each drawing, which helps every game, and Sprouts checks each cell without a copy. Found when the 3D browser test stopped at the next game's menu.
 
 ## Modern games · 2026-12-27
 
