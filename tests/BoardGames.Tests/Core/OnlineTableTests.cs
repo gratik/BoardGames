@@ -42,6 +42,37 @@ public class OnlineTableTests
     }
 
     [Fact]
+    public async Task HomeworldsSeatsAndSpectatorSeeOnlyTheirOwnAndPublicRoles()
+    {
+        var rooms = new OnlineRoomService(Scopes());
+        var config = new BoardConfiguration(28, 28) { Players = 3, Variant = HomeworldsRules.Secret };
+        var room = await rooms.CreateAsync("ann", "Ann", GameType.Homeworlds, config, "a");
+        foreach (var id in new[] { "bob", "cat", "dan" }) rooms.Join(room.Code, id, id, id);
+        Assert.Equal(Player.None, room.SeatOf("dan"));
+        Assert.False(await room.MoveAsync(Player.None, TableGame.DealFrom, 0));
+        Assert.True(await room.MoveAsync(Player.X, TableGame.DealFrom, 0));
+        var engine = room.Engine;
+        foreach (var id in new[] { "ann", "bob", "cat", "dan" })
+        {
+            var viewer = room.SeatOf(id);
+            var scene = BoardSceneState.Build(engine, new(), [], null, viewer: viewer);
+            Assert.Empty(scene.LastMove);
+            Assert.DoesNotContain(TableGame.DealFrom, scene.Counts);
+            foreach (var side in room.Seats)
+                Assert.Equal(viewer == side, HomeworldsRules.Role(engine.Board, side, viewer) != null);
+        }
+        // South is Evil. Sacrificing the only ship and ending the turn awards both Good seats the win.
+        foreach (int k in new[] { 10, 2, 8, 9, 2, 8, 10, 2, 8 })
+            Assert.True(await room.MoveAsync(engine.CurrentPlayer, -1, HomeworldsRules.BankCell(k)));
+        Assert.True(await room.MoveAsync(Player.X, HomeworldsRules.ActFrom + 4, 0));
+        Assert.True(await room.MoveAsync(Player.X, -1, HomeworldsRules.ShipCell(0, 0, 8)));
+        Assert.True(await room.MoveAsync(Player.X, HomeworldsRules.EndFrom, 0));
+        Assert.Equal($"{room.NameOf(Player.O)} and {room.NameOf(Player.P3)}", engine.WinnerNames(room.NameOf));
+        Assert.Equal("Evil", HomeworldsRules.Role(engine.Board, Player.X, Player.None));
+        Assert.Null(HomeworldsRules.Role(engine.Board, Player.O, Player.None));
+    }
+
+    [Fact]
     public async Task ARoomForFour_HasFourSeats_AndWaitsUntilTheyAreFilled()
     {
         var rooms = new OnlineRoomService(Scopes());

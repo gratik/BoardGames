@@ -20,7 +20,7 @@ namespace BoardGames.App.Core.Services;
 /// work on <see cref="Galaxy"/>, which reads the grid and writes it back.
 /// </para>
 /// </summary>
-public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions, IPositionHistoryRules, ICellLook
+public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions, IPositionHistoryRules, ICellLook, IPartnerships
 {
     public GameType Type => GameType.Homeworlds;
 
@@ -31,7 +31,43 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
     private const int Sacrifice = 5;
 
     public static readonly int[] PlayerCounts = [2, 3, 4];
-    public static readonly string[] Variants = ["Knock out the empire that plays after you", "Last empire standing"];
+    public static readonly string[] Variants = ["Knock out the empire that plays after you", "Last empire standing", "Good vs. Evil"];
+    public const int Secret = 2;
+    private const int DealCell = StateRow * Size + 8, RevealedCell = DealCell + 1;
+    public static bool SecretGame(Board board) => IsValidBoard(board) && board.Players is 3 or 4 && board.Variant == Secret;
+    public static bool Eliminated(Board board, Player seat) =>
+        (board.GetCount(StateRow * Size + 6) & (1 << ((int)seat - 1))) != 0;
+
+    public static Board PublicBoard(Board board)
+    {
+        var copy = board.Clone();
+        copy.SetCount(DealCell, 0);
+        return copy;
+    }
+
+    /// <summary>How long Hard may weigh the others' answers in a game with secret roles.</summary>
+    public int RoleThinkMs { get; init; } = 700;
+
+    private static bool Waiting(Board board) => SecretGame(board) && board.GetCount(DealCell) == 0;
+    private int Deal() => TableGame.DealFrom + _random.Next(TableGame.Seeds);
+    bool ICellLook.IsSecret(int cell) => cell == DealCell;
+
+    // The seed selects one of the equally likely sets of Evil seats.
+    private static int EvilMask(int players, int deal) => players == 3
+        ? 1 << ((deal - TableGame.DealFrom) % 3)
+        : ((deal - TableGame.DealFrom) % 6) switch { 0 => 3, 1 => 5, 2 => 9, 3 => 6, 4 => 10, _ => 12 };
+
+    public static string? Role(Board board, Player seat, Player viewer)
+    {
+        if (!SecretGame(board) || Waiting(board) || seat == Player.None || (int)seat > board.Players) return null;
+        int bit = 1 << ((int)seat - 1);
+        if (seat != viewer && (board.GetCount(RevealedCell) & bit) == 0) return null;
+        return (EvilMask(board.Players, board.GetCount(DealCell)) & bit) == 0 ? "Good" : "Evil";
+    }
+
+    public bool ArePartners(Board board, Player a, Player b) =>
+        SecretGame(board) && board.GetCount(StateRow * Size + 7) != 0 && Role(board, a, a) == "Good" && Role(board, b, b) == "Good";
+
     private static readonly string[] Empires = ["South", "North", "West", "East"];
     private const int Drawn = 9;
 
@@ -76,7 +112,26 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
         public readonly int Sides, Room;
         private readonly bool _last;
         /// <summary>With three or more: a bit for each empire knocked out, and who has won (1 to 4, 9 for no one).</summary>
-        public int Out, Won;
+        public int Out, Won, Revealed;
+        private int _deal;
+        public bool Roles => _deal != 0;
+        public int Evil { get; private set; }
+        // Search copies hold only the acting seat's information. Never resolve
+        // a hypothetical knockout against the actual hidden assignment.
+        public static Galaxy ForSearch(Board board)
+        {
+            if (!SecretGame(board)) return new Galaxy(board);
+            var g = new Galaxy(board, publicOnly: true);
+            foreach (var seat in PlayerTurns.InPlay(g.Sides))
+                if (Role(board, seat, PlayerOf(g.Side)) == "Evil") g.Evil |= 1 << ((int)seat - 1);
+            return g;
+        }
+
+        public void Assign(int deal)
+        {
+            _deal = deal;
+            Evil = EvilMask(Sides, deal);
+        }
 
         /// <summary>One piece of every kind for each player, and one more.</summary>
         public Galaxy(int sides = 2, bool last = false)
@@ -91,9 +146,10 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
             g.Stars.CopyTo(Stars, 0); g.Ships.CopyTo(Ships, 0); g.Bank.CopyTo(Bank, 0);
             (Side, Mode, Left, Done, Picks, Fresh) = (g.Side, g.Mode, g.Left, g.Done, g.Picks, g.Fresh);
             (Out, Won) = (g.Out, g.Won);
+            (_deal, Evil, Revealed) = (g._deal, g.Evil, g.Revealed);
         }
 
-        public Galaxy(Board board) : this(Math.Clamp(board.Players, 2, 4), board.Variant == 1)
+        public Galaxy(Board board, bool publicOnly = false) : this(Math.Clamp(board.Players, 2, 4), board.Variant == 1)
         {
             for (int s = 0; s < Room; s++)
             {
@@ -102,6 +158,12 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
             }
             for (int k = 0; k < Kinds; k++) Bank[k] = (byte)board.GetCount(BankCell(k));
             int at = StateRow * Size;
+            if (SecretGame(board) && !Waiting(board))
+            {
+                if (publicOnly) _deal = -1;
+                else Assign(board.GetCount(DealCell));
+                Revealed = board.GetCount(RevealedCell);
+            }
             Side = Math.Clamp((int)board[at] - 1, 0, Sides - 1);
             (Mode, Left, Done, Picks, Fresh) = (board.GetCount(at + 1), board.GetCount(at + 2), board.GetCount(at + 3), board.GetCount(at + 4), board.GetCount(at + 5));
             (Out, Won) = (board.GetCount(at + 6), board.GetCount(at + 7));
@@ -123,6 +185,8 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
             }
             for (int k = 0; k < Kinds; k++) Set(BankCell(k), Player.None, PieceType.Mark, Bank[k]);
             int at = StateRow * Size;
+            board.SetCount(DealCell, _deal);
+            board.SetCount(RevealedCell, Revealed);
             board.MakeMove(at, PlayerOf(Side), PieceType.None);
             foreach (var (n, i) in new[] { Mode, Left, Done, Picks, Fresh, Out, Won }.Select((n, i) => (n, i))) board.SetCount(at + 1 + i, n);
         }
@@ -305,7 +369,7 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
 
         /// <summary>
         /// Whoever has no ship at home when a turn ends is out; their other ships stay where they are. Knocking out the
-        /// empire after yours wins at once, and otherwise the game goes on without them. The last one left always wins.
+        /// empire after yours wins in the standard game. Secret roles instead resolve all losses together.
         /// </summary>
         private void KnockOut()
         {
@@ -315,6 +379,16 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
             Out |= lost;
             for (int side = 0; side < Sides; side++) if ((lost >> side & 1) != 0 && Exists(side)) Tidy(side);
             var left = Enumerable.Range(0, Sides).Where(side => !IsOut(side)).ToList();
+            if (_deal == -1) return;
+            if (Roles)
+            {
+                int actor = 1 << Side;
+                Revealed |= lost | actor;
+                if ((Evil & actor) != 0 && (lost & ~actor) != 0) Won = Side + 1;
+                else if ((Evil & ~Out) == 0) Won = Enumerable.Range(0, Sides).First(s => (Evil & (1 << s)) == 0) + 1;
+                else if (left.Count == 1) Won = Drawn;
+                return;
+            }
             Won = left.Count == 0 ? Drawn : left.Count == 1 ? left[0] + 1 : !_last && !IsOut(Side) && IsOut(target) ? Side + 1 : 0;
         }
 
@@ -382,16 +456,19 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
     private static bool CanAct(Board board, Player p) => IsValidBoard(board) && p != Player.None && board[StateRow * Size] == p;
 
     public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) =>
-        !IsValidBoard(board) || !CanAct(board, player) ? [] : [.. Options(new Galaxy(board)).Select(m => m.From).Distinct()];
+        !IsValidBoard(board) || !CanAct(board, player) ? [] : Waiting(board) ? [Deal()] : [.. Options(new Galaxy(board)).Select(m => m.From).Distinct()];
 
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player) =>
-        !IsValidBoard(board) || !CanAct(board, player) ? [] : [.. Options(new Galaxy(board)).Where(m => m.From == from).Select(m => m.To)];
+        !IsValidBoard(board) || !CanAct(board, player) ? [] :
+        Waiting(board) ? from is >= TableGame.DealFrom and < TableGame.DealFrom + TableGame.Seeds ? [0] : [] :
+        [.. Options(new Galaxy(board)).Where(m => m.From == from).Select(m => m.To)];
 
     public void ExecuteMove(Board board, int from, int to, Player player)
     {
         if (!GetValidDestinations(board, from, player).Contains(to)) throw new InvalidOperationException("That can't be done now.");
         var g = new Galaxy(board);
-        Play(g, from, to);
+        if (Waiting(board)) g.Assign(from);
+        else Play(g, from, to);
         g.Write(board);
     }
 
@@ -399,6 +476,7 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
     {
         if (!IsValidBoard(board) || !CanAct(board, player)) return [];
         var g = new Galaxy(board);
+        if (Waiting(board)) return [new GameAction("Deal roles", Deal(), 0, Primary: true)];
         if (!g.Settled) return [];
         var list = new List<GameAction>();
         foreach (var (from, _) in Options(g))
@@ -428,6 +506,8 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
         if (result != GameResult.InProgress && positions[^1].Players > 2)
         {
             var end = new Galaxy(positions[^1]);
+            if (end.Roles) return (result, result == GameResult.Draw ? "Only one Evil empire remains without a victim"
+                : (end.Evil & (1 << (end.Won - 1))) == 0 ? "All Evil empires are out" : "Evil eliminated another empire");
             return (result, result == GameResult.Draw ? "Every homeworld is lost"
                 : $"{string.Join(" and ", Enumerable.Range(0, end.Sides).Where(end.IsOut).Select(s => Empires[s]))} {(int.PopCount(end.Out) == 1 ? "is" : "are")} knocked out");
         }
@@ -451,6 +531,7 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
     /// <summary>How well things stand for a side: its fleet, its spread of colours, and how safe each homeworld is.</summary>
     private static int Standing(Galaxy g, int side)
     {
+        if (g.Roles) return RoleStanding(g, side);
         if (g.Sides > 2) return StandingOfMany(g, side);
         bool me = g.Alive(side), them = g.Alive(1 - side);
         if (!me || !them) return me ? Win : them ? -Win : 0;
@@ -473,6 +554,47 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
         foreach (int foe in left)
             if (foe != side) score -= HalfOf(g, foe) * (g.LastOneWins || foe == target ? 3 : g.After(foe) == side ? 2 : 1) / 3;
         return score + (g.Sides - left.Count) * (g.LastOneWins ? 900 : 0);
+    }
+
+    private static int Safety(Galaxy g, int side)
+    {
+        int score = 0;
+        for (int colour = 0; colour < 4; colour++)
+        {
+            if (g.Crowd(side, colour) >= 4) score -= 2000;
+            else if (g.Crowd(side, colour) == 3) score -= 140;
+        }
+        int guards = 0;
+        for (int k = 0; k < Kinds; k++) guards += g.Ship(side, side, k);
+        if (guards > 1) score += 200;
+        if (g.HasPower(side, side, Red)) score += 100;
+        return score;
+    }
+
+    private static int RoleStanding(Galaxy g, int side)
+    {
+        bool evil = (g.Evil & (1 << side)) != 0;
+        int score = HalfOf(g, side) * 2;
+        for (int other = 0; other < g.Sides; other++)
+        {
+            if (other == side || g.IsOut(other)) continue;
+            int bit = 1 << other;
+            bool ally = !evil && (g.Revealed & bit) != 0 && (g.Evil & bit) == 0;
+            if (!g.Alive(other))
+            {
+                if (evil) return Win;
+                score += ally ? -8000 : 4000;
+                continue;
+            }
+            // Invaders are more suspicious than empires that stayed home.
+            bool invading = false;
+            for (int home = 0; home < g.Sides; home++)
+                if (home != other && !g.IsOut(home) && g.Has(home, other)) invading = true;
+            int strength = HalfOf(g, other);
+            score += ally ? strength / 2 : evil || invading ? -strength : -strength / 2;
+            if (!ally && g.Has(other, side)) score += evil || invading ? 220 : 100;
+        }
+        return g.Alive(side) ? score : -Win;
     }
 
     private static int HalfOf(Galaxy g, int side)
@@ -577,20 +699,22 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
         {
             var g = new Galaxy(start);
             g.Boom(b / 4, b % 4);
+            if (g.Roles) Finish(g, [Click(BoomFrom + b, 0)]);
             if (g.Has(side, side)) From(g, [Click(BoomFrom + b, 0)]);
         }
         return lines;
     }
 
     private readonly Dictionary<string, int> _plan = [];
-    private static string PlanKey(Galaxy g) => $"{g.Side}{g.Mode}{g.Left}{g.Done}{g.Picks}{g.Fresh}{g.Out}{g.LastOneWins}/{Convert.ToHexString(g.Stars)}/{Convert.ToHexString(g.Ships)}";
+    private static string PlanKey(Galaxy g) => $"{g.Side}{g.Mode}{g.Left}{g.Done}{g.Picks}{g.Fresh}{g.Out}{g.LastOneWins}/{g.Roles}/{g.Revealed}/{Convert.ToHexString(g.Stars)}/{Convert.ToHexString(g.Ships)}";
 
     public int? ChooseAiMove(Board board, Player player, Difficulty difficulty) => ChooseAiMove(board, player, difficulty, []);
 
     public int? ChooseAiMove(Board board, Player player, Difficulty difficulty, IReadOnlyList<Board> positions)
     {
         if (!IsValidBoard(board) || !CanAct(board, player)) return null;
-        var g = new Galaxy(board);
+        if (Waiting(board)) return (Deal() + 1) * 10000;
+        var g = Galaxy.ForSearch(board);
         int Encode(int from, int to) => (from + 1) * 10000 + to;
         if (!g.Settled)
         {
@@ -605,7 +729,8 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
             // There are only three of each piece, and the wanted one may be gone: then the nearest thing to it.
             int Pick(int kind) => Encode(-1, BankCell(Options(g).Select(m => m.To % Size).OrderBy(k => k == kind ? 0 : k % 3 == kind % 3 ? 1 : 2).First()));
         }
-        if (_plan.TryGetValue(PlanKey(g), out int planned)) return planned;
+        string Key(Galaxy position) => $"{PlanKey(position)}/{g.Evil}/{difficulty}";
+        if (_plan.TryGetValue(Key(g), out int planned)) return planned;
         _plan.Clear();
         if (g.Done == 1 || g.Left > 0 || g.Mode > 0)
         {
@@ -616,10 +741,12 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
         }
 
         var clock = Stopwatch.StartNew();
-        var turns = Turns(g, difficulty == Difficulty.Hard ? 40 : 12);
+        var turns = Turns(g, g.Roles ? difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => 3, _ => 8 }
+            : difficulty == Difficulty.Hard ? 40 : 12);
         // Going back to where the game has been leads to a draw, so whoever stands well, or plays more than one, avoids it.
-        var been = positions.Where(b => b.GetCount(StateRow * Size + 5) == 1).Select(b => PlanKey(new Galaxy(b))).ToHashSet();
-        if (been.Count > 0)
+        var blocked = g.Roles && positions.Count > 400;
+        var been = blocked ? [] : positions.Where(b => b.GetCount(StateRow * Size + 5) == 1).Select(b => PlanKey(new Galaxy(b, publicOnly: true))).ToHashSet();
+        if (been.Count > 0 && (!g.Roles || been.Count < 120))
             turns = [.. turns.Select(t =>
             {
                 if (t.Score >= Win || g.Sides == 2 && t.Score <= 0) return t;
@@ -627,14 +754,23 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
                 then.EndTurn();
                 return been.Contains(PlanKey(then)) ? t with { Score = t.Score - 800 } : t;
             })];
-        int luck = difficulty switch { Difficulty.Easy => 260, Difficulty.Medium => 30, _ => 8 };
+        int luck = g.Roles ? difficulty switch { Difficulty.Easy => 360, Difficulty.Medium => 125, _ => 8 }
+            : difficulty switch { Difficulty.Easy => 260, Difficulty.Medium => 30, _ => 8 };
+        // In long, blocked games stop varying equivalent moves and accept repetition.
+        if (blocked) luck = 1;
         var order = turns.Select(t => (Line: t, Score: t.Score + _random.Next(luck))).OrderByDescending(t => t.Score).Select(t => t.Line).ToList();
         if (order.Count == 0) return Encode(EndFrom, 0);
         var best = order[0];
-        if (difficulty != Difficulty.Easy && best.Score < Win)
+        // With secret roles, Hard first keeps a reserve at home and avoids leaving a catastrophe for someone else.
+        if (g.Roles && difficulty == Difficulty.Hard && best.Score < Win)
+        {
+            order = [.. order.Take(24).Select(t => t with { Score = t.Score + Safety(t.G, g.Side) }).OrderByDescending(t => t.Score)];
+            best = order[0];
+        }
+        if (!blocked && (g.Roles ? difficulty == Difficulty.Hard : difficulty != Difficulty.Easy) && best.Score < Win)
         {
             // Judged by the other side's best answer.
-            var (width, ms) = difficulty == Difficulty.Hard ? (200, 1300) : (10, 500);
+            var (width, ms) = g.Roles ? (24, RoleThinkMs) : difficulty == Difficulty.Hard ? (200, 1300) : (10, 500);
             int bestScore = int.MinValue;
             foreach (var line in order.Take(width))
             {
@@ -664,19 +800,21 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
                 if (score > bestScore) (best, bestScore) = (line, score);
             }
         }
+        // In a prolonged stalemate, pass instead of cycling through equal trades.
+        if (blocked && best.Score <= Standing(g, g.Side)) return Encode(EndFrom, 0);
         var walk = new Galaxy(g);
         foreach (int click in best.Clicks)
         {
             if (walk.Side != g.Side) break;
-            _plan[PlanKey(walk)] = click;
+            _plan[Key(walk)] = click;
             Play(walk, click / 10000 - 1, click % 10000);
         }
-        if (walk.Side == g.Side) _plan[PlanKey(walk)] = Encode(EndFrom, 0);
-        return _plan[PlanKey(g)];
+        if (walk.Side == g.Side) _plan[Key(walk)] = Encode(EndFrom, 0);
+        return _plan[Key(g)];
     }
 
     public int HeuristicEvaluate(Board board, Player maximizer) =>
-        !IsValidBoard(board) || !new Galaxy(board).Settled ? 0 : Standing(new Galaxy(board), Math.Max(0, (int)maximizer - 1));
+        !IsValidBoard(board) || SecretGame(board) || !new Galaxy(board).Settled ? 0 : Standing(new Galaxy(board), Math.Max(0, (int)maximizer - 1));
 
     // ── Words ───────────────────────────────────────────────────────
 
@@ -684,6 +822,7 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
     {
         if (!IsValidBoard(board) || !CanAct(board, toMove)) return null;
         var g = new Galaxy(board);
+        if (Waiting(board)) return "Deal the secret roles, then choose your first star.";
         if (!g.Settled) return (g.Picks % 3) switch { 0 => "Pick the first star of your homeworld from the bank.", 1 => "Pick its second star. Two different sizes and colours are best.", _ => "Pick your first ship, a large one. Green can build more." };
         if (g.Done == 1) return "Four of a colour are together. Blow them up, or end your turn.";
         string more = g.Left > 0 ? $"{g.Left} to go: " : "";
@@ -694,14 +833,27 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
             Green + 1 => $"{more}click a ship to build another of its colour beside it, the smallest there is.",
             Blue + 1 => $"{more}click a ship, then a piece of the same size in the bank to swap it for.",
             Sacrifice => "Click a ship to give up. You get one, two or three actions of its colour, by its size, wherever you have ships.",
-            _ => $"{(g.Sides > 2 && !g.LastOneWins ? $"Knock out {Empires[g.After(g.Side)]}. " : "")}Choose an action. Your ships and stars lend you their colours: red attacks, yellow moves, green builds, blue trades.",
+            _ => $"{(g.Sides > 2 && !g.Roles && !g.LastOneWins ? $"Knock out {Empires[g.After(g.Side)]}. " : "")}Choose an action. Your ships and stars lend you their colours: red attacks, yellow moves, green builds, blue trades.",
         };
     }
 
     public string? Describe(Board before, Board after, int from, int to, Player mover)
     {
         if (!IsValidBoard(before)) return null;
+        if (Waiting(before)) return "Roles dealt";
         var g = new Galaxy(before);
+        if (g.Roles && g.Out != after.GetCount(StateRow * Size + 6))
+        {
+            var end = new Galaxy(after);
+            var shown = Enumerable.Range(0, g.Sides).Where(s => s == g.Side || !g.IsOut(s) && end.IsOut(s));
+            return $"{DescribeMove(g, from, to)} · " + string.Join(", ", shown.Select(s =>
+                $"{Empires[s]} {Role(after, PlayerOf(s), Player.None)}{(end.IsOut(s) ? " (out)" : "")}"));
+        }
+        return DescribeMove(g, from, to);
+    }
+
+    private static string DescribeMove(Galaxy g, int from, int to)
+    {
         if (!g.Settled) return $"{(g.Picks % 3 < 2 ? "Star" : "Ship")}: {KindName(to % Size)}";
         if (from >= BoomFrom) return $"💥 {Colours[(from - BoomFrom) % 4]} at {SystemName((from - BoomFrom) / 4, g.Sides)}";
         if (from == EndFrom) return g.Done == 1 || g.Left > 0 ? "Turn over" : "Pass";

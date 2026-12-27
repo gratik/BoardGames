@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using BoardGames.App.Core.GamesNight;
 using BoardGames.App.Core.Interfaces;
+using BoardGames.App.Core.Progress;
 using BoardGames.App.Core.Services.Interfaces;
 using BoardGames.App.Core.Services.Strategies;
 using BoardGames.App.ViewModels;
@@ -13,13 +14,62 @@ public class PlatformTests
 {
     private readonly FakeBrowser _browser = new();
 
-    private HomeViewModel Create()
+    private HomeViewModel Create(IStatsService? stats = null, IProgressService? progress = null)
     {
         var ai = new AiPlayer([new RandomStrategy(new Random(1)), new WeightedStrategy(), new MinimaxStrategy()]);
         var rules = GameCatalog.All.Select(g => (IGameRules)Activator.CreateInstance(g.RulesType)!).ToArray();
         var engine = new GameEngine(ai, rules, Mock.Of<ILogger<GameEngine>>());
-        return new HomeViewModel(engine, ai, Mock.Of<IStatsService>(), _browser.Storage, _browser,
-            Mock.Of<ILogger<HomeViewModel>>(), Mock.Of<ILogger<CvcScheduler>>(), Mock.Of<ILogger<CameraOverlayManager>>());
+        return new HomeViewModel(engine, ai, stats ?? Mock.Of<IStatsService>(), _browser.Storage, _browser,
+            Mock.Of<ILogger<HomeViewModel>>(), Mock.Of<ILogger<CvcScheduler>>(), Mock.Of<ILogger<CameraOverlayManager>>(), progress: progress);
+    }
+
+    [Fact]
+    public async Task HomeworldsCreditsTheSecondGoodWinnerInStatsAndAchievements()
+    {
+        var stats = new Mock<IStatsService>();
+        var progress = new Mock<IProgressService>();
+        progress.Setup(x => x.GetAsync()).ReturnsAsync(PlayerProgress.Empty);
+        progress.Setup(x => x.RecordGameAsync(GameType.Homeworlds, Outcome.Win, 13, It.IsAny<Difficulty>(), GameMode.PvC))
+            .ReturnsAsync(Array.Empty<Achievement>());
+        using var vm = Create(stats.Object, progress.Object);
+        await vm.InitializeAsync();
+        await vm.PickTableAsync(GameType.Homeworlds, 3, HomeworldsRules.Secret, againstComputer: true);
+        await vm.HandleHumanSideChangedAsync(Player.P3);
+        // Evil South sacrifices its only ship. North is the representative winner.
+        await vm.Engine.RestoreGame(GameType.Homeworlds, GameMode.PvC, Difficulty.Medium, vm.Engine.CurrentConfiguration,
+            [1000010000, 430, 422, 428, 429, 422, 428, 430, 422, 428, 2000050000, 10, 2000110000]);
+        Assert.Equal(GameResult.OWins, vm.Engine.Result);
+        Assert.Contains(vm.NameOf(Player.P3), vm.ResultTitle);
+        stats.Verify(x => x.IncrementWinAsync(GameMode.PvC), Times.Once);
+        progress.Verify(x => x.RecordGameAsync(GameType.Homeworlds, Outcome.Win, 13, It.IsAny<Difficulty>(), GameMode.PvC), Times.Once);
+    }
+
+    [Fact]
+    public async Task HomeworldsKeepsTheDealInSavesAndSharesOnlyFinishedGames()
+    {
+        using var vm = Create();
+        await vm.InitializeAsync();
+        await vm.PickTableAsync(GameType.Homeworlds, 3, HomeworldsRules.Secret);
+        var action = Assert.Single(vm.Actions);
+        await vm.PerformActionAsync(action);
+        var move = Assert.Single(vm.Engine.MoveHistory);
+        Assert.False(vm.CanShareGame);
+        Assert.False(vm.HintsOffered);
+        using var resumed = Create();
+        await resumed.InitializeAsync();
+        Assert.Equal(move, Assert.Single(resumed.Engine.MoveHistory));
+        foreach (int kind in new[] { 10, 2, 8, 9, 2, 8, 10, 2, 8 })
+            await resumed.Engine.HumanMove(-1, HomeworldsRules.BankCell(kind));
+        for (int i = 0; i < 6; i++) await resumed.Engine.HumanMove(HomeworldsRules.EndFrom, 0);
+        Assert.Equal(GameResult.Draw, resumed.Engine.Result);
+        Assert.True(resumed.CanShareGame);
+        var shared = resumed.CurrentGameForSharing();
+        using var replay = Create();
+        await replay.InitializeAsync();
+        await replay.OpenSharedGameAsync(BoardGames.App.Core.Sharing.SharedGame.TryRead(shared.ToLinkCode(), out _)!);
+        Assert.Null(replay.ShareError);
+        Assert.Equal(move, replay.Engine.MoveHistory[0]);
+        Assert.Equal(GameResult.Draw, replay.Engine.Result);
     }
 
     [Fact]

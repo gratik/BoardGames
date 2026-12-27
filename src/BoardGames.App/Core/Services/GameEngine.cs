@@ -49,7 +49,9 @@ public sealed class GameEngine : IGameEngine
         set => _humanSide = value is >= Player.X and <= Player.P6 ? value : Player.X;
     }
     public Difficulty Difficulty { get; private set; } = Difficulty.Medium;
-    public bool CanUndo => _moveHistory.Count > 0 && Clock is null && _currentRules is not INoTakeBacks; // with a clock, as over the board, a move stands
+    // A take-back must never turn into a redeal of private roles.
+    private int UndoFloor => GameType == GameType.Homeworlds && HomeworldsRules.SecretGame(Board) ? 1 : 0;
+    public bool CanUndo => _moveHistory.Count > UndoFloor && Clock is null && _currentRules is not INoTakeBacks;
 
     /// <summary>The game clock, when the game is played with one (<see cref="BoardConfiguration.Clock"/>).</summary>
     public GameClock? Clock { get; private set; }
@@ -236,6 +238,7 @@ public sealed class GameEngine : IGameEngine
                 keep--;
         }
 
+        if (keep < UndoFloor) return;
         await RestoreGame(GameType, Mode, Difficulty, CurrentConfiguration, _moveHistory.Take(keep).ToList());
     }
 

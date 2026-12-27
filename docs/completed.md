@@ -4,6 +4,8 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
+- **Homeworlds** adds Good vs. Evil for three or four players, with secret roles, public reveals on elimination and shared Good victories. Hard weighs the others' best answers: one Hard among Mediums won 96 of 168 games, where a Medium in the same seats won 149 of 336. Medium is only a little better than Easy (144 of 336 among Easies, against 121 for an Easy).
+
 - **Jass** lets you keep your Weis quiet when you play your first card.
 
 - **Hanahuda** lets you cut, choose the deal order and trade one of three cards of a month.

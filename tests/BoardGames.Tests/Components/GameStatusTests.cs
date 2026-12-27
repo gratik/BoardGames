@@ -20,6 +20,24 @@ public class GameStatusTests : BunitContext
 
     // ── StatusText ──────────────────────────────────────────────────────────
 
+    [Theory, InlineData(Player.None, null), InlineData(Player.X, "Evil"), InlineData(Player.O, "Good"), InlineData(Player.P3, "Good")]
+    public void HomeworldsOnlyShowsTheViewingSeat(Player viewer, string? role)
+    {
+        var board = new Board(new BoardConfiguration(28, 28) { Players = 3, Variant = HomeworldsRules.Secret });
+        var rules = new HomeworldsRules();
+        rules.InitializeBoard(board);
+        rules.ExecuteMove(board, TableGame.DealFrom, 0, Player.X);
+        var engine = CreateMock(mode: GameMode.Online);
+        engine.SetupGet(e => e.GameType).Returns(GameType.Homeworlds);
+        engine.SetupGet(e => e.Board).Returns(board);
+        engine.SetupGet(e => e.Rules).Returns(rules);
+        var cut = Render<GameStatus>(p => p.Add(s => s.Engine, engine.Object)
+            .Add(s => s.RoleBoard, board).Add(s => s.RoleViewer, viewer)
+            .Add(s => s.Players, PlayerTurns.InPlay(3).Select(x => new PlayerInfo(x, x.ToString(), "#222")).ToArray()));
+        Assert.Equal(role == "Good", cut.Markup.Contains("Good"));
+        Assert.Equal(role == "Evil", cut.Markup.Contains("Evil"));
+    }
+
     [Fact]
     public void StatusText_ShowsXWins_WhenXWins()
     {

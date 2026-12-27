@@ -1,7 +1,7 @@
 @using BoardGames.App.Core.Services
 @* The status bar: a plate for each player (the one to move glows), the turn or result in the
    middle with the move count, and each side's captured pieces in games that take pieces. *@
-<div class="status @StatusClass @(IsMulti ? "status-multi" : null)">
+<div class="status @(RoleBoard is null ? null : "status-roles") @StatusClass @(IsMulti ? "status-multi" : null)">
     @if (!IsMulti)
     {
         @PlayerPlate(Player.X, PlayerXName, PlayerXColor)
@@ -17,6 +17,19 @@
                 }
             </span>
         </div>
+        @if (RoleBoard is not null && HomeworldsRules.Role(RoleBoard, RoleViewer, RoleViewer) is { } role)
+        {
+            @if (Engine.Mode == GameMode.PvP)
+            {
+                <button class="btn btn-sm btn-outline" @onclick="() => _peek = !_peek">
+                    @(_peek ? $"You are {role} · Hide" : "Show my role")
+                </button>
+            }
+            else
+            {
+                <small>You are <strong>@role</strong></small>
+            }
+        }
         @if (MoveCount > 0)
         {
             <span class="status-moves">@(MoveCount == 1 ? "1 move" : $"{MoveCount} moves")</span>
@@ -42,6 +55,11 @@
     [Parameter, EditorRequired] public IGameEngine Engine { get; set; } = default!;
     [Parameter] public bool IsAiThinking { get; set; }
     /// <summary>A game played alone (patience): one plate, and the result is solved or stuck rather than a win for a side.</summary>
+    [Parameter] public Board? RoleBoard { get; set; }
+    [Parameter] public Player RoleViewer { get; set; }
+    private bool _peek;
+    private (Board? Board, int Moves, Player Viewer) _shown;
+
     [Parameter] public string? Outcome { get; set; }
     [Parameter] public bool Solo { get; set; }
     [Parameter] public string PlayerXName { get; set; } = "Player X";
@@ -70,6 +88,8 @@
 
     protected override void OnParametersSet()
     {
+        if (_shown != (RoleBoard, MoveCount, RoleViewer)) _peek = false;
+        _shown = (RoleBoard, MoveCount, RoleViewer);
         var losses = CapturedPieces.Of(Engine);
         _lostX = losses.X;
         _lostO = losses.O;
@@ -88,6 +108,10 @@
             <span class="player-avatar">@GetInitials(name)</span>
             <span class="plate-body">
                 <span class="plate-name">@name</span>
+                @if (RoleBoard is not null && HomeworldsRules.Role(RoleBoard, side, Player.None) is { } revealed)
+                {
+                    <small>@revealed@(HomeworldsRules.Eliminated(RoleBoard, side) ? " · out" : "")</small>
+                }
                 @if (Engine.Clock is { } clock && side is Player.X or Player.O)
                 {
                     <ClockFace Clock="clock" Side="side" Name="@name" />

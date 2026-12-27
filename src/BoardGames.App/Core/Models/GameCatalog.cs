@@ -456,7 +456,7 @@ public static class GameCatalog
             FirstSide: "South (moves first)", SecondSide: "North",
             Icon: "🪐", Tagline: "Star empires, a handful of pyramids and four powers. Empty the other homeworld of ships. John Cooper's deep and tiny space game, for 2 to 4",
             PlayerCounts: HomeworldsRules.PlayerCounts,
-            Variants: HomeworldsRules.Variants.Select(v => new GameVariant(v, HomeworldsRules.Size)).ToList()),
+            Variants: HomeworldsRules.Variants.Select((v, i) => new GameVariant(v, HomeworldsRules.Size, i == HomeworldsRules.Secret ? [3, 4] : null)).ToList()),
         new(GameType.Motley, "Motley", typeof(MotleyRules), MotleyRules.Size,
             Icon: "🔷", Tagline: "Six colours, six shapes: build rows that share one and differ in the other, and finish a row of six. In the family of Qwirkle",
             PlayerCounts: MotleyRules.PlayerCounts),
