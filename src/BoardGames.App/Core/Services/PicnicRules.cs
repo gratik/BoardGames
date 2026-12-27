@@ -24,23 +24,23 @@ public sealed class PicnicRules(Random random) : TableGame(random)
 {
     public PicnicRules() : this(new Random()) { }
 
-    public const int Size = 24, HandRoom = 10, TableRoom = 16, Rounds = 3, Kinds = 19, PointsZero = 100;
+    public const int Size = 24, HandRoom = 10, TableRoom = 16, Rounds = 3, Kinds = 23, PointsZero = 100;
     public const int RoundCell = 8 * Size, PassedCell = RoundCell + 1, PauseCell = RoundCell + 2, UsedCells = 9 * Size, Deck = 10 * Size;
     private const int BasketCell = RoundCell + 3, DeckCount = RoundCell + 4;
     public const int NextFrom = 10_000, UseFrom = 10_001, BackFrom = 10_002;
 
-    public const int Sandwich = 1, Cheese = 2, Berries = 3, OneGlass = 4, TwoGlasses = 5, ThreeGlasses = 6, Biscuit = 7, Cupcake = 8, Gateau = 9, Cream = 10, Pie = 11, Basket = 12, Eggs = 13, Grapes = 14, Olives = 15, Soup = 16, Teapot = 17, Cloth = 18, Lolly = 19;
+    public const int Sandwich = 1, Cheese = 2, Berries = 3, OneGlass = 4, TwoGlasses = 5, ThreeGlasses = 6, Biscuit = 7, Cupcake = 8, Gateau = 9, Cream = 10, Pie = 11, Basket = 12, Eggs = 13, Grapes = 14, Olives = 15, Soup = 16, Teapot = 17, Cloth = 18, Lolly = 19, RoundCracker = 20, SquareCracker = 21, TriangleCracker = 22, StarCracker = 23;
     public const int MenuCell = 3 * Size + 23;
     private static int Menu(params int[] kinds) => kinds.Sum(k => 1 << k);
     private static readonly int Always = Menu(OneGlass, TwoGlasses, ThreeGlasses, Biscuit, Cupcake, Gateau);
-    /// <summary>The dishes three of which are on a menu, the extras (two), and what counts at the end (one).</summary>
+    /// <summary>The dishes three of which are on a menu, the extras (two), and what counts at the end (one). Keep these fixed: games replay from their seed, and adding crackers here would change old surprise deals.</summary>
     private static readonly int[] Dishes = [Sandwich, Cheese, Berries, Eggs, Grapes, Olives, Soup], Extras = [Cream, Basket, Teapot, Cloth], Desserts = [Pie, Lolly];
-    public static readonly string[] Variants = ["The usual menu", "Eggs, grapes and tea", "Soup, olives and ice lollies", "A surprise menu"];
+    public static readonly string[] Variants = ["The usual menu", "Eggs, grapes and tea", "Soup, olives and ice lollies", "A surprise menu", "Crackers, berries and olives"];
     public static readonly int Usual = Always + Menu(Sandwich, Cheese, Berries, Cream, Basket, Pie);
     private const int Surprise = 3;
     public static readonly int[] PlayerCounts = [2, 3, 4, 5];
-    public static readonly string[] Names = ["", "Sandwich", "Cheese", "Berries", "Lemonade, one glass", "Lemonade, two glasses", "Lemonade, three glasses", "Biscuit", "Cupcake", "Slice of cake", "Cream", "Pie", "Basket", "Boiled egg", "Grapes", "Olives", "Soup", "Teapot", "Checked cloth", "Ice lolly"];
-    public static readonly int[] HowMany = [0, 14, 14, 14, 6, 12, 8, 5, 10, 5, 6, 10, 4, 14, 14, 14, 14, 4, 4, 10];
+    public static readonly string[] Names = ["", "Sandwich", "Cheese", "Berries", "Lemonade, one glass", "Lemonade, two glasses", "Lemonade, three glasses", "Biscuit", "Cupcake", "Slice of cake", "Cream", "Pie", "Basket", "Boiled egg", "Grapes", "Olives", "Soup", "Teapot", "Checked cloth", "Ice lolly", "Round cracker", "Square cracker", "Three-cornered cracker", "Star cracker"];
+    public static readonly int[] HowMany = [0, 14, 14, 14, 6, 12, 8, 5, 10, 5, 6, 10, 4, 14, 14, 14, 14, 4, 4, 10, 3, 3, 3, 3];
     private static readonly int[] BerryPoints = [0, 1, 3, 6, 10, 15];
 
     public override GameType Type => GameType.Picnic;
@@ -61,6 +61,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     {
         1 => Always + Menu(Sandwich, Eggs, Grapes, Cream, Teapot, Pie),
         2 => Always + Menu(Cheese, Soup, players > 2 ? Olives : Berries, Basket, Cloth, Lolly),
+        4 => Always + Menu(RoundCracker, SquareCracker, TriangleCracker, StarCracker, Berries, players > 2 ? Olives : Grapes, Cream, Teapot, Lolly),
         Surprise => 0,
         _ => Usual,
     };
@@ -72,8 +73,8 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     private static int MenuOn(Board board) => board.GetCount(MenuCell) is var m and > 0 ? m : Usual;
     /// <summary>How many cards of each kind a pack has.</summary>
     public static int[] PackOf(int menu) => [.. HowMany.Select((n, kind) => (menu >> kind & 1) == 1 ? n : 0)];
-    /// <summary>The colour of a card, which is one for all the lemonade and one for all the cakes.</summary>
-    private static int ColourOf(int card) => card is TwoGlasses or ThreeGlasses ? OneGlass : card is Cupcake or Gateau ? Biscuit : card;
+    /// <summary>The colour of a card, which is one for all the lemonade, all the cakes and all the crackers.</summary>
+    private static int ColourOf(int card) => card is TwoGlasses or ThreeGlasses ? OneGlass : card is Cupcake or Gateau ? Biscuit : card is >= RoundCracker and <= StarCracker ? RoundCracker : card;
     public static bool IsDessert(int card) => card is Pie or Lolly;
 
     public static int HandSize(int players) => 12 - players;
@@ -135,7 +136,16 @@ public sealed class PicnicRules(Random random) : TableGame(random)
                     case Teapot: points += Largest(table); break;
                     case Biscuit or Cupcake or Gateau: points += (c - Biscuit + 1) * (cream > 0 ? 3 : 1); cream = Math.Max(0, cream - 1); break;
                 }
-            return points + BerryPoints[Math.Min(5, berries)] + (eggs == 1 ? -3 : eggs > 1 ? 7 : 0) + (grapes == 1 ? 2 : grapes == 2 ? 6 : 0);
+            return points + CrackerWorth(table) + BerryPoints[Math.Min(5, berries)] + (eggs == 1 ? -3 : eggs > 1 ? 7 : 0) + (grapes == 1 ? 2 : grapes == 2 ? 6 : 0);
+        }
+
+        /// <summary>The crackers in sets of different shapes, each set worth the square of its size: the first set has every shape, the second every shape there are two of, and so on.</summary>
+        private static int CrackerWorth(List<int> table)
+        {
+            int[] shapes = [.. Enumerable.Range(RoundCracker, 4).Select(shape => table.Count(c => c == shape))];
+            int points = 0;
+            for (int set = 1; set <= shapes.Max(); set++) { int size = shapes.Count(n => n >= set); points += size * size; }
+            return points;
         }
 
         /// <summary>The most cards of one colour, for a teapot.</summary>
@@ -213,6 +223,10 @@ public sealed class PicnicRules(Random random) : TableGame(random)
                 case Soup: return N > 3 ? 1.9 : 2.3;
                 case Teapot: return Math.Max(1, Largest(table)) + 1.8 * hope;
                 case Cloth: return Colours(table) >= Enumerable.Range(0, N).Where(q => q != p).Max(q => Colours(Table[q])) ? 3 : 1.8;
+                case >= RoundCracker and <= StarCracker:
+                    // What it adds now, and a little for each shape that would still be missing.
+                    List<int> with = [.. table, card];
+                    return CrackerWorth(with) - CrackerWorth(table) + 0.35 * hope * Enumerable.Range(RoundCracker, 4).Count(shape => !with.Contains(shape));
                 default: return left >= 4 ? 1.6 * hope : 0;
             }
         }
@@ -520,5 +534,5 @@ public sealed class PicnicRules(Random random) : TableGame(random)
         return (kind == 'n' && col > 0 ? $"{count - PointsZero}" : kind == 'n' ? $"{count}🥧" : count is > 0 and <= Kinds ? Glyphs[count] : "", LookOf(owner));
     }
 
-    private static readonly string[] Glyphs = ["", "🥪", "🧀", "🍓", "1🍋", "2🍋", "3🍋", "🍪", "🧁", "🍰", "🍦", "🥧", "🧺", "🥚", "🍇", "🫒", "🍲", "🫖", "🏁", "🍡"];
+    private static readonly string[] Glyphs = ["", "🥪", "🧀", "🍓", "1🍋", "2🍋", "3🍋", "🍪", "🧁", "🍰", "🍦", "🥧", "🧺", "🥚", "🍇", "🫒", "🍲", "🫖", "🏁", "🍡", "●🍘", "■🍘", "▲🍘", "★🍘"];
 }
