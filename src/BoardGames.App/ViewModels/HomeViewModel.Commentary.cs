@@ -58,7 +58,7 @@ public sealed partial class HomeViewModel
 
         bool threatens = false, leavesWin = false;
         // Online, the commentator doesn't look ahead: "can you see the win?" would be the computer helping one player.
-        if (!over && !GameCatalog.Cooperative(SelectedGame) && !SelectedGame.KeepsHandsPrivate() && next != mover && !IsOnline)
+        if (!SecretHomeworlds && !over && !GameCatalog.Cooperative(SelectedGame) && !SelectedGame.KeepsHandsPrivate() && next != mover && !IsOnline)
         {
             try
             {
@@ -77,7 +77,7 @@ public sealed partial class HomeViewModel
             Threatens: threatens,
             LeavesWin: leavesWin,
             Result: _engine.Result,
-            Winner: _engine.Result.Winner() != Player.None ? NameOf(_engine.Result.Winner()) : null,
+            Winner: _engine.Result.Winner() != Player.None ? _engine.WinnerNames(NameOf) : null,
             Reason: _engine.ResultReason);
         Commentary = Commentator.Describe(LastFacts, _commentaryRandom);
         RememberPosition();

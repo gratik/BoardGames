@@ -118,12 +118,12 @@ public sealed partial class HomeViewModel
         if (_engine.Result != GameResult.InProgress)
         {
             var lines = _engine.Result == GameResult.Draw ? p.Shrug
-                : _engine.Result == HumanSide.WinFor() ? p.Concede
+                : _engine.WonBy(HumanSide) ? p.Concede
                 : p.Gloat;
             if (!_banterForResult)
             {
                 // The game about to be counted is part of the tally; one counted before (taken back and finished again) isn't new.
-                var outcome = _engine.Result == GameResult.Draw ? Outcome.Draw : _engine.Result == HumanSide.WinFor() ? Outcome.Win : Outcome.Loss;
+                var outcome = _engine.Result == GameResult.Draw ? Outcome.Draw : _engine.WonBy(HumanSide) ? Outcome.Win : Outcome.Loss;
                 string? tally = PlayingRival is null || _resultPersisted ? null
                     : RivalMemory.AfterGame(p, Progress.RivalFor(p.Id).With(SelectedGame, outcome), _banterRandom);
                 Banter = tally is null ? Pick(lines) : $"{Pick(lines)} {tally}";
@@ -139,7 +139,7 @@ public sealed partial class HomeViewModel
         {
             _banterForResult = false;
             bool computerJustMoved = _engine.CurrentPlayer == HumanSide;
-            bool copied = p.Style == AiStyle.Copycat && history.Count >= 2 && StyledMoves.IsMirrorOf(board, history[^1], history[^2]);
+            bool copied = !SecretHomeworlds && p.Style == AiStyle.Copycat && history.Count >= 2 && StyledMoves.IsMirrorOf(board, history[^1], history[^2]);
             if (computerJustMoved && (human < _humanPieces || copied))
                 Banter = Pick(p.Taunt);
         }

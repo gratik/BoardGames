@@ -42,7 +42,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Murlan**: two or three players: the source found is for four only.
 - [ ] **Tiến lên**: the northern rules (looked for on 27 December 2026: no reliable written source found). 3, 2 and 1 points are the app's choice; at the table the loser pays the others.
 - [ ] **Hanahuda**: the computers never cut the pack or trade a card of a month they hold three of.
-- [ ] **Homeworlds**: the good-and-evil game with secret roles for three or more, which needs a rule set of its own that hides something and a win shared by several; five or more players.
+- [ ] **Homeworlds**: five or more players.
 - [ ] **Wordweave**: word lists in other languages; the British spellings in Letter Maze too (its saved games store places in the list).
 - [ ] **Picnic**: from the party set: the spoon, the menu and special order cards, and tables of six to eight. One pack lasts all three rounds, where the party set shuffles afresh each round.
 - [ ] **Sho**: six players, and the names and calls for the numbers. The page on yam couldn't be read on 27 December 2026, and Wikipedia has neither.

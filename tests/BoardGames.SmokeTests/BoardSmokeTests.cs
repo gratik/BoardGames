@@ -85,6 +85,40 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
 
     [Fact]
     [Trait("Category", "Smoke")]
+    public async Task HomeworldsPrivateRoleFitsOnAPhone()
+    {
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await LaunchInstalledBrowserAsync(playwright);
+        if (browser is null)
+        {
+            Assert.False(Environment.GetEnvironmentVariable("CI") == "true");
+            output.WriteLine("Skipped: browser unavailable.");
+            return;
+        }
+        var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 375, Height = 812 } });
+        await page.GotoAsync(_baseUrl);
+        await LeaveStartScreenAsync(page);
+        await OpenGamePickerAsync(page);
+        var item = page.Locator(".game-picker-menu [role=menuitemradio]").Filter(new() { HasText = "Homeworlds" }).First;
+        await PickNewGameAsync(page, item, "Homeworlds");
+        await page.Locator(".start-choice[data-choice=Friend]").ClickAsync();
+        await page.Locator(".header-settings-toggle").ClickAsync();
+        await page.Locator(".variant-select").SelectOptionAsync("2");
+        await page.GetByText("Deal roles", new() { Exact = true }).WaitForAsync();
+        await page.Locator(".player-count-select").SelectOptionAsync("4");
+        await page.Locator(".status-roles .player-plate").Nth(3).WaitForAsync();
+        await page.GetByText("Deal roles", new() { Exact = true }).ClickAsync();
+        await page.GetByText("Show my role", new() { Exact = true }).ClickAsync();
+        var peek = page.Locator(".status-roles button");
+        await page.WaitForFunctionAsync("() => document.querySelector('.status-roles button')?.textContent.includes('Hide')");
+        Assert.Contains("first star", await page.Locator(".phase-hint").InnerTextAsync());
+        Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"));
+        await peek.ClickAsync();
+        await page.GetByText("Show my role", new() { Exact = true }).WaitForAsync();
+    }
+
+    [Fact]
+    [Trait("Category", "Smoke")]
     public async Task EveryGame_RendersIn3D_WithoutConsoleErrors()
     {
         using var playwright = await Playwright.CreateAsync();

@@ -191,6 +191,11 @@
 @media (max-width: 600px) {
     .status { grid-template-columns: auto 1fr auto; gap: 0.5rem; padding: 0.5rem; }
     .plate-name { display: none; }
+    .status-roles { grid-template-columns: minmax(0, 1fr); }
+    .status-roles .status-plates { width: 100%; }
+    .status-roles .player-plate { flex: 0 1 46%; gap: 0.3rem; }
+    .status-roles .plate-name { display: block; max-width: 100%; }
+    .status-roles .status-text { overflow-wrap: anywhere; }
     .player-plate { padding: 0.25rem; }
     .status-line { font-size: var(--fs-md, 0.95rem); }
 }

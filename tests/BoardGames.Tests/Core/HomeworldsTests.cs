@@ -1,4 +1,6 @@
 using System;
+using Microsoft.Extensions.Logging;
+using BoardGames.App.Components.Game.Rendering;
 using System.Linq;
 using H = BoardGames.App.Core.Services.HomeworldsRules;
 
@@ -144,11 +146,12 @@ public class HomeworldsTests
 
     // ── Three and four ──────────────────────────────────────────────
 
-    private static (H Rules, Board Board) Crowd(int players, int variant = 0)
+    private static (H Rules, Board Board) Crowd(int players, int variant = 0, int seed = 0)
     {
-        var rules = new H(new Random(2));
+        var rules = new H(new Random(2)) { RoleThinkMs = int.MaxValue };
         var board = new Board(new BoardConfiguration(H.Size, H.Size) { Players = players, Variant = variant });
         rules.InitializeBoard(board);
+        if (variant == H.Secret) rules.ExecuteMove(board, TableGame.DealFrom + seed, 0, Player.X);
         for (int p = 1; p <= players; p++)
             foreach (int k in new[] { H.Kind(H.Blue, p % 2), H.Kind(H.Red, Large), H.Kind(H.Green, Large) }) rules.ExecuteMove(board, -1, H.BankCell(k), (Player)p);
         return (rules, board);
@@ -219,6 +222,177 @@ public class HomeworldsTests
         rules.ExecuteMove(board, H.ActFrom + H.Red, 0, Player.P4);
         rules.ExecuteMove(board, -1, H.ShipCell(4, 2, small), Player.P4);
         Assert.Equal((0, 1), (new H.Galaxy(board).Ship(4, 2, small), new H.Galaxy(board).Ship(4, 3, small)));
+    }
+
+    private static GameEngine Engine() => new(Mock.Of<IAiPlayer>(), [new TicTacToeRules(), new H()], Mock.Of<ILogger<GameEngine>>());
+
+    [Theory, InlineData(3), InlineData(4)]
+    public async Task PrivateDealAndReplay(int players)
+    {
+        var engine = Engine();
+        var config = new BoardConfiguration(H.Size, H.Size) { Players = players, Variant = H.Secret };
+        await engine.StartGame(GameType.Homeworlds, GameMode.Online, Difficulty.Medium, config);
+        await engine.HumanMove(TableGame.DealFrom + 7421, 0);
+        var seats = PlayerTurns.InPlay(players);
+        string? Own(Player p) => H.Role(engine.Board, p, p);
+        var dealt = seats.Select(Own).ToArray();
+        Assert.Equal(2, dealt.Count(r => r == "Good"));
+        Assert.Equal(players - 2, dealt.Count(r => r == "Evil"));
+        Assert.Equal("Roles dealt", Assert.Single(engine.MoveNotations));
+        foreach (var viewer in seats.Append(Player.None))
+        {
+            foreach (var seat in seats) Assert.Equal(seat == viewer ? Own(seat) : null, H.Role(engine.Board, seat, viewer));
+            var state = BoardSceneState.Build(engine, new(), [], null, viewer: viewer);
+            Assert.Empty(state.LastMove);
+            Assert.DoesNotContain(TableGame.DealFrom + 7421, state.Counts);
+        }
+        await engine.HumanMove(-1, H.BankCell(1));
+        await engine.UndoMove();
+        Assert.Single(engine.MoveHistory);
+        Assert.Equal(dealt, seats.Select(Own));
+        await engine.RestoreGame(GameType.Homeworlds, GameMode.PvP, Difficulty.Medium, config, engine.MoveHistory.ToArray());
+        Assert.Equal(dealt, seats.Select(Own));
+    }
+
+    [Fact]
+    public async Task LegacyThreeSeatGameStillDrawsOnRepetition()
+    {
+        var engine = Engine();
+        await engine.RestoreGame(GameType.Homeworlds, GameMode.PvP, Difficulty.Medium,
+            new BoardConfiguration(28, 28) { Players = 3 },
+            [430, 422, 428, 429, 422, 428, 430, 422, 428,
+             2000110000, 2000110000, 2000110000, 2000110000, 2000110000, 2000110000]);
+        Assert.Equal(GameResult.Draw, engine.Result);
+        Assert.Equal(15, engine.MoveHistory.Count);
+    }
+
+    [Theory, InlineData(1), InlineData(2), InlineData(3)]
+    public void EvilTakingAnyOpponentWinsEvenIfAlsoLost(int victim)
+    {
+        var (rules, board) = Crowd(4, H.Secret);
+        Empty(board, victim);
+        if (victim == 3) Empty(board, 0);
+        rules.ExecuteMove(board, H.EndFrom, 0, Player.X);
+        Assert.Equal(GameResult.XWins, rules.CheckResult(board));
+        Assert.False(rules.ArePartners(board, Player.X, Player.O));
+        Assert.Equal("Evil", H.Role(board, Player.X, Player.None));
+        Assert.NotNull(H.Role(board, (Player)(victim + 1), Player.None));
+        Assert.Null(H.Role(board, (Player)(victim == 2 ? 4 : 3), Player.None));
+    }
+
+    [Fact]
+    public void GoodSharesEvenAfterElimination()
+    {
+        var (rules, board) = Crowd(4, H.Secret, 5);
+        Empty(board, 0);
+        rules.ExecuteMove(board, H.EndFrom, 0, Player.X);
+        Assert.Equal(GameResult.InProgress, rules.CheckResult(board));
+        Assert.Equal("Good", H.Role(board, Player.X, Player.None));
+        Assert.Null(H.Role(board, Player.O, Player.None));
+        Empty(board, 2);
+        Empty(board, 3);
+        rules.ExecuteMove(board, H.EndFrom, 0, Player.O);
+        var engine = new Mock<IGameEngine>();
+        engine.SetupGet(e => e.Board).Returns(board);
+        engine.SetupGet(e => e.Rules).Returns(rules);
+        engine.SetupGet(e => e.Result).Returns(rules.CheckResult(board));
+        Assert.Equal("X and O", engine.Object.WinnerNames(p => p.ToString()));
+        Assert.True(engine.Object.WonBy(Player.O));
+        Assert.False(engine.Object.WonBy(Player.P4));
+    }
+
+    [Fact]
+    public void SelfDestructionIsNotAnEvilWin()
+    {
+        var (rules, board) = Crowd(3, H.Secret);
+        Assert.Equal(GameResult.Draw, rules.CheckHistory([board, board, board], Player.X)?.Result);
+        Empty(board, 0);
+        rules.ExecuteMove(board, H.EndFrom, 0, Player.X);
+        Assert.Equal(GameResult.OWins, rules.CheckResult(board));
+        Assert.True(rules.ArePartners(board, Player.O, Player.P3));
+    }
+
+    [Theory, InlineData(Difficulty.Easy), InlineData(Difficulty.Medium), InlineData(Difficulty.Hard)]
+    public void IdenticalPublicBoardGivesIdenticalAdvice(Difficulty level)
+    {
+        var (a, first) = Crowd(4, H.Secret, 3);
+        var (b, second) = Crowd(4, H.Secret, 4);
+        Assert.NotEqual(H.Role(first, Player.P3, Player.P3), H.Role(second, Player.P3, Player.P3));
+        for (int i = 0; i < 8 && Turn(first) == Player.X; i++)
+        {
+            int move = a.ChooseAiMove(first, Player.X, level)!.Value; // with no clock, so that a busy PC can't change the answer
+            Assert.Equal(move, b.ChooseAiMove(second, Player.X, level));
+            foreach (var board in new[] { first, second }) a.ExecuteMove(board, move / 10000 - 1, move % 10000, Player.X);
+        }
+    }
+
+    [Theory, InlineData(3, Difficulty.Easy), InlineData(4, Difficulty.Easy),
+        InlineData(3, Difficulty.Medium), InlineData(4, Difficulty.Medium),
+        InlineData(3, Difficulty.Hard), InlineData(4, Difficulty.Hard)]
+    public void CompleteRoleGame(int players, Difficulty level)
+    {
+        var rules = new H(new Random(37));
+        var board = new Board(new BoardConfiguration(H.Size, H.Size) { Players = players, Variant = H.Secret });
+        rules.InitializeBoard(board);
+        var positions = new List<Board> { board.Clone() };
+        for (int i = 0; i < 1500; i++)
+        {
+            var player = Turn(board);
+            // Hard takes its time, so it plays the opening and Medium the rest.
+            int move = rules.ChooseAiMove(board, player, i < 60 ? level : (Difficulty)Math.Min((int)level, (int)Difficulty.Medium), positions)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, player);
+            Assert.Equal((players + 1) * H.Kinds, All(new H.Galaxy(board)));
+            positions.Add(board.Clone());
+            if (rules.CheckHistory(positions, Turn(board)) is { } end)
+            {
+                Assert.NotEqual(GameResult.InProgress, end.Result);
+                return;
+            }
+        }
+        Assert.Fail("The computers did not finish the game.");
+    }
+
+    [Fact]
+    public void AGoodPlayerCanDeclineACatastropheOrExposeBothRoles()
+    {
+        var (rules, board) = Crowd(4, H.Secret, 3); // North and West are Evil
+        int green = H.Kind(H.Green, Small);
+        Edit(board, g =>
+        {
+            g.Ship(1, 1, green) += 3;
+            g.Ship(0, 1, green)++;
+            g.Bank[green] -= 4;
+        });
+        var pass = board.Clone();
+        rules.ExecuteMove(pass, H.EndFrom, 0, Player.X);
+        Assert.Equal(3, pass.GetCount(H.ShipCell(1, 1, green)));
+        Assert.Null(H.Role(pass, Player.X, Player.None));
+
+        rules.ExecuteMove(board, H.BoomFrom + 4 + H.Green, 0, Player.X);
+        Assert.Null(H.Role(board, Player.O, Player.None));
+        var before = board.Clone();
+        rules.ExecuteMove(board, H.EndFrom, 0, Player.X);
+        Assert.Equal(Player.P3, Turn(board));
+        Assert.Equal(GameResult.InProgress, rules.CheckResult(board));
+        Assert.Equal(1, board.GetCount(H.ShipCell(0, 1, green)));
+        Assert.Equal("Good", H.Role(board, Player.X, Player.None));
+        Assert.Equal("Evil", H.Role(board, Player.O, Player.None));
+        Assert.Null(H.Role(board, Player.P3, Player.None));
+        Assert.Null(H.Role(board, Player.P4, Player.None));
+        var notation = rules.Describe(before, board, H.EndFrom, 0, Player.X);
+        Assert.Contains("North Evil (out)", notation);
+        Assert.DoesNotContain("West", notation);
+    }
+
+    [Fact]
+    public void LastEvilWithoutAVictimDraws()
+    {
+        var (rules, board) = Crowd(3, H.Secret, 2);
+        Empty(board, 0);
+        Empty(board, 1);
+        rules.ExecuteMove(board, H.EndFrom, 0, Player.X);
+        Assert.Equal(GameResult.Draw, rules.CheckResult(board));
+        Assert.Null(H.Role(board, Player.P3, Player.None));
     }
 
     [Theory, InlineData(3, 0), InlineData(4, 0), InlineData(3, 1)]

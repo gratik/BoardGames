@@ -296,6 +296,7 @@
     .result-card { flex-wrap: wrap; top: auto; bottom: 1rem; width: calc(100% - 1.5rem); }
     .result-actions { flex-direction: row; width: 100%; }
     .result-actions .btn { flex: 1; }
+    .result-actions .next-pick { flex: 1 1 100%; max-width: none; flex-direction: column; }
 }
 
 @media (prefers-reduced-motion: reduce) {
