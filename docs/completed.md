@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
+- **Mus**. Added best of three with games on the slate, four kings and four aces, optional Juego Real and a number picker for bets and raises.
 - **Truco (Argentina).** Added the two-player and partnership game to 30 on the shared Spanish card table with separate Envido and Truco bets and computer players that sample unseen cards.
 - [x] **Backlog brought up to date** (Barry, 2026-12-27): checked against what is built. Finished and repeated entries came out, the 16 countries without a game are in one list, and the world coverage counts were worked out again.
 - [x] **No music at four tables** (2026-12-27): Tilewright, Whispers at Court, Market Town and Continents named a style that `music.js` didn't have, so nothing played. Found during Firebreak's browser checks. `ScriptSanityTests` now checks every game's style.

@@ -608,7 +608,7 @@ public static class GameCatalog
         new(GameType.Mus, "Mus", typeof(MusRules), CardRules.Size,
             FirstSide: "First dealer", SecondSide: "Second seat",
             Icon: "🃏", Tagline: "Bluff with a partner and stake the game on four cards",
-            PlayerCounts: [4]),
+            PlayerCounts: [4], Variants: MusRules.Variants.Select(v => new GameVariant(v, CardRules.Size)).ToList()),
         new(GameType.Konter, "Konter a Matt", typeof(KonterRules), CardRules.Size,
             FirstSide: "First dealer", SecondSide: "Second seat",
             Icon: "🌹", Tagline: "Luxembourg's own card game: three queens are always trumps, and holding them raises the stakes",

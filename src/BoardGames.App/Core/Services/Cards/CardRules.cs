@@ -133,7 +133,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
         if (from >= CodeFrom)
         {
             int code = from - CodeFrom + to * CodeStride;
-            return Moves(t).Contains(code) && MoveOf(t, code) == (from, to) ? code : -1;
+            return (ExtraDestinations(t, from)?.Contains(to) ?? Moves(t).Contains(code)) && MoveOf(t, code) == (from, to) ? code : -1;
         }
         if (!CardTable.IsHandCell(from) || CardTable.HandSeat(from) != t.Turn) return -1;
         from = First(t, from);
@@ -157,11 +157,15 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     private static int First(CardTable t, int from) =>
         CardTable.IsHandCell(from) && CardTable.HandSeat(from) == t.Turn && CardTable.HandSlot(from) < t.Hands[t.Turn].Count ? CellOf(t, t.Hands[t.Turn][CardTable.HandSlot(from)]) : from;
 
+    // Number pickers can supply a range without enumerating every amount as a button.
+    protected virtual IReadOnlyList<int>? ExtraDestinations(CardTable t, int from) => null;
+
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
     {
         if (!Turn(board, player, out var t)) return [];
         if (t.Stage == DealStage) return from >= DealFrom && from < DealFrom + Seeds ? [CardTable.StockCell] : [];
         if (from == -1) return Picks(t) ? Enumerable.Range(0, t.Hands[t.Turn].Count).Select(k => CardTable.HandCell(t.Turn, k)).ToList() : [];
+        if (ExtraDestinations(t, from) is { } extra) return extra;
         from = First(t, from);
         return Moves(t).Select(c => MoveOf(t, c)).Where(m => m.From == from).Select(m => m.To).Distinct().ToList();
     }

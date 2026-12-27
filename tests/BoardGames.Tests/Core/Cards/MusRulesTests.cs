@@ -13,6 +13,127 @@ namespace BoardGames.Tests.Core.Cards;
 public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private readonly MusRules rules = new(new Random(312));
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OrdagoDecidesOneGame(bool decider)
+    {
+        var board = Dealt(rules, 4, 1);
+        int[] winners = decider ? [0, 1, 0] : [0, 0];
+        for (int i = 0; i < winners.Length; i++)
+        {
+            var t = Read(board);
+            Assert.Equal((i, 0, 0), (t.Dealer, t.Score(0), t.Score(1)));
+            SetHands(t, "KS KD KC KH", "AS AD AC AH", "4S 5S 6S 7S", "4D 5D 6D 7D");
+            Play(t, Cut);
+            if (winners[i] == 1) Play(t, Pass, Pass, Pass, Pass);
+            Play(t, Ordago, See);
+            t.Save(board);
+            if (i == winners.Length - 1) break;
+            Assert.Equal(GameResult.InProgress, rules.CheckResult(board));
+            rules.ExecuteMove(board, 1001, CardTable.StockCell, (Player)(i + 2));
+        }
+        Assert.Equal(GameResult.XWins, rules.CheckResult(board));
+        Assert.Equal((2, decider ? 1 : 0), (Read(board).Score(2), Read(board).Score(3)));
+    }
+
+    [Fact]
+    public async Task LegacySingleGameReplay()
+    {
+        var e = Engine();
+        await e.RestoreGame(GameType.Mus, GameMode.PvP, Difficulty.Medium, Config,
+            [10080012, 2001020000, 2001080000, 2001090000, 2001070000]);
+        Assert.Equal(7, Read(e.Board).Numbers[30]);
+        Assert.Equal(0, e.Board.Variant);
+    }
+
+    [Fact]
+    public void FourKingsKeepsTwosAndThreesDistinct()
+    {
+        var t = Read(Dealt(rules, 4, 2));
+        SetHands(t, "AS AH AD 2C", "2S 2H AC AD", "KS 3H 2D AS", "3S 3C AH AC");
+        Assert.Equal(5, Holding(t, 0).Total);
+        Assert.Equal(6, Holding(t, 1).Total);
+        Assert.Equal(16, Holding(t, 2).Key(Lance.Punto));
+        Assert.Equal(0, Holding(t, 2).Pair);
+        Assert.True(Holding(t, 0).Low > Holding(t, 1).Low);
+        Assert.True(Holding(t, 3).Pair > Holding(t, 1).Pair);
+        Assert.True(Holding(t, 2).High > Holding(t, 3).High);
+    }
+
+    [Theory]
+    [InlineData(0, "KS", false)]
+    [InlineData(4, "KS", true)]
+    [InlineData(4, "QS", true)]
+    [InlineData(4, "JS", true)]
+    [InlineData(4, "3S", true)]
+    [InlineData(6, "3S", false)]
+    [InlineData(6, "JS", true)]
+    public void RoyalAgainstMano(int variant, string court, bool wins)
+    {
+        var t = Read(Dealt(rules, 4, variant));
+        SetHands(t, "4S 5S 6S AS", "KH QH JH AH", $"7S 7H 7C {court}", "4D 5D 6D AD");
+        var hand = Holding(t, 2);
+        Assert.Equal(wins, hand.Royal);
+        Assert.Equal(wins, hand.Key(Lance.Juego) > Holding(t, 1).Key(Lance.Juego));
+        if (hand.Total == 31) Assert.Equal(3, hand.Bonus(Lance.Juego));
+        Play(t, Cut, Pass, Pass, Pass, Pass, Pass, Pass, Pass, Pass);
+        while (t.Stage != 0) Play(t, rules.Moves(t)[0]);
+        Assert.Equal(wins ? 1 : 2, t.Numbers[48]);
+    }
+
+    [Fact]
+    public void EqualRoyalsKeepManoPriority()
+    {
+        // Synthetic tie, since a single pack has only four sevens.
+        var t = Read(Dealt(rules, 4, 5));
+        SetHands(t, "7S 7H 7C QS", "7S 7H 7D JS", "4S 5S 6S AS", "4D 5D 6D AD");
+        Play(t, Cut, Pass, Pass, Pass, Pass, Pass, Pass, Pass, Pass);
+        while (t.Stage != 0) Play(t, rules.Moves(t)[0]);
+        Assert.Equal(2, t.Numbers[48]);
+        Assert.Equal(3, t.Numbers[43]);
+    }
+
+    [Fact]
+    public async Task CustomRaisesReplayAndUndoOnline()
+    {
+        var e = Engine();
+        await e.StartGame(GameType.Mus, GameMode.Online, Difficulty.Medium, Config);
+        using var room = new OnlineRoom("MUS", Mock.Of<IServiceScope>(), e, 4);
+        for (int i = 1; i <= 4; i++) room.SeatKey((Player)i, $"key{i}", $"name{i}", $"tab{i}");
+        Assert.True(await room.MoveAsync(Player.X, 1007, CardTable.StockCell));
+        Assert.True(await room.MoveAsync(Player.O, CardRules.CodeFrom + Cut, 0));
+        var bad = Wager(1);
+        Assert.False(await room.MoveAsync(e.CurrentPlayer, bad.From, bad.To));
+        foreach (int amount in new[] { 2, 137_999_999, 43 })
+        {
+            var action = Wager(amount);
+            Assert.True(await room.MoveAsync(e.CurrentPlayer, action.From, action.To));
+        }
+        Assert.Equal(138_000_044, CurrentBet(Read(e.Board)));
+        Assert.Contains("43", e.MoveNotations.Last());
+        var moves = e.MoveHistory.ToArray();
+        await e.RestoreGame(GameType.Mus, GameMode.PvP, Difficulty.Medium, Config, moves);
+        Assert.Equal(138_000_044, CurrentBet(Read(e.Board)));
+        await e.UndoMove();
+        Assert.Equal(138_000_001, CurrentBet(Read(e.Board)));
+    }
+
+    [Fact]
+    public void RefusalEndsGameWithoutShowingAndManoDealsNext()
+    {
+        var board = Dealt(rules, 4, 7);
+        var t = Read(board);
+        t.SetScore(1, 39);
+        Play(t, Cut, Five, Fold, Fold);
+        t.Save(board);
+        Assert.Equal((0, 1, 1), (t.Open, t.Turn, t.Score(3)));
+        Assert.Contains("deals next game", rules.DescribePhase(board, Player.O));
+        rules.ExecuteMove(board, 1001, CardTable.StockCell, Player.O);
+        Assert.Equal(1, Read(board).Score(3));
+        Assert.Equal(0, Read(board).Score(1));
+    }
+
     private CardTable Deal() => Read(Dealt(rules, 4));
 
     private void Play(CardTable t, params int[] codes)
@@ -230,13 +351,15 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
     [Theory]
     [InlineData(Difficulty.Medium)]
     [InlineData(Difficulty.Easy)]
-    public void PairedGames(Difficulty opponent)
+    [InlineData(Difficulty.Medium, 2)]
+    public void PairedGames(Difficulty opponent, int variant = 0)
     {
+        double longest = 0;
         int wins = 0, hands = 0;
         for (int seed = 0; seed < 100; seed++)
         for (int side = 0; side < 2; side++)
         {
-            var board = CardTestKit.Board(4);
+            var board = CardTestKit.Board(4, variant);
             var deals = new Random(45000 + seed);
             var choices = new Random(seed);
             var t = Read(board);
@@ -250,14 +373,16 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
                 for (int i = 0; t.Stage != 0; i++)
                 {
                     Assert.True(i < 500);
+                    long start = System.Diagnostics.Stopwatch.GetTimestamp();
                     int code = Decide(t, t.Turn % 2 == side ? Difficulty.Hard : opponent, choices);
+                    longest = Math.Max(longest, System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
                     Assert.Contains(code, rules.Moves(t));
                     rules.Play(t, code);
                 }
             }
             if (t.Score(side) >= 40) wins++;
         }
-        output.WriteLine($"Hard vs {opponent} won {wins}/200, {hands / 200.0} hands per game");
+        output.WriteLine($"Hard vs {opponent} variant {variant} won {wins}/200, {hands / 200.0} hands per game, slowest decision {longest:F2} ms");
     }
 
     [Fact]
@@ -300,11 +425,19 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal((6,1),(t.Score(0),t.Score(1)));
     }
 
-    [Fact]
-    public async Task OnlineRoomMasksHandsAndPickedSlotsEvenDuringReplay()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(7)]
+    public async Task OnlineRoomMasksHandsAndPickedSlotsEvenDuringReplay(int variant)
     {
         var e = Engine();
-        await e.StartGame(GameType.Mus,GameMode.Online,Difficulty.Medium,Config);
+        await e.StartGame(GameType.Mus,GameMode.Online,Difficulty.Medium,Config with { Variant = variant });
         using var room = new OnlineRoom("MUS",Mock.Of<IServiceScope>(),e,4);
         for (int i = 1; i <= 4; i++) room.SeatKey((Player)i,$"key{i}",$"name{i}",$"tab{i}");
         Assert.False(await room.MoveAsync(Player.None,1007,CardTable.StockCell));
