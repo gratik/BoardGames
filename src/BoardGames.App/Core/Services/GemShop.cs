@@ -66,6 +66,8 @@ public sealed class GemShop
 
     public int N, Turn, First;
     public bool Last, Over;                                   // Last: someone has reached the goal, so the round is played out
+    /// <summary>AsksWhom: of several patrons who would come, the player chooses; otherwise the first does. Calling: that choice is open.</summary>
+    public bool AsksWhom, Calling;
     public int[] Bank = new int[6];
     public int[][] Held = [], Made = [];                      // gems and gold in hand; jewellery by gem
     public int[] Points = [], Bought = [];
@@ -140,7 +142,8 @@ public sealed class GemShop
     }
 
     /// <summary>Does it, but for giving back gems over the limit and ending the turn.</summary>
-    public void Do(Act a)
+    /// <param name="spare">Gems of each kind a buyer would rather keep, paying gold for them.</param>
+    public void Do(Act a, int[]? spare = null)
     {
         int p = Turn;
         switch (a.Kind)
@@ -167,7 +170,7 @@ public sealed class GemShop
                 int card = CardAt(p, a.What);
                 for (int g = 0; g < Colours; g++)
                 {
-                    int due = Math.Max(0, Cards[card].Cost[g] - Made[p][g]), pay = Math.Min(due, Held[p][g]);
+                    int due = Math.Max(0, Cards[card].Cost[g] - Made[p][g]), pay = Math.Min(due, Held[p][g]) - (spare?[g] ?? 0);
                     Held[p][g] -= pay; Bank[g] += pay;
                     Held[p][Gold] -= due - pay; Bank[Gold] += due - pay;
                 }
@@ -175,11 +178,20 @@ public sealed class GemShop
                 Points[p] += Cards[card].Points;
                 Bought[p]++;
                 if (a.What < Slots) Table[a.What] = TakeTop(a.What / 4); else Reserved[p].RemoveAt(a.What - Slots);
-                // A patron who has all they ask for comes by itself, one a turn.
+                // A patron who has all they ask for comes by itself, one a turn. Of several, the player may choose.
                 int guest = Waiting.FindIndex(w => Pleased(p, w));
-                if (guest >= 0) { Points[p] += PatronPoints; Waiting.RemoveAt(guest); }
+                if (AsksWhom && Waiting.Count(w => Pleased(p, w)) > 1) Calling = true;
+                else if (guest >= 0) Welcome(guest);
                 break;
         }
+    }
+
+    /// <summary>The patron at this place in the row comes to the player whose turn it is.</summary>
+    public void Welcome(int guest)
+    {
+        Points[Turn] += PatronPoints;
+        Waiting.RemoveAt(guest);
+        Calling = false;
     }
 
     public bool Pleased(int p, int patron)

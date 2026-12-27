@@ -24,8 +24,8 @@ public sealed class LapidaryRules(Random random) : TableGame(random)
     public LapidaryRules() : this(new Random()) { }
 
     public const int Size = 20, BankCells = Size, PickedCells = 9 * Size, PackCells = 11 * Size;
-    private const int State = 10 * Size, ChosenCell = State, FirstCell = State + 1, LastCell = State + 2;
-    public const int TakeFrom = 10_000, BackFrom = 10_001, BuyFrom = 10_002, ReserveFrom = 10_003, PassFrom = 10_004;
+    private const int State = 10 * Size, ChosenCell = State, FirstCell = State + 1, LastCell = State + 2, CallingCell = State + 3, SpareCells = State + 5;
+    public const int TakeFrom = 10_000, BackFrom = 10_001, BuyFrom = 10_002, ReserveFrom = 10_003, PassFrom = 10_004, SpareFrom = 10_010;
     private static readonly int[] PackStart = [PackCells, PackCells + 40, PackCells + 70];
 
     public static readonly int[] PlayerCounts = [2, 3, 4];
@@ -49,7 +49,7 @@ public sealed class LapidaryRules(Random random) : TableGame(random)
         var all = Everyone(board);
         return new GemShop
         {
-            N = all.Count, Turn = (int)ToAct(board) - 1, First = board.GetCount(FirstCell), Last = board.GetCount(LastCell) == 1, Bank = [.. Enumerable.Range(0, 6).Select(g => board.GetCount(BankCells + g))],
+            N = all.Count, Turn = (int)ToAct(board) - 1, First = board.GetCount(FirstCell), Last = board.GetCount(LastCell) == 1, AsksWhom = true, Calling = board.GetCount(CallingCell) == 1, Bank = [.. Enumerable.Range(0, 6).Select(g => board.GetCount(BankCells + g))],
             Held = [.. all.Select(p => Enumerable.Range(0, 6).Select(g => board.GetCount(HeldCell(p, g))).ToArray())], Made = [.. all.Select(p => Enumerable.Range(0, Colours).Select(g => board.GetCount(MadeCell(p, g))).ToArray())],
             Points = [.. all.Select(p => board.GetCount(PointsCell(p)))], Bought = [.. all.Select(p => board.GetCount(BoughtCell(p)))],
             Reserved = [.. all.Select(p => Enumerable.Range(0, MostReserved).Where(k => board.GetCount(ReservedCell(p, k)) > 0).Select(k => (board.GetCount(ReservedCell(p, k)) - 1, board.GetPiece(ReservedCell(p, k)) == PieceType.Pawn)).ToList())],
@@ -86,6 +86,7 @@ public sealed class LapidaryRules(Random random) : TableGame(random)
         }
         board.SetCount(FirstCell, s.First);
         board.SetCount(LastCell, s.Last ? 1 : 0);
+        board.SetCount(CallingCell, s.Calling ? 1 : 0);
         SetTurn(board, (Player)(s.Turn + 1));
         if (s.Over) Finish(board);
     }
@@ -104,6 +105,12 @@ public sealed class LapidaryRules(Random random) : TableGame(random)
 
     protected override void AddMoves(Board board, Player player, List<(int From, int To)> into)
     {
+        if (board.GetCount(CallingCell) == 1)
+        {
+            var s = Read(board);
+            for (int k = 0; k < s.Waiting.Count; k++) if (s.Pleased(s.Turn, s.Waiting[k])) into.Add((-1, k));
+            return;
+        }
         if (HeldBy(board, player) > MostHeld)
         {
             for (int g = 0; g < 6; g++) if (board.GetCount(HeldCell(player, g)) > 0) into.Add((-1, HeldCell(player, g)));
@@ -125,7 +132,7 @@ public sealed class LapidaryRules(Random random) : TableGame(random)
 
     protected override IEnumerable<GameAction> Buttons(Board board, Player player)
     {
-        if (HeldBy(board, player) > MostHeld) yield break;
+        if (HeldBy(board, player) > MostHeld || board.GetCount(CallingCell) == 1) yield break;
         if (PickedGems(board).Sum() is var n and > 0)
         {
             yield return new GameAction(n == 1 ? "Take only this one" : "Take only these", TakeFrom, 0);
@@ -136,7 +143,15 @@ public sealed class LapidaryRules(Random random) : TableGame(random)
         if (board.GetCount(ChosenCell) is var chosen and > 0)
         {
             int what = WhatIs(chosen, player);
-            if (what < 100 && s.GoldFor(s.Turn, s.CardAt(s.Turn, what)) is var gold and >= 0) yield return new GameAction(gold > 0 ? $"Buy it, with {gold} gold" : "Buy it", BuyFrom, 0, Primary: true);
+            if (what < 100 && s.GoldFor(s.Turn, s.CardAt(s.Turn, what)) is var gold and >= 0)
+            {
+                int[] spare = Spare(board);
+                gold += spare.Sum();
+                yield return new GameAction(gold > 0 ? $"Buy it, with {gold} gold" : "Buy it", BuyFrom, 0, Primary: true);
+                if (s.Held[s.Turn][Gold] > gold)
+                    for (int g = 0; g < Colours; g++)
+                        if (Math.Min(s.Held[s.Turn][g], GemShop.Cards[s.CardAt(s.Turn, what)].Cost[g] - s.Made[s.Turn][g]) > spare[g]) yield return new GameAction($"Keep a {Gems[g]}, pay gold", SpareFrom + g, 0);
+            }
             if ((what < Slots || what >= 100) && s.Reserved[s.Turn].Count < MostReserved) yield return new GameAction(what >= 100 ? "Reserve the top card unseen" : "Reserve it", ReserveFrom, 0);
             yield return new GameAction("Never mind", BackFrom, 0);
         }
@@ -145,8 +160,16 @@ public sealed class LapidaryRules(Random random) : TableGame(random)
 
     protected override void Play(Board board, int from, int to, Player player)
     {
+        if (from >= SpareFrom && from < SpareFrom + Colours)
+        {
+            int cell = SpareCells + from - SpareFrom;
+            board.SetCount(cell, board.GetCount(cell) + 1);
+            return;
+        }
         int chosen = board.GetCount(ChosenCell);
+        int[] spare = Spare(board);
         board.SetCount(ChosenCell, 0);
+        for (int g = 0; g < Colours; g++) board.SetCount(SpareCells + g, 0);
         switch (from)
         {
             case TakeFrom: TakePicked(board); return;
@@ -157,11 +180,17 @@ public sealed class LapidaryRules(Random random) : TableGame(random)
                     board.UndoMove(PickedCells + g);
                 }
                 return;
-            case BuyFrom: Done(board, new(Kind.Buy, WhatIs(chosen, player))); return;
+            case BuyFrom: Done(board, new(Kind.Buy, WhatIs(chosen, player)), spare); return;
             case ReserveFrom: Done(board, new(Kind.Reserve, WhatIs(chosen, player) is var w and >= 100 ? Slots + w - 100 : WhatIs(chosen, player))); return;
             case PassFrom: Done(board, new(Kind.Pass)); return;
         }
-        if (HeldBy(board, player) > MostHeld)
+        if (board.GetCount(CallingCell) == 1)
+        {
+            var s = Read(board);
+            s.Welcome(to);
+            EndTurn(board, s);
+        }
+        else if (HeldBy(board, player) > MostHeld)
         {
             var s = Read(board);
             s.GiveBack(to % Size);
@@ -193,17 +222,20 @@ public sealed class LapidaryRules(Random random) : TableGame(random)
         EndTurn(board, s);
     }
 
-    private void Done(Board board, Act act)
+    /// <summary>The gems the buyer has said they'd rather keep.</summary>
+    private static int[] Spare(Board board) => [.. Enumerable.Range(0, Colours).Select(g => board.GetCount(SpareCells + g))];
+
+    private void Done(Board board, Act act, int[]? spare = null)
     {
         var s = Read(board);
-        s.Do(act);
+        s.Do(act, spare);
         EndTurn(board, s);
     }
 
-    /// <summary>Ends the turn, unless there are gems to give back first.</summary>
+    /// <summary>Ends the turn, unless there are gems to give back or a patron to choose first.</summary>
     private void EndTurn(Board board, GemShop s)
     {
-        if (!s.TooMany(s.Turn)) s.EndTurn();
+        if (!s.TooMany(s.Turn) && !s.Calling) s.EndTurn();
         Write(board, s);
     }
 
@@ -216,6 +248,11 @@ public sealed class LapidaryRules(Random random) : TableGame(random)
     {
         var s = Read(board);
         if (PickedGems(board).Sum() > 0) return Encode(BackFrom, 0);
+        // Of several patrons, the one somebody else is nearest to.
+        if (s.Calling)
+            return Encode(-1, Enumerable.Range(0, s.Waiting.Count).Where(k => s.Pleased(s.Turn, s.Waiting[k]))
+                .MinBy(k => Enumerable.Range(0, s.N).Where(q => q != s.Turn).Min(q => Enumerable.Range(0, Colours).Sum(g => Math.Max(0, Patrons[s.Waiting[k]][g] - s.Made[q][g])))));
+        s.AsksWhom = false; // from here on it only looks ahead
         if (s.TooMany(s.Turn)) return Encode(-1, HeldCell(player, s.Trim()[0]));
         var act = difficulty switch
         {
@@ -231,6 +268,8 @@ public sealed class LapidaryRules(Random random) : TableGame(random)
             Kind.Reserve => [Encode(-1, act.What < Slots ? TableCell(act.What) : PackCell(act.What - Slots)), Encode(ReserveFrom, 0)],
             _ => new List<int> { Encode(PassFrom, 0) }
         };
+        // Only one kind left, with four or more of it: a second could be picked, so say that one is all.
+        if (act.Kind == Kind.Take && act.What < 100 && clicks.Count == 1 && s.Bank[System.Numerics.BitOperations.TrailingZeroCount(act.What)] >= 4) clicks.Add(Encode(TakeFrom, 0));
         // A card that is already chosen would be let go by a second click.
         if (board.GetCount(ChosenCell) > 0 && clicks.Count > 1 && clicks[0] == Encode(-1, board.GetCount(ChosenCell))) clicks.RemoveAt(0);
         s.Do(act);
@@ -283,6 +322,7 @@ public sealed class LapidaryRules(Random random) : TableGame(random)
     protected override string? Hint(Board board, Player player, Func<Player, string> name)
     {
         string last = board.GetCount(LastCell) == 1 ? "Last round! " : "";
+        if (board.GetCount(CallingCell) == 1) return "More than one patron would come. Click the one you want: only one comes each turn.";
         if (HeldBy(board, player) is var held && held > MostHeld) return $"You can keep ten. Click {(held == MostHeld + 1 ? "a gem" : $"{held - MostHeld} gems")} of yours to give back.";
         if (PickedGems(board).Sum() is var n and > 0) return n == 1 ? "Pick two more, each different, or another of the same if there were four." : "Pick one more, different again.";
         if (board.GetCount(ChosenCell) is var chosen and > 0)
@@ -292,6 +332,8 @@ public sealed class LapidaryRules(Random random) : TableGame(random)
             if (what >= 100) return "The top card of this pack, taken unseen. You get a gold with it if there is one.";
             int id = s.CardAt(s.Turn, what);
             string about = $"{char.ToUpperInvariant(Named(id)[0])}{Named(id)[1..]}, for {Price(GemShop.Cards[id])}.";
+            int[] spare = Spare(board);
+            if (spare.Sum() > 0) about += $" You keep {string.Join(", ", Enumerable.Range(0, Colours).Where(g => spare[g] > 0).Select(g => $"{spare[g]} {Gems[g]}"))} and pay gold instead.";
             return s.GoldFor(s.Turn, id) >= 0 ? about : $"{about} You're short of {string.Join(", ", Enumerable.Range(0, Colours).Where(g => GemShop.Cards[id].Cost[g] > s.Made[s.Turn][g] + s.Held[s.Turn][g]).Select(g => $"{GemShop.Cards[id].Cost[g] - s.Made[s.Turn][g] - s.Held[s.Turn][g]} {Gems[g]}"))}.";
         }
         return $"{last}Take gems by clicking them, or click a card to buy or reserve it. First to {Goal}.";
@@ -303,6 +345,8 @@ public sealed class LapidaryRules(Random random) : TableGame(random)
         if (from >= DealFrom && from < DealFrom + Seeds) return "Lays out the shop";
         if (from == PassFrom) return "Can do nothing: puts back one of each gem";
         if (from == BackFrom) return "Thinks again";
+        if (from >= SpareFrom && from < SpareFrom + Colours) return $"Keeps a {Gems[from - SpareFrom]}, for gold";
+        if (from == -1 && to < Size) return "Chooses which patron comes";
         var s = Read(before);
         int me = (int)mover - 1, chosen = before.GetCount(ChosenCell);
         if (from == BuyFrom)
