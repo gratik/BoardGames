@@ -204,4 +204,31 @@ public class LaidRummyTests
         Assert.Equal(GameResult.XWins, rules.CheckResult(board));
         Assert.True(rules.ArePartners(board, Player.X, (Player)3) && !rules.ArePartners(board, Player.X, Player.O));
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void HardIgnoresTheOtherRackAndWall(bool okey)
+    {
+        var (rules, board) = NewGame(okey);
+        var player = L.ToAct(board);
+        var other = player == Player.X ? Player.O : Player.X;
+        int hidden = L.RackCell(other, 0), next = L.Wall + board.GetCount(L.DrawnCell);
+        var choice = rules.ChooseAiMove(board, player, Difficulty.Hard);
+        int tile = board.GetCount(hidden);
+        board.SetCount(hidden, board.GetCount(next));
+        board.SetCount(next, tile);
+        Assert.Equal(choice, Rules(okey).ChooseAiMove(board, player, Difficulty.Hard));
+    }
+
+    [Fact]
+    public void HardOkeyWaitsWithAnOpeningButTakesTheWin()
+    {
+        const string runs = "k11 k12 k13 r11 r12 r13 b10 b11 b12";
+        var (rules, board) = With(true, runs + " o3 o7", 0);
+        int From() => rules.ChooseAiMove(board, Player.X, Difficulty.Hard)!.Value / 10000 - 1;
+        Assert.InRange(From(), L.ComputerThrow + 9, L.ComputerThrow + 10);
+        Rack(board, Player.X, runs + " o3");
+        Assert.Equal(L.HelpFrom, From());
+    }
 }

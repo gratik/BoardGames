@@ -4,6 +4,12 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
+- **Hnefatafl balance.** Hard attackers keep diagonal lines intact and spot exposed kings in Tablut. Against Hard defenders, 11×11 wins rose from 15 to 40 in 120 (seeds 700–759), Tablut from 26 to 52 in 120 (820–879). Each seed was paired with the seed 10,000 higher and the two swapped. Win rates have roughly ±9 percentage points of uncertainty.
+
+- **Two-suit Spider.** Medium won 10/20 deals instead of 3/20 (101–120). It values columns it can empty and builds longer sequences in suit before dealing.
+
+- **Okey 101.** Hard waits before giving opponents sets to extend and counts which tiles can still complete a set. Against Medium it improved from 608 to 686 wins in 1,200 one-deal games (seeds 1000–1599, both seats, roughly ±3 percentage points).
+
 - **Private hands in seats three to six.** Against the computer, a person in one of these seats was treated as the first player, and could be shown that hand instead of their own. Found while building Mus, and fixed for every game in `PieceVisibility.Viewer`.
 - [x] **Six Feathers: Report this question** (2026-12-27): a secondary button copies the question number, subject, text, choices and right answer for Barry to review. Nothing is sent anywhere.
 - **Working together against the board.** Firebreak gives two to four players open hands, a shared wildfire map and a single crew win or loss. It was held back for one update on 2026-12-27: painting its map through the coastline froze Edge for four seconds without a graphics card, which stopped two deploys. The land is now cut to the coast once.

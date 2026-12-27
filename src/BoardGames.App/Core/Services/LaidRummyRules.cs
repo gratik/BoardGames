@@ -716,11 +716,59 @@ public abstract class LaidRummyRules(Random random) : TableGame(random), IPartne
         if (GoingOut(board, player) is not null) return Encode(GoOutFrom, 0);
         if (Trouble(board, player) is not null) return Encode(Changed(board) ? BackFrom : Found(board, player) is not null ? HelpFrom : UndoTakeFrom, 0);
         // Easy often overlooks what it could lay down.
-        if (!Changed(board) && Found(board, player) is not null && (difficulty != Difficulty.Easy || Random.Next(3) > 0)) return Encode(HelpFrom, 0);
+        if (!Changed(board) && Found(board, player) is { } plan && (difficulty != Difficulty.Easy || Random.Next(3) > 0))
+        {
+            // In Okey, keep the table bare until someone opens, the wall runs low or we can go out.
+            if (difficulty != Difficulty.Hard || !Pairs || Everyone(board).Any(p => Opened(board, p) != 0)
+                || InWall(board) < 8 || plan.Sum(s => s.Count) - Sets(board).Sum(s => s.Tiles.Count) >= rack.Count - 1)
+                return Encode(HelpFrom, 0);
+        }
+        if (Pairs && difficulty == Difficulty.Hard) return Encode(ComputerThrow + OkeyDiscardSlot(board, player, rack), 0);
         bool closed = Opened(board, player) == 0 && difficulty != Difficulty.Easy;
         int slot = Enumerable.Range(0, rack.Count).MinBy(k => Keep(board, player, rack, rack[k], difficulty) + Random.NextDouble() * (difficulty == Difficulty.Easy ? 3 : 0.01)
             - (closed ? 12 * Nearness([.. rack.Where(t => t != rack[k])]) : 0));
         return Encode(ComputerThrow + slot, 0);
+    }
+
+    private int OkeyDiscardSlot(Board board, Player player, List<int> rack)
+    {
+        if (rack.Count == 1) return 0;
+        bool closed = Way(board, player) == 0;
+        var table = Sets(board);
+        var down = closed ? TileRummySolver.Solve([], rack, byValue: true)!.Select(Order).OfType<List<int>>()
+            .SelectMany(s => s).ToHashSet() : [];
+        int[,] unseen = new int[4, 14];
+        for (int c = 0; c < 4; c++)
+            for (int n = 1; n <= 13; n++) unseen[c, n] = 2;
+        foreach (int t in rack.Concat(table.SelectMany(s => s.Tiles)).Concat(Enumerable.Range(0, Thrown(board))
+            .Select(k => DiscardAt(board, k))).Append(board.GetCount(TurnedCell)))
+            if (t > 0 && !IsWild(t)) unseen[Colour(t), Number(t)]--;
+
+        // A link on the rack (4) outranks both unseen copies (2). Don't rely on
+        // breaking a finished set to complete another one.
+        double KeepTile(int tile)
+        {
+            if (IsWild(tile)) return 200;
+            int c = Colour(tile), n = Number(tile);
+            bool fits = table.Any(s => Extend(s.Tiles, tile) != null);
+            double score = (fits ? 100 : 0) + (down.Contains(tile) ? 15 : 0);
+            int Link(int colour, int number)
+            {
+                if (number < 1 || number > 13) return 0;
+                return rack.Any(t => !IsWild(t) && Colour(t) == colour && Number(t) == number && !down.Contains(t))
+                    ? 4 : unseen[colour, number];
+            }
+            // Each three-tile pattern gives either a live draw or a possible gift to the next seat.
+            double Pattern(int a, int b) => a == 4 ? b : b == 4 ? a : 0.12 * a * b;
+            for (int a = 0; a < 4; a++)
+                for (int b = a + 1; b < 4; b++)
+                    if (a != c && b != c) score += Pattern(Link(a, n), Link(b, n));
+            score += Pattern(Link(c, n - 2), Link(c, n - 1))
+                + Pattern(Link(c, n - 1), Link(c, n + 1))
+                + Pattern(Link(c, n + 1), Link(c, n + 2));
+            return score * (closed ? 0.5 + Worth(n, true) / 12.0 : 1) - (closed ? 0 : 0.06 * Worth(n, true));
+        }
+        return Enumerable.Range(0, rack.Count).MinBy(k => KeepTile(rack[k]));
     }
 
     /// <summary>How near a rack is to opening, 1 being there. Trying every next tile as well was slow and won no more games.</summary>
