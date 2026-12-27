@@ -513,6 +513,17 @@ public static class TutorialCatalog
             Say("Words are checked for you, so nothing wrong can be played. If you're stuck, take the letters back, swap some, or pass."),
             Say("Using all seven letters at once earns 40 points more. " + Finish),
         ]),
+        new(GameType.KoiKoi,
+        [
+            Say("These are Japan's flower cards. There are twelve flowers, one for each month, and four cards of each. The number in the corner is the month."),
+            Do("First deal the cards: press the button.", 100007, 575),
+            Say("Your hand is in front of you, and eight cards lie face up in the middle, the field. You take cards by matching months."),
+            Play("Click a card in your hand, then a card of the same month on the field to take both. If nothing matches, your card has to stay on the field."),
+            Say("After your card, the top card of the pack is turned over, and it takes a match in the same way. What you take lies in front of you, sorted into brights, animals, ribbons and plains."),
+            Say("Sets of taken cards score. Three brights, or the boar, the deer and the butterflies, are worth 5. So are three ribbons with writing, three blue ribbons, or the sake cup with the curtain or the moon. Five animals, five ribbons or ten plains are worth 1."),
+            Say("When you make a set, you choose: stop and score it, or call koi-koi and play on for more. If you call and the other player stops first, they score double and you score nothing."),
+            Say("A round worth 7 or more is doubled as well. The higher total after the last round wins. " + Finish),
+        ]),
         new(GameType.Whispers,
         [
             Say("There are only sixteen cards, each a character at court. The row in the middle shows all eight characters, their numbers, what they do and how many of each there are."),
@@ -631,6 +642,14 @@ public static class TutorialCatalog
             Say("On your turn do one thing: take two cards, build a line, or draw new tickets. To build a red line of three you need three red cards. A grey line takes any one colour."),
             Say("Engines go with any colour. If you take one that lies open, it is the only card you take that turn."),
             Say("When someone has two carriages or fewer left, everyone has one more turn. Tickets you haven't finished cost their points. " + Finish),
+        ]),
+        new(GameType.Firebreak,
+        [
+            Say("Save the country together. Everyone needs the same four containment plans."),
+            Do("Call the crew to the station.", 100007, 323),
+            Play("Follow a pale road or tap a town card to fly. Use the controls below the table to finish your turn."),
+            Say("Tackle towns with three fires first. A fourth spreads fire along every road."),
+            Say("Meet and choose Share a card. Bring five matching cards to a station and choose Make a plan. Watch the track above the map for ticks and the remaining supply.")
         ]),
         new(GameType.Landfall,
         [
@@ -1161,7 +1180,7 @@ public static class TutorialCatalog
         ]),
         new(GameType.Zole,
         [
-            Say("Zole is for three. One player plays alone against the other two and needs 61 of the 120 points."),
+            Say("Zole is for three, or for four with the dealer sitting out. One player plays alone against the other two and needs 61 of the 120 points."),
             Play("Shuffle and deal eight cards each. Then pass, or take the talon and play alone. The highlighted choice is a fair guess."),
             Say("All the queens and jacks and every diamond are trumps, and count as one suit."),
             Play("If you took the talon, bury two cards. Then follow suit if you can."),
@@ -1169,7 +1188,7 @@ public static class TutorialCatalog
         ]),
         new(GameType.Skat,
         [
-            Say("Skat is for three. The highest bidder plays alone against the other two."),
+            Say("Skat is for three, or for four with the dealer sitting out. The highest bidder plays alone against the other two."),
             Play("Shuffle and deal. Then bid what your hand might be worth, or pass. The highlighted choice is a fair guess."),
             Say("In a suit game the four jacks are the highest trumps, followed by the suit you name. You need 61 of the 120 points."),
             Play("Follow suit if you can. If you play alone, take the skat, lay two cards away and name your game."),
@@ -1310,6 +1329,15 @@ public static class TutorialCatalog
             Say("The star tiles are jokers and stand for anything."),
             Play("Discard the tile that fits least."),
             Say("Fine hands pay more: two colours, one colour or seven doubles. " + Finish),
+        ]),
+        new(GameType.Muddle,
+        [
+            Say("One player is the Muddler and makes a mess. The other is the Tidier, who slides counters into patterns. Then you swap, and the better Tidier wins."),
+            Do("First fill the bag: press the button.", 100007, 168),
+            Play("You are the Muddler. The next counter from the bag is shown beside the board. Put it on any empty square."),
+            Say("The Tidier may slide one counter in a straight line, as far as the way is clear, or pass."),
+            Say("A run in a row or column scores its length if its colours read the same both ways. Red, blue, red scores three. Red, red, red scores seven: two, two and three."),
+            Say("The round ends when the board is full. " + Finish),
         ]),
     }.ToDictionary(t => t.Game);
 

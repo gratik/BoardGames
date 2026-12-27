@@ -1,245 +1,269 @@
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
-using BoardGames.App.Core.Models;
+using Xunit.Abstractions;
 using BoardGames.App.Core.Services;
-using Xunit;
+using L = BoardGames.App.Core.Services.LafoRules;
 
 namespace BoardGames.Tests.Core;
 
-public class LafoTests
+public class LafoTests(ITestOutputHelper output)
 {
-    private static Board Board(int variant = 0)
+    // ── Physics ─────────────────────────────────────────────────────
+
+    private static LafoPhysics.Disc Slide(double x, double y, double extra)
     {
-        var board = new Board(new BoardConfiguration(LafoRules.Size, LafoRules.Size) { Variant = variant });
-        new LafoRules().InitializeBoard(board);
-        return board;
+        var disc = new LafoPhysics.Disc(0, 0);
+        LafoPhysics.Launch(disc, x, y, extra);
+        LafoPhysics.Run([disc]);
+        return disc;
+    }
+
+    [Theory]
+    [InlineData(0, 1000, 0, 0, 1000)]
+    [InlineData(200, 2500, 0, 200, 2500)]
+    [InlineData(0, 1000, 700, 0, 1700)]
+    public void ADisc_StopsWhereItWasSent(double x, double y, double extra, double endX, double endY)
+    {
+        var disc = Slide(x, y, extra);
+        Assert.True(disc.Live);
+        Assert.InRange(disc.X, endX - 5, endX + 5);
+        Assert.InRange(disc.Y, endY - 5, endY + 5);
+        Assert.Equal(BitConverter.DoubleToInt64Bits(disc.Y), BitConverter.DoubleToInt64Bits(Slide(x, y, extra).Y));
     }
 
     [Fact]
-    public void Physics_LaunchesToTarget()
+    public void AHeadOnHit_PassesOnNineTenthsOfTheSpeed()
     {
-        var one = new LafoPhysics.Disc { X = 0, Y = 0 };
-        LafoPhysics.Launch(one, 0, 1000, 0);
-        LafoPhysics.Run([one]);
-        Assert.True(Math.Abs(one.Y - 1000) <= 5, $"one ended at {one.Y}");
+        LafoPhysics.Disc a = new(0, 1000) { Vy = 1001.8 }, b = new(0, 1064.5);
+        LafoPhysics.Step([a, b]); // a loses 1.8 of speed and then hits
+        Assert.Equal(100, a.Vy, 6);
+        Assert.Equal(900, b.Vy, 6);
+        Assert.Equal(64, b.Y - a.Y, 6);
+    }
 
-        var two = new LafoPhysics.Disc { X = 0, Y = 0 };
-        LafoPhysics.Launch(two, 200, 2500, 0);
-        LafoPhysics.Run([two]);
-        Assert.True(Math.Sqrt((two.X - 200) * (two.X - 200) + (two.Y - 2500) * (two.Y - 2500)) <= 5, $"two ended at {two.X},{two.Y}");
+    [Theory]
+    [InlineData(-299.9, 1000, -200, 0)]
+    [InlineData(299.9, 1000, 200, 0)]
+    [InlineData(0, 2999.9, 0, 200)]
+    [InlineData(0, 0.1, 0, -200)]
+    public void PastAnEdge_IsOut(double x, double y, double vx, double vy)
+    {
+        var disc = new LafoPhysics.Disc(x, y) { Vx = vx, Vy = vy };
+        LafoPhysics.Step([disc]);
+        Assert.False(disc.Live);
+    }
 
-        var extra = new LafoPhysics.Disc { X = 0, Y = 0 };
-        LafoPhysics.Launch(extra, 0, 1000, 700);
-        LafoPhysics.Run([extra]);
-        Assert.True(Math.Abs(extra.Y - 1700) <= 5, $"extra ended at {extra.Y}");
+    [Theory]
+    [InlineData(-300, 0)]
+    [InlineData(300, 3000)]
+    [InlineData(-123.4, 17.6)]
+    public void APlace_IsKeptToATenthOfAMillimetre(double x, double y)
+    {
+        Assert.True(L.EncodePos(x, y) > L.Out);
+        var (backX, backY) = L.DecodePos(L.EncodePos(x, y));
+        Assert.Equal((x, y), (Math.Round(backX, 4), Math.Round(backY, 4)));
+    }
+
+    // ── The table ───────────────────────────────────────────────────
+
+    /// <summary>A mat with discs at these distances along (null: out), the rest in hand.</summary>
+    private static (L Rules, Board Board) Table(double?[] x, double?[] o, Player turn = Player.X, int variant = 0, Random? random = null)
+    {
+        var rules = new L(random ?? new Random(1));
+        var board = new Board(new BoardConfiguration(L.Size, L.Size) { Variant = variant });
+        rules.InitializeBoard(board);
+        rules.ExecuteMove(board, L.DealFrom, L.TurnCell, Player.X);
+        for (int k = 0; k < x.Length; k++) board.SetCount(L.DiscCell(k), x[k] is { } y ? L.EncodePos(-250 + 100 * k, y) : L.Out);
+        for (int k = 0; k < o.Length; k++) board.SetCount(L.DiscCell(L.PerSide + k), o[k] is { } y ? L.EncodePos(-200 + 100 * k, y) : L.Out);
+        board.SetCount(L.ShotsCell, x.Length + o.Length);
+        board.MakeMove(L.TurnCell, turn, PieceType.None);
+        return (rules, board);
+    }
+
+    private static void Press(L rules, Board board, int from) => rules.ExecuteMove(board, from, L.TurnCell, TableGame.ToAct(board));
+    private static void Pitch(L rules, Board board, int aim, int from = L.PitchFrom + 10)
+    {
+        rules.ExecuteMove(board, -1, aim, TableGame.ToAct(board));
+        Press(rules, board, from);
+    }
+
+    [Theory]
+    [InlineData(new[] { 2000.0 }, new[] { 1900.0 }, Player.X, 1)]
+    [InlineData(new[] { 2000.0, 2100, 2200, 1000 }, new[] { 1900.0, 100 }, Player.X, 3)]
+    [InlineData(new[] { 1900.0, 1500 }, new[] { 2000.0, 1950, 1000 }, Player.O, 2)]
+    [InlineData(new[] { 5.0, 10, 20, 30, 40 }, new double[0], Player.X, 5)]
+    [InlineData(new[] { 2000.0, 1000 }, new[] { 2000.0 }, Player.None, 0)]
+    [InlineData(new double[0], new double[0], Player.None, 0)]
+    public void OnlyTheFarthestSide_ScoresForItsDiscsBeyondTheOthersBest(double[] x, double[] o, Player side, int points)
+    {
+        var (_, board) = Table([.. x.Select(y => (double?)y)], [.. o.Select(y => (double?)y)]);
+        Assert.Equal((side, points), L.ScoreLying(board));
     }
 
     [Fact]
-    public void Physics_PositionsAndBounce()
+    public void AnEnd_IsFiveDiscsEachInTurn_AndTheScorerGoesFirstNext()
     {
-        AssertRoundTrip(-300, 0);
-        AssertRoundTrip(300, 3000);
-        AssertRoundTrip(-300, 3000);
-        AssertRoundTrip(123.4, 17.6);
-
-        var a = new LafoPhysics.Disc { X = 0, Y = 0, Vx = 100 };
-        var b = new LafoPhysics.Disc { X = 63, Y = 0 };
-        LafoPhysics.Step([a, b], 0);
-        Assert.True(b.Vx > 87 && b.Vx < 90, $"b vx {b.Vx}");
-        Assert.True(a.Vx > 8 && a.Vx < 11, $"a vx {a.Vx}");
-
-        foreach (var d in new[]
+        var (rules, board) = Table([], []);
+        for (int shot = 0; shot < 10; shot++)
         {
-            new LafoPhysics.Disc { X = -301, Y = 100 },
-            new LafoPhysics.Disc { X = 301, Y = 100 },
-            new LafoPhysics.Disc { X = 100, Y = 3001 },
-            new LafoPhysics.Disc { X = 100, Y = -1 }
-        })
-        {
-            LafoPhysics.Run([d]);
-            Assert.False(d.Live);
+            Assert.Equal(shot % 2 == 0 ? Player.X : Player.O, TableGame.ToAct(board));
+            Assert.Equal(shot, board.GetCount(L.ShotsCell));
+            if (shot % 2 == 1) Pitch(rules, board, L.AimCellAt(5, shot)); // O's five side by side at 2.45 m
+            else if (shot == 0) Pitch(rules, board, L.AimCellAt(15, 0));   // X's one at 1.45 m
+            else Press(rules, board, L.KeepFrom);
         }
-
-        var x = new LafoPhysics.Disc { X = 0, Y = 0 };
-        LafoPhysics.Launch(x, 0, 1000, 0);
-        LafoPhysics.Run([x]);
-        var y = new LafoPhysics.Disc { X = 0, Y = 0 };
-        LafoPhysics.Launch(y, 0, 1000, 0);
-        LafoPhysics.Run([y]);
-        Assert.Equal(BitConverter.DoubleToUInt64Bits(x.X), BitConverter.DoubleToUInt64Bits(y.X));
-        Assert.Equal(BitConverter.DoubleToUInt64Bits(x.Y), BitConverter.DoubleToUInt64Bits(y.Y));
-    }
-
-    private static void AssertRoundTrip(double x, double y)
-    {
-        var count = LafoRules.EncodePos(x, y);
-        var decoded = LafoRules.DecodePos(count);
-        Assert.Equal(x, decoded.X, 8);
-        Assert.Equal(y, decoded.Y, 8);
-    }
-
-    [Fact]
-    public void Rules_ScoreAndTurn()
-    {
-        var board = Board();
-        var rules = new LafoRules();
-        rules.InitializeBoard(board);
-
-        SetDisc(board, LafoRules.DiscCell(0), Player.X, 1000);
-        Assert.Equal((Player.X, 1), LafoRules.ScoreLying(board));
-
-        board = Board();
-        for (int d = 0; d < 3; d++)
-            SetDisc(board, LafoRules.DiscCell(d), Player.X, 1000 + d * 100);
-        Assert.Equal((Player.X, 3), LafoRules.ScoreLying(board));
-
-        board = Board();
-        for (int d = 0; d < 5; d++)
-            SetDisc(board, LafoRules.DiscCell(d), Player.X, 1000 + d * 100);
-        Assert.Equal((Player.X, 5), LafoRules.ScoreLying(board));
-
-        board = Board();
-        for (int d = 3; d < 5; d++)
-            SetDisc(board, LafoRules.DiscCell(d), Player.X, 1000 + d * 100);
-        SetDisc(board, LafoRules.DiscCell(5), Player.O, 1500);
-        Assert.Equal((Player.O, 1), LafoRules.ScoreLying(board));
-
-        board = Board();
-        SetDisc(board, LafoRules.DiscCell(0), Player.X, 1400);
-        SetDisc(board, LafoRules.DiscCell(5), Player.O, 1400);
-        Assert.Equal((Player.None, 0), LafoRules.ScoreLying(board));
-
-        board = Board();
-        Assert.Equal((Player.None, 0), LafoRules.ScoreLying(board));
-    }
-
-    [Fact]
-    public void Rules_AimKeepClearAndEnd()
-    {
-        var board = Board();
-        var rules = new LafoRules();
-        rules.InitializeBoard(board);
-
-        Assert.Throws<InvalidOperationException>(() => rules.ExecuteMove(board, LafoRules.PitchFrom + 13, LafoRules.TurnCell, Player.X));
-        Assert.Throws<InvalidOperationException>(() => rules.ExecuteMove(board, LafoRules.KeepFrom, LafoRules.TurnCell, Player.X));
-
-        rules.ExecuteMove(board, TableGame.DealFrom + 1, LafoRules.TurnCell, Player.X);
-        Assert.Equal(Player.X, TableGame.ToAct(board));
-        rules.ExecuteMove(board, -1, LafoRules.AimCellAt(10, 5), Player.X);
-        Assert.Equal(LafoRules.AimCellAt(10, 5) + 1, board.GetCount(LafoRules.AimCell));
-
-        rules.ExecuteMove(board, LafoRules.PitchFrom + 13, LafoRules.TurnCell, Player.X);
+        Assert.Equal((Player.O, 5), ((Player)board.GetCount(L.ScorerCell), board.GetCount(L.ScoredCell)));
+        Assert.Equal([0, 5], new[] { rules.ScoreOf(board, Player.X), rules.ScoreOf(board, Player.O) });
         Assert.Equal(Player.O, TableGame.ToAct(board));
-        Assert.DoesNotContain(LafoRules.KeepFrom, rules.GetAvailableMoves(board, Player.O));
+        Assert.Equal([L.ClearFrom], rules.GetAvailableMoves(board, Player.O));
+        Assert.Throws<InvalidOperationException>(() => rules.ExecuteMove(board, -1, L.AimCellAt(0, 0), Player.O));
 
-        rules.ExecuteMove(board, -1, LafoRules.AimCellAt(10, 5), Player.O);
-        rules.ExecuteMove(board, LafoRules.PitchFrom + 13, LafoRules.TurnCell, Player.O);
+        Press(rules, board, L.ClearFrom);
+        Assert.Equal(2, board.GetCount(L.EndCell));
+        Assert.Equal(Player.O, TableGame.ToAct(board));
+        Assert.All(Enumerable.Range(0, L.Discs), d => Assert.Equal(0, board.GetCount(L.DiscCell(d))));
+    }
+
+    [Theory]
+    [InlineData(Player.X, Player.O)]
+    [InlineData(Player.O, Player.X)]
+    public void WhenNobodyScores_TheOtherGoesFirst(Player first, Player next)
+    {
+        var (rules, board) = Table([null, null, null, null], [null, null, null, null, null], Player.X);
+        board.SetCount(L.FirstCell, (int)first);
+        Press(rules, board, L.KeepFrom);
+        Assert.Equal((0, next), (board.GetCount(L.ScorerCell), TableGame.ToAct(board)));
+        Press(rules, board, L.ClearFrom);
+        Assert.Equal((int)next, board.GetCount(L.FirstCell));
+    }
+
+    [Fact]
+    public void KeepingBack_UsesADisc_ButNotTheFirst()
+    {
+        var (rules, board) = Table([], []);
+        Assert.False(rules.IsLegalAction(board, L.KeepFrom, L.TurnCell, Player.X));
+        Pitch(rules, board, L.AimCellAt(5, 5));
+        Assert.False(rules.IsLegalAction(board, L.KeepFrom, L.TurnCell, Player.O));
+        Pitch(rules, board, L.AimCellAt(8, 2));
+        Press(rules, board, L.KeepFrom);
+        Assert.Equal(L.Out, board.GetCount(L.DiscCell(1)));
+        Assert.False(L.OnMat(board, 1));
+        Assert.Equal((3, Player.O), (board.GetCount(L.ShotsCell), TableGame.ToAct(board)));
+    }
+
+    [Fact]
+    public void APitch_NeedsAnAim_AndAHandFrom0To20()
+    {
+        var (rules, board) = Table([], []);
+        Assert.False(rules.IsLegalAction(board, L.PitchFrom + 10, L.TurnCell, Player.X));
+        rules.ExecuteMove(board, -1, L.AimCellAt(3, 4), Player.X);
         Assert.Equal(Player.X, TableGame.ToAct(board));
-        Assert.Contains(LafoRules.KeepFrom, rules.GetAvailableMoves(board, Player.X));
+        foreach (int from in new[] { L.PitchFrom, L.HardFrom })
+        {
+            Assert.All([0, 10, 20], hand => Assert.True(rules.IsLegalAction(board, from + hand, L.TurnCell, Player.X)));
+            Assert.All([-1, 21], hand => Assert.False(rules.IsLegalAction(board, from + hand, L.TurnCell, Player.X)));
+        }
+        Assert.Equal([L.PitchFrom, L.HardFrom], rules.GetActions(board, Player.X).Select(a => a.From)); // the hand's result is added to these
+    }
+
+    [Theory]
+    [InlineData(0, true, 100, 2000)]
+    [InlineData(5, true, 170, 2140)]    // 5 x (6 + 8) across, 5 x (4 + 24) along
+    [InlineData(5, false, 170, 1860)]
+    [InlineData(-10, true, -40, 2280)]
+    [InlineData(-10, false, -40, 1720)]
+    public void AHandsError_TellsMoreTheFartherTheAim(int error, bool tooLong, double x, double y) =>
+        Assert.Equal(L.EncodePos(x, y), L.Target((100, 2000), error, tooLong));
+
+    [Fact]
+    public void AimingAtADisc_AndPitchingHard_KnocksItOff()
+    {
+        var (rules, board) = Table([], [2600], Player.X);
+        Pitch(rules, board, L.DiscCell(L.PerSide), L.HardFrom + 10);
+        Assert.Equal(L.Out, board.GetCount(L.DiscCell(L.PerSide)));
+        Assert.True(L.OnMat(board, 0));
+        Assert.Equal((Player.X, 1), L.ScoreLying(board));
     }
 
     [Fact]
-    public void Rules_TargetAndVariant()
+    public void WhatIsRecorded_ReplaysTheSamePitch()
     {
-        var illegal = Board();
-        var illegalRules = new LafoRules();
-        illegalRules.InitializeBoard(illegal);
-        illegalRules.ExecuteMove(illegal, TableGame.DealFrom + 1, LafoRules.TurnCell, Player.X);
-        illegalRules.ExecuteMove(illegal, -1, LafoRules.AimCellAt(10, 5), Player.X);
-        Assert.Throws<InvalidOperationException>(() => illegalRules.ExecuteMove(illegal, LafoRules.PitchFrom + 21, LafoRules.TurnCell, Player.X));
-        for (int variant = 0; variant < 3; variant++)
+        var random = new Random(3);
+        var (rules, board) = Table([], [], random: random);
+        for (int shot = 0; shot < 10; shot++)
         {
-            var board = Board(variant);
-            var rules = new LafoRules();
-            rules.InitializeBoard(board);
-            rules.ExecuteMove(board, TableGame.DealFrom + 1, LafoRules.TurnCell, Player.X);
-            board.SetCount(LafoRules.XPointsCell, LafoRules.Variants[variant] - 1);
-            board.SetCount(LafoRules.ShotsCell, 9);
-            Assert.NotEqual(TableGame.Stage.Over, TableGame.StageOf(board));
+            var before = board.Clone();
+            Pitch(rules, board, L.AimCellAt(random.Next(8), random.Next(L.AimColumns)), (random.Next(2) == 0 ? L.PitchFrom : L.HardFrom) + random.Next(21));
+            int pitched = board.GetCount(L.LastDiscCell) - 1;
+            var lying = Enumerable.Range(0, L.Discs).Where(d => L.OnMat(before, d)).ToList();
+            var discs = lying.Select(d => L.DecodePos(before.GetCount(L.DiscCell(d)))).Select(p => new LafoPhysics.Disc(p.X, p.Y)).Append(new(0, 0)).ToArray();
+            var (x, y) = L.DecodePos(board.GetCount(L.LastTargetCell));
+            LafoPhysics.Launch(discs[^1], x, y, board.GetCount(L.LastExtraCell));
+            LafoPhysics.Run(discs);
+            lying.Add(pitched);
+            Assert.Equal(lying.Select(d => board.GetCount(L.DiscCell(d))), discs.Select(d => d.Live ? L.EncodePos(d.X, d.Y) : L.Out));
         }
     }
 
-    private static void BoardRulesExecute(int result)
+    [Theory]
+    [InlineData(0, 10)]
+    [InlineData(1, 5)]
+    [InlineData(2, 15)]
+    public void TheTarget_EndsTheGame_AndNotBefore(int variant, int target)
     {
-        var board = Board();
-        var rules = new LafoRules();
-        rules.InitializeBoard(board);
-        rules.ExecuteMove(board, TableGame.DealFrom + 1, LafoRules.TurnCell, Player.X);
-        rules.ExecuteMove(board, -1, LafoRules.AimCellAt(10, 5), Player.X);
-        if (result > 20)
-            throw new InvalidOperationException();
-    }
-
-    private static void SetDisc(Board board, int cell, Player player, double y)
-    {
-        board.MakeMove(cell, player, PieceType.Pawn);
-        board.SetCount(cell, LafoRules.EncodePos(0, y));
-    }
-
-    [Fact]
-    public void Computer_MakesLegalWholeGameChoices()
-    {
-        foreach (Difficulty difficulty in Enum.GetValues<Difficulty>())
+        foreach (int had in new[] { target - 2, target - 1 })
         {
-            var board = Board();
-            var rules = new LafoRules(new Random(1234));
-            rules.InitializeBoard(board);
-            rules.ExecuteMove(board, TableGame.DealFrom + 1, LafoRules.TurnCell, Player.X);
-
-            var stopwatch = Stopwatch.StartNew();
-            for (int move = 0; move < 300 && TableGame.StageOf(board) != TableGame.Stage.Over; move++)
-            {
-                var player = TableGame.ToAct(board);
-                int? code = rules.ChooseAiMove(board, player, difficulty);
-                Assert.True(code.HasValue);
-                var from = code.Value / 10000 - 1;
-                var to = code.Value % 10000;
-                Assert.True(rules.IsLegalAction(board, from, to, player), $"Illegal {difficulty} {player} from={from} to={to}");
-                rules.ExecuteMove(board, from, to, player);
-            }
-            Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(25));
+            var (rules, board) = Table([2000, null, null, null], [1000, null, null, null, null], Player.X, variant);
+            board.SetCount(L.XPointsCell, had);
+            Press(rules, board, L.KeepFrom);
+            Assert.Equal(had + 1, rules.ScoreOf(board, Player.X));
+            Assert.Equal(had + 1 == target ? GameResult.XWins : GameResult.InProgress, rules.CheckResult(board));
         }
     }
 
     [Fact]
-    public void Computer_DifficultyStrengthAndSlowestChoice()
+    public void AMove_IsPutIntoWords()
     {
-        int medium = Match(Difficulty.Medium, Difficulty.Easy, out double mediumSlow);
-        int hard = Match(Difficulty.Hard, Difficulty.Medium, out double hardSlow);
-        Console.WriteLine($"Lafo strength: Medium {medium}/40, Hard {hard}/40; slowest choices: Medium {mediumSlow:F3} ms, Hard {hardSlow:F3} ms");
+        var (rules, board) = Table([1000, null, null, null], [500, null, null, null, null], Player.X);
+        rules.ExecuteMove(board, -1, L.AimCellAt(5, 5), Player.X);
+        var before = board.Clone();
+        Press(rules, board, L.PitchFrom + 10);
+        Assert.Matches("^Pitched to 2\\.[45] m; X scores 2$", rules.Describe(before, board, L.PitchFrom + 10, L.TurnCell, Player.X));
     }
 
-    private static int Match(Difficulty stronger, Difficulty weaker, out double slowestMs)
+    // ── The computer ────────────────────────────────────────────────
+
+    private static (int Points, bool First, double Slowest) Play(int seed, Difficulty x, Difficulty o, int variant = 1)
     {
-        var results = Enumerable.Range(0, 40).AsParallel().Select(game =>
+        var (rules, board) = Table([], [], variant: variant, random: new Random(seed));
+        double slowest = 0;
+        for (int move = 0; rules.CheckResult(board) == GameResult.InProgress; move++)
         {
-            var board = Board(game % 3);
-            var rules = new LafoRules(new Random(1000 + game));
-            rules.InitializeBoard(board);
-            rules.ExecuteMove(board, TableGame.DealFrom + 1, LafoRules.TurnCell, Player.X);
-            int strongerSide = game % 2 == 0 ? 1 : 2;
-            double localSlow = 0;
-            for (int move = 0; move < 1000 && TableGame.StageOf(board) != TableGame.Stage.Over; move++)
-            {
-                var player = TableGame.ToAct(board);
-                var level = (int)player == strongerSide ? stronger : weaker;
-                var clock = Stopwatch.StartNew();
-                int? code = rules.ChooseAiMove(board, player, level);
-                clock.Stop();
-                localSlow = Math.Max(localSlow, clock.Elapsed.TotalMilliseconds);
-                if (code is not int c) break;
-                var from = c / 10000 - 1;
-                var to = c % 10000;
-                if (!rules.IsLegalAction(board, from, to, player)) break;
-                rules.ExecuteMove(board, from, to, player);
-            }
-            int x = board.GetCount(LafoRules.XPointsCell), o = board.GetCount(LafoRules.OPointsCell);
-            int win = (int)Player.X == strongerSide ? (x > o ? 1 : 0) : (o > x ? 1 : 0);
-            return (Win: win, Slow: localSlow);
-        }).ToArray();
-        slowestMs = results.Max(r => r.Slow);
-        return results.Sum(r => r.Win);
+            Assert.True(move < 1000, "the game never ends");
+            var player = TableGame.ToAct(board);
+            long start = Stopwatch.GetTimestamp();
+            int code = rules.ChooseAiMove(board, player, player == Player.X ? x : o)!.Value;
+            slowest = Math.Max(slowest, Stopwatch.GetElapsedTime(start).TotalSeconds);
+            Assert.True(rules.IsLegalAction(board, code / 10000 - 1, code % 10000, player), $"move {code} isn't open");
+            rules.ExecuteMove(board, code / 10000 - 1, code % 10000, player);
+        }
+        return (rules.ScoreOf(board, Player.X) - rules.ScoreOf(board, Player.O), rules.CheckResult(board) == GameResult.XWins, slowest);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void TheComputer_PlaysWholeGames(int variant) =>
+        Parallel.ForEach(Enum.GetValues<Difficulty>(), level => Assert.NotEqual(0, Play(7, level, level, variant).Points));
+
+    [Theory]
+    [InlineData(Difficulty.Medium, Difficulty.Easy, 26)]
+    [InlineData(Difficulty.Hard, Difficulty.Medium, 24)]
+    public void AStrongerLevel_WinsMore(Difficulty strong, Difficulty weak, int atLeast)
+    {
+        var games = Enumerable.Range(0, 40).AsParallel().Select(g => g % 2 == 0 ? Play(g, strong, weak) : Play(g, weak, strong) is var r ? (-r.Points, !r.First, r.Slowest) : default).ToList();
+        int won = games.Count(g => g.Item2);
+        output.WriteLine($"{strong} won {won} of 40 against {weak}, by {games.Average(g => g.Item1):0.0} points; slowest move {games.Max(g => g.Item3):0.00} s");
+        Assert.True(won >= atLeast, $"{strong} won only {won} of 40 against {weak}");
     }
 }

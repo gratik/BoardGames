@@ -168,6 +168,7 @@ public static class GameTraits
         [GameType.TileRummy] = (GameLength.Medium, GameEase.Some),
         [GameType.Wordweave] = (GameLength.Long, GameEase.Some),
         [GameType.Whispers] = (GameLength.Quick, GameEase.Easy),
+        [GameType.KoiKoi] = (GameLength.Medium, GameEase.Some),
         [GameType.SneezingDragons] = (GameLength.Quick, GameEase.Easy),
         [GameType.Picnic] = (GameLength.Quick, GameEase.Easy),
         [GameType.Lapidary] = (GameLength.Medium, GameEase.Some),
@@ -180,10 +181,12 @@ public static class GameTraits
         [GameType.Rattletrap] = (GameLength.Medium, GameEase.Easy),
         [GameType.MarketTown] = (GameLength.Medium, GameEase.Some),
         [GameType.BranchLines] = (GameLength.Long, GameEase.Easy),
+        [GameType.Firebreak] = (GameLength.Long, GameEase.Some),
         [GameType.Landfall] = (GameLength.Long, GameEase.Some),
         [GameType.Continents] = (GameLength.Long, GameEase.Some),
         [GameType.BlackthornManor] = (GameLength.Medium, GameEase.Some),
         [GameType.Homeworlds] = (GameLength.Medium, GameEase.Hard),
+        [GameType.Muddle] = (GameLength.Medium, GameEase.Some),
     };
 
     /// <summary>The game's length (Medium for a game added without one, which a test catches).</summary>

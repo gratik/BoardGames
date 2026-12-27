@@ -41,6 +41,10 @@ public abstract class ClimbingRules(Random random) : CardRules(random)
     protected abstract bool Allows(Combo kind, int length);
     /// <summary>The highest rank a run may hold.</summary>
     protected virtual int RunTop => Ace;
+    /// <summary>Whether a run may also begin with a 2, or an ace and a 2, below the 3.</summary>
+    protected virtual bool LowRuns => false;
+    /// <summary>The rank in a step of a run, where the steps below the 3 are a 2 and an ace.</summary>
+    private static int Step(int r) => r switch { -1 => Two, -2 => Ace, _ => r };
     /// <summary>Whether suits break ties between equal ranks.</summary>
     protected virtual bool SuitsCount => false;
     /// <summary>A suit's place among the four, lowest first.</summary>
@@ -130,9 +134,9 @@ public abstract class ClimbingRules(Random random) : CardRules(random)
             if (n >= 3 && Allows(Combo.TripleAndSingle, 1) && Along(counts, r, 1, 1, false)) Add(Combo.TripleAndSingle, 1, r);
             if (n >= 3 && Allows(Combo.TripleAndPair, 1) && Along(counts, r, 1, 1, true)) Add(Combo.TripleAndPair, 1, r);
             foreach (var (kind, thick) in RunKinds)
-                for (int length = 2; r - length + 1 >= 0 && r <= RunTop; length++)
+                for (int length = 2; r - length + 1 >= (!LowRuns || kind != Combo.Run ? 0 : r == Ace ? -1 : -2) && r <= RunTop; length++)
                 {
-                    if (counts[r - length + 1] < thick || counts[r] < thick) break;
+                    if (counts[Step(r - length + 1)] < thick || counts[r] < thick) break;
                     if (!Allows(kind, length)) continue;
                     if (kind == Combo.TripleAndSingle && !Along(counts, r, length, length, false) || kind == Combo.TripleAndPair && !Along(counts, r, length, length, true)) continue;
                     Add(kind, length, r);
@@ -166,7 +170,7 @@ public abstract class ClimbingRules(Random random) : CardRules(random)
         var cards = new List<int>();
         if (SuitsCount) cards.Add(hand.First(c => TopOf(c) == m.Top));
         for (int r = top - m.Length + 1; r <= top; r++)
-            cards.AddRange(hand.Where(c => RankOf(c) == r && !cards.Contains(c) && (!SuitsCount || r < top || TopOf(c) < m.Top)).OrderBy(TopOf).Take(thick - (SuitsCount && r == top ? 1 : 0)));
+            cards.AddRange(hand.Where(c => RankOf(c) == Step(r) && !cards.Contains(c) && (!SuitsCount || r < top || TopOf(c) < m.Top)).OrderBy(TopOf).Take(thick - (SuitsCount && r == top ? 1 : 0)));
         int need = m.Kind switch { Combo.TripleAndSingle or Combo.TripleAndPair => m.Length, Combo.FourAndSingles or Combo.FourAndPairs => 2, _ => 0 };
         if (need == 0) return cards;
         bool pairs = m.Kind is Combo.TripleAndPair or Combo.FourAndPairs;
@@ -198,8 +202,8 @@ public abstract class ClimbingRules(Random random) : CardRules(random)
         if (SuitsCount && cards.Max(TopOf) != m.Top) return false;
         for (int r = top - m.Length + 1; r <= top; r++)
         {
-            if (counts[r] != thick) return false;
-            counts[r] = 0;
+            if (counts[Step(r)] != thick) return false;
+            counts[Step(r)] = 0;
         }
         return m.Kind switch
         {
@@ -428,6 +432,10 @@ public abstract class PlacedClimbingRules(Random random) : ClimbingRules(random)
 {
     /// <summary>Kept beside the scores: who won the last hand, and who came last, + 1.</summary>
     protected const int WonLast = 4, LostLast = 5;
+    /// <summary>The seats that came first and last in the hand before, and the second, where cards are traded.</summary>
+    protected static int First(CardTable t) => t.Score(WonLast) - 1;
+    protected static int LastOne(CardTable t) => t.Score(LostLast) % 10 - 1;
+    protected static int Second(CardTable t) => t.Score(LostLast) / 10 - 1;
     protected abstract int Target(CardTable t);
 
     protected override void EndHand(CardTable t)
@@ -438,6 +446,7 @@ public abstract class PlacedClimbingRules(Random random) : ClimbingRules(random)
             if (Place(t, s) == 1) t.SetScore(WonLast, s + 1);
             if (Place(t, s) == t.Players) t.SetScore(LostLast, s + 1);
         }
+        if (t.Players == 4) t.AddScore(LostLast, 10 * (Enumerable.Range(0, 4).First(s => Place(t, s) == 2) + 1));
     }
 
     protected override int Winner(CardTable t)
@@ -457,9 +466,10 @@ public abstract class PlacedClimbingRules(Random random) : ClimbingRules(random)
 
 /// <summary>
 /// Murlan, the Albanian climbing game, for four with 54 cards: singles (jokers highest), pairs, triples, runs of five
-/// or more, and fours of a kind, which beat anything but a higher four. The three of spades begins the first hand.
-/// Afterwards the last player gives the winner their highest card and gets one from 3 to 10 back. 3, 2 and 1 points for
-/// going out first, second and third, to 21.
+/// or more (in which 2s are low, and aces high or low), and fours of a kind, which beat anything but a higher four. The
+/// three of spades begins the first hand. Afterwards the last player gives the winner their highest card and gets one
+/// from 3 to 10 back, unless they hold both jokers. 3, 2 and 1 points for going out first, second and third, to 21; when
+/// several get there together, on to 31, 41 and 51.
 /// </summary>
 public sealed class MurlanRules(Random random) : PlacedClimbingRules(random)
 {
@@ -474,6 +484,17 @@ public sealed class MurlanRules(Random random) : PlacedClimbingRules(random)
     protected override bool PlaysWith(int players) => players == 4;
     protected override int Target(CardTable t) => t.Variant == 1 ? 11 : 21;
     protected override bool Allows(Combo kind, int length) => kind is Combo.Triple || kind == Combo.Run && length >= 5;
+    protected override bool LowRuns => true;
+
+    protected override int Winner(CardTable t)
+    {
+        for (int target = Target(t); ; target += 10)
+        {
+            var there = Enumerable.Range(0, 4).Where(s => t.Score(s) >= target).ToList();
+            if (there.Count < 2) return there.Count == 1 ? there[0] : -1;
+            if (target >= 51) return -2;
+        }
+    }
 
     protected override void DealHand(CardTable t, Random rng)
     {
@@ -481,7 +502,14 @@ public sealed class MurlanRules(Random random) : PlacedClimbingRules(random)
         for (int k = 1; pack.Count > 0; k++) t.Hands[(t.Dealer + k) % 4].AddRange(Take(pack, 1));
         int lowest = Card.Of(0, 3);
         if (t.HandNo == 1) { Begin(t, Enumerable.Range(0, 4).First(s => t.Hands[s].Contains(lowest)), lowest); return; }
-        int winner = t.Score(WonLast) - 1, loser = t.Score(LostLast) - 1, best = t.Hands[loser].MaxBy(RankOf);
+        int winner = t.Score(WonLast) - 1, loser = LastOne(t), best = t.Hands[loser].MaxBy(RankOf);
+        if (t.Hands[loser].Contains(Card.LittleJoker) && t.Hands[loser].Contains(Card.BigJoker))
+        {
+            // Both jokers are shown instead, and nothing is given.
+            t.Where[Card.LittleJoker] = t.Where[Card.BigJoker] = CardTable.InHand + loser + 1;
+            Begin(t, winner);
+            return;
+        }
         t.Hands[loser].Remove(best);
         t.Hands[winner].Add(best);
         t.Where[best] = CardTable.InHand + winner + 1;
@@ -494,7 +522,7 @@ public sealed class MurlanRules(Random random) : PlacedClimbingRules(random)
 
     protected override void Call(CardTable t, int code)
     {
-        int card = code - Give, loser = t.Score(LostLast) - 1;
+        int card = code - Give, loser = LastOne(t);
         t.Hands[t.Turn].Remove(card);
         t.Hands[loser].Add(card);
         t.Where[card] = CardTable.InHand + loser + 1;
@@ -507,9 +535,9 @@ public sealed class MurlanRules(Random random) : PlacedClimbingRules(random)
         return moves.MinBy(m => hand.Count(c => RankOf(c) == RankOf(m - Give)) * 10 + RankOf(m - Give));
     }
 
-    protected override string TellCall(CardTable before, CardTable after, int code) => $"gives {Seat(before.Score(LostLast) - 1)} the {Name(code - Give)}";
+    protected override string TellCall(CardTable before, CardTable after, int code) => $"gives {Seat(LastOne(before))} the {Name(code - Give)}";
     protected override string Prompt(CardTable t, Func<int, string> name) =>
-        t.Stage == GiveStage ? $"{name(t.Score(LostLast) - 1)} came last and gave you their best card. Give one from 3 to 10 back." : base.Prompt(t, name);
+        t.Stage == GiveStage ? $"{name(LastOne(t))} came last and gave you their best card. Give one from 3 to 10 back." : base.Prompt(t, name);
 }
 
 /// <summary>
@@ -523,7 +551,9 @@ public sealed class TienLenRules(Random random) : PlacedClimbingRules(random)
     public TienLenRules() : this(new Random()) { }
 
     public static readonly int[] PlayerCounts = [4, 3, 2];
-    public static readonly string[] Variants = ["To 15", "To 10", "To 25"];
+    public static readonly string[] Variants = ["To 15", "To 10", "To 25", "To 15, four 2s win at once", "To 15, trading cards after each hand"];
+    public const int GiveStage = 2, Give = 100;
+    private const int InstantAt = Own, GivenAt = Own + 1;
     private static readonly int[] AllCards = [.. Enumerable.Range(0, Card.Count)];
 
     public override GameType Type => GameType.TienLen;
@@ -555,12 +585,70 @@ public sealed class TienLenRules(Random random) : PlacedClimbingRules(random)
         var pack = Shuffle(AllCards, rng);
         for (int k = 1; k <= t.Players; k++) t.Hands[(t.Dealer + k) % t.Players].AddRange(Take(pack, 13));
         t.Stock.AddRange(pack);
-        if (t.HandNo > 1) { Begin(t, t.Score(WonLast) - 1); return; }
+        if (t.Variant == 3 && Array.FindIndex(t.Hands, h => h.Count(c => RankOf(c) == Two) == 4) is >= 0 and var lucky)
+        {
+            t.Numbers[InstantAt] = lucky + 1;
+            t.AddScore(lucky, t.Players - 1);
+            t.SetScore(WonLast, lucky + 1);
+            t.SetScore(LostLast, t.Next(t.Dealer) + 1); // who deals next
+            t.Stage = DealStage;
+            t.Turn = NextDealer(t);
+            return;
+        }
+        if (t.HandNo > 1 && t.Variant == 4)
+        {
+            // The last gives the first their two best cards, and with four the third gives the second one.
+            Trade(t, LastOne(t), First(t), t.Players == 4 ? 2 : 1);
+            if (t.Players == 4) Trade(t, 6 - LastOne(t) - First(t) - Second(t), Second(t), 1);
+            t.Stage = GiveStage;
+            t.Turn = First(t);
+            return;
+        }
+        if (t.HandNo > 1) { Begin(t, First(t)); return; }
         int lowest = t.Hands.SelectMany(h => h).MinBy(c => SortKey(t, c));
         Begin(t, Enumerable.Range(0, t.Players).First(s => t.Hands[s].Contains(lowest)), lowest);
     }
 
-    protected override int NextDealer(CardTable t) => t.Score(LostLast) - 1;
+    protected override int NextDealer(CardTable t) => LastOne(t);
+
+    // ── Trading ─────────────────────────────────────────────────────
+
+    private void Trade(CardTable t, int from, int to, int cards)
+    {
+        foreach (int c in t.Hands[from].OrderByDescending(c => SortKey(t, c)).Take(cards).ToList()) Hand(t, c, from, to);
+    }
+    private static void Hand(CardTable t, int card, int from, int to)
+    {
+        t.Hands[from].Remove(card);
+        t.Hands[to].Add(card);
+        t.Where[card] = CardTable.InHand + to + 1;
+    }
+    /// <summary>Who gets a card back from the seat to move.</summary>
+    private static int Receiver(CardTable t) => t.Turn == First(t) ? LastOne(t) : 6 - LastOne(t) - First(t) - Second(t);
+
+    protected override IReadOnlyList<int> Calls(CardTable t) => [.. t.Hands[t.Turn].Select(c => Give + c)];
+    protected override (int Card, int Cell)? PlayedTo(CardTable t, int code) => t.Stage == GiveStage ? (code - Give, CardTable.TableCell(CardTable.Columns / 2)) : null;
+
+    protected override void Call(CardTable t, int code)
+    {
+        Hand(t, code - Give, t.Turn, Receiver(t));
+        int given = ++t.Numbers[GivenAt];
+        if (t.Players == 4 && given < 3) { if (given == 2) t.Turn = Second(t); return; }
+        Begin(t, First(t));
+    }
+
+    protected override int CallPolicy(CardTable t, IReadOnlyList<int> moves, Random rng)
+    {
+        var hand = t.Hands[t.Turn];
+        return moves.MinBy(m => hand.Count(c => RankOf(c) == RankOf(m - Give)) * 6 + RankOf(m - Give) * 1.5
+            + (hand.Any(c => RankOf(c) == RankOf(m - Give) + 1) && hand.Any(c => RankOf(c) == RankOf(m - Give) + 2) ? 4 : 0));
+    }
+
+    protected override string TellCall(CardTable before, CardTable after, int code) => $"gives {Seat(Receiver(before))} the {Name(code - Give)}";
+    protected override string HandText(CardTable t, Func<int, string> name) => t.Numbers[InstantAt] > 0 ? $"{name(t.Numbers[InstantAt] - 1)} was dealt all four 2s and wins the hand at once." : base.HandText(t, name);
+    protected override string Prompt(CardTable t, Func<int, string> name) => t.Stage == GiveStage
+        ? $"{name(Receiver(t))} gave you their best {(t.Turn == First(t) && t.Players == 4 ? "two cards" : "card")}. Give {(t.Turn == First(t) && t.Players == 4 ? $"{2 - t.Numbers[GivenAt]} back" : "one back")}: any you like."
+        : base.Prompt(t, name);
 }
 
 /// <summary>
@@ -578,7 +666,7 @@ public sealed class DouDizhuRules(Random random) : ClimbingRules(random)
     public static readonly string[] Variants = ["6 deals", "12 deals", "24 deals"];
     /// <summary>Bids are <see cref="Bid"/> + 0 (pass) to 3.</summary>
     public const int BidStage = 2, Bid = 100;
-    private const int LandlordAt = Own, BidAt = Own + 1, SaidAt = Own + 2, DoublesAt = Own + 3, LordPlaysAt = Own + 4, FarmerPlaysAt = Own + 5, GainAt = Own + 6;
+    private const int LandlordAt = Own, BidAt = Own + 1, SaidAt = Own + 2, DoublesAt = Own + 3, LordPlaysAt = Own + 4, FarmerPlaysAt = Own + 5, GainAt = Own + 6, FirstAt = Own + 7;
     private static readonly int[] AllCards = [.. Enumerable.Range(0, Card.Count), Card.LittleJoker, Card.BigJoker];
 
     public override GameType Type => GameType.DouDizhu;
@@ -593,8 +681,12 @@ public sealed class DouDizhuRules(Random random) : ClimbingRules(random)
         var pack = Shuffle(AllCards, rng);
         for (int k = 1; k <= 3; k++) t.Hands[(t.Dealer + k) % 3].AddRange(Take(pack, 17));
         t.Stock.AddRange(pack);
+        // One card is dealt face up, and whoever gets it bids first.
+        t.Turn = rng.Next(3);
+        int shown = t.Hands[t.Turn][rng.Next(17)];
+        t.Where[shown] = CardTable.InHand + t.Turn + 1;
+        t.Numbers[FirstAt] = shown + 1;
         t.Stage = BidStage;
-        t.Turn = t.Next(t.Dealer);
     }
 
     protected override IReadOnlyList<int> Calls(CardTable t) => [Bid, .. Enumerable.Range(1, 3).Where(b => b > t.Numbers[BidAt]).Select(b => Bid + b)];
@@ -676,6 +768,6 @@ public sealed class DouDizhuRules(Random random) : ClimbingRules(random)
     protected override string ScoreText(CardTable t, Func<int, string> name) => $"{string.Join(", ", Enumerable.Range(0, 3).Select(s => $"{name(s)} {t.Score(s)}"))}. Deal {Math.Min(Math.Max(1, t.HandNo), Deals(t))} of {Deals(t)}.";
 
     protected override string Prompt(CardTable t, Func<int, string> name) => t.Stage == BidStage
-        ? "Bid to be the landlord, who plays alone and gets the three cards, or pass."
+        ? $"{(t.Numbers[SaidAt] == 0 && t.Numbers[FirstAt] > 0 ? $"The {Name(t.Numbers[FirstAt] - 1)} was dealt face up to you, so you bid first. " : "")}Bid to be the landlord, who plays alone and gets the three cards, or pass."
         : $"{(Landlord(t) == t.Turn ? "You are the landlord" : $"{name(Landlord(t))} is the landlord")}. {PlayPrompt(t, name)}";
 }

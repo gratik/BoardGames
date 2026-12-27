@@ -70,6 +70,7 @@ public sealed record GameVariant(string Name, int BoardSize);
 /// </summary>
 public static class GameCatalog
 {
+    public static bool Cooperative(GameType game) => game == GameType.Firebreak;
     public static IReadOnlyList<GameDescriptor> All { get; } =
     [
         new(GameType.TicTacToe, "Tic-Tac-Toe", typeof(TicTacToeRules), 3, Adjustable: true,
@@ -440,6 +441,9 @@ public static class GameCatalog
         new(GameType.Motley, "Motley", typeof(MotleyRules), MotleyRules.Size,
             Icon: "🔷", Tagline: "Six colours, six shapes: build rows that share one and differ in the other, and finish a row of six. In the family of Qwirkle",
             PlayerCounts: MotleyRules.PlayerCounts),
+        new(GameType.Muddle, "Muddle", typeof(MuddleRules), MuddleRules.Size,
+            Icon: "🎨", Tagline: "One drops coloured counters to make a mess, the other slides them into patterns. Then swap. In the family of Entropy",
+            Variants: MuddleRules.Variants.Select(v => new GameVariant(v, MuddleRules.Size)).ToList()),
         new(GameType.Smallholding, "Smallholding", typeof(SmallholdingRules), SmallholdingRules.Size,
             Icon: "🏡", Tagline: "Choose a domino of land, then lay it by your farmhouse: big fields score only if they have barns. In the family of Kingdomino",
             PlayerCounts: SmallholdingRules.PlayerCounts,
@@ -457,6 +461,10 @@ public static class GameCatalog
             Icon: "🤫", Tagline: "One card in your hand, one drawn, one played: work out who holds what before they work out you. In the family of Love Letter",
             PlayerCounts: WhispersRules.PlayerCounts,
             Variants: WhispersRules.Variants.Select(v => new GameVariant(v, WhispersRules.Size)).ToList()),
+        new(GameType.KoiKoi, "Koi-Koi", typeof(KoiKoiRules), KoiKoiRules.Size,
+            Icon: "🌸", Tagline: "Take cards by month, complete bright and ribbon sets, and decide whether to stop or call koi-koi",
+            Variants: KoiKoiRules.Variants.Select(v => new GameVariant(v, KoiKoiRules.Size)).ToList(),
+            FirstSide: "Player 1", SecondSide: "Player 2"),
         new(GameType.SneezingDragons, "Sneezing Dragons", typeof(SneezingDragonsRules), SneezingDragonsRules.Size,
             Icon: "🐉", Tagline: "Draw a card and hope it isn't a dragon with a cold. The last one not sneezed on wins. In the family of Exploding Kittens",
             PlayerCounts: SneezingDragonsRules.PlayerCounts),
@@ -497,6 +505,9 @@ public static class GameCatalog
         new(GameType.BranchLines, "Branch Lines", typeof(BranchLinesRules), BranchLinesRules.Size,
             Icon: "🚂", Tagline: "Collect cards, build railways across Great Britain and join the towns on your secret tickets. In the family of Ticket to Ride",
             PlayerCounts: BranchLinesRules.PlayerCounts),
+        new(GameType.Firebreak, "Firebreak", typeof(FirebreakRules), FirebreakRules.Size,
+            Icon: "🔥", Tagline: "Join a wildfire crew and contain four kinds of fire together.",
+            PlayerCounts: [2, 3, 4], Variants: new[] { "Morning mist", "Dry spell", "Gale warning" }.Select(v => new GameVariant(v, FirebreakRules.Size)).ToList()),
         new(GameType.Landfall, "Landfall", typeof(LandfallRules), LandfallRules.Size,
             Icon: "⛺", Tagline: "Settle a new island: gather timber, clay, wool, grain and ore, trade, build, and mind the smuggler. In the family of Catan",
             PlayerCounts: LandfallRules.PlayerCounts),

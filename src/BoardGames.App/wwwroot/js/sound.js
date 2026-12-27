@@ -467,6 +467,11 @@ window.tttSound = (function () {
             land: () => { noise(0.03, { freq: 1900, q: 3, gain: 0.45 }); },
             capture: () => { tone(2300, 0.09, { gain: 0.09 }); for (const at of [0.09, 0.17, 0.23]) { noise(0.02, { freq: 3800, q: 6, gain: 0.3, delay: at }); tone(1900, 0.05, { gain: 0.05, delay: at }); } },
         },
+        KoiKoi: {
+            // Flower cards are thick and stiff: they are slapped down with a snap.
+            voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.13,
+            land: () => { noise(0.03, { freq: 2100, q: 1.6, gain: 0.55 }); tone(230, 0.04, { gain: 0.1 }); },
+        },
         PennyDrops: {
             // A brass wheel ticks round; a penny drops into the next one, and rings in the cup at the bottom.
             voice: 'marimba', tune: 'major', root: 67, beat: 0.11,
@@ -518,6 +523,10 @@ window.tttSound = (function () {
             voice: 'whistle', tune: 'major', root: 67, beat: 0.14,
             land: () => { noise(0.05, { freq: 2100, q: 1.8, gain: 0.38 }); },
         },
+        Firebreak: {
+            voice: 'marimba', tune: 'major', root: 57, beat: 0.14,
+            land: () => noise(0.09, { freq: 920, q: 1.2, gain: 0.36 }),
+        },
         Landfall: {
             // A wooden camp set down on the ground.
             voice: 'marimba', tune: 'major', root: 62, beat: 0.15,
@@ -532,6 +541,11 @@ window.tttSound = (function () {
             // A step on an old floorboard, and a clock's chime for the tune.
             voice: 'bell', tune: 'minor', root: 60, beat: 0.17,
             land: () => { noise(0.05, { freq: 380, q: 1.6, gain: 0.5 }); },
+        },
+        Muddle: {
+            // A glazed counter set down in a slate dish.
+            voice: 'marimba', tune: 'pentatonic', root: 64, beat: 0.12,
+            land: () => { noise(0.03, { freq: 2600, q: 3, gain: 0.35 }); tone(620, 0.06, { gain: 0.08, toFreq: 540 }); },
         },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,

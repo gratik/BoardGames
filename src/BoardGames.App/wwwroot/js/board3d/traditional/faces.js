@@ -96,6 +96,7 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
 export function faceOf(f, pack, id) {
     if (pack === 'Tarock' && id >= 60 && id < 82) return tarot(f, id - 60);
     if (pack === 'Tarock' && id >= 82) return knight(f, id - 82);
+    if (pack === 'French' && id >= 86) return extra(f, id - 86);
     if (pack !== 'Latin' && pack !== 'German') return f.klondikeFace(id);
     const suit = Math.floor(id / 13), rank = id % 13 + 1, colour = (pack === 'Latin' ? LATIN : GERMAN)[suit];
     const word = pack === 'Latin' ? (rank > 10 ? `${rank - 1}` : `${rank}`) : { 1: 'A', 11: 'U', 12: 'O', 13: 'K' }[rank] ?? `${rank}`;
@@ -113,6 +114,22 @@ export function faceOf(f, pack, id) {
         if (rank === 1) { sign(ctx, pack, suit, w / 2, h / 2, 170); return; }
         const top = 104, bottom = h - 104;
         for (const [x, y] of LAYOUTS(76, w / 2, w - 76)[rank]) sign(ctx, pack, suit, x, top + (bottom - top) * y, rank > 7 ? 46 : 54);
+    }, { gloss: 0.35 });
+}
+
+/** The 11s, 12s and red 13s of the pack for six at Five Hundred: a big number between two rows of pips. */
+function extra(f, n) {
+    const rank = 11 + Math.floor(n / 4), suit = n >= 8 ? n - 7 : n % 4, sign = ['♠', '♥', '♦', '♣'][suit], ink = suit === 1 || suit === 2 ? '#c0262d' : '#1b1b1f';
+    return f.mats.canvas(`card-extra-${n}`, 350, 256, ctx => {
+        const w = 256, h = 350, symbol = '"Segoe UI Symbol", "Segoe UI", sans-serif';
+        f.cardUpright(ctx); paper(ctx, w, h);
+        const half = () => {
+            ctx.fillStyle = ink; ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.font = '800 56px "Segoe UI", system-ui, sans-serif'; ctx.fillText(`${rank}`, 12, 8);
+            ctx.font = `700 54px ${symbol}`; ctx.fillText(sign, 78, 12);
+            ctx.textAlign = 'center'; ctx.font = `700 46px ${symbol}`; for (let k = 0; k < 4; k++) ctx.fillText(sign, 56 + k * 48, 78);
+        };
+        half(); ctx.save(); ctx.translate(w, h); ctx.rotate(Math.PI); half(); ctx.restore();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '800 96px "Segoe UI", system-ui, sans-serif'; ctx.fillText(`${rank}`, w / 2, h / 2 + 4);
     }, { gloss: 0.35 });
 }
 

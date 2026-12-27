@@ -40,6 +40,8 @@ public static class ReplayClip
 
     private static string ResultLine(IGameEngine engine) => engine.Result switch
     {
+        GameResult.SharedWin => "Everyone wins!",
+        GameResult.SharedLoss => "Everyone loses.",
         GameResult.Draw => "Draw",
         _ when engine.ResultReason is { Length: > 0 } reason => reason,
         _ => "Game over",

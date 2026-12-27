@@ -2,106 +2,91 @@ using System;
 
 namespace BoardGames.App.Core.Services;
 
-/// <summary>Physics for Lafo's coconut-shell discs on a 600 mm by 3000 mm mat.</summary>
+/// <summary>
+/// Lafo's discs sliding on their mat: millimetres and seconds, x across and y along it, the near end at y = 0.
+/// <c>modern/lafo.js</c> does the same steps to show a pitch, and the two must agree to the last bit: only + - * / and
+/// square roots, in the same order. Change one and change the other.
+/// </summary>
 public static class LafoPhysics
 {
-    public const double Radius = 32, Decel = 900, Dt = 0.002, DiscBounce = 0.8;
+    public const double HalfWidth = 300, Length = 3000, Radius = 32, Decel = 900, Dt = 0.002, DiscBounce = 0.8;
     public const int MaxSteps = 5000;
 
-    public sealed class Disc
+    public sealed class Disc(double x, double y)
     {
-        public double X, Y, Vx, Vy, R = Radius, M = 1;
+        public double X = x, Y = y, Vx, Vy;
+        /// <summary>Still on the mat. A disc is out as soon as its centre is.</summary>
         public bool Live = true;
     }
 
+    /// <summary>Sends a disc off with the speed at which it stops at the target, or <paramref name="extra"/> mm beyond it.</summary>
     public static void Launch(Disc disc, double targetX, double targetY, double extra)
     {
         double dx = targetX - disc.X, dy = targetY - disc.Y;
         double distance = Math.Sqrt(dx * dx + dy * dy);
-        double speed = Math.Sqrt(2 * Decel * (distance + Math.Max(0, extra)));
-        if (distance <= 0) { disc.Vx = 0; disc.Vy = 0; return; }
+        if (distance <= 0) return;
+        double speed = Math.Sqrt(2 * Decel * (distance + extra));
         disc.Vx = speed * dx / distance;
         disc.Vy = speed * dy / distance;
     }
 
-    public static int Run(Disc[] discs, Action<int>? record = null)
+    public static void Run(Disc[] discs)
     {
-        int step = 0;
-        for (; step < MaxSteps; step++)
-        {
-            if (!Step(discs, step)) break;
-            record?.Invoke(step);
-        }
-        return step;
+        for (int step = 0; step < MaxSteps && Step(discs); step++) { }
     }
 
-    public static bool Step(Disc[] discs, int step)
+    /// <summary>One step of time. False once nothing moves.</summary>
+    public static bool Step(Disc[] discs)
     {
         bool moving = false;
-        double slow = Decel * Dt;
-        int n = discs.Length;
-
-        for (int i = 0; i < n; i++)
+        foreach (var d in discs)
         {
-            var d = discs[i];
             if (!d.Live) continue;
             double speed = Math.Sqrt(d.Vx * d.Vx + d.Vy * d.Vy);
             if (speed <= 0) continue;
             moving = true;
-            double next = speed - slow;
-            if (next <= 0)
-            {
-                d.Vx = 0;
-                d.Vy = 0;
-                continue;
-            }
+            double next = speed - Decel * Dt;
+            if (next <= 0) { d.Vx = 0; d.Vy = 0; continue; }
             double f = next / speed;
             d.Vx = d.Vx * f;
             d.Vy = d.Vy * f;
             d.X = d.X + d.Vx * Dt;
             d.Y = d.Y + d.Vy * Dt;
         }
+        if (!moving) return false;
 
-        for (int i = 0; i < n; i++)
-        {
-            var d = discs[i];
-            if (!d.Live) continue;
-            if (d.X < -300 || d.X > 300 || d.Y < 0 || d.Y > 3000)
-                d.Live = false;
-        }
+        foreach (var d in discs)
+            if (d.X < -HalfWidth || d.X > HalfWidth || d.Y < 0 || d.Y > Length) d.Live = false;
 
-        for (int i = 0; i < n; i++)
+        for (int i = 0; i < discs.Length; i++)
         {
             var a = discs[i];
             if (!a.Live) continue;
-            for (int j = i + 1; j < n; j++)
+            for (int j = i + 1; j < discs.Length; j++)
             {
                 var b = discs[j];
                 if (!b.Live) continue;
                 double dx = b.X - a.X, dy = b.Y - a.Y;
-                double rr = a.R + b.R;
                 double d2 = dx * dx + dy * dy;
-                if (d2 >= rr * rr || d2 <= 0) continue;
+                if (d2 >= 4 * Radius * Radius || d2 <= 0) continue;
                 double dist = Math.Sqrt(d2);
                 double nx = dx / dist, ny = dy / dist;
-                double rel = (a.Vx - b.Vx) * nx + (a.Vy - b.Vy) * ny;
-                double total = a.M + b.M;
-                if (rel > 0)
+                double closing = (a.Vx - b.Vx) * nx + (a.Vy - b.Vy) * ny;
+                if (closing > 0)
                 {
-                    double impulse = (1 + DiscBounce) * rel / (1 / a.M + 1 / b.M);
-                    a.Vx = a.Vx - impulse / a.M * nx;
-                    a.Vy = a.Vy - impulse / a.M * ny;
-                    b.Vx = b.Vx + impulse / b.M * nx;
-                    b.Vy = b.Vy + impulse / b.M * ny;
+                    double push = (1 + DiscBounce) * closing / 2;
+                    a.Vx = a.Vx - push * nx;
+                    a.Vy = a.Vy - push * ny;
+                    b.Vx = b.Vx + push * nx;
+                    b.Vy = b.Vy + push * ny;
                 }
-                double push = rr - dist;
-                a.X = a.X - nx * push * b.M / total;
-                a.Y = a.Y - ny * push * b.M / total;
-                b.X = b.X + nx * push * a.M / total;
-                b.Y = b.Y + ny * push * a.M / total;
+                double apart = (2 * Radius - dist) / 2;
+                a.X = a.X - nx * apart;
+                a.Y = a.Y - ny * apart;
+                b.X = b.X + nx * apart;
+                b.Y = b.Y + ny * apart;
             }
         }
-
-        return moving;
+        return true;
     }
 }

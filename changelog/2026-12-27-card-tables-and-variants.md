@@ -1,0 +1,8 @@
+- New: Five Hundred for three, five (with a secret partner) and six players
+- New: Tarok for four with a called king, announcements, kontra, valat and radli
+- New: Jass has three more forms: Differenzler, Coiffeur and Sidi Barrani
+- New: Skat and Zole for four, with the dealer sitting out
+- Better: Skat has jump bids, and in Zole you can give up or play with pools
+- Better: Mariáš doubles the game, the seven and the hundred separately, and the others can announce against you
+- Better: Schieber ends the moment a side reaches the target
+- Fixed: In Briscola for five, the fifth player's card in the trick was not shown

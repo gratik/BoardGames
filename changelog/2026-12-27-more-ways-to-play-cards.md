@@ -1,0 +1,8 @@
+- New: Scopa has Scopone, napola and ace-takes-all rules, and seats three
+- New: Royal Casino, where court cards have numbers and an ace can be 14
+- New: Durak for five and six, in two teams, or passing on by showing a trump
+- New: Zsírozás and Sedma for three, and Sedma with wild eights
+- New: Tiến lên with trading after each hand, or with four 2s winning at once
+- Better: In Chkobba you cut a card, to keep or to lay on the table
+- Better: Murlan runs may begin with a 2 or an ace, and a tie plays on to a higher score
+- Better: In Dou Dizhu a card dealt face up decides who bids first

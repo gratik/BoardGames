@@ -1,655 +1,334 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
+using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Models;
 using static BoardGames.App.Core.Services.LafoPhysics;
 
 namespace BoardGames.App.Core.Services;
 
-/// <summary>Tonga's game of pitching coconut-shell discs along a long mat.</summary>
-public sealed class LafoRules : TableGame
+/// <summary>
+/// Lafo, Tonga's game of pitching coconut-shell discs along a mat. Five discs each, in turn; then only the side whose
+/// disc lies farthest scores, a point for each of its discs beyond the other side's best.
+/// </summary>
+/// <remarks>
+/// Rows 0-19 of columns 0-10 are the places to aim at, always empty. Column 12 holds the discs, X's five and then O's:
+/// a count of 0 is still in hand, <see cref="Out"/> is off the mat or kept back, anything else is its place
+/// (<see cref="EncodePos"/>). Column 13 holds the points, the end, the aim and the last pitch, which the board plays again.
+/// </remarks>
+public sealed class LafoRules(Random random) : TableGame(random)
 {
     public LafoRules() : this(new Random()) { }
-    public LafoRules(Random random) : base(random) { }
+
+    public const int Size = 24, PerSide = 5, Discs = 2 * PerSide, AimRows = 20, AimColumns = 11, DiscColumn = 12, StateColumn = 13;
+    public const int Out = 100_000_000;
+    /// <summary>Pitches add the steady hand's result, 0 to 20.</summary>
+    public const int PitchFrom = 2000, HardFrom = 2100, KeepFrom = 2200, ClearFrom = 2300;
+    /// <summary>How far beyond the aim a hard pitch would go.</summary>
+    public const int HardExtra = 700;
+    public const int TurnCell = Size * Size - 1;
+
+    public const int XPointsCell = StateColumn, OPointsCell = Size + StateColumn, EndCell = 2 * Size + StateColumn, FirstCell = 3 * Size + StateColumn,
+        AimCell = 4 * Size + StateColumn, ShotsCell = 5 * Size + StateColumn, LastDiscCell = 6 * Size + StateColumn, LastTargetCell = 7 * Size + StateColumn,
+        LastExtraCell = 8 * Size + StateColumn, ScorerCell = 9 * Size + StateColumn, ScoredCell = 10 * Size + StateColumn;
+
+    /// <summary>The points that win, by variant.</summary>
+    public static readonly int[] Targets = [10, 5, 15];
+
+    private static readonly HandControl Hand = new("drop", "Let go over the mark", "Dead on, and the disc goes just where you aimed", 0.3, 2.4, 13, "A clean pitch!", "A little off…");
 
     public override GameType Type => GameType.Lafo;
     protected override int GridSize => Size;
-    private double _nextExtra;
+    protected override int MostPlayers => 2;
+    protected override string DealLabel => "Roll out the mat";
 
-    public const int Size = 24, PerSide = 5, AimRows = 20, AimColumns = 11, DiscColumn = 12, StateColumn = 13;
-    public const int Out = 100_000_000, PitchFrom = 2000, HardFrom = 2100, KeepFrom = 2200, ClearFrom = 2300;
-    public const int TurnCell = Size * Size - 1;
+    // ── Places ──────────────────────────────────────────────────────
 
-    public static readonly int[] Variants = [10, 5, 15];
-
-    public static readonly int
-        XPointsCell = 0 * Size + StateColumn,
-        OPointsCell = 1 * Size + StateColumn,
-        EndCell = 2 * Size + StateColumn,
-        FirstCell = 3 * Size + StateColumn,
-        AimCell = 4 * Size + StateColumn,
-        ShotsCell = 5 * Size + StateColumn,
-        LastDiscCell = 6 * Size + StateColumn,
-        LastTargetCell = 7 * Size + StateColumn,
-        LastExtraCell = 8 * Size + StateColumn,
-        ScoredCell = 9 * Size + StateColumn,
-        ScoredPointsCell = 10 * Size + StateColumn;
-
-    public static int DiscCell(int row) => row * Size + DiscColumn;
+    public static int DiscCell(int disc) => disc * Size + DiscColumn;
     public static int AimCellAt(int row, int column) => row * Size + column;
+    public static (double X, double Y) AimPoint(int row, int column) => ((column - AimColumns / 2) * 50, 2950 - row * 100);
 
-    public static int EncodePos(double x, double y)
-    {
-        int ex = (int)Math.Round(x * 10) + 4000;
-        int ey = (int)Math.Round(y * 10) + 1;
-        return ex * 100_000 + ey;
-    }
+    /// <summary>A place to a tenth of a millimetre, as a count above 0.</summary>
+    public static int EncodePos(double x, double y) => ((int)Math.Round(x * 10) + 4000) * 100_000 + (int)Math.Round(y * 10) + 1;
+    public static (double X, double Y) DecodePos(int count) => ((count / 100_000 - 4000) / 10.0, (count % 100_000 - 1) / 10.0);
 
-    public static (double X, double Y) DecodePos(int count) =>
-        ((count / 100_000 - 4000) / 10.0, (count % 100_000 - 1) / 10.0);
+    private static Player OwnerOf(int disc) => disc < PerSide ? Player.X : Player.O;
+    private static Player Other(Player p) => p == Player.X ? Player.O : Player.X;
+    private static IEnumerable<int> DiscsOf(Player p) => Enumerable.Range(p == Player.X ? 0 : PerSide, PerSide);
+    private static int InHand(Board board, Player p) => DiscsOf(p).Count(d => board.GetCount(DiscCell(d)) == 0);
+    /// <summary>Every place on the mat counts for more than <see cref="Out"/>.</summary>
+    public static bool OnMat(Board board, int disc) => board.GetCount(DiscCell(disc)) > Out;
+    private static bool EndIsOver(Board board) => board.GetCount(ShotsCell) == Discs;
 
-    public static (double X, double Y) AimPoint(int row, int column) =>
-        ((column - 5) * 50.0, 2950.0 - row * 100.0);
+    /// <summary>Where the aim is: a disc on the mat, or a point. Null when there is none.</summary>
+    public static (double X, double Y)? Aimed(Board board) => board.GetCount(AimCell) == 0 ? null : PlaceOf(board, board.GetCount(AimCell) - 1);
+    private static (double X, double Y) PlaceOf(Board board, int cell) =>
+        cell % Size == DiscColumn ? DecodePos(board.GetCount(cell)) : AimPoint(cell / Size, cell % Size);
 
-    private static bool ValidBoard(Board board) => board.Size == Size && board.Depth == 1;
-    public static bool OnMat(Board board, int disc) => board.GetCount(DiscCell(disc)) > 0 && board.GetCount(DiscCell(disc)) != Out;
-
-    public static (double X, double Y) DiscAt(Board board, int disc) => DecodePos(board.GetCount(DiscCell(disc)));
-
+    /// <summary>Who would score, and how much, as the discs lie.</summary>
     public static (Player Side, int Points) ScoreLying(Board board)
     {
-        if (!ValidBoard(board)) return (Player.None, 0);
-
-        double xFar = double.NegativeInfinity, oFar = double.NegativeInfinity;
-        int xCount = 0, oCount = 0;
-        for (int d = 0; d < PerSide * 2; d++)
-        {
-            if (!OnMat(board, d)) continue;
-            var pos = DiscAt(board, d);
-            if (board[DiscCell(d)] == Player.X)
-            {
-                xCount++;
-                if (pos.Y > xFar) xFar = pos.Y;
-            }
-            else if (board[DiscCell(d)] == Player.O)
-            {
-                oCount++;
-                if (pos.Y > oFar) oFar = pos.Y;
-            }
-        }
-        if (xCount == 0 && oCount == 0) return (Player.None, 0);
-        if (xCount > 0 && oCount > 0 && xFar == oFar) return (Player.None, 0);
-
-        if (xCount > 0 && (oCount == 0 || xFar > oFar))
-        {
-            int points = oCount == 0
-                ? xCount
-                : Enumerable.Range(0, PerSide * 2).Count(d => board[DiscCell(d)] == Player.X && OnMat(board, d) && DiscAt(board, d).Y > oFar);
-            return (Player.X, points);
-        }
-        if (oCount > 0)
-        {
-            int points = xCount == 0
-                ? oCount
-                : Enumerable.Range(0, PerSide * 2).Count(d => board[DiscCell(d)] == Player.O && OnMat(board, d) && DiscAt(board, d).Y > xFar);
-            return (Player.O, points);
-        }
-        return (Player.None, 0);
+        // The tenths of a millimetre along the mat, so that level means level.
+        int[] Along(Player p) => [.. DiscsOf(p).Where(d => OnMat(board, d)).Select(d => board.GetCount(DiscCell(d)) % 100_000)];
+        int[] x = Along(Player.X), o = Along(Player.O);
+        int bestX = x.DefaultIfEmpty(0).Max(), bestO = o.DefaultIfEmpty(0).Max();
+        return bestX == bestO ? (Player.None, 0) : bestX > bestO ? (Player.X, x.Count(y => y > bestO)) : (Player.O, o.Count(y => y > bestX));
     }
+
+    // ── The table ───────────────────────────────────────────────────
 
     protected override void LayOut(Board board)
     {
-        for (int d = 0; d < PerSide * 2; d++)
-        {
-            int cell = DiscCell(d);
-            board.MakeMove(cell, d < PerSide ? Player.X : Player.O, PieceType.Pawn);
-            board.SetCount(cell, 0);
-        }
-        board.SetCount(XPointsCell, 0);
-        board.SetCount(OPointsCell, 0);
-        board.SetCount(EndCell, 1);
-        board.SetCount(FirstCell, 1);
-        board.SetCount(AimCell, 0);
-        board.SetCount(ShotsCell, 0);
-        board.SetCount(LastDiscCell, 0);
-        board.SetCount(LastTargetCell, 0);
-        board.SetCount(LastExtraCell, 0);
-        board.SetCount(ScoredCell, 0);
-        board.SetCount(ScoredPointsCell, 0);
+        for (int d = 0; d < Discs; d++) Set(board, DiscCell(d), OwnerOf(d), PieceType.Pawn, 0);
+        Set(board, XPointsCell, Player.X, PieceType.Mark, 0);
+        Set(board, OPointsCell, Player.O, PieceType.Mark, 0);
+        Set(board, EndCell, Player.None, PieceType.Mark, 1);
+        for (int cell = FirstCell; cell <= ScoredCell; cell += Size) board.SetCount(cell, 0);
+        board.SetCount(FirstCell, (int)Player.X);
     }
 
-    protected override void Deal(Board board, Random rng)
-    {
-        // The deal starts the mat; it has no luck and is intentionally seed-free.
-    }
-
-    private static bool EndFinished(Board board) => StageOf(board) == Stage.Playing && board.GetCount(ShotsCell) == 10;
+    /// <summary>There is no luck in the game: the deal only starts it.</summary>
+    protected override void Deal(Board board, Random rng) { }
 
     protected override void AddMoves(Board board, Player player, List<(int From, int To)> into)
     {
-        if (EndFinished(board)) return;
-        for (int r = 0; r < AimRows; r++)
-            for (int c = 0; c < AimColumns; c++)
-                into.Add((-1, AimCellAt(r, c)));
-        for (int d = 0; d < PerSide * 2; d++)
-            if (board[DiscCell(d)] == player && OnMat(board, d))
-                into.Add((-1, DiscCell(d)));
+        if (EndIsOver(board)) return;
+        for (int row = 0; row < AimRows; row++)
+            for (int column = 0; column < AimColumns; column++) into.Add((-1, AimCellAt(row, column)));
+        for (int d = 0; d < Discs; d++) if (OnMat(board, d)) into.Add((-1, DiscCell(d)));
     }
-
-    private bool HasSecondDisc(Board board, Player player)
-    {
-        int pitched = 0;
-        for (int d = player == Player.X ? 0 : PerSide; d < (player == Player.X ? PerSide : PerSide * 2); d++)
-            if (board.GetCount(DiscCell(d)) != 0) pitched++;
-        return pitched >= 1;
-    }
-
-    private bool HasAim(Board board) => board.GetCount(AimCell) != 0;
 
     protected override IEnumerable<GameAction> Buttons(Board board, Player player)
     {
-        if (StageOf(board) != Stage.Playing) yield break;
-        if (EndFinished(board))
+        if (EndIsOver(board)) { yield return new GameAction("Clear the mat", ClearFrom, TurnCell, Primary: true); yield break; }
+        if (Aimed(board) is not null)
         {
-            yield return new GameAction("Clear the mat", ClearFrom, TurnCellOf(board), Primary: true);
-            yield break;
+            yield return new GameAction("Pitch", PitchFrom, TurnCell, Primary: true, Hand: Hand);
+            yield return new GameAction("Pitch hard", HardFrom, TurnCell, Hand: Hand);
         }
-        if (!CanAct(board, player)) yield break;
-        if (HasAim(board))
-        {
-            yield return new GameAction("Pitch", PitchFrom + 13, TurnCellOf(board), Primary: true,
-                Hand: new HandControl("drop", "Pitch", "Let it go at the mark", 0.5, 0.8, 13, "A clean pitch", "A wobble"));
-            yield return new GameAction("Pitch hard", HardFrom + 13, TurnCellOf(board),
-                Hand: new HandControl("drop", "Pitch hard", "Let it go at the mark", 0.5, 0.8, 13, "A clean pitch", "A wobble"));
-        }
-        if (HasSecondDisc(board, player))
-            yield return new GameAction("Keep it back", KeepFrom, TurnCellOf(board));
+        if (InHand(board, player) < PerSide) yield return new GameAction("Keep it back", KeepFrom, TurnCell);
     }
 
-    protected override IEnumerable<int> SkillDestinations(Board board, Player player, int from)
-    {
-        if (EndFinished(board) || !HasAim(board)) return [];
-        if (from >= PitchFrom && from <= PitchFrom + 20) return [TurnCellOf(board)];
-        if (from >= HardFrom && from <= HardFrom + 20) return [TurnCellOf(board)];
-        return [];
-    }
-
-    protected override bool AllowsHidden(Board board, Player player, int from, int to) =>
-        HasAim(board) && to == TurnCellOf(board) &&
-        ((from >= PitchFrom && from <= PitchFrom + 20) || (from >= HardFrom && from <= HardFrom + 20));
-
-    private static (double X, double Y) ClampedTarget(double x, double y)
-    {
-        x = Math.Clamp(x, -390, 390);
-        y = Math.Clamp(y, 0, 3900);
-        return (x, y);
-    }
-
-    private static int? NextDisc(Board board, Player player)
-    {
-        int from = player == Player.X ? 0 : PerSide;
-        int to = player == Player.X ? PerSide : PerSide * 2;
-        for (int d = from; d < to; d++)
-            if (board.GetCount(DiscCell(d)) == 0) return d;
-        return null;
-    }
-
-    private static int PitchedCount(Board board, Player player)
-    {
-        int from = player == Player.X ? 0 : PerSide, to = player == Player.X ? PerSide : PerSide * 2, n = 0;
-        for (int d = from; d < to; d++) if (board.GetCount(DiscCell(d)) != 0) n++;
-        return n;
-    }
-
-    private static (double X, double Y) AimTarget(Board board)
-    {
-        int aim = board.GetCount(AimCell);
-        if (aim == 0) return (0, 0);
-        int cell = aim - 1;
-        if (cell % Size == DiscColumn)
-        {
-            int disc = cell / Size;
-            if (disc >= 0 && disc < PerSide * 2 && OnMat(board, disc))
-                return DiscAt(board, disc);
-        }
-        int r = cell / Size, c = cell % Size;
-        if (r >= 0 && r < AimRows && c >= 0 && c < AimColumns)
-            return AimPoint(r, c);
-        return (0, 0);
-    }
-
-    private int Sign(Board board)
-    {
-        long sum = 0;
-        for (int d = 0; d < PerSide * 2; d++)
-            sum += board.GetCount(DiscCell(d));
-        int aim = board.GetCount(AimCell);
-        long value = board.GetCount(ShotsCell) * 7L + aim + sum / 10;
-        return (value & 1) == 0 ? 1 : -1;
-    }
-
-    private void Pitch(Board board, Player player, int result, double extra, (double X, double Y)? overriddenTarget = null)
-    {
-        int? discIndex = NextDisc(board, player);
-        if (discIndex is not int disc) return;
-
-        var baseTarget = overriddenTarget ?? AimTarget(board);
-        int e = result - 10;
-        double s = Sign(board);
-        double tx = baseTarget.X + e * (6 + 0.004 * baseTarget.Y);
-        double ty = baseTarget.Y + s * Math.Abs(e) * (4 + 0.012 * baseTarget.Y);
-        var target = ClampedTarget(tx, ty);
-
-        var discs = new List<Disc>();
-        var which = new List<int>();
-        for (int d = 0; d < PerSide * 2; d++)
-        {
-            if (!OnMat(board, d)) continue;
-            var p = DiscAt(board, d);
-            discs.Add(new Disc { X = p.X, Y = p.Y, R = Radius, M = 1 });
-            which.Add(d);
-        }
-        var pitched = new Disc { X = 0, Y = 0, R = Radius, M = 1 };
-        discs.Add(pitched);
-
-        Launch(pitched, target.X, target.Y, extra);
-        Run(discs.ToArray());
-
-        for (int i = 0; i < which.Count; i++)
-        {
-            var d = discs[i];
-            board.SetCount(DiscCell(which[i]), d.Live ? EncodePos(d.X, d.Y) : Out);
-        }
-        board.SetCount(DiscCell(disc), pitched.Live ? EncodePos(pitched.X, pitched.Y) : Out);
-
-        board.SetCount(LastDiscCell, disc + 1);
-        board.SetCount(LastTargetCell, EncodePos(target.X, target.Y));
-        board.SetCount(LastExtraCell, (int)extra);
-        int shots = board.GetCount(ShotsCell) + 1;
-        board.SetCount(ShotsCell, shots);
-
-        if (shots == PerSide * 2)
-            FinishEnd(board);
-        else
-            SetTurn(board, player == Player.X ? Player.O : Player.X);
-    }
-
-    private void FinishEnd(Board board)
-    {
-        var lying = ScoreLying(board);
-        board.SetCount(ScoredCell, (int)lying.Side);
-        board.SetCount(ScoredPointsCell, lying.Points);
-        if (lying.Side != Player.None)
-        {
-            int cell = lying.Side == Player.X ? XPointsCell : OPointsCell;
-            board.SetCount(cell, board.GetCount(cell) + lying.Points);
-        }
-        int target = Variants[Math.Clamp(board.Variant, 0, Variants.Length - 1)];
-        if (board.GetCount(XPointsCell) >= target || board.GetCount(OPointsCell) >= target)
-            Finish(board);
-    }
-
-    private static bool ClearMove(Board board, int from) =>
-        StageOf(board) == Stage.Playing && board.GetCount(ShotsCell) == 10 && from == ClearFrom;
+    protected override IEnumerable<int> SkillDestinations(Board board, Player player, int from) =>
+        !EndIsOver(board) && Aimed(board) is not null && from is >= PitchFrom and <= PitchFrom + 20 or >= HardFrom and <= HardFrom + 20 ? [TurnCell] : [];
 
     protected override void Play(Board board, int from, int to, Player player)
     {
-        if (ClearMove(board, from))
+        if (from == -1) { board.SetCount(AimCell, to + 1); return; }
+        if (from == ClearFrom) { ClearMat(board); return; }
+        int disc = DiscsOf(player).First(d => board.GetCount(DiscCell(d)) == 0);
+        if (from == KeepFrom)
         {
-            for (int d = 0; d < PerSide * 2; d++)
-            {
-                int cell = DiscCell(d);
-                board.MakeMove(cell, d < PerSide ? Player.X : Player.O, PieceType.Pawn);
-                board.SetCount(cell, 0);
-            }
-            board.SetCount(ShotsCell, 0);
-            board.SetCount(AimCell, 0);
-            board.SetCount(EndCell, board.GetCount(EndCell) + 1);
-            int scorer = board.GetCount(ScoredCell);
-            board.SetCount(ScoredCell, 0);
-            board.SetCount(ScoredPointsCell, 0);
-            int first = scorer == 0
-                ? (board.GetCount(FirstCell) == 1 ? 2 : 1)
-                : scorer;
-            board.SetCount(FirstCell, first);
-            board.SetCount(LastDiscCell, 0);
-            board.SetCount(LastTargetCell, 0);
-            board.SetCount(LastExtraCell, 0);
-            SetTurn(board, first == 1 ? Player.X : Player.O);
-            return;
-        }
-
-        if (to == TurnCellOf(board) && from >= KeepFrom && from < KeepFrom + 1)
-        {
-            if (PitchedCount(board, player) < 1) throw new InvalidOperationException("That isn't a move open now.");
-            int? discIndex = NextDisc(board, player);
-            if (discIndex is not int disc) return;
             board.SetCount(DiscCell(disc), Out);
-            int shots = board.GetCount(ShotsCell) + 1;
-            board.SetCount(ShotsCell, shots);
-            if (shots == 10) FinishEnd(board);
-            else SetTurn(board, player == Player.X ? Player.O : Player.X);
-            return;
+            board.SetCount(LastDiscCell, 0);
         }
-        if (to == TurnCellOf(board) && from >= PitchFrom && from <= PitchFrom + 20)
+        else
         {
-            if (!HasAim(board)) throw new InvalidOperationException("That isn't a move open now.");
-            Pitch(board, player, from - PitchFrom, 0);
-            return;
+            bool hard = from >= HardFrom;
+            int error = from - (hard ? HardFrom : PitchFrom) - 10;
+            Pitch(board, disc, Target(Aimed(board)!.Value, error, DriftsLong(board)), hard ? HardExtra : 0);
         }
-        if (to == TurnCellOf(board) && from >= HardFrom && from <= HardFrom + 20)
-        {
-            if (!HasAim(board)) throw new InvalidOperationException("That isn't a move open now.");
-            Pitch(board, player, from - HardFrom, 700);
-            return;
-        }
-        if (from == -1)
-        {
-            board.SetCount(AimCell, to + 1);
-            return;
-        }
-        throw new InvalidOperationException("That isn't a move open now.");
+        board.SetCount(AimCell, 0);
+        board.SetCount(ShotsCell, board.GetCount(ShotsCell) + 1);
+        if (EndIsOver(board)) CountEnd(board); else SetTurn(board, Other(player));
     }
 
-    public override int ScoreOf(Board board, Player player)
+    /// <summary>Whether a poor pitch runs long or short: nobody can foresee it, but it is the same whenever the game is played again.</summary>
+    private static bool DriftsLong(Board board)
     {
-        if (!ValidBoard(board)) return 0;
-        return board.GetCount(player == Player.X ? XPointsCell : OPointsCell);
+        long sum = board.GetCount(ShotsCell) * 7L + board.GetCount(AimCell) - 1;
+        for (int d = 0; d < Discs; d++) sum += board.GetCount(DiscCell(d)) / 10;
+        return sum % 2 == 0;
     }
+
+    /// <summary>Where a pitch really goes: the farther the aim, the more a hand's error (-10 to 10) tells.</summary>
+    public static int Target((double X, double Y) aim, int error, bool tooLong)
+    {
+        double x = aim.X + error * (6 + 0.004 * aim.Y);
+        double y = aim.Y + (tooLong ? 1 : -1) * Math.Abs(error) * (4 + 0.012 * aim.Y);
+        return EncodePos(Math.Clamp(x, -390, 390), Math.Clamp(y, 0, 3900));
+    }
+
+    /// <summary>Slides a disc along the mat, and records how for the board to show.</summary>
+    private static void Pitch(Board board, int disc, int target, int extra)
+    {
+        var lying = Enumerable.Range(0, Discs).Where(d => OnMat(board, d)).ToList();
+        var discs = lying.Select(d => DecodePos(board.GetCount(DiscCell(d)))).Select(p => new Disc(p.X, p.Y)).Append(new Disc(0, 0)).ToArray();
+        var (x, y) = DecodePos(target);
+        Launch(discs[^1], x, y, extra);
+        Run(discs);
+        lying.Add(disc);
+        for (int k = 0; k < discs.Length; k++) board.SetCount(DiscCell(lying[k]), discs[k].Live ? EncodePos(discs[k].X, discs[k].Y) : Out);
+        board.SetCount(LastDiscCell, disc + 1);
+        board.SetCount(LastTargetCell, target);
+        board.SetCount(LastExtraCell, extra);
+    }
+
+    private static void CountEnd(Board board)
+    {
+        var (side, points) = ScoreLying(board);
+        board.SetCount(ScorerCell, (int)side);
+        board.SetCount(ScoredCell, points);
+        // The scorer pitches first in the next end. If nobody scored, the other player does.
+        SetTurn(board, side != Player.None ? side : Other((Player)board.GetCount(FirstCell)));
+        if (side == Player.None) return;
+        int cell = side == Player.X ? XPointsCell : OPointsCell, total = board.GetCount(cell) + points;
+        board.SetCount(cell, total);
+        if (total >= Targets[board.Variant]) Finish(board);
+    }
+
+    private static void ClearMat(Board board)
+    {
+        for (int d = 0; d < Discs; d++) board.SetCount(DiscCell(d), 0);
+        foreach (int cell in new[] { ShotsCell, LastDiscCell, LastTargetCell, LastExtraCell, ScorerCell, ScoredCell }) board.SetCount(cell, 0);
+        board.SetCount(EndCell, board.GetCount(EndCell) + 1);
+        board.SetCount(FirstCell, (int)ToAct(board));
+    }
+
+    public override int ScoreOf(Board board, Player player) => board.GetCount(player == Player.X ? XPointsCell : OPointsCell);
+
+    // ── The computer ────────────────────────────────────────────────
+
+    /// <summary>How hard the game is on a computer's hand (see <see cref="SteadyHand.Try"/>).</summary>
+    private const double Difficult = 0.4;
+
+    /// <summary>Errors to expect of its own hand, spread evenly from its best to its worst, and turned to either side in turn.</summary>
+    private static int[] Expected(Difficulty difficulty, int many)
+    {
+        var tries = SteadyHand.Samples(200, rng => SteadyHand.Try(rng, difficulty, Difficult));
+        return [.. Enumerable.Range(0, many).Select(k => (int)tries[(2 * k + 1) * tries.Length / (2 * many)] * (k % 2 == 0 ? 1 : -1))];
+    }
+
+    private readonly record struct Choice(int Aim, bool Hard, double Value);
 
     protected override int Choose(Board board, Player player, Difficulty difficulty)
     {
-        if (StageOf(board) == Stage.Over) return Encode(PitchFrom + 13, TurnCellOf(board));
-        if (EndFinished(board)) return Encode(ClearFrom, TurnCellOf(board));
-        if (HasAim(board))
-        {
-            int size = difficulty == Difficulty.Easy ? 0 : SteadyHand.Try(Random, difficulty, 0.4);
-            int sign = difficulty == Difficulty.Easy ? 1 : (Random.Next(2) == 0 ? -1 : 1);
-            int result = Math.Clamp(10 + size * sign, 0, 20);
-            int from = _nextExtra > 0 ? HardFrom + result : PitchFrom + result;
-            return Encode(from, TurnCellOf(board));
-        }
+        if (EndIsOver(board)) return Encode(ClearFrom, TurnCell);
+        var moves = new List<(int From, int To)>();
+        AddMoves(board, player, moves);
+        var all = moves.SelectMany(m => new[] { new Choice(m.To, false, 0), new Choice(m.To, true, 0) }).ToList();
 
-        var candidates = AimCandidates(board);
-        var stopwatch = Stopwatch.StartNew();
-        var randomErrors = difficulty switch
+        Choice best;
+        if (difficulty == Difficulty.Easy)
         {
-            Difficulty.Easy => new[] { 0 },
-            Difficulty.Medium => new[] { -5, 0, 5 },
-            _ => new[] { -9, -7, -5, -3, -1, 1, 3, 5, 9 }
-        };
-        if (difficulty == Difficulty.Easy && candidates.Count > 0)
-        {
-            candidates = candidates.Where((_, i) => i % 3 == 0).ToList();
+            // A handful of ideas, each judged as if the hand never erred.
+            best = Best(all.OrderBy(_ => Random.Next()).Take(12), c => Expect(board, player, c, [0], false));
         }
-        if (difficulty == Difficulty.Easy && candidates.Count > 0)
+        else
         {
-            _nextExtra = 0;
-            return Encode(-1, AimCellAt(19, 0));
+            // Every other point is enough. A first look, as if the hand never erred, leaves the likely ones for a closer one.
+            bool hard = difficulty == Difficulty.Hard;
+            List<Choice> Likely(IEnumerable<Choice> from, int keep, int[] errors) =>
+                [.. from.Select(c => c with { Value = Expect(board, player, c, errors, false) }).OrderByDescending(c => c.Value).Take(keep)];
+            var likely = Likely(Likely(all.Where(c => c.Aim % Size == DiscColumn || (c.Aim / Size + c.Aim % Size) % 2 == 0), 40, [0]), hard ? 10 : 1, Expected(difficulty, 3));
+            best = hard ? Best(likely, c => Expect(board, player, c, Expected(difficulty, 9), true)) : likely[0];
+            // A disc that would more likely spoil the lie than better it stays in the hand.
+            if (InHand(board, player) < PerSide && Lie(board, player, hard) >= best.Value) return Encode(KeepFrom, TurnCell);
         }
-        if (difficulty == Difficulty.Hard)
-        {
-            if (PitchedCount(board, player) >= 1)
-                return Encode(KeepFrom, TurnCellOf(board));
-            _nextExtra = 700;
-            return Encode(-1, AimCellAt(0, 5));
-        }
-
-        (AimCandidate Aim, double Extra, int Error, double Value)? best = null;
-        foreach (var aim in candidates)
-        {
-            if (stopwatch.ElapsedMilliseconds >= 900) break;
-            foreach (double extra in difficulty == Difficulty.Easy ? new[] { 0.0 }
-                : difficulty == Difficulty.Medium ? new[] { 700.0 } : new[] { 0.0, 700.0 })
-            {
-                if (difficulty == Difficulty.Easy && extra != 0) continue;
-                foreach (int e in randomErrors)
-                {
-                    var clone = board.Clone();
-                    clone.SetCount(AimCell, aim.Cell + 1);
-                    var target = aim.Virtual ? aim.Target : AimTarget(clone);
-                    Pitch(clone, player, 10 + e, extra, target);
-                    double value = CandidateValue(clone, player);
-
-                    if (difficulty == Difficulty.Hard && PitchedCount(board, player) <= 3)
-                        value -= HardReplyCost(clone, player);
-
-                    if (best == null || value > best.Value.Value + 1e-9)
-                        best = (aim, extra, e, value);
-                }
-            }
-        }
-
-        if (difficulty == Difficulty.Medium)
-        {
-            if (PitchedCount(board, player) >= 1)
-            {
-                var keep = board.Clone();
-                Keep(keep, player);
-                double keepValue = CandidateValue(keep, player);
-                if (difficulty == Difficulty.Hard && PitchedCount(board, player) <= 3)
-                    keepValue -= HardReplyCost(keep, player);
-                if (best == null || keepValue > best.Value.Value + 1e-9)
-                {
-                    int? keepDisc = NextDisc(board, player);
-                    if (keepDisc is int kd)
-                    {
-                        // A keep is a separate legal button with no aim click.
-                        _nextExtra = 0;
-                        return PlanKeep(board, player, kd);
-                    }
-                }
-            }
-        }
-
-        if (best == null)
-        {
-            _nextExtra = 0;
-            if (candidates.Count > 0) return Encode(-1, candidates[0].Cell);
-            return Encode(PitchFrom + 13, TurnCellOf(board));
-        }
-        _nextExtra = best.Value.Extra;
-        return Encode(-1, best.Value.Aim.Cell);
+        int error = SteadyHand.Try(Random, difficulty, Difficult) * (Random.Next(2) == 0 ? 1 : -1);
+        int pitch = Encode((best.Hard ? HardFrom : PitchFrom) + 10 + error, TurnCell);
+        return board.GetCount(AimCell) == best.Aim + 1 ? pitch : Plan(board, player, [Encode(-1, best.Aim), pitch]);
     }
 
-    private void Keep(Board board, Player player)
+    private static Choice Best(IEnumerable<Choice> choices, Func<Choice, double> value) =>
+        choices.Select(c => c with { Value = value(c) }).MaxBy(c => c.Value);
+
+    /// <summary>What a pitch comes to on average over these errors, half of them long and half short.</summary>
+    private static double Expect(Board board, Player player, Choice choice, int[] errors, bool answered)
     {
-        int? disc = NextDisc(board, player);
-        if (disc is not int d) return;
-        board.SetCount(DiscCell(d), Out);
-        int shots = board.GetCount(ShotsCell) + 1;
-        board.SetCount(ShotsCell, shots);
-        if (shots == 10) FinishEnd(board);
-        else SetTurn(board, player == Player.X ? Player.O : Player.X);
+        var aim = PlaceOf(board, choice.Aim);
+        double sum = 0;
+        for (int k = 0; k < errors.Length; k++) sum += Lie(After(board, player, Target(aim, errors[k], k / 2 % 2 == 0), choice.Hard ? HardExtra : 0), player, answered);
+        return sum / errors.Length;
     }
 
-    private int PlanKeep(Board board, Player player, int disc)
+    private static Board After(Board board, Player player, int target, int extra)
     {
-        return Plan(board, player, [Encode(KeepFrom, TurnCellOf(board))]);
+        var after = board.Clone();
+        Pitch(after, DiscsOf(player).First(d => board.GetCount(DiscCell(d)) == 0), target, extra);
+        return after;
     }
 
-    private readonly record struct AimCandidate(int Cell, bool Virtual, (double X, double Y) Target);
-
-    private List<AimCandidate> AimCandidates(Board board)
+    /// <summary>How good the lie is for a player: the points as they are, how far its best disc is, and (when asked) after the other's best simple answer.</summary>
+    private static double Lie(Board board, Player player, bool answered)
     {
-        var list = new List<AimCandidate>();
-        for (int r = 0; r < AimRows; r += 2)
-            for (int c = r % 4 == 0 ? 0 : 1; c < AimColumns; c += 2)
-            {
-                int cell = AimCellAt(r, c);
-                var p = AimPoint(r, c);
-                list.Add(new AimCandidate(cell, false, p));
-                list.Add(new AimCandidate(cell, true, ClampedTarget(p.X, p.Y + 60)));
-            }
-        for (int d = 0; d < PerSide * 2; d++)
+        var (side, points) = ScoreLying(board);
+        int[] mine = [.. DiscsOf(player).Where(d => OnMat(board, d))], theirs = [.. DiscsOf(Other(player)).Where(d => OnMat(board, d))];
+        double Farthest(int[] discs) => discs.Length == 0 ? 0 : discs.Max(d => DecodePos(board.GetCount(DiscCell(d))).Y);
+        double now = (side == player ? points : -points) + 0.0005 * (Farthest(mine) - Farthest(theirs));
+        if (!answered || InHand(board, Other(player)) == 0) return now;
+
+        double worst = now;
+        if (mine.Length > 0)
         {
-            if (board[DiscCell(d)] != Player.None && OnMat(board, d))
-            {
-                var p = DiscAt(board, d);
-                int cell = DiscCell(d);
-                list.Add(new AimCandidate(cell, false, p));
-                list.Add(new AimCandidate(cell, true, ClampedTarget(p.X, p.Y + 60)));
-            }
+            var (x, y) = DecodePos(board.GetCount(DiscCell(mine.MaxBy(d => board.GetCount(DiscCell(d)) % 100_000))));
+            worst = Math.Min(worst, Lie(After(board, Other(player), EncodePos(x, y), HardExtra), player, false));
+            if (y < 2850) worst = Math.Min(worst, Lie(After(board, Other(player), EncodePos(x > 0 ? x - 100 : x + 100, y + 80), 0), player, false));
         }
-        return list;
+        else worst = Math.Min(worst, Lie(After(board, Other(player), EncodePos(0, 2700), 0), player, false));
+        // The answer won't always come off.
+        return (now + worst) / 2;
     }
 
-    private double CandidateValue(Board board, Player player)
-    {
-        var lying = ScoreLying(board);
-        double value = lying.Side == Player.None ? 0 : (lying.Side == player ? 100.0 * lying.Points : -100.0 * lying.Points);
-        Player other = player == Player.X ? Player.O : Player.X;
-        value += 100.0 * (ScoreOf(board, player) - ScoreOf(board, other));
-        double xFar = double.NegativeInfinity, oFar = double.NegativeInfinity;
-        for (int d = 0; d < 10; d++)
-        {
-            if (!OnMat(board, d)) continue;
-            double y = DiscAt(board, d).Y;
-            if (d < PerSide) xFar = Math.Max(xFar, y); else oFar = Math.Max(oFar, y);
-        }
-        if (xFar == oFar && double.IsFinite(xFar))
-            value += 0.001 * (xFar / 1000.0);
-        return value;
-    }
+    // ── Words ───────────────────────────────────────────────────────
 
-    private double HardReplyCost(Board position, Player player)
-    {
-        double worst = 0;
-        Player other = player == Player.X ? Player.O : Player.X;
-        foreach (var target in SimpleReplies(position, other))
-        {
-            var reply = position.Clone();
-            reply.SetCount(AimCell, target.Cell + 1);
-            Pitch(reply, other, 10, target.Extra, target.Target);
-            var lying = ScoreLying(reply);
-            double value = lying.Side == Player.None ? 0 : (lying.Side == other ? lying.Points : -lying.Points);
-            if (value > worst) worst = value;
-        }
-        return worst;
-    }
-
-    private List<(int Cell, (double X, double Y) Target, double Extra)> SimpleReplies(Board board, Player player)
-    {
-        var list = new List<(int, (double X, double Y), double)>();
-        int farDisc = -1;
-        double far = -1;
-        for (int d = 0; d < 10; d++)
-        {
-            if (!OnMat(board, d) || board[DiscCell(d)] != player) continue;
-            double y = DiscAt(board, d).Y;
-            if (y > far) { far = y; farDisc = d; }
-        }
-        if (farDisc >= 0)
-            list.Add((DiscCell(farDisc), DiscAt(board, farDisc), 0));
-        list.Add((AimCellAt(0, 5), (0, 2950), 0));
-        return list;
-    }
+    private static string Metres(double y) => FormattableString.Invariant($"{y / 1000:0.0} m");
 
     protected override string? Hint(Board board, Player player, Func<Player, string> name)
     {
-        if (!ValidBoard(board)) return null;
-        if (StageOf(board) == Stage.Undealt) return "Deal the discs";
-        if (StageOf(board) == Stage.Over) return "The game is over";
-        if (EndFinished(board)) return "Clear the mat";
-        int left = PitchedCount(board, player);
-        left = PerSide - left;
-        var lying = ScoreLying(board);
-        string score = lying.Side == Player.None ? "nobody would score" : $"{(lying.Side == Player.X ? "X" : "O")} would score {lying.Points}";
-        return $"{(HasAim(board) ? "Pitch or keep it back" : "Aim at a point or disc")}. {name(player)} has {left} disc{(left == 1 ? "" : "s")} left. As the discs lie, {score}.";
+        var (side, points) = ScoreLying(board);
+        if (StageOf(board) == Stage.Over || EndIsOver(board))
+            return (side == Player.None ? "Nobody scores in this end." : $"{name(side)} scores {points}.") + (StageOf(board) == Stage.Over ? "" : " Clear the mat for the next end.");
+        string todo = Aimed(board) is { } aim ? $"Aiming {Metres(aim.Y)} along. Pitch, or click somewhere else" : "Click a place on the mat, or a disc, to aim at";
+        int left = InHand(board, player);
+        string lie = board.GetCount(ShotsCell) == 0 ? "" : side == Player.None ? " Nobody would score as they lie." : $" As they lie, {name(side)} would score {points}.";
+        return $"{todo}. {left} {(left == 1 ? "disc" : "discs")} left.{lie}";
     }
 
     public override string? Describe(Board before, Board after, int from, int to, Player mover)
     {
-        if (!ValidBoard(before)) return null;
-        if (from >= DealFrom) return "Started the mat";
-        if (from == KeepFrom)
-        {
-            string text = "Kept a disc back";
-            if (before.GetCount(ShotsCell) < 10 && after.GetCount(ShotsCell) == 10)
-            {
-                int scored = after.GetCount(ScoredCell);
-                if (scored != 0)
-                    text += $"; {(scored == 1 ? "X" : "O")} scores {after.GetCount(ScoredPointsCell)}";
-            }
-            return text;
-        }
+        if (from >= DealFrom) return "Rolled out the mat";
         if (from == ClearFrom) return "Cleared the mat";
-        if (from >= PitchFrom && from < PitchFrom + 21 || from >= HardFrom && from < HardFrom + 21)
+        if (from == -1) return "Took aim";
+        string text = "Kept a disc back";
+        if (from != KeepFrom)
         {
-            int target = after.GetCount(LastTargetCell);
-            if (target > 0)
-            {
-                var p = DecodePos(target);
-                int pitchedDisc = after.GetCount(LastDiscCell) - 1;
-                int onBefore = 0, onAfter = 0;
-                for (int d = 0; d < 10; d++)
-                {
-                    if (OnMat(before, d)) onBefore++;
-                    if (OnMat(after, d)) onAfter++;
-                }
-                int knocked = onBefore - onAfter;
-                string baseText;
-                if (pitchedDisc >= 0 && after.GetCount(DiscCell(pitchedDisc)) == Out)
-                    baseText = "Pitched off the mat";
-                else if (knocked > 0)
-                    baseText = $"Pitched {p.Y / 1000:0.0} m, knocking {knocked} discs";
-                else
-                    baseText = $"Pitched to {p.Y / 1000:0.0} m";
-                if (before.GetCount(ShotsCell) < 10 && after.GetCount(ShotsCell) == 10)
-                {
-                    int scored = after.GetCount(ScoredCell);
-                    if (scored != 0)
-                        baseText += $"; {(scored == 1 ? "X" : "O")} scores {after.GetCount(ScoredPointsCell)}";
-                }
-                return baseText;
-            }
+            int place = after.GetCount(DiscCell(after.GetCount(LastDiscCell) - 1));
+            int gone = Enumerable.Range(0, Discs).Count(d => OnMat(before, d) && !OnMat(after, d));
+            text = (place == Out ? "Pitched off the mat" : $"Pitched to {Metres(DecodePos(place).Y)}")
+                + (gone == 0 ? "" : $", knocking {gone} {(gone == 1 ? "disc" : "discs")} off");
         }
-        if (from == -1) return "Aimed";
-        return null;
+        if (!EndIsOver(after)) return text;
+        var scorer = (Player)after.GetCount(ScorerCell);
+        return text + (scorer == Player.None ? "; nobody scores" : $"; {scorer} scores {after.GetCount(ScoredCell)}");
     }
-
-    public override int Columns(int size) => 14;
-    public override int Rows(int size) => 20;
 
     public override string Label(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
-        int r = cell / Size, c = cell % Size;
-        if (r < AimRows && c < AimColumns)
+        int row = cell / Size, column = cell % Size;
+        if (column < AimColumns && row < AimRows)
         {
-            var p = AimPoint(r, c);
-            return $"Aim, {(p.Y / 1000.0):0.1} m along";
+            var (x, y) = AimPoint(row, column);
+            return $"{Metres(y)} along, {(x == 0 ? "in the middle" : $"{Math.Abs(x) / 10:0} cm {(x < 0 ? "left" : "right")}")}";
         }
-        if (c == DiscColumn && r < PerSide * 2)
+        if (column == DiscColumn && row < Discs)
+            return $"Player {(int)OwnerOf(row)}'s disc, " + (count == 0 ? "in hand" : count == Out ? "out" : $"{Metres(DecodePos(count).Y)} along");
+        return cell switch
         {
-            string side = r < PerSide ? "Player 1" : "Player 2";
-            if (count == Out) return $"{side}'s disc, kept or off the mat";
-            if (count == 0) return $"{side}'s disc, not pitched";
-            var p = DecodePos(count);
-            return $"{side}'s disc, {p.Y / 1000.0:0.1} m along";
-        }
-        if (c == StateColumn && r <= 10)
-            return r switch
-            {
-                0 => $"X points: {count}",
-                1 => $"O points: {count}",
-                2 => $"End: {count}",
-                3 => $"Pitch first: Player {count}",
-                4 => count == 0 ? "No aim" : "Aim set",
-                5 => $"Shots: {count}",
-                _ => ""
-            };
-        return "";
+            XPointsCell => $"Player 1: {count} points",
+            OPointsCell => $"Player 2: {count} points",
+            EndCell => $"End {count}",
+            _ => "",
+        };
     }
 
-    public override (string Text, string Class) Face(int cell, int size, Player owner, PieceType piece, int count, bool visible)
+    public override (string Text, string Class) Face(int cell, int size, Player owner, PieceType piece, int count, bool visible) => (cell / Size, cell % Size) switch
     {
-        int r = cell / Size, c = cell % Size;
-        if (r < AimRows && c < AimColumns) return ("+", "look-note");
-        if (c == DiscColumn && r < PerSide * 2)
-            return (r < PerSide ? "X" : "O", r < PerSide ? "look-x" : "look-o");
-        if (c == StateColumn)
-            return (count == 0 ? "" : count.ToString(), "look-note");
-        return ("", "look-off");
-    }
+        ( < AimRows, < AimColumns) => ("", "look-note"),
+        ( < Discs, DiscColumn) => (count == Out ? "–" : "●", owner == Player.X ? "look-x" : "look-o"),
+        _ when cell is XPointsCell or OPointsCell or EndCell => ($"{count}", "look-note"),
+        _ => ("", "look-off"),
+    };
+    public override int Columns(int size) => StateColumn + 1;
+    public override int Rows(int size) => AimRows;
 }
