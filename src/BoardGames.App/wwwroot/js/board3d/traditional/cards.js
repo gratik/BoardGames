@@ -78,15 +78,15 @@ export function cardMesh(f, pack, id, parent, y = 0) {
 /**
  * A card game's look. hand: how many cards a hand can hold and how many to a row (either can be a function of state); table: where slot k of the cards
  * in the middle lies, as (k, state, trickPlace) → [x, z, turn, lift]; slots: how many there are; cloth: the colours;
- * mirror: play goes to the right; doubled: with two players, each also has a row of face-up cards, which are seats 3 and 4.
+ * middle: the stock and the turned card lie side by side in the middle; mirror: play goes to the right; doubled: with two players, each also has a row of face-up cards, which are seats 3 and 4.
  */
-export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slots = 4, table, mirror = false, cloth = '#1f5a3a', border = '#d6b260', pattern, doubled = false, wood = ['#5a3418', '#2a160a'], stock = [-2.65, 1.9], turned = [-1.47, 1.9] }) {
+export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slots = 4, table, mirror = false, cloth = '#1f5a3a', border = '#d6b260', pattern, doubled = false, wood = ['#5a3418', '#2a160a'], stock = [-2.65, 1.9], turned = [-1.47, 1.9], middle = false }) {
     const two = state => doubled && (state.players ?? 4) === 2;
     /** With two: whether a seat is the far player's, and whether it is a row on the table. */
     const twoSeat = (seat, state) => [seat % 2 !== ((state.viewer ?? 1) - 1) % 2, seat > 1];
     const twoTrick = (k, state) => { const [far, row] = twoSeat(k, state), x = row ? 0.65 : -0.65; return far ? [-x, 1, Math.PI] : [x, -1, 0]; };
     const trick = (k, state) => { if (two(state)) return twoTrick(k, state); const p = place(k, state, mirror); return [...turn(p, 0, -1.15, state.players === 6 ? 5 : 0).map((v, a) => a ? v * 0.95 : v * 0.82), YAW[p]]; };
-    const spotOf = (k, state) => (table ?? trick)(k, state, trick);
+    const spotOf = (k, state) => (table ?? trick)(k, state, trick, seat => place(seat, state, mirror));
     const of = (v, state) => typeof v === 'function' ? v(state) : v;
     const handAt = (seat, k, state) => {
         if (two(state) && seat > 1) {
@@ -115,7 +115,7 @@ export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slo
                 },
             });
             // With five or more, somebody's card in the trick lies where the stock would: it goes by the near player instead.
-            const full = (state.players ?? 4) > 4, pair = two(state);
+            const full = (state.players ?? 4) > 4 && !middle, pair = two(state);
             board.spot(STOCK, ...(pair ? [-4.3, 0] : full ? [-2.6, -2.95] : stock), W, D);
             board.spot(TURNED, ...(pair ? [4.3, 0] : full ? [-1.42, -2.95] : turned), W, D);
             for (let k = 0; k < Math.max(slots, state.players ?? 4); k++) {

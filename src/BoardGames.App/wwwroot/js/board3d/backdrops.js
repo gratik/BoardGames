@@ -2289,6 +2289,45 @@ function paintVavau(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#ecdcb4'], [1, '#c8b088']]);
 }
 
+/** Kwin: a valley in Papua New Guinea's highlands, with cloud between the ridges, round thatched houses and garden mounds. */
+function paintHighlands(ctx) {
+    const r = rng(1953);
+    vgrad(ctx, 0, HORIZON, [[0, '#5f9ccb'], [0.6, '#bcd8e2'], [1, '#eef0e2']]);
+    for (let k = 0; k < 14; k++) { const x = r() * PANO_W, y = 60 + r() * 150; for (let b = 0; b < 5; b++) blob(ctx, x + b * 34, y - (b % 2) * 14, 44, 20, 'rgba(255, 255, 255, 0.55)'); }
+    // Ridge behind ridge, each greener, with cloud lying in between.
+    for (const [base, rise, colour] of [[190, 90, '#7fa3b4'], [130, 80, '#5f8f86'], [74, 60, '#41764f']]) {
+        ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(0, HORIZON);
+        const a = r() * 6, b = r() * 6;
+        for (let x = 0; x <= PANO_W; x += 16) {
+            const u = x / PANO_W * Math.PI * 2;
+            ctx.lineTo(x, HORIZON - base - rise * (0.5 * Math.sin(u * 3 + a) + 0.3 * Math.sin(u * 7 + b) + 0.12 * Math.sin(u * 23 + a)));
+        }
+        ctx.lineTo(PANO_W, HORIZON); ctx.fill();
+        for (let k = 0; k < 16; k++) blob(ctx, r() * PANO_W, HORIZON - base * 0.55, 110 + r() * 90, 12, 'rgba(240, 246, 244, 0.3)');
+    }
+    // Sweet potato gardens: rows of round mounds.
+    ctx.fillStyle = '#5d8a45'; ctx.fillRect(0, HORIZON - 22, PANO_W, 22);
+    for (let x = 0; x < PANO_W; x += 26) { blob(ctx, x, HORIZON - 14, 11, 7, '#7a5a3a'); blob(ctx, x, HORIZON - 19, 9, 5, '#4d8a3c'); }
+    // Casuarinas, thin and feathery, planted in stands.
+    for (const x0 of [90, 640, 1240, 1770]) for (let k = 0; k < 6; k++) {
+        const x = x0 + k * 32 + r() * 14, h = 130 + r() * 80;
+        ctx.strokeStyle = '#5a4632'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, HORIZON); ctx.lineTo(x, HORIZON - h); ctx.stroke();
+        for (let b = 0; b < 12; b++) blob(ctx, x + (r() - 0.5) * 24, HORIZON - h * (0.35 + b * 0.058), 19 - b * 1.1, 9, b % 2 ? '#3d6b42' : '#4f7f4d');
+    }
+    // Round houses: woven walls under a deep cone of grass thatch.
+    for (const [x, s] of [[360, 1], [490, 0.8], [930, 1.1], [1080, 0.85], [1520, 1], [1650, 0.75]]) {
+        const w = 62 * s, h = 40 * s;
+        ctx.fillStyle = '#b08a56'; ctx.fillRect(x - w, HORIZON - h, w * 2, h);
+        ctx.fillStyle = 'rgba(80, 52, 26, 0.4)';
+        for (let bx = -w, k = 0; bx < w; bx += 10, k++) for (let row = 0; row < 4; row++) if ((row + k) % 2) ctx.fillRect(x + bx, HORIZON - h + row * 10 * s, 10, 10 * s);
+        ctx.fillStyle = '#2e2016'; ctx.fillRect(x - 11 * s, HORIZON - 34 * s, 22 * s, 34 * s);
+        ctx.fillStyle = '#8c7444'; ctx.beginPath(); ctx.moveTo(x - w - 18 * s, HORIZON - h + 8 * s); ctx.quadraticCurveTo(x - w * 0.5, HORIZON - h - 40 * s, x, HORIZON - h - 84 * s); ctx.quadraticCurveTo(x + w * 0.5, HORIZON - h - 40 * s, x + w + 18 * s, HORIZON - h + 8 * s); ctx.fill();
+        ctx.strokeStyle = 'rgba(60, 44, 20, 0.3)'; ctx.lineWidth = 2;
+        for (let k = -6; k <= 6; k++) { ctx.beginPath(); ctx.moveTo(x, HORIZON - h - 80 * s); ctx.lineTo(x + k * w / 5.6, HORIZON - h + 6 * s); ctx.stroke(); }
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#5d8a45'], [1, '#3d6a30']]);
+}
+
 /** Konter a Matt: Luxembourg's old town on its sandstone cliffs, with the casemates' windows, a viaduct and the Alzette below. */
 function paintLuxembourg(ctx) {
     const r = rng(1867);
@@ -2952,6 +2991,7 @@ const ENVIRONMENTS = {
     Kharbga: { pano: paintJerid, floor: 'mudbrick', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#f2dcb4', sun: '#fff0d0', hemi: '#eef2f6', ground: '#c89a5c' },
     Zamma: { pano: paintSahel, floor: 'mudbrick', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#f0d8b0', sun: '#fff2d8', hemi: '#fff4e0', ground: '#c8a06a' },
     Sueca: { pano: paintHavana, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 600, fog: '#e8c8a0', sun: '#ffe8c8', hemi: '#fff0dc', ground: '#8a6a4a' },
+    Kwin: { pano: paintHighlands, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 760, fog: '#dce8e4', sun: '#fff4dc', hemi: '#eef6f6', ground: '#4f7f45' },
     Konter: { pano: paintLuxembourg, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#d8ccb0', sun: '#fff0d4', hemi: '#eef4fa', ground: '#8a7656' },
     Tarneeb: { pano: paintMajlis, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#3a2a1c', sun: '#ffd9a0', hemi: '#ffe6c4', ground: '#4a2a18' },
     Briscola: { pano: paintKaffeehaus, floor: 'darkWood', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#3a2a1c', sun: '#ffe0b0', hemi: '#ffecd0', ground: '#2e1c10' },

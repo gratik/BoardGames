@@ -134,6 +134,69 @@ public class KwinTests
         Assert.Equal((a.Stock.Count, a.Turned), (b.Stock.Count, b.Turned));
     }
 
+    /// <summary>The second seat to lay, with these cards and nothing in the other hands but what the deal gave them.</summary>
+    private CardTable Holding(string hand)
+    {
+        var t = Read(Dealt(_rules, 4));
+        (t.Turn, t.Stage) = (1, KwinRules.LayStage);
+        t.Hands[1].Clear();
+        t.Hands[1].AddRange(Pack(hand));
+        return t;
+    }
+
+    private void Lay(CardTable t, string set) => _rules.Play(t, KwinRules.FirstSetCode + SetPlace(set));
+
+    [Fact]
+    public void AThreeAndAFourWinTheHand()
+    {
+        var t = Holding("5S 5H 5D 5C 7H 8H 9H KC");
+        Lay(t, "5S 5H 5D");
+        _rules.Play(t, KwinRules.AddCode + C("5C") * 10 + 2);
+        Assert.Equal((KwinRules.LayStage, 0), (t.Stage, t.Score(1)));
+        Lay(t, "7H 8H 9H");
+        Assert.Equal((CardRules.DealStage, 1), (t.Stage, t.Score(1)));
+    }
+
+    [Fact]
+    public void TwoThreesWinOnlyWithACardAddedToASet()
+    {
+        var t = Holding("5S 5H 5D 7H 8H 9H KC TD");
+        Lay(t, "5S 5H 5D");
+        Lay(t, "7H 8H 9H");
+        Assert.Equal((KwinRules.LayStage, 0), (t.Stage, t.Score(1)));
+        (t.Table[0], t.Table[1], t.Table[2]) = (C("KS"), C("KH"), C("KD"));
+        _rules.Play(t, KwinRules.AddCode + C("KC") * 10);
+        Assert.Equal((CardRules.DealStage, 1), (t.Stage, t.Score(1)));
+    }
+
+    [Theory]
+    [InlineData("5S 5H 5D 5C 7H 8H 9H", 0)] // only an odd card is still to be thrown away
+    [InlineData("5S 5H 5D 5C 7H 8H KC", 1)]
+    [InlineData("5S 5H 5D 7H 8H 9H KC", 1)]
+    [InlineData("5S 5H 7D 8D QC KC 2H", 3)]
+    public void MissingCountsTheCardsStillToCome(string hand, int missing) => Assert.Equal(missing, KwinRules.Missing(Holding("KC"), Pack(hand)));
+
+    [Fact]
+    public void TheDiscardsAreShuffledFourTimes_ThenTheHandIsVoid()
+    {
+        var t = Holding("2S 4H 6D 8C TS QH KD");
+        t.Stage = KwinRules.TakeStage;
+        foreach (int c in t.Stock) t.Where[c] = CardTable.Gone;
+        for (int n = 0; n < 4; n++)
+        {
+            int gone = Enumerable.Range(0, Card.Count).Count(c => t.Where[c] == CardTable.Gone && c != t.Turned);
+            t.Stock.Clear();
+            _rules.Play(t, KwinRules.Draw);
+            Assert.Equal((gone - 1, KwinRules.LayStage), (t.Stock.Count, t.Stage));
+            foreach (int c in t.Stock) t.Where[c] = CardTable.Gone;
+            t.Stage = KwinRules.TakeStage;
+        }
+        t.Stock.Clear();
+        _rules.Play(t, KwinRules.Draw);
+        Assert.Equal(CardRules.DealStage, t.Stage);
+        Assert.All(Enumerable.Range(0, 4), s => Assert.Equal(0, t.Score(s)));
+    }
+
     [Fact]
     public void NoOneMayMoveOutOfTurn()
     {
@@ -170,7 +233,7 @@ public class KwinTests
     [Fact]
     public void FiveMediumOneHandLengthAndVoidCount()
     {
-        int totalMoves = 0, totalTurns = 0, voids = 0;
+        int totalTurns = 0, voids = 0;
         for (int g = 0; g < 200; g++)
         {
             var rules = new KwinRules(new Random(200 + g));
@@ -190,12 +253,11 @@ public class KwinTests
             Assert.True(moves < 2000, $"Five-Medium Kwin loop reached 2,000 moves in game {g}");
             var end = Read(board);
             if (end.Numbers[CardTable.Free + 3] == 1) voids++;
-            totalMoves += moves;
             totalTurns += turns;
         }
-        Console.WriteLine($"Five Mediums over 200 one-hand games: average moves {totalMoves / 200.0:F1}; average turns {totalTurns / 200.0:F1}; voids {voids}");
-        Assert.InRange(totalMoves / 200.0, 5, 2000);
-        Assert.InRange(voids, 0, 20);
+        // Eight or nine rounds: 43 turns when this was written.
+        Assert.InRange(totalTurns / 200.0, 25, 70);
+        Assert.InRange(voids, 0, 5);
     }
 
     [Fact]

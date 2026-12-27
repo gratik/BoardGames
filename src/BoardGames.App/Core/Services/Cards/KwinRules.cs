@@ -328,7 +328,6 @@ public sealed class KwinRules(Random random) : CardRules(random)
         t.Hands[seat].Clear();
         t.Numbers[WonAt] = seat + 1;
         t.AddScore(seat, 1);
-        t.Piles[seat] = t.Score(seat);
         t.Stage = DealStage;
         t.Turn = NextDealer(t);
     }

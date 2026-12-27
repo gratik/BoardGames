@@ -17,6 +17,7 @@ window.bgAmbience = (function () {
         Mancala: 'savanna', Omweso: 'savanna', Ur: 'savanna', ChineseCheckers: 'night',
         Sueca: 'room',
         Konter: 'room',
+        Kwin: 'garden',
         Tarneeb: 'room',
         Briscola: 'room',
         Zole: 'fireside',

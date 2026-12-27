@@ -609,6 +609,10 @@ window.tttSound = (function () {
             voice: 'accordion', tune: 'major', root: 57, beat: 0.12,
             land: () => { noise(0.03, { freq: 2400, q: 2, gain: 0.26 }); noise(0.05, { freq: 560, q: 0.8, gain: 0.12, delay: 0.01 }); },
         },
+        Kwin: {
+            voice: 'marimba', tune: 'pentatonic', root: 59, beat: 0.12,
+            land: () => { noise(0.03, { freq: 2400, q: 2, gain: 0.26 }); noise(0.06, { freq: 480, q: 0.8, gain: 0.12, delay: 0.01 }); },
+        },
         Tarneeb: {
             voice: 'oud', tune: 'phrygian', root: 57, beat: 0.11,
             land: () => { noise(0.03, { freq: 2700, q: 2, gain: 0.26 }); noise(0.05, { freq: 620, q: 0.8, gain: 0.1, delay: 0.01 }); },

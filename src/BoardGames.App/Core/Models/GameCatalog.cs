@@ -626,7 +626,7 @@ public static class GameCatalog
             Variants: KonterRules.Variants.Select(v => new GameVariant(v, CardRules.Size)).ToList()),
         new(GameType.Kwin, "Kwin", typeof(KwinRules), CardRules.Size,
             FirstSide: "First dealer", SecondSide: "Second seat",
-            Icon: "🐗", Tagline: "Papua New Guinea's set-laying card game: kick three, add a fourth, and win a match",
+            Icon: "🐗", Tagline: "Kick three cards onto the table, add a fourth to anyone's, and get rid of your hand: a card game of Papua New Guinea",
             PlayerCounts: KwinRules.PlayerCounts,
             Variants: KwinRules.Variants.Select(v => new GameVariant(v, CardRules.Size)).ToList()),
         new(GameType.Tarneeb, "Tarneeb", typeof(TarneebRules), CardRules.Size,
