@@ -467,6 +467,13 @@ window.tttSound = (function () {
             land: () => { noise(0.03, { freq: 1900, q: 3, gain: 0.45 }); },
             capture: () => { tone(2300, 0.09, { gain: 0.09 }); for (const at of [0.09, 0.17, 0.23]) { noise(0.02, { freq: 3800, q: 6, gain: 0.3, delay: at }); tone(1900, 0.05, { gain: 0.05, delay: at }); } },
         },
+        PennyDrops: {
+            // A brass wheel ticks round; a penny drops into the next one, and rings in the cup at the bottom.
+            voice: 'marimba', tune: 'major', root: 67, beat: 0.11,
+            land: () => { noise(0.018, { freq: 2600, q: 5, gain: 0.3 }); },
+            capture: () => { noise(0.03, { freq: 900, q: 2, gain: 0.45 }); tone(1500, 0.08, { gain: 0.06 }); },
+            chime: () => { tone(2350, 0.5, { gain: 0.08 }); tone(3520, 0.35, { gain: 0.05, delay: 0.03 }); noise(0.02, { freq: 5000, q: 6, gain: 0.25 }); },
+        },
         FaceFacts: {
             // A little plastic door flaps down.
             voice: 'piano', tune: 'major', root: 65, beat: 0.12,

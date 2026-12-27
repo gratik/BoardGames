@@ -482,6 +482,7 @@ Our own versions of five family games of the 1960s and 70s, each with its own na
 - [x] **Clatter** (2026-12-24, like KerPlunk): marbles in a tube of sticks, with no luck once the tube is filled. A quiet pull may be followed by another, or whoever pulled last lost.
 - [x] **Mind the Teeth** (2026-12-24, like the 1975 Jaws game): junk with weights and a hook on the steady-hand panel.
 - [x] **Grumpy Donkey** (2026-12-24, like Buckaroo): weight, balance and a gentle hand, with a new lowering control.
+- [x] **The Penny Drops** (2026-12-27, like Downfall): a stand-up board with five notched wheels that turn for both players, for 2. First to the bottom or in order, with the far side shown or hidden. Trial games stalled until something had to fall every turn; now a game takes about 25 turns, moving first gives no edge, and Medium beats Easy 390 to 10 and Hard beat Medium 16 to 0.
 
 ## Making it more fun (suggested and approved 2026-12-24)
 

@@ -174,6 +174,7 @@ public static class GameTraits
         [GameType.Picnic] = (GameLength.Quick, GameEase.Easy),
         [GameType.Lapidary] = (GameLength.Medium, GameEase.Some),
         [GameType.LastMarble] = (GameLength.Quick, GameEase.Easy),
+        [GameType.PennyDrops] = (GameLength.Quick, GameEase.Easy),
         [GameType.FaceFacts] = (GameLength.Quick, GameEase.Easy),
         [GameType.Clatter] = (GameLength.Quick, GameEase.Easy),
         [GameType.MindTheTeeth] = (GameLength.Quick, GameEase.Easy),

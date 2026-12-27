@@ -58,6 +58,7 @@ None open.
 - [ ] **Okey**: partners with a shared score, players who run out of points leaving while the rest go on, and Okey 101.
 - [ ] **Remi pe tablă**: the hand of eight tiles of one number (*grand careu*), calling a deal off with three doubles, and the version laid out on the table (*etalat*).
 - [ ] **Last Marble Standing**: the original's rule that only the slide just pushed stays put (ours rests the last three, as games didn't end otherwise).
+- [ ] **The Penny Drops**: the original's game for two pairs, two sets of pennies each, the other side choosing the order your pennies start in, and losing at once when a penny comes home out of order (ours goes back to the top). In the original a turn need not drop anything (ours must when it can, as games didn't end otherwise).
 - [ ] **Face Facts**: a match over several rounds, and questions of your own or two joined together.
 - [ ] **Clatter**: the original's one pull a turn, and having to pull a stick once it is touched.
 - [ ] **Mind the Teeth** and **Grumpy Donkey**: online, the steady-hand results are trusted from the player's browser.

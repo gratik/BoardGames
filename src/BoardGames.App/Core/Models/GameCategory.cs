@@ -182,6 +182,7 @@ public static class GameCategories
         [GameType.Okey] = GameCategory.CardsAndTiles,
         [GameType.Remi] = GameCategory.CardsAndTiles,
         [GameType.LastMarble] = GameCategory.Capture,
+        [GameType.PennyDrops] = GameCategory.RaceAndDice,
         [GameType.FaceFacts] = GameCategory.Deduction,
         [GameType.Clatter] = GameCategory.Skill,
         [GameType.MindTheTeeth] = GameCategory.Skill,

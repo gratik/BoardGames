@@ -245,6 +245,7 @@ window.bgMusic = (function () {
         Picnic: 'skiffle',
         Lapidary: 'parlour',
         LastMarble: 'cooljazz',
+        PennyDrops: 'polder',
         FaceFacts: 'lounge',
         Clatter: 'marimbaplaza',
         MindTheTeeth: 'cooljazz',

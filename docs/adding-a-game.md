@@ -224,7 +224,7 @@ Create `Components/History/{GameType}History.razor`: a `<section class="history"
 
 ### 3D board and pieces
 
-The simplest way for a new game is one module in `wwwroot/js/board3d/modern/`, listed in its `index.js`: it says how to build the board and pieces, how moves are animated and how clickable cells are marked, with shared parts in `kit.js`. The older games are spread over the shared files instead:
+The simplest way for a new game is one module in `wwwroot/js/board3d/modern/`, listed in its `index.js`: it says how to build the board and pieces, how moves are animated and how clickable cells are marked, with shared parts in `kit.js`. A game that draws its own pieces can give `place`, and one with something to drag, `grab` (see The Penny Drops). The older games are spread over the shared files instead:
 
 Add a board style in `wwwroot/js/board3d/boards.js` and a piece builder in `pieces.js`. Movement games also go in `MOVEMENT_GAMES` in `palette.js`. See [3D rendering](3d-rendering.md#adding-a-game).
 

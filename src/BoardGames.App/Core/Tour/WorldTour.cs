@@ -333,6 +333,8 @@ public static class WorldTour
                 "Marbles held up in a tube by sticks, in the family of KerPlunk, which Eddy Goldfarb and Rene Soriano invented and Ideal first sold in 1967."),
             new(GameType.GrumpyDonkey, "United States", "1970",
                 "A donkey with a short temper and a lot to carry, in the family of Buckaroo!, which Ideal brought out in 1970."),
+            new(GameType.PennyDrops, "United States", "1970",
+                "Pennies falling through five wheels on a board that stands between the players, in the family of Downfall, which Milton Bradley sold from 1970."),
             new(GameType.LastMarble, "United States", "1971",
                 "Marbles over a board of sliding holes, in the family of Stay Alive, which Milton Bradley sold from 1971."),
             new(GameType.MindTheTeeth, "United States", "1975",

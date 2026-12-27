@@ -212,6 +212,7 @@ public static class GameOrigins
         O(GameType.Lapidary, "France", "2014", 2014, "FR", exact: true, family: true),
         O(GameType.Clatter, "United States", "1967", 1967, "US", exact: true, family: true),
         O(GameType.GrumpyDonkey, "United States", "1970", 1970, "US", exact: true, family: true),
+        O(GameType.PennyDrops, "United States", "1970", 1970, "US", exact: true, family: true),
         O(GameType.LastMarble, "United States", "1971", 1971, "US", exact: true, family: true),
         O(GameType.MindTheTeeth, "United States", "1975", 1975, "US", exact: true, family: true),
         O(GameType.FaceFacts, "Israel", "1979", 1979, "IL", exact: true, family: true),

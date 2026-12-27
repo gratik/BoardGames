@@ -558,6 +558,16 @@ public static class TutorialCatalog
             Play("Push a slide."),
             Say("Anyone's marbles drop, yours too. If 20 turns go by without one dropping, the marbles left are counted. " + Finish),
         ]),
+        new(GameType.PennyDrops,
+        [
+            Say("The big board is your side. The small one is the other side of the same board, seen from behind. Bring your five pennies from the top to the bottom before the computer does."),
+            Do("First set the wheels: press the button.", 100007, 255),
+            Say("Pennies ride in the notches of the wheels. When a notch with a penny comes round to an empty notch in the wheel below, the penny drops into it. At the bottom it falls into your cup."),
+            Play("Turn a wheel, up to half way round. Drag it, or click it and then the dot where its top should go."),
+            Say("Something has to fall each turn, on either side. Watch the small board as you drag: you see what your turn would do for the computer."),
+            Play("The wheel just turned rests, so pick another. The best turns drop your pennies and none of theirs."),
+            Say("The first to have all five home wins. In the rules list you can also play in order, 1 to 5, or with the other side hidden. " + Finish),
+        ]),
         new(GameType.FaceFacts,
         [
             Say("There are 24 people in your frame. The computer is hiding one of them, and you are hiding one from the computer. Ask yes-or-no questions to find theirs before they find yours."),
