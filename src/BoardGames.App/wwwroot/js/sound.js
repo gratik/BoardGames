@@ -485,6 +485,16 @@ window.tttSound = (function () {
             // Snap! Two rows of teeth and a hollow boom.
             capture: () => { noise(0.05, { freq: 1800, q: 1.5, gain: 0.8 }); noise(0.3, { filter: 'lowpass', freq: 320, gain: 0.5, delay: 0.02 }); tone(90, 0.35, { type: 'sawtooth', gain: 0.12, lowpass: 500, toFreq: 55 }); },
         },
+        Rattletrap: {
+            voice: 'marimba', tune: 'major', root: 65, beat: 0.11,
+            land: thunk(1200, 260),
+            // seed: a marble knocks on wood. card: a spring lets fly. bell: just that. capture: the cage comes down. cheese: a squeak and a nibble.
+            seed: () => { noise(0.02, { freq: 2300, q: 5, gain: 0.32 }); tone(640, 0.05, { type: 'triangle', gain: 0.07, toFreq: 520 }); },
+            spring: () => { tone(190, 0.22, { type: 'triangle', gain: 0.13, toFreq: 520 }); tone(380, 0.16, { gain: 0.05, toFreq: 900, delay: 0.02 }); },
+            bell: () => { tone(1760, 0.9, { gain: 0.1 }); tone(1760 * 2.76, 0.4, { gain: 0.03 }); },
+            capture: () => { noise(0.05, { freq: 1500, q: 1.5, gain: 0.55 }); for (const at of [0.03, 0.09, 0.16]) tone(980 + at * 900, 0.1, { type: 'triangle', gain: 0.07, delay: at }); },
+            squeak: () => { tone(1900, 0.07, { gain: 0.07, toFreq: 2600 }); tone(2100, 0.09, { gain: 0.07, toFreq: 1700, delay: 0.09 }); },
+        },
         GrumpyDonkey: {
             voice: 'whistle', tune: 'major', root: 65, beat: 0.12,
             land: thunk(700, 150),

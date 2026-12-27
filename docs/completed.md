@@ -482,6 +482,7 @@ Our own versions of five family games of the 1960s and 70s, each with its own na
 - [x] **Clatter** (2026-12-24, like KerPlunk): marbles in a tube of sticks, with no luck once the tube is filled. A quiet pull may be followed by another, or whoever pulled last lost.
 - [x] **Mind the Teeth** (2026-12-24, like the 1975 Jaws game): junk with weights and a hook on the steady-hand panel.
 - [x] **Grumpy Donkey** (2026-12-24, like Buckaroo): weight, balance and a gentle hand, with a new lowering control.
+- [x] **Rattletrap** (2026-12-27, like Mouse Trap; Barry asked for realistic physics and more reasons to play again): a new wall every game that everyone rebuilds, a marble with weight, spin and bounce, aiming with a steady hand, and no die. No player is knocked out.
 
 ## Making it more fun (suggested and approved 2026-12-24)
 

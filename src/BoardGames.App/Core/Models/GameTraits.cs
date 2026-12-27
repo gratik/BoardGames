@@ -178,6 +178,7 @@ public static class GameTraits
         [GameType.Clatter] = (GameLength.Quick, GameEase.Easy),
         [GameType.MindTheTeeth] = (GameLength.Quick, GameEase.Easy),
         [GameType.GrumpyDonkey] = (GameLength.Quick, GameEase.Easy),
+        [GameType.Rattletrap] = (GameLength.Medium, GameEase.Easy),
         [GameType.MarketTown] = (GameLength.Medium, GameEase.Some),
         [GameType.BranchLines] = (GameLength.Long, GameEase.Easy),
         [GameType.Landfall] = (GameLength.Long, GameEase.Some),

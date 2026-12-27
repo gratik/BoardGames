@@ -62,6 +62,7 @@ None open.
 - [ ] **Clatter**: the original's one pull a turn, and having to pull a stick once it is touched.
 - [ ] **Mind the Teeth** and **Grumpy Donkey**: online, the steady-hand results are trusted from the player's browser.
 - [ ] **Grumpy Donkey**: putting the saddle on first, and a switch for how touchy the donkey is.
+- [ ] **Rattletrap**: the original's board of squares with a die, building one set machine piece by piece, and being out once caught, were left out on purpose. The aim is trusted from the player's browser online. The move list and the win tune tell how a run ends a moment before the marble lands.
 - [ ] **Market Town**: showing or hiding the Watchdog by choice (it always guards), holding coins back, and the action cards of the later sets.
 - [ ] **Branch Lines**: a fifth player, paying with more engines than needed, and the ferries, tunnels and stations of the later maps.
 - [ ] **Landfall**: offers of several kinds of goods at once, offers and counter-offers made by the players whose turn it isn't, choosing whom to offer to, and the larger island for five and six.
