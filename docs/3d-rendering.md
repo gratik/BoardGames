@@ -370,7 +370,7 @@ A map of the world drawn from the outlines of the world map (`modern/continentsM
 
 ## Orchard Echo
 
-The five rows of word tiles in `modern/orchardEcho.js` use a stride of 12. The server projects colours onto the words for the guides and strips the private key cells for every viewer.
+Word tags lie on the orchard grass under a wooden sign that shows the clue and the fruit left (`modern/orchardEcho.js`). A guide sees a coloured edge and a small picture on each tag, and a picked tag turns over. The tags use a stride of 12. The server projects colours onto the words for the guides and strips the private key cells for every viewer.
 
 ## Blackthorn Manor
 

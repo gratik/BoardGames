@@ -27,6 +27,9 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
     private static IEnumerable<int> Open(Board b) => Tiles.Where(i => b.GetCount(i) < 1000);
     public static int TurnCount(Board b) => b.GetCount(Turns);
     private static int Current(Board b) => Log + 2 * (TurnCount(b) - 1);
+    /// <summary>The clue in play, or null before the first. Everyone hears it.</summary>
+    public static string? ClueInPlay(Board b) => TurnCount(b) == 0 ? null : WordList.Words[b.GetCount(Current(b))];
+    public const int ClueCell = Number;
     public static string Mark(int k) => k switch { 1 => "Apple", 2 => "Pear", 3 => "Leaf", 4 => "Frost", _ => "" };
 
     protected override void Deal(Board b, Random rng)

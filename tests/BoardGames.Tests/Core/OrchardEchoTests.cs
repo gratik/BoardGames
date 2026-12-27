@@ -48,6 +48,38 @@ public class OrchardEchoTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void ThePickersKnowOtherWordsForEveryTheme()
+    {
+        var themes = R.Links.Values.SelectMany(l => l.Where(t => t.Value is 5 or 6 or 8).Select(t => t.Key)).ToHashSet();
+        Assert.Empty(themes.Except(R.Near.Values.SelectMany(t => t)));
+        Assert.Empty(R.Near.Values.SelectMany(t => t).Except(themes));
+        Assert.All(R.Near.Keys, w => Assert.True(WordList.Contains(w), w));
+    }
+
+    [Theory,InlineData(Difficulty.Easy),InlineData(Difficulty.Hard)]
+    public void APickerFollowsAPersonsOwnWord(Difficulty level)
+    {
+        int tried = 0;
+        for (int seed = 0; seed < 60; seed++)
+        {
+            var b = Deal(seed);
+            foreach (var (clue, themes) in R.Near.Where(n => n.Value.Count == 1 && !R.Links.ContainsKey(n.Key)))
+            {
+                if (!R.Legal(b, clue) || !R.Tiles.Any(i => R.Links[R.Word(b,i)].GetValueOrDefault(themes[0]) == 8)) continue;
+                if (R.Links.Values.Any(l => l.ContainsKey(clue))) continue;
+                var c = b.Clone();
+                var a = R.Clue(clue,1);
+                rules.ExecuteMove(c,a.From,a.To,Player.X);
+                int pick = rules.ChooseAiMove(c,Player.P3,level)!.Value % 10000;
+                Assert.True(R.Links[R.Word(c,pick)].ContainsKey(themes[0]) || level == Difficulty.Easy, $"{clue}: {R.Word(c,pick)}");
+                tried++;
+                break;
+            }
+        }
+        Assert.True(tried > 30);
+    }
+
+    [Fact]
     public void DealAndClues()
     {
         var b = Deal();

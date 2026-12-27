@@ -173,7 +173,8 @@ public sealed record BoardSceneState
             Pieces = pieces,
             Pointers = pointers,
             OrchardWords = engine.GameType == GameType.OrchardEcho && TableGame.StageOf(board) != TableGame.Stage.Undealt
-                ? Enumerable.Range(0,count).Select(i => OrchardEchoRules.Tiles.Contains(i) ? OrchardEchoRules.Word(board,i) : null).ToArray()
+                ? Enumerable.Range(0,count).Select(i => OrchardEchoRules.Tiles.Contains(i) ? OrchardEchoRules.Word(board,i)
+                    : i == OrchardEchoRules.ClueCell ? OrchardEchoRules.ClueInPlay(board) : null).ToArray()
                 : null,
             Counts = SendsCounts(engine.GameType)
                 ? Enumerable.Range(0, count).Select(i => secret.Contains(i) ? 0 : board.GetCount(i)).ToArray()

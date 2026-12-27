@@ -1,4 +1,4 @@
-using BoardGames.App.Core.Models;
+﻿using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
 
 namespace BoardGames.App.Core.Tutorials;
