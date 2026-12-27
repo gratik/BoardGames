@@ -9,8 +9,6 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 ## Bugs and niggles
 
-- [ ] **A pale strip behind the grass** (2026-12-27, seen while drawing Kwin). In games with a grass floor and a light `fog` colour (Hedgerow, Swings and Roundabouts, Under the Log, Snakes and Ladders, Rainbow Trail, Mū Tōrere, Smallholding) a blue-grey band lies between the grass and the scene. A green fog, as Kwin has, closes it; their preview pictures need drawing again.
-
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
 
 ## Improvements
@@ -47,7 +45,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Homeworlds**: the good-and-evil game with secret roles for three or more, which needs a rule set of its own that hides something and a win shared by several; five or more players.
 - [ ] **Wordweave**: word lists in other languages; the British spellings in Letter Maze too (its saved games store places in the list).
 - [ ] **Picnic**: from the party set: the spoon, the menu and special order cards, and tables of six to eight. One pack lasts all three rounds, where the party set shuffles afresh each round.
-- [ ] **Sho**: six players, and the names and calls for the numbers. After killing the other side's last stack the extra throw is always given; some don't.
+- [ ] **Sho**: six players, and the names and calls for the numbers. The page on yam couldn't be read on 27 December 2026, and Wikipedia has neither.
 - [ ] **Anywoli**: a player with no seeds misses a turn, and repeated positions end the game. Both are the app's choice, as the source doesn't say.
 - [ ] **Dala**: the source leaves open what two threes in one move take; the app takes one piece.
 - [ ] **Remi pe tablă**: Hard won 627/1,200 against Medium (one deal, seeds 1000–1599, both seats). A trial counting live draws won 637 with two draws, too close to justify a change.

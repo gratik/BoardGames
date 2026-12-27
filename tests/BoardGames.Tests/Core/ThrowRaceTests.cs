@@ -186,6 +186,115 @@ public class ThrowRaceTests
         Assert.Equal(2, Move(rules, board, Hand, 8).Count[8]);
     }
 
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    public void Sho_LastStackKillOnlyEndsTheTurnInTheNewRules(int variant, bool extra)
+    {
+        var rules = new ShoRules();
+        var board = With(rules, s => { s.Put(5, 0, 1); s.Put(10, 1, 1); s.Pending = [5]; s.Throwing = false; }, 2, variant);
+        var s = Move(rules, board, 5, 10);
+        Assert.Equal(extra ? (0, true) : (1, true), (s.Turn, s.Throwing));
+    }
+
+    [Fact]
+    public void Sho_KillingOneOfTwoKeepsTheExtraThrowInBothRules()
+    {
+        foreach (int variant in new[] { 0, 1 })
+        {
+            var rules = new ShoRules();
+            var board = With(rules, s => { s.Put(5, 0, 1); s.Put(10, 1, 1); s.Put(12, 1, 1); s.Pending = [5]; s.Throwing = false; }, 2, variant);
+            var s = Move(rules, board, 5, 10);
+            Assert.Equal((0, true), (s.Turn, s.Throwing));
+        }
+    }
+
+    [Fact]
+    public void Sho_PaRaWaitingThrowIsDroppedOnlyForTheLastStackInTheNewRules()
+    {
+        foreach (int variant in new[] { 0, 1 })
+        {
+            var rules = new ShoRules();
+            var board = With(rules, s => { s.Put(5, 0, 1); s.Put(10, 1, 1); s.Pending = [2, 5]; s.Throwing = false; }, 2, variant);
+            var s = Move(rules, board, 5, 10);
+            Assert.Equal(variant == 1 ? (1, true) : (0, true), (s.Turn, s.Throwing));
+            if (variant == 1) Assert.Empty(s.Pending);
+        }
+    }
+
+    [Fact]
+    public void Sho_KillingTheLastStackWhileEnteringEndsTheTurnInTheNewRules()
+    {
+        var rules = new ShoRules();
+        var board = With(rules, s => { s.Put(4, 1, 1); s.Pending = [5]; s.Throwing = false; }, 2, 1);
+        var s = Move(rules, board, Hand, 4);
+        Assert.Equal((1, true), (s.Turn, s.Throwing));
+    }
+
+    [Fact]
+    public void Sho_ThreeAndFourPlayerLastKillUsesTheKilledSide()
+    {
+        var rules = new ShoRules();
+        var board = With(rules, s => { s.Turn = 1; s.Put(5, 1, 1); s.Put(10, 2, 1); s.Pending = [5]; s.Throwing = false; }, 3, 1);
+        var s = Move(rules, board, 5, 10, Player.O);
+        Assert.Equal((2, true), (s.Turn, s.Throwing));
+
+        board = With(rules, s => { s.Turn = 2; s.Put(5, 0, 1); s.Put(10, 1, 1); s.Pending = [5]; s.Throwing = false; }, 4, 1);
+        s = Move(rules, board, 5, 10, Player.P3);
+        Assert.Equal((3, true), (s.Turn, s.Throwing));
+    }
+
+    [Fact]
+    public void Sho_LeftOverOffersOnlyAnotherStackAndNoCoins()
+    {
+        var rules = new ShoRules();
+        var board = With(rules, s => { s.Put(61, 0, 1); s.Put(10, 0, 1); s.Pending = [7]; s.Throwing = false; }, 2, 1);
+        var s = Move(rules, board, 61, Home);
+        Assert.Empty(rules.GetValidDestinations(board, Hand, Player.X));
+        Assert.Equal([10], rules.GetAvailableMoves(board, Player.X));
+        Assert.Contains("4 left over", rules.DescribePhase(board, Player.X));
+    }
+
+    [Fact]
+    public void Sho_LeftOverExactlyHomeAndNoUsableStackPassTheTurn()
+    {
+        var rules = new ShoRules();
+        var board = With(rules, s => { s.Put(60, 0, 1); s.Put(10, 0, 1); s.Pending = [4]; s.Throwing = false; }, 2, 1);
+        var s = Move(rules, board, 60, Home);
+        Assert.Equal((1, true), (s.Turn, s.Throwing));
+
+        board = With(rules, s => { s.Put(61, 0, 1); s.Put(10, 0, 1); s.Put(14, 1, 2); s.Pending = [7]; s.Throwing = false; }, 2, 1);
+        s = Move(rules, board, 61, Home);
+        Assert.Equal((1, true), (s.Turn, s.Throwing));
+    }
+
+    [Fact]
+    public void Sho_ASecondStackCanGoHomeAndAWaitingThrowOfTheSameValueRemains()
+    {
+        var rules = new ShoRules();
+        var board = With(rules, s => { s.Put(61, 0, 1); s.Put(60, 0, 1); s.Pending = [7]; s.Throwing = false; }, 2, 1);
+        var s = Move(rules, board, 61, Home);
+        Assert.Equal(1, s.Done[0]);
+        s = Move(rules, board, 60, Home);
+        Assert.Equal(2, s.Done[0]);
+        Assert.Equal((1, true), (s.Turn, s.Throwing));
+
+        board = With(rules, s => { s.Put(63, 0, 1); s.Put(10, 0, 1); s.Pending = [5, 4]; s.Throwing = false; }, 2, 1);
+        s = Move(rules, board, 63, Home);
+        Assert.Equal([4, 4], s.Pending);
+        s = Move(rules, board, 10, 14);
+        Assert.Equal([4], s.Pending);
+    }
+
+    [Fact]
+    public void Sho_LastCoinsHomeWinsEvenWithSomeLeftOver()
+    {
+        var rules = new ShoRules();
+        var board = With(rules, s => { s.Done[0] = 8; s.Put(61, 0, 1); s.Pending = [5]; s.Throwing = false; }, 2, 1);
+        Move(rules, board, 61, Home);
+        Assert.Equal(GameResult.XWins, rules.CheckResult(board));
+    }
+
     // ── Tâb ─────────────────────────────────────────────────────────
 
     [Fact]
@@ -294,6 +403,64 @@ public class ThrowRaceTests
     {
         var s = RaceState.Load(NewBoard(new TabRules(), 2, variant));
         Assert.Equal((width, width), (s.OnTrack(0), s.OnTrack(1)));
+    }
+
+    [Fact]
+    public void Sho_OldRuleSets_RecordTheMediumBaseline()
+    {
+        (GameResult Winner, int Moves)[] baseline =
+        [
+            (GameResult.OWins, 204), (GameResult.XWins, 196), (GameResult.OWins, 216), (GameResult.XWins, 134),
+            (GameResult.OWins, 126), (GameResult.XWins, 230), (GameResult.OWins, 186), (GameResult.OWins, 162),
+            (GameResult.XWins, 204), (GameResult.XWins, 164), (GameResult.OWins, 182), (GameResult.XWins, 240),
+            (GameResult.OWins, 148), (GameResult.OWins, 188), (GameResult.OWins, 176), (GameResult.OWins, 176),
+            (GameResult.XWins, 174), (GameResult.OWins, 194), (GameResult.OWins, 146), (GameResult.OWins, 256),
+        ];
+        for (int seed = 1; seed <= 20; seed++)
+        {
+            var rules = new ShoRules(new Random(seed));
+            var board = NewBoard(rules, 2, 0);
+            int moves = 0;
+            for (; moves < 6000 && rules.CheckResult(board) == GameResult.InProgress; moves++)
+            {
+                var p = (Player)(RaceState.Load(board).Turn + 1);
+                int move = rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value;
+                rules.ExecuteMove(board, move / 10_000 - 1, move % 10_000, p);
+            }
+            var winner = rules.CheckResult(board);
+            Assert.NotEqual(GameResult.InProgress, winner);
+            Assert.Equal(baseline[seed - 1], (winner, moves));
+        }
+    }
+
+    [Fact]
+    public void Sho_NewRuleSets_WholeGamesKeepAllCoinsAndSavedPositions()
+    {
+        foreach (int players in new[] { 2, 3, 4 })
+        foreach (Difficulty difficulty in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard })
+        {
+            var rules = new ShoRules(new Random(100 + players * 10 + (int)difficulty));
+            var board = NewBoard(rules, players, 1);
+            for (int moves = 0; moves < 6000 && rules.CheckResult(board) == GameResult.InProgress; moves++)
+            {
+                var s = RaceState.Load(board);
+                int sides = s.Players == 4 ? 2 : s.Players;
+                for (int side = 0; side < sides; side++)
+                    Assert.Equal(9, s.OnTrack(side) + s.Home[side] + s.Done[side]);
+
+                var p = (Player)(s.Turn + 1);
+                int move = rules.ChooseAiMove(board, p, difficulty)!.Value;
+                rules.ExecuteMove(board, move / 10_000 - 1, move % 10_000, p);
+
+                var clone = board.Clone();
+                var loaded = RaceState.Load(clone);
+                Assert.Equal(s.Players, loaded.Players);
+                Assert.Equal(1, loaded.Variant);
+                Assert.Equal(RaceState.Load(board).Turn, loaded.Turn);
+                Assert.Equal(RaceState.Load(board).Pending, loaded.Pending);
+            }
+            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+        }
     }
 
     [Theory]
