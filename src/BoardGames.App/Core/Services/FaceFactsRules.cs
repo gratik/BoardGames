@@ -145,13 +145,13 @@ public sealed class FaceFactsRules(Random random) : TableGame(random)
 
     protected override IEnumerable<GameAction> Buttons(Board board, Player player)
     {
-        if (IsBetween(board)) { yield return new GameAction("Next round", NextFrom + Random.Next(NextSeeds), BetweenCell, Primary: true); yield break; }
+        if (IsBetween(board)) { yield return new GameAction("Next round", NextFrom + Random.Next(NextSeeds), TurnCellOf(board), Primary: true); yield break; }
         if (board.GetCount(PickedCell) is var picked and > 0) yield return new GameAction($"It's {NameOf(board.GetCount(picked - 1))}!", NameFrom, picked - 1, Primary: true, Cell: picked - 1);
         if (board.GetCount(FirstCell) is var first and > 0) yield return new GameAction("Ask only that", AskFrom, QuestionCell(first - 1), Primary: true);
     }
 
     protected override bool AllowsHidden(Board board, Player player, int from, int to) =>
-        IsBetween(board) && from >= NextFrom && from < NextFrom + NextSeeds && to == BetweenCell;
+        IsBetween(board) && from >= NextFrom && from < NextFrom + NextSeeds && to == TurnCellOf(board);
 
     protected override void Play(Board board, int from, int to, Player player)
     {
@@ -259,7 +259,7 @@ public sealed class FaceFactsRules(Random random) : TableGame(random)
     {
         var up = Standing(board, player);
         int n = up.Count, m = Standing(board, Other(player)).Count;
-        if (IsBetween(board)) return Encode(NextFrom + Random.Next(NextSeeds), BetweenCell);
+        if (IsBetween(board)) return Encode(NextFrom + Random.Next(NextSeeds), TurnCellOf(board));
         bool oneGuess = OneGuess(board);
         // Every question worth asking: one fact, or two joined where that is allowed.
         var asks = (from q in Enumerable.Range(0, Questions)
