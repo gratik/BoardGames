@@ -2,6 +2,7 @@
 // which adds these to its own table: adding a game here is all the 3D board needs.
 
 import dara from './dara.js';
+import kharbga from './kharbga.js';
 import zamma from './zamma.js';
 import * as tricks from './trickGames.js';
 import * as tables from './tableGames.js';
@@ -10,6 +11,7 @@ import * as races from './raceTracks.js';
 
 export const TRADITIONAL = {
     Dara: dara,
+    Kharbga: kharbga,
     Zamma: zamma,
     Sueca: tricks.sueca,
     Konter: tricks.konter,

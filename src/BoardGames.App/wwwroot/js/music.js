@@ -176,6 +176,10 @@ window.bgMusic = (function () {
         andalus: { title: 'The Orange-Tree Court', bpm: 88, steps: 12, key: 52, scale: PHRYG_DOM, prog: [I, IIb, I, [10, 14, 17], I, IIb, [10, 14, 17], I],
             lead: 'lute', bass: 'drone', chords: 'arp', chordPat: 'x..x..x..x..', bassPat: 'x.....x.....',
             melody: 'x.xxx.x..xx.', density: 0.65, drums: { frame: 'x..x.x..x.x.' } },
+        // A drone and a reedy tune over frame drums, as at a feast in the south of Tunisia.
+        mezoued: { title: 'Tea under the Palms', bpm: 104, steps: 12, key: 50, scale: PHRYG_DOM, prog: [I, I, IIb, I, IV, I, IIb, I],
+            lead: 'lute', bass: 'drone', chords: 'arp', chordPat: '..x..x..x..x', bassPat: 'x.....x.....',
+            melody: 'xx.x.xxx.x.x', density: 0.6, drums: { frame: 'x.xx.xx.xx.x' } },
         // A hunting horn's fanfare in a lilting 6/8, as for a French hunt.
         chasse: { title: 'The Hounds Are Out', bpm: 112, steps: 12, key: 58, scale: MAJOR, prog: [I, I, V, I, IV, I, V, I],
             lead: 'horn', bass: 'pluckBass', chords: 'arp', chordPat: 'x..x..x..x..', bassPat: 'x.....x.....',
@@ -232,7 +236,7 @@ window.bgMusic = (function () {
         Remi: 'polder',
         Okey101: 'andalus',
         RemiEtalat: 'polder',
-        Zamma: 'andalus',
+        Zamma: 'andalus', Kharbga: 'mezoued',
         UnderTheLog: 'marimbaplaza',
         Dameo: 'polder',
         Tumbleweed: 'andalus',

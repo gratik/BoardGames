@@ -169,5 +169,6 @@ public enum GameType
     Firebreak,
     Okey101,
     RemiEtalat,
-    Konter
+    Konter,
+    Kharbga
 }

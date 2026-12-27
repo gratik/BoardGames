@@ -146,6 +146,7 @@ public static class GameCategories
         [GameType.Cornerstones] = GameCategory.Territory,
         [GameType.Shax] = GameCategory.Capture,
         [GameType.Dara] = GameCategory.Capture,
+        [GameType.Kharbga] = GameCategory.Capture,
         [GameType.Zamma] = GameCategory.ChessAndDraughts,
         [GameType.Sueca] = GameCategory.CardsAndTiles,
         [GameType.Konter] = GameCategory.CardsAndTiles,

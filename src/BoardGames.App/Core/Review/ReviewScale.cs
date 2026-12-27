@@ -99,6 +99,7 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         [GameType.Chamgonu] = Pieces(MorrisMen, "a man", "men"),
         [GameType.Shax] = Pieces(MorrisMen, "a man", "men"),
         [GameType.Dara] = Pieces((_, b, p) => 100 * (DaraRules.Total(b, p) - DaraRules.Total(b, Other(p))), "a piece", "pieces"),
+        [GameType.Kharbga] = Pieces((_, b, p) => 100 * (KharbgaRules.Total(b, p) - KharbgaRules.Total(b, Other(p))), "a stone", "stones"),
         [GameType.Zamma] = new(Material(t => t == PieceType.King ? 400 : 100), 90, v => v is >= 330 and < 480 ? "a mullah" : Count(v, 100, "a man", "men"), 3),
         [GameType.FoxAndGeese] = Pieces((_, b, p) => FoxAndGeeseRules.GeeseLeft(b) * (p == FoxAndGeeseRules.Geese ? 100 : -100), "a goose", "geese"),
         [GameType.BaghChal] = Pieces(Goats, "a goat", "goats"),

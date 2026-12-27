@@ -3691,10 +3691,10 @@ function buildKolowis(B, scene, mats, state) {
 
 export const YOTE = { size: 6, handX: 3, handO: 4 };
 
-export function buildYote(B, scene, mats, state) {
+export function buildYote(B, scene, mats, state, cols = 6) {
     const root = new B.TransformNode('board', scene);
     const cells = new Map();
-    const rows = state.size - 1, cols = 6, sq = 1.05; // Yoté and Dara have five rows, Dala six
+    const rows = state.size - 1, sq = 1.05; // Yoté and Dara have five rows, Dala six, Kharbga seven
     const W = cols * sq + 0.9, D = rows * sq + 0.9, res = 110;
     const slab = B.MeshBuilder.CreateBox('yote-slab', { width: W, height: 0.24, depth: D }, scene);
     slab.position.y = -0.12;
@@ -3705,7 +3705,7 @@ export function buildYote(B, scene, mats, state) {
     slab.receiveShadows = true; slab.isPickable = false; slab.parent = root;
     const top = B.MeshBuilder.CreateGround('yote-top', { width: W, height: D }, scene);
     top.position.y = 0.001;
-    top.material = mats.canvas(`yote-top-${rows}`, Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
+    top.material = mats.canvas(`yote-top-${rows}-${cols}`, Math.round(W * res), Math.round(D * res), (ctx, w, h) => {
         ctx.fillStyle = '#d8b47a'; ctx.fillRect(0, 0, w, h);
         let seed = 977;
         const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

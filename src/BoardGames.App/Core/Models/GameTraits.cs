@@ -58,6 +58,7 @@ public static class GameTraits
         [GameType.PegSolitaire] = (GameLength.Quick, GameEase.Easy),
         [GameType.Shax] = (GameLength.Medium, GameEase.Easy),
         [GameType.Dara] = (GameLength.Medium, GameEase.Easy),
+        [GameType.Kharbga] = (GameLength.Medium, GameEase.Easy),
         [GameType.Zamma] = (GameLength.Medium, GameEase.Easy),
 
         [GameType.Go] = (GameLength.Medium, GameEase.Hard),

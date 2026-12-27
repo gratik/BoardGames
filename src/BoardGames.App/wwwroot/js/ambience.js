@@ -40,7 +40,7 @@ window.bgAmbience = (function () {
         Remi: 'room',
         Okey101: 'room',
         RemiEtalat: 'room',
-        Zamma: 'wind',
+        Zamma: 'wind', Kharbga: 'wind',
         Highstead: 'shore',
         Cornerstones: 'room',
         UnderTheLog: 'garden',

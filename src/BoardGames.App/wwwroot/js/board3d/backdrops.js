@@ -2205,6 +2205,57 @@ function paintSahel(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#d0a870'], [1, '#a8804a']]);
 }
 
+/** Kharbga: an oasis on the edge of the great sands, with a brick village, a white dome, date palms and a tethered camel. */
+function paintJerid(ctx) {
+    const r = rng(2207);
+    vgrad(ctx, 0, HORIZON, [[0, '#4f8fc4'], [0.6, '#b8d0d4'], [1, '#f6dfb4']]);
+    // Dunes, far to near, each with its shadowed side.
+    for (const [base, height, light, dark, step] of [[70, 46, '#eac48a', '#d2a468', 380], [34, 40, '#dfb072', '#c08c50', 520]]) {
+        for (let x = -200; x < PANO_W + 200; x += step) {
+            const w = step * (0.7 + r() * 0.3), h = height * (0.7 + r() * 0.5), top = HORIZON - base - h, peak = x + w * (0.1 + r() * 0.3);
+            ctx.fillStyle = light;
+            ctx.beginPath(); ctx.moveTo(x - w, HORIZON); ctx.quadraticCurveTo(x - w * 0.3, HORIZON - base, peak, top); ctx.quadraticCurveTo(x + w * 0.6, HORIZON - base * 0.8, x + w * 1.1, HORIZON); ctx.fill();
+            ctx.fillStyle = dark;
+            ctx.beginPath(); ctx.moveTo(peak, top); ctx.quadraticCurveTo(x + w * 0.6, HORIZON - base * 0.8, x + w * 1.1, HORIZON); ctx.lineTo(peak + w * 0.12, HORIZON); ctx.quadraticCurveTo(peak + w * 0.2, HORIZON - base * 0.6, peak, top); ctx.fill();
+        }
+    }
+    // The village: flat-roofed houses of small bricks, patterned over their doors.
+    for (let x = 560, k = 0; x < 1180; k++) {
+        const w = 70 + r() * 60, h = 60 + r() * 60;
+        ctx.fillStyle = ['#cfa268', '#c2935a', '#d8b07a'][k % 3]; ctx.fillRect(x, HORIZON - h, w, h);
+        ctx.fillStyle = 'rgba(96, 60, 28, 0.35)';
+        for (let bx = x + 8; bx < x + w - 10; bx += 12) for (let row = 0; row < 3; row++) if ((row + Math.round((bx - x) / 12)) % 2) ctx.fillRect(bx, HORIZON - h + 8 + row * 7, 8, 4);
+        ctx.fillStyle = k % 2 ? '#2f6c9c' : '#4a2f1a';
+        ctx.fillRect(x + w / 2 - 9, HORIZON - 34, 18, 34); blob(ctx, x + w / 2, HORIZON - 34, 9, 9, ctx.fillStyle);
+        x += w - 4;
+    }
+    // A whitewashed shrine.
+    ctx.fillStyle = '#f6f0e2'; ctx.fillRect(1235, HORIZON - 66, 96, 66); blob(ctx, 1283, HORIZON - 66, 40, 40, '#f6f0e2');
+    ctx.fillStyle = 'rgba(120, 130, 150, 0.25)'; ctx.fillRect(1300, HORIZON - 66, 31, 66);
+    ctx.fillStyle = '#2e7a5a'; ctx.fillRect(1272, HORIZON - 38, 22, 38); blob(ctx, 1283, HORIZON - 38, 11, 11, '#2e7a5a');
+    // Date palms, tall and leaning a little, with orange dates under the crown.
+    ctx.lineCap = 'round';
+    for (const [x, h] of [[120, 190], [215, 240], [310, 170], [470, 220], [1390, 230], [1480, 180], [1590, 250], [1700, 200], [1960, 210]]) {
+        const lean = (r() - 0.5) * 40, tx = x + lean, ty = HORIZON - h;
+        ctx.strokeStyle = '#7a5836'; ctx.lineWidth = 13;
+        ctx.beginPath(); ctx.moveTo(x, HORIZON); ctx.quadraticCurveTo(x + lean * 0.2, HORIZON - h * 0.6, tx, ty); ctx.stroke();
+        for (const dx of [-14, 0, 14]) blob(ctx, tx + dx, ty + 18, 7, 13, '#c8742a');
+        for (let k = 0; k < 13; k++) {
+            const a = Math.PI * (1.12 - k * 0.103) * -1, len = 66 + r() * 22, ex = tx + Math.cos(a) * len, ey = ty + Math.sin(a) * len * 0.6 + 26;
+            ctx.strokeStyle = k % 2 ? '#4f7434' : '#3f622c'; ctx.lineWidth = 7;
+            ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx + Math.cos(a) * len * 0.6, ty + Math.sin(a) * len * 0.75, ex, ey); ctx.stroke();
+        }
+    }
+    // A camel at rest beside the palms.
+    ctx.fillStyle = '#b8864e';
+    blob(ctx, 1820, HORIZON - 26, 52, 24, '#b8864e'); blob(ctx, 1812, HORIZON - 50, 22, 18, '#b8864e');
+    ctx.strokeStyle = '#b8864e'; ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.moveTo(1866, HORIZON - 26); ctx.quadraticCurveTo(1902, HORIZON - 24, 1900, HORIZON - 72); ctx.stroke();
+    blob(ctx, 1910, HORIZON - 76, 18, 9, '#b8864e');
+    ctx.fillStyle = '#a03a2a'; ctx.fillRect(1796, HORIZON - 58, 34, 22);
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#dcb072'], [1, '#b98848']]);
+}
+
 /** Lafo: a village by a lagoon in Tonga, with thatched houses, palms, small green islands and the reef. */
 function paintVavau(ctx) {
     const r = rng(1773);
@@ -2898,6 +2949,7 @@ const ENVIRONMENTS = {
     Sittuyin: { pano: paintWat, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 400, fog: '#f4d6a8', sun: '#fff0d4', hemi: '#fff2e0', ground: '#8a6440' },
     Shax: { pano: paintBaobabs, floor: 'grass', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#e8c890', sun: '#fff0c8', hemi: '#ffeed0', ground: '#8a6a3a' },
     Dara: { pano: paintSahel, floor: 'mudbrick', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#f0d8b0', sun: '#fff2d8', hemi: '#fff4e0', ground: '#c8a06a' },
+    Kharbga: { pano: paintJerid, floor: 'mudbrick', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#f2dcb4', sun: '#fff0d0', hemi: '#eef2f6', ground: '#c89a5c' },
     Zamma: { pano: paintSahel, floor: 'mudbrick', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#f0d8b0', sun: '#fff2d8', hemi: '#fff4e0', ground: '#c8a06a' },
     Sueca: { pano: paintHavana, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 600, fog: '#e8c8a0', sun: '#ffe8c8', hemi: '#fff0dc', ground: '#8a6a4a' },
     Konter: { pano: paintLuxembourg, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#d8ccb0', sun: '#fff0d4', hemi: '#eef4fa', ground: '#8a7656' },
