@@ -47,18 +47,15 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Shax**: whether men in a line are safe from capture wasn't stated in the sources found, so it follows Nine Men's Morris: check it with a player.
 - [ ] **Zole**: what small zole pays (6 or 7), and forgetting the pools left after the last deal, are the app's choices, as sources differ or say nothing.
 - [ ] **Jass**: Weis are announced automatically, so a player can't keep one quiet.
-- [ ] **Five Hundred**: the game for two, and bidding without looking at the hand (blind misère).
-- [ ] **Tarok**: the compulsory klop, and a bidder naming a higher game than the one that won the bidding.
+- [ ] **Five Hundred**: blind misère: no written source found on 27 December 2026.
 - [ ] **Casino**: at most three builds lie on the table at a time, of five cards each. No full rules for Suipi's builds were found, so it uses Casino's.
 - [ ] **Durak**: with three or more players the first one out counts as the winner, and a trump may be shown once a round: both are the app's choices.
-- [ ] **Zsírozás**: the four calls partners may make to each other when it is the other's turn (beat it, don't beat it, grease it, don't grease it).
 - [ ] **Murlan**: two or three players: the source found is for four only.
 - [ ] **Tiến lên**: the northern rules (looked for on 27 December 2026: no reliable written source found). 3, 2 and 1 points are the app's choice; at the table the loser pays the others.
 - [ ] **Dou Dizhu**: the game for four with two packs, which needs a table that can hold two of the same card.
 - [ ] **Hanahuda**: the cut (the cutter takes a few cards, looks at the bottom one and chooses who is dealt to first), and trading one of three cards of a month from the first hand.
 - [ ] **Homeworlds**: the good-and-evil game with secret roles for three or more, which needs a rule set of its own that hides something and a win shared by several; five or more players.
 - [ ] **Wordweave**: with three or four players, a challenge by anyone and not only the next player; word lists in other languages; the British spellings in Letter Maze too (its saved games store places in the list).
-- [ ] **Sneezing Dragons**: the cards of the later expansions.
 - [ ] **Picnic**: from the party set: the spoon, the menu and special order cards, the set-collecting riceballs and fruit, and tables of six to eight. One pack lasts all three rounds, where the party set shuffles afresh each round.
 - [ ] **Sho**: six players, and the names and calls for the numbers. After killing the other side's last stack the extra throw is always given; some don't.
 - [ ] **Anywoli**: a player with no seeds misses a turn, and repeated positions end the game. Both are the app's choice, as the source doesn't say.

@@ -145,6 +145,8 @@ public static class GameSources
             [GameType.Dara] = new("Wikipedia: Dara", "https://en.wikipedia.org/wiki/Dara_(game)"),
             [GameType.Zamma] = new("Wikipedia: Zamma", "https://en.wikipedia.org/wiki/Zamma"),
             [GameType.Sueca] = new("Pagat: Sueca", "https://pagat.com/aceten/sueca.html"),
+            [GameType.Mus] = new("Pagat: Mus", "https://www.pagat.com/vying/mus.html"),
+            [GameType.Truco] = new("Pagat: Argentinean Truco", "https://www.pagat.com/put/truco_ar.html"),
             [GameType.Konter] = new("Wikipedia: Konter a Matt", "https://en.wikipedia.org/wiki/Konter_a_Matt"),
             [GameType.Tarneeb] = new("Wikipedia: Tarneeb", "https://en.wikipedia.org/wiki/Tarneeb"),
             [GameType.Briscola] = new("Pagat: Briscola", "https://www.pagat.com/aceten/briscola.html"),

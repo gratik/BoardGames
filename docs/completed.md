@@ -542,6 +542,10 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Koi-Koi** (2026-12-27): three house rules as rule sets of six rounds: the sake cup also a plain, no cherry or moon viewing, and a point for the starter when nobody scores.
 - [x] **Continents** (2026-12-27): in the game where you choose your dice, a standing choice to defend with one die or two.
 - [x] **Picnic** (2026-12-27): seven new dishes (eggs, grapes, olives, soup, teapot, checked cloth, ice lollies) and three more menus, one of them chosen by the deal.
+- [x] **Tarok** (2026-12-27): compulsory klop after a score of 0 or a hand without a tarok, and naming a higher game than the one that won the bidding, as a rule set of 12 deals.
+- [x] **Sneezing Dragons** (2026-12-27): a bigger pack with twenty more cards, in the manner of the first expansion, as two more rule sets. It is for 2 to 5, not 6. The still later expansions are left out on purpose.
+- [x] **Five Hundred** (2026-12-27): the game for two, each with ten cards in hand and five face up on five face-down ones.
+- [x] **Zsírozás** (2026-12-27): the four calls partners may make to each other when it is the other's turn, as a rule set.
 
 ## Modern games (from 2026-12-24)
 

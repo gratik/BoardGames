@@ -16,6 +16,8 @@ namespace BoardGames.App.Core.Services.Cards;
 /// <item>Aces and tens are worth 10. In Sedma the last trick is worth 10 too, and the leader may go on even when
 /// winning. In <em>Sedma osmová</em> eights are wild too, and a seven doesn't beat one.</item>
 /// <item>The side with more scores 1, with all of them 2, and with every trick 3. Five win.</item>
+/// <item>With calls, a player may tell the partner whose turn it is to beat the trick or not, or to grease it or not. The
+/// partner needn't obey.</item>
 /// </list>
 /// The card of seat s in round r of a trick lies in place 4r + s of the table.
 /// </summary>
@@ -24,10 +26,15 @@ public sealed class ZsirRules(Random random) : CardRules(random)
     public ZsirRules() : this(new Random()) { }
 
     public static readonly int[] PlayerCounts = [2, 3, 4];
-    public static readonly string[] Variants = ["Zsírozás, to 5", "Zsírozás, to 10", "Sedma, to 5", "Sedma with wild eights, to 5"];
+    public static readonly string[] Variants = ["Zsírozás, to 5", "Zsírozás, to 10", "Sedma, to 5", "Sedma with wild eights, to 5", "Zsírozás with calls to your partner, to 5"];
     public const int PlayStage = 1;
     /// <summary>The leader's word that the trick is over.</summary>
     public const int Stop = 95;
+    /// <summary>The stage in which the partner of the player whose turn it is may call something, and what they may call.</summary>
+    public const int CallStage = 2, Beat = 90, DontBeat = 91, Grease = 92, DontGrease = 93, Quiet = 94;
+    /// <summary>What the partner of the player to move has just called, or 0.</summary>
+    public static int Heard(CardTable t) => t.Numbers[HeardAt];
+    private const int HeardAt = CardTable.Free + 8;
     private const int RoundAt = CardTable.Free, LastAt = CardTable.Free + 1, FinishedAt = CardTable.Free + 2, TakingAt = CardTable.Free + 3, ThirdAt = CardTable.Free + 10, PointsAt = CardTable.Free + 4, TricksAt = CardTable.Free + 6;
     private static readonly int[] AllCards = [.. Suited(1, 7, 8, 9, 10, 11, 12, 13)];
 
@@ -35,8 +42,9 @@ public sealed class ZsirRules(Random random) : CardRules(random)
     public override Pack Pack => Pack.German;
     protected override bool PlaysWith(int players) => players is >= 2 and <= 4;
     protected override bool Partners(int players) => players == 4;
-    private static bool Sedma(CardTable t) => t.Variant >= 2;
+    private static bool Sedma(CardTable t) => t.Variant is 2 or 3;
     private static bool WildEights(CardTable t) => t.Variant == 3;
+    private static bool MayCall(CardTable t) => t.Variant == 4 && t.Players == 4;
     private static int Sides(CardTable t) => t.Players == 3 ? 3 : 2;
     private static int Side(CardTable t, int seat) => seat % Sides(t);
     private static IEnumerable<int> Rivals(CardTable t, int side) => Enumerable.Range(0, Sides(t)).Where(s => s != side);
@@ -72,9 +80,28 @@ public sealed class ZsirRules(Random random) : CardRules(random)
     /// <summary>Whether the leader is being asked to go on or stop.</summary>
     private static bool Deciding(CardTable t) => !Finished(t) && t.TrickCount % t.Players == 0;
 
-    public override IReadOnlyList<int> Moves(CardTable t) => Deciding(t) ? [.. t.Hands[t.Turn].Where(c => Matches(t, c)), Stop] : [.. t.Hands[t.Turn]];
+    public override IReadOnlyList<int> Moves(CardTable t) => t.Stage == CallStage ? [Quiet, Beat, DontBeat, Grease, DontGrease] : Deciding(t) ? [.. t.Hands[t.Turn].Where(c => Matches(t, c)), Stop] : [.. t.Hands[t.Turn]];
 
     public override void Play(CardTable t, int code)
+    {
+        if (t.Stage == CallStage)
+        {
+            if (code != Quiet) t.Plates[t.Turn] = CardWords.Plate(CallWords[code - Beat]);
+            t.Numbers[HeardAt] = code;
+            (t.Stage, t.Turn) = (PlayStage, (t.Turn + 2) % 4);
+            return;
+        }
+        t.Numbers[HeardAt] = 0;
+        Array.Clear(t.Plates);
+        PlayCard(t, code);
+        // Before anyone but a leader plays, their partner may call, unless there is nothing to choose.
+        if (!MayCall(t) || t.Stage != PlayStage || Finished(t) || Moves(t).Count < 2) return;
+        (t.Stage, t.Turn) = (CallStage, (t.Turn + 2) % 4);
+    }
+
+    private static readonly string[] CallWords = ["beat it", "don't beat it", "grease it", "don't grease it"];
+
+    private void PlayCard(CardTable t, int code)
     {
         if (code == Stop) { EndTrick(t); return; }
         int seat = t.Turn;
@@ -134,7 +161,7 @@ public sealed class ZsirRules(Random random) : CardRules(random)
     }
 
     protected override (int Card, int Cell)? PlayedTo(CardTable t, int code) =>
-        code == Stop ? null : (code, CardTable.TableCell(4 * (Finished(t) ? 0 : Deciding(t) ? Round(t) + 1 : Round(t)) + t.Turn));
+        code == Stop || t.Stage == CallStage ? null : (code, CardTable.TableCell(4 * (Finished(t) ? 0 : Deciding(t) ? Round(t) + 1 : Round(t)) + t.Turn));
 
     // ── The computer ────────────────────────────────────────────────
 
@@ -149,6 +176,9 @@ public sealed class ZsirRules(Random random) : CardRules(random)
     protected override int Policy(CardTable t, IReadOnlyList<int> moves, Random rng)
     {
         var hand = t.Hands[t.Turn];
+        if (t.Stage == CallStage) return CallPolicy(t);
+        moves = Heeding(t, moves);
+        if (moves.Count == 1) return moves[0];
         if (Finished(t)) return moves.MinBy(c => Cost(t, c) - (hand.Count(x => Card.Rank(x) == Card.Rank(c)) - 1) * 2.5);
         bool ours = Side(t, Taker(t)) == Side(t, t.Turn);
         int worth = OnTable(t), place = t.TrickCount % t.Players;
@@ -159,7 +189,9 @@ public sealed class ZsirRules(Random random) : CardRules(random)
             int go = match.MinBy(c => Cost(t, c));
             return worth >= 20 || Card.Rank(go) != 7 ? go : Stop;
         }
-        bool last = place == t.Players - 1;
+        bool last = place == t.Players - 1 || Heard(t) == Grease;
+        if (Heard(t) == Beat && match.Count > 0 && !ours) return match.MinBy(c => Cost(t, c));
+        if (Heard(t) == Grease && moves.All(c => Worth(c) > 0)) return moves.MinBy(c => Cost(t, c));
         if (ours)
         {
             // Grease it when nobody is likely to take it back.
@@ -171,12 +203,36 @@ public sealed class ZsirRules(Random random) : CardRules(random)
         return moves.MinBy(c => Cost(t, c));
     }
 
+    /// <summary>What is left to choose from after doing as the partner asks, when that is possible.</summary>
+    private static IReadOnlyList<int> Heeding(CardTable t, IReadOnlyList<int> moves)
+    {
+        var asked = moves.Where(c => Heard(t) switch
+        {
+            Beat => c != Stop && Takes(t, c), DontBeat => c == Stop || !Takes(t, c),
+            Grease => c != Stop && Worth(c) > 0, DontGrease => c == Stop || Worth(c) == 0, _ => true,
+        }).ToList();
+        return asked.Count > 0 ? asked : moves;
+    }
+
+    /// <summary>What Medium calls: from its own hand, whether it can take the trick itself later in the round.</summary>
+    private static int CallPolicy(CardTable t)
+    {
+        int partner = (t.Turn + 2) % 4, worth = OnTable(t), place = t.TrickCount % 4;
+        bool ours = Side(t, Taker(t)) == Side(t, t.Turn), mineToCome = place == 1;
+        bool can = t.Hands[t.Turn].Any(c => Takes(t, c));
+        if (place == 0) return ours || worth < 10 ? Quiet : can ? Beat : worth >= 20 ? Beat : Quiet; // the leader is to go on or stop
+        if (ours) return place == 3 ? Grease : Quiet;
+        if (mineToCome && can) return worth >= 10 ? DontBeat : Quiet;
+        return worth >= 10 ? Beat : place == 3 ? DontGrease : Quiet;
+    }
+
     // ── Words ───────────────────────────────────────────────────────
 
-    protected override string Label(CardTable t, int code) => Side(t, Taker(t)) == Side(t, t.Turn) ? "Take the trick" : "Let the trick go";
+    protected override string Label(CardTable t, int code) => t.Stage == CallStage ? code == Quiet ? "Say nothing" : Capital(CallWords[code - Beat]) + "!" : Side(t, Taker(t)) == Side(t, t.Turn) ? "Take the trick" : "Let the trick go";
 
     protected override string Tell(CardTable before, CardTable after, int code)
     {
+        if (before.Stage == CallStage) return code == Quiet ? "says nothing" : $"calls “{CallWords[code - Beat]}!”";
         string text = code == Stop ? "ends the trick" : $"plays the {Name(code)}";
         if (code == Stop || after.Numbers[FinishedAt] == 1)
         {
@@ -203,6 +259,8 @@ public sealed class ZsirRules(Random random) : CardRules(random)
     {
         int side = Side(t, t.Turn);
         string start = $"Points this deal: yours {Points(t, side)}, theirs {string.Join(" and ", Rivals(t, side).Select(s => Points(t, s)))}. ", wild = WildEights(t) ? "a 7 or an 8" : "a 7";
+        if (t.Stage == CallStage) return start + $"{name((t.Turn + 2) % 4)}, your partner, is about to play. Call something, or say nothing.";
+        if (Heard(t) is > 0 and not Quiet) start += $"Your partner calls: “{CallWords[Heard(t) - Beat]}!” You needn't obey. ";
         if (Finished(t)) return start + "Your lead: play any card.";
         string rank = CardWords.Name(Pack.German, t.Table[t.Leader]).Split(' ')[0];
         if (Deciding(t)) return start + $"{name(Taker(t))} is taking the trick. Play another {rank} or {wild} to go on, or end it.";
