@@ -18,7 +18,7 @@ jobs:
   build-and-test:
     name: Build and test
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       # GitHub sets CI=true already; Directory.Build.props then fails the build on a known
       # vulnerability (NuGet audit), and the smoke test fails rather than skips without a browser.
