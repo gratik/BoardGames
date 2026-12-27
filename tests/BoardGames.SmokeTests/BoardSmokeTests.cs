@@ -15,6 +15,9 @@ namespace BoardGames.SmokeTests;
 /// </summary>
 public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
 {
+    /// <summary>How many browsers share out the games (CI's runners have four cores, and drawing in software is slow).</summary>
+    private const int Browsers = 3;
+
     private WebApplicationFactory<Program>? _factory;
     private string _baseUrl = "";
 
@@ -82,8 +85,8 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
     public async Task EveryGame_RendersIn3D_WithoutConsoleErrors()
     {
         using var playwright = await Playwright.CreateAsync();
-        await using var browser = await LaunchInstalledBrowserAsync(playwright);
-        if (browser is null)
+        await using var first = await LaunchInstalledBrowserAsync(playwright);
+        if (first is null)
         {
             // On a developer's machine without a browser, skip; in CI a missing browser is a broken setup.
             Assert.False(Environment.GetEnvironmentVariable("CI") == "true", "CI has no Edge or Chrome to run the smoke test with.");
@@ -91,6 +94,23 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             return;
         }
 
+        // One browser at a time took most of CI's time limit, so a few share the games out between them.
+        var shares = await Task.WhenAll(Enumerable.Range(0, Browsers).Select(async share =>
+        {
+            if (share == 0) return await CheckGamesAsync(first, share);
+            await using var browser = await LaunchInstalledBrowserAsync(playwright);
+            Assert.NotNull(browser);
+            return await CheckGamesAsync(browser, share);
+        }));
+
+        Assert.Equal(Enumerable.Range(0, GameCatalog.All.Count), shares.SelectMany(s => s.Checked).Order());
+        var errors = shares.SelectMany(s => s.Errors).ToList();
+        Assert.True(errors.Count == 0, "Problems found:\n" + string.Join("\n", errors));
+    }
+
+    /// <summary>Opens every <see cref="Browsers"/>th game, starting from this share's own number.</summary>
+    private async Task<(List<int> Checked, List<string> Errors)> CheckGamesAsync(IBrowser browser, int share)
+    {
         var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 1280, Height = 860 } });
         var errors = new List<string>();
         page.Console += (_, msg) => { if (msg.Type == "error") errors.Add($"console: {msg.Text}"); };
@@ -101,8 +121,8 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         Assert.True(await page.EvaluateAsync<bool>("() => !!document.createElement('canvas').getContext('webgl2')"),
             "The browser has no WebGL, so the 3D board can't be tested.");
 
-        var checkedGames = new List<string>();
-        for (var k = 0; k < GameCatalog.All.Count; k++)
+        var checkedGames = new List<int>();
+        for (var k = share; k < GameCatalog.All.Count; k += Browsers)
         {
             await OpenGamePickerAsync(page);
             var item = page.Locator(".game-picker-menu [role=menuitemradio]").Nth(k);
@@ -158,11 +178,10 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             }
 
             output.WriteLine($"{name}: {(errors.Count == before ? "ok" : "errors")}");
-            checkedGames.Add(name);
+            checkedGames.Add(k);
         }
 
-        Assert.Equal(GameCatalog.All.Count, checkedGames.Count);
-        Assert.True(errors.Count == 0, "Problems found:\n" + string.Join("\n", errors));
+        return (checkedGames, errors);
     }
 
     /// <summary>
