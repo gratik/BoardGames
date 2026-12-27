@@ -186,6 +186,12 @@ export default {
     },
     mark(r, i) {
         const w = where(i), room = w.kind === 'square' && SPOT.includes(w.k);
-        r.ring(i, r.colours.valid, room ? 1.5 : w.kind === 'square' ? 0.42 : w.kind === 'line' ? 0.3 : 1, room ? 0.09 : 0.05);
+        if (w.kind === 'line') { // a dot at the end of the line, clear of the name
+            const dot = r.B.MeshBuilder.CreateCylinder('manor-line', { diameter: 0.2, height: 0.03, tessellation: 24 }, r.scene);
+            dot.position.copyFrom(r.cellPos(i)); dot.position.x = column(0) - 0.42; dot.position.y += 0.05;
+            r.addMarker(dot, r.colours.valid, 0.9, false);
+            return;
+        }
+        r.ring(i, r.colours.valid, room ? 1.5 : w.kind === 'square' ? 0.42 : 1, room ? 0.09 : 0.05);
     },
 };
