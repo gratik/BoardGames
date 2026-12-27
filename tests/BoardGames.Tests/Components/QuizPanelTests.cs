@@ -76,4 +76,58 @@ public class QuizPanelTests : BunitContext
         _rules.ExecuteMove(board, -1, FirstChoiceCell + Question.RightAt(OrderNow(board)), Player.X);
         Assert.Equal(6, Show(board, canAnswer: false).FindAll(".quiz-won").Count);
     }
+
+    [Fact]
+    public void The_report_button_is_only_shown_after_an_answer()
+    {
+        Assert.Empty(Show(Asked(), canAnswer: false).FindAll(".quiz-report"));
+
+        var board = Asked();
+        _rules.ExecuteMove(board, -1, FirstChoiceCell + Question.RightAt(OrderNow(board)), Player.X);
+        Assert.Single(Show(board, canAnswer: false).FindAll(".quiz-report"));
+    }
+
+    [Fact]
+    public void Report_calls_the_clipboard_helper_once_with_the_question()
+    {
+        var board = Asked();
+        int right = Question.RightAt(OrderNow(board));
+        var question = QuestionNow(board)!;
+        JSInterop.Setup<string>("bgShare.text", _ => true).SetResult("copied");
+        _rules.ExecuteMove(board, -1, FirstChoiceCell + right, Player.X);
+
+        var panel = Show(board, canAnswer: false);
+        panel.Find(".quiz-report").Click();
+
+        var call = Assert.Single(JSInterop.Invocations, i => i.Identifier == "bgShare.text");
+        var text = Assert.IsType<string>(call.Arguments[0]);
+        Assert.Contains(question.Text, text);
+        Assert.Contains(question.Id.ToString(), text);
+        Assert.Contains(question.Right, text);
+        Assert.Contains("Copied", panel.Find(".quiz-report").TextContent);
+    }
+
+    [Fact]
+    public void A_refused_report_shows_couldnt_copy()
+    {
+        var board = Asked();
+        JSInterop.Setup<string>("bgShare.text", _ => true).SetResult("failed");
+        _rules.ExecuteMove(board, -1, FirstChoiceCell + Question.RightAt(OrderNow(board)), Player.X);
+
+        var panel = Show(board, canAnswer: false);
+        panel.Find(".quiz-report").Click();
+
+        Assert.Contains("Couldn't copy", panel.Find(".quiz-report").TextContent);
+    }
+
+    [Fact]
+    public void A_report_handed_to_the_phones_share_sheet_is_not_called_a_failure()
+    {
+        var board = Asked();
+        JSInterop.Setup<string>("bgShare.text", _ => true).SetResult("shared");
+        _rules.ExecuteMove(board, -1, FirstChoiceCell + Question.RightAt(OrderNow(board)), Player.X);
+        var panel = Show(board, canAnswer: false);
+        panel.Find(".quiz-report").Click();
+        Assert.DoesNotContain("Couldn't", panel.Markup);
+    }
 }
