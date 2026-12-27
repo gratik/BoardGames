@@ -171,4 +171,37 @@ public class SneezingDragonsTests
             Assert.Equal(1, Enumerable.Range(1, players).Sum(p => rules.ScoreOf(board, (Player)p)));
         }
     }
+
+    [Fact]
+    public void WhenEveryoneIsAsked_ThoseWithoutANuhUhCanOnlyLetItBe()
+    {
+        var d = Den([Toast, Toast, Dragon, Dragon], Hand(Stir, Peek), Hand(Toast), Hand(NuhUh));
+        d.AskAll = true;
+        d.Do(new(Act.Play, Peek, 1), Rng);
+        Assert.Equal((Phase.React, 1), (d.Now, d.ToAct));
+        Assert.Equal([new Option(Act.Let)], d.Options());
+        Assert.Equal(Act.Let, d.Sensible(Rng).Act);
+        d.Do(new(Act.Let), Rng);
+        Assert.Equal(2, d.ToAct);
+        Assert.Equal(2, d.Options().Count);
+        d.Do(new(Act.Let), Rng);
+        Assert.Equal((Phase.Turn, 0, Toast), (d.Now, d.ToAct, d.Known[0][0]));
+    }
+
+    [Fact]
+    public void WhenEveryoneIsAsked_TheComputersFinishTheGame()
+    {
+        var rules = new S(new Random(4));
+        var board = new Board(new BoardConfiguration(S.Size, S.Size) { Players = 4, Variant = 1 });
+        rules.InitializeBoard(board);
+        rules.ExecuteMove(board, S.DealFrom + 7, board.CellCount - 1, Player.X);
+        for (int k = 0; k < 3000 && rules.CheckResult(board) == GameResult.InProgress; k++)
+        {
+            var p = S.ToAct(board);
+            Assert.All(rules.GetActions(board, p), a => Assert.Contains(a.To, rules.GetValidDestinations(board, a.From, p)));
+            int move = rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+        }
+        Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+    }
 }

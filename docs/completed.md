@@ -497,6 +497,8 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Whispers at Court** (2026-12-27): the larger court of 21 cards with the Eavesdropper and the Counsellor, for up to six players.
 - [x] **Lapidary** (2026-12-27): a buyer may pay gold to keep a gem, and chooses when more than one patron would come. Also fixed: with only one kind of gem left, a computer could pick it up and put it back for ever.
 - [x] **Picnic** (2026-12-27): a fifth player.
+- [x] **Sneezing Dragons** (2026-12-27): a rule set where everyone is asked about a Nuh-uh, so that nobody gives away who holds one.
+- [x] **Tilewright** (2026-12-27): the open wall, where each player chooses where a colour goes, as a second rule set.
 
 ## Modern games (from 2026-12-24)
 
