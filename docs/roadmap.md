@@ -10,7 +10,6 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 ## Bugs and niggles
 
 - [ ] **A pale strip behind the grass** (2026-12-27, seen while drawing Kwin). In games with a grass floor and a light `fog` colour (Hedgerow, Swings and Roundabouts, Under the Log, Snakes and Ladders, Rainbow Trail, Mū Tōrere, Smallholding) a blue-grey band lies between the grass and the scene. A green fog, as Kwin has, closes it; their preview pictures need drawing again.
-- [ ] **Turn to Stone: a strength test that depends on the PC's speed** (2026-12-27). On a busy PC `EachLevel_BeatsTheOneBelow` once saw Hard win 7 of 12 games where it asks for 8. The computers get a fixed time to think, so a busy PC makes Hard weaker. Limit the thinking by positions looked at in this test, not by time.
 
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
 

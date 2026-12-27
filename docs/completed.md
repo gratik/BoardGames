@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
+- [x] **Turn to Stone's strength tests** (2026-12-27): they count the positions Hard looks into instead of timing it, so a busy PC gives the same result.
 - [x] **Wordweave, anyone may challenge** (2026-12-27): a rule set for three or four where the others are asked about a word before the next player goes on. A wrong challenge out of turn costs the next turn.
 - [x] **Konter a Matt, drawn hands carried over** (2026-12-27): a rule set where a hand of 20 points each adds what it counted to the next one.
 - [x] **Remi etalat from 45, with the atu** (2026-12-27): two more rule sets after remi-online.ro. The twin of the tile turned up earns 50, and a 1 or a joker turned up doubles the deal.
