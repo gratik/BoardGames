@@ -140,12 +140,14 @@ public sealed partial class HomeViewModel
         {
             GameType.Nonogram => "Puzzle solved!",
             GameType.Minesweeper => "Minefield cleared!",
+            GameType.EchoCave => "The cave is solved!",
             GameType.PegSolitaire => "One peg left!",
             _ => "Deal solved!"
         },
         GameResult.OWins when GameCatalog.IsSolo(_engine.GameType) => _engine.GameType switch
         {
             GameType.Minesweeper => "Mine hit",
+            GameType.EchoCave => "Not quite",
             GameType.Golf => $"{GolfRules.Left(_engine.Board)} cards left",
             GameType.PegSolitaire => $"{PegSolitaireRules.Pegs(_engine.Board)} pegs left",
             _ => "No moves left"

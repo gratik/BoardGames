@@ -13,7 +13,7 @@ public static class PlayOptions
     public static int Minutes(GameType g, int variant = 0) => g switch
     {
         GameType.Nim or GameType.TicTacToe or GameType.ConnectFour or GameType.Golf or GameType.ShutTheBox
-            or GameType.HareAndHounds or GameType.Goofspiel or GameType.PegSolitaire => 5,
+            or GameType.HareAndHounds or GameType.Goofspiel or GameType.PegSolitaire or GameType.EchoCave => 5,
         GameType.Minesweeper or GameType.Nonogram or GameType.Concentration => variant switch { 0 => 5, 1 => 15, _ => 30 },
         GameType.SixFeathers => variant % 2 == 0 ? 15 : 30,
         GameType.Shires or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.Hearts

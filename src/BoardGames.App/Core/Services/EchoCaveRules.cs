@@ -434,10 +434,12 @@ public sealed class EchoCaveRules(Random random) : IGameRules, IAiMoveProvider, 
 
     private static string Square(int cell) => $"{(char)('a' + cell % Size - 1)}{Across + 1 - cell / Size}";
 
-    /// <summary>An opening in words: "top 3", "left 8", counted from the left or from the top.</summary>
-    private static string Place(int opening) => OpeningCell(opening) is var cell && opening / Across is 0 or 2
-        ? $"{(opening < Across ? "top" : "bottom")} {cell % Size}"
-        : $"{(opening < 2 * Across ? "right" : "left")} {cell / Size}";
+    /// <summary>An opening in words, by the letter of its column or the number of its row: "top c", "left 8".</summary>
+    private static string Place(int opening)
+    {
+        string square = Square(OpeningCell(opening));
+        return $"{(opening / Across) switch { 0 => "top", 1 => "right", 2 => "bottom", _ => "left" }} {(opening / Across % 2 == 0 ? square[0] : square[1])}";
+    }
 
     public string? Describe(Board before, Board after, int from, int to, Player mover)
     {

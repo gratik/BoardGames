@@ -204,9 +204,9 @@ public class EchoCaveTests(ITestOutputHelper output)
             Click(rules, board, to);
             return rules.Describe(before, board, -1, to, Player.X);
         }
-        Assert.Equal("Call top 3: out at left 4", Play(E.OpeningCell(2)));
-        Assert.Equal("Call top 4: swallowed", Play(E.OpeningCell(3)));
-        Assert.Equal("Call top 7: echo", Play(E.OpeningCell(6)));
+        Assert.Equal("Call top c: out at left 5", Play(E.OpeningCell(2)));
+        Assert.Equal("Call top d: swallowed", Play(E.OpeningCell(3)));
+        Assert.Equal("Call top g: echo", Play(E.OpeningCell(6)));
         Assert.Equal("Marked d4", Play(At(5, 4)));
         Assert.Equal("Unmarked d4", Play(At(5, 4)));
     }

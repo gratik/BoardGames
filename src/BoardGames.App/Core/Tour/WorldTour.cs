@@ -233,6 +233,8 @@ public static class WorldTour
         [
             new(GameType.Minesweeper, "United States", "1980s; Windows from 1990",
                 "Grew out of 1980s mainframe and home-computer games; Microsoft's version, by Robert Donner and Curt Johnson, came with Windows for thirty years."),
+            new(GameType.EchoCave, "United Kingdom", "1976",
+                "Find hidden crystals by calling into a cave and hearing where the call comes out, in the family of Black Box by Eric Solomon, who took the idea from the medical scanner."),
             new(GameType.Nonogram, "Japan", "1987",
                 "Invented the same year by the graphic designer Non Ishida and the puzzle maker Tetsuya Nishio; named for Ishida, and made famous by Nintendo's Picross."),
             new(GameType.LetterMaze, "United States", "1970s",

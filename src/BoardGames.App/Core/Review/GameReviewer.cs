@@ -76,7 +76,7 @@ public sealed class GameReviewer(IGameRules rules)
         GameType.ChineseCheckers, GameType.Go, GameType.Bao, GameType.Omweso,
         // A quiz: the questions decide it.
         GameType.KnowYourOnions,
-        // Hidden crystals and a solo puzzle:
+        // Hidden crystals: what was a good call depends on what nobody could see.
         GameType.EchoCave,
     ];
 

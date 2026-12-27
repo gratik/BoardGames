@@ -164,6 +164,7 @@ public static class GameOrigins
 
         // Modern inventions
         O(GameType.Minesweeper, "United States", "1980s; Windows from 1990", 1985, "US"),
+        O(GameType.EchoCave, "United Kingdom", "1976", 1976, "GB", exact: true, family: true),
         O(GameType.Nonogram, "Japan", "1987", 1987, "JP", exact: true),
         O(GameType.LetterMaze, "United States", "1970s", 1972, "US", exact: true, family: true),
         O(GameType.Shires, "Germany", "2000", 2000, "DE", exact: true, family: true),
