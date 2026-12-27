@@ -352,7 +352,7 @@ public sealed class MuddleRules(Random random) : TableGame(random)
 
     public override string? Describe(Board before, Board after, int from, int to, Player mover)
     {
-        if (!IsSquare(to)) return from == PassFrom ? "Pass" : from >= SecondFrom ? "Round two" : "Shuffled the bag";
+        if (!IsSquare(to)) return from == PassFrom ? "Pass" : from >= DealFrom ? "Shuffled the bag" : "Round two";
         int colour = after.GetCount(to);
         string word = colour is >= 1 and <= Most ? Colours[colour - 1] : "Counter";
         return from < 0 ? $"{word} {Square(after, to)}" : $"{word} {Square(after, from)}–{Square(after, to)}";

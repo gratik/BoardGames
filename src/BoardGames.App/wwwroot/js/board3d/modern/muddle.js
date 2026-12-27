@@ -6,7 +6,10 @@ export const COLOURS = ['#d8352b', '#ef8420', '#f3c823', '#3aa655', '#2f7fe0', '
 const PALE = new Set([3, 7]); // colours whose symbol is drawn dark
 const across = s => s.variant === 1 ? 5 : 7;
 
-function place(i, s) {
+const SHIFT = 0.27; // the rack behind is deeper than the cards in front, so the squares sit a little forward
+function place(i, s) { const at = spotOf(i, s); return at && [at[0], at[1] - SHIFT]; }
+
+function spotOf(i, s) {
     const n = across(s), row = Math.floor(i / N), c = i % N;
     if (row < n && c < n) return [c - (n - 1) / 2, (n - 1) / 2 - row];
     if (row === 7 && c < n) return [c - (n - 1) / 2, n / 2 + 1.12];
@@ -20,12 +23,12 @@ function place(i, s) {
 }
 
 function build(B, scene, mats, s) {
-    const n = across(s), W = n + 1.5, D = n + 4.9;
+    const n = across(s), W = n + 1.5, D = n + 4.3;
     const board = startBoard(B, scene, mats, {
-        name: `muddle-${n}`, w: W, d: D, res: 96, wood: ['#7b5836', '#432c18', 23], beta: 0.62,
+        name: `muddle-${n}`, w: W, d: D, res: 96, wood: ['#7b5836', '#432c18', 23], beta: 0.5,
         draw: (ctx, px, res) => {
             speckle(ctx, W * res, D * res, '#d9ccb0', 'rgba(90,65,30,0.08)', 'rgba(255,255,255,0.16)', 14000);
-            const [x, y] = px(-n / 2, n / 2);
+            const [x, y] = px(-n / 2, n / 2 - SHIFT);
             ctx.fillStyle = '#2f3a42'; roundRect(ctx, x - 14, y - 14, n * res + 28, n * res + 28, 20); ctx.fill();
             // Shallow round dishes, so a gap in a line is plain to see.
             for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
@@ -34,7 +37,7 @@ function build(B, scene, mats, s) {
                 ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.arc(cx, cy, res * 0.41, 0, 7); ctx.fill();
                 ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy + 1, res * 0.41, 0.2, Math.PI - 0.2); ctx.stroke();
             }
-            const [rx, ry] = px(-n / 2, n / 2 + 1.62);
+            const [rx, ry] = px(-n / 2, n / 2 + 1.62 - SHIFT);
             ctx.fillStyle = 'rgba(80,55,25,0.2)'; roundRect(ctx, rx, ry, n * res, res, 16); ctx.fill();
         },
     });
@@ -89,7 +92,7 @@ function piece(f, kind, owner, variant) {
     if (k === 'h') {
         const root = f.root('muddle-hand');
         card(f, 'hand', 'next', n ? '' : '–').parent = root;
-        if (n) { const c = counter(f, n, 0.92); c.position.set(0, 0.055, -0.09); c.parent = root; }
+        if (n) { const c = counter(f, n, 0.84); c.position.set(0, 0.055, -0.13); c.parent = root; }
         return root;
     }
     // The rack: one counter of the colour, and how many are still in the bag. An empty colour is greyed out.
