@@ -479,4 +479,24 @@ public class FishingAndClimbingTests
         }
         Assert.Fail("no such deal");
     }
+
+    [Fact]
+    public void Zsir_APartnerMayCall_WhichIsHeardForOneCard()
+    {
+        var rules = new ZsirRules();
+        var board = Dealt(rules, 4, 4);
+        Arrange(board, t => { t.Stock.Clear(); SetHands(t, "9S 8S", "KS AH", "8D TD", "QD JD"); t.Turn = t.Leader = 0; });
+        Play(rules, board, C("9S"));
+        var asked = Read(board);
+        Assert.Equal((ZsirRules.CallStage, 3), (asked.Stage, asked.Turn)); // the partner of the second player
+        Assert.Equal(5, rules.Moves(asked).Count);
+        rules.ExecuteMove(board, CardRules.CodeFrom + ZsirRules.DontGrease, 0, (Player)4);
+        var heard = Read(board);
+        Assert.Equal((ZsirRules.PlayStage, 1, ZsirRules.DontGrease), (heard.Stage, heard.Turn, ZsirRules.Heard(heard)));
+        Assert.Equal("don't grease it", CardWords.PlateText(heard.Plates[3]));
+        Assert.Equal(2, rules.Moves(heard).Count); // they needn't obey
+        Play(rules, board, C("KS"));
+        Assert.Equal((ZsirRules.CallStage, 0, 0), (Read(board).Stage, Read(board).Turn, ZsirRules.Heard(Read(board))));
+        Assert.Equal(ZsirRules.PlayStage, Read(Dealt(rules, 2, 4)).Stage);
+    }
 }

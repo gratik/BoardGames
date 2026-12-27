@@ -45,7 +45,6 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Five Hundred**: blind misère: no written source found on 27 December 2026.
 - [ ] **Casino**: at most three builds lie on the table at a time, of five cards each. No full rules for Suipi's builds were found, so it uses Casino's.
 - [ ] **Durak**: with three or more players the first one out counts as the winner, and a trump may be shown once a round: both are the app's choices.
-- [ ] **Zsírozás**: the four calls partners may make to each other when it is the other's turn (beat it, don't beat it, grease it, don't grease it).
 - [ ] **Murlan**: two or three players: the source found is for four only.
 - [ ] **Tiến lên**: the northern rules (looked for on 27 December 2026: no reliable written source found). 3, 2 and 1 points are the app's choice; at the table the loser pays the others.
 - [ ] **Dou Dizhu**: the game for four with two packs, which needs a table that can hold two of the same card.
