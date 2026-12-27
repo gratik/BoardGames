@@ -40,6 +40,19 @@ public class WordweaveTests
 
     private static bool CanPlay(W rules, Board board) => rules.GetAvailableMoves(board, Player.X).Contains(W.DoneFrom);
 
+    private static (W Rules, Board Board) WithPlayers(string rack, string word, int players, int variant)
+    {
+        var (rules, board) = NewGame(players, variant: variant);
+        board.MakeMove(board.CellCount - 1, Player.X, PieceType.None);
+        for (int k = 0; k < W.HandSize; k++)
+        {
+            if (k < rack.Length) Put(board, W.HandCell(Player.X, k), Tile(rack[k]), Player.X);
+            else board.UndoMove(W.HandCell(Player.X, k));
+        }
+        for (int k = 0; k < word.Length; k++) Put(board, W.Middle + k, Tile(word[k]), Player.None);
+        return (rules, board);
+    }
+
     [Fact]
     public void AHundredLetters_AndABoardAlikeOnAllSides()
     {
@@ -243,10 +256,175 @@ public class WordweaveTests
         Assert.Equal(right, rules.CheckResult(board) != GameResult.InProgress);
     }
 
-    [Theory, InlineData(2, Difficulty.Hard), InlineData(3, Difficulty.Easy), InlineData(4, Difficulty.Medium)]
-    public void TheComputersPlayAWholeGame_WithChallenges(int players, Difficulty level)
+    [Fact]
+    public void AnyoneMayChallenge_AsksCThenDThenB()
     {
-        var (rules, board) = NewGame(players, 5, 1);
+        var (rules, board) = WithPlayers("sztxqei", "cat", 4, 2);
+        Lay(rules, board, "s", W.Middle + 3, 1);
+        rules.ExecuteMove(board, W.DoneFrom, 0, Player.X);
+
+        Assert.Equal(Player.P3, W.ToAct(board));
+        Assert.Equal([W.ChallengeFrom, W.StandFrom], rules.GetAvailableMoves(board, Player.P3).Order());
+        Assert.DoesNotContain(W.DoneFrom, rules.GetAvailableMoves(board, Player.P3));
+
+        rules.ExecuteMove(board, W.StandFrom, 0, Player.P3);
+        Assert.Equal(Player.P4, W.ToAct(board));
+        Assert.Equal([W.ChallengeFrom, W.StandFrom], rules.GetAvailableMoves(board, Player.P4).Order());
+
+        rules.ExecuteMove(board, W.StandFrom, 0, Player.P4);
+        Assert.Equal(Player.O, W.ToAct(board));
+        Assert.Contains(W.ChallengeFrom, rules.GetAvailableMoves(board, Player.O));
+    }
+
+    [Fact]
+    public void AnyoneMayChallenge_RightAndWrongChallengers()
+    {
+        var (rules, board) = WithPlayers("s?txqei", "sheep", 4, 2);
+        Lay(rules, board, "s", W.Middle + 5, 1);
+        rules.ExecuteMove(board, W.DoneFrom, 0, Player.X);
+        rules.ExecuteMove(board, W.StandFrom, 0, Player.P3);
+        rules.ExecuteMove(board, W.ChallengeFrom, 0, Player.P4);
+        Assert.Equal(Player.O, W.ToAct(board));
+        Assert.Equal(0, rules.ScoreOf(board, Player.X));
+        Assert.Equal(0, board.GetCount(W.Middle + 5));
+
+        (rules, board) = WithPlayers("sztxqei", "cat", 4, 2);
+        Lay(rules, board, "s", W.Middle + 3, 1);
+        rules.ExecuteMove(board, W.DoneFrom, 0, Player.X);
+        rules.ExecuteMove(board, W.StandFrom, 0, Player.P3);
+        var before = board.Clone();
+        rules.ExecuteMove(board, W.ChallengeFrom, 0, Player.P4);
+        Assert.Equal(Player.O, W.ToAct(board));
+        Assert.Contains("a turn will be missed", rules.Describe(before, board, W.ChallengeFrom, 0, Player.P4));
+        rules.ExecuteMove(board, W.PassFrom, 0, Player.O);
+        Assert.Equal(Player.P3, W.ToAct(board));
+        rules.ExecuteMove(board, W.PassFrom, 0, Player.P3);
+        Assert.Equal(Player.X, W.ToAct(board));
+    }
+
+    [Fact]
+    public void AnyoneMayChallenge_BWrongChallenge_LosesBOnly()
+    {
+        var (rules, board) = WithPlayers("sztxqei", "cat", 4, 2);
+        Lay(rules, board, "s", W.Middle + 3, 1);
+        rules.ExecuteMove(board, W.DoneFrom, 0, Player.X);
+        rules.ExecuteMove(board, W.StandFrom, 0, Player.P3);
+        rules.ExecuteMove(board, W.StandFrom, 0, Player.P4);
+        Assert.Equal(Player.O, W.ToAct(board));
+
+        rules.ExecuteMove(board, W.ChallengeFrom, 0, Player.O);
+        Assert.Equal(Player.P3, W.ToAct(board));
+    }
+
+    [Fact]
+    public void AnyoneMayChallenge_EmptyBagAndRack_AsksEveryone()
+    {
+        var (rules, board) = WithPlayers("s", "cat", 4, 2);
+        board.SetCount(W.DrawnCell, W.Tiles);
+        Lay(rules, board, "s", W.Middle + 3, 1);
+        rules.ExecuteMove(board, W.DoneFrom, 0, Player.X);
+
+        Assert.Equal(GameResult.InProgress, rules.CheckResult(board));
+        Assert.Equal(Player.P3, W.ToAct(board));
+        rules.ExecuteMove(board, W.StandFrom, 0, Player.P3);
+        Assert.Equal(Player.P4, W.ToAct(board));
+        rules.ExecuteMove(board, W.StandFrom, 0, Player.P4);
+        Assert.Equal(Player.O, W.ToAct(board));
+        Assert.Contains(W.StandFrom, rules.GetAvailableMoves(board, Player.O));
+    }
+
+    [Fact]
+    public void ThePresentThreePlayerRule_AsksOnlyTheNextPlayer()
+    {
+        var (rules, board) = WithPlayers("sztxqei", "cat", 3, 1);
+        Lay(rules, board, "s", W.Middle + 3, 1);
+        rules.ExecuteMove(board, W.DoneFrom, 0, Player.X);
+
+        Assert.Equal(Player.O, W.ToAct(board));
+        Assert.Contains(W.ChallengeFrom, rules.GetAvailableMoves(board, Player.O));
+        Assert.DoesNotContain(W.StandFrom, rules.GetAvailableMoves(board, Player.O));
+        Assert.DoesNotContain(W.ChallengeFrom, rules.GetAvailableMoves(board, Player.P3));
+    }
+
+    [Fact]
+    public void TheTwoPlayerRules_MakeTheSameMovesOnASeededGame()
+    {
+        var present = NewGame(2, 5, 1);
+        var anyone = NewGame(2, 5, 2);
+        for (int k = 0; k < 1500 &&
+            present.Rules.CheckResult(present.Board) == GameResult.InProgress &&
+            anyone.Rules.CheckResult(anyone.Board) == GameResult.InProgress; k++)
+        {
+            var pp = W.ToAct(present.Board);
+            var ap = W.ToAct(anyone.Board);
+            Assert.Equal(pp, ap);
+            int pm = present.Rules.ChooseAiMove(present.Board, pp, Difficulty.Medium)!.Value;
+            int am = anyone.Rules.ChooseAiMove(anyone.Board, ap, Difficulty.Medium)!.Value;
+            Assert.Equal(pm, am);
+            present.Rules.ExecuteMove(present.Board, pm / 10000 - 1, pm % 10000, pp);
+            anyone.Rules.ExecuteMove(anyone.Board, am / 10000 - 1, am % 10000, ap);
+        }
+        Assert.NotEqual(GameResult.InProgress, present.Rules.CheckResult(present.Board));
+        Assert.NotEqual(GameResult.InProgress, anyone.Rules.CheckResult(anyone.Board));
+        Assert.Equal(present.Rules.CheckResult(present.Board), anyone.Rules.CheckResult(anyone.Board));
+    }
+
+    /// <summary>Plays whole games, challenging at random, and follows who should be asked and who should miss a turn.</summary>
+    [Theory, InlineData(3, 1), InlineData(3, 2), InlineData(4, 3), InlineData(4, 4), InlineData(4, 5)]
+    public void AnyoneMayChallenge_WhoeverLaysTheWord(int players, int seed)
+    {
+        var rng = new Random(seed);
+        var (rules, board) = NewGame(players, seed, 2);
+        Player After(Player p) => (Player)((int)p % players + 1);
+        var owes = new int[players + 1];
+        var laidBy = new HashSet<Player>();
+        int misses = 0;
+        Player Next(Player p)
+        {
+            for (p = After(p); owes[(int)p] > 0; p = After(p)) { owes[(int)p]--; misses++; }
+            return p;
+        }
+        for (int k = 0; k < 3000 && rules.CheckResult(board) == GameResult.InProgress; k++)
+        {
+            var p = W.ToAct(board);
+            int move = rules.ChooseAiMove(board, p, Difficulty.Easy)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+            int letters = W.InBag(board) + Enumerable.Range(0, board.CellCount).Count(c => (W.OnBoard(c) || W.IsHand(c)) && board.GetCount(c) > 0);
+            Assert.Equal(W.Tiles, letters);
+            if (move / 10000 - 1 != W.DoneFrom) { if (W.ToAct(board) != p) Assert.Equal(Next(p), W.ToAct(board)); continue; }
+
+            laidBy.Add(p);
+            var next = Next(p);
+            for (var asked = After(next); asked != next; asked = After(asked))
+            {
+                if (asked == p) continue;
+                Assert.Equal(asked, W.ToAct(board));
+                Assert.Equal([W.ChallengeFrom, W.StandFrom], rules.GetAvailableMoves(board, asked).Order());
+                Assert.EndsWith("or let it stand.", rules.DescribePhase(board, asked));
+                bool challenges = rng.Next(3) == 0;
+                int score = rules.ScoreOf(board, p);
+                rules.ExecuteMove(board, challenges ? W.ChallengeFrom : W.StandFrom, 0, asked);
+                if (!challenges) continue;
+                if (rules.ScoreOf(board, p) == score) owes[(int)asked]++;
+                break;
+            }
+            if (rules.CheckResult(board) != GameResult.InProgress) break;
+            Assert.Equal(next, W.ToAct(board));
+            if (W.Waiting(board) == Player.None || rng.Next(4) > 0) continue;
+            int before = rules.ScoreOf(board, p);
+            rules.ExecuteMove(board, W.ChallengeFrom, 0, next);
+            if (rules.CheckResult(board) != GameResult.InProgress) break;
+            Assert.Equal(rules.ScoreOf(board, p) == before ? Next(next) : next, W.ToAct(board));
+        }
+        Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+        Assert.Equal(players, laidBy.Count);
+        Assert.True(misses > 0);
+    }
+
+    [Theory, InlineData(2, Difficulty.Hard), InlineData(3, Difficulty.Easy), InlineData(4, Difficulty.Medium), InlineData(3, Difficulty.Medium, 2), InlineData(4, Difficulty.Medium, 2)]
+    public void TheComputersPlayAWholeGame_WithChallenges(int players, Difficulty level, int variant = 1)
+    {
+        var (rules, board) = NewGame(players, 5, variant);
         for (int k = 0; k < 3000 && rules.CheckResult(board) == GameResult.InProgress; k++)
         {
             var p = W.ToAct(board);

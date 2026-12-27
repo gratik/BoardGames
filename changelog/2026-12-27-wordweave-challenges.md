@@ -1,0 +1,1 @@
+- New: Wordweave has a rule set where anyone at the table may challenge a word, not only the next player
