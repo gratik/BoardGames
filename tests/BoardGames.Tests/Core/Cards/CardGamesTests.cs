@@ -89,7 +89,9 @@ public class CardGamesTests
     private static List<int> Held(Board board)
     {
         var t = CardTable.Load(board);
-        return [.. t.Hands.SelectMany(h => h), .. t.Stock];
+        List<int> held = [.. t.Hands.SelectMany(h => h), .. t.Stock];
+        if (t.Turned >= 0 && !held.Contains(t.Turned)) held.Add(t.Turned); // still to be drawn, or only for show
+        return held;
     }
 
     [Fact]
