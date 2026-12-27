@@ -49,10 +49,10 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         var errors = new List<string>();
         page.PageError += (_, e) => errors.Add(e);
         await page.GotoAsync(_baseUrl);
-        await page.Locator(".finder").WaitForAsync();
-        await page.Locator(".finder select").First.SelectOptionAsync("3");
-        await page.Locator(".finder select").Last.SelectOptionAsync("15");
-        await page.GetByText("Pick for us", new() { Exact = true }).ClickAsync();
+        await page.Locator(".lobby-traits").WaitForAsync();
+        await page.Locator("[aria-label='How many players']").SelectOptionAsync("3");
+        await page.Locator("[aria-label='How long a game takes']").SelectOptionAsync("15");
+        await page.Locator(".lobby-surprise").ClickAsync();
         await page.Locator(".pick > strong").WaitForAsync();
         Assert.Contains("3 players", await page.Locator(".pick > strong").InnerTextAsync());
         Assert.Equal(0, await page.Locator(".lobby-card-wrap:visible .lobby-card-name").GetByText("Chess", new() { Exact=true }).CountAsync());
