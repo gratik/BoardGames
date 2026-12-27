@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
+- [x] **Botifarra** (2026-12-27, Catalonia and Andorra): after pagat.com, on the shared card table (`BotifarraRules`), with every duty or with free discards, to 101 or 51. Medium won 239 of 400 matches against Easy.
 - [x] **Kwin** (2026-12-27, Papua New Guinea): the card game of Goroka from Anthony Pickles's fieldwork, on the shared card table (`KwinRules`). Two sets lie before each seat, anyone adds a fourth card, one card left wins. The computers count the cards a hand still lacks; Medium won 177 of 400 against three Easy players and Hard 133 of 400 against three Medium ones (100 would be even).
 - **Dou Dizhu for four.** Two packs give each card its own place, with 25 cards per farmer and 33 for the landlord. Added the four-player combinations, scoring and computer play. Hard tries its best plays against sampled hands, and won 234 of 400 games against Medium with sides swapped (seeds 2001–2214).
 - **Mus**. Added best of three with games on the slate, four kings and four aces, optional Juego Real and a number picker for bets and raises.

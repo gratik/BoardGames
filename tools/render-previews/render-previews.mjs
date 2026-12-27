@@ -18,7 +18,7 @@ const url = process.argv[2] ?? 'http://localhost:5199';
 const outDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/BoardGames.App/wwwroot/images/previews');
 const WIDTH = 640, HEIGHT = 360;
 const DEALT = new Set(['Kharbga', 'Firebreak', 'Hanahuda', 'Lafo', 'KoiKoi', 'EchoCave', 'OrchardEcho', 'Muddle', 'BlackthornManor', 'Continents', 'Landfall', 'BranchLines', 'MarketTown',
-    'Picnic', 'SneezingDragons', 'Whispers', 'Wordweave', 'TileRummy', 'Okey101', 'RemiEtalat', 'Tilewright', 'Smallholding', 'Motley', 'Lapidary', 'Sueca', 'Konter', 'Kwin',
+    'Picnic', 'SneezingDragons', 'Whispers', 'Wordweave', 'TileRummy', 'Okey101', 'RemiEtalat', 'Tilewright', 'Smallholding', 'Motley', 'Lapidary', 'Sueca', 'Konter', 'Botifarra', 'Kwin',
     'Mus', 'Truco', 'Tarneeb', 'Briscola', 'Zole', 'Skat', 'Marias', 'Jass', 'FiveHundred', 'Tarok', 'Scopa', 'Chkobba',
     'Casino', 'Durak', 'Zsir', 'Murlan', 'TienLen', 'DouDizhu', 'Cornerstones', 'Highstead', 'Timberstack', 'TurnToStone',
     'Okey', 'Remi', 'YutNori', 'Sho', 'Tab', 'Dominoes', 'Klondike', 'FreeCell', 'Spider', 'Pyramid',

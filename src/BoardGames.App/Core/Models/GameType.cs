@@ -173,5 +173,6 @@ public enum GameType
     Truco,
     Konter,
     Kharbga,
-    Kwin
+    Kwin,
+    Botifarra
 }

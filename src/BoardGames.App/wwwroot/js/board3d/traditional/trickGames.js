@@ -27,6 +27,16 @@ export const konter = cardTable({
     }),
 });
 
+// Catalonia and Andorra: a dark green cloth with striped ribbons of yellow and red.
+export const botifarra = cardTable({
+    name: 'botifarra', pack: 'Latin', hand: 12, perRow: 12, mirror: true, cloth: '#24473a', border: '#e8c04a', wood: ['#80552f', '#3d2513'],
+    pattern: band(74, (ctx, k) => {
+        if (k % 2) { ctx.fillStyle = '#c62f35'; for (let p = 0; p < 4; p++) { ctx.save(); ctx.rotate(p * Math.PI / 2); ctx.beginPath(); ctx.ellipse(0, -8, 5, 8, 0, 0, 7); ctx.fill(); ctx.restore(); } ctx.fillStyle = '#f2c84b'; ctx.beginPath(); ctx.arc(0, 0, 4, 0, 7); ctx.fill(); return; }
+        ctx.fillStyle = '#f2c84b'; ctx.fillRect(-26, -13.5, 52, 27);
+        ctx.fillStyle = '#c62f35'; for (let s = 0; s < 4; s++) ctx.fillRect(-26, -10.5 + s * 6, 52, 3);
+    }),
+});
+
 // Papua New Guinea: a cloth of net-bag red with looped diamonds, and each player's two sets laid out before their hand.
 export const kwin = cardTable({
     name: 'kwin', hand: 8, perRow: 8, slots: 40, middle: true, stock: [-0.66, 0], turned: [0.66, 0], cloth: '#7c2f2a', border: '#f0c85a', wood: ['#6b4526', '#2f1c0e'],
