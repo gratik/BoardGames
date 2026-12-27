@@ -111,6 +111,10 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
         var list = Moves(board, player).Where(m => m.From == from).Select(m => m.To).ToList();
         if (list.Count == 0) list.AddRange(Buttons(board, player).Where(a => a.From == from).Select(a => a.To));
         if (StageOf(board) == Stage.Playing && (list.Count == 0 || this is OrchardEchoRules)) list.AddRange(SkillDestinations(board, player, from));
+        // A button that draws a number at random (deal the next round, swap these tiles) offers a new one each time it is
+        // looked at: the one that was pressed counts just as much.
+        if (list.Count == 0 && StageOf(board) == Stage.Playing && from >= board.CellCount)
+            list.AddRange(new[] { 0, TurnCellOf(board) }.Where(to => AllowsHidden(board, player, from, to)));
         return [.. list.Distinct()];
     }
 

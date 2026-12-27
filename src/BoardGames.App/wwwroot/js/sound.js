@@ -472,6 +472,11 @@ window.tttSound = (function () {
             voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.14,
             land: () => { tone(520, 0.16, { gain: 0.1, toFreq: 500 }); tone(520, 0.3, { gain: 0.035, toFreq: 490, delay: 0.18 }); },
         },
+        KoiKoi: {
+            // Flower cards are thick and stiff: they are slapped down with a snap.
+            voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.13,
+            land: () => { noise(0.03, { freq: 2100, q: 1.6, gain: 0.55 }); tone(230, 0.04, { gain: 0.1 }); },
+        },
         PennyDrops: {
             // A brass wheel ticks round; a penny drops into the next one, and rings in the cup at the bottom.
             voice: 'marimba', tune: 'major', root: 67, beat: 0.11,

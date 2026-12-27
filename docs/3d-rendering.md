@@ -704,3 +704,7 @@ The renderer calls `bgMusic.set(game)` when a game appears and `stop()` when the
 
 ### Shax, Dara and Zamma
 Shax is Morabaraba's ground without the diagonals (`buildMorris`). Dara borrows Yoté's sand board (`buildYote`) with doum nuts and peeled sticks, and shows the pieces still to drop beside it (`traditional/dara.js`). Zamma is a 9 × 9 alquerque on tooled leather (`traditional/zamma.js`). `traditional/index.js` is merged into the table in `modern/index.js`, so a new traditional game needs only a module and a line there.
+
+## Koi-Koi
+
+The 48 flower cards are painted in `modern/flowerCards.js`, a function for each flower and one for each special card, with the month's number in the corner. `modern/koiKoi.js` lays the table: each taken card has its own place in a row sorted by kind, so a gap is a card still to be had.

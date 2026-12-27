@@ -523,6 +523,17 @@ public static class TutorialCatalog
             Say("Words are checked for you, so nothing wrong can be played. If you're stuck, take the letters back, swap some, or pass."),
             Say("Using all seven letters at once earns 40 points more. " + Finish),
         ]),
+        new(GameType.KoiKoi,
+        [
+            Say("These are Japan's flower cards. There are twelve flowers, one for each month, and four cards of each. The number in the corner is the month."),
+            Do("First deal the cards: press the button.", 100007, 575),
+            Say("Your hand is in front of you, and eight cards lie face up in the middle, the field. You take cards by matching months."),
+            Play("Click a card in your hand, then a card of the same month on the field to take both. If nothing matches, your card has to stay on the field."),
+            Say("After your card, the top card of the pack is turned over, and it takes a match in the same way. What you take lies in front of you, sorted into brights, animals, ribbons and plains."),
+            Say("Sets of taken cards score. Three brights, or the boar, the deer and the butterflies, are worth 5. So are three ribbons with writing, three blue ribbons, or the sake cup with the curtain or the moon. Five animals, five ribbons or ten plains are worth 1."),
+            Say("When you make a set, you choose: stop and score it, or call koi-koi and play on for more. If you call and the other player stops first, they score double and you score nothing."),
+            Say("A round worth 7 or more is doubled as well. The higher total after the last round wins. " + Finish),
+        ]),
         new(GameType.Whispers,
         [
             Say("There are only sixteen cards, each a character at court. The row in the middle shows all eight characters, their numbers, what they do and how many of each there are."),

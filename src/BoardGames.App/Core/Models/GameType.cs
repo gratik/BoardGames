@@ -163,5 +163,6 @@ public enum GameType
     Muddle,
     Firebreak,
     OrchardEcho,
-    EchoCave
+    EchoCave,
+    KoiKoi
 }
