@@ -4,7 +4,10 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
-- **Working together against the board.** Firebreak gives two to four players open hands, a shared wildfire map and a single crew win or loss.
+- **Private hands in seats three to six.** Against the computer, a person in one of these seats was treated as the first player, and could be shown that hand instead of their own. Found while building Mus, and fixed for every game in `PieceVisibility.Viewer`.
+- [x] **Six Feathers: Report this question** (2026-12-27): a secondary button copies the question number, subject, text, choices and right answer for Barry to review. Nothing is sent anywhere.
+- **Working together against the board.** Firebreak gives two to four players open hands, a shared wildfire map and a single crew win or loss. It was held back for one update on 2026-12-27: painting its map through the coastline froze Edge for four seconds without a graphics card, which stopped two deploys. The land is now cut to the coast once.
+- **Sprouts held the server up.** Pointing at a spot took the server about three seconds, longer on a busy machine, because every cell asked the rules again what could be clicked and each free cell copied the board. `GameBoard` now asks once for each drawing, which helps every game, and Sprouts checks each cell without a copy. Found when the 3D browser test stopped at the next game's menu.
 
 ## Modern games · 2026-12-27
 
@@ -407,6 +410,10 @@ Games whose play is unlike anything already here. Barry asked for all of them in
 - [x] **Sowing and line games for Zambia, South Sudan and Sudan** (2026-12-24): Nsolo of the Angoni as a rule set of Omweso, Anywoli of the Anuak as a rule set of Mancala, and Dala of the Baggara as a rule set of Dara. No source was found for Tâb in Sudan, Libya or South Sudan, so Libya still needs a game.
 - [x] **Tile rummies** (2026-12-24): Okey (Turkey) and Remi pe tablă (Romania) on `RackRummyRules`, a branch of the shared card table with numbered tiles; `TileMelds` works out how far a hand is from finished.
 - [x] **Koi-Koi** (2026-12-27, Japan): the flower cards, with our own drawings of all 48. Rules first written by Copilot, then reworked. Three, six or twelve rounds, three levels (Medium wins about two games in three against Easy, Hard about two in three against Medium: the deal decides a lot), a 3D table under the cherry trees, help, history and tutorial. Barry's queue.
+- [x] **Lafo** (2026-12-27, Tonga and Samoa): coconut-shell discs pitched along a mat, with real sliding and knocking. First to 10, 5 or 15, three levels (each wins at least nine games in ten against the one below), a 3D mat on bark cloth by a lagoon, help, history and tutorial. The size of the mat and the totals are ours. First draft by Copilot, then rewritten.
+- [x] **Hanahuda** (2026-12-27, Palau): the flower cards with Palau's sets, for two, three or two pairs. First to 2,000, 1,000 or 5,000, three levels (Medium wins about three games in four against Easy, Hard about seven in ten against Medium), a 3D table by the rock islands, help, history and tutorial. Two drafts by Copilot, then rewritten.
+- [x] **A source for each game's origin** (2026-12-27): the world map and the timeline link to where each game's place and date can be read about (`Core/World/GameSources.cs`, 161 games; three have none). 14 games and variants that had no year now have a first-record date with its source. Chosen from the history pages by Copilot, checked by Claude.
+- [x] **Mangola** (2026-12-27): the four-row sowing game of DR Congo, played as far as Bangui, as a rule set of Omweso. The Central African Republic now has a game.
 
 ## 22. World map and timeline
 

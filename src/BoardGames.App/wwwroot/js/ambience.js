@@ -60,6 +60,8 @@ window.bgAmbience = (function () {
         PennyDrops: 'shore',
         EchoCave: 'night',
         KoiKoi: 'garden',
+        Hanahuda: 'shore',
+        Lafo: 'shore',
         FaceFacts: 'room',
         Clatter: 'room',
         MindTheTeeth: 'sea',

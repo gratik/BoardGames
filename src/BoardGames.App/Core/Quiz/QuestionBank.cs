@@ -80,6 +80,22 @@ public sealed record Question(int Id, Subject Subject, int Difficulty, string Te
     }
 }
 
+/// <summary>Plain text a player can copy to report a wrong or unclear trivia question.</summary>
+public static class QuestionReport
+{
+    public static string Build(Question question, Subject subject, int order)
+    {
+        var choices = question.Choices(order);
+        return string.Join('\n',
+            $"Six Feathers, question {question.Id}",
+            $"Subject: {Subjects.Name(subject)}",
+            $"Question: {question.Text}",
+            $"Choices: {string.Join(" / ", choices)}",
+            $"Marked right: {question.Right}",
+            "What's wrong with it:");
+    }
+}
+
 /// <summary>
 /// The trivia questions, read once from the embedded <c>questions.tsv</c>: mostly from the Open Trivia
 /// Database (CC BY-SA 4.0), reviewed and corrected, with some of our own. See <c>CREDITS.md</c> beside it.

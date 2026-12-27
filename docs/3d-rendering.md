@@ -708,3 +708,11 @@ Shax is Morabaraba's ground without the diagonals (`buildMorris`). Dara borrows 
 ## Koi-Koi
 
 The 48 flower cards are painted in `modern/flowerCards.js`, a function for each flower and one for each special card, with the month's number in the corner. `modern/koiKoi.js` lays the table: each taken card has its own place in a row sorted by kind, so a gap is a card still to be had.
+
+## Lafo
+
+`modern/lafo.js` repeats `Core/Services/LafoPhysics.cs` step for step, in the same order, to show each pitch: change one and change the other. The discs' cells move with their counts (`setPlaces`), and the slide has its own tween owner so that the next aim doesn't cut it short.
+
+## Hanahuda
+
+`modern/hanahuda.js` uses the cards of `flowerCards.js`. A taken card has one cell whoever took it, so `sync` moves the cell to that side's row first. The rows are worked out from the number of sides (`rows`), and the other players' hands share the top row.

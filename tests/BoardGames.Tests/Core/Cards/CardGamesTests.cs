@@ -83,6 +83,10 @@ public class CardGamesTests
         // Only the holder sees a hand.
         for (int s = 0; s < players; s++)
             Assert.Equal(s == 0, PieceVisibility.IsVisible(game, CardTable.HandCell(s, 0), (Player)(s + 1), PieceType.Pawn, GameResult.InProgress, GameMode.PvC, Player.X));
+        // Whichever seat a person takes against the computer, they see their own hand and nobody else's.
+        for (int me = 0; me < 4; me++)
+            for (int s = 0; s < 4; s++)
+                Assert.Equal(s == me, PieceVisibility.IsVisible(GameType.Hearts, HeartsRules.HandStart + s * HeartsRules.HandSlots, (Player)(s + 1), PieceType.Pawn, GameResult.InProgress, GameMode.PvC, Player.X, (Player)(me + 1)));
         Assert.True(rules.IsSecret(CardTable.StockStart));
     }
 

@@ -126,6 +126,7 @@ public static class GameTraits
         [GameType.Goofspiel] = (GameLength.Quick, GameEase.Easy),
 
         [GameType.Carrom] = (GameLength.Medium, GameEase.Easy),
+        [GameType.Lafo] = (GameLength.Quick, GameEase.Easy),
         [GameType.Timberstack] = (GameLength.Quick, GameEase.Easy),
 
         [GameType.Minesweeper] = (GameLength.Quick, GameEase.Easy),
@@ -171,6 +172,7 @@ public static class GameTraits
         [GameType.Wordweave] = (GameLength.Long, GameEase.Some),
         [GameType.Whispers] = (GameLength.Quick, GameEase.Easy),
         [GameType.KoiKoi] = (GameLength.Medium, GameEase.Some),
+        [GameType.Hanahuda] = (GameLength.Medium, GameEase.Some),
         [GameType.SneezingDragons] = (GameLength.Quick, GameEase.Easy),
         [GameType.Picnic] = (GameLength.Quick, GameEase.Easy),
         [GameType.Lapidary] = (GameLength.Medium, GameEase.Some),

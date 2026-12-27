@@ -127,6 +127,7 @@ public static class GameCategories
         [GameType.Goofspiel] = GameCategory.Deduction,
 
         [GameType.Carrom] = GameCategory.Skill,
+        [GameType.Lafo] = GameCategory.Skill,
         [GameType.Timberstack] = GameCategory.Skill,
 
         [GameType.Minesweeper] = GameCategory.Puzzles,
@@ -175,6 +176,7 @@ public static class GameCategories
         [GameType.Wordweave] = GameCategory.CardsAndTiles,
         [GameType.Whispers] = GameCategory.Deduction,
         [GameType.KoiKoi] = GameCategory.CardsAndTiles,
+        [GameType.Hanahuda] = GameCategory.CardsAndTiles,
         [GameType.SneezingDragons] = GameCategory.CardsAndTiles,
         [GameType.Picnic] = GameCategory.CardsAndTiles,
         [GameType.Lapidary] = GameCategory.CardsAndTiles,

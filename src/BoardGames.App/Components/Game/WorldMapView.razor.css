@@ -28,3 +28,6 @@
 [data-theme="dark"] .wm-0 { fill: #4a4a52; }
 [data-theme="dark"] .wm-territory { fill: #3a3a42; }
 [data-theme="dark"] .world-map-panel { border-color: rgba(255, 255, 255, 0.15); }
+
+.world-map-source { display: block; font-size: 0.8rem; color: var(--text-muted, #667); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.world-map-source:hover { color: var(--accent, #4f46e5); }

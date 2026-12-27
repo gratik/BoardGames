@@ -2205,6 +2205,74 @@ function paintSahel(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#d0a870'], [1, '#a8804a']]);
 }
 
+/** Lafo: a village by a lagoon in Tonga, with thatched houses, palms, small green islands and the reef. */
+function paintVavau(ctx) {
+    const r = rng(1773);
+    vgrad(ctx, 0, HORIZON, [[0, '#3f8fd0'], [0.6, '#9fd2ee'], [1, '#e6f5f6']]);
+    for (let k = 0; k < 9; k++) { const x = r() * PANO_W, y = 40 + r() * 130; for (let j = 0; j < 7; j++) blob(ctx, x + j * 26, y + r() * 14, 34, 15 + r() * 9, 'rgba(255, 255, 255, 0.55)'); }
+    // Low islands, overhung where the sea has eaten them, then the lagoon and the line of the reef.
+    for (const [x, w, h] of [[300, 210, 46], [720, 150, 34], [1010, 260, 58], [1500, 190, 42]]) {
+        ctx.fillStyle = '#3f7f4c'; ctx.beginPath(); ctx.moveTo(x - w, HORIZON - 66); ctx.quadraticCurveTo(x - w * 0.6, HORIZON - 70 - h, x, HORIZON - 68 - h); ctx.quadraticCurveTo(x + w * 0.7, HORIZON - 72 - h, x + w, HORIZON - 66); ctx.fill();
+        ctx.fillStyle = '#c9bd98'; ctx.beginPath(); ctx.moveTo(x - w, HORIZON - 67); ctx.lineTo(x + w, HORIZON - 67); ctx.lineTo(x + w * 0.93, HORIZON - 56); ctx.lineTo(x - w * 0.93, HORIZON - 56); ctx.fill();
+    }
+    vgrad(ctx, HORIZON - 58, HORIZON, [[0, '#1f7fb4'], [0.35, '#2fb0c4'], [1, '#9fe4d8']]);
+    for (let x = 0; x < PANO_W; x += 30) blob(ctx, x + r() * 20, HORIZON - 50, 20, 2.4, 'rgba(255, 255, 255, 0.85)');
+    // Houses with rounded ends and deep thatch, open at the sides.
+    for (const [x, s] of [[150, 1.1], [600, 0.8], [1290, 0.9], [1760, 1.15]]) {
+        const w = 150 * s, top = HORIZON - 190 * s, eave = HORIZON - 82 * s;
+        ctx.fillStyle = '#3a2a1c'; ctx.fillRect(x - w * 0.8, eave, w * 1.6, HORIZON - eave);
+        ctx.fillStyle = '#d9b878'; for (let k = 0; k < 7; k++) ctx.fillRect(x - w * 0.8 + k * w * 0.26, eave, 7 * s, HORIZON - eave);
+        ctx.fillStyle = '#a8814a'; ctx.beginPath(); ctx.moveTo(x - w, eave + 8); ctx.quadraticCurveTo(x - w * 0.8, top, x - w * 0.45, top); ctx.lineTo(x + w * 0.45, top); ctx.quadraticCurveTo(x + w * 0.8, top, x + w, eave + 8); ctx.fill();
+        ctx.strokeStyle = 'rgba(80, 52, 22, 0.45)'; ctx.lineWidth = 2; for (let k = -9; k <= 9; k++) { ctx.beginPath(); ctx.moveTo(x + k * w * 0.048, top + 4); ctx.lineTo(x + k * w * 0.105, eave + 6); ctx.stroke(); }
+    }
+    // Coconut palms.
+    for (const [x, s] of [[390, 1.1], [470, 0.85], [905, 0.95], [1450, 1.15], [1560, 0.9], [1960, 1]]) {
+        const tx = x + 34 * s, ty = HORIZON - 330 * s;
+        ctx.strokeStyle = '#7a6248'; ctx.lineCap = 'round'; ctx.lineWidth = 12 * s; ctx.beginPath(); ctx.moveTo(x, HORIZON); ctx.quadraticCurveTo(x - 26 * s, HORIZON - 180 * s, tx, ty); ctx.stroke();
+        for (let k = 0; k < 9; k++) {
+            const a = -Math.PI * 1.1 + k * Math.PI * 1.2 / 8, ex = tx + Math.cos(a) * 135 * s, ey = ty + Math.sin(a) * 50 * s + 62 * s;
+            ctx.fillStyle = k % 2 ? '#2f7a3c' : '#3f9448'; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx + Math.cos(a) * 80 * s, ty + Math.sin(a) * 72 * s - 14 * s, ex, ey); ctx.quadraticCurveTo(tx + Math.cos(a) * 66 * s, ty + Math.sin(a) * 44 * s + 16 * s, tx, ty); ctx.fill();
+        }
+        for (const [dx, dy] of [[-9, 8], [8, 10], [0, 16]]) blob(ctx, tx + dx * s, ty + dy * s, 9 * s, 10 * s, '#6a4a22');
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#ecdcb4'], [1, '#c8b088']]);
+}
+
+/** Hanahuda: Palau's rock islands, green mushrooms on a turquoise lagoon, and a bai, the painted meeting house. */
+function paintRockIslands(ctx) {
+    const r = rng(680);
+    vgrad(ctx, 0, HORIZON, [[0, '#2f86c8'], [0.6, '#8accea'], [1, '#e2f4f2']]);
+    for (let k = 0; k < 10; k++) { const x = r() * PANO_W, y = 40 + r() * 140; for (let j = 0; j < 7; j++) blob(ctx, x + j * 26, y + r() * 14, 34, 14 + r() * 10, 'rgba(255, 255, 255, 0.6)'); }
+    vgrad(ctx, HORIZON - 74, HORIZON, [[0, '#1c6fa6'], [0.4, '#22a7b8'], [1, '#7fe0d0']]);
+    for (let i = 0; i < 90; i++) { ctx.fillStyle = 'rgba(255, 255, 255, 0.3)'; ctx.fillRect(r() * PANO_W, HORIZON - 60 + r() * 56, 16 + r() * 40, 1.6); }
+    // The islands: a dome of forest over a rock foot that the sea has cut in under.
+    const islands = [];
+    for (let k = 0; k < 17; k++) islands.push([r() * PANO_W, 40 + r() * 90, 60 + r() * 100, HORIZON - 58 + r() * 44]);
+    for (const [x, w, h, y] of islands.sort((a, b) => a[3] - b[3])) {
+        ctx.fillStyle = 'rgba(10, 60, 70, 0.35)'; ctx.beginPath(); ctx.ellipse(x, y + 4, w * 0.95, 5, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#8d8a78'; ctx.beginPath(); ctx.moveTo(x - w * 0.95, y - 15); ctx.quadraticCurveTo(x - w * 0.7, y - 4, x - w * 0.72, y + 3); ctx.lineTo(x + w * 0.72, y + 3); ctx.quadraticCurveTo(x + w * 0.7, y - 4, x + w * 0.95, y - 15); ctx.fill();
+        ctx.fillStyle = '#2c6b3a'; ctx.beginPath(); ctx.moveTo(x - w, y - 12); ctx.bezierCurveTo(x - w, y - h, x - w * 0.4, y - h * 1.15, x, y - h); ctx.bezierCurveTo(x + w * 0.5, y - h * 1.1, x + w, y - h * 0.8, x + w, y - 12); ctx.fill();
+        for (let j = 0; j < 46; j++) { const a = r() * Math.PI, q = Math.sqrt(r()) * 0.86; blob(ctx, x + Math.cos(a) * w * q, y - 16 - Math.sin(a) * h * 0.82 * q, 9 + r() * 9, 6 + r() * 6, ['#245c31', '#37803f', '#4a9648', '#2f7038'][j % 4]); }
+    }
+    // The bai on its stone platform: a steep roof, and a gable painted in bands.
+    for (const [x, s] of [[560, 1], [1560, 0.86]]) {
+        const base = HORIZON - 16 * s, eave = base - 78 * s, top = base - 330 * s, w = 150 * s;
+        ctx.fillStyle = '#8b8678'; ctx.fillRect(x - w * 1.1, base, w * 2.2, 18 * s);
+        ctx.fillStyle = '#6a4426'; ctx.fillRect(x - w * 0.62, eave, w * 1.24, base - eave);
+        ctx.fillStyle = '#2a180e'; ctx.fillRect(x - w * 0.16, eave + 14 * s, w * 0.32, base - eave - 14 * s);
+        ctx.fillStyle = '#8a6a3c'; ctx.beginPath(); ctx.moveTo(x - w, eave + 12 * s); ctx.quadraticCurveTo(x - w * 0.5, top + 90 * s, x, top - 14 * s); ctx.quadraticCurveTo(x + w * 0.5, top + 90 * s, x + w, eave + 12 * s); ctx.fill();
+        ctx.save(); ctx.beginPath(); ctx.moveTo(x - w * 0.76, eave); ctx.quadraticCurveTo(x - w * 0.38, top + 110 * s, x, top + 24 * s); ctx.quadraticCurveTo(x + w * 0.38, top + 110 * s, x + w * 0.76, eave); ctx.clip();
+        ctx.fillStyle = '#e9d8b0'; ctx.fillRect(x - w, top, w * 2, eave - top);
+        for (let b = 0; b < 12; b++) {
+            const y = eave - (b + 1) * 21 * s;
+            ctx.fillStyle = ['#a8372a', '#2a1c16', '#c98f2f'][b % 3]; ctx.fillRect(x - w, y, w * 2, 5 * s);
+            for (let q = -7; q <= 7; q++) { const u = x + q * 20 * s; if (b % 2) { ctx.beginPath(); ctx.moveTo(u - 7 * s, y + 18 * s); ctx.lineTo(u, y + 8 * s); ctx.lineTo(u + 7 * s, y + 18 * s); ctx.fill(); } else { ctx.beginPath(); ctx.ellipse(u, y + 13 * s, 7 * s, 3 * s, 0, 0, 7); ctx.fill(); } }
+        }
+        ctx.restore();
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#d9cfa8'], [1, '#a89468']]);
+}
+
 /** Koi-Koi: an evening under the cherry trees by a river, with paper lanterns, the moon and a far mountain. */
 function paintBlossomViewing(ctx) {
     const r = rng(1889);
@@ -2851,6 +2919,8 @@ const ENVIRONMENTS = {
     EchoCave: { pano: paintCavern, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#2c303c', sun: '#dfe6ff', hemi: '#c3cce4', ground: '#26262c' },
     PennyDrops: { pano: paintPierArcade, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 450, fog: '#cfe4ef', sun: '#fff4dc', hemi: '#eef6fb', ground: '#7a5a3c' },
     KoiKoi: { pano: paintBlossomViewing, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 300, fog: '#6a5478', sun: '#ffe6d2', hemi: '#e8d4ea', ground: '#5a4a48' },
+    Hanahuda: { pano: paintRockIslands, floor: 'planks', nearTiles: 1.3, horizon: 0.44, panoX: 350, fog: '#cfc199', sun: '#fff4dc', hemi: '#ecfaff', ground: '#8a6a48' },
+    Lafo: { pano: paintVavau, floor: 'rakedSand', nearTiles: 1.5, horizon: 0.44, panoX: 250, fog: '#e4d2a8', sun: '#fff6e0', hemi: '#eef8ff', ground: '#c8b088' },
     MarketTown: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     BranchLines: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     Firebreak: { pano: paintAutumnWood, floor: 'grass', nearTiles: 1.4, horizon: 0.44, panoX: 400, fog: '#e8d6b4', sun: '#ffe6bc', hemi: '#fff0d8', ground: '#5d6a2e', extras: 'petals' },

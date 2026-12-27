@@ -250,6 +250,8 @@ window.bgMusic = (function () {
         PennyDrops: 'polder',
         EchoCave: 'bells',
         KoiKoi: 'miyako',
+        Hanahuda: 'slackkey',
+        Lafo: 'slackkey',
         FaceFacts: 'lounge',
         Clatter: 'marimbaplaza',
         MindTheTeeth: 'cooljazz',
