@@ -17,7 +17,6 @@ None open.
 - [ ] **Game review for the games it still skips** — Go, Bao, Omweso, Amazons, Yoté, Senterej and Chinese Checkers aren't reviewed at all (scored at the end, several choices to a turn, or more than two players).
 - [ ] **A stronger Spider computer** — at two and four suits it rarely wins.
 - [ ] **Six Feathers: "Report this question"**: a button that copies the question's number and text to send to Barry. Nothing is sent anywhere.
-- [ ] **A computer that can finish a won game** in Makruk, Sittuyin, Shatar, Senterej and Zamma: it takes most of the pieces and then rarely forces the win. In a small trial (24 December 2026, six games each) all the chess games between Hard and Medium, and Hard and Easy, were draws, and so was Medium against Easy in Zamma.
 
 ## Rules left out, to add later
 

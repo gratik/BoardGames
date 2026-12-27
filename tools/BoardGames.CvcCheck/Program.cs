@@ -114,6 +114,8 @@ sealed class PerSideAi(IAiPlayer inner, Difficulty x, Difficulty o) : IAiPlayer
     // Seats beyond the first two (Hearts, Whist, Mahjong) are always Medium, so "Hard v Medium" seats one Hard.
     private Difficulty For(Player player) => player == Player.X ? x : player == Player.O ? o : Difficulty.Medium;
     public int ChooseMove(Board board, Player player, Difficulty difficulty, IGameRules rules) => inner.ChooseMove(board, player, For(player), rules);
+    public int ChooseMove(Board board, Player player, Difficulty difficulty, IGameRules rules, IReadOnlyList<Board> positions) =>
+        inner.ChooseMove(board, player, For(player), rules, positions);
     public IReadOnlyList<AiMoveEvaluation> GetMoveEvaluations(Board board, Player player, Difficulty difficulty, IGameRules rules) =>
         inner.GetMoveEvaluations(board, player, For(player), rules);
 }

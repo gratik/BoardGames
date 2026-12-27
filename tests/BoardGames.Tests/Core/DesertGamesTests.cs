@@ -205,6 +205,22 @@ public class DesertGamesTests
         Assert.Equal(PieceType.Pawn, board.GetPiece(ZammaRules.Cell(2, 4)));
     }
 
+    [Fact]
+    public void Zamma_MediumTrapsALoneMullahWithThree()
+    {
+        var rules = new ZammaRules(new Random(1));
+        var board = Zamma((8, 0, Player.X, PieceType.King), (8, 4, Player.X, PieceType.King), (7, 7, Player.X, PieceType.King), (2, 5, Player.O, PieceType.King));
+        var side = Player.X;
+        while (rules.CheckResult(board, side) == GameResult.InProgress)
+        {
+            int move = rules.ChooseAiMove(board, side, Difficulty.Medium)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, side);
+            var other = side == Player.X ? Player.O : Player.X;
+            if (rules.CheckResult(board, other) != GameResult.InProgress || rules.GetAvailableMoves(board, other).Count > 0) side = other;
+        }
+        Assert.Equal(GameResult.XWins, rules.CheckResult(board, side));
+    }
+
     // ── Whole games ─────────────────────────────────────────────────
 
     [Theory]

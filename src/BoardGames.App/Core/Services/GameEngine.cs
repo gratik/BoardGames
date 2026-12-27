@@ -209,7 +209,9 @@ public sealed class GameEngine : IGameEngine
         // For now, I'll assume it returns an encoded move or I'll update it soon.
         int encodedMove = Mode == GameMode.PvC && Style != AiStyle.None
             ? _aiPlayer.ChooseStyledMove(Board, CurrentPlayer, _currentRules, Style, _moveHistory.Count > 0 ? _moveHistory[^1] : null)
-            : _aiPlayer.ChooseMove(Board, CurrentPlayer, MoveDifficulty, _currentRules);
+            : _currentRules is IHistoryAiMoveProvider
+                ? _aiPlayer.ChooseMove(Board, CurrentPlayer, MoveDifficulty, _currentRules, _positions)
+                : _aiPlayer.ChooseMove(Board, CurrentPlayer, MoveDifficulty, _currentRules);
         int from = (encodedMove / 10000) - 1;
         int to = encodedMove % 10000;
 
