@@ -1,0 +1,1 @@
+- Fixed: Sprouts answers at once when you point at a spot or draw a line, instead of pausing for a few seconds
