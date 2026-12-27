@@ -179,13 +179,16 @@ public class RoomStorageTests : IDisposable
     [Fact]
     public async Task ARestoredSeat_IsGivenUp_IfItsPlayerNeverComesBack()
     {
+        Timing.LeaveTheTestQueue();
         var store = new MemoryRoomStore();
         var code = (await GameInProgressAsync(Rooms(store))).Code;
         var after = Rooms(store, restoredGrace: TimeSpan.FromMilliseconds(100));
         await after.RestoreAllAsync();
         after.Rejoin(code, "host-id", "c5");
 
-        await Task.Delay(400);
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        while (after.Find(code)!.SeatOf("guest-id") != Player.None && DateTime.UtcNow < deadline)
+            await Task.Delay(10);
         var room = after.Find(code)!;
         Assert.Equal(Player.X, room.SeatOf("host-id")); // came back
         Assert.Equal(Player.None, room.SeatOf("guest-id")); // didn't

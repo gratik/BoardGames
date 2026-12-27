@@ -251,20 +251,25 @@ public class CamelotTests
     [InlineData(Difficulty.Hard)]
     public void TheComputer_PlaysLegalMoves_Quickly(Difficulty difficulty)
     {
-        var board = NewGame();
-        var p = Player.X;
         var slowest = TimeSpan.Zero;
-        for (int ply = 0; ply < 60 && _rules.CheckResult(board, p) == GameResult.InProgress; ply++)
+        Timing.Within(TimeSpan.FromSeconds(8), () =>
         {
-            var watch = Stopwatch.StartNew();
-            var move = _rules.ChooseAiMove(board, p, difficulty);
-            slowest = watch.Elapsed > slowest ? watch.Elapsed : slowest;
-            Assert.NotNull(move);
-            int from = move!.Value / 10000 - 1, to = move.Value % 10000;
-            Assert.Contains(to, _rules.GetValidDestinations(board, from, p));
-            _rules.ExecuteMove(board, from, to, p);
-            if (CamelotRules.Capturing(board) < 0) p = p == Player.X ? Player.O : Player.X;
-        }
+            var board = NewGame();
+            var p = Player.X;
+            slowest = TimeSpan.Zero;
+            for (int ply = 0; ply < 60 && _rules.CheckResult(board, p) == GameResult.InProgress; ply++)
+            {
+                var watch = Stopwatch.StartNew();
+                var move = _rules.ChooseAiMove(board, p, difficulty);
+                slowest = watch.Elapsed > slowest ? watch.Elapsed : slowest;
+                Assert.NotNull(move);
+                int from = move!.Value / 10000 - 1, to = move.Value % 10000;
+                Assert.Contains(to, _rules.GetValidDestinations(board, from, p));
+                _rules.ExecuteMove(board, from, to, p);
+                if (CamelotRules.Capturing(board) < 0) p = p == Player.X ? Player.O : Player.X;
+            }
+            return slowest;
+        });
         Assert.True(slowest < TimeSpan.FromSeconds(8), $"slowest move {slowest.TotalSeconds:0.0}s");
     }
 

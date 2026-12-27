@@ -5,7 +5,7 @@
 <div class="move-history card">
     <div class="history-header">
         <h3 class="history-title">Move History</h3>
-        <span class="history-count">@(History?.Count ?? 0) moves</span>
+        <span class="history-count">@(History?.Count == 1 ? "1 move" : $"{History?.Count ?? 0} moves")</span>
     </div>
 
     @if (History is { Count: > 0 })

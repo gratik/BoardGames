@@ -31,4 +31,24 @@ public class ScriptSanityTests
             .ToList();
         Assert.True(problems.Count == 0, "Declared twice: " + string.Join(", ", problems));
     }
+
+    [Fact]
+    public void EveryGame_HasMusicInAStyleThatExists()
+    {
+        string script = File.ReadAllText(Path.Combine(ScriptsFolder(), "music.js"));
+        string Table(string name)
+        {
+            int start = script.IndexOf($"const {name} = {{", StringComparison.Ordinal);
+            Assert.True(start >= 0, name);
+            return script[start..script.IndexOf("\n    };", start, StringComparison.Ordinal)];
+        }
+
+        var styles = Regex.Matches(Table("STYLES"), @"^        (\w+): \{", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToHashSet();
+        var chosen = Regex.Matches(Table("STYLE_FOR"), @"\b([A-Z]\w*): '(\w+)'").ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
+        var problems = Enum.GetNames<BoardGames.App.Core.Models.GameType>()
+            .Where(g => !chosen.TryGetValue(g, out var style) || !styles.Contains(style))
+            .Select(g => $"{g}: {chosen.GetValueOrDefault(g, "none")}")
+            .ToList();
+        Assert.True(problems.Count == 0, "No such style: " + string.Join(", ", problems));
+    }
 }

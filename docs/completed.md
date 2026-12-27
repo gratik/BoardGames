@@ -10,7 +10,15 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 - **Okey 101.** Hard waits before giving opponents sets to extend and counts which tiles can still complete a set. Against Medium it improved from 608 to 686 wins in 1,200 one-deal games (seeds 1000–1599, both seats, roughly ±3 percentage points).
 
+- **Truco (Argentina).** Added the two-player and partnership game to 30 on the shared Spanish card table with separate Envido and Truco bets and computer players that sample unseen cards.
+- [x] **Backlog brought up to date** (Barry, 2026-12-27): checked against what is built. Finished and repeated entries came out, the 16 countries without a game are in one list, and the world coverage counts were worked out again.
+- [x] **No music at four tables** (2026-12-27): Tilewright, Whispers at Court, Market Town and Continents named a style that `music.js` didn't have, so nothing played. Found during Firebreak's browser checks. `ScriptSanityTests` now checks every game's style.
+- [x] **Lessons stuck at the Deal button** in 24 games, and **buttons that did nothing**: the next round in Muddle and Whispers at Court, swapping in Motley and Wordweave (2026-12-27).
+- [x] **A quicker, sturdier update** (2026-12-27): the 3D smoke test had outgrown the 20-minute limit and stopped a deploy. The games are now shared between three jobs, and a build and deploy takes about 12 minutes.
+- [x] **Tests on a busy PC** (2026-12-27): time limits on computer players are tried three times (`Timing.Within`), and tests that wait for a timer leave xUnit's test threads (`Timing.LeaveTheTestQueue`), where they could wait half a minute behind other classes.
+- [x] **"1 moves"** in the move history (2026-12-27).
 - **Private hands in seats three to six.** Against the computer, a person in one of these seats was treated as the first player, and could be shown that hand instead of their own. Found while building Mus, and fixed for every game in `PieceVisibility.Viewer`.
+- **Mus (Basque Country, Spain).** Added an eight-king partnership game to 40 with repeated draws, four betting rounds, órdago, a shared card table and computers that sample unseen hands. Spain is on the tour. No evidence was found for Andorra.
 - [x] **Six Feathers: Report this question** (2026-12-27): a secondary button copies the question number, subject, text, choices and right answer for Barry to review. Nothing is sent anywhere.
 - **Working together against the board.** Firebreak gives two to four players open hands, a shared wildfire map and a single crew win or loss. It was held back for one update on 2026-12-27: painting its map through the coastline froze Edge for four seconds without a graphics card, which stopped two deploys. The land is now cut to the coast once.
 - **Sprouts held the server up.** Pointing at a spot took the server about three seconds, longer on a busy machine, because every cell asked the rules again what could be clicked and each free cell copied the board. `GameBoard` now asks once for each drawing, which helps every game, and Sprouts checks each cell without a copy. Found when the 3D browser test stopped at the next game's menu.
@@ -420,6 +428,7 @@ Games whose play is unlike anything already here. Barry asked for all of them in
 - [x] **Hanahuda** (2026-12-27, Palau): the flower cards with Palau's sets, for two, three or two pairs. First to 2,000, 1,000 or 5,000, three levels (Medium wins about three games in four against Easy, Hard about seven in ten against Medium), a 3D table by the rock islands, help, history and tutorial. Two drafts by Copilot, then rewritten.
 - [x] **A source for each game's origin** (2026-12-27): the world map and the timeline link to where each game's place and date can be read about (`Core/World/GameSources.cs`, 161 games; three have none). 14 games and variants that had no year now have a first-record date with its source. Chosen from the history pages by Copilot, checked by Claude.
 - [x] **Mangola** (2026-12-27): the four-row sowing game of DR Congo, played as far as Bangui, as a rule set of Omweso. The Central African Republic now has a game.
+- [x] **Konter a Matt** (2026-12-27, Luxembourg): the trick game with three queens that are always trumps, on the shared card table (`KonterRules`). Announcements, lines crossed out and added, nine or five lines, a cloth with roses and the old town on its cliffs. The leaflet its Wikipedia rules come from is no longer online.
 
 ## 22. World map and timeline
 
@@ -543,6 +552,10 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Koi-Koi** (2026-12-27): three house rules as rule sets of six rounds: the sake cup also a plain, no cherry or moon viewing, and a point for the starter when nobody scores.
 - [x] **Continents** (2026-12-27): in the game where you choose your dice, a standing choice to defend with one die or two.
 - [x] **Picnic** (2026-12-27): seven new dishes (eggs, grapes, olives, soup, teapot, checked cloth, ice lollies) and three more menus, one of them chosen by the deal.
+- [x] **Tarok** (2026-12-27): compulsory klop after a score of 0 or a hand without a tarok, and naming a higher game than the one that won the bidding, as a rule set of 12 deals.
+- [x] **Sneezing Dragons** (2026-12-27): a bigger pack with twenty more cards, in the manner of the first expansion, as two more rule sets. It is for 2 to 5, not 6. The still later expansions are left out on purpose.
+- [x] **Five Hundred** (2026-12-27): the game for two, each with ten cards in hand and five face up on five face-down ones.
+- [x] **Zsírozás** (2026-12-27): the four calls partners may make to each other when it is the other's turn, as a rule set.
 
 ## Modern games (from 2026-12-24)
 

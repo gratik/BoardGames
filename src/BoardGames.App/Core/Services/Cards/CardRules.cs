@@ -109,13 +109,14 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
 
     public bool ArePartners(Board board, Player a, Player b) => Valid(board) && Partners(CardTable.Load(board)) && SeatOf(a) % 2 == SeatOf(b) % 2;
 
-    public void InitializeBoard(Board board) { }
+    public virtual void InitializeBoard(Board board) { }
 
     private bool Turn(Board board, Player player, out CardTable t)
     {
         t = null!;
         if (!Valid(board) || player == Player.None) return false;
-        if (board.GetCount(CardTable.NumberStart) / 2 != SeatOf(player)) return false; // the seat to move is the first number
+        int seat = board.GetCount(CardTable.NumberStart) / 2;
+        if ((board.GetCount(CardTable.DoubledCell) > 0 ? seat % 2 : seat) != SeatOf(player)) return false; // the seat to move is the first number
         t = CardTable.Load(board);
         return !(t.Stage == DealStage && Winner(t) != -1);
     }
@@ -261,8 +262,8 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     {
         if (CheckResult(board) == GameResult.InProgress) return null;
         var t = CardTable.Load(board);
-        string N(int seat) => name((Player)(seat + 1));
-        string who = Winner(t) is var w and >= 0 ? Partners(t) ? $"{SideNames(t, w, N)} win. " : $"{N(w)} wins. " : "";
+        string N(int seat) => name((Player)(t.Person(seat) + 1));
+        string who = Winner(t) is var w and >= 0 ? Partners(t) && !t.Doubled ? $"{SideNames(t, w, N)} win. " : $"{N(w)} wins. " : "";
         return Trim($"{who}{HandText(t, N)} {ScoreText(t, N)}");
     }
 
@@ -292,7 +293,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     public string? DescribePhase(Board board, Player toMove, Func<Player, string> name)
     {
         if (!Turn(board, toMove, out var t)) return null;
-        string N(int seat) => name((Player)(seat + 1));
+        string N(int seat) => name((Player)(t.Person(seat) + 1));
         if (t.Stage == DealStage) return t.HandNo == 0 ? "Shuffle the cards and deal." : Trim($"{HandText(t, N)} {ScoreText(t, N)} Deal the next hand.");
         return Trim($"{ScoreText(t, N)} {Prompt(t, N)}");
     }
@@ -302,7 +303,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     public int Columns(int size) => CardTable.Columns;
     public int Rows(int size) => CardTable.Rows;
     public bool HidesInformation => true;
-    public bool IsPrivate(int cell, PieceType piece) => CardTable.IsHandCell(cell) && piece != PieceType.Queen;
+    public bool IsPrivate(int cell, PieceType piece) => CardTable.IsHandCell(cell) && piece is not (PieceType.Queen or PieceType.Bishop);
     /// <summary>Hands partners show each other are marked with a rook.</summary>
     public bool IsSharedWith(Player owner, PieceType piece, Player viewer) => piece == PieceType.Rook && owner != Player.None && viewer != Player.None && Math.Abs(owner - viewer) == 2;
     public bool IsSecret(int cell) => cell >= CardTable.StockStart || cell >= CardTable.NumberStart && cell < CardTable.WhereStart && IsSecretNumber(cell - CardTable.NumberStart);
@@ -318,10 +319,11 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
         if (cell == CardTable.TurnedCell) return count > 0 ? $"Turned up: {Name(count - 1)}" : "No card turned up";
         if (CardTable.IsTableCell(cell))
         {
-            string place = TableWord(CardTable.TableSlot(cell)) ?? "on the table";
+            string place = owner != Player.None && CardTable.TableSlot(cell) is var slot and < 4 && slot % 2 == SeatOf(owner) && slot != SeatOf(owner) ? $"played from {who}'s face-up cards" : TableWord(CardTable.TableSlot(cell)) ?? "on the table";
             return count > 0 ? $"{Name(count - 1)}, {place}" : $"Empty, {place}";
         }
         if (!CardTable.IsHandCell(cell) || piece == PieceType.None) return "Empty";
+        if (visible && owner != Player.None && CardTable.HandSeat(cell) != SeatOf(owner)) return $"{Name(count - 1)}, face up before {who}{(piece == PieceType.Bishop ? ", on a face-down card" : "")}";
         return !visible ? $"{who}'s card, face down" : $"{Name(count - 1)}, {who}'s hand{(piece == PieceType.King ? ", picked" : "")}";
     }
 

@@ -136,7 +136,11 @@ public sealed partial class HomeViewModel
         }
 
         // Tic-Tac-Toe or other placement games (from == -1)
-        if (availableMoves.Contains(-1))
+        if (SelectedGame == GameType.Truco && availableMoves.Contains(index) && index < _engine.Board.CellCount)
+        {
+            await PlayMoveAsync(index, _engine.GetValidDestinations(index).Single());
+        }
+        else if (availableMoves.Contains(-1))
         {
             await PlayMoveAsync(-1, index);
         }
