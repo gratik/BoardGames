@@ -23,6 +23,57 @@ const region = i => (i >= 24 ? 2 : 0) + (i % 8 >= 4 ? 1 : 0);
 const ink = '#183331';
 const label = (c, value, x, y, size, color = ink) => text(c, String(value), x, y, size, color, {font:'sans-serif'});
 
+const shore = [[-6.8,2],[-6,4.3],[-3.6,4.95],[-2.1,4.4],[-.4,5],[1,4.35],[2.6,5],[4.7,4.35],[6.65,3],[6.15,1.6],[6.9,.2],[6,-1.2],[6.95,-3],[6.8,-5.35],[4,-4.85],[3,-4.35],[1.2,-5],[-.4,-4.4],[-2,-5],[-3.5,-4.25],[-5,-4.9],[-6.5,-3.25],[-6.95,-1],[-6.25,.3]];
+
+/** The coastline: a smooth curve through the shore points. */
+function coast(ctx, point) {
+    const at = k => shore[(k + shore.length) % shore.length];
+    ctx.beginPath();
+    ctx.moveTo(...point(...shore[0]));
+    for (let k = 0; k < shore.length; k++) {
+        const [p, q, r, s] = [at(k - 1), at(k), at(k + 1), at(k + 2)];
+        ctx.bezierCurveTo(...point(q[0] + (r[0] - p[0]) / 6, q[1] + (r[1] - p[1]) / 6),
+            ...point(r[0] - (s[0] - q[0]) / 6, r[1] - (s[1] - q[1]) / 6), ...point(...r));
+    }
+    ctx.closePath();
+}
+
+/** The four landscapes. Each spot belongs to the region of its nearest town, so the borders wander between them. */
+function country(ctx, point, res) {
+    const land = [['#78b0a5', '#82b8ad'], ['#5b8455', '#648d5d'], ['#d9bd68', '#dfc474'], ['#ca8e68', '#d19873']], step = .1;
+    const near = (x, z) => {
+        const u = x + .22 * Math.sin(z * 3.1) + .1 * Math.sin(z * 8.3), v = z + .22 * Math.sin(x * 2.7) + .1 * Math.sin(x * 7.1);
+        let best = 0, least = 1e9;
+        sites.forEach(([a, b], i) => { const m = (a - u) ** 2 + (b - v) ** 2; if (m < least) { least = m; best = i; } });
+        return region(best);
+    };
+    for (let x = -7.2; x < 7.2; x += step) for (let z = -5.6; z < 5.4; z += step) {
+        ctx.fillStyle = land[near(x, z)][Math.sin(x * 1.9 + Math.sin(z * 1.4) * 2) > 0 ? 1 : 0];
+        ctx.fillRect(...point(x, z + step), step * res + 1, step * res + 1);
+    }
+    const line = (colour, width, ...path) => {
+        ctx.strokeStyle = colour; ctx.lineWidth = width * res; ctx.lineCap = 'round';
+        ctx.beginPath(); path.forEach((q, k) => k ? ctx.lineTo(...point(...q)) : ctx.moveTo(...point(...q))); ctx.stroke();
+    };
+    for (let k = 0; k < 620; k++) {
+        const x = ((k * .61803) % 1 - .5) * 13.8, z = 5 - ((k * .75488) % 1) * 10.4, h = .13 + k % 4 * .025, r = near(x, z);
+        if (r === 0) { // pools and reeds
+            ctx.fillStyle = 'rgba(48,104,112,.45)'; ctx.beginPath(); ctx.ellipse(...point(x, z), h * 1.3 * res, h * .5 * res, 0, 0, 7); ctx.fill();
+            if (k % 2) for (const d of [-.05, 0, .05]) line('#3d6b55', .022, [x + d, z], [x + d * 1.6, z + h]);
+        } else if (r === 1) { // pines
+            line('#4b3825', .035, [x, z - h * .7], [x, z]);
+            for (const [y, w] of [[-.4, .75], [.15, .55], [.65, .35]]) {
+                ctx.fillStyle = k % 3 ? '#2f5a3c' : '#3a6a44'; ctx.beginPath();
+                ctx.moveTo(...point(x - h * w, z + h * y)); ctx.lineTo(...point(x + h * w, z + h * y)); ctx.lineTo(...point(x, z + h * (y + .85))); ctx.fill();
+            }
+        } else if (r === 2) for (const d of [-.07, 0, .07]) line(k % 2 ? '#a98a37' : '#f0dc99', .024, [x + d * .4, z], [x + d, z + h]); // grass
+        else { // scrub
+            ctx.fillStyle = 'rgba(80,45,30,.25)'; ctx.beginPath(); ctx.ellipse(...point(x + .03, z - .04), h * .8 * res, h * .4 * res, 0, 0, 7); ctx.fill();
+            for (const d of [-.06, .06, 0]) { ctx.fillStyle = d ? '#7d6a3f' : '#92803f'; ctx.beginPath(); ctx.arc(...point(x + d, z + (d ? 0 : .05)), h * .42 * res, 0, 7); ctx.fill(); }
+        }
+    }
+}
+
 function build(B, scene, mats, s) {
     const n = s.players || 2, lift = n * .55 - .9;
     const board = startBoard(B, scene, mats, {
@@ -31,23 +82,13 @@ function build(B, scene, mats, s) {
             speckle(ctx, 14*res, (12.5+n*1.1)*res, '#194552','rgba(0,0,0,.12)','rgba(255,255,255,.1)',20000);
             const point = (x,z) => px(x,z+lift);
             ctx.save();
-            ctx.beginPath();
-            for (const [x,z] of [[-6.8,2],[-6,4.3],[-3.6,4.95],[-2.1,4.4],[-.4,5],[1,4.35],[2.6,5],[4.7,4.35],[6.65,3],[6.15,1.6],[6.9,.2],[6,-1.2],[6.95,-3],[6.8,-5.35],[4,-4.85],[3,-4.35],[1.2,-5],[-.4,-4.4],[-2,-5],[-3.5,-4.25],[-5,-4.9],[-6.5,-3.25],[-6.95,-1],[-6.25,.3]])
-                ctx.lineTo(...point(x,z));
-            ctx.closePath();
-            ctx.strokeStyle='#8cc9c3'; ctx.lineWidth=res*.27; ctx.stroke();
-            ctx.strokeStyle='#fff0bf'; ctx.lineWidth=res*.12; ctx.stroke();
-            ctx.clip();
-            const [cx,cy]=point(0,0);
-            ['#71aaa1','#537953','#d7b85e','#c78962'].forEach((color,r)=>{
-                ctx.fillStyle=color;
-                ctx.fillRect(cx-(r%2?0:8*res),cy-(r<2?8*res:0),8*res,8*res);
-            });
-            for(let k=0;k<750;k++){
-                const x=6.8*Math.sin(k*73), z=5*Math.cos(k*53);
-                const r=(x>0?1:0)+(z<0?2:0);
-                label(ctx,['≈','▲','〃','✤'][r],...point(x,z),res*(.14+k%5*.05),['#427776','#244e39','#997934','#804835'][r]);
+            coast(ctx, point);
+            // Shallows, surf and sand, each narrower than the one below.
+            for (const [colour, width] of [['rgba(140,201,195,.22)', .75], ['rgba(140,201,195,.45)', .42], ['#f3e3b3', .17]]) {
+                ctx.strokeStyle = colour; ctx.lineWidth = res * width; ctx.lineJoin = 'round'; ctx.stroke();
             }
+            ctx.clip();
+            country(ctx, point, res);
             for(const edge of roads.split(' ')){
                 const [a,b]=edge.split('-').map(Number);
                 ctx.beginPath(); ctx.moveTo(...point(...sites[a])); ctx.lineTo(...point(...sites[b]));
@@ -101,9 +142,10 @@ function piece(f, kind, owner, variant) {
     if(type==='job'||type==='card'){
         const job=type==='job', id=n-1;
         const body=job?'#ffdda1':!n?'#26515a':id>=48?'#efc5fa':regions[region(id)];
-        return slab(f,variant,{w:job?2.18:1.36,d:1,body,draw(c,w,h){
+        return slab(f,job?variant+f.ownerHex(i):'veyra-card-'+n,{w:job?2.18:1.36,d:1,body,draw(c,w,h){
             c.fillStyle=body;c.fillRect(0,0,w,h);
             if(job){
+                c.fillStyle=f.ownerHex(i);c.fillRect(0,0,w*.08,h);
                 label(c,'Crew '+i,w/2,h*.24,h*.32);
                 label(c,jobs[n],w/2,h*.69,h*.33);
             }else if(n){
@@ -112,23 +154,47 @@ function piece(f, kind, owner, variant) {
             }
         }});
     }
-    const tint = regions[region(i)];
-    const town = slab(f, 'veyra-' + variant, {
-        w: 1.34, d: .85, h: 0.09, body: tint, res: 150,
+    const tint = regions[region(i)], station = n & 4, fires = n & 3;
+    const town = slab(f, `veyra-town-${i}`, {
+        w: 1.34, d: .85, h: 0.07, body: tint, res: 150,
         draw(ctx, w, h) {
-            ctx.fillStyle = tint;
-            ctx.fillRect(0, 0, w, h);
-            text(ctx, places[i], w / 2, h * 0.24, Math.min(h * 0.45, w * 1.65 / places[i].length), '#142f2c', { font: 'sans-serif' });
-            const crew = [1, 2, 3, 4].filter(k => n & (4 << k)).join('');
-            text(ctx, (n & 4 ? '⌂ ' : '') + crew, w / 2, h * 0.61, h * 0.35, '#183e64', { font: 'sans-serif' });
+            ctx.fillStyle = tint; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = 'rgba(20,47,44,.55)'; ctx.lineWidth = 4; ctx.strokeRect(3, 3, w - 6, h - 6);
+            text(ctx, places[i], w / 2, h * 0.27, Math.min(h * 0.45, w * 1.6 / places[i].length), '#142f2c', { font: 'sans-serif' });
         }
     });
-    for (let k = 0; k < (n & 3); k++) {
-        const flame = f.B.MeshBuilder.CreateCylinder('ember', { height: 0.32, diameterBottom: 0.31, diameterTop: 0.17, tessellation: 8 }, f.scene);
-        flame.position.set((k - ((n & 3) - 1) / 2) * 0.38, 0.25, -0.29);
-        flame.material = f.mats.plastic('#d73813', { gloss: 0.55 });
-        flame.parent = town;
+    // The camera looks almost straight down, so standing figures lean back to show their shape.
+    const stand = (x, z, lean) => {
+        const node = new f.B.TransformNode('veyra-stand', f.scene);
+        node.position.set(x, .12, z); node.rotation.x = lean; node.parent = town;
+        return (make, options, y, material, dx = 0) => {
+            const m = f.B.MeshBuilder[make]('veyra-part', options, f.scene);
+            m.position.set(dx, y, 0); m.material = material; m.parent = node;
+            return m;
+        };
+    };
+    if (station) { // a hut with a pitched roof and a door
+        const add = stand(-.45, -.36, 1.05);
+        add('CreateBox', { width: .27, height: .17, depth: .2 }, .08, f.mats.plastic('#fbf5e4', { gloss: .3 }));
+        add('CreateCylinder', { height: .24, diameter: .42, tessellation: 3 }, .23, f.mats.plastic('#1f5f8b', { gloss: .3 })).rotation.set(Math.PI / 2, 0, Math.PI / 6 + Math.PI);
+        add('CreateBox', { width: .08, height: .12, depth: .22 }, .06, f.mats.plastic('#5a3a22', { gloss: .3 }));
     }
+    for (let k = 0; k < fires; k++) { // an orange flame with a bright heart
+        const add = stand((k - (fires - 1) / 2) * .3 + (station ? .2 : 0), -.27, 1.05);
+        const [outer, inner] = [f.mats.plastic('#e8430c', { gloss: .4, emissive: .35 }), f.mats.plastic('#ffc93c', { gloss: .3, emissive: .7 })];
+        add('CreateSphere', { diameter: .25, segments: 12 }, .06, outer);
+        add('CreateCylinder', { height: .3, diameterBottom: .235, diameterTop: 0, tessellation: 14 }, .24, outer);
+        for (const [y, d, h] of [[.03, .13, 0], [.12, .115, .16]]) {
+            const heart = h ? add('CreateCylinder', { height: h, diameterBottom: d, diameterTop: 0, tessellation: 12 }, y, inner) : add('CreateSphere', { diameter: d, segments: 10 }, y, inner);
+            heart.position.z = -.1;
+        }
+    }
+    const crew = [1, 2, 3, 4].filter(k => n & (4 << k));
+    crew.forEach((k, j) => { // a figure in the player's colour, on the town's upper edge
+        const add = stand((j - (crew.length - 1) / 2) * .32, .54, .95), colour = f.mats.plastic(f.ownerHex(k), { gloss: .6 });
+        add('CreateCylinder', { height: .34, diameterBottom: .29, diameterTop: .1, tessellation: 16 }, .14, colour);
+        add('CreateSphere', { diameter: .21, segments: 12 }, .36, colour);
+    });
     return town;
 }
 
@@ -149,5 +215,10 @@ export default {
         flyIn(r, swapPieces(r, next).filter(([, , now]) => now), v => v, { drop: 0.18, height: 0.18 });
         return true;
     },
-    mark(r, i) { r.ring(i, r.colours.valid, 0.7, 0.07); }
+    mark(r, i) {
+        // An oval round the town or card, above the tiles and clear of the name.
+        const town = i % 18 < 8 && i < 108, ring = r.ring(i, r.colours.valid, 1.22, 0.07);
+        ring.position.y += town ? 0.09 : 0.06;
+        ring.scaling.set(town ? 1.14 : 1.08, 1, town ? 0.76 : 0.8);
+    }
 };
