@@ -532,6 +532,11 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Clatter** (2026-12-27): rule sets with one stick a turn, where the first stick touched is the one pulled.
 - [x] **The Penny Drops** (2026-12-27): rule sets where the other side lines up your pennies, and where a penny home out of order loses at once.
 - [x] **Face Facts** (2026-12-27): a match to three rounds, and questions that join two facts.
+- [x] **Okey** (2026-12-27): Okey 101 is a game of its own (`Okey101Rules`): open with 101 points or five pairs, add to anyone's sets, and count what is left. For one, three or seven deals, and for two pairs of partners.
+- [x] **Remi pe tablă** (2026-12-27): Remi etalat is a game of its own (`RemiEtalatRules`): sets on the table from 50 points up, a row of discards to take from, and jokers that can be freed.
+- [x] **Koi-Koi** (2026-12-27): three house rules as rule sets of six rounds: the sake cup also a plain, no cherry or moon viewing, and a point for the starter when nobody scores.
+- [x] **Continents** (2026-12-27): in the game where you choose your dice, a standing choice to defend with one die or two.
+- [x] **Picnic** (2026-12-27): seven new dishes (eggs, grapes, olives, soup, teapot, checked cloth, ice lollies) and three more menus, one of them chosen by the deal.
 
 ## Modern games (from 2026-12-24)
 

@@ -1,15 +1,17 @@
 // Picnic: a blanket on the grass for each player, the viewer's hand in front. The cells must match PicnicRules.
 import { startBoard, speckle, slab, plate, flatText, swapPieces, flyIn, backPattern, roundRect, text, wrap } from './kit.js';
 
-const N = 24, ZERO = 100, W = 20.4, D = 16.4;
-const NAMES = ['', 'Sandwich', 'Cheese', 'Berries', 'Lemonade', 'Lemonade', 'Lemonade', 'Biscuit', 'Cupcake', 'Slice of cake', 'Cream', 'Pie', 'Basket'];
-const DOES = ['', 'Two: 5', 'Three: 10', '1  3  6  10  15', 'Most: 6. Next: 3', 'Most: 6. Next: 3', 'Most: 6. Next: 3', '1 point', '2 points', '3 points', 'Next cake × 3', 'Counts at the end', 'Later: take two'];
-const ART = ['', '🥪', '🧀', '🍓', '🍋', '🍋', '🍋', '🍪', '🧁', '🍰', '🍦', '🥧', '🧺'];
-const COLOURS = ['', '#3f7fa8', '#d59a1c', '#b8405e', '#6f9c2f', '#6f9c2f', '#6f9c2f', '#a8703d', '#a05aa8', '#7a4632', '#4f9a94', '#c0662c', '#6b5a3a'];
+const N = 24, MENU = 3 * N + 23, ZERO = 100, W = 20.4, D = 16.4;
+const NAMES = ['', 'Sandwich', 'Cheese', 'Berries', 'Lemonade', 'Lemonade', 'Lemonade', 'Biscuit', 'Cupcake', 'Slice of cake', 'Cream', 'Pie', 'Basket', 'Boiled egg', 'Grapes', 'Olives', 'Soup', 'Teapot', 'Checked cloth', 'Ice lolly'];
+const DOES = ['', 'Two: 5', 'Three: 10', '1  3  6  10  15', 'Most: 6. Next: 3', 'Most: 6. Next: 3', 'Most: 6. Next: 3', '1 point', '2 points', '3 points', 'Next cake × 3', 'Counts at the end', 'Later: take two', 'One: −3. More: 7', '1: 2.  2: 6.  3: 0', '1 for each other', '3, if alone', '1 a card, one colour', 'Most colours: 4', 'At the end: 4 = 12'];
+const ART = ['', '🥪', '🧀', '🍓', '🍋', '🍋', '🍋', '🍪', '🧁', '🍰', '🍦', '🥧', '🧺', '🥚', '🍇', '🫒', '🍲', '🫖', '🏁', '🍡'];
+const COLOURS = ['', '#3f7fa8', '#d59a1c', '#b8405e', '#6f9c2f', '#6f9c2f', '#6f9c2f', '#a8703d', '#a05aa8', '#7a4632', '#4f9a94', '#c0662c', '#6b5a3a', '#c79a4b', '#6a4a9c', '#77803a', '#c25a3a', '#3f7d8c', '#b03a3a', '#d0568c'];
 const CHART = [[1, 'Sandwich', 'every two: 5'], [2, 'Cheese', 'every three: 10'], [3, 'Berries', '1, 3, 6, 10, 15'], [4, 'Lemonade', 'most glasses 6, second 3'], [8, 'Cakes', '1, 2 or 3 as shown'], [10, 'Cream', 'the next cake counts three times'],
-    [11, 'Pie', 'after three rounds: most +6, fewest −6'], [12, 'Basket', 'later on, swap it for a second card']];
+    [11, 'Pie', 'after three rounds: most +6, fewest −6'], [12, 'Basket', 'later on, swap it for a second card'], [13, 'Boiled eggs', 'only one: −3; two or more: 7'], [14, 'Grapes', '1: 2 points; 2: 6; 3 or more: 0'], [15, 'Olives', 'each 1 for every other player with olives'],
+    [16, 'Soup', '3, but thrown away if two are laid at once'], [17, 'Teapot', '1 for each card of your commonest colour'], [18, 'Checked cloth', '4 if nobody has more colours'], [19, 'Ice lolly', 'after three rounds: every four 12']];
 
 function where(i) {
+    if (i === MENU) return { kind: 'menu', seat: 0 };
     const row = Math.floor(i / N), c = i % N;
     if (row < 3 && c > 11) { const k = c - 12, seat = 5; return row === 0 ? k < 10 ? { kind: 'hand', seat, k } : { kind: 'pick', seat, k: k - 10 } : row === 1 ? { kind: 'table', seat, k } : k < 3 ? { kind: ['pies', 'points', 'gain'][k], seat } : null; }
     if (row < 4) return c < 10 ? { kind: 'hand', seat: row + 1, k: c } : c < 12 ? { kind: 'pick', seat: row + 1, k: c - 10 } : null;
@@ -22,6 +24,7 @@ const tight = s => (s.players ?? 2) > 4 ? 0.75 : 1; // four others across the ta
 const middle = (r, s) => (r - (s.players ?? 2) / 2) * 6.6 * tight(s);
 
 function place(i, s) {
+    if (i === MENU) return [0, 0.725];
     const { kind, seat, k } = where(i), r = across(seat, s), x = middle(r, s), t = tight(s);
     if (r === 0) return {
         hand: () => [(k - 4.5) * 1.92, -6.6], pick: () => [2.2 + k * 1.3, -3.1], table: () => [-9.1 + (k % 8) * 1.25, k < 8 ? -2.25 : -3.95],
@@ -52,23 +55,28 @@ function build(B, scene, mats, s) {
                 const [cx, cz, w, h] = r === 0 ? [-4.73, -3.1, 10.3, 3.6] : [middle(r, s), 3.9, 6.45 * tight(s), 2.6], [x, y] = px(cx - w / 2, cz + h / 2);
                 gingham(ctx, x, y, w * res, h * res, '#c8453c', res);
             }
-            // What everything is worth.
-            const [x, y] = px(-9.9, 2.05); ctx.fillStyle = 'rgba(252,244,222,0.94)'; roundRect(ctx, x, y, 19.8 * res, 2.65 * res, 16); ctx.fill();
-            CHART.forEach(([c, name, does], k) => {
-                const [cx, cy] = px((k - 3.5) * 2.46, 0.72);
-                ctx.fillStyle = '#000'; ctx.font = `${0.72 * res}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ART[c], cx, cy - 0.78 * res);
-                text(ctx, name, cx, cy - 0.12 * res, 0.32 * res, COLOURS[c]);
-                wrap(ctx, does, cx, cy + 0.26 * res, 2.3 * res, 0.27 * res, '#3a2f20', { weight: 600 });
-            });
         },
     });
     for (let i = 0; i < 8 * N; i++) {
         const w = where(i);
         if (!w || w.seat > n) continue;
+        if (w.kind === 'menu') { board.spot(i, ...place(i, s), 1); continue; }
         const near = across(w.seat, s) === 0, t = near ? 1 : tight(s), size = near ? { hand: 1.8, pick: 1.2, table: 1.18, points: 2, pies: 2, gain: 2 }[w.kind] : { hand: 0.3, pick: 0.4, table: 0.75, points: 2, pies: 2, gain: 1.4 }[w.kind];
         board.spot(i, ...place(i, s), size * t, ['points', 'pies', 'gain'].includes(w.kind) ? 0.8 : size * 1.4 * t);
     }
     return board;
+}
+
+/** What everything on the menu is worth, on a sheet between the blankets. */
+function drawMenu(ctx, menu, w, h) {
+    const res = w / 19.8;
+    ctx.fillStyle = '#fcf4de'; ctx.fillRect(0, 0, w, h);
+    CHART.filter(([c]) => menu >> c & 1).forEach(([c, name, does], k) => {
+        const cx = w / 2 + (k - 3.5) * 2.46 * res, cy = h / 2;
+        ctx.fillStyle = '#000'; ctx.font = `${0.72 * res}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ART[c], cx, cy - 0.78 * res);
+        text(ctx, name, cx, cy - 0.12 * res, 0.32 * res, COLOURS[c]);
+        wrap(ctx, does, cx, cy + 0.26 * res, 2.3 * res, 0.27 * res, '#3a2f20', { weight: 600 });
+    });
 }
 
 function drawCard(ctx, c, w, h) {
@@ -95,7 +103,8 @@ function piece(f, kind, owner, variant) {
     let node;
     if (k === 'none') return root;
     if (k === 'points') node = plate(f, owner, n, n === 1 ? 'point' : 'points', { w, d: 0.95 });
-    else if (k === 'pies') node = plate(f, owner, n, n === 1 ? 'pie' : 'pies', { w, d: 0.95 });
+    else if (k === 'menu') node = slab(f, `picnic-menu-${n}`, { w: 19.8, d: 2.65, h: 0.03, body: '#efe4c8', res: 110, gloss: 0.1, draw: (ctx, cw, ch) => drawMenu(ctx, n, cw, ch) });
+    else if (k === 'pies' || k === 'lollies') node = plate(f, owner, n, k === 'lollies' ? n === 1 ? 'lolly' : 'lollies' : n === 1 ? 'pie' : 'pies', { w, d: 0.95 });
     else if (k === 'gain') node = flatText(f, `gain-${a}-${w}`, `${n < 0 ? '−' : '+'}${Math.abs(n)} this round`, { w: 2.8 * w, d: 0.6, size: 0.32 * w, colour: '#fff7c8' });
     else node = slab(f, `picnic-${n || 'back'}-${w}`, { w, d: w * 1.4, h: 0.04, body: '#f6efdf', res: 200 / w, gloss: 0.35, draw: n ? (ctx, cw, ch) => drawCard(ctx, n, cw, ch) : (ctx, cw, ch) => backPattern(ctx, cw, ch, '#a03a34', 'rgba(255,245,225,0.45)') });
     node.parent = root; node.position.y = +lift;
@@ -105,11 +114,12 @@ function piece(f, kind, owner, variant) {
 export default {
     build, piece, seats: true,
     variant(s, i) {
+        if (i === MENU) return `menu|${s.counts[i] ?? 0}|1|0`;
         const w = where(i), n = s.counts[i] ?? 0, near = across(w.seat, s) === 0, t = tight(s);
         if (w.kind === 'points') return `points|${n - ZERO}|${near ? 2 : 1.9 * t}|0`;
         if (w.kind === 'gain') return `gain|${n - ZERO}|${near ? 1 : t}|0`;
         // The pies on the blanket count with those of the rounds before.
-        if (w.kind === 'pies') { const row = w.seat === 5 ? N + 12 : (w.seat + 3) * N; let pies = n; for (let k = 0; k < (w.seat === 5 ? 12 : 16); k++) if (s.counts[row + k] === 11) pies++; return `pies|${pies}|${near ? 2 : 1.9 * t}|0`; }
+        if (w.kind === 'pies') { const row = w.seat === 5 ? N + 12 : (w.seat + 3) * N; let pies = n; for (let k = 0; k < (w.seat === 5 ? 12 : 16); k++) if (s.counts[row + k] === 11 || s.counts[row + k] === 19) pies++; return `${(s.counts[MENU] ?? 0) >> 19 & 1 ? 'lollies' : 'pies'}|${pies}|${near ? 2 : 1.9 * t}|0`; }
         if (!near && w.kind !== 'table') return `card|0|${0.75 * t}|${(0.012 * (w.k + (w.kind === 'pick' ? 1 : 0))).toFixed(3)}`;
         return `card|${n}|${near ? { hand: 1.8, pick: 1.2, table: 1.18 }[w.kind] : 0.76 * t}|0`;
     },

@@ -203,6 +203,8 @@ dotnet test tests/BoardGames.Tests
 | Tâb | `TabRules` (on `ThrowRace`) | Two players; four rows of 7, 9, 11, 13 or 15 squares, men freed by a tâb, stacks, raids into the enemy row, and no pieces left loses | 12×12 (track, waiting and finished pieces, throws) |
 | Okey | `OkeyRules` (on `RackRummyRules`) | Two to four players; 106 tiles, the okey set by a turned-up tile, sets and runs or seven pairs, 20 points counting down | 25×25 (20×15 shown: calls, table, hands) |
 | Remi pe tablă | `RemiRules` (on `RackRummyRules`) | Two to four players; 106 tiles with two jokers, the atu, and hands worth from 150 to 1,000 points from each player | 25×25 (20×15 shown: calls, table, hands) |
+| Okey 101 | `Okey101Rules` (on `LaidRummyRules`) | Two to four players; 21 tiles each, open with 101 points or five pairs, sets laid on the table and added to, points against you | 32×32 (32×23 shown: table, racks, discards) |
+| Remi etalat | `RemiEtalatRules` (on `LaidRummyRules`) | Two to four players; open with 50 points and a run, any discard may be taken with those after it, jokers freed and laid again | 32×32 (32×23 shown: table, racks, discards) |
 
 ## Core concepts (read these first)
 

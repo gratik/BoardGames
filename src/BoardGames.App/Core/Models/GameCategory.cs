@@ -185,6 +185,8 @@ public static class GameCategories
         [GameType.Tab] = GameCategory.RaceAndDice,
         [GameType.Okey] = GameCategory.CardsAndTiles,
         [GameType.Remi] = GameCategory.CardsAndTiles,
+        [GameType.Okey101] = GameCategory.CardsAndTiles,
+        [GameType.RemiEtalat] = GameCategory.CardsAndTiles,
         [GameType.LastMarble] = GameCategory.Capture,
         [GameType.PennyDrops] = GameCategory.RaceAndDice,
         [GameType.FaceFacts] = GameCategory.Deduction,

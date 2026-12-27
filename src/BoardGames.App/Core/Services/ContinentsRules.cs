@@ -25,8 +25,8 @@ public sealed class ContinentsRules(Random random) : TableGame(random)
     public const int Size = 20, DiceCells = 2 * Size, WorthCell = DiceCells + 5, HandSpots = 12, State = 10 * Size, Deck = 11 * Size, UsedCells = 14 * Size, SeedCell = 17 * Size;
     private const int PhaseCell = State, LeftCell = State + 1, FromCell = State + 2, ToCell = State + 3, SetsCell = State + 4, RoundsCell = State + 5, WonCell = State + 6, SpareCells = State + 7, LastCell = State + 13;
     /// <summary>The region last placed on, and the last march being weighed, each + 1.</summary>
-    private const int PlacedCell = State + 14, ShiftFrom = State + 15, ShiftTo = State + 16, AutoCell = State + 17, DiceCell = State + 18;
-    public const int RestFrom = 10_000, ForMeFrom = 10_001, TradeFrom = 10_002, AgainFrom = 10_003, FightFrom = 10_004, EndFrom = 10_005, BackFrom = 10_006, DiceFrom = 10_010, MarchFrom = 20_000;
+    private const int PlacedCell = State + 14, ShiftFrom = State + 15, ShiftTo = State + 16, AutoCell = State + 17, DiceCell = State + 18, DefenceCell = State + 19;
+    public const int RestFrom = 10_000, ForMeFrom = 10_001, TradeFrom = 10_002, AgainFrom = 10_003, FightFrom = 10_004, EndFrom = 10_005, BackFrom = 10_006, DiceFrom = 10_010, DefendFrom = 10_020, MarchFrom = 20_000;
 
     public static readonly int[] PlayerCounts = [2, 3, 4, 5, 6];
     public static readonly string[] Variants = ["Short game (26 regions)", "The whole world", "The whole world, claiming regions and choosing your dice", "Secret missions"];
@@ -49,7 +49,7 @@ public sealed class ContinentsRules(Random random) : TableGame(random)
         List<int> Row(int first, int n) => [.. Enumerable.Range(first, n).Select(C).Where(x => x > 0).Select(x => x - 1)];
         return new Conquest
         {
-            N = all.Count, Whole = board.Variant > 0, OneByOne = board.Variant == Classic, Auto = C(AutoCell), MostDice = C(DiceCell) is > 0 and var most ? most : 3, Turn = (int)ToAct(board) - 1, Now = (Phase)C(PhaseCell), Left = C(LeftCell), From = C(FromCell) - 1, To = C(ToCell) - 1, Sets = C(SetsCell), Rounds = C(RoundsCell), Won = C(WonCell) == 1,
+            N = all.Count, Whole = board.Variant > 0, OneByOne = board.Variant == Classic, Auto = C(AutoCell), MostDice = C(DiceCell) is > 0 and var most ? most : 3, OneDie = C(DefenceCell), Turn = (int)ToAct(board) - 1, Now = (Phase)C(PhaseCell), Left = C(LeftCell), From = C(FromCell) - 1, To = C(ToCell) - 1, Sets = C(SetsCell), Rounds = C(RoundsCell), Won = C(WonCell) == 1,
             LastA = C(LastCell) / 10, LastB = C(LastCell) % 10, Spare = [.. all.Select(p => C(SpareCells + (int)p - 1))], Owner = [.. Enumerable.Range(0, Regions).Select(r => (int)board[r])], Armies = [.. Enumerable.Range(0, Regions).Select(C)],
             Hand = [.. all.Select(p => Row(HandCell(p, 0), HandSpots))], Pack = Row(Deck, AllCards), Used = Row(UsedCells, AllCards), Dice = [.. Enumerable.Range(DiceCells, 5).Select(C)],
             Mission = board.Variant == Secret ? [.. all.Select(p => C(InfoCell(p, 4)))] : []
@@ -80,7 +80,7 @@ public sealed class ContinentsRules(Random random) : TableGame(random)
             board.SetCount(Deck + k, k < g.Pack.Count ? g.Pack[k] + 1 : 0);
             board.SetCount(UsedCells + k, k < g.Used.Count ? g.Used[k] + 1 : 0);
         }
-        foreach (var (cell, value) in new[] { (PhaseCell, (int)g.Now), (LeftCell, g.Left), (FromCell, g.From + 1), (ToCell, g.To + 1), (SetsCell, g.Sets), (RoundsCell, g.Rounds), (WonCell, g.Won ? 1 : 0), (LastCell, g.LastA * 10 + g.LastB), (AutoCell, g.Auto), (DiceCell, g.MostDice) }) board.SetCount(cell, value);
+        foreach (var (cell, value) in new[] { (PhaseCell, (int)g.Now), (LeftCell, g.Left), (FromCell, g.From + 1), (ToCell, g.To + 1), (SetsCell, g.Sets), (RoundsCell, g.Rounds), (WonCell, g.Won ? 1 : 0), (LastCell, g.LastA * 10 + g.LastB), (AutoCell, g.Auto), (DiceCell, g.MostDice), (DefenceCell, g.OneDie) }) board.SetCount(cell, value);
         SetTurn(board, (Player)(g.Turn + 1));
         if (g.Now == Phase.Over) Finish(board);
     }
@@ -141,6 +141,7 @@ public sealed class ContinentsRules(Random random) : TableGame(random)
                     if (g.Armies[g.From] > 4) yield return new GameAction("Fight on until three are left", FightFrom, 0);
                 }
                 if (g.OneByOne) foreach (int n in new[] { 3, 2, 1 }.Where(n => n != g.MostDice)) yield return new GameAction(n == 1 ? "Throw 1 die at a time" : $"Throw up to {n} dice", DiceFrom + n, 0);
+                if (g.OneByOne) yield return new GameAction((g.OneDie >> g.Turn & 1) == 1 ? "Defend with two dice again" : "Defend with one die from now on", DefendFrom, 0);
                 yield return new GameAction("End turn", EndFrom, 0, Primary: !g.CanFightOn);
                 break;
             case Phase.March:
@@ -156,6 +157,7 @@ public sealed class ContinentsRules(Random random) : TableGame(random)
     protected override void Play(Board board, int from, int to, Player player)
     {
         if (from is > DiceFrom and <= DiceFrom + 3) { board.SetCount(DiceCell, from - DiceFrom); return; }
+        if (from == DefendFrom) { board.SetCount(DefenceCell, board.GetCount(DefenceCell) ^ 1 << (int)player - 1); return; }
         int placed = board.GetCount(PlacedCell) - 1, shiftFrom = board.GetCount(ShiftFrom) - 1, shiftTo = board.GetCount(ShiftTo) - 1;
         foreach (int cell in new[] { PlacedCell, ShiftFrom, ShiftTo }) board.SetCount(cell, 0);
         if (from == BackFrom) return;
@@ -293,6 +295,7 @@ public sealed class ContinentsRules(Random random) : TableGame(random)
             -1 => $"An army to {Names[to]}",
             RestFrom => $"{g.Left} armies to {Names[Math.Max(0, before.GetCount(PlacedCell) - 1)]}",
             ForMeFrom => "Places the armies",
+            DefendFrom => (after.GetCount(DefenceCell) >> (int)mover - 1 & 1) == 1 ? "Will defend with one die" : "Will defend with two dice",
             > DiceFrom and <= DiceFrom + 3 => from == DiceFrom + 1 ? "Will throw 1 die" : $"Will throw up to {from - DiceFrom} dice",
             TradeFrom => $"Hands in cards for {SetWorth(g.Sets)} armies",
             AgainFrom or FightFrom => Fight(g.From, g.To),

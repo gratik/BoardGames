@@ -436,6 +436,16 @@ window.tttSound = (function () {
             voice: 'piano', tune: 'major', root: 62, beat: 0.12,
             land: () => { noise(0.03, { freq: 2300, q: 3, gain: 0.5 }); tone(520, 0.04, { gain: 0.09 }); },
         },
+        Okey101: {
+            // A smooth plastic tile clacks on the table.
+            voice: 'piano', tune: 'major', root: 62, beat: 0.12,
+            land: () => { noise(0.03, { freq: 2300, q: 3, gain: 0.5 }); tone(520, 0.04, { gain: 0.09 }); },
+        },
+        RemiEtalat: {
+            // A smooth plastic tile clacks on the table.
+            voice: 'piano', tune: 'major', root: 62, beat: 0.12,
+            land: () => { noise(0.03, { freq: 2300, q: 3, gain: 0.5 }); tone(520, 0.04, { gain: 0.09 }); },
+        },
         Wordweave: {
             // A wooden letter set down.
             voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.13,

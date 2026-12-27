@@ -229,6 +229,8 @@ window.bgMusic = (function () {
         Tab: 'andalus',
         Okey: 'andalus',
         Remi: 'polder',
+        Okey101: 'andalus',
+        RemiEtalat: 'polder',
         Zamma: 'andalus',
         UnderTheLog: 'marimbaplaza',
         Dameo: 'polder',

@@ -437,4 +437,20 @@ public class KoiKoiTests(ITestOutputHelper output)
         output.WriteLine($"Slowest move: {slowest:0.00} s");
         Assert.True(slowest < 5); // it takes well under a second alone; the tests run side by side
     }
+
+    [Theory]
+    [InlineData(new[] { 3, 4, 7, 8, 11, 12, 15, 16, 33, 44 }, 0, "")]
+    [InlineData(new[] { 3, 4, 7, 8, 11, 12, 15, 16, 33, 44 }, K.SakeIsPlain, "Ten plains 1")]
+    [InlineData(new[] { 9, 29, 33, 45 }, K.NoViewing, "Three brights 5")]
+    public void HouseRules_ChangeTheSets(int[] cards, int variant, string expected) =>
+        Assert.Equal(expected, string.Join(", ", K.SetsIn(cards, variant).Select(s => $"{s.Name} {s.Points}")));
+
+    [Fact]
+    public void AHouseRule_GivesTheStarterAPoint_WhenNobodyScores()
+    {
+        var (rules, board) = Table([47], [], [], [13], variant: K.StarterPoint);
+        board.SetCount(K.RoundStarter, (int)Player.O);
+        PlayCard(rules, board, Player.X, 0, 0);
+        Assert.Equal((0, 1), (rules.ScoreOf(board, Player.X), rules.ScoreOf(board, Player.O)));
+    }
 }

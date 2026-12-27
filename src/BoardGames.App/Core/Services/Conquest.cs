@@ -48,6 +48,7 @@ public sealed class Conquest
     public bool OneByOne;                                 // the long start: regions claimed, and armies placed, one at a time in turn
     public int Auto;                                      // a bit for each player who lets the rest of the first armies place themselves
     public int MostDice = 3;                              // how many dice the attacker means to throw at most
+    public int OneDie;                                    // a bit for each player who throws only one die in defence
     public int[] Mission = [];                            // a number in Missions + 1 each, or nothing when there are none
     public List<int>[] Hand = [];
     public List<int> Pack = [], Used = [];
@@ -121,7 +122,7 @@ public sealed class Conquest
     public Conquest Copy() => new()
     {
         N = N, Turn = Turn, Left = Left, From = From, To = To, Sets = Sets, Rounds = Rounds, LastA = LastA, LastB = LastB, Now = Now, Won = Won, Whole = Whole, Owner = [.. Owner], Armies = [.. Armies], Spare = [.. Spare],
-        OneByOne = OneByOne, Auto = Auto, MostDice = MostDice, Mission = [.. Mission],
+        OneByOne = OneByOne, Auto = Auto, MostDice = MostDice, OneDie = OneDie, Mission = [.. Mission],
         Hand = [.. Hand.Select(h => new List<int>(h))], Pack = [.. Pack], Used = [.. Used], Dice = [.. Dice]
     };
 
@@ -258,7 +259,7 @@ public sealed class Conquest
 
     private void Throw(Random rng)
     {
-        int a = Math.Min(MostDice, Armies[From] - 1), d = Math.Min(2, Armies[To]);
+        int a = Math.Min(MostDice, Armies[From] - 1), d = Math.Min(Owner[To] > 0 && (OneDie >> Owner[To] - 1 & 1) == 1 ? 1 : 2, Armies[To]);
         Array.Clear(Dice);
         for (int k = 0; k < a; k++) Dice[k] = rng.Next(6) + 1;
         for (int k = 0; k < d; k++) Dice[3 + k] = rng.Next(6) + 1;

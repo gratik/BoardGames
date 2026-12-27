@@ -166,5 +166,7 @@ public enum GameType
     KoiKoi,
     Lafo,
     Hanahuda,
-    Firebreak
+    Firebreak,
+    Okey101,
+    RemiEtalat
 }
