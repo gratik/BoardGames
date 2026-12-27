@@ -100,7 +100,7 @@ public sealed partial class HomeViewModel : IDisposable
     public bool IsOnlinePlayable => GameCatalog.IsOnlinePlayable(SelectedGame);
 
     /// <summary>The player counts the current game offers; the header shows a picker when there is a choice.</summary>
-    public IReadOnlyList<int> PlayerCounts => GameCatalog.Get(SelectedGame).SupportedPlayerCounts;
+    public IReadOnlyList<int> PlayerCounts => GameCatalog.Get(SelectedGame).PlayerCountsFor(Variant);
     public bool IsPlayerCountSupported => PlayerCounts.Count > 1 && Room is null; // a room keeps the count it was made with
 
     private BoardConfiguration BoardConfig
@@ -501,6 +501,12 @@ public sealed partial class HomeViewModel : IDisposable
         EndPuzzle();
         Variant = variant;
         BoardSize = GameCatalog.Get(SelectedGame).BoardSizeFor(variant);
+        if (!PlayerCounts.Contains(PlayerCount)) // rules for another number of players
+        {
+            PlayerCount = PlayerCounts.Contains(GameCatalog.Get(SelectedGame).DefaultPlayers) ? GameCatalog.Get(SelectedGame).DefaultPlayers : PlayerCounts.Min();
+            if (!PlayerTurns.InPlay(PlayerCount).Contains(HumanSide)) HumanSide = Player.X;
+            AssignAiNamesIfNeeded();
+        }
         await StartNewGameAsync();
     }
 

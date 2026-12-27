@@ -27,12 +27,14 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
 
     public abstract GameType Type { get; }
     protected abstract int GridSize { get; }
+    /// <summary>For a game whose rule sets are played on boards of different sizes.</summary>
+    protected virtual int GridSizeFor(int variant) => GridSize;
     protected virtual int MostPlayers => 4;
     protected virtual string DealLabel => "Deal";
 
     // ── The turn ────────────────────────────────────────────────────
 
-    protected bool IsValidBoard(Board board) => board.Size == GridSize && board.Depth == 1;
+    protected bool IsValidBoard(Board board) => board.Size == GridSizeFor(board.Variant) && board.Depth == 1;
     protected int PlayersIn(Board board) => Math.Clamp(board.Players, 2, MostPlayers);
     protected IReadOnlyList<Player> Everyone(Board board) => PlayerTurns.InPlay(PlayersIn(board));
     public static int TurnCellOf(Board board) => board.CellCount - 1;

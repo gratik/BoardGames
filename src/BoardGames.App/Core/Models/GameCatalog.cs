@@ -50,6 +50,9 @@ public sealed record GameDescriptor(
     /// <summary>The player counts on offer (just 2 for most games).</summary>
     public IReadOnlyList<int> SupportedPlayerCounts => PlayerCounts ?? [2];
 
+    /// <summary>The player counts for one of its rule sets.</summary>
+    public IReadOnlyList<int> PlayerCountsFor(int variant) => (Variants is { } v && variant >= 0 && variant < v.Count ? v[variant].Players : null) ?? SupportedPlayerCounts;
+
     /// <summary>How many play when nothing else is chosen: two if the game allows it, else the fewest it allows (Hearts: four).</summary>
     public int DefaultPlayers => UsualPlayers ?? (SupportedPlayerCounts.Contains(2) ? 2 : SupportedPlayerCounts.Min());
 
@@ -64,7 +67,8 @@ public sealed record GameDescriptor(
 /// <summary>One set of rules for a game that offers several (Draughts: English, International…).</summary>
 /// <param name="Name">What the rules choice calls it.</param>
 /// <param name="BoardSize">The board it is played on.</param>
-public sealed record GameVariant(string Name, int BoardSize);
+/// <param name="Players">How many can play by these rules, when that isn't the same as for the game.</param>
+public sealed record GameVariant(string Name, int BoardSize, IReadOnlyList<int>? Players = null);
 
 /// <summary>
 /// The game registry: one entry per game, in menu order. The header's game list, the help
@@ -531,7 +535,8 @@ public static class GameCatalog
             PlayerCounts: [2, 3, 4], Variants: new[] { "Morning mist", "Dry spell", "Gale warning" }.Select(v => new GameVariant(v, FirebreakRules.Size)).ToList()),
         new(GameType.Landfall, "Landfall", typeof(LandfallRules), LandfallRules.Size,
             Icon: "⛺", Tagline: "Settle a new island: gather timber, clay, wool, grain and ore, trade, build, and mind the smuggler. In the family of Catan",
-            PlayerCounts: LandfallRules.PlayerCounts),
+            PlayerCounts: LandfallRules.PlayerCounts,
+            Variants: LandfallRules.Variants.Select((v, i) => new GameVariant(v, LandfallRules.SizeFor(i), i == LandfallRules.LargerIsland ? LandfallRules.LargePlayers : null)).ToList()),
         new(GameType.Continents, "Continents", typeof(ContinentsRules), ContinentsRules.Size,
             Icon: "🌍", Tagline: "Armies, dice and cards on a map of the world, for up to six. A short game, or on to the last. In the family of Risk",
             PlayerCounts: ContinentsRules.PlayerCounts, Variants: ContinentsRules.Variants.Select(v => new GameVariant(v, ContinentsRules.Size)).ToList()),
