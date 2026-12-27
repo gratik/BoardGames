@@ -370,7 +370,7 @@ A map of the world drawn from the outlines of the world map (`modern/continentsM
 
 ## Firebreak
 
-Veyra’s coastline, four landscapes, two public tracks, supply strip and crew cards are drawn in `modern/firebreak.js`. The town names and stride of 18 match `FirebreakRules`. Each tile shows red fire pegs, a station symbol and crew numbers. RoadList drives breadth-first distances and a test compares the renderer copy. The eight spare columns hold open card slots. Cell 178 draws the tracks. The two packs and shuffle state stay in secret cells.
+Veyra’s coastline, four landscapes, two public tracks, supply strip and crew cards are drawn in `modern/firebreak.js`. The town names and stride of 18 match `FirebreakRules`. Each region is painted with its terrain inside a wandering border, and each town shows its flames, a hut for a station and a figure in the player’s colour for each crew. A raised oval marks the towns and cards you can choose. RoadList drives breadth-first distances and a test compares the renderer copy. The eight spare columns hold open card slots. Cell 178 draws the tracks. The two packs and shuffle state stay in secret cells.
 
 ## Blackthorn Manor
 
