@@ -29,12 +29,12 @@ export function read(s) {
         const hidden = !s.pieces[wheelCell(side, 0)], home = hidden ? Array.from({ length: n(WAIT + side * N + HOME) }, (_, k) => k + 1) : [1, 2, 3, 4, 5].filter(p => !out.has(p));
         return { hidden, wheels, wait, home };
     });
-    return { order: s.variant === 1 || s.variant === 3, stand: [0, 1, 2, 3, 4].map(w => n(STAND + w)), rest: n(REST) - 1, count: n(COUNT), sides };
+    return { order: [1, 3, 4, 5].includes(s.variant), strict: s.variant === 5, stand: [0, 1, 2, 3, 4].map(w => n(STAND + w)), rest: n(REST) - 1, count: n(COUNT), sides };
 }
 
-const copy = t => ({ ...t, stand: [...t.stand], sides: t.sides.map(f => ({ hidden: f.hidden, wheels: f.wheels.map(w => [...w]), wait: [...f.wait], home: [...f.home] })) });
+const copy = t => ({ ...t, stand: [...t.stand], sides: t.sides.map(f => ({ ...f, wheels: f.wheels.map(w => [...w]), wait: [...f.wait], home: [...f.home] })) });
 const isNotch = (t, side, w, at) => { const turned = t.stand[seen(side, w)]; return NOTCHES[w].includes(mod(side === 0 ? at - turned : at + turned)); };
-const won = t => t.sides.some(f => f.home.length === 5);
+const won = t => t.sides.some(f => f.home.length === 5 || f.lost);
 
 /** One click of a wheel (named as the first side sees it), way 1 for clockwise as the first side sees it or -1. Changes t. */
 function click(t, wheel, way) {
@@ -50,7 +50,9 @@ function click(t, wheel, way) {
                 const p = f.wheels[b][6];
                 if (!p) continue;
                 f.wheels[b][6] = 0; more = true;
-                (t.order && p !== f.home.length + 1 ? f.wait : f.home).push(p);
+                const early = t.order && p !== f.home.length + 1;
+                (early ? f.wait : f.home).push(p);
+                if (early && t.strict) f.lost = true;
             }
             for (const [from, at, to, into] of DROPS) if (f.wheels[from][at] && free(to, into)) { f.wheels[to][into] = f.wheels[from][at]; f.wheels[from][at] = 0; more = true; }
             for (const top of w === 1 ? [1, 0] : [0, 1]) if (f.wait.length && free(top, 0)) { f.wheels[top][0] = f.wait.shift(); more = true; }

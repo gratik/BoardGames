@@ -59,11 +59,9 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Okey**: Okey 101, where hands are laid out on the table from 101 points up.
 - [ ] **Remi pe tablă**: the version laid out on the table (*etalat*).
 - [ ] **Last Marble Standing**: the original's rule that only the slide just pushed stays put (ours rests the last three, as games didn't end otherwise).
-- [ ] **The Penny Drops**: the original's game for two pairs, two sets of pennies each, the other side choosing the order your pennies start in, and losing at once when a penny comes home out of order (ours goes back to the top). In the original a turn need not drop anything (ours must when it can, as games didn't end otherwise).
-- [ ] **Face Facts**: a match over several rounds, and questions of your own or two joined together.
-- [ ] **Clatter**: the original's one pull a turn, and having to pull a stick once it is touched.
+- [ ] **The Penny Drops**: the original's game for two pairs, two sets of pennies each. In the original a turn need not drop anything (ours must when it can, as games didn't end otherwise).
+- [ ] **Face Facts**: typing questions of your own.
 - [ ] **Mind the Teeth** and **Grumpy Donkey**: online, the steady-hand results are trusted from the player's browser.
-- [ ] **Grumpy Donkey**: putting the saddle on first, and a switch for how touchy the donkey is.
 - [ ] **Rattletrap**: the original's board of squares with a die, building one set machine piece by piece, and being out once caught, were left out on purpose. The aim is trusted from the player's browser online. The move list and the win tune tell how a run ends a moment before the marble lands.
 - [ ] **Market Town**: showing or hiding the Watchdog by choice (it always guards), holding coins back, and the action cards of the later sets.
 - [ ] **Branch Lines**: the ferries, tunnels and stations of the later maps.

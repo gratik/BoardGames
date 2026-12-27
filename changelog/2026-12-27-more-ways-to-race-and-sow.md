@@ -11,3 +11,7 @@
 - New: Branch Lines is for up to five, and you can pay with more engines than you need
 - New: In Landfall you can ask for one card more before you agree to a trade, or offer a trade to one player only
 - New: In Blackthorn Manor you can write your own marks in the notebook, and play a stricter game where people block the way
+- New: Face Facts can be a match to three rounds, or let one question join two facts
+- New: In The Penny Drops the other side can line up your pennies, or one home out of order can lose the game
+- New: Clatter can be played with one stick a turn, where the first you touch is the one you pull
+- New: Grumpy Donkey comes easy-going, touchy, or with the saddle loaded first

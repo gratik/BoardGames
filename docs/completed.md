@@ -516,6 +516,10 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Branch Lines** (2026-12-27): five can play, and a line can be paid for with more engines than needed.
 - [x] **Landfall** (2026-12-27): whoever is asked for a trade can want one card more, and an offer can be for one player only.
 - [x] **Blackthorn Manor** (2026-12-27): your own marks in the notebook, and a stricter rule set where people block corridors and doors and every card is dealt out.
+- [x] **Grumpy Donkey** (2026-12-27): rule sets for an easy-going or a touchy donkey, and for loading the saddle first.
+- [x] **Clatter** (2026-12-27): rule sets with one stick a turn, where the first stick touched is the one pulled.
+- [x] **The Penny Drops** (2026-12-27): rule sets where the other side lines up your pennies, and where a penny home out of order loses at once.
+- [x] **Face Facts** (2026-12-27): a match to three rounds, and questions that join two facts.
 
 ## Modern games (from 2026-12-24)
 
