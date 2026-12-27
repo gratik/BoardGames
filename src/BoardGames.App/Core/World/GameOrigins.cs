@@ -129,6 +129,7 @@ public static class GameOrigins
         O(GameType.Sueca, "Portugal", "Traditional", null, "PT", "PT BR AO MZ"),
         O(GameType.Mus, "Basque Country, Spain", "Traditional", null, "ES", "ES"),
         O(GameType.Truco, "Argentina", "Traditional", null, "AR", "AR"),
+        O(GameType.Kwin, "Papua New Guinea", "Traditional", null, "PG"),
         O(GameType.Truco, "Paraguay", "Traditional", null, "PY", variant: "Paraguay, with Flor (to 20)"),
         O(GameType.Konter, "Luxembourg", "Traditional", null, "LU"),
         O(GameType.Tarneeb, "The Levant", "Traditional", null, "SY LB JO PS", "SY LB JO PS"),

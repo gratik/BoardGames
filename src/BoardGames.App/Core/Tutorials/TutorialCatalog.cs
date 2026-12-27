@@ -1227,6 +1227,15 @@ public static class TutorialCatalog
             Play("Back your side or pass. With eight kings, threes are kings and twos are aces. With four, both keep their own rank."),
             Say("If both sides accept an órdago, this one contest decides the game. " + Finish),
         ]),
+        new(GameType.Kwin,
+        [
+            Say("Everyone plays alone and holds seven cards. Be the first with only one card left, or none."),
+            Play("Shuffle and deal. The player after the dealer begins."),
+            Say("On your turn, take a card. You may take the last discard only to lay it at once in a set with two cards of yours."),
+            Say("A set is three cards of one rank, or three in a row in one suit. A row may go round the corner: king, ace, 2."),
+            Play("Lay sets if you like. Then throw a card away: pick it, then the discard pile."),
+            Say("Laying a set is a kick. After that anyone may add a fourth card to it, so it can pay to keep a set in your hand. " + Finish),
+        ]),
         new(GameType.Konter,
         [
             Say("Konter a Matt is for four in two partnerships: you and player 3, sitting opposite, against O and player 4."),

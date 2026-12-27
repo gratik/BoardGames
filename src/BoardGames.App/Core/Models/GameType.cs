@@ -172,5 +172,6 @@ public enum GameType
     Mus,
     Truco,
     Konter,
-    Kharbga
+    Kharbga,
+    Kwin
 }
