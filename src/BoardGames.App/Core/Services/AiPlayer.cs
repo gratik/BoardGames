@@ -45,6 +45,11 @@ public sealed class AiPlayer : IAiPlayer
     }
 
     /// <inheritdoc/>
+    public int ChooseMove(Board board, Player player, Difficulty difficulty, IGameRules rules, IReadOnlyList<Board> positions) =>
+        rules is IHistoryAiMoveProvider provider && provider.ChooseAiMove(board, player, difficulty, positions) is int move
+            ? move : ChooseMove(board, player, difficulty, rules);
+
+    /// <inheritdoc/>
     public int ChooseStyledMove(Board board, Player player, IGameRules rules, AiStyle style, int? lastMove)
     {
         if (style == AiStyle.None) return ChooseMove(board, player, Difficulty.Medium, rules);

@@ -221,6 +221,21 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
 
         public Position Play(Turn move) => move.After;
 
+        /// <summary>Whether the side to move has the better of an ending: few enemies left, and at least twice their strength.</summary>
+        public bool Finishing
+        {
+            get
+            {
+                int mine = 0, theirs = 0, enemies = 0;
+                foreach (int piece in At)
+                {
+                    int strength = Math.Abs(piece) switch { 1 => 1, 2 => 4, _ => 0 };
+                    if (Math.Sign(piece) == Side) mine += strength; else { theirs += strength; enemies += piece == 0 ? 0 : 1; }
+                }
+                return enemies <= 6 && mine >= theirs * 2;
+            }
+        }
+
         private GameResult? _result;
 
         public GameResult Result() => _result ??= FirstSteps().Count == 0 ? XMoves ? GameResult.OWins : GameResult.XWins
@@ -326,9 +341,11 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
     {
         if (For(board, player) is not { } start) return null;
         var turns = start.Moves();
+        // A won game still has to be finished: with few pieces left even Medium looks far enough ahead to trap a mullah.
+        var (depth, limit) = difficulty switch { Difficulty.Easy => (1, 800), Difficulty.Medium => start.Finishing ? (8, 500) : (2, 800), _ => (10, 800) };
         var pick = difficulty == Difficulty.Easy && _random.Next(3) == 0
             ? turns[_random.Next(turns.Count)]
-            : TurnSearch.Best<Position, Turn>(start, difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => 2, _ => 10 }, 800, _random);
+            : TurnSearch.Best<Position, Turn>(start, depth, limit, _random);
         return (CellOf(pick.From, board.Size) + 1) * 10000 + CellOf(pick.FirstTo, board.Size);
     }
 

@@ -18,6 +18,13 @@ public interface IAiPlayer
     int ChooseMove(Board board, Player player, Difficulty difficulty, IGameRules rules);
 
     /// <summary>
+    /// The same, for rules whose computer also looks at the game so far (<see cref="IHistoryAiMoveProvider"/>).
+    /// <paramref name="positions"/> are the board at the start and after every move since.
+    /// </summary>
+    int ChooseMove(Board board, Player player, Difficulty difficulty, IGameRules rules, IReadOnlyList<Board> positions) =>
+        ChooseMove(board, player, difficulty, rules);
+
+    /// <summary>
     /// Chooses a move in a personality's <paramref name="style"/>, on top of Medium play.
     /// <paramref name="lastMove"/> is the move just played, for the copycat.
     /// </summary>
