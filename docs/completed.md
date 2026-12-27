@@ -4,7 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
-- [x] **Botifarra** (2026-12-27, Catalonia and Andorra): after pagat.com, on the shared card table (`BotifarraRules`), with every duty or with free discards, to 101 or 51. Medium won about 63% of 400 matches to 51 against Easy.
+- [x] **Botifarra** (2026-12-27, Catalonia and Andorra): after pagat.com, on the shared card table (`BotifarraRules`), with every duty or with free discards, to 101 or 51. Medium won 239 of 400 matches against Easy.
 - [x] **Kwin** (2026-12-27, Papua New Guinea): the card game of Goroka from Anthony Pickles's fieldwork, on the shared card table (`KwinRules`). Two sets lie before each seat, anyone adds a fourth card, one card left wins. The computers count the cards a hand still lacks; Medium won 177 of 400 against three Easy players and Hard 133 of 400 against three Medium ones (100 would be even).
 - **Mus**. Added best of three with games on the slate, four kings and four aces, optional Juego Real and a number picker for bets and raises.
 - [x] **Truco with Flor, and Paraguay** (2026-12-27): two more rule sets, from pagat.com, a Paraguayan tournament's rules and the blog of a Paraguayan Truco app. The seats that hold a Flor speak in a stage of its own before play.
