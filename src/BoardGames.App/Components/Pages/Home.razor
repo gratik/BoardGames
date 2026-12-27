@@ -507,6 +507,14 @@ else
                         <TurnClock TimeLeft="() => ViewModel.RoundLeft" />
                     }
                     <span>@ViewModel.PhaseHint</span>
+                    @if (ViewModel.OfferQuietWeis)
+                    {
+                        <label class="quiet-weis"><input type="checkbox" @bind="ViewModel.QuietWeis" /> Keep my Weis quiet</label>
+                    }
+                    @if (ViewModel.Engine.Rules is HanahudaRules && actions.Any(action => action.From == HanahudaRules.Order))
+                    {
+                        <strong>The last card is the @KoiKoiRules.CardName(ViewModel.Engine.Board.GetCount(HanahudaRules.PackStart + HanahudaRules.Cards - 1))</strong>
+                    }
                     @if (ViewModel.Engine.Rules is FirebreakRules crew)
                     {
                         <FirebreakControls @key="ViewModel.Engine.MoveHistory.Count" Actions="actions" Play="ViewModel.PerformActionAsync"

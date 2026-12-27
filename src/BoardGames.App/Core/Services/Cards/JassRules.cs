@@ -57,6 +57,40 @@ public sealed class JassRules(Random random) : TrickRules(random)
     private static bool Done(CardTable t, int side, int row) => (t.Score(DoneScore + side) >> row & 1) == 1;
     private static bool AllDone(CardTable t, int side) => t.Score(DoneScore + side) == 255;
     private static bool HasWeis(CardTable t) => t.Variant is not (Differenzler or Coiffeur);
+    private const int DeferredAt = CardTable.Free + 18, SilentAt = CardTable.Free + 19;
+    public const int SilentFrom = 1000;
+    protected override int DealVersionSlot(CardTable t) => HasWeis(t) ? DeferredAt : -1;
+    protected override bool IsSecretNumber(int number) => number == SilentAt;
+
+    public static bool PrivateWeis(Board board) => board.GetCount(CardTable.NumberStart + DeferredAt) != 0;
+
+    public static bool CanKeepQuiet(CardTable t) => t.Numbers[DeferredAt] != 0 && t.Stage == PlayStage
+        && t.Hands[t.Turn].Count == 9 && Melds(t.Hands[t.Turn], Contract(t), t.Variant == Sidi).Count != 0;
+
+    protected override IReadOnlyList<int>? ExtraDestinations(CardTable t, int from)
+    {
+        int cell = from - SilentFrom;
+        if (!CardTable.IsHandCell(cell)) return null;
+        int slot = CardTable.HandSlot(cell);
+        return CardTable.HandSeat(cell) == t.Turn && CanKeepQuiet(t) && slot < 9 && Legal(t).Contains(t.Hands[t.Turn][slot])
+            ? [CardTable.TableCell(t.Turn)] : [];
+    }
+
+    protected override int DecodeSource(CardTable t, int from)
+    {
+        if (!CardTable.IsHandCell(from - SilentFrom)) return from;
+        t.Numbers[SilentAt] |= 1 << t.Turn;
+        return from - SilentFrom;
+    }
+
+    protected override int HideMore(CardTable t, int me, List<int> pool)
+    {
+        if (t.Numbers[DeferredAt] == 0) return 0;
+        t.Numbers[SilentAt] &= 1 << me;
+        pool.Sort();
+        return 0;
+    }
+
     protected override IReadOnlyList<int> PackCards => AllCards;
     protected override double TrickWorth(CardTable t) => 2;
 
@@ -153,7 +187,7 @@ public sealed class JassRules(Random random) : TrickRules(random)
         t.Numbers[ContractAt] = contract + 1;
         t.Numbers[NamedByAt] = t.Turn;
         t.Plates[t.Turn] = contract <= 3 ? CardWords.Plate("trumps", -1, contract) : CardWords.Plate(contract == Obenabe ? "big" : "small");
-        if (HasWeis(t)) ScoreWeis(t);
+        if (HasWeis(t) && t.Numbers[DeferredAt] == 0) ScoreWeis(t);
         Lead(t, t.Next(t.Dealer));
         if (Reached(t)) Finish(t);
     }
@@ -250,19 +284,27 @@ public sealed class JassRules(Random random) : TrickRules(random)
     /// <summary>The side with the best meld scores all of its own; among equals, the one who plays first.</summary>
     private static void ScoreWeis(CardTable t)
     {
+        List<Weis> Announced(int seat)
+        {
+            if ((t.Numbers[SilentAt] & (1 << seat)) != 0) return [];
+            var hand = t.Hands[seat];
+            return Melds(t.Numbers[DeferredAt] == 0 ? hand : [.. hand, t.Table[seat]], Contract(t), t.Variant == Sidi);
+        }
+        var announcements = Enumerable.Range(0, 4).Select(Announced).ToArray();
+        t.Numbers[SilentAt] = 0;
         int contract = Contract(t), best = -1, holder = -1;
         for (int k = 1; k <= 4; k++)
         {
             int seat = (t.Dealer + k) % 4;
-            foreach (var m in Melds(t.Hands[seat], contract, t.Variant == Sidi)) if (m.Key > best) { best = m.Key; holder = seat; }
+            foreach (var m in announcements[seat]) if (m.Key > best) { best = m.Key; holder = seat; }
         }
         if (holder < 0) return;
         int total = 0;
         foreach (int seat in new[] { holder, (holder + 2) % 4 })
-            foreach (var m in Melds(t.Hands[seat], contract, t.Variant == Sidi))
+            foreach (var m in announcements[seat])
             {
                 total += m.Points;
-                foreach (int c in m.Cards) t.Where[c] = CardTable.InHand + seat + 1; // shown to everyone
+                foreach (int c in m.Cards.Where(t.Hands[seat].Contains)) t.Where[c] = CardTable.InHand + seat + 1; // shown to everyone
             }
         t.Numbers[WeisAt] = total;
         t.Numbers[WeisSeatAt] = holder + 1;
@@ -307,6 +349,7 @@ public sealed class JassRules(Random random) : TrickRules(random)
 
     protected override void AfterTrick(CardTable t, int winner, IReadOnlyList<(int Seat, int Card)> trick)
     {
+        if (t.Numbers[DeferredAt] != 0 && t.Hands[winner].Count == 8) ScoreWeis(t);
         if (t.Hands[winner].Count == 0) AddPoints(t, winner, 5);
     }
 
@@ -467,6 +510,13 @@ public sealed class JassRules(Random random) : TrickRules(random)
     private static string NameLabel(CardTable t, int code) => code == Push ? "Push to your partner"
         : code - NameGame <= 3 ? $"{Card.Suits[code - NameGame]} {Capital(Card.SuitWords[code - NameGame])} (×{Times(t, code - NameGame)})"
         : $"{ContractWord(code - NameGame)} (×{Times(t, code - NameGame)})";
+
+    protected override string Tell(CardTable before, CardTable after, int code)
+    {
+        string text = base.Tell(before, after, code);
+        return before.Stage == PlayStage && before.Numbers[WeisAt] == 0 && after.Numbers[WeisAt] > 0
+            ? $"{text}; {Seat(after.Numbers[WeisSeatAt] - 1)}'s side shows Weis for {after.Numbers[WeisAt]}" : text;
+    }
 
     protected override string TellCall(CardTable before, CardTable after, int code)
     {

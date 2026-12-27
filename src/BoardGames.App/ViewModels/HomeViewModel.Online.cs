@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using BoardGames.App.Core.Services.Cards;
 using Microsoft.JSInterop;
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
@@ -427,8 +428,23 @@ public sealed partial class HomeViewModel
     }
 
     /// <summary>Plays a move on the live engine, or through the room so it is checked and shared.</summary>
+    // This preference lives only in the current player's view until the card is played.
+    private (Board Board, int Move)? _quietWeis;
+    public bool OfferQuietWeis => _engine.Rules is JassRules && !InputLocked && !IsAiTurn && Mode != GameMode.CvC
+        && _engine.Result == GameResult.InProgress && JassRules.CanKeepQuiet(CardTable.Load(_engine.Board));
+    public bool QuietWeis
+    {
+        get => _quietWeis == (_engine.Board, _engine.MoveHistory.Count);
+        set => _quietWeis = value ? (_engine.Board, _engine.MoveHistory.Count) : null;
+    }
+
     private async Task PlayMoveAsync(int from, int to)
     {
+        if (_quietWeis != null)
+        {
+            if (QuietWeis && CardTable.IsHandCell(from) && OfferQuietWeis) from += JassRules.SilentFrom;
+            _quietWeis = null;
+        }
         if (IsOnline)
         {
             if (Room is not null) await Room.MoveAsync(Seat, from, to);

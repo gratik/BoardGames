@@ -227,6 +227,77 @@ public class OnlineTableTests
     }
 
     [Fact]
+    public async Task JassQuietPlayHasTheSameOnlineSceneAndReplays()
+    {
+        var rooms = new OnlineRoomService(Scopes());
+        var config = new BoardConfiguration(CardRules.Size, CardRules.Size) { Players = 4 };
+        var room = await rooms.CreateAsync("host", "Ann", GameType.Jass, config, "c1");
+        for (int n = 2; n <= 4; n++) rooms.Join(room.Code, $"guest{n}", $"Guest {n}", $"c{n}");
+        var engine = room.Engine;
+        int seed = Enumerable.Range(0, 100).First(i =>
+            JassRules.Melds(CardTable.Load(Cards.CardTestKit.Dealt(new JassRules(), 4, seed: i)).Hands[1], 0).Count > 0);
+        Assert.True(await room.MoveAsync(Player.X, CardRules.DealFrom + CardRules.Seeds + seed, CardTable.StockCell));
+        Assert.True(await room.MoveAsync(Player.O, CardRules.CodeFrom + JassRules.NameGame, 0));
+        int from = CardTable.HandCell(1, 0), to = CardTable.TableCell(1);
+        Assert.True(await room.MoveAsync(Player.O, from + JassRules.SilentFrom, to));
+        var viewers = room.Seats.Append(Player.None).ToArray();
+        string Scene(Player viewer) => System.Text.Json.JsonSerializer.Serialize(BoardSceneState.Build(engine, new(), [], null, viewer: viewer));
+        var quiet = viewers.Select(Scene).ToArray();
+        var (position, _) = engine.GetPositionAfter(3);
+        Assert.Equal(engine.Board.GetCount(to), position.GetCount(to));
+        await engine.UndoMove();
+        Assert.True(await room.MoveAsync(Player.O, from, to));
+        Assert.Equal(quiet, viewers.Select(Scene));
+    }
+
+    [Fact]
+    public async Task HanahudaCutIsAbsentFromEverySceneAndReplays()
+    {
+        var rooms = new OnlineRoomService(Scopes());
+        var config = new BoardConfiguration(HanahudaRules.Size, HanahudaRules.Size) { Players = 2 };
+        var room = await rooms.CreateAsync("host", "Ann", GameType.Hanahuda, config, "c1");
+        rooms.Join(room.Code, "guest", "Guest", "c2");
+        var engine = room.Engine;
+        int to = TableGame.TurnCellOf(engine.Board);
+        Assert.True(await room.MoveAsync(Player.X, HanahudaRules.Cut + 7, to));
+        int bottom = HanahudaRules.PackStart + 47;
+        int card = engine.Board.GetCount(bottom);
+        Assert.True(card > 0);
+        foreach (var viewer in room.Seats.Append(Player.None))
+        {
+            var scene = BoardSceneState.Build(engine, new(), [], null, viewer: viewer);
+            Assert.Equal(0, scene.Counts[bottom]);
+            Assert.Empty(scene.LastMove);
+        }
+        Assert.True(await room.MoveAsync(Player.X, HanahudaRules.Order, to));
+        var (position, _) = engine.GetPositionAfter(1);
+        Assert.Equal(card, position.GetCount(bottom));
+        await engine.UndoMove();
+        Assert.Equal(card, engine.Board.GetCount(bottom));
+    }
+
+    [Fact]
+    public async Task DouDizhuThreeReopensAfterUndoAndReplay()
+    {
+        var rooms = new OnlineRoomService(Scopes());
+        var config = new BoardConfiguration(CardRules.Size, CardRules.Size) { Players = 3 };
+        var room = await rooms.CreateAsync("host", "Ann", GameType.DouDizhu, config, "c1");
+        for (int n = 2; n <= 3; n++) rooms.Join(room.Code, $"guest{n}", $"Guest {n}", $"c{n}");
+        var engine = room.Engine;
+        Assert.True(await room.MoveAsync(Player.X, CardRules.DealFrom + CardRules.Seeds + 7, CardTable.StockCell));
+        var opener = engine.CurrentPlayer;
+        foreach (int bid in new[] { 0, 1, 2, 3 })
+            Assert.True(await room.MoveAsync(engine.CurrentPlayer, CardRules.CodeFrom + DouDizhuRules.Bid + bid, 0));
+        Assert.Equal(opener, engine.CurrentPlayer);
+        Assert.Empty(CardTable.Load(engine.Board).Stock);
+        var (position, next) = engine.GetPositionAfter(4);
+        Assert.Equal(opener, next);
+        Assert.Equal(DouDizhuRules.BidStage, CardTable.Load(position).Stage);
+        await engine.UndoMove();
+        Assert.Equal(DouDizhuRules.BidStage, CardTable.Load(engine.Board).Stage);
+    }
+
+    [Fact]
     public async Task DouDizhuOnlineMasksEveryOtherHandAndReplaysPicks()
     {
         var rooms = new OnlineRoomService(Scopes());

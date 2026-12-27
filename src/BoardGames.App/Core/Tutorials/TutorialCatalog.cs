@@ -537,7 +537,7 @@ public static class TutorialCatalog
         new(GameType.Hanahuda,
         [
             Say("Hanahuda is Palau's game with the flower cards. There are twelve flowers, one for each month, and four cards of each. The number in the corner is the month."),
-            Do("First deal the cards: press the button.", 100007, 255),
+            Do("You can cut the pack first and choose who gets cards first. For this lesson, just shuffle and deal.", 200007, 255),
             Say("Your hand is in front of you, and ten cards lie face up in the middle, the field. You take cards by matching months."),
             Play("Click a card in your hand, then a card of the same month on the field to take both. If nothing matches, your card has to stay on the field."),
             Say("After your card, the top card of the pack is turned over, and it takes a match in the same way. What you take lies in front of you, sorted into fifties, ribbons, tens and plains."),
@@ -1299,7 +1299,7 @@ public static class TutorialCatalog
             Say("You and the player opposite are partners. The player after the dealer names the contract, or pushes the choice across the table."),
             Play("Shuffle and deal. Then name trumps, or push, if you're asked. The highlighted choice is a fair guess."),
             Say("In trumps the jack and the nine are the highest cards, worth 20 and 14 points."),
-            Play("Follow suit or trump. You may trump at any time."),
+            Play("Follow suit or trump. Your first card announces any Weis unless you tick Keep my Weis quiet first."),
             Say("The first side to reach the target wins. " + Finish),
         ]),
         new(GameType.FiveHundred,

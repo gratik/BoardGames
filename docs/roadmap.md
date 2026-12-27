@@ -39,14 +39,12 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Senterej**: the werera with both sides moving at the same moment (today turns of up to three moves).
 - [ ] **Shax**: whether men in a line are safe from capture wasn't stated in the sources found, so it follows Nine Men's Morris: check it with a player.
 - [ ] **Zole**: what small zole pays (6 or 7), and forgetting the pools left after the last deal, are the app's choices, as sources differ or say nothing.
-- [ ] **Jass**: Weis are announced automatically, so a player can't keep one quiet.
 - [ ] **Five Hundred**: blind misère: no written source found on 27 December 2026.
 - [ ] **Casino**: at most three builds lie on the table at a time, of five cards each. No full rules for Suipi's builds were found, so it uses Casino's.
 - [ ] **Durak**: with three or more players the first one out counts as the winner, and a trump may be shown once a round: both are the app's choices.
 - [ ] **Murlan**: two or three players: the source found is for four only.
 - [ ] **Tiến lên**: the northern rules (looked for on 27 December 2026: no reliable written source found). 3, 2 and 1 points are the app's choice; at the table the loser pays the others.
-- [ ] **Dou Dizhu**: with three players everyone speaks once in the auction. In the written rules the bidding goes on until two players pass in a row, as it does here with four. Changing it needs care with saved games.
-- [ ] **Hanahuda**: the cut (the cutter takes a few cards, looks at the bottom one and chooses who is dealt to first), and trading one of three cards of a month from the first hand.
+- [ ] **Hanahuda**: the computers never cut the pack or trade a card of a month they hold three of.
 - [ ] **Homeworlds**: the good-and-evil game with secret roles for three or more, which needs a rule set of its own that hides something and a win shared by several; five or more players.
 - [ ] **Wordweave**: word lists in other languages; the British spellings in Letter Maze too (its saved games store places in the list).
 - [ ] **Picnic**: from the party set: the spoon, the menu and special order cards, the set-collecting riceballs and fruit, and tables of six to eight. One pack lasts all three rounds, where the party set shuffles afresh each round.

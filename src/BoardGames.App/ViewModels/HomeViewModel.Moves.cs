@@ -285,7 +285,9 @@ public sealed partial class HomeViewModel
     /// <see cref="BoardGames.App.Core.Interfaces.IGameActions"/>. Empty while the computer is to move.
     /// </summary>
     public IReadOnlyList<GameAction> Actions =>
-        _engine.Rules is FirebreakRules crew && Mode != GameMode.CvC && !IsReplaying && SharedView is null
+        _engine.Rules is HanahudaRules && Tutorial?.Step.Expect is { From: >= HanahudaRules.NoCut } deal && !InputLocked
+            ? [new GameAction("Shuffle and deal", deal.From, deal.To, Primary: true)]
+        : _engine.Rules is FirebreakRules crew && Mode != GameMode.CvC && !IsReplaying && SharedView is null
         && (!IsOnline || Room is { IsFull: true } && Seat != Player.None) && !TutorialBusy
             ? crew.GetActions(_engine.Board, _engine.CurrentPlayer).Where(CanUseCrewAction).ToArray()
         : Mode != GameMode.CvC && !IsAiTurn && !InputLocked && _engine.Result == GameResult.InProgress
