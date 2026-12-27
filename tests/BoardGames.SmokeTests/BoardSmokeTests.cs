@@ -129,18 +129,21 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             var name = (await item.Locator(".game-picker-item-name").TextContentAsync()
                         ?? await item.TextContentAsync() ?? $"#{k}").Trim();
             var before = errors.Count;
+            var step = "picking the game";
             try
             {
-                await item.ClickAsync();
-                if (k > 0) // the first is the game already open; the others ask how to play the first time
+                if (k == 0) await item.ClickAsync(); // the game already open
+                else // the others ask how to play the first time
                 {
-                    await page.Locator(".start-dialog").WaitForAsync(new() { Timeout = 15000 });
+                    await PickNewGameAsync(page, item, name);
+                    step = "choosing how to play";
                     var friend = page.Locator(".start-choice[data-choice=Friend]");
                     await (await friend.CountAsync() > 0 ? friend : page.Locator(".start-choice[data-choice=Computer]")).ClickAsync();
                 }
 
                 // The board card with its canvas, then a moment for the scene to build and animate in.
                 // Switching games replaces the canvas, so wait for it again rather than holding on to the old one.
+                step = "showing the board";
                 var canvas = page.Locator(".game-card canvas");
                 await canvas.WaitForAsync(new() { State = WaitForSelectorState.Attached, Timeout = 15000 });
                 await page.WaitForTimeoutAsync(1500);
@@ -161,6 +164,7 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
                     await canvas.WaitForAsync();
                 }
 
+                step = "clicking a cell";
                 // Hover a cell and click it, so markers, picking and (where legal) a move are exercised too.
                 var box = await canvas.BoundingBoxAsync(new() { Timeout = 15000 });
                 if (box is not null)
@@ -174,7 +178,7 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             catch (TimeoutException ex)
             {
                 // Name the game instead of stopping at the first slow one with only a stack trace.
-                errors.Add($"{name}: timed out ({ex.Message.Split('\n')[0]})");
+                errors.Add($"{name}: timed out {step} ({ex.Message.Split('\n')[0]})");
             }
 
             output.WriteLine($"{name}: {(errors.Count == before ? "ok" : "errors")}");
@@ -204,6 +208,31 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             catch (TimeoutException) { }
         }
         await page.Locator(".game-picker-button").WaitForAsync(new() { Timeout = 5000 });
+    }
+
+    /// <summary>
+    /// Picks a game from the open menu and waits for the question how to play. On a slow machine the menu may have
+    /// been clicked twice before it showed: the second click then closes it just as the game is picked, and the pick
+    /// is lost (it stopped a deploy on 2026-12-27). So open the menu and pick again when no question comes.
+    /// </summary>
+    private async Task PickNewGameAsync(IPage page, ILocator item, string name)
+    {
+        var dialog = page.Locator(".start-dialog");
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await item.ClickAsync(new() { Timeout = 5000 });
+                await dialog.WaitForAsync(new() { Timeout = 5000 });
+                return;
+            }
+            catch (TimeoutException) when (attempt < 3)
+            {
+                if (await dialog.IsVisibleAsync()) return;
+                output.WriteLine($"{name}: no question how to play after pick {attempt}, picking again");
+                await OpenGamePickerAsync(page);
+            }
+        }
     }
 
     /// <summary>
