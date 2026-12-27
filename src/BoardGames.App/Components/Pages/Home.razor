@@ -46,11 +46,11 @@ else
     var winnerSide = ViewModel.Engine.Result.Winner();
     var winner = winnerSide == Player.None ? null : ViewModel.NameOf(winnerSide);
     var moves = ViewModel.Engine.MoveHistory.Count;
-    <div class="result-card @(winner is null ? "result-draw" : winnerSide == Player.X ? "result-x" : "result-o")"
+    <div class="result-card @(ViewModel.Engine.Result.IsShared() ? "result-crew" : winner is null ? "result-draw" : winnerSide == Player.X ? "result-x" : "result-o")"
          role="dialog" aria-labelledby="result-title" aria-live="polite"
-         style="--result-color:@((winnerSide == Player.None ? ViewModel.PlayerXColor : ViewModel.ColourOf(winnerSide)) + ResultWait)">
+         style="--result-color:@((ViewModel.Engine.Result == GameResult.SharedWin ? "#288264" : ViewModel.Engine.Result == GameResult.SharedLoss ? "#c34e24" : winnerSide == Player.None ? ViewModel.PlayerXColor : ViewModel.ColourOf(winnerSide)) + ResultWait)">
         <button class="result-close" aria-label="Close" title="Close" @onclick="DismissResult">✕</button>
-        <div class="result-emblem" aria-hidden="true">@(winner is null ? "🤝" : ViewModel.IsSolo && winnerSide == Player.O ? "↻" : "🏆")</div>
+        <div class="result-emblem" aria-hidden="true">@(ViewModel.Engine.Result == GameResult.SharedWin ? "🏆" : ViewModel.Engine.Result == GameResult.SharedLoss ? "🔥" : winner is null ? "🤝" : ViewModel.IsSolo && winnerSide == Player.O ? "↻" : "🏆")</div>
         <div class="result-body">
             <h2 id="result-title" class="result-title">@ViewModel.ResultTitle</h2>
             <p class="result-meta">
@@ -500,15 +500,23 @@ else
             }
             else if (ViewModel.SelectedGame is not (GameType.SixFeathers or GameType.KnowYourOnions or GameType.SwingsAndRoundabouts) && (ViewModel.RoundNow is null || ViewModel.SelectedGame != GameType.LetterMaze) && ViewModel.Actions is var actions && (ViewModel.PhaseHint is not null || actions.Count > 0 || ViewModel.CanAutoFinish || ViewModel.CanChooseDeal))
             {
-                <div class="phase-hint" role="status" aria-live="polite">
+                <div class="phase-hint @(ViewModel.SelectedGame == GameType.Firebreak ? "crew-panel" : null)" role="status" aria-live="polite">
                     @if (ViewModel.RoundNow is not null)
                     {
                         <TurnClock TimeLeft="() => ViewModel.RoundLeft" />
                     }
                     <span>@ViewModel.PhaseHint</span>
-                    @foreach (var action in actions)
+                    @if (ViewModel.Engine.Rules is FirebreakRules crew)
                     {
-                        <button class="btn btn-sm @(action.Primary ? "btn-primary" : "btn-outline")" @onclick="() => ViewModel.PerformActionAsync(action)">@action.Label</button>
+                        <FirebreakControls @key="ViewModel.Engine.MoveHistory.Count" Actions="actions" Play="ViewModel.PerformActionAsync"
+                            Report="@crew.Report(ViewModel.Engine.Board, ViewModel.NameOf)" />
+                    }
+                    else
+                    {
+                        @foreach (var action in actions)
+                        {
+                            <button class="btn btn-sm @(action.Primary ? "btn-primary" : "btn-outline")" @onclick="() => ViewModel.PerformActionAsync(action)">@action.Label</button>
+                        }
                     }
                     @if (ViewModel.CanChooseDeal)
                     {

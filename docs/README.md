@@ -200,10 +200,12 @@ dotnet test tests/BoardGames.Tests
 | Tiến lên | `TienLenRules` (on `ClimbingRules`) | Two to four players; 13 cards; suits break ties; runs of three, pair runs, and plays that strike down 2s | 25×25 (20×15 shown: calls, table, hands) |
 | Dou Dizhu | `DouDizhuRules` (on `ClimbingRules`) | Three players; 54 cards; auction to be landlord; runs, triples with cards along, bombs, rocket and springs | 25×25 (20×15 shown: calls, table, hands) |
 | Yut Nori | `YutNoriRules` (on `ThrowRace`) | Two to four players; four horses, short cuts, stacking and extra throws; back-do as a rule set | 12×12 (track, waiting and finished pieces, throws) |
-| Sho | `ShoRules` (on `ThrowRace`) | Two or three players; nine coins, stacks that never part, kills by an equal or larger stack, pa ra, and 3 and 6 | 12×12 (track, waiting and finished pieces, throws) |
-| Tâb | `TabRules` (on `ThrowRace`) | Two players; four rows of 7, 9 or 13 squares, men freed by a tâb, stacks, raids into the enemy row, and no pieces left loses | 12×12 (track, waiting and finished pieces, throws) |
+| Sho | `ShoRules` (on `ThrowRace`) | Two to four players, four in pairs; nine coins, stacks that never part, kills by an equal or larger stack, pa ra, and 3 and 6 | 12×12 (track, waiting and finished pieces, throws) |
+| Tâb | `TabRules` (on `ThrowRace`) | Two players; four rows of 7, 9, 11, 13 or 15 squares, men freed by a tâb, stacks, raids into the enemy row, and no pieces left loses | 12×12 (track, waiting and finished pieces, throws) |
 | Okey | `OkeyRules` (on `RackRummyRules`) | Two to four players; 106 tiles, the okey set by a turned-up tile, sets and runs or seven pairs, 20 points counting down | 25×25 (20×15 shown: calls, table, hands) |
 | Remi pe tablă | `RemiRules` (on `RackRummyRules`) | Two to four players; 106 tiles with two jokers, the atu, and hands worth from 150 to 1,000 points from each player | 25×25 (20×15 shown: calls, table, hands) |
+| Okey 101 | `Okey101Rules` (on `LaidRummyRules`) | Two to four players; 21 tiles each, open with 101 points or five pairs, sets laid on the table and added to, points against you | 32×32 (32×23 shown: table, racks, discards) |
+| Remi etalat | `RemiEtalatRules` (on `LaidRummyRules`) | Two to four players; open with 50 points and a run, any discard may be taken with those after it, jokers freed and laid again | 32×32 (32×23 shown: table, racks, discards) |
 
 ## Core concepts (read these first)
 

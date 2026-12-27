@@ -6,8 +6,10 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 - [x] **Tests on a busy PC** (2026-12-27): time limits on computer players are tried three times (`Timing.Within`), and tests that wait for a timer leave xUnit's test threads (`Timing.LeaveTheTestQueue`), where they could wait half a minute behind other classes.
 - [x] **"1 moves"** in the move history (2026-12-27).
-- [x] **Six Feathers: Report this question** (2026-12-27): a secondary button copies the question number, subject, text, choices and right answer for Barry to review. Nothing is sent anywhere.
 - **Private hands in seats three to six.** Against the computer, a person in one of these seats was treated as the first player, and could be shown that hand instead of their own. Found while building Mus, and fixed for every game in `PieceVisibility.Viewer`.
+- [x] **Six Feathers: Report this question** (2026-12-27): a secondary button copies the question number, subject, text, choices and right answer for Barry to review. Nothing is sent anywhere.
+- **Working together against the board.** Firebreak gives two to four players open hands, a shared wildfire map and a single crew win or loss. It was held back for one update on 2026-12-27: painting its map through the coastline froze Edge for four seconds without a graphics card, which stopped two deploys. The land is now cut to the coast once.
+- **Sprouts held the server up.** Pointing at a spot took the server about three seconds, longer on a busy machine, because every cell asked the rules again what could be clicked and each free cell copied the board. `GameBoard` now asks once for each drawing, which helps every game, and Sprouts checks each cell without a copy. Found when the 3D browser test stopped at the next game's menu.
 
 ## Modern games · 2026-12-27
 
@@ -519,6 +521,25 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Tile Rummy** (2026-12-27): rule sets where a joker has to be replaced before its set can change, a turn has a two-minute clock, and a match goes over four rounds with points.
 - [x] **Wordweave** (2026-12-27): a second rule set where any word can be laid and the next player may challenge it, with computers that bluff and doubt; about 1,600 British spellings from SCOWL added to the word list.
 - [x] **Homeworlds** (2026-12-27): three or four empires, with more pieces: knock out the one that plays after you, or be the last one standing. The computers no longer go round in circles.
+- [x] **Yut Nori** (2026-12-27): four in pairs sharing four horses, and both other back-do rules.
+- [x] **Sho** (2026-12-27): four in two pairs, sharing nine coins.
+- [x] **Tâb** (2026-12-27): boards of 11 and 15 squares a row. (Throwing for who begins comes to the same as the game does now: nobody can move before the first tâb.)
+- [x] **Nsolo** (2026-12-27): two more rule sets where the player who captures picks, pit by pit, where the extra seeds come from, one of them on 36 pits a row.
+- [x] **Okey** (2026-12-27): two more rule sets: partners with one score a side, and players without points leaving while the rest go on.
+- [x] **Remi pe tablă** (2026-12-27): the grand careu, eight tiles of one number, pays 1,000, and a player with three doubles may call the deal off.
+- [x] **Continents** (2026-12-27): two more rule sets: secret missions, and a long start where regions are claimed and armies placed one at a time, with a choice of how many dice to throw. Any of the best four sets of cards can be handed in.
+- [x] **Branch Lines** (2026-12-27): five can play, and a line can be paid for with more engines than needed.
+- [x] **Landfall** (2026-12-27): whoever is asked for a trade can want one card more, and an offer can be for one player only.
+- [x] **Blackthorn Manor** (2026-12-27): your own marks in the notebook, and a stricter rule set where people block corridors and doors and every card is dealt out.
+- [x] **Grumpy Donkey** (2026-12-27): rule sets for an easy-going or a touchy donkey, and for loading the saddle first.
+- [x] **Clatter** (2026-12-27): rule sets with one stick a turn, where the first stick touched is the one pulled.
+- [x] **The Penny Drops** (2026-12-27): rule sets where the other side lines up your pennies, and where a penny home out of order loses at once.
+- [x] **Face Facts** (2026-12-27): a match to three rounds, and questions that join two facts.
+- [x] **Okey** (2026-12-27): Okey 101 is a game of its own (`Okey101Rules`): open with 101 points or five pairs, add to anyone's sets, and count what is left. For one, three or seven deals, and for two pairs of partners.
+- [x] **Remi pe tablă** (2026-12-27): Remi etalat is a game of its own (`RemiEtalatRules`): sets on the table from 50 points up, a row of discards to take from, and jokers that can be freed.
+- [x] **Koi-Koi** (2026-12-27): three house rules as rule sets of six rounds: the sake cup also a plain, no cherry or moon viewing, and a point for the starter when nobody scores.
+- [x] **Continents** (2026-12-27): in the game where you choose your dice, a standing choice to defend with one die or two.
+- [x] **Picnic** (2026-12-27): seven new dishes (eggs, grapes, olives, soup, teapot, checked cloth, ice lollies) and three more menus, one of them chosen by the deal.
 
 ## Modern games (from 2026-12-24)
 

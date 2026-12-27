@@ -115,4 +115,96 @@ public class RackRummyTests
         Assert.Equal((100, -100), (t.Score(1), t.Score(0)));
         Assert.DoesNotContain(RackRummyRules.Show, rules.Moves(t));
     }
+
+    [Fact]
+    public void Okey_PartnersShareOneScore()
+    {
+        var rules = new OkeyRules();
+        var board = Dealt(rules, 4, 3);
+        var t = Table(board, "k1 k2 k3 r7 y7 b7 r8 r9 r10 r11 k12 r12 y12 b12 b1");
+        int seat = t.Turn;
+        for (int s = 0; s < 4; s++) t.SetScore(s, s % 2 == seat % 2 ? 20 : 2);
+        rules.Play(t, RackRummyRules.Finish + rules.Finisher(t));
+        Assert.Equal((20, 0, 0), (t.Score((seat + 2) % 4), t.Score((seat + 1) % 4), t.Score((seat + 3) % 4)));
+        t.Save(board);
+        Assert.Equal(((Player)(seat % 2 + 1)).WinFor(), rules.CheckResult(board));
+        Assert.True(rules.ArePartners(board, Player.X, (Player)3));
+        Assert.False(rules.ArePartners(Dealt(rules, 3, 3), Player.X, (Player)3));
+    }
+
+    [Fact]
+    public void Okey_PlayersWithoutPointsLeave_AndTheRestGoOn()
+    {
+        var rules = new OkeyRules();
+        var board = Dealt(rules, 4, 4);
+        var t = Table(board, "k1 k2 k3 r7 y7 b7 r8 r9 r10 r11 k12 r12 y12 b12 b1");
+        int seat = t.Turn, next = (seat + 1) % 4;
+        t.SetScore(next, 1);
+        rules.Play(t, RackRummyRules.Finish + rules.Finisher(t));
+        t.Save(board);
+        Assert.Equal(GameResult.InProgress, rules.CheckResult(board));
+        var dealer = (Player)(t.Turn + 1);
+        var deal = rules.GetActions(board, dealer).Single();
+        rules.ExecuteMove(board, deal.From, deal.To, dealer);
+        t = Read(board);
+        Assert.Empty(t.Hands[next]);
+        Assert.Equal(43, t.Hands.Sum(h => h.Count));
+        Assert.NotEqual(next, t.Turn);
+        rules.Play(t, t.Hands[t.Turn][0]);
+        Assert.NotEqual(next, t.Turn);
+        Assert.True(RackRummyRules.Offered(t) >= 0); // from the player before, past the empty chair
+        // Down to the last one with points.
+        for (int s = 0; s < 4; s++) t.SetScore(s, s == seat ? 5 : 0);
+        t.Stage = CardRules.DealStage;
+        t.Save(board);
+        Assert.Equal(((Player)(seat + 1)).WinFor(), rules.CheckResult(board));
+    }
+
+    [Theory]
+    [InlineData("k8 k8 r8 r8 y8 y8 b8 b8 k1 r3 y5 b9 k12 r13 b2", 1000)]
+    [InlineData("k8 k8 r8 r8 y8 y8 b8 * k1 r3 y5 b9 k12 r13 b2", 900)]
+    [InlineData("k8 k8 r8 r8 y8 y8 b8 b8 k1 r3 y5 b9 k12 r13 *", 1000)]
+    public void Remi_EightOfANumberPayWhateverTheRest(string hand, int points)
+    {
+        var rules = new RemiRules();
+        var t = Table(Dealt(rules, 3), hand);
+        int seat = t.Turn;
+        rules.Play(t, RackRummyRules.Finish + rules.Finisher(t));
+        Assert.Equal(2 * points, t.Score(seat));
+    }
+
+    [Fact]
+    public void Remi_ThreeDoublesMayCallTheDealOff_BeforeTheFirstDiscard()
+    {
+        var rules = new RemiRules();
+        var board = Dealt(rules, 3);
+        var t = Table(board, "k1 k1 r3 r3 y5 y5 b9 k12 r13 b2 k7 r9 y11 b4 k10");
+        int dealer = t.Dealer, seat = t.Turn;
+        Assert.Contains(RackRummyRules.CallOff, rules.Moves(t));
+        var played = t.Clone();
+        rules.Play(t, RackRummyRules.CallOff);
+        Assert.Equal((CardRules.DealStage, dealer, 0), (t.Stage, t.Turn, t.Score(seat)));
+        // Not with a pair the joker makes, nor once a tile has been discarded.
+        Assert.DoesNotContain(RackRummyRules.CallOff, rules.Moves(Table(Dealt(rules, 3), "k1 k1 r3 r3 y5 * b9 k12 r13 b2 k7 r9 y11 b4 k10")));
+        rules.Play(played, played.Hands[seat][14]);
+        played.Turn = seat;
+        Assert.DoesNotContain(RackRummyRules.CallOff, rules.Moves(played));
+    }
+
+    [Theory]
+    [InlineData("k5", true)]
+    [InlineData("r6", false)]
+    public void Remi_TheThirdDoubleMustComeFromTheStock(string drawn, bool may)
+    {
+        var rules = new RemiRules();
+        var t = Table(Dealt(rules, 3), "k1 k1 r3 r3 k5 b9 k12 r13 b2 k7 r9 y11 b4 k10");
+        t.Stage = RackRummyRules.DrawStage;
+        t.Stock[^1] = T(drawn)[0];
+        t.Table[(t.Turn + 2) % 3] = T("k5")[0];
+        var taking = t.Clone();
+        rules.Play(t, RackRummyRules.Draw);
+        Assert.Equal(may, rules.Moves(t).Contains(RackRummyRules.CallOff));
+        rules.Play(taking, RackRummyRules.TakeDiscard);
+        Assert.DoesNotContain(RackRummyRules.CallOff, rules.Moves(taking));
+    }
 }

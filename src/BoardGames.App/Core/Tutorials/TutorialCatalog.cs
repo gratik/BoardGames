@@ -675,6 +675,14 @@ public static class TutorialCatalog
             Say("Engines go with any colour. If you take one that lies open, it is the only card you take that turn."),
             Say("When someone has two carriages or fewer left, everyone has one more turn. Tickets you haven't finished cost their points. " + Finish),
         ]),
+        new(GameType.Firebreak,
+        [
+            Say("Save the country together. Everyone needs the same four containment plans."),
+            Do("Call the crew to the station.", 100007, 323),
+            Play("Follow a pale road or tap a town card to fly. Use the controls below the table to finish your turn."),
+            Say("Tackle towns with three fires first. A fourth spreads fire along every road."),
+            Say("Meet and choose Share a card. Bring five matching cards to a station and choose Make a plan. Watch the track above the map for ticks and the remaining supply.")
+        ]),
         new(GameType.Landfall,
         [
             Say("Settle the island. The first to ten points wins: a camp is worth one and a town two."),
@@ -1370,6 +1378,24 @@ public static class TutorialCatalog
             Say("The star tiles are jokers and stand for anything."),
             Play("Discard the tile that fits least."),
             Say("Fine hands pay more: two colours, one colour or seven doubles. " + Finish),
+        ]),
+        new(GameType.Okey101,
+        [
+            Say("Lay your tiles on the table in sets: a run is three or more numbers in a row in one colour, and a group is three or four of one number in different colours. One number, the okey, is wild."),
+            Do("First deal: press the button.", 100007, 1023),
+            Say("The first time you lay anything down, it must be worth 101 points in all, or be five pairs. Until then you draw a tile and discard one."),
+            Play("Click a tile on your rack to pick it, then press the button to discard it."),
+            Say("Once you have opened, you may also add tiles to anybody's sets: pick a tile and click the set. A discard that would fit a set costs you 101 points."),
+            Say("You go out by laying down everything but one tile and discarding that. Points are bad here, and whoever goes out takes 101 off. " + Finish),
+        ]),
+        new(GameType.RemiEtalat,
+        [
+            Say("Lay your tiles on the table in sets: runs of one colour, and groups of one number in different colours. The star tiles are jokers."),
+            Do("First deal: press the button.", 100007, 1023),
+            Say("Your first sets must be worth 50 points, with a run among them. Numbers up to 9 count 5 and those from 10 count 10."),
+            Play("Click a tile on your rack to pick it, then press the button to discard it."),
+            Say("Once you have opened, you may take any tile from the row of discards, with all those after it, if you lay it down at once. You may also add to anybody's sets."),
+            Say("Lay down everything but one tile and discard that to go out. Tiles on the table count for you, and tiles on your rack against you. " + Finish),
         ]),
         new(GameType.Muddle,
         [

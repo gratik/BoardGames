@@ -26,9 +26,12 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
     public const int Size = 16, Each = PennyTable.Pennies, W = PennyTable.Wheels, Clicks = PennyTable.MostClicks,
         HubColumn = PennyTable.Clock, TurnCells = 10 * Size, WaitCells = 12 * Size, HomeColumn = 5,
         StandCells = 14 * Size, RestCell = StandCells + 5, QuietCell = StandCells + 6, CountCell = StandCells + 7, LastTurnCell = StandCells + 8,
+        SetupCell = StandCells + 9, LostCell = StandCells + 10,
         OpenCells = 15 * Size, QuietLimit = 12, LongestGame = 100;
+    /// <summary>Encoded "from" of putting a penny next in the other side's line: + its number.</summary>
+    public const int LineUpFrom = 5_000;
 
-    public static readonly string[] Variants = ["First to the bottom", "In order, 1 to 5", "Far side hidden", "In order, far side hidden"];
+    public static readonly string[] Variants = ["First to the bottom", "In order, 1 to 5", "Far side hidden", "In order, far side hidden", "In order, the other side lines up your pennies", "In order, and one home out of order loses"];
     private static readonly string[] WheelNames = ["top left", "top right", "middle", "bottom left", "bottom right"];
 
     public override GameType Type => GameType.PennyDrops;
@@ -36,7 +39,10 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
     protected override int MostPlayers => 2;
     protected override string DealLabel => "Set the wheels";
 
-    public static bool InOrder(Board board) => board.Variant is 1 or 3;
+    public static bool InOrder(Board board) => board.Variant is 1 or 3 or 4 or 5;
+    /// <summary>Before the first turn, each side chooses the order the other's pennies start in.</summary>
+    public static bool LinesUp(Board board) => board.Variant == 4;
+    public static bool Strict(Board board) => board.Variant == 5;
     public static bool FarSideHidden(Board board) => board.Variant is 2 or 3;
 
     // ── Where things lie ────────────────────────────────────────────
@@ -63,7 +69,7 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
 
     public static PennyTable Read(Board board)
     {
-        var t = new PennyTable { InOrder = InOrder(board), Resting = board.GetCount(RestCell) - 1, Turn = SideOf(ToAct(board)) };
+        var t = new PennyTable { InOrder = InOrder(board), Strict = Strict(board), Resting = board.GetCount(RestCell) - 1, Turn = SideOf(ToAct(board)) };
         for (int w = 0; w < W; w++) t.SetWheel(w, board.GetCount(StandCells + w));
         for (int side = 0; side < 2; side++)
         {
@@ -141,6 +147,40 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
         for (int w = 0; w < W; w++) board.SetCount(StandCells + w, stand[w] % PennyTable.Clock);
         SetTurn(board, PlayerOf(rng.Next(2)));
         Write(board, Read(board));
+        if (!LinesUp(board)) return;
+        board.SetCount(SetupCell, 1);
+        for (int w = 0; w < W; w++) board.SetCount(OpenCells + w, 0); // no turning until both lines are set
+    }
+
+    // ── Lining up the other side's pennies ──────────────────────────
+    //
+    // The count at SetupCell is how many pennies have been placed so far, by both, plus one. The line is always
+    // whole: placing a penny moves it up to the next place.
+
+    private static bool IsLiningUp(Board board) => board.GetCount(SetupCell) > 0;
+    private static int Placed(Board board) => (board.GetCount(SetupCell) - 1) % Each;
+
+    private void LineUp(Board board, int penny, Player player)
+    {
+        int side = 1 - SideOf(player), place = Placed(board), at = place;
+        while (board.GetCount(WaitCell(side, at)) != penny) at++;
+        for (; at > place; at--) board.SetCount(WaitCell(side, at), board.GetCount(WaitCell(side, at - 1)));
+        board.SetCount(WaitCell(side, place), penny);
+        // The last one goes where it must.
+        board.SetCount(SetupCell, board.GetCount(SetupCell) + (place == Each - 2 ? 2 : 1));
+        if (place < Each - 2) return;
+        SetTurn(board, PlayerOf(side));
+        if (board.GetCount(SetupCell) <= 2 * Each) return;
+        board.SetCount(SetupCell, 0);
+        Write(board, Read(board));
+    }
+
+    protected override IEnumerable<GameAction> Buttons(Board board, Player player)
+    {
+        if (!IsLiningUp(board)) yield break;
+        int side = 1 - SideOf(player), place = Placed(board);
+        foreach (int penny in Enumerable.Range(place, Each - place).Select(k => board.GetCount(WaitCell(side, k))).Order())
+            yield return new GameAction($"Penny {penny}", LineUpFrom + penny, WaitCell(side, place));
     }
 
     protected override void AddMoves(Board board, Player player, List<(int From, int To)> into)
@@ -164,6 +204,7 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
 
     protected override void Play(Board board, int from, int to, Player player)
     {
+        if (from > LineUpFrom) { LineUp(board, from - LineUpFrom, player); return; }
         var t = Read(board);
         var turn = Read(SideOf(player), from, to);
         int made = Make(ref t, turn), stand = StandCells + turn.Wheel;
@@ -174,6 +215,7 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
         bool over = t.Winner >= 0 || board.GetCount(QuietCell) >= QuietLimit || board.GetCount(CountCell) >= LongestGame;
         if (!over) t.Turn = 1 - t.Turn;
         Write(board, t);
+        if (over && t.Lost != 0 && t.Home(t.Winner) < Each) board.SetCount(LostCell, 2 - t.Winner);
         if (over) Finish(board); // the turn stays with whoever made the last one
         else SetTurn(board, PlayerOf(t.Turn));
     }
@@ -184,11 +226,16 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
     protected override int TieBreak(Board board, Player player) =>
         ScoreOf(board, player) == Each ? (ToAct(board) == player ? 1 : 0) : Read(board).Progress(SideOf(player));
 
+    /// <summary>Whoever let a penny come home out of order has lost, however many the other has.</summary>
+    public override GameResult CheckResult(Board board, Player playerToMove = Player.None) =>
+        IsValidBoard(board) && StageOf(board) == Stage.Over && board.GetCount(LostCell) is var lost and > 0 ? PlayerOf(2 - lost).WinFor() : base.CheckResult(board, playerToMove);
+
     public override string? DescribeResult(Board board, Func<Player, string> name)
     {
         if (!IsValidBoard(board) || StageOf(board) != Stage.Over) return null;
         string home = $"Pennies home: {base.DescribeResult(board, name)}";
         int x = ScoreOf(board, Player.X), o = ScoreOf(board, Player.O);
+        if (board.GetCount(LostCell) is var lost and > 0) return $"A penny of {name(PlayerOf(lost - 1))}'s came home out of order, which loses the game. {home}";
         if (x == Each && o == Each) return $"{home} Both finished on the same click, so whoever turned the wheel wins.";
         if (x == Each || o == Each) return home;
         string why = board.GetCount(QuietCell) >= QuietLimit ? $"{QuietLimit} turns without a penny falling" : $"{LongestGame} turns played";
@@ -220,6 +267,13 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
 
     protected override int Choose(Board board, Player player, Difficulty difficulty)
     {
+        if (IsLiningUp(board))
+        {
+            // The highest number first is the worst line there is: every penny has to be passed by the ones behind it.
+            var left = Buttons(board, player).ToList();
+            var next = difficulty == Difficulty.Easy ? left[Random.Next(left.Count)] : left[^1];
+            return Encode(next.From, next.To);
+        }
         var t = Read(board);
         var turns = Turns(t);
         int deepest = difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => 2, _ => 7 };
@@ -284,11 +338,16 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
 
     protected override string? Hint(Board board, Player player, Func<Player, string> name)
     {
+        if (IsLiningUp(board))
+        {
+            var line = Enumerable.Range(0, Placed(board)).Select(k => board.GetCount(WaitCell(1 - SideOf(player), k)));
+            return $"Choose the order {name(PlayerOf(1 - SideOf(player)))}'s pennies start in. They must come home in the order 1 to 5. {(Placed(board) == 0 ? "Which goes in first?" : $"So far: {string.Join(", ", line)}. Which is next?")}";
+        }
         int rest = board.GetCount(RestCell) - 1;
         bool drops = Turns(Read(board)).Any(m => m.After.Fell(0) + m.After.Fell(1) > 0);
         return "Turn a wheel: drag it round, or click it and pick where its top should go. "
             + (drops ? "Something has to fall, on your side or theirs." : "Nothing can fall this turn, so turn any wheel.")
-            + (InOrder(board) && ScoreOf(board, player) < Each ? $" Your next penny home must be number {ScoreOf(board, player) + 1}." : "")
+            + (InOrder(board) && ScoreOf(board, player) < Each ? $" Your next penny home must be number {ScoreOf(board, player) + 1}{(Strict(board) ? ", or you lose" : "")}." : "")
             + (rest < 0 ? "" : $" The {WheelNames[PennyTable.Seen(SideOf(player), rest)]} wheel was just turned, so it rests.");
     }
 
@@ -296,6 +355,7 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
     {
         if (!IsValidBoard(before)) return null;
         if (from >= DealFrom) return "Set the wheels";
+        if (from > LineUpFrom && from <= LineUpFrom + Each) return $"Put penny {from - LineUpFrom} next in the other side's line";
         if (!IsWheel(from) || !IsTurn(to)) return null;
         int side = SideOf(mover);
         var t = Read(before);

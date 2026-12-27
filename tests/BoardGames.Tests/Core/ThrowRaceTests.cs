@@ -248,4 +248,66 @@ public class ThrowRaceTests
         Move(rules, board, 18, 16);
         Assert.Equal(GameResult.XWins, rules.CheckResult(board));
     }
+
+    // ── Pairs and further rule sets ─────────────────────────────────
+
+    [Theory, InlineData(2, 0, true), InlineData(3, YutNoriRules.Waiting, false)]
+    public void Yut_ABackDo_WithNoHorseOut(int variant, int to, bool asDo)
+    {
+        var rules = new YutNoriRules();
+        var board = NewBoard(rules, 2, variant);
+        Assert.Equal(asDo ? 1 : -1, Throw(rules, board, 0b0001).Pending.Single());
+        var s = Move(rules, board, Hand, to);
+        Assert.Equal((0, 3, 1), (s.Owner[to], s.Home[0], s.Turn));
+        if (asDo) return;
+
+        // Only another back-do moves it, and that brings it home.
+        board = With(rules, x => { x.Home[0] = 3; x.Put(YutNoriRules.Waiting, 0, 1); }, 2, 3);
+        Throw(rules, board, 0b0110);
+        Assert.Equal([Hand], rules.GetAvailableMoves(board, Player.X));
+        board = With(rules, x => { x.Home[0] = 3; x.Put(YutNoriRules.Waiting, 0, 1); }, 2, 3);
+        Throw(rules, board, 0b0001);
+        Assert.Equal(1, Move(rules, board, YutNoriRules.Waiting, Home).Done[0]);
+    }
+
+    [Fact]
+    public void Pairs_ShareTheirPieces_AndWinTogether()
+    {
+        foreach (var (rules, variant, all) in new (ThrowRace, int, int)[] { (new YutNoriRules(), 4, 4), (new ShoRules(), 0, 9) })
+        {
+            var board = NewBoard(rules, 4, variant);
+            Assert.Equal([all, all, 0, 0], RaceState.Load(board).Home);
+            Assert.True(rules.ArePartners(board, Player.X, Player.P3));
+            Assert.False(rules.ArePartners(board, Player.X, Player.P4));
+
+            board = With(rules, s => { s.Turn = 2; s.Home[0] = 0; s.Done[0] = all - 1; s.Put(18, 0, 1); }, 4, variant);
+            if (rules is ShoRules) board = With(rules, s => { s.Turn = 2; s.Home[0] = 0; s.Done[0] = all - 1; s.Put(62, 0, 1); }, 4);
+            int fall = rules is ShoRules ? 2 : 0b0110, from = rules is ShoRules ? 62 : 18;
+            Throw(rules, board, fall, Player.P3);
+            Move(rules, board, from, Home, Player.P3);
+            Assert.Equal(GameResult.XWins, rules.CheckResult(board));
+        }
+    }
+
+    [Theory, InlineData(3, 11), InlineData(4, 15)]
+    public void Tab_HasLongerBoards(int variant, int width)
+    {
+        var s = RaceState.Load(NewBoard(new TabRules(), 2, variant));
+        Assert.Equal((width, width), (s.OnTrack(0), s.OnTrack(1)));
+    }
+
+    [Theory]
+    [InlineData(typeof(YutNoriRules), 2, 3), InlineData(typeof(YutNoriRules), 4, 4), InlineData(typeof(YutNoriRules), 4, 5), InlineData(typeof(ShoRules), 4, 0), InlineData(typeof(TabRules), 2, 4)]
+    public void TheNewRuleSets_PlayToAnEnd(Type type, int players, int variant)
+    {
+        var rules = (ThrowRace)Activator.CreateInstance(type, new Random(4))!;
+        var board = NewBoard(rules, players, variant);
+        for (int k = 0; k < 6000 && rules.CheckResult(board) == GameResult.InProgress; k++)
+        {
+            var p = (Player)(RaceState.Load(board).Turn + 1);
+            int move = rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value;
+            rules.ExecuteMove(board, move / 10_000 - 1, move % 10_000, p);
+        }
+        Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+    }
 }

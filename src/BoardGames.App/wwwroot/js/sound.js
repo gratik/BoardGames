@@ -436,6 +436,16 @@ window.tttSound = (function () {
             voice: 'piano', tune: 'major', root: 62, beat: 0.12,
             land: () => { noise(0.03, { freq: 2300, q: 3, gain: 0.5 }); tone(520, 0.04, { gain: 0.09 }); },
         },
+        Okey101: {
+            // A smooth plastic tile clacks on the table.
+            voice: 'piano', tune: 'major', root: 62, beat: 0.12,
+            land: () => { noise(0.03, { freq: 2300, q: 3, gain: 0.5 }); tone(520, 0.04, { gain: 0.09 }); },
+        },
+        RemiEtalat: {
+            // A smooth plastic tile clacks on the table.
+            voice: 'piano', tune: 'major', root: 62, beat: 0.12,
+            land: () => { noise(0.03, { freq: 2300, q: 3, gain: 0.5 }); tone(520, 0.04, { gain: 0.09 }); },
+        },
         Wordweave: {
             // A wooden letter set down.
             voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.13,
@@ -538,6 +548,10 @@ window.tttSound = (function () {
             // A carriage set on the rails, with a short whistle for the tune.
             voice: 'whistle', tune: 'major', root: 67, beat: 0.14,
             land: () => { noise(0.05, { freq: 2100, q: 1.8, gain: 0.38 }); },
+        },
+        Firebreak: {
+            voice: 'marimba', tune: 'major', root: 57, beat: 0.14,
+            land: () => noise(0.09, { freq: 920, q: 1.2, gain: 0.36 }),
         },
         Landfall: {
             // A wooden camp set down on the ground.

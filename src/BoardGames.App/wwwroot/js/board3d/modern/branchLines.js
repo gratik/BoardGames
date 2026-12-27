@@ -36,19 +36,20 @@ const RUNS = LINES.map(([a, b, length], l) => {
     return { x: (ax + bx) / 2 - uz * off, z: (az + bz) / 2 + ux * off, ux, uz, step: (d - 0.42) / length, length };
 });
 
-function where(i) {
+/** With five players the fifth has the row the new tickets lie in otherwise, and these come after the packs. */
+function where(i, s) {
     const row = Math.floor(i / N), c = i % N;
     if (i < LINES.length) return { kind: 'line', k: i };
-    if (row === 3) return c < 5 ? { kind: 'open', k: c } : c === 5 ? { kind: 'pack' } : c === 6 ? { kind: 'tickets' } : null;
-    if (row === 8) return c < 3 ? { kind: 'offer', k: c } : null;
-    if (row < 4 || row > 7) return null;
+    if (row === 3) return c < 5 ? { kind: 'open', k: c } : c === 5 ? { kind: 'pack' } : c === 6 ? { kind: 'tickets' } : s?.players === 5 && c >= 10 && c < 13 ? { kind: 'offer', k: c - 10 } : null;
+    if (row === 8 && s?.players !== 5) return c < 3 ? { kind: 'offer', k: c } : null;
+    if (row < 4 || row > 8) return null;
     return { seat: row - 3, ...(c < 9 ? { kind: 'card', k: c } : c < 13 ? { kind: ['cards', 'trains', 'points', 'count'][c - 9] } : { kind: 'held', k: c - 13 }) };
 }
 
 const across = (seat, s) => { const n = s.players ?? 2; return (seat - (s.viewer ?? 1) + n) % n; }; // 0 is the viewer, then the others from top to bottom
 
 function place(i, s) {
-    const w = where(i), k = w.k ?? 0;
+    const w = where(i, s), k = w.k ?? 0;
     switch (w.kind) {
         case 'line': return [RUNS[k].x, RUNS[k].z];
         case 'open': return [1.55 + k * 1.5, 6.6];
@@ -56,7 +57,7 @@ function place(i, s) {
         case 'tickets': return [10.25, 6.6];
         case 'offer': return [2.45 + k * 3.25, -1.35];
     }
-    const r = across(w.seat, s), z = r ? 5.3 - (r - 1) * 1 : 1.7;
+    const r = across(w.seat, s), z = !r ? 1.7 : s.players === 5 ? 5.45 - (r - 1) * 0.9 : 5.3 - (r - 1);
     if (w.kind === 'card') return r ? [10, -8.5] : [1.4 + k * 1.1, 0.35];
     if (w.kind === 'held') return r ? [10, -8.5] : [2 + (k % 4) * 2.5, -2.95 - Math.floor(k / 4) * 1.02];
     return [{ points: 1.75, trains: 4.25, cards: 6.75, count: 9.25 }[w.kind], z];
@@ -105,7 +106,7 @@ function build(B, scene, mats, s) {
         },
     });
     for (let i = 0; i < 9 * N; i++) {
-        const w = where(i);
+        const w = where(i, s);
         if (!w || (w.seat ?? 1) > n) continue;
         const far = w.seat && across(w.seat, s) > 0;
         const [a, b] = { line: [0.62, 0.62], open: [1.4, 0.95], pack: [1.15, 0.95], tickets: [1.05, 0.95], offer: [3.1, 1.3], card: far ? [0.1, 0.1] : [1, 0.75], held: far ? [0.1, 0.1] : [2.4, 0.95] }[w.kind] ?? [2.2, 0.85];
@@ -174,7 +175,7 @@ function piece(f, kind, owner, variant) {
 export default {
     build, piece, seats: true,
     variant(s, i) {
-        const w = where(i), n = s.counts[i] ?? 0;
+        const w = where(i, s), n = s.counts[i] ?? 0;
         if (!w) return 'none|0|0|0';
         switch (w.kind) {
             case 'line': return `line|${i}|0|0`;
@@ -189,9 +190,9 @@ export default {
         return `${w.kind}|${n}|0|0`;
     },
     sync(r, s, next) {
-        const moved = swapPieces(r, next).filter(([i, was, now]) => ['open', 'line', 'offer'].includes(where(i)?.kind) && now && was?.variant.split('|')[1] !== now.variant.split('|')[1]);
+        const moved = swapPieces(r, next).filter(([i, was, now]) => ['open', 'line', 'offer'].includes(where(i, s)?.kind) && now && was?.variant.split('|')[1] !== now.variant.split('|')[1]);
         flyIn(r, moved, v => v.split('|').slice(0, 2).join(), { drop: 0.6, height: 0.5 });
         return true;
     },
-    mark(r, i, s) { const w = where(i); if (w.kind === 'line') r.ring(i, (s ?? r.state)?.counts?.[CHOSEN] === i + 1 ? '#ffffff' : r.colours.valid, 0.5, 0.1); else r.ring(i, r.colours.valid, w.kind === 'offer' ? 1.3 : 0.95, 0.07); },
+    mark(r, i, s) { const w = where(i, s ?? r.state); if (w.kind === 'line') r.ring(i, (s ?? r.state)?.counts?.[CHOSEN] === i + 1 ? '#ffffff' : r.colours.valid, 0.5, 0.1); else r.ring(i, r.colours.valid, w.kind === 'offer' ? 1.3 : 0.95, 0.07); },
 };

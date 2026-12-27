@@ -46,9 +46,9 @@ public sealed class Railway
 
     /// <summary>Choosing: which new tickets to keep. Second: one card drawn, another to come.</summary>
     public enum Phase { Turn = 0, Second = 1, Choosing = 2, Over = 3 }
-    /// <summary>Open: one of the five open cards. Blind: the top of the pack. Ask: three new tickets. Keep: which of them, as bits. Build: a line, paid in a colour. Pass: nothing is possible.</summary>
+    /// <summary>Open: one of the five open cards. Blind: the top of the pack. Ask: three new tickets. Keep: which of them, as bits. Build: a line, paid in a colour, with Extra engines more than needed. Pass: nothing is possible.</summary>
     public enum Kind { Open, Blind, Ask, Keep, Build, Pass }
-    public readonly record struct Move(Kind Kind, int What = 0, int Colour = 0);
+    public readonly record struct Move(Kind Kind, int What = 0, int Colour = 0, int Extra = 0);
 
     public int N, Turn, Left = -1;                    // Left: turns still to come once the last round has begun
     public Phase Now;
@@ -125,6 +125,13 @@ public sealed class Railway
     public bool CanPay(int p, int line, int colour) =>
         Lines[line] is var l && Trains[p] >= l.Length && (l.Colour == 0 || l.Colour == colour || colour == Engine) && (colour == Engine ? Hand[p][Engine] >= l.Length : Hand[p][colour] > 0 && Hand[p][colour] + Hand[p][Engine] >= l.Length);
 
+    /// <summary>The same with engines in place of cards of the colour, though there are enough: they may be of more use later.</summary>
+    public bool CanPay(int p, int line, int colour, int extra) =>
+        CanPay(p, line, colour) && (extra == 0 || colour != Engine && Own(p, line, colour, 0) - extra > 0 && Lines[line].Length - Own(p, line, colour, 0) + extra <= Hand[p][Engine]);
+
+    /// <summary>How many cards of the colour itself go into a payment.</summary>
+    public int Own(int p, int line, int colour, int extra) => Math.Min(Lines[line].Length, Hand[p][colour]) - extra;
+
     public List<Move> Options()
     {
         var list = new List<Move>();
@@ -171,7 +178,7 @@ public sealed class Railway
                 Drawn(false);
                 return;
             case Kind.Build:
-                int length = Lines[m.What].Length, own = Math.Min(length, Hand[p][m.Colour]);
+                int length = Lines[m.What].Length, own = Own(p, m.What, m.Colour, m.Extra);
                 Hand[p][m.Colour] -= own; Used[m.Colour] += own;
                 Hand[p][Engine] -= length - own; Used[Engine] += length - own;
                 Owner[m.What] = p + 1;

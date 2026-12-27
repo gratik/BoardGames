@@ -70,6 +70,7 @@ public sealed record GameVariant(string Name, int BoardSize);
 /// </summary>
 public static class GameCatalog
 {
+    public static bool Cooperative(GameType game) => game == GameType.Firebreak;
     public static IReadOnlyList<GameDescriptor> All { get; } =
     [
         new(GameType.TicTacToe, "Tic-Tac-Toe", typeof(TicTacToeRules), 3, Adjustable: true,
@@ -485,7 +486,8 @@ public static class GameCatalog
             Variants: SneezingDragonsRules.Variants.Select(v => new GameVariant(v, SneezingDragonsRules.Size)).ToList()),
         new(GameType.Picnic, "Picnic", typeof(PicnicRules), PicnicRules.Size,
             Icon: "🧺", Tagline: "Pick a card, pass the rest on, and pack the best picnic in three quick rounds. In the family of Sushi Go!",
-            PlayerCounts: PicnicRules.PlayerCounts),
+            PlayerCounts: PicnicRules.PlayerCounts,
+            Variants: PicnicRules.Variants.Select(v => new GameVariant(v, PicnicRules.Size)).ToList()),
         new(GameType.Lapidary, "Lapidary", typeof(LapidaryRules), LapidaryRules.Size,
             Icon: "💎", Tagline: "Collect gems, make jewellery that pays for better jewellery, and be first to fifteen points. In the family of Splendor",
             PlayerCounts: LapidaryRules.PlayerCounts),
@@ -508,7 +510,8 @@ public static class GameCatalog
             PlayerCounts: MindTheTeethRules.PlayerCounts),
         new(GameType.GrumpyDonkey, "Grumpy Donkey", typeof(GrumpyDonkeyRules), GrumpyDonkeyRules.Size,
             Icon: "🫏", Tagline: "Load a beach donkey, gently and evenly, and leave the next player the thing that makes it buck. In the family of Buckaroo",
-            PlayerCounts: GrumpyDonkeyRules.PlayerCounts),
+            PlayerCounts: GrumpyDonkeyRules.PlayerCounts,
+            Variants: GrumpyDonkeyRules.Variants.Select(v => new GameVariant(v, GrumpyDonkeyRules.Size)).ToList()),
         new(GameType.Rattletrap, "Rattletrap", typeof(RattletrapRules), RattletrapRules.Size,
             Icon: "🐭", Tagline: "Mice after cheese, under a wall of planks, springs and windmills that everyone rebuilds as they go. Let a marble go and see whose cage falls. In the family of Mouse Trap",
             PlayerCounts: RattletrapRules.PlayerCounts,
@@ -520,6 +523,9 @@ public static class GameCatalog
         new(GameType.BranchLines, "Branch Lines", typeof(BranchLinesRules), BranchLinesRules.Size,
             Icon: "🚂", Tagline: "Collect cards, build railways across Great Britain and join the towns on your secret tickets. In the family of Ticket to Ride",
             PlayerCounts: BranchLinesRules.PlayerCounts),
+        new(GameType.Firebreak, "Firebreak", typeof(FirebreakRules), FirebreakRules.Size,
+            Icon: "🔥", Tagline: "Join a wildfire crew and contain four kinds of fire together.",
+            PlayerCounts: [2, 3, 4], Variants: new[] { "Morning mist", "Dry spell", "Gale warning" }.Select(v => new GameVariant(v, FirebreakRules.Size)).ToList()),
         new(GameType.Landfall, "Landfall", typeof(LandfallRules), LandfallRules.Size,
             Icon: "⛺", Tagline: "Settle a new island: gather timber, clay, wool, grain and ore, trade, build, and mind the smuggler. In the family of Catan",
             PlayerCounts: LandfallRules.PlayerCounts),
@@ -531,7 +537,7 @@ public static class GameCatalog
             Icon: "🍎", Tagline: "One word to guide your partner to the harvest. Steer clear of frost!"),
         new(GameType.BlackthornManor, "Blackthorn Manor", typeof(BlackthornManorRules), BlackthornManorRules.Size,
             Icon: "🔍", Tagline: "The emerald is gone! Who took it, what is it hidden in, and in which room? Walk, ask and work it out. In the family of Cluedo",
-            PlayerCounts: BlackthornManorRules.PlayerCounts),
+            PlayerCounts: BlackthornManorRules.PlayerCounts, Variants: BlackthornManorRules.Variants.Select(v => new GameVariant(v, BlackthornManorRules.Size)).ToList()),
         new(GameType.Nim, "Nim", typeof(NimRules), NimRules.Size,
             FirstSide: "Take first", SecondSide: "Take second",
             Icon: "🪵", Tagline: "Take any number of matches from one heap; don't be the one left with the last. There's a formula to never lose",
@@ -693,6 +699,14 @@ public static class GameCatalog
             Icon: "🎴", Tagline: "Romania's rummy on the rack: finish fast for a little, or build one colour for a lot",
             PlayerCounts: RemiRules.PlayerCounts,
             Variants: RemiRules.Variants.Select(v => new GameVariant(v, CardRules.Size)).ToList()),
+        new(GameType.Okey101, "Okey 101", typeof(Okey101Rules), LaidRummyRules.Size,
+            Icon: "💯", Tagline: "Turkey's other tile rummy: save up 101 points, lay them on the table, then get rid of the rest on everyone's sets",
+            PlayerCounts: LaidRummyRules.PlayerCounts,
+            Variants: Okey101Rules.Variants.Select(v => new GameVariant(v, LaidRummyRules.Size)).ToList()),
+        new(GameType.RemiEtalat, "Remi etalat", typeof(RemiEtalatRules), LaidRummyRules.Size,
+            Icon: "🧱", Tagline: "Romania's rummy laid out on the table: open with 50, raid the row of discards and steal the jokers",
+            PlayerCounts: LaidRummyRules.PlayerCounts,
+            Variants: RemiEtalatRules.Variants.Select(v => new GameVariant(v, LaidRummyRules.Size)).ToList()),
     ];
 
     private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);

@@ -8,14 +8,14 @@ using static BoardGames.App.Core.Services.Railway;
 namespace BoardGames.App.Core.Services;
 
 /// <summary>
-/// Branch Lines: collect cards, build railways across Great Britain and join the towns on your tickets, for 2 to 4,
+/// Branch Lines: collect cards, build railways across Great Britain and join the towns on your tickets, for 2 to 5,
 /// in the manner of Ticket to Ride. The game itself is in <see cref="Railway"/>; this keeps it on the grid and turns
 /// clicks into plays.
 /// <para>
 /// 30×30 grid. Rows 0 to 2: the lines, owned or not. Row 3: the five open cards (colour + 1), the pack (5) and the tickets left (6).
-/// Rows 4 to 7, a player each: cards by colour (0 to 8), how many cards (9), carriages left (10), points for lines
-/// (11), how many tickets (12) and the tickets themselves (from 13, ticket + 1). Row 8: the new tickets to choose
-/// from, + 100 when picked. Row 9: the bookkeeping. Row 10: the used cards by colour. From row 11: the pack, and
+/// Rows 4 to 8, a player each: cards by colour (0 to 8), how many cards (9), carriages left (10), points for lines
+/// (11), how many tickets (12) and the tickets themselves (from 13, ticket + 1). Row 8 (with five players, row 3 from 10): the new tickets
+/// to choose from, + 100 when picked. Row 9: the bookkeeping. Row 10: the used cards by colour. From row 11: the pack, and
 /// from row 16 the pack of tickets (both secret).
 /// </para>
 /// </summary>
@@ -23,17 +23,23 @@ public sealed class BranchLinesRules(Random random) : TableGame(random)
 {
     public BranchLinesRules() : this(new Random()) { }
 
-    public const int Size = 30, OpenCells = 3 * Size, PackCell = OpenCells + 5, TicketCell = OpenCells + 6, OfferCells = 8 * Size, State = 9 * Size, UsedCells = 10 * Size, Deck = 11 * Size, TicketDeck = 16 * Size, Picked = 100;
+    public const int Size = 30, OpenCells = 3 * Size, PackCell = OpenCells + 5, TicketCell = OpenCells + 6, OfferCells = 8 * Size, OfferCellsOfFive = 3 * Size + 10, State = 9 * Size, UsedCells = 10 * Size, Deck = 11 * Size, TicketDeck = 16 * Size, Picked = 100;
     private const int PhaseCell = State, LeftCell = State + 1, StartedCell = State + 2, PassesCell = State + 3, SeedCell = State + 4;
     /// <summary>The line clicked and waiting to be paid for, + 1.</summary>
     public const int ChosenCell = State + 5;
-    public const int KeepFrom = 10_000, BackFrom = 10_001, PassFrom = 10_002, PayFrom = 10_010;
+    /// <summary>How many engines more than needed go into the payment.</summary>
+    private const int ExtraCell = State + 6;
+    public const int KeepFrom = 10_000, BackFrom = 10_001, PassFrom = 10_002, MoreFrom = 10_003, PayFrom = 10_010;
 
-    public static readonly int[] PlayerCounts = [2, 3, 4];
+    public static readonly int[] PlayerCounts = [2, 3, 4, 5];
     public static readonly string[] ColourNames = ["engine", "red", "orange", "yellow", "green", "blue", "purple", "black", "white"];
 
     public override GameType Type => GameType.BranchLines;
     protected override int GridSize => Size;
+    protected override int MostPlayers => 5;
+
+    /// <summary>Where the new tickets lie: a fifth player needs the row they are in otherwise.</summary>
+    public static int Offered(Board board) => board.Players > 4 ? OfferCellsOfFive : OfferCells;
 
     public static int CardCell(Player p, int colour) => ((int)p + 3) * Size + colour;
     public static int InfoCell(Player p, int k) => CardCell(p, 9 + k);
@@ -48,7 +54,7 @@ public sealed class BranchLinesRules(Random random) : TableGame(random)
         {
             N = all.Count, Turn = (int)ToAct(board) - 1, Left = board.GetCount(LeftCell) - 1, Now = (Phase)board.GetCount(PhaseCell), Started = board.GetCount(StartedCell), Passes = board.GetCount(PassesCell),
             Hand = [.. all.Select(p => Row(board, CardCell(p, 0), Colours + 1))], Trains = [.. all.Select(p => board.GetCount(InfoCell(p, 1)))], Points = [.. all.Select(p => board.GetCount(InfoCell(p, 2)))],
-            Held = [.. all.Select(p => Row(board, HeldCell(p, 0), board.GetCount(InfoCell(p, 3))).Select(t => t - 1).ToList())], Offer = [.. Row(board, OfferCells, 3).Where(c => c > 0).Select(c => c % Picked - 1)],
+            Held = [.. all.Select(p => Row(board, HeldCell(p, 0), board.GetCount(InfoCell(p, 3))).Select(t => t - 1).ToList())], Offer = [.. Row(board, Offered(board), 3).Where(c => c > 0).Select(c => c % Picked - 1)],
             Owner = [.. Enumerable.Range(0, Lines.Length).Select(l => (int)board[l])], Open = Row(board, OpenCells, OpenCards), Pack = [.. Row(board, Deck, board.GetCount(PackCell)).Select(c => c - 1)],
             TicketPack = [.. Row(board, TicketDeck, board.GetCount(TicketCell)).Select(c => c - 1)], Used = Row(board, UsedCells, Colours + 1)
         };
@@ -81,8 +87,8 @@ public sealed class BranchLinesRules(Random random) : TableGame(random)
             for (int k = 0; k < Size - 13; k++) Lay(board, HeldCell(p, k), p, k < r.Held[i].Count ? r.Held[i][k] + 1 : 0, r.Now == Phase.Over ? PieceType.Queen : PieceType.Pawn);
         }
         var turn = (Player)(r.Turn + 1);
-        for (int k = 0; k < 3; k++) Lay(board, OfferCells + k, turn, k < r.Offer.Length ? r.Offer[k] + 1 : 0, PieceType.Pawn);
-        foreach (var (cell, value) in new[] { (PhaseCell, (int)r.Now), (LeftCell, r.Left + 1), (StartedCell, r.Started), (PassesCell, r.Passes), (ChosenCell, 0) }) board.SetCount(cell, value);
+        for (int k = 0; k < 3; k++) Lay(board, Offered(board) + k, turn, k < r.Offer.Length ? r.Offer[k] + 1 : 0, PieceType.Pawn);
+        foreach (var (cell, value) in new[] { (PhaseCell, (int)r.Now), (LeftCell, r.Left + 1), (StartedCell, r.Started), (PassesCell, r.Passes), (ChosenCell, 0), (ExtraCell, 0) }) board.SetCount(cell, value);
         SetTurn(board, turn);
         if (r.Now == Phase.Over) Finish(board);
     }
@@ -107,11 +113,11 @@ public sealed class BranchLinesRules(Random random) : TableGame(random)
     protected override void AddMoves(Board board, Player player, List<(int From, int To)> into)
     {
         var r = Read(board);
-        if (r.Now == Phase.Choosing) { for (int k = 0; k < r.Offer.Length; k++) into.Add((-1, OfferCells + k)); return; }
+        if (r.Now == Phase.Choosing) { for (int k = 0; k < r.Offer.Length; k++) into.Add((-1, Offered(board) + k)); return; }
         foreach (int cell in r.Options().Select(m => m.Kind switch { Kind.Open => OpenCells + m.What, Kind.Blind => PackCell, Kind.Ask => TicketCell, Kind.Build => m.What, _ => -1 }).Where(c => c >= 0).Distinct()) into.Add((-1, cell));
     }
 
-    private static int PickedBits(Board board) => Enumerable.Range(0, 3).Where(k => board.GetCount(OfferCells + k) > Picked).Sum(k => 1 << k);
+    private static int PickedBits(Board board) => Enumerable.Range(0, 3).Where(k => board.GetCount(Offered(board) + k) > Picked).Sum(k => 1 << k);
 
     protected override IEnumerable<GameAction> Buttons(Board board, Player player)
     {
@@ -123,14 +129,15 @@ public sealed class BranchLinesRules(Random random) : TableGame(random)
         }
         else if (board.GetCount(ChosenCell) is var chosen and > 0)
         {
-            int length = Lines[chosen - 1].Length;
+            int length = Lines[chosen - 1].Length, extra = board.GetCount(ExtraCell);
             for (int c = 1; c <= Colours + 1; c++)
             {
                 int colour = c % (Colours + 1);
-                if (!r.CanPay(r.Turn, chosen - 1, colour)) continue;
-                int own = Math.Min(length, r.Hand[r.Turn][colour]), engines = length - own;
+                if (!r.CanPay(r.Turn, chosen - 1, colour, extra)) continue;
+                int own = r.Own(r.Turn, chosen - 1, colour, extra), engines = length - own;
                 yield return new GameAction($"Pay {Some(own, colour)}{(engines > 0 ? $" and {Some(engines, 0)}" : "")}", PayFrom + colour, 0, Primary: Lines[chosen - 1].Colour == colour);
             }
+            if (Enumerable.Range(1, Colours).Any(c => r.CanPay(r.Turn, chosen - 1, c, extra + 1))) yield return new GameAction("Use one more engine", MoreFrom, 0);
             yield return new GameAction("Never mind", BackFrom, 0);
         }
         else if (r.Options()[0].Kind == Kind.Pass) yield return new GameAction("Nothing to do: pass", PassFrom, 0);
@@ -140,11 +147,13 @@ public sealed class BranchLinesRules(Random random) : TableGame(random)
 
     protected override void Play(Board board, int from, int to, Player player)
     {
-        int chosen = board.GetCount(ChosenCell);
+        int chosen = board.GetCount(ChosenCell), extra = board.GetCount(ExtraCell);
+        if (from == MoreFrom) { board.SetCount(ExtraCell, extra + 1); return; }
         board.SetCount(ChosenCell, 0);
+        board.SetCount(ExtraCell, 0);
         if (from == BackFrom) return;
         if (from == -1 && to < Lines.Length) { board.SetCount(ChosenCell, chosen == to + 1 ? 0 : to + 1); return; }
-        if (from == -1 && to >= OfferCells) { board.SetCount(to, (board.GetCount(to) + Picked) % (2 * Picked)); return; }
+        if (from == -1 && to >= Offered(board)) { board.SetCount(to, (board.GetCount(to) + Picked) % (2 * Picked)); return; }
 
         // The packs are shuffled by a hidden number that moves on with every play, so that a game replays the same way.
         int seed = board.GetCount(SeedCell);
@@ -154,7 +163,7 @@ public sealed class BranchLinesRules(Random random) : TableGame(random)
         {
             KeepFrom => new(Kind.Keep, PickedBits(board)),
             PassFrom => new(Kind.Pass),
-            >= PayFrom => new(Kind.Build, chosen - 1, from - PayFrom),
+            >= PayFrom => new(Kind.Build, chosen - 1, from - PayFrom, extra),
             _ => to == PackCell ? new(Kind.Blind) : to == TicketCell ? new(Kind.Ask) : new Railway.Move(Kind.Open, to - OpenCells)
         }, new Random(seed));
         Write(board, r);
@@ -199,7 +208,7 @@ public sealed class BranchLinesRules(Random random) : TableGame(random)
             case Kind.Pass: return Encode(PassFrom, 0);
             case Kind.Build: return Plan(board, player, [Encode(-1, m.What), Encode(PayFrom + m.Colour, 0)]);
         }
-        var clicks = Enumerable.Range(0, r.Offer.Length).Where(k => (m.What >> k & 1) == 1 != board.GetCount(OfferCells + k) > Picked).Select(k => Encode(-1, OfferCells + k)).ToList();
+        var clicks = Enumerable.Range(0, r.Offer.Length).Where(k => (m.What >> k & 1) == 1 != board.GetCount(Offered(board) + k) > Picked).Select(k => Encode(-1, Offered(board) + k)).ToList();
         clicks.Add(Encode(KeepFrom, 0));
         return Plan(board, player, clicks);
     }
@@ -254,7 +263,8 @@ public sealed class BranchLinesRules(Random random) : TableGame(random)
         if (from == KeepFrom) return System.Numerics.BitOperations.PopCount((uint)PickedBits(before)) is var n && n == 1 ? "Keeps a ticket" : $"Keeps {n} tickets";
         if (from == PassFrom) return "Passes";
         if (from == BackFrom) return "Thinks again";
-        return to < Lines.Length ? $"Looks at {LineName(to)}" : to >= OfferCells ? "Picks a ticket" : to == PackCell ? "Draws a card" : to == TicketCell ? "Draws tickets" : $"Takes {ColourNames[before.GetCount(to) - 1]}";
+        if (from == MoreFrom) return "Will pay with one more engine";
+        return to < Lines.Length ? $"Looks at {LineName(to)}" : to >= Offered(before) ? "Picks a ticket" : to == PackCell ? "Draws a card" : to == TicketCell ? "Draws tickets" : $"Takes {ColourNames[before.GetCount(to) - 1]}";
     }
 
     // ── How the cells look ──────────────────────────────────────────
@@ -266,14 +276,16 @@ public sealed class BranchLinesRules(Random random) : TableGame(random)
     public override bool IsSecret(int cell) => cell >= Deck && cell < Deck + 110 || cell >= TicketDeck && cell < TicketDeck + Tickets.Length || cell == SeedCell;
     public override (string Glyph, bool Tinted) TurnIcon(Player side) => ("🚂", false);
 
+    private static string NewTicket(int count) => count > 0 ? $"New ticket: {TicketName(count % Picked - 1)}{(count > Picked ? ", picked" : "")}" : "";
+
     public override string Label(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
         if (cell < Lines.Length) return $"{LineName(cell)}, {Lines[cell].Length} {(Lines[cell].Colour == 0 ? "of any colour" : ColourNames[Lines[cell].Colour])}{(owner == Player.None ? "" : ", built")}";
         if (piece == PieceType.None) return "";
         int col = cell % Size;
-        if (cell / Size == 3) return col < OpenCards ? count > 0 ? $"Open card: {ColourNames[count - 1]}" : "" : col == 5 ? $"The pack, {count} cards" : $"Tickets, {count} left";
+        if (cell / Size == 3) return col < OpenCards ? count > 0 ? $"Open card: {ColourNames[count - 1]}" : "" : col == 5 ? $"The pack, {count} cards" : col == 6 ? $"Tickets, {count} left" : !visible ? "Hidden" : NewTicket(count);
         if (!visible) return "Hidden";
-        if (cell / Size == 8) return count > 0 ? $"New ticket: {TicketName(count % Picked - 1)}{(count > Picked ? ", picked" : "")}" : "";
+        if (cell / Size == 8 && (int)owner < 5) return NewTicket(count); // a fifth player's own row otherwise
         return col switch { <= Colours => $"{ColourNames[col]}: {count}", 9 => $"{count} cards", 10 => $"{count} carriages left", 11 => $"{count} points", 12 => $"{count} tickets", _ => count > 0 ? $"Ticket: {TicketName(count - 1)}" : "" };
     }
 

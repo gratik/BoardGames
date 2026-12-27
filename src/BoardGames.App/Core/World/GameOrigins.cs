@@ -151,6 +151,8 @@ public static class GameOrigins
         O(GameType.Tab, "Egypt and the Arab world", "By 1694", 1694, "EG"),
         O(GameType.Okey, "Turkey", "1900s", 1950, "TR"),
         O(GameType.Remi, "Romania", "1900s", 1950, "RO"),
+        O(GameType.Okey101, "Turkey", "1900s", null, "TR"),
+        O(GameType.RemiEtalat, "Romania", "1900s", null, "RO"),
         // Pen and paper
         O(GameType.TicTacToe, "Everywhere", "In print by 1858", 1858, ""),
         O(GameType.UltimateTicTacToe, "Classrooms and the internet", "Spread in 2013", 2013, "US", exact: true),
@@ -225,6 +227,7 @@ public static class GameOrigins
         O(GameType.FaceFacts, "Israel", "1979", 1979, "IL", exact: true, family: true),
         O(GameType.MarketTown, "United States", "2008", 2008, "US", exact: true, family: true),
         O(GameType.BranchLines, "United States", "2004", 2004, "US", exact: true, family: true),
+        O(GameType.Firebreak, "United States", "2008", 2008, "US", exact: true, family: true),
         O(GameType.Landfall, "Germany", "1995", 1995, "DE", exact: true, family: true),
         O(GameType.Continents, "France", "1957", 1957, "FR", exact: true, family: true),
         O(GameType.OrchardEcho, "Czech Republic", "2015", 2015, "CZ", exact: true, family: true),

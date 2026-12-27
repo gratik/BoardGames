@@ -24,6 +24,7 @@ import motley from './motley.js';
 import smallholding from './smallholding.js';
 import tilewright from './tilewright.js';
 import tileRummy from './tileRummy.js';
+import laidRummy from './laidRummy.js';
 import wordweave from './wordweave.js';
 import whispers from './whispers.js';
 import sneezingDragons from './sneezingDragons.js';
@@ -42,6 +43,7 @@ import grumpyDonkey from './grumpyDonkey.js';
 import rattletrap from './rattletrap.js';
 import marketTown from './marketTown.js';
 import branchLines from './branchLines.js';
+import firebreak from './firebreak.js';
 import landfall from './landfall.js';
 import continents from './continents.js';
 import orchardEcho from './orchardEcho.js';
@@ -61,6 +63,8 @@ export const MODERN = {
     Smallholding: smallholding,
     Tilewright: tilewright,
     TileRummy: tileRummy,
+    Okey101: laidRummy,
+    RemiEtalat: laidRummy,
     Wordweave: wordweave,
     Whispers: whispers,
     SneezingDragons: sneezingDragons,
@@ -79,6 +83,7 @@ export const MODERN = {
     Rattletrap: rattletrap,
     MarketTown: marketTown,
     BranchLines: branchLines,
+    Firebreak: firebreak,
     Landfall: landfall,
     Continents: continents,
     OrchardEcho: orchardEcho,

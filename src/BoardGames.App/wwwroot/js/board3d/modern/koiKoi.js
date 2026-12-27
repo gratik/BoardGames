@@ -106,7 +106,7 @@ function piece(f, kind, owner, variant) {
     return root;
 }
 
-const ROUNDS = [6, 3, 12]; // KoiKoiRules.RoundCounts
+const ROUNDS = [6, 3, 12, 6, 6, 6]; // KoiKoiRules.RoundCounts
 
 export default {
     build, piece, seats: true,

@@ -1,0 +1,5 @@
+- New: Okey 101, Turkey's other tile rummy, where you save up 101 points before you lay your tiles on the table, alone or in pairs
+- New: Remi etalat, Romania's rummy laid out on the table, with a row of discards to raid and jokers to steal
+- New: Koi-Koi has three house rules to choose from: the sake cup as a plain, no cherry or moon viewing, or a point for the starter
+- New: In Continents you can choose to defend with one die
+- New: Picnic has seven new dishes and three more menus, one of them a surprise

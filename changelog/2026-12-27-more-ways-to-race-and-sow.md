@@ -1,0 +1,17 @@
+- New: Yut Nori for four in pairs, and two more ways to play a back-do when no horse is out
+- New: Sho for four in pairs
+- New: Tâb on boards of 11 and 15 squares a row
+- Fixed: In games with partners, your partner's win now counts as yours
+- New: Nsolo lets you pick where the extra seeds you capture come from, and has a board of 36 pits a row.
+- New: Okey can be played by partners with one shared score, or with players leaving when they run out of points.
+- New: Remi pe tablă has the grand careu, eight tiles of one number, and lets you call the deal off with three doubles.
+- New: Continents has secret missions, and a longer game where you claim your regions one at a time and choose how many dice to throw
+- Better: In Continents you can choose which cards to hand in
+- Better: On a shared screen, you're only asked to pass it once somebody has something to hide
+- New: Branch Lines is for up to five, and you can pay with more engines than you need
+- New: In Landfall you can ask for one card more before you agree to a trade, or offer a trade to one player only
+- New: In Blackthorn Manor you can write your own marks in the notebook, and play a stricter game where people block the way
+- New: Face Facts can be a match to three rounds, or let one question join two facts
+- New: In The Penny Drops the other side can line up your pennies, or one home out of order can lose the game
+- New: Clatter can be played with one stick a turn, where the first you touch is the one you pull
+- New: Grumpy Donkey comes easy-going, touchy, or with the saddle loaded first

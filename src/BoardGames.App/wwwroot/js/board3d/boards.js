@@ -2906,7 +2906,7 @@ function buildShogi(B, scene, mats, state) {
 export const BAO = { handX: 32, handO: 33, nyumbaX: 2 * 8 + 4, nyumbaO: 1 * 8 + 3 };
 
 /** Pits a row by variant, as OmwesoRules.Games; the boards not named here have 8. */
-const OMWESO_PITS = { 8: 16, 9: 4, 10: 7, 11: 12, 13: 24, 14: 40, 16: 12 };
+const OMWESO_PITS = { 8: 16, 9: 4, 10: 7, 11: 12, 13: 24, 14: 40, 16: 12, 18: 36 };
 
 function buildBao(B, scene, mats, state) {
     const root = new B.TransformNode('board', scene);

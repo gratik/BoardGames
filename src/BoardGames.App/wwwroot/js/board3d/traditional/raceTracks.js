@@ -3,6 +3,8 @@
 import { startBoard, speckle, swapPieces, hop, text, slab, flatText, roundRect } from '../modern/kit.js';
 
 const HOME = 72, DONE = 76, THROWN = 81, PENDING = 84, PENDINGS = 12, SIDE = 2.5;
+// Four in pairs share two sets of pieces: Sho always, Yut Nori in its last two rule sets.
+const sidesOf = s => s.players === 4 && (s.game === 'Sho' || s.variant >= 4) ? 2 : s.players ?? 2;
 const rowZ = seat => 2.1 - 1.4 * seat;
 
 /** What lies in a cell: a stack on the track, a tray, the throw, or a value still to use. */
@@ -25,7 +27,7 @@ function raceBoard(B, scene, mats, state, { name, width, depth, places, spot = 0
                 roundRect(ctx, a, b, w * res, d * res, 0.2 * res); ctx.fillStyle = 'rgba(0,0,0,0.13)'; ctx.fill();
                 ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.stroke();
             };
-            if (trays) for (let p = 0; p < (state.players ?? 2); p++) for (const x of [-0.6, 0.6]) panel(-edge + x, rowZ(p), 1.12, 1.2);
+            if (trays) for (let p = 0; p < sidesOf(state); p++) for (const x of [-0.6, 0.6]) panel(-edge + x, rowZ(p), 1.12, 1.2);
             if (trays) for (const [x, word] of [[-0.6, 'to enter'], [0.6, 'home']]) text(ctx, word, ...px(-edge + x, 2.9), 0.27 * res, ink, { weight: 600 });
             panel(edge, 0.95, 2.3, 2.3); panel(edge, -1.35, 2.3, 1.6);
             text(ctx, 'to use', ...px(edge, -0.75), 0.27 * res, ink, { weight: 600 });
@@ -33,7 +35,7 @@ function raceBoard(B, scene, mats, state, { name, width, depth, places, spot = 0
         },
     });
     for (const [i, x, z] of places) board.spot(i, x, z, spot);
-    if (trays) for (let p = 0; p < (state.players ?? 2); p++) { board.spot(HOME + p, -edge - 0.6, rowZ(p), 1.1); board.spot(DONE + p, -edge + 0.6, rowZ(p), 1.1); }
+    if (trays) for (let p = 0; p < sidesOf(state); p++) { board.spot(HOME + p, -edge - 0.6, rowZ(p), 1.1); board.spot(DONE + p, -edge + 0.6, rowZ(p), 1.1); }
     board.spot(THROWN, edge, 0.95, 2.2);
     for (let k = 0; k < PENDINGS; k++) board.spot(PENDING + k, edge + (k % 4 - 1.5) * 0.5, -1.1 - Math.floor(k / 4) * 0.42, 0.4);
     return board;
@@ -128,6 +130,7 @@ function yutPlaces() {
     const third = h / 3;
     at.push([20, 2 * third, 2 * third], [21, third, third], [22, 0, 0], [23, -third, -third], [24, -2 * third, -2 * third]);
     at.push([25, -2 * third, 2 * third], [26, -third, third], [27, third, -third], [28, 2 * third, -2 * third]);
+    for (let p = 0; p < 4; p++) at.push([29 + p, h - 0.3 - (p % 2) * 0.62, -h + (p < 2 ? -0.62 : 0.72)]); // by the start, waiting for a back-do
     return at;
 }
 
@@ -141,7 +144,7 @@ function yutHorse(f, root, owner, x, y, z, fresh, k = 1) {
 export const yutNori = race({
     one: yutHorse, tray: 0.36, thrown: (f, fall) => sticks(f, fall, '#a8743e', '#f2e2bd', true),
     build: (B, scene, mats, state) => raceBoard(B, scene, mats, state, {
-        name: 'yut-nori', width: 7, depth: 7.2, places: yutPlaces(), wood: ['#6b4526', '#3b2210', 41],
+        name: 'yut-nori', width: 7, depth: 7.2, places: yutPlaces().filter(([i]) => i < 29 || state.variant === 3 && i < 29 + (state.players ?? 2)), wood: ['#6b4526', '#3b2210', 41],
         cloth: '#d9b777', dark: 'rgba(110,70,20,0.13)', light: 'rgba(255,240,200,0.16)', ink: '#4a2f12',
         draw: (ctx, px, res) => {
             const places = yutPlaces(), ink = '#3f2a14';
@@ -149,6 +152,7 @@ export const yutNori = race({
             const line = (...ids) => { ctx.beginPath(); ids.forEach(i => ctx.lineTo(...px(places[i][1], places[i][2]))); ctx.stroke(); };
             line(19, 4, 9, 14, 19); line(4, 14); line(9, 19);
             for (const [i, x, z] of places) {
+                if (i > 28) continue;
                 const big = [4, 9, 14, 19, 22].includes(i), [a, b] = px(x, z);
                 for (const [rad, fill] of [[big ? 0.5 : 0.38, '#f3e3bb'], ...(big ? [[0.36, null]] : [])]) {
                     ctx.beginPath(); ctx.arc(a, b, rad * res, 0, Math.PI * 2);
@@ -215,7 +219,7 @@ export const sho = race({
 
 // ── Tâb ──────────────────────────────────────────────────────────────
 
-const TAB_WIDTHS = [7, 9, 13];
+const TAB_WIDTHS = [7, 9, 13, 11, 15];
 
 /** White stones for the first side and pieces of red brick for the second, in the players' colours. */
 function tabMan(f, root, owner, x, y, z, fresh) {

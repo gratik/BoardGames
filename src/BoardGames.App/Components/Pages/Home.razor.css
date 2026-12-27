@@ -135,6 +135,10 @@
     margin-left: auto;
 }
 
+.crew-panel { gap: .4rem; padding: .6rem; }
+.crew-panel span { white-space: pre-line; line-height: 1.5; flex-basis: 100%; overflow-wrap: anywhere; }
+.crew-panel .btn { margin: 0; white-space: normal; flex: 1 1 9rem; min-height: 44px; }
+
 /* Online lobby / room bar */
 .online-panel {
     display: flex;
