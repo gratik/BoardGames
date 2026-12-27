@@ -4,10 +4,10 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
+- [x] **Kwin** (2026-12-27, Papua New Guinea): the card game of Goroka from Anthony Pickles's fieldwork, on the shared card table (`KwinRules`). Two sets lie before each seat, anyone adds a fourth card, one card left wins. The computers count the cards a hand still lacks; Medium won 177 of 400 against three Easy players and Hard 133 of 400 against three Medium ones (100 would be even).
 - **Mus**. Added best of three with games on the slate, four kings and four aces, optional Juego Real and a number picker for bets and raises.
 - [x] **Truco with Flor, and Paraguay** (2026-12-27): two more rule sets, from pagat.com, a Paraguayan tournament's rules and the blog of a Paraguayan Truco app. The seats that hold a Flor speak in a stage of its own before play.
 - [x] **Tuvalu and the Solomon Islands** (2026-12-27): counted for Lafo, after the Polynesian lexicon Pollex.
-- [x] **Kwin** (2026-12-27, Papua New Guinea): the card game of Goroka from Anthony Pickles's fieldwork, on the shared card table (`KwinRules`). Two sets lie before each seat, anyone adds a fourth card, one card left wins. The computers count the cards a hand still lacks; Medium won 177 of 400 against three Easy players and Hard 133 of 400 against three Medium ones (100 would be even).
 - [x] **Kharbga** (2026-12-27): the sand game of Tunisia, Libya (*siza*) and Algeria, from kharbga.com and a report by Al Jazeera, with the children's five rows. Hard won 22 of 24 games against Medium.
 - [x] **Taken pieces in Dara and Shax** (2026-12-27): their trays stayed empty, because the tally compared with a start position whose pieces were still in hand. `CapturedPieces.LostFrom` counts for games like these.
 - [x] **Fiji** (2026-12-27): counted for Lafo. Basil Thomson (*The Fijians*, 1908) says the game was Fijian first, as *lavo*.
