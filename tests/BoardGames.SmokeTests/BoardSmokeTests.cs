@@ -53,8 +53,8 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         await page.Locator(".finder select").First.SelectOptionAsync("3");
         await page.Locator(".finder select").Last.SelectOptionAsync("15");
         await page.GetByText("Pick for us", new() { Exact = true }).ClickAsync();
-        await page.Locator(".pick strong").WaitForAsync();
-        Assert.Contains("3 players", await page.Locator(".pick strong").InnerTextAsync());
+        await page.Locator(".pick > strong").WaitForAsync();
+        Assert.Contains("3 players", await page.Locator(".pick > strong").InnerTextAsync());
         Assert.Equal(0, await page.Locator(".lobby-card-wrap:visible .lobby-card-name").GetByText("Chess", new() { Exact=true }).CountAsync());
         await page.Locator(".night summary").ClickAsync();
         await page.Locator(".night input").First.FillAsync("Ada");
