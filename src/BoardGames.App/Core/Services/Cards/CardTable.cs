@@ -18,7 +18,7 @@ namespace BoardGames.App.Core.Services.Cards;
 public sealed class CardTable
 {
     public const int Size = 25, Columns = 20, Rows = 15, MaxSeats = 6, HandSlots = 40, TableSlots = 40, Cards = 100, NumberCount = 60;
-    public const int PlateStart = 0, PileStart = 6, StockCell = 12, TurnedCell = 13;
+    public const int PlateStart = 0, PileStart = 6, StockCell = 12, TurnedCell = 13, DoubledCell = 15;
     public const int TableStart = 25, HandStart = 75, NumberStart = 375, WhereStart = 435, StockStart = 535;
     private const int StockSlots = 90;
 
@@ -31,7 +31,19 @@ public sealed class CardTable
     /// <summary>The first number free for a game's own use, in <see cref="Numbers"/>. Trick games keep theirs from Free + 26 on.</summary>
     public const int Free = 20;
 
+    /// <summary>The seats at the table.</summary>
     public int Players { get; private init; }
+    /// <summary>
+    /// Whether two people play four seats between them. Seats 0 and 1 are the hands, and 2 and 3 the cards lying
+    /// face up before the same two. The leader and the other player play from the leader's kind of cards, and then
+    /// each from their other kind. The rules mark such a board with <see cref="Double"/> when it is set up.
+    /// </summary>
+    public bool Doubled { get; init; }
+    public static void Double(Board board) => board.SetCount(DoubledCell, 1);
+    /// <summary>The seat of the person who plays a seat.</summary>
+    public int Person(int seat) => Doubled ? seat % 2 : seat;
+    /// <summary>On a doubled table, the face-up cards that lie on a face-down one.</summary>
+    public HashSet<int> Covering { get; private init; } = [];
     public int Variant { get; private init; }
 
     /// <summary>The game's numbers; those from <see cref="Free"/> on are its own. Any of them may be negative.</summary>
@@ -66,11 +78,16 @@ public sealed class CardTable
     /// <summary>A bit for each seat whose hand lies open on the table.</summary>
     public int Open { get => Numbers[OpenAt]; set => Numbers[OpenAt] = value; }
 
+    public static bool BetweenHands(Board board) =>
+        board.GetCount(NumberStart + StageAt) == 0 && board.GetCount(NumberStart + HandNoAt) > 0;
+
+    public static bool HasOpenHands(Board board) => board.GetCount(NumberStart + OpenAt) != 0;
+
     /// <summary>Whether partners have shown each other their hands (the seats opposite).</summary>
     public bool PartnersShow { get => (Open >> 8 & 1) == 1; set => Open = value ? Open | 256 : Open & ~256; }
 
     /// <summary>Whether one seat may look at another's hand.</summary>
-    public bool Sees(int seat, int other) => seat == other || (Open >> other & 1) == 1 || PartnersShow && (seat + 2) % Players == other;
+    public bool Sees(int seat, int other) => Person(seat) == Person(other) || (Open >> other & 1) == 1 || PartnersShow && (seat + 2) % Players == other;
 
     public int Score(int side) => Numbers[ScoreAt + side];
     public void AddScore(int side, int points) => Numbers[ScoreAt + side] += points;
@@ -92,6 +109,7 @@ public sealed class CardTable
     /// <summary>The seat after this one, passing over one that is sitting out.</summary>
     public int Next(int seat)
     {
+        if (Doubled) return Leader ^ (((seat ^ Leader) + 1) % 4);
         do seat = (seat + 1) % Players; while (IsAside(seat));
         return seat;
     }
@@ -115,6 +133,8 @@ public sealed class CardTable
         Turned = Turned,
         Where = (int[])Where.Clone(),
         Picked = [.. Picked],
+        Doubled = Doubled,
+        Covering = [.. Covering],
     };
 
     /// <summary>Clears the table for a new hand: everything but the scores, the dealer and the number of hands.</summary>
@@ -128,6 +148,7 @@ public sealed class CardTable
         Turned = -1;
         Array.Clear(Where);
         Picked.Clear();
+        Covering.Clear();
         Open = 0;
         Aside = -1;
         for (int s = 0; s < MaxSeats; s++) Numbers[VoidAt + s] = 0;
@@ -165,7 +186,8 @@ public sealed class CardTable
 
     public static CardTable Load(Board board)
     {
-        var t = new CardTable(board.Players, board.Variant);
+        bool doubled = board.GetCount(DoubledCell) > 0;
+        var t = new CardTable(doubled ? 4 : board.Players, board.Variant) { Doubled = doubled };
         for (int k = 0; k < NumberCount; k++) t.Numbers[k] = Unfold(board.GetCount(NumberStart + k));
         for (int k = 0; k < Cards; k++) t.Where[k] = board.GetCount(WhereStart + k);
         for (int k = 0; k < StockSlots && board.GetCount(StockStart + k) > 0; k++) t.Stock.Add(board.GetCount(StockStart + k) - 1);
@@ -179,6 +201,7 @@ public sealed class CardTable
                 if (n == 0) break;
                 t.Hands[s].Add(n - 1);
                 if (board.GetPiece(cell) == PieceType.King) t.Picked.Add(n - 1);
+                if (doubled && board.GetPiece(cell) == PieceType.Bishop) t.Covering.Add(n - 1);
             }
         return t;
     }
@@ -190,7 +213,7 @@ public sealed class CardTable
         for (int k = 0; k < StockSlots; k++) board.SetCount(StockStart + k, k < Stock.Count ? Stock[k] + 1 : 0);
         Put(board, StockCell, Stock.Count, Player.None);
         Put(board, TurnedCell, Turned + 1, Player.None);
-        for (int k = 0; k < TableSlots; k++) Put(board, TableCell(k), Table[k] + 1, k < Players ? (Player)(k + 1) : Player.None);
+        for (int k = 0; k < TableSlots; k++) Put(board, TableCell(k), Table[k] + 1, k < Players ? (Player)(Person(k) + 1) : Player.None);
         for (int s = 0; s < MaxSeats; s++)
         {
             Put(board, PlateStart + s, Plates[s], (Player)(s + 1), PieceType.Mark);
@@ -198,8 +221,8 @@ public sealed class CardTable
         }
         for (int s = 0; s < Players; s++)
             for (int k = 0; k < HandSlots; k++)
-                Put(board, HandCell(s, k), k < Hands[s].Count ? Hands[s][k] + 1 : 0, (Player)(s + 1),
-                    k < Hands[s].Count && Picked.Contains(Hands[s][k]) ? PieceType.King : (Open >> s & 1) == 1 ? PieceType.Queen : PartnersShow ? PieceType.Rook : PieceType.Pawn);
+                Put(board, HandCell(s, k), k < Hands[s].Count ? Hands[s][k] + 1 : 0, (Player)(Person(s) + 1),
+                    k < Hands[s].Count && Picked.Contains(Hands[s][k]) ? PieceType.King : k < Hands[s].Count && Covering.Contains(Hands[s][k]) ? PieceType.Bishop : (Open >> s & 1) == 1 ? PieceType.Queen : PartnersShow ? PieceType.Rook : PieceType.Pawn);
     }
 
     private static void Put(Board board, int cell, int count, Player owner, PieceType piece = PieceType.Pawn)

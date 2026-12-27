@@ -79,7 +79,7 @@ public static class GameOrigins
 
         // The Pacific and the Americas
         O(GameType.Hanahuda, "Palau", "Traditional", null, "PW"),
-        O(GameType.Lafo, "Tonga and Samoa", "Traditional", null, "TO WS"),
+        O(GameType.Lafo, "Fiji, Tonga and Samoa", "By 1809", 1809, "FJ TO WS"),
         O(GameType.Konane, "Hawaiʻi", "Old; first described in 1779", 1779, "US", exact: true),
         O(GameType.MuTorere, "Aotearoa New Zealand", "Traditional", null, "NZ"),
         O(GameType.LiarsDice, "The Andes", "Said to be 1500s", 1550, "PE BO CL", "PE BO CL EC"),
@@ -124,8 +124,11 @@ public static class GameOrigins
         O(GameType.Shax, "Somalia and Djibouti", "Traditional", null, "SO DJ"),
         O(GameType.Dara, "Nigeria, Niger and Burkina Faso", "By the 1800s", 1850, "NG NE", "NG NE BF"),
         O(GameType.Dara, "Sudan (the Baggara)", "Recorded in 1925", 1925, "SD", variant: "Dala (Sudan)"),
+        O(GameType.Kharbga, "Tunisia, Libya and Algeria", "Traditional", null, "TN LY DZ"),
         O(GameType.Zamma, "Mauritania", "Traditional", null, "MR"),
         O(GameType.Sueca, "Portugal", "Traditional", null, "PT", "PT BR AO MZ"),
+        O(GameType.Mus, "Basque Country, Spain", "Traditional", null, "ES", "ES"),
+        O(GameType.Truco, "Argentina", "Traditional", null, "AR", "AR"),
         O(GameType.Konter, "Luxembourg", "Traditional", null, "LU"),
         O(GameType.Tarneeb, "The Levant", "Traditional", null, "SY LB JO PS", "SY LB JO PS"),
         O(GameType.Briscola, "Italy", "Traditional", null, "IT", "IT SM VA MT SI HR ME"),

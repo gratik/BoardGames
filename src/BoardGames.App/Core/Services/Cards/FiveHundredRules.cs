@@ -6,7 +6,7 @@ using BoardGames.App.Core.Models;
 namespace BoardGames.App.Core.Services.Cards;
 
 /// <summary>
-/// Five Hundred, the national card game of Australia, for four in partnerships, or three, five or six, as Pagat gives it:
+/// Five Hundred, the national card game of Australia, for four in partnerships, or two, three, five or six, as Pagat gives it:
 /// <list type="bullet">
 /// <item>43 cards: the fours up in red, the fives up in black, and a joker. Ten each and three in the kitty.</item>
 /// <item>Bids name tricks and trumps from six spades (40) to ten no trumps (520), in the order spades, clubs,
@@ -19,13 +19,16 @@ namespace BoardGames.App.Core.Services.Cards;
 /// <item>Three play each for themselves with 33 cards, the bidder against the other two. Five use the whole pack: the
 /// bidder calls a card whose holder is their secret partner, or plays alone. Six play three against three, with 63
 /// cards (11s, 12s and red 13s).</item>
+/// <item>Two each have ten cards in hand and five face up before them, each on a face-down card, and play one of each
+/// to every trick. When a face-up card has been played, the one under it is turned up. There is no open misère, and
+/// misère needs no bid of seven before it.</item>
 /// </list>
 /// </summary>
 public sealed class FiveHundredRules(Random random) : SoloRules(random)
 {
     public FiveHundredRules() : this(new Random()) { }
 
-    public static readonly int[] PlayerCounts = [3, 4, 5, 6];
+    public static readonly int[] PlayerCounts = [2, 3, 4, 5, 6];
     public const int CallStage = 4;
     /// <summary>Codes for five: a card to call (added to the card), and playing alone.</summary>
     public const int CallCard = 400, Alone = 399;
@@ -35,7 +38,7 @@ public sealed class FiveHundredRules(Random random) : SoloRules(random)
     /// <summary>The order of the suits in the bidding, lowest first.</summary>
     public static readonly int[] BidSuits = [0, 3, 2, 1, NoTrumps];
     // SoloRules' contract holds the code bid.
-    private const int PassedAt = Own, JokerSuitAt = Own + 1, LedAt = Own + 2, GainAt = Own + 3, SevenAt = Own + 4, CalledAt = Own + 5, PartnerAt = Own + 6;
+    private const int PassedAt = Own, JokerSuitAt = Own + 1, LedAt = Own + 2, GainAt = Own + 3, SevenAt = Own + 4, CalledAt = Own + 5, PartnerAt = Own + 6, UnderAt = Own + 7, Unders = 10;
     // Kept beside the scores: the side, or player, that has won, + 1.
     private static int WonAt(CardTable t) => Sides(t) ? 2 : 5;
     private static readonly int[] AllCards = [.. Enumerable.Range(0, Card.Count).Where(c => Card.Rank(c) is 1 or >= 5 || Card.Rank(c) == 4 && Card.Suit(c) is 1 or 2), Joker];
@@ -49,9 +52,13 @@ public sealed class FiveHundredRules(Random random) : SoloRules(random)
     private static int Rank14(int card) => CardWords.IsExtra(card) ? 10 : Card.Rank(card) == 1 ? 14 : Card.Rank(card);
 
     public override GameType Type => GameType.FiveHundred;
-    protected override bool PlaysWith(int players) => players is >= 3 and <= 6;
+    protected override bool PlaysWith(int players) => players is >= 2 and <= 6;
+    /// <summary>What lies under the face-up cards with two players: the upper card × 100 + the lower + 1.</summary>
+    protected override bool IsSecretNumber(int number) => number is >= UnderAt and < UnderAt + Unders;
+    public override void InitializeBoard(Board board) { if (board.Players == 2) CardTable.Double(board); }
+    protected override int NextDealer(CardTable t) => t.Doubled ? 1 - t.Dealer : base.NextDealer(t);
     protected override bool Partners(int players) => players % 2 == 0;
-    protected override string SideNames(CardTable t, int seat, Func<int, string> name) => t.Players == 6 ? $"{name(seat)}, {name(seat + 2)} and {name(seat + 4)}" : base.SideNames(t, seat, name);
+    protected override string SideNames(CardTable t, int seat, Func<int, string> name) => t.Doubled ? name(seat) : t.Players == 6 ? $"{name(seat)}, {name(seat + 2)} and {name(seat + 4)}" : base.SideNames(t, seat, name);
     protected override IReadOnlyList<int> PackCards => Every;
     public override int Deals(CardTable t) => int.MaxValue;
     protected override int TalonSize => 3;
@@ -73,7 +80,10 @@ public sealed class FiveHundredRules(Random random) : SoloRules(random)
     private static int ContractTricks(CardTable t) =>
         Enumerable.Range(0, t.Players).Where(s => Sides(t) ? s % 2 == Declarer(t) % 2 : OnContract(t, s, Partner(t))).Sum(s => TricksOf(t, s));
     private static bool IsMisere(CardTable t) => Contract(t) is Misere or OpenMisere;
-    protected override bool Avoids(CardTable t, int seat) => IsMisere(t) && seat == Declarer(t);
+    protected override bool Avoids(CardTable t, int seat) => IsMisere(t) && t.Person(seat) == Declarer(t);
+    protected override bool KnowsStock(CardTable t, int seat) => base.KnowsStock(t, t.Person(seat));
+    /// <summary>The tricks a lone player in a misère has taken.</summary>
+    private static int LoneTricks(CardTable t) => TricksOf(t, Declarer(t)) + (t.Doubled ? TricksOf(t, Declarer(t) + 2) : 0);
     protected override double TrickWorth(CardTable t) => 5;
 
     /// <summary>The trump suit: 0 to 3, or 5 (the joker alone) without trumps.</summary>
@@ -104,9 +114,21 @@ public sealed class FiveHundredRules(Random random) : SoloRules(random)
     {
         var pack = Shuffle(PackFor(t.Players), rng);
         for (int k = 1; k <= t.Players; k++) t.Hands[(t.Dealer + k) % t.Players].AddRange(Take(pack, 10));
+        if (t.Doubled)
+        {
+            // Seats 2 and 3 were dealt ten each: five to lie face up, each on one of the others. They don't bid.
+            for (int s = 2; s < 4; s++)
+            {
+                var under = Take(t.Hands[s], 5);
+                for (int k = 0; k < 5; k++) t.Numbers[UnderAt + (s - 2) * 5 + k] = t.Hands[s][k] * 100 + under[k] + 1;
+                foreach (int c in t.Hands[s]) { t.Where[c] = CardTable.InHand + s + 1; t.Covering.Add(c); }
+            }
+            t.Open = 0b1100;
+            t.Numbers[PassedAt] = 0b1100;
+        }
         t.Stock.AddRange(pack);
         t.Stage = BidStage;
-        t.Turn = t.Next(t.Dealer);
+        t.Turn = NextDealer(t);
     }
 
     protected override IReadOnlyList<int> Calls(CardTable t)
@@ -120,8 +142,8 @@ public sealed class FiveHundredRules(Random random) : SoloRules(random)
         if (t.Stage != BidStage) return base.Calls(t);
         var calls = new List<int> { Pass };
         for (int n = 30; n < 55; n++) if (Rank(SuitBid + n) > Rank(Contract(t))) calls.Add(SuitBid + n);
-        if (t.Numbers[SevenAt] == 1 && Rank(Contract(t)) < Rank(Misere)) calls.Add(Misere);
-        if (Rank(Contract(t)) < Rank(OpenMisere)) calls.Add(OpenMisere);
+        if ((t.Numbers[SevenAt] == 1 || t.Doubled) && Rank(Contract(t)) < Rank(Misere)) calls.Add(Misere);
+        if (!t.Doubled && Rank(Contract(t)) < Rank(OpenMisere)) calls.Add(OpenMisere);
         return calls;
     }
 
@@ -149,7 +171,7 @@ public sealed class FiveHundredRules(Random random) : SoloRules(random)
             t.Plates[seat] = code >= SuitBid ? CardWords.Plate("", (code - SuitBid) / 5, BidSuits[(code - SuitBid) % 5]) : CardWords.Plate("misère");
         }
         int all = (1 << t.Players) - 1;
-        if (t.Numbers[PassedAt] == all) { t.Stage = DealStage; t.Turn = t.Next(t.Dealer); return; }
+        if (t.Numbers[PassedAt] == all) { t.Stage = DealStage; t.Turn = NextDealer(t); return; }
         if (Declarer(t) >= 0 && (t.Numbers[PassedAt] | 1 << Declarer(t)) == all)
         {
             for (int s = 0; s < t.Players; s++) if (s != Declarer(t)) t.Plates[s] = 0;
@@ -162,7 +184,7 @@ public sealed class FiveHundredRules(Random random) : SoloRules(random)
     protected override void AfterBury(CardTable t)
     {
         int alone = Declarer(t);
-        if (IsMisere(t) && t.Players == 4) t.Aside = (alone + 2) % 4;
+        if (IsMisere(t) && t.Players == 4 && !t.Doubled) t.Aside = (alone + 2) % 4;
         if (IsMisere(t) && t.Players == 6) t.SetAside((alone + 2) % 6, (alone + 4) % 6);
         if (t.Players == 5 && !IsMisere(t)) t.Stage = CallStage;
         else Lead(t, alone);
@@ -206,14 +228,26 @@ public sealed class FiveHundredRules(Random random) : SoloRules(random)
     protected override void AfterTrick(CardTable t, int winner, IReadOnlyList<(int Seat, int Card)> trick)
     {
         if (IsMisere(t) && t.Piles.Sum() == 1 && Contract(t) == OpenMisere) t.Open = 1 << Declarer(t);
+        if (!t.Doubled) return;
+        if (winner > 1) { t.Piles[winner - 2]++; t.Piles[winner]--; } // one pile a person
+        foreach (var (seat, card) in trick)
+            for (int k = 0; k < Unders; k++)
+            {
+                if (t.Numbers[UnderAt + k] == 0 || t.Numbers[UnderAt + k] / 100 != card) continue;
+                int up = t.Numbers[UnderAt + k] % 100 - 1;
+                t.Numbers[UnderAt + k] = 0;
+                t.Covering.Remove(card);
+                t.Hands[seat].Add(up);
+                t.Where[up] = CardTable.InHand + seat + 1;
+            }
     }
 
-    protected override bool HandDone(CardTable t) => IsMisere(t) ? TricksOf(t, Declarer(t)) > 0 || t.Hands[Declarer(t)].Count == 0 : base.HandDone(t);
+    protected override bool HandDone(CardTable t) => IsMisere(t) ? LoneTricks(t) > 0 || t.Hands[Declarer(t)].Count == 0 : base.HandDone(t);
 
     protected override void EndHand(CardTable t)
     {
         int alone = Declarer(t), side = Sides(t) ? alone % 2 : alone, worth = Worth(Contract(t)), took = ContractTricks(t);
-        bool made = IsMisere(t) ? TricksOf(t, Declarer(t)) == 0 : took >= (Contract(t) - SuitBid) / 5;
+        bool made = IsMisere(t) ? LoneTricks(t) == 0 : took >= (Contract(t) - SuitBid) / 5;
         int gain = !made ? -worth : !IsMisere(t) && took == 10 ? Math.Max(250, worth) : worth;
         t.Numbers[GainAt] = gain;
         if (!Sides(t))
@@ -238,6 +272,20 @@ public sealed class FiveHundredRules(Random random) : SoloRules(random)
     protected override double Value(CardTable t, int seat) => !Sides(t)
         ? t.Score(seat) - Enumerable.Range(0, t.Players).Where(s => s != seat).Average(t.Score) + (t.Score(WonAt(t)) == seat + 1 ? 300 : t.Score(WonAt(t)) > 0 ? -300 : 0)
         : t.Score(seat % 2) - t.Score(1 - seat % 2) + (t.Score(WonAt(t)) == seat % 2 + 1 ? 300 : t.Score(WonAt(t)) > 0 ? -300 : 0) + (IsMisere(t) ? 0 : SideTricks(t, seat));
+
+    // With two, the cards under the face-up ones are as unknown as the kitty.
+    protected override int HideMore(CardTable t, int me, List<int> pool)
+    {
+        int n = 0;
+        for (int k = 0; k < Unders; k++) if (t.Doubled && t.Numbers[UnderAt + k] > 0) { pool.Add(t.Numbers[UnderAt + k] % 100 - 1); n++; }
+        return n;
+    }
+
+    protected override void PutHidden(CardTable t, List<int> cards)
+    {
+        int n = 0;
+        for (int k = 0; k < Unders; k++) if (t.Numbers[UnderAt + k] is var both and > 0) t.Numbers[UnderAt + k] = both / 100 * 100 + cards[n++] + 1;
+    }
 
     // ── Medium ──────────────────────────────────────────────────────
 
@@ -270,6 +318,8 @@ public sealed class FiveHundredRules(Random random) : SoloRules(random)
     /// <summary>A partner's tricks, and the kitty's.</summary>
     private static double Help(int players) => players switch { 3 => 1.6, 5 => 1.9, 6 => 3.0, _ => 2.6 };
 
+    private const double TwoHelp = 2.8;
+
     protected override int CallPolicy(CardTable t, IReadOnlyList<int> moves, Random rng)
     {
         if (t.Stage == BuryStage) return BuryPolicy(t, moves);
@@ -280,7 +330,14 @@ public sealed class FiveHundredRules(Random random) : SoloRules(random)
             int trumps = Trumps(t);
             return moves.Where(m => m != Alone).DefaultIfEmpty(Alone).MaxBy(m => m == Alone ? 0 : Strength(t, m - CallCard) + (SuitOf(t, m - CallCard) == trumps ? 3 : 0) + (hand.Any(c => SuitOf(t, c) == SuitOf(t, m - CallCard)) ? 1 : 0));
         }
-        if (moves.Contains(Misere) && hand.Count(c => c == Joker || Rank14(c) > 10) == 0) return Misere;
+        if (!t.Doubled && moves.Contains(Misere) && hand.Count(c => c == Joker || Rank14(c) > 10) == 0) return Misere;
+        if (t.Doubled)
+        {
+            // The hand, the cards face up on the table, and something for the kitty and the cards under them.
+            double Both(int s) => Estimate(hand, s) + Estimate(t.Hands[t.Turn + 2], s) * 0.8 - Estimate(t.Hands[3 - t.Turn], s) * 0.3 + TwoHelp;
+            int best = Enumerable.Range(0, 5).MaxBy(Both), most = (int)Math.Floor(Both(best)), at = Array.IndexOf(BidSuits, best);
+            return moves.Where(m => m >= SuitBid && (m - SuitBid) % 5 == at && (m - SuitBid) / 5 <= most).DefaultIfEmpty(Pass).Min();
+        }
         double able = Sides(t) && Declarer(t) >= 0 && Declarer(t) % 2 == t.Turn % 2 ? Help(t.Players) - 1 : Help(t.Players);
         int suit = Enumerable.Range(0, 5).MaxBy(s => Estimate(hand, s)), limit = (int)Math.Floor(Estimate(hand, suit) + able), place = Array.IndexOf(BidSuits, suit);
         return moves.Where(m => m >= SuitBid && (m - SuitBid) % 5 == place && (m - SuitBid) / 5 <= limit).DefaultIfEmpty(Pass).Min();
@@ -337,7 +394,7 @@ public sealed class FiveHundredRules(Random random) : SoloRules(random)
         if (Declarer(t) < 0) return "Everyone passed.";
         int side = Declarer(t) % 2, gain = t.Numbers[GainAt];
         string who = IsMisere(t) || !Sides(t) && Partner(t) < 0 ? name(Declarer(t)) : Sides(t) ? SideNames(t, side, name) : $"{name(Declarer(t))}, with {name(Partner(t))},";
-        int took = IsMisere(t) ? TricksOf(t, Declarer(t)) : ContractTricks(t);
+        int took = IsMisere(t) ? LoneTricks(t) : ContractTricks(t);
         return $"{who} bid {BidWord(Contract(t))} and took {Count(took, "trick")}: {(gain > 0 ? "+" : "−")}{Math.Abs(gain)}{(Partner(t) >= 0 ? ", half each" : "")}.";
     }
 
@@ -350,9 +407,10 @@ public sealed class FiveHundredRules(Random random) : SoloRules(random)
         if (t.Stage == BidStage) return Declarer(t) < 0 ? "Bid, or pass." : $"{name(Declarer(t))} bids {BidWord(Contract(t))}. Bid higher, or pass.";
         if (t.Stage == BuryStage) return $"You play {BidWord(Contract(t))}. Lay {Count(3 - Buried(t), "card")} away: pick a card, then the kitty.";
         if (t.Stage == CallStage) return $"You play {BidWord(Contract(t))}. Call a card: whoever holds it is your partner, and only they know until they play it. Or play alone for the whole score.";
-        string who = Declarer(t) == t.Turn ? "You play" : $"{name(Declarer(t))} plays";
+        string who = Declarer(t) == t.Person(t.Turn) ? "You play" : $"{name(Declarer(t))} plays";
         string tricks = IsMisere(t) ? "" : $"Tricks: yours {SideTricks(t, t.Turn)}, theirs {t.Piles.Sum() - SideTricks(t, t.Turn)}. " + (Called(t) < 0 ? "" : Partner(t) >= 0 ? $"{name(Partner(t))} is {name(Declarer(t))}'s partner. "
             : t.Hands[t.Turn].Contains(Called(t)) ? $"You hold the {Name(Called(t))}, so you are the secret partner. " : $"The {Name(Called(t))} is called. ");
-        return $"{who} {BidWord(Contract(t))}. {tricks}{TrickPrompt(t)}";
+        string from = !t.Doubled ? "" : t.Turn > 1 ? "Now a face-up card. " : "From your hand. ";
+        return $"{who} {BidWord(Contract(t))}. {tricks}{from}{TrickPrompt(t)}";
     }
 }

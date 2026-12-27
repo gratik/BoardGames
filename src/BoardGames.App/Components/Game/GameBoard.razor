@@ -71,7 +71,7 @@
                                       AllAiEvaluations="AiMoveEvaluations"
                                       VisualizationMode="@VisualizationMode"
                                       BoardSize="Engine.Board.Size"
-                                      CurrentPlayer="ReplayToMove ?? Engine.CurrentPlayer"
+                                      CurrentPlayer="@(Engine.GameType.KeepsHandsPrivate() && (ReplayToMove.HasValue || Engine.GameType.WaitingForDeal(seen)) ? Player.None : ReplayToMove ?? Engine.CurrentPlayer)"
                                       HumanSide="PlayerSide"
                                       Count="seen.GetCount(index)"
                                       Mode="Engine.Mode"

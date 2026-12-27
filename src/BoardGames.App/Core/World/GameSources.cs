@@ -145,6 +145,8 @@ public static class GameSources
             [GameType.Dara] = new("Wikipedia: Dara", "https://en.wikipedia.org/wiki/Dara_(game)"),
             [GameType.Zamma] = new("Wikipedia: Zamma", "https://en.wikipedia.org/wiki/Zamma"),
             [GameType.Sueca] = new("Pagat: Sueca", "https://pagat.com/aceten/sueca.html"),
+            [GameType.Mus] = new("Pagat: Mus", "https://www.pagat.com/vying/mus.html"),
+            [GameType.Truco] = new("Pagat: Argentinean Truco", "https://www.pagat.com/put/truco_ar.html"),
             [GameType.Konter] = new("Wikipedia: Konter a Matt", "https://en.wikipedia.org/wiki/Konter_a_Matt"),
             [GameType.Tarneeb] = new("Wikipedia: Tarneeb", "https://en.wikipedia.org/wiki/Tarneeb"),
             [GameType.Briscola] = new("Pagat: Briscola", "https://www.pagat.com/aceten/briscola.html"),
@@ -200,6 +202,7 @@ public static class GameSources
             [GameType.OrchardEcho] = new("Czech Games Edition", "https://www.czechgames.com/games/codenames"),
             [GameType.EchoCave] = new("OpenMind: Black Box, the first scientific board game", "https://www.bbvaopenmind.com/en/blackbox-the-first-scientific-board-game/"),
             [GameType.KoiKoi] = new("Wikipedia: Hanafuda", "https://en.wikipedia.org/wiki/Hanafuda"),
+            [GameType.Kharbga] = new("Al Jazeera: Kharbga in Tunisia (in Arabic, 2022)", "https://www.aljazeera.net/lifestyle/2022/10/28/%D9%84%D8%B9%D8%A8%D8%A9-%D8%A7%D9%84%D8%AE%D8%B1%D8%A8%D9%82%D8%A9-%D9%81%D9%8A-%D8%AA%D9%88%D9%86%D8%B3-%D9%85%D9%84%D8%A7%D8%B0-%D9%83%D8%A8%D8%A7%D8%B1-%D8%A7%D9%84%D8%B3%D9%86"),
             [GameType.Lafo] = new("Te Papa: Game of Lafo, Vavau", "https://collections.tepapa.govt.nz/object/211353"),
             [GameType.Hanahuda] = new("Palauan Language Online: Palauan Hanahuda", "https://tekinged.com/hanahuda/")
         };

@@ -19,6 +19,12 @@ const LINES = [
     [23, 29, 2, 1], [23, 29, 2, 6], [23, 28, 2, 7], [24, 25, 2, 0], [24, 25, 2, 0], [24, 28, 3, 0], [24, 20, 3, 1], [20, 25, 2, 0], [20, 25, 2, 0], [17, 25, 4, 8], [25, 26, 3, 6], [25, 26, 3, 4], [25, 27, 2, 0], [25, 27, 2, 0],
     [25, 28, 3, 3], [25, 28, 3, 5], [27, 26, 3, 0], [28, 27, 3, 0], [28, 29, 4, 2], [29, 30, 4, 7], [29, 30, 4, 4], [21, 30, 5, 1]
 ];
+/** In the fuller game: ferries (from, to, engines needed), which are grey, and tunnels. Railway has the same lists. */
+const FERRIES = [[21, 30, 2], [1, 5, 1], [6, 7, 1], [15, 19, 1], [11, 17, 1]], TUNNELS = [[22, 23], [13, 14], [25, 27], [9, 10], [23, 24], [28, 29]];
+const ferry = l => FERRIES.find(([a, b]) => a === LINES[l][0] && b === LINES[l][1])?.[2] ?? 0, tunnel = l => TUNNELS.some(([a, b]) => a === LINES[l][0] && b === LINES[l][1]);
+const fuller = s => s?.variant === 1;
+/** The town whose station a cell holds, or -1. */
+const townAt = i => { const row = Math.floor(i / N), c = i % N; return i >= 82 && i < 90 ? i - 82 : row === 3 && c >= 13 ? c - 5 : (row === 4 || row === 5) && c >= 27 ? 25 + (row - 4) * 3 + c - 27 : -1; };
 const PAIRS = [[0, 25], [1, 23], [30, 5], [2, 26], [4, 28], [15, 17], [6, 11], [8, 22], [0, 12], [1, 13], [5, 20], [7, 27], [10, 29], [21, 26], [12, 25], [30, 18], [9, 24], [4, 14], [3, 15], [19, 25], [11, 28], [17, 23], [2, 8], [13, 27], [29, 20], [6, 1], [19, 16], [22, 10], [5, 18], [30, 25]];
 const HEX = ['#8d8a83', '#c8372d', '#e07a1f', '#e8c62c', '#3a9a4b', '#2f6fc4', '#8a4fb0', '#33343a', '#f0ede4'], NAMES = ['Engine', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'black', 'white'];
 /** A mark for each colour, so that nobody needs to tell the colours apart. */
@@ -40,9 +46,11 @@ const RUNS = LINES.map(([a, b, length], l) => {
 function where(i, s) {
     const row = Math.floor(i / N), c = i % N;
     if (i < LINES.length) return { kind: 'line', k: i };
+    if (fuller(s) && townAt(i) >= 0 && townAt(i) < TOWNS.length) return { kind: 'station', k: townAt(i) };
+    if (fuller(s) && row === 3 && c >= 7 && c < 10) return { kind: 'turned', k: c - 7 };
     if (row === 3) return c < 5 ? { kind: 'open', k: c } : c === 5 ? { kind: 'pack' } : c === 6 ? { kind: 'tickets' } : s?.players === 5 && c >= 10 && c < 13 ? { kind: 'offer', k: c - 10 } : null;
     if (row === 8 && s?.players !== 5) return c < 3 ? { kind: 'offer', k: c } : null;
-    if (row < 4 || row > 8) return null;
+    if (row < 4 || row > 8 || fuller(s) && c >= 26) return null; // 26 says how many stations are left
     return { seat: row - 3, ...(c < 9 ? { kind: 'card', k: c } : c < 13 ? { kind: ['cards', 'trains', 'points', 'count'][c - 9] } : { kind: 'held', k: c - 13 }) };
 }
 
@@ -55,6 +63,8 @@ function place(i, s) {
         case 'open': return [1.55 + k * 1.5, 6.6];
         case 'pack': return [9, 6.6];
         case 'tickets': return [10.25, 6.6];
+        case 'station': return town(k);
+        case 'turned': return [3.6 + k * 1.7, -1.35];
         case 'offer': return [2.45 + k * 3.25, -1.35];
     }
     const r = across(w.seat, s), z = !r ? 1.7 : s.players === 5 ? 5.45 - (r - 1) * 0.9 : 5.3 - (r - 1);
@@ -64,9 +74,9 @@ function place(i, s) {
 }
 
 function build(B, scene, mats, s) {
-    const n = s.players ?? 2;
+    const n = s.players ?? 2, full = fuller(s);
     const board = startBoard(B, scene, mats, {
-        name: `branch-lines-${n}`, w: W, d: D, res: 78, wood: ['#4f3a26', '#2c1f12', 73], beta: 0.3,
+        name: `branch-lines-${n}${full ? '-full' : ''}`, w: W, d: D, res: 78, wood: ['#4f3a26', '#2c1f12', 73], beta: 0.3,
         draw: (ctx, px, res) => {
             speckle(ctx, W * res, D * res, '#8fb6c4', 'rgba(20,60,90,0.08)', 'rgba(255,255,255,0.10)', 16000);
             // The land, with a softened coast.
@@ -82,15 +92,21 @@ function build(B, scene, mats, s) {
             const say = (t, x, z) => text(ctx, t, ...px(x, z), 0.24 * res, 'rgba(255,240,205,0.75)', { weight: 600 });
             say('your cards', 1.5, 1.02); say('your tickets', 1.62, -2.27); say('pack', 9, 7.3); say('tickets', 10.25, 7.3); say('open cards', 1.55, 7.3);
             RUNS.forEach((r, l) => {
-                const c = LINES[l][3], [cx, cy] = px(r.x, r.z);
+                const boat = full ? ferry(l) : 0, dug = full && tunnel(l), c = boat ? 0 : LINES[l][3], [cx, cy] = px(r.x, r.z);
                 ctx.save(); ctx.translate(cx, cy); ctx.rotate(-Math.atan2(r.uz, r.ux));
+                if (dug) { // a dark hill over the line, with a stone edge
+                    const w = (r.length * r.step + 0.1) * res, h = 0.4 * res;
+                    ctx.fillStyle = '#4b3b2c'; roundRect(ctx, -w / 2, -h / 2, w, h, h * 0.45); ctx.fill();
+                    ctx.strokeStyle = '#1d1610'; ctx.lineWidth = 4; ctx.setLineDash([9, 6]); ctx.stroke(); ctx.setLineDash([]);
+                }
+                if (boat) { ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3; for (const y of [-0.2, 0.2]) { ctx.beginPath(); for (let x = -r.length * r.step * res / 2; x <= r.length * r.step * res / 2; x += 4) ctx.lineTo(x, y * res + Math.sin(x / 7) * 3); ctx.stroke(); } }
                 for (let k = 0; k < r.length; k++) {
                     const w = (r.step - 0.06) * res, h = 0.21 * res, x = (k - (r.length - 1) / 2) * r.step * res;
                     // Open spaces are only outlined in their colour, so that they can't be taken for carriages.
                     ctx.fillStyle = 'rgba(30,25,15,0.8)'; roundRect(ctx, x - w / 2 - 1.5, -h / 2 - 1.5, w + 3, h + 3, 4); ctx.fill();
                     ctx.fillStyle = HEX[c]; roundRect(ctx, x - w / 2, -h / 2, w, h, 3); ctx.fill();
                     ctx.fillStyle = c === 8 ? '#fffdf6' : c ? '#f4eeda' : '#b9b5aa'; roundRect(ctx, x - w / 2 + 4, -h / 2 + 4, w - 8, h - 8, 2); ctx.fill();
-                    if (c) text(ctx, SIGN[c], x, 1, 0.15 * res, c === 8 ? '#77736a' : HEX[c], { font: 'sans-serif' });
+                    if (c || k < boat) text(ctx, SIGN[c], x, 1, (k < boat ? 0.2 : 0.15) * res, k < boat ? '#7a1f14' : c === 8 ? '#77736a' : HEX[c], { font: 'sans-serif' });
                 }
                 ctx.restore();
             });
@@ -109,7 +125,7 @@ function build(B, scene, mats, s) {
         const w = where(i, s);
         if (!w || (w.seat ?? 1) > n) continue;
         const far = w.seat && across(w.seat, s) > 0;
-        const [a, b] = { line: [0.62, 0.62], open: [1.4, 0.95], pack: [1.15, 0.95], tickets: [1.05, 0.95], offer: [3.1, 1.3], card: far ? [0.1, 0.1] : [1, 0.75], held: far ? [0.1, 0.1] : [2.4, 0.95] }[w.kind] ?? [2.2, 0.85];
+        const [a, b] = { line: [0.62, 0.62], station: [0.42, 0.42], turned: [1.5, 1.1], open: [1.4, 0.95], pack: [1.15, 0.95], tickets: [1.05, 0.95], offer: [3.1, 1.3], card: far ? [0.1, 0.1] : [1, 0.75], held: far ? [0.1, 0.1] : [2.4, 0.95] }[w.kind] ?? [2.2, 0.85];
         board.spot(i, ...place(i, s), a, b);
     }
     return board;
@@ -152,7 +168,16 @@ function piece(f, kind, owner, variant) {
         node.parent = root; node.rotation.y = -Math.atan2(r.uz, r.ux);
         return root;
     }
-    if (['points', 'trains', 'cards', 'count'].includes(k)) node = plate(f, owner, n, { points: 'points', trains: 'carriages left', cards: 'cards', count: 'tickets' }[k], { w: 2.3, d: 0.85 });
+    if (k === 'station') {
+        const hex = f.ownerHex(owner);
+        const add = (make, y, colour) => { const m = make; m.position.y = y; m.material = f.mats.plastic(colour, { gloss: 0.55 }); m.parent = root; };
+        add(f.B.MeshBuilder.CreateCylinder('platform', { diameter: 0.52, height: 0.08, tessellation: 28 }, f.scene), 0.05, '#f6efdc');
+        add(f.B.MeshBuilder.CreateBox('station', { width: 0.32, height: 0.26, depth: 0.24 }, f.scene), 0.22, hex);
+        const roof = f.B.MeshBuilder.CreateCylinder('station-roof', { diameter: 0.34, height: 0.38, tessellation: 3 }, f.scene);
+        add(roof, 0.4, hex); roof.rotation.z = Math.PI / 2; roof.rotation.x = -Math.PI / 2;
+        return root;
+    }
+    if (['points', 'trains', 'cards', 'count'].includes(k)) node = plate(f, owner, n, { points: 'points', trains: b > 0 ? `carriages, ${b - 1} station${b === '2' ? '' : 's'}` : 'carriages left', cards: 'cards', count: 'tickets' }[k], { w: 2.3, d: 0.85 });
     else if (k === 'ticket') {
         node = slab(f, `ticket-${n}-${w}`, { w, d: w * 0.4, h: 0.05, body: '#f3e6c2', res: 230 / w, draw: (ctx, cw, ch) => drawTicket(ctx, n, cw, ch) });
         // A gold ring round both its towns on the map.
@@ -179,6 +204,8 @@ export default {
         if (!w) return 'none|0|0|0';
         switch (w.kind) {
             case 'line': return `line|${i}|0|0`;
+            case 'station': return n ? 'station|1|0|0' : 'none|0|0|0';
+            case 'turned': return n ? `card|${n - 1}|1.45|0` : 'none|0|0|0';
             case 'open': return `card|${n - 1}|1.38|0`;
             case 'pack': return `pack|${n}|1.12|0`;
             case 'tickets': return `tickets|${n}|1.02|0`;
@@ -187,12 +214,12 @@ export default {
         const near = across(w.seat, s) === 0;
         if (w.kind === 'card') return near && n ? `card|${n * 10 + w.k}|1|0` : 'none|0|0|0';
         if (w.kind === 'held') { const [x, z] = place(i, s); return near && n ? `ticket|${n - 1}|2.35|0|${x}|${z}` : 'none|0|0|0'; }
-        return `${w.kind}|${n}|0|0`;
+        return `${w.kind}|${n}|${w.kind === 'trains' && fuller(s) ? (s.counts[(w.seat + 3) * N + 26] ?? 0) + 1 : 0}|0`;
     },
     sync(r, s, next) {
-        const moved = swapPieces(r, next).filter(([i, was, now]) => ['open', 'line', 'offer'].includes(where(i, s)?.kind) && now && was?.variant.split('|')[1] !== now.variant.split('|')[1]);
+        const moved = swapPieces(r, next).filter(([i, was, now]) => ['open', 'line', 'offer', 'station', 'turned'].includes(where(i, s)?.kind) && now && was?.variant.split('|')[1] !== now.variant.split('|')[1]);
         flyIn(r, moved, v => v.split('|').slice(0, 2).join(), { drop: 0.6, height: 0.5 });
         return true;
     },
-    mark(r, i, s) { const w = where(i, s ?? r.state); if (w.kind === 'line') r.ring(i, (s ?? r.state)?.counts?.[CHOSEN] === i + 1 ? '#ffffff' : r.colours.valid, 0.5, 0.1); else r.ring(i, r.colours.valid, w.kind === 'offer' ? 1.3 : 0.95, 0.07); },
+    mark(r, i, s) { const w = where(i, s ?? r.state); if (w.kind === 'line') r.ring(i, (s ?? r.state)?.counts?.[CHOSEN] === i + 1 ? '#ffffff' : r.colours.valid, 0.5, 0.1); else r.ring(i, r.colours.valid, w.kind === 'offer' ? 1.3 : w.kind === 'station' ? 0.38 : 0.95, 0.07); },
 };

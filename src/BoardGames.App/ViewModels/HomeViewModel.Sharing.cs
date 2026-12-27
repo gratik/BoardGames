@@ -25,8 +25,8 @@ public sealed partial class HomeViewModel
 
     /// <summary>True when there is a game here worth sharing or saving.
     /// Not while a game with hidden pieces is being played: its moves would show the other side's fleet,
-    /// hand or code.</summary>
-    public bool CanShareGame => _engine.MoveHistory.Count > 0 && Tutorial is null && Puzzle is null
+    /// hand or code. Even a finished Mus replay reveals face-down discards through its seeds.</summary>
+    public bool CanShareGame => !_engine.GameType.KeepsHandsPrivate() && _engine.MoveHistory.Count > 0 && Tutorial is null && Puzzle is null
         && !((PieceVisibility.HidesInformation(_engine.GameType) || StillConcealing) && _engine.Result == GameResult.InProgress
              && _engine.Mode != GameMode.CvC && SharedView is null);
 
@@ -153,7 +153,7 @@ public sealed partial class HomeViewModel
             BoardSize = game.Size;
             Variant = entry.Variants is { } variants && game.Variant >= 0 && game.Variant < variants.Count ? game.Variant : 0;
             Is3D = game.Depth > 1;
-            PlayerCount = entry.SupportedPlayerCounts.Contains(game.Players) ? game.Players : entry.DefaultPlayers;
+            PlayerCount = entry.PlayerCountsFor(Variant).Contains(game.Players) ? game.Players : entry.DefaultPlayers;
             _resultPersisted = true; // someone else's game: it never counts towards your record
             await _engine.RestoreGame(game.Game, GameMode.PvP, Difficulty, game.Configuration with { Players = PlayerCount, Variant = Variant }, game.Moves);
             _resultPersisted = true;

@@ -204,4 +204,98 @@ public class SneezingDragonsTests
         }
         Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
     }
+
+    private static DragonDen Bigger(int[] pack, params int[][] hands) { var d = Den(pack, hands); d.Bigger = true; return d; }
+
+    [Theory, InlineData(2, 1), InlineData(3, 1), InlineData(5, 3)]
+    public void TheBiggerPack_HasTheDragonWithFlu_AndOneOtherDragonFewer(int players, int dragons)
+    {
+        var rules = new S(new Random(1));
+        var board = new Board(new BoardConfiguration(S.Size, S.Size) { Players = players, Variant = 2 });
+        rules.InitializeBoard(board);
+        rules.ExecuteMove(board, S.DealFrom + 5, board.CellCount - 1, Player.X);
+        var d = rules.Read(board);
+        Assert.True(d.Bigger && d.DragonsLeft == dragons);
+        Assert.Equal((dragons, 1), (d.Pack.Count(c => c == Dragon), d.Pack.Count(c => c == Flu)));
+        Assert.All(d.Hands, h => Assert.True(h.Sum() == 8 && h[Flu] == 0));
+        Assert.Equal(20, S.Added.Sum(a => a.Count));
+        Assert.True(d.Pack.Count <= S.DeckRoom);
+    }
+
+    [Fact]
+    public void TheDragonWithFlu_GoesBackFaceUp_AndThenNoHankyHelps()
+    {
+        var d = Bigger([Flu, Toast, Toast, Dragon], Hand(Hanky), Hand(Hanky), Hand(Hanky));
+        d.Do(new(Act.Draw), Rng);
+        Assert.Equal((Phase.Tuck, 0, 1), (d.Now, d.ToAct, d.Hands[0][Hanky]));
+        d.Do(new(Act.Tuck, 1), Rng);
+        Assert.Equal((1, FluUp, 0, Dragon), (d.Turn, d.Known[0][1], d.Known[1][1], d.Tucking));
+        d.Do(new(Act.Draw), Rng);
+        Assert.All(d.Known, k => Assert.Equal(FluUp, k[0])); // it lies on top for all to see
+        d.Do(new(Act.Draw), Rng);
+        Assert.True(d.Out[2] && d.Turn == 0 && d.Used[FluUp] == 1 && d.DragonsLeft == 1);
+    }
+
+    [Fact]
+    public void YouThere_AboutTurn_AndFromBelow()
+    {
+        var d = Bigger([Toast, Toast, Peek, Dragon, Stir], Hand(Point), Hand(Toast), Hand(About, Below), Hand(Toast));
+        d.Do(new(Act.Play, Point, 1, 2), Rng);
+        Assert.Equal((2, 2), (d.Turn, d.Owed));
+        d.Do(new(Act.Play, About, 1), Rng);
+        Assert.Equal((2, 1), (d.Turn, d.Owed));  // it ends only one of the two turns
+        d.Do(new(Act.Play, Below, 1), Rng);
+        Assert.Equal((1, 1, 4), (d.Turn, d.Hands[2][Stir], d.Pack.Count));
+        d.Do(new(Act.Draw), Rng);
+        Assert.Equal(0, d.Turn);
+    }
+
+    [Fact]
+    public void TidyUp_PutsTheTopThreeInOrder()
+    {
+        var d = Bigger([Dragon, Toast, Peek, Stir, Dragon], Hand(Tidy), Hand(Toast));
+        d.Known[1] = [Dragon, Toast, Peek, Stir, 0];
+        d.Do(new(Act.Play, Tidy, 1), Rng);
+        Assert.Equal((Phase.Order, 0, 3), (d.Now, d.ToAct, d.Options().Count));
+        d.Do(new(Act.Order, 2), Rng);
+        d.Do(new(Act.Order, 1), Rng);
+        Assert.Equal(Phase.Turn, d.Now);
+        Assert.Equal([Peek, Dragon, Toast, 0, 0], d.Known[0]);
+        Assert.Equal([0, 0, 0, Stir, 0], d.Known[1]);
+        Assert.Equal([Peek, Dragon, Toast, Stir, Dragon], Enumerable.Reverse(d.Pack));
+    }
+
+    [Fact]
+    public void ACousin_PassesForACardThatDoesNothing_AndForNoOther()
+    {
+        var d = Bigger([Toast, Dragon], Hand(Toast, Cousin, Cousin, Peek), Hand(Hanky, Stir));
+        Assert.Contains(new Option(Act.Play, Toast, 3, 1, Hanky), d.Options());
+        Assert.DoesNotContain(d.Options(), o => o.Kind == Peek && o.Count > 1);
+        d.Do(new(Act.Play, Toast, 3, 1, Hanky), Rng);
+        Assert.Equal((1, 2, 1, 2), (d.Used[Toast], d.Used[Cousin], d.Hands[0][Hanky], d.HandSize(0)));
+    }
+
+    [Theory, InlineData(2, 2), InlineData(3, 3), InlineData(5, 2)]
+    public void WithTheBiggerPack_GuessesFit_AndTheComputersFinish(int players, int variant)
+    {
+        for (int seed = 0; seed < 12; seed++)
+        {
+            var rules = new S(new Random(seed));
+            var board = new Board(new BoardConfiguration(S.Size, S.Size) { Players = players, Variant = variant });
+            rules.InitializeBoard(board);
+            rules.ExecuteMove(board, S.DealFrom + seed, board.CellCount - 1, Player.X);
+            for (int k = 0; k < 3000 && rules.CheckResult(board) == GameResult.InProgress; k++)
+            {
+                var p = S.ToAct(board);
+                var d = rules.Read(board);
+                var g = d.Guessed(d.ToAct, S.InGame(players, true), Rng);
+                for (int c = 1; c <= Kinds; c++) Assert.Equal(d.Pack.Count(x => x == c) + d.Hands.Sum(h => h[c]), g.Pack.Count(x => x == c) + g.Hands.Sum(h => h[c]));
+                Assert.All(rules.GetActions(board, p), a => Assert.Contains(a.To, rules.GetValidDestinations(board, a.From, p)));
+                int move = rules.ChooseAiMove(board, p, seed % 2 == 0 ? Difficulty.Medium : Difficulty.Easy)!.Value;
+                Assert.Contains(move % 10000, rules.GetValidDestinations(board, move / 10000 - 1, p));
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+            }
+            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+        }
+    }
 }

@@ -1,0 +1,2 @@
+- New: Landfall for five and six players, on a larger island where the others may build between turns.
+- New: "Open trading" in Landfall: offer several goods at once, ask the others for offers, or answer an offer with one of your own.

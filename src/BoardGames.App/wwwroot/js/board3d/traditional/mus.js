@@ -1,0 +1,61 @@
+import { cardTable } from './cards.js';
+import { slab } from '../modern/kit.js';
+import { bigHand, chalk, numbers, CHALK, GOLD, INK } from './slate.js';
+
+// The Mus table: the shared card table, with your four cards laid out large, and a slate in the middle with both
+// sides' scores and a line for each contest: what was bet, who it went to and for how much.
+const cards = cardTable({ name: 'mus', pack: 'Latin', hand: 4, mirror: true, stock: [-5, 2.9] });
+const hand = bigHand(cards, 4), SLATE = 4, W = 7.4, D = 4.7;
+const STAGE = 1, DEALER = 2, SCORE = 8, ROUND = 20, STAKE = 21, BETTOR = 27, ACCEPTED = 30, PAID = 40, WON = 45;
+const NAMES = ['Grande', 'Chica', 'Pares', 'Juego', 'Punto'];
+
+/** Everything on the slate. */
+function slate(state) {
+    const n = numbers(state), stage = n(STAGE), round = n(ROUND), dealt = stage > 0, contests = dealt && stage > 2;
+    const bet = v => v < 0 ? 'Órdago' : `Bet ${v}`;
+    const row = r => {
+        const live = contests && r === round;
+        if (n(WON + r)) return [NAMES[r], `+${n(PAID + r)}`, n(WON + r) - 1, 0];
+        if (live) return [NAMES[r], stage === 3 ? 'Have it?' : n(STAKE) ? bet(n(STAKE)) : 'Open', n(STAKE) ? n(BETTOR) % 2 : -1, 1];
+        if (n(ACCEPTED + r)) return [NAMES[r], bet(n(ACCEPTED + r)), -1, 0];
+        return [NAMES[r], contests && r < round ? 'No bet' : '', -1, 0];
+    };
+    const punto = round === 4 || n(WON + 4) ? 4 : 3;
+    return { score: [n(SCORE), n(SCORE + 1)], rows: [0, 1, 2, punto].map(row), mano: (n(DEALER) + 1) % 4,
+        title: stage === 1 ? 'New cards?' : stage === 2 ? 'Discarding' : '', colours: (state.colours ?? []).slice(0, 4), dealt };
+}
+
+function drawSlate(ctx, w, h, s) {
+    const c = chalk(ctx, w, h, W, s.colours, true);
+    c.frame(); c.scores(s.score, 40);
+    s.rows.forEach(([name, note, side, live], r) => {
+        const y = 1.72 + r * 0.6, ink = live ? INK : note ? CHALK : 'rgba(255,251,234,0.5)';
+        if (live) c.panel(0.35, y - 0.29, W - 0.7, 0.58, GOLD, 0.1);
+        c.say(name, 0.6, y + 0.02, 0.46, ink, { align: 'left' });
+        c.say(note, W - 0.6, y + 0.02, 0.46, ink, { align: 'right' });
+        if (side >= 0) c.side(side, 4.15, y, 0.21);
+    });
+    if (!s.dealt && !s.rows.some(r => r[1])) return;
+    c.say('Speaks first', 0.6, 4.18, 0.36, '#cfd8c8', { align: 'left', weight: 600 });
+    c.dot(s.mano, 3.05, 4.17, 0.2);
+    if (s.title) c.say(s.title, W - 0.6, 4.18, 0.42, GOLD, { align: 'right' });
+}
+
+export default {
+    ...cards,
+    build(B, scene, mats, state) {
+        const board = cards.build(B, scene, mats, state);
+        board.spot(SLATE, 0, 0.25, W, D);
+        for (const seat of [0, 1, 2, 3]) { // the side players' calls, clear of the slate
+            const c = board.cells.get(seat); if (Math.abs(c.pos.x) > 4) c.pos.x = Math.sign(c.pos.x) * 4.66;
+        }
+        hand.spots(board, state);
+        return board;
+    },
+    variant: (state, i, piece) => i === SLATE ? 'mus|' + JSON.stringify(slate(state)) : hand.variant(state, i, piece),
+    piece(f, piece, owner, variant) {
+        if (!variant.startsWith('mus|')) return hand.piece(f, piece, owner, variant);
+        const s = JSON.parse(variant.slice(4));
+        return slab(f, variant, { w: W, d: D, h: 0.08, body: '#5b3b1e', res: 150, gloss: 0.08, draw: (ctx, w, h) => drawSlate(ctx, w, h, s) });
+    },
+};

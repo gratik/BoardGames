@@ -28,8 +28,11 @@ public sealed class TarokRules(Random random) : SoloRules(random)
     public TarokRules() : this(new Random()) { }
 
     public static readonly int[] PlayerCounts = [3, 4];
-    public static readonly string[] Variants = ["6 deals", "12 deals", "24 deals", "12 deals, with radli", "24 deals, with radli"];
-    public const int PickStage = 4, KingStage = 5, AnnounceStage = 6;
+    public static readonly string[] Variants = ["6 deals", "12 deals", "24 deals", "12 deals, with radli", "24 deals, with radli", "12 deals, with radli, compulsory klop and raising your own bid"];
+    public const int PickStage = 4, KingStage = 5, AnnounceStage = 6, RaiseStage = 7;
+    private static bool Full(CardTable t) => t.Variant == 5;
+    /// <summary>Whether only solo without and higher may be bid in this deal.</summary>
+    public static bool Compulsory(CardTable t) => t.Numbers[CompulsoryAt] == 1;
     /// <summary>Contracts, lowest first; klop is what's left when all pass. A bid is <see cref="SoloRules.Pass"/> + the contract.</summary>
     public const int Klop = 0, Three = 1, Two = 2, One = 3, Beggar = 4, Without = 5;
     /// <summary>The solo games of four players, and the bids to take every trick, which came later than the numbers above.</summary>
@@ -50,8 +53,9 @@ public sealed class TarokRules(Random random) : SoloRules(random)
     public const int TalonSlot = 4;
     private const int PassedAt = Own, GainAt = Own + 1, DiffAt = Own + 2, BonusAt = Own + 3, LastAt = Own + 4, BuriesAt = Own + 5,
         KingAt = Own + 6, ShownAt = Own + 7, SaidAt = Own + 8, LevelAt = Own + 9, SpokenAt = Own + 10, QuietAt = Own + 11, SideShownAt = Own + 12,
-        RestAt = Own + 13, TalonKingAt = Own + 14, KingLastAt = Own + 15, SettledAt = Own + 16, DoubledAt = Own + 17;
+        RestAt = Own + 13, TalonKingAt = Own + 14, KingLastAt = Own + 15, SettledAt = Own + 16, DoubledAt = Own + 17, CompulsoryAt = Own + 18;
     private const int RadliScore = 5; // kept between hands in a score no seat uses
+    private const int KlopNext = 1 << 24; // beside the radli: the next deal is a compulsory klop
     private static readonly int[] AllCards = BuildPack();
 
     private static int[] BuildPack()
@@ -70,7 +74,7 @@ public sealed class TarokRules(Random random) : SoloRules(random)
     public override Pack Pack => Pack.Tarock;
     protected override bool PlaysWith(int players) => players is 3 or 4;
     protected override IReadOnlyList<int> PackCards => AllCards;
-    public override int Deals(CardTable t) => t.Variant switch { 1 or 3 => 12, 2 or 4 => 24, _ => 6 };
+    public override int Deals(CardTable t) => t.Variant switch { 1 or 3 or 5 => 12, 2 or 4 => 24, _ => 6 };
     /// <summary>The double games a seat still owes.</summary>
     public static int Radli(CardTable t, int seat) => t.Score(RadliScore) >> seat * 6 & 63;
     private static bool WithRadli(CardTable t) => t.Variant >= 3;
@@ -124,8 +128,17 @@ public sealed class TarokRules(Random random) : SoloRules(random)
 
     protected override void DealHand(CardTable t, Random rng)
     {
-        var pack = Shuffle(AllCards, rng);
-        for (int k = 1; k <= t.Players; k++) t.Hands[(t.Dealer + k) % t.Players].AddRange(Take(pack, AllTricks(t)));
+        if ((t.Score(RadliScore) & KlopNext) != 0) { t.Numbers[CompulsoryAt] = 1; t.AddScore(RadliScore, -KlopNext); }
+        List<int> pack;
+        while (true)
+        {
+            pack = Shuffle(AllCards, rng);
+            for (int k = 1; k <= t.Players; k++) t.Hands[(t.Dealer + k) % t.Players].AddRange(Take(pack, AllTricks(t)));
+            if (!Full(t) || t.Hands.Take(t.Players).All(h => h.Any(CardWords.IsTarot))) break;
+            // A hand without a tarok is thrown in, and what is dealt instead is a compulsory klop.
+            foreach (var h in t.Hands) h.Clear();
+            t.Numbers[CompulsoryAt] = 1;
+        }
         t.Stock.AddRange(pack);
         t.Stage = BidStage;
         t.Turn = t.Next(t.Dealer);
@@ -139,10 +152,12 @@ public sealed class TarokRules(Random random) : SoloRules(random)
         if (t.Stage == PickStage) return [.. Enumerable.Range(PickSet, 6 / Taken(Contract(t)))];
         if (t.Stage == KingStage) return [.. Enumerable.Range(CallKing, 4)];
         if (t.Stage == AnnounceStage) return [Done, .. Enumerable.Range(1, 5).Where(x => MaySay(t, x)).Select(x => Say + x), .. Enumerable.Range(0, 6).Where(x => MayDouble(t, x)).Select(x => Kontra + x)];
+        if (t.Stage == RaiseStage) return [Done, .. Ladder.Skip(Rung(Contract(t)) + 1).Where(c => t.Players == 4 || c is <= Without or >= ColourValat).Select(c => Pass + c)];
         if (t.Stage != BidStage) return base.Calls(t);
         // A senior player may take over a bid by matching it.
         bool four = t.Players == 4, senior = Seniority(t, t.Turn) == 0;
         int least = Declarer(t) < 0 ? four && !senior ? Rung(Two) : 1 : Rung(Contract(t)) + (Seniority(t, t.Turn) < Seniority(t, Declarer(t)) ? 0 : 1);
+        if (Compulsory(t)) least = Math.Max(least, Rung(Without));
         return [Pass, .. Ladder.Skip(least).Where(c => four || c is <= Without or >= ColourValat).Select(c => Pass + c)];
     }
 
@@ -209,17 +224,22 @@ public sealed class TarokRules(Random random) : SoloRules(random)
                 {
                     if (Declarer(t) >= 0 && Declarer(t) != seat) t.Plates[Declarer(t)] = 0;
                     SetDeclarer(t, seat);
-                    SetContract(t, code - Pass);
-                    t.Plates[seat] = Contract(t) switch
-                    {
-                        Beggar or OpenBeggar => CardWords.Plate("misère"), Without => CardWords.Plate("solo"), ColourValat or ValatWithout => CardWords.Plate("grand"),
-                        var c => CardWords.Plate(c >= SoloThree ? "solo" : "takes", Taken(c)),
-                    };
+                    Name(t, code - Pass);
                 }
                 int all = (1 << t.Players) - 1;
                 if (t.Numbers[PassedAt] == all) { Lead(t, t.Next(t.Dealer)); return; } // klop
-                if (Declarer(t) >= 0 && (t.Numbers[PassedAt] | 1 << Declarer(t)) == all) { Begin(t); return; }
+                if (Declarer(t) >= 0 && (t.Numbers[PassedAt] | 1 << Declarer(t)) == all)
+                {
+                    if (!Full(t) || Contract(t) == ValatWithout) { Begin(t); return; }
+                    t.Stage = RaiseStage;
+                    t.Turn = Declarer(t);
+                    return;
+                }
                 do t.Turn = t.Next(t.Turn); while ((t.Numbers[PassedAt] >> t.Turn & 1) == 1);
+                return;
+            case RaiseStage:
+                if (code != Done) Name(t, code - Pass);
+                Begin(t);
                 return;
             case PickStage:
                 int size = Taken(Contract(t)), pick = code - PickSet;
@@ -251,6 +271,17 @@ public sealed class TarokRules(Random random) : SoloRules(random)
                 if (t.Stage == BuryStage && Buried(t) == t.Numbers[BuriesAt]) AfterBury(t);
                 return;
         }
+    }
+
+    /// <summary>The declarer's contract, and the plate that shows it.</summary>
+    private static void Name(CardTable t, int contract)
+    {
+        SetContract(t, contract);
+        t.Plates[Declarer(t)] = contract switch
+        {
+            Beggar or OpenBeggar => CardWords.Plate("misère"), Without => CardWords.Plate("solo"), ColourValat or ValatWithout => CardWords.Plate("grand"),
+            _ => CardWords.Plate(contract >= SoloThree ? "solo" : "takes", Taken(contract)),
+        };
     }
 
     private static void Begin(CardTable t)
@@ -325,6 +356,13 @@ public sealed class TarokRules(Random random) : SoloRules(random)
     private static int Round5(int n) => (int)Math.Round(n / 5.0, MidpointRounding.AwayFromZero) * 5;
 
     protected override void EndHand(CardTable t)
+    {
+        var before = Enumerable.Range(0, t.Players).Select(t.Score).ToArray();
+        ScoreHand(t);
+        if (Full(t) && t.HandNo < Deals(t) && Enumerable.Range(0, t.Players).Any(s => before[s] != 0 && t.Score(s) == 0)) t.AddScore(RadliScore, KlopNext);
+    }
+
+    private void ScoreHand(CardTable t)
     {
         int alone = Declarer(t);
         if (alone < 0)
@@ -441,6 +479,7 @@ public sealed class TarokRules(Random random) : SoloRules(random)
             // Points in short suits first, and no taroks if it can be helped.
             return moves.MaxBy(m => m - Bury is var c && CardWords.IsTarot(c) ? -100 - Strength(t, c) : Worth(c) * 3 - hand.Count(x => SuitOf(t, x) == SuitOf(t, c)) * 2.5);
         }
+        if (t.Stage == RaiseStage) return Done;
         int taroks = hand.Count(CardWords.IsTarot);
         if (t.Stage == KingStage)
             return moves.OrderBy(m => hand.Contains(Card.Of(m - CallKing, 13)) ? 1 : 0).ThenBy(m => hand.Contains(Card.Of(m - CallKing, 12)) ? 0 : 1).ThenBy(m => hand.Count(c => SuitOf(t, c) == m - CallKing)).First();
@@ -463,13 +502,14 @@ public sealed class TarokRules(Random random) : SoloRules(random)
 
     /// <summary>The Easy computer doesn't throw a game away on a promise of every trick.</summary>
     protected override int Easy(CardTable t, IReadOnlyList<int> moves) =>
-        base.Easy(t, [.. moves.Where(m => !(t.Stage == BidStage && m - Pass >= ColourValat) && !(t.Stage == AnnounceStage && m == Say + Valat))]);
+        t.Stage == RaiseStage ? Done : base.Easy(t, [.. moves.Where(m => !(t.Stage == BidStage && m - Pass >= ColourValat) && !(t.Stage == AnnounceStage && m == Say + Valat))]);
 
     protected override double Cost(CardTable t, int card) => Points(t, card) * 1.5 + Strength(t, card) * 0.4 + (CardWords.IsTarot(card) ? 6 : 0);
     protected override double WorthATrump => 6;
 
     protected override IReadOnlyList<int> Candidates(CardTable t, IReadOnlyList<int> moves, Random rng) =>
         t.Stage == BuryStage ? [Policy(t, moves, rng), .. moves.Where(m => !CardWords.IsTarot(m - Bury)).OrderByDescending(m => Worth(m - Bury)).Take(4)]
+        : t.Stage == RaiseStage ? [Done, .. moves.Where(m => m - Pass is > 0 and < ColourValat && m != Done).Take(2)]
         : t.Stage == AnnounceStage ? [Done, Policy(t, moves, rng), .. moves.Where(m => m == Kontra && Level(t, Game) < 2 || m is Say + PagatLast or Say + Trula or Say + Kings)]
         : t.Stage == BidStage ? [Pass, Policy(t, moves, rng), .. moves.Where(m => m > Pass && m - Pass < ColourValat).Take(3)] : moves;
 
@@ -485,6 +525,7 @@ public sealed class TarokRules(Random random) : SoloRules(random)
         if (t.Stage == KingStage) return $"The {Name(Card.Of(code - CallKing, 13))}{(t.Hands[t.Turn].Contains(Card.Of(code - CallKing, 13)) ? " (your own: play alone)" : "")}";
         if (t.Stage == AnnounceStage) return code == Done ? t.Numbers[QuietAt] < 0 ? "Done" : "Nothing to say"
             : code < Kontra ? $"Announce {ItemWord(code - Say)} ({2 * QuietWorth[code - Say]})" : $"{Capital(KontraWord(Level(t, code - Kontra)))}: {ItemWord(code - Kontra)} (×{2 << Level(t, code - Kontra)})";
+        if (t.Stage == RaiseStage && code == Done) return $"Play {Word(Contract(t))}";
         if (code == Pass) return Declarer(t) < 0 && t.Players == 4 && Seniority(t, t.Turn) == 0 ? "Klop" : "Pass";
         if (t.Stage != PickStage) return (code - Pass) switch { SoloThree or SoloTwo or SoloOne => $"{Capital(Word(code - Pass))} (alone)", OpenBeggar => "Open beggar", ColourValat => "Colour valat (every trick, no trumps)", ValatWithout => "Valat (every trick)", Three => "Three (take 3 cards)", Two => "Two (take 2)", One => "One (take 1)", Beggar => "Beggar (no trick)", _ => "Solo without" };
         int size = Taken(Contract(t));
@@ -496,6 +537,7 @@ public sealed class TarokRules(Random random) : SoloRules(random)
         BuryStage => CardWords.IsTarot(code - Bury) ? $"lays the {Name(code - Bury)} away, face up" : "lays a card away",
         KingStage => $"calls the {Name(Card.Of(code - CallKing, 13))}",
         AnnounceStage => code == Done ? "has nothing more to say" : code < Kontra ? $"announces {ItemWord(code - Say)}" : $"says {KontraWord(Level(before, code - Kontra))} to {ItemWord(code - Kontra)}",
+        RaiseStage => $"plays {Word(code == Done ? Contract(before) : code - Pass)}",
         PickStage => "takes " + Names(Enumerable.Range((code - PickSet) * Taken(Contract(before)), Taken(Contract(before))).Select(k => before.Table[TalonSlot + k])),
         _ => code == Pass ? "passes" : $"bids {Word(code - Pass)}",
     };
@@ -542,7 +584,8 @@ public sealed class TarokRules(Random random) : SoloRules(random)
         int alone = Declarer(t);
         switch (t.Stage)
         {
-            case BidStage: return alone < 0 ? "Bid to play alone, or pass." : $"{name(alone)} bids {Word(Contract(t))}. Bid higher, or pass.";
+            case BidStage: return (Compulsory(t) ? "Compulsory klop: only solo without or higher may be bid. " : "") + (alone < 0 ? "Bid to play alone, or pass." : $"{name(alone)} bids {Word(Contract(t))}. Bid higher, or pass.");
+            case RaiseStage: return $"You won the bidding with {Word(Contract(t))}. Play that, or name a higher game.";
             case KingStage: return $"You play {Word(Contract(t))}. Call a king: whoever holds it is your partner, and only they know.";
             case AnnounceStage: return $"{(alone == t.Turn ? "You play" : $"{name(alone)} plays")} {Word(Contract(t))}. {KingText(t, name)}{SaidText(t, name)}Announce bonuses, double the other side's, or say nothing.";
             case PickStage: return "Pick your cards from the talon. The rest goes to the others.";

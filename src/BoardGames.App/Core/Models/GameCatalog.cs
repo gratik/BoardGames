@@ -24,6 +24,7 @@ namespace BoardGames.App.Core.Models;
 /// <param name="Tagline">One line saying what the game is about.</param>
 /// <param name="ShowsCaptures">Pieces only ever leave the board by capture, so the status bar shows what each side has taken.</param>
 /// <param name="PlayerCounts">How many players the game can be played by; null means two only.</param>
+/// <param name="UsualPlayers">How many it starts with; null means two, or the fewest it can be played by.</param>
 /// <param name="Variants">Rules the player can choose between (the first is the default); null means one set of rules.</param>
 /// <param name="NamedByColour">The sides are told apart only by the players' colours (Backgammon's checkers), so two players at one screen are called by their colour ("Blue", "Red") while those are the default colours.</param>
 /// <param name="Solo">Played alone (patience): only X ever moves, the computer can play it for you but never against you, and it isn't played online.</param>
@@ -41,6 +42,7 @@ public sealed record GameDescriptor(
     string Tagline = "",
     bool ShowsCaptures = false,
     IReadOnlyList<int>? PlayerCounts = null,
+    int? UsualPlayers = null,
     IReadOnlyList<GameVariant>? Variants = null,
     bool Solo = false,
     bool NamedByColour = false)
@@ -48,8 +50,11 @@ public sealed record GameDescriptor(
     /// <summary>The player counts on offer (just 2 for most games).</summary>
     public IReadOnlyList<int> SupportedPlayerCounts => PlayerCounts ?? [2];
 
+    /// <summary>The player counts for one of its rule sets.</summary>
+    public IReadOnlyList<int> PlayerCountsFor(int variant) => (Variants is { } v && variant >= 0 && variant < v.Count ? v[variant].Players : null) ?? SupportedPlayerCounts;
+
     /// <summary>How many play when nothing else is chosen: two if the game allows it, else the fewest it allows (Hearts: four).</summary>
-    public int DefaultPlayers => SupportedPlayerCounts.Contains(2) ? 2 : SupportedPlayerCounts.Min();
+    public int DefaultPlayers => UsualPlayers ?? (SupportedPlayerCounts.Contains(2) ? 2 : SupportedPlayerCounts.Min());
 
     /// <summary>Whether the game can be played in an online room, which seats two: not patience, and not a game for more.</summary>
     public bool Online => !Solo; // rooms seat two to six, with computers in any seats left empty
@@ -62,7 +67,8 @@ public sealed record GameDescriptor(
 /// <summary>One set of rules for a game that offers several (Draughts: English, International…).</summary>
 /// <param name="Name">What the rules choice calls it.</param>
 /// <param name="BoardSize">The board it is played on.</param>
-public sealed record GameVariant(string Name, int BoardSize);
+/// <param name="Players">How many can play by these rules, when that isn't the same as for the game.</param>
+public sealed record GameVariant(string Name, int BoardSize, IReadOnlyList<int>? Players = null);
 
 /// <summary>
 /// The game registry: one entry per game, in menu order. The header's game list, the help
@@ -70,6 +76,12 @@ public sealed record GameVariant(string Name, int BoardSize);
 /// </summary>
 public static class GameCatalog
 {
+    // Even a finished replay could reveal cards the players never showed.
+    public static bool KeepsHandsPrivate(this GameType game) => game is GameType.Mus or GameType.Truco;
+
+    public static bool WaitingForDeal(this GameType game, Board board) =>
+        game.KeepsHandsPrivate() && CardTable.BetweenHands(board);
+
     public static bool Cooperative(GameType game) => game == GameType.Firebreak;
     public static IReadOnlyList<GameDescriptor> All { get; } =
     [
@@ -522,13 +534,15 @@ public static class GameCatalog
             Variants: MarketTownRules.Variants.Select(v => new GameVariant(v, MarketTownRules.Size)).ToList()),
         new(GameType.BranchLines, "Branch Lines", typeof(BranchLinesRules), BranchLinesRules.Size,
             Icon: "🚂", Tagline: "Collect cards, build railways across Great Britain and join the towns on your secret tickets. In the family of Ticket to Ride",
-            PlayerCounts: BranchLinesRules.PlayerCounts),
+            PlayerCounts: BranchLinesRules.PlayerCounts,
+            Variants: BranchLinesRules.Variants.Select(v => new GameVariant(v, BranchLinesRules.Size)).ToList()),
         new(GameType.Firebreak, "Firebreak", typeof(FirebreakRules), FirebreakRules.Size,
             Icon: "🔥", Tagline: "Join a wildfire crew and contain four kinds of fire together.",
             PlayerCounts: [2, 3, 4], Variants: new[] { "Morning mist", "Dry spell", "Gale warning" }.Select(v => new GameVariant(v, FirebreakRules.Size)).ToList()),
         new(GameType.Landfall, "Landfall", typeof(LandfallRules), LandfallRules.Size,
             Icon: "⛺", Tagline: "Settle a new island: gather timber, clay, wool, grain and ore, trade, build, and mind the smuggler. In the family of Catan",
-            PlayerCounts: LandfallRules.PlayerCounts),
+            PlayerCounts: LandfallRules.PlayerCounts,
+            Variants: LandfallRules.Variants.Select((v, i) => new GameVariant(v, LandfallRules.SizeFor(i), i == LandfallRules.LargerIsland ? LandfallRules.LargePlayers : null)).ToList()),
         new(GameType.Continents, "Continents", typeof(ContinentsRules), ContinentsRules.Size,
             Icon: "🌍", Tagline: "Armies, dice and cards on a map of the world, for up to six. A short game, or on to the last. In the family of Risk",
             PlayerCounts: ContinentsRules.PlayerCounts, Variants: ContinentsRules.Variants.Select(v => new GameVariant(v, ContinentsRules.Size)).ToList()),
@@ -585,6 +599,10 @@ public static class GameCatalog
             FirstSide: "Nuts", SecondSide: "Sticks", ShowsCaptures: true,
             Icon: "🌴", Tagline: "Drop twelve pieces in the sand, then slide them into lines of exactly three",
             Variants: DaraRules.Variants.Select((v, i) => new GameVariant(v, DaraRules.SizeFor(i))).ToList()),
+        new(GameType.Kharbga, "Kharbga", typeof(KharbgaRules), KharbgaRules.Size,
+            FirstSide: "Pebbles (attacker)", SecondSide: "Shells", ShowsCaptures: true,
+            Icon: "🐕", Tagline: "Fill the sand with 24 stones each, all but the middle, then surround the enemy one by one",
+            Variants: KharbgaRules.Variants.Select((v, i) => new GameVariant(v, KharbgaRules.SizeFor(i))).ToList()),
         new(GameType.Zamma, "Zamma", typeof(ZammaRules), ZammaRules.Size,
             FirstSide: "Black (moves first)", SecondSide: "White", ShowsCaptures: true,
             Icon: "🏜️", Tagline: "Forty pieces each and one empty point: the great draughts of the Mauritanian desert",
@@ -593,6 +611,14 @@ public static class GameCatalog
             FirstSide: "First dealer", SecondSide: "Second seat",
             Icon: "🃏", Tagline: "Portugal's favourite trick game: the seven beats the king, and four games win the rubber",
             PlayerCounts: SuecaRules.PlayerCounts),
+        new(GameType.Truco, "Truco", typeof(TrucoRules), CardRules.Size,
+            FirstSide: "First dealer", SecondSide: "Second seat",
+            Icon: "🃏", Tagline: "Bluff over three tricks and bet on a pair of the same suit",
+            PlayerCounts: [2, 4]),
+        new(GameType.Mus, "Mus", typeof(MusRules), CardRules.Size,
+            FirstSide: "First dealer", SecondSide: "Second seat",
+            Icon: "🃏", Tagline: "Bluff with a partner and stake the game on four cards",
+            PlayerCounts: [4]),
         new(GameType.Konter, "Konter a Matt", typeof(KonterRules), CardRules.Size,
             FirstSide: "First dealer", SecondSide: "Second seat",
             Icon: "🌹", Tagline: "Luxembourg's own card game: three queens are always trumps, and holding them raises the stakes",
@@ -636,7 +662,7 @@ public static class GameCatalog
         new(GameType.FiveHundred, "Five Hundred", typeof(FiveHundredRules), CardRules.Size,
             FirstSide: "First dealer", SecondSide: "Second seat",
             Icon: "🃏", Tagline: "Australia's national card game: bid for the kitty, and beware the two jacks and the joker",
-            PlayerCounts: FiveHundredRules.PlayerCounts),
+            PlayerCounts: FiveHundredRules.PlayerCounts, UsualPlayers: 4),
         new(GameType.Tarok, "Tarok", typeof(TarokRules), CardRules.Size,
             FirstSide: "First dealer", SecondSide: "Second seat",
             Icon: "🃏", Tagline: "Slovenia's tarot game: 22 trumps, open talons, and a fool who fears nobody but the smallest",
