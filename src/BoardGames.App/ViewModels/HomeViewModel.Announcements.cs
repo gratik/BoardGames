@@ -38,7 +38,7 @@ public sealed partial class HomeViewModel
 
     private void AnnounceLastMove()
     {
-        var notations = _engine.MoveNotations;
+        var notations = ShownNotations;
         if (notations.Count == 0)
         {
             Announcement = _engine.Result == GameResult.InProgress ? $"New game of {GameCatalog.DisplayName(SelectedGame)}." : null;
@@ -48,6 +48,7 @@ public sealed partial class HomeViewModel
         var text = $"{mover}: {notations[^1]}.";
         text += _engine.Result switch
         {
+            _ when ResultHeld => "",
             var r when r.IsWin() => $" {ResultTitle}{(_engine.ResultReason is { } why ? $" ({why})" : "")}.",
             GameResult.SharedLoss => $" {ResultTitle}",
             GameResult.Draw => " It's a draw.",

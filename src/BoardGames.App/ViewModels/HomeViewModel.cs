@@ -234,14 +234,15 @@ public sealed partial class HomeViewModel : IDisposable
         {
             _sinceLastMove.Restart();
             FollowRoomGame();
+            FollowMarble();
             ExitReplay();
             UpdateHandoff();
             CheckAttempt();
             ComputeSpecialHighlights();
             if (HandOff) Announcement = $"Pass to {NameOf(_engine.CurrentPlayer)}.";
             else AnnounceLastMove();
-            UpdateBanter();
-            UpdateCommentary();
+            if (!ResultHeld) UpdateBanter();
+            if (_running.Count == 0) UpdateCommentary();
             if (Puzzle is { Status: PuzzleStatus.Playing } puzzle && puzzle.Update(_engine) == PuzzleStatus.Solved)
                 await MarkPuzzleSolvedAsync(puzzle);
             await SaveGameStateAsync();
@@ -264,42 +265,7 @@ public sealed partial class HomeViewModel : IDisposable
                     await RecordNightResultAsync();
                     await RecordChallengeAsync();
                 }
-                if (StatsRefreshRequested != null)
-                    await StatsRefreshRequested();
-
-                if (SharedView is not null) { } // someone else's finished game, opened to look at: nothing to celebrate
-                else if (_engine.Result.IsWin())
-                {
-                    await PlaySoundAsync(ResultSound());
-                    if (!Graphics.ReduceMotion && !(IsSolo && _engine.Result == GameResult.OWins))
-                    {
-                        await _js.TryInvokeVoidAsync("tttEffects.triggerConfetti");
-                        await TriggerShakeAsync();
-                    }
-                }
-                else if (_engine.Result == GameResult.SharedLoss) await PlaySoundAsync("loss");
-                else if (_engine.Result == GameResult.Draw)
-                {
-                    await PlaySoundAsync("draw");
-                    await TriggerShakeAsync();
-                }
-
-                if (IsWatchingTv)
-                {
-                    ScheduleNextTvGame(ResultTitle);
-                }
-                else if (Mode == GameMode.CvC)
-                {
-                    var dramaticHold = _dramaticWinPending;
-                    _cvcMoveDelay = Math.Max(CvcMinDelay, (int)(_cvcMoveDelay * CvcDecayFactor));
-                    var resultLabel = _engine.Result.IsShared() ? ResultTitle : _engine.Result.IsWin() ? $"{GetPlayerLabel(_engine.Result.Winner())} wins" : "A draw";
-                    _cameraOverlay.SetCueMessage($"{resultLabel}. Next game shortly", NotifyStateChanged);
-
-                    if (dramaticHold && _engine.Result.IsWin())
-                        _cameraOverlay.ShowVictory("Victory!", $"{resultLabel}. Next game shortly", VictoryHoldDurationMs, NotifyStateChanged);
-
-                    ScheduleCvcRestart(dramaticHold);
-                }
+                if (!ResultHeld) await ShowResultAsync();
             }
             else if (Show is not null && Mode is GameMode.PvP or GameMode.PvC)
             {
@@ -444,6 +410,52 @@ public sealed partial class HomeViewModel : IDisposable
         }
         AssignAiNamesIfNeeded(); // computer names, or back to the saved PvP names
         await StartNewGameAsync();
+    }
+
+    /// <summary>What everyone may see of a finished game: the record, the tune, and what comes next.</summary>
+    private async Task ShowResultAsync()
+    {
+        if (StatsRefreshRequested != null)
+            await StatsRefreshRequested();
+        await CelebrateAsync();
+
+        if (IsWatchingTv)
+        {
+            ScheduleNextTvGame(ResultTitle);
+        }
+        else if (Mode == GameMode.CvC)
+        {
+            var dramaticHold = _dramaticWinPending;
+            _cvcMoveDelay = Math.Max(CvcMinDelay, (int)(_cvcMoveDelay * CvcDecayFactor));
+            var resultLabel = _engine.Result.IsShared() ? ResultTitle : _engine.Result.IsWin() ? $"{GetPlayerLabel(_engine.Result.Winner())} wins" : "A draw";
+            _cameraOverlay.SetCueMessage($"{resultLabel}. Next game shortly", NotifyStateChanged);
+
+            if (dramaticHold && _engine.Result.IsWin())
+                _cameraOverlay.ShowVictory("Victory!", $"{resultLabel}. Next game shortly", VictoryHoldDurationMs, NotifyStateChanged);
+
+            ScheduleCvcRestart(dramaticHold);
+        }
+    }
+
+    /// <summary>The tune, confetti and shake at the end of a game.</summary>
+    private async Task CelebrateAsync()
+    {
+        if (SharedView is not null) return; // someone else's finished game, opened to look at: nothing to celebrate
+        if (_engine.Result.IsWin())
+        {
+            await PlaySoundAsync(ResultSound());
+            if (!Graphics.ReduceMotion && !(IsSolo && _engine.Result == GameResult.OWins))
+            {
+                await _js.TryInvokeVoidAsync("tttEffects.triggerConfetti");
+                await TriggerShakeAsync();
+            }
+        }
+        else if (_engine.Result == GameResult.SharedLoss) await PlaySoundAsync("loss");
+        else if (_engine.Result == GameResult.Draw)
+        {
+            await PlaySoundAsync("draw");
+            await TriggerShakeAsync();
+        }
     }
 
     /// <summary>Plays a cue from sound.js in the current game's style ("move", "win", "loss", "check"…).</summary>
