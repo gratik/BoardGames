@@ -199,6 +199,7 @@ public class HomeViewModelTests
     [Fact]
     public async Task CvC_ContinuesPlayingMultipleMoves()
     {
+        Timing.LeaveTheTestQueue();
         var engine = CreateEngine();
         var vm = CreateViewModel(engine);
         var stateChanges = 0;
@@ -222,6 +223,7 @@ public class HomeViewModelTests
     [Fact]
     public async Task CvC_CanBePaused_AndResumed()
     {
+        Timing.LeaveTheTestQueue();
         var engine = CreateEngine();
         var vm = CreateViewModel(engine);
         await vm.HandleModeChangedAsync(GameMode.CvC);
@@ -262,6 +264,7 @@ public class HomeViewModelTests
     [Fact]
     public async Task CvC_TheNextGame_ClearsTheResultNote_AndStopsTheConfetti()
     {
+        Timing.LeaveTheTestQueue();
         var engine = CreateEngine();
         var vm = CreateViewModel(engine);
         await vm.HandleModeChangedAsync(GameMode.CvC);
