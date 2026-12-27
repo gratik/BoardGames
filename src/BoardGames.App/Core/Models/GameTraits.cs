@@ -129,6 +129,7 @@ public static class GameTraits
         [GameType.Timberstack] = (GameLength.Quick, GameEase.Easy),
 
         [GameType.Minesweeper] = (GameLength.Quick, GameEase.Easy),
+        [GameType.EchoCave] = (GameLength.Quick, GameEase.Some),
         [GameType.Nonogram] = (GameLength.Medium, GameEase.Some),
         [GameType.LetterMaze] = (GameLength.Medium, GameEase.Easy),
 

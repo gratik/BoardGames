@@ -130,6 +130,7 @@ public static class GameCategories
         [GameType.Timberstack] = GameCategory.Skill,
 
         [GameType.Minesweeper] = GameCategory.Puzzles,
+        [GameType.EchoCave] = GameCategory.Puzzles,
         [GameType.Nonogram] = GameCategory.Puzzles,
         [GameType.LetterMaze] = GameCategory.Puzzles,
 
