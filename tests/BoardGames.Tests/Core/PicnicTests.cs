@@ -20,7 +20,7 @@ public class PicnicTests
 
     private static List<int> Row(Board b, int first, int room) => [.. Enumerable.Range(first, room).Select(b.GetCount).Where(c => c > 0)];
     private static List<int> Hand(Board b, Player p) => Row(b, P.HandCell(p, 0), P.HandRoom);
-    private static List<int> Table(Board b, Player p) => Row(b, P.TableCell(p, 0), P.TableRoom);
+    private static List<int> Table(Board b, Player p) => Row(b, P.TableCell(p, 0), P.Room(p));
 
     private static void Give(Board b, Player p, params int[] cards)
     {
@@ -174,8 +174,50 @@ public class PicnicTests
     public void FourLollies_Are12_AtTheEnd()
     {
         var b = Laid([Lolly, Lolly], [Lolly, Lolly, Lolly]);
-        (b.Lollies, b.Pies) = (true, [2, 0]);
+        (b.Dessert, b.Pies) = (Lolly, [2, 0]);
         Assert.Equal([12, 0], b.PieScore());
+    }
+
+    [Fact]
+    public void Fruit_CountsAtTheEnd_EachOfTheThreeByItself()
+    {
+        var b = Laid([Orange, Pineapple, Pineapple, OrangePineapple], [], [Melon, Melon, Melon, Melon, Melon, Melon]);
+        (b.Dessert, b.Fruit) = (Melon, [0, 0, 0]);
+        Assert.Equal([-2 + 1 + 3, -6, 10 - 2 - 2], b.PieScore());
+        b = Laid([Orange, Pineapple, MelonPineapple], [Melon]);
+        (b.Dessert, b.Fruit) = (Melon, [2 * P.FruitOn(Pineapple), 2 * P.FruitOn(MelonOrange)]); // from earlier rounds
+        Assert.Equal([0 + 0 + 6, 3 + 1 - 2], b.PieScore());
+    }
+
+    [Fact]
+    public void TheFruitMenu_KeepsCountOfTheFruit_AndOfEveryCard()
+    {
+        const int players = 5;
+        int[] pack = P.PackOf(P.MenuOf(5, players));
+        var all = PlayerTurns.InPlay(players).ToList();
+        var rules = new P(new Random(0));
+        var board = new Board(new BoardConfiguration(P.Size, P.Size) { Players = players, Variant = 5 });
+        rules.InitializeBoard(board);
+        rules.ExecuteMove(board, P.DealFrom, board.CellCount - 1, Player.X);
+        // The fruit cards and what is on them, from the blankets at the end of each round.
+        var (cards, fruit) = (new int[players], new int[players]);
+        int rounds = 0;
+        for (int k = 0; k < 400 && rules.CheckResult(board) == GameResult.InProgress; k++)
+        {
+            var p = P.ToAct(board);
+            int move = rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+            for (int kind = 1; kind <= P.Kinds; kind++)
+                Assert.Equal(pack[kind], all.Sum(q => Hand(board, q).Count(c => c == kind) + Table(board, q).Count(c => c == kind) + Enumerable.Range(0, 2).Count(n => board.GetCount(P.PickCell(q, n)) == kind))
+                    + board.GetCount(P.UsedCell(kind)) + Enumerable.Range(0, 108).Count(i => board.GetCount(P.Deck + i) == kind));
+            // Until the next deal the round's fruit lies on the blankets only, or it would count twice.
+            for (int q = 0; q < players; q++) Assert.Equal((cards[q], fruit[q]), (board.GetCount(P.PiesCell(all[q])), board.GetCount(P.FruitCell(all[q]))));
+            if (board.GetCount(P.PauseCell) == 0 && rules.CheckResult(board) == GameResult.InProgress) continue;
+            rounds++;
+            for (int q = 0; q < players; q++) foreach (int c in Table(board, all[q]).Where(c => c >= Melon)) (cards[q], fruit[q]) = (cards[q] + 1, fruit[q] + P.FruitOn(c));
+        }
+        Assert.Equal(P.Rounds, rounds);
+        Assert.Equal(12, cards.Sum() + Enumerable.Range(0, 108).Count(i => board.GetCount(P.Deck + i) >= Melon));
     }
 
     [Fact]
@@ -200,9 +242,10 @@ public class PicnicTests
             [[64,50],[42,59],[50,61],[49,54],[59,32],[46,44],[51,41],[54,58],[63,50],[50,43]],
             [[52,45],[67,39],[63,59],[49,62],[63,56],[60,37],[57,57],[65,65],[50,53],[62,66]],
             [[50,51],[42,48],[49,67],[49,59],[50,57],[59,46],[76,60],[53,48],[47,36],[57,55]],
-            [[52,58],[50,64],[64,65],[53,42],[46,41],[63,65],[65,65],[69,64],[62,76],[55,64]]
+            [[52,58],[50,64],[64,65],[53,42],[46,41],[63,65],[65,65],[69,64],[62,76],[55,64]],
+            [[56,64],[67,62],[67,74],[53,54],[64,64],[61,57],[67,60],[67,69],[57,54],[55,73]]
         ];
-        for (int variant = 0; variant < 4; variant++)
+        for (int variant = 0; variant < 5; variant++)
         for (int seed = 0; seed < 10; seed++)
         {
             var rules = new P(new Random(seed));
@@ -224,6 +267,7 @@ public class PicnicTests
     [Theory]
     [InlineData(1, 2), InlineData(2, 2), InlineData(2, 5), InlineData(3, 3), InlineData(3, 5)]
     [InlineData(4, 2), InlineData(4, 5)]
+    [InlineData(5, 2), InlineData(5, 5)]
     public void EveryMenu_HasCardsEnough_AndIsPlayedToTheEnd(int variant, int players)
     {
         for (int seed = 0; seed < 6; seed++)

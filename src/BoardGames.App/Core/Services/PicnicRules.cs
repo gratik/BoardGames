@@ -14,8 +14,8 @@ namespace BoardGames.App.Core.Services;
 /// <para>
 /// 24×24 grid. Rows 0 to 3: the hands (columns 0 to 9) and what is picked but not yet shown (10 and 11).
 /// Rows 4 to 7: what each player has on their blanket, in order (columns 0 to 15), then the pies (18), points (19)
-/// and points of the round just scored (20). Row 8: round and trick. Row 9: the cards used up in earlier rounds, by
-/// kind. From row 10: the rest of the pack (secret). The fifth player's cards lie to the right of the others': the
+/// and points of the round just scored (20). Row 8: round and trick, the used cards of kinds 24 and up (12 to 17) and
+/// each player's fruit of earlier rounds (18 to 22). Row 9: the cards used up in earlier rounds, by kind. From row 10: the rest of the pack (secret). The fifth player's cards lie to the right of the others': the
 /// hand and picks in row 0 from column 12, the blanket in row 1 from column 12, and the pies and points in row 2.
 /// The menu, a bit for each kind of card in the pack, lies in the last cell of row 3.
 /// </para>
@@ -24,23 +24,23 @@ public sealed class PicnicRules(Random random) : TableGame(random)
 {
     public PicnicRules() : this(new Random()) { }
 
-    public const int Size = 24, HandRoom = 10, TableRoom = 16, Rounds = 3, Kinds = 23, PointsZero = 100;
+    public const int Size = 24, HandRoom = 10, TableRoom = 16, Rounds = 3, Kinds = 29, PointsZero = 100;
     public const int RoundCell = 8 * Size, PassedCell = RoundCell + 1, PauseCell = RoundCell + 2, UsedCells = 9 * Size, Deck = 10 * Size;
     private const int BasketCell = RoundCell + 3, DeckCount = RoundCell + 4;
     public const int NextFrom = 10_000, UseFrom = 10_001, BackFrom = 10_002;
 
-    public const int Sandwich = 1, Cheese = 2, Berries = 3, OneGlass = 4, TwoGlasses = 5, ThreeGlasses = 6, Biscuit = 7, Cupcake = 8, Gateau = 9, Cream = 10, Pie = 11, Basket = 12, Eggs = 13, Grapes = 14, Olives = 15, Soup = 16, Teapot = 17, Cloth = 18, Lolly = 19, RoundCracker = 20, SquareCracker = 21, TriangleCracker = 22, StarCracker = 23;
+    public const int Sandwich = 1, Cheese = 2, Berries = 3, OneGlass = 4, TwoGlasses = 5, ThreeGlasses = 6, Biscuit = 7, Cupcake = 8, Gateau = 9, Cream = 10, Pie = 11, Basket = 12, Eggs = 13, Grapes = 14, Olives = 15, Soup = 16, Teapot = 17, Cloth = 18, Lolly = 19, RoundCracker = 20, SquareCracker = 21, TriangleCracker = 22, StarCracker = 23, Melon = 24, Orange = 25, Pineapple = 26, MelonOrange = 27, OrangePineapple = 28, MelonPineapple = 29;
     public const int MenuCell = 3 * Size + 23;
     private static int Menu(params int[] kinds) => kinds.Sum(k => 1 << k);
     private static readonly int Always = Menu(OneGlass, TwoGlasses, ThreeGlasses, Biscuit, Cupcake, Gateau);
     /// <summary>The dishes three of which are on a menu, the extras (two), and what counts at the end (one). Keep these fixed: games replay from their seed, and adding crackers here would change old surprise deals.</summary>
     private static readonly int[] Dishes = [Sandwich, Cheese, Berries, Eggs, Grapes, Olives, Soup], Extras = [Cream, Basket, Teapot, Cloth], Desserts = [Pie, Lolly];
-    public static readonly string[] Variants = ["The usual menu", "Eggs, grapes and tea", "Soup, olives and ice lollies", "A surprise menu", "Crackers, berries and olives"];
+    public static readonly string[] Variants = ["The usual menu", "Eggs, grapes and tea", "Soup, olives and ice lollies", "A surprise menu", "Crackers, berries and olives", "Crackers and fruit"];
     public static readonly int Usual = Always + Menu(Sandwich, Cheese, Berries, Cream, Basket, Pie);
     private const int Surprise = 3;
     public static readonly int[] PlayerCounts = [2, 3, 4, 5];
-    public static readonly string[] Names = ["", "Sandwich", "Cheese", "Berries", "Lemonade, one glass", "Lemonade, two glasses", "Lemonade, three glasses", "Biscuit", "Cupcake", "Slice of cake", "Cream", "Pie", "Basket", "Boiled egg", "Grapes", "Olives", "Soup", "Teapot", "Checked cloth", "Ice lolly", "Round cracker", "Square cracker", "Three-cornered cracker", "Star cracker"];
-    public static readonly int[] HowMany = [0, 14, 14, 14, 6, 12, 8, 5, 10, 5, 6, 10, 4, 14, 14, 14, 14, 4, 4, 10, 3, 3, 3, 3];
+    public static readonly string[] Names = ["", "Sandwich", "Cheese", "Berries", "Lemonade, one glass", "Lemonade, two glasses", "Lemonade, three glasses", "Biscuit", "Cupcake", "Slice of cake", "Cream", "Pie", "Basket", "Boiled egg", "Grapes", "Olives", "Soup", "Teapot", "Checked cloth", "Ice lolly", "Round cracker", "Square cracker", "Three-cornered cracker", "Star cracker", "Melon", "Orange", "Pineapple", "Melon and orange", "Orange and pineapple", "Melon and pineapple"];
+    public static readonly int[] HowMany = [0, 14, 14, 14, 6, 12, 8, 5, 10, 5, 6, 10, 4, 14, 14, 14, 14, 4, 4, 10, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2];
     private static readonly int[] BerryPoints = [0, 1, 3, 6, 10, 15];
 
     public override GameType Type => GameType.Picnic;
@@ -56,12 +56,17 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     public static int PiesCell(Player p) => (int)p == 5 ? 2 * Size + Side : TableCell(p, 18);
     public static int PointsCell(Player p) => PiesCell(p) + 1;
     public static int GainCell(Player p) => PiesCell(p) + 2;
+    /// <summary>The fruit a player laid in earlier rounds: how many melons, oranges and pineapples, five bits each.</summary>
+    public static int FruitCell(Player p) => RoundCell + 17 + (int)p;
+    /// <summary>Where the used cards of a kind are counted. Row 9 has room for kinds up to 23.</summary>
+    public static int UsedCell(int kind) => kind < Size ? UsedCells + kind : RoundCell + 12 + kind - Size;
     /// <summary>The menu a rule set has, or 0 for one that the deal chooses. With two players olives would be worth almost nothing.</summary>
     public static int MenuOf(int variant, int players) => variant switch
     {
         1 => Always + Menu(Sandwich, Eggs, Grapes, Cream, Teapot, Pie),
         2 => Always + Menu(Cheese, Soup, players > 2 ? Olives : Berries, Basket, Cloth, Lolly),
         4 => Always + Menu(RoundCracker, SquareCracker, TriangleCracker, StarCracker, Berries, players > 2 ? Olives : Grapes, Cream, Teapot, Lolly),
+        5 => Always + Menu(Sandwich, RoundCracker, SquareCracker, TriangleCracker, StarCracker, Grapes, Basket, Cloth, Melon, Orange, Pineapple, MelonOrange, OrangePineapple, MelonPineapple),
         Surprise => 0,
         _ => Usual,
     };
@@ -73,9 +78,12 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     private static int MenuOn(Board board) => board.GetCount(MenuCell) is var m and > 0 ? m : Usual;
     /// <summary>How many cards of each kind a pack has.</summary>
     public static int[] PackOf(int menu) => [.. HowMany.Select((n, kind) => (menu >> kind & 1) == 1 ? n : 0)];
-    /// <summary>The colour of a card, which is one for all the lemonade, all the cakes and all the crackers.</summary>
-    private static int ColourOf(int card) => card is TwoGlasses or ThreeGlasses ? OneGlass : card is Cupcake or Gateau ? Biscuit : card is >= RoundCracker and <= StarCracker ? RoundCracker : card;
-    public static bool IsDessert(int card) => card is Pie or Lolly;
+    /// <summary>The colour of a card, which is one for all the lemonade, all the cakes, all the crackers and all the fruit.</summary>
+    private static int ColourOf(int card) => card is TwoGlasses or ThreeGlasses ? OneGlass : card is Cupcake or Gateau ? Biscuit : card is >= RoundCracker and <= StarCracker ? RoundCracker : IsFruit(card) ? Melon : card;
+    public static bool IsDessert(int card) => card is Pie or Lolly || IsFruit(card);
+    private static bool IsFruit(int card) => card is >= Melon and <= MelonPineapple;
+    /// <summary>What fruit a card shows, packed as in <see cref="FruitCell"/>, so that cards can be added up.</summary>
+    public static int FruitOn(int card) => card switch { Melon => 1, Orange => 1 << 5, Pineapple => 1 << 10, MelonOrange => 1 + (1 << 5), OrangePineapple => (1 << 5) + (1 << 10), MelonPineapple => 1 + (1 << 10), _ => 0 };
 
     public static int HandSize(int players) => 12 - players;
     private static bool Pausing(Board board) => board.GetCount(PauseCell) == 1;
@@ -87,10 +95,11 @@ public sealed class PicnicRules(Random random) : TableGame(random)
         public int N, Passed;                         // how often the hands have gone round
         public List<int>[] Hands = [], Table = [];    // Table: this round's cards in the order laid, pies too
         public int[] Pies = [], Points = [];          // pies (or lollies) of earlier rounds; points so far
-        public bool Lollies;                          // whether it is lollies that count at the end
+        public int[] Fruit = [];                      // the fruit of earlier rounds, packed
+        public int Dessert = Pie;                     // what counts at the end: Pie, Lolly or Melon for fruit
         public int Spilt;                             // soups thrown away, as several were laid in one turn
 
-        public Blankets Copy() => new() { N = N, Passed = Passed, Hands = [.. Hands.Select(h => new List<int>(h))], Table = [.. Table.Select(t => new List<int>(t))], Pies = [.. Pies], Points = [.. Points], Lollies = Lollies, Spilt = Spilt };
+        public Blankets Copy() => new() { N = N, Passed = Passed, Hands = [.. Hands.Select(h => new List<int>(h))], Table = [.. Table.Select(t => new List<int>(t))], Pies = [.. Pies], Points = [.. Points], Fruit = [.. Fruit], Dessert = Dessert, Spilt = Spilt };
 
         public bool Done => Hands[0].Count == 0;
         public bool HasBasket(int p) => Hands[p].Count >= 2 && Table[p].Contains(Basket);
@@ -182,11 +191,12 @@ public sealed class PicnicRules(Random random) : TableGame(random)
             void Share(int[] have, int level, int prize) { int each = prize / have.Count(g => g == level); for (int p = 0; p < N; p++) if (have[p] == level) gain[p] += each; }
         }
 
-        /// <summary>What the pies bring at the end: most +6, fewest −6 (not with two players), shared if equal; nothing if all are equal. Lollies bring 12 for every four.</summary>
+        /// <summary>What the pies bring at the end: most +6, fewest −6 (not with two players), shared if equal; nothing if all are equal. Lollies bring 12 for every four, and fruit counts by <see cref="FruitWorth"/>.</summary>
         public int[] PieScore()
         {
+            if (Dessert == Melon) return [.. Enumerable.Range(0, N).Select(p => FruitWorth(Fruit[p] + Table[p].Sum(FruitOn)))];
             var pies = Enumerable.Range(0, N).Select(p => Pies[p] + Table[p].Count(IsDessert)).ToArray();
-            if (Lollies) return [.. pies.Select(n => n / 4 * 12)];
+            if (Dessert == Lolly) return [.. pies.Select(n => n / 4 * 12)];
             var score = new int[N];
             int most = pies.Max(), least = pies.Min();
             if (most == least) return score;
@@ -197,6 +207,10 @@ public sealed class PicnicRules(Random random) : TableGame(random)
             }
             return score;
         }
+
+        private static readonly int[] FruitPoints = [-2, 0, 1, 3, 6, 10];
+        /// <summary>What fruit is worth at the end, each of the three by itself. Without any it is −6.</summary>
+        public static int FruitWorth(int packed) => Enumerable.Range(0, 3).Sum(k => FruitPoints[Math.Min(5, packed >> 5 * k & 31)]);
 
         /// <summary>Roughly what one more card is worth to a player, with so many cards still to come.</summary>
         public double Liking(int p, int card, List<int> table)
@@ -227,6 +241,9 @@ public sealed class PicnicRules(Random random) : TableGame(random)
                     // What it adds now, and a little for each shape that would still be missing.
                     List<int> with = [.. table, card];
                     return CrackerWorth(with) - CrackerWorth(table) + 0.35 * hope * Enumerable.Range(RoundCracker, 4).Count(shape => !with.Contains(shape));
+                case >= Melon and <= MelonPineapple:
+                    int fruit = Fruit[p] + table.Sum(FruitOn);
+                    return FruitWorth(fruit + FruitOn(card)) - FruitWorth(fruit) + 0.4 * hope;
                 default: return left >= 4 ? 1.6 * hope : 0;
             }
         }
@@ -262,7 +279,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
             N = all.Count, Passed = board.GetCount(PassedCell),
             Hands = [.. all.Select(p => Cards(board, HandCell(p, 0), HandRoom))], Table = [.. all.Select(p => Cards(board, TableCell(p, 0), Room(p)))],
             Pies = [.. all.Select(p => board.GetCount(PiesCell(p)))], Points = [.. all.Select(p => board.GetCount(PointsCell(p)) - PointsZero)],
-            Lollies = (MenuOn(board) >> Lolly & 1) == 1
+            Fruit = [.. all.Select(p => board.GetCount(FruitCell(p)))], Dessert = new[] { Lolly, Melon }.FirstOrDefault(d => (MenuOn(board) >> d & 1) == 1, Pie)
         };
     }
 
@@ -318,10 +335,11 @@ public sealed class PicnicRules(Random random) : TableGame(random)
         {
             foreach (int c in b.Table[p])
             {
-                board.SetCount(UsedCells + c, board.GetCount(UsedCells + c) + 1);
+                board.SetCount(UsedCell(c), board.GetCount(UsedCell(c)) + 1);
                 if (IsDessert(c)) b.Pies[p]++;
             }
             Set(board, PiesCell((Player)(p + 1)), (Player)(p + 1), PieceType.Mark, b.Pies[p]);
+            board.SetCount(FruitCell((Player)(p + 1)), b.Fruit[p] + b.Table[p].Sum(FruitOn));
             board.UndoMove(GainCell((Player)(p + 1)));
             b.Table[p] = [];
             for (int k = 0; k < HandSize(b.N); k++) { b.Hands[p].Add(board.GetCount(Deck + --left)); board.SetCount(Deck + left, 0); }
@@ -434,7 +452,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
         if (options.Count == 1) return options[0];
 
         var left = PackOf(MenuOn(board));
-        for (int c = 1; c <= Kinds; c++) left[c] -= board.GetCount(UsedCells + c);
+        for (int c = 1; c <= Kinds; c++) left[c] -= board.GetCount(UsedCell(c));
         foreach (int c in now.Table.SelectMany(t => t)) left[c]--;
         // It has held a hand if that came past in one of the passes so far.
         var known = Enumerable.Range(0, now.N).Select(q => q == me || (((now.Passed - (q - me)) % now.N) + now.N) % now.N <= now.Passed).ToArray();
@@ -512,7 +530,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
         {
             'h' => !visible ? "A hidden card" : count > 0 ? $"{(col < HandRoom ? "In hand" : "Picked")}: {Names[count]}" : "",
             't' => count > 0 ? $"On the blanket: {Names[count]}" : "",
-            _ when col == 0 => $"{count} pies or lollies from earlier rounds",
+            _ when col == 0 => $"{count} pies, lollies or fruit cards from earlier rounds",
             _ when col == 1 => $"{count - PointsZero} points",
             _ => $"{count - PointsZero} points this round"
         };
@@ -534,5 +552,5 @@ public sealed class PicnicRules(Random random) : TableGame(random)
         return (kind == 'n' && col > 0 ? $"{count - PointsZero}" : kind == 'n' ? $"{count}🥧" : count is > 0 and <= Kinds ? Glyphs[count] : "", LookOf(owner));
     }
 
-    private static readonly string[] Glyphs = ["", "🥪", "🧀", "🍓", "1🍋", "2🍋", "3🍋", "🍪", "🧁", "🍰", "🍦", "🥧", "🧺", "🥚", "🍇", "🫒", "🍲", "🫖", "🏁", "🍡", "●🍘", "■🍘", "▲🍘", "★🍘"];
+    private static readonly string[] Glyphs = ["", "🥪", "🧀", "🍓", "1🍋", "2🍋", "3🍋", "🍪", "🧁", "🍰", "🍦", "🥧", "🧺", "🥚", "🍇", "🫒", "🍲", "🫖", "🏁", "🍡", "●🍘", "■🍘", "▲🍘", "★🍘", "🍉", "🍊", "🍍", "🍉🍊", "🍊🍍", "🍉🍍"];
 }
