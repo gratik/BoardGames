@@ -140,8 +140,12 @@ public sealed partial class HomeViewModel
         {
             await PlayMoveAsync(index, _engine.GetValidDestinations(index).Single());
         }
-        else if (availableMoves.Contains(-1))
+        // Picnic: a card is laid with one click, but a second helping also needs the card it copies.
+        else if (availableMoves.Contains(-1) && !(SelectedGame == GameType.Picnic
+            && (availableMoves.Contains(index) || SelectedSourceIndex is { } card && _engine.GetValidDestinations(card).Contains(index))))
         {
+            SelectedSourceIndex = null;
+            ValidDestinations = null;
             await PlayMoveAsync(-1, index);
         }
         else // Movement games

@@ -243,9 +243,10 @@ public class PicnicTests
             [[52,45],[67,39],[63,59],[49,62],[63,56],[60,37],[57,57],[65,65],[50,53],[62,66]],
             [[50,51],[42,48],[49,67],[49,59],[50,57],[59,46],[76,60],[53,48],[47,36],[57,55]],
             [[52,58],[50,64],[64,65],[53,42],[46,41],[63,65],[65,65],[69,64],[62,76],[55,64]],
-            [[56,64],[67,62],[67,74],[53,54],[64,64],[61,57],[67,60],[67,69],[57,54],[55,73]]
+            [[56,64],[67,62],[67,74],[53,54],[64,64],[61,57],[67,60],[67,69],[57,54],[55,73]],
+            [[60,54],[51,47],[54,57],[54,57],[63,59],[42,50],[52,53],[58,58],[50,55],[56,53]]
         ];
-        for (int variant = 0; variant < 5; variant++)
+        for (int variant = 0; variant < 6; variant++)
         for (int seed = 0; seed < 10; seed++)
         {
             var rules = new P(new Random(seed));
@@ -268,6 +269,7 @@ public class PicnicTests
     [InlineData(1, 2), InlineData(2, 2), InlineData(2, 5), InlineData(3, 3), InlineData(3, 5)]
     [InlineData(4, 2), InlineData(4, 5)]
     [InlineData(5, 2), InlineData(5, 5)]
+    [InlineData(6, 2), InlineData(6, 5)]
     public void EveryMenu_HasCardsEnough_AndIsPlayedToTheEnd(int variant, int players)
     {
         for (int seed = 0; seed < 6; seed++)
@@ -288,5 +290,129 @@ public class PicnicTests
             }
             Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
         }
+    }
+
+    private const int Copy = P.CopyOf;
+
+    /// <summary>A two-player table on the menu with second helpings, with these cards in X's hand and on X's blanket.</summary>
+    private static (P Rules, Board Board) SecondsGame(int[] hand, int[] laid)
+    {
+        var rules = new P(new Random(1));
+        var board = new Board(new BoardConfiguration(P.Size, P.Size) { Players = 2, Variant = 6 });
+        rules.InitializeBoard(board);
+        rules.ExecuteMove(board, P.DealFrom + 1, board.CellCount - 1, Player.X);
+        Give(board, Player.X, hand);
+        for (int k = 0; k < laid.Length; k++) { board.MakeMove(P.TableCell(Player.X, k), Player.X, PieceType.Queen); board.SetCount(P.TableCell(Player.X, k), laid[k]); }
+        return (rules, board);
+    }
+
+    [Fact]
+    public void ASecondHelping_CountsAsTheCardItCopies()
+    {
+        Assert.Equal(10, Blankets.Worth([Cheese, Cheese, Copy + Cheese]));
+        Assert.Equal(5, Blankets.Worth([RoundCracker, SquareCracker, Copy + SquareCracker]));
+        Assert.Equal(9 + 9 + 3, Blankets.Worth([Cream, Copy + Cream, Gateau, Gateau, Gateau]));
+        Assert.Equal(3, Blankets.Glasses([TwoGlasses, Copy + OneGlass]));
+        Assert.True(P.IsDessert(Copy + Pie));
+        // A copied cloth is a second cloth and no new colour.
+        var b = new Blankets { N = 2, Table = [[Cloth, Copy + Cloth, Cheese], [Berries, Copy + Berries]], Hands = [[], []], Pies = [0, 0], Points = [0, 0], Fruit = [0, 0] };
+        Assert.Equal([8, 3], b.Score());
+    }
+
+    [Fact]
+    public void ASecondHelping_GoesFromTheHandToTheCardItCopies()
+    {
+        var (rules, board) = SecondsGame([Berries, Seconds, Pie], [Cheese, Copy + Cream]);
+        int card = P.HandCell(Player.X, 1);
+        Assert.DoesNotContain(card, rules.GetValidDestinations(board, -1, Player.X));
+        Assert.Equal([P.TableCell(Player.X, 0), P.TableCell(Player.X, 1)], rules.GetValidDestinations(board, card, Player.X));
+        var before = board.Clone();
+        rules.ExecuteMove(board, card, P.TableCell(Player.X, 1), Player.X); // a copy of a copy
+        Assert.Equal(Copy + Cream, board.GetCount(P.PickCell(Player.X, 0)));
+        Assert.Equal([Berries, Pie], Hand(board, Player.X).Where(c => c > 0));
+        Assert.Equal(Player.O, P.ToAct(board));
+        // The others hear and see what they would for any other card.
+        Assert.Equal("Picks a card", rules.Describe(before, board, card, P.TableCell(Player.X, 1), Player.X));
+        Assert.Equal("A hidden card", rules.Label(P.PickCell(Player.X, 0), P.Size, Player.X, PieceType.Pawn, Copy + Cream, false));
+        Assert.Contains("Second helping of cream", rules.Label(P.PickCell(Player.X, 0), P.Size, Player.X, PieceType.Pawn, Copy + Cream, true));
+        rules.ExecuteMove(board, -1, P.HandCell(Player.O, 0), Player.O);
+        Assert.Equal(Copy + Cream, board.GetCount(P.TableCell(Player.X, 2)));
+    }
+
+    [Fact]
+    public void WithNothingLaid_ASecondHelpingIsThrownAway()
+    {
+        var (rules, board) = SecondsGame([Berries, Seconds, Pie], []);
+        Assert.Contains(P.HandCell(Player.X, 1), rules.GetValidDestinations(board, -1, Player.X));
+        rules.ExecuteMove(board, -1, P.HandCell(Player.X, 1), Player.X);
+        rules.ExecuteMove(board, -1, P.HandCell(Player.O, 0), Player.O);
+        Assert.Equal(0, board.GetCount(P.TableCell(Player.X, 0)));
+        Assert.Equal(1, board.GetCount(P.UsedCell(Seconds)));
+    }
+
+    [Fact]
+    public void ALastSecondHelping_CopiesWhatGainsMost()
+    {
+        var b = new Blankets { N = 2, Table = [[Biscuit, Cheese, Cheese], []], Hands = [[Pie, Pie], [Seconds, Pie]], Pies = [0, 0], Points = [0, 0], Fruit = [0, 0] };
+        b.Hands[0].RemoveAt(0); b.Hands[1].Remove(Pie);
+        b.Show([[Biscuit], [Pie]]);
+        Assert.Equal([Biscuit, Cheese, Cheese, Biscuit, Copy + Cheese], b.Table[0]);
+    }
+
+    [Fact]
+    public void ACopiedPie_IsKeptWithThePies()
+    {
+        var (rules, board) = SecondsGame([Berries, Berries], [Pie, Copy + Pie]);
+        Give(board, Player.O, Berries, Berries);
+        rules.ExecuteMove(board, -1, P.HandCell(Player.X, 0), Player.X);
+        rules.ExecuteMove(board, -1, P.HandCell(Player.O, 0), Player.O);
+        rules.ExecuteMove(board, P.NextFrom, 0, P.ToAct(board));
+        Assert.Equal((2, 0), (board.GetCount(P.PiesCell(Player.X)), board.GetCount(P.PiesCell(Player.O))));
+        Assert.Equal((1, 1), (board.GetCount(P.UsedCell(Pie)), board.GetCount(P.UsedCell(Seconds))));
+    }
+
+    /// <summary>Whole games: after every move each card of the pack is somewhere, a copy as the second helping it is.</summary>
+    [Theory]
+    [InlineData(2, Difficulty.Medium), InlineData(3, Difficulty.Medium), InlineData(5, Difficulty.Medium), InlineData(2, Difficulty.Hard)]
+    public void TheSecondHelpings_KeepCountOfEveryCard(int players, Difficulty level)
+    {
+        int copies = 0;
+        for (int seed = 0; seed < (level == Difficulty.Hard ? 1 : 8); seed++)
+        {
+            var rules = new P(new Random(seed));
+            var board = new Board(new BoardConfiguration(P.Size, P.Size) { Players = players, Variant = 6 });
+            rules.InitializeBoard(board);
+            rules.ExecuteMove(board, P.DealFrom + seed, board.CellCount - 1, Player.X);
+            int[] pack = P.PackOf(board.GetCount(P.MenuCell));
+            int[] Seen()
+            {
+                var n = new int[P.Kinds + 1];
+                for (int c = 1; c <= P.Kinds; c++) n[c] += board.GetCount(P.UsedCell(c));
+                for (int p = 1; p <= players; p++)
+                {
+                    for (int k = 0; k < P.HandRoom; k++) n[board.GetCount(P.HandCell((Player)p, k))]++;
+                    for (int k = 0; k < 2; k++) { int c = board.GetCount(P.PickCell((Player)p, k)); n[c > Copy ? Seconds : c]++; }
+                    for (int k = 0; k < P.Room((Player)p); k++) { int c = board.GetCount(P.TableCell((Player)p, k)); n[c > Copy ? Seconds : c]++; if (c > Copy) copies++; }
+                }
+                n[0] = 0;
+                return n;
+            }
+            int[]? inRound = null;
+            for (int k = 0; k < 400 && rules.CheckResult(board) == GameResult.InProgress; k++)
+            {
+                var p = P.ToAct(board);
+                int move = rules.ChooseAiMove(board, p, level)!.Value;
+                Assert.Contains(move % 10000, rules.GetValidDestinations(board, move / 10000 - 1, p));
+                bool deal = move / 10000 - 1 == P.NextFrom;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+                var now = Seen();
+                Assert.All(Enumerable.Range(1, P.Kinds), c => Assert.InRange(now[c], 0, pack[c]));
+                if (inRound is not null && !deal) Assert.Equal(inRound, now);
+                inRound = now;
+            }
+            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+            Assert.Equal(players * P.HandSize(players) * P.Rounds, inRound!.Sum());
+        }
+        Assert.True(copies > 0);
     }
 }

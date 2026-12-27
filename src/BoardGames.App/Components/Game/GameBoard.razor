@@ -56,7 +56,7 @@
                                       IsBlockCell="@IsBlock(index)"
                                       IsDrawCell="@IsDraw(index)"
                                       IsSelected="@(SelectedSourceIndex == index)"
-                                      IsValidDestination="@((ValidDestinations?.Contains(index) ?? false) || (HoveredValidDestinations?.Contains(index) ?? false) || (MarksEveryChoice && canClick.Contains(index)))"
+                                      IsValidDestination="@((ValidDestinations?.Contains(index) ?? false) || (HoveredValidDestinations?.Contains(index) ?? false) || (MarksChoicesNow && canClick.Contains(index)))"
                                       IsClickable="@canClick.Contains(index)"
                                       PlayerXColor="@PlayerXColor"
                                       PlayerOColor="@PlayerOColor"
@@ -295,6 +295,13 @@
         StateHasChanged();
     }
 
+    /// <summary>Picnic: the second helpings in the hand, which go to a card on the blanket, and those cards once one is picked up.</summary>
+    private IEnumerable<int> SecondHelpings(IReadOnlyList<int> available) => Engine.GameType != GameType.Picnic ? []
+        : available.Where(c => c >= 0 && c < Engine.Board.CellCount).Concat(ValidDestinations ?? []);
+
+    /// <summary>Whether to mark everything that can be clicked, rather than where the piece in hand may go.</summary>
+    private bool MarksChoicesNow => MarksEveryChoice && !(Engine.GameType == GameType.Picnic && ValidDestinations is { Count: > 0 });
+
     private string BuildSceneJson()
     {
         var clickable = new List<int>();
@@ -304,6 +311,7 @@
             if (available.Contains(-1))
             {
                 clickable.AddRange(Engine.GetValidDestinations(-1) ?? []);
+                clickable.AddRange(SecondHelpings(available));
             }
             else
             {
@@ -320,7 +328,7 @@
             Selected = SelectedSourceIndex,
             Hint = HintIndex,
             // Shires shows every place the tile in hand fits, not just the one under the pointer.
-            ValidDestinations = MarksEveryChoice && Engine.GetAvailableMoves().Contains(-1) ? clickable : ValidDestinations,
+            ValidDestinations = MarksChoicesNow && Engine.GetAvailableMoves().Contains(-1) ? clickable : ValidDestinations,
             HoveredValidDestinations = HoveredValidDestinations,
             Fork = ForkCells,
             Block = BlockCells,
@@ -357,7 +365,7 @@
     {
         if (!IsHumanTurn()) return [];
         var available = Engine.GetAvailableMoves();
-        if (available.Contains(-1)) return [.. Engine.GetValidDestinations(-1) ?? []];
+        if (available.Contains(-1)) return [.. Engine.GetValidDestinations(-1) ?? [], .. SecondHelpings(available)];
         return [.. available, .. ValidDestinations ?? []];
     }
 
