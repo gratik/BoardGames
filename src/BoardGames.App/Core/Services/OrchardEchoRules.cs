@@ -61,6 +61,29 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
         return s;
     }
 
+    /// <summary>
+    /// Forms and spellings of the table words that neither contain the word nor share its <see cref="Root"/>.
+    /// Whole words only, so that "mice" is refused beside "mouse" but "pumice" isn't.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string[]> OtherForms = new Dictionary<string, string[]>
+    {
+        ["loaf"] = ["loaves"], ["knife"] = ["knives"], ["scarf"] = ["scarves"], ["leaf"] = ["leaves"],
+        ["shelf"] = ["shelve", "shelves", "shelved", "shelving"],
+        ["mouse"] = ["mice", "mousy"], ["goose"] = ["geese"], ["foot"] = ["feet"], ["tooth"] = ["teeth", "teethe", "teething"],
+        ["fly"] = ["flew", "flown", "flier", "fliers"], ["wind"] = ["wound"], ["ring"] = ["rang", "rung"], ["light"] = ["lit"], ["spell"] = ["spelt"],
+        ["saw"] = ["see", "sees", "seen", "seeing"], ["rose"] = ["rise", "rises", "risen", "rising", "rosy", "rosier", "rosiest"],
+        ["ice"] = ["icy", "icier", "iciest", "icing"], ["fire"] = ["fiery"], ["wave"] = ["wavy"], ["nose"] = ["nosy"],
+        ["actor"] = ["actress", "actresses"], ["tiger"] = ["tigress", "tigresses"],
+        ["tyre"] = ["tire", "tires"], ["yogurt"] = ["yoghurt", "yoghurts"],
+    };
+
+    /// <summary>
+    /// Whether a new clue may be given. <see cref="Legal"/> stays as it was, because games saved before
+    /// 27 December 2026 may hold a clue that only this refuses, and they are replayed by it.
+    /// </summary>
+    public static bool Allowed(Board b, string clue) =>
+        Legal(b, clue) && !Open(b).Any(i => OtherForms.TryGetValue(Word(b, i), out var forms) && forms.Contains(clue));
+
     public static bool Legal(Board b, string clue) => WordList.Contains(clue) && !Open(b).Any(i =>
     {
         string w = Word(b,i);
@@ -87,7 +110,7 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
         if (Guide(p))
         {
             // Representative legal move for turn discovery. The form accepts the entire dictionary.
-            var a = Clue(WordList.Words.First(w => Legal(b,w)),1);
+            var a = Clue(WordList.Words.First(w => Allowed(b,w)),1);
             into.Add((a.From,a.To));
         }
         else foreach (int i in Open(b)) into.Add((-1,i));
