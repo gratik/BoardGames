@@ -88,7 +88,12 @@ function build(B, scene, mats, s) {
                 ctx.strokeStyle = colour; ctx.lineWidth = res * width; ctx.lineJoin = 'round'; ctx.stroke();
             }
             ctx.clip();
-            country(ctx, point, res);
+            // The land is painted on a canvas of its own and cut to the coastline once. Cutting each of its thousands of
+            // shapes froze Edge for seconds on a computer without a graphics card.
+            const land = document.createElement('canvas');
+            land.width = ctx.canvas.width; land.height = ctx.canvas.height;
+            country(land.getContext('2d'), point, res);
+            ctx.drawImage(land, 0, 0);
             for(const edge of roads.split(' ')){
                 const [a,b]=edge.split('-').map(Number);
                 ctx.beginPath(); ctx.moveTo(...point(...sites[a])); ctx.lineTo(...point(...sites[b]));
