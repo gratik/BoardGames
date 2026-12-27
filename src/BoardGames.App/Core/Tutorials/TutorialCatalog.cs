@@ -513,6 +513,17 @@ public static class TutorialCatalog
             Say("Words are checked for you, so nothing wrong can be played. If you're stuck, take the letters back, swap some, or pass."),
             Say("Using all seven letters at once earns 40 points more. " + Finish),
         ]),
+        new(GameType.Lafo,
+        [
+            Say("Lafo is played on a long mat. You and the other player pitch five discs each, in turn, from the near end."),
+            Do("First roll out the mat: press the button.", 100007, 575),
+            Do("Click a place to aim at. Try the middle of the mat, 1.45 metres along: the lit spot.", -1, 77),
+            Play("Now press Pitch. A marker swings to and fro: let go when it is over the mark, and the disc goes where you aimed. The farther you aim, the more a poor pitch strays."),
+            Say("A disc off the mat is out. When all ten are pitched, only one side scores: the one whose disc lies farthest. It gets a point for each of its discs beyond the other side's farthest."),
+            Play("Your turn again. Click a disc on the mat to aim at it, and Pitch hard to knock it away, or aim beyond it to take the lead."),
+            Say("If you like how the discs lie, you can keep one back so as not to spoil it. It still counts as used."),
+            Say("The side that scores pitches first in the next end. First to the target wins. " + Finish),
+        ]),
         new(GameType.KoiKoi,
         [
             Say("These are Japan's flower cards. There are twelve flowers, one for each month, and four cards of each. The number in the corner is the month."),

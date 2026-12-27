@@ -120,7 +120,6 @@ New games (Laos still needs one: Ouk Chatrang covers Cambodia only):
 
 - [ ] **Timor-Leste**: no source found that Sueca is played there; still to research.
 - [ ] **Monaco**: no source found for Briscola there; still to research.
-- [ ] **Lafo** (Tongan disc game, a Carrom-like skill game): Tonga (also Samoa, as *taulafoga*: coconut-shell discs pitched along a mat, up to five each, scoring for those beyond the other side's farthest; traditionalsports.org)
 
 Still to research (no well-recorded traditional game found yet):
 

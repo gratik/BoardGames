@@ -32,6 +32,7 @@ import lapidary from './lapidary.js';
 import lastMarble from './lastMarble.js';
 import pennyDrops from './pennyDrops.js';
 import koiKoi from './koiKoi.js';
+import lafo from './lafo.js';
 import faceFacts from './faceFacts.js';
 import clatter from './clatter.js';
 import mindTheTeeth from './mindTheTeeth.js';
@@ -66,6 +67,7 @@ export const MODERN = {
     LastMarble: lastMarble,
     PennyDrops: pennyDrops,
     KoiKoi: koiKoi,
+    Lafo: lafo,
     FaceFacts: faceFacts,
     Clatter: clatter,
     MindTheTeeth: mindTheTeeth,

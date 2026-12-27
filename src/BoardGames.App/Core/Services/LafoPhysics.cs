@@ -9,7 +9,7 @@ namespace BoardGames.App.Core.Services;
 /// </summary>
 public static class LafoPhysics
 {
-    public const double HalfWidth = 300, Length = 3000, Radius = 32, Decel = 900, Dt = 0.002, DiscBounce = 0.8;
+    public const double HalfWidth = 300, Length = 1800, Radius = 40, Decel = 900, Dt = 0.002, DiscBounce = 0.8;
     public const int MaxSteps = 5000;
 
     public sealed class Disc(double x, double y)

@@ -19,8 +19,8 @@ public class LafoTests(ITestOutputHelper output)
 
     [Theory]
     [InlineData(0, 1000, 0, 0, 1000)]
-    [InlineData(200, 2500, 0, 200, 2500)]
-    [InlineData(0, 1000, 700, 0, 1700)]
+    [InlineData(200, 1500, 0, 200, 1500)]
+    [InlineData(0, 1000, 500, 0, 1500)]
     public void ADisc_StopsWhereItWasSent(double x, double y, double extra, double endX, double endY)
     {
         var disc = Slide(x, y, extra);
@@ -33,17 +33,17 @@ public class LafoTests(ITestOutputHelper output)
     [Fact]
     public void AHeadOnHit_PassesOnNineTenthsOfTheSpeed()
     {
-        LafoPhysics.Disc a = new(0, 1000) { Vy = 1001.8 }, b = new(0, 1064.5);
+        LafoPhysics.Disc a = new(0, 1000) { Vy = 1001.8 }, b = new(0, 1080.5);
         LafoPhysics.Step([a, b]); // a loses 1.8 of speed and then hits
         Assert.Equal(100, a.Vy, 6);
         Assert.Equal(900, b.Vy, 6);
-        Assert.Equal(64, b.Y - a.Y, 6);
+        Assert.Equal(80, b.Y - a.Y, 6);
     }
 
     [Theory]
     [InlineData(-299.9, 1000, -200, 0)]
     [InlineData(299.9, 1000, 200, 0)]
-    [InlineData(0, 2999.9, 0, 200)]
+    [InlineData(0, 1799.9, 0, 200)]
     [InlineData(0, 0.1, 0, -200)]
     public void PastAnEdge_IsOut(double x, double y, double vx, double vy)
     {
@@ -54,7 +54,7 @@ public class LafoTests(ITestOutputHelper output)
 
     [Theory]
     [InlineData(-300, 0)]
-    [InlineData(300, 3000)]
+    [InlineData(300, 1800)]
     [InlineData(-123.4, 17.6)]
     public void APlace_IsKeptToATenthOfAMillimetre(double x, double y)
     {
@@ -107,8 +107,8 @@ public class LafoTests(ITestOutputHelper output)
         {
             Assert.Equal(shot % 2 == 0 ? Player.X : Player.O, TableGame.ToAct(board));
             Assert.Equal(shot, board.GetCount(L.ShotsCell));
-            if (shot % 2 == 1) Pitch(rules, board, L.AimCellAt(5, shot)); // O's five side by side at 2.45 m
-            else if (shot == 0) Pitch(rules, board, L.AimCellAt(15, 0));   // X's one at 1.45 m
+            if (shot % 2 == 1) Pitch(rules, board, L.AimCellAt(3, shot)); // O's five side by side at 1.45 m
+            else if (shot == 0) Pitch(rules, board, L.AimCellAt(12, 0));   // X's one at 0.55 m
             else Press(rules, board, L.KeepFrom);
         }
         Assert.Equal((Player.O, 5), ((Player)board.GetCount(L.ScorerCell), board.GetCount(L.ScoredCell)));
@@ -177,7 +177,7 @@ public class LafoTests(ITestOutputHelper output)
     [Fact]
     public void AimingAtADisc_AndPitchingHard_KnocksItOff()
     {
-        var (rules, board) = Table([], [2600], Player.X);
+        var (rules, board) = Table([], [1500], Player.X);
         Pitch(rules, board, L.DiscCell(L.PerSide), L.HardFrom + 10);
         Assert.Equal(L.Out, board.GetCount(L.DiscCell(L.PerSide)));
         Assert.True(L.OnMat(board, 0));
@@ -224,10 +224,10 @@ public class LafoTests(ITestOutputHelper output)
     public void AMove_IsPutIntoWords()
     {
         var (rules, board) = Table([1000, null, null, null], [500, null, null, null, null], Player.X);
-        rules.ExecuteMove(board, -1, L.AimCellAt(5, 5), Player.X);
+        rules.ExecuteMove(board, -1, L.AimCellAt(3, 5), Player.X);
         var before = board.Clone();
         Press(rules, board, L.PitchFrom + 10);
-        Assert.Matches("^Pitched to 2\\.[45] m; X scores 2$", rules.Describe(before, board, L.PitchFrom + 10, L.TurnCell, Player.X));
+        Assert.Matches("^Pitched to 1\\.4[456] m; X scores 2$", rules.Describe(before, board, L.PitchFrom + 10, L.TurnCell, Player.X));
     }
 
     // ── The computer ────────────────────────────────────────────────

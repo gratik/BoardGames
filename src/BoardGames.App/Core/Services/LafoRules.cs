@@ -12,7 +12,7 @@ namespace BoardGames.App.Core.Services;
 /// disc lies farthest scores, a point for each of its discs beyond the other side's best.
 /// </summary>
 /// <remarks>
-/// Rows 0-19 of columns 0-10 are the places to aim at, always empty. Column 12 holds the discs, X's five and then O's:
+/// Rows 0-17 of columns 0-10 are the places to aim at, always empty. Column 12 holds the discs, X's five and then O's:
 /// a count of 0 is still in hand, <see cref="Out"/> is off the mat or kept back, anything else is its place
 /// (<see cref="EncodePos"/>). Column 13 holds the points, the end, the aim and the last pitch, which the board plays again.
 /// </remarks>
@@ -20,12 +20,12 @@ public sealed class LafoRules(Random random) : TableGame(random)
 {
     public LafoRules() : this(new Random()) { }
 
-    public const int Size = 24, PerSide = 5, Discs = 2 * PerSide, AimRows = 20, AimColumns = 11, DiscColumn = 12, StateColumn = 13;
+    public const int Size = 24, PerSide = 5, Discs = 2 * PerSide, AimRows = 18, AimColumns = 11, DiscColumn = 12, StateColumn = 13;
     public const int Out = 100_000_000;
     /// <summary>Pitches add the steady hand's result, 0 to 20.</summary>
     public const int PitchFrom = 2000, HardFrom = 2100, KeepFrom = 2200, ClearFrom = 2300;
     /// <summary>How far beyond the aim a hard pitch would go.</summary>
-    public const int HardExtra = 700;
+    public const int HardExtra = 500;
     public const int TurnCell = Size * Size - 1;
 
     public const int XPointsCell = StateColumn, OPointsCell = Size + StateColumn, EndCell = 2 * Size + StateColumn, FirstCell = 3 * Size + StateColumn,
@@ -46,7 +46,7 @@ public sealed class LafoRules(Random random) : TableGame(random)
 
     public static int DiscCell(int disc) => disc * Size + DiscColumn;
     public static int AimCellAt(int row, int column) => row * Size + column;
-    public static (double X, double Y) AimPoint(int row, int column) => ((column - AimColumns / 2) * 50, 2950 - row * 100);
+    public static (double X, double Y) AimPoint(int row, int column) => ((column - AimColumns / 2) * 50, 1750 - row * 100);
 
     /// <summary>A place to a tenth of a millimetre, as a count above 0.</summary>
     public static int EncodePos(double x, double y) => ((int)Math.Round(x * 10) + 4000) * 100_000 + (int)Math.Round(y * 10) + 1;
@@ -85,6 +85,7 @@ public sealed class LafoRules(Random random) : TableGame(random)
         Set(board, EndCell, Player.None, PieceType.Mark, 1);
         for (int cell = FirstCell; cell <= ScoredCell; cell += Size) board.SetCount(cell, 0);
         board.SetCount(FirstCell, (int)Player.X);
+        Set(board, AimCell, Player.None, PieceType.Mark, 0);
     }
 
     /// <summary>There is no luck in the game: the deal only starts it.</summary>
@@ -146,7 +147,7 @@ public sealed class LafoRules(Random random) : TableGame(random)
     {
         double x = aim.X + error * (6 + 0.004 * aim.Y);
         double y = aim.Y + (tooLong ? 1 : -1) * Math.Abs(error) * (4 + 0.012 * aim.Y);
-        return EncodePos(Math.Clamp(x, -390, 390), Math.Clamp(y, 0, 3900));
+        return EncodePos(Math.Clamp(x, -390, 390), Math.Clamp(y, 0, 2700));
     }
 
     /// <summary>Slides a disc along the mat, and records how for the board to show.</summary>
@@ -263,16 +264,16 @@ public sealed class LafoRules(Random random) : TableGame(random)
         {
             var (x, y) = DecodePos(board.GetCount(DiscCell(mine.MaxBy(d => board.GetCount(DiscCell(d)) % 100_000))));
             worst = Math.Min(worst, Lie(After(board, Other(player), EncodePos(x, y), HardExtra), player, false));
-            if (y < 2850) worst = Math.Min(worst, Lie(After(board, Other(player), EncodePos(x > 0 ? x - 100 : x + 100, y + 80), 0), player, false));
+            if (y < Length - 100) worst = Math.Min(worst, Lie(After(board, Other(player), EncodePos(x > 0 ? x - 100 : x + 100, y + 90), 0), player, false));
         }
-        else worst = Math.Min(worst, Lie(After(board, Other(player), EncodePos(0, 2700), 0), player, false));
+        else worst = Math.Min(worst, Lie(After(board, Other(player), EncodePos(0, Length - 250), 0), player, false));
         // The answer won't always come off.
         return (now + worst) / 2;
     }
 
     // ── Words ───────────────────────────────────────────────────────
 
-    private static string Metres(double y) => FormattableString.Invariant($"{y / 1000:0.0} m");
+    private static string Metres(double y) => FormattableString.Invariant($"{y / 1000:0.00} m");
 
     protected override string? Hint(Board board, Player player, Func<Player, string> name)
     {
