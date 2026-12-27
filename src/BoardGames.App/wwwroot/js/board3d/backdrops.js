@@ -461,6 +461,40 @@ function paintTerminalRoom(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#7a7466'], [1, '#4a463e']]);
 }
 
+/** Echo Cave: a cavern of blue-grey rock, hung with stalactites, with crystals glowing in the walls and moonlight at the way in. */
+function paintCavern(ctx) {
+    const r = rng(1976);
+    vgrad(ctx, 0, HORIZON, [[0, '#14161f'], [0.55, '#2b3040'], [1, '#3a3d48']]);
+    // Layers of rock, each nearer one darker and rougher.
+    for (const [y, rough, colour] of [[60, 50, 'rgba(70, 78, 100, 0.5)'], [150, 70, 'rgba(52, 58, 76, 0.75)'], [270, 60, 'rgba(38, 42, 56, 0.85)']]) {
+        ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(0, HORIZON);
+        for (let x = 0; x <= PANO_W; x += 46) ctx.lineTo(x, y + r() * rough);
+        ctx.lineTo(PANO_W, HORIZON); ctx.closePath(); ctx.fill();
+    }
+    // The way in, far off, with the moon in it.
+    const mx = 830, my = HORIZON - 150;
+    glowDot(ctx, mx, my, 330, 'rgba(150, 185, 235, 0.35)');
+    ctx.fillStyle = '#7f9cc8'; ctx.beginPath(); ctx.ellipse(mx, my, 105, 130, 0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#dfe9f8'; ctx.beginPath(); ctx.arc(mx + 24, my - 44, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#33405c'; ctx.beginPath(); ctx.moveTo(mx - 110, my + 132); ctx.lineTo(mx - 60, my + 56); ctx.lineTo(mx, my + 92); ctx.lineTo(mx + 60, my + 46); ctx.lineTo(mx + 110, my + 132); ctx.closePath(); ctx.fill();
+    // Clusters of crystal in the walls, each with its own light.
+    for (const [x, y, colour, light] of [[170, 300, '#4fd8c8', '79, 216, 200'], [500, 250, '#9f86ea', '159, 134, 234'], [1180, 290, '#4fd8c8', '79, 216, 200'], [1480, 230, '#e8a24a', '232, 162, 74'], [1820, 310, '#9f86ea', '159, 134, 234']]) {
+        glowDot(ctx, x, y, 150, `rgba(${light}, 0.38)`);
+        for (let k = 0; k < 6; k++) {
+            const lean = (k - 2.5) * 0.3, h = 46 + r() * 44, w = 9 + r() * 6;
+            ctx.save(); ctx.translate(x + (k - 2.5) * 13, y + 20); ctx.rotate(lean); ctx.globalAlpha = 0.85;
+            ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(-w, -h * 0.75); ctx.lineTo(0, -h); ctx.lineTo(w, -h * 0.75); ctx.lineTo(w, 0); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.35)'; ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(-w, -h * 0.75); ctx.lineTo(0, -h); ctx.lineTo(-w * 0.2, 0); ctx.closePath(); ctx.fill();
+            ctx.restore();
+        }
+    }
+    // Stalactites, and a few stalagmites to meet them.
+    const spike = (x, y, w, h, colour) => { ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x - w * 0.2, y + h * 0.4, x, y + h); ctx.quadraticCurveTo(x + w * 0.2, y + h * 0.4, x + w, y); ctx.closePath(); ctx.fill(); };
+    for (let x = 10; x < PANO_W; x += 34 + r() * 44) spike(x, 0, 16 + r() * 22, 50 + r() * 130, r() < 0.5 ? '#1b1e29' : '#232735');
+    for (let x = 40; x < PANO_W; x += 120 + r() * 170) if (Math.abs(x - mx) > 150) spike(x, HORIZON, 24 + r() * 26, -(40 + r() * 90), '#20232f');
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#33363f'], [1, '#1a1c22']]);
+}
+
 /** Klondike: a gold-rush cabin in the Yukon: log walls, a pot-bellied stove, an oil lamp, a window on snowy peaks. */
 function paintYukonCabin(ctx) {
     const r = rng(1897);
@@ -2845,6 +2879,7 @@ const ENVIRONMENTS = {
     Clatter: { pano: paintFamilyDen, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 520, fog: '#e9d6b4', sun: '#fff1d6', hemi: '#fff3e0', ground: '#6e2a1f' },
     MindTheTeeth: { pano: paintDeck, floor: 'planks', nearTiles: 1.5, horizon: 0.46, panoX: 200, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
     GrumpyDonkey: { pano: paintPierArcade, floor: 'rakedSand', nearTiles: 1.6, horizon: 0.44, panoX: 200, fog: '#cfe4ef', sun: '#fff4dc', hemi: '#eef6fb', ground: '#d8bd84' },
+    EchoCave: { pano: paintCavern, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#2c303c', sun: '#dfe6ff', hemi: '#c3cce4', ground: '#26262c' },
     PennyDrops: { pano: paintPierArcade, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 450, fog: '#cfe4ef', sun: '#fff4dc', hemi: '#eef6fb', ground: '#7a5a3c' },
     KoiKoi: { pano: paintBlossomViewing, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 300, fog: '#6a5478', sun: '#ffe6d2', hemi: '#e8d4ea', ground: '#5a4a48' },
     Lafo: { pano: paintVavau, floor: 'rakedSand', nearTiles: 1.5, horizon: 0.44, panoX: 250, fog: '#e4d2a8', sun: '#fff6e0', hemi: '#eef8ff', ground: '#c8b088' },

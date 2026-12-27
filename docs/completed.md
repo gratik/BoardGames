@@ -6,6 +6,10 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 - **Working together against the board.** Firebreak gives two to four players open hands, a shared wildfire map and a single crew win or loss.
 
+## Modern games · 2026-12-27
+
+- **Orchard Echo** (Word spies). Two pairs give one-word clues and pick fruit. A weighted table of associations guides the computers.
+
 ## Rules, bugs and computer play · 2026-12-24
 
 - **9/10 Go.** Imported games preserve komi through scoring, replay, saved state and SGF export. Unsupported rectangular boards are rejected. A legal pass still counts when no placement is possible.
@@ -499,6 +503,15 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Murlan** (2026-12-27): runs with 2s and aces at the low end, no exchange when the last player holds both jokers, and playing on to 31, 41 and 51 after a tie: a written source was found.
 - [x] **Tiến lên** (2026-12-27): rule sets in which four 2s win at once, and in which cards are traded after each hand.
 - [x] **Dou Dizhu** (2026-12-27): a card dealt face up now decides who bids first.
+- [x] **Crazy Eights with action cards** (2026-12-27): a third rule set where a 2 can be answered with a 2, "last card" must be said, and the discards become a new stock.
+- [x] **Whispers at Court** (2026-12-27): the larger court of 21 cards with the Eavesdropper and the Counsellor, for up to six players.
+- [x] **Lapidary** (2026-12-27): a buyer may pay gold to keep a gem, and chooses when more than one patron would come. Also fixed: with only one kind of gem left, a computer could pick it up and put it back for ever.
+- [x] **Picnic** (2026-12-27): a fifth player.
+- [x] **Sneezing Dragons** (2026-12-27): a rule set where everyone is asked about a Nuh-uh, so that nobody gives away who holds one.
+- [x] **Tilewright** (2026-12-27): the open wall, where each player chooses where a colour goes, as a second rule set.
+- [x] **Tile Rummy** (2026-12-27): rule sets where a joker has to be replaced before its set can change, a turn has a two-minute clock, and a match goes over four rounds with points.
+- [x] **Wordweave** (2026-12-27): a second rule set where any word can be laid and the next player may challenge it, with computers that bluff and doubt; about 1,600 British spellings from SCOWL added to the word list.
+- [x] **Homeworlds** (2026-12-27): three or four empires, with more pieces: knock out the one that plays after you, or be the last one standing. The computers no longer go round in circles.
 
 ## Modern games (from 2026-12-24)
 
@@ -535,6 +548,7 @@ Our own versions of five family games of the 1960s and 70s, each with its own na
 - [x] **Clatter** (2026-12-24, like KerPlunk): marbles in a tube of sticks, with no luck once the tube is filled. A quiet pull may be followed by another, or whoever pulled last lost.
 - [x] **Mind the Teeth** (2026-12-24, like the 1975 Jaws game): junk with weights and a hook on the steady-hand panel.
 - [x] **Grumpy Donkey** (2026-12-24, like Buckaroo): weight, balance and a gentle hand, with a new lowering control.
+- [x] **Echo Cave** (2026-12-27, like Black Box): a puzzle for one, calling into a cave of 8×8 to find three, four or five crystals, with a new cave every day. GitHub Copilot drafted the rules, directed and checked by Claude, who rewrote the computer player and tests and made the board.
 - [x] **The Penny Drops** (2026-12-27, like Downfall): a stand-up board with five notched wheels that turn for both players, for 2. First to the bottom or in order, with the far side shown or hidden. Trial games stalled until something had to fall every turn; now a game takes about 25 turns, moving first gives no edge, and Medium beats Easy 390 to 10 and Hard beat Medium 16 to 0.
 - [x] **Rattletrap** (2026-12-27, like Mouse Trap; Barry asked for realistic physics and more reasons to play again): a new wall every game that everyone rebuilds, a marble with weight, spin and bounce, aiming with a steady hand, and no die. No player is knocked out.
 - [x] **Clatter: marbles balanced on a single stick** (reported by Barry 2026-12-27, fixed the same day): the marbles moved on a grid. They now roll and fall by a small physics model (`MarbleTube`), and in 400 test games none came to rest with fewer than two things holding it. Medium was rewritten to suit, and the short tube holds 20 marbles, which leaves neither the first nor the second player much ahead.

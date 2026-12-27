@@ -13,19 +13,21 @@ public class TileRummyTests
     private static int T(string s) => s[0] == '*' ? (s.Length > 1 ? 106 : 105) : "krbo".IndexOf(s[0]) * 26 + int.Parse(s[1..].TrimEnd('.')) + (s.EndsWith('.') ? 13 : 0);
     private static List<int> Ts(string s) => [.. s.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(T)];
 
-    private static (R Rules, Board Board) NewGame(int players = 2, int seed = 7)
+    private static (R Rules, Board Board) NewGame(int players = 2, int seed = 7, int variant = 0)
     {
         var rules = new R(new Random(1));
-        var board = new Board(new BoardConfiguration(R.Size, R.Size) { Players = players });
+        var board = new Board(new BoardConfiguration(R.Size, R.Size) { Players = players, Variant = variant });
         rules.InitializeBoard(board);
         rules.ExecuteMove(board, R.DealFrom + seed, board.CellCount - 1, Player.X);
         return (rules, board);
     }
 
     /// <summary>X to play with this rack and these sets on the table, one to a row.</summary>
-    private static (R Rules, Board Board) With(string rack, bool melded, params string[] sets)
+    private static (R Rules, Board Board) With(string rack, bool melded, params string[] sets) => With(0, rack, melded, sets);
+
+    private static (R Rules, Board Board) With(int variant, string rack, bool melded, params string[] sets)
     {
-        var (rules, board) = NewGame();
+        var (rules, board) = NewGame(variant: variant);
         board.MakeMove(board.CellCount - 1, Player.X, PieceType.None);
         void Put(int cell, int tile, Player p) { board.MakeMove(cell, p, PieceType.Mark); board.SetCount(cell, tile); }
         for (int k = 0; k < R.RackSize; k++) board.UndoMove(R.RackCell(Player.X, k));
@@ -130,11 +132,11 @@ public class TileRummyTests
         }
     }
 
-    [Theory, InlineData(2, Difficulty.Hard), InlineData(3, Difficulty.Medium), InlineData(4, Difficulty.Hard), InlineData(2, Difficulty.Easy)]
-    public void TheComputersPlayAWholeGame_AndTheTableIsAlwaysInSets(int players, Difficulty level)
+    [Theory, InlineData(2, Difficulty.Hard), InlineData(3, Difficulty.Medium), InlineData(4, Difficulty.Hard), InlineData(2, Difficulty.Easy), InlineData(3, Difficulty.Hard, 1), InlineData(3, Difficulty.Medium, 4)]
+    public void TheComputersPlayAWholeGame_AndTheTableIsAlwaysInSets(int players, Difficulty level, int variant = 0)
     {
-        var (rules, board) = NewGame(players);
-        for (int k = 0; k < 600 && rules.CheckResult(board) == GameResult.InProgress; k++)
+        var (rules, board) = NewGame(players, variant: variant);
+        for (int k = 0; k < 2400 && rules.CheckResult(board) == GameResult.InProgress; k++)
         {
             var p = R.ToAct(board);
             int move = rules.ChooseAiMove(board, p, level)!.Value;
@@ -142,5 +144,67 @@ public class TileRummyTests
             Assert.Equal(106 - R.InPool(board), Enumerable.Range(0, R.Plates).Count(c => board.GetCount(c) > 0));
         }
         Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+    }
+
+    [Theory]
+    [InlineData("k3 * k5", "k3 * k5 k6", null)]                        // adding is always allowed
+    [InlineData("k3 * k5 k6", "* k5 k6|k3 r3 b3", "black 4")]          // taking the 3 isn't, while the joker is a 4
+    [InlineData("k3 * k5", "k3 k4 k5|r9 b9 *", null)]                  // replaced, and used elsewhere
+    [InlineData("k3 * k5", "k4 k5 k6|r3 b3 k3 *", null)]               // replaced, then the set is free
+    [InlineData("r7 b7 *", "r7 b7 o7|k1 k2 *", null)]                  // either missing colour will do
+    [InlineData("r7 b7 *", "r6 r7 *|b7 b8 b9", "black 7 or orange 7")]
+    public void ATiedJoker_HasToBeReplaced(string before, string after, string? needs)
+    {
+        var trouble = R.JokerTrouble([Ts(before)], [.. after.Split('|').Select(Ts)]);
+        if (needs is null) Assert.Null(trouble); else Assert.Contains(needs, trouble);
+    }
+
+    [Fact]
+    public void TheComputer_KeepsToTheJokerRule()
+    {
+        // With free jokers the 3 could be had by moving the joker; tied, the black 3 stays where it is.
+        foreach (int variant in new[] { 0, 1 })
+        {
+            var (rules, board) = With(variant, "r3 b3 k13", true, "k3 * k5 k6");
+            int move = rules.ChooseAiMove(board, Player.X, Difficulty.Hard)!.Value;
+            Assert.Equal(variant == 0 ? R.SolveFrom + 2 : R.DrawFrom, move / 10000 - 1);
+        }
+    }
+
+    [Theory, InlineData(false, 1), InlineData(true, 3)]
+    public void WhenTimeRunsOut_AHalfDoneTurnCostsThreeTiles(bool tried, int drawn)
+    {
+        var (rules, board) = With(2, "k8 k9 r11", true, "r8 r9 r10");
+        var round = rules.RoundNow(board)!.Value;
+        Assert.Equal((Player.X, R.TurnSeconds), (round.Player, round.Seconds));
+        if (tried) Move(rules, board, "k8", 100);
+        Assert.Equal(round.Key, rules.RoundNow(board)!.Value.Key);   // the same clock runs on
+        rules.ExecuteMove(board, round.From, round.To, Player.X);
+        Assert.Equal((3 + drawn, Player.O, 0), (R.RackOf(board, Player.X).Count, R.ToAct(board), board.GetCount(100)));
+        Assert.NotEqual(round.Key, rules.RoundNow(board)!.Value.Key);
+    }
+
+    [Fact]
+    public void WhenTimeRunsOut_ATurnThatStandsIsKept()
+    {
+        var (rules, board) = With(2, "k8 k9 r11", true, "r8 r9 r10");
+        Move(rules, board, "r11", 3);
+        rules.ExecuteMove(board, R.TimeFrom, 0, Player.X);
+        Assert.Equal((2, T("r11")), (R.RackOf(board, Player.X).Count, board.GetCount(3)));
+        Assert.Null(NewGame().Rules.RoundNow(NewGame().Board));      // no clock in the usual game
+    }
+
+    [Fact]
+    public void InAMatch_TheWinnerScoresWhatTheOthersHaveLeft_AndTheNextRoundIsDealt()
+    {
+        var (rules, board) = With(3, "r11", true, "r8 r9 r10");
+        int left = R.RackOf(board, Player.O).Sum(t => V.IsJoker(t) ? 30 : V.NumberOf(t));
+        Move(rules, board, "r11", 3);
+        rules.ExecuteMove(board, R.DoneFrom, 0, Player.X);
+        Assert.Equal((left, -left, GameResult.InProgress), (rules.ScoreOf(board, Player.X), rules.ScoreOf(board, Player.O), rules.CheckResult(board)));
+        var next = Assert.Single(rules.GetActions(board, Player.X));
+        rules.ExecuteMove(board, next.From, next.To, Player.X);
+        Assert.Equal((14, 14, 78, 0), (R.RackOf(board, Player.X).Count, R.RackOf(board, Player.O).Count, R.InPool(board), board.GetCount(3)));
+        Assert.Equal(left, rules.ScoreOf(board, Player.X));
     }
 }

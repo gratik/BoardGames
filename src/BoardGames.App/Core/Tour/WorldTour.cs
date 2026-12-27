@@ -235,6 +235,8 @@ public static class WorldTour
         [
             new(GameType.Minesweeper, "United States", "1980s; Windows from 1990",
                 "Grew out of 1980s mainframe and home-computer games; Microsoft's version, by Robert Donner and Curt Johnson, came with Windows for thirty years."),
+            new(GameType.EchoCave, "United Kingdom", "1976",
+                "Find hidden crystals by calling into a cave and hearing where the call comes out, in the family of Black Box by Eric Solomon, who took the idea from the medical scanner."),
             new(GameType.Nonogram, "Japan", "1987",
                 "Invented the same year by the graphic designer Non Ishida and the puzzle maker Tetsuya Nishio; named for Ishida, and made famous by Nintendo's Picross."),
             new(GameType.LetterMaze, "United States", "1970s",
@@ -357,6 +359,8 @@ public static class WorldTour
                 "Settling an island by trade and building, in the family of Klaus Teuber\\u0027s Catan, the game that brought modern board games to the world."),
             new(GameType.Continents, "France", "1957",
                 "Armies and dice on a map of the world, in the family of Risk, which a French film director invented."),
+            new(GameType.OrchardEcho, "Czech Republic", "2015",
+                "Two orchard crews hunt for words in a family of clue games from Czechia."),
             new(GameType.BlackthornManor, "United Kingdom", "1949",
                 "A country-house mystery, in the family of Cluedo, which Anthony Pratt thought up in Birmingham during the war."),
             new(GameType.Muddle, "United Kingdom", "1977",

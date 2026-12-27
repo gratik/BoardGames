@@ -473,6 +473,11 @@ window.tttSound = (function () {
             land: () => { noise(0.5, { freq: 900, q: 0.7, gain: 0.2 }); tone(310, 0.04, { gain: 0.12 }); },
             capture: () => { tone(880, 0.04, { gain: 0.25 }); noise(0.025, { freq: 2600, q: 2, gain: 0.5 }); },
         },
+        EchoCave: {
+            // A call into stone, and the same note again from further off.
+            voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.14,
+            land: () => { tone(520, 0.16, { gain: 0.1, toFreq: 500 }); tone(520, 0.3, { gain: 0.035, toFreq: 490, delay: 0.18 }); },
+        },
         KoiKoi: {
             // Flower cards are thick and stiff: they are slapped down with a snap.
             voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.13,

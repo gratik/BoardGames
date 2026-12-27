@@ -31,7 +31,7 @@ public class PicnicTests
         }
     }
 
-    [Theory, InlineData(2, 10), InlineData(3, 9), InlineData(4, 8)]
+    [Theory, InlineData(2, 10), InlineData(3, 9), InlineData(4, 8), InlineData(5, 7)]
     public void TheDeal(int players, int each)
     {
         var (rules, board) = NewGame(players);
@@ -113,6 +113,26 @@ public class PicnicTests
             }
             Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
             Assert.Equal(P.Rounds, board.GetCount(P.RoundCell));
+        }
+    }
+
+    [Fact]
+    public void FivePlayers_HavePlacesOfTheirOwn_AndPlayToTheEnd()
+    {
+        var all = PlayerTurns.InPlay(5);
+        var cells = all.SelectMany(p => Enumerable.Range(0, 12).Select(k => P.HandCell(p, k)).Concat(Enumerable.Range(0, P.Room(p)).Select(k => P.TableCell(p, k))).Concat([P.PiesCell(p), P.PointsCell(p), P.GainCell(p)])).ToList();
+        Assert.Equal(cells.Count, cells.Distinct().Count());
+        for (int seed = 0; seed < 20; seed++)
+        {
+            var (rules, board) = NewGame(5, seed);
+            for (int k = 0; k < 400 && rules.CheckResult(board) == GameResult.InProgress; k++)
+            {
+                var p = P.ToAct(board);
+                int move = rules.ChooseAiMove(board, p, k % 2 == 0 ? Difficulty.Easy : Difficulty.Medium)!.Value;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+            }
+            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+            Assert.All(all, q => Assert.True(Row(board, P.TableCell(q, 0), P.Room(q)).Count < P.Room(q)));
         }
     }
 }
