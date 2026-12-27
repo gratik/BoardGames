@@ -174,6 +174,7 @@ public static class GameCategories
         [GameType.Wordweave] = GameCategory.CardsAndTiles,
         [GameType.Whispers] = GameCategory.Deduction,
         [GameType.KoiKoi] = GameCategory.CardsAndTiles,
+        [GameType.Hanahuda] = GameCategory.CardsAndTiles,
         [GameType.SneezingDragons] = GameCategory.CardsAndTiles,
         [GameType.Picnic] = GameCategory.CardsAndTiles,
         [GameType.Lapidary] = GameCategory.CardsAndTiles,
