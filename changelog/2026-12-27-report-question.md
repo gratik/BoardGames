@@ -1,1 +1,1 @@
-- New: Six Feathers can copy a question with its answer for Barry to review
+- New: Six Feathers has a button that copies a question, so you can report one that is wrong or unclear

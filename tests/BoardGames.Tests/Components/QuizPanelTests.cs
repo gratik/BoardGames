@@ -130,4 +130,20 @@ public class QuizPanelTests : BunitContext
         panel.Find(".quiz-report").Click();
         Assert.DoesNotContain("Couldn't", panel.Markup);
     }
+
+    [Fact]
+    public void The_last_question_can_still_be_reported_once_the_next_turn_has_begun()
+    {
+        var board = Asked();
+        var question = QuestionNow(board)!;
+        JSInterop.Setup<string>("bgShare.text", _ => true).SetResult("copied");
+        _rules.ExecuteMove(board, -1, FirstChoiceCell + (Question.RightAt(OrderNow(board)) + 1) % 4, Player.X);
+        var panel = Show(board, canAnswer: false);
+        var roll = _rules.GetActions(board, Player.O)[0];
+        _rules.ExecuteMove(board, roll.From, roll.To, Player.O);
+        panel.Render(p => p.Add(x => x.Turn, 5));
+        Assert.Empty(panel.FindAll(".quiz-question"));
+        panel.Find(".quiz-report").Click();
+        Assert.Contains(question.Text, (string)JSInterop.Invocations.Last(i => i.Identifier == "bgShare.text").Arguments[0]!);
+    }
 }

@@ -78,7 +78,7 @@
 .quiz-seconds { margin: 0.25rem 0 0; text-align: right; font-size: 0.85rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .quiz-result { margin: 0; font-weight: 600; }
 .quiz-result:not(:empty) { margin-top: 0.75rem; }
-.quiz-report { margin-top: 0.6rem; }
+.quiz-report-row { margin: 0.4rem 0 0; text-align: center; }
 
 .quiz-scores { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .quiz-scores li { display: flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.6rem; border: 2px solid var(--border); border-radius: 10px; }

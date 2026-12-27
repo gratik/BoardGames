@@ -56,11 +56,6 @@
             <p class="sr-only" role="status">@(left is 10 or 5 ? $"{left} seconds left" : "")</p>
         }
         <p class="quiz-result" role="status">@Verdict</p>
-        @if (_answered && _question is not null)
-        {
-            <button type="button" class="btn btn-sm btn-ghost quiz-report" @onclick="CopyReport">@_reportLabel</button>
-            <p class="sr-only" role="status">@_reportStatus</p>
-        }
     </section>
 }
 @if (!_open && (Prompt is not null || Actions.Count > 0))
@@ -91,6 +86,14 @@
         </li>
     }
 </ul>
+@if (_asked is not null)
+{
+    // Under the scores, and there after the next turn begins: the computer moves on too soon to report it from the panel.
+    <p class="quiz-report-row">
+        <button type="button" class="btn btn-sm btn-ghost quiz-report" title="@_asked.Value.Question.Text" @onclick="CopyReport">@_reportLabel</button>
+        <span class="sr-only" role="status">@_reportStatus</span>
+    </p>
+}
 
 @code {
     [Parameter, EditorRequired] public Board Board { get; set; } = default!;
@@ -122,7 +125,10 @@
     private int? _secondsLeft;
     private CancellationTokenSource? _timer;
     private CancellationTokenSource? _reportReset;
-    private string _reportLabel = "Report this question";
+    private const string ReportLabel = "Report the last question";
+    /// <summary>The last question answered, which can be reported until another one is.</summary>
+    private (Question Question, Subject Subject, int Order)? _asked;
+    private string _reportLabel = ReportLabel;
     private string _reportStatus = "";
     private bool _disposed;
 
@@ -140,7 +146,11 @@
         _question = _open || _answered ? SixFeathersRules.QuestionNow(Board) : null;
         _choices = _question?.Choices(SixFeathersRules.OrderNow(Board));
 
-        if (_open) ResetReport();
+        if (_answered && _question is not null && _asked?.Question.Id != _question.Id)
+        {
+            _asked = (_question, SixFeathersRules.SubjectNow(Board)!.Value, SixFeathersRules.OrderNow(Board));
+            ResetReport();
+        }
 
         if (CanAnswer && _timedTurn != Turn)
         {
@@ -168,13 +178,13 @@
 
     private async Task CopyReport()
     {
-        if (_question is null || !_answered) return;
-        var text = QuestionReport.Build(_question, SixFeathersRules.SubjectNow(Board)!.Value, SixFeathersRules.OrderNow(Board));
+        if (_asked is not { } asked) return;
+        var text = QuestionReport.Build(asked.Question, asked.Subject, asked.Order);
         var read = await JS.TryInvokeAsync<string>("bgShare.text", text);
         if (_disposed) return;
 
         // On a phone the text goes to the share sheet, which says for itself what happened.
-        _reportLabel = !read.Available ? "Couldn't copy" : read.Value switch { "copied" => "Copied", "shared" => "Report this question", _ => "Couldn't copy" };
+        _reportLabel = !read.Available ? "Couldn't copy" : read.Value switch { "copied" => "Copied", "shared" => ReportLabel, _ => "Couldn't copy" };
         _reportStatus = read is { Available: true, Value: "shared" } ? "" : _reportLabel;
         await InvokeAsync(StateHasChanged);
         _ = ResetReportAfterAsync();
@@ -185,7 +195,7 @@
         _reportReset?.Cancel();
         _reportReset?.Dispose();
         _reportReset = null;
-        _reportLabel = "Report this question";
+        _reportLabel = ReportLabel;
         _reportStatus = "";
     }
 
