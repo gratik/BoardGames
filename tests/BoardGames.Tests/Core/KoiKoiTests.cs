@@ -267,6 +267,7 @@ public class KoiKoiTests(ITestOutputHelper output)
         Press(rules, board, K.StopFrom);
         var next = Assert.Single(rules.GetActions(board, Player.X));
         Assert.Equal("Deal the next round", next.Label);
+        Assert.Equal([0], rules.GetValidDestinations(board, next.From, Player.X)); // the button shows a number drawn earlier
         Assert.True(rules.IsLegalAction(board, K.NextFrom + 5, 0, Player.X));
         Assert.False(rules.IsLegalAction(board, K.NextFrom + 80_000, 0, Player.X));
         rules.ExecuteMove(board, K.NextFrom + 5, 0, Player.X);
