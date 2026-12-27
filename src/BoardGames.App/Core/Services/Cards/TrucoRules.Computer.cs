@@ -19,7 +19,8 @@ public sealed partial class TrucoRules
         int[] n = t.Numbers;
         var h = t.Hands[me];
         bool hard = level == Difficulty.Hard, easy = level == Difficulty.Easy;
-        int need = 30 - t.Score(side), danger = 30 - t.Score(1 - side);
+        if (t.Stage == FlorStage) return DecideFlor(t, moves, easy, rng);
+        int need = Target(t) - t.Score(side), danger = Target(t) - t.Score(1 - side);
         if (moves.Contains(Envido) && t.Stage != Compare)
         {
             int value = Points(h[0], h[1], h[2]);
