@@ -529,6 +529,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Remi pe tablă** (2026-12-27): Remi etalat is a game of its own (`RemiEtalatRules`): sets on the table from 50 points up, a row of discards to take from, and jokers that can be freed.
 - [x] **Koi-Koi** (2026-12-27): three house rules as rule sets of six rounds: the sake cup also a plain, no cherry or moon viewing, and a point for the starter when nobody scores.
 - [x] **Continents** (2026-12-27): in the game where you choose your dice, a standing choice to defend with one die or two.
+- [x] **Picnic** (2026-12-27): seven new dishes (eggs, grapes, olives, soup, teapot, checked cloth, ice lollies) and three more menus, one of them chosen by the deal.
 
 ## Modern games (from 2026-12-24)
 

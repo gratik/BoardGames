@@ -35,7 +35,7 @@ public class PicnicTests
     public void TheDeal(int players, int each)
     {
         var (rules, board) = NewGame(players);
-        Assert.Equal(108, P.HowMany.Sum());
+        Assert.Equal(108, P.PackOf(P.Usual).Sum());
         foreach (var p in PlayerTurns.InPlay(players)) Assert.Equal(each, Hand(board, p).Count);
         Assert.True(rules.IsSecret(P.Deck) && rules.IsPrivate(P.HandCell(Player.X, 0), PieceType.Pawn) && rules.IsPrivate(P.PickCell(Player.X, 0), PieceType.Pawn) && !rules.IsPrivate(P.TableCell(Player.X, 0), PieceType.Queen));
     }
@@ -81,6 +81,11 @@ public class PicnicTests
     [InlineData(5, Cupcake, Cream, Biscuit)]
     [InlineData(12, Cream, Cream, Biscuit, Gateau)]
     [InlineData(0, Basket, Pie, Cream)]
+    [InlineData(-3, Eggs)]
+    [InlineData(7, Eggs, Eggs, Eggs)]
+    [InlineData(6, Grapes, Grapes)]
+    [InlineData(0, Grapes, Grapes, Grapes)]
+    [InlineData(6, OneGlass, TwoGlasses, Soup, ThreeGlasses, Teapot)]
     public void WhatABlanketIsWorth(int points, params int[] cards) => Assert.Equal(points, Blankets.Worth([.. cards]));
 
     [Fact]
@@ -133,6 +138,57 @@ public class PicnicTests
             }
             Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
             Assert.All(all, q => Assert.True(Row(board, P.TableCell(q, 0), P.Room(q)).Count < P.Room(q)));
+        }
+    }
+
+    private static Blankets Laid(params int[][] tables) => new() { N = tables.Length, Table = [.. tables.Select(t => t.ToList())], Pies = new int[tables.Length], Points = new int[tables.Length], Hands = [] };
+
+    [Fact]
+    public void OlivesAndCloths_LookAtTheOthers()
+    {
+        Assert.Equal([2, 1, 0], Laid([Olives, Olives], [Olives], [Pie]).Score());
+        Assert.Equal([4, 0], Laid([Cloth, Pie, Basket], [Cloth, Pie]).Score());
+        Assert.Equal([4, 4], Laid([Cloth, Pie], [Cloth, Basket]).Score());
+    }
+
+    [Fact]
+    public void TwoSoupsAtOnce_AreThrownAway_AndOneIsKept()
+    {
+        var b = Laid([Soup], [], []);
+        b.Hands = [[Pie, Pie], [Pie, Pie], [Pie, Pie]];
+        b.Show([[Soup], [Soup], [Pie]]);
+        Assert.Equal(["16", "", "11"], b.Table.Select(t => string.Join(",", t)));
+        Assert.Equal(2, b.Spilt);
+    }
+
+    [Fact]
+    public void FourLollies_Are12_AtTheEnd()
+    {
+        var b = Laid([Lolly, Lolly], [Lolly, Lolly, Lolly]);
+        (b.Lollies, b.Pies) = (true, [2, 0]);
+        Assert.Equal([12, 0], b.PieScore());
+    }
+
+    [Theory]
+    [InlineData(1, 2), InlineData(2, 2), InlineData(2, 5), InlineData(3, 3), InlineData(3, 5)]
+    public void EveryMenu_HasCardsEnough_AndIsPlayedToTheEnd(int variant, int players)
+    {
+        for (int seed = 0; seed < 6; seed++)
+        {
+            var rules = new P(new Random(seed));
+            var board = new Board(new BoardConfiguration(P.Size, P.Size) { Players = players, Variant = variant });
+            rules.InitializeBoard(board);
+            rules.ExecuteMove(board, P.DealFrom + seed, board.CellCount - 1, Player.X);
+            int menu = board.GetCount(P.MenuCell), all = P.PackOf(menu).Sum();
+            Assert.InRange(all, players * P.HandSize(players) * P.Rounds, 108);
+            Assert.False(players == 2 && (menu >> Olives & 1) == 1);
+            while (rules.CheckResult(board) == GameResult.InProgress)
+            {
+                var p = P.ToAct(board);
+                int move = rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+                Assert.Equal(menu, board.GetCount(P.MenuCell));
+            }
         }
     }
 }
