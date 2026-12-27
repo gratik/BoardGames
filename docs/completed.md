@@ -2,6 +2,10 @@
 
 What has been built, fixed or closed, moved here from the [backlog](roadmap.md) on 2026-12-23. Sections keep the numbers they had there, so older notes that name a section still make sense. When a backlog item is finished, move it here with the date and a line on how it was done.
 
+## 2026-12-27
+
+- **Private hands in seats three to six.** Against the computer, a person in one of these seats was treated as the first player, and could be shown that hand instead of their own. Found while building Mus, and fixed for every game in `PieceVisibility.Viewer`.
+
 ## Modern games · 2026-12-27
 
 - **Orchard Echo** (Word spies). Two pairs give one-word clues and pick fruit. A weighted table of associations guides the computers.
