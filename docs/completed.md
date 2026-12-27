@@ -501,6 +501,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Tilewright** (2026-12-27): the open wall, where each player chooses where a colour goes, as a second rule set.
 - [x] **Tile Rummy** (2026-12-27): rule sets where a joker has to be replaced before its set can change, a turn has a two-minute clock, and a match goes over four rounds with points.
 - [x] **Wordweave** (2026-12-27): a second rule set where any word can be laid and the next player may challenge it, with computers that bluff and doubt; about 1,600 British spellings from SCOWL added to the word list.
+- [x] **Homeworlds** (2026-12-27): three or four empires, with more pieces: knock out the one that plays after you, or be the last one standing. The computers no longer go round in circles.
 
 ## Modern games (from 2026-12-24)
 

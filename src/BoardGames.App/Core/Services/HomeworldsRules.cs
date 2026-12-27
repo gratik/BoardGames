@@ -8,25 +8,32 @@ using BoardGames.App.Core.Models;
 namespace BoardGames.App.Core.Services;
 
 /// <summary>
-/// Homeworlds (John Cooper, 2001) for two: space empires made of 36 pyramids in four colours and three sizes.
+/// Homeworlds (John Cooper, 2001) for two to four: space empires made of 36 pyramids in four colours and three sizes.
 /// Every colour is a power: yellow moves, green builds, blue trades, red takes ships over. Four of a colour in one
-/// place can be blown up. A side with no ship at its homeworld when a turn ends has lost.
+/// place can be blown up. A side with no ship at its homeworld when a turn ends has lost. With three or four the
+/// aim is to knock out the empire that plays after yours, or to be the last one left.
 /// <para>
 /// The grid is 28 × 28. Rows 0 to 14 are star systems (0 South's homeworld, 1 North's): columns 0 and 1 hold the
 /// stars (count = kind + 1), then twelve cells of South's ships and twelve of North's, one a kind, whose count is how
-/// many. A kind is colour × 3 + size, sizes 0 to 2. Row 15 is the bank, and row 16 keeps the turn. All the rules
+/// many. West and East (homeworlds 2 and 3) keep their ships from row 17, 24 cells a system, so a game for more than
+/// two has twelve systems at most. A kind is colour × 3 + size, sizes 0 to 2. Row 15 is the bank, and row 16 keeps the turn. All the rules
 /// work on <see cref="Galaxy"/>, which reads the grid and writes it back.
 /// </para>
 /// </summary>
-public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions, IPositionHistoryRules, ICellLook
+public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions, IPositionHistoryRules, ICellLook
 {
     public GameType Type => GameType.Homeworlds;
 
-    public const int Size = 28, Systems = 15, Kinds = 12, BankRow = 15, StateRow = 16, EachKind = 3;
+    public const int Size = 28, Systems = 15, Kinds = 12, BankRow = 15, StateRow = 16, MoreShips = 17 * Size, CrowdedSystems = 12;
     public const int Red = 0, Yellow = 1, Green = 2, Blue = 3;
     /// <summary>Encoded "from" of choosing an action: + colour, or + 4 to sacrifice; of ending the turn; and of a catastrophe, + system × 4 + colour.</summary>
     public const int ActFrom = 200_000, EndFrom = 200_010, BoomFrom = 200_100;
     private const int Sacrifice = 5;
+
+    public static readonly int[] PlayerCounts = [2, 3, 4];
+    public static readonly string[] Variants = ["Knock out the empire that plays after you", "Last empire standing"];
+    private static readonly string[] Empires = ["South", "North", "West", "East"];
+    private const int Drawn = 9;
 
     private static readonly string[] Colours = ["red", "yellow", "green", "blue"];
     private static readonly string[] Sizes = ["small", "medium", "large"];
@@ -39,16 +46,21 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     private static bool IsValidBoard(Board board) => board.Size == Size && board.Depth == 1;
     public static int Kind(int colour, int size) => colour * 3 + size;
     public static int StarCell(int system, int which = 0) => system * Size + which;
-    public static int ShipCell(int system, int side, int kind) => system * Size + 2 + side * Kinds + kind;
+    public static int ShipCell(int system, int side, int kind) =>
+        side < 2 ? system * Size + 2 + side * Kinds + kind : MoreShips + (system * 2 + side - 2) * Kinds + kind;
     public static int BankCell(int kind) => BankRow * Size + kind;
-    private static bool IsShip(int cell) => cell >= 0 && cell < Systems * Size && cell % Size is >= 2 and < 2 + 2 * Kinds;
+    private static bool IsMore(int cell) => cell >= MoreShips && cell < MoreShips + CrowdedSystems * 2 * Kinds;
+    private static bool IsShip(int cell) => IsMore(cell) || cell >= 0 && cell < Systems * Size && cell % Size is >= 2 and < 2 + 2 * Kinds;
+    /// <summary>The system a ship or star cell belongs to.</summary>
+    private static int SystemOf(int cell) => IsMore(cell) ? (cell - MoreShips) / (2 * Kinds) : cell / Size;
     private static bool IsStar(int cell) => cell >= 0 && cell < Systems * Size && cell % Size < 2;
     private static bool IsBank(int cell) => cell / Size == BankRow && cell % Size < Kinds;
-    private static int KindOf(int shipCell) => (shipCell % Size - 2) % Kinds;
-    private static int SideOf(int shipCell) => (shipCell % Size - 2) / Kinds;
-    private static Player PlayerOf(int side) => side == 0 ? Player.X : Player.O;
+    private static int KindOf(int shipCell) => IsMore(shipCell) ? (shipCell - MoreShips) % Kinds : (shipCell % Size - 2) % Kinds;
+    private static int SideOf(int shipCell) => IsMore(shipCell) ? 2 + (shipCell - MoreShips) / Kinds % 2 : (shipCell % Size - 2) / Kinds;
+    private static Player PlayerOf(int side) => (Player)(side + 1);
     private static string KindName(int kind) => $"{Sizes[kind % 3]} {Colours[kind / 3]}";
-    public static string SystemName(int system) => system switch { 0 => "South's homeworld", 1 => "North's homeworld", _ => $"star {(char)('A' + system - 2)}" };
+    /// <summary>A system's name; <paramref name="homes"/> is how many of the first ones are homeworlds.</summary>
+    public static string SystemName(int system, int homes = 2) => system < homes ? $"{Empires[system]}'s homeworld" : $"star {(char)('A' + system - 2)}";
 
     // ── The galaxy: everything there is, and all that can happen to it ──
 
@@ -56,30 +68,43 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         /// <summary>Two stars a system, kind + 1.</summary>
         public readonly byte[] Stars = new byte[Systems * 2];
-        public readonly byte[] Ships = new byte[Systems * 2 * Kinds];
+        public readonly byte[] Ships;
         public readonly byte[] Bank = new byte[Kinds];
         /// <summary>The side to act; what it is doing (colour + 1, 5 sacrificing, 0 undecided); sacrifice actions left; whether its action is done; pieces picked while setting up; whether the turn has only just begun.</summary>
         public int Side, Mode, Left, Done, Picks, Fresh;
+        /// <summary>How many empires there are, how many systems fit, and whether only the last one standing wins.</summary>
+        public readonly int Sides, Room;
+        private readonly bool _last;
+        /// <summary>With three or more: a bit for each empire knocked out, and who has won (1 to 4, 9 for no one).</summary>
+        public int Out, Won;
 
-        public Galaxy() => Array.Fill(Bank, (byte)EachKind);
+        /// <summary>One piece of every kind for each player, and one more.</summary>
+        public Galaxy(int sides = 2, bool last = false)
+        {
+            (Sides, Room, _last) = (sides, sides == 2 ? Systems : CrowdedSystems, last);
+            Ships = new byte[Room * sides * Kinds];
+            Array.Fill(Bank, (byte)(sides + 1));
+        }
 
-        public Galaxy(Galaxy g)
+        public Galaxy(Galaxy g) : this(g.Sides, g._last)
         {
             g.Stars.CopyTo(Stars, 0); g.Ships.CopyTo(Ships, 0); g.Bank.CopyTo(Bank, 0);
             (Side, Mode, Left, Done, Picks, Fresh) = (g.Side, g.Mode, g.Left, g.Done, g.Picks, g.Fresh);
+            (Out, Won) = (g.Out, g.Won);
         }
 
-        public Galaxy(Board board)
+        public Galaxy(Board board) : this(Math.Clamp(board.Players, 2, 4), board.Variant == 1)
         {
-            for (int s = 0; s < Systems; s++)
+            for (int s = 0; s < Room; s++)
             {
                 for (int k = 0; k < 2; k++) Stars[s * 2 + k] = (byte)board.GetCount(StarCell(s, k));
-                for (int k = 0; k < 2 * Kinds; k++) Ships[s * 2 * Kinds + k] = (byte)board.GetCount(s * Size + 2 + k);
+                for (int side = 0; side < Sides; side++) for (int k = 0; k < Kinds; k++) Ship(s, side, k) = (byte)board.GetCount(ShipCell(s, side, k));
             }
             for (int k = 0; k < Kinds; k++) Bank[k] = (byte)board.GetCount(BankCell(k));
             int at = StateRow * Size;
-            Side = board[at] == Player.O ? 1 : 0;
+            Side = Math.Clamp((int)board[at] - 1, 0, Sides - 1);
             (Mode, Left, Done, Picks, Fresh) = (board.GetCount(at + 1), board.GetCount(at + 2), board.GetCount(at + 3), board.GetCount(at + 4), board.GetCount(at + 5));
+            (Out, Won) = (board.GetCount(at + 6), board.GetCount(at + 7));
         }
 
         public void Write(Board board)
@@ -89,20 +114,23 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
                 board.MakeMove(cell, n > 0 ? p : Player.None, n > 0 ? piece : PieceType.None);
                 board.SetCount(cell, n);
             }
-            for (int s = 0; s < Systems; s++)
+            for (int s = 0; s < Room; s++)
             {
-                for (int k = 0; k < 2; k++) Set(StarCell(s, k), Player.None, PieceType.Rook, Stars[s * 2 + k]);
-                for (int k = 0; k < 2 * Kinds; k++) Set(s * Size + 2 + k, PlayerOf(k / Kinds), PieceType.Pawn, Ships[s * 2 * Kinds + k]);
+                // West's and East's homeworlds lie where a game for two has stars A and B: a queen tells them apart.
+                bool home = s >= 2 && s < Sides;
+                for (int k = 0; k < 2; k++) Set(StarCell(s, k), Player.None, home ? PieceType.Queen : PieceType.Rook, Stars[s * 2 + k]);
+                for (int side = 0; side < Sides; side++) for (int k = 0; k < Kinds; k++) Set(ShipCell(s, side, k), PlayerOf(side), home ? PieceType.Queen : PieceType.Pawn, Ship(s, side, k));
             }
             for (int k = 0; k < Kinds; k++) Set(BankCell(k), Player.None, PieceType.Mark, Bank[k]);
             int at = StateRow * Size;
             board.MakeMove(at, PlayerOf(Side), PieceType.None);
-            foreach (var (n, i) in new[] { Mode, Left, Done, Picks, Fresh }.Select((n, i) => (n, i))) board.SetCount(at + 1 + i, n);
+            foreach (var (n, i) in new[] { Mode, Left, Done, Picks, Fresh, Out, Won }.Select((n, i) => (n, i))) board.SetCount(at + 1 + i, n);
         }
 
-        public ref byte Ship(int system, int side, int kind) => ref Ships[(system * 2 + side) * Kinds + kind];
+        public ref byte Ship(int system, int side, int kind) => ref Ships[(system * Sides + side) * Kinds + kind];
 
-        public bool Settled => Picks == 6;
+        public bool Settled => Picks == 3 * Sides;
+        public bool IsOut(int side) => (Out >> side & 1) != 0;
         public bool Exists(int s) => Stars[s * 2] > 0;
 
         public bool Has(int s, int side)
@@ -130,7 +158,7 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         {
             int n = 0;
             for (int k = 0; k < 2; k++) if (Stars[s * 2 + k] > 0 && (Stars[s * 2 + k] - 1) / 3 == colour) n++;
-            for (int k = colour * 3; k < colour * 3 + 3; k++) n += Ship(s, 0, k) + Ship(s, 1, k);
+            for (int k = colour * 3; k < colour * 3 + 3; k++) for (int side = 0; side < Sides; side++) n += Ship(s, side, k);
             return n;
         }
 
@@ -146,21 +174,22 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         public void Deeds(int colour, bool anywhere, List<(int From, int To)> into, bool once = false)
         {
             int side = Side, spare = -1;
-            for (int s = 2; s < Systems && spare < 0; s++) if (!Exists(s)) spare = s;
-            for (int s = 0; s < Systems; s++)
+            for (int s = Sides; s < Room && spare < 0; s++) if (!Exists(s)) spare = s;
+            for (int s = 0; s < Room; s++)
             {
                 if (!Exists(s) || !Has(s, side) || !(anywhere || HasPower(s, side, colour))) continue;
                 switch (colour)
                 {
                     case Red:
                         int most = Largest(s, side);
-                        for (int k = 0; k < Kinds; k++) if (Ship(s, 1 - side, k) > 0 && k % 3 <= most) into.Add((-1, ShipCell(s, 1 - side, k)));
+                        for (int foe = 0; foe < Sides; foe++)
+                            for (int k = 0; k < Kinds && foe != side; k++) if (Ship(s, foe, k) > 0 && k % 3 <= most) into.Add((-1, ShipCell(s, foe, k)));
                         break;
                     case Yellow:
                         for (int k = 0; k < Kinds; k++)
                         {
                             if (Ship(s, side, k) == 0) continue;
-                            for (int t = 0; t < Systems; t++) if (t != s && Exists(t) && Linked(s, t)) into.Add((ShipCell(s, side, k), StarCell(t)));
+                            for (int t = 0; t < Room; t++) if (t != s && Exists(t) && Linked(s, t)) into.Add((ShipCell(s, side, k), StarCell(t)));
                             if (spare >= 0) for (int b = 0; b < Kinds; b++) if (Bank[b] > 0 && LinkedTo(s, b)) into.Add((ShipCell(s, side, k), BankCell(b)));
                         }
                         break;
@@ -182,18 +211,18 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         public void Do(int colour, int from, int to)
         {
             Fresh = 0;
-            int s = (from >= 0 ? from : to) / Size;
+            int s = SystemOf(from >= 0 ? from : to);
             switch (colour)
             {
                 case Red:
-                    Ship(s, 1 - Side, KindOf(to))--;
+                    Ship(s, SideOf(to), KindOf(to))--;
                     Ship(s, Side, KindOf(to))++;
                     break;
                 case Yellow:
                     int kind = KindOf(from), t = to / Size;
                     if (IsBank(to))
                     {
-                        for (t = 2; Exists(t);) t++;
+                        for (t = Sides; Exists(t);) t++;
                         Stars[t * 2] = (byte)(to % Size + 1);
                         Bank[to % Size]--;
                     }
@@ -220,10 +249,10 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         {
             Fresh = 0;
             int kind = KindOf(shipCell);
-            Ship(shipCell / Size, Side, kind)--;
+            Ship(SystemOf(shipCell), Side, kind)--;
             Bank[kind]++;
             (Mode, Left) = (kind / 3 + 1, kind % 3 + 1);
-            Tidy(shipCell / Size);
+            Tidy(SystemOf(shipCell));
         }
 
         /// <summary>Blows up everything of one colour at a system.</summary>
@@ -231,47 +260,79 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         {
             Fresh = 0;
             for (int k = colour * 3; k < colour * 3 + 3; k++)
-            {
-                Bank[k] += (byte)(Ship(s, 0, k) + Ship(s, 1, k));
-                Ship(s, 0, k) = Ship(s, 1, k) = 0;
-            }
+                Return(s, k);
             for (int i = 0; i < 2; i++)
                 if (Stars[s * 2 + i] is var star and > 0 && (star - 1) / 3 == colour) { Bank[star - 1]++; Stars[s * 2 + i] = 0; }
             if (Stars[s * 2] == 0) (Stars[s * 2], Stars[s * 2 + 1]) = (Stars[s * 2 + 1], 0);
             Tidy(s);
         }
 
+        private void Return(int s, int kind)
+        {
+            for (int side = 0; side < Sides; side++) { Bank[kind] += Ship(s, side, kind); Ship(s, side, kind) = 0; }
+        }
+
         /// <summary>Ships with no star are lost, and a star with no ships goes back to the bank (a homeworld waits for the end of the turn).</summary>
         private void Tidy(int s)
         {
             if (!Exists(s))
-                for (int k = 0; k < Kinds; k++) { Bank[k] += (byte)(Ship(s, 0, k) + Ship(s, 1, k)); Ship(s, 0, k) = Ship(s, 1, k) = 0; }
-            else if (s >= 2 && !Has(s, 0) && !Has(s, 1))
+                for (int k = 0; k < Kinds; k++) Return(s, k);
+            else if ((s >= Sides || IsOut(s)) && !Enumerable.Range(0, Sides).Any(side => Has(s, side)))
                 for (int i = 0; i < 2; i++) if (Stars[s * 2 + i] > 0) { Bank[Stars[s * 2 + i] - 1]++; Stars[s * 2 + i] = 0; }
         }
 
         public List<int> Booms()
         {
             var list = new List<int>();
-            for (int s = 0; s < Systems; s++) for (int c = 0; c < 4; c++) if (Crowd(s, c) >= 4) list.Add(s * 4 + c);
+            for (int s = 0; s < Room; s++) for (int c = 0; c < 4; c++) if (Crowd(s, c) >= 4) list.Add(s * 4 + c);
             return list;
         }
 
-        public void EndTurn() => (Side, Mode, Left, Done, Fresh) = (1 - Side, 0, 0, 0, 1);
+        public void EndTurn()
+        {
+            if (Sides > 2 && Settled) KnockOut();
+            int next = After(Side);
+            (Side, Mode, Left, Done, Fresh) = (next, 0, 0, 0, 1);
+        }
 
-        public bool Alive(int side) => Exists(side) && Has(side, side);
+        /// <summary>The next empire still in the game: also the one to knock out, in the game where that wins.</summary>
+        public int After(int side)
+        {
+            int next = (side + 1) % Sides;
+            while (next != side && IsOut(next)) next = (next + 1) % Sides;
+            return next;
+        }
+
+        /// <summary>
+        /// Whoever has no ship at home when a turn ends is out; their other ships stay where they are. Knocking out the
+        /// empire after yours wins at once, and otherwise the game goes on without them. The last one left always wins.
+        /// </summary>
+        private void KnockOut()
+        {
+            int target = After(Side), lost = 0;
+            for (int side = 0; side < Sides; side++) if (!IsOut(side) && !Alive(side)) lost |= 1 << side;
+            if (lost == 0) return;
+            Out |= lost;
+            for (int side = 0; side < Sides; side++) if ((lost >> side & 1) != 0 && Exists(side)) Tidy(side);
+            var left = Enumerable.Range(0, Sides).Where(side => !IsOut(side)).ToList();
+            Won = left.Count == 0 ? Drawn : left.Count == 1 ? left[0] + 1 : !_last && !IsOut(Side) && IsOut(target) ? Side + 1 : 0;
+        }
+
+        public bool LastOneWins => _last;
+        public bool Alive(int side) => !IsOut(side) && Exists(side) && Has(side, side);
     }
 
     // ── The rules ───────────────────────────────────────────────────
 
     public void InitializeBoard(Board board)
     {
-        if (IsValidBoard(board)) new Galaxy().Write(board);
+        if (IsValidBoard(board)) new Galaxy(Math.Clamp(board.Players, 2, 4)).Write(board);
     }
 
     private static List<(int From, int To)> Options(Galaxy g)
     {
         var list = new List<(int From, int To)>();
+        if (g.Won != 0) return list;
         if (!g.Settled)
         {
             // Two stars, then a large ship.
@@ -292,7 +353,7 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             }
             if (g.Mode is >= 1 and <= 4) g.Deeds(g.Mode - 1, g.Left > 0, list);
             else if (g.Mode == Sacrifice)
-                for (int s = 0; s < Systems; s++) for (int k = 0; k < Kinds; k++) if (g.Ship(s, g.Side, k) > 0) list.Add((-1, ShipCell(s, g.Side, k)));
+                for (int s = 0; s < g.Room; s++) for (int k = 0; k < Kinds; k++) if (g.Ship(s, g.Side, k) > 0) list.Add((-1, ShipCell(s, g.Side, k)));
         }
         foreach (int b in g.Booms()) list.Add((BoomFrom + b, 0));
         list.Add((EndFrom, 0));
@@ -318,7 +379,7 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         if (g.Done == 1 && g.Booms().Count == 0) g.EndTurn();
     }
 
-    private static bool CanAct(Board board, Player p) => IsValidBoard(board) && p is Player.X or Player.O && board[StateRow * Size] == p;
+    private static bool CanAct(Board board, Player p) => IsValidBoard(board) && p != Player.None && board[StateRow * Size] == p;
 
     public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) =>
         !IsValidBoard(board) || !CanAct(board, player) ? [] : [.. Options(new Galaxy(board)).Select(m => m.From).Distinct()];
@@ -342,7 +403,7 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         var list = new List<GameAction>();
         foreach (var (from, _) in Options(g))
         {
-            if (from >= BoomFrom) list.Add(new GameAction($"💥 Blow up {Colours[(from - BoomFrom) % 4]} at {SystemName((from - BoomFrom) / 4)}", from, 0));
+            if (from >= BoomFrom) list.Add(new GameAction($"💥 Blow up {Colours[(from - BoomFrom) % 4]} at {SystemName((from - BoomFrom) / 4, g.Sides)}", from, 0));
             else if (from == EndFrom) list.Add(new GameAction(g.Done == 1 || g.Left > 0 ? "End turn" : "Pass", EndFrom, 0));
             else if (from == ActFrom + 4) list.Add(new GameAction("Sacrifice a ship", from, 0, g.Mode == Sacrifice));
             else if (from >= ActFrom) list.Add(new GameAction(Deeds[from - ActFrom], from, 0, g.Mode == from - ActFrom + 1));
@@ -354,6 +415,7 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         if (!IsValidBoard(board)) return GameResult.InProgress;
         var g = new Galaxy(board);
+        if (g.Sides > 2) return g.Won == 0 ? GameResult.InProgress : g.Won == Drawn ? GameResult.Draw : PlayerOf(g.Won - 1).WinFor();
         if (!g.Settled || g.Fresh == 0) return GameResult.InProgress;
         bool x = g.Alive(0), o = g.Alive(1);
         return x && o ? GameResult.InProgress : x ? GameResult.XWins : o ? GameResult.OWins : GameResult.Draw;
@@ -363,12 +425,18 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         if (positions.Count == 0 || !IsValidBoard(positions[^1])) return null;
         var result = CheckResult(positions[^1]);
+        if (result != GameResult.InProgress && positions[^1].Players > 2)
+        {
+            var end = new Galaxy(positions[^1]);
+            return (result, result == GameResult.Draw ? "Every homeworld is lost"
+                : $"{string.Join(" and ", Enumerable.Range(0, end.Sides).Where(end.IsOut).Select(s => Empires[s]))} {(int.PopCount(end.Out) == 1 ? "is" : "are")} knocked out");
+        }
         if (result != GameResult.InProgress) return (result, result == GameResult.Draw ? "Both homeworlds are lost" : $"{(result == GameResult.XWins ? "North" : "South")} has no ship left at its homeworld");
         // Turns take a varying number of clicks, so only the starts of turns are compared.
         var now = positions[^1];
         if (now.GetCount(StateRow * Size + 5) == 0) return null;
         int seen = 0;
-        foreach (var b in positions) if (b[StateRow * Size] == now[StateRow * Size] && Enumerable.Range(0, (StateRow + 1) * Size).All(i => b.GetCount(i) == now.GetCount(i) && b[i] == now[i])) seen++;
+        foreach (var b in positions) if (b[StateRow * Size] == now[StateRow * Size] && Enumerable.Range(0, now.CellCount).All(i => b.GetCount(i) == now.GetCount(i) && b[i] == now[i])) seen++;
         return seen >= 3 ? (GameResult.Draw, "The same position three times") : null;
     }
 
@@ -383,19 +451,40 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     /// <summary>How well things stand for a side: its fleet, its spread of colours, and how safe each homeworld is.</summary>
     private static int Standing(Galaxy g, int side)
     {
+        if (g.Sides > 2) return StandingOfMany(g, side);
         bool me = g.Alive(side), them = g.Alive(1 - side);
         if (!me || !them) return me ? Win : them ? -Win : 0;
         return HalfOf(g, side) - HalfOf(g, 1 - side);
     }
 
+    /// <summary>
+    /// The same with three or four. An empire just emptied counts as gone, which wins if it is the one to beat or the
+    /// last. The one to beat matters most, and next the one who is after you.
+    /// </summary>
+    private static int StandingOfMany(Galaxy g, int side)
+    {
+        if (g.Won != 0) return g.Won == side + 1 ? Win : g.Won == Drawn ? 0 : -Win;
+        var left = Enumerable.Range(0, g.Sides).Where(g.Alive).ToList();
+        if (left.Count == 0) return 0;
+        if (!left.Contains(side)) return -Win;
+        int target = g.After(side);
+        if (left.Count == 1 || !g.LastOneWins && g.Side == side && !left.Contains(target)) return Win;
+        int score = HalfOf(g, side) * 2;
+        foreach (int foe in left)
+            if (foe != side) score -= HalfOf(g, foe) * (g.LastOneWins || foe == target ? 3 : g.After(foe) == side ? 2 : 1) / 3;
+        return score + (g.Sides - left.Count) * (g.LastOneWins ? 900 : 0);
+    }
+
     private static int HalfOf(Galaxy g, int side)
     {
         int score = 0, colours = 0, reach = 0;
-        for (int s = 0; s < Systems; s++)
+        for (int s = 0; s < g.Room; s++)
         {
             if (!g.Exists(s) || !g.Has(s, side)) continue;
-            int most = g.Largest(s, side), theirs = g.Largest(s, 1 - side);
-            bool danger = theirs >= 0 && g.HasPower(s, 1 - side, Red);
+            int most = g.Largest(s, side), theirs = -1;
+            for (int foe = 0; foe < g.Sides; foe++)
+                if (foe != side && !g.IsOut(foe) && (theirs = Math.Max(theirs, g.HasPower(s, foe, Red) ? g.Largest(s, foe) : -1)) == 2) break;
+            bool danger = theirs >= 0;
             reach++;
             for (int k = 0; k < Kinds; k++)
             {
@@ -423,7 +512,7 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     /// <summary>Whole turns for the side to act, each with the clicks that make it. Long sacrifices only follow their most promising parts.</summary>
     private static List<Line> Turns(Galaxy start, int width)
     {
-        int side = start.Side, foe = 1 - side;
+        int side = start.Side;
         var lines = new List<Line>();
         var deeds = new List<(int From, int To)>();
         static int Click(int from, int to) => (from + 1) * 10000 + to;
@@ -452,7 +541,7 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
                     Finish(after, [.. before, Click(ActFrom + c, 0), Click(from, to)]);
                 }
             }
-            for (int s = 0; s < Systems; s++) for (int k = 0; k < Kinds; k++)
+            for (int s = 0; s < g.Room; s++) for (int k = 0; k < Kinds; k++)
             {
                 if (g.Ship(s, side, k) == 0) continue;
                 var gone = new Galaxy(g);
@@ -471,7 +560,8 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
                             if (k / 3 == Yellow && IsBank(to) && k % 3 == 2 && left > 1) continue;
                             var after = new Galaxy(way.G);
                             after.Do(k / 3, from, to);
-                            int extra = k / 3 == Yellow && to == StarCell(foe) ? 150 : 0;
+                            int foe = to / Size;
+                            int extra = k / 3 == Yellow && IsStar(to) && foe < g.Sides && foe != side && !g.IsOut(foe) ? 150 : 0;
                             for (int c = 0; extra > 0 && c < 4; c++) if (after.Crowd(foe, c) >= 4) extra += 600;
                             next.Add(new Line(after, Standing(after, side) + extra, [.. way.Clicks, Click(from, to)]));
                         }
@@ -493,9 +583,11 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     }
 
     private readonly Dictionary<string, int> _plan = [];
-    private static string PlanKey(Galaxy g) => $"{g.Side}{g.Mode}{g.Left}{g.Done}{g.Picks}{g.Fresh}/{Convert.ToHexString(g.Stars)}/{Convert.ToHexString(g.Ships)}";
+    private static string PlanKey(Galaxy g) => $"{g.Side}{g.Mode}{g.Left}{g.Done}{g.Picks}{g.Fresh}{g.Out}{g.LastOneWins}/{Convert.ToHexString(g.Stars)}/{Convert.ToHexString(g.Ships)}";
 
-    public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
+    public int? ChooseAiMove(Board board, Player player, Difficulty difficulty) => ChooseAiMove(board, player, difficulty, []);
+
+    public int? ChooseAiMove(Board board, Player player, Difficulty difficulty, IReadOnlyList<Board> positions)
     {
         if (!IsValidBoard(board) || !CanAct(board, player)) return null;
         var g = new Galaxy(board);
@@ -505,7 +597,7 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             // Two stars of different sizes and colours, blue among them, then a large green ship: the usual opening.
             int which = g.Picks % 3;
             if (which == 2) return Pick(Kind(difficulty == Difficulty.Easy ? _random.Next(4) : Green, 2));
-            int other = g.Side == 1 ? (g.Stars[0] - 1) % 3 + (g.Stars[1] - 1) % 3 : -1;
+            int other = g.Side == 1 && g.Sides == 2 ? (g.Stars[0] - 1) % 3 + (g.Stars[1] - 1) % 3 : -1;
             int[] sizes = other == 1 ? [2, 1] : other == 3 ? [1, 0] : _random.Next(2) == 0 ? [2, 0] : [2, 1];
             int first = g.Stars[g.Side * 2] - 1;
             return Pick(which == 0 ? Kind(Blue, sizes[0]) : Kind(_random.Next(2) == 0 ? Red : Yellow, first % 3 == sizes[0] ? sizes[1] : sizes[0]));
@@ -525,6 +617,16 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
         var clock = Stopwatch.StartNew();
         var turns = Turns(g, difficulty == Difficulty.Hard ? 40 : 12);
+        // Going back to where the game has been leads to a draw, so whoever stands well, or plays more than one, avoids it.
+        var been = positions.Where(b => b.GetCount(StateRow * Size + 5) == 1).Select(b => PlanKey(new Galaxy(b))).ToHashSet();
+        if (been.Count > 0)
+            turns = [.. turns.Select(t =>
+            {
+                if (t.Score >= Win || g.Sides == 2 && t.Score <= 0) return t;
+                var then = new Galaxy(t.G);
+                then.EndTurn();
+                return been.Contains(PlanKey(then)) ? t with { Score = t.Score - 800 } : t;
+            })];
         int luck = difficulty switch { Difficulty.Easy => 260, Difficulty.Medium => 30, _ => 8 };
         var order = turns.Select(t => (Line: t, Score: t.Score + _random.Next(luck))).OrderByDescending(t => t.Score).Select(t => t.Line).ToList();
         if (order.Count == 0) return Encode(EndFrom, 0);
@@ -540,6 +642,22 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
                 if (line.Score <= -Win) continue;
                 var then = new Galaxy(line.G);
                 then.EndTurn();
+                if (g.Sides > 2)
+                {
+                    // Any of the others may answer: the worst that one of them could do.
+                    int worst = Standing(then, g.Side);
+                    for (int foe = then.Side; foe != g.Side && worst > -Win && then.Won == 0; foe = then.After(foe))
+                    {
+                        var turn = new Galaxy(then) { Side = foe };
+                        var replies = Turns(turn, difficulty == Difficulty.Hard ? 8 : 4);
+                        if (replies.Count == 0) continue;
+                        var reply = replies.MaxBy(t => t.Score)!;
+                        worst = Math.Min(worst, replies.Any(t => !t.G.Alive(g.Side)) ? -Win / 2 : Standing(reply.G, g.Side));
+                    }
+                    int total = (3 * worst + line.Score) / 4;
+                    if (total > bestScore) (best, bestScore) = (line, total);
+                    continue;
+                }
                 int answer = Turns(then, difficulty == Difficulty.Hard ? 14 : 6).Max(t => (int?)t.Score) ?? -line.Score;
                 int score = (-3 * answer + line.Score) / 4;
                 if (answer >= Win) score = -Win;
@@ -558,7 +676,7 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     }
 
     public int HeuristicEvaluate(Board board, Player maximizer) =>
-        !IsValidBoard(board) || !new Galaxy(board).Settled ? 0 : Standing(new Galaxy(board), maximizer == Player.O ? 1 : 0);
+        !IsValidBoard(board) || !new Galaxy(board).Settled ? 0 : Standing(new Galaxy(board), Math.Max(0, (int)maximizer - 1));
 
     // ── Words ───────────────────────────────────────────────────────
 
@@ -576,7 +694,7 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             Green + 1 => $"{more}click a ship to build another of its colour beside it, the smallest there is.",
             Blue + 1 => $"{more}click a ship, then a piece of the same size in the bank to swap it for.",
             Sacrifice => "Click a ship to give up. You get one, two or three actions of its colour, by its size, wherever you have ships.",
-            _ => "Choose an action. Your ships and stars lend you their colours: red attacks, yellow moves, green builds, blue trades.",
+            _ => $"{(g.Sides > 2 && !g.LastOneWins ? $"Knock out {Empires[g.After(g.Side)]}. " : "")}Choose an action. Your ships and stars lend you their colours: red attacks, yellow moves, green builds, blue trades.",
         };
     }
 
@@ -585,15 +703,15 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         if (!IsValidBoard(before)) return null;
         var g = new Galaxy(before);
         if (!g.Settled) return $"{(g.Picks % 3 < 2 ? "Star" : "Ship")}: {KindName(to % Size)}";
-        if (from >= BoomFrom) return $"💥 {Colours[(from - BoomFrom) % 4]} at {SystemName((from - BoomFrom) / 4)}";
+        if (from >= BoomFrom) return $"💥 {Colours[(from - BoomFrom) % 4]} at {SystemName((from - BoomFrom) / 4, g.Sides)}";
         if (from == EndFrom) return g.Done == 1 || g.Left > 0 ? "Turn over" : "Pass";
         if (from >= ActFrom) return from == ActFrom + 4 ? "Sacrificing" : $"{Deeds[from - ActFrom]}…";
-        string at = SystemName((from >= 0 ? from : to) / Size);
+        string at = SystemName(SystemOf(from >= 0 ? from : to), g.Sides);
         return g.Mode switch
         {
             Sacrifice => $"Gave up a {KindName(KindOf(to))} ship at {at}",
             Red + 1 => $"Took a {KindName(KindOf(to))} ship at {at}",
-            Yellow + 1 => $"{KindName(KindOf(from))} ship from {at} to {(IsBank(to) ? $"a new {KindName(to % Size)} star" : SystemName(to / Size))}",
+            Yellow + 1 => $"{KindName(KindOf(from))} ship from {at} to {(IsBank(to) ? $"a new {KindName(to % Size)} star" : SystemName(to / Size, g.Sides))}",
             Green + 1 => $"Built a {Colours[KindOf(to) / 3]} ship at {at}",
             _ => $"Traded a {KindName(KindOf(from))} ship for {Colours[to % Size / 3]} at {at}",
         };
@@ -602,24 +720,25 @@ public sealed class HomeworldsRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     // ── How the cells look ──────────────────────────────────────────
 
     int ICellLook.Columns(int size) => 2 + 2 * Kinds;
-    int ICellLook.Rows(int size) => BankRow + 1;
+    int ICellLook.Rows(int size) => size;
     bool ICellLook.MarksEveryChoice => true;
-    string? ICellLook.SideWord(Player side) => side switch { Player.X => "South", Player.O => "North", _ => null };
+    string? ICellLook.SideWord(Player side) => side switch { Player.X => "South", Player.O => "North", Player.P3 => "West", Player.P4 => "East", _ => null };
     (string, bool) ICellLook.TurnIcon(Player side) => ("▲", true);
 
     string ICellLook.Label(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
         if (IsBank(cell)) return $"Bank: {count} {KindName(cell % Size)}";
-        if (IsStar(cell)) return count == 0 ? "Empty space" : $"{SystemName(cell / Size)}: a {KindName(count - 1)} star";
+        int homes = piece == PieceType.Queen ? 4 : 2;
+        if (IsStar(cell)) return count == 0 ? "Empty space" : $"{SystemName(cell / Size, homes)}: a {KindName(count - 1)} star";
         if (!IsShip(cell) || count == 0) return "Empty space";
-        return $"{(SideOf(cell) == 0 ? "South" : "North")}'s {KindName(KindOf(cell))} ship{(count > 1 ? $"s, {count}" : "")} at {SystemName(cell / Size)}";
+        return $"{Empires[SideOf(cell)]}'s {KindName(KindOf(cell))} ship{(count > 1 ? $"s, {count}" : "")} at {SystemName(SystemOf(cell), homes)}";
     }
 
     (string, string) ICellLook.Face(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
-        if (count == 0 || cell / Size > BankRow) return ("", "look-off");
+        if (count == 0 || cell / Size == StateRow) return ("", "look-off");
         int kind = IsShip(cell) ? KindOf(cell) : IsBank(cell) ? cell % Size : count - 1;
         string name = $"{"RYGB"[kind / 3]}{kind % 3 + 1}";
-        return IsShip(cell) ? (count > 1 ? $"{name}×{count}" : name, SideOf(cell) == 0 ? "look-x" : "look-o") : (IsBank(cell) ? $"{name}×{count}" : $"★{name}", "look-tile");
+        return IsShip(cell) ? (count > 1 ? $"{name}×{count}" : name, SideOf(cell) switch { 0 => "look-x", 1 => "look-o", _ => "look-p" }) : (IsBank(cell) ? $"{name}×{count}" : $"★{name}", "look-tile");
     }
 }
