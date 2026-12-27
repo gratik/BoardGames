@@ -315,6 +315,18 @@
 .nono-filled { background: #23262f; }
 .nono-crossed { color: #b0a890; }
 
+/* Echo Cave: a dark floor, and what each opening answered. */
+[class*="echo-"] { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-weight: 800; }
+.echo-dark { background: #262d3d; }
+.echo-opening { color: #857a6c; }
+.echo-swallowed { background: #8f2f2a; color: #fff; }
+.echo-back { background: #54606f; color: #fff; }
+.echo-pair { background: #1f5fb0; color: #fff; }
+.echo-guess { background: #262d3d; color: #c9d6f2; }
+.echo-right { background: #262d3d; color: #35d6c2; }
+.echo-wrong { background: #262d3d; color: #ff7a70; }
+.echo-missed { background: #262d3d; color: #f0a63a; }
+
 /* Games that draw their own cells (ICellLook): tinted by owner, tiles, and plain notes. */
 .look-x { color: var(--x-color); font-weight: 800; }
 .look-o { color: var(--o-color); font-weight: 800; }

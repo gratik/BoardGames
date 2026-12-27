@@ -467,6 +467,11 @@ window.tttSound = (function () {
             land: () => { noise(0.03, { freq: 1900, q: 3, gain: 0.45 }); },
             capture: () => { tone(2300, 0.09, { gain: 0.09 }); for (const at of [0.09, 0.17, 0.23]) { noise(0.02, { freq: 3800, q: 6, gain: 0.3, delay: at }); tone(1900, 0.05, { gain: 0.05, delay: at }); } },
         },
+        EchoCave: {
+            // A call into stone, and the same note again from further off.
+            voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.14,
+            land: () => { tone(520, 0.16, { gain: 0.1, toFreq: 500 }); tone(520, 0.3, { gain: 0.035, toFreq: 490, delay: 0.18 }); },
+        },
         PennyDrops: {
             // A brass wheel ticks round; a penny drops into the next one, and rings in the cup at the bottom.
             voice: 'marimba', tune: 'major', root: 67, beat: 0.11,

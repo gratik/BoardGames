@@ -245,6 +245,16 @@ public static class TutorialCatalog
             Play("Uncover a square you're sure is safe, or flag one you're sure is a mine."),
             Say("Click a number whose mines are all flagged to uncover everything else round it. Uncover a mine and it's over. " + Finish),
         ]),
+        new(GameType.EchoCave,
+        [
+            Say("Echo Cave is a puzzle for one. Four crystals are hidden in this dark cave. Work out where they are by calling in from the edge."),
+            Play("Pick today's cave or a new one."),
+            Play("Click an opening at the edge to call straight in."),
+            Say("A red cross means a crystal straight ahead swallowed the call. An arrow means it came back out where it went in. A number at two openings means it went in at one and came out at the other."),
+            Say("A call turns a quarter away from a crystal diagonally ahead of it. If it comes out straight across, there is most likely nothing in its row or in the rows on either side, unless it took a long way round."),
+            Play("Call again from somewhere else, or click a square to mark a crystal there."),
+            Say("When you've marked four squares, light the cave. Each call costs 1 or 2 and each wrong mark 5, so call wisely. " + Finish),
+        ]),
         new(GameType.Nonogram,
         [
             Say("Nonograms are picture puzzles for one. The numbers by each row and above each column give the runs of filled squares in that line, in order."),

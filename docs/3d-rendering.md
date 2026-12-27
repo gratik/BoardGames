@@ -348,6 +348,10 @@ One module each in `modern/`, with shared solid shapes, weight tags and flights 
 - **Mind the Teeth** (`mindTheTeeth.js`): the upper jaw hangs on a hinge, and how wide it stands follows the weight to spare. `PLACES` must match `LyingOn` in the rules.
 - **Grumpy Donkey** (`grumpyDonkey.js`): the ears, eyes and head follow its temper, worked out as in `Burden`. The thing picked hangs over the place picked until it is lowered.
 
+## Echo Cave
+
+A dark cavern floor in a ring of rock, with a stone mouth at the end of every row and column (`modern/echoCave.js`). Discs in the mouths show what each call answered: a cross, an arrow that turns back, or a number shared by both ends. Marks are pale crystals; in the lit cave the right ones glow, wrong ones lie under a red cross and missed ones stand in an amber ring.
+
 ## The Penny Drops
 
 The viewer's face of the board is large and the other one stands small beside it (`modern/pennyDrops.js`); with two at one screen they change places each turn. The module draws everything itself from the counts (`place` and `sync`; `piece` returns nothing) and moves it in a step before each frame. Wheels are dragged with `grab`: what falls is worked out in the browser click by click, by the same steps as `PennyTable`, so **the two must be changed together**. A green rim means the wheel may be let go there, going by the bits in row 15 of the grid. The board says `upright`, which stands rings up like a `vertical` board's but leaves the camera and hovering alone.

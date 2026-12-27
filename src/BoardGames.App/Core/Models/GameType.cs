@@ -162,5 +162,6 @@ public enum GameType
     PennyDrops,
     Muddle,
     Firebreak,
-    OrchardEcho
+    OrchardEcho,
+    EchoCave
 }
