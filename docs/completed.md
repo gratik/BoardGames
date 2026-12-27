@@ -551,6 +551,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Five Hundred** (2026-12-27): the game for two, each with ten cards in hand and five face up on five face-down ones.
 - [x] **Zsírozás** (2026-12-27): the four calls partners may make to each other when it is the other's turn, as a rule set.
 - [x] **Branch Lines** (2026-12-27): ferries, tunnels and stations, as a second rule set on the same map. With it a player can hold 13 tickets at most.
+- [x] **Landfall** (2026-12-27): open trading (several goods at once, offers in answer to an offer, and asking the others for offers) as a second rule set, and a larger island for five and six, with building between turns, as a third.
 
 ## Modern games (from 2026-12-24)
 
