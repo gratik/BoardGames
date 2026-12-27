@@ -1,0 +1,1 @@
+- Fixed: The lawns in Hedgerow, Swings and Roundabouts, Under the Log, Snakes and Ladders, Rainbow Trail, Mū Tōrere and Smallholding no longer have a grey band across them

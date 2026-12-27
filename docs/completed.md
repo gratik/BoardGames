@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
+- [x] **A pale strip behind the grass** (2026-12-27): seven games with a lawn had a grey-blue band below the hills. Their haze is green now, and their preview pictures are redrawn.
 - [x] **Know Your Onions, the online buzzer test** (2026-12-27): it failed on a busy PC, as the sped-up show closed the buzzers after two seconds. Now only the opening runs fast.
 - [x] **Picnic, fruit** (2026-12-27): three fruits scored after the last round, and a menu that has them. The publisher's rules don't say what is on each card, so that is the app's choice.
 - [x] **Picnic, crackers in four shapes** (2026-12-27): a set-collecting dish and a menu that has it, after the publisher's rules of the party set. The surprise menu leaves them out, as saved games deal it again.
