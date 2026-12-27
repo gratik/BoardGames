@@ -1,0 +1,3 @@
+- Better: Dou Dizhu lets three players keep bidding until two pass after a bid or someone bids 3.
+- Better: Hanahuda lets you cut, choose the deal order and trade one of three cards of a month.
+- Better: Jass lets you keep your Weis quiet when you play your first card.

@@ -109,6 +109,15 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
 
     public bool ArePartners(Board board, Player a, Player b) => Valid(board) && Partners(CardTable.Load(board)) && SeatOf(a) % 2 == SeatOf(b) % 2;
 
+    // A separate range in the recorded deal move keeps old seeded replays deterministic.
+    protected virtual int DealVersionSlot(CardTable t) => -1;
+    private int NewDeal(CardTable t)
+    {
+        int slot = DealVersionSlot(t);
+        return slot >= 0 && (t.HandNo == 0 || t.Numbers[slot] != 0)
+            ? DealFrom + Seeds + Random.Next(CodeFrom - DealFrom - Seeds) : DealFrom + Random.Next(Seeds);
+    }
+
     public virtual void InitializeBoard(Board board) { }
 
     private bool Turn(Board board, Player player, out CardTable t)
@@ -130,6 +139,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     /// <summary>The code a move stands for, or −1.</summary>
     private int CodeOf(CardTable t, int from, int to)
     {
+        from = DecodeSource(t, from);
         if (from >= CodeFrom)
         {
             int code = from - CodeFrom + to * CodeStride;
@@ -144,7 +154,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     public IReadOnlyList<int> GetAvailableMoves(Board board, Player player)
     {
         if (!Turn(board, player, out var t)) return [];
-        if (t.Stage == DealStage) return [DealFrom];
+        if (t.Stage == DealStage) return [DealVersionSlot(t) >= 0 && t.HandNo == 0 ? DealFrom + Seeds : DealFrom];
         if (Picks(t)) return [-1];
         var from = Moves(t).Select(c => MoveOf(t, c).From).Distinct().ToList();
         var hand = t.Hands[t.Turn];
@@ -157,13 +167,16 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     private static int First(CardTable t, int from) =>
         CardTable.IsHandCell(from) && CardTable.HandSeat(from) == t.Turn && CardTable.HandSlot(from) < t.Hands[t.Turn].Count ? CellOf(t, t.Hands[t.Turn][CardTable.HandSlot(from)]) : from;
 
+    // A private choice can travel with a card without adding a turn.
+    protected virtual int DecodeSource(CardTable t, int from) => from;
+
     // Number pickers can supply a range without enumerating every amount as a button.
     protected virtual IReadOnlyList<int>? ExtraDestinations(CardTable t, int from) => null;
 
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
     {
         if (!Turn(board, player, out var t)) return [];
-        if (t.Stage == DealStage) return from >= DealFrom && from < DealFrom + Seeds ? [CardTable.StockCell] : [];
+        if (t.Stage == DealStage) return from >= DealFrom && from < (DealVersionSlot(t) >= 0 ? CodeFrom : DealFrom + Seeds) ? [CardTable.StockCell] : [];
         if (from == -1) return Picks(t) ? Enumerable.Range(0, t.Hands[t.Turn].Count).Select(k => CardTable.HandCell(t.Turn, k)).ToList() : [];
         if (ExtraDestinations(t, from) is { } extra) return extra;
         from = First(t, from);
@@ -197,7 +210,11 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     private void DealFromSeed(CardTable t, int seed)
     {
         int dealer = t.HandNo == 0 ? t.Turn : NextDealer(t);
+        int slot = DealVersionSlot(t);
+        bool modern = slot >= 0 && (t.HandNo == 0 ? seed >= Seeds : t.Numbers[slot] != 0);
         t.Clear();
+        if (modern) t.Numbers[slot] = 1;
+        seed %= Seeds;
         t.Dealer = dealer;
         t.HandNo++;
         DealHand(t, new Random(seed));
@@ -239,7 +256,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     {
         if (!Turn(board, player, out var t)) return [];
         if (t.Stage == DealStage)
-            return [new GameAction(t.HandNo == 0 ? DealLabel : "🃏 Deal the next hand", DealFrom + Random.Next(Seeds), CardTable.StockCell, Primary: true, Cell: CardTable.StockCell)];
+            return [new GameAction(t.HandNo == 0 ? DealLabel : "🃏 Deal the next hand", NewDeal(t), CardTable.StockCell, Primary: true, Cell: CardTable.StockCell)];
         var actions = new List<GameAction>();
         foreach (int code in Moves(t))
         {
@@ -353,7 +370,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
     {
         if (!Turn(board, player, out var t)) return null;
-        if (t.Stage == DealStage) return Encode(DealFrom + Random.Next(Seeds), CardTable.StockCell);
+        if (t.Stage == DealStage) return Encode(NewDeal(t), CardTable.StockCell);
         t.Picked.Clear();
         var moves = Moves(t);
         int code = moves.Count == 1 ? moves[0] : difficulty switch

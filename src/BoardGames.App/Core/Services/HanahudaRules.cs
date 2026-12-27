@@ -113,6 +113,57 @@ public sealed class HanahudaRules(Random random) : TableGame(random)
         board.SetCount(Starter, (int)Player.X);
     }
 
+    // Original deal moves use 100000..189999. Keep those rounds on the old path.
+    public const int Cut = DealFrom + Seeds, NoCut = Cut + 10_000, Order = 2010, Keep = 2020, Trade = 2030;
+    public const int AwaitOrder = 4, AwaitTrade = 5;
+    private const int Modern = Asked + 4;
+
+    protected override bool IsDeal(int from) => base.IsDeal(from) || from is >= Cut and < NoCut + 10_000;
+    protected override string DealHint => "Cut the pack to see the last card and choose the order of the deal";
+    protected override int DealMove() => NoCut + Random.Next(10_000);
+    protected override IReadOnlyList<GameAction> DealActions(Board board) =>
+    [
+        new("Shuffle and deal", DealMove(), TurnCellOf(board), Primary: true),
+        new("Cut the pack first", Cut + Random.Next(10_000), TurnCellOf(board)),
+    ];
+
+    protected override void StartDeal(Board board, int from)
+    {
+        if (from < Cut) { base.StartDeal(board, from); return; }
+        board.SetCount(Modern, 1);
+        if (from >= NoCut)
+        {
+            Deal(board, new Random(from - NoCut));
+            OfferTrade(board, (Player)board.GetCount(Starter));
+            return;
+        }
+
+        // Lift five. Reject shuffles with a complete field month in any order
+        // before showing the cutter a card, so no later reshuffle can change it.
+        var rng = new Random(from - Cut);
+        int each = DealtTo(PlayersIn(board));
+        int[] cards;
+        do
+        {
+            var pack = Shuffled(Cards, rng);
+            cards = [.. pack.Skip(5).Concat(pack.Take(5)).Select(i => i + 1)];
+        } while (Enumerable.Range(0, 3).Any(order => InOrder(cards, each, order).Take(each)
+            .GroupBy(KoiKoiRules.MonthOf).Any(g => g.Count() == 4)));
+        for (int k = 0; k < Cards; k++) Set(board, PackStart + k, Player.None, PieceType.Pawn, cards[k]);
+        board.SetCount(PackCount, Cards);
+        board.SetCount(Awaited, AwaitOrder);
+    }
+
+    // Return field, starter, then the other hands and stock in sequence.
+    private static IEnumerable<int> InOrder(int[] cards, int n, int order)
+    {
+        if (order == 1) return cards;
+        if (order == 0) return cards[n..(2 * n)].Concat(cards[..n]).Concat(cards[(2 * n)..]);
+        int half = n / 2;
+        return cards[half..(2 * half)].Concat(cards[(n + half)..(2 * n)])
+            .Concat(cards[..half]).Concat(cards[(2 * half)..(n + half)]).Concat(cards[(2 * n)..]);
+    }
+
     protected override void Deal(Board board, Random rng)
     {
         int each = DealtTo(PlayersIn(board));
@@ -120,19 +171,50 @@ public sealed class HanahudaRules(Random random) : TableGame(random)
         do cards = [.. Shuffled(Cards, rng).Select(i => i + 1)];
         while (cards.Take(each).GroupBy(KoiKoiRules.MonthOf).Any(m => m.Count() == 4));
 
+        Distribute(board, cards, false);
+    }
+
+    private void Distribute(Board board, IEnumerable<int> cards, bool cut)
+    {
+        int each = DealtTo(PlayersIn(board));
+        var left = new Queue<int>(cards);
+        for (int i = 0; i < Cards; i++) board.UndoMove(PackStart + i);
         for (int i = 0; i < StateStart; i++) board.UndoMove(i);
         foreach (var p in Everyone(board)) board.SetCount(Asked + Seat(p), 0);
         board.SetCount(RoundNumber, board.GetCount(RoundNumber) + 1);
         board.SetCount(TurnCard, 0);
         board.SetCount(Awaited, AwaitHand);
 
-        var left = new Queue<int>(cards);
         for (int k = 0; k < each; k++) Set(board, FieldCell(k), Player.None, PieceType.Pawn, left.Dequeue());
-        foreach (var p in Everyone(board))
-            for (int k = 0; k < each; k++) Set(board, HandCell(p, k), p, PieceType.Pawn, left.Dequeue());
+        var starter = (Player)board.GetCount(Starter);
+        var recipient = cut ? starter : Player.X;
+        for (int i = 0; i < PlayersIn(board); i++, recipient = After(board, recipient))
+            for (int k = 0; k < each; k++) Set(board, HandCell(recipient, k), recipient, PieceType.Pawn, left.Dequeue());
         board.SetCount(PackCount, left.Count);
         for (int k = 0; left.Count > 0; k++) Set(board, PackStart + k, Player.None, PieceType.Pawn, left.Dequeue());
         SetTurn(board, (Player)board.GetCount(Starter));
+    }
+
+    private static IEnumerable<int> TradeSlots(Board board, Player player) =>
+        Enumerable.Range(0, HandSlots).Where(k => board.GetCount(HandCell(player, k)) != 0)
+            .GroupBy(k => KoiKoiRules.MonthOf(board.GetCount(HandCell(player, k))))
+            .Where(group => group.Count() == 3).SelectMany(group => group);
+
+    private void OfferTrade(Board board, Player player)
+    {
+        var starter = (Player)board.GetCount(Starter);
+        do
+        {
+            if (TradeSlots(board, player).Any())
+            {
+                board.SetCount(Awaited, AwaitTrade);
+                SetTurn(board, player);
+                return;
+            }
+            player = After(board, player);
+        } while (player != starter);
+        board.SetCount(Awaited, AwaitHand);
+        SetTurn(board, starter);
     }
 
     // ── A turn ──────────────────────────────────────────────────────
@@ -157,17 +239,35 @@ public sealed class HanahudaRules(Random random) : TableGame(random)
 
     protected override IEnumerable<GameAction> Buttons(Board board, Player player)
     {
+        if (board.GetCount(Awaited) == AwaitOrder)
+        {
+            yield return new("Me first", Order, TurnCellOf(board), Primary: true);
+            yield return new("Field first", Order + 1, TurnCellOf(board));
+            yield return new("Half each", Order + 2, TurnCellOf(board));
+        }
+        if (board.GetCount(Awaited) == AwaitTrade)
+        {
+            yield return new("Keep my hand", Keep, TurnCellOf(board), Primary: true);
+            foreach (int k in TradeSlots(board, player))
+                yield return new($"Trade {KoiKoiRules.CardName(board.GetCount(HandCell(player, k)))}", Trade + k, TurnCellOf(board));
+        }
         if (board.GetCount(Awaited) == AwaitEnd)
         {
             yield return new GameAction($"End the round and score {EndingPoints(board, player):N0}", EndFrom, TurnCellOf(board), Primary: true);
             yield return new GameAction("Play on", PlayOnFrom, TurnCellOf(board));
         }
         if (board.GetCount(Awaited) == AwaitNext && StageOf(board) != Stage.Over)
-            yield return new GameAction("Deal the next round", NextFrom + Random.Next(80_000), 0, Primary: true);
+        {
+            if (board.GetCount(Modern) != 0)
+                foreach (var action in DealActions(board)) yield return action;
+            else yield return new GameAction("Deal the next round", NextFrom + Random.Next(80_000), 0, Primary: true);
+        }
     }
 
     protected override bool AllowsHidden(Board board, Player player, int from, int to) =>
-        board.GetCount(Awaited) == AwaitNext && StageOf(board) != Stage.Over && to == 0 && from >= NextFrom && from < NextFrom + 80_000;
+        board.GetCount(Awaited) == AwaitNext && StageOf(board) != Stage.Over &&
+        (board.GetCount(Modern) != 0 ? to == TurnCellOf(board) && from >= Cut && IsDeal(from)
+            : to == 0 && from >= NextFrom && from < NextFrom + 80_000);
 
     /// <summary>What a side may end the round for: Arasi, or seven ribbons. 0 without either.</summary>
     private static int EndingPoints(Board board, Player p)
@@ -214,8 +314,27 @@ public sealed class HanahudaRules(Random random) : TableGame(random)
     {
         switch (board.GetCount(Awaited))
         {
+            case AwaitOrder:
+                int[] pack = [.. Enumerable.Range(PackStart, Cards).Select(board.GetCount)];
+                Distribute(board, InOrder(pack, DealtTo(PlayersIn(board)), from - Order), true);
+                OfferTrade(board, player);
+                break;
+            case AwaitTrade:
+                if (from != Keep)
+                {
+                    int slot = HandCell(player, from - Trade), outgoing = board.GetCount(slot);
+                    board.SetCount(slot, board.GetCount(PackStart));
+                    int aboveBottom = PackStart + board.GetCount(PackCount) - 2;
+                    for (int i = PackStart; i < aboveBottom; i++) board.SetCount(i, board.GetCount(i + 1));
+                    board.SetCount(aboveBottom, outgoing);
+                }
+                var next = After(board, player);
+                if ((int)next != board.GetCount(Starter)) OfferTrade(board, next);
+                else { board.SetCount(Awaited, AwaitHand); SetTurn(board, next); }
+                break;
             case AwaitNext:
-                Deal(board, new Random(from - NextFrom));
+                if (from >= Cut) StartDeal(board, from);
+                else Deal(board, new Random(from - NextFrom));
                 break;
             case AwaitTurnChoice:
                 PutDown(board, player, board.GetCount(TurnCard), to);
@@ -300,6 +419,9 @@ public sealed class HanahudaRules(Random random) : TableGame(random)
 
     protected override int Choose(Board board, Player player, Difficulty difficulty)
     {
+        if (board.GetCount(Awaited) == AwaitOrder) return Encode(Order, TurnCellOf(board));
+        if (board.GetCount(Awaited) == AwaitTrade) return Encode(Keep, TurnCellOf(board));
+        if (board.GetCount(Awaited) == AwaitNext && board.GetCount(Modern) != 0) return Encode(DealMove(), TurnCellOf(board));
         if (board.GetCount(Awaited) == AwaitNext) return Encode(NextFrom + Random.Next(80_000), 0);
         var (from, to) = difficulty switch { Difficulty.Easy => ChooseEasy(board, player), Difficulty.Medium => ChooseMedium(board, player), _ => ChooseHard(board, player) };
         return Encode(from, to);
@@ -426,6 +548,11 @@ public sealed class HanahudaRules(Random random) : TableGame(random)
 
     public override string? Describe(Board before, Board after, int from, int to, Player mover)
     {
+        if (from is >= Cut and < NoCut) return "Cut the pack";
+        if (from is >= Order and <= Order + 2) return from == Order ? "Dealt to self first" : from == Order + 1 ? "Dealt to the field first" : "Dealt half each";
+        if (from == Keep) return "Kept the hand";
+        if (from is >= Trade and < Trade + HandSlots)
+            return $"Traded one of three cards of month {KoiKoiRules.MonthOf(before.GetCount(HandCell(mover, from - Trade)))}";
         if (from >= NextFrom) return "Dealt a round";
         if (from == EndFrom) return $"Ended the round and scored {EndingPoints(before, mover):N0}";
         if (from == PlayOnFrom) return "Played on";
@@ -448,6 +575,8 @@ public sealed class HanahudaRules(Random random) : TableGame(random)
     protected override string? Hint(Board board, Player player, Func<Player, string> name)
     {
         int awaited = board.GetCount(Awaited);
+        if (awaited == AwaitOrder) return "Choose who gets cards first";
+        if (awaited == AwaitTrade) return "Keep your hand or trade one card from a month with three";
         if (awaited == AwaitTurnChoice) return $"The {KoiKoiRules.CardName(board.GetCount(TurnCard))} was turned over: choose which card it takes";
         if (awaited == AwaitNext) return RoundInWords(board, name) is var round ? $"{char.ToUpperInvariant(round[0])}{round[1..]}. Deal the next round" : null;
         var sets = SetsIn(Taken(board, SideOf(board, player)));

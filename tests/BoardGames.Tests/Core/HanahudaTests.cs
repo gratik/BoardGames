@@ -68,6 +68,78 @@ public class HanahudaTests(ITestOutputHelper output)
 
     // ── The cards and the deal ──────────────────────────────────────
 
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void CutOrdersKeepTheBottomThroughTradesAndPlay(int players)
+    {
+        var rules = new H(new Random(5));
+        int n = H.DealtTo(players);
+        bool traded = false;
+        for (int seed = 0; seed < 15; seed++)
+        {
+            var start = new Board(new BoardConfiguration(H.Size, H.Size) { Players = players });
+            rules.InitializeBoard(start);
+            Press(rules, start, H.Cut + seed);
+            var deck = Pack(start);
+            Assert.Equal(48, deck.Length);
+            Assert.Empty(rules.GetActions(start, Player.O));
+            for (int order = 0; order < 3; order++)
+            {
+                var board = start.Clone();
+                Press(rules, board, H.Order + order);
+                Assert.Equal(deck[order == 0 ? n : order == 1 ? 0 : n / 2], Field(board)[0]);
+                Assert.Equal(deck[order == 1 ? n : 0], Hand(board, Player.X)[0]);
+                Assert.Equal(deck.Skip(n * (players + 1)), Pack(board));
+                Assert.Throws<InvalidOperationException>(() => Press(rules, board, H.Trade + n));
+                while (board.GetCount(H.Awaited) == H.AwaitTrade)
+                {
+                    var who = TableGame.ToAct(board);
+                    var action = rules.GetActions(board, who).First(a => a.From >= H.Trade);
+                    var before = board.Clone();
+                    int month = KoiKoiRules.MonthOf(board.GetCount(H.HandCell(who, action.From - H.Trade)));
+                    Assert.Equal(3, Hand(board, who).Count(c => KoiKoiRules.MonthOf(c) == month));
+                    Press(rules, board, action.From);
+                    Assert.Contains($"month {month}", rules.Describe(before, board, action.From, action.To, who));
+                    Assert.Contains(Pack(before)[0], Hand(board, who));
+                    traded = true;
+                }
+                Assert.Equal(Player.X, TableGame.ToAct(board));
+                Assert.Equal(48 - n * (players + 1), Pack(board).Length);
+                Assert.Equal(Enumerable.Range(1, 48), Cards(board, 0, H.StateStart).Concat(Pack(board)).Order());
+                for (int i = 0; board.GetCount(H.PackCount) > 0; i++)
+                {
+                    Assert.True(i < 100);
+                    Assert.Equal(deck[^1], Pack(board)[^1]);
+                    if (board.GetCount(H.Awaited) == H.AwaitEnd) Press(rules, board, H.PlayOnFrom);
+                    else Step(rules, board, Difficulty.Easy);
+                }
+                Assert.NotEmpty(Cards(board, 0, H.FieldStart));
+            }
+        }
+        Assert.True(traded);
+    }
+
+    [Fact]
+    public void DecliningCutPreservesLegacyDistribution()
+    {
+        var (rules, old) = NewGame();
+        var board = new Board(new BoardConfiguration(H.Size, H.Size) { Players = 2 });
+        rules.InitializeBoard(board);
+        Press(rules, board, H.NoCut + 7);
+        Assert.Equal(Field(old), Field(board));
+        Assert.Equal(Hand(old, Player.X), Hand(board, Player.X));
+        Assert.Equal(Pack(old), Pack(board));
+        Assert.Equal(H.AwaitHand, old.GetCount(H.Awaited));
+        Assert.Equal(H.AwaitHand, board.GetCount(H.Awaited)); // lesson seed
+        for (int i = 0; rules.CheckResult(board) == GameResult.InProgress; i++)
+        {
+            Assert.True(i < 20000);
+            Step(rules, board, Difficulty.Medium);
+        }
+    }
+
     [Fact]
     public void ThePack_HasSixFifties_TenRibbons_NineTens_AndTheRestPlain()
     {

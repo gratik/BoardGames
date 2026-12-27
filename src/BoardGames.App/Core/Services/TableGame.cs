@@ -31,6 +31,8 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
     protected virtual int GridSizeFor(int variant) => GridSize;
     protected virtual int MostPlayers => 4;
     protected virtual string DealLabel => "Deal";
+    /// <summary>What to say before the first deal, if there is something to choose.</summary>
+    protected virtual string? DealHint => null;
 
     // ── The turn ────────────────────────────────────────────────────
 
@@ -91,7 +93,12 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
         LayOut(board);
     }
 
-    private static bool IsDeal(int from) => from >= DealFrom && from < DealFrom + Seeds;
+    protected virtual int DealMove() => DealFrom + Random.Next(Seeds);
+    protected virtual IReadOnlyList<GameAction> DealActions(Board board) =>
+        [new GameAction(DealLabel, DealMove(), TurnCellOf(board), Primary: true)];
+    protected virtual void StartDeal(Board board, int from) => Deal(board, new Random(from - DealFrom));
+
+    protected virtual bool IsDeal(int from) => from >= DealFrom && from < DealFrom + Seeds;
 
     private List<(int From, int To)> Moves(Board board, Player player)
     {
@@ -131,7 +138,7 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
         if (StageOf(board) == Stage.Undealt)
         {
             board.SetCount(TurnCellOf(board), (int)Stage.Playing);
-            Deal(board, new Random(from - DealFrom));
+            StartDeal(board, from);
             RefreshTable(board);
             return;
         }
@@ -142,7 +149,7 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
     protected virtual void RefreshTable(Board board) { }
 
     public IReadOnlyList<GameAction> GetActions(Board board, Player player) => !CanAct(board, player) ? []
-        : StageOf(board) == Stage.Undealt ? [new GameAction(DealLabel, DealFrom + Random.Next(Seeds), TurnCellOf(board), Primary: true)]
+        : StageOf(board) == Stage.Undealt ? DealActions(board)
         : [.. Buttons(board, player)];
 
     /// <summary>Those in front once the game is over: more than one only when even <see cref="TieBreak"/> can't part them.</summary>
@@ -183,7 +190,7 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
     public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
     {
         if (!CanAct(board, player)) return null;
-        if (StageOf(board) == Stage.Undealt) return Encode(DealFrom + Random.Next(Seeds), TurnCellOf(board));
+        if (StageOf(board) == Stage.Undealt) return Encode(DealMove(), TurnCellOf(board));
         if (_plan.Count != 0 && _plan.TryGetValue(Fingerprint(board), out int planned)
             && (GetValidDestinations(board, planned / 10000 - 1, player).Contains(planned % 10000) || AllowsHidden(board, player, planned / 10000 - 1, planned % 10000))) return planned;
         return Choose(board, player, difficulty);
@@ -207,7 +214,7 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
     public string? DescribePhase(Board board, Player toMove) => DescribePhase(board, toMove, p => p.ToString());
 
     public string? DescribePhase(Board board, Player toMove, Func<Player, string> name) =>
-        !CanAct(board, toMove) || StageOf(board) == Stage.Undealt ? null : Hint(board, toMove, name);
+        !CanAct(board, toMove) ? null : StageOf(board) == Stage.Undealt ? DealHint : Hint(board, toMove, name);
 
     public virtual string? DescribeResult(Board board, Func<Player, string> name) => !IsValidBoard(board) || StageOf(board) != Stage.Over ? null
         : string.Join(", ", Everyone(board).Select(p => $"{name(p)} {ScoreOf(board, p)}")) + ".";

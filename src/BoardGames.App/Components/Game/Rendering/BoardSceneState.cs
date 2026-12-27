@@ -1,4 +1,5 @@
 using System.Text.Json;
+using BoardGames.App.Core.Services.Cards;
 using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
@@ -182,13 +183,13 @@ public sealed record BoardSceneState
             Counts = SendsCounts(engine.GameType)
                 ? Enumerable.Range(0, count).Select(i => secret.Contains(i) ? 0 : board.GetCount(i)).ToArray()
                 : [],
-            Clickable = engine.GameType == GameType.Firebreak || engine.GameType.KeepsHandsPrivate() ? [.. clickable.Where(i => i >= 0 && i < count)] : [.. clickable],
+            Clickable = engine.GameType is GameType.Firebreak or GameType.Hanahuda || engine.GameType.KeepsHandsPrivate() ? [.. clickable.Where(i => i >= 0 && i < count)] : [.. clickable],
             ValidDestinations = [.. destinations],
             WinLine = winLine ?? [],
             Fork = [.. view.Fork ?? []],
             Block = [.. view.Block ?? []],
             Draw = [.. view.Draw ?? []],
-            Spotlight = engine.GameType == GameType.Firebreak || engine.GameType.KeepsHandsPrivate() ? [.. (view.Spotlight ?? []).Where(i => i >= 0 && i < count)] : [.. view.Spotlight ?? []],
+            Spotlight = engine.GameType is GameType.Firebreak or GameType.Hanahuda || engine.GameType.KeepsHandsPrivate() ? [.. (view.Spotlight ?? []).Where(i => i >= 0 && i < count)] : [.. view.Spotlight ?? []],
             Selected = view.Selected,
             Hint = view.Hint,
             Heat = BuildHeat(view, board),
@@ -267,7 +268,10 @@ public sealed record BoardSceneState
         if (engine.GameType.KeepsHandsPrivate()) return []; // Seed, picked slot or discard mask
         int move = history[movesPlayed - 1];
         int from = move / 10000 - 1, to = move % 10000;
+        // A Weis kept quiet travels with the card played, and must look like any other card.
+        if (engine.GameType == GameType.Jass && CardTable.IsHandCell(from - JassRules.SilentFrom)) from -= JassRules.SilentFrom;
         // Firebreak button sources encode actions, including the secret shuffle seed.
+        if (engine.GameType == GameType.Hanahuda && from >= HanahudaRules.EndFrom) return [];
         if (engine.GameType == GameType.Firebreak && from != -1) return [];
         return from >= 0 && from != to ? [from, to] : [to];
     }
