@@ -1,0 +1,1 @@
+- New: Botifarra, the partnership card game of Catalonia and Andorra, where the nine beats the ace and the rules say when you must win a trick

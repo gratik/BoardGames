@@ -627,7 +627,7 @@ public static class GameCatalog
             Variants: KonterRules.Variants.Select(v => new GameVariant(v, CardRules.Size)).ToList()),
         new(GameType.Botifarra, "Botifarra", typeof(BotifarraRules), CardRules.Size,
             FirstSide: "First dealer", SecondSide: "Second seat",
-            Icon: "🃏", Tagline: "Catalonia's and Andorra's game for two pairs, where the nine beats the ace and every card has its duty",
+            Icon: "🃏", Tagline: "For two pairs in Catalonia and Andorra: the nine beats the ace, and you must win the trick if you can",
             PlayerCounts: BotifarraRules.PlayerCounts,
             Variants: BotifarraRules.Variants.Select(v => new GameVariant(v, CardRules.Size)).ToList()),
         new(GameType.Kwin, "Kwin", typeof(KwinRules), CardRules.Size,
