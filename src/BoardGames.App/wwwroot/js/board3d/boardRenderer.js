@@ -430,7 +430,7 @@ class BoardRenderer {
         const vertical = this.board.vertical;
         const hoverSize = this.board.hoverSize ?? 0.96; // Carrom's aim points are small
         this.hoverMesh = B.MeshBuilder.CreatePlane('hover', {
-            width: hoverSize, height: vertical ? state.size : hoverSize, sideOrientation: B.Mesh.DOUBLESIDE,
+            width: hoverSize, height: vertical ? (this.board.rows ?? state.size) : hoverSize, sideOrientation: B.Mesh.DOUBLESIDE,
         }, this.scene);
         this.hoverMesh.material = this.mats.glow('#ffffff', 0.16);
         if (!vertical) this.hoverMesh.rotation.x = Math.PI / 2;
@@ -1535,11 +1535,15 @@ class BoardRenderer {
         } else if (pi.type === T.POINTERTAP) {
             if (pi.event.pointerType === 'mouse' && pi.event.button !== 0) return;
             const c = this.pickCell();
+            this.tapped = c;
             if (c >= 0) this.invoke('OnSceneCellClick', this.resolveTarget(c));
         } else if (pi.type === T.POINTERDOUBLETAP) {
             const c = this.pickCell();
             if (c < 0) this.moveCamera(this.home, 450);
             else if (DRAG_GAMES.has(this.state?.game)) this.invoke('OnSceneCellDoubleClick', c);
+            // Two quick clicks come as one tap and one double tap: the second still counts if it is on another cell,
+            // or where clicking a thing again is how to play it.
+            else if (c !== this.tapped || MODERN[this.state?.game]?.pick) { this.tapped = c; this.invoke('OnSceneCellClick', this.resolveTarget(c)); }
         }
     }
 
@@ -1618,6 +1622,8 @@ class BoardRenderer {
 
     pickCell() {
         const scene = this.scene;
+        const near = MODERN[this.state?.game]?.pick?.(this); // thin or crowded pieces: whatever is nearest
+        if (near !== undefined) return near;
         const pick = scene.pick(scene.pointerX, scene.pointerY,
             m => m.isPickable && m.isEnabled() && (m.metadata?.cell !== undefined || !!m.metadata?.pieceRoot));
         if (!pick?.hit) return -1;
@@ -1648,13 +1654,15 @@ class BoardRenderer {
         const target = this.resolveTarget(c);
         const active = c >= 0 && (this.clickable.has(target) || this.pieces.has(c));
         this.canvas.style.cursor = c >= 0 && this.clickable.has(target) ? 'pointer' : 'grab';
+        MODERN[this.state?.game]?.hover?.(this, c);
         if (!this.hoverMesh) return;
         this.hoverMesh.setEnabled(active);
         if (!active) return;
         const p = this.cellPos(c);
         if (this.board.vertical) {
             const size = this.state.size;
-            const top = this.cellPos(c % size), bottom = this.cellPos((size - 1) * size + (c % size));
+            const first = size - (this.board.rows ?? size);
+            const top = this.cellPos(first * size + c % size), bottom = this.cellPos((size - 1) * size + (c % size));
             this.hoverMesh.position.set(p.x, (top.y + bottom.y) / 2, -0.3);
         } else {
             const h = this.board.cells.get(c)?.hover ?? p; // stacked tiles: the top of the piece, not its foot

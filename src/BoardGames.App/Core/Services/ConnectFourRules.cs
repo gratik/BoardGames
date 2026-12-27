@@ -10,23 +10,24 @@ public sealed class ConnectFourRules : IGameRules, IMoveNotation
 {
     public GameType Type => GameType.ConnectFour;
 
-    private int[][]? _winningLines;
+    private readonly Dictionary<(int Size, int Length, int First), int[][]> _lines = new();
 
-    public void InitializeBoard(Board board)
+    public static int FirstRow(Board board) => board.Variant == 1 ? 1 : 0;
+
+    private int[][] Lines(Board board)
     {
-        // Connect Four is typically 7 columns x 6 rows
-        // If we are using the generic Board, we should probably ensure it's configured correctly
-        // but for now let's assume it's initialized with Size=7 (cols) and we'll use 6 as rows.
-        // Wait, Board class has Size. If it's 7x6, how is it represented?
-        // Usually Board.Size is for both width and height if square.
-        // Let's check Board.cs
+        var key = (board.Size, board.WinLength, FirstRow(board));
+        if (!_lines.TryGetValue(key, out var lines))
+            _lines[key] = lines = GenerateWinningLines(board.Size, 1, board.WinLength)
+                .Where(line => line.All(i => i >= FirstRow(board) * board.Size)).ToArray();
+        return lines;
     }
+
+    public void InitializeBoard(Board board) { }
 
     public GameResult CheckResult(Board board, Player playerToMove = Player.None)
     {
-        if (_winningLines == null) _winningLines = GenerateWinningLines(board.Size, 1, board.WinLength);
-
-        foreach (var line in _winningLines)
+        foreach (var line in Lines(board))
         {
             var first = board[line[0]];
             if (first == Player.None) continue;
@@ -45,7 +46,7 @@ public sealed class ConnectFourRules : IGameRules, IMoveNotation
                 return first == Player.X ? GameResult.XWins : GameResult.OWins;
         }
 
-        return board.GetAvailableMoves().Count > 0 ? GameResult.InProgress : GameResult.Draw;
+        return GetValidDestinations(board, -1, Player.X).Count > 0 ? GameResult.InProgress : GameResult.Draw;
     }
 
     public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) => new[] { -1 };
@@ -56,7 +57,6 @@ public sealed class ConnectFourRules : IGameRules, IMoveNotation
 
         var validDestinations = new List<int>();
         int cols = board.Size;
-        int rows = board.Size; // Assuming square for now if not specified otherwise
 
         for (int col = 0; col < cols; col++)
         {
@@ -74,7 +74,7 @@ public sealed class ConnectFourRules : IGameRules, IMoveNotation
     {
         int cols = board.Size;
         int rows = board.Size;
-        for (int row = rows - 1; row >= 0; row--)
+        for (int row = rows - 1; row >= FirstRow(board); row--)
         {
             if (board[row * cols + col] == Player.None)
                 return row;
@@ -85,13 +85,13 @@ public sealed class ConnectFourRules : IGameRules, IMoveNotation
     public void ExecuteMove(Board board, int from, int to, Player player)
     {
         if (from != -1) throw new ArgumentException("Connect Four only supports placement moves (from == -1).");
+        if (to < FirstRow(board) * board.Size || to >= board.CellCount || GetLowestEmptyRow(board, to % board.Size) != to / board.Size)
+            throw new ArgumentException("Choose the lowest empty space in a column.");
         board.MakeMove(to, player, PieceType.Mark);
     }
 
     public int HeuristicEvaluate(Board board, Player maximizer)
     {
-        if (_winningLines == null) _winningLines = GenerateWinningLines(board.Size, 1, board.WinLength);
-
         var result = CheckResult(board);
         if (result == (maximizer == Player.X ? GameResult.XWins : GameResult.OWins)) return 10000;
         if (result == (maximizer == Player.X ? GameResult.OWins : GameResult.XWins)) return -10000;
@@ -100,7 +100,7 @@ public sealed class ConnectFourRules : IGameRules, IMoveNotation
         int score = 0;
         var opponent = maximizer == Player.X ? Player.O : Player.X;
 
-        foreach (var line in _winningLines)
+        foreach (var line in Lines(board))
         {
             int maxCount = 0;
             int oppCount = 0;
@@ -171,9 +171,7 @@ public sealed class ConnectFourRules : IGameRules, IMoveNotation
 
     public int[]? GetWinningLine(Board board)
     {
-        if (_winningLines == null) _winningLines = GenerateWinningLines(board.Size, 1, board.WinLength);
-
-        foreach (var line in _winningLines)
+        foreach (var line in Lines(board))
         {
             var first = board[line[0]];
             if (first == Player.None) continue;

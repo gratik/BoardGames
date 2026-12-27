@@ -26,7 +26,7 @@ public sealed partial class HomeViewModel
     public Player ViewerSide => IsOnline ? Seat : HumanSide; // a spectator is no one: they see no hidden pieces
 
     /// <summary>True when this browser may not move right now (replaying, or not your online turn).</summary>
-    public bool InputLocked => IsReplaying || TutorialBusy || Puzzle is { Status: not PuzzleStatus.Playing } || SharedView is not null
+    public bool InputLocked => HandOff || IsReplaying || TutorialBusy || Puzzle is { Status: not PuzzleStatus.Playing } || SharedView is not null
         || (IsOnline && (Room is null || !Room.IsFull || (Show is null ? _engine.CurrentPlayer != Seat : Seat == Player.None)));
 
     private const string ClientIdKey = "bg_client_id";
@@ -250,6 +250,7 @@ public sealed partial class HomeViewModel
     private async Task AttachRoomAsync(OnlineRoom room, Player seat)
     {
         EndSharedView();
+        ResetSession();
         _cvcScheduler.Cancel();
         ExitReplay();
         EndTutorial();

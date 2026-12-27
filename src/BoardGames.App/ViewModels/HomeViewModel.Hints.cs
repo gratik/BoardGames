@@ -46,6 +46,7 @@ public sealed partial class HomeViewModel
         HintIndex = to % board.CellCount;
         _hintFrom = from >= 0 && from < board.CellCount && from != HintIndex ? from : null;
         (HintMove, HintExplanation) = new HintExplainer(_engine.Rules).Explain(board, player, from, to, InCheck);
+        UsedHint = true;
         NotifyStateChanged();
     }
 

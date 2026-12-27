@@ -1,0 +1,4 @@
+- Better: In Clatter, marbles roll and fall like real ones, and none balances on a single stick
+- Better: In Clatter, Mind the Teeth and Grumpy Donkey, things are bigger, light up as you point near them, and take fewer clicks
+- Better: The timed step in Mind the Teeth and Grumpy Donkey is slower
+- Fixed: The second of two quick clicks on a 3D board was sometimes ignored

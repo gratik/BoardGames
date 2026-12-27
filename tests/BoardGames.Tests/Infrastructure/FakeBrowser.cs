@@ -37,6 +37,7 @@ public sealed class FakeBrowser : IJSRuntime
         object? result = null;
         switch (identifier)
         {
+            case "tttStorage.tableKeys": result = Local.Keys.Where(k => k.StartsWith("bg_table_v1_", StringComparison.Ordinal)).ToArray(); break;
             case "tttStorage.getItem": result = store.GetValueOrDefault((string)args[0]!); break;
             case "tttStorage.setItem": store[(string)args[0]!] = (string)args[1]!; break;
             case "tttStorage.removeItem": store.Remove((string)args[0]!); break;

@@ -62,7 +62,8 @@ public class HintExplainerTests
     {
         var hints = new HintExplainer(new ConnectFourRules()) { TimeLimit = TimeSpan.FromTicks(1) };
         var board = new Board(new BoardConfiguration(7, 4));
-        Assert.Equal(HintExplainer.ComputersChoice, hints.Explain(board, Player.X, -1, 3).Reason);
+        int centreDrop = (board.Size - 1) * board.Size + 3;
+        Assert.Equal(HintExplainer.ComputersChoice, hints.Explain(board, Player.X, -1, centreDrop).Reason);
     }
 
     /// <summary>Whatever is face down or still to be rolled, a hint says nothing about it.</summary>

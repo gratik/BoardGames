@@ -114,11 +114,14 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
         return [.. list.Distinct()];
     }
 
+    /// <summary>Checks both visible choices and encoded computer actions without playing them.</summary>
+    public bool IsLegalAction(Board board, int from, int to, Player player) =>
+        CanAct(board, player) && (GetValidDestinations(board, from, player).Contains(to)
+            || StageOf(board) == Stage.Playing && AllowsHidden(board, player, from, to));
+
     public void ExecuteMove(Board board, int from, int to, Player player)
     {
-        bool allowed = CanAct(board, player) && (GetValidDestinations(board, from, player).Contains(to)
-            || StageOf(board) == Stage.Playing && AllowsHidden(board, player, from, to));
-        if (!allowed) throw new InvalidOperationException("That isn't a move open now.");
+        if (!IsLegalAction(board, from, to, player)) throw new InvalidOperationException("That isn't a move open now.");
         if (StageOf(board) == Stage.Undealt)
         {
             board.SetCount(TurnCellOf(board), (int)Stage.Playing);

@@ -1,0 +1,5 @@
+- New: Save local tables, play a three-round series and practise from earlier moves
+- New: Choose a six-row or seven-row board in Connect Four
+- Better: Find a game for your group and try stronger computer opponents
+- Fixed: Go scoring and passes, chess repetition, Reversi passes and mill captures
+- Fixed: A clock from a two-player game no longer prevents solo undo

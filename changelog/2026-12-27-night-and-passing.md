@@ -1,0 +1,2 @@
+- Fixed: Going back to a saved table during a games night no longer gives its points to the night
+- Fixed: Know Your Onions, Tilewright, Smallholding and Last Marble Standing no longer ask you to pass the screen when there is nothing to hide

@@ -177,7 +177,27 @@ public static partial class GameImport
 
         if (root.TryGetValue("GM", out var gm) && gm[0] != "1") { problem = "That SGF file isn't a game of Go."; return null; }
         int size = 19;
-        if (root.TryGetValue("SZ", out var sz) && !int.TryParse(sz[0].Split(':')[0], out size)) size = -1;
+        if (root.TryGetValue("SZ", out var sz))
+        {
+            var dims = sz[0].Split(':');
+            if (dims.Length > 2 || dims.Length == 2 && dims[0] != dims[1])
+            {
+                problem = "Only square Go boards can be replayed here.";
+                return null;
+            }
+            if (!int.TryParse(dims[0], out size)) size = -1;
+        }
+        double? komi = null;
+        if (root.TryGetValue("KM", out var km))
+        {
+            if (!double.TryParse(km[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var value)
+                || !double.IsFinite(value))
+            {
+                problem = "The Go game's komi is not a valid number.";
+                return null;
+            }
+            komi = value;
+        }
         if (!GoRules.Sizes.Contains(size))
         {
             problem = $"Go here is played on {string.Join(", ", GoRules.Sizes.Select(n => $"{n}×{n}"))}; that game is on {(size > 0 ? $"{size}×{size}" : "a board size this app doesn't know")}.";
@@ -224,6 +244,7 @@ public static partial class GameImport
             Size = size,
             WinLength = size,
             Variant = GoRules.Sizes.ToList().IndexOf(size),
+            Komi = komi,
             Moves = moves,
             Names = [Name(root, "PB", "Black"), Name(root, "PW", "White")],
             Date = root.TryGetValue("DT", out var dt) && DateOnly.TryParse(dt[0].Split(',')[0], System.Globalization.CultureInfo.InvariantCulture, out var d)

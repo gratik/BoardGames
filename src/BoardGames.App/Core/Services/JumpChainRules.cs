@@ -91,8 +91,14 @@ public abstract class JumpChainRules : IGameRules, IAiMoveProvider, IPhaseDescri
         return CanCapture(board, player) ? Jumps(board, from, player) : Steps(board, from, player);
     }
 
-    private IReadOnlyList<int> MovesOf(Board board, Player player) =>
-        AllPoints.Where(p => board[p] == player && DestinationsOf(board, p, player).Any()).ToList();
+    private IReadOnlyList<int> MovesOf(Board board, Player player)
+    {
+        int chain = Chaining(board);
+        if (chain >= 0) return Jumps(board, chain, player).Any() ? [chain] : [];
+        bool forced = CanCapture(board, player);
+        return AllPoints.Where(p => board[p] == player &&
+            (forced ? Jumps(board, p, player) : Steps(board, p, player)).Any()).ToList();
+    }
 
     public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) =>
         !IsValidBoard(board) || ToMove(board) != player || Over(board) ? [] : MovesOf(board, player);
@@ -184,7 +190,7 @@ public abstract class JumpChainRules : IGameRules, IAiMoveProvider, IPhaseDescri
         {
             var copy = board.Clone();
             Apply(copy, m.From, m.To, player);
-            int v = Search(copy, depth - 1, int.MinValue + 1, int.MaxValue - 1, player, QuiescencePlies);
+            int v = Search(copy, Chaining(copy) >= 0 ? depth : depth - 1, int.MinValue + 1, int.MaxValue - 1, player, QuiescencePlies);
             if (v > best) { best = v; bestMoves.Clear(); }
             if (v == best) bestMoves.Add(m);
         }
@@ -193,8 +199,25 @@ public abstract class JumpChainRules : IGameRules, IAiMoveProvider, IPhaseDescri
 
     private static int Encode((int From, int To) m) => (m.From + 1) * 10000 + m.To;
 
-    private List<(int From, int To)> AllMoves(Board board, Player p) =>
-        Over(board) || ToMove(board) != p ? [] : MovesOf(board, p).SelectMany(f => DestinationsOf(board, f, p).Select(t => (f, t))).ToList();
+    private List<(int From, int To)> AllMoves(Board board, Player p)
+    {
+        if (ToMove(board) != p || Quiet(board) >= DrawAfterMoves) return [];
+        int chain = Chaining(board);
+        if (chain >= 0) return Jumps(board, chain, p).Select(t => (chain, t)).ToList();
+
+        // Decide compulsory capture once for the whole side, including at search nodes.
+        var moves = new List<(int, int)>();
+        foreach (int f in AllPoints)
+            if (board[f] == p)
+                foreach (var jump in Graph.Jumps(f))
+                    if (board[jump.Over] == Other(p) && board[jump.To] == Player.None)
+                        moves.Add((f, jump.To));
+        if (moves.Count != 0) return moves;
+        foreach (int f in AllPoints)
+            if (board[f] == p)
+                foreach (int t in Steps(board, f, p)) moves.Add((f, t));
+        return moves;
+    }
 
     /// <summary>How many forced captures past the search depth the computer still follows.</summary>
     private const int QuiescencePlies = 6;

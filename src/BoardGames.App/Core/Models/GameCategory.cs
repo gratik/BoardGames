@@ -187,6 +187,7 @@ public static class GameCategories
         [GameType.Clatter] = GameCategory.Skill,
         [GameType.MindTheTeeth] = GameCategory.Skill,
         [GameType.GrumpyDonkey] = GameCategory.Skill,
+        [GameType.Rattletrap] = GameCategory.Skill,
         [GameType.MarketTown] = GameCategory.CardsAndTiles,
         [GameType.BranchLines] = GameCategory.LinesAndConnections,
         [GameType.Landfall] = GameCategory.Territory,

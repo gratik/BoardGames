@@ -158,5 +158,6 @@ public enum GameType
     Landfall,
     Continents,
     BlackthornManor,
+    Rattletrap,
     PennyDrops
 }

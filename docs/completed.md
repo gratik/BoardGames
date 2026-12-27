@@ -2,6 +2,38 @@
 
 What has been built, fixed or closed, moved here from the [backlog](roadmap.md) on 2026-12-23. Sections keep the numbers they had there, so older notes that name a section still make sense. When a backlog item is finished, move it here with the date and a line on how it was done.
 
+## Rules, bugs and computer play · 2026-12-24
+
+- **9/10 Go.** Imported games preserve komi through scoring, replay, saved state and SGF export. Unsupported rectangular boards are rejected. A legal pass still counts when no placement is possible.
+- **9/10 Chess.** Repetition keys retain only usable en passant captures and surviving castling rights.
+- **8/10 Reversi.** Minimax follows forced passes and scores the continuing position.
+- **8/10 and 6/10 Morabaraba and Chamgonu.** Full boards draw after pending shots. Track the exact broken mills and apply each game's remaking restriction.
+- **8/10 Hnefatafl.** Prioritise immediate escape blocks before limiting the reply search. Attackers value king mobility, proximity, material and corner guards. Further balance work remains on the roadmap.
+- **8/10 solo scores.** Each level plays X on matched seeds. Report clears, final progress and unfinished trials separately. Spider and FreeCell no longer share plans between independent rules instances.
+- **7/10 clock.** Solo sessions leave the clock off while retaining the two-player choice separately from active clock state.
+- **7/10 computer trials.** Seed Medium independently, rotate levels through every seat, count all four partnerships correctly and report W/D/L and completed trials per seat. Samples below ten are inconclusive. Five seeded Reversi histories matched on repeat.
+- **7/10 Alquerque.** Checked mandatory captures for all four openings. Continuing jumps now retain search depth at the root. Medium looks four turns ahead. See the handoff for results and the remaining draw issue.
+- **6/10 hounds.** Medium hounds choose randomly on 9% of moves. Hare, Easy and Hard settings stay unchanged.
+- **6/10 checker.** Weekly matrix runs validate actions and replay across variants, player counts and flat and cubic boards. Strength runs include paired Easy and Hard trials against Medium and report seeds for reversals.
+- **6/10 Connect Four.** Added Classic 7×6 alongside Square 7×7, retaining saved indices. Covered gravity, a full draw and a top-row win.
+- **5/10 Medium.** Under threat, search legal defences and check for any immediate winning reply. A local 8×8×8 direct block took 8 ms.
+- **4/10 Goofspiel.** Discard the last tied pot, explain it in help and report unawarded points.
+- **3/10 Shires and Easy.** Explained both stacks and verified the remaining count. Documented Easy's uniform choice of movable piece followed by destination.
+
+## Platform improvements 2026-12-24
+
+- [x] **Find a game.** Filter the catalogue by seats, estimated time and ease of learning. “Pick for us” suggests a matching setup and shows a sample from the lesson. Time bands are estimates, and some shorter variants fit when the full game does not.
+- [x] **Continue playing.** Each untimed local table has its own browser save with its setup, names, history and last update. Existing saves migrate on load. The lobby offers resume and confirmed discard without showing hidden pieces.
+- [x] **First round.** “Teach me” opens the standard tutorial from a game card. Finish the lesson with an optional unrated round using the chosen setup.
+- [x] **Game night.** Two to six people can choose three local games with individual winners. The scoreboard follows names through seat changes, shares a draw equally and survives reloading between rounds.
+- [x] **Pass the device.** Private local hands, fleets and secret bids wait behind a Ready button when control changes or a table is restored.
+- [x] **Results.** Solo games describe the outcome without inventing a winning opponent. Partnership results name both winners. Numbered deals offer a retry.
+- [x] **Challenge a friend.** Nonograms and FreeCell can share the same starting deal. The link carries the version, game, variant, deal and result summary. No board or move history travels with it. The comparison appears after play and uses self-reported results.
+- [x] **Play both sides.** After an eligible local two-player game, swap seats for the second game with the same settings. The combined score follows each player.
+- [x] **Try another game.** Result cards suggest a related game for the same group, favouring unplayed games, with specific suggestions for Hex and English draughts.
+- [x] **Replay practice.** Pause an eligible finished replay and try a move. The original move and tactical review appear after the attempt. The saved game and ratings stay unchanged.
+- [x] **Join TV.** Pause a two-player public game and choose a side to continue against the computer. Leave practice to return to TV.
+
 ## 1. Correctness
 
 - [x] **"Rejoining the server" kept covering the board** — reported by Barry 2026-12-24. Reproduced on the live site from his computer with no deploy running: his internet connection was losing data (requests to Google and Cloudflare stalled at the same moments), and Blazor waited 30 seconds to notice, then tried to come back over the same stalled connection. The page now notices in 15 seconds, comes back on a new WebSocket, and shows a small note instead of a box unless it takes over 20 seconds. See *The connection* in [architecture.md](architecture.md).
@@ -406,6 +438,7 @@ Where the count stood on 2026-12-20: 136 of 196 countries covered.
 
 - [x] **A version number and a dated changelog** (Barry, 2026-12-27): the foot of the start screen and Help show the version, which opens *What's new*. Each update adds its own file to `changelog/`, so threads working side by side don't conflict, and the version (`2026.12.27.3`: the day, and how many updates it had) is worked out from them. The days since March were filled in from the commits.
 - [x] **Game review for smaller mistakes** (Barry, 2026-12-24): the review now marks dropped pieces (*?*, "Ba3 lost a knight or bishop after bxa3"), missed captures (*?!*), clearly worse positions and moves that let the other side force a win. Each game has its own scale (`ReviewScale`): pieces, boxes, seeds, steps in a race, the rules' own score, or the solved answer (Nim, Hare and Hounds, Mū Tōrere). A verdict needs two depths of search to agree. It also covers ten more games: Reversi, Dots and Boxes, Mancala, Toguz Korgool, Shogi, Janggi, Fanorona, Y, Pegbridge and Threeways, and the new chess relatives except Senterej. Checked on whole computer games, where the strong side gets few marks and the easy side many. In Chess, Stockfish was asked about 31 marked moves from games still in the balance: it clearly agreed with 24 and disagreed with 2. A review takes up to about two seconds a move in the slowest games, and shows which move it is at.
+- [x] **A computer that can finish a won game** in Makruk, Sittuyin, Shatar, Senterej and Zamma (Barry, 2026-12-27): once clearly ahead, Medium and Hard now look for the mate itself. They drive the king to the edge, know how many moves a Thai or Burmese count has left, avoid positions the game has already been in, and in Senterej leave a beaten side two pieces, as its last one needs only seven moves for a draw. In Zamma, Medium looks further ahead once few pieces are left. Medium against Easy, 40 games each, wins before and after: Makruk 23 and 38, Sittuyin 27 and 38, Senterej 10 and 36, Shatar 37 and 40. Zamma was already winning whole games, but with three mullahs against one Medium won 4 of 12 endings and now wins all 12. Easy still only looks one move ahead, so it can still let a win slip.
 
 ## Rules filled in
 
@@ -483,6 +516,9 @@ Our own versions of five family games of the 1960s and 70s, each with its own na
 - [x] **Mind the Teeth** (2026-12-24, like the 1975 Jaws game): junk with weights and a hook on the steady-hand panel.
 - [x] **Grumpy Donkey** (2026-12-24, like Buckaroo): weight, balance and a gentle hand, with a new lowering control.
 - [x] **The Penny Drops** (2026-12-27, like Downfall): a stand-up board with five notched wheels that turn for both players, for 2. First to the bottom or in order, with the far side shown or hidden. Trial games stalled until something had to fall every turn; now a game takes about 25 turns, moving first gives no edge, and Medium beats Easy 390 to 10 and Hard beat Medium 16 to 0.
+- [x] **Rattletrap** (2026-12-27, like Mouse Trap; Barry asked for realistic physics and more reasons to play again): a new wall every game that everyone rebuilds, a marble with weight, spin and bounce, aiming with a steady hand, and no die. No player is knocked out.
+- [x] **Clatter: marbles balanced on a single stick** (reported by Barry 2026-12-27, fixed the same day): the marbles moved on a grid. They now roll and fall by a small physics model (`MarbleTube`), and in 400 test games none came to rest with fewer than two things holding it. Medium was rewritten to suit, and the short tube holds 20 marbles, which leaves neither the first nor the second player much ahead.
+- [x] **Clatter, Mind the Teeth and Grumpy Donkey: hard to select, place and remove things** (reported by Barry 2026-12-27, fixed the same day): the pointer takes whatever is nearest and lights it up, things are drawn larger, the skill panel opens as soon as a piece or place is picked, and the marker and rope are slower. The second of two quick clicks was also being lost, in every 3D game: it now counts when it lands on another cell.
 
 ## Making it more fun (suggested and approved 2026-12-24)
 

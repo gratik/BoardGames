@@ -143,6 +143,7 @@ public class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDescriber
         if (MustRemove(board) != Player.None) return GameResult.InProgress;
 
         // Twelve each can fill all 24 points while placing (Morabaraba): nobody can move, a draw.
+        if (_men * 2 == Points.Length && !EmptyPoints(board).Any()) return GameResult.Draw;
         if (playerToMove != Player.None && IsPlacing(board, playerToMove) && !PlacePoints(board).Any()) return GameResult.Draw;
 
         // A player who cannot move on their turn loses.

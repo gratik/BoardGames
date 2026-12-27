@@ -15,7 +15,7 @@ namespace BoardGames.App.Core.Services;
 /// counting of moves.
 /// </para>
 /// </summary>
-public abstract class HeritageChessRules : IGameRules, IAiMoveProvider, IMoveNotation, IPositionHistoryRules, IPhaseDescriber
+public abstract class HeritageChessRules : IGameRules, IHistoryAiMoveProvider, IMoveNotation, IPositionHistoryRules, IPhaseDescriber
 {
     public abstract GameType Type { get; }
 
@@ -236,13 +236,15 @@ public abstract class HeritageChessRules : IGameRules, IAiMoveProvider, IMoveNot
 
     // ── The computer ────────────────────────────────────────────────
 
-    public virtual int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
+    public int? ChooseAiMove(Board board, Player player, Difficulty difficulty) => ChooseAiMove(board, player, difficulty, []);
+
+    public virtual int? ChooseAiMove(Board board, Player player, Difficulty difficulty, IReadOnlyList<Board> positions)
     {
         if (!IsValidBoard(board) || GetAvailableMoves(board, player).Count == 0) return null;
-        return Search(board, player, difficulty, _ => true);
+        return Search(board, player, difficulty, positions, _ => true);
     }
 
-    protected int? Search(Board board, Player player, Difficulty difficulty, Func<(int From, int To), bool> allowed)
+    protected int? Search(Board board, Player player, Difficulty difficulty, IReadOnlyList<Board> positions, Func<(int From, int To), bool> allowed)
     {
         var (depth, nodes, slack) = difficulty switch
         {
@@ -250,12 +252,35 @@ public abstract class HeritageChessRules : IGameRules, IAiMoveProvider, IMoveNot
             Difficulty.Medium => (2, 60_000, 25),
             _ => (6, 250_000, 4),
         };
-        var rated = Game(board).Rate(Snapshot(board), HeritageChess.SideOf(player), depth, nodes, slack).Where(m => allowed((m.From, m.To))).ToList();
+        var game = Game(board);
+        var s = Snapshot(board);
+        int side = HeritageChess.SideOf(player);
+        // A won game still has to be finished, and a mate is further off than these levels look.
+        if (difficulty != Difficulty.Easy && game.Finishing(s) == side) (depth, nodes, slack) = (20, difficulty == Difficulty.Medium ? 100_000 : 250_000, 4);
+        var rated = game.Rate(s, side, depth, nodes, slack, StorySoFar(board, player, positions)).Where(m => allowed((m.From, m.To))).ToList();
         if (rated.Count == 0) return null;
         var near = rated.Where(m => m.Score >= rated[0].Score - slack).ToList();
         var pick = near[Random.Next(near.Count)];
         return (Cell(pick.From) + 1) * 10000 + Cell(pick.To);
     }
+
+    /// <summary>What the search should know of the game so far.</summary>
+    protected virtual HeritageChess.Story StorySoFar(Board board, Player toMove, IReadOnlyList<Board> positions)
+    {
+        var seen = new HashSet<long>();
+        for (int i = positions.Count - 1, side = HeritageChess.SideOf(toMove); i > 0 && !Irreversible(positions[i - 1], positions[i]); i--)
+            seen.Add(HeritageChess.MarkOf(Snapshot(positions[i - 1]), side = -side));
+        return new(DrawnAt(board, toMove), Seen: seen);
+    }
+
+    /// <summary>The plies from here to the end of the count that is running, or null when nobody counts.</summary>
+    private int? DrawnAt(Board board, Player toMove) =>
+        Counting(board, toMove) is { } mine ? 2 * (mine.Limit - mine.Count) - 1
+        : Counting(board, Opponent(toMove)) is { } theirs ? 2 * (theirs.Limit - theirs.Count) : null;
+
+    /// <summary>The moves a side would have if the count against a bare king began here, or null when it wouldn't.</summary>
+    protected static int? MovesToMate(int[] s, int side, Func<int[], int, int> limit) =>
+        HeritageChess.Bare(s, -side) && !s.Any(p => Math.Abs(p) == HeritageChess.Pawn) ? limit(s, side) - s.Count(p => p != 0) : null;
 
     // ── The Thai and Burmese count ──────────────────────────────────
     //

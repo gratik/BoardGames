@@ -209,7 +209,9 @@ public sealed class GameEngine : IGameEngine
         // For now, I'll assume it returns an encoded move or I'll update it soon.
         int encodedMove = Mode == GameMode.PvC && Style != AiStyle.None
             ? _aiPlayer.ChooseStyledMove(Board, CurrentPlayer, _currentRules, Style, _moveHistory.Count > 0 ? _moveHistory[^1] : null)
-            : _aiPlayer.ChooseMove(Board, CurrentPlayer, MoveDifficulty, _currentRules);
+            : _currentRules is IHistoryAiMoveProvider
+                ? _aiPlayer.ChooseMove(Board, CurrentPlayer, MoveDifficulty, _currentRules, _positions)
+                : _aiPlayer.ChooseMove(Board, CurrentPlayer, MoveDifficulty, _currentRules);
         int from = (encodedMove / 10000) - 1;
         int to = encodedMove % 10000;
 
@@ -304,7 +306,9 @@ public sealed class GameEngine : IGameEngine
         if (availableMoves.Count == 0) return false;
         if (!availableMoves.Contains(-1)) return true;
 
-        return _currentRules.GetValidDestinations(board, -1, player).Count > 0;
+        // Go requires an explicit pass even when every empty intersection is illegal.
+        return _currentRules is GoRules && _currentRules.GetValidDestinations(board, GoRules.PassFrom, player).Count > 0
+            || _currentRules.GetValidDestinations(board, -1, player).Count > 0;
     }
 
     private async Task NotifyGameStateChangedAsync()

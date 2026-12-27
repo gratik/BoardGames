@@ -59,7 +59,7 @@ public static class GameExport
         const string Letters = "abcdefghijklmnopqrstuvwxyz";
         int size = game.Size;
         var text = new StringBuilder("(;GM[1]FF[4]CA[UTF-8]AP[BoardGames:1]RU[Chinese]");
-        text.Append($"SZ[{size}]KM[{GoRules.KomiFor(size).ToString(System.Globalization.CultureInfo.InvariantCulture)}]");
+        text.Append($"SZ[{size}]KM[{(game.Komi ?? GoRules.KomiFor(size)).ToString(System.Globalization.CultureInfo.InvariantCulture)}]");
         text.Append($"PB[{Escape(Name(game, 0, "Black"))}]PW[{Escape(Name(game, 1, "White"))}]");
         if (game.Date is { } date) text.Append($"DT[{date}]");
         if (result != GameResult.InProgress)

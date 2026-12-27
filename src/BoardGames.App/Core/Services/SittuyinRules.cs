@@ -30,7 +30,7 @@ public sealed class SittuyinRules : HeritageChessRules, IGameActions, IConcealin
     public static bool IsSquare(int cell) => cell is >= Size and < 9 * Size && cell % Size < Columns;
     public static int HandCell(Player player, int slot) => (player == Player.X ? 9 * Size : 0) + slot;
 
-    private static readonly H Chess = new() { Queens = H.QueenMove.Ferz, PromotionRank = 0, MarkedPromotion = true };
+    private static readonly H Chess = new() { Queens = H.QueenMove.Ferz, PromotionRank = 0, MarkedPromotion = true, MovesToMate = (s, side) => MovesToMate(s, side, Limit) };
 
     protected override H Game(Board board) => Chess;
 
@@ -157,9 +157,9 @@ public sealed class SittuyinRules : HeritageChessRules, IGameActions, IConcealin
         return (from, free[Random.Next(free.Count)]);
     }
 
-    public override int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
+    public override int? ChooseAiMove(Board board, Player player, Difficulty difficulty, IReadOnlyList<Board> positions)
     {
-        if (!IsValidBoard(board) || !Placing(board)) return base.ChooseAiMove(board, player, difficulty);
+        if (!IsValidBoard(board) || !Placing(board)) return base.ChooseAiMove(board, player, difficulty, positions);
         return PlaceOne(board, player, difficulty != Difficulty.Easy) is { } p ? (p.From + 1) * 10000 + p.To : null;
     }
 

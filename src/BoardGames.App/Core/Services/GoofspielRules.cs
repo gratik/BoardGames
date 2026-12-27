@@ -173,6 +173,7 @@ public sealed class GoofspielRules : IGameRules, IAiMoveProvider, IPhaseDescribe
         int round = Round(board);
         if (round >= Cards)
         {
+            board.SetCount(PotCell, 0);
             board.UndoMove(PrizeCell);
             Set(board, TurnCell, Player.None, PieceType.None, 1);
             return;
@@ -306,8 +307,13 @@ public sealed class GoofspielRules : IGameRules, IAiMoveProvider, IPhaseDescribe
         return $"{last}Round {Round(board)} of {Cards}: the prize is worth {Prize(board)}{pot}. Click a card from your hand to bid it.{bids}";
     }
 
-    public string? DescribeResult(Board board, Func<Player, string> name) =>
-        "Scores: " + string.Join(", ", PlayerTurns.InPlay(PlayersIn(board)).OrderByDescending(p => ScoreOf(board, p)).Select(p => $"{name(p)} {ScoreOf(board, p)}"));
+    public string? DescribeResult(Board board, Func<Player, string> name)
+    {
+        var players = PlayerTurns.InPlay(PlayersIn(board));
+        int lost = Cards * (Cards + 1) / 2 - players.Sum(p => ScoreOf(board, p));
+        return "Scores: " + string.Join(", ", players.OrderByDescending(p => ScoreOf(board, p)).Select(p => $"{name(p)} {ScoreOf(board, p)}"))
+            + (lost > 0 ? $". Unawarded points: {lost}" : "");
+    }
 
     /// <summary>"Shuffled the prizes", "Bid a card" (it's face down), and the last bid of a round shows them all.</summary>
     public string? Describe(Board before, Board after, int from, int to, Player mover)

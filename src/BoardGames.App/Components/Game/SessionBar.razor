@@ -1,0 +1,39 @@
+@using BoardGames.App.ViewModels
+@if (Vm.LocalSeries is { } run && !Vm.ShowResetAnim && !Vm.IsOnline && Vm.SharedView == null)
+{
+    var totals = run.Standings(Vm.Engine.Result);
+    var over = Vm.Engine.Result != GameResult.InProgress;
+    <section class="session" aria-label="Scoreboard">
+        <strong>@(run.Games.Length == 2 ? "Both sides" : "Game night") · @(run.Round+1)/@run.Games.Length</strong>
+        @foreach(int i in Enumerable.Range(0,totals.Length).OrderByDescending(i => totals[i]))
+        {
+            <span>@run.Names[i] <b>@totals[i].ToString("0.##")</b></span>
+        }
+        @if (over && run.Last)
+        {
+            <strong>🏆 @string.Join(" & ",run.Names.Where((_,i)=>totals[i]==totals.Max()))</strong>
+        }
+        else if (over)
+        {
+            <button class="btn btn-primary btn-sm" @onclick="Vm.NextRoundAsync">Next · @GameCatalog.DisplayName(run.Games[run.Round+1])</button>
+        }
+    </section>
+}
+@if (Vm.Practice)
+{
+    <div class="session">
+        <strong>@(Vm.FriendChallenge == null ? "Unrated practice" : "Friend challenge · unrated")</strong>
+        @if (Vm.BranchFeedback != null) { <span role="status">@Vm.BranchFeedback</span> }
+        <button class="btn btn-sm btn-outline" @onclick="Vm.LeavePracticeAsync">@(Vm.ReturnToTv ? "Back to TV" : "Leave practice")</button>
+    </div>
+}
+@if (Vm.CanBranch && Vm.ReplayToMove is { } mover)
+{
+    <div class="session"><strong>What would you play?</strong>
+        <button class="btn btn-primary btn-sm" @onclick="() => Vm.PlayPositionAsync(mover)">Try this position</button>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public HomeViewModel Vm { get; set; } = default!;
+}

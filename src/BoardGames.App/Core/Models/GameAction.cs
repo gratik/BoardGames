@@ -14,12 +14,14 @@ namespace BoardGames.App.Core.Models;
 /// tight (0–1), and the three pushes it returns, as digits, are added to <paramref name="From"/>.
 /// </param>
 /// <param name="Hand">Any other skill move: the control to run first, whose result is added to <paramref name="From"/> in the same way.</param>
-public sealed record GameAction(string Label, int From, int To, bool Primary = false, int? Cell = null, double? Steady = null, HandControl? Hand = null);
+/// <param name="AtOnce">Begin it as soon as its <paramref name="Cell"/> has been picked, without a second click. Letting go of the control leaves the pick, so another can be tried.</param>
+public sealed record GameAction(string Label, int From, int To, bool Primary = false, int? Cell = null, double? Steady = null, HandControl? Hand = null, bool AtOnce = false);
 
 /// <summary>
 /// A steady-hand control (wwwroot/js/steady.js) that a skill move asks for before it is played.
 /// </summary>
 /// <param name="Kind">"steady": three pushes timed against a swaying marker, returned as three digits, each 0 (dead centre) to 9.
+/// "drop": a marble swinging to and fro over a mark, let go once; returns 0 to 20, how far to the left (0) or right (20) of the mark, 10 being dead on.
 /// "lower": something lowered on a rope, stopped once; returns one digit, 0 (just touching) to 9 (dropped from high up, or let down with a bump).</param>
 /// <param name="Title">What to do, in a few words.</param>
 /// <param name="Feel">How it feels, shown beside the title.</param>

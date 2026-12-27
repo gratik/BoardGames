@@ -94,6 +94,7 @@
         </button>
     }
     </div>
+    @if (Local is not null) { <TableShelf Vm="Local" /> }
 
     @* Your own games first: the ones you starred and the ones you played last. *@
     @if (Favourites.Count > 0)
@@ -159,18 +160,19 @@
             }
             </div>
             <div class="lobby-traits" role="group" aria-label="Help me choose">
-                <select class="lobby-trait @(_party is null ? null : "is-active")" aria-label="How many players" @bind="_party">
-                    <option value="">Any players</option>
-                    @foreach (var party in Enum.GetValues<GameParty>())
+                <select class="lobby-trait @(_seats == 0 ? null : "is-active")" aria-label="How many players" @bind="_seats">
+                    <option value="0">Any players</option>
+                    <option value="1">Just me (solo games)</option>
+                    @for (int n = 2; n <= 6; n++)
                     {
-                        <option value="@party">@GameTraits.Name(party)</option>
+                        <option value="@n">@n players</option>
                     }
                 </select>
-                <select class="lobby-trait @(_length is null ? null : "is-active")" aria-label="How long a game takes" @bind="_length">
-                    <option value="">Any length</option>
-                    @foreach (var length in Enum.GetValues<GameLength>())
+                <select class="lobby-trait @(_time == 0 ? null : "is-active")" aria-label="How long a game takes" @bind="_time">
+                    <option value="0">Any length</option>
+                    @foreach (int minutes in new[] { 5, 15, 30 })
                     {
-                        <option value="@length">@GameTraits.Name(length)</option>
+                        <option value="@minutes">About @minutes min or less</option>
                     }
                 </select>
                 <select class="lobby-trait @(_ease is null ? null : "is-active")" aria-label="How hard it is to learn" @bind="_ease">
@@ -193,11 +195,27 @@
                     var kind = category;
                     <button class="lobby-chip @(_category == kind ? "is-active" : null)" aria-pressed="@(_category == kind ? "true" : "false")"
                             @onclick="() => _category = _category == kind ? null : kind">
-                        @GameCategories.Name(kind) <span class="lobby-chip-count">@GameCatalog.All.Count(g => GameCategories.For(g.Type) == kind)</span>
+                        @GameCategories.Name(kind) <span class="lobby-chip-count">@GameCatalog.All.Count(g => GameCategories.For(g.Type) == kind && Fits(g))</span>
                     </button>
                 }
             </div>
         </div>
+        @if (Local is not null && _pick is { } pick && Shown(pick))
+        {
+            var v = PlayOptions.VariantFor(pick,_time);
+            <div class="pick" role="status">
+                <strong>@pick.Icon @pick.Name · @SeatsText(pick) · about @PlayOptions.Minutes(pick.Type,v) min</strong>
+                <p>@pick.Tagline</p>
+                @if (pick.Variants is { } rules) { <p><strong>@rules[v].Name</strong></p> }
+                @if (BoardGames.App.Core.Tutorials.TutorialCatalog.For(pick.Type)?.Steps.FirstOrDefault(s => !s.IsInfo) is { } example)
+                {
+                    <p><small>From the lesson · @example.Text</small></p>
+                }
+                <button class="btn btn-primary btn-sm" @onclick="() => Local.PickTableAsync(pick.Type,_seats,v)">Play</button>
+                <button class="btn btn-outline btn-sm" @onclick="() => Local.PickTableAsync(pick.Type,_seats,v,true)">Teach me</button>
+                <button class="btn btn-ghost btn-sm" @onclick="Surprise">Pick again</button>
+            </div>
+        }
         @if (!GameCatalog.All.Any(Shown))
         {
             <p class="lobby-no-match" role="status">No games match@(_query.Length > 0 ? $" “{_query}” with these choices" : " all of these choices").
@@ -214,7 +232,7 @@
             bool current = game.Type == Current;
             <div class="lobby-card-wrap" hidden="@(!Shown(game))">
             <button class="lobby-card @(current ? "is-current" : null)" style="--card-hue:@((i * 47 + 210) % 360)"
-                    @onclick="() => OnPick.InvokeAsync(game.Type)" aria-label="@(current && InProgress ? $"Continue {game.Name}" : $"Play {game.Name}")">
+                    @onclick="() => PickAsync(game)" aria-label="@(current && InProgress && _seats == 0 && _time == 0 ? $"Continue {game.Name}" : $"Play {game.Name}")">
                 <span class="lobby-card-art" aria-hidden="true">
                     @if (Shipped.Contains(game.Type))
                     {
@@ -229,12 +247,21 @@
                 <span class="lobby-card-body">
                     <span class="lobby-card-name">@game.Name</span>
                     <span class="lobby-card-tagline">@game.Tagline</span>
+                    @if (Local is not null)
+                    {
+                        var choice = Math.Max(0,PlayOptions.VariantFor(game,_time));
+                        <small class="estimate">@SeatsText(game) · ~@PlayOptions.Minutes(game.Type, choice) min @(choice > 0 ? "· " + game.Variants![choice].Name : "")</small>
+                    }
                 </span>
-                @if (current && InProgress)
+                @if (current && InProgress && _seats == 0 && _time == 0)
                 {
                     <span class="lobby-badge">Continue</span>
                 }
             </button>
+            @if (Local is not null)
+            {
+                <button class="learn" aria-label="Teach me @game.Name" @onclick="() => Local.PickTableAsync(game.Type,_seats,Math.Max(0,PlayOptions.VariantFor(game,_time)),true)">Teach me</button>
+            }
             @if (OnToggleFavourite.HasDelegate)
             {
                 bool starred = Favourites.Contains(game.Type);
@@ -290,28 +317,48 @@
     private string _query = "";
     private GameCategory? _category;
 
-    private GameParty? _party;
-    private GameLength? _length;
     private GameEase? _ease;
 
     private bool Shown(GameDescriptor game) =>
         (_category is null || GameCategories.For(game.Type) == _category)
-        && (_party is not { } party || GameTraits.Suits(game, party))
-        && (_length is null || GameTraits.Length(game.Type) == _length)
-        && (_ease is null || GameTraits.Ease(game.Type) == _ease)
-        && GameCategories.Matches(game, _query);
+        && Fits(game);
 
-    private bool Filtered => _query.Length > 0 || _category is not null || _party is not null || _length is not null || _ease is not null;
+    private bool Filtered => _seats != 0 || _time != 0 || _query.Length > 0 || _category is not null || _ease is not null;
 
-    private Task SurpriseAsync() => OnSurprise.InvokeAsync(GameCatalog.All.Where(Shown).Select(g => g.Type).ToList());
+    /// <summary>With a group size or time chosen, the suggestion shows here, set up to fit them; otherwise the start dialog offers it.</summary>
+    private Task SurpriseAsync()
+    {
+        if (Local is null || (_seats == 0 && _time == 0))
+            return OnSurprise.InvokeAsync(GameCatalog.All.Where(Shown).Select(g => g.Type).ToList());
+        Surprise();
+        return Task.CompletedTask;
+    }
+
+    [Parameter] public BoardGames.App.ViewModels.HomeViewModel? Local { get; set; }
+    private int _seats, _time;
+    private GameDescriptor? _pick;
+    private string SeatsText(GameDescriptor g) => g.Solo ? "Solo" : (_seats > 1 ? _seats.ToString() : string.Join(", ",g.SupportedPlayerCounts)) + " players";
+    private bool Fits(GameDescriptor g) => PlayOptions.Fits(g,_seats)
+        && (_ease is null || GameTraits.Ease(g.Type) == _ease)
+        && PlayOptions.VariantFor(g,_time) >= 0 && GameCategories.Matches(g,_query);
+
+    private Task PickAsync(GameDescriptor g) => Local != null && (_seats != 0 || _time != 0)
+        ? Local.PickTableAsync(g.Type,_seats,PlayOptions.VariantFor(g,_time)) : OnPick.InvokeAsync(g.Type);
+    private void Surprise()
+    {
+        var options = GameCatalog.All.Where(Shown).ToList();
+        if (options.Count > 1 && _pick != null) options.Remove(_pick);
+        if (options.Count > 0) _pick = options[Random.Shared.Next(options.Count)];
+    }
+
 
     private void ClearFilters()
     {
         _query = "";
         _category = null;
-        _party = null;
-        _length = null;
         _ease = null;
+        _seats = _time = 0;
+        _pick = null;
     }
 
     [Inject] private IServiceProvider Services { get; set; } = default!;

@@ -103,6 +103,9 @@ public sealed class MinimaxStrategy : IAiStrategy
             return rules.HeuristicEvaluate(board, maximiser);
 
         var sources = rules.GetAvailableMoves(board, currentPlayer);
+        // A non-terminal Reversi position can require a pass. Only placements consume search depth.
+        if (rules.Type == GameType.Othello && rules.GetValidDestinations(board, -1, currentPlayer).Count == 0)
+            return Minimax(board, maximiser, !isMaximising, alpha, beta, depth, maxDepth, rules);
 
         if (isMaximising)
         {

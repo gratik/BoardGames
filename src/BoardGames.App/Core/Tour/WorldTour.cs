@@ -329,6 +329,8 @@ public static class WorldTour
                 "A quick game of picking one card and passing the rest on, in the family of Sushi Go! by the Australian designer Phil Walker-Harding."),
             new(GameType.Lapidary, "France", "2014",
                 "A race to build up a jeweller's shop, in the family of Splendor by the French designer Marc André."),
+            new(GameType.Rattletrap, "United States", "1963",
+                "Mice, cheese and a wall of contraptions, in the family of Mouse Trap, which Ideal brought out in 1963."),
             new(GameType.Clatter, "United States", "1967",
                 "Marbles held up in a tube by sticks, in the family of KerPlunk, which Eddy Goldfarb and Rene Soriano invented and Ideal first sold in 1967."),
             new(GameType.GrumpyDonkey, "United States", "1970",

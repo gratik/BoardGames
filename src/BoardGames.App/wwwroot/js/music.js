@@ -250,6 +250,7 @@ window.bgMusic = (function () {
         Clatter: 'marimbaplaza',
         MindTheTeeth: 'cooljazz',
         GrumpyDonkey: 'polder',
+        Rattletrap: 'skiffle',
         MarketTown: 'lute',
         BranchLines: 'skiffle',
         Landfall: 'shanty',

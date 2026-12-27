@@ -11,23 +11,22 @@ namespace BoardGames.App.Core.Services;
 /// stick, and if nothing falls you may pull one more. Every marble that comes out at the bottom lands in your tray,
 /// and the fewest wins. (With one stick a turn, whoever got the last ones lost whatever anyone did.)
 /// <para>
-/// Nothing is left to chance once the tube is filled. The tube is five marbles across (a square without its
-/// corners) and ten high. A marble rests on a stick or on another marble. With neither under it, it falls; on
-/// another marble it rolls off to a side that is open below. Layers of sticks cross each other by turns, and a
-/// stick holds up everything along its line, so what a pull lets go can be worked out by looking.
+/// Nothing is left to chance once the tube is filled: the marbles roll and fall as <see cref="MarbleTube"/> works
+/// out, the same way every time. One on a single stick rolls off it, so what holds a marble is two sticks, a stick
+/// and the glass, or its neighbours. Layers of sticks cross each other by turns.
 /// </para>
 /// <para>
-/// 25×25 grid. Rows 0 to 9: the tube, the top level first, a column for each upright line, the count being which
-/// marble it is. Rows 10 and 11: the sticks, five to a layer from the bottom one up. Row 12: the players' trays,
-/// the stick picked and how many the last pull let go.
+/// 25×25 grid. Rows 0 to 2: the marbles, a column each, the count being how far across, up and back it lies
+/// (<see cref="MarbleTube.Scale"/> to a marble's width, with <see cref="Zero"/> added). Rows 3 and 4: the sticks, five
+/// to a layer from the bottom one up. Row 5: the players' trays, the stick picked and how many the last pull let go.
 /// </para>
 /// </summary>
 public sealed class ClatterRules(Random random) : TableGame(random)
 {
     public ClatterRules() : this(new Random()) { }
 
-    public const int Size = 25, Across = 5, Columns5 = Across * Across, High = 10, MostLayers = 6, SticksInRow = 15;
-    public const int StickCells = 10 * Size, TrayCells = 12 * Size, PickedCell = TrayCells + 10, DroppedCell = TrayCells + 11, LastCell = TrayCells + 12, AgainCell = TrayCells + 13;
+    public const int Size = 25, Across = MarbleTube.Lines, MostLayers = MarbleTube.MostLayers, SticksInRow = 15, MostMarbles = 24, Zero = 5_000;
+    public const int StickCells = 3 * Size, TrayCells = 5 * Size, PickedCell = TrayCells + 10, DroppedCell = TrayCells + 11, LastCell = TrayCells + 12, AgainCell = TrayCells + 13;
     public const int PullFrom = 5_000, StopFrom = 5_001;
 
     public static readonly int[] PlayerCounts = [2, 3, 4];
@@ -40,107 +39,42 @@ public sealed class ClatterRules(Random random) : TableGame(random)
     // ── Where things lie ────────────────────────────────────────────
 
     public static int Layers(Board board) => board.Variant == 1 ? 4 : MostLayers;
-    public static int Marbles(Board board) => board.Variant == 1 ? 18 : 24;
+    public static int Marbles(Board board) => board.Variant == 1 ? 20 : 24;
     /// <summary>Lines left empty in each layer of five.</summary>
     private const int Gaps = 2;
-    /// <summary>The cell of a place in the tube: level 0 at the bottom, column z × 5 + x.</summary>
-    public static int TubeCell(int level, int column) => (High - 1 - level) * Size + column;
     /// <summary>A stick's cell: its layer (0 the lowest) and which of the five it is.</summary>
     public static int StickCell(int stick) => StickCells + stick / SticksInRow * Size + stick % SticksInRow;
     public static int TrayCell(Player p) => TrayCells + (int)p - 1;
     private static bool IsStick(int cell) => cell >= StickCells && cell < TrayCells && cell % Size < SticksInRow;
-    private static int StickAt(int cell) => (cell / Size - 10) * SticksInRow + cell % Size;
-    /// <summary>Whether a column is inside the round tube: the corners aren't.</summary>
-    public static bool InTube(int column) => column is not (0 or 4 or 20 or 24);
+    private static int StickAt(int cell) => (cell / Size - 3) * SticksInRow + cell % Size;
 
     // ── The tube ────────────────────────────────────────────────────
 
-    /// <summary>The marbles and sticks, small enough to copy a great many times.</summary>
-    public sealed class Tube
+    public static MarbleTube Read(Board board)
     {
-        public readonly byte[] At = new byte[High * Columns5]; // which marble is at level × 25 + column, or 0
-        public uint Sticks;
-
-        public Tube Copy() { var t = new Tube { Sticks = Sticks }; At.CopyTo(t.At, 0); return t; }
-
-        /// <summary>Whether a stick lies right under this place. Even layers run across (one z), odd ones away from you (one x).</summary>
-        public bool Held(int level, int column) => level < MostLayers && (Sticks >> level * Across + (level % 2 == 0 ? column / Across : column % Across) & 1) != 0;
-
-        /// <summary>Lets everything fall and roll until it is still; returns how many came out.</summary>
-        public int Settle()
+        var t = new MarbleTube(MostMarbles);
+        double At(int cell) => (board.GetCount(cell) - Zero) / (double)MarbleTube.Scale;
+        for (int m = 0; m < MostMarbles; m++)
         {
-            int lost = 0;
-            for (bool moved = true; moved;)
-            {
-                moved = false;
-                for (int level = 0; level < High; level++)
-                    for (int column = 0; column < Columns5; column++)
-                    {
-                        int place = level * Columns5 + column;
-                        if (At[place] == 0 || Held(level, column)) continue;
-                        if (level == 0) { At[place] = 0; lost++; moved = true; continue; }
-                        int to = At[place - Columns5] == 0 ? column : RollsTo(level, column);
-                        if (to < 0) continue;
-                        At[place - Columns5 - column + to] = At[place];
-                        At[place] = 0;
-                        moved = true;
-                    }
-            }
-            return lost;
+            if (board.GetPiece(m) != PieceType.Pawn) continue;
+            (t.In[m], t.X[m], t.Y[m], t.Z[m]) = (true, At(m), At(Size + m), At(2 * Size + m));
         }
-
-        private int RollsTo(int level, int column)
-        {
-            for (int k = 0; k < 4; k++)
-            {
-                // The side tried first depends only on the place, so the same tube always falls the same way.
-                int way = (k + level + column) % 4, x = column % Across + (way == 0 ? 1 : way == 2 ? -1 : 0), z = column / Across + (way == 1 ? 1 : way == 3 ? -1 : 0);
-                if (x < 0 || x >= Across || z < 0 || z >= Across) continue;
-                int side = z * Across + x;
-                if (InTube(side) && At[level * Columns5 + side] == 0 && !Held(level, side) && At[(level - 1) * Columns5 + side] == 0) return side;
-            }
-            return -1;
-        }
-
-        public ulong Fingerprint()
-        {
-            ulong h = 14695981039346656037UL ^ Sticks;
-            foreach (byte m in At) h = (h ^ (m == 0 ? 0u : 1u)) * 1099511628211;
-            return h;
-        }
-
-        public int Pull(int stick) { Sticks &= ~(1u << stick); return Settle(); }
-        public bool Empty => Array.TrueForAll(At, m => m == 0);
-
-        /// <summary>How many marbles lie straight on a stick.</summary>
-        public int Resting(int stick)
-        {
-            int level = stick / Across, line = stick % Across, n = 0;
-            for (int k = 0; k < Across; k++) if (At[level * Columns5 + (level % 2 == 0 ? line * Across + k : k * Across + line)] != 0) n++;
-            return n;
-        }
-    }
-
-    public static Tube Read(Board board)
-    {
-        var t = new Tube();
-        for (int level = 0; level < High; level++) for (int c = 0; c < Columns5; c++) t.At[level * Columns5 + c] = (byte)board.GetCount(TubeCell(level, c));
         for (int s = 0; s < MostLayers * Across; s++) if (board.GetPiece(StickCell(s)) == PieceType.Rook) t.Sticks |= 1u << s;
         return t;
     }
 
-    private static void Write(Board board, Tube t)
+    private static void Write(Board board, MarbleTube t)
     {
-        for (int level = 0; level < High; level++)
-            for (int c = 0; c < Columns5; c++)
-            {
-                int m = t.At[level * Columns5 + c], cell = TubeCell(level, c);
-                if (m == board.GetCount(cell)) continue;
-                board.UndoMove(cell);
-                if (m > 0) Set(board, cell, Player.None, PieceType.Pawn, m);
-            }
+        static int Place(double v) => (int)Math.Round(v * MarbleTube.Scale) + Zero;
+        for (int m = 0; m < MostMarbles; m++)
+        {
+            if (t.In[m]) Set(board, m, Player.None, PieceType.Pawn, Place(t.X[m]));
+            else board.UndoMove(m);
+            board.SetCount(Size + m, t.In[m] ? Place(t.Y[m]) : 0);
+            board.SetCount(2 * Size + m, t.In[m] ? Place(t.Z[m]) : 0);
+        }
         for (int s = 0; s < MostLayers * Across; s++)
-            if ((t.Sticks >> s & 1) == 0) board.UndoMove(StickCell(s));
+            if (!t.Has(s)) board.UndoMove(StickCell(s));
             else Set(board, StickCell(s), Player.None, PieceType.Rook, s + 1);
     }
 
@@ -158,21 +92,22 @@ public sealed class ClatterRules(Random random) : TableGame(random)
         {
             // Every layer has gaps, so no layer is a dam by itself. A marble that finds its way right through while the
             // tube is being filled goes back in at the top; a lattice too open to hold them all is thrown away.
-            var t = new Tube();
+            var t = new MarbleTube(MostMarbles);
             for (int layer = 0; layer < Layers(board); layer++)
                 foreach (int k in Shuffled(Across, rng).Skip(Gaps)) t.Sticks |= 1u << layer * Across + k;
-            int inside = 0;
-            for (int go = 0; go < 400 && inside < Marbles(board); go++)
+            double top = Layers(board) * MarbleTube.LayerGap + 1;
+            for (int go = 0; go < 12 && t.Count < Marbles(board); go++)
             {
-                int c = rng.Next(Columns5);
-                if (!InTube(c) || t.At[(High - 1) * Columns5 + c] != 0) continue;
-                t.At[(High - 1) * Columns5 + c] = (byte)(inside + 1);
-                // The one that comes out may be another: number them all again afterwards.
-                inside += 1 - t.Settle();
-                int n = 0;
-                for (int place = 0; place < t.At.Length; place++) if (t.At[place] != 0) t.At[place] = (byte)++n;
+                // A handful at a time, one above the other.
+                int dropped = 0;
+                for (int m = 0; m < Marbles(board); m++)
+                {
+                    if (t.In[m]) continue;
+                    (t.In[m], t.X[m], t.Y[m], t.Z[m]) = (true, rng.NextDouble() * 3 - 1.5, top + 3 + 0.8 * dropped++, rng.NextDouble() * 3 - 1.5);
+                }
+                t.Settle();
             }
-            if (inside < Marbles(board)) continue;
+            if (t.Count < Marbles(board)) continue;
             Write(board, t);
             break;
         }
@@ -212,7 +147,7 @@ public sealed class ClatterRules(Random random) : TableGame(random)
         // Nothing fell on the first pull of the turn: they may pull once more.
         bool again = lost == 0 && board.GetCount(AgainCell) == 0;
         board.SetCount(AgainCell, again ? 1 : 0);
-        if (t.Empty) Finish(board); else if (!again) SetTurn(board, After(board, player));
+        if (t.Count == 0) Finish(board); else if (!again) SetTurn(board, After(board, player));
     }
 
     /// <summary>Marbles in the tray count against you.</summary>
@@ -230,12 +165,12 @@ public sealed class ClatterRules(Random random) : TableGame(random)
         var sticks = SticksIn(t.Sticks).ToList();
         int pick;
         if (difficulty == Difficulty.Hard) pick = Ahead(t, again, PlayersIn(board));
+        else if (difficulty == Difficulty.Medium) pick = Careful(t, sticks, again);
         else
         {
-            // Easy goes by what lies on a stick; Medium sees roughly what a pull lets go. Neither thinks of the turns to come.
-            pick = difficulty == Difficulty.Easy ? sticks.MinBy(s => t.Resting(s) + Random.NextDouble() * 4)
-                : sticks.MinBy(s => t.Copy().Pull(s) * (0.6 + 0.8 * Random.NextDouble()) + Random.NextDouble());
-            if (again && (Random.Next(2) == 0 || t.Resting(pick) > 0 && t.Copy().Pull(pick) > 0)) pick = -1;
+            // Easy goes by what lies on a stick, and stops or not as it feels.
+            pick = sticks.MinBy(s => t.Resting(s) + Random.NextDouble() * 4);
+            if (again && (Random.Next(2) == 0 || t.Resting(pick) > 0)) pick = -1;
         }
         if (pick < 0) return Encode(StopFrom, AgainCell);
         int cell = StickCell(pick);
@@ -243,14 +178,36 @@ public sealed class ClatterRules(Random random) : TableGame(random)
     }
 
     /// <summary>
+    /// Medium: sees roughly what each pull lets go, and tries to leave the next player with no good choice: whoever has
+    /// three idle sticks (or six, or none) before them and pulls one or two will leave some for the other.
+    /// </summary>
+    private int Careful(MarbleTube t, List<int> sticks, bool again)
+    {
+        double Leaves(int idle) => idle % 3 == 0 ? 1 : 0;
+        int idle = Idle(t), best = again ? -1 : sticks[0];
+        double top = again ? Leaves(idle) : double.NegativeInfinity;
+        foreach (int s in sticks)
+        {
+            var next = t.Copy();
+            int lost = next.Pull(s), left = Idle(next);
+            double value = -lost * (0.7 + 0.6 * Random.NextDouble()) + (lost == 0 && !again ? Math.Max(Leaves(left), Leaves(left - 1)) : Leaves(left)) + Random.NextDouble() * 0.6;
+            if (value > top) (best, top) = (s, value);
+        }
+        return best;
+    }
+
+    /// <summary>Sticks that hold nothing: pulling them is sure to be quiet.</summary>
+    private static int Idle(MarbleTube t) => SticksIn(t.Sticks).Count(s => t.Resting(s) == 0);
+
+    /// <summary>
     /// Hard: looks as many pulls ahead as the time allows, everyone else taken to be playing against it. Every tube has
     /// so many quiet pulls in it, and choosing between one and two a turn decides who is left with the noisy ones.
     /// Returns the stick, or -1 to stop.
     /// </summary>
-    private int Ahead(Tube now, bool again, int players)
+    private int Ahead(MarbleTube now, bool again, int players)
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        const int allowed = 700;
+        const int allowed = 600;
         var order = SticksIn(now.Sticks).OrderBy(_ => Random.Next()).ToList();
         if (again) order.Insert(0, -1);
         int best = order[0];
@@ -266,7 +223,7 @@ public sealed class ClatterRules(Random random) : TableGame(random)
         return best;
 
         // What a pull (or stopping) is worth to us: marbles the others catch, less those we catch, from here on.
-        double After(Tube t, int turn, bool second, int stick, int depth)
+        double After(MarbleTube t, int turn, bool second, int stick, int depth)
         {
             if (stick < 0) return Search(t, (turn + 1) % players, false, depth - 1);
             var next = t.Copy();
@@ -275,15 +232,17 @@ public sealed class ClatterRules(Random random) : TableGame(random)
             return gain + (lost == 0 && !second ? Search(next, turn, true, depth - 1) : Search(next, (turn + 1) % players, false, depth - 1));
         }
 
-        double Search(Tube t, int turn, bool second, int depth)
+        double Search(MarbleTube t, int turn, bool second, int depth)
         {
-            if (depth <= 0 || t.Sticks == 0 || clock.ElapsedMilliseconds > allowed) return 0;
+            if (t.Sticks == 0 || clock.ElapsedMilliseconds > allowed) return 0;
+            // No further: with three idle sticks, or none, whoever is to pull is likely to be left with a noisy one.
+            if (depth <= 0) return second || Idle(t) % 3 != 0 ? 0 : turn == 0 ? -1 : 1.0 / (players - 1);
             // With the same sticks gone the marbles may lie differently, so the place of each goes into the key.
             var key = (t.Fingerprint(), turn, second, depth);
             if (seen.TryGetValue(key, out double known)) return known;
             double found = second ? After(t, turn, true, -1, depth) : turn == 0 ? double.NegativeInfinity : double.PositiveInfinity;
             // Quiet pulls that leave the same tube are the same move; of the noisy ones, only the few quietest are worth a look.
-            var tries = SticksIn(t.Sticks).Select(s => { var c = t.Copy(); return (Stick: s, Lost: c.Pull(s)); }).OrderBy(x => x.Lost).ToList();
+            var tries = SticksIn(t.Sticks).Select(s => (Stick: s, Lost: clock.ElapsedMilliseconds > allowed ? 0 : t.Copy().Pull(s))).OrderBy(x => x.Lost).ToList();
             foreach (var (stick, lost) in tries.Take(Math.Max(3, tries.Count(x => x.Lost == 0))).Take(6))
             {
                 double v = After(t, turn, second, stick, depth);
@@ -302,7 +261,7 @@ public sealed class ClatterRules(Random random) : TableGame(random)
     protected override string? Hint(Board board, Player player, Func<Player, string> name)
     {
         if (board.GetCount(PickedCell) is var picked and > 0)
-            return $"{Count(Read(board).Resting(StickAt(picked - 1)))} on this stick. Press the button to pull it out, or pick another.";
+            return $"{Count(Read(board).Resting(StickAt(picked - 1)))} resting on this stick. Press the button (or click it again) to pull it out, or pick another.";
         if (board.GetCount(AgainCell) > 0) return "Nothing fell, so you may pull one more, or stop there. How many quiet ones are left for the others?";
         return "Click a stick to see what rests on it. Every marble that falls out is yours, and you want as few as you can.";
     }
@@ -320,14 +279,14 @@ public sealed class ClatterRules(Random random) : TableGame(random)
     // ── How the cells look ──────────────────────────────────────────
 
     public override int Columns(int size) => Size;
-    public override int Rows(int size) => 13;
+    public override int Rows(int size) => 6;
     public override bool MarksEveryChoice => false;
     public override (string Glyph, bool Tinted) TurnIcon(Player side) => ("●", true);
 
     public override string Label(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
         if (piece == PieceType.None) return "";
-        if (cell < StickCells) return $"A marble, level {High - cell / Size}, across {cell % Size % Across + 1}, back {cell % Size / Across + 1}";
+        if (cell < StickCells) return "A marble in the tube";
         if (IsStick(cell)) return char.ToUpperInvariant(NameOf(StickAt(cell))[0]) + NameOf(StickAt(cell))[1..];
         return owner == Player.None ? "" : $"Player {(int)owner} has caught {Count(count)}";
     }

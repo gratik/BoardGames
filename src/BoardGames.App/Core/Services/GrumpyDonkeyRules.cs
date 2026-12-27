@@ -137,7 +137,7 @@ public sealed class GrumpyDonkeyRules(Random random) : TableGame(random)
         if (Landing(board) is not (var to and >= 0)) yield break;
         int thing = board.GetCount(ThingCell), high = Highest(Read(board).With(thing, to % Size), thing);
         yield return new GameAction($"Lower the {Load[thing].Name}", LowerFrom, to, Primary: true, Cell: to,
-            Hand: new HandControl("lower", "Stop it in the green", Room(high), (high + 1) / 10.0, 0.32 + 0.04 * Load[thing].Weight, PlainLower, "Gently does it", "Oh dear…"));
+            Hand: new HandControl("lower", "Stop it in the green", Room(high), (high + 1) / 10.0, 0.2 + 0.025 * Load[thing].Weight, PlainLower, "Gently does it", "Oh dear…"), AtOnce: true);
     }
 
     protected override IEnumerable<int> SkillDestinations(Board board, Player player, int from) =>

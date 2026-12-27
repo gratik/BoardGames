@@ -18,6 +18,41 @@ public class GoofspielTests
     private static void Deal(G rules, Board board, int seed = 5) => rules.ExecuteMove(board, G.DealFrom + seed, G.PrizeCell, Player.X);
     private static void Bid(G rules, Board board, Player p, int value) => rules.ExecuteMove(board, -1, G.HandCell(p, value), p);
 
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void FinalTieDiscardsThePot(int players)
+    {
+        var (rules, board) = NewGame(players, 1);
+        Deal(rules, board);
+        for (int i = 1; i <= 13; i++)
+            foreach (var p in PlayerTurns.InPlay(players)) Bid(rules, board, p, i);
+        Assert.Equal(0, G.Pot(board));
+        Assert.Equal(GameResult.Draw, rules.CheckResult(board));
+        Assert.Contains("Unawarded points: 91", rules.DescribeResult(board, p => p.ToString()));
+    }
+
+    [Fact]
+    public void FinalTieKeepsPreviouslyAwardedPoints()
+    {
+        var (rules, board) = NewGame(2, 1);
+        Deal(rules, board);
+        int first = G.Prize(board);
+        Bid(rules, board, Player.X, 2);
+        Bid(rules, board, Player.O, 1);
+        int second = G.Prize(board);
+        Bid(rules, board, Player.X, 1);
+        Bid(rules, board, Player.O, 2);
+        for (int i = 3; i <= 13; i++)
+        {
+            Bid(rules, board, Player.X, i);
+            Bid(rules, board, Player.O, i);
+        }
+        Assert.Equal(first, G.ScoreOf(board, Player.X));
+        Assert.Equal(second, G.ScoreOf(board, Player.O));
+        Assert.Contains($"Unawarded points: {91 - first - second}", rules.DescribeResult(board, p => p.ToString()));
+    }
+
     [Fact]
     public void Deal_TurnsUpAPrize()
     {
