@@ -61,6 +61,7 @@ public class HomeViewModelTvTests
     [Fact]
     public async Task Tv_MovesOnToADifferentGame_AndKeepsTheScore_WithoutCountingAnything()
     {
+        Timing.LeaveTheTestQueue();
         var vm = Create(out _);
         await vm.InitializeAsync();
         vm.TvMoveDelayMs = 1;
@@ -82,6 +83,7 @@ public class HomeViewModelTvTests
     [Fact]
     public async Task ChoosingAMode_EndsTv()
     {
+        Timing.LeaveTheTestQueue();
         var vm = Create(out _);
         await vm.InitializeAsync();
         await vm.StartTvAsync();
@@ -95,6 +97,7 @@ public class HomeViewModelTvTests
     [Fact]
     public async Task TheLogo_StopsTv_AndShowsTheStartScreen()
     {
+        Timing.LeaveTheTestQueue();
         var vm = Create(out _);
         await vm.InitializeAsync();
         await vm.StartTvAsync();

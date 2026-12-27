@@ -198,4 +198,120 @@ public class BranchLinesTests
         Assert.True(r.CanPay(0, line, 1, 2));
         Assert.False(r.CanPay(0, line, 1, 3)); // that would be engines alone, a payment of its own
     }
+
+    // ── Ferries, tunnels and stations ───────────────────────────────
+
+    private static Railway Fuller(int players = 2)
+    {
+        var r = Railway.Deal(players, new Random(4), fuller: true);
+        for (int k = 0; k < players; k++) r.Do(new(Kind.Keep, 7), Rng);
+        r.Turn = 0;
+        foreach (var h in r.Hand) Array.Clear(h);
+        return r;
+    }
+
+    private const int Red = 1, Green = 4;
+
+    [Fact]
+    public void AFerry_TakesItsEngines_AndAnyColour()
+    {
+        var r = Fuller();
+        int line = Line("Swansea", "Penzance"); // five long, with two engines
+        r.Hand[0][Green] = 6; r.Hand[0][Engine] = 1;
+        Assert.False(r.CanPay(0, line, Green));
+        r.Hand[0][Engine] = 2;
+        Assert.True(r.CanPay(0, line, Green));
+        r.Do(new(Kind.Build, line, Green), Rng);
+        Assert.Equal((1, 3, 0, 10), (r.Owner[line], r.Hand[0][Green], r.Hand[0][Engine], r.Points[0]));
+        var plain = Started();
+        plain.Hand[0][Green] = 9;
+        Assert.False(plain.CanPay(0, line, Green)); // red in the simple game
+    }
+
+    [Theory]
+    [InlineData(new[] { 2, 3, 5 }, 0)]
+    [InlineData(new[] { 4, 3, 5 }, 1)]
+    [InlineData(new[] { 4, 0, 5 }, 2)]
+    public void ATunnel_CostsMore_ForEachCardTurnedUpThatMatches(int[] turned, int more)
+    {
+        int line = Line("Manchester", "Sheffield"); // grey, two long
+        var r = Fuller();
+        r.Hand[0][Green] = 3; r.Hand[0][Engine] = 1;
+        r.Pack.AddRange(turned);
+        r.Do(new(Kind.Build, line, Green), Rng);
+        if (more == 0) { Assert.Equal((1, 1, 1), (r.Owner[line], r.Hand[0][Green], r.Turn)); return; }
+        Assert.Equal((Phase.Digging, more, 0, 3), (r.Now, r.More, r.Owner[line], r.Hand[0][Green]));
+        var stopped = r.Copy();
+        stopped.Do(new(Kind.Stop), Rng);
+        Assert.Equal((0, 3, 1, 1), (stopped.Owner[line], stopped.Hand[0][Green], stopped.Hand[0][Engine], stopped.Turn));
+        Assert.Equal(more == 1 ? [new(Kind.Dig, 0), new(Kind.Dig, 1), new(Kind.Stop)] : new RailMove[] { new(Kind.Dig, 1), new(Kind.Stop) }, r.Options());
+        r.Do(r.Options()[0], Rng);
+        Assert.Equal((1, 0, more == 1 ? 1 : 0), (r.Owner[line], r.Hand[0][Green], r.Hand[0][Engine]));
+    }
+
+    [Fact]
+    public void ATunnelPaidInEngines_CountsOnlyEngines()
+    {
+        var r = Fuller();
+        r.Hand[0][Engine] = 2;
+        r.Pack.AddRange([4, 0, 5]);
+        r.Do(new(Kind.Build, Line("Manchester", "Sheffield"), Engine), Rng);
+        Assert.Equal((Phase.Digging, 1), (r.Now, r.More));
+        Assert.Equal([new RailMove(Kind.Stop)], r.Options());
+    }
+
+    [Fact]
+    public void AStation_BorrowsOneLine_ForTheTickets_AndCostsMoreEachTime()
+    {
+        var r = Fuller();
+        r.Held[0] = [Array.FindIndex(Tickets, t => (Cities[t.A], Cities[t.B]) == ("Penzance", "Birmingham"))];
+        r.Held[1] = [];
+        foreach (var (a, b, owner) in new[] { ("Exeter", "Penzance", 1), ("Bristol", "Exeter", 2), ("Birmingham", "Bristol", 1) }) r.Owner[Line(a, b)] = owner;
+        int worth = Tickets[r.Held[0][0]].Points;
+        Assert.Equal(-worth, r.TicketScore(0));
+        Assert.Equal(1, r.StationCost(0));
+        r.Hand[0][Red] = 1;
+        r.Do(new(Kind.Station, Array.IndexOf(Cities, "Exeter"), Red), Rng);
+        Assert.Equal((worth, 2, 2, 0, 1), (r.TicketScore(0), r.StationsLeft(0), r.StationCost(0), r.Hand[0].Sum(), r.Turn));
+        Assert.Equal([Line("Bristol", "Exeter")], r.Borrowed(0));
+        Assert.Equal(worth + 8, r.Totals()[0] - r.Points[0] - (r.Longest(0) >= r.Longest(1) ? LongestBonus : 0));
+        r.Turn = 0;
+        r.Hand[0][Red] = 1;
+        Assert.False(r.CanPayStation(0, Red));
+        r.Hand[0][Engine] = 1;
+        Assert.True(r.CanPayStation(0, Red));
+        Assert.DoesNotContain(r.Options(), m => m.Kind == Kind.Station && Cities[m.What] == "Exeter"); // one to a town
+    }
+
+    [Fact]
+    public void TheTownCells_AreFreeAndDifferent()
+    {
+        var cells = Enumerable.Range(0, Cities.Length).Select(R.TownCell).ToList();
+        Assert.Equal(cells.Count, cells.Distinct().Count());
+        Assert.All(cells, c => Assert.InRange(c, Lines.Length, 6 * R.Size - 1));
+    }
+
+    [Theory, InlineData(2, Difficulty.Medium), InlineData(3, Difficulty.Easy), InlineData(5, Difficulty.Medium), InlineData(2, Difficulty.Hard)]
+    public void TheComputersFinishTheFullerGame_AndNoCardIsLost(int players, Difficulty level)
+    {
+        for (int seed = 0; seed < (level == Difficulty.Hard ? 1 : 6); seed++)
+        {
+            var rules = new R(new Random(seed));
+            var board = new Board(new BoardConfiguration(R.Size, R.Size) { Players = players, Variant = 1 });
+            rules.InitializeBoard(board);
+            rules.ExecuteMove(board, R.DealFrom + seed, board.CellCount - 1, Player.X);
+            for (int k = 0; k < (level == Difficulty.Hard ? 60 : 4000) && rules.CheckResult(board) == GameResult.InProgress; k++)
+            {
+                var p = R.ToAct(board);
+                Assert.All(rules.GetActions(board, p), a => Assert.Contains(a.To, rules.GetValidDestinations(board, a.From, p)));
+                Assert.False(string.IsNullOrWhiteSpace(rules.DescribePhase(board, p)));
+                int move = rules.ChooseAiMove(board, p, level)!.Value;
+                Assert.Contains(move % 10000, rules.GetValidDestinations(board, move / 10000 - 1, p));
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+                var r = rules.Read(board);
+                Assert.Equal(110, r.Hand.Sum(h => h.Sum()) + r.Pack.Count + r.Used.Sum() + r.Open.Count(c => c > 0));
+            }
+            if (level != Difficulty.Hard) Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+        }
+    }
 }

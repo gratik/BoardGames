@@ -5,6 +5,15 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 ## 2026-12-27
 
 - **Mus**. Added best of three with games on the slate, four kings and four aces, optional Juego Real and a number picker for bets and raises.
+- [x] **Kharbga** (2026-12-27): the sand game of Tunisia, Libya (*siza*) and Algeria, from kharbga.com and a report by Al Jazeera, with the children's five rows. Hard won 22 of 24 games against Medium.
+- [x] **Taken pieces in Dara and Shax** (2026-12-27): their trays stayed empty, because the tally compared with a start position whose pieces were still in hand. `CapturedPieces.LostFrom` counts for games like these.
+- [x] **Fiji** (2026-12-27): counted for Lafo. Basil Thomson (*The Fijians*, 1908) says the game was Fijian first, as *lavo*.
+- **Hnefatafl balance.** Hard attackers keep diagonal lines intact and spot exposed kings in Tablut. Against Hard defenders, 11×11 wins rose from 15 to 40 in 120 (seeds 700–759), Tablut from 26 to 52 in 120 (820–879). Each seed was paired with the seed 10,000 higher and the two swapped. Win rates have roughly ±9 percentage points of uncertainty.
+
+- **Two-suit Spider.** Medium won 10/20 deals instead of 3/20 (101–120). It values columns it can empty and builds longer sequences in suit before dealing.
+
+- **Okey 101.** Hard waits before giving opponents sets to extend and counts which tiles can still complete a set. Against Medium it improved from 608 to 686 wins in 1,200 one-deal games (seeds 1000–1599, both seats, roughly ±3 percentage points).
+
 - **Truco (Argentina).** Added the two-player and partnership game to 30 on the shared Spanish card table with separate Envido and Truco bets and computer players that sample unseen cards.
 - [x] **Backlog brought up to date** (Barry, 2026-12-27): checked against what is built. Finished and repeated entries came out, the 16 countries without a game are in one list, and the world coverage counts were worked out again.
 - [x] **No music at four tables** (2026-12-27): Tilewright, Whispers at Court, Market Town and Continents named a style that `music.js` didn't have, so nothing played. Found during Firebreak's browser checks. `ScriptSanityTests` now checks every game's style.
@@ -551,6 +560,8 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Sneezing Dragons** (2026-12-27): a bigger pack with twenty more cards, in the manner of the first expansion, as two more rule sets. It is for 2 to 5, not 6. The still later expansions are left out on purpose.
 - [x] **Five Hundred** (2026-12-27): the game for two, each with ten cards in hand and five face up on five face-down ones.
 - [x] **Zsírozás** (2026-12-27): the four calls partners may make to each other when it is the other's turn, as a rule set.
+- [x] **Branch Lines** (2026-12-27): ferries, tunnels and stations, as a second rule set on the same map. With it a player can hold 13 tickets at most.
+- [x] **Landfall** (2026-12-27): open trading (several goods at once, offers in answer to an offer, and asking the others for offers) as a second rule set, and a larger island for five and six, with building between turns, as a third.
 
 ## Modern games (from 2026-12-24)
 

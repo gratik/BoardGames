@@ -599,6 +599,7 @@ window.tttSound = (function () {
         Sittuyin: { voice: 'bell', tune: 'pentatonic', root: 64, beat: 0.12, land: knock(740, 160), capture: knock(460, 120) },
         Shax: { voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.13, land: clack(1500), capture: knock(900, 150) },
         Dara: { voice: 'marimba', tune: 'pentatonic', root: 60, beat: 0.13, land: knock(300, 70), capture: knock(700, 160) },
+        Kharbga: { voice: 'oud', tune: 'minor', root: 50, beat: 0.13, land: knock(360, 80), capture: knock(760, 160) },
         Zamma: { voice: 'oud', tune: 'minor', root: 55, beat: 0.13, land: knock(420, 100), capture: knock(800, 160) },
         Sueca: {
             voice: 'lute', tune: 'minor', root: 57, beat: 0.11,

@@ -202,6 +202,7 @@ public static class GameSources
             [GameType.OrchardEcho] = new("Czech Games Edition", "https://www.czechgames.com/games/codenames"),
             [GameType.EchoCave] = new("OpenMind: Black Box, the first scientific board game", "https://www.bbvaopenmind.com/en/blackbox-the-first-scientific-board-game/"),
             [GameType.KoiKoi] = new("Wikipedia: Hanafuda", "https://en.wikipedia.org/wiki/Hanafuda"),
+            [GameType.Kharbga] = new("Al Jazeera: Kharbga in Tunisia (in Arabic, 2022)", "https://www.aljazeera.net/lifestyle/2022/10/28/%D9%84%D8%B9%D8%A8%D8%A9-%D8%A7%D9%84%D8%AE%D8%B1%D8%A8%D9%82%D8%A9-%D9%81%D9%8A-%D8%AA%D9%88%D9%86%D8%B3-%D9%85%D9%84%D8%A7%D8%B0-%D9%83%D8%A8%D8%A7%D8%B1-%D8%A7%D9%84%D8%B3%D9%86"),
             [GameType.Lafo] = new("Te Papa: Game of Lafo, Vavau", "https://collections.tepapa.govt.nz/object/211353"),
             [GameType.Hanahuda] = new("Palauan Language Online: Palauan Hanahuda", "https://tekinged.com/hanahuda/")
         };

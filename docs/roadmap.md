@@ -17,8 +17,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 - [ ] **Game review: position in the piece games** — Chess, Xiangqi, Janggi, Shogi, Draughts and the other capturing games are weighed on pieces alone, so a move that only weakens the position (a broken king's shelter, a bad pawn structure) isn't mentioned. Each would need its own judge of position, checked against a strong engine.
 - [ ] **Game review for the games it still skips** — Go, Bao, Omweso, Amazons, Yoté, Senterej and Chinese Checkers aren't reviewed at all (scored at the end, several choices to a turn, or more than two players).
-- [ ] **A stronger Spider computer** — on eight matched deals, Medium two-suit wins rose from zero to two. Four suits still cleared no runs. Check a larger sample and review how the computer uses empty columns before dealing.
-- [ ] **8/10 — Hnefatafl balance.** The new attacker improved from 1 to 7 Hard wins in 30 on seed 402. Defenders still win more often. Check further seeds and look for missed containment tactics in both variants.
+- [ ] **Four-suit Spider** — Medium cleared eight runs on deals 101–120, up from none, but all eight came on one deal. Check more deals and look for ways to uncover the last hidden cards.
 - [ ] **7/10 — Alquerque draws.** After tuning, 23 of 30 Medium games drew on seed 402. Review endgame cycles and the two choices after 27→20. Only add a defensive puzzle if a missed escape is confirmed.
 - [ ] **First playtest.** Give new players three tasks without coaching. Find a short game for three, learn the first turn, then switch games and recover the first one. Record where they hesitate, whether the first move succeeds and whether they choose another round. Use that feedback to revisit the ranking.
 
@@ -26,6 +25,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
+- [ ] **Kharbga**. Add the exchange, by agreement, of one stone for two of the other side's. Its steps are on kharbga.com.
 - [ ] **Truco**. Add Flor, a second Real envido, best of three, partner signals, six players, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
 - [ ] **Mus**. Partner signals, ten kings, games for three, five or six players and letting a partner raise after a see without adding a confirmation to every bet.
 - [ ] **Firebreak**. Stations are unlimited, with no relocation. Event targets are chosen by the holder between reveals. A flare chain still resolves in one move.
@@ -50,16 +50,14 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Sho**: six players, and the names and calls for the numbers. After killing the other side's last stack the extra throw is always given; some don't.
 - [ ] **Anywoli**: a player with no seeds misses a turn, and repeated positions end the game. Both are the app's choice, as the source doesn't say.
 - [ ] **Dala**: the source leaves open what two threes in one move take; the app takes one piece.
-- [ ] **Okey**: Hard plays no better than Medium in Okey 101 (47% of 120 games).
-- [ ] **Remi pe tablă**: in Remi etalat, opening from 45 points and the bonus for the turned-up tile, as one Romanian site has them. Hard plays no better than Medium there (51% of 120 games).
+- [ ] **Remi pe tablă**: in Remi etalat, opening from 45 points and the bonus for the turned-up tile, as one Romanian site has them. Hard won 627/1,200 against Medium (one deal, seeds 1000–1599, both seats). A trial counting live draws won 637 with two draws, too close to justify a change.
 - [ ] **Last Marble Standing**: the original's rule that only the slide just pushed stays put (ours rests the last three, as games didn't end otherwise).
 - [ ] **The Penny Drops**: the original's game for two pairs, two sets of pennies each. In the original a turn need not drop anything (ours must when it can, as games didn't end otherwise).
 - [ ] **Face Facts**: typing questions of your own.
 - [ ] **Mind the Teeth** and **Grumpy Donkey**: online, the steady-hand results are trusted from the player's browser.
 - [ ] **Rattletrap**: the original's board of squares with a die, building one set machine piece by piece, and being out once caught, were left out on purpose. The aim is trusted from the player's browser online. The move list and the win tune tell how a run ends a moment before the marble lands.
 - [ ] **Market Town**: showing or hiding the Watchdog by choice (it always guards), holding coins back, and the action cards of the later sets.
-- [ ] **Branch Lines**: the ferries, tunnels and stations of the later maps.
-- [ ] **Landfall**: offers of several kinds of goods at once, offers by the players whose turn it isn't, and the larger island for five and six.
+- [ ] **Landfall**: the others can make offers only when they are asked, not at any moment of someone's turn, and the larger island always has open trading.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
@@ -67,10 +65,10 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 180 of 196 countries have a game, 16 to go ([world-coverage.md](world-coverage.md)). What is known about each is in the next section.
+- [ ] **Fill the gaps** — 182 of 196 countries have a game, 14 to go ([world-coverage.md](world-coverage.md)). What is known about each is in the next section.
 - [ ] **Dates still to research:** 43 entries have no recorded year, so they sit in the undated group at the end. Searched on 27 December 2026 without a reliable first record: Janggi, Shatar, Mū Tōrere, Morabaraba, Sueca, Briscola (its French parent Brusquembille has rules from 1718), Pyramid, Bulls and Cows. Leads: La Loubère's book on Siam (1691) for Makruk, whose text has not been checked; Richard Jobson (1623) for mancala in West Africa; Skeat (1900) for congkak. Fill in `Year` in `GameOrigins` and the source in `GameSources.Dates`.
 
-## The 16 countries still without a game
+## The 14 countries still without a game
 
 A game counts for every country where it is traditionally played (Barry's choice). A source is needed before a game is built or a country counted.
 
@@ -83,7 +81,7 @@ Leads to follow:
 
 Searched without finding a game tied to the country:
 
-- [ ] **Andorra** (no source that Mus is played there), **Monaco** (none for Briscola), **Libya** (none for Tâb), **Timor-Leste** (none for Sueca), **Fiji**
+- [ ] **Andorra** (no source that Mus is played there), **Monaco** (none for Briscola), **Timor-Leste** (none for Sueca)
 
 Still to research:
 

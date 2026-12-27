@@ -58,6 +58,7 @@ public static class GameTraits
         [GameType.PegSolitaire] = (GameLength.Quick, GameEase.Easy),
         [GameType.Shax] = (GameLength.Medium, GameEase.Easy),
         [GameType.Dara] = (GameLength.Medium, GameEase.Easy),
+        [GameType.Kharbga] = (GameLength.Medium, GameEase.Easy),
         [GameType.Zamma] = (GameLength.Medium, GameEase.Easy),
 
         [GameType.Go] = (GameLength.Medium, GameEase.Hard),
@@ -224,7 +225,7 @@ public static class GameTraits
     public static string Players(GameDescriptor game)
     {
         if (game.Solo) return "1 player";
-        int min = game.SupportedPlayerCounts.Min(), max = game.SupportedPlayerCounts.Max();
+        int min = game.SupportedPlayerCounts.Min(), max = Math.Max(game.SupportedPlayerCounts.Max(), game.Variants?.Max(v => v.Players?.Max() ?? 0) ?? 0);
         return min == max ? $"{min} players" : $"{min} to {max} players";
     }
 }

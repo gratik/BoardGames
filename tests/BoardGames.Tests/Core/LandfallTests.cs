@@ -19,21 +19,30 @@ public class LandfallTests
     }
 
     private static readonly Random Rng = new(3);
+    private static readonly IslandMap M = IslandMap.Small;
+    private const int EachInBank = 19;
+    private static int Corners => M.Corners;
+    private static int Edges => M.Edges;
+    private static int Lands => M.Lands;
+    private static int[][] CornersOf => M.CornersOf;
+    private static int[][] LandsAt => M.LandsAt;
+    private static int[] HarbourAt => M.HarbourAt;
+    private static (int A, int B)[] Ends => M.Ends;
 
-    private static (R Rules, Board Board) NewGame(int players = 3, int seed = 7)
+    private static (R Rules, Board Board) NewGame(int players = 3, int seed = 7, int variant = 0)
     {
         var rules = new R(new Random(1));
-        var board = new Board(new BoardConfiguration(R.Size, R.Size) { Players = players });
+        var board = new Board(new BoardConfiguration(R.SizeFor(variant), R.SizeFor(variant)) { Players = players, Variant = variant });
         rules.InitializeBoard(board);
         rules.ExecuteMove(board, R.DealFrom + seed, board.CellCount - 1, Player.X);
         return (rules, board);
     }
 
     /// <summary>A game with the first camps down, empty hands, and the first player about to build.</summary>
-    private static Island Started(int players = 2, int seed = 4)
+    private static Island Started(int players = 2, int seed = 4, IslandMap? map = null, bool open = false)
     {
         var rng = new Random(seed);
-        var g = Island.Deal(players, rng);
+        var g = Island.Deal(players, rng, map, open);
         while (g.Now != Phase.Roll) g.Do(g.Pick(rng, 0), rng);
         for (int p = 0; p < players; p++) for (int k = 0; k < Goods; k++) { g.Bank[k] += g.Hand[p][k]; g.Hand[p][k] = 0; }
         (g.Now, g.Rolled) = (Phase.Main, true);
@@ -45,8 +54,8 @@ public class LandfallTests
     [Fact]
     public void TheIsland_HasItsShape()
     {
-        Assert.Equal((Corners, Edges, Lands), (CornerAt.Length, Ends.Length, LandAt.Length));
-        Assert.All(Next, n => Assert.InRange(n.Length, 2, 3));
+        Assert.Equal((54, 72, 19), (M.CornerAt.Length, Ends.Length, M.LandAt.Length));
+        Assert.All(M.Next, n => Assert.InRange(n.Length, 2, 3));
         Assert.Equal(18, HarbourAt.Count(h => h >= 0)); // no corner has two harbours
         for (int seed = 0; seed < 20; seed++)
         {
@@ -73,7 +82,7 @@ public class LandfallTests
         Assert.Equal((Phase.Roll, 0), (end.Now, end.Turn));
         Assert.All(Enumerable.Range(0, 3), p => Assert.Equal((2, 2), (end.CampsOf(p), end.RoadsOf(p))));
         Assert.True(end.Hand.Sum(h => h.Sum()) > 0);
-        Assert.True(rules.IsSecret(R.Deck) && rules.IsSecret(R.FreshCells) && rules.IsSecret(R.SeedCell) && rules.IsPrivate(R.GoodCell(Player.O, 0), PieceType.Pawn) && !rules.IsSecret(R.GivingCell));
+        Assert.True(rules.IsSecret(R.Deck) && rules.IsSecret(R.Small.FreshCells) && rules.IsSecret(R.Small.SeedCell) && rules.IsPrivate(R.Small.GoodCell(Player.O, 0), PieceType.Pawn) && !rules.IsSecret(R.Small.GivingCell));
     }
 
     [Fact]
@@ -102,7 +111,7 @@ public class LandfallTests
         g.Do(new(Kind.Road, edge), Rng);
         Assert.Equal((0, 3), (g.Total(0), g.RoadsOf(0)));
         int camp = Array.FindIndex(g.Camp, c => c == 1);
-        Assert.All(Next[camp], c => Assert.False(g.Room(c)));
+        Assert.All(M.Next[camp], c => Assert.False(g.Room(c)));
         Give(g, 0, 0, 0, 0, 2, 3);
         g.Do(new(Kind.Town, camp), Rng);
         Assert.Equal((3, 0), (g.Seen(0), g.Total(0)));
@@ -117,7 +126,7 @@ public class LandfallTests
         Array.Clear(g.Camp);
         g.Camp[Enumerable.Range(0, Corners).First(c => HarbourAt[c] < 0)] = 1;
         Assert.Equal(4, g.Rate(0, 0));
-        g.Camp[Ends[HarbourEdge[0]].A] = 1;
+        g.Camp[Ends[M.HarbourEdge[0]].A] = 1;
         Assert.Equal(3, g.Rate(0, 0));
         g.Harbour[0] = 0;
         Assert.Equal((2, 4), (g.Rate(0, 0), g.Rate(0, 1)));
@@ -201,13 +210,13 @@ public class LandfallTests
         Assert.Equal((Phase.Over, 10), (g.Now, g.Points(0)));
     }
 
-    [Theory, InlineData(2, Difficulty.Medium), InlineData(3, Difficulty.Easy), InlineData(4, Difficulty.Medium)]
-    public void TheComputersPlayAWholeGame(int players, Difficulty level)
+    [Theory, InlineData(2, Difficulty.Medium, 0), InlineData(3, Difficulty.Easy, 0), InlineData(4, Difficulty.Medium, 0), InlineData(3, Difficulty.Medium, 1), InlineData(4, Difficulty.Easy, 1), InlineData(5, Difficulty.Medium, 2), InlineData(6, Difficulty.Easy, 2)]
+    public void TheComputersPlayAWholeGame(int players, Difficulty level, int variant)
     {
         for (int seed = 0; seed < 5; seed++)
         {
-            var (rules, board) = NewGame(players, seed);
-            for (int k = 0; k < 6000 && rules.CheckResult(board) == GameResult.InProgress; k++)
+            var (rules, board) = NewGame(players, seed, variant);
+            for (int k = 0; k < 9000 && rules.CheckResult(board) == GameResult.InProgress; k++)
             {
                 var p = R.ToAct(board);
                 int move = rules.ChooseAiMove(board, p, level)!.Value;
@@ -215,9 +224,9 @@ public class LandfallTests
                 rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
                 Assert.NotNull(rules.Describe(before, board, move / 10000 - 1, move % 10000, p));
                 var g = rules.Read(board);
-                for (int c = 0; c < Goods; c++) Assert.Equal(EachInBank, g.Bank[c] + g.Hand.Sum(h => h[c]));
+                for (int c = 0; c < Goods; c++) { Assert.Equal(g.Map.EachInBank, g.Bank[c] + g.Hand.Sum(h => h[c])); Assert.All(g.Hand, h => Assert.True(h[c] >= 0)); }
             }
-            Assert.Contains(rules.CheckResult(board), new[] { Player.X.WinFor(), Player.O.WinFor(), ((Player)3).WinFor(), ((Player)4).WinFor() });
+            Assert.True(rules.CheckResult(board).IsWin());
         }
     }
 
@@ -264,5 +273,144 @@ public class LandfallTests
         Assert.Equal((Phase.Answer, 2), (g.Now, g.Actor));
         g.Do(new(Kind.Refuse), Rng);
         Assert.Equal((Phase.Main, 0), (g.Now, g.Actor));
+    }
+
+    // ── Open trading ────────────────────────────────────────────────
+
+    [Fact]
+    public void SeveralKindsOfGoods_CanBeTradedAtOnce()
+    {
+        var g = Started(3, open: true);
+        Give(g, 0, 2, 0, 1); Give(g, 1, 0, 1); Give(g, 2, 0, 1, 0, 0, 2);
+        int[] give = [2, 0, 1, 0, 0], want = [0, 1, 0, 0, 2];
+        Assert.True(g.CanSwap(give, want));
+        Assert.False(g.CanSwap([2, 1, 0, 0, 0], [0, 1, 0, 0, 0])); // the same good on both sides, and one they haven't got
+        Assert.False(g.CanSwap(give, new int[5]));                  // no presents
+        g.Do(new(Kind.Swap, Code(give), Code(want)), Rng);
+        Assert.Equal((Phase.Answer, 2), (g.Now, g.Actor)); // the second player lacks the ore, so isn't asked
+        g.Do(new(Kind.Accept), Rng);
+        Assert.Equal(want, g.Hand[0]);
+        Assert.Equal(give, g.Hand[2]);
+        Assert.Equal((Phase.Main, 0), (g.Now, g.Actor));
+    }
+
+    [Fact]
+    public void WhoeverIsAsked_MayOfferSomethingElse()
+    {
+        var g = Started(3, open: true);
+        Give(g, 0, 1); Give(g, 1, 0, 1, 0, 2); Give(g, 2, 0, 1);
+        g.Do(new(Kind.Swap, Code([1, 0, 0, 0, 0]), Code([0, 1, 0, 0, 0])), Rng);
+        g.Do(new(Kind.Compose), Rng);
+        Assert.Equal((Phase.Compose, 1), (g.Now, g.Actor));
+        Assert.False(g.CanPropose([0, 0, 1, 0, 0], [1, 0, 0, 0, 0])); // no wool to give
+        g.Do(new(Kind.Propose, Code([0, 0, 0, 2, 0]), Code([1, 0, 0, 0, 0])), Rng);
+        Assert.Equal((Phase.Counter, 0, 1), (g.Now, g.Actor, g.Asked));
+        // Turned down, the next player hears the first offer.
+        g.Do(new(Kind.Refuse), Rng);
+        Assert.Equal((Phase.Answer, 2, 1, 1), (g.Now, g.Actor, g.OfferWant, g.OfferMany));
+        g.Do(new(Kind.Accept), Rng);
+        Assert.Equal((0, 1, 1), (g.Hand[0][0], g.Hand[0][1], g.Hand[2][0]));
+    }
+
+    [Fact]
+    public void ThePlayerWhoseTurnItIs_MayAskForOffers()
+    {
+        var g = Started(3, open: true);
+        Give(g, 0, 1); Give(g, 2, 0, 0, 0, 0, 2);
+        g.Do(new(Kind.Invite), Rng);
+        Assert.Equal((Phase.Compose, 2, 1), (g.Now, g.Actor, g.Offers)); // the second has no cards at all
+        // What the other hasn't got can be asked for, but not agreed to.
+        g.Do(new(Kind.Propose, Code([0, 0, 0, 0, 2]), Code([0, 1, 0, 0, 0])), Rng);
+        Assert.Equal([new IslandMove(Kind.Refuse)], g.Options());
+        g.Do(new(Kind.Refuse), Rng);
+        g.Do(new(Kind.Invite), Rng);
+        g.Do(new(Kind.Propose, Code([0, 0, 0, 0, 2]), Code([1, 0, 0, 0, 0])), Rng);
+        g.Do(new(Kind.Accept), Rng);
+        Assert.Equal((0, 2, 1), (g.Hand[0][0], g.Hand[0][4], g.Hand[2][0]));
+        Assert.True(g.CanInvite);
+        g.Do(new(Kind.Invite), Rng);
+        g.Do(new(Kind.Refuse), Rng);
+        Assert.False(g.CanInvite || g.CanSwap([0, 0, 0, 0, 1], [1, 0, 0, 0, 0])); // three a turn
+    }
+
+    [Fact]
+    public void OpenTrading_IsClickedTogether()
+    {
+        var (rules, board) = NewGame(3, 7, 1);
+        for (int k = 0; k < 400 && !(rules.Read(board) is { Now: Phase.Main } now && now.Hand[now.Turn].Count(n => n > 0) >= 2); k++)
+        {
+            int move = rules.ChooseAiMove(board, R.ToAct(board), Difficulty.Easy)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, R.ToAct(board));
+        }
+        var g = rules.Read(board);
+        var p = R.ToAct(board);
+        if (rules.GetActions(board, p).Any(a => a.From == R.BackFrom)) rules.ExecuteMove(board, R.BackFrom, 0, p);
+        int[] mine = [.. Enumerable.Range(0, Goods).Where(k => g.Hand[g.Turn][k] > 0)];
+        foreach (int k in mine.Take(2)) rules.ExecuteMove(board, -1, R.Small.GoodCell(p, k), p);
+        int other = Enumerable.Range(0, Goods).First(k => !mine.Take(2).Contains(k));
+        for (int n = 0; n < 2; n++) rules.ExecuteMove(board, -1, R.Small.BankCells + other, p);
+        Assert.Contains(rules.GetActions(board, p), a => a.From == R.OfferFrom && a.To == 0 && a.Label.Contains(" and ") && a.Label.Contains($"for 2 {R.GoodNames[other]}"));
+        // Asking for a good takes it out of what is given.
+        rules.ExecuteMove(board, -1, R.Small.BankCells + mine[0], p);
+        Assert.Contains(rules.GetActions(board, p), a => a.From == R.OfferFrom && !a.Label.Split(" for ")[0].Contains(R.GoodNames[mine[0]]));
+    }
+
+    // ── The larger island ───────────────────────────────────────────
+
+    [Fact]
+    public void TheLargerIsland_HasItsShape()
+    {
+        var m = IslandMap.Large;
+        Assert.Equal((80, 109, 30, 11), (m.Corners, m.Edges, m.Lands, m.Harbours));
+        Assert.Equal((28, 30, 34), (m.Numbers.Length, m.Terrains.Length, m.CardsOf.Sum()));
+        Assert.Equal(22, m.HarbourAt.Count(h => h >= 0));
+        for (int seed = 0; seed < 10; seed++)
+        {
+            var g = Island.Deal(6, new Random(seed), m, true);
+            Assert.Equal(2, g.Number.Count(n => n == 0));
+            Assert.Equal(Desert, g.Terrain[g.Hexed]);
+            for (int e = 0; e < m.Edges; e++) Assert.True(m.LandsAt[m.Ends[e].A].Intersect(m.LandsAt[m.Ends[e].B]).Count(l => g.Number[l] is 6 or 8) < 2);
+        }
+        Assert.Equal([5, 6], GameCatalog.Get(GameType.Landfall).PlayerCountsFor(R.LargerIsland));
+        Assert.Equal([2, 3, 4], GameCatalog.Get(GameType.Landfall).PlayerCountsFor(0));
+    }
+
+    [Fact]
+    public void BetweenTurns_TheOthersMayBuild()
+    {
+        var g = Started(5, map: IslandMap.Large, open: true);
+        Give(g, 2, 1, 1); Give(g, 4, 0, 0, 1, 1, 1);
+        g.Do(new(Kind.End), Rng);
+        Assert.Equal((Phase.Build, 2, 0), (g.Now, g.Actor, g.Turn)); // the second can't build anything
+        Assert.DoesNotContain(g.Options(), m => m.Kind is not (Kind.Road or Kind.End));
+        int roads = g.RoadsOf(2);
+        g.Do(g.Options().First(m => m.Kind == Kind.Road), Rng);
+        Assert.Equal((roads + 1, 0, Phase.Build, 2), (g.RoadsOf(2), g.Total(2), g.Now, g.Actor));
+        g.Do(new(Kind.End), Rng);
+        Assert.Equal((Phase.Build, 4), (g.Now, g.Actor));
+        g.Do(new(Kind.Buy), Rng);
+        Assert.Equal((1, 0), (g.Fortune[4].Sum(), g.Fresh.Sum()));
+        g.Do(new(Kind.End), Rng);
+        Assert.Equal((Phase.Roll, 1, 1), (g.Now, g.Actor, g.Turn));
+    }
+
+    [Fact]
+    public void TheGridHoldsTheLargerIsland()
+    {
+        var (rules, board) = NewGame(6, 3, R.LargerIsland);
+        for (int k = 0; k < 300; k++)
+        {
+            int move = rules.ChooseAiMove(board, R.ToAct(board), Difficulty.Medium)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, R.ToAct(board));
+        }
+        var g = rules.Read(board);
+        Assert.Equal((6, 30, 109), (g.N, g.Terrain.Length, g.Road.Length));
+        for (int c = 0; c < board.CellCount; c++)
+        {
+            Assert.NotNull(rules.Label(c, board.Size, board[c], board.GetPiece(c), board.GetCount(c), true));
+            // Nothing secret where anyone would see it, and nothing to see among the secrets.
+            if (rules.IsSecret(c)) Assert.Equal(PieceType.None, board.GetPiece(c));
+        }
+        Assert.True(rules.IsSecret(R.Large.SeedCell) && !rules.IsSecret(R.Large.BankCells));
     }
 }

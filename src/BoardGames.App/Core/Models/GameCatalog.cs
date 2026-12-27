@@ -50,6 +50,9 @@ public sealed record GameDescriptor(
     /// <summary>The player counts on offer (just 2 for most games).</summary>
     public IReadOnlyList<int> SupportedPlayerCounts => PlayerCounts ?? [2];
 
+    /// <summary>The player counts for one of its rule sets.</summary>
+    public IReadOnlyList<int> PlayerCountsFor(int variant) => (Variants is { } v && variant >= 0 && variant < v.Count ? v[variant].Players : null) ?? SupportedPlayerCounts;
+
     /// <summary>How many play when nothing else is chosen: two if the game allows it, else the fewest it allows (Hearts: four).</summary>
     public int DefaultPlayers => UsualPlayers ?? (SupportedPlayerCounts.Contains(2) ? 2 : SupportedPlayerCounts.Min());
 
@@ -64,7 +67,8 @@ public sealed record GameDescriptor(
 /// <summary>One set of rules for a game that offers several (Draughts: English, International…).</summary>
 /// <param name="Name">What the rules choice calls it.</param>
 /// <param name="BoardSize">The board it is played on.</param>
-public sealed record GameVariant(string Name, int BoardSize);
+/// <param name="Players">How many can play by these rules, when that isn't the same as for the game.</param>
+public sealed record GameVariant(string Name, int BoardSize, IReadOnlyList<int>? Players = null);
 
 /// <summary>
 /// The game registry: one entry per game, in menu order. The header's game list, the help
@@ -530,13 +534,15 @@ public static class GameCatalog
             Variants: MarketTownRules.Variants.Select(v => new GameVariant(v, MarketTownRules.Size)).ToList()),
         new(GameType.BranchLines, "Branch Lines", typeof(BranchLinesRules), BranchLinesRules.Size,
             Icon: "🚂", Tagline: "Collect cards, build railways across Great Britain and join the towns on your secret tickets. In the family of Ticket to Ride",
-            PlayerCounts: BranchLinesRules.PlayerCounts),
+            PlayerCounts: BranchLinesRules.PlayerCounts,
+            Variants: BranchLinesRules.Variants.Select(v => new GameVariant(v, BranchLinesRules.Size)).ToList()),
         new(GameType.Firebreak, "Firebreak", typeof(FirebreakRules), FirebreakRules.Size,
             Icon: "🔥", Tagline: "Join a wildfire crew and contain four kinds of fire together.",
             PlayerCounts: [2, 3, 4], Variants: new[] { "Morning mist", "Dry spell", "Gale warning" }.Select(v => new GameVariant(v, FirebreakRules.Size)).ToList()),
         new(GameType.Landfall, "Landfall", typeof(LandfallRules), LandfallRules.Size,
             Icon: "⛺", Tagline: "Settle a new island: gather timber, clay, wool, grain and ore, trade, build, and mind the smuggler. In the family of Catan",
-            PlayerCounts: LandfallRules.PlayerCounts),
+            PlayerCounts: LandfallRules.PlayerCounts,
+            Variants: LandfallRules.Variants.Select((v, i) => new GameVariant(v, LandfallRules.SizeFor(i), i == LandfallRules.LargerIsland ? LandfallRules.LargePlayers : null)).ToList()),
         new(GameType.Continents, "Continents", typeof(ContinentsRules), ContinentsRules.Size,
             Icon: "🌍", Tagline: "Armies, dice and cards on a map of the world, for up to six. A short game, or on to the last. In the family of Risk",
             PlayerCounts: ContinentsRules.PlayerCounts, Variants: ContinentsRules.Variants.Select(v => new GameVariant(v, ContinentsRules.Size)).ToList()),
@@ -593,6 +599,10 @@ public static class GameCatalog
             FirstSide: "Nuts", SecondSide: "Sticks", ShowsCaptures: true,
             Icon: "🌴", Tagline: "Drop twelve pieces in the sand, then slide them into lines of exactly three",
             Variants: DaraRules.Variants.Select((v, i) => new GameVariant(v, DaraRules.SizeFor(i))).ToList()),
+        new(GameType.Kharbga, "Kharbga", typeof(KharbgaRules), KharbgaRules.Size,
+            FirstSide: "Pebbles (attacker)", SecondSide: "Shells", ShowsCaptures: true,
+            Icon: "🐕", Tagline: "Fill the sand with 24 stones each, all but the middle, then surround the enemy one by one",
+            Variants: KharbgaRules.Variants.Select((v, i) => new GameVariant(v, KharbgaRules.SizeFor(i))).ToList()),
         new(GameType.Zamma, "Zamma", typeof(ZammaRules), ZammaRules.Size,
             FirstSide: "Black (moves first)", SecondSide: "White", ShowsCaptures: true,
             Icon: "🏜️", Tagline: "Forty pieces each and one empty point: the great draughts of the Mauritanian desert",
