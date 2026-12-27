@@ -308,4 +308,16 @@ public class ContinentsTests
         (rules, board) = NewGame(3, variant: 3);
         Assert.True(PieceVisibility.HasPrivateInformation(GameType.Continents, rules, board));
     }
+
+    [Fact]
+    public void ADefender_MayChooseToThrowOneDie()
+    {
+        var g = Attacking(5);
+        g.Armies[Near[0][0]] = 4;
+        g.OneDie = 2; // the second player
+        g.Do(new(Kind.Attack, 0, Near[0][0]), new Dice(6, 6, 6, 1));
+        Assert.Equal((5, 3, 0), (g.Armies[0], g.Armies[Near[0][0]], g.Dice[4]));
+        var (rules, board) = NewGame(2, variant: 2);
+        Assert.DoesNotContain(rules.GetActions(board, TableGame.ToAct(board)), a => a.From == R.DefendFrom); // only once the attacks begin
+    }
 }

@@ -28,8 +28,10 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
 
     public const int AwaitHand = 0, AwaitTurnChoice = 1, AwaitStop = 2, AwaitNext = 3;
 
-    public static readonly string[] Variants = ["Six rounds", "Three rounds", "Twelve rounds"];
-    public static readonly int[] RoundCounts = [6, 3, 12];
+    public static readonly string[] Variants = ["Six rounds", "Three rounds", "Twelve rounds", "Six rounds, the sake cup is also a plain", "Six rounds, no cherry or moon viewing", "Six rounds, a point for the starter when nobody scores"];
+    public static readonly int[] RoundCounts = [6, 3, 12, 6, 6, 6];
+    /// <summary>The rule sets for one house or another.</summary>
+    public const int SakeIsPlain = 3, NoViewing = 4, StarterPoint = 5;
     public override GameType Type => GameType.KoiKoi;
     protected override int GridSize => Size;
     protected override int MostPlayers => 2;
@@ -72,7 +74,7 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
         for (int c = 1; c <= Cards; c++) if (board.GetCount(start + c - 1) != 0) yield return c;
     }
 
-    public static IReadOnlyList<(string Name, int Points)> SetsIn(IEnumerable<int> cards)
+    public static IReadOnlyList<(string Name, int Points)> SetsIn(IEnumerable<int> cards, int variant = 0)
     {
         var set = cards.ToHashSet();
         int Of(params string[] kinds) => set.Count(c => kinds.Contains(CardInfo(c).Kind));
@@ -89,15 +91,15 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
         if (All(Boar, Deer, Butterflies)) result.Add(("Boar, deer and butterflies", 5));
         if (Of("poetry") == 3) result.Add(("Three poetry ribbons", 5));
         if (Of("blue") == 3) result.Add(("Three blue ribbons", 5));
-        if (All(Curtain, SakeCup)) result.Add(("Cherry viewing", 5));
-        if (All(FullMoon, SakeCup)) result.Add(("Moon viewing", 5));
+        if (variant != NoViewing && All(Curtain, SakeCup)) result.Add(("Cherry viewing", 5));
+        if (variant != NoViewing && All(FullMoon, SakeCup)) result.Add(("Moon viewing", 5));
         if (Of("animal") is var animals and >= 5) result.Add((animals == 5 ? "Five animals" : $"{animals} animals", animals - 4));
         if (Of("poetry", "blue", "red") is var ribbons and >= 5) result.Add((ribbons == 5 ? "Five ribbons" : $"{ribbons} ribbons", ribbons - 4));
-        if (Of("plain") is var plains and >= 10) result.Add((plains == 10 ? "Ten plains" : $"{plains} plains", plains - 9));
+        if (Of("plain") + (variant == SakeIsPlain && set.Contains(SakeCup) ? 1 : 0) is var plains and >= 10) result.Add((plains == 10 ? "Ten plains" : $"{plains} plains", plains - 9));
         return result;
     }
 
-    public static int Worth(IEnumerable<int> cards) => SetsIn(cards).Sum(s => s.Points);
+    public static int Worth(IEnumerable<int> cards, int variant = 0) => SetsIn(cards, variant).Sum(s => s.Points);
 
     /// <summary>Every field cell holding a card of this card's month.</summary>
     public static IReadOnlyList<int> Matches(Board board, int card)
@@ -211,7 +213,7 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
 
     public static int StoppingPoints(Board board, Player p)
     {
-        int sum = Worth(Taken(board, p));
+        int sum = Worth(Taken(board, p), board.Variant);
         if (sum == 0) return 0;
         if (sum >= 7) sum *= 2;
         if (board.GetCount(p == Player.O ? XKoi : OKoi) != 0) sum *= 2;
@@ -272,7 +274,7 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
         }
         if (from == KoiFrom)
         {
-            board.SetCount(player == Player.X ? XThreshold : OThreshold, Worth(Taken(board, player)));
+            board.SetCount(player == Player.X ? XThreshold : OThreshold, Worth(Taken(board, player), board.Variant));
             board.SetCount(player == Player.X ? XKoi : OKoi, 1);
             board.SetCount(Awaited, AwaitHand);
             SetTurn(board, Other(player)); // they still hold cards: with none left, the round stops for them instead
@@ -292,7 +294,7 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
         board.SetCount(Awaited, AwaitHand);
         board.SetCount(TurnCard, 0);
         int threshold = board.GetCount(p == Player.X ? XThreshold : OThreshold);
-        int worth = Worth(Taken(board, p));
+        int worth = Worth(Taken(board, p), board.Variant);
         bool grew = worth > threshold;
 
         if (grew)
@@ -309,7 +311,9 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
         }
         else if (!Hand(board, Player.X).Any() && !Hand(board, Player.O).Any())
         {
-            EndRound(board, Player.None, 0);
+            // In some houses the one who led the round gets a point when nobody has scored.
+            if (board.Variant == StarterPoint) EndRound(board, (Player)board.GetCount(RoundStarter), 1);
+            else EndRound(board, Player.None, 0);
         }
         else
         {
@@ -361,7 +365,7 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
     {
         if (board.GetCount(Awaited) == AwaitStop)
         {
-            int worth = Worth(Taken(board, p));
+            int worth = Worth(Taken(board, p), board.Variant);
             int left = Hand(board, p).Count();
             bool otherThreat = OneCardFromSet(board, Other(p));
             if (worth < 5 && left >= 4 && !otherThreat)
@@ -383,14 +387,14 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
     private static readonly int[][] Threes = [[Boar, Deer, Butterflies], [2, 6, 10], [22, 34, 38]];
 
     /// <summary>How much a card is worth to someone with these cards, when the other player holds those: for itself, and for the sets it brings nearer that can still be made.</summary>
-    private static int Use(int card, HashSet<int> mine, HashSet<int> theirs)
+    private static int Use(int card, HashSet<int> mine, HashSet<int> theirs, int variant)
     {
         string kind = CardInfo(card).Kind;
         int use = kind switch { "bright" => 8, "plain" => 2, _ => 4 };
         bool Bright(int c) => CardInfo(c).Kind == "bright";
         if (kind == "bright" && card != RainMan && theirs.Count(Bright) < 3) use += 5 * mine.Count(Bright);
         foreach (var three in Threes) if (three.Contains(card) && !three.Any(theirs.Contains)) use += 5 * (1 + three.Count(mine.Contains));
-        foreach (int view in new[] { Curtain, FullMoon })
+        if (variant != NoViewing) foreach (int view in new[] { Curtain, FullMoon })
         {
             int partner = card == view ? SakeCup : card == SakeCup ? view : 0;
             if (partner != 0 && !theirs.Contains(partner)) use += mine.Contains(partner) ? 20 : 6;
@@ -403,7 +407,7 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
     {
         var mine = Taken(board, p).ToHashSet();
         var theirs = Taken(board, Other(p)).ToHashSet();
-        return 20 * (Worth(mine.Concat(gained)) - Worth(mine)) + gained.Sum(c => 2 * Use(c, mine, theirs) + Use(c, theirs, mine));
+        return 20 * (Worth(mine.Concat(gained), board.Variant) - Worth(mine, board.Variant)) + gained.Sum(c => 2 * Use(c, mine, theirs, board.Variant) + Use(c, theirs, mine, board.Variant));
     }
 
     /// <summary>How little is given away by laying this card on the field: below zero, so taking always comes first.</summary>
@@ -411,13 +415,13 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
     {
         var mine = Taken(board, p).ToHashSet();
         var theirs = Taken(board, Other(p)).ToHashSet();
-        return -Use(card, mine, theirs) - 2 * Use(card, theirs, mine);
+        return -Use(card, mine, theirs, board.Variant) - 2 * Use(card, theirs, mine, board.Variant);
     }
 
-    private static bool OneCardCompletion(HashSet<int> taken, int candidate)
+    private static bool OneCardCompletion(HashSet<int> taken, int candidate, int variant)
     {
-        var before = SetsIn(taken);
-        var after = SetsIn(taken.Append(candidate));
+        var before = SetsIn(taken, variant);
+        var after = SetsIn(taken.Append(candidate), variant);
         return after.Any(s => before.All(t => t.Name != s.Name));
     }
 
@@ -428,7 +432,7 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
         foreach (int c in Enumerable.Range(1, Cards))
         {
             if (ownTaken.Contains(c) || otherTaken.Contains(c)) continue;
-            if (OneCardCompletion(ownTaken, c)) return true;
+            if (OneCardCompletion(ownTaken, c, board.Variant)) return true;
         }
         return false;
     }
@@ -535,7 +539,7 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
             return board.GetCount(LastScorer) == 0 ? "Nobody scored. Deal the next round" : $"{name((Player)board.GetCount(LastScorer))} scored {board.GetCount(LastPoints)}. Deal the next round";
         if (awaited == AwaitStop)
         {
-            var sets = SetsIn(Taken(board, player));
+            var sets = SetsIn(Taken(board, player), board.Variant);
             string setText = sets.Count == 0 ? "No complete sets" : string.Join(", ", sets.Select(s => $"{s.Name} ({s.Points})"));
             return $"{setText}. Stopping would score {StoppingPoints(board, player)}";
         }

@@ -21,7 +21,7 @@ namespace BoardGames.App.Core.Services;
 /// to 30: the table as it was when the turn began. Row 31: the bookkeeping.
 /// </para>
 /// </summary>
-public abstract class LaidRummyRules(Random random) : TableGame(random)
+public abstract class LaidRummyRules(Random random) : TableGame(random), IPartnerships
 {
     public const int Size = 32, TableRows = 8, TableCols = 26, RackSize = 45, Racks = 9 * Size, Plates = 15 * Size, TurnedCell = Plates + 6, Wall = 16 * Size, Tiles = 106,
         Discards = 20 * Size, MostDiscards = 3 * Size, Before = 23 * Size, Books = 31 * Size,
@@ -70,6 +70,9 @@ public abstract class LaidRummyRules(Random random) : TableGame(random)
     /// <summary>Whether the discards are mixed into a new wall when the old one is spent, and the tile turned up may be taken to go out.</summary>
     protected virtual bool MixesAgain => false;
     protected abstract bool IsLastDeal(Board board);
+    /// <summary>Whether the two who sit across from each other share their points.</summary>
+    protected virtual bool InPairs(Board board) => false;
+    public bool ArePartners(Board board, Player a, Player b) => a != b && InPairs(board) && ((int)a - (int)b) % 2 == 0;
 
     // ── Reading the table ───────────────────────────────────────────
 
@@ -755,9 +758,14 @@ public abstract class LaidRummyRules(Random random) : TableGame(random)
     // ── The end ─────────────────────────────────────────────────────
 
     public override int HeuristicEvaluate(Board board, Player maximizer) => !IsValidBoard(board) ? 0
-        : Everyone(board).Where(p => p != maximizer).Min(p => RackOf(board, p).Count) - RackOf(board, maximizer).Count;
+        : Everyone(board).Where(p => p != maximizer && !ArePartners(board, p, maximizer)).Min(p => RackOf(board, p).Count) - RackOf(board, maximizer).Count;
 
-    protected string Totals(Board board, Func<Player, string> name) => string.Join(", ", Everyone(board).Select(p => $"{name(p)} {ScoreOf(board, p)}"));
+    /// <summary>Partners have the same score, so they are first together.</summary>
+    public override GameResult CheckResult(Board board, Player playerToMove = Player.None) =>
+        IsValidBoard(board) && StageOf(board) == Stage.Over && InPairs(board) && Winners(board) is [var a, var b] && ArePartners(board, a, b) ? a.WinFor() : base.CheckResult(board, playerToMove);
+
+    protected string Totals(Board board, Func<Player, string> name) => InPairs(board)
+        ? string.Join(", ", new[] { Player.X, Player.O }.Select(p => $"{name(p)} and {name((Player)((int)p + 2))} {ScoreOf(board, p)}")) : string.Join(", ", Everyone(board).Select(p => $"{name(p)} {ScoreOf(board, p)}"));
 
     private string Ending(Board board, Func<Player, string> name) =>
         board.GetCount(OutCell) is var o and > 0 ? $"{name((Player)o)} went out." : VoidUnfinished ? "Nobody could finish, so the deal doesn't count." : "The wall ran out.";
@@ -846,8 +854,8 @@ public sealed class Okey101Rules(Random random) : LaidRummyRules(random)
 {
     public Okey101Rules() : this(new Random()) { }
 
-    public static readonly string[] Variants = ["One deal", "Three deals", "Seven deals"];
-    private static readonly int[] HowMany = [1, 3, 7];
+    public static readonly string[] Variants = ["One deal", "Three deals", "Seven deals", "One deal, in pairs", "Three deals, in pairs"];
+    private static readonly int[] HowMany = [1, 3, 7, 1, 3];
     public const int Base = 101;
 
     public override GameType Type => GameType.Okey101;
@@ -860,6 +868,7 @@ public sealed class Okey101Rules(Random random) : LaidRummyRules(random)
     protected override bool DeepDiscards => false;
     protected override bool TakesOnlyOpen => false;
     protected override bool VoidUnfinished => true;
+    protected override bool InPairs(Board board) => board.Variant >= 3 && PlayersIn(board) == 4;
     protected override int Worth(int number, bool inRun) => number;
     protected override bool IsLastDeal(Board board) => Deals(board) >= HowMany[Math.Clamp(board.Variant, 0, HowMany.Length - 1)];
 
@@ -885,6 +894,7 @@ public sealed class Okey101Rules(Random random) : LaidRummyRules(random)
             AddTotal(board, p, Extra(board, p) + (
                 winner == Player.None ? rack.Any(IsWild) ? Base : 0
                 : p == winner ? -Base * Math.Min(times, 4)
+                : ArePartners(board, p, winner) ? 0 // whatever is left on their rack
                 // As the source has it, the 202 of a player who hasn't opened is doubled once for a pairs win, whatever the last discard was.
                 : Opened(board, p) == 0 ? 2 * Base * (Opened(board, winner) == WithPairs && !atOnce ? 2 : times)
                 : times * (Opened(board, p) == WithPairs ? 2 : 1) * rack.Sum(t => IsWild(t) ? Base : Number(t))));
@@ -892,7 +902,8 @@ public sealed class Okey101Rules(Random random) : LaidRummyRules(random)
     }
 
     /// <summary>Points are against you, so fewer is better: shown as they are, compared as less than nothing.</summary>
-    public override int ScoreOf(Board board, Player player) => !IsValidBoard(board) || StageOf(board) == Stage.Undealt ? 0 : -Total(board, player);
+    public override int ScoreOf(Board board, Player player) => !IsValidBoard(board) || StageOf(board) == Stage.Undealt ? 0
+        : -Total(board, player) - (InPairs(board) ? Total(board, (Player)(((int)player + 1) % 4 + 1)) : 0);
 
     protected override string? Hint(Board board, Player player, Func<Player, string> name) =>
         base.Hint(board, player, name) is { } hint ? $"{hint} The {Plain(OkeyOf(board.GetCount(TurnedCell)))} is the okey, wild." : null;

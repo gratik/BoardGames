@@ -191,4 +191,17 @@ public class LaidRummyTests
         }
         Assert.True((L.StageOf(board) == L.Stage.Over));
     }
+
+    [Fact]
+    public void Okey_InPairs_GoingOutSavesYourPartner_AndBothWin()
+    {
+        var (rules, board) = NewGame(true, 4, variant: 3);
+        board.MakeMove(board.CellCount - 1, Player.X, PieceType.None);
+        Rack(board, Player.X, "o1");
+        board.SetCount(L.OpenCells, L.WithSets);
+        Pick(rules, board, "o1"); Press(rules, board, "Discard the orange 1 and go out");
+        Assert.Equal([101, -404, 101, -404], Enumerable.Range(1, 4).Select(p => rules.ScoreOf(board, (Player)p)));
+        Assert.Equal(GameResult.XWins, rules.CheckResult(board));
+        Assert.True(rules.ArePartners(board, Player.X, (Player)3) && !rules.ArePartners(board, Player.X, Player.O));
+    }
 }
