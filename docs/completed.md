@@ -6,6 +6,11 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 - **Homeworlds** adds Good vs. Evil for three or four players, with secret roles, public reveals on elimination and shared Good victories. Hard weighs the others' best answers: one Hard among Mediums won 96 of 168 games, where a Medium in the same seats won 149 of 336. Medium is only a little better than Easy (144 of 336 among Easies, against 121 for an Easy).
 
+- [x] **Picnic, crackers in four shapes** (2026-12-27): a set-collecting dish and a menu that has it, after the publisher's rules of the party set. The surprise menu leaves them out, as saved games deal it again.
+- [x] **Turn to Stone's strength tests** (2026-12-27): they count the positions Hard looks into instead of timing it, so a busy PC gives the same result.
+- [x] **Wordweave, anyone may challenge** (2026-12-27): a rule set for three or four where the others are asked about a word before the next player goes on. A wrong challenge out of turn costs the next turn.
+- [x] **Konter a Matt, drawn hands carried over** (2026-12-27): a rule set where a hand of 20 points each adds what it counted to the next one.
+- [x] **Remi etalat from 45, with the atu** (2026-12-27): two more rule sets after remi-online.ro. The twin of the tile turned up earns 50, and a 1 or a joker turned up doubles the deal.
 - **Jass** lets you keep your Weis quiet when you play your first card.
 
 - **Hanahuda** lets you cut, choose the deal order and trade one of three cards of a month.

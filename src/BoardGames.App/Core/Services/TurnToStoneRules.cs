@@ -69,11 +69,14 @@ public sealed class TurnToStoneRules : IGameRules, IAiMoveProvider, IGameActions
 
     private readonly Random _random;
     private readonly TimeSpan _thinkingTime;
+    private readonly int? _positions;
 
     public TurnToStoneRules() : this(new Random()) { }
 
-    public TurnToStoneRules(Random random, TimeSpan? thinkingTime = null)
+    /// <param name="positions">How many positions Hard may look into, in place of a time: the same on any PC, busy or not.</param>
+    public TurnToStoneRules(Random random, TimeSpan? thinkingTime = null, int? positions = null)
     {
+        _positions = positions;
         _random = random;
         _thinkingTime = thinkingTime ?? TimeSpan.FromMilliseconds(700);
     }
@@ -482,7 +485,7 @@ public sealed class TurnToStoneRules : IGameRules, IAiMoveProvider, IGameActions
 
         if (difficulty == Difficulty.Hard && p.Gangs > 2) return Encode(Best(p));
         int depth = difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => 2, _ => 8 };
-        long deadline = difficulty == Difficulty.Hard ? Stopwatch.GetTimestamp() + (long)(_thinkingTime.TotalSeconds * Stopwatch.Frequency) : long.MaxValue;
+        var limit = difficulty == Difficulty.Hard ? new Limit(_thinkingTime, _positions) : null;
         int best = moves[0], me = p.ToMove;
         for (int d = Math.Min(depth, 2); d <= depth; d++)
         {
@@ -491,7 +494,7 @@ public sealed class TurnToStoneRules : IGameRules, IAiMoveProvider, IGameActions
             {
                 var next = p;
                 Play(ref next, m / 256, m % 256);
-                int? v = Search(next, d - 1, alpha, 2 * Won, me, deadline);
+                int? v = Search(next, d - 1, alpha, 2 * Won, me, limit);
                 if (v is null) return Encode(best); // out of time: the last full search decides
                 if (v.Value > alpha) { alpha = v.Value; bestSoFar = m; }
             }
@@ -503,6 +506,15 @@ public sealed class TurnToStoneRules : IGameRules, IAiMoveProvider, IGameActions
             moves[0] = best;
         }
         return Encode(best);
+    }
+
+    /// <summary>When a search has to stop: after a time, or after so many positions.</summary>
+    private sealed class Limit(TimeSpan time, int? positions)
+    {
+        private readonly long _deadline = Stopwatch.GetTimestamp() + (long)(time.TotalSeconds * Stopwatch.Frequency);
+        private int _seen;
+
+        public bool Spent() => positions is { } most ? ++_seen > most : Stopwatch.GetTimestamp() > _deadline;
     }
 
     private static int Encode(int move) => Encode(move / 256, move % 256);
@@ -519,11 +531,11 @@ public sealed class TurnToStoneRules : IGameRules, IAiMoveProvider, IGameActions
     /// </summary>
     private int Best(in Position p)
     {
-        long deadline = Stopwatch.GetTimestamp() + (long)(_thinkingTime.TotalSeconds * Stopwatch.Frequency);
+        var limit = new Limit(_thinkingTime, _positions);
         int best = 0;
         for (int depth = 1; depth <= 10; depth++)
         {
-            if (Follow(p, depth, Own, out int move, deadline) is not { } value) break;
+            if (Follow(p, depth, Own, out int move, limit) is not { } value) break;
             best = move;
             if (Math.Abs(value[p.ToMove]) > Won / 2) break;
         }
@@ -538,17 +550,17 @@ public sealed class TurnToStoneRules : IGameRules, IAiMoveProvider, IGameActions
     }
 
     /// <summary>What the position is worth to each gang when all play their best, and the move to make.</summary>
-    private static PerGang? Follow(in Position p, int depth, int width, out int best, long deadline)
+    private static PerGang? Follow(in Position p, int depth, int width, out int best, Limit? limit)
     {
         best = 0;
-        if (depth >= 2 && Stopwatch.GetTimestamp() > deadline) return null;
+        if (depth >= 2 && limit?.Spent() == true) return null;
         Span<int> moves = stackalloc int[MaxMoves];
         int n = Moves(p, moves), me = p.ToMove;
         if (n == 0)
         {
             var pass = p;
             pass.ToMove = Next(p);
-            return Follow(pass, depth, width, out _, deadline);
+            return Follow(pass, depth, width, out _, limit);
         }
         Span<int> worth = stackalloc int[n];
         var top = new PerGang();
@@ -572,7 +584,7 @@ public sealed class TurnToStoneRules : IGameRules, IAiMoveProvider, IGameActions
             int winner = Winner(next);
             PerGang value;
             if (winner >= 0) value = Ended(p, winner, depth);
-            else if (Follow(next, depth - 1, Theirs, out _, deadline) is { } followed) value = followed;
+            else if (Follow(next, depth - 1, Theirs, out _, limit) is { } followed) value = followed;
             else return null;
             if (i == 0 || value[me] > top[me]) { top = value; best = moves[i]; }
         }
@@ -582,25 +594,25 @@ public sealed class TurnToStoneRules : IGameRules, IAiMoveProvider, IGameActions
     /// <summary>
     /// Alpha-beta, scored for <paramref name="me"/>, as if every other gang played against him; null when the time is up.
     /// </summary>
-    private static int? Search(in Position p, int depth, int alpha, int beta, int me, long deadline)
+    private static int? Search(in Position p, int depth, int alpha, int beta, int me, Limit? limit)
     {
         int winner = Winner(p);
         if (winner >= 0) return winner == Nobody ? 0 : winner == me ? Won + depth : -Won - depth; // win sooner, lose later
         if (depth <= 0) return Score(p, me);
-        if (depth >= 2 && Stopwatch.GetTimestamp() > deadline) return null;
+        if (depth >= 2 && limit?.Spent() == true) return null;
         Span<int> moves = stackalloc int[MaxMoves];
         int n = Moves(p, moves);
         if (n == 0)
         {
             var pass = p;
             pass.ToMove = Next(p);
-            return Search(pass, depth - 1, alpha, beta, me, deadline);
+            return Search(pass, depth - 1, alpha, beta, me, limit);
         }
         for (int i = 0; i < n; i++)
         {
             var next = p;
             Play(ref next, moves[i] / 256, moves[i] % 256);
-            if (Search(next, depth - 1, alpha, beta, me, deadline) is not { } v) return null;
+            if (Search(next, depth - 1, alpha, beta, me, limit) is not { } v) return null;
             if (p.ToMove == me) alpha = Math.Max(alpha, v); else beta = Math.Min(beta, v);
             if (alpha >= beta) break;
         }

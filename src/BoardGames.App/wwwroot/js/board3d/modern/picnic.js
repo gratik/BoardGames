@@ -2,13 +2,13 @@
 import { startBoard, speckle, slab, plate, flatText, swapPieces, flyIn, backPattern, roundRect, text, wrap } from './kit.js';
 
 const N = 24, MENU = 3 * N + 23, ZERO = 100, W = 20.4, D = 16.4;
-const NAMES = ['', 'Sandwich', 'Cheese', 'Berries', 'Lemonade', 'Lemonade', 'Lemonade', 'Biscuit', 'Cupcake', 'Slice of cake', 'Cream', 'Pie', 'Basket', 'Boiled egg', 'Grapes', 'Olives', 'Soup', 'Teapot', 'Checked cloth', 'Ice lolly'];
-const DOES = ['', 'Two: 5', 'Three: 10', '1  3  6  10  15', 'Most: 6. Next: 3', 'Most: 6. Next: 3', 'Most: 6. Next: 3', '1 point', '2 points', '3 points', 'Next cake × 3', 'Counts at the end', 'Later: take two', 'One: −3. More: 7', '1: 2.  2: 6.  3: 0', '1 for each other', '3, if alone', '1 a card, one colour', 'Most colours: 4', 'At the end: 4 = 12'];
-const ART = ['', '🥪', '🧀', '🍓', '🍋', '🍋', '🍋', '🍪', '🧁', '🍰', '🍦', '🥧', '🧺', '🥚', '🍇', '🫒', '🍲', '🫖', '🏁', '🍡'];
-const COLOURS = ['', '#3f7fa8', '#d59a1c', '#b8405e', '#6f9c2f', '#6f9c2f', '#6f9c2f', '#a8703d', '#a05aa8', '#7a4632', '#4f9a94', '#c0662c', '#6b5a3a', '#c79a4b', '#6a4a9c', '#77803a', '#c25a3a', '#3f7d8c', '#b03a3a', '#d0568c'];
+const NAMES = ['', 'Sandwich', 'Cheese', 'Berries', 'Lemonade', 'Lemonade', 'Lemonade', 'Biscuit', 'Cupcake', 'Slice of cake', 'Cream', 'Pie', 'Basket', 'Boiled egg', 'Grapes', 'Olives', 'Soup', 'Teapot', 'Checked cloth', 'Ice lolly', 'Cracker', 'Cracker', 'Cracker', 'Cracker'];
+const DOES = ['', 'Two: 5', 'Three: 10', '1  3  6  10  15', 'Most: 6. Next: 3', 'Most: 6. Next: 3', 'Most: 6. Next: 3', '1 point', '2 points', '3 points', 'Next cake × 3', 'Counts at the end', 'Later: take two', 'One: −3. More: 7', '1: 2.  2: 6.  3: 0', '1 for each other', '3, if alone', '1 a card, one colour', 'Most colours: 4', 'At the end: 4 = 12', '1  4  9  16', '1  4  9  16', '1  4  9  16', '1  4  9  16'];
+const ART = ['', '🥪', '🧀', '🍓', '🍋', '🍋', '🍋', '🍪', '🧁', '🍰', '🍦', '🥧', '🧺', '🥚', '🍇', '🫒', '🍲', '🫖', '🏁', '🍡', '🍘', '🍘', '🍘', '🍘'];
+const COLOURS = ['', '#3f7fa8', '#d59a1c', '#b8405e', '#6f9c2f', '#6f9c2f', '#6f9c2f', '#a8703d', '#a05aa8', '#7a4632', '#4f9a94', '#c0662c', '#6b5a3a', '#c79a4b', '#6a4a9c', '#77803a', '#c25a3a', '#3f7d8c', '#b03a3a', '#d0568c', '#8a6a2f', '#8a6a2f', '#8a6a2f', '#8a6a2f'];
 const CHART = [[1, 'Sandwich', 'every two: 5'], [2, 'Cheese', 'every three: 10'], [3, 'Berries', '1, 3, 6, 10, 15'], [4, 'Lemonade', 'most glasses 6, second 3'], [8, 'Cakes', '1, 2 or 3 as shown'], [10, 'Cream', 'the next cake counts three times'],
     [11, 'Pie', 'after three rounds: most +6, fewest −6'], [12, 'Basket', 'later on, swap it for a second card'], [13, 'Boiled eggs', 'only one: −3; two or more: 7'], [14, 'Grapes', '1: 2 points; 2: 6; 3 or more: 0'], [15, 'Olives', 'each 1 for every other player with olives'],
-    [16, 'Soup', '3, but thrown away if two are laid at once'], [17, 'Teapot', '1 for each card of your commonest colour'], [18, 'Checked cloth', '4 if nobody has more colours'], [19, 'Ice lolly', 'after three rounds: every four 12']];
+    [16, 'Soup', '3, but thrown away if two are laid at once'], [17, 'Teapot', '1 for each card of your commonest colour'], [18, 'Checked cloth', '4 if nobody has more colours'], [19, 'Ice lolly', 'after three rounds: every four 12'], [20, 'Crackers', 'different shapes: 1, 4, 9, 16']];
 
 function where(i) {
     if (i === MENU) return { kind: 'menu', seat: 0 };
@@ -73,10 +73,28 @@ function drawMenu(ctx, menu, w, h) {
     ctx.fillStyle = '#fcf4de'; ctx.fillRect(0, 0, w, h);
     CHART.filter(([c]) => menu >> c & 1).forEach(([c, name, does], k) => {
         const cx = w / 2 + (k - 3.5) * 2.46 * res, cy = h / 2;
-        ctx.fillStyle = '#000'; ctx.font = `${0.72 * res}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ART[c], cx, cy - 0.78 * res);
+        ctx.fillStyle = '#000'; ctx.font = `${0.72 * res}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (c === 20) drawCracker(ctx, 3, cx, cy - 0.78 * res, res / 80); else ctx.fillText(ART[c], cx, cy - 0.78 * res);
         text(ctx, name, cx, cy - 0.12 * res, 0.32 * res, COLOURS[c]);
         wrap(ctx, does, cx, cy + 0.26 * res, 2.3 * res, 0.27 * res, '#3a2f20', { weight: 600 });
     });
+}
+
+/** A cracker, round, square, three-cornered or a star, with holes and salt. */
+function drawCracker(ctx, shape, x, y, u) {
+    const corners = [0, 4, 3, 10][shape], R = [27, 33, 34, 33][shape] * u, turn = shape === 1 ? Math.PI / 4 : -Math.PI / 2;
+    ctx.beginPath();
+    if (corners) for (let k = 0; k < corners; k++) {
+        const a = turn + k * 2 * Math.PI / corners, q = shape === 3 && k % 2 ? R * 0.52 : R;
+        ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
+    } else ctx.arc(x, y, R, 0, 2 * Math.PI);
+    ctx.closePath();
+    ctx.lineJoin = 'round'; ctx.lineWidth = 7 * u; ctx.strokeStyle = '#b9772c'; ctx.stroke();
+    ctx.lineWidth = 3 * u; ctx.strokeStyle = '#e2a94f'; ctx.stroke();
+    ctx.fillStyle = '#efc474'; ctx.fill();
+    ctx.fillStyle = '#a8692a';
+    for (const [a, b] of [[0, 0], [-10, 0], [10, 0], [0, -10], [0, 10]]) { ctx.beginPath(); ctx.arc(x + a * u, y + b * u, 1.8 * u, 0, 2 * Math.PI); ctx.fill(); }
+    ctx.fillStyle = '#fffdf4';
+    for (const [a, b] of [[-6, -6], [6, 5], [7, -7], [-7, 7]]) ctx.fillRect(x + a * u, y + b * u, 2.2 * u, 2.2 * u);
 }
 
 function drawCard(ctx, c, w, h) {
@@ -93,7 +111,8 @@ function drawCard(ctx, c, w, h) {
             ctx.strokeStyle = '#7f9a9a'; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.moveTo(x - 10.5 * u, 44 * u); ctx.lineTo(x - 7.5 * u, 94 * u); ctx.lineTo(x + 7.5 * u, 94 * u); ctx.lineTo(x + 10.5 * u, 44 * u); ctx.stroke();
             ctx.strokeStyle = '#d2453c'; ctx.lineWidth = 2.6 * u; ctx.beginPath(); ctx.moveTo(x, 86 * u); ctx.lineTo(x + 7 * u, 35 * u); ctx.stroke();
         }
-    } else { ctx.font = `${54 * u}px sans-serif`; ctx.fillText(ART[c], 50 * u, 69 * u); }
+    } else if (c >= 20) drawCracker(ctx, c - 20, 50 * u, (c === 22 ? 73 : 67) * u, u);
+    else { ctx.font = `${54 * u}px sans-serif`; ctx.fillText(ART[c], 50 * u, 69 * u); }
     text(ctx, NAMES[c], 50 * u, 17 * u, (NAMES[c].length > 9 ? 13 : 16) * u, '#fff');
     text(ctx, DOES[c], 50 * u, 120 * u, (DOES[c].length > 14 ? 10 : 13) * u, '#fff', { weight: 700 });
 }
