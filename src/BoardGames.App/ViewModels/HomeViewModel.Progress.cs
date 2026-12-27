@@ -62,7 +62,7 @@ public sealed partial class HomeViewModel
     {
         await RefreshProgressAsync();
         foreach (var a in earned.Concat(NewRewards())) _toasts.Enqueue(a);
-        if (_showingToasts || _toasts.Count == 0) return;
+        if (_showingToasts || _toasts.Count == 0 || ResultHeld) return;
         _ = ShowToastsAsync(); // runs on after this move has been handled
     }
 
