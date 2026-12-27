@@ -43,13 +43,12 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Jass**: Weis are announced automatically, so a player can't keep one quiet.
 - [ ] **Five Hundred**: the game for two, and bidding without looking at the hand (blind misère).
 - [ ] **Tarok**: the compulsory klop, and a bidder naming a higher game than the one that won the bidding.
-- [ ] **Scopa and Chkobba**: the player who cuts may keep a card or give it to the table (Chkobba); Scopone with all the cards dealt out; three players; regional captures and bonus cards.
-- [ ] **Casino**: at most three builds lie on the table at a time, of five cards each; Royal Casino, where court cards have numbers. No full rules for Suipi's builds were found, so it uses Casino's.
-- [ ] **Durak**: five and six players, the game for two pairs, and passing on by just showing a trump. With three or four players the first one out counts as the winner.
-- [ ] **Zsírozás**: the calls partners may make to each other, Sedma for three, and Sedma with wild eights.
-- [ ] **Murlan**: two or three players, and jokers or 2s in runs. Runs without them are the app's choice, as sources don't say.
-- [ ] **Tiến lên**: hands that win at once (four 2s), trading cards, and the northern rules. 3, 2 and 1 points are the app's choice; at the table the loser pays the others.
-- [ ] **Dou Dizhu**: a turned-up card to choose who bids first (the player after the dealer does), and the game for four.
+- [ ] **Casino**: at most three builds lie on the table at a time, of five cards each. No full rules for Suipi's builds were found, so it uses Casino's.
+- [ ] **Durak**: with three or more players the first one out counts as the winner, and a trump may be shown once a round: both are the app's choices.
+- [ ] **Zsírozás**: the four calls partners may make to each other when it is the other's turn (beat it, don't beat it, grease it, don't grease it).
+- [ ] **Murlan**: two or three players: the source found is for four only.
+- [ ] **Tiến lên**: the northern rules (looked for on 27 December 2026: no reliable written source found). 3, 2 and 1 points are the app's choice; at the table the loser pays the others.
+- [ ] **Dou Dizhu**: the game for four with two packs, which needs a table that can hold two of the same card.
 - [ ] **Homeworlds**: the game for three or more players, with its secret good and evil roles.
 - [ ] **Tilewright**: the open wall (the back of the board in Azul), where each player chooses where a colour goes.
 - [ ] **Tile Rummy**: a joker on the table may only be taken if the tile it stands for is put in its place; a match over several rounds with points; a clock on each turn.
