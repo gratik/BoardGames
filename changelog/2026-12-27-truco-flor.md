@@ -1,0 +1,2 @@
+- New: Truco can be played with Flor, by the rules of Argentina or of Paraguay, where three cards of one suit are announced and bet on
+- Better: Lafo is on the map in Tuvalu and the Solomon Islands too

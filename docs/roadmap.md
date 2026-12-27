@@ -27,7 +27,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
 - [ ] **Kharbga**. Add the exchange, by agreement, of one stone for two of the other side's. Its steps are on kharbga.com.
-- [ ] **Truco**. Add Flor, a second Real envido, best of three, partner signals, six players, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
+- [ ] **Truco**. Add a second Real envido, best of three, partner signals, six players, asking for a Flor someone kept quiet, betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
 - [ ] **Mus**. Add partner signals, four kings, Juego Real and best of three. This table plays one game to 40, offers bets and raises of 2 or 5 (only órdago can raise a stake of 40 or more) and asks the second partner only after a fold.
 - [ ] **Firebreak**. Stations are unlimited, with no relocation. Event targets are chosen by the holder between reveals. A flare chain still resolves in one move.
 - [ ] **Orchard Echo**: two-player cooperation, clues outside the built-in dictionary, and checking irregular word forms beyond the common endings.
@@ -68,27 +68,27 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 182 of 196 countries have a game, 14 to go ([world-coverage.md](world-coverage.md)). What is known about each is in the next section.
+- [ ] **Fill the gaps** — 185 of 196 countries have a game, 11 to go ([world-coverage.md](world-coverage.md)). What is known about each is in the next section.
 - [ ] **Dates still to research:** 43 entries have no recorded year, so they sit in the undated group at the end. Searched on 27 December 2026 without a reliable first record: Janggi, Shatar, Mū Tōrere, Morabaraba, Sueca, Briscola (its French parent Brusquembille has rules from 1718), Pyramid, Bulls and Cows. Leads: La Loubère's book on Siam (1691) for Makruk, whose text has not been checked; Richard Jobson (1623) for mancala in West Africa; Skeat (1900) for congkak. Fill in `Year` in `GameOrigins` and the source in `GameSources.Dates`.
 
-## The 14 countries still without a game
+## The 11 countries still without a game
 
 A game counts for every country where it is traditionally played (Barry's choice). A source is needed before a game is built or a country counted.
 
 Leads to follow:
 
-- [ ] **Paraguay**: Truco, which is built with the Argentine rules. Find a source for how it is played there (pagat.com has the family's rules). Uruguay already has a game, and its Truco with the *muestra* is under *Rules left out*.
 - [ ] **Laos**: *pi deng* (red cards), a fishing game to 105 points. One family's rules found (klaxonklaxoff.github.io/pi-deng.html); a second source is needed. Ouk Chatrang covers Cambodia only.
 - [ ] **Chad**: pagat.com names five card games (Arbatchar, Bassara, Challate, Konkane 10, Koss) but has no rules for them. No source found that Dara is played there.
 - [ ] **Papua New Guinea**: D. C. Laycock described three card games (*Oceania* 37, 1966). *Kings* is on games.porg.es, but it has no choices to make; *laki* and today's *kwin* and *bom* still need rules.
 
-Searched without finding a game tied to the country:
+Searched on 27 December 2026 without finding a game with rules that is tied to the country:
 
-- [ ] **Andorra** (no source that Mus is played there), **Monaco** (none for Briscola), **Timor-Leste** (none for Sueca)
-
-Still to research:
-
-- [ ] **Solomon Islands, Vanuatu, Kiribati, Tuvalu, Nauru, Micronesia, Marshall Islands**
+- [ ] **Timor-Leste**: *kalik*, shooting beans at a hole or at standing beans, is described by a study for the National University and GIZ (2021) and at traditionalsports.org, but how hits score differs between its five forms and isn't written down in full. None found for Sueca.
+- [ ] **Monaco**: the Comité des Traditions names only the *pignata*, a pot broken blindfold. No source for Briscola, morra or another game.
+- [ ] **Kiribati**: only the ball game *oreano*. Grimble's and Koch's books on the Gilbert Islands aren't online.
+- [ ] **Vanuatu**: sand drawing is an art, not a game with a winner. Nothing on *lafo* or bean games in Futuna, Aniwa or Tanna.
+- [ ] **Micronesia, Marshall Islands, Nauru**: only sports and children's chasing games. Pollex has no disc game for Nukuoro or Kapingamarangi.
+- [ ] **Solomon Islands**: counted for Lafo through Tikopia's *tupe*. Rolf Kuschel's "Games on a Polynesian Outlier Island" (*Journal of the Polynesian Society* 84, 1975) describes Bellona's games in full, but neither bellona.dk nor the journal's site could be reached; a game of its own could come from there.
 
 ## Modern and popular games
 
