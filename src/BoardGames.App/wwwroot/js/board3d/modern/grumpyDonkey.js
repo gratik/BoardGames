@@ -1,6 +1,6 @@
 // Grumpy Donkey: a beach donkey and a heap of seaside things. The cells must match GrumpyDonkeyRules.
 import { swapPieces, plate, speckle } from './kit.js';
-import { shapes, tag, fly } from './toys.js';
+import { shapes, tag, fly, nearest, underPointer, swell } from './toys.js';
 import { ease } from '../tween.js';
 
 const N = 16, THINGS = 12, BACK = N, PLATES = 3 * N, OUT = 4 * N, PATIENCE = 5 * N, THING = PATIENCE + 1, PLACE = PATIENCE + 2, BUCKS = PATIENCE + 3;
@@ -10,7 +10,7 @@ const isBack = i => i >= BACK && i < PLATES && i % N < 9;
 // The donkey stands side on, its head to the right: tail to neck is left to right, and its right side is the near one.
 const backAt = i => {
     const p = i % N, level = Math.floor(i / N) - 1, side = p % 3 - 1, end = Math.floor(p / 3) - 1;
-    return side === 0 ? [end * 0.92, 2.36 + level * 0.46, 0] : [end * 0.92, SHELF + 0.05 + level * 0.44, -side * 1.2];
+    return side === 0 ? [end * 0.92, 2.36 + level * 0.46, 0] : [end * 0.92, SHELF + 0.05 + level * 0.44, -side * 1.38];
 };
 const sandAt = k => [(k % 6 - 2.5) * 1.35, 0.03, -2.35 - Math.floor(k / 6) * 1.05];
 
@@ -30,8 +30,8 @@ function pose(b, t) {
 function build(B, scene, mats, s) {
     const root = new B.TransformNode('board', scene), cells = new Map(), kit = shapes({ B, scene, mats }, root);
     const quiet = m => { m.isPickable = false; m.receiveShadows = true; return m; };
-    quiet(kit.box(10.2, 0.2, 6.9, mats.wood('donkey-tray', '#c9a26c', '#a57f4c', 19, 0.2), [0, -0.12, -0.95]));
-    quiet(kit.flat(9.8, 6.5, mats.canvas('donkey-sand', 900, 600, (ctx, w, h) => {
+    quiet(kit.box(8.8, 0.2, 6.9, mats.wood('donkey-tray', '#c9a26c', '#a57f4c', 19, 0.2), [0, -0.12, -0.95]));
+    quiet(kit.flat(8.4, 6.5, mats.canvas('donkey-sand', 900, 600, (ctx, w, h) => {
         speckle(ctx, w, h, '#ecd49b', 'rgba(150,110,50,0.16)', 'rgba(255,255,255,0.28)', 16000);
         ctx.fillStyle = 'rgba(120,90,40,0.13)'; ctx.beginPath(); ctx.ellipse(w / 2, h * 0.36, 190, 78, 0, 0, 7); ctx.fill();
     }, { gloss: 0.05 }), [0, -0.01, -0.95]));
@@ -49,9 +49,9 @@ function build(B, scene, mats, s) {
     blanket.material = cloth; blanket.parent = donkey; blanket.rotation.set(-0.19 , 0, Math.PI / 2); blanket.scaling.set(1.44, 1, 1.36); blanket.position.set(X, 1.57, 0); quiet(blanket);
     // A rack on each side to carry things on.
     const plank = mats.wood('donkey-rack', '#b07a42', '#85572b', 7, 0.2);
-    for (const z of [-1.2, 1.2]) {
-        quiet(d.box(2.7, 0.07, 0.68, plank, [X, SHELF, z])); quiet(d.box(2.7, 0.16, 0.05, plank, [X, SHELF + 0.06, z * 1.29]));
-        for (const x of [-1.1, 0, 1.1]) quiet(d.box(0.08, 0.06, 0.5, '#5a3a1c', [X + x, SHELF + 0.05, z * 0.62], [0, 0, 0]));
+    for (const z of [-1.38, 1.38]) {
+        quiet(d.box(2.7, 0.07, 0.68, plank, [X, SHELF, z])); quiet(d.box(2.7, 0.16, 0.05, plank, [X, SHELF + 0.06, z * 1.25]));
+        for (const x of [-1.1, 0, 1.1]) quiet(d.box(0.08, 0.06, 0.7, '#5a3a1c', [X + x, SHELF + 0.05, z * 0.6], [0, 0, 0]));
     }
     // Neck, head, mane and ears.
     quiet(d.rod(0.42, 1.25, coat, [X + 1.62, 2.12, 0], [0, 0, -0.62], 0.29));
@@ -75,10 +75,10 @@ function build(B, scene, mats, s) {
         pick.position.copyFrom(pos); pick.position.y += 0.15; pick.isVisible = false; pick.metadata = { cell: i }; pick.parent = root;
         cells.set(i, { pos, pick });
     }
-    for (let p = 0; p < (s.players ?? 2); p++) cells.set(PLATES + p, { pos: new B.Vector3([-4.05, 4.05, -4.05, 4.05][p], 0.01, [-0.6, -0.6, 1.0, 1.0][p]) });
-    const frame = kit.box(9.6, 3.5, 6.0, COAT, [0, 1.75, -0.95]);
+    for (let p = 0; p < (s.players ?? 2); p++) cells.set(PLATES + p, { pos: new B.Vector3([-3.4, 3.4, -3.4, 3.4][p], 0.01, [-0.6, -0.6, 1.0, 1.0][p]) });
+    const frame = kit.box(8.4, 3.3, 6.0, COAT, [0, 1.65, -0.95]);
     frame.isVisible = false; frame.isPickable = false;
-    const board = { root, cells, donkey, head, ears, lids, vertical: false, camera: { alpha: -Math.PI / 2 + 0.12, beta: 0.66 }, markerLift: 0.02, hoverSize: 0.01 };
+    const board = { root, cells, donkey, head, ears, lids, vertical: false, camera: { alpha: -Math.PI / 2 + 0.12, beta: 0.56 }, markerLift: 0.02, hoverSize: 0.01 };
     pose(board, temper(s));
     return board;
 }
@@ -102,9 +102,10 @@ const THINGS3D = [null,
 function piece(f, kind, owner, variant) {
     const [k, a, b] = variant.split('|'), n = +a;
     if (k === 'plate') return plate(f, owner, n === 0 ? '✕' : n === 2 ? '★' : '✓', n === 0 ? 'out' : n === 2 ? 'wins' : 'still in', { w: 1.5, d: 0.85 });
-    const root = f.root(`thing-${variant}`), kit = shapes(f, root);
+    const root = f.root(`thing-${variant}`), body = f.root('thing'), kit = shapes(f, body);
+    body.parent = root; body.scaling.setAll(k === 'sand' ? 1.45 : 1.15);
     THINGS3D[n](kit, f);
-    if (k === 'sand') tag(f, WEIGHTS[n], 0.78, root);
+    if (k === 'sand') tag(f, WEIGHTS[n], 1.0, root, 0.42);
     if (b === '1') kit.ring(0.95, 0.05, f.mats.plastic('#ff8a1f', { emissive: 0.8 }), [0, 0.03, 0]);
     return root;
 }
@@ -145,6 +146,28 @@ export default {
         r.tweens.add({ owner: 'donkey', delay: bucked ? 900 : 200, duration: 500, easing: ease.inOutCubic, update: t => { if (!b.head.isDisposed()) pose(b, start + (to - start) * t); } });
         if (bucked) { r.sfx('capture'); if (r.gfx.animations) buck(r, b); }
         return true;
+    },
+    /** A thing on the sand, or once one is picked the place on the donkey nearest the pointer. */
+    pick(r) {
+        const s = r.state, held = [...r.pieces.keys()].find(i => i < THINGS && s.counts[i] === s.counts[THING]) ?? -1, spots = [];
+        const hit = underPointer(r, i => i >= 0 && i < THINGS && i !== held);
+        if (hit >= 0) return hit;
+        for (const i of r.pieces.keys()) if (i < THINGS && i !== held) { const p = r.cellPos(i).clone(), q = p.clone(); p.y += 0.2; q.y += 1.0; spots.push([i, [p, q]]); }
+        if (s.counts[THING]) for (let p = 0; p < 9; p++) {
+            const free = s.counts[BACK + p] ? BACK + N + p : BACK + p; // the upper place once the lower is taken
+            if (!s.counts[free]) spots.push([free, [r.cellPos(free)], 12]);
+        }
+        return nearest(r, spots);
+    },
+    hover(r, c) {
+        swell(r, c < THINGS ? c : -1);
+        r._hotPlace?.dispose(false, false);
+        r._hotPlace = null;
+        if (!isBack(c) || !r.clickable.has(c)) return;
+        const root = new r.B.TransformNode('donkey-hot', r.scene), disc = shapes({ B: r.B, scene: r.scene, mats: r.mats }, root).rod(0.4, 0.05, r.mats.plastic('#ffe14a', { emissive: 0.9 }), [0, 0.04, 0]);
+        disc.isPickable = false;
+        root.position.copyFrom(r.cellPos(c));
+        r._hotPlace = root;
     },
     mark(r, i, s) {
         if (!isBack(i)) return;

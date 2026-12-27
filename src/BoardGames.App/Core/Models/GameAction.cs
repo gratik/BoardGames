@@ -14,7 +14,8 @@ namespace BoardGames.App.Core.Models;
 /// tight (0–1), and the three pushes it returns, as digits, are added to <paramref name="From"/>.
 /// </param>
 /// <param name="Hand">Any other skill move: the control to run first, whose result is added to <paramref name="From"/> in the same way.</param>
-public sealed record GameAction(string Label, int From, int To, bool Primary = false, int? Cell = null, double? Steady = null, HandControl? Hand = null);
+/// <param name="AtOnce">Begin it as soon as its <paramref name="Cell"/> has been picked, without a second click. Letting go of the control leaves the pick, so another can be tried.</param>
+public sealed record GameAction(string Label, int From, int To, bool Primary = false, int? Cell = null, double? Steady = null, HandControl? Hand = null, bool AtOnce = false);
 
 /// <summary>
 /// A steady-hand control (wwwroot/js/steady.js) that a skill move asks for before it is played.

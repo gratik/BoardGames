@@ -1,15 +1,16 @@
 // Mind the Teeth: a shark with a mouthful of junk. The cells must match MindTheTeethRules.
 import { swapPieces, plate, speckle } from './kit.js';
-import { shapes, tag, fly } from './toys.js';
+import { shapes, tag, fly, nearest, underPointer, swell } from './toys.js';
 import { ease } from '../tween.js';
 
 const N = 16, PIECES = 13, LANDED = N, SCORES = 5 * N, SPRING = 7 * N, PICKED = SPRING + 1, SNAPS = SPRING + 2;
 const WEIGHTS = [0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6], ALL = 41;
 const SKIN = '#5d7f96', BELLY = '#e4e9e6', GUM = '#b8434a', HINGE = [0, 0.95, 1.75];
-const BIG = 1.55, AWAY = 0.45; // the shark and what is in its mouth are drawn this much larger, and this far back
+const TAG = 0.78; // how high the number stands over a piece
+const BIG = 2.0, AWAY = 0.8; // the shark and what is in its mouth are drawn this much larger, and this far back
 // Two rows of three at the bottom, two of two on them, and three on top.
-const PLACES = [[-1, 0.42, -0.75], [0, 0.42, -0.85], [1, 0.42, -0.75], [-0.9, 0.42, 0.35], [0, 0.42, 0.35], [0.9, 0.42, 0.35],
-    [-0.52, 0.86, -0.62], [0.52, 0.86, -0.62], [-0.48, 0.86, 0.28], [0.48, 0.86, 0.28], [-0.78, 1.28, -0.2], [0, 1.28, -0.25], [0.78, 1.28, -0.2]];
+const PLACES = [[-1.05, 0.42, -0.95], [0, 0.42, -1.2], [1.05, 0.42, -0.95], [-1.1, 0.42, 0.45], [0, 0.42, 0.45], [1.1, 0.42, 0.45],
+    [-0.56, 0.82, -0.72], [0.56, 0.82, -0.72], [-0.56, 0.82, 0.42], [0.56, 0.82, 0.42], [-0.95, 1.18, -0.15], [0, 1.18, -0.15], [0.95, 1.18, -0.15]];
 const corner = p => [p % 2 ? 1 : -1, p < 2 ? -1 : 1];
 // The near two players' catch lies in a row before the shark, the far two's in a column beside it.
 const landedAt = (p, k) => { const [x, z] = corner(p); return z < 0 ? [x * (5.35 - k * 0.78), 0.05, -3.95] : [x * 5.3, 0.05, 2.3 - k * 0.8]; };
@@ -28,12 +29,12 @@ function build(B, scene, mats, s) {
     shark.parent = root; shark.scaling.setAll(BIG); shark.position.z = AWAY;
     const kit = shapes({ B, scene, mats }, shark);
     const quiet = m => { m.isPickable = false; m.receiveShadows = true; return m; };
-    quiet(table.box(12.4, 0.2, 12.6, mats.wood('teeth-deck', '#9a7a55', '#6d5236', 44, 0.25), [0, -0.12, 1.6])).unframed = true;
-    quiet(table.flat(11.9, 12.1, mats.canvas('teeth-sea', 900, 915, (ctx, w, h) => {
+    quiet(table.box(12.4, 0.2, 16, mats.wood('teeth-deck', '#9a7a55', '#6d5236', 44, 0.25), [0, -0.12, 3.3])).unframed = true;
+    quiet(table.flat(11.9, 15.5, mats.canvas('teeth-sea', 900, 915, (ctx, w, h) => {
         speckle(ctx, w, h, '#1f6f9c', 'rgba(0,30,60,0.10)', 'rgba(255,255,255,0.07)', 7000);
         ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 3;
         for (let y = 26; y < h; y += 44) { ctx.beginPath(); for (let x = 0; x <= w; x += 10) ctx.lineTo(x, y + Math.sin(x / 34 + y) * 6); ctx.stroke(); }
-    }, { gloss: 0.6 }), [0, -0.01, 1.6])).unframed = true;
+    }, { gloss: 0.6 }), [0, -0.01, 3.3])).unframed = true;
     const skin = mats.plastic(SKIN, { gloss: 0.55 }), belly = mats.plastic(BELLY, { gloss: 0.3 }), gum = mats.plastic(GUM, { gloss: 0.4 }), tooth = mats.plastic('#fffdf2', { gloss: 0.8 });
     // The body behind, with its fins and tail.
     quiet(kit.ball(1, skin, [0, 0.75, 3.0], [3.5, 1.9, 3.6]));
@@ -74,7 +75,7 @@ function build(B, scene, mats, s) {
         cells.set(SCORES + p, { pos: new B.Vector3(x * 5.0, 0.02, z < 0 ? -3.0 : 3.3) });
         for (let k = 0; k < 5; k++) cells.set(LANDED + p * N + k, { pos: new B.Vector3(...landedAt(p, k)) });
     }
-    const frame = table.box(11.6, 3.2, 7.8, SKIN, [0, 1.6, -0.3]);
+    const frame = table.box(11, 3.4, 7.8, SKIN, [0, 1.7, -0.3]);
     frame.isVisible = false; frame.isPickable = false;
     return { root, cells, jaw, vertical: false, camera: { alpha: -Math.PI / 2, beta: 0.86 }, markerLift: 0.02, hoverSize: 0.01 };
 }
@@ -105,7 +106,7 @@ function piece(f, kind, owner, variant) {
     JUNK[n](kit, f);
     if (k !== 'junk') return root;
     body.scaling.setAll(BIG);
-    tag(f, WEIGHTS[n], 0.78, root, 0.4);
+    tag(f, WEIGHTS[n], TAG, root, 0.5);
     if (b === '1') {
         // The hook is on it.
         body.position.y = 0.15;
@@ -150,5 +151,14 @@ export default {
         } else swing(r, openness(s), { time: 450 });
         return true;
     },
+    /** The number on a piece first, as it shows through what lies on top, then the piece itself, then whatever is near. */
+    pick(r) {
+        const inMouth = [...r.pieces.keys()].filter(i => i < PIECES), at = (i, y) => { const p = r.cellPos(i).clone(); p.y += y; return p; };
+        const tagged = nearest(r, inMouth.map(i => [i, [at(i, TAG)]]), 15);
+        if (tagged >= 0) return tagged;
+        const hit = underPointer(r, i => i >= 0 && i < PIECES);
+        return hit >= 0 ? hit : nearest(r, inMouth.map(i => [i, [at(i, 0.2), at(i, TAG)]]));
+    },
+    hover(r, c) { swell(r, c < PIECES ? c : -1); },
     mark() { },
 };

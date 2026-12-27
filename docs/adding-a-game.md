@@ -242,7 +242,7 @@ Each `GameAction` is a button in the bar under the board (`Primary: true` for th
 
 ### A steady hand (optional)
 
-For a button that needs skill, give its `GameAction` a `Hand` (`HandControl`): the browser shows a panel, and the result is added to the action's `From` before the move is played. `"steady"` catches a swinging marker three times (three digits, 0 perfect to 9), `"lower"` stops a falling rope (one digit, how high above the target it stopped), `"drop"` lets a swinging marble go over a mark (0 to 20, 10 dead on). In a `TableGame`, list where such a move may go in `SkillDestinations`. The computer's hand is drawn from `SteadyHand`. Timberstack, Mind the Teeth and Grumpy Donkey do this.
+For a button that needs skill, give its `GameAction` a `Hand` (`HandControl`): the browser shows a panel, and the result is added to the action's `From` before the move is played. `"steady"` catches a swinging marker three times (three digits, 0 perfect to 9), `"lower"` stops a falling rope (one digit, how high above the target it stopped), `"drop"` lets a swinging marble go over a mark (0 to 20, 10 dead on). In a `TableGame`, list where such a move may go in `SkillDestinations`. With `AtOnce` the panel opens as soon as the action's cell has been picked. The computer's hand is drawn from `SteadyHand`. Timberstack, Mind the Teeth and Grumpy Donkey do this.
 
 ### Move notation (optional)
 

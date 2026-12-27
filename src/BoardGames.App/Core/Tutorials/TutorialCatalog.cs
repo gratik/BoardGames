@@ -584,7 +584,7 @@ public static class TutorialCatalog
             Play("Click a stick to see how many marbles rest on it, then pull it out."),
             Say("If nothing falls on your first pull, you may pull one more or stop there. Count the quiet sticks: the point is to leave the others with the noisy ones."),
             Play("Take another turn."),
-            Say("A marble falls when it has no stick and no marble under it, and rolls off a marble if there is room beside it. The game ends when the tube is empty. " + Finish),
+            Say("No marble balances on a single stick: it takes two, or a stick and another marble, to hold one. The game ends when the tube is empty. " + Finish),
         ]),
         new(GameType.MindTheTeeth,
         [
