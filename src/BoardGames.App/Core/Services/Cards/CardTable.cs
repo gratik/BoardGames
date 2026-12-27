@@ -80,14 +80,21 @@ public sealed class CardTable
     public void ShowVoid(int seat, int suit) => Numbers[VoidAt + seat] |= 1 << suit;
 
     /// <summary>The seat that has laid its cards down and takes no part, or −1.</summary>
-    public int Aside { get => Numbers[AsideAt] - 1; set => Numbers[AsideAt] = value + 1; }
+    public int Aside { get => Numbers[AsideAt] % 10 - 1; set => Numbers[AsideAt] = value + 1; }
+    /// <summary>With three to a side, both partners of a lone player lie down.</summary>
+    public void SetAside(int seat, int other) => Numbers[AsideAt] = seat + 1 + (other + 1) * 10;
+    public bool IsAside(int seat) => Numbers[AsideAt] is var n && n > 0 && (n % 10 == seat + 1 || n / 10 == seat + 1);
     /// <summary>How many cards make a trick.</summary>
-    public int TrickSize => Aside < 0 ? Players : Players - 1;
+    public int TrickSize => Players - (Numbers[AsideAt] == 0 ? 0 : Numbers[AsideAt] < 10 ? 1 : 2);
     /// <summary>Whether the trick on the table is finished.</summary>
     public bool TrickFull => TrickCount == TrickSize;
 
     /// <summary>The seat after this one, passing over one that is sitting out.</summary>
-    public int Next(int seat) => (seat + 1) % Players is var n && n == Aside ? (n + 1) % Players : n;
+    public int Next(int seat)
+    {
+        do seat = (seat + 1) % Players; while (IsAside(seat));
+        return seat;
+    }
 
     public CardTable(int players, int variant = 0)
     {

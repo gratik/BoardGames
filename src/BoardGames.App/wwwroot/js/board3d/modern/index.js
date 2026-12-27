@@ -39,9 +39,11 @@ import grumpyDonkey from './grumpyDonkey.js';
 import rattletrap from './rattletrap.js';
 import marketTown from './marketTown.js';
 import branchLines from './branchLines.js';
+import firebreak from './firebreak.js';
 import landfall from './landfall.js';
 import continents from './continents.js';
 import blackthornManor from './blackthornManor.js';
+import muddle from './muddle.js';
 
 export const MODERN = {
     ...TRADITIONAL,
@@ -71,9 +73,11 @@ export const MODERN = {
     Rattletrap: rattletrap,
     MarketTown: marketTown,
     BranchLines: branchLines,
+    Firebreak: firebreak,
     Landfall: landfall,
     Continents: continents,
     BlackthornManor: blackthornManor,
+    Muddle: muddle,
 };
 
 for (const [game, m] of Object.entries(MODERN)) {

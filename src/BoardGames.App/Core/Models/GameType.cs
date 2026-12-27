@@ -160,5 +160,7 @@ public enum GameType
     BlackthornManor,
     Rattletrap,
     PennyDrops,
+    Muddle,
+    Firebreak,
     KoiKoi
 }

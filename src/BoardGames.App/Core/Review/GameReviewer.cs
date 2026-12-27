@@ -64,8 +64,9 @@ public sealed class GameReviewer(IGameRules rules)
 
     private static readonly HashSet<GameType> Unsupported =
     [
+        GameType.Firebreak,
         // Chance: dice, cowries, sticks, cards.
-        GameType.Backgammon, GameType.SnakesAndLadders, GameType.Ludo, GameType.Pachisi, GameType.RainbowTrail,
+        GameType.Backgammon, GameType.Muddle, GameType.SnakesAndLadders, GameType.Ludo, GameType.Pachisi, GameType.RainbowTrail,
         GameType.Knockabout, GameType.Ur, GameType.Senet, GameType.Goose, GameType.Patolli, GameType.Puluc, GameType.YutNori, GameType.Sho, GameType.Tab, GameType.LandlordsGame, GameType.SwingsAndRoundabouts, GameType.Yacht, GameType.ShutTheBox,
         // Hidden information.
         GameType.Battleship, GameType.CodeBreaker, GameType.Dominoes, GameType.CrazyEights, GameType.GinRummy, GameType.Cribbage, GameType.Hearts, GameType.Whist, GameType.Spades, GameType.Baloot, GameType.Belot, GameType.Mahjong,

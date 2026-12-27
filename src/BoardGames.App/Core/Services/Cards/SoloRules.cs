@@ -16,6 +16,9 @@ public abstract class SoloRules(Random random) : TrickRules(random)
     public const int BidStage = 2, BuryStage = 3;
     /// <summary>Codes: passing, and burying a card (added to the card).</summary>
     public const int Pass = 100, Bury = 1000;
+    /// <summary>Codes during the tricks: the lone player gives up, or an opponent offers to.</summary>
+    public const int Concede = 108, Offer = 109;
+    private const int ConcededAt = CardTable.Free + 38;
 
     /// <summary>Who plays alone, or −1 while nobody does.</summary>
     public static int Declarer(CardTable t) => t.Numbers[DeclarerAt] - 1;
@@ -29,6 +32,44 @@ public abstract class SoloRules(Random random) : TrickRules(random)
 
     protected override bool Together(CardTable t, int a, int b) => a == b || Declarer(t) >= 0 && a != Declarer(t) && b != Declarer(t);
     protected override bool KnowsStock(CardTable t, int seat) => seat == Declarer(t) && Buried(t) > 0;
+
+    /// <summary>Whether a hand was given up rather than played out.</summary>
+    protected static bool Conceded(CardTable t) => t.Numbers[ConcededAt] == 1;
+    /// <summary>Whether the seat to move may give the hand up (<see cref="Concede"/>) or offer to (<see cref="Offer"/>).</summary>
+    protected virtual bool MayConcede(CardTable t) => false;
+    /// <summary>What an opponent's offer to give up leads to.</summary>
+    protected virtual void Offered(CardTable t) { }
+
+    public override IReadOnlyList<int> Moves(CardTable t) =>
+        t.Stage == PlayStage && MayConcede(t) ? [.. base.Moves(t), t.Turn == Declarer(t) ? Concede : Offer] : base.Moves(t);
+
+    public override void Play(CardTable t, int code)
+    {
+        if (code == Offer && t.Stage == PlayStage) Offered(t);
+        else if (code == Concede && t.Stage == PlayStage) GiveUp(t);
+        else base.Play(t, code);
+    }
+
+    /// <summary>Ends the hand here, for <see cref="TrickRules.EndHand"/> to score.</summary>
+    protected void GiveUp(CardTable t)
+    {
+        t.Numbers[ConcededAt] = 1;
+        EndHand(t);
+        t.Stage = DealStage;
+        t.Turn = NextDealer(t);
+    }
+
+    // The computers play every hand out.
+    protected override int Policy(CardTable t, IReadOnlyList<int> moves, Random rng) => base.Policy(t, PlayingOn(t, moves), rng);
+    protected override int Easy(CardTable t, IReadOnlyList<int> moves) => base.Easy(t, PlayingOn(t, moves));
+    protected override IReadOnlyList<int> Candidates(CardTable t, IReadOnlyList<int> moves, Random rng) => PlayingOn(t, moves);
+    private static IReadOnlyList<int> PlayingOn(CardTable t, IReadOnlyList<int> moves) => t.Stage == PlayStage && moves[^1] >= Concede ? [.. moves.Where(m => m < Concede)] : moves;
+
+    protected override string Tell(CardTable before, CardTable after, int code) =>
+        before.Stage == PlayStage && code == Concede ? "gives up" : before.Stage == PlayStage && code == Offer ? "offers to give up" : base.Tell(before, after, code);
+
+    /// <summary>With four at the table the dealer sits out.</summary>
+    protected static void SitOut(CardTable t) => t.Aside = t.Players == 4 ? t.Dealer : -1;
 
     /// <summary>How many deals the game lasts.</summary>
     public abstract int Deals(CardTable t);

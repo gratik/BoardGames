@@ -20,6 +20,9 @@ public abstract class FishingRules(Random random) : CardRules(random)
 
     protected abstract IReadOnlyList<int> PackCards { get; }
     protected abstract int HandSize { get; }
+    /// <summary>How many cards each player gets at a time, and how many lie on the table to begin with, where the rule set decides.</summary>
+    protected virtual int Dealt(CardTable t) => HandSize;
+    protected virtual int TableSize(CardTable t) => 4;
     protected override bool Partners(int players) => players == 4;
     protected static int Sides(CardTable t) => t.Players == 4 ? 2 : t.Players;
     protected static int Side(CardTable t, int seat) => seat % Sides(t);
@@ -123,13 +126,13 @@ public abstract class FishingRules(Random random) : CardRules(random)
 
     protected void DealRound(CardTable t)
     {
-        for (int k = 1; k <= t.Players; k++) t.Hands[(t.Dealer + k) % t.Players].AddRange(CardRules.Take(t.Stock, HandSize));
+        for (int k = 1; k <= t.Players; k++) t.Hands[(t.Dealer + k) % t.Players].AddRange(CardRules.Take(t.Stock, Dealt(t)));
     }
 
     protected override void DealHand(CardTable t, Random rng)
     {
         List<int> pack, table;
-        do { pack = Shuffle(PackCards, rng); table = CardRules.Take(pack, 4); } while (!GoodTable(t, table));
+        do { pack = Shuffle(PackCards, rng); table = CardRules.Take(pack, TableSize(t)); } while (!GoodTable(t, table));
         t.Stock.AddRange(pack);
         foreach (int c in table) LayDown(t, c);
         DealRound(t);

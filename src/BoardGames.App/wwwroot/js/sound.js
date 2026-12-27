@@ -523,6 +523,10 @@ window.tttSound = (function () {
             voice: 'whistle', tune: 'major', root: 67, beat: 0.14,
             land: () => { noise(0.05, { freq: 2100, q: 1.8, gain: 0.38 }); },
         },
+        Firebreak: {
+            voice: 'marimba', tune: 'major', root: 57, beat: 0.14,
+            land: () => noise(0.09, { freq: 920, q: 1.2, gain: 0.36 }),
+        },
         Landfall: {
             // A wooden camp set down on the ground.
             voice: 'marimba', tune: 'major', root: 62, beat: 0.15,
@@ -537,6 +541,11 @@ window.tttSound = (function () {
             // A step on an old floorboard, and a clock's chime for the tune.
             voice: 'bell', tune: 'minor', root: 60, beat: 0.17,
             land: () => { noise(0.05, { freq: 380, q: 1.6, gain: 0.5 }); },
+        },
+        Muddle: {
+            // A glazed counter set down in a slate dish.
+            voice: 'marimba', tune: 'pentatonic', root: 64, beat: 0.12,
+            land: () => { noise(0.03, { freq: 2600, q: 3, gain: 0.35 }); tone(620, 0.06, { gain: 0.08, toFreq: 540 }); },
         },
         BaghChal: {
             voice: 'whistle', tune: 'pentatonic', root: 62, beat: 0.13,

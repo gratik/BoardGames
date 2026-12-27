@@ -30,7 +30,7 @@ public abstract class TrickRules(Random random) : CardRules(random)
     /// <summary>What the trick itself is worth to the computer, beside its cards.</summary>
     protected virtual double TrickWorth(CardTable t) => 0;
     /// <summary>Whether two seats play together this hand.</summary>
-    protected virtual bool Together(CardTable t, int a, int b) => a == b || Partners(t.Players) && a % 2 == b % 2;
+    protected virtual bool Together(CardTable t, int a, int b) => a == b || Partners(t) && a % 2 == b % 2;
     /// <summary>What happens after a trick (drawing cards, a bonus); the hand goes on.</summary>
     protected virtual void AfterTrick(CardTable t, int winner, IReadOnlyList<(int Seat, int Card)> trick) { }
     /// <summary>Whether the hand has been decided.</summary>
@@ -136,7 +136,7 @@ public abstract class TrickRules(Random random) : CardRules(random)
 
     protected virtual string TellCall(CardTable before, CardTable after, int code) => Label(before, code);
 
-    protected override string? TableWord(int slot) => slot < 4 ? $"{Seat(slot)}'s place in the trick" : null;
+    protected override string? TableWord(int slot) => slot < CardTable.MaxSeats ? $"{Seat(slot)}'s place in the trick" : null;
 
     /// <summary>"Your lead." or what may be played to the trick.</summary>
     protected string TrickPrompt(CardTable t)

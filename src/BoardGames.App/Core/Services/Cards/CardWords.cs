@@ -15,6 +15,12 @@ public static class CardWords
     public const int FirstKnight = 82;
     public static bool IsKnight(int card) => card is >= FirstKnight and < FirstKnight + 4;
 
+    /// <summary>The 11s, 12s and red 13s of the pack for six at Five Hundred: 11 of spades is 86, 13 of diamonds 95.</summary>
+    public const int FirstEleven = 86;
+    public static bool IsExtra(int card) => card is >= FirstEleven and < FirstEleven + 10;
+    public static int ExtraRank(int card) => 11 + (card - FirstEleven) / 4;
+    public static int ExtraSuit(int card) => card >= FirstEleven + 8 ? card - FirstEleven - 7 : (card - FirstEleven) % 4;
+
     // ♠ ♥ ♦ ♣ in the other packs.
     private static readonly string[] LatinSuits = ["swords", "cups", "coins", "clubs"];
     private static readonly string[] GermanSuits = ["leaves", "hearts", "bells", "acorns"];
@@ -35,6 +41,7 @@ public static class CardWords
         Pack.Tarock when IsTarot(card) => TarotNames[card - FirstTarot],
         Pack.Tarock when IsKnight(card) => $"Knight of {Card.SuitWords[card - FirstKnight]}",
         Pack.Tarock when Card.Rank(card) is var r and >= 11 => $"{(r == 11 ? "Jack" : r == 12 ? "Queen" : "King")} of {Card.SuitWords[Card.Suit(card)]}",
+        _ when IsExtra(card) => $"{ExtraRank(card)}{Card.Suits[ExtraSuit(card)]}",
         _ => Card.Name(card),
     };
 
@@ -44,6 +51,7 @@ public static class CardWords
         if (pack is Pack.Tiles) return (card >= 52 ? "★" : $"{TileMarks[Card.Suit(card)]}{Card.Rank(card)}", "look-tile");
         if (pack is Pack.Tarock && IsTarot(card)) return (TarotNames[card - FirstTarot], "playing-card card-black");
         if (pack is Pack.Tarock && IsKnight(card)) return ($"C{Card.Suits[card - FirstKnight]}", card - FirstKnight is 1 or 2 ? "playing-card card-red" : "playing-card card-black");
+        if (IsExtra(card)) return (Name(pack, card), ExtraSuit(card) is 1 or 2 ? "playing-card card-red" : "playing-card card-black");
         string[] marks = pack switch { Pack.Latin => ["⚔", "🏆", "🪙", "🌿"], Pack.German => ["🍃", "♥", "🔔", "🌰"], _ => Card.Suits };
         string rank = pack switch
         {

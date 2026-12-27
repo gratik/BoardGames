@@ -1,0 +1,5 @@
+.crew-controls { display:flex; flex-wrap:wrap; gap:.35rem; align-items:center; }
+.crew-controls button { min-height:40px; white-space:normal; padding:.4rem .6rem; }
+details { width:100%; }
+summary { cursor:pointer; font-weight:600; }
+p { white-space:pre-line; }

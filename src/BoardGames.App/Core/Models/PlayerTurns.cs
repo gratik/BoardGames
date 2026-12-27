@@ -50,7 +50,12 @@ public static class PlayerTurns
     };
 
     /// <summary>True when somebody won (not a draw, not in progress).</summary>
-    public static bool IsWin(this GameResult result) => result.Winner() != Player.None;
+    public static bool IsWin(this GameResult result) => result == GameResult.SharedWin || result.Winner() != Player.None;
+
+    public static bool IsShared(this GameResult result) => result is GameResult.SharedWin or GameResult.SharedLoss;
+
+    public static bool WonBy(this GameResult result, Player side) =>
+        side != Player.None && (result == GameResult.SharedWin || result.Winner() == side);
 
     /// <summary>Default name for a player ("Player X", "Player 3"…).</summary>
     public static string DefaultName(Player player) => player switch

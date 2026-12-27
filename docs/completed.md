@@ -2,6 +2,10 @@
 
 What has been built, fixed or closed, moved here from the [backlog](roadmap.md) on 2026-12-23. Sections keep the numbers they had there, so older notes that name a section still make sense. When a backlog item is finished, move it here with the date and a line on how it was done.
 
+## 2026-12-27
+
+- **Working together against the board.** Firebreak gives two to four players open hands, a shared wildfire map and a single crew win or loss.
+
 ## Rules, bugs and computer play · 2026-12-24
 
 - **9/10 Go.** Imported games preserve komi through scoring, replay, saved state and SGF export. Unsupported rectangular boards are rejected. A legal pass still counts when no placement is possible.
@@ -481,6 +485,19 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Under the Log** (2026-12-24): a rule set with the pillbug, which rolls the tiles beside it.
 - [x] **Tarneeb** (2026-12-24): redoubling in the Egyptian game, and a rule set for the Lebanese tables where everyone bids once and the dealer may take the bid over.
 - [x] **Briscola** (2026-12-24): five players with a secret partner (*briscola chiamata*), and partners see each other's last three cards.
+- [x] **Skat** (2026-12-27): jump bids, up to eight values ahead, and a table for four with the dealer sitting out (with a rule set of 8 deals).
+- [x] **Mariáš** (2026-12-27): the game, the seven and the hundred are doubled separately; the others may announce the seven or the hundred against; trumps "from the people"; a quiet seven that is beaten costs 1; and a rule set in which plain games are not played out.
+- [x] **Zole** (2026-12-27): a table for four with the dealer sitting out, giving up before the third trick, and two rule sets with pools.
+- [x] **Jass** (2026-12-27): three more forms as rule sets: Differenzler, Coiffeur and Sidi Barrani. Schieber now ends the moment a side reaches the target.
+- [x] **Five Hundred** (2026-12-27): tables for three (33 cards), five (a card is called for a secret partner) and six (three against three, 63 cards).
+- [x] **Tarok** (2026-12-27): the game for four with a called king and the solo games; announcing bonuses and doubling them (*kontra* up to 16 times); bidding a valat; radli, as two rule sets; and taroks laid away face up.
+- [x] **Scopa and Chkobba** (2026-12-27): three players; the cut card of Chkobba, kept or laid on the table; and rule sets with the napola and the king of coins, with an ace that takes all, and Scopone with all the cards dealt out (four of them to the table, or none).
+- [x] **Casino** (2026-12-27): Royal Casino as a rule set, with court cards worth 11 to 13 and the ace 1 or 14.
+- [x] **Durak** (2026-12-27): five and six players, passing on by just showing a trump, and two teams of two or three.
+- [x] **Zsírozás** (2026-12-27): three players, and Sedma with wild eights.
+- [x] **Murlan** (2026-12-27): runs with 2s and aces at the low end, no exchange when the last player holds both jokers, and playing on to 31, 41 and 51 after a tie: a written source was found.
+- [x] **Tiến lên** (2026-12-27): rule sets in which four 2s win at once, and in which cards are traded after each hand.
+- [x] **Dou Dizhu** (2026-12-27): a card dealt face up now decides who bids first.
 
 ## Modern games (from 2026-12-24)
 
@@ -506,6 +523,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Landfall** (2026-12-24): island settling and trading (like Catan) for 2 to 4, with harbours, trade between players, fortune cards and a new island each game. Hard plays its best options on with the unseen cards dealt anew.
 - [x] **Continents** (2026-12-24): world conquest (like Risk) for 2 to 6, on our own map of 40 regions, as a short game or to the last. Hard plays its best options on for two rounds.
 - [x] **Blackthorn Manor** (2026-12-24): a country-house mystery (like Cluedo) for 2 to 6: a stolen emerald, a house of nine rooms and a notebook that writes down what you have seen. Hard works out everything that follows from the questions.
+- [x] **Muddle** (2026-12-27, like Entropy): one player drops coloured counters to make a mess, the other slides them into runs that read the same both ways, then they swap. On 7×7 or 5×5. The rules and computer player were written by GitHub Copilot, directed and checked by Claude, who made the board.
 
 ## Childhood favourites (Barry asked for them 2026-12-24)
 
