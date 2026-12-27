@@ -49,6 +49,7 @@ public sealed partial class HomeViewModel
         text += _engine.Result switch
         {
             var r when r.IsWin() => $" {ResultTitle}{(_engine.ResultReason is { } why ? $" ({why})" : "")}.",
+            GameResult.SharedLoss => $" {ResultTitle}",
             GameResult.Draw => " It's a draw.",
             _ when Show is not null => "", // the show's own panel says who is to act
             _ when Mode == GameMode.PvP => $" {NameOf(_engine.CurrentPlayer)} to move.",

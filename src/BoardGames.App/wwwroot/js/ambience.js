@@ -67,6 +67,7 @@ window.bgAmbience = (function () {
         Rattletrap: 'room',
         MarketTown: 'garden',
         BranchLines: 'room',
+        Firebreak: 'wind',
         Landfall: 'shore',
         Continents: 'hq',
         OrchardEcho: 'garden',

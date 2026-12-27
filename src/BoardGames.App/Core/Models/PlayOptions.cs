@@ -19,7 +19,7 @@ public static class PlayOptions
         GameType.Shires or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.Hearts
             or GameType.Farkle or GameType.Cribbage => variant == 1 ? 30 : 60,
         GameType.Go => variant == 0 ? 15 : variant == 1 ? 30 : 60,
-        GameType.Mahjong or GameType.Chess or GameType.Shogi or GameType.Xiangqi or GameType.LandlordsGame => 60,
+        GameType.Firebreak or GameType.Mahjong or GameType.Chess or GameType.Shogi or GameType.Xiangqi or GameType.LandlordsGame => 60,
         GameType.Othello or GameType.CrazyEights or GameType.Dominoes or GameType.RainbowTrail or GameType.Goose
             or GameType.Knockabout or GameType.FreeCell or GameType.Klondike or GameType.Gomoku or GameType.Ur
             or GameType.LiarsDice or GameType.CodeBreaker or GameType.Mancala => 15,
@@ -30,7 +30,7 @@ public static class PlayOptions
         Enumerable.Range(0, g.Variants?.Count ?? 1).FirstOrDefault(v => Minutes(g.Type, v) <= minutes, -1);
 
     public static bool NightGame(GameDescriptor g, int seats) =>
-        !g.Solo && !GameCatalog.IsHosted(g.Type) && Fits(g, seats) && !Team(g.Type) && g.Type != GameType.CodeBreaker;
+        !g.Solo && !GameCatalog.IsHosted(g.Type) && Fits(g, seats) && !Team(g.Type) && g.Type != GameType.CodeBreaker && !GameCatalog.Cooperative(g.Type);
 }
 
 /// <summary>Points follow people as seats rotate. A drawn round is shared equally.</summary>
@@ -43,7 +43,7 @@ public sealed record GameNight(string[] Names, GameType[] Games, int Round, deci
         var totals = Scores.ToArray();
         if (result == GameResult.Draw)
             for (int i = 0; i < totals.Length; i++) totals[i] += 1m / totals.Length;
-        else if (result.IsWin()) totals[Person((int)result.Winner() - 1)]++;
+        else if (result.Winner() != Player.None) totals[Person((int)result.Winner() - 1)]++;
         return totals;
     }
 

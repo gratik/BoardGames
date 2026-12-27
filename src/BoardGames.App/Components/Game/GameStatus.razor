@@ -79,7 +79,7 @@
     {
         bool playing = Engine.Result == GameResult.InProgress;
         bool active = playing && (Engine.Rules is BoardGames.App.Core.Interfaces.IHostedPlay ? Engine.GameType == GameType.KnowYourOnions && KnowYourOnionsRules.Answering(Engine.Board) == side : Engine.CurrentPlayer == side);
-        bool won = Engine.Result.Winner() == side;
+        bool won = Engine.Result.WonBy(side);
         // Pieces this player took are the ones the other side lost (two-player games only).
         var taken = side == Player.X ? _lostO : side == Player.O ? _lostX : [];
         var takenOwner = side == Player.X ? Player.O : Player.X;
@@ -139,7 +139,9 @@
 
     private string StatusText => Solo ? SoloText : Engine.Result switch
     {
-        var r when r.IsWin() => $"{NameOf(r.Winner())} wins!{Because} 🎉",
+        var r when r.Winner() != Player.None => $"{NameOf(r.Winner())} wins!{Because} 🎉",
+        GameResult.SharedWin => $"Everyone wins! {Engine.ResultReason}",
+        GameResult.SharedLoss => $"Everyone loses. {Engine.ResultReason}",
         GameResult.Draw  => Engine.ResultReason is { } reason ? $"Draw — {reason.ToLowerInvariant()}" : "It's a draw!",
         _ when Engine.Rules is BoardGames.App.Core.Interfaces.IHostedPlay => MoveCount == 0 ? "Ready when you are" : "On air", // the show's panel says who is to act
         _ => IsAiThinking
@@ -173,6 +175,8 @@
     private string StatusIcon => Engine.Result switch
     {
         GameResult.OWins when Solo => Engine.GameType == GameType.PegSolitaire ? "📍" : "🃏",
+        GameResult.SharedLoss => "🔥",
+        GameResult.SharedWin => "🏆",
         var r when r.IsWin() => "🏆",
         GameResult.Draw => "🤝",
         _ => TurnIcon.Glyph
@@ -189,6 +193,8 @@
 
     private string StatusClass => Engine.Result switch
     {
+        GameResult.SharedWin => "status-win",
+        GameResult.SharedLoss => "status-loss",
         GameResult.XWins => "status-win status-x",
         GameResult.OWins => "status-win status-o",
         var r when r.IsWin() => "status-win",

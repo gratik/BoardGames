@@ -675,6 +675,14 @@ public static class TutorialCatalog
             Say("Engines go with any colour. If you take one that lies open, it is the only card you take that turn."),
             Say("When someone has two carriages or fewer left, everyone has one more turn. Tickets you haven't finished cost their points. " + Finish),
         ]),
+        new(GameType.Firebreak,
+        [
+            Say("Save the country together. Everyone needs the same four containment plans."),
+            Do("Call the crew to the station.", 100007, 323),
+            Play("Follow a pale road or tap a town card to fly. Use the controls below the table to finish your turn."),
+            Say("Tackle towns with three fires first. A fourth spreads fire along every road."),
+            Say("Meet and choose Share a card. Bring five matching cards to a station and choose Make a plan. Watch the track above the map for ticks and the remaining supply.")
+        ]),
         new(GameType.Landfall,
         [
             Say("Settle the island. The first to ten points wins: a camp is worth one and a town two."),
