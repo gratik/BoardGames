@@ -175,6 +175,7 @@ public class OnlineTableTests
         Assert.False(await room.MoveAsync(Player.X, start.From, start.To)); // nobody to play against yet
         rooms.Join(room.Code, "bob", "Bob", "c2");
         Assert.True(await room.MoveAsync(Player.O, start.From, start.To)); // either may
+        room.ShowSpeed = 1; // only the opening runs fast: on a busy PC the buzzers would close before the buzzes arrive
         await UntilAsync(() => PhaseIn(room) == KnowYourOnionsRules.Phase.Listen);
 
         Assert.False(await room.MoveAsync(Player.X, KnowYourOnionsRules.TimeUpFrom, KnowYourOnionsRules.TurnCell)); // the host's to play
