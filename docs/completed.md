@@ -5,6 +5,17 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 ## 2026-12-27
 
 - **Dou Dizhu for four.** Two packs give each card its own place, with 25 cards per farmer and 33 for the landlord. Added the four-player combinations, scoring and computer play. Hard tries its best plays against sampled hands, and won 234 of 400 games against Medium with sides swapped (seeds 2001–2214).
+- **Mus**. Added best of three with games on the slate, four kings and four aces, optional Juego Real and a number picker for bets and raises.
+- [x] **Truco with Flor, and Paraguay** (2026-12-27): two more rule sets, from pagat.com, a Paraguayan tournament's rules and the blog of a Paraguayan Truco app. The seats that hold a Flor speak in a stage of its own before play.
+- [x] **Tuvalu and the Solomon Islands** (2026-12-27): counted for Lafo, after the Polynesian lexicon Pollex.
+- [x] **Kharbga** (2026-12-27): the sand game of Tunisia, Libya (*siza*) and Algeria, from kharbga.com and a report by Al Jazeera, with the children's five rows. Hard won 22 of 24 games against Medium.
+- [x] **Taken pieces in Dara and Shax** (2026-12-27): their trays stayed empty, because the tally compared with a start position whose pieces were still in hand. `CapturedPieces.LostFrom` counts for games like these.
+- [x] **Fiji** (2026-12-27): counted for Lafo. Basil Thomson (*The Fijians*, 1908) says the game was Fijian first, as *lavo*.
+- **Hnefatafl balance.** Hard attackers keep diagonal lines intact and spot exposed kings in Tablut. Against Hard defenders, 11×11 wins rose from 15 to 40 in 120 (seeds 700–759), Tablut from 26 to 52 in 120 (820–879). Each seed was paired with the seed 10,000 higher and the two swapped. Win rates have roughly ±9 percentage points of uncertainty.
+
+- **Two-suit Spider.** Medium won 10/20 deals instead of 3/20 (101–120). It values columns it can empty and builds longer sequences in suit before dealing.
+
+- **Okey 101.** Hard waits before giving opponents sets to extend and counts which tiles can still complete a set. Against Medium it improved from 608 to 686 wins in 1,200 one-deal games (seeds 1000–1599, both seats, roughly ±3 percentage points).
 
 - **Truco (Argentina).** Added the two-player and partnership game to 30 on the shared Spanish card table with separate Envido and Truco bets and computer players that sample unseen cards.
 - [x] **Backlog brought up to date** (Barry, 2026-12-27): checked against what is built. Finished and repeated entries came out, the 16 countries without a game are in one list, and the world coverage counts were worked out again.

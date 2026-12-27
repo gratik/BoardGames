@@ -14,6 +14,15 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     protected override bool PlaysWith(int players) => players == 4;
     protected override bool Partners(int players) => true;
 
+    // Saved variant bits: 1 best of three, 2 four kings, 4 Juego Real.
+    public static readonly string[] Variants = ["Eight kings · Single game", "Eight kings · Best of three",
+        "Four kings · Single game", "Four kings · Best of three",
+        "Eight kings · Juego Real", "Eight kings · Juego Real · Best of three",
+        "Four kings · Juego Real", "Four kings · Juego Real · Best of three"];
+    private static bool Real(CardTable t) => (t.Variant & 4) != 0;
+    private static bool Four(CardTable t) => (t.Variant & 2) != 0;
+    private static bool Match(CardTable t) => (t.Variant & 1) != 0;
+
     public enum Lance { Grande, Chica, Pares, Juego, Punto }
     public const int Ask = 1, Discard = 2, Declare = 3, Betting = 4;
     public const int Mus = 100, Cut = 101, Yes = 102, No = 103, Pass = 104, Fold = 105,
@@ -27,11 +36,19 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     public static bool Showing(Board board) => CardTable.HasOpenHands(board);
     public static int Mano(CardTable t) => (t.Dealer + 1) % 4;
     protected override bool IsSecretNumber(int number) => number == Seed;
-    protected override int Winner(CardTable t) => t.Score(0) >= 40 ? 0 : t.Score(1) >= 40 ? 1 : -1;
+    protected override int Winner(CardTable t) => Match(t)
+        ? t.Score(2) == 2 ? 0 : t.Score(3) == 2 ? 1 : -1
+        : GameWinner(t);
+    private static int GameWinner(CardTable t) => t.Score(0) >= 40 ? 0 : t.Score(1) >= 40 ? 1 : -1;
     protected override double Value(CardTable t, int seat) => t.Score(seat % 2) - t.Score(1 - seat % 2);
 
     protected override void DealHand(CardTable t, Random rng)
     {
+        if (Match(t) && GameWinner(t) >= 0)
+        {
+            t.SetScore(0, 0);
+            t.SetScore(1, 0);
+        }
         t.Plates[4] = CardWords.Plate("points"); // Centre score panel
         t.Stock.AddRange(Shuffle(Deck, rng));
         t.Numbers[Seed] = rng.Next(1_000_000);
@@ -40,19 +57,19 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         t.Turn = Mano(t);
     }
 
-    public static int Rank(int card) => Card.Rank(card) switch { 2 => 1, 3 => 13, var r => r };
-    protected override int SortKey(CardTable t, int card) => Rank(card) * 52 + card;
+    public static int Rank(int card, bool four = false) => four ? Card.Rank(card) : Card.Rank(card) switch { 2 => 1, 3 => 13, var r => r };
+    protected override int SortKey(CardTable t, int card) => Rank(card, Four(t)) * 52 + card;
 
     // Larger keys win. The upper byte of the pair key also gives the bonus
     // (base 256 leaves two four-bit ranks for duples).
-    public readonly record struct Hand(int High, int Low, int Pair, int Total)
+    public readonly record struct Hand(int High, int Low, int Pair, int Total, bool Royal = false)
     {
         public int Key(Lance round) => round switch
         {
             Lance.Grande => High,
             Lance.Chica => Low,
             Lance.Pares => Pair,
-            Lance.Juego => Total switch { 31 => 43, 32 => 42, >= 33 => Total, _ => 0 },
+            Lance.Juego => Royal ? 44 : Total switch { 31 => 43, 32 => 42, >= 33 => Total, _ => 0 },
             _ => Total
         };
         public int Bonus(Lance round) => round switch
@@ -63,9 +80,9 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         };
     }
 
-    public static Hand Evaluate(int a, int b, int c, int d)
+    public static Hand Evaluate(int a, int b, int c, int d, bool four = false, bool real = false)
     {
-        Span<int> r = stackalloc int[] { Rank(a), Rank(b), Rank(c), Rank(d) };
+        Span<int> r = stackalloc int[] { Rank(a, four), Rank(b, four), Rank(c, four), Rank(d, four) };
         r.Sort();
         int high = 0, low = 0, total = 0;
         for (int i = 0; i < 4; i++)
@@ -77,14 +94,45 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         int pair = r[0] == r[1] && r[2] == r[3] ? 768 + 16 * r[3] + r[0]
             : r[0] == r[2] || r[1] == r[3] ? 512 + r[1]
             : r[0] == r[1] || r[1] == r[2] ? 256 + r[1] : r[2] == r[3] ? 256 + r[3] : 0;
-        return new(high, low, pair, total);
+        return new(high, low, pair, total, real && total == 31 && r[0] == 7 && r[2] == 7);
     }
 
     public static Hand Holding(CardTable t, int seat)
     {
         var h = t.Hands[seat];
-        return Evaluate(h[0], h[1], h[2], h[3]);
+        return Evaluate(h[0], h[1], h[2], h[3], Four(t), Real(t));
     }
+
+    // A replay packs (from + 1) * 10000 + to. Reserve offsets below 200 for
+    // ordinary actions. Each remaining source holds 10,000 consecutive amounts.
+    private const int Custom = 200;
+    private const int Capacity = (CodeStride - Custom) * 10_000 - 1;
+    public static int CurrentBet(CardTable t) => t.Numbers[Stake];
+    public static int Maximum(CardTable t) =>
+        Math.Min(Capacity, int.MaxValue / 2 - 64 - CurrentBet(t)); // signed counts, scores and bonuses
+
+    private static readonly int[] FullBucket = Enumerable.Range(0, 10_000).ToArray();
+    private static readonly int[] FirstBucket = FullBucket[2..];
+
+    public static GameAction Wager(int amount) =>
+        new("Bet", CodeFrom + Custom + amount / 10_000, amount % 10_000);
+
+    protected override IReadOnlyList<int>? ExtraDestinations(CardTable t, int from)
+    {
+        if (from is < CodeFrom + Custom or >= CodeFrom + CodeStride) return null;
+        if (t.Stage != Betting || CurrentBet(t) < 0) return [];
+        int start = (from - CodeFrom - Custom) * 10_000;
+        int first = start == 0 ? 2 : 0;
+        int last = Math.Min(9999, Maximum(t) - start);
+        if (last == 9999) return first == 0 ? FullBucket : FirstBucket;
+        return last < first ? [] : Enumerable.Range(first, last - first + 1).ToArray();
+    }
+
+    private static int Amount(int code) => code switch
+    {
+        Two => 2, Five => 5,
+        _ => (code % CodeStride - Custom) * 10_000 + code / CodeStride
+    };
 
     public override IReadOnlyList<int> Moves(CardTable t) => t.Stage switch
     {
@@ -95,14 +143,15 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         {
             0 => [Pass, Two, Five, Ordago],
             -1 => [Fold, See],
-            >= 40 => [Fold, See, Ordago],
+            _ when Maximum(t) < 2 => [Fold, See, Ordago],
+            _ when Maximum(t) < 5 => [Fold, See, Two, Ordago],
             _ => [Fold, See, Two, Five, Ordago]
         },
         _ => []
     };
 
     protected override bool Picks(CardTable t) => t.Stage == Discard;
-    protected override IReadOnlyList<int>? CardsOf(CardTable t, int code) => code > Draw
+    protected override IReadOnlyList<int>? CardsOf(CardTable t, int code) => code is > Draw and < Custom
         ? t.Hands[t.Turn].Where((_, k) => ((code - Draw) & (1 << k)) != 0).ToArray() : null;
 
     private static void Replace(CardTable t, int mask)
@@ -132,7 +181,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
             case Cut:
                 Start(t, Lance.Grande);
                 return;
-            case > Draw:
+            case > Draw and < Custom:
                 Replace(t, code - Draw);
                 if (t.Turn == Mano(t)) t.Stage = Ask;
                 return;
@@ -153,7 +202,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
                 int side = n[Bettor] % 2;
                 n[Folded + r] = side + 1;
                 Pay(t, r, side, Math.Max(1, n[Previous]));
-                if (Winner(t) >= 0) { t.Stage = DealStage; return; }
+                if (GameWinner(t) >= 0) { t.Stage = DealStage; return; }
                 Advance(t);
                 return;
             case See:
@@ -162,7 +211,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
                 return;
             default:
                 n[Previous] = n[Stake];
-                n[Stake] = code == Ordago ? -1 : n[Stake] + (code == Two ? 2 : 5);
+                n[Stake] = code == Ordago ? -1 : n[Stake] + Amount(code);
                 n[Bettor] = s;
                 n[Second] = 0;
                 return;
@@ -189,6 +238,12 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         t.Numbers[Won + r] = side + 1;
         t.Numbers[Paid + r] += points;
         t.AddScore(side, points);
+        // Scores 2 and 3 survive the hand reset and count games for the two pairs.
+        if (Match(t) && t.Score(side) >= 40)
+        {
+            t.AddScore(side + 2, 1);
+            t.Turn = Mano(t);
+        }
     }
 
     private void Show(CardTable t, int sudden = -1)
@@ -215,7 +270,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
             if (!folded && points == 0 && round <= Lance.Chica) points = 1;
             points += round == Lance.Punto ? 1 : Holding(t, side).Bonus(round) + Holding(t, side + 2).Bonus(round);
             Pay(t, r, side, points);
-            if (Winner(t) >= 0) break;
+            if (GameWinner(t) >= 0) break;
         }
     }
 
@@ -224,7 +279,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     {
         Mus => "Mus", Cut => "No mus", Yes => $"Yes · {Round(t)}", No => $"No · {Round(t)}",
         Pass => "Pass", Fold => "Fold", See => "See", Ordago => "Órdago",
-        Two or Five => (t.Numbers[Stake] == 0 ? "Bet " : "Raise +") + (code == Two ? 2 : 5),
+        Two or Five or >= Custom => (t.Numbers[Stake] == 0 ? "Bet " : "Raise +") + Amount(code),
         _ => $"Discard {BitOperations.PopCount((uint)(code - Draw))}"
     };
     protected override string Tell(CardTable before, CardTable after, int code) =>
@@ -239,7 +294,10 @@ public sealed partial class MusRules(Random random) : CardRules(random)
             t.Numbers[Stake] < 0 ? "Fold or see for the game." : "Fold, see or raise.")
     };
     protected override string ScoreText(CardTable t, Func<int, string> name) =>
-        $"{t.Score(0)}–{t.Score(1)} · Mano {name(Mano(t))}.";
+        (Match(t) ? $"Games {t.Score(2)}–{t.Score(3)} · " : "") +
+        $"{t.Score(0)}–{t.Score(1)} · " +
+        (Match(t) && GameWinner(t) >= 0 && Winner(t) < 0
+            ? $"{name(Mano(t))} deals next game." : $"Mano {name(Mano(t))}.");
     protected override string HandText(CardTable t, Func<int, string> name) => string.Join(" · ",
         Enumerable.Range(0, 5).Where(r => t.Numbers[Won + r] != 0)
             .Select(r => $"{(Lance)r} {name(t.Numbers[Won + r] - 1)} & {name(t.Numbers[Won + r] + 1)} +{t.Numbers[Paid + r]}"));

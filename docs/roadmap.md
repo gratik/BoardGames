@@ -17,8 +17,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 - [ ] **Game review: position in the piece games** — Chess, Xiangqi, Janggi, Shogi, Draughts and the other capturing games are weighed on pieces alone, so a move that only weakens the position (a broken king's shelter, a bad pawn structure) isn't mentioned. Each would need its own judge of position, checked against a strong engine.
 - [ ] **Game review for the games it still skips** — Go, Bao, Omweso, Amazons, Yoté, Senterej and Chinese Checkers aren't reviewed at all (scored at the end, several choices to a turn, or more than two players).
-- [ ] **A stronger Spider computer** — on eight matched deals, Medium two-suit wins rose from zero to two. Four suits still cleared no runs. Check a larger sample and review how the computer uses empty columns before dealing.
-- [ ] **8/10 — Hnefatafl balance.** The new attacker improved from 1 to 7 Hard wins in 30 on seed 402. Defenders still win more often. Check further seeds and look for missed containment tactics in both variants.
+- [ ] **Four-suit Spider** — Medium cleared eight runs on deals 101–120, up from none, but all eight came on one deal. Check more deals and look for ways to uncover the last hidden cards.
 - [ ] **7/10 — Alquerque draws.** After tuning, 23 of 30 Medium games drew on seed 402. Review endgame cycles and the two choices after 27→20. Only add a defensive puzzle if a missed escape is confirmed.
 - [ ] **First playtest.** Give new players three tasks without coaching. Find a short game for three, learn the first turn, then switch games and recover the first one. Record where they hesitate, whether the first move succeeds and whether they choose another round. Use that feedback to revisit the ranking.
 
@@ -26,8 +25,9 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
-- [ ] **Truco**. Add Flor, a second Real envido, best of three, partner signals, six players, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
-- [ ] **Mus**. Add partner signals, four kings, Juego Real and best of three. This table plays one game to 40, offers bets and raises of 2 or 5 (only órdago can raise a stake of 40 or more) and asks the second partner only after a fold.
+- [ ] **Kharbga**. Add the exchange, by agreement, of one stone for two of the other side's. Its steps are on kharbga.com.
+- [ ] **Truco**. Add a second Real envido, best of three, partner signals, six players, asking for a Flor someone kept quiet, betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
+- [ ] **Mus**. Partner signals, ten kings, games for three, five or six players and letting a partner raise after a see without adding a confirmation to every bet.
 - [ ] **Firebreak**. Stations are unlimited, with no relocation. Event targets are chosen by the holder between reveals. A flare chain still resolves in one move.
 - [ ] **Orchard Echo**: two-player cooperation, clues outside the built-in dictionary, and checking irregular word forms beyond the common endings.
 - [ ] **Belot**: the Serbian habits where they differ from the Croatian ones (looked for on 23 December 2026: no reliable written source found). No Croatian source was found for scoring kontra either, so it follows the Bulgarian way: check it with a player.
@@ -50,8 +50,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Sho**: six players, and the names and calls for the numbers. After killing the other side's last stack the extra throw is always given; some don't.
 - [ ] **Anywoli**: a player with no seeds misses a turn, and repeated positions end the game. Both are the app's choice, as the source doesn't say.
 - [ ] **Dala**: the source leaves open what two threes in one move take; the app takes one piece.
-- [ ] **Okey**: Hard plays no better than Medium in Okey 101 (47% of 120 games).
-- [ ] **Remi pe tablă**: in Remi etalat, opening from 45 points and the bonus for the turned-up tile, as one Romanian site has them. Hard plays no better than Medium there (51% of 120 games).
+- [ ] **Remi pe tablă**: in Remi etalat, opening from 45 points and the bonus for the turned-up tile, as one Romanian site has them. Hard won 627/1,200 against Medium (one deal, seeds 1000–1599, both seats). A trial counting live draws won 637 with two draws, too close to justify a change.
 - [ ] **Last Marble Standing**: the original's rule that only the slide just pushed stays put (ours rests the last three, as games didn't end otherwise).
 - [ ] **The Penny Drops**: the original's game for two pairs, two sets of pennies each. In the original a turn need not drop anything (ours must when it can, as games didn't end otherwise).
 - [ ] **Face Facts**: typing questions of your own.
@@ -66,27 +65,28 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 180 of 196 countries have a game, 16 to go ([world-coverage.md](world-coverage.md)). What is known about each is in the next section.
+- [ ] **Fill the gaps** — 185 of 196 countries have a game, 11 to go ([world-coverage.md](world-coverage.md)). What is known about each is in the next section.
 - [ ] **Dates still to research:** 43 entries have no recorded year, so they sit in the undated group at the end. Searched on 27 December 2026 without a reliable first record: Janggi, Shatar, Mū Tōrere, Morabaraba, Sueca, Briscola (its French parent Brusquembille has rules from 1718), Pyramid, Bulls and Cows. Leads: La Loubère's book on Siam (1691) for Makruk, whose text has not been checked; Richard Jobson (1623) for mancala in West Africa; Skeat (1900) for congkak. Fill in `Year` in `GameOrigins` and the source in `GameSources.Dates`.
 
-## The 16 countries still without a game
+## The 11 countries still without a game
 
 A game counts for every country where it is traditionally played (Barry's choice). A source is needed before a game is built or a country counted.
 
 Leads to follow:
 
-- [ ] **Paraguay**: Truco, which is built with the Argentine rules. Find a source for how it is played there (pagat.com has the family's rules). Uruguay already has a game, and its Truco with the *muestra* is under *Rules left out*.
 - [ ] **Laos**: *pi deng* (red cards), a fishing game to 105 points. One family's rules found (klaxonklaxoff.github.io/pi-deng.html); a second source is needed. Ouk Chatrang covers Cambodia only.
 - [ ] **Chad**: pagat.com names five card games (Arbatchar, Bassara, Challate, Konkane 10, Koss) but has no rules for them. No source found that Dara is played there.
 - [ ] **Papua New Guinea**: D. C. Laycock described three card games (*Oceania* 37, 1966). *Kings* is on games.porg.es, but it has no choices to make; *laki* and today's *kwin* and *bom* still need rules.
 
-Searched without finding a game tied to the country:
+Searched on 27 December 2026 without finding a game with rules that is tied to the country:
 
-- [ ] **Andorra** (no source that Mus is played there), **Monaco** (none for Briscola), **Libya** (none for Tâb), **Timor-Leste** (none for Sueca), **Fiji**
-
-Still to research:
-
-- [ ] **Solomon Islands, Vanuatu, Kiribati, Tuvalu, Nauru, Micronesia, Marshall Islands**
+- [ ] **Timor-Leste**: *kalik*, shooting beans at a hole or at standing beans, is described by a study for the National University and GIZ (2021) and at traditionalsports.org, but how hits score differs between its five forms and isn't written down in full. None found for Sueca.
+- [ ] **Andorra**: no source that Mus is played there.
+- [ ] **Monaco**: the Comité des Traditions names only the *pignata*, a pot broken blindfold. No source for Briscola, morra or another game.
+- [ ] **Kiribati**: only the ball game *oreano*. Grimble's and Koch's books on the Gilbert Islands aren't online.
+- [ ] **Vanuatu**: sand drawing is an art, not a game with a winner. Nothing on *lafo* or bean games in Futuna, Aniwa or Tanna.
+- [ ] **Micronesia, Marshall Islands, Nauru**: only sports and children's chasing games. Pollex has no disc game for Nukuoro or Kapingamarangi.
+- [ ] **Solomon Islands**: counted for Lafo through Tikopia's *tupe*. Rolf Kuschel's "Games on a Polynesian Outlier Island" (*Journal of the Polynesian Society* 84, 1975) describes Bellona's games in full, but neither bellona.dk nor the journal's site could be reached; a game of its own could come from there.
 
 ## Modern and popular games
 

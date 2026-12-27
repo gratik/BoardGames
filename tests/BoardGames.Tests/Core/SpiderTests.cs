@@ -156,4 +156,33 @@ public class SpiderTests
         }
         if (level == Difficulty.Medium) Assert.True(won >= 1, $"Medium should win most one-suit deals; won {won} of 3");
     }
+
+    [Fact]
+    public void HardIgnoresTheFacesUnderTheTableauAndInStock()
+    {
+        var board = Dealt(17);
+        var other = board.Clone();
+        int hidden = Tableau(0, 0);
+        int stock = Enumerable.Range(0, Size * Size).First(c => c != StockCell && !IsTableau(c)
+            && IsFaceDown(board, c) && board.GetCount(c) != board.GetCount(hidden));
+        other.SetCount(stock, board.GetCount(hidden));
+        other.SetCount(hidden, board.GetCount(stock));
+        Assert.Equal(_rules.ChooseAiMove(board, Player.X, Difficulty.Hard),
+            new SpiderRules(new Random(1)).ChooseAiMove(other, Player.X, Difficulty.Hard));
+    }
+
+    [Theory]
+    [InlineData(1, 102)]
+    [InlineData(2, 1)]
+    public void MediumBuildsRunsBeforeItGetsStuck(int variant, int deal)
+    {
+        var board = Dealt(deal, variant);
+        for (int n = 0; n < 300 && ClearedCount(board) < 2; n++)
+        {
+            var move = _rules.ChooseAiMove(board, Player.X, Difficulty.Medium);
+            if (move is null) break;
+            _rules.ExecuteMove(board, move.Value / 10000 - 1, move.Value % 10000, Player.X);
+        }
+        Assert.True(ClearedCount(board) >= 2);
+    }
 }

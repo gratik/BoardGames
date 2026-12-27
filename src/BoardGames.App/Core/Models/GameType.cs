@@ -171,5 +171,6 @@ public enum GameType
     RemiEtalat,
     Mus,
     Truco,
-    Konter
+    Konter,
+    Kharbga
 }

@@ -301,20 +301,48 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
         return 99;
     }
 
-    private int Evaluate(Board board, Player me)
+    // Away from the throne a Tablut king can be caught between just two men.
+    // Check whether a second attacker can slide into the gap opposite the first.
+    private static bool CanPinKing(Board board, int king)
+    {
+        int size = board.Size;
+        if (NearThrone(king, size)) return false;
+        foreach (var (dr, dc) in Orthogonal)
+        {
+            int r = king / size + dr, c = king % size + dc;
+            if (board[king - dr * size - dc] != Player.X || board[r * size + c] != Player.None) continue;
+            foreach (var (vr, vc) in Orthogonal)
+                for (int i = r + vr, j = c + vc; Inside(i, j, size); i += vr, j += vc)
+                {
+                    var side = board[i * size + j];
+                    if (side == Player.X) return true;
+                    if (side != Player.None) break;
+                }
+        }
+        return false;
+    }
+
+    private int Evaluate(Board board, Player me, bool contain = false, bool reply = false)
     {
         var result = CheckResult(board);
         if (result == GameResult.Draw) return 0;
         if (result == GameResult.OWins) return me == Player.O ? 50_000 : -50_000;
         if (result == GameResult.XWins) return me == Player.X ? 50_000 : -50_000;
 
-        int attackers = 0, defenders = 0, distance = 0;
+        int attackers = 0, defenders = 0, distance = 0, links = 0;
         int target = KingCell(board);
         for (int i = 0; i < board.CellCount; i++)
         {
             if (board[i] == Player.X)
             {
                 attackers++;
+                // Diagonal neighbours close a gap without standing in each other's
+                // way. Count each link once, from the lower of the two attackers.
+                if (contain && i >= board.Size)
+                {
+                    if (i % board.Size > 0 && board[i - board.Size - 1] == Player.X) links++;
+                    if (i % board.Size < board.Size - 1 && board[i - board.Size + 1] == Player.X) links++;
+                }
                 if (me == Player.X) distance += Math.Abs(i / board.Size - target / board.Size) + Math.Abs(i % board.Size - target % board.Size);
             }
             else if (board[i] == Player.O && board.GetPiece(i) != PieceType.King) defenders++;
@@ -347,10 +375,13 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
             int freedom = Destinations(board, king).Count();
             // Tablut ends on any edge. Away from the throne a pair of attackers suffices.
             if (IsTablut(board))
-                return 75 * attackers - 105 * defenders - escapeScore - 9 * freedom + 35 * pressure - 3 * distance;
+            {
+                if (contain && reply && CanPinKing(board, king)) return 40_000;
+                return 32 * links + 75 * attackers - 105 * defenders - escapeScore - 9 * freedom + 35 * pressure - 3 * distance;
+            }
             int edge = Math.Min(Math.Min(kr, kc), size - 1 - Math.Max(kr, kc));
             int safety = edge switch { 0 => -500, 1 => -100, 2 => -30, _ => 0 };
-            return 80 * attackers - 150 * defenders - escapeScore - 15 * freedom + 55 * pressure + 5 * guarded - 2 * distance + safety;
+            return 32 * links + 80 * attackers - 150 * defenders - escapeScore - 15 * freedom + 55 * pressure + 5 * guarded - 2 * distance + safety;
         }
         return score;
     }
@@ -366,12 +397,13 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
         if (board.Size == BrandubhSize && difficulty == Difficulty.Hard && BrandubhSearch.Choose(board, player, _random) is { } deep)
             return Encode(new Move(deep.From, deep.To));
 
+        bool contain = player == Player.X && difficulty == Difficulty.Hard && board.Size != BrandubhSize;
         // Score each move one ply deep; this also finds immediate wins.
         var scored = moves.Select(m =>
         {
             var next = board.Clone();
             ExecuteMove(next, m.From, m.To, player);
-            return (Move: m, Board: next, Score: Evaluate(next, player) + _random.Next(4));
+            return (Move: m, Board: next, Score: Evaluate(next, player, contain) + _random.Next(4));
         // Keep escape blocks ahead of material gains before narrowing the search.
         }).OrderByDescending(s => player != Player.X || difficulty == Difficulty.Easy ||
             s.Score >= 50_000 || KingEscapeDistance(s.Board) != 1).ThenByDescending(s => s.Score).ToList();
@@ -395,11 +427,11 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
             {
                 var next = after.Clone();
                 ExecuteMove(next, reply.From, reply.To, them);
-                int v = Evaluate(next, player);
+                int v = Evaluate(next, player, contain, reply: true);
                 if (v < worst) worst = v;
                 if (worst <= bestValue) break; // can't beat what we already have
             }
-            if (worst == int.MaxValue) worst = Evaluate(after, player); // opponent has no reply
+            if (worst == int.MaxValue) worst = Evaluate(after, player, contain); // opponent has no reply
             if (worst > bestValue) { bestValue = worst; best = move; }
         }
         return Encode(best);

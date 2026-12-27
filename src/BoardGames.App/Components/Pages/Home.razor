@@ -1,5 +1,6 @@
 @page "/"
 @using BoardGames.App.ViewModels
+@using BoardGames.App.Core.Services.Cards
 @using BoardGames.App.Core.Services
 @inject HomeViewModel ViewModel
 @inject NavigationManager Nav
@@ -517,6 +518,10 @@ else
                         {
                             <button class="btn btn-sm @(action.Primary ? "btn-primary" : "btn-outline")" @onclick="() => ViewModel.PerformActionAsync(action)">@action.Label</button>
                         }
+                    }
+                    @if (ViewModel.SelectedGame == GameType.Mus && actions.Any(a => a.From == CardRules.CodeFrom + MusRules.Two))
+                    {
+                        <MusWager @key="ViewModel.Engine.MoveHistory.Count" Board="ViewModel.Engine.Board" Play="ViewModel.PerformActionAsync" />
                     }
                     @if (ViewModel.CanChooseDeal)
                     {

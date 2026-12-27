@@ -29,7 +29,7 @@ public sealed partial class MusRules
             int mask = 0;
             for (int i = 0; i < 4; i++)
             {
-                int rank = Rank(t.Hands[me][i]);
+                int rank = Rank(t.Hands[me][i], Four(t));
                 if (rank is 13 or 1 || !easy && rank == own.Pair % 256) continue;
                 if (hard && rank >= 11 && own.Total >= 24) continue;
                 mask |= 1 << i;
@@ -86,7 +86,7 @@ public sealed partial class MusRules
                             int k = rng.Next(j + 1);
                             (pool[j], pool[k]) = (pool[k], pool[j]);
                         }
-                        hand = Evaluate(pool[left-1], pool[left-2], pool[left-3], pool[left-4]);
+                        hand = Evaluate(pool[left-1], pool[left-2], pool[left-3], pool[left-4], Four(t), Real(t));
                     } while (!Fits(t, seat, hand, round) && ++tries < 32);
                     if (tries == 32) { winner = -1; break; }
                     left -= 4;

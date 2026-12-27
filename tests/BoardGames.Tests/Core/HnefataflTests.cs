@@ -262,4 +262,29 @@ public class HnefataflTests
         Assert.Equal(["Hnefatafl 11×11", "Tablut 9×9", "Brandubh 7×7"], game.Variants!.Select(v => v.Name));
         Assert.Equal(T, game.BoardSizeFor(1));
     }
+
+    [Theory]
+    [InlineData(N, 10402, 403, 10406)]
+    [InlineData(T, 402, 404, 406)]
+    public void HardAttackersCanCloseTheRing(int size, int first, int second, int third)
+    {
+        int wins = 0;
+        foreach (int seed in new[] { first, second, third })
+        {
+            var attack = new HnefataflRules(new Random(seed));
+            var defence = new HnefataflRules(new Random(seed < 10000 ? seed + 10000 : seed - 10000));
+            var board = new Board(new BoardConfiguration(size, size));
+            attack.InitializeBoard(board);
+            var player = Player.X;
+            for (int ply = 0; ply < 110 && attack.CheckResult(board, player) == GameResult.InProgress; ply++)
+            {
+                var rules = player == Player.X ? attack : defence;
+                int move = rules.ChooseAiMove(board, player, Difficulty.Hard)!.Value;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, player);
+                player = player == Player.X ? Player.O : Player.X;
+            }
+            if (attack.CheckResult(board, player) == GameResult.XWins) wins++;
+        }
+        Assert.True(wins >= 2, $"Attackers won {wins} of 3.");
+    }
 }
