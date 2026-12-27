@@ -164,5 +164,6 @@ public enum GameType
     OrchardEcho,
     EchoCave,
     KoiKoi,
-    Lafo
+    Lafo,
+    Hanahuda
 }

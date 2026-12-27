@@ -57,9 +57,9 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
     public static int FieldCell(int slot) => FieldStart + slot;
     public static int MonthOf(int card) => card is >= 1 and <= Cards ? (card - 1) / 4 + 1 : 0;
 
-    private static CardDefinition CardInfo(int card) => CardTable[card - 1];
+    public static CardDefinition CardInfo(int card) => card is >= 1 and <= Cards ? CardTable[card - 1] : new CardDefinition(0, "", "", "");
     /// <summary>"cherry curtain", "pine plain": the flower, then what is on it.</summary>
-    private static string CardName(int card) => $"{CardInfo(card).Month.Split(' ', 2)[1]} {CardInfo(card).Name.ToLowerInvariant()}";
+    public static string CardName(int card) => $"{CardInfo(card).Month.Split(' ', 2)[1]} {CardInfo(card).Name.ToLowerInvariant()}";
 
     private static IEnumerable<int> Hand(Board board, Player p)
     {
@@ -100,14 +100,18 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
     public static int Worth(IEnumerable<int> cards) => SetsIn(cards).Sum(s => s.Points);
 
     /// <summary>Every field cell holding a card of this card's month.</summary>
-    public static IReadOnlyList<int> Matches(Board board, int card)
+    public static IReadOnlyList<int> Matches(Board board, int card) =>
+        Matches(board, card, FieldStart, FieldSlots);
+
+    /// <summary>Every field cell holding a card of this card's month, for a board layout that supplies the field.</summary>
+    public static IReadOnlyList<int> Matches(Board board, int card, int fieldStart, int fieldSlots)
     {
         var result = new List<int>();
         if (card == 0) return result;
-        for (int k = 0; k < FieldSlots; k++)
+        for (int k = 0; k < fieldSlots; k++)
         {
-            int c = board.GetCount(FieldCell(k));
-            if (c != 0 && MonthOf(c) == MonthOf(card)) result.Add(FieldCell(k));
+            int c = board.GetCount(fieldStart + k);
+            if (c != 0 && MonthOf(c) == MonthOf(card)) result.Add(fieldStart + k);
         }
         return result;
     }
@@ -383,7 +387,7 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
     private static readonly int[][] Threes = [[Boar, Deer, Butterflies], [2, 6, 10], [22, 34, 38]];
 
     /// <summary>How much a card is worth to someone with these cards, when the other player holds those: for itself, and for the sets it brings nearer that can still be made.</summary>
-    private static int Use(int card, HashSet<int> mine, HashSet<int> theirs)
+    public static int Use(int card, HashSet<int> mine, HashSet<int> theirs)
     {
         string kind = CardInfo(card).Kind;
         int use = kind switch { "bright" => 8, "plain" => 2, _ => 4 };

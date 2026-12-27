@@ -1,0 +1,1 @@
+- New: Six Feathers has a button that copies a question, so you can report one that is wrong or unclear

@@ -1,0 +1,2 @@
+- Better: the world map and the timeline link to a source for where each game comes from
+- Better: 14 more games and rule sets have a date on the timeline, from the first time someone wrote about them

@@ -33,6 +33,7 @@ import lastMarble from './lastMarble.js';
 import pennyDrops from './pennyDrops.js';
 import echoCave from './echoCave.js';
 import koiKoi from './koiKoi.js';
+import hanahuda from './hanahuda.js';
 import lafo from './lafo.js';
 import faceFacts from './faceFacts.js';
 import clatter from './clatter.js';
@@ -69,6 +70,7 @@ export const MODERN = {
     PennyDrops: pennyDrops,
     EchoCave: echoCave,
     KoiKoi: koiKoi,
+    Hanahuda: hanahuda,
     Lafo: lafo,
     FaceFacts: faceFacts,
     Clatter: clatter,

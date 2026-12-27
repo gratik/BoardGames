@@ -27,3 +27,6 @@
 [data-theme="dark"] .timeline-jump a:hover { background: rgba(255, 255, 255, 0.16); }
 [data-theme="dark"] .timeline-list::before { background: #6b5d3b; }
 [data-theme="dark"] .timeline-dot { border-color: #22222a; background: #c9a24a; }
+
+.timeline-source { font-size: 0.8rem; color: var(--text-muted, #667); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.timeline-source:hover { color: var(--accent, #4f46e5); }
