@@ -516,6 +516,8 @@ Our own versions of five family games of the 1960s and 70s, each with its own na
 - [x] **Mind the Teeth** (2026-12-24, like the 1975 Jaws game): junk with weights and a hook on the steady-hand panel.
 - [x] **Grumpy Donkey** (2026-12-24, like Buckaroo): weight, balance and a gentle hand, with a new lowering control.
 - [x] **Rattletrap** (2026-12-27, like Mouse Trap; Barry asked for realistic physics and more reasons to play again): a new wall every game that everyone rebuilds, a marble with weight, spin and bounce, aiming with a steady hand, and no die. No player is knocked out.
+- [x] **Clatter: marbles balanced on a single stick** (reported by Barry 2026-12-27, fixed the same day): the marbles moved on a grid. They now roll and fall by a small physics model (`MarbleTube`), and in 400 test games none came to rest with fewer than two things holding it. Medium was rewritten to suit, and the short tube holds 20 marbles, which leaves neither the first nor the second player much ahead.
+- [x] **Clatter, Mind the Teeth and Grumpy Donkey: hard to select, place and remove things** (reported by Barry 2026-12-27, fixed the same day): the pointer takes whatever is nearest and lights it up, things are drawn larger, the skill panel opens as soon as a piece or place is picked, and the marker and rope are slower. The second of two quick clicks was also being lost, in every 3D game: it now counts when it lands on another cell.
 
 ## Making it more fun (suggested and approved 2026-12-24)
 

@@ -1534,11 +1534,15 @@ class BoardRenderer {
         } else if (pi.type === T.POINTERTAP) {
             if (pi.event.pointerType === 'mouse' && pi.event.button !== 0) return;
             const c = this.pickCell();
+            this.tapped = c;
             if (c >= 0) this.invoke('OnSceneCellClick', this.resolveTarget(c));
         } else if (pi.type === T.POINTERDOUBLETAP) {
             const c = this.pickCell();
             if (c < 0) this.moveCamera(this.home, 450);
             else if (DRAG_GAMES.has(this.state?.game)) this.invoke('OnSceneCellDoubleClick', c);
+            // Two quick clicks come as one tap and one double tap: the second still counts if it is on another cell,
+            // or where clicking a thing again is how to play it.
+            else if (c !== this.tapped || MODERN[this.state?.game]?.pick) { this.tapped = c; this.invoke('OnSceneCellClick', this.resolveTarget(c)); }
         }
     }
 
@@ -1612,6 +1616,8 @@ class BoardRenderer {
 
     pickCell() {
         const scene = this.scene;
+        const near = MODERN[this.state?.game]?.pick?.(this); // thin or crowded pieces: whatever is nearest
+        if (near !== undefined) return near;
         const pick = scene.pick(scene.pointerX, scene.pointerY,
             m => m.isPickable && m.isEnabled() && (m.metadata?.cell !== undefined || !!m.metadata?.pieceRoot));
         if (!pick?.hit) return -1;
@@ -1642,6 +1648,7 @@ class BoardRenderer {
         const target = this.resolveTarget(c);
         const active = c >= 0 && (this.clickable.has(target) || this.pieces.has(c));
         this.canvas.style.cursor = c >= 0 && this.clickable.has(target) ? 'pointer' : 'grab';
+        MODERN[this.state?.game]?.hover?.(this, c);
         if (!this.hoverMesh) return;
         this.hoverMesh.setEnabled(active);
         if (!active) return;

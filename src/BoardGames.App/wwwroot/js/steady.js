@@ -8,6 +8,7 @@
 // drop (Rattletrap): a marble swings to and fro over a mark, and one tap lets it go. Resolves with 0 to 20: how far to the
 // left (0) or right (20) of the mark it was, 10 being dead on.
 window.bgSteady = (() => {
+    const SETTLE = 350; // ms: the second half of a double click on the board isn't a push
     let current = null;
 
     const css = `
@@ -87,6 +88,7 @@ window.bgSteady = (() => {
             letGo.type = 'button';
 
             const pushes = [];
+            const opened = performance.now();
             let t0 = performance.now(), raf = 0, done = false, x = 0;
             // Start the swing at a random point so the first push can't be learned by rote.
             const phase = Math.random() * Math.PI * 2;
@@ -107,7 +109,7 @@ window.bgSteady = (() => {
                 resolve(value);
             };
             const push = () => {
-                if (done || pushes.length >= 3) return;
+                if (done || pushes.length >= 3 || performance.now() - opened < SETTLE) return;
                 // Where the marker is right now (the frame may be a few ms old).
                 const now = Math.sin((performance.now() - t0) / 1000 * swing + phase);
                 const d = Math.min(9, Math.floor(Math.abs(now) * 10));
@@ -163,6 +165,7 @@ window.bgSteady = (() => {
             letGo.type = 'button';
 
             // gone: how far down it has come, 0 the top to 1 the donkey's back.
+            const opened = performance.now();
             let started = 0, raf = 0, done = false, stopped = false;
             const goneAt = now => { const t = (now - started) / 1000; return speed * t * (1 + 0.9 * t); };
             const show = gone => {
@@ -198,7 +201,7 @@ window.bgSteady = (() => {
                 raf = requestAnimationFrame(frame);
             };
             const tap = () => {
-                if (done || stopped) return;
+                if (done || stopped || performance.now() - opened < SETTLE) return;
                 if (!started) { started = performance.now(); hint.textContent = 'Stop it just above the back'; raf = requestAnimationFrame(frame); return; }
                 stop(goneAt(performance.now()));
             };
