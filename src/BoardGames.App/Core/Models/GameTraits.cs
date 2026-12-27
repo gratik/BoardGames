@@ -184,6 +184,7 @@ public static class GameTraits
         [GameType.Continents] = (GameLength.Long, GameEase.Some),
         [GameType.BlackthornManor] = (GameLength.Medium, GameEase.Some),
         [GameType.Homeworlds] = (GameLength.Medium, GameEase.Hard),
+        [GameType.Muddle] = (GameLength.Medium, GameEase.Some),
     };
 
     /// <summary>The game's length (Medium for a game added without one, which a test catches).</summary>

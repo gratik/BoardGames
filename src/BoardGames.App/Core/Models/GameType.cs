@@ -157,5 +157,6 @@ public enum GameType
     BranchLines,
     Landfall,
     Continents,
-    BlackthornManor
+    BlackthornManor,
+    Muddle
 }

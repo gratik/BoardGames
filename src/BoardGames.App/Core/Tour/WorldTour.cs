@@ -349,6 +349,8 @@ public static class WorldTour
                 "Armies and dice on a map of the world, in the family of Risk, which a French film director invented."),
             new(GameType.BlackthornManor, "United Kingdom", "1949",
                 "A country-house mystery, in the family of Cluedo, which Anthony Pratt thought up in Birmingham during the war."),
+            new(GameType.Muddle, "United Kingdom", "1977",
+                "One player makes a mess and the other tidies it into patterns, in the family of Entropy by Eric Solomon, long a fixture of the Mind Sports Olympiad."),
             new(GameType.TakeTheBrain, "Family board game", "1970s",
                 "A 1970s family game with arrows on every square deciding where the pieces may go."),
             new(GameType.RainbowTrail, "Made for this collection", "New",

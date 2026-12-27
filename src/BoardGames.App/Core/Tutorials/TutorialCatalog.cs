@@ -1291,6 +1291,15 @@ public static class TutorialCatalog
             Play("Discard the tile that fits least."),
             Say("Fine hands pay more: two colours, one colour or seven doubles. " + Finish),
         ]),
+        new(GameType.Muddle,
+        [
+            Say("One player is the Muddler and makes a mess. The other is the Tidier, who slides counters into patterns. Then you swap, and the better Tidier wins."),
+            Do("First fill the bag: press the button.", 100007, 168),
+            Play("You are the Muddler. The next counter from the bag is shown beside the board. Put it on any empty square."),
+            Say("The Tidier may slide one counter in a straight line, as far as the way is clear, or pass."),
+            Say("A run in a row or column scores its length if its colours read the same both ways. Red, blue, red scores three. Red, red, red scores seven: two, two and three."),
+            Say("The round ends when the board is full. " + Finish),
+        ]),
     }.ToDictionary(t => t.Game);
 
     /// <summary>The tutorial for <paramref name="game"/>, if there is one.</summary>

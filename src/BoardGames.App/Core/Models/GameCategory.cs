@@ -191,6 +191,7 @@ public static class GameCategories
         [GameType.Landfall] = GameCategory.Territory,
         [GameType.Continents] = GameCategory.Capture,
         [GameType.BlackthornManor] = GameCategory.Deduction,
+        [GameType.Muddle] = GameCategory.CardsAndTiles,
     };
 
     /// <summary>The kinds in the order the filters show them.</summary>
