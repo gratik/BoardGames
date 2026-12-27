@@ -104,7 +104,7 @@ public sealed class MindTheTeethRules(Random random) : TableGame(random)
         if (board.GetCount(PickedCell) is not (var picked and > 0)) yield break;
         double t = Tightness(Mouth(board), picked - 1);
         yield return new GameAction($"🪝 Hook the {Junk[board.GetCount(picked - 1)].Name}", HookFrom, picked - 1, Primary: true, Cell: picked - 1,
-            Hand: new HandControl("steady", "Hook it out: catch the marker in the green", Feel(t), TimberstackRules.Zone(t), TimberstackRules.Swing(t), PlainHook, "Easy does it", "The jaw twitches…"));
+            Hand: new HandControl("steady", "Hook it out: catch the marker in the green", Feel(t), TimberstackRules.Zone(t), 0.75 * TimberstackRules.Swing(t), PlainHook, "Easy does it", "The jaw twitches…"), AtOnce: true);
     }
 
     protected override IEnumerable<int> SkillDestinations(Board board, Player player, int from) =>

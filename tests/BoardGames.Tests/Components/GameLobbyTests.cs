@@ -142,15 +142,15 @@ public class GameLobbyTests : BunitContext
         int Showing() => cut.FindAll(".lobby-card-wrap").Count(c => !c.HasAttribute("hidden"));
         Assert.Empty(cut.FindAll(".lobby-clear"));
 
-        cut.FindAll(".lobby-trait")[0].Change(nameof(GameParty.Four));
-        cut.FindAll(".lobby-trait")[1].Change(nameof(GameLength.Quick));
+        cut.FindAll(".lobby-trait")[0].Change("4");
+        cut.FindAll(".lobby-trait")[1].Change("30");
         cut.FindAll(".lobby-trait")[2].Change(nameof(GameEase.Easy));
         cut.Find(".lobby-surprise").Click();
 
         Assert.NotNull(pool);
         Assert.Contains(GameType.SnakesAndLadders, pool);
-        Assert.All(pool, g => Assert.True(GameTraits.Suits(GameCatalog.Get(g), GameParty.Four)
-            && GameTraits.Length(g) == GameLength.Quick && GameTraits.Ease(g) == GameEase.Easy));
+        Assert.All(pool, g => Assert.True(PlayOptions.Fits(GameCatalog.Get(g), 4)
+            && PlayOptions.VariantFor(GameCatalog.Get(g), 30) >= 0 && GameTraits.Ease(g) == GameEase.Easy));
         Assert.Equal(pool.Count, Showing());
 
         cut.Find(".lobby-clear").Click();

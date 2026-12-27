@@ -48,7 +48,7 @@ else
     var moves = ViewModel.Engine.MoveHistory.Count;
     <div class="result-card @(ViewModel.Engine.Result.IsShared() ? "result-crew" : winner is null ? "result-draw" : winnerSide == Player.X ? "result-x" : "result-o")"
          role="dialog" aria-labelledby="result-title" aria-live="polite"
-         style="--result-color:@(ViewModel.Engine.Result == GameResult.SharedWin ? "#288264" : ViewModel.Engine.Result == GameResult.SharedLoss ? "#c34e24" : winnerSide == Player.None ? ViewModel.PlayerXColor : ViewModel.ColourOf(winnerSide))">
+         style="--result-color:@((ViewModel.Engine.Result == GameResult.SharedWin ? "#288264" : ViewModel.Engine.Result == GameResult.SharedLoss ? "#c34e24" : winnerSide == Player.None ? ViewModel.PlayerXColor : ViewModel.ColourOf(winnerSide)) + ResultWait)">
         <button class="result-close" aria-label="Close" title="Close" @onclick="DismissResult">✕</button>
         <div class="result-emblem" aria-hidden="true">@(ViewModel.Engine.Result == GameResult.SharedWin ? "🏆" : ViewModel.Engine.Result == GameResult.SharedLoss ? "🔥" : winner is null ? "🤝" : ViewModel.IsSolo && winnerSide == Player.O ? "↻" : "🏆")</div>
         <div class="result-body">
@@ -720,6 +720,10 @@ else
                                    && ViewModel.Gauntlet is null // and so does the gauntlet's
                                    && ViewModel.Night is null // and the games night's
                                    && _dismissedResult != ResultKey;
+
+    /// <summary>Holds the card back, so that it doesn't tell how Rattletrap's last marble will land before it has.</summary>
+    private string ResultWait => ViewModel.SelectedGame == GameType.Rattletrap && ViewModel.Engine.MoveHistory is [.., var last] && last / 10000 - 1 is >= RattletrapRules.LetGoFrom and < TableGame.DealFrom
+        ? FormattableString.Invariant($";animation-delay:{RattletrapRules.LastRunSeconds(ViewModel.Engine.Board):0.0}s") : "";
 
     private void DismissResult() => _dismissedResult = ResultKey;
 

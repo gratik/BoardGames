@@ -49,7 +49,7 @@ export const markerMethods = {
         if (this.gfx?.palette === 'highContrast') { thickness *= 1.7; alpha = 1; }
         const m = B.MeshBuilder.CreateTorus('ring', { diameter, thickness, tessellation: 48 }, this.scene);
         m.position.copyFrom(this.markerPos(i));
-        if (this.board.vertical) m.rotation.x = Math.PI / 2;
+        if (this.board.vertical || this.board.upright) m.rotation.x = Math.PI / 2;
         return this.addMarker(m, hex, alpha, pulse);
     },
 

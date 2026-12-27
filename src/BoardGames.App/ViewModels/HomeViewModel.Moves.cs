@@ -197,6 +197,12 @@ public sealed partial class HomeViewModel
         // Nothing happened: a full square, or one of your pieces that can't move, gets a soft buzz.
         else if (availableMoves.Contains(-1) || (index < _engine.Board.CellCount && _engine.Board[index] == _engine.CurrentPlayer))
             await PlaySoundAsync("illegal");
+        // Picking a place can start a skill move there and then (not in a lesson, which explains the button first).
+        if (_engine.MoveHistory.Count != movesBefore && Tutorial is null && Actions.FirstOrDefault(x => x.AtOnce && x.Cell == index) is { } next)
+        {
+            NotifyStateChanged();
+            await PerformActionAsync(next);
+        }
         // The computer's reply is scheduled from OnGameStateChanged once it is actually its turn
         // (turns don't always alternate: passes, multi-click Code Breaker guesses, ...).
     }
@@ -347,7 +353,7 @@ public sealed partial class HomeViewModel
     {
         try
         {
-            return await _js.InvokeAsync<int>(hand.Kind == "lower" ? "bgSteady.lower" : "bgSteady.run", TimeSpan.FromMinutes(10), new
+            return await _js.InvokeAsync<int>(hand.Kind switch { "lower" => "bgSteady.lower", "drop" => "bgSteady.drop", _ => "bgSteady.run" }, TimeSpan.FromMinutes(10), new
             {
                 title = hand.Title,
                 zone = hand.Zone,

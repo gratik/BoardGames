@@ -153,6 +153,7 @@ Implement these on the rules class only when the game needs them; the engine and
 | `IPatienceAssist` | Patience helpers: where a double-clicked card goes home, and whether the deal can no longer be lost (shows a Finish button) | Klondike, FreeCell |
 | `ICellLook` | How the game's cells read and look, all in the rules class: screen-reader labels, the flat board's text, rows and columns shown, what is private or secret, side names and the turn icon. A game with this needs no branches in `CellDescription`, `GameCell`, `PieceVisibility`, `BoardShape` or `BoardSceneState` (`CellLooks.For` finds it) | Highstead and the other modern games |
 | `IMoveNotation` | Your own Move History notation | Chess algebraic, Go points |
+| `IHistoryAiMoveProvider` | An `IAiMoveProvider` that also gets the game so far, to steer clear of repeats and move limits | The chess relatives on `HeritageChess` |
 | `IPositionHistoryRules` | Results that depend on earlier positions | Chess repetition and 50-move draws |
 
 ### Board API
@@ -224,7 +225,7 @@ Create `Components/History/{GameType}History.razor`: a `<section class="history"
 
 ### 3D board and pieces
 
-The simplest way for a new game is one module in `wwwroot/js/board3d/modern/`, listed in its `index.js`: it says how to build the board and pieces, how moves are animated and how clickable cells are marked, with shared parts in `kit.js`. The older games are spread over the shared files instead:
+The simplest way for a new game is one module in `wwwroot/js/board3d/modern/`, listed in its `index.js`: it says how to build the board and pieces, how moves are animated and how clickable cells are marked, with shared parts in `kit.js`. A game that draws its own pieces can give `place`, and one with something to drag, `grab` (see The Penny Drops). The older games are spread over the shared files instead:
 
 Add a board style in `wwwroot/js/board3d/boards.js` and a piece builder in `pieces.js`. Movement games also go in `MOVEMENT_GAMES` in `palette.js`. See [3D rendering](3d-rendering.md#adding-a-game).
 
@@ -241,7 +242,7 @@ Each `GameAction` is a button in the bar under the board (`Primary: true` for th
 
 ### A steady hand (optional)
 
-For a button that needs skill, give its `GameAction` a `Hand` (`HandControl`): the browser shows a panel, and the result is added to the action's `From` before the move is played. `"steady"` catches a swinging marker three times (three digits, 0 perfect to 9), `"lower"` stops a falling rope (one digit, how high above the target it stopped). In a `TableGame`, list where such a move may go in `SkillDestinations`. The computer's hand is drawn from `SteadyHand`. Timberstack, Mind the Teeth and Grumpy Donkey do this.
+For a button that needs skill, give its `GameAction` a `Hand` (`HandControl`): the browser shows a panel, and the result is added to the action's `From` before the move is played. `"steady"` catches a swinging marker three times (three digits, 0 perfect to 9), `"lower"` stops a falling rope (one digit, how high above the target it stopped), `"drop"` lets a swinging marble go over a mark (0 to 20, 10 dead on). In a `TableGame`, list where such a move may go in `SkillDestinations`. With `AtOnce` the panel opens as soon as the action's cell has been picked. The computer's hand is drawn from `SteadyHand`. Timberstack, Mind the Teeth and Grumpy Donkey do this.
 
 ### Move notation (optional)
 

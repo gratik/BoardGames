@@ -39,6 +39,8 @@ public sealed class SenterejRules : HeritageChessRules, IGameActions
     private static readonly H Chess = new()
     {
         Queens = H.QueenMove.Ferz, Elephants = H.ElephantMove.Leaper, Drawn = s => Pieces(s, 1) == 0 || Pieces(s, -1) == 0,
+        // Leaving a beaten side two pieces gives all the time in the world to mate it; with one it needs only seven moves.
+        Overpressed = (s, side) => Pieces(s, side) == 1 ? 700 : 0,
     };
 
     protected override H Game(Board board) => Chess;
@@ -84,18 +86,33 @@ public sealed class SenterejRules : HeritageChessRules, IGameActions
         // A side down to one piece may be mated only before that piece has moved seven times.
         foreach (var (who, name) in new[] { (Player.X, "White"), (Player.O, "Black") })
         {
-            int side = H.SideOf(who), moves = 0;
-            for (int i = positions.Count - 1; i > 0; i--)
-            {
-                var after = Snapshot(positions[i]);
-                var before = Snapshot(positions[i - 1]);
-                if (Pieces(after, side) != 1 || Pieces(before, side) != 1) break;
-                int At(int[] s) => Array.FindIndex(s, p => Math.Sign(p) == side && H.Kind(p) is not (H.King or H.Pawn));
-                if (At(after) != At(before)) moves++;
-            }
-            if (moves >= LastPieceMoves) return (GameResult.Draw, $"{name}'s last piece has moved seven times");
+            if (MovesOfLastPiece(positions, H.SideOf(who)) >= LastPieceMoves) return (GameResult.Draw, $"{name}'s last piece has moved seven times");
         }
         return null;
+    }
+
+    /// <summary>How often a side's last piece has moved since it was the last.</summary>
+    private int MovesOfLastPiece(IReadOnlyList<Board> positions, int side)
+    {
+        int moves = 0;
+        for (int i = positions.Count - 1; i > 0; i--)
+        {
+            var after = Snapshot(positions[i]);
+            var before = Snapshot(positions[i - 1]);
+            if (Pieces(after, side) != 1 || Pieces(before, side) != 1) break;
+            int At(int[] s) => Array.FindIndex(s, p => Math.Sign(p) == side && H.Kind(p) is not (H.King or H.Pawn));
+            if (At(after) != At(before)) moves++;
+        }
+        return moves;
+    }
+
+    protected override H.Story StorySoFar(Board board, Player toMove, IReadOnlyList<Board> positions)
+    {
+        var story = base.StorySoFar(board, toMove, positions);
+        if (InWerera(board)) return story;
+        var s = Snapshot(board);
+        int me = H.SideOf(toMove), lone = Pieces(s, -me) == 1 ? -me : Pieces(s, me) == 1 ? me : 0;
+        return lone == 0 ? story : story with { LoneSide = lone, LoneMoves = LastPieceMoves - MovesOfLastPiece(positions, lone) };
     }
 
     public override IReadOnlyList<int> GetAvailableMoves(Board board, Player player)
@@ -147,11 +164,11 @@ public sealed class SenterejRules : HeritageChessRules, IGameActions
         else if (++mine > WereraMoves) mine = 1;
     }
 
-    public override int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
+    public override int? ChooseAiMove(Board board, Player player, Difficulty difficulty, IReadOnlyList<Board> positions)
     {
         if (!IsValidBoard(board) || GetAvailableMoves(board, player).Count == 0) return null;
-        if (Made(board, player) == 0) return base.ChooseAiMove(board, player, difficulty);
-        return Search(board, player, difficulty, m => board[m.To] == Player.None) ?? (DoneFrom + 1) * 10000;
+        if (Made(board, player) == 0) return base.ChooseAiMove(board, player, difficulty, positions);
+        return Search(board, player, difficulty, positions, m => board[m.To] == Player.None) ?? (DoneFrom + 1) * 10000;
     }
 
     public IReadOnlyList<GameAction> GetActions(Board board, Player player) =>

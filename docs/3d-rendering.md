@@ -338,13 +338,19 @@ A jeweller's counter: cards and patrons on the left, piles of gems in the middle
 
 ## Last Marble Standing, Face Facts, Clatter, Mind the Teeth and Grumpy Donkey
 
+A module may choose for itself what the pointer is on (`pick`) and show it (`hover`): Clatter, Mind the Teeth and Grumpy Donkey take whatever is nearest on screen (`nearest` in `toys.js`), as sticks are thin and the rest is crowded. A quick second click counts as a click in these games, and in any game when it lands on another cell.
+
 One module each in `modern/`, with shared solid shapes, weight tags and flights through the air in `modern/toys.js`.
 
 - **Last Marble Standing** (`lastMarble.js`): the slides really move, and stick out by their position. A resting slide is dull. The holes show the two layers under them, as far as they are known.
 - **Face Facts** (`faceFacts.js`): the faces are painted on canvas from the same bits the questions ask about. The viewer's frame is in front, the other player's behind.
-- **Clatter** (`clatter.js`): glass tube, sticks and marbles. Falling marbles are matched by their number.
+- **Clatter** (`clatter.js`): glass tube, sticks and marbles. `clatterTube.js` repeats the sums of `MarbleTube.cs` to show a fall, so change both together; where the marbles end up is what the rules say.
 - **Mind the Teeth** (`mindTheTeeth.js`): the upper jaw hangs on a hinge, and how wide it stands follows the weight to spare. `PLACES` must match `LyingOn` in the rules.
 - **Grumpy Donkey** (`grumpyDonkey.js`): the ears, eyes and head follow its temper, worked out as in `Burden`. The thing picked hangs over the place picked until it is lowered.
+
+## The Penny Drops
+
+The viewer's face of the board is large and the other one stands small beside it (`modern/pennyDrops.js`); with two at one screen they change places each turn. The module draws everything itself from the counts (`place` and `sync`; `piece` returns nothing) and moves it in a step before each frame. Wheels are dragged with `grab`: what falls is worked out in the browser click by click, by the same steps as `PennyTable`, so **the two must be changed together**. A green rim means the wheel may be let go there, going by the bits in row 15 of the grid. The board says `upright`, which stands rings up like a `vertical` board's but leaves the camera and hovering alone.
 
 ## Market Town
 
@@ -369,6 +375,12 @@ Veyra’s coastline, four landscapes, two public tracks, supply strip and crew c
 ## Blackthorn Manor
 
 The house from above with rooms, doors and secret passages, people who walk from place to place, and a notebook that fills itself in with what you alone have seen (`modern/blackthornManor.js`, which repeats the plan in `Mystery`).
+
+## Rattletrap
+
+`modern/rattletrap.js`: a wall of parts with nine cups, a cage under each and the mice on the floor below. After a run, `film` works the marbles out again with `rattletrapPhysics.js` from the wall and drop kept in rows 6 to 8, and `play` shows it a third slower than life. News that arrives meanwhile (the computer's next moves) waits in `r._trap.waiting` until the marble is down. The chalk line is the same physics, stopped at the second knock.
+
+If you change the physics, change both files, then work out the hash in `RattletrapTests` again: run the same 200 walls through `runAll` in Node.
 
 ## Timberstack
 

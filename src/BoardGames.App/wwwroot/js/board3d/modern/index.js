@@ -6,6 +6,8 @@
 //   lastMove   'tile' or 'ring' to show the last move; leave out for none
 //   mark(renderer, i, state)                → marks a cell that can be clicked (a dot unless given)
 //   invite(renderer, i, state)              → marks a cell a turn can start from (nothing unless given)
+//   place(renderer, state)               → sets the board out at once, for a game that draws its own pieces (in the board's root)
+//   grab(renderer)                       → takes hold of something to drag: { move(), end() }, or null when there is nothing there
 //   sync(renderer, state, next)             → animates a change itself and returns true, or false for the usual way
 // Adding a game here is all the 3D board needs: boards.js, pieces.js and pieceVariants.js look it up.
 
@@ -28,10 +30,12 @@ import sneezingDragons from './sneezingDragons.js';
 import picnic from './picnic.js';
 import lapidary from './lapidary.js';
 import lastMarble from './lastMarble.js';
+import pennyDrops from './pennyDrops.js';
 import faceFacts from './faceFacts.js';
 import clatter from './clatter.js';
 import mindTheTeeth from './mindTheTeeth.js';
 import grumpyDonkey from './grumpyDonkey.js';
+import rattletrap from './rattletrap.js';
 import marketTown from './marketTown.js';
 import branchLines from './branchLines.js';
 import firebreak from './firebreak.js';
@@ -58,10 +62,12 @@ export const MODERN = {
     Picnic: picnic,
     Lapidary: lapidary,
     LastMarble: lastMarble,
+    PennyDrops: pennyDrops,
     FaceFacts: faceFacts,
     Clatter: clatter,
     MindTheTeeth: mindTheTeeth,
     GrumpyDonkey: grumpyDonkey,
+    Rattletrap: rattletrap,
     MarketTown: marketTown,
     BranchLines: branchLines,
     Firebreak: firebreak,

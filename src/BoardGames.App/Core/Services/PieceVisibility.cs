@@ -20,6 +20,14 @@ public static class PieceVisibility
         CellLooks.For(game) is { HidesInformation: true } || game is GameType.Battleship or GameType.CodeBreaker or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.Mahjong or GameType.LAttaque or GameType.LiarsDice or GameType.Goofspiel or GameType.Concentration or GameType.Shires or GameType.Timberstack or GameType.SixFeathers or GameType.KnowYourOnions;
 
     /// <summary>
+    /// Whether some players may see what others may not (a hand, a fleet), so that sharing one screen means
+    /// passing it without looking. The games left out only hide what nobody may see yet: a bag, a deck, an answer.
+    /// </summary>
+    public static bool HasPrivateInformation(GameType game) => HidesInformation(game)
+        && game is not (GameType.Concentration or GameType.Shires or GameType.Timberstack or GameType.SixFeathers
+            or GameType.KnowYourOnions or GameType.Firebreak or GameType.Tilewright or GameType.Smallholding or GameType.LastMarble);
+
+    /// <summary>
     /// The board to show: the real one, or without what a side has done out of the other's sight
     /// (<see cref="IConcealing"/>). Computer games and finished games hide nothing.
     /// </summary>

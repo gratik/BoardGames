@@ -11,21 +11,21 @@ public class GameTraitsTests
     }
 
     [Theory]
-    [InlineData(GameType.Chess, GameParty.Two, true)]
-    [InlineData(GameType.Chess, GameParty.Four, false)]
-    [InlineData(GameType.Chess, GameParty.Alone, false)]
-    [InlineData(GameType.Hearts, GameParty.Four, true)]
-    [InlineData(GameType.Hearts, GameParty.Two, false)]
-    [InlineData(GameType.ChineseCheckers, GameParty.FiveOrMore, true)] // six, though not five
-    [InlineData(GameType.Klondike, GameParty.Alone, true)]
-    [InlineData(GameType.Klondike, GameParty.Two, false)]
-    public void Suits_GoesByTheGamesPlayerCounts(GameType game, GameParty party, bool suits) =>
-        Assert.Equal(suits, GameTraits.Suits(GameCatalog.Get(game), party));
+    [InlineData(GameType.Chess, 2, true)]
+    [InlineData(GameType.Chess, 4, false)]
+    [InlineData(GameType.Chess, 1, false)]
+    [InlineData(GameType.Hearts, 4, true)]
+    [InlineData(GameType.Hearts, 2, false)]
+    [InlineData(GameType.ChineseCheckers, 6, true)]
+    [InlineData(GameType.Klondike, 1, true)]
+    [InlineData(GameType.Klondike, 2, false)]
+    public void Fits_GoesByTheGamesPlayerCounts(GameType game, int seats, bool fits) =>
+        Assert.Equal(fits, PlayOptions.Fits(GameCatalog.Get(game), seats));
 
     [Fact]
     public void EveryAnswer_LeavesSomethingToPlay()
     {
-        Assert.All(Enum.GetValues<GameParty>(), p => Assert.Contains(GameCatalog.All, g => GameTraits.Suits(g, p)));
+        Assert.All(Enumerable.Range(1, 6), n => Assert.Contains(GameCatalog.All, g => PlayOptions.Fits(g, n)));
         Assert.All(Enum.GetValues<GameLength>(), l => Assert.Contains(GameCatalog.All, g => GameTraits.Length(g.Type) == l));
         Assert.All(Enum.GetValues<GameEase>(), e => Assert.Contains(GameCatalog.All, g => GameTraits.Ease(g.Type) == e));
     }
