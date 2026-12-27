@@ -9,8 +9,6 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 ## Bugs and niggles
 
-- [ ] **A pale strip behind the grass** (2026-12-27, seen while drawing Kwin). In games with a grass floor and a light `fog` colour (Hedgerow, Swings and Roundabouts, Under the Log, Snakes and Ladders, Rainbow Trail, Mū Tōrere, Smallholding) a blue-grey band lies between the grass and the scene. A green fog, as Kwin has, closes it; their preview pictures need drawing again.
-
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
 
 ## Improvements
