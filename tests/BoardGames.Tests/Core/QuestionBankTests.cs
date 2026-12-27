@@ -49,4 +49,18 @@ public class QuestionBankTests
         used.Add(all[0].Id);
         Assert.Equal(Subject.Games, QuestionBank.Pick(Subject.Games, used, new Random(1)).Subject);
     }
+
+    [Fact]
+    public void ReportTextContainsTheQuestionAndOrderedChoices()
+    {
+        var question = new Question(42, Subject.Books, 2, "Test question?", "Right", ["Wrong 1", "Wrong 2", "Wrong 3"]);
+        var text = QuestionReport.Build(question, Subject.Books, 0);
+
+        Assert.Contains("Six Feathers, question 42", text);
+        Assert.Contains("Subject: Books & art", text);
+        Assert.Contains("Question: Test question?", text);
+        Assert.Contains("Choices: Right / Wrong 1 / Wrong 2 / Wrong 3", text);
+        Assert.Contains("Marked right: Right", text);
+        Assert.EndsWith("What's wrong with it:", text);
+    }
 }
