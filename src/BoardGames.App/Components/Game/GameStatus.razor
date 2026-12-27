@@ -10,7 +10,7 @@
         <div class="status-line">
             <span class="status-icon @(IconTinted ? "status-icon-tinted" : null)" style="@(IconTinted ? $"color:{TurnColor}" : null)">@StatusIcon</span>
             <span class="status-text">
-                @StatusText
+                @(Outcome ?? StatusText)
                 @if (IsAiThinking)
                 {
                     <span class="thinking-dots"><span></span><span></span><span></span></span>
@@ -42,6 +42,7 @@
     [Parameter, EditorRequired] public IGameEngine Engine { get; set; } = default!;
     [Parameter] public bool IsAiThinking { get; set; }
     /// <summary>A game played alone (patience): one plate, and the result is solved or stuck rather than a win for a side.</summary>
+    [Parameter] public string? Outcome { get; set; }
     [Parameter] public bool Solo { get; set; }
     [Parameter] public string PlayerXName { get; set; } = "Player X";
     [Parameter] public string PlayerOName { get; set; } = "Player O";
@@ -150,6 +151,8 @@
     {
         GameResult.XWins => Engine.GameType switch
         {
+            GameType.Nonogram => "Puzzle solved!",
+            GameType.Minesweeper => "Minefield cleared!",
             GameType.Spider => "Solved! All eight runs cleared 🎉",
             GameType.Pyramid => "Solved! The pyramid is cleared 🎉",
             GameType.Golf => "Solved! Every column cleared 🎉",

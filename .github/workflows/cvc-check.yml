@@ -37,7 +37,12 @@ jobs:
       - name: Build
         run: dotnet build tools/BoardGames.CvcCheck --configuration Release
 
+      - name: Check actions and replay every configuration
+        if: github.event_name == 'schedule'
+        run: dotnet run --project tools/BoardGames.CvcCheck --configuration Release --no-build -- --matrix --games 1 --seed "$GITHUB_RUN_NUMBER" --summary "$GITHUB_STEP_SUMMARY"
+
       - name: Play
+        if: success() || failure()
         env:
           GAMES: ${{ inputs.games || '20' }}
           ONLY: ${{ inputs.only }}

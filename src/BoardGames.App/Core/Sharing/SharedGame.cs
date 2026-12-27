@@ -30,6 +30,7 @@ public sealed record SharedGame
     public int Depth { get; init; } = 1;
     public int Players { get; init; } = 2;
     public int Variant { get; init; }
+    public double? Komi { get; init; }
     public required IReadOnlyList<int> Moves { get; init; }
     public IReadOnlyList<string> Names { get; init; } = [];
     public string? Date { get; init; }
@@ -43,7 +44,7 @@ public sealed record SharedGame
 
     private static readonly JsonSerializerOptions IndentedJson = new(Json) { WriteIndented = true };
 
-    [JsonIgnore] public BoardConfiguration Configuration => new(Size, WinLength, Depth) { Players = Players, Variant = Variant };
+    [JsonIgnore] public BoardConfiguration Configuration => new(Size, WinLength, Depth) { Players = Players, Variant = Variant, Komi = Komi };
 
     /// <summary>The game as a readable JSON file.</summary>
     public string ToFile() => JsonSerializer.Serialize(this, IndentedJson);

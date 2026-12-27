@@ -1,0 +1,67 @@
+@using BoardGames.App.ViewModels
+@if (Vm.SaveNotice != null) { <p role="alert">@Vm.SaveNotice</p> }
+@if (Vm.Tables.Any())
+{
+    <section class="saved" aria-label="Continue playing">
+        <h2>Continue playing</h2>
+        <div class="tables">
+            @foreach (var table in Vm.Tables)
+            {
+                <div class="table-entry" @key="table.Id">
+                    <button class="saved-play" @onclick="() => Vm.ResumeTableAsync(table.Id)">
+                        <strong>▶ @table.Title</strong>
+                        <span>@table.Detail</span>
+                        <small>@table.Saved.ToString("dd MMM HH:mm") UTC</small>
+                    </button>
+                    @if (_discard == table.Id)
+                    {
+                        <div><button class="btn btn-sm btn-outline" @onclick="() => Vm.DiscardTableAsync(table.Id)">Discard game</button>
+                        <button class="btn btn-sm btn-ghost" @onclick="() => _discard = null">Cancel</button></div>
+                    }
+                    else
+                    {
+                        <button class="remove" aria-label="Discard @table.Title" @onclick="() => _discard = table.Id">×</button>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}
+<details class="night">
+    <summary>🎲 Local series <span>Three rounds · one scoreboard · 2–6 players</span></summary>
+    <div class="night-form">
+        <label>Players
+            <select class="select-sm" @bind="_count" @bind:after="ResetGames">
+                @for(int n=2;n<=6;n++){ <option value="@n">@n</option> }
+            </select>
+        </label>
+        @for(int i=0;i<_count;i++)
+        {
+            int seat=i;
+            <label>Seat @(seat+1)<input class="select-sm" maxlength="24" placeholder="Player @(seat+1)" @bind="_names[seat]" /></label>
+        }
+    </div>
+    <div class="night-form">
+        @for(int i=0;i<3;i++)
+        {
+            int round=i;
+            <label>Round @(round+1)
+                <select class="select-sm" @bind="_games[round]">
+                    @foreach(var game in Options){<option value="@game.Type">@game.Name</option>}
+                </select>
+            </label>
+        }
+    </div>
+    <p>Pass the device between turns. Seats rotate each round. A win earns one point and draws share the point equally.</p>
+    <button class="btn btn-primary" @onclick="() => Vm.StartLocalSeriesAsync(_names.Take(_count).ToArray(),_games)">Start local series</button>
+</details>
+
+@code {
+    [Parameter, EditorRequired] public HomeViewModel Vm { get; set; } = default!;
+    private Guid? _discard;
+    private int _count = 4;
+    private readonly string[] _names = ["","","","","",""];
+    private GameType[] _games = [GameType.Ludo, GameType.Yacht, GameType.Concentration];
+    private IEnumerable<GameDescriptor> Options => GameCatalog.All.Where(g => PlayOptions.NightGame(g,_count)).OrderBy(g=>g.Name);
+    private void ResetGames() => _games = Options.Take(3).Select(g=>g.Type).ToArray();
+}

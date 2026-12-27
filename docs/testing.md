@@ -49,18 +49,18 @@ The SDK comes from `global.json`. To reproduce a CI failure locally, set `CI=tru
 `tools/BoardGames.CvcCheck` plays every game's computer against itself through the real engine, the way CvC mode does, and flags a game when:
 
 - **Medium against Medium mostly draws** (80% or more), or **one side nearly always wins** (95% or more);
-- a game **doesn't finish** in 3,000 moves, or a **move takes over 30 seconds**. The games run in parallel and compete for the processor, so the times in the table are rough: a move that's slow there may be quick on its own;
+- a game **doesn't finish** in 3,000 moves (15,000 for up to 100 rounds of long Ohvalhu), or a **move takes over 30 seconds**. The games run in parallel and compete for the processor, so the times in the table are rough: a move that's slow there may be quick on its own;
 - the computer **plays an illegal move** (each move is checked as a human's would be), or the game throws;
-- with `--strength`, **Hard scores under 50% against Medium**, seated both ways (a draw counts half). Games decided only by dice are skipped.
+- with `--strength`, Easy scores above or Hard below a fair share by more than two standard errors. Each level plays each seat against Medium on matching seeds. A draw earns a fair share, half in two-sided and partnership games. Unfinished trials are excluded and samples below ten completed trials per seat are inconclusive. Chance-only games skip comparisons. Solo levels play X on matching deals and report clears and average progress.
 
-Results that are expected by the nature of the game, like Tic-Tac-Toe always drawing, are listed in `Expectations` at the top of `Program.cs`, each with its reason. Every run is seeded, so the same options give the same games.
+Results that are expected by the nature of the game, like Tic-Tac-Toe always drawing, are listed in `Expectations` at the top of `Program.cs`, each with its reason. Use `--trace` to compare histories. Time budgets can change the number of completed rounds. The weekly `--matrix --games 1` check exercises every variant and seat count, including flat and cubic Tic-Tac-Toe, and verifies replay against the final position.
 
 ```powershell
 dotnet run --project tools/BoardGames.CvcCheck -c Release
 dotnet run --project tools/BoardGames.CvcCheck -c Release -- --only Chess,Fanorona --games 30 --strength
 ```
 
-Options: `--games N` per matchup (default 20), `--only A,B` (`GameType` names), `--budget S` seconds per matchup before it stops early (default 90), `--strength`, `--seed N`, `--summary FILE` (appends a Markdown table). The exit code is 1 when anything is flagged.
+Options: `--games N` per matchup (default 20), `--only A,B` (`GameType` names), `--budget S` seconds per configuration checked between complete sets of matched deals (default 90), `--strength`, `--seed N`, `--summary FILE` (appends a Markdown table). The exit code is 1 when anything is flagged.
 
 It's too slow for every push, so `.github/workflows/cvc-check.yml` runs it **weekly** (Mondays 05:00 UTC, 20 games a matchup, with `--strength`) and by hand from the Actions tab, where you can pick the games and the number of games. The table is in the run's summary, and GitHub emails when a scheduled run fails. CI's build compiles the tool on every push, so it can't silently rot.
 

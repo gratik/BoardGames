@@ -93,8 +93,7 @@ Moves are stored as `(from + 1) * 10000 + to`.
 
 ### Connect Four (`ConnectFourRules`)
 
-- Uses square grid (`Size × Size`), not standard 7×6
-- Gravity applied in rules but board is square
+- Square 7×7 remains variant 0 for old games. Classic 7×6 leaves cells 0–6 unused so indices and gravity stay compatible.
 
 ### Battleship (`BattleshipRules`)
 
@@ -303,7 +302,7 @@ Moves are stored as `(from + 1) * 10000 + to`.
 ### Hare and Hounds (`HareAndHoundsRules`)
 
 - The 11 points sit in the bottom three rows of a 5×5 grid (the ends are a2 and e2); the top row keeps `TurnCell` and `StallCell` (the hounds' moves straight up or down in a row; 10 lets the hare win). The lines are a `HuntBoard`
-- The game can never repeat a position (hounds only go forward, or sideways a limited number of times), so the computer solves it exactly with a memoised search over (hare, hounds, side to move, stalls). Hard plays perfectly and always wins with the hounds; Medium and Easy play a random move 25% and 60% of the time. `HareAndHoundsRules.Value` gives a position's perfect-play value
+- The game can never repeat a position (hounds only go forward, or sideways a limited number of times), so the computer solves it exactly with a memoised search over (hare, hounds, side to move, stalls). Hard plays perfectly and always wins with the hounds; Medium chooses randomly 9% of the time as hounds and 25% as hare. Easy chooses randomly 60% of the time. `HareAndHoundsRules.Value` gives a position's perfect-play value
 
 ### Tiger hunt games (`TigersAndGoatsRules`: Bagh Chal, Aadu Puli Aattam)
 

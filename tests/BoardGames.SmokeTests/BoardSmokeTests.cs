@@ -35,6 +35,50 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
 
     [Fact]
     [Trait("Category", "Smoke")]
+    public async Task LobbyFiltersAndGameNight_WorkOnAPhone()
+    {
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await LaunchInstalledBrowserAsync(playwright);
+        if (browser is null)
+        {
+            Assert.False(Environment.GetEnvironmentVariable("CI") == "true");
+            output.WriteLine("Skipped: browser unavailable.");
+            return;
+        }
+        var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 390, Height = 844 } });
+        var errors = new List<string>();
+        page.PageError += (_, e) => errors.Add(e);
+        await page.GotoAsync(_baseUrl);
+        await page.Locator(".finder").WaitForAsync();
+        await page.Locator(".finder select").First.SelectOptionAsync("3");
+        await page.Locator(".finder select").Last.SelectOptionAsync("15");
+        await page.GetByText("Pick for us", new() { Exact = true }).ClickAsync();
+        await page.Locator(".pick strong").WaitForAsync();
+        Assert.Contains("3 players", await page.Locator(".pick strong").InnerTextAsync());
+        Assert.Equal(0, await page.Locator(".lobby-card-wrap:visible .lobby-card-name").GetByText("Chess", new() { Exact=true }).CountAsync());
+        await page.Locator(".night summary").ClickAsync();
+        await page.Locator(".night input").First.FillAsync("Ada");
+        await page.Locator(".night").ScrollIntoViewIfNeededAsync();
+        Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"));
+        if (Environment.GetEnvironmentVariable("BOARDGAMES_PREVIEW_DIR") is { } dir)
+        {
+            await page.Locator(".night").ScreenshotAsync(new() { Path = Path.Combine(dir, "night.png") });
+            await page.Locator(".pick").ScreenshotAsync(new() { Path = Path.Combine(dir, "pick.png") });
+        }
+        await page.GetByText("Start local series", new() { Exact = true }).ClickAsync();
+        await page.Locator("[aria-label=Scoreboard]").WaitForAsync();
+        Assert.Contains("Ada", await page.Locator("[aria-label=Scoreboard]").InnerTextAsync());
+        await page.WaitForFunctionAsync("() => Object.keys(localStorage).some(k => k.startsWith('bg_table_v1_'))");
+        await page.ReloadAsync();
+        await page.Locator(".lobby").WaitForAsync();
+        await page.Locator(".saved-play").First.ClickAsync();
+        await page.Locator("[aria-label=Scoreboard]").WaitForAsync();
+        Assert.Contains("Ada", await page.Locator("[aria-label=Scoreboard]").InnerTextAsync());
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    [Trait("Category", "Smoke")]
     public async Task EveryGame_RendersIn3D_WithoutConsoleErrors()
     {
         using var playwright = await Playwright.CreateAsync();
@@ -84,6 +128,18 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
                 // If the renderer fails to start, the board falls back to the flat grid and hides the canvas.
                 if (!await canvas.IsVisibleAsync())
                     errors.Add($"{name}: the 3D board did not start (fell back to the flat grid)");
+
+                if (name == "Connect Four")
+                {
+                    var cells = page.Locator("[role=grid] .cell");
+                    Assert.Equal(49, await cells.CountAsync());
+                    await page.Locator(".variant-select").SelectOptionAsync("1");
+                    await page.WaitForFunctionAsync("() => document.querySelectorAll('[role=grid] .cell').length === 42");
+                    await cells.Last.FocusAsync();
+                    await page.Keyboard.PressAsync("Control+Home");
+                    Assert.Equal("7", await page.Locator(".cell:focus").GetAttributeAsync("data-index"));
+                    await canvas.WaitForAsync();
+                }
 
                 // Hover a cell and click it, so markers, picking and (where legal) a move are exercised too.
                 var box = await canvas.BoundingBoxAsync(new() { Timeout = 15000 });

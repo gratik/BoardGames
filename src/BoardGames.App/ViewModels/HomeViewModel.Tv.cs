@@ -50,6 +50,7 @@ public sealed partial class HomeViewModel
         CancelReview();
         ExitReplay();
         _beforeTv = (Mode, SelectedGame, BoardSize, Variant, Is3D, PlayerCount, Difficulty);
+        LocalSeries = null;
         IsWatchingTv = true;
         TvGameNumber = 0;
         _tvResults.Clear();

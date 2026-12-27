@@ -91,6 +91,7 @@ public sealed class FreeCellRules : IGameRules, IAiMoveProvider, IMoveNotation, 
     public void InitializeBoard(Board board)
     {
         if (!IsValidBoard(board)) return;
+        Plans.Clear();
         board.MakeMove(PackCell, Player.X, PieceType.Pawn);
         board.SetCount(PackCell, FaceDown + Card.Count);
     }
@@ -291,7 +292,7 @@ public sealed class FreeCellRules : IGameRules, IAiMoveProvider, IMoveNotation, 
     // ── The computer ────────────────────────────────────────────────
 
     /// <summary>Solutions found so far: a position (as <see cref="Solver.State.Key"/>) to the move that leads on from it.</summary>
-    private static readonly ConcurrentDictionary<string, (int From, int To)> Plans = new();
+    private readonly ConcurrentDictionary<string, (int From, int To)> Plans = new();
 
     public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
     {

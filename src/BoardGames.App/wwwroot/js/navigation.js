@@ -67,7 +67,7 @@ window.tttNavigation = {
             case 'ArrowRight': if (col < cols - 1) next = index + 1; break;
             case 'PageUp': if (layer < depth - 1) next = index + layerSize; break;
             case 'PageDown': if (layer > 0) next = index - layerSize; break;
-            case 'Home': next = e.ctrlKey ? 0 : index - col; break;
+            case 'Home': next = e.ctrlKey ? Number(container.querySelector('.cell[data-index]').dataset.index) : index - col; break;
             case 'End': next = e.ctrlKey ? depth * layerSize - 1 - (size - cols) : index - col + cols - 1; break;
             default: return;
         }

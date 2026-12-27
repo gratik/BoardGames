@@ -209,7 +209,8 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
     {
         if (!IsValidBoard(board) || Passes(board) < 2) return GameResult.InProgress;
         var (black, white, _) = Score(Snapshot(board));
-        return black > white + KomiFor(board.Size) ? GameResult.XWins : GameResult.OWins;
+        double margin = black - white - (board.Komi ?? KomiFor(board.Size));
+        return margin == 0 ? GameResult.Draw : margin > 0 ? GameResult.XWins : GameResult.OWins;
     }
 
     public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) =>
@@ -254,7 +255,7 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
     public int HeuristicEvaluate(Board board, Player maximizer)
     {
         var (black, white, _) = Score(Snapshot(board));
-        double diff = black - white - KomiFor(board.Size);
+        double diff = black - white - (board.Komi ?? KomiFor(board.Size));
         return (int)Math.Round(maximizer == Player.X ? diff : -diff);
     }
 
@@ -278,7 +279,7 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
 
         // Pass when nothing sensible is left, or when the opponent passed and we're ahead.
         var (black, white, _) = Score(s);
-        double lead = (black - white - KomiFor(board.Size)) * (player == Player.X ? 1 : -1);
+        double lead = (black - white - (board.Komi ?? KomiFor(board.Size))) * (player == Player.X ? 1 : -1);
         if (candidates.Count == 0 || (Passes(board) == 1 && lead > 0)) return pass;
 
         bool big = board.Size > Size;
@@ -299,7 +300,7 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
                 var sim = (Player[])s.Clone();
                 var captured = Play(sim, move, player, ko);
                 if (captured is null) break;
-                if (Playout(sim, Opponent(player), NewKo(sim, move, captured)) == player) wins++;
+                if (Playout(sim, Opponent(player), NewKo(sim, move, captured), board.Komi ?? KomiFor(board.Size)) == player) wins++;
             }
             double rate = wins / (double)playoutsPerMove + tacticsWeight * Tactics(s, move, player, ko) + _random.NextDouble() * 0.001;
             if (rate > bestRate) { bestRate = rate; best = move; }
@@ -387,7 +388,7 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
     }
 
     /// <summary>Random game to the end (no eye filling), then area-scores it.</summary>
-    private Player Playout(Player[] s, Player toMove, int ko)
+    private Player Playout(Player[] s, Player toMove, int ko, double komi)
     {
         var nb = Nb(s);
         var scratch = new Scratch(s.Length);
@@ -411,7 +412,7 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
             toMove = Opponent(toMove);
         }
         var (black, white, _) = Score(s);
-        return black > white + KomiFor(SizeOf(s)) ? Player.X : Player.O;
+        return black == white + komi ? Player.None : black > white + komi ? Player.X : Player.O;
     }
 
     // ── Allocation-free play for playouts ───────────────────────────
@@ -492,7 +493,7 @@ public sealed class GoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
     {
         if (!IsValidBoard(board) || toMove == Player.None) return null;
         var (black, white, _) = Score(Snapshot(board));
-        string count = $"Area count now: X {black} · O {white} + {KomiFor(board.Size)} komi.";
+        string count = $"Area count now: X {black} · O {white} + {(board.Komi ?? KomiFor(board.Size))} komi.";
         return Passes(board) == 1
             ? $"Your opponent passed. Pass too to end the game and count, or keep playing. {count}"
             : $"{count} Pass when there's nothing useful left to play; two passes in a row end the game.";

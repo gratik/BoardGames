@@ -93,6 +93,8 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
     public void InitializeBoard(Board board)
     {
         if (!IsValidBoard(board)) return;
+        Seen.Clear();
+        Plans.Clear();
         board.MakeMove(StockCell, Player.X, PieceType.Pawn);
         board.SetCount(StockCell, FaceDown + Cards);
     }
@@ -278,10 +280,10 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
     // ── The computer ────────────────────────────────────────────────
 
     /// <summary>Positions the computer has already played through, so it doesn't go round in circles.</summary>
-    private static readonly ConcurrentDictionary<string, byte> Seen = new();
+    private readonly ConcurrentDictionary<string, byte> Seen = new();
 
     /// <summary>Plans under way: a position to the next move of the plan made from it, so a plan is seen through.</summary>
-    private static readonly ConcurrentDictionary<string, Table.Move> Plans = new();
+    private readonly ConcurrentDictionary<string, Table.Move> Plans = new();
 
     public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
     {
@@ -301,7 +303,15 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
         }
         // Look ahead for the best position reachable, up to and including the next deal from the stock:
         // cards turned over, runs built in suit, a row dealt. The levels differ in how far they look.
-        var (path, _) = table.Search(difficulty switch { Difficulty.Hard => 2500, Difficulty.Medium => 600, _ => 40 }, Seen.ContainsKey);
+        // After a long sequence without a reveal, deal or clear, avoid repeatedly paying
+        // for a full search of the same endgame. Progress restores the full budget.
+        int budget = difficulty switch
+        {
+            Difficulty.Hard when board.GetCount(QuietCell) < 30 => 2500,
+            Difficulty.Hard or Difficulty.Medium => 600,
+            _ => 40
+        };
+        var (path, _) = table.Search(budget, Seen.ContainsKey);
         if (path.Count > 0)
         {
             var step = table;
@@ -319,7 +329,17 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
                 .Select(x => x.Move).Cast<Table.Move?>().FirstOrDefault();
             if (fill is { } f2) { var (ff, ft) = table.ToCells(f2); return Encode(ff, ft); }
         }
-        // Nothing new to try: any legal move, so the game runs on to its end.
+        // With the stock gone, a temporary setback can free a buried card.
+        // Prefer a new position over undoing the previous move until the quiet limit.
+        var alternative = table.Moves().Where(m => m != Table.DealRow)
+            .Select(m => (Move: m, After: table.After(m)))
+            .Where(x => !Seen.ContainsKey(x.After.Shape))
+            .OrderByDescending(x => x.After.Score()).FirstOrDefault();
+        if (alternative.After is not null)
+        {
+            var (from, to) = table.ToCells(alternative.Move);
+            return Encode(from, to);
+        }
         var any = GetAvailableMoves(board, player).Select(f => (From: f, To: GetValidDestinations(board, f, player))).FirstOrDefault(x => x.To.Count > 0);
         return any.To is { Count: > 0 } ? Encode(any.From, any.To[0]) : null;
     }
@@ -334,6 +354,7 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
         private readonly int[][] _cards;   // each column's cards, top of the table first
         private readonly int[] _down;      // how many of each column's cards are face down
         private readonly int _cleared;
+        private readonly bool _multiSuit;
         private readonly int _stockRows;
         private string? _key;
 
@@ -343,7 +364,7 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
         /// <summary>What dealing a row is worth: it brings new cards, but covers every column.</summary>
         private const int DealWorth = 8;
 
-        private Table(int[][] cards, int[] down, int cleared, int stockRows) { _cards = cards; _down = down; _cleared = cleared; _stockRows = stockRows; }
+        private Table(int[][] cards, int[] down, int cleared, int stockRows, bool multiSuit) { _multiSuit = multiSuit; _cards = cards; _down = down; _cleared = cleared; _stockRows = stockRows; }
 
         public bool HasEmptyColumn => _cards.Any(c => c.Length == 0);
 
@@ -357,7 +378,7 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
                 cards[c] = Enumerable.Range(0, h).Select(d => IsFaceDown(board, Tableau(c, d)) ? -1 : CardAt(board, Tableau(c, d))).ToArray();
                 down[c] = Enumerable.Range(0, h).Count(d => IsFaceDown(board, Tableau(c, d)));
             }
-            return new Table(cards, down, ClearedCount(board), StockCount(board) / Columns);
+            return new Table(cards, down, ClearedCount(board), StockCount(board) / Columns, SuitCount(board) > 1);
         }
 
         public string Key => _key ??= string.Join('|', ColumnKeys()) + "#" + _cleared + "#" + _stockRows;
@@ -406,7 +427,7 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
         public Table After(Move m)
         {
             if (m == DealRow)
-                return new Table(_cards.Select(c => (int[])[.. c, -1]).ToArray(), (int[])_down.Clone(), _cleared, _stockRows - 1);
+                return new Table(_cards.Select(c => (int[])[.. c, -1]).ToArray(), (int[])_down.Clone(), _cleared, _stockRows - 1, _multiSuit);
             var cards = (int[][])_cards.Clone();
             var down = (int[])_down.Clone();
             int cleared = _cleared;
@@ -426,7 +447,7 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
                     cleared++;
                 }
             }
-            return new Table(cards, down, cleared, _stockRows);
+            return new Table(cards, down, cleared, _stockRows, _multiSuit);
         }
 
         /// <summary>
@@ -436,6 +457,7 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
         public (List<Move> Path, int Score) Search(int budget, Func<string, bool> avoid)
         {
             var parents = new Dictionary<string, (Table? Parent, Move Move)> { [Key] = (null, default) };
+            var shapes = new HashSet<string> { Shape };
             var queue = new PriorityQueue<(Table Table, int Depth), int>();
             queue.Enqueue((this, 0), -Score());
             Table best = this;
@@ -446,12 +468,15 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
                 foreach (var m in table.Moves())
                 {
                     var next = table.After(m);
-                    if (parents.ContainsKey(next.Key) || avoid(next.Shape)) continue;
+                    if (parents.ContainsKey(next.Key)) continue;
+                    var shape = next.Shape;
+                    if ((_multiSuit && !shapes.Add(shape)) || avoid(shape)) continue;
                     parents[next.Key] = (table, m);
                     int score = next.Score();
                     // Ties go to the shorter path: no shuffling cards about for nothing.
                     if (score > bestScore) { best = next; bestScore = score; }
-                    queue.Enqueue((next, depth + 1), -score + depth);
+                    // Replan once the newly dealt cards become visible.
+                    if (!_multiSuit || m != DealRow) queue.Enqueue((next, depth + 1), -score + depth);
                 }
             }
             var path = new List<Move>();
@@ -477,7 +502,7 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
                 var col = _cards[c];
                 score -= _down[c] * 30;
                 // An empty column is a great help, but while rows are left to deal it has to be filled again first.
-                if (col.Length == 0) { score += _stockRows > 0 ? -15 : 25; continue; }
+                if (col.Length == 0) { score += _stockRows == 0 ? 25 : _multiSuit ? 6 : -15; continue; }
                 for (int i = Math.Max(1, _down[c] + 1); i < col.Length; i++)
                 {
                     if (col[i] < 0 || col[i - 1] < 0 || Card.Rank(col[i]) != Card.Rank(col[i - 1]) - 1) continue;

@@ -41,6 +41,7 @@ public sealed class AlquerqueRules : JumpChainRules
     protected override IPointGraph Graph => Grid;
     protected override int BoardSize => BoardDimension;
     protected override int DrawAfterMoves => DrawAfter;
+    protected override int Depth(Difficulty difficulty) => difficulty == Difficulty.Medium ? 4 : base.Depth(difficulty);
     protected override string StepPrompt => "Move a piece one step along a line: forward, diagonally forward or sideways, never back.";
 
     private static int Row(int cell) => cell / BoardDimension;

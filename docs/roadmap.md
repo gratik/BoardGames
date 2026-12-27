@@ -9,15 +9,19 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 ## Bugs and niggles
 
-None open.
+The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
 
 ## Improvements
 
 - [ ] **Game review: position in the piece games** — Chess, Xiangqi, Janggi, Shogi, Draughts and the other capturing games are weighed on pieces alone, so a move that only weakens the position (a broken king's shelter, a bad pawn structure) isn't mentioned. Each would need its own judge of position, checked against a strong engine.
 - [ ] **Game review for the games it still skips** — Go, Bao, Omweso, Amazons, Yoté, Senterej and Chinese Checkers aren't reviewed at all (scored at the end, several choices to a turn, or more than two players).
-- [ ] **A stronger Spider computer** — at two and four suits it rarely wins.
+- [ ] **A stronger Spider computer** — on eight matched deals, Medium two-suit wins rose from zero to two. Four suits still cleared no runs. Check a larger sample and review how the computer uses empty columns before dealing.
 - [ ] **Six Feathers: "Report this question"**: a button that copies the question's number and text to send to Barry. Nothing is sent anywhere.
 - [ ] **A computer that can finish a won game** in Makruk, Sittuyin, Shatar, Senterej and Zamma: it takes most of the pieces and then rarely forces the win. In a small trial (24 December 2026, six games each) all the chess games between Hard and Medium, and Hard and Easy, were draws, and so was Medium against Easy in Zamma.
+
+**First playtest.** Give new players three tasks without coaching. Find a short game for three, learn the first turn, then switch games and recover the first one. Record where they hesitate, whether the first move succeeds and whether they choose another round. Use that feedback to revisit the ranking.
+- [ ] **8/10 — Hnefatafl balance.** The new attacker improved from 1 to 7 Hard wins in 30 on seed 402. Defenders still win more often. Check further seeds and look for missed containment tactics in both variants.
+- [ ] **7/10 — Alquerque draws.** After tuning, 23 of 30 Medium games drew on seed 402. Review endgame cycles and the two choices after 27→20. Only add a defensive puzzle if a missed escape is confirmed.
 
 ## Rules left out, to add later
 

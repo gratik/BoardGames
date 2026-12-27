@@ -29,15 +29,17 @@ public sealed class Board
         WinLength = configuration.WinLength;
         Players = configuration.Players;
         Variant = configuration.Variant;
+        Komi = configuration.Komi;
         _cells = new Player[configuration.CellCount];
         _pieces = new PieceType[configuration.CellCount];
         _counts = new int[configuration.CellCount];
     }
 
-    private Board(Player[] cells, PieceType[] pieces, int[] counts, int size, int depth, int winLength, int players, int variant)
+    private Board(Player[] cells, PieceType[] pieces, int[] counts, int size, int depth, int winLength, int players, int variant, double? komi)
     {
         Players = players;
         Variant = variant;
+        Komi = komi;
         Size = size;
         Depth = depth;
         WinLength = winLength;
@@ -60,12 +62,13 @@ public sealed class Board
 
     /// <summary>The rules variant being played (see <see cref="BoardConfiguration.Variant"/>).</summary>
     public int Variant { get; }
+    public double? Komi { get; }
 
     /// <summary>Gets the total number of cells on the board.</summary>
     public int CellCount => _cells.Length;
 
     /// <summary>Gets the underlying configuration.</summary>
-    public BoardConfiguration Configuration => new(Size, WinLength, Depth) { Players = Players, Variant = Variant };
+    public BoardConfiguration Configuration => new(Size, WinLength, Depth) { Players = Players, Variant = Variant, Komi = Komi };
 
     /// <summary>Gets the <see cref="Player"/> occupying the cell at <paramref name="index"/>.</summary>
     public Player this[int index] => _cells[index];
@@ -121,7 +124,7 @@ public sealed class Board
     }
 
     /// <summary>Creates a deep copy of this board.</summary>
-    public Board Clone() => new(_cells, _pieces, _counts, Size, Depth, WinLength, Players, Variant) { _seen = _seen };
+    public Board Clone() => new(_cells, _pieces, _counts, Size, Depth, WinLength, Players, Variant, Komi) { _seen = _seen };
 
     // Positions the game has been through, for rules that forbid going back to one (Bagh Chal). Rebuilt
     // with everything else when the moves are replayed.

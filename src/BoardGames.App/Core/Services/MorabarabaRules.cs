@@ -13,8 +13,7 @@ namespace BoardGames.App.Core.Services;
 /// it's a draw, the app's rule). Mills shoot a cow as in Nine Men's Morris, and cows fly at three.
 /// <list type="bullet">
 /// <item>A mill broken to make another can't be remade on the very next move: a cow moving onto the
-/// point that the side's last move vacated by breaking a mill doesn't shoot (kept in
-/// <see cref="XBrokeCell"/> / <see cref="OBrokeCell"/> as the point + 1).</item>
+/// point just vacated can still shoot for a different mill. Each side stores a bit per broken mill.</item>
 /// <item>Once a side is down to three cows, ten moves without a cow shot is a draw.</item>
 /// </list>
 /// </summary>
@@ -36,11 +35,16 @@ public class MorabarabaRules : NineMensMorrisRules
     protected override bool MillCounts(Board board, int from, int to, Player player)
     {
         int cell = player == Player.X ? XBrokeCell : OBrokeCell;
-        int vacated = board.GetCount(cell) - 1;
-        // Did this slide break a mill? Its other two points are still ours.
-        bool broke = from >= 0 && AllMills.Any(m => m.Contains(from) && m.Where(i => i != from).All(i => board[i] == player));
-        board.SetCount(cell, broke ? from + 1 : 0);
-        return from < 0 || to != vacated;
+        int barred = board.GetCount(cell), broken = 0, made = 0;
+        for (int i = 0; i < AllMills.Length; i++)
+        {
+            var line = AllMills[i];
+            if (line.Contains(to) && line.All(p => board[p] == player)) made |= 1 << i;
+            if (line.Contains(from) && line.All(p => p == from || p != to && board[p] == player)) broken |= 1 << i;
+        }
+        // Chamgonu bars an immediate remake even if the intervening move made no mill.
+        board.SetCount(cell, made != 0 || Type == GameType.Chamgonu ? broken : 0);
+        return (made & ~barred) != 0;
     }
 
     public override GameResult CheckResult(Board board, Player playerToMove = Player.None)

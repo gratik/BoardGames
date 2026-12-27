@@ -2,6 +2,38 @@
 
 What has been built, fixed or closed, moved here from the [backlog](roadmap.md) on 2026-12-23. Sections keep the numbers they had there, so older notes that name a section still make sense. When a backlog item is finished, move it here with the date and a line on how it was done.
 
+## Rules, bugs and computer play · 2026-12-24
+
+- **9/10 Go.** Imported games preserve komi through scoring, replay, saved state and SGF export. Unsupported rectangular boards are rejected. A legal pass still counts when no placement is possible.
+- **9/10 Chess.** Repetition keys retain only usable en passant captures and surviving castling rights.
+- **8/10 Reversi.** Minimax follows forced passes and scores the continuing position.
+- **8/10 and 6/10 Morabaraba and Chamgonu.** Full boards draw after pending shots. Track the exact broken mills and apply each game's remaking restriction.
+- **8/10 Hnefatafl.** Prioritise immediate escape blocks before limiting the reply search. Attackers value king mobility, proximity, material and corner guards. Further balance work remains on the roadmap.
+- **8/10 solo scores.** Each level plays X on matched seeds. Report clears, final progress and unfinished trials separately. Spider and FreeCell no longer share plans between independent rules instances.
+- **7/10 clock.** Solo sessions leave the clock off while retaining the two-player choice separately from active clock state.
+- **7/10 computer trials.** Seed Medium independently, rotate levels through every seat, count all four partnerships correctly and report W/D/L and completed trials per seat. Samples below ten are inconclusive. Five seeded Reversi histories matched on repeat.
+- **7/10 Alquerque.** Checked mandatory captures for all four openings. Continuing jumps now retain search depth at the root. Medium looks four turns ahead. See the handoff for results and the remaining draw issue.
+- **6/10 hounds.** Medium hounds choose randomly on 9% of moves. Hare, Easy and Hard settings stay unchanged.
+- **6/10 checker.** Weekly matrix runs validate actions and replay across variants, player counts and flat and cubic boards. Strength runs include paired Easy and Hard trials against Medium and report seeds for reversals.
+- **6/10 Connect Four.** Added Classic 7×6 alongside Square 7×7, retaining saved indices. Covered gravity, a full draw and a top-row win.
+- **5/10 Medium.** Under threat, search legal defences and check for any immediate winning reply. A local 8×8×8 direct block took 8 ms.
+- **4/10 Goofspiel.** Discard the last tied pot, explain it in help and report unawarded points.
+- **3/10 Shires and Easy.** Explained both stacks and verified the remaining count. Documented Easy's uniform choice of movable piece followed by destination.
+
+## Platform improvements 2026-12-24
+
+- [x] **Find a game.** Filter the catalogue by seats, estimated time and ease of learning. “Pick for us” suggests a matching setup and shows a sample from the lesson. Time bands are estimates, and some shorter variants fit when the full game does not.
+- [x] **Continue playing.** Each untimed local table has its own browser save with its setup, names, history and last update. Existing saves migrate on load. The lobby offers resume and confirmed discard without showing hidden pieces.
+- [x] **First round.** “Teach me” opens the standard tutorial from a game card. Finish the lesson with an optional unrated round using the chosen setup.
+- [x] **Game night.** Two to six people can choose three local games with individual winners. The scoreboard follows names through seat changes, shares a draw equally and survives reloading between rounds.
+- [x] **Pass the device.** Private local hands, fleets and secret bids wait behind a Ready button when control changes or a table is restored.
+- [x] **Results.** Solo games describe the outcome without inventing a winning opponent. Partnership results name both winners. Numbered deals offer a retry.
+- [x] **Challenge a friend.** Nonograms and FreeCell can share the same starting deal. The link carries the version, game, variant, deal and result summary. No board or move history travels with it. The comparison appears after play and uses self-reported results.
+- [x] **Play both sides.** After an eligible local two-player game, swap seats for the second game with the same settings. The combined score follows each player.
+- [x] **Try another game.** Result cards suggest a related game for the same group, favouring unplayed games, with specific suggestions for Hex and English draughts.
+- [x] **Replay practice.** Pause an eligible finished replay and try a move. The original move and tactical review appear after the attempt. The saved game and ratings stay unchanged.
+- [x] **Join TV.** Pause a two-player public game and choose a side to continue against the computer. Leave practice to return to TV.
+
 ## 1. Correctness
 
 - [x] **"Rejoining the server" kept covering the board** — reported by Barry 2026-12-24. Reproduced on the live site from his computer with no deploy running: his internet connection was losing data (requests to Google and Cloudflare stalled at the same moments), and Blazor waited 30 seconds to notice, then tried to come back over the same stalled connection. The page now notices in 15 seconds, comes back on a new WebSocket, and shows a small note instead of a box unless it takes over 20 seconds. See *The connection* in [architecture.md](architecture.md).

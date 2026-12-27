@@ -6,7 +6,9 @@
 //     --games N        games per matchup (default 20)
 //     --only A,B       just these games (GameType names, e.g. Chess,Fanorona)
 //     --budget S       stop a matchup after S seconds, once it has played a game (default 90)
-//     --strength       also play Hard against Medium, seated both ways
+//     --strength       Easy and Hard against Medium in every seat
+//     --matrix         all configurations with replay checks
+//     --trace          print move histories
 //     --seed N         seed for the rules' and computers' randomness (default 1)
 //     --summary FILE   append the Markdown report to FILE (CI passes $GITHUB_STEP_SUMMARY)
 //
@@ -23,30 +25,93 @@ using BoardGames.App.Core.Services.Strategies;
 
 var options = Options.Parse(args);
 var games = GameCatalog.All.Where(g => options.Only is null || options.Only.Contains(g.Type)).ToList();
-Console.WriteLine($"Playing {games.Count} games, {options.Games} per matchup{(options.Strength ? ", with Hard v Medium" : "")}, seed {options.Seed}…");
-
-var reports = new ConcurrentBag<GameReport>();
-var clock = Stopwatch.StartNew();
-await Parallel.ForEachAsync(games, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, async (game, _) =>
+var setups = games.SelectMany(g => Setup.For(g, options.Matrix)).ToList();
+var reports = new ConcurrentBag<string>();
+int flagged = 0;
+await Parallel.ForEachAsync(setups, async (setup, _) =>
 {
-    var report = new GameReport(game);
-    report.Balance = await Matchups.PlayAsync(game, Difficulty.Medium, Difficulty.Medium, options.Games, options, report.Problems);
-    if (options.Strength && !Expectations.LuckOnly.Contains(game.Type))
+    var game = setup.Game;
+    var seats = Enumerable.Range(1, game.Solo ? 1 : setup.Config.Players).Select(i => (Player)i).ToArray();
+    var levels = options.Strength && !Expectations.LuckOnly.Contains(game.Type)
+        ? new[] { Difficulty.Medium, Difficulty.Easy, Difficulty.Hard } : [Difficulty.Medium];
+    var rows = (from level in levels from seat in seats select new Tally(level, seat)).ToList();
+    var flags = new List<string>();
+    var timer = Stopwatch.StartNew();
+    for (int i = 0; i < options.Games && (i == 0 || timer.Elapsed.TotalSeconds < options.BudgetSeconds); i++)
     {
-        int half = Math.Max(1, options.Games / 2);
-        report.HardAsX = await Matchups.PlayAsync(game, Difficulty.Hard, Difficulty.Medium, half, options, report.Problems);
-        report.HardAsO = await Matchups.PlayAsync(game, Difficulty.Medium, Difficulty.Hard, half, options, report.Problems);
+        int seed = options.Seed * 10000 + i;
+        Tally active = rows[0];
+        try
+        {
+            // Complete the whole deal before checking the budget so comparisons stay paired.
+            var baseline = await Matchups.PlayOneAsync(setup, active, seed, options);
+            foreach (var row in rows)
+            {
+                active = row;
+                row.Add(row.Level == Difficulty.Medium ? baseline : await Matchups.PlayOneAsync(setup, row, seed, options), setup);
+            }
+        }
+        catch (Exception ex)
+        {
+            flags.Add($"{active.Level} {active.Seat} seed {seed}: {ex.Message}");
+            break;
+        }
     }
-    report.Judge(options);
-    reports.Add(report);
-    Console.WriteLine($"  {game.Name,-24} {report.Balance}{(report.Flags.Count > 0 ? "  ⚑ " + string.Join("; ", report.Flags) : "")}");
+    int sides = PlayOptions.Team(game.Type) ? 2 : seats.Length;
+    var b = rows[0];
+    if (!game.Solo && b.Finished >= 10)
+    {
+        if (b.Draws >= Options.DrawLimit * b.Finished && !Expectations.Drawish.ContainsKey(game.Type))
+            flags.Add("mostly draws");
+        if (rows.Take(sides).Any(r => r.Wins >= Options.OneSidedLimit * b.Finished) && !Expectations.OneSided.ContainsKey(game.Type))
+            flags.Add("one-sided");
+    }
+    foreach (var level in levels.Skip(1))
+    {
+        var trials = rows.Where(r => r.Level == level).ToList();
+        int n = trials.Sum(r => r.Finished);
+        if (game.Solo || trials.Any(r => r.Finished < 10)) continue;
+        double fair = 1.0 / sides;
+        double score = trials.Sum(r => r.Wins + fair * r.Draws) / n;
+        double margin = 2 * Math.Sqrt(fair * (1 - fair) / n);
+        if (level == Difficulty.Easy ? score > fair + margin : score < fair - margin && !Expectations.HardNoStronger.ContainsKey(game.Type))
+            flags.Add($"{level} scored {score:P1} vs {fair:P1} expected, seeds {options.Seed * 10000}–{options.Seed * 10000 + b.Played - 1}");
+    }
+    if (rows.Any(r => r.Unfinished > 0)) flags.Add("unfinished");
+    if (rows.Any(r => r.Slowest > Options.SlowMoveSeconds)) flags.Add("slow move");
+    if (flags.Count > 0) Interlocked.Increment(ref flagged);
+    string notes = string.Join(", ", flags);
+    if (Expectations.LuckOnly.Contains(game.Type)) notes += " chance only";
+    string line = $"| {setup.Name} | {string.Join("<br>", rows)} | {rows.Max(r => r.Slowest):F2}s | {notes.Replace("|", "/")} |";
+    reports.Add(line);
+    Console.WriteLine(line);
 });
-
-var markdown = Report.Markdown([.. reports.OrderBy(r => r.Game.Name)], options, clock.Elapsed);
+var markdown = $"## Computer matches · {setups.Count} configurations · seed {options.Seed} · {flagged} flagged\n\n" +
+    "W/D/L by seat (team results for partners). Solo wins are clears. Progress is the mean final count.\n\n" +
+    "| Game | Results | Slowest | Notes |\n|---|---|---|---|\n" + string.Join("\n", reports.Order()) + "\n";
 if (options.Summary is { } summary) await File.AppendAllTextAsync(summary, markdown);
-int flagged = reports.Count(r => r.Flags.Count > 0);
-Console.WriteLine(flagged == 0 ? $"\nNo problems in {clock.Elapsed.TotalMinutes:F1} min." : $"\n{flagged} game(s) flagged in {clock.Elapsed.TotalMinutes:F1} min.");
+Console.WriteLine($"{flagged} flagged in {setups.Count} configurations");
 return flagged == 0 ? 0 : 1;
+
+sealed record Setup(GameDescriptor Game, BoardConfiguration Config)
+{
+    public string Name => $"{Game.Name} ({Game.Variants?[Config.Variant].Name ?? Config.Size.ToString()}, depth {Config.Depth}, {(Game.Solo ? 1 : Config.Players)}p)";
+    public static IEnumerable<Setup> For(GameDescriptor g, bool matrix)
+    {
+        foreach (int v in Enumerable.Range(0, matrix ? g.Variants?.Count ?? 1 : 1))
+        foreach (int p in matrix ? g.SupportedPlayerCounts : new[] { g.DefaultPlayers })
+        {
+            if (matrix && g.Type == GameType.TicTacToe)
+            {
+                foreach (int n in Enumerable.Range(3, 6))
+                foreach (int depth in new[] { 1, n }) yield return new(g, new(n, n, depth));
+                continue;
+            }
+            int size = g.BoardSizeFor(v);
+            yield return new(g, new(size, g.WinLength ?? size, Math.Max(1, g.Depth)) { Players = p, Variant = v });
+        }
+    }
+}
 
 /// <summary>Results expected by the nature of the game, so they aren't flagged. Each says why.</summary>
 static class Expectations
@@ -77,7 +142,7 @@ static class Expectations
     public static readonly HashSet<GameType> LuckOnly = [GameType.SnakesAndLadders, GameType.Goose];
 }
 
-sealed record Options(int Games, HashSet<GameType>? Only, int BudgetSeconds, bool Strength, int Seed, string? Summary)
+sealed record Options(int Games, HashSet<GameType>? Only, int BudgetSeconds, bool Strength, int Seed, string? Summary, bool Matrix, bool Trace)
 {
     // Games run in parallel and compete for the processor, so move times are rough: a slow move is
     // flagged only well past anything a player would wait for, as a sign of a hang.
@@ -88,7 +153,7 @@ sealed record Options(int Games, HashSet<GameType>? Only, int BudgetSeconds, boo
     {
         int games = 20, budget = 90, seed = 1;
         HashSet<GameType>? only = null;
-        bool strength = false;
+        bool matrix = false, trace = false, strength = false;
         string? summary = null;
         for (int i = 0; i < args.Length; i++)
         {
@@ -98,101 +163,121 @@ sealed record Options(int Games, HashSet<GameType>? Only, int BudgetSeconds, boo
                 case "--games": games = int.Parse(Next()); break;
                 case "--only": only = [.. Next().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(Enum.Parse<GameType>)]; break;
                 case "--budget": budget = int.Parse(Next()); break;
+                case "--trace": trace = true; break;
+                case "--matrix": matrix = true; break;
                 case "--strength": strength = true; break;
                 case "--seed": seed = int.Parse(Next()); break;
                 case "--summary": summary = Next(); break;
                 default: throw new ArgumentException($"Unknown option {args[i]}");
             }
         }
-        return new Options(Math.Max(1, games), only, budget, strength, seed, summary);
+        return new Options(Math.Max(1, games), only, budget, strength, seed, summary, matrix, trace);
     }
 }
 
 /// <summary>Plays each side at its own level: the engine passes one difficulty for both.</summary>
-sealed class PerSideAi(IAiPlayer inner, Difficulty x, Difficulty o) : IAiPlayer
+sealed class PerSideAi(IAiPlayer inner, Tally row) : IAiPlayer
 {
-    // Seats beyond the first two (Hearts, Whist, Mahjong) are always Medium, so "Hard v Medium" seats one Hard.
-    private Difficulty For(Player player) => player == Player.X ? x : player == Player.O ? o : Difficulty.Medium;
+    private Difficulty For(Player player) => player == row.Seat ? row.Level : Difficulty.Medium;
     public int ChooseMove(Board board, Player player, Difficulty difficulty, IGameRules rules) => inner.ChooseMove(board, player, For(player), rules);
     public IReadOnlyList<AiMoveEvaluation> GetMoveEvaluations(Board board, Player player, Difficulty difficulty, IGameRules rules) =>
         inner.GetMoveEvaluations(board, player, For(player), rules);
 }
 
-sealed record Tally(Difficulty X, Difficulty O)
-{
-    public int XWins, OWins, OthersWins, Draws, Unfinished, Played;
-    public long Moves;
-    public double SlowestMs;
-    public bool OutOfTime;
+sealed record Trial(GameResult Result, int Moves, double Slowest, (string Unit, int Value) Progress);
 
-    public double DrawShare => Played == 0 ? 0 : (double)Draws / Played;
-    public double TopWinShare => Played == 0 ? 0 : (double)Math.Max(XWins, OWins) / Played;
-    public double AverageMoves => Played == 0 ? 0 : (double)Moves / Played;
+sealed class Tally(Difficulty level, Player seat)
+{
+    public Difficulty Level => level;
+    public Player Seat => seat;
+    public int Wins, Draws, Unfinished, Played;
+    public int Finished => Played - Unfinished;
+    public double Slowest;
+    private long moves, progress;
+    private string unit = "";
+
+    public void Add(Trial t, Setup setup)
+    {
+        Played++;
+        moves += t.Moves;
+        Slowest = Math.Max(Slowest, t.Slowest);
+        unit = t.Progress.Unit;
+        progress += t.Progress.Value;
+        var winner = t.Result.Winner();
+        if (t.Result == GameResult.InProgress) Unfinished++;
+        else if (t.Result == GameResult.Draw) Draws++;
+        else if (winner == seat || PlayOptions.Team(setup.Game.Type) && (int)winner % 2 == (int)seat % 2) Wins++;
+    }
 
     public override string ToString() =>
-        $"X {XWins} · O {OWins}{(OthersWins > 0 ? $" · others {OthersWins}" : "")} · draws {Draws}{(Unfinished > 0 ? $" · unfinished {Unfinished}" : "")} of {Played} · {AverageMoves:F0} moves · slowest {SlowestMs / 1000:F1}s";
+        $"{level} {seat} {Wins}/{Draws}/{Finished - Wins - Draws} n={Finished} unfinished={Unfinished}" +
+        (Finished < 10 ? " inconclusive" : "") +
+        (Played == 0 ? "" : $" {moves / (double)Played:F1} moves" + (unit == "" ? "" : $" {progress / (double)Played:F2} {unit}"));
 }
 
 static class Matchups
 {
-    public static async Task<Tally> PlayAsync(GameDescriptor game, Difficulty x, Difficulty o, int count, Options options, List<string> problems)
+    private static (string, int) Progress(IGameRules rules, Board board) => rules.Type switch
     {
-        var tally = new Tally(x, o);
-        var budget = Stopwatch.StartNew();
-        for (int g = 0; g < count; g++)
-        {
-            if (g > 0 && budget.Elapsed.TotalSeconds > options.BudgetSeconds)
-            {
-                tally.OutOfTime = true;
-                break;
-            }
-            try { await PlayOneAsync(game, x, o, options.Seed * 10_000 + g, tally); }
-            catch (Exception ex)
-            {
-                lock (problems) problems.Add($"{x} v {o}, game {g + 1}: {ex.GetType().Name}: {ex.Message}");
-                break;
-            }
-        }
-        return tally;
-    }
+        GameType.Golf => ("cards left", GolfRules.Left(board)),
+        GameType.Pyramid => ("cards left", PyramidRules.Left(board)),
+        GameType.MahjongSolitaire => ("tiles left", MahjongSolitaireRules.Left(board)),
+        GameType.Spider => ("runs cleared", SpiderRules.ClearedCount(board)),
+        GameType.PegSolitaire => ("pegs left", PegSolitaireRules.Pegs(board)),
+        GameType.Nonogram => ("lines matched", rules.HeuristicEvaluate(board, Player.X)),
+        GameType.Minesweeper => ("cells open", rules.HeuristicEvaluate(board, Player.X)),
+        GameType.FreeCell => ("cards home", Enumerable.Range(0, 4).Sum(s => FreeCellRules.FoundationRank(board, s))),
+        GameType.Klondike => ("cards home", Enumerable.Range(0, 4).Sum(s => KlondikeRules.FoundationRank(board, s))),
+        _ => ("", 0)
+    };
 
-    private static async Task PlayOneAsync(GameDescriptor game, Difficulty x, Difficulty o, int seed, Tally tally)
+    public static async Task<Trial> PlayOneAsync(Setup setup, Tally row, int seed, Options options)
     {
+        var game = setup.Game;
+        var config = setup.Config;
+        double slowest = 0;
         var random = new Random(seed);
-        var ai = new AiPlayer([new RandomStrategy(new Random(seed + 1)), new WeightedStrategy(), new MinimaxStrategy()]);
+        var ai = new AiPlayer([new RandomStrategy(new Random(seed + 1)), new WeightedStrategy(new Random(seed + 2)), new MinimaxStrategy()]);
         var rules = Rules(game.Type, random);
-        var engine = new GameEngine(new PerSideAi(ai, x, o), [Rules(GameType.TicTacToe, random), rules], NullLogger<GameEngine>.Instance);
-        int size = game.BoardSizeFor(0);
-        var config = new BoardConfiguration(size, game.WinLength ?? size, game.Depth > 1 ? game.Depth : 1) { Players = game.DefaultPlayers }; // Hearts needs four: the rest are Medium
+        var engine = new GameEngine(new PerSideAi(ai, row), [Rules(GameType.TicTacToe, random), rules], NullLogger<GameEngine>.Instance);
         await engine.StartGame(game.Type, GameMode.CvC, Difficulty.Medium, config);
 
-        while (engine.Result == GameResult.InProgress && engine.MoveHistory.Count < Options.MoveCap)
+        // Long Ohvalhu variants can play 100 rounds, each with many individual sowings.
+        int cap = game.Type == GameType.Mancala && config.Variant is >= MancalaRules.OhvalhuToTheEnd and < MancalaRules.Anywoli
+            ? MancalaRules.OhvalhuLongestGame * 150 : Options.MoveCap;
+        while (engine.Result == GameResult.InProgress && engine.MoveHistory.Count < cap)
         {
             int before = engine.MoveHistory.Count;
             var mover = engine.CurrentPlayer;
             var position = engine.Board.Clone();
             var move = Stopwatch.StartNew();
             await engine.TriggerAiMove();
-            tally.SlowestMs = Math.Max(tally.SlowestMs, move.Elapsed.TotalMilliseconds);
+            slowest = Math.Max(slowest, move.Elapsed.TotalSeconds);
             if (engine.MoveHistory.Count == before)
                 throw new InvalidOperationException($"the computer found no move after {before} moves");
             // Checked as a human's move is (dice rolls and actions like Pass aren't in the list of pieces to move).
             int played = engine.MoveHistory[before], from = played / 10000 - 1, to = played % 10000;
-            bool boardMove = from == -1 || (from >= 0 && from < position.CellCount); // Code Breaker's moves carry the code instead
-            if (boardMove && !rules.GetValidDestinations(position, from, mover).Contains(to))
+            if (rules is CodeBreakerRules && from >= CodeBreakerRules.EncodedMoveBase)
+                rules.ExecuteMove(position, from, to, mover); // ExecuteWholeCode validates range, phase, seat and submission cell.
+            else if (rules is TableGame table ? !table.IsLegalAction(position, from, to, mover)
+                : !rules.GetValidDestinations(position, from, mover).Contains(to))
                 throw new InvalidOperationException($"the computer ({mover}) played an illegal move, {engine.MoveNotations[before]}, at move {before + 1}");
         }
 
-        tally.Played++;
-        tally.Moves += engine.MoveHistory.Count;
-        switch (engine.Result)
+        var history = engine.MoveHistory.ToArray();
+        if (options.Trace) Console.WriteLine($"{setup.Name} {row.Level} {row.Seat} {seed} {engine.Result} {string.Join(",", history)}");
+        var trial = new Trial(engine.Result, history.Length, slowest, Progress(rules, engine.Board));
+        if (options.Matrix)
         {
-            case GameResult.XWins: tally.XWins++; break;
-            case GameResult.OWins: tally.OWins++; break;
-            case GameResult.InProgress: tally.Unfinished++; break;
-            case GameResult.Draw: tally.Draws++; break;
-            default: tally.OthersWins++; break; // a third or later seat
+            var end = engine.Board.Clone();
+            var next = engine.CurrentPlayer;
+            await engine.RestoreGame(game.Type, GameMode.CvC, Difficulty.Medium, config, history);
+            if (engine.Result != trial.Result || engine.CurrentPlayer != next || !engine.MoveHistory.SequenceEqual(history)
+                || Enumerable.Range(0, end.CellCount).Any(i => end[i] != engine.Board[i]
+                    || end.GetPiece(i) != engine.Board.GetPiece(i) || end.GetCount(i) != engine.Board.GetCount(i)))
+                throw new InvalidOperationException("Replay mismatch");
         }
+        return trial;
     }
 
     // A rules class with its own seeded randomness where it takes one (dice, shuffles, the computer's choices).
@@ -202,73 +287,5 @@ static class Matchups
         return (IGameRules)(rulesType.GetConstructor([typeof(Random)]) is { } seeded
             ? seeded.Invoke([random])
             : Activator.CreateInstance(rulesType)!);
-    }
-}
-
-sealed class GameReport(GameDescriptor game)
-{
-    public GameDescriptor Game { get; } = game;
-    public Tally Balance { get; set; } = new(Difficulty.Medium, Difficulty.Medium);
-    public Tally? HardAsX { get; set; }
-    public Tally? HardAsO { get; set; }
-    public List<string> Problems { get; } = [];
-    public List<string> Flags { get; } = [];
-
-    /// <summary>Hard's share of the points against Medium (a draw is half), seated both ways.</summary>
-    public double? HardScore => HardAsX is { Played: > 0 } hx && HardAsO is { Played: > 0 } ho
-        ? (hx.XWins + ho.OWins + 0.5 * (hx.Draws + ho.Draws)) / (hx.Played + ho.Played)
-        : null;
-
-    public void Judge(Options options)
-    {
-        Flags.AddRange(Problems);
-        var b = Balance;
-        if (b.Played == 0) return;
-        if (b.DrawShare >= Options.DrawLimit && !Expectations.Drawish.ContainsKey(Game.Type))
-            Flags.Add($"mostly draws ({b.DrawShare:P0})");
-        if (b.TopWinShare >= Options.OneSidedLimit && b.Played >= 4 && !Expectations.OneSided.ContainsKey(Game.Type) && !Game.Solo) // patience has one side: X solving every deal is the point
-            Flags.Add($"one-sided: {(b.XWins > b.OWins ? "X" : "O")} won {b.TopWinShare:P0}");
-        foreach (var t in new[] { b, HardAsX, HardAsO })
-        {
-            if (t is null) continue;
-            if (t.Unfinished > 0) Flags.Add($"{t.X} v {t.O}: {t.Unfinished} game(s) not finished after {Options.MoveCap} moves");
-            if (t.SlowestMs > Options.SlowMoveSeconds * 1000) Flags.Add($"{t.X} v {t.O}: a move took {t.SlowestMs / 1000:F1}s");
-        }
-        // With more than two sides at the table a fair share is less than half: Hard should beat its share.
-        int sides = Game.Type == GameType.Whist ? 2 : Game.DefaultPlayers; // Whist is two partnerships
-        // Dice and shuffles make a few dozen games a rough measure, so Hard is flagged only when it falls
-        // clearly short: by more than two standard errors of a fair share over the games played.
-        int games = (HardAsX?.Played ?? 0) + (HardAsO?.Played ?? 0);
-        double fair = Options.HardMinimumScore * 2 / sides;
-        double margin = games > 0 ? 2 * Math.Sqrt(fair * (1 - fair) / games) : 0;
-        if (HardScore is { } score && score < fair - margin && !Expectations.HardNoStronger.ContainsKey(Game.Type))
-            Flags.Add($"Hard scored only {score:P0} against Medium (under {fair - margin:P0} over {games} games)");
-    }
-}
-
-static class Report
-{
-    public static string Markdown(IReadOnlyList<GameReport> reports, Options options, TimeSpan took)
-    {
-        var md = new StringBuilder();
-        int flagged = reports.Count(r => r.Flags.Count > 0);
-        md.AppendLine("## Computer-vs-computer check").AppendLine();
-        md.AppendLine($"{reports.Count} games, {options.Games} per matchup, seed {options.Seed}, {took.TotalMinutes:F1} min. "
-                      + (flagged == 0 ? "**Nothing flagged.**" : $"**{flagged} flagged.**")).AppendLine();
-        md.AppendLine("| Game | Medium v Medium: X · O · draws | Avg moves | Slowest move | Hard v Medium | Flags |");
-        md.AppendLine("|------|------|------|------|------|------|");
-        foreach (var r in reports)
-        {
-            var b = r.Balance;
-            string balance = $"{b.XWins} · {b.OWins}{(b.OthersWins > 0 ? $" (+{b.OthersWins} others)" : "")} · {b.Draws}{(b.Unfinished > 0 ? $" (+{b.Unfinished} unfinished)" : "")}{(b.OutOfTime ? $" ({b.Played} played: out of time)" : "")}";
-            string hard = r.HardScore is { } s ? $"{s:P0}" : Expectations.LuckOnly.Contains(r.Game.Type) ? "luck only" : "–";
-            double slowest = new[] { b, r.HardAsX, r.HardAsO }.Max(t => t?.SlowestMs ?? 0);
-            string flags = r.Flags.Count > 0 ? "⚑ " + string.Join("; ", r.Flags)
-                : Expectations.Drawish.TryGetValue(r.Game.Type, out var why) ? $"draws expected: {why}"
-                : Expectations.OneSided.TryGetValue(r.Game.Type, out why) ? $"one-sided by design: {why}"
-                : Expectations.HardNoStronger.TryGetValue(r.Game.Type, out why) && r.HardScore < Options.HardMinimumScore ? $"Hard ≈ Medium, known: {why}" : "";
-            md.AppendLine($"| {r.Game.Name} | {balance} | {b.AverageMoves:F0} | {slowest / 1000:F1}s | {hard} | {flags.Replace("|", "/")} |");
-        }
-        return md.AppendLine().ToString();
     }
 }

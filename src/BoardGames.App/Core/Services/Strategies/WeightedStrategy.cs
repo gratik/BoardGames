@@ -40,7 +40,7 @@ public sealed class WeightedStrategy : IAiStrategy
         return (from + 1) * 10000 + to;
     }
 
-    /// <summary>A move that wins now, or else one that takes the square the opponent would win on; null if neither.</summary>
+    /// <summary>A move that wins now, or else a legal reply removing every immediate loss; null if neither.</summary>
     public static int? WinOrBlock(Board board, Player player, IGameRules rules)
     {
         var opponent = player == Player.X ? Player.O : Player.X;
@@ -49,22 +49,37 @@ public sealed class WeightedStrategy : IAiStrategy
         var win = FindWinningMove(board, player, rules);
         if (win.HasValue) return win.Value;
 
-        // 2. Block opponent win, by playing there first: only where that move is legal for us too. In
-        //    placement games like Tic-Tac-Toe taking the square blocks it; in Reversi the square may not
-        //    be ours to take, and in movement games the opponent's winning move moves their own piece.
-        var block = FindWinningMove(board, opponent, rules);
-        if (block is int b && rules.GetValidDestinations(board, b / 10000 - 1, player).Contains(b % 10000)
-            && rules.GetAvailableMoves(board, player).Contains(b / 10000 - 1))
-            return b;
+        if (board.Players != 2 || FindWinningMove(board, opponent, rules) is not int threat) return null;
 
+        // Try the threatened square first on large placement boards. A capture, interposition
+        // or move to safety can also work, even if the winning square itself is inaccessible.
+        var replies = from source in rules.GetAvailableMoves(board, player)
+                      from target in rules.GetValidDestinations(board, source, player)
+                      orderby target == threat % 10000 descending
+                      select (source, target);
+        foreach (var (source, target) in replies)
+        {
+            var after = board.Clone();
+            rules.ExecuteMove(after, source, target, player);
+            if (Safe(after, opponent, rules))
+                return (source + 1) * 10000 + target;
+        }
         return null;
     }
+
+    private static bool Safe(Board after, Player opponent, IGameRules rules) =>
+        rules.CheckResult(after, opponent) switch
+        {
+            GameResult.InProgress => FindWinningMove(after, opponent, rules) is null,
+            var result => result != opponent.WinFor()
+        };
 
     /// <inheritdoc/>
     public IReadOnlyList<AiMoveEvaluation> GetMoveEvaluations(Board board, Player player, IGameRules rules)
     {
         var evaluations = new List<AiMoveEvaluation>();
         var opponent = player == Player.X ? Player.O : Player.X;
+        bool threatened = board.Players == 2 && FindWinningMove(board, opponent, rules) != null;
         var sources = rules.GetAvailableMoves(board, player);
 
         foreach (var from in sources)
@@ -74,17 +89,14 @@ public sealed class WeightedStrategy : IAiStrategy
             {
                 var cloneWin = board.Clone();
                 rules.ExecuteMove(cloneWin, from, to, player);
-                var win = rules.CheckResult(cloneWin);
-                if ((win == GameResult.XWins && player == Player.X) || (win == GameResult.OWins && player == Player.O))
+                var win = rules.CheckResult(cloneWin, player.Next(board.Players));
+                if (win == player.WinFor())
                 {
                     evaluations.Add(new AiMoveEvaluation(to, 2, "Win"));
                     continue;
                 }
 
-                var cloneBlock = board.Clone();
-                rules.ExecuteMove(cloneBlock, from, to, opponent); // This is simplified block logic
-                var block = rules.CheckResult(cloneBlock);
-                if ((block == GameResult.XWins && opponent == Player.X) || (block == GameResult.OWins && opponent == Player.O))
+                if (threatened && Safe(cloneWin, opponent, rules))
                 {
                     evaluations.Add(new AiMoveEvaluation(to, 1, "Block"));
                     continue;
@@ -107,8 +119,8 @@ public sealed class WeightedStrategy : IAiStrategy
             {
                 var clone = board.Clone();
                 rules.ExecuteMove(clone, from, to, player);
-                var result = rules.CheckResult(clone);
-                if ((result == GameResult.XWins && player == Player.X) || (result == GameResult.OWins && player == Player.O))
+                var result = rules.CheckResult(clone, player.Next(board.Players));
+                if (result == player.WinFor())
                     return (from + 1) * 10000 + to;
             }
         }

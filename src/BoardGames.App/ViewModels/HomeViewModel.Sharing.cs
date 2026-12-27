@@ -48,6 +48,7 @@ public sealed partial class HomeViewModel
             Depth = config.Depth,
             Players = config.Players,
             Variant = config.Variant,
+            Komi = config.Komi,
             Moves = [.. _engine.MoveHistory],
             Names = [.. PlayerTurns.InPlay(config.Players).Select(NameOf)],
             Date = SharedView?.Date ?? DateTime.Now.ToString("yyyy-MM-dd"),
@@ -140,6 +141,7 @@ public sealed partial class HomeViewModel
         EndTutorial();
         EndPuzzle();
         CancelReview();
+        ResetSession();
         var previous = SharedView;
         if (previous is null) _beforeShared = (Mode, SelectedGame, BoardSize, Variant, Is3D, PlayerCount);
         SharedView = game; // before anything changes, so nothing is saved over your game

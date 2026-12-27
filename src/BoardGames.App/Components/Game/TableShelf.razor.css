@@ -1,0 +1,17 @@
+.saved,.night{margin:0 auto 1.2rem;max-width:950px}
+.saved h2{font-size:1rem;margin:.5rem 0}
+.tables{display:flex;gap:.7rem;overflow:auto;padding:.2rem}
+.table-entry,.night{background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.table-entry{flex:0 0 16rem;position:relative;padding:.7rem;display:grid}
+.saved-play,.remove{background:none;border:0;color:inherit;cursor:pointer;font:inherit}
+.saved-play{display:grid;gap:.35rem;text-align:left;padding-right:1.6rem;overflow-wrap:anywhere}
+.saved-play span,.saved-play small,.night span,.night p{color:var(--text-secondary);font-size:.84rem}
+.remove{position:absolute;right:.2rem;top:.2rem;font-size:1.3rem;width:2rem;height:2rem}
+.night{padding:.95rem 1.1rem;background:linear-gradient(105deg,color-mix(in srgb,var(--accent) 9%,var(--surface)),var(--surface))}
+.night summary{cursor:pointer;font-weight:750}
+.night span{font-weight:450;margin-left:.5rem;display:inline-block}
+.night-form{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:.9rem}
+.night label{display:grid;gap:.3rem;flex:1 1 7rem;font-size:.8rem;min-width:0}
+.night input,.night select{width:100%;min-width:0;padding:.45rem;border:1px solid var(--border);border-radius:8px;background-color:var(--surface);color:inherit}
+.night select{padding-right:1.6rem}
+.table-entry:hover,.night:hover{border-color:var(--accent)}

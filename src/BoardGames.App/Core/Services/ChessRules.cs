@@ -623,10 +623,10 @@ public sealed class ChessRules : IGameRules, IMoveNotation, IPositionHistoryRule
         if (quiet >= FiftyMoveLimit) return (GameResult.Draw, "50-move rule");
 
         // Same side to move every second position; only positions since the last irreversible move count.
-        var key = PositionKey(board);
+        var key = PositionKey(board, toMove);
         int seen = 1;
         for (int i = positions.Count - 3; i >= positions.Count - 1 - quiet; i -= 2)
-            if (PositionKey(positions[i]) == key && ++seen == 3) return (GameResult.Draw, "Threefold repetition");
+            if (PositionKey(positions[i], toMove) == key && ++seen == 3) return (GameResult.Draw, "Threefold repetition");
 
         return null;
     }
@@ -653,7 +653,7 @@ public sealed class ChessRules : IGameRules, IMoveNotation, IPositionHistoryRule
     }
 
     /// <summary>Pieces plus castling rights and en passant chances: what makes two positions "the same".</summary>
-    private static string PositionKey(Board board)
+    private static string PositionKey(Board board, Player toMove)
     {
         var key = new char[board.CellCount];
         for (int i = 0; i < board.CellCount; i++)
@@ -661,12 +661,26 @@ public sealed class ChessRules : IGameRules, IMoveNotation, IPositionHistoryRule
             var piece = board.GetPiece(i);
             char c = board[i] == Player.None ? '.' : Letter(piece) is { Length: 1 } l ? l[0] : 'P';
             if (board[i] == Player.O) c = char.ToLowerInvariant(c);
-            // Unmoved kings and rooks keep castling rights; a pawn that just double-stepped can be taken en passant.
-            if ((piece is PieceType.King or PieceType.Rook && board.GetCount(i) == 0) || board.GetCount(i) == JustDoubleStepped)
-                c = (char)(c + 128);
+            // Record rights even when the path is blocked, but ignore moved flags once the right is lost.
+            int home = board[i] == Player.X ? 60 : 4;
+            bool castle = piece == PieceType.Rook && (i == home - 4 || i == home + 3) && board.GetCount(i) == 0
+                && board[home] == board[i] && board.GetPiece(home) == PieceType.King && board.GetCount(home) == 0;
+            bool ep = piece == PieceType.Pawn && board[i] == Opponent(toMove) && board.GetCount(i) == JustDoubleStepped
+                && CanTakeEnPassant(board, i, toMove);
+            if (castle || ep) c = (char)(c + 128);
             key[i] = c;
         }
         return new string(key);
+    }
+
+    private static bool CanTakeEnPassant(Board board, int pawn, Player side)
+    {
+        int target = pawn + (side == Player.X ? -Size : Size);
+        if ((uint)target >= board.CellCount || board[target] != Player.None) return false;
+        foreach (int from in new[] { pawn - 1, pawn + 1 })
+            if (from >= 0 && from < board.CellCount && from / Size == pawn / Size && board[from] == side
+                && board.GetPiece(from) == PieceType.Pawn && IsLegalMove(board, from, target, side)) return true;
+        return false;
     }
 
     private static string Letter(PieceType piece) => piece switch

@@ -134,7 +134,7 @@
             @if (!ViewModel.ShowLobby)
             {
                 <button class="btn btn-sm btn-primary" @onclick="ViewModel.StartNewGameAsync"><Icon Name="plus" Size="16" /><span class="btn-label">New Game</span></button>
-                <button class="btn btn-sm btn-outline" @onclick="ViewModel.HandleUndoMoveAsync" disabled="@(!ViewModel.Engine.CanUndo || ViewModel.IsOnline || ViewModel.Tutorial is not null || ViewModel.Puzzle is not null || ViewModel.GauntletPlaying)" title="Undo move" aria-label="Undo move"><Icon Name="undo" Size="16" /><span class="btn-label">Undo</span></button>
+                <button class="btn btn-sm btn-outline" @onclick="ViewModel.HandleUndoMoveAsync" disabled="@(ViewModel.HandOff || !ViewModel.Engine.CanUndo || ViewModel.IsOnline || ViewModel.Tutorial is not null || ViewModel.Puzzle is not null || ViewModel.GauntletPlaying)" title="Undo move" aria-label="Undo move"><Icon Name="undo" Size="16" /><span class="btn-label">Undo</span></button>
                 @* Phones only: the game's settings and the theme, accent and sound buttons fold behind this. *@
                 <button class="btn btn-icon header-settings-toggle" @onclick="() => _settingsOpen = !_settingsOpen"
                         aria-expanded="@(_settingsOpen ? "true" : "false")" title="Game settings" aria-label="Game settings">

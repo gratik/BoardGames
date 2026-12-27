@@ -10,7 +10,7 @@
 
 @if (ViewModel.ShowLobby)
 {
-    <GameLobby Current="ViewModel.SelectedGame" InProgress="@(ViewModel.Engine.MoveHistory?.Count > 0)" OnPick="ViewModel.OpenGameAsync"
+    <GameLobby Local="@(ViewModel.IsOnline ? null : ViewModel)" Current="ViewModel.SelectedGame" InProgress="@(ViewModel.Engine.Result == GameResult.InProgress && ViewModel.Engine.MoveHistory?.Count > 0)" OnPick="ViewModel.OpenGameAsync"
                OnSurprise="@(ViewModel.IsOnline ? default(EventCallback<IReadOnlyList<GameType>>) : EventCallback.Factory.Create<IReadOnlyList<GameType>>(this, ViewModel.Surprise))"
                Daily="@(ViewModel.IsOnline ? null : ViewModel.DailyPuzzle)" DailySolved="ViewModel.DailySolvedToday" DailyStreak="ViewModel.DailyStreak"
                OnDaily="ViewModel.StartDailyPuzzleAsync"
@@ -27,6 +27,15 @@
                OnRivals="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.OpenRivals))"
                OnGauntlet="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.GauntletFromLobbyAsync))" />
 }
+else if (ViewModel.HandOff)
+{
+    <section class="handoff card" aria-live="polite">
+        <span aria-hidden="true">🔒</span>
+        <h2>Pass to @ViewModel.NameOf(ViewModel.Engine.CurrentPlayer)</h2>
+        <p>Only the next player should see the board.</p>
+        <button class="btn btn-primary" @onclick="ViewModel.RevealTurn">Ready</button>
+    </section>
+}
 else
 {
 <div class="game-layout">
@@ -41,9 +50,9 @@ else
          role="dialog" aria-labelledby="result-title" aria-live="polite"
          style="--result-color:@(winnerSide == Player.None ? ViewModel.PlayerXColor : ViewModel.ColourOf(winnerSide))">
         <button class="result-close" aria-label="Close" title="Close" @onclick="DismissResult">✕</button>
-        <div class="result-emblem" aria-hidden="true">@(winner is null ? "🤝" : "🏆")</div>
+        <div class="result-emblem" aria-hidden="true">@(winner is null ? "🤝" : ViewModel.IsSolo && winnerSide == Player.O ? "↻" : "🏆")</div>
         <div class="result-body">
-            <h2 id="result-title" class="result-title">@(winner is null ? "It's a draw" : $"{winner} wins")</h2>
+            <h2 id="result-title" class="result-title">@ViewModel.ResultTitle</h2>
             <p class="result-meta">
                 @if (ViewModel.Engine.ResultReason is { } reason)
                 {
@@ -53,7 +62,17 @@ else
                 <span class="result-dot">·</span>
                 <span>@GameCatalog.DisplayName(ViewModel.SelectedGame)</span>
             </p>
-            @if (ViewModel.RatingForResult is { } rated)
+            @if (ViewModel.LocalSeries is { Last: true } series)
+            {
+                var scores = series.Standings(ViewModel.Engine.Result);
+                <p>Overall · @string.Join(" · ",series.Names.Select((name,i) => $"{name} {scores[i]:0.##}"))</p>
+            }
+            @if (ViewModel.FriendChallenge is { } challenge)
+            {
+                <p>You · @ViewModel.Attempt</p>
+                <p>Friend · @(challenge.Solved ? "Solved" : "Unfinished") in @challenge.Moves moves @(challenge.Hint ? "with hints" : "")</p>
+            }
+            @if (!ViewModel.Practice && ViewModel.RatingForResult is { } rated)
             {
                 <p class="result-rating" title="Your rating in this game against the computer: it rises more for beating a harder level">
                     Rating <strong>@rated.Rating</strong>
@@ -62,9 +81,27 @@ else
             }
         </div>
         <div class="result-actions">
-            @if (!ViewModel.IsOnline)
+            @if (ViewModel.LocalSeries is { } seriesRun)
             {
-                <button class="btn btn-primary play-again" @onclick="ViewModel.StartNewGameAsync">Rematch</button>
+                @if (!seriesRun.Last) { <button class="btn btn-primary" @onclick="ViewModel.NextRoundAsync">Next round</button> }
+                else { <button class="btn btn-primary" @onclick="ViewModel.OpenLobbyAsync">All games</button> }
+            }
+            else if (ViewModel.Practice)
+            {
+                <button class="btn btn-primary" @onclick="ViewModel.LeavePracticeAsync">@(ViewModel.ReturnToTv ? "Back to TV" : "Finish practice")</button>
+            }
+            else if (!ViewModel.IsOnline)
+            {
+                <button class="btn btn-primary play-again" @onclick="ViewModel.StartNewGameAsync">@(ViewModel.IsSolo ? ViewModel.CanChooseDeal ? "New deal" : "Try again" : "Rematch")</button>
+                @if (ViewModel.CanSwap) { <button class="btn btn-outline" @onclick="ViewModel.SwapSidesAsync">Play both sides</button> }
+                @if (ViewModel.DealId > 0)
+                {
+                    <button class="btn btn-outline" @onclick="() => ViewModel.PlayDealAsync(ViewModel.DealId)">Retry this deal</button>
+                }
+                @if (ViewModel.CanChallenge)
+                {
+                    <button class="btn btn-outline" @onclick="() => ViewModel.SendChallengeAsync(Nav.BaseUri)">Challenge a friend</button>
+                }
             }
             else if (ViewModel.OpponentOffersRematch)
             {
@@ -86,6 +123,12 @@ else
             {
                 <button class="btn btn-outline result-review" @onclick="ReviewGameAsync">🔍 Review</button>
             }
+            @if (ViewModel.SharedView == null && ViewModel.Night == null && ViewModel.LocalSeries == null && !ViewModel.Practice && !ViewModel.IsOnline && ViewModel.SuggestedGame is { } next)
+            {
+                <button class="btn btn-outline next-pick" @onclick="() => ViewModel.PlaySuggestionAsync(next)">
+                    Try @next.Name <small>@next.Reason</small>
+                </button>
+            }
             @if (ViewModel.CanShareGame && !ViewModel.IsSpectator)
             {
                 <button class="btn btn-outline result-share" @onclick="() => ViewModel.ShareGameAsync(Nav.BaseUri)">🔗 Share</button>
@@ -94,6 +137,7 @@ else
     </div>
 }
 
+            <SessionBar Vm="ViewModel" />
             <div class="camera-overlay @ViewModel.CameraOverlayClass" aria-hidden="@(!ViewModel.CameraOverlayActive)">
                 <span class="camera-overlay-text">@(ViewModel.CameraOverlayText ?? string.Empty)</span>
             </div>
@@ -116,6 +160,13 @@ else
                         </ol>
                     }
                     <button class="btn btn-sm btn-outline cvc-pause" @onclick="ViewModel.ToggleCvcPause" aria-pressed="@(ViewModel.CvcPaused ? "true" : "false")">@(ViewModel.CvcPaused ? "▶ Resume" : "⏸ Pause")</button>
+                    @if (ViewModel.CanJumpIn)
+                    {
+                        @foreach(var side in ViewModel.Seats)
+                        {
+                            <button class="btn btn-sm btn-primary" @onclick="() => ViewModel.PlayPositionAsync(side)">Play as @ViewModel.SideLabel(side)</button>
+                        }
+                    }
                     <button class="btn btn-sm btn-primary" @onclick="ViewModel.StopTvAsync">Stop watching</button>
                 </div>
             }
@@ -289,6 +340,14 @@ else
             }
             @if (ViewModel.Tutorial is { } tutorial)
             {
+                @if (ViewModel.Variant != 0 || ViewModel.PlayerCount != GameCatalog.Get(ViewModel.SelectedGame).DefaultPlayers)
+                {
+                    <p>This lesson uses the standard setup. Your choices return afterwards.</p>
+                }
+                @if (tutorial.IsLastStep)
+                {
+                    <button class="btn btn-primary" @onclick="ViewModel.PracticeLessonAsync">Play an unrated practice round</button>
+                }
                 <TutorialPanel Session="tutorial" Busy="ViewModel.TutorialBusy" OnNext="ViewModel.TutorialNextAsync" OnExit="ViewModel.ExitTutorialAsync" OnRestart="ViewModel.StartTutorialAsync" />
             }
             @if (ViewModel.Puzzle is { } puzzle)
@@ -310,7 +369,7 @@ else
                     }
                 </div>
             }
-            <GameStatus Engine="ViewModel.Engine" Solo="ViewModel.IsSolo" IsAiThinking="@ViewModel.IsAiThinking" PlayerXName="@ViewModel.PlayerXName" PlayerOName="@ViewModel.PlayerOName" PlayerXColor="@ViewModel.PlayerXColor" PlayerOColor="@ViewModel.PlayerOColor" TraditionalStones="@ViewModel.Graphics.TraditionalStones" Players="ViewModel.PlayersInPlay" />
+            <GameStatus Outcome="@(ViewModel.Engine.Result != GameResult.InProgress && (ViewModel.IsSolo || PlayOptions.Team(ViewModel.SelectedGame)) ? ViewModel.ResultTitle : null)" Engine="ViewModel.Engine" Solo="ViewModel.IsSolo" IsAiThinking="@ViewModel.IsAiThinking" PlayerXName="@ViewModel.PlayerXName" PlayerOName="@ViewModel.PlayerOName" PlayerXColor="@ViewModel.PlayerXColor" PlayerOColor="@ViewModel.PlayerOColor" TraditionalStones="@ViewModel.Graphics.TraditionalStones" Players="ViewModel.PlayersInPlay" />
             @if (ViewModel.ActivePersonality is { } persona && ViewModel.Banter is { } banterLine)
             {
                 <p class="banter" aria-live="polite"><span class="banter-face" aria-hidden="true">@persona.Icon</span> <strong>@persona.Name:</strong> “@banterLine”</p>
@@ -620,6 +679,7 @@ else
 
     /// <summary>The room an invite link opens (<c>/?room=CODE</c>).</summary>
     [SupplyParameterFromQuery(Name = "room")] public string? RoomFromLink { get; set; }
+    [SupplyParameterFromQuery(Name = "dealChallenge")] public string? DealFromLink { get; set; }
 
     /// <summary>The day of the challenge a friend's link opens (<c>/?challenge=2026-12-24</c>).</summary>
     [SupplyParameterFromQuery(Name = "challenge")] public string? ChallengeFromLink { get; set; }
@@ -643,7 +703,8 @@ else
     /// <summary>Identifies the finished game, so closing the card only hides it for that result.</summary>
     private string ResultKey => $"{ViewModel.SelectedGame}:{ViewModel.Engine.MoveHistory.Count}:{ViewModel.Engine.Result}";
 
-    private bool ShowResultCard => ViewModel.Engine.Result != GameResult.InProgress
+    private bool ShowResultCard => ViewModel.Engine.GameType == ViewModel.SelectedGame && !ViewModel.ShowResetAnim
+                                   && ViewModel.Engine.Result != GameResult.InProgress
                                    && !ViewModel.IsReplaying
                                    && ViewModel.Tutorial is null
                                    && ViewModel.Puzzle is null
@@ -675,7 +736,11 @@ else
         ViewModel.StatsRefreshRequested += HandleStatsRefreshRequested;
     }
 
-    private void HandleStateChanged() => InvokeAsync(StateHasChanged);
+    private void HandleStateChanged()
+    {
+        if (ViewModel.Engine.Result == GameResult.InProgress) _dismissedResult = null;
+        _ = InvokeAsync(StateHasChanged);
+    }
     private Task HandleStatsRefreshRequested() => InvokeAsync(RefreshStats);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -695,6 +760,7 @@ else
             if (!string.IsNullOrWhiteSpace(RoomFromLink)) await ViewModel.JoinFromLinkAsync(RoomFromLink);
             else if (!string.IsNullOrWhiteSpace(GameFromLink)) await ViewModel.OpenGameLinkAsync(GameFromLink);
             else if (!string.IsNullOrWhiteSpace(ChallengeFromLink)) await ViewModel.OpenChallengeLinkAsync(ChallengeFromLink);
+            else if (!string.IsNullOrWhiteSpace(DealFromLink)) await ViewModel.AcceptChallengeAsync(DealFromLink);
             StateHasChanged();
         }
     }
@@ -729,9 +795,8 @@ else
                 ExtraColours = ViewModel.PlayersInPlay.Skip(2).Select(p => p.Colour).ToList(),
                 Graphics = ViewModel.Graphics with { Animations = true, ReduceMotion = false },
             };
-            var winnerSide = engine.Result.Winner();
             string title = $"{GameCatalog.Get(ViewModel.SelectedGame).Name} · {string.Join(" v ", ViewModel.PlayersInPlay.Select(p => p.Name))}";
-            string ending = winnerSide == Player.None ? "Draw" : $"{ViewModel.NameOf(winnerSide)} wins";
+            string ending = ViewModel.ResultTitle;
             var frames = BoardGames.App.Components.Game.Rendering.ReplayClip.Frames(engine, view, ViewModel.ViewerSide, title, ending);
             var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/board3d/clip.js");
             var name = await module.InvokeAsync<string?>("record", TimeSpan.FromMinutes(10),

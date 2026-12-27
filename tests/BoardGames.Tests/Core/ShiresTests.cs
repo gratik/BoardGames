@@ -16,6 +16,16 @@ public class ShiresTests
         return (rules, board);
     }
 
+    [Theory]
+    [InlineData(0, 69)]
+    [InlineData(1, 39)]
+    public void StackExcludesTheStartingTileAndTileInHand(int variant, int left)
+    {
+        var (rules, board) = NewGame(variant: variant);
+        Assert.Equal(left, S.TilesLeft(board));
+        Assert.Contains($"{left} tiles left", rules.DescribePhase(board, Player.X));
+    }
+
     private static int TypeNamed(string name) => Array.FindIndex(S.Tiles, t => t.Name == name);
 
     /// <summary>Puts a tile straight onto the map (for setting up positions).</summary>

@@ -304,7 +304,9 @@ public sealed class GameEngine : IGameEngine
         if (availableMoves.Count == 0) return false;
         if (!availableMoves.Contains(-1)) return true;
 
-        return _currentRules.GetValidDestinations(board, -1, player).Count > 0;
+        // Go requires an explicit pass even when every empty intersection is illegal.
+        return _currentRules is GoRules && _currentRules.GetValidDestinations(board, GoRules.PassFrom, player).Count > 0
+            || _currentRules.GetValidDestinations(board, -1, player).Count > 0;
     }
 
     private async Task NotifyGameStateChangedAsync()

@@ -430,7 +430,7 @@ class BoardRenderer {
         const vertical = this.board.vertical;
         const hoverSize = this.board.hoverSize ?? 0.96; // Carrom's aim points are small
         this.hoverMesh = B.MeshBuilder.CreatePlane('hover', {
-            width: hoverSize, height: vertical ? state.size : hoverSize, sideOrientation: B.Mesh.DOUBLESIDE,
+            width: hoverSize, height: vertical ? (this.board.rows ?? state.size) : hoverSize, sideOrientation: B.Mesh.DOUBLESIDE,
         }, this.scene);
         this.hoverMesh.material = this.mats.glow('#ffffff', 0.16);
         if (!vertical) this.hoverMesh.rotation.x = Math.PI / 2;
@@ -1648,7 +1648,8 @@ class BoardRenderer {
         const p = this.cellPos(c);
         if (this.board.vertical) {
             const size = this.state.size;
-            const top = this.cellPos(c % size), bottom = this.cellPos((size - 1) * size + (c % size));
+            const first = size - (this.board.rows ?? size);
+            const top = this.cellPos(first * size + c % size), bottom = this.cellPos((size - 1) * size + (c % size));
             this.hoverMesh.position.set(p.x, (top.y + bottom.y) / 2, -0.3);
         } else {
             const h = this.board.cells.get(c)?.hover ?? p; // stacked tiles: the top of the piece, not its foot

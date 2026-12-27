@@ -2,6 +2,7 @@
 const tttStore = (area) => area === 'session' ? sessionStorage : localStorage;
 
 window.tttStorage = {
+    tableKeys: () => Object.keys(localStorage).filter(key => key.startsWith('bg_table_v1_')),
     getItem: (key, area) => tttStore(area).getItem(key),
     setItem: (key, value, area) => tttStore(area).setItem(key, value),
     removeItem: (key, area) => tttStore(area).removeItem(key),

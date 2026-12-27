@@ -622,19 +622,21 @@ function drawBattleFrame(ctx, w, size, margin) {
 
 function buildConnectFour(B, scene, mats, state) {
     const { size } = state;
+    const first = state.variant === 1 ? 1 : 0;
+    const rows = size - first;
     const root = new B.TransformNode('board', scene);
     const cells = new Map();
     const m = 0.3, base = 0.35;
-    const width = size + m * 2, height = size + m * 2;
+    const width = size + m * 2, height = rows + m * 2;
     const half = (size - 1) / 2;
-    const panelMat = mats.canvas(`c4-panel-${size}`, Math.round(width * 80), Math.round(height * 80), (ctx, w, h) => {
+    const panelMat = mats.canvas(`c4-panel-${size}-${rows}`, Math.round(width * 80), Math.round(height * 80), (ctx, w, h) => {
         const unit = w / width;
         const g = ctx.createLinearGradient(0, 0, 0, h);
         g.addColorStop(0, '#2f5fe0');
         g.addColorStop(1, '#1c3fae');
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
-        for (let r = 0; r < size; r++) {
+        for (let r = 0; r < rows; r++) {
             for (let c = 0; c < size; c++) {
                 const cx = (m + c + 0.5) * unit, cy = (m + r + 0.5) * unit;
                 ctx.globalCompositeOperation = 'source-over';
@@ -675,7 +677,7 @@ function buildConnectFour(B, scene, mats, state) {
     table.material = mats.wood('table', '#8b5e3c', '#5b3a22', 89, 0.3);
     table.receiveShadows = true; table.isPickable = false; table.parent = root;
 
-    for (let row = 0; row < size; row++) {
+    for (let row = first; row < size; row++) {
         for (let col = 0; col < size; col++) {
             const index = row * size + col;
             const pos = new B.Vector3(col - half, base + m + (size - 1 - row) + 0.5, 0);
@@ -688,7 +690,7 @@ function buildConnectFour(B, scene, mats, state) {
         }
     }
 
-    return { root, cells, vertical: true, camera: { alpha: -Math.PI / 2, beta: 1.32 }, markerLift: 0, dropHeight: base + height + 0.8 };
+    return { root, cells, vertical: true, rows, camera: { alpha: -Math.PI / 2, beta: 1.32 }, markerLift: 0, dropHeight: base + height + 0.8 };
 }
 
 // ── Code Breaker: peg board ──────────────────────────────────────────

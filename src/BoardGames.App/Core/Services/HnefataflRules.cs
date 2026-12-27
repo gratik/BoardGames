@@ -301,28 +301,58 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
         return 99;
     }
 
-    private static int Evaluate(Board board, Player me)
+    private int Evaluate(Board board, Player me)
     {
-        var result = new HnefataflRules().CheckResult(board);
+        var result = CheckResult(board);
+        if (result == GameResult.Draw) return 0;
         if (result == GameResult.OWins) return me == Player.O ? 50_000 : -50_000;
         if (result == GameResult.XWins) return me == Player.X ? 50_000 : -50_000;
 
-        int attackers = 0, defenders = 0;
+        int attackers = 0, defenders = 0, distance = 0;
+        int target = KingCell(board);
         for (int i = 0; i < board.CellCount; i++)
         {
-            if (board[i] == Player.X) attackers++;
+            if (board[i] == Player.X)
+            {
+                attackers++;
+                if (me == Player.X) distance += Math.Abs(i / board.Size - target / board.Size) + Math.Abs(i % board.Size - target % board.Size);
+            }
             else if (board[i] == Player.O && board.GetPiece(i) != PieceType.King) defenders++;
         }
         int size = board.Size;
-        int king = KingCell(board), kr = king / size, kc = king % size, pressure = 0;
+        int king = target, kr = king / size, kc = king % size, pressure = 0;
         foreach (var (dr, dc) in Orthogonal)
             if (Inside(kr + dr, kc + dc, size) && board[(kr + dr) * size + kc + dc] == Player.X) pressure++;
         int escape = KingEscapeDistance(board);
         int escapeScore = escape switch { 1 => 900, 2 => 250, 3 => 60, 99 => -40, _ => 0 };
 
-        // From the defenders' point of view; negated for the attackers.
+        // A guard on each approach to a corner prevents a king reaching the edge with two exits.
+        // Count each approach only once. Stacking guards on a single ray leaves the opposite flank open.
+        int guarded = 0;
+        if (me == Player.X && !IsTablut(board))
+        {
+            foreach (int corner in new[] { 0, size - 1, size * (size - 1), size * size - 1 })
+            {
+                int across = corner % size == 0 ? 1 : -1;
+                int down = corner < size ? size : -size;
+                if (board[corner + across] == Player.X || board[corner + 2 * across] == Player.X) guarded++;
+                if (board[corner + down] == Player.X || board[corner + 2 * down] == Player.X) guarded++;
+            }
+        }
+
+        // Defenders race for the exit. Attackers must contain the king before he reaches an edge.
         int score = 12 * defenders - 7 * attackers + escapeScore - 35 * pressure;
-        return me == Player.O ? score : -score;
+        if (me == Player.X)
+        {
+            int freedom = Destinations(board, king).Count();
+            // Tablut ends on any edge. Away from the throne a pair of attackers suffices.
+            if (IsTablut(board))
+                return 75 * attackers - 105 * defenders - escapeScore - 9 * freedom + 35 * pressure - 3 * distance;
+            int edge = Math.Min(Math.Min(kr, kc), size - 1 - Math.Max(kr, kc));
+            int safety = edge switch { 0 => -500, 1 => -100, 2 => -30, _ => 0 };
+            return 80 * attackers - 150 * defenders - escapeScore - 15 * freedom + 55 * pressure + 5 * guarded - 2 * distance + safety;
+        }
+        return score;
     }
 
     public int HeuristicEvaluate(Board board, Player maximizer) => Evaluate(board, maximizer);
@@ -342,7 +372,9 @@ public sealed class HnefataflRules : IGameRules, IAiMoveProvider, IPhaseDescribe
             var next = board.Clone();
             ExecuteMove(next, m.From, m.To, player);
             return (Move: m, Board: next, Score: Evaluate(next, player) + _random.Next(4));
-        }).OrderByDescending(s => s.Score).ToList();
+        // Keep escape blocks ahead of material gains before narrowing the search.
+        }).OrderByDescending(s => player != Player.X || difficulty == Difficulty.Easy ||
+            s.Score >= 50_000 || KingEscapeDistance(s.Board) != 1).ThenByDescending(s => s.Score).ToList();
 
         if (difficulty == Difficulty.Easy)
         {

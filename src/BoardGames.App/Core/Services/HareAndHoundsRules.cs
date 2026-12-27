@@ -204,7 +204,7 @@ public sealed class HareAndHoundsRules : IGameRules, IAiMoveProvider, IPhaseDesc
         List<(int From, int To, State Next)> moves;
         lock (SolveLock) moves = Successors(Read(board)).ToList();
         if (moves.Count == 0) return null;
-        double randomChance = difficulty switch { Difficulty.Easy => 0.6, Difficulty.Medium => 0.25, _ => 0 };
+        double randomChance = difficulty switch { Difficulty.Easy => 0.6, Difficulty.Medium => player == Hounds ? 0.09 : 0.25, _ => 0 };
         if (_random.NextDouble() < randomChance) return Encode(moves[_random.Next(moves.Count)]);
         int best = int.MinValue;
         var bestMoves = new List<(int, int, State)>();

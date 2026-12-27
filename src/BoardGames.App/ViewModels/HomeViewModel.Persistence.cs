@@ -17,7 +17,8 @@ public sealed partial class HomeViewModel
 
     private bool _resultPersisted;
 
-    private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X, int Players = 2, int Variant = 0, string? Clock = null, long ClockXMs = 0, long ClockOMs = 0, bool Counted = false, string? RetryNote = null, string? Personality = null, bool MatchLevel = false);
+    private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X, int Players = 2, int Variant = 0, string? Clock = null, long ClockXMs = 0, long ClockOMs = 0, bool Counted = false, string? RetryNote = null, string? Personality = null, bool MatchLevel = false,
+        Guid Id = default, DateTimeOffset Saved = default, GameNight? LocalSeries = null, string[]? Names = null, bool UsedHint = false, string? PreferredClock = null, double? Komi = null);
 
     private const string PlayerPrefsKey = "ttt_player_prefs";
     private const string GameStateKey = "ttt_game_state";
@@ -38,7 +39,7 @@ public sealed partial class HomeViewModel
 
     private async Task SaveGameStateAsync()
     {
-        if (IsOnline) return; // online games live in the room, not in this browser
+        if (IsOnline || _restoring || Practice) return; // online games live in the room, not in this browser
         if (Tutorial is not null || Puzzle is not null) return; // practice positions aren't your game: keep the last real one
         if (SharedView is not null) return; // nor is someone else's shared game
         if (IsWatchingTv) return; // nor TV: your own game waits for when TV is switched off
@@ -63,20 +64,26 @@ public sealed partial class HomeViewModel
             _resultPersisted, // already counted: taken back after the end (an undo, or trying again from a mistake)
             RetryNote,
             Personality?.Id,
-            MatchLevel);
+            MatchLevel, _saveId, DateTimeOffset.UtcNow, LocalSeries, PlayersInPlay.Select(p => p.Name).ToArray(), UsedHint, Clock?.Name, _engine.Board.Komi);
         await _storage.WriteJsonAsync(GameStateKey, state);
+        await UpdateShelfAsync(state);
     }
 
-    private async Task LoadGameStateAsync()
+    private async Task<bool> LoadGameStateAsync(GameState? selected = null)
     {
-        var state = await _storage.GetJsonAsync<GameState>(GameStateKey);
-        if (state?.History is null) return;
+        var state = selected ?? await _storage.GetJsonAsync<GameState>(GameStateKey);
+        if (state?.History is null) return false;
         try
         {
             // A save from before the game's board gained layers (e.g. Battleship's two oceans) can't be replayed.
             var game = GameCatalog.Get(state.GameType);
-            if (game.Depth > 1 && state.Depth != game.Depth) return;
+            if (game.Depth > 1 && state.Depth != game.Depth) return false;
 
+            _restoring = true;
+            _saveId = state.Id == Guid.Empty ? Guid.NewGuid() : state.Id;
+            LocalSeries = state.LocalSeries;
+            UsedHint = state.UsedHint;
+            Practice = false;
             SelectedGame = state.GameType;
             Mode = state.Mode;
             RefreshPvpNames();
@@ -95,12 +102,19 @@ public sealed partial class HomeViewModel
             MatchLevel = state.MatchLevel && Personality is null;
             ApplyPersonality(); // its style, and its name on the player bar
 
-            Clock = TimeControl.Parse(state.Clock);
-            var config = new BoardConfiguration(state.Size, state.WinLength, state.Depth) { Players = PlayerCount, Variant = Variant, Clock = ClockFor(Mode, PlayerCount) };
+            RestoreNames(state.Names);
+            Clock = TimeControl.Parse(state.PreferredClock ?? state.Clock);
+            var config = new BoardConfiguration(state.Size, state.WinLength, state.Depth) { Players = PlayerCount, Variant = Variant, Komi = state.Komi, Clock = state.Clock is null ? null : ClockFor(Mode, PlayerCount) };
             // A game that was already over was counted when it ended: restoring it mustn't count it again.
             _resultPersisted = true;
             await _engine.RestoreGame(SelectedGame, Mode, Difficulty, config, state.History);
             _resultPersisted = _engine.Result != GameResult.InProgress || state.Counted;
+            if (state.Id == Guid.Empty)
+            {
+                var migrated = state with { Id = _saveId, Saved = DateTimeOffset.UtcNow };
+                await _storage.WriteJsonAsync(GameStateKey, migrated);
+                await UpdateShelfAsync(migrated);
+            }
             RetryNote = state.Counted ? state.RetryNote : null;
             // The clocks carry on where they were at the last move (time since then isn't saved).
             if (_engine.Clock is { } clock && state.History.Count > 0 && state.ClockXMs > 0 && state.ClockOMs > 0)
@@ -108,12 +122,15 @@ public sealed partial class HomeViewModel
                 clock.Set(TimeSpan.FromMilliseconds(state.ClockXMs), TimeSpan.FromMilliseconds(state.ClockOMs));
                 clock.Resume(_engine.CurrentPlayer);
             }
+            return true;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // A save from an older version whose moves no longer replay: start afresh instead.
             _logger.LogWarning(ex, "Couldn't restore the saved {Game} game.", state.GameType);
+            return false;
         }
+        finally { _restoring = false; }
     }
 
     public async Task LoadPlayerPrefsAsync()
@@ -145,7 +162,7 @@ public sealed partial class HomeViewModel
 
     private async Task PersistResultAsync()
     {
-        if (_resultPersisted) return;
+        if (_resultPersisted || Practice) return;
         _resultPersisted = true;
         if (Tutorial is not null || Puzzle is not null) return; // practice games don't count
         if (Mode == GameMode.Online && Seat == Player.None) return; // spectators only watch

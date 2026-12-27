@@ -13,7 +13,7 @@ All strategies share the same move enumeration pattern and return **encoded move
 
 | Difficulty | Strategy class | Behavior |
 |------------|----------------|----------|
-| Easy | `RandomStrategy` | Uniform random legal move |
+| Easy | `RandomStrategy` | Uniform random movable piece, then uniform random legal destination for that piece |
 | Medium | `WeightedStrategy` | Win → block opponent win → random |
 | Hard | `MinimaxStrategy` | Minimax with alpha-beta pruning |
 

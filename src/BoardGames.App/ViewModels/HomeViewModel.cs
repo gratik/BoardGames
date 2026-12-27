@@ -90,7 +90,7 @@ public sealed partial class HomeViewModel : IDisposable
     /// <summary>Clocks are for two players taking turns: not against each other's computers, nor in a lesson or puzzle.</summary>
     public bool IsClockSupported => !GameCatalog.IsHosted(SelectedGame) && Mode != GameMode.CvC && !IsSolo && PlayerCount == 2 && Tutorial is null && Puzzle is null && SharedView is null;
 
-    private TimeControl? ClockFor(GameMode mode, int players) => mode != GameMode.CvC && players == 2 && !GameCatalog.IsHosted(SelectedGame) ? Clock : null;
+    private TimeControl? ClockFor(GameMode mode, int players) => !IsSolo && !Practice && mode != GameMode.CvC && players == 2 && !GameCatalog.IsHosted(SelectedGame) ? Clock : null;
     public IReadOnlyList<GameVariant> Variants => GameCatalog.Get(SelectedGame).Variants ?? [];
     public bool IsVariantSupported => Variants.Count > 1 && !IsOnline;
 
@@ -109,10 +109,10 @@ public sealed partial class HomeViewModel : IDisposable
         {
             var game = GameCatalog.Get(SelectedGame);
             int variant = Tutorial is null ? Variant : 0; // lessons use the standard rules
-            int size = game.Variants is null ? BoardSize : game.BoardSizeFor(variant);
+            int size = game.Variants is null && Tutorial == null ? BoardSize : game.BoardSizeFor(variant);
             int winLength = game.WinLength ?? size;
-            int depth = game.Depth > 1 ? game.Depth : Is3D ? size : 1;
-            int players = PlayerCount;
+            int depth = game.Depth > 1 ? game.Depth : Is3D && Tutorial == null ? size : 1;
+            int players = Tutorial == null ? PlayerCount : game.DefaultPlayers;
             return new BoardConfiguration(size, winLength, depth) { Players = players, Variant = variant, Clock = Tutorial is null && Puzzle is null ? ClockFor(Mode, players) : null };
         }
     }
@@ -129,12 +129,13 @@ public sealed partial class HomeViewModel : IDisposable
         await LoadMetAsync();
         await LoadQuestionsAsync();
         AssignAiNamesIfNeeded();
+        await LoadShelfAsync();
         await LoadGameStateAsync();
         await LoadGauntletAsync();
         await LoadNightAsync();
         
         // If no game was restored, start a default one
-        if (_engine.Board == null || _engine.Board.GetAvailableMoves().Count == _engine.Board.CellCount)
+        if (_engine.Board == null || (_engine.MoveHistory.Count == 0 && _engine.Board.GetAvailableMoves().Count == _engine.Board.CellCount))
         {
             await _engine.StartGame(SelectedGame, Mode, Difficulty, BoardConfig);
         }
@@ -150,13 +151,21 @@ public sealed partial class HomeViewModel : IDisposable
     /// <summary>Shows the start screen.</summary>
     public async Task OpenLobbyAsync()
     {
+        if (Practice)
+        {
+            await LeavePracticeAsync();
+            return;
+        }
         if (IsWatchingTv)
         {
             await StopTvAsync(); // puts your own game back, on the start screen
             return;
         }
+        bool learning = Tutorial != null || Puzzle != null;
         EndTutorial();
         EndPuzzle();
+        if (learning) await LoadGameStateAsync();
+        if (!IsOnline) await LoadShelfAsync();
         ShowLobby = true;
         NotifyStateChanged();
     }
@@ -170,7 +179,8 @@ public sealed partial class HomeViewModel : IDisposable
         if (IsWatchingTv) await StopTvAsync(); // back to your own settings first
         await NoteRecentAsync(type);
         ShowLobby = false;
-        if (type != SelectedGame) await HandleGameTypeChangedAsync(type);
+        if (type != SelectedGame || Practice || (_engine.Result != GameResult.InProgress && !IsOnline && LocalSeries == null))
+            await HandleGameTypeChangedAsync(type);
         else NotifyStateChanged();
         await _js.TryInvokeVoidAsync("scrollTo", 0, 0); // the start screen may have been scrolled far down
     }
@@ -225,8 +235,11 @@ public sealed partial class HomeViewModel : IDisposable
             _sinceLastMove.Restart();
             FollowRoomGame();
             ExitReplay();
+            UpdateHandoff();
+            CheckAttempt();
             ComputeSpecialHighlights();
-            AnnounceLastMove();
+            if (HandOff) Announcement = $"Pass to {NameOf(_engine.CurrentPlayer)}.";
+            else AnnounceLastMove();
             UpdateBanter();
             UpdateCommentary();
             if (Puzzle is { Status: PuzzleStatus.Playing } puzzle && puzzle.Update(_engine) == PuzzleStatus.Solved)
@@ -243,10 +256,14 @@ public sealed partial class HomeViewModel : IDisposable
 
             if (_engine.Result != GameResult.InProgress)
             {
+                if (_restoring) return;
                 await PersistResultAsync();
-                await RecordGauntletResultAsync();
-                await RecordNightResultAsync();
-                await RecordChallengeAsync();
+                if (!Practice)
+                {
+                    await RecordGauntletResultAsync();
+                    await RecordNightResultAsync();
+                    await RecordChallengeAsync();
+                }
                 if (StatsRefreshRequested != null)
                     await StatsRefreshRequested();
 
@@ -254,7 +271,7 @@ public sealed partial class HomeViewModel : IDisposable
                 else if (_engine.Result.IsWin())
                 {
                     await PlaySoundAsync(ResultSound());
-                    if (!Graphics.ReduceMotion)
+                    if (!Graphics.ReduceMotion && !(IsSolo && _engine.Result == GameResult.OWins))
                     {
                         await _js.TryInvokeVoidAsync("tttEffects.triggerConfetti");
                         await TriggerShakeAsync();
@@ -268,7 +285,7 @@ public sealed partial class HomeViewModel : IDisposable
 
                 if (IsWatchingTv)
                 {
-                    ScheduleNextTvGame(_engine.Result.IsWin() ? $"{NameOf(_engine.Result.Winner())} wins" : "A draw");
+                    ScheduleNextTvGame(ResultTitle);
                 }
                 else if (Mode == GameMode.CvC)
                 {
@@ -327,6 +344,17 @@ public sealed partial class HomeViewModel : IDisposable
 
     private void NotifyStateChanged() => StateChanged?.Invoke();
 
+    private void ResetSession()
+    {
+        LocalSeries = null;
+        HandOff = false;
+        Practice = false;
+        FriendChallenge = null;
+        _returnToTv = false;
+        _originalMove = null;
+        BranchFeedback = null;
+    }
+
     public async Task StartNewGameAsync()
     {
         if (IsOnline)
@@ -337,12 +365,21 @@ public sealed partial class HomeViewModel : IDisposable
             return;
         }
 
+        _cvcScheduler.Cancel();
+        bool privateTurn = HandOff;
+        if (!_startingSession || LocalSeries is not { Round: > 0 }) _saveId = Guid.NewGuid();
+        if (!_startingSession)
+        {
+            if (LocalSeries != null) AssignAiNamesIfNeeded();
+            ResetSession();
+        }
+        UsedHint = false;
         if (!_startingTutorial) EndTutorial();
         EndPuzzle();
         CancelReview();
         if (SharedView is not null) AssignAiNamesIfNeeded(); // the shared game's names go with it
         EndSharedView();
-        if (!Graphics.ReduceMotion) // with reduced motion the clearing animation doesn't play: don't wait for it
+        if (!privateTurn && !Graphics.ReduceMotion) // with reduced motion the clearing animation doesn't play: don't wait for it
         {
             ShowResetAnim = true;
             NotifyStateChanged();
@@ -396,6 +433,7 @@ public sealed partial class HomeViewModel : IDisposable
         _cameraOverlay.Reset(); // CvC's camera notes don't belong to other modes
         if (mode == GameMode.Online)
         {
+            ResetSession();
             // Show the lobby; the game starts when a room is created or joined.
             _cvcScheduler.Cancel();
             _cvcScheduler.ClearPause();
