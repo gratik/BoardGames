@@ -48,6 +48,18 @@ public static class PieceVisibility
         Player humanSide = Player.X)
     {
         if (owner == Player.None) return true;
+        // A refused bet can end Mus without a showdown. Only exposed hands
+        // (Queens) are public, even in a replay of a finished game.
+        if (game == GameType.Mus && Cards.CardTable.IsHandCell(index))
+        {
+            if (piece == PieceType.Queen) return true;
+            return mode switch
+            {
+                GameMode.PvP => result == GameResult.InProgress && owner == currentPlayer,
+                GameMode.CvC => false,
+                _ => owner == humanSide
+            };
+        }
         if (result != GameResult.InProgress) return true;
 
         if (CellLooks.For(game) is { } look)

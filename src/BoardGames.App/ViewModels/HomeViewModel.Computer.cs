@@ -17,7 +17,8 @@ public sealed partial class HomeViewModel
 
     /// <summary>True when the computer should make the next move.</summary>
     private bool IsAiTurn => _engine.Result == GameResult.InProgress && Show is null
-        && (Mode == GameMode.CvC || (Mode == GameMode.PvC && _engine.CurrentPlayer != HumanSide));
+        && (Mode == GameMode.CvC || (Mode == GameMode.PvC && _engine.CurrentPlayer != HumanSide
+            && !(SelectedGame == GameType.Mus && Core.Services.Cards.MusRules.Showing(_engine.Board))));
 
     public string CameraOverlayClass => _cameraOverlay.ShowCameraFlash ? "active flash" : _cameraOverlay.ShowVictoryHold ? "active hold" : string.Empty;
     public bool CameraOverlayActive => _cameraOverlay.ShowCameraFlash || _cameraOverlay.ShowVictoryHold;

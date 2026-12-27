@@ -1151,6 +1151,14 @@ public static class TutorialCatalog
             Play("Follow suit if you can. Pick a card, then your place in the trick."),
             Say("More than 60 points win a game, 91 win two, and four games win the rubber. " + Finish),
         ]),
+        new(GameType.Mus,
+        [
+            Say("You and player 3 share a score. Reach 40 before the other pair."),
+            Play("Deal four cards each. The seat to your right speaks first."),
+            Say("Mus asks for a draw. One refusal starts Grande for high cards, then Chica for low cards, Pares and Juego."),
+            Play("Back your side or pass. A three is a king and a two is an ace."),
+            Say("If both sides accept an órdago, this one contest decides the game. " + Finish),
+        ]),
         new(GameType.Tarneeb,
         [
             Say("Tarneeb is for four in two partnerships: you and player 3 against O and player 4."),

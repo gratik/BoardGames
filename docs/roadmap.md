@@ -9,6 +9,8 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 ## Bugs and niggles
 
+- [ ] **Private hands in seats 3–6** (2026-12-27). While checking Mus, found that PieceVisibility.Viewer maps human seats after O to X in PvC. Mus uses the actual human seat. Check other games with private hands.
+
 - [ ] **Turn to Stone** (2026-12-27). The full suite during Firebreak review flagged `EachLevel_BeatsTheOneBelow`. Check the win thresholds under concurrent test load.
 
 - [ ] **Music style** (2026-12-27). Browser checks for Firebreak exposed a missing BPM. Tilewright, Whispers and Market Town also select `lute`, an instrument without a matching style in `music.js`. Check playback on these tables.
@@ -30,6 +32,8 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **7/10 — Alquerque draws.** After tuning, 23 of 30 Medium games drew on seed 402. Review endgame cycles and the two choices after 27→20. Only add a defensive puzzle if a missed escape is confirmed.
 
 ## Rules left out, to add later
+
+- [ ] **Mus**. Add partner signals, four kings, Juego Real and best of three. This table plays one game to 40, offers bets and raises of 2 or 5 (only órdago can raise a stake of 40 or more) and asks the second partner only after a fold.
 
 - [ ] **Firebreak**. Stations are unlimited, with no relocation. Event targets are chosen by the holder between reveals. A flare chain still resolves in one move.
 
@@ -98,7 +102,6 @@ Africa
 The Middle East
 
 Europe
-- [ ] **Mus** (Spain, the Basque Country) — the partnership card game of bluffing and signals with a Spanish pack.
 
 Asia
 - [ ] **Koi-Koi** (Japan) — the flower cards (hanafuda): match cards by month to build scoring sets, then risk it all by calling "koi-koi".
@@ -112,7 +115,6 @@ A game counts for every country where it is traditionally played (Barry's choice
 
 Games from the list above, and the countries they would cover:
 
-- [ ] **Mus**: Andorra (no source found yet that it is played there)
 - [ ] **Truco**: Uruguay, Paraguay (rules on pagat.com; Uruguay plays with the *muestra*, a turned card that makes extra trumps)
 - [ ] **Chad**: no source found that Dara is played there; still to research.
 

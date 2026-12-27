@@ -58,7 +58,7 @@ public sealed partial class HomeViewModel
 
         bool threatens = false, leavesWin = false;
         // Online, the commentator doesn't look ahead: "can you see the win?" would be the computer helping one player.
-        if (!over && !GameCatalog.Cooperative(SelectedGame) && next != mover && !IsOnline)
+        if (!over && SelectedGame != GameType.Mus && !GameCatalog.Cooperative(SelectedGame) && next != mover && !IsOnline)
         {
             try
             {

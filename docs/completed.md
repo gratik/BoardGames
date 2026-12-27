@@ -4,6 +4,8 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
+- **Mus (Basque Country, Spain).** Added an eight-king partnership game to 40 with repeated draws, four betting rounds, órdago, a shared card table and computers that sample unseen hands. Spain is on the tour. No evidence was found for Andorra.
+
 - **Working together against the board.** Firebreak gives two to four players open hands, a shared wildfire map and a single crew win or loss.
 
 ## Rules, bugs and computer play · 2026-12-24

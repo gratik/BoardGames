@@ -147,6 +147,7 @@ public static class GameCategories
         [GameType.Zamma] = GameCategory.ChessAndDraughts,
         [GameType.Sueca] = GameCategory.CardsAndTiles,
         [GameType.Tarneeb] = GameCategory.CardsAndTiles,
+        [GameType.Mus] = GameCategory.CardsAndTiles,
         [GameType.Briscola] = GameCategory.CardsAndTiles,
         [GameType.UnderTheLog] = GameCategory.Territory,
         [GameType.Dameo] = GameCategory.ChessAndDraughts,

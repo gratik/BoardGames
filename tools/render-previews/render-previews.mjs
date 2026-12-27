@@ -19,7 +19,7 @@ const outDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..
 const WIDTH = 640, HEIGHT = 360;
 const DEALT = new Set(['Firebreak', 'Muddle', 'BlackthornManor', 'Continents', 'Landfall', 'BranchLines', 'MarketTown',
     'Picnic', 'SneezingDragons', 'Whispers', 'Wordweave', 'TileRummy', 'Tilewright', 'Smallholding', 'Motley', 'Lapidary', 'Sueca',
-    'Tarneeb', 'Briscola', 'Zole', 'Skat', 'Marias', 'Jass', 'FiveHundred', 'Tarok', 'Scopa', 'Chkobba',
+    'Mus', 'Tarneeb', 'Briscola', 'Zole', 'Skat', 'Marias', 'Jass', 'FiveHundred', 'Tarok', 'Scopa', 'Chkobba',
     'Casino', 'Durak', 'Zsir', 'Murlan', 'TienLen', 'DouDizhu', 'Cornerstones', 'Highstead', 'Timberstack', 'TurnToStone',
     'Okey', 'Remi', 'YutNori', 'Sho', 'Tab', 'Dominoes', 'Klondike', 'FreeCell', 'Spider', 'Pyramid',
     'Golf', 'CrazyEights', 'GinRummy', 'Cribbage', 'Hearts', 'Whist', 'Mahjong', 'MahjongSolitaire', 'Yacht', 'Fourfold',

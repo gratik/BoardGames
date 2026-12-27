@@ -33,6 +33,7 @@ public class HomeViewModelTests
         {
             new TicTacToeRules(),
             new FirebreakRules(new Random(1)),
+            new BoardGames.App.Core.Services.Cards.MusRules(new Random(1)),
             new DraughtsRules(),
             new TakeTheBrainRules(),
             new ConnectFourRules(),
@@ -72,6 +73,32 @@ public class HomeViewModelTests
             _loggerMock.Object,
             _cvcLoggerMock.Object,
             _cameraLoggerMock.Object);
+    }
+
+    [Fact]
+    public async Task MusPassesTheScreenAndKeepsTheSeedOutOfSharing()
+    {
+        var engine = CreateEngine();
+        var vm = CreateViewModel(engine);
+        await vm.InitializeAsync();
+        await vm.HandleGameTypeChangedAsync(GameType.Mus);
+        await vm.HandleModeChangedAsync(GameMode.PvP);
+        await engine.HumanMove(1007, 12);
+        Assert.True(vm.HandOff);
+        Assert.False(vm.CanShareGame);
+        Assert.Empty(vm.Actions);
+        Assert.Contains(engine.MoveHistory[0].ToString(), _browser.Local["ttt_game_state"]);
+        var restored = CreateEngine();
+        var resumed = CreateViewModel(restored);
+        await resumed.InitializeAsync();
+        Assert.Equal(engine.MoveHistory, restored.MoveHistory);
+        Assert.True(resumed.HandOff);
+        resumed.RevealTurn();
+        Assert.Equal(2, resumed.Actions.Count);
+        Assert.False(resumed.CanShareGame);
+        Assert.DoesNotContain("1007", resumed.Commentary ?? "");
+        resumed.HandleHintRequested();
+        Assert.Null(resumed.HintMove);
     }
 
     [Theory]

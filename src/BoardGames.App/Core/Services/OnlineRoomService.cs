@@ -765,7 +765,7 @@ public sealed class OnlineRoom : IDisposable
             {
                 if (holder != seat) return false;
             }
-            else if (Engine.CurrentPlayer != seat) return false;
+            else if (Engine.CurrentPlayer != seat && !CanDealForComputer(seat)) return false;
             int before = Engine.MoveHistory.Count;
             _updated = DateTime.UtcNow;
             await Engine.HumanMove(from, to);
@@ -784,10 +784,17 @@ public sealed class OnlineRoom : IDisposable
 
     // ── Computer seats ──────────────────────────────────────────────
 
+    // When the next dealer is a computer, let a seated person dismiss the
+    // showdown. The deal itself still belongs to the scheduled dealer.
+    private bool WaitingAtShowdown => Engine.Rules is Cards.MusRules && Cards.MusRules.Showing(Engine.Board)
+        && IsComputer(Engine.CurrentPlayer) && Seats.Any(IsSeated);
+
+    public bool CanDealForComputer(Player seat) => WaitingAtShowdown && IsSeated(seat);
+
     private bool ComputerToMove()
     {
         if (IsDisposed || Engine.Result != GameResult.InProgress || !IsFull || Engine.Rules is IHostedPlay) return false;
-        return IsComputer(Engine.CurrentPlayer);
+        return IsComputer(Engine.CurrentPlayer) && !WaitingAtShowdown;
     }
 
     /// <summary>Starts the computers playing if one is to move; only one run at a time.</summary>

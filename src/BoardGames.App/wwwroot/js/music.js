@@ -216,6 +216,7 @@ window.bgMusic = (function () {
         Jass: 'polder',
         FiveHundred: 'ragtime',
         Tarok: 'polder',
+        Mus: 'polder',
         Scopa: 'polder',
         Chkobba: 'andalus',
         Casino: 'ragtime',
