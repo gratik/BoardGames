@@ -515,6 +515,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Continents** (2026-12-27): two more rule sets: secret missions, and a long start where regions are claimed and armies placed one at a time, with a choice of how many dice to throw. Any of the best four sets of cards can be handed in.
 - [x] **Branch Lines** (2026-12-27): five can play, and a line can be paid for with more engines than needed.
 - [x] **Landfall** (2026-12-27): whoever is asked for a trade can want one card more, and an offer can be for one player only.
+- [x] **Blackthorn Manor** (2026-12-27): your own marks in the notebook, and a stricter rule set where people block corridors and doors and every card is dealt out.
 
 ## Modern games (from 2026-12-24)
 

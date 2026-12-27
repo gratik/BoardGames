@@ -69,7 +69,6 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Branch Lines**: the ferries, tunnels and stations of the later maps.
 - [ ] **Landfall**: offers of several kinds of goods at once, offers by the players whose turn it isn't, and the larger island for five and six.
 - [ ] **Continents**: the defender always throws as many dice as they can.
-- [ ] **Blackthorn Manor**: making your own marks in the notebook. Two things play differently from the usual rules: people don't block a corridor or a door, and cards that can't be shared out evenly lie open instead of some players getting one more.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 

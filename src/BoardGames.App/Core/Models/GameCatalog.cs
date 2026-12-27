@@ -514,7 +514,7 @@ public static class GameCatalog
             PlayerCounts: ContinentsRules.PlayerCounts, Variants: ContinentsRules.Variants.Select(v => new GameVariant(v, ContinentsRules.Size)).ToList()),
         new(GameType.BlackthornManor, "Blackthorn Manor", typeof(BlackthornManorRules), BlackthornManorRules.Size,
             Icon: "🔍", Tagline: "The emerald is gone! Who took it, what is it hidden in, and in which room? Walk, ask and work it out. In the family of Cluedo",
-            PlayerCounts: BlackthornManorRules.PlayerCounts),
+            PlayerCounts: BlackthornManorRules.PlayerCounts, Variants: BlackthornManorRules.Variants.Select(v => new GameVariant(v, BlackthornManorRules.Size)).ToList()),
         new(GameType.Nim, "Nim", typeof(NimRules), NimRules.Size,
             FirstSide: "Take first", SecondSide: "Take second",
             Icon: "🪵", Tagline: "Take any number of matches from one heap; don't be the one left with the last. There's a formula to never lose",

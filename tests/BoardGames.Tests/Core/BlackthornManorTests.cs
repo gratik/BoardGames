@@ -180,4 +180,57 @@ public class BlackthornManorTests
             Assert.StartsWith("It was ", rules.DescribeResult(board, p => p.ToString()));
         }
     }
+
+    [Fact]
+    public void InTheStrictGame_PeopleBlockTheWay_AndEveryCardIsDealt()
+    {
+        var g = Mystery.Deal(4, new Random(1), strict: true);
+        Assert.Empty(g.Open);
+        Assert.Equal([5, 5, 4, 4], g.Hand.Select(h => h.Count));
+        // From the corner of the study's corridor, somebody stands in the only way on.
+        g.Place[0] = At(0, 6);
+        g.Place[1] = At(1, 6);
+        g.Place[2] = At(0, 7);
+        Assert.Empty(g.Reach(g.Place[0], 12));
+        g.Out[1] = true; // whoever is out can be passed
+        Assert.NotEmpty(g.Reach(g.Place[0], 12));
+        g.Out[1] = g.Strict = false;
+        Assert.NotEmpty(g.Reach(g.Place[0], 12));
+    }
+
+    [Fact]
+    public void MarksOfOnesOwn_StayInTheNotebook()
+    {
+        var (rules, board) = NewGame(3);
+        var p = R.ToAct(board);
+        rules.ExecuteMove(board, R.MarkFrom, 0, p);
+        rules.ExecuteMove(board, -1, R.ListCells + 13, p);
+        rules.ExecuteMove(board, R.MarkedFrom + 2, 0, p);
+        rules.ExecuteMove(board, R.MarkedFrom + 1, 0, p);
+        rules.ExecuteMove(board, R.MarkedFrom + 1, 0, p);
+        rules.ExecuteMove(board, R.BackFrom, 0, p);
+        int cell = R.MarkCell(p, 13);
+        Assert.Equal((2 << 2 | 1 << 4, true), (board.GetCount(cell), rules.IsPrivate(cell, board.GetPiece(cell))));
+        Assert.Contains("Music room: player 2 ✔, player 3 ?", rules.Label(cell, R.Size, p, PieceType.Pawn, board.GetCount(cell), true));
+        rules.ExecuteMove(board, R.RollFrom, 0, p);
+        Assert.Equal((2 << 2 | 1 << 4, p), (board.GetCount(cell), R.ToAct(board)));
+        var all = Enumerable.Range(1, 6).SelectMany(q => Enumerable.Range(0, AllCards).Select(c => R.MarkCell((Player)q, c))).ToList();
+        Assert.Equal(126, all.Distinct().Count(c => c < R.PeopleCells && c % R.Size >= Wide));
+    }
+
+    [Theory, InlineData(3), InlineData(5)]
+    public void TheComputersSolveTheStrictGame(int players)
+    {
+        var rules = new R(new Random(1));
+        var board = new Board(new BoardConfiguration(R.Size, R.Size) { Players = players, Variant = 1 });
+        rules.InitializeBoard(board);
+        rules.ExecuteMove(board, R.DealFrom + 7, board.CellCount - 1, Player.X);
+        for (int k = 0; k < 5000 && rules.CheckResult(board) == GameResult.InProgress; k++)
+        {
+            var side = R.ToAct(board);
+            int move = rules.ChooseAiMove(board, side, Difficulty.Medium)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, side);
+        }
+        Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+    }
 }

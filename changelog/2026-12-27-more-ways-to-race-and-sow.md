@@ -10,3 +10,4 @@
 - Better: On a shared screen, you're only asked to pass it once somebody has something to hide
 - New: Branch Lines is for up to five, and you can pay with more engines than you need
 - New: In Landfall you can ask for one card more before you agree to a trade, or offer a trade to one player only
+- New: In Blackthorn Manor you can write your own marks in the notebook, and play a stricter game where people block the way
