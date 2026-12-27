@@ -33,11 +33,15 @@ public class KonterTests
     }
 
     /// <summary>The last trick of a hand: O leads, and the points won so far are given.</summary>
-    private Table Last(int ours, int theirs, int ourTricks = 2, int theirTricks = 3, int worth = 0)
+    private Table Last(int ours, int theirs, int ourTricks = 2, int theirTricks = 3, int worth = 0, int variant = 0, int carried = 0)
     {
-        var board = Arrange(Hand(Spades, "9H", "9D", "TH", "TD"), t =>
+        var board = Dealt(_rules, 4, variant);
+        Call(board, KonterRules.NameTrumps + Spades);
+        board = Arrange(board, t => SetHands(t, "9H", "9D", "TH", "TD"));
+        board = Arrange(board, t =>
         {
             t.Numbers[CardTable.Free + 1] = worth;
+            t.SetScore(2, carried);
             t.Numbers[CardTable.Free + 26] = ourTricks; t.Numbers[CardTable.Free + 27] = theirTricks;
             t.Numbers[CardTable.Free + 32] = ours; t.Numbers[CardTable.Free + 33] = theirs;
         });
@@ -159,6 +163,148 @@ public class KonterTests
         PlayCards(board, "9D TH TD 9H");
         Assert.Equal(Player.O.WinFor(), _rules.CheckResult(board));
         Assert.StartsWith("O and player 4 win.", _rules.DescribeResult(board, p => p == Player.X ? "X" : p == Player.O ? "O" : $"player {(int)p}"));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void ADrawCarriesItsWorth(int worth)
+    {
+        var end = Last(20, 20, worth: worth, variant: 2);
+        Assert.Equal((9, 9), end.Left);
+        Assert.Equal(worth, KonterRules.Carried(end.T));
+        Assert.Contains(worth == 1
+            ? "1 is carried over"
+            : $"{worth} are carried over", end.Says);
+    }
+
+    [Theory]
+    [InlineData(0, 2, 3)] // the carried line is crossed out, but not a Kapo
+    [InlineData(1, 2, 4)] // taking every trick adds one more
+    public void ADecidedNextHandUsesTheCarry(int everyTrick, int carried, int crossed)
+    {
+        var board = Dealt(_rules, 4, 2);
+        Call(board, KonterRules.NameTrumps + Spades);
+        board = Arrange(board, t =>
+        {
+            SetHands(t, "9H", "9D", "TH", "TD");
+            t.Leader = t.Turn = everyTrick == 1 ? 2 : 1;
+            t.Numbers[CardTable.Free + 32] = 30;
+            t.Numbers[CardTable.Free + 33] = 10;
+            t.Numbers[CardTable.Free + 26] = 2;
+            t.Numbers[CardTable.Free + 27] = everyTrick == 1 ? 0 : 3;
+            t.Numbers[CardTable.Free + 1] = 1;
+            t.SetScore(2, carried);
+        });
+        PlayCards(board, everyTrick == 1 ? "TH TD 9H 9D" : "9D TH TD 9H");
+        var end = new Table(Read(board), _rules.DescribePhase(board, (Player)(Read(board).Turn + 1))!);
+        Assert.Equal(9 - crossed, end.Left.Item1);
+        Assert.Equal(0, KonterRules.Carried(end.T));
+        Assert.Contains($"{carried} of them carried over", end.Says);
+    }
+
+    [Fact]
+    public void LosersWhoNamedTrumpsAddOnlyTheirOwnWorth()
+    {
+        var board = Dealt(_rules, 4, 2);
+        Arrange(board, t => t.Dealer = 3);
+        Call(board, KonterRules.NameTrumps);
+        board = Arrange(board, t => SetHands(t, "9H", "9D", "TH", "TD"));
+        board = Arrange(board, t =>
+        {
+            t.Numbers[CardTable.Free + 32] = 10;
+            t.Numbers[CardTable.Free + 33] = 30;
+            t.Numbers[CardTable.Free + 26] = 2;
+            t.Numbers[CardTable.Free + 27] = 3;
+            t.Numbers[CardTable.Free + 1] = 1;
+            t.SetScore(2, 2);
+        });
+        PlayCards(board, "9H 9D TH TD");
+        var end = new Table(Read(board), _rules.DescribePhase(board, (Player)(Read(board).Turn + 1))!);
+        Assert.Equal((10, 6), end.Left);
+        Assert.Contains("named trumps and add 1", end.Says);
+    }
+
+    [Fact]
+    public void TwoDrawsAddUp()
+    {
+        var board = Dealt(_rules, 4, 2);
+        Call(board, KonterRules.NameTrumps);
+        board = Arrange(board, t => SetHands(t, "9H", "9D", "TH", "TD"));
+        board = Arrange(board, t =>
+        {
+            t.Numbers[CardTable.Free + 32] = 20;
+            t.Numbers[CardTable.Free + 33] = 20;
+            t.Numbers[CardTable.Free + 1] = 2;
+        });
+        PlayCards(board, "9D TH TD 9H");
+        Assert.Equal(2, KonterRules.Carried(Read(board)));
+
+        var atNextDeal = Read(board);
+        _rules.ExecuteMove(board, CardRules.DealFrom + 11, CardTable.StockCell, (Player)(atNextDeal.Turn + 1));
+        Call(board, KonterRules.NameTrumps);
+        board = Arrange(board, t => SetHands(t, "9H", "9D", "TH", "TD"));
+        board = Arrange(board, t =>
+        {
+            t.Numbers[CardTable.Free + 32] = 20;
+            t.Numbers[CardTable.Free + 33] = 20;
+            t.Numbers[CardTable.Free + 1] = 3;
+        });
+        PlayCards(board, "TH TD 9H 9D");
+        Assert.Equal(5, KonterRules.Carried(Read(board)));
+    }
+
+    [Fact]
+    public void ADecidedHandClearsTheCarry()
+    {
+        var end = Last(30, 10, 2, 3, 1, 2, 3);
+        Assert.Equal(0, KonterRules.Carried(end.T));
+        Assert.Contains("of them carried over", end.Says);
+    }
+
+    [Fact]
+    public void TheCarrySurvivesBoardWriteAndRead()
+    {
+        var board = Dealt(_rules, 4, 2);
+        Arrange(board, t => t.SetScore(2, 3));
+        Assert.Equal(3, KonterRules.Carried(Read(board)));
+    }
+
+    [Fact]
+    public void ANewMatchStartsWithoutCarry()
+    {
+        var board = Dealt(_rules, 4, 2);
+        Assert.Equal(0, KonterRules.Carried(Read(board)));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void ThePresentVariantsStillDrawAsBefore(int variant)
+    {
+        var end = Last(20, 20, worth: 2, variant: variant);
+        Assert.Equal(0, KonterRules.Carried(end.T));
+        Assert.Contains("named trumps", end.Says);
+    }
+
+    [Fact]
+    public void OneWholeComputerMatchInTheCarrySetEnds()
+    {
+        var rules = new KonterRules(new Random(123));
+        var board = Board(4, 2);
+        rules.InitializeBoard(board);
+        int moves = 0;
+        while (rules.CheckResult(board) == GameResult.InProgress && moves < 2000)
+        {
+            var t = Read(board);
+            int seat = t.Turn;
+            int move = rules.ChooseAiMove(board, (Player)(seat + 1), Difficulty.Medium)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, (Player)(seat + 1));
+            moves++;
+        }
+        Assert.True(moves < 2000, "The computer match exceeded the move cap.");
+        Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
     }
 
     [Theory]

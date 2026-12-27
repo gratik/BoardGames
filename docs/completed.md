@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
+- [x] **Konter a Matt, drawn hands carried over** (2026-12-27): a rule set where a hand of 20 points each adds what it counted to the next one.
 - [x] **Remi etalat from 45, with the atu** (2026-12-27): two more rule sets after remi-online.ro. The twin of the tile turned up earns 50, and a 1 or a joker turned up doubles the deal.
 - [x] **Kwin** (2026-12-27, Papua New Guinea): the card game of Goroka from Anthony Pickles's fieldwork, on the shared card table (`KwinRules`). Two sets lie before each seat, anyone adds a fourth card, one card left wins. The computers count the cards a hand still lacks; Medium won 177 of 400 against three Easy players and Hard 133 of 400 against three Medium ones (100 would be even).
 - **Mus**. Added best of three with games on the slate, four kings and four aces, optional Juego Real and a number picker for bets and raises.
