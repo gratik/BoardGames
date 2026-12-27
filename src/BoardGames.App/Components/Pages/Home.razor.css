@@ -132,7 +132,20 @@
 }
 
 .phase-hint .btn {
+    max-width: 100%;
+    white-space: normal;
     margin-left: auto;
+}
+
+.phase-hint .quiet-weis {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    letter-spacing: normal;
+    text-transform: none;
 }
 
 .crew-panel { gap: .4rem; padding: .6rem; }

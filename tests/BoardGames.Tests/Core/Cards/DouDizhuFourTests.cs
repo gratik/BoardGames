@@ -10,6 +10,25 @@ namespace BoardGames.Tests.Core.Cards;
 public class DouDizhuFourTests
 {
     [Fact]
+    public void ThreeSeatAuctionReplaysBothDealFormats()
+    {
+        CardTable Auction(int deal, params int[] bids)
+        {
+            var board = Board(3);
+            Rules.ExecuteMove(board, deal, CardTable.StockCell, Player.X);
+            foreach (int bid in bids) Arrange(board, table => Rules.Play(table, 100 + bid));
+            return Read(board);
+        }
+        int start = Assert.Single(Rules.GetActions(Board(3), Player.X)).From;
+        Assert.Empty(Auction(CardRules.DealFrom + 7, 0, 1, 2).Stock);
+        Assert.Equal(3, Auction(start, 0, 1, 2).Stock.Count);
+        Assert.Equal(3, Auction(start, 0, 1, 2, 0).Stock.Count);
+        Assert.Empty(Auction(start, 0, 1, 2, 0, 0).Stock);
+        Assert.Equal(Auction(start).Turn, Auction(start, 0, 1, 2, 3).Turn);
+        Assert.Equal(CardRules.DealStage, Auction(start, 0, 0, 0).Stage);
+    }
+
+    [Fact]
     public void PhysicalCopiesRoundTripIndependently()
     {
         var board = Board(4);

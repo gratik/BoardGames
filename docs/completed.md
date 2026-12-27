@@ -4,6 +4,12 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
+- **Jass** lets you keep your Weis quiet when you play your first card.
+
+- **Hanahuda** lets you cut, choose the deal order and trade one of three cards of a month.
+
+- **Dou Dizhu** lets three players keep bidding until two pass after a bid or someone bids 3.
+
 - **Dou Dizhu for four.** Two packs give each card its own place, with 25 cards per farmer and 33 for the landlord. Added the four-player combinations, scoring and computer play. Hard tries its best plays against sampled hands, and won 234 of 400 games against Medium with sides swapped (seeds 2001–2214).
 - **Mus**. Added best of three with games on the slate, four kings and four aces, optional Juego Real and a number picker for bets and raises.
 - [x] **Truco with Flor, and Paraguay** (2026-12-27): two more rule sets, from pagat.com, a Paraguayan tournament's rules and the blog of a Paraguayan Truco app. The seats that hold a Flor speak in a stage of its own before play.

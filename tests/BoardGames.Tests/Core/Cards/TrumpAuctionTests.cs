@@ -43,6 +43,61 @@ public class TrumpAuctionTests
         Assert.True(JassRules.Melds(Pack("6S 7S 8S"), JassRules.Undenufe)[0].Key > JassRules.Melds(Pack("QH KH AH"), JassRules.Undenufe)[0].Key);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Jass_FirstCardCarriesPrivateChoice(bool quiet)
+    {
+        var rules = new JassRules();
+        var board = Board(4);
+        var deal = Assert.Single(rules.GetActions(board, Player.X));
+        rules.ExecuteMove(board, deal.From, deal.To, Player.X);
+        Arrange(board, t => SetHands(t, "6S 7S 8S 9H QH QC JS 8C TC", "9D TD JD QD AS AH 6C 8H KC",
+            "7D KS KH AC 9C TH 6H 8D QS", "KD 9S AD TS 6D 7H JH 7C JC"));
+        Call(rules, board, JassRules.NameGame + 1);
+        Assert.True(JassRules.CanKeepQuiet(Read(board)));
+        Assert.Equal(0, Read(board).Score(1));
+        var before = board.Clone();
+        int from = CardTable.HandCell(1, 0), to = CardTable.TableCell(1);
+        rules.ExecuteMove(board, from + (quiet ? JassRules.SilentFrom : 0), to, Player.O);
+        Assert.Equal(rules.Describe(before, board, from, to, Player.O),
+            rules.Describe(before, board, from + JassRules.SilentFrom, to, Player.O));
+        for (int i = 0; i < 3; i++)
+        {
+            var table = Read(board);
+            PlayCard(rules, board, rules.Legal(table)[0]);
+        }
+        var result = Read(board);
+        Assert.Equal(quiet ? 40 : 0, result.Score(0));
+        Assert.Equal(quiet ? 0 : 100, result.Score(1));
+        Assert.False(JassRules.CanKeepQuiet(result));
+        Assert.Empty(rules.GetValidDestinations(board, CardTable.HandCell(result.Turn, 0) + JassRules.SilentFrom, (Player)(result.Turn + 1)));
+    }
+
+    [Fact]
+    public void Jass_LegacyDealStillScoresAtContract()
+    {
+        var rules = new JassRules();
+        var board = JassWith(rules, 1, "6S 7S 8S", "9D TD JD QD", "6C 7C 8C", "KC AC");
+        Assert.False(JassRules.PrivateWeis(board));
+        Assert.Equal(100, Read(board).Score(1));
+    }
+
+    [Fact]
+    public void Jass_ComputersFinishWithDeferredWeis()
+    {
+        var rules = new JassRules(new System.Random(7));
+        var board = Board(4, 1);
+        for (int i = 0; rules.CheckResult(board) == GameResult.InProgress; i++)
+        {
+            Assert.True(i < 10000);
+            var player = (Player)(Read(board).Turn + 1);
+            int move = rules.ChooseAiMove(board, player, Difficulty.Medium)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, player);
+            Assert.True(JassRules.PrivateWeis(board));
+        }
+    }
+
     private static Board JassWith(JassRules rules, int contract, params string[] hands)
     {
         var board = Dealt(rules, 4);

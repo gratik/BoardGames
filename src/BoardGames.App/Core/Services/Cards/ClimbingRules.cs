@@ -695,6 +695,9 @@ public sealed class DouDizhuRules(Random random) : ClimbingRules(random)
             ? play.Length > last.Length : base.Beats(play, last);
     protected override bool Allows(Combo kind, int length) => kind switch { Combo.Run => length >= 5, Combo.PairRun => length >= 3, _ => true };
     public static int Deals(CardTable t) => t.Variant switch { 1 => 12, 2 => 24, _ => 6 };
+    private const int RollingAt = Own + 8;
+    protected override int DealVersionSlot(CardTable t) => t.Players == 3 ? RollingAt : -1;
+
     public static int Landlord(CardTable t) => t.Numbers[LandlordAt] - 1;
     protected override bool Together(CardTable t, int a, int b) => a == b || a != Landlord(t) && b != Landlord(t);
 
@@ -720,8 +723,8 @@ public sealed class DouDizhuRules(Random random) : ClimbingRules(random)
         t.Numbers[SaidAt]++;
         t.Plates[seat] = bid == 0 ? CardWords.Plate("pass") : CardWords.Plate("bid", bid);
         if (bid > 0) { t.Numbers[BidAt] = bid; t.Numbers[LandlordAt] = seat + 1; }
-        // With four, count consecutive passes since the last raise.
-        if (UsesTwoPacks(t) && bid > 0) t.Numbers[SaidAt] = 1;
+        // Count the raise itself, then consecutive passes.
+        if ((UsesTwoPacks(t) || t.Numbers[RollingAt] != 0) && bid > 0) t.Numbers[SaidAt] = 1;
         if (t.Numbers[SaidAt] < t.Players && bid < 3) { t.Turn = t.Next(seat); return; }
         int lord = Landlord(t);
         if (lord < 0) { t.Stage = DealStage; t.Turn = t.Next(t.Dealer); return; } // thrown in
