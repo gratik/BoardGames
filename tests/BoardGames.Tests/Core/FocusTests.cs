@@ -123,24 +123,26 @@ public class FocusTests
     public void TheComputer_PlaysQuickly_AndHardBeatsEasy()
     {
         int hardWins = 0;
-        var clock = Stopwatch.StartNew();
-        for (int seed = 0; seed < 6; seed++)
+        Timing.Within(TimeSpan.FromSeconds(60), () =>
         {
-            var rules = new F(new Random(seed));
-            var board = new Board(new BoardConfiguration(F.Size, F.Size));
-            rules.InitializeBoard(board);
-            var hard = seed % 2 == 0 ? Player.X : Player.O;
-            var toMove = Player.X;
-            for (int ply = 0; ply < 400 && rules.CheckResult(board) == GameResult.InProgress; ply++)
+            hardWins = 0;
+            for (int seed = 0; seed < 6; seed++)
             {
-                var move = rules.ChooseAiMove(board, toMove, toMove == hard ? Difficulty.Hard : Difficulty.Easy);
-                Assert.NotNull(move);
-                rules.ExecuteMove(board, move.Value / 10000 - 1, move.Value % 10000, toMove);
-                toMove = toMove == Player.X ? Player.O : Player.X;
+                var rules = new F(new Random(seed));
+                var board = new Board(new BoardConfiguration(F.Size, F.Size));
+                rules.InitializeBoard(board);
+                var hard = seed % 2 == 0 ? Player.X : Player.O;
+                var toMove = Player.X;
+                for (int ply = 0; ply < 400 && rules.CheckResult(board) == GameResult.InProgress; ply++)
+                {
+                    var move = rules.ChooseAiMove(board, toMove, toMove == hard ? Difficulty.Hard : Difficulty.Easy);
+                    Assert.NotNull(move);
+                    rules.ExecuteMove(board, move.Value / 10000 - 1, move.Value % 10000, toMove);
+                    toMove = toMove == Player.X ? Player.O : Player.X;
+                }
+                if (rules.CheckResult(board) == hard.WinFor()) hardWins++;
             }
-            if (rules.CheckResult(board) == hard.WinFor()) hardWins++;
-        }
+        });
         Assert.True(hardWins >= 5, $"Hard won {hardWins} of 6");
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(60), $"took {clock.Elapsed}");
     }
 }

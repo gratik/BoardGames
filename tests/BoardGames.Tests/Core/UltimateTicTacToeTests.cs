@@ -93,21 +93,22 @@ public class UltimateTicTacToeTests
     {
         foreach (var level in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard })
         {
-            var (rules, board) = NewGame(7);
-            var p = Player.X;
-            int moves = 0;
-            var clock = Stopwatch.StartNew();
-            while (rules.CheckResult(board) == GameResult.InProgress && moves < 81)
+            Timing.Within(TimeSpan.FromSeconds(30), () =>
             {
-                int? m = rules.ChooseAiMove(board, p, level);
-                Assert.NotNull(m);
-                Assert.Contains(m!.Value, rules.GetValidDestinations(board, -1, p));
-                rules.ExecuteMove(board, -1, m.Value, p);
-                p = p == Player.X ? Player.O : Player.X;
-                moves++;
-                if (level == Difficulty.Hard && moves >= 12) break; // Hard thinks for most of a second a move
-            }
-            Assert.True(clock.Elapsed < TimeSpan.FromSeconds(30));
+                var (freshRules, freshBoard) = NewGame(7);
+                var freshPlayer = Player.X;
+                int freshMoves = 0;
+                while (freshRules.CheckResult(freshBoard) == GameResult.InProgress && freshMoves < 81)
+                {
+                    int? m = freshRules.ChooseAiMove(freshBoard, freshPlayer, level);
+                    Assert.NotNull(m);
+                    Assert.Contains(m!.Value, freshRules.GetValidDestinations(freshBoard, -1, freshPlayer));
+                    freshRules.ExecuteMove(freshBoard, -1, m.Value, freshPlayer);
+                    freshPlayer = freshPlayer == Player.X ? Player.O : Player.X;
+                    freshMoves++;
+                    if (level == Difficulty.Hard && freshMoves >= 12) break;
+                }
+            });
         }
     }
 

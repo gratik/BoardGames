@@ -314,22 +314,27 @@ public class LAttaqueTests
     [InlineData(Difficulty.Hard)]
     public void TheComputer_SetsUp_AndPlaysWholeGames_Legally(Difficulty difficulty)
     {
-        var board = new Board(new BoardConfiguration(Size, Size));
-        _rules.InitializeBoard(board);
-        var p = Player.X;
         var slowest = TimeSpan.Zero;
-        for (int ply = 0; ply < 2000 && _rules.CheckResult(board, p) == GameResult.InProgress; ply++)
+        Timing.Within(TimeSpan.FromSeconds(2), () =>
         {
-            if (_rules.GetAvailableMoves(board, p).Count == 0) { p = p == Player.X ? Player.O : Player.X; continue; }
-            var watch = Stopwatch.StartNew();
-            int move = _rules.ChooseAiMove(board, p, difficulty)!.Value;
-            slowest = watch.Elapsed > slowest ? watch.Elapsed : slowest;
-            int from = move / 10000 - 1, to = move % 10000;
-            Assert.Contains(to, _rules.GetValidDestinations(board, from, p));
-            _rules.ExecuteMove(board, from, to, p);
-            if (Phase(board) == Playing) p = p == Player.X ? Player.O : Player.X;
-        }
-        Assert.NotEqual(GameResult.InProgress, _rules.CheckResult(board, p));
+            var board = new Board(new BoardConfiguration(Size, Size));
+            _rules.InitializeBoard(board);
+            var p = Player.X;
+            slowest = TimeSpan.Zero;
+            for (int ply = 0; ply < 2000 && _rules.CheckResult(board, p) == GameResult.InProgress; ply++)
+            {
+                if (_rules.GetAvailableMoves(board, p).Count == 0) { p = p == Player.X ? Player.O : Player.X; continue; }
+                var watch = Stopwatch.StartNew();
+                int move = _rules.ChooseAiMove(board, p, difficulty)!.Value;
+                slowest = watch.Elapsed > slowest ? watch.Elapsed : slowest;
+                int from = move / 10000 - 1, to = move % 10000;
+                Assert.Contains(to, _rules.GetValidDestinations(board, from, p));
+                _rules.ExecuteMove(board, from, to, p);
+                if (Phase(board) == Playing) p = p == Player.X ? Player.O : Player.X;
+            }
+            Assert.NotEqual(GameResult.InProgress, _rules.CheckResult(board, p));
+            return slowest;
+        });
         Assert.True(slowest < TimeSpan.FromSeconds(2), $"slowest move {slowest.TotalSeconds:0.0}s");
     }
 }

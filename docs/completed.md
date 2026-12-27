@@ -5,6 +5,8 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 ## 2026-12-27
 
 - **Truco (Argentina).** Added the two-player and partnership game to 30 on the shared Spanish card table with separate Envido and Truco bets and computer players that sample unseen cards.
+- [x] **Tests on a busy PC** (2026-12-27): time limits on computer players are tried three times (`Timing.Within`), and tests that wait for a timer leave xUnit's test threads (`Timing.LeaveTheTestQueue`), where they could wait half a minute behind other classes.
+- [x] **"1 moves"** in the move history (2026-12-27).
 - **Private hands in seats three to six.** Against the computer, a person in one of these seats was treated as the first player, and could be shown that hand instead of their own. Found while building Mus, and fixed for every game in `PieceVisibility.Viewer`.
 - **Mus (Basque Country, Spain).** Added an eight-king partnership game to 40 with repeated draws, four betting rounds, órdago, a shared card table and computers that sample unseen hands. Spain is on the tour. No evidence was found for Andorra.
 - [x] **Six Feathers: Report this question** (2026-12-27): a secondary button copies the question number, subject, text, choices and right answer for Barry to review. Nothing is sent anywhere.
@@ -416,6 +418,7 @@ Games whose play is unlike anything already here. Barry asked for all of them in
 - [x] **Hanahuda** (2026-12-27, Palau): the flower cards with Palau's sets, for two, three or two pairs. First to 2,000, 1,000 or 5,000, three levels (Medium wins about three games in four against Easy, Hard about seven in ten against Medium), a 3D table by the rock islands, help, history and tutorial. Two drafts by Copilot, then rewritten.
 - [x] **A source for each game's origin** (2026-12-27): the world map and the timeline link to where each game's place and date can be read about (`Core/World/GameSources.cs`, 161 games; three have none). 14 games and variants that had no year now have a first-record date with its source. Chosen from the history pages by Copilot, checked by Claude.
 - [x] **Mangola** (2026-12-27): the four-row sowing game of DR Congo, played as far as Bangui, as a rule set of Omweso. The Central African Republic now has a game.
+- [x] **Konter a Matt** (2026-12-27, Luxembourg): the trick game with three queens that are always trumps, on the shared card table (`KonterRules`). Announcements, lines crossed out and added, nine or five lines, a cloth with roses and the old town on its cliffs. The leaflet its Wikipedia rules come from is no longer online.
 
 ## 22. World map and timeline
 

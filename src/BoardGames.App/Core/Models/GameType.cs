@@ -170,5 +170,6 @@ public enum GameType
     Okey101,
     RemiEtalat,
     Mus,
-    Truco
+    Truco,
+    Konter
 }

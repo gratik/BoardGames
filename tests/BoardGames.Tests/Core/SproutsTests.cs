@@ -91,19 +91,25 @@ public class SproutsTests
     [Fact]
     public void TheComputer_IsQuick_OnThreeSpots()
     {
-        var (rules, board) = NewGame(0, 2);
-        var toMove = Player.X;
         long slowest = 0;
         int lines = 0;
-        while (rules.CheckResult(board) == GameResult.InProgress && lines < 20)
+        Timing.Within(TimeSpan.FromMilliseconds(4000), () =>
         {
-            var sw = Stopwatch.StartNew();
-            var move = rules.ChooseAiMove(board, toMove, Difficulty.Hard)!.Value;
-            slowest = Math.Max(slowest, sw.ElapsedMilliseconds);
-            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, toMove);
-            toMove = toMove == Player.X ? Player.O : Player.X;
-            lines++;
-        }
+            var (rules, board) = NewGame(0, 2);
+            var toMove = Player.X;
+            slowest = 0;
+            lines = 0;
+            while (rules.CheckResult(board) == GameResult.InProgress && lines < 20)
+            {
+                var sw = Stopwatch.StartNew();
+                var move = rules.ChooseAiMove(board, toMove, Difficulty.Hard)!.Value;
+                slowest = Math.Max(slowest, sw.ElapsedMilliseconds);
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, toMove);
+                toMove = toMove == Player.X ? Player.O : Player.X;
+                lines++;
+            }
+            return TimeSpan.FromMilliseconds(slowest);
+        });
         Assert.InRange(lines, 6, 8);
         Assert.True(slowest < 4000, $"slowest {slowest} ms");
     }

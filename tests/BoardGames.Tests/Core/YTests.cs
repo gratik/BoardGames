@@ -144,18 +144,23 @@ public class YTests
     [InlineData(Difficulty.Hard)]
     public void TheComputer_PlaysWholeGames_Quickly(Difficulty difficulty)
     {
-        var board = Empty();
-        var p = Player.X;
         var slowest = TimeSpan.Zero;
-        while (_rules.CheckResult(board) == GameResult.InProgress)
+        Timing.Within(TimeSpan.FromSeconds(5), () =>
         {
-            var watch = Stopwatch.StartNew();
-            int to = _rules.ChooseAiMove(board, p, difficulty)!.Value;
-            slowest = watch.Elapsed > slowest ? watch.Elapsed : slowest;
-            Assert.Contains(to, _rules.GetValidDestinations(board, -1, p));
-            _rules.ExecuteMove(board, -1, to, p);
-            p = p == Player.X ? Player.O : Player.X;
-        }
+            var board = Empty();
+            var p = Player.X;
+            slowest = TimeSpan.Zero;
+            while (_rules.CheckResult(board) == GameResult.InProgress)
+            {
+                var watch = Stopwatch.StartNew();
+                int to = _rules.ChooseAiMove(board, p, difficulty)!.Value;
+                slowest = watch.Elapsed > slowest ? watch.Elapsed : slowest;
+                Assert.Contains(to, _rules.GetValidDestinations(board, -1, p));
+                _rules.ExecuteMove(board, -1, to, p);
+                p = p == Player.X ? Player.O : Player.X;
+            }
+            return slowest;
+        });
         Assert.True(slowest < TimeSpan.FromSeconds(5), $"slowest move {slowest.TotalSeconds:0.0}s");
     }
 }

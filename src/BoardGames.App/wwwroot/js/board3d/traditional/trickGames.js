@@ -13,6 +13,20 @@ export const sueca = cardTable({
     pattern: band(44, (ctx, k) => { ctx.fillStyle = '#e9eef4'; ctx.fillRect(-20, -14, 40, 28); ctx.fillStyle = k % 2 ? '#2b62a0' : '#d9a520'; diamond(ctx, 11); }),
 });
 
+// Luxembourg: slate blue, with the capital's roses round the edge.
+export const konter = cardTable({
+    name: 'konter', hand: 6, perRow: 6, mirror: true, cloth: '#2f4a5e', border: '#efe6d6', wood: ['#7c5230', '#3c2413'],
+    pattern: band(66, (ctx, k) => {
+        ctx.fillStyle = '#5f8a57';
+        for (const side of [-1, 1]) { ctx.save(); ctx.rotate(side * 0.35); ctx.beginPath(); ctx.ellipse(side * 19, 3, 9, 5, 0, 0, 7); ctx.fill(); ctx.restore(); }
+        ctx.fillStyle = k % 2 ? '#c8323c' : '#e9a5a0';
+        for (let p = 0; p < 5; p++) { ctx.save(); ctx.rotate(p * Math.PI * 0.4); ctx.beginPath(); ctx.arc(0, -7, 7, 0, 7); ctx.fill(); ctx.restore(); }
+        ctx.strokeStyle = 'rgba(70, 12, 20, 0.55)'; ctx.lineWidth = 1.6; ctx.beginPath();
+        for (let a = 0; a < 11; a += 0.4) ctx.lineTo(Math.cos(a) * a * 0.75, Math.sin(a) * a * 0.75);
+        ctx.stroke();
+    }),
+});
+
 // A Levantine table: deep green with an eight-pointed star border.
 export const tarneeb = cardTable({
     name: 'tarneeb', hand: 13, mirror: true, cloth: '#17493f', border: '#d9b45a', wood: ['#4a2e1a', '#22140a'],

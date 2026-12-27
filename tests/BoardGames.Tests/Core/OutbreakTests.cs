@@ -175,21 +175,26 @@ public class OutbreakTests
     [InlineData(Difficulty.Hard)]
     public void TheComputer_PlaysWholeGames_Legally_AndQuickly(Difficulty difficulty)
     {
-        var board = NewGame();
-        var p = Player.X;
         var slowest = TimeSpan.Zero;
-        for (int ply = 0; ply < 300 && _rules.CheckResult(board, p) == GameResult.InProgress; ply++)
+        Timing.Within(TimeSpan.FromSeconds(5), () =>
         {
-            if (!OutbreakRules.CanMove(board, p)) { p = p == Player.X ? Player.O : Player.X; continue; }
-            var watch = Stopwatch.StartNew();
-            int move = _rules.ChooseAiMove(board, p, difficulty)!.Value;
-            slowest = watch.Elapsed > slowest ? watch.Elapsed : slowest;
-            int from = move / 10000 - 1, to = move % 10000;
-            Assert.Contains(to, _rules.GetValidDestinations(board, from, p));
-            _rules.ExecuteMove(board, from, to, p);
-            p = p == Player.X ? Player.O : Player.X;
-        }
-        Assert.NotEqual(GameResult.InProgress, _rules.CheckResult(board, p));
+            var board = NewGame();
+            var p = Player.X;
+            slowest = TimeSpan.Zero;
+            for (int ply = 0; ply < 300 && _rules.CheckResult(board, p) == GameResult.InProgress; ply++)
+            {
+                if (!OutbreakRules.CanMove(board, p)) { p = p == Player.X ? Player.O : Player.X; continue; }
+                var watch = Stopwatch.StartNew();
+                int move = _rules.ChooseAiMove(board, p, difficulty)!.Value;
+                slowest = watch.Elapsed > slowest ? watch.Elapsed : slowest;
+                int from = move / 10000 - 1, to = move % 10000;
+                Assert.Contains(to, _rules.GetValidDestinations(board, from, p));
+                _rules.ExecuteMove(board, from, to, p);
+                p = p == Player.X ? Player.O : Player.X;
+            }
+            Assert.NotEqual(GameResult.InProgress, _rules.CheckResult(board, p));
+            return slowest;
+        });
         Assert.True(slowest < TimeSpan.FromSeconds(5), $"slowest move {slowest.TotalSeconds:0.0}s");
     }
 }

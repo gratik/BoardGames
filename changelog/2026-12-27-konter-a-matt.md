@@ -1,0 +1,1 @@
+- New: Konter a Matt, Luxembourg's own card game for two pairs, where three queens are always trumps and holding them raises the stakes

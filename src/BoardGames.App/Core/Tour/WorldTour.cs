@@ -195,6 +195,8 @@ public static class WorldTour
                 "Four cards have four chances to win in Mus. A hand full of aces can lose the first contest and sweep the second."),
             new(GameType.Sueca, "Portugal", "Traditional",
                 "Played in every café from Lisbon to Luanda, by partners who may not say a word. The seven outranks the king, and the queen comes below the jack."),
+            new(GameType.Konter, "Luxembourg", "Traditional",
+                "Three queens are trumps in every hand. Hold them and you may say so, and the hand counts double or triple, for you or against you."),
             new(GameType.Briscola, "Italy", "Traditional",
                 "Every Italian bar has a worn pack of forty cards behind the counter. Briscola needs no arithmetic beyond 61, and Malta plays it as Bixkla."),
             new(GameType.Zole, "Latvia", "Traditional",
