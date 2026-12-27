@@ -20,7 +20,7 @@ const CALLS = ['Hand', 'Truco', 'Retruco', 'Vale cuatro'];
 /** Everything on the slate. */
 function slate(state) {
     const n = numbers(state), stage = n(STAGE), worth = n(WORTH), asked = stage === 2 ? 1 : 0;
-    const envido = n(PAID) ? [n(BEST) ? `${n(VALUE)}` : 'Refused', `+${n(PAID)}`, n(PAYEE) - 1, 0]
+    const envido = n(PAID) ? [n(BEST) ? `${n(VALUE)}` : '', `+${n(PAID)}`, n(PAYEE) - 1, 0]
         : stage === 3 ? ['', `For ${n(OFFER)}?`, -1, 1] : ['', '', -1, 0];
     return { score: [n(SCORE), n(SCORE + 1)], partners: state.players === 4, colours: (state.colours ?? []).slice(0, 4),
         stake: [CALLS[Math.max(0, worth - 1 + asked)], !worth ? '' : asked ? `For ${worth + 1}?` : n(HAND_SIDE) ? `+${worth}` : `${worth}`, n(HAND_SIDE) - 1, asked],
@@ -34,7 +34,7 @@ function drawSlate(ctx, w, h, s) {
         const ink = live ? INK : note ? CHALK : 'rgba(255,251,234,0.5)';
         if (live) c.panel(0.3, y - 0.36, W - 0.6, 0.72, GOLD, 0.1);
         c.say(name, 0.4, y + 0.02, 0.44, ink, { align: 'left' });
-        if (middle) c.say(middle, 2.42, y + 0.02, middle.length > 3 ? 0.32 : 0.46, GOLD);
+        if (middle) c.say(middle, 2.42, y + 0.02, 0.46, GOLD);
         c.say(note, W - 0.4, y + 0.02, 0.44, ink, { align: 'right' });
         if (side >= 0) c.side(side, 3.2, y, 0.17);
     };
