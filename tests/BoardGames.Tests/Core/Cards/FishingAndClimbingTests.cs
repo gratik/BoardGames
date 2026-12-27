@@ -213,6 +213,8 @@ public class FishingAndClimbingTests
         Assert.False(Has(new MurlanRules(), "3S 4S 5S 6S", Combo.Run, 4));
         Assert.True(Has(new MurlanRules(), "TS JS QS KS AS", Combo.Run, 5));
         Assert.False(Has(new MurlanRules(), "JS QS KS AS 2S", Combo.Run, 5));
+        Assert.True(Has(new MurlanRules(), "AS 2S 3S 4S 5S", Combo.Run, 5)); // the 2 is low there
+        Assert.False(Has(new TienLenRules(), "AS 2S 3S", Combo.Run, 3));
         Assert.True(Has(new TienLenRules(), "3S 4H 5S", Combo.Run, 3));
         Assert.True(Has(new TienLenRules(), "3S 3H 4S 4H 5S 5H", Combo.PairRun, 3));
         Assert.True(Has(new DouDizhuRules(), "3S 3H 3D 4S 4H 4D 7S 8S", Combo.TripleAndSingle, 2));
@@ -275,6 +277,8 @@ public class FishingAndClimbingTests
     {
         var rules = new DouDizhuRules();
         var board = Dealt(rules, 3);
+        Assert.Contains("face up to you", rules.DescribePhase(board, (Player)(Read(board).Turn + 1)));
+        Arrange(board, x => x.Turn = 1);
         Play(rules, board, DouDizhuRules.Bid + 3);
         var t = Read(board);
         Assert.Equal((1, 20), (DouDizhuRules.Landlord(t), t.Hands[1].Count));
@@ -304,5 +308,175 @@ public class FishingAndClimbingTests
         t = Read(board);
         Assert.Equal((MurlanRules.GiveStage, 0), (t.Stage, t.Turn));
         Assert.All(rules.Moves(t), m => Assert.InRange(ClimbingRules.RankOf(m - MurlanRules.Give), 0, 7));
+    }
+
+    // ── More rule sets ──────────────────────────────────────────────
+
+    [Theory]
+    [InlineData(5, 4, 9, 4)]
+    [InlineData(6, 4, 10, 0)]
+    [InlineData(6, 3, 12, 4)]
+    [InlineData(5, 2, 18, 4)]
+    [InlineData(0, 3, 3, 4)]
+    public void Scopone_DealsEverythingAtOnce(int variant, int players, int each, int table)
+    {
+        var t = Read(Dealt(new ScopaRules(), players, variant));
+        Assert.All(t.Hands.Take(players), h => Assert.Equal(each, h.Count));
+        Assert.Equal((table, variant == 0 ? 27 : 0), (t.Table.Count(c => c >= 0), t.Stock.Count));
+    }
+
+    [Fact]
+    public void Scopa_AnAceTakesAll_ButOnlyTheAceWhenThereIsOne()
+    {
+        var rules = new ScopaRules();
+        Assert.Equal([3], rules.Takes(Read(With(rules, 2, 4, "7S 3H KC", "AS", "AD")), C("AD")).Select(l => l.Count));
+        Assert.Equal([[C("AC")]], rules.Takes(Read(With(rules, 2, 4, "7S 3H AC", "AS", "AD")), C("AD")));
+        Assert.Empty(rules.Takes(Read(With(rules, 2, 0, "7S 3H KC", "AS", "AD")), C("AD")));
+    }
+
+    [Fact]
+    public void Scopa_TheNapolaRunsFromTheAceOfCoins()
+    {
+        var t = new CardTable(2, 3);
+        foreach (int c in Pack("AD 2D 3D 4D 6D")) t.Where[c] = 2;
+        t.Where[C("5D")] = 1;
+        Assert.Equal((1, 4), ScopaRules.CoinRun(t));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Chkobba_TheCardCutIsKept_OrLaidOnTheTable(bool keep)
+    {
+        var rules = new ChkobbaRules();
+        var board = Dealt(rules, 2);
+        var t = Read(board);
+        Assert.Equal((ChkobbaRules.CutStage, 1, 0), (t.Stage, t.Hands[1].Count, t.Hands[0].Count));
+        int cut = t.Hands[1][0];
+        Play(rules, board, keep ? ChkobbaRules.Keep : cut);
+        t = Read(board);
+        Assert.Equal((3, 3, 4, 30), (t.Hands[0].Count, t.Hands[1].Count, t.Table.Count(c => c >= 0), t.Stock.Count));
+        Assert.Equal((keep, !keep), (t.Hands[1].Contains(cut), t.Table.Contains(cut)));
+        Assert.Equal((FishingRules.PlayStage, 1), (t.Stage, t.Turn));
+    }
+
+    [Fact]
+    public void RoyalCasino_CourtCardsHaveNumbers_AndAnAceIsAlsoFourteen()
+    {
+        var rules = new CasinoRules();
+        var t = Read(With(rules, 2, 3, "8S 5H KC", "AS", "KD AD QS"));
+        Assert.Equal([3], rules.Acts(t, C("KD")).Where(a => a.Into < 0).Select(a => a.Cards.Count)); // the king, and 8 + 5
+        t = Read(With(rules, 2, 3, "QH 5H", "AS", "KD AD"));
+        Assert.Contains(rules.Acts(t, C("AD")), a => a.Into >= 0 && a.Value == 13 && a.Cards.SequenceEqual(Pack("QH")));
+        t = Read(With(rules, 2, 3, "KC AS 9D 5D", "2S", "AD"));
+        // As 14: 9 + 5, and either the ace alone or the king with it.
+        Assert.Contains(rules.Acts(t, C("AD")), a => a.Cards.ToHashSet().SetEquals(Pack("KC AS 9D 5D")));
+        Assert.Contains(rules.Acts(t, C("AD")), a => a.Cards.SequenceEqual(Pack("AS")));
+    }
+
+    [Fact]
+    public void Durak_WithSix_TheDealersLastCardShowsTrumps()
+    {
+        var t = Read(Dealt(new DurakRules(), 6));
+        Assert.All(t.Hands.Take(6), h => Assert.Equal(6, h.Count));
+        Assert.Equal((0, -1), (t.Stock.Count, t.Turned));
+        Assert.Contains(t.Hands[0], c => t.Where[c] == CardTable.InHand + 1 && Card.Suit(c) == DurakRules.Trumps(t));
+    }
+
+    [Fact]
+    public void Durak_ATrumpMayBeShown_ToPassTheAttackOn_Once()
+    {
+        var rules = new DurakRules();
+        var board = Bout(rules, 3, 2, "7H KC", "7S 8C", "TD TH JS");
+        Play(rules, board, C("7H"));
+        Assert.Contains(DurakRules.Show, rules.Moves(Read(board)));
+        Play(rules, board, DurakRules.Show);
+        var t = Read(board);
+        Assert.Equal((2, 2, 1), (t.Turn, DurakRules.Defender(t), DurakRules.Attacker(t)));
+        Assert.Contains(C("7S"), t.Hands[1]);
+        Assert.DoesNotContain(DurakRules.Show, rules.Moves(t));
+    }
+
+    [Fact]
+    public void Durak_Teams_NeverAttackAPartner_AndLoseTogether()
+    {
+        var rules = new DurakRules();
+        var board = Bout(rules, 4, 3, "7H", "9H", "8C 6D", "TD");
+        Play(rules, board, C("7H"));
+        Play(rules, board, 100 + C("9H"));
+        // Both are out. The other team's turn comes round to their partners: seat 3 attacks seat 2.
+        var t = Read(board);
+        Assert.Equal((3, 2), (DurakRules.Attacker(t), DurakRules.Defender(t)));
+        Play(rules, board, C("TD"));
+        Play(rules, board, DurakRules.TakeUp);
+        Assert.Equal(GameResult.OWins, rules.CheckResult(board));
+    }
+
+    [Fact]
+    public void Zsir_WithThree_TwoWhoAreLevelBothScore()
+    {
+        var rules = new ZsirRules();
+        var board = Dealt(rules, 3);
+        Assert.Equal(18, Read(board).Stock.Count);
+        Arrange(board, t => { t.Stock.Clear(); SetHands(t, "9S", "KS", "8D"); t.Numbers[CardTable.Free + 4] = 40; t.Numbers[CardTable.Free + 5] = 40; });
+        Play(rules, board, C("KS")); Play(rules, board, C("8D")); Play(rules, board, C("9S"));
+        var end = Read(board);
+        Assert.Equal((1, 1, 0), (end.Score(0), end.Score(1), end.Score(2)));
+    }
+
+    [Theory]
+    [InlineData("AS 8H 9D 7C", 1)] // the eight holds against a seven
+    [InlineData("AS 8H AD 7C", 3)] // the ace beats the eight, and the seven the ace
+    public void Sedma_ASevenDoesNotBeatAWildEight(string cards, int taker)
+    {
+        var rules = new ZsirRules();
+        var played = Pack(cards);
+        var board = Dealt(rules, 4, 3);
+        Arrange(board, t => { t.Stock.Clear(); for (int s = 0; s < 4; s++) { t.Hands[s].Clear(); t.Hands[s].Add(played[s]); } t.Turn = t.Leader = 0; });
+        foreach (int c in played) Play(rules, board, c);
+        Assert.Equal(taker + 1, Read(board).Where[played[0]]);
+    }
+
+    [Fact]
+    public void Murlan_WhenTwoReachTheTargetTogether_TheyPlayOnToTheNext()
+    {
+        var rules = new MurlanRules();
+        var board = Dealt(rules, 4);
+        GameResult With(int a, int b) => rules.CheckResult(Arrange(board, t => { t.Stage = CardRules.DealStage; t.SetScore(0, a); t.SetScore(1, b); }));
+        Assert.Equal(GameResult.InProgress, With(22, 21));
+        Assert.Equal(GameResult.XWins, With(31, 28));
+        Assert.Equal(GameResult.Draw, With(52, 51));
+    }
+
+    [Fact]
+    public void TienLen_CardsAreTraded_ByThePlacesOfTheHandBefore()
+    {
+        var rules = new TienLenRules();
+        var board = Dealt(rules, 4, 4);
+        // Seat 2 was first, 0 second, 3 third and 1 last.
+        Arrange(board, t => { t.Stage = CardRules.DealStage; t.SetScore(4, 3); t.SetScore(5, 12); t.Turn = 1; });
+        rules.ExecuteMove(board, CardRules.DealFrom + 4, CardTable.StockCell, Player.O);
+        var t = Read(board);
+        Assert.Equal((TienLenRules.GiveStage, 2, 14, 11, 15, 12), (t.Stage, t.Turn, t.Hands[0].Count, t.Hands[1].Count, t.Hands[2].Count, t.Hands[3].Count));
+        for (int k = 0; k < 3; k++) Play(rules, board, rules.Moves(Read(board))[0]);
+        t = Read(board);
+        Assert.Equal((ClimbingRules.PlayStage, 2), (t.Stage, t.Turn));
+        Assert.All(t.Hands, h => Assert.Equal(13, h.Count));
+    }
+
+    [Fact]
+    public void TienLen_FourTwosWinAtOnce()
+    {
+        var rules = new TienLenRules();
+        for (int seed = 0; seed < 4000; seed++)
+        {
+            var t = Read(Dealt(rules, 4, 3, seed));
+            int lucky = Enumerable.Range(0, 4).FirstOrDefault(s => t.Hands[s].Count(c => Card.Rank(c) == 2) == 4, -1);
+            Assert.Equal(lucky < 0, t.Stage == ClimbingRules.PlayStage);
+            if (lucky < 0) continue;
+            Assert.Equal(3, t.Score(lucky));
+            return;
+        }
+        Assert.Fail("no such deal");
     }
 }

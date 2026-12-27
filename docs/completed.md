@@ -486,6 +486,13 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Jass** (2026-12-27): three more forms as rule sets: Differenzler, Coiffeur and Sidi Barrani. Schieber now ends the moment a side reaches the target.
 - [x] **Five Hundred** (2026-12-27): tables for three (33 cards), five (a card is called for a secret partner) and six (three against three, 63 cards).
 - [x] **Tarok** (2026-12-27): the game for four with a called king and the solo games; announcing bonuses and doubling them (*kontra* up to 16 times); bidding a valat; radli, as two rule sets; and taroks laid away face up.
+- [x] **Scopa and Chkobba** (2026-12-27): three players; the cut card of Chkobba, kept or laid on the table; and rule sets with the napola and the king of coins, with an ace that takes all, and Scopone with all the cards dealt out (four of them to the table, or none).
+- [x] **Casino** (2026-12-27): Royal Casino as a rule set, with court cards worth 11 to 13 and the ace 1 or 14.
+- [x] **Durak** (2026-12-27): five and six players, passing on by just showing a trump, and two teams of two or three.
+- [x] **Zsírozás** (2026-12-27): three players, and Sedma with wild eights.
+- [x] **Murlan** (2026-12-27): runs with 2s and aces at the low end, no exchange when the last player holds both jokers, and playing on to 31, 41 and 51 after a tie: a written source was found.
+- [x] **Tiến lên** (2026-12-27): rule sets in which four 2s win at once, and in which cards are traded after each hand.
+- [x] **Dou Dizhu** (2026-12-27): a card dealt face up now decides who bids first.
 
 ## Modern games (from 2026-12-24)
 

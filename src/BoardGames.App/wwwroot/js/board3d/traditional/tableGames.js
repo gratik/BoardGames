@@ -15,9 +15,13 @@ const climbing = { slots: 20, table: row };
 
 const dots = (colours, r, step) => band(step, (ctx, k) => { ctx.fillStyle = colours[k % colours.length]; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); });
 
+/** Three cards each, or in Scopone the whole pack at once. */
+const scopone = state => (state.variant ?? 0) >= 5;
+const scopaHand = state => scopone(state) ? { 4: 10, 3: 13 }[state.players] ?? 20 : 3;
+
 // Naples: a warm wine red with a wave along the edge.
 export const scopa = cardTable({
-    name: 'scopa', pack: 'Latin', hand: 3, mirror: true, cloth: '#7c2f2a', border: '#f0dfb4', wood: ['#8a5a30', '#4a2c14'], ...fishing,
+    name: 'scopa', pack: 'Latin', mirror: true, cloth: '#7c2f2a', border: '#f0dfb4', wood: ['#8a5a30', '#4a2c14'], ...fishing, hand: scopaHand, perRow: state => scopone(state) ? 10 : 4,
     pattern: band(48, ctx => { ctx.strokeStyle = 'rgba(240, 223, 180, 0.8)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(-12, 0, 12, Math.PI, 0); ctx.arc(12, 0, 12, Math.PI, 0, true); ctx.stroke(); }),
 });
 
@@ -56,7 +60,7 @@ export const murlan = cardTable({
 
 // Vietnam: jade green and bamboo.
 export const tienLen = cardTable({
-    name: 'tienlen', hand: 13, cloth: '#1f6b58', border: '#e8cf7a', wood: ['#b8924a', '#6a4e22'], ...climbing,
+    name: 'tienlen', hand: 15, cloth: '#1f6b58', border: '#e8cf7a', wood: ['#b8924a', '#6a4e22'], ...climbing,
     pattern: band(60, (ctx, k) => { ctx.strokeStyle = '#e8cf7a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(22, 0); ctx.moveTo(0, -8); ctx.lineTo(0, 8); ctx.stroke(); }),
 });
 
