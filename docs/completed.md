@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
+- [x] **Rattletrap, the end told too soon** (2026-12-27): the move list, the result line, the tune, the records and the commentary now wait until the marble is down.
 - [x] **Sho with leftover steps** (2026-12-27): a second rule set after Wikipedia's special rules. Killing a side's last stack ends the turn, and what a stack doesn't need to get home moves another.
 - **Orchard Echo** refuses clues that are irregular forms or other spellings of an open word, such as "mice" for "mouse" (`OtherForms`). Only new clues are checked this way, so saved games still replay.
 

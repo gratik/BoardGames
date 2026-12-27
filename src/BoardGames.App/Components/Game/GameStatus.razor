@@ -54,6 +54,9 @@
     /// <summary>The game engine providing current state.</summary>
     [Parameter, EditorRequired] public IGameEngine Engine { get; set; } = default!;
     [Parameter] public bool IsAiThinking { get; set; }
+    /// <summary>The game is over, but the board is still showing how: say nothing yet.</summary>
+    [Parameter] public bool Held { get; set; }
+    private GameResult Result => Held ? GameResult.InProgress : Engine.Result;
     /// <summary>A game played alone (patience): one plate, and the result is solved or stuck rather than a win for a side.</summary>
     [Parameter] public Board? RoleBoard { get; set; }
     [Parameter] public Player RoleViewer { get; set; }
@@ -97,9 +100,9 @@
 
     private RenderFragment PlayerPlate(Player side, string name, string color) => __builder =>
     {
-        bool playing = Engine.Result == GameResult.InProgress;
-        bool active = playing && (Engine.Rules is BoardGames.App.Core.Interfaces.IHostedPlay ? Engine.GameType == GameType.KnowYourOnions && KnowYourOnionsRules.Answering(Engine.Board) == side : Engine.CurrentPlayer == side);
-        bool won = Engine.WonBy(side);
+        bool playing = Result == GameResult.InProgress;
+        bool active = playing && !Held && (Engine.Rules is BoardGames.App.Core.Interfaces.IHostedPlay ? Engine.GameType == GameType.KnowYourOnions && KnowYourOnionsRules.Answering(Engine.Board) == side : Engine.CurrentPlayer == side);
+        bool won = !Held && Engine.WonBy(side);
         // Pieces this player took are the ones the other side lost (two-player games only).
         var taken = side == Player.X ? _lostO : side == Player.O ? _lostX : [];
         var takenOwner = side == Player.X ? Player.O : Player.X;
@@ -161,19 +164,20 @@
         return (parts[0].Substring(0, 1) + parts[^1].Substring(0, 1)).ToUpper();
     }
 
-    private string StatusText => Solo ? SoloText : Engine.Result switch
+    private string StatusText => Solo ? SoloText : Result switch
     {
         var r when r.Winner() != Player.None => $"{Engine.WinnerNames(NameOf)} {(Engine.WinnerNames(NameOf) == NameOf(r.Winner()) ? "wins" : "win")}!{Because} 🎉",
         GameResult.SharedWin => $"Everyone wins! {Engine.ResultReason}",
         GameResult.SharedLoss => $"Everyone loses. {Engine.ResultReason}",
         GameResult.Draw  => Engine.ResultReason is { } reason ? $"Draw — {reason.ToLowerInvariant()}" : "It's a draw!",
+        _ when Held => "The marble is running…",
         _ when Engine.Rules is BoardGames.App.Core.Interfaces.IHostedPlay => MoveCount == 0 ? "Ready when you are" : "On air", // the show's panel says who is to act
         _ => IsAiThinking
                 ? $"{NameOf(Engine.CurrentPlayer)} is thinking…"
                 : $"{NameOf(Engine.CurrentPlayer)}'s turn"
     };
 
-    private string SoloText => Engine.Result switch
+    private string SoloText => Result switch
     {
         GameResult.XWins => Engine.GameType switch
         {
@@ -196,7 +200,7 @@
     /// <summary>" (checkmate)" when the rules gave a reason for the win.</summary>
     private string Because => Engine.ResultReason is { } reason ? $" ({reason.ToLowerInvariant()})" : "";
 
-    private string StatusIcon => Engine.Result switch
+    private string StatusIcon => Result switch
     {
         GameResult.OWins when Solo => Engine.GameType == GameType.PegSolitaire ? "📍" : "🃏",
         GameResult.SharedLoss => "🔥",
@@ -211,11 +215,11 @@
             ? ("●", true)
             : GameCatalog.TurnIcon(Engine.GameType, Engine.CurrentPlayer);
 
-    private bool IconTinted => Engine.Result == GameResult.InProgress && TurnIcon.Tinted;
+    private bool IconTinted => Result == GameResult.InProgress && TurnIcon.Tinted;
 
     private string TurnColor => ColourOf(Engine.CurrentPlayer);
 
-    private string StatusClass => Engine.Result switch
+    private string StatusClass => Result switch
     {
         GameResult.SharedWin => "status-win",
         GameResult.SharedLoss => "status-loss",

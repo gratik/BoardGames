@@ -49,7 +49,7 @@ else
     var moves = ViewModel.Engine.MoveHistory.Count;
     <div class="result-card @(ViewModel.Engine.Result.IsShared() ? "result-crew" : winner is null ? "result-draw" : winnerSide == Player.X ? "result-x" : "result-o")"
          role="dialog" aria-labelledby="result-title" aria-live="polite"
-         style="--result-color:@((ViewModel.Engine.Result == GameResult.SharedWin ? "#288264" : ViewModel.Engine.Result == GameResult.SharedLoss ? "#c34e24" : winnerSide == Player.None ? ViewModel.PlayerXColor : ViewModel.ColourOf(winnerSide)) + ResultWait)">
+         style="--result-color:@((ViewModel.Engine.Result == GameResult.SharedWin ? "#288264" : ViewModel.Engine.Result == GameResult.SharedLoss ? "#c34e24" : winnerSide == Player.None ? ViewModel.PlayerXColor : ViewModel.ColourOf(winnerSide)))">
         <button class="result-close" aria-label="Close" title="Close" @onclick="DismissResult">✕</button>
         <div class="result-emblem" aria-hidden="true">@(ViewModel.Engine.Result == GameResult.SharedWin ? "🏆" : ViewModel.Engine.Result == GameResult.SharedLoss ? "🔥" : winner is null ? "🤝" : ViewModel.IsSolo && winnerSide == Player.O ? "↻" : "🏆")</div>
         <div class="result-body">
@@ -378,7 +378,7 @@ else
                             GameMode.PvP when ViewModel.Engine.Result == GameResult.InProgress => ViewModel.Engine.CurrentPlayer,
                             _ => Player.None
                         })"
-                        Outcome="@(ViewModel.Engine.Result != GameResult.InProgress && (ViewModel.IsSolo || PlayOptions.Team(ViewModel.SelectedGame)) ? ViewModel.ResultTitle : null)" Engine="ViewModel.Engine" Solo="ViewModel.IsSolo" IsAiThinking="@ViewModel.IsAiThinking" PlayerXName="@ViewModel.PlayerXName" PlayerOName="@ViewModel.PlayerOName" PlayerXColor="@ViewModel.PlayerXColor" PlayerOColor="@ViewModel.PlayerOColor" TraditionalStones="@ViewModel.Graphics.TraditionalStones" Players="ViewModel.PlayersInPlay" />
+                        Outcome="@(ViewModel.Engine.Result != GameResult.InProgress && (ViewModel.IsSolo || PlayOptions.Team(ViewModel.SelectedGame)) ? ViewModel.ResultTitle : null)" Engine="ViewModel.Engine" Held="ViewModel.ResultHeld" Solo="ViewModel.IsSolo" IsAiThinking="@ViewModel.IsAiThinking" PlayerXName="@ViewModel.PlayerXName" PlayerOName="@ViewModel.PlayerOName" PlayerXColor="@ViewModel.PlayerXColor" PlayerOColor="@ViewModel.PlayerOColor" TraditionalStones="@ViewModel.Graphics.TraditionalStones" Players="ViewModel.PlayersInPlay" />
             @if (ViewModel.ActivePersonality is { } persona && ViewModel.Banter is { } banterLine)
             {
                 <p class="banter" aria-live="polite"><span class="banter-face" aria-hidden="true">@persona.Icon</span> <strong>@persona.Name:</strong> “@banterLine”</p>
@@ -609,13 +609,13 @@ else
     </div>
     <div class="stats-column">
         <StatsPanel @ref="_statsPanel" ActiveMode="ViewModel.Mode" OnReset="ViewModel.ResetRecordsAsync" />
-        <ProgressPanel Progress="ViewModel.Progress" Game="ViewModel.SelectedGame" Expanded="ViewModel.ShowAchievements" OnToggle="ViewModel.ToggleAchievements" OnRewards="ViewModel.ToggleRewards" />
+        <ProgressPanel Progress="ViewModel.ShownProgress" Game="ViewModel.SelectedGame" Expanded="ViewModel.ShowAchievements" OnToggle="ViewModel.ToggleAchievements" OnRewards="ViewModel.ToggleRewards" />
         <MoveHistory History="ViewModel.Engine.MoveHistory"
                      Outcome="@(ViewModel.SecretHomeworlds && ViewModel.Engine.Result != GameResult.InProgress ? ViewModel.ResultTitle : null)"
                      Game="ViewModel.SelectedGame"
                      Movers="ViewModel.Engine.MoveMovers"
                      HostName="@ViewModel.NameOf(Player.None)"
-                     Notations="ViewModel.Engine.MoveNotations"
+                     Notations="ViewModel.ShownNotations"
                      ReplayIndex="ViewModel.ReplayIndex"
                      ReplayPlaying="ViewModel.ReplayPlaying"
                      OnReplayGoTo="ViewModel.ReplayGoTo"
@@ -750,11 +750,8 @@ else
                                    && !ViewModel.IsWatchingTv // the TV banner shows each result
                                    && ViewModel.Gauntlet is null // and so does the gauntlet's
                                    && ViewModel.Night is null // and the games night's
+                                   && !ViewModel.ResultHeld
                                    && _dismissedResult != ResultKey;
-
-    /// <summary>Holds the card back, so that it doesn't tell how Rattletrap's last marble will land before it has.</summary>
-    private string ResultWait => ViewModel.SelectedGame == GameType.Rattletrap && ViewModel.Engine.MoveHistory is [.., var last] && last / 10000 - 1 is >= RattletrapRules.LetGoFrom and < TableGame.DealFrom
-        ? FormattableString.Invariant($";animation-delay:{RattletrapRules.LastRunSeconds(ViewModel.Engine.Board):0.0}s") : "";
 
     private void DismissResult() => _dismissedResult = ResultKey;
 
