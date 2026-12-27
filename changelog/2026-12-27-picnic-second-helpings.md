@@ -1,0 +1,1 @@
+- New: Picnic has a menu with second helpings, a card that copies one you laid earlier in the round

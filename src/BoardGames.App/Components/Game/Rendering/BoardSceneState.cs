@@ -271,6 +271,8 @@ public sealed record BoardSceneState
         int from = move / 10000 - 1, to = move % 10000;
         // A Weis kept quiet travels with the card played, and must look like any other card.
         if (engine.GameType == GameType.Jass && CardTable.IsHandCell(from - JassRules.SilentFrom)) from -= JassRules.SilentFrom;
+        // Which card a second helping will copy is nobody's business before the show.
+        if (engine.GameType == GameType.Picnic && from >= 0 && from < engine.Board.CellCount) return [from];
         // Firebreak button sources encode actions, including the secret shuffle seed.
         if (engine.GameType == GameType.Hanahuda && from >= HanahudaRules.EndFrom) return [];
         if (engine.GameType == GameType.Firebreak && from != -1) return [];
