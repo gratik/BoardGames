@@ -696,7 +696,7 @@ public static class GameCatalog
             Variants: TienLenRules.Variants.Select(v => new GameVariant(v, CardRules.Size)).ToList()),
         new(GameType.DouDizhu, "Dou Dizhu", typeof(DouDizhuRules), CardRules.Size,
             FirstSide: "First dealer", SecondSide: "Second seat",
-            Icon: "🃏", Tagline: "Fight the landlord: China's favourite, two farmers against one with three cards more",
+            Icon: "🃏", Tagline: "Fight the landlord: two or three farmers team up against one landlord",
             PlayerCounts: DouDizhuRules.PlayerCounts,
             Variants: DouDizhuRules.Variants.Select(v => new GameVariant(v, CardRules.Size)).ToList()),
         new(GameType.YutNori, "Yut Nori", typeof(YutNoriRules), RaceState.Size,

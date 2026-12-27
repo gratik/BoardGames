@@ -3,6 +3,7 @@
    board if WebGL / Babylon.js is unavailable. *@
 @using BoardGames.App.Components.Game.Rendering
 @using BoardGames.App.Core.Services
+@using BoardGames.App.Core.Services.Cards
 @inject IJSRuntime JSRuntime
 @implements IAsyncDisposable
 
@@ -85,6 +86,24 @@
         }
     </div>
 </div>
+
+@if (Engine.GameType == GameType.DouDizhu && ViewBoard.Players == 4 && IsHumanTurn())
+{
+    <div class="dou-hand">
+        @for (int k = 0; k < CardTable.HandSlots; k++)
+        {
+            int cell = CardTable.HandCell((int)Engine.CurrentPlayer - 1, k);
+            if (seen.GetCount(cell) == 0) break;
+            var owner = seen[cell];
+            var piece = seen.GetPiece(cell);
+            if (!PieceVisibility.IsVisible(Engine.GameType, cell, owner, piece, Engine.Result, Engine.Mode, Engine.CurrentPlayer, PlayerSide)) continue;
+            int face = (seen.GetCount(cell) - 1) % Card.WithJokers;
+            <button type="button" disabled="@(!canClick.Contains(cell))" aria-label="@Card.Name(face)" aria-pressed="@(piece == PieceType.King ? "true" : "false")"
+                    style="color:@(Card.IsRed(face) ? "#ae2029" : "#171921")"
+                    @onclick="() => HandleCellClick(cell)">@(Card.IsJoker(face) ? "★" : Card.Name(face))</button>
+        }
+    </div>
+}
 
 @code {
     [Parameter, EditorRequired] public IGameEngine Engine { get; set; } = default!;

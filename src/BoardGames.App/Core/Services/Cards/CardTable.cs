@@ -60,7 +60,11 @@ public sealed class CardTable
     /// <summary>The card turned up beside the stock, or −1.</summary>
     public int Turned { get; set; } = -1;
     /// <summary>Where each card seen so far is: 0 unseen, a seat + 1 for a card it took, <see cref="Gone"/>, or <see cref="InHand"/> + a seat + 1 for a card everyone knows it holds.</summary>
-    public int[] Where { get; private init; } = new int[Cards];
+    public int[] Where { get; private init; } = new int[TwoPacks];
+    // Keep the original 100 locations and stock offsets. Eight unused header cells
+    // hold public locations for the last eight physical cards of a second pack.
+    public const int TwoPacks = 2 * Card.WithJokers;
+    private const int ExtraWhere = 16;
     /// <summary>The cards the player to move has picked out, for plays of several cards.</summary>
     public HashSet<int> Picked { get; private init; } = [];
 
@@ -190,6 +194,7 @@ public sealed class CardTable
         var t = new CardTable(doubled ? 4 : board.Players, board.Variant) { Doubled = doubled };
         for (int k = 0; k < NumberCount; k++) t.Numbers[k] = Unfold(board.GetCount(NumberStart + k));
         for (int k = 0; k < Cards; k++) t.Where[k] = board.GetCount(WhereStart + k);
+        for (int k = Cards; k < TwoPacks; k++) t.Where[k] = board.GetCount(ExtraWhere + k - Cards);
         for (int k = 0; k < StockSlots && board.GetCount(StockStart + k) > 0; k++) t.Stock.Add(board.GetCount(StockStart + k) - 1);
         t.Turned = board.GetCount(TurnedCell) - 1;
         for (int k = 0; k < TableSlots; k++) t.Table[k] = board.GetCount(TableCell(k)) - 1;
@@ -210,6 +215,7 @@ public sealed class CardTable
     {
         for (int k = 0; k < NumberCount; k++) board.SetCount(NumberStart + k, Fold(Numbers[k]));
         for (int k = 0; k < Cards; k++) board.SetCount(WhereStart + k, Where[k]);
+        for (int k = Cards; k < TwoPacks; k++) board.SetCount(ExtraWhere + k - Cards, Where[k]);
         for (int k = 0; k < StockSlots; k++) board.SetCount(StockStart + k, k < Stock.Count ? Stock[k] + 1 : 0);
         Put(board, StockCell, Stock.Count, Player.None);
         Put(board, TurnedCell, Turned + 1, Player.None);
