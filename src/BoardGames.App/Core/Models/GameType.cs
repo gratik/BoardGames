@@ -162,6 +162,9 @@ public enum GameType
     PennyDrops,
     Muddle,
     Firebreak,
+    OrchardEcho,
+    EchoCave,
     KoiKoi,
+    Lafo,
     Hanahuda
 }

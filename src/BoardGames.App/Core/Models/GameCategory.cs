@@ -127,9 +127,11 @@ public static class GameCategories
         [GameType.Goofspiel] = GameCategory.Deduction,
 
         [GameType.Carrom] = GameCategory.Skill,
+        [GameType.Lafo] = GameCategory.Skill,
         [GameType.Timberstack] = GameCategory.Skill,
 
         [GameType.Minesweeper] = GameCategory.Puzzles,
+        [GameType.EchoCave] = GameCategory.Puzzles,
         [GameType.Nonogram] = GameCategory.Puzzles,
         [GameType.LetterMaze] = GameCategory.Puzzles,
 
@@ -195,6 +197,7 @@ public static class GameCategories
         [GameType.Firebreak] = GameCategory.Territory,
         [GameType.Landfall] = GameCategory.Territory,
         [GameType.Continents] = GameCategory.Capture,
+        [GameType.OrchardEcho] = GameCategory.Deduction,
         [GameType.BlackthornManor] = GameCategory.Deduction,
         [GameType.Muddle] = GameCategory.CardsAndTiles,
     };

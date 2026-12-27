@@ -54,7 +54,7 @@ function drawTile(ctx, t, w, h, faint) {
 function build(B, scene, mats, s) {
     const n = s.players ?? 2, W = MID + FW * 2 + 0.2, D = n > 2 ? FH * 2 + 0.3 : 6;
     const board = startBoard(B, scene, mats, {
-        name: `tilewright-${n}`, w: W, d: D, res: 80, wood: ['#4a5a66', '#2c3842', 17], beta: 0.45,
+        name: `tilewright-${n}${s.variant === 1 ? '-open' : ''}`, w: W, d: D, res: 80, wood: ['#4a5a66', '#2c3842', 17], beta: 0.45,
         draw: (ctx, px, res) => {
             speckle(ctx, W * res, D * res, '#d8c9ac', 'rgba(90,70,40,0.1)', 'rgba(255,255,255,0.14)', 16000);
             const box = (x, z, w, d, fill, r = 14) => { const [a, b] = px(x - w / 2, z + d / 2); ctx.fillStyle = fill; roundRect(ctx, a, b, w * res, d * res, r); ctx.fill(); };
@@ -65,6 +65,7 @@ function build(B, scene, mats, s) {
                     for (let c = 4 - r; c < 5; c++) { const [a, b] = inBoard('r', r, c); box(x + a, z + b, U * 0.92, U * 0.92, 'rgba(110,80,40,0.28)', 6); }
                     for (let c = 0; c < 5; c++) {
                         const [a, b] = inBoard('w', r, c), [q, t] = px(x + a - U * 0.46, z + b + U * 0.46);
+                        if (s.variant === 1) { box(x + a, z + b, U * 0.92, U * 0.92, 'rgba(90,100,110,0.3)', 6); continue; } // the open wall: any colour anywhere
                         ctx.save(); ctx.translate(q, t); drawTile(ctx, wallColour(r, c), U * 0.92 * res, U * 0.92 * res, true); ctx.restore();
                     }
                     const [q, t] = px(x - 0.28, z + 1.95 - r * U); text(ctx, '▸', q, t, 20, 'rgba(110,80,40,0.8)');

@@ -3,7 +3,7 @@ namespace BoardGames.App.Core.Models;
 /// <summary>Editorial play-time bands, in minutes. These are estimates for a casual table.</summary>
 public static class PlayOptions
 {
-    public static bool Team(GameType game) => game is GameType.Whist or GameType.Spades or GameType.Baloot or GameType.Belot;
+    public static bool Team(GameType game) => game is GameType.Whist or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.OrchardEcho;
     public static bool Fits(GameDescriptor g, int seats) => seats == 0 || (g.Solo ? seats == 1 : g.SupportedPlayerCounts.Contains(seats));
     public static bool Simple(GameType g) => g is GameType.TicTacToe or GameType.ConnectFour or GameType.Othello
         or GameType.Concentration or GameType.Nim or GameType.SnakesAndLadders or GameType.Goose or GameType.Ludo
@@ -13,7 +13,7 @@ public static class PlayOptions
     public static int Minutes(GameType g, int variant = 0) => g switch
     {
         GameType.Nim or GameType.TicTacToe or GameType.ConnectFour or GameType.Golf or GameType.ShutTheBox
-            or GameType.HareAndHounds or GameType.Goofspiel or GameType.PegSolitaire => 5,
+            or GameType.HareAndHounds or GameType.Goofspiel or GameType.PegSolitaire or GameType.EchoCave => 5,
         GameType.Minesweeper or GameType.Nonogram or GameType.Concentration => variant switch { 0 => 5, 1 => 15, _ => 30 },
         GameType.SixFeathers => variant % 2 == 0 ? 15 : 30,
         GameType.Shires or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.Hearts

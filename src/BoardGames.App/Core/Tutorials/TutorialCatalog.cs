@@ -245,6 +245,16 @@ public static class TutorialCatalog
             Play("Uncover a square you're sure is safe, or flag one you're sure is a mine."),
             Say("Click a number whose mines are all flagged to uncover everything else round it. Uncover a mine and it's over. " + Finish),
         ]),
+        new(GameType.EchoCave,
+        [
+            Say("Echo Cave is a puzzle for one. Four crystals are hidden in this dark cave. Work out where they are by calling in from the edge."),
+            Play("Pick today's cave or a new one."),
+            Play("Click an opening at the edge to call straight in."),
+            Say("A red cross means a crystal straight ahead swallowed the call. An arrow means it came back out where it went in. A number at two openings means it went in at one and came out at the other."),
+            Say("A call turns a quarter away from a crystal diagonally ahead of it. If it comes out straight across, there is most likely nothing in its row or in the rows on either side, unless it took a long way round."),
+            Play("Call again from somewhere else, or click a square to mark a crystal there."),
+            Say("When you've marked four squares, light the cave. Each call costs 1 or 2 and each wrong mark 5, so call wisely. " + Finish),
+        ]),
         new(GameType.Nonogram,
         [
             Say("Nonograms are picture puzzles for one. The numbers by each row and above each column give the runs of filled squares in that line, in order."),
@@ -513,6 +523,17 @@ public static class TutorialCatalog
             Say("Words are checked for you, so nothing wrong can be played. If you're stuck, take the letters back, swap some, or pass."),
             Say("Using all seven letters at once earns 40 points more. " + Finish),
         ]),
+        new(GameType.Lafo,
+        [
+            Say("Lafo is played on a long mat. You and the other player pitch five discs each, in turn, from the near end."),
+            Do("First roll out the mat: press the button.", 100007, 575),
+            Do("Click a place to aim at. Try the middle of the mat, 1.45 metres along: the lit spot.", -1, 77),
+            Play("Now press Pitch. A marker swings to and fro: let go when it is over the mark, and the disc goes where you aimed. The farther you aim, the more a poor pitch strays."),
+            Say("A disc off the mat is out. When all ten are pitched, only one side scores: the one whose disc lies farthest. It gets a point for each of its discs beyond the other side's farthest."),
+            Play("Your turn again. Click a disc on the mat to aim at it, and Pitch hard to knock it away, or aim beyond it to take the lead."),
+            Say("If you like how the discs lie, you can keep one back so as not to spoil it. It still counts as used."),
+            Say("The side that scores pitches first in the next end. First to the target wins. " + Finish),
+        ]),
         new(GameType.KoiKoi,
         [
             Say("These are Japan's flower cards. There are twelve flowers, one for each month, and four cards of each. The number in the corner is the month."),
@@ -526,7 +547,7 @@ public static class TutorialCatalog
         ]),
         new(GameType.Whispers,
         [
-            Say("There are only sixteen cards, each a character at court. The row in the middle shows all eight characters, their numbers, what they do and how many of each there are."),
+            Say("There are only sixteen cards, each a character at court (the larger court has twenty-one). The row in the middle shows all eight characters, their numbers, what they do and how many of each there are."),
             Do("First deal the cards: press the button.", 100007, 399),
             Play("You hold one card and have drawn another. Click one of them, then the player it is meant for, or its picture in the row if it is for nobody."),
             Say("The card you keep matters: if the pack runs out, the highest card wins the round. But the higher your card, the more others want to find it."),
@@ -668,6 +689,14 @@ public static class TutorialCatalog
             Say("Each turn brings new armies: one for every three regions, and more for a whole continent. The list on the map shows how many."),
             Say("Then attack. Click your region and one next to it. You throw up to three dice, the defender two. The highest are compared, then the next, and a tie is won by the defender."),
             Say("If you took a region this turn you get a card at the end of it. Three alike, or three different, can be handed in for more armies. " + Finish),
+        ]),
+        new(GameType.OrchardEcho,
+        [
+            Say("Seats one and three pick apples. Two and four pick pears."),
+            Do("Deal the words.", 100007, 143),
+            Say("Only the guides see the fruit. Find a word that connects several apples without pointing to frost."),
+            Play("Enter one clue and the number of apples it suggests. Then pass to your picker."),
+            Say("Pick at least once. A leaf ends your turn and frost loses the game. " + Finish),
         ]),
         new(GameType.BlackthornManor,
         [

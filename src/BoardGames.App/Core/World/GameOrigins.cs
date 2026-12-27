@@ -77,6 +77,7 @@ public static class GameOrigins
         O(GameType.MakYek, "Thailand", "Traditional", null, "TH"),
 
         // The Pacific and the Americas
+        O(GameType.Lafo, "Tonga and Samoa", "Traditional", null, "TO WS"),
         O(GameType.Konane, "Hawaiʻi", "Traditional", null, "US"),
         O(GameType.MuTorere, "Aotearoa New Zealand", "Traditional", null, "NZ"),
         O(GameType.LiarsDice, "The Andes", "Said to be 1500s", 1550, "PE BO CL", "PE BO CL EC"),
@@ -165,6 +166,7 @@ public static class GameOrigins
 
         // Modern inventions
         O(GameType.Minesweeper, "United States", "1980s; Windows from 1990", 1985, "US"),
+        O(GameType.EchoCave, "United Kingdom", "1976", 1976, "GB", exact: true, family: true),
         O(GameType.Nonogram, "Japan", "1987", 1987, "JP", exact: true),
         O(GameType.LetterMaze, "United States", "1970s", 1972, "US", exact: true, family: true),
         O(GameType.Shires, "Germany", "2000", 2000, "DE", exact: true, family: true),
@@ -223,6 +225,7 @@ public static class GameOrigins
         O(GameType.Firebreak, "United States", "2008", 2008, "US", exact: true, family: true),
         O(GameType.Landfall, "Germany", "1995", 1995, "DE", exact: true, family: true),
         O(GameType.Continents, "France", "1957", 1957, "FR", exact: true, family: true),
+        O(GameType.OrchardEcho, "Czech Republic", "2015", 2015, "CZ", exact: true, family: true),
         O(GameType.BlackthornManor, "United Kingdom", "1949", 1949, "GB", exact: true, family: true),
         O(GameType.Muddle, "United Kingdom", "1977", 1977, "GB", exact: true, family: true),
         O(GameType.TakeTheBrain, "Family board game", "1970s", 1975, ""),

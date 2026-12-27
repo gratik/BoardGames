@@ -126,9 +126,11 @@ public static class GameTraits
         [GameType.Goofspiel] = (GameLength.Quick, GameEase.Easy),
 
         [GameType.Carrom] = (GameLength.Medium, GameEase.Easy),
+        [GameType.Lafo] = (GameLength.Quick, GameEase.Easy),
         [GameType.Timberstack] = (GameLength.Quick, GameEase.Easy),
 
         [GameType.Minesweeper] = (GameLength.Quick, GameEase.Easy),
+        [GameType.EchoCave] = (GameLength.Quick, GameEase.Some),
         [GameType.Nonogram] = (GameLength.Medium, GameEase.Some),
         [GameType.LetterMaze] = (GameLength.Medium, GameEase.Easy),
 
@@ -184,6 +186,7 @@ public static class GameTraits
         [GameType.Firebreak] = (GameLength.Long, GameEase.Some),
         [GameType.Landfall] = (GameLength.Long, GameEase.Some),
         [GameType.Continents] = (GameLength.Long, GameEase.Some),
+        [GameType.OrchardEcho] = (GameLength.Medium, GameEase.Easy),
         [GameType.BlackthornManor] = (GameLength.Medium, GameEase.Some),
         [GameType.Homeworlds] = (GameLength.Medium, GameEase.Hard),
         [GameType.Muddle] = (GameLength.Medium, GameEase.Some),

@@ -69,7 +69,7 @@ public sealed class GameReviewer(IGameRules rules)
         GameType.Backgammon, GameType.Muddle, GameType.SnakesAndLadders, GameType.Ludo, GameType.Pachisi, GameType.RainbowTrail,
         GameType.Knockabout, GameType.Ur, GameType.Senet, GameType.Goose, GameType.Patolli, GameType.Puluc, GameType.YutNori, GameType.Sho, GameType.Tab, GameType.LandlordsGame, GameType.SwingsAndRoundabouts, GameType.Yacht, GameType.ShutTheBox,
         // Hidden information.
-        GameType.Battleship, GameType.CodeBreaker, GameType.Dominoes, GameType.CrazyEights, GameType.GinRummy, GameType.Cribbage, GameType.Hearts, GameType.Whist, GameType.Spades, GameType.Baloot, GameType.Belot, GameType.Mahjong,
+        GameType.OrchardEcho, GameType.Battleship, GameType.CodeBreaker, GameType.Dominoes, GameType.CrazyEights, GameType.GinRummy, GameType.Cribbage, GameType.Hearts, GameType.Whist, GameType.Spades, GameType.Baloot, GameType.Belot, GameType.Mahjong,
         GameType.KoiKoi, GameType.Hanahuda,
         // Two moves to a turn (a queen, then its arrow; a jump, then the second piece taken):
         // "a win in two moves" would count half-turns.
@@ -78,6 +78,10 @@ public sealed class GameReviewer(IGameRules rules)
         GameType.ChineseCheckers, GameType.Go, GameType.Bao, GameType.Omweso,
         // A quiz: the questions decide it.
         GameType.KnowYourOnions,
+        // Hidden crystals: what was a good call depends on what nobody could see.
+        GameType.EchoCave,
+        // A game of skill: the hand decides as much as the choice.
+        GameType.Lafo,
     ];
 
     /// <summary>
