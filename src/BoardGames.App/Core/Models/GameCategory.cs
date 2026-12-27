@@ -130,6 +130,7 @@ public static class GameCategories
         [GameType.Timberstack] = GameCategory.Skill,
 
         [GameType.Minesweeper] = GameCategory.Puzzles,
+        [GameType.EchoCave] = GameCategory.Puzzles,
         [GameType.Nonogram] = GameCategory.Puzzles,
         [GameType.LetterMaze] = GameCategory.Puzzles,
 
@@ -173,6 +174,7 @@ public static class GameCategories
         [GameType.TileRummy] = GameCategory.CardsAndTiles,
         [GameType.Wordweave] = GameCategory.CardsAndTiles,
         [GameType.Whispers] = GameCategory.Deduction,
+        [GameType.KoiKoi] = GameCategory.CardsAndTiles,
         [GameType.SneezingDragons] = GameCategory.CardsAndTiles,
         [GameType.Picnic] = GameCategory.CardsAndTiles,
         [GameType.Lapidary] = GameCategory.CardsAndTiles,
@@ -193,6 +195,7 @@ public static class GameCategories
         [GameType.Firebreak] = GameCategory.Territory,
         [GameType.Landfall] = GameCategory.Territory,
         [GameType.Continents] = GameCategory.Capture,
+        [GameType.OrchardEcho] = GameCategory.Deduction,
         [GameType.BlackthornManor] = GameCategory.Deduction,
         [GameType.Muddle] = GameCategory.CardsAndTiles,
     };

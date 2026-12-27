@@ -18,6 +18,8 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
 
+- [ ] **Unit tests that fail when the PC is busy** (2026-12-27): with other jobs taking all the processors, up to 18 tests fail and then pass when run by themselves. Most have a time limit on a computer player (names ending in `Quickly`). `RoomStorageTests.ARestoredSeat_IsGivenUp_IfItsPlayerNeverComesBack` and `CvcSchedulerTests.Schedule_ExecutesActionAfterDelay` wait for a fixed time. Measure work done, or use a fake clock, instead of real time.
+
 ## Improvements
 
 - [ ] **Game review: position in the piece games** — Chess, Xiangqi, Janggi, Shogi, Draughts and the other capturing games are weighed on pieces alone, so a move that only weakens the position (a broken king's shelter, a bad pawn structure) isn't mentioned. Each would need its own judge of position, checked against a strong engine.
@@ -32,6 +34,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 ## Rules left out, to add later
 
 - [ ] **Firebreak**. Stations are unlimited, with no relocation. Event targets are chosen by the holder between reveals. A flare chain still resolves in one move.
+- [ ] **Orchard Echo**: two-player cooperation, clues outside the built-in dictionary, and checking irregular word forms beyond the common endings.
 
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
@@ -49,6 +52,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Murlan**: two or three players: the source found is for four only.
 - [ ] **Tiến lên**: the northern rules (looked for on 27 December 2026: no reliable written source found). 3, 2 and 1 points are the app's choice; at the table the loser pays the others.
 - [ ] **Dou Dizhu**: the game for four with two packs, which needs a table that can hold two of the same card.
+- [ ] **Koi-Koi**: house rules to choose from: the sake cup also counting as a plain, a point for the starter when nobody scores, and no moon or cherry viewing.
 - [ ] **Homeworlds**: the good-and-evil game with secret roles for three or more, which needs a rule set of its own that hides something and a win shared by several; five or more players.
 - [ ] **Wordweave**: with three or four players, a challenge by anyone and not only the next player; word lists in other languages; the British spellings in Letter Maze too (its saved games store places in the list).
 - [ ] **Sneezing Dragons**: the cards of the later expansions.
@@ -90,7 +94,6 @@ Europe
 - [ ] **Mus** (Spain, the Basque Country) — the partnership card game of bluffing and signals with a Spanish pack.
 
 Asia
-- [ ] **Koi-Koi** (Japan) — the flower cards (hanafuda): match cards by month to build scoring sets, then risk it all by calling "koi-koi".
 
 The Americas
 - [ ] **Truco** (Argentina, Uruguay and Brazil) — the bluffing trick game for two or four: raise the stakes with "truco!" and call "envido" on your cards.
@@ -125,10 +128,8 @@ Free to play, using the inventors' own names:
 Well-known modern ways of playing, under our own names and looks (only the way of playing is borrowed):
 
 
-Also worth a look, from an earlier list: Black Box (1976, solo deduction).
 
 ## Our own versions of popular modern games
 
 Barry asked for open-source or derived versions of popular games. Game rules can be used freely; names, art, characters and look can't, so each gets its own name and look. Open-source versions exist for some (noted), but they're in other languages and licences (often GPL), so they're a reference for rules, not code to copy. Already in the app, so left out: Monopoly (The Landlord's Game), The Game of Life (Swings and Roundabouts), Jenga (Timberstack), Sorry! (Knockabout), Yahtzee (Yacht), Stratego (L'Attaque), Carcassonne (Shires), Boggle (Letter Maze), Battleship, Connect Four, Othello, Mastermind (Code Breaker), Guess Who (Face Facts), Quoridor (Hedgerow), Quarto (Fourfold), Abalone (Overboard), Ataxx (Outbreak).
 
-- [ ] **Word spies** (like Codenames): give one-word clues to find your team's words. Hard: the computer needs a sense of word meaning.

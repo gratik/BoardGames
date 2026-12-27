@@ -155,6 +155,7 @@
         {
             GameType.Nonogram => "Puzzle solved!",
             GameType.Minesweeper => "Minefield cleared!",
+            GameType.EchoCave => "The cave is solved!",
             GameType.Spider => "Solved! All eight runs cleared 🎉",
             GameType.Pyramid => "Solved! The pyramid is cleared 🎉",
             GameType.Golf => "Solved! Every column cleared 🎉",
@@ -163,6 +164,7 @@
             _ => "Solved! Every card is home 🎉",
         },
         GameResult.InProgress => Engine.Mode == GameMode.CvC ? $"{PlayerXName} is playing" : "Your move",
+        _ when Engine.GameType == GameType.EchoCave => "Not quite: the cave kept a secret",
         _ when Engine.GameType == GameType.PegSolitaire => $"Stuck: {PegSolitaireRules.Pegs(Engine.Board)} pegs left and no jump",
         _ => "Stuck: no move left can help",
     };

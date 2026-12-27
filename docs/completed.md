@@ -6,6 +6,10 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 - **Working together against the board.** Firebreak gives two to four players open hands, a shared wildfire map and a single crew win or loss.
 
+## Modern games · 2026-12-27
+
+- **Orchard Echo** (Word spies). Two pairs give one-word clues and pick fruit. A weighted table of associations guides the computers.
+
 ## Rules, bugs and computer play · 2026-12-24
 
 - **9/10 Go.** Imported games preserve komi through scoring, replay, saved state and SGF export. Unsupported rectangular boards are rejected. A legal pass still counts when no placement is possible.
@@ -402,6 +406,7 @@ Games whose play is unlike anything already here. Barry asked for all of them in
 - [x] **Race games with sticks and dice** (2026-12-24): Yut Nori (Korea), Sho (Tibet and Bhutan) and Tâb (Egypt) on a shared engine, `ThrowRace`, with their 3D boards in `raceTracks.js`.
 - [x] **Sowing and line games for Zambia, South Sudan and Sudan** (2026-12-24): Nsolo of the Angoni as a rule set of Omweso, Anywoli of the Anuak as a rule set of Mancala, and Dala of the Baggara as a rule set of Dara. No source was found for Tâb in Sudan, Libya or South Sudan, so Libya still needs a game.
 - [x] **Tile rummies** (2026-12-24): Okey (Turkey) and Remi pe tablă (Romania) on `RackRummyRules`, a branch of the shared card table with numbered tiles; `TileMelds` works out how far a hand is from finished.
+- [x] **Koi-Koi** (2026-12-27, Japan): the flower cards, with our own drawings of all 48. Rules first written by Copilot, then reworked. Three, six or twelve rounds, three levels (Medium wins about two games in three against Easy, Hard about two in three against Medium: the deal decides a lot), a 3D table under the cherry trees, help, history and tutorial. Barry's queue.
 
 ## 22. World map and timeline
 
@@ -556,6 +561,7 @@ Our own versions of five family games of the 1960s and 70s, each with its own na
 - [x] **Clatter** (2026-12-24, like KerPlunk): marbles in a tube of sticks, with no luck once the tube is filled. A quiet pull may be followed by another, or whoever pulled last lost.
 - [x] **Mind the Teeth** (2026-12-24, like the 1975 Jaws game): junk with weights and a hook on the steady-hand panel.
 - [x] **Grumpy Donkey** (2026-12-24, like Buckaroo): weight, balance and a gentle hand, with a new lowering control.
+- [x] **Echo Cave** (2026-12-27, like Black Box): a puzzle for one, calling into a cave of 8×8 to find three, four or five crystals, with a new cave every day. GitHub Copilot drafted the rules, directed and checked by Claude, who rewrote the computer player and tests and made the board.
 - [x] **The Penny Drops** (2026-12-27, like Downfall): a stand-up board with five notched wheels that turn for both players, for 2. First to the bottom or in order, with the far side shown or hidden. Trial games stalled until something had to fall every turn; now a game takes about 25 turns, moving first gives no edge, and Medium beats Easy 390 to 10 and Hard beat Medium 16 to 0.
 - [x] **Rattletrap** (2026-12-27, like Mouse Trap; Barry asked for realistic physics and more reasons to play again): a new wall every game that everyone rebuilds, a marble with weight, spin and bounce, aiming with a steady hand, and no die. No player is knocked out.
 - [x] **Clatter: marbles balanced on a single stick** (reported by Barry 2026-12-27, fixed the same day): the marbles moved on a grid. They now roll and fall by a small physics model (`MarbleTube`), and in 400 test games none came to rest with fewer than two things holding it. Medium was rewritten to suit, and the short tube holds 20 marbles, which leaves neither the first nor the second player much ahead.

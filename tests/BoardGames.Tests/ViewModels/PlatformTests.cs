@@ -294,7 +294,8 @@ public class PlatformTests
         // A new table game that hides something, but nothing private, belongs in the list of games left out.
         foreach (var g in GameCatalog.All.Where(g => g.RulesType.IsSubclassOf(typeof(TableGame)) && PieceVisibility.HidesInformation(g.Type)))
         {
-            bool hidesFromOthers = g.RulesType.GetMethod(nameof(TableGame.IsPrivate))!.DeclaringType != typeof(TableGame);
+            bool hidesFromOthers = g.RulesType.GetMethod(nameof(TableGame.IsPrivate))!.DeclaringType != typeof(TableGame)
+                || g.Type == GameType.OrchardEcho; // its guides' key is hidden by SeenBy, not cell by cell
             Assert.True(hidesFromOthers == PieceVisibility.HasPrivateInformation(g.Type), g.Type.ToString());
         }
     }

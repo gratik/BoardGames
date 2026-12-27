@@ -1,0 +1,45 @@
+@using BoardGames.App.Core.Services
+@using R = BoardGames.App.Core.Services.OrchardEchoRules
+
+@if (TableGame.StageOf(Board) != TableGame.Stage.Undealt)
+{
+    <div class="orchard-score">
+        🍎 Apple @(9 - Found(1)) left · 🍐 Pear @(8 - Found(2)) left
+    </div>
+    @if (CanGive && R.Guide(TableGame.ToAct(Board)) && TableGame.StageOf(Board) == TableGame.Stage.Playing)
+    {
+        <form @onsubmit="Submit" @onsubmit:preventDefault>
+            <input aria-label="One word" placeholder="One word" maxlength="16" autocomplete="off" @bind="word" @bind:event="oninput" />
+            <select aria-label="Number of words" @bind="number">
+                @for (int n=0;n<=R.Unlimited;n++)
+                {
+                    <option value="@n">@R.Amount(n)</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-primary">Give clue</button>
+        </form>
+        @if (invalid)
+        {
+            <div role="alert">Use a dictionary word that doesn't overlap an open word.</div>
+        }
+    }
+}
+
+@code {
+    [Parameter] public Board Board { get; set; } = default!;
+    [Parameter] public bool CanGive { get; set; }
+    [Parameter] public EventCallback<GameAction> OnAction { get; set; }
+    private int number = 1;
+    private string word = "";
+    private bool invalid;
+    private int Found(int k) => R.Tiles.Count(i => Board.GetPiece(i)==PieceType.Queen && Board.GetCount(i)/1000==k);
+    private async Task Submit()
+    {
+        string clue = word.Trim().ToLowerInvariant();
+        invalid = !R.Legal(Board,clue);
+        if (invalid || !CanGive) return;
+        word = "";
+        await OnAction.InvokeAsync(R.Clue(clue,number));
+        number = 1;
+    }
+}
