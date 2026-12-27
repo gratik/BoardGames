@@ -154,7 +154,7 @@ public sealed partial class HomeViewModel
         },
         var r when r.IsWin() && PlayOptions.Team(_engine.GameType) =>
             PhaseHint ?? $"{NameOf(r.Winner())} and {NameOf((Player)((int)r.Winner() + 2))} win",
-        var r when r.IsWin() => $"{NameOf(r.Winner())} wins",
+        var r when r.IsWin() => _engine.WinnerNames(NameOf) is var who && who == NameOf(r.Winner()) ? $"{who} wins" : $"{who} win",
         _ => ""
     };
 

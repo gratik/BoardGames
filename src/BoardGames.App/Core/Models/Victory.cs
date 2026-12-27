@@ -1,0 +1,26 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using BoardGames.App.Core.Interfaces;
+using BoardGames.App.Core.Services.Interfaces;
+
+namespace BoardGames.App.Core.Models;
+
+/// <summary>Who has won a finished game, partners included.</summary>
+public static class Victory
+{
+    /// <summary>Whether this player won, alone, with a partner or with everybody.</summary>
+    public static bool WonBy(this IGameEngine engine, Player side) => engine.Result.WonBy(side)
+        || side != Player.None && engine.Result.Winner() is var winner && winner != Player.None && Together(engine, winner, side);
+
+    /// <summary>The names of the winner and any partners: "Ann" or "Ann and Bo".</summary>
+    public static string WinnerNames(this IGameEngine engine, Func<Player, string> name) =>
+        string.Join(" and ", Winners(engine).Select(name));
+
+    private static IEnumerable<Player> Winners(IGameEngine engine) =>
+        engine.Result.Winner() is var w && w == Player.None ? [] : PlayerTurns.InPlay(engine.Board.Players).Where(p => WonBy(engine, p));
+
+    private static bool Together(IGameEngine engine, Player a, Player b) =>
+        PlayOptions.Team(engine.GameType) ? (int)a % 2 == (int)b % 2
+        : engine.Rules is IPartnerships partners && partners.ArePartners(engine.Board, a, b);
+}

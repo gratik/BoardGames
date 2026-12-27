@@ -83,7 +83,7 @@ public sealed record RaceMove(int From, int To, IReadOnlyList<int> Uses, bool Si
 /// place, and a throw or a capture may earn another. The computer weighs each move by the position it leads to; the
 /// Hard one also looks at what the next side may throw.
 /// </summary>
-public abstract class ThrowRace(Random random) : IGameRules, IAiMoveProvider, IGameActions, IPhaseDescriber, IMoveNotation, ICellLook
+public abstract class ThrowRace(Random random) : IGameRules, IAiMoveProvider, IGameActions, IPhaseDescriber, IMoveNotation, ICellLook, IPartnerships
 {
     public const int ThrowFrom = 100_000, SingleFrom = 150_000;
 
@@ -108,6 +108,13 @@ public abstract class ThrowRace(Random random) : IGameRules, IAiMoveProvider, IG
     protected virtual string Rule(RaceState s) => "Pick a piece to move.";
     protected virtual string PieceWord(int n) => n == 1 ? "a piece" : $"{n} pieces";
     protected virtual string PlaceWord(RaceState s, int place) => $"place {place + 1}";
+
+    /// <summary>Whether the players sit in two pairs, each sharing one set of pieces.</summary>
+    protected virtual bool InPairs(RaceState s) => false;
+    /// <summary>Whose pieces a seat moves: its own, or with pairs those of the first of the two.</summary>
+    protected int SideOf(RaceState s, int seat) => InPairs(s) ? seat % 2 : seat;
+    protected int Side(RaceState s) => SideOf(s, s.Turn);
+    protected int Sides(RaceState s) => InPairs(s) ? 2 : s.Players;
 
     // ── Playing ─────────────────────────────────────────────────────
 
@@ -177,6 +184,8 @@ public abstract class ThrowRace(Random random) : IGameRules, IAiMoveProvider, IG
         s.Throwing = true;
     }
 
+    public bool ArePartners(Board board, Player a, Player b) => Valid(board) && RaceState.Load(board) is var s && SideOf(s, (int)a - 1) == SideOf(s, (int)b - 1);
+
     public GameResult CheckResult(Board board, Player playerToMove = Player.None) =>
         Valid(board) && Winner(RaceState.Load(board)) is >= 0 and var w ? ((Player)(w + 1)).WinFor() : GameResult.InProgress;
 
@@ -201,7 +210,7 @@ public abstract class ThrowRace(Random random) : IGameRules, IAiMoveProvider, IG
         var a = RaceState.Load(after);
         if (from is >= ThrowFrom and < SingleFrom)
             return $"throws {FallWord(from - ThrowFrom)}{(a.Turn != b.Turn ? ", and can't move" : "")}";
-        int seat = (int)mover - 1, place = from >= SingleFrom ? from - SingleFrom : from;
+        int seat = SideOf(b, (int)mover - 1), place = from >= SingleFrom ? from - SingleFrom : from;
         int n = place >= RaceState.HomeStart ? b.Home[seat] - a.Home[seat] : from >= SingleFrom ? 1 : b.Count[place];
         if (place >= RaceState.HomeStart) n = to < RaceState.Track ? a.Count[to] - (b.Owner[to] == seat ? b.Count[to] : 0) : n;
         string text = $"{(place >= RaceState.HomeStart ? "enters" : "moves")} {PieceWord(Math.Max(1, n))} {(to >= RaceState.Track ? "home" : $"to {PlaceWord(b, to)}")}";
@@ -252,10 +261,10 @@ public abstract class ThrowRace(Random random) : IGameRules, IAiMoveProvider, IG
     {
         int w = Winner(s);
         if (w >= 0) return w == seat ? 10_000 : -10_000;
-        return Standing(s, seat) - Enumerable.Range(0, s.Players).Where(p => p != seat).Max(p => Standing(s, p));
+        return Standing(s, seat) - Enumerable.Range(0, Sides(s)).Where(p => p != seat).Max(p => Standing(s, p));
     }
 
-    public int HeuristicEvaluate(Board board, Player maximizer) => Valid(board) ? (int)(Score(RaceState.Load(board), (int)maximizer - 1) * 10) : 0;
+    public int HeuristicEvaluate(Board board, Player maximizer) => Valid(board) ? (int)(Score(RaceState.Load(board), SideOf(RaceState.Load(board), (int)maximizer - 1)) * 10) : 0;
 
     public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
     {
@@ -279,19 +288,19 @@ public abstract class ThrowRace(Random random) : IGameRules, IAiMoveProvider, IG
     /// <summary>The worth of a move to the side making it: the position after its best use of the throws left, and with depth the average over what the next side may throw.</summary>
     private double Look(RaceState s, RaceMove move, int depth)
     {
-        int seat = s.Turn;
+        int turn = s.Turn, seat = Side(s);
         var next = s.Clone();
         Move(next, move);
         if (Winner(next) >= 0) return Score(next, seat);
-        double bonus = next.Turn == seat && next.Throwing ? 3 : 0;
-        if (next.Turn == seat && !next.Throwing)
+        double bonus = next.Turn == turn && next.Throwing ? 3 : 0;
+        if (next.Turn == turn && !next.Throwing)
         {
             var moves = Moves(next);
             // With one throw left every move is looked at in full; with more, only the most promising ones, to stay quick.
             if (next.Pending.Count == 1 && moves.Count <= Width) return moves.Max(m => Look(next, m, depth));
             return moves.OrderByDescending(m => Quick(next, m, seat)).Take(next.Pending.Count == 1 ? Width : next.Pending.Count == 2 ? 3 : 1).Max(m => Look(next, m, depth));
         }
-        if (depth == 0 || next.Turn == seat) return Score(next, seat) + bonus;
+        if (depth == 0 || next.Turn == turn) return Score(next, seat) + bonus;
         double total = 0;
         for (int fall = 0; fall < Falls; fall++)
         {

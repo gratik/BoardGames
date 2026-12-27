@@ -22,7 +22,7 @@ namespace BoardGames.App.Core.Services.Cards;
 /// picking a card up or putting it back <c>−1 → its hand cell</c>, and any other code from <see cref="CodeFrom"/> up.
 /// </para>
 /// </summary>
-public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IGameActions, IPhaseDescriber, IMoveNotation, ICellLook
+public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IGameActions, IPhaseDescriber, IMoveNotation, ICellLook, IPartnerships
 {
     public const int Size = CardTable.Size, DealFrom = 1000, Seeds = 100_000, CodeFrom = 200_000, CodeStride = 14_000;
     /// <summary>The stage every game waits for a deal in.</summary>
@@ -106,6 +106,8 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
 
     private bool Valid(Board board) => board.Size == Size && board.Depth == 1 && PlaysWith(board.Players);
     protected static int SeatOf(Player p) => (int)p - 1;
+
+    public bool ArePartners(Board board, Player a, Player b) => Valid(board) && Partners(CardTable.Load(board)) && SeatOf(a) % 2 == SeatOf(b) % 2;
 
     public void InitializeBoard(Board board) { }
 

@@ -53,9 +53,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Wordweave**: with three or four players, a challenge by anyone and not only the next player; word lists in other languages; the British spellings in Letter Maze too (its saved games store places in the list).
 - [ ] **Sneezing Dragons**: the cards of the later expansions.
 - [ ] **Picnic**: the larger party set with a choice of dishes.
-- [ ] **Yut Nori**: teams sharing four horses, and the other rules for a back-do with nothing on the board (counting it as a do, or waiting by the start).
-- [ ] **Sho**: four players (six in some places), and the names and calls for the numbers. After killing the other side's last stack the extra throw is always given; some don't.
-- [ ] **Tâb**: choosing who begins by throwing first for a tâb, and boards of 11 and 15 squares a row.
+- [ ] **Sho**: six players, and the names and calls for the numbers. After killing the other side's last stack the extra throw is always given; some don't.
 - [ ] **Nsolo**: choosing which seeds to take after a capture (the app takes them from the fullest pits), and the longest boards, up to 36 pits a row.
 - [ ] **Anywoli**: a player with no seeds misses a turn, and repeated positions end the game. Both are the app's choice, as the source doesn't say.
 - [ ] **Dala**: the source leaves open what two threes in one move take; the app takes one piece.

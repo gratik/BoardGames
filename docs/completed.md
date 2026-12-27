@@ -506,6 +506,9 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Tile Rummy** (2026-12-27): rule sets where a joker has to be replaced before its set can change, a turn has a two-minute clock, and a match goes over four rounds with points.
 - [x] **Wordweave** (2026-12-27): a second rule set where any word can be laid and the next player may challenge it, with computers that bluff and doubt; about 1,600 British spellings from SCOWL added to the word list.
 - [x] **Homeworlds** (2026-12-27): three or four empires, with more pieces: knock out the one that plays after you, or be the last one standing. The computers no longer go round in circles.
+- [x] **Yut Nori** (2026-12-27): four in pairs sharing four horses, and both other back-do rules.
+- [x] **Sho** (2026-12-27): four in two pairs, sharing nine coins.
+- [x] **Tâb** (2026-12-27): boards of 11 and 15 squares a row. (Throwing for who begins comes to the same as the game does now: nobody can move before the first tâb.)
 
 ## Modern games (from 2026-12-24)
 

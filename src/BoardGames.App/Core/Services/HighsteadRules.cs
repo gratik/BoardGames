@@ -23,7 +23,7 @@ namespace BoardGames.App.Core.Services;
 /// <see cref="HighsteadPosition"/> reads and writes it.
 /// </para>
 /// </summary>
-public sealed class HighsteadRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions, ICellLook
+public sealed class HighsteadRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions, ICellLook, IPartnerships
 {
     public GameType Type => GameType.Highstead;
 
@@ -88,6 +88,7 @@ public sealed class HighsteadRules : IGameRules, IAiMoveProvider, IPhaseDescribe
     public static int Storeys(Board board, int cell) => board.GetCount(cell);
     /// <summary>The side a player plays for: with four, partners share the builders of the first of them.</summary>
     public static Player SideOf(Board board, Player p) => board.Players == 4 && p > Player.O ? p - 2 : p;
+    public bool ArePartners(Board board, Player a, Player b) => IsValidBoard(board) && SideOf(board, a) == SideOf(board, b);
     /// <summary>A side's power, if the game has them and it has been given out.</summary>
     public static Power? PowerOf(Board board, Player side) =>
         side is >= Player.X and <= Player.P3 && board.GetCount(PowerCells[(int)side - 1]) is var n and > 0 ? (Power)(n - 1) : null;
