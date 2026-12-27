@@ -43,7 +43,7 @@ public sealed partial class HomeViewModel
         var (board, player) = (_engine.Board.Clone(), _engine.CurrentPlayer);
         var move = _aiPlayer.ChooseMove(board.Clone(), player, level, _engine.Rules);
         var (from, to) = (move / 10000 - 1, move % 10000);
-        HintIndex = to % board.CellCount;
+        HintIndex = SelectedGame == GameType.Firebreak && from != -1 ? FirebreakRules.TurnCellOf(board) : to % board.CellCount;
         _hintFrom = from >= 0 && from < board.CellCount && from != HintIndex ? from : null;
         (HintMove, HintExplanation) = new HintExplainer(_engine.Rules).Explain(board, player, from, to, InCheck);
         UsedHint = true;

@@ -27,7 +27,11 @@ namespace BoardGames.App.Core.Services;
 /// seeds, captures the opponent's two pits in that column and two more (here the two fullest); captured
 /// seeds leave the game. A single seed may be moved only when no pit holds two, and only into an empty pit.</item>
 /// <item><b>Nsolo</b> (the Angoni of Zambia and Malawi): 2 seeds in every pit but the rightmost inner one. As Tchouba,
-/// but a capture takes the facing inner pit and as many seeds again from anywhere (here the fullest pits).</item>
+/// but a capture takes the facing inner pit and as many seeds again from anywhere (the fullest pits, or in a later variant
+/// the pits the player picks).</item>
+/// <item><b>Mangola</b> (DR Congo, as far as Bangui): 2 seeds in every pit. Each player's first turn moves every other
+/// pit's seeds into the next pit; the second must start at an end of a row. Captures as Omweso, but the pit that
+/// captures is lifted too, and all are sown on from the next pit. A last seed in an empty pit moves one pit on.</item>
 /// </list>
 /// A player who can't move on their turn loses. 300 turns without a result is a draw, and a turn stops
 /// after 2,000 seeds sown, so that no game runs on for ever.
@@ -52,7 +56,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     public const int Size = 8, TurnCell = 32, TurnsCell = 33, DrawAfter = 300, SowCap = 2000;
     public const int OptionFrom = 300, ReadyFrom = 320, TakeUpFrom = 321, BatchFrom = 330, LayoutFrom = 400, Layouts = 60;
 
-    public enum Set { Omweso = 0, Igisoro = 1, Owela = 2, Tsoro = 3, Tchouba = 4, Nsolo = 5 }
+    public enum Set { Omweso = 0, Igisoro = 1, Owela = 2, Tsoro = 3, Tchouba = 4, Nsolo = 5, Mangola = 6 }
 
     /// <summary>A variant: whose rules, how many pits a row, and whether the choices left out of the plain sets are in.</summary>
     public readonly record struct Game(Set Set, int Width = 8, bool Full = false, bool MustCapture = false)
@@ -69,6 +73,8 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         new(Set.Omweso, Full: true), new(Set.Igisoro, Full: true), new(Set.Tchouba, Full: true),
         new(Set.Tchouba, 16, Full: true), new(Set.Tchouba, 4, Full: true), new(Set.Tsoro, 7), new(Set.Owela, 12),
         new(Set.Igisoro, Full: true, MustCapture: true), new(Set.Tchouba, 24, Full: true), new(Set.Tchouba, 40, Full: true), Set.Nsolo, new(Set.Nsolo, 12),
+        new(Set.Nsolo, Full: true), new(Set.Nsolo, 36, Full: true),
+        Set.Mangola,
     ];
 
     public static readonly string[] Variants =
@@ -77,6 +83,8 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         "Omweso, arranging the seeds, with special wins", "Igisoro, with declining and retreat", "Tchouba, choosing the extra pits",
         "Tchouba, 16 pits a row", "Shimunana (4 × 4 Tchouba)", "Tsoro, 7 pits a row", "Owela, 12 pits a row",
         "Igisoro, choosing a layout, captures compulsory", "Tchouba, 24 pits a row", "Tchouba, 40 pits a row", "Nsolo (Zambia and Malawi)", "Nsolo, 12 pits a row",
+        "Nsolo, choosing the extra seeds", "Nsolo, 36 pits a row, choosing the extra seeds",
+        "Mangola (DR Congo and the Central African Republic)",
     ];
 
     private readonly Random _random;
@@ -222,10 +230,17 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     private static int[] Read(Board board)
     {
         var game = GameOf(board);
-        var pits = new int[2 * game.Pits];
+        var pits = new int[2 * game.Pits + (game.Set == Set.Mangola ? 1 : 0)];
+        if (game.Set == Set.Mangola) pits[^1] = At(board, Keep.Turns);
         for (int p = 0; p < 2; p++) for (int k = 0; k < game.Pits; k++) pits[p * game.Pits + k] = board.GetCount(CellOf(game, p, k));
         return pits;
     }
+
+    /// <summary>How many turns have been played, which Mangola's opening depends on: it keeps the count after the pits.</summary>
+    private static int Played(int[] pits, Game game) => game.Set == Set.Mangola && pits.Length > 2 * game.Pits ? pits[^1] : int.MaxValue;
+
+    /// <summary>The ends of the two rows, where Mangola's second turn starts.</summary>
+    private static bool IsEnd(Game g, int k) => k == 0 || k == g.Width - 1 || k == g.Width || k == g.Pits - 1;
 
     /// <summary>The four leftmost pits, two in each row, from which Omweso and Igisoro may sow clockwise.</summary>
     private static bool CanReverse(Game g, int k) => g.Set is Set.Omweso or Set.Igisoro && k >= g.Width - 2 && k <= g.Width + 1;
@@ -253,6 +268,8 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             else if (n == 1 && game.Set is Set.Tchouba or Set.Nsolo && !any2 && pits[side + Wrap(game, k + 1)] == 0)
                 starts.Add((k, 1));
         }
+        // Mangola's second turn starts at an end of a row (anywhere, if captures have emptied them all).
+        if (Played(pits, game) is 2 or 3 && starts.Any(st => IsEnd(game, st.Item1))) starts.RemoveAll(st => !IsEnd(game, st.Item1));
         return starts;
     }
 
@@ -281,6 +298,21 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     private static Lap Begin(int[] pits, int p, Game game, int start, int dir)
     {
         int i = p * game.Pits + start, hand = pits[i];
+        if (game.Set == Set.Mangola)
+        {
+            bool first = Played(pits, game) < 2;
+            if (pits.Length > 2 * game.Pits) pits[^1]++;
+            if (first)
+            {
+                for (int k = 0; k < game.Pits; k += 2)
+                {
+                    int from = p * game.Pits + Wrap(game, start + k), to = p * game.Pits + Wrap(game, start + k + 1);
+                    pits[to] += pits[from];
+                    pits[from] = 0;
+                }
+                return new Lap { Player = p, Start = start, Dir = dir, LapStart = start, Next = Wrap(game, start + dir) };
+            }
+        }
         pits[i] = 0;
         return new Lap { Player = p, Start = start, Dir = dir, LapStart = start, Next = Wrap(game, start + dir), Hand = hand };
     }
@@ -325,6 +357,11 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             else TakeColumn(pits, game, ref lap);
         }
         else if (here > 1 && !(game.Set == Set.Tsoro && inner)) Relay(pits, game, ref lap);
+        else if (game.Set == Set.Mangola)
+        {
+            pits[lap.Player * game.Pits + lap.Last] = 0;
+            pits[lap.Player * game.Pits + lap.Next]++;
+        }
     }
 
     /// <summary>Lifts the pit the last seed fell in, to sow on from it.</summary>
@@ -353,6 +390,13 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             int facing = o + game.Width - 1 - lap.Last, n = pits[facing];
             pits[facing] = 0;
             lap.Captured += n;
+            if (game.Full)
+            {
+                // As many again, from the pits the player picks.
+                lap.Picks = n;
+                if (Fullest(pits, 1 - lap.Player, game) >= 0) lap.Ask = Ask.Pick;
+                return;
+            }
             while (n > 0 && Fullest(pits, 1 - lap.Player, game) is >= 0 and var full)
             {
                 int taken = Math.Min(n, pits[o + full]);
@@ -368,6 +412,12 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             pits[o + j] = 0;
         }
         lap.Captured += take;
+        if (game.Set == Set.Mangola)
+        {
+            // The pit that captured is lifted with the seeds it took.
+            take += pits[lap.Player * game.Pits + lap.Last];
+            pits[lap.Player * game.Pits + lap.Last] = 0;
+        }
         if (game.Set == Set.Omweso) lap.Columns |= 1 << lap.Last; // only its special wins ask
         if (game.Set == Set.Tchouba)
         {
@@ -423,9 +473,12 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
                 Relay(pits, game, ref lap);
                 break;
             case Ask.Pick:
-                lap.Captured += pits[o + option];
-                pits[o + option] = 0;
-                if (--lap.Picks > 0 && Fullest(pits, 1 - lap.Player, game) >= 0) lap.Ask = Ask.Pick;
+                // Nsolo counts the seeds still to take, Tchouba the pits still to empty.
+                int taken = game.Set == Set.Nsolo ? Math.Min(lap.Picks, pits[o + option]) : pits[o + option];
+                lap.Captured += taken;
+                pits[o + option] -= taken;
+                lap.Picks -= game.Set == Set.Nsolo ? taken : 1;
+                if (lap.Picks > 0 && Fullest(pits, 1 - lap.Player, game) >= 0) lap.Ask = Ask.Pick;
                 break;
         }
     }
@@ -663,9 +716,10 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             case Ask.Clockwise: text = from == OptionFrom + 1 ? "turns clockwise" : "goes on counter-clockwise"; break;
             case Ask.Capture: text = from == OptionFrom + 1 ? "takes the seeds" : "ndahise: leaves them"; break;
             case Ask.Retreat: text = from == OptionFrom + 1 ? "ndakubye: moves the seeds back" : "leaves the seeds where they are"; break;
-            case Ask.Pick: text = $"empties {PitName(to, n)} as well"; break;
+            case Ask.Pick: text = $"{(game.Set == Set.Nsolo ? "takes from" : "empties")} {PitName(to, n)} as well"; break;
             default:
                 if (PitOf(game, from) is not { } pit || PitOf(game, to) is not { } next) return null;
+                if (game.Set == Set.Mangola && At(before, Keep.Turns) < 2) return $"moves every other pit's seeds one pit on, starting with {PitName(from, n)}";
                 text = $"{PitName(from, n)}{(next.K == Wrap(game, pit.K + 1) ? "" : ", clockwise")}: sows {before.GetCount(from)}";
                 break;
         }
@@ -693,8 +747,13 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             case Ask.Clockwise: return seeds + $"You have {lap.Hand} seeds in hand. Sowing them clockwise would capture: turn, or go on?";
             case Ask.Capture: return seeds + "Your last seed can capture the two pits it faces. Take them, or pass and sow on?";
             case Ask.Retreat: return seeds + $"They left your seeds in {PitName(CellOf(game, p, game.Width - 1 - lap.Last), board.Size)}. You may move them to the pit behind before they sow on.";
+            case Ask.Pick when game.Set == Set.Nsolo: return seeds + $"Take {lap.Picks} more {(lap.Picks == 1 ? "seed" : "seeds")}: pick the pit to take from. A pit with fewer gives all it has, and you pick again.";
             case Ask.Pick: return seeds + $"Pick {(lap.Picks == 2 ? "two more of their pits" : "one more of their pits")} to empty.";
         }
+        if (game.Set == Set.Mangola && At(board, Keep.Turns) < 4)
+            return seeds + (At(board, Keep.Turns) < 2
+                ? "First turn: pick any pit, then the pit next to it counter-clockwise. Its seeds and those of every other pit move one pit on."
+                : "Second turn: start from an end of either of your rows. Pick it, then the pit next to it counter-clockwise.");
         string how = game.Set is Set.Tchouba or Set.Nsolo && !Enumerable.Range(0, game.Pits).Any(k => board.GetCount(CellOf(game, p, k)) >= 2)
             ? "No pit has two seeds, so move a single seed into an empty pit: pick it, then the pit after it."
             : "Pick a pit with two or more seeds, then the pit next to it counter-clockwise to sow.";

@@ -71,15 +71,16 @@ public sealed class Mystery
     public List<int> Open = [];                                       // cards left over, which everyone sees
     public int[] Answer = new int[3];
     public List<Question> Asked = [];
+    public bool Strict;                                               // people block corridors and doors, and every card is dealt out
     public int LastShown = -1;                                        // the card the player to act has just been shown
 
-    public static Mystery Deal(int players, Random rng)
+    public static Mystery Deal(int players, Random rng, bool strict = false)
     {
-        var g = new Mystery { N = players, Place = [.. StartAt], Moved = new bool[players], Out = new bool[players], Seen = new int[players, AllCards], Hand = [.. Enumerable.Range(0, players).Select(_ => new List<int>())] };
+        var g = new Mystery { N = players, Strict = strict, Place = [.. StartAt], Moved = new bool[players], Out = new bool[players], Seen = new int[players, AllCards], Hand = [.. Enumerable.Range(0, players).Select(_ => new List<int>())] };
         g.Answer = [rng.Next(People), FirstThing + rng.Next(Things), FirstRoom + rng.Next(RoomCount)];
         var rest = Mix([.. Enumerable.Range(0, AllCards).Except(g.Answer)], rng);
         int each = players == 2 ? 7 : rest.Count / players;
-        for (int k = 0; k < rest.Count; k++) if (k < each * players) g.Hand[k % players].Add(rest[k]); else g.Open.Add(rest[k]);
+        for (int k = 0; k < rest.Count; k++) if (k < each * players || strict && players > 2) g.Hand[k % players].Add(rest[k]); else g.Open.Add(rest[k]);
         foreach (var h in g.Hand) h.Sort();
         g.Open.Sort();
         return g;
@@ -93,17 +94,18 @@ public sealed class Mystery
 
     public Mystery Copy() => new()
     {
-        N = N, Turn = Turn, Actor = Actor, DieA = DieA, DieB = DieB, Person = Person, Thing = Thing, Rounds = Rounds, Now = Now, Place = [.. Place], Moved = [.. Moved], Out = [.. Out], Hand = [.. Hand.Select(h => new List<int>(h))],
+        N = N, Strict = Strict, Turn = Turn, Actor = Actor, DieA = DieA, DieB = DieB, Person = Person, Thing = Thing, Rounds = Rounds, Now = Now, Place = [.. Place], Moved = [.. Moved], Out = [.. Out], Hand = [.. Hand.Select(h => new List<int>(h))],
         Seen = (int[,])Seen.Clone(), Open = [.. Open], Answer = [.. Answer], Asked = [.. Asked], LastShown = LastShown
     };
 
-    /// <summary>The squares and rooms within so many steps, with how far each is. People may be walked past, but not stood on.</summary>
+    /// <summary>The squares and rooms within so many steps, with how far each is. People may be walked past, but not stood on; in the strict game the players still in it can't be passed either.</summary>
     public Dictionary<int, int> Reach(int from, int steps, bool ignoreOthers = false)
     {
         var dist = new Dictionary<int, int>();
         var queue = new Queue<int>();
         int room = RoomOf(from);
-        void Step(int place, int d) { if (d <= steps && !dist.ContainsKey(place)) { dist[place] = d; queue.Enqueue(place); } }
+        bool InTheWay(int place) => Strict && !ignoreOthers && Corridor(place) && Enumerable.Range(0, N).Any(q => !Out[q] && Place[q] == place);
+        void Step(int place, int d) { if (d <= steps && !InTheWay(place) && !dist.ContainsKey(place)) { dist[place] = d; queue.Enqueue(place); } }
         if (room >= 0) { foreach (var door in Doors) if (door.Room == room) Step(At(door.Row, door.Col), 1); }
         else { dist[from] = 0; queue.Enqueue(from); }
         while (queue.Count > 0)

@@ -155,4 +155,55 @@ public class PennyDropsTests
         var open = Start(rules);
         Assert.Same(open, ((IConcealing)rules).SeenBy(open, Player.X));
     }
+
+    [Fact]
+    public void TheOtherSide_LinesUpYourPennies_BeforeTheFirstTurn()
+    {
+        var rules = new R();
+        var board = Start(rules, 4);
+        var first = TableGame.ToAct(board);
+        foreach (int penny in new[] { 5, 3, 4, 1, /* the last goes where it must */ 2, 5, 4, 3 })
+        {
+            var button = rules.GetActions(board, TableGame.ToAct(board)).Single(a => a.Label == $"Penny {penny}");
+            rules.ExecuteMove(board, button.From, button.To, TableGame.ToAct(board));
+        }
+        int mine = first == Player.X ? 0 : 1;
+        int[] Line(int side) => [.. Enumerable.Range(0, 5).Select(k => board.GetCount(R.WaitCell(side, k)))];
+        Assert.Equal([5, 3, 4, 1, 2], Line(1 - mine));
+        Assert.Equal([2, 5, 4, 3, 1], Line(mine));
+        Assert.Equal(first, TableGame.ToAct(board));
+        Assert.Empty(rules.GetActions(board, first));
+        Assert.NotEmpty(Moves(rules, board));
+    }
+
+    [Theory, InlineData(true, 1), InlineData(false, -1)]
+    public void Strict_APennyHomeOutOfOrder_LosesAtOnce(bool strict, int winner)
+    {
+        var t = new PennyTable { InOrder = true, Strict = strict, Resting = -1 };
+        for (int w = 0; w < 5; w++) t.SetWheel(w, 0);
+        t.SetPenny(0, 3, 5, 2);
+        t.SetWaiting(0, 0, 1);
+        t.Click(3, true);
+        Assert.Equal((0, winner), (t.Home(0), t.Winner));
+    }
+
+    [Fact]
+    public void Strict_TheGameEndsWithTheWinnerNamed()
+    {
+        for (int seed = 0; seed < 12; seed++)
+        {
+            var rules = new R(new Random(seed));
+            var board = Start(rules, 5, seed);
+            while (rules.CheckResult(board) == GameResult.InProgress)
+            {
+                int move = rules.ChooseAiMove(board, TableGame.ToAct(board), Difficulty.Easy)!.Value;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, TableGame.ToAct(board));
+            }
+            if (board.GetCount(R.LostCell) is not (var lost and > 0)) continue;
+            Assert.Equal((lost == 1 ? Player.O : Player.X).WinFor(), rules.CheckResult(board));
+            Assert.Contains($"A penny of {(Player)lost}'s", rules.DescribeResult(board, p => p.ToString()));
+            return;
+        }
+        Assert.Fail("no game was lost that way");
+    }
 }

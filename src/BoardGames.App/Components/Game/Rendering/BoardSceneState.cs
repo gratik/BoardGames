@@ -182,13 +182,13 @@ public sealed record BoardSceneState
             Counts = SendsCounts(engine.GameType)
                 ? Enumerable.Range(0, count).Select(i => secret.Contains(i) ? 0 : board.GetCount(i)).ToArray()
                 : [],
-            Clickable = engine.GameType.KeepsHandsPrivate() ? [.. clickable.Where(i => i >= 0 && i < count)] : [.. clickable],
+            Clickable = engine.GameType == GameType.Firebreak || engine.GameType.KeepsHandsPrivate() ? [.. clickable.Where(i => i >= 0 && i < count)] : [.. clickable],
             ValidDestinations = [.. destinations],
             WinLine = winLine ?? [],
             Fork = [.. view.Fork ?? []],
             Block = [.. view.Block ?? []],
             Draw = [.. view.Draw ?? []],
-            Spotlight = engine.GameType.KeepsHandsPrivate() ? [.. (view.Spotlight ?? []).Where(i => i >= 0 && i < count)] : [.. view.Spotlight ?? []],
+            Spotlight = engine.GameType == GameType.Firebreak || engine.GameType.KeepsHandsPrivate() ? [.. (view.Spotlight ?? []).Where(i => i >= 0 && i < count)] : [.. view.Spotlight ?? []],
             Selected = view.Selected,
             Hint = view.Hint,
             Heat = BuildHeat(view, board),
@@ -267,6 +267,8 @@ public sealed record BoardSceneState
         if (engine.GameType.KeepsHandsPrivate()) return []; // Seed, picked slot or discard mask
         int move = history[movesPlayed - 1];
         int from = move / 10000 - 1, to = move % 10000;
+        // Firebreak button sources encode actions, including the secret shuffle seed.
+        if (engine.GameType == GameType.Firebreak && from != -1) return [];
         return from >= 0 && from != to ? [from, to] : [to];
     }
 

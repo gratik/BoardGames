@@ -47,21 +47,28 @@ function piece(f, kind, owner, variant) {
     if (k === 'p') return plate(f, owner, a, 'tiles', { w: 1, d: 0.62 });
     if (n === 0) return slab(f, 'rummy-back', { w: b === 'near' ? 0.54 : 0.24, d: b === 'near' ? 0.74 : 0.42, h: 0.1, body: '#efe6d0', draw: (ctx, w, h) => backPattern(ctx, w, h, '#a9793f') });
     const [w, d] = b === 'near' ? [0.56, 0.75] : [SX * 0.97, 0.7];
-    const joker = n > 104, colour = COLOURS[Math.floor((n - 1) / 26)], num = (n - 1) % 13 + 1;
-    return slab(f, `rummy-${joker ? 'joker' : `${colour}-${num}`}-${b}`, {
-        w, d, h: 0.12, body: '#f5edda', res: 190, gloss: 0.55, draw: (ctx, cw, ch) => {
+    return numberTile(f, n, w, d, b);
+}
+
+/** One numbered tile. okey: the number a wild tile really is, for Okey; blank: the tile without a number that stands for it. */
+export function numberTile(f, n, w, d, size, { okey = 0, blank = false, lift = 0 } = {}) {
+    const joker = n > 104, is = joker && okey ? okey : n, colour = COLOURS[Math.floor((is - 1) / 26)], num = (is - 1) % 13 + 1;
+    return slab(f, `rummy-${joker ? 'joker' : ''}${okey || !joker ? `${colour}-${num}` : ''}${blank ? '-blank' : ''}-${size}`, {
+        w, d, h: 0.12, y: lift, body: '#f5edda', res: 190, gloss: 0.55, draw: (ctx, cw, ch) => {
             ctx.fillStyle = '#fbf5e6'; ctx.fillRect(0, 0, cw, ch);
             ctx.strokeStyle = 'rgba(120,90,40,0.35)'; ctx.lineWidth = 3; roundRect(ctx, 4, 4, cw - 8, ch - 8, 10); ctx.stroke();
-            if (joker) {
+            if (joker && !okey) {
                 ctx.save(); ctx.translate(cw / 2, ch * 0.45); ctx.fillStyle = '#8b3fc0'; ctx.beginPath();
                 for (let q = 0; q < 10; q++) { const r = q % 2 ? 14 : 34; ctx.lineTo(Math.sin(q * Math.PI / 5) * r, -Math.cos(q * Math.PI / 5) * r); }
                 ctx.fill(); ctx.restore();
                 text(ctx, 'any', cw / 2, ch * 0.84, ch * 0.16, '#8b3fc0');
                 return;
             }
-            text(ctx, `${num}`, cw / 2, ch * 0.42, ch * 0.56, colour, { font: 'Arial, sans-serif', weight: 800 });
+            if (joker) { ctx.fillStyle = '#ffd95e'; roundRect(ctx, 7, 7, cw - 14, ch - 14, 9); ctx.fill(); }
+            if (blank) { ctx.strokeStyle = colour; ctx.lineWidth = ch * 0.035; ctx.beginPath(); ctx.arc(cw / 2, ch * 0.42, ch * 0.27, 0, 7); ctx.stroke(); }
+            text(ctx, `${num}`, cw / 2, ch * 0.42, ch * (blank ? 0.32 : 0.56), colour, { font: 'Arial, sans-serif', weight: 800 });
             // A shape for each colour, so that nobody needs to tell colours apart.
-            ctx.fillStyle = colour; const x = cw / 2, y = ch * 0.84, r = ch * 0.075, c = Math.floor((n - 1) / 26);
+            ctx.fillStyle = colour; const x = cw / 2, y = ch * 0.84, r = ch * 0.075, c = Math.floor((is - 1) / 26);
             ctx.beginPath();
             if (c === 0) ctx.rect(x - r, y - r, r * 2, r * 2); else if (c === 1) ctx.arc(x, y, r * 1.1, 0, 7);
             else if (c === 2) { ctx.moveTo(x, y - r * 1.2); ctx.lineTo(x + r * 1.2, y + r); ctx.lineTo(x - r * 1.2, y + r); } else { ctx.moveTo(x, y - r * 1.4); ctx.lineTo(x + r * 1.3, y); ctx.lineTo(x, y + r * 1.4); ctx.lineTo(x - r * 1.3, y); }

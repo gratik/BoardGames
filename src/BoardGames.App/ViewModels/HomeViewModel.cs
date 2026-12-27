@@ -277,6 +277,7 @@ public sealed partial class HomeViewModel : IDisposable
                         await TriggerShakeAsync();
                     }
                 }
+                else if (_engine.Result == GameResult.SharedLoss) await PlaySoundAsync("loss");
                 else if (_engine.Result == GameResult.Draw)
                 {
                     await PlaySoundAsync("draw");
@@ -291,7 +292,7 @@ public sealed partial class HomeViewModel : IDisposable
                 {
                     var dramaticHold = _dramaticWinPending;
                     _cvcMoveDelay = Math.Max(CvcMinDelay, (int)(_cvcMoveDelay * CvcDecayFactor));
-                    var resultLabel = _engine.Result.IsWin() ? $"{GetPlayerLabel(_engine.Result.Winner())} wins" : "A draw";
+                    var resultLabel = _engine.Result.IsShared() ? ResultTitle : _engine.Result.IsWin() ? $"{GetPlayerLabel(_engine.Result.Winner())} wins" : "A draw";
                     _cameraOverlay.SetCueMessage($"{resultLabel}. Next game shortly", NotifyStateChanged);
 
                     if (dramaticHold && _engine.Result.IsWin())
@@ -455,7 +456,7 @@ public sealed partial class HomeViewModel : IDisposable
     private string ResultSound()
     {
         Player? me = Mode == GameMode.PvC ? HumanSide : Mode == GameMode.Online && Seat != Player.None ? Seat : null;
-        return me is null || _engine.Result == me.Value.WinFor() ? "win" : "loss";
+        return me is null || _engine.WonBy(me.Value) ? "win" : "loss";
     }
 
     /// <summary>Choose which side the human plays against the computer, then start a new game.</summary>

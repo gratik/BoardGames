@@ -48,7 +48,7 @@ public static class RivalLadder
     public static Personality? Next(PlayerProgress progress) => Rungs.FirstOrDefault(r => !IsBeaten(progress, r));
 
     /// <summary>Games a rival can be played at: two-player games against a computer that plays its own hand.</summary>
-    public static bool Plays(GameDescriptor game) => !game.Solo && !GameCatalog.IsHosted(game.Type) && game.SupportedPlayerCounts.Contains(2);
+    public static bool Plays(GameDescriptor game) => !GameCatalog.Cooperative(game.Type) && !game.Solo && !GameCatalog.IsHosted(game.Type) && game.SupportedPlayerCounts.Contains(2);
 }
 
 /// <summary>What a rival has to say about the games you have already played against it.</summary>

@@ -25,14 +25,14 @@ public sealed class TabRules(Random random) : ThrowRace(random)
 {
     public TabRules() : this(new Random()) { }
 
-    public static readonly string[] Variants = ["Seven squares a row", "Nine squares a row", "Thirteen squares a row"];
+    public static readonly string[] Variants = ["Seven squares a row", "Nine squares a row", "Thirteen squares a row", "Eleven squares a row", "Fifteen squares a row"];
 
     public override GameType Type => GameType.Tab;
     protected override bool PlaysWith(int players) => players == 2;
     protected override int Falls => 16;
     protected override string ThrowLabel => "🥢 Throw the sticks";
 
-    public static int Width(int variant) => variant switch { 1 => 9, 2 => 13, _ => 7 };
+    public static int Width(int variant) => variant switch { 1 => 9, 2 => 13, 3 => 11, 4 => 15, _ => 7 };
     public static int Value(int fall) => BitOperations.PopCount((uint)fall) is var n && n == 0 ? 6 : n;
 
     protected override void Begin(RaceState s)

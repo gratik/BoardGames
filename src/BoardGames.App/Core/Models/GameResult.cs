@@ -18,5 +18,7 @@ public enum GameResult
     /// <summary>The fifth player has won.</summary>
     P5Wins,
     /// <summary>The sixth player has won.</summary>
-    P6Wins
+    P6Wins,
+    SharedWin,
+    SharedLoss
 }

@@ -64,13 +64,13 @@ public sealed class GameReviewer(IGameRules rules)
 
     private static readonly HashSet<GameType> Unsupported =
     [
-        GameType.Mus, GameType.Truco,
+        GameType.Mus, GameType.Truco, GameType.Firebreak,
         // Chance: dice, cowries, sticks, cards.
         GameType.Backgammon, GameType.Muddle, GameType.SnakesAndLadders, GameType.Ludo, GameType.Pachisi, GameType.RainbowTrail,
         GameType.Knockabout, GameType.Ur, GameType.Senet, GameType.Goose, GameType.Patolli, GameType.Puluc, GameType.YutNori, GameType.Sho, GameType.Tab, GameType.LandlordsGame, GameType.SwingsAndRoundabouts, GameType.Yacht, GameType.ShutTheBox,
         // Hidden information.
         GameType.OrchardEcho, GameType.Battleship, GameType.CodeBreaker, GameType.Dominoes, GameType.CrazyEights, GameType.GinRummy, GameType.Cribbage, GameType.Hearts, GameType.Whist, GameType.Spades, GameType.Baloot, GameType.Belot, GameType.Mahjong,
-        GameType.KoiKoi,
+        GameType.KoiKoi, GameType.Hanahuda,
         // Two moves to a turn (a queen, then its arrow; a jump, then the second piece taken):
         // "a win in two moves" would count half-turns.
         GameType.Amazons, GameType.Yote, GameType.Highstead,

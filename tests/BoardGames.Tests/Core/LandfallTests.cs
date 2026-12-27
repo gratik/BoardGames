@@ -232,4 +232,37 @@ public class LandfallTests
         }
         Assert.Equal(GameResult.InProgress, rules.CheckResult(board));
     }
+
+    [Fact]
+    public void WhoeverIsAsked_MayWantOneMore()
+    {
+        var g = Started(3);
+        Give(g, 0, 2); Give(g, 1, 0, 1); Give(g, 2, 0, 1);
+        g.Do(new(Kind.Offer, 0, 1, 1), Rng);
+        Assert.Equal((Phase.Answer, 1), (g.Now, g.Actor));
+        g.Do(new(Kind.More), Rng);
+        Assert.Equal((Phase.Counter, 0, 1, 2), (g.Now, g.Actor, g.Asked, g.OfferMany));
+        // Turned down, the next player hears the first offer.
+        g.Do(new(Kind.Refuse), Rng);
+        Assert.Equal((Phase.Answer, 2, 1), (g.Now, g.Actor, g.OfferMany));
+        g.Do(new(Kind.More), Rng);
+        g.Do(new(Kind.Accept), Rng);
+        Assert.Equal((Phase.Main, 0, 0, 1, 2, 0), (g.Now, g.Actor, g.Hand[0][0], g.Hand[0][1], g.Hand[2][0], g.Hand[2][1]));
+        // What one hasn't got can't be promised.
+        Give(g, 0, 0, 0, 1); Give(g, 1, 0, 0, 0, 1);
+        g.Do(new(Kind.Offer, 2, 3, 1), Rng);
+        g.Do(new(Kind.More), Rng);
+        Assert.Equal([new IslandMove(Kind.Refuse)], g.Options());
+    }
+
+    [Fact]
+    public void AnOffer_MayBeForOnePlayerOnly()
+    {
+        var g = Started(3);
+        Give(g, 0, 1); Give(g, 1, 0, 1); Give(g, 2, 0, 1);
+        g.Do(new(Kind.Offer, 0, 1, 1, 2), Rng);
+        Assert.Equal((Phase.Answer, 2), (g.Now, g.Actor));
+        g.Do(new(Kind.Refuse), Rng);
+        Assert.Equal((Phase.Main, 0), (g.Now, g.Actor));
+    }
 }

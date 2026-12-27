@@ -10,12 +10,12 @@ namespace BoardGames.App.Core.Services;
 /// </summary>
 public sealed class Island
 {
-    public enum Phase { Camp, FirstRoad, Roll, Main, Discard, Smuggler, Victim, Roads, Harvest, Levy, Answer, Over }
-    public enum Kind { Camp, Town, Road, Roll, Buy, Play, Move, Rob, Drop, Take, Bank, Offer, Accept, Refuse, End }
+    public enum Phase { Camp, FirstRoad, Roll, Main, Discard, Smuggler, Victim, Roads, Harvest, Levy, Answer, Over, Counter }
+    public enum Kind { Camp, Town, Road, Roll, Buy, Play, Move, Rob, Drop, Take, Bank, Offer, Accept, Refuse, End, More }
     public enum Card { Watchman, Harvest, Levy, RoadGang, Landmark }
-    public readonly record struct Move(Kind Kind, int A = 0, int B = 0, int Many = 0);
+    public readonly record struct Move(Kind Kind, int A = 0, int B = 0, int Many = 0, int To = -1);
 
-    public const int Goods = 5, Desert = 5, Lands = 19, Corners = 54, Edges = 72, Harbours = 9, EachInBank = 19, RoadsEach = 15, CampsEach = 5, TownsEach = 4, WinAt = 10, HandLimit = 7, MostOffers = 3;
+    public const int Goods = 5, Desert = 5, Lands = 19, Corners = 54, Edges = 72, Harbours = 9, EachInBank = 19, RoadsEach = 15, CampsEach = 5, TownsEach = 4, WinAt = 10, HandLimit = 7, MostOffers = 3, MostGiven = 4;
     public static readonly int[][] Cost = [[1, 1, 1, 1, 0], [0, 0, 0, 2, 3], [1, 1, 0, 0, 0], [0, 0, 1, 1, 1]]; // camp, town, road, card
     public static readonly int[] CardsOf = [14, 2, 2, 2, 5];
 
@@ -77,7 +77,7 @@ public sealed class Island
     public int N, Turn, Actor, Step, Hexed, DieA, DieB, FreeRoads, Offers, LongestBy = -1, WatchBy = -1, Turns;
     public Phase Now;
     public bool Rolled, Played;
-    public int OfferGive, OfferMany, OfferWant;
+    public int OfferGive, OfferMany, OfferWant, OfferTo = -1;      // OfferTo: the only player asked, or -1 for everyone
     public int[] Terrain = new int[Lands], Number = new int[Lands], Harbour = new int[Harbours];
     public int[] Camp = new int[Corners];                          // 0, a player + 1, or a player + 11 for a town
     public int[] Road = new int[Edges];                            // 0 or a player + 1
@@ -114,7 +114,7 @@ public sealed class Island
     public Island Copy() => new()
     {
         N = N, Turn = Turn, Actor = Actor, Step = Step, Hexed = Hexed, DieA = DieA, DieB = DieB, FreeRoads = FreeRoads, Offers = Offers, LongestBy = LongestBy, WatchBy = WatchBy, Turns = Turns, Now = Now, Rolled = Rolled, Played = Played,
-        OfferGive = OfferGive, OfferMany = OfferMany, OfferWant = OfferWant, Terrain = Terrain, Number = Number, Harbour = Harbour, Camp = [.. Camp], Road = [.. Road], Hand = [.. Hand.Select(h => (int[])h.Clone())],
+        OfferGive = OfferGive, OfferMany = OfferMany, OfferWant = OfferWant, OfferTo = OfferTo, Terrain = Terrain, Number = Number, Harbour = Harbour, Camp = [.. Camp], Road = [.. Road], Hand = [.. Hand.Select(h => (int[])h.Clone())],
         Fortune = [.. Fortune.Select(h => (int[])h.Clone())], Watch = [.. Watch], Owed = [.. Owed], Fresh = [.. Fresh], Bank = [.. Bank], Pack = [.. Pack]
     };
 
@@ -239,6 +239,11 @@ public sealed class Island
                 break;
             case Phase.Answer:
                 list.Add(new(Kind.Accept)); list.Add(new(Kind.Refuse));
+                if (OfferMany < MostGiven) list.Add(new(Kind.More));
+                break;
+            case Phase.Counter:
+                if (Hand[p][OfferGive] >= OfferMany) list.Add(new(Kind.Accept));
+                list.Add(new(Kind.Refuse));
                 break;
             case Phase.Main:
                 list.Add(new(Kind.End));
@@ -344,15 +349,20 @@ public sealed class Island
                 break;
             case Kind.Offer:
                 Offers++;
-                (OfferGive, OfferWant, OfferMany, Step) = (m.A, m.B, m.Many, 0);
+                (OfferGive, OfferWant, OfferMany, OfferTo, Step) = (m.A, m.B, m.Many, m.To, 0);
                 Ask();
                 break;
             case Kind.Accept:
-                Hand[Turn][OfferGive] -= OfferMany; Hand[p][OfferGive] += OfferMany;
-                Hand[p][OfferWant]--; Hand[Turn][OfferWant]++;
+                int other = Asked;
+                Hand[Turn][OfferGive] -= OfferMany; Hand[other][OfferGive] += OfferMany;
+                Hand[other][OfferWant]--; Hand[Turn][OfferWant]++;
                 (Now, Actor) = (Phase.Main, Turn);
                 break;
-            case Kind.Refuse: Ask(); break;
+            case Kind.More: OfferMany++; (Now, Actor) = (Phase.Counter, Turn); break;
+            case Kind.Refuse:
+                if (Now == Phase.Counter) OfferMany--; // the next player hears the first offer again
+                Ask();
+                break;
             case Kind.End:
                 Array.Clear(Fresh); (Rolled, Played, Offers) = (false, false, 0); Turns++;
                 Turn = Actor = (Turn + 1) % N; Now = Phase.Roll;
@@ -361,13 +371,16 @@ public sealed class Island
         }
     }
 
+    /// <summary>Who has been asked for a trade, or wants more for it.</summary>
+    public int Asked => (Turn + Step) % N;
+
     /// <summary>The next player round the table who has what is wanted answers; Step counts how far round it has gone.</summary>
     private void Ask()
     {
         while (++Step < N)
         {
             int q = (Turn + Step) % N;
-            if (Hand[q][OfferWant] == 0) continue;
+            if (Hand[q][OfferWant] == 0 || OfferTo >= 0 && q != OfferTo) continue;
             (Now, Actor) = (Phase.Answer, q);
             return;
         }
@@ -572,7 +585,13 @@ public sealed class Island
                 return new(Kind.Take, g >= 0 ? g : Enumerable.Range(0, Goods).Where(k => Bank[k] > 0).MinBy(k => Hand[p][k] + (k is 3 or 4 ? 0 : 0.5)));
             }
             case Phase.Levy: return new(Kind.Take, LevyOn(p));
-            case Phase.Answer: return new(Wants(p, rng, doubt) ? Kind.Accept : Kind.Refuse);
+            case Phase.Answer: return new(Wants(p, rng, doubt) ? Kind.Accept : OfferMany == 1 && MightFor(p, rng, doubt) ? Kind.More : Kind.Refuse);
+            case Phase.Counter:
+            {
+                // The one card more is worth it when it is spare and what comes in finishes something.
+                var price = Goals(p, rng, doubt)[0].Goal.Price;
+                return new(Hand[p][OfferGive] - price[OfferGive] >= OfferMany && Hand[p][OfferWant] < price[OfferWant] ? Kind.Accept : Kind.Refuse);
+            }
             default: return PickMain(p, rng, doubt);
         }
     }
@@ -613,6 +632,15 @@ public sealed class Island
         int spare = Hand[p][OfferWant] - price[OfferWant];
         bool need = Hand[p][OfferGive] < price[OfferGive];
         return spare > 0 && (need || OfferMany >= 2 || Hand[p][OfferGive] == 0 && Hand[p][OfferWant] >= 3);
+    }
+
+    /// <summary>Whether a player who won't take the offer would for one card more.</summary>
+    private bool MightFor(int p, Random rng, double doubt)
+    {
+        OfferMany++;
+        bool yes = Wants(p, rng, doubt);
+        OfferMany--;
+        return yes;
     }
 
     private Move PickMain(int p, Random rng, double doubt)
@@ -659,7 +687,7 @@ public sealed class Island
         {
             case Phase.Camp: Add(Options().OrderByDescending(m => Spot(p, m.A)).Take(8)); break;
             case Phase.Smuggler: Add(SmugglerTo(rng, 0).Take(5)); break;
-            case Phase.FirstRoad or Phase.Answer or Phase.Victim or Phase.Harvest or Phase.Roll: Add(Options()); break;
+            case Phase.FirstRoad or Phase.Answer or Phase.Counter or Phase.Victim or Phase.Harvest or Phase.Roll: Add(Options()); break;
             case Phase.Main:
                 foreach (var (goal, missing, _) in Goals(p, rng, 0))
                 {
@@ -703,7 +731,7 @@ public sealed class Island
             int n = Total(q), m = Fortune[q].Sum();
             g.Hand[q] = new int[Goods]; g.Fortune[q] = new int[5];
             // Who has been asked for a good is known to have one.
-            if (Now == Phase.Answer && q == Actor && goods.Remove(OfferWant)) { g.Hand[q][OfferWant]++; n--; }
+            if (Now is Phase.Answer or Phase.Counter && q == Asked && goods.Remove(OfferWant)) { g.Hand[q][OfferWant]++; n--; }
             if (Now == Phase.Answer && q == Turn) while (g.Hand[q][OfferGive] < OfferMany && n > 0 && goods.Remove(OfferGive)) { g.Hand[q][OfferGive]++; n--; }
             for (; n > 0; n--) { g.Hand[q][goods[^1]]++; goods.RemoveAt(goods.Count - 1); }
             for (; m > 0; m--) { g.Fortune[q][cards[^1]]++; cards.RemoveAt(cards.Count - 1); }

@@ -2,7 +2,7 @@
 import { startBoard, speckle, slab, plate, swapPieces, backPattern, roundRect, text } from './kit.js';
 import { ease } from '../tween.js';
 
-const N = 24, HIDDEN = 2 * N, ASK = 3 * N, LEFT = 5 * N, QS = 19, W = 12.4, D = 11.4;
+const N = 24, HIDDEN = 2 * N, ASK = 3 * N, LEFT = 5 * N, ROUNDS = LEFT + 2, FIRST = 4 * N + 7, QS = 19, W = 12.4, D = 11.4;
 const NAMES = ['Ada', 'Bram', 'Cleo', 'Dev', 'Elsa', 'Finn', 'Gita', 'Hugo', 'Iris', 'Jonah', 'Kofi', 'Lena', 'Milo', 'Nora', 'Otis', 'Priya', 'Quinn', 'Rosa', 'Sami', 'Tess', 'Umar', 'Vera', 'Wilf', 'Xena', 'Yuki', 'Zack'];
 const CARDS = ['Black hair', 'Brown hair', 'Fair hair', 'Red hair', 'White hair', 'Bald', 'Long hair', 'Curly hair', 'Blue eyes', 'Glasses', 'Hat', 'Beard', 'Moustache', 'Earrings', 'Bow tie', 'Rosy cheeks', 'Big nose', 'Freckles', 'Big smile'];
 const HAIR = ['#1d1a1c', '#6b4226', '#e3bb5c', '#c4511d', '#e9e6e0'], SKIN = ['#f6d3b3', '#e2ac7d', '#b67a4c', '#7c4c2e'];
@@ -17,6 +17,7 @@ function place(i, s) {
     }
     if (i < ASK) return near(i - HIDDEN + 1, s) ? [-5.3, 2.35] : [5.3, 2.35];
     if (i < LEFT) { const k = i - ASK, row = k < 10 ? 0 : 1; return [(k % 10 - (row ? 4 : 4.5)) * 1.2, -4.45 - row * 0.58]; }
+    if (i >= ROUNDS) return near(i - ROUNDS + 1, s) ? [-2.1, 2.3] : [2.1, 2.3];
     return near(i - LEFT + 1, s) ? [-3.7, 2.3] : [3.7, 2.3];
 }
 
@@ -30,7 +31,7 @@ function build(B, scene, mats, s) {
             panel(-5.95, 5.55, 11.9, 2.5, 'rgba(10,30,45,0.45)');
         },
     });
-    for (let i = 0; i < LEFT + 2; i++) {
+    for (let i = 0; i < (s.variant === 2 ? ROUNDS : LEFT) + 2; i++) {
         const c = i % N;
         if (i >= HIDDEN && i < ASK && c > 1 || i >= ASK && i < ASK + N && c >= QS || i >= ASK + N && i < LEFT) continue;
         const [w, d] = i < HIDDEN ? (near(Math.floor(i / N) + 1, s) ? [NEAR_W, 1.62] : [FAR_W, 1.12]) : i < ASK ? [1.1, 1.36] : i < LEFT ? [1.14, 0.52] : [1.5, 0.8];
@@ -90,8 +91,9 @@ const mix = hex => channels(hex, v => v < 90 ? v + 45 : v * 0.7), shade = hex =>
 
 function piece(f, kind, owner, variant) {
     const [k, a, big] = variant.split('|'), n = +a;
+    if (k === 'rounds') return plate(f, owner, n, 'of 3 rounds', { w: 1.4, d: 0.78 });
     if (k === 'left') return plate(f, owner, n, 'still up', { w: 1.4, d: 0.78 });
-    if (k === 'ask') return slab(f, `face-ask-${n}`, { w: 1.12, d: 0.5, h: 0.07, body: '#f3d27a', res: 200, draw: (ctx, w, h) => { ctx.fillStyle = '#f9dd8f'; ctx.fillRect(0, 0, w, h); text(ctx, CARDS[n], w / 2, h / 2 + 2, h * (CARDS[n].length > 10 ? 0.33 : 0.38), '#3a2a10', { font: 'system-ui, sans-serif', weight: 800 }); } });
+    if (k === 'ask') return slab(f, `face-ask-${n}${big ? '-first' : ''}`, { w: 1.12, d: 0.5, h: 0.07, body: big ? '#2f9e5b' : '#f3d27a', res: 200, draw: (ctx, w, h) => { ctx.fillStyle = big ? '#a9e8bf' : '#f9dd8f'; ctx.fillRect(0, 0, w, h); text(ctx, CARDS[n], w / 2, h / 2 + 2, h * (CARDS[n].length > 10 ? 0.33 : 0.38), '#3a2a10', { font: 'system-ui, sans-serif', weight: 800 }); } });
     const w = k === 'hidden' ? 1.04 : big === '1' ? NEAR_W - 0.04 : FAR_W - 0.02, d = w * 1.22, root = f.root(`face-${variant}`), lid = f.root('lid');
     lid.parent = root; lid.position.z = -d / 2;
     const face = slab(f, `face-${n}-${k === 'down'}-${big}`, {
@@ -111,8 +113,9 @@ export default {
     build, piece, seats: true,
     variant(s, i, kind) {
         const n = s.counts[i] ?? 0;
+        if (i >= ROUNDS) return `rounds|${n}`;
         if (i >= LEFT) return `left|${n}`;
-        if (i >= ASK) return `ask|${i - ASK}`;
+        if (i >= ASK) return `ask|${i - ASK}${s.counts[FIRST] === i - ASK + 1 ? '|first' : ''}`;
         if (i >= HIDDEN) return `hidden|${n}|1`;
         return `${kind === 'Miss' ? 'down' : 'up'}|${n}|${near(Math.floor(i / N) + 1, s) ? 1 : 0}${s.counts[4 * N + 3] === i + 1 ? '|picked' : ''}`;
     },

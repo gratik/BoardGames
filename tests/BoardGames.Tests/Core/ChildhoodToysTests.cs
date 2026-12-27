@@ -39,9 +39,12 @@ public class ChildhoodToysTests
     {
         { GameType.LastMarble, 2, 0, Difficulty.Medium }, { GameType.LastMarble, 3, 1, Difficulty.Easy }, { GameType.LastMarble, 4, 0, Difficulty.Medium },
         { GameType.FaceFacts, 2, 0, Difficulty.Hard }, { GameType.FaceFacts, 2, 1, Difficulty.Easy }, { GameType.FaceFacts, 2, 1, Difficulty.Medium },
+        { GameType.FaceFacts, 2, 2, Difficulty.Medium }, { GameType.FaceFacts, 2, 3, Difficulty.Hard }, { GameType.FaceFacts, 2, 3, Difficulty.Easy },
         { GameType.Clatter, 2, 0, Difficulty.Medium }, { GameType.Clatter, 3, 1, Difficulty.Easy }, { GameType.Clatter, 4, 0, Difficulty.Medium },
+        { GameType.Clatter, 2, 3, Difficulty.Medium }, { GameType.Clatter, 3, 2, Difficulty.Easy },
         { GameType.MindTheTeeth, 2, 0, Difficulty.Hard }, { GameType.MindTheTeeth, 3, 0, Difficulty.Medium }, { GameType.MindTheTeeth, 4, 0, Difficulty.Easy },
         { GameType.GrumpyDonkey, 2, 0, Difficulty.Medium }, { GameType.GrumpyDonkey, 3, 0, Difficulty.Easy }, { GameType.GrumpyDonkey, 4, 0, Difficulty.Medium },
+        { GameType.GrumpyDonkey, 2, 1, Difficulty.Easy }, { GameType.GrumpyDonkey, 3, 2, Difficulty.Medium }, { GameType.GrumpyDonkey, 2, 3, Difficulty.Medium },
     };
 
     [Theory, MemberData(nameof(Tables))]
@@ -344,5 +347,75 @@ public class ChildhoodToysTests
         var last = Player.None;
         for (int thing = 1; thing <= Donkey.Things; thing++) { last = TableGame.ToAct(board); Load(rules, board, thing, thing % Donkey.Places); }
         Assert.Equal(last.WinFor(), rules.CheckResult(board));
+    }
+
+    [Fact]
+    public void AMatch_GoesOnToThreeRounds_AndTheLoserAsksFirst()
+    {
+        var rules = new Faces(new Random(1));
+        var board = NewGame(rules, Faces.Size, variant: 2);
+        var winner = TableGame.ToAct(board);
+        for (int round = 1; round <= 3; round++)
+        {
+            if (TableGame.ToAct(board) != winner) Click(rules, board, Faces.QuestionCell(Enumerable.Range(0, Faces.Questions).First(q => rules.GetValidDestinations(board, -1, TableGame.ToAct(board)).Contains(Faces.QuestionCell(q)))));
+            int hidden = board.GetCount(Faces.HiddenCell(Other(winner)));
+            int cell = Enumerable.Range(0, 24).Select(k => Faces.FrameCell(winner, k)).First(c => board.GetCount(c) == hidden);
+            Click(rules, board, cell);
+            Press(rules, board, Faces.NameFrom, cell);
+            Assert.Equal((round, 0), (rules.ScoreOf(board, winner), rules.ScoreOf(board, Other(winner))));
+            Assert.Equal(round == 3 ? winner.WinFor() : GameResult.InProgress, rules.CheckResult(board));
+            if (round == 3) break;
+            Assert.Equal(Other(winner), TableGame.ToAct(board));
+            var next = Assert.Single(rules.GetActions(board, Other(winner)));
+            Press(rules, board, next.From, next.To);
+            Assert.Equal((Other(winner), 24, 24), (TableGame.ToAct(board), board.GetCount(Faces.LeftCell(Player.X)), board.GetCount(Faces.LeftCell(Player.O))));
+        }
+        Assert.Contains("by 3 rounds to 0", rules.DescribeResult(board, p => p.ToString()));
+    }
+
+    [Fact]
+    public void AQuestion_MayJoinTwoFacts_OrAskOnlyOne()
+    {
+        var rules = new Faces(new Random(1));
+        var board = NewGame(rules, Faces.Size, variant: 3);
+        var me = TableGame.ToAct(board);
+        int hidden = board.GetCount(Faces.HiddenCell(Other(me)));
+        Click(rules, board, Faces.QuestionCell(9));
+        Assert.Equal(me, TableGame.ToAct(board));
+        Click(rules, board, Faces.QuestionCell(9)); // put back
+        Assert.Empty(rules.GetActions(board, me));
+        Click(rules, board, Faces.QuestionCell(9));
+        Click(rules, board, Faces.QuestionCell(10));
+        bool either = Faces.Has(hidden, 9) || Faces.Has(hidden, 10);
+        var standing = Enumerable.Range(0, 24).Select(k => Faces.FrameCell(me, k)).Where(c => board.GetPiece(c) == PieceType.Pawn).Select(board.GetCount).ToList();
+        Assert.Contains(hidden, standing);
+        Assert.All(standing, p => Assert.Equal(either, Faces.Has(p, 9) || Faces.Has(p, 10)));
+        // The other asks about one fact alone, and the first still sees their own answer.
+        Click(rules, board, Faces.QuestionCell(11));
+        Press(rules, board, Faces.AskFrom, Faces.QuestionCell(11));
+        Assert.Contains($"glasses, or do they wear a hat?\" was {(either ? "yes" : "no")}", rules.DescribePhase(board, me));
+    }
+
+    [Fact]
+    public void WithOneStickATurn_TheFirstOneTouchedIsPulled()
+    {
+        var rules = new Clat(new Random(1));
+        var board = NewGame(rules, Clat.Size, variant: 2);
+        var me = TableGame.ToAct(board);
+        int quiet = Enumerable.Range(0, 30).First(s => board.GetPiece(Clat.StickCell(s)) == PieceType.Rook && Clat.Read(board).Pull(s) == 0);
+        Click(rules, board, Clat.StickCell(quiet));
+        Assert.Equal((PieceType.None, Other(me)), (board.GetPiece(Clat.StickCell(quiet)), TableGame.ToAct(board)));
+    }
+
+    [Fact]
+    public void WithTheSaddleFirst_TheFirstThingGoesOnTheSaddle()
+    {
+        var rules = new Donkey(new Random(1));
+        var board = NewGame(rules, Donkey.Size, variant: 3);
+        Click(rules, board, 0);
+        Assert.Equal([Donkey.BackCell(4, 0)], rules.GetValidDestinations(board, -1, TableGame.ToAct(board)).Where(c => c >= Donkey.BackCells));
+        Load(rules, board, 2, 4);
+        Click(rules, board, 0);
+        Assert.Equal(9, rules.GetValidDestinations(board, -1, TableGame.ToAct(board)).Count(c => c >= Donkey.BackCells));
     }
 }

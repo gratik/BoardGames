@@ -165,6 +165,10 @@ public enum GameType
     EchoCave,
     KoiKoi,
     Lafo,
+    Hanahuda,
+    Firebreak,
+    Okey101,
+    RemiEtalat,
     Mus,
     Truco
 }

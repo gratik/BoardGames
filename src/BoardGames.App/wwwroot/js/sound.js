@@ -436,6 +436,16 @@ window.tttSound = (function () {
             voice: 'piano', tune: 'major', root: 62, beat: 0.12,
             land: () => { noise(0.03, { freq: 2300, q: 3, gain: 0.5 }); tone(520, 0.04, { gain: 0.09 }); },
         },
+        Okey101: {
+            // A smooth plastic tile clacks on the table.
+            voice: 'piano', tune: 'major', root: 62, beat: 0.12,
+            land: () => { noise(0.03, { freq: 2300, q: 3, gain: 0.5 }); tone(520, 0.04, { gain: 0.09 }); },
+        },
+        RemiEtalat: {
+            // A smooth plastic tile clacks on the table.
+            voice: 'piano', tune: 'major', root: 62, beat: 0.12,
+            land: () => { noise(0.03, { freq: 2300, q: 3, gain: 0.5 }); tone(520, 0.04, { gain: 0.09 }); },
+        },
         Wordweave: {
             // A wooden letter set down.
             voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.13,
@@ -477,6 +487,11 @@ window.tttSound = (function () {
             // A call into stone, and the same note again from further off.
             voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.14,
             land: () => { tone(520, 0.16, { gain: 0.1, toFreq: 500 }); tone(520, 0.3, { gain: 0.035, toFreq: 490, delay: 0.18 }); },
+        },
+        Hanahuda: {
+            // The same stiff cards as Koi-Koi's, on a wooden floor by the sea.
+            voice: 'marimba', tune: 'pentatonic', root: 64, beat: 0.14,
+            land: () => { noise(0.03, { freq: 1900, q: 1.6, gain: 0.5 }); tone(190, 0.05, { gain: 0.14 }); },
         },
         KoiKoi: {
             // Flower cards are thick and stiff: they are slapped down with a snap.
@@ -533,6 +548,10 @@ window.tttSound = (function () {
             // A carriage set on the rails, with a short whistle for the tune.
             voice: 'whistle', tune: 'major', root: 67, beat: 0.14,
             land: () => { noise(0.05, { freq: 2100, q: 1.8, gain: 0.38 }); },
+        },
+        Firebreak: {
+            voice: 'marimba', tune: 'major', root: 57, beat: 0.14,
+            land: () => noise(0.09, { freq: 920, q: 1.2, gain: 0.36 }),
         },
         Landfall: {
             // A wooden camp set down on the ground.

@@ -14,10 +14,10 @@ public class TableGameButtonTests
     public void AButton_CanBePressed_AfterTheTableIsLookedAtAgain(GameType game)
     {
         var (info, random) = (GameCatalog.Get(game), new Random(7));
-        for (int g = 0; g < 3; g++)
+        for (int g = 0; g < Math.Max(3, info.Variants?.Count ?? 0); g++)
         {
             var rules = (TableGame)Activator.CreateInstance(info.RulesType)!;
-            var board = new Board(new BoardConfiguration(info.BoardSize, info.WinLength ?? info.BoardSize, info.Depth) { Players = info.DefaultPlayers });
+            var board = new Board(new BoardConfiguration(info.BoardSize, info.WinLength ?? info.BoardSize, info.Depth) { Players = info.DefaultPlayers, Variant = info.Variants is { Count: > 0 } v ? g % v.Count : 0 });
             rules.InitializeBoard(board);
             for (int move = 0; move < 120 && rules.CheckResult(board) == GameResult.InProgress; move++)
             {

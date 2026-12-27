@@ -38,6 +38,8 @@ public sealed class HintExplainer(IGameRules rules)
     {
         _started = Stopwatch.GetTimestamp();
         string? button = Button(board, player, from, to);
+        if (rules is FirebreakRules crew && from == -1)
+            return new HintText(crew.Describe(board, board, from, to, player), "Move towards the next crew task.");
         if (!GameReviewer.Supports(rules.Type))
             return new HintText(button is null ? null : $"press {button}", ComputersChoice);
 
