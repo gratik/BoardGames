@@ -59,6 +59,7 @@ window.bgAmbience = (function () {
         Clatter: 'room',
         MindTheTeeth: 'sea',
         GrumpyDonkey: 'shore',
+        Rattletrap: 'room',
         MarketTown: 'garden',
         BranchLines: 'room',
         Landfall: 'shore',

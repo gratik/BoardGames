@@ -567,6 +567,16 @@ public static class TutorialCatalog
             Play("Ask another."),
             Say("When you know who it is, click them and press the button to name them. Name the wrong person and you lose. " + Finish),
         ]),
+        new(GameType.Rattletrap,
+        [
+            Say("Mice are after the cheese on the floor. Above them is a wall of planks, springs and windmills, with a cage under every cup. A marble let go at the top bounces down, and the cup it lands in drops the cage below. The first with 20 cheese in the larder wins."),
+            Do("First build the wall: press the button.", 100007, 399),
+            Play("Run your mouse up to three spaces. It picks up the cheese where it stops."),
+            Say("Cheese only counts once your mouse gets it into a hole, at either end. If a cage catches it first, whoever let the marble go takes the lot."),
+            Play("Now tinker with the wall: click a spare part on the right, then a place for it. Or click a plank, a seesaw or a mallet and turn it round."),
+            Say("Every tinker winds the wall up by one lamp. Once all the lamps are lit, whoever's turn it is may let a marble go instead: click a hatch at the top and see where the chalk line starts. So think who gets the first shot."),
+            Say("The marble swings over the hatch: press Space or tap when it is over the mark. Dead on, it falls just as the chalk line says. " + Finish),
+        ]),
         new(GameType.Clatter,
         [
             Say("A tube of marbles is held up by sticks. Take turns pulling the sticks out. Every marble that falls out is yours, and whoever catches the fewest wins."),

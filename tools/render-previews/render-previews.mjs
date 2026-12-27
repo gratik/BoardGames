@@ -24,7 +24,7 @@ const DEALT = new Set(['BlackthornManor', 'Continents', 'Landfall', 'BranchLines
     'Okey', 'Remi', 'YutNori', 'Sho', 'Tab', 'Dominoes', 'Klondike', 'FreeCell', 'Spider', 'Pyramid',
     'Golf', 'CrazyEights', 'GinRummy', 'Cribbage', 'Hearts', 'Whist', 'Mahjong', 'MahjongSolitaire', 'Yacht', 'Fourfold',
     'Sprouts',
-    'LastMarble', 'FaceFacts', 'Clatter', 'MindTheTeeth', 'GrumpyDonkey',
+    'LastMarble', 'FaceFacts', 'Clatter', 'MindTheTeeth', 'GrumpyDonkey', 'Rattletrap',
 ]);
 // ONLY=Yacht,Focus renders just those games, leaving the other stills as they are.
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;

@@ -32,6 +32,7 @@ import faceFacts from './faceFacts.js';
 import clatter from './clatter.js';
 import mindTheTeeth from './mindTheTeeth.js';
 import grumpyDonkey from './grumpyDonkey.js';
+import rattletrap from './rattletrap.js';
 import marketTown from './marketTown.js';
 import branchLines from './branchLines.js';
 import landfall from './landfall.js';
@@ -61,6 +62,7 @@ export const MODERN = {
     Clatter: clatter,
     MindTheTeeth: mindTheTeeth,
     GrumpyDonkey: grumpyDonkey,
+    Rattletrap: rattletrap,
     MarketTown: marketTown,
     BranchLines: branchLines,
     Landfall: landfall,

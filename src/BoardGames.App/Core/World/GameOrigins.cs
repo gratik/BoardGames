@@ -210,6 +210,7 @@ public static class GameOrigins
         O(GameType.SneezingDragons, "United States", "2015", 2015, "US", exact: true, family: true),
         O(GameType.Picnic, "Australia", "2013", 2013, "AU", exact: true, family: true),
         O(GameType.Lapidary, "France", "2014", 2014, "FR", exact: true, family: true),
+        O(GameType.Rattletrap, "United States", "1963", 1963, "US", exact: true, family: true),
         O(GameType.Clatter, "United States", "1967", 1967, "US", exact: true, family: true),
         O(GameType.GrumpyDonkey, "United States", "1970", 1970, "US", exact: true, family: true),
         O(GameType.LastMarble, "United States", "1971", 1971, "US", exact: true, family: true),
