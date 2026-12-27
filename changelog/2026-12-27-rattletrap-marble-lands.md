@@ -1,1 +1,1 @@
-- Fixed: in Rattletrap, the move list, the result and the tune no longer give away how a run ends before the marble lands
+- Fixed: In Rattletrap, the move list, the result and the tune no longer give away how a run ends before the marble lands
