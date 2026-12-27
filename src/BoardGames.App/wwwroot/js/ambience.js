@@ -25,6 +25,7 @@ window.bgAmbience = (function () {
         FiveHundred: 'garden',
         Tarok: 'fireside',
         Mus: 'room',
+        Truco: 'room',
         Scopa: 'room',
         Chkobba: 'shore',
         Casino: 'shore',

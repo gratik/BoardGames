@@ -786,7 +786,7 @@ public sealed class OnlineRoom : IDisposable
 
     // When the next dealer is a computer, let a seated person dismiss the
     // showdown. The deal itself still belongs to the scheduled dealer.
-    private bool WaitingAtShowdown => Engine.Rules is Cards.MusRules && Cards.MusRules.Showing(Engine.Board)
+    private bool WaitingAtShowdown => Engine.GameType.WaitingForDeal(Engine.Board)
         && IsComputer(Engine.CurrentPlayer) && Seats.Any(IsSeated);
 
     public bool CanDealForComputer(Player seat) => WaitingAtShowdown && IsSeated(seat);

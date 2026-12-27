@@ -70,6 +70,12 @@ public sealed record GameVariant(string Name, int BoardSize);
 /// </summary>
 public static class GameCatalog
 {
+    // Even a finished replay could reveal cards the players never showed.
+    public static bool KeepsHandsPrivate(this GameType game) => game is GameType.Mus or GameType.Truco;
+
+    public static bool WaitingForDeal(this GameType game, Board board) =>
+        game.KeepsHandsPrivate() && CardTable.BetweenHands(board);
+
     public static bool Cooperative(GameType game) => game == GameType.Firebreak;
     public static IReadOnlyList<GameDescriptor> All { get; } =
     [
@@ -564,6 +570,10 @@ public static class GameCatalog
             FirstSide: "First dealer", SecondSide: "Second seat",
             Icon: "🃏", Tagline: "Portugal's favourite trick game: the seven beats the king, and four games win the rubber",
             PlayerCounts: SuecaRules.PlayerCounts),
+        new(GameType.Truco, "Truco", typeof(TrucoRules), CardRules.Size,
+            FirstSide: "First dealer", SecondSide: "Second seat",
+            Icon: "🃏", Tagline: "Bluff over three tricks and bet on a pair of the same suit",
+            PlayerCounts: [2, 4]),
         new(GameType.Mus, "Mus", typeof(MusRules), CardRules.Size,
             FirstSide: "First dealer", SecondSide: "Second seat",
             Icon: "🃏", Tagline: "Bluff with a partner and stake the game on four cards",

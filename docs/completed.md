@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
+- **Truco (Argentina).** Added the two-player and partnership game to 30 on the shared Spanish card table with separate Envido and Truco bets and computer players that sample unseen cards.
 - **Private hands in seats three to six.** Against the computer, a person in one of these seats was treated as the first player, and could be shown that hand instead of their own. Found while building Mus, and fixed for every game in `PieceVisibility.Viewer`.
 
 - **Mus (Basque Country, Spain).** Added an eight-king partnership game to 40 with repeated draws, four betting rounds, órdago, a shared card table and computers that sample unseen hands. Spain is on the tour. No evidence was found for Andorra.

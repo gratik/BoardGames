@@ -183,6 +183,8 @@ public static class WorldTour
                 "Reversi was invented in London in the 1880s. A Japanese edition of 1971, Othello, is the version most people know."),
             new(GameType.HareAndHounds, "France", "1800s",
                 "A small French game of the 1800s, later made known in English by the puzzle writer Martin Gardner."),
+            new(GameType.Truco, "Argentina", "Traditional",
+                "In Argentine Truco a four rarely takes a trick. Give it a seven of the same suit, though, and you have 31 for Envido."),
             new(GameType.Mus, "Basque Country, Spain", "Traditional",
                 "Four cards have four chances to win in Mus. A hand full of aces can lose the first contest and sweep the second."),
             new(GameType.Sueca, "Portugal", "Traditional",

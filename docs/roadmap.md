@@ -9,8 +9,9 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 ## Bugs and niggles
 
+- [ ] **Timing tests** (2026-12-27). During Truco review, run the full unit suite on a busy PC to reproduce slow moves in Camelot (Hard, 8.1 seconds) and Threeways (Hard, 5.5 seconds), and a slow Mancala variant 1 game (21 seconds). All three `Quickly` tests passed separately. Check sensitivity to concurrent work.
 
-- [ ] **Turn to Stone** (2026-12-27). The full suite during Firebreak review flagged `EachLevel_BeatsTheOneBelow`. Check the win thresholds under concurrent test load.
+- [ ] **Turn to Stone** (2026-12-27). The full suite during Firebreak review flagged `EachLevel_BeatsTheOneBelow`. The Truco run also saw 7 wins against a minimum of 8. Check the win thresholds under concurrent test load.
 
 - [ ] **Music style** (2026-12-27). Browser checks for Firebreak exposed a missing BPM. Tilewright, Whispers and Market Town also select `lute`, an instrument without a matching style in `music.js`. Check playback on these tables.
 
@@ -31,6 +32,8 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **7/10 — Alquerque draws.** After tuning, 23 of 30 Medium games drew on seed 402. Review endgame cycles and the two choices after 27→20. Only add a defensive puzzle if a missed escape is confirmed.
 
 ## Rules left out, to add later
+
+- [ ] **Truco**. Add Flor, a second Real envido, best of three, partner signals, six players, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
 
 - [ ] **Mus**. Add partner signals, four kings, Juego Real and best of three. This table plays one game to 40, offers bets and raises of 2 or 5 (only órdago can raise a stake of 40 or more) and asks the second partner only after a fold.
 
@@ -105,16 +108,13 @@ Europe
 Asia
 - [ ] **Koi-Koi** (Japan) — the flower cards (hanafuda): match cards by month to build scoring sets, then risk it all by calling "koi-koi".
 
-The Americas
-- [ ] **Truco** (Argentina, Uruguay and Brazil) — the bluffing trick game for two or four: raise the stakes with "truco!" and call "envido" on your cards.
-
 ## A game for every empty country
 
 A game counts for every country where it is traditionally played (Barry's choice). Countries marked *to confirm* need a source checked before the game is built or the country counted.
 
 Games from the list above, and the countries they would cover:
 
-- [ ] **Truco**: Uruguay, Paraguay (rules on pagat.com; Uruguay plays with the *muestra*, a turned card that makes extra trumps)
+- [ ] **Truco** for Uruguay and Paraguay. The Uruguayan form with the turned-up *muestra* is still to come.
 - [ ] **Chad**: no source found that Dara is played there; still to research.
 
 New games (Laos still needs one: Ouk Chatrang covers Cambodia only):

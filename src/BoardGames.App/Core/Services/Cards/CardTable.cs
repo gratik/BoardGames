@@ -66,6 +66,9 @@ public sealed class CardTable
     /// <summary>A bit for each seat whose hand lies open on the table.</summary>
     public int Open { get => Numbers[OpenAt]; set => Numbers[OpenAt] = value; }
 
+    public static bool BetweenHands(Board board) =>
+        board.GetCount(NumberStart + StageAt) == 0 && board.GetCount(NumberStart + HandNoAt) > 0;
+
     public static bool HasOpenHands(Board board) => board.GetCount(NumberStart + OpenAt) != 0;
 
     /// <summary>Whether partners have shown each other their hands (the seats opposite).</summary>

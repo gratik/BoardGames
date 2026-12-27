@@ -123,6 +123,7 @@ public static class GameOrigins
         O(GameType.Zamma, "Mauritania", "Traditional", null, "MR"),
         O(GameType.Sueca, "Portugal", "Traditional", null, "PT", "PT BR AO MZ"),
         O(GameType.Mus, "Basque Country, Spain", "Traditional", null, "ES", "ES"),
+        O(GameType.Truco, "Argentina", "Traditional", null, "AR", "AR"),
         O(GameType.Tarneeb, "The Levant", "Traditional", null, "SY LB JO PS", "SY LB JO PS"),
         O(GameType.Briscola, "Italy", "Traditional", null, "IT", "IT SM VA MT SI HR ME"),
         O(GameType.Zole, "Latvia", "By the 1900s", 1900, "LV"),

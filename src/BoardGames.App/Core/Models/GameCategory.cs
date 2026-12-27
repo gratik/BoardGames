@@ -148,6 +148,7 @@ public static class GameCategories
         [GameType.Sueca] = GameCategory.CardsAndTiles,
         [GameType.Tarneeb] = GameCategory.CardsAndTiles,
         [GameType.Mus] = GameCategory.CardsAndTiles,
+        [GameType.Truco] = GameCategory.CardsAndTiles,
         [GameType.Briscola] = GameCategory.CardsAndTiles,
         [GameType.UnderTheLog] = GameCategory.Territory,
         [GameType.Dameo] = GameCategory.ChessAndDraughts,
