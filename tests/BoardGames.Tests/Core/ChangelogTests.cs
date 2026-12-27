@@ -15,6 +15,19 @@ public class ChangelogTests : BunitContext
         Assert.Equal(Changelog.Days[0].Version, Changelog.Version);
     }
 
+    /// <summary>A new game needs a line in changelog/ (see its README), by the name the start screen gives it.</summary>
+    [Fact]
+    public void EveryGame_IsInTheChangelog()
+    {
+        var text = string.Join('\n', Changelog.Days.SelectMany(d => d.Changes).Select(c => c.Text));
+        var missing = GameCatalog.All.Select(g => g.Name).Where(n => !n.Split(" / ").Any(part => Mentions(text, part)));
+        Assert.Empty(missing);
+    }
+
+    private static bool Mentions(string text, string name)
+        => System.Globalization.CultureInfo.InvariantCulture.CompareInfo.IndexOf(text, name,
+            System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
+
     [Fact]
     public void TheVersion_IsTheDayAndHowManyUpdatesItHad()
     {
