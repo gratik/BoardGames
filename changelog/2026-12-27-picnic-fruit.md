@@ -1,0 +1,1 @@
+- New: Picnic has a menu with fruit, which is counted after the last round

@@ -48,7 +48,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Hanahuda**: the cut (the cutter takes a few cards, looks at the bottom one and chooses who is dealt to first), and trading one of three cards of a month from the first hand.
 - [ ] **Homeworlds**: the good-and-evil game with secret roles for three or more, which needs a rule set of its own that hides something and a win shared by several; five or more players.
 - [ ] **Wordweave**: word lists in other languages; the British spellings in Letter Maze too (its saved games store places in the list).
-- [ ] **Picnic**: from the party set: the spoon, the menu and special order cards, the fruit, and tables of six to eight. One pack lasts all three rounds, where the party set shuffles afresh each round.
+- [ ] **Picnic**: from the party set: the spoon, the menu and special order cards, and tables of six to eight. One pack lasts all three rounds, where the party set shuffles afresh each round.
 - [ ] **Sho**: six players, and the names and calls for the numbers. After killing the other side's last stack the extra throw is always given; some don't.
 - [ ] **Anywoli**: a player with no seeds misses a turn, and repeated positions end the game. Both are the app's choice, as the source doesn't say.
 - [ ] **Dala**: the source leaves open what two threes in one move take; the app takes one piece.
