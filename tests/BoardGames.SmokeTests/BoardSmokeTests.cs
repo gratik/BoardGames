@@ -15,7 +15,10 @@ namespace BoardGames.SmokeTests;
 /// </summary>
 public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
 {
-    /// <summary>How many browsers share out the games (CI's runners have four cores, and drawing in software is slow).</summary>
+    /// <summary>
+    /// How many browsers share out the games. On one machine they run side by side; CI gives each a machine of its
+    /// own (SMOKE_SHARE = 0, 1 or 2), because three at once drew too slowly there. The matrix in ci.yml must list them all.
+    /// </summary>
     private const int Browsers = 3;
 
     private WebApplicationFactory<Program>? _factory;
@@ -94,16 +97,18 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             return;
         }
 
-        // One browser at a time took most of CI's time limit, so a few share the games out between them.
-        var shares = await Task.WhenAll(Enumerable.Range(0, Browsers).Select(async share =>
+        int? only = int.TryParse(Environment.GetEnvironmentVariable("SMOKE_SHARE"), out var mine) ? mine : null;
+        Assert.True(only is null or (>= 0 and < Browsers), $"SMOKE_SHARE must be 0 to {Browsers - 1}.");
+        int[] wanted = only is { } one ? [one] : [.. Enumerable.Range(0, Browsers)];
+        var shares = await Task.WhenAll(wanted.Select(async share =>
         {
-            if (share == 0) return await CheckGamesAsync(first, share);
+            if (share == wanted[0]) return await CheckGamesAsync(first, share);
             await using var browser = await LaunchInstalledBrowserAsync(playwright);
             Assert.NotNull(browser);
             return await CheckGamesAsync(browser, share);
         }));
 
-        Assert.Equal(Enumerable.Range(0, GameCatalog.All.Count), shares.SelectMany(s => s.Checked).Order());
+        Assert.Equal(Enumerable.Range(0, GameCatalog.All.Count).Where(k => wanted.Contains(k % Browsers)), shares.SelectMany(s => s.Checked).Order());
         var errors = shares.SelectMany(s => s.Errors).ToList();
         Assert.True(errors.Count == 0, "Problems found:\n" + string.Join("\n", errors));
     }
@@ -197,17 +202,23 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
     {
         var lobby = page.Locator(".lobby");
         await page.WaitForSelectorAsync(".lobby-card");
-        for (var attempt = 0; attempt < 20 && await lobby.IsVisibleAsync(); attempt++)
+        var picker = page.Locator(".game-picker-button");
+        // The start screen is also gone for a moment while the connected page replaces the prerendered one, so it
+        // has been left only when the game menu's button is there too.
+        for (var attempt = 0; attempt < 20 && (await lobby.IsVisibleAsync() || !await picker.IsVisibleAsync()); attempt++)
         {
             // The card asks how to play; the first click may have gone before the page was connected.
             var friend = page.Locator(".start-choice[data-choice=Friend]");
-            if (!await friend.IsVisibleAsync()) await page.Locator(".lobby-card").First.ClickAsync();
-            try { await friend.ClickAsync(new() { Timeout = 1500 }); }
-            catch (TimeoutException) { continue; }
-            try { await lobby.WaitForAsync(new() { State = WaitForSelectorState.Detached, Timeout = 1500 }); }
+            try
+            {
+                if (!await friend.IsVisibleAsync()) await page.Locator(".lobby-card").First.ClickAsync(new() { Timeout = 3000 });
+                await friend.ClickAsync(new() { Timeout = 1500 });
+                await lobby.WaitForAsync(new() { State = WaitForSelectorState.Detached, Timeout = 1500 });
+                await picker.WaitForAsync(new() { Timeout = 1500 });
+            }
             catch (TimeoutException) { }
         }
-        await page.Locator(".game-picker-button").WaitForAsync(new() { Timeout = 5000 });
+        await picker.WaitForAsync(new() { Timeout = 5000 });
     }
 
     /// <summary>

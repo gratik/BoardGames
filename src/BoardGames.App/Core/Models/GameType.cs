@@ -161,7 +161,6 @@ public enum GameType
     Rattletrap,
     PennyDrops,
     Muddle,
-    Firebreak,
     OrchardEcho,
     EchoCave,
     KoiKoi,

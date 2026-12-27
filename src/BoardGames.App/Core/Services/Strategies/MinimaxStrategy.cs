@@ -32,7 +32,6 @@ public sealed class MinimaxStrategy : IAiStrategy
     /// <inheritdoc/>
     public int ChooseMove(Board board, Player player, IGameRules rules)
     {
-        if (GameCatalog.Cooperative(rules.Type) && rules is IAiMoveProvider crew && crew.ChooseAiMove(board, player, Difficulty) is int teamMove) return teamMove;
         var sources = rules.GetAvailableMoves(board, player);
         if (sources.Count == 0)
             throw new InvalidOperationException("No available moves.");
@@ -71,7 +70,6 @@ public sealed class MinimaxStrategy : IAiStrategy
     /// <inheritdoc/>
     public IReadOnlyList<AiMoveEvaluation> GetMoveEvaluations(Board board, Player player, IGameRules rules)
     {
-        if (GameCatalog.Cooperative(rules.Type)) return [];
         var evaluations = new List<AiMoveEvaluation>();
         var sources = rules.GetAvailableMoves(board, player);
         int maxDepth = GetMaxDepth(board, rules.Type);

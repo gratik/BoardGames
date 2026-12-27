@@ -2,10 +2,6 @@
 
 What has been built, fixed or closed, moved here from the [backlog](roadmap.md) on 2026-12-23. Sections keep the numbers they had there, so older notes that name a section still make sense. When a backlog item is finished, move it here with the date and a line on how it was done.
 
-## 2026-12-27
-
-- **Working together against the board.** Firebreak gives two to four players open hands, a shared wildfire map and a single crew win or loss.
-
 ## Modern games · 2026-12-27
 
 - **Orchard Echo** (Word spies). Two pairs give one-word clues and pick fruit. A weighted table of associations guides the computers.

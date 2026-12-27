@@ -33,7 +33,6 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 ## Rules left out, to add later
 
-- [ ] **Firebreak**. Stations are unlimited, with no relocation. Event targets are chosen by the holder between reveals. A flare chain still resolves in one move.
 - [ ] **Orchard Echo**: two-player cooperation, clues outside the built-in dictionary, and checking irregular word forms beyond the common endings.
 
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
@@ -138,3 +137,4 @@ Well-known modern ways of playing, under our own names and looks (only the way o
 
 Barry asked for open-source or derived versions of popular games. Game rules can be used freely; names, art, characters and look can't, so each gets its own name and look. Open-source versions exist for some (noted), but they're in other languages and licences (often GPL), so they're a reference for rules, not code to copy. Already in the app, so left out: Monopoly (The Landlord's Game), The Game of Life (Swings and Roundabouts), Jenga (Timberstack), Sorry! (Knockabout), Yahtzee (Yacht), Stratego (L'Attaque), Carcassonne (Shires), Boggle (Letter Maze), Battleship, Connect Four, Othello, Mastermind (Code Breaker), Guess Who (Face Facts), Quoridor (Hedgerow), Quarto (Fourfold), Abalone (Overboard), Ataxx (Outbreak).
 
+- [ ] **Working together against the board** (like Pandemic): Firebreak is built, on the branch `claude/project-thread-kgu9us`, but held back on 2026-12-27: without a graphics card, opening it in Edge freezes the page for over four seconds, which stopped two deploys in the 3D smoke test.

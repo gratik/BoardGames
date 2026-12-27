@@ -331,21 +331,6 @@
 .look-x { color: var(--x-color); font-weight: 800; }
 .look-o { color: var(--o-color); font-weight: 800; }
 .look-p { color: var(--look-color, inherit); font-weight: 800; }
-.fire-town {
-    display: grid;
-    place-content: center;
-    width: 100%;
-    height: 100%;
-    font-size: clamp(9px, 2.45vw, 15px);
-    font-weight: 750;
-    white-space: pre-line;
-    color: #152b29;
-    border-radius: .35em;
-}
-.fire-region-0 { background: #a9dad1; }
-.fire-region-1 { background: #b7d29b; }
-.fire-region-2 { background: #f0d690; }
-.fire-region-3 { background: #e6b5a2; }
 .yacht-cell.orchard { font: bold clamp(9px, 2.6vw, 18px) sans-serif; color:#21190e; background:#fff7de; display:grid; place-items:center; width:100%; height:100%; }
 .orchard.fruit-1 { background:#ff9991; }
 .orchard.fruit-2 { background:#b6e984; }

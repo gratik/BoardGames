@@ -130,14 +130,10 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
         {
             board.SetCount(TurnCellOf(board), (int)Stage.Playing);
             Deal(board, new Random(from - DealFrom));
-            RefreshTable(board);
             return;
         }
         Play(board, from, to, player);
-        RefreshTable(board);
     }
-
-    protected virtual void RefreshTable(Board board) { }
 
     public IReadOnlyList<GameAction> GetActions(Board board, Player player) => !CanAct(board, player) ? []
         : StageOf(board) == Stage.Undealt ? [new GameAction(DealLabel, DealFrom + Random.Next(Seeds), TurnCellOf(board), Primary: true)]

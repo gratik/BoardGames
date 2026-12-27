@@ -256,7 +256,6 @@ window.bgMusic = (function () {
         Rattletrap: 'skiffle',
         MarketTown: 'lute',
         BranchLines: 'skiffle',
-        Firebreak: 'himalaya',
         Landfall: 'shanty',
         Continents: 'fanfare',
         OrchardEcho: 'lounge',

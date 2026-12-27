@@ -353,8 +353,6 @@ public static class WorldTour
                 "A game of building your own pack of cards while you play, in the family of Dominion by the American designer Donald X. Vaccarino, the first of its kind."),
             new(GameType.BranchLines, "United States", "2004",
                 "Railways across a map of Great Britain, in the family of Ticket to Ride by Alan R. Moon, which has sold more than twenty million copies."),
-            new(GameType.Firebreak, "United States", "2008",
-                "A wildfire crew pools its maps and races a rising tide of emergencies. Everyone wins or loses together."),
             new(GameType.Landfall, "Germany", "1995",
                 "Settling an island by trade and building, in the family of Klaus Teuber\\u0027s Catan, the game that brought modern board games to the world."),
             new(GameType.Continents, "France", "1957",

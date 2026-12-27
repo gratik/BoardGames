@@ -18,7 +18,7 @@ jobs:
   build-and-test:
     name: Build and test
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 20
     env:
       # GitHub sets CI=true already; Directory.Build.props then fails the build on a known
       # vulnerability (NuGet audit), and the smoke test fails rather than skips without a browser.
@@ -42,15 +42,37 @@ jobs:
       - name: Unit tests
         run: dotnet test tests/BoardGames.Tests --no-build --configuration Release
 
-      # Runs the real app and drives it in the runner's headless Chrome, with software WebGL.
+  # Runs the real app and drives it in the runner's headless Edge or Chrome, with software WebGL. Each job
+  # opens a third of the games: the list must match Browsers in BoardSmokeTests.
+  smoke:
+    name: 3D smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [0, 1, 2]
+    env:
+      CI: true
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      SMOKE_SHARE: ${{ matrix.share }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
       - name: 3D smoke test
-        run: dotnet test tests/BoardGames.SmokeTests --no-build --configuration Release --logger "console;verbosity=normal"
+        run: dotnet test tests/BoardGames.SmokeTests --configuration Release --logger "console;verbosity=normal"
 
   # After every green push to main: build the container image with the .NET SDK, push it to GitHub's
   # registry, and point the Azure Container App at it. See docs/hosting.md for the one-time setup.
   deploy:
     name: Deploy to Azure
-    needs: build-and-test
+    needs: [build-and-test, smoke]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AZURE_CLIENT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -534,10 +534,6 @@ window.tttSound = (function () {
             voice: 'whistle', tune: 'major', root: 67, beat: 0.14,
             land: () => { noise(0.05, { freq: 2100, q: 1.8, gain: 0.38 }); },
         },
-        Firebreak: {
-            voice: 'marimba', tune: 'major', root: 57, beat: 0.14,
-            land: () => noise(0.09, { freq: 920, q: 1.2, gain: 0.36 }),
-        },
         Landfall: {
             // A wooden camp set down on the ground.
             voice: 'marimba', tune: 'major', root: 62, beat: 0.15,
