@@ -16,7 +16,7 @@ const slotOf = i => Math.floor((i - TABLE) / SIZE) * COLUMNS + (i - TABLE) % SIZ
 
 // CardWords.PlateWords, in the same order.
 const WORDS = ['', 'pass', 'bid', 'double', 'redouble', 'trumps', 'no trumps', 'alone', 'attacks', 'defends', 'out', 'takes', 'tricks', 'points', 'landlord',
-    'farmer', 'koi-koi', 'hold', 'raise', 'truco', 'envido', 'game', 'misère', 'solo', 'null', 'grand', 'pairs', 'play', 'big', 'small', 'yes', 'no', 'ace', 'king', 'horse', 'page', 'calls', 'Konter', 'Matt', 'Konter a Matt', 'beat it', "don't beat it", 'grease it', "don't grease it"];
+    'farmer', 'koi-koi', 'hold', 'raise', 'truco', 'envido', 'game', 'misère', 'solo', 'null', 'grand', 'pairs', 'play', 'big', 'small', 'yes', 'no', 'ace', 'king', 'horse', 'page', 'calls', 'Konter', 'Matt', 'Konter a Matt', 'beat it', "don't beat it", 'grease it', "don't grease it", 'Contra', 'Recontra', 'Sant Vicenç'];
 const FRENCH_SUITS = ['♠', '♥', '♦', '♣'], LATIN_SUITS = ['swords', 'cups', 'coins', 'clubs'];
 function plateText(n, pack) {
     n--;

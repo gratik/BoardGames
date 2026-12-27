@@ -140,6 +140,7 @@ public static class GameTraits
 
         [GameType.Sueca] = (GameLength.Medium, GameEase.Some),
         [GameType.Konter] = (GameLength.Medium, GameEase.Some),
+        [GameType.Botifarra] = (GameLength.Medium, GameEase.Hard),
         [GameType.Tarneeb] = (GameLength.Long, GameEase.Some),
         [GameType.Mus] = (GameLength.Long, GameEase.Some),
         [GameType.Truco] = (GameLength.Long, GameEase.Some),

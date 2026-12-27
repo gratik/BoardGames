@@ -150,6 +150,7 @@ public static class GameCategories
         [GameType.Zamma] = GameCategory.ChessAndDraughts,
         [GameType.Sueca] = GameCategory.CardsAndTiles,
         [GameType.Konter] = GameCategory.CardsAndTiles,
+        [GameType.Botifarra] = GameCategory.CardsAndTiles,
         [GameType.Tarneeb] = GameCategory.CardsAndTiles,
         [GameType.Mus] = GameCategory.CardsAndTiles,
         [GameType.Truco] = GameCategory.CardsAndTiles,
