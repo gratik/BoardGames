@@ -100,25 +100,30 @@ public class HedgerowTests
     [Fact]
     public void TheComputer_IsQuick_AndHardBeatsEasy()
     {
-        int hardWins = 0;
-        var clock = Stopwatch.StartNew();
         long slowest = 0;
-        for (int seed = 0; seed < 6; seed++)
+        int hardWins = 0;
+        Timing.Within(TimeSpan.FromMilliseconds(3000), () =>
         {
-            var (rules, board) = NewGame(seed);
-            var hard = seed % 2 == 0 ? Player.X : Player.O;
-            var toMove = Player.X;
-            for (int ply = 0; ply < 300 && rules.CheckResult(board) == GameResult.InProgress; ply++)
+            hardWins = 0;
+            slowest = 0;
+            for (int seed = 0; seed < 6; seed++)
             {
-                var sw = Stopwatch.StartNew();
-                var move = rules.ChooseAiMove(board, toMove, toMove == hard ? Difficulty.Hard : Difficulty.Easy);
-                slowest = Math.Max(slowest, sw.ElapsedMilliseconds);
-                Assert.NotNull(move);
-                rules.ExecuteMove(board, -1, move.Value, toMove);
-                toMove = toMove == Player.X ? Player.O : Player.X;
+                var (rules, board) = NewGame(seed);
+                var hard = seed % 2 == 0 ? Player.X : Player.O;
+                var toMove = Player.X;
+                for (int ply = 0; ply < 300 && rules.CheckResult(board) == GameResult.InProgress; ply++)
+                {
+                    var sw = Stopwatch.StartNew();
+                    var move = rules.ChooseAiMove(board, toMove, toMove == hard ? Difficulty.Hard : Difficulty.Easy);
+                    slowest = Math.Max(slowest, sw.ElapsedMilliseconds);
+                    Assert.NotNull(move);
+                    rules.ExecuteMove(board, -1, move.Value, toMove);
+                    toMove = toMove == Player.X ? Player.O : Player.X;
+                }
+                if (rules.CheckResult(board) == hard.WinFor()) hardWins++;
             }
-            if (rules.CheckResult(board) == hard.WinFor()) hardWins++;
-        }
+            return TimeSpan.FromMilliseconds(slowest);
+        });
         Assert.True(hardWins >= 5, $"Hard won {hardWins} of 6");
         Assert.True(slowest < 3000, $"slowest move {slowest} ms");
     }

@@ -9,6 +9,18 @@ public class MoveHistoryReviewTests : BunitContext
     private static readonly int[] History = [10000 + 0, 10000 + 4, 10000 + 8];
     private static readonly Dictionary<int, ReviewMark> Marks = new() { [1] = new("??", "Blunder", "b2 let X win with c1. a2 was safe.") };
 
+    [Theory]
+    [InlineData(0, "0 moves")]
+    [InlineData(1, "1 move")]
+    [InlineData(2, "2 moves")]
+    public void MoveCount_UsesSingularAndPlural(int count, string text)
+    {
+        var history = Enumerable.Repeat(10000, count).ToArray();
+        var cut = Render<MoveHistory>(p => p.Add(h => h.History, history));
+
+        Assert.Equal(text, cut.Find(".history-count").TextContent);
+    }
+
     [Fact]
     public void FinishedGame_OffersAReview()
     {

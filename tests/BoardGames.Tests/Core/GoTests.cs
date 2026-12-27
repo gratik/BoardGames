@@ -232,9 +232,8 @@ public class GoTests
             rules.ExecuteMove(board, -1, legal[random.Next(legal.Count)], player);
             player = player == Player.X ? Player.O : Player.X;
         }
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        Assert.NotNull(rules.ChooseAiMove(board, player, Difficulty.Hard));
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5), $"Hard took {clock.Elapsed.TotalSeconds:0.0}s");
+        Timing.Within(TimeSpan.FromSeconds(5), () =>
+            Assert.NotNull(rules.ChooseAiMove(board, player, Difficulty.Hard)));
     }
 
     [Fact]

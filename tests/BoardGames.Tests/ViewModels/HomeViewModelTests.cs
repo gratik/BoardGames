@@ -32,6 +32,8 @@ public class HomeViewModelTests
         var rulesets = new IGameRules[]
         {
             new TicTacToeRules(),
+            new BoardGames.App.Core.Services.Cards.MusRules(new Random(1)),
+            new BoardGames.App.Core.Services.Cards.TrucoRules(new Random(1)),
             new FirebreakRules(new Random(1)),
             new DraughtsRules(),
             new TakeTheBrainRules(),
@@ -108,6 +110,60 @@ public class HomeViewModelTests
         _statsServiceMock.Verify(s => s.IncrementWinAsync(GameMode.PvP), win ? Times.Once() : Times.Never());
         _statsServiceMock.Verify(s => s.IncrementLossAsync(GameMode.PvP), win ? Times.Never() : Times.Once());
         _statsServiceMock.Verify(s => s.IncrementDrawAsync(It.IsAny<GameMode>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task MusPassesTheScreenAndKeepsTheSeedOutOfSharing()
+    {
+        var engine = CreateEngine();
+        var vm = CreateViewModel(engine);
+        await vm.InitializeAsync();
+        await vm.HandleGameTypeChangedAsync(GameType.Mus);
+        await vm.HandleModeChangedAsync(GameMode.PvP);
+        await engine.HumanMove(1007, 12);
+        Assert.True(vm.HandOff);
+        Assert.False(vm.CanShareGame);
+        Assert.Empty(vm.Actions);
+        Assert.Contains(engine.MoveHistory[0].ToString(), _browser.Local["ttt_game_state"]);
+        var restored = CreateEngine();
+        var resumed = CreateViewModel(restored);
+        await resumed.InitializeAsync();
+        Assert.Equal(engine.MoveHistory, restored.MoveHistory);
+        Assert.True(resumed.HandOff);
+        resumed.RevealTurn();
+        Assert.Equal(2, resumed.Actions.Count);
+        Assert.False(resumed.CanShareGame);
+        Assert.DoesNotContain("1007", resumed.Commentary ?? "");
+        resumed.HandleHintRequested();
+        Assert.Null(resumed.HintMove);
+    }
+
+    [Fact]
+    public async Task TrucoPassesTheScreenAndKeepsTheSeedOutOfSharing()
+    {
+        var engine = CreateEngine();
+        var vm = CreateViewModel(engine);
+        await vm.InitializeAsync();
+        await vm.HandleGameTypeChangedAsync(GameType.Truco);
+        await vm.HandleModeChangedAsync(GameMode.PvP);
+        await engine.HumanMove(1007, 12);
+        Assert.True(vm.HandOff);
+        Assert.False(vm.CanShareGame);
+        Assert.Empty(vm.Actions);
+        Assert.Contains(engine.MoveHistory[0].ToString(), _browser.Local["ttt_game_state"]);
+        var restored = CreateEngine();
+        var resumed = CreateViewModel(restored);
+        await resumed.InitializeAsync();
+        Assert.Equal(engine.MoveHistory, restored.MoveHistory);
+        Assert.True(resumed.HandOff);
+        resumed.RevealTurn();
+        Assert.Equal(4, resumed.Actions.Count);
+        Assert.False(resumed.CanShareGame);
+        Assert.DoesNotContain("1007", resumed.Commentary ?? "");
+        resumed.HandleHintRequested();
+        Assert.Null(resumed.HintMove);
+        await resumed.HandleHumanMoveAsync(BoardGames.App.Core.Services.Cards.CardTable.HandCell(1,0));
+        Assert.Equal(2, restored.MoveHistory.Count);
     }
 
     [Fact]

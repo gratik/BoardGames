@@ -5,38 +5,33 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 - When an item is finished, move it to `completed.md` in the same commit, with the date and a line on how it was done.
 - Every update players can notice also adds a file to [`changelog/`](../changelog/README.md) in the same commit.
 - Bugs and niggles found in passing go in straight away under *Bugs and niggles*, with when and how they were found, so they are not lost.
-- New games: Barry gave the go-ahead for the ones listed here on 24 December 2026. Ask before building anything new.
+- Barry gave the go-ahead for everything listed here on 27 December 2026. Ask before building a game that is not on the list.
 
 ## Bugs and niggles
 
-- [ ] **Turn to Stone** (2026-12-27). The full suite during Firebreak review flagged `EachLevel_BeatsTheOneBelow`. Check the win thresholds under concurrent test load.
-
-- [ ] **Music style** (2026-12-27). Browser checks for Firebreak exposed a missing BPM. Tilewright, Whispers and Market Town also select `lute`, an instrument without a matching style in `music.js`. Check playback on these tables.
-
-- [ ] **Go timing test** (2026-12-27). During the full Firebreak test run, `Computer_On19x19_AnswersQuickly_InTheMiddleGame` took 5.5 seconds against its five-second limit. It passed in isolation. Check how sensitive this test is to concurrent work.
-- [ ] **Move History** (2026-12-27). After the first deal in Firebreak on a phone, the history heading says “1 moves”. Check singular wording after the first move in any game.
+- [ ] **Turn to Stone: a strength test that depends on the PC's speed** (2026-12-27). On a busy PC `EachLevel_BeatsTheOneBelow` once saw Hard win 7 of 12 games where it asks for 8. The computers get a fixed time to think, so a busy PC makes Hard weaker. Limit the thinking by positions looked at in this test, not by time.
 
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
-
-- [ ] **Unit tests that fail when the PC is busy** (2026-12-27): with other jobs taking all the processors, up to 18 tests fail and then pass when run by themselves. Most have a time limit on a computer player (names ending in `Quickly`). `RoomStorageTests.ARestoredSeat_IsGivenUp_IfItsPlayerNeverComesBack` and `CvcSchedulerTests.Schedule_ExecutesActionAfterDelay` wait for a fixed time. Measure work done, or use a fake clock, instead of real time.
 
 ## Improvements
 
 - [ ] **Game review: position in the piece games** — Chess, Xiangqi, Janggi, Shogi, Draughts and the other capturing games are weighed on pieces alone, so a move that only weakens the position (a broken king's shelter, a bad pawn structure) isn't mentioned. Each would need its own judge of position, checked against a strong engine.
 - [ ] **Game review for the games it still skips** — Go, Bao, Omweso, Amazons, Yoté, Senterej and Chinese Checkers aren't reviewed at all (scored at the end, several choices to a turn, or more than two players).
 - [ ] **A stronger Spider computer** — on eight matched deals, Medium two-suit wins rose from zero to two. Four suits still cleared no runs. Check a larger sample and review how the computer uses empty columns before dealing.
-**First playtest.** Give new players three tasks without coaching. Find a short game for three, learn the first turn, then switch games and recover the first one. Record where they hesitate, whether the first move succeeds and whether they choose another round. Use that feedback to revisit the ranking.
 - [ ] **8/10 — Hnefatafl balance.** The new attacker improved from 1 to 7 Hard wins in 30 on seed 402. Defenders still win more often. Check further seeds and look for missed containment tactics in both variants.
 - [ ] **7/10 — Alquerque draws.** After tuning, 23 of 30 Medium games drew on seed 402. Review endgame cycles and the two choices after 27→20. Only add a defensive puzzle if a missed escape is confirmed.
+- [ ] **First playtest.** Give new players three tasks without coaching. Find a short game for three, learn the first turn, then switch games and recover the first one. Record where they hesitate, whether the first move succeeds and whether they choose another round. Use that feedback to revisit the ranking.
 
 ## Rules left out, to add later
 
-- [ ] **Firebreak**. Stations are unlimited, with no relocation. Event targets are chosen by the holder between reveals. A flare chain still resolves in one move.
-- [ ] **Orchard Echo**: two-player cooperation, clues outside the built-in dictionary, and checking irregular word forms beyond the common endings.
-
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
+- [ ] **Truco**. Add Flor, a second Real envido, best of three, partner signals, six players, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
+- [ ] **Mus**. Add partner signals, four kings, Juego Real and best of three. This table plays one game to 40, offers bets and raises of 2 or 5 (only órdago can raise a stake of 40 or more) and asks the second partner only after a fold.
+- [ ] **Firebreak**. Stations are unlimited, with no relocation. Event targets are chosen by the holder between reveals. A flare chain still resolves in one move.
+- [ ] **Orchard Echo**: two-player cooperation, clues outside the built-in dictionary, and checking irregular word forms beyond the common endings.
 - [ ] **Belot**: the Serbian habits where they differ from the Croatian ones (looked for on 23 December 2026: no reliable written source found). No Croatian source was found for scoring kontra either, so it follows the Bulgarian way: check it with a player.
+- [ ] **Konter a Matt**: carrying the points of a 20–20 hand over to the next one, instead of adding lines, and losing the hand for a wrong card (the computer allows only legal cards).
 - [ ] **Timberstack**: a full rigid-body physics model (tipping, bouncing, straightening a block by hand); online, the steady-hand pushes are trusted from the player's browser.
 - [ ] **Senterej**: the werera with both sides moving at the same moment (today turns of up to three moves).
 - [ ] **Shax**: whether men in a line are safe from capture wasn't stated in the sources found, so it follows Nine Men's Morris: check it with a player.
@@ -71,60 +66,28 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 179 of 196 countries have a game, 17 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
-- [ ] **Dates still to research:** 38 entries have no recorded year, so they sit in the undated group at the end. Searched on 27 December 2026 without a reliable first record: Janggi, Shatar, Mū Tōrere, Morabaraba, Sueca, Briscola (its French parent Brusquembille has rules from 1718), Pyramid, Bulls and Cows. Leads: La Loubère's book on Siam (1691) for Makruk, whose text has not been checked; Richard Jobson (1623) for mancala in West Africa; Skeat (1900) for congkak. Fill in `Year` in `GameOrigins` and the source in `GameSources.Dates`.
+- [ ] **Fill the gaps** — 180 of 196 countries have a game, 16 to go ([world-coverage.md](world-coverage.md)). What is known about each is in the next section.
+- [ ] **Dates still to research:** 43 entries have no recorded year, so they sit in the undated group at the end. Searched on 27 December 2026 without a reliable first record: Janggi, Shatar, Mū Tōrere, Morabaraba, Sueca, Briscola (its French parent Brusquembille has rules from 1718), Pyramid, Bulls and Cows. Leads: La Loubère's book on Siam (1691) for Makruk, whose text has not been checked; Richard Jobson (1623) for mancala in West Africa; Skeat (1900) for congkak. Fill in `Year` in `GameOrigins` and the source in `GameSources.Dates`.
 
-## Traditional games
+## The 16 countries still without a game
 
-The first batch towards a game in every country (Barry, 2026-12-20): traditional games with their own rules.
+A game counts for every country where it is traditionally played (Barry's choice). A source is needed before a game is built or a country counted.
 
-Africa
+Leads to follow:
 
-The Middle East
-
-Europe
-- [ ] **Mus** (Spain, the Basque Country) — the partnership card game of bluffing and signals with a Spanish pack.
-
-Asia
-
-The Americas
-- [ ] **Truco** (Argentina, Uruguay and Brazil) — the bluffing trick game for two or four: raise the stakes with "truco!" and call "envido" on your cards.
-
-## A game for every empty country
-
-A game counts for every country where it is traditionally played (Barry's choice). Countries marked *to confirm* need a source checked before the game is built or the country counted.
-
-Games from the list above, and the countries they would cover:
-
-- [ ] **Mus**: Andorra (no source found yet that it is played there)
-- [ ] **Truco**: Uruguay, Paraguay (rules on pagat.com; Uruguay plays with the *muestra*, a turned card that makes extra trumps)
-- [ ] **Konter a Matt** (Luxembourg): the national card game for four in partnerships. 24 cards, the queens of spades, hearts and diamonds always trumps. Full rules on Wikipedia, after wellkomm.lu; pagat.com lists it for Luxembourg.
-- [ ] **Papua New Guinea**: D. C. Laycock described three card games (*Oceania* 37, 1966). *Kings* is on games.porg.es, but it has no choices to make; *laki* and today's *kwin* and *bom* still need rules.
-- [ ] **Laos**: *pi deng* (red cards), a fishing game to 105 points. One family's rules found (klaxonklaxoff.github.io/pi-deng.html); a second source is needed.
+- [ ] **Paraguay**: Truco, which is built with the Argentine rules. Find a source for how it is played there (pagat.com has the family's rules). Uruguay already has a game, and its Truco with the *muestra* is under *Rules left out*.
+- [ ] **Laos**: *pi deng* (red cards), a fishing game to 105 points. One family's rules found (klaxonklaxoff.github.io/pi-deng.html); a second source is needed. Ouk Chatrang covers Cambodia only.
 - [ ] **Chad**: pagat.com names five card games (Arbatchar, Bassara, Challate, Konkane 10, Koss) but has no rules for them. No source found that Dara is played there.
-- [ ] **Libya, Fiji, Timor-Leste**: searched on 27 December 2026 without finding rules tied to the country.
+- [ ] **Papua New Guinea**: D. C. Laycock described three card games (*Oceania* 37, 1966). *Kings* is on games.porg.es, but it has no choices to make; *laki* and today's *kwin* and *bom* still need rules.
 
-New games (Laos still needs one: Ouk Chatrang covers Cambodia only):
+Searched without finding a game tied to the country:
 
-- [ ] **Timor-Leste**: no source found that Sueca is played there; still to research.
-- [ ] **Monaco**: no source found for Briscola there; still to research.
+- [ ] **Andorra** (no source that Mus is played there), **Monaco** (none for Briscola), **Libya** (none for Tâb), **Timor-Leste** (none for Sueca), **Fiji**
 
-Still to research (no well-recorded traditional game found yet):
+Still to research:
 
-- [ ] Libya (no source found that Tâb is played there)
-- [ ] Luxembourg (leads: the card games Kujong and Konter a Matt)
-- [ ] Fiji, Papua New Guinea, Solomon Islands, Vanuatu, Kiribati, Tuvalu, Nauru, Micronesia, Marshall Islands
+- [ ] **Solomon Islands, Vanuatu, Kiribati, Tuvalu, Nauru, Micronesia, Marshall Islands**
 
-## Modern games
+## Modern and popular games
 
-Free to play, using the inventors' own names:
-
-
-Well-known modern ways of playing, under our own names and looks (only the way of playing is borrowed):
-
-
-
-## Our own versions of popular modern games
-
-Barry asked for open-source or derived versions of popular games. Game rules can be used freely; names, art, characters and look can't, so each gets its own name and look. Open-source versions exist for some (noted), but they're in other languages and licences (often GPL), so they're a reference for rules, not code to copy. Already in the app, so left out: Monopoly (The Landlord's Game), The Game of Life (Swings and Roundabouts), Jenga (Timberstack), Sorry! (Knockabout), Yahtzee (Yacht), Stratego (L'Attaque), Carcassonne (Shires), Boggle (Letter Maze), Battleship, Connect Four, Othello, Mastermind (Code Breaker), Guess Who (Face Facts), Quoridor (Hedgerow), Quarto (Fourfold), Abalone (Overboard), Ataxx (Outbreak).
-
+Every game on this list is built; new ideas go here. Our own versions borrow only the way of playing. Names, art, characters and look can't be used freely, so each gets its own name and look. Open-source versions of some exist, often under the GPL, so they are a reference for rules, not code to copy.

@@ -6,16 +6,17 @@ public class CvcSchedulerTests
 {
     private static async Task Settle(int ms = 150) => await Task.Delay(ms);
 
-    /// <summary>Waits for something that should happen (up to 5 s): a fixed wait failed on a busy CI machine.</summary>
+    /// <summary>Waits for something that should happen (up to 30 s): a fixed wait failed on a busy CI machine.</summary>
     private static async Task WaitFor(Func<bool> done)
     {
-        var deadline = DateTime.UtcNow.AddSeconds(5);
+        var deadline = DateTime.UtcNow.AddSeconds(30);
         while (!done() && DateTime.UtcNow < deadline) await Task.Delay(10);
     }
 
     [Fact]
     public async Task Pausing_HoldsTheWaitingAction_AndResumingRunsItOnce()
     {
+        Timing.LeaveTheTestQueue();
         var scheduler = new CvcScheduler();
         int runs = 0;
         scheduler.Schedule(80, () => { runs++; return Task.CompletedTask; });
@@ -34,22 +35,30 @@ public class CvcSchedulerTests
     [Fact]
     public async Task WhilePaused_ANewlyScheduledActionWaits_AndReplacesTheOldOne()
     {
+        Timing.LeaveTheTestQueue();
         var scheduler = new CvcScheduler();
         string? ran = null;
+        var completed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         scheduler.Pause();
         scheduler.Schedule(10, () => { ran = "first"; return Task.CompletedTask; });
-        scheduler.Schedule(10, () => { ran = "second"; return Task.CompletedTask; });
+        scheduler.Schedule(10, () =>
+        {
+            ran = "second";
+            completed.TrySetResult();
+            return Task.CompletedTask;
+        });
         await Settle();
         Assert.Null(ran);
 
         scheduler.Resume(10);
-        await WaitFor(() => ran is not null);
+        await completed.Task.WaitAsync(TimeSpan.FromSeconds(30));
         Assert.Equal("second", ran);
     }
 
     [Fact]
     public async Task Cancel_DropsAHeldAction_AndClearPause_RunsNothing()
     {
+        Timing.LeaveTheTestQueue();
         var scheduler = new CvcScheduler();
         int runs = 0;
         scheduler.Schedule(10, () => { runs++; return Task.CompletedTask; });
@@ -68,6 +77,7 @@ public class CvcSchedulerTests
     [Fact]
     public async Task AnActionThatHasStarted_IsNotHeld()
     {
+        Timing.LeaveTheTestQueue();
         var scheduler = new CvcScheduler();
         var started = new TaskCompletionSource();
         var finish = new TaskCompletionSource();

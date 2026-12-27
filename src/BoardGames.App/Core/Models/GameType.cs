@@ -168,5 +168,8 @@ public enum GameType
     Hanahuda,
     Firebreak,
     Okey101,
-    RemiEtalat
+    RemiEtalat,
+    Mus,
+    Truco,
+    Konter
 }

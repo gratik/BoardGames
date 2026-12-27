@@ -2238,6 +2238,55 @@ function paintVavau(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#ecdcb4'], [1, '#c8b088']]);
 }
 
+/** Konter a Matt: Luxembourg's old town on its sandstone cliffs, with the casemates' windows, a viaduct and the Alzette below. */
+function paintLuxembourg(ctx) {
+    const r = rng(1867);
+    vgrad(ctx, 0, HORIZON, [[0, '#6f9cc4'], [0.6, '#b9d3e2'], [1, '#f3e6cc']]);
+    for (let k = 0; k < 11; k++) { const x = r() * PANO_W, y = 50 + r() * 150; for (let j = 0; j < 7; j++) blob(ctx, x + j * 28, y + r() * 12, 36, 12 + r() * 9, 'rgba(255, 252, 244, 0.55)'); }
+    for (let k = 0; k < 70; k++) blob(ctx, r() * PANO_W, HORIZON - 46 - r() * 26, 60 + r() * 60, 26, ['#8ea88c', '#7f9d80', '#9ab394'][k % 3]);
+    const wall = ['#ecdcb8', '#e3cfa4', '#f3ead4', '#dcc3a0', '#e9d2c0'], slate = ['#4a5260', '#56606e', '#3f4754'];
+    const house = (x, base, w, h) => {
+        ctx.fillStyle = wall[Math.floor(r() * 5)]; ctx.fillRect(x, base - h, w, h + 4);
+        ctx.fillStyle = slate[Math.floor(r() * 3)];
+        ctx.beginPath(); ctx.moveTo(x - 3, base - h); ctx.lineTo(x + w * 0.22, base - h - w * 0.5); ctx.lineTo(x + w * 0.78, base - h - w * 0.5); ctx.lineTo(x + w + 3, base - h); ctx.fill();
+        ctx.fillStyle = '#5b6672';
+        for (let u = x + 6; u < x + w - 7; u += 12) for (let v = base - h + 9; v < base - 9; v += 17) ctx.fillRect(u, v, 5, 9);
+    };
+    const spire = (x, base, w, h) => {
+        ctx.fillStyle = '#d9c7a0'; ctx.fillRect(x - w / 2, base - h * 0.45, w, h * 0.45);
+        ctx.fillStyle = '#414a58'; ctx.beginPath(); ctx.moveTo(x - w * 0.62, base - h * 0.45); ctx.quadraticCurveTo(x - w * 0.16, base - h * 0.6, x, base - h); ctx.quadraticCurveTo(x + w * 0.16, base - h * 0.6, x + w * 0.62, base - h * 0.45); ctx.fill();
+    };
+    // Two stretches of cliff with the upper town on them, and a viaduct over each gap.
+    const cliffs = [[120, 900], [1240, 1880]];
+    for (const [from, to] of [[900, 1240], [1880, 2168]]) for (const shift of [0, -PANO_W]) {
+        const y = HORIZON - 132, step = (to - from) / 5;
+        ctx.fillStyle = '#c4ab7e'; ctx.fillRect(from + shift - 20, y, to - from + 40, 132);
+        ctx.fillStyle = '#a9c0a4';
+        for (let k = 0; k < 5; k++) { const x = from + shift + (k + 0.5) * step, w = step * 0.36; ctx.beginPath(); ctx.moveTo(x - w, HORIZON); ctx.lineTo(x - w, y + 18 + w); ctx.arc(x, y + 18 + w, w, Math.PI, 0); ctx.lineTo(x + w, HORIZON); ctx.fill(); }
+        ctx.fillStyle = '#dcc79c'; ctx.fillRect(from + shift - 20, y - 5, to - from + 40, 8);
+    }
+    for (const [from, to] of cliffs) {
+        const top = HORIZON - 138;
+        for (let x = from + 26; x < to - 60;) { const w = 34 + r() * 26; house(x, top, w, 34 + r() * 40); x += w + 1; }
+        const c = (from + to) / 2;
+        for (const [dx, h] of [[-38, 190], [0, 214], [40, 190]]) spire(c + dx, top, 24, h);
+        ctx.save();
+        ctx.beginPath(); ctx.moveTo(from - 40, HORIZON);
+        for (let x = from; x <= to; x += 34) ctx.lineTo(x, top - 2 + r() * 8);
+        ctx.lineTo(to + 40, HORIZON); ctx.closePath(); ctx.clip();
+        vgrad(ctx, top - 8, HORIZON, [[0, '#d8bd8a'], [0.55, '#c0a070'], [1, '#97805a']]);
+        for (let k = 0; k < 46; k++) { ctx.fillStyle = k % 2 ? 'rgba(110, 84, 50, 0.28)' : 'rgba(255, 238, 200, 0.22)'; ctx.fillRect(from - 40 + r() * (to - from + 80), top + r() * 138, 40 + r() * 110, 2.5); }
+        for (let row = 0; row < 2; row++) for (let x = from + 40 + row * 24; x < to - 30; x += 58) { const y = top + 34 + row * 30; ctx.fillStyle = '#4a3a28'; ctx.beginPath(); ctx.arc(x, y, 7, Math.PI, 0); ctx.lineTo(x + 7, y + 10); ctx.lineTo(x - 7, y + 10); ctx.fill(); }
+        for (let k = 0; k < 40; k++) blob(ctx, from - 20 + r() * (to - from + 40), HORIZON - 34 - r() * r() * 70, 14 + r() * 16, 8 + r() * 8, ['#4f7a48', '#5f8b52', '#3f6a40'][k % 3]);
+        ctx.restore();
+    }
+    // The lower town along the river.
+    for (let x = 0; x < PANO_W;) { const w = 32 + r() * 24; if (r() < 0.72) house(x, HORIZON - 12, w, 24 + r() * 20); else for (let j = 0; j < 5; j++) blob(ctx, x + w * r(), HORIZON - 22 - r() * 20, 17, 14, ['#467243', '#5a874e'][j % 2]); x += w + 2; }
+    vgrad(ctx, HORIZON - 14, HORIZON + 4, [[0, '#6f98a8'], [1, '#9dbcc0']]);
+    for (let k = 0; k < 90; k++) { ctx.fillStyle = 'rgba(255, 255, 255, 0.3)'; ctx.fillRect(r() * PANO_W, HORIZON - 12 + r() * 12, 14 + r() * 34, 1.4); }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#b7a37c'], [1, '#84704e']]);
+}
+
 /** Hanahuda: Palau's rock islands, green mushrooms on a turquoise lagoon, and a bai, the painted meeting house. */
 function paintRockIslands(ctx) {
     const r = rng(680);
@@ -2851,6 +2900,7 @@ const ENVIRONMENTS = {
     Dara: { pano: paintSahel, floor: 'mudbrick', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#f0d8b0', sun: '#fff2d8', hemi: '#fff4e0', ground: '#c8a06a' },
     Zamma: { pano: paintSahel, floor: 'mudbrick', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#f0d8b0', sun: '#fff2d8', hemi: '#fff4e0', ground: '#c8a06a' },
     Sueca: { pano: paintHavana, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 600, fog: '#e8c8a0', sun: '#ffe8c8', hemi: '#fff0dc', ground: '#8a6a4a' },
+    Konter: { pano: paintLuxembourg, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#d8ccb0', sun: '#fff0d4', hemi: '#eef4fa', ground: '#8a7656' },
     Tarneeb: { pano: paintMajlis, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#3a2a1c', sun: '#ffd9a0', hemi: '#ffe6c4', ground: '#4a2a18' },
     Briscola: { pano: paintKaffeehaus, floor: 'darkWood', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#3a2a1c', sun: '#ffe0b0', hemi: '#ffecd0', ground: '#2e1c10' },
     Zole: { pano: paintLonghall, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 300, fog: '#1c1008', sun: '#ffc98f', hemi: '#ffd9b0', ground: '#1c1008', extras: 'fire' },
@@ -2859,6 +2909,8 @@ const ENVIRONMENTS = {
     Jass: { pano: paintLonghall, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 300, fog: '#1c1008', sun: '#ffc98f', hemi: '#ffd9b0', ground: '#1c1008', extras: 'fire' },
     FiveHundred: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     Tarok: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 520, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
+    Mus: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
+    Truco: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     Scopa: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     Chkobba: { pano: paintMajlis, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#3a2a1c', sun: '#ffd9a0', hemi: '#ffe6c4', ground: '#4a2a18' },
     Casino: { pano: paintHawaii, floor: 'rakedSand', nearTiles: 1.6, horizon: 0.44, panoX: 200, fog: '#f6d6b4', sun: '#fff0d4', hemi: '#ffeede', ground: '#c8a878' },
