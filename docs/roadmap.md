@@ -85,7 +85,7 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 178 of 196 countries have a game, 18 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
+- [ ] **Fill the gaps** — 179 of 196 countries have a game, 17 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
 - [ ] **Dates still to research:** 38 entries have no recorded year, so they sit in the undated group at the end. Searched on 27 December 2026 without a reliable first record: Janggi, Shatar, Mū Tōrere, Morabaraba, Sueca, Briscola (its French parent Brusquembille has rules from 1718), Pyramid, Bulls and Cows. Leads: La Loubère's book on Siam (1691) for Makruk, whose text has not been checked; Richard Jobson (1623) for mancala in West Africa; Skeat (1900) for congkak. Fill in `Year` in `GameOrigins` and the source in `GameSources.Dates`.
 
 ## Traditional games
@@ -112,7 +112,11 @@ Games from the list above, and the countries they would cover:
 
 - [ ] **Mus**: Andorra (no source found yet that it is played there)
 - [ ] **Truco**: Uruguay, Paraguay (rules on pagat.com; Uruguay plays with the *muestra*, a turned card that makes extra trumps)
-- [ ] **Chad**: no source found that Dara is played there; still to research.
+- [ ] **Konter a Matt** (Luxembourg): the national card game for four in partnerships. 24 cards, the queens of spades, hearts and diamonds always trumps. Full rules on Wikipedia, after wellkomm.lu; pagat.com lists it for Luxembourg.
+- [ ] **Papua New Guinea**: D. C. Laycock described three card games (*Oceania* 37, 1966). *Kings* is on games.porg.es, but it has no choices to make; *laki* and today's *kwin* and *bom* still need rules.
+- [ ] **Laos**: *pi deng* (red cards), a fishing game to 105 points. One family's rules found (klaxonklaxoff.github.io/pi-deng.html); a second source is needed.
+- [ ] **Chad**: pagat.com names five card games (Arbatchar, Bassara, Challate, Konkane 10, Koss) but has no rules for them. No source found that Dara is played there.
+- [ ] **Libya, Fiji, Timor-Leste**: searched on 27 December 2026 without finding rules tied to the country.
 
 New games (Laos still needs one: Ouk Chatrang covers Cambodia only):
 

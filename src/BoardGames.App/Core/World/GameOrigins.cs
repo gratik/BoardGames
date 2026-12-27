@@ -50,6 +50,7 @@ public static class GameOrigins
         O(GameType.Omweso, "Namibia", "Traditional", null, "NA", variant: "Owela (Namibia)"),
         O(GameType.Omweso, "Zimbabwe", "Traditional", null, "ZW", variant: "Tsoro (Zimbabwe)"),
         O(GameType.Omweso, "Mozambique", "1890s", 1898, "MZ", variant: "Tchouba (Mozambique)"),
+        O(GameType.Omweso, "DR Congo", "Newer; described in 1952", 1952, "CD", "CD CF", exact: true, variant: "Mangola (DR Congo and the Central African Republic)"),
         O(GameType.Omweso, "Zambia and Malawi (the Angoni)", "Recorded in 1913", 1913, "ZM MW", variant: "Nsolo (Zambia and Malawi)"),
         O(GameType.Morabaraba, "South Africa", "Traditional", null, "ZA", "ZA LS BW SZ"),
         O(GameType.Yote, "West Africa", "Traditional", null, "SN", "SN GM"),

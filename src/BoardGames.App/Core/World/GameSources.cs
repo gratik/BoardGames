@@ -30,6 +30,7 @@ public static class GameSources
             [(GameType.ToguzKorgool, null)] = new("Ludii: Toguz Kumalak", "https://ludii.games/details.php?keyword=Toguz%20Kumalak"),
             [(GameType.Draughts, "English / American")] = new("Wikipedia: William Payne (mathematician)", "https://en.wikipedia.org/wiki/William_Payne_(mathematician)"),
             [(GameType.Draughts, "International (10×10)")] = new("Wikipedia: International draughts", "https://en.wikipedia.org/wiki/International_draughts"),
+            [(GameType.Omweso, "Mangola (DR Congo and the Central African Republic)")] = new("Mancala World: Mangola", "https://mancala.fandom.com/wiki/Mangola_(traditional)"),
             [(GameType.Draughts, "Russian")] = new("Wikipedia: Russian draughts", "https://en.wikipedia.org/wiki/Russian_draughts"),
         };
 
