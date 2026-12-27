@@ -9,6 +9,7 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 ## Bugs and niggles
 
+- [ ] **A pale strip behind the grass** (2026-12-27, seen while drawing Kwin). In games with a grass floor and a light `fog` colour (Hedgerow, Swings and Roundabouts, Under the Log, Snakes and Ladders, Rainbow Trail, Mū Tōrere, Smallholding) a blue-grey band lies between the grass and the scene. A green fog, as Kwin has, closes it; their preview pictures need drawing again.
 - [ ] **Turn to Stone: a strength test that depends on the PC's speed** (2026-12-27). On a busy PC `EachLevel_BeatsTheOneBelow` once saw Hard win 7 of 12 games where it asks for 8. The computers get a fixed time to think, so a busy PC makes Hard weaker. Limit the thinking by positions looked at in this test, not by time.
 
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
@@ -27,10 +28,11 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 - [ ] **Kharbga**. Add the exchange, by agreement, of one stone for two of the other side's. Its steps are on kharbga.com.
 - [ ] **Truco**. Add a second Real envido, best of three, partner signals, six players, asking for a Flor someone kept quiet, betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
-- [ ] **Mus**. Add partner signals, four kings, Juego Real and best of three. This table plays one game to 40, offers bets and raises of 2 or 5 (only órdago can raise a stake of 40 or more) and asks the second partner only after a fold.
+- [ ] **Mus**. Partner signals, ten kings, games for three, five or six players and letting a partner raise after a see without adding a confirmation to every bet.
 - [ ] **Firebreak**. Stations are unlimited, with no relocation. Event targets are chosen by the holder between reveals. A flare chain still resolves in one move.
 - [ ] **Orchard Echo**: two-player cooperation, clues outside the built-in dictionary, and checking irregular word forms beyond the common endings.
 - [ ] **Belot**: the Serbian habits where they differ from the Croatian ones (looked for on 23 December 2026: no reliable written source found). No Croatian source was found for scoring kontra either, so it follows the Bulgarian way: check it with a player.
+- [ ] **Kwin**: playing for a stake, as the source describes it (ours counts hands won); a hand is void after four reshuffles, which is the app's choice.
 - [ ] **Konter a Matt**: carrying the points of a 20–20 hand over to the next one, instead of adding lines, and losing the hand for a wrong card (the computer allows only legal cards).
 - [ ] **Timberstack**: a full rigid-body physics model (tipping, bouncing, straightening a block by hand); online, the steady-hand pushes are trusted from the player's browser.
 - [ ] **Senterej**: the werera with both sides moving at the same moment (today turns of up to three moves).
@@ -65,10 +67,10 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 185 of 196 countries have a game, 11 to go ([world-coverage.md](world-coverage.md)). What is known about each is in the next section.
+- [ ] **Fill the gaps** — 186 of 196 countries have a game, 10 to go ([world-coverage.md](world-coverage.md)). What is known about each is in the next section.
 - [ ] **Dates still to research:** 43 entries have no recorded year, so they sit in the undated group at the end. Searched on 27 December 2026 without a reliable first record: Janggi, Shatar, Mū Tōrere, Morabaraba, Sueca, Briscola (its French parent Brusquembille has rules from 1718), Pyramid, Bulls and Cows. Leads: La Loubère's book on Siam (1691) for Makruk, whose text has not been checked; Richard Jobson (1623) for mancala in West Africa; Skeat (1900) for congkak. Fill in `Year` in `GameOrigins` and the source in `GameSources.Dates`.
 
-## The 11 countries still without a game
+## The 10 countries still without a game
 
 A game counts for every country where it is traditionally played (Barry's choice). A source is needed before a game is built or a country counted.
 
@@ -76,11 +78,11 @@ Leads to follow:
 
 - [ ] **Laos**: *pi deng* (red cards), a fishing game to 105 points. One family's rules found (klaxonklaxoff.github.io/pi-deng.html); a second source is needed. Ouk Chatrang covers Cambodia only.
 - [ ] **Chad**: pagat.com names five card games (Arbatchar, Bassara, Challate, Konkane 10, Koss) but has no rules for them. No source found that Dara is played there.
-- [ ] **Papua New Guinea**: D. C. Laycock described three card games (*Oceania* 37, 1966). *Kings* is on games.porg.es, but it has no choices to make; *laki* and today's *kwin* and *bom* still need rules.
 
 Searched on 27 December 2026 without finding a game with rules that is tied to the country:
 
 - [ ] **Timor-Leste**: *kalik*, shooting beans at a hole or at standing beans, is described by a study for the National University and GIZ (2021) and at traditionalsports.org, but how hits score differs between its five forms and isn't written down in full. None found for Sueca.
+- [ ] **Andorra**: no source that Mus is played there.
 - [ ] **Monaco**: the Comité des Traditions names only the *pignata*, a pot broken blindfold. No source for Briscola, morra or another game.
 - [ ] **Kiribati**: only the ball game *oreano*. Grimble's and Koch's books on the Gilbert Islands aren't online.
 - [ ] **Vanuatu**: sand drawing is an art, not a game with a winner. Nothing on *lafo* or bean games in Futuna, Aniwa or Tanna.

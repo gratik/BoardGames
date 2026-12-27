@@ -259,6 +259,7 @@ window.bgMusic = (function () {
         KoiKoi: 'miyako',
         Hanahuda: 'slackkey',
         Lafo: 'slackkey',
+        Kwin: 'slackkey',
         FaceFacts: 'lounge',
         Clatter: 'marimbaplaza',
         MindTheTeeth: 'cooljazz',

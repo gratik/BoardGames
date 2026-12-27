@@ -197,6 +197,8 @@ public static class WorldTour
                 "Four cards have four chances to win in Mus. A hand full of aces can lose the first contest and sweep the second."),
             new(GameType.Sueca, "Portugal", "Traditional",
                 "Played in every café from Lisbon to Luanda, by partners who may not say a word. The seven outranks the king, and the queen comes below the jack."),
+            new(GameType.Kwin, "Papua New Guinea", "Traditional",
+                "In Goroka's card circles you kick three cards onto the ground, and from then on anyone may add the fourth."),
             new(GameType.Konter, "Luxembourg", "Traditional",
                 "Three queens are trumps in every hand. Hold them and you may say so, and the hand counts double or triple, for you or against you."),
             new(GameType.Briscola, "Italy", "Traditional",

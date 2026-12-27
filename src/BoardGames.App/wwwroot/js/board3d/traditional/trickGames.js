@@ -27,6 +27,22 @@ export const konter = cardTable({
     }),
 });
 
+// Papua New Guinea: a cloth of net-bag red with looped diamonds, and each player's two sets laid out before their hand.
+export const kwin = cardTable({
+    name: 'kwin', hand: 8, perRow: 8, slots: 40, middle: true, stock: [-0.66, 0], turned: [0.66, 0], cloth: '#7c2f2a', border: '#f0c85a', wood: ['#6b4526', '#2f1c0e'],
+    table(k, state, trick, place) {
+        const p = place(Math.floor(k / 8)), five = state.players === 5, side = p === 1 || p === 3;
+        const x = (k % 8 < 4 ? -1.27 : 1.27) + (k % 4 - 1.5) * 0.42, z = -2.38, lift = k % 4 * 0.006;
+        // With five, two share the far edge and take up its whole width, so those at the sides move towards the near player.
+        if (side) return p === 1 ? [z * 1.4, -x + (five ? -0.85 : 0), Math.PI / 2, lift] : [-z * 1.4, x + (five ? -0.85 : 0), -Math.PI / 2, lift];
+        return p === 0 ? [x, z, 0, lift] : [-x + (p === 4 ? -2.85 : p === 5 ? 2.85 : 0), -z, Math.PI, lift];
+    },
+    pattern: band(58, (ctx, k) => {
+        ctx.lineWidth = 5;
+        for (const [s, c] of [[24, '#f0c85a'], [15, '#1f1a17'], [7, k % 2 ? '#f4ead2' : '#4f8a4a']]) { ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s, 0); ctx.lineTo(0, s); ctx.lineTo(-s, 0); ctx.closePath(); ctx.stroke(); }
+    }),
+});
+
 // A Levantine table: deep green with an eight-pointed star border.
 export const tarneeb = cardTable({
     name: 'tarneeb', hand: 13, mirror: true, cloth: '#17493f', border: '#d9b45a', wood: ['#4a2e1a', '#22140a'],
