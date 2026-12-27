@@ -26,6 +26,10 @@ public sealed class Railway
         (23, 29, 2, 1), (23, 29, 2, 6), (23, 28, 2, 7), (24, 25, 2, 0), (24, 25, 2, 0), (24, 28, 3, 0), (24, 20, 3, 1), (20, 25, 2, 0), (20, 25, 2, 0), (17, 25, 4, 8), (25, 26, 3, 6), (25, 26, 3, 4), (25, 27, 2, 0), (25, 27, 2, 0),
         (25, 28, 3, 3), (25, 28, 3, 5), (27, 26, 3, 0), (28, 27, 3, 0), (28, 29, 4, 2), (29, 30, 4, 7), (29, 30, 4, 4), (21, 30, 5, 1)
     ];
+    /// <summary>In the fuller game: lines over the water, which are grey and need so many engines among the cards, and lines through tunnels. branchLines.js has the same lists.</summary>
+    public static readonly int[] Ferry = [.. Lines.Select(l => (l.A, l.B) switch { (21, 30) => 2, (1, 5) or (6, 7) or (15, 19) or (11, 17) => 1, _ => 0 })];
+    public static readonly bool[] Tunnel = [.. Lines.Select(l => (l.A, l.B) is (22, 23) or (13, 14) or (25, 27) or (9, 10) or (23, 24) or (28, 29))];
+    public const int StationsEach = 3, StationWorth = 4;
     public static readonly int[] PointsFor = [0, 1, 2, 4, 7, 10, 15];
 
     /// <summary>The tickets: two towns to join, worth as many points as the shortest way has carriages.</summary>
@@ -45,11 +49,16 @@ public sealed class Railway
     }
 
     /// <summary>Choosing: which new tickets to keep. Second: one card drawn, another to come.</summary>
-    public enum Phase { Turn = 0, Second = 1, Choosing = 2, Over = 3 }
-    /// <summary>Open: one of the five open cards. Blind: the top of the pack. Ask: three new tickets. Keep: which of them, as bits. Build: a line, paid in a colour, with Extra engines more than needed. Pass: nothing is possible.</summary>
-    public enum Kind { Open, Blind, Ask, Keep, Build, Pass }
+    public enum Phase { Turn = 0, Second = 1, Choosing = 2, Over = 3, Digging = 4 }
+    /// <summary>Open: one of the five open cards. Blind: the top of the pack. Ask: three new tickets. Keep: which of them, as bits. Build: a line, paid in a colour, with Extra engines more than needed. Pass: nothing is possible. Station: in a town, paid in a colour. Dig: finish a tunnel, with so many engines in the extra payment. Stop: leave it.</summary>
+    public enum Kind { Open, Blind, Ask, Keep, Build, Pass, Station, Dig, Stop }
     public readonly record struct Move(Kind Kind, int What = 0, int Colour = 0, int Extra = 0);
 
+    public bool Fuller;                               // with ferries, tunnels and stations
+    public int[] Station = new int[Cities.Length];    // seat + 1
+    public Move Tunnelling;                           // the tunnel being built, and
+    public int More;                                  // how many cards more it takes
+    public int[] Turned = [];                         // the cards turned up for the last tunnel
     public int N, Turn, Left = -1;                    // Left: turns still to come once the last round has begun
     public Phase Now;
     public int[][] Hand = [];                         // cards by colour, engines first
@@ -64,15 +73,16 @@ public sealed class Railway
 
     public Railway Copy() => new()
     {
+        Fuller = Fuller, Station = [.. Station], Tunnelling = Tunnelling, More = More, Turned = Turned,
         N = N, Turn = Turn, Left = Left, Now = Now, Hand = [.. Hand.Select(h => (int[])h.Clone())], Trains = [.. Trains], Points = [.. Points], Held = [.. Held.Select(h => new List<int>(h))], Offer = Offer,
         Owner = [.. Owner], Open = [.. Open], Pack = [.. Pack], TicketPack = [.. TicketPack], Used = [.. Used], Started = Started, Passes = Passes
     };
 
-    public static Railway Deal(int players, Random rng)
+    public static Railway Deal(int players, Random rng, bool fuller = false)
     {
         var r = new Railway
         {
-            N = players, Turn = rng.Next(players), Hand = [.. Enumerable.Range(0, players).Select(_ => new int[Colours + 1])], Trains = [.. Enumerable.Repeat(TrainsEach, players)], Points = new int[players],
+            Fuller = fuller, N = players, Turn = rng.Next(players), Hand = [.. Enumerable.Range(0, players).Select(_ => new int[Colours + 1])], Trains = [.. Enumerable.Repeat(TrainsEach, players)], Points = new int[players],
             Held = [.. Enumerable.Range(0, players).Select(_ => new List<int>())], Pack = [.. Enumerable.Range(0, Colours + 1).SelectMany(c => Enumerable.Repeat(c, c == Engine ? Engines : PerColour))], TicketPack = [.. Enumerable.Range(0, Tickets.Length)]
         };
         Mix(r.Pack, rng);
@@ -117,20 +127,38 @@ public sealed class Railway
         Now = Phase.Choosing;
     }
 
+    /// <summary>With so many tickets no more can be asked for: there is no room for them.</summary>
+    private int MostTickets => Fuller ? 11 : 14;
+
     public int LeastToKeep => Started < N ? 2 : 1;
 
     /// <summary>May this player build here at all? With two or three players, only one of two lines side by side can be used.</summary>
     public bool Free(int p, int line) => Owner[line] == 0 && (Beside[line] < 0 || Owner[Beside[line]] == 0 || N > 3 && Owner[Beside[line]] != p + 1);
+    public int ColourOf(int line) => Fuller && Ferry[line] > 0 ? 0 : Lines[line].Colour;
+    /// <summary>How many places of a line may be paid with cards of a colour; the others take engines.</summary>
+    private int Places(int line) => Lines[line].Length - (Fuller ? Ferry[line] : 0);
+    public int StationsLeft(int p) => Fuller ? StationsEach - Station.Count(s => s == p + 1) : 0;
+    public int StationCost(int p) => StationsEach + 1 - StationsLeft(p);
+    public bool CanPayStation(int p, int colour) => StationsLeft(p) > 0 && Hand[p][colour] > 0 && Hand[p][colour] + (colour == Engine ? 0 : Hand[p][Engine]) >= StationCost(p);
+    /// <summary>Whether what a tunnel takes beside its own price can be paid with so many engines, and the rest in the colour.</summary>
+    public bool CanDig(int engines)
+    {
+        var (line, colour, extra) = (Tunnelling.What, Tunnelling.Colour, Tunnelling.Extra);
+        int own = Own(Turn, line, colour, extra), spare = Lines[line].Length - own;
+        if (colour == Engine) return engines == More && Hand[Turn][Engine] >= Lines[line].Length + More;
+        return engines <= More && Hand[Turn][colour] - own >= More - engines && Hand[Turn][Engine] - spare >= engines;
+    }
+
     /// <summary>Whether a line can be paid for in a colour, with engines for what is missing.</summary>
     public bool CanPay(int p, int line, int colour) =>
-        Lines[line] is var l && Trains[p] >= l.Length && (l.Colour == 0 || l.Colour == colour || colour == Engine) && (colour == Engine ? Hand[p][Engine] >= l.Length : Hand[p][colour] > 0 && Hand[p][colour] + Hand[p][Engine] >= l.Length);
+        Lines[line] is var l && Trains[p] >= l.Length && (ColourOf(line) == 0 || l.Colour == colour || colour == Engine) && (colour == Engine ? Hand[p][Engine] >= l.Length : Hand[p][colour] > 0 && Math.Min(Places(line), Hand[p][colour]) + Hand[p][Engine] >= l.Length);
 
     /// <summary>The same with engines in place of cards of the colour, though there are enough: they may be of more use later.</summary>
     public bool CanPay(int p, int line, int colour, int extra) =>
         CanPay(p, line, colour) && (extra == 0 || colour != Engine && Own(p, line, colour, 0) - extra > 0 && Lines[line].Length - Own(p, line, colour, 0) + extra <= Hand[p][Engine]);
 
     /// <summary>How many cards of the colour itself go into a payment.</summary>
-    public int Own(int p, int line, int colour, int extra) => Math.Min(Lines[line].Length, Hand[p][colour]) - extra;
+    public int Own(int p, int line, int colour, int extra) => Math.Min(colour == Engine ? Lines[line].Length : Places(line), Hand[p][colour]) - extra;
 
     public List<Move> Options()
     {
@@ -141,10 +169,17 @@ public sealed class Railway
             return list;
         }
         if (Now == Phase.Over) return list;
+        if (Now == Phase.Digging)
+        {
+            for (int e = 0; e <= More; e++) if (CanDig(e)) list.Add(new(Kind.Dig, e));
+            list.Add(new(Kind.Stop));
+            return list;
+        }
         for (int k = 0; k < OpenCards; k++) if (Open[k] > 0 && (Now == Phase.Turn || Open[k] != Engine + 1)) list.Add(new(Kind.Open, k));
         if (Pack.Count + Used.Sum() > 0) list.Add(new(Kind.Blind));
         if (Now == Phase.Second) return list;
-        if (TicketPack.Count > 0 && Held[Turn].Count < 14) list.Add(new(Kind.Ask));
+        if (TicketPack.Count > 0 && Held[Turn].Count < MostTickets) list.Add(new(Kind.Ask));
+        if (Fuller) for (int c = 0; c <= Colours; c++) if (CanPayStation(Turn, c)) for (int t = 0; t < Cities.Length; t++) if (Station[t] == 0) list.Add(new(Kind.Station, t, c));
         for (int l = 0; l < Lines.Length; l++) if (Free(Turn, l)) for (int c = 0; c <= Colours; c++) if (CanPay(Turn, l, c)) list.Add(new(Kind.Build, l, c));
         if (list.Count == 0) list.Add(new(Kind.Pass));
         return list;
@@ -154,6 +189,7 @@ public sealed class Railway
     {
         int p = Turn;
         Passes = m.Kind == Kind.Pass ? Passes + 1 : 0;
+        if (m.Kind is not (Kind.Dig or Kind.Stop)) Turned = [];
         switch (m.Kind)
         {
             case Kind.Keep:
@@ -178,17 +214,42 @@ public sealed class Railway
                 Drawn(false);
                 return;
             case Kind.Build:
-                int length = Lines[m.What].Length, own = Own(p, m.What, m.Colour, m.Extra);
-                Hand[p][m.Colour] -= own; Used[m.Colour] += own;
-                Hand[p][Engine] -= length - own; Used[Engine] += length - own;
-                Owner[m.What] = p + 1;
-                Trains[p] -= length;
-                Points[p] += PointsFor[length];
-                // Open places left empty when the pack had run out are filled again now.
+                if (Fuller && Tunnel[m.What])
+                {
+                    // Three cards are turned up, and each that matches costs one card more.
+                    Turned = [.. Enumerable.Range(0, 3).Select(_ => Draw(rng)).Where(c => c >= 0)];
+                    foreach (int c in Turned) Used[c]++;
+                    (Tunnelling, More) = (m, Turned.Count(c => c == Engine || c == m.Colour));
+                    if (More > 0) { Now = Phase.Digging; return; }
+                }
+                Build(m, 0, 0, rng);
+                break;
+            case Kind.Dig: Build(Tunnelling, More - m.What, m.What, rng); break;
+            case Kind.Stop: break;
+            case Kind.Station:
+                int cost = StationCost(p), cards = Math.Min(cost, Hand[p][m.Colour]);
+                Spend(p, m.Colour, cards);
+                Spend(p, Engine, cost - cards);
+                Station[m.What] = p + 1;
                 if (Open.Contains(0)) Fill(rng);
                 break;
         }
         EndTurn();
+    }
+
+    private void Spend(int p, int colour, int n) { Hand[p][colour] -= n; Used[colour] += n; }
+
+    /// <summary>Pays for a line, with more of its colour and more engines for a tunnel, and lays it.</summary>
+    private void Build(Move m, int moreOwn, int moreEngines, Random rng)
+    {
+        int p = Turn, length = Lines[m.What].Length, own = Own(p, m.What, m.Colour, m.Extra);
+        Spend(p, m.Colour, own + (m.Colour == Engine ? 0 : moreOwn));
+        Spend(p, Engine, length - own + moreEngines);
+        Owner[m.What] = p + 1;
+        Trains[p] -= length;
+        Points[p] += PointsFor[length];
+        // Open places left empty when the pack had run out are filled again now.
+        if (Open.Contains(0)) Fill(rng);
     }
 
     private void Drawn(bool turnOver)
@@ -209,8 +270,11 @@ public sealed class Railway
 
     // ── Networks ────────────────────────────────────────────────────
 
-    /// <summary>Whether a player's lines join the two towns of a ticket.</summary>
-    public bool Joined(int p, int a, int b)
+    /// <summary>Whether a player's lines, with any borrowed at stations, join the two towns of a ticket.</summary>
+    public bool Joined(int p, int a, int b, IReadOnlyList<int>? borrowed = null) => (Reach(p, a, borrowed) >> b & 1) == 1;
+
+    /// <summary>The towns a player's lines join to this one, as bits.</summary>
+    private int Reach(int p, int a, IReadOnlyList<int>? borrowed = null)
     {
         int seen = 1 << a, todo = 1 << a;
         while (todo != 0)
@@ -219,17 +283,60 @@ public sealed class Railway
             todo &= todo - 1;
             foreach (int l in From[c])
             {
-                if (Owner[l] != p + 1) continue;
+                if (Owner[l] != p + 1 && (borrowed is null || !borrowed.Contains(l))) continue;
                 int d = Lines[l].A == c ? Lines[l].B : Lines[l].A;
                 if ((seen >> d & 1) == 1) continue;
                 seen |= 1 << d;
                 todo |= 1 << d;
             }
         }
-        return (seen >> b & 1) == 1;
+        return seen;
     }
 
-    public int TicketScore(int p) => Held[p].Sum(t => Joined(p, Tickets[t].A, Tickets[t].B) ? Tickets[t].Points : -Tickets[t].Points);
+    public int TicketScore(int p) => TicketScore(p, Borrowed(p));
+    private int TicketScore(int p, IReadOnlyList<int> borrowed) => Held[p].Sum(t => Joined(p, Tickets[t].A, Tickets[t].B, borrowed) ? Tickets[t].Points : -Tickets[t].Points);
+    public int TicketsDone(int p) => Borrowed(p) is var b ? Held[p].Count(t => Joined(p, Tickets[t].A, Tickets[t].B, b)) : 0;
+
+    /// <summary>The lines of others a player uses at their stations: one at each into that town, chosen to bring the most for the tickets.</summary>
+    public IReadOnlyList<int> Borrowed(int p)
+    {
+        if (!Fuller) return [];
+        var choices = Enumerable.Range(0, Cities.Length).Where(c => Station[c] == p + 1).Select(c => From[c].Where(l => Owner[l] > 0 && Owner[l] != p + 1).ToArray()).Where(l => l.Length > 0).ToList();
+        IReadOnlyList<int> best = [];
+        if (choices.Count == 0) return best;
+        int top = TicketScore(p, best);
+        void Try(int k, List<int> chosen)
+        {
+            if (k == choices.Count)
+            {
+                if (TicketScore(p, chosen) is var score && score > top) (best, top) = ([.. chosen], score);
+                return;
+            }
+            foreach (int l in choices[k]) { chosen.Add(l); Try(k + 1, chosen); chosen.RemoveAt(chosen.Count - 1); }
+        }
+        Try(0, []);
+        return best;
+    }
+
+    /// <summary>A free town where a station would finish an open ticket at once, over one line of another player's; -1 for none.</summary>
+    private (int Town, int Points) StationFor(int p, List<int> open)
+    {
+        var best = (Town: -1, Points: 0);
+        foreach (int t in open)
+        {
+            if (Tickets[t].Points <= best.Points) continue;
+            int near = Reach(p, Tickets[t].A), far = Reach(p, Tickets[t].B);
+            for (int l = 0; l < Lines.Length; l++)
+            {
+                if (Owner[l] == 0 || Owner[l] == p + 1) continue;
+                var (a, b) = (Lines[l].A, Lines[l].B);
+                if (!((near >> a & 1) == 1 && (far >> b & 1) == 1 || (near >> b & 1) == 1 && (far >> a & 1) == 1)) continue;
+                int town = Station[a] == 0 ? a : Station[b] == 0 ? b : -1;
+                if (town >= 0) { best = (town, Tickets[t].Points); break; }
+            }
+        }
+        return best;
+    }
 
     /// <summary>The longest run of lines without using one twice.</summary>
     public int Longest(int p)
@@ -254,7 +361,7 @@ public sealed class Railway
     /// <summary>Everyone's points at the end: lines, tickets and the longest railway.</summary>
     public int[] Totals()
     {
-        var total = Enumerable.Range(0, N).Select(p => Points[p] + TicketScore(p)).ToArray();
+        var total = Enumerable.Range(0, N).Select(p => Points[p] + TicketScore(p) + StationsLeft(p) * StationWorth).ToArray();
         var length = Enumerable.Range(0, N).Select(Longest).ToArray();
         for (int p = 0; p < N; p++) if (length[p] == length.Max()) total[p] += LongestBonus;
         return total;
@@ -284,7 +391,7 @@ public sealed class Railway
                 done |= 1 << c;
                 foreach (int l in From[c])
                 {
-                    int cost = Owner[l] == p + 1 || plan.Contains(l) ? 0 : Free(p, l) ? Lines[l].Length * 4 + (Lines[l].Colour == 0 ? 0 : 1) + 1 : -1;
+                    int cost = Owner[l] == p + 1 || plan.Contains(l) ? 0 : Free(p, l) ? Lines[l].Length * 4 + (ColourOf(l) == 0 ? 0 : 1) + (Fuller ? Ferry[l] * 2 + (Tunnel[l] ? 2 : 0) : 0) + 1 : -1;
                     if (cost < 0) continue;
                     int d = Lines[l].A == c ? Lines[l].B : Lines[l].A;
                     if (far[c] + cost < far[d]) (far[d], by[d]) = (far[c] + cost, l);
@@ -308,7 +415,7 @@ public sealed class Railway
         for (int c = 1; c <= Colours; c++)
         {
             if (!CanPay(p, line, c)) continue;
-            int engines = Math.Max(0, Lines[line].Length - Hand[p][c]), v = -engines * 6 + Hand[p][c] - demand[c] * 2;
+            int engines = Lines[line].Length - Own(p, line, c, 0), v = -engines * 6 + Hand[p][c] - demand[c] * 2;
             if (v > top) (best, top) = (c, v);
         }
         return best >= 0 ? best : CanPay(p, line, Engine) ? Engine : -1;
@@ -327,16 +434,29 @@ public sealed class Railway
                 return (m, v: v + rng.NextDouble() * doubt * 4);
             }).OrderByDescending(x => x.v).Select(x => x.m)];
 
-        var open = Held[p].Where(t => !Joined(p, Tickets[t].A, Tickets[t].B)).ToList();
-        var (plan, need, _) = Needs(p, open);
+        if (Now == Phase.Digging)
+        {
+            // Finish it with as few engines as will do, unless it isn't worth them.
+            var ways = Options();
+            return ways.Count == 1 || ways[0].What > 1 && !Needs(p, Held[p].Where(t => !Joined(p, Tickets[t].A, Tickets[t].B)).ToList()).Lines.Contains(Tunnelling.What) ? [ways[^1], .. ways.SkipLast(1)] : ways;
+        }
+
+        var borrowed = Borrowed(p);
+        var open = Held[p].Where(t => !Joined(p, Tickets[t].A, Tickets[t].B, borrowed)).ToList();
+        var (plan, need, lostOne) = Needs(p, open);
         var demand = new int[Colours + 1];
-        foreach (int l in plan) if (Lines[l].Colour > 0) demand[Lines[l].Colour] += Lines[l].Length;
+        foreach (int l in plan) if (ColourOf(l) > 0) demand[ColourOf(l)] += Lines[l].Length; else if (Fuller) demand[Engine] += Ferry[l];
         var scored = new List<(Move M, double V)>();
         int leastTrains = Trains.Min();
 
         if (Now == Phase.Turn)
         {
-            if (TicketPack.Count > 0 && plan.Count == 0 && Held[p].Count < 14 && leastTrains >= 13 && Trains[p] >= 12) scored.Add((new(Kind.Ask), 7));
+            if (TicketPack.Count > 0 && plan.Count == 0 && Held[p].Count < MostTickets && leastTrains >= 13 && Trains[p] >= 12) scored.Add((new(Kind.Ask), 7));
+            if (Fuller && open.Count > 0 && (lostOne || leastTrains < 9 || Left >= 0) && StationsLeft(p) > 0 && StationFor(p, open) is { Town: >= 0 } help)
+            {
+                int pay = Enumerable.Range(1, Colours).Where(c => CanPayStation(p, c)).DefaultIfEmpty(CanPayStation(p, Engine) ? Engine : -1).MinBy(c => c < 0 ? 0 : demand[c] * 2 + Math.Max(0, StationCost(p) - Hand[p][c]) * 4);
+                if (pay >= 0) scored.Add((new(Kind.Station, help.Town, pay), help.Points * 1.2 + (Left >= 0 ? 6 : 0)));
+            }
             for (int l = 0; l < Lines.Length; l++)
             {
                 if (!Free(p, l) || Trains[p] < Lines[l].Length) continue;
@@ -344,8 +464,10 @@ public sealed class Railway
                 if (!needed && Trains[p] - Lines[l].Length < need) continue;
                 int c = BestPay(p, l, demand);
                 if (c < 0) continue;
-                int engines = Math.Max(0, Lines[l].Length - (c == Engine ? 0 : Hand[p][c]));
+                int engines = c == Engine ? Lines[l].Length : Lines[l].Length - Own(p, l, c, 0);
                 double v = PointsFor[Lines[l].Length] - engines * 1.2;
+                // A tunnel with nothing to spare fails about half the time.
+                if (Fuller && Tunnel[l]) v -= Hand[p][c] + (c == Engine ? 0 : Hand[p][Engine]) - Lines[l].Length switch { <= 0 => Left >= 0 ? 1 : 4, 1 => 1.5, _ => 0.5 };
                 if (needed) v += 7 + (Beside[l] < 0 || N < 4 ? 1.5 : 0);
                 else v += plan.Count == 0 ? (leastTrains < 10 ? 6 : 1.5) : -3 - demand[c == Engine ? 0 : c] * 0.5;
                 scored.Add((new(Kind.Build, l, c), v));
@@ -355,7 +477,7 @@ public sealed class Railway
         {
             if (Open[k] == 0 || Now == Phase.Second && Open[k] == Engine + 1) continue;
             int c = Open[k] - 1;
-            double v = c == Engine ? 5.2 : demand[c] > Hand[p][c] ? 5.6 + 0.3 * Math.Min(Hand[p][c], 4) : 2.6 + 0.35 * Math.Min(Hand[p][c], 5);
+            double v = c == Engine ? 5.2 + (demand[Engine] > Hand[p][Engine] ? 1.5 : 0) : demand[c] > Hand[p][c] ? 5.6 + 0.3 * Math.Min(Hand[p][c], 4) : 2.6 + 0.35 * Math.Min(Hand[p][c], 5);
             scored.Add((new(Kind.Open, k), v));
         }
         if (Pack.Count + Used.Sum() > 0) scored.Add((new(Kind.Blind), 4.6));

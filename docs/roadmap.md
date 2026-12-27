@@ -63,7 +63,6 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Mind the Teeth** and **Grumpy Donkey**: online, the steady-hand results are trusted from the player's browser.
 - [ ] **Rattletrap**: the original's board of squares with a die, building one set machine piece by piece, and being out once caught, were left out on purpose. The aim is trusted from the player's browser online. The move list and the win tune tell how a run ends a moment before the marble lands.
 - [ ] **Market Town**: showing or hiding the Watchdog by choice (it always guards), holding coins back, and the action cards of the later sets.
-- [ ] **Branch Lines**: the ferries, tunnels and stations of the later maps.
 - [ ] **Landfall**: offers of several kinds of goods at once, offers by the players whose turn it isn't, and the larger island for five and six.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
