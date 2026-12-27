@@ -403,15 +403,20 @@ public class HanahudaTests(ITestOutputHelper output)
     [InlineData(4)]
     public void Hard_PlaysAWholeGame_AndQuickly(int players)
     {
-        var (rules, board) = NewGame(players, variant: 1, seed: players);
         double slowest = 0;
-        while (rules.CheckResult(board) == GameResult.InProgress)
+        Timing.Within(TimeSpan.FromMilliseconds(1500), () =>
         {
-            var clock = Stopwatch.StartNew();
-            Step(rules, board, Difficulty.Hard);
-            slowest = Math.Max(slowest, clock.Elapsed.TotalSeconds);
-        }
-        output.WriteLine($"{players} players: slowest move {slowest:0.00} s, {board.GetCount(H.RoundNumber)} rounds, {string.Join(' ', Totals(board))}");
+            var (rules, board) = NewGame(players, variant: 1, seed: players);
+            slowest = 0;
+            while (rules.CheckResult(board) == GameResult.InProgress)
+            {
+                var clock = Stopwatch.StartNew();
+                Step(rules, board, Difficulty.Hard);
+                slowest = Math.Max(slowest, clock.Elapsed.TotalSeconds);
+            }
+            output.WriteLine($"{players} players: slowest move {slowest:0.00} s, {board.GetCount(H.RoundNumber)} rounds, {string.Join(' ', Totals(board))}");
+            return TimeSpan.FromSeconds(slowest);
+        });
         Assert.True(slowest < 1.5, $"took {slowest:0.00} s");
     }
 

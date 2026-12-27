@@ -116,25 +116,31 @@ public class FourfoldTests
     [Fact]
     public void HardBeatsEasy_Quickly()
     {
-        int hardWins = 0, hardLosses = 0;
         long slowest = 0;
-        for (int seed = 0; seed < 10; seed++)
+        int hardWins = 0, hardLosses = 0;
+        Timing.Within(TimeSpan.FromMilliseconds(4000), () =>
         {
-            var (rules, board) = NewGame(0, seed);
-            var hard = seed % 2 == 0 ? Player.X : Player.O;
-            var toMove = Player.X;
-            for (int ply = 0; ply < 40 && rules.CheckResult(board) == GameResult.InProgress; ply++)
+            hardWins = hardLosses = 0;
+            slowest = 0;
+            for (int seed = 0; seed < 10; seed++)
             {
-                if (rules.GetAvailableMoves(board, toMove).Count == 0) toMove = toMove == Player.X ? Player.O : Player.X;
-                var sw = Stopwatch.StartNew();
-                int move = rules.ChooseAiMove(board, toMove, toMove == hard ? Difficulty.Hard : Difficulty.Easy)!.Value;
-                slowest = Math.Max(slowest, sw.ElapsedMilliseconds);
-                rules.ExecuteMove(board, -1, move, toMove);
+                var (rules, board) = NewGame(0, seed);
+                var hard = seed % 2 == 0 ? Player.X : Player.O;
+                var toMove = Player.X;
+                for (int ply = 0; ply < 40 && rules.CheckResult(board) == GameResult.InProgress; ply++)
+                {
+                    if (rules.GetAvailableMoves(board, toMove).Count == 0) toMove = toMove == Player.X ? Player.O : Player.X;
+                    var sw = Stopwatch.StartNew();
+                    int move = rules.ChooseAiMove(board, toMove, toMove == hard ? Difficulty.Hard : Difficulty.Easy)!.Value;
+                    slowest = Math.Max(slowest, sw.ElapsedMilliseconds);
+                    rules.ExecuteMove(board, -1, move, toMove);
+                }
+                var r = rules.CheckResult(board);
+                if (r == hard.WinFor()) hardWins++;
+                else if (r != GameResult.Draw) hardLosses++;
             }
-            var r = rules.CheckResult(board);
-            if (r == hard.WinFor()) hardWins++;
-            else if (r != GameResult.Draw) hardLosses++;
-        }
+            return TimeSpan.FromMilliseconds(slowest);
+        });
         Assert.True(hardWins >= 7 && hardLosses == 0, $"Hard won {hardWins}, lost {hardLosses} of 10");
         Assert.True(slowest < 4000, $"slowest move {slowest} ms");
     }

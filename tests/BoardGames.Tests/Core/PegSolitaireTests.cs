@@ -66,15 +66,16 @@ public class PegSolitaireTests
     [InlineData(1)]
     public void Hard_SolvesEachBoard_DownToOnePeg(int variant)
     {
-        var (rules, board) = NewGame(variant);
-        var clock = Stopwatch.StartNew();
-        while (rules.CheckResult(board) == GameResult.InProgress)
+        Timing.Within(TimeSpan.FromSeconds(20), () =>
         {
-            int move = rules.ChooseAiMove(board, Player.X, Difficulty.Hard)!.Value;
-            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, Player.X);
-        }
-        Assert.Equal(GameResult.XWins, rules.CheckResult(board));
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(20), $"took {clock.Elapsed}");
+            var (rules, board) = NewGame(variant);
+            while (rules.CheckResult(board) == GameResult.InProgress)
+            {
+                int move = rules.ChooseAiMove(board, Player.X, Difficulty.Hard)!.Value;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, Player.X);
+            }
+            Assert.Equal(GameResult.XWins, rules.CheckResult(board));
+        });
     }
 
     [Fact]

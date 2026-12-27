@@ -235,8 +235,13 @@ public class EchoCaveTests(ITestOutputHelper output)
     public void TheComputer_FinishesEveryCave_AndStrongerLevelsFindMore(int variant)
     {
         const int Caves = 20;
-        var results = new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard }
-            .Select(d => Enumerable.Range(1, Caves).AsParallel().Select(n => PlayOut(variant, n, d)).ToList()).ToList();
+        List<List<(bool Won, int Cost, double Slowest)>> results = [];
+        Timing.Within(TimeSpan.FromSeconds(2), () =>
+        {
+            results = new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard }
+                .Select(d => Enumerable.Range(1, Caves).AsParallel().Select(n => PlayOut(variant, n, d)).ToList()).ToList();
+            return TimeSpan.FromSeconds(results.Max(r => r.Max(x => x.Slowest)));
+        });
         var won = results.Select(r => r.Count(x => x.Won)).ToList();
         string found = $"won {string.Join("/", won)}, cost {string.Join("/", results.Select(r => r.Average(x => x.Cost)))}, slowest {results.Max(r => r.Max(x => x.Slowest)):0.00} s";
         output.WriteLine(found);

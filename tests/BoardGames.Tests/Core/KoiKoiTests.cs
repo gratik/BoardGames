@@ -426,15 +426,20 @@ public class KoiKoiTests(ITestOutputHelper output)
     [Fact]
     public void TheHardComputer_IsQuick()
     {
-        var (rules, board) = NewGame(seed: 3);
         double slowest = 0;
-        for (int k = 0; k < 12 && board.GetCount(K.Awaited) != K.AwaitNext; k++)
+        Timing.Within(TimeSpan.FromSeconds(5), () =>
         {
-            var clock = Stopwatch.StartNew();
-            Step(rules, board, Difficulty.Hard);
-            slowest = Math.Max(slowest, clock.Elapsed.TotalSeconds);
-        }
-        output.WriteLine($"Slowest move: {slowest:0.00} s");
+            var (rules, board) = NewGame(seed: 3);
+            slowest = 0;
+            for (int k = 0; k < 12 && board.GetCount(K.Awaited) != K.AwaitNext; k++)
+            {
+                var clock = Stopwatch.StartNew();
+                Step(rules, board, Difficulty.Hard);
+                slowest = Math.Max(slowest, clock.Elapsed.TotalSeconds);
+            }
+            output.WriteLine($"Slowest move: {slowest:0.00} s");
+            return TimeSpan.FromSeconds(slowest);
+        });
         Assert.True(slowest < 5); // it takes well under a second alone; the tests run side by side
     }
 }
