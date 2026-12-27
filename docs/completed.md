@@ -509,6 +509,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Yut Nori** (2026-12-27): four in pairs sharing four horses, and both other back-do rules.
 - [x] **Sho** (2026-12-27): four in two pairs, sharing nine coins.
 - [x] **Tâb** (2026-12-27): boards of 11 and 15 squares a row. (Throwing for who begins comes to the same as the game does now: nobody can move before the first tâb.)
+- [x] **Nsolo** (2026-12-27): two more rule sets where the player who captures picks, pit by pit, where the extra seeds come from, one of them on 36 pits a row.
 
 ## Modern games (from 2026-12-24)
 

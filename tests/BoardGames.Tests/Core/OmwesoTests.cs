@@ -323,4 +323,34 @@ public class OmwesoTests
         }
         Assert.False(asks);
     }
+
+    [Fact]
+    public void Nsolo_TheCapturerPicksWhereTheExtraSeedsComeFrom()
+    {
+        var board = NewVariant(17);
+        SetPits(board, (0, 0, 2), (1, 5, 3), (1, 10, 1), (1, 12, 6));
+        Play(board, CellOf(0, 0), CellOf(0, 1)); // the last seed faces the 3
+        Assert.Equal((Ask.Pick, Player.X), (AskNow(board), ToMove(board)));
+        Assert.DoesNotContain(CellOf(1, 5), _rules.GetValidDestinations(board, -1, Player.X));
+        Play(board, -1, CellOf(1, 10)); // gives its only seed, so two are still to come
+        Assert.Equal(Ask.Pick, AskNow(board));
+        Play(board, -1, CellOf(1, 12));
+        Assert.Equal((Ask.None, Player.O, 4), (AskNow(board), ToMove(board), Seeds(board, 1)));
+        Assert.Equal(4, board.GetCount(CellOf(1, 12)));
+    }
+
+    [Theory]
+    [InlineData(17)]
+    [InlineData(18)]
+    public void Nsolo_ChoosingTheSeeds_PlaysToAnEnd(int variant)
+    {
+        var board = NewVariant(variant);
+        for (int i = 0; i < 3000 && _rules.CheckResult(board) == GameResult.InProgress; i++)
+        {
+            var side = ToMove(board);
+            int move = _rules.ChooseAiMove(board, side, Difficulty.Medium)!.Value;
+            _rules.ExecuteMove(board, move / 10000 - 1, move % 10000, side);
+        }
+        Assert.NotEqual(GameResult.InProgress, _rules.CheckResult(board));
+    }
 }

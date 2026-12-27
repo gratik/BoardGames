@@ -54,7 +54,6 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Sneezing Dragons**: the cards of the later expansions.
 - [ ] **Picnic**: the larger party set with a choice of dishes.
 - [ ] **Sho**: six players, and the names and calls for the numbers. After killing the other side's last stack the extra throw is always given; some don't.
-- [ ] **Nsolo**: choosing which seeds to take after a capture (the app takes them from the fullest pits), and the longest boards, up to 36 pits a row.
 - [ ] **Anywoli**: a player with no seeds misses a turn, and repeated positions end the game. Both are the app's choice, as the source doesn't say.
 - [ ] **Dala**: the source leaves open what two threes in one move take; the app takes one piece.
 - [ ] **Okey**: partners with a shared score, players who run out of points leaving while the rest go on, and Okey 101.
