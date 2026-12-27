@@ -368,6 +368,10 @@ The island of six-sided lands with trees, sheep, grain and hills on the left, an
 
 A map of the world drawn from the outlines of the world map (`modern/continentsMap.js`, generated and simplified), each region laid over in its holder's colour with its continent's colour along the edge, and a token with the number of armies (`modern/continents.js`).
 
+## Firebreak
+
+Veyra’s coastline, four landscapes, two public tracks, supply strip and crew cards are drawn in `modern/firebreak.js`. The town names and stride of 18 match `FirebreakRules`. Each region is painted with its terrain inside a wandering border, and each town shows its flames, a hut for a station and a figure in the player’s colour for each crew. A raised oval marks the towns and cards you can choose. RoadList drives breadth-first distances and a test compares the renderer copy. The eight spare columns hold open card slots. Cell 178 draws the tracks. The two packs and shuffle state stay in secret cells.
+
 ## Blackthorn Manor
 
 The house from above with rooms, doors and secret passages, people who walk from place to place, and a notebook that fills itself in with what you alone have seen (`modern/blackthornManor.js`, which repeats the plan in `Mystery`).

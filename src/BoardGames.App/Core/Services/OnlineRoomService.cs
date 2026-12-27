@@ -761,6 +761,10 @@ public sealed class OnlineRoom : IDisposable
                 if (owner != seat && (owner != Player.None || show.NextHostMove(Engine.Board, LevelOf) is not null)) return false;
                 from = show.Stamp(Engine.Board, from, SinceLastMove);
             }
+            else if (Engine.Rules is FirebreakRules && FirebreakRules.EventHolder(Engine.Board, from, to) is var holder && holder != Player.None)
+            {
+                if (holder != seat) return false;
+            }
             else if (Engine.CurrentPlayer != seat) return false;
             int before = Engine.MoveHistory.Count;
             _updated = DateTime.UtcNow;
@@ -964,6 +968,7 @@ public sealed class OnlineRoom : IDisposable
     /// <summary>Makes this a games night, its first game being the one just set up.</summary>
     internal void BeginNight(IReadOnlyList<GameType> games)
     {
+        if (games.Any(GameCatalog.Cooperative)) return;
         lock (_seatLock)
         {
             int n = 0;
@@ -978,7 +983,7 @@ public sealed class OnlineRoom : IDisposable
     {
         lock (_seatLock)
         {
-            if (!_nightPlaying || _night is null || Engine.Result == GameResult.InProgress) return;
+            if (!_nightPlaying || _night is null || Engine.Result.IsShared() || Engine.Result == GameResult.InProgress) return;
             _nightPlaying = false;
             _night = _night.With(_seats.TryGetValue(Engine.Result.Winner(), out var winner) ? winner.NightPlayer : NightRun.Drawn);
         }

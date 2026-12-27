@@ -2,6 +2,10 @@
 
 What has been built, fixed or closed, moved here from the [backlog](roadmap.md) on 2026-12-23. Sections keep the numbers they had there, so older notes that name a section still make sense. When a backlog item is finished, move it here with the date and a line on how it was done.
 
+## 2026-12-27
+
+- **Working together against the board.** Firebreak gives two to four players open hands, a shared wildfire map and a single crew win or loss.
+
 ## Rules, bugs and computer play · 2026-12-24
 
 - **9/10 Go.** Imported games preserve komi through scoring, replay, saved state and SGF export. Unsupported rectangular boards are rejected. A legal pass still counts when no placement is possible.
