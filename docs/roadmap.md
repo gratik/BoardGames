@@ -44,11 +44,8 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Tilewright**: the open wall (the back of the board in Azul), where each player chooses where a colour goes.
 - [ ] **Tile Rummy**: a joker on the table may only be taken if the tile it stands for is put in its place; a match over several rounds with points; a clock on each turn.
 - [ ] **Wordweave**: playing with challenges, where a wrong word may be laid and another player can call it; word lists in British spelling and in other languages.
-- [ ] **Crazy Eights with action cards**: answering a 2 with a 2 to pass the draw on, calling "last card", and shuffling the discards into a new stock.
-- [ ] **Whispers at Court**: the newer set of 21 cards with two more characters, for up to six players.
 - [ ] **Sneezing Dragons**: asking every player whether they say Nuh-uh, so that nobody can tell who holds one; and the cards of the later expansions.
-- [ ] **Picnic**: a fifth player, and the larger party set with a choice of dishes.
-- [ ] **Lapidary**: choosing to pay with gold while keeping a gem, and choosing between two patrons who would come on the same turn (the first in the row comes).
+- [ ] **Picnic**: the larger party set with a choice of dishes.
 - [ ] **Yut Nori**: teams sharing four horses, and the other rules for a back-do with nothing on the board (counting it as a do, or waiting by the start).
 - [ ] **Sho**: four players (six in some places), and the names and calls for the numbers. After killing the other side's last stack the extra throw is always given; some don't.
 - [ ] **Tâb**: choosing who begins by throwing first for a tâb, and boards of 11 and 15 squares a row.

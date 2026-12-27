@@ -22,7 +22,7 @@ function where(i) {
 }
 
 const crowd = s => (s.players ?? 2) > 4; // five or six: the others all sit across the table
-const courtW = s => crowd(s) ? 1.36 : (s.players ?? 2) === 2 ? large(s) ? 1.55 : 1.95 : large(s) ? 1.09 : 1.38; // the row of characters is wider when nobody sits at the sides
+const courtW = s => crowd(s) ? 1.36 : (s.players ?? 2) === 2 ? large(s) ? 1.55 : 1.95 : large(s) ? 1.02 : 1.38; // the row of characters is wider when nobody sits at the sides
 /** Where a player across a crowded table sits, from left to right, and how much room there is. */
 function across(seat, s) { const n = s.players, r = (seat - (s.viewer ?? 1) + n) % n; return { r, x: (r - n / 2) * (17.2 / (n - 1)) }; }
 const out = side => side % 2 ? -7.85 : side ? -5.6 : -5.35;       // how far from the middle a player's hand lies

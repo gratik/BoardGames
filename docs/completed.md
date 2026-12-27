@@ -493,6 +493,10 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Murlan** (2026-12-27): runs with 2s and aces at the low end, no exchange when the last player holds both jokers, and playing on to 31, 41 and 51 after a tie: a written source was found.
 - [x] **Tiến lên** (2026-12-27): rule sets in which four 2s win at once, and in which cards are traded after each hand.
 - [x] **Dou Dizhu** (2026-12-27): a card dealt face up now decides who bids first.
+- [x] **Crazy Eights with action cards** (2026-12-27): a third rule set where a 2 can be answered with a 2, "last card" must be said, and the discards become a new stock.
+- [x] **Whispers at Court** (2026-12-27): the larger court of 21 cards with the Eavesdropper and the Counsellor, for up to six players.
+- [x] **Lapidary** (2026-12-27): a buyer may pay gold to keep a gem, and chooses when more than one patron would come. Also fixed: with only one kind of gem left, a computer could pick it up and put it back for ever.
+- [x] **Picnic** (2026-12-27): a fifth player.
 
 ## Modern games (from 2026-12-24)
 
