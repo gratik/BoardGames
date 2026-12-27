@@ -77,6 +77,7 @@ public static class GameOrigins
         O(GameType.MakYek, "Thailand", "Traditional", null, "TH"),
 
         // The Pacific and the Americas
+        O(GameType.Hanahuda, "Palau", "Traditional", null, "PW"),
         O(GameType.Lafo, "Tonga and Samoa", "Traditional", null, "TO WS"),
         O(GameType.Konane, "Hawaiʻi", "Traditional", null, "US"),
         O(GameType.MuTorere, "Aotearoa New Zealand", "Traditional", null, "NZ"),

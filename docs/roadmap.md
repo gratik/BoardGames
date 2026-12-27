@@ -52,6 +52,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Murlan**: two or three players: the source found is for four only.
 - [ ] **Tiến lên**: the northern rules (looked for on 27 December 2026: no reliable written source found). 3, 2 and 1 points are the app's choice; at the table the loser pays the others.
 - [ ] **Dou Dizhu**: the game for four with two packs, which needs a table that can hold two of the same card.
+- [ ] **Hanahuda**: the cut (the cutter takes a few cards, looks at the bottom one and chooses who is dealt to first), and trading one of three cards of a month from the first hand.
 - [ ] **Koi-Koi**: house rules to choose from: the sake cup also counting as a plain, a point for the starter when nobody scores, and no moon or cherry viewing.
 - [ ] **Homeworlds**: the good-and-evil game with secret roles for three or more, which needs a rule set of its own that hides something and a win shared by several; five or more players.
 - [ ] **Wordweave**: with three or four players, a challenge by anyone and not only the next player; word lists in other languages; the British spellings in Letter Maze too (its saved games store places in the list).
@@ -84,7 +85,7 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 176 of 196 countries have a game, 20 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
+- [ ] **Fill the gaps** — 178 of 196 countries have a game, 18 to go ([world-coverage.md](world-coverage.md)). The games are listed in the next two sections.
 - [ ] **Dates still to research:** 37 entries have no recorded year (for example Bao, Omweso, Morabaraba, Fanorona, Snakes and Ladders, Janggi, Konane, Belot, Baloot and most draughts variants), so they sit in the undated group at the end. Find a first-record date with a source for each and fill in `Year` in `GameOrigins`.
 - [ ] **A source for each game's origin** — `GameOrigins` has places and dates, but no source per game yet.
 
@@ -123,7 +124,7 @@ Still to research (no well-recorded traditional game found yet):
 
 - [ ] Libya (no source found that Tâb is played there)
 - [ ] Luxembourg (leads: the card games Kujong and Konter a Matt)
-- [ ] Fiji, Papua New Guinea, Solomon Islands, Vanuatu, Kiribati, Tuvalu, Nauru, Micronesia, Marshall Islands, Palau (lead for Palau: *hanahuda*, a flower card game with its own scoring sets, rules at tekinged.com/hanahuda; it could share its cards with Koi-Koi)
+- [ ] Fiji, Papua New Guinea, Solomon Islands, Vanuatu, Kiribati, Tuvalu, Nauru, Micronesia, Marshall Islands
 
 ## Modern games
 

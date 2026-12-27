@@ -478,6 +478,11 @@ window.tttSound = (function () {
             voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.14,
             land: () => { tone(520, 0.16, { gain: 0.1, toFreq: 500 }); tone(520, 0.3, { gain: 0.035, toFreq: 490, delay: 0.18 }); },
         },
+        Hanahuda: {
+            // The same stiff cards as Koi-Koi's, on a wooden floor by the sea.
+            voice: 'marimba', tune: 'pentatonic', root: 64, beat: 0.14,
+            land: () => { noise(0.03, { freq: 1900, q: 1.6, gain: 0.5 }); tone(190, 0.05, { gain: 0.14 }); },
+        },
         KoiKoi: {
             // Flower cards are thick and stiff: they are slapped down with a snap.
             voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.13,

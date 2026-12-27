@@ -712,3 +712,7 @@ The 48 flower cards are painted in `modern/flowerCards.js`, a function for each 
 ## Lafo
 
 `modern/lafo.js` repeats `Core/Services/LafoPhysics.cs` step for step, in the same order, to show each pitch: change one and change the other. The discs' cells move with their counts (`setPlaces`), and the slide has its own tween owner so that the next aim doesn't cut it short.
+
+## Hanahuda
+
+`modern/hanahuda.js` uses the cards of `flowerCards.js`. A taken card has one cell whoever took it, so `sync` moves the cell to that side's row first. The rows are worked out from the number of sides (`rows`), and the other players' hands share the top row.
