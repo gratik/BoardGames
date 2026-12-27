@@ -1227,6 +1227,15 @@ public static class TutorialCatalog
             Play("Back your side or pass. With eight kings, threes are kings and twos are aces. With four, both keep their own rank."),
             Say("If both sides accept an órdago, this one contest decides the game. " + Finish),
         ]),
+        new(GameType.Botifarra,
+        [
+            Say("Botifarra is for four in two partnerships: you and player 3, sitting opposite, against O and player 4."),
+            Play("Shuffle and deal twelve cards each. The dealer names trumps, plays without them, or leaves it to the partner."),
+            Say("The nine is the best card of every suit and worth 5 points. Then come the ace with 4, the king with 3, the horse with 2 and the page with 1."),
+            Say("The other side may double with Contra. The namers may answer Recontra, and then the others Sant Vicenç."),
+            Play("Follow suit, and win the trick if you can and your partner isn't winning it. If you can't, play your lowest card. Pick a card, then your place in the trick."),
+            Say("Each trick is worth 1 more, 72 points in all. The side with more than 36 scores what it has above that. " + Finish),
+        ]),
         new(GameType.Kwin,
         [
             Say("Everyone plays alone and holds seven cards. Be the first with only one card left, or none."),

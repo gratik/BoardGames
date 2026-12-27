@@ -16,7 +16,7 @@ const slotOf = i => Math.floor((i - TABLE) / SIZE) * COLUMNS + (i - TABLE) % SIZ
 
 // CardWords.PlateWords, in the same order.
 const WORDS = ['', 'pass', 'bid', 'double', 'redouble', 'trumps', 'no trumps', 'alone', 'attacks', 'defends', 'out', 'takes', 'tricks', 'points', 'landlord',
-    'farmer', 'koi-koi', 'hold', 'raise', 'truco', 'envido', 'game', 'misère', 'solo', 'null', 'grand', 'pairs', 'play', 'big', 'small', 'yes', 'no', 'ace', 'king', 'horse', 'page', 'calls', 'Konter', 'Matt', 'Konter a Matt', 'beat it', "don't beat it", 'grease it', "don't grease it"];
+    'farmer', 'koi-koi', 'hold', 'raise', 'truco', 'envido', 'game', 'misère', 'solo', 'null', 'grand', 'pairs', 'play', 'big', 'small', 'yes', 'no', 'ace', 'king', 'horse', 'page', 'calls', 'Konter', 'Matt', 'Konter a Matt', 'beat it', "don't beat it", 'grease it', "don't grease it", 'Contra', 'Recontra', 'Sant Vicenç'];
 const FRENCH_SUITS = ['♠', '♥', '♦', '♣'], LATIN_SUITS = ['swords', 'cups', 'coins', 'clubs'];
 function plateText(n, pack) {
     n--;
@@ -76,11 +76,11 @@ export function cardMesh(f, pack, id, parent, y = 0) {
 }
 
 /**
- * A card game's look. hand: how many cards a hand can hold and how many to a row (either can be a function of state); table: where slot k of the cards
+ * A card game's look. hand: how many cards a hand can hold and how many to a row (either can be a function of state), and backRow how many to a row in the other players' hands, if that differs; table: where slot k of the cards
  * in the middle lies, as (k, state, trickPlace) → [x, z, turn, lift]; slots: how many there are; cloth: the colours;
  * middle: the stock and the turned card lie side by side in the middle; mirror: play goes to the right; doubled: with two players, each also has a row of face-up cards, which are seats 3 and 4.
  */
-export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slots = 4, table, mirror = false, cloth = '#1f5a3a', border = '#d6b260', pattern, doubled = false, wood = ['#5a3418', '#2a160a'], stock = [-2.65, 1.9], turned = [-1.47, 1.9], middle = false }) {
+export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, backRow, slots = 4, table, mirror = false, cloth = '#1f5a3a', border = '#d6b260', pattern, doubled = false, wood = ['#5a3418', '#2a160a'], stock = [-2.65, 1.9], turned = [-1.47, 1.9], middle = false }) {
     const two = state => doubled && (state.players ?? 4) === 2;
     /** With two: whether a seat is the far player's, and whether it is a row on the table. */
     const twoSeat = (seat, state) => [seat % 2 !== ((state.viewer ?? 1) - 1) % 2, seat > 1];
@@ -93,8 +93,8 @@ export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slo
             const [far] = twoSeat(seat, state), x = (k - 2) * 1.3, z = -2.9;
             return far ? [-x, -z, Math.PI, 0, 1.25] : [x, z, 0, 0, 1.25];
         }
-        const across = of(perRow, state), step = Math.min(0.78, 10.4 / Math.max(1, across - 1));
-        const p = place(seat, state, mirror), row = Math.floor(k / across), c = k % across, near = p === 0;
+        const p = place(seat, state, mirror), across = (p > 0 && of(backRow, state)) || of(perRow, state), step = Math.min(0.78, 10.4 / Math.max(1, across - 1));
+        const row = Math.floor(k / across), c = k % across, near = p === 0;
         const s = near ? step : Math.min(step, (state.players === 6 && !atSide(p) ? 2.9 : p > 3 ? 4.2 : 7.4) / Math.max(1, across - 1));
         // The second row of the near hand lies behind the first, nearer the middle, so both show their corners.
         const [x, z] = turn(p, (c - (across - 1) / 2) * s, -4.75 + row * (near ? 1.15 : 0.5), state.players);
@@ -118,7 +118,7 @@ export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slo
             const full = (state.players ?? 4) > 4 && !middle, pair = two(state);
             board.spot(STOCK, ...(pair ? [-4.3, 0] : full ? [-2.6, -2.95] : stock), W, D);
             board.spot(TURNED, ...(pair ? [4.3, 0] : full ? [-1.42, -2.95] : turned), W, D);
-            for (let k = 0; k < Math.max(slots, state.players ?? 4); k++) {
+            for (let k = 0; k < Math.max(of(slots, state), state.players ?? 4); k++) {
                 const [x, z, yaw = 0, lift = 0] = spotOf(k, state), across = Math.abs(Math.sin(yaw)) > 0.7;
                 board.spot(tableCell(k), x, z, across ? D : W, across ? W : D, lift);
             }
@@ -130,7 +130,9 @@ export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slo
                     continue;
                 }
                 const p = place(seat, state, mirror);
-                board.spot(PLATE + seat, ...(atSide(p) ? [p === 1 ? -4.45 : 4.45, 0] : turn(p, 0, -3.15, state.players)), 1.7, 0.6);
+                if (name === 'doudizhu' && state.players === 4) {
+                    board.spot(PLATE + seat, ...(atSide(p) ? [p === 1 ? -4.6 : 4.6, 0] : turn(p, 0, -2.28)), 1.7, 0.6);
+                } else board.spot(PLATE + seat, ...(atSide(p) ? [p === 1 ? -4.45 : 4.45, 0] : turn(p, 0, -3.15, state.players)), 1.7, 0.6);
                 board.spot(PILE + seat, ...(atSide(p) ? [p === 1 ? -4.4 : 4.4, p === 1 ? -2.0 : 2.0] : turn(p, p > 3 || p === 2 && state.players === 6 ? 1.4 : 4.1, -3.0, state.players)), atSide(p) ? D : W, atSide(p) ? W : D);
                 for (let k = 0; k < of(hand, state); k++) {
                     const [x, z, , lift, s] = handAt(seat, k, state);
@@ -140,7 +142,8 @@ export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slo
             return board;
         },
         variant(state, i, piece) {
-            const n = state.counts[i] ?? 0;
+            let n = state.counts[i] ?? 0;
+            if (name === 'doudizhu' && state.players === 4 && n > 0 && (isHand(i) || isTable(i))) n = (n - 1) % 54 + 1;
             if (i < PILE) return `plate|${n}`;
             if (i < PILE + 6) return `back|${n}|${YAW[place(i - PILE, state, mirror)].toFixed(3)}`;
             if (i === STOCK) return `back|${n}|0`;

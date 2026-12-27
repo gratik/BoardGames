@@ -33,7 +33,8 @@ public abstract class ClimbingRules(Random random) : CardRules(random)
         public static Made From(int code) => new((Combo)((code - 1000) / 10_000), (code - 1000) % 10_000 / 100, (code - 1000) % 100);
     }
 
-    public static int RankOf(int card) => card >= Card.Count ? card == Card.BigJoker ? BigJoker : SmallJoker : Card.Rank(card) switch { 1 => Ace, 2 => Two, var r => r - 3 };
+    public static int RankOf(int id) => FaceRank(id % Card.WithJokers);
+    private static int FaceRank(int card) => card >= Card.Count ? card == Card.BigJoker ? BigJoker : SmallJoker : Card.Rank(card) switch { 1 => Ace, 2 => Two, var r => r - 3 };
 
     // ── What a game provides ────────────────────────────────────────
 
@@ -94,23 +95,27 @@ public abstract class ClimbingRules(Random random) : CardRules(random)
     }
 
     /// <summary>How many of each rank a kind holds in its body.</summary>
-    private static int Thickness(Combo kind) => kind switch
+    protected static int Thickness(Combo kind) => kind switch
     {
         Combo.Pair or Combo.PairRun => 2, Combo.Triple or Combo.TripleRun or Combo.TripleAndSingle or Combo.TripleAndPair => 3,
         Combo.Four or Combo.FourAndSingles or Combo.FourAndPairs => 4, _ => 1,
     };
 
-    private static int CardCount(Made m) => m.Kind switch
+    protected static int CardCount(Made m) => m.Kind switch
     {
-        Combo.Rocket => 2, Combo.TripleAndSingle => 4 * m.Length, Combo.TripleAndPair => 5 * m.Length, Combo.FourAndSingles => 6, Combo.FourAndPairs => 8,
+        Combo.Four when m.Length >= 4 => m.Length, Combo.Rocket => 2 * m.Length, Combo.TripleAndSingle => 4 * m.Length, Combo.TripleAndPair => 5 * m.Length, Combo.FourAndSingles => 6, Combo.FourAndPairs => 8,
         _ => Thickness(m.Kind) * m.Length,
     };
 
     /// <summary>Everything a hand can play on what lies there.</summary>
-    public List<Made> Plays(IReadOnlyList<int> hand, Made? last)
+    public List<Made> Plays(IReadOnlyList<int> hand, Made? last, bool twoPacks = false)
+        => Patterns(hand, Counts(hand), last, twoPacks);
+
+    protected List<Made> Patterns(IReadOnlyList<int> hand, int[] counts, Made? last, bool twoPacks)
     {
+        bool Allowed(Combo kind, int length) =>
+            !(twoPacks && kind is Combo.TripleAndSingle or Combo.FourAndSingles or Combo.FourAndPairs) && Allows(kind, length);
         var plays = new List<Made>();
-        var counts = Counts(hand);
         void Add(Combo kind, int length, int rank)
         {
             if (!SuitsCount || kind == Combo.Rocket) { Try(new Made(kind, length, rank)); return; }
@@ -127,22 +132,27 @@ public abstract class ClimbingRules(Random random) : CardRules(random)
             if (n == 0) continue;
             Add(Combo.Single, 1, r);
             if (n >= 2) Add(Combo.Pair, 1, r);
-            if (n >= 3 && Allows(Combo.Triple, 1)) Add(Combo.Triple, 1, r);
-            if (n >= 4) Add(Combo.Four, 1, r);
-            if (n >= 4 && Allows(Combo.FourAndSingles, 1) && Along(counts, r, 1, 2, false)) Add(Combo.FourAndSingles, 1, r);
-            if (n >= 4 && Allows(Combo.FourAndPairs, 1) && Along(counts, r, 1, 2, true)) Add(Combo.FourAndPairs, 1, r);
-            if (n >= 3 && Allows(Combo.TripleAndSingle, 1) && Along(counts, r, 1, 1, false)) Add(Combo.TripleAndSingle, 1, r);
-            if (n >= 3 && Allows(Combo.TripleAndPair, 1) && Along(counts, r, 1, 1, true)) Add(Combo.TripleAndPair, 1, r);
+            if (n >= 3 && Allowed(Combo.Triple, 1)) Add(Combo.Triple, 1, r);
+            if (twoPacks)
+            {
+                for (int size = 4; size <= n; size++) Add(Combo.Four, size, r);
+            }
+            else if (n >= 4) Add(Combo.Four, 1, r);
+            if (n >= 4 && Allowed(Combo.FourAndSingles, 1) && Along(counts, r, 1, 2, false)) Add(Combo.FourAndSingles, 1, r);
+            if (n >= 4 && Allowed(Combo.FourAndPairs, 1) && Along(counts, r, 1, 2, true)) Add(Combo.FourAndPairs, 1, r);
+            if (n >= 3 && Allowed(Combo.TripleAndSingle, 1) && Along(counts, r, 1, 1, false)) Add(Combo.TripleAndSingle, 1, r);
+            if (n >= 3 && Allowed(Combo.TripleAndPair, 1) && Along(counts, r, 1, 1, true)) Add(Combo.TripleAndPair, 1, r);
             foreach (var (kind, thick) in RunKinds)
                 for (int length = 2; r - length + 1 >= (!LowRuns || kind != Combo.Run ? 0 : r == Ace ? -1 : -2) && r <= RunTop; length++)
                 {
                     if (counts[Step(r - length + 1)] < thick || counts[r] < thick) break;
-                    if (!Allows(kind, length)) continue;
+                    if (!Allowed(kind, length)) continue;
                     if (kind == Combo.TripleAndSingle && !Along(counts, r, length, length, false) || kind == Combo.TripleAndPair && !Along(counts, r, length, length, true)) continue;
                     Add(kind, length, r);
                 }
         }
-        if (Allows(Combo.Rocket, 1) && counts[SmallJoker] > 0 && counts[BigJoker] > 0) Add(Combo.Rocket, 1, BigJoker);
+        int jokers = twoPacks ? 2 : 1;
+        if (Allowed(Combo.Rocket, 1) && counts[SmallJoker] >= jokers && counts[BigJoker] >= jokers) Add(Combo.Rocket, jokers, BigJoker);
         return plays;
     }
 
@@ -156,7 +166,7 @@ public abstract class ClimbingRules(Random random) : CardRules(random)
         for (int r = 0; r < Ranks; r++)
         {
             if (r <= top && r > top - length) continue;
-            found += pairs ? counts[r] >= 2 && r < SmallJoker ? 1 : 0 : counts[r];
+            found += pairs ? counts[r] >= 2 ? 1 : 0 : counts[r];
         }
         if (!pairs && counts[SmallJoker] > 0 && counts[BigJoker] > 0) found--; // never both jokers
         return found >= need;
@@ -165,7 +175,8 @@ public abstract class ClimbingRules(Random random) : CardRules(random)
     /// <summary>The cards a play uses: the top card it names, the lowest of each rank, and the cheapest cards to go along.</summary>
     public List<int> CardsFor(IReadOnlyList<int> hand, Made m)
     {
-        if (m.Kind == Combo.Rocket) return [Card.LittleJoker, Card.BigJoker];
+        if (m.Kind == Combo.Rocket) return hand.Where(c => RankOf(c) >= SmallJoker).OrderBy(RankOf).ToList();
+        if (m.Kind == Combo.Four && m.Length >= 4) return hand.Where(c => RankOf(c) == m.Top).Take(m.Length).ToList();
         int top = RankOfTop(m.Top), thick = Thickness(m.Kind);
         var cards = new List<int>();
         if (SuitsCount) cards.Add(hand.First(c => TopOf(c) == m.Top));
@@ -176,7 +187,7 @@ public abstract class ClimbingRules(Random random) : CardRules(random)
         bool pairs = m.Kind is Combo.TripleAndPair or Combo.FourAndPairs;
         var groups = hand.GroupBy(RankOf).Where(g => g.Key > top || g.Key <= top - m.Length).ToList();
         if (pairs)
-            foreach (var g in groups.Where(g => g.Count() >= 2 && g.Key < SmallJoker).OrderBy(g => g.Key + (g.Count() - 2) * 8).Take(need)) cards.AddRange(g.Take(2));
+            foreach (var g in groups.Where(g => g.Count() >= 2).OrderBy(g => g.Key + (g.Count() - 2) * 8).Take(need)) cards.AddRange(g.Take(2));
         else
         {
             bool joker = false;
@@ -197,7 +208,8 @@ public abstract class ClimbingRules(Random random) : CardRules(random)
     {
         if (cards.Count != CardCount(m)) return false;
         var counts = Counts(cards);
-        if (m.Kind == Combo.Rocket) return counts[SmallJoker] == 1 && counts[BigJoker] == 1;
+        if (m.Kind == Combo.Rocket) return counts[SmallJoker] == m.Length && counts[BigJoker] == m.Length;
+        if (m.Kind == Combo.Four && m.Length >= 4) return counts[m.Top] == m.Length;
         int top = RankOfTop(m.Top), thick = Thickness(m.Kind);
         if (SuitsCount && cards.Max(TopOf) != m.Top) return false;
         for (int r = top - m.Length + 1; r <= top; r++)
@@ -218,11 +230,13 @@ public abstract class ClimbingRules(Random random) : CardRules(random)
     /// <summary>Whether a seat that passed may still make a play against what lies there.</summary>
     protected virtual bool MayReturn(CardTable t, int seat) => !PassingLocks;
 
+    protected virtual bool UsesTwoPacks(CardTable t) => false;
+
     public override IReadOnlyList<int> Moves(CardTable t)
     {
         if (t.Stage != PlayStage) return Calls(t);
         var hand = t.Hands[t.Turn];
-        var plays = Plays(hand, Last(t)).Select(m => m.Code).ToList();
+        var plays = Plays(hand, Last(t), UsesTwoPacks(t)).Select(m => m.Code).ToList();
         if (t.Numbers[MustAt] is > 0 and var must) return plays.Where(c => MustFit(hand, Made.From(c), must - 1)).ToList();
         if (Last(t) is not null) plays.Add(PassCode);
         return plays;
@@ -248,7 +262,7 @@ public abstract class ClimbingRules(Random random) : CardRules(random)
             var made = Made.From(code);
             var cards = t.Picked.Count > 0 && IsMade(t.Picked, made) ? t.Picked.ToList() : CardsFor(t.Hands[seat], made);
             t.ClearTable();
-            int slot = (CardTable.Columns - cards.Count) / 2; // in the middle of the table
+            int slot = Math.Max(0, (CardTable.Columns - cards.Count) / 2); // in the middle of the table
             foreach (int c in cards.OrderBy(c => SortKey(t, c)))
             {
                 t.Hands[seat].Remove(c);
@@ -395,6 +409,7 @@ public abstract class ClimbingRules(Random random) : CardRules(random)
 
     protected static string ComboWord(Made m) => m.Kind switch
     {
+        Combo.Four when m.Length >= 4 => $"a bomb of {m.Length}", Combo.Rocket when m.Length == 2 => "all four jokers",
         Combo.Single => "", Combo.Pair => "a pair", Combo.Triple => "three of a kind", Combo.Four => "four of a kind", Combo.Run => $"a run of {m.Length}",
         Combo.PairRun => $"a run of {m.Length} pairs", Combo.TripleRun => $"a run of {m.Length} triples",
         Combo.TripleAndSingle => m.Length == 1 ? "a triple with a card" : $"a run of {m.Length} triples with cards", Combo.TripleAndPair => m.Length == 1 ? "a triple with a pair" : $"a run of {m.Length} triples with pairs",
@@ -656,13 +671,14 @@ public sealed class TienLenRules(Random random) : PlacedClimbingRules(random)
 /// each and three over. The highest bidder (1 to 3) takes those and plays alone. Suits don't count; runs are of five
 /// cards, three pairs or two triples up to the ace, and triples may take cards or pairs along. A four of a kind (a bomb)
 /// beats anything, both jokers (the rocket) beat that, and each doubles the stake, as does winning before the other
-/// side has played.
+/// side has played. With four players a second pack adds larger bombs and joker pairs.
+/// Bomb length then records its card count and rocket length counts pairs of jokers.
 /// </summary>
 public sealed class DouDizhuRules(Random random) : ClimbingRules(random)
 {
     public DouDizhuRules() : this(new Random()) { }
 
-    public static readonly int[] PlayerCounts = [3];
+    public static readonly int[] PlayerCounts = [3, 4];
     public static readonly string[] Variants = ["6 deals", "12 deals", "24 deals"];
     /// <summary>Bids are <see cref="Bid"/> + 0 (pass) to 3.</summary>
     public const int BidStage = 2, Bid = 100;
@@ -670,7 +686,13 @@ public sealed class DouDizhuRules(Random random) : ClimbingRules(random)
     private static readonly int[] AllCards = [.. Enumerable.Range(0, Card.Count), Card.LittleJoker, Card.BigJoker];
 
     public override GameType Type => GameType.DouDizhu;
-    protected override bool PlaysWith(int players) => players == 3;
+    protected override bool PlaysWith(int players) => players is 3 or 4;
+    protected override bool UsesTwoPacks(CardTable t) => t.Players == 4;
+    protected override int FaceId(int card) => card % Card.WithJokers;
+    protected override int SortKey(CardTable t, int card) => base.SortKey(t, FaceId(card));
+    protected override bool Beats(Made play, Made last) =>
+        play.Kind == Combo.Four && last.Kind == Combo.Four && play.Length != last.Length
+            ? play.Length > last.Length : base.Beats(play, last);
     protected override bool Allows(Combo kind, int length) => kind switch { Combo.Run => length >= 5, Combo.PairRun => length >= 3, _ => true };
     public static int Deals(CardTable t) => t.Variant switch { 1 => 12, 2 => 24, _ => 6 };
     public static int Landlord(CardTable t) => t.Numbers[LandlordAt] - 1;
@@ -678,12 +700,13 @@ public sealed class DouDizhuRules(Random random) : ClimbingRules(random)
 
     protected override void DealHand(CardTable t, Random rng)
     {
-        var pack = Shuffle(AllCards, rng);
-        for (int k = 1; k <= 3; k++) t.Hands[(t.Dealer + k) % 3].AddRange(Take(pack, 17));
+        int size = UsesTwoPacks(t) ? 25 : 17;
+        var pack = Shuffle(UsesTwoPacks(t) ? Enumerable.Range(0, CardTable.TwoPacks) : AllCards, rng);
+        for (int k = 1; k <= t.Players; k++) t.Hands[(t.Dealer + k) % t.Players].AddRange(Take(pack, size));
         t.Stock.AddRange(pack);
         // One card is dealt face up, and whoever gets it bids first.
-        t.Turn = rng.Next(3);
-        int shown = t.Hands[t.Turn][rng.Next(17)];
+        t.Turn = rng.Next(t.Players);
+        int shown = t.Hands[t.Turn][rng.Next(size)];
         t.Where[shown] = CardTable.InHand + t.Turn + 1;
         t.Numbers[FirstAt] = shown + 1;
         t.Stage = BidStage;
@@ -697,19 +720,29 @@ public sealed class DouDizhuRules(Random random) : ClimbingRules(random)
         t.Numbers[SaidAt]++;
         t.Plates[seat] = bid == 0 ? CardWords.Plate("pass") : CardWords.Plate("bid", bid);
         if (bid > 0) { t.Numbers[BidAt] = bid; t.Numbers[LandlordAt] = seat + 1; }
-        if (t.Numbers[SaidAt] < 3 && bid < 3) { t.Turn = t.Next(seat); return; }
+        // With four, count consecutive passes since the last raise.
+        if (UsesTwoPacks(t) && bid > 0) t.Numbers[SaidAt] = 1;
+        if (t.Numbers[SaidAt] < t.Players && bid < 3) { t.Turn = t.Next(seat); return; }
         int lord = Landlord(t);
         if (lord < 0) { t.Stage = DealStage; t.Turn = t.Next(t.Dealer); return; } // thrown in
         foreach (int c in t.Stock) t.Where[c] = CardTable.InHand + lord + 1; // shown to everyone
         t.Hands[lord].AddRange(t.Stock);
         t.Stock.Clear();
-        for (int s = 0; s < 3; s++) t.Plates[s] = CardWords.Plate(s == lord ? "landlord" : "farmer");
+        for (int s = 0; s < t.Players; s++) t.Plates[s] = CardWords.Plate(s == lord ? "landlord" : "farmer");
         Begin(t, lord);
+    }
+
+    public override void Play(CardTable t, int code)
+    {
+        base.Play(t, code);
+        if (!UsesTwoPacks(t) || t.Stage != PlayStage) return;
+        for (int s = 0; s < t.Players; s++)
+            t.Plates[s] = CardWords.Plate(s == Landlord(t) ? "landlord" : "farmer", t.Hands[s].Count);
     }
 
     protected override void Played(CardTable t, int seat, Made made)
     {
-        if (made.Kind is Combo.Four or Combo.Rocket) t.Numbers[DoublesAt]++;
+        if (made.Kind == Combo.Rocket || made.Kind == Combo.Four && (!UsesTwoPacks(t) || made.Length >= 6)) t.Numbers[DoublesAt]++;
         t.Numbers[seat == Landlord(t) ? LordPlaysAt : FarmerPlaysAt]++;
     }
 
@@ -721,7 +754,7 @@ public sealed class DouDizhuRules(Random random) : ClimbingRules(random)
         bool won = t.Hands[lord].Count == 0;
         if (won && t.Numbers[FarmerPlaysAt] == 0 || !won && t.Numbers[LordPlaysAt] == 1) t.Numbers[DoublesAt]++;
         int stake = t.Numbers[BidAt] << t.Numbers[DoublesAt];
-        for (int s = 0; s < 3; s++) t.AddScore(s, (s == lord ? 2 : -1) * (won ? stake : -stake));
+        for (int s = 0; s < t.Players; s++) t.AddScore(s, (s == lord ? t.Players - 1 : -1) * (won ? stake : -stake));
         t.Numbers[GainAt] = won ? stake : -stake;
         t.SetScore(5, 0);
     }
@@ -729,11 +762,187 @@ public sealed class DouDizhuRules(Random random) : ClimbingRules(random)
     protected override int Winner(CardTable t)
     {
         if (t.HandNo < Deals(t)) return -1;
-        int best = Enumerable.Range(0, 3).Max(t.Score);
-        return Enumerable.Range(0, 3).Count(s => t.Score(s) == best) > 1 ? -2 : Enumerable.Range(0, 3).First(s => t.Score(s) == best);
+        int best = Enumerable.Range(0, t.Players).Max(t.Score);
+        return Enumerable.Range(0, t.Players).Count(s => t.Score(s) == best) > 1 ? -2 : Enumerable.Range(0, t.Players).First(s => t.Score(s) == best);
     }
 
-    protected override double Value(CardTable t, int seat) => Landlord(t) < 0 ? 0 : t.Numbers[GainAt] * (seat == Landlord(t) ? 2 : -1);
+    protected override double Value(CardTable t, int seat) => Landlord(t) < 0 ? 0 : t.Numbers[GainAt] * (seat == Landlord(t) ? t.Players - 1 : -1);
+
+    protected override int HideMore(CardTable t, int me, List<int> pool)
+    {
+        // Sampling with a fixed seed must not depend on the actual hidden deal.
+        if (UsesTwoPacks(t)) pool.Sort();
+        return 0;
+    }
+
+    protected override int Simulate(CardTable t, IReadOnlyList<int> moves)
+    {
+        if (!UsesTwoPacks(t)) return base.Simulate(t, moves);
+        if (t.Stage == BidStage) return ChooseFour(t, moves, true);
+        var ranked = new List<(int Code, double Score)>();
+        int preferred = ChooseFour(t, moves, true, ranked);
+        if (preferred != PassCode && CardCount(Made.From(preferred)) == t.Hands[t.Turn].Count) return preferred;
+        var choices = ranked.OrderByDescending(x => x.Score).Take(4).Select(x => x.Code).ToList();
+        if (ranked.Count > 4)
+        {
+            var strongest = ranked.MaxBy(x => Made.From(x.Code).Kind is Combo.Four or Combo.Rocket ? 100 : Made.From(x.Code).Top);
+            if (!choices.Contains(strongest.Code)) choices.Add(strongest.Code);
+        }
+        if (moves.Contains(PassCode)) choices.Add(PassCode);
+        if (choices.Count <= 1) return preferred;
+        choices.Remove(preferred);
+        choices.Insert(0, preferred);
+        var wins = new int[choices.Count];
+        var rng = new Random(Random.Next());
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        for (int n = 0; n < 16 && clock.ElapsedMilliseconds < ThinkMs; n++)
+        {
+            var world = SampleDeal(t, rng);
+            var hands = world.Hands.Select(Tally).ToArray();
+            for (int i = 0; i < choices.Count; i++)
+                if (Rollout(t, hands, choices[i])) wins[i]++;
+        }
+        return choices[Array.IndexOf(wins, wins.Max())];
+    }
+
+    internal CardTable SampleDeal(CardTable t, Random rng)
+    {
+        var world = t.Clone();
+        Guess(world, t.Turn, rng);
+        return world;
+    }
+
+    // Suits and copy IDs never break ties. Play out only rank counts, using
+    // the same legal patterns as the live game and stopping at the first empty hand.
+    private bool Rollout(CardTable t, int[][] deal, int code)
+    {
+        var hands = deal.Select(h => (int[])h.Clone()).ToArray();
+        int seat = t.Turn, owner = LastOwner(t), lord = Landlord(t);
+        var last = Last(t);
+        while (true)
+        {
+            var hand = hands[seat];
+            if (code != PassCode)
+            {
+                owner = seat;
+                var m = Made.From(code);
+                last = m;
+                if (m.Kind == Combo.Rocket) hand[SmallJoker] = hand[BigJoker] = 0;
+                else if (m.Kind == Combo.Four) hand[m.Top] -= m.Length;
+                else
+                {
+                    for (int i = 0; i < m.Length; i++) hand[m.Top - i] -= Thickness(m.Kind);
+                    int used = 0;
+                    if (m.Kind == Combo.TripleAndPair)
+                        for (int i = 0; i < m.Length; i++)
+                        {
+                            int best = -1;
+                            for (int r = 0; r < Ranks; r++)
+                                if ((used & (1 << r)) == 0 && hand[r] >= 2 && (r > m.Top || r <= m.Top - m.Length)
+                                    && (best < 0 || r + hand[r] * 8 < best + hand[best] * 8)) best = r;
+                            used |= 1 << best;
+                            hand[best] -= 2;
+                        }
+                }
+                if (hand.Sum() == 0) return Together(t, seat, t.Turn);
+            }
+            seat = (seat + 1) % 4;
+            if (seat == owner) last = null;
+            hand = hands[seat];
+            int size = hand.Sum();
+            bool friend = last != null && seat != lord && owner != lord;
+            int danger = seat == lord ? 40 : hands[lord].Sum();
+            if (seat == lord)
+                for (int s = 0; s < 4; s++)
+                    if (s != lord) danger = Math.Min(danger, hands[s].Sum());
+            double high = last == null ? -100 : friend ? 100 : danger <= 3 ? -50 : 0;
+            code = PassCode;
+            foreach (var play in Patterns([], hand, last, true))
+            {
+                int count = CardCount(play);
+                if (count == size) return Together(t, seat, t.Turn);
+                double score = 1 + count * (last == null ? 0.6 : 0.25) - play.Top * 0.08;
+                if (play.Kind is Combo.Four or Combo.Rocket) score += 0.5 - (last == null ? 4 : danger <= 5 ? 2 : 6);
+                else for (int i = 0; i < play.Length; i++)
+                {
+                    int n = hand[play.Top - i];
+                    score += n == Thickness(play.Kind) ? 0.5 : n >= 4 ? -4 : -0.9;
+                }
+                if (play.Kind == Combo.TripleAndPair) score += 0.5 * play.Length;
+                if (score > high) { high = score; code = play.Code; }
+            }
+        }
+    }
+
+    protected override int Policy(CardTable t, IReadOnlyList<int> moves, Random rng) =>
+        UsesTwoPacks(t) ? ChooseFour(t, moves, false) : base.Policy(t, moves, rng);
+
+    // Evaluate each rank pattern once. Only the sizes of other hands are public.
+    private int ChooseFour(CardTable t, IReadOnlyList<int> moves, bool hard, List<(int Code, double Score)>? ranked = null)
+    {
+        int me = t.Turn, lord = Landlord(t);
+        var hand = t.Hands[me];
+        var counts = Tally(hand);
+        if (t.Stage == BidStage)
+        {
+            double strength = counts.Sum(n => n >= 4 ? n - 2 : 0)
+                + counts[BigJoker] * 2 + counts[SmallJoker] * 1.5 + counts[Two] + counts[Ace] * 0.4;
+            int bid = strength >= 12 ? 3 : strength >= 9 ? 2 : strength >= 7 ? 1 : 0;
+            return moves.Contains(Bid + bid) ? Bid + bid : Bid;
+        }
+
+        bool lead = Last(t) is null, partnerWinning = !lead && Together(t, me, LastOwner(t));
+        int danger = 40, partner = -1;
+        for (int s = 0; s < 4; s++)
+        {
+            if (!Together(t, me, s)) danger = Math.Min(danger, t.Hands[s].Count);
+            else if (s != me && (partner < 0 || t.Hands[s].Count < t.Hands[partner].Count)) partner = s;
+        }
+        int help = partner < 0 ? 40 : t.Hands[partner].Count;
+        double best = lead ? double.NegativeInfinity : partnerWinning ? double.PositiveInfinity : danger <= 3 ? -100 : 0;
+        int choice = PassCode;
+        foreach (int code in moves)
+        {
+            if (code == PassCode) continue;
+            var made = Made.From(code);
+            var cards = CardsFor(hand, made);
+            if (cards.Count == hand.Count) return code;
+            if (partnerWinning) continue;
+
+            bool bomb = made.Kind is Combo.Four or Combo.Rocket;
+            double score = cards.Count * (lead ? 0.6 : 0.25) + 1 - made.Top * 0.08;
+            if (bomb) score -= lead ? 4 : danger <= 5 ? 2 : 6;
+            var left = (int[])counts.Clone();
+            foreach (int card in cards) left[RankOf(card)]--;
+            for (int r = 0; r < Ranks; r++)
+            {
+                if (counts[r] == left[r]) continue;
+                if (left[r] == 0) score += 0.5;
+                else score -= counts[r] >= 4 ? 4 : 0.9;
+            }
+            if (hard)
+            {
+                // Keep control for a finish, and avoid leaving isolated low singles.
+                if (left.Count(n => n > 0) == 1 || CanFinishNext(hand, cards)) score += 5 + made.Top * 0.35 + (bomb ? 7 : 0);
+                for (int r = 0; r < Ace; r++) if (left[r] == 1 && counts[r] > 1) score -= 0.35;
+                if (bomb && !lead && danger <= 4) score += 5;
+                if (!lead && !bomb && danger <= 8) score += 1;
+                if (lead && help <= 3 && cards.Count == help && help != danger) score += 10 - made.Top * 0.5;
+                if (danger <= 3 && cards.Count == danger) score += made.Top * 0.7 - (lead ? 12 : 0);
+                if (!lead && danger <= 2 && bomb) score += 6;
+            }
+            ranked?.Add((code, score));
+            if (score > best) { best = score; choice = code; }
+        }
+        return choice;
+    }
+
+    private bool CanFinishNext(List<int> hand, List<int> cards)
+    {
+        if (hand.Count - cards.Count > 12) return false;
+        var left = hand.Except(cards).ToList();
+        return Plays(left, null, true).Any(m => IsMade(left, m));
+    }
 
     protected override int CallPolicy(CardTable t, IReadOnlyList<int> moves, Random rng)
     {
@@ -762,12 +971,14 @@ public sealed class DouDizhuRules(Random random) : ClimbingRules(random)
     {
         if (Landlord(t) < 0) return "Everyone passed.";
         int gain = t.Numbers[GainAt], doubles = t.Numbers[DoublesAt];
-        return $"{name(Landlord(t))}, the landlord, {(gain > 0 ? "won" : "lost")}: {(gain > 0 ? "+" : "−")}{2 * Math.Abs(gain)}{(doubles > 0 ? $" (doubled {(doubles == 1 ? "once" : $"{doubles} times")})" : "")}.";
+        return $"{name(Landlord(t))}, the landlord, {(gain > 0 ? "won" : "lost")}: {(gain > 0 ? "+" : "−")}{(t.Players - 1) * Math.Abs(gain)}{(doubles > 0 ? $" (doubled {(doubles == 1 ? "once" : $"{doubles} times")})" : "")}.";
     }
 
-    protected override string ScoreText(CardTable t, Func<int, string> name) => $"{string.Join(", ", Enumerable.Range(0, 3).Select(s => $"{name(s)} {t.Score(s)}"))}. Deal {Math.Min(Math.Max(1, t.HandNo), Deals(t))} of {Deals(t)}.";
+    protected override string ScoreText(CardTable t, Func<int, string> name) => $"{string.Join(", ", Enumerable.Range(0, t.Players).Select(s => $"{name(s)} {t.Score(s)}"))}. Deal {Math.Min(Math.Max(1, t.HandNo), Deals(t))} of {Deals(t)}.";
 
     protected override string Prompt(CardTable t, Func<int, string> name) => t.Stage == BidStage
-        ? $"{(t.Numbers[SaidAt] == 0 && t.Numbers[FirstAt] > 0 ? $"The {Name(t.Numbers[FirstAt] - 1)} was dealt face up to you, so you bid first. " : "")}Bid to be the landlord, who plays alone and gets the three cards, or pass."
+        ? $"{(t.Numbers[SaidAt] == 0 && t.Numbers[FirstAt] > 0 ? $"The {Name(t.Numbers[FirstAt] - 1)} was dealt face up to you, so you bid first. " : "")}Bid to be the landlord, who plays alone and gets the {(UsesTwoPacks(t) ? "eight" : "three")} cards, or pass."
+        : UsesTwoPacks(t)
+        ? $"{string.Join(", ", Enumerable.Range(0, 4).Select(s => $"{name(s)} ({(s == Landlord(t) ? "landlord" : "farmer")}) {t.Hands[s].Count}"))}. {PlayPrompt(t, name)}"
         : $"{(Landlord(t) == t.Turn ? "You are the landlord" : $"{name(Landlord(t))} is the landlord")}. {PlayPrompt(t, name)}";
 }
