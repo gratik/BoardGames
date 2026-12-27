@@ -98,7 +98,7 @@ function answer(f, n) {
 
 const plaque = (f, word, big) => slab(f, `echo-${word}-${big}`, { w: 3.1, d: 1.02, h: 0.06, body: '#3a332c', draw: (ctx, w, h) => {
     ctx.fillStyle = '#efe4c9'; ctx.fillRect(0, 0, w, h);
-    text(ctx, word, w * 0.3, h * 0.54, h * 0.3, '#6a5a3c'); text(ctx, big, w * 0.74, h * 0.54, h * 0.46);
+    text(ctx, word, w * 0.3, h * 0.54, h * 0.3, '#6a5a3c'); text(ctx, big, w * 0.76, h * 0.54, h * (String(big).length > 4 ? 0.36 : 0.46));
 } });
 
 /** A cross on the floor, for a mark with no crystal under it. */

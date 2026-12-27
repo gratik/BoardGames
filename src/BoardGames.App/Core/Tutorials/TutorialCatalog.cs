@@ -251,7 +251,7 @@ public static class TutorialCatalog
             Play("Pick today's cave or a new one."),
             Play("Click an opening at the edge to call straight in."),
             Say("A red cross means a crystal straight ahead swallowed the call. An arrow means it came back out where it went in. A number at two openings means it went in at one and came out at the other."),
-            Say("A call turns a quarter away from a crystal diagonally ahead of it. If it went straight across, there is nothing in its row or in the rows on either side."),
+            Say("A call turns a quarter away from a crystal diagonally ahead of it. If it comes out straight across, there is most likely nothing in its row or in the rows on either side, unless it took a long way round."),
             Play("Call again from somewhere else, or click a square to mark a crystal there."),
             Say("When you've marked four squares, light the cave. Each call costs 1 or 2 and each wrong mark 5, so call wisely. " + Finish),
         ]),
