@@ -19,4 +19,4 @@ see on the site (tests, docs, tidying); an update with nothing else needs no fil
 
 **The version is worked out, never typed.** `2026.12.27.3` is the third file dated 27 December 2026.
 
-`ChangelogTests` fails the build on a wrong file name or line. The code is `src/BoardGames.App/Core/Changelogs/Changelog.cs`.
+`ChangelogTests` fails the build on a wrong file name or line, and on a game that no line names. The code is `src/BoardGames.App/Core/Changelogs/Changelog.cs`.
