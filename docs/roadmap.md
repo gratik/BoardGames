@@ -26,6 +26,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
+- [ ] **Kharbga**. Add the exchange, by agreement, of one stone for two of the other side's. Its steps are on kharbga.com.
 - [ ] **Truco**. Add Flor, a second Real envido, best of three, partner signals, six players, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
 - [ ] **Mus**. Add partner signals, four kings, Juego Real and best of three. This table plays one game to 40, offers bets and raises of 2 or 5 (only órdago can raise a stake of 40 or more) and asks the second partner only after a fold.
 - [ ] **Firebreak**. Stations are unlimited, with no relocation. Event targets are chosen by the holder between reveals. A flare chain still resolves in one move.
@@ -66,10 +67,10 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 180 of 196 countries have a game, 16 to go ([world-coverage.md](world-coverage.md)). What is known about each is in the next section.
+- [ ] **Fill the gaps** — 182 of 196 countries have a game, 14 to go ([world-coverage.md](world-coverage.md)). What is known about each is in the next section.
 - [ ] **Dates still to research:** 43 entries have no recorded year, so they sit in the undated group at the end. Searched on 27 December 2026 without a reliable first record: Janggi, Shatar, Mū Tōrere, Morabaraba, Sueca, Briscola (its French parent Brusquembille has rules from 1718), Pyramid, Bulls and Cows. Leads: La Loubère's book on Siam (1691) for Makruk, whose text has not been checked; Richard Jobson (1623) for mancala in West Africa; Skeat (1900) for congkak. Fill in `Year` in `GameOrigins` and the source in `GameSources.Dates`.
 
-## The 16 countries still without a game
+## The 14 countries still without a game
 
 A game counts for every country where it is traditionally played (Barry's choice). A source is needed before a game is built or a country counted.
 
@@ -82,7 +83,7 @@ Leads to follow:
 
 Searched without finding a game tied to the country:
 
-- [ ] **Andorra** (no source that Mus is played there), **Monaco** (none for Briscola), **Libya** (none for Tâb), **Timor-Leste** (none for Sueca), **Fiji**
+- [ ] **Andorra** (no source that Mus is played there), **Monaco** (none for Briscola), **Timor-Leste** (none for Sueca)
 
 Still to research:
 

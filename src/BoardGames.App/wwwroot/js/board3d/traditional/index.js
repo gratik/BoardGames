@@ -4,6 +4,7 @@
 import truco from './truco.js';
 import mus from './mus.js';
 import dara from './dara.js';
+import kharbga from './kharbga.js';
 import zamma from './zamma.js';
 import * as tricks from './trickGames.js';
 import * as tables from './tableGames.js';
@@ -14,6 +15,7 @@ export const TRADITIONAL = {
     Mus: mus,
     Truco: truco,
     Dara: dara,
+    Kharbga: kharbga,
     Zamma: zamma,
     Sueca: tricks.sueca,
     Konter: tricks.konter,

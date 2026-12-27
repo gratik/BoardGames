@@ -1186,6 +1186,15 @@ public static class TutorialCatalog
             Play("Drop another. Pairs with a third piece close by will be useful later."),
             Say("Never four in a row, and never fewer than three pieces: then you've lost. " + Finish),
         ]),
+        new(GameType.Kharbga,
+        [
+            Say("Kharbga is played in 49 holes in the sand. You and the computer fill them with 24 stones each, two at a time. You have the pebbles and begin."),
+            Play("Put a pebble in any hole but the middle one."),
+            Play("And your second. A hole beside the middle is a good one: only a stone there can open the game."),
+            Say("When all but the middle is full, you step into it. After that a stone moves one hole a turn, and an enemy caught between two of yours is taken."),
+            Play("Put down another. A stone in a corner can never be taken."),
+            Say("A stone that has taken goes on while it can take more. Stepping in between two enemies is safe. " + Finish),
+        ]),
         new(GameType.Zamma,
         [
             Say("Zamma is draughts on lines. Forty pieces each fill the board, all but the centre point. You are Black."),
