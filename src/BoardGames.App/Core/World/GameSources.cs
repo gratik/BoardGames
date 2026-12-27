@@ -180,6 +180,8 @@ public static class GameSources
             [GameType.Tab] = new("Cambridge Archaeological Journal: the Tâb family of games", "https://www.cambridge.org/core/product/57FAFB20BE73F427F4B77A672896420F/core-reader"),
             [GameType.Okey] = new("Pagat: Okey", "https://pagat.com/rummy/okey.html"),
             [GameType.Remi] = new("Pagat: Romanian tile rummy", "https://pagat.com/rummy/romtile.html"),
+            [GameType.Okey101] = new("Pagat: Okey 101", "https://www.pagat.com/rummy/okey101.html"),
+            [GameType.RemiEtalat] = new("Pagat: Romanian tile rummy", "https://www.pagat.com/rummy/romtile.html"),
             [GameType.LastMarble] = new("Toy Tales: Stay Alive", "https://toytales.ca/stay-alive/"),
             [GameType.FaceFacts] = new("Wikipedia: Guess Who?", "https://en.wikipedia.org/wiki/Guess_Who%3F"),
             [GameType.Clatter] = new("Wikipedia: KerPlunk", "https://en.wikipedia.org/wiki/KerPlunk"),
