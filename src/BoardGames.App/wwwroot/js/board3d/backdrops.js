@@ -2991,7 +2991,7 @@ const ENVIRONMENTS = {
     Kharbga: { pano: paintJerid, floor: 'mudbrick', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#f2dcb4', sun: '#fff0d0', hemi: '#eef2f6', ground: '#c89a5c' },
     Zamma: { pano: paintSahel, floor: 'mudbrick', nearTiles: 1.4, horizon: 0.44, panoX: 300, fog: '#f0d8b0', sun: '#fff2d8', hemi: '#fff4e0', ground: '#c8a06a' },
     Sueca: { pano: paintHavana, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 600, fog: '#e8c8a0', sun: '#ffe8c8', hemi: '#fff0dc', ground: '#8a6a4a' },
-    Kwin: { pano: paintHighlands, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 760, fog: '#dce8e4', sun: '#fff4dc', hemi: '#eef6f6', ground: '#4f7f45' },
+    Kwin: { pano: paintHighlands, floor: 'grass', nearTiles: 1.6, horizon: 0.44, panoX: 760, fog: '#7fa56c', sun: '#fff4dc', hemi: '#eef6f6', ground: '#4f7f45' },
     Konter: { pano: paintLuxembourg, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#d8ccb0', sun: '#fff0d4', hemi: '#eef4fa', ground: '#8a7656' },
     Tarneeb: { pano: paintMajlis, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#3a2a1c', sun: '#ffd9a0', hemi: '#ffe6c4', ground: '#4a2a18' },
     Briscola: { pano: paintKaffeehaus, floor: 'darkWood', nearTiles: 1.4, horizon: 0.44, panoX: 700, fog: '#3a2a1c', sun: '#ffe0b0', hemi: '#ffecd0', ground: '#2e1c10' },

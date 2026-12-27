@@ -79,7 +79,7 @@ public static class GameOrigins
 
         // The Pacific and the Americas
         O(GameType.Hanahuda, "Palau", "Traditional", null, "PW"),
-        O(GameType.Lafo, "Fiji, Tonga and Samoa", "By 1809", 1809, "FJ TO WS"),
+        O(GameType.Lafo, "Fiji, Tonga and Samoa", "By 1809", 1809, "FJ TO WS", played: "TV SB"),
         O(GameType.Konane, "Hawaiʻi", "Old; first described in 1779", 1779, "US", exact: true),
         O(GameType.MuTorere, "Aotearoa New Zealand", "Traditional", null, "NZ"),
         O(GameType.LiarsDice, "The Andes", "Said to be 1500s", 1550, "PE BO CL", "PE BO CL EC"),
@@ -130,6 +130,7 @@ public static class GameOrigins
         O(GameType.Mus, "Basque Country, Spain", "Traditional", null, "ES", "ES"),
         O(GameType.Truco, "Argentina", "Traditional", null, "AR", "AR"),
         O(GameType.Kwin, "Papua New Guinea", "Traditional", null, "PG"),
+        O(GameType.Truco, "Paraguay", "Traditional", null, "PY", variant: "Paraguay, with Flor (to 20)"),
         O(GameType.Konter, "Luxembourg", "Traditional", null, "LU"),
         O(GameType.Tarneeb, "The Levant", "Traditional", null, "SY LB JO PS", "SY LB JO PS"),
         O(GameType.Briscola, "Italy", "Traditional", null, "IT", "IT SM VA MT SI HR ME"),

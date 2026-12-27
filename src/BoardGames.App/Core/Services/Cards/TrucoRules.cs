@@ -12,7 +12,9 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     public override Pack Pack => Pack.Latin;
     protected override bool PlaysWith(int players) => players is 2 or 4;
     protected override bool Partners(int players) => players == 4;
-    protected override int Winner(CardTable t) => t.Score(0) >= 30 ? 0 : t.Score(1) >= 30 ? 1 : -1;
+    public static readonly string[] Variants = ["Argentina, without Flor", "Argentina, with Flor", "Paraguay, with Flor (to 20)"];
+    public static int Target(CardTable t) => t.Variant == 2 ? 20 : 30;
+    protected override int Winner(CardTable t) => t.Score(0) >= Target(t) ? 0 : t.Score(1) >= Target(t) ? 1 : -1;
     protected override double Value(CardTable t, int seat) => t.Score(seat % 2) - t.Score(1 - seat % 2);
 
     public const int PlayCard = 1, Answer = 2, Compare = 3;
@@ -33,6 +35,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         t.Stock.AddRange(Shuffle(Deck, rng));
         for (int i = 0; i < 3 * t.Players; i++)
             t.Hands[(t.Leader + i) % t.Players].AddRange(Take(t.Stock, 1));
+        if (t.Variant > 0) OpenFlor(t);
     }
 
     public static int Rank(int card) => (Card.Rank(card), Card.Suit(card)) switch
@@ -56,6 +59,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     {
         int[] n = t.Numbers;
         if (t.Stage == DealStage) return [];
+        if (t.Stage == FlorStage) return FlorMoves(t);
         List<int> moves = t.Stage == PlayCard ? [.. t.Hands[t.Turn]] : [Accept, Refuse];
         if (t.Stage == Compare)
         {
@@ -72,11 +76,12 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     }
 
     private static int Amount(CardTable t, int code) => code == Falta
-        ? 30 - Math.Max(t.Score(0), t.Score(1)) : t.Numbers[Offer] + (code == Real ? 3 : 2);
+        ? Target(t) - Math.Max(t.Score(0), t.Score(1)) : t.Numbers[Offer] + (code == Real ? 3 : 2);
 
     public override void Play(CardTable t, int code)
     {
         int[] n = t.Numbers;
+        if (t.Stage == FlorStage) { PlayFlor(t, code); return; }
         int s = t.Turn, side = s % 2;
         t.Turn = t.Next(s);
         if (code < CardTable.Cards)
@@ -169,6 +174,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
             n[HandSide] = side + 1;
             t.AddScore(side, n[Worth]);
         }
+        if (n[FlorSeat] > 0) { ShowFlor(t); return; }
         int s = n[Best] - 1;
         if (s < 0) return;
         // Redisplay just the proof, including cards played in earlier tricks.
@@ -218,7 +224,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     }
 
     private static string Bet(int amount) => amount switch { 2 => "Truco", 3 => "Retruco", _ => "Vale cuatro" };
-    protected override string Label(CardTable t, int code) => code switch
+    protected override string Label(CardTable t, int code) => t.Stage == FlorStage ? FlorLabel(code) : code switch
     {
         Accept => "Accept",
         Refuse => "Refuse",
@@ -228,7 +234,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         Falta => "Falta envido",
         _ => Name(code)
     };
-    protected override string Tell(CardTable before, CardTable after, int code) =>
+    protected override string Tell(CardTable before, CardTable after, int code) => before.Stage == FlorStage ? TellFlor(after, code) :
         code == Accept && before.Stage == Compare ? "Accept · " + string.Join(" · ",
             Enumerable.Range(1, after.Players).Select(i =>
             {
@@ -238,6 +244,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
             })) + $" · {Seat(after.Numbers[Best] - 1)} wins with {after.Numbers[WinningValue]}" : Label(before, code);
     protected override string Prompt(CardTable t, Func<int, string> name) => t.Stage switch
     {
+        FlorStage => FlorPrompt(t, name),
         Answer => $"{Bet(t.Numbers[Worth] + 1)} for {t.Numbers[Worth] + 1}. Your answer?",
         Compare => $"{Label(t, t.Numbers[Call])} for {t.Numbers[Offer]}. Your answer?",
         _ => "Tap a card or call."
@@ -245,7 +252,9 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     protected override string ScoreText(CardTable t, Func<int, string> name) =>
         $"{t.Score(0)}–{t.Score(1)} · Hand {t.Numbers[Worth]}.";
     protected override string HandText(CardTable t, Func<int, string> name) =>
-        t.Numbers[HandSide] == 0 ? "Envido decided the game." :
+        FlorText(t, name) + (t.Numbers[HandSide] == 0 ? t.Numbers[FlorPaid] > 0 ? "That decided the game." : "Envido decided the game." :
         t.Players == 4 ? $"{SideNames(t, t.Numbers[HandSide] - 1, name)} win {t.Numbers[Worth]}." :
-        $"{name(t.Numbers[HandSide] - 1)} wins {t.Numbers[Worth]}.";
+        $"{name(t.Numbers[HandSide] - 1)} wins {t.Numbers[Worth]}.");
+    private static string FlorText(CardTable t, Func<int, string> name) =>
+        t.Numbers[FlorPaid] > 0 ? $"{name(t.Numbers[FlorSeat] - 1)}’s Flor of {t.Numbers[FlorBest]} scored {t.Numbers[FlorPaid]}. " : "";
 }
