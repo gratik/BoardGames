@@ -467,6 +467,11 @@ window.tttSound = (function () {
             land: () => { noise(0.03, { freq: 1900, q: 3, gain: 0.45 }); },
             capture: () => { tone(2300, 0.09, { gain: 0.09 }); for (const at of [0.09, 0.17, 0.23]) { noise(0.02, { freq: 3800, q: 6, gain: 0.3, delay: at }); tone(1900, 0.05, { gain: 0.05, delay: at }); } },
         },
+        KoiKoi: {
+            // Flower cards are thick and stiff: they are slapped down with a snap.
+            voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.13,
+            land: () => { noise(0.03, { freq: 2100, q: 1.6, gain: 0.55 }); tone(230, 0.04, { gain: 0.1 }); },
+        },
         PennyDrops: {
             // A brass wheel ticks round; a penny drops into the next one, and rings in the cup at the bottom.
             voice: 'marimba', tune: 'major', root: 67, beat: 0.11,

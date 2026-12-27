@@ -398,6 +398,7 @@ Games whose play is unlike anything already here. Barry asked for all of them in
 - [x] **Race games with sticks and dice** (2026-12-24): Yut Nori (Korea), Sho (Tibet and Bhutan) and Tâb (Egypt) on a shared engine, `ThrowRace`, with their 3D boards in `raceTracks.js`.
 - [x] **Sowing and line games for Zambia, South Sudan and Sudan** (2026-12-24): Nsolo of the Angoni as a rule set of Omweso, Anywoli of the Anuak as a rule set of Mancala, and Dala of the Baggara as a rule set of Dara. No source was found for Tâb in Sudan, Libya or South Sudan, so Libya still needs a game.
 - [x] **Tile rummies** (2026-12-24): Okey (Turkey) and Remi pe tablă (Romania) on `RackRummyRules`, a branch of the shared card table with numbered tiles; `TileMelds` works out how far a hand is from finished.
+- [x] **Koi-Koi** (2026-12-27, Japan): the flower cards, with our own drawings of all 48. Rules first written by Copilot, then reworked. Three, six or twelve rounds, three levels (Medium wins about two games in three against Easy, Hard about two in three against Medium: the deal decides a lot), a 3D table under the cherry trees, help, history and tutorial. Barry's queue.
 
 ## 22. World map and timeline
 

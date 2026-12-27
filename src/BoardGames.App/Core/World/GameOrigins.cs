@@ -70,6 +70,7 @@ public static class GameOrigins
         O(GameType.Chamgonu, "Korea", "Traditional", null, "KR", "KR KP"),
         O(GameType.Janggi, "Korea", "From Xiangqi", null, "KR", "KR KP"),
         O(GameType.Shogi, "Japan", "Drops by the 1500s", 1550, "JP"),
+        O(GameType.KoiKoi, "Japan", "Flower cards by 1816", 1816, "JP"),
         O(GameType.HasamiShogi, "Japan", "Traditional", null, "JP"),
         O(GameType.Gomoku, "Japan", "Named in the late 1800s", 1890, "JP"),
         O(GameType.Surakarta, "Java, Indonesia", "Traditional", null, "ID"),

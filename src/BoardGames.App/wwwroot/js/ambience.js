@@ -56,6 +56,7 @@ window.bgAmbience = (function () {
         Lapidary: 'room',
         LastMarble: 'room',
         PennyDrops: 'shore',
+        KoiKoi: 'garden',
         FaceFacts: 'room',
         Clatter: 'room',
         MindTheTeeth: 'sea',

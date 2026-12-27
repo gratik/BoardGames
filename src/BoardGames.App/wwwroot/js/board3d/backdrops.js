@@ -2171,6 +2171,42 @@ function paintSahel(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#d0a870'], [1, '#a8804a']]);
 }
 
+/** Koi-Koi: an evening under the cherry trees by a river, with paper lanterns, the moon and a far mountain. */
+function paintBlossomViewing(ctx) {
+    const r = rng(1889);
+    vgrad(ctx, 0, HORIZON, [[0, '#2b2a55'], [0.5, '#6f5588'], [0.82, '#d98f9c'], [1, '#f3c3a4']]);
+    glowDot(ctx, 1330, 110, 170, 'rgba(255, 246, 214, 0.5)');
+    ctx.fillStyle = '#fff6dc'; ctx.beginPath(); ctx.arc(1330, 110, 40, 0, Math.PI * 2); ctx.fill();
+    // The mountain, with snow, and lower hills in the haze.
+    ctx.fillStyle = '#5b5283'; ctx.beginPath(); ctx.moveTo(480, HORIZON); ctx.quadraticCurveTo(740, HORIZON - 90, 850, HORIZON - 250); ctx.lineTo(930, HORIZON - 250); ctx.quadraticCurveTo(1040, HORIZON - 90, 1300, HORIZON); ctx.fill();
+    ctx.fillStyle = '#efe6f2'; ctx.beginPath(); ctx.moveTo(812, HORIZON - 186); ctx.lineTo(850, HORIZON - 250); ctx.lineTo(930, HORIZON - 250); ctx.lineTo(970, HORIZON - 184); ctx.lineTo(936, HORIZON - 206); ctx.lineTo(908, HORIZON - 172); ctx.lineTo(880, HORIZON - 210); ctx.lineTo(848, HORIZON - 170); ctx.fill();
+    ctx.fillStyle = 'rgba(86, 70, 112, 0.85)'; ctx.beginPath(); ctx.moveTo(0, HORIZON);
+    for (let x = 0; x <= PANO_W; x += 40) ctx.lineTo(x, HORIZON - 52 - Math.sin(x / 170) * 22 - Math.sin(x / 61) * 8);
+    ctx.lineTo(PANO_W, HORIZON); ctx.fill();
+    // The river, holding the last of the light.
+    vgrad(ctx, HORIZON - 34, HORIZON, [[0, '#e8b0a4'], [1, '#8c7098']]);
+    for (let k = 0; k < 60; k++) { ctx.fillStyle = 'rgba(255, 236, 214, 0.35)'; ctx.fillRect(r() * PANO_W, HORIZON - 32 + r() * 28, 24 + r() * 50, 1.6); }
+    // Cherry trees: a dark bent trunk under clouds of blossom.
+    for (const [x, s] of [[120, 1.15], [430, 0.85], [1180, 0.8], [1560, 1.1], [1890, 0.95]]) {
+        ctx.strokeStyle = '#33232c'; ctx.lineCap = 'round';
+        for (const [w, dx, dy] of [[22, 14, -170], [12, -80, -200], [12, 100, -210]]) { ctx.lineWidth = w * s; ctx.beginPath(); ctx.moveTo(x, HORIZON); ctx.quadraticCurveTo(x - 12 * s, HORIZON - 90 * s, x + dx * s, HORIZON + dy * s); ctx.stroke(); }
+        for (let k = 0; k < 120; k++) {
+            const a = r() * Math.PI * 2, q = Math.sqrt(r());
+            ctx.globalAlpha = 0.75; ctx.fillStyle = ['#f6c3d2', '#eea3bb', '#fbdde6', '#d98aa8'][k % 4];
+            ctx.beginPath(); ctx.arc(x + Math.cos(a) * q * 165 * s, HORIZON - 235 * s + Math.sin(a) * q * 92 * s, (14 + r() * 16) * s, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+    }
+    // Lanterns on a string between the trees, and petals on the air.
+    for (const [x0, x1] of [[130, 440], [1190, 1550], [1570, 1880]]) {
+        const sag = t => HORIZON - 150 + 4 * 34 * t * (1 - t);
+        ctx.strokeStyle = 'rgba(40, 24, 30, 0.8)'; ctx.lineWidth = 2; ctx.beginPath(); for (let k = 0; k <= 20; k++) ctx.lineTo(x0 + (x1 - x0) * k / 20, sag(k / 20)); ctx.stroke();
+        for (let k = 1; k < 6; k++) { const x = x0 + (x1 - x0) * k / 6, y = sag(k / 6) + 18; glowDot(ctx, x, y, 44, 'rgba(255, 180, 90, 0.45)'); blob(ctx, x, y, 13, 17, k % 2 ? '#f4e6c8' : '#e8604a'); }
+    }
+    for (let k = 0; k < 160; k++) { ctx.fillStyle = 'rgba(255, 220, 230, 0.8)'; ctx.beginPath(); ctx.ellipse(r() * PANO_W, r() * HORIZON, 4, 2.4, r() * 3, 0, Math.PI * 2); ctx.fill(); }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#6b5a48'], [1, '#3c3028']]);
+}
+
 /** Hasami Shogi: a summer festival evening at a shrine, with paper lanterns, a torii and yatai stalls. */
 function paintMatsuri(ctx) {
     const r = rng(89);
@@ -2777,6 +2813,7 @@ const ENVIRONMENTS = {
     MindTheTeeth: { pano: paintDeck, floor: 'planks', nearTiles: 1.5, horizon: 0.46, panoX: 200, fog: '#a8c8dc', sun: '#fff6e0', hemi: '#e6f2fa', ground: '#6a4a2a' },
     GrumpyDonkey: { pano: paintPierArcade, floor: 'rakedSand', nearTiles: 1.6, horizon: 0.44, panoX: 200, fog: '#cfe4ef', sun: '#fff4dc', hemi: '#eef6fb', ground: '#d8bd84' },
     PennyDrops: { pano: paintPierArcade, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 450, fog: '#cfe4ef', sun: '#fff4dc', hemi: '#eef6fb', ground: '#7a5a3c' },
+    KoiKoi: { pano: paintBlossomViewing, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 300, fog: '#6a5478', sun: '#ffe6d2', hemi: '#e8d4ea', ground: '#5a4a48' },
     MarketTown: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     BranchLines: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     Landfall: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },

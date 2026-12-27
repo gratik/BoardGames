@@ -122,10 +122,11 @@ public sealed class KoiKoiRules(Random random) : TableGame(random)
         for (int k = 0; k < FieldSlots; k++) board.UndoMove(FieldCell(k));
         for (int k = 0; k < 48; k++) board.UndoMove(PackStart + k);
         for (int k = 0; k < 8; k++) { board.UndoMove(HandCell(Player.O, k)); board.UndoMove(HandCell(Player.X, k)); }
-        board.SetCount(XTotal, 0); board.SetCount(OTotal, 0); board.SetCount(RoundNumber, 0);
-        board.SetCount(XThreshold, 0); board.SetCount(OThreshold, 0); board.SetCount(TurnCard, 0);
+        Set(board, XTotal, Player.X, PieceType.King, 0); Set(board, OTotal, Player.O, PieceType.King, 0);
+        foreach (int shown in new[] { RoundNumber, TurnCard, XKoi, OKoi }) Set(board, shown, Player.None, PieceType.Mark, 0);
+        board.SetCount(XThreshold, 0); board.SetCount(OThreshold, 0);
         board.SetCount(PackCount, 0); board.SetCount(Awaited, AwaitHand); board.SetCount(LastScorer, 0);
-        board.SetCount(LastPoints, 0); board.SetCount(RoundStarter, 1); board.SetCount(XKoi, 0); board.SetCount(OKoi, 0);
+        board.SetCount(LastPoints, 0); board.SetCount(RoundStarter, 1);
     }
 
     protected override void Deal(Board board, Random rng)

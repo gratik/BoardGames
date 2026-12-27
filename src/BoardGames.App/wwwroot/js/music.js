@@ -246,6 +246,7 @@ window.bgMusic = (function () {
         Lapidary: 'parlour',
         LastMarble: 'cooljazz',
         PennyDrops: 'polder',
+        KoiKoi: 'miyako',
         FaceFacts: 'lounge',
         Clatter: 'marimbaplaza',
         MindTheTeeth: 'cooljazz',
