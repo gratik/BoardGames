@@ -52,7 +52,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Sho**: six players, and the names and calls for the numbers. After killing the other side's last stack the extra throw is always given; some don't.
 - [ ] **Anywoli**: a player with no seeds misses a turn, and repeated positions end the game. Both are the app's choice, as the source doesn't say.
 - [ ] **Dala**: the source leaves open what two threes in one move take; the app takes one piece.
-- [ ] **Remi pe tablă**: in Remi etalat, opening from 45 points and the bonus for the turned-up tile, as one Romanian site has them. Hard won 627/1,200 against Medium (one deal, seeds 1000–1599, both seats). A trial counting live draws won 637 with two draws, too close to justify a change.
+- [ ] **Remi pe tablă**: Hard won 627/1,200 against Medium (one deal, seeds 1000–1599, both seats). A trial counting live draws won 637 with two draws, too close to justify a change.
 - [ ] **Last Marble Standing**: the original's rule that only the slide just pushed stays put (ours rests the last three, as games didn't end otherwise).
 - [ ] **The Penny Drops**: the original's game for two pairs, two sets of pennies each. In the original a turn need not drop anything (ours must when it can, as games didn't end otherwise).
 - [ ] **Face Facts**: typing questions of your own.

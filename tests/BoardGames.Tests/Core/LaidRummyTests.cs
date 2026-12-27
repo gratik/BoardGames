@@ -47,6 +47,20 @@ public class LaidRummyTests
         return (rules, board);
     }
 
+    private static (L Rules, Board Board) WithVariant(bool okey, int variant, string rack, int opened, params string[] sets)
+    {
+        var (rules, board) = NewGame(okey, variant: variant);
+        board.MakeMove(board.CellCount - 1, Player.X, PieceType.None);
+        Rack(board, Player.X, rack);
+        for (int r = 0; r < sets.Length; r++)
+        {
+            var set = Ts(sets[r]);
+            for (int k = 0; k < set.Count; k++) { Put(board, r * L.Size + k, set[k], Player.None); board.SetCount(L.Before + r * L.Size + k, set[k]); }
+        }
+        board.SetCount(L.OpenCells, opened);
+        return (rules, board);
+    }
+
     private static void Pick(L rules, Board board, string tiles)
     {
         foreach (int t in Ts(tiles)) rules.ExecuteMove(board, -1, Enumerable.Range(0, L.RackSize).Select(k => L.RackCell(Player.X, k)).First(c => board.GetCount(c) == t), Player.X);
@@ -175,10 +189,117 @@ public class LaidRummyTests
     }
 
     [Theory]
-    [InlineData(true, 2), InlineData(true, 4), InlineData(false, 2), InlineData(false, 3)]
-    public void ComputersPlayToTheEnd_AndNoTileIsLost(bool okey, int players)
+    [InlineData(3, "k11 k12 k13 r10 b10 o10 o9", true)]
+    [InlineData(3, "k9 k10 k11 r2 b2 o2 o9", false)]
+    [InlineData(0, "k11 k12 k13 r10 b10 o10 o9", false)]
+    public void Remi_New45OpenOnlyInNewSets(int variant, string rack, bool opens)
     {
-        var (rules, board) = NewGame(okey, players, okey ? 0 : 2);
+        var sets = rack.Contains("k11 k12 k13")
+            ? new[] { "k11 k12 k13", "r10 b10 o10" }
+            : new[] { "k9 k10 k11", "r2 b2 o2" };
+        var (rules, board) = WithVariant(false, variant, "o9", 0, sets);
+        for (int r = 0; r < L.TableRows; r++)
+            for (int c = 0; c < L.TableCols; c++) board.SetCount(L.Before + r * L.Size + c, 0);
+        if (opens) { Pick(rules, board, "o9"); Press(rules, board, "Discard"); }
+        else Assert.DoesNotContain(Buttons(rules, board), b => b.StartsWith("Discard"));
+        if (opens) Assert.True(L.Opened(board, Player.X) == L.WithSets);
+        else Assert.Equal(0, L.Opened(board, Player.X));
+    }
+
+    [Fact]
+    public void Remi_AtuTwinGoesToThePlayerWhoLaysIt()
+    {
+        var (rules, board) = WithVariant(false, 3, "r5 r6 r7 k2 o9", L.WithSets);
+        board.SetCount(L.TurnedCell, T("r7"));
+        Pick(rules, board, "r5 r6 r7"); Press(rules, board, "Lay");
+        Assert.Equal(0, board.GetCount(L.AtuCell));
+        Pick(rules, board, "o9"); Press(rules, board, "Discard");
+        Assert.Equal((int)Player.X, board.GetCount(L.AtuCell));
+    }
+
+    [Theory]
+    [InlineData("k1", 230)] // 15 laid, 50 for the atu and 50 for going out, all twice
+    [InlineData("k4", 115)]
+    public void Remi_TakingTheAtuToGoOutKeepsTheDealDouble(string atu, int score)
+    {
+        var (rules, board) = WithVariant(false, 3, "k2 k3 o9", L.WithSets);
+        board.SetCount(L.TurnedCell, T(atu));
+        Press(rules, board, "Take");
+        Assert.Equal(score, rules.ScoreOf(board, Player.X));
+        Assert.Equal(-200, rules.ScoreOf(board, Player.O));
+    }
+
+    [Fact]
+    public void Remi_HoldingTheAtuTwinDoesNotEarnIt()
+    {
+        var (rules, board) = WithVariant(false, 3, "r7 o1", L.WithSets);
+        board.SetCount(L.TurnedCell, T("r7"));
+        Pick(rules, board, "r7"); Press(rules, board, "Discard");
+        Assert.Equal(0, board.GetCount(L.AtuCell));
+    }
+
+    [Theory]
+    [InlineData(105, 200)]
+    [InlineData(106, 200)]
+    public void Remi_TurnedJokerDoublesTheAtu(int turned, int winnerScore)
+    {
+        var (rules, board) = NewGame(false, 2, 3);
+        board.MakeMove(board.CellCount - 1, Player.X, PieceType.None);
+        Rack(board, Player.X, "o1");
+        board.SetCount(L.TurnedCell, turned);
+        board.SetCount(L.OpenCells, L.WithSets);
+        board.SetCount(L.OpenCells + 1, L.WithSets);
+        board.SetCount(L.AtuCell, (int)Player.X);
+        Pick(rules, board, "o1"); Press(rules, board, "Discard");
+        Assert.Equal(winnerScore, rules.ScoreOf(board, Player.X));
+    }
+
+    [Fact]
+    public void Remi_TurnedOneDoublesOnlyTheNamedParts()
+    {
+        var (rules, board) = NewGame(false, 2, 3);
+        board.MakeMove(board.CellCount - 1, Player.X, PieceType.None);
+        Rack(board, Player.X, "o1");
+        board.SetCount(L.TurnedCell, T("k1"));
+        board.SetCount(L.OpenCells, L.WithSets);
+        board.SetCount(L.ExtraCells, 100);
+        board.SetCount(L.AtuCell, (int)Player.X);
+        Pick(rules, board, "o1"); Press(rules, board, "Discard");
+        Assert.Equal(400, rules.ScoreOf(board, Player.X));
+        Assert.Equal(-200, rules.ScoreOf(board, Player.O));
+    }
+
+    [Theory]
+    [InlineData(0, 100)]
+    [InlineData(3, 50)]
+    public void Remi_GoingOutEarnsOldOrNewBonus(int variant, int score)
+    {
+        var (rules, board) = NewGame(false, 2, variant);
+        board.MakeMove(board.CellCount - 1, Player.X, PieceType.None);
+        Rack(board, Player.X, "o1");
+        board.SetCount(L.OpenCells, L.WithSets);
+        board.SetCount(L.OpenCells + 1, L.WithSets);
+        Pick(rules, board, "o1"); Press(rules, board, "Discard");
+        Assert.Equal(score, rules.ScoreOf(board, Player.X));
+    }
+
+    [Fact]
+    public void Remi_DoubleAtOnceOutKeepsAtOnceBonusAt100()
+    {
+        var (rules, board) = NewGame(false, 2, 3);
+        board.MakeMove(board.CellCount - 1, Player.X, PieceType.None);
+        Rack(board, Player.X, "o1");
+        board.SetCount(L.TurnedCell, T("k1"));
+        Pick(rules, board, "o1"); Press(rules, board, "Discard");
+        Assert.Equal(200, rules.ScoreOf(board, Player.X));
+        Assert.Equal(-200, rules.ScoreOf(board, Player.O));
+    }
+
+    [Theory]
+    [InlineData(true, 2), InlineData(true, 4), InlineData(false, 2), InlineData(false, 3), InlineData(false, 3, 3), InlineData(false, 3, 4)]
+    public void ComputersPlayToTheEnd_AndNoTileIsLost(bool okey, int players, int variant = 2)
+    {
+        var (rules, board) = NewGame(okey, players, okey ? 0 : variant);
         for (int n = 0; n < 3000 && !(L.StageOf(board) == L.Stage.Over); n++)
         {
             int move = rules.ChooseAiMove(board, L.ToAct(board), Difficulty.Medium)!.Value;
@@ -230,5 +351,22 @@ public class LaidRummyTests
         Assert.InRange(From(), L.ComputerThrow + 9, L.ComputerThrow + 10);
         Rack(board, Player.X, runs + " o3");
         Assert.Equal(L.HelpFrom, From());
+    }
+
+    [Theory]
+    [InlineData(0, 165, 630)]
+    [InlineData(1, 1065, 1000)]
+    [InlineData(2, 80, 260)]
+    public void Remi_OldSeededWholeGameScoresStayTheSame(int variant, int x, int o)
+    {
+        var (rules, board) = NewGame(false, 2, variant);
+        for (int n = 0; n < 3000 && L.StageOf(board) != L.Stage.Over; n++)
+        {
+            int move = rules.ChooseAiMove(board, L.ToAct(board), Difficulty.Medium)!.Value;
+            var (from, to) = (move / 10000 - 1, move % 10000);
+            rules.ExecuteMove(board, from, to, L.ToAct(board));
+        }
+        Assert.True(L.StageOf(board) == L.Stage.Over);
+        Assert.Equal((x, o), (rules.ScoreOf(board, Player.X), rules.ScoreOf(board, Player.O)));
     }
 }

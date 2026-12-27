@@ -26,7 +26,7 @@ public abstract class LaidRummyRules(Random random) : TableGame(random), IPartne
     public const int Size = 32, TableRows = 8, TableCols = 26, RackSize = 45, Racks = 9 * Size, Plates = 15 * Size, TurnedCell = Plates + 6, Wall = 16 * Size, Tiles = 106,
         Discards = 20 * Size, MostDiscards = 3 * Size, Before = 23 * Size, Books = 31 * Size,
         DrawnCell = Books, StageCell = Books + 1, TookCell = Books + 2, ThrownCell = Books + 3, PickCells = Books + 4, DealerCell = Books + 6, PauseCell = Books + 7,
-        DealCell = Books + 8, OutCell = Books + 9, VoidCell = Books + 10, JokerCell = Books + 11, OpenCells = Books + 12, ExtraCells = Books + 16, TotalCells = Books + 20, SortCells = Books + 24, MixedCell = Books + 28;
+        DealCell = Books + 8, OutCell = Books + 9, VoidCell = Books + 10, JokerCell = Books + 11, OpenCells = Books + 12, ExtraCells = Books + 16, TotalCells = Books + 20, SortCells = Books + 24, MixedCell = Books + 28, AtuCell = Books + 29;
     protected const int Zero = 100_000;
     public const int DrawFrom = 200_000, UndoTakeFrom = 200_001, LayFrom = 200_002, BackFrom = 200_003, SortFrom = 200_004, ThrowFrom = 200_005, HelpFrom = 200_006, GoOutFrom = 200_007, ComputerThrow = 200_100, NextFrom = 10_000, NextSeeds = 80_000;
     /// <summary>The two halves of a turn, and how a player has opened.</summary>
@@ -41,7 +41,11 @@ public abstract class LaidRummyRules(Random random) : TableGame(random), IPartne
     // ── What a game provides ────────────────────────────────────────
 
     /// <summary>What the first sets must be worth.</summary>
-    protected abstract int Need { get; }
+    protected abstract int Need(Board board);
+    /// <summary>Whether laying this tile earns something of its own.</summary>
+    protected virtual bool EarnsBonus(Board board, int tile) => false;
+    /// <summary>A player is about to take the tile turned up and go out.</summary>
+    protected virtual void TakeTurned(Board board, Player player) { }
     /// <summary>Whether a 1 may also follow the 13.</summary>
     protected abstract bool HighOne { get; }
     /// <summary>Whether the first sets must have a run among them.</summary>
@@ -229,7 +233,7 @@ public abstract class LaidRummyRules(Random random) : TableGame(random), IPartne
     {
         foreach (int c in TableCells()) { Lay(board, c, Player.None, 0); board.SetCount(Before + c, 0); }
         for (int k = 0; k < MostDiscards; k++) board.UndoMove(Discards + k);
-        foreach (int c in new[] { DrawnCell, TookCell, ThrownCell, PauseCell, OutCell, JokerCell, MixedCell }) board.SetCount(c, 0);
+        foreach (int c in new[] { DrawnCell, TookCell, ThrownCell, PauseCell, OutCell, JokerCell, AtuCell, MixedCell }) board.SetCount(c, 0);
         for (int k = 0; k < 4; k++) { board.SetCount(OpenCells + k, 0); board.SetCount(ExtraCells + k, 0); }
         ClearPicks(board);
 
@@ -306,15 +310,15 @@ public abstract class LaidRummyRules(Random random) : TableGame(random), IPartne
     private static List<List<int>> Fresh(Board board) { var laid = Laid(board); return [.. Sets(board).Select(s => s.Tiles).Where(s => s.All(laid.Contains))]; }
 
     /// <summary>What a player's first sets still lack, or null if they will do.</summary>
-    private string? Short(IReadOnlyList<List<int>> sets)
+    private string? Short(Board board, IReadOnlyList<List<int>> sets)
     {
         if (sets.Count > 0 && IsPair(sets[0])) return sets.Count >= 5 ? null : $"You need five pairs to open, and have {sets.Count}.";
         int sum = sets.Sum(Value);
-        if (sum < Need) return $"Your first sets must come to {Need}{(Pairs ? ", or be five pairs" : "")}. They come to {sum}.";
+        if (sum < Need(board)) return $"Your first sets must come to {Need(board)}{(Pairs ? ", or be five pairs" : "")}. They come to {sum}.";
         return NeedsRun && !sets.Any(s => Read(s).Run) ? "One of your first sets must be a run." : null;
     }
 
-    private bool MayAdd(Board board, Player player) => Opened(board, player) > 0 || Fresh(board) is { Count: > 0 } fresh && Short(fresh) is null;
+    private bool MayAdd(Board board, Player player) => Opened(board, player) > 0 || Fresh(board) is { Count: > 0 } fresh && Short(board, fresh) is null;
 
     /// <summary>What still stands in the way of a discard, or null.</summary>
     private string? Trouble(Board board, Player player)
@@ -328,7 +332,7 @@ public abstract class LaidRummyRules(Random random) : TableGame(random), IPartne
                 var now = Sets(board).Select(s => s.Tiles).FirstOrDefault(s => s.Contains(wild));
                 if (now is null || !now.Any(t => t != wild && was.Contains(t)) && !now.All(t => t == wild || laid.Contains(t))) return "The joker you freed must go down in a new set with two or more tiles of yours.";
             }
-        return Opened(board, player) > 0 || !Changed(board) ? null : Short(Fresh(board));
+        return Opened(board, player) > 0 || !Changed(board) ? null : Short(board, Fresh(board));
     }
 
     protected override void AddMoves(Board board, Player player, List<(int From, int To)> into)
@@ -435,6 +439,7 @@ public abstract class LaidRummyRules(Random random) : TableGame(random), IPartne
             case HelpFrom: PutDown(board, player, Found(board, player)!); return;
             case GoOutFrom:
                 var all0 = GoingOut(board, player)!;
+                TakeTurned(board, player);
                 SetRack(board, player, [.. RackOf(board, player), board.GetCount(TurnedCell)]);
                 board.UndoMove(TurnedCell);
                 PutDown(board, player, all0);
@@ -613,7 +618,7 @@ public abstract class LaidRummyRules(Random random) : TableGame(random), IPartne
         int most = 0;
         foreach (var fresh in Openings(rack, way))
         {
-            if (way == 0 && (fresh.Count == 0 || Short(fresh) is not null)) continue;
+            if (way == 0 && (fresh.Count == 0 || Short(board, fresh) is not null)) continue;
             var all = table.Concat(fresh.Select(s => s.ToList())).ToList();
             var down = fresh.SelectMany(s => s).ToHashSet();
             var left = rack.Where(t => !down.Contains(t)).OrderBy(t => t == must ? 0 : IsWild(t) ? 2 : 1).ToList();
@@ -633,7 +638,7 @@ public abstract class LaidRummyRules(Random random) : TableGame(random), IPartne
             }
             if (left.Count == 0 && !Spare(all, table, rack, must)) continue;
             int laid = all.Sum(s => s.Count) - table.Sum(s => s.Count);
-            if (laid <= most || must > 0 && !all.Any(s => s.Contains(must)) || way == 0 && Short([.. all.Where(s => s.All(rack.Contains))]) is not null) continue;
+            if (laid <= most || must > 0 && !all.Any(s => s.Contains(must)) || way == 0 && Short(board, [.. all.Where(s => s.All(rack.Contains))]) is not null) continue;
             (best, most) = (all, laid);
         }
         return FreesJokers && way > 0 && must == 0 ? Freeing(best ?? table, rack) ?? best : best;
@@ -726,7 +731,7 @@ public abstract class LaidRummyRules(Random random) : TableGame(random), IPartne
         if (Pairs && difficulty == Difficulty.Hard) return Encode(ComputerThrow + OkeyDiscardSlot(board, player, rack), 0);
         bool closed = Opened(board, player) == 0 && difficulty != Difficulty.Easy;
         int slot = Enumerable.Range(0, rack.Count).MinBy(k => Keep(board, player, rack, rack[k], difficulty) + Random.NextDouble() * (difficulty == Difficulty.Easy ? 3 : 0.01)
-            - (closed ? 12 * Nearness([.. rack.Where(t => t != rack[k])]) : 0));
+            - (closed ? 12 * Nearness(board, [.. rack.Where(t => t != rack[k])]) : 0));
         return Encode(ComputerThrow + slot, 0);
     }
 
@@ -772,9 +777,9 @@ public abstract class LaidRummyRules(Random random) : TableGame(random), IPartne
     }
 
     /// <summary>How near a rack is to opening, 1 being there. Trying every next tile as well was slow and won no more games.</summary>
-    private double Nearness(List<int> rack)
+    private double Nearness(Board board, List<int> rack)
     {
-        double sets = TileRummySolver.Solve([], rack, byValue: true)!.Select(Order).OfType<List<int>>().Sum(Value) / (double)Need;
+        double sets = TileRummySolver.Solve([], rack, byValue: true)!.Select(Order).OfType<List<int>>().Sum(Value) / (double)Need(board);
         double pairs = !Pairs ? 0 : (rack.Where(t => !IsWild(t)).GroupBy(t => Colour(t) * 13 + Number(t)).Count(g => g.Count() == 2) + rack.Count(IsWild)) / 5.0;
         return Math.Min(1.2, Math.Max(sets, pairs * pairs));
     }
@@ -784,6 +789,8 @@ public abstract class LaidRummyRules(Random random) : TableGame(random), IPartne
     {
         if (rack.Count == 1) return 0;
         double cost = Penalty(board, tile) / 5.0;
+        // As good as two neighbours.
+        if (difficulty != Difficulty.Easy && EarnsBonus(board, tile)) cost += 2;
         if (IsWild(tile)) return 100 + cost;
         // Tiles that go with it, counting only those still to come when it matters.
         double sum = cost;
@@ -834,7 +841,7 @@ public abstract class LaidRummyRules(Random random) : TableGame(random), IPartne
                 ? $"Draw a tile, or take {(DeepDiscards ? "a discard and all those after it" : "the last discard")}, which must go down this turn. {wall}"
                 : $"Draw a tile. {wall}";
         if (Trouble(board, player) is { } trouble) return trouble;
-        if (Opened(board, player) == 0 && !Changed(board)) return $"Pick tiles to lay down as sets, at least {Need} in all{(Pairs ? " or five pairs" : "")}, or pick one to discard. {wall}";
+        if (Opened(board, player) == 0 && !Changed(board)) return $"Pick tiles to lay down as sets, at least {Need(board)} in all{(Pairs ? " or five pairs" : "")}, or pick one to discard. {wall}";
         return $"Pick tiles to lay down, or to add to a set by clicking it. Then pick one to discard. {wall}";
     }
 
@@ -908,7 +915,7 @@ public sealed class Okey101Rules(Random random) : LaidRummyRules(random)
 
     public override GameType Type => GameType.Okey101;
     protected override int HandTiles => 21;
-    protected override int Need => Base;
+    protected override int Need(Board board) => Base;
     protected override bool HighOne => false;
     protected override bool NeedsRun => false;
     protected override bool Pairs => true;
@@ -961,17 +968,37 @@ public sealed class Okey101Rules(Random random) : LaidRummyRules(random)
 /// Remi etalat, Romania's tile rummy laid out on the table, by Pagat's rules: 14 tiles each and 15 for the first; open
 /// with 50 points and at least one run; then any discard may be taken with all those after it, if it goes down at once,
 /// and a joker may be freed for the tile it stands for. Tiles laid down count for you and those left against you.
+/// Two rule sets follow remi-online.ro instead: open with 45, and a bonus for the twin of the tile turned up, the atu.
 /// </summary>
 public sealed class RemiEtalatRules(Random random) : LaidRummyRules(random)
 {
     public RemiEtalatRules() : this(new Random()) { }
 
-    public static readonly string[] Variants = ["To 500 points", "To 1,000 points", "One deal"];
+    public static readonly string[] Variants = ["To 500 points", "To 1,000 points", "One deal", "From 45, with the atu, to 500 points", "From 45, with the atu, one deal"];
     public const int OutBonus = 100, AtOnceBonus = 100, Nothing = 200, JokerDown = 50, JokerLeft = 25;
+    public const int AtuBonus = 50, AtuOut = 50;
+    /// <summary>In the atu's cell, beside who has earned its bonus: the tile was taken to go out, and it had doubled the deal.</summary>
+    private const int TookDouble = 8;
+
+    private static bool WithAtu(Board board) => board.Variant >= 3;
+    private static bool Doubles(int atu) => atu > 0 && (IsWild(atu) || Number(atu) == 1);
+    private static bool DoubleDeal(Board board) => WithAtu(board) && (Doubles(board.GetCount(TurnedCell)) || (board.GetCount(AtuCell) & TookDouble) != 0);
+    private static Player AtuHolder(Board board) => (Player)(board.GetCount(AtuCell) % TookDouble);
+
+    /// <summary>The other tile like the one turned up, until somebody has laid it.</summary>
+    protected override bool EarnsBonus(Board board, int tile) => WithAtu(board) && AtuHolder(board) == Player.None && board.GetCount(TurnedCell) is var atu and > 0
+        && (IsWild(atu) ? IsWild(tile) : !IsWild(tile) && Colour(tile) == Colour(atu) && Number(tile) == Number(atu));
+
+    protected override void TakeTurned(Board board, Player player)
+    {
+        if (!WithAtu(board)) return;
+        var holder = AtuHolder(board) is var had and not Player.None ? had : player;
+        board.SetCount(AtuCell, (int)holder + (Doubles(board.GetCount(TurnedCell)) ? TookDouble : 0));
+    }
 
     public override GameType Type => GameType.RemiEtalat;
     protected override int HandTiles => 14;
-    protected override int Need => 50;
+    protected override int Need(Board board) => WithAtu(board) ? 45 : 50;
     protected override bool HighOne => true;
     protected override bool NeedsRun => true;
     protected override bool Pairs => false;
@@ -995,18 +1022,43 @@ public sealed class RemiEtalatRules(Random random) : LaidRummyRules(random)
             bool first = bit != 0 && (board.GetCount(JokerCell) & bit) == 0;
             if (first) board.SetCount(JokerCell, board.GetCount(JokerCell) | bit);
             AddExtra(board, player, first ? JokerDown : Worth(number, inRun));
+            if (EarnsBonus(board, tile)) board.SetCount(AtuCell, (int)player);
         }
     }
 
     protected override void Score(Board board, Player winner, int last, bool atOnce)
     {
+        int times = DoubleDeal(board) ? 2 : 1;
         foreach (var p in Everyone(board))
-            AddTotal(board, p, p == winner ? Extra(board, p) + OutBonus + (atOnce ? AtOnceBonus : 0)
+        {
+            int points = p == winner
+                ? Extra(board, p) * times + (WithAtu(board) ? AtuOut * times : OutBonus) + (atOnce ? AtOnceBonus : 0)
                 : Opened(board, p) == 0 ? -Nothing
-                : Extra(board, p) - RackOf(board, p).Sum(t => IsWild(t) ? JokerLeft : Worth(Number(t), inRun: true)));
+                : Extra(board, p) * times - RackOf(board, p).Sum(t => IsWild(t) ? JokerLeft : Worth(Number(t), inRun: true));
+            if (AtuHolder(board) == p) points += AtuBonus * times;
+            AddTotal(board, p, points);
+        }
     }
 
     public override int ScoreOf(Board board, Player player) => !IsValidBoard(board) || StageOf(board) == Stage.Undealt ? 0 : Total(board, player);
 
-    protected override bool IsLastDeal(Board board) => board.Variant == 2 || Deals(board) >= 25 || Everyone(board).Max(p => Total(board, p)) >= (board.Variant == 1 ? 1000 : 500);
+    protected override bool IsLastDeal(Board board) =>
+        board.Variant is 2 or 4
+        || Deals(board) >= 25
+        || Everyone(board).Max(p => Total(board, p)) >= (board.Variant == 1 ? 1000 : 500);
+
+    protected override string? Hint(Board board, Player player, Func<Player, string> name)
+    {
+        if (base.Hint(board, player, name) is not { } hint) return null;
+        if (!WithAtu(board) || board.GetCount(TurnedCell) is not (var atu and > 0)) return hint;
+        string bonus = AtuHolder(board) == Player.None ? $" Atu: {NameOf(board, atu)}. Lay its twin for {AtuBonus} points." : "";
+        return $"{hint}{bonus}{(DoubleDeal(board) ? " This deal counts double." : "")}";
+    }
+
+    public override string? DescribeResult(Board board, Func<Player, string> name)
+    {
+        if (base.DescribeResult(board, name) is not { } result) return null;
+        return AtuHolder(board) is var holder and not Player.None
+            ? $"{result} {name(holder)} earned {AtuBonus * (DoubleDeal(board) ? 2 : 1)} for the atu in the last deal." : result;
+    }
 }
