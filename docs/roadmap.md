@@ -56,8 +56,8 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Sho**: six players, and the names and calls for the numbers. After killing the other side's last stack the extra throw is always given; some don't.
 - [ ] **Anywoli**: a player with no seeds misses a turn, and repeated positions end the game. Both are the app's choice, as the source doesn't say.
 - [ ] **Dala**: the source leaves open what two threes in one move take; the app takes one piece.
-- [ ] **Okey**: partners with a shared score, players who run out of points leaving while the rest go on, and Okey 101.
-- [ ] **Remi pe tablă**: the hand of eight tiles of one number (*grand careu*), calling a deal off with three doubles, and the version laid out on the table (*etalat*).
+- [ ] **Okey**: Okey 101, where hands are laid out on the table from 101 points up.
+- [ ] **Remi pe tablă**: the version laid out on the table (*etalat*).
 - [ ] **Last Marble Standing**: the original's rule that only the slide just pushed stays put (ours rests the last three, as games didn't end otherwise).
 - [ ] **The Penny Drops**: the original's game for two pairs, two sets of pennies each, the other side choosing the order your pennies start in, and losing at once when a penny comes home out of order (ours goes back to the top). In the original a turn need not drop anything (ours must when it can, as games didn't end otherwise).
 - [ ] **Face Facts**: a match over several rounds, and questions of your own or two joined together.

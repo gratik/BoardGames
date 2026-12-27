@@ -19,8 +19,8 @@ public abstract class RackRummyRules(Random random) : CardRules(random)
 {
     public const int Joker = 52, DrawStage = 1, DiscardStage = 2;
     /// <summary>Codes: draw from the stock, take the last discard, show the tile like the one turned up, finish (plus the tile discarded).</summary>
-    public const int Draw = 110, TakeDiscard = 111, Show = 112, Finish = 200;
-    private const int ActedAt = CardTable.Free, UnderAt = CardTable.Free + 1, WonAt = CardTable.Free + 5, WonHowAt = CardTable.Free + 6, WonByAt = CardTable.Free + 7;
+    public const int Draw = 110, TakeDiscard = 111, Show = 112, CallOff = 113, Finish = 200;
+    private const int ActedAt = CardTable.Free, UnderAt = CardTable.Free + 1, WonAt = CardTable.Free + 5, WonHowAt = CardTable.Free + 6, WonByAt = CardTable.Free + 7, TookAt = CardTable.Free + 8, CalledOffAt = CardTable.Free + 9;
 
     public override Pack Pack => Pack.Tiles;
     protected override bool PlaysWith(int players) => players is >= 2 and <= 4;
@@ -39,6 +39,12 @@ public abstract class RackRummyRules(Random random) : CardRules(random)
     /// <summary>What showing the tile like the one turned up is worth from each other player.</summary>
     protected abstract int ShowPoints { get; }
     protected abstract void Pay(CardTable t, int seat, int points);
+    /// <summary>Whether the seat to move may call the deal off, before its first discard.</summary>
+    protected virtual bool MayCallOff(CardTable t) => false;
+    /// <summary>Whether the seat to move took a discard this turn, rather than drawing.</summary>
+    protected static bool TookDiscard(CardTable t) => t.Numbers[TookAt] == 1;
+    /// <summary>Whether a seat has left the game, in a rule set where players do.</summary>
+    protected virtual bool HasLeft(CardTable t, int seat) => false;
 
     // ── The deal ────────────────────────────────────────────────────
 
@@ -48,11 +54,30 @@ public abstract class RackRummyRules(Random random) : CardRules(random)
         int turned = tiles.FindLastIndex(k => k != Joker);
         t.Turned = tiles[turned];
         tiles.RemoveAt(turned);
-        for (int k = 1; k <= t.Players; k++) t.Hands[(t.Dealer + k) % t.Players].AddRange(Take(tiles, k == 1 ? 15 : 14));
+        SeatOut(t);
+        int first = t.Next(t.Dealer), seat = first;
+        do { t.Hands[seat].AddRange(Take(tiles, seat == first ? 15 : 14)); seat = t.Next(seat); } while (seat != first);
         t.Stock.AddRange(tiles);
         t.Stage = DiscardStage;
-        t.Turn = t.Next(t.Dealer);
+        t.Turn = first;
     }
+
+    private void SeatOut(CardTable t)
+    {
+        var left = Enumerable.Range(0, t.Players).Where(s => HasLeft(t, s)).Take(2).ToList();
+        if (left.Count == 1) t.Aside = left[0];
+        else if (left.Count == 2) t.SetAside(left[0], left[1]);
+    }
+
+    /// <summary>Whoever plays before a seat.</summary>
+    private static int Before(CardTable t, int seat)
+    {
+        do seat = (seat + t.Players - 1) % t.Players; while (t.IsAside(seat));
+        return seat;
+    }
+
+    /// <summary>A deal called off is dealt again by the same player.</summary>
+    protected override int NextDealer(CardTable t) => t.Numbers[CalledOffAt] > 0 ? t.Dealer : t.Next(t.Dealer);
 
     protected override int SortKey(CardTable t, int card) => IsWild(t, card) ? 10_000 : Counts(t, card) is var c ? Card.Suit(c) * 100 + Card.Rank(c) : 0;
 
@@ -69,8 +94,8 @@ public abstract class RackRummyRules(Random random) : CardRules(random)
     // ── A turn ──────────────────────────────────────────────────────
 
     /// <summary>The discard the seat to move may take: the last player's.</summary>
-    public static int Offered(CardTable t) => t.Table[(t.Turn + t.Players - 1) % t.Players];
-    private static bool FirstTurn(CardTable t) => (t.Numbers[ActedAt] >> t.Turn & 1) == 0;
+    public static int Offered(CardTable t) => t.Table[Before(t, t.Turn)];
+    protected static bool FirstTurn(CardTable t) => (t.Numbers[ActedAt] >> t.Turn & 1) == 0;
 
     /// <summary>The discard that finishes a hand of fifteen for the most points, or −1.</summary>
     public int Finisher(CardTable t)
@@ -86,6 +111,7 @@ public abstract class RackRummyRules(Random random) : CardRules(random)
     {
         var moves = new List<int>(18);
         if (FirstTurn(t) && t.Hands[t.Turn].Contains(t.Turned)) moves.Add(Show);
+        if (MayCallOff(t)) moves.Add(CallOff);
         if (t.Stage == DrawStage)
         {
             if (t.Stock.Count > 0) moves.Add(Draw);
@@ -99,7 +125,7 @@ public abstract class RackRummyRules(Random random) : CardRules(random)
 
     public override void Play(CardTable t, int code)
     {
-        int seat = t.Turn, previous = (seat + t.Players - 1) % t.Players;
+        int seat = t.Turn, previous = Before(t, seat);
         switch (code)
         {
             case Show:
@@ -108,10 +134,17 @@ public abstract class RackRummyRules(Random random) : CardRules(random)
                 t.Plates[seat] = CardWords.Plate("points", ShowPoints);
                 if (Winner(t) != -1) End(t);
                 return;
+            case CallOff:
+                t.Numbers[CalledOffAt] = seat + 1;
+                t.Open |= 1 << seat; // the doubles are shown
+                End(t);
+                return;
             case Draw:
+                t.Numbers[TookAt] = 0;
                 t.Hands[seat].AddRange(Take(t.Stock, 1));
                 break;
             case TakeDiscard:
+                t.Numbers[TookAt] = 1;
                 t.Where[t.Table[previous]]--;
                 t.Hands[seat].Add(t.Table[previous]);
                 t.Table[previous] = t.Numbers[UnderAt + previous] - 1;
@@ -152,6 +185,7 @@ public abstract class RackRummyRules(Random random) : CardRules(random)
     private void End(CardTable t)
     {
         t.Stage = DealStage;
+        SeatOut(t);
         t.Turn = NextDealer(t);
     }
 
@@ -160,7 +194,7 @@ public abstract class RackRummyRules(Random random) : CardRules(random)
     protected override int? ButtonCell(CardTable t, int code) => code switch
     {
         Draw => CardTable.StockCell,
-        TakeDiscard => CardTable.TableCell((t.Turn + t.Players - 1) % t.Players),
+        TakeDiscard => CardTable.TableCell(Before(t, t.Turn)),
         Show => CardTable.TurnedCell,
         _ => null,
     };
@@ -172,6 +206,7 @@ public abstract class RackRummyRules(Random random) : CardRules(random)
         Draw => "Draw a tile",
         TakeDiscard => $"Take the {Name(Offered(t))}",
         Show => $"Show your {Name(t.Turned)}",
+        CallOff => "Call the deal off: three doubles",
         _ => $"🏁 Finish, discarding the {Name(code - Finish)}",
     };
 
@@ -180,12 +215,14 @@ public abstract class RackRummyRules(Random random) : CardRules(random)
         Draw => "draws a tile",
         TakeDiscard => $"takes the {Name(Offered(before))}",
         Show => $"shows a {Name(before.Turned)}",
+        CallOff => "calls the deal off",
         >= Finish => $"discards the {Name(code - Finish)} and is out",
         _ => $"discards the {Name(code)}",
     };
 
     protected override string HandText(CardTable t, Func<int, string> name) =>
-        t.Numbers[WonByAt] is > 0 and var who ? $"{Capital(name(who - 1))} went out with {KindWord(t.Numbers[WonHowAt])}, for {t.Numbers[WonAt]} from each of the others."
+        t.Numbers[CalledOffAt] is > 0 and var off ? $"{Capital(name(off - 1))} had three doubles and called the deal off."
+        : t.Numbers[WonByAt] is > 0 and var who ? $"{Capital(name(who - 1))} went out with {KindWord(t.Numbers[WonHowAt])}, for {t.Numbers[WonAt]} from each of the {(Partners(t) ? "other side" : "others")}."
         : t.Stock.Count == 0 && t.HandNo > 0 ? "The tiles ran out, and nobody scored." : "";
 
     protected override string Prompt(CardTable t, Func<int, string> name) =>
@@ -195,6 +232,9 @@ public abstract class RackRummyRules(Random random) : CardRules(random)
     protected override string? TableWord(int slot) => $"discarded by {Seat(slot)}";
 
     // ── The computer ────────────────────────────────────────────────
+
+    /// <summary>How many tiles short of finished a hand must be for the computer to call the deal off.</summary>
+    protected virtual int PoorHand => 5;
 
     protected int Distance(CardTable t, IEnumerable<int> hand) => Split(t, hand) is var (tiles, wild) ? TileMelds.Distance(tiles, wild) : 14;
 
@@ -222,6 +262,7 @@ public abstract class RackRummyRules(Random random) : CardRules(random)
     {
         var hand = t.Hands[t.Turn];
         if (moves.Contains(Show)) return Show;
+        if (moves.Contains(CallOff) && Distance(t, hand) >= PoorHand) return CallOff;
         if (moves.FirstOrDefault(m => m >= Finish) is > 0 and var finish) return finish;
         if (t.Stage == DrawStage)
         {
@@ -279,17 +320,22 @@ public abstract class RackRummyRules(Random random) : CardRules(random)
 /// discard is an okey. Showing the tile like the one turned up, before a first turn is over, costs them 1.</item>
 /// <item>When a score reaches 0 the game is over, and the most points win.</item>
 /// </list>
+/// In two later rule sets four play as partners with one score a side, or players without points leave and the rest go on.
 /// </summary>
 public sealed class OkeyRules(Random random) : RackRummyRules(random)
 {
     public OkeyRules() : this(new Random()) { }
 
     public static readonly int[] PlayerCounts = [2, 3, 4];
-    public static readonly string[] Variants = ["From 20 points", "From 10 points", "From 20 points, one colour doubles"];
-    private const int Plain = 0, SevenPairs = 1, OkeyOut = 2, OneColour = 3;
+    public static readonly string[] Variants = ["From 20 points", "From 10 points", "From 20 points, one colour doubles", "Partners share 20 points (for four)", "Players without points leave, the last one in wins"];
+    private const int Plain = 0, SevenPairs = 1, OkeyOut = 2, OneColour = 3, Pairs = 3, Leaving = 4;
 
     public override GameType Type => GameType.Okey;
     private static int Start(CardTable t) => t.Variant == 1 ? 10 : 20;
+
+    /// <summary>In partners each seat keeps its side's score.</summary>
+    protected override bool Partners(CardTable t) => t.Variant == Pairs && t.Players == 4;
+    protected override bool HasLeft(CardTable t, int seat) => t.Variant == Leaving && t.Score(seat) <= 0;
 
     /// <summary>The wild tile: the next after the one turned up, in its colour.</summary>
     public static int Okey(CardTable t) => t.Turned / 13 * 13 + (t.Turned % 13 + 1) % 13;
@@ -317,20 +363,22 @@ public sealed class OkeyRules(Random random) : RackRummyRules(random)
 
     protected override void Pay(CardTable t, int seat, int points)
     {
-        for (int s = 0; s < t.Players; s++) if (s != seat) t.AddScore(s, -points);
+        for (int s = 0; s < t.Players; s++) if (s != seat && !t.IsAside(s) && !(Partners(t) && s % 2 == seat % 2)) t.AddScore(s, -points);
     }
 
     protected override int Winner(CardTable t)
     {
         if (t.HandNo == 0) return -1;
         var scores = Enumerable.Range(0, t.Players).Select(t.Score).ToList();
+        if (t.Variant == Leaving) return scores.Count(s => s > 0) == 1 ? scores.FindIndex(s => s > 0) : -1;
         if (scores.Min() > 0) return -1;
+        if (Partners(t)) return scores[0] > scores[1] ? 0 : 1;
         int top = scores.Max();
         return scores.Count(s => s == top) > 1 ? -2 : scores.IndexOf(top);
     }
 
     protected override string ScoreText(CardTable t, Func<int, string> name) =>
-        t.HandNo == 0 ? "" : $"Points left: {string.Join(", ", Enumerable.Range(0, t.Players).Select(s => $"{name(s)} {t.Score(s)}"))}.";
+        t.HandNo == 0 ? "" : Partners(t) ? $"Points left: {name(0)} and {name(2)} {t.Score(0)}, {name(1)} and {name(3)} {t.Score(1)}." : $"Points left: {string.Join(", ", Enumerable.Range(0, t.Players).Select(s => $"{name(s)} {(HasLeft(t, s) ? "out" : t.Score(s))}"))}.";
 
     protected override string Prompt(CardTable t, Func<int, string> name) => $"The {Name(Okey(t))} is wild. {base.Prompt(t, name)}";
 }
@@ -344,6 +392,8 @@ public sealed class OkeyRules(Random random) : RackRummyRules(random)
 /// colours, all from 1 to 7, or all from 8 to 1 it is worth 500 (400, 300), and all in one colour 1,000 (900, 800).
 /// Seven pairs are worth 1,000, and a mosaic, the numbers 1 to 13 and another 1 in any colours, 250.</item>
 /// <item>Finishing by discarding a joker is worth 500, or 1,000 with one of the better hands.</item>
+/// <item>Eight tiles of one number, the <em>grand careu</em>, are worth 1,000 whatever the other six are.</item>
+/// <item>A player with three doubles, dealt or with the first tile drawn, may call the deal off.</item>
 /// </list>
 /// The first to the target wins.
 /// </summary>
@@ -353,12 +403,19 @@ public sealed class RemiRules(Random random) : RackRummyRules(random)
 
     public static readonly int[] PlayerCounts = [2, 3, 4];
     public static readonly string[] Variants = ["To 1,000 points", "To 2,500 points"];
-    private const int Simple = 0, Mosaic = 1, TwoColours = 2, Minor = 3, Major = 4, Doubles = 5, OneColour = 6;
+    private const int Simple = 0, Mosaic = 1, TwoColours = 2, Minor = 3, Major = 4, Doubles = 5, OneColour = 6, GrandCareu = 7;
 
     public override GameType Type => GameType.Remi;
     private static int Target(CardTable t) => t.Variant == 1 ? 2500 : 1000;
     public override bool IsWild(CardTable t, int tile) => tile == Joker;
     protected override int ShowPoints => 100;
+
+    /// <summary>
+    /// Three pairs of tiles alike, dealt or completed by the first tile from the stock. Jokers and the atu's twin
+    /// don't count, and a discard taken doesn't help.
+    /// </summary>
+    protected override bool MayCallOff(CardTable t) => FirstTurn(t) && !(t.Stage == DiscardStage && TookDiscard(t))
+        && t.Hands[t.Turn].Where(k => k != Joker && k != t.Turned).GroupBy(k => k).Count(g => g.Count() == 2) >= 3;
 
     protected override (int Points, int Kind) Worth(CardTable t, IReadOnlyList<int> hand, int discard)
     {
@@ -367,6 +424,8 @@ public sealed class RemiRules(Random random) : RackRummyRules(random)
         (int Points, int Kind) best = (0, 0);
         void Try(bool fits, int points, int kind) { if (fits && points > best.Points) best = (points, kind); }
         Try(TileMelds.Pairs(tiles, wild) >= 7, 1000, Doubles);
+        int alike = tiles.Count == 0 ? 0 : tiles.GroupBy(k => k % 13).Max(g => g.Count());
+        Try(alike + wild >= 8, free ? 1000 : 1000 - 100 * Math.Clamp(8 - alike, 0, 2), GrandCareu);
         Try(IsMosaic(tiles), free ? 500 : 250, Mosaic);
         if (best.Points == 1000 || !TileMelds.Fits(tiles, wild)) return best;
         int colours = tiles.Select(k => k / 13).Distinct().Count();
@@ -385,7 +444,7 @@ public sealed class RemiRules(Random random) : RackRummyRules(random)
     protected override string KindWord(int kind) => kind switch
     {
         Mosaic => "a mosaic", TwoColours => "a hand of two colours", Minor => "a minor hand, 1 to 7", Major => "a major hand, 8 to 1",
-        Doubles => "seven doubles", OneColour => "a hand of one colour", _ => "sets and runs",
+        Doubles => "seven doubles", OneColour => "a hand of one colour", GrandCareu => "a grand careu, eight of a number", _ => "sets and runs",
     };
 
     protected override void Pay(CardTable t, int seat, int points)

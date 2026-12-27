@@ -1,4 +1,0 @@
-- New: Yut Nori for four in pairs, and two more ways to play a back-do when no horse is out
-- New: Sho for four in pairs
-- New: Tâb on boards of 11 and 15 squares a row
-- Fixed: In games with partners, your partner's win now counts as yours

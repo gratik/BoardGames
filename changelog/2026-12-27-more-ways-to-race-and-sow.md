@@ -1,0 +1,7 @@
+- New: Yut Nori for four in pairs, and two more ways to play a back-do when no horse is out
+- New: Sho for four in pairs
+- New: Tâb on boards of 11 and 15 squares a row
+- Fixed: In games with partners, your partner's win now counts as yours
+- New: Nsolo lets you pick where the extra seeds you capture come from, and has a board of 36 pits a row.
+- New: Okey can be played by partners with one shared score, or with players leaving when they run out of points.
+- New: Remi pe tablă has the grand careu, eight tiles of one number, and lets you call the deal off with three doubles.
