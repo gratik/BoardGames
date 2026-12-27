@@ -285,11 +285,11 @@ public class TurnToStoneTests
     [InlineData(4)]
     public void WithMoreGangs_EveryGameHasAWinner_AndHardWinsMoreThanItsShare(int players)
     {
-        const int games = 24;
+        const int games = 60; // 24 were too few: over 240, Hard wins 162 with three gangs and 97 with four
         int wins = 0;
         for (int g = 0; g < games; g++)
         {
-            var rules = new TurnToStoneRules(new Random(g), TimeSpan.FromMilliseconds(25));
+            var rules = new TurnToStoneRules(new Random(g), positions: Positions);
             var board = new Board(new BoardConfiguration(16, 16) { Players = players, Variant = g % 3 });
             rules.InitializeBoard(board);
             var strong = (Player)(g % players + 1);
@@ -312,13 +312,37 @@ public class TurnToStoneTests
         Assert.InRange(await Wins(Difficulty.Hard, Difficulty.Medium, 12), 8, 12);
     }
 
+    [Fact]
+    public void WithALimitOnPositions_TheSameSeedPlaysTheSameGame()
+    {
+        static List<int> Play()
+        {
+            var rules = new TurnToStoneRules(new Random(1234), positions: Positions);
+            var board = new Board(new BoardConfiguration(16, 16));
+            rules.InitializeBoard(board);
+            var moves = new List<int>();
+            while (moves.Count < 1000 && rules.CheckResult(board) == GameResult.InProgress)
+            {
+                var mover = TurnToStoneRules.ToMove(board);
+                moves.Add(rules.ChooseAiMove(board, mover, mover == X ? Difficulty.Hard : Difficulty.Medium)!.Value);
+                rules.ExecuteMove(board, moves[^1] / 10000 - 1, moves[^1] % 10000, mover);
+            }
+            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+            return moves;
+        }
+        Assert.Equal(Play(), Play());
+    }
+
+    /// <summary>What Hard gets through in about 25 ms. Counted, so that a busy PC doesn't make it weaker.</summary>
+    private const int Positions = 300;
+
     private static async Task<int> Wins(Difficulty strong, Difficulty weak, int games)
     {
         var ai = new AiPlayer([new RandomStrategy(new Random(1)), new WeightedStrategy(), new MinimaxStrategy()]);
         int wins = 0;
         for (int g = 0; g < games; g++)
         {
-            var rules = new TurnToStoneRules(new Random(g), TimeSpan.FromMilliseconds(25));
+            var rules = new TurnToStoneRules(new Random(g), positions: Positions);
             var side = g % 2 == 0 ? X : O;
             var engine = new GameEngine(new PerSide(ai, side == X ? strong : weak, side == X ? weak : strong), [new TicTacToeRules(), rules], Mock.Of<ILogger<GameEngine>>());
             await engine.StartGame(GameType.TurnToStone, GameMode.CvC, Difficulty.Medium, new BoardConfiguration(16, 16) { Variant = g % 3 });
