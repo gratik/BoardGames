@@ -6,6 +6,10 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 - **Working together against the board.** Firebreak gives two to four players open hands, a shared wildfire map and a single crew win or loss.
 
+## Modern games · 2026-12-27
+
+- **Orchard Echo** (Word spies). Two pairs give one-word clues and pick fruit. A weighted table of associations guides the computers.
+
 ## Rules, bugs and computer play · 2026-12-24
 
 - **9/10 Go.** Imported games preserve komi through scoring, replay, saved state and SGF export. Unsupported rectangular boards are rejected. A legal pass still counts when no placement is possible.

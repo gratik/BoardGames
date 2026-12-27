@@ -110,7 +110,7 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
         if (StageOf(board) == Stage.Undealt) return IsDeal(from) ? [TurnCellOf(board)] : [];
         var list = Moves(board, player).Where(m => m.From == from).Select(m => m.To).ToList();
         if (list.Count == 0) list.AddRange(Buttons(board, player).Where(a => a.From == from).Select(a => a.To));
-        if (list.Count == 0 && StageOf(board) == Stage.Playing) list.AddRange(SkillDestinations(board, player, from));
+        if (StageOf(board) == Stage.Playing && (list.Count == 0 || this is OrchardEchoRules)) list.AddRange(SkillDestinations(board, player, from));
         return [.. list.Distinct()];
     }
 

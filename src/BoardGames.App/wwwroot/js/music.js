@@ -256,6 +256,7 @@ window.bgMusic = (function () {
         Firebreak: 'himalaya',
         Landfall: 'shanty',
         Continents: 'fanfare',
+        OrchardEcho: 'lounge',
         BlackthornManor: 'lounge',
         Muddle: 'marimbaplaza',
         Highstead: 'andalus',

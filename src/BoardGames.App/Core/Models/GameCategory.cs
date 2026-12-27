@@ -193,6 +193,7 @@ public static class GameCategories
         [GameType.Firebreak] = GameCategory.Territory,
         [GameType.Landfall] = GameCategory.Territory,
         [GameType.Continents] = GameCategory.Capture,
+        [GameType.OrchardEcho] = GameCategory.Deduction,
         [GameType.BlackthornManor] = GameCategory.Deduction,
         [GameType.Muddle] = GameCategory.CardsAndTiles,
     };

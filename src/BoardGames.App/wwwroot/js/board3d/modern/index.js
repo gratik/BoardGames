@@ -41,6 +41,7 @@ import branchLines from './branchLines.js';
 import firebreak from './firebreak.js';
 import landfall from './landfall.js';
 import continents from './continents.js';
+import orchardEcho from './orchardEcho.js';
 import blackthornManor from './blackthornManor.js';
 import muddle from './muddle.js';
 
@@ -74,6 +75,7 @@ export const MODERN = {
     Firebreak: firebreak,
     Landfall: landfall,
     Continents: continents,
+    OrchardEcho: orchardEcho,
     BlackthornManor: blackthornManor,
     Muddle: muddle,
 };

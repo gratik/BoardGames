@@ -372,6 +372,10 @@ A map of the world drawn from the outlines of the world map (`modern/continentsM
 
 Veyra’s coastline, four landscapes, two public tracks, supply strip and crew cards are drawn in `modern/firebreak.js`. The town names and stride of 18 match `FirebreakRules`. Each region is painted with its terrain inside a wandering border, and each town shows its flames, a hut for a station and a figure in the player’s colour for each crew. A raised oval marks the towns and cards you can choose. RoadList drives breadth-first distances and a test compares the renderer copy. The eight spare columns hold open card slots. Cell 178 draws the tracks. The two packs and shuffle state stay in secret cells.
 
+## Orchard Echo
+
+Word tags lie on the orchard grass under a wooden sign that shows the clue and the fruit left (`modern/orchardEcho.js`). A guide sees a coloured edge and a small picture on each tag, and a picked tag turns over. The tags use a stride of 12. The server projects colours onto the words for the guides and strips the private key cells for every viewer.
+
 ## Blackthorn Manor
 
 The house from above with rooms, doors and secret passages, people who walk from place to place, and a notebook that fills itself in with what you alone have seen (`modern/blackthornManor.js`, which repeats the plan in `Mystery`).

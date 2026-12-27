@@ -66,6 +66,7 @@ window.bgAmbience = (function () {
         Firebreak: 'wind',
         Landfall: 'shore',
         Continents: 'hq',
+        OrchardEcho: 'garden',
         BlackthornManor: 'night',
         Muddle: 'study',
         TicTacToe: 'synth', UltimateTicTacToe: 'synth', TakeTheBrain: 'synth',

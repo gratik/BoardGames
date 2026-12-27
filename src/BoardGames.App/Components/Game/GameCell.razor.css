@@ -334,6 +334,16 @@
 .fire-region-1 { background: #b7d29b; }
 .fire-region-2 { background: #f0d690; }
 .fire-region-3 { background: #e6b5a2; }
+.yacht-cell.orchard { font: bold clamp(9px, 2.6vw, 18px) sans-serif; color:#21190e; background:#fff7de; display:grid; place-items:center; width:100%; height:100%; }
+.orchard.fruit-1 { background:#ff9991; }
+.orchard.fruit-2 { background:#b6e984; }
+.orchard.fruit-3 { background:#d2c096; }
+.orchard.fruit-4 { background:#91c3fa; }
+.orchard.fruit-1::after { content:"Apple"; }
+.orchard.fruit-2::after { content:"Pear"; }
+.orchard.fruit-3::after { content:"Leaf"; }
+.orchard.fruit-4::after { content:"Frost"; }
+.orchard.picked { text-decoration:line-through; }
 .look-tile { background: #efe3c8; color: #2a2016; border-radius: 0.2em; padding: 0.1em 0.25em; font-weight: 700; }
 /* Muddle's counters: a colour and a mark each */
 [class*="muddle-"] { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; color: #fff; font-weight: 800; line-height: 1; }

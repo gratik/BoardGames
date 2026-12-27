@@ -353,6 +353,8 @@ public static class WorldTour
                 "Settling an island by trade and building, in the family of Klaus Teuber\\u0027s Catan, the game that brought modern board games to the world."),
             new(GameType.Continents, "France", "1957",
                 "Armies and dice on a map of the world, in the family of Risk, which a French film director invented."),
+            new(GameType.OrchardEcho, "Czech Republic", "2015",
+                "Two orchard crews hunt for words in a family of clue games from Czechia."),
             new(GameType.BlackthornManor, "United Kingdom", "1949",
                 "A country-house mystery, in the family of Cluedo, which Anthony Pratt thought up in Birmingham during the war."),
             new(GameType.Muddle, "United Kingdom", "1977",

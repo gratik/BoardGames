@@ -314,6 +314,8 @@ public sealed partial class HomeViewModel
         return PerformActionAsync(new GameAction("Answer", from, to));
     }
 
+    public bool CanGiveOrchardClue => Mode != GameMode.CvC && !IsAiTurn && !InputLocked && _engine.Result == GameResult.InProgress;
+
     /// <summary>Plays an action's move, if it is still legal (the button may be from an older render).</summary>
     public async Task PerformActionAsync(GameAction action)
     {
