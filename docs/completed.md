@@ -409,6 +409,7 @@ Games whose play is unlike anything already here. Barry asked for all of them in
 - [x] **Koi-Koi** (2026-12-27, Japan): the flower cards, with our own drawings of all 48. Rules first written by Copilot, then reworked. Three, six or twelve rounds, three levels (Medium wins about two games in three against Easy, Hard about two in three against Medium: the deal decides a lot), a 3D table under the cherry trees, help, history and tutorial. Barry's queue.
 - [x] **Lafo** (2026-12-27, Tonga and Samoa): coconut-shell discs pitched along a mat, with real sliding and knocking. First to 10, 5 or 15, three levels (each wins at least nine games in ten against the one below), a 3D mat on bark cloth by a lagoon, help, history and tutorial. The size of the mat and the totals are ours. First draft by Copilot, then rewritten.
 - [x] **Hanahuda** (2026-12-27, Palau): the flower cards with Palau's sets, for two, three or two pairs. First to 2,000, 1,000 or 5,000, three levels (Medium wins about three games in four against Easy, Hard about seven in ten against Medium), a 3D table by the rock islands, help, history and tutorial. Two drafts by Copilot, then rewritten.
+- [x] **A source for each game's origin** (2026-12-27): the world map and the timeline link to where each game's place and date can be read about (`Core/World/GameSources.cs`, 161 games; three have none). 14 games and variants that had no year now have a first-record date with its source. Chosen from the history pages by Copilot, checked by Claude.
 
 ## 22. World map and timeline
 

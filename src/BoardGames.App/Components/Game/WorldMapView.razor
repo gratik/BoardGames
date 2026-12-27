@@ -77,6 +77,10 @@
                             <span class="world-map-game-text">
                                 <strong>@game.Name</strong>@(rules.Count > 0 ? $" ({string.Join(", ", rules)})" : "")
                                 <span class="world-map-game-note">@(home ? "Comes from here" : "Played here") · @group.First().When</span>
+                                @if (group.Select(GameSources.For).FirstOrDefault(s => s is not null) is { } source)
+                                {
+                                    <a class="world-map-source" href="@source.Url" target="_blank" rel="noopener">@source.Title</a>
+                                }
                             </span>
                             <button class="btn btn-sm btn-outline" @onclick="() => OnPlay.InvokeAsync(group.Key)">Play</button>
                         </li>

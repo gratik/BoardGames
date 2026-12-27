@@ -3,10 +3,37 @@ using BoardGames.App.Core.Models;
 
 namespace BoardGames.App.Core.World;
 
+/// <summary>Where a game's origin can be read about: a link from its history page.</summary>
 public sealed record GameSource(string Title, string Url);
 
+/// <summary>
+/// One source for each game's place and date in <see cref="GameOrigins"/>, for the world map and the timeline. Each is also on the
+/// game's history page, word for word, and a test holds the two together.
+/// </summary>
 public static class GameSources
 {
+    /// <summary>The source for an entry: the one for its date when there is one, otherwise the game's own. A variant with its own home and no dated source has none.</summary>
+    public static GameSource? For(GameOrigin origin) =>
+        Dates.TryGetValue((origin.Game, origin.Variant), out var dated) ? dated : origin.Variant is null ? All.GetValueOrDefault(origin.Game) : null;
+
+    /// <summary>Sources for entries whose date comes from somewhere other than the game's main source.</summary>
+    public static readonly IReadOnlyDictionary<(GameType Game, string? Variant), GameSource> Dates =
+        new Dictionary<(GameType, string?), GameSource>
+        {
+            [(GameType.Konane, null)] = new("Ludii: Konane", "https://ludii.games/details.php?keyword=Konane"),
+            [(GameType.Sittuyin, null)] = new("Ludii: Sittuyin", "https://ludii.games/details.php?keyword=Sittuyin"),
+            [(GameType.MakYek, null)] = new("Ludii: Maak Yek", "https://ludii.games/details.php?keyword=Maak%20Yek"),
+            [(GameType.Puluc, null)] = new("Ludii: Puluc", "https://ludii.games/details.php?keyword=Puluc"),
+            [(GameType.SnakesAndLadders, null)] = new("Scroll.in: from Gyan Chaupar to Snakes and Ladders", "https://scroll.in/article/972864/gyan-chaupar-to-snakes-and-ladders-how-a-game-about-a-karmic-journey-became-a-plaything-for-kids"),
+            [(GameType.AaduPuli, null)] = new("Ludii: Pulijudamu (Three Tigers)", "https://ludii.games/details.php?keyword=Pulijudamu%20(Three%20Tigers)"),
+            [(GameType.Golf, null)] = new("Solitaire Laboratory: Golf", "https://solitairelaboratory.com/golf.html"),
+            [(GameType.ToguzKorgool, null)] = new("Ludii: Toguz Kumalak", "https://ludii.games/details.php?keyword=Toguz%20Kumalak"),
+            [(GameType.Draughts, "English / American")] = new("Wikipedia: William Payne (mathematician)", "https://en.wikipedia.org/wiki/William_Payne_(mathematician)"),
+            [(GameType.Draughts, "International (10×10)")] = new("Wikipedia: International draughts", "https://en.wikipedia.org/wiki/International_draughts"),
+            [(GameType.Draughts, "Russian")] = new("Wikipedia: Russian draughts", "https://en.wikipedia.org/wiki/Russian_draughts"),
+        };
+
+    /// <summary>The main source for each game.</summary>
     public static readonly IReadOnlyDictionary<GameType, GameSource> All =
         new Dictionary<GameType, GameSource>
         {
@@ -169,9 +196,11 @@ public static class GameSources
             [GameType.OrchardEcho] = new("Czech Games Edition", "https://www.czechgames.com/games/codenames"),
             [GameType.EchoCave] = new("OpenMind: Black Box, the first scientific board game", "https://www.bbvaopenmind.com/en/blackbox-the-first-scientific-board-game/"),
             [GameType.KoiKoi] = new("Wikipedia: Hanafuda", "https://en.wikipedia.org/wiki/Hanafuda"),
-            [GameType.Lafo] = new("Te Papa: Game of Lafo, Vavau", "https://collections.tepapa.govt.nz/object/211353")
+            [GameType.Lafo] = new("Te Papa: Game of Lafo, Vavau", "https://collections.tepapa.govt.nz/object/211353"),
+            [GameType.Hanahuda] = new("Palauan Language Online: Palauan Hanahuda", "https://tekinged.com/hanahuda/")
         };
 
+    /// <summary>The games whose history page has no source for where or when they began.</summary>
     public static readonly IReadOnlySet<GameType> None =
         new HashSet<GameType>
         {

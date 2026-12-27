@@ -33,6 +33,10 @@
                         <span class="timeline-text">
                             <strong>@GameTimeline.Title(o)</strong>
                             <span class="timeline-note">@o.Place · @o.When@(o.Family ? " (when its family of games began)" : "")</span>
+                            @if (GameSources.For(o) is { } source)
+                            {
+                                <a class="timeline-source" href="@source.Url" target="_blank" rel="noopener">@source.Title</a>
+                            }
                         </span>
                         <span class="timeline-actions">
                             <button class="btn btn-sm btn-ghost" @onclick="() => OnHistory.InvokeAsync(o.Game)" aria-label="@($"History of {game.Name}")">History</button>

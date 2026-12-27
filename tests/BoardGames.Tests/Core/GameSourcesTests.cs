@@ -27,7 +27,7 @@ public class GameSourcesTests
     [Fact]
     public void EveryListedSourceMatchesAnAnchorInItsHistoryPage()
     {
-        foreach (var (game, source) in GameSources.All)
+        foreach (var (game, source) in GameSources.All.Select(e => (e.Key, e.Value)).Concat(GameSources.Dates.Select(e => (e.Key.Game, e.Value))))
         {
             Assert.False(string.IsNullOrWhiteSpace(source.Title));
             Assert.False(string.IsNullOrWhiteSpace(source.Url));
@@ -56,6 +56,10 @@ public class GameSourcesTests
     {
         Assert.DoesNotContain(GameSources.All.Values, source => source is null);
     }
+
+    [Fact]
+    public void EveryDatedSource_BelongsToAnEntryWithAYear() =>
+        Assert.All(GameSources.Dates.Keys, k => Assert.NotNull(GameOrigins.All.Single(o => o.Game == k.Game && o.Variant == k.Variant).Year));
 
     private static string HistoryPage(GameType game)
     {
