@@ -193,4 +193,119 @@ public class ContinentsTests
         }
         Assert.Equal(GameResult.InProgress, rules.CheckResult(board));
     }
+
+    // ── The long start, the dice and the missions ───────────────────
+
+    [Theory, InlineData(2), InlineData(3), InlineData(6)]
+    public void TheLongStart_ClaimsRegions_ThenPlacesOneArmyAtATime(int players)
+    {
+        var (rules, board) = NewGame(players, variant: 2);
+        var g = rules.Read(board);
+        int free = g.Armies.Count(a => a == 0);
+        Assert.Equal((true, players == 2 ? 27 : 40), (g.Claiming, free));
+        int first = Array.IndexOf(g.Armies, 0);
+        rules.ExecuteMove(board, -1, first, Player.X);
+        Assert.Equal((Player.X, 1, Player.O), (board[first], board.GetCount(first), R.ToAct(board)));
+        Assert.DoesNotContain(first, rules.GetValidDestinations(board, -1, Player.O)); // taken
+        for (int k = 1; k < free; k++) rules.ExecuteMove(board, -1, rules.GetValidDestinations(board, -1, R.ToAct(board))[0], R.ToAct(board));
+        g = rules.Read(board);
+        Assert.Equal((false, Phase.Muster, 1), (g.Claiming, g.Now, g.Left));
+        while (rules.Read(board) is { Now: Phase.Muster } now)
+        {
+            Assert.Equal(0, now.Auto >> now.Turn & 1); // whoever asked isn't asked again
+            rules.ExecuteMove(board, R.ForMeFrom, 0, R.ToAct(board));
+        }
+        g = rules.Read(board);
+        Assert.Equal((Phase.Place, 0), (g.Now, g.Turn));
+        for (int p = 0; p < players; p++) Assert.Equal(StartWith[players] + Later(players, p), g.ArmiesOf(p));
+    }
+
+    [Fact]
+    public void TheAttacker_MayThrowFewerDice()
+    {
+        var g = Attacking(6);
+        g.MostDice = 1;
+        g.Armies[1] = 3;
+        g.Do(new(Kind.Attack, 0, 1), new Dice(6, 1, 1));
+        Assert.Equal((2, 6, 1), (g.Armies[1], g.Armies[0], g.LastA)); // one die, one army
+        var (rules, board) = NewGame(2, variant: 2);
+        Assert.DoesNotContain(rules.GetActions(board, Player.X), a => a.From > R.DiceFrom && a.From <= R.DiceFrom + 3);
+    }
+
+    [Fact]
+    public void AnotherSetThanTheBest_MayBeHandedIn()
+    {
+        var g = Attacking(5);
+        g.Now = Phase.Place;
+        g.Hand[0] = [3, 6, 9, 12]; // four scouts
+        var sets = g.SetsOf(0);
+        Assert.Equal(4, sets.Count);
+        g.Do(new(Kind.Trade, 3), Rng);
+        Assert.Equal([3, 6, 9, 12], g.Hand[0].Concat(sets[3]).Order());
+    }
+
+    [Theory]
+    [InlineData(1, 18, 2, true), InlineData(1, 18, 1, false), InlineData(1, 17, 2, false), InlineData(2, 24, 1, true), InlineData(2, 23, 1, false)]
+    public void Missions_CountRegionsAndArmies(int mission, int regions, int armies, bool done)
+    {
+        var g = Conquest.Deal(3, true, new Random(1), missions: true);
+        for (int r = 0; r < Regions; r++) (g.Owner[r], g.Armies[r]) = (r < regions ? 1 : 2, armies);
+        g.Mission = [mission, 3, 4];
+        Assert.Equal(done, g.Accomplished(0));
+    }
+
+    [Theory]
+    [InlineData(3, "4 1", true), InlineData(3, "4 0", false), InlineData(7, "2 1", false), InlineData(7, "2 1 5", true), InlineData(8, "2 5 3", true), InlineData(8, "2 3 1", false)]
+    public void Missions_AskForContinents(int mission, string held, bool done)
+    {
+        var g = Conquest.Deal(3, true, new Random(1), missions: true);
+        var mine = held.Split(' ').Select(int.Parse).ToList();
+        for (int r = 0; r < Regions; r++) g.Owner[r] = mine.Contains(Continent[r]) ? 1 : 2;
+        g.Mission = [mission, 3, 4];
+        Assert.Equal(done, g.Accomplished(0));
+    }
+
+    [Fact]
+    public void AMissionIsLookedAtWhenATurnEnds_AndAnybodyMayHaveBeenHelped()
+    {
+        var (rules, board) = NewGame(3, variant: 3);
+        var g = rules.Read(board);
+        Assert.Equal(3, g.Mission.Distinct().Count());
+        Assert.True(rules.IsPrivate(R.InfoCell(Player.O, 4), board.GetPiece(R.InfoCell(Player.O, 4))));
+        // The third player is to be knocked out: that is the second player's mission, but the first player does it.
+        Array.Fill(g.Owner, 1); Array.Fill(g.Armies, 1);
+        for (int r = 20; r < 40; r++) g.Owner[r] = 2;
+        g.Mission = [4, 8 + 3, 1];
+        g.Now = Phase.Attack;
+        g.Do(new(Kind.End), Rng);
+        Assert.Equal((Phase.Over, 1), (g.Now, g.Turn));
+        // One's own name means 24 regions instead.
+        g.Mission = [8 + 1, 3, 4];
+        Assert.False(g.Accomplished(0));
+        g.Owner[20] = g.Owner[21] = g.Owner[22] = g.Owner[23] = 1;
+        Assert.True(g.Accomplished(0));
+    }
+
+    [Theory, InlineData(3, 2), InlineData(2, 3), InlineData(4, 3), InlineData(6, 3)]
+    public void TheComputersPlayTheNewSetsToTheEnd(int players, int variant)
+    {
+        var (rules, board) = NewGame(players, variant: variant);
+        for (int k = 0; k < 60_000 && rules.CheckResult(board) == GameResult.InProgress; k++)
+        {
+            var side = R.ToAct(board);
+            int move = rules.ChooseAiMove(board, side, Difficulty.Medium)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, side);
+        }
+        Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+        if (variant == 3) Assert.True(rules.Read(board) is var g && (g.Accomplished(g.Turn) || Enumerable.Range(0, players).Count(p => g.Count(p) > 0) == 1));
+    }
+
+    [Fact]
+    public void TheScreenIsOnlyPassed_WhenSomebodyHoldsSomethingSecret()
+    {
+        var (rules, board) = NewGame(3, variant: 1);
+        Assert.False(PieceVisibility.HasPrivateInformation(GameType.Continents, rules, board));
+        (rules, board) = NewGame(3, variant: 3);
+        Assert.True(PieceVisibility.HasPrivateInformation(GameType.Continents, rules, board));
+    }
 }

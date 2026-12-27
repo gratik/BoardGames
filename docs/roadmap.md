@@ -68,7 +68,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Market Town**: showing or hiding the Watchdog by choice (it always guards), holding coins back, and the action cards of the later sets.
 - [ ] **Branch Lines**: a fifth player, paying with more engines than needed, and the ferries, tunnels and stations of the later maps.
 - [ ] **Landfall**: offers of several kinds of goods at once, offers and counter-offers made by the players whose turn it isn't, choosing whom to offer to, and the larger island for five and six.
-- [ ] **Continents**: choosing which three cards to hand in, choosing how many dice to throw, placing the first armies one at a time in turn, and secret missions.
+- [ ] **Continents**: the defender always throws as many dice as they can.
 - [ ] **Blackthorn Manor**: making your own marks in the notebook. Two things play differently from the usual rules: people don't block a corridor or a door, and cards that can't be shared out evenly lie open instead of some players getting one more.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.

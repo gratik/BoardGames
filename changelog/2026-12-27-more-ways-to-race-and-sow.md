@@ -5,3 +5,6 @@
 - New: Nsolo lets you pick where the extra seeds you capture come from, and has a board of 36 pits a row.
 - New: Okey can be played by partners with one shared score, or with players leaving when they run out of points.
 - New: Remi pe tablă has the grand careu, eight tiles of one number, and lets you call the deal off with three doubles.
+- New: Continents has secret missions, and a longer game where you claim your regions one at a time and choose how many dice to throw
+- Better: In Continents you can choose which cards to hand in
+- Better: On a shared screen, you're only asked to pass it once somebody has something to hide
