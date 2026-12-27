@@ -1161,7 +1161,7 @@ public static class TutorialCatalog
         ]),
         new(GameType.Zole,
         [
-            Say("Zole is for three. One player plays alone against the other two and needs 61 of the 120 points."),
+            Say("Zole is for three, or for four with the dealer sitting out. One player plays alone against the other two and needs 61 of the 120 points."),
             Play("Shuffle and deal eight cards each. Then pass, or take the talon and play alone. The highlighted choice is a fair guess."),
             Say("All the queens and jacks and every diamond are trumps, and count as one suit."),
             Play("If you took the talon, bury two cards. Then follow suit if you can."),
@@ -1169,7 +1169,7 @@ public static class TutorialCatalog
         ]),
         new(GameType.Skat,
         [
-            Say("Skat is for three. The highest bidder plays alone against the other two."),
+            Say("Skat is for three, or for four with the dealer sitting out. The highest bidder plays alone against the other two."),
             Play("Shuffle and deal. Then bid what your hand might be worth, or pass. The highlighted choice is a fair guess."),
             Say("In a suit game the four jacks are the highest trumps, followed by the suit you name. You need 61 of the 120 points."),
             Play("Follow suit if you can. If you play alone, take the skat, lay two cards away and name your game."),

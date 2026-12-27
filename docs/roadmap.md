@@ -30,12 +30,10 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Timberstack**: a full rigid-body physics model (tipping, bouncing, straightening a block by hand); online, the steady-hand pushes are trusted from the player's browser.
 - [ ] **Senterej**: the werera with both sides moving at the same moment (today turns of up to three moves).
 - [ ] **Shax**: whether men in a line are safe from capture wasn't stated in the sources found, so it follows Nine Men's Morris: check it with a player.
-- [ ] **Skat**: jump bids (the app always offers the next value), and a table for four with the dealer sitting out.
-- [ ] **Mariáš**: separate doubles for the game, the seven and the hundred; the opponents' own announcements (*seven against*, *hundred against*); picking trumps "from the people"; a quiet seven that is beaten; and conceding a plain game, which is always played out here.
-- [ ] **Zole**: pools, giving up, and a table for four. What small zole pays (6 or 7) is the app's choice, as sources differ.
-- [ ] **Jass**: only Schieber is there, not the many other forms (Differenzler, Coiffeur, Sidi). Weis are announced automatically, and the target is checked at the end of a deal, not the moment a side reaches it.
-- [ ] **Five Hundred**: the tables for two, three, five and six players, and bidding without looking at the hand (blind misère).
-- [ ] **Tarok**: the game for four with a called king; announcing bonuses and doubling them (*kontra*); bidding a valat; *radli*, the double games owed after a klop; and laying taroks away face up.
+- [ ] **Zole**: what small zole pays (6 or 7), and forgetting the pools left after the last deal, are the app's choices, as sources differ or say nothing.
+- [ ] **Jass**: Weis are announced automatically, so a player can't keep one quiet.
+- [ ] **Five Hundred**: the game for two, and bidding without looking at the hand (blind misère).
+- [ ] **Tarok**: the compulsory klop, and a bidder naming a higher game than the one that won the bidding.
 - [ ] **Scopa and Chkobba**: the player who cuts may keep a card or give it to the table (Chkobba); Scopone with all the cards dealt out; three players; regional captures and bonus cards.
 - [ ] **Casino**: at most three builds lie on the table at a time, of five cards each; Royal Casino, where court cards have numbers. No full rules for Suipi's builds were found, so it uses Casino's.
 - [ ] **Durak**: five and six players, the game for two pairs, and passing on by just showing a trump. With three or four players the first one out counts as the winner.

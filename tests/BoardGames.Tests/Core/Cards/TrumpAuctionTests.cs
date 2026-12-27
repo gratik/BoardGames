@@ -211,6 +211,7 @@ public class TrumpAuctionTests
         t = Read(board);
         Assert.Equal((SoloRules.BuryStage, 18), (t.Stage, t.Hands[2].Count));
         for (int k = 0; k < 2; k++) PlayCard(rules, board, rules.Moves(Read(board))[0]);
+        for (int k = 0; k < 3; k++) Call(rules, board, TarokRules.Done); // nobody announces anything
         t = Read(board);
         Assert.Equal((TrickRules.PlayStage, 1, 16), (t.Stage, t.Turn, t.Hands[2].Count));
     }
@@ -222,6 +223,7 @@ public class TrumpAuctionTests
         var board = Dealt(rules, 3);
         for (int k = 0; k < 2; k++) Call(rules, board, SoloRules.Pass);
         Call(rules, board, SoloRules.Pass + TarokRules.Without); // the dealer plays alone, and leads
+        for (int k = 0; k < 3; k++) Call(rules, board, TarokRules.Done); // nobody doubles it
         Arrange(board, t =>
         {
             for (int s = 0; s < 3; s++) t.Hands[s].Clear();

@@ -480,6 +480,12 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Under the Log** (2026-12-24): a rule set with the pillbug, which rolls the tiles beside it.
 - [x] **Tarneeb** (2026-12-24): redoubling in the Egyptian game, and a rule set for the Lebanese tables where everyone bids once and the dealer may take the bid over.
 - [x] **Briscola** (2026-12-24): five players with a secret partner (*briscola chiamata*), and partners see each other's last three cards.
+- [x] **Skat** (2026-12-27): jump bids, up to eight values ahead, and a table for four with the dealer sitting out (with a rule set of 8 deals).
+- [x] **Mariáš** (2026-12-27): the game, the seven and the hundred are doubled separately; the others may announce the seven or the hundred against; trumps "from the people"; a quiet seven that is beaten costs 1; and a rule set in which plain games are not played out.
+- [x] **Zole** (2026-12-27): a table for four with the dealer sitting out, giving up before the third trick, and two rule sets with pools.
+- [x] **Jass** (2026-12-27): three more forms as rule sets: Differenzler, Coiffeur and Sidi Barrani. Schieber now ends the moment a side reaches the target.
+- [x] **Five Hundred** (2026-12-27): tables for three (33 cards), five (a card is called for a secret partner) and six (three against three, 63 cards).
+- [x] **Tarok** (2026-12-27): the game for four with a called king and the solo games; announcing bonuses and doubling them (*kontra* up to 16 times); bidding a valat; radli, as two rule sets; and taroks laid away face up.
 
 ## Modern games (from 2026-12-24)
 

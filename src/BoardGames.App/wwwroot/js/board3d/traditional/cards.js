@@ -24,18 +24,18 @@ function plateText(n, pack) {
     return [WORDS[n % 100], number >= 0 ? `${number}` : '', suit >= 0 ? [...(pack === 'Latin' ? LATIN_SUITS : FRENCH_SUITS), 'no trumps'][suit] : ''].filter(Boolean).join(' ');
 }
 
-/** Where a seat sits, seen by the viewer: 0 near, 1 left, 2 far, 3 right; with five, two share the far edge, 4 on its left and 5 on its right. */
+/** Where a seat sits, seen by the viewer: 0 near, 1 left, 2 far, 3 right; with five, two share the far edge, 4 on its left and 5 on its right; with six, all of 4, 2 and 5 do. */
 function place(seat, state, mirror) {
     const n = state.players ?? 4, r = (seat - ((state.viewer ?? 1) - 1) + n) % n;
-    const at = n === 2 ? r * 2 : n === 3 ? [0, 1, 3][r] : n === 5 ? [0, 1, 4, 5, 3][r] : r;
+    const at = n === 2 ? r * 2 : n === 3 ? [0, 1, 3][r] : n === 5 ? [0, 1, 4, 5, 3][r] : n === 6 ? [0, 1, 4, 2, 5, 3][r] : r;
     return !mirror ? at : [0, 3, 2, 1, 5, 4][at];
 }
 const YAW = [0, Math.PI / 2, Math.PI, -Math.PI / 2, Math.PI, Math.PI];
 const atSide = p => p === 1 || p === 3;
-/** How far along the far edge its two players sit. */
-const HALF = 3.1;
+/** How far along the far edge its two players sit, and the outer two of three. */
+const HALF = 3.1, THIRD = 4.45;
 /** Turns a place worked out for the near seat round to another one; side seats sit further out along their edge. */
-const turn = (p, x, z) => p === 0 ? [x, z] : p === 2 ? [-x, -z] : p > 3 ? [-x + (p === 4 ? -HALF : HALF), -z] : p === 1 ? [z * 1.36, -x] : [-z * 1.36, x];
+const turn = (p, x, z, n = 5) => p === 0 ? [x, z] : p === 2 ? [-x, -z] : p > 3 ? [-x + (p === 4 ? -1 : 1) * (n === 6 ? THIRD : HALF), -z] : p === 1 ? [z * 1.36, -x] : [-z * 1.36, x];
 
 const TILE = { w: 0.74, h: 0.2, d: 1.04, inks: ['#1d1d20', '#c4262e', '#d18a12', '#1f5fb0'] };
 
@@ -81,15 +81,15 @@ export function cardMesh(f, pack, id, parent, y = 0) {
  * mirror: play goes to the right.
  */
 export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slots = 4, table, mirror = false, cloth = '#1f5a3a', border = '#d6b260', pattern, wood = ['#5a3418', '#2a160a'], stock = [-2.65, 1.9], turned = [-1.47, 1.9] }) {
-    const trick = (k, state) => { const p = place(k, state, mirror); return [...turn(p, 0, -1.15).map((v, a) => a ? v * 0.95 : v * 0.82), YAW[p]]; };
+    const trick = (k, state) => { const p = place(k, state, mirror); return [...turn(p, 0, -1.15, state.players === 6 ? 5 : 0).map((v, a) => a ? v * 0.95 : v * 0.82), YAW[p]]; };
     const spotOf = (k, state) => (table ?? trick)(k, state, trick);
     const of = (v, state) => typeof v === 'function' ? v(state) : v;
     const handAt = (seat, k, state) => {
         const across = of(perRow, state), step = Math.min(0.78, 10.4 / Math.max(1, across - 1));
         const p = place(seat, state, mirror), row = Math.floor(k / across), c = k % across, near = p === 0;
-        const s = near ? step : Math.min(step, (p > 3 ? 4.2 : 7.4) / Math.max(1, across - 1));
+        const s = near ? step : Math.min(step, (state.players === 6 && !atSide(p) ? 2.9 : p > 3 ? 4.2 : 7.4) / Math.max(1, across - 1));
         // The second row of the near hand lies behind the first, nearer the middle, so both show their corners.
-        const [x, z] = turn(p, (c - (across - 1) / 2) * s, -4.75 + row * (near ? 1.15 : 0.5));
+        const [x, z] = turn(p, (c - (across - 1) / 2) * s, -4.75 + row * (near ? 1.15 : 0.5), state.players);
         return [x, z, YAW[p], c * 0.004 + (near ? (3 - row) * 0.05 : row * 0.09), s];
     };
     return {
@@ -106,16 +106,18 @@ export function cardTable({ name, pack = 'French', hand = 13, perRow = hand, slo
                     g.addColorStop(0, 'rgba(255,245,215,0.10)'); g.addColorStop(1, 'rgba(0,0,0,0.38)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
                 },
             });
-            board.spot(STOCK, ...stock, W, D);
-            board.spot(TURNED, ...turned, W, D);
-            for (let k = 0; k < slots; k++) {
+            // With five or more, somebody's card in the trick lies where the stock would: it goes by the near player instead.
+            const full = (state.players ?? 4) > 4;
+            board.spot(STOCK, ...(full ? [-2.6, -2.95] : stock), W, D);
+            board.spot(TURNED, ...(full ? [-1.42, -2.95] : turned), W, D);
+            for (let k = 0; k < Math.max(slots, state.players ?? 4); k++) {
                 const [x, z, yaw = 0, lift = 0] = spotOf(k, state), across = Math.abs(Math.sin(yaw)) > 0.7;
                 board.spot(tableCell(k), x, z, across ? D : W, across ? W : D, lift);
             }
             for (let seat = 0; seat < (state.players ?? 4); seat++) {
                 const p = place(seat, state, mirror);
-                board.spot(PLATE + seat, ...(atSide(p) ? [p === 1 ? -4.45 : 4.45, 0] : turn(p, 0, -3.15)), 1.7, 0.6);
-                board.spot(PILE + seat, ...(atSide(p) ? [p === 1 ? -4.4 : 4.4, p === 1 ? -2.0 : 2.0] : turn(p, p > 3 ? 1.6 : 4.1, -3.0)), atSide(p) ? D : W, atSide(p) ? W : D);
+                board.spot(PLATE + seat, ...(atSide(p) ? [p === 1 ? -4.45 : 4.45, 0] : turn(p, 0, -3.15, state.players)), 1.7, 0.6);
+                board.spot(PILE + seat, ...(atSide(p) ? [p === 1 ? -4.4 : 4.4, p === 1 ? -2.0 : 2.0] : turn(p, p > 3 || p === 2 && state.players === 6 ? 1.4 : 4.1, -3.0, state.players)), atSide(p) ? D : W, atSide(p) ? W : D);
                 for (let k = 0; k < of(hand, state); k++) {
                     const [x, z, , lift, s] = handAt(seat, k, state);
                     board.spot(handCell(seat, k), x, z, atSide(p) ? D : s, atSide(p) ? s : D, lift);

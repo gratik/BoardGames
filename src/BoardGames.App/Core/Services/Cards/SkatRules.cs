@@ -6,7 +6,7 @@ using BoardGames.App.Core.Models;
 namespace BoardGames.App.Core.Services.Cards;
 
 /// <summary>
-/// Skat, Germany's national card game, for three, by the official rules as Pagat gives them:
+/// Skat, Germany's national card game, for three (or four, the dealer sitting out), by the official rules as Pagat gives them:
 /// <list type="bullet">
 /// <item>32 cards: ten each and two in the skat. Middlehand bids to forehand, then rearhand to whoever is left, along
 /// the values a game can have (18, 20, 22…). The last one in plays alone against the other two.</item>
@@ -22,10 +22,12 @@ public sealed class SkatRules(Random random) : SoloRules(random)
 {
     public SkatRules() : this(new Random()) { }
 
-    public static readonly int[] PlayerCounts = [3];
-    public static readonly string[] Variants = ["6 deals", "12 deals", "24 deals"];
+    public static readonly int[] PlayerCounts = [3, 4];
+    public static readonly string[] Variants = ["6 deals", "12 deals", "24 deals", "8 deals"];
     public const int SkatStage = 4, NameStage = 5;
-    public const int Yes = 101, Raise = 102, TakeSkat = 103, Hand = 104, NameGame = 120;
+    public const int Yes = 101, Raise = 102, Jump = 200, TakeSkat = 103, Hand = 104, NameGame = 120;
+    /// <summary>How many values ahead the bidder may jump (codes from <see cref="Jump"/> + 1 on).</summary>
+    public const int Furthest = 8;
     /// <summary>Contracts: 1 to 4 for ♠ ♥ ♦ ♣ (suit + 1), grand, null and null open.</summary>
     public const int Grand = 5, Null = 6, NullOpen = 7;
     // Asking says whose turn it is to raise; the other one answers.
@@ -37,9 +39,9 @@ public sealed class SkatRules(Random random) : SoloRules(random)
     public static readonly int[] Values = [18, 20, 22, 23, 24, 27, 30, 33, 35, 36, 40, 44, 45, 46, 48, 50, 54, 55, 59, 60, 63, 66, 70, 72, 77, 80, 81, 84, 88, 90, 96, 99, 100, 108, 110, 117, 120, 121, 126, 130, 132, 135, 140, 143, 144, 150, 153, 154, 156, 160, 162, 165, 168, 170, 176, 180, 187, 192, 198, 204, 216, 240, 264];
 
     public override GameType Type => GameType.Skat;
-    protected override bool PlaysWith(int players) => players == 3;
+    protected override bool PlaysWith(int players) => players is 3 or 4;
     protected override IReadOnlyList<int> PackCards => AllCards;
-    public override int Deals(CardTable t) => t.Variant switch { 1 => 12, 2 => 24, _ => 6 };
+    public override int Deals(CardTable t) => t.Variant switch { 1 => 12, 2 => 24, 3 => 8, _ => 6 };
 
     private static bool IsNull(CardTable t) => Contract(t) is Null or NullOpen;
     public override int Trumps(CardTable t) => IsNull(t) ? -1 : 4;
@@ -54,17 +56,19 @@ public sealed class SkatRules(Random random) : SoloRules(random)
     protected override bool Avoids(CardTable t, int seat) => IsNull(t) && seat == Declarer(t);
     protected override bool IsSecretNumber(int number) => number == MatadorsAt;
 
-    private static int Bid(CardTable t) => t.Numbers[BidAt] == 0 ? 0 : Values[t.Numbers[BidAt] - 1];
+    public static int Bid(CardTable t) => t.Numbers[BidAt] == 0 ? 0 : Values[t.Numbers[BidAt] - 1];
 
     protected override void DealHand(CardTable t, Random rng)
     {
         var pack = Shuffle(AllCards, rng);
-        for (int k = 1; k <= 3; k++) t.Hands[(t.Dealer + k) % 3].AddRange(Take(pack, 10));
+        SitOut(t);
+        int fore = t.Next(t.Dealer);
+        foreach (int s in new[] { fore, t.Next(fore), t.Next(t.Next(fore)) }) t.Hands[s].AddRange(Take(pack, 10));
         t.Stock.AddRange(pack);
         t.Stage = BidStage;
         // Middlehand asks forehand first.
-        t.Numbers[AskerAt] = t.Turn = (t.Dealer + 2) % 3;
-        t.Numbers[AnswererAt] = t.Next(t.Dealer);
+        t.Numbers[AskerAt] = t.Turn = t.Next(fore);
+        t.Numbers[AnswererAt] = fore;
     }
 
     protected override IReadOnlyList<int> Calls(CardTable t)
@@ -73,7 +77,8 @@ public sealed class SkatRules(Random random) : SoloRules(random)
         {
             case BidStage:
                 if (t.Numbers[AskedAt] == 1) return [Pass, Yes];
-                return t.Numbers[BidAt] < Values.Length ? [Pass, Raise] : [Pass];
+                int left = Values.Length - t.Numbers[BidAt];
+                return left == 0 ? [Pass] : t.Numbers[AskerAt] == t.Numbers[AnswererAt] ? [Pass, Raise] : [Pass, Raise, .. Enumerable.Range(1, Math.Min(Furthest, left - 1)).Select(k => Jump + k)];
             case SkatStage: return [TakeSkat, Hand];
             case NameStage:
                 var names = new List<int>();
@@ -112,10 +117,10 @@ public sealed class SkatRules(Random random) : SoloRules(random)
 
     private static void Auction(CardTable t, int code)
     {
-        int asker = t.Numbers[AskerAt], answerer = t.Numbers[AnswererAt], rear = t.Dealer;
-        if (code == Raise)
+        int asker = t.Numbers[AskerAt], answerer = t.Numbers[AnswererAt], rear = t.Next(t.Next(t.Next(t.Dealer)));
+        if (code is Raise or > Jump)
         {
-            t.Numbers[BidAt]++;
+            t.Numbers[BidAt] += code == Raise ? 1 : code - Jump + 1;
             t.Plates[asker] = CardWords.Plate("bid", Bid(t));
             if (answerer == asker) { Play(asker); return; } // the last one left takes 18
             t.Numbers[AskedAt] = 1;
@@ -147,7 +152,7 @@ public sealed class SkatRules(Random random) : SoloRules(random)
         void Play(int seat)
         {
             SetDeclarer(t, seat);
-            for (int s = 0; s < 3; s++) t.Plates[s] = s == seat ? CardWords.Plate("bid", Bid(t)) : 0;
+            for (int s = 0; s < t.Players; s++) t.Plates[s] = s == seat ? CardWords.Plate("bid", Bid(t)) : 0;
             t.Stage = SkatStage;
             t.Turn = seat;
         }
@@ -193,7 +198,7 @@ public sealed class SkatRules(Random random) : SoloRules(random)
 
     protected override double Value(CardTable t, int seat)
     {
-        double others = Enumerable.Range(0, 3).Where(s => s != seat).Average(t.Score);
+        double others = Enumerable.Range(0, t.Players).Where(s => s != seat).Average(t.Score);
         return t.Score(seat) - others + (IsNull(t) || Declarer(t) < 0 ? 0 : SidePoints(t, seat) * 0.05);
     }
 
@@ -250,7 +255,7 @@ public sealed class SkatRules(Random random) : SoloRules(random)
             case BidStage:
                 int next = t.Numbers[AskedAt] == 1 ? Bid(t) : Values[Math.Min(t.Numbers[BidAt], Values.Length - 1)];
                 bool able = Enumerable.Range(1, Null).Any(g => Chance(hand, g) >= (g == Null ? 0.75 : 0.5) && (g == Null ? 23 : Base[g] * (Matadors(hand, g) + 1)) >= next);
-                return able ? moves[^1] : Pass;
+                return !able ? Pass : t.Numbers[AskedAt] == 1 ? Yes : moves.Contains(Raise) ? Raise : Pass;
             case SkatStage:
                 var plan = Best(hand, Bid(t));
                 return plan.Chance >= 0.95 ? Hand : TakeSkat;
@@ -268,6 +273,7 @@ public sealed class SkatRules(Random random) : SoloRules(random)
 
     protected override IReadOnlyList<int> Candidates(CardTable t, IReadOnlyList<int> moves, Random rng)
     {
+        if (t.Stage == BidStage) return [.. moves.Where(m => m < Jump)];
         if (t.Stage == NameStage)
         {
             var hand = t.Hands[t.Turn];
@@ -286,13 +292,13 @@ public sealed class SkatRules(Random random) : SoloRules(random)
 
     protected override string Label(CardTable t, int code) => code switch
     {
-        Pass => "Pass", Yes => $"Yes to {Bid(t)}", Raise => $"Bid {Values[t.Numbers[BidAt]]}", TakeSkat => "Take the skat", Hand => "Play from the hand",
+        Pass => "Pass", Yes => $"Yes to {Bid(t)}", Raise => $"Bid {Values[t.Numbers[BidAt]]}", > Jump and < Bury => $"Jump to {Values[t.Numbers[BidAt] + code - Jump]}", TakeSkat => "Take the skat", Hand => "Play from the hand",
         _ => (code - NameGame) / 4 is var g && g <= 4 ? $"{Card.Suits[g - 1]} {Capital(GameName(g))}{Announced[(code - NameGame) % 4]}" : $"{Capital(GameName(g))}{Announced[(code - NameGame) % 4]}",
     };
 
     protected override string TellCall(CardTable before, CardTable after, int code) => code switch
     {
-        Pass => "passes", Yes => $"says yes to {Bid(before)}", Raise => $"bids {Bid(after)}", TakeSkat => "takes up the skat", Hand => "plays from the hand",
+        Pass => "passes", Yes => $"says yes to {Bid(before)}", Raise => $"bids {Bid(after)}", > Jump and < Bury => $"jumps to {Bid(after)}", TakeSkat => "takes up the skat", Hand => "plays from the hand",
         >= Bury => "lays a card in the skat",
         _ => $"plays {GameName((code - NameGame) / 4)}{Announced[(code - NameGame) % 4]}",
     };

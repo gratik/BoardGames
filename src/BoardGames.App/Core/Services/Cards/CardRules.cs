@@ -92,6 +92,10 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     protected virtual int ThinkMs => 450;
     /// <summary>Whether the seats opposite each other play together, with this many players.</summary>
     protected virtual bool Partners(int players) => false;
+    /// <summary>The same for a table, where the rule set decides.</summary>
+    protected virtual bool Partners(CardTable t) => Partners(t.Players);
+    /// <summary>The names of the side that has won, for a side of partners.</summary>
+    protected virtual string SideNames(CardTable t, int seat, Func<int, string> name) => $"{name(seat)} and {name(seat + 2)}";
     protected virtual string DealLabel => "🃏 Shuffle and deal";
     /// <summary>How a cell of the table reads, when the game knows better than "on the table".</summary>
     protected virtual string? TableWord(int slot) => null;
@@ -256,7 +260,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
         if (CheckResult(board) == GameResult.InProgress) return null;
         var t = CardTable.Load(board);
         string N(int seat) => name((Player)(seat + 1));
-        string who = Winner(t) is var w and >= 0 ? Partners(t.Players) ? $"{N(w)} and {N(w + 2)} win. " : $"{N(w)} wins. " : "";
+        string who = Winner(t) is var w and >= 0 ? Partners(t) ? $"{SideNames(t, w, N)} win. " : $"{N(w)} wins. " : "";
         return Trim($"{who}{HandText(t, N)} {ScoreText(t, N)}");
     }
 
