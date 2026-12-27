@@ -79,7 +79,7 @@
     {
         bool playing = Engine.Result == GameResult.InProgress;
         bool active = playing && (Engine.Rules is BoardGames.App.Core.Interfaces.IHostedPlay ? Engine.GameType == GameType.KnowYourOnions && KnowYourOnionsRules.Answering(Engine.Board) == side : Engine.CurrentPlayer == side);
-        bool won = Engine.Result.WonBy(side);
+        bool won = Engine.WonBy(side);
         // Pieces this player took are the ones the other side lost (two-player games only).
         var taken = side == Player.X ? _lostO : side == Player.O ? _lostX : [];
         var takenOwner = side == Player.X ? Player.O : Player.X;
@@ -139,7 +139,7 @@
 
     private string StatusText => Solo ? SoloText : Engine.Result switch
     {
-        var r when r.Winner() != Player.None => $"{NameOf(r.Winner())} wins!{Because} 🎉",
+        var r when r.Winner() != Player.None => $"{Engine.WinnerNames(NameOf)} {(Engine.WinnerNames(NameOf) == NameOf(r.Winner()) ? "wins" : "win")}!{Because} 🎉",
         GameResult.SharedWin => $"Everyone wins! {Engine.ResultReason}",
         GameResult.SharedLoss => $"Everyone loses. {Engine.ResultReason}",
         GameResult.Draw  => Engine.ResultReason is { } reason ? $"Draw — {reason.ToLowerInvariant()}" : "It's a draw!",

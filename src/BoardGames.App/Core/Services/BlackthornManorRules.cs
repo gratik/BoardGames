@@ -11,7 +11,8 @@ namespace BoardGames.App.Core.Services;
 /// Blackthorn Manor: who took the emerald, what is it hidden in, and in which room? A game of questions for 2 to 6, in the
 /// manner of Cluedo. The game itself is in <see cref="Mystery"/>; this keeps it on the grid and turns clicks into plays.
 /// <para>
-/// 30×30 grid. Rows 0 to 15: the squares of the house, empty, only to be clicked. Row 16: where the six people are (place + 1), the
+/// 30×30 grid. Rows 0 to 15: the squares of the house, empty, only to be clicked; right of them, from column 22, the marks each
+/// player has made in their own notebook, 21 cells a player (a digit from 0 to 3 for each player there is a column for). Row 16: where the six people are (place + 1), the
 /// dice (6 and 7) and, once it is over, the answer (from 9); then the cards left over, which lie open (from 12). Row 17: the 21 cards as a list to click. Rows 18 to 20: the
 /// hands, ten cells a player. Rows 21 to 26, a player each: their notes on each card (0 to 20), how many cards (21), whether
 /// they are out (22) and the card just shown to them (23). Rows 27 and 28: the questions. Row 29: the bookkeeping, the
@@ -26,11 +27,14 @@ public sealed class BlackthornManorRules(Random random) : TableGame(random)
     private const int PhaseCell = State, TurnOf = State + 1, PersonCell = State + 2, ThingCell = State + 3, RoundsCell = State + 4, MovedCell = State + 5, AnswerCells = State + 20, SeedCell = State + 23;
     /// <summary>What the player to act has clicked in the list, each + 1: a person, a thing and a room; and whether they are about to name the thief.</summary>
     public const int PickCells = State + 6, NamingCell = State + 9;
+    /// <summary>1 while the player to act is marking the notebook, or 2 + the card they are marking.</summary>
+    public const int MarkingCell = State + 10;
     /// <summary>Who showed a card to the last question, + 1, or 9 for nobody.</summary>
     public const int ShownByCell = State + 13;
-    public const int RollFrom = 10_000, PassageFrom = 10_001, StayFrom = 10_002, AskFrom = 10_003, EndFrom = 10_004, NameFrom = 10_005, SureFrom = 10_006, BackFrom = 10_007;
+    public const int RollFrom = 10_000, PassageFrom = 10_001, StayFrom = 10_002, AskFrom = 10_003, EndFrom = 10_004, NameFrom = 10_005, SureFrom = 10_006, BackFrom = 10_007, MarkFrom = 10_008, MarkedFrom = 10_020;
 
     public static readonly int[] PlayerCounts = [2, 3, 4, 5, 6];
+    public static readonly string[] Variants = ["People can be walked past", "People block the way, and all cards are dealt"];
 
     public override GameType Type => GameType.BlackthornManor;
     protected override int GridSize => Size;
@@ -40,6 +44,11 @@ public sealed class BlackthornManorRules(Random random) : TableGame(random)
     private static int PlaceOf(int cell) => cell / Size * Wide + cell % Size;
     public static int HandCell(Player p, int k) => HandCells + ((int)p - 1) * 10 + k;
     public static int NoteCell(Player p, int k) => NoteCells + ((int)p - 1) * Size + k;
+
+    /// <summary>A player's own marks on a card.</summary>
+    public static int MarkCell(Player p, int card) => (((int)p - 1) * AllCards + card) is var k ? k / 8 * Size + Wide + k % 8 : 0;
+    private static readonly string[] Marks = ["nothing", "?", "✔", "✕"];
+    private static int MarkOf(Board board, Player p, int card, int about) => board.GetCount(MarkCell(p, card)) >> 2 * about & 3;
 
     // ── To and from the grid ────────────────────────────────────────
 
@@ -51,7 +60,7 @@ public sealed class BlackthornManorRules(Random random) : TableGame(random)
         int turn = C(TurnOf), n = all.Count;
         var g = new Mystery
         {
-            N = n, Turn = turn, Actor = (int)ToAct(board) - 1, Now = (Phase)C(PhaseCell), DieA = C(DiceCells), DieB = C(DiceCells + 1), Person = C(PersonCell), Thing = C(ThingCell), Rounds = C(RoundsCell),
+            N = n, Strict = board.Variant == 1, Turn = turn, Actor = (int)ToAct(board) - 1, Now = (Phase)C(PhaseCell), DieA = C(DiceCells), DieB = C(DiceCells + 1), Person = C(PersonCell), Thing = C(ThingCell), Rounds = C(RoundsCell),
             Place = [.. Row(PeopleCells, People)], Moved = [.. all.Select((_, q) => (C(MovedCell) >> q & 1) == 1)], Out = [.. all.Select(p => C(NoteCell(p, 22)) == 1)], Hand = [.. all.Select(p => Row(HandCell(p, 0), 10))],
             Open = Row(OpenCells, 4), Answer = [.. Row(AnswerCells, 3)], LastShown = C(NoteCell((Player)(turn + 1), 23)) - 1, Seen = new int[n, AllCards],
             Asked = [.. Row(AskedCells, MostAsked).Select(x => new Question(x / 2268, x / 378 % 6, FirstThing + x / 63 % 6, FirstRoom + x / 7 % 9, x % 7 - 1))]
@@ -113,7 +122,7 @@ public sealed class BlackthornManorRules(Random random) : TableGame(random)
     protected override void Deal(Board board, Random rng)
     {
         board.SetCount(SeedCell, 1 + rng.Next(1_000_000_000));
-        Write(board, Mystery.Deal(PlayersIn(board), rng));
+        Write(board, Mystery.Deal(PlayersIn(board), rng, board.Variant == 1));
     }
 
     private static int[] Picks(Board board) => [.. Enumerable.Range(0, 3).Select(k => board.GetCount(PickCells + k) - 1)];
@@ -122,6 +131,7 @@ public sealed class BlackthornManorRules(Random random) : TableGame(random)
     {
         bool naming = board.GetCount(NamingCell) == 1;
         var g = Read(board);
+        if (board.GetCount(MarkingCell) > 0) { for (int c = 0; c < AllCards; c++) into.Add((-1, ListCells + c)); return; }
         if (naming || g.Now == Phase.Ask) { for (int c = 0; c < (naming ? AllCards : FirstRoom); c++) into.Add((-1, ListCells + c)); return; }
         foreach (var m in g.Options())
         {
@@ -140,6 +150,14 @@ public sealed class BlackthornManorRules(Random random) : TableGame(random)
             yield break;
         }
         var g = Read(board);
+        if (board.GetCount(MarkingCell) is var marking and > 0)
+        {
+            if (marking > 1)
+                for (int q = 0; q < g.N; q++)
+                    yield return new GameAction($"{(q == (int)player - 1 ? "You" : q == 0 ? "X" : q == 1 ? "O" : $"Player {q + 1}")}: {Marks[(MarkOf(board, player, marking - 2, q) + 1) % 4]}", MarkedFrom + q, 0);
+            yield return new GameAction("Close the notebook", BackFrom, 0, Primary: true);
+            yield break;
+        }
         switch (g.Now)
         {
             case Phase.Start:
@@ -147,6 +165,7 @@ public sealed class BlackthornManorRules(Random random) : TableGame(random)
                 if (g.RoomNow >= 0 && Mystery.PassageFrom(g.RoomNow) is var to and >= 0) yield return new GameAction($"Secret passage to the {CardNames[FirstRoom + to].ToLowerInvariant()}", PassageFrom, 0);
                 yield return new GameAction("Roll the dice", RollFrom, 0, Primary: true);
                 yield return new GameAction("Name the thief", NameFrom, 0);
+                yield return new GameAction("Write in the notebook", MarkFrom, 0);
                 break;
             case Phase.Ask:
                 if (pick[0] >= 0 && pick[1] >= 0) yield return new GameAction($"Was it {CardNames[pick[0]]}, {In(pick[1])}?", AskFrom, 0, Primary: true);
@@ -154,6 +173,7 @@ public sealed class BlackthornManorRules(Random random) : TableGame(random)
             case Phase.Done:
                 yield return new GameAction("End turn", EndFrom, 0, Primary: true);
                 yield return new GameAction("Name the thief", NameFrom, 0);
+                yield return new GameAction("Write in the notebook", MarkFrom, 0);
                 break;
         }
     }
@@ -161,14 +181,24 @@ public sealed class BlackthornManorRules(Random random) : TableGame(random)
     protected override void Play(Board board, int from, int to, Player player)
     {
         if (from == NameFrom) { board.SetCount(NamingCell, 1); return; }
+        if (from == MarkFrom) { board.SetCount(MarkingCell, 1); return; }
+        if (from is >= MarkedFrom and < MarkedFrom + People)
+        {
+            // The mark for one player steps on: nothing, ?, a tick, a cross.
+            int about = from - MarkedFrom, card = board.GetCount(MarkingCell) - 2, cell = MarkCell(player, card);
+            int marks = board.GetCount(cell) & ~(3 << 2 * about) | (MarkOf(board, player, card, about) + 1) % 4 << 2 * about;
+            Set(board, cell, player, PieceType.Pawn, marks);
+            return;
+        }
         if (from == BackFrom)
         {
-            for (int k = 0; k < 4; k++) board.SetCount(PickCells + k, 0);
+            for (int k = 0; k < 5; k++) board.SetCount(PickCells + k, 0);
             return;
         }
         if (from == -1 && to >= ListCells && to < ListCells + AllCards)
         {
             int card = to - ListCells;
+            if (board.GetCount(MarkingCell) > 0) { board.SetCount(MarkingCell, card + 2); return; }
             board.SetCount(PickCells + (card < FirstThing ? 0 : card < FirstRoom ? 1 : 2), card + 1);
             return;
         }
@@ -205,7 +235,7 @@ public sealed class BlackthornManorRules(Random random) : TableGame(random)
 
     protected override int Choose(Board board, Player player, Difficulty difficulty)
     {
-        if (board.GetCount(NamingCell) == 1) return Encode(BackFrom, 0);
+        if (board.GetCount(NamingCell) == 1 || board.GetCount(MarkingCell) > 0) return Encode(BackFrom, 0);
         var g = Read(board);
         var m = g.Pick(Random, difficulty switch { Difficulty.Easy => 0, Difficulty.Medium => 1, _ => 2 });
         int Click(int cell) => Encode(-1, cell);
@@ -232,6 +262,8 @@ public sealed class BlackthornManorRules(Random random) : TableGame(random)
         var g = Read(board);
         string By(int q) => name((Player)(q + 1));
         if (board.GetCount(NamingCell) == 1) return "Click a person, a thing and a room in your notebook. If you are wrong you are out!";
+        if (board.GetCount(MarkingCell) is var marking and > 0)
+            return marking == 1 ? "Click a line in your notebook to write on it. Only you see your marks." : $"{CardNames[marking - 2]}: press a player to change your mark for them.";
         switch (g.Now)
         {
             case Phase.Start: return g.Moved[g.Turn] ? $"Someone's question has called you to the {CardNames[FirstRoom + g.RoomNow].ToLowerInvariant()}. Ask there, or move on." : "Roll the dice to walk through the house.";
@@ -260,7 +292,8 @@ public sealed class BlackthornManorRules(Random random) : TableGame(random)
             case AskFrom: return $"Asks: {CardNames[pick[0]]}, {In(pick[1])}, {Where(FirstRoom + g.RoomNow)}?{(after.GetCount(PhaseCell) == (int)Phase.Done ? after.GetCount(ShownByCell) == 9 ? " Nobody can say no" : " A card is shown" : "")}";
             case EndFrom: return "Ends the turn";
             case NameFrom: return "Is about to name the thief";
-            case BackFrom: return "Thinks again";
+            case BackFrom: return before.GetCount(MarkingCell) > 0 ? "Closes the notebook" : "Thinks again";
+            case MarkFrom or >= MarkedFrom and < MarkedFrom + People: return "Writes in the notebook";
             case SureFrom: return $"Names {CardNames[pick[0]]}, {In(pick[1])}, {Where(pick[2])}: {(StageOf(after) == Stage.Over && after.GetCount(TurnOf) == g.Turn ? "right!" : "wrong, and out")}";
         }
         if (to >= ListCells && to < HandCells) return "Looks through the notebook";
@@ -281,6 +314,7 @@ public sealed class BlackthornManorRules(Random random) : TableGame(random)
 
     public override string Label(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
+        if (cell < PeopleCells && cell % Size >= Wide) return piece == PieceType.None || !visible ? "" : $"Your marks on {CardNames[(cell / Size * 8 + cell % Size - Wide) % AllCards]}: {OwnMarks(count)}";
         if (cell < PeopleCells) return cell % Size < Wide && (Corridor(PlaceOf(cell)) || RoomOf(PlaceOf(cell)) >= 0) ? SquareName(PlaceOf(cell)) : "";
         if (piece == PieceType.None) return "";
         if (cell < DiceCells) return $"{CardNames[cell - PeopleCells]}: {SquareName(count - 1)}";
@@ -293,6 +327,8 @@ public sealed class BlackthornManorRules(Random random) : TableGame(random)
         int col = cell % Size;
         return col < AllCards ? $"Notes on {CardNames[col]}: {Notes(count - 1)}" : col == 21 ? $"{count} cards" : col == 22 ? count == 1 ? "Out" : "" : count > 0 ? $"Shown to you: {CardNames[count - 1]}" : "";
     }
+
+    private static string OwnMarks(int marks) => marks == 0 ? "none" : string.Join(", ", Enumerable.Range(0, People).Where(q => (marks >> 2 * q & 3) > 0).Select(q => $"player {q + 1} {Marks[marks >> 2 * q & 3]}"));
 
     private static string Notes(int code)
     {

@@ -19,23 +19,25 @@ namespace BoardGames.App.Core.Services;
 /// <item>A side that has nothing left on the track and throws 3 and 6 enters every coin it holds on the ninth place, if
 /// that is empty.</item>
 /// <item>The first to bring all nine off the end wins.</item>
+/// <item>Four play in two pairs, partners opposite and sharing nine coins.</item>
 /// </list>
 /// </summary>
 public sealed class ShoRules(Random random) : ThrowRace(random)
 {
     public ShoRules() : this(new Random()) { }
 
-    public static readonly int[] PlayerCounts = [2, 3];
+    public static readonly int[] PlayerCounts = [2, 3, 4];
     public const int Coins = 9, Length = 64, PaRa = 2;
     // Own numbers: whether each seat has entered before (0–3), and whether the last throw was a 3 and a 6.
     private const int CrookedAt = 4;
 
     public override GameType Type => GameType.Sho;
-    protected override bool PlaysWith(int players) => players is 2 or 3;
+    protected override bool PlaysWith(int players) => players is >= 2 and <= 4;
+    protected override bool InPairs(RaceState s) => s.Players == 4;
     protected override int Falls => 36;
     protected override string ThrowLabel => "🎲 Slam the dice down";
 
-    protected override void Begin(RaceState s) { for (int p = 0; p < s.Players; p++) s.Home[p] = Coins; }
+    protected override void Begin(RaceState s) { for (int p = 0; p < Sides(s); p++) s.Home[p] = Coins; }
 
     public static (int A, int B) Dice(int fall) => (fall / 6 + 1, fall % 6 + 1);
 
@@ -51,7 +53,7 @@ public sealed class ShoRules(Random random) : ThrowRace(random)
 
     protected override List<RaceMove> Moves(RaceState s)
     {
-        int seat = s.Turn, hand = RaceState.HomeStart + seat;
+        int seat = Side(s), hand = RaceState.HomeStart + seat;
         bool none = s.OnTrack(seat) == 0;
         var ways = s.Pending.Distinct().Select(v => (int[])[v]).ToList();
         if (s.Pending.Count > 1) ways.Add([.. s.Pending]);
@@ -73,7 +75,7 @@ public sealed class ShoRules(Random random) : ThrowRace(random)
 
     protected override bool Go(RaceState s, RaceMove move)
     {
-        int seat = s.Turn, n;
+        int seat = Side(s), n;
         bool none = s.OnTrack(seat) == 0, entering = move.From >= RaceState.HomeStart;
         int there = move.To < Length ? s.Owner[move.To] : -1;
         bool kills = there >= 0 && there != seat, joins = there == seat;
@@ -92,7 +94,7 @@ public sealed class ShoRules(Random random) : ThrowRace(random)
         return joins || kills && !(entering && none);
     }
 
-    protected override int Winner(RaceState s) => Array.IndexOf(s.Done, Coins, 0, s.Players);
+    protected override int Winner(RaceState s) => Array.IndexOf(s.Done, Coins, 0, Sides(s));
 
     private static readonly double[] Odds = [0, 0, 1 / 36.0, 2 / 36.0, 3 / 36.0, 4 / 36.0, 5 / 36.0, 6 / 36.0, 5 / 36.0, 4 / 36.0, 3 / 36.0, 2 / 36.0, 1 / 36.0];
 
@@ -112,5 +114,5 @@ public sealed class ShoRules(Random random) : ThrowRace(random)
 
     protected override string PieceWord(int n) => n == 1 ? "a coin" : $"{n} coins";
     protected override string PlaceWord(RaceState s, int place) => $"shell {place + 1}";
-    protected override string Rule(RaceState s) => s.OnTrack(s.Turn) == 0 ? "Enter your coins." : "Enter a coin, or move a stack on.";
+    protected override string Rule(RaceState s) => s.OnTrack(Side(s)) == 0 ? "Enter your coins." : "Enter a coin, or move a stack on.";
 }

@@ -31,6 +31,8 @@ public sealed class GrumpyDonkeyRules(Random random) : TableGame(random)
     public const double LoadCost = 1.5, TiltCost = 5;
 
     public static readonly int[] PlayerCounts = [2, 3, 4];
+    public static readonly string[] Variants = ["A different temper each game", "Easy-going donkey", "Touchy donkey", "The saddle is loaded first"];
+    private const int Saddle = 4;
 
     /// <summary>What there is to load, by number from 1.</summary>
     public static readonly (string Name, int Weight)[] Load =
@@ -58,9 +60,10 @@ public sealed class GrumpyDonkeyRules(Random random) : TableGame(random)
         public int Weight, Side, End, Left; // Left: a bit for each thing still on the sand
         public long Filled;                 // two bits a place: how many things are there
         public double Patience;
+        public bool SaddleFirst;
 
         public readonly int At(int place) => (int)(Filled >> 2 * place & 3);
-        public readonly bool Room(int place) => At(place) < Deep;
+        public readonly bool Room(int place) => At(place) < Deep && (!SaddleFirst || Filled != 0 || place == Saddle);
 
         public readonly Burden With(int thing, int place)
         {
@@ -79,7 +82,7 @@ public sealed class GrumpyDonkeyRules(Random random) : TableGame(random)
 
     public static Burden Read(Board board)
     {
-        var b = new Burden { Patience = board.GetCount(PatienceCell) };
+        var b = new Burden { Patience = board.GetCount(PatienceCell), SaddleFirst = board.Variant == 3 };
         for (int place = 0; place < Places; place++)
             for (int level = 0; level < Deep; level++)
                 if (board.GetCount(BackCell(place, level)) is var t and > 0) b = b.With(t, place);
@@ -115,7 +118,8 @@ public sealed class GrumpyDonkeyRules(Random random) : TableGame(random)
 
     protected override void Deal(Board board, Random rng)
     {
-        board.SetCount(PatienceCell, 62 + rng.Next(17));
+        // Everything together, perfectly balanced, comes to 58.5.
+        board.SetCount(PatienceCell, board.Variant switch { 1 => 76 + rng.Next(9), 2 => 44 + rng.Next(11), _ => 62 + rng.Next(17) });
         SetTurn(board, (Player)(rng.Next(PlayersIn(board)) + 1));
     }
 
@@ -275,7 +279,7 @@ public sealed class GrumpyDonkeyRules(Random random) : TableGame(random)
         string donkey = $"The donkey is {Mood(b)} and {Lean(b)}.";
         if (thing == 0) return $"Pick something from the sand. {donkey}";
         string what = char.ToUpperInvariant(Load[thing].Name[0]) + Load[thing].Name[1..] + $", weight {Load[thing].Weight}";
-        if (Landing(board) is not (var to and >= 0)) return $"{what}. Now click where it goes on the donkey. {donkey}";
+        if (Landing(board) is not (var to and >= 0)) return $"{what}. {(b.SaddleFirst && b.Filled == 0 ? "The first thing goes on the saddle: click it." : "Now click where it goes on the donkey.")} {donkey}";
         var after = b.With(thing, to % Size);
         return $"{what}, {PlaceNames[to % Size]}: that leaves it {Lean(after)}. {Room(Highest(after, thing))}.";
     }

@@ -2,7 +2,9 @@
 // BlackthornManorRules, and the house Mystery.
 import { startBoard, speckle, slab, swapPieces, flyIn, hop, roundRect, text } from './kit.js';
 
-const N = 30, PEOPLE = 16 * N, DICE = PEOPLE + 6, FOUND = PEOPLE + 9, OPEN = PEOPLE + 12, LIST = 17 * N, HAND = 18 * N, NOTES = 21 * N, PICK = 29 * N + 6;
+const N = 30, PEOPLE = 16 * N, DICE = PEOPLE + 6, FOUND = PEOPLE + 9, OPEN = PEOPLE + 12, LIST = 17 * N, HAND = 18 * N, NOTES = 21 * N, PICK = 29 * N + 6, MARKING = PICK + 4;
+/** Where a player's own marks on a card are kept, right of the house. */
+const markCell = (seat, c) => { const k = (seat - 1) * 21 + c; return Math.floor(k / 8) * N + 22 + k % 8; };
 const W = 22.6, D = 15, S = 0.645, WIDE = 22, HIGH = 16, LEFT = -11.05, TOP = 7.25, ROW = 0.555;
 const PLAN = [
     'AAAAAA..BBBBBB...CCCCC', 'AAAAAA..BBBBBB...CCCCC', 'AAAAAA..BBBBBB...CCCCC', 'AAAAA...BBBBBB...CCCCC', '........BBBBBB........', '......................',
@@ -120,9 +122,12 @@ function piece(f, kind, owner, variant) {
     if (k === 'note') {
         const plane = B.MeshBuilder.CreateGround('notes', { width: 3.84, height: ROW }, f.scene);
         plane.position.y = 0.008; plane.parent = root;
-        plane.material = f.mats.canvas(`manor-note-${n}`, 384, 56, (ctx, cw, ch) => {
+        const marks = +b;
+        plane.material = f.mats.canvas(`manor-note-${n}-${marks}`, 384, 56, (ctx, cw, ch) => {
             ctx.clearRect(0, 0, cw, ch);
             for (let q = 0, code = n; code > 0; q++, code = Math.floor(code / 3)) if (code % 3) text(ctx, code % 3 === 2 ? '✔' : '✕', 32 + q * 64, ch / 2, code % 3 === 2 ? 44 : 30, code % 3 === 2 ? '#1f7a3a' : 'rgba(150,50,40,0.6)', { font: 'sans-serif' });
+            // The player's own, in blue pencil, small beside what the notebook knows.
+            for (let q = 0; q < 6; q++) { const m = marks >> 2 * q & 3, known = Math.floor(n / 3 ** q) % 3; if (m) text(ctx, ['', '?', '✔', '✕'][m], (known ? 50 : 32) + q * 64, ch * (known ? 0.3 : 0.5), known ? 22 : 38, '#1d4fb8', { font: 'sans-serif' }); }
         }, { alpha: true, gloss: 0.05, emissive: 0.1 });
         return root;
     }
@@ -160,10 +165,10 @@ export default {
             case 'person': return `person|${n - 1}|${w.k}`;
             case 'die': return `die|${n}`;
             case 'open': return `card|${n - 1}|1.2`;
-            case 'line': return `line|${w.k}|${[0, 1, 2].some(j => s.counts[FOUND + j] === w.k + 1) ? 2 : [0, 1, 2].some(j => s.counts[PICK + j] === w.k + 1) ? 1 : 0}|${w.k < (s.players ?? 2) ? 1 : 0}`;
+            case 'line': return `line|${w.k}|${[0, 1, 2].some(j => s.counts[FOUND + j] === w.k + 1) ? 2 : [0, 1, 2].some(j => s.counts[PICK + j] === w.k + 1) || s.counts[MARKING] === w.k + 2 ? 1 : 0}|${w.k < (s.players ?? 2) ? 1 : 0}`;
             case 'head': return `head|${n}|${s.counts[i + 1] ?? 0}`;
             case 'card': return mine(w, s) ? `card|${n - 1}|1.2` : 'none';
-            case 'note': return mine(w, s) && n > 1 ? `note|${n - 1}` : 'none';
+            case 'note': { const m = mine(w, s) ? s.counts[markCell(w.seat, w.k)] ?? 0 : 0; return mine(w, s) && (n > 1 || m) ? `note|${n - 1}|${m}` : 'none'; }
             case 'shown': return mine(w, s) ? `card|${n - 1}|0.95` : 'none';
             default: return 'none';
         }
@@ -181,6 +186,12 @@ export default {
     },
     mark(r, i) {
         const w = where(i), room = w.kind === 'square' && SPOT.includes(w.k);
-        r.ring(i, r.colours.valid, room ? 1.5 : w.kind === 'square' ? 0.42 : w.kind === 'line' ? 0.3 : 1, room ? 0.09 : 0.05);
+        if (w.kind === 'line') { // a dot at the end of the line, clear of the name
+            const dot = r.B.MeshBuilder.CreateCylinder('manor-line', { diameter: 0.2, height: 0.03, tessellation: 24 }, r.scene);
+            dot.position.copyFrom(r.cellPos(i)); dot.position.x = column(0) - 0.42; dot.position.y += 0.05;
+            r.addMarker(dot, r.colours.valid, 0.9, false);
+            return;
+        }
+        r.ring(i, r.colours.valid, room ? 1.5 : w.kind === 'square' ? 0.42 : 1, room ? 0.09 : 0.05);
     },
 };

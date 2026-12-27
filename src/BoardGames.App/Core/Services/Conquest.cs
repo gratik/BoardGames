@@ -11,7 +11,7 @@ public sealed class Conquest
 {
     public enum Phase { Muster, Place, Attack, March, Over }
     public enum Kind { Place, Trade, Attack, FightOn, March, Shift, End }
-    /// <summary>A play: Place armies in A (Many), Trade cards, Attack B from A, FightOn to the end, March Many armies in after a win, Shift Many from A to B and end, End.</summary>
+    /// <summary>A play: Place armies in A (Many), Trade the set of cards numbered A, Attack B from A, FightOn to the end, March Many armies in after a win, Shift Many from A to B and end, End.</summary>
     public readonly record struct Move(Kind Kind, int A = 0, int B = 0, int Many = 0);
 
     public const int Regions = 40, Wild = 40, AllCards = 42, MostHeld = 4, ShortGoal = 26;
@@ -45,13 +45,56 @@ public sealed class Conquest
     public bool Won;                                      // has taken a region this turn, and so earns a card
     public bool Whole;                                    // playing for the whole world, not the short game
     public int[] Owner = new int[Regions], Armies = new int[Regions], Spare = [];   // owner: 0 nobody's, or a player + 1; Spare: armies still to muster
+    public bool OneByOne;                                 // the long start: regions claimed, and armies placed, one at a time in turn
+    public int Auto;                                      // a bit for each player who lets the rest of the first armies place themselves
+    public int MostDice = 3;                              // how many dice the attacker means to throw at most
+    public int[] Mission = [];                            // a number in Missions + 1 each, or nothing when there are none
     public List<int>[] Hand = [];
     public List<int> Pack = [], Used = [];
     public int[] Dice = new int[5];                       // the last throw: three of the attacker's, two of the defender's
 
-    public static Conquest Deal(int players, bool whole, Random rng)
+    // ── Secret missions ─────────────────────────────────────────────
+
+    /// <summary>What a mission asks: whole continents (with <paramref name="Third"/>, any one more), so many regions with at least so many armies, or a player knocked out.</summary>
+    public readonly record struct Task(int[] Continents, bool Third = false, int Regions = 0, int Armies = 1, int Target = -1);
+
+    public static readonly Task[] Missions =
+    [
+        new([], Regions: 18, Armies: 2), new([], Regions: 24), new([4, 1]), new([4, 3]), new([0, 3]), new([0, 5]), new([2, 1], Third: true), new([2, 5], Third: true),
+        .. Enumerable.Range(0, 6).Select(p => new Task([], Target: p))
+    ];
+
+    /// <summary>A player's mission. Whoever draws their own name holds 24 regions instead.</summary>
+    public Task? TaskOf(int p) => Mission.Length == 0 || Mission[p] == 0 ? null : Missions[Mission[p] - 1] is var t && t.Target == p ? Missions[1] : t;
+
+    /// <summary>How far a player has come with their mission, from 0 to 1.</summary>
+    public double Progress(int p)
     {
-        var g = new Conquest { N = players, Whole = whole, Hand = [.. Enumerable.Range(0, players).Select(_ => new List<int>())], Pack = Mix([.. Enumerable.Range(0, AllCards)], rng), Spare = new int[players] };
+        if (TaskOf(p) is not { } task) return 0;
+        if (task.Target >= 0) return Math.Clamp(1 - Count(task.Target) * (double)N / Regions, Count(task.Target) == 0 ? 1 : 0, Count(task.Target) == 0 ? 1 : 0.95);
+        if (task.Regions > 0)
+        {
+            int n = 0;
+            for (int r = 0; r < Regions; r++) if (Owner[r] == p + 1 && Armies[r] >= task.Armies) n++;
+            return Math.Min(1, n / (double)task.Regions);
+        }
+        var held = new int[SizeOf.Length];
+        for (int r = 0; r < Regions; r++) if (Owner[r] == p + 1) held[Continent[r]]++;
+        double sum = 0, third = 0;
+        for (int c = 0; c < held.Length; c++)
+        {
+            double part = held[c] / (double)SizeOf[c];
+            if (task.Continents.Contains(c)) sum += part; else third = Math.Max(third, part);
+        }
+        // Whole numbers of continents add up without a rounding error, so 1 is only reached when all are held.
+        return task.Third ? (sum + third) / 3 : sum / task.Continents.Length;
+    }
+
+    public bool Accomplished(int p) => Progress(p) >= 1;
+
+    public static Conquest Deal(int players, bool whole, Random rng, bool oneByOne = false, bool missions = false)
+    {
+        var g = new Conquest { N = players, Whole = whole, Hand = [.. Enumerable.Range(0, players).Select(_ => new List<int>())], Pack = Mix([.. Enumerable.Range(0, AllCards)], rng), Spare = new int[players], OneByOne = oneByOne };
         // With two, a third of the regions belong to nobody and only defend themselves.
         int shares = players == 2 ? 3 : players;
         var order = Mix([.. Enumerable.Range(0, Regions)], rng);
@@ -60,9 +103,12 @@ public sealed class Conquest
             int who = k % shares;
             g.Owner[order[k]] = who < players ? who + 1 : 0;
             g.Armies[order[k]] = who < players ? 1 : 2;
+            if (oneByOne && who < players) g.Owner[order[k]] = g.Armies[order[k]] = 0; // free to claim
         }
         for (int p = 0; p < players; p++) g.Spare[p] = StartWith[players] + Later(players, p) - g.Count(p);
         g.Left = g.Share(0);
+        // Knocking somebody out is left out for two: there it would be the whole game.
+        if (missions) g.Mission = [.. Mix([.. Enumerable.Range(1, 8 + (players > 2 ? players : 0))], rng).Take(players)];
         return g;
     }
 
@@ -75,6 +121,7 @@ public sealed class Conquest
     public Conquest Copy() => new()
     {
         N = N, Turn = Turn, Left = Left, From = From, To = To, Sets = Sets, Rounds = Rounds, LastA = LastA, LastB = LastB, Now = Now, Won = Won, Whole = Whole, Owner = [.. Owner], Armies = [.. Armies], Spare = [.. Spare],
+        OneByOne = OneByOne, Auto = Auto, MostDice = MostDice, Mission = [.. Mission],
         Hand = [.. Hand.Select(h => new List<int>(h))], Pack = [.. Pack], Used = [.. Used], Dice = [.. Dice]
     };
 
@@ -84,7 +131,7 @@ public sealed class Conquest
     public static int Later(int players, int p) => players == 2 ? 3 * p : p;
 
     /// <summary>Everyone musters in two goes, half and then the rest.</summary>
-    private int Share(int p) => ArmiesOf(p) == Count(p) ? (Spare[p] + 1) / 2 : Spare[p];
+    private int Share(int p) => OneByOne ? 1 : ArmiesOf(p) == Count(p) ? (Spare[p] + 1) / 2 : Spare[p];
 
     public int Count(int p) { int n = 0; foreach (int o in Owner) if (o == p + 1) n++; return n; }
     public int ArmiesOf(int p) { int n = 0; for (int r = 0; r < Regions; r++) if (Owner[r] == p + 1) n += Armies[r]; return n; }
@@ -104,21 +151,26 @@ public sealed class Conquest
     public static int KindOf(int card) => card >= Wild ? 3 : card % 3;
 
     /// <summary>The best three cards to hand in: three alike or one of each, a flag standing for any, few flags and many regions of one's own. Null if there are none.</summary>
-    public int[]? BestSet(int p)
+    public int[]? BestSet(int p) => SetsOf(p) is { Count: > 0 } sets ? sets[0] : null;
+
+    /// <summary>Every three cards a player could hand in, the best first.</summary>
+    public List<int[]> SetsOf(int p)
     {
         var h = Hand[p];
-        int[]? best = null;
-        int most = -100;
+        var sets = new List<(int[] Cards, int Worth)>();
         for (int a = 0; a < h.Count; a++) for (int b = a + 1; b < h.Count; b++) for (int c = b + 1; c < h.Count; c++)
         {
             int[] cards = [h[a], h[b], h[c]];
             var kinds = cards.Select(KindOf).Where(k => k < 3).ToList();
             if (kinds.Distinct().Count() is var d && d != 1 && d != kinds.Count) continue;
             int worth = -5 * (3 - kinds.Count) + (cards.Any(x => x < Wild && Owner[x] == p + 1) ? 2 : 0);
-            if (worth > most) (best, most) = (cards, worth);
+            sets.Add((cards, worth));
         }
-        return best;
+        return [.. sets.OrderByDescending(s => s.Worth).Select(s => s.Cards)];
     }
+
+    /// <summary>Whether there are still free regions to claim.</summary>
+    public bool Claiming => OneByOne && Now == Phase.Muster && Array.IndexOf(Armies, 0) >= 0;
 
     public bool MustTrade => Now == Phase.Place && Hand[Turn].Count > MostHeld;
 
@@ -142,7 +194,8 @@ public sealed class Conquest
             case Phase.Muster or Phase.Place:
                 if (Now == Phase.Place && BestSet(Turn) != null) list.Add(new(Kind.Trade));
                 if (MustTrade) break;
-                for (int r = 0; r < Regions; r++) if (Owner[r] == me) list.Add(new(Kind.Place, r, 0, Left));
+                bool free = Claiming;
+                for (int r = 0; r < Regions; r++) if (free ? Armies[r] == 0 : Owner[r] == me) list.Add(new(Kind.Place, r, 0, Left));
                 break;
             case Phase.Attack:
                 list.Add(new(Kind.End));
@@ -169,17 +222,19 @@ public sealed class Conquest
         switch (m.Kind)
         {
             case Kind.Place:
+                Owner[m.A] = Turn + 1;
                 Armies[m.A] += m.Many;
                 Left -= m.Many;
                 if (Now == Phase.Muster) Spare[Turn] -= m.Many;
                 if (Left > 0) break;
                 if (Now == Phase.Place) { Now = Phase.Attack; break; }
-                Turn = (Turn + 1) % N;
+                for (int k = 0; k < N; k++) { Turn = (Turn + 1) % N; if (!OneByOne || Spare[Turn] > 0) break; }
                 if (Spare[Turn] > 0) Left = Share(Turn);
                 else { Turn = 0; Begin(); }
+                if (Now == Phase.Muster && (Auto >> Turn & 1) == 1 && !Claiming) Do(Pick(rng, 0.5), rng);
                 break;
             case Kind.Trade:
-                var set = BestSet(Turn)!;
+                var set = SetsOf(Turn)[m.A];
                 foreach (int c in set) { Hand[Turn].Remove(c); Used.Add(c); }
                 Left += SetWorth(Sets++);
                 // Two more in a region of one's own that is on one of the cards.
@@ -203,7 +258,7 @@ public sealed class Conquest
 
     private void Throw(Random rng)
     {
-        int a = Math.Min(3, Armies[From] - 1), d = Math.Min(2, Armies[To]);
+        int a = Math.Min(MostDice, Armies[From] - 1), d = Math.Min(2, Armies[To]);
         Array.Clear(Dice);
         for (int k = 0; k < a; k++) Dice[k] = rng.Next(6) + 1;
         for (int k = 0; k < d; k++) Dice[3 + k] = rng.Next(6) + 1;
@@ -244,6 +299,9 @@ public sealed class Conquest
             if (Pack.Count == 0) { Pack = Mix(Used, rng); Used = []; }
             if (Pack.Count > 0) { Hand[Turn].Add(Pack[^1]); Pack.RemoveAt(Pack.Count - 1); }
         }
+        // A mission is looked at when a turn ends: the player whose turn it was first, then the others, as anyone may have been helped.
+        for (int k = 0; k < Mission.Length; k++)
+            if ((Turn + k) % N is var q && Count(q) > 0 && Accomplished(q)) { Turn = q; Now = Phase.Over; return; }
         do { Turn = (Turn + 1) % N; if (Turn == 0) Rounds++; } while (Count(Turn) == 0);
         Begin();
     }
@@ -252,6 +310,7 @@ public sealed class Conquest
     {
         (Now, Won, From, To) = (Phase.Place, false, -1, -1);
         Left = Income(Turn);
+        MostDice = 3;
     }
 
     // ── The computer's judgement ────────────────────────────────────
@@ -306,6 +365,12 @@ public sealed class Conquest
         // Fewer borders to guard afterwards.
         int open = 0;
         foreach (int r in Near[t]) if (Owner[r] != p + 1) open++;
+        if (TaskOf(p) is { } task)
+        {
+            if (task.Target >= 0 && foe == task.Target + 1) v += 7;
+            else if (task.Continents.Contains(c)) v += 6;
+            else if (task.Regions > 0) v += 2;
+        }
         return v - open * 0.12;
     }
 
@@ -361,6 +426,17 @@ public sealed class Conquest
         return to.Count == 0 ? null : new Move(Kind.Shift, from, to.MaxBy(r => Danger(p, r) + Opening(p, r, Armies[from])), Armies[from] - 1);
     }
 
+    /// <summary>What a free region is worth claiming: small continents, and those already begun.</summary>
+    private double Claim(int p, int r)
+    {
+        int c = Continent[r], mine = 0, theirs = 0, near = 0;
+        for (int k = 0; k < Regions; k++) if (Continent[k] == c && Owner[k] > 0) { if (Owner[k] == p + 1) mine++; else theirs++; }
+        foreach (int t in Near[r]) if (Owner[t] == p + 1) near++;
+        return Bonus[c] * (1.0 + 2 * mine) / SizeOf[c] - theirs * 0.3 + near * 0.8;
+    }
+
+    private int Thin(int p) { for (int r = 0; r < Regions; r++) if (Owner[r] == p + 1 && Armies[r] == 1) return r; return -1; }
+
     public Move Pick(Random rng, double doubt)
     {
         int p = Turn;
@@ -369,10 +445,16 @@ public sealed class Conquest
             case Phase.Muster:
             case Phase.Place:
                 if (Now == Phase.Place && BestSet(p) != null && (MustTrade || Hand[p].Count >= 3 && rng.NextDouble() < 0.8)) return new(Kind.Trade);
-                var best = Places(p, rng, doubt)[0];
+                if (Claiming) return Options().OrderByDescending(m => Claim(p, m.A) + (rng.NextDouble() - 0.5) * (1 + doubt)).First();
+                // Eighteen regions with two armies each: once there are enough, the thin ones are filled up.
+                if (TaskOf(p) is { Armies: > 1 } task && Now == Phase.Place && Count(p) >= task.Regions && Thin(p) is >= 0 and var thin) return new(Kind.Place, thin, 0, 1);
+                var places = Places(p, rng, doubt);
+                if (places.Count == 0) return Options()[0];
+                var best = places[0];
                 // Now and then a share to a second place while mustering, so that one corner doesn't hold everything.
                 return Now == Phase.Muster && Left > 3 ? best with { Many = Left / 2 } : best;
             case Phase.Attack:
+                if (Mission.Length > 0 && Accomplished(p)) return new(Kind.End);
                 if (CanFightOn && Armies[From] > 3 && WinChance(Armies[From] - 1, Armies[To]) > 0.5) return new(Kind.FightOn);
                 var attacks = Attacks(p, rng, doubt);
                 if (attacks.Count > 0 && attacks[0].Score > 0) return attacks[0].Move;
@@ -415,7 +497,7 @@ public sealed class Conquest
         if (count == 0) return -40;
         if (Now == Phase.Over) return Turn == p ? 150 : 0;
         double worth = SetWorth(Sets) / 3.0;
-        return Income(p) * 3 + ArmiesOf(p) + count * 0.6 + Math.Min(Hand[p].Count, 5) * Math.Min(worth, 8) * 0.7;
+        return Income(p) * 3 + ArmiesOf(p) + count * 0.6 + Math.Min(Hand[p].Count, 5) * Math.Min(worth, 8) * 0.7 + 30 * Math.Pow(Progress(p), 2);
     }
 
     /// <summary>The game as a player sees it: the others' cards and the pack dealt anew.</summary>
@@ -432,6 +514,11 @@ public sealed class Conquest
             unseen.RemoveRange(0, Hand[q].Count);
         }
         g.Pack = unseen;
+        if (Mission.Length > 0)
+        {
+            var others = Mix([.. Enumerable.Range(1, 8 + (N > 2 ? N : 0)).Where(k => k != Mission[me])], rng);
+            for (int q = 0, k = 0; q < N; q++) if (q != me) g.Mission[q] = others[k++];
+        }
         return g;
     }
 }

@@ -27,7 +27,8 @@ namespace BoardGames.App.Core.Services;
 /// seeds, captures the opponent's two pits in that column and two more (here the two fullest); captured
 /// seeds leave the game. A single seed may be moved only when no pit holds two, and only into an empty pit.</item>
 /// <item><b>Nsolo</b> (the Angoni of Zambia and Malawi): 2 seeds in every pit but the rightmost inner one. As Tchouba,
-/// but a capture takes the facing inner pit and as many seeds again from anywhere (here the fullest pits).</item>
+/// but a capture takes the facing inner pit and as many seeds again from anywhere (the fullest pits, or in a later variant
+/// the pits the player picks).</item>
 /// <item><b>Mangola</b> (DR Congo, as far as Bangui): 2 seeds in every pit. Each player's first turn moves every other
 /// pit's seeds into the next pit; the second must start at an end of a row. Captures as Omweso, but the pit that
 /// captures is lifted too, and all are sown on from the next pit. A last seed in an empty pit moves one pit on.</item>
@@ -72,6 +73,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         new(Set.Omweso, Full: true), new(Set.Igisoro, Full: true), new(Set.Tchouba, Full: true),
         new(Set.Tchouba, 16, Full: true), new(Set.Tchouba, 4, Full: true), new(Set.Tsoro, 7), new(Set.Owela, 12),
         new(Set.Igisoro, Full: true, MustCapture: true), new(Set.Tchouba, 24, Full: true), new(Set.Tchouba, 40, Full: true), Set.Nsolo, new(Set.Nsolo, 12),
+        new(Set.Nsolo, Full: true), new(Set.Nsolo, 36, Full: true),
         Set.Mangola,
     ];
 
@@ -81,6 +83,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
         "Omweso, arranging the seeds, with special wins", "Igisoro, with declining and retreat", "Tchouba, choosing the extra pits",
         "Tchouba, 16 pits a row", "Shimunana (4 × 4 Tchouba)", "Tsoro, 7 pits a row", "Owela, 12 pits a row",
         "Igisoro, choosing a layout, captures compulsory", "Tchouba, 24 pits a row", "Tchouba, 40 pits a row", "Nsolo (Zambia and Malawi)", "Nsolo, 12 pits a row",
+        "Nsolo, choosing the extra seeds", "Nsolo, 36 pits a row, choosing the extra seeds",
         "Mangola (DR Congo and the Central African Republic)",
     ];
 
@@ -387,6 +390,13 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             int facing = o + game.Width - 1 - lap.Last, n = pits[facing];
             pits[facing] = 0;
             lap.Captured += n;
+            if (game.Full)
+            {
+                // As many again, from the pits the player picks.
+                lap.Picks = n;
+                if (Fullest(pits, 1 - lap.Player, game) >= 0) lap.Ask = Ask.Pick;
+                return;
+            }
             while (n > 0 && Fullest(pits, 1 - lap.Player, game) is >= 0 and var full)
             {
                 int taken = Math.Min(n, pits[o + full]);
@@ -463,9 +473,12 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
                 Relay(pits, game, ref lap);
                 break;
             case Ask.Pick:
-                lap.Captured += pits[o + option];
-                pits[o + option] = 0;
-                if (--lap.Picks > 0 && Fullest(pits, 1 - lap.Player, game) >= 0) lap.Ask = Ask.Pick;
+                // Nsolo counts the seeds still to take, Tchouba the pits still to empty.
+                int taken = game.Set == Set.Nsolo ? Math.Min(lap.Picks, pits[o + option]) : pits[o + option];
+                lap.Captured += taken;
+                pits[o + option] -= taken;
+                lap.Picks -= game.Set == Set.Nsolo ? taken : 1;
+                if (lap.Picks > 0 && Fullest(pits, 1 - lap.Player, game) >= 0) lap.Ask = Ask.Pick;
                 break;
         }
     }
@@ -703,7 +716,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             case Ask.Clockwise: text = from == OptionFrom + 1 ? "turns clockwise" : "goes on counter-clockwise"; break;
             case Ask.Capture: text = from == OptionFrom + 1 ? "takes the seeds" : "ndahise: leaves them"; break;
             case Ask.Retreat: text = from == OptionFrom + 1 ? "ndakubye: moves the seeds back" : "leaves the seeds where they are"; break;
-            case Ask.Pick: text = $"empties {PitName(to, n)} as well"; break;
+            case Ask.Pick: text = $"{(game.Set == Set.Nsolo ? "takes from" : "empties")} {PitName(to, n)} as well"; break;
             default:
                 if (PitOf(game, from) is not { } pit || PitOf(game, to) is not { } next) return null;
                 if (game.Set == Set.Mangola && At(before, Keep.Turns) < 2) return $"moves every other pit's seeds one pit on, starting with {PitName(from, n)}";
@@ -734,6 +747,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             case Ask.Clockwise: return seeds + $"You have {lap.Hand} seeds in hand. Sowing them clockwise would capture: turn, or go on?";
             case Ask.Capture: return seeds + "Your last seed can capture the two pits it faces. Take them, or pass and sow on?";
             case Ask.Retreat: return seeds + $"They left your seeds in {PitName(CellOf(game, p, game.Width - 1 - lap.Last), board.Size)}. You may move them to the pit behind before they sow on.";
+            case Ask.Pick when game.Set == Set.Nsolo: return seeds + $"Take {lap.Picks} more {(lap.Picks == 1 ? "seed" : "seeds")}: pick the pit to take from. A pit with fewer gives all it has, and you pick again.";
             case Ask.Pick: return seeds + $"Pick {(lap.Picks == 2 ? "two more of their pits" : "one more of their pits")} to empty.";
         }
         if (game.Set == Set.Mangola && At(board, Keep.Turns) < 4)

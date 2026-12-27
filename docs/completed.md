@@ -517,6 +517,20 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Tile Rummy** (2026-12-27): rule sets where a joker has to be replaced before its set can change, a turn has a two-minute clock, and a match goes over four rounds with points.
 - [x] **Wordweave** (2026-12-27): a second rule set where any word can be laid and the next player may challenge it, with computers that bluff and doubt; about 1,600 British spellings from SCOWL added to the word list.
 - [x] **Homeworlds** (2026-12-27): three or four empires, with more pieces: knock out the one that plays after you, or be the last one standing. The computers no longer go round in circles.
+- [x] **Yut Nori** (2026-12-27): four in pairs sharing four horses, and both other back-do rules.
+- [x] **Sho** (2026-12-27): four in two pairs, sharing nine coins.
+- [x] **Tâb** (2026-12-27): boards of 11 and 15 squares a row. (Throwing for who begins comes to the same as the game does now: nobody can move before the first tâb.)
+- [x] **Nsolo** (2026-12-27): two more rule sets where the player who captures picks, pit by pit, where the extra seeds come from, one of them on 36 pits a row.
+- [x] **Okey** (2026-12-27): two more rule sets: partners with one score a side, and players without points leaving while the rest go on.
+- [x] **Remi pe tablă** (2026-12-27): the grand careu, eight tiles of one number, pays 1,000, and a player with three doubles may call the deal off.
+- [x] **Continents** (2026-12-27): two more rule sets: secret missions, and a long start where regions are claimed and armies placed one at a time, with a choice of how many dice to throw. Any of the best four sets of cards can be handed in.
+- [x] **Branch Lines** (2026-12-27): five can play, and a line can be paid for with more engines than needed.
+- [x] **Landfall** (2026-12-27): whoever is asked for a trade can want one card more, and an offer can be for one player only.
+- [x] **Blackthorn Manor** (2026-12-27): your own marks in the notebook, and a stricter rule set where people block corridors and doors and every card is dealt out.
+- [x] **Grumpy Donkey** (2026-12-27): rule sets for an easy-going or a touchy donkey, and for loading the saddle first.
+- [x] **Clatter** (2026-12-27): rule sets with one stick a turn, where the first stick touched is the one pulled.
+- [x] **The Penny Drops** (2026-12-27): rule sets where the other side lines up your pennies, and where a penny home out of order loses at once.
+- [x] **Face Facts** (2026-12-27): a match to three rounds, and questions that join two facts.
 
 ## Modern games (from 2026-12-24)
 

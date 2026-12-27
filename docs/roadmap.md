@@ -56,26 +56,20 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Wordweave**: with three or four players, a challenge by anyone and not only the next player; word lists in other languages; the British spellings in Letter Maze too (its saved games store places in the list).
 - [ ] **Sneezing Dragons**: the cards of the later expansions.
 - [ ] **Picnic**: the larger party set with a choice of dishes.
-- [ ] **Yut Nori**: teams sharing four horses, and the other rules for a back-do with nothing on the board (counting it as a do, or waiting by the start).
-- [ ] **Sho**: four players (six in some places), and the names and calls for the numbers. After killing the other side's last stack the extra throw is always given; some don't.
-- [ ] **Tâb**: choosing who begins by throwing first for a tâb, and boards of 11 and 15 squares a row.
-- [ ] **Nsolo**: choosing which seeds to take after a capture (the app takes them from the fullest pits), and the longest boards, up to 36 pits a row.
+- [ ] **Sho**: six players, and the names and calls for the numbers. After killing the other side's last stack the extra throw is always given; some don't.
 - [ ] **Anywoli**: a player with no seeds misses a turn, and repeated positions end the game. Both are the app's choice, as the source doesn't say.
 - [ ] **Dala**: the source leaves open what two threes in one move take; the app takes one piece.
-- [ ] **Okey**: partners with a shared score, players who run out of points leaving while the rest go on, and Okey 101.
-- [ ] **Remi pe tablă**: the hand of eight tiles of one number (*grand careu*), calling a deal off with three doubles, and the version laid out on the table (*etalat*).
+- [ ] **Okey**: Okey 101, where hands are laid out on the table from 101 points up.
+- [ ] **Remi pe tablă**: the version laid out on the table (*etalat*).
 - [ ] **Last Marble Standing**: the original's rule that only the slide just pushed stays put (ours rests the last three, as games didn't end otherwise).
-- [ ] **The Penny Drops**: the original's game for two pairs, two sets of pennies each, the other side choosing the order your pennies start in, and losing at once when a penny comes home out of order (ours goes back to the top). In the original a turn need not drop anything (ours must when it can, as games didn't end otherwise).
-- [ ] **Face Facts**: a match over several rounds, and questions of your own or two joined together.
-- [ ] **Clatter**: the original's one pull a turn, and having to pull a stick once it is touched.
+- [ ] **The Penny Drops**: the original's game for two pairs, two sets of pennies each. In the original a turn need not drop anything (ours must when it can, as games didn't end otherwise).
+- [ ] **Face Facts**: typing questions of your own.
 - [ ] **Mind the Teeth** and **Grumpy Donkey**: online, the steady-hand results are trusted from the player's browser.
-- [ ] **Grumpy Donkey**: putting the saddle on first, and a switch for how touchy the donkey is.
 - [ ] **Rattletrap**: the original's board of squares with a die, building one set machine piece by piece, and being out once caught, were left out on purpose. The aim is trusted from the player's browser online. The move list and the win tune tell how a run ends a moment before the marble lands.
 - [ ] **Market Town**: showing or hiding the Watchdog by choice (it always guards), holding coins back, and the action cards of the later sets.
-- [ ] **Branch Lines**: a fifth player, paying with more engines than needed, and the ferries, tunnels and stations of the later maps.
-- [ ] **Landfall**: offers of several kinds of goods at once, offers and counter-offers made by the players whose turn it isn't, choosing whom to offer to, and the larger island for five and six.
-- [ ] **Continents**: choosing which three cards to hand in, choosing how many dice to throw, placing the first armies one at a time in turn, and secret missions.
-- [ ] **Blackthorn Manor**: making your own marks in the notebook. Two things play differently from the usual rules: people don't block a corridor or a door, and cards that can't be shared out evenly lie open instead of some players getting one more.
+- [ ] **Branch Lines**: the ferries, tunnels and stations of the later maps.
+- [ ] **Landfall**: offers of several kinds of goods at once, offers by the players whose turn it isn't, and the larger island for five and six.
+- [ ] **Continents**: the defender always throws as many dice as they can.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 

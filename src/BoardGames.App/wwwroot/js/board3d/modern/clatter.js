@@ -20,13 +20,13 @@ function build(B, scene, mats, s) {
     const fixed = m => { m.isPickable = false; m.receiveShadows = true; return m; };
     fixed(kit.box(8, 0.16, 5.8, mats.wood('clatter-table', '#8a5a34', '#5a3618', 12, 0.35), [0, -0.09, 0]));
     // The stand, the glass and its two collars.
-    const wide = TUBE.glass * U + 0.03, top = levelY(s.variant === 1 ? 6.4 : 8), low = levelY(-0.75);
+    const wide = TUBE.glass * U + 0.03, top = levelY(s.variant % 2 === 1 ? 6.4 : 8), low = levelY(-0.75);
     fixed(kit.rod(wide + 0.35, 0.2, '#27476b', [0, 0.1, 0])); fixed(kit.rod(wide + 0.12, low - 0.1, '#2f5682', [0, low / 2 + 0.1, 0], [0, 0, 0], wide));
     const glass = kit.rod(wide, top - low, mats.plastic('#d8ecf7', { gloss: 1, alpha: 0.13 }), [0, (top + low) / 2, 0]);
     glass.isPickable = false; glass.material.backFaceCulling = true;
     for (const y of [low, top]) fixed(kit.ring(wide * 2, 0.11, '#27476b', [0, y, 0]));
     for (let i = 0; i < MARBLES; i++) cells.set(i, { pos: onTable(B, placeOf(s, i)) });
-    for (let st = 0; st < (s.variant === 1 ? 20 : 30); st++) {
+    for (let st = 0; st < (s.variant % 2 === 1 ? 20 : 30); st++) {
         const i = STICKS + Math.floor(st / 15) * N + st % 15, off = (st % 5 - 2) * U, along = across(st);
         cells.set(i, { pos: new B.Vector3(along ? 0 : off, levelY(Math.floor(st / 5)), along ? off : 0) });
     }

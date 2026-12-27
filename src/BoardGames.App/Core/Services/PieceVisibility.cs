@@ -28,6 +28,14 @@ public static class PieceVisibility
             or GameType.KnowYourOnions or GameType.Firebreak or GameType.Tilewright or GameType.Smallholding or GameType.LastMarble);
 
     /// <summary>
+    /// The same for a position: before anyone holds a card there is nothing to look away from, so the screen needn't be
+    /// passed. Only games that say which cells are private can tell.
+    /// </summary>
+    public static bool HasPrivateInformation(GameType game, IGameRules rules, Board board) => HasPrivateInformation(game)
+        && (rules is IConcealing || CellLooks.For(game) is not { } look
+            || Enumerable.Range(0, board.CellCount).Any(i => board.GetPiece(i) is var piece && piece != PieceType.None && look.IsPrivate(i, piece)));
+
+    /// <summary>
     /// The board to show: the real one, or without what a side has done out of the other's sight
     /// (<see cref="IConcealing"/>). Computer games and finished games hide nothing.
     /// </summary>

@@ -30,7 +30,7 @@ public sealed class ClatterRules(Random random) : TableGame(random)
     public const int PullFrom = 5_000, StopFrom = 5_001;
 
     public static readonly int[] PlayerCounts = [2, 3, 4];
-    public static readonly string[] Variants = ["Tall tube", "Short tube"];
+    public static readonly string[] Variants = ["Tall tube", "Short tube", "Tall tube, one stick a turn, and touch it you pull it", "Short tube, one stick a turn, and touch it you pull it"];
 
     public override GameType Type => GameType.Clatter;
     protected override int GridSize => Size;
@@ -38,8 +38,11 @@ public sealed class ClatterRules(Random random) : TableGame(random)
 
     // ── Where things lie ────────────────────────────────────────────
 
-    public static int Layers(Board board) => board.Variant == 1 ? 4 : MostLayers;
-    public static int Marbles(Board board) => board.Variant == 1 ? 20 : 24;
+    private static bool IsShort(Board board) => board.Variant is 1 or 3;
+    /// <summary>One stick a turn, and the first one clicked is the one pulled.</summary>
+    public static bool OneATurn(Board board) => board.Variant is 2 or 3;
+    public static int Layers(Board board) => IsShort(board) ? 4 : MostLayers;
+    public static int Marbles(Board board) => IsShort(board) ? 20 : 24;
     /// <summary>Lines left empty in each layer of five.</summary>
     private const int Gaps = 2;
     /// <summary>A stick's cell: its layer (0 the lowest) and which of the five it is.</summary>
@@ -129,7 +132,7 @@ public sealed class ClatterRules(Random random) : TableGame(random)
 
     protected override void Play(Board board, int from, int to, Player player)
     {
-        if (from == -1) { board.SetCount(PickedCell, to + 1); return; }
+        if (from == -1 && !OneATurn(board)) { board.SetCount(PickedCell, to + 1); return; }
         if (from == StopFrom)
         {
             board.SetCount(AgainCell, 0);
@@ -145,7 +148,7 @@ public sealed class ClatterRules(Random random) : TableGame(random)
         board.SetCount(LastCell, StickAt(to) + 1);
         board.SetCount(TrayCell(player), board.GetCount(TrayCell(player)) + lost);
         // Nothing fell on the first pull of the turn: they may pull once more.
-        bool again = lost == 0 && board.GetCount(AgainCell) == 0;
+        bool again = lost == 0 && !OneATurn(board) && board.GetCount(AgainCell) == 0;
         board.SetCount(AgainCell, again ? 1 : 0);
         if (t.Count == 0) Finish(board); else if (!again) SetTurn(board, After(board, player));
     }
@@ -161,11 +164,11 @@ public sealed class ClatterRules(Random random) : TableGame(random)
     protected override int Choose(Board board, Player player, Difficulty difficulty)
     {
         var t = Read(board);
-        bool again = board.GetCount(AgainCell) > 0;
+        bool again = board.GetCount(AgainCell) > 0, single = OneATurn(board);
         var sticks = SticksIn(t.Sticks).ToList();
         int pick;
-        if (difficulty == Difficulty.Hard) pick = Ahead(t, again, PlayersIn(board));
-        else if (difficulty == Difficulty.Medium) pick = Careful(t, sticks, again);
+        if (difficulty == Difficulty.Hard) pick = Ahead(t, again, single, PlayersIn(board));
+        else if (difficulty == Difficulty.Medium) pick = Careful(t, sticks, again, single);
         else
         {
             // Easy goes by what lies on a stick, and stops or not as it feels.
@@ -174,23 +177,25 @@ public sealed class ClatterRules(Random random) : TableGame(random)
         }
         if (pick < 0) return Encode(StopFrom, AgainCell);
         int cell = StickCell(pick);
+        if (single) return Encode(-1, cell);
         return Plan(board, player, board.GetCount(PickedCell) - 1 == cell ? [Encode(PullFrom, cell)] : [Encode(-1, cell), Encode(PullFrom, cell)]);
     }
 
     /// <summary>
     /// Medium: sees roughly what each pull lets go, and tries to leave the next player with no good choice: whoever has
-    /// three idle sticks (or six, or none) before them and pulls one or two will leave some for the other.
+    /// three idle sticks (or six, or none) before them and pulls one or two will leave some for the other. With one
+    /// stick a turn it is an even number that does it.
     /// </summary>
-    private int Careful(MarbleTube t, List<int> sticks, bool again)
+    private int Careful(MarbleTube t, List<int> sticks, bool again, bool single)
     {
-        double Leaves(int idle) => idle % 3 == 0 ? 1 : 0;
+        double Leaves(int idle) => idle % (single ? 2 : 3) == 0 ? 1 : 0;
         int idle = Idle(t), best = again ? -1 : sticks[0];
         double top = again ? Leaves(idle) : double.NegativeInfinity;
         foreach (int s in sticks)
         {
             var next = t.Copy();
             int lost = next.Pull(s), left = Idle(next);
-            double value = -lost * (0.7 + 0.6 * Random.NextDouble()) + (lost == 0 && !again ? Math.Max(Leaves(left), Leaves(left - 1)) : Leaves(left)) + Random.NextDouble() * 0.6;
+            double value = -lost * (0.7 + 0.6 * Random.NextDouble()) + (lost == 0 && !again && !single ? Math.Max(Leaves(left), Leaves(left - 1)) : Leaves(left)) + Random.NextDouble() * 0.6;
             if (value > top) (best, top) = (s, value);
         }
         return best;
@@ -204,7 +209,7 @@ public sealed class ClatterRules(Random random) : TableGame(random)
     /// so many quiet pulls in it, and choosing between one and two a turn decides who is left with the noisy ones.
     /// Returns the stick, or -1 to stop.
     /// </summary>
-    private int Ahead(MarbleTube now, bool again, int players)
+    private int Ahead(MarbleTube now, bool again, bool single, int players)
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
         const int allowed = 600;
@@ -229,14 +234,14 @@ public sealed class ClatterRules(Random random) : TableGame(random)
             var next = t.Copy();
             int lost = next.Pull(stick);
             double gain = turn == 0 ? -lost : (double)lost / (players - 1);
-            return gain + (lost == 0 && !second ? Search(next, turn, true, depth - 1) : Search(next, (turn + 1) % players, false, depth - 1));
+            return gain + (lost == 0 && !second && !single ? Search(next, turn, true, depth - 1) : Search(next, (turn + 1) % players, false, depth - 1));
         }
 
         double Search(MarbleTube t, int turn, bool second, int depth)
         {
             if (t.Sticks == 0 || clock.ElapsedMilliseconds > allowed) return 0;
-            // No further: with three idle sticks, or none, whoever is to pull is likely to be left with a noisy one.
-            if (depth <= 0) return second || Idle(t) % 3 != 0 ? 0 : turn == 0 ? -1 : 1.0 / (players - 1);
+            // No further: with three idle sticks (two, at one a turn), or none, whoever is to pull is likely to be left with a noisy one.
+            if (depth <= 0) return second || Idle(t) % (single ? 2 : 3) != 0 ? 0 : turn == 0 ? -1 : 1.0 / (players - 1);
             // With the same sticks gone the marbles may lie differently, so the place of each goes into the key.
             var key = (t.Fingerprint(), turn, second, depth);
             if (seen.TryGetValue(key, out double known)) return known;
@@ -260,6 +265,7 @@ public sealed class ClatterRules(Random random) : TableGame(random)
 
     protected override string? Hint(Board board, Player player, Func<Player, string> name)
     {
+        if (OneATurn(board)) return "Click a stick to pull it out. There is no trying it first, and every marble that falls out is yours.";
         if (board.GetCount(PickedCell) is var picked and > 0)
             return $"{Count(Read(board).Resting(StickAt(picked - 1)))} resting on this stick. Press the button (or click it again) to pull it out, or pick another.";
         if (board.GetCount(AgainCell) > 0) return "Nothing fell, so you may pull one more, or stop there. How many quiet ones are left for the others?";
@@ -270,7 +276,7 @@ public sealed class ClatterRules(Random random) : TableGame(random)
     {
         if (!IsValidBoard(before)) return null;
         if (from >= DealFrom) return "Filled the tube";
-        if (from == -1) return $"Tried {NameOf(StickAt(to))}";
+        if (from == -1 && !OneATurn(before)) return $"Tried {NameOf(StickAt(to))}";
         if (from == StopFrom) return "Stopped there";
         int lost = after.GetCount(DroppedCell);
         return $"Pulled {NameOf(StickAt(to))}: {(lost == 0 ? "nothing fell" : $"{Count(lost)} fell")}";

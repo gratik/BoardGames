@@ -114,7 +114,7 @@ public sealed partial class HomeViewModel
     private void UpdateHandoff()
     {
         HandOff = Mode == GameMode.PvP && SharedView == null && _engine.Result == GameResult.InProgress
-            && PieceVisibility.HasPrivateInformation(SelectedGame)
+            && PieceVisibility.HasPrivateInformation(SelectedGame, _engine.Rules, _engine.Board)
             && (_restoring || _engine.MoveMovers.Count > 0 && _engine.MoveMovers[^1] != _engine.CurrentPlayer);
         if (HandOff)
         {
@@ -156,7 +156,7 @@ public sealed partial class HomeViewModel
         },
         var r when r.IsWin() && PlayOptions.Team(_engine.GameType) =>
             PhaseHint ?? $"{NameOf(r.Winner())} and {NameOf((Player)((int)r.Winner() + 2))} win",
-        var r when r.IsWin() => $"{NameOf(r.Winner())} wins",
+        var r when r.IsWin() => _engine.WinnerNames(NameOf) is var who && who == NameOf(r.Winner()) ? $"{who} wins" : $"{who} win",
         _ => ""
     };
 

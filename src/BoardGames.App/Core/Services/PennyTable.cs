@@ -39,6 +39,10 @@ public struct PennyTable
 
     /// <summary>Pennies must come home in the order 1 to 5; any other goes back to the top.</summary>
     public bool InOrder;
+    /// <summary>A penny that comes home out of its order loses the game at once.</summary>
+    public bool Strict;
+    /// <summary>A bit for each side that has lost that way.</summary>
+    public int Lost;
     /// <summary>The wheel turned last, which rests, or -1.</summary>
     public int Resting;
     /// <summary>Whose turn it is: 0 or 1.</summary>
@@ -73,8 +77,9 @@ public struct PennyTable
         }
     }
 
-    /// <summary>The side with all its pennies home: the one turning, should both get there on the same click. -1 for neither.</summary>
-    public readonly int Winner => _home[Turn] == Pennies ? Turn : _home[1 - Turn] == Pennies ? 1 - Turn : -1;
+    /// <summary>The side with all its pennies home, or whose rival has just lost: the one turning, should both win on the same click. -1 for neither.</summary>
+    public readonly int Winner => HasWon(Turn) ? Turn : HasWon(1 - Turn) ? 1 - Turn : -1;
+    private readonly bool HasWon(int side) => _home[side] == Pennies || (Lost >> 1 - side & 1) != 0;
 
     /// <summary>
     /// Turns a wheel one click, clockwise or not as the first side sees it, and lets fall whatever is over a gap.
@@ -122,6 +127,7 @@ public struct PennyTable
         _pennies[side * Wheels + wheel] &= ~(15UL << 4 * 6);
         _fell[side]++;
         if (!InOrder || penny == _home[side] + 1) { _home[side]++; return true; }
+        if (Strict) Lost |= 1 << side;
         int place = 0;
         while (Waiting(side, place) != 0) place++;
         SetWaiting(side, place, penny);
@@ -185,7 +191,7 @@ public struct PennyTable
                 if (penny == 0) continue;
                 sum += worth;
                 // Out of its order it is on the way to being sent back.
-                if (InOrder && w > 2) sum -= 6 * (penny - 1 - _home[side]);
+                if (InOrder && w > 2) sum -= (Strict ? 20 : 6) * (penny - 1 - _home[side]);
             }
         }
         return sum;

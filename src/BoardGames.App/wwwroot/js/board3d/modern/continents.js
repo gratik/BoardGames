@@ -3,10 +3,12 @@
 import { startBoard, speckle, slab, swapPieces, flyIn, roundRect, text } from './kit.js';
 import { REGIONS } from './continentsMap.js';
 
-const N = 20, DICE = 2 * N, WORTH = DICE + 5, HAND = 12, W = 22.4, D = 15.6, K = W / 826, X0 = 132, Y0 = -8;
+const N = 20, DICE = 2 * N, WORTH = DICE + 5, HAND = 12, MISSION = 16, W = 22.4, D = 15.6, K = W / 826, X0 = 132, Y0 = -8;
 const HEX = ['#c98a4b', '#7fae57', '#6f8fc4', '#d8b84a', '#a983bd', '#58b0a0'], BONUS = [5, 2, 5, 3, 7, 2], NAMES = ['North America', 'South America', 'Europe', 'Africa', 'Asia', 'Oceania'];
 const SEA = [[2, 3], [3, 11], [11, 12], [11, 13], [12, 13], [12, 14], [14, 18], [16, 18], [16, 19], [16, 24], [8, 20], [22, 24], [29, 33], [31, 33], [34, 35], [35, 36], [35, 37], [36, 38], [38, 39]];
 const CARDS = [['🥾', 'scout'], ['🐎', 'rider'], ['💣', 'cannon'], ['🚩', 'any']], KIND = card => card >= 40 ? 3 : card % 3;
+
+const MISSIONS = [['hold 18 regions', 'with 2 armies in each'], ['hold 24 regions', ''], ['hold Asia and', 'South America'], ['hold Asia and Africa', ''], ['hold North America', 'and Africa'], ['hold North America', 'and Oceania'], ['Europe, South America', 'and any third'], ['Europe, Oceania', 'and any third']];
 
 const at = (x, y) => [(x - X0) * K - W / 2, D / 2 - (y - Y0) * K];
 const SHAPES = REGIONS.map(r => r[4].split(' ').map(ring => { const v = ring.split(',').map(Number), pts = []; for (let k = 0; k < v.length; k += 2) pts.push([v[k], v[k + 1]]); return pts; }));
@@ -36,7 +38,7 @@ function where(i) {
     if (i < 40) return { kind: 'region', k: i };
     if (row === 2) return c < 5 ? { kind: 'die', k: c } : c === 5 ? { kind: 'worth' } : null;
     if (row < 4 || row > 9) return null;
-    return c < HAND ? { seat: row - 3, kind: 'card', k: c } : c === HAND + 1 ? { seat: row - 3, kind: 'plate' } : null;
+    return c < HAND ? { seat: row - 3, kind: 'card', k: c } : c === HAND + 1 ? { seat: row - 3, kind: 'plate' } : c === MISSION ? { seat: row - 3, kind: 'mission' } : null;
 }
 
 const across = (seat, s) => { const n = s.players ?? 2; return (seat - (s.viewer ?? 1) + n) % n; }; // the viewer first, then the others in turn
@@ -48,6 +50,7 @@ function place(i, s) {
         case 'die': return k < 3 ? [-10.1 + k * 0.85, -1.9] : [-10.1 + (k - 3) * 0.85, -2.8];
         case 'worth': return [10.1, -6.55];
         case 'plate': return [-9.25 + across(w.seat, s) * 3.7, -4.95];
+        case 'mission': return across(w.seat, s) ? [10, -9] : [7.35, -6.6];
         default: return across(w.seat, s) ? [10, -9] : [-10.2 + k * 1.62, -6.6];
     }
 }
@@ -80,8 +83,8 @@ function build(B, scene, mats, s) {
     });
     for (let i = 0; i < 10 * N; i++) {
         const w = where(i);
-        if (!w || (w.seat ?? 1) > n) continue;
-        const [a, b] = { region: [0.85, 0.75], die: [0.7, 0.7], worth: [1.3, 1.5], plate: [3.5, 1] }[w.kind] ?? (across(w.seat, s) ? [0.1, 0.1] : [1.5, 1.7]);
+        if (!w || (w.seat ?? 1) > n || (w.kind === 'mission' && s.variant !== 3)) continue;
+        const [a, b] = { region: [0.85, 0.75], die: [0.7, 0.7], worth: [1.3, 1.5], plate: [3.5, 1] }[w.kind] ?? (across(w.seat, s) ? [0.1, 0.1] : [w.kind === 'mission' ? 3.4 : 1.5, 1.7]);
         board.spot(i, ...place(i, s), a, b);
     }
     return board;
@@ -110,7 +113,7 @@ function piece(f, kind, owner, variant) {
         disc.position.y = tall / 2; disc.material = f.mats.plastic(hex, { gloss: 0.5 }); disc.parent = root;
         const face = B.MeshBuilder.CreateGround('armies-face', { width: 0.6, height: 0.6 }, f.scene);
         face.position.y = tall + 0.004; face.parent = root;
-        face.material = f.mats.canvas(`continents-armies-${many}`, 96, 96, (ctx, cw) => { ctx.clearRect(0, 0, cw, cw); ctx.fillStyle = 'rgba(12,14,18,0.78)'; ctx.beginPath(); ctx.arc(cw / 2, cw / 2, cw * 0.43, 0, 7); ctx.fill(); text(ctx, `${many}`, cw / 2, cw * 0.52, cw * (many > 99 ? 0.36 : 0.54), '#fff', { font: 'Arial, sans-serif', weight: 800 }); }, { alpha: true, gloss: 0.1, emissive: 0.15 });
+        face.material = f.mats.canvas(`continents-armies-${many}`, 96, 96, (ctx, cw) => { ctx.clearRect(0, 0, cw, cw); ctx.fillStyle = 'rgba(12,14,18,0.78)'; ctx.beginPath(); ctx.arc(cw / 2, cw / 2, cw * 0.43, 0, 7); ctx.fill(); if (many) text(ctx, `${many}`, cw / 2, cw * 0.52, cw * (many > 99 ? 0.36 : 0.54), '#fff', { font: 'Arial, sans-serif', weight: 800 }); }, { alpha: true, gloss: 0.1, emissive: 0.15 });
         return root;
     }
     if (k === 'die') {
@@ -118,6 +121,14 @@ function piece(f, kind, owner, variant) {
         node = slab(f, `continents-die-${n}-${b}`, { w: 0.66, d: 0.66, h: 0.42, body, res: 130, draw: (ctx, cw, ch) => { ctx.fillStyle = body; ctx.fillRect(0, 0, cw, ch); ctx.fillStyle = ink; (PIPS[n] ?? []).forEach(([x, z]) => { ctx.beginPath(); ctx.arc(cw / 2 + x * cw * 0.25, ch / 2 + z * ch * 0.25, cw * 0.1, 0, 7); ctx.fill(); }); } });
     } else if (k === 'worth') {
         node = slab(f, `continents-worth-${n}`, { w: 1.2, d: 1.2, h: 0.06, body: '#d9b35a', res: 110, draw: (ctx, cw, ch) => { ctx.fillStyle = '#d9b35a'; ctx.fillRect(0, 0, cw, ch); text(ctx, `+${n}`, cw / 2, ch * 0.52, ch * 0.5); } });
+    } else if (k === 'mission') {
+        node = slab(f, `continents-mission-${n}-${b}`, { w: 3.3, d: 1.62, h: 0.05, body: '#2f3b46', res: 110, draw: (ctx, cw, ch) => {
+            ctx.fillStyle = '#2f3b46'; ctx.fillRect(0, 0, cw, ch); ctx.strokeStyle = '#d9b35a'; ctx.lineWidth = 4; roundRect(ctx, 9, 9, cw - 18, ch - 18, 10); ctx.stroke();
+            const own = n >= 9 && n - 8 === +b, lines = own ? MISSIONS[1] : n >= 9 ? ['knock out', ''] : MISSIONS[n - 1];
+            text(ctx, 'your mission', cw / 2, ch * 0.22, ch * 0.14, '#d9b35a');
+            lines.forEach((line, j) => text(ctx, line, cw / 2, ch * (0.48 + j * 0.24), Math.min(ch * 0.2, cw * 1.7 / Math.max(1, line.length)), '#fff'));
+            if (n >= 9 && !own) { ctx.fillStyle = f.ownerHex(n - 8); roundRect(ctx, cw * 0.3, ch * 0.62, cw * 0.4, ch * 0.22, 8); ctx.fill(); text(ctx, `player ${n - 8}`, cw / 2, ch * 0.735, ch * 0.16, '#fff'); }
+        } });
     } else if (k === 'card') {
         const j = KIND(n), region = REGIONS[n];
         node = slab(f, `continents-card-${n}`, { w: 1.42, d: 1.62, h: 0.05, body: '#f2ead2', res: 120, draw: (ctx, cw, ch) => {
@@ -146,6 +157,7 @@ export default {
             case 'die': return n ? `die|${n}|${w.k < 3 ? 1 : 0}` : 'none|0';
             case 'worth': return `worth|${n}`;
             case 'plate': return `plate|${n}|${s.counts[i + 1]}|${s.counts[i - 1]}|${s.counts[i + 2]}`;
+            case 'mission': return across(w.seat, s) === 0 && n ? `mission|${n}|${w.seat}` : 'none|0';
             default: return across(w.seat, s) === 0 && n ? `card|${n - 1}` : 'none|0';
         }
     },

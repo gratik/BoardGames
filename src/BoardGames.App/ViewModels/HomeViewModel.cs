@@ -456,7 +456,7 @@ public sealed partial class HomeViewModel : IDisposable
     private string ResultSound()
     {
         Player? me = Mode == GameMode.PvC ? HumanSide : Mode == GameMode.Online && Seat != Player.None ? Seat : null;
-        return me is null || _engine.Result.WonBy(me.Value) ? "win" : "loss";
+        return me is null || _engine.WonBy(me.Value) ? "win" : "loss";
     }
 
     /// <summary>Choose which side the human plays against the computer, then start a new game.</summary>
