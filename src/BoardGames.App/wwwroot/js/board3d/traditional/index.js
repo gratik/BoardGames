@@ -19,6 +19,8 @@ export const TRADITIONAL = {
     Zamma: zamma,
     Sueca: tricks.sueca,
     Konter: tricks.konter,
+    Botifarra: tricks.botifarra,
+    Kwin: tricks.kwin,
     Tarneeb: tricks.tarneeb,
     Briscola: tricks.briscola,
     Zole: tricks.zole,
