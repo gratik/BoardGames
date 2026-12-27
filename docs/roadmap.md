@@ -41,7 +41,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Tiến lên**: the northern rules (looked for on 27 December 2026: no reliable written source found). 3, 2 and 1 points are the app's choice; at the table the loser pays the others.
 - [ ] **Dou Dizhu**: the game for four with two packs, which needs a table that can hold two of the same card.
 - [ ] **Homeworlds**: the game for three or more players, with its secret good and evil roles.
-- [ ] **Wordweave**: playing with challenges, where a wrong word may be laid and another player can call it; word lists in British spelling and in other languages.
+- [ ] **Wordweave**: with three or four players, a challenge by anyone and not only the next player; word lists in other languages; the British spellings in Letter Maze too (its saved games store places in the list).
 - [ ] **Sneezing Dragons**: the cards of the later expansions.
 - [ ] **Picnic**: the larger party set with a choice of dishes.
 - [ ] **Yut Nori**: teams sharing four horses, and the other rules for a back-do with nothing on the board (counting it as a do, or waiting by the start).
