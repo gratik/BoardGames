@@ -256,6 +256,14 @@
     {
         <BoardGames.App.Components.Stats.ProgressTransfer />
     }
+
+    @if (OnWhatsNew.HasDelegate)
+    {
+        <footer class="lobby-foot">
+            <span>Version @Changelog.Version</span>
+            <button class="lobby-whats-new" @onclick="OnWhatsNew">What's new</button>
+        </footer>
+    }
 </section>
 
 @code {
@@ -400,6 +408,9 @@
 
     /// <summary>Whether to offer moving progress to another device (not while online).</summary>
     [Parameter] public bool ShowTransfer { get; set; }
+
+    /// <summary>Opens the list of changes; without a handler there is no version line.</summary>
+    [Parameter] public EventCallback OnWhatsNew { get; set; }
 
     /// <summary>The starred games, shown in a row above the rest.</summary>
     [Parameter] public IReadOnlyList<GameType> Favourites { get; set; } = [];

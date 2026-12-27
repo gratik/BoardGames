@@ -30,6 +30,7 @@ dotnet test tests/BoardGames.Tests
 | [Testing](testing.md) | Test organization, patterns, and how to add tests |
 | [Hosting](hosting.md) | Azure Container Apps, the container image and deploying from CI |
 | [Conventions & gotchas](conventions-and-gotchas.md) | Critical pitfalls, legacy quirks, known limitations |
+| [Changelog](../changelog/README.md) | **Every update players can notice adds a file here**; it gives the site its version number |
 | [Backlog](roadmap.md) | What is left to work on |
 | [Quiz games: the plan](quiz-games.md) | How Six Feathers and Know Your Onions were planned and built |
 | [Completed](completed.md) | What has been built, fixed or closed, and how |

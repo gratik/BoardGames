@@ -26,4 +26,9 @@
     <EmbeddedResource Include="Core\World\world-map.json.gz" LogicalName="BoardGames.WorldMap.gz" />
   </ItemGroup>
 
+  <!-- What's new on the site: a file for each update (see changelog/README.md). -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\changelog\*.md" Exclude="..\..\changelog\README.md" LogicalName="BoardGames.Changelog/%(Filename)" />
+  </ItemGroup>
+
 </Project>

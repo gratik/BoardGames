@@ -19,7 +19,7 @@
                OnWatch="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.StartTvAsync))"
                Gauntlet="ViewModel.Gauntlet" GauntletBest="ViewModel.Progress.GauntletBest"
                Favourites="ViewModel.Favourites" Recent="ViewModel.RecentGames" OnToggleFavourite="ViewModel.ToggleFavouriteAsync"
-               ShowTransfer="!ViewModel.IsOnline"
+               ShowTransfer="!ViewModel.IsOnline" OnWhatsNew="ViewModel.ToggleWhatsNew"
                Challenge="ViewModel.Challenge" ChallengeResult="ViewModel.ChallengeResult" ChallengeFromFriend="@(ViewModel.Challenge.Day != ViewModel.Today)"
                OnChallenge="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.StartChallengeAsync))"
                Night="ViewModel.Night" OnNight="@(ViewModel.IsOnline ? default(EventCallback) : EventCallback.Factory.Create(this, ViewModel.NightFromLobbyAsync))"

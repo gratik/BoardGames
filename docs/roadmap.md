@@ -3,6 +3,7 @@
 What is left to work on. Finished work is in [completed.md](completed.md).
 
 - When an item is finished, move it to `completed.md` in the same commit, with the date and a line on how it was done.
+- Every update players can notice also adds a file to [`changelog/`](../changelog/README.md) in the same commit.
 - Bugs and niggles found in passing go in straight away under *Bugs and niggles*, with when and how they were found, so they are not lost.
 - New games: Barry gave the go-ahead for the ones listed here on 24 December 2026. Ask before building anything new.
 

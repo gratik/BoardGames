@@ -287,6 +287,10 @@
     <NightDialog CanPlayOnline="ViewModel.OnlineAvailable" NameFor="ViewModel.NightNameFor" OnClose="ViewModel.CloseNight"
                  OnStartHere="n => ViewModel.StartNightAsync(n.Names, n.Games)" OnStartOnline="n => ViewModel.StartNightOnlineAsync(n.Players, n.Games)" />
 }
+@if (ViewModel.ShowWhatsNew)
+{
+    <WhatsNewDialog OnClose="ViewModel.ToggleWhatsNew" />
+}
 @if (ViewModel.ShowRewards)
 {
     <RewardsDialog Progress="ViewModel.Progress" Graphics="ViewModel.Graphics" OnChoose="r => ViewModel.ChooseRewardAsync(r.Kind, r.Id)" OnClose="ViewModel.ToggleRewards" />

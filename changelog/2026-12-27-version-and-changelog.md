@@ -1,0 +1,1 @@
+- New: A version number, and this list of what has changed, at the foot of the start screen and in Help

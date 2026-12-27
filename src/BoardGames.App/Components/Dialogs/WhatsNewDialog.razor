@@ -1,0 +1,29 @@
+@using System.Globalization
+@* The dated changelog, newest first. Its lines come from the files in changelog/. *@
+<PanelDialog Title="What's new" Icon="📰" OnClose="OnClose" Intro="@Intro">
+    <div class="news" tabindex="0" role="region" aria-label="Changes by date">
+        @foreach (var day in Changelog.Days)
+        {
+            <section class="news-day">
+                <h3 class="news-date">
+                    <time datetime="@day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@day.Date.ToString("d MMMM yyyy", English)</time>
+                    <span class="news-version">@day.Version</span>
+                </h3>
+                <ul class="news-list">
+                    @foreach (var change in day.Changes)
+                    {
+                        <li><span class="news-kind is-@change.Kind.ToString().ToLowerInvariant()">@change.Kind</span> <span>@change.Text</span></li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+</PanelDialog>
+
+@code {
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-GB");
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private static string Intro => $"You are on version {Changelog.Version}" + (Changelog.Build is { } build ? $" (build {build})." : ".");
+}

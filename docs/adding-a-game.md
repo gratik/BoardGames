@@ -309,7 +309,13 @@ dotnet test --filter "YourGameRulesTests"
 
 ---
 
-## Step 8: Manual verification
+## Step 8: Say so in the changelog
+
+Add a file to [`changelog/`](../changelog/README.md) in the same commit, such as `2026-12-27-your-game.md` with the line `- New: Your Game, what it is in a few words`. It shows under *What's new* on the site and moves the version number on.
+
+---
+
+## Step 9: Manual verification
 
 1. **PvP** — both players can move; game ends correctly
 2. **PvC** — human (X) moves, AI (O) responds automatically

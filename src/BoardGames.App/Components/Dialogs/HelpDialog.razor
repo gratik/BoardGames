@@ -9,6 +9,7 @@
         <div class="modal-content" @onclick:stopPropagation>
             <div class="modal-header">
                 <h3>Game Help & Instructions</h3>
+                <button class="help-version" title="What's new" @onclick="ViewModel.ToggleWhatsNew">Version @Changelog.Version</button>
                 <button class="btn-close" @onclick="ViewModel.ToggleHelp">×</button>
             </div>
             <div class="modal-body">

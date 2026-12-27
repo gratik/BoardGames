@@ -13,6 +13,18 @@ public class GameLobbyTests : BunitContext
     private static readonly Puzzle Daily = PuzzleCatalog.Everything[0];
 
     [Fact]
+    public void TheFoot_ShowsTheVersion_AndOpensWhatsNew()
+    {
+        Assert.Empty(Render<GameLobby>().FindAll(".lobby-foot"));
+
+        var opened = 0;
+        var cut = Render<GameLobby>(p => p.Add(l => l.OnWhatsNew, () => opened++));
+        Assert.Contains(BoardGames.App.Core.Changelogs.Changelog.Version, cut.Find(".lobby-foot").TextContent);
+        cut.Find(".lobby-whats-new").Click();
+        Assert.Equal(1, opened);
+    }
+
+    [Fact]
     public void DailyCard_NamesTheGameAndPuzzle_AndOpensIt()
     {
         var opened = 0;

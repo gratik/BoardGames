@@ -404,6 +404,7 @@ Where the count stood on 2026-12-20: 136 of 196 countries covered.
 
 ## Improvements since December 2026
 
+- [x] **A version number and a dated changelog** (Barry, 2026-12-27): the foot of the start screen and Help show the version, which opens *What's new*. Each update adds its own file to `changelog/`, so threads working side by side don't conflict, and the version (`2026.12.27.3`: the day, and how many updates it had) is worked out from them. The days since March were filled in from the commits.
 - [x] **Game review for smaller mistakes** (Barry, 2026-12-24): the review now marks dropped pieces (*?*, "Ba3 lost a knight or bishop after bxa3"), missed captures (*?!*), clearly worse positions and moves that let the other side force a win. Each game has its own scale (`ReviewScale`): pieces, boxes, seeds, steps in a race, the rules' own score, or the solved answer (Nim, Hare and Hounds, Mū Tōrere). A verdict needs two depths of search to agree. It also covers ten more games: Reversi, Dots and Boxes, Mancala, Toguz Korgool, Shogi, Janggi, Fanorona, Y, Pegbridge and Threeways, and the new chess relatives except Senterej. Checked on whole computer games, where the strong side gets few marks and the easy side many. In Chess, Stockfish was asked about 31 marked moves from games still in the balance: it clearly agreed with 24 and disagreed with 2. A review takes up to about two seconds a move in the slowest games, and shows which move it is at.
 
 ## Rules filled in
