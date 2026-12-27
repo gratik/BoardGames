@@ -85,6 +85,8 @@ public sealed partial class HomeViewModel
         EndSharedView();
         CancelReview();
         await DropGauntletAsync();
+        // The night's own game carries on with the night. Any other table ends it, as starting another game does.
+        if (!_nightPlaying || id != _saveId) await DropNightAsync();
         ClearSelection();
         ClearHint();
         FriendChallenge = null;
@@ -112,8 +114,7 @@ public sealed partial class HomeViewModel
     private void UpdateHandoff()
     {
         HandOff = Mode == GameMode.PvP && SharedView == null && _engine.Result == GameResult.InProgress
-            && PieceVisibility.HidesInformation(SelectedGame)
-            && SelectedGame is not (GameType.Concentration or GameType.Shires or GameType.Timberstack or GameType.SixFeathers)
+            && PieceVisibility.HasPrivateInformation(SelectedGame)
             && (_restoring || _engine.MoveMovers.Count > 0 && _engine.MoveMovers[^1] != _engine.CurrentPlayer);
         if (HandOff)
         {

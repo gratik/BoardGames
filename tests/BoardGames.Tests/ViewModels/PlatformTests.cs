@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using BoardGames.App.Core.GamesNight;
 using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Services.Interfaces;
 using BoardGames.App.Core.Services.Strategies;
@@ -280,5 +281,48 @@ public class PlatformTests
         await vm.LeavePracticeAsync();
         Assert.Equal(5, vm.Engine.MoveHistory.Count);
         Assert.Equal(GameResult.XWins, vm.Engine.Result);
+    }
+
+    [Fact]
+    public void PassingTheDeviceIsOnlyForGamesWithSomethingPrivate()
+    {
+        foreach (var g in new[] { GameType.KnowYourOnions, GameType.Tilewright, GameType.Smallholding, GameType.LastMarble })
+            Assert.False(PieceVisibility.HasPrivateInformation(g), g.ToString());
+        foreach (var g in new[] { GameType.Battleship, GameType.Hearts, GameType.Lapidary, GameType.Continents, GameType.FaceFacts })
+            Assert.True(PieceVisibility.HasPrivateInformation(g), g.ToString());
+
+        // A new table game that hides something, but nothing private, belongs in the list of games left out.
+        foreach (var g in GameCatalog.All.Where(g => g.RulesType.IsSubclassOf(typeof(TableGame)) && PieceVisibility.HidesInformation(g.Type)))
+        {
+            bool hidesFromOthers = g.RulesType.GetMethod(nameof(TableGame.IsPrivate))!.DeclaringType != typeof(TableGame);
+            Assert.True(hidesFromOthers == PieceVisibility.HasPrivateInformation(g.Type), g.Type.ToString());
+        }
+    }
+
+    [Fact]
+    public async Task ResumingAnotherTableEndsTheGamesNight_ButItsOwnGameKeepsIt()
+    {
+        using var vm = Create();
+        await vm.InitializeAsync();
+        await vm.PickTableAsync(GameType.TicTacToe, 2, 0);
+        foreach (int i in new[] { 0, 3, 1, 4 }) await vm.Engine.HumanMove(-1, i);
+        var old = Assert.Single(vm.Tables).Id;
+
+        // A night that opens with Tic-Tac-Toe, so that its game can be played here.
+        vm.SeedNight(Enumerable.Range(0, 10_000).First(s => NightCatalog.Pick(2, 3, new Random(s))[0] == GameType.TicTacToe));
+        await vm.StartNightAsync(["Ann", "Bo"], 3);
+        await vm.Engine.HumanMove(-1, 4);
+        var own = vm.Tables.Single(t => t.Id != old).Id;
+        await vm.OpenLobbyAsync();
+        await vm.ResumeTableAsync(own);
+        Assert.True(vm.NightPlaying);
+        Assert.Equal("Ann", vm.PlayerXName);
+
+        await vm.OpenLobbyAsync();
+        await vm.ResumeTableAsync(old);
+        Assert.Null(vm.Night);
+        await vm.Engine.HumanMove(-1, 2);
+        Assert.Equal(GameResult.XWins, vm.Engine.Result);
+        Assert.Null(vm.Night);
     }
 }

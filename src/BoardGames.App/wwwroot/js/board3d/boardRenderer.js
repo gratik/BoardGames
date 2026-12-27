@@ -99,7 +99,7 @@ export async function renderPrint(json, size = 1600) {
         if (!box) return null;
 
         // Fit the picture to the board: its width by its depth (or height, seen from the front).
-        const vertical = !!r.board.vertical;
+        const vertical = !!(r.board.vertical || r.board.upright);
         const w = box.max.x - box.min.x;
         const h = vertical ? box.max.y - box.min.y : box.max.z - box.min.z;
         const aspect = Math.min(2, Math.max(0.5, h / w));
@@ -514,6 +514,7 @@ class BoardRenderer {
                 const e = this.spawn(i, d);
                 if (e && mode === 'dropAll') this.animateDrop(e, i, Math.min(k++ * 12, 600), true);
             }
+            MODERN[state.game]?.place?.(this, state);
             if (state.game === 'SwingsAndRoundabouts') this.parkCars(state);
             if (state.game === 'Timberstack') this.turnBlocks(state);
             if (state.game === 'TurnToStone') this.placeSisters(state);
@@ -1534,11 +1535,15 @@ class BoardRenderer {
         } else if (pi.type === T.POINTERTAP) {
             if (pi.event.pointerType === 'mouse' && pi.event.button !== 0) return;
             const c = this.pickCell();
+            this.tapped = c;
             if (c >= 0) this.invoke('OnSceneCellClick', this.resolveTarget(c));
         } else if (pi.type === T.POINTERDOUBLETAP) {
             const c = this.pickCell();
             if (c < 0) this.moveCamera(this.home, 450);
             else if (DRAG_GAMES.has(this.state?.game)) this.invoke('OnSceneCellDoubleClick', c);
+            // Two quick clicks come as one tap and one double tap: the second still counts if it is on another cell,
+            // or where clicking a thing again is how to play it.
+            else if (c !== this.tapped || MODERN[this.state?.game]?.pick) { this.tapped = c; this.invoke('OnSceneCellClick', this.resolveTarget(c)); }
         }
     }
 
@@ -1551,6 +1556,9 @@ class BoardRenderer {
 
     startDrag(pi) {
         if (pi.event.pointerType === 'mouse' && pi.event.button !== 0) return;
+        // A game may have something of its own to take hold of (The Penny Drops' wheels).
+        const own = MODERN[this.state?.game]?.grab?.(this);
+        if (own) { this.drag = { own }; this.camera.detachControl(); return; }
         if (!DRAG_GAMES.has(this.state?.game)) return;
         const c = this.pickCell();
         if (c < 0 || !this.clickable.has(c) || !this.pieces.get(c)?.node) return;
@@ -1567,6 +1575,7 @@ class BoardRenderer {
 
     moveDrag() {
         const d = this.drag;
+        if (d.own) { d.own.move(); return; }
         if (!d.moved) {
             if (Math.hypot(this.scene.pointerX - d.x, this.scene.pointerY - d.y) < 6) return;
             d.moved = true;
@@ -1605,6 +1614,7 @@ class BoardRenderer {
     endDrag() {
         const d = this.drag;
         if (!d) return;
+        if (d.own) { this.drag = null; this.camera.attachControl(true); d.own.end(); return; }
         const target = d.moved ? this.pickCell() : -1;
         this.cancelDrag();
         if (d.moved && target >= 0 && target !== d.from) this.invoke('OnSceneCellDrag', d.from, target);
@@ -1612,6 +1622,8 @@ class BoardRenderer {
 
     pickCell() {
         const scene = this.scene;
+        const near = MODERN[this.state?.game]?.pick?.(this); // thin or crowded pieces: whatever is nearest
+        if (near !== undefined) return near;
         const pick = scene.pick(scene.pointerX, scene.pointerY,
             m => m.isPickable && m.isEnabled() && (m.metadata?.cell !== undefined || !!m.metadata?.pieceRoot));
         if (!pick?.hit) return -1;
@@ -1642,6 +1654,7 @@ class BoardRenderer {
         const target = this.resolveTarget(c);
         const active = c >= 0 && (this.clickable.has(target) || this.pieces.has(c));
         this.canvas.style.cursor = c >= 0 && this.clickable.has(target) ? 'pointer' : 'grab';
+        MODERN[this.state?.game]?.hover?.(this, c);
         if (!this.hoverMesh) return;
         this.hoverMesh.setEnabled(active);
         if (!active) return;

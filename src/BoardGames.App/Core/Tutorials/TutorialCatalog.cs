@@ -558,6 +558,16 @@ public static class TutorialCatalog
             Play("Push a slide."),
             Say("Anyone's marbles drop, yours too. If 20 turns go by without one dropping, the marbles left are counted. " + Finish),
         ]),
+        new(GameType.PennyDrops,
+        [
+            Say("The big board is your side. The small one is the other side of the same board, seen from behind. Bring your five pennies from the top to the bottom before the computer does."),
+            Do("First set the wheels: press the button.", 100007, 255),
+            Say("Pennies ride in the notches of the wheels. When a notch with a penny comes round to an empty notch in the wheel below, the penny drops into it. At the bottom it falls into your cup."),
+            Play("Turn a wheel, up to half way round. Drag it, or click it and then the dot where its top should go."),
+            Say("Something has to fall each turn, on either side. Watch the small board as you drag: you see what your turn would do for the computer."),
+            Play("The wheel just turned rests, so pick another. The best turns drop your pennies and none of theirs."),
+            Say("The first to have all five home wins. In the rules list you can also play in order, 1 to 5, or with the other side hidden. " + Finish),
+        ]),
         new(GameType.FaceFacts,
         [
             Say("There are 24 people in your frame. The computer is hiding one of them, and you are hiding one from the computer. Ask yes-or-no questions to find theirs before they find yours."),
@@ -567,6 +577,16 @@ public static class TutorialCatalog
             Play("Ask another."),
             Say("When you know who it is, click them and press the button to name them. Name the wrong person and you lose. " + Finish),
         ]),
+        new(GameType.Rattletrap,
+        [
+            Say("Mice are after the cheese on the floor. Above them is a wall of planks, springs and windmills, with a cage under every cup. A marble let go at the top bounces down, and the cup it lands in drops the cage below. The first with 20 cheese in the larder wins."),
+            Do("First build the wall: press the button.", 100007, 399),
+            Play("Run your mouse up to three spaces. It picks up the cheese where it stops."),
+            Say("Cheese only counts once your mouse gets it into a hole, at either end. If a cage catches it first, whoever let the marble go takes the lot."),
+            Play("Now tinker with the wall: click a spare part on the right, then a place for it. Or click a plank, a seesaw or a mallet and turn it round."),
+            Say("Every tinker winds the wall up by one lamp. Once all the lamps are lit, whoever's turn it is may let a marble go instead: click a hatch at the top and see where the chalk line starts. So think who gets the first shot."),
+            Say("The marble swings over the hatch: press Space or tap when it is over the mark. Dead on, it falls just as the chalk line says. " + Finish),
+        ]),
         new(GameType.Clatter,
         [
             Say("A tube of marbles is held up by sticks. Take turns pulling the sticks out. Every marble that falls out is yours, and whoever catches the fewest wins."),
@@ -574,7 +594,7 @@ public static class TutorialCatalog
             Play("Click a stick to see how many marbles rest on it, then pull it out."),
             Say("If nothing falls on your first pull, you may pull one more or stop there. Count the quiet sticks: the point is to leave the others with the noisy ones."),
             Play("Take another turn."),
-            Say("A marble falls when it has no stick and no marble under it, and rolls off a marble if there is room beside it. The game ends when the tube is empty. " + Finish),
+            Say("No marble balances on a single stick: it takes two, or a stick and another marble, to hold one. The game ends when the tube is empty. " + Finish),
         ]),
         new(GameType.MindTheTeeth,
         [

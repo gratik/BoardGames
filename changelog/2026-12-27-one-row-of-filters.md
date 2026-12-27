@@ -1,0 +1,1 @@
+- Better: One row of choices for players, time and how hard to learn, and one Surprise me button

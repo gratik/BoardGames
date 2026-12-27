@@ -339,4 +339,64 @@ public class HeritageChessTests
         Assert.Equal(result, engine.Result);
         Assert.Equal(moves, engine.MoveHistory);
     }
+
+    // ── Finishing a won game ────────────────────────────────────────
+
+    public static TheoryData<HeritageChessRules, string, string> WonGames => new()
+    {
+        { new MakrukRules(new Random(1)), "Kd4 Rh1 Qe4 Qc4", "Ke7" }, // sixteen moves, less one for each piece on the board
+        { new MakrukRules(new Random(1)), "Kd3 Nf3 Ec3 Qe3 Qd2 Qe5 Qc5", "Ke7" },
+        { new SittuyinRules(new Random(1)), "Kd4 Rh1 Ec4", "Ke7" },
+        { new ShatarRules(new Random(1)), "Kd3 Rh1 Qa2 Pc4 Pe4", "Kd7 Be7" },
+        { new SenterejRules(new Random(1)), "Kd3 Ra1 Rh1 Nf3 Pc4", "Kd7 Re8 Eh8 Pe6" },
+    };
+
+    [Theory]
+    [MemberData(nameof(WonGames))]
+    public void MediumComputer_MatesWhenItIsFarAhead(HeritageChessRules rules, string x, string o)
+    {
+        var board = Position(rules, x, o);
+        var positions = new List<Board> { board.Clone() };
+        var side = X;
+        (GameResult Result, string Reason)? end = null;
+        while (end is null)
+        {
+            int move = rules.ChooseAiMove(board, side, Difficulty.Medium, positions)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, side);
+            positions.Add(board.Clone());
+            side = side == X ? O : X;
+            end = rules.CheckHistory(positions, side);
+        }
+        Assert.Equal(GameResult.XWins, end.Value.Result);
+    }
+
+    [Fact]
+    public void Computer_DoesNotGoBackToAPositionTheGameHasBeenIn()
+    {
+        var rules = new SittuyinRules(new Random(1));
+        var board = Position(rules, "Kd4 Rh1 Ec4 Pa2", "Ke7");
+        int first = rules.ChooseAiMove(board, X, Difficulty.Medium, [board.Clone()])!.Value;
+        // The same position again, with the place that move led to already in the game: another move, please.
+        var been = board.Clone();
+        rules.ExecuteMove(been, first / 10000 - 1, first % 10000, X);
+        for (int i = 0; i < 5; i++) Assert.NotEqual(first, rules.ChooseAiMove(board, X, Difficulty.Medium, [been, board.Clone(), been, board.Clone()]));
+    }
+
+    [Fact]
+    public void QuickLookForAttackers_AgreesWithTheList()
+    {
+        var random = new Random(5);
+        int[] codes = [0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+        foreach (var queens in Enum.GetValues<HeritageChess.QueenMove>())
+            foreach (var elephants in Enum.GetValues<HeritageChess.ElephantMove>())
+            {
+                var game = new HeritageChess { Queens = queens, Elephants = elephants };
+                for (int n = 0; n < 200; n++)
+                {
+                    var s = Enumerable.Range(0, 64).Select(_ => codes[random.Next(codes.Length)] * (random.Next(2) * 2 - 1)).ToArray();
+                    for (int square = 0; square < 64; square++)
+                        foreach (int by in new[] { 1, -1 }) Assert.Equal(game.Attackers(s, square, by).Any(), game.Attacked(s, square, by));
+                }
+            }
+    }
 }

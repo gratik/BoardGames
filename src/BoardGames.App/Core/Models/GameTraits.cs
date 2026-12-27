@@ -9,9 +9,6 @@ public enum GameLength { Quick, Medium, Long }
 /// <summary>How much there is to learn before a first game makes sense (not how hard it is to play well).</summary>
 public enum GameEase { Easy, Some, Hard }
 
-/// <summary>How many are playing, as the start screen asks it.</summary>
-public enum GameParty { Alone, Two, Three, Four, FiveOrMore }
-
 /// <summary>How long each game takes and how hard it is to learn: what the start screen's "help me choose" filters use.</summary>
 public static class GameTraits
 {
@@ -174,10 +171,12 @@ public static class GameTraits
         [GameType.Picnic] = (GameLength.Quick, GameEase.Easy),
         [GameType.Lapidary] = (GameLength.Medium, GameEase.Some),
         [GameType.LastMarble] = (GameLength.Quick, GameEase.Easy),
+        [GameType.PennyDrops] = (GameLength.Quick, GameEase.Easy),
         [GameType.FaceFacts] = (GameLength.Quick, GameEase.Easy),
         [GameType.Clatter] = (GameLength.Quick, GameEase.Easy),
         [GameType.MindTheTeeth] = (GameLength.Quick, GameEase.Easy),
         [GameType.GrumpyDonkey] = (GameLength.Quick, GameEase.Easy),
+        [GameType.Rattletrap] = (GameLength.Medium, GameEase.Easy),
         [GameType.MarketTown] = (GameLength.Medium, GameEase.Some),
         [GameType.BranchLines] = (GameLength.Long, GameEase.Easy),
         [GameType.Landfall] = (GameLength.Long, GameEase.Some),
@@ -195,29 +194,6 @@ public static class GameTraits
 
     /// <summary>Whether <paramref name="game"/> has been given a length and an ease.</summary>
     public static bool IsAssigned(GameType game) => Of.ContainsKey(game);
-
-    /// <summary>
-    /// Whether the game suits this many people. Alone means made for one: nearly every game can also be
-    /// played against the computer, so counting those would leave nothing out.
-    /// </summary>
-    public static bool Suits(GameDescriptor game, GameParty party) => party switch
-    {
-        GameParty.Alone => game.Solo,
-        _ when game.Solo => false,
-        GameParty.Two => game.SupportedPlayerCounts.Contains(2),
-        GameParty.Three => game.SupportedPlayerCounts.Contains(3),
-        GameParty.Four => game.SupportedPlayerCounts.Contains(4),
-        _ => game.SupportedPlayerCounts.Any(n => n >= 5),
-    };
-
-    public static string Name(GameParty party) => party switch
-    {
-        GameParty.Alone => "Just me (solo games)",
-        GameParty.Two => "2 players",
-        GameParty.Three => "3 players",
-        GameParty.Four => "4 players",
-        _ => "5 or 6 players",
-    };
 
     public static string Name(GameLength length) => length switch
     {

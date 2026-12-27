@@ -21,7 +21,7 @@ public sealed class MakrukRules : HeritageChessRules
 
     public static IReadOnlyList<string> Variants { get; } = ["Makruk (Thailand)", "Ouk Chatrang (Cambodia)"];
 
-    private static readonly H Chess = new() { Queens = H.QueenMove.Ferz, PromotionRank = 5 };
+    private static readonly H Chess = new() { Queens = H.QueenMove.Ferz, PromotionRank = 5, MovesToMate = (s, side) => MovesToMate(s, side, Limit) };
 
     protected override H Game(Board board) => Chess;
     protected override bool HasLeaps(Board board) => board.Variant == 1;

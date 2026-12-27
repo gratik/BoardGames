@@ -180,6 +180,8 @@ sealed class PerSideAi(IAiPlayer inner, Tally row) : IAiPlayer
 {
     private Difficulty For(Player player) => player == row.Seat ? row.Level : Difficulty.Medium;
     public int ChooseMove(Board board, Player player, Difficulty difficulty, IGameRules rules) => inner.ChooseMove(board, player, For(player), rules);
+    public int ChooseMove(Board board, Player player, Difficulty difficulty, IGameRules rules, IReadOnlyList<Board> positions) =>
+        inner.ChooseMove(board, player, For(player), rules, positions);
     public IReadOnlyList<AiMoveEvaluation> GetMoveEvaluations(Board board, Player player, Difficulty difficulty, IGameRules rules) =>
         inner.GetMoveEvaluations(board, player, For(player), rules);
 }

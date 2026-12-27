@@ -82,6 +82,10 @@ Games whose rules are an `IAiMoveProvider` (39 of 45) keep their own Medium move
 
 With `IGameEngine.MatchLevel` on in PvC, `TriggerAiMove` asks the computer at `MoveDifficulty` instead of the chosen level: the sign of `rules.HeuristicEvaluate(board, sideToMove)` picks Easy (ahead), Hard (behind) or Medium (level, or if the score throws). Only the sign is used: scales differ by game, so no threshold would mean the same everywhere. Games with their own computer (`IAiMoveProvider`) get the matched level too. A personality and Match me don't combine: choosing one turns the other off.
 
+## Finishing a won game (chess's relatives, Zamma)
+
+`HeritageChess.Finishing` says when a side is far enough ahead to go for mate. From then on Medium and Hard search as deep as their number of positions allows, and `MatingChances` scores how near mate is: the losing king's distance from the edge and its free squares, and how close the winner's pieces are. `HeritageChess.Story` tells the search what the board can't: positions already seen (scored as a draw), the plies left of a count, and the moves left to Senterej's last piece. It comes from the game so far, which `GameEngine` hands to rules that are an `IHistoryAiMoveProvider`. Each search has its own `Lookout`, because the rules' `HeritageChess` is shared by everyone playing. In `ZammaRules` the same idea is `Position.Finishing`, which gives Medium more depth.
+
 ## MinimaxStrategy (Hard)
 
 Full minimax with alpha-beta pruning. Terminal scores:

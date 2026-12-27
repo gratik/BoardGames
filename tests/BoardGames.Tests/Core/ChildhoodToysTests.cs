@@ -161,27 +161,52 @@ public class ChildhoodToysTests
 
     // ── Clatter ─────────────────────────────────────────────────────
 
-    [Theory, InlineData(0, 24, 18), InlineData(1, 18, 12)]
+    [Theory, InlineData(0, 24, 18), InlineData(1, 20, 12)]
     public void TheTube_StartsFullAndStill(int variant, int marbles, int sticks)
     {
         for (int seed = 0; seed < 10; seed++)
         {
             var tube = Clat.Read(NewGame(new Clat(new Random(1)), Clat.Size, variant: variant, seed: seed));
-            Assert.Equal((marbles, sticks), (tube.At.Count(m => m != 0), System.Numerics.BitOperations.PopCount(tube.Sticks)));
+            Assert.Equal((marbles, sticks), (tube.Count, System.Numerics.BitOperations.PopCount(tube.Sticks)));
             Assert.Equal(0, tube.Copy().Settle());
         }
     }
 
-    [Fact]
-    public void Marbles_FallWithoutAStick_AndRollOffEachOther()
+    /// <summary>A tube with marbles let go where they are told to be, once they have come to rest.</summary>
+    private static MarbleTube Tube(uint sticks, params (double X, double Y, double Z)[] marbles)
     {
-        var tube = new Clat.Tube { Sticks = 1u << 2 }; // one stick across the middle of the bottom layer
-        int middle = 2 * Clat.Across + 2;
-        tube.At[middle] = 1;
-        tube.At[Clat.Columns5 + middle] = 2; // on top of the first, with nothing beside it but the stick's own line
-        Assert.Equal(1, tube.Resting(2));
-        Assert.Equal(2, tube.Pull(2));
-        Assert.True(tube.Empty);
+        var tube = new MarbleTube(marbles.Length) { Sticks = sticks };
+        for (int m = 0; m < marbles.Length; m++) (tube.In[m], tube.X[m], tube.Y[m], tube.Z[m]) = (true, marbles[m].X, marbles[m].Y, marbles[m].Z);
+        tube.Settle();
+        return tube;
+    }
+
+    [Fact]
+    public void AMarble_NeverBalancesOnOneStick()
+    {
+        Assert.Equal(0, Tube(1u << 2, (0, 3, 0)).Count); // dropped dead centre on a single stick: it rolls off and out
+        Assert.Equal(0, Tube(1u << 2, (0, 3, 0), (0, 4.2, 0)).Count); // and so do two, one on the other
+        var held = Tube(1u << 2 | 1u << 3, (0, 3, 0.5)); // between two sticks side by side it stays
+        Assert.Equal(1, held.Count);
+        Assert.Equal((1, 1), (held.Resting(2), held.Resting(3)));
+        Assert.Equal(1, held.Pull(2)); // until one of them is gone
+    }
+
+    [Theory, InlineData(0), InlineData(1)]
+    public void EveryMarble_IsHeldInTwoPlaces_ThroughAWholeGame(int variant)
+    {
+        for (int seed = 0; seed < 8; seed++)
+        {
+            var tube = Clat.Read(NewGame(new Clat(new Random(1)), Clat.Size, variant: variant, seed: seed));
+            foreach (int stick in Enumerable.Range(0, 30).Where(tube.Has).OrderBy(s => s * 7 % 30).ToList())
+            {
+                Assert.All(Enumerable.Range(0, Clat.MostMarbles).Where(m => tube.In[m]), m => Assert.True(tube.Supports(m) >= 2, $"seed {seed}, before stick {stick}: marble {m}"));
+                var again = tube.Copy();
+                Assert.Equal(again.Pull(stick), tube.Pull(stick)); // no luck in a fall
+                Assert.Equal(again.Fingerprint(), tube.Fingerprint());
+            }
+            Assert.Equal(0, tube.Count);
+        }
     }
 
     [Fact]
@@ -217,6 +242,7 @@ public class ChildhoodToysTests
         Click(rules, board, 12);
         var hook = Assert.Single(rules.GetActions(board, me));
         Assert.Equal("steady", hook.Hand!.Kind);
+        Assert.True(hook.AtOnce && hook.Cell == 12); // clicking it is enough to start
         // Any result of the steady hand is allowed on the piece picked, and on no other.
         Assert.Equal([12], rules.GetValidDestinations(board, Teeth.HookFrom + 507, me));
         Assert.Empty(rules.GetValidDestinations(board, Teeth.HookFrom + 1000, me));
@@ -260,7 +286,7 @@ public class ChildhoodToysTests
     {
         Click(rules, board, thing - 1);
         int to = Donkey.BackCell(place, board.GetCount(Donkey.BackCell(place, 0)) > 0 ? 1 : 0);
-        Click(rules, board, to);
+        if (board.GetCount(Donkey.PlaceCell) != place + 1) Click(rules, board, to);
         Press(rules, board, Donkey.LowerFrom + digit, to);
     }
 
@@ -280,6 +306,10 @@ public class ChildhoodToysTests
         var rules = new Donkey(new Random(1));
         var board = NewGame(rules, Donkey.Size);
         var me = TableGame.ToAct(board);
+        Click(rules, board, 0);
+        Assert.Empty(rules.GetActions(board, me));
+        Click(rules, board, Donkey.BackCell(4, 0));
+        Assert.True(Assert.Single(rules.GetActions(board, me)) is { AtOnce: true } lower && lower.Cell == Donkey.BackCell(4, 0)); // choosing the place is enough to start
         Load(rules, board, 12, 4);
         Assert.Equal((12, 0, Other(me)), (board.GetCount(Donkey.BackCell(4, 0)), board.GetCount(11), TableGame.ToAct(board)));
         Load(rules, board, 11, 4);

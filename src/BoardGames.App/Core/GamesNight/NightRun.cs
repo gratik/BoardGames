@@ -63,7 +63,7 @@ public static class NightCatalog
         GameType.DotsAndBoxes, GameType.Nim, GameType.Outbreak, GameType.HareAndHounds, GameType.Mancala, GameType.Sprouts,
         // For a crowd too.
         GameType.SnakesAndLadders, GameType.Goose, GameType.RainbowTrail, GameType.ShutTheBox, GameType.Concentration, GameType.Timberstack,
-        GameType.LastMarble, GameType.Clatter, GameType.MindTheTeeth, GameType.GrumpyDonkey,
+        GameType.LastMarble, GameType.PennyDrops, GameType.Clatter, GameType.MindTheTeeth, GameType.GrumpyDonkey, GameType.Rattletrap,
     ];
 
     /// <summary>The games this many people can play.</summary>

@@ -61,3 +61,42 @@ export function extra(r, piece, owner, variant, at) {
     node.parent = r.markerless ??= new r.B.TransformNode('toy-extras', r.scene);
     return node;
 }
+
+/**
+ * The cell whose drawn points lie nearest the pointer, or -1 if none is near: so a thin or half-hidden thing can be
+ * picked by pointing roughly at it. spots: [cell, points in the board's space, how much nearer to count it (pixels)]; within: how near will do.
+ */
+export function nearest(r, spots, within) {
+    const { B, scene } = r, engine = scene.getEngine(), k = engine.getHardwareScalingLevel(), m = scene.getTransformMatrix();
+    const port = scene.activeCamera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight()), one = B.Matrix.Identity();
+    const flat = v => { const p = B.Vector3.Project(v, one, m, port); return [p.x * k, p.y * k]; };
+    const x = scene.pointerX, y = scene.pointerY, reach = within ?? (window.matchMedia?.('(pointer: coarse)').matches ? 48 : 44);
+    let best = -1, least = reach;
+    for (const [cell, points, bonus = 0] of spots) {
+        const at = points.map(flat);
+        for (let i = 0; i < at.length; i++) {
+            // To the line between one point and the next, or to the point itself if there is only one.
+            const [ax, ay] = at[i], [bx, by] = at[i + 1] ?? at[i];
+            if (i > 0 && i === at.length - 1) break;
+            const dx = bx - ax, dy = by - ay, long = dx * dx + dy * dy;
+            const t = long ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / long)) : 0;
+            const d = Math.hypot(x - ax - dx * t, y - ay - dy * t) - bonus;
+            if (d < least) { least = d; best = cell; }
+        }
+    }
+    return best;
+}
+
+/** Makes the piece under the pointer a little larger, and puts the one before it back. */
+export function swell(r, cell, by = 1.18) {
+    if (r._swollen && !r._swollen.isDisposed()) r._swollen.scaling.setAll(1);
+    const e = cell >= 0 && r.clickable.has(cell) ? r.pieces.get(cell) : null;
+    r._swollen = e?.node ?? null;
+    e?.node.scaling.setAll(by);
+}
+
+/** The cell of the piece drawn right under the pointer, if it is one of those that count, or -1. */
+export function underPointer(r, counts) {
+    const hit = r.scene.pick(r.scene.pointerX, r.scene.pointerY, m => m.isPickable && m.isEnabled() && counts(m.metadata?.pieceRoot?.metadata?.cell ?? -1));
+    return hit?.hit ? hit.pickedMesh.metadata.pieceRoot.metadata.cell : -1;
+}
