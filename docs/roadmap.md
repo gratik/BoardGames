@@ -11,6 +11,8 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
 
+- [ ] **Unit tests that fail when the PC is busy** (2026-12-27): with other jobs taking all the processors, up to 18 tests fail and then pass when run by themselves. Most have a time limit on a computer player (names ending in `Quickly`). `RoomStorageTests.ARestoredSeat_IsGivenUp_IfItsPlayerNeverComesBack` and `CvcSchedulerTests.Schedule_ExecutesActionAfterDelay` wait for a fixed time. Measure work done, or use a fake clock, instead of real time.
+
 ## Improvements
 
 - [ ] **Game review: position in the piece games** — Chess, Xiangqi, Janggi, Shogi, Draughts and the other capturing games are weighed on pieces alone, so a move that only weakens the position (a broken king's shelter, a bad pawn structure) isn't mentioned. Each would need its own judge of position, checked against a strong engine.
