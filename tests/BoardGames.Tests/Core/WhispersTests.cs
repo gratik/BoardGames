@@ -136,4 +136,76 @@ public class WhispersTests
         Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
         Assert.Equal(rules.Goal(board), Enumerable.Range(1, players).Max(p => rules.ScoreOf(board, (Player)p)), 1.0);
     }
+
+    // ── The larger court ────────────────────────────────────────────
+
+    /// <summary>The larger court with X to play, holding the first two of these; the others hold one each.</summary>
+    private static (W Rules, Board Board) Larger(int hand, int drawn, int[] others, params int[] pack)
+    {
+        var (rules, board) = NewGame(others.Length + 1, 2);
+        foreach (var p in PlayerTurns.InPlay(others.Length + 1)) { board.UndoMove(W.HandCell(p, 0)); board.UndoMove(W.HandCell(p, 1)); }
+        board.MakeMove(board.CellCount - 1, Player.X, PieceType.None);
+        Put(board, W.HandCell(Player.X, 0), hand, Player.X);
+        Put(board, W.HandCell(Player.X, 1), drawn, Player.X);
+        for (int k = 0; k < others.Length; k++) Put(board, W.HandCell((Player)(k + 2), 0), others[k], (Player)(k + 2));
+        for (int k = 0; k < W.PackRoom; k++) board.SetCount(W.Deck + k, k < pack.Length ? pack[k] : 0);
+        board.SetCount(W.PackCell, pack.Length);
+        return (rules, board);
+    }
+
+    [Theory, InlineData(2, 2), InlineData(4, 2), InlineData(5, 0), InlineData(6, 0)]
+    public void TwentyOneCards_AlwaysWithFiveOrSix(int players, int variant)
+    {
+        var (rules, board) = NewGame(players, variant);
+        Assert.Equal(21, W.HowManyLarge.Sum());
+        Assert.Equal(21 - players - 2 - (players == 2 ? 3 : 0), board.GetCount(W.PackCell));
+        Assert.Equal(W.Counsellor, board.GetCount(W.CourtCell(W.Counsellor)));
+        var cells = PlayerTurns.InPlay(players).SelectMany(p => Enumerable.Range(0, 19).Select(k => W.HandCell(p, k)).Concat(PlayerTurns.InPlay(players).Select(q => W.SeenCell(p, q))))
+            .Concat(Enumerable.Range(W.PackCell, 8)).Concat(Enumerable.Range(W.CourtCells, 10)).Concat(Enumerable.Range(W.Deck, W.PackRoom)).ToList();
+        Assert.Equal(cells.Count, cells.Distinct().Count());
+    }
+
+    [Fact]
+    public void TheCounsellor_ShowsTwoMore_AndTheRestGoUnderThePack()
+    {
+        var (rules, board) = Larger(W.Page, W.Counsellor, [W.Friar, W.Lady], W.Fencer, W.Steward, W.Heir, W.Friar);
+        Play(rules, board, W.Counsellor, -1);
+        Assert.Equal((Player.X, W.Page, W.Friar, W.Heir), (W.ToAct(board), board.GetCount(W.HandCell(Player.X, 0)), board.GetCount(W.HandCell(Player.X, 1)), board.GetCount(W.HandCell(Player.X, 2))));
+        Assert.True(rules.IsPrivate(W.HandCell(Player.X, 2), PieceType.Pawn));
+        rules.ExecuteMove(board, -1, W.HandCell(Player.X, 1), Player.X); // keeps the friar
+        Assert.Equal([W.HandCell(Player.X, 1), W.HandCell(Player.X, 2)], rules.GetValidDestinations(board, -1, Player.X));
+        rules.ExecuteMove(board, -1, W.HandCell(Player.X, 2), Player.X); // the heir at the very bottom
+        Assert.Equal((Player.O, W.Friar, 0, 0), (W.ToAct(board), board.GetCount(W.HandCell(Player.X, 0)), board.GetCount(W.HandCell(Player.X, 1)), board.GetCount(W.HandCell(Player.X, 2))));
+        Assert.Equal([W.Heir, W.Page, W.Fencer], Enumerable.Range(0, 3).Select(k => board.GetCount(W.Deck + k)));
+        Assert.Equal((3, W.Steward), (board.GetCount(W.PackCell), board.GetCount(W.HandCell(Player.O, 1))));
+    }
+
+    [Theory, InlineData(0, 2), InlineData(W.Eavesdropper, 1)]
+    public void TheOnlyEavesdropper_IsWorthAPoint(int otherPlayed, int points)
+    {
+        var (rules, board) = Larger(W.Eavesdropper, W.Envoy, [W.Counsellor]);
+        if (otherPlayed > 0) Put(board, W.PlayedCell(Player.O, 0), otherPlayed, Player.O);
+        Play(rules, board, W.Eavesdropper, -1);
+        Assert.Equal((points, 0), (rules.ScoreOf(board, Player.X), rules.ScoreOf(board, Player.O))); // the envoy is a 7, the counsellor a 6
+    }
+
+    [Fact]
+    public void ThePage_CanAskForTheNewCharacters()
+    {
+        var (rules, board) = Larger(W.Page, W.Friar, [W.Counsellor, W.Lady], W.Lady, W.Lady);
+        Assert.Equal(2, Play(rules, board, W.Page, 2, W.Counsellor));
+    }
+
+    [Theory, InlineData(2, 2, Difficulty.Medium), InlineData(5, 0, Difficulty.Easy), InlineData(6, 1, Difficulty.Medium), InlineData(6, 2, Difficulty.Hard)]
+    public void TheComputersPlayTheLargerCourt(int players, int variant, Difficulty level)
+    {
+        var (rules, board) = NewGame(players, variant);
+        for (int k = 0; k < 3000 && rules.CheckResult(board) == GameResult.InProgress; k++)
+        {
+            var p = W.ToAct(board);
+            int move = rules.ChooseAiMove(board, p, level)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+        }
+        Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+    }
 }

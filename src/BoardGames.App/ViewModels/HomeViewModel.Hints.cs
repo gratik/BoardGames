@@ -31,7 +31,7 @@ public sealed partial class HomeViewModel
     public IReadOnlyList<int>? BlockCells { get; private set; }
     public IReadOnlyList<int>? DrawCells { get; private set; }
 
-    public bool HintsOffered => _engine.Rules is not BoardGames.App.Core.Interfaces.INoTakeBacks && RoundNow is null;
+    public bool HintsOffered => _engine.GameType != GameType.OrchardEcho && _engine.Rules is not BoardGames.App.Core.Interfaces.INoTakeBacks && RoundNow is null;
 
     public void HandleHintRequested()
     {
@@ -43,7 +43,7 @@ public sealed partial class HomeViewModel
         var (board, player) = (_engine.Board.Clone(), _engine.CurrentPlayer);
         var move = _aiPlayer.ChooseMove(board.Clone(), player, level, _engine.Rules);
         var (from, to) = (move / 10000 - 1, move % 10000);
-        HintIndex = SelectedGame == GameType.Firebreak && from != -1 ? FirebreakRules.TurnCellOf(board) : to % board.CellCount;
+        HintIndex = to % board.CellCount;
         _hintFrom = from >= 0 && from < board.CellCount && from != HintIndex ? from : null;
         (HintMove, HintExplanation) = new HintExplainer(_engine.Rules).Explain(board, player, from, to, InCheck);
         UsedHint = true;

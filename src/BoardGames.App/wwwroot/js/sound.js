@@ -467,6 +467,22 @@ window.tttSound = (function () {
             land: () => { noise(0.03, { freq: 1900, q: 3, gain: 0.45 }); },
             capture: () => { tone(2300, 0.09, { gain: 0.09 }); for (const at of [0.09, 0.17, 0.23]) { noise(0.02, { freq: 3800, q: 6, gain: 0.3, delay: at }); tone(1900, 0.05, { gain: 0.05, delay: at }); } },
         },
+        Lafo: {
+            // A polished shell let go along a woven mat, and shell on shell.
+            voice: 'marimba', tune: 'pentatonic', root: 60, beat: 0.15,
+            land: () => { noise(0.5, { freq: 900, q: 0.7, gain: 0.2 }); tone(310, 0.04, { gain: 0.12 }); },
+            capture: () => { tone(880, 0.04, { gain: 0.25 }); noise(0.025, { freq: 2600, q: 2, gain: 0.5 }); },
+        },
+        EchoCave: {
+            // A call into stone, and the same note again from further off.
+            voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.14,
+            land: () => { tone(520, 0.16, { gain: 0.1, toFreq: 500 }); tone(520, 0.3, { gain: 0.035, toFreq: 490, delay: 0.18 }); },
+        },
+        KoiKoi: {
+            // Flower cards are thick and stiff: they are slapped down with a snap.
+            voice: 'koto', tune: 'pentatonic', root: 62, beat: 0.13,
+            land: () => { noise(0.03, { freq: 2100, q: 1.6, gain: 0.55 }); tone(230, 0.04, { gain: 0.1 }); },
+        },
         PennyDrops: {
             // A brass wheel ticks round; a penny drops into the next one, and rings in the cup at the bottom.
             voice: 'marimba', tune: 'major', root: 67, beat: 0.11,
@@ -517,10 +533,6 @@ window.tttSound = (function () {
             // A carriage set on the rails, with a short whistle for the tune.
             voice: 'whistle', tune: 'major', root: 67, beat: 0.14,
             land: () => { noise(0.05, { freq: 2100, q: 1.8, gain: 0.38 }); },
-        },
-        Firebreak: {
-            voice: 'marimba', tune: 'major', root: 57, beat: 0.14,
-            land: () => noise(0.09, { freq: 920, q: 1.2, gain: 0.36 }),
         },
         Landfall: {
             // A wooden camp set down on the ground.

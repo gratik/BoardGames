@@ -201,14 +201,53 @@ public sealed class SproutsRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
         var reach = Reach(board, from);
         var targets = SpotTargets(board, from, startSpot, reach);
         if (targets.Count == 0) return targets;
+        var prev = Routes(board, from);
+        var seen = new int[board.CellCount]; // which cell's search last came by, so that nothing needs clearing
+        var queue = new Queue<int>();
         foreach (int cell in reach)
-        {
-            var trial = board.Clone();
-            if (Route(trial, from, cell) is not { } run) continue;
-            foreach (int c in run) trial.MakeMove(c, Player.X, PieceType.Hit);
-            if (SpotTargets(trial, cell, startSpot).Count > 0) targets.Add(cell);
-        }
+            if (Finishes(cell)) targets.Add(cell);
         return targets;
+
+        // Whether a line steered to this cell could still finish at a spot. Nearly always the first few cells
+        // looked at say yes, so stop there; working it all out for every free cell took the server seconds.
+        bool Finishes(int cell)
+        {
+            int mark = cell + 1;
+            for (int c = cell; c >= 0; c = prev[c]) seen[c] = mark; // the line itself is in the way
+            bool backToStart = false;
+            queue.Clear();
+            queue.Enqueue(cell);
+            while (queue.Count > 0)
+                foreach (int n in Neighbours(queue.Dequeue()))
+                {
+                    if (IsSpot(board, n) && Lives(board, n) > 0)
+                    {
+                        if (n != startSpot) return true;
+                        backToStart = true;
+                    }
+                    else if (IsFree(board, n) && seen[n] != mark) { seen[n] = mark; queue.Enqueue(n); }
+                }
+            if (!backToStart) return false;
+
+            // Only its own start is left, and a loop has rules of its own.
+            var trial = board.Clone();
+            for (int c = cell; c >= 0; c = prev[c]) trial.MakeMove(c, Player.X, PieceType.Hit);
+            return SpotTargets(trial, cell, startSpot).Count > 0;
+        }
+    }
+
+    /// <summary>For each free cell a line from <paramref name="from"/> can reach, the cell before it on the shortest way there (−1 for the first).</summary>
+    private static Dictionary<int, int> Routes(Board board, int from)
+    {
+        var prev = new Dictionary<int, int>();
+        var queue = new Queue<int>();
+        foreach (int n in Neighbours(from)) if (IsFree(board, n) && prev.TryAdd(n, -1)) queue.Enqueue(n);
+        while (queue.Count > 0)
+        {
+            int cell = queue.Dequeue();
+            foreach (int n in Neighbours(cell)) if (IsFree(board, n) && prev.TryAdd(n, cell)) queue.Enqueue(n);
+        }
+        return prev;
     }
 
     /// <summary>Whether a line can be drawn anywhere: a spot with a life reaches another (or itself, with two) through free paper.</summary>

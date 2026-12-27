@@ -32,7 +32,6 @@ public static class StyledMoves
     /// <summary>Chooses the move: a win, else a block, else the style's favourite (ties broken at random).</summary>
     public static int Choose(Board board, Player player, IGameRules rules, AiStyle style, int? lastMove, Random random)
     {
-        if (GameCatalog.Cooperative(rules.Type) && rules is IAiMoveProvider crew && crew.ChooseAiMove(board, player, Difficulty.Medium) is int teamMove) return teamMove;
         if (WeightedStrategy.WinOrBlock(board, player, rules) is int forced) return forced;
 
         var moves = AllMoves(board, player, rules);
@@ -60,7 +59,7 @@ public static class StyledMoves
     /// </summary>
     public static int Nudge(Board board, Player player, IGameRules rules, AiStyle style, int? lastMove, int pick, Random random)
     {
-        if (GameCatalog.Cooperative(rules.Type) || rules.Type.KeepsHandsPrivate()) return pick;
+        if (rules.Type.KeepsHandsPrivate()) return pick;
         if (style == AiStyle.None) return pick;
         List<int> moves;
         try { moves = AllMoves(board, player, rules); }
