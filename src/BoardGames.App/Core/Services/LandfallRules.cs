@@ -30,7 +30,8 @@ public sealed class LandfallRules(Random random) : TableGame(random)
     private const int OfferCell = State + 10, OwedCells = State + 11;
     /// <summary>What the player to act has clicked for a trade: the good to give × 10 + how many, and the good wanted + 1.</summary>
     public const int GivingCell = State + 15, WantingCell = State + 16;
-    public const int RollFrom = 10_000, EndFrom = 10_001, BuyFrom = 10_002, BackFrom = 10_003, AcceptFrom = 10_004, RefuseFrom = 10_005, BankFrom = 10_006, OfferFrom = 10_007, CardFrom = 10_010;
+    private const int OfferToCell = State + 17;
+    public const int RollFrom = 10_000, EndFrom = 10_001, BuyFrom = 10_002, BackFrom = 10_003, AcceptFrom = 10_004, RefuseFrom = 10_005, BankFrom = 10_006, OfferFrom = 10_007, MoreFrom = 10_008, CardFrom = 10_010;
 
     public static readonly int[] PlayerCounts = [2, 3, 4];
     public static readonly string[] GoodNames = ["timber", "clay", "wool", "grain", "ore"], LandNames = ["Forest", "Clay pit", "Pasture", "Field", "Hills", "Marsh"], CardNames = ["Watchman", "Good harvest", "Levy", "Road gang", "Landmark"];
@@ -55,7 +56,7 @@ public sealed class LandfallRules(Random random) : TableGame(random)
         {
             N = all.Count, Turn = C(TurnOf), Actor = (int)ToAct(board) - 1, Now = (Phase)C(PhaseCell), Step = C(StepCell), Hexed = C(SmugglerCell) - 1, FreeRoads = C(FreeCell), Offers = C(OffersCell),
             LongestBy = C(LongestCell) - 1, WatchBy = C(WatchCell) - 1, Turns = C(TurnsCell), Rolled = (flags & 1) != 0, Played = (flags & 2) != 0, DieA = C(DiceCells), DieB = C(DiceCells + 1),
-            OfferGive = offer / 100, OfferWant = offer / 10 % 10, OfferMany = offer % 10, Terrain = [.. Row(LandCells, Lands).Select(x => (x - 1) / 20)], Number = [.. Row(LandCells, Lands).Select(x => (x - 1) % 20)],
+            OfferGive = offer / 100, OfferWant = offer / 10 % 10, OfferMany = offer % 10, OfferTo = C(OfferToCell) - 1, Terrain = [.. Row(LandCells, Lands).Select(x => (x - 1) / 20)], Number = [.. Row(LandCells, Lands).Select(x => (x - 1) % 20)],
             Harbour = [.. Row(HarbourCells, Harbours).Select(x => x - 1)], Camp = [.. Enumerable.Range(0, Corners).Select(c => board[c] == Player.None ? 0 : (int)board[c] + (board.GetPiece(c) == PieceType.King ? 10 : 0))],
             Road = [.. Enumerable.Range(0, Edges).Select(e => (int)board[EdgeCell(e)])], Hand = [.. all.Select(p => Row(GoodCell(p, 0), Goods))], Fortune = [.. all.Select(p => Row(CardCell(p, 0), 5))],
             Watch = [.. all.Select(p => C(InfoCell(p, 5)))], Owed = Row(OwedCells, all.Count), Bank = Row(BankCells, Goods), Fresh = Row(FreshCells, 5), Pack = [.. Row(Deck, C(PackCell)).Select(x => x - 1)]
@@ -83,7 +84,7 @@ public sealed class LandfallRules(Random random) : TableGame(random)
             board.SetCount(OwedCells + i, g.Owed[i]);
         }
         foreach (var (cell, value) in new[] { (PhaseCell, (int)g.Now), (TurnOf, g.Turn), (StepCell, g.Step), (SmugglerCell, g.Hexed + 1), (FreeCell, g.FreeRoads), (OffersCell, g.Offers), (LongestCell, g.LongestBy + 1), (WatchCell, g.WatchBy + 1), (TurnsCell, g.Turns),
-            (FlagsCell, (g.Rolled ? 1 : 0) + (g.Played ? 2 : 0)), (OfferCell, g.OfferGive * 100 + g.OfferWant * 10 + g.OfferMany), (GivingCell, 0), (WantingCell, 0) }) board.SetCount(cell, value);
+            (FlagsCell, (g.Rolled ? 1 : 0) + (g.Played ? 2 : 0)), (OfferCell, g.OfferGive * 100 + g.OfferWant * 10 + g.OfferMany), (OfferToCell, g.OfferTo + 1), (GivingCell, 0), (WantingCell, 0) }) board.SetCount(cell, value);
         SetTurn(board, (Player)(g.Actor + 1));
         if (g.Now == Phase.Over) Finish(board);
     }
@@ -142,6 +143,11 @@ public sealed class LandfallRules(Random random) : TableGame(random)
             case Phase.Roll: yield return new GameAction("Roll the dice", RollFrom, 0, Primary: true); break;
             case Phase.Answer:
                 yield return new GameAction($"Yes: give {Some(1, g.OfferWant)}, get {Some(g.OfferMany, g.OfferGive)}", AcceptFrom, 0, Primary: true);
+                if (g.OfferMany < MostGiven) yield return new GameAction($"Only for {Some(g.OfferMany + 1, g.OfferGive)}", MoreFrom, 0);
+                yield return new GameAction("No, thanks", RefuseFrom, 0);
+                break;
+            case Phase.Counter:
+                if (g.Hand[g.Turn][g.OfferGive] >= g.OfferMany) yield return new GameAction($"Yes: give {Some(g.OfferMany, g.OfferGive)}, get {Some(1, g.OfferWant)}", AcceptFrom, 0, Primary: true);
                 yield return new GameAction("No, thanks", RefuseFrom, 0);
                 break;
             case Phase.Main:
@@ -149,7 +155,11 @@ public sealed class LandfallRules(Random random) : TableGame(random)
                 if (give >= 0)
                 {
                     if (want >= 0 && g.CanBank(give, want)) yield return new GameAction($"Bank: {Some(g.Rate(g.Turn, give), give)} for {Some(1, want)}", BankFrom, 0, Primary: true);
-                    if (want >= 0 && g.CanOffer(give, many, want)) yield return new GameAction($"Offer the others {Some(many, give)} for {Some(1, want)}", OfferFrom, 0);
+                    if (want >= 0 && g.CanOffer(give, many, want))
+                    {
+                        yield return new GameAction($"Offer {(g.N > 2 ? "everyone" : "them")} {Some(many, give)} for {Some(1, want)}", OfferFrom, 0);
+                        if (g.N > 2) for (int q = 0; q < g.N; q++) if (q != g.Turn && g.Total(q) > 0) yield return new GameAction($"Only to {(q == 0 ? "X" : q == 1 ? "O" : $"player {q + 1}")}", OfferFrom, q + 1);
+                    }
                     yield return new GameAction("No trade", BackFrom, 0);
                     break;
                 }
@@ -190,7 +200,8 @@ public sealed class LandfallRules(Random random) : TableGame(random)
             AcceptFrom => new(Kind.Accept),
             RefuseFrom => new(Kind.Refuse),
             BankFrom => new(Kind.Bank, give, want),
-            OfferFrom => new(Kind.Offer, give, want, many),
+            OfferFrom => new(Kind.Offer, give, want, many, to - 1),
+            MoreFrom => new(Kind.More),
             >= CardFrom => new(Kind.Play, from - CardFrom),
             _ => Clicked(g, to, player)
         }, new Random(seed));
@@ -239,6 +250,7 @@ public sealed class LandfallRules(Random random) : TableGame(random)
             Kind.Play => Encode(CardFrom + m.A, 0),
             Kind.Accept => Encode(AcceptFrom, 0),
             Kind.Refuse => Encode(RefuseFrom, 0),
+            Kind.More => Encode(MoreFrom, 0),
             Kind.Bank => Plan(board, player, [Click(GoodCell(player, m.A)), Click(BankCells + m.B), Encode(BankFrom, 0)]),
             Kind.Offer => Plan(board, player, [.. Enumerable.Repeat(Click(GoodCell(player, m.A)), m.Many), Click(BankCells + m.B), Encode(OfferFrom, 0)]),
             _ => Encode(EndFrom, 0)
@@ -283,6 +295,7 @@ public sealed class LandfallRules(Random random) : TableGame(random)
             Phase.Harvest => $"Click {(g.Step == 2 ? "two goods" : "one more good")} in the bank to take.",
             Phase.Levy => "Click a good in the bank: everyone gives you all they have of it.",
             Phase.Answer => $"{name((Player)(g.Turn + 1))} offers {Some(g.OfferMany, g.OfferGive)} for {Some(1, g.OfferWant)}. Will you trade?",
+            Phase.Counter => $"{name((Player)(g.Asked + 1))} would trade {Some(1, g.OfferWant)} for {Some(g.OfferMany, g.OfferGive)}. Will you?",
             Phase.Main when give >= 0 && want < 0 => $"Giving {Some(many, give)}. Click it again to give more, and click the good you want at the top.",
             Phase.Main when give >= 0 => $"{Some(many, give)} for {Some(1, want)}: from the bank or from the others?",
             Phase.Main => "Build on the ringed places, click one of your goods to trade it, or end your turn.",
@@ -304,6 +317,7 @@ public sealed class LandfallRules(Random random) : TableGame(random)
             case BackFrom: return "No trade";
             case AcceptFrom: return $"Trades {Some(1, g.OfferWant)} for {Some(g.OfferMany, g.OfferGive)}";
             case RefuseFrom: return "Doesn't trade";
+            case MoreFrom: return $"Wants {Some(g.OfferMany + 1, g.OfferGive)} for {Some(1, g.OfferWant)}";
             case BankFrom: return $"Bank: {Some(g.Rate(g.Turn, give), give)} for {Some(1, want)}";
             case OfferFrom: return $"Offers {Some(many, give)} for {Some(1, want)}";
             case >= CardFrom: return $"Plays {CardNames[from - CardFrom]}";

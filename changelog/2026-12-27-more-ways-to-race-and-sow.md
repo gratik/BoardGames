@@ -8,3 +8,5 @@
 - New: Continents has secret missions, and a longer game where you claim your regions one at a time and choose how many dice to throw
 - Better: In Continents you can choose which cards to hand in
 - Better: On a shared screen, you're only asked to pass it once somebody has something to hide
+- New: Branch Lines is for up to five, and you can pay with more engines than you need
+- New: In Landfall you can ask for one card more before you agree to a trade, or offer a trade to one player only

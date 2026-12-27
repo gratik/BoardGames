@@ -513,6 +513,8 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Okey** (2026-12-27): two more rule sets: partners with one score a side, and players without points leaving while the rest go on.
 - [x] **Remi pe tablă** (2026-12-27): the grand careu, eight tiles of one number, pays 1,000, and a player with three doubles may call the deal off.
 - [x] **Continents** (2026-12-27): two more rule sets: secret missions, and a long start where regions are claimed and armies placed one at a time, with a choice of how many dice to throw. Any of the best four sets of cards can be handed in.
+- [x] **Branch Lines** (2026-12-27): five can play, and a line can be paid for with more engines than needed.
+- [x] **Landfall** (2026-12-27): whoever is asked for a trade can want one card more, and an offer can be for one player only.
 
 ## Modern games (from 2026-12-24)
 

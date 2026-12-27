@@ -162,4 +162,40 @@ public class BranchLinesTests
         }
         Assert.Equal(GameResult.InProgress, rules.CheckResult(board));
     }
+
+    [Fact]
+    public void Five_PlayAWholeGame_WithTheNewTicketsOutOfTheFifthRow()
+    {
+        var (rules, board) = NewGame(5);
+        Assert.Equal(R.OfferCellsOfFive, R.Offered(board));
+        for (int k = 0; k < 3000 && rules.CheckResult(board) == GameResult.InProgress; k++)
+        {
+            var side = R.ToAct(board);
+            int move = rules.ChooseAiMove(board, side, Difficulty.Medium)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, side);
+            var r = rules.Read(board);
+            Assert.Equal(PerColour * Colours + Engines, r.Pack.Count + r.Used.Sum() + r.Open.Count(c => c > 0) + r.Hand.Sum(h => h.Sum()));
+            Assert.Equal(Tickets.Length, r.TicketPack.Count + r.Offer.Length + r.Held.Sum(h => h.Count));
+        }
+        Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+    }
+
+    [Fact]
+    public void MoreEnginesThanNeeded_MayGoIntoAPayment()
+    {
+        var r = Started();
+        int line = Line("Inverness", "Aberdeen"); // four red
+        r.Hand[0][1] = 4;
+        r.Hand[0][0] = 2;
+        Assert.True(r.CanPay(0, line, 1, 2));
+        Assert.False(r.CanPay(0, line, 1, 3)); // only two engines
+        r.Do(new(Kind.Build, line, 1, 2), Rng);
+        Assert.Equal((2, 0, 1), (r.Hand[0][1], r.Hand[0][0], r.Owner[line]));
+        r = Started();
+        r.Hand[0][1] = 3;
+        r.Hand[0][0] = 3;
+        Assert.Equal(3, r.Own(0, line, 1, 0));
+        Assert.True(r.CanPay(0, line, 1, 2));
+        Assert.False(r.CanPay(0, line, 1, 3)); // that would be engines alone, a payment of its own
+    }
 }

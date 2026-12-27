@@ -66,8 +66,8 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Grumpy Donkey**: putting the saddle on first, and a switch for how touchy the donkey is.
 - [ ] **Rattletrap**: the original's board of squares with a die, building one set machine piece by piece, and being out once caught, were left out on purpose. The aim is trusted from the player's browser online. The move list and the win tune tell how a run ends a moment before the marble lands.
 - [ ] **Market Town**: showing or hiding the Watchdog by choice (it always guards), holding coins back, and the action cards of the later sets.
-- [ ] **Branch Lines**: a fifth player, paying with more engines than needed, and the ferries, tunnels and stations of the later maps.
-- [ ] **Landfall**: offers of several kinds of goods at once, offers and counter-offers made by the players whose turn it isn't, choosing whom to offer to, and the larger island for five and six.
+- [ ] **Branch Lines**: the ferries, tunnels and stations of the later maps.
+- [ ] **Landfall**: offers of several kinds of goods at once, offers by the players whose turn it isn't, and the larger island for five and six.
 - [ ] **Continents**: the defender always throws as many dice as they can.
 - [ ] **Blackthorn Manor**: making your own marks in the notebook. Two things play differently from the usual rules: people don't block a corridor or a door, and cards that can't be shared out evenly lie open instead of some players getting one more.
 
