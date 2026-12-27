@@ -34,7 +34,7 @@ export default {
         // A heap: twelve below, eight on them, four on top.
         else for (let k = 0; k < n; k++) {
             const [layer, first, count] = k < 12 ? [0, 0, 12] : k < 20 ? [1, 12, 8] : [2, 20, 4];
-            const a = (k - first) * Math.PI * 2 / count + layer * 0.4, d = [0.78, 0.5, 0.24][layer] * (layer === 0 && k % 3 === 0 ? 0.45 : 1);
+            const a = (k - first) * Math.PI * 2 / count + layer * 0.4, d = [0.56, 0.36, 0.16][layer] * (layer === 0 && k % 3 === 0 ? 0.45 : 1);
             one(f, root, Math.cos(a) * d, 0.17 + layer * 0.27, Math.sin(a) * d, k * 1.7);
         }
         return root;

@@ -2961,6 +2961,8 @@ const ENVIRONMENTS = {
     Jass: { pano: paintLonghall, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 300, fog: '#1c1008', sun: '#ffc98f', hemi: '#ffd9b0', ground: '#1c1008', extras: 'fire' },
     FiveHundred: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     Tarok: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 520, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
+    Mus: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
+    Truco: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     Scopa: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     Chkobba: { pano: paintMajlis, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#3a2a1c', sun: '#ffd9a0', hemi: '#ffe6c4', ground: '#4a2a18' },
     Casino: { pano: paintHawaii, floor: 'rakedSand', nearTiles: 1.6, horizon: 0.44, panoX: 200, fog: '#f6d6b4', sun: '#fff0d4', hemi: '#ffeede', ground: '#c8a878' },

@@ -124,12 +124,12 @@ public abstract class TrickRules(Random random) : CardRules(random)
     protected override string Tell(CardTable before, CardTable after, int code)
     {
         if (before.Stage != PlayStage) return TellCall(before, after, code);
-        string text = $"plays the {Name(code)}";
+        string text = $"plays the {Name(code)}{(before.Doubled && before.Turn > 1 ? " from the table" : "")}";
         if (after.TrickFull)
         {
             var trick = after.Trick();
             int winner = Taker(before, trick), points = trick.Sum(x => Points(before, x.Card));
-            text += $"; {Seat(winner)} takes the trick{(points > 0 ? $" ({PointWord(points)})" : "")}";
+            text += $"; {Seat(after.Person(winner))} takes the trick{(points > 0 ? $" ({PointWord(points)})" : "")}";
         }
         return text;
     }

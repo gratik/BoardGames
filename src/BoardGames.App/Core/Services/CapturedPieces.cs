@@ -50,9 +50,21 @@ public static class CapturedPieces
 
     private static Losses Compare(IGameEngine engine, Board position)
     {
+        if (LostFrom(engine.GameType) is { } lost) return new Losses(Pawns(lost(position, Player.X)), Pawns(lost(position, Player.O)));
         Board? start;
         try { start = engine.GetPositionAfter(0).Board; }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { return Losses.None; }
         return new Losses(CaptureTally.Lost(start, position, Player.X), CaptureTally.Lost(start, position, Player.O));
     }
+
+    /// <summary>Games whose pieces start in hand, where the start position has no pieces to compare with.</summary>
+    private static Func<Board, Player, int>? LostFrom(GameType type) => type switch
+    {
+        GameType.Dara => (b, p) => DaraRules.Pieces - DaraRules.Total(b, p),
+        GameType.Kharbga => (b, p) => KharbgaRules.StonesFor(b.Variant) - KharbgaRules.Total(b, p),
+        GameType.Shax => (b, p) => NineMensMorrisRules.Placed(b, p) - NineMensMorrisRules.OnBoard(b, p),
+        _ => null,
+    };
+
+    private static IReadOnlyList<(PieceType Type, int Count)> Pawns(int n) => n > 0 ? [(PieceType.Pawn, n)] : [];
 }

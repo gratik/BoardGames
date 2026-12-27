@@ -226,6 +226,7 @@ public class DesertGamesTests
     [Theory]
     [InlineData(GameType.Shax)]
     [InlineData(GameType.Dara)]
+    [InlineData(GameType.Kharbga)]
     [InlineData(GameType.Zamma)]
     public async Task ComputerVsComputer_PlaysToAResult_AndReplaysTheSame(GameType game)
     {
@@ -238,6 +239,19 @@ public class DesertGamesTests
         for (int i = 0; i < 2000 && engine.Result == GameResult.InProgress; i++) await engine.TriggerAiMove();
         var (result, moves) = (engine.Result, engine.MoveHistory.ToList());
         Assert.NotEqual(GameResult.InProgress, result);
+        // The pieces beside the board and those on it make up the side's whole army, though it starts in hand.
+        Assert.Equal(0, CapturedPieces.At(engine, engine.GetPositionAfter(0).Board).X.Sum(l => l.Count));
+        if (game != GameType.Zamma)
+        {
+            int onBoard = game switch
+            {
+                GameType.Dara => DaraRules.Total(engine.Board, Player.X),
+                GameType.Kharbga => KharbgaRules.Total(engine.Board, Player.X),
+                _ => NineMensMorrisRules.OnBoard(engine.Board, Player.X),
+            };
+            int whole = game == GameType.Kharbga ? 24 : 12;
+            Assert.Equal(whole, onBoard + CapturedPieces.Of(engine).X.Sum(l => l.Count));
+        }
         await engine.RestoreGame(game, GameMode.CvC, Difficulty.Easy, config, moves);
         Assert.Equal(result, engine.Result);
     }

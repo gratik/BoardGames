@@ -1211,6 +1211,22 @@ public static class TutorialCatalog
             Play("Follow suit if you can. Pick a card, then your place in the trick."),
             Say("More than 60 points win a game, 91 win two, and four games win the rubber. " + Finish),
         ]),
+        new(GameType.Truco,
+        [
+            Say("Race to 30. With four players your partner sits opposite."),
+            Play("Deal three each. Play goes to the right."),
+            Say("Call Envido before playing to bet on your two best cards of one suit."),
+            Play("Tap any card or make a call. The ace of swords beats everything."),
+            Say("Two tricks win the hand. Call Truco to raise its value from one to two. " + Finish),
+        ]),
+        new(GameType.Mus,
+        [
+            Say("You and player 3 share a score. Reach 40 before the other pair."),
+            Play("Deal four cards each. The seat to your right speaks first."),
+            Say("Mus asks for a draw. One refusal starts Grande for high cards, then Chica for low cards, Pares and Juego."),
+            Play("Back your side or pass. A three is a king and a two is an ace."),
+            Say("If both sides accept an órdago, this one contest decides the game. " + Finish),
+        ]),
         new(GameType.Konter,
         [
             Say("Konter a Matt is for four in two partnerships: you and player 3, sitting opposite, against O and player 4."),
