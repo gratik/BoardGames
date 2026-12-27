@@ -148,7 +148,7 @@ public static class GameSources
             [GameType.Mus] = new("Pagat: Mus", "https://www.pagat.com/vying/mus.html"),
             [GameType.Truco] = new("Pagat: Argentinean Truco", "https://www.pagat.com/put/truco_ar.html"),
             [GameType.Botifarra] = new("Pagat: Botifarra", "https://www.pagat.com/manille/botifar.html"),
-            [GameType.Kwin] = new("Anthony Pickles: gambling in Goroka (2012)", "https://research-repository.st-andrews.ac.uk/handle/10023/3389"),
+            [GameType.Kwin] = new("Anthony Pickles: doctoral thesis on gambling in Goroka (University of St Andrews, 2012), chapter on Kwin", "https://research-repository.st-andrews.ac.uk/handle/10023/3389"),
             [GameType.Konter] = new("Wikipedia: Konter a Matt", "https://en.wikipedia.org/wiki/Konter_a_Matt"),
             [GameType.Tarneeb] = new("Wikipedia: Tarneeb", "https://en.wikipedia.org/wiki/Tarneeb"),
             [GameType.Briscola] = new("Pagat: Briscola", "https://www.pagat.com/aceten/briscola.html"),
