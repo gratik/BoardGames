@@ -1,0 +1,42 @@
+@* The time left in a turn against the clock, counting down by itself. The page ends the turn when it runs out. *@
+@implements IDisposable
+<strong class="turn-clock @(_left is { TotalSeconds: <= 15 } ? "text-error" : "")" role="timer" aria-live="off" title="Time left for this turn">⏱ @Shown(_left)</strong>
+
+@code {
+    private readonly CancellationTokenSource _gone = new();
+    private TimeSpan? _left;
+
+    [Parameter, EditorRequired] public Func<TimeSpan?> TimeLeft { get; set; } = default!;
+
+    protected override void OnParametersSet() => _left = TimeLeft();
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender) _ = TickAsync();
+    }
+
+    private async Task TickAsync()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(250));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_gone.Token))
+                await InvokeAsync(() =>
+                {
+                    var before = _left;
+                    _left = TimeLeft();
+                    if (Shown(before) != Shown(_left)) StateHasChanged();
+                });
+        }
+        catch (OperationCanceledException) { }
+        catch (ObjectDisposedException) { } // the page went away
+    }
+
+    private static string Shown(TimeSpan? left) => left is { } t ? $"{(int)Math.Ceiling(t.TotalSeconds) / 60}:{(int)Math.Ceiling(t.TotalSeconds) % 60:00}" : "";
+
+    public void Dispose()
+    {
+        _gone.Cancel();
+        _gone.Dispose();
+    }
+}

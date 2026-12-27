@@ -499,6 +499,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Picnic** (2026-12-27): a fifth player.
 - [x] **Sneezing Dragons** (2026-12-27): a rule set where everyone is asked about a Nuh-uh, so that nobody gives away who holds one.
 - [x] **Tilewright** (2026-12-27): the open wall, where each player chooses where a colour goes, as a second rule set.
+- [x] **Tile Rummy** (2026-12-27): rule sets where a joker has to be replaced before its set can change, a turn has a two-minute clock, and a match goes over four rounds with points.
 
 ## Modern games (from 2026-12-24)
 
