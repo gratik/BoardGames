@@ -76,6 +76,8 @@ public sealed class GameReviewer(IGameRules rules)
         GameType.ChineseCheckers, GameType.Go, GameType.Bao, GameType.Omweso,
         // A quiz: the questions decide it.
         GameType.KnowYourOnions,
+        // Skill-based game review is outside the supported move-analysis set.
+        GameType.Lafo,
     ];
 
     /// <summary>
