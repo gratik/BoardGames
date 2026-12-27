@@ -331,4 +331,34 @@ public class SoloVariantsTests
         Assert.All(Enumerable.Range(0, 4), s => Assert.Equal(1, TarokRules.Radli(Read(board), s)));
         Assert.Contains("Radli", rules.DescribePhase(board, (Player)(Read(board).Turn + 1)));
     }
+
+    [Fact]
+    public void Tarok_AScoreOfZero_BringsACompulsoryKlop()
+    {
+        var rules = new TarokRules();
+        var board = Dealt(rules, 4, variant: 5);
+        Call(rules, board, SoloRules.Pass, SoloRules.Pass, SoloRules.Pass, SoloRules.Pass);
+        Arrange(board, t => { SetHands(t, "3H", "KH", "AH", "2H"); t.Stock.Clear(); t.SetScore(0, -70); });
+        PlayCards(rules, board, "KH", "AH", "2H", "3H");
+        Assert.Equal([0, 0, 70, 70], Scores(board));
+        rules.ExecuteMove(board, CardRules.DealFrom + 5, CardTable.StockCell, (Player)(Read(board).Turn + 1));
+        Assert.True(TarokRules.Compulsory(Read(board)));
+        Assert.Equal(1, TarokRules.Radli(Read(board), 0));
+        Assert.DoesNotContain(SoloRules.Pass + TarokRules.Beggar, rules.Moves(Read(board)));
+    }
+
+    [Fact]
+    public void Tarok_TheWinnerOfTheBidding_MayNameAHigherGame()
+    {
+        var rules = new TarokRules();
+        var board = Dealt(rules, 4, variant: 5);
+        Call(rules, board, SoloRules.Pass + TarokRules.Two, SoloRules.Pass, SoloRules.Pass, SoloRules.Pass);
+        Assert.Equal((TarokRules.RaiseStage, 2), (Read(board).Stage, Read(board).Turn));
+        Assert.DoesNotContain(SoloRules.Pass + TarokRules.Two, rules.Moves(Read(board)));
+        var asBid = board.Clone();
+        Call(rules, asBid, TarokRules.Done);
+        Assert.Equal((TarokRules.KingStage, TarokRules.Two), (Read(asBid).Stage, SoloRules.Contract(Read(asBid))));
+        Call(rules, board, SoloRules.Pass + TarokRules.SoloOne);
+        Assert.Equal((TarokRules.PickStage, TarokRules.SoloOne), (Read(board).Stage, SoloRules.Contract(Read(board))));
+    }
 }

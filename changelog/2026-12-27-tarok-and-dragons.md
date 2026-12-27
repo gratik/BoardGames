@@ -1,0 +1,1 @@
+- New: Tarok has a rule set with compulsory klop, where the winner of the bidding may also name a higher game

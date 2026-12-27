@@ -530,6 +530,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Koi-Koi** (2026-12-27): three house rules as rule sets of six rounds: the sake cup also a plain, no cherry or moon viewing, and a point for the starter when nobody scores.
 - [x] **Continents** (2026-12-27): in the game where you choose your dice, a standing choice to defend with one die or two.
 - [x] **Picnic** (2026-12-27): seven new dishes (eggs, grapes, olives, soup, teapot, checked cloth, ice lollies) and three more menus, one of them chosen by the deal.
+- [x] **Tarok** (2026-12-27): compulsory klop after a score of 0 or a hand without a tarok, and naming a higher game than the one that won the bidding, as a rule set of 12 deals.
 
 ## Modern games (from 2026-12-24)
 
