@@ -337,6 +337,10 @@ public sealed partial class HomeViewModel
             if (Mode == GameMode.CvC || IsAiTurn || _engine.Result != GameResult.InProgress) return;
             if (!_engine.GetValidDestinations(action.From).Contains(action.To)) return;
         }
+        // A deal carries a number drawn at random: in a lesson the only button on offer plays the deal the lesson was written for.
+        if (Tutorial?.Step.Expect is { } expected && expected.From >= _engine.Board.CellCount && expected.To == action.To
+            && Actions.Count == 1 && _engine.GetValidDestinations(expected.From).Contains(expected.To))
+            action = action with { From = expected.From };
         SelectedSourceIndex = null;
         ValidDestinations = null;
         await PlayMoveAsync(action.From, action.To);
