@@ -1,0 +1,3 @@
+- Better: In Okey 101 the Hard computer chooses its discards more carefully and sometimes waits to open.
+- Better: In Spider the computer makes more use of empty columns before dealing another row.
+- Better: Hard attackers in Hnefatafl and Tablut are better at keeping the king surrounded.

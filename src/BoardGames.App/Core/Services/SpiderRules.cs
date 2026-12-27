@@ -311,6 +311,12 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
             Difficulty.Hard or Difficulty.Medium => 600,
             _ => 40
         };
+        // Stop recreating empty columns when it is time to fill them for a deal.
+        if (SuitCount(board) > 1)
+        {
+            budget = Math.Min(budget, 900);
+            if (board.GetCount(QuietCell) >= 30) budget = StockCount(board) > 0 ? 0 : 30;
+        }
         var (path, _) = table.Search(budget, Seen.ContainsKey);
         if (path.Count > 0)
         {
@@ -362,7 +368,7 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
         public static readonly Move DealRow = new(-1, 0, -1);
 
         /// <summary>What dealing a row is worth: it brings new cards, but covers every column.</summary>
-        private const int DealWorth = 8;
+        private int DealWorth => _multiSuit ? 1 : 8;
 
         private Table(int[][] cards, int[] down, int cleared, int stockRows, bool multiSuit) { _multiSuit = multiSuit; _cards = cards; _down = down; _cleared = cleared; _stockRows = stockRows; }
 
@@ -501,12 +507,15 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
             {
                 var col = _cards[c];
                 score -= _down[c] * 30;
+                if (_multiSuit && _down[c] > 0) score -= 22;
                 // An empty column is a great help, but while rows are left to deal it has to be filled again first.
-                if (col.Length == 0) { score += _stockRows == 0 ? 25 : _multiSuit ? 6 : -15; continue; }
+                if (col.Length == 0) { score += _stockRows == 0 ? 25 : _multiSuit ? 32 : -15; continue; }
+                // A single movable sequence can recover a space even after a deal.
+                if (_multiSuit && _down[c] == 0 && RunStart(c) == 0) score += 15;
                 for (int i = Math.Max(1, _down[c] + 1); i < col.Length; i++)
                 {
                     if (col[i] < 0 || col[i - 1] < 0 || Card.Rank(col[i]) != Card.Rank(col[i - 1]) - 1) continue;
-                    score += Card.Suit(col[i]) == Card.Suit(col[i - 1]) ? 10 : 3;
+                    score += Card.Suit(col[i]) == Card.Suit(col[i - 1]) ? (_multiSuit ? 18 : 10) : 3;
                 }
                 // A king heading a column has nothing to lose by sitting there.
                 if (_down[c] == 0 && col[0] >= 0 && Card.Rank(col[0]) == 13) score += 4;
