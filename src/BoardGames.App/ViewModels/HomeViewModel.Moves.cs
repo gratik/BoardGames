@@ -265,6 +265,7 @@ public sealed partial class HomeViewModel
     public string? PhaseHint =>
         _engine.Result != GameResult.InProgress
             ? (_engine.Rules as BoardGames.App.Core.Interfaces.IPhaseDescriber)?.DescribeResult(_engine.Board, NameOf)
+        : !IsReplaying && _engine.Rules is FirebreakRules crew ? crew.DescribePhase(_engine.Board, _engine.CurrentPlayer, NameOf)
         : Mode != GameMode.CvC && !IsAiTurn && !InputLocked
             ? (_engine.Rules as BoardGames.App.Core.Interfaces.IPhaseDescriber)?.DescribePhase(_engine.Board, _engine.CurrentPlayer, NameOf)
             : null;
@@ -274,10 +275,20 @@ public sealed partial class HomeViewModel
     /// <see cref="BoardGames.App.Core.Interfaces.IGameActions"/>. Empty while the computer is to move.
     /// </summary>
     public IReadOnlyList<GameAction> Actions =>
-        Mode != GameMode.CvC && !IsAiTurn && !InputLocked && _engine.Result == GameResult.InProgress
+        _engine.Rules is FirebreakRules crew && Mode != GameMode.CvC && !IsReplaying && SharedView is null
+        && (!IsOnline || Room is { IsFull: true } && Seat != Player.None) && !TutorialBusy
+            ? crew.GetActions(_engine.Board, _engine.CurrentPlayer).Where(CanUseCrewAction).ToArray()
+        : Mode != GameMode.CvC && !IsAiTurn && !InputLocked && _engine.Result == GameResult.InProgress
         && _engine.Rules is BoardGames.App.Core.Interfaces.IGameActions provider
             ? provider.GetActions(_engine.Board, _engine.CurrentPlayer)
             : [];
+
+    private bool CanUseCrewAction(GameAction action)
+    {
+        var holder = FirebreakRules.EventHolder(_engine.Board, action.From, action.To);
+        if (holder == Player.None) return !InputLocked && !IsAiTurn;
+        return Mode == GameMode.PvP || holder == (IsOnline ? Seat : HumanSide);
+    }
 
     /// <summary>Whether the quiz question on show is this page's to answer.</summary>
     public bool CanAnswerQuiz =>
@@ -300,6 +311,11 @@ public sealed partial class HomeViewModel
     /// <summary>Plays an action's move, if it is still legal (the button may be from an older render).</summary>
     public async Task PerformActionAsync(GameAction action)
     {
+        if (_engine.Rules is FirebreakRules && FirebreakRules.EventHolder(_engine.Board, action.From, action.To) != Player.None)
+        {
+            if (Actions.Contains(action)) await PlayMoveAsync(action.From, action.To);
+            return;
+        }
         if (Mode == GameMode.CvC || IsAiTurn || InputLocked || _engine.Result != GameResult.InProgress) return;
         if (!_engine.GetValidDestinations(action.From).Contains(action.To)) return;
         if ((action.Hand ?? (action.Steady is double tight ? TimberstackRules.Hand(tight) : null)) is { } hand)

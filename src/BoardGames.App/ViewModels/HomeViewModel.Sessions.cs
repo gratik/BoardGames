@@ -21,7 +21,7 @@ public sealed partial class HomeViewModel
         var game = GameCatalog.Get(s.GameType);
         var label = s.LocalSeries is { } run ? $"Round {run.Round + 1}/{run.Games.Length} · " : "";
         var variant = game.Variants?.ElementAtOrDefault(s.Variant)?.Name;
-        var players = game.Solo ? "Solo" : s.Mode == GameMode.PvC ? $"Computer · {s.Personality ?? s.Difficulty.ToString()}" :
+        var players = game.Solo ? "Solo" : s.Mode == GameMode.PvC ? $"Computer · {(GameCatalog.Cooperative(s.GameType) ? null : s.Personality) ?? s.Difficulty.ToString()}" :
             string.Join(" / ", s.Names ?? []) is { Length: > 0 } names ? names : "Pass and play";
         return new Table(s.Id, label + game.Name, string.Join(" · ", new[] { variant, players, $"{s.History.Count} moves" }.Where(x => x != null)), s.Saved);
     });
@@ -113,7 +113,7 @@ public sealed partial class HomeViewModel
     {
         HandOff = Mode == GameMode.PvP && SharedView == null && _engine.Result == GameResult.InProgress
             && PieceVisibility.HidesInformation(SelectedGame)
-            && SelectedGame is not (GameType.Concentration or GameType.Shires or GameType.Timberstack or GameType.SixFeathers)
+            && !GameCatalog.Cooperative(SelectedGame) && SelectedGame is not (GameType.Concentration or GameType.Shires or GameType.Timberstack or GameType.SixFeathers)
             && (_restoring || _engine.MoveMovers.Count > 0 && _engine.MoveMovers[^1] != _engine.CurrentPlayer);
         if (HandOff)
         {
@@ -134,6 +134,8 @@ public sealed partial class HomeViewModel
 
     public string ResultTitle => _engine.Result switch
     {
+        GameResult.SharedWin => "Everyone wins!",
+        GameResult.SharedLoss => "Everyone loses.",
         GameResult.Draw => "It's a draw",
         GameResult.XWins when GameCatalog.IsSolo(_engine.GameType) => _engine.GameType switch
         {
@@ -188,7 +190,7 @@ public sealed partial class HomeViewModel
     }
 
     public bool CanSwap => _engine.GameType == SelectedGame && Night == null && LocalSeries == null && !Practice && SharedView == null && !IsOnline && !IsSolo && PlayerCount == 2
-        && Mode is GameMode.PvP or GameMode.PvC && _engine.Result != GameResult.InProgress && SelectedGame != GameType.CodeBreaker;
+        && Mode is GameMode.PvP or GameMode.PvC && _engine.Result != GameResult.InProgress && SelectedGame != GameType.CodeBreaker && !GameCatalog.Cooperative(SelectedGame);
 
     public Task SwapSidesAsync()
     {

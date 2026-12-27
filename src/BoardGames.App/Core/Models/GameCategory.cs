@@ -188,6 +188,7 @@ public static class GameCategories
         [GameType.GrumpyDonkey] = GameCategory.Skill,
         [GameType.MarketTown] = GameCategory.CardsAndTiles,
         [GameType.BranchLines] = GameCategory.LinesAndConnections,
+        [GameType.Firebreak] = GameCategory.Territory,
         [GameType.Landfall] = GameCategory.Territory,
         [GameType.Continents] = GameCategory.Capture,
         [GameType.BlackthornManor] = GameCategory.Deduction,

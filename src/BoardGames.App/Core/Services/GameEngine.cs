@@ -75,7 +75,7 @@ public sealed class GameEngine : IGameEngine
     {
         get
         {
-            if (!MatchLevel || Mode != GameMode.PvC) return Difficulty;
+            if (!MatchLevel || Mode != GameMode.PvC || GameCatalog.Cooperative(GameType)) return Difficulty;
             int score;
             try { score = _currentRules.HeuristicEvaluate(Board, CurrentPlayer); }
             catch (Exception ex) when (ex is not OutOfMemoryException) { return Difficulty.Medium; }
@@ -163,9 +163,11 @@ public sealed class GameEngine : IGameEngine
             if (_currentRules.Type == GameType.TakeTheBrain && !_currentRules.GetValidDestinations(board, from, toMove).Contains(to)) break;
 
             var before = board.Clone();
-            _currentRules.ExecuteMove(board, from, to, toMove);
+            if (_currentRules is FirebreakRules && encodedMove == FirebreakRules.TimeoutMove)
+                FirebreakRules.Timeout(board);
+            else _currentRules.ExecuteMove(board, from, to, toMove);
             applied.Add(encodedMove);
-            movers.Add(MoverOf(before, from, toMove));
+            movers.Add(MoverOf(before, from, to, toMove));
             notations.Add(MoveNotation.Describe(_currentRules, before, board, from, to, toMove));
             positions.Add(board.Clone());
 
@@ -198,7 +200,9 @@ public sealed class GameEngine : IGameEngine
     }
 
     /// <summary>Whose move this is: the player to move, but in a hosted game the seat written in the move (None for the host).</summary>
-    private Player MoverOf(Board before, int from, Player toMove) => _currentRules is IHostedPlay show ? show.SeatOf(before, from) : toMove;
+    private Player MoverOf(Board before, int from, int to, Player toMove) =>
+        _currentRules is FirebreakRules && FirebreakRules.EventHolder(before, from, to) is var holder && holder != Player.None ? holder :
+        _currentRules is IHostedPlay show ? show.SeatOf(before, from) : toMove;
 
     public async Task TriggerAiMove()
     {
@@ -207,7 +211,7 @@ public sealed class GameEngine : IGameEngine
 
         // Note: _aiPlayer needs to be updated to return (from, to)
         // For now, I'll assume it returns an encoded move or I'll update it soon.
-        int encodedMove = Mode == GameMode.PvC && Style != AiStyle.None
+        int encodedMove = Mode == GameMode.PvC && !GameCatalog.Cooperative(GameType) && Style != AiStyle.None
             ? _aiPlayer.ChooseStyledMove(Board, CurrentPlayer, _currentRules, Style, _moveHistory.Count > 0 ? _moveHistory[^1] : null)
             : _aiPlayer.ChooseMove(Board, CurrentPlayer, MoveDifficulty, _currentRules);
         int from = (encodedMove / 10000) - 1;
@@ -241,7 +245,7 @@ public sealed class GameEngine : IGameEngine
         var before = Board.Clone();
         _currentRules.ExecuteMove(Board, from, to, CurrentPlayer);
         _moveHistory.Add((from + 1) * 10000 + to);
-        _movers.Add(MoverOf(before, from, CurrentPlayer));
+        _movers.Add(MoverOf(before, from, to, CurrentPlayer));
         _notations.Add(MoveNotation.Describe(_currentRules, before, Board, from, to, CurrentPlayer));
         _positions.Add(Board.Clone());
         var mover = CurrentPlayer;
@@ -263,7 +267,7 @@ public sealed class GameEngine : IGameEngine
     {
         var nextPlayer = toMove.Next(board.Players);
         var result = _currentRules.CheckResult(board, nextPlayer);
-        string? reason = null;
+        string? reason = result.IsShared() ? (_currentRules as FirebreakRules)?.DescribeResult(board, p => p.ToString()) : null;
         if (_currentRules is IPositionHistoryRules history && history.CheckHistory(positions, nextPlayer) is { } verdict)
             (result, reason) = verdict;
         if (result != GameResult.InProgress) return (result, reason);
@@ -283,11 +287,21 @@ public sealed class GameEngine : IGameEngine
             : null;
     }
 
-    /// <summary>A player's clock reached zero (on the clock's timer thread): the other player wins.</summary>
+    /// <summary>A player's clock reached zero on the timer thread.</summary>
     private void OnFlagged(Player player)
     {
         if (Result != GameResult.InProgress || CurrentPlayer != player) return;
-        Result = (player == Player.X ? Player.O : Player.X).WinFor();
+        if (_currentRules is FirebreakRules)
+        {
+            // Record the expiry for saves and room replay. No player can submit this move.
+            FirebreakRules.Timeout(Board);
+            _moveHistory.Add(FirebreakRules.TimeoutMove);
+            _movers.Add(player);
+            _notations.Add("Out of time");
+            _positions.Add(Board.Clone());
+            Result = GameResult.SharedLoss;
+        }
+        else Result = (player == Player.X ? Player.O : Player.X).WinFor();
         ResultReason = "Out of time";
         _ = NotifyFlaggedAsync();
     }

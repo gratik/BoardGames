@@ -61,6 +61,7 @@ window.bgAmbience = (function () {
         GrumpyDonkey: 'shore',
         MarketTown: 'garden',
         BranchLines: 'room',
+        Firebreak: 'wind',
         Landfall: 'shore',
         Continents: 'hq',
         BlackthornManor: 'night',

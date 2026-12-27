@@ -93,6 +93,7 @@ public sealed partial class HomeViewModel
         foreach (var from in rules.GetAvailableMoves(board, side))
             foreach (var to in rules.GetValidDestinations(board, from, side))
             {
+                if (rules is FirebreakRules && from != -1) continue;
                 var after = board.Clone();
                 string notation;
                 try

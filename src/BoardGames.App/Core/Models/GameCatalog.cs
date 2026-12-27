@@ -70,6 +70,7 @@ public sealed record GameVariant(string Name, int BoardSize);
 /// </summary>
 public static class GameCatalog
 {
+    public static bool Cooperative(GameType game) => game == GameType.Firebreak;
     public static IReadOnlyList<GameDescriptor> All { get; } =
     [
         new(GameType.TicTacToe, "Tic-Tac-Toe", typeof(TicTacToeRules), 3, Adjustable: true,
@@ -486,6 +487,9 @@ public static class GameCatalog
         new(GameType.BranchLines, "Branch Lines", typeof(BranchLinesRules), BranchLinesRules.Size,
             Icon: "🚂", Tagline: "Collect cards, build railways across Great Britain and join the towns on your secret tickets. In the family of Ticket to Ride",
             PlayerCounts: BranchLinesRules.PlayerCounts),
+        new(GameType.Firebreak, "Firebreak", typeof(FirebreakRules), FirebreakRules.Size,
+            Icon: "🔥", Tagline: "Join a wildfire crew and contain four kinds of fire together.",
+            PlayerCounts: [2, 3, 4], Variants: new[] { "Morning mist", "Dry spell", "Gale warning" }.Select(v => new GameVariant(v, FirebreakRules.Size)).ToList()),
         new(GameType.Landfall, "Landfall", typeof(LandfallRules), LandfallRules.Size,
             Icon: "⛺", Tagline: "Settle a new island: gather timber, clay, wool, grain and ore, trade, build, and mind the smuggler. In the family of Catan",
             PlayerCounts: LandfallRules.PlayerCounts),

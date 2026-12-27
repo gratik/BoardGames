@@ -251,6 +251,7 @@ window.bgMusic = (function () {
         GrumpyDonkey: 'polder',
         MarketTown: 'lute',
         BranchLines: 'skiffle',
+        Firebreak: 'himalaya',
         Landfall: 'shanty',
         Continents: 'fanfare',
         BlackthornManor: 'lounge',
