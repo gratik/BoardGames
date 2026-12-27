@@ -331,7 +331,7 @@ public sealed partial class HomeViewModel
     {
         try
         {
-            return await _js.InvokeAsync<int>(hand.Kind == "lower" ? "bgSteady.lower" : "bgSteady.run", TimeSpan.FromMinutes(10), new
+            return await _js.InvokeAsync<int>(hand.Kind switch { "lower" => "bgSteady.lower", "drop" => "bgSteady.drop", _ => "bgSteady.run" }, TimeSpan.FromMinutes(10), new
             {
                 title = hand.Title,
                 zone = hand.Zone,
