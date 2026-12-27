@@ -184,7 +184,6 @@ public static class GameTraits
         [GameType.Rattletrap] = (GameLength.Medium, GameEase.Easy),
         [GameType.MarketTown] = (GameLength.Medium, GameEase.Some),
         [GameType.BranchLines] = (GameLength.Long, GameEase.Easy),
-        [GameType.Firebreak] = (GameLength.Long, GameEase.Some),
         [GameType.Landfall] = (GameLength.Long, GameEase.Some),
         [GameType.Continents] = (GameLength.Long, GameEase.Some),
         [GameType.OrchardEcho] = (GameLength.Medium, GameEase.Easy),

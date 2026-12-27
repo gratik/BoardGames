@@ -30,8 +30,6 @@ public static class Commentator
         string Pick(params string[] lines) => lines[random.Next(lines.Length)];
         string m = f.Mover, o = f.Opponent, n = f.Notation;
 
-        if (f.Result == GameResult.SharedWin) return $"{n}. The crew wins together!";
-        if (f.Result == GameResult.SharedLoss) return $"{n}. The crew loses together.";
         if (f.Result == GameResult.Draw)
             return Pick($"{n}, and it's all square: a draw.", $"{m} plays {n}. Nobody can win it now: a draw.");
         if (f.Result != GameResult.InProgress && f.Winner is { } w)

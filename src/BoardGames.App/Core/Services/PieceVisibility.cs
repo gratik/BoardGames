@@ -25,7 +25,7 @@ public static class PieceVisibility
     /// </summary>
     public static bool HasPrivateInformation(GameType game) => HidesInformation(game)
         && game is not (GameType.Concentration or GameType.Shires or GameType.Timberstack or GameType.SixFeathers
-            or GameType.KnowYourOnions or GameType.Firebreak or GameType.Tilewright or GameType.Smallholding or GameType.LastMarble);
+            or GameType.KnowYourOnions or GameType.Tilewright or GameType.Smallholding or GameType.LastMarble);
 
     /// <summary>
     /// The board to show: the real one, or without what a side has done out of the other's sight
@@ -160,7 +160,7 @@ public static class PieceVisibility
     public static Player Viewer(GameMode mode, Player currentPlayer, Player humanSide) => mode switch
     {
         GameMode.Online => humanSide,
-        GameMode.PvC => humanSide == Player.O ? Player.O : Player.X,
+        GameMode.PvC => humanSide == Player.None ? Player.X : humanSide,
         _ => currentPlayer,
     };
 }

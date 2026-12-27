@@ -4,8 +4,8 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-27
 
-- **Working together against the board.** Firebreak gives two to four players open hands, a shared wildfire map and a single crew win or loss.
 - [x] **Six Feathers: Report this question** (2026-12-27): a secondary button copies the question number, subject, text, choices and right answer for Barry to review. Nothing is sent anywhere.
+- **Private hands in seats three to six.** Against the computer, a person in one of these seats was treated as the first player, and could be shown that hand instead of their own. Found while building Mus, and fixed for every game in `PieceVisibility.Viewer`.
 
 ## Modern games · 2026-12-27
 

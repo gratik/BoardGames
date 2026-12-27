@@ -32,7 +32,6 @@ public class HomeViewModelTests
         var rulesets = new IGameRules[]
         {
             new TicTacToeRules(),
-            new FirebreakRules(new Random(1)),
             new DraughtsRules(),
             new TakeTheBrainRules(),
             new ConnectFourRules(),
@@ -72,42 +71,6 @@ public class HomeViewModelTests
             _loggerMock.Object,
             _cvcLoggerMock.Object,
             _cameraLoggerMock.Object);
-    }
-
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task FirebreakCountsSharedResultsAndRestoresTheDeal(bool win)
-    {
-        var engine = CreateEngine();
-        var vm = CreateViewModel(engine);
-        await vm.InitializeAsync();
-        await vm.HandleGameTypeChangedAsync(GameType.Firebreak);
-        await engine.HumanMove(100007, 323);
-        Assert.False(vm.HandOff);
-        Assert.Contains(engine.MoveHistory[0].ToString(), _browser.Local["ttt_game_state"]);
-        var restored = CreateEngine();
-        await CreateViewModel(restored).InitializeAsync();
-        Assert.Equal(engine.MoveHistory, restored.MoveHistory);
-        if (win)
-        {
-            for (int i = 108; i < 161; i++) engine.Board.UndoMove(i);
-            engine.Board.SetCount(163, 3);
-            engine.Board.SetCount(173, 14);
-            foreach (int i in new[] { 0, 1, 2, 3, 8 }) engine.Board.MakeMove(108 + i, Player.X, PieceType.None);
-            await engine.HumanMove(531, 0);
-        }
-        else
-        {
-            engine.Board.SetCount(174, 0);
-            await engine.HumanMove(405, 0);
-            await engine.HumanMove(406, 0);
-        }
-        Assert.Equal(win ? GameResult.SharedWin : GameResult.SharedLoss, engine.Result);
-        Assert.False(vm.CanSwap);
-        _statsServiceMock.Verify(s => s.IncrementWinAsync(GameMode.PvP), win ? Times.Once() : Times.Never());
-        _statsServiceMock.Verify(s => s.IncrementLossAsync(GameMode.PvP), win ? Times.Never() : Times.Once());
-        _statsServiceMock.Verify(s => s.IncrementDrawAsync(It.IsAny<GameMode>()), Times.Never);
     }
 
     [Fact]

@@ -194,7 +194,6 @@ public static class GameSources
             [GameType.Rattletrap] = new("V&A: Mouse Trap Game", "https://collections.vam.ac.uk/item/O1599936/mouse-trap-game-board-game-hank-kramer/mouse-trap-game-board-games-hank-kramer"),
             [GameType.PennyDrops] = new("Toy Tales: Downfall", "https://toytales.ca/downfall-from-milton-bradley-1979"),
             [GameType.Muddle] = new("Wikipedia: Entropy (board game)", "https://en.wikipedia.org/wiki/Entropy_(board_game)"),
-            [GameType.Firebreak] = new("The history of Pandemic", "https://en.wikipedia.org/wiki/Pandemic_(board_game)"),
             [GameType.OrchardEcho] = new("Czech Games Edition", "https://www.czechgames.com/games/codenames"),
             [GameType.EchoCave] = new("OpenMind: Black Box, the first scientific board game", "https://www.bbvaopenmind.com/en/blackbox-the-first-scientific-board-game/"),
             [GameType.KoiKoi] = new("Wikipedia: Hanafuda", "https://en.wikipedia.org/wiki/Hanafuda"),

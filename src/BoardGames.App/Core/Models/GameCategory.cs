@@ -195,7 +195,6 @@ public static class GameCategories
         [GameType.Rattletrap] = GameCategory.Skill,
         [GameType.MarketTown] = GameCategory.CardsAndTiles,
         [GameType.BranchLines] = GameCategory.LinesAndConnections,
-        [GameType.Firebreak] = GameCategory.Territory,
         [GameType.Landfall] = GameCategory.Territory,
         [GameType.Continents] = GameCategory.Capture,
         [GameType.OrchardEcho] = GameCategory.Deduction,

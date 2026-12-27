@@ -23,7 +23,7 @@ Test projects:
 
 ## 3D smoke test
 
-`BoardSmokeTests.EveryGame_RendersIn3D_WithoutConsoleErrors` runs the real app in-process (`WebApplicationFactory<Program>` with `UseKestrel(0)`, so a real port) and drives it with Playwright in headless **Edge, or Chrome if Edge is missing**. It uses the browser already installed on the machine (`Channel = "msedge"` / `"chrome"`), so there is no `playwright install` step. Three browsers share the games out between them, which keeps it to about six minutes on four cores (one alone passed CI's time limit on 2026-12-27). Software WebGL flags (`--use-angle=swiftshader`) let it run without a GPU.
+`BoardSmokeTests.EveryGame_RendersIn3D_WithoutConsoleErrors` runs the real app in-process (`WebApplicationFactory<Program>` with `UseKestrel(0)`, so a real port) and drives it with Playwright in headless **Edge, or Chrome if Edge is missing**. It uses the browser already installed on the machine (`Channel = "msedge"` / `"chrome"`), so there is no `playwright install` step. Three browsers share the games out between them, which keeps it to about six minutes on four cores. CI gives each its own machine (`SMOKE_SHARE`), as three at once were too much for one there. Software WebGL flags (`--use-angle=swiftshader`) let it run without a GPU.
 
 For every game in `GameCatalog.All` it picks the game from the header picker, waits for the board, hovers the canvas and clicks the first cell. It fails if:
 
@@ -35,12 +35,12 @@ If neither browser can be started, the test passes with a "Skipped" note in its 
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every push to `main`, on pull requests, and by hand (*Run workflow*). It uses one Ubuntu job:
+`.github/workflows/ci.yml` runs on every push to `main`, on pull requests, and by hand (*Run workflow*). It uses one Ubuntu job for steps 1 to 3 and three beside it for step 4, and deploys only when all four pass:
 
 1. **Restore.** The NuGet audit fails the build on any known vulnerability, because `Directory.Build.props` turns NU1901–NU1904 into errors when `CI=true`.
 2. **Build in Release with `-warnaserror`.** The build has no warnings, so keep it that way.
 3. **Unit tests.**
-4. **The 3D smoke test**, in the runner's preinstalled headless Chrome with software WebGL. It prints each game's result.
+4. **The 3D smoke test**, in the runner's preinstalled headless Edge or Chrome with software WebGL, a third of the games to each job. It prints each game's result.
 
 The SDK comes from `global.json`. To reproduce a CI failure locally, set `CI=true` (`$env:CI = 'true'` in PowerShell) and run the same commands.
 

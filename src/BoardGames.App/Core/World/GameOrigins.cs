@@ -225,7 +225,6 @@ public static class GameOrigins
         O(GameType.FaceFacts, "Israel", "1979", 1979, "IL", exact: true, family: true),
         O(GameType.MarketTown, "United States", "2008", 2008, "US", exact: true, family: true),
         O(GameType.BranchLines, "United States", "2004", 2004, "US", exact: true, family: true),
-        O(GameType.Firebreak, "United States", "2008", 2008, "US", exact: true, family: true),
         O(GameType.Landfall, "Germany", "1995", 1995, "DE", exact: true, family: true),
         O(GameType.Continents, "France", "1957", 1957, "FR", exact: true, family: true),
         O(GameType.OrchardEcho, "Czech Republic", "2015", 2015, "CZ", exact: true, family: true),
