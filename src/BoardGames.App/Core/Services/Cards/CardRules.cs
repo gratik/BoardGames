@@ -278,7 +278,8 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
 
     protected static string Seat(int seat) => seat switch { 0 => "X", 1 => "O", _ => $"player {seat + 1}" };
     protected static string Capital(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
-    protected string Name(int card) => CardWords.Name(Pack, card);
+    protected virtual int FaceId(int card) => card;
+    protected string Name(int card) => CardWords.Name(Pack, FaceId(card));
     protected string Names(IEnumerable<int> cards) => string.Join(", ", cards.Select(Name));
     protected static string Count(int n, string one, string? many = null) => n == 1 ? $"1 {one}" : $"{n} {many ?? one + "s"}";
 
@@ -337,7 +338,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
         if (CardTable.IsPlate(cell)) return (CardWords.PlateText(count, Pack), "look-tile");
         if (CardTable.IsPile(cell) || cell == CardTable.StockCell) return ($"{count}", "playing-card card-back");
         if (!visible) return ("", "playing-card card-back");
-        var (text, look) = CardWords.Face(Pack, count - 1);
+        var (text, look) = CardWords.Face(Pack, FaceId(count - 1));
         return (piece == PieceType.King ? $"▲{text}" : text, look);
     }
 
@@ -368,7 +369,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     /// <summary>The Easy computer's choice: anything it may do.</summary>
     protected virtual int Easy(CardTable t, IReadOnlyList<int> moves) => moves[Random.Next(moves.Count)];
 
-    private int Simulate(CardTable t, IReadOnlyList<int> moves)
+    protected virtual int Simulate(CardTable t, IReadOnlyList<int> moves)
     {
         var rng = new Random(Random.Next());
         var choices = Candidates(t, moves, rng).Distinct().ToList();

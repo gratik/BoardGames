@@ -66,6 +66,9 @@ export const tienLen = cardTable({
 
 // China: red lacquer with a key fret.
 export const douDizhu = cardTable({
-    name: 'doudizhu', hand: 20, mirror: true, cloth: '#1e5044', border: '#d8b04a', wood: ['#8e1f1c', '#4a0f0d'], ...climbing,
+    name: 'doudizhu', hand: state => state.players === 4 ? 33 : 20, perRow: state => state.players === 4 ? 17 : 20, backRow: state => state.players === 4 ? 33 : 20, mirror: true, cloth: '#1e5044', border: '#d8b04a', wood: ['#8e1f1c', '#4a0f0d'],
+    slots: state => state.players === 4 ? 40 : 20,
+    table: (k, state) => state.players === 4
+        ? [((k % 20) - 9.5) * 0.36, k < 20 ? 0.85 : -0.85, 0, (k % 20) * 0.004] : row(k),
     pattern: band(50, ctx => { ctx.strokeStyle = '#d8b04a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-18, 12); ctx.lineTo(-18, -12); ctx.lineTo(14, -12); ctx.lineTo(14, 5); ctx.lineTo(-7, 5); ctx.lineTo(-7, -3); ctx.lineTo(4, -3); ctx.stroke(); }),
 });

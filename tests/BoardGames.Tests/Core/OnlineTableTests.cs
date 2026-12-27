@@ -1,4 +1,6 @@
 using System;
+using BoardGames.App.Components.Game.Rendering;
+using BoardGames.App.Core.Services.Cards;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
@@ -222,5 +224,36 @@ public class OnlineTableTests
 
         rooms.Rejoin(room.Code, "ann", "c3");
         await UntilAsync(() => room.Engine.Result != GameResult.InProgress);
+    }
+
+    [Fact]
+    public async Task DouDizhuOnlineMasksEveryOtherHandAndReplaysPicks()
+    {
+        var rooms = new OnlineRoomService(Scopes());
+        var config = new BoardConfiguration(CardRules.Size, CardRules.Size) { Players = 4 };
+        var room = await rooms.CreateAsync("host", "Ann", GameType.DouDizhu, config, "c1");
+        for (int n = 2; n <= 4; n++) rooms.Join(room.Code, $"guest{n}", $"Guest {n}", $"c{n}");
+        var engine = room.Engine;
+        Assert.True(await room.MoveAsync(engine.CurrentPlayer, CardRules.DealFrom + 7, CardTable.StockCell));
+        var lord = engine.CurrentPlayer;
+        var bid = Assert.Single(((DouDizhuRules)engine.Rules).GetActions(engine.Board, lord), a => a.Label == "Bid 3");
+        Assert.True(await room.MoveAsync(lord, bid.From, bid.To));
+        int last = CardTable.HandCell((int)lord - 1, 32);
+        Assert.True(await room.MoveAsync(lord, -1, last));
+        foreach (var viewer in room.Seats.Append(Player.None))
+        {
+            var scene = BoardSceneState.Build(engine, new(), [], null, viewer: viewer);
+            for (int seat = 0; seat < 4; seat++)
+                for (int k = 0; k < 33; k++)
+                {
+                    int cell = CardTable.HandCell(seat, k);
+                    Assert.Equal((int)viewer == seat + 1 ? engine.Board.GetCount(cell) : 0, scene.Counts[cell]);
+                }
+        }
+        var (position, _) = engine.GetPositionAfter(3);
+        Assert.Equal(PieceType.King, position.GetPiece(last));
+        await engine.UndoMove();
+        Assert.Equal(PieceType.Pawn, engine.Board.GetPiece(last));
+        Assert.Equal(position.GetCount(last), engine.Board.GetCount(last));
     }
 }
