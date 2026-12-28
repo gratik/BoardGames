@@ -11,7 +11,7 @@ function node() {
 }
 const board = {
     reeds: Array.from({ length: 8 }, () => ({ root: node(), knots: [], count: noop })),
-    wind: noop, ring: node(), scores: [noop, noop], best: noop,
+    wind: noop, ring: node(), scores: [noop, noop], best: noop, metres: [],
 };
 const pending = [];
 const renderer = { board, gfx: { animations: true }, pace: 260, sfx: noop, tweens: { add: t => pending.push(t) } };
@@ -36,7 +36,7 @@ assert.equal(board.shown, first);
 pending[0].update(0.3);
 assert.ok(board.reeds[0].root.position.y > 1);
 pending[0].update(1);
-assert.ok(Math.abs(board.reeds[0].root.position.z - 10.457) < 0.001);
+assert.ok(Math.abs(board.reeds[0].root.position.z - 9.238) < 0.001);
 pending[0].done();
 assert.equal(board.shown, later);
 assert.equal(board.busy, false);

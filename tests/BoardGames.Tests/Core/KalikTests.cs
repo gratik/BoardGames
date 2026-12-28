@@ -50,7 +50,7 @@ public class KalikTests(ITestOutputHelper output)
         var engine = new GameEngine(new AiPlayer([new RandomStrategy(), new WeightedStrategy(), new MinimaxStrategy()]),
             [new TicTacToeRules(), rules], Mock.Of<Microsoft.Extensions.Logging.ILogger<GameEngine>>());
         await engine.StartGame(GameType.Kalik, GameMode.PvP, Difficulty.Hard, config);
-        for (int j = 0; j < 41; j++)
+        for (int j = 0; j < 41 && engine.Result == GameResult.InProgress; j++)
         {
             var p = engine.CurrentPlayer;
             Assert.Equal(ToAct(engine.Board), p);
@@ -142,7 +142,7 @@ public class KalikTests(ITestOutputHelper output)
         Assert.Equal(Player.X, ToAct(b));
         b = NewGame(rules);
         b.SetCount(Pending, 1);
-        b.SetCount(Cell(1), Pack(700, 1300));
+        b.SetCount(Cell(1), Pack(925, 1300)); // halfway from X to the hole
         Shoot(b);
         Assert.Equal(3, b.GetCount(Pending));
     }

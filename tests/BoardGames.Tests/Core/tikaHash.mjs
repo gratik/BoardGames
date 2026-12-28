@@ -11,4 +11,4 @@ for (let e = -10; e <= 10; e++) for (let w = -2; w <= 2; w++)
                 for (let j = 0; j < 8; j++) hash = Math.imul(hash ^ bytes.getUint8(j), 16777619) >>> 0;
             }
         });
-assert.equal(hash, 3347068056);
+assert.equal(hash, 3552424796);

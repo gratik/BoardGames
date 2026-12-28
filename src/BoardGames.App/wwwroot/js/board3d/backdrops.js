@@ -2316,11 +2316,28 @@ function paintTika(ctx) {
     const r = rng(341);
     vgrad(ctx, 0, HORIZON, [[0, '#72bbdc'], [0.8, '#ffe5ad'], [1, '#fff3ce']]);
     blob(ctx, 655, HORIZON - 174, 46, 46, '#fff8cd');
-    ctx.fillStyle = '#578386';
+    // The volcano: smoke at its mouth, ridges down its sides and a lower island behind it.
+    for (let i = 0; i < 16; i++) blob(ctx, 440 + i * 9, HORIZON - 238 - i * 6, 14 + i * 2.4, 9 + i * 1.6, 'rgba(255, 250, 238, 0.32)');
+    ctx.fillStyle = '#86adab';
     ctx.beginPath();
-    for (const [x, y] of [[0, 70], [290, 130], [414, 231], [468, 228], [580, 141], [876, 70]])
-        ctx.lineTo(x, HORIZON - y);
+    for (const [x, y] of [[1010, 70], [1130, 104], [1240, 128], [1330, 98], [1490, 70]]) ctx.lineTo(x, HORIZON - y);
     ctx.fill();
+    const slope = ctx.createLinearGradient(0, HORIZON - 231, 0, HORIZON - 70);
+    slope.addColorStop(0, '#6b8587'); slope.addColorStop(0.45, '#4f7f74'); slope.addColorStop(1, '#4a7c52');
+    ctx.fillStyle = slope;
+    ctx.beginPath();
+    ctx.moveTo(40, HORIZON - 70);
+    ctx.quadraticCurveTo(330, HORIZON - 112, 414, HORIZON - 231);
+    ctx.quadraticCurveTo(441, HORIZON - 220, 468, HORIZON - 228);
+    ctx.quadraticCurveTo(560, HORIZON - 112, 876, HORIZON - 70);
+    ctx.fill();
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 9; i++) {
+        const spread = i / 4 - 1;
+        ctx.strokeStyle = spread < 0 ? 'rgba(30, 62, 58, 0.22)' : 'rgba(255, 236, 184, 0.2)';
+        ctx.beginPath(); ctx.moveTo(441 + 22 * spread, HORIZON - 222);
+        ctx.quadraticCurveTo(441 + 95 * spread, HORIZON - 130, 441 + 300 * spread, HORIZON - 73); ctx.stroke();
+    }
     ctx.fillStyle = '#329aab';
     ctx.fillRect(0, HORIZON - 72, PANO_W, 72);
     for (let i = 0; i < 410; i++) {
@@ -3046,6 +3063,21 @@ const FLOORS = {
             ctx.stroke();
         }
     },
+    sweptEarth: (ctx, s) => {
+        // A bare yard, swept with a palm broom: fans of faint strokes, a few leaves and small stones.
+        drawNoise(ctx, s, '#cf935c', '#94603a', 131, 16000, 0.22);
+        const r = rng(133);
+        for (let i = 0; i < 26; i++) {
+            const x = r() * s, y = r() * s, a = r() * Math.PI;
+            ctx.lineWidth = 1.5;
+            for (let k = 0; k < 9; k++) {
+                ctx.strokeStyle = k % 2 ? 'rgba(110, 62, 30, 0.16)' : 'rgba(255, 226, 180, 0.16)';
+                ctx.beginPath(); ctx.arc(x, y, 60 + k * 5, a, a + 1.1); ctx.stroke();
+            }
+        }
+        for (let i = 0; i < 34; i++) blob(ctx, r() * s, r() * s, 2 + r() * 3, 1.5 + r() * 2, r() < 0.5 ? '#7a4a2a' : '#e9c396');
+        for (let i = 0; i < 9; i++) blob(ctx, r() * s, r() * s, 7, 3, r() < 0.5 ? '#6d6a2c' : '#8f5a26');
+    },
     grass: (ctx, s) => {
         drawNoise(ctx, s, '#5aa84c', '#2f6e2a', 87, 12000, 0.3);
         const r = rng(89);
@@ -3221,8 +3253,8 @@ const ENVIRONMENTS = {
     PennyDrops: { pano: paintPierArcade, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 450, fog: '#cfe4ef', sun: '#fff4dc', hemi: '#eef6fb', ground: '#7a5a3c' },
     KoiKoi: { pano: paintBlossomViewing, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 300, fog: '#6a5478', sun: '#ffe6d2', hemi: '#e8d4ea', ground: '#5a4a48' },
     Hanahuda: { pano: paintRockIslands, floor: 'planks', nearTiles: 1.3, horizon: 0.44, panoX: 350, fog: '#cfc199', sun: '#fff4dc', hemi: '#ecfaff', ground: '#8a6a48' },
-    Tika: { pano: paintTika, floor: 'grass', nearTiles: 1.5, horizon: 0.47, panoX: 440, fog: '#c9e6df', sun: '#ffe2a9', hemi: '#fff4dc', ground: '#699042' },
-    Kalik: { pano: paintKalik, floor: 'rakedSand', nearTiles: 1.7, horizon: 0.47, panoX: 140, fog: '#f7c68c', sun: '#ffdb9c', hemi: '#ffebcf', ground: '#c38554' },
+    Tika: { pano: paintTika, floor: 'grass', nearTiles: 0.6, horizon: 0.47, panoX: 170, fog: '#b4d09c', sun: '#ffe2a9', hemi: '#fff4dc', ground: '#699042' },
+    Kalik: { pano: paintKalik, floor: 'sweptEarth', nearTiles: 0.55, horizon: 0.47, panoX: 140, fog: '#f7c68c', sun: '#ffdb9c', hemi: '#ffebcf', ground: '#c38554' },
     Lafo: { pano: paintVavau, floor: 'rakedSand', nearTiles: 1.5, horizon: 0.44, panoX: 250, fog: '#e4d2a8', sun: '#fff6e0', hemi: '#eef8ff', ground: '#c8b088' },
     MarketTown: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     BranchLines: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },

@@ -1,8 +1,8 @@
 // Keep in step with TikaPhysics.cs.
 export function run(knots, aim, pitch, error, wind, stops, frame) {
-    let slope = 0.38 + pitch * 0.28;
+    let slope = 0.28 + pitch * 0.17;
     let speed = (21 - 0.17 * (knots - 3) - 0.045 * error * error) / Math.sqrt(1 + slope * slope);
-    let side = aim * 0.066 + error * 0.034;
+    let side = aim * 0.066 + error * (0.017 + pitch * 0.008);
     let v = speed / Math.sqrt(1 + side * side);
     let u = side * v;
     let h = slope, x = -side, z = -1;
@@ -12,7 +12,7 @@ export function run(knots, aim, pitch, error, wind, stops, frame) {
         h -= slope / 5;
         frame?.(x, z, h);
     }
-    // One strike. A steep dash costs forward speed. A shallow one barely lifts.
+    // One strike. The steeper the dash the higher and farther the reed goes, and the more a poor release turns it.
     x = z = h = 0;
     let lift = speed * slope * 0.62;
     v *= 1 - 0.28 * slope;

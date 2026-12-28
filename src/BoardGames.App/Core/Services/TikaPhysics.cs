@@ -9,9 +9,9 @@ public static class TikaPhysics
     public static Rest Run(int knots, int aim, int pitch, int error, int wind,
         Func<double, double, bool>? stops = null, Action<double, double, double>? frame = null)
     {
-        double slope = 0.38 + pitch * 0.28;
+        double slope = 0.28 + pitch * 0.17;
         double speed = (21 - 0.17 * (knots - 3) - 0.045 * error * error) / Math.Sqrt(1 + slope * slope);
-        double side = aim * 0.066 + error * 0.034;
+        double side = aim * 0.066 + error * (0.017 + pitch * 0.008);
         double v = speed / Math.Sqrt(1 + side * side);
         double u = side * v;
         double h = slope, x = -side, z = -1;
@@ -22,7 +22,7 @@ public static class TikaPhysics
             h -= slope / 5;
             frame?.Invoke(x, z, h);
         }
-        // One strike. A steep dash costs forward speed. A shallow one barely lifts.
+        // One strike. The steeper the dash the higher and farther the reed goes, and the more a poor release turns it.
         x = z = h = 0;
         double lift = speed * slope * 0.62;
         v *= 1 - 0.28 * slope;

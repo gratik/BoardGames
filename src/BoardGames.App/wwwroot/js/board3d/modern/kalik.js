@@ -6,12 +6,12 @@ const cell = k => 78 + k * 28, AIM = 21, HOLE = 94;
 const read = n => n < 10 ? bean(1000, 2300, n || 3) : bean(Math.floor((n - 10) / 10000), (n - 10) % 10000);
 const at = b => [b.X / 100 - 10, b.Y / 100 - 11.5];
 const beans = s => Array.from({ length: s.players }, (_, k) => read(s.counts[cell(k)]));
-const line = k => bean(400 + 300 * k, 300);
+const line = (k, n) => bean(1000 + 150 * (2 * k + 1 - n), 300); // round the middle of the line
 const grid = i => bean(i % 28 * 100, 2600 - Math.floor(i / 28) * 100);
 
 function positions(board, s) {
     beans(s).forEach((a, k) => {
-        const [x,z] = at(a.State ? line(k) : a);
+        const [x,z] = at(a.State ? line(k, s.players) : a);
         board.cells.get(cell(k)).pos.set(x, 0, z);
     });
 }
@@ -23,13 +23,14 @@ function build(B, scene, mats, s) {
         wood: ['#97502a', '#713716', 34],
         draw(ctx, px, res) {
             speckle(ctx, w*res, d*res, '#d99a60', '#78411730', '#fff2cc3a', 55000);
-            for (let j = 0; j < 260; j++) {
-                ctx.strokeStyle = j%2 ? '#68371314' : '#fff2bc22';
-                ctx.beginPath();
-                const y = (j*719)%(d*res);
-                ctx.moveTo(0,y);
-                ctx.quadraticCurveTo(720,y-120,1500,y+60);
-                ctx.stroke();
+            // Fans of broom strokes, as in the yard around it.
+            ctx.lineWidth = 2;
+            for (let j = 0; j < 60; j++) {
+                const x = (j*577)%(w*res), y = (j*719)%(d*res), turn = j*2.4;
+                for (let k = 0; k < 10; k++) {
+                    ctx.strokeStyle = k%2 ? '#6837131c' : '#fff2bc24';
+                    ctx.beginPath(); ctx.arc(x,y,130+k*9,turn,turn+1.1); ctx.stroke();
+                }
             }
             ctx.strokeStyle = '#82431e88';
             ctx.lineWidth = 3;
@@ -77,7 +78,7 @@ function piece(f, kind, owner, variant) {
         return slab(f,variant+colour,{ w:4.1,d:2.9,h:0.08,body:colour,draw(ctx,w,h) {
             ctx.fillStyle='#44271e'; ctx.fillRect(0,0,w,h);
             ctx.fillStyle=colour; ctx.fillRect(0,0,w,h*0.12);
-            text(ctx,name.slice(0,9),w/2,h*0.38,Math.min(h*0.34,w/(0.64*Math.min(9,name.length))),'#ffebca');
+            text(ctx,name.slice(0,9),w/2,h*0.38,Math.min(h*0.34,w/(0.76*Math.min(9,name.length))),'#ffebca');
             text(ctx,String(n),w/2,h*0.76,h*0.45,'#fff');
         }});
     }
@@ -88,9 +89,9 @@ function piece(f, kind, owner, variant) {
         nut.material=f.mats.plastic('#5b2515',{gloss:0.86});
         const spot = B.MeshBuilder.CreateSphere('paint',{ diameterX:0.63,diameterY:0.12,diameterZ:0.58 },f.scene);
         spot.parent=root; spot.position.y=0.27; spot.material=f.mats.plastic(f.ownerHex(owner));
-        const label=slab(f,'kalik-name-'+name,{w:3.2,d:0.94,h:0.03,body:'#502c1a',draw(ctx,w,h){
+        const label=slab(f,'kalik-name-'+name,{w:2.85,d:0.94,h:0.03,body:'#502c1a',draw(ctx,w,h){
             ctx.fillStyle='#402114'; ctx.fillRect(0,0,w,h);
-            text(ctx,name.slice(0,7),w/2,h/2,Math.min(h*0.8,w/(0.6*Math.min(7,name.length))),'#fff4d8');
+            text(ctx,name.slice(0,7),w/2,h/2,Math.min(h*0.8,w/(0.76*Math.min(7,name.length))),'#fff4d8');
         }});
         label.parent=root; label.position.set(0,0.05,n>2400 ? -1.1 : 1.1);
         label.getChildMeshes().forEach(m=>m.isPickable=false);
@@ -122,7 +123,7 @@ function variant(s,i) {
     }
     if (!n) return '["aim",null]';
     const list=beans(s), k=s.currentPlayer-1, target=(n-1)%28===22;
-    if (s.counts[23]) list[k]=line(k);
+    if (s.counts[23]) list[k]=line(k, s.players);
     const point=target ? read(s.counts[n-1]) : grid(n-1), origin=at(list[k]);
     run(list,k,point.X,point.Y,0,0);
     return JSON.stringify(['aim',[...at(point),...origin,target,...at(list[k])]]);
@@ -147,7 +148,7 @@ function sync(r,s) {
         };
         if (!old || !r.gfx.animations || st.counts[22]!==old.counts[22]+1) return settle();
         const list=beans(old), k=st.counts[25]-1, aim=read(st.counts[26]), force=st.counts[27];
-        if (old.counts[23]) list[k]=line(k);
+        if (old.counts[23]) list[k]=line(k, old.players);
         const frames=[];
         run(list,k,aim.X,aim.Y,force>=2100 ? 850 : 0,force%100-10,()=>frames.push(list.map(a=>({...a}))));
         if (!frames.length) return settle();

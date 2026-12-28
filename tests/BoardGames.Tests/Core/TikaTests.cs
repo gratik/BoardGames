@@ -129,7 +129,8 @@ public class TikaTests(ITestOutputHelper output)
         Assert.True(heights.Max() > 1 && heights[^2] == 0);
         Assert.True(light.Z > Run(7, 0, 1, 0, 0).Z);
         Assert.True(light.Z > Run(3, 0, 0, 0, 0).Z);
-        Assert.True(light.Z > Run(3, 0, 2, 0, 0).Z);
+        Assert.True(light.Z < Run(3, 0, 2, 0, 0).Z);
+        Assert.True(Run(3, 0, 0, 5, 0).Z > 0 && Run(3, 0, 2, 5, 0).Z == 0); // a low dash forgives more
         Assert.True(light.Z > Run(3, 0, 1, 0, 0, (_, z) => z > 21).Z);
         Assert.Equal(0, Run(3, 1, 1, 0, 2).Z);
         Assert.True(Run(3, -2, 1, 0, 2).Z > 0);
@@ -143,7 +144,7 @@ public class TikaTests(ITestOutputHelper output)
         var engine = new GameEngine(new AiPlayer([new RandomStrategy(), new WeightedStrategy(), new MinimaxStrategy()]),
             [new TicTacToeRules(), rules], Mock.Of<Microsoft.Extensions.Logging.ILogger<GameEngine>>());
         await engine.StartGame(GameType.Tika, GameMode.PvP, Difficulty.Hard, config);
-        for (int j = 0; j < 41; j++)
+        for (int j = 0; j < 41 && engine.Result == GameResult.InProgress; j++)
         {
             var p = engine.CurrentPlayer;
             Assert.Equal(ToAct(engine.Board), p);
@@ -173,7 +174,7 @@ public class TikaTests(ITestOutputHelper output)
             for (int w = -2; w <= 2; w++)
                 for (int p = 0; p < 3; p++)
                     for (int k = 3; k <= 7; k++) Run(k, -w, p, e, w, (_, z) => z > 22, Frame);
-        Assert.Equal(3347068056u, hash);
+        Assert.Equal(3552424796u, hash);
     }
 
     [Fact]

@@ -11,6 +11,8 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
 
+- [ ] **Stopping TV** (2026-12-28, once, and gone on the next run). Investigate a disposed cancellation token source in CvcScheduler.Cancel when HomeViewModelTvTests stops TV after a change of game.
+
 ## Improvements
 
 - [ ] **Game review: position in the piece games** — Chess, Xiangqi, Janggi, Shogi, Draughts and the other capturing games are weighed on pieces alone, so a move that only weakens the position (a broken king's shelter, a bad pawn structure) isn't mentioned. Each would need its own judge of position, checked against a strong engine.
@@ -62,11 +64,6 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
-## Intermittent failures seen while testing Tika
-
-- [ ] **Kalik replay test**. Check for an early finish in EngineRestoresFiveSeatsAndHandMoves. Its fixed 41 moves can encounter a null computer move at line 57.
-- [ ] **Stopping TV**. Investigate a disposed cancellation token source in CvcScheduler.Cancel when HomeViewModelTvTests stops TV after a change of game.
-
 ## World map and timeline
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
@@ -79,7 +76,6 @@ The aim (Barry, 2026-12-20): a world map with at least one game in every country
 
 A game counts for every country where it is traditionally played (Barry's choice). Where the rules are uncertain, the history page says how sure we are and why (Barry, 28 December 2026). Sources, rules, gaps and suggestions for each: [nine-countries.md](nine-countries.md).
 
-- [x] **Vanuatu**. Tika is on the map.
 - [ ] **Monaco**: Trente et quarante, if Barry is happy with a casino game.
 - [ ] **Solomon Islands**: counted for Lafo through Tikopia's *tupe*. Rolf Kuschel's "Games on a Polynesian Outlier Island" (*Journal of the Polynesian Society* 84, 1975) describes Bellona's games in full, but neither bellona.dk nor the journal's site could be reached; a game of its own could come from there.
 

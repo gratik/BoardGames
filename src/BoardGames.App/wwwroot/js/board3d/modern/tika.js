@@ -21,12 +21,6 @@ function build(B, scene, mats) {
             ctx.strokeStyle = '#fff1b2';
             ctx.lineWidth = 5;
             ctx.strokeRect(...px(-2, 13), 4 * res, 26 * res);
-            for (const sign of [-1, 1]) {
-                for (let i = 0; i < 6; i++) {
-                    const [x, y] = px(2.65 * sign, sign * (i * 5 - 13));
-                    text(ctx, String(5 * i), x, y, 43, '#fff7d2');
-                }
-            }
         },
     });
     board.root.getChildMeshes()[0].setEnabled(false);
@@ -49,10 +43,11 @@ function build(B, scene, mats) {
         }
     }
     // Reuse the signs so a new distance does not allocate another material each throw.
-    function sign(w, d, x, z) {
+    function sign(w, d, x, z, tilt = 0) {
         const face = B.MeshBuilder.CreateGround('sign', { width: w, height: d }, scene);
         face.parent = board.root;
-        face.position.set(x, 0.04, z);
+        face.position.set(x, 0.04 + Math.sin(tilt) * d / 2, z);
+        face.rotation.x = -tilt;
         const mat = new B.StandardMaterial('paint', scene);
         const map = new B.DynamicTexture('sign', { width: w * 96, height: d * 96 }, scene, false);
         mat.diffuseTexture = map;
@@ -70,7 +65,9 @@ function build(B, scene, mats) {
         };
     }
     board.scores = [sign(5, 2, -5.2, -10), sign(5, 2, 5.2, -10)];
-    board.wind = sign(10, 2, 0, 14.6);
+    board.wind = sign(10, 2.4, 0, 14.6, 0.95); // stands up, to be read from the near end
+    // The metres are counted from the end thrown from, so they move over when the parties change ends.
+    board.metres = [-2.75, 2.75].flatMap(x => Array.from({ length: 6 }, (_, i) => ({ at: 5 * i, show: sign(1.2, 1, x, 0) })));
     board.best = sign(6, 2, 0, -14.6);
     board.ring = mesh(B.MeshBuilder.CreateTorus('leader', {
         diameter: 1.25, thickness: 0.09, tessellation: 36,
@@ -85,10 +82,10 @@ function build(B, scene, mats) {
             m.rotation.x = Math.PI / 2;
             return m;
         }
-        cane(0, 2.4, 0.16, '#ffe193');
-        cane(-0.94, 0.48, 0.23, colours[i >> 2]);
-        const knots = Array.from({ length: 7 }, (_, j) => cane(-0.53 + j * 0.26, 0.085, 0.2, '#673919'));
-        const count = sign(1, 1, (i < 4 ? -7 : 3.4) + i % 4 * 1.2, -8);
+        cane(0, 2.4, 0.24, '#ffe193');
+        cane(-0.94, 0.48, 0.34, colours[i >> 2]);
+        const knots = Array.from({ length: 7 }, (_, j) => cane(-0.53 + j * 0.26, 0.1, 0.31, '#673919'));
+        const count = sign(1, 1, (i < 4 ? -7.5 : 3.9) + i % 4 * 1.2, -8);
         return { root, knots, count };
     });
     return board;
@@ -98,7 +95,7 @@ function place(r, s) {
     const b = r.board, c = s.counts;
     b.shown = s;
     b.reeds.forEach(({ root, knots, count }, i) => {
-        const d = c[8 + i], x = (i < 4 ? -7 : 3.4) + i % 4 * 1.2;
+        const d = c[8 + i], x = (i < 4 ? -7.5 : 3.9) + i % 4 * 1.2;
         root.setEnabled(!!c[i] && d !== 1);
         root.rotation.x = 0;
         root.position.set(d ? (c[16 + i] - 3000) / 1000 : x, 0.15,
@@ -107,6 +104,7 @@ function place(r, s) {
         count(!d && c[i] ? String(c[i]) : '', c[30] === i + 1 ? '#996300' : colours[i >> 2]);
     });
     b.scores.forEach((show, i) => show((i ? 'Blue ' : 'Red ') + c[24 + i], colours[i]));
+    b.metres.forEach(({ at, show }) => show(String(at), '#62783a', end(c) * (at - 13)));
     const breeze = ['⇇ Left', '← Left', 'Calm', 'Right →', 'Right ⇉'][c[29]];
     b.wind(c[28] ? (end(c) > 0 ? '↑  ' : '↓  ') + breeze : 'Tika', '#254935');
     const i = c[32] - 1, d = c[8 + i] / 1000;

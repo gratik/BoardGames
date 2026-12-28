@@ -8,7 +8,7 @@ namespace BoardGames.App.Core.Services;
 
 // Cells 0..7 are the two racks. The next two rows hold forward and lateral millimetres.
 // Zero means unthrown, 1 out. Lateral positions have a 3000 mm offset. Keep the last launch across a change of ends for animation.
-public sealed class TikaRules(Random random) : TableGame(random), IPartnerships
+public sealed class TikaRules(Random random) : TableGame(random), IPartnerships, IPacedPlay
 {
     public TikaRules() : this(new Random()) { }
     public const int Size = 8, Score = 24, Next = 26, Round = 28, Wind = 29, Reed = 30, Aim = 31,
@@ -32,6 +32,9 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships
         {
             > 0 => GameResult.XWins, < 0 => GameResult.OWins, _ => GameResult.Draw
         };
+
+    /// <summary>A computer waits until the reed thrown before it lies still, so that the screen keeps up with the game.</summary>
+    public int PauseBeforeComputer(Board b) => b.GetCount(Shots) == 0 || b.GetCount(Reed) != 0 ? 0 : 2300;
 
     protected override void Deal(Board b, Random rng)
     {
@@ -139,6 +142,9 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships
         else Open(b, first);
     }
 
+    /// <summary>How often Hard's hand misses by 0 to 4 steps, each way.</summary>
+    private static readonly double[] Misses = [0.36, 0.15, 0.1, 0.05, 0.02];
+
     protected override int Choose(Board b, Player p, Difficulty difficulty)
     {
         int Move(int from) => Encode(from, TurnCellOf(b));
@@ -150,11 +156,11 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships
             if (difficulty == Difficulty.Medium) return Move(Pick + rack[0]);
             int leader = b.GetCount(Leader) - 1;
             int ahead = leader < 0 ? 0 : b.GetCount(8 + leader);
-            int threat = Rack(b, 1 - side).Select(i => Cast(b, i, -wind, 1, 1)).DefaultIfEmpty(0).Max();
+            int threat = Rack(b, 1 - side).Select(i => Cast(b, i, -wind, 2, 1)).DefaultIfEmpty(0).Max();
             // Protect a valuable lead by spending a heavy reed. Save speed for the reply.
             double Value(int i)
             {
-                int reach = Cast(b, i, -wind, 1, 0);
+                int reach = Cast(b, i, -wind, 2, 0);
                 int pigs = b.Variant == 2 ? 1 : b.GetCount(i);
                 if (leader >= 0 && leader / 4 == side && b.Variant != 2 && pigs < b.GetCount(leader))
                     return reach > ahead ? -10 + pigs : pigs;
@@ -168,19 +174,33 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships
         int aim = b.GetCount(Aim) - 3;
         int leading = b.GetCount(Leader) - 1;
         bool protect = b.Variant != 2 && leading >= 0 && leading / 4 == side && b.GetCount(leading) > b.GetCount(reed);
-        int Trial(int a, int pitch, int error)
+        int lead = leading < 0 ? 0 : b.GetCount(8 + leading);
+        // What a throw is worth on average, over the misses a good hand makes. Beating the longest throw is what counts.
+        double Quality(int a, int pitch)
         {
-            int d = Cast(b, reed, a, pitch, error);
-            return protect && d > b.GetCount(8 + leading) ? -d : d;
+            double sum = 0;
+            for (int e = -4; e <= 4; e++)
+            {
+                int d = Cast(b, reed, a, pitch, e);
+                if (d == 1) continue;
+                double worth = leading < 0 ? d / 25000.0 : d <= lead ? 0.01 : protect ? -1 : 1 + (d - lead) / 10000.0;
+                sum += worth * Misses[Math.Abs(e)];
+            }
+            return sum;
         }
-        double Quality(int a, int pitch) => 3 * Trial(a, pitch, 0) + Trial(a, pitch, -1) + Trial(a, pitch, 1);
         if (aim == -3)
         {
             int direction = difficulty == Difficulty.Hard ? Enumerable.Range(-2, 5).MaxBy(a =>
                 Enumerable.Range(0, 3).Max(k => Quality(a, k))) : -wind;
             return Move(Point + direction + 2);
         }
-        int slope = difficulty == Difficulty.Hard ? Enumerable.Range(0, 3).MaxBy(k => Quality(aim, k)) : 1;
+        // Medium dashes steeply only when nothing less will do, and Easy sees that half the time.
+        int slope = difficulty switch
+        {
+            Difficulty.Hard => Enumerable.Range(0, 3).MaxBy(k => Quality(aim, k)),
+            _ when (difficulty == Difficulty.Medium || Random.Next(2) == 0) && leading >= 0 && leading / 4 != side && Cast(b, reed, aim, 1, 0) <= lead => 2,
+            _ => 1
+        };
         int error = SteadyHand.Try(Random, difficulty, 0.55) * (Random.Next(2) == 0 ? 1 : -1);
         return Move(Throw + slope * 100 + 10 + error);
     }
@@ -189,7 +209,7 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships
     {
         string breeze = new[] { "Wind blows hard left.", "Wind blows left.", "The air is still.", "Wind blows right.", "Wind blows hard right." }[b.GetCount(Wind)];
         string task = b.GetCount(Reed) == 0 ? "Pick a reed. Fewer knots fly farther." :
-            b.GetCount(Aim) == 0 ? "Aim into the breeze." : "Choose a slope and let go over the mark.";
+            b.GetCount(Aim) == 0 ? "Aim into the breeze." : "Low is safe. Steep flies far but needs a steady hand.";
         string choice = b.GetCount(Reed) == 0 ? "" : $" Your reed has {b.GetCount(b.GetCount(Reed) - 1)} knots.";
         return $"{(Side(p) == 0 ? "Red" : "Blue")} throws.{choice} {task} {breeze} Red {b.GetCount(Score)}, blue {b.GetCount(Score + 1)}. First to {Goal(b)}.";
     }
