@@ -11,7 +11,6 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
 
-- [ ] **Online, a watcher who reloads the page** drops out of the room and has to open the invite link again (seen on 28 December 2026 in several games). Players come back to their seats.
 
 ## Improvements
 

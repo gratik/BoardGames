@@ -34,12 +34,12 @@ public class HomeViewModelCircuitTests
         return new OnlineRoomService(services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>());
     }
 
-    private static HomeViewModel NewViewModel(IGameEngine? engine = null, OnlineRoomService? rooms = null) => new(
+    private static HomeViewModel NewViewModel(IGameEngine? engine = null, OnlineRoomService? rooms = null, FakeBrowser? browser = null) => new(
         engine ?? NewEngine(),
         NewAi(),
         Mock.Of<IStatsService>(),
-        new FakeBrowser().Storage,
-        new FakeBrowser(),
+        (browser ?? new FakeBrowser()).Storage,
+        browser ?? new FakeBrowser(),
         Mock.Of<ILogger<HomeViewModel>>(),
         Mock.Of<ILogger<CvcScheduler>>(),
         Mock.Of<ILogger<CameraOverlayManager>>(),
@@ -49,6 +49,61 @@ public class HomeViewModelCircuitTests
     {
         var deadline = DateTime.UtcNow.AddMilliseconds(ms);
         while (!condition() && DateTime.UtcNow < deadline) await Task.Delay(20);
+    }
+
+    [Fact]
+    public async Task SomeoneWatching_StillWatchesAfterAReload()
+    {
+        var rooms = NewRooms();
+        var (host, guest) = (NewViewModel(rooms: rooms), NewViewModel(rooms: rooms));
+        await host.HandleModeChangedAsync(GameMode.Online);
+        await host.CreateRoomAsync();
+        var room = host.Room!;
+        await guest.HandleModeChangedAsync(GameMode.Online);
+        await guest.JoinRoomAsync(room.Code);
+        var browser = new FakeBrowser();
+        var watcher = NewViewModel(rooms: rooms, browser: browser);
+        await watcher.InitializeAsync();
+        await watcher.JoinFromLinkAsync(room.Code);
+        Assert.True(watcher.IsSpectator);
+
+        guest.LeaveRoom(); // a seat comes free, but whoever watches didn't ask to play
+        watcher.Dispose();
+        Assert.Equal(0, room.SpectatorCount);
+        var reloaded = NewViewModel(rooms: rooms, browser: browser);
+        await reloaded.InitializeAsync();
+        Assert.Same(room, reloaded.Room);
+        Assert.True(reloaded.IsSpectator);
+        Assert.Equal((1, false), (room.SpectatorCount, room.IsFull));
+
+        reloaded.LeaveRoom(); // leaving on purpose is not undone by a reload
+        var later = NewViewModel(rooms: rooms, browser: browser);
+        await later.InitializeAsync();
+        Assert.Null(later.Room);
+
+        await later.JoinFromLinkAsync(room.Code); // now there is a seat, and a reload keeps it
+        later.Dispose();
+        var player = NewViewModel(rooms: rooms, browser: browser);
+        await player.InitializeAsync();
+        Assert.Equal((Player.O, false), (player.Seat, player.IsSpectator));
+
+        player.LeaveRoom();
+        await player.JoinRoomAsync(room.Code);
+        host.LeaveRoom();
+        player.LeaveRoom();
+        Assert.Equal(0, rooms.RoomCount);
+    }
+
+    [Fact]
+    public async Task ARoomThatClosedMeanwhile_IsForgottenByItsWatcher()
+    {
+        var rooms = NewRooms();
+        var browser = new FakeBrowser();
+        await browser.Storage.WriteAsync("bg_online_room", "GONE1:watching", StorageArea.Session);
+        var vm = NewViewModel(rooms: rooms, browser: browser);
+        await vm.InitializeAsync();
+        Assert.Null(vm.Room);
+        Assert.Null(await browser.Storage.GetAsync("bg_online_room", StorageArea.Session));
     }
 
     [Fact]

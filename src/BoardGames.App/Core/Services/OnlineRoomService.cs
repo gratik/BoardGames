@@ -163,6 +163,14 @@ public sealed class OnlineRoomService
         return room;
     }
 
+    /// <summary>Back to watching a room after a refresh; null if it has closed meanwhile.</summary>
+    public OnlineRoom? WatchAgain(string code, string connection)
+    {
+        if (!_rooms.TryGetValue(code.Trim(), out var room)) return null;
+        room.AddSpectator(connection);
+        return room;
+    }
+
     /// <summary>
     /// The same page's connection came back (Blazor reconnected): back into the held seat, or back
     /// to watching. Returns false if the seat was given up meanwhile.
