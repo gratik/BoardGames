@@ -207,4 +207,24 @@ public class RackRummyTests
         rules.Play(taking, RackRummyRules.TakeDiscard);
         Assert.DoesNotContain(RackRummyRules.CallOff, rules.Moves(taking));
     }
+
+    [Theory]
+    [InlineData(true, 2)]
+    [InlineData(true, 4)]
+    [InlineData(false, 2)]
+    public void AGameBetweenEasyPlayersEnds(bool okey, int players)
+    {
+        CardRules rules = okey ? new OkeyRules(new Random(3)) : new RemiRules(new Random(3));
+        var board = CardTestKit.Board(players, okey ? 1 : 0);
+        rules.InitializeBoard(board);
+        int n = 0;
+        for (; n < 6000; n++)
+        {
+            var player = (Player)(CardTable.Load(board).Turn + 1);
+            if (rules.CheckResult(board, player) != GameResult.InProgress) break;
+            int move = rules.ChooseAiMove(board, player, Difficulty.Easy)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, player);
+        }
+        Assert.True(n < 6000, "The game was still going after 6,000 moves.");
+    }
 }
