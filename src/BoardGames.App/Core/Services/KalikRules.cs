@@ -14,7 +14,8 @@ public sealed partial class KalikRules(Random random) : TableGame(random), IPace
 {
     public KalikRules() : this(new Random()) { }
     public const int Size = 28, Hole = 94, Aim = 21, Shots = 22, Pending = 23, Used = 24,
-        Last = 25, Target = 26, Force = 27, Changes = 49, Foul = 50, Start = 51, Lots = 52;
+        Last = 25, Target = 26, Force = 27, Changes = 49, Foul = 50, Start = 51, Lots = 52,
+        Victories = 8 * Size + 22, GameFrom = 9 * Size + 22;
     public const int Soft = 2000, Hard = 2100;
     public static int Cell(int i) => i * Size + 22 + Size * 2;
     public static int Goal(Board b) => b.Variant switch { 1 or 5 => 10, 2 => 20, _ => 5 };
@@ -28,7 +29,11 @@ public sealed partial class KalikRules(Random random) : TableGame(random), IPace
     public static Bean Read(int n) => n < 10 ? new(1000, 2300, n == 0 ? 3 : n) : new((n - 10) / 10000, (n - 10) % 10000);
     private static Bean Point(Board b, int aim) => aim % Size == 22 ? Read(b.GetCount(aim)) : new(aim % Size * 100, 2600 - aim / Size * 100);
     private static bool Opening(Board b) => b.GetCount(Pending) != 0;
-    public override int ScoreOf(Board b, Player p) => b.GetCount(Cell((int)p - 1) + 1);
+    /// <summary>A match of several games: a won game is a victory, and two victories win.</summary>
+    public static bool Match(Board b) => b.Variant == 6;
+    public static int PointsOf(Board b, Player p) => b.GetCount(Cell((int)p - 1) + 1);
+    public override int ScoreOf(Board b, Player p) =>
+        Match(b) ? b.GetCount(Victories + (int)p - 1) : PointsOf(b, p);
     /// <summary>A computer waits until the bean shot before it lies still, so that the screen keeps up with the game.</summary>
     public int PauseBeforeComputer(Board b) => b.GetCount(Shots) == 0 || b.GetCount(Aim) != 0 ? 0 : b.GetCount(Force) >= Hard ? 2000 : 1700;
 
@@ -57,8 +62,9 @@ public sealed partial class KalikRules(Random random) : TableGame(random), IPace
     {
         int seed = from >= RotatingFrom ? from - RotatingFrom + 1 : Math.Max(0, from - LaterFrom + 1);
         b.SetCount(Lots, seed);
-        if (b.Variant < 3)
+        if (b.Variant < 3 || Match(b))
         {
+            if (Match(b)) b.SetCount(GameFrom, 1);
             if (from >= RotatingFrom)
             {
                 var rng = new Random(seed);
@@ -82,7 +88,7 @@ public sealed partial class KalikRules(Random random) : TableGame(random), IPace
     protected override void AddMoves(Board b, Player p, List<(int From, int To)> into)
     {
         if (Targets(b) || b.GetCount(Changes) >= 8) return;
-        if (ScoreOf(b, p) == 0) { into.Add((-1, Hole)); return; }
+        if (PointsOf(b, p) == 0) { into.Add((-1, Hole)); return; }
         for (int row = 0; row <= 26; row++)
             for (int col = 0; col <= 20; col++) into.Add((-1, row * Size + col));
         foreach (var other in Everyone(b)) if (other != p) into.Add((-1, Cell((int)other - 1)));
@@ -97,12 +103,12 @@ public sealed partial class KalikRules(Random random) : TableGame(random), IPace
         }
         if (b.GetCount(Aim) == 0) yield break;
         yield return new GameAction(Opening(b) ? "Throw" : "Shoot", Soft, TurnCellOf(b), Primary: true, Hand: Hand);
-        if (ScoreOf(b, p) > 0) yield return new GameAction("Shoot hard", Hard, TurnCellOf(b), Hand: Hand);
+        if (PointsOf(b, p) > 0) yield return new GameAction("Shoot hard", Hard, TurnCellOf(b), Hand: Hand);
     }
 
     protected override IEnumerable<int> SkillDestinations(Board b, Player p, int from) =>
         Targets(b) ? (Options(b).Any(x => from >= x && from <= x + 20) ? [TurnCellOf(b)] : []) :
-        b.GetCount(Aim) > 0 && (from is >= Soft and <= Soft + 20 || ScoreOf(b, p) > 0 && from is >= Hard and <= Hard + 20)
+        b.GetCount(Aim) > 0 && (from is >= Soft and <= Soft + 20 || PointsOf(b, p) > 0 && from is >= Hard and <= Hard + 20)
             ? [TurnCellOf(b)] : [];
 
     private Bean[] Fire(Board b, int i, Bean point, bool hard, int error)
@@ -148,13 +154,40 @@ public sealed partial class KalikRules(Random random) : TableGame(random), IPace
         int points = Points(b, i, beans);
         b.SetCount(Foul, points < 0 ? 1 : 0);
         ReturnBeans(b, beans);
-        if (points > 0) Award(b, p, ScoreOf(b, p) + points);
+        if (points > 0) Award(b, p, PointsOf(b, p) + points);
         else
         {
             b.SetCount(Used, 0);
             SetTurn(b, (Player)b.GetCount(Cell(i) + 2));
         }
-        if (ScoreOf(b, p) >= Goal(b) || shots - b.GetCount(Start) >= 6 * Goal(b) * beans.Length) Finish(b);
+        bool limit = shots - b.GetCount(Start) >= 6 * Goal(b) * beans.Length;
+        if (PointsOf(b, p) < Goal(b) && !limit) return;
+        if (Match(b)) EndGame(b);
+        else Finish(b);
+    }
+
+    /// <summary>Gives the victory to the highest score, by lot between those tied at the shot limit, and lays out the next game.</summary>
+    private void EndGame(Board b)
+    {
+        int high = Everyone(b).Max(a => PointsOf(b, a)), game = b.GetCount(GameFrom);
+        var best = Everyone(b).Where(a => PointsOf(b, a) == high).ToArray();
+        var winner = best[best.Length == 1 ? 0 : new Random(b.GetCount(Lots) * 397 + game * 101).Next(best.Length)];
+        int won = Victories + (int)winner - 1;
+        b.SetCount(won, b.GetCount(won) + 1);
+        b.SetCount(LastLot, (int)winner + (best.Length > 1 ? 100 : 0));
+        if (b.GetCount(won) == 2) { Finish(b); return; }
+
+        b.SetCount(GameFrom, game + 1);
+        b.SetCount(Lots, b.GetCount(Lots) + 1);
+        b.SetCount(Pending, (1 << PlayersIn(b)) - 1);
+        b.SetCount(Used, 0);
+        b.SetCount(Foul, 0);
+        b.SetCount(Start, b.GetCount(Shots));
+        int first = (b.GetCount(Rotation) + 1) % PlayersIn(b);
+        b.SetCount(Rotation, first);
+        SetTurn(b, (Player)(first + 1));
+        for (int k = 0; k < PlayersIn(b); k++)
+            for (int j = 0; j < 3; j++) b.SetCount(Cell(k) + j, 0);
     }
 
     private void Order(Board b, int i, Bean[] beans, int shots)
@@ -166,7 +199,7 @@ public sealed partial class KalikRules(Random random) : TableGame(random), IPace
             return a.State switch { 1 => 0, 2 => 10000, _ => (int)Math.Round(Distance(a.X - 1000, a.Y - 2300)) };
         }
         var seats = Enumerable.Range(0, n);
-        if (shots <= 2 * n)
+        if (shots - b.GetCount(Start) <= 2 * n)
         {
             int retry = 0;
             foreach (int k in seats)
@@ -193,6 +226,7 @@ public sealed partial class KalikRules(Random random) : TableGame(random), IPace
         for (int k = 0; k < n; k++) b.SetCount(Cell(order[k]) + 2, order[(k + 1) % n] + 1);
         SetTurn(b, (Player)(order[0] + 1));
         b.SetCount(Start, shots);
+        if (Match(b)) b.SetCount(LastLot, 0);
         ReturnBeans(b, beans);
     }
 
@@ -219,7 +253,7 @@ public sealed partial class KalikRules(Random random) : TableGame(random), IPace
     // The shooter's own bit stands for the hole. A foul cancels the whole shot.
     private int Points(Board b, int i, Bean[] beans, bool save = true)
     {
-        int score = ScoreOf(b, (Player)(i + 1)), used = b.GetCount(Used), points = 0;
+        int score = PointsOf(b, (Player)(i + 1)), used = b.GetCount(Used), points = 0;
         var a = beans[i];
         if (a.State == 1 && (used & (1 << i)) == 0 && score < Goal(b) - 1)
         {
@@ -250,12 +284,12 @@ public sealed partial class KalikRules(Random random) : TableGame(random), IPace
             int error = SteadyHand.Try(Random, difficulty, 0.45) * (Random.Next(2) == 0 ? 1 : -1);
             return Encode(force + 10 + error, TurnCellOf(b));
         }
-        if (ScoreOf(b, p) == 0) return Encode(-1, Hole);
+        if (PointsOf(b, p) == 0) return Encode(-1, Hole);
         var own = Read(b.GetCount(Cell(i)));
         double Gap(Bean a, Bean other) => Distance(a.X - other.X, a.Y - other.Y);
         var options = Enumerable.Range(0, PlayersIn(b))
             .Where(k => !ArePartners(b, p, (Player)(k + 1)) && (b.GetCount(Used) & (1 << k)) == 0 &&
-                (k != i || ScoreOf(b, p) < Goal(b) - 1))
+                (k != i || PointsOf(b, p) < Goal(b) - 1))
             .Select(k => k == i ? Hole : Cell(k)).ToList();
         if (options.Count == 0) return Encode(-1, Hole);
         double Value(int aim)
@@ -277,10 +311,10 @@ public sealed partial class KalikRules(Random random) : TableGame(random), IPace
     protected override string Hint(Board b, Player p, Func<Player, string> name)
     {
         if (Targets(b)) return RackHint(b);
-        string scores = b.Variant == 5 ? $"A {ScoreOf(b, Player.X)}, B {ScoreOf(b, Player.O)}" :
-            string.Join(", ", Everyone(b).Select(a => $"{name(a)} {ScoreOf(b, a)}"));
-        string task = Opening(b) ? "Throw for order. The closest starts." : ScoreOf(b, p) == 0 ?
-            "Get your bean into the hole before you may shoot at others." : ScoreOf(b, p) == Goal(b) - 1 ?
+        string scores = b.Variant == 5 ? $"A {PointsOf(b, Player.X)}, B {PointsOf(b, Player.O)}" :
+            string.Join(", ", Everyone(b).Select(a => $"{name(a)} {PointsOf(b, a)}"));
+        string task = Opening(b) ? "Throw for order. The closest starts." : PointsOf(b, p) == 0 ?
+            "Get your bean into the hole before you may shoot at others." : PointsOf(b, p) == Goal(b) - 1 ?
             "Hit an opponent’s bean to win." : "Aim at the hole or an opponent’s bean. Shoot hard to knock it clear.";
         if (!Opening(b) && b.GetCount(Used) != 0)
         {
@@ -289,16 +323,30 @@ public sealed partial class KalikRules(Random random) : TableGame(random), IPace
                 .Select(a => a == p ? "the hole" : name(a));
             task += $" You already scored from {string.Join(", ", paid)} this turn.";
         }
-        string action = b.GetCount(Changes) >= 8 ? " Shoot now." : b.GetCount(Aim) > 0 ? " Release over the mark." : ScoreOf(b, p) == 0 ? " Tap the hole." : "";
+        string action = b.GetCount(Changes) >= 8 ? " Shoot now." : b.GetCount(Aim) > 0 ? " Release over the mark." : PointsOf(b, p) == 0 ? " Tap the hole." : "";
+        if (Match(b) && b.GetCount(LastLot) is > 0 and var last)
+            task = $"{name((Player)(last % 100))} won that game{(last > 100 ? " by lot" : "")}. {task}";
+        string match = Match(b) ? " Two games win the match. Victories: " +
+            string.Join(", ", Everyone(b).Select(a => $"{name(a)} {ScoreOf(b, a)}")) + "." : "";
         return (b.GetCount(Foul) > 0 ? "That was too close to score. " : "") + task + action +
-            $" You need {Goal(b)} points to win. The scores are {scores}.";
+            $" You need {Goal(b)} points to win{(Match(b) ? " a game" : "")}. The scores are {scores}." + match;
     }
 
     public override string Describe(Board before, Board after, int from, int to, Player mover) =>
         from >= DealFrom ? "Drew the line" : Targets(before) ? DescribeRack(before, after, from) : from == -1 ? to == Hole ? "Aimed at the hole" : "Took aim" :
         Opening(before) ? Opening(after) ? "Threw for order" : "Set the playing order" :
+        Match(after) && after.GetCount(LastLot) != 0 ? DescribeWin(after, mover) :
         after.GetCount(Foul) > 0 ? "Stopped within a foot, no point" :
-        (ScoreOf(after, mover) - ScoreOf(before, mover)) switch { 0 => "Missed", 1 => "Scored one point", var n => $"Scored {n} points" };
+        (PointsOf(after, mover) - PointsOf(before, mover)) switch { 0 => "Missed", 1 => "Scored one point", var n => $"Scored {n} points" };
+
+    private string DescribeWin(Board after, Player mover)
+    {
+        int last = after.GetCount(LastLot);
+        var winner = (Player)(last % 100);
+        string won = $"won the {(ScoreOf(after, winner) == 2 ? "match" : "game")}";
+        return last < 100 && winner == mover ? $"W{won[1..]}" :
+            $"Reached the shot limit, player {(int)winner} {won}{(last > 100 ? " by lot" : "")}";
+    }
 
     private static string Lane(int count) => Read(count).X switch { < 1000 => "←", > 1000 => "→", _ => "↑" };
 

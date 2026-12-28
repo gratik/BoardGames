@@ -45,7 +45,7 @@ public sealed class HintExplainer(IGameRules rules)
                 from < TikaRules.Throw ? TikaRules.Directions[from - TikaRules.Point] : TikaRules.ThrowName(board, from / 100 - 3);
             return new($"Press {tikaButton}.", "Light reeds fly farther. Aim into the wind and release over the mark.");
         }
-        if (rules is KalikRules kalik)
+        if (rules is KalikRules)
         {
             if (KalikRules.Targets(board))
                 return from >= TableGame.DealFrom ? new("Draw the line.", "A draw chooses who starts.") :
@@ -57,7 +57,7 @@ public sealed class HintExplainer(IGameRules rules)
                 : TableGame.StageOf(board) == TableGame.Stage.Playing && board.GetCount(KalikRules.Pending) != 0
                     ? "Press Throw." : hole ? "Press Shoot." : "Press Shoot hard.";
             return new(moveText, board.GetCount(KalikRules.Pending) != 0 ? "The nearest bean starts." :
-                kalik.ScoreOf(board, player) == 0 ? "You need a point in the hole before you can shoot at others." :
+                KalikRules.PointsOf(board, player) == 0 ? "You need a point in the hole before you can shoot at others." :
                 hole ? "Release over the mark to shoot straight." : "Leave at least a foot between the beans.");
         }
         if (rules is FirebreakRules crew && from == -1)

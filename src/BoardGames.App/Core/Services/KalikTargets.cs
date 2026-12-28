@@ -17,7 +17,7 @@ public sealed partial class KalikRules
     public static bool Targets(Board b) => b.Variant is 3 or 4;
     private static int[] Rack(Board b) => b.Variant == 3 ? Row : Box;
     private static int Side(Player p) => ((int)p - 1) & 1;
-    public bool ArePartners(Board board, Player a, Player b) => board.Variant >= 3 &&
+    public bool ArePartners(Board board, Player a, Player b) => board.Variant is >= 3 and <= 5 &&
         a != b && a != Player.None && b != Player.None && Side(a) == Side(b);
 
     private void Award(Board b, Player p, int score)
@@ -27,7 +27,7 @@ public sealed partial class KalikRules
     }
 
     public override GameResult CheckResult(Board board, Player playerToMove = Player.None) =>
-        board.Variant < 3 || StageOf(board) != Stage.Over ? base.CheckResult(board, playerToMove) :
+        board.Variant is < 3 or 6 || StageOf(board) != Stage.Over ? base.CheckResult(board, playerToMove) :
         (ScoreOf(board, Player.X) - ScoreOf(board, Player.O)) switch
         {
             > 0 => GameResult.XWins, < 0 => GameResult.OWins, _ => GameResult.Draw
