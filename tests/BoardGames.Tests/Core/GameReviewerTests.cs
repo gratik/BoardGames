@@ -404,6 +404,56 @@ public class GameReviewerTests
         Assert.True(blunders > 0);
     }
 
+    /// <summary>
+    /// In Under the Log a side whose opponent is shut in moves again and again, so a line need never end. It once went
+    /// deeper until time ran out, which overflows a small stack.
+    /// </summary>
+    [Fact]
+    public void UnderTheLog_AShutInOpponent_DoesNotSendTheSearchDownForEver()
+    {
+        var rules = new UnderTheLogRules();
+        var game = GameCatalog.Get(GameType.UnderTheLog);
+        var board = new Board(new BoardConfiguration(game.BoardSize, game.WinLength ?? game.BoardSize, game.Depth));
+        rules.InitializeBoard(board);
+        var random = new Random(127);
+        var (p, before, mover, played) = (Player.X, board, Player.X, (From: 0, To: 0));
+        for (int k = 0; k < 51; k++)
+        {
+            var moves = MovesOf(p);
+            var next = p == Player.X ? Player.O : Player.X;
+            if (moves.Count == 0) { p = next; continue; }
+            (before, mover, played) = (board.Clone(), p, moves[random.Next(moves.Count)]);
+            rules.ExecuteMove(board, played.From, played.To, p);
+            if (MovesOf(next).Count > 0) p = next;
+        }
+        // The reply can shut the mover in.
+        Assert.NotEqual(mover, p);
+        Assert.Contains(MovesOf(p), m =>
+        {
+            var after = board.Clone();
+            rules.ExecuteMove(after, m.From, m.To, p);
+            return rules.GetAvailableMoves(after, mover).Count == 0;
+        });
+
+        bool done = false;
+        var thread = new Thread(() => { new GameReviewer(rules).ReviewMove(50, before, mover, played); done = true; }, 512 * 1024);
+        thread.Start();
+        thread.Join();
+        Assert.True(done);
+
+        List<(int From, int To)> MovesOf(Player side) =>
+            [.. rules.GetAvailableMoves(board, side).SelectMany(f => rules.GetValidDestinations(board, f, side).Select(t => (f, t)))];
+    }
+
+    [Fact]
+    public void LongGames_GetLessTimeAMove()
+    {
+        var reviewer = new GameReviewer(new OmwesoRules());
+        Assert.Equal(TimeSpan.FromSeconds(1), reviewer.LimitFor(0));
+        Assert.Equal(TimeSpan.FromSeconds(1), reviewer.LimitFor(120));
+        Assert.Equal(TimeSpan.FromSeconds(0.3), reviewer.LimitFor(400));
+    }
+
     // ── Bao and Omweso: a sowing that stops for a choice is one turn ──
 
     /// <summary>A game of Omweso with these seeds only, by the player's own pits (0 to 7 the inner row from the right, 8 to 15 the outer row from the left).</summary>
@@ -511,47 +561,6 @@ public class GameReviewerTests
                 [.. rules.GetAvailableMoves(b, p).SelectMany(f => rules.GetValidDestinations(b, f, p).Select(t => (f, t))).Union(((IGameActions)rules).GetActions(b, p).Select(a => (a.From, a.To)))];
         }
         Assert.True(wins + blunders > 0, $"{wins} missed wins, {blunders} blunders, {choices} on a choice");
-    }
-
-    /// <summary>
-    /// In Under the Log a side whose opponent is shut in moves again and again, so a line need never end. It once went
-    /// deeper until time ran out, which overflows a small stack.
-    /// </summary>
-    [Fact]
-    public void UnderTheLog_AShutInOpponent_DoesNotSendTheSearchDownForEver()
-    {
-        var rules = new UnderTheLogRules();
-        var game = GameCatalog.Get(GameType.UnderTheLog);
-        var board = new Board(new BoardConfiguration(game.BoardSize, game.WinLength ?? game.BoardSize, game.Depth));
-        rules.InitializeBoard(board);
-        var random = new Random(127);
-        var (p, before, mover, played) = (Player.X, board, Player.X, (From: 0, To: 0));
-        for (int k = 0; k < 51; k++)
-        {
-            var moves = MovesOf(p);
-            var next = p == Player.X ? Player.O : Player.X;
-            if (moves.Count == 0) { p = next; continue; }
-            (before, mover, played) = (board.Clone(), p, moves[random.Next(moves.Count)]);
-            rules.ExecuteMove(board, played.From, played.To, p);
-            if (MovesOf(next).Count > 0) p = next;
-        }
-        // The reply can shut the mover in.
-        Assert.NotEqual(mover, p);
-        Assert.Contains(MovesOf(p), m =>
-        {
-            var after = board.Clone();
-            rules.ExecuteMove(after, m.From, m.To, p);
-            return rules.GetAvailableMoves(after, mover).Count == 0;
-        });
-
-        bool done = false;
-        var thread = new Thread(() => { new GameReviewer(rules).ReviewMove(50, before, mover, played); done = true; }, 512 * 1024);
-        thread.Start();
-        thread.Join();
-        Assert.True(done);
-
-        List<(int From, int To)> MovesOf(Player side) =>
-            [.. rules.GetAvailableMoves(board, side).SelectMany(f => rules.GetValidDestinations(board, f, side).Select(t => (f, t)))];
     }
 
     // ── Yoté: a jump and the second piece it takes are one turn ─────

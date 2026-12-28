@@ -62,6 +62,15 @@ public sealed class GameReviewer(IGameRules rules)
     /// </summary>
     public TimeSpan TimeLimit { get; init; } = TimeSpan.FromSeconds(1);
 
+    /// <summary>What a whole game's searches for wins may take together: past 120 moves each gets less than a second, or a game of 400 would take minutes.</summary>
+    public static readonly TimeSpan GameLimit = TimeSpan.FromMinutes(2);
+
+    /// <summary>The time limit for each move when <paramref name="moves"/> of them are to be reviewed.</summary>
+    public TimeSpan LimitFor(int moves) => moves > 0 && GameLimit / moves < TimeLimit ? GameLimit / moves : TimeLimit;
+
+    private TimeSpan? _share;
+    private TimeSpan Limit => _share ?? TimeLimit;
+
     private static readonly HashSet<GameType> Unsupported =
     [
         GameType.Mus, GameType.Truco, GameType.Firebreak,
@@ -109,6 +118,7 @@ public sealed class GameReviewer(IGameRules rules)
     {
         _cancel = cancel;
         var found = new List<MoveReview>();
+        _share = LimitFor(movers.Take(history.Count).Count(m => sides is null || sides.Contains(m)));
         for (int i = 0; i < history.Count && i < movers.Count; i++)
         {
             cancel.ThrowIfCancellationRequested();
@@ -133,7 +143,7 @@ public sealed class GameReviewer(IGameRules rules)
         try
         {
             // A missed win: a forced win in 1 (or 2) was there, and the move played keeps none.
-            Begin(NodeBudget, TimeLimit);
+            Begin(NodeBudget, Limit);
             for (int k = 1; k <= 2 && _scale?.WonOnCount != true; k++)
             {
                 _nodes = 0;
@@ -152,7 +162,7 @@ public sealed class GameReviewer(IGameRules rules)
         try
         {
             // A blunder: after the move the other side wins at once, though another move would have stopped that.
-            Begin(NodeBudget, TimeLimit / 2);
+            Begin(NodeBudget, Limit / 2);
             if (ThreatAfter(board, mover, played) is { } threat)
             {
                 var safe = Moves(board, mover).Where(m => m != played && ThreatAfter(board, mover, m) is null)
@@ -178,7 +188,7 @@ public sealed class GameReviewer(IGameRules rules)
     /// <summary>In a solved game, whether the move gave up a win or a draw that best play held.</summary>
     private MoveReview? CheckSolved(Func<Board, Player, Player, int> solved, int index, Board board, Player mover, (int From, int To) played, string playedText)
     {
-        Begin(NodeBudget, TimeLimit);
+        Begin(NodeBudget, Limit);
         int Outcome((int From, int To) m)
         {
             var after = Play(board, m, mover);
@@ -204,7 +214,7 @@ public sealed class GameReviewer(IGameRules rules)
     /// </summary>
     private MoveReview? Weigh(ReviewScale scale, int index, Board board, Player mover, (int From, int To) played, string playedText)
     {
-        Begin(WeighBudget, TimeLimit / 2);
+        Begin(WeighBudget, Limit / 2);
         MoveReview? verdict = null;
         _confirmed = null;
         try
@@ -271,7 +281,7 @@ public sealed class GameReviewer(IGameRules rules)
         if ((rules as IAiMoveProvider)?.ChooseAiMove(board.Clone(), review.Mover, Difficulty.Medium) is not int code) return review;
         var move = (From: code / 10000 - 1, To: code % 10000);
         if (!Moves(board, review.Mover).Contains(move)) return review;
-        Begin(WeighBudget, TimeLimit / 2);
+        Begin(WeighBudget, Limit / 2);
         try
         {
             bool asGood = Value(scale, Play(board, move, review.Mover), review.Mover, review.Mover, depth, value - 1, Everything, 1, 0) >= value;
