@@ -4,6 +4,8 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Hanahuda, cutting and trading** (2026-12-28). Medium at every table and Hard with two or three players cut, deal to the field first and can trade a spare plain. Only the cutter remembers the last card.
+- [x] **Kharbga, exchanging stones** (2026-12-28). On either board the defender can offer a shell for two pebbles. Both players confirm by moving the marked stones, and the computers can ask and answer.
 - [x] **Game review for Yoté** (2026-12-28): a jump and the second piece it takes count as one turn, and the choice of second piece is judged as well.
 - [x] **Picnic, the spoon** (2026-12-28): it asks the others for a card, after the publisher's rules, with a menu that has it. Which exact card and whose spoon goes first are the app's choices.
 

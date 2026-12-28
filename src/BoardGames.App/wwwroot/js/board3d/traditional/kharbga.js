@@ -24,10 +24,10 @@ function shell(f, parent, x, y, z, turn) {
 export default {
     movement: true,
     build: (B, scene, mats, state) => buildYote(B, scene, mats, state, state.size - 1),
-    variant: (state, i) => i === 3 || i === 4 ? `h${state.counts[i] ?? 0}` : '', // stones in hand, or one on the board
+    variant: (state, i) => i === 3 || i === 4 ? `h${state.counts[i] ?? 0}` : state.counts[i] ? 'offer' : '', // stones in hand, or one on the board
     piece(f, kind, owner, variant) {
         if (kind !== 'Pawn') return null;
-        const root = f.root(`kharbga-${owner}-${variant}`), n = variant ? parseInt(variant.slice(1), 10) || 0 : 1;
+        const root = f.root(`kharbga-${owner}-${variant}`), n = variant.startsWith('h') ? parseInt(variant.slice(1), 10) || 0 : 1;
         if (!n) return null;
         const one = owner === 1 ? pebble : shell;
         if (n === 1) one(f, root, 0, 0.15, 0, 0.4);
@@ -36,6 +36,12 @@ export default {
             const [layer, first, count] = k < 12 ? [0, 0, 12] : k < 20 ? [1, 12, 8] : [2, 20, 4];
             const a = (k - first) * Math.PI * 2 / count + layer * 0.4, d = [0.56, 0.36, 0.16][layer] * (layer === 0 && k % 3 === 0 ? 0.45 : 1);
             one(f, root, Math.cos(a) * d, 0.17 + layer * 0.27, Math.sin(a) * d, k * 1.7);
+        }
+        if (variant === 'offer') {
+            const ring = f.B.MeshBuilder.CreateTorus('offer', { diameter: 0.72, thickness: 0.07 }, f.scene);
+            ring.position.y = 0.1;
+            ring.material = f.mats.plastic('#00bdb4');
+            ring.parent = root;
         }
         return root;
     },

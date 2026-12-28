@@ -27,6 +27,120 @@ public class KharbgaTests
     private static int At(int row, int col) => KharbgaRules.Cell(row, col);
 
     [Fact]
+    public async Task OldFiveRowHistoryStillEndsWithTheDefenderShutIn()
+    {
+        int[] history = [6, 7, 21, 22, 8, 9, 24, 25, 10, 12, 26, 27, 13, 14, 28, 30, 15, 16, 31, 32, 18, 19, 33, 34, 150020];
+        var engine = new GameEngine(Mock.Of<IAiPlayer>(), [new TicTacToeRules(), new KharbgaRules()],
+            Mock.Of<Microsoft.Extensions.Logging.ILogger<GameEngine>>());
+        await engine.RestoreGame(GameType.Kharbga, GameMode.PvP, Difficulty.Medium, new BoardConfiguration(6, 6) { Variant = 1 }, history);
+        Assert.Equal(history, engine.MoveHistory);
+        Assert.Equal(GameResult.OWins, engine.Result);
+    }
+
+    private static void Raise(KharbgaRules rules, Board board, Player side)
+    {
+        var action = Assert.Single(rules.GetActions(board, side));
+        rules.ExecuteMove(board, action.From, action.To, side);
+        Assert.Empty(rules.GetActions(board, side));
+        Assert.Equal(side, board[KharbgaRules.AgainCell]);
+    }
+
+    [Fact]
+    public void ExchangeRemovesThreeOnTheLastConfirmationEvenAtTheQuietLimit()
+    {
+        var rules = new KharbgaRules();
+        var board = Battle("x.x.x../......./......./......./......./......./o.o.o..");
+        board.SetCount(0, 55);
+        Assert.Empty(rules.GetActions(board, Player.X));
+        Raise(rules, board, Player.O);
+        rules.ExecuteMove(board, At(6, 0), At(5, 0), Player.O);
+        Raise(rules, board, Player.X);
+        rules.ExecuteMove(board, At(0, 0), At(1, 0), Player.X);
+        rules.ExecuteMove(board, At(5, 0), At(6, 0), Player.O);
+        Raise(rules, board, Player.X);
+        rules.ExecuteMove(board, At(0, 2), At(1, 2), Player.X);
+        Assert.Equal(3, board.GetCount(At(1, 2)));
+        rules.ExecuteMove(board, At(6, 0), At(5, 0), Player.O);
+        Assert.Equal(0, board.GetCount(0));
+        Assert.Equal(1, KharbgaRules.Total(board, Player.X));
+        Assert.Equal(2, KharbgaRules.Total(board, Player.O));
+        Assert.Equal(GameResult.OWins, rules.CheckResult(board));
+    }
+
+    [Fact]
+    public void OfferingTheSamePebbleTwiceRefuses()
+    {
+        var rules = new KharbgaRules();
+        var board = Battle("x.x.x../......./......./......./......./......./o.o.o..");
+        Raise(rules, board, Player.O);
+        rules.ExecuteMove(board, At(6, 0), At(5, 0), Player.O);
+        Raise(rules, board, Player.X);
+        rules.ExecuteMove(board, At(0, 0), At(1, 0), Player.X);
+        rules.ExecuteMove(board, At(5, 0), At(6, 0), Player.O);
+        Raise(rules, board, Player.X);
+        rules.ExecuteMove(board, At(1, 0), At(0, 0), Player.X);
+        Assert.Equal(0, board.GetCount(At(6, 0)));
+        Assert.Equal(0, board.GetCount(At(0, 0)));
+        Assert.Single(rules.GetActions(board, Player.O));
+    }
+
+    [Fact]
+    public void ABlockedAttackerCannotLeaveAnOfferPending()
+    {
+        var rules = new KharbgaRules();
+        var board = Battle("xx.o.../xo...../o......");
+        Raise(rules, board, Player.O);
+        rules.ExecuteMove(board, At(0, 3), At(0, 2), Player.O);
+        Assert.Empty(rules.GetAvailableMoves(board, Player.X));
+        Assert.Equal(0, board.GetCount(At(0, 2)));
+        Assert.Single(rules.GetActions(board, Player.O));
+    }
+
+    [Fact]
+    public void ChangingShellRestartsAndMovingWithoutAcceptanceRefuses()
+    {
+        var rules = new KharbgaRules(new Random(7));
+        var board = Battle("x.x.x../......./......./......./......./......./o.o.o..");
+        Raise(rules, board, Player.O);
+        rules.ExecuteMove(board, At(6, 0), At(5, 0), Player.O);
+        Assert.NotEqual(KharbgaRules.ExchangeFrom, rules.ChooseAiMove(board, Player.X, Difficulty.Medium)!.Value / 10000 - 1);
+        Raise(rules, board, Player.X);
+        rules.ExecuteMove(board, At(0, 0), At(1, 0), Player.X);
+        rules.ExecuteMove(board, At(6, 2), At(5, 2), Player.O);
+        Assert.Equal(0, board.GetCount(At(1, 0)));
+        Assert.Equal(1, board.GetCount(At(5, 2)));
+        rules.ExecuteMove(board, At(1, 0), At(0, 0), Player.X);
+        Assert.Equal(0, board.GetCount(At(5, 2)));
+    }
+
+    [Fact]
+    public void ComputersAskForAnAdvantageAndAcceptAWinningTrade()
+    {
+        var rules = new KharbgaRules(new Random(17));
+        var board = Battle("x.x.x.x/......./......./......./......./......./o.o.o..");
+        int Pick(Player p) => rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value / 10000 - 1;
+        Assert.Equal(KharbgaRules.ExchangeFrom, Pick(Player.O));
+        board.UndoMove(At(6, 4));
+        Raise(rules, board, Player.O);
+        rules.ExecuteMove(board, At(6, 0), At(5, 0), Player.O);
+        Assert.Equal(KharbgaRules.ExchangeFrom, Pick(Player.X));
+    }
+
+    [Fact]
+    public void CaptureCancelsAndTheChainTakesPriority()
+    {
+        var rules = new KharbgaRules();
+        var board = Battle("..o..../x..x.../..ox.../......./......./......./x..o..o");
+        Raise(rules, board, Player.O);
+        rules.ExecuteMove(board, At(0, 2), At(1, 2), Player.O);
+        Raise(rules, board, Player.X);
+        rules.ExecuteMove(board, At(1, 0), At(1, 1), Player.X);
+        Assert.Empty(rules.GetActions(board, Player.X));
+        Assert.Equal(0, board.GetCount(At(1, 1)));
+        Assert.Equal([At(1, 1)], rules.GetAvailableMoves(board, Player.X));
+    }
+
+    [Fact]
     public void TwoStonesEachAreFilledIn_AllButTheMiddle_ThenTheAttackerOpens()
     {
         var rules = new KharbgaRules();
@@ -137,6 +251,15 @@ public class KharbgaTests
             toMove = toMove == Player.X ? Player.O : Player.X;
         }
         return (GameResult.InProgress, slowest);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void EveryLevelFinishes(int variant)
+    {
+        foreach (var level in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard })
+            Assert.NotEqual(GameResult.InProgress, Play(variant, level, level, 81).Result);
     }
 
     private static double Share(int games, int variant, Difficulty strong, Difficulty weak)

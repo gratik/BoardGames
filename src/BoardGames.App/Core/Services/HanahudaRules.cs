@@ -116,6 +116,7 @@ public sealed class HanahudaRules(Random random) : TableGame(random)
     // Original deal moves use 100000..189999. Keep those rounds on the old path.
     public const int Cut = DealFrom + Seeds, NoCut = Cut + 10_000, Order = 2010, Keep = 2020, Trade = 2030;
     public const int AwaitOrder = 4, AwaitTrade = 5;
+    // 0 legacy, 1 ordinary deal, 2 cut (the starter knows the last card).
     private const int Modern = Asked + 4;
 
     protected override bool IsDeal(int from) => base.IsDeal(from) || from is >= Cut and < NoCut + 10_000;
@@ -130,7 +131,7 @@ public sealed class HanahudaRules(Random random) : TableGame(random)
     protected override void StartDeal(Board board, int from)
     {
         if (from < Cut) { base.StartDeal(board, from); return; }
-        board.SetCount(Modern, 1);
+        board.SetCount(Modern, from < NoCut ? 2 : 1);
         if (from >= NoCut)
         {
             Deal(board, new Random(from - NoCut));
@@ -417,13 +418,37 @@ public sealed class HanahudaRules(Random random) : TableGame(random)
 
     // ── The computer. It looks only at its own hand, the field, what was taken and how many cards the others hold ────
 
+    // In paired trials Hard gained at two and three seats only.
+    private static bool CutAndTrade(Board board, Difficulty level) =>
+        level == Difficulty.Medium || level == Difficulty.Hard && board.Players != 4;
+
+    protected override int ComputerDeal(Board board, Difficulty difficulty) =>
+        CutAndTrade(board, difficulty) ? Cut + Random.Next(10_000) : DealMove();
+
+    // Only the starter saw the bottom card, and only on a cut deal.
+    internal static int KnownLast(Board board, Player player) =>
+        board.GetCount(Modern) == 2 && board.GetCount(Starter) == (int)player && board.GetCount(PackCount) is > 0 and var n
+            ? board.GetCount(PackStart + n - 1) : 0;
+
+    private static int TradeChoice(Board board, Player player)
+    {
+        // Keep a guaranteed pair when the fourth is on the field. Otherwise
+        // replace a spare plain, keeping both scoring cards if possible.
+        foreach (int slot in TradeSlots(board, player))
+        {
+            int card = board.GetCount(HandCell(player, slot));
+            if (KindOf(card) == "plain" && Matches(board, card).Count == 0) return Trade + slot;
+        }
+        return Keep;
+    }
+
     protected override int Choose(Board board, Player player, Difficulty difficulty)
     {
-        if (board.GetCount(Awaited) == AwaitOrder) return Encode(Order, TurnCellOf(board));
-        if (board.GetCount(Awaited) == AwaitTrade) return Encode(Keep, TurnCellOf(board));
-        if (board.GetCount(Awaited) == AwaitNext && board.GetCount(Modern) != 0) return Encode(DealMove(), TurnCellOf(board));
+        if (board.GetCount(Awaited) == AwaitOrder) return Encode(CutAndTrade(board, difficulty) ? Order + 1 : Order, TurnCellOf(board));
+        if (board.GetCount(Awaited) == AwaitTrade) return Encode(CutAndTrade(board, difficulty) ? TradeChoice(board, player) : Keep, TurnCellOf(board));
+        if (board.GetCount(Awaited) == AwaitNext && board.GetCount(Modern) != 0) return Encode(ComputerDeal(board, difficulty), TurnCellOf(board));
         if (board.GetCount(Awaited) == AwaitNext) return Encode(NextFrom + Random.Next(80_000), 0);
-        var (from, to) = difficulty switch { Difficulty.Easy => ChooseEasy(board, player), Difficulty.Medium => ChooseMedium(board, player), _ => ChooseHard(board, player) };
+        var (from, to) = difficulty switch { Difficulty.Easy => ChooseEasy(board, player), Difficulty.Medium => ChooseMedium(board, player, remember: true), _ => ChooseHard(board, player) };
         return Encode(from, to);
     }
 
@@ -467,7 +492,7 @@ public sealed class HanahudaRules(Random random) : TableGame(random)
         return use;
     }
 
-    private (int From, int To) ChooseMedium(Board board, Player p)
+    private (int From, int To) ChooseMedium(Board board, Player p, bool remember = false)
     {
         int sides = board.Players == 4 ? 2 : PlayersIn(board), own = SideOf(board, p);
         var taken = Enumerable.Range(0, sides).Select(s => Taken(board, s)).ToArray();
@@ -484,6 +509,9 @@ public sealed class HanahudaRules(Random random) : TableGame(random)
         double Mine(int c) => Use(c, taken[own], all & ~taken[own]);
         double Theirs(int c) => taken.Where((_, s) => s != own).Max(t => Use(c, t, all & ~t));
 
+        // The stock lasts a whole number of circuits. The player before the
+        // cutter turns the last card, so don't leave them its match.
+        int last = remember && board.GetCount(PackCount) == PlayersIn(board) ? KnownLast(board, p) : 0;
         var best = (From: 0, To: 0);
         double top = double.MinValue;
         foreach (var move in Options(board, p))
@@ -492,23 +520,30 @@ public sealed class HanahudaRules(Random random) : TableGame(random)
             var taking = Taking(board, card, move.To);
             // Laid on the field, a card may be taken by anyone.
             double rank = taking.Count == 0 ? -1 - Mine(card) - Theirs(card) : taking.Select(c => board.GetCount(c)).Append(card).Sum(c => Mine(c) + Theirs(c));
+            if (taking.Count == 0 && last > 0 && KoiKoiRules.MonthOf(card) == KoiKoiRules.MonthOf(last))
+                rank -= 1 + Theirs(last);
             rank += Random.NextDouble() * 0.01;
             if (rank > top) (top, best) = (rank, move);
         }
         return best;
     }
 
+    internal int SimulationDeals { get; init; } = 60;
+
     /// <summary>Deals the cards it can't see at random again and again, and plays each round out from every move with Medium in all the seats.</summary>
     private (int From, int To) ChooseHard(Board board, Player player)
     {
-        const int Deals = 60, Win = 1500;
+        const int Win = 1500;
         var moves = Options(board, player);
         if (moves.Count == 1) return moves[0];
         var unseen = Unseen(board, player);
+        int last = CutAndTrade(board, Difficulty.Hard) ? KnownLast(board, player) : 0;
+        if (last != 0) unseen.Remove(last);
         var values = new double[moves.Count];
-        for (int d = 0; d < Deals; d++)
+        for (int d = 0; d < SimulationDeals; d++)
         {
-            var dealt = DealUnseen(board, player, [.. Shuffled(unseen.Count, Random).Select(i => unseen[i])]);
+            var shuffled = Shuffled(unseen.Count, Random).Select(i => unseen[i]);
+            var dealt = DealUnseen(board, player, last == 0 ? [.. shuffled] : [.. shuffled, last]);
             for (int i = 0; i < moves.Count; i++)
             {
                 var clone = dealt.Clone();
