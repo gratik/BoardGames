@@ -40,6 +40,8 @@ import whale from './games/thar-she-blows.js';
 import goose from './games/wild-goose-chase.js';
 import hushTheBells from './games/hush-the-bells.js';
 import homeByDark from './games/home-by-dark.js';
+import bats from './games/bats-in-the-belfry.js';
+import pop from './games/pop-goes-the-weasel.js';
 
 export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
@@ -52,4 +54,5 @@ export const GAMES = [
     shelfLife, oddSocks,
     whale, goose,
     hushTheBells, homeByDark,
+    bats, pop,
 ];

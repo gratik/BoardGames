@@ -59,6 +59,8 @@ public static class HandheldCatalog
         new("wild-goose-chase", "Wild Goose Chase", "Help a badger sweep the geese away from the lettuces."),
         new("hush-the-bells", "Hush the Bells", "A sleepy dormouse, four loud bells and a basket of mittens."),
         new("home-by-dark", "Home by Dark", "A hedgehog, three lost hoglets, six clearings and a fox."),
+        new("bats-in-the-belfry", "Bats in the Belfry", "Can a ferret climb the bell tower before the beetles finish the floors?"),
+        new("pop-goes-the-weasel", "Pop Goes the Weasel", "Help a weasel catch the runaway balloons above the duck pond."),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>

@@ -1,0 +1,2 @@
+- New: Climb past beetles and bats in Bats in the Belfry
+- New: Catch balloons and dodge a magpie in Pop Goes the Weasel
