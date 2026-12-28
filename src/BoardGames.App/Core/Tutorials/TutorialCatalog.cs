@@ -678,7 +678,7 @@ public static class TutorialCatalog
         new(GameType.Firebreak,
         [
             Say("Save the country together. Everyone needs the same four containment plans."),
-            Do("Call the crew to the station.", 100007, 323),
+            Do("Call the crew to the station.", FirebreakRules.LimitedDeal + 7, 323),
             Play("Follow a pale road or tap a town card to fly. Use the controls below the table to finish your turn."),
             Say("Tackle towns with three fires first. A fourth spreads fire along every road."),
             Say("Meet and choose Share a card. Bring five matching cards to a station and choose Make a plan. Watch the track above the map for ticks and the remaining supply.")

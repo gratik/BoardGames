@@ -16,6 +16,25 @@ public sealed partial class FirebreakRules(Random random) : TableGame(random)
     public override bool HidesInformation => true;
     public override bool IsSecret(int cell) => cell is >= Deck and <= Seed;
 
+    // The original 90,000 deal codes remain unlimited. Leave room for the
+    // destination and the +1 in TableGame's signed 32-bit move encoding.
+    internal const int LimitedDeal = DealFrom + Seeds;
+    private const int StationLimit = 179;
+    protected override int DealMove() => LimitedDeal + Random.Next(24_000);
+    protected override bool IsDeal(int from) => base.IsDeal(from) || from is >= LimitedDeal and < LimitedDeal + 24_000;
+    protected override void StartDeal(Board board, int from)
+    {
+        if (from < LimitedDeal) base.StartDeal(board, from);
+        else
+        {
+            board.SetCount(StationLimit, 6);
+            Deal(board, new Random(from - LimitedDeal));
+        }
+    }
+
+    internal static int? StationsLeft(Board b) => b.GetCount(StationLimit) == 0 ? null :
+        b.GetCount(StationLimit) - Towns.Count(t => (b.GetCount(t) & 4) != 0);
+
     private const int Hand = 108, Roles = 162, Captain = 167, Actions = 168, Draws = 169,
         Spread = 170, Level = 171, Flares = 172, Plans = 173, Left = 174, Threats = 175,
         Cause = 176, Charter = 177, Deck = 200, Threat = 260, Seed = 308;
@@ -198,8 +217,12 @@ public sealed partial class FirebreakRules(Random random) : TableGame(random)
 
     // A targeted event is a single move, even when played out of turn.
     // The low two digits cannot hold both card and town, so reserve 1000 onward.
-    private static int EventCard(int to) => to < 1000 ? to : 48 + (to - 1000) / 48;
-    private static int Target(int to) => (to - 1000) % 48;
+    // A relocation saves both towns in one move. Only Field shed can move a station as an event.
+    internal const int Relocate = 2000;
+    private static int Source(int to) => (to - Relocate) / 48;
+    internal static int SourceCell(int to) => Towns[Source(to)];
+    private static int EventCard(int to) => to >= Relocate ? 51 : to < 1000 ? to : 48 + (to - 1000) / 48;
+    internal static int Target(int to) => to >= Relocate ? (to - Relocate) % 48 : (to - 1000) % 48;
     internal static Player EventHolder(Board b, int from, int to) =>
         from == Event && EventCard(to) is >= 48 and < 53 ? b[Hand + EventCard(to)] : Player.None;
 
@@ -207,6 +230,13 @@ public sealed partial class FirebreakRules(Random random) : TableGame(random)
     {
         int here = At(b, p);
         var cards = Cards(b, p);
+        bool full = StationsLeft(b) == 0;
+        IEnumerable<GameAction> Relocations(string title, int from, int target)
+        {
+            for (int i = 0; i < 48; i++)
+                if (Base(b, i))
+                    yield return new($"{title} → {Names[target]} → from {Names[i]}", from, Relocate + i * 48 + target);
+        }
         foreach (var q in Everyone(b))
             foreach (int c in Cards(b, q).Where(c => c >= 48))
             {
@@ -214,7 +244,13 @@ public sealed partial class FirebreakRules(Random random) : TableGame(random)
                 if (c is 50 or 52) yield return new(title, Event, c);
                 else for (int i = 0; i < 48; i++)
                     if (c != 51 || !Base(b,i))
-                        yield return new($"{title} → {Names[i]}", Event, 1000 + (c - 48) * 48 + i);
+                    {
+                        if (c == 51 && full)
+                        {
+                            foreach (var move in Relocations(title, Event, i)) yield return move;
+                        }
+                        else yield return new($"{title} → {Names[i]}", Event, 1000 + (c - 48) * 48 + i);
+                    }
             }
         if (cards.Length > 7)
         {
@@ -229,7 +265,13 @@ public sealed partial class FirebreakRules(Random random) : TableGame(random)
         }
         if (Fire(b, here) > 0) yield return new($"Douse {Names[here]}", Douse, here, true);
         if (!Base(b, here) && (cards.Contains(here) || Job(b, p) == Works))
-            yield return new("Build station", Build, here);
+        {
+            if (full)
+            {
+                foreach (var move in Relocations("Move station", Build, here)) yield return move;
+            }
+            else yield return new("Build station", Build, here);
+        }
         if (cards.Contains(here)) yield return new("Charter · choose a town", Launch, here);
         foreach (int c in cards.Where(c => c < 48 && c != here)) yield return new($"Fly to {Card(c)}", Direct, c);
         if (Base(b, here))
@@ -263,6 +305,7 @@ public sealed partial class FirebreakRules(Random random) : TableGame(random)
     protected override void Play(Board b, int from, int to, Player p)
     {
         int here = At(b, p);
+        if (from is Build or Event && to >= Relocate) Add(b, SourceCell(to), -4);
         if (from == -1 && to % Size >= 8)
         {
             from = Direct;
@@ -351,6 +394,7 @@ public sealed partial class FirebreakRules(Random random) : TableGame(random)
         TimeoutMove / 10000 - 1 => "Out of time",
         -1 when to % Size >= 8 => $"Fly to {Card(Cards(before,mover)[to % Size - 8])}",
         -1 => $"To {Names[Array.IndexOf(Towns, to)]}",
+        Build or Event when to >= Relocate => $"{(from == Event ? "Field shed" : "Station")} from {Names[Source(to)]} to {Names[Target(to)]}",
         Draw => after.GetCount(Cause) == 3 ? "Empty pack" : after.GetCount(Level) > before.GetCount(Level) ? "Escalation" :
             $"Drew {Card(Cards(after, mover).Except(Cards(before, mover)).First())}",
         Burn => $"Threat at {Names[after.GetCount(Threat + after.GetCount(Threats))]}",

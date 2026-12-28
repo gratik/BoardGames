@@ -1,3 +1,4 @@
+.crew-controls > * { max-width:100%; overflow-wrap:anywhere; }
 .crew-controls { display:flex; flex-wrap:wrap; gap:.35rem; align-items:center; }
 .crew-controls button { min-height:40px; white-space:normal; padding:.4rem .6rem; }
 details { width:100%; }
