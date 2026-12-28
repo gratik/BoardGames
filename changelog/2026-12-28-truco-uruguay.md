@@ -1,0 +1,2 @@
+- New: Truco has Uruguay's rules, where a turned-up card makes five others the strongest
+- Fixed: The score bars on Truco's slate now fill up at 12, 20 or 40 when the game goes to that

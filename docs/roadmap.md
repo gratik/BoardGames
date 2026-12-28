@@ -25,7 +25,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 - [ ] **The Magpie's Table** (blackjack on the handheld): splitting pairs, and insurance against the dealer's ace.
 - [ ] **Kalik**. Teams of four or five, if the site supports more seats than six.
-- [ ] **Truco**. Add betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazil's Gaúcho game. In Truco Paulista, also let partners look at each other's cards before they answer. In Truco Mineiro, add sending back the first cards dealt, cards played face down, and Truco as a bet on a single trick.
+- [ ] **Truco**. Add Uruguay's game for three. In Truco Paulista, let partners look at each other's cards before they answer. In Truco Mineiro, add sending back the first cards dealt, cards played face down, and Truco as a bet on a single trick.
 - [ ] **Mus**. Encaje sessions to an agreed number of losses, usually five to ten.
 - [ ] **Orchard Echo**: clues outside the built-in dictionary.
 - [ ] **Firebreak** (2026-12-28). By design, each reveal resolves the whole flare chain before anyone can play another event.

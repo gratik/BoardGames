@@ -637,7 +637,7 @@ public static class GameCatalog
             Icon: "🃏", Tagline: "Bluff over three tricks, bet on Envido or Flor, and play one game or a best of three",
             PlayerCounts: [2, 4, 6],
             Variants: TrucoRules.Variants.Select((v, i) => new GameVariant(v, CardRules.Size,
-                i is 2 or 6 or 7 ? [2, 4] : i == 4 ? [4, 6] : null)).ToList()),
+                i is 2 or >= 6 ? [2, 4] : i == 4 ? [4, 6] : null)).ToList()),
         new(GameType.Mus, "Mus", typeof(MusRules), CardRules.Size,
             FirstSide: "First dealer", SecondSide: "Second seat",
             Icon: "🃏", Tagline: "Bluff with your team or shed stones on your own in Encaje",

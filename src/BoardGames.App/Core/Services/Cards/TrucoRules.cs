@@ -14,8 +14,8 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     protected override bool Partners(int players) => players > 2;
     public static readonly string[] Variants = ["Argentina, without Flor", "Argentina, with Flor", "Paraguay, with Flor (to 20)",
         "Argentina, with Flor, best of three games", "Argentina, with Flor and signals", "Argentina, with Flor you may keep quiet",
-        "Brazil, Truco Paulista (to 12)", "Brazil, Truco Mineiro (to 12)"];
-    public static int Target(CardTable t) => Brazil(t) ? 12 : t.Variant == 2 ? 20 : 30;
+        "Brazil, Truco Paulista (to 12)", "Brazil, Truco Mineiro (to 12)", "Uruguay, with Flor and the muestra (to 40)"];
+    public static int Target(CardTable t) => Brazil(t) ? 12 : t.Variant == 2 ? 20 : Uruguay(t) ? 40 : 30;
     /// <summary>The best of three games: the games won stand in the third and fourth score.</summary>
     private static bool Match(CardTable t) => t.Variant == 3;
     private static int GameWinner(CardTable t) => t.Score(0) >= Target(t) ? 0 : t.Score(1) >= Target(t) ? 1 : -1;
@@ -96,7 +96,11 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
             foreach (int s in Seats(t)) t.Hands[s].AddRange(Take(t.Stock, 1));
         if (Signals(t)) t.Numbers[SignalSeed] = rng.Next(1_000_000);
         if (Brazil(t)) OpenBrazil(t, rng);
-        else if (t.Variant > 0) OpenFlor(t);
+        else if (t.Variant > 0)
+        {
+            if (Uruguay(t)) OpenUruguay(t);
+            OpenFlor(t);
+        }
     }
 
     public static int Rank(int card) => (Card.Rank(card), Card.Suit(card)) switch
@@ -225,7 +229,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         foreach (int s in Seats(t))
         {
             var h = t.Hands[s];
-            int p = Points(h[0], h[1], h.Count == 3 ? h[2] : t.Table[s]);
+            int p = Points(t, h[0], h[1], h.Count == 3 ? h[2] : t.Table[s]);
             bool speaks = leadingSide != s % 2 && p > spoken;
             SetTold(t, Said, s, speaks ? p + 1 : -1);
             if (speaks)
@@ -267,7 +271,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         for (int i = 0; i < cards.Length; i++)
         {
             int a = cards[i], b = cards[(i + 1) % 3];
-            if (value < 20 ? Pip(a) != value : Pair(a, b) != value) continue;
+            if (value < 20 ? Pip(a) != value : Pair(t, a, b) != value) continue;
             if (t.Table[s] == a || value >= 20 && t.Table[s] == b) t.Table[s] = -1;
             t.Table[Proof(t)] = a;
             t.Hands[s].Remove(a);
@@ -314,7 +318,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         4 => Brazil(t) ? "Nove" : "Vale cuatro",
         _ => "Doze"
     };
-    protected override string Label(CardTable t, int code) => t.Stage == FlorStage ? FlorLabel(code) : t.Stage == AskStage ? AskLabel(t, code) : code switch
+    protected override string Label(CardTable t, int code) => t.Stage == FlorStage ? FlorLabel(t, code) : t.Stage == AskStage ? AskLabel(t, code) : code switch
     {
         Signal => PartnerSignals.Label,
         Accept => t.Stage == ElevenStage ? $"Play for {Stake(t, 2)}" : "Accept",
@@ -346,7 +350,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     protected override string ScoreText(CardTable t, Func<int, string> name) =>
         (t.Players < 6 ? "" : Duel(t) == 0 ? "Redonda · " : $"Pica-pica {Duel(t)} of 3: {string.Join(" against ", Seats(t).Select(name))} · ") +
         (Match(t) ? $"{t.Score(2)}–{t.Score(3)} in games · " : "") +
-        $"{t.Score(0)}–{t.Score(1)} · {(Brazil(t) && t.Turned >= 0 ? $"Trumps: {TrumpText(t)} · " : "")}Hand {Stake(t, Math.Max(1, t.Numbers[Worth]))}.";
+        $"{t.Score(0)}–{t.Score(1)} · {(t.Turned < 0 ? "" : Uruguay(t) ? $"Muestra: {Name(t.Turned)} · " : $"Trumps: {TrumpText(t)} · ")}Hand {Stake(t, Math.Max(1, t.Numbers[Worth]))}.";
     protected override string HandText(CardTable t, Func<int, string> name) =>
         FlorText(t, name) + (t.Numbers[HandSide] == 0 ? Brazil(t) ? "Three tied tricks, so nobody scores." : t.Numbers[FlorPaid] > 0 ? "That decided the game." : "Envido decided the game." :
         t.TrickSize > 2 ? $"{SideNames(t, t.Numbers[HandSide] - 1, name)} win {Stake(t, t.Numbers[Worth])}." :

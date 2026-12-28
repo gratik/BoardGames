@@ -65,7 +65,7 @@ public sealed partial class TrucoRules
         {
             t.Numbers[Shown] |= 1 << asked;
             t.Open |= 1 << asked; // the cards are laid open
-            bool had = IsFlor(Dealt(t, asked));
+            bool had = IsFlor(t, [.. Dealt(t, asked)]);
             t.AddScore((had ? s : asked) % 2, had ? 3 : 1);
         }
         if (GameWinner(t) >= 0 || !NextAsker(t)) Close(t);
@@ -78,7 +78,7 @@ public sealed partial class TrucoRules
         if (code == Pass) return "Pass";
         int s = before.Turn, asked = code - AskFor;
         var cards = Dealt(before, asked);
-        return $"Pido flor · {Seat(asked)} shows {Names(cards)} · {(IsFlor(cards) ? $"{Seat(s)} scores 3" : $"{Seat(asked)} scores 1")}";
+        return $"Pido flor · {Seat(asked)} shows {Names(cards)} · {(IsFlor(before, [.. cards]) ? $"{Seat(s)} scores 3" : $"{Seat(asked)} scores 1")}";
     }
 
     // ── Computer player ─────────────────────────────────────────────
