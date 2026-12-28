@@ -32,6 +32,7 @@ public sealed partial class HomeViewModel
 
     private const string ClientIdKey = "bg_client_id";
     private const string RoomKey = "bg_online_room";
+    private const string Watching = ":watching"; // after the code of a room this tab only watches
     private const int ReactionMs = 2600;
     private readonly List<RoomReaction> _reactions = [];
 
@@ -273,7 +274,7 @@ public sealed partial class HomeViewModel
         SyncOnlineNames();
         UseQuestionMemory();
         NotifyStateChanged();
-        await StoreAsync(RoomKey, room.Code);
+        await StoreAsync(RoomKey, seat == Player.None ? room.Code + Watching : room.Code);
     }
 
     /// <summary>Leaves the current room (if any) and returns to this browser's own engine.</summary>
@@ -301,13 +302,15 @@ public sealed partial class HomeViewModel
         _engine.GameStateChanged += OnLocalStateChanged;
     }
 
-    /// <summary>After a refresh or a dropped connection: back into the room this browser was playing in.</summary>
+    /// <summary>After a refresh or a dropped connection: back into the room this tab was playing in or watching.</summary>
     private async Task TryRejoinRoomAsync()
     {
         if (_rooms is null) return;
         var code = await ReadAsync(RoomKey);
         if (string.IsNullOrEmpty(code)) return;
-        var room = _rooms.Rejoin(code, _clientId, _connectionId);
+        // Whoever only watched goes back to watching, even if a seat has come free: a reload isn't asking to play.
+        var room = code.EndsWith(Watching, StringComparison.Ordinal)
+            ? _rooms.WatchAgain(code[..^Watching.Length], _connectionId) : _rooms.Rejoin(code, _clientId, _connectionId);
         if (room is null)
         {
             await StoreAsync(RoomKey, null);

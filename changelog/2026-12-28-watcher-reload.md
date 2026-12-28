@@ -1,0 +1,1 @@
+- Fixed: Reloading the page while you watch an online game keeps you in the room.
