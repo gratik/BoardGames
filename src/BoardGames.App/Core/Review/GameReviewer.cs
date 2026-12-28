@@ -44,7 +44,8 @@ public sealed record MoveReview(int MoveIndex, Player Mover, ReviewVerdict Verdi
 /// the other side a win come from an exact search, so they are only claimed when certain. Smaller
 /// mistakes (a dropped piece, a worse position) are weighed on the game's <see cref="ReviewScale"/> a few
 /// moves deep, and only claimed when two depths of search agree. Anything a search can't settle within
-/// its budget is left alone. Only two-player games without dice, cards or hidden pieces are reviewed.
+/// its budget is left alone. Only games without dice, cards or hidden pieces are
+/// reviewed, and only between two players, but for Chinese Checkers.
 /// </summary>
 public sealed class GameReviewer(IGameRules rules)
 {
@@ -103,6 +104,10 @@ public sealed class GameReviewer(IGameRules rules)
     public static bool Supports(GameType game) => !Unsupported.Contains(game)
         && (ActionsUnderstood.Contains(game) || !typeof(IGameActions).IsAssignableFrom(GameCatalog.Get(game).RulesType));
 
+    /// <summary>Whether <paramref name="game"/> can be reviewed at this player count.</summary>
+    public static bool Supports(GameType game, int players) =>
+        Supports(game) && (players <= 2 || game == GameType.ChineseCheckers);
+
     private int _nodes, _limit = NodeBudget;
     private long _started;
     private TimeSpan _allowed;
@@ -135,7 +140,7 @@ public sealed class GameReviewer(IGameRules rules)
     /// <summary>The verdict on one move, or null if it was fine (or the search couldn't tell in time).</summary>
     public MoveReview? ReviewMove(int index, Board board, Player mover, (int From, int To) played)
     {
-        if (board.Players != 2) return null;
+        if (board.Players != 2) return Supports(rules.Type, board.Players) && board.Players > 2 ? ReviewRace(index, board, mover, played) : null;
         if (rules is SenterejRules senterej && !senterej.CanLookAhead(board)) return null;
         if (rules is HighsteadRules && !HighsteadRules.CanLookAhead(board)) return null;
         if (rules is OmwesoRules && !OmwesoRules.CanLookAhead(board)) return null;
@@ -179,6 +184,47 @@ public sealed class GameReviewer(IGameRules rules)
         return _scale.Solved is { } solved ? CheckSolved(solved, index, board, mover, played, playedText)
             : _scale.When?.Invoke(rules, board, mover) == false ? null
             : Weigh(_scale, index, board, mover, played, playedText);
+    }
+
+    /// <summary>
+    /// A race between three or more (Chinese Checkers): only the mover's own way home is looked at, over this move and
+    /// their next, as if the others stood still. A move is a mistake when it is clearly behind both at once and a move
+    /// later, so neither preparing a chain of hops nor leaving one for the next turn is, and only when it didn't hold a
+    /// rival up by as much.
+    /// </summary>
+    private MoveReview? ReviewRace(int index, Board board, Player mover, (int From, int To) played)
+    {
+        const int Clear = 3;
+        string playedText = Describe(board, played, mover);
+        int Steps(Board b, Player p) => ChineseCheckersRules.StepsToGoal(b, p);
+        int Soonest(Board b, Player p) => Moves(b, p).Select(m => Steps(Play(b, m, p), p)).Append(Steps(b, p)).Min();
+        try
+        {
+            Begin(WeighBudget, Limit);
+            var choices = Moves(board, mover).Select(m => (Move: m, After: Play(board, m, mover))).ToList();
+            if (choices.All(c => c.Move != played)) return null;
+            var wins = choices.Where(c => rules.CheckResult(c.After, mover.Next(board.Players)) == mover.WinFor()).Select(c => c.Move).ToList();
+            if (wins.Count > 0)
+                return wins.Contains(played) ? null : new MoveReview(index, mover, ReviewVerdict.MissedWin, playedText, Describe(board, wins[0], mover), WinIn: 1);
+
+            var weighed = choices.Select(c => (c.Move, c.After, Now: Steps(c.After, mover), Next: Soonest(c.After, mover))).ToList();
+            var mine = weighed.First(c => c.Move == played);
+            var best = weighed.OrderBy(c => c.Next).ThenBy(c => c.Now).First();
+            int cost = mine.Next - best.Next;
+            if (cost < Clear || mine.Now - best.Now < Clear) return null;
+
+            foreach (var rival in PlayerTurns.InPlay(board.Players).Where(p => p != mover))
+                if (Soonest(mine.After, rival) - Soonest(best.After, rival) >= cost) return null;
+
+            // The computer's own choice is better advice, when it does as well.
+            if ((rules as IAiMoveProvider)?.ChooseAiMove(board.Clone(), mover, Difficulty.Medium) is int code
+                && weighed.Any(c => c.Move == (code / 10000 - 1, code % 10000) && c.Next == best.Next)) best.Move = (code / 10000 - 1, code % 10000);
+            return new MoveReview(index, mover, ReviewVerdict.WorsePosition, playedText, Describe(board, best.Move, mover), Cost: _scale!.Words(100 * cost));
+        }
+        catch (SearchBudgetExceeded)
+        {
+            return null;
+        }
     }
 
     // ── Smaller mistakes ────────────────────────────────────────────
