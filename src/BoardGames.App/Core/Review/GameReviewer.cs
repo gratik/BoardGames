@@ -74,7 +74,7 @@ public sealed class GameReviewer(IGameRules rules)
         // Two thousand turns to choose from: all but the last few moves are more than the search can settle.
         GameType.Amazons,
         // More than two players, or no win until the end (scored).
-        GameType.ChineseCheckers, GameType.Go, GameType.Bao, GameType.Omweso,
+        GameType.ChineseCheckers, GameType.Go,
         // A quiz: the questions decide it.
         GameType.KnowYourOnions,
         // Hidden crystals: what was a good call depends on what nobody could see.
@@ -88,7 +88,7 @@ public sealed class GameReviewer(IGameRules rules)
     /// search plays like any other move. Other games with buttons aren't reviewed.
     /// </summary>
     private static readonly HashSet<GameType> ActionsUnderstood =
-        [GameType.Janggi, GameType.Shogi, GameType.Fanorona, GameType.Y, GameType.Pegbridge, GameType.Threeways, GameType.Sittuyin, GameType.Senterej, GameType.Highstead];
+        [GameType.Janggi, GameType.Shogi, GameType.Fanorona, GameType.Y, GameType.Pegbridge, GameType.Threeways, GameType.Sittuyin, GameType.Senterej, GameType.Highstead, GameType.Bao, GameType.Omweso];
 
     /// <summary>Whether <paramref name="game"/> can be reviewed (see the class summary).</summary>
     public static bool Supports(GameType game) => !Unsupported.Contains(game)
@@ -127,6 +127,7 @@ public sealed class GameReviewer(IGameRules rules)
     {
         if (rules is SenterejRules senterej && !senterej.CanLookAhead(board)) return null;
         if (rules is HighsteadRules && !HighsteadRules.CanLookAhead(board)) return null;
+        if (rules is OmwesoRules && !OmwesoRules.CanLookAhead(board)) return null;
         string playedText = Describe(board, played, mover);
         try
         {
@@ -362,8 +363,15 @@ public sealed class GameReviewer(IGameRules rules)
         return list;
     }
 
-    /// <summary>Part-way through a turn of several moves: Yoté's jump, with the second piece still to take; Highstead's step, with the building to come.</summary>
-    private bool MidTurn(Board b) => rules is YoteRules && YoteRules.Remover(b) >= 0 || rules is HighsteadRules && HighsteadRules.MidTurn(b);
+    /// <summary>Part-way through a turn of several moves: Yoté's jump, with the second piece still to take; Highstead's step, with the building to come; a sowing that stops for a choice.</summary>
+    private bool MidTurn(Board b) => rules switch
+    {
+        YoteRules => YoteRules.Remover(b) >= 0,
+        HighsteadRules => HighsteadRules.MidTurn(b),
+        BaoRules => BaoRules.MidTurn(b),
+        OmwesoRules => OmwesoRules.MidTurn(b),
+        _ => false,
+    };
 
     private static Player Other(Player p) => p == Player.X ? Player.O : Player.X;
     private static GameResult WinFor(Player p) => p == Player.X ? GameResult.XWins : GameResult.OWins;

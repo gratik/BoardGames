@@ -175,6 +175,25 @@ public class HintExplainerTests
         Assert.Equal("This takes a rook.", hint.Reason);
     }
 
+    [Fact]
+    public void BaoAndOmweso_MidTurnAndLayoutUseTheComputerChoice()
+    {
+        var bao = new BaoRules();
+        var beforeBao = new Board(new BoardConfiguration(BaoRules.Size, BaoRules.Size));
+        bao.InitializeBoard(beforeBao);
+        for (int k = 0; k < 16; k++) beforeBao.SetCount(BaoRules.CellOf(0, k), 0);
+        beforeBao.SetCount(BaoRules.CellOf(0, 1), 1);
+        beforeBao.SetCount(BaoRules.HandX, 1);
+        Assert.Equal(HintExplainer.ComputersChoice,
+            Explain(bao, beforeBao, Player.X, BaoRules.HandX, BaoRules.CellOf(0, 1)).Reason);
+
+        var omweso = new OmwesoRules();
+        var beforeOmweso = new Board(new BoardConfiguration(OmwesoRules.Size, OmwesoRules.Size) { Variant = 5 });
+        omweso.InitializeBoard(beforeOmweso);
+        Assert.Equal(HintExplainer.ComputersChoice,
+            Explain(omweso, beforeOmweso, Player.X, OmwesoRules.LayoutFrom, 0).Reason);
+    }
+
     private static Board Empty(ChessRules rules)
     {
         var board = new Board(new BoardConfiguration(8, 8));
