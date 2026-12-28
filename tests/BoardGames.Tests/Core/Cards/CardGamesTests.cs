@@ -19,8 +19,8 @@ public class CardGamesTests
     {
         var data = new TheoryData<GameType, int, int>();
         foreach (var g in GameCatalog.All.Where(g => typeof(CardRules).IsAssignableFrom(g.RulesType)))
-            foreach (int players in g.PlayerCounts ?? [2])
-                for (int v = 0; v < Math.Max(1, g.Variants?.Count ?? 1); v++) data.Add(g.Type, players, v);
+            for (int v = 0; v < Math.Max(1, g.Variants?.Count ?? 1); v++)
+                foreach (int players in g.PlayerCountsFor(v)) data.Add(g.Type, players, v);
         return data;
     }
 
