@@ -94,4 +94,32 @@ public class ChineseCheckersTests
         Assert.NotEqual(GameResult.InProgress, engine.Result);
         Assert.NotEqual(GameResult.Draw, engine.Result);
     }
+
+    [Fact]
+    public void MayWinSoon_IsTrueInTheWinnersLastTurns_AndFalseAtTheStart()
+    {
+        for (int seed = 0; seed < 4; seed++)
+        {
+            var rules = new ChineseCheckersRules(new Random(seed));
+            var board = new Board(new BoardConfiguration(ChineseCheckersRules.GridSize, 3));
+            rules.InitializeBoard(board);
+            Assert.False(ChineseCheckersRules.MayWinSoon(board, Player.X));
+            Assert.False(ChineseCheckersRules.MayWinSoon(board, Player.O));
+
+            var soon = new List<bool[]>(); // before each move, for X and for O
+            var mover = Player.X;
+            var result = GameResult.InProgress;
+            for (int k = 0; k < 400 && result == GameResult.InProgress; k++)
+            {
+                soon.Add([ChineseCheckersRules.MayWinSoon(board, Player.X), ChineseCheckersRules.MayWinSoon(board, Player.O)]);
+                int move = rules.ChooseAiMove(board, mover, mover == Player.X ? Difficulty.Medium : Difficulty.Easy)!.Value;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, mover);
+                mover = mover == Player.X ? Player.O : Player.X;
+                result = rules.CheckResult(board, mover);
+            }
+            Assert.NotEqual(GameResult.InProgress, result);
+            // The last three moves hold the winner's last two turns.
+            Assert.All(soon.TakeLast(3), s => Assert.True(s[result == GameResult.XWins ? 0 : 1]));
+        }
+    }
 }
