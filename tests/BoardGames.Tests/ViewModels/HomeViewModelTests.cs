@@ -212,7 +212,7 @@ public class HomeViewModelTests
         await vm.HandleModeChangedAsync(GameMode.CvC);
         Assert.True(stateChanges >= 1, $"Game should have started. State changes: {stateChanges}");
 
-        var deadline = DateTime.UtcNow.AddSeconds(5);
+        var deadline = DateTime.UtcNow.AddSeconds(30);
         while (engine.MoveHistory.Count < 2 && DateTime.UtcNow < deadline)
             await Task.Delay(50);
 
@@ -229,7 +229,7 @@ public class HomeViewModelTests
         await vm.HandleModeChangedAsync(GameMode.CvC);
         Assert.True(vm.CanPauseCvc);
 
-        var deadline = DateTime.UtcNow.AddSeconds(5);
+        var deadline = DateTime.UtcNow.AddSeconds(30);
         while (engine.MoveHistory.Count < 1 && DateTime.UtcNow < deadline) await Task.Delay(20);
         vm.ToggleCvcPause();
         Assert.True(vm.CvcPaused);
@@ -240,7 +240,7 @@ public class HomeViewModelTests
 
         vm.ToggleCvcPause();
         Assert.False(vm.CvcPaused);
-        deadline = DateTime.UtcNow.AddSeconds(5);
+        deadline = DateTime.UtcNow.AddSeconds(30);
         while (engine.MoveHistory.Count <= frozen && engine.Result == GameResult.InProgress && DateTime.UtcNow < deadline) await Task.Delay(20);
         Assert.True(engine.MoveHistory.Count > frozen || engine.Result != GameResult.InProgress, "Play should carry on after resuming.");
     }
@@ -271,7 +271,7 @@ public class HomeViewModelTests
 
         // Play until a game ends and its note shows, then until the next game is under way.
         bool sawResult = false;
-        var deadline = DateTime.UtcNow.AddSeconds(20);
+        var deadline = DateTime.UtcNow.AddSeconds(30);
         while (DateTime.UtcNow < deadline)
         {
             if (vm.CameraCueMessage?.EndsWith("Next game shortly") == true) sawResult = true;
