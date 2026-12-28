@@ -38,6 +38,8 @@ import shelfLife from './games/shelf-life.js';
 import oddSocks from './games/odd-socks.js';
 import whale from './games/thar-she-blows.js';
 import goose from './games/wild-goose-chase.js';
+import hushTheBells from './games/hush-the-bells.js';
+import homeByDark from './games/home-by-dark.js';
 
 export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
@@ -49,4 +51,5 @@ export const GAMES = [
     hoseThere, billCollector, bears,
     shelfLife, oddSocks,
     whale, goose,
+    hushTheBells, homeByDark,
 ];

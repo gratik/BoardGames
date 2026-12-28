@@ -125,7 +125,7 @@ export function reachable(existing, wanted, apart) {
  */
 export function wayThrough(state, { moves, step, done, limit = 24 }) {
     let edge = [{ state, first: undefined }];
-    const seen = new Set();
+    const seen = new Set([JSON.stringify(state)]);
     for (let beat = 0; beat < limit && edge.length; beat++) {
         const next = [];
         for (const { state: from, first } of edge) {
@@ -143,4 +143,24 @@ export function wayThrough(state, { moves, step, done, limit = 24 }) {
         edge = next;
     }
     return undefined;
+}
+
+/**
+ * Whether someone making one move a beat can keep clear until a time, `end`, when the danger is over. The state holds
+ * the time as `t`, and `step(state, move)` gives the state a beat later, or null if that would be a miss.
+ */
+export function keepsClear({ moves, step, end }) {
+    const known = new Map();
+    const safe = (state) => {
+        if (state.t >= end) return true;
+        const key = JSON.stringify(state);
+        if (!known.has(key)) {
+            known.set(key, moves.some((move) => {
+                const to = step(state, move);
+                return to !== null && safe(to);
+            }));
+        }
+        return known.get(key);
+    };
+    return safe;
 }

@@ -115,7 +115,7 @@ Two screens:
 | ✓ | Donkey Kong (1982) | **Odd Socks** |  |
 | ✓ | Mickey & Donald (1982) | **Hose There?** |  |
 | ✓ | Green House (1982) | **Kettle's On** |  |
-|   | Donkey Kong II (1983) | none yet | keys and chains (?) |
+| ✓ | Donkey Kong II (1983) | **Hush the Bells** |  |
 | ✓ | Mario Bros. (1983) | **Piece of Cake** |  |
 | ✓ | Rain Shower (1983) | **Forty Winks** |  |
 | ✓ | Lifeboat (1983) | **Popcorn Night** |  |
@@ -125,7 +125,7 @@ Two screens:
 | ✓ | Bomb Sweeper (1987) | **Let Sleeping Bears Lie** |  |
 | ✓ | Safebuster (1988) | **Bill Collector** |  |
 | ✓ | Gold Cliff (1988) | **Cheese O'Clock** |  |
-|   | Zelda (1989) | none yet | fight through a dungeon (?) |
+| ✓ | Zelda (1989) | **Home by Dark** |  |
 
 Colour screens
 
