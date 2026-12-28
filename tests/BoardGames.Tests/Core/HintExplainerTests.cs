@@ -122,6 +122,21 @@ public class HintExplainerTests
     }
 
     [Fact]
+    public void Highstead_AStepSaysOnlyWhetherItWins()
+    {
+        var rules = new HighsteadRules();
+        var board = new Board(new BoardConfiguration(HighsteadRules.Size, HighsteadRules.Size) { Players = 2 });
+        rules.InitializeBoard(board);
+        int b2 = HighsteadRules.Cell(3, 1), b3 = HighsteadRules.Cell(2, 1);
+        Assert.Equal(HintExplainer.ComputersChoice, Explain(rules, board, Player.X, -1, b2).Reason);
+        foreach (var (side, cell) in new[] { (Player.X, b2), (Player.X, 28), (Player.O, 0), (Player.O, 4) }) rules.ExecuteMove(board, -1, cell, side);
+        board.SetCount(b2, 2);
+        board.SetCount(b3, 3);
+        Assert.Equal("This wins the game.", Explain(rules, board, Player.X, b2, b3).Reason);
+        Assert.Equal(HintExplainer.ComputersChoice, Explain(rules, board, Player.X, b2, HighsteadRules.Cell(3, 2)).Reason);
+    }
+
+    [Fact]
     public void Senterej_WereraQuietMoveAndButtonsUseTheComputerChoice()
     {
         var rules = new SenterejRules();

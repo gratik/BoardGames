@@ -1,0 +1,2 @@
+- New: Highstead games for two can be reviewed for missed wins and blunders
+- Fixed: when you watch computers play, the next game now waits while you review the last one

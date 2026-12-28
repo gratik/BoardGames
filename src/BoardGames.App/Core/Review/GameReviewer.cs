@@ -71,8 +71,8 @@ public sealed class GameReviewer(IGameRules rules)
         // Hidden information.
         GameType.OrchardEcho, GameType.Battleship, GameType.CodeBreaker, GameType.Dominoes, GameType.CrazyEights, GameType.GinRummy, GameType.Cribbage, GameType.Hearts, GameType.Whist, GameType.Spades, GameType.Baloot, GameType.Belot, GameType.Mahjong,
         GameType.KoiKoi, GameType.Hanahuda,
-        // Two moves to a turn (a queen, then its arrow): "a win in two moves" would count half-turns.
-        GameType.Amazons, GameType.Highstead,
+        // Two thousand turns to choose from: all but the last few moves are more than the search can settle.
+        GameType.Amazons,
         // More than two players, or no win until the end (scored).
         GameType.ChineseCheckers, GameType.Go, GameType.Bao, GameType.Omweso,
         // A quiz: the questions decide it.
@@ -88,7 +88,7 @@ public sealed class GameReviewer(IGameRules rules)
     /// search plays like any other move. Other games with buttons aren't reviewed.
     /// </summary>
     private static readonly HashSet<GameType> ActionsUnderstood =
-        [GameType.Janggi, GameType.Shogi, GameType.Fanorona, GameType.Y, GameType.Pegbridge, GameType.Threeways, GameType.Sittuyin, GameType.Senterej];
+        [GameType.Janggi, GameType.Shogi, GameType.Fanorona, GameType.Y, GameType.Pegbridge, GameType.Threeways, GameType.Sittuyin, GameType.Senterej, GameType.Highstead];
 
     /// <summary>Whether <paramref name="game"/> can be reviewed (see the class summary).</summary>
     public static bool Supports(GameType game) => !Unsupported.Contains(game)
@@ -126,6 +126,7 @@ public sealed class GameReviewer(IGameRules rules)
     public MoveReview? ReviewMove(int index, Board board, Player mover, (int From, int To) played)
     {
         if (rules is SenterejRules senterej && !senterej.CanLookAhead(board)) return null;
+        if (rules is HighsteadRules && !HighsteadRules.CanLookAhead(board)) return null;
         string playedText = Describe(board, played, mover);
         try
         {
@@ -349,17 +350,20 @@ public sealed class GameReviewer(IGameRules rules)
 
     private List<(int From, int To)> Moves(Board b, Player p)
     {
-        var list = new List<(int, int)>();
+        var list = new List<(int From, int To)>();
         foreach (var f in rules.GetAvailableMoves(b, p))
             foreach (var t in rules.GetValidDestinations(b, f, p)) list.Add((f, t));
         if (rules is IGameActions actions)
             foreach (var a in actions.GetActions(b, p))
                 if (!list.Contains((a.From, a.To))) list.Add((a.From, a.To));
+        // Highstead's button back from the special build: pressed to and fro, a turn would never end.
+        if (rules is HighsteadRules && HighsteadRules.StepOf(b) is HighsteadRules.Step.RoofAny or HighsteadRules.Step.BuildFirst)
+            list.RemoveAll(m => m.From == HighsteadRules.SwitchFrom);
         return list;
     }
 
-    /// <summary>Half-way through a turn of two moves: Yoté's jump, with the second piece still to take.</summary>
-    private bool MidTurn(Board b) => rules.Type == GameType.Yote && YoteRules.Remover(b) >= 0;
+    /// <summary>Part-way through a turn of several moves: Yoté's jump, with the second piece still to take; Highstead's step, with the building to come.</summary>
+    private bool MidTurn(Board b) => rules is YoteRules && YoteRules.Remover(b) >= 0 || rules is HighsteadRules && HighsteadRules.MidTurn(b);
 
     private static Player Other(Player p) => p == Player.X ? Player.O : Player.X;
     private static GameResult WinFor(Player p) => p == Player.X ? GameResult.XWins : GameResult.OWins;

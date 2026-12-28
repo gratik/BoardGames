@@ -25,7 +25,7 @@ public sealed partial class HomeViewModel
 
     /// <summary>A finished game of a kind the reviewer understands (see <see cref="GameReviewer.Supports"/>).</summary>
     public bool CanReview => _engine.Result != GameResult.InProgress && _engine.MoveHistory.Count > 0
-        && Tutorial is null && Puzzle is null && !IsSpectator && GameReviewer.Supports(SelectedGame);
+        && Tutorial is null && Puzzle is null && !IsSpectator && PlayerCount <= 2 && GameReviewer.Supports(SelectedGame);
 
     /// <summary>Each flagged move's mark, by its index in the history.</summary>
     public IReadOnlyDictionary<int, ReviewMark>? ReviewMarks => Review?.ToDictionary(r => r.MoveIndex, MarkFor);
@@ -34,7 +34,7 @@ public sealed partial class HomeViewModel
     public string? ReviewSummary => Review switch
     {
         null => null,
-        { Count: 0 } => "No mistakes found.",
+        { Count: 0 } => ReviewScale.For(SelectedGame) is null ? "No missed wins or blunders found." : "No mistakes found.",
         var found => Listed(
         [
             Count(found.Count(r => r.Verdict == ReviewVerdict.Blunder), "blunder"),
@@ -91,6 +91,7 @@ public sealed partial class HomeViewModel
     public async Task StartReviewAsync()
     {
         if (!CanReview || ReviewRunning || Review is not null) return;
+        if (CanPauseCvc && !CvcPaused) ToggleCvcPause(); // or the computers' next game would sweep this one away
         var game = SelectedGame;
         var history = _engine.MoveHistory.ToArray();
         var movers = _engine.MoveMovers.ToArray();
@@ -189,6 +190,7 @@ public sealed partial class HomeViewModel
     {
         _reviewCts?.Cancel();
         _reviewCts = null;
+        _review = null; // the next game may come to have as many moves
         ReviewingMove = null;
     }
 

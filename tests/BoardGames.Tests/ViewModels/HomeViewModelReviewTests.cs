@@ -159,6 +159,59 @@ public class HomeViewModelReviewTests
         Assert.Null(vm.RetryNote);
     }
 
+    /// <summary>Highstead is reviewed for two only, and claims no more than it looked for.</summary>
+    [Theory, InlineData(2, true), InlineData(3, false)]
+    public async Task Highstead_IsReviewedForTwoPlayers(int players, bool offered)
+    {
+        var browser = new FakeBrowser();
+        var ai = new AiPlayer([new RandomStrategy(new Random(1)), new WeightedStrategy(), new MinimaxStrategy()]);
+        var rules = new HighsteadRules(new Random(1));
+        var engine = new GameEngine(ai, [new TicTacToeRules(), rules], Mock.Of<ILogger<GameEngine>>());
+        var vm = new HomeViewModel(engine, ai, Mock.Of<IStatsService>(), browser.Storage, browser,
+            Mock.Of<ILogger<HomeViewModel>>(), Mock.Of<ILogger<CvcScheduler>>(), Mock.Of<ILogger<CameraOverlayManager>>());
+        await vm.InitializeAsync();
+        await vm.HandleModeChangedAsync(GameMode.PvP);
+        await vm.HandleGameTypeChangedAsync(GameType.Highstead);
+        await vm.HandlePlayerCountChangedAsync(players);
+        for (int k = 0; k < 400 && engine.Result == GameResult.InProgress; k++)
+        {
+            int move = rules.ChooseAiMove(engine.Board, engine.Board[HighsteadRules.TurnCell], Difficulty.Easy)!.Value;
+            await engine.HumanMove(move / 10000 - 1, move % 10000);
+        }
+        Assert.NotEqual(GameResult.InProgress, engine.Result);
+        Assert.Equal(offered, vm.CanReview);
+        await vm.StartReviewAsync();
+        Assert.Equal(offered, vm.Review is not null);
+        if (vm.Review is { Count: 0 }) Assert.Equal("No missed wins or blunders found.", vm.ReviewSummary);
+    }
+
+    /// <summary>
+    /// Watching computers, the next game starts by itself. It used to sweep a review away, and show it later
+    /// on another game that came to have as many moves (seen in the browser, 2026-12-28).
+    /// </summary>
+    [Fact]
+    public async Task WatchingComputers_AReviewHoldsTheNextGame_WhichStartsWithoutIt()
+    {
+        Timing.LeaveTheTestQueue();
+        var (vm, engine) = await TicTacToeAsync();
+        await vm.HandleModeChangedAsync(GameMode.CvC);
+        async Task Until(Func<bool> done) { for (int k = 0; k < 1500 && !done(); k++) await Task.Delay(20); Assert.True(done()); }
+        await Until(() => vm.CanReview);
+
+        await vm.StartReviewAsync();
+
+        Assert.True(vm.CvcPaused);
+        var history = engine.MoveHistory.ToArray();
+        await Task.Delay(1500);
+        Assert.Equal(history, engine.MoveHistory);
+        Assert.NotNull(vm.Review);
+
+        vm.ToggleCvcPause();
+        await Until(() => engine.Result == GameResult.InProgress);
+        await Until(() => engine.Result != GameResult.InProgress);
+        Assert.Null(vm.Review);
+    }
+
     [Fact]
     public async Task NoReview_WhileTheGameIsStillGoing()
     {

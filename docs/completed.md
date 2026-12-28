@@ -4,6 +4,8 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Reviewing a game between computers** (2026-12-28): the next game waits until you press Resume. It used to start during the review, which then showed up on a later game with as many moves.
+- [x] **Game review for Highstead** (2026-12-28), for two players: missed wins and blunders, in both rule sets.
 - [x] **Game review for Senterej** (2026-12-28): from the end of its opening rush. It says nothing in the rush, or once a side is down to its last piece, when only the history tells whether the game is drawn.
 - [x] **Game review for Yoté** (2026-12-28): a jump and the second piece it takes count as one turn, and the choice of second piece is judged as well.
 - [x] **Picnic, the spoon** (2026-12-28): it asks the others for a card, after the publisher's rules, with a menu that has it. Which exact card and whose spoon goes first are the app's choices.

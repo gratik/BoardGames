@@ -81,6 +81,8 @@ public class GameReviewerTests
     [InlineData(GameType.Senterej, true)]    // once its opening rush is over
     [InlineData(GameType.Bao, false)]        // a turn of several choices
     [InlineData(GameType.Yote, true)]
+    [InlineData(GameType.Highstead, true)]
+    [InlineData(GameType.Amazons, false)]    // too many turns to look through
     [InlineData(GameType.KnowYourOnions, false)] // a quiz
     public void Supports_OnlyGamesItCanJudge(GameType game, bool supported) => Assert.Equal(supported, GameReviewer.Supports(game));
 
@@ -103,6 +105,7 @@ public class GameReviewerTests
     public void EveryReviewedGame_HasAScale_ThatIsZeroSum(GameType type)
     {
         var scale = ReviewScale.For(type);
+        if (type == GameType.Highstead) { Assert.Null(scale); return; } // only wins and blunders: height alone says little
         Assert.NotNull(scale); // a new two-player game needs an entry in ReviewScale
         Assert.True(scale.Margin > 0);
 
@@ -183,6 +186,115 @@ public class GameReviewerTests
         Assert.Equal("a box", review.Cost);
         var elsewhere = rules.GetValidDestinations(board, -1, Player.X).Last();
         Assert.Null(new GameReviewer(rules) { TimeLimit = Patient }.ReviewMove(2, board, Player.X, (-1, elsewhere)));
+    }
+
+    // ── Highstead: a step and what it builds are one turn ──────────
+
+    private static int Hill(string square) => HighsteadRules.Cell('5' - square[1], square[0] - 'a');
+
+    /// <summary>X to move, with both sides' builders and some buildings such as "c2=3".</summary>
+    private static (HighsteadRules Rules, Board Board) Highstead(string x, string o, string storeys, HighsteadRules.Power? xPower = null)
+    {
+        var rules = new HighsteadRules();
+        var board = new Board(new BoardConfiguration(HighsteadRules.Size, HighsteadRules.Size) { Players = 2 });
+        rules.InitializeBoard(board);
+        foreach (var (side, squares) in new[] { (Player.X, x), (Player.O, o) })
+            foreach (var square in squares.Split(' ')) rules.ExecuteMove(board, -1, Hill(square), side);
+        foreach (var built in storeys.Split(' ')) board.SetCount(Hill(built[..2]), built[3] - '0');
+        if (xPower is { } power) board.SetCount(HighsteadRules.PowerCells[0], (int)power + 1);
+        Assert.Equal(HighsteadRules.Step.Move, HighsteadRules.StepOf(board));
+        return (rules, board);
+    }
+
+    private static MoveReview? Review(IGameRules rules, Board board, int from, int to, Player mover = Player.X) =>
+        new GameReviewer(rules) { TimeLimit = Patient }.ReviewMove(0, board, mover, (from, to));
+
+    [Fact]
+    public void Highstead_AMissedStepOntoTheThirdStorey_IsAMissedWin()
+    {
+        var (rules, board) = Highstead("b2 e1", "a5 e5", "b2=2 b3=3");
+        Assert.Null(Review(rules, board, Hill("b2"), Hill("b3"))); // wins before anything is built
+        var review = Review(rules, board, Hill("b2"), Hill("c2"))!;
+        Assert.Equal((ReviewVerdict.MissedWin, 1), (review.Verdict, review.WinIn));
+    }
+
+    [Fact]
+    public void Highstead_AWinInTwoTurns_CountsWholeTurns()
+    {
+        // From d3, two storeys up, e4 is a step away next turn. O's builders are too far off to roof it.
+        var (rules, board) = Highstead("c3 a3", "a5 a1", "c3=1 d3=2 e4=3");
+        Assert.Null(Review(rules, board, Hill("c3"), Hill("d3")));
+        var review = Review(rules, board, Hill("a3"), Hill("a2"))!;
+        Assert.Equal((ReviewVerdict.MissedWin, 2), (review.Verdict, review.WinIn));
+    }
+
+    /// <summary>O stands two storeys up beside c2: building it to a third storey loses, and the step before that didn't.</summary>
+    [Theory, InlineData(null), InlineData(HighsteadRules.Power.Roofer)]
+    public void Highstead_BuildingTheOtherSidesLastStep_IsTheBlunder(HighsteadRules.Power? power)
+    {
+        var (rules, board) = Highstead("a2 a4", "d3 e5", "d3=2 c2=2", power);
+        Assert.Null(Review(rules, board, Hill("a2"), Hill("b2")));
+        rules.ExecuteMove(board, Hill("a2"), Hill("b2"), Player.X);
+        Assert.True(HighsteadRules.MidTurn(board));
+        Assert.Null(Review(rules, board, Hill("b2"), Hill("a1")));
+        Assert.Equal(ReviewVerdict.Blunder, Review(rules, board, Hill("b2"), Hill("c2"))!.Verdict);
+    }
+
+    [Fact]
+    public void Highstead_PlacingBuilders_AndThreePlayers_GetNoVerdict()
+    {
+        var (rules, board) = Opening(GameType.Highstead);
+        Assert.Null(Review(rules, board, -1, Hill("c3")));
+        // The missed win again, at a table of three.
+        (rules, var two) = Highstead("b2 e1", "a5 e5", "b2=2 b3=3");
+        var three = new Board(new BoardConfiguration(HighsteadRules.Size, HighsteadRules.Size) { Players = 3 });
+        rules.InitializeBoard(three);
+        foreach (var (side, square) in new[] { (Player.X, "b2"), (Player.X, "e1"), (Player.O, "a5"), (Player.O, "e5"), (Player.P3, "a1"), (Player.P3, "e3") })
+            rules.ExecuteMove(three, -1, Hill(square), side);
+        three.SetCount(Hill("b2"), 2); three.SetCount(Hill("b3"), 3);
+        Assert.NotNull(Review(rules, two, Hill("b2"), Hill("c2")));
+        Assert.Null(Review(rules, three, Hill("b2"), Hill("c2")));
+    }
+
+    /// <summary>Whole games: each blunder really let the other side win at once, by a search of the test's own.</summary>
+    [Fact]
+    public void Highstead_WholeGames_BlundersAreReal()
+    {
+        int blunders = 0;
+        for (int seed = 1; seed <= 3; seed++)
+        {
+            var rules = new HighsteadRules(new Random(seed));
+            var board = new Board(new BoardConfiguration(HighsteadRules.Size, HighsteadRules.Size) { Players = 2 });
+            rules.InitializeBoard(board);
+            var reviewer = new GameReviewer(rules) { TimeLimit = TimeSpan.FromMilliseconds(200) };
+            for (int k = 0; k < 300 && rules.CheckResult(board) == GameResult.InProgress; k++)
+            {
+                var mover = board[HighsteadRules.TurnCell];
+                int move = rules.ChooseAiMove(board, mover, mover == Player.X ? Difficulty.Medium : Difficulty.Easy)!.Value;
+                var review = reviewer.ReviewMove(k, board, mover, (move / 10000 - 1, move % 10000));
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, mover);
+                if (review?.Verdict != ReviewVerdict.Blunder) continue;
+                blunders++;
+                Assert.True(EveryFinishLoses(board, mover), $"seed {seed}, move {k}");
+            }
+            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+
+            bool EveryFinishLoses(Board b, Player mover) => HighsteadRules.MidTurn(b)
+                ? After(b, mover).All(end => EveryFinishLoses(end, mover)) : CanWin(b, b[HighsteadRules.TurnCell]);
+            bool CanWin(Board b, Player side) => After(b, side).Any(end => rules.CheckResult(end) == (side == Player.X ? GameResult.XWins : GameResult.OWins)
+                || HighsteadRules.MidTurn(end) && CanWin(end, side));
+            IEnumerable<Board> After(Board b, Player side)
+            {
+                foreach (int from in rules.GetAvailableMoves(b, side))
+                    foreach (int to in rules.GetValidDestinations(b, from, side))
+                    {
+                        var end = b.Clone();
+                        rules.ExecuteMove(end, from, to, side);
+                        yield return end;
+                    }
+            }
+        }
+        Assert.True(blunders > 0);
     }
 
     // ── Yoté: a jump and the second piece it takes are one turn ─────
