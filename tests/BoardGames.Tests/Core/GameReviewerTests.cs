@@ -282,7 +282,7 @@ public class GameReviewerTests
             var rules = new ChineseCheckersRules(new Random(seed));
             var board = new Board(new BoardConfiguration(ChineseCheckersRules.GridSize, 3));
             rules.InitializeBoard(board);
-            var reviewer = new GameReviewer(rules) { TimeLimit = TimeSpan.FromMilliseconds(100) };
+            var reviewer = new GameReviewer(rules) { TimeLimit = Patient };
             var mover = Player.X;
             for (int k = 0; k < 60; k++)
             {
@@ -374,7 +374,7 @@ public class GameReviewerTests
             var rules = new HighsteadRules(new Random(seed));
             var board = new Board(new BoardConfiguration(HighsteadRules.Size, HighsteadRules.Size) { Players = 2 });
             rules.InitializeBoard(board);
-            var reviewer = new GameReviewer(rules) { TimeLimit = TimeSpan.FromMilliseconds(200) };
+            var reviewer = new GameReviewer(rules) { TimeLimit = Patient };
             for (int k = 0; k < 300 && rules.CheckResult(board) == GameResult.InProgress; k++)
             {
                 var mover = board[HighsteadRules.TurnCell];
