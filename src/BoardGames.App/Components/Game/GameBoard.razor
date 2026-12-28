@@ -148,6 +148,7 @@
     [Parameter] public int? HintIndex { get; set; }
     [Parameter] public int? SelectedSourceIndex { get; set; }
     [Parameter] public Func<Player, string>? NameOf { get; set; }
+    [Parameter] public IReadOnlyList<int>? MapChoices { get; set; }
     [Parameter] public IReadOnlyList<int>? ValidDestinations { get; set; }
     [Parameter] public IReadOnlyList<int>? ForkCells { get; set; }
     [Parameter] public IReadOnlyList<int>? BlockCells { get; set; }
@@ -320,7 +321,8 @@
     private string BuildSceneJson()
     {
         var clickable = new List<int>();
-        if (IsHumanTurn())
+        if (MapChoices is not null) clickable.AddRange(MapChoices);
+        else if (IsHumanTurn())
         {
             var available = Engine.GetAvailableMoves();
             if (available.Contains(-1))
@@ -378,6 +380,7 @@
     /// over a second on a big board (Sprouts, 625 cells).</summary>
     private HashSet<int> HumanClickable()
     {
+        if (MapChoices is not null) return [.. MapChoices];
         if (!IsHumanTurn()) return [];
         var available = Engine.GetAvailableMoves();
         if (available.Contains(-1)) return [.. Engine.GetValidDestinations(-1) ?? [], .. SecondHelpings(available)];

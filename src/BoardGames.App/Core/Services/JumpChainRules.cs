@@ -178,11 +178,18 @@ public abstract class JumpChainRules : IGameRules, IAiMoveProvider, IPhaseDescri
     /// <summary>How deep the computer looks at each level.</summary>
     protected virtual int Depth(Difficulty difficulty) => difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => 3, _ => 5 };
 
+    protected virtual (int From, int To)? ForcedWin(Board board, Player player) => null;
+
     public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
     {
         var moves = AllMoves(board, player);
         if (moves.Count == 0) return null;
         if (difficulty == Difficulty.Easy && _random.Next(3) == 0) return Encode(moves[_random.Next(moves.Count)]);
+        if (difficulty != Difficulty.Easy && moves.Count > 1 && ForcedWin(board, player) is { } win)
+        {
+            _random.Next(1); // Keep one tie-break draw per move in seeded matches.
+            return Encode(win);
+        }
         int depth = Depth(difficulty);
         int best = int.MinValue;
         var bestMoves = new List<(int, int)>();

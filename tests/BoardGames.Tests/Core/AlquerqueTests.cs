@@ -99,6 +99,46 @@ public class AlquerqueTests
         Assert.Equal(GameResult.Draw, rules.CheckResult(board));
     }
 
+    [Theory]
+    [InlineData(Difficulty.Medium, false)]
+    [InlineData(Difficulty.Hard, true)]
+    public void PairForcesAWinBeforeTheQuietLimit(Difficulty level, bool rotate)
+    {
+        // Seed 5020016. The old pair shuffled until the draw. Try every reply.
+        var (rules, board) = rotate
+            ? Position(["d1"], ["a3", "c5"], true)
+            : Position(["e3", "c1"], ["b5"]);
+        var pair = rotate ? Player.O : Player.X;
+        board.SetCount(AlquerqueRules.QuietCell, 31);
+        var visited = new System.Collections.Generic.HashSet<(string, int)>();
+        void Check(Board b, int left)
+        {
+            if (!visited.Add((string.Join("", b.Cells), left))) return;
+            var result = rules.CheckResult(b);
+            if (result != GameResult.InProgress || left == 0)
+            {
+                Assert.Equal(rotate ? GameResult.OWins : GameResult.XWins, result);
+                return;
+            }
+            var p = AlquerqueRules.ToMove(b);
+            if (p == pair)
+            {
+                int m = rules.ChooseAiMove(b, p, level)!.Value;
+                rules.ExecuteMove(b, m / 10000 - 1, m % 10000, p);
+                Check(b, left - 1);
+                return;
+            }
+            foreach (int from in rules.GetAvailableMoves(b, p))
+            foreach (int to in rules.GetValidDestinations(b, from, p))
+            {
+                var next = b.Clone();
+                rules.ExecuteMove(next, from, to, p);
+                Check(next, left - 1);
+            }
+        }
+        Check(board, 19);
+    }
+
     [Fact]
     public void Ai_TakesTheLongerChain()
     {

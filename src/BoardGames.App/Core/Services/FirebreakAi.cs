@@ -18,7 +18,18 @@ public sealed partial class FirebreakRules
         int Value(Player q, int r) => Count(q, r) * 10 - Need(b, q) * 5 - hands[q].Length;
         Player Collector(int r) => crew.MaxBy(q => Value(q, r));
         bool Ready(Player q) => Enumerable.Range(0, 4).Any(r => !Planned(b, r) && Count(q, r) >= Need(b, q));
+        // Keep stations that save the most travel, especially for a crew
+        // member who can already make a plan.
         int[] towns = Enumerable.Range(0, 48).ToArray();
+        int Cost(GameAction move)
+        {
+            int source = Source(move.To), target = Target(move.To);
+            var remaining = towns.Where(i => i != source && Base(b, i)).Append(target).ToArray();
+            int Extra(int i) => Math.Max(0, remaining.Min(j => Distance(i, j)) - Distance(i, source));
+            return towns.Sum(Extra) + crew.Sum(q => Extra(At(b, q)) * (Ready(q) ? 1000 : 20));
+        }
+        int StationClick(GameAction move) => move.To < Relocate ? Click(move) :
+            Click(buttons.Where(a => a.From == move.From && a.To >= Relocate && Target(a.To) == Target(move.To)).MinBy(Cost)!);
         int hot = towns.Count(i => Fire(b, i) == 3);
         int Priority(GameAction a)
         {
@@ -33,7 +44,7 @@ public sealed partial class FirebreakRules
             };
         }
         if (buttons.Where(a => EventHolder(b,a.From,a.To) == p).MaxBy(Priority) is { } play && Priority(play) > 0)
-            return Click(play);
+            return StationClick(play);
         if (Cards(b, p).Length > 7)
             return Click(buttons.Where(a => a.From == Drop).MinBy(a =>
                 a.To >= 48 ? 5 : Planned(b, Region(a.To)) ? -1 :
@@ -41,7 +52,7 @@ public sealed partial class FirebreakRules
         if (buttons.FirstOrDefault(a => a.From is Draw or Burn) is { } draw) return Click(draw);
         bool ready = Ready(p);
         if (ready && buttons.FirstOrDefault(a => a.From == Build && (Job(b,p) == Works ||
-            Planned(b, Region(here)) || Count(p, Region(here)) != Need(b,p))) is { } build) return Click(build);
+            Planned(b, Region(here)) || Count(p, Region(here)) != Need(b,p))) is { } build) return StationClick(build);
 
         int Gain(Player giver, Player receiver, int c)
         {

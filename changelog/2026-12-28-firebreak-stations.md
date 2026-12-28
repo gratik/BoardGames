@@ -1,0 +1,2 @@
+- Better: New Firebreak games have six stations. When all six are in use, tap one on the map to move it.
+- Better: Medium and Hard Alquerque computers can now win more endings with two pieces against one.

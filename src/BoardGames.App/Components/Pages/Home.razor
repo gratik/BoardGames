@@ -413,8 +413,14 @@ else
             {
                 <p class="commentary"><span aria-hidden="true">🎙️</span> @commentaryLine</p>
             }
-            <GameBoard Engine="ViewModel.Engine"
-                       OnHumanMove="ViewModel.HandleHumanMoveAsync"
+            @{
+                if (_stations is not null && (_stationMove != ViewModel.Engine.MoveHistory.Count ||
+                    ViewModel.Engine.Rules is not FirebreakRules || !ViewModel.Actions.Contains(_stations.Values.First())))
+                    _stations = null;
+                var stationCells = _stations?.Keys.ToArray();
+            }
+            <GameBoard MapChoices="stationCells" Engine="ViewModel.Engine"
+                       OnHumanMove="PickCellAsync"
                        OnDragMove="m => ViewModel.HandleDragMoveAsync(m.From, m.To)"
                        OnCellDoubleClick="ViewModel.HandleCellDoubleClickAsync"
                        OnHoverStart="ViewModel.HandleHoverStart"
@@ -423,7 +429,7 @@ else
                        HoveredValidDestinations="@ViewModel.HoveredValidDestinations"
                        HintIndex="@ViewModel.HintIndex"
                        SelectedSourceIndex="@ViewModel.SelectedSourceIndex"
-                       ValidDestinations="@ViewModel.ValidDestinations"
+                       ValidDestinations="@(stationCells ?? ViewModel.ValidDestinations)"
                        PlayerXColor="@ViewModel.PlayerXColor"
                        PlayerOColor="@ViewModel.PlayerOColor"
                        ExtraColours="ViewModel.PlayersInPlay.Skip(2).Select(p => p.Colour).ToList()"
@@ -516,7 +522,7 @@ else
                     {
                         <TurnClock TimeLeft="() => ViewModel.RoundLeft" />
                     }
-                    <span>@ViewModel.PhaseHint</span>
+                    @if (_stations is null) { <span>@ViewModel.PhaseHint</span> }
                     @if (ViewModel.OfferQuietWeis)
                     {
                         <label class="quiet-weis"><input type="checkbox" @bind="ViewModel.QuietWeis" /> Keep my Weis quiet</label>
@@ -528,6 +534,7 @@ else
                     @if (ViewModel.Engine.Rules is FirebreakRules crew)
                     {
                         <FirebreakControls @key="ViewModel.Engine.MoveHistory.Count" Actions="actions" Play="ViewModel.PerformActionAsync"
+                            StationsLeft="@FirebreakRules.StationsLeft(ViewModel.Engine.Board)" Picking="@(_stations is not null)" PickStation="PickStation"
                             Report="@crew.Report(ViewModel.Engine.Board, ViewModel.NameOf)" />
                     }
                     else
@@ -698,6 +705,23 @@ else
 }
 
 @code {
+    private Dictionary<int, GameAction>? _stations;
+    private int _stationMove;
+
+    private void PickStation(GameAction[] choices)
+    {
+        _stationMove = ViewModel.Engine.MoveHistory.Count;
+        _stations = choices.Length == 0 ? null : choices.ToDictionary(a => FirebreakRules.SourceCell(a.To));
+    }
+
+    private Task PickCellAsync(int cell)
+    {
+        if (_stations is null) return ViewModel.HandleHumanMoveAsync(cell);
+        if (!_stations.TryGetValue(cell, out var move)) return Task.CompletedTask;
+        _stations = null;
+        return ViewModel.PerformActionAsync(move);
+    }
+
     private StatsPanel? _statsPanel;
     private bool _showPhrases;
 

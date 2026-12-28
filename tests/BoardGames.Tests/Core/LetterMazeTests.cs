@@ -22,6 +22,30 @@ public class LetterMazeTests
         foreach (int c in path) rules.ExecuteMove(board, -1, c, p);
     }
 
+    private static int[] HandPath(Board board, int length)
+    {
+        int n = L.Side(board.Variant);
+        var path = new List<int>();
+        for (int r = 0; r < n && path.Count < length; r++)
+        {
+            var row = Enumerable.Range(r * L.Size, n).ToArray();
+            if (r % 2 == 1) Array.Reverse(row);
+            path.AddRange(row);
+        }
+        return path.Take(length).ToArray();
+    }
+
+    private static void LayWord(Board board, string word, bool snake = true)
+    {
+        int place = 0;
+        foreach (int i in snake ? HandPath(board, word.Length) : L.Grid(board.Variant).Take(word.Length).ToArray())
+        {
+            board.MakeMove(i, Player.None, PieceType.Pawn);
+            board.SetCount(i, place < word.Length ? word[place] == 'q' ? L.QuLetter : word[place] - 'a' + 1 : 26);
+            place++;
+        }
+    }
+
     [Fact]
     public void WordListLoadsAndAnswers()
     {
@@ -33,6 +57,131 @@ public class LetterMazeTests
         Assert.False(WordList.Contains("xqzt"));
         Assert.True(WordList.IsPrefix("catt"));
         Assert.False(WordList.IsPrefix("xqz"));
+    }
+
+    [Theory]
+    [InlineData("colourful")]
+    [InlineData("favourite")]
+    [InlineData("kilometre")]
+    public void BritishWordsPlayScoreAndOnlyOnce(string word)
+    {
+        var (rules, board) = NewGame();
+        LayWord(board, word);
+        int[] path = HandPath(board, word.Length);
+        Assert.True(WordList.Contains(word, true));
+        Assert.True(WordList.IsPrefix(word, true));
+        Trace(rules, board, Player.X, path);
+        Assert.Equal(word.ToUpperInvariant(), L.Traced(board).ToUpperInvariant());
+        Assert.Equal(11, L.Points(word));
+        rules.ExecuteMove(board, L.PlayFrom, L.TurnCell, Player.X);
+        Assert.Equal(L.Points(word), L.PointsOf(board, Player.X));
+        Assert.Contains(word, L.Played(board));
+        Trace(rules, board, Player.O, path);
+        Assert.Empty(rules.GetValidDestinations(board, L.PlayFrom, Player.O));
+    }
+
+    [Fact]
+    public void AMadeUpWordIsStillRefused()
+    {
+        var (rules, board) = NewGame();
+        LayWord(board, "zzzz");
+        Trace(rules, board, Player.X, [0, 1, 2, 3]);
+        Assert.Equal("zzzz", L.Traced(board));
+        rules.ExecuteMove(board, L.PlayFrom, L.TurnCell, Player.X);
+        Assert.Equal(0, L.PointsOf(board, Player.X));
+        Assert.Equal(PieceType.Hit, board.GetPiece(L.LastCell));
+        Assert.DoesNotContain("zzzz", L.Played(board));
+    }
+
+    [Fact]
+    public void BritishWordCanBeWrittenDownInTimedRound()
+    {
+        var (rules, board) = NewGame(variant: 2);
+        rules.ExecuteMove(board, L.StartFrom, L.TurnCell, Player.X);
+        LayWord(board, "kilometre");
+        Trace(rules, board, Player.X, HandPath(board, 9));
+        rules.ExecuteMove(board, L.PlayFrom, L.TurnCell, Player.X);
+        Assert.True(L.WasPlayed(board, "kilometre"));
+        Assert.Contains(L.Lists(board), w => w.Word == "kilometre" && w.By.Count == 1 && w.By[0] == Player.X);
+        rules.ExecuteMove(board, L.StopFrom, L.TurnCell, Player.X);
+        rules.ExecuteMove(board, L.StartFrom, L.TurnCell, Player.O);
+        rules.ExecuteMove(board, L.StopFrom, L.TurnCell, Player.O);
+        Assert.Equal(L.Points("kilometre"), L.PointsOf(board, Player.X));
+    }
+
+    [Fact]
+    public void FindWordsReturnsBritishWordWithAPath()
+    {
+        var letters = new int[25];
+        const string word = "colourful";
+        for (int i = 0; i < letters.Length; i++)
+            letters[i] = i < word.Length ? word[i] == 'q' ? L.QuLetter : word[i] - 'a' + 1 : 26;
+        var found = L.FindWords(letters, 5, 4, Enumerable.Range(0, 9).ToArray());
+        Assert.True(found.TryGetValue("colourful", out var path));
+        Assert.Equal("colourful", string.Concat(path.Select(p => L.Face(letters[p]).ToLowerInvariant())));
+    }
+
+    [Fact]
+    public void BritishWordsKeepFixedPlacesAndMainWordsDoNotMove()
+    {
+        Assert.Equal(169997, WordList.Count);
+        Assert.Equal(21968, WordList.IndexOf("cat") + 1);
+        Assert.Equal(22284, WordList.IndexOf("cats") + 1);
+        Assert.Equal(33088, WordList.IndexOf("crate") + 1);
+        Assert.Equal(33097, WordList.IndexOf("crates") + 1);
+        Assert.Equal(57624, WordList.IndexOf("fracture") + 1);
+        Assert.Equal(33096, WordList.IndexOf("craters") + 1);
+        Assert.Equal(-1, WordList.IndexOf("colourful"));
+        var british = WordList.British().Where(w => !w.StartsWith("burqa")).ToList();
+        Assert.Equal(1623, british.Count); // the maze's Q reads Qu, so BURQA and BURQAS can't be spelt
+        Assert.Equal(Enumerable.Range(WordList.Count, british.Count), british.Select(w => WordList.IndexOf(w, british: true)).Order());
+        Assert.All(british, w => Assert.Equal(w, WordList.At(WordList.IndexOf(w, british: true))));
+        Assert.False(WordList.Contains("burqa", british: true));
+        Assert.DoesNotContain("colourful", WordList.Words); // Orchard Echo and Wordweave read this list
+    }
+
+    [Theory, InlineData(0), InlineData(1)]
+    public void HardAgainstHard_PlaysOnlyWords_ToTheEnd(int variant)
+    {
+        var rules = new L(new Random(3));
+        var board = NewGame(variant: variant).Board;
+        var p = Player.X;
+        int k = 0;
+        for (; k < 3000 && rules.CheckResult(board, p) == GameResult.InProgress; k++)
+        {
+            p = L.ToAct(board);
+            int move = rules.ChooseAiMove(board, p, Difficulty.Hard)!.Value;
+            Assert.Contains(move % 10000, rules.GetValidDestinations(board, move / 10000 - 1, p));
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+        }
+        Assert.InRange(k, 1, 2999);
+        var played = L.Played(board).ToList();
+        Assert.NotEmpty(played);
+        Assert.All(played, w => Assert.True(WordList.Contains(w, british: true), w));
+        Assert.Equal(played.Count, played.Distinct().Count());
+    }
+
+    [Fact]
+    public void AStoredMainListWordStillMapsToTheSameWord()
+    {
+        Assert.Equal("fracture", WordList.At(57624 - 1));
+    }
+
+    [Fact]
+    public void LettersForSeedsKeepTheirBaselineChecksum()
+    {
+        uint checksum = 2166136261;
+        for (int variant = 0; variant < 2; variant++)
+        {
+            foreach (char c in $"{variant}|") { checksum ^= c; checksum *= 16777619; }
+            for (int seed = 0; seed < 20; seed++)
+            {
+                foreach (char c in $"{seed}:") { checksum ^= c; checksum *= 16777619; }
+                foreach (int letter in L.LettersFor(seed, variant))
+                    foreach (char c in $"{letter},") { checksum ^= c; checksum *= 16777619; }
+            }
+        }
+        Assert.Equal(3868808053U, checksum);
     }
 
     [Theory]
