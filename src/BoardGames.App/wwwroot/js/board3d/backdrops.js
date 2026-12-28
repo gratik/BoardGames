@@ -2312,6 +2312,42 @@ function paintJerid(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#dcb072'], [1, '#b98848']]);
 }
 
+function paintTika(ctx) {
+    const r = rng(341);
+    vgrad(ctx, 0, HORIZON, [[0, '#72bbdc'], [0.8, '#ffe5ad'], [1, '#fff3ce']]);
+    blob(ctx, 655, HORIZON - 174, 46, 46, '#fff8cd');
+    // The volcano: smoke at its mouth, ridges down its sides and a lower island behind it.
+    for (let i = 0; i < 16; i++) blob(ctx, 440 + i * 9, HORIZON - 238 - i * 6, 14 + i * 2.4, 9 + i * 1.6, 'rgba(255, 250, 238, 0.32)');
+    ctx.fillStyle = '#86adab';
+    ctx.beginPath();
+    for (const [x, y] of [[1010, 70], [1130, 104], [1240, 128], [1330, 98], [1490, 70]]) ctx.lineTo(x, HORIZON - y);
+    ctx.fill();
+    const slope = ctx.createLinearGradient(0, HORIZON - 231, 0, HORIZON - 70);
+    slope.addColorStop(0, '#6b8587'); slope.addColorStop(0.45, '#4f7f74'); slope.addColorStop(1, '#4a7c52');
+    ctx.fillStyle = slope;
+    ctx.beginPath();
+    ctx.moveTo(40, HORIZON - 70);
+    ctx.quadraticCurveTo(330, HORIZON - 112, 414, HORIZON - 231);
+    ctx.quadraticCurveTo(441, HORIZON - 220, 468, HORIZON - 228);
+    ctx.quadraticCurveTo(560, HORIZON - 112, 876, HORIZON - 70);
+    ctx.fill();
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 9; i++) {
+        const spread = i / 4 - 1;
+        ctx.strokeStyle = spread < 0 ? 'rgba(30, 62, 58, 0.22)' : 'rgba(255, 236, 184, 0.2)';
+        ctx.beginPath(); ctx.moveTo(441 + 22 * spread, HORIZON - 222);
+        ctx.quadraticCurveTo(441 + 95 * spread, HORIZON - 130, 441 + 300 * spread, HORIZON - 73); ctx.stroke();
+    }
+    ctx.fillStyle = '#329aab';
+    ctx.fillRect(0, HORIZON - 72, PANO_W, 72);
+    for (let i = 0; i < 410; i++) {
+        ctx.fillStyle = '#ffefc788';
+        ctx.fillRect(r() * PANO_W, HORIZON - 70 + r() * 65, 4 + r() * 26, 2);
+    }
+    for (let x = 0; x < PANO_W; x += 14)
+        blob(ctx, x, HORIZON - r() * 18, 22, 23, r() < 0.5 ? '#537333' : '#71842e');
+}
+
 /** Kalik: evening in a swept yard, with ridges beyond the roofs. */
 function paintKalik(ctx) {
     const r = rng(276);
@@ -3217,6 +3253,7 @@ const ENVIRONMENTS = {
     PennyDrops: { pano: paintPierArcade, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 450, fog: '#cfe4ef', sun: '#fff4dc', hemi: '#eef6fb', ground: '#7a5a3c' },
     KoiKoi: { pano: paintBlossomViewing, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 300, fog: '#6a5478', sun: '#ffe6d2', hemi: '#e8d4ea', ground: '#5a4a48' },
     Hanahuda: { pano: paintRockIslands, floor: 'planks', nearTiles: 1.3, horizon: 0.44, panoX: 350, fog: '#cfc199', sun: '#fff4dc', hemi: '#ecfaff', ground: '#8a6a48' },
+    Tika: { pano: paintTika, floor: 'grass', nearTiles: 0.6, horizon: 0.47, panoX: 170, fog: '#b4d09c', sun: '#ffe2a9', hemi: '#fff4dc', ground: '#699042' },
     Kalik: { pano: paintKalik, floor: 'sweptEarth', nearTiles: 0.55, horizon: 0.47, panoX: 140, fog: '#f7c68c', sun: '#ffdb9c', hemi: '#ffebcf', ground: '#c38554' },
     Lafo: { pano: paintVavau, floor: 'rakedSand', nearTiles: 1.5, horizon: 0.44, panoX: 250, fog: '#e4d2a8', sun: '#fff6e0', hemi: '#eef8ff', ground: '#c8b088' },
     MarketTown: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },

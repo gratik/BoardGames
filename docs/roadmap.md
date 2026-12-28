@@ -11,6 +11,8 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
 
+- [ ] **Stopping TV** (2026-12-28, once, and gone on the next run). Investigate a disposed cancellation token source in CvcScheduler.Cancel when HomeViewModelTvTests stops TV after a change of game.
+
 ## Improvements
 
 - [ ] **Game review: position in the piece games** — Chess, Xiangqi, Janggi, Shogi, Draughts and the other capturing games are weighed on pieces alone, so a move that only weakens the position (a broken king's shelter, a bad pawn structure) isn't mentioned. Each would need its own judge of position, checked against a strong engine.
@@ -24,6 +26,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
+- [ ] **Tika**. Add the Santa Maria string for extra force and throwing from the foot.
 - [ ] **Kalik**. Add the standing model with three beans on edge, the square model, two against two, larger teams and counting several victories.
 - [ ] **Truco**. Add betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
 - [ ] **Mus**. Encaje for three or five and a partner raising after a see.
@@ -65,15 +68,14 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 194 of 196 countries have a game, 2 to go ([world-coverage.md](world-coverage.md)). What is known about each is in the next section.
+- [ ] **Fill the gaps** — 195 of 196 countries have a game, 1 to go ([world-coverage.md](world-coverage.md)). What is known about each is in the next section.
 - [ ] **Coverage checks**. Detect stale counts when origins change. Before Kalik the generated list missed one game for Spain and one country by origin.
 - [ ] **Dates still to research:** 43 entries have no recorded year, so they sit in the undated group at the end. Searched on 27 December 2026 without a reliable first record: Janggi, Shatar, Mū Tōrere, Morabaraba, Sueca, Briscola (its French parent Brusquembille has rules from 1718), Pyramid, Bulls and Cows. Leads: La Loubère's book on Siam (1691) for Makruk, whose text has not been checked; Richard Jobson (1623) for mancala in West Africa; Skeat (1900) for congkak. Fill in `Year` in `GameOrigins` and the source in `GameSources.Dates`.
 
-## The 2 countries still without a game
+## The last country without a game
 
 A game counts for every country where it is traditionally played (Barry's choice). Where the rules are uncertain, the history page says how sure we are and why (Barry, 28 December 2026). Sources, rules, gaps and suggestions for each: [nine-countries.md](nine-countries.md).
 
-- [ ] **Vanuatu**: Tika, reeds dashed on the ground to fly as far as they can.
 - [ ] **Monaco**: Trente et quarante, if Barry is happy with a casino game.
 - [ ] **Solomon Islands**: counted for Lafo through Tikopia's *tupe*. Rolf Kuschel's "Games on a Polynesian Outlier Island" (*Journal of the Polynesian Society* 84, 1975) describes Bellona's games in full, but neither bellona.dk nor the journal's site could be reached; a game of its own could come from there.
 

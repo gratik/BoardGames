@@ -36,6 +36,7 @@ import echoCave from './echoCave.js';
 import koiKoi from './koiKoi.js';
 import hanahuda from './hanahuda.js';
 import kalik from './kalik.js';
+import tika from './tika.js';
 import lafo from './lafo.js';
 import faceFacts from './faceFacts.js';
 import clatter from './clatter.js';
@@ -77,6 +78,7 @@ export const MODERN = {
     KoiKoi: koiKoi,
     Hanahuda: hanahuda,
     Kalik: kalik,
+    Tika: tika,
     Lafo: lafo,
     FaceFacts: faceFacts,
     Clatter: clatter,

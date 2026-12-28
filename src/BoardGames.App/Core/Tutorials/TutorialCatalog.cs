@@ -523,6 +523,15 @@ public static class TutorialCatalog
             Say("Words are checked for you, so nothing wrong can be played. If you're stuck, take the letters back, swap some, or pass."),
             Say("Using all seven letters at once earns 40 points more. " + Finish),
         ]),
+        new(GameType.Tika,
+        [
+            Say("Each party has four reeds. The longest throw wins a pig for each knot."),
+            Do("Press Share the reeds.", 100007, 63),
+            Do("Choose the lightest reed for distance.", 100, 63),
+            Do("Aim straight for this throw.", 202, 63),
+            Play("Press Dash midway. Let go over the mark."),
+            Say("Aim into the breeze. Try a heavier reed for more pigs. " + Finish),
+        ]),
         new(GameType.Kalik,
         [
             Say("Each player has one flat bean. The first throws decide who plays first."),

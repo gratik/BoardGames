@@ -38,6 +38,13 @@ public sealed class HintExplainer(IGameRules rules)
     {
         _started = Stopwatch.GetTimestamp();
         string? button = Button(board, player, from, to);
+        if (rules is TikaRules)
+        {
+            string tikaButton = from >= TableGame.DealFrom ? "Share the reeds" :
+                from < TikaRules.Point ? $"{board.GetCount(from - TikaRules.Pick)} knots" :
+                from < TikaRules.Throw ? TikaRules.Directions[from - TikaRules.Point] : TikaRules.Slopes[from / 100 - 3];
+            return new($"Press {tikaButton}.", "Light reeds fly farther. Aim into the wind and release over the mark.");
+        }
         if (rules is KalikRules kalik)
         {
             if (from >= TableGame.DealFrom) return new("Draw the line.", "The first throws decide the order.");

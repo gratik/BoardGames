@@ -5,6 +5,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 ## 2026-12-28
 
 - [x] **Random moves through every game** (2026-12-28): every rule set of every game but the quiz show, played by random clicks and buttons (`RandomPlayTests`). A click was offered that failed with an error and did nothing in Yacht, Mahjong Solitaire, The Landlord's Game and Swings and Roundabouts. All fixed.
+- [x] **Tika, Vanuatu** (2026-12-28). Two parties throw marked reeds for pigs. Includes games to 10 and 20, Tikopia scoring, a changing breeze, replay and computer players.
 - [x] **Kalik, Timor-Leste** (2026-12-28). Two to five players shoot beans at a hole and each other. Includes the short games to 5 and 10, the reported target of 20, a steady hand, replay and computer players.
 - [x] **A move that fails is taken back** (2026-12-28): if the rules refuse a move they offered, the engine puts the board back, the player is told and the error is logged. A failing button used to end the page. The computer's own failed moves are only taken back and logged so far.
 - [x] **Random moves through every game** (2026-12-28): every rule set of every game but the quiz show, played by random clicks and buttons (`RandomPlayTests`). A click could break the page in Yacht, Mahjong Solitaire, The Landlord's Game and Swings and Roundabouts. All fixed.

@@ -32,6 +32,8 @@ public sealed record BoardSceneState
 
     /// <summary>Each player's colour, X first (index = owner − 1).</summary>
     public string[] Colours { get; init; } = [];
+
+    /// <summary>Kalik only: each player's name, X first, for the labels beside the beans.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string[]? BeanNames { get; init; }
 
