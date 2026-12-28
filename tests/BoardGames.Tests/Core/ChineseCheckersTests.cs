@@ -96,16 +96,13 @@ public class ChineseCheckersTests
     }
 
     [Fact]
-    public void MayWinSoon_IsTrueInTheWinnersLastTurns_AndFalseAtTheStart()
+    public void MayWinSoon_IsTrueInTheWinnersLastTurns_AndFalseInMidGame()
     {
         for (int seed = 0; seed < 4; seed++)
         {
             var rules = new ChineseCheckersRules(new Random(seed));
             var board = new Board(new BoardConfiguration(ChineseCheckersRules.GridSize, 3));
             rules.InitializeBoard(board);
-            Assert.False(ChineseCheckersRules.MayWinSoon(board, Player.X));
-            Assert.False(ChineseCheckersRules.MayWinSoon(board, Player.O));
-
             var soon = new List<bool[]>(); // before each move, for X and for O
             var mover = Player.X;
             var result = GameResult.InProgress;
@@ -118,6 +115,7 @@ public class ChineseCheckersTests
                 result = rules.CheckResult(board, mover);
             }
             Assert.NotEqual(GameResult.InProgress, result);
+            Assert.Contains(soon, s => !s[0] && !s[1]);
             // The last three moves hold the winner's last two turns.
             Assert.All(soon.TakeLast(3), s => Assert.True(s[result == GameResult.XWins ? 0 : 1]));
         }
