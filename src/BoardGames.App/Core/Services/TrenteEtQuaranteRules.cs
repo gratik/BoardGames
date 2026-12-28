@@ -12,8 +12,8 @@ namespace BoardGames.App.Core.Services;
 /// <see cref="TrenteTable"/>; this lays the cards, keeps everything on the grid and turns clicks into bets.
 /// <para>
 /// 30×30 grid. Rows 0 and 1: Black's and Red's cards (card + 1). Row 2, columns 0 to 3: the four chances. Rows 3 to 6, a
-/// player each: the purse, the bets (1 to 4), the barred bets (5 to 8), the last deal's change + 10,000, whether done, and
-/// the chosen chip. Row 7: the bookkeeping. Row 8: the last totals, Black's and Red's. Rows 10 to 20: the shoe (secret).
+/// player each: the purse, the bets (1 to 4), the barred bets (5 to 8), the last deal's change + 10,000, whether done,
+/// the chosen chip, and whether insured. Row 7: the bookkeeping. Row 8: the last totals, Black's and Red's. Rows 10 to 20: the shoe (secret).
 /// </para>
 /// </summary>
 public sealed class TrenteEtQuaranteRules(Random random) : TableGame(random)
@@ -23,7 +23,7 @@ public sealed class TrenteEtQuaranteRules(Random random) : TableGame(random)
     public const int Size = 30, Areas = 2 * Size, Totals = 8 * Size, Shoe = 10 * Size, Cards = 6 * Card.Count;
     /// <summary>With fewer cards than this left, all six packs are shuffled again: two rows can't need more.</summary>
     public const int Enough = 60;
-    public const int ChipFrom = 10_000, BackFrom = 10_010, DoneFrom = 10_020, DivideFrom = 10_030, WaitFrom = 10_031;
+    public const int ChipFrom = 10_000, BackFrom = 10_010, DoneFrom = 10_020, DivideFrom = 10_030, WaitFrom = 10_031, InsureFrom = 10_040;
     private const int AnsweringCell = 7 * Size, DealsCell = AnsweringCell + 1, OpenerCell = AnsweringCell + 2, PlaceCell = AnsweringCell + 3, SeedCell = AnsweringCell + 4, NoChange = 10_000;
 
     public static readonly int[] PlayerCounts = [2, 3, 4];
@@ -50,6 +50,7 @@ public sealed class TrenteEtQuaranteRules(Random random) : TableGame(random)
         {
             int at = Cell((Player)(p + 1), 0);
             (t.Purse[p], t.Change[p], t.Done[p], t.Chip[p]) = (board.GetCount(at), board.GetCount(at + 9) - NoChange, board.GetCount(at + 10) == 1, board.GetCount(at + 11));
+            t.Insured[p] = board.GetCount(at + 12) == 1;
             for (int c = 0; c < Chances; c++) (t.Bet[p, c], t.Barred[p, c]) = (board.GetCount(at + 1 + c), board.GetCount(at + 5 + c));
         }
         return t;
@@ -72,6 +73,7 @@ public sealed class TrenteEtQuaranteRules(Random random) : TableGame(random)
             board.SetCount(Cell(owner, 9), t.Change[p] + NoChange);
             board.SetCount(Cell(owner, 10), t.Done[p] ? 1 : 0);
             board.SetCount(Cell(owner, 11), t.Chip[p]);
+            board.SetCount(Cell(owner, 12), t.Insured[p] ? 1 : 0);
         }
         (int, int)[] state = [(AnsweringCell, t.Answering ? 1 : 0), (DealsCell, t.Deals), (OpenerCell, t.Opener)];
         foreach (var (cell, value) in state) board.SetCount(cell, value);
@@ -145,6 +147,7 @@ public sealed class TrenteEtQuaranteRules(Random random) : TableGame(random)
             yield break;
         }
         if (t.CanStop(p)) yield return new GameAction("Done", DoneFrom, 0, Primary: true);
+        if (t.CanInsure(p)) yield return new GameAction($"Insure for {t.InsurancePremium(p)} and finish", InsureFrom, 0);
         for (int k = 0; k < Chips.Length; k++) if (k != t.Chip[p] && Chips[k] <= t.Purse[p]) yield return new GameAction($"Chip of {Chips[k]}", ChipFrom + k, 0);
         if (t.Staked(p) > 0) yield return new GameAction("Take my bets back", BackFrom, 0);
     }
@@ -158,6 +161,7 @@ public sealed class TrenteEtQuaranteRules(Random random) : TableGame(random)
         {
             case DivideFrom or WaitFrom: t.Answer(from == DivideFrom, Rows); break;
             case DoneFrom: t.Stop(Rows); break;
+            case InsureFrom: t.Insure(p, Rows); break;
             case BackFrom: t.TakeBack(p); break;
             case >= ChipFrom: t.Chip[p] = from - ChipFrom; break;
             default: t.Place(p, to - Areas, Chips[t.Chip[p]]); break;
@@ -191,9 +195,12 @@ public sealed class TrenteEtQuaranteRules(Random random) : TableGame(random)
                 t.Place(me, chance, Chips[k]);
                 left -= Chips[k];
             }
-        clicks.Add(Encode(DoneFrom, 0));
+        clicks.Add(Encode(difficulty != Difficulty.Easy && ShouldInsure(t, me) ? InsureFrom : DoneFrom, 0));
         return Plan(board, player, clicks);
     }
+
+    /// <summary>31 twice comes about once in 46 deals and costs half the bet, so insurance pays, just, when it costs no more than a hundredth.</summary>
+    public static bool ShouldInsure(TrenteTable t, int p) => t.CanInsure(p) && Enumerable.Range(0, Chances).All(c => t.Bet[p, c] is < 100 or 100 or 200);
 
     private static int Round(int amount, int purse) => Math.Clamp((amount + 9) / 10 * 10, Least, Math.Min(Limit, purse / 10 * 10));
 
@@ -231,7 +238,11 @@ public sealed class TrenteEtQuaranteRules(Random random) : TableGame(random)
     private List<(int Chance, int Amount)> BestBets(Board board, TrenteTable now, int me)
     {
         var options = Candidates(now, me);
-        return options[PlayedOut(board, now, options.Count, (t, k, lay) => { foreach (var (c, a) in options[k]) t.Place(me, c, a); t.Stop(lay); })];
+        return options[PlayedOut(board, now, options.Count, (t, k, lay) =>
+        {
+            foreach (var (c, a) in options[k]) t.Place(me, c, a);
+            if (ShouldInsure(t, me)) t.Insure(me, lay); else t.Stop(lay);
+        })];
     }
 
     private bool BestAnswer(Board board, TrenteTable now, int me) => PlayedOut(board, now, 2, (t, k, lay) => t.Answer(k == 0, lay)) == 0;
@@ -269,7 +280,7 @@ public sealed class TrenteEtQuaranteRules(Random random) : TableGame(random)
                     int p = t.Turn;
                     if (t.Answering) { t.Answer(Divides(t, p), Rows); continue; }
                     foreach (var (c, a) in Sensible(t, p, whims)) t.Place(p, c, a);
-                    t.Stop(Rows);
+                    if (ShouldInsure(t, p)) t.Insure(p, Rows); else t.Stop(Rows);
                 }
                 int mine = t.Purse[me], best = t.Purse.Max();
                 if (mine == best) won[k] += 1.0 / t.Purse.Count(x => x == best);
@@ -284,7 +295,7 @@ public sealed class TrenteEtQuaranteRules(Random random) : TableGame(random)
 
     /// <summary>The last deal in words, as the dealer would sum it up.</summary>
     public static string? Announce(Board board) => Last(board) is not { } coup ? null
-        : coup.Barred ? "Un après: 31 in both rows, so every bet is barred."
+        : coup.Barred ? "Un après: 31 in both rows, so bets are barred unless insured."
         : coup.Void ? $"{char.ToUpperInvariant(Points[coup.Red - 31][0])}{Points[coup.Red - 31][1..]} après: {coup.Red} in both rows, so the bets came back."
         : $"Red {coup.Red}, Black {coup.Black}: {(coup.Wins(0) ? Names[0] : Names[1])} and {(coup.Wins(2) ? Names[2] : Names[3])} win.";
 
@@ -306,6 +317,7 @@ public sealed class TrenteEtQuaranteRules(Random random) : TableGame(random)
         return from switch
         {
             DivideFrom => "Takes half back" + rows, WaitFrom => "Waits for the next deal" + rows, DoneFrom => "Has bet" + rows, BackFrom => "Takes the bets back",
+            InsureFrom => $"Insures for {Read(before).InsurancePremium(Read(before).Turn)} and has bet" + rows,
             >= ChipFrom => $"Takes chips of {Chips[from - ChipFrom]}", _ => $"Bets {after.GetCount(Cell(mover, 1 + to - Areas)) - before.GetCount(Cell(mover, 1 + to - Areas))} on {Names[to - Areas]}"
         };
     }

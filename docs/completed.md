@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Trente et quarante, insurance** (2026-12-28) against 31 après, by the casino's printed rules: a hundredth of a bet, from 100 up. Insuring as you finish betting, and a whole counter for part of a hundred, are the app's choices. Medium and Hard insure bets of exactly 100 or 200.
 - [x] **The Penny Drops, two colours each** (2026-12-28), the original's bigger game: ten pennies a side, copper and silver, each colour home in its own order. For two, or for two pairs who share a side and take every other turn of it. Nearly half the games in order between two Medium computers ran into the turn limit, as two turns deep they circle. From turn 40 Medium now looks three turns deep: 8 of 800 games with two colours and 20 of 400 with one still do.
 - [x] **Market Town, six more action cards** (2026-12-28) in a third market: Back Street, Procession, Village Green, Landlady, Storehouse and Pickpocket. The first two markets deal as before, so saved games still replay.
 - [x] **Tika, String and foot** (2026-12-28). Choose a plain dash, spend the party’s one string for the round or throw low from the foot.

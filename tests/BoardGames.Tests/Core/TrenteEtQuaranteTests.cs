@@ -37,6 +37,194 @@ public class TrenteEtQuaranteTests
     private static void Bet(R rules, Board board, params int[] chances) { foreach (int c in chances) Click(rules, board, c); Press(rules, board, R.DoneFrom); }
     private static int Purse(Board board, Player p) => board.GetCount(R.Cell(p, 0));
 
+    [Fact]
+    public void Insurance_ButtonAndPremium()
+    {
+        var (rules, board) = NewGame();
+        Press(rules, board, R.ChipFrom + 2);
+        Click(rules, board, Rouge);
+        Assert.Contains(rules.GetActions(board, Player.X), a => a.From == R.InsureFrom && a.Label == "Insure for 1 and finish");
+
+        var (rules90, board90) = NewGame(seed: 6);
+        for (int k = 0; k < 9; k++) Click(rules90, board90, Rouge);
+        Assert.DoesNotContain(rules90.GetActions(board90, Player.X), a => a.From == R.InsureFrom);
+
+        var (rulesSplit, boardSplit) = NewGame(seed: 7);
+        Press(rulesSplit, boardSplit, R.ChipFrom + 1);
+        Click(rulesSplit, boardSplit, Rouge);
+        Click(rulesSplit, boardSplit, Couleur);
+        Assert.DoesNotContain(rulesSplit.GetActions(boardSplit, Player.X), a => a.From == R.InsureFrom);
+
+        var (rulesEmpty, boardEmpty) = NewGame(seed: 8);
+        Press(rulesEmpty, boardEmpty, R.ChipFrom + 2);
+        Click(rulesEmpty, boardEmpty, Rouge);
+        boardEmpty.SetCount(R.Cell(Player.X, 0), 0);
+        Assert.DoesNotContain(rulesEmpty.GetActions(boardEmpty, Player.X), a => a.From == R.InsureFrom);
+
+        var t = T.Open(2, 10, 0);
+        t.Place(0, Rouge, 100);
+        Assert.Equal(1, t.InsurancePremium(0));
+        t.Bet[0, Rouge] = 110;
+        Assert.Equal(2, t.InsurancePremium(0));
+        t.Bet[0, Rouge] = 200;
+        Assert.Equal(2, t.InsurancePremium(0));
+        t.Bet[0, Rouge] = 100;
+        t.Place(0, Couleur, 150);
+        Assert.Equal(3, t.InsurancePremium(0));
+    }
+
+    [Fact]
+    public void ThirtyOneAndInsuredBet_ReturnsOneHundredAndBarsTen()
+    {
+        var (rules, board) = NewGame();
+        Next(board, 31, 31, true);
+        Press(rules, board, R.ChipFrom + 2);
+        Click(rules, board, Rouge);
+        Press(rules, board, R.ChipFrom);
+        Click(rules, board, Inverse);
+        Press(rules, board, R.InsureFrom);
+        Click(rules, board, Noir);
+        Press(rules, board, R.DoneFrom);
+
+        Assert.Equal(0, board.GetCount(R.Cell(Player.X, 5)));
+        Assert.Equal(10, board.GetCount(R.Cell(Player.X, 8)));
+        Assert.Contains(rules.GetActions(board, Player.X), a => a.From == R.DivideFrom || a.From == R.WaitFrom);
+    }
+
+    [Fact]
+    public void OnlyInsuredBetters_OnThirtyOneNobodyIsAskedAndOpenerMoves()
+    {
+        var (rules, board) = NewGame();
+        Next(board, 31, 31, true);
+        Press(rules, board, R.ChipFrom + 2);
+        Click(rules, board, Rouge);
+        Press(rules, board, R.InsureFrom);
+        Press(rules, board, R.ChipFrom + 2);
+        Click(rules, board, Noir);
+        Press(rules, board, R.InsureFrom);
+        Assert.Equal(Player.O, R.ToAct(board));
+        Assert.DoesNotContain(rules.GetActions(board, Player.O), a => a.From == R.DivideFrom || a.From == R.WaitFrom);
+        Assert.Equal(0, board.GetCount(7 * R.Size));
+    }
+
+    [Fact]
+    public void EarlierBarredBet_RemainsBarredWhenANewBetIsInsured()
+    {
+        var (rules, board) = NewGame();
+        Next(board, 31, 31, true);
+        Bet(rules, board, Rouge);
+        Bet(rules, board, Noir);
+        Press(rules, board, R.WaitFrom);
+        Press(rules, board, R.WaitFrom);
+
+        Next(board, 31, 31, true);
+        Press(rules, board, R.ChipFrom + 2);
+        Click(rules, board, Rouge);
+        Press(rules, board, R.InsureFrom);
+        Press(rules, board, R.ChipFrom + 2);
+        Click(rules, board, Noir);
+        Press(rules, board, R.InsureFrom);
+
+        Assert.Equal(10, board.GetCount(R.Cell(Player.X, 5)));
+        Assert.Equal(10, board.GetCount(R.Cell(Player.O, 6)));
+    }
+
+    [Fact]
+    public void WinLossAndVoid_PremiumIsChargedAndChangeIncludesIt()
+    {
+        var win = NewGame(seed: 9);
+        var (winRules, winBoard) = win;
+        winBoard.SetCount(R.Cell(Player.X, 0), 350);
+        Next(winBoard, 40, 35, true);
+        Press(winRules, winBoard, R.ChipFrom + 2);
+        Click(winRules, winBoard, Rouge);
+        Click(winRules, winBoard, Rouge);
+        Press(winRules, winBoard, R.InsureFrom);
+        Click(winRules, winBoard, Noir);
+        Press(winRules, winBoard, R.DoneFrom);
+        Assert.Equal(198, winRules.Read(winBoard).Change[0]);
+
+        var loss = NewGame(seed: 10);
+        var (lossRules, lossBoard) = loss;
+        lossBoard.SetCount(R.Cell(Player.X, 0), 350);
+        Next(lossBoard, 35, 40, true);
+        Press(lossRules, lossBoard, R.ChipFrom + 2);
+        Click(lossRules, lossBoard, Rouge);
+        Click(lossRules, lossBoard, Rouge);
+        Press(lossRules, lossBoard, R.InsureFrom);
+        Click(lossRules, lossBoard, Noir);
+        Press(lossRules, lossBoard, R.DoneFrom);
+        Assert.Equal(-202, lossRules.Read(lossBoard).Change[0]);
+
+        var voidDeal = NewGame(seed: 11);
+        var (voidRules, voidBoard) = voidDeal;
+        voidBoard.SetCount(R.Cell(Player.X, 0), 350);
+        Next(voidBoard, 36, 36, true);
+        Press(voidRules, voidBoard, R.ChipFrom + 2);
+        Click(voidRules, voidBoard, Rouge);
+        Click(voidRules, voidBoard, Rouge);
+        Press(voidRules, voidBoard, R.InsureFrom);
+        Click(voidRules, voidBoard, Noir);
+        Press(voidRules, voidBoard, R.DoneFrom);
+        Assert.Equal(-2, voidRules.Read(voidBoard).Change[0]);
+    }
+
+    [Fact]
+    public void InsuranceLastsOneDeal()
+    {
+        var (rules, board) = NewGame();
+        Next(board, 31, 31, true);
+        Press(rules, board, R.ChipFrom + 2);
+        Click(rules, board, Rouge);
+        Press(rules, board, R.InsureFrom);
+        Press(rules, board, R.ChipFrom + 2);
+        Click(rules, board, Noir);
+        Press(rules, board, R.InsureFrom);
+        Assert.Equal(0, board.GetCount(R.Cell(Player.X, 12)));
+
+        Next(board, 31, 31, true);
+        Press(rules, board, R.ChipFrom);
+        Click(rules, board, Rouge);
+        Press(rules, board, R.DoneFrom);
+        Press(rules, board, R.ChipFrom);
+        Click(rules, board, Noir);
+        Press(rules, board, R.DoneFrom);
+        Assert.Equal(10, board.GetCount(R.Cell(Player.O, 5)));
+    }
+
+    [Fact]
+    public void InsuredBetIsReturnedInTheLastDeal()
+    {
+        var (rules, board) = NewGame(variant: 0);
+        board.SetCount(R.Cell(Player.X, 0), 350);
+        for (int deal = 1; deal <= 9; deal++)
+        {
+            Next(board, 35, 36, true);
+            Bet(rules, board, Rouge);
+            Bet(rules, board, Noir);
+        }
+        Next(board, 31, 31, true);
+        Press(rules, board, R.ChipFrom + 2);
+        Click(rules, board, Rouge);
+        Click(rules, board, Rouge);
+        Press(rules, board, R.InsureFrom);
+        Click(rules, board, Noir);
+        Press(rules, board, R.DoneFrom);
+        Assert.Equal(0, board.GetCount(R.Cell(Player.X, 5)));
+    }
+
+    [Fact]
+    public void TheComputer_InsuresOnlyWhenItCostsAHundredth()
+    {
+        var exactly = T.Open(2, 10, 0);
+        exactly.Place(0, Rouge, 100);
+        Assert.True(R.ShouldInsure(exactly, 0));
+
+        var partial = T.Open(2, 10, 0);
+        partial.Place(0, Rouge, 110);
+        Assert.False(R.ShouldInsure(partial, 0));
+    }
+
     [Theory]
     [InlineData(37, 33, true, Rouge, Couleur)]
     [InlineData(37, 33, false, Rouge, Inverse)] // Red wins, though the first card of all is black
@@ -219,6 +407,7 @@ public class TrenteEtQuaranteTests
     [InlineData(2, Difficulty.Hard, 0), InlineData(4, Difficulty.Hard, 0), InlineData(3, Difficulty.Hard, 1)]
     public void TheComputersPlayAWholeGame_WhichReplaysTheSame(int players, Difficulty level, int variant)
     {
+        bool includedInsurance = false;
         for (int seed = 0; seed < (level == Difficulty.Hard ? 2 : 30); seed++)
         {
             var (rules, board) = NewGame(players, variant, seed);
@@ -228,6 +417,7 @@ public class TrenteEtQuaranteTests
             {
                 var p = R.ToAct(board);
                 int move = rules.ChooseAiMove(board, p, level)!.Value, from = move / 10000 - 1, to = move % 10000;
+                if (from == R.InsureFrom) includedInsurance = true;
                 var before = board.Clone();
                 rules.ExecuteMove(board, from, to, p);
                 new R(new Random(99)).ExecuteMove(again, from, to, p);
@@ -236,5 +426,6 @@ public class TrenteEtQuaranteTests
             Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
             Assert.All(Enumerable.Range(0, board.CellCount), i => Assert.Equal((board[i], board.GetCount(i)), (again[i], again.GetCount(i))));
         }
+        Assert.Equal(level != Difficulty.Easy, includedInsurance);
     }
 }
