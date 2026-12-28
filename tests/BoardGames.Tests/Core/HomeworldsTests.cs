@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
 using BoardGames.App.Components.Game.Rendering;
 using System.Linq;
@@ -142,6 +143,107 @@ public class HomeworldsTests
             }
             Assert.Equal(36, Pieces(board));
         }
+    }
+
+    // Seed 10001 just before South shuttled six ships and North passed six times.
+    // North's medium and large stars need a small neighbour. All 36 pieces are in play.
+    private static Board[] IsolatedNorth()
+    {
+        var (rules, board) = NewGame();
+        var g = new H.Galaxy { Picks = 6, Fresh = 1 };
+        Array.Clear(g.Bank);
+        new byte[] { 12, 1, 12, 2, 8, 0, 5, 0, 3, 0, 11, 0, 11, 0, 11, 0, 3, 0 }.CopyTo(g.Stars, 0);
+        int[][] south = [[5, 5, 6, 8, 11], [], [3, 3], [0, 1, 1, 9], [4], [3, 4], [6, 7], [6, 8], [0, 2]];
+        for (int s = 0; s < south.Length; s++)
+            foreach (int kind in south[s]) g.Ship(s, 0, kind)++;
+        foreach (int kind in new[] { 5, 7, 8, 9, 9 }) g.Ship(1, 1, kind)++;
+        g.Write(board);
+        Assert.Equal(36, Pieces(board));
+        var history = new List<Board> { board.Clone() };
+        (int System, int Kind, int Destination)[] moves =
+            [(3, 1, 4), (2, 3, 8), (8, 2, 7), (0, 5, 7), (8, 0, 5), (0, 11, 2)];
+        foreach (var (system, kind, destination) in moves)
+        {
+            Play(H.ActFrom + H.Yellow, 0);
+            Play(H.ShipCell(system, 0, kind), H.StarCell(destination));
+            Play(H.EndFrom, 0);
+        }
+        return history.ToArray();
+
+        void Play(int from, int to)
+        {
+            rules.ExecuteMove(board, from, to, Turn(board));
+            history.Add(board.Clone());
+        }
+    }
+
+    [Theory, InlineData(Difficulty.Medium), InlineData(Difficulty.Hard)]
+    public void QuietFleet_OpensARouteToTheIsolatedHome(Difficulty level)
+    {
+        var history = IsolatedNorth();
+        var board = history[^1].Clone();
+        var rules = new H(new Random(1)) { CountOnly = true };
+        for (int i = 0; i < 3 && Turn(board) == Player.X; i++)
+        {
+            int move = rules.ChooseAiMove(board, Player.X, level, history)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, Player.X);
+        }
+        var g = new H.Galaxy(board);
+        Assert.Equal(Player.O, Turn(board));
+        Assert.Contains(Enumerable.Range(2, H.Systems - 2), s => g.Exists(s) && g.Linked(s, 1) && g.Has(s, 0));
+    }
+
+    [Fact]
+    public void Siege_NeedsEnoughMovesToOvercrowdAllDefendersAtOnce()
+    {
+        var (_, board) = NewGame();
+        var g = new H.Galaxy(board);
+        // North has one green defender. Three green arrivals would destroy it.
+        g.Stars[4] = (byte)(H.Kind(H.Blue, Small) + 1);
+        g.Ship(2, 0, H.Kind(H.Green, Small)) = 2;
+        g.Ship(2, 0, H.Kind(H.Yellow, Medium)) = 1;
+        Assert.Equal(0, H.Siege(g, 0));
+        g.Ship(0, 0, H.Kind(H.Yellow, Large)) = 1;
+        int two = H.Siege(g, 0);
+        Assert.True(two > 0);
+        g.Ship(2, 0, H.Kind(H.Green, Small))++;
+        Assert.True(H.Siege(g, 0) > two);
+        g.Ship(1, 1, H.Kind(H.Red, Small))++;
+        Assert.Equal(0, H.Siege(g, 0));
+    }
+
+    [Fact]
+    public void QuietFleet_RebuildingTheSameSmallGreenShipIsNoGain()
+    {
+        var (rules, board) = NewGame();
+        int green = H.Kind(H.Green, Small);
+        Edit(board, g => { g.Ship(0, 0, green)++; g.Bank[green]--; });
+        var history = new List<Board> { board.Clone() };
+        for (int i = 0; i < 6; i++)
+        {
+            Play(H.ActFrom + 4, 0);
+            Play(-1, H.ShipCell(0, 0, green));
+            Play(-1, H.ShipCell(0, 0, H.Kind(H.Green, Large)));
+            Play(H.EndFrom, 0);
+        }
+        Assert.True(H.Quiet(history));
+
+        void Play(int from, int to)
+        {
+            rules.ExecuteMove(board, from, to, Turn(board));
+            history.Add(board.Clone());
+        }
+    }
+
+    [Fact]
+    public void QuietFleet_CountsTurnsAndNotClicksOrNetShipCount()
+    {
+        var history = IsolatedNorth();
+        Assert.False(H.Quiet(history[1..]));
+        Assert.True(H.Quiet(history));
+        // A trade changes the colour even though the number and size stay the same.
+        Edit(history[^1], g => { g.Ship(0, 0, 5)--; g.Ship(0, 0, 2)++; });
+        Assert.False(H.Quiet(history));
     }
 
     // ── Three and four ──────────────────────────────────────────────

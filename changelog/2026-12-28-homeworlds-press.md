@@ -1,0 +1,1 @@
+- Better: In Homeworlds for two, Medium and Hard now look for a way to reach the other homeworld when ships keep moving without a fight
