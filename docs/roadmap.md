@@ -64,7 +64,7 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Dates still to research:** 43 entries have no recorded year, so they sit in the undated group at the end. Searched on 27 December 2026 without a reliable first record: Janggi, Shatar, Mū Tōrere, Morabaraba, Sueca, Briscola (its French parent Brusquembille has rules from 1718), Pyramid, Bulls and Cows. Leads: La Loubère's book on Siam (1691) for Makruk, whose text has not been checked; Richard Jobson (1623) for mancala in West Africa; Skeat (1900) for congkak. Fill in `Year` in `GameOrigins` and the source in `GameSources.Dates`.
+- [ ] **Dates still to research:** 43 entries have no recorded year, so they sit in the undated group at the end. Searched on 27 December 2026 without a reliable first record: Janggi, Shatar, Mū Tōrere, Morabaraba, Sueca, Briscola (its French parent Brusquembille has rules from 1718), Pyramid, Bulls and Cows. Looked for again on 28 December 2026, without a first record: Nard, Plakoto and Fevga, Songo, Igisoro, Owela, Tsoro, Shax, Yoté, Zamma, Truco, Tarneeb, Tiến lên and Okey. Sources describe some of them in the 1900s (Owela 1907, Shax 1931, Yoté 1955, Tsoro 1964), but call them older. La Loubère (1691) says only that chess was played in Siam "after our and the Chinese way", which needn't be Makruk. Leads: Krönlein (1855) for Owela, Drake-Brockman (1912) for Shax, Culin (1894) for ohvalhu. Fill in `Year` in `GameOrigins` and the source in `GameSources.Dates`.
 
 ## Countries whose game could be better
 
