@@ -46,6 +46,13 @@ public sealed class HintExplainer(IGameRules rules)
         var after = board.Clone();
         rules.ExecuteMove(after, from, to, player);
         string move = button is null ? MoveNotation.Describe(rules, board, after, from, to, player) : $"press {button}";
+        if (rules is SenterejRules senterej && senterej.InWerera(board))
+        {
+            var them = player == Player.X ? Player.O : Player.X;
+            bool ended = rules.CheckResult(after, them) != GameResult.InProgress;
+            bool took = StyledMoves.PiecesOf(after, them) < StyledMoves.PiecesOf(board, them);
+            if (!ended && !took) return new HintText(move, ComputersChoice);
+        }
         try
         {
             // Some rules only give moves to the side whose turn it is: what the other side threatened can't be seen then.

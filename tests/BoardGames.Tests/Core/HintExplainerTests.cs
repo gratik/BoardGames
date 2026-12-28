@@ -121,6 +121,45 @@ public class HintExplainerTests
         Assert.Equal(HintExplainer.ComputersChoice, Hint(YoteRules.HandX, YoteRules.Cell(4, 5)).Reason);
     }
 
+    [Fact]
+    public void Senterej_WereraQuietMoveAndButtonsUseTheComputerChoice()
+    {
+        var rules = new SenterejRules();
+        var board = new Board(new BoardConfiguration(8, 8));
+        rules.InitializeBoard(board);
+
+        var hint = Explain(rules, board, Player.X, Cell("g1"), Cell("f3"));
+        Assert.Equal(HintExplainer.ComputersChoice, hint.Reason);
+
+        rules.ExecuteMove(board, Cell("g1"), Cell("f3"), Player.X);
+        var actions = rules.GetActions(board, Player.X);
+        foreach (var action in actions)
+        {
+            var button = Explain(rules, board, Player.X, action.From, action.To);
+            Assert.Equal(HintExplainer.ComputersChoice, button.Reason);
+        }
+    }
+
+    [Fact]
+    public void Senterej_WereraCaptureCanNameItsValue()
+    {
+        var rules = new SenterejRules();
+        var board = new Board(new BoardConfiguration(8, 8));
+        rules.InitializeBoard(board);
+        for (int i = 0; i < 64; i++) board.UndoMove(i);
+        board.MakeMove(Cell("e1"), Player.X, PieceType.King);
+        board.SetCount(Cell("e1"), 1);
+        board.MakeMove(Cell("e8"), Player.O, PieceType.King);
+        board.SetCount(Cell("e8"), 1);
+        board.MakeMove(Cell("a1"), Player.X, PieceType.Rook);
+        board.MakeMove(Cell("a8"), Player.O, PieceType.Rook);
+        board.MakeMove(Cell("b2"), Player.X, PieceType.Knight);
+        board.MakeMove(Cell("b7"), Player.O, PieceType.Knight);
+
+        var hint = Explain(rules, board, Player.X, Cell("a1"), Cell("a8"));
+        Assert.Equal("This takes a rook.", hint.Reason);
+    }
+
     private static Board Empty(ChessRules rules)
     {
         var board = new Board(new BoardConfiguration(8, 8));

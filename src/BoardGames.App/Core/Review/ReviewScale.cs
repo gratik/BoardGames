@@ -59,6 +59,10 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         }) { Plain = true },
         // Chess's older relatives, at the worth their own engine gives each piece.
         [GameType.Shatranj] = ChessKin(queen: 180, elephant: 140, "a ferz", "an elephant"),
+        [GameType.Senterej] = ChessKin(queen: 180, elephant: 140, "a ferz", "an elephant") with
+        {
+            When = (r, b, _) => r is SenterejRules senterej && !senterej.InWerera(b),
+        },
         [GameType.Makruk] = ChessKin(queen: 180, elephant: 270, "a met", "a khon"),
         [GameType.Shatar] = ChessKin(queen: 800, elephant: 0, "a bers", ""),
         [GameType.Sittuyin] = ChessKin(queen: 180, elephant: 270, "a general", "an elephant") with { When = (_, b, _) => !SittuyinRules.Placing(b) },
