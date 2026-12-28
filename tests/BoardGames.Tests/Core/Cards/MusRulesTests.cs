@@ -134,6 +134,168 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(0, Read(board).Score(1));
     }
 
+    [Theory]
+    [InlineData(4)]
+    [InlineData(6)]
+    public void AllGamesFinish(int players)
+    {
+        Assert.Equal(10, Variants.Length);
+        foreach (var level in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard })
+        for (int variant = 0; variant < Variants.Length; variant++)
+        {
+            var board = CardTestKit.Board(players, variant);
+            for (int step = 0; rules.CheckResult(board) == GameResult.InProgress; step++)
+            {
+                Assert.True(step < 4000, $"{players} seats, {variant}, {level}");
+                Player who = (Player)(Read(board).Turn + 1);
+                int move = rules.ChooseAiMove(board, who, level)!.Value;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, who);
+            }
+        }
+    }
+
+    [Fact]
+    public void SixSeatsDrawAndAnswerInOrder()
+    {
+        var t = Read(Dealt(rules, 6));
+        Assert.Equal(16, t.Stock.Count);
+        for (int cycle = 0; cycle < 3; cycle++)
+        {
+            Play(t, Mus, Mus, Mus, Mus, Mus, Mus);
+            for (int i = 1; i <= 6; i++)
+            {
+                Assert.Equal(i % 6, t.Turn);
+                var old = t.Hands[t.Turn].ToArray();
+                Play(t, Draw + 15);
+                Assert.NotEqual(old, t.Hands[i % 6].ToArray());
+                var all = t.Hands.SelectMany(h => h).Concat(t.Stock).ToList();
+                Assert.Equal(all.Count, all.Distinct().Count());
+            }
+        }
+        Play(t, Cut, Five, Fold, Fold);
+        Assert.Equal(0, t.Turn);
+        Play(t, Two, Fold, Fold, Fold);
+        Assert.Equal(5, t.Score(0));
+        Play(t, Five, Fold, Fold, See);
+        Assert.Equal(5, t.Numbers[31]);
+    }
+
+    [Fact]
+    public void SixSeatBonusesAndMano()
+    {
+        var t = Read(Dealt(rules, 6));
+        t.Dealer = 4;
+        SetHands(t, "4S 5S 6S 7S", "KS 3S JS AS", "4H 5H 6H 7H", "KH 3H JH AH",
+            "KD 3D JD AD", "KC 3C JC AC");
+        Play(t, Cut);
+        Assert.Equal(5, t.Turn);
+        while (t.Stage != 0) Play(t, rules.Moves(t)[0]);
+        Assert.Equal((63, 3, 9), (t.Open, t.Numbers[42], t.Numbers[43]));
+        Assert.Equal(2, t.Numbers[48]);
+    }
+
+    [Fact]
+    public void ThreeKingsCannotHaveDuplesAndThirtyOne()
+    {
+        var board = Dealt(rules, 4, 8);
+        var t = Read(board);
+        SetHands(t, "KD 3D 3H AD", "KS KH KC JH", "4S 5S 6S 7S", "4D 5D 6D 7D");
+        Play(t, Cut, Pass, Pass, Pass, Pass, Pass, Pass, Pass, Pass,
+            Yes, No, No, Yes, Five, See, Yes, No, No, Yes, Two, See);
+        Assert.Equal((Choose, 1, 15), (t.Stage, t.Turn, t.Open));
+        t.Save(board);
+        Assert.Contains(rules.GetActions(board, Player.O), a => a.Label.Contains("duples, 40"));
+        foreach (var level in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard })
+            Assert.Equal(Reading, Decide(t, level, new Random(1)));
+        var other = Read(board);
+        Play(t, Reading);
+        Play(other, Reading + 1);
+        Assert.Equal((2, 31), (Holding(t, 1).Bonus(Lance.Pares), Holding(t, 1).Total));
+        Assert.Equal((3, 40), (Holding(other, 1).Bonus(Lance.Pares), Holding(other, 1).Total));
+        Assert.Equal((2, 1), (other.Numbers[47], other.Numbers[48]));
+    }
+
+    [Fact]
+    public void TwoJokersGiveThreeChoicesBeforeOrdago()
+    {
+        var t = Read(Dealt(rules, 4, 9));
+        SetHands(t, "KS QS JS AS", "JH JD 4S 5S", "4H 5H 6H 7H", "4D 5D 6D 7D");
+        Play(t, Cut, Ordago, See);
+        Assert.Equal(new[] { Reading, Reading + 1, Reading + 2 }, rules.Moves(t));
+        Assert.Equal(0, t.Score(3));
+        Play(t, Reading + 2);
+        Assert.Equal((40, 1), (t.Score(1), t.Score(3)));
+    }
+
+    [Fact]
+    public void MeaninglessChoiceIsSkipped()
+    {
+        var t = Read(Dealt(rules, 4, 8));
+        SetHands(t, "KS KH KC KD", "JD 4S 5S 6S", "4H 5H 6H 7H", "4D 5D 6D 7D");
+        Play(t, Cut, Ordago, See);
+        Assert.Equal((0, 40), (t.Stage, t.Score(0)));
+    }
+
+    [Fact]
+    public void BothCanDeclareThenLosePairs()
+    {
+        var t = Read(Dealt(rules, 4, 8));
+        SetHands(t, "KD JD 4D 5D", "JH KH 4H 5H", "4S 5S 6S 7S", "4C 5C 6C 7C");
+        Play(t, Cut, Pass, Pass, Pass, Pass, Pass, Pass, Pass, Pass, Yes, No, No, Yes, Two, See);
+        while (t.Stage != Choose) Play(t, rules.Moves(t)[0]);
+        Assert.Equal(1, t.Turn);
+        Play(t, Reading);
+        Assert.Equal(0, t.Turn);
+        Play(t, Reading);
+        Assert.Equal((0, 0), (t.Numbers[42], t.Numbers[47]));
+    }
+
+    [Fact]
+    public void LegacyDealsKeepTheirOriginalDiscardTarget()
+    {
+        for (int variant = 0; variant < 8; variant++)
+        foreach (bool legacy in new[] { false, true })
+        {
+            var board = Dealt(rules, 4, variant, legacy ? 7 : CardRules.Seeds + 7);
+            var before = Read(board);
+            Play(before, Mus, Mus, Mus, Mus);
+            before.Save(board);
+            rules.ExecuteMove(board, CardRules.CodeFrom + Draw + 15, 0, Player.O);
+            var after = Read(board);
+            int changed = legacy ? 2 : 1;
+            Assert.Equal(before.Stock.TakeLast(4).Order(), after.Hands[changed].Order());
+            Assert.Equal(before.Hands[3 - changed], after.Hands[3 - changed]);
+        }
+    }
+
+    [Fact]
+    public void JokerLossCanVoidAnOrdago()
+    {
+        var t = Read(Dealt(rules, 4, 8));
+        SetHands(t, "KD JD QD 5D", "JH KH QH 5H", "4S 5S 6S 7S", "4C 5C 6C 7C");
+        Play(t, Cut, Pass, Pass, Pass, Pass, Pass, Pass, Pass, Pass,
+            Yes, No, No, Yes, Five, See, Yes, No, No, Yes, Ordago, See);
+        Play(t, Reading, Reading);
+        Assert.Equal((0, 0, 0), (t.Stage, t.Score(0), t.Score(1)));
+    }
+
+    [Fact]
+    public void TenKingsOnlyChangesTheTwoPagesAndComputersKeepThem()
+    {
+        var t = Read(Dealt(rules, 6, 8));
+        SetHands(t, "JS JC 4S 5S", "JH JD 4D 5D");
+        Assert.Equal((23, 36), (C("JH"), C("JD")));
+        Assert.Equal(29, Holding(t, 0).Total);
+        Assert.Equal(H("KS KH 4D 5D").High, Holding(t, 1).High);
+        foreach (var level in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard })
+        {
+            var copy = t.Clone();
+            Assert.Equal(Cut, Decide(copy, level, new Random(1)));
+            Play(copy, Mus, Mus, Mus, Mus, Mus, Mus);
+            Assert.Equal(0, (Decide(copy, level, new Random(1)) - Draw) & 3);
+        }
+    }
+
     private CardTable Deal() => Read(Dealt(rules, 4));
 
     private void Play(CardTable t, params int[] codes)
@@ -352,14 +514,18 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData(Difficulty.Medium)]
     [InlineData(Difficulty.Easy)]
     [InlineData(Difficulty.Medium, 2)]
-    public void PairedGames(Difficulty opponent, int variant = 0)
+    [InlineData(Difficulty.Medium, 8, 4, Difficulty.Hard)]
+    [InlineData(Difficulty.Easy, 8, 4, Difficulty.Medium)]
+    [InlineData(Difficulty.Medium, 0, 6, Difficulty.Hard)]
+    [InlineData(Difficulty.Easy, 0, 6, Difficulty.Medium)]
+    public void PairedGames(Difficulty opponent, int variant = 0, int players = 4, Difficulty challenger = Difficulty.Hard)
     {
         double longest = 0;
         int wins = 0, hands = 0;
         for (int seed = 0; seed < 100; seed++)
         for (int side = 0; side < 2; side++)
         {
-            var board = CardTestKit.Board(4, variant);
+            var board = CardTestKit.Board(players, variant);
             var deals = new Random(45000 + seed);
             var choices = new Random(seed);
             var t = Read(board);
@@ -374,7 +540,7 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
                 {
                     Assert.True(i < 500);
                     long start = System.Diagnostics.Stopwatch.GetTimestamp();
-                    int code = Decide(t, t.Turn % 2 == side ? Difficulty.Hard : opponent, choices);
+                    int code = Decide(t, t.Turn % 2 == side ? challenger : opponent, choices);
                     longest = Math.Max(longest, System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
                     Assert.Contains(code, rules.Moves(t));
                     rules.Play(t, code);
@@ -382,20 +548,23 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
             }
             if (t.Score(side) >= 40) wins++;
         }
-        output.WriteLine($"Hard vs {opponent} variant {variant} won {wins}/200, {hands / 200.0} hands per game, slowest decision {longest:F2} ms");
+        output.WriteLine($"{challenger} vs {opponent} variant {variant} seats {players} won {wins}/200 in {hands} deals, {hands / 200.0} hands per game, slowest decision {longest:F2} ms");
     }
 
-    [Fact]
-    public void DecisionsIgnoreHiddenPermutations()
+    [Theory]
+    [InlineData(4, 0)]
+    [InlineData(4, 8)]
+    [InlineData(6, 8)]
+    public void DecisionsIgnoreHiddenPermutations(int players, int variant)
     {
-        var t = Deal();
+        var t = Read(Dealt(rules, players, variant));
         Play(t,Cut,Five);
         foreach (var level in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard })
         {
             var other = t.Clone();
-            foreach (int s in new[] { 0,1,3 })
+            foreach (int s in Enumerable.Range(0, players).Where(s => s != t.Turn))
                 for (int k = 0; k < 4; k++)
-                    (other.Hands[s][k],other.Stock[4*s+k]) = (other.Stock[4*s+k],other.Hands[s][k]);
+                    (other.Hands[s][k],other.Stock[(4*s+k) % other.Stock.Count]) = (other.Stock[(4*s+k) % other.Stock.Count],other.Hands[s][k]);
             for (int seed = 0; seed < 10; seed++)
                 Assert.Equal(Decide(t,level,new Random(seed)),Decide(other,level,new Random(seed)));
         }
@@ -434,28 +603,31 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData(5)]
     [InlineData(6)]
     [InlineData(7)]
-    public async Task OnlineRoomMasksHandsAndPickedSlotsEvenDuringReplay(int variant)
+    [InlineData(8, 4)]
+    [InlineData(9, 6)]
+    public async Task OnlineRoomMasksHandsAndPickedSlotsEvenDuringReplay(int variant, int players = 4)
     {
         var e = Engine();
-        await e.StartGame(GameType.Mus,GameMode.Online,Difficulty.Medium,Config with { Variant = variant });
-        using var room = new OnlineRoom("MUS",Mock.Of<IServiceScope>(),e,4);
-        for (int i = 1; i <= 4; i++) room.SeatKey((Player)i,$"key{i}",$"name{i}",$"tab{i}");
+        await e.StartGame(GameType.Mus,GameMode.Online,Difficulty.Medium,Config with { Variant = variant, Players = players });
+        using var room = new OnlineRoom("MUS",Mock.Of<IServiceScope>(),e,players);
+        for (int i = 1; i <= players; i++) room.SeatKey((Player)i,$"key{i}",$"name{i}",$"tab{i}");
         Assert.False(await room.MoveAsync(Player.None,1007,CardTable.StockCell));
         Assert.True(await room.MoveAsync(Player.X,1007,CardTable.StockCell));
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < players; i++)
             Assert.True(await room.MoveAsync(e.CurrentPlayer,CardRules.CodeFrom + Mus,0));
         int cell = CardTable.HandCell(1,0);
         Assert.False(await room.MoveAsync(Player.X,-1,cell));
         Assert.True(await room.MoveAsync(Player.O,-1,cell));
-        for (int i = 0; i <= 4; i++)
+        for (int i = 0; i <= players; i++)
         {
             var scene = BoardSceneState.Build(e,new(),[],null,viewer:(Player)i);
             Assert.Empty(scene.LastMove);
             Assert.Equal(i == 2 ? "King" : "Pawn",scene.Pieces[cell]);
-            for (int s = 0; s < 4; s++)
+            for (int s = 0; s < players; s++)
                 Assert.Equal(i == s + 1,scene.Counts[CardTable.HandCell(s,0)] != 0);
             Assert.All(scene.Counts.Skip(CardTable.StockStart),n => Assert.Equal(0,n));
         }
+        Assert.DoesNotContain(e.MoveNotations, word => word.Contains("joker", StringComparison.OrdinalIgnoreCase));
         var (past,who) = e.GetPositionAfter(1);
         var replay = BoardSceneState.Build(e,new(),[],null,past,who,Player.None,1);
         Assert.Equal(0,replay.Counts[cell]);

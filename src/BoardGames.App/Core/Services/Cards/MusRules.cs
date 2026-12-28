@@ -11,30 +11,37 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     public MusRules() : this(new Random()) { }
     public override GameType Type => GameType.Mus;
     public override Pack Pack => Pack.Latin;
-    protected override bool PlaysWith(int players) => players == 4;
+    protected override bool PlaysWith(int players) => players is 4 or 6;
     protected override bool Partners(int players) => true;
+
+    protected override string SideNames(CardTable t, int seat, Func<int, string> name) =>
+        t.Players == 6 ? $"{name(seat)}, {name(seat + 2)} and {name(seat + 4)}" : base.SideNames(t, seat, name);
 
     // Saved variant bits: 1 best of three, 2 four kings, 4 Juego Real.
     public static readonly string[] Variants = ["Eight kings · Single game", "Eight kings · Best of three",
         "Four kings · Single game", "Four kings · Best of three",
         "Eight kings · Juego Real", "Eight kings · Juego Real · Best of three",
-        "Four kings · Juego Real", "Four kings · Juego Real · Best of three"];
+        "Four kings · Juego Real", "Four kings · Juego Real · Best of three",
+        "Ten kings · Single game", "Ten kings · Best of three"];
     private static bool Real(CardTable t) => (t.Variant & 4) != 0;
     private static bool Four(CardTable t) => (t.Variant & 2) != 0;
     private static bool Match(CardTable t) => (t.Variant & 1) != 0;
 
     public enum Lance { Grande, Chica, Pares, Juego, Punto }
-    public const int Ask = 1, Discard = 2, Declare = 3, Betting = 4;
+    public const int Ask = 1, Discard = 2, Declare = 3, Betting = 4, Choose = 5;
     public const int Mus = 100, Cut = 101, Yes = 102, No = 103, Pass = 104, Fold = 105,
-        See = 106, Two = 107, Five = 108, Ordago = 109, Draw = 120;
+        See = 106, Two = 107, Five = 108, Ordago = 109, Reading = 110, Draw = 120;
     // Numbers 30..34 hold accepted bets, 35..39 the side paid on a fold (plus one),
     // 40..44 points actually paid, 45..49 the winning side plus one.
     private const int RoundAt = 20, Stake = 21, Previous = 22, Second = 23, Pairs = 24,
-        Games = 25, Seed = 26, Bettor = 27, Accepted = 30, Folded = 35, Paid = 40, Won = 45;
+        Games = 25, Seed = 26, Bettor = 27, Accepted = 30, Folded = 35, Paid = 40, Won = 45,
+        Choice = 50, Sudden = 56, OwnDiscard = 57;
+    // Older four-seat moves replaced cards in the next hand. Preserve their seeded replays.
+    protected override int DealVersionSlot(CardTable t) => t.Players == 4 && !Ten(t) ? OwnDiscard : -1;
     private static readonly int[] Deck = [.. Suited(1, 2, 3, 4, 5, 6, 7, 11, 12, 13)];
     public static Lance Round(CardTable t) => (Lance)t.Numbers[RoundAt];
     public static bool Showing(Board board) => CardTable.HasOpenHands(board);
-    public static int Mano(CardTable t) => (t.Dealer + 1) % 4;
+    public static int Mano(CardTable t) => (t.Dealer + 1) % t.Players;
     protected override bool IsSecretNumber(int number) => number == Seed;
     protected override int Winner(CardTable t) => Match(t)
         ? t.Score(2) == 2 ? 0 : t.Score(3) == 2 ? 1 : -1
@@ -49,10 +56,11 @@ public sealed partial class MusRules(Random random) : CardRules(random)
             t.SetScore(0, 0);
             t.SetScore(1, 0);
         }
-        t.Plates[4] = CardWords.Plate("points"); // Centre score panel
+        if (t.Players == 4) t.Plates[4] = CardWords.Plate("points");
+        else t.Piles[0] = 1; // Centre score panel, leaving all six plates free.
         t.Stock.AddRange(Shuffle(Deck, rng));
         t.Numbers[Seed] = rng.Next(1_000_000);
-        for (int i = 0; i < 16; i++) t.Hands[(Mano(t) + i) % 4].AddRange(Take(t.Stock, 1));
+        for (int i = 0; i < 4 * t.Players; i++) t.Hands[(Mano(t) + i) % t.Players].AddRange(Take(t.Stock, 1));
         t.Stage = Ask;
         t.Turn = Mano(t);
     }
@@ -100,7 +108,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     public static Hand Holding(CardTable t, int seat)
     {
         var h = t.Hands[seat];
-        return Evaluate(h[0], h[1], h[2], h[3], Four(t), Real(t));
+        return ReadAs(t, h[0], h[1], h[2], h[3], t.Numbers[Choice + seat] - 1);
     }
 
     // A replay packs (from + 1) * 10000 + to. Reserve offsets below 200 for
@@ -138,6 +146,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     {
         Ask => [Mus, Cut],
         Discard => Enumerable.Range(Draw + 1, 15).ToArray(),
+        Choose => Enumerable.Range(Reading, Jokers(t, t.Turn) + 1).ToArray(),
         Declare => [Holding(t, t.Turn).Key(Round(t)) > 0 ? Yes : No],
         Betting => t.Numbers[Stake] switch
         {
@@ -151,16 +160,16 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     };
 
     protected override bool Picks(CardTable t) => t.Stage == Discard;
-    protected override IReadOnlyList<int>? CardsOf(CardTable t, int code) => code is > Draw and < Custom
+    protected override IReadOnlyList<int>? CardsOf(CardTable t, int code) => code is > Draw and <= Draw + 15
         ? t.Hands[t.Turn].Where((_, k) => ((code - Draw) & (1 << k)) != 0).ToArray() : null;
 
-    private static void Replace(CardTable t, int mask)
+    private static void Replace(CardTable t, int seat, int mask)
     {
-        var h = t.Hands[t.Turn];
+        var h = t.Hands[seat];
         for (int k = 0; k < 4; k++)
         {
             if ((mask & (1 << k)) == 0) continue;
-            // With an empty stock the pack minus the four hands is exactly the muck.
+            // With an empty stock the pack minus all hands is exactly the muck.
             if (t.Stock.Count == 0)
                 t.Stock.AddRange(Shuffle(Deck.Except(t.Hands.SelectMany(x => x)), new Random(t.Numbers[Seed]++)));
             h[k] = t.Stock[^1];
@@ -181,9 +190,13 @@ public sealed partial class MusRules(Random random) : CardRules(random)
             case Cut:
                 Start(t, Lance.Grande);
                 return;
-            case > Draw and < Custom:
-                Replace(t, code - Draw);
+            case > Draw and <= Draw + 15:
+                Replace(t, t.Players == 4 && !Ten(t) && n[OwnDiscard] == 0 ? t.Turn : s, code - Draw);
                 if (t.Turn == Mano(t)) t.Stage = Ask;
+                return;
+            case >= Reading and <= Reading + 2:
+                Fix(t, s, code - Reading);
+                NextChoice(t);
                 return;
             case Yes or No:
                 int at = Round(t) == Lance.Pares ? Pairs : Games;
@@ -191,14 +204,14 @@ public sealed partial class MusRules(Random random) : CardRules(random)
                 t.Plates[s] = CardWords.Plate(code == Yes ? "yes" : "no");
                 if (t.Turn != Mano(t)) return;
                 if (at == Games && n[at] == 0) Start(t, Lance.Punto);
-                else if ((n[at] & 5) == 0 || (n[at] & 10) == 0) Advance(t);
+                else if ((n[at] & 0b010101) == 0 || (n[at] & 0b101010) == 0) Advance(t);
                 else t.Stage = Betting;
                 return;
             case Pass:
                 if (t.Turn == Mano(t)) Advance(t);
                 return;
             case Fold:
-                if (n[Second]++ == 0) { t.Turn = (s + 2) % 4; return; }
+                if (++n[Second] < t.Players / 2) { t.Turn = (s + 2) % t.Players; return; }
                 int side = n[Bettor] % 2;
                 n[Folded + r] = side + 1;
                 Pay(t, r, side, Math.Max(1, n[Previous]));
@@ -224,7 +237,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         t.Stage = round is Lance.Pares or Lance.Juego ? Declare : Betting;
         t.Numbers[RoundAt] = (int)round;
         t.Numbers[Stake] = t.Numbers[Previous] = t.Numbers[Second] = 0;
-        Array.Clear(t.Plates, 0, 4);
+        Array.Clear(t.Plates, 0, t.Players);
     }
 
     private void Advance(CardTable t)
@@ -238,7 +251,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         t.Numbers[Won + r] = side + 1;
         t.Numbers[Paid + r] += points;
         t.AddScore(side, points);
-        // Scores 2 and 3 survive the hand reset and count games for the two pairs.
+        // Scores 2 and 3 survive the hand reset and count games for the two teams.
         if (Match(t) && t.Score(side) >= 40)
         {
             t.AddScore(side + 2, 1);
@@ -248,17 +261,25 @@ public sealed partial class MusRules(Random random) : CardRules(random)
 
     private void Show(CardTable t, int sudden = -1)
     {
-        t.Open = 15;
+        t.Open = (1 << t.Players) - 1;
+        Array.Clear(t.Plates, 0, t.Players);
+        if (!Ten(t)) { Settle(t, sudden); return; }
+        t.Numbers[Sudden] = sudden + 1;
+        t.Turn = Mano(t);
+        NextChoice(t);
+    }
+
+    private static void Settle(CardTable t, int sudden)
+    {
         t.Stage = DealStage;
         t.Turn = t.Next(t.Dealer);
-        Array.Clear(t.Plates, 0, 4);
         for (int r = Math.Max(0, sudden); r <= t.Numbers[RoundAt]; r++)
         {
             var round = (Lance)r;
             int best = 0, side = -1;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < t.Players; i++)
             {
-                int s = (Mano(t) + i) % 4;
+                int s = (Mano(t) + i) % t.Players;
                 int key = Holding(t, s).Key(round);
                 if (key > best) { best = key; side = s % 2; }
             }
@@ -268,7 +289,8 @@ public sealed partial class MusRules(Random random) : CardRules(random)
             if (folded) side = t.Numbers[Folded + r] - 1;
             int points = t.Numbers[Accepted + r];
             if (!folded && points == 0 && round <= Lance.Chica) points = 1;
-            points += round == Lance.Punto ? 1 : Holding(t, side).Bonus(round) + Holding(t, side + 2).Bonus(round);
+            if (round == Lance.Punto) points++;
+            for (int s = side; s < t.Players; s += 2) points += Holding(t, s).Bonus(round);
             Pay(t, r, side, points);
             if (GameWinner(t) >= 0) break;
         }
@@ -277,6 +299,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     private static string Stakes(CardTable t) => t.Numbers[Stake] < 0 ? "Órdago" : $"{t.Numbers[Stake]}";
     protected override string Label(CardTable t, int code) => code switch
     {
+        >= Reading and <= Reading + 2 => ReadingLabel(t, code - Reading),
         Mus => "Mus", Cut => "No mus", Yes => $"Yes · {Round(t)}", No => $"No · {Round(t)}",
         Pass => "Pass", Fold => "Fold", See => "See", Ordago => "Órdago",
         Two or Five or >= Custom => (t.Numbers[Stake] == 0 ? "Bet " : "Raise +") + Amount(code),
@@ -286,11 +309,13 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         before.Stage == Betting ? $"{Round(before)} · {Label(before, code)}" : Label(before, code);
     protected override string Prompt(CardTable t, Func<int, string> name) => t.Stage switch
     {
-        Ask => "Ask to draw or stop mus.",
+        Choose => "Is your joker a king or an ace? One answer counts for every contest.",
+        Ask => "Ask to draw or stop mus." + (Ten(t) ? " The jacks of cups and coins are jokers." : ""),
         Discard => "Tap one to four cards to discard.",
         Declare => $"{Round(t)} · Declare your hand.",
         _ => $"{Round(t)} · {Stakes(t)} · " + (t.Numbers[Stake] == 0 ? "Pass or bet." :
-            t.Numbers[Second] == 1 ? "Partner folded. Your answer stands." :
+            t.Numbers[Second] == t.Players / 2 - 1 ? "You have the last word for your team." :
+            t.Numbers[Second] > 0 ? "One teammate folded. You can still answer." :
             t.Numbers[Stake] < 0 ? "Fold or see for the game." : "Fold, see or raise.")
     };
     protected override string ScoreText(CardTable t, Func<int, string> name) =>
@@ -300,5 +325,5 @@ public sealed partial class MusRules(Random random) : CardRules(random)
             ? $"{name(Mano(t))} deals next game." : $"Mano {name(Mano(t))}.");
     protected override string HandText(CardTable t, Func<int, string> name) => string.Join(" · ",
         Enumerable.Range(0, 5).Where(r => t.Numbers[Won + r] != 0)
-            .Select(r => $"{(Lance)r} {name(t.Numbers[Won + r] - 1)} & {name(t.Numbers[Won + r] + 1)} +{t.Numbers[Paid + r]}"));
+            .Select(r => $"{(Lance)r} {SideNames(t, t.Numbers[Won + r] - 1, name)} +{t.Numbers[Paid + r]}"));
 }

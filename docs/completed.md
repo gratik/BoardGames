@@ -5,6 +5,8 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 ## 2026-12-28
 
 - [x] **Orchard Echo for two** (2026-12-28): partners find 15 words together in 9, 10 or 11 turns, each seeing only their own side of the key. The partner can be a computer.
+- [x] **Mus, ten kings and six players** (2026-12-28): Eibar's two jokers, each fixed as a king or an ace when hands open, and two teams of three.
+- [x] **Mus, fresh cards went to the wrong hand** (2026-12-28): a discard replaced the next player's cards. New games are right; games already under way keep the old behaviour so that their moves replay the same.
 - [x] **Hanahuda, cutting and trading** (2026-12-28). Medium at every table and Hard with two or three players cut, deal to the field first and can trade a spare plain. Only the cutter remembers the last card.
 - [x] **Kharbga, exchanging stones** (2026-12-28). On either board the defender can offer a shell for two pebbles. Both players confirm by moving the marked stones, and the computers can ask and answer.
 - [x] **Reviews that could look ahead for ever** (2026-12-28): in Under the Log a side whose opponent is shut in may move to and fro without end. No line goes past 150 moves now, in any game.
