@@ -163,6 +163,7 @@ public static class GameSources
             [GameType.Tarok] = new("Pagat: Slovenian Tarok", "https://pagat.com/tarot/sltarok.html"),
             [GameType.Scopa] = new("Pagat: Scopa", "https://pagat.com/fishing/scopa.html"),
             [GameType.Chkobba] = new("Pagat: Chkobba", "https://pagat.com/fishing/scopa.html#chkobba"),
+            [GameType.PiDeng] = new("Pi Deng: a family's rules", "https://klaxonklaxoff.github.io/pi-deng.html"),
             [GameType.Casino] = new("Pagat: Casino", "https://pagat.com/fishing/casino.html"),
             [GameType.Durak] = new("Wikipedia: Durak", "https://en.wikipedia.org/wiki/Durak"),
             [GameType.Zsir] = new("Pagat: Zsírozás", "https://pagat.com/sedma/zsirozas.html"),

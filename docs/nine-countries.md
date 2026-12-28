@@ -12,7 +12,7 @@ Research of 28 December 2026 for Micronesia, Kiribati, Laos, Monaco, the Marshal
 | Timor-Leste | Kalik | Certain | Good | To build |
 | Vanuatu | Tika | Certain | Core certain, details missing | To build |
 | Monaco | Trente et quarante | Certain, as a casino game | Certain | Waits for Barry's answer |
-| Laos | Pi deng | One family's account | Fair | To build |
+| Laos | Pi deng | One family's account | Fair | Built, as Pi Deng |
 
 "Certain" means that a source we read says so in plain words.
 
@@ -80,7 +80,7 @@ Not in the source: what happens if a barred bet meets a second 31 après (our ch
 
 ## Laos: Pi deng
 
-**Source:** one family's rules, by a writer who found nothing else about the game: <https://klaxonklaxoff.github.io/pi-deng.html>. *Pi deng* means "red cards"; the parents also called it Make 10. Nothing else confirms that it is played in Laos.
+**Source:** one family's rules, by a writer who found nothing else about the game: <https://klaxonklaxoff.github.io/pi-deng.html>. *Pi deng* means "red cards"; the parents also called it Make 10. The page gives the name as Lao, but never says the family is from Laos, and nothing else confirms that it is played there. It also mentions a game for three without saying how it is dealt.
 **For the gaps:** Chinese Ten, a close relative, <https://www.pagat.com/fishing/chinten.html>.
 
 Sourced for pi deng: two players, 52 cards, ten each and twelve face up. Play a card and take a match, then turn one from the pile and take a match. Tens take tens, court cards take court cards. Three court cards of a kind or three tens in the first twelve go to the first player. What is left goes to the dealer, who plays last. Only red cards score: numbers their value, court cards 10, ace 20, or 30 with a nine. 105 or more wins.
