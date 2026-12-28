@@ -1,5 +1,10 @@
 // The handhelds that can be played. The start screen has its own list of them, in
 // Core/Handhelds/HandheldCatalog.cs; HandheldCatalogTests checks that the two agree.
 import flyingLessons from './games/flying-lessons.js';
+import hotPotatoes from './games/hot-potatoes.js';
+import windfall from './games/windfall.js';
+import honeyHeist from './games/honey-heist.js';
+import beaverBridge from './games/beaver-bridge.js';
+import cabbagePatrol from './games/cabbage-patrol.js';
 
-export const GAMES = [flyingLessons];
+export const GAMES = [flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol];

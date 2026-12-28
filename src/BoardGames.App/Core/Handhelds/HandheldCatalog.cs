@@ -19,5 +19,10 @@ public static class HandheldCatalog
     public static IReadOnlyList<Handheld> All { get; } =
     [
         new("flying-lessons", "Flying Lessons", "Two badgers, one blanket and a nest full of owlets who can’t fly yet."),
+        new("hot-potatoes", "Hot Potatoes", "Keep the campfire potatoes in the air, one hand to the next."),
+        new("windfall", "Windfall", "Apples roll down four gutters. One hedgehog, one basket."),
+        new("honey-heist", "Honey Heist", "Tiptoe under the bees, fill your sack at the hive, and get back to the cave."),
+        new("beaver-bridge", "Beaver Bridge", "Four gaps, one plank, and sheep that never look down."),
+        new("cabbage-patrol", "Cabbage Patrol", "A scarecrow with two brooms against five holes full of moles."),
     ];
 }

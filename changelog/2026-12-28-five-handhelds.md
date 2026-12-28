@@ -1,0 +1,5 @@
+- New: Hot Potatoes, a handheld: juggle the campfire potatoes from hand to hand
+- New: Windfall, a handheld: four gutters of rolling apples and one basket
+- New: Honey Heist, a handheld: tiptoe under the bees to the hive and back
+- New: Beaver Bridge, a handheld: plug the gaps before the sheep walk into them
+- New: Cabbage Patrol, a handheld: a scarecrow with two brooms against the moles

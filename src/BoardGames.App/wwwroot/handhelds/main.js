@@ -5,12 +5,29 @@ import { Screen } from './lcd.js';
 import { beep, muted, setMuted } from './beeps.js';
 
 const BEST = 'bg_handhelds_v1'; // { "<game id>": { a: 0, b: 0 } }; bg_ keys are in the progress file
-const KEYS = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right' };
+// How the buttons are laid out: two sides, or four corners (upper and lower, left and right).
+const PADS = {
+    sides: {
+        left: [['left', '◀', 'Left']],
+        right: [['right', '▶', 'Right']],
+        keys: { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right' },
+        tap: (x) => (x < 0.5 ? 'left' : 'right'),
+        help: 'Use the two round buttons, tap the left or right half of the screen, or press <kbd>←</kbd> <kbd>→</kbd> (or <kbd>A</kbd> <kbd>D</kbd>).',
+    },
+    corners: {
+        left: [['ul', '◤', 'Upper left'], ['ll', '◣', 'Lower left']],
+        right: [['ur', '◥', 'Upper right'], ['lr', '◢', 'Lower right']],
+        keys: { q: 'ul', a: 'll', p: 'ur', l: 'lr' },
+        tap: (x, y) => (y < 0.5 ? 'u' : 'l') + (x < 0.5 ? 'l' : 'r'),
+        help: 'Use the four round buttons, tap a corner of the screen, or press <kbd>Q</kbd> <kbd>A</kbd> on the left and <kbd>P</kbd> <kbd>L</kbd> on the right. The arrow keys work too, changing side or height.',
+    },
+};
 const DEMO_ENDS_AT = 60;
 
 const $ = (selector) => document.querySelector(selector);
 const wanted = new URLSearchParams(location.search).get('game');
 const handheld = GAMES.find((g) => g.id === wanted) ?? GAMES[0];
+const pads = PADS[handheld.pad ?? 'sides'];
 
 let screen;
 let game;
@@ -77,6 +94,13 @@ function finish() {
     const record = keep(lastMode, game.score);
     say(`Game over: ${game.score} ${game.score === 1 ? 'point' : 'points'}${record ? ', your best yet!' : '.'} Press Game ${lastMode.toUpperCase()} to play again.`);
     refresh();
+}
+
+/** The button a key stands for. With four corners, an arrow changes the side or the height and keeps the other. */
+function buttonFor(key) {
+    if (handheld.pad !== 'corners' || !key.startsWith('Arrow')) return pads.keys[key];
+    const [height, side] = game.corner;
+    return { ArrowUp: `u${side}`, ArrowDown: `l${side}`, ArrowLeft: `${height}l`, ArrowRight: `${height}r` }[key];
 }
 
 function press(button) {
@@ -147,11 +171,27 @@ function build() {
     screen = new Screen($('#screen'), handheld);
     $('#screen').setAttribute('aria-label', `${handheld.name}, the game's screen`);
 
-    for (const pad of document.querySelectorAll('.pad')) pushes(pad, () => press(pad.dataset.press));
-    // Tapping the screen's own left or right half does the same as the buttons.
+    $('#controls').innerHTML = pads.help; // our own text, above
+    for (const side of ['left', 'right']) {
+        for (const [button, sign, label] of pads[side]) {
+            const pad = Object.assign(document.createElement('button'), { type: 'button', className: `pad pad-${button}`, textContent: sign });
+            pad.dataset.press = button;
+            pad.setAttribute('aria-label', label);
+            pushes(pad, () => press(button));
+            $(`#pads-${side}`).append(pad);
+        }
+    }
+    for (const other of GAMES.filter((g) => g !== handheld)) {
+        const link = Object.assign(document.createElement('a'), { href: `?game=${other.id}` });
+        link.append(Object.assign(document.createElement('img'), { src: `/images/previews/handhelds/${other.id}.webp`, alt: '', width: 160, height: 100, loading: 'lazy' }), other.name);
+        const item = document.createElement('li');
+        item.append(link);
+        $('#more').append(item);
+    }
+    // Tapping the screen itself does the same as the buttons.
     pushes($('#screen'), (e) => {
         const box = $('#screen').getBoundingClientRect();
-        press(e.clientX < box.left + box.width / 2 ? 'left' : 'right');
+        press(pads.tap((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height));
     });
     $('#clock').addEventListener('click', showClock);
     $('#pause').addEventListener('click', pause);
@@ -165,7 +205,7 @@ function build() {
     addEventListener('keydown', (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-        const button = KEYS[key];
+        const button = buttonFor(key);
         if (button) {
             if (state === 'playing') e.preventDefault();
             if (!e.repeat) {
@@ -176,15 +216,13 @@ function build() {
             return;
         } else if (key === '1') start('a');
         else if (key === '2') start('b');
-        else if (key === 'p') pause();
         else if (key === ' ' && !e.target.closest('button, a, summary')) {
             e.preventDefault();
             if (state === 'playing' || state === 'paused') pause(); else start(lastMode);
         }
     });
     addEventListener('keyup', (e) => {
-        const button = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
-        if (button) document.querySelector(`.pad[data-press=${button}]`)?.classList.remove('is-down');
+        if (e.key.startsWith('Arrow') || e.key.length === 1) for (const pad of document.querySelectorAll('.pad.is-down')) pad.classList.remove('is-down');
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') pause(); });
 
