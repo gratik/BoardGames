@@ -83,6 +83,30 @@ public class HeritageChessTests
     }
 
     [Fact]
+    public void Ouk_APositionWithTheLeapLost_IsNotTheSameOne()
+    {
+        var rules = new MakrukRules();
+        var board = Position(rules, "Kd1 Nb1 Pd3", "Kh8 Rc8 Pa6", 1);
+        board.SetCount(At(rules, "d1"), 1); // the king may still leap
+        List<Board> positions = [board.Clone()];
+        void Round()
+        {
+            // The boat looks down the king's file, which ends its right, and both go back.
+            foreach (var (from, to, side) in new[] { ("b1", "c3", X), ("c8", "d8", O), ("c3", "b1", X), ("d8", "c8", O) })
+            {
+                Play(rules, board, from, to, side);
+                positions.Add(board.Clone());
+            }
+        }
+        Round();
+        Assert.Equal(0, board.GetCount(At(rules, "d1")));
+        Round();
+        Assert.Null(rules.CheckHistory(positions, X)); // the third time for the pieces, the second without the leap
+        Round();
+        Assert.Equal((GameResult.Draw, "Threefold repetition"), rules.CheckHistory(positions, X));
+    }
+
+    [Fact]
     public void Ouk_KingAndNeangLeapOnce_AndABoatEndsTheKingsRight()
     {
         var rules = new MakrukRules();

@@ -168,10 +168,11 @@ public abstract class HeritageChessRules : IGameRules, IHistoryAiMoveProvider, I
         return null;
     }
 
-    private static bool Same(Board a, Board b)
+    /// <summary>The same pieces on the same squares, with the same moves open to them: a lost right to leap makes a new position.</summary>
+    private bool Same(Board a, Board b)
     {
         for (int i = 0; i < a.CellCount; i++) if (a[i] != b[i] || a.GetPiece(i) != b.GetPiece(i)) return false;
-        return true;
+        return Snapshot(a).AsSpan().SequenceEqual(Snapshot(b));
     }
 
     /// <summary>A capture, a pawn move, a promotion or a piece put on the board: nothing before it can come round again.</summary>
