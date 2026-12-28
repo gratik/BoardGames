@@ -85,6 +85,14 @@ const PADS = {
         tap: (x, y) => (y < 0.5 ? 'u' : 'l') + (x < 0.5 ? 'l' : 'r'),
         help: 'Use the four round buttons, tap a corner of the screen, or press <kbd>Q</kbd> <kbd>A</kbd> on the left and <kbd>P</kbd> <kbd>L</kbd> on the right.',
     },
+    // A card table: the four buttons say what they do.
+    cards: {
+        left: [['card', 'Card', 'Card, or deal'], ['double', 'Double', 'Double']],
+        right: [['stand', 'Stand', 'Stand'], ['stake', 'Stake', 'Change the stake']],
+        keys: { c: 'card', ArrowRight: 'card', s: 'stand', ArrowLeft: 'stand', d: 'double', ArrowUp: 'double', b: 'stake', ArrowDown: 'stake' },
+        tap: (x) => (x < 0.5 ? 'card' : 'stand'),
+        help: 'Use the four round buttons, or press <kbd>C</kbd> for Card, <kbd>S</kbd> for Stand, <kbd>D</kbd> for Double and <kbd>B</kbd> for Stake. You can also tap the left half of the screen for Card and the right half for Stand.',
+    },
 };
 const DEMO_ENDS_AT = 60;
 
@@ -185,14 +193,14 @@ function draw() {
 /** The game playing itself behind the clock. */
 function demo(ms) {
     demoThinks += ms;
-    if (demoThinks > 140) {
+    if (demoThinks > (handheld.luck ? 1500 : 140)) {
         demoThinks = 0;
         const button = game.advise();
         if (button) game.press(button);
     }
     game.update(ms);
     game.sounds.length = 0;
-    if (game.over || game.score >= (handheld.demoLimit ?? DEMO_ENDS_AT)) game = handheld.create({ mode: 'a' });
+    if (game.over || (game.score >= (handheld.demoLimit ?? DEMO_ENDS_AT) && !handheld.luck)) game = handheld.create({ mode: 'a' });
 }
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -234,9 +242,9 @@ function build() {
     $('.device').classList.toggle('hose', handheld.pad === 'hose');
     $('#name').textContent = handheld.name;
     $('#tagline').textContent = handheld.tagline;
-    $('#about').textContent = handheld.like
+    $('#about').textContent = handheld.about ?? (handheld.like
         ? `Plays like ${handheld.like.name} (${handheld.like.year}), one of the first LCD pocket games. The name, story and drawings here are our own.`
-        : 'A new game of our own, made for a pocket LCD screen like those of the early 1980s.';
+        : 'A new game of our own, made for a pocket LCD screen like those of the early 1980s.');
     for (const text of handheld.how) $('#how').append(Object.assign(document.createElement('li'), { textContent: text }));
     for (const mode of ['a', 'b']) {
         $(`#about-${mode}`).textContent = handheld.games[mode];
@@ -258,7 +266,7 @@ function build() {
     $('#space-pauses').hidden = ' ' in pads.keys;
     for (const side of ['left', 'right']) {
         for (const [button, sign, label] of pads[side]) {
-            const pad = Object.assign(document.createElement('button'), { type: 'button', className: `pad pad-${button}`, textContent: sign });
+            const pad = Object.assign(document.createElement('button'), { type: 'button', className: `pad pad-${button}${sign.length > 1 ? ' pad-word' : ''}`, textContent: sign });
             pad.dataset.press = button;
             pad.setAttribute('aria-label', label);
             pushes(pad, () => press(button));

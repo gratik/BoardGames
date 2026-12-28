@@ -9,7 +9,7 @@ namespace BoardGames.Tests.Core.Cards;
 /// <summary>Brazil's Truco Paulista: trumps from a card turned up, stakes to 12, and the hands played at 11. Seat 0 deals first.</summary>
 public class TrucoBrazilTests(Xunit.Abstractions.ITestOutputHelper output)
 {
-    private const int Brazil = 6;
+    private const int Brazil = 6, Mineiro = 7;
     private readonly TrucoRules rules = new(new Random(612));
 
     private CardTable Play(CardTable t, params int[] codes)
@@ -246,9 +246,13 @@ public class TrucoBrazilTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData(Difficulty.Hard, Difficulty.Medium)]
-    [InlineData(Difficulty.Medium, Difficulty.Easy)]
-    public void TheStrongerLevelWins(Difficulty strong, Difficulty weak)
+    [InlineData(Brazil, Difficulty.Hard, Difficulty.Medium)]
+    [InlineData(Brazil, Difficulty.Medium, Difficulty.Easy)]
+    [InlineData(Mineiro, Difficulty.Hard, Difficulty.Medium)]
+    [InlineData(Mineiro, Difficulty.Medium, Difficulty.Easy)]
+    [InlineData(8, Difficulty.Hard, Difficulty.Medium)]
+    [InlineData(8, Difficulty.Medium, Difficulty.Easy)]
+    public void TheStrongerLevelWins(int variant, Difficulty strong, Difficulty weak)
     {
         const int Games = 4000;
         int won = 0;
@@ -256,9 +260,9 @@ public class TrucoBrazilTests(Xunit.Abstractions.ITestOutputHelper output)
         {
             var own = new TrucoRules(new Random(game));
             var luck = new Random(game / 2);
-            var t = Read(Dealt(own, 2, Brazil, luck.Next(CardRules.Seeds)));
+            var t = Read(Dealt(own, 2, variant, luck.Next(CardRules.Seeds)));
             int side = game % 2;
-            var board = Board(2, Brazil);
+            var board = Board(2, variant);
             t.Save(board);
             while (own.CheckResult(board) == GameResult.InProgress)
             {
@@ -271,10 +275,10 @@ public class TrucoBrazilTests(Xunit.Abstractions.ITestOutputHelper output)
                 own.Play(t, own.Decide(t, t.Turn == side ? strong : weak, new Random(luck.Next())));
                 t.Save(board);
             }
-            if (Read(board).Score(side) >= 12) Interlocked.Increment(ref won);
+            if (Read(board) is var end && end.Score(side) >= Target(end)) Interlocked.Increment(ref won);
         });
-        output.WriteLine($"{strong} beat {weak} in {won} of {Games}");
-        Assert.True(won > Games * 0.52, $"{won} of {Games}");
+        output.WriteLine($"{variant}: {strong} beat {weak} in {won} of {Games}");
+        Assert.True(won > Games * (variant == Mineiro ? 0.51 : 0.52), $"{won} of {Games}"); // Mineiro takes fewer hands, so luck counts for more
     }
 
     [Fact]

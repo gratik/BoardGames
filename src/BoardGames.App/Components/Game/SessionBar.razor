@@ -1,7 +1,7 @@
 @using BoardGames.App.ViewModels
 @if (Vm.LocalSeries is { } run && !Vm.ShowResetAnim && !Vm.IsOnline && Vm.SharedView == null)
 {
-    var totals = run.Standings(Vm.Engine.Result);
+    var totals = run.Standings(Vm.Engine.Result, Vm.Engine.EncajeLoser());
     var over = Vm.Engine.Result != GameResult.InProgress;
     <section class="session" aria-label="Scoreboard">
         <strong>@(run.Games.Length == 2 ? "Both sides" : "Game night") · @(run.Round+1)/@run.Games.Length</strong>

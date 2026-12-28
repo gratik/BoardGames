@@ -38,15 +38,20 @@ public sealed record GameNight(string[] Names, GameType[] Games, int Round, deci
 {
     public int Person(int seat) => (seat + Round) % Names.Length;
     public bool Last => Round + 1 == Games.Length;
-    public decimal[] Standings(GameResult result)
+    public decimal[] Standings(GameResult result, Player loser = Player.None)
     {
         var totals = Scores.ToArray();
-        if (result == GameResult.Draw)
+        if (loser != Player.None)
+        {
+            for (int seat = 0; seat < totals.Length; seat++)
+                if (seat != (int)loser - 1) totals[Person(seat)]++;
+        }
+        else if (result == GameResult.Draw)
             for (int i = 0; i < totals.Length; i++) totals[i] += 1m / totals.Length;
         else if (result.Winner() != Player.None) totals[Person((int)result.Winner() - 1)]++;
         return totals;
     }
 
-    public GameNight Next(GameResult result) =>
-        Last || result == GameResult.InProgress ? this : this with { Round = Round + 1, Scores = Standings(result) };
+    public GameNight Next(GameResult result, Player loser = Player.None) =>
+        Last || result == GameResult.InProgress ? this : this with { Round = Round + 1, Scores = Standings(result, loser) };
 }

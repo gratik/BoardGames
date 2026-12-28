@@ -36,7 +36,7 @@ function play(handheld, mode, seed, gap, target, look = () => { }, choose = (adv
     return game;
 }
 
-for (const handheld of GAMES) {
+for (const handheld of GAMES.filter((g) => !g.luck)) {
     for (const mode of ['a', 'b']) {
         const target = handheld.target ?? (handheld.memory && mode === 'a' ? 60 : 1200);
         test(`${handheld.name}, Game ${mode.toUpperCase()}: a quick player never has to miss`, () => {
@@ -1013,4 +1013,51 @@ test('Spill the Beans: the shortcuts run out of room long before active play', (
             else assert.ok(g.over && g.score < 25 && ms < 40000, name + ' seed ' + seed);
         }
     }
+});
+
+test('Shelf Life: only through a gap, 2 for a page, and the dictionary opens after the last', () => {
+    const game = named('shelf-life');
+    const shut = [0, 1, 2, 3, 4, 5].find((p) => !game.open(0, p));
+    game.place = shut;
+    game.press('up');
+    assert.equal(game.floor, 0);
+    game.place = [0, 1, 2, 3, 4, 5].find((p) => game.open(0, p));
+    game.pages = [`1-${game.place}`];
+    game.press('up');
+    assert.deepEqual([game.floor, game.score, game.pages.length], [1, 2, 0]);
+    assert.ok(game.lit().includes('bed'));
+    [game.floor, game.place] = [5, 4];
+    game.press('right');
+    assert.deepEqual([game.score, game.pages.length], [7, 4]);
+});
+
+test('Shelf Life: a librarian shows in the doorway first, then crosses the whole floor', () => {
+    const game = named('shelf-life');
+    [game.floor, game.rest] = [3, 999];
+    game.lamps = [{ floor: 0, way: 1, from: game.beats + 1 }];
+    const seen = [];
+    for (let i = 0; i < 9; i++) { seen.push(game.lit().find((id) => /^(door|lamp)-0/.test(id))); game.beats++; game.beat(); }
+    assert.deepEqual(seen, ['door-0-l', 'door-0-l', 'lamp-0-0', 'lamp-0-1', 'lamp-0-2', 'lamp-0-3', 'lamp-0-4', 'lamp-0-5', undefined]);
+});
+
+test('Odd Socks: the balcony wants both socks, and the washing carries the gecko off the end', () => {
+    const game = named('odd-socks');
+    [game.line, game.place, game.got] = [4, 2, 1];
+    game.press('up');
+    assert.equal(game.line, 4);
+    game.got = 3;
+    game.press('up');
+    assert.deepEqual([game.line, game.score], [5, 5]);
+    game.update(700);
+    assert.deepEqual([game.line, game.got], [0, 0], 'fresh washing, from the ground');
+    for (const l of game.lines) l.clothes.fill(true);
+    game.line = 1;
+    for (let i = 0; i < 30 && !game.misses; i++) game.beat();
+    assert.deepEqual([game.misses, game.missed], [1, ['fallen']]);
+});
+
+test('Odd Socks: the last cloud is a miss', () => {
+    const game = named('odd-socks');
+    for (let i = 0; i < 100 && !game.misses; i++) game.beat();
+    assert.deepEqual(game.missed, ['rain']);
 });

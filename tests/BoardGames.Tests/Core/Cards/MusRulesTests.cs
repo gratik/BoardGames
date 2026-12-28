@@ -10,7 +10,7 @@ using static BoardGames.App.Core.Services.Cards.MusRules;
 
 namespace BoardGames.Tests.Core.Cards;
 
-public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
+public partial class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private readonly MusRules rules = new(new Random(312));
     [Theory]
@@ -137,12 +137,15 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
     [Theory]
     [InlineData(4)]
     [InlineData(6)]
+    [InlineData(3)]
+    [InlineData(5)]
     public void AllGamesFinish(int players)
     {
-        Assert.Equal(12, Variants.Length);
+        Assert.Equal(14, Variants.Length);
         foreach (var level in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard })
         for (int variant = 0; variant < Variants.Length; variant++)
         {
+            if (!GameCatalog.Get(GameType.Mus).PlayerCountsFor(variant).Contains(players)) continue;
             var board = CardTestKit.Board(players, variant);
             for (int step = 0; rules.CheckResult(board) == GameResult.InProgress; step++)
             {
@@ -897,6 +900,10 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData(9, 6)]
     [InlineData(10, 4)]
     [InlineData(11, 6)]
+    [InlineData(12, 3)]
+    [InlineData(12, 5)]
+    [InlineData(13, 3)]
+    [InlineData(13, 5)]
     public async Task OnlineRoomMasksHandsAndPickedSlotsEvenDuringReplay(int variant, int players = 4)
     {
         var e = Engine();
@@ -905,8 +912,9 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
         for (int i = 1; i <= players; i++) room.SeatKey((Player)i,$"key{i}",$"name{i}",$"tab{i}");
         Assert.False(await room.MoveAsync(Player.None,1007,CardTable.StockCell));
         Assert.True(await room.MoveAsync(Player.X,1007,CardTable.StockCell));
-        for (int i = 0; i < players; i++)
-            Assert.True(await room.MoveAsync(e.CurrentPlayer,CardRules.CodeFrom + Mus,0));
+        if (variant != 13)
+            for (int i = 0; i < players; i++)
+                Assert.True(await room.MoveAsync(e.CurrentPlayer,CardRules.CodeFrom + Mus,0));
         int cell = CardTable.HandCell(1,0);
         Assert.False(await room.MoveAsync(Player.X,-1,cell));
         Assert.True(await room.MoveAsync(Player.O,-1,cell));

@@ -1,0 +1,1 @@
+- New: The Magpie's Table, a two-screen handheld: blackjack for play buttons against a magpie, twenty hands a game

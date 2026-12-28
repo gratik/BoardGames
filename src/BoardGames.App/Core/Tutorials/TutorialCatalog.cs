@@ -1245,7 +1245,7 @@ public static class TutorialCatalog
             Play("Deal four cards each. The seat to your right speaks first."),
             Say("Mus asks for a draw. One refusal starts Grande for high cards, then Chica for low cards, Pares and Juego."),
             Play("Back your side or pass. With eight or ten kings, threes are kings and twos are aces. With ten, choose each joker’s rank when hands open."),
-            Say("If both sides accept an órdago, this one contest decides the game. " + Finish),
+            Say("You can raise after a partner sees. A seen órdago decides the game at once. " + Finish),
         ]),
         new(GameType.Botifarra,
         [
@@ -1489,6 +1489,15 @@ public static class TutorialCatalog
 
     /// <summary>The tutorial for <paramref name="game"/>, if there is one.</summary>
     public static Tutorial? For(GameType game) => Tutorials.GetValueOrDefault(game);
+
+    public static Tutorial Encaje { get; } = new(GameType.Mus,
+    [
+        Say("Play for yourself. Shed all 15 stones. The last player with stones loses."),
+        Play("Deal the cards. Play goes to the right."),
+        Say("With four cards you can ask for a draw. With five, discard one face down."),
+        Play("Back a strong hand. If you see a bet and have the worst hand, you take the whole pot."),
+        Say("The four contests use the same cards. You can see with your last stone. " + Finish),
+    ]);
 
     public static Tutorial OrchardPartners { get; } = new(GameType.OrchardEcho,
     [

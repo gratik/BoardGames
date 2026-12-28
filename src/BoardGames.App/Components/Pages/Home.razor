@@ -44,14 +44,15 @@ else
         <div class="card game-card @(ViewModel.ShowShake ? "shake" : null)">
 @if (ShowResultCard)
 {
+    var loser = ViewModel.Engine.EncajeLoser();
     var winnerSide = ViewModel.Engine.Result.Winner();
     var winner = winnerSide == Player.None ? null : ViewModel.NameOf(winnerSide);
     var moves = ViewModel.Engine.MoveHistory.Count;
     <div class="result-card @(ViewModel.Engine.Result.IsShared() ? "result-crew" : winner is null ? "result-draw" : winnerSide == Player.X ? "result-x" : "result-o")"
          role="dialog" aria-labelledby="result-title" aria-live="polite"
-         style="--result-color:@((ViewModel.Engine.Result == GameResult.SharedWin ? "#288264" : ViewModel.Engine.Result == GameResult.SharedLoss ? "#c34e24" : winnerSide == Player.None ? ViewModel.PlayerXColor : ViewModel.ColourOf(winnerSide)))">
+         style="--result-color:@((loser != Player.None ? ViewModel.ColourOf(loser) : ViewModel.Engine.Result == GameResult.SharedWin ? "#288264" : ViewModel.Engine.Result == GameResult.SharedLoss ? "#c34e24" : winnerSide == Player.None ? ViewModel.PlayerXColor : ViewModel.ColourOf(winnerSide)))">
         <button class="result-close" aria-label="Close" title="Close" @onclick="DismissResult">✕</button>
-        <div class="result-emblem" aria-hidden="true">@(ViewModel.Engine.Result == GameResult.SharedWin ? "🏆" : ViewModel.Engine.Result == GameResult.SharedLoss ? "🔥" : winner is null ? "🤝" : ViewModel.IsSolo && winnerSide == Player.O ? "↻" : "🏆")</div>
+        <div class="result-emblem" aria-hidden="true">@(loser != Player.None ? "🃏" : ViewModel.Engine.Result == GameResult.SharedWin ? "🏆" : ViewModel.Engine.Result == GameResult.SharedLoss ? "🔥" : winner is null ? "🤝" : ViewModel.IsSolo && winnerSide == Player.O ? "↻" : "🏆")</div>
         <div class="result-body">
             <h2 id="result-title" class="result-title">@ViewModel.ResultTitle</h2>
             <p class="result-meta">
@@ -65,7 +66,7 @@ else
             </p>
             @if (ViewModel.LocalSeries is { Last: true } series)
             {
-                var scores = series.Standings(ViewModel.Engine.Result);
+                var scores = series.Standings(ViewModel.Engine.Result, loser);
                 <p>Overall · @string.Join(" · ",series.Names.Select((name,i) => $"{name} {scores[i]:0.##}"))</p>
             }
             @if (ViewModel.FriendChallenge is { } challenge)
@@ -624,7 +625,7 @@ else
         <StatsPanel @ref="_statsPanel" ActiveMode="ViewModel.Mode" OnReset="ViewModel.ResetRecordsAsync" />
         <ProgressPanel Progress="ViewModel.ShownProgress" Game="ViewModel.SelectedGame" Expanded="ViewModel.ShowAchievements" OnToggle="ViewModel.ToggleAchievements" OnRewards="ViewModel.ToggleRewards" />
         <MoveHistory History="ViewModel.Engine.MoveHistory"
-                     Outcome="@(ViewModel.SecretHomeworlds && ViewModel.Engine.Result != GameResult.InProgress ? ViewModel.ResultTitle : null)"
+                     Outcome="@((ViewModel.SecretHomeworlds || ViewModel.Engine.EncajeLoser() != Player.None) && ViewModel.Engine.Result != GameResult.InProgress ? ViewModel.ResultTitle : null)"
                      Game="ViewModel.SelectedGame"
                      Movers="ViewModel.Engine.MoveMovers"
                      HostName="@ViewModel.NameOf(Player.None)"

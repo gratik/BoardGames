@@ -1,0 +1,2 @@
+- New: Acorn Alley, a two-screen handheld: a squirrel's pinball, aimed by how long you let the chestnut roll
+- New: Exact Change, a two-screen handheld: take the right coins off the belt and ring the bell when the price is met

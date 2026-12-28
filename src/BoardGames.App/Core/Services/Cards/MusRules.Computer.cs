@@ -16,6 +16,7 @@ public sealed partial class MusRules
 
     internal static int Decide(CardTable t, Difficulty level, Random rng, bool allowSignal = true)
     {
+        if (Encaje(t)) return DecideEncaje(t, level, rng);
         if (t.Stage == Choose) return BestReading(t);
         int me = t.Turn;
         var own = Holding(t, me);
@@ -52,6 +53,14 @@ public sealed partial class MusRules
 
         double p = Chance(t, own, rng, hard ? 48 : easy ? 6 : 16);
         int stake = t.Numbers[Stake], us = t.Score(me % 2), them = t.Score(1 - me % 2);
+        // A partner has already covered the stake. Raise only for extra value.
+        if (PendingSee(t))
+        {
+            if (hard && p > .94 && them >= 30 && us + stake < 40) return Ordago;
+            if (!easy && stake < 14 && us + stake < 40 && p > (hard ? .68 : .86))
+                return hard && p > .8 ? Five : Two;
+            return See;
+        }
         // Let a partner with a reply left judge a close bet from their exact cards.
         bool informed = Signals(t) && PartnerSignal(t, t.Players / 2 - 1);
         if (!hard && informed && stake != 0 && p < .75 && PartnerSignal(t, t.Players / 2 - 1 - t.Numbers[Second]))

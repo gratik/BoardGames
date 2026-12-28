@@ -1,0 +1,107 @@
+// The Magpie's Table, run in Node with no browser: node --test tests/handhelds/*.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import table, { MagpiesTable, total, START, HANDS } from '../../src/BoardGames.App/wwwroot/handhelds/games/magpies-table.js';
+
+function seeded(seed) {
+    return () => {
+        seed = (seed + 0x6D2B79F5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+const [A, SIX, SEVEN, EIGHT, NINE, TEN, KING] = [0, 5, 6, 7, 8, 9, 12];
+
+/** A hand from a pack stacked in the order it is dealt: two for you, two for the magpie, then the draws. */
+function stacked(cards, mode = 'a') {
+    const game = new MagpiesTable({ mode });
+    game.shuffle = () => [...cards].reverse();
+    game.press('card');
+    return game;
+}
+const wait = (game, ms) => { for (let t = 0; t < ms; t += 20) game.update(20); };
+
+test('hands add up, with an ace at eleven only while it fits', () => {
+    assert.deepEqual(total([A, KING]), { points: 21, soft: true });
+    assert.deepEqual(total([A, A + 13, NINE]), { points: 21, soft: true });
+    assert.deepEqual(total([A, KING, SIX]), { points: 17, soft: false });
+    assert.deepEqual(total([TEN, KING, SIX]), { points: 26, soft: false });
+});
+
+test('a shuffled pack is the 52 cards, once each', () => {
+    const game = new MagpiesTable({ rng: seeded(4) });
+    assert.deepEqual(game.shuffle().sort((a, b) => a - b), Array.from({ length: 52 }, (_, i) => i));
+});
+
+test('a blackjack pays one and a half, and draws with another', () => {
+    const won = stacked([A, KING, NINE, SEVEN]);
+    assert.equal(won.result, 'blackjack');
+    assert.equal(won.score, START + 15);
+    const drawn = stacked([A, KING, A + 13, TEN]);
+    assert.equal(drawn.result, 'draw');
+    assert.equal(drawn.score, START);
+    assert.equal(stacked([KING, NINE, A, TEN]).result, 'lose');
+});
+
+test('the magpie draws to 16, stands on a soft 17, and pays when she goes over', () => {
+    const over = stacked([TEN, EIGHT, TEN + 13, SIX, KING]);
+    over.press('stand');
+    wait(over, 3000);
+    assert.equal(over.result, 'win');
+    assert.equal(over.score, START + 10);
+    const stands = stacked([TEN, EIGHT, A, SIX, KING]);
+    stands.press('stand');
+    wait(stands, 3000);
+    assert.equal(stands.dealer.length, 2);
+    assert.equal(stands.result, 'win');
+});
+
+test('going over loses at once, and doubling takes one card for twice the stake', () => {
+    const bust = stacked([TEN, SIX, NINE, SEVEN, KING]);
+    bust.press('card');
+    assert.equal(bust.result, 'lose');
+    assert.equal(bust.score, START - 10);
+    const doubled = stacked([SIX, 4, TEN, SEVEN, KING]);
+    doubled.press('double');
+    wait(doubled, 3000);
+    assert.equal(doubled.you.length, 3);
+    assert.equal(doubled.score, START + 20);
+});
+
+test('in Game B dithering stands; in Game A the table waits', () => {
+    const quick = stacked([TEN, SIX, TEN + 13, SEVEN], 'b');
+    wait(quick, 13_000);
+    assert.equal(quick.result, 'lose');
+    const slow = stacked([TEN, SIX, TEN + 13, SEVEN]);
+    wait(slow, 13_000);
+    assert.equal(slow.stage, 'yours');
+});
+
+test('her second card stays hidden, and out of her total, until you stand', () => {
+    const lit = stacked([TEN, SIX, NINE, SEVEN]).lit();
+    assert.ok(lit.includes('her-back-1'));
+    assert.ok(!lit.some((id) => id.startsWith('her-rank-1')));
+    assert.ok(!lit.some((id) => id.startsWith('her-total-0')));
+});
+
+test('whole games end, never owe buttons, light only what is drawn, and are close to fair', () => {
+    const { segments } = table.art();
+    let sum = 0;
+    const games = 400;
+    for (let seed = 1; seed <= games; seed++) {
+        const game = table.create({ mode: 'a', rng: seeded(seed) });
+        for (let t = 0; t < 600_000 && !game.over; t += 200) {
+            game.update(200);
+            const button = game.advise();
+            if (button) game.press(button);
+            assert.ok(game.score >= 0);
+            for (const id of game.lit()) assert.ok(id in segments, id);
+        }
+        assert.ok(game.over && game.hand <= HANDS);
+        sum += game.score;
+    }
+    // The house has a small edge: about a stake or two in twenty hands of 10, not more.
+    assert.ok(Math.abs(sum / games - START) < 20, `average ${sum / games}`);
+});

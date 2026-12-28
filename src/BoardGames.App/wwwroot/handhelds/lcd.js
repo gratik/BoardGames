@@ -22,6 +22,19 @@ export const BARS = {
 };
 export const DIGITS = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
 
+/** Segments for a small number of a game's own, somewhere on its screen; numberLit says which to light. */
+export function numberSegments(name, x, y, count) {
+    return Object.fromEntries(Array.from({ length: count }, (_, i) => Object.entries(BARS)
+        .map(([bar, d]) => [`${name}-${i}-${bar}`, `<g transform="translate(${x + i * 21} ${y})">${ink(d)}</g>`])).flat());
+}
+
+export function numberLit(name, n, count) {
+    return [...String(n).padStart(count)].flatMap((c, i) => (c === ' ' ? [] : [...DIGITS[+c]].map((bar) => `${name}-${i}-${bar}`)));
+}
+
+/** A figure cut out of something dark, about 16 by 30 before it is scaled. */
+export const figure = (n) => [...DIGITS[n]].map((bar) => gap(BARS[bar])).join('');
+
 /** The screen of one handheld, inside an svg element. */
 export class Screen {
     constructor(svg, game) {
@@ -31,6 +44,7 @@ export class Screen {
         const digits = [0, 1, 2, 3].map((i) => `<g transform="translate(${score[0] + i * 21 + (i > 1 ? 8 : 0)} ${score[1]})">`
             + Object.entries(BARS).map(([bar, d]) => `<g class="seg" data-seg="digit-${i}-${bar}">${ink(d)}</g>`).join('') + '</g>').join('');
         const colon = `<g class="seg" data-seg="colon" transform="translate(${score[0] + 40} ${score[1]})">${ink('M0 8h5v5h-5zM0 18h5v5h-5z')}</g>`;
+        // A game of luck has no misses to mark.
         const marks = !misses ? '' : [0, 1, 2].map((i) => `<g class="seg" data-seg="miss-${i}" transform="translate(${misses[0] + i * 28} ${misses[1]})">${game.missMark}</g>`).join('');
         // tall turns the single pane upright without adding a hinge.
         const width = game.tall ? HEIGHT : WIDTH;

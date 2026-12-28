@@ -47,7 +47,11 @@ public sealed class CardTable
     public int Variant { get; private init; }
 
     /// <summary>The game's numbers; those from <see cref="Free"/> on are its own. Any of them may be negative.</summary>
-    public int[] Numbers { get; private init; } = new int[NumberCount];
+    public int[] Numbers { get; private init; } = new int[NumberCount + ExtraCount];
+    // Additional public counters fit in the five unused columns to the right
+    // of each row. Keep the original counter, card and stock offsets intact.
+    private const int ExtraCount = 12;
+    private static int ExtraCell(int k) => TableStart + Columns + k / 5 * Size + k % 5;
     public List<int>[] Hands { get; private init; } = [];
     /// <summary>The cards on the table by slot, −1 for none.</summary>
     public int[] Table { get; private init; } = new int[TableSlots];
@@ -170,7 +174,7 @@ public sealed class CardTable
         Open = 0;
         Aside = -1;
         for (int s = 0; s < MaxSeats; s++) Numbers[VoidAt + s] = 0;
-        Array.Clear(Numbers, Free, NumberCount - Free);
+        Array.Clear(Numbers, Free, Numbers.Length - Free);
     }
 
     public void ClearTable()
@@ -207,6 +211,7 @@ public sealed class CardTable
         bool doubled = board.GetCount(DoubledCell) > 0;
         var t = new CardTable(doubled ? 4 : board.Players, board.Variant) { Doubled = doubled };
         for (int k = 0; k < NumberCount; k++) t.Numbers[k] = Unfold(board.GetCount(NumberStart + k));
+        for (int k = 0; k < ExtraCount; k++) t.Numbers[NumberCount + k] = Unfold(board.GetCount(ExtraCell(k)));
         for (int k = 0; k < Cards; k++) t.Where[k] = board.GetCount(WhereStart + k);
         for (int k = Cards; k < TwoPacks; k++) t.Where[k] = board.GetCount(ExtraWhere + k - Cards);
         for (int k = 0; k < StockSlots && board.GetCount(StockStart + k) > 0; k++) t.Stock.Add(board.GetCount(StockStart + k) - 1);
@@ -228,6 +233,7 @@ public sealed class CardTable
     public void Save(Board board)
     {
         for (int k = 0; k < NumberCount; k++) board.SetCount(NumberStart + k, Fold(Numbers[k]));
+        for (int k = 0; k < ExtraCount; k++) board.SetCount(ExtraCell(k), Fold(Numbers[NumberCount + k]));
         for (int k = 0; k < Cards; k++) board.SetCount(WhereStart + k, Where[k]);
         for (int k = Cards; k < TwoPacks; k++) board.SetCount(ExtraWhere + k - Cards, Where[k]);
         for (int k = 0; k < StockSlots; k++) board.SetCount(StockStart + k, k < Stock.Count ? Stock[k] + 1 : 0);

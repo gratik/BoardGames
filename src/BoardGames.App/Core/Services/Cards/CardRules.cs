@@ -78,6 +78,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     protected virtual bool Picks(CardTable t) => false;
     /// <summary>Whether only one card is picked at a time, to choose among what it can do.</summary>
     protected virtual bool PicksOne => false;
+    protected virtual bool SinglePick(CardTable t) => PicksOne;
     /// <summary>Whether the cards picked are the ones a code plays; a game may let equal cards stand in for each other.</summary>
     protected virtual bool PickFits(CardTable t, int code, IReadOnlyList<int> cards) => t.Picked.SetEquals(cards);
     /// <summary>The order of a hand, lowest first.</summary>
@@ -105,17 +106,21 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
 
     // ── The board ───────────────────────────────────────────────────
 
-    private bool Valid(Board board) => board.Size == Size && board.Depth == 1 && PlaysWith(board.Players);
+    protected virtual bool Valid(Board board) => board.Size == Size && board.Depth == 1 && PlaysWith(board.Players);
     protected static int SeatOf(Player p) => (int)p - 1;
 
     public bool ArePartners(Board board, Player a, Player b) => Valid(board) && Partners(CardTable.Load(board)) && SeatOf(a) % 2 == SeatOf(b) % 2;
 
     // A separate range in the recorded deal move keeps old seeded replays deterministic.
     protected virtual int DealVersionSlot(CardTable t) => -1;
+    protected virtual int DealLimit(CardTable t) => DealVersionSlot(t) >= 0 ? CodeFrom : DealFrom + Seeds;
+    protected virtual int FirstDeal(CardTable t) => DealVersionSlot(t) >= 0 ? DealFrom + Seeds : DealFrom;
+    protected virtual void ClearForDeal(CardTable t, int seed) => t.Clear();
     private int NewDeal(CardTable t)
     {
+        if (t.HandNo == 0) return Random.Next(FirstDeal(t), DealLimit(t));
         int slot = DealVersionSlot(t);
-        return slot >= 0 && (t.HandNo == 0 || t.Numbers[slot] != 0)
+        return slot >= 0 && t.Numbers[slot] != 0
             ? DealFrom + Seeds + Random.Next(CodeFrom - DealFrom - Seeds) : DealFrom + Random.Next(Seeds);
     }
 
@@ -155,7 +160,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     public IReadOnlyList<int> GetAvailableMoves(Board board, Player player)
     {
         if (!Turn(board, player, out var t)) return [];
-        if (t.Stage == DealStage) return [DealVersionSlot(t) >= 0 && t.HandNo == 0 ? DealFrom + Seeds : DealFrom];
+        if (t.Stage == DealStage) return [t.HandNo == 0 ? FirstDeal(t) : DealFrom];
         if (Picks(t)) return [-1];
         var from = Moves(t).Select(c => MoveOf(t, c).From).Distinct().ToList();
         var hand = t.Hands[t.Turn];
@@ -177,7 +182,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
     {
         if (!Turn(board, player, out var t)) return [];
-        if (t.Stage == DealStage) return from >= DealFrom && from < (DealVersionSlot(t) >= 0 ? CodeFrom : DealFrom + Seeds) ? [CardTable.StockCell] : [];
+        if (t.Stage == DealStage) return from >= DealFrom && from < DealLimit(t) ? [CardTable.StockCell] : [];
         if (from == -1) return Picks(t) ? Enumerable.Range(0, t.Hands[t.Turn].Count).Select(k => CardTable.HandCell(t.Turn, k)).ToList() : [];
         if (ExtraDestinations(t, from) is { } extra) return extra;
         from = First(t, from);
@@ -193,7 +198,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
             int card = t.Hands[t.Turn][CardTable.HandSlot(to)];
             if (!t.Picked.Remove(card))
             {
-                if (PicksOne) t.Picked.Clear();
+                if (SinglePick(t)) t.Picked.Clear();
                 t.Picked.Add(card);
             }
         }
@@ -208,12 +213,12 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
         t.Save(board);
     }
 
-    private void DealFromSeed(CardTable t, int seed)
+    internal void DealFromSeed(CardTable t, int seed)
     {
         int dealer = t.HandNo == 0 ? t.Turn : NextDealer(t);
         int slot = DealVersionSlot(t);
         bool modern = slot >= 0 && (t.HandNo == 0 ? seed >= Seeds : t.Numbers[slot] != 0);
-        t.Clear();
+        ClearForDeal(t, seed);
         if (modern) t.Numbers[slot] = 1;
         seed %= Seeds;
         t.Dealer = dealer;
@@ -225,7 +230,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     /// <summary>Who deals the next hand; the deal passes to the left.</summary>
     protected virtual int NextDealer(CardTable t) => t.Next(t.Dealer);
 
-    private void Sort(CardTable t)
+    internal void Sort(CardTable t)
     {
         foreach (var hand in t.Hands) hand.Sort((a, b) => SortKey(t, a).CompareTo(SortKey(t, b)));
     }
@@ -280,7 +285,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
         return Winner(t) switch { -1 => GameResult.InProgress, -2 => GameResult.Draw, var seat => ((Player)(seat + 1)).WinFor() };
     }
 
-    public string? DescribeResult(Board board, Func<Player, string> name)
+    public virtual string? DescribeResult(Board board, Func<Player, string> name)
     {
         if (CheckResult(board) == GameResult.InProgress) return null;
         var t = CardTable.Load(board);
@@ -308,7 +313,10 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
         if (b.Stage == DealStage) return b.HandNo == 0 ? "shuffles and deals" : "deals the next hand";
         var a = CardTable.Load(after);
         string text = Tell(b, a, CodeOf(b, from, to));
-        return a.Stage == DealStage ? Trim($"{text}. {HandText(a, Seat)}") : text;
+        if (a.Stage != DealStage) return text;
+        string summary = HandText(a, Seat);
+        if (Type == GameType.Mus) return summary.Length == 0 ? text : $"{text} · {summary}";
+        return Trim($"{text}. {summary}");
     }
 
     public string? DescribePhase(Board board, Player toMove) => DescribePhase(board, toMove, p => Seat(SeatOf(p)));
@@ -336,6 +344,8 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     public string Label(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
         string who = owner == Player.None ? "" : Capital(Seat(SeatOf(owner)));
+        if (Type == GameType.Mus && cell == 5 && count > 0 && CardWords.PlateText(count, Pack).StartsWith("pot ", StringComparison.Ordinal))
+            return CardWords.PlateText(count, Pack);
         if (CardTable.IsPlate(cell)) return count > 0 ? $"{who}: {CardWords.PlateText(count, Pack)}" : "No call";
         if (CardTable.IsPile(cell)) return count > 0 ? $"{who} has won {count}" : "Nothing won";
         if (cell == CardTable.StockCell) return count > 0 ? $"Stock, {Count(count, "card")} left" : "No stock";

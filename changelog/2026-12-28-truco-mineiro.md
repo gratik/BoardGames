@@ -1,0 +1,1 @@
+- New: Truco has a second Brazilian rule set, Truco Mineiro, where the four trumps are always the same

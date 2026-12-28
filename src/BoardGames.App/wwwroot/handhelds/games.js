@@ -28,9 +28,14 @@ import cupsAndSorcery from './games/cups-and-sorcery.js';
 import octopusAhoy from './games/octopus-ahoy.js';
 import pieNoon from './games/pie-noon.js';
 import spillTheBeans from './games/spill-the-beans.js';
+import acornAlley from './games/acorn-alley.js';
+import exactChange from './games/exact-change.js';
+import magpiesTable from './games/magpies-table.js';
 import hoseThere from './games/hose-there.js';
 import billCollector from './games/bill-collector.js';
 import bears from './games/let-sleeping-bears-lie.js';
+import shelfLife from './games/shelf-life.js';
+import oddSocks from './games/odd-socks.js';
 import whale from './games/thar-she-blows.js';
 import goose from './games/wild-goose-chase.js';
 import bats from './games/bats-in-the-belfry.js';
@@ -42,5 +47,9 @@ export const GAMES = [
     dandelionDrop, shortOrder, hippoPost, fleaCircus, jamRaid, goatsToBed,
     kettlesOn, popcornNight, cheeseOClock, mindTheCat, snowBusiness,
     freeRange, cupsAndSorcery, octopusAhoy, pieNoon, spillTheBeans,
-    hoseThere, billCollector, bears, whale, goose, bats, pop,
+    acornAlley, exactChange, magpiesTable,
+    hoseThere, billCollector, bears,
+    shelfLife, oddSocks,
+    whale, goose,
+    bats, pop,
 ];
