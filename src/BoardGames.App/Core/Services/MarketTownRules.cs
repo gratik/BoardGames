@@ -23,14 +23,14 @@ public sealed class MarketTownRules(Random random) : TableGame(random)
     public MarketTownRules() : this(new Random()) { }
 
     public const int Size = 40, PlayedCells = 4 * Size + 10, PileCells = 8 * Size, State = 9 * Size, Packs = 10 * Size, PackRoom = 3 * Size, UsedCells = 22 * Size;
-    private const int PhaseCell = State, ActorCell = State + 1, ActionsCell = State + 2, BuysCell = State + 3, CoinsCell = State + 4, CountCell = State + 5, TurnOfCell = State + 6, SeedCell = State + 7, KindCells = State + 10, Piles = 17;
+    private const int PhaseCell = State, ActorCell = State + 1, ActionsCell = State + 2, BuysCell = State + 3, CoinsCell = State + 4, CountCell = State + 5, TurnOfCell = State + 6, SeedCell = State + 7, KindCells = State + 10, Piles = 17, FirstKinds = 16;
     public const int DoneFrom = 10_000;
 
     public static readonly int[] PlayerCounts = [2, 3, 4];
-    public static readonly string[] Variants = ["First market", "Another market each time"];
+    public static readonly string[] Variants = ["First market", "Another market each time", "Market with new cards"];
     private static readonly int[] FirstMarket = [Cart, Watchdog, Inn, Stall, Workshop, Schoolhouse, Bailiff, Carpenter, MarketHall, Academy];
     public static readonly string[] Names = ["", "Penny", "Florin", "Crown", "Cottage", "Manor", "Castle", "Rumour", "Bonfire", "Pedlar's Cart", "Watchdog", "Inn", "Stall", "Workshop", "Goldsmith", "Schoolhouse", "Bailiff", "Carpenter",
-        "Market Hall", "Academy", "Fair", "Town Council", "Gossip", "Mint"];
+        "Market Hall", "Academy", "Fair", "Town Council", "Gossip", "Mint", "Back Street", "Procession", "Village Green", "Landlady", "Storehouse", "Pickpocket"];
 
     public override GameType Type => GameType.MarketTown;
     protected override int GridSize => Size;
@@ -109,9 +109,17 @@ public sealed class MarketTownRules(Random random) : TableGame(random)
 
     protected override void Deal(Board board, Random rng)
     {
-        var market = board.Variant == 0 ? FirstMarket : [.. Shuffled(Kinds - Bonfire + 1, rng).Take(10).Select(i => Bonfire + i)];
+        var market = board.Variant switch { 0 => FirstMarket, 1 => [.. Shuffled(FirstKinds, rng).Take(10).Select(i => Bonfire + i)], _ => WithNewCards(rng) };
         board.SetCount(SeedCell, 1 + rng.Next(1_000_000_000));
         Write(board, TownDeck.Deal(PlayersIn(board), market, rng));
+    }
+
+    /// <summary>Ten of all the action cards, at least three of them from the six that came later.</summary>
+    private static int[] WithNewCards(Random rng)
+    {
+        var kinds = Shuffled(Kinds - Bonfire + 1, rng).Select(i => Bonfire + i).ToList();
+        var some = kinds.Where(k => k >= BackStreet).Take(3).ToList();
+        return [.. some, .. kinds.Except(some).Take(7)];
     }
 
     protected override void AddMoves(Board board, Player player, List<(int From, int To)> into)
@@ -211,6 +219,7 @@ public sealed class MarketTownRules(Random random) : TableGame(random)
             Phase.Gain => $"Take a card that costs up to {d.Count} from the market. It is free.",
             Phase.Recoin => "Click a penny to make it a florin, or a florin to make it a crown.",
             Phase.Hand => $"{name((Player)(d.Turn + 1))} sends the bailiff. Discard down to three cards.",
+            Phase.Drop => $"Discard {Counted.Of(d.Count, "more card")} from your hand.",
             _ => null
         };
     }

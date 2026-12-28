@@ -2,17 +2,19 @@
 import { startBoard, speckle, slab, plate, swapPieces, flyIn, backPattern, roundRect, text, wrap } from './kit.js';
 
 const N = 40, PLAYED = 4 * N + 10, KINDS = 9 * N + 10, W = 22.4, D = 17, CARD = 2.14;
-const NAMES = ['', 'Penny', 'Florin', 'Crown', 'Cottage', 'Manor', 'Castle', 'Rumour', 'Bonfire', "Pedlar's Cart", 'Watchdog', 'Inn', 'Stall', 'Workshop', 'Goldsmith', 'Schoolhouse', 'Bailiff', 'Carpenter', 'Market Hall', 'Academy', 'Fair', 'Town Council', 'Gossip', 'Mint'];
-const COST = [0, 0, 3, 6, 2, 5, 8, 0, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5];
-const DOES = ['', '1 coin', '2 coins', '3 coins', '1 point', '3 points', '6 points', '−1 point', 'Get rid of up to four cards', '+1 action. Swap cards for new ones', 'Draw 2. Keeps Bailiff and Gossip away', 'Draw 1, +2 actions', '+1 buy, 2 coins', 'Take a card up to 4',
-    'Give up a penny for 3 coins', 'Draw 3', '2 coins. Others keep three cards', 'Turn a card into one up to 2 dearer', 'Draw 1, +1 action, +1 buy, 1 coin', 'Draw 2, +1 action', '+2 actions, +1 buy, 2 coins', 'Draw 4, +1 buy. Others draw 1', 'Draw 2. Others get a Rumour', 'Penny to florin, or florin to crown'];
-const ART = ['', '🪙', '💰', '👑', '🛖', '🏡', '🏰', '💬', '🔥', '🛒', '🐕', '🍺', '⛺', '🔨', '💍', '🏫', '📜', '🪚', '🏛️', '🎓', '🎪', '⚖️', '🗣️', '🏭'];
-const hue = k => k <= 3 ? '#b98a1e' : k <= 6 ? '#3f7d43' : k === 7 ? '#6b3f86' : k === 10 ? '#3a6ea0' : k === 16 || k === 22 ? '#a03f34' : '#6d6455';
+const NAMES = ['', 'Penny', 'Florin', 'Crown', 'Cottage', 'Manor', 'Castle', 'Rumour', 'Bonfire', "Pedlar's Cart", 'Watchdog', 'Inn', 'Stall', 'Workshop', 'Goldsmith', 'Schoolhouse', 'Bailiff', 'Carpenter', 'Market Hall', 'Academy', 'Fair', 'Town Council', 'Gossip', 'Mint',
+    'Back Street', 'Procession', 'Village Green', 'Landlady', 'Storehouse', 'Pickpocket'];
+const COST = [0, 0, 3, 6, 2, 5, 8, 0, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 3, 4, 3, 4, 3, 4];
+const DOES = ['', '1 coin', '2 coins', '3 coins', '1 point', '3 points', '6 points', '−1 point', 'Get rid of up to four cards', '+1 action. Swap cards for new ones', 'Draw 2. In hand, stops red cards', 'Draw 1, +2 actions', '+1 buy, 2 coins', 'Take a card up to 4',
+    'Give up a penny for 3 coins', 'Draw 3', '2 coins. Others keep three cards', 'Turn a card into one up to 2 dearer', 'Draw 1, +1 action, +1 buy, 1 coin', 'Draw 2, +1 action', '+2 actions, +1 buy, 2 coins', 'Draw 4, +1 buy. Others draw 1', 'Draw 2. Others get a Rumour', 'Penny to florin, or florin to crown',
+    '+2 actions. No action in hand: draw 2', '2 coins. As 3rd action: +1 card, +1 action', 'Draw 1, +1 action. Worth 1 point', '+1 buy. Cottage for 4 coins, or take one', 'Draw 3, +1 action, then discard 3', '2 coins. Others discard a penny'];
+const ART = ['', '🪙', '💰', '👑', '🛖', '🏡', '🏰', '💬', '🔥', '🛒', '🐕', '🍺', '⛺', '🔨', '💍', '🏫', '📜', '🪚', '🏛️', '🎓', '🎪', '⚖️', '🗣️', '🏭', '🏘️', '🎺', '🌳', '👵', '📦', '🧤'];
+const hue = k => k <= 3 ? '#b98a1e' : k <= 6 || k === 26 ? '#3f7d43' : k === 7 ? '#6b3f86' : k === 10 ? '#3a6ea0' : k === 16 || k === 22 || k === 29 ? '#a03f34' : '#6d6455';
 
 function where(i) {
     const row = Math.floor(i / N), c = i % N;
     if (row < 4) return { kind: 'hand', seat: row + 1, k: c };
-    if (row === 4 && c > 10 && c < 34) return { kind: 'played', k: c - 10 };
+    if (row === 4 && c > 10 && c < N) return { kind: 'played', k: c - 10 };
     if (row < 8) return c < 6 && c !== 4 ? { kind: ['pack', 'used', 'top', 'points', '', 'size'][c], seat: row - 3 } : null;
     return row === 8 && c < 17 ? { kind: 'pile', k: c } : null;
 }
@@ -61,7 +63,7 @@ function drawCard(ctx, k, w, h, left) {
     ctx.fillStyle = '#fff8e6'; roundRect(ctx, 9 * u, 24 * u, 82 * u, h - 34 * u, 6 * u); ctx.fill();
     text(ctx, NAMES[k], 50 * u, 14.5 * u, (NAMES[k].length > 11 ? 11.5 : 14) * u, '#fff');
     ctx.fillStyle = '#000'; ctx.font = `${36 * u}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ART[k], 50 * u, 46 * u);
-    wrap(ctx, DOES[k], 50 * u, 75 * u, 76 * u, (DOES[k].length < 12 ? 14 : 10.6) * u, '#2a2016', { weight: 700 });
+    wrap(ctx, DOES[k], 50 * u, (DOES[k].length > 26 ? 71 : 75) * u, (DOES[k].length > 26 ? 80 : 76) * u, (DOES[k].length < 12 ? 14 : DOES[k].length > 26 ? 9.2 : 10.6) * u, '#2a2016', { weight: 700 });
     const badge = (x, s, fill, ink) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, h - 14 * u, 11 * u, 0, 7); ctx.fill(); text(ctx, s, x, h - 13 * u, 14 * u, ink); };
     badge(16 * u, `${COST[k]}`, '#e6bc3f', '#3a2804');
     if (left !== undefined) { badge(84 * u, `${left}`, '#2f2a24', '#fff'); if (!left) { ctx.fillStyle = 'rgba(40,35,30,0.62)'; ctx.fillRect(0, 0, w, h); text(ctx, 'sold out', 50 * u, h / 2, 20 * u, '#fff'); } }

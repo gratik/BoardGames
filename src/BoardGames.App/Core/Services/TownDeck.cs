@@ -12,24 +12,26 @@ public sealed class TownDeck
 {
     public const int Penny = 1, Florin = 2, Crown = 3, Cottage = 4, Manor = 5, Castle = 6, Rumour = 7,
         Bonfire = 8, Cart = 9, Watchdog = 10, Inn = 11, Stall = 12, Workshop = 13, Goldsmith = 14, Schoolhouse = 15, Bailiff = 16, Carpenter = 17,
-        MarketHall = 18, Academy = 19, Fair = 20, Council = 21, Gossip = 22, Mint = 23, Kinds = 23, MostInHand = 40;
+        MarketHall = 18, Academy = 19, Fair = 20, Council = 21, Gossip = 22, Mint = 23, BackStreet = 24, Procession = 25, VillageGreen = 26, Landlady = 27, Storehouse = 28, Pickpocket = 29,
+        Kinds = 29, MostInHand = 40;
 
-    public static readonly int[] Cost = [0, 0, 3, 6, 2, 5, 8, 0, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5];
-    public static readonly int[] Points = [0, 0, 0, 0, 1, 3, 6, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    public static readonly int[] Cost = [0, 0, 3, 6, 2, 5, 8, 0, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 3, 4, 3, 4, 3, 4];
+    public static readonly int[] Points = [0, 0, 0, 0, 1, 3, 6, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0];
     /// <summary>What an action gives at once: cards, actions, buys and coins.</summary>
     private static readonly (int Cards, int Actions, int Buys, int Coins)[] Gives =
     [
         default, default, default, default, default, default, default, default,
         (0, 0, 0, 0), (0, 1, 0, 0), (2, 0, 0, 0), (1, 2, 0, 0), (0, 0, 1, 2), (0, 0, 0, 0), (0, 0, 0, 0), (3, 0, 0, 0), (0, 0, 0, 2), (0, 0, 0, 0),
-        (1, 1, 1, 1), (2, 1, 0, 0), (0, 2, 1, 2), (4, 0, 1, 0), (2, 0, 0, 0), (0, 0, 0, 0)
+        (1, 1, 1, 1), (2, 1, 0, 0), (0, 2, 1, 2), (4, 0, 1, 0), (2, 0, 0, 0), (0, 0, 0, 0),
+        (0, 2, 0, 0), (0, 0, 0, 2), (1, 1, 0, 0), (0, 0, 1, 0), (3, 1, 0, 0), (0, 0, 0, 2)
     ];
 
     /// <summary>
     /// Act: play action cards. Market: buy. The rest are choices a card asks for: Toss (discard any number, then draw as
     /// many), Burn (get rid of up to four), Rebuild (get rid of one for a better one), Gain (take a card up to a price),
-    /// Recoin (a coin for the next better one) and Hand (another player discards down to three).
+    /// Recoin (a coin for the next better one), Hand (another player discards down to three) and Drop (discard so many).
     /// </summary>
-    public enum Phase { Act = 0, Market = 1, Toss = 2, Burn = 3, Rebuild = 4, Gain = 5, Recoin = 6, Hand = 7, Over = 8 }
+    public enum Phase { Act = 0, Market = 1, Toss = 2, Burn = 3, Rebuild = 4, Gain = 5, Recoin = 6, Hand = 7, Over = 8, Drop = 9 }
     /// <summary>Card: a card of one's own hand. Pile: one of the market's. Done: finished with this.</summary>
     public enum Kind { Card, Pile, Done }
     public readonly record struct Move(Kind Kind, int What = 0);
@@ -74,11 +76,12 @@ public sealed class TownDeck
     public static bool IsCoin(int k) => k is >= Penny and <= Crown;
     public static bool IsAction(int k) => k >= Bonfire;
     public int HandSize(int p) => Hand[p].Sum();
+    private static int ActionsIn(int[] cards) { int n = 0; for (int k = Bonfire; k <= Kinds; k++) n += cards[k]; return n; }
     public int CardsOf(int p, int k) => Hand[p][k] + Used[p][k] + Pack[p].Count(c => c == k) + (p == Turn ? Played[k] : 0);
     public int Score(int p)
     {
         int sum = 0;
-        for (int k = Cottage; k <= Rumour; k++) sum += Points[k] * CardsOf(p, k);
+        for (int k = Cottage; k <= Kinds; k++) if (Points[k] != 0) sum += Points[k] * CardsOf(p, k);
         return sum;
     }
 
@@ -114,7 +117,7 @@ public sealed class TownDeck
             case Phase.Act: list.Add(new(Kind.Done)); Cards(IsAction); break;
             case Phase.Market: list.Add(new(Kind.Done)); Piles(Coins); break;
             case Phase.Toss or Phase.Burn: list.Add(new(Kind.Done)); Cards(_ => true); break;
-            case Phase.Rebuild or Phase.Hand: Cards(_ => true); break;
+            case Phase.Rebuild or Phase.Hand or Phase.Drop: Cards(_ => true); break;
             case Phase.Gain: Piles(Count); break;
             case Phase.Recoin: list.Add(new(Kind.Done)); Cards(k => k is Penny or Florin && Supply[k + 1] > 0); break;
         }
@@ -142,6 +145,7 @@ public sealed class TownDeck
             case Phase.Gain: Take(p, k); Now = Phase.Act; break;
             case Phase.Recoin: if (m.Kind == Kind.Card) { Hand[p][k]--; Supply[k + 1]--; Hand[p][k + 1]++; } Now = Phase.Act; break;
             case Phase.Hand: Discard(p, k); if (HandSize(p) <= 3) NextToDiscard(); break;
+            case Phase.Drop: Discard(p, k); if (--Count == 0) Now = Phase.Act; break;
         }
         Settle();
     }
@@ -167,6 +171,11 @@ public sealed class TownDeck
             case Bailiff: Actor = Turn; NextToDiscard(); break;
             case Council: for (int q = 0; q < N; q++) if (q != p) Draw(q, 1, rng); break;
             case Gossip: for (int i = 1; i < N; i++) { int q = (p + i) % N; if (Hand[q][Watchdog] == 0) Take(q, Rumour); } break;
+            case BackStreet: if (ActionsIn(Hand[p]) == 0) Draw(p, 2, rng); break;
+            case Procession: if (ActionsIn(Played) >= 3) { Actions++; Draw(p, 1, rng); } break;
+            case Landlady: if (Hand[p][Cottage] > 0) { Discard(p, Cottage); Coins += 4; } else Take(p, Cottage); break;
+            case Storehouse: if (any) (Now, Count) = (Phase.Drop, Math.Min(3, HandSize(p))); break;
+            case Pickpocket: for (int q = 0; q < N; q++) if (q != p && Hand[q][Penny] > 0 && Hand[q][Watchdog] == 0) Discard(q, Penny); break;
         }
         Settle();
     }
@@ -214,7 +223,7 @@ public sealed class TownDeck
     // ── How a sensible player plays ─────────────────────────────────
 
     /// <summary>The order in which to play actions: first those that give an action back.</summary>
-    private static readonly int[] PlayOrder = [Inn, Academy, MarketHall, Fair, Cart, Gossip, Council, Schoolhouse, Goldsmith, Bailiff, Mint, Bonfire, Watchdog, Stall, Carpenter, Workshop];
+    private static readonly int[] PlayOrder = [Inn, Academy, MarketHall, Fair, VillageGreen, Storehouse, Cart, BackStreet, Gossip, Council, Schoolhouse, Goldsmith, Landlady, Bailiff, Pickpocket, Mint, Bonfire, Watchdog, Stall, Carpenter, Workshop, Procession];
     private static bool Ends(int k) => Gives[k].Actions == 0;
 
     /// <summary>
@@ -247,7 +256,7 @@ public sealed class TownDeck
             case Rumour: return -10;
             case Bonfire: return own[Bonfire] == 0 && Turns[p] < 4 ? 4 : -1;
             case Cart: return 1.2 * early;
-            case Watchdog: return (Sold[Gossip] || Sold[Bailiff] ? 2.2 : 1.4) * fits * early;
+            case Watchdog: return (Sold[Gossip] || Sold[Bailiff] || Sold[Pickpocket] ? 2.2 : 1.4) * fits * early;
             case Inn: return (ends - more >= 2 ? 4.4 : 2) * early;
             case Stall: return 2.4 * fits * early;
             case Workshop: return 1.8 * fits * early;
@@ -260,6 +269,12 @@ public sealed class TownDeck
             case Fair: return (ends > 0 ? 5.6 : 4.8) * early;
             case Council: return 5.6 * fits * early;
             case Gossip: return (Supply[Rumour] > 3 ? 7.4 : 4.4) * (own[Gossip] < 2 ? fits : 0.4) * early;
+            case BackStreet: return (ends - more >= 1 ? 4.2 : 2.8) * early;
+            case Procession: return 4.2 * fits * early;
+            case VillageGreen: return 3.4 * early + (left <= 3 ? 3.7 : 0);
+            case Landlady: return (own[Landlady] == 0 ? 4.9 : 2) * fits * early;
+            case Storehouse: return (own[Storehouse] < 2 ? 4.3 : 2) * early;
+            case Pickpocket: return (own[Pickpocket] == 0 ? 4.9 : 3.4) * fits * early;
             default: return own[Mint] == 0 ? 5 * fits * early : 0.5;
         }
     }
@@ -277,8 +292,12 @@ public sealed class TownDeck
         switch (Now)
         {
             case Phase.Act:
+                // From the third action on a procession costs nothing. A back street waits while there are actions enough for the rest.
+                if (hand[Procession] > 0 && ActionsIn(Played) >= 2) return new(Kind.Card, Procession);
+                int others = hand[BackStreet] > 0 ? ActionsIn(hand) - hand[BackStreet] : 0;
                 foreach (int k in PlayOrder)
-                    if (hand[k] > 0 && !(k == Goldsmith && hand[Penny] == 0) && !(k == Carpenter && Least(c => Waste(c) ? 0 : 5 + Cost[c]) is var c && c == 0)) return new(Kind.Card, k);
+                    if (hand[k] > 0 && !(k == Goldsmith && hand[Penny] == 0) && !(k == Carpenter && Least(c => Waste(c) ? 0 : 5 + Cost[c]) is var c && c == 0)
+                        && !(k == BackStreet && others > 0 && Actions > others)) return new(Kind.Card, k);
                 return new(Kind.Done);
             case Phase.Market: return Best(Coins) is var buy and > 0 ? new(Kind.Pile, buy) : new(Kind.Done);
             case Phase.Toss: for (int k = Cottage; k <= Rumour; k++) if (hand[k] > 0) return new(Kind.Card, k); return new(Kind.Done);
