@@ -20,6 +20,24 @@
         }
     </div>
 
+    @if (Engine.GameType == GameType.Picnic && IsHumanTurn() && ViewBoard.GetCount(PicnicRules.Offer) != 0)
+    {
+        <div class="picnic-offer">
+            <strong>Choose one card from the pack. The others go back.</strong>
+            @for (int k = 0; k < 4; k++)
+            {
+                int cell = PicnicRules.Offer + k;
+                int card = ViewBoard.GetCount(cell);
+                if (card == 0) break;
+                <button type="button" disabled="@(card == PicnicRules.ShoppingList)" class="@(IsHint(cell) ? "suggested" : null)"
+                        @onclick="() => HandleCellClick(cell)">
+                    <span aria-hidden="true">@PicnicRules.Glyphs[card]</span>
+                    @PicnicRules.Names[card]
+                </button>
+            }
+        </div>
+    }
+
     <div class="@ContainerClass" @ref="_boardContainer" @onkeydown="HandleKeyDown" aria-describedby="@_helpId">
         <p id="@_helpId" class="board-keys-help">Arrow keys move between squares; Enter or Space plays; Escape drops a selected piece.</p>
         @{ var seen = SeenBoard; var canClick = HumanClickable(); }
@@ -35,12 +53,16 @@
                 }
                 <div class="board" role="grid" aria-label="@($"Game board layer {currentLayer + 1}")"
                      style="@BoardGridStyle">
-                    @for (int row = Engine.GameType == GameType.ConnectFour ? BoardGames.App.Core.Services.ConnectFourRules.FirstRow(Engine.Board) : 0; row < BoardShape.Rows(Engine.GameType, Engine.Board.Size); row++)
+                    @for (int row = Engine.GameType == GameType.ConnectFour ? BoardGames.App.Core.Services.ConnectFourRules.FirstRow(Engine.Board) : 0; row < DisplayRows; row++)
                     {
                         <div role="row" class="board-row">
                         @for (int col = 0; col < Columns; col++)
                         {
-                            var index = currentLayer * Engine.Board.Size * Engine.Board.Size + row * Engine.Board.Size + col;
+                            // Append just the sixth hand and blanket. Shopping choices have their own buttons.
+                            bool sixth = Engine.GameType == GameType.Picnic && row >= 8;
+                            var index = sixth ? PicnicRules.Sixth + (row - 8) * Columns + col
+                                : currentLayer * Engine.Board.Size * Engine.Board.Size + row * Engine.Board.Size + col;
+                            if (sixth && index > PicnicRules.GainCell(Player.P6)) break;
                             var resetClass = ShowResetAnim && ViewBoard[index] == Player.None ? "cell-reset" : string.Empty;
                             if (Flat && Chequered && (row + col) % 2 == 1) resetClass += " cell-dark"; // printed: the dark squares
                             AiMoveEvaluation? aiEval = GetAiEval(index);
@@ -224,6 +246,8 @@
 
     private string BoardGridStyle => $"grid-template-columns: repeat({Columns}, 1fr);";
 
+    private int DisplayRows => Engine.GameType == GameType.Picnic && ViewBoard.Players == 6 ? 10 : BoardShape.Rows(Engine.GameType, Engine.Board.Size);
+
     /// <summary>Columns in play (Take the Brain leaves the grid's last column unused).</summary>
     private int Columns => BoardShape.Columns(Engine.GameType, Engine.Board.Size);
 
@@ -372,6 +396,7 @@
         if (ReplayBoard is not null || InputLocked) return false;
         if (Engine.Result != GameResult.InProgress) return false;
         if (Engine.Mode == GameMode.CvC) return false;
+        if (Engine.GameType == GameType.Picnic && Engine.Mode == GameMode.Online && Engine.CurrentPlayer != PlayerSide) return false;
         if (Engine.Mode == GameMode.PvC && Engine.CurrentPlayer != PlayerSide) return false;
         return true;
     }
