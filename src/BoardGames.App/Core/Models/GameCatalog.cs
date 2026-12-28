@@ -527,7 +527,7 @@ public static class GameCatalog
             Variants: LastMarbleRules.Variants.Select(v => new GameVariant(v, LastMarbleRules.Size)).ToList()),
         new(GameType.PennyDrops, "The Penny Drops", typeof(PennyDropsRules), PennyDropsRules.Size,
             Icon: "🪙", Tagline: "Turn the wheels and drop your pennies to the bottom first. But the same wheels turn on the other side too. In the family of Downfall",
-            Variants: PennyDropsRules.Variants.Select(v => new GameVariant(v, PennyDropsRules.Size)).ToList()),
+            Variants: PennyDropsRules.Variants.Select((v, i) => new GameVariant(v, PennyDropsRules.Size, i == 6 ? [2, 4] : null)).ToList()),
         new(GameType.FaceFacts, "Face Facts", typeof(FaceFactsRules), FaceFactsRules.Size,
             Icon: "🧐", Tagline: "Glasses? A beard? A hat? Ask yes-or-no questions to find who the other player is hiding, with a new cast every game. In the family of Guess Who",
             Variants: FaceFactsRules.Variants.Select(v => new GameVariant(v, FaceFactsRules.Size)).ToList()),

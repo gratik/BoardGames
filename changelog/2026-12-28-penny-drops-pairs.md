@@ -1,0 +1,1 @@
+- New: The Penny Drops can be played with two colours each, ten pennies a side, by two players or two pairs.

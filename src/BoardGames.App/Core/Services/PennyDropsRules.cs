@@ -15,31 +15,38 @@ namespace BoardGames.App.Core.Services;
 /// 16×16 grid. Rows 0 to 4: the first side's wheels, rows 5 to 9 the second's, columns 0 to 11 the clock places as
 /// that side sees them (<see cref="PennyTable"/>): a mark where there is a notch, a pawn for a penny in it (count = its
 /// number). Column 12 is the wheel itself, clicked to turn it. Rows 10 and 11: how far to turn it, clockwise and
-/// anticlockwise, as the one turning sees it. Rows 12 and 13: each side's pennies waiting at the top, and how many are home.
+/// anticlockwise, as the one turning sees it. Rows 12 and 13: each side's pennies waiting at the top, and how many are home (with
+/// two colours, the second five wait after that, and then comes how many of those home are copper).
 /// Rows 14 and 15: how the wheels stand, the last turn, and which turns drop something (<see cref="OpenCells"/>).
 /// </para>
 /// </summary>
-public sealed class PennyDropsRules(Random random) : TableGame(random), IConcealing
+public sealed class PennyDropsRules(Random random) : TableGame(random), IConcealing, IPartnerships
 {
     public PennyDropsRules() : this(new Random()) { }
 
     public const int Size = 16, Each = PennyTable.Pennies, W = PennyTable.Wheels, Clicks = PennyTable.MostClicks,
         HubColumn = PennyTable.Clock, TurnCells = 10 * Size, WaitCells = 12 * Size, HomeColumn = 5,
+        CopperHomeColumn = 11, Ten = 2 * Each,
         StandCells = 14 * Size, RestCell = StandCells + 5, QuietCell = StandCells + 6, CountCell = StandCells + 7, LastTurnCell = StandCells + 8,
         SetupCell = StandCells + 9, LostCell = StandCells + 10,
         OpenCells = 15 * Size, QuietLimit = 12, LongestGame = 100;
+    /// <summary>The turns after which a game is counted: twice as many with twice the pennies.</summary>
+    public static int Longest(Board board) => TwoColours(board) ? 2 * LongestGame : LongestGame;
     /// <summary>Encoded "from" of putting a penny next in the other side's line: + its number.</summary>
     public const int LineUpFrom = 5_000;
 
-    public static readonly string[] Variants = ["First to the bottom", "In order, 1 to 5", "Far side hidden", "In order, far side hidden", "In order, the other side lines up your pennies", "In order, and one home out of order loses"];
+    public static readonly string[] Variants = ["First to the bottom", "In order, 1 to 5", "Far side hidden", "In order, far side hidden", "In order, the other side lines up your pennies", "In order, and one home out of order loses", "Two colours each, in order"];
     private static readonly string[] WheelNames = ["top left", "top right", "middle", "bottom left", "bottom right"];
 
     public override GameType Type => GameType.PennyDrops;
     protected override int GridSize => Size;
-    protected override int MostPlayers => 2;
+    protected override int MostPlayers => 4;
     protected override string DealLabel => "Set the wheels";
 
-    public static bool InOrder(Board board) => board.Variant is 1 or 3 or 4 or 5;
+    public static bool InOrder(Board board) => board.Variant is 1 or 3 or 4 or 5 or 6;
+    public static bool TwoColours(Board board) => board.Variant == 6;
+    public static bool InPairs(Board board) => board.Variant == 6 && board.Players == 4;
+    public static int CountOf(Board board) => TwoColours(board) ? Ten : Each;
     /// <summary>Before the first turn, each side chooses the order the other's pennies start in.</summary>
     public static bool LinesUp(Board board) => board.Variant == 4;
     public static bool Strict(Board board) => board.Variant == 5;
@@ -47,15 +54,17 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
 
     // ── Where things lie ────────────────────────────────────────────
 
-    private static int SideOf(Player p) => p == Player.O ? 1 : 0;
+    public static int SideOf(Player p) => ((int)p - 1) % 2;
+    public bool ArePartners(Board board, Player a, Player b) => IsValidBoard(board) && InPairs(board) && a != b && a != Player.None && b != Player.None && SideOf(a) == SideOf(b);
     private static Player PlayerOf(int side) => side == 0 ? Player.X : Player.O;
     /// <summary>A place on a wheel's face, both as that side sees them.</summary>
     public static int PlaceCell(int side, int wheel, int at) => (side * W + wheel) * Size + at;
     /// <summary>The wheel itself, clicked by the side whose face it is on.</summary>
     public static int WheelCell(int side, int wheel) => PlaceCell(side, wheel, HubColumn);
     public static int TurnCell(bool clockwise, int clicks) => TurnCells + (clockwise ? 0 : Size) + clicks - 1;
-    public static int WaitCell(int side, int place) => WaitCells + side * Size + place;
+    public static int WaitCell(int side, int place) => WaitCells + side * Size + (place < HomeColumn ? place : place + 1);
     public static int HomeCell(int side) => WaitCells + side * Size + HomeColumn;
+    public static int CopperHomeCell(int side) => WaitCells + side * Size + CopperHomeColumn;
 
     private static bool IsWheel(int cell) => cell >= 0 && cell < TurnCells && cell % Size == HubColumn;
     private static bool IsTurn(int cell) => cell >= TurnCells && cell < WaitCells && cell % Size < Clicks;
@@ -69,12 +78,20 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
 
     public static PennyTable Read(Board board)
     {
-        var t = new PennyTable { InOrder = InOrder(board), Strict = Strict(board), Resting = board.GetCount(RestCell) - 1, Turn = SideOf(ToAct(board)) };
+        var t = new PennyTable
+        {
+            InOrder = InOrder(board),
+            TwoColours = TwoColours(board),
+            Strict = Strict(board),
+            Resting = board.GetCount(RestCell) - 1,
+            Turn = SideOf(ToAct(board))
+        };
         for (int w = 0; w < W; w++) t.SetWheel(w, board.GetCount(StandCells + w));
         for (int side = 0; side < 2; side++)
         {
             t.SetHome(side, board.GetCount(HomeCell(side)));
-            for (int k = 0; k < Each; k++) t.SetWaiting(side, k, board.GetCount(WaitCell(side, k)));
+            t.SetCopperHome(side, TwoColours(board) ? board.GetCount(CopperHomeCell(side)) : 0);
+            for (int k = 0; k < CountOf(board); k++) t.SetWaiting(side, k, board.GetCount(WaitCell(side, k)));
             for (int w = 0; w < W; w++)
                 for (int at = 0; at < PennyTable.Clock; at++)
                     if (board.GetPiece(PlaceCell(side, w, at)) == PieceType.Pawn) t.SetPenny(side, w, at, board.GetCount(PlaceCell(side, w, at)));
@@ -98,12 +115,14 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
                     else board.UndoMove(cell);
                 }
             }
-            for (int k = 0; k < Each; k++)
+            for (int k = 0; k < CountOf(board); k++)
             {
                 if (t.Waiting(side, k) is var penny and not 0) Set(board, WaitCell(side, k), p, PieceType.Pawn, penny);
                 else board.UndoMove(WaitCell(side, k));
             }
             Set(board, HomeCell(side), p, PieceType.King, t.Home(side));
+            board.UndoMove(CopperHomeCell(side));
+            if (t.TwoColours) board.SetCount(CopperHomeCell(side), t.CopperHome(side));
         }
         board.SetCount(RestCell, t.Resting + 1);
 
@@ -131,9 +150,9 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
 
     protected override void LayOut(Board board)
     {
-        var t = new PennyTable { InOrder = InOrder(board), Resting = -1 };
+        var t = new PennyTable { InOrder = InOrder(board), TwoColours = TwoColours(board), Resting = -1 };
         for (int w = 0; w < W; w++) t.SetWheel(w, 0);
-        for (int side = 0; side < 2; side++) for (int k = 0; k < Each; k++) t.SetWaiting(side, k, k + 1);
+        for (int side = 0; side < 2; side++) for (int k = 0; k < CountOf(board); k++) t.SetWaiting(side, k, !t.TwoColours ? k + 1 : k / 2 + 1 + k % 2 * Each);
         Write(board, t);
         for (int w = 0; w < W; w++) board.SetCount(OpenCells + w, 0);
     }
@@ -145,7 +164,7 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
         do top = rng.Next(PennyTable.Clock); while (PennyTable.Notches[0].Any(n => (n + top) % PennyTable.Clock == 0) || PennyTable.Notches[1].Any(n => (n + PennyTable.Clock - top) % PennyTable.Clock == 0));
         int[] stand = [top, PennyTable.Clock - top, 6 * rng.Next(2), bottom, PennyTable.Clock - bottom];
         for (int w = 0; w < W; w++) board.SetCount(StandCells + w, stand[w] % PennyTable.Clock);
-        SetTurn(board, PlayerOf(rng.Next(2)));
+        SetTurn(board, (Player)(rng.Next(InPairs(board) ? 4 : 2) + 1));
         Write(board, Read(board));
         if (!LinesUp(board)) return;
         board.SetCount(SetupCell, 1);
@@ -212,33 +231,40 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
         board.SetCount(LastTurnCell, 1 + turn.Wheel * 2 * Clicks + (turn.Clockwise ? 0 : Clicks) + turn.Clicks - 1);
         board.SetCount(CountCell, board.GetCount(CountCell) + 1);
         board.SetCount(QuietCell, t.Fell(0) + t.Fell(1) > 0 ? 0 : board.GetCount(QuietCell) + 1);
-        bool over = t.Winner >= 0 || board.GetCount(QuietCell) >= QuietLimit || board.GetCount(CountCell) >= LongestGame;
+        bool over = t.Winner >= 0 || board.GetCount(QuietCell) >= QuietLimit || board.GetCount(CountCell) >= Longest(board);
         if (!over) t.Turn = 1 - t.Turn;
         Write(board, t);
-        if (over && t.Lost != 0 && t.Home(t.Winner) < Each) board.SetCount(LostCell, 2 - t.Winner);
+        if (over && t.Lost != 0 && t.Home(t.Winner) < CountOf(board)) board.SetCount(LostCell, 2 - t.Winner);
         if (over) Finish(board); // the turn stays with whoever made the last one
-        else SetTurn(board, PlayerOf(t.Turn));
+        else SetTurn(board, InPairs(board) ? After(board, player) : PlayerOf(t.Turn));
     }
 
     public override int ScoreOf(Board board, Player player) => IsValidBoard(board) ? board.GetCount(HomeCell(SideOf(player))) : 0;
 
     /// <summary>With as many home: all of them, whoever turned the wheel wins; otherwise, whoever's other pennies are further down.</summary>
     protected override int TieBreak(Board board, Player player) =>
-        ScoreOf(board, player) == Each ? (ToAct(board) == player ? 1 : 0) : Read(board).Progress(SideOf(player));
+        ScoreOf(board, player) == CountOf(board) ? (SideOf(ToAct(board)) == SideOf(player) ? 1 : 0) : Read(board).Progress(SideOf(player));
 
-    /// <summary>Whoever let a penny come home out of order has lost, however many the other has.</summary>
-    public override GameResult CheckResult(Board board, Player playerToMove = Player.None) =>
-        IsValidBoard(board) && StageOf(board) == Stage.Over && board.GetCount(LostCell) is var lost and > 0 ? PlayerOf(2 - lost).WinFor() : base.CheckResult(board, playerToMove);
+    /// <summary>Whoever let a penny come home out of order has lost, however many the other has. Partners win together.</summary>
+    public override GameResult CheckResult(Board board, Player playerToMove = Player.None)
+    {
+        if (!IsValidBoard(board) || StageOf(board) != Stage.Over) return base.CheckResult(board, playerToMove);
+        if (board.GetCount(LostCell) is var lost and > 0) return PlayerOf(2 - lost).WinFor();
+        return InPairs(board) && Winners(board) is [var a, var b] && ArePartners(board, a, b) ? a.WinFor() : base.CheckResult(board, playerToMove);
+    }
 
     public override string? DescribeResult(Board board, Func<Player, string> name)
     {
         if (!IsValidBoard(board) || StageOf(board) != Stage.Over) return null;
-        string home = $"Pennies home: {base.DescribeResult(board, name)}";
         int x = ScoreOf(board, Player.X), o = ScoreOf(board, Player.O);
+        string home = InPairs(board)
+            ? $"Pennies home: {name(Player.X)} and {name(Player.P3)} {x}, {name(Player.O)} and {name(Player.P4)} {o}."
+            : $"Pennies home: {base.DescribeResult(board, name)}";
         if (board.GetCount(LostCell) is var lost and > 0) return $"A penny of {name(PlayerOf(lost - 1))}'s came home out of order, which loses the game. {home}";
-        if (x == Each && o == Each) return $"{home} Both finished on the same click, so whoever turned the wheel wins.";
-        if (x == Each || o == Each) return home;
-        string why = board.GetCount(QuietCell) >= QuietLimit ? $"{QuietLimit} turns without a penny falling" : $"{LongestGame} turns played";
+        int count = CountOf(board);
+        if (x == count && o == count) return $"{home} Both finished on the same click, so whoever turned the wheel wins.";
+        if (x == count || o == count) return home;
+        string why = board.GetCount(QuietCell) >= QuietLimit ? $"{QuietLimit} turns without a penny falling" : $"{Longest(board)} turns played";
         return $"{why}, so they are counted. {home}" + (x == o ? " When level, the side whose pennies are further down wins." : "");
     }
 
@@ -347,9 +373,19 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
         bool drops = Turns(Read(board)).Any(m => m.After.Fell(0) + m.After.Fell(1) > 0);
         return "Turn a wheel: drag it round, or click it and pick where its top should go. "
             + (drops ? "Something has to fall, on your side or theirs." : "Nothing can fall this turn, so turn any wheel.")
-            + (InOrder(board) && ScoreOf(board, player) < Each ? $" Your next penny home must be number {ScoreOf(board, player) + 1}{(Strict(board) ? ", or you lose" : "")}." : "")
+            + (InOrder(board) ? $" Your next penny home must be {NextHome(board, SideOf(player))}{(Strict(board) ? ", or you lose" : "")}." : "")
             + (rest < 0 ? "" : $" The {WheelNames[PennyTable.Seen(SideOf(player), rest)]} wheel was just turned, so it rests.");
     }
+
+    private static string NextHome(Board board, int side)
+    {
+        int home = board.GetCount(HomeCell(side)), copper = board.GetCount(CopperHomeCell(side)), silver = home - copper;
+        if (!TwoColours(board)) return $"number {home + 1}";
+        return copper == Each ? $"silver {silver + 1}" : silver == Each ? $"copper {copper + 1}" : $"copper {copper + 1} or silver {silver + 1}";
+    }
+
+    /// <summary>A penny by its number. Only a silver one is called by its colour: a label isn't told which rule set it is for.</summary>
+    private static string PennyName(int penny) => penny > Each ? $"silver penny {penny - Each}" : $"penny {penny}";
 
     public override string? Describe(Board before, Board after, int from, int to, Player mover)
     {
@@ -385,10 +421,11 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
         if (IsTurn(cell)) return $"Turn {col + 1} {(col == 0 ? "click" : "clicks")} {(cell / Size == 10 ? "clockwise" : "anticlockwise")}";
         if (owner == Player.None) return "";
         if (cell >= WaitCells)
-            return piece == PieceType.King ? $"Player {(int)owner} has {Counted.Of(count, "penny", "pennies")} home" : $"Penny {count} of player {(int)owner}, waiting at the top";
+            return piece == PieceType.King ? $"Player {(int)owner} has {Counted.Of(count, "penny", "pennies")} home"
+                : $"{(count > Each ? "Silver penny" : "Penny")} {(count - 1) % Each + 1} of player {(int)owner}, waiting at the top";
         string wheel = $"{WheelNames[cell / Size % W]} wheel of player {(int)owner}";
         if (piece == PieceType.Rook) return $"The {wheel}{(count == 1 ? ", resting" : "")}";
-        return $"{(col == 0 ? 12 : col)} o'clock on the {wheel}: {(piece == PieceType.Pawn ? $"penny {count}" : "an empty notch")}";
+        return $"{(col == 0 ? 12 : col)} o'clock on the {wheel}: {(piece == PieceType.Pawn ? PennyName(count) : "an empty notch")}";
     }
 
     public override (string Text, string Class) Face(int cell, int size, Player owner, PieceType piece, int count, bool visible)
@@ -396,7 +433,7 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
         if (IsTurn(cell)) return ($"{(cell / Size == 10 ? "↻" : "↺")}{cell % Size + 1}", "look-tile");
         return piece switch
         {
-            PieceType.Pawn => ($"{count}", LookOf(owner)),
+            PieceType.Pawn => (count > Each ? $"S{count - Each}" : $"{count}", LookOf(owner)),
             PieceType.Mark => ("○", LookOf(owner)),
             PieceType.Rook => (count == 1 ? "✋" : "⚙", LookOf(owner)),
             PieceType.King => ($"🏠{count}", LookOf(owner)),

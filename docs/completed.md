@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **The Penny Drops, two colours each** (2026-12-28), the original's bigger game: ten pennies a side, copper and silver, each colour home in its own order. For two, or for two pairs who share a side and take every other turn of it.
 - [x] **Market Town, six more action cards** (2026-12-28) in a third market: Back Street, Procession, Village Green, Landlady, Storehouse and Pickpocket. The first two markets deal as before, so saved games still replay.
 - [x] **Tika, String and foot** (2026-12-28). Choose a plain dash, spend the party’s one string for the round or throw low from the foot.
 - [x] **Trente et quarante, Monaco** (2026-12-28), after Barry's yes to a casino game with play chips only. The casino's own rules, made into a game between two to four players. Copilot's draft was written again: it dealt every game the same cards. With it, every one of the 196 countries has a game.

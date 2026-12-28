@@ -35,12 +35,14 @@ public struct PennyTable
     // Four bits a place: a penny's number, or 0 for none; and 15 where there is a notch.
     private Faces _pennies, _notches;
     private Lines _waiting;
-    private Pair _home, _fell;
+    private Pair _home, _copperHome, _fell;
 
     /// <summary>Pennies must come home in the order 1 to 5; any other goes back to the top.</summary>
     public bool InOrder;
     /// <summary>A penny that comes home out of its order loses the game at once.</summary>
     public bool Strict;
+    /// <summary>Ten pennies a side: 1 to 5 are copper and 6 to 10 the silver 1 to 5, each colour with its own order.</summary>
+    public bool TwoColours;
     /// <summary>A bit for each side that has lost that way.</summary>
     public int Lost;
     /// <summary>The wheel turned last, which rests, or -1.</summary>
@@ -55,6 +57,8 @@ public struct PennyTable
     private static int Nibble(ulong v, int at) => (int)(v >> 4 * at & 15);
 
     public readonly int Home(int side) => _home[side];
+    /// <summary>How many copper pennies are home on this side.</summary>
+    public readonly int CopperHome(int side) => _copperHome[side];
     /// <summary>How many times a penny of this side has fallen (or come home) since <see cref="ForgetFalls"/>.</summary>
     public readonly int Fell(int side) => _fell[side];
     public void ForgetFalls() => _fell = default;
@@ -63,6 +67,7 @@ public struct PennyTable
     public readonly int Waiting(int side, int place) => Nibble(_waiting[side], place);
 
     public void SetHome(int side, int n) => _home[side] = n;
+    public void SetCopperHome(int side, int n) => _copperHome[side] = n;
     public void SetPenny(int side, int seenWheel, int at, int penny) => _pennies[side * Wheels + seenWheel] |= (ulong)(uint)penny << 4 * at;
     public void SetWaiting(int side, int place, int penny) => _waiting[side] |= (ulong)(uint)penny << 4 * place;
 
@@ -79,7 +84,10 @@ public struct PennyTable
 
     /// <summary>The side with all its pennies home, or whose rival has just lost: the one turning, should both win on the same click. -1 for neither.</summary>
     public readonly int Winner => HasWon(Turn) ? Turn : HasWon(1 - Turn) ? 1 - Turn : -1;
-    private readonly bool HasWon(int side) => _home[side] == Pennies || (Lost >> 1 - side & 1) != 0;
+    private readonly bool HasWon(int side) => _home[side] == (TwoColours ? 2 * Pennies : Pennies) || (Lost >> 1 - side & 1) != 0;
+
+    /// <summary>The number that must come home next, of the colour this penny has.</summary>
+    private readonly int Next(int side, int penny) => 1 + (!TwoColours ? _home[side] : penny <= Pennies ? _copperHome[side] : Pennies + _home[side] - _copperHome[side]);
 
     /// <summary>
     /// Turns a wheel one click, clockwise or not as the first side sees it, and lets fall whatever is over a gap.
@@ -126,7 +134,12 @@ public struct PennyTable
         if (penny == 0) return false;
         _pennies[side * Wheels + wheel] &= ~(15UL << 4 * 6);
         _fell[side]++;
-        if (!InOrder || penny == _home[side] + 1) { _home[side]++; return true; }
+        if (!InOrder || penny == Next(side, penny))
+        {
+            _home[side]++;
+            if (TwoColours && penny <= Pennies) _copperHome[side]++;
+            return true;
+        }
         if (Strict) Lost |= 1 << side;
         int place = 0;
         while (Waiting(side, place) != 0) place++;
@@ -191,7 +204,7 @@ public struct PennyTable
                 if (penny == 0) continue;
                 sum += worth;
                 // Out of its order it is on the way to being sent back.
-                if (InOrder && w > 2) sum -= (Strict ? 20 : 6) * (penny - 1 - _home[side]);
+                if (InOrder && w > 2) sum -= (Strict ? 20 : 6) * (penny - Next(side, penny));
             }
         }
         return sum;

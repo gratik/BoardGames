@@ -11,7 +11,7 @@ const NOTCHES = [[0, 3, 7], [0, 5, 7], [0, 2, 5, 8], [0, 4], [0, 7]];
 const DROPS = [[2, 8, 3, 2], [2, 4, 4, 10], [0, 6, 3, 0], [1, 6, 4, 0], [0, 4, 2, 10], [1, 8, 2, 2]];
 const AT = [[-Math.sqrt(3) * R, R], [Math.sqrt(3) * R, R], [0, 0], [-Math.sqrt(3) * R, -R], [Math.sqrt(3) * R, -R]];
 const HALF_W = 3.45, TOP = 3.3, FOOT = -3.35;
-const BRASS = '#d9a83e', COPPER = '#b8693a', CREAM = '#f4e8cc', UP = 3.7, RED = '#a3262a', NAVY = '#1f3550';
+const BRASS = '#d9a83e', COPPER = '#b8693a', SILVER = '#d5dbe3', CREAM = '#f4e8cc', UP = 3.7, RED = '#a3262a', NAVY = '#1f3550';
 
 const mod = n => ((n % 12) + 12) % 12;
 /** A wheel's place as a side sees it, from its place as the first side does, or back again. */
@@ -19,22 +19,27 @@ const seen = (side, w) => side === 0 ? w : [1, 0, 2, 4, 3][w];
 const wheelCell = (side, w) => (side * 5 + w) * N + HUB;
 
 // ── How things stand, and what falls ────────────────────────────
+// Pennies 1 to 5 are copper. With two colours each, 6 to 10 are the silver 1 to 5.
+
+const silver = p => p > 5;
+/** Whether a penny coming home now comes before its turn: each colour has its own order. */
+const tooSoon = (f, p) => (silver(p) ? p - 5 : p) !== f.home.filter(q => silver(q) === silver(p)).length + 1;
 
 export function read(s) {
-    const n = i => s.counts[i] ?? 0;
+    const n = i => s.counts[i] ?? 0, each = s.variant === 6 ? 10 : 5, all = Array.from({ length: each }, (_, k) => k + 1);
     const sides = [0, 1].map(side => {
         const wheels = [0, 1, 2, 3, 4].map(w => Array.from({ length: 12 }, (_, at) => { const i = (side * 5 + w) * N + at; return s.pieces[i] === 'Pawn' ? n(i) : 0; }));
-        const wait = [0, 1, 2, 3, 4].map(k => n(WAIT + side * N + k)).filter(p => p), out = new Set([...wait, ...wheels.flat()]);
+        const wait = all.map((_, k) => n(WAIT + side * N + (k < HOME ? k : k + 1))).filter(p => p), out = new Set([...wait, ...wheels.flat()]);
         // Behind the curtain, all that is known is how many are home.
-        const hidden = !s.pieces[wheelCell(side, 0)], home = hidden ? Array.from({ length: n(WAIT + side * N + HOME) }, (_, k) => k + 1) : [1, 2, 3, 4, 5].filter(p => !out.has(p));
+        const hidden = !s.pieces[wheelCell(side, 0)], home = hidden ? Array.from({ length: n(WAIT + side * N + HOME) }, (_, k) => k + 1) : all.filter(p => !out.has(p));
         return { hidden, wheels, wait, home };
     });
-    return { order: [1, 3, 4, 5].includes(s.variant), strict: s.variant === 5, stand: [0, 1, 2, 3, 4].map(w => n(STAND + w)), rest: n(REST) - 1, count: n(COUNT), sides };
+    return { each, order: [1, 3, 4, 5, 6].includes(s.variant), strict: s.variant === 5, stand: [0, 1, 2, 3, 4].map(w => n(STAND + w)), rest: n(REST) - 1, count: n(COUNT), sides };
 }
 
 const copy = t => ({ ...t, stand: [...t.stand], sides: t.sides.map(f => ({ ...f, wheels: f.wheels.map(w => [...w]), wait: [...f.wait], home: [...f.home] })) });
 const isNotch = (t, side, w, at) => { const turned = t.stand[seen(side, w)]; return NOTCHES[w].includes(mod(side === 0 ? at - turned : at + turned)); };
-const won = t => t.sides.some(f => f.home.length === 5 || f.lost);
+const won = t => t.sides.some(f => f.home.length === t.each || f.lost);
 
 /** One click of a wheel (named as the first side sees it), way 1 for clockwise as the first side sees it or -1. Changes t. */
 function click(t, wheel, way) {
@@ -50,7 +55,7 @@ function click(t, wheel, way) {
                 const p = f.wheels[b][6];
                 if (!p) continue;
                 f.wheels[b][6] = 0; more = true;
-                const early = t.order && p !== f.home.length + 1;
+                const early = t.order && tooSoon(f, p);
                 (early ? f.wait : f.home).push(p);
                 if (early && t.strict) f.lost = true;
             }
@@ -69,8 +74,12 @@ export function turned(t, wheel, clicks) {
 // ── The board ───────────────────────────────────────────────────
 
 const spotOf = at => [Math.sin(at * STEP), Math.cos(at * STEP)];
-const waitAt = k => [(k - 2) * 0.54, 2.93];
-const homeAt = k => [(k - 2) * 0.54, -2.72];
+/** Along the rail or the cup: five lie in its flat middle, ten all the way down both ends of it. */
+const along = (k, each, y) => {
+    const x = each > 5 ? (k - 4.5) * 0.44 : (k - 2) * 0.54, past = Math.max(0, Math.abs(x) - 1.05) / (AT[1][0] - 1.05);
+    return [x, y + (Math.sign(y) * 2.4 - y) * past];
+};
+const waitAt = (k, each) => along(k, each, 2.93), homeAt = (k, each) => along(k, each, -2.72);
 
 function paintPanel(ctx, W, H, hex) {
     const u = W / (HALF_W * 2), px = (x, y) => [(x + HALF_W) * u, (TOP - y) * u];
@@ -144,16 +153,17 @@ function build(B, scene, mats, s) {
             cells.set(wheelCell(side, w), { pos: new B.Vector3(), pick });
             return { node, rests, pick };
         });
-        const pennies = [1, 2, 3, 4, 5].map(k => {
+        const pennies = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => {
+            const metal = silver(k) ? SILVER : COPPER, ink = silver(k) ? hexes[side] : '#fff', field = silver(k) ? '#f3f6f9' : hexes[side];
             const p = new B.TransformNode(`penny-${side}-${k}`, scene);
             p.parent = face;
             const rim = still(B.MeshBuilder.CreateCylinder('penny-rim', { diameter: COIN * 2, height: 0.09, tessellation: 36 }, scene));
-            rim.rotation.x = Math.PI / 2; rim.material = mats.metal(COPPER); rim.parent = p;
+            rim.rotation.x = Math.PI / 2; rim.material = mats.metal(metal); rim.parent = p;
             plane('penny-front', COIN * 2, COIN * 2, mats.canvas(`penny-${hexes[side]}-${k}`, 128, 128, ctx => {
                 ctx.clearRect(0, 0, 128, 128);
-                ctx.fillStyle = COPPER; ctx.beginPath(); ctx.arc(64, 64, 63, 0, 7); ctx.fill();
-                ctx.fillStyle = hexes[side]; ctx.beginPath(); ctx.arc(64, 64, 52, 0, 7); ctx.fill();
-                text(ctx, `${k}`, 65, 69, 78, '#fff', { weight: 800 });
+                ctx.fillStyle = metal; ctx.beginPath(); ctx.arc(64, 64, 63, 0, 7); ctx.fill();
+                ctx.fillStyle = field; ctx.beginPath(); ctx.arc(64, 64, 52, 0, 7); ctx.fill();
+                text(ctx, `${silver(k) ? k - 5 : k}`, 65, 69, 78, ink, { weight: 800 });
             }, { alpha: true, gloss: 0.5, emissive: 0.25 }), p, 0, 0, -0.05);
             return { node: p, off: [0, 0], t: 1 };
         });
@@ -197,7 +207,7 @@ function lay(pd, lean) {
 function placeOf(pd, side, penny) {
     const f = pd.view.sides[side];
     let k = f.wait.indexOf(penny);
-    if (k >= 0) return { key: `wait${k}`, xy: waitAt(k) };
+    if (k >= 0) return { key: `wait${k}`, xy: waitAt(k, pd.view.each) };
     for (let w = 0; w < 5; w++) {
         const at = f.wheels[w].indexOf(penny);
         if (at < 0) continue;
@@ -205,7 +215,7 @@ function placeOf(pd, side, penny) {
         return { key: `wheel${w}`, xy: [AT[w][0] + x * RIDE, AT[w][1] + y * RIDE], at };
     }
     k = f.home.indexOf(penny);
-    return k >= 0 ? { key: 'home', xy: homeAt(k) } : null;
+    return k >= 0 ? { key: 'home', xy: homeAt(k, pd.view.each) } : null;
 }
 
 /** Takes a new view of how things stand. A penny that is somewhere else falls there from where it was. */
@@ -254,7 +264,7 @@ function settle(pd, state) {
 }
 
 /** The face in front: the viewer's, or with two at one screen, that of whoever is to move. */
-const frontOf = (pd, s) => (s.clickable.length ? s.currentPlayer : pd.front >= 0 ? pd.front + 1 : s.viewer ?? 1) === 2 ? 1 : 0;
+const frontOf = (pd, s) => (s.clickable.length ? s.currentPlayer : pd.front >= 0 ? pd.front + 1 : s.viewer ?? 1) % 2 === 0 ? 1 : 0; // partners sit on the same side
 
 function face(r, s, now) {
     const pd = r.board.pd, front = frontOf(pd, s);
@@ -320,7 +330,7 @@ function step(pd, dt) {
             if (!at) return;
             p.t = Math.min(1, p.t + dt / 260);
             const left = 1 - p.t * p.t; // gathering speed as it falls
-            p.node.position.set(at.xy[0] + p.off[0] * left, at.xy[1] + p.off[1] * left, hidden ? -0.5 : -0.2 - (p.t < 1 ? 0.1 : 0));
+            p.node.position.set(at.xy[0] + p.off[0] * left, at.xy[1] + p.off[1] * left, hidden ? -0.5 : -0.2 - k * 0.004 - (p.t < 1 ? 0.1 : 0));
         });
     });
 }
