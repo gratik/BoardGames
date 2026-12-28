@@ -62,11 +62,13 @@ for (const handheld of GAMES) {
 
     test(`${handheld.name}: nothing is drawn that never shows`, () => {
         const unseen = new Set(Object.keys(handheld.art().segments));
+        const look = (g) => { for (const id of [...g.lit(), ...g.missed]) unseen.delete(id); };
+        play(handheld, 'a', 1, 500, 1, look, () => null); // some things only happen to a player who does nothing
         for (let seed = 1; seed <= 60 && unseen.size > 0; seed++) {
             const chance = seeded(seed * 7919);
             const careless = (advice) => (chance() < 0.7 ? advice : BUTTONS[handheld.pad ?? 'sides'][Math.floor(chance() * 4)]);
             play(handheld, seed % 2 ? 'a' : 'b', seed, 150 * (1 + seed % 4), 300,
-                (g) => { for (const id of [...g.lit(), ...g.missed]) unseen.delete(id); }, careless);
+                look, careless);
         }
         assert.deepEqual([...unseen], []);
     });

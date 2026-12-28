@@ -77,35 +77,56 @@ Every game on this list is built; new ideas go here. Our own versions borrow onl
 
 ## Handhelds
 
-Barry, 28 December 2026: our own versions of the old Game & Watch pocket games, "ideally all of them". Flying Lessons came first, and Barry's verdict on it was "a great version", so the rest follow a few at a time. How they are made: [handhelds.md](handhelds.md). Each is to be an original game for this kind of screen, with its own name, characters, look and layout, as Low Tide, Seal of Approval and Rainbow's End are. The list below shows what the old series covered, for the kinds of play it had: every different game in the original series (1980 to 1991); re-releases of the same game are left out. The words after each name say how it plays, from Wikipedia's list; check the details of a game before building it, above all those marked with a question mark.
+Barry, 28 December 2026: our own versions of the old Game & Watch pocket games, "ideally all of them", and later the same day, asked whether new games in the old style would do or whether there should be one for each original: "The originals ideally". So the aim is one game of ours for every original. Each is an original game that gives the same kind of play, with its own name, characters, art, sounds, layout and levels, never a copy. How they are made: [handhelds.md](handhelds.md).
 
-One screen, two or four buttons:
+The lists are the different games of the series (1980 to 1991); re-releases are left out. The notes on how one plays are from Wikipedia's list; check them before designing, above all those marked with a question mark. Low Tide, Seal of Approval and Rainbow's End are extras that answer to none of them.
 
-- [ ] **Flagman** (1980): repeat a growing pattern
-- [ ] **Judge** (1980): two players, higher number attacks and lower flees
-- [ ] **Helmet** (1981): dash to the house between falling tools
-- [ ] **Popeye** (1981): catch what is thrown, dodge the punches
-- [ ] **Snoopy Tennis** (1982): hit the ball back from three heights
-- [ ] **Donkey Kong Jr.** (1982): climb and grab the key (?)
-- [ ] **Mario's Cement Factory** (1983): lifts and hoppers (?)
-- [ ] **Mario the Juggler** (1991): Ball with more to juggle
+One screen:
+
+| | Original | Ours | What kind of play is wanted |
+|---|---|---|---|
+| ✓ | Ball (1980) | **Hot Potatoes** |  |
+|   | Flagman (1980) | none yet | repeat a growing pattern |
+| ✓ | Vermin (1980) | **Cabbage Patrol** |  |
+| ✓ | Fire (1980) | **Flying Lessons** |  |
+|   | Judge (1980) | none yet | two players, higher number attacks and lower flees |
+| ✓ | Manhole (1981) | **Beaver Bridge** |  |
+|   | Helmet (1981) | none yet | dash to the house between falling tools |
+| ✓ | Lion (1981) | **Goats to Bed** |  |
+| ✓ | Parachute (1981) | **Dandelion Drop** |  |
+| ✓ | Octopus (1981) | **Honey Heist** |  |
+|   | Popeye (1981) | none yet | catch what is thrown, dodge the punches |
+| ✓ | Chef (1981) | **Short Order** |  |
+| ✓ | Egg (1981) | **Windfall** |  |
+| ✓ | Turtle Bridge (1982) | **Hippo Post** |  |
+| ✓ | Fire Attack (1982) | **Jam Raid** |  |
+|   | Snoopy Tennis (1982) | none yet | hit the ball back from three heights |
+|   | Donkey Kong Jr. (1982) | none yet | climb and grab the key (?) |
+|   | Mario's Cement Factory (1983) | none yet | lifts and hoppers (?) |
+| ✓ | Tropical Fish (1985) | **Flea Circus** |  |
+|   | Mario the Juggler (1991) | none yet | Ball with more to juggle |
 
 Two screens:
 
-- [ ] **Donkey Kong** (1982): climb, jump and dodge (?)
-- [ ] **Mickey & Donald** (1982): hose, pump and leaks
-- [ ] **Green House** (1982): spray the bugs off the flowers
-- [ ] **Donkey Kong II** (1983): keys and chains (?)
-- [ ] **Lifeboat** (1983): rafts under a burning liner
-- [ ] **Pinball** (1983)
-- [ ] **Black Jack** (1985): a card game, and one of stopping numbers
-- [ ] **Squish** (1986): stay in a moving maze (?)
-- [ ] **Bomb Sweeper** (1987): push through a maze to the bombs
-- [ ] **Safebuster** (1988): catch the bombs and tip them out
-- [ ] **Gold Cliff** (1988): jump up vanishing steps to the key
-- [ ] **Zelda** (1989): fight through a dungeon (?)
+| | Original | Ours | What kind of play is wanted |
+|---|---|---|---|
+| ✓ | Oil Panic (1982) | **Drip Drip Duck** |  |
+|   | Donkey Kong (1982) | none yet | climb, jump and dodge (?) |
+|   | Mickey & Donald (1982) | none yet | hose, pump and leaks |
+| ✓ | Green House (1982) | **Kettle's On** |  |
+|   | Donkey Kong II (1983) | none yet | keys and chains (?) |
+| ✓ | Mario Bros. (1983) | **Piece of Cake** |  |
+| ✓ | Rain Shower (1983) | **Forty Winks** |  |
+| ✓ | Lifeboat (1983) | **Popcorn Night** |  |
+|   | Pinball (1983) | none yet |  |
+|   | Black Jack (1985) | none yet | a card game, and one of stopping numbers |
+|   | Squish (1986) | none yet | stay in a moving maze (?) |
+|   | Bomb Sweeper (1987) | none yet | push through a maze to the bombs |
+|   | Safebuster (1988) | none yet | catch the bombs and tip them out |
+| ✓ | Gold Cliff (1988) | **Cheese O'Clock** |  |
+|   | Zelda (1989) | none yet | fight through a dungeon (?) |
 
-Table tops, panoramas, colour screens and two-player sets:
+Table tops, panoramas, colour screens and two-player sets, none with a match yet:
 
 - [ ] **Snoopy** (1983): bat away the notes
 - [ ] **Popeye** (1983): a boxing match on the quay
@@ -122,7 +143,7 @@ Table tops, panoramas, colour screens and two-player sets:
 
 ## Tabletops
 
-Barry, 28 December 2026: the tabletop electronic games of the same years, "such as scramble and space invaders", with the glowing displays. Lantern Deep is the first, and the others wait for Barry's comments on it. Each is to be a new game of our own for this kind of machine, with its own name, characters, look and levels, not a copy of one. How they are made: [handhelds.md](handhelds.md). The well-known machines of the time, and the kind of game each points to (check those with a question mark):
+Barry, 28 December 2026: the tabletop electronic games of the same years, "such as scramble and space invaders", with the glowing displays. Lantern Deep is the first, and Barry asked for more the same evening, wishing for accurate reproductions. We don't copy the old games; we make original ones for the same kinds of play. Each is to be a new game of our own for this kind of machine, with its own name, characters, look and levels, not a copy of one. How they are made: [handhelds.md](handhelds.md). The well-known machines of the time, and the kind of game each points to (check those with a question mark):
 
 - [ ] **Astro Wars** (1981) and **Galaxy Invader** (1978): a fixed shooter with rows coming down
 - [ ] **Puck Monster** (1982): a maze with chasers in it

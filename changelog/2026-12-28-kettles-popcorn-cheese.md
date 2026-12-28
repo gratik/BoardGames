@@ -1,0 +1,3 @@
+- New: Kettle's On, a two-screen handheld: run a butler between two floors and lift four kettles before they whistle
+- New: Popcorn Night, a two-screen handheld: two hamsters with a bowl each catch what jumps out of the pan
+- New: Cheese O'Clock, a two-screen handheld: hop a vole up the cogs of a tall clock to the cheese

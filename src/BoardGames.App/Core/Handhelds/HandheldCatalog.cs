@@ -37,6 +37,9 @@ public static class HandheldCatalog
         new("flea-circus", "Flea Circus", "Leaping fleas, two patient dogs and a mouse with a cushion."),
         new("jam-raid", "Jam Raid", "A treehouse full of jam, four ways in, and a rabbit with a watering can."),
         new("goats-to-bed", "Goats to Bed", "Three bunks, three goats who aren’t tired, and two pillows to stop them."),
+        new("kettles-on", "Kettle’s On", "Four kettles, two floors, one butler, and nobody likes it when they whistle."),
+        new("popcorn-night", "Popcorn Night", "The pan has no lid, the film has started, and two hamsters have a bowl each."),
+        new("cheese-oclock", "Cheese O’Clock", "A vole, a tall clock, and cogs that won’t stay still."),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>
