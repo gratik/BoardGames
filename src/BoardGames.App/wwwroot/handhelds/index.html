@@ -19,7 +19,7 @@
 
     <main>
         <section class="device" aria-label="The handheld">
-            <button type="button" class="pad pad-left" data-press="left" aria-label="Left"><span aria-hidden="true">◀</span></button>
+            <div class="pads" id="pads-left"></div>
             <div class="face">
                 <h1 id="name">Handhelds</h1>
                 <div class="glass"><svg id="screen" role="img"></svg></div>
@@ -30,7 +30,7 @@
                     <button type="button" id="clock">Clock</button>
                 </div>
             </div>
-            <button type="button" class="pad pad-right" data-press="right" aria-label="Right"><span aria-hidden="true">▶</span></button>
+            <div class="pads" id="pads-right"></div>
         </section>
 
         <p id="status" role="status"></p>
@@ -43,10 +43,11 @@
             </dl>
             <h2>How to play</h2>
             <ul id="how"></ul>
-            <p class="controls">Use the two round buttons, tap the left or right half of the screen, or press
-                <kbd>←</kbd> <kbd>→</kbd> (or <kbd>A</kbd> <kbd>D</kbd>). <kbd>1</kbd> starts Game A, <kbd>2</kbd> Game B, and <kbd>Space</kbd> pauses.
+            <p class="controls"><span id="controls"></span> <kbd>1</kbd> starts Game A, <kbd>2</kbd> Game B, and <kbd>Space</kbd> pauses.
                 All your misses are forgiven at 200 points and again at 500.</p>
             <p id="about" class="about"></p>
+            <h2>More handhelds</h2>
+            <ul id="more" class="more"></ul>
         </section>
     </main>
     <noscript>The handhelds need JavaScript.</noscript>

@@ -77,22 +77,17 @@ Every game on this list is built; new ideas go here. Our own versions borrow onl
 
 ## Handhelds
 
-Barry, 28 December 2026: our own versions of the old Game & Watch pocket games, "ideally all of them". **One first (Flying Lessons, live for review); wait for Barry's comments on it before building any more.** How they are made: [handhelds.md](handhelds.md). Each gets its own name, story and drawings. The list is every different game in the original series (1980 to 1991); re-releases of the same game are left out. The words after each name say how it plays, from Wikipedia's list; check the details of a game before building it, above all those marked with a question mark.
+Barry, 28 December 2026: our own versions of the old Game & Watch pocket games, "ideally all of them". Flying Lessons came first, and Barry's verdict on it was "a great version", so the rest follow a few at a time. The handheld has no second screen yet, so the two-screen games need that first. How they are made: [handhelds.md](handhelds.md). Each gets its own name, story and drawings. The list is every different game in the original series (1980 to 1991); re-releases of the same game are left out. The words after each name say how it plays, from Wikipedia's list; check the details of a game before building it, above all those marked with a question mark.
 
 One screen, two or four buttons:
 
-- [ ] **Ball** (1980): juggling, both hands moving together. A first draft with a campfire cook and hot potatoes is in the project files.
 - [ ] **Flagman** (1980): repeat a growing pattern
-- [ ] **Vermin** (1980): bop the moles before they reach the garden
 - [ ] **Judge** (1980): two players, higher number attacks and lower flees
-- [ ] **Manhole** (1981): cover four gaps under the passers-by
 - [ ] **Helmet** (1981): dash to the house between falling tools
 - [ ] **Lion** (1981): keep the lions in the cage
 - [ ] **Parachute** (1981): catch the jumpers in the boat
-- [ ] **Octopus** (1981): fetch the treasure past the tentacles
 - [ ] **Popeye** (1981): catch what is thrown, dodge the punches
 - [ ] **Chef** (1981): keep the food flipping
-- [ ] **Egg**, also sold as **Mickey Mouse** (1981): four chutes, one basket. A first draft with a hedgehog and apples is in the project files.
 - [ ] **Turtle Bridge** (1982): cross on diving turtles
 - [ ] **Fire Attack** (1982): defend the fort on all sides
 - [ ] **Snoopy Tennis** (1982): hit the ball back from three heights

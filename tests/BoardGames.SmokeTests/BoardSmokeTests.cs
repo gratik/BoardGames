@@ -131,6 +131,28 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         await page.ReloadAsync();
         await page.Locator("body[data-state=clock] .seg.is-on").First.WaitForAsync();
         Assert.NotEqual("0", await page.Locator("#best-a").InnerTextAsync());
+
+        // Every handheld opens and starts, and the four-cornered ones answer to buttons, taps and keys.
+        foreach (var game in BoardGames.App.Core.Handhelds.HandheldCatalog.All)
+        {
+            await page.GotoAsync($"{_baseUrl}/{game.Url}");
+            await page.Locator("body[data-state=clock] .seg.is-on").First.WaitForAsync();
+            Assert.Equal(game.Name, await page.Locator("#name").InnerTextAsync());
+            await page.Locator("#game-b").TapAsync();
+            await page.Locator("body[data-state=playing]").WaitForAsync();
+            Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"), game.Name);
+            if (game.Id != "windfall") continue;
+            Task Basket(string corner) => page.Locator($"[data-seg=basket-{corner}].is-on").WaitForAsync(new() { State = WaitForSelectorState.Attached });
+            await page.Locator(".pad-ur").TapAsync();
+            await Basket("ur");
+            await page.Keyboard.PressAsync("a");
+            await Basket("ll");
+            await page.Keyboard.PressAsync("ArrowUp");
+            await Basket("ul");
+            var glass = (await page.Locator("#screen").BoundingBoxAsync())!;
+            await page.Touchscreen.TapAsync(glass.X + glass.Width * 0.8f, glass.Y + glass.Height * 0.8f);
+            await Basket("lr");
+        }
         Assert.Empty(errors);
     }
 

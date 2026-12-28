@@ -14,15 +14,19 @@ function seeded(seed) {
     };
 }
 
+const BUTTONS = { sides: ['left', 'right', 'left', 'right'], corners: ['ul', 'll', 'ur', 'lr'] };
+
 /** Plays with the game's own advice, a press every `gap` ms at most, up to `target` points. */
-function play(handheld, mode, seed, gap, target, look = () => { }) {
+function play(handheld, mode, seed, gap, target, look = () => { }, choose = (advice) => advice) {
     const game = handheld.create({ mode, rng: seeded(seed) });
     let since = 0;
     for (let ms = 0; ms < 3_600_000 && !game.over && game.score < target; ms += 10) {
         game.update(10);
         since += 10;
-        const button = since >= gap ? game.advise() : null;
-        if (button) { game.press(button); since = 0; }
+        if (since >= gap) {
+            const button = choose(game.advise());
+            if (button) { game.press(button); since = 0; }
+        }
         look(game);
     }
     return game;
@@ -57,10 +61,11 @@ for (const handheld of GAMES) {
 
     test(`${handheld.name}: nothing is drawn that never shows`, () => {
         const unseen = new Set(Object.keys(handheld.art().segments));
-        for (const [mode, gap] of [['a', 120], ['b', 120], ['b', 600], ['b', 900], ['b', 1e9]]) {
-            for (let seed = 1; seed <= 6; seed++) {
-                play(handheld, mode, seed, gap, 300, (g) => { for (const id of [...g.lit(), ...g.missed]) unseen.delete(id); });
-            }
+        for (let seed = 1; seed <= 60 && unseen.size > 0; seed++) {
+            const chance = seeded(seed * 7919);
+            const careless = (advice) => (chance() < 0.7 ? advice : BUTTONS[handheld.pad ?? 'sides'][Math.floor(chance() * 4)]);
+            play(handheld, seed % 2 ? 'a' : 'b', seed, 150 * (1 + seed % 4), 300,
+                (g) => { for (const id of [...g.lit(), ...g.missed]) unseen.delete(id); }, careless);
         }
         assert.deepEqual([...unseen], []);
     });

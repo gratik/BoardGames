@@ -21,9 +21,13 @@ They are **not** board games to the app. They have no turns, so they are not in 
 - **`advise()`** says which button a good player would press now, or null. The demo behind the clock uses it, and so do the tests.
 - **Every place is a segment.** Everything that can ever show is drawn once and shows faintly when off, so `lit()` just lists ids. Tests check that every id lit is drawn and that everything drawn can show.
 
+## Buttons
+
+A game has two buttons (`left`, `right`) unless it says `pad: 'corners'`, which gives it four: `ul`, `ll`, `ur`, `lr` (upper or lower, left or right). A corner game keeps where it is in `this.corner`, so that the arrow keys can change the side or the height alone. The console handles buttons, keys and taps for both.
+
 ## Adding one
 
-1. `games/your-game.js`, as `flying-lessons.js`: a class with `beatMs`, `beat`, `button`, `restart`, `lit` and `advise`, an `art()` and the facts (name, plate colour, how to play, `still` for the card's picture).
+1. `games/your-game.js`, as `flying-lessons.js` (or `beaver-bridge.js` for four corners): a class with `beatMs`, `beat`, `button`, `restart`, `lit` and `advise`, an `art()` and the facts (name, plate colour, how to play, `still` for the card's picture).
 2. Add it to `games.js` and, in the same order, to `Core/Handhelds/HandheldCatalog.cs` with the same words.
 3. Picture: run the app, then `tools/render-previews/render-handhelds.mjs`.
 4. `node --test tests/handhelds/*.test.mjs`. It covers every game listed. Then try it by hand on a phone.
