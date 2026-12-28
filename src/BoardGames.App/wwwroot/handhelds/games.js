@@ -11,8 +11,10 @@ import pieceOfCake from './games/piece-of-cake.js';
 import fortyWinks from './games/forty-winks.js';
 import dandelionDrop from './games/dandelion-drop.js';
 import shortOrder from './games/short-order.js';
+import hippoPost from './games/hippo-post.js';
+import fleaCircus from './games/flea-circus.js';
 
 export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
-    dripDripDuck, pieceOfCake, fortyWinks, dandelionDrop, shortOrder,
+    dripDripDuck, pieceOfCake, fortyWinks, dandelionDrop, shortOrder, hippoPost, fleaCircus,
 ];

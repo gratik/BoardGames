@@ -189,3 +189,80 @@ test('after a miss nothing comes down in the first two beats', () => {
         }
     }
 });
+
+test('Hippo Post: a gulping hippo still carries you, one under the water does not', () => {
+    for (const [at, misses] of [[3, 0], [4, 1]]) {
+        const game = named('hippo-post');
+        game.hippos[1].at = at;
+        game.press('right');
+        assert.equal(game.misses, misses);
+    }
+});
+
+test('Hippo Post: 8 points each way, and nothing for going to and fro', () => {
+    const game = named('hippo-post');
+    for (const b of ['right', 'left', 'right', 'right', 'left', 'right']) game.press(b);
+    assert.equal(game.score, 2);
+    for (let i = 0; i < 4; i++) game.press('right');
+    assert.equal(game.score, 8);
+    assert.ok(game.lit().includes('letters-6'));
+    for (let i = 0; i < 6; i++) game.press('left');
+    assert.equal(game.score, 16);
+});
+
+test('Hippo Post: a hippo ducks only when there was somewhere to step to', () => {
+    const duck = (left, right, here) => {
+        const game = named('hippo-post');
+        game.place = 2;
+        game.here = here;
+        [game.hippos[1].at, game.hippos[2].at, game.hippos[3].at] = [left, 3, right];
+        game.beat();
+        return game.misses;
+    };
+    assert.equal(duck(-1, 4, 1000), 1);
+    assert.equal(duck(-1, 4, 100), 0); // only just stepped on
+    assert.equal(duck(3, 4, 1000), 0); // nowhere to go
+});
+
+test('Hippo Post: in Game A the middle hippo keeps still for a player who keeps moving', () => {
+    for (const mode of ['a', 'b']) {
+        let ducked = false;
+        for (let seed = 1; seed <= 20; seed++) {
+            play(GAMES.find((g) => g.id === 'hippo-post'), mode, seed, 120, 300, (g) => { ducked ||= g.hippos[3].at === 4; });
+        }
+        assert.equal(ducked, mode === 'b');
+    }
+});
+
+test('Flea Circus: a cushion in place bounces a flea once, and so does one that comes in time', () => {
+    for (const from of [1, 2]) {
+        const game = named('flea-circus');
+        game.cushion = from;
+        game.rest = 99;
+        game.fleas = [{ path: [{ id: 'flea-1-low-2' }, { id: 'land-1', place: 1 }, { id: 'flea-2-low-0' }], step: 0, caught: false }];
+        game.beat();
+        if (from === 2) { assert.equal(game.score, 0); game.press('left'); }
+        game.press('left');
+        game.press('right');
+        assert.equal(game.score, 1);
+        game.beat();
+        assert.equal(game.misses, 0);
+        game.beat(); // home
+        assert.deepEqual([game.score, game.fleas.length], [3, 0]);
+    }
+});
+
+test('Flea Circus: straight across in Game A, from both sides and back again in Game B', () => {
+    const seen = { a: new Set(), b: new Set() };
+    for (const mode of ['a', 'b']) {
+        const game = named('flea-circus', mode);
+        for (let i = 0; i < 500; i++) {
+            const from = game.side();
+            const places = game.route(from).filter((s) => s.place !== undefined).map((s) => s.place);
+            assert.ok(places.length <= 7 && places.every((p, k) => k === 0 || Math.abs(p - places[k - 1]) === 1));
+            seen[mode].add(places.join(''));
+        }
+    }
+    assert.deepEqual([...seen.a], ['012']);
+    for (const way of ['012', '210', '0', '2', '010', '212', '01212']) assert.ok(seen.b.has(way), way);
+});
