@@ -1,0 +1,1 @@
+- Better: the history pages of twelve games are up to date again. Baloot, Chkobba, Gin Rummy, Shires, Spades and Zsírozás no longer say that a rule is missing which you can play
