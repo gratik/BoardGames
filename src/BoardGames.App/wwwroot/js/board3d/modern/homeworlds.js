@@ -18,15 +18,28 @@ const NAMES = ['south', 'north', 'west', 'east', 'northwest', 'southeast'];
 const YAW = [0, Math.PI, Math.PI / 2, -Math.PI / 2, Math.PI * 3 / 4, -Math.PI / 4];
 const TWO = { spots: SPOTS, w: W, d: D, cw: RW, rh: RH, two: true }, FOUR = { spots: CROWD, w: W, d: D, cw: CW, rh: RH };
 const SIX = { spots: WIDE, w: 22.6, d: 9.2, cw: 3.92, rh: 2.95, six: true };
-const layout = s => (s.players ?? 2) > 4 ? SIX : (s.players ?? 2) > 2 ? FOUR : TWO;
+// On a phone, whose picture is nearly square, the table is three or four systems across, with the bank in a strip along
+// the near edge: everything comes out about half as large again.
+const STRIP = 1.75, upright = (L, across, spots) => {
+    const rows = Math.max(...spots.map(p => p[1])) + 1, d = rows * L.rh + STRIP + 0.2;
+    return { ...L, spots, w: across * L.cw + 0.5, d, tall: true, top: d / 2 - 0.1 - L.rh / 2 };
+};
+const TALL = {
+    two: upright(TWO, 4, [[1, 3], [2, 0], [1, 2], [2, 2], [1, 1], [2, 1], [0, 2], [3, 1], [0, 1], [3, 2], [2, 3], [1, 0], [0, 3], [3, 0], [0, 0]]),
+    four: upright(FOUR, 3, [[1, 3], [1, 0], [0, 1], [2, 2], [1, 1], [1, 2], [0, 2], [2, 1], [0, 0], [2, 3], [2, 0], [0, 3]]),
+    six: upright(SIX, 3, [[1, 4], [1, 0], [0, 2], [2, 2], [0, 0], [2, 4], [1, 2], [1, 1], [1, 3], [0, 1], [2, 3], [2, 1], [0, 3], [2, 0], [0, 4]]),
+};
+const layout = (s, tall = false) => (s.players ?? 2) > 4 ? tall ? TALL.six : SIX : (s.players ?? 2) > 2 ? tall ? TALL.four : FOUR : tall ? TALL.two : TWO;
 const isFar = i => i >= FAR && i < FAR + SYSTEMS * 2 * N && i % N >= 2 && i % N < 26, isMore = i => i >= MORE && i < MORE + CROWD.length * 24;
-const centre = (s, L) => [-L.w / 2 + 0.25 + L.cw * (L.spots[s][0] + 0.5), L.rh * (1 - L.spots[s][1])];
+const centre = (s, L) => [-L.w / 2 + 0.25 + L.cw * (L.spots[s][0] + 0.5), (L.top ?? L.rh) - L.rh * L.spots[s][1]];
+const bankX = (k, L) => ((k + 0.5) / 12 - 0.5) * (L.w - 0.5) + (Math.floor(k / 3) - 1.5) * 0.1;
 const shipKind = i => isMore(i) ? (i - MORE) % 12 : (i % N - 2) % 12, isShip = i => isFar(i) || isMore(i) || i < SYSTEMS * N && i % N >= 2;
 const inBank = i => i >= BANK * N && i < BANK * N + 12;
 const systemOf = i => isFar(i) ? Math.floor((i - FAR) / (2 * N)) : isMore(i) ? Math.floor((i - MORE) / 24) : Math.floor(i / N);
 const sideOf = i => isFar(i) ? 2 + Math.floor((i - FAR) / N) % 2 * 2 + Math.floor((i % N - 2) / 12) : isMore(i) ? 2 + Math.floor((i - MORE) / 12) % 2 : Math.floor((i % N - 2) / 12);
 
 function place(i, L) {
+    if (inBank(i) && L.tall) return [bankX(i % N, L), 0.85 - L.d / 2];
     if (inBank(i)) { const k = i % N; return [L.w / 2 - 2.35 + Math.floor(k / 3) * 0.66, 2.3 - (k % 3) * 1.75]; }
     const [x, z] = centre(systemOf(i), L);
     if (!isShip(i)) return [x + (i % N ? 0.3 : -0.3), z];
@@ -46,9 +59,9 @@ function place(i, L) {
 }
 
 function build(B, scene, mats, state) {
-    const L = layout(state), { w: W, d: D, cw: width, rh: RH } = L, big = !L.two, systems = L.spots.length, homes = big ? state.players : 2;
+    const L = layout(state, state.compact), { w: W, d: D, cw: width, rh: RH } = L, big = !L.two, systems = L.spots.length, homes = big ? state.players : 2;
     const board = startBoard(B, scene, mats, {
-        name: `homeworlds-${homes}`, w: W, d: D, res: 80, wood: ['#23262e', '#0f1116', 61], thick: 0.35, beta: 0.5, gloss: 0.3,
+        name: `homeworlds-${homes}`, w: W, d: D, res: 80, wood: ['#23262e', '#0f1116', 61], thick: 0.35, beta: L.tall ? 0.36 : 0.5, gloss: 0.3,
         draw: (ctx, px, res) => {
             ctx.fillStyle = '#161e3d'; ctx.fillRect(0, 0, W * res, D * res);
             for (const [x, y, r, c] of [[0.2, 0.3, 5, '#2a1f55'], [0.6, 0.7, 6, '#123454'], [0.75, 0.15, 4, '#3b1a40']]) {
@@ -69,6 +82,12 @@ function build(B, scene, mats, state) {
                 // Whose block is whose: in the gap beside the star, or by the edge for the two in the middle.
                 const [x, z] = centre(s, L), [bx, bz] = BLOCKS[side], [tx, ty] = px(x + bx * 1.4, z + bz * (bx ? 0.17 : 1.37)), own = s === side;
                 text(ctx, own ? NAMES[side].toUpperCase() : SHORT[side], tx, ty, !own ? 19 : side > 3 ? 14 : 17, own ? 'rgba(255, 214, 120, 0.95)' : 'rgba(170, 195, 255, 0.6)');
+            }
+            if (L.tall) {
+                const [x, y] = px(0.15 - W / 2, STRIP - D / 2);
+                ctx.fillStyle = 'rgba(150, 180, 255, 0.09)'; ctx.fillRect(x, y, (W - 0.3) * res, (STRIP - 0.12) * res);
+                WORDS.forEach((w, c) => text(ctx, w, px(bankX(c * 3 + 1, L), 0)[0], y + 0.24 * res, 26, HEX[c]));
+                return;
             }
             const [bx, by] = px(W / 2 - 2.7, D / 2 - 0.2);
             ctx.fillStyle = 'rgba(150, 180, 255, 0.09)'; ctx.fillRect(bx, by, 2.6 * res, (D - 0.4) * res);
