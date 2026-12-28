@@ -34,11 +34,12 @@ public sealed partial class TrucoRules
         return -1;
     }
 
-    private static int NextToSpeak(CardTable t) => First(t, s => Has(t, FlorHolders, s) && !Has(t, FlorSaid, s));
+    private static int NextToSpeak(CardTable t) => First(t, MayHide(t) ? s => !Has(t, Asked, s) : s => Has(t, FlorHolders, s) && !Has(t, FlorSaid, s));
     private static int Announced(CardTable t, int side) => First(t, s => s % 2 == side && Has(t, FlorSaid, s));
 
     internal static void OpenFlor(CardTable t)
     {
+        if (MayHide(t)) { (t.Stage, t.Turn) = (FlorStage, NextToSpeak(t)); return; }
         for (int s = 0; s < t.Players; s++) if (IsFlor(t.Hands[s])) t.Numbers[FlorHolders] |= 1 << s;
         if (NextToSpeak(t) is not (>= 0 and var first)) return;
         t.Stage = FlorStage;
@@ -51,12 +52,14 @@ public sealed partial class TrucoRules
         Bidding => [Accept, GiveIn, Resto],
         RestBet => [Accept, GiveIn],
         LastWord => [LetStand, Contraflor, Resto],
-        _ => Announced(t, 1 - t.Turn % 2) >= 0 ? [Flor, GiveIn, Contraflor, Resto] : [Flor],
+        _ when MayHide(t) && !IsFlor(t.Hands[t.Turn]) => [Quiet],
+        _ => [.. Announced(t, 1 - t.Turn % 2) >= 0 ? (int[])[Flor, GiveIn, Contraflor, Resto] : [Flor], .. MayHide(t) ? (int[])[Quiet] : []],
     };
 
     private void PlayFlor(CardTable t, int code)
     {
         int[] n = t.Numbers;
+        if (MayHide(t) && n[FlorBet] == 0 && !Declare(t, ref code)) return;
         int s = t.Turn, side = s % 2, all = Flores(t, 0) + Flores(t, 1);
         bool answering = n[FlorBet] is Bidding or RestBet;
         n[FlorSaid] |= 1 << s;
@@ -135,6 +138,7 @@ public sealed partial class TrucoRules
         Accept => "Con flor quiero (accept)",
         GiveIn => "Con flor me achico (give in)",
         Flor => "Flor",
+        Quiet => "No Flor",
         Contraflor => "Contraflor",
         Resto => "Contraflor al resto",
         _ => "Let it stand",
@@ -155,6 +159,7 @@ public sealed partial class TrucoRules
         Bidding => $"{name(t.Numbers[FlorCaller])} says Contraflor. Your answer?",
         RestBet => $"{name(t.Numbers[FlorCaller])} says Contraflor al resto: {Target(t) - Math.Max(t.Score(0), t.Score(1))} more points for the best Flor. Your answer?",
         LastWord => "The other side has a Flor too. Let it stand, or raise?",
+        _ when MayHide(t) => $"{(First(t, s => Has(t, FlorSaid, s)) is >= 0 and var s ? $"{name(s)} has a Flor. " : "")}Do you have a Flor? You may keep it quiet.",
         _ when Announced(t, 1 - t.Turn % 2) is >= 0 and var s => $"{name(s)} has a Flor, and so do you. What do you say?",
         _ => "You have a Flor, three cards of one suit. Announce it.",
     };
@@ -164,6 +169,12 @@ public sealed partial class TrucoRules
     private static int DecideFlor(CardTable t, IReadOnlyList<int> moves, bool easy, Random rng)
     {
         if (moves.Count == 1) return moves[0];
+        if (moves.Contains(Quiet))
+        {
+            if (!easy && KeepsQuiet(rng)) return Quiet;
+            moves = [.. moves.Where(c => c != Quiet)];
+            if (moves.Count == 1) return Flor;
+        }
         int side = t.Turn % 2, flor = FlorValue(t.Hands[t.Turn]);
         if (easy) return moves.Where(c => c != GiveIn || flor < 33).ElementAt(rng.Next(flor < 33 ? moves.Count : moves.Count - 1));
         int danger = Target(t) - t.Score(1 - side), plain = 3 * Flores(t, 1 - side) + 1;

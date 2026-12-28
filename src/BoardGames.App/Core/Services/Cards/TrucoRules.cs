@@ -13,7 +13,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     protected override bool PlaysWith(int players) => players is 2 or 4 or 6;
     protected override bool Partners(int players) => players > 2;
     public static readonly string[] Variants = ["Argentina, without Flor", "Argentina, with Flor", "Paraguay, with Flor (to 20)",
-        "Argentina, with Flor, best of three games", "Argentina, with Flor and signals"];
+        "Argentina, with Flor, best of three games", "Argentina, with Flor and signals", "Argentina, with Flor you may keep quiet"];
     public static int Target(CardTable t) => t.Variant == 2 ? 20 : 30;
     /// <summary>The best of three games: the games won stand in the third and fourth score.</summary>
     private static bool Match(CardTable t) => t.Variant == 3;
@@ -119,6 +119,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         int[] n = t.Numbers;
         if (t.Stage == DealStage) return [];
         if (t.Stage == FlorStage) return FlorMoves(t);
+        if (t.Stage == AskStage) return [Pass, .. Suspects(t, t.Turn).Select(x => AskFor + x)];
         List<int> moves = t.Stage == PlayCard ? [.. t.Hands[t.Turn]] : [Accept, Refuse];
         if (CanSignal(t)) moves.Add(Signal);
         if (t.Stage == Compare)
@@ -144,6 +145,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     {
         int[] n = t.Numbers;
         if (t.Stage == FlorStage) { PlayFlor(t, code); return; }
+        if (t.Stage == AskStage) { Ask(t, code); return; }
         if (code == Signal) { Send(t); return; }
         int s = t.Turn, side = s % 2;
         t.Turn = t.Next(s);
@@ -229,8 +231,6 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     private static void Finish(CardTable t, int side = -1)
     {
         int[] n = t.Numbers;
-        t.Stage = DealStage;
-        t.Turn = t.Next(t.Dealer);
         if (side >= 0)
         {
             n[HandSide] = side + 1;
@@ -238,6 +238,14 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         }
         if (Match(t) && GameWinner(t) is >= 0 and var gameWinner)
             t.AddScore(gameWinner + 2, 1);
+        if (!OpenAsking(t)) Close(t);
+    }
+
+    private static void Close(CardTable t)
+    {
+        int[] n = t.Numbers;
+        t.Stage = DealStage;
+        t.Turn = t.Next(t.Dealer);
         if (n[FlorSeat] > 0) { ShowFlor(t); return; }
         int s = n[Best] - 1;
         if (s < 0) return;
@@ -288,7 +296,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     }
 
     private static string Bet(int amount) => amount switch { 2 => "Truco", 3 => "Retruco", _ => "Vale cuatro" };
-    protected override string Label(CardTable t, int code) => t.Stage == FlorStage ? FlorLabel(code) : code switch
+    protected override string Label(CardTable t, int code) => t.Stage == FlorStage ? FlorLabel(code) : t.Stage == AskStage ? AskLabel(t, code) : code switch
     {
         Signal => PartnerSignals.Label,
         Accept => "Accept",
@@ -300,6 +308,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         _ => Name(code)
     };
     protected override string Tell(CardTable before, CardTable after, int code) => before.Stage == FlorStage ? TellFlor(after, code) :
+        before.Stage == AskStage ? TellAsk(before, code) :
         code == Signal ? SignalNotation(after, before.Turn) :
         code == Accept && before.Stage == Compare ? "Accept · " + string.Join(" · ",
             Seats(after).Select(s =>
@@ -310,6 +319,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     protected override string Prompt(CardTable t, Func<int, string> name) => t.Stage switch
     {
         FlorStage => FlorPrompt(t, name),
+        AskStage => $"{HandText(t, name)} Did the other side keep a Flor quiet?",
         Answer => $"{Bet(t.Numbers[Worth] + 1)} for {t.Numbers[Worth] + 1}. Your answer?",
         Compare => $"{Label(t, t.Numbers[Call])} for {t.Numbers[Offer]}. Your answer?",
         _ => "Tap a card or call."

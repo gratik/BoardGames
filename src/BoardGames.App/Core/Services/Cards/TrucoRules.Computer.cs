@@ -20,6 +20,7 @@ public sealed partial class TrucoRules
         var h = t.Hands[me];
         bool hard = level == Difficulty.Hard, easy = level == Difficulty.Easy;
         if (t.Stage == FlorStage) return DecideFlor(t, moves, easy, rng);
+        if (t.Stage == AskStage) return DecideAsk(t, moves, easy, rng);
         // Always tell: signs for some hands only would give those hands away.
         if (signals && moves.Contains(Signal)) return Signal;
         int need = Target(t) - t.Score(side), danger = Target(t) - t.Score(1 - side);
