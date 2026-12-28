@@ -23,7 +23,9 @@ They are **not** board games to the app. They have no turns, so they are not in 
 
 ## Buttons
 
-A game has two buttons (`left`, `right`) unless it says `pad: 'corners'`, which gives it four: `ul`, `ll`, `ur`, `lr` (upper or lower, left or right). A corner game keeps where it is in `this.corner`, so that the arrow keys can change the side or the height alone. Two more ways to use four buttons: `pad: 'lifts'` for two workers who go up and down, one each side, and `pad: 'rows'` for an upper and a lower row that slide left and right. The buttons have the same four names. The console handles buttons, keys and taps for them all.
+A game has two buttons (`left`, `right`) unless it says `pad: 'corners'`, which gives it four: `ul`, `ll`, `ur`, `lr` (upper or lower, left or right). A corner game keeps where it is in `this.corner`, so that the arrow keys can change the side or the height alone. Two more ways to use four buttons: `pad: 'lifts'` for two workers who go up and down, one each side, and `pad: 'rows'` for an upper and a lower row that slide left and right. The buttons have the same four names. `pad: 'bat'` is for one player with a swing: `up`, `down` and `hit`. The console handles buttons, keys and taps for them all.
+
+Some originals have a lucky spell at 200 and 500 points for a player without a miss. A game gets one with `get chanceMs()`, and does what it likes while `this.chance` is above 0. The score blinks meanwhile. With misses, they are forgiven instead, as in every game.
 
 ## Two screens
 

@@ -21,9 +21,12 @@ import goatsToBed from './games/goats-to-bed.js';
 import kettlesOn from './games/kettles-on.js';
 import popcornNight from './games/popcorn-night.js';
 import cheeseOClock from './games/cheese-oclock.js';
+import mindTheCat from './games/mind-the-cat.js';
+import snowBusiness from './games/snow-business.js';
 
 export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
     dripDripDuck, pieceOfCake, fortyWinks, lowTide, sealOfApproval, rainbowsEnd,
-    dandelionDrop, shortOrder, hippoPost, fleaCircus, jamRaid, goatsToBed, kettlesOn, popcornNight, cheeseOClock,
+    dandelionDrop, shortOrder, hippoPost, fleaCircus, jamRaid, goatsToBed,
+    kettlesOn, popcornNight, cheeseOClock, mindTheCat, snowBusiness,
 ];

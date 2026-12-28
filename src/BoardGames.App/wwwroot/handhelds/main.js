@@ -30,6 +30,14 @@ const PADS = {
         tap: (x, y) => (y < 0.5 ? 'u' : 'l') + (x < 0.5 ? 'l' : 'r'),
         help: 'Use the four round buttons, tap the left or right of either screen, or press <kbd>A</kbd> <kbd>D</kbd> for the upper row and <kbd>←</kbd> <kbd>→</kbd> for the lower one.',
     },
+    // One player who goes up and down, and a swing.
+    bat: {
+        left: [['up', '▲', 'Up'], ['down', '▼', 'Down']],
+        right: [['hit', '●', 'Swing']],
+        keys: { ArrowUp: 'up', ArrowDown: 'down', w: 'up', s: 'down', ' ': 'hit', Enter: 'hit', ArrowRight: 'hit' },
+        tap: (x, y) => (x >= 0.5 ? 'hit' : y < 0.5 ? 'up' : 'down'),
+        help: 'Use the round buttons, tap the left of the screen high or low to climb and the right to swing, or press <kbd>↑</kbd> <kbd>↓</kbd> and the space bar.',
+    },
     corners: {
         left: [['ul', '◤', 'Upper left'], ['ll', '◣', 'Lower left']],
         right: [['ur', '◥', 'Upper right'], ['lr', '◢', 'Lower right']],
@@ -109,7 +117,8 @@ function press(button) {
 }
 
 function draw() {
-    const lit = state === 'clock' ? Screen.clock(new Date()) : Screen.number(game.score);
+    const blink = state === 'playing' && game.chance > 0 && Math.floor(game.chance / 250) % 2 === 0;
+    const lit = state === 'clock' ? Screen.clock(new Date()) : blink ? [] : Screen.number(game.score);
     const flash = game.hold > 0 && Math.floor(game.hold / 190) % 2 === 0;
     lit.push(...game.lit(), ...(game.over || flash ? game.missed : []));
     if (state !== 'clock') for (let i = 0; i < Math.ceil(game.misses); i++) lit.push(`miss-${i}`);
@@ -177,6 +186,7 @@ function build() {
     $('#screen').setAttribute('aria-label', `${handheld.name}, the game's screen`);
 
     $('#controls').innerHTML = pads.help; // our own text, above
+    $('#space-pauses').hidden = ' ' in pads.keys;
     for (const side of ['left', 'right']) {
         for (const [button, sign, label] of pads[side]) {
             const pad = Object.assign(document.createElement('button'), { type: 'button', className: `pad pad-${button}`, textContent: sign });
@@ -210,9 +220,11 @@ function build() {
     addEventListener('keydown', (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-        const button = buttonFor(key);
+        const alsoPresses = key === ' ' || key === 'Enter'; // a swing while playing, and otherwise what they do anywhere
+        const button = alsoPresses && state !== 'playing' ? undefined : buttonFor(key);
         if (button) {
             if (state === 'playing') e.preventDefault();
+            if (alsoPresses && e.target.closest('button, a, summary')) e.target.blur();
             if (!e.repeat) {
                 press(button);
                 document.querySelector(`.pad[data-press=${button}]`)?.classList.add('is-down');

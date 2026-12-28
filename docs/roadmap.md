@@ -91,7 +91,7 @@ One screen:
 | ✓ | Fire (1980) | **Flying Lessons** |  |
 |   | Judge (1980) | none yet | two players, higher number attacks and lower flees |
 | ✓ | Manhole (1981) | **Beaver Bridge** |  |
-|   | Helmet (1981) | none yet | dash to the house between falling tools |
+| ✓ | Helmet (1981) | **Mind the Cat** |  |
 | ✓ | Lion (1981) | **Goats to Bed** |  |
 | ✓ | Parachute (1981) | **Dandelion Drop** |  |
 | ✓ | Octopus (1981) | **Honey Heist** |  |
@@ -100,7 +100,7 @@ One screen:
 | ✓ | Egg (1981) | **Windfall** |  |
 | ✓ | Turtle Bridge (1982) | **Hippo Post** |  |
 | ✓ | Fire Attack (1982) | **Jam Raid** |  |
-|   | Snoopy Tennis (1982) | none yet | hit the ball back from three heights |
+| ✓ | Snoopy Tennis (1982) | **Snow Business** |  |
 |   | Donkey Kong Jr. (1982) | none yet | climb and grab the key (?) |
 |   | Mario's Cement Factory (1983) | none yet | lifts and hoppers (?) |
 | ✓ | Tropical Fish (1985) | **Flea Circus** |  |

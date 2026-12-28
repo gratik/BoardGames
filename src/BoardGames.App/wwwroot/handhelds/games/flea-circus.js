@@ -3,11 +3,8 @@ import { ink, gap, ellipse, limb, line, path } from '../lcd.js';
 
 const PLACES = [130, 240, 350];
 const GROUND = 206;
-// The spots of a leap, as shares of its width and heights on the screen: a low one is quick, a high one slow.
-const LEAPS = {
-    low: [[0.33, 164], [0.67, 164]],
-    high: [[0.14, 126], [0.37, 90], [0.65, 90], [0.87, 126]],
-};
+// The five spots of every leap, as shares of its width and height on the screen.
+const LEAPS = [[0.14, 126], [0.37, 90], [0.5, 82], [0.65, 90], [0.87, 126]];
 // The four gaps to leap, with a dog at each end. The dogs' backs are places -1 and 3.
 const GAPS = [[40, 130], [130, 240], [240, 350], [350, 440]];
 
@@ -29,20 +26,15 @@ class FleaCircus extends Game {
 
     side() { return this.mode === 'b' && this.rng() < 0.5 ? 3 : -1; }
 
-    /** Every spot from one dog to the other, or back to the same one after a turn or two. */
+    /** Every spot from one dog to the other. */
     route(from) {
+        const way = from < 0 ? 1 : -1;
         const path = [];
-        let turns = this.mode === 'b' ? this.pick([0, 0, 1, 2]) : 0;
-        let at = from, way = from < 0 ? 1 : -1;
-        do {
-            const leap = this.pick(['low', 'high']);
-            const spots = LEAPS[leap].map((_, i) => `flea-${way > 0 ? at + 1 : at}-${leap}-${i}`);
-            path.push(...(way > 0 ? spots : spots.reverse()).map((id) => ({ id })));
-            at += way;
-            if (at < 0 || at > 2) break;
-            path.push({ id: `land-${at}`, place: at });
-            if (turns > 0 && this.rng() < 0.5) { turns--; way = -way; }
-        } while (true);
+        for (let at = from; at !== (from < 0 ? 3 : -1); at += way) {
+            if (at !== from) path.push({ id: `land-${at}`, place: at });
+            const spots = LEAPS.map((_, i) => ({ id: `flea-${way > 0 ? at + 1 : at}-${i}` }));
+            path.push(...(way > 0 ? spots : spots.reverse()));
+        }
         return path;
     }
 
@@ -57,7 +49,7 @@ class FleaCircus extends Game {
         const home = this.fleas.filter((f) => f.step >= f.path.length);
         this.fleas = this.fleas.filter((f) => f.step < f.path.length);
         this.home = Math.max(0, this.home - 1);
-        if (home.length) { this.home = 2; this.point(2 * home.length, 'home'); } else this.sounds.push('tick');
+        if (home.length) { this.home = 2; this.point(home.length, 'home'); } else this.sounds.push('tick');
         this.leap();
         this.catch();
     }
@@ -133,9 +125,7 @@ function art() {
         cheer: [186, 296].map((x) => line([[x - 12, 270], [x - 16, 260]], 3) + line([[x, 268], [x, 256]], 3) + line([[x + 12, 270], [x + 16, 260]], 3)).join(''),
     };
     GAPS.forEach(([a, b], g) => {
-        for (const [leap, spots] of Object.entries(LEAPS)) {
-            spots.forEach(([share, y], i) => { segments[`flea-${g}-${leap}-${i}`] = flea(Math.round(a + (b - a) * share), y, (share - 0.5) * 80, i % 2 === 0); });
-        }
+        LEAPS.forEach(([share, y], i) => { segments[`flea-${g}-${i}`] = flea(Math.round(a + (b - a) * share), y, (share - 0.5) * 80, i % 2 === 0); });
     });
     PLACES.forEach((x, p) => { segments[`land-${p}`] = flea(x, GROUND - 6, 0, false); segments[`mouse-${p}`] = mouse(x); segments[`itch-${p}`] = itch(x); });
 
@@ -168,11 +158,12 @@ export default {
     missMark: flea(11, 13, 0, false, 0.75),
     how: [
         'Run the cushion under the fleas as they leap from dog to dog. Every bounce scores 1.',
-        'Low leaps are quick and high ones are slow. A flea that reaches a dog scores 2.',
+        'It takes three bounces to cross. A flea that gets to the other dog scores 1 more.',
+        'They get quicker as you score, with a short rest after every hundred.',
         'Miss one and somebody in the front row starts to itch. Three misses end the game.',
     ],
-    games: { a: 'From the sheepdog to the poodle', b: 'Faster, from both dogs, and some turn back' },
-    still: ['ready-l', 'flea-0-low-1', 'land-1', 'mouse-1', 'flea-2-high-2', 'flea-3-high-1'],
+    games: { a: 'Fleas leap from the left dog to the right one', b: 'Fleas leap from both dogs' },
+    still: ['ready-l', 'flea-0-1', 'land-1', 'mouse-1', 'flea-2-2', 'flea-3-1'],
     create: (options) => new FleaCircus(options),
     art,
 };
