@@ -25,7 +25,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 - [ ] **Kalik**. Teams of four or five, if the site supports more seats than six.
 - [ ] **Truco**. Add betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
-- [ ] **Mus**. Encaje for three or five and a partner raising after a see.
+- [ ] **Mus**. Encaje sessions to an agreed number of losses, usually five to ten.
 - [ ] **Orchard Echo**: clues outside the built-in dictionary.
 - [ ] **Firebreak** (2026-12-28). By design, each reveal resolves the whole flare chain before anyone can play another event.
 - [ ] **Belot**: the Serbian habits where they differ from the Croatian ones (looked for on 23 December 2026: no reliable written source found). No Croatian source was found for scoring kontra either, so it follows the Bulgarian way: check it with a player.

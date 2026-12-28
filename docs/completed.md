@@ -4,6 +4,8 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Mus** (2026-12-28). Partners can raise after a see in new games. Encaje adds both deals for three or five, with individual stakes and one loser. See the [computer trials](mus-trials.md).
+
 - [x] **Kalik, a match at the hole** (2026-12-28), from the report's own rule: a game won is a victory, and the most victories win. Here each game goes to 5 and two victories are enough, for two to five players. The place that throws first moves on each game.
 - [x] **Game review, Chinese Checkers with three or more players** (2026-12-28). It looks at your own way home over two turns: a missed win, or a move at least three steps behind the best one both at once and a turn later, unless it held a rival up by as much. In 18 test games Easy was marked in 62 of 1,165 moves, Medium and Hard never.
 - [x] **Homeworlds, a larger map on phones** (2026-12-28). On a canvas up to 600 pixels wide the systems lie three or four across, with the bank in a strip along the near edge, so everything is about half as large again. The hint on turning the view is at the top on phones, for every game.

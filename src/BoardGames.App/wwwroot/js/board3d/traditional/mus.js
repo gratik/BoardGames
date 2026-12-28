@@ -4,19 +4,33 @@ import { bigHand, chalk, numbers, CHALK, GOLD, INK, signalPiece } from './slate.
 
 // The Mus table: the shared card table, with your four cards laid out large, and a slate in the middle with both
 // sides' scores and a line for each contest: what was bet, who it went to and for how much.
-const cards = cardTable({ name: 'mus', pack: 'Latin', hand: 4, mirror: true, middle: true, stock: [-5, -2.85] });
-const hand = bigHand(cards, 4), slateCell = state => state.players === 6 ? 6 : 4, W = 7.4, D = 4.7;
+const cards = cardTable({ name: 'mus', pack: 'Latin', hand: state => state.variant === 13 ? 5 : 4, mirror: true, middle: true, stock: [-5, -2.85] });
+const four = bigHand(cards, 4), five = bigHand(cards, 5, { big: 1.42, gap: 1.52 });
+const hand = state => state.variant === 13 ? five : four;
+const slateCell = state => state.variant >= 12 ? 5 : state.players === 6 ? 6 : 4, W = 7.4, D = 4.7;
 const STAGE = 1, DEALER = 2, SCORE = 8, ROUND = 20, STAKE = 21, BETTOR = 27, ACCEPTED = 30, PAID = 40, WON = 45;
 const NAMES = ['Grande', 'Chica', 'Pares', 'Juego', 'Punto'];
 
 /** Everything on the slate. */
 function slate(state) {
     const n = numbers(state), stage = n(STAGE), round = n(ROUND), dealt = stage > 0, contests = dealt && stage > 2;
+    if (state.variant >= 12) {
+        const pots = NAMES.map((_, i) => (state.counts[70 + i] ?? 0) / 2);
+        const seats = Array.from({ length: state.players }, (_, i) => n(SCORE + i));
+        const start = (n(DEALER) + 1) % seats.length;
+        const mano = seats.map((_, i) => (start + i) % seats.length).find(i => seats[i]);
+        return { seats, pots, mano, colours: state.colours, rows: [0, 1, 2, round === 4 ? 4 : 3].map(r => {
+            const live = contests && round === r;
+            const note = live ? stage === 3 ? 'Have it?' : n(STAKE) ? 'Bet ' + n(STAKE) : 'Open'
+                : n(WON + r) ? 'Best' : pots[r] ? 'Pot ' + pots[r] : n(35 + r) ? 'Folded' : contests && r < round ? 'No bet' : '';
+            return [NAMES[r], note, live && n(STAKE) ? n(BETTOR) : n(WON + r) - 1, live];
+        }), dealt, title: stage === 1 ? 'New cards?' : stage === 2 ? 'Discarding' : '' };
+    }
     const bet = v => v < 0 ? 'Órdago' : `Bet ${v}`;
     const row = r => {
         const live = contests && r === round;
         if (n(WON + r)) return [NAMES[r], `+${n(PAID + r)}`, n(WON + r) - 1, 0];
-        if (live && stage !== 5) return [NAMES[r], stage === 3 ? 'Have it?' : n(STAKE) ? bet(n(STAKE)) : 'Open', n(STAKE) ? n(BETTOR) % 2 : -1, 1];
+        if (live && stage !== 5) return [NAMES[r], stage === 3 ? 'Have it?' : n(29) === 2 ? 'Seen ' + n(STAKE) : n(STAKE) ? bet(n(STAKE)) : 'Open', n(STAKE) ? (n(BETTOR) + (n(29) === 2 ? 1 : 0)) % 2 : -1, 1];
         if (n(ACCEPTED + r)) return [NAMES[r], bet(n(ACCEPTED + r)), -1, 0];
         return [NAMES[r], contests && r < round ? 'No bet' : '', -1, 0];
     };
@@ -26,8 +40,12 @@ function slate(state) {
 }
 
 function drawSlate(ctx, w, h, s) {
-    const c = chalk(ctx, w, h, W, s.colours, s.colours.length === 6 ? 3 : true);
-    c.frame(); c.scores(s.score, 40);
+    const c = chalk(ctx, w, h, W, s.colours ?? [], s.seats ? false : s.colours.length === 6 ? 3 : true);
+    c.frame();
+    if (s.seats) {
+        c.say('Stones', 0.55, 0.8, 0.48, CHALK, { align: 'left' });
+        c.say('Pot ' + s.pots.reduce((a, b) => a + b, 0), W - 0.55, 0.8, 0.65, GOLD, { align: 'right' });
+    } else c.scores(s.score, 40);
     s.rows.forEach(([name, note, side, live], r) => {
         const y = 1.72 + r * 0.6, ink = live ? INK : note ? CHALK : 'rgba(255,251,234,0.5)';
         if (live) c.panel(0.35, y - 0.29, W - 0.7, 0.58, GOLD, 0.1);
@@ -52,18 +70,18 @@ export default {
         for (let seat = 0; seat < (state.players ?? 4); seat++) { // the side players' calls, clear of the slate
             const c = board.cells.get(seat); if (Math.abs(c.pos.x) > 4) c.pos.x = Math.sign(c.pos.x) * 4.66;
         }
-        hand.spots(board, state);
+        hand(state).spots(board, state);
         return board;
     },
     variant(state, i, piece) {
         const label = state.signals?.[i];
         if (label) return 'signal|' + label + '|' + (state.counts[i] || 0);
-        return i === slateCell(state) ? 'mus|' + JSON.stringify(slate(state)) : hand.variant(state, i, piece);
+        return i === slateCell(state) ? 'mus|' + JSON.stringify(slate(state)) : hand(state).variant(state, i, piece);
     },
     piece(f, piece, owner, variant) {
         const signal = signalPiece(f, piece, owner, variant);
         if (signal) return signal;
-        if (!variant.startsWith('mus|')) return hand.piece(f, piece, owner, variant);
+        if (!variant.startsWith('mus|')) return four.piece(f, piece, owner, variant);
         const s = JSON.parse(variant.slice(4));
         return slab(f, variant, { w: W, d: D, h: 0.08, body: '#5b3b1e', res: 150, gloss: 0.08, draw: (ctx, w, h) => drawSlate(ctx, w, h, s) });
     },

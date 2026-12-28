@@ -11,8 +11,10 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     public MusRules() : this(new Random()) { }
     public override GameType Type => GameType.Mus;
     public override Pack Pack => Pack.Latin;
-    protected override bool PlaysWith(int players) => players is 4 or 6;
-    protected override bool Partners(int players) => true;
+    protected override bool PlaysWith(int players) => players is >= 3 and <= 6;
+    protected override bool Valid(Board board) => base.Valid(board) && (uint)board.Variant < Variants.Length &&
+        (board.Variant is 12 or 13 ? board.Players is 3 or 5 : board.Players is 4 or 6);
+    protected override bool Partners(int players) => players is 4 or 6;
 
     protected override string SideNames(CardTable t, int seat, Func<int, string> name) =>
         t.Players == 6 ? $"{name(seat)}, {name(seat + 2)} and {name(seat + 4)}" : base.SideNames(t, seat, name);
@@ -23,8 +25,9 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         "Eight kings · Juego Real", "Eight kings · Juego Real · Best of three",
         "Four kings · Juego Real", "Four kings · Juego Real · Best of three",
         "Ten kings · Single game", "Ten kings · Best of three",
-        "Eight kings · Signals · Single game", "Eight kings · Signals · Best of three"];
-    private static bool Real(CardTable t) => (t.Variant & 4) != 0;
+        "Eight kings · Signals · Single game", "Eight kings · Signals · Best of three",
+        "Encaje · Four cards with mus", "Encaje · Five cards without mus"];
+    private static bool Real(CardTable t) => !Encaje(t) && (t.Variant & 4) != 0;
     private static bool Four(CardTable t) => !Signals(t) && (t.Variant & 2) != 0;
     private static bool Match(CardTable t) => (t.Variant & 1) != 0;
 
@@ -39,19 +42,34 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         Choice = 50, Sudden = 56, OwnDiscard = 57;
     // Older four-seat moves replaced cards in the next hand. Preserve their seeded replays.
     protected override int DealVersionSlot(CardTable t) => t.Players == 4 && !Ten(t) && !Signals(t) ? OwnDiscard : -1;
+    // Only the original four-seat editions used both old seed ranges.
+    private const int Reply = 29;
+    private static bool PendingSee(CardTable t) => t.Numbers[Reply] == 2;
+    protected override int FirstDeal(CardTable t) => Encaje(t) ? DealFrom : DealVersionSlot(t) >= 0 ? CodeFrom : DealFrom + Seeds;
+    protected override int DealLimit(CardTable t) => !Encaje(t) && t.HandNo == 0
+        ? DealVersionSlot(t) >= 0 ? CodeFrom + CodeStride : CodeFrom
+        : base.DealLimit(t);
+    protected override void ClearForDeal(CardTable t, int seed)
+    {
+        bool replies = !Encaje(t) && (t.HandNo == 0 ? seed + DealFrom >= FirstDeal(t) : t.Numbers[Reply] != 0);
+        t.Clear();
+        if (replies) t.Numbers[Reply] = 1;
+    }
+
     private static readonly int[] Deck = [.. Suited(1, 2, 3, 4, 5, 6, 7, 11, 12, 13)];
     public static Lance Round(CardTable t) => (Lance)t.Numbers[RoundAt];
     public static bool Showing(Board board) => CardTable.HasOpenHands(board);
-    public static int Mano(CardTable t) => (t.Dealer + 1) % t.Players;
+    public static int Mano(CardTable t) => Encaje(t) ? t.Next(t.Dealer) : (t.Dealer + 1) % t.Players;
     protected override bool IsSecretNumber(int number) => number is Seed or Messages or SignalSeed;
-    protected override int Winner(CardTable t) => Match(t)
+    protected override int Winner(CardTable t) => Encaje(t) ? EncajeWinner(t) : Match(t)
         ? t.Score(2) == 2 ? 0 : t.Score(3) == 2 ? 1 : -1
         : GameWinner(t);
     private static int GameWinner(CardTable t) => t.Score(0) >= 40 ? 0 : t.Score(1) >= 40 ? 1 : -1;
-    protected override double Value(CardTable t, int seat) => t.Score(seat % 2) - t.Score(1 - seat % 2);
+    protected override double Value(CardTable t, int seat) => Encaje(t) ? -t.Score(seat) : t.Score(seat % 2) - t.Score(1 - seat % 2);
 
     protected override void DealHand(CardTable t, Random rng)
     {
+        if (Encaje(t)) { DealEncaje(t, rng); return; }
         if (Match(t) && GameWinner(t) >= 0)
         {
             t.SetScore(0, 0);
@@ -120,7 +138,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     private const int Capacity = (CodeStride - Custom) * 10_000 - 1;
     public static int CurrentBet(CardTable t) => t.Numbers[Stake];
     public static int Maximum(CardTable t) =>
-        Math.Min(Capacity, int.MaxValue / 2 - 64 - CurrentBet(t)); // signed counts, scores and bonuses
+        Encaje(t) ? t.Score(t.Turn) - CurrentBet(t) : Math.Min(Capacity, int.MaxValue / 2 - 64 - CurrentBet(t)); // signed counts, scores and bonuses
 
     private static readonly int[] FullBucket = Enumerable.Range(0, 10_000).ToArray();
     private static readonly int[] FirstBucket = FullBucket[2..];
@@ -146,7 +164,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     };
 
     public override IReadOnlyList<int> Moves(CardTable t) =>
-        CanSignal(t) ? [.. OrdinaryMoves(t), Signal] : OrdinaryMoves(t);
+        Encaje(t) ? EncajeMoves(t) : CanSignal(t) ? [.. OrdinaryMoves(t), Signal] : OrdinaryMoves(t);
 
     private static IReadOnlyList<int> OrdinaryMoves(CardTable t) => t.Stage switch
     {
@@ -156,6 +174,12 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         Declare => [Holding(t, t.Turn).Key(Round(t)) > 0 ? Yes : No],
         Betting => t.Numbers[Stake] switch
         {
+            _ when PendingSee(t) => Maximum(t) switch
+            {
+                < 2 => [See, Ordago],
+                < 5 => [See, Two, Ordago],
+                _ => [See, Two, Five, Ordago]
+            },
             0 => [Pass, Two, Five, Ordago],
             -1 => [Fold, See],
             _ when Maximum(t) < 2 => [Fold, See, Ordago],
@@ -165,8 +189,9 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         _ => []
     };
 
+    protected override bool SinglePick(CardTable t) => t.Variant == 13;
     protected override bool Picks(CardTable t) => t.Stage == Discard;
-    protected override IReadOnlyList<int>? CardsOf(CardTable t, int code) => code is > Draw and <= Draw + 15
+    protected override IReadOnlyList<int>? CardsOf(CardTable t, int code) => code is > Draw and <= Draw + 16
         ? t.Hands[t.Turn].Where((_, k) => ((code - Draw) & (1 << k)) != 0).ToArray() : null;
 
     private static void Replace(CardTable t, int seat, int mask)
@@ -185,6 +210,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
 
     public override void Play(CardTable t, int code)
     {
+        if (Encaje(t)) { PlayEncaje(t, code); return; }
         int[] n = t.Numbers;
         int s = t.Turn, r = n[RoundAt];
         if (code == Signal)
@@ -232,9 +258,20 @@ public sealed partial class MusRules(Random random) : CardRules(random)
                 return;
             case See:
                 if (n[Stake] < 0) Show(t, r);
-                else { n[Accepted + r] = n[Stake]; Advance(t); }
+                else if (n[Reply] != 0 && ++n[Second] < t.Players / 2)
+                {
+                    n[Reply] = 2;
+                    t.Turn = (s + 2) % t.Players;
+                }
+                else
+                {
+                    if (PendingSee(t)) n[Reply] = 1;
+                    n[Accepted + r] = n[Stake];
+                    Advance(t);
+                }
                 return;
             default:
+                if (PendingSee(t)) n[Reply] = 1;
                 n[Previous] = n[Stake];
                 n[Stake] = code == Ordago ? -1 : n[Stake] + Amount(code);
                 n[Bettor] = s;
@@ -313,7 +350,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     {
         >= Reading and <= Reading + 2 => ReadingLabel(t, code - Reading),
         Signal => PartnerSignals.Label, Mus => "Mus", Cut => "No mus", Yes => $"Yes · {Round(t)}", No => $"No · {Round(t)}",
-        Pass => "Pass", Fold => "Fold", See => "See", Ordago => "Órdago",
+        Pass => "Pass", Fold => "Fold", See => PendingSee(t) ? "Let it stand" : "See", Ordago => "Órdago",
         Two or Five or >= Custom => (t.Numbers[Stake] == 0 ? "Bet " : "Raise +") + Amount(code),
         _ => $"Discard {BitOperations.PopCount((uint)(code - Draw))}"
     };
@@ -324,19 +361,26 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     {
         Choose => "Is your joker a king or an ace? One answer counts for every contest.",
         Ask => "Ask to draw or stop mus." + (Ten(t) ? " The jacks of cups and coins are jokers." : ""),
+        Discard when t.Variant == 13 => "Tap one card to discard face down.",
         Discard => "Tap one to four cards to discard.",
         Declare => $"{Round(t)} · Declare your hand.",
+        _ when Encaje(t) => CurrentBet(t) == 0
+            ? Maximum(t) < 2 ? $"{Round(t)} · With one stone you can only pass." : $"{Round(t)} · Pass or bet."
+            :
+            $"{Round(t)} · {name(t.Numbers[Bettor])} bet {CurrentBet(t)}. Fold or see" + (Maximum(t) >= 2 ? ", or raise." : "."),
         _ => $"{Round(t)} · {Stakes(t)} · " + (t.Numbers[Stake] == 0 ? "Pass or bet." :
+            PendingSee(t) ? "Your partner has seen the bet. Let it stand or raise." :
             t.Numbers[Second] == t.Players / 2 - 1 ? "You have the last word for your team." :
             t.Numbers[Second] > 0 ? "One teammate folded. You can still answer." :
             t.Numbers[Stake] < 0 ? "Fold or see for the game." : "Fold, see or raise.")
     };
     protected override string ScoreText(CardTable t, Func<int, string> name) =>
+        Encaje(t) ? $"The pot holds {Count(Pot(t), "stone")}." :
         (Match(t) ? $"Games {t.Score(2)}–{t.Score(3)} · " : "") +
         $"{t.Score(0)}–{t.Score(1)} · " +
         (Match(t) && GameWinner(t) >= 0 && Winner(t) < 0
             ? $"{name(Mano(t))} deals next game." : $"Mano {name(Mano(t))}.");
-    protected override string HandText(CardTable t, Func<int, string> name) => string.Join(" · ",
+    protected override string HandText(CardTable t, Func<int, string> name) => Encaje(t) ? EncajeSummary(t, name) : string.Join(" · ",
         Enumerable.Range(0, 5).Where(r => t.Numbers[Won + r] != 0)
             .Select(r => $"{(Lance)r} {SideNames(t, t.Numbers[Won + r] - 1, name)} +{t.Numbers[Paid + r]}"));
 }

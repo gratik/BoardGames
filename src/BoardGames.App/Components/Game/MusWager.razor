@@ -2,10 +2,11 @@
 @{
     var table = CardTable.Load(Board);
     int stake = MusRules.CurrentBet(table);
-    // Forty wins the game, so nobody needs to type a bigger number than this.
     int max = Math.Min(99, MusRules.Maximum(table));
     bool valid = amount >= 2 && amount <= max;
 }
+@if (max > 2)
+{
 <span class="mus-wager">
     <button class="btn btn-sm btn-outline" aria-label="One less" disabled="@(amount is null or <= 2)" @onclick="() => amount--">−</button>
     <input type="number" min="2" max="@max" step="1" inputmode="numeric" aria-label="Bet or raise by" @bind="amount" @bind:event="oninput" />
@@ -14,12 +15,14 @@
         @(!valid ? $"2 to {max}" : stake == 0 ? $"Bet {amount}" : $"Raise +{amount}, to {stake + amount}")
     </button>
 </span>
+}
 
 @code {
     [Parameter] public Board Board { get; set; } = default!;
     [Parameter] public EventCallback<GameAction> Play { get; set; }
     // Two and five have buttons of their own.
-    private int? amount = 10;
+    private int? amount;
+    protected override void OnInitialized() => amount = Math.Min(10, MusRules.Maximum(CardTable.Load(Board)));
 
     private Task Submit() => Play.InvokeAsync(MusRules.Wager(amount!.Value));
 }

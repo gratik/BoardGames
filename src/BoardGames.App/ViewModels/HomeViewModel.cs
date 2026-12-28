@@ -430,7 +430,7 @@ public sealed partial class HomeViewModel : IDisposable
         {
             var dramaticHold = _dramaticWinPending;
             _cvcMoveDelay = Math.Max(CvcMinDelay, (int)(_cvcMoveDelay * CvcDecayFactor));
-            var resultLabel = SecretHomeworlds || _engine.Result.IsShared() ? ResultTitle : _engine.Result.IsWin() ? $"{GetPlayerLabel(_engine.Result.Winner())} wins" : "A draw";
+            var resultLabel = SecretHomeworlds || _engine.Result.IsShared() || _engine.EncajeLoser() != Player.None ? ResultTitle : _engine.Result.IsWin() ? $"{GetPlayerLabel(_engine.Result.Winner())} wins" : "A draw";
             _cameraOverlay.SetCueMessage($"{resultLabel}. Next game shortly", NotifyStateChanged);
 
             if (dramaticHold && _engine.Result.IsWin())
