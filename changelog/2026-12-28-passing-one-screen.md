@@ -1,0 +1,2 @@
+- Fixed: Passing one screen round, everyone now sees their own cards in Branch Lines, Blackthorn Manor, Sneezing Dragons, Continents and Market Town
+- Better: Passing one screen round, the board turns to whoever is to play in Whispers, Face Facts, Hanahuda, Lapidary, Tile Rummy and its cousins

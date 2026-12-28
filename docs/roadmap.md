@@ -11,7 +11,6 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
 
-- [ ] **Passing one screen round** (2026-12-28): some games draw only the near seat's own cards, and in pass and play the near seat is always the first player's, so the others can't see theirs. Seen and fixed in Landfall. From their drawing code, Branch Lines, Blackthorn Manor, Face Facts, Sneezing Dragons and Whispers may do the same: play each in pass and play with three players, and look at the second player's turn. The fix is the `Viewer` line in `BoardSceneState.cs`.
 
 ## Improvements
 
