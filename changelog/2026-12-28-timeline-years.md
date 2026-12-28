@@ -1,0 +1,1 @@
+- Better: Six more games have a place on the timeline: Oware, Mus, Bao, Omweso, Congkak and Brazilian draughts.

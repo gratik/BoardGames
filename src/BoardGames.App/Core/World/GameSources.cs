@@ -31,6 +31,12 @@ public static class GameSources
             [(GameType.Draughts, "English / American")] = new("Wikipedia: William Payne (mathematician)", "https://en.wikipedia.org/wiki/William_Payne_(mathematician)"),
             [(GameType.Draughts, "International (10×10)")] = new("Wikipedia: International draughts", "https://en.wikipedia.org/wiki/International_draughts"),
             [(GameType.Omweso, "Mangola (DR Congo and the Central African Republic)")] = new("Mancala World: Mangola", "https://mancala.fandom.com/wiki/Mangola_(traditional)"),
+            [(GameType.Mancala, "Oware")] = new("African History Extra: the history of mancala", "https://www.africanhistoryextra.com/p/the-ancient-egyptian-and-nilotic"),
+            [(GameType.Bao, null)] = new("African History Extra: the history of mancala", "https://www.africanhistoryextra.com/p/the-ancient-egyptian-and-nilotic"),
+            [(GameType.Omweso, null)] = new("African History Extra: the history of mancala", "https://www.africanhistoryextra.com/p/the-ancient-egyptian-and-nilotic"),
+            [(GameType.Mancala, "Congkak / Sungka")] = new("Walter William Skeat: Malay Magic (1900)", "https://www.gutenberg.org/ebooks/47873"),
+            [(GameType.Mus, null)] = new("Wikipedia: Mus (card game)", "https://en.wikipedia.org/wiki/Mus_(card_game)"),
+            [(GameType.Draughts, "Brazilian")] = new("Ludii: Brazilian Draughts", "https://ludii.games/details.php?keyword=Brazilian%20Draughts"),
             [(GameType.Draughts, "Russian")] = new("Wikipedia: Russian draughts", "https://en.wikipedia.org/wiki/Russian_draughts"),
         };
 
