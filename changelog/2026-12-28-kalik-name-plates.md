@@ -1,0 +1,1 @@
+- Fixed: In Kalik the players' name plates no longer cover each other when beans lie close together
