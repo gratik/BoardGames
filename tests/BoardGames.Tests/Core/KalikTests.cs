@@ -142,7 +142,7 @@ public class KalikTests(ITestOutputHelper output)
         Assert.Equal(Player.X, ToAct(b));
         b = NewGame(rules);
         b.SetCount(Pending, 1);
-        b.SetCount(Cell(1), Pack(700, 1300));
+        b.SetCount(Cell(1), Pack(925, 1300)); // halfway from X to the hole
         Shoot(b);
         Assert.Equal(3, b.GetCount(Pending));
     }

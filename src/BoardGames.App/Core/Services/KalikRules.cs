@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Models;
 using static BoardGames.App.Core.Services.KalikPhysics;
 
@@ -9,7 +10,7 @@ namespace BoardGames.App.Core.Services;
 // Columns 0 to 20 are aim points. Rows 2 to 6 hold one seat each in columns
 // 22 to 24 (bean, points and successor). Pending and Used are seat masks.
 // A position is stored in whole millimetres, with low values reserved for lifted beans.
-public sealed class KalikRules(Random random) : TableGame(random)
+public sealed class KalikRules(Random random) : TableGame(random), IPacedPlay
 {
     public KalikRules() : this(new Random()) { }
     public const int Size = 28, Hole = 94, Aim = 21, Shots = 22, Pending = 23, Used = 24,
@@ -28,6 +29,9 @@ public sealed class KalikRules(Random random) : TableGame(random)
     private static Bean Point(Board b, int aim) => aim % Size == 22 ? Read(b.GetCount(aim)) : new(aim % Size * 100, 2600 - aim / Size * 100);
     private static bool Opening(Board b) => b.GetCount(Pending) != 0;
     public override int ScoreOf(Board b, Player p) => b.GetCount(Cell((int)p - 1) + 1);
+    /// <summary>A computer waits until the bean shot before it lies still, so that the screen keeps up with the game.</summary>
+    public int PauseBeforeComputer(Board b) => b.GetCount(Shots) == 0 || b.GetCount(Aim) != 0 ? 0 : b.GetCount(Force) >= Hard ? 2000 : 1700;
+
     protected override void LayOut(Board b)
     {
         Set(b, Aim, Player.None, PieceType.Mark, 0);
@@ -64,7 +68,7 @@ public sealed class KalikRules(Random random) : TableGame(random)
     private Bean[] Fire(Board b, int i, Bean point, bool hard, int error)
     {
         var beans = Enumerable.Range(0, PlayersIn(b)).Select(k => Read(b.GetCount(Cell(k)))).ToArray();
-        if (Opening(b)) beans[i] = new(400 + i * 300, 300);
+        if (Opening(b)) beans[i] = new(1000 + 150 * (2 * i + 1 - beans.Length), 300); // round the middle of the line
         Run(beans, i, point.X, point.Y, hard ? 850 : 0, error);
         return beans;
     }
