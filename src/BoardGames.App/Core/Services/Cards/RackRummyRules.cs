@@ -256,6 +256,17 @@ public abstract class RackRummyRules(Random random) : CardRules(random)
 
     protected override int Policy(CardTable t, IReadOnlyList<int> moves, Random rng) => Choose(t, moves, rng, careful: false);
 
+    /// <summary>
+    /// Easy draws and finishes as Medium does, but half its discards are any tile that isn't wild. With every move
+    /// left to chance nobody ever finished a hand, and a game between Easy players hardly ever ended.
+    /// </summary>
+    protected override int Easy(CardTable t, IReadOnlyList<int> moves)
+    {
+        if (t.Stage != DiscardStage || moves.Any(m => m >= Show) || Random.Next(2) == 0) return Policy(t, moves, Random);
+        var plain = moves.Where(m => !IsWild(t, m)).ToList();
+        return plain.Count > 0 ? base.Easy(t, plain) : moves[0];
+    }
+
     protected override IReadOnlyList<int> Candidates(CardTable t, IReadOnlyList<int> moves, Random rng) => [Choose(t, moves, rng, careful: true)];
 
     private int Choose(CardTable t, IReadOnlyList<int> moves, Random rng, bool careful)
