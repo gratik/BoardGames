@@ -42,6 +42,9 @@ jobs:
       - name: Unit tests
         run: dotnet test tests/BoardGames.Tests --no-build --configuration Release
 
+      - name: Handheld game rules (JavaScript, no browser)
+        run: node --test tests/handhelds/*.test.mjs
+
   # Runs the real app and drives it in the runner's headless Edge or Chrome, with software WebGL. Each job
   # opens a third of the games: the list must match Browsers in BoardSmokeTests.
   smoke:

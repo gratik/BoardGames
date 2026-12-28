@@ -39,7 +39,7 @@ If neither browser can be started, the test passes with a "Skipped" note in its 
 
 1. **Restore.** The NuGet audit fails the build on any known vulnerability, because `Directory.Build.props` turns NU1901–NU1904 into errors when `CI=true`.
 2. **Build in Release with `-warnaserror`.** The build has no warnings, so keep it that way.
-3. **Unit tests.**
+3. **Unit tests**, and the handhelds' rules in Node (`node --test tests/handhelds/*.test.mjs`).
 4. **The 3D smoke test**, in the runner's preinstalled headless Edge or Chrome with software WebGL, a third of the games to each job. It prints each game's result.
 
 The SDK comes from `global.json`. To reproduce a CI failure locally, set `CI=true` (`$env:CI = 'true'` in PowerShell) and run the same commands.

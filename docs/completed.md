@@ -702,3 +702,7 @@ Our own versions of five family games of the 1960s and 70s, each with its own na
 
 - [x] **Turn to Stone** (2026-12-24): Barry asked for a game of our own, "challenging at different levels" and above all fun, and not a derivative of an existing one. However far your thief moves, the Gorgon sisters turn that far too. A first idea with smugglers and a lighthouse was dropped because Insel der Schmuggler already has both. Three rule sets, three levels, a 3D temple, help, history and tutorial.
 - [x] **Turn to Stone for three and four gangs** (2026-12-24): Barry liked the idea. Three thieves inside and two waiting for each gang, 2 points for gold home and 1 for a rival turned to stone, first to 5. Simulated first: with the two-player rules, gangs were knocked out early, leaving someone to watch, and up to a quarter of games were drawn. Hard looks ahead with every gang playing for itself.
+
+## Handhelds
+
+- [x] **Flying Lessons** (2026-12-28, like Fire): the first of the pocket LCD games Barry asked for, with the handheld they all share. Two badgers with a blanket bounce owlets to the far tree, three bounces each. In trial games a quick player never has to miss, a good one scores about 780 in Game A and a casual one about 140, in four or five minutes.

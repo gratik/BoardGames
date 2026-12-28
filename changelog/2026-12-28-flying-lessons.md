@@ -1,0 +1,2 @@
+- New: Handhelds, pocket LCD games in the manner of the early 1980s, on a tab of their own on the start screen
+- New: Flying Lessons, the first of them: two badgers with a blanket bounce owlets to the far tree

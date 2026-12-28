@@ -1,0 +1,195 @@
+// The handheld itself: buttons, clock, best scores and the loop that runs a game. Everything happens in
+// the browser, so a dropped connection to the server can't interrupt a game.
+import { GAMES } from './games.js';
+import { Screen } from './lcd.js';
+import { beep, muted, setMuted } from './beeps.js';
+
+const BEST = 'bg_handhelds_v1'; // { "<game id>": { a: 0, b: 0 } }; bg_ keys are in the progress file
+const KEYS = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right' };
+const DEMO_ENDS_AT = 60;
+
+const $ = (selector) => document.querySelector(selector);
+const wanted = new URLSearchParams(location.search).get('game');
+const handheld = GAMES.find((g) => g.id === wanted) ?? GAMES[0];
+
+let screen;
+let game;
+/** 'clock' shows the time while the game plays itself; then 'playing', 'paused' and 'over'. */
+let state = 'clock';
+let lastMode = 'a';
+let lastFrame = 0;
+let demoThinks = 0;
+
+function bests() {
+    try { return JSON.parse(localStorage.getItem(BEST)) ?? {}; } catch { return {}; }
+}
+
+function best(mode) { return bests()[handheld.id]?.[mode] ?? 0; }
+
+/** Keeps a score if it is the best yet; true when it is. */
+function keep(mode, score) {
+    if (score <= best(mode)) return false;
+    const all = bests();
+    all[handheld.id] = { ...all[handheld.id], [mode]: score };
+    try { localStorage.setItem(BEST, JSON.stringify(all)); } catch { /* storage blocked: not kept */ }
+    return true;
+}
+
+function say(text) { $('#status').textContent = text; }
+
+function refresh() {
+    document.body.dataset.state = state;
+    for (const mode of ['a', 'b']) {
+        $(`#best-${mode}`).textContent = best(mode);
+        $(`#game-${mode}`).setAttribute('aria-pressed', String(state !== 'clock' && lastMode === mode));
+    }
+    $('#pause').disabled = state !== 'playing' && state !== 'paused';
+    $('#pause').textContent = state === 'paused' ? 'Carry on' : 'Pause';
+    $('#sound').textContent = muted() ? '🔇 Sound off' : '🔊 Sound on';
+    $('#sound').setAttribute('aria-pressed', String(!muted()));
+}
+
+function start(mode) {
+    lastMode = mode;
+    game = handheld.create({ mode });
+    state = 'playing';
+    beep('start');
+    say(`Game ${mode.toUpperCase()}: ${handheld.games[mode].toLowerCase()}.`);
+    refresh();
+}
+
+function showClock() {
+    game = handheld.create({ mode: 'a' });
+    state = 'clock';
+    say('Press Game A or Game B to play.');
+    refresh();
+}
+
+function pause() {
+    if (state !== 'playing' && state !== 'paused') return;
+    state = state === 'playing' ? 'paused' : 'playing';
+    say(state === 'paused' ? 'Paused.' : 'Off we go again.');
+    refresh();
+}
+
+function finish() {
+    state = 'over';
+    const record = keep(lastMode, game.score);
+    say(`Game over: ${game.score} ${game.score === 1 ? 'point' : 'points'}${record ? ', your best yet!' : '.'} Press Game ${lastMode.toUpperCase()} to play again.`);
+    refresh();
+}
+
+function press(button) {
+    if (state === 'playing') { game.press(button); draw(); }
+}
+
+function draw() {
+    const lit = state === 'clock' ? Screen.clock(new Date()) : Screen.number(game.score);
+    const flash = game.hold > 0 && Math.floor(game.hold / 190) % 2 === 0;
+    lit.push(...game.lit(), ...(game.over || flash ? game.missed : []));
+    if (state !== 'clock') for (let i = 0; i < Math.ceil(game.misses); i++) lit.push(`miss-${i}`);
+    screen.show(lit);
+}
+
+/** The game playing itself behind the clock. */
+function demo(ms) {
+    demoThinks += ms;
+    if (demoThinks > 140) {
+        demoThinks = 0;
+        const button = game.advise();
+        if (button) game.press(button);
+    }
+    game.update(ms);
+    game.sounds.length = 0;
+    if (game.over || game.score >= DEMO_ENDS_AT) game = handheld.create({ mode: 'a' });
+}
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+function frame(now) {
+    const ms = Math.min(now - lastFrame, 100); // a stalled page slows the game down rather than skipping beats
+    lastFrame = now;
+    if (state === 'playing') {
+        game.update(ms);
+        for (const sound of game.sounds.splice(0)) beep(sound);
+        if (game.over) finish();
+    } else if (state === 'clock' && !still.matches) {
+        demo(ms);
+    }
+    draw();
+    requestAnimationFrame(frame);
+}
+
+/** A push button that answers the moment it is touched, and still works from a keyboard or a screen reader. */
+function pushes(element, action) {
+    element.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        action(e);
+        element.classList.add('is-down');
+        const up = () => element.classList.remove('is-down');
+        addEventListener('pointerup', up, { once: true });
+        addEventListener('pointercancel', up, { once: true });
+    });
+    element.addEventListener('click', (e) => { if (e.detail === 0) action(e); });
+}
+
+function build() {
+    document.title = `${handheld.name} · Handhelds`;
+    document.documentElement.style.setProperty('--plate', handheld.plate);
+    $('#name').textContent = handheld.name;
+    $('#tagline').textContent = handheld.tagline;
+    $('#about').textContent = `Plays like ${handheld.like.name} (${handheld.like.year}), one of the first LCD pocket games. The name, story and drawings here are our own.`;
+    for (const text of handheld.how) $('#how').append(Object.assign(document.createElement('li'), { textContent: text }));
+    for (const mode of ['a', 'b']) {
+        $(`#about-${mode}`).textContent = handheld.games[mode];
+        $(`#game-${mode}`).addEventListener('click', () => start(mode));
+    }
+    screen = new Screen($('#screen'), handheld);
+    $('#screen').setAttribute('aria-label', `${handheld.name}, the game's screen`);
+
+    for (const pad of document.querySelectorAll('.pad')) pushes(pad, () => press(pad.dataset.press));
+    // Tapping the screen's own left or right half does the same as the buttons.
+    pushes($('#screen'), (e) => {
+        const box = $('#screen').getBoundingClientRect();
+        press(e.clientX < box.left + box.width / 2 ? 'left' : 'right');
+    });
+    $('#clock').addEventListener('click', showClock);
+    $('#pause').addEventListener('click', pause);
+    $('#sound').addEventListener('click', () => { setMuted(!muted()); refresh(); });
+
+    // A button clicked with the mouse lets go of the keyboard, or Space would press it again instead of pausing.
+    for (const button of document.querySelectorAll('.keys button, .top-button')) {
+        button.addEventListener('click', (e) => { if (e.detail > 0) button.blur(); });
+    }
+
+    addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        const button = KEYS[key];
+        if (button) {
+            if (state === 'playing') e.preventDefault();
+            if (!e.repeat) {
+                press(button);
+                document.querySelector(`.pad[data-press=${button}]`)?.classList.add('is-down');
+            }
+        } else if (e.repeat) {
+            return;
+        } else if (key === '1') start('a');
+        else if (key === '2') start('b');
+        else if (key === 'p') pause();
+        else if (key === ' ' && !e.target.closest('button, a, summary')) {
+            e.preventDefault();
+            if (state === 'playing' || state === 'paused') pause(); else start(lastMode);
+        }
+    });
+    addEventListener('keyup', (e) => {
+        const button = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+        if (button) document.querySelector(`.pad[data-press=${button}]`)?.classList.remove('is-down');
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') pause(); });
+
+    showClock();
+    requestAnimationFrame((now) => { lastFrame = now; frame(now); });
+}
+
+build();

@@ -1,0 +1,54 @@
+.shelf-intro {
+    margin: 0 auto 1rem;
+    max-width: 60ch;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 340px));
+    justify-content: center;
+    gap: 1rem;
+}
+
+.shelf-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--text-primary);
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.shelf-card:hover,
+.shelf-card:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+
+.shelf-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.shelf-name {
+    padding: 0.7rem 0.9rem 0;
+    font: 700 1.05rem var(--font-display);
+}
+
+.shelf-tagline {
+    padding: 0.2rem 0.9rem 0.9rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shelf-card { transition: none; }
+    .shelf-card:hover, .shelf-card:focus-visible { transform: none; }
+}

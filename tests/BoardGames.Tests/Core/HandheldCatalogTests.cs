@@ -1,0 +1,38 @@
+using System.IO;
+using System.Text.RegularExpressions;
+using BoardGames.App.Core.Handhelds;
+
+namespace BoardGames.Tests.Core;
+
+/// <summary>The start screen's list of handhelds and the browser's list of their scripts must agree.</summary>
+public class HandheldCatalogTests
+{
+    private static string WebRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "BoardGames.slnx"))) dir = dir.Parent;
+        Assert.NotNull(dir);
+        return Path.Combine(dir!.FullName, "src", "BoardGames.App", "wwwroot");
+    }
+
+    [Fact]
+    public void EveryHandheld_HasItsScriptAndPicture()
+    {
+        foreach (var game in HandheldCatalog.All)
+        {
+            string script = File.ReadAllText(Path.Combine(WebRoot(), "handhelds", "games", $"{game.Id}.js"));
+            Assert.Contains($"id: '{game.Id}'", script);
+            Assert.Contains($"name: '{game.Name}'", script);
+            Assert.Contains($"tagline: '{game.Tagline}'", script);
+            Assert.True(File.Exists(Path.Combine(WebRoot(), game.Picture)), game.Picture);
+        }
+    }
+
+    [Fact]
+    public void EveryScript_IsListed_InTheSameOrder()
+    {
+        string list = File.ReadAllText(Path.Combine(WebRoot(), "handhelds", "games.js"));
+        var scripts = Regex.Matches(list, @"from './games/([\w-]+)\.js'").Select(m => m.Groups[1].Value);
+        Assert.Equal(HandheldCatalog.All.Select(g => g.Id), scripts);
+    }
+}

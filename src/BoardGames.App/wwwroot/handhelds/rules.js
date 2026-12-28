@@ -1,0 +1,106 @@
+// What every handheld game shares: the score, the three misses, the speed and the pause after a miss.
+// No drawing and no browser here, so the games can be played by tests (tests/handhelds) in Node.
+//
+// A game moves in beats, like the old LCD handhelds: things jump from one printed place to the next and
+// stay there until the next beat. A game says how long a beat is with beatMs() and what happens in beat().
+
+/** How long to hold everything still after a miss, so the player sees what happened. */
+export const MISS_HOLD = 1500;
+
+/** Scores at which all misses are forgiven. */
+export const FORGIVEN_AT = [200, 500];
+
+export class Game {
+    /** @param {{ mode?: 'a'|'b', rng?: () => number }} options mode b is the harder game. */
+    constructor({ mode = 'a', rng = Math.random } = {}) {
+        this.mode = mode;
+        this.rng = rng;
+        this.score = 0;
+        this.misses = 0;
+        this.over = false;
+        /** Sounds to play since the last look; the console takes them out. */
+        this.sounds = [];
+        /** The segments to flash while the game holds still after a miss. */
+        this.missed = [];
+        this.hold = 0;
+        this.beats = 0;
+        this.sinceBeat = 0;
+    }
+
+    /** Moves time on. Called for every frame drawn. */
+    update(ms) {
+        if (this.over) return;
+        if (this.hold > 0) {
+            this.hold -= ms;
+            if (this.hold > 0) return;
+            this.hold = 0;
+            this.missed = [];
+            if (this.misses >= 3) { this.over = true; this.sounds.push('over'); return; }
+            this.restart();
+            this.sinceBeat = 0;
+            return;
+        }
+        this.passing(ms);
+        this.sinceBeat += ms;
+        const beat = this.beatMs();
+        if (this.sinceBeat < beat) return;
+        this.sinceBeat -= beat;
+        this.beats++;
+        this.beat();
+    }
+
+    /** A button. Presses while the game holds still after a miss are ignored. */
+    press(button) {
+        if (this.over || this.hold > 0) return;
+        this.button(button);
+    }
+
+    /** Timers that don't follow the beat. */
+    passing() { }
+
+    /** Clears the screen of whatever was moving, to carry on after a miss. */
+    restart() { }
+
+    /**
+     * How long a beat lasts: `slow` ms at the start, never under `quick`. It speeds up with the score and
+     * eases off a little after every hundred, as the originals did, so there is room to breathe.
+     */
+    pace(slow, quick) {
+        const hundreds = Math.min(Math.floor(this.score / 100), 9);
+        const within = (this.score % 100) / 100;
+        return Math.max(quick, slow / (1 + 0.16 * hundreds + 0.3 * within + (this.mode === 'b' ? 0.18 : 0)));
+    }
+
+    /** How many things may be on the move at once: `few` at the start, `many` by about 300 points. */
+    crowd(few, many) {
+        return Math.min(many, few + Math.floor(this.score / (300 / (many - few + 1))) + (this.mode === 'b' ? 1 : 0));
+    }
+
+    point(n = 1, sound = 'point') {
+        const before = this.score;
+        this.score += n;
+        this.sounds.push(sound);
+        if (this.misses > 0 && FORGIVEN_AT.some((at) => before < at && this.score >= at)) {
+            this.misses = 0;
+            this.sounds.push('forgiven');
+        }
+    }
+
+    /** @param {string[]} segments what to flash @param {number} cost a half miss costs 0.5 */
+    miss(segments, cost = 1) {
+        this.misses = Math.min(3, this.misses + cost);
+        this.missed = segments;
+        this.hold = MISS_HOLD;
+        this.sounds.push('miss');
+    }
+
+    pick(list) { return list[Math.floor(this.rng() * list.length)]; }
+}
+
+/**
+ * Whether new deadlines leave time to reach them all. Each is { at, place }, `at` in beats. Two different
+ * places must be at least `apart` beats from each other; the same place may be needed again after one.
+ */
+export function reachable(existing, wanted, apart) {
+    return wanted.every((w) => existing.every((e) => Math.abs(e.at - w.at) >= (e.place === w.place ? 1 : apart)));
+}

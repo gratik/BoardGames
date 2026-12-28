@@ -78,3 +78,62 @@ A game counts for every country where it is traditionally played (Barry's choice
 ## Modern and popular games
 
 Every game on this list is built; new ideas go here. Our own versions borrow only the way of playing. Names, art, characters and look can't be used freely, so each gets its own name and look. Open-source versions of some exist, often under the GPL, so they are a reference for rules, not code to copy.
+
+## Handhelds
+
+Barry, 28 December 2026: our own versions of the old Game & Watch pocket games, "ideally all of them". **One first (Flying Lessons, live for review); wait for Barry's comments on it before building any more.** How they are made: [handhelds.md](handhelds.md). Each gets its own name, story and drawings. The list is every different game in the original series (1980 to 1991); re-releases of the same game are left out. The words after each name say how it plays, from Wikipedia's list; check the details of a game before building it, above all those marked with a question mark.
+
+One screen, two or four buttons:
+
+- [ ] **Ball** (1980): juggling, both hands moving together. A first draft with a campfire cook and hot potatoes is in the project files.
+- [ ] **Flagman** (1980): repeat a growing pattern
+- [ ] **Vermin** (1980): bop the moles before they reach the garden
+- [ ] **Judge** (1980): two players, higher number attacks and lower flees
+- [ ] **Manhole** (1981): cover four gaps under the passers-by
+- [ ] **Helmet** (1981): dash to the house between falling tools
+- [ ] **Lion** (1981): keep the lions in the cage
+- [ ] **Parachute** (1981): catch the jumpers in the boat
+- [ ] **Octopus** (1981): fetch the treasure past the tentacles
+- [ ] **Popeye** (1981): catch what is thrown, dodge the punches
+- [ ] **Chef** (1981): keep the food flipping
+- [ ] **Egg**, also sold as **Mickey Mouse** (1981): four chutes, one basket. A first draft with a hedgehog and apples is in the project files.
+- [ ] **Turtle Bridge** (1982): cross on diving turtles
+- [ ] **Fire Attack** (1982): defend the fort on all sides
+- [ ] **Snoopy Tennis** (1982): hit the ball back from three heights
+- [ ] **Donkey Kong Jr.** (1982): climb and grab the key (?)
+- [ ] **Mario's Cement Factory** (1983): lifts and hoppers (?)
+- [ ] **Tropical Fish** (1985): bounce the fish across to the other tank
+- [ ] **Mario the Juggler** (1991): Ball with more to juggle
+
+Two screens:
+
+- [ ] **Oil Panic** (1982): catch the drips upstairs, empty the bucket downstairs
+- [ ] **Donkey Kong** (1982): climb, jump and dodge (?)
+- [ ] **Mickey & Donald** (1982): hose, pump and leaks
+- [ ] **Green House** (1982): spray the bugs off the flowers
+- [ ] **Donkey Kong II** (1983): keys and chains (?)
+- [ ] **Mario Bros.** (1983): two workers on a bottling line
+- [ ] **Rain Shower** (1983): keep the washing dry
+- [ ] **Lifeboat** (1983): rafts under a burning liner
+- [ ] **Pinball** (1983)
+- [ ] **Black Jack** (1985): a card game, and one of stopping numbers
+- [ ] **Squish** (1986): stay in a moving maze (?)
+- [ ] **Bomb Sweeper** (1987): push through a maze to the bombs
+- [ ] **Safebuster** (1988): catch the bombs and tip them out
+- [ ] **Gold Cliff** (1988): jump up vanishing steps to the key
+- [ ] **Zelda** (1989): fight through a dungeon (?)
+
+Table tops, panoramas, colour screens and two-player sets:
+
+- [ ] **Snoopy** (1983): bat away the notes
+- [ ] **Popeye** (1983): a boxing match on the quay
+- [ ] **Mario's Bombs Away** (1983): carry the bombs past the flames
+- [ ] **Mickey Mouse**, also **Donkey Kong Circus** (1984): juggle on a ball and dodge the torches
+- [ ] **Spitball Sparky** (1984): break the blocks by blowing the ball back up
+- [ ] **Crab Grab** (1984): push the crabs off the screen
+- [ ] **Boxing** (1984): two players
+- [ ] **Donkey Kong 3** (1984): two players (?)
+- [ ] **Donkey Kong Hockey** (1984): two players
+- [ ] **Super Mario Bros.** (1986): run and jump
+- [ ] **Climber** (1986): leap up a tower of platforms
+- [ ] **Balloon Fight** (1986): float and burst (?)

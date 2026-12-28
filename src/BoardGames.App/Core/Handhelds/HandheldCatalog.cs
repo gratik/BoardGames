@@ -1,0 +1,23 @@
+namespace BoardGames.App.Core.Handhelds;
+
+/// <summary>One pocket LCD game, as its card on the start screen shows it.</summary>
+/// <param name="Id">The name of its script in <c>wwwroot/handhelds/games</c> and of its picture.</param>
+public sealed record Handheld(string Id, string Name, string Tagline)
+{
+    /// <summary>Its page. A plain page of its own, outside Blazor, so it plays on when the connection drops.</summary>
+    public string Url => $"handhelds/index.html?game={Id}";
+
+    public string Picture => $"images/previews/handhelds/{Id}.webp";
+}
+
+/// <summary>
+/// The handheld games. They are for one player against the clock and run wholly in the browser, so they are not
+/// in <see cref="Models.GameCatalog"/>: they have no turns, no board and no computer player.
+/// </summary>
+public static class HandheldCatalog
+{
+    public static IReadOnlyList<Handheld> All { get; } =
+    [
+        new("flying-lessons", "Flying Lessons", "Two badgers, one blanket and a nest full of owlets who can’t fly yet."),
+    ];
+}
