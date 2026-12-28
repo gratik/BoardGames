@@ -1,0 +1,2 @@
+- New: Free Range, a handheld like Donkey Kong Jr.: a chick climbs through a barn for the keys to its mother's coop
+- New: Cups and Sorcery, a handheld like Mario the Juggler: a newt keeps a cup, a crystal ball and a spell book in the air

@@ -86,10 +86,10 @@ One screen:
 | | Original | Ours | What kind of play is wanted |
 |---|---|---|---|
 | ✓ | Ball (1980) | **Hot Potatoes** |  |
-|   | Flagman (1980) | none yet | repeat a growing pattern |
+| ✓ | Flagman (1980) | **Octopus Ahoy** |  |
 | ✓ | Vermin (1980) | **Cabbage Patrol** |  |
 | ✓ | Fire (1980) | **Flying Lessons** |  |
-|   | Judge (1980) | none yet | two players, higher number attacks and lower flees |
+| ✓ | Judge (1980) | **Pie Noon** |  |
 | ✓ | Manhole (1981) | **Beaver Bridge** |  |
 | ✓ | Helmet (1981) | **Mind the Cat** |  |
 | ✓ | Lion (1981) | **Goats to Bed** |  |
@@ -101,10 +101,10 @@ One screen:
 | ✓ | Turtle Bridge (1982) | **Hippo Post** |  |
 | ✓ | Fire Attack (1982) | **Jam Raid** |  |
 | ✓ | Snoopy Tennis (1982) | **Snow Business** |  |
-|   | Donkey Kong Jr. (1982) | none yet | climb and grab the key (?) |
-|   | Mario's Cement Factory (1983) | none yet | lifts and hoppers (?) |
+| ✓ | Donkey Kong Jr. (1982) | **Free Range** |  |
+| ✓ | Mario's Cement Factory (1983) | **Spill the Beans** |  |
 | ✓ | Tropical Fish (1985) | **Flea Circus** |  |
-|   | Mario the Juggler (1991) | none yet | Ball with more to juggle |
+| ✓ | Mario the Juggler (1991) | **Cups and Sorcery** |  |
 
 Two screens:
 

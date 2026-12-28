@@ -122,3 +122,20 @@ kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--border); border-radius: 5
     .face h1 { display: none; }
     .keys button { min-height: 34px; }
 }
+
+.duel .pad { font: 800 1.1rem var(--font); }
+.duel #screen { touch-action: none; }
+.device.duel ~ .notes .bests { grid-template-columns: 1fr; }
+.device.duel ~ .notes .bests div { flex-wrap: wrap; }
+
+.pull .pad-pull { font: 800 1.3rem var(--font); }
+.pull #screen { touch-action: none; }
+@media (max-width: 720px) and (orientation: portrait) {
+    .device.pull { grid-template-columns: 2fr 1fr; gap: 0.7rem; }
+    .pull #pads-left { grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+    .device.pull .pads .pad { width: min(25vw, 96px); height: min(25vw, 96px); }
+}
+@media (orientation: landscape) {
+    .pull #pads-left { grid-template-columns: repeat(2, min(10vw, 78px)); gap: 0.5rem; }
+    .pull #pads-left .pad { width: min(10vw, 78px); height: min(10vw, 78px); }
+}

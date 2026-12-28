@@ -7,7 +7,7 @@
 /** How long to hold everything still after a miss, so the player sees what happened. */
 export const MISS_HOLD = 1500;
 
-/** Scores at which all misses are forgiven. */
+/** Scores at which all misses are forgiven, unless a game says otherwise. */
 export const FORGIVEN_AT = [200, 500];
 
 export class Game {
@@ -28,6 +28,8 @@ export class Game {
         this.beats = 0;
         this.sinceBeat = 0;
     }
+
+    get record() { return this.score; }
 
     /** Moves time on. Called for every frame drawn. */
     update(ms) {
@@ -58,6 +60,11 @@ export class Game {
         this.button(button);
     }
 
+    get forgivenAt() { return FORGIVEN_AT; }
+
+    /** What the speed follows: the score, or a share of it in a game that gives points by the ten. */
+    get progress() { return this.score; }
+
     /** How long the lucky spell lasts, for a game that has one. What it does is up to the game, while `chance` is above 0. */
     get chanceMs() { return 0; }
 
@@ -72,21 +79,21 @@ export class Game {
      * eases off a little after every hundred, as the originals did, so there is room to breathe.
      */
     pace(slow, quick) {
-        const hundreds = Math.min(Math.floor(this.score / 100), 9);
-        const within = (this.score % 100) / 100;
+        const hundreds = Math.min(Math.floor(this.progress / 100), 9);
+        const within = (this.progress % 100) / 100;
         return Math.max(quick, slow / (1 + 0.16 * hundreds + 0.3 * within + (this.mode === 'b' ? 0.18 : 0)));
     }
 
     /** How many things may be on the move at once: `few` at the start, `many` by about 300 points. */
     crowd(few, many) {
-        return Math.min(many, few + Math.floor(this.score / (300 / (many - few + 1))) + (this.mode === 'b' ? 1 : 0));
+        return Math.min(many, few + Math.floor(this.progress / (300 / (many - few + 1))) + (this.mode === 'b' ? 1 : 0));
     }
 
     point(n = 1, sound = 'point') {
         const before = this.score;
         this.score += n;
         this.sounds.push(sound);
-        if (!FORGIVEN_AT.some((at) => before < at && this.score >= at)) return;
+        if (!this.forgivenAt.some((at) => before < at && this.score >= at)) return;
         if (this.misses === 0 && this.chanceMs === 0) return;
         if (this.misses === 0) this.chance = this.chanceMs;
         this.misses = 0;

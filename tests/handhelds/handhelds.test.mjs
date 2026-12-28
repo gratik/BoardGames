@@ -15,7 +15,7 @@ function seeded(seed) {
 }
 
 const CORNERS = ['ul', 'll', 'ur', 'lr'];
-const BUTTONS = { sides: ['left', 'right', 'left', 'right'], corners: CORNERS, lifts: CORNERS, rows: CORNERS, bat: ['up', 'down', 'hit', 'hit'] };
+const BUTTONS = { pull: ['left', 'right', 'pull', 'pull'], sides: ['left', 'right', 'left', 'right'], corners: CORNERS, lifts: CORNERS, rows: CORNERS, bat: ['up', 'down', 'hit', 'hit'], duel: CORNERS, arrows: ['left', 'right', 'up', 'down'] };
 
 /** Plays with the game's own advice, a press every `gap` ms at most, up to `target` points. */
 function play(handheld, mode, seed, gap, target, look = () => { }, choose = (advice) => advice) {
@@ -35,16 +35,17 @@ function play(handheld, mode, seed, gap, target, look = () => { }, choose = (adv
 
 for (const handheld of GAMES) {
     for (const mode of ['a', 'b']) {
+        const target = handheld.target ?? (handheld.memory && mode === 'a' ? 60 : 1200);
         test(`${handheld.name}, Game ${mode.toUpperCase()}: a quick player never has to miss`, () => {
             for (let seed = 1; seed <= 8; seed++) {
                 let misses = 0;
-                const game = play(handheld, mode, seed, 120, 1200, (g) => { misses = Math.max(misses, g.misses); });
+                const game = play(handheld, mode, seed, 120, target, (g) => { misses = Math.max(misses, g.misses); });
                 assert.equal(misses, 0, `seed ${seed} missed at ${game.score}`);
-                assert.ok(game.score >= 1200, `seed ${seed} stopped at ${game.score}`);
+                assert.ok(game.score >= target, `seed ${seed} stopped at ${game.score}`);
             }
         });
 
-        test(`${handheld.name}, Game ${mode.toUpperCase()}: doing nothing ends the game after three misses`, () => {
+        if (!handheld.target) test(`${handheld.name}, Game ${mode.toUpperCase()}: doing nothing ends the game after three misses`, () => {
             const game = handheld.create({ mode, rng: seeded(3) });
             for (let ms = 0; ms < 120_000 && !game.over; ms += 10) game.update(10);
             assert.ok(game.over);
@@ -55,7 +56,7 @@ for (const handheld of GAMES) {
         test(`${handheld.name}, Game ${mode.toUpperCase()}: every segment it lights is drawn`, () => {
             const { segments } = handheld.art();
             const lit = new Set();
-            play(handheld, mode, 5, 500, 400, (g) => { for (const id of [...g.lit(), ...g.missed]) lit.add(id); });
+            play(handheld, mode, 5, 500, handheld.memory && mode === 'a' ? 20 : 400, (g) => { for (const id of [...g.lit(), ...g.missed]) lit.add(id); });
             assert.deepEqual([...lit].filter((id) => !(id in segments)), []);
         });
     }
@@ -63,12 +64,17 @@ for (const handheld of GAMES) {
     test(`${handheld.name}: nothing is drawn that never shows`, () => {
         const unseen = new Set(Object.keys(handheld.art().segments));
         const look = (g) => { for (const id of [...g.lit(), ...g.missed]) unseen.delete(id); };
-        play(handheld, 'a', 1, 500, 1, look, () => null); // some things only happen to a player who does nothing
         for (let seed = 1; seed <= 60 && unseen.size > 0; seed++) {
             const chance = seeded(seed * 7919);
-            const careless = (advice) => (chance() < 0.7 ? advice : BUTTONS[handheld.pad ?? 'sides'][Math.floor(chance() * 4)]);
-            play(handheld, seed % 2 ? 'a' : 'b', seed, 150 * (1 + seed % 4), 300,
+            const care = seed % 4 === 0 ? 0.98 : 0.7; // some things only show to a player who gets far
+            const careless = (advice) => (chance() < care ? advice : BUTTONS[handheld.pad ?? 'sides'][Math.floor(chance() * 4)]);
+            play(handheld, seed % 2 ? 'a' : 'b', seed, 150 * (1 + seed % 4), handheld.memory && seed % 2 ? 12 : 300,
                 look, careless);
+        }
+        // A player who stands still also sees the hazards that build up slowly.
+        for (let seed = 1; seed <= 8 && unseen.size; seed++) {
+            play(handheld, 'a', seed, 120, 300,
+                look, () => null);
         }
         assert.deepEqual([...unseen], []);
     });
@@ -451,5 +457,556 @@ test('Flea Circus: one way in Game A, both ways in Game B, and always right acro
         const ways = new Set();
         for (let i = 0; i < 100; i++) ways.add(game.route(game.side()).map((s) => s.place).filter((p) => p !== undefined).join(''));
         assert.deepEqual([...ways].sort(), mode === 'a' ? ['012'] : ['012', '210']);
+    }
+});
+
+/** A chick somewhere in the barn, with nothing on its way unless given. */
+function chick(where, mode = 'a') {
+    const game = named('free-range', mode);
+    game.next = [999, 999];
+    game.batIn = 999;
+    return Object.assign(game, where);
+}
+
+test('Free Range: 1 for a rat that passes under a jump or a rope, and a miss on the ground', () => {
+    for (const [place, up] of [[2, true], [3, true], [2, false]]) {
+        const game = chick({ place, rats: [{ floor: 0, place: place + 1 }] });
+        if (up) game.press('up');
+        for (let ms = 0; ms < 2500; ms += 10) game.update(10);
+        assert.deepEqual([game.score, game.misses], up ? [1, 0] : [0, 1], `at ${place}`);
+    }
+    const stepped = chick({ place: 2, rats: [{ floor: 0, place: 3 }] });
+    stepped.press('right');
+    assert.deepEqual([stepped.misses, stepped.missed], [1, ['chick-l-3', 'rat-l-3']]);
+});
+
+test('Free Range: a press right after a rat steps up is soon enough, and so is one just before it comes', () => {
+    for (const wait of [10, 400, 780]) {
+        const game = chick({ place: 0, rats: [{ floor: 0, place: 2 }] });
+        for (let ms = 0; ms < 800 + wait; ms += 10) game.update(10);
+        game.press('up');
+        for (let ms = 0; ms < 3000; ms += 10) game.update(10);
+        assert.deepEqual([game.score, game.misses], [1, 0], `${wait} ms late`);
+    }
+});
+
+test('Free Range: a bat hits a chick in the air and flies over one on the ground', () => {
+    for (const up of [true, false]) {
+        const game = chick({ place: 1, bats: [2] });
+        if (up) game.press('up');
+        game.beat();
+        assert.equal(game.misses, up ? 1 : 0);
+    }
+});
+
+test('Free Range: the apple scores 3, 6 and 9 on its way down, and hangs again for the next chick', () => {
+    const fall = (rats, bats, beats) => {
+        const game = chick({ floor: 1, place: 2, rats, bats });
+        game.press('up');
+        for (let i = 0; i < beats; i++) game.beat();
+        return game;
+    };
+    assert.equal(fall([], [3], 1).score, 6);
+    assert.equal(fall([{ floor: 0, place: 4 }], [], 2).score, 9);
+    const upper = fall([{ floor: 1, place: 1 }], [], 1);
+    assert.deepEqual([upper.score, upper.rats.length, upper.misses], [3, 0, 0]);
+    assert.equal(fall([], [], 3).apple, 0);
+    upper.newChick();
+    assert.equal(upper.apple, 4);
+});
+
+test('Free Range: the key only when it is close, 20 to 5 for how long it took, and nothing past the edge', () => {
+    for (const [took, points] of [[5000, 20], [19_000, 12], [60_000, 5]]) {
+        const game = chick({ floor: 1, place: 0, swing: 2, took });
+        game.press('up');
+        assert.deepEqual([game.score, game.open], [points, 1]);
+        for (let ms = 0; ms < 1000; ms += 10) game.update(10);
+        assert.deepEqual([game.floor, game.place, game.lit().includes('lock-0')], [0, 0, false]);
+    }
+    for (const [swing, button] of [[0, 'up'], [1, 'up'], [3, 'up'], [2, 'left']]) {
+        const game = chick({ floor: 1, place: 0, swing });
+        game.press(button);
+        assert.deepEqual([game.misses, game.missed], [1, ['splat']]);
+    }
+});
+
+test('Free Range: the fourth lock frees the hen for 20 more, and a miss does not close the others', () => {
+    const game = chick({ floor: 1, place: 0, swing: 2, open: 3 });
+    game.press('up');
+    assert.equal(game.score, 40);
+    assert.ok(game.lit().includes('hen-out') && !game.lit().includes('hen-in'));
+    for (let ms = 0; ms < 2500; ms += 10) game.update(10);
+    assert.deepEqual([game.open, game.lit().includes('hen-in')], [0, true]);
+    game.open = 2;
+    game.miss(['splat']);
+    for (let ms = 0; ms < 2000; ms += 10) game.update(10);
+    assert.equal(game.open, 2);
+});
+
+test('Free Range: points count double from 300 without a miss, until the next one', () => {
+    const game = chick({});
+    game.point(299);
+    game.point();
+    game.point();
+    assert.equal(game.score, 302);
+    game.miss(['splat']);
+    for (let ms = 0; ms < 2000; ms += 10) game.update(10);
+    game.point();
+    assert.equal(game.score, 303);
+    const missed = chick({ misses: 1 });
+    missed.point(300);
+    missed.point();
+    assert.deepEqual([missed.score, missed.misses], [301, 0]);
+});
+
+test('Free Range: everything on a floor keeps three places apart, and nothing comes in on top of the chick', () => {
+    const bats = {};
+    for (const mode of ['a', 'b']) {
+        bats[mode] = 0;
+        for (let seed = 1; seed <= 20; seed++) {
+            let old = [];
+            play(GAMES.find((g) => g.id === 'free-range'), mode, seed, 120, 600, (g) => {
+                for (const line of [[...g.rats.filter((r) => r.floor === 0).map((r) => r.place), ...g.bats], g.rats.filter((r) => r.floor === 1).map((r) => r.place)]) {
+                    line.sort();
+                    assert.ok(line.every((p, i) => i === 0 || p - line[i - 1] >= 3), line.join());
+                }
+                for (const r of g.rats.filter((x) => !old.includes(x))) assert.ok(g.up === 'key' || r.floor !== g.floor || r.place !== g.place);
+                if (g.bats.includes(4) && !old.includes('bat')) bats[mode]++;
+                old = [...g.rats, ...(g.bats.includes(4) ? ['bat'] : [])];
+            });
+        }
+    }
+    assert.ok(bats.b > bats.a);
+});
+
+test('Cups and Sorcery: 1 or 10 a catch, and more to juggle after 5, 15 and 25', () => {
+    for (const mode of ['a', 'b']) {
+        const game = named('cups-and-sorcery', mode);
+        const worth = mode === 'b' ? 10 : 1;
+        game.things = [{ arc: 0, step: 0, way: -1, caught: false }];
+        game.press('left');
+        game.press('right');
+        game.press('left');
+        assert.deepEqual([game.score, game.things[0].way], [worth, 1]);
+        for (const [caught, things] of [[4, 1], [5, 2], [14, 2], [15, 3], [24, 3], [25, mode === 'b' ? 4 : 3]]) {
+            game.score = caught * worth;
+            game.restart();
+            for (let i = 0; i < 6; i++) game.join();
+            assert.equal(game.things.length, things, `Game ${mode} after ${caught}`);
+        }
+    }
+});
+
+test('Cups and Sorcery: the raven and the cat catch cups in Game B only, and give them back', () => {
+    for (const mode of ['a', 'b']) {
+        const by = new Set();
+        let returned = 0;
+        for (let seed = 1; seed <= 5; seed++) {
+            let held = null;
+            play(GAMES.find((g) => g.id === 'cups-and-sorcery'), mode, seed, 120, 1200, (g) => {
+                if (g.held) { by.add(g.held.by); assert.equal(g.held.cup.arc, 0); assert.ok(g.lit().includes(`${g.held.by}-cup`)); }
+                if (held && !g.held) returned++;
+                held = g.held;
+            });
+        }
+        assert.deepEqual([...by].sort(), mode === 'b' ? ['cat', 'raven'] : []);
+        assert.equal(returned > 10, mode === 'b');
+    }
+});
+
+test('Cups and Sorcery: misses are forgiven at 300, and at 3,000 in Game B', () => {
+    for (const [mode, score, left] of [['a', 200, 2], ['a', 300, 0], ['b', 500, 2], ['b', 3000, 0]]) {
+        const game = named('cups-and-sorcery', mode);
+        game.misses = 2;
+        game.point(score);
+        assert.equal(game.misses, left);
+    }
+});
+
+const nextBeat = game => game.update(game.beatMs() - game.sinceBeat);
+
+test('Octopus Ahoy: each shown pennant has its own sound, repeated on deck', () => {
+    const game = named('octopus-ahoy');
+    game.row = [...CORNERS, 'lr'];
+    for (const key of game.row) {
+        assert.ok(game.lit().includes('watch'));
+        assert.ok(!game.lit().some(id => id.startsWith('arm-')));
+        game.press('lr');
+        nextBeat(game);
+        assert.ok(game.lit().includes('arm-' + key));
+        game.press('ll');
+        assert.equal(game.advise(), null);
+        assert.deepEqual(game.sounds.splice(0), [key]);
+        nextBeat(game);
+    }
+    const row = [...game.row];
+    for (const key of row) {
+        assert.ok(game.lit().includes('you'));
+        assert.equal(game.score, 0);
+        game.update(300);
+        assert.equal(game.advise(), key);
+        game.press(key);
+        assert.deepEqual(game.sounds.splice(0), [key]);
+        assert.ok(game.lit().includes('deck-' + key));
+    }
+    assert.deepEqual([game.misses, game.score], [0, 1]);
+    assert.deepEqual(game.row.slice(0, -1), row);
+});
+
+test('Octopus Ahoy: late or wrong partway through a row replays it from the start', () => {
+    for (const late of [true, false]) {
+        const g = named('octopus-ahoy');
+        g.row = ['ul', 'ur'];
+        for (let i = 0; i < 4; i++) nextBeat(g);
+        g.update(2200);
+        g.press('ul');
+        g.update(2200);
+        assert.equal(g.misses, 0);
+        if (late) nextBeat(g); else g.press('ll');
+        g.press('ur');
+        assert.deepEqual([g.misses, g.score, g.hold], [1, 0, 1500]);
+        g.update(1500);
+        assert.deepEqual(g.row, ['ul', 'ur']);
+        nextBeat(g);
+        assert.deepEqual(g.memory, ['ul']);
+    }
+});
+
+test('Octopus Ahoy: showing gets brisker and the speed game leaves time to answer', () => {
+    for (const mode of ['a', 'b']) {
+        const g = named('octopus-ahoy', mode);
+        nextBeat(g);
+        const slow = g.beatMs();
+        g.score = 1000;
+        assert.ok(g.beatMs() < slow && g.beatMs() >= (mode === 'a' ? 290 : 520));
+        if (mode === 'a') continue;
+        g.update(500);
+        g.press(g.row[0]);
+        assert.equal(g.score, 1001);
+        nextBeat(g);
+        nextBeat(g);
+        g.press(CORNERS.find(key => key !== g.row[0]));
+        assert.equal(g.misses, 1);
+    }
+});
+
+function duel(left, right, mode = 'b') {
+    const g = named('pie-noon', mode);
+    g.numbers = [left, right];
+    nextBeat(g);
+    return g;
+}
+
+test('Pie Noon: first to act wins a hit or a dodge, and a mistake costs two', () => {
+    for (const [first, second, points] of [
+        ['ul', 'lr', [3, 0]], ['lr', 'ul', [0, 2]], ['ll', 'lr', [0, 2]], ['ur', 'ul', [2, 0]],
+    ]) {
+        const g = duel(9, 1);
+        g.press(first);
+        g.update(10);
+        g.press(second);
+        nextBeat(g);
+        assert.deepEqual([g.score, g.right], points);
+        assert.equal(g.lit().includes('1-splat'), first === 'ul');
+        g.press('ur');
+        nextBeat(g);
+        assert.ok(!g.lit().includes('1-splat'));
+    }
+});
+
+test('Pie Noon: signs appear together, guesses stand and the reveal varies', () => {
+    const waits = new Set();
+    for (let seed = 1; seed <= 100; seed++) {
+        const g = named('pie-noon', 'b', seed);
+        assert.ok(g.numbers.every(n => Number.isInteger(n) && n >= 1 && n <= 9));
+        assert.ok(g.wait >= 850 && g.wait <= 1750);
+        waits.add(g.wait);
+        g.press('ur');
+        g.press('lr');
+        assert.deepEqual(g.lit(), ['0-ready', '1-ready']);
+        nextBeat(g);
+        assert.ok(g.lit().includes('0-sign') && g.lit().includes('1-sign'));
+        nextBeat(g);
+        assert.deepEqual([g.score, g.right], g.numbers[1] >= g.numbers[0] ? [0, 2] : [3, 0]);
+    }
+    assert.ok(waits.size > 80);
+});
+
+test('Pie Noon: both touches count in either order and a shared finish is a draw', () => {
+    for (const key of ['ul', 'ur']) {
+        const g = duel(4, 4);
+        g.score = g.right = 98;
+        g.press(key);
+        g.update(15);
+        g.press(key === 'ul' ? 'ur' : 'ul');
+        nextBeat(g);
+        nextBeat(g);
+        assert.deepEqual([g.score, g.right, g.over, g.record], [99, 99, true, null]);
+        const single = duel(4, 4);
+        single.press(key);
+        nextBeat(single);
+        assert.equal(key === 'ul' ? single.score : single.right, 3);
+    }
+    const g = duel(1, 2);
+    g.press('ur');
+    g.press('ll');
+    nextBeat(g);
+    assert.deepEqual([g.score, g.right], [2, 0]);
+});
+
+test('Pie Noon: either hand plays solo and only a solo win keeps the margin', () => {
+    for (const key of CORNERS) {
+        const g = key[0] === 'u' ? duel(7, 2, 'a') : duel(2, 7, 'a');
+        g.score = 98;
+        g.right = 86;
+        g.press(key);
+        nextBeat(g);
+        assert.equal(g.score, 99);
+        nextBeat(g);
+        assert.equal(g.record, 13);
+    }
+    for (const mode of ['a', 'b']) {
+        const g = duel(2, 9, mode);
+        g.right = 98;
+        g.press('ul');
+        nextBeat(g);
+        nextBeat(g);
+        assert.deepEqual([g.right, g.over, g.record], [99, true, null]);
+    }
+});
+
+test('Pie Noon: guessing pays less than it risks, so one button pressed blind is no way to win', () => {
+    const throwing = (left, right) => {
+        const g = named('pie-noon', 'b');
+        g.numbers = [left, right];
+        g.press('ul');
+        while (g.phase !== 'result') nextBeat(g);
+        return [g.score, g.right];
+    };
+    assert.deepEqual(throwing(9, 1), [2, 0]);
+    assert.deepEqual(throwing(1, 9), [0, 3]);
+    for (const key of ['ul', 'll']) {
+        let wins = 0;
+        for (let seed = 1; seed <= 400; seed++) {
+            const g = named('pie-noon', 'a', seed);
+            while (!g.over) {
+                if (g.phase === 'wait' && !g.moves[0]) g.press(key);
+                nextBeat(g);
+            }
+            if (g.score > g.right) wins++;
+        }
+        assert.ok(wins < 100, `${key} blind won ${wins} of 400`);
+    }
+});
+
+test('Pie Noon: a 450 ms player with 95% accuracy wins about half the races', () => {
+    const pie = GAMES.find(h => h.id === 'pie-noon');
+    let seed = 123, wins = 0, rounds = 0, ms = 0;
+    const rng = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+    for (let i = 0; i < 5000; i++) {
+        const g = pie.create({ rng });
+        while (!g.over) {
+            if (g.phase === 'up' && !g.moves[0] && g.beatMs() > 450) {
+                ms += 450 - g.sinceBeat;
+                g.update(450 - g.sinceBeat);
+                g.press((g.numbers[0] >= g.numbers[1]) === (rng() < 0.95) ? 'ul' : 'll');
+            }
+            if (g.phase === 'wait') rounds++;
+            ms += g.beatMs() - g.sinceBeat;
+            nextBeat(g);
+        }
+        if (g.score > g.right) wins++;
+    }
+    assert.ok(wins >= 2300 && wins <= 2700, String(wins));
+    assert.ok(ms / rounds >= 2000 && ms / rounds <= 3000);
+});
+
+test('Octopus Ahoy: repeated replies have a blank interval and a new deadline', () => {
+    const g = named('octopus-ahoy');
+    g.row = ['lr', 'lr', 'll'];
+    while (!g.listening) nextBeat(g);
+    g.press('lr');
+    g.update(140);
+    assert.ok(g.lit().includes('deck-lr'));
+    g.press('lr');
+    assert.ok(!g.lit().includes('deck-lr'));
+    g.update(80);
+    assert.ok(g.lit().includes('deck-lr'));
+    g.update(2200);
+    g.press('ll');
+    assert.deepEqual([g.misses, g.score], [0, 1]);
+});
+
+test('Pie Noon: the machine gets faster but leaves a quick player time and sometimes errs', () => {
+    let errors = 0;
+    for (let seed = 1; seed <= 500; seed++) {
+        const opening = named('pie-noon', 'a', seed);
+        const late = named('pie-noon', 'a', seed);
+        late.score = 98;
+        nextBeat(opening);
+        nextBeat(late);
+        assert.ok(late.cpu < opening.cpu && late.cpu >= 250);
+        nextBeat(late);
+        assert.ok(late.beatMs() - late.sinceBeat <= 33);
+        if (late.moves[1].move !== late.wants(1)) errors++;
+    }
+    assert.ok(errors > 5 && errors < 50);
+});
+
+test('Pie Noon: a quiet round scores nothing and two wrong guesses pay both bakers', () => {
+    const g = duel(1, 9);
+    nextBeat(g);
+    nextBeat(g);
+    assert.deepEqual([g.score, g.right, g.misses], [0, 0, 0]);
+    g.numbers = [1, 9];
+    g.press('ul');
+    g.press('lr');
+    nextBeat(g);
+    nextBeat(g);
+    assert.deepEqual([g.score, g.right], [3, 3]);
+});
+
+test('Spill the Beans: each pull moves one scoop immediately and empty handles pay nothing', () => {
+    for (const side of [0, 1]) {
+        const g = named('spill-the-beans');
+        g.x = side * 3;
+        g.bins = [3, 0, 3, 0];
+        const pair = () => g.bins.slice(side * 2, side * 2 + 2);
+        for (let n = 1; n <= 3; n++) {
+            g.press('pull');
+            assert.deepEqual(pair(), [3 - n, n]);
+            assert.equal(g.score, n);
+        }
+        g.press('pull');
+        assert.equal(g.score, 3);
+        g.y = 1;
+        for (let n = 1; n <= 3; n++) {
+            g.press('pull');
+            assert.deepEqual(pair(), [0, 3 - n]);
+            assert.equal(g.score, 3 + 2 * n);
+        }
+        g.press('pull');
+        assert.equal(g.score, 9);
+    }
+});
+
+test('Spill the Beans: both kinds of overflow wake the right driver and the hold freezes the belt', () => {
+    for (const side of [0, 1]) for (const upper of [false, true]) {
+        const g = named('spill-the-beans');
+        g.x = side * 3;
+        g.bins = [3, 3, 3, 3];
+        g.pair = [side];
+        g.launch();
+        assert.ok(g.sounds.includes('rattle'));
+        nextBeat(g);
+        assert.ok(g.lit().includes('alarm-' + side));
+        nextBeat(g);
+        assert.ok(!g.lit().includes('alarm-' + side));
+        if (upper) while (!g.hold) nextBeat(g);
+        else g.press('pull');
+        assert.deepEqual(g.missed, ['awake-' + side, 'spill-' + side]);
+        assert.deepEqual([g.score, g.misses, g.bins[2 * side]], [0, 1, upper ? 3 : 2]);
+        const before = [g.left, g.phase, ...g.bins];
+        g.press('pull');
+        g.update(1499);
+        assert.deepEqual([g.left, g.phase, ...g.bins], before);
+        g.update(1);
+        if (upper) assert.equal(g.left, g.duration);
+        else assert.equal(g.left, before[0]);
+    }
+});
+
+test('Spill the Beans: gaps, roof, opposite rides and the safe landing', () => {
+    const g = named('spill-the-beans');
+    g.press('right');
+    g.press('right');
+    for (let i = 0; i < 6; i++) nextBeat(g);
+    assert.deepEqual([g.x, g.y], [2, 0]);
+    for (let i = 0; i < 6; i++) nextBeat(g);
+    assert.deepEqual([g.x, g.y, g.misses], [2, 0, 0]);
+    g.press('left');
+    for (let i = 0; i < 6; i++) nextBeat(g);
+    assert.deepEqual([g.x, g.y], [1, 2]);
+    for (let i = 0; i < 3; i++) nextBeat(g);
+    assert.deepEqual(g.missed, ['flat']);
+    const fall = named('spill-the-beans');
+    for (let i = 0; i < 3; i++) nextBeat(fall);
+    fall.press('right');
+    assert.deepEqual(fall.missed, ['fall-1-2']);
+    fall.update(1500);
+    assert.equal(fall.left, 3);
+    for (let i = 0; i < 3; i++) nextBeat(fall);
+    assert.equal(fall.bins[0] + fall.bins[2], 3);
+});
+
+test('Spill the Beans: even four full hoppers allow a rescue from every platform and handle', () => {
+    for (let phase = 0; phase < 6; phase++) for (let x = 0; x < 4; x++) {
+        for (let y = 0; y <= 2; y++) for (const side of [0, 1]) {
+            if (!y && (x === 0 || x === 3)) continue;
+            if ((x === 1 || x === 2 && y) && y % 2 !== Math.floor(phase / 3)) continue;
+            const g = named('spill-the-beans', 'b');
+            Object.assign(g, { x, y, phase, bins: [3, 3, 3, 3], pair: [side], score: 1000 });
+            g.launch();
+            const duration = g.left;
+            for (let n = 0; n < duration; n++) {
+                const key = g.advise();
+                if (key) g.press(key);
+                nextBeat(g);
+                assert.equal(g.misses, 0);
+            }
+            assert.ok(g.score >= 1003);
+        }
+    }
+});
+
+test('Spill the Beans: faster belts in B, a scoop each side per pair and no bonus at 300', () => {
+    const g = named('spill-the-beans');
+    assert.ok(named('spill-the-beans', 'b').beatMs() < g.beatMs());
+    for (let n = 0; n < 50; n++) {
+        const first = g.side;
+        g.launch();
+        assert.notEqual(g.side, first);
+        g.launch();
+    }
+    for (const score of [199, 299, 499]) {
+        Object.assign(g, { score, misses: 2, y: 1, bins: [0, 1, 0, 0] });
+        g.press('pull');
+        assert.deepEqual([g.score, g.misses], [score + 2, score === 299 ? 2 : 0]);
+    }
+});
+
+test('Spill the Beans: the shortcuts run out of room long before active play', () => {
+    const oneSide = (g, i) => g.toHandle(g.bins[i + 1] && (!g.bins[i] || g.bins[i + 1] === 3) ? i + 1 : i);
+    const players = {
+        left: g => oneSide(g, 0),
+        right: g => oneSide(g, 2),
+        upper: g => {
+            const i = 2 * g.side;
+            const ready = j => g.bins[j] && g.bins[j + 1] < 3;
+            return g.toHandle(ready(i) ? i : ready(2 - i) ? 2 - i : i);
+        },
+        fixed: () => 'pull',
+        landing: g => g.x < 2 ? 'right' : null,
+        active: g => g.advise(),
+    };
+    for (const [name, choose] of Object.entries(players)) {
+        for (let seed = 1; seed <= 1000; seed++) {
+            let s = seed;
+            const rng = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+            const g = GAMES.find(h => h.id === 'spill-the-beans').create({ mode: seed % 2 ? 'a' : 'b', rng });
+            let ms = 0;
+            while (!g.over && g.score < 200 && ms < 600000) {
+                if (!g.hold) {
+                    const key = choose(g);
+                    if (key) g.press(key);
+                }
+                if (name === 'active') assert.equal(g.hold, 0);
+                const time = g.hold || g.beatMs();
+                ms += time;
+                g.update(time);
+            }
+            if (name === 'active') assert.ok(g.score >= 200 && ms > 60000);
+            else assert.ok(g.over && g.score < 25 && ms < 40000, name + ' seed ' + seed);
+        }
     }
 });

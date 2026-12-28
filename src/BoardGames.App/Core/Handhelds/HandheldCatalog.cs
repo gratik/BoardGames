@@ -12,8 +12,8 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
 }
 
 /// <summary>
-/// The handheld games. They are for one player against the clock and run wholly in the browser, so they are not
-/// in <see cref="Models.GameCatalog"/>: they have no turns, no board and no computer player.
+/// The handheld games. They run wholly in the browser, so they are not
+/// in <see cref="Models.GameCatalog"/>: they have no board or turns.
 /// </summary>
 public static class HandheldCatalog
 {
@@ -42,6 +42,11 @@ public static class HandheldCatalog
         new("cheese-oclock", "Cheese O’Clock", "A vole, a tall clock, and cogs that won’t stay still."),
         new("mind-the-cat", "Mind the Cat", "A mouse, a fridge full of cheese, and a cat on the shelf who pushes things off."),
         new("snow-business", "Snow Business", "Three seals, no end of snowballs, and a penguin with a bat."),
+        new("free-range", "Free Range", "A barn, a hen behind four locks, and a chick who can climb."),
+        new("cups-and-sorcery", "Cups and Sorcery", "A newt, a pointed hat, and three things that mustn’t be dropped."),
+        new("octopus-ahoy", "Octopus Ahoy", "The harbour master has eight arms. Can you keep up with four of them?"),
+        new("pie-noon", "Pie Noon", "Two raccoons face off on Bakery Street. Who gets a face full of custard?"),
+        new("spill-the-beans", "Spill the Beans", "A mole runs the roastery. Can you fill the sacks without waking the walruses?"),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>
