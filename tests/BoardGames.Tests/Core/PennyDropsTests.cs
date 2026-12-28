@@ -183,6 +183,27 @@ public class PennyDropsTests
         Assert.True(won >= Games * 3 / 4, $"Medium won {won} of {Games}");
     }
 
+    [Theory, InlineData(1, 2), InlineData(6, 2), InlineData(6, 4)]
+    public void InOrder_TwoMediumComputers_SeldomRunIntoTheLimit(int variant, int players)
+    {
+        int unfinished = 0;
+        const int Games = 40;
+        Parallel.For(0, Games, seed =>
+        {
+            var rules = new R(new Random(seed));
+            var board = Start(rules, variant, seed, players);
+            while (rules.CheckResult(board) == GameResult.InProgress)
+            {
+                var player = TableGame.ToAct(board);
+                int move = rules.ChooseAiMove(board, player, Difficulty.Medium)!.Value;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, player);
+            }
+            if (board.GetCount(R.CountCell) >= R.Longest(board)) Interlocked.Increment(ref unfinished);
+        });
+        // Two turns deep all the way, nearly half of them did.
+        Assert.True(unfinished <= Games / 5, $"{unfinished} of {Games} ran into the limit");
+    }
+
     // ── Two colours each, for two or for two pairs ──────────────────
 
     /// <summary>Clears both sides and stands the wheels at nought, with these pennies home and the turn with this player.</summary>

@@ -1,1 +1,2 @@
 - New: The Penny Drops can be played with two colours each, ten pennies a side, by two players or two pairs.
+- Better: In The Penny Drops played in order, two Medium computers no longer turn the wheels until time runs out

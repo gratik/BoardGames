@@ -290,6 +290,8 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
     // all of them in the open, so it only has the memory for it.
 
     private const int Won = 100_000;
+    /// <summary>From this turn on Medium looks a turn further ahead.</summary>
+    private const int LongGame = 40;
 
     protected override int Choose(Board board, Player player, Difficulty difficulty)
     {
@@ -302,7 +304,8 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
         }
         var t = Read(board);
         var turns = Turns(t);
-        int deepest = difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => 2, _ => 7 };
+        // Two turns deep, two medium players can circle for ever in the games in order. A third turn finds the way out.
+        int deepest = difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => board.GetCount(CountCell) >= LongGame ? 3 : 2, _ => 7 };
         if (difficulty == Difficulty.Easy && Random.Next(4) == 0) return Pack(turns[Random.Next(turns.Count)].Turn);
         var clock = System.Diagnostics.Stopwatch.StartNew();
         long looked = 0;
@@ -326,7 +329,7 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
         }
         return Pack(order[0].Turn);
 
-        bool Late() => late = late || deepest > 2 && (looked++ & 63) == 0 && clock.ElapsedMilliseconds > 700;
+        bool Late() => late = late || difficulty == Difficulty.Hard && (looked++ & 63) == 0 && clock.ElapsedMilliseconds > 700;
         int Pack(PennyTurn turn) { var (from, to) = Cells(SideOf(player), turn); return Encode(from, to); }
     }
 
