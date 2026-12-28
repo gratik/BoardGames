@@ -384,11 +384,11 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
     {
         int home = board.GetCount(HomeCell(side)), copper = board.GetCount(CopperHomeCell(side)), silver = home - copper;
         if (!TwoColours(board)) return $"number {home + 1}";
-        return copper == Each ? $"silver {silver + 1}" : silver == Each ? $"copper {copper + 1}" : $"copper {copper + 1} or silver {silver + 1}";
+        return copper == Each ? $"white {silver + 1}" : silver == Each ? $"coloured {copper + 1}" : $"coloured {copper + 1} or white {silver + 1}"; // as their faces are painted
     }
 
     /// <summary>A penny by its number. Only a silver one is called by its colour: a label isn't told which rule set it is for.</summary>
-    private static string PennyName(int penny) => penny > Each ? $"silver penny {penny - Each}" : $"penny {penny}";
+    private static string PennyName(int penny) => penny > Each ? $"white penny {penny - Each}" : $"penny {penny}";
 
     public override string? Describe(Board before, Board after, int from, int to, Player mover)
     {
