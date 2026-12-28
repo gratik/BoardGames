@@ -115,7 +115,7 @@ Two screens:
 | ✓ | Donkey Kong (1982) | **Odd Socks** |  |
 |   | Mickey & Donald (1982) | none yet | hose, pump and leaks |
 | ✓ | Green House (1982) | **Kettle's On** |  |
-|   | Donkey Kong II (1983) | none yet | keys and chains (?) |
+| ✓ | Donkey Kong II (1983) | **Hush the Bells** |  |
 | ✓ | Mario Bros. (1983) | **Piece of Cake** |  |
 | ✓ | Rain Shower (1983) | **Forty Winks** |  |
 | ✓ | Lifeboat (1983) | **Popcorn Night** |  |
@@ -125,7 +125,7 @@ Two screens:
 |   | Bomb Sweeper (1987) | none yet | push through a maze to the bombs |
 |   | Safebuster (1988) | none yet | catch the bombs and tip them out |
 | ✓ | Gold Cliff (1988) | **Cheese O'Clock** |  |
-|   | Zelda (1989) | none yet | fight through a dungeon (?) |
+| ✓ | Zelda (1989) | **Home by Dark** |  |
 
 Table tops, panoramas, colour screens and two-player sets, none with a match yet:
 

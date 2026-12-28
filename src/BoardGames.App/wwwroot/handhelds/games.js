@@ -33,6 +33,8 @@ import pieNoon from './games/pie-noon.js';
 import spillTheBeans from './games/spill-the-beans.js';
 import shelfLife from './games/shelf-life.js';
 import oddSocks from './games/odd-socks.js';
+import hushTheBells from './games/hush-the-bells.js';
+import homeByDark from './games/home-by-dark.js';
 
 export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
@@ -40,4 +42,5 @@ export const GAMES = [
     dandelionDrop, shortOrder, hippoPost, fleaCircus, jamRaid, goatsToBed,
     kettlesOn, popcornNight, cheeseOClock, acornAlley, exactChange, magpiesTable, mindTheCat, snowBusiness,
     freeRange, cupsAndSorcery, octopusAhoy, pieNoon, spillTheBeans, shelfLife, oddSocks,
+    hushTheBells, homeByDark,
 ];

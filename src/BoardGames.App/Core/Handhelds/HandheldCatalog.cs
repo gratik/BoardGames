@@ -52,6 +52,8 @@ public static class HandheldCatalog
         new("spill-the-beans", "Spill the Beans", "A mole runs the roastery. Can you fill the sacks without waking the walruses?"),
         new("shelf-life", "Shelf Life", "A hungry bookworm, shelves that slide, and librarians with lanterns."),
         new("odd-socks", "Odd Socks", "A gecko, four moving washing lines, and rain on the way."),
+        new("hush-the-bells", "Hush the Bells", "A sleepy dormouse, four loud bells and a basket of mittens."),
+        new("home-by-dark", "Home by Dark", "A hedgehog, three lost hoglets, six clearings and a fox."),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>

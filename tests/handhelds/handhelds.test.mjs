@@ -1057,3 +1057,69 @@ test('Odd Socks: the last cloud is a miss', () => {
     for (let i = 0; i < 100 && !game.misses; i++) game.beat();
     assert.deepEqual(game.missed, ['rain']);
 });
+
+test('wayThrough does not take waiting where you are for the start of a way', () => {
+    const walls = { moves: [null, 'on'], step: (at, move) => (move ? at + 1 : at), done: (at) => at === 3 };
+    assert.equal(wayThrough(0, walls), 'on');
+});
+
+test('Hush the Bells: a mitten stops a bell and its rope, and the last one wakes them all', () => {
+    const game = named('hush-the-bells');
+    game.phases = [0, 0, 0, 3]; // three ends low and one high
+    game.press('left');
+    assert.deepEqual([game.score, game.mitten], [1, true]);
+    game.press('right');
+    game.press('up');
+    assert.ok(game.hangs);
+    game.press('up');
+    assert.ok(game.hangs, 'nowhere to step off yet');
+    game.beats = 3;
+    game.press('up');
+    assert.deepEqual([game.floor, game.hangs, game.score, game.hushed], [1, false, 4, 0b10]);
+    game.press('down');
+    assert.equal(game.hangs, false, 'that rope has stopped');
+    [game.mitten, game.hushed, game.place] = [true, 0b11010, 1];
+    game.press('right');
+    assert.deepEqual([game.score, game.hushed], [12, 0]);
+});
+
+test('Hush the Bells: someone hanging on a rope is out of the way', () => {
+    const game = named('hush-the-bells');
+    const sweepers = [{ floor: 0, way: 1, from: game.beats - 2 }];
+    assert.ok(game.caught({ ...game.here, place: 1 }, sweepers));
+    assert.ok(!game.caught({ ...game.here, place: 1, hangs: true }, sweepers));
+});
+
+test('Home by Dark: leaves hide her, a conker frightens the fox once, and the nest wants all three', () => {
+    const game = named('home-by-dark');
+    game.wood[0] = { bushes: [], leaves: '0-0', thing: '4-0', what: 'nest' };
+    const fox = () => ({ at: [...game.at], door: 'right', eyes: 0, sniff: 0 });
+    [game.at, game.conker, game.rest] = [[0, 0], true, 999];
+    game.fox = fox();
+    game.look();
+    assert.deepEqual([game.misses, game.conker], [0, true]);
+    game.at = [1, 0];
+    game.fox = fox();
+    game.look();
+    assert.deepEqual([game.misses, game.conker, game.fox, game.score], [0, false, null, 3]);
+    [game.at, game.found] = [[3, 0], 2];
+    game.press('right');
+    assert.equal(game.score, 3);
+    [game.at, game.found] = [[3, 0], 3];
+    game.press('right');
+    assert.deepEqual([game.score, game.found], [9, 0]);
+    game.fox = fox();
+    game.clearing.leaves = '0-0';
+    game.look();
+    assert.equal(game.misses, 1);
+});
+
+test('Home by Dark: every clearing can be walked all over', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+        const game = named('home-by-dark', 'a', seed);
+        assert.deepEqual(game.wood.map((w) => w.what).filter(Boolean).sort(), ['conker', 'hoglet', 'hoglet', 'hoglet', 'nest']);
+        for (game.room = 0; game.room < 6; game.room++) {
+            for (let c = 0; c < 5; c++) for (let r = 0; r < 3; r++) if (game.free(c, r) && (c || r !== 1)) assert.ok(game.toward([c, r], [0, 1]), `seed ${seed}`);
+        }
+    }
+});
