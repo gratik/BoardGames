@@ -1,14 +1,19 @@
 @using BoardGames.App.Core.Handhelds
-@* The start screen's Handhelds tab: a card for each pocket LCD game. *@
-<p class="shelf-intro">Pocket LCD games in the manner of the early 1980s: a few buttons, three misses, and faster all the time.</p>
-<div class="shelf">
-    @foreach (var game in HandheldCatalog.All)
-    {
-        @* target="_top" makes this an ordinary page load: the handhelds are outside Blazor's router. *@
-        <a class="shelf-card" href="@game.Url" target="_top">
+@* The start screen's tab for the electronic games: a card for each pocket LCD game and each tabletop machine. *@
+<h2 class="shelf-title">Tabletops</h2>
+<p class="shelf-intro">A joystick, a fire button and a display that glows in the dark, like the little arcade machines of the early 1980s.</p>
+<div class="shelf">@foreach (var game in HandheldCatalog.Tabletops) { @Card(game) }</div>
+
+<h2 class="shelf-title">Handhelds</h2>
+<p class="shelf-intro">Pocket LCD games of the same years: a few buttons, three misses, and faster all the time.</p>
+<div class="shelf">@foreach (var game in HandheldCatalog.All) { @Card(game) }</div>
+
+@code {
+    // target="_top" makes this an ordinary page load: these games are outside Blazor's router.
+    private static RenderFragment Card(Handheld game) =>
+        @<a class="shelf-card" href="@game.Url" target="_top">
             <img src="@game.Picture" width="640" height="400" loading="lazy" decoding="async" alt="" />
             <span class="shelf-name">@game.Name</span>
             <span class="shelf-tagline">@game.Tagline</span>
-        </a>
-    }
-</div>
+        </a>;
+}

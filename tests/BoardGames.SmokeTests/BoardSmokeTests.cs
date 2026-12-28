@@ -103,7 +103,7 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         await page.GotoAsync(_baseUrl);
         await page.Locator("#boot-screen").WaitForAsync(new() { State = WaitForSelectorState.Detached });
         await page.Locator("#lobby-tab-handhelds").ClickAsync();
-        await page.Locator(".shelf-card").First.ClickAsync();
+        await page.Locator($".shelf-card[href='{BoardGames.App.Core.Handhelds.HandheldCatalog.All[0].Url}']").ClickAsync();
         await page.Locator("body[data-state=clock] .seg.is-on").First.WaitForAsync();
         Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"));
 
@@ -152,6 +152,48 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             var glass = (await page.Locator("#screen").BoundingBoxAsync())!;
             await page.Touchscreen.TapAsync(glass.X + glass.Width * 0.8f, glass.Y + glass.Height * 0.8f);
             await Basket("lr");
+        }
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    [Trait("Category", "Smoke")]
+    public async Task Tabletop_PlaysOnAPhone()
+    {
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await LaunchInstalledBrowserAsync(playwright);
+        if (browser is null)
+        {
+            Assert.False(Environment.GetEnvironmentVariable("CI") == "true");
+            output.WriteLine("Skipped: browser unavailable.");
+            return;
+        }
+        var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 390, Height = 844 }, HasTouch = true });
+        var errors = new List<string>();
+        page.PageError += (_, e) => errors.Add(e);
+        page.Console += (_, m) => { if (m.Type == "error") errors.Add(m.Text); };
+        foreach (var game in BoardGames.App.Core.Handhelds.HandheldCatalog.Tabletops)
+        {
+            await page.GotoAsync($"{_baseUrl}/{game.Url}");
+            await page.Locator("body[data-state=demo][data-lit]").WaitForAsync();
+            Assert.Equal(game.Name, await page.Locator("#name").InnerTextAsync());
+            Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"), game.Name);
+
+            // The joystick, leant to the right, moves the player; a key brings it back.
+            await page.Locator("#game-a").TapAsync();
+            await page.Locator("body[data-state=playing][data-lit~=sub-1-2]").WaitForAsync();
+            var stick = (await page.Locator("#stick").BoundingBoxAsync())!;
+            await page.Mouse.MoveAsync(stick.X + stick.Width / 2, stick.Y + stick.Height / 2);
+            await page.Mouse.DownAsync();
+            await page.Mouse.MoveAsync(stick.X + stick.Width * 0.9f, stick.Y + stick.Height / 2);
+            await page.Locator("body[data-lit~=sub-3-2]").WaitForAsync();
+            await page.Mouse.UpAsync();
+            await page.Keyboard.PressAsync("ArrowLeft");
+            await page.Locator("body[data-lit~=sub-2-2]").WaitForAsync();
+            await page.Locator("#drop").TapAsync();
+            await page.Locator("body[data-lit*=charge-]").WaitForAsync();
+            await page.Keyboard.PressAsync("p");
+            await page.Locator("body[data-state=paused]").WaitForAsync();
         }
         Assert.Empty(errors);
     }

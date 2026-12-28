@@ -1,11 +1,12 @@
 namespace BoardGames.App.Core.Handhelds;
 
-/// <summary>One pocket LCD game, as its card on the start screen shows it.</summary>
-/// <param name="Id">The name of its script in <c>wwwroot/handhelds/games</c> and of its picture.</param>
-public sealed record Handheld(string Id, string Name, string Tagline)
+/// <summary>One of the electronic games, as its card on the start screen shows it.</summary>
+/// <param name="Id">The name of its script in <c>wwwroot/{Folder}/games</c> and of its picture.</param>
+/// <param name="Folder">Which kind of machine it is, and so which page plays it: <c>handhelds</c> or <c>tabletops</c>.</param>
+public sealed record Handheld(string Id, string Name, string Tagline, string Folder = "handhelds")
 {
     /// <summary>Its page. A plain page of its own, outside Blazor, so it plays on when the connection drops.</summary>
-    public string Url => $"handhelds/index.html?game={Id}";
+    public string Url => $"{Folder}/index.html?game={Id}";
 
     public string Picture => $"images/previews/handhelds/{Id}.webp";
 }
@@ -27,5 +28,11 @@ public static class HandheldCatalog
         new("drip-drip-duck", "Drip Drip Duck", "The roof leaks, the bucket is small, and a duck in the street wants a bath."),
         new("piece-of-cake", "Piece of Cake", "A cat, a dog, five belts, and cakes that grow a layer on every one."),
         new("forty-winks", "Forty Winks", "Four sleeping cats, two sliding shelves and a very leaky roof."),
+    ];
+
+    /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>
+    public static IReadOnlyList<Handheld> Tabletops { get; } =
+    [
+        new("lantern-deep", "Lantern Deep", "A little submarine, a long way down, and everything down there glows.", "tabletops"),
     ];
 }

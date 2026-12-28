@@ -1,8 +1,8 @@
-# Handhelds
+# Handhelds and tabletops
 
 Our own versions of the pocket LCD games of the 1980s: one player against the clock, two (or four) buttons, three misses. They borrow how a game plays; the names, stories and drawings are ours.
 
-They are **not** board games to the app. They have no turns, so they are not in `GameCatalog` and have no `IGameRules`. They run wholly in the browser on a plain page of their own (`wwwroot/handhelds/index.html`), outside Blazor, so a dropped connection can't interrupt one. The start screen's **Handhelds** tab (`HandheldShelf.razor`) links to them with `target="_top"`, or Blazor's router would take the click.
+They are **not** board games to the app. They have no turns, so they are not in `GameCatalog` and have no `IGameRules`. They run wholly in the browser on a plain page of their own (`wwwroot/handhelds/index.html`), outside Blazor, so a dropped connection can't interrupt one. The start screen's **Handhelds & tabletops** tab (`HandheldShelf.razor`) links to them with `target="_top"`, or Blazor's router would take the click.
 
 | File | What it does |
 |------|--------------|
@@ -29,7 +29,16 @@ A game has two buttons (`left`, `right`) unless it says `pad: 'corners'`, which 
 
 `screens: 2` puts a second screen under the first. It is one drawing, 480 by 612: the upper screen is y 0 to 300, the lower one starts at `LOWER` (312), and the hinge covers what lies between.
 
-## Adding one
+## Tabletops
+
+The tabletop machines (`wwwroot/tabletops/`) have a joystick, two big buttons and a glowing coloured display. They are our own games in the spirit of the early-1980s machines, not copies of any. They share the handhelds' `Game`, beeps and best scores (`scores.js`), and have a page, console (`main.js`) and display of their own.
+
+- **The display** (`glow.js`) is a vacuum fluorescent one: every shape has a fixed place and one colour out of five, and `lit()` lists what is on. It is a canvas, because hundreds of glowing SVG shapes would be slow. `places()` gives the shapes; overlaps cut holes in them.
+- **The joystick** calls `lean(dx, dy)`, -1, 0 or 1 each way, for as long as it is held. `firing` is true while Fire is down; `press('drop')` is the second button.
+- **`advise()`** returns `{ dx, dy, drop }`. The machine plays itself with it until someone presses a skill button.
+- `tests/handhelds/tabletops.test.mjs` plays every game listed in `tabletops/games.js`; `HandheldCatalog.Tabletops` lists them for the start screen.
+
+## Adding a handheld
 
 1. `games/your-game.js`, as `flying-lessons.js` (or `beaver-bridge.js` for four corners): a class with `beatMs`, `beat`, `button`, `restart`, `lit` and `advise`, an `art()` and the facts (name, plate colour, how to play, `still` for the card's picture).
 2. Add it to `games.js` and, in the same order, to `Core/Handhelds/HandheldCatalog.cs` with the same words.

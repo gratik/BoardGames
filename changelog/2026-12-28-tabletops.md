@@ -1,0 +1,2 @@
+- New: Tabletops, beside the handhelds on the start screen: a joystick, big buttons and a display that glows like the little arcade machines of the early 1980s
+- New: Lantern Deep, the first tabletop: steer a submarine down through jellyfish, anglerfish and the dark to the clam at the bottom

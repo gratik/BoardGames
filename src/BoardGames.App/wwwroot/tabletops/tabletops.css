@@ -1,0 +1,77 @@
+/* The tabletop machines' own page. The header, notes and small buttons come from handhelds.css. */
+.cabinet {
+    --display: min(100%, calc((100dvh - 330px) * 1.277));
+    max-width: 760px; margin: 0 auto;
+    border-radius: 34px 34px 26px 26px;
+    background: linear-gradient(180deg, #34383f, #1f2227 55%, #17191d);
+    box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.28), inset 0 -5px 8px rgba(0, 0, 0, 0.5), 0 20px 44px rgba(8, 12, 20, 0.4);
+    color: #f3efe4;
+}
+.hood { display: grid; justify-items: center; gap: 0.5rem; padding: 0.7rem 1.2rem 1rem; }
+/* The name on a strip of printed card, with the stripes these machines wore. */
+.hood h1 {
+    width: 100%; margin: 0; padding: 0.35rem 0; box-sizing: border-box; border-radius: 18px 18px 8px 8px; text-align: center;
+    font: italic 800 1.35rem var(--font-display); letter-spacing: 0.03em; color: #fff6dc;
+    background: linear-gradient(90deg, #0d5c6b 0 16%, #15869a 16% 19%, #f0a32e 19% 21%, #12323d 21% 79%, #f0a32e 79% 81%, #15869a 81% 84%, #0d5c6b 84%);
+}
+.window {
+    position: relative; overflow: hidden; width: var(--display); padding: 10px; box-sizing: border-box; border-radius: 16px; background: #050607;
+    box-shadow: inset 0 0 0 2px #000, inset 0 10px 22px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+/* Smoked glass, catching the light. */
+.window::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, rgba(255, 255, 255, 0.075) 0 24%, rgba(255, 255, 255, 0) 24.500%);
+}
+#screen { width: 100%; aspect-ratio: 480 / 376; border-radius: 8px; cursor: default; touch-action: manipulation; }
+
+.deck {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem;
+    padding: 1rem 1.4rem 1.2rem; border-top: 3px solid #f0a32e; border-radius: 0 0 26px 26px;
+    background: linear-gradient(180deg, #2a2e34, #1b1e22);
+}
+.stick {
+    position: relative; width: 132px; height: 132px; border-radius: 50%; cursor: grab;
+    background: radial-gradient(circle, #0c0d0f 0 26%, #202328 27% 62%, #3b4047 63% 66%, #15171a 67%);
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.knob {
+    position: absolute; inset: 33px; border-radius: 50%;
+    background: radial-gradient(circle at 36% 28%, #ff9b82, #d8361f 55%, #8c1a0b);
+    box-shadow: 0 8px 12px rgba(0, 0, 0, 0.55); transition: transform 60ms ease-out;
+}
+.arcade { display: flex; align-items: flex-end; gap: 0.9rem; }
+.big {
+    width: 82px; height: 82px; border: 0; border-radius: 50%; cursor: pointer; color: #2c1500; font: 800 0.95rem var(--font);
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.fire { margin-bottom: 26px; background: radial-gradient(circle at 38% 30%, #ff9d8a, #e8442b 62%, #b92c17); box-shadow: 0 6px 0 #6f1608, 0 10px 14px rgba(0, 0, 0, 0.5); }
+.drop { background: radial-gradient(circle at 38% 30%, #ffe08f, #f0a93c 62%, #cf8420); box-shadow: 0 6px 0 #8f5a12, 0 10px 14px rgba(0, 0, 0, 0.5); }
+.big.is-down { transform: translateY(4px); box-shadow: 0 2px 0 #3c1a08, 0 4px 7px rgba(0, 0, 0, 0.5); }
+.big:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.deck .keys button { background: #e9e2d0; color: #23262b; box-shadow: 0 3px 0 #98917f; }
+.deck .keys button:hover:not(:disabled) { background: #fff8e6; }
+.deck .keys button[aria-pressed=true], .deck .keys button[aria-pressed=true]:hover:not(:disabled) { background: #5ff5e4; }
+
+@media (max-width: 720px) and (orientation: portrait) {
+    .cabinet { --display: 100%; border-radius: 24px 24px 20px 20px; }
+    .hood { padding: 0.5rem 0.6rem 0.7rem; }
+    .hood h1 { font-size: 1.15rem; }
+    .window { padding: 6px; }
+    .deck { grid-template-columns: auto auto; justify-content: space-between; gap: 0.8rem 0.4rem; padding: 0.8rem 0.9rem 1rem; }
+    .deck .keys { grid-column: 1 / -1; grid-row: 1; }
+    .deck .keys button { min-width: 84px; }
+    .stick { width: 146px; height: 146px; }
+    .knob { inset: 37px; }
+}
+
+/* On its side a phone has no height for a deck below, so the controls go either side of the display. */
+@media (max-height: 480px) and (orientation: landscape) {
+    .cabinet { --display: calc((100dvh - 118px) * 1.277); position: relative; max-width: none; }
+    .hood { padding: 0.4rem 0.6rem 0.2rem; }
+    .hood h1 { display: none; }
+    .deck { border: 0; background: none; padding: 0.1rem 0.6rem 0.4rem; min-height: 40px; grid-template-columns: 1fr; }
+    .stick { position: absolute; left: 14px; bottom: 60px; }
+    .arcade { position: absolute; right: 14px; bottom: 60px; gap: 0.5rem; }
+    .big { width: 72px; height: 72px; }
+}

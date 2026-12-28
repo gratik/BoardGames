@@ -1,3 +1,11 @@
+.shelf-title {
+    margin: 1.5rem 0 0.3rem;
+    text-align: center;
+    font: 700 var(--fs-xl) var(--font-display);
+}
+
+.shelf-title:first-child { margin-top: 0; }
+
 .shelf-intro {
     margin: 0 auto 1rem;
     max-width: 60ch;

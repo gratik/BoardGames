@@ -113,7 +113,7 @@
                     aria-controls="lobby-all" @onclick="() => ShowPanel(tour: false, map: false, timeline: false)">All games</button>
             <button role="tab" id="lobby-tab-handhelds" class="lobby-tab @(_showHandhelds ? "is-active" : null)" aria-selected="@_showHandhelds"
                     aria-controls="lobby-handhelds" @onclick="() => ShowPanel(tour: false, map: false, timeline: false, handhelds: true)">
-                🕹️ Handhelds
+                🕹️ Handhelds &amp; tabletops
             </button>
             <button role="tab" id="lobby-tab-tour" class="lobby-tab @(ShowingTour ? "is-active" : null)" aria-selected="@ShowingTour"
                     aria-controls="lobby-tour" @onclick="() => ShowPanel(tour: true, map: false, timeline: false)">
