@@ -175,5 +175,6 @@ public enum GameType
     Kharbga,
     Kwin,
     Botifarra,
-    PiDeng
+    PiDeng,
+    Kalik
 }

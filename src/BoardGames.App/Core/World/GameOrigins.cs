@@ -144,6 +144,7 @@ public static class GameOrigins
         O(GameType.Scopa, "Naples, Italy", "1700s", 1750, "IT"),
         O(GameType.Scopa, "Spain", "1800s", 1850, "ES", played: "AR UY CL", variant: "Escoba, to 21"),
         O(GameType.Chkobba, "Tunisia", "1800s", 1880, "TN", played: "DZ"),
+        O(GameType.Kalik, "Timor-Leste", "Traditional", null, "TL"),
         O(GameType.PiDeng, "Laos (by its name)", "Family tradition", null, "LA"),
         O(GameType.Casino, "England", "1797", 1797, "GB", played: "US"),
         O(GameType.Casino, "Samoa", "1900s", 1900, "WS", variant: "Suipi, one deal each"),

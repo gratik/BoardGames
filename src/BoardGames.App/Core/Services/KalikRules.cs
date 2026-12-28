@@ -1,0 +1,250 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using BoardGames.App.Core.Interfaces;
+using BoardGames.App.Core.Models;
+using static BoardGames.App.Core.Services.KalikPhysics;
+
+namespace BoardGames.App.Core.Services;
+
+// Columns 0 to 20 are aim points. Rows 2 to 6 hold one seat each in columns
+// 22 to 24 (bean, points and successor). Pending and Used are seat masks.
+// A position is stored in whole millimetres, with low values reserved for lifted beans.
+public sealed class KalikRules(Random random) : TableGame(random), IPacedPlay
+{
+    public KalikRules() : this(new Random()) { }
+    public const int Size = 28, Hole = 94, Aim = 21, Shots = 22, Pending = 23, Used = 24,
+        Last = 25, Target = 26, Force = 27, Changes = 49, Foul = 50, Start = 51;
+    public const int Soft = 2000, Hard = 2100;
+    public static int Cell(int i) => i * Size + 22 + Size * 2;
+    public static int Goal(Board b) => b.Variant switch { 1 => 10, 2 => 20, _ => 5 };
+    public override GameType Type => GameType.Kalik;
+    protected override int GridSize => Size;
+    protected override int MostPlayers => 5;
+    protected override string DealLabel => "Draw the line";
+    protected override string DealHint => "Throw for order first. The nearest bean starts.";
+    private static readonly HandControl Hand = new("drop", "Let go over the mark", "Release in the middle to shoot straight.", 0.3, 2.4, 13, "Straight!", "A little wide.");
+    public static int Pack(double x, double y) => 10 + (int)Math.Round(x) * 10000 + (int)Math.Round(y);
+    public static Bean Read(int n) => n < 10 ? new(1000, 2300, n == 0 ? 3 : n) : new((n - 10) / 10000, (n - 10) % 10000);
+    private static Bean Point(Board b, int aim) => aim % Size == 22 ? Read(b.GetCount(aim)) : new(aim % Size * 100, 2600 - aim / Size * 100);
+    private static bool Opening(Board b) => b.GetCount(Pending) != 0;
+    public override int ScoreOf(Board b, Player p) => b.GetCount(Cell((int)p - 1) + 1);
+    /// <summary>A computer waits until the bean shot before it lies still, so that the screen keeps up with the game.</summary>
+    public int PauseBeforeComputer(Board b) => b.GetCount(Shots) == 0 || b.GetCount(Aim) != 0 ? 0 : b.GetCount(Force) >= Hard ? 2000 : 1700;
+
+    protected override void LayOut(Board b)
+    {
+        Set(b, Aim, Player.None, PieceType.Mark, 0);
+        b.SetCount(Pending, (1 << PlayersIn(b)) - 1);
+        foreach (var p in Everyone(b))
+        {
+            int c = Cell((int)p - 1);
+            Set(b, c, p, PieceType.Pawn, 0);
+            Set(b, c + 1, p, PieceType.Mark, 0);
+        }
+    }
+    protected override void Deal(Board b, Random rng) { }
+
+    protected override void AddMoves(Board b, Player p, List<(int From, int To)> into)
+    {
+        if (b.GetCount(Changes) >= 8) return;
+        if (ScoreOf(b, p) == 0) { into.Add((-1, Hole)); return; }
+        for (int row = 0; row <= 26; row++)
+            for (int col = 0; col <= 20; col++) into.Add((-1, row * Size + col));
+        foreach (var other in Everyone(b)) if (other != p) into.Add((-1, Cell((int)other - 1)));
+    }
+
+    protected override IEnumerable<GameAction> Buttons(Board b, Player p)
+    {
+        if (b.GetCount(Aim) == 0) yield break;
+        yield return new GameAction(Opening(b) ? "Throw" : "Shoot", Soft, TurnCellOf(b), Primary: true, Hand: Hand);
+        if (ScoreOf(b, p) > 0) yield return new GameAction("Shoot hard", Hard, TurnCellOf(b), Hand: Hand);
+    }
+
+    protected override IEnumerable<int> SkillDestinations(Board b, Player p, int from) =>
+        b.GetCount(Aim) > 0 && (from is >= Soft and <= Soft + 20 || ScoreOf(b, p) > 0 && from is >= Hard and <= Hard + 20)
+            ? [TurnCellOf(b)] : [];
+
+    private Bean[] Fire(Board b, int i, Bean point, bool hard, int error)
+    {
+        var beans = Enumerable.Range(0, PlayersIn(b)).Select(k => Read(b.GetCount(Cell(k)))).ToArray();
+        if (Opening(b)) beans[i] = new(1000 + 150 * (2 * i + 1 - beans.Length), 300); // round the middle of the line
+        Run(beans, i, point.X, point.Y, hard ? 850 : 0, error);
+        return beans;
+    }
+
+    protected override void Play(Board b, int from, int to, Player p)
+    {
+        if (from == -1)
+        {
+            b.SetCount(Aim, to + 1);
+            b.SetCount(Changes, b.GetCount(Changes) + 1);
+            return;
+        }
+        int i = (int)p - 1, shots = b.GetCount(Shots) + 1;
+        var point = Point(b, b.GetCount(Aim) - 1);
+        var beans = Fire(b, i, point, from >= Hard, from % 100 - 10);
+        b.SetCount(Aim, 0);
+        b.SetCount(Changes, 0);
+        b.SetCount(Shots, shots);
+        b.SetCount(Last, i + 1);
+        b.SetCount(Target, Pack(point.X, point.Y));
+        b.SetCount(Force, from);
+        for (int k = 0; k < beans.Length; k++)
+        {
+            var a = beans[k];
+            b.SetCount(Cell(k), a.State == 0 ? Pack(a.X, a.Y) : a.State);
+        }
+        if (Opening(b))
+        {
+            Order(b, i, beans, shots);
+            return;
+        }
+        int points = Points(b, i, beans);
+        b.SetCount(Foul, points < 0 ? 1 : 0);
+        ReturnBeans(b, beans);
+        if (points > 0) b.SetCount(Cell(i) + 1, ScoreOf(b, p) + points);
+        else
+        {
+            b.SetCount(Used, 0);
+            SetTurn(b, (Player)b.GetCount(Cell(i) + 2));
+        }
+        if (ScoreOf(b, p) >= Goal(b) || shots - b.GetCount(Start) >= 6 * Goal(b) * beans.Length) Finish(b);
+    }
+
+    private void Order(Board b, int i, Bean[] beans, int shots)
+    {
+        int n = beans.Length, pending = b.GetCount(Pending) & ~(1 << i);
+        int Range(int k)
+        {
+            var a = Read(b.GetCount(Cell(k)));
+            return a.State switch { 1 => 0, 2 => 10000, _ => (int)Math.Round(Distance(a.X - 1000, a.Y - 2300)) };
+        }
+        var seats = Enumerable.Range(0, n);
+        if (shots <= 2 * n)
+        {
+            int retry = 0;
+            foreach (int k in seats)
+                if (beans[k].Hits != 0 || (pending & (1 << k)) == 0 && seats.Any(j => j != k && (pending & (1 << j)) == 0 && Range(j) == Range(k)))
+                    retry |= 1 << k;
+            pending |= retry;
+        }
+        b.SetCount(Pending, pending);
+        if (pending != 0)
+        {
+            foreach (int k in seats) if ((pending & (1 << k)) != 0) b.SetCount(Cell(k), 0);
+            int next = (i + 1) % n;
+            while ((pending & (1 << next)) == 0) next = (next + 1) % n;
+            SetTurn(b, (Player)(next + 1));
+            return;
+        }
+        int[] order = seats.OrderBy(Range).ToArray();
+        for (int k = 0; k < n; k++) b.SetCount(Cell(order[k]) + 2, order[(k + 1) % n] + 1);
+        SetTurn(b, (Player)(order[0] + 1));
+        b.SetCount(Start, shots);
+        ReturnBeans(b, beans);
+    }
+
+    private static void ReturnBeans(Board b, Bean[] beans)
+    {
+        for (int k = 0; k < beans.Length; k++)
+        {
+            if (beans[k].State == 0) continue;
+            for (int slot = 0; slot < 10; slot++)
+            {
+                int x = 100 + 200 * ((slot + 2 * k + 1) % 10);
+                if (beans.Any(a => a.State == 0 && Distance(a.X - x, a.Y - 300) < 100)) continue;
+                beans[k] = new(x, 300);
+                b.SetCount(Cell(k), Pack(x, 300));
+                break;
+            }
+        }
+    }
+
+    // The shooter's own bit stands for the hole. A foul cancels the whole shot.
+    private int Points(Board b, int i, Bean[] beans, bool save = true)
+    {
+        int score = ScoreOf(b, (Player)(i + 1)), used = b.GetCount(Used), points = 0;
+        var a = beans[i];
+        if (a.State == 1 && (used & (1 << i)) == 0 && score < Goal(b) - 1)
+        {
+            points++;
+            used |= 1 << i;
+        }
+        for (int k = 0; k < beans.Length; k++)
+        {
+            if ((a.Hits & (1 << k)) == 0) continue;
+            var other = beans[k];
+            if (Distance(a.X - other.X, a.Y - other.Y) < 304.8) return -1;
+            if (score == 0) continue;
+            if ((used & (1 << k)) == 0) points++;
+            used |= 1 << k;
+        }
+        if (save) b.SetCount(Used, used);
+        return Math.Min(points, Goal(b) - score);
+    }
+
+    protected override int Choose(Board b, Player p, Difficulty difficulty)
+    {
+        int i = (int)p - 1;
+        if (b.GetCount(Aim) > 0)
+        {
+            int aim = b.GetCount(Aim) - 1;
+            int force = aim == Hole ? Soft : Hard;
+            int error = SteadyHand.Try(Random, difficulty, 0.45) * (Random.Next(2) == 0 ? 1 : -1);
+            return Encode(force + 10 + error, TurnCellOf(b));
+        }
+        if (ScoreOf(b, p) == 0) return Encode(-1, Hole);
+        var own = Read(b.GetCount(Cell(i)));
+        double Gap(Bean a, Bean other) => Distance(a.X - other.X, a.Y - other.Y);
+        var options = Enumerable.Range(0, PlayersIn(b)).Where(k => (b.GetCount(Used) & (1 << k)) == 0 && (k != i || ScoreOf(b, p) < Goal(b) - 1))
+            .Select(k => k == i ? Hole : Cell(k)).ToList();
+        if (options.Count == 0) return Encode(-1, Hole);
+        double Value(int aim)
+        {
+            var point = Point(b, aim);
+            double value = -Gap(own, point) / 4000;
+            if (difficulty != Difficulty.Hard) return value;
+            foreach (int error in new[] { 0, -2, 2 })
+            {
+                var beans = Fire(b, i, point, aim != Hole, error);
+                double safety = beans.Where(a => a != beans[i] && a.State == 0).Select(a => Gap(a, beans[i])).DefaultIfEmpty(0).Min();
+                value += Points(b, i, beans, false) + safety / 30000;
+            }
+            return value;
+        }
+        return Encode(-1, difficulty == Difficulty.Easy ? options[Random.Next(options.Count)] : options.MaxBy(Value));
+    }
+
+    protected override string Hint(Board b, Player p, Func<Player, string> name)
+    {
+        string scores = string.Join(", ", Everyone(b).Select(a => $"{name(a)} {ScoreOf(b, a)}"));
+        string task = Opening(b) ? "Throw for order. The closest starts." : ScoreOf(b, p) == 0 ?
+            "Get your bean into the hole before you may shoot at others." : ScoreOf(b, p) == Goal(b) - 1 ?
+            "Hit a bean to win." : "Aim at the hole or a bean. Shoot hard to knock a bean clear.";
+        if (!Opening(b) && b.GetCount(Used) != 0)
+        {
+            int used = b.GetCount(Used);
+            var paid = Everyone(b).Where(a => (used & (1 << ((int)a - 1))) != 0)
+                .Select(a => a == p ? "the hole" : name(a));
+            task += $" You already scored from {string.Join(", ", paid)} this turn.";
+        }
+        string action = b.GetCount(Changes) >= 8 ? " Shoot now." : b.GetCount(Aim) > 0 ? " Release over the mark." : ScoreOf(b, p) == 0 ? " Tap the hole." : "";
+        return (b.GetCount(Foul) > 0 ? "Too close. No point. " : "") + task + action + $" First to {Goal(b)}. {scores}.";
+    }
+
+    public override string Describe(Board before, Board after, int from, int to, Player mover) =>
+        from >= DealFrom ? "Drew the line" : from == -1 ? to == Hole ? "Aimed at the hole" : "Took aim" :
+        Opening(before) ? Opening(after) ? "Threw for order" : "Set the playing order" :
+        after.GetCount(Foul) > 0 ? "Stopped within a foot. No point." :
+        (ScoreOf(after, mover) - ScoreOf(before, mover)) switch { 0 => "Missed", 1 => "Scored one point", var n => $"Scored {n} points" };
+
+    public override int Columns(int size) => 24;
+    public override int Rows(int size) => 27;
+    public override string Label(int cell, int size, Player owner, PieceType piece, int count, bool visible) =>
+        cell == Hole ? "Hole" : cell % Size < 21 ? $"Aim at {cell % Size * 10}, {260 - cell / Size * 10} cm" :
+        owner == Player.None ? "" : cell % Size == 22 ? $"Player {(int)owner}'s bean" : $"{count} points";
+    public override (string Text, string Class) Face(int cell, int size, Player owner, PieceType piece, int count, bool visible) =>
+        cell == Hole ? ("◎", "look-note") : cell % Size < 21 ? ("", "look-note") : owner == Player.None ? ("", "look-off") :
+        (cell % Size == 22 ? "●" : count.ToString(), LookOf(owner));
+}
