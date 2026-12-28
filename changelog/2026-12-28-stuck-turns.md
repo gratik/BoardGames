@@ -1,0 +1,2 @@
+- Fixed: Liar's Dice no longer stops when somebody makes the highest bid there is. The next player can call it
+- Fixed: Tumbleweed no longer stops when a player has nowhere left to place. They can pass

@@ -193,4 +193,24 @@ public class LiarsDiceTests
         Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
         Assert.Single(L.Active(board));
     }
+
+    [Fact]
+    public async System.Threading.Tasks.Task TheHighestBidThereIs_CanStillBeCalled()
+    {
+        // The turn used to go back to the bidder, who could do nothing, and the game stopped.
+        var engine = new GameEngine(Moq.Mock.Of<BoardGames.App.Core.Services.Interfaces.IAiPlayer>(), [new TicTacToeRules(), new L(new Random(1))], Microsoft.Extensions.Logging.Abstractions.NullLogger<GameEngine>.Instance);
+        await engine.StartGame(GameType.LiarsDice, GameMode.PvP, Difficulty.Easy, new BoardConfiguration(L.Size, 3) { Players = 2 });
+        await engine.HumanMove(L.ShakeFrom + 7, L.CupCell(Player.X));
+        while (engine.GetValidDestinations(-1).OrderByDescending(c => L.PadQuantity(engine.Board, c)).ThenByDescending(L.PadFace).ToList() is [var top, ..])
+        {
+            var bidder = engine.CurrentPlayer;
+            await engine.HumanMove(-1, top);
+            Assert.NotEqual(bidder, engine.CurrentPlayer);
+        }
+        Assert.Equal((10, 6), L.Bid(engine.Board));
+        Assert.Equal([L.LiarFrom], engine.GetAvailableMoves());
+        await engine.HumanMove(L.LiarFrom, L.BidCell);
+        Assert.Equal(L.Phase.Revealed, L.PhaseOf(engine.Board));
+        Assert.Equal(9, L.TotalDice(engine.Board));
+    }
 }
