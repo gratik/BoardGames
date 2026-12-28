@@ -28,7 +28,7 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
     public static int TurnCount(Board b) => b.GetCount(Turns);
     private static int Current(Board b) => Log + 2 * (TurnCount(b) - 1);
     /// <summary>The clue in play, or null before the first. Everyone hears it.</summary>
-    public static string? ClueInPlay(Board b) => TurnCount(b) == 0 || Together(b) && !Picking(b) ? null : WordList.Words[b.GetCount(Current(b))];
+    public static string? ClueInPlay(Board b) => TurnCount(b) == 0 || Together(b) && !Picking(b) ? null : OrchardClues.At(b.GetCount(Current(b)));
     public const int ClueCell = Number;
     public static string Mark(int k) => k switch { 1 => "Apple", 2 => "Pear", 3 => "Leaf", 4 => "Frost", _ => "" };
 
@@ -92,7 +92,7 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
     public static bool Allowed(Board b, string clue) =>
         Legal(b, clue) && !Open(b).Any(i => OtherForms.TryGetValue(Word(b, i), out var forms) && forms.Contains(clue));
 
-    public static bool Legal(Board b, string clue) => WordList.Contains(clue) && !Open(b).Any(i =>
+    public static bool Legal(Board b, string clue) => OrchardClues.Contains(clue) && !Open(b).Any(i =>
     {
         string w = Word(b,i);
         return w.Contains(clue, StringComparison.Ordinal) || clue.Contains(w, StringComparison.Ordinal) || Root(w) == Root(clue);
@@ -101,7 +101,7 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
     // Split the dictionary index across the two move fields. Destinations stay inside the grid.
     public static GameAction Clue(string word, int n)
     {
-        int id = WordList.IndexOf(word);
+        int id = OrchardClues.IndexOf(word);
         if (id < 0 || n is < 0 or > Unlimited) throw new ArgumentException("Invalid clue.");
         return new("Give", 1000 + id / 10, id % 10 * 11 + n);
     }
@@ -110,8 +110,11 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
     {
         if (!Giving(b,p) || from < 1000 || from >= Stop) yield break;
         for (int d = 0; d < 110; d += 11)
-            if (Id(from,d) < WordList.Count && (Together(b) ? Allowed(b, WordList.Words[Id(from,d)]) : Legal(b, WordList.Words[Id(from,d)])))
+        {
+            int id = Id(from,d);
+            if (OrchardClues.IsId(id) && (Together(b) ? Allowed(b, OrchardClues.At(id)) : Legal(b, OrchardClues.At(id))))
                 for (int n = 0; n <= (Together(b) ? 9 : Unlimited); n++) yield return d+n;
+        }
     }
     protected override void AddMoves(Board b, Player p, List<(int From, int To)> into)
     {
@@ -174,11 +177,11 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
     public static string Amount(int n) => n == Unlimited ? "∞" : n.ToString();
     protected override string Hint(Board b, Player p, Func<Player,string> name) =>
         Together(b) ? PartnerHint(b,p,name) : Guide(p) ? $"Give one clue for {Mark((int)p)}." :
-        $"{Mark((int)Team(p))} · {WordList.Words[b.GetCount(Current(b))]} {Amount(b.GetCount(Number))} · Tap a word" +
+        $"{Mark((int)Team(p))} · {OrchardClues.At(b.GetCount(Current(b)))} {Amount(b.GetCount(Number))} · Tap a word" +
         (b.GetCount(Guesses)>0 ? " or stop." : ".");
     public override string Describe(Board before, Board after, int from, int to, Player mover) =>
         from >= DealFrom ? "Dealt the orchard" : Together(after) ? PartnerDescription(after,from,to,mover) : from == Stop ? "Stopped" : from == -1 ?
-        $"{Word(after,to)} · {Mark(after.GetCount(to)/1000)}" : $"{WordList.Words[Id(from,to)]} {Amount(to%11)}";
+        $"{Word(after,to)} · {Mark(after.GetCount(to)/1000)}" : $"{OrchardClues.At(Id(from,to))} {Amount(to%11)}";
     public override string Label(int cell,int size,Player owner,PieceType piece,int count,bool visible) =>
         !Tiles.Contains(cell) || count == 0 ? "" : $"{Words[count%1000-1]} {Mark(count/1000%10) + LeafLabel(count)} {(piece==PieceType.Queen ? "picked" : "")}".Trim();
     public override (string Text,string Class) Face(int cell,int size,Player owner,PieceType piece,int count,bool visible) =>

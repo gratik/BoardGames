@@ -22,6 +22,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Core\Words\orchard.txt" LogicalName="BoardGames.Orchard.txt" />
     <EmbeddedResource Include="Core\Words\orchard-near.txt" LogicalName="BoardGames.OrchardNear.txt" />
+    <EmbeddedResource Include="Core\Words\orchard-names.txt" LogicalName="BoardGames.OrchardNames.txt" />
+    <EmbeddedResource Include="Core\Words\orchard-names-near.txt" LogicalName="BoardGames.OrchardNamesNear.txt" />
     <EmbeddedResource Include="Core\Words\words.txt.gz" LogicalName="BoardGames.Words.gz" />
     <EmbeddedResource Include="Core\Words\british.txt" LogicalName="BoardGames.British.txt" />
     <EmbeddedResource Include="Core\Quiz\onions.txt" LogicalName="BoardGames.Onions.txt" />

@@ -1,0 +1,1 @@
+- Better: Orchard Echo accepts British spellings and well-known names as clues, such as "colour" and "Shakespeare".

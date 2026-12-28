@@ -4,6 +4,8 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Orchard Echo names** (2026-12-28). about 1,600 well-known names (`orchard-names.txt`, only ever added to at the end) and the British spellings are clues too. A clue is a number in saved games, so free typing isn't possible, and online it would let any text through. The computers understand some 250 names (`orchard-names-near.txt`) but give the same clues as before.
+
 - [x] **Bats in the Belfry and Pop Goes the Weasel**. Climb a bell tower or gather balloons above a duck pond on two wide handhelds.
 
 - [x] **Thar She Blows and Wild Goose Chase**. Aim a whale’s spout or sweep geese out of a garden on two tall colour handhelds.

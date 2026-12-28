@@ -50,6 +50,25 @@ public sealed partial class OrchardEchoRules
         return result;
     }
 
+    /// <summary>The themes that well-known names bring to mind, for a computer that hears one. It gives none itself.</summary>
+    public static readonly Dictionary<string, List<string>> NameNear = LoadNameNear();
+
+    private static Dictionary<string, List<string>> LoadNameNear()
+    {
+        using var reader = new StreamReader(typeof(OrchardEchoRules).Assembly.GetManifestResourceStream("BoardGames.OrchardNamesNear.txt")!);
+        var result = new Dictionary<string, List<string>>();
+        while (reader.ReadLine() is { } row)
+        {
+            var words = row.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            foreach (string name in words.Skip(1))
+            {
+                if (!result.TryGetValue(name, out var themes)) result[name] = themes = [];
+                themes.Add(words[0]);
+            }
+        }
+        return result;
+    }
+
     private static readonly string[] AllClues = [.. Links.Values.SelectMany(l => l.Keys).Concat(Near.Keys).Distinct().Where(WordList.Contains)];
     /// <summary>How well a word must suit the clue for a computer to go on picking.</summary>
     private const int Enough = 5;
@@ -96,6 +115,11 @@ public sealed partial class OrchardEchoRules
             int near = themes.Max(t => tags.GetValueOrDefault(t));
             if (near > 0) return Math.Max(5,near-1);
         }
+        if (NameNear.TryGetValue(clue,out var nameThemes))
+        {
+            int near = nameThemes.Max(t => tags.GetValueOrDefault(t));
+            if (near > 0) return Math.Max(5,near-1);
+        }
         if (Links.TryGetValue(clue,out var related))
             return related.ContainsKey(w) ? 4 : tags.Keys.Intersect(related.Keys).Count();
         return tags.Keys.Any(t => t.Length>=4 && (clue.Contains(t) || t.Contains(clue))) ? 2 : 0;
@@ -108,12 +132,12 @@ public sealed partial class OrchardEchoRules
         foreach (int i in Open(view))
         {
             string word = Word(view,i);
-            int now = Affinity(word,WordList.Words[view.GetCount(Current(view))]);
+            int now = Affinity(word,OrchardClues.At(view.GetCount(Current(view))));
             int score = n == 0 ? -now : guesses < n ? now : 0;
             if (level is Difficulty.Hard) // only Hard goes back to an earlier clue with words still to find
                 for (int j = Current(view)-4; j >= Log; j -= 4)
                     if (view.GetCount(j+1)>0)
-                        score = Math.Max(score, Affinity(word,WordList.Words[view.GetCount(j)])-2);
+                        score = Math.Max(score, Affinity(word,OrchardClues.At(view.GetCount(j)))-2);
             if (target < 0 || score > best) (target,best) = (i,score);
         }
         return guesses > 0 && best < Enough ? Encode(Stop,0) : Encode(-1,target);

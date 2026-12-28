@@ -217,4 +217,122 @@ public class OrchardEchoTests(Xunit.Abstractions.ITestOutputHelper output)
         }
         output.WriteLine($"Hard vs {opponent} {wins}/100, turns {turns/100.0}, frost {frost}");
     }
+
+    private static string[] Lines(string file)
+    {
+        using var reader = new System.IO.StreamReader(typeof(R).Assembly.GetManifestResourceStream(file)!);
+        return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+
+    [Fact]
+    public void TheNamesAreNewWords_AndNoneHasMoved()
+    {
+        var names = Lines("BoardGames.OrchardNames.txt");
+        Assert.InRange(names.Length,1500,9999);
+        Assert.Equal(names.Length,names.Distinct().Count());
+        Assert.All(names,w => Assert.Matches("^[a-z]{3,16}$",w));
+        Assert.All(names,w => Assert.False(WordList.Contains(w,british: true),w));
+        // Saved games hold a name's line number, so names are only ever added at the end.
+        Assert.Equal("aaron",names[0]);
+        Assert.Equal("zurich",names[NamesAtFirst-1]);
+        Assert.Equal(NamesHash,string.Join(' ',names.Take(NamesAtFirst)).Aggregate(17u,(h,c) => h*31+c));
+    }
+
+    [Fact]
+    public void EveryClueNumberIsOneWord_AndTheGapsAreNone()
+    {
+        int words = 0;
+        for (int id=-1;id<=190_000;id++)
+        {
+            if (!OrchardClues.IsId(id)) { Assert.Throws<ArgumentOutOfRangeException>(() => OrchardClues.At(id)); if (id > 180_000) break; if (id > WordList.Count) id = Math.Max(id,179_990); continue; }
+            words++;
+            Assert.Equal(id,OrchardClues.IndexOf(OrchardClues.At(id)));
+            if (id<WordList.Count) Assert.Same(WordList.Words[id],OrchardClues.At(id));
+        }
+        Assert.True(words > WordList.Count + 1000 + NamesAtFirst,$"{words}");
+        Assert.Equal(-1,OrchardClues.IndexOf("zzxq"));
+        Assert.Equal(-1,OrchardClues.IndexOf(""));
+    }
+
+    [Theory,InlineData(0,4),InlineData(1,2)]
+    public void NamesAndBritishSpellingsAreClues_InEveryPlaceAClueIsShown(int variant,int players)
+    {
+        foreach (string word in new[] { "colour","thames","zeus","yvette" })
+        {
+            var b = new Board(new(R.Size,R.Size) { Players = players, Variant = variant });
+            rules.InitializeBoard(b);
+            rules.ExecuteMove(b,R.DealFrom+7,b.CellCount-1,Player.X);
+            Assert.True(R.Allowed(b,word));
+            var a = R.Clue(word,2);
+            Assert.InRange(a.From,1000,R.Stop-1);
+            Assert.Contains(a.To,rules.GetValidDestinations(b,a.From,Player.X));
+            // A saved move packs both numbers into one.
+            int packed = (a.From+1)*10000+a.To;
+            var before = b.Clone();
+            rules.ExecuteMove(b,packed/10000-1,packed%10000,Player.X);
+            Assert.Equal(word,R.ClueInPlay(b.Clone()));
+            Assert.Contains($"{word} 2",rules.DescribePhase(b,R.ToAct(b))!);
+            Assert.Equal($"{word} 2",rules.Describe(before,b,a.From,a.To,Player.X));
+            if (variant > 0) Assert.Equal([$"{word} 2"],R.CluesFor(b,R.ToAct(b)));
+        }
+    }
+
+    [Theory,InlineData(0,4),InlineData(1,2)]
+    public void ANumberThatIsNoWordIsNoClue(int variant,int players)
+    {
+        var b = new Board(new(R.Size,R.Size) { Players = players, Variant = variant });
+        rules.InitializeBoard(b);
+        rules.ExecuteMove(b,R.DealFrom+7,b.CellCount-1,Player.X);
+        foreach (int id in new[] { 175_000,179_990,180_000+Lines("BoardGames.OrchardNames.txt").Length+20,189_990 })
+            Assert.Empty(rules.GetValidDestinations(b,1000+id/10,Player.X));
+    }
+
+    [Fact]
+    public void ANameThatHoldsAnOpenWordIsRefused()
+    {
+        int tried = 0;
+        for (int seed=0;seed<60;seed++)
+        {
+            var b = Deal(seed);
+            var open = R.Tiles.Select(i => R.Word(b,i)).ToArray();
+            foreach (string name in Lines("BoardGames.OrchardNames.txt").Where(n => open.Any(n.Contains)))
+            {
+                tried++;
+                Assert.False(R.Allowed(b,name),name);
+            }
+        }
+        Assert.True(tried > 20,$"{tried}");
+    }
+
+    [Fact]
+    public void ThePickersKnowSomeNames_ButGiveOnlyTheOldClues()
+    {
+        var themes = R.Links.Values.SelectMany(l => l.Keys).ToHashSet();
+        Assert.True(R.NameNear.Count > 200);
+        Assert.All(R.NameNear,n =>
+        {
+            Assert.True(OrchardClues.Contains(n.Key),n.Key);
+            Assert.All(n.Value,t => Assert.Contains(t,themes));
+            Assert.False(R.Near.ContainsKey(n.Key) || R.Links.ContainsKey(n.Key) || themes.Contains(n.Key),n.Key);
+        });
+        // A picker who hears a name picks a word of its theme.
+        int right = 0, all = 0;
+        foreach (var (name,near) in R.NameNear)
+            for (int seed=0;seed<4;seed++)
+            {
+                var b = Deal(seed);
+                bool Fits(int i) => near.Any(t => R.Links[R.Word(b,i)].ContainsKey(t));
+                if (!R.Allowed(b,name) || !R.Tiles.Any(Fits)) continue;
+                var a = R.Clue(name,1);
+                rules.ExecuteMove(b,a.From,a.To,Player.X);
+                int move = rules.ChooseAiMove(b,R.ToAct(b),Difficulty.Medium)!.Value;
+                all++;
+                if (Fits(move%10000)) right++;
+            }
+        Assert.True(all > 100,$"{all}");
+        Assert.Equal(all,right);
+    }
+
+    private const int NamesAtFirst = 1585;
+    private const uint NamesHash = 4200728669;
 }

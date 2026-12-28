@@ -47,7 +47,7 @@ public sealed partial class OrchardEchoRules
     private static IEnumerable<(int Cell, Player Picker, string Word, int Number)> History(Board b)
     {
         for (int j=Log;j<=Current(b);j+=2)
-            yield return (j,(Player)(b.GetCount(j+1)/10%10),WordList.Words[b.GetCount(j)],b.GetCount(j+1)%10);
+            yield return (j,(Player)(b.GetCount(j+1)/10%10),OrchardClues.At(b.GetCount(j)),b.GetCount(j+1)%10);
     }
 
     public static IEnumerable<string> CluesFor(Board b, Player p) =>
@@ -128,6 +128,6 @@ public sealed partial class OrchardEchoRules
         Stop => "Stopped",
         FirebreakRules.TimeoutMove / 10000 - 1 => "Out of time",
         -1 => $"{Word(b,to)} · " + (b.GetPiece(to)==PieceType.Queen ? Mark(b.GetCount(to)/1000) : $"Leaf for player {(int)p}"),
-        _ => $"{WordList.Words[Id(from,to)]} {to%11}"
+        _ => $"{OrchardClues.At(Id(from,to))} {to%11}"
     };
 }
