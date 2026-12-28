@@ -64,17 +64,18 @@ for (const handheld of GAMES) {
 
     test(`${handheld.name}: nothing is drawn that never shows`, () => {
         const unseen = new Set(Object.keys(handheld.art().segments));
+        const look = (g) => { for (const id of [...g.lit(), ...g.missed]) unseen.delete(id); };
         for (let seed = 1; seed <= 60 && unseen.size > 0; seed++) {
             const chance = seeded(seed * 7919);
             const care = seed % 4 === 0 ? 0.98 : 0.7; // some things only show to a player who gets far
             const careless = (advice) => (chance() < care ? advice : BUTTONS[handheld.pad ?? 'sides'][Math.floor(chance() * 4)]);
             play(handheld, seed % 2 ? 'a' : 'b', seed, 150 * (1 + seed % 4), handheld.memory && seed % 2 ? 12 : 300,
-                (g) => { for (const id of [...g.lit(), ...g.missed]) unseen.delete(id); }, careless);
+                look, careless);
         }
         // A player who stands still also sees the hazards that build up slowly.
         for (let seed = 1; seed <= 8 && unseen.size; seed++) {
             play(handheld, 'a', seed, 120, 300,
-                g => { for (const id of [...g.lit(), ...g.missed]) unseen.delete(id); }, () => null);
+                look, () => null);
         }
         if (unseen.size) visitRareSegments(handheld, unseen);
         assert.deepEqual([...unseen], []);

@@ -37,6 +37,9 @@ public static class HandheldCatalog
         new("flea-circus", "Flea Circus", "Leaping fleas, two patient dogs and a mouse with a cushion."),
         new("jam-raid", "Jam Raid", "A treehouse full of jam, four ways in, and a rabbit with a watering can."),
         new("goats-to-bed", "Goats to Bed", "Three bunks, goats who aren’t tired, and two pillows to stop them."),
+        new("kettles-on", "Kettle’s On", "Four kettles, two floors, one butler, and nobody likes it when they whistle."),
+        new("popcorn-night", "Popcorn Night", "The pan has no lid, the film has started, and two hamsters have a bowl each."),
+        new("cheese-oclock", "Cheese O’Clock", "A vole, a tall clock, and cogs that won’t stay still."),
         new("mind-the-cat", "Mind the Cat", "A mouse, a fridge full of cheese, and a cat on the shelf who pushes things off."),
         new("snow-business", "Snow Business", "Three seals, no end of snowballs, and a penguin with a bat."),
         new("free-range", "Free Range", "A barn, a hen behind four locks, and a chick who can climb."),
@@ -53,5 +56,6 @@ public static class HandheldCatalog
     public static IReadOnlyList<Handheld> Tabletops { get; } =
     [
         new("lantern-deep", "Lantern Deep", "A little submarine, a long way down, and everything down there glows.", "tabletops"),
+        new("frost-watch", "Frost Watch", "One fox, nine chimneys and a long, cold night.", "tabletops"),
     ];
 }

@@ -48,6 +48,7 @@ Bill Collector and Let Sleeping Bears Lie set `freshFrame` so the console starts
 The tabletop machines (`wwwroot/tabletops/`) have a joystick, two big buttons and a glowing coloured display. They are our own games in the spirit of the early-1980s machines, not copies of any. They share the handhelds' `Game`, beeps and best scores (`scores.js`), and have a page, console (`main.js`) and display of their own.
 
 - **The display** (`glow.js`) is a vacuum fluorescent one: every shape has a fixed place and one colour out of five, and `lit()` lists what is on. It is a canvas, because hundreds of glowing SVG shapes would be slow. `places()` gives the shapes; overlaps cut holes in them.
+- **`machine.js`** has `Machine`, which every tabletop game extends: the joystick, timers beside the beat, and an extra life at 1,000. `drops` names the second button.
 - **The joystick** calls `lean(dx, dy)`, -1, 0 or 1 each way, for as long as it is held. `firing` is true while Fire is down; `press('drop')` is the second button.
 - **`advise()`** returns `{ dx, dy, drop }`. The machine plays itself with it until someone presses a skill button.
 - `tests/handhelds/tabletops.test.mjs` plays every game listed in `tabletops/games.js`; `HandheldCatalog.Tabletops` lists them for the start screen.

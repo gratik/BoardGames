@@ -181,17 +181,24 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
 
             // The joystick, leant to the right, moves the player; a key brings it back.
             await page.Locator("#game-a").TapAsync();
-            await page.Locator("body[data-state=playing][data-lit~=sub-1-2]").WaitForAsync();
+            // Where the player starts, as far right as they go, one step back, and what the second button lights.
+            var (start, right, back, second) = game.Id switch
+            {
+                "lantern-deep" => ("sub-1-2", "sub-3-2", "sub-2-2", "charge-"),
+                "frost-watch" => ("fox-4", "fox-8", "fox-7", "glare-"),
+                _ => throw new InvalidOperationException($"Say how {game.Name} starts."),
+            };
+            await page.Locator($"body[data-state=playing][data-lit~={start}]").WaitForAsync();
             var stick = (await page.Locator("#stick").BoundingBoxAsync())!;
             await page.Mouse.MoveAsync(stick.X + stick.Width / 2, stick.Y + stick.Height / 2);
             await page.Mouse.DownAsync();
             await page.Mouse.MoveAsync(stick.X + stick.Width * 0.9f, stick.Y + stick.Height / 2);
-            await page.Locator("body[data-lit~=sub-3-2]").WaitForAsync();
+            await page.Locator($"body[data-lit~={right}]").WaitForAsync();
             await page.Mouse.UpAsync();
             await page.Keyboard.PressAsync("ArrowLeft");
-            await page.Locator("body[data-lit~=sub-2-2]").WaitForAsync();
+            await page.Locator($"body[data-lit~={back}]").WaitForAsync();
             await page.Locator("#drop").TapAsync();
-            await page.Locator("body[data-lit*=charge-]").WaitForAsync();
+            await page.Locator($"body[data-lit*={second}]").WaitForAsync();
             await page.Keyboard.PressAsync("p");
             await page.Locator("body[data-state=paused]").WaitForAsync();
         }
