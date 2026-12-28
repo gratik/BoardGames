@@ -11,6 +11,12 @@ namespace BoardGames.App.Core.Interfaces;
 /// </summary>
 public interface ICellLook
 {
+    /// <summary>The cell at a flat-grid row and column, using the game's board arithmetic.</summary>
+    int CellAt(int row, int col, int size) => row * size + col;
+
+    /// <summary>How many rows the flat grid shows for this board.</summary>
+    int RowsOf(Board board) => Rows(board.Size);
+
     /// <summary>How many columns of the grid the flat board shows.</summary>
     int Columns(int size) => size;
 

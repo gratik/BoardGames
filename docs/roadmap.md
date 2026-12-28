@@ -45,7 +45,6 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Murlan**: two or three players: the source found is for four only.
 - [ ] **Tiến lên**: the northern rules (looked for on 27 December 2026: no reliable written source found). 3, 2 and 1 points are the app's choice; at the table the loser pays the others.
 - [ ] **Hanahuda**. Hard with four players still deals without cutting and keeps its hand. Cutting and trading won 198 of 400 partnership games against the old policy (28 December 2026, seeds 1–200 with seats swapped). Easy keeps the old policy throughout.
-- [ ] **Homeworlds**: five or more players.
 - [ ] **Wordweave**: word lists in other languages.
 - [ ] **Picnic**: tables of seven and eight, as the whole site stops at six players. With two to five players one pack lasts all three rounds, where the party set shuffles afresh each round.
 - [ ] **Sho**: six players, and the names and calls for the numbers. The page on yam couldn't be read on 27 December 2026, and Wikipedia has neither.

@@ -12,6 +12,96 @@ public class HomeworldsTests
 {
     private const int Small = 0, Medium = 1, Large = 2;
 
+    [Fact]
+    public void ShipCells_RoundTripForEveryLayoutAndPreserveFourOldLiterals()
+    {
+        Assert.Equal(2, H.ShipCell(0, 0, 0));
+        Assert.Equal(25, H.ShipCell(0, 1, 11));
+        Assert.Equal(476, H.ShipCell(0, 2, 0));
+        Assert.Equal(499, H.ShipCell(0, 3, 11));
+
+        var cells = new HashSet<int>();
+        for (int system = 0; system < 15; system++)
+            for (int side = 0; side < 6; side++)
+                for (int kind = 0; kind < 12; kind++)
+                {
+                    int cell = H.ShipCell(system, side, kind);
+                    Assert.True(cells.Add(cell));
+                    Assert.True(cell < 1681);
+                    Assert.False(cell >= 0 && cell < H.Systems * H.Size && cell % H.Size < 2);
+                    Assert.NotInRange(cell, H.BankRow * H.Size, H.BankRow * H.Size + 11);
+                    Assert.NotInRange(cell, H.StateRow * H.Size, H.StateRow * H.Size + 27);
+                    Assert.InRange(cell, 0, 1680);
+                }
+    }
+
+    [Theory, InlineData(5, 10, 2), InlineData(6, 20, 3)]
+    public void EvilMasks_AreAllAscendingAndEvenlyDistributed(int players, int count, int evil)
+    {
+        var masks = Enumerable.Range(TableGame.DealFrom, count)
+            .Select(deal => H.EvilMask(players, deal))
+            .Distinct()
+            .ToArray();
+        Assert.Equal(count, masks.Length);
+        Assert.All(masks, mask => Assert.Equal(evil, System.Numerics.BitOperations.PopCount((uint)mask)));
+    }
+
+    [Fact]
+    public void EvilMasks_ThreeAndFourKeepTheirLiterals()
+    {
+        Assert.Equal([1, 2, 4, 1], Enumerable.Range(TableGame.DealFrom, 4).Select(d => H.EvilMask(3, d)));
+        Assert.Equal([3, 5, 9, 6, 10, 12], Enumerable.Range(TableGame.DealFrom, 6).Select(d => H.EvilMask(4, d)));
+    }
+
+    [Theory, InlineData(2), InlineData(3), InlineData(4)]
+    public void SmallBoardAndLargeBoardGiveTheSameMediumMoves(int players)
+    {
+        var smallRules = new H(new Random(123)) { CountOnly = true };
+        var largeRules = new H(new Random(123)) { CountOnly = true };
+        var small = new Board(new BoardConfiguration(H.Size, H.Size) { Players = players });
+        var large = new Board(new BoardConfiguration(H.BigSize, H.BigSize) { Players = players });
+        smallRules.InitializeBoard(small);
+        largeRules.InitializeBoard(large);
+        for (int click = 0; click < 60
+            && smallRules.CheckResult(small) == GameResult.InProgress
+            && largeRules.CheckResult(large) == GameResult.InProgress; click++)
+        {
+            var player = Turn(small);
+            int move = smallRules.ChooseAiMove(small, player, Difficulty.Medium)!.Value;
+            Assert.Equal(move, largeRules.ChooseAiMove(large, player, Difficulty.Medium));
+            smallRules.ExecuteMove(small, move / 10000 - 1, move % 10000, player);
+            largeRules.ExecuteMove(large, move / 10000 - 1, move % 10000, player);
+        }
+    }
+
+    [Fact]
+    public void SixPlayerBoardRoundTripsEveryFarAndNearSide()
+    {
+        var rules = new H(new Random(5));
+        var board = new Board(new BoardConfiguration(H.BigSize, H.BigSize) { Players = 6 });
+        rules.InitializeBoard(board);
+        var galaxy = new H.Galaxy(board);
+        foreach (int system in new[] { 0, 5, 11, 12, 14 })
+            foreach (int side in Enumerable.Range(0, 6))
+                for (int kind = 0; kind < H.Kinds; kind++)
+                    galaxy.Ship(system, side, kind) = 1;
+        galaxy.Write(board);
+        var read = new H.Galaxy(board);
+        foreach (int system in new[] { 0, 5, 11, 12, 14 })
+            foreach (int side in Enumerable.Range(0, 6))
+                for (int kind = 0; kind < H.Kinds; kind++)
+                    Assert.Equal(1, read.Ship(system, side, kind));
+
+        var clone = board.Clone();
+        read.Write(clone);
+        Assert.Equal(clone.CellCount, board.CellCount);
+        for (int i = 0; i < board.CellCount; i++)
+        {
+            Assert.Equal(clone[i], board[i]);
+            Assert.Equal(clone.GetCount(i), board.GetCount(i));
+        }
+    }
+
     /// <summary>South: large blue and small yellow stars, a large green ship. North: medium blue and large red, a large green ship.</summary>
     private static (H Rules, Board Board) NewGame()
     {
@@ -358,7 +448,8 @@ public class HomeworldsTests
     private static (H Rules, Board Board) Crowd(int players, int variant = 0, int seed = 0)
     {
         var rules = new H(new Random(2)) { RoleThinkMs = int.MaxValue };
-        var board = new Board(new BoardConfiguration(H.Size, H.Size) { Players = players, Variant = variant });
+        int size = players <= 4 ? H.Size : H.BigSize;
+        var board = new Board(new BoardConfiguration(size, size) { Players = players, Variant = variant });
         rules.InitializeBoard(board);
         if (variant == H.Secret) rules.ExecuteMove(board, TableGame.DealFrom + seed, 0, Player.X);
         for (int p = 1; p <= players; p++)
@@ -371,12 +462,12 @@ public class HomeworldsTests
     /// <summary>Takes the only ship off an empire's homeworld, as if it had been lost there.</summary>
     private static void Empty(Board board, int side) => Edit(board, g => { g.Ship(side, side, H.Kind(H.Green, Large))--; g.Bank[H.Kind(H.Green, Large)]++; });
 
-    [Theory, InlineData(3), InlineData(4)]
+    [Theory, InlineData(3), InlineData(4), InlineData(5), InlineData(6)]
     public void MoreEmpires_HaveMorePieces_AndEachItsOwnHomeworld(int players)
     {
         var (rules, board) = Crowd(players);
         var g = new H.Galaxy(board);
-        Assert.Equal(12 * (players + 1), All(g));
+        Assert.Equal((players + 1) * H.Kinds, All(g));
         Assert.All(Enumerable.Range(0, players), s => Assert.True(g.Alive(s)));
         Assert.Equal((Player.X, GameResult.InProgress), (Turn(board), rules.CheckResult(board)));
         Assert.Contains("Knock out North", rules.DescribePhase(board, Player.X));
@@ -401,6 +492,23 @@ public class HomeworldsTests
         rules.ExecuteMove(board, H.EndFrom, 0, Player.O);
         Assert.Equal(Player.P4, Turn(board));
         Assert.Equal(60, All(new H.Galaxy(board)));
+    }
+
+    [Fact]
+    public void SoutheastKnocksOutSouthAndWinsWhileAnOtherVictimOnlyLeaves()
+    {
+        var (rules, board) = Crowd(6);
+        Edit(board, g => g.Side = 5);
+        Empty(board, 0);
+        rules.ExecuteMove(board, H.EndFrom, 0, Player.P6);
+        Assert.Equal(GameResult.P6Wins, rules.CheckResult(board));
+
+        (rules, board) = Crowd(6);
+        Edit(board, g => g.Side = 0);
+        Empty(board, 2);
+        rules.ExecuteMove(board, H.EndFrom, 0, Player.X);
+        Assert.Equal(GameResult.InProgress, rules.CheckResult(board));
+        Assert.True(new H.Galaxy(board).IsOut(2));
     }
 
     [Fact]
@@ -602,6 +710,43 @@ public class HomeworldsTests
         rules.ExecuteMove(board, H.EndFrom, 0, Player.X);
         Assert.Equal(GameResult.Draw, rules.CheckResult(board));
         Assert.Null(H.Role(board, Player.P3, Player.None));
+    }
+
+    [Theory]
+    [InlineData(5, 0, Difficulty.Easy)]
+    [InlineData(5, 1, Difficulty.Easy)]
+    [InlineData(5, 2, Difficulty.Easy)]
+    [InlineData(6, 0, Difficulty.Easy)]
+    [InlineData(6, 1, Difficulty.Easy)]
+    [InlineData(6, 2, Difficulty.Easy)]
+    [InlineData(5, 0, Difficulty.Medium)]
+    [InlineData(5, 1, Difficulty.Medium)]
+    [InlineData(5, 2, Difficulty.Medium)]
+    [InlineData(6, 0, Difficulty.Medium)]
+    [InlineData(6, 1, Difficulty.Medium)]
+    [InlineData(6, 2, Difficulty.Medium)]
+    public void WholeFiveAndSixPlayerGamesStayComplete(int players, int variant, Difficulty level)
+    {
+        var rules = new H(new Random(19)) { CountOnly = true, RoleThinkMs = int.MaxValue };
+        var board = new Board(new BoardConfiguration(H.BigSize, H.BigSize) { Players = players, Variant = variant });
+        rules.InitializeBoard(board);
+        if (variant == H.Secret) rules.ExecuteMove(board, TableGame.DealFrom + 19, 0, Player.X);
+        for (int p = 1; p <= players; p++)
+            foreach (int k in new[] { H.Kind(H.Blue, p % 2), H.Kind(H.Red, Large), H.Kind(H.Green, Large) })
+                rules.ExecuteMove(board, -1, H.BankCell(k), (Player)p);
+        int pieces = All(new H.Galaxy(board));
+        int click;
+        for (click = 0; click < 150 && rules.CheckResult(board) == GameResult.InProgress; click++)
+        {
+            var player = Turn(board);
+            var available = rules.GetAvailableMoves(board, player);
+            Assert.NotEmpty(available);
+            int move = rules.ChooseAiMove(board, player, level)!.Value;
+            Assert.Contains(move / 10000 - 1, available);
+            Assert.Contains(move % 10000, rules.GetValidDestinations(board, move / 10000 - 1, player));
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, player);
+            Assert.Equal(pieces, All(new H.Galaxy(board)));
+        }
     }
 
     [Theory, InlineData(3, 0), InlineData(4, 0), InlineData(3, 1)]
