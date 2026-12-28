@@ -11,6 +11,7 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
 
+- [ ] **Passing one screen round** (2026-12-28): some games draw only the near seat's own cards, and in pass and play the near seat is always the first player's, so the others can't see theirs. Seen and fixed in Landfall. From their drawing code, Branch Lines, Blackthorn Manor, Face Facts, Sneezing Dragons and Whispers may do the same: play each in pass and play with three players, and look at the second player's turn. The fix is the `Viewer` line in `BoardSceneState.cs`.
 
 ## Improvements
 
@@ -56,7 +57,6 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Mind the Teeth** and **Grumpy Donkey**: online, the steady-hand results are trusted from the player's browser.
 - [ ] **Rattletrap**: the original's board of squares with a die, building one set machine piece by piece, and being out once caught, were left out on purpose. The aim is trusted from the player's browser online.
 - [ ] **Market Town**: showing or hiding the Watchdog by choice (it always guards), holding coins back, and more cards in the manner of the later sets (six are in the third market).
-- [ ] **Landfall**: the others can make offers only when they are asked, not at any moment of someone's turn, and the larger island always has open trading.
 
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 

@@ -198,7 +198,8 @@ public sealed record BoardSceneState
             OColor = view.OColor,
             Players = board.Players,
             Variant = board.Variant,
-            Viewer = engine.GameType == GameType.Picnic && engine.Mode == GameMode.PvP ? (int)mover
+            // Where only the near seat's things are drawn, a board that is passed round turns to whoever is to act.
+            Viewer = engine.GameType is GameType.Picnic or GameType.Landfall && engine.Mode == GameMode.PvP ? (int)mover
                 : engine.Mode is GameMode.PvC or GameMode.Online && (viewer ?? engine.HumanSide) is var seat && seat != Player.None ? (int)seat : (int)Player.X,
             BeanNames = view.BeanNames,
             Colours = [view.XColor, view.OColor, .. (view.ExtraColours ?? []).Take(Math.Max(0, board.Players - 2))],
