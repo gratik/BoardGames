@@ -377,6 +377,22 @@ public sealed class GameReviewer(IGameRules rules)
         return (result, Moves(b, next).Count > 0 ? next : mover);
     }
 
+    /// <summary>How many moves a line may look ahead: far more than any real one, and far fewer than the stack holds.</summary>
+    private const int MaxDeep = 150;
+    private int _deep;
+
+    /// <summary>
+    /// Looks one move further. A line needn't end by itself: in Under the Log a side whose opponent can't move may go
+    /// to and fro for ever, and a stack overflow would take the whole site down.
+    /// </summary>
+    private T Deeper<T>(Func<T> look)
+    {
+        if (_deep >= MaxDeep) throw new SearchBudgetExceeded();
+        _deep++;
+        try { return look(); }
+        finally { _deep--; }
+    }
+
     private Board Play(Board b, (int From, int To) m, Player p)
     {
         _cancel.ThrowIfCancellationRequested();
@@ -394,7 +410,9 @@ public sealed class GameReviewer(IGameRules rules)
         return result == WinFor(learner) || result == GameResult.InProgress && Wins(after, next, learner, MidTurn(after) ? left : left - 1);
     }
 
-    private bool Wins(Board b, Player mover, Player learner, int left)
+    private bool Wins(Board b, Player mover, Player learner, int left) => Deeper(() => WinsFrom(b, mover, learner, left));
+
+    private bool WinsFrom(Board b, Player mover, Player learner, int left)
     {
         if (mover == learner) return left > 0 && Moves(b, mover).Any(m => WinsWith(b, learner, m, left));
         var replies = Moves(b, mover);
@@ -419,7 +437,7 @@ public sealed class GameReviewer(IGameRules rules)
             // The turn isn't over: it's lost only if every way to finish it is.
             string? threat = null;
             foreach (var second in Moves(after, mover))
-                if ((threat = ThreatAfter(after, mover, second)) is null) break;
+                if ((threat = Deeper(() => ThreatAfter(after, mover, second))) is null) break;
             return threat;
         }
         if (result != GameResult.InProgress || next == mover) return null;
@@ -431,7 +449,7 @@ public sealed class GameReviewer(IGameRules rules)
     private bool WinsThisTurn(Board b, Player p, (int From, int To) m)
     {
         var end = Play(b, m, p);
-        return rules.CheckResult(end, Other(p)) == WinFor(p) || MidTurn(end) && Moves(end, p).Any(second => WinsThisTurn(end, p, second));
+        return rules.CheckResult(end, Other(p)) == WinFor(p) || MidTurn(end) && Moves(end, p).Any(second => Deeper(() => WinsThisTurn(end, p, second)));
     }
 
     private int Score(Board b, Player mover, (int From, int To) m) => rules.HeuristicEvaluate(Play(b, m, mover), mover);
