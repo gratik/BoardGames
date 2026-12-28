@@ -14,7 +14,7 @@ public sealed class KalikRules(Random random) : TableGame(random), IPacedPlay
 {
     public KalikRules() : this(new Random()) { }
     public const int Size = 28, Hole = 94, Aim = 21, Shots = 22, Pending = 23, Used = 24,
-        Last = 25, Target = 26, Force = 27, Changes = 49, Foul = 50, Start = 51;
+        Last = 25, Target = 26, Force = 27, Changes = 49, Foul = 50, Start = 51, Lots = 52;
     public const int Soft = 2000, Hard = 2100;
     public static int Cell(int i) => i * Size + 22 + Size * 2;
     public static int Goal(Board b) => b.Variant switch { 1 => 10, 2 => 20, _ => 5 };
@@ -44,6 +44,15 @@ public sealed class KalikRules(Random random) : TableGame(random), IPacedPlay
         }
     }
     protected override void Deal(Board b, Random rng) { }
+
+    // The first edition settled leftover ties by seat and put beans back nearer the hole for some seats than for others.
+    // Games saved under it have the lower deal numbers and no lots.
+    protected override int DealMove() => LaterFrom + Random.Next(LaterSeeds);
+    protected override bool IsDeal(int from) => from >= DealFrom && from < LaterFrom + LaterSeeds;
+    protected override void StartDeal(Board b, int from) => b.SetCount(Lots, Math.Max(0, from - LaterFrom + 1));
+
+    /// <summary>Each seat's place in the draw, which settles ties and gives out the places on the line.</summary>
+    private static int[] Draw(Board b, int n) => b.GetCount(Lots) == 0 ? [.. Enumerable.Range(0, n)] : Shuffled(n, new Random(b.GetCount(Lots)));
 
     protected override void AddMoves(Board b, Player p, List<(int From, int To)> into)
     {
@@ -138,7 +147,8 @@ public sealed class KalikRules(Random random) : TableGame(random), IPacedPlay
             SetTurn(b, (Player)(next + 1));
             return;
         }
-        int[] order = seats.OrderBy(Range).ToArray();
+        int[] draw = Draw(b, n);
+        int[] order = seats.OrderBy(Range).ThenBy(k => draw[k]).ToArray();
         for (int k = 0; k < n; k++) b.SetCount(Cell(order[k]) + 2, order[(k + 1) % n] + 1);
         SetTurn(b, (Player)(order[0] + 1));
         b.SetCount(Start, shots);
@@ -150,9 +160,13 @@ public sealed class KalikRules(Random random) : TableGame(random), IPacedPlay
         for (int k = 0; k < beans.Length; k++)
         {
             if (beans[k].State == 0) continue;
-            for (int slot = 0; slot < 10; slot++)
+            bool lots = b.GetCount(Lots) != 0;
+            for (int slot = 0; slot < (lots ? 13 : 10); slot++)
             {
-                int x = 100 + 200 * ((slot + 2 * k + 1) % 10);
+                // A place for each bean round the middle of the line, given out by the draw, or the nearest free one to it.
+                int own = 1000 + 150 * (2 * Draw(b, beans.Length)[k] + 1 - beans.Length), step = 150 * ((slot + 1) / 2);
+                int x = !lots ? 100 + 200 * ((slot + 2 * k + 1) % 10) : own + (slot % 2 == 1 == own < 1000 ? step : -step);
+                if (x is < 100 or > 1900) continue;
                 if (beans.Any(a => a.State == 0 && Distance(a.X - x, a.Y - 300) < 100)) continue;
                 beans[k] = new(x, 300);
                 b.SetCount(Cell(k), Pack(x, 300));

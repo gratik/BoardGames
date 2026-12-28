@@ -1,0 +1,2 @@
+- Better: Kalik settles ties in the opening by a draw and gives every player an even place on the line, so no seat has an edge
+- Better: In Tika a draw decides which party starts, and the parties then take turns to start a round

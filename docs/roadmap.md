@@ -11,8 +11,6 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
 
-- [ ] **Stopping TV** (2026-12-28, once, and gone on the next run). Investigate a disposed cancellation token source in CvcScheduler.Cancel when HomeViewModelTvTests stops TV after a change of game.
-
 ## Improvements
 
 - [ ] **Game review: position in the piece games** — Chess, Xiangqi, Janggi, Shogi, Draughts and the other capturing games are weighed on pieces alone, so a move that only weakens the position (a broken king's shelter, a bad pawn structure) isn't mentioned. Each would need its own judge of position, checked against a strong engine.

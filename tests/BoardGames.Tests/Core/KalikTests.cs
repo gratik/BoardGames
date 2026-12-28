@@ -8,18 +8,18 @@ namespace BoardGames.Tests.Core;
 
 public class KalikTests(ITestOutputHelper output)
 {
-    private static Board NewGame(KalikRules rules, int players = 2, int variant = 0)
+    private static Board NewGame(KalikRules rules, int players = 2, int variant = 0, int deal = 100007)
     {
         var b = new Board(new BoardConfiguration(Size, Size) { Players = players, Variant = variant });
         rules.InitializeBoard(b);
-        rules.ExecuteMove(b, 100007, TurnCellOf(b), Player.X);
+        rules.ExecuteMove(b, deal, TurnCellOf(b), Player.X);
         return b;
     }
 
     private static (int Turns, int Shots, Player Winner, double Slowest) Game(int seed, int n, int variant, Difficulty first, Difficulty second, bool replay = false)
     {
         var rules = new KalikRules(new Random(seed));
-        var b = NewGame(rules, n, variant);
+        var b = NewGame(rules, n, variant, LaterFrom + seed);
         var copy = b.Clone();
         double slowest = 0;
         int turns = 0;

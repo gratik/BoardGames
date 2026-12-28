@@ -101,6 +101,12 @@ public abstract class TableGame(Random random) : IGameRules, IAiMoveProvider, IP
 
     protected virtual bool IsDeal(int from) => from >= DealFrom && from < DealFrom + Seeds;
 
+    /// <summary>
+    /// Deals from here up belong to a later edition of a game's rules, so that games saved under the first one still
+    /// replay as they were played. There is room for <see cref="LaterSeeds"/> seeds: a move must fit in an int once encoded.
+    /// </summary>
+    public const int LaterFrom = DealFrom + Seeds, LaterSeeds = 20_000;
+
     private List<(int From, int To)> Moves(Board board, Player player)
     {
         var list = new List<(int From, int To)>();

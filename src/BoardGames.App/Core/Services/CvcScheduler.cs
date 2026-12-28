@@ -11,6 +11,8 @@ namespace BoardGames.App.Core.Services;
 public sealed class CvcScheduler : IDisposable
 {
     private readonly ILogger<CvcScheduler>? _logger;
+    // The page, a timer and a move just finished can all call at the same moment.
+    private readonly Lock _gate = new();
     private CancellationTokenSource? _cts;
     private Func<Task>? _held;
 
@@ -27,41 +29,68 @@ public sealed class CvcScheduler : IDisposable
 
     public void Schedule(int delayMs, Func<Task> action)
     {
-        Cancel();
-        if (IsPaused)
+        CancellationToken token;
+        CancellationTokenSource? last;
+        lock (_gate)
         {
+            last = Take();
             _held = action;
-            return;
+            if (IsPaused) token = default;
+            else token = (_cts = new CancellationTokenSource()).Token;
         }
-        _cts = new CancellationTokenSource();
-        _held = action;
+        Stop(last);
         // Fire-and-forget: we now handle potential exceptions via the logger in ExecuteAfterDelayAsync.
-        _ = ExecuteAfterDelayAsync(delayMs, _cts.Token, action);
+        if (token.CanBeCanceled) _ = ExecuteAfterDelayAsync(delayMs, token, action);
     }
 
     public void Cancel()
     {
-        _cts?.Cancel();
-        _cts?.Dispose();
+        CancellationTokenSource? last;
+        lock (_gate) last = Take();
+        Stop(last);
+    }
+
+    /// <summary>Forgets what was scheduled and hands over its token source, so that only one caller ever stops it.</summary>
+    private CancellationTokenSource? Take()
+    {
+        var last = _cts;
         _cts = null;
         _held = null;
+        return last;
+    }
+
+    // Outside the lock: cancelling can run whatever waits for the token at once.
+    private static void Stop(CancellationTokenSource? last)
+    {
+        last?.Cancel();
+        last?.Dispose();
     }
 
     /// <summary>Stops the clock: whatever was about to run is held until <see cref="Resume"/>.</summary>
     public void Pause()
     {
-        if (IsPaused) return;
-        var held = _held;
-        Cancel();
-        _held = held;
-        IsPaused = true;
+        CancellationTokenSource? last;
+        lock (_gate)
+        {
+            if (IsPaused) return;
+            var held = _held;
+            last = Take();
+            _held = held;
+            IsPaused = true;
+        }
+        Stop(last);
     }
 
     /// <summary>Carries on: runs the held action after <paramref name="delayMs"/>. Returns false if nothing was waiting.</summary>
     public bool Resume(int delayMs = 300)
     {
-        IsPaused = false;
-        if (_held is not { } held) return false;
+        Func<Task>? held;
+        lock (_gate)
+        {
+            IsPaused = false;
+            held = _held;
+        }
+        if (held is null) return false;
         Schedule(delayMs, held);
         return true;
     }
@@ -76,7 +105,7 @@ public sealed class CvcScheduler : IDisposable
             await Task.Delay(delayMs, token);
             if (!token.IsCancellationRequested)
             {
-                if (ReferenceEquals(_held, action)) _held = null; // it's running now, not waiting
+                lock (_gate) if (ReferenceEquals(_held, action)) _held = null; // it's running now, not waiting
                 await action();
             }
         }
