@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Help pages against the code, 22 card games** (2026-12-28), read line by line by Copilot, with each finding checked: Kwin, Konter, Botifarra, Zole, Mariáš, Durak, Murlan, Tiến lên, Remi, Okey, Casino, Scopa, Chkobba, Zsírozás, Skat, Jass, Tarok, Five Hundred, Hearts, Cribbage, Gin Rummy and Crazy Eights. Eight pages left something out: the targets and lengths of the other rule sets, and wild tiles in pairs.
 - [x] **Botifarra, trick points** (2026-12-28): the point for each trick was left out, so a hand came to 60 instead of 72 and the second side won 60 of 60 games between equal computers. Found by the weekly computer-against-computer check.
 - [x] **Island partners, the card race of Kiribati** (2026-12-28): Knockabout's second rule set, for two pairs with five secret cards each. Tokens of a side join and move as one until a seven parts them, and slides work for everybody. The main rules are sourced, the rest are our own choices, named in the help. Over 300 games Hard beats Easy in 90% and Medium in 55%.
 - [x] **Pi Deng** (2026-12-28, counted for Laos): a fishing game for two after one family's rules, with Chinese Ten for the gaps (`PiDengRules` on `FishingRules`). The history says how unsure the origin is. Medium won 64.5% of 400 games against Easy, Hard 54% of 200 against Medium.
