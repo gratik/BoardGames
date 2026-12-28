@@ -5,6 +5,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 ## 2026-12-28
 
 - [x] **Reviews that could look ahead for ever** (2026-12-28): in Under the Log a side whose opponent is shut in may move to and fro without end. No line goes past 150 moves now, in any game.
+- [x] **Game review for Bao and Omweso** (2026-12-28), in every rule set: missed wins and blunders. A turn that stops for a choice counts as one.
 - [x] **Reviewing a game between computers** (2026-12-28): the next game waits until you press Resume. It used to start during the review, which then showed up on a later game with as many moves.
 - [x] **Game review for Highstead** (2026-12-28), for two players: missed wins and blunders, in both rule sets.
 - [x] **Game review for Senterej** (2026-12-28): from the end of its opening rush. It says nothing in the rush, or once a side is down to its last piece, when only the history tells whether the game is drawn.

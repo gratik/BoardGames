@@ -96,6 +96,11 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     public static Set RuleSet(Board board) => GameOf(board).Set;
     private static bool IsValidBoard(Board board) => board.Size == GameOf(board).GridSize && board.Depth == 1;
 
+    /// <summary>The sowing has stopped for a choice of the player who sows. The seeds sown so far count towards <see cref="SowCap"/>, so a turn always ends.</summary>
+    public static bool MidTurn(Board board) => AskNow(board) is Ask.Clockwise or Ask.Capture or Ask.Pick;
+    /// <summary>Whether a look ahead can judge the move: not while the seeds are laid out, nor for the opponent's word in the middle of a turn.</summary>
+    public static bool CanLookAhead(Board board) => AskNow(board) == Ask.None || MidTurn(board);
+
     // Each player's pits as a loop, as in Bao: first the inner row from right to left (as the player sees
     // it), then the outer row from left to right; +1 is counter-clockwise.
     public static int CellOf(int p, int k) => BaoRules.CellOf(p, k);
