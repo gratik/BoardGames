@@ -207,8 +207,8 @@ public class GameReviewerTests
     /// <summary>X on (0, 4) can hop over (0, 3) and (0, 1), up four rows to (0, 0). O's last marble has its own way to go.</summary>
     private static Board Ladder(int players = 2) => Star([Hole(0, 4)], [Hole(0, 3), Hole(0, 1), Hole(4, -8)], players);
 
-    private static MoveReview? Race(Board board, int from, int to, int seed = 1) =>
-        Review(new ChineseCheckersRules(new Random(seed)), board, from, to);
+    private static MoveReview? Race(Board board, int from, int to, int seed = 1, Player mover = Player.X) =>
+        Review(new ChineseCheckersRules(new Random(seed)), board, from, to, mover);
 
     [Fact]
     public void ChineseCheckers_AChainOfHopsMissed_CostsItsSteps()
@@ -269,8 +269,96 @@ public class GameReviewerTests
     }
 
     [Theory, InlineData(3), InlineData(4), InlineData(6)]
-    public void ChineseCheckers_WithMorePlayers_GetsNoVerdict(int players) =>
-        Assert.Null(Race(Ladder(players), Hole(0, 4), Hole(-1, 5))); // named with two players, above
+    public void ChineseCheckers_WithMorePlayers_AMissedChainCostsItsSteps(int players)
+    {
+        var board = Ladder(players);
+        var before = board.Clone();
+        Assert.Null(Race(board, Hole(0, 4), Hole(0, 0)));
+        var review = Race(board, Hole(0, 4), Hole(-1, 5))!;
+        Assert.Equal(ReviewVerdict.WorsePosition, review.Verdict);
+        Assert.EndsWith(" steps", review.Cost);
+        Assert.All(ChineseCheckersRules.Holes, h => Assert.Equal((before[h], before.GetPiece(h)), (board[h], board.GetPiece(h))));
+        // No marble to hop over: any step will do.
+        var bare = Star([Hole(0, 4)], [Hole(4, -8)], players);
+        Assert.Null(Race(bare, Hole(0, 4), Hole(0, 3)));
+        Assert.Null(Race(bare, Hole(0, 4), Hole(1, 4)));
+    }
+
+    /// <summary>Another marble's step leaves the chain where it was: three steps behind now, but not a move later.</summary>
+    [Fact]
+    public void ChineseCheckers_WithMorePlayers_AChainKeptForTheNextTurn_IsFine()
+    {
+        var board = Ladder(3);
+        board.MakeMove(Hole(-4, 4), Player.X, PieceType.Pawn);
+        int Behind(int from, int to)
+        {
+            var after = board.Clone();
+            new ChineseCheckersRules().ExecuteMove(after, from, to, Player.X);
+            return ChineseCheckersRules.StepsToGoal(after, Player.X);
+        }
+        Assert.Equal(3, Behind(Hole(-4, 4), Hole(-3, 3)) - Behind(Hole(0, 4), Hole(0, 0)));
+        Assert.Null(Race(board, Hole(-4, 4), Hole(-3, 3)));
+        Assert.NotNull(Race(board, Hole(0, 4), Hole(-1, 5)));
+    }
+
+    /// <summary>X's step costs three steps, and shuts a chain of player 3's. Without the marble that chain needs, it is a mistake.</summary>
+    [Theory, InlineData(true), InlineData(false)]
+    public void ChineseCheckers_WithMorePlayers_HoldingARivalUp_IsFine(bool chain)
+    {
+        var board = Star([Hole(0, 4)], [Hole(0, 3), Hole(0, 1)], 3);
+        foreach (int hole in new[] { Hole(3, -4), Hole(-4, 6) }) board.MakeMove(hole, Player.P3, PieceType.Pawn);
+        if (chain) board.MakeMove(Hole(2, 1), Player.P3, PieceType.Pawn);
+        Assert.Equal(chain ? null : "3 steps", Race(board, Hole(0, 4), Hole(-1, 4))?.Cost);
+    }
+
+    [Theory, InlineData(Player.X, 3), InlineData(Player.P3, 3), InlineData(Player.P6, 6)]
+    public void ChineseCheckers_WithMorePlayers_TheLastStepHomeMissed_IsAMissedWin(Player mover, int players)
+    {
+        var goal = ChineseCheckersRules.GoalOf(mover, players);
+        var board = Star([], [], players);
+        // The free hole and the last marble: a neighbour of the goal, one step away.
+        var (last, free) = ChineseCheckersRules.Holes.Except(goal)
+            .SelectMany(h => ChineseCheckersRules.Reachable(board, h).Intersect(goal).Select(g => (h, g))).First();
+        foreach (int hole in goal.Where(h => h != free).Append(last)) board.MakeMove(hole, mover, PieceType.Pawn);
+        Assert.Null(Race(board, last, free, mover: mover));
+        var review = Race(board, last, ChineseCheckersRules.Reachable(board, last).First(h => !goal.Contains(h)), mover: mover)!;
+        Assert.Equal((ReviewVerdict.MissedWin, 1), (review.Verdict, review.WinIn));
+    }
+
+    [Fact]
+    public void WithMorePlayers_OnlyChineseCheckersIsReviewed()
+    {
+        Assert.All(Enum.GetValues<GameType>().Where(g => GameCatalog.All.Any(i => i.Type == g)), g =>
+        {
+            Assert.Equal(GameReviewer.Supports(g), GameReviewer.Supports(g, 2));
+            Assert.Equal(g == GameType.ChineseCheckers, GameReviewer.Supports(g, 3));
+        });
+    }
+
+    /// <summary>Whole games between three: Easy is caught now and then, and the better levels, which look at every hop, never.</summary>
+    [Fact]
+    public void ChineseCheckers_InRealGamesOfThree_OnlyEasySlips()
+    {
+        var slips = new Dictionary<Difficulty, int> { [Difficulty.Easy] = 0, [Difficulty.Medium] = 0 };
+        for (int seed = 1; seed <= 3; seed++)
+        {
+            var rules = new ChineseCheckersRules(new Random(seed));
+            var board = new Board(new BoardConfiguration(ChineseCheckersRules.GridSize, 3) { Players = 3 });
+            rules.InitializeBoard(board);
+            var reviewer = new GameReviewer(rules) { TimeLimit = Patient };
+            var mover = Player.X;
+            for (int k = 0; k < 500 && rules.CheckResult(board, mover) == GameResult.InProgress; k++)
+            {
+                var level = (int)mover == seed ? Difficulty.Medium : Difficulty.Easy;
+                int move = rules.ChooseAiMove(board, mover, level)!.Value;
+                if (reviewer.ReviewMove(k, board, mover, (move / 10000 - 1, move % 10000)) is not null) slips[level]++;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, mover);
+                mover = mover.Next(3);
+            }
+            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board, mover));
+        }
+        Assert.True(slips[Difficulty.Easy] >= 5 && slips[Difficulty.Medium] == 0, $"Easy {slips[Difficulty.Easy]}, Medium {slips[Difficulty.Medium]}");
+    }
 
     /// <summary>The first sixty moves of a game each way round: a turn has some fifty moves to weigh, so whole games take long.</summary>
     [Fact]

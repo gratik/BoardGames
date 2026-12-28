@@ -25,7 +25,7 @@ public sealed partial class HomeViewModel
 
     /// <summary>A finished game of a kind the reviewer understands (see <see cref="GameReviewer.Supports"/>).</summary>
     public bool CanReview => _engine.Result != GameResult.InProgress && _engine.MoveHistory.Count > 0
-        && Tutorial is null && Puzzle is null && !IsSpectator && PlayerCount <= 2 && GameReviewer.Supports(SelectedGame);
+        && Tutorial is null && Puzzle is null && !IsSpectator && GameReviewer.Supports(SelectedGame, PlayerCount);
 
     /// <summary>Each flagged move's mark, by its index in the history.</summary>
     public IReadOnlyDictionary<int, ReviewMark>? ReviewMarks => Review?.ToDictionary(r => r.MoveIndex, MarkFor);

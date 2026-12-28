@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Game review, Chinese Checkers with three or more players** (2026-12-28). It looks at your own way home over two turns: a missed win, or a move at least three steps behind the best one both at once and a turn later, unless it held a rival up by as much. In 18 test games Easy was marked in 62 of 1,165 moves, Medium and Hard never.
 - [x] **Homeworlds for five and six** (2026-12-28), after Looney Labs: one more set of pyramids a player, in all three rule sets, with two Evil empires of five and three of six. Room for fifteen star systems is our own limit. New games lie on a 41 × 41 grid still counted in rows of 28, so older saves of 28 × 28 go on.
 - [x] **Online, a watcher who reloads the page** (2026-12-28) goes back to watching the same room. The tab remembers that it only watched, so a reload never takes a seat that has come free.
 - [x] **The Penny Drops, two colours each** (2026-12-28), the original's bigger game: ten pennies a side, copper and silver, each colour home in its own order. For two, or for two pairs who share a side and take every other turn of it. Nearly half the games in order between two Medium computers ran into the turn limit, as two turns deep they circle. From turn 40 Medium now looks three turns deep: 8 of 800 games with two colours and 20 of 400 with one still do.

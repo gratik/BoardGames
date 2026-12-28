@@ -159,6 +159,36 @@ public class HomeViewModelReviewTests
         Assert.Null(vm.RetryNote);
     }
 
+    [Fact]
+    public async Task ChineseCheckers_BetweenThree_IsReviewed()
+    {
+        var browser = new FakeBrowser();
+        var ai = new AiPlayer([new RandomStrategy(new Random(1)), new WeightedStrategy(), new MinimaxStrategy()]);
+        var checkers = new ChineseCheckersRules(new Random(1));
+        var engine = new GameEngine(ai, [new TicTacToeRules(), checkers], Mock.Of<ILogger<GameEngine>>());
+        var vm = new HomeViewModel(engine, ai, Mock.Of<IStatsService>(), browser.Storage, browser,
+            Mock.Of<ILogger<HomeViewModel>>(), Mock.Of<ILogger<CvcScheduler>>(), Mock.Of<ILogger<CameraOverlayManager>>());
+        await vm.InitializeAsync();
+        await vm.HandleModeChangedAsync(GameMode.PvP);
+        await vm.HandleGameTypeChangedAsync(GameType.ChineseCheckers);
+        await vm.HandlePlayerCountChangedAsync(3);
+        for (int k = 0; k < 400 && engine.Result == GameResult.InProgress; k++)
+        {
+            var mover = engine.CurrentPlayer;
+            int move = checkers.ChooseAiMove(engine.Board, mover, Difficulty.Easy)!.Value;
+            await engine.HumanMove(move / 10000 - 1, move % 10000);
+        }
+        Assert.NotEqual(GameResult.InProgress, engine.Result);
+        Assert.True(vm.CanReview);
+        await vm.StartReviewAsync();
+        Assert.NotNull(vm.Review);
+        Assert.NotNull(vm.ReviewSummary);
+        // A game against easy computers has a mistake or two: going back to one keeps the table of three.
+        var slip = vm.Review![0];
+        await vm.TryAgainFromAsync(slip.MoveIndex);
+        Assert.Equal((3, slip.MoveIndex, slip.Mover), (vm.PlayerCount, engine.MoveHistory.Count, engine.CurrentPlayer));
+    }
+
     /// <summary>Highstead is reviewed for two only, and claims no more than it looked for.</summary>
     [Theory, InlineData(2, true), InlineData(3, false)]
     public async Task Highstead_IsReviewedForTwoPlayers(int players, bool offered)

@@ -1,0 +1,1 @@
+- New: The game review now covers Chinese Checkers with three or more players.
