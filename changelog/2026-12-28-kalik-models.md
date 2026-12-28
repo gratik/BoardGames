@@ -1,0 +1,2 @@
+- New: Play Kalik in teams, topple a row of beans or clear the square in a match to two victories
+- Better: Draw lots to see who throws first for the hole in Kalik

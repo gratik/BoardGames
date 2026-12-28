@@ -6,12 +6,37 @@ const cell = k => 78 + k * 28, AIM = 21, HOLE = 94;
 const read = n => n < 10 ? bean(1000, 2300, n || 3) : bean(Math.floor((n - 10) / 10000), (n - 10) % 10000);
 const at = b => [b.X / 100 - 10, b.Y / 100 - 11.5];
 const beans = s => Array.from({ length: s.players }, (_, k) => read(s.counts[cell(k)]));
-const line = (k, n) => bean(1000 + 150 * (2 * k + 1 - n), 300); // round the middle of the line
+const line = (k, s) => {
+    const lane=(k+s.players-s.counts[110])%s.players;
+    return bean(1000 + 150 * (2 * lane + 1 - s.players), 300);
+};
 const grid = i => bean(i % 28 * 100, 2600 - Math.floor(i / 28) * 100);
 
-const lying = s => beans(s).map((a, k) => at(a.State ? line(k, s.players) : a));
+const lying = s => beans(s).map((a, k) => at(a.State ? line(k, s) : a));
+
+const rack = s => s.variant === 3 || s.variant === 4;
+const shooter = 654, status = HOLE;
+const rackCells = s => s.variant === 3 ? [290,206,122,shooter] : [232,236,120,124,shooter];
+// The beans stand 2 to 6 metres away, farther after a tie. The line stays put and the yard is drawn to fit.
+const LINE = -9.2;
+const STANDING = [2,2.5,3,3.5,4], SQUARE = [3,3.8,4.6,5.4,6.2];
+const metres = s => (s.variant === 3 ? STANDING : SQUARE)[Math.max(0,(s.counts[111] || 1)-1)];
+const unit = s => (metres(s)*1000 + 430) / 20.3; // millimetres to one unit of the board
+const yard = (s,a) => [(a.X-1000)/unit(s), (a.Y-300)/unit(s)+LINE];
+const seedSize = s => Math.min(1.25,Math.max(0.66,160/unit(s)));
 
 function positions(board, s) {
+    if (rack(s)) {
+        for (const i of rackCells(s)) {
+            const [x,z] = yard(s,read(s.counts[i]));
+            board.cells.get(i).pos.set(x,0,z);
+        }
+        if (board.square) {
+            board.square.position.z = (metres(s)*1000+200)/unit(s)+LINE;
+            board.square.scaling.setAll(440/unit(s));
+        }
+        return;
+    }
     lying(s).forEach(([x,z], k) => board.cells.get(cell(k)).pos.set(x, 0, z));
 }
 
@@ -39,13 +64,29 @@ export function plates(spots) {
             if (cost<best) { best=cost; chosen[k]=[dx,dz]; }
         });
     });
+    // Near a corner six beans can exhaust the short offsets. Move only a plate
+    // that would overlap an earlier one, to the nearest free place on the sand.
+    chosen.forEach(([dx,dz],k)=>{
+        const [x,z]=spots[k];
+        const overlaps=(X,Z)=>chosen.some(([u,v],i)=>i<k &&
+            shared(X,Z,...PLATE,spots[i][0]+u,spots[i][1]+v,...PLATE)>0);
+        if (!overlaps(x+dx,z+dz)) return;
+        let best=Infinity;
+        for (let X=-9.5; X<=9.5; X+=0.5) for (let Z=-11.5; Z<=14.5; Z+=0.5) {
+            const distance=(X-x)**2+(Z-z)**2;
+            if (distance>=best || overlaps(X,Z) || shared(X,Z,...PLATE,0,11.5,1.4,1.4)) continue;
+            if (spots.some(([a,b])=>shared(X,Z,...PLATE,a,b,1,1))) continue;
+            chosen[k]=[X-x,Z-z];
+            best=distance;
+        }
+    });
     return chosen;
 }
 
 function build(B, scene, mats, s) {
     const w = 22, d = 31;
     const board = startBoard(B, scene, mats, {
-        name: 'kalik', w, d, beta: 0.36, res: 64, gloss: 0.03, margin: 0.03,
+        name: rack(s) ? "kalik"+s.variant : "kalik", w, d, beta: rack(s) ? 0.62 : 0.36, res: 64, gloss: 0.03, margin: 0.03,
         wood: ['#97502a', '#713716', 34],
         draw(ctx, px, res) {
             speckle(ctx, w*res, d*res, '#d99a60', '#78411730', '#fff2cc3a', 55000);
@@ -64,9 +105,10 @@ function build(B, scene, mats, s) {
             for (let j = 0; j < 3; j++) {
                 ctx.strokeStyle = ['#ffe1ac','#663514','#a35728'][j];
                 ctx.beginPath();
-                for (let x=64; x<=1344; x+=8) ctx.lineTo(x,24*res+j*3+Math.sin(x)*1.4);
+                for (let x=64; x<=1344; x+=8) ctx.lineTo(x,(rack(s) ? 15.5-LINE : 24)*res+j*3+Math.sin(x)*1.4);
                 ctx.stroke();
             }
+            if (rack(s)) return;
             const [x,y] = px(0,11.5);
             const earth = ctx.createRadialGradient(x,y-8,14,x,y,74);
             ['#1f1008','#452411','#87411f','#ffd592','#d9985d00'].forEach((c,k)=>earth.addColorStop(k/4,c));
@@ -74,6 +116,24 @@ function build(B, scene, mats, s) {
             ctx.fillRect(x-80,y-80,160,160);
         },
     });
+    const stride = Math.min(4.3,21.5/s.players);
+    for (let k=0; k<s.players; k++)
+        board.cells.set(cell(k)+1, { pos: new B.Vector3((k-(s.players-1)/2)*stride,0,-13.63) });
+    if (rack(s)) {
+        for (const i of rackCells(s)) board.cells.set(i,{pos:B.Vector3.Zero()});
+        board.cells.set(status,{pos:new B.Vector3(0,0,13.75)});
+        if (s.variant === 4) {
+            // One unit wide, stretched to 44 centimetres of the yard.
+            board.square = new B.TransformNode('square',scene);
+            board.square.parent = board.root;
+            for (const [x,z,w,d] of [[0,0.5,1.03,0.03],[0,-0.5,1.03,0.03],[0.5,0,0.03,1],[-0.5,0,0.03,1]]) {
+                const m = B.MeshBuilder.CreateBox('edge',{width:w,height:0.01,depth:d},scene);
+                m.parent=board.square; m.position.set(x,0.01,z); m.material=mats.plastic('#fff3be'); m.isPickable=false;
+            }
+        }
+        positions(board,s);
+        return board;
+    }
     // Sink the ground mesh itself under the lip. Keep the painted surface and its UVs.
     const [base, surface] = board.root.getChildMeshes();
     base.position.y -= 0.61;
@@ -90,7 +150,6 @@ function build(B, scene, mats, s) {
     }
     for (let k=0; k<s.players; k++) {
         board.cells.set(cell(k), { pos: B.Vector3.Zero() });
-        board.cells.set(cell(k)+1, { pos: new B.Vector3((k-(s.players-1)/2)*4.3,0,-13.63) });
     }
     board.cells.set(AIM,{ pos:B.Vector3.Zero() });
     positions(board,s);
@@ -98,17 +157,33 @@ function build(B, scene, mats, s) {
 }
 
 function piece(f, kind, owner, variant) {
-    const B = f.B, [type, n, name] = JSON.parse(variant);
+    const B = f.B, [type, n, name, width, active] = JSON.parse(variant);
+    if (type === 'status') {
+        return slab(f,variant,{w:19,d:2.2,h:0.04,body:'#502c1a',draw(ctx,w,h){
+            ctx.fillStyle='#402114'; ctx.fillRect(0,0,w,h);
+            n.forEach((t,k)=>text(ctx,t,w*[0.13,0.5,0.87][k],h/2,Math.min(h*0.5,w*[0.24,0.5,0.24][k]/(t.length*0.6)),k===1 ? '#ffe064' : '#fff4d8'));
+        }});
+    }
     if (type === 'score') {
         const colour = f.ownerHex(owner);
-        return slab(f,variant+colour,{ w:4.1,d:2.9,h:0.08,body:colour,draw(ctx,w,h) {
+        return slab(f,variant+colour,{ w:width,d:2.9,h:0.08,body:colour,draw(ctx,w,h) {
             ctx.fillStyle='#44271e'; ctx.fillRect(0,0,w,h);
-            ctx.fillStyle=colour; ctx.fillRect(0,0,w,h*0.12);
+            ctx.fillStyle=active ? "#ffe064" : colour; ctx.fillRect(0,0,w,h*0.12);
             text(ctx,name.slice(0,9),w/2,h*0.38,Math.min(h*0.34,w/(0.76*Math.min(9,name.length))),'#ffebca');
             text(ctx,String(n),w/2,h*0.76,h*0.45,'#fff');
         }});
     }
     const root = f.root('kalik-'+type);
+    if (type === 'seed') {
+        const nut=B.MeshBuilder.CreateSphere('seed',{diameterX:1,diameterY:0.32,diameterZ:0.94},f.scene);
+        nut.parent=root;
+        nut.material=f.mats.plastic(owner ? f.ownerHex(owner) : '#67250e',{gloss:0.82});
+        const eye=B.MeshBuilder.CreateSphere('eye',{diameterX:0.46,diameterY:0.12,diameterZ:0.26},f.scene);
+        eye.parent=nut; eye.position.y=0.14; eye.material=f.mats.plastic('#ffe0a5');
+        nut.scaling.setAll(name);
+        tilt(root,n ? 1 : 0);
+        return root;
+    }
     if (type === 'bean') {
         const nut = B.MeshBuilder.CreateSphere('seed',{ diameterX:1,diameterY:0.33,diameterZ:0.94 },f.scene);
         nut.parent=root; nut.position.y=0.15;
@@ -142,16 +217,32 @@ function piece(f, kind, owner, variant) {
     return root;
 }
 
+function tilt(root,upright) {
+    const nut=root.getChildMeshes().find(m=>m.name.endsWith('seed'));
+    if (!nut) return;
+    nut.rotation.x=-upright*Math.PI/2;
+    nut.position.y=(0.16+0.31*upright)*nut.scaling.x;
+}
+
 function variant(s,i) {
+    if (rack(s)) {
+        if (i===status) {
+            const c=s.counts, limit=s.variant, best=v=>v ? Math.floor(v/10)+' in '+(limit-v%10) : '–';
+            const over=Math.max(c[cell(0)+1],c[cell(1)+1])===2;
+            return JSON.stringify(['status',['A  '+best(c[55]),over ? 'Match over' :
+                (c[111]>1 ? 'Tie-break ' : '')+metres(s)+' m, '+(limit-c[53])+' left','B  '+best(c[81])]]);
+        }
+        if (rackCells(s).includes(i)) return JSON.stringify(['seed',s.variant===3 && i!==shooter,seedSize(s)]);
+    }
     const n=s.counts[i];
     if (i!==AIM) {
         const k=Math.floor((i-cell(0))/28);
-        const name=s.beanNames?.[k] || 'P'+(k+1);
-        return JSON.stringify(i%28===22 ? ['bean',plates(lying(s))[k],name,n] : ['score',n,name]);
+        const name=(s.beanNames?.[k] || "P"+(k+1)).replace(/^Player (\d)$/,"P$1");
+        return JSON.stringify(i%28===22 ? ['bean',plates(lying(s))[k],name,n] : ['score',n,(s.variant>=3 ? (k%2 ? 'B ' : 'A ') : '')+name,Math.min(4.1,21.5/s.players-0.15),k===s.currentPlayer-1]);
     }
     if (!n) return '["aim",null]';
     const list=beans(s), k=s.currentPlayer-1, target=(n-1)%28===22;
-    if (s.counts[23]) list[k]=line(k, s.players);
+    if (s.counts[23]) list[k]=line(k, s);
     const point=target ? read(s.counts[n-1]) : grid(n-1), origin=at(list[k]);
     run(list,k,point.X,point.Y,0,0);
     return JSON.stringify(['aim',[...at(point),...origin,target,...at(list[k])]]);
@@ -168,28 +259,51 @@ function sync(r,s) {
             if (r.disposed || r.board!==board) return;
             positions(board,st);
             swapPieces(r,r.desiredPieces(st));
-            beans(st).forEach((a,k)=>r.pieces.get(cell(k))?.node.position.copyFrom(r.cellPos(cell(k))));
+            if (rack(st)) {
+                for (const i of rackCells(st)) {
+                    const node=r.pieces.get(i)?.node;
+                    if (!node) continue;
+                    node.position.copyFrom(r.cellPos(i));
+                    tilt(node,st.variant===3 && i!==shooter ? 1 : 0);
+                }
+            } else beans(st).forEach((a,k)=>r.pieces.get(cell(k))?.node.position.copyFrom(r.cellPos(cell(k))));
             board.shown=st;
             board.busy=false;
             r.updateMarkers(st);
             advance();
         };
         if (!old || !r.gfx.animations || st.counts[22]!==old.counts[22]+1) return settle();
-        const list=beans(old), k=st.counts[25]-1, aim=read(st.counts[26]), force=st.counts[27];
-        if (old.counts[23]) list[k]=line(k, old.players);
+        const ids=rack(old) ? rackCells(old) : null;
+        const list=ids ? ids.map(i=>({...read(old.counts[i]),Upright:old.variant===3 && i!==shooter && !!old.counts[i]})) : beans(old);
+        const k=ids ? ids.length-1 : st.counts[25]-1, aim=read(st.counts[26]), force=st.counts[27];
+        if (ids) list[k]=read(st.counts[109]);
+        if (old.counts[23]) list[k]=line(k, old);
         const frames=[];
-        run(list,k,aim.X,aim.Y,force>=2100 ? 850 : 0,force%100-10,()=>frames.push(list.map(a=>({...a}))));
+        const falls=[];
+        run(list,k,aim.X,aim.Y,ids ? 1150 : force>=2100 ? 850 : 0,force%100-10,()=>{
+            frames.push(list.map((a,j)=>{
+                if (ids && old.variant===3 && j!==k && !a.Upright) falls[j] ??= frames.length;
+                return {...a};
+            }));
+        },ids ? 4200 : 2600);
         if (!frames.length) return settle();
         board.busy=true;
         let struck=false;
         r.sfx('land');
         r.tweens.add({ owner:'kalik',duration:frames.length*5*r.pace/260,easing:t=>t,
             update(t) {
-                const frame=frames[Math.floor(t*(frames.length-1))];
+                const index=Math.floor(t*(frames.length-1)), frame=frames[index];
                 frame.forEach((a,j)=>{
                     if (a.State===3) return;
-                    const [x,z]=at(a);
-                    r.pieces.get(cell(j))?.node.position.set(x,a.State ? -0.52 : 0,z);
+                    const [x,z]=ids ? yard(old,a) : at(a);
+                    if (ids) {
+                        const node=r.pieces.get(ids[j])?.node;
+                        if (!node) return;
+                        node.position.set(x,a.State ? -0.6 : 0,z);
+                        if (index>=falls[j]) tilt(node,Math.max(0,1-(index-falls[j])/38));
+                    } else {
+                        r.pieces.get(cell(j))?.node.position.set(x,a.State ? -0.52 : 0,z);
+                    }
                     if (!struck && a.Hits) { struck=true; r.sfx('capture'); r.dust(new r.B.Vector3(x,0,z)); }
                 });
             }, done:settle });
@@ -212,7 +326,7 @@ export default {
         return snap < 0 ? undefined : snap;
     },
     mark(r,i,s) {
-        if (r.board.busy) return;
+        if (r.board.busy || rack(s)) return;
         const seat = i===HOLE ? s.currentPlayer-1 : Math.floor(i/28)-2;
         if ((i===HOLE || i%28===22) && !(s.counts[24] & (1<<seat)))
             r.ring(i,r.colours.valid,i===HOLE ? 1.85 : 1.26,0.05);

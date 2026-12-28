@@ -2,8 +2,6 @@
 
 A multi-game board game platform built with **.NET 11** and **Blazor Server**. The app hosts forty-five games behind a shared rules engine, AI system, and UI shell. It evolved from a Tic-Tac-Toe project; legacy naming (`ttt_*` keys, JS globals) remains in places.
 
-Tika supports 2, 4 or 6 players in First to 10, First to 20, Tikopia (Solomon Islands) and String and foot. The fourth rule set uses cells 41 and 42 for the strung reed in each party. Run `node tests/BoardGames.Tests/Core/tikaHash.mjs` alongside `TikaTests.PhysicsHash` after changing flight calculations.
-
 ## Quick start
 
 ```bash
