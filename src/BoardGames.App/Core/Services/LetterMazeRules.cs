@@ -104,7 +104,7 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     /// <summary>Every word written down in a timed round, and who found it.</summary>
     public static IEnumerable<(string Word, IReadOnlyList<Player> By)> Lists(Board board) =>
         WordSlots.Select(board.GetCount).Where(n => n > 0)
-            .Select(n => (WordList.Words[n / 16 - 1], (IReadOnlyList<Player>)PlayerTurns.InPlay(PlayersIn(board)).Where(p => (n >> ((int)p - 1) & 1) == 1).ToList()));
+            .Select(n => (WordList.At(n / 16 - 1), (IReadOnlyList<Player>)PlayerTurns.InPlay(PlayersIn(board)).Where(p => (n >> ((int)p - 1) & 1) == 1).ToList()));
 
     /// <summary>The words <paramref name="p"/> has written down, in a timed round.</summary>
     public static IEnumerable<string> ListOf(Board board, Player p) => Lists(board).Where(w => w.By.Contains(p)).Select(w => w.Word);
@@ -112,7 +112,7 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     /// <summary>Writes a word on a player's list. False when the sheet is full.</summary>
     private static bool WriteDown(Board board, string word, Player p)
     {
-        int index = WordList.IndexOf(word) + 1, bit = 1 << ((int)p - 1);
+        int index = WordList.IndexOf(word, british: true) + 1, bit = 1 << ((int)p - 1);
         int slot = Array.Find(WordSlots, s => board.GetCount(s) / 16 == index && board.GetCount(s) > 0);
         if (slot == 0) slot = Array.Find(WordSlots, s => board.GetCount(s) == 0);
         if (slot == 0) return false;
@@ -171,13 +171,13 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             yield break;
         }
         for (int i = PlayedRow * Size; i < Size * Size; i++)
-            if (board.GetCount(i) > 0) yield return WordList.Words[board.GetCount(i) - 1];
+            if (board.GetCount(i) > 0) yield return WordList.At(board.GetCount(i) - 1);
     }
 
     public static bool WasPlayed(Board board, string word)
     {
         if (IsTimed(board)) return ListOf(board, ToAct(board)).Contains(word); // each list is its own
-        int index = WordList.IndexOf(word);
+        int index = WordList.IndexOf(word, british: true);
         if (index < 0) return false;
         for (int i = PlayedRow * Size; i < Size * Size; i++)
             if (board.GetCount(i) == index + 1) return true;
@@ -188,7 +188,7 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     public static int Points(string word) => word.Length switch { <= 4 => 1, 5 => 2, 6 => 3, 7 => 5, _ => 11 };
 
     /// <summary>Whether <paramref name="word"/> could be played now: long enough, in the list and not yet played.</summary>
-    public static bool CanPlay(Board board, string word) => word.Length >= MinLetters(board.Variant) && WordList.Contains(word) && !WasPlayed(board, word);
+    public static bool CanPlay(Board board, string word) => word.Length >= MinLetters(board.Variant) && WordList.Contains(word, british: true) && !WasPlayed(board, word);
 
     // ── IGameRules ──────────────────────────────────────────────────
 
@@ -285,7 +285,7 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         if (IsTimed(board))
         {
             // Written down if it's a word; if not, nothing is lost but the time.
-            bool written = WordList.Contains(word) && WriteDown(board, word, player);
+            bool written = WordList.Contains(word, british: true) && WriteDown(board, word, player);
             board.MakeMove(LastCell, player, written ? PieceType.Mark : PieceType.Hit);
             board.SetCount(LastCell, written ? Points(word) + 1 : 0);
             return;
@@ -303,7 +303,7 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             board.SetCount(PassesCell, 0);
             int i = WordRow * Size + Math.Max(0, (Size - path.Count) / 2); // centred in the row
             foreach (int c in path.Take(Size)) { board.MakeMove(i, player, PieceType.Mark); board.SetCount(i++, LetterAt(board, c)); }
-            int index = WordList.IndexOf(word);
+            int index = WordList.IndexOf(word, british: true);
             if (index >= 0)
             {
                 int points = Points(word);
@@ -367,7 +367,8 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
             }
             int vowels = letters.Count(IsVowel);
             if (vowels < minVowels || vowels > maxVowels || letters.Count(l => l == QuLetter) > 1) continue;
-            int count = FindWords(letters, n, MinLetters(variant)).Count;
+            // Without the British spellings, which came later: a seed must go on giving the same letters.
+            int count = FindWords(letters, n, MinLetters(variant), british: false).Count;
             if (count > bestCount) { best = letters; bestCount = count; }
             if (count >= wanted) break;
         }
@@ -389,7 +390,7 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     // ── Finding words ───────────────────────────────────────────────
 
     /// <summary>Every word in a grid of letters (row by row, <paramref name="n"/> wide), each with a path of grid places that spells it.</summary>
-    public static Dictionary<string, int[]> FindWords(int[] letters, int n, int minLetters, int[]? start = null)
+    public static Dictionary<string, int[]> FindWords(int[] letters, int n, int minLetters, int[]? start = null, bool british = true)
     {
         var found = new Dictionary<string, int[]>();
         var path = new List<int>();
@@ -399,9 +400,9 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         void Walk(int place, string prefix)
         {
             string word = prefix + Spell(place);
-            if (!WordList.IsPrefix(word)) return;
+            if (!WordList.IsPrefix(word, british)) return;
             used[place] = true; path.Add(place);
-            if (word.Length >= minLetters && !found.ContainsKey(word) && WordList.Contains(word)) found[word] = path.ToArray();
+            if (word.Length >= minLetters && !found.ContainsKey(word) && WordList.Contains(word, british)) found[word] = path.ToArray();
             int r = place / n, c = place % n;
             for (int dr = -1; dr <= 1; dr++)
                 for (int dc = -1; dc <= 1; dc++)

@@ -1,0 +1,1 @@
+- Better: Letter Maze accepts British spellings such as COLOURFUL and KILOMETRE
