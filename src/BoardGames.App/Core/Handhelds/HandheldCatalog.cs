@@ -50,6 +50,8 @@ public static class HandheldCatalog
         new("octopus-ahoy", "Octopus Ahoy", "The harbour master has eight arms. Can you keep up with four of them?"),
         new("pie-noon", "Pie Noon", "Two raccoons face off on Bakery Street. Who gets a face full of custard?"),
         new("spill-the-beans", "Spill the Beans", "A mole runs the roastery. Can you fill the sacks without waking the walruses?"),
+        new("shelf-life", "Shelf Life", "A hungry bookworm, shelves that slide, and librarians with lanterns."),
+        new("odd-socks", "Odd Socks", "A gecko, four moving washing lines, and rain on the way."),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>

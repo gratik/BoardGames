@@ -1,0 +1,2 @@
+- New: Shelf Life, a two-screen handheld: a bookworm squeezes between sliding shelves and keeps out of the librarians' light
+- New: Odd Socks, a two-screen handheld: a gecko rides moving washing lines to find two socks before the rain

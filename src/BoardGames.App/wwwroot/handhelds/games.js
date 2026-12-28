@@ -31,11 +31,13 @@ import cupsAndSorcery from './games/cups-and-sorcery.js';
 import octopusAhoy from './games/octopus-ahoy.js';
 import pieNoon from './games/pie-noon.js';
 import spillTheBeans from './games/spill-the-beans.js';
+import shelfLife from './games/shelf-life.js';
+import oddSocks from './games/odd-socks.js';
 
 export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
     dripDripDuck, pieceOfCake, fortyWinks, lowTide, sealOfApproval, rainbowsEnd,
     dandelionDrop, shortOrder, hippoPost, fleaCircus, jamRaid, goatsToBed,
     kettlesOn, popcornNight, cheeseOClock, acornAlley, exactChange, magpiesTable, mindTheCat, snowBusiness,
-    freeRange, cupsAndSorcery, octopusAhoy, pieNoon, spillTheBeans,
+    freeRange, cupsAndSorcery, octopusAhoy, pieNoon, spillTheBeans, shelfLife, oddSocks,
 ];
