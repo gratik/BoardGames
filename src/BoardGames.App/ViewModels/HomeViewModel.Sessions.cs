@@ -173,9 +173,11 @@ public sealed partial class HomeViewModel
         EndSharedView();
         ShowLobby = false;
         SelectedGame = type;
+        if (type == GameType.OrchardEcho && seats is 2 or 4 && !game.PlayerCountsFor(variant).Contains(seats))
+            variant = seats == 2 ? 1 : 0;
         Variant = variant;
         BoardSize = game.BoardSizeFor(variant);
-        PlayerCount = seats < 2 ? game.DefaultPlayers : seats;
+        PlayerCount = type == GameType.OrchardEcho ? game.PlayerCountsFor(variant)[0] : seats < 2 ? game.DefaultPlayers : seats;
         Mode = game.Solo || againstComputer || (seats == 0 && Mode != GameMode.PvP)
             ? GameMode.PvC : GameMode.PvP;
         Is3D = false;
@@ -194,7 +196,7 @@ public sealed partial class HomeViewModel
     }
 
     public bool CanSwap => _engine.GameType == SelectedGame && Night == null && LocalSeries == null && !Practice && SharedView == null && !IsOnline && !IsSolo && PlayerCount == 2
-        && Mode is GameMode.PvP or GameMode.PvC && _engine.Result != GameResult.InProgress && SelectedGame != GameType.CodeBreaker && !GameCatalog.Cooperative(SelectedGame);
+        && Mode is GameMode.PvP or GameMode.PvC && _engine.Result != GameResult.InProgress && SelectedGame != GameType.CodeBreaker && !GameCatalog.Cooperative(SelectedGame, Variant);
 
     public Task SwapSidesAsync()
     {

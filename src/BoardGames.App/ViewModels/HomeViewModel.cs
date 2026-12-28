@@ -109,11 +109,12 @@ public sealed partial class HomeViewModel : IDisposable
         get
         {
             var game = GameCatalog.Get(SelectedGame);
-            int variant = Tutorial is null ? Variant : 0; // lessons use the standard rules
+            bool standardLesson = Tutorial is not null && SelectedGame != GameType.OrchardEcho;
+            int variant = standardLesson ? 0 : Variant;
             int size = game.Variants is null && Tutorial == null ? BoardSize : game.BoardSizeFor(variant);
             int winLength = game.WinLength ?? size;
             int depth = game.Depth > 1 ? game.Depth : Is3D && Tutorial == null ? size : 1;
-            int players = Tutorial == null ? PlayerCount : game.DefaultPlayers;
+            int players = standardLesson ? game.DefaultPlayers : PlayerCount;
             return new BoardConfiguration(size, winLength, depth) { Players = players, Variant = variant, Clock = Tutorial is null && Puzzle is null ? ClockFor(Mode, players) : null };
         }
     }
@@ -549,7 +550,7 @@ public sealed partial class HomeViewModel : IDisposable
             if (Mode is GameMode.PvP or GameMode.Online) Mode = GameMode.PvC;
             HumanSide = Player.X;
         }
-        if (!game.SupportedPlayerCounts.Contains(PlayerCount))
+        if (!game.PlayerCountsFor(Variant).Contains(PlayerCount))
         {
             PlayerCount = game.DefaultPlayers;
             if (HumanSide > Player.O) HumanSide = Player.X;

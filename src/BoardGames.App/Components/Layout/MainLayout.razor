@@ -86,7 +86,7 @@
                     <option value="@Difficulty.Easy">Easy</option>
                     <option value="@Difficulty.Medium">Medium</option>
                     <option value="@Difficulty.Hard">Hard</option>
-                    @if (ViewModel.Mode == GameMode.PvC && !ViewModel.IsSolo && !GameCatalog.Cooperative(ViewModel.SelectedGame))
+                    @if (ViewModel.Mode == GameMode.PvC && !ViewModel.IsSolo && !GameCatalog.Cooperative(ViewModel.SelectedGame, ViewModel.Variant))
                     {
                         <option value="match" title="Eases off while it's ahead and pushes while it's behind, so games stay close">⚖️ Match me</option>
                         <optgroup label="Personalities">

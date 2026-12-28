@@ -18,7 +18,7 @@ public sealed partial class HomeViewModel
     public Personality? Personality { get; private set; }
 
     /// <summary>The personality playing now: only in PvC.</summary>
-    public Personality? ActivePersonality => Mode == GameMode.PvC && !IsSolo && !GameCatalog.Cooperative(SelectedGame) ? Personality : null; // nobody to banter with at patience
+    public Personality? ActivePersonality => Mode == GameMode.PvC && !IsSolo && !GameCatalog.Cooperative(SelectedGame, Variant) ? Personality : null; // nobody to banter with at patience
 
     /// <summary>The personality whose tally this game counts towards: one against one only, so a win is over it alone.</summary>
     private Personality? PlayingRival => PlayerCount == 2 ? ActivePersonality : null;
@@ -33,7 +33,7 @@ public sealed partial class HomeViewModel
     public bool MatchLevel { get; private set; }
 
     /// <summary>Whether the computer is matching your level in this game (only against you).</summary>
-    public bool IsMatchingLevel => MatchLevel && Mode == GameMode.PvC && !GameCatalog.Cooperative(SelectedGame);
+    public bool IsMatchingLevel => MatchLevel && Mode == GameMode.PvC && !GameCatalog.Cooperative(SelectedGame, Variant);
 
     /// <summary>Plays against a computer that matches your level: a new game, counted as Medium.</summary>
     public async Task SetMatchLevelAsync()

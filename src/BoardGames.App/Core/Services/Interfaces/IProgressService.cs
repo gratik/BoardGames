@@ -13,6 +13,8 @@ public interface IProgressService
     /// <summary>Adds a finished game to its record and returns any achievements it unlocked.</summary>
     Task<IReadOnlyList<Achievement>> RecordGameAsync(GameType game, Outcome outcome, int moves, Difficulty difficulty, GameMode mode);
 
+    Task<IReadOnlyList<Achievement>> RecordSharedGameAsync(GameType game, Outcome outcome, int moves, GameMode mode);
+
     /// <summary>Marks a tutorial finished and returns any achievements it unlocked.</summary>
     Task<IReadOnlyList<Achievement>> CompleteTutorialAsync(GameType game);
 

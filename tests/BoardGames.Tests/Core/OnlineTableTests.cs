@@ -42,6 +42,42 @@ public class OnlineTableTests
     }
 
     [Fact]
+    public async Task OrchardPartnersSeeOnlyTheirOwnKeyThroughoutAnOnlineTurn()
+    {
+        var rooms = new OnlineRoomService(Scopes());
+        var config = new BoardConfiguration(12,12) { Players = 2, Variant = 1 };
+        var room = await rooms.CreateAsync("ann", "Ann", GameType.OrchardEcho, config, "a");
+        rooms.Join(room.Code, "bob", "Bob", "b");
+        rooms.Join(room.Code, "cat", "Cat", "c");
+        Assert.Equal(Player.None, room.SeatOf("cat"));
+        Assert.True(await room.MoveAsync(Player.X, TableGame.DealFrom, 143));
+        var clue = OrchardEchoRules.Clue("harmony", 2);
+        Assert.False(await room.MoveAsync(Player.O, clue.From, clue.To));
+        Assert.True(await room.MoveAsync(Player.X, clue.From, clue.To));
+        var b = room.Engine.Board;
+        foreach (var id in new[] { "ann", "bob", "cat" })
+        {
+            var viewer = room.SeatOf(id);
+            var scene = BoardSceneState.Build(room.Engine, new(), [], null, viewer: viewer);
+            Assert.Empty(scene.LastMove);
+            Assert.Equal("harmony", scene.OrchardWords![85]);
+            for (int j=0;j<25;j++)
+            {
+                Assert.Equal(0,scene.Counts[60+j]);
+                Assert.Equal(0,scene.Counts[111+j]);
+                int expected = viewer==Player.None ? 0 : b.GetCount((viewer==Player.X?60:111)+j);
+                Assert.Equal(expected,scene.Counts[OrchardEchoRules.Tiles[j]]/1000);
+            }
+        }
+        int frost = OrchardEchoRules.Tiles[Enumerable.Range(0,25).First(j => b.GetCount(60+j)==4)];
+        Assert.False(await room.MoveAsync(Player.None,-1,frost));
+        Assert.False(await room.MoveAsync(Player.X,-1,frost));
+        Assert.True(await room.MoveAsync(Player.O,-1,frost));
+        Assert.Equal(GameResult.SharedLoss,room.Engine.Result);
+        Assert.Contains("frost",room.Engine.ResultReason);
+    }
+
+    [Fact]
     public async Task HomeworldsSeatsAndSpectatorSeeOnlyTheirOwnAndPublicRoles()
     {
         var rooms = new OnlineRoomService(Scopes());

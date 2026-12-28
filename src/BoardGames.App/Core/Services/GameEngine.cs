@@ -77,7 +77,7 @@ public sealed class GameEngine : IGameEngine
     {
         get
         {
-            if (!MatchLevel || Mode != GameMode.PvC || GameCatalog.Cooperative(GameType)) return Difficulty;
+            if (!MatchLevel || Mode != GameMode.PvC || GameCatalog.Cooperative(GameType, Board.Variant)) return Difficulty;
             int score;
             try { score = _currentRules.HeuristicEvaluate(Board, CurrentPlayer); }
             catch (Exception ex) when (ex is not OutOfMemoryException) { return Difficulty.Medium; }
@@ -167,6 +167,8 @@ public sealed class GameEngine : IGameEngine
             var before = board.Clone();
             if (_currentRules is FirebreakRules && encodedMove == FirebreakRules.TimeoutMove)
                 FirebreakRules.Timeout(board);
+            else if (_currentRules is OrchardEchoRules && OrchardEchoRules.Together(board) && encodedMove == FirebreakRules.TimeoutMove)
+                OrchardEchoRules.Timeout(board);
             else _currentRules.ExecuteMove(board, from, to, toMove);
             applied.Add(encodedMove);
             movers.Add(MoverOf(before, from, to, toMove));
@@ -213,7 +215,7 @@ public sealed class GameEngine : IGameEngine
 
         // Note: _aiPlayer needs to be updated to return (from, to)
         // For now, I'll assume it returns an encoded move or I'll update it soon.
-        int encodedMove = Mode == GameMode.PvC && !GameCatalog.Cooperative(GameType) && Style != AiStyle.None
+        int encodedMove = Mode == GameMode.PvC && !GameCatalog.Cooperative(GameType, Board.Variant) && Style != AiStyle.None
             ? _aiPlayer.ChooseStyledMove(Board, CurrentPlayer, _currentRules, Style, _moveHistory.Count > 0 ? _moveHistory[^1] : null)
             : _currentRules is IHistoryAiMoveProvider
                 ? _aiPlayer.ChooseMove(Board, CurrentPlayer, MoveDifficulty, _currentRules, _positions)
@@ -272,7 +274,7 @@ public sealed class GameEngine : IGameEngine
     {
         var nextPlayer = toMove.Next(board.Players);
         var result = _currentRules.CheckResult(board, nextPlayer);
-        string? reason = result.IsShared() ? (_currentRules as FirebreakRules)?.DescribeResult(board, p => p.ToString()) : null;
+        string? reason = result.IsShared() ? (_currentRules as TableGame)?.DescribeResult(board, p => p.ToString()) : null;
         if (_currentRules is IPositionHistoryRules history && history.CheckHistory(positions, nextPlayer) is { } verdict)
             (result, reason) = verdict;
         if (result != GameResult.InProgress) return (result, reason);
@@ -296,10 +298,11 @@ public sealed class GameEngine : IGameEngine
     private void OnFlagged(Player player)
     {
         if (Result != GameResult.InProgress || CurrentPlayer != player) return;
-        if (_currentRules is FirebreakRules)
+        if (GameCatalog.Cooperative(GameType, Board.Variant))
         {
             // Record the expiry for saves and room replay. No player can submit this move.
-            FirebreakRules.Timeout(Board);
+            if (_currentRules is FirebreakRules) FirebreakRules.Timeout(Board);
+            else OrchardEchoRules.Timeout(Board);
             _moveHistory.Add(FirebreakRules.TimeoutMove);
             _movers.Add(player);
             _notations.Add("Out of time");

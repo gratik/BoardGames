@@ -227,6 +227,7 @@ public static class GameTraits
     public static string Players(GameDescriptor game)
     {
         if (game.Solo) return "1 player";
+        if (game.Type == GameType.OrchardEcho) return "2 or 4 players";
         int min = game.SupportedPlayerCounts.Min(), max = Math.Max(game.SupportedPlayerCounts.Max(), game.Variants?.Max(v => v.Players?.Max() ?? 0) ?? 0);
         return min == max ? $"{min} players" : $"{min} to {max} players";
     }
