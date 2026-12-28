@@ -243,7 +243,8 @@ public sealed class YachtRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
         if (from != -1) return [];
         if (used == 0) return [CupCell];
         var cells = new List<int>();
-        if (used < Rolls) cells.AddRange([0, 1, 2, 3, 4, CupCell]);
+        if (used < Rolls) cells.AddRange([0, 1, 2, 3, 4]);
+        if (used < Rolls && HeldMask(board) != 31) cells.Add(CupCell); // every die kept: nothing to roll
         cells.AddRange(OpenBoxes(board, player).Select(b => CellOf(board.Size, b, player)));
         return cells;
     }

@@ -67,7 +67,7 @@ public sealed class TutorialSession(Tutorial tutorial)
     /// </summary>
     public async Task RunOpponentAsync(IGameEngine engine, Func<Task> computerMove, Func<Task>? pause = null, TutorialMove? scripted = null)
     {
-        for (int guard = 0; guard < 200 && engine.Result == GameResult.InProgress && engine.CurrentPlayer != Learner; guard++)
+        for (int guard = 0; guard < 200 && engine.Result == GameResult.InProgress && engine.CurrentPlayer != Learner && !engine.ComputerStuck; guard++)
         {
             if (pause is not null) await pause();
             if (scripted is { } move)

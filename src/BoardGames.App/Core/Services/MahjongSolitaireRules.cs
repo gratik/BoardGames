@@ -518,7 +518,7 @@ public sealed class MahjongSolitaireRules : IGameRules, IAiMoveProvider, IMoveNo
     public IReadOnlyList<GameAction> GetActions(Board board, Player player)
     {
         if (!IsValidBoard(board) || player != Player.X || IsDealt(board)) return [];
-        return [new GameAction("🀄 Lay out the tiles", DealFrom + _random.Next(1, MaxDeal + 1), DealCell, Primary: true)];
+        return [new GameAction("🀄 Lay out the tiles", DealFrom + _random.Next(1, MaxDeal + 1), DealCell, Primary: true, Cell: DealCell)];
     }
 
     public string? DescribePhase(Board board, Player toMove)

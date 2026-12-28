@@ -226,6 +226,70 @@ public sealed class GameEngine : IGameEngine
         await ApplyMoveAsync(from, to);
     }
 
+    /// <summary>
+    /// Whether the computer plays another move when its own fails. Tests turn it off, so that a fault in a computer
+    /// player still fails them. The weekly check calls <see cref="TriggerAiMove"/>, which never stands in.
+    /// </summary>
+    public static bool StandsInByDefault { get; set; } = true;
+    internal bool StandsIn { get; set; } = StandsInByDefault;
+
+    private (Board Board, int Moves)? _stuckAt;
+    public bool ComputerStuck => _stuckAt is { } at && ReferenceEquals(at.Board, Board) && at.Moves == _moveHistory.Count && Result == GameResult.InProgress;
+
+    public async Task<bool> TakeComputerTurn()
+    {
+        try
+        {
+            await TriggerAiMove();
+            return true;
+        }
+        catch (Exception ex) when (StandsIn && ex is not (OperationCanceledException or ObjectDisposedException))
+        {
+            // Nothing here says who is playing.
+            _logger.LogError(ex, "The computer's move failed. {Game}, rule set {Variant}, {Players} players, {Level}, moves {Moves}",
+                GameType, Board.Variant, Board.Players, MoveDifficulty, string.Join(",", _moveHistory));
+        }
+
+        // A move that fails is taken back, so the moves on offer can simply be tried. In any order: always the first
+        // could hold and let go of the same die for ever.
+        var offered = OfferedMoves();
+        Random.Shared.Shuffle(offered);
+        foreach (var (from, to) in offered)
+        {
+            try
+            {
+                await ApplyMoveAsync(from, to);
+                return true;
+            }
+            catch (Exception ex) when (ex is not (OperationCanceledException or ObjectDisposedException))
+            {
+                _logger.LogDebug(ex, "Nor does {From} to {To}.", from, to);
+            }
+        }
+        _logger.LogError("The computer has no move that works. {Game}, rule set {Variant}, {Players} players, {Level}, moves {Moves}",
+            GameType, Board.Variant, Board.Players, MoveDifficulty, string.Join(",", _moveHistory));
+        _stuckAt = (Board, _moveHistory.Count);
+        return false;
+    }
+
+    /// <summary>Every move the player to move is offered, on the board and by button.</summary>
+    private (int From, int To)[] OfferedMoves()
+    {
+        try
+        {
+            var buttons = (_currentRules as IGameActions)?.GetActions(Board, CurrentPlayer) ?? [];
+            return [.. _currentRules.GetAvailableMoves(Board, CurrentPlayer).Distinct()
+                    .SelectMany(from => _currentRules.GetValidDestinations(Board, from, CurrentPlayer).Select(to => (from, to)))
+                    .Where(m => m.from >= 0 || buttons.All(b => b.Cell != m.to)), // a click on the dice is their button's move
+                .. buttons.Select(b => (b.From, b.To))];
+        }
+        catch (Exception ex) when (ex is not (OperationCanceledException or ObjectDisposedException))
+        {
+            _logger.LogError(ex, "The moves of {Game} can't be listed.", GameType);
+            return [];
+        }
+    }
+
     public async Task UndoMove()
     {
         if (!CanUndo) return;
@@ -250,14 +314,28 @@ public sealed class GameEngine : IGameEngine
     private async Task ApplyMoveAsync(int from, int to)
     {
         var before = Board.Clone();
-        _currentRules.ExecuteMove(Board, from, to, CurrentPlayer);
-        _moveHistory.Add((from + 1) * 10000 + to);
-        _movers.Add(MoverOf(before, from, to, CurrentPlayer));
-        _notations.Add(MoveNotation.Describe(_currentRules, before, Board, from, to, CurrentPlayer));
-        _positions.Add(Board.Clone());
         var mover = CurrentPlayer;
         var toMove = CurrentPlayer;
-        (Result, ResultReason) = NextTurn(Board, _positions, ref toMove);
+        int played = _moveHistory.Count, positions = _positions.Count;
+        try
+        {
+            _currentRules.ExecuteMove(Board, from, to, CurrentPlayer);
+            _moveHistory.Add((from + 1) * 10000 + to);
+            _movers.Add(MoverOf(before, from, to, CurrentPlayer));
+            _notations.Add(MoveNotation.Describe(_currentRules, before, Board, from, to, CurrentPlayer));
+            _positions.Add(Board.Clone());
+            (Result, ResultReason) = NextTurn(Board, _positions, ref toMove);
+        }
+        catch
+        {
+            // A move that fails leaves no trace, however far it got, so the game can go on.
+            Board = before;
+            _moveHistory.RemoveRange(played, _moveHistory.Count - played);
+            _movers.RemoveRange(played, _movers.Count - played);
+            _notations.RemoveRange(played, _notations.Count - played);
+            _positions.RemoveRange(positions, _positions.Count - positions);
+            throw;
+        }
         CurrentPlayer = toMove;
         if (Result != GameResult.InProgress) Clock?.Stop();
         else Clock?.MoveMade(mover, toMove);

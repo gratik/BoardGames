@@ -38,6 +38,24 @@ public sealed class HintExplainer(IGameRules rules)
     {
         _started = Stopwatch.GetTimestamp();
         string? button = Button(board, player, from, to);
+        if (rules is TikaRules)
+        {
+            string tikaButton = from >= TableGame.DealFrom ? "Share the reeds" :
+                from < TikaRules.Point ? $"{board.GetCount(from - TikaRules.Pick)} knots" :
+                from < TikaRules.Throw ? TikaRules.Directions[from - TikaRules.Point] : TikaRules.Slopes[from / 100 - 3];
+            return new($"Press {tikaButton}.", "Light reeds fly farther. Aim into the wind and release over the mark.");
+        }
+        if (rules is KalikRules kalik)
+        {
+            if (from >= TableGame.DealFrom) return new("Draw the line.", "The first throws decide the order.");
+            bool hole = from == -1 ? to == KalikRules.Hole : from < KalikRules.Hard;
+            string moveText = from == -1 ? hole ? "Tap the hole." : $"Tap player {to / KalikRules.Size - 1}'s bean."
+                : TableGame.StageOf(board) == TableGame.Stage.Playing && board.GetCount(KalikRules.Pending) != 0
+                    ? "Press Throw." : hole ? "Press Shoot." : "Press Shoot hard.";
+            return new(moveText, board.GetCount(KalikRules.Pending) != 0 ? "The nearest bean starts." :
+                kalik.ScoreOf(board, player) == 0 ? "You need a point in the hole before you can shoot at others." :
+                hole ? "Release over the mark to shoot straight." : "Leave at least a foot between the beans.");
+        }
         if (rules is FirebreakRules crew && from == -1)
             return new HintText(crew.Describe(board, board, from, to, player), "Move towards the next crew task.");
         if (!GameReviewer.Supports(rules.Type))

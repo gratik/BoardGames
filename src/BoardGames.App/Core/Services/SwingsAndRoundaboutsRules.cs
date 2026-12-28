@@ -376,13 +376,15 @@ public sealed class SwingsAndRoundaboutsRules : IGameRules, IAiMoveProvider, IPh
     private static bool CanAct(Board board, Player p) =>
         IsValidBoard(board) && p != Player.None && (int)p <= Players(board) && ToAct(board) == p && !Retired(board, p);
 
-    public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) => CanAct(board, player) ? [-1] : [];
+    /// <summary>A click on your space spins. The other choices have only their buttons, so there are just their codes.</summary>
+    public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) =>
+        !CanAct(board, player) ? [] : Choices(board, player) is var open && open.Contains(SpinFrom) ? [-1] : open;
 
     /// <summary>The cell a click can act on is your own space; every coded choice goes to the turn cell.</summary>
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
     {
         if (!CanAct(board, player)) return [];
-        if (from == -1) return [SpaceOf(board, player)];
+        if (from == -1) return Choices(board, player).Contains(SpinFrom) ? [SpaceOf(board, player)] : [];
         return IsOpen(board, player, from) ? [TurnCell] : [];
     }
 

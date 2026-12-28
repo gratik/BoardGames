@@ -67,6 +67,8 @@ window.bgAmbience = (function () {
         EchoCave: 'night',
         KoiKoi: 'garden',
         Hanahuda: 'shore',
+        Kalik: 'shore',
+        Tika: 'shore',
         Lafo: 'shore',
         FaceFacts: 'room',
         Clatter: 'room',

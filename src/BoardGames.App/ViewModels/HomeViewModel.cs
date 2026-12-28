@@ -357,6 +357,7 @@ public sealed partial class HomeViewModel : IDisposable
         }
         EndTv(); // a new game of your own: TV is over
         VoiceFeedback = null;
+        _moveProblem = null;
         if (!_gauntletStarting) await DropGauntletAsync(); // and so is the gauntlet, unless this is its next game
         // Starting a night's game over (a misclick, a false start) keeps the night; another game ends it.
         if (!_nightStarting && !(_nightPlaying && Mode == GameMode.PvP && SelectedGame == _night?.Current && PlayerCount == _night.Players.Count)) await DropNightAsync();

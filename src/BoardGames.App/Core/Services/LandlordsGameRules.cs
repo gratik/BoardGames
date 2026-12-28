@@ -313,13 +313,18 @@ public sealed class LandlordsGameRules : IGameRules, IAiMoveProvider, IPhaseDesc
     private bool CanAct(Board board, Player p) =>
         IsValidBoard(board) && InGame(board, p) && ToAct(board) == p && CheckResult(board) == GameResult.InProgress;
 
-    public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) => CanAct(board, player) ? [-1] : [];
+    /// <summary>Whether a click on the board does something: roll, draw, buy, jump or lend. Refusing has only its button.</summary>
+    private static bool Clickable(Board board, Player player) =>
+        Choices(board, player).Any(c => c.From is RollFrom or DrawFrom or BuyFrom or JumpFrom or LendFrom or LuxuryFrom);
+
+    public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) =>
+        !CanAct(board, player) ? [] : Clickable(board, player) ? [-1] : [.. Choices(board, player).Select(c => c.From)];
 
     /// <summary>The cells a click can act on: your token to roll, or the space you're deciding about.</summary>
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
     {
         if (!CanAct(board, player)) return [];
-        if (from == -1) return [PhaseOf(board) == Phase.Ticket ? CellOf(TicketSpace(board)) : CellOf(SpaceOf(board, player))];
+        if (from == -1) return !Clickable(board, player) ? [] : [PhaseOf(board) == Phase.Ticket ? CellOf(TicketSpace(board)) : CellOf(SpaceOf(board, player))];
         if (IsDraw(from)) return PhaseOf(board) == Phase.Draw ? [DiceCell] : [];
         if (IsRoll(from)) return PhaseOf(board) == Phase.Roll ? [DiceCell] : [];
         return Choices(board, player).Where(c => c.From == from).Select(c => c.To).ToList(); // a coded choice: fine, buy, rent…

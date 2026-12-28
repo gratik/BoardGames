@@ -409,6 +409,10 @@ else
                     }
                 </div>
             }
+            @if (ViewModel.MoveProblem is { } problem)
+            {
+                <p class="commentary">@problem</p>
+            }
             @if (ViewModel.Commentary is { } commentaryLine)
             {
                 <p class="commentary"><span aria-hidden="true">🎙️</span> @commentaryLine</p>

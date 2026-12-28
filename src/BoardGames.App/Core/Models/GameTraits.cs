@@ -127,6 +127,8 @@ public static class GameTraits
         [GameType.Goofspiel] = (GameLength.Quick, GameEase.Easy),
 
         [GameType.Carrom] = (GameLength.Medium, GameEase.Easy),
+        [GameType.Kalik] = (GameLength.Quick, GameEase.Easy),
+        [GameType.Tika] = (GameLength.Quick, GameEase.Easy),
         [GameType.Lafo] = (GameLength.Quick, GameEase.Easy),
         [GameType.Timberstack] = (GameLength.Quick, GameEase.Easy),
 

@@ -9,8 +9,8 @@ Research of 28 December 2026 for Micronesia, Kiribati, Laos, Monaco, the Marshal
 | Nauru | The same checkers; probably the race | Certain; likely | Certain; fair | Counted; as above |
 | Micronesia | Checkers | Certain for Kapingamarangi | Good | Counted |
 | Chad | Dara (*sidjé*) | Certain | Board and placing certain, the rest unknown | Counted |
-| Timor-Leste | Kalik | Certain | Good | To build |
-| Vanuatu | Tika | Certain | Core certain, details missing | To build |
+| Timor-Leste | Kalik | Certain | Good | Built, hole model for individuals |
+| Vanuatu | Tika | Certain | Core certain, details missing | Built for two parties |
 | Monaco | Trente et quarante | Certain, as a casino game | Certain | Waits for Barry's answer |
 | Laos | Pi deng | One family's account | Fair | Built, as Pi Deng |
 

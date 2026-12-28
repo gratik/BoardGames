@@ -1,0 +1,1 @@
+- Fixed: a click on your own space in Swings and Roundabouts or The Landlord's Game, on the cup in Yacht with all dice kept, or on the corner in Mahjong Solitaire was offered but did nothing

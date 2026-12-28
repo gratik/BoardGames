@@ -477,6 +477,16 @@ window.tttSound = (function () {
             land: () => { noise(0.03, { freq: 1900, q: 3, gain: 0.45 }); },
             capture: () => { tone(2300, 0.09, { gain: 0.09 }); for (const at of [0.09, 0.17, 0.23]) { noise(0.02, { freq: 3800, q: 6, gain: 0.3, delay: at }); tone(1900, 0.05, { gain: 0.05, delay: at }); } },
         },
+        Tika: {
+            voice: 'marimba', tune: 'pentatonic', root: 55, beat: 0.18,
+            land: () => noise(0.28, { freq: 1100, q: 0.5, gain: 0.16 }),
+            capture: () => tone(420, 0.06, { gain: 0.22 }),
+        },
+        Kalik: {
+            voice: 'marimba', tune: 'pentatonic', root: 57, beat: 0.17,
+            land: () => noise(0.38, { freq: 760, q: 0.6, gain: 0.17 }),
+            capture: () => { tone(610, 0.04, { gain: 0.23 }); noise(0.03, { freq: 2100, q: 2, gain: 0.4 }); },
+        },
         Lafo: {
             // A polished shell let go along a woven mat, and shell on shell.
             voice: 'marimba', tune: 'pentatonic', root: 60, beat: 0.15,

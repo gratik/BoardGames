@@ -523,6 +523,24 @@ public static class TutorialCatalog
             Say("Words are checked for you, so nothing wrong can be played. If you're stuck, take the letters back, swap some, or pass."),
             Say("Using all seven letters at once earns 40 points more. " + Finish),
         ]),
+        new(GameType.Tika,
+        [
+            Say("Each party has four reeds. The longest throw wins a pig for each knot."),
+            Do("Press Share the reeds.", 100007, 63),
+            Do("Choose the lightest reed for distance.", 100, 63),
+            Do("Aim straight for this throw.", 202, 63),
+            Play("Press Dash midway. Let go over the mark."),
+            Say("Aim into the breeze. Try a heavier reed for more pigs. " + Finish),
+        ]),
+        new(GameType.Kalik,
+        [
+            Say("Each player has one flat bean. The first throws decide who plays first."),
+            Do("Press Draw the line to set out the beans.", 100007, 783),
+            Do("Tap the hole at the far end to aim.", -1, 94),
+            Play("Press Throw. Let go when the swinging marble is over the mark."),
+            Say("Nearest goes first. Get your first point in the hole before you shoot at other beans."),
+            Say("Tap a bean and shoot hard. Leave at least a foot between the beans. Score and shoot again. Win with a hit. " + Finish),
+        ]),
         new(GameType.Lafo,
         [
             Say("Lafo is played on a long mat. You and the other player pitch five discs each, in turn, from the near end."),
@@ -833,7 +851,7 @@ public static class TutorialCatalog
         ]),
         new(GameType.Focus,
         [
-            Say("You play Red and move first. Every square starts with one piece; a stack belongs to whoever's piece is on top."),
+            Say("You play Red and move first. The middle 6×6 squares start with one piece each; a stack belongs to whoever's piece is on top."),
             Play("Pick one of your pieces and move it one square onto a neighbouring piece: it goes on top, so you now control a stack of two."),
             Say("A stack moves as many squares as pieces you take off its top: two pieces go two squares. Over five high, the bottom pieces come off: yours to your reserve, Green's captured."),
             Play("Make another move. A reserve piece, once you have one, can be dropped on any square instead."),
