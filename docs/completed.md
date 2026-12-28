@@ -4,6 +4,8 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Spill the Beans** (2026-12-28). Ride the lifts in a coffee roastery and fill the sacks before the beans spill onto the sleeping walruses.
+
 - [x] **Octopus Ahoy and Pie Noon** (2026-12-28). Repeat harbour signals or play a custard pie duel against the machine or a friend.
 
 - [x] **Kalik, a match at the hole** (2026-12-28), from the report's own rule: a game won is a victory, and the most victories win. Here each game goes to 5 and two victories are enough, for two to five players. The place that throws first moves on each game.

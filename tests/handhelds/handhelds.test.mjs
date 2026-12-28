@@ -15,7 +15,7 @@ function seeded(seed) {
 }
 
 const CORNERS = ['ul', 'll', 'ur', 'lr'];
-const BUTTONS = { sides: ['left', 'right', 'left', 'right'], corners: CORNERS, lifts: CORNERS, rows: CORNERS, duel: CORNERS };
+const BUTTONS = { pull: ['left', 'right', 'pull', 'pull'], sides: ['left', 'right', 'left', 'right'], corners: CORNERS, lifts: CORNERS, rows: CORNERS, duel: CORNERS };
 
 /** Plays with the game's own advice, a press every `gap` ms at most, up to `target` points. */
 function play(handheld, mode, seed, gap, target, look = () => { }, choose = (advice) => advice) {
@@ -68,6 +68,11 @@ for (const handheld of GAMES) {
             const careless = (advice) => (chance() < 0.7 ? advice : BUTTONS[handheld.pad ?? 'sides'][Math.floor(chance() * 4)]);
             play(handheld, seed % 2 ? 'a' : 'b', seed, 150 * (1 + seed % 4), handheld.memory && seed % 2 ? 12 : 300,
                 (g) => { for (const id of [...g.lit(), ...g.missed]) unseen.delete(id); }, careless);
+        }
+        // A player who stands still also sees the hazards that build up slowly.
+        for (let seed = 1; seed <= 8 && unseen.size; seed++) {
+            play(handheld, 'a', seed, 120, 300,
+                g => { for (const id of [...g.lit(), ...g.missed]) unseen.delete(id); }, () => null);
         }
         assert.deepEqual([...unseen], []);
     });
@@ -579,4 +584,149 @@ test('Pie Noon: a quiet round scores nothing and two wrong guesses pay both bake
     nextBeat(g);
     nextBeat(g);
     assert.deepEqual([g.score, g.right], [3, 3]);
+});
+
+test('Spill the Beans: each pull moves one scoop immediately and empty handles pay nothing', () => {
+    for (const side of [0, 1]) {
+        const g = named('spill-the-beans');
+        g.x = side * 3;
+        g.bins = [3, 0, 3, 0];
+        const pair = () => g.bins.slice(side * 2, side * 2 + 2);
+        for (let n = 1; n <= 3; n++) {
+            g.press('pull');
+            assert.deepEqual(pair(), [3 - n, n]);
+            assert.equal(g.score, n);
+        }
+        g.press('pull');
+        assert.equal(g.score, 3);
+        g.y = 1;
+        for (let n = 1; n <= 3; n++) {
+            g.press('pull');
+            assert.deepEqual(pair(), [0, 3 - n]);
+            assert.equal(g.score, 3 + 2 * n);
+        }
+        g.press('pull');
+        assert.equal(g.score, 9);
+    }
+});
+
+test('Spill the Beans: both kinds of overflow wake the right driver and the hold freezes the belt', () => {
+    for (const side of [0, 1]) for (const upper of [false, true]) {
+        const g = named('spill-the-beans');
+        g.x = side * 3;
+        g.bins = [3, 3, 3, 3];
+        g.pair = [side];
+        g.launch();
+        assert.ok(g.sounds.includes('rattle'));
+        nextBeat(g);
+        assert.ok(g.lit().includes('alarm-' + side));
+        nextBeat(g);
+        assert.ok(!g.lit().includes('alarm-' + side));
+        if (upper) while (!g.hold) nextBeat(g);
+        else g.press('pull');
+        assert.deepEqual(g.missed, ['awake-' + side, 'spill-' + side]);
+        assert.deepEqual([g.score, g.misses, g.bins[2 * side]], [0, 1, upper ? 3 : 2]);
+        const before = [g.left, g.phase, ...g.bins];
+        g.press('pull');
+        g.update(1499);
+        assert.deepEqual([g.left, g.phase, ...g.bins], before);
+        g.update(1);
+        if (upper) assert.equal(g.left, g.duration);
+        else assert.equal(g.left, before[0]);
+    }
+});
+
+test('Spill the Beans: gaps, roof, opposite rides and the safe landing', () => {
+    const g = named('spill-the-beans');
+    g.press('right');
+    g.press('right');
+    for (let i = 0; i < 6; i++) nextBeat(g);
+    assert.deepEqual([g.x, g.y], [2, 0]);
+    for (let i = 0; i < 6; i++) nextBeat(g);
+    assert.deepEqual([g.x, g.y, g.misses], [2, 0, 0]);
+    g.press('left');
+    for (let i = 0; i < 6; i++) nextBeat(g);
+    assert.deepEqual([g.x, g.y], [1, 2]);
+    for (let i = 0; i < 3; i++) nextBeat(g);
+    assert.deepEqual(g.missed, ['flat']);
+    const fall = named('spill-the-beans');
+    for (let i = 0; i < 3; i++) nextBeat(fall);
+    fall.press('right');
+    assert.deepEqual(fall.missed, ['fall-1-2']);
+    fall.update(1500);
+    assert.equal(fall.left, 3);
+    for (let i = 0; i < 3; i++) nextBeat(fall);
+    assert.equal(fall.bins[0] + fall.bins[2], 3);
+});
+
+test('Spill the Beans: even four full hoppers allow a rescue from every platform and handle', () => {
+    for (let phase = 0; phase < 6; phase++) for (let x = 0; x < 4; x++) {
+        for (let y = 0; y <= 2; y++) for (const side of [0, 1]) {
+            if (!y && (x === 0 || x === 3)) continue;
+            if ((x === 1 || x === 2 && y) && y % 2 !== Math.floor(phase / 3)) continue;
+            const g = named('spill-the-beans', 'b');
+            Object.assign(g, { x, y, phase, bins: [3, 3, 3, 3], pair: [side], score: 1000 });
+            g.launch();
+            const duration = g.left;
+            for (let n = 0; n < duration; n++) {
+                const key = g.advise();
+                if (key) g.press(key);
+                nextBeat(g);
+                assert.equal(g.misses, 0);
+            }
+            assert.ok(g.score >= 1003);
+        }
+    }
+});
+
+test('Spill the Beans: faster belts in B, a scoop each side per pair and no bonus at 300', () => {
+    const g = named('spill-the-beans');
+    assert.ok(named('spill-the-beans', 'b').beatMs() < g.beatMs());
+    for (let n = 0; n < 50; n++) {
+        const first = g.side;
+        g.launch();
+        assert.notEqual(g.side, first);
+        g.launch();
+    }
+    for (const score of [199, 299, 499]) {
+        Object.assign(g, { score, misses: 2, y: 1, bins: [0, 1, 0, 0] });
+        g.press('pull');
+        assert.deepEqual([g.score, g.misses], [score + 2, score === 299 ? 2 : 0]);
+    }
+});
+
+test('Spill the Beans: the shortcuts run out of room long before active play', () => {
+    const oneSide = (g, i) => g.toHandle(g.bins[i + 1] && (!g.bins[i] || g.bins[i + 1] === 3) ? i + 1 : i);
+    const players = {
+        left: g => oneSide(g, 0),
+        right: g => oneSide(g, 2),
+        upper: g => {
+            const i = 2 * g.side;
+            const ready = j => g.bins[j] && g.bins[j + 1] < 3;
+            return g.toHandle(ready(i) ? i : ready(2 - i) ? 2 - i : i);
+        },
+        fixed: () => 'pull',
+        landing: g => g.x < 2 ? 'right' : null,
+        active: g => g.advise(),
+    };
+    for (const [name, choose] of Object.entries(players)) {
+        for (let seed = 1; seed <= 1000; seed++) {
+            let s = seed;
+            const rng = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+            const g = GAMES.find(h => h.id === 'spill-the-beans').create({ mode: seed % 2 ? 'a' : 'b', rng });
+            let ms = 0;
+            while (!g.over && g.score < 200 && ms < 600000) {
+                if (!g.hold) {
+                    const key = choose(g);
+                    if (key) g.press(key);
+                }
+                if (name === 'active') assert.equal(g.hold, 0);
+                const time = g.hold || g.beatMs();
+                ms += time;
+                g.update(time);
+            }
+            if (name === 'active') assert.ok(g.score >= 200 && ms > 60000);
+            else assert.ok(g.over && g.score < 25 && ms < 40000, name + ' seed ' + seed);
+        }
+    }
 });

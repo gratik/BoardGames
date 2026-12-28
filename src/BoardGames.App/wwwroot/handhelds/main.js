@@ -7,6 +7,13 @@ import { best, keep } from './scores.js';
 
 // How the buttons are laid out: two sides, or four in the corners, which mean different things in different games.
 const PADS = {
+    pull: {
+        left: [['left', '◀', 'Left'], ['right', '▶', 'Right']],
+        right: [['pull', 'Pull', 'Pull the handle']],
+        keys: { ArrowLeft: 'left', ArrowRight: 'right', Enter: 'pull' },
+        tap: x => x < 1 / 3 ? 'left' : x > 2 / 3 ? 'right' : 'pull',
+        help: 'Move with <kbd>←</kbd> and <kbd>→</kbd>. Press <kbd>Enter</kbd> to pull. Tap the left or right third of the screen to move or the middle to pull.',
+    },
     sides: {
         left: [['left', '◀', 'Left']],
         right: [['right', '▶', 'Right']],
@@ -93,7 +100,7 @@ function showClock() {
 function pause() {
     if (state !== 'playing' && state !== 'paused') return;
     state = state === 'playing' ? 'paused' : 'playing';
-    if (state === 'playing' && (handheld.target || handheld.memory)) lastFrame = performance.now();
+    if (state === 'playing' && (handheld.target || handheld.memory || handheld.pad === 'pull')) lastFrame = performance.now();
     say(state === 'paused' ? 'Paused.' : 'Off we go again.');
     refresh();
 }
@@ -187,6 +194,7 @@ function build() {
     document.documentElement.style.setProperty('--plate', handheld.plate);
     document.documentElement.style.setProperty('--shape', handheld.screens === 2 ? 480 / 612 : 480 / 300);
     $('.device').classList.toggle('is-tall', handheld.screens === 2);
+    $('.device').classList.toggle('pull', handheld.pad === 'pull');
     $('#name').textContent = handheld.name;
     $('#tagline').textContent = handheld.tagline;
     $('#about').textContent = handheld.like
@@ -259,7 +267,7 @@ function build() {
         }
     });
     addEventListener('keyup', (e) => {
-        if (e.key.startsWith('Arrow') || e.key.length === 1) for (const pad of document.querySelectorAll('.pad.is-down')) pad.classList.remove('is-down');
+        if ((e.key === 'Enter' && handheld.pad === 'pull') || e.key.startsWith('Arrow') || e.key.length === 1) for (const pad of document.querySelectorAll('.pad.is-down')) pad.classList.remove('is-down');
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') pause(); });
 

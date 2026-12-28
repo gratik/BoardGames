@@ -39,6 +39,7 @@ public static class HandheldCatalog
         new("goats-to-bed", "Goats to Bed", "Three bunks, three goats who aren’t tired, and two pillows to stop them."),
         new("octopus-ahoy", "Octopus Ahoy", "The harbour master has eight arms. Can you keep up with four of them?"),
         new("pie-noon", "Pie Noon", "Two raccoons face off on Bakery Street. Who gets a face full of custard?"),
+        new("spill-the-beans", "Spill the Beans", "A mole runs the roastery. Can you fill the sacks without waking the walruses?"),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>

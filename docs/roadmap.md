@@ -85,7 +85,6 @@ One screen, two or four buttons:
 - [ ] **Popeye** (1981): catch what is thrown, dodge the punches
 - [ ] **Snoopy Tennis** (1982): hit the ball back from three heights
 - [ ] **Donkey Kong Jr.** (1982): climb and grab the key (?)
-- [ ] **Mario's Cement Factory** (1983): lifts and hoppers (?)
 - [ ] **Mario the Juggler** (1991): Ball with more to juggle
 
 Two screens:

@@ -21,8 +21,10 @@ import goatsToBed from './games/goats-to-bed.js';
 import octopusAhoy from './games/octopus-ahoy.js';
 import pieNoon from './games/pie-noon.js';
 
+import spillTheBeans from './games/spill-the-beans.js';
+
 export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
     dripDripDuck, pieceOfCake, fortyWinks, lowTide, sealOfApproval, rainbowsEnd,
-    dandelionDrop, shortOrder, hippoPost, fleaCircus, jamRaid, goatsToBed, octopusAhoy, pieNoon,
+    dandelionDrop, shortOrder, hippoPost, fleaCircus, jamRaid, goatsToBed, octopusAhoy, pieNoon, spillTheBeans,
 ];
