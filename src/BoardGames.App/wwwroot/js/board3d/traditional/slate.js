@@ -15,7 +15,12 @@ export function chalk(ctx, w, h, W, colours, partners) {
         ctx.strokeStyle = CHALK; ctx.lineWidth = 0.035 * u; ctx.stroke();
         text(ctx, `${seat + 1}`, x * u, (y + 0.02) * u, r * 1.25 * u, '#ffffff', { font });
     };
-    const side = (s, x, y, r) => { if (!partners) return dot(s, x, y, r); dot(s, x - r * 1.05, y, r); dot(s + 2, x + r * 1.05, y, r); };
+    const side = (s, x, y, r) => {
+        if (!partners) return dot(s, x, y, r);
+        const count = partners === 3 ? 3 : 2;
+        if (count === 3) r *= 0.78;
+        for (let i = 0; i < count; i++) dot(s + 2 * i, x + (2 * i - count + 1) * r * 1.05, y, r);
+    };
     const say = (words, x, y, size, ink, opts) => text(ctx, words, x * u, y * u, size * u, ink, { font, ...opts });
     const panel = (x, y, pw, ph, fill, r = 0.12) => { ctx.fillStyle = fill; roundRect(ctx, x * u, y * u, pw * u, ph * u, r * u); ctx.fill(); };
     const frame = () => {

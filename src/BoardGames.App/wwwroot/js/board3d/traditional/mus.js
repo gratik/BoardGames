@@ -4,8 +4,8 @@ import { bigHand, chalk, numbers, CHALK, GOLD, INK } from './slate.js';
 
 // The Mus table: the shared card table, with your four cards laid out large, and a slate in the middle with both
 // sides' scores and a line for each contest: what was bet, who it went to and for how much.
-const cards = cardTable({ name: 'mus', pack: 'Latin', hand: 4, mirror: true, stock: [-5, 2.9] });
-const hand = bigHand(cards, 4), SLATE = 4, W = 7.4, D = 4.7;
+const cards = cardTable({ name: 'mus', pack: 'Latin', hand: 4, mirror: true, middle: true, stock: [-5, -2.85] });
+const hand = bigHand(cards, 4), slateCell = state => state.players === 6 ? 6 : 4, W = 7.4, D = 4.7;
 const STAGE = 1, DEALER = 2, SCORE = 8, ROUND = 20, STAKE = 21, BETTOR = 27, ACCEPTED = 30, PAID = 40, WON = 45;
 const NAMES = ['Grande', 'Chica', 'Pares', 'Juego', 'Punto'];
 
@@ -16,17 +16,17 @@ function slate(state) {
     const row = r => {
         const live = contests && r === round;
         if (n(WON + r)) return [NAMES[r], `+${n(PAID + r)}`, n(WON + r) - 1, 0];
-        if (live) return [NAMES[r], stage === 3 ? 'Have it?' : n(STAKE) ? bet(n(STAKE)) : 'Open', n(STAKE) ? n(BETTOR) % 2 : -1, 1];
+        if (live && stage !== 5) return [NAMES[r], stage === 3 ? 'Have it?' : n(STAKE) ? bet(n(STAKE)) : 'Open', n(STAKE) ? n(BETTOR) % 2 : -1, 1];
         if (n(ACCEPTED + r)) return [NAMES[r], bet(n(ACCEPTED + r)), -1, 0];
         return [NAMES[r], contests && r < round ? 'No bet' : '', -1, 0];
     };
     const punto = round === 4 || n(WON + 4) ? 4 : 3;
-    return { games: (state.variant & 1) ? [n(10), n(11)] : null, score: [n(SCORE), n(SCORE + 1)], rows: [0, 1, 2, punto].map(row), mano: (n(DEALER) + 1) % 4,
-        title: stage === 1 ? 'New cards?' : stage === 2 ? 'Discarding' : '', colours: (state.colours ?? []).slice(0, 4), dealt };
+    return { games: (state.variant & 1) ? [n(10), n(11)] : null, score: [n(SCORE), n(SCORE + 1)], rows: [0, 1, 2, punto].map(row), mano: (n(DEALER) + 1) % (state.players ?? 4),
+        title: stage === 1 ? 'New cards?' : stage === 2 ? 'Discarding' : '', colours: (state.colours ?? []).slice(0, state.players ?? 4), dealt };
 }
 
 function drawSlate(ctx, w, h, s) {
-    const c = chalk(ctx, w, h, W, s.colours, true);
+    const c = chalk(ctx, w, h, W, s.colours, s.colours.length === 6 ? 3 : true);
     c.frame(); c.scores(s.score, 40);
     s.rows.forEach(([name, note, side, live], r) => {
         const y = 1.72 + r * 0.6, ink = live ? INK : note ? CHALK : 'rgba(255,251,234,0.5)';
@@ -46,14 +46,16 @@ export default {
     ...cards,
     build(B, scene, mats, state) {
         const board = cards.build(B, scene, mats, state);
-        board.spot(SLATE, 0, 0.25, W, D);
-        for (const seat of [0, 1, 2, 3]) { // the side players' calls, clear of the slate
+        const cell = slateCell(state);
+        board.cells.get(cell)?.pick.dispose();
+        board.spot(cell, 0, 0.25, W, D);
+        for (let seat = 0; seat < (state.players ?? 4); seat++) { // the side players' calls, clear of the slate
             const c = board.cells.get(seat); if (Math.abs(c.pos.x) > 4) c.pos.x = Math.sign(c.pos.x) * 4.66;
         }
         hand.spots(board, state);
         return board;
     },
-    variant: (state, i, piece) => i === SLATE ? 'mus|' + JSON.stringify(slate(state)) : hand.variant(state, i, piece),
+    variant: (state, i, piece) => i === slateCell(state) ? 'mus|' + JSON.stringify(slate(state)) : hand.variant(state, i, piece),
     piece(f, piece, owner, variant) {
         if (!variant.startsWith('mus|')) return hand.piece(f, piece, owner, variant);
         const s = JSON.parse(variant.slice(4));

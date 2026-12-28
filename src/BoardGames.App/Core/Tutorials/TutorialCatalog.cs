@@ -1221,10 +1221,10 @@ public static class TutorialCatalog
         ]),
         new(GameType.Mus,
         [
-            Say("You and player 3 share a score. Reach 40 before the other pair."),
+            Say("Odd seats play against even seats. With six players you have two teammates. Reach 40 first."),
             Play("Deal four cards each. The seat to your right speaks first."),
             Say("Mus asks for a draw. One refusal starts Grande for high cards, then Chica for low cards, Pares and Juego."),
-            Play("Back your side or pass. With eight kings, threes are kings and twos are aces. With four, both keep their own rank."),
+            Play("Back your side or pass. With eight or ten kings, threes are kings and twos are aces. With ten, choose each joker’s rank when hands open."),
             Say("If both sides accept an órdago, this one contest decides the game. " + Finish),
         ]),
         new(GameType.Botifarra,

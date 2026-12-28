@@ -15,6 +15,7 @@ public sealed partial class MusRules
 
     internal static int Decide(CardTable t, Difficulty level, Random rng)
     {
+        if (t.Stage == Choose) return BestReading(t);
         int me = t.Turn;
         var own = Holding(t, me);
         bool hard = level == Difficulty.Hard, easy = level == Difficulty.Easy;
@@ -30,11 +31,13 @@ public sealed partial class MusRules
             for (int i = 0; i < 4; i++)
             {
                 int rank = Rank(t.Hands[me][i], Four(t));
+                if (Ten(t) && Joker(t.Hands[me][i])) continue;
                 if (rank is 13 or 1 || !easy && rank == own.Pair % 256) continue;
                 if (hard && rank >= 11 && own.Total >= 24) continue;
                 mask |= 1 << i;
             }
-            return Draw + (mask == 0 ? 1 : mask);
+            if (mask == 0) mask = 1 << t.Hands[me].FindIndex(card => !Ten(t) || !Joker(card));
+            return Draw + mask;
         }
 
         double p = Chance(t, own, rng, hard ? 48 : easy ? 6 : 16);
@@ -54,7 +57,7 @@ public sealed partial class MusRules
         int cost = Math.Max(1, t.Numbers[Previous]);
         if (hard && them + cost >= 40) return See;
         double threshold = easy ? .62 : hard ? Math.Max(.20, .5 - .5 * cost / stake) : .46;
-        if (t.Numbers[Second] == 0 && p < .5) return Fold;
+        if (t.Numbers[Second] < t.Players / 2 - 1 && p < .5) return Fold;
         return p >= threshold ? See : Fold;
     }
 
@@ -72,9 +75,9 @@ public sealed partial class MusRules
         for (int attempt = 0, done = 0; attempt < samples * 2 && done < samples; attempt++)
         {
             int left = count, best = -1, winner = -1;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < t.Players; i++)
             {
-                int seat = (first + i) % 4;
+                int seat = (first + i) % t.Players;
                 Hand hand = own;
                 if (seat != me)
                 {
@@ -86,7 +89,7 @@ public sealed partial class MusRules
                             int k = rng.Next(j + 1);
                             (pool[j], pool[k]) = (pool[k], pool[j]);
                         }
-                        hand = Evaluate(pool[left-1], pool[left-2], pool[left-3], pool[left-4], Four(t), Real(t));
+                        hand = ReadAs(t, pool[left-1], pool[left-2], pool[left-3], pool[left-4]);
                     } while (!Fits(t, seat, hand, round) && ++tries < 32);
                     if (tries == 32) { winner = -1; break; }
                     left -= 4;
