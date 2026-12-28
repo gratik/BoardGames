@@ -131,6 +131,8 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         [GameType.Hex] = new((_, b, p) => Gap(HexRules.Distance(b, p), HexRules.Distance(b, Other(p))), 200, StonesBehind) { Counts = false },
         [GameType.Y] = new((_, b, p) => Gap(YRules.Distance(b, p), YRules.Distance(b, Other(p))), 200, StonesBehind) { Counts = false },
         [GameType.Pegbridge] = new((_, b, p) => Gap(PegbridgeRules.Distance(b, p), PegbridgeRules.Distance(b, Other(p))), 200, StonesBehind) { Counts = false },
+        // A race with one clear rival: how many steps further it still has to go than the mover.
+        [GameType.ChineseCheckers] = new((_, b, p) => ChineseCheckersSteps(b, p), 300, v => Count(v, 100, "a step", "steps"), 3) { Counts = false, When = (_, b, _) => b.Players == 2 },
 
         // Position is all there is: the rules' own score, and only a clear difference.
         [GameType.Othello] = Position(50) with { WonOnCount = true },
@@ -185,6 +187,12 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
 
     /// <summary>How many moves nearer you are than the other side; a side that is cut off counts as very far.</summary>
     private static int Gap(int mine, int theirs) => 100 * (Math.Min(theirs, 50) - Math.Min(mine, 50));
+
+    private static int ChineseCheckersSteps(Board board, Player me)
+    {
+        if (board.Players != 2) return 0;
+        return 100 * (ChineseCheckersRules.StepsToGoal(board, Other(me)) - ChineseCheckersRules.StepsToGoal(board, me));
+    }
 
     private static Func<IGameRules, Board, Player, int> Material(Func<PieceType, int> worth) => (_, board, me) =>
     {

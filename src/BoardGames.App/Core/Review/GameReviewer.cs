@@ -73,8 +73,8 @@ public sealed class GameReviewer(IGameRules rules)
         GameType.KoiKoi, GameType.Hanahuda,
         // Two thousand turns to choose from: all but the last few moves are more than the search can settle.
         GameType.Amazons,
-        // More than two players, or no win until the end (scored).
-        GameType.ChineseCheckers, GameType.Go,
+        // No win until the end (scored).
+        GameType.Go,
         // A quiz: the questions decide it.
         GameType.KnowYourOnions,
         // Hidden crystals: what was a good call depends on what nobody could see.
@@ -125,6 +125,7 @@ public sealed class GameReviewer(IGameRules rules)
     /// <summary>The verdict on one move, or null if it was fine (or the search couldn't tell in time).</summary>
     public MoveReview? ReviewMove(int index, Board board, Player mover, (int From, int To) played)
     {
+        if (board.Players != 2) return null;
         if (rules is SenterejRules senterej && !senterej.CanLookAhead(board)) return null;
         if (rules is HighsteadRules && !HighsteadRules.CanLookAhead(board)) return null;
         if (rules is OmwesoRules && !OmwesoRules.CanLookAhead(board)) return null;

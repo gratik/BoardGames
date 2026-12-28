@@ -81,6 +81,7 @@ public sealed class HintExplainer(IGameRules rules)
 
     private string? Reason(Board board, Board after, Player me, Func<Board, Player, bool>? inCheck)
     {
+        if (rules is ChineseCheckersRules && board.Players != 2) return ComputersChoice;
         var them = me == Player.X ? Player.O : Player.X;
         var result = rules.CheckResult(after, them);
         if (result == WinFor(me)) return "This wins the game.";

@@ -199,6 +199,22 @@ public sealed class ChineseCheckersRules : IGameRules, IAiMoveProvider
         return (Math.Abs(dq) + Math.Abs(dr) + Math.Abs(dq + dr)) / 2;
     }
 
+    /// <summary>Steps all of <paramref name="p"/>'s marbles still need to reach currently empty goal holes.</summary>
+    public static int StepsToGoal(Board board, Player p)
+    {
+        if (board.Players != 2 || SeatOf(p, board.Players) < 0) return 0;
+        var goal = GoalOf(p, board.Players);
+        var open = goal.Where(i => board[i] == Player.None).ToArray();
+        int total = 0;
+        foreach (var i in Holes)
+        {
+            if (board[i] != p || goal.Contains(i)) continue;
+            if (open.Length == 0) continue;
+            total += open.Min(h => HexDistance(i, h));
+        }
+        return total;
+    }
+
     /// <summary>The first player to fill their goal point, or None.</summary>
     private static Player Winner(Board board) =>
         PlayerTurns.InPlay(board.Players).FirstOrDefault(p => HasWon(board, p));
