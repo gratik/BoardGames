@@ -1,11 +1,14 @@
 // Makes the pictures on the start screen's Handhelds tab. Run the app first, then:
-//   cd tools/render-previews && npm install && node render-handhelds.mjs [url]
+//   cd tools/render-previews && npm install && node render-handhelds.mjs [url] [game ...]
 // Each game's `still` lists the segments to light.
 import { chromium } from 'playwright-core';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const site = process.argv[2] ?? 'http://localhost:5199';
+/** Name games after the address to make only their pictures. */
+const only = process.argv.slice(3);
+const wanted = (id) => !only.length || only.includes(id);
 const OUT = fileURLToPath(new URL('../../src/BoardGames.App/wwwroot/images/previews/handhelds/', import.meta.url));
 
 await mkdir(OUT, { recursive: true });
@@ -30,7 +33,7 @@ async function save(id) {
     console.log(id);
 }
 
-for (const id of ids) {
+for (const id of ids.filter(wanted)) {
     await page.evaluate(async (wanted) => {
         const { GAMES } = await import('/handhelds/games.js');
         const { Screen } = await import('/handhelds/lcd.js');
@@ -38,7 +41,7 @@ for (const id of ids) {
         // Two screens are taller than the picture, so they stand in the middle of the handheld's own colour.
         document.body.innerHTML = `<div id="picture" style="width:1280px;height:800px;display:grid;place-items:center;background:${game.plate}">
             <svg id="screen" style="width:auto;height:${game.screens === 2 ? 776 : 800}px;border-radius:0"></svg></div>`;
-        new Screen(document.getElementById('screen'), game).show([...Screen.number(147), 'miss-0', ...game.still]);
+        new Screen(document.getElementById('screen'), game).show([...(game.target ? Screen.duel(42, 38) : [...Screen.number(147), 'miss-0']), ...game.still]);
     }, id);
     await save(id);
 }
@@ -46,7 +49,7 @@ for (const id of ids) {
 // The tabletops: their glowing display, filling the picture.
 await page.goto(`${site}/tabletops/index.html`);
 const tables = await page.evaluate(async () => (await import('/tabletops/games.js')).GAMES.map((g) => g.id));
-for (const id of tables) {
+for (const id of tables.filter(wanted)) {
     await page.evaluate(async (wanted) => {
         const { GAMES } = await import('/tabletops/games.js');
         const { Glow } = await import('/tabletops/glow.js');

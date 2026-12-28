@@ -16,11 +16,11 @@ export const ellipse = (x, y, rx, ry, fill) => `<ellipse cx="${x}" cy="${y}" rx=
 export const path = (d, fill, stroke = '', width = 0) => `<path d="${d}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"` : ''}/>`;
 
 // The seven bars of a digit, in a box 16 by 30.
-const BARS = {
+export const BARS = {
     a: 'M2 0H14L11 4H5Z', b: 'M16 1V14L12 12V5Z', c: 'M16 16V29L12 25V18Z', d: 'M2 30H14L11 26H5Z',
     e: 'M0 16V29L4 25V18Z', f: 'M0 1V14L4 12V5Z', g: 'M2 15L5 13H11L14 15 11 17H5Z',
 };
-const DIGITS = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+export const DIGITS = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
 
 /** Segments for a small number of a game's own, somewhere on its screen; numberLit says which to light. */
 export function numberSegments(name, x, y, count) {
@@ -67,6 +67,10 @@ export class Screen {
     /** Segments for a number, with no leading noughts. */
     static number(n) {
         return bars(String(Math.min(n, 9999)).padStart(4));
+    }
+
+    static duel(left, right) {
+        return bars(String(left).padStart(2, '0') + String(right).padStart(2, '0'));
     }
 
     /** Segments for a time of day. */

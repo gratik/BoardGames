@@ -4,7 +4,6 @@ import { ink, gap, ellipse, line, limb, path } from '../lcd.js';
 // A treehouse full of jam. Squirrels come along the two branches and bear cubs up the two ladders.
 const LAST = { u: 3, l: 4 };
 const CORNERS = ['ul', 'ur', 'll', 'lr'];
-const WATER = 3;
 const SPRAY_MS = 260;
 // Where a raider on the left stands at each step; the right side is the mirror image.
 const PLACES = { u: [[17, 112], [56, 112], [95, 112], [134, 112]], l: [[10, 290], [41, 274], [72, 258], [103, 242], [134, 226]] };
@@ -19,13 +18,16 @@ class JamRaid extends Game {
         this.restart();
     }
 
+    /** In Game A nobody comes from one of the corners, and after a miss it is another one. */
     restart() {
+        this.quiet = this.mode === 'a' ? this.pick(CORNERS.filter((c) => c !== this.quiet)) : undefined;
         this.raiders = [];
-        this.water = WATER;
         this.rest = 1;
     }
 
-    beatMs() { return this.pace(840, 240); }
+    beatMs() { return this.pace(this.mode === 'b' ? 780 : 840, 240); }
+
+    get chanceMs() { return 40000; }
 
     passing(ms) { this.wet = Math.max(0, this.wet - ms); }
 
@@ -36,21 +38,20 @@ class JamRaid extends Game {
             this.miss([`raider-${thief.corner}-${thief.step}`, `jar-${thief.corner}`]);
             return;
         }
-        this.water = Math.min(WATER, this.water + 1);
         for (const r of this.raiders) r.step++;
         if (this.raiders.length) this.sounds.push('tick');
         this.arrive();
     }
 
     /** Whether someone may be `at` beats from the jam in this corner, next to the others on their way. */
-    room(corner, at, others = this.raiders) {
+    room(corner, at) {
         const apart = this.mode === 'b' || this.score >= 200 ? 1 : 2;
-        return others.every((r) => Math.abs(last(r.corner) - r.step - at) >= (r.corner === corner ? 2 : apart));
+        return this.raiders.every((r) => Math.abs(last(r.corner) - r.step - at) >= (r.corner === corner ? 2 : apart));
     }
 
     arrive() {
         if (this.rest-- > 0 || this.raiders.length >= this.crowd(2, 4)) return;
-        const free = CORNERS.filter((c) => this.room(c, last(c)));
+        const free = CORNERS.filter((c) => c !== this.quiet && this.room(c, last(c)));
         if (free.length === 0) return;
         this.raiders.push({ corner: this.pick(free), step: 0 });
         this.rest = 1 + Math.floor(this.rng() * 3);
@@ -58,29 +59,20 @@ class JamRaid extends Game {
 
     button(corner) {
         this.corner = corner;
-        if (this.water === 0) { this.sounds.push('tick'); return; }
-        this.water--;
         this.wet = SPRAY_MS;
-        const end = last(corner);
-        for (const r of this.raiders.filter((x) => x.corner === corner && x.step >= end - 1)) {
-            const others = this.raiders.filter((x) => x !== r);
-            // Too early in Game B: it slides back down and comes again, when there is room for it.
-            const back = r.step === end || this.mode === 'a' ? undefined
-                : [2, 3, 1].find((n) => r.step >= n && this.room(corner, end - r.step + n, others));
-            if (back) { r.step -= back; continue; }
-            this.raiders = others;
-            this.point(r.step === end ? 2 : 1);
-        }
+        const close = this.raiders.find((r) => r.corner === corner && r.step === last(corner));
+        if (!close) return;
+        this.raiders = this.raiders.filter((r) => r !== close);
+        this.point(this.chance > 0 ? 5 : 2);
     }
 
     lit() {
         return [`rabbit-${this.corner}`, ...(this.wet > 0 ? [`spray-${this.corner}`] : []),
-            ...Array.from({ length: this.water }, (_, i) => `water-${i}`),
             ...this.raiders.map((r) => `raider-${r.corner}-${r.step}`)];
     }
 
     advise() {
-        return this.water > 0 ? this.raiders.find((r) => r.step === last(r.corner))?.corner ?? null : null;
+        return this.raiders.find((r) => r.step === last(r.corner))?.corner ?? null;
     }
 }
 
@@ -131,7 +123,6 @@ function art() {
             segments[`jar-${row}${side}`] = jar(mirror(x + 2), y - (row === 'u' ? 42 : 50));
         }
     }
-    for (let i = 0; i < WATER; i++) segments[`water-${i}`] = at(218 + i * 22, 40, ink('M0-16C5-8 8-4 8 1 8 6 4 9 0 9-4 9-8 6-8 1-8-4-5-8 0-16Z') + gap('M-4 0h2.500v5H-4z'));
 
     const ladder = (m) => {
         const f = (x) => (m ? 480 - x : x);
@@ -162,12 +153,12 @@ export default {
     missMark: jar(12, 24),
     how: [
         'Squirrels run along the branches and bear cubs climb the ladders. They all want jam.',
-        'Press a corner and the rabbit turns there and waters whoever is close.',
-        'Wait until a raider is on the last step for 2 points. One step sooner scores 1.',
-        'The can holds three splashes, and one runs back in on every beat. A jar gone is a miss, and three end the game.',
+        'Press a corner and the rabbit turns there with the watering can. Press it again to water it again.',
+        'Splash a raider on the last step to chase it off for 2 points. Any sooner and it’s out of reach.',
+        'Get to 200 or 500 without a miss and each scores 5 for a while. A jar gone is a miss, and three end the game.',
     ],
-    games: { a: 'One wet raider is one less', b: 'Splash too soon and it comes back' },
-    still: ['rabbit-ll', 'spray-ll', 'water-0', 'water-1', 'raider-ll-4', 'raider-ul-1', 'raider-ur-2', 'raider-lr-1'],
+    games: { a: 'They come from three sides', b: 'They come from all four, and sooner get quick' },
+    still: ['rabbit-ll', 'spray-ll', 'raider-ll-4', 'raider-ul-1', 'raider-ur-2', 'raider-lr-1'],
     create: (options) => new JamRaid(options),
     art,
 };

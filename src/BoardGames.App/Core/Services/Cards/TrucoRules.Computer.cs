@@ -19,8 +19,11 @@ public sealed partial class TrucoRules
         int[] n = t.Numbers;
         var h = t.Hands[me];
         bool hard = level == Difficulty.Hard, easy = level == Difficulty.Easy;
+        bool brazil = Brazil(t); // each raise costs three points there, so Hard is choosier
         if (t.Stage == FlorStage) return DecideFlor(t, moves, easy, rng);
         if (t.Stage == AskStage) return DecideAsk(t, moves, easy, rng);
+        if (t.Stage == ElevenStage) return DecideEleven(t, easy, hard, rng);
+        if (Iron(t)) return moves[0];
         // Always tell: signs for some hands only would give those hands away.
         if (signals && moves.Contains(Signal)) return Signal;
         int need = Target(t) - t.Score(side), danger = Target(t) - t.Score(1 - side);
@@ -37,13 +40,13 @@ public sealed partial class TrucoRules
         if (t.Stage != PlayCard || moves.Contains(Raise))
         {
             double p = Estimate(t, rng, hard ? 32 : easy ? 4 : 10, compare);
-            int cost = compare ? Math.Max(1, n[Previous]) : n[Worth];
-            int stake = compare ? n[Offer] : cost + 1;
+            int cost = compare ? Math.Max(1, n[Previous]) : Stake(t, n[Worth]);
+            int stake = compare ? n[Offer] : Stake(t, n[Worth] + 1);
             if (t.Stage != PlayCard)
             {
                 // Refusal loses cost for certain. Compare with the capped gain/loss of seeing.
                 double gain = Math.Min(need, stake), loss = Math.Min(danger, stake);
-                double margin = easy ? .28 : hard ? .02 : .14;
+                double margin = easy ? .28 : hard ? brazil ? .08 : .02 : .14;
                 if (!(hard && danger <= cost) && (p - margin) * (gain + loss) < loss - cost) return Refuse;
                 if (compare)
                 {
@@ -54,8 +57,8 @@ public sealed partial class TrucoRules
                 }
             }
             if (moves.Contains(Raise) && need > (t.Stage == Answer ? stake : cost) &&
-                (p > (easy ? .88 : hard ? .59 : .73) ||
-                 hard && danger > stake && p < .32 && rng.Next(15) == 0)) return Raise;
+                (p > (easy ? .88 : hard ? brazil ? .8 : .59 : .73) ||
+                 hard && danger > stake && p < .32 && rng.Next(brazil ? 60 : 15) == 0)) return Raise;
             if (t.Stage == Answer) return Accept;
         }
         if (easy) return h[rng.Next(h.Count)];
@@ -63,18 +66,20 @@ public sealed partial class TrucoRules
         if (!t.TrickFull)
             foreach (var (s, c) in t.Trick())
             {
-                if (Rank(c) > high) { high = Rank(c); bestSide = s % 2; }
-                else if (Rank(c) == high && bestSide != s % 2) bestSide = -1;
+                if (Value(c) > high) { high = Value(c); bestSide = s % 2; }
+                else if (Value(c) == high && bestSide != s % 2) bestSide = -1;
             }
-        if (high == 0) return h.MaxBy(Rank);
-        if (hard && bestSide == side) return h.MinBy(Rank);
+        if (high == 0) return h.MaxBy(Value);
+        if (hard && bestSide == side) return h.MinBy(Value);
         int win = -1;
         foreach (int c in h)
-            if (Rank(c) > high && (win < 0 || Rank(c) < Rank(win))) win = c;
-        if (win >= 0) return hard ? win : h.MaxBy(Rank);
+            if (Value(c) > high && (win < 0 || Value(c) < Value(win))) win = c;
+        if (win >= 0) return hard ? win : h.MaxBy(Value);
         if (hard && n[Results] == side + 1)
-            foreach (int c in h) if (Rank(c) == high) return c;
-        return h.MinBy(Rank);
+            foreach (int c in h) if (Value(c) == high) return c;
+        return h.MinBy(Value);
+    
+        int Value(int c) => Rank(t, c);
     }
 
     // Each seat's three slots hold public plays first, then the unknown remainder.
@@ -87,6 +92,7 @@ public sealed partial class TrucoRules
         int[] n = t.Numbers;
         foreach (int c in Deck)
         {
+            if (c == t.Turned) continue;
             int s = t.Where[c] - 1;
             if (s >= 0) cards[3 * s + used[s]++] = c;
             else if (!t.Hands[me].Contains(c)) pool[size++] = c;
@@ -94,7 +100,7 @@ public sealed partial class TrucoRules
         int at = 3 * me + used[me];
         foreach (int c in t.Hands[me]) cards[at++] = c;
         int[] seats = [.. Seats(t)];
-        double wins = 0, total = 0;
+        double wins = 0, total = 0, doubt = Brazil(t) && samples >= 32 ? .1 : .3; // that a caller holds little
         for (int attempt = 0, count = 0; attempt < samples * 4 && count < samples; attempt++)
         {
             int left = size, best = -1, winner = -1, spoken = -1, leadingSide = -1;
@@ -132,13 +138,14 @@ public sealed partial class TrucoRules
                 if (s == me) continue;
                 if ((n[Bidders] & (1 << s)) != 0 && value < 25) weight *= .18;
                 if ((n[Passed] & (1 << s)) != 0 && value >= 27) weight *= .25;
-                if ((n[Challengers] & (1 << s)) != 0 && Rank(hand[0]) + Rank(hand[1]) + Rank(hand[2]) < 20) weight *= .3;
+                if ((n[Challengers] & (1 << s)) != 0 && Rank(t, hand[0]) + Rank(t, hand[1]) + Rank(t, hand[2]) < 20) weight *= doubt;
             }
             if (weight == 0 || n[Best] != 0 && winner + 1 != n[Best]) continue;
             count++;
             total += weight;
             int side = compare ? winner % 2 : Forecast(t, cards, used);
             if (side == me % 2) wins += weight;
+            else if (side < 0) wins += weight / 2;
         }
         return total == 0 ? .5 : wins / total;
     }
@@ -157,13 +164,13 @@ public sealed partial class TrucoRules
                 if (used[s] <= k)
                     for (int j = k + 1; j < 3; j++)
                     {
-                        int a = Rank(h[pick]), b = Rank(h[j]);
+                        int a = Rank(t, h[pick]), b = Rank(t, h[j]);
                         bool change = high == 0 ? b > a : winner == s % 2 ? b < a :
                             (a > high) != (b > high) ? b > high : b < a;
                         if (change) pick = j;
                     }
                 (h[k], h[pick]) = (h[pick], h[k]);
-                int rank = Rank(h[k]);
+                int rank = Rank(t, h[k]);
                 if (rank > high) { high = rank; winner = s % 2; next = s; }
                 else if (rank == high && winner != s % 2) winner = -1;
             }
@@ -175,6 +182,6 @@ public sealed partial class TrucoRules
                 if (first >= 0) return first;
             }
         }
-        return t.Next(t.Dealer) % 2;
+        return Brazil(t) ? -1 : t.Next(t.Dealer) % 2;
     }
 }

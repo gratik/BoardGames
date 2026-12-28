@@ -12,8 +12,8 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
 }
 
 /// <summary>
-/// The handheld games. They are for one player against the clock and run wholly in the browser, so they are not
-/// in <see cref="Models.GameCatalog"/>: they have no turns, no board and no computer player.
+/// The handheld games. They run wholly in the browser, so they are not
+/// in <see cref="Models.GameCatalog"/>: they have no board or turns.
 /// </summary>
 public static class HandheldCatalog
 {
@@ -33,16 +33,23 @@ public static class HandheldCatalog
         new("rainbows-end", "Rainbow’s End", "One sun, one cloud and five flowers with opinions about the weather."),
         new("dandelion-drop", "Dandelion Drop", "Mice under dandelion clocks, a frog in a walnut shell and a pond with a pike in it."),
         new("short-order", "Short Order", "One frying pan, breakfast in the air and a heron at the window."),
-        new("hippo-post", "Hippo Post", "Parcels over the river, letters back, and five hippos to step on."),
+        new("hippo-post", "Hippo Post", "Parcels over the river, and five hippos to step on."),
         new("flea-circus", "Flea Circus", "Leaping fleas, two patient dogs and a mouse with a cushion."),
         new("jam-raid", "Jam Raid", "A treehouse full of jam, four ways in, and a rabbit with a watering can."),
-        new("goats-to-bed", "Goats to Bed", "Three bunks, three goats who aren’t tired, and two pillows to stop them."),
+        new("goats-to-bed", "Goats to Bed", "Three bunks, goats who aren’t tired, and two pillows to stop them."),
         new("kettles-on", "Kettle’s On", "Four kettles, two floors, one butler, and nobody likes it when they whistle."),
         new("popcorn-night", "Popcorn Night", "The pan has no lid, the film has started, and two hamsters have a bowl each."),
         new("cheese-oclock", "Cheese O’Clock", "A vole, a tall clock, and cogs that won’t stay still."),
         new("acorn-alley", "Acorn Alley", "A squirrel’s pinball: two paddles, three toadstools and five acorns to light."),
         new("exact-change", "Exact Change", "Coins on a belt, a queue at the till, and nobody has all day."),
         new("magpies-table", "The Magpie’s Table", "Blackjack for buttons, against a dealer who likes shiny things."),
+        new("mind-the-cat", "Mind the Cat", "A mouse, a fridge full of cheese, and a cat on the shelf who pushes things off."),
+        new("snow-business", "Snow Business", "Three seals, no end of snowballs, and a penguin with a bat."),
+        new("free-range", "Free Range", "A barn, a hen behind four locks, and a chick who can climb."),
+        new("cups-and-sorcery", "Cups and Sorcery", "A newt, a pointed hat, and three things that mustn’t be dropped."),
+        new("octopus-ahoy", "Octopus Ahoy", "The harbour master has eight arms. Can you keep up with four of them?"),
+        new("pie-noon", "Pie Noon", "Two raccoons face off on Bakery Street. Who gets a face full of custard?"),
+        new("spill-the-beans", "Spill the Beans", "A mole runs the roastery. Can you fill the sacks without waking the walruses?"),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>

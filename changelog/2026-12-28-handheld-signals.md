@@ -1,0 +1,2 @@
+- New: Repeat the harbour signals in Octopus Ahoy
+- New: Play Pie Noon against the machine or a friend on the same screen

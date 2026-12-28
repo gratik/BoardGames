@@ -25,7 +25,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 - [ ] **The Magpie's Table** (blackjack on the handheld): splitting pairs, and insurance against the dealer's ace.
 - [ ] **Kalik**. Teams of four or five, if the site supports more seats than six.
-- [ ] **Truco**. Add betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
+- [ ] **Truco**. Add betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazil's Mineiro and Gaúcho games. In Truco Paulista, also let partners look at each other's cards before they answer.
 - [ ] **Mus**. Encaje for three or five and a partner raising after a see.
 - [ ] **Orchard Echo**: clues outside the built-in dictionary.
 - [ ] **Firebreak** (2026-12-28). By design, each reveal resolves the whole flare chain before anyone can play another event.
@@ -87,12 +87,12 @@ One screen:
 | | Original | Ours | What kind of play is wanted |
 |---|---|---|---|
 | ✓ | Ball (1980) | **Hot Potatoes** |  |
-|   | Flagman (1980) | none yet | repeat a growing pattern |
+| ✓ | Flagman (1980) | **Octopus Ahoy** |  |
 | ✓ | Vermin (1980) | **Cabbage Patrol** |  |
 | ✓ | Fire (1980) | **Flying Lessons** |  |
-|   | Judge (1980) | none yet | two players, higher number attacks and lower flees |
+| ✓ | Judge (1980) | **Pie Noon** |  |
 | ✓ | Manhole (1981) | **Beaver Bridge** |  |
-|   | Helmet (1981) | none yet | dash to the house between falling tools |
+| ✓ | Helmet (1981) | **Mind the Cat** |  |
 | ✓ | Lion (1981) | **Goats to Bed** |  |
 | ✓ | Parachute (1981) | **Dandelion Drop** |  |
 | ✓ | Octopus (1981) | **Honey Heist** |  |
@@ -101,11 +101,11 @@ One screen:
 | ✓ | Egg (1981) | **Windfall** |  |
 | ✓ | Turtle Bridge (1982) | **Hippo Post** |  |
 | ✓ | Fire Attack (1982) | **Jam Raid** |  |
-|   | Snoopy Tennis (1982) | none yet | hit the ball back from three heights |
-|   | Donkey Kong Jr. (1982) | none yet | climb and grab the key (?) |
-|   | Mario's Cement Factory (1983) | none yet | lifts and hoppers (?) |
+| ✓ | Snoopy Tennis (1982) | **Snow Business** |  |
+| ✓ | Donkey Kong Jr. (1982) | **Free Range** |  |
+| ✓ | Mario's Cement Factory (1983) | **Spill the Beans** |  |
 | ✓ | Tropical Fish (1985) | **Flea Circus** |  |
-|   | Mario the Juggler (1991) | none yet | Ball with more to juggle |
+| ✓ | Mario the Juggler (1991) | **Cups and Sorcery** |  |
 
 Two screens:
 

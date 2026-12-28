@@ -1,6 +1,6 @@
 # Handhelds and tabletops
 
-Our own versions of the pocket LCD games of the 1980s: one player against the clock, two (or four) buttons, three misses. They borrow how a game plays; the names, stories and drawings are ours. Some, such as Low Tide, are new games altogether; those have no `like`.
+Our own versions of the pocket LCD games of the 1980s: most have one player against the clock, two or four buttons and three misses. They borrow how a game plays; the names, stories and drawings are ours. Some, such as Low Tide, are new games altogether; those have no `like`.
 
 They are **not** board games to the app. They have no turns, so they are not in `GameCatalog` and have no `IGameRules`. They run wholly in the browser on a plain page of their own (`wwwroot/handhelds/index.html`), outside Blazor, so a dropped connection can't interrupt one. The start screen's **Handhelds & tabletops** tab (`HandheldShelf.razor`) links to them with `target="_top"`, or Blazor's router would take the click.
 
@@ -16,14 +16,24 @@ They are **not** board games to the app. They have no turns, so they are not in 
 
 - **Beats.** Things jump from one printed place to the next every `beatMs()`. `pace(slow, quick)` shortens it with the score and eases off after each hundred. `crowd(few, many)` says how many things may be on the move.
 - **Catching is kind.** A thing that has come down waits a whole beat, and is caught if you are there at any point in it.
-- **Never unfair.** Before anything new sets off, `reachable` checks that everything it will need leaves time to get there from everything already coming. Where one thing depends on another (a tilting plank, waves and shells), `wayThrough` searches ahead for a way to do it all with one move a beat instead. A test plays each game to 1,200 points with a quick player who must never miss.
+- **Never unfair.** Before anything new sets off, `reachable` checks that everything it will need leaves time to get there from everything already coming. Where one thing depends on another (a tilting plank, waves and shells), `wayThrough` searches ahead for a way to do it all with one move a beat instead. A test plays each ordinary score game to 1,200 points with a quick player who must never miss.
 - **Misses** hold everything still for a second and a half and flash what happened. Three end the game; all are forgiven at 200 and 500.
 - **`advise()`** says which button a good player would press now, or null. The demo behind the clock uses it, and so do the tests.
 - **Every place is a segment.** Everything that can ever show is drawn once and shows faintly when off, so `lit()` just lists ids. Tests check that every id lit is drawn and that everything drawn can show.
 
 ## Buttons
 
-A game has two buttons (`left`, `right`) unless it says `pad: 'corners'`, which gives it four: `ul`, `ll`, `ur`, `lr` (upper or lower, left or right). A corner game keeps where it is in `this.corner`, so that the arrow keys can change the side or the height alone. Two more ways to use four buttons: `pad: 'lifts'` for two workers who go up and down, one each side, and `pad: 'rows'` for an upper and a lower row that slide left and right. The buttons have the same four names. The console handles buttons, keys and taps for them all.
+A game has two buttons (`left`, `right`) unless it says `pad: 'corners'`, which gives it four: `ul`, `ll`, `ur`, `lr` (upper or lower, left or right). A corner game keeps where it is in `this.corner`, so that the arrow keys can change the side or the height alone. Two more ways to use four buttons: `pad: 'lifts'` for two workers who go up and down, one each side, and `pad: 'rows'` for an upper and a lower row that slide left and right. The buttons have the same four names. `pad: 'bat'` is for one player with a swing: `up`, `down` and `hit`. `pad: 'arrows'` is for one who goes every way: `left`, `right`, `up` and `down`. The console handles buttons, keys and taps for them all.
+
+Some originals have a lucky spell at 200 and 500 points for a player without a miss. A game gets one with `get chanceMs()`, and does what it likes while `this.chance` is above 0. The score blinks meanwhile. With misses, they are forgiven instead, as in every game. A game whose original forgave at other scores says so with `get forgivenAt()`, and with `forgiven`, the line for the page. One that scores by the ten sets `get progress()`, or it would speed up ten times too soon.
+
+Spill the Beans uses `pad: 'pull'`. The left thumb moves the mole and the right thumb pulls. The arrow keys move and Enter pulls. Space still pauses. Tap the middle third to pull. The game checks the lift route to the handles before sending beans to a full hopper. Each pair of scoops visits both sides in random order.
+
+With `arrows: false`, corners only take direct presses (Q, A, P and L). The memory game sets `memory: true`. It counts three misses across all rows without forgiveness. Tests play whole growing rows in Game A and go to 1,200 in Game B.
+
+Pie Noon sets `pad: 'duel'` and `target: 99`. W and S play the left baker. Up and Down play the right one. Both sides play the left baker in Game A. Each pointer acts on contact. The first choice on each side stands. Early choices take effect together when the signs appear. A simultaneous dodge beats a throw on different numbers. On matching numbers, throws within 32 ms score 1 point each. Two simultaneous mistakes pay both players. A guess before the signs go up scores 2 if it is right and gives away 3 if it is wrong (our own rule: at the ordinary prices, throwing blind every time won every game). Both can reach 99 together for a draw.
+
+`Screen.duel` gives each baker two clock digits. Omit `misses` from the drawing to leave out the marks. The game ends at the target. Tests check the race instead of three misses. `Game.record` normally returns the score. Pie Noon returns the winning margin for a solo win and null otherwise.
 
 A card table (`pad: 'cards'`) has buttons with words on them. A game that turns on luck says `luck: true`: it has no misses, and the tests for quick players leave it out, so it needs tests of its own.
 

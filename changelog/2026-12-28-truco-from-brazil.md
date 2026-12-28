@@ -1,0 +1,1 @@
+- New: Truco has a Brazilian rule set, Truco Paulista, where a turned-up card decides the trumps
