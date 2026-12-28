@@ -12,10 +12,17 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     public override Pack Pack => Pack.Latin;
     protected override bool PlaysWith(int players) => players is 2 or 4;
     protected override bool Partners(int players) => players == 4;
-    public static readonly string[] Variants = ["Argentina, without Flor", "Argentina, with Flor", "Paraguay, with Flor (to 20)"];
+    public static readonly string[] Variants = ["Argentina, without Flor", "Argentina, with Flor", "Paraguay, with Flor (to 20)",
+        "Argentina, with Flor, best of three games"];
     public static int Target(CardTable t) => t.Variant == 2 ? 20 : 30;
-    protected override int Winner(CardTable t) => t.Score(0) >= Target(t) ? 0 : t.Score(1) >= Target(t) ? 1 : -1;
-    protected override double Value(CardTable t, int seat) => t.Score(seat % 2) - t.Score(1 - seat % 2);
+    /// <summary>The best of three games: the games won stand in the third and fourth score.</summary>
+    private static bool Match(CardTable t) => t.Variant == 3;
+    private static int GameWinner(CardTable t) => t.Score(0) >= Target(t) ? 0 : t.Score(1) >= Target(t) ? 1 : -1;
+    protected override int Winner(CardTable t) => Match(t)
+        ? t.Score(2) >= 2 ? 0 : t.Score(3) >= 2 ? 1 : -1
+        : GameWinner(t);
+    protected override double Value(CardTable t, int seat) =>
+        t.Score(seat % 2) - t.Score(1 - seat % 2) + (Match(t) ? 30 * (t.Score(2 + seat % 2) - t.Score(3 - seat % 2)) : 0);
 
     public const int PlayCard = 1, Answer = 2, Compare = 3;
     public const int Raise = 100, Accept = 101, Refuse = 102, Envido = 103, Real = 104, Falta = 105;
@@ -28,6 +35,11 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
 
     protected override void DealHand(CardTable t, Random rng)
     {
+        if (Match(t) && GameWinner(t) >= 0)
+        {
+            t.SetScore(0, 0);
+            t.SetScore(1, 0);
+        }
         t.Stage = PlayCard;
         t.Turn = t.Leader = t.Next(t.Dealer);
         t.Numbers[Worth] = 1;
@@ -63,8 +75,10 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         List<int> moves = t.Stage == PlayCard ? [.. t.Hands[t.Turn]] : [Accept, Refuse];
         if (t.Stage == Compare)
         {
-            if (n[Call] == Envido && n[Offer] == 2) moves.Add(Envido);
-            if (n[Call] == Envido) moves.Add(Real);
+            // Paraguay's bids are two Envidos and a Real envido. Argentina's go on until the points decide the game anyway.
+            bool more = t.Variant != 2 && n[Offer] < Amount(t, Falta);
+            if (n[Call] == Envido && (more || n[Offer] == 2)) moves.Add(Envido);
+            if (n[Call] == Envido || n[Call] == Real && more) moves.Add(Real);
             if (n[Call] != Falta) moves.Add(Falta);
             return moves;
         }
@@ -118,7 +132,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
             t.AddScore(winner, n[Paid]);
             t.Stage = n[ReturnStage];
             t.Turn = n[ReturnSeat];
-            if (Winner(t) >= 0) Finish(t);
+            if (GameWinner(t) >= 0) Finish(t);
             return;
         }
         if (code == Refuse) { Finish(t, 1 - side); return; }
@@ -174,6 +188,8 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
             n[HandSide] = side + 1;
             t.AddScore(side, n[Worth]);
         }
+        if (Match(t) && GameWinner(t) is >= 0 and var gameWinner)
+            t.AddScore(gameWinner + 2, 1);
         if (n[FlorSeat] > 0) { ShowFlor(t); return; }
         int s = n[Best] - 1;
         if (s < 0) return;
@@ -250,6 +266,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         _ => "Tap a card or call."
     };
     protected override string ScoreText(CardTable t, Func<int, string> name) =>
+        (Match(t) ? $"{t.Score(2)}–{t.Score(3)} in games · " : "") +
         $"{t.Score(0)}–{t.Score(1)} · Hand {t.Numbers[Worth]}.";
     protected override string HandText(CardTable t, Func<int, string> name) =>
         FlorText(t, name) + (t.Numbers[HandSide] == 0 ? t.Numbers[FlorPaid] > 0 ? "That decided the game." : "Envido decided the game." :

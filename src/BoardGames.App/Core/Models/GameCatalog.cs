@@ -613,7 +613,7 @@ public static class GameCatalog
             PlayerCounts: SuecaRules.PlayerCounts),
         new(GameType.Truco, "Truco", typeof(TrucoRules), CardRules.Size,
             FirstSide: "First dealer", SecondSide: "Second seat",
-            Icon: "🃏", Tagline: "Bluff over three tricks and bet on a pair of the same suit",
+            Icon: "🃏", Tagline: "Bluff over three tricks, bet on Envido or Flor, and play one game or a best of three",
             PlayerCounts: [2, 4],
             Variants: TrucoRules.Variants.Select(v => new GameVariant(v, CardRules.Size)).ToList()),
         new(GameType.Mus, "Mus", typeof(MusRules), CardRules.Size,

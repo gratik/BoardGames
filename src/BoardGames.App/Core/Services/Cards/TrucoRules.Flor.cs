@@ -117,7 +117,7 @@ public sealed partial class TrucoRules
         t.AddScore(side, points);
         t.Stage = PlayCard;
         t.Turn = t.Leader;
-        if (Winner(t) >= 0) Finish(t);
+        if (GameWinner(t) >= 0) Finish(t);
     }
 
     /// <summary>At the end of the hand the Flor that scored is laid out, including cards played earlier.</summary>

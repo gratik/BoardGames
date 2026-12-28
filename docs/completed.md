@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Truco, longer bidding and matches** (2026-12-28): in Argentina's rule sets Envido and Real envido can be raised again and again, and a fourth rule set plays the best of three games.
 - [x] **British spellings in Letter Maze** (2026-12-28): 1,623 of them, such as COLOURFUL and KILOMETRE, for people and the computer. Saved games and the letters of a given seed stay as they were.
 - [x] **Mus, ten kings and six players** (2026-12-28): Eibar's two jokers, each fixed as a king or an ace when hands open, and two teams of three.
 - [x] **Mus, fresh cards went to the wrong hand** (2026-12-28): a discard replaced the next player's cards. New games are right; games already under way keep the old behaviour so that their moves replay the same.

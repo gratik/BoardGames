@@ -93,6 +93,18 @@ public class TrucoFlorTests
     }
 
     [Fact]
+    public void AFlorCanWinABestOfThreeGame()
+    {
+        var t = Table(3, High, None);
+        t.SetScore(0, 28);
+        Play(t, Flor);
+        Assert.Equal(CardRules.DealStage, t.Stage);
+        Assert.Equal(31, t.Score(0));
+        Assert.Equal(1, t.Score(2));
+        Assert.Equal(0, t.Score(3));
+    }
+
+    [Fact]
     public void EqualFloresGoToTheMano() => Assert.Equal((0, 6), Scores(Play(Table(1, High, "5C 6C 7C"), Flor, Flor, LetStand)));
 
     [Fact]
@@ -148,6 +160,8 @@ public class TrucoFlorTests
     }
 
     [Theory]
+    [InlineData(0, 2)]
+    [InlineData(0, 4)]
     [InlineData(1, 2)]
     [InlineData(1, 4)]
     [InlineData(2, 2)]

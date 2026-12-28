@@ -13,7 +13,7 @@ namespace BoardGames.Tests.Core.Cards;
 public class TrucoRulesTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private readonly TrucoRules rules = new(new Random(312));
-    private CardTable Deal(int players = 2) => Read(Dealt(rules, players));
+    private CardTable Deal(int players = 2, int variant = 0) => Read(Dealt(rules, players, variant));
 
     private void Play(CardTable t, params int[] codes)
     {
@@ -92,9 +92,17 @@ public class TrucoRulesTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.DoesNotContain(Raise, rules.Moves(later));
     }
 
-    [Fact]
-    public void EnvidoLadder()
+    /// <summary>Every way the bidding can go: what can be answered, and what each bid is worth accepted and refused.</summary>
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 0)]
+    [InlineData(2, 0)]
+    [InlineData(3, 0)]
+    [InlineData(0, 25)]
+    [InlineData(2, 18)]
+    public void EnvidoLadder(int variant, int ahead)
     {
+        int need = Target(Deal(2, variant)) - ahead;
         void Check(CardTable t, int accepted, params int[] calls)
         {
             Assert.Equal(calls, rules.Moves(t).Where(c => c >= Envido));
@@ -102,15 +110,17 @@ public class TrucoRulesTests(Xunit.Abstractions.ITestOutputHelper output)
             {
                 var a = t.Clone();
                 Play(a, call);
-                int stake = call == Falta ? 30 : accepted + (call == Real ? 3 : 2);
+                int stake = call == Falta ? need : accepted + (call == Real ? 3 : 2);
                 var b = a.Clone();
                 Play(b, Refuse);
-                Assert.Equal(Math.Max(1, accepted), b.Score(t.Turn % 2));
+                Assert.Equal(Math.Max(1, accepted), b.Score(t.Turn % 2) - t.Score(t.Turn % 2));
                 Assert.Equal(0, b.Numbers[Best]);
+                bool more = variant == 2 ? stake == 2 : stake < need; // Paraguay: a second Envido, and one Real envido
                 Check(a, stake, call switch
                 {
-                    Envido when stake == 2 => [Envido, Real, Falta],
+                    Envido when more => [Envido, Real, Falta],
                     Envido => [Real, Falta],
+                    Real when more && variant != 2 => [Real, Falta],
                     Real => [Falta],
                     _ => []
                 });
@@ -121,9 +131,35 @@ public class TrucoRulesTests(Xunit.Abstractions.ITestOutputHelper output)
                 Assert.DoesNotContain(Envido, rules.Moves(a));
             }
         }
-        var t = Deal();
+        var t = Deal(2, variant);
+        t.SetScore(0, ahead);
         SetHands(t, "6H 7H 4D", "6S 7S 4C");
         Check(t, 0, Envido, Real, Falta);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(4)]
+    public void EnvidoRealRealExample(int seats)
+    {
+        foreach (bool refused in new[] { false, true })
+        {
+            var t = Deal(seats);
+            if (seats == 2) SetHands(t, "7H 6H KD", "4S 5S AS");
+            else SetHands(t, "7H 6H KD", "4S 5S AS", "4D 5D 6D", "4C 5C 6C");
+            Play(t, Envido, Real, Real);
+            if (refused)
+            {
+                if (seats == 4) Play(t, Refuse, Refuse);
+                else Play(t, Refuse);
+                Assert.Equal((0, 5), (t.Score(0), t.Score(1))); // the mano, seat 1, made the last bid
+            }
+            else
+            {
+                Play(t, Accept);
+                Assert.Equal((8, 0), (t.Score(0), t.Score(1))); // 33 against 29
+            }
+        }
     }
 
     [Fact]
@@ -141,6 +177,20 @@ public class TrucoRulesTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(0, t.Open);
     }
 
+    [Fact]
+    public void LongEnvidoChainInterruptsAndReturnsToTruco()
+    {
+        var t = Deal();
+        SetHands(t, "7H 6H 4D", "7S 6S 4C");
+        Play(t, Raise);
+        Play(t, Envido, Envido, Envido, Envido, Real, Real, Real);
+        Play(t, Accept);
+        Assert.Equal((Answer, 0, 1), (t.Stage, t.Turn, t.Numbers[Worth]));
+        Play(t, Accept);
+        Assert.Equal(PlayCard, t.Stage);
+        Assert.Equal(2, t.Numbers[Worth]);
+    }
+
     [Theory]
     [InlineData(28, 29)]
     [InlineData(13, 18)]
@@ -154,6 +204,59 @@ public class TrucoRulesTests(Xunit.Abstractions.ITestOutputHelper output)
         Play(t, C("7S"), Falta, Accept);
         Assert.Equal((0, 30, 30 - ahead), (t.Stage, t.Score(1), t.Numbers[Paid]));
         Assert.Equal(0, t.Numbers[Tricks]);
+    }
+
+    /// <summary>A match played out by Envido alone: each game ends in the middle of a hand, and the next starts at 0–0.</summary>
+    [Theory]
+    [InlineData("00", "2–0")]
+    [InlineData("11", "0–2")]
+    [InlineData("010", "2–1")]
+    [InlineData("100", "2–1")]
+    public void AMatchGoesToTheFirstSideWithTwoGames(string winners, string games)
+    {
+        var board = Dealt(rules, 2, 3);
+        for (int game = 0; game < winners.Length; game++)
+        {
+            Assert.Equal(GameResult.InProgress, rules.CheckResult(board));
+            var t = Read(board);
+            Assert.Equal((0, 0, game % 2), (t.Score(0), t.Score(1), t.Dealer));
+            int side = winners[game] - '0';
+            t.Stage = PlayCard; // whatever Flor the deal held
+            t.Numbers[Paid] = 0;
+            t.Turn = t.Leader;
+            SetHands(t, side == 0 ? "7H 6H KD" : "4S 5H AD", side == 0 ? "4S 5H AD" : "7H 6H KD");
+            Play(t, Falta, Accept);
+            Assert.Equal((CardRules.DealStage, 30, 0), (t.Stage, t.Score(side), t.Score(1 - side)));
+            t.Save(board);
+            if (game < winners.Length - 1)
+                rules.ExecuteMove(board, CardRules.DealFrom + 1, CardTable.StockCell, (Player)(t.Turn + 1));
+        }
+        Assert.Contains(games, $"{Read(board).Score(2)}–{Read(board).Score(3)}");
+        Assert.Equal(winners[^1] == '0' ? GameResult.XWins : GameResult.OWins, rules.CheckResult(board));
+        var (x, o) = (rules.HeuristicEvaluate(board, Player.X), rules.HeuristicEvaluate(board, Player.O));
+        Assert.Equal(winners[^1] == '0', x > 0);
+        Assert.Equal(-x, o);
+    }
+
+    [Fact]
+    public void EnvidoWinsAMatchGameAndDealerPasses()
+    {
+        var t = Deal(2, 3);
+        t.HandNo = 1;
+        t.SetScore(0, 28);
+        t.SetScore(1, 10);
+        SetHands(t, "7H 6H 4D", "4S 5S AS");
+        Play(t, Envido, Accept);
+        Assert.Equal((0, 30), (t.Stage, t.Score(0)));
+        Assert.Equal(1, t.Score(2));
+
+        var board = CardTestKit.Board(2, 3);
+        t.Save(board);
+        rules.ExecuteMove(board, CardRules.DealFrom + 1, CardTable.StockCell, (Player)(t.Turn + 1));
+        t = Read(board);
+        Assert.Equal((1, 0, 0), (t.Dealer, t.Score(0), t.Score(1)));
+        Assert.Equal(1, t.Score(2));
+        Assert.Contains("1–0 in games", rules.DescribePhase(board, Player.X));
     }
 
     [Fact]
@@ -216,6 +319,58 @@ public class TrucoRulesTests(Xunit.Abstractions.ITestOutputHelper output)
         for (int i = 0; i < 1500 && e.Result == GameResult.InProgress; i++)
             await e.TriggerAiMove();
         Assert.NotEqual(GameResult.InProgress, e.Result);
+    }
+
+    [Theory]
+    [InlineData(2, 0, Difficulty.Easy)]
+    [InlineData(2, 1, Difficulty.Easy)]
+    [InlineData(2, 2, Difficulty.Easy)]
+    [InlineData(2, 3, Difficulty.Easy)]
+    [InlineData(2, 0, Difficulty.Medium)]
+    [InlineData(2, 1, Difficulty.Medium)]
+    [InlineData(2, 2, Difficulty.Medium)]
+    [InlineData(2, 3, Difficulty.Medium)]
+    [InlineData(2, 0, Difficulty.Hard)]
+    [InlineData(2, 1, Difficulty.Hard)]
+    [InlineData(2, 2, Difficulty.Hard)]
+    [InlineData(2, 3, Difficulty.Hard)]
+    [InlineData(4, 0, Difficulty.Easy)]
+    [InlineData(4, 1, Difficulty.Easy)]
+    [InlineData(4, 2, Difficulty.Easy)]
+    [InlineData(4, 3, Difficulty.Easy)]
+    [InlineData(4, 0, Difficulty.Medium)]
+    [InlineData(4, 1, Difficulty.Medium)]
+    [InlineData(4, 2, Difficulty.Medium)]
+    [InlineData(4, 3, Difficulty.Medium)]
+    [InlineData(4, 0, Difficulty.Hard)]
+    [InlineData(4, 1, Difficulty.Hard)]
+    [InlineData(4, 2, Difficulty.Hard)]
+    [InlineData(4, 3, Difficulty.Hard)]
+    public void WholeComputerMatches(int seats, int variant, Difficulty level)
+    {
+        for (int seed = 0; seed < 10; seed++)
+        {
+            var luck = new Random(seed);
+            var board = Dealt(rules, seats, variant, seed);
+            var t = Read(board);
+            for (int move = 0; move < 5000 && rules.CheckResult(board) == GameResult.InProgress; move++)
+            {
+                if (t.Stage == CardRules.DealStage)
+                {
+                    rules.ExecuteMove(board, CardRules.DealFrom + luck.Next(CardRules.Seeds), CardTable.StockCell,
+                        (Player)(t.Turn + 1));
+                    t = Read(board);
+                    continue;
+                }
+                int code = rules.Decide(t, level, luck);
+                Assert.Contains(code, rules.Moves(t));
+                rules.Play(t, code);
+                t.Save(board);
+                t = Read(board);
+            }
+            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+            if (variant == 3) Assert.Equal(2, Math.Max(t.Score(2), t.Score(3)));
+        }
     }
 
     [Fact]

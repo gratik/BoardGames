@@ -1,0 +1,2 @@
+- New: Truco can be played as the best of three games
+- Better: In Argentinean Truco, Envido and Real envido can be raised as often as you like
