@@ -65,7 +65,7 @@ public class GameLobbyTests : BunitContext
 
         cut.Find("#lobby-tab-handhelds").Click();
         var cards = cut.FindAll(".shelf-card");
-        Assert.Equal(HandheldCatalog.All.Count, cards.Count);
+        Assert.Equal(HandheldCatalog.All.Count + HandheldCatalog.Tabletops.Count, cards.Count);
         Assert.All(cards, c => Assert.Equal("_top", c.GetAttribute("target"))); // or Blazor's router would take the click
         Assert.True(cut.Find(".lobby-grid").HasAttribute("hidden"));
 

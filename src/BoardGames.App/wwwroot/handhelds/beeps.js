@@ -1,4 +1,4 @@
-// The little piezo speaker: one square-wave voice, no audio files. It follows the app's own sound
+// The little piezo speaker of the handhelds and the tabletops: one square-wave voice, no audio files. It follows the app's own sound
 // settings (the header's Mute, and Effects and its volume in the sound bar).
 const TUNES = {
     tick: [[620, 28, 0.35]],
@@ -7,6 +7,11 @@ const TUNES = {
     miss: [[330, 140], [262, 140], [196, 260]],
     forgiven: [[784, 80], [988, 80], [1175, 80], [1568, 180]],
     start: [[880, 70], [1175, 110]],
+    shot: [[1760, 22, 0.5], [1320, 22, 0.5], [880, 26, 0.5]],
+    drop: [[660, 40, 0.5], [494, 40, 0.5], [370, 50, 0.5]],
+    low: [[988, 60, 0.6]],
+    stage: [[523, 80], [659, 80], [784, 120]],
+    fanfare: [[784, 90], [988, 90], [1175, 90], [1568, 90], [1175, 90], [1568, 220]],
     over: [[392, 160], [330, 160], [262, 160], [196, 360]],
 };
 

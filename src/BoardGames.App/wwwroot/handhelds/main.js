@@ -3,8 +3,8 @@
 import { GAMES } from './games.js';
 import { Screen } from './lcd.js';
 import { beep, muted, setMuted } from './beeps.js';
+import { best, keep } from './scores.js';
 
-const BEST = 'bg_handhelds_v1'; // { "<game id>": { a: 0, b: 0 } }; bg_ keys are in the progress file
 // How the buttons are laid out: two sides, or four in the corners, which mean different things in different games.
 const PADS = {
     sides: {
@@ -53,27 +53,12 @@ let lastMode = 'a';
 let lastFrame = 0;
 let demoThinks = 0;
 
-function bests() {
-    try { return JSON.parse(localStorage.getItem(BEST)) ?? {}; } catch { return {}; }
-}
-
-function best(mode) { return bests()[handheld.id]?.[mode] ?? 0; }
-
-/** Keeps a score if it is the best yet; true when it is. */
-function keep(mode, score) {
-    if (score <= best(mode)) return false;
-    const all = bests();
-    all[handheld.id] = { ...all[handheld.id], [mode]: score };
-    try { localStorage.setItem(BEST, JSON.stringify(all)); } catch { /* storage blocked: not kept */ }
-    return true;
-}
-
 function say(text) { $('#status').textContent = text; }
 
 function refresh() {
     document.body.dataset.state = state;
     for (const mode of ['a', 'b']) {
-        $(`#best-${mode}`).textContent = best(mode);
+        $(`#best-${mode}`).textContent = best(handheld.id, mode);
         $(`#game-${mode}`).setAttribute('aria-pressed', String(state !== 'clock' && lastMode === mode));
     }
     $('#pause').disabled = state !== 'playing' && state !== 'paused';
@@ -107,7 +92,7 @@ function pause() {
 
 function finish() {
     state = 'over';
-    const record = keep(lastMode, game.score);
+    const record = keep(handheld.id, lastMode, game.score);
     say(`Game over: ${game.score} ${game.score === 1 ? 'point' : 'points'}${record ? ', your best yet!' : '.'} Press Game ${lastMode.toUpperCase()} to play again.`);
     refresh();
 }

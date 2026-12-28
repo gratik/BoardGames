@@ -125,3 +125,19 @@ Table tops, panoramas, colour screens and two-player sets:
 - [ ] **Super Mario Bros.** (1986): run and jump
 - [ ] **Climber** (1986): leap up a tower of platforms
 - [ ] **Balloon Fight** (1986): float and burst (?)
+
+## Tabletops
+
+Barry, 28 December 2026: the tabletop electronic games of the same years, "such as scramble and space invaders", with the glowing displays. Lantern Deep is the first, and the others wait for Barry's comments on it. Each is to be a new game of our own for this kind of machine, with its own name, characters, look and levels, not a copy of one. How they are made: [handhelds.md](handhelds.md). The well-known machines of the time, and the kind of game each points to (check those with a question mark):
+
+- [ ] **Astro Wars** (1981) and **Galaxy Invader** (1978): a fixed shooter with rows coming down
+- [ ] **Puck Monster** (1982): a maze with chasers in it
+- [ ] **Tron** (1982): several short contests in one machine
+- [ ] **Caveman** (about 1982): guarding a nest (?)
+- [ ] **Firefox F-7** (1983): flying seen from the cockpit
+- [ ] **Zaxxon** (1983): a scrolling shooter with height
+- [ ] **Crazy Kong** (about 1982): climbing and jumping (?)
+- [ ] **Defender** (about 1982): scrolling both ways, and rescues (?)
+- [ ] **Amidar** (about 1982): painting round boxes (?)
+- [ ] **Gunfighter** (1980): a duel for two players (?)
+- [ ] **Demon Driver** (1978): driving; mechanical rather than electronic

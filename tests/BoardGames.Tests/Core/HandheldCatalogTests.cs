@@ -18,9 +18,9 @@ public class HandheldCatalogTests
     [Fact]
     public void EveryHandheld_HasItsScriptAndPicture()
     {
-        foreach (var game in HandheldCatalog.All)
+        foreach (var game in HandheldCatalog.All.Concat(HandheldCatalog.Tabletops))
         {
-            string script = File.ReadAllText(Path.Combine(WebRoot(), "handhelds", "games", $"{game.Id}.js"));
+            string script = File.ReadAllText(Path.Combine(WebRoot(), game.Folder, "games", $"{game.Id}.js"));
             Assert.Contains($"id: '{game.Id}'", script);
             Assert.Contains($"name: '{game.Name}'", script);
             Assert.Contains($"tagline: '{game.Tagline}'", script);
@@ -31,8 +31,8 @@ public class HandheldCatalogTests
     [Fact]
     public void EveryScript_IsListed_InTheSameOrder()
     {
-        string list = File.ReadAllText(Path.Combine(WebRoot(), "handhelds", "games.js"));
-        var scripts = Regex.Matches(list, @"from './games/([\w-]+)\.js'").Select(m => m.Groups[1].Value);
-        Assert.Equal(HandheldCatalog.All.Select(g => g.Id), scripts);
+        string[] Listed(string folder) => [.. Regex.Matches(File.ReadAllText(Path.Combine(WebRoot(), folder, "games.js")), @"from './games/([\w-]+)\.js'").Select(m => m.Groups[1].Value)];
+        Assert.Equal(HandheldCatalog.All.Select(g => g.Id), Listed("handhelds"));
+        Assert.Equal(HandheldCatalog.Tabletops.Select(g => g.Id), Listed("tabletops"));
     }
 }
