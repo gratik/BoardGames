@@ -108,8 +108,10 @@ public sealed class TumbleweedRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     // ── The rules ───────────────────────────────────────────────────
 
+    /// <summary>With no hex left to place on, passing is all there is: -1 isn't listed then, or the turn would go back to the other side.</summary>
     public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) =>
-        !IsValidBoard(board) || !CanAct(board, player) ? [] : Opening(board) ? [-1] : CanSwap(board, player) ? [-1, PassFrom, SwapFrom] : [-1, PassFrom];
+        !IsValidBoard(board) || !CanAct(board, player) ? [] : Opening(board) ? [-1] : CanSwap(board, player) ? [-1, PassFrom, SwapFrom]
+        : Places(board, player).Count > 0 ? [-1, PassFrom] : [PassFrom];
 
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
     {

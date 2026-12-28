@@ -150,7 +150,9 @@ public sealed class LiarsDiceRules : IGameRules, IAiMoveProvider, IPhaseDescribe
 
     private static bool CanAct(Board board, Player p) => IsValidBoard(board) && p != Player.None && ToAct(board) == p;
 
-    public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) => CanAct(board, player) ? [-1] : [];
+    /// <summary>When no bid can be higher, calling is all that is left. It must be listed, or the turn would go back to the bidder.</summary>
+    public IReadOnlyList<int> GetAvailableMoves(Board board, Player player) =>
+        !CanAct(board, player) ? [] : GetValidDestinations(board, -1, player).Count > 0 ? [-1] : [LiarFrom];
 
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
     {

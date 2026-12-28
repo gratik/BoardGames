@@ -95,4 +95,21 @@ public class TumbleweedTests
         Assert.InRange(moves, 20, 399);
         Assert.True(T.Score(board, Player.X) + T.Score(board, Player.O) > 60);
     }
+
+    [Fact]
+    public void WithNowhereToPlace_ASideCanStillPass()
+    {
+        // The turn used to go back to the other side, who could do nothing, and the game stopped.
+        var (rules, board) = NewGame();
+        rules.ExecuteMove(board, -1, M - 3, Player.X);
+        rules.ExecuteMove(board, -1, M + 3, Player.X);
+        rules.ExecuteMove(board, T.PassFrom, 0, Player.O);
+        rules.ExecuteMove(board, T.PassFrom, 0, Player.X);
+        board.SetCount(N * N - 1, 0);
+        board.MakeMove(N * N - 1, Player.O, PieceType.None);
+        foreach (int c in Enumerable.Range(0, N * N).Where(c => T.IsHex(c, N))) Stack(board, c, Player.X, 6);
+        Assert.Empty(rules.GetValidDestinations(board, -1, Player.O));
+        Assert.Equal([T.PassFrom], rules.GetAvailableMoves(board, Player.O));
+        Assert.Equal(T.PassFrom, rules.ChooseAiMove(board, Player.O, Difficulty.Hard) / 10000 - 1);
+    }
 }
