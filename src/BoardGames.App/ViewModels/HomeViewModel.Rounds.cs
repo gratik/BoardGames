@@ -71,8 +71,7 @@ public sealed partial class HomeViewModel
         await DispatchAsync(async () =>
         {
             if (stop.IsCancellationRequested || _round?.Key != key || RoundNow is not { } round) return;
-            await PlayMoveAsync(round.From, round.To);
-            await PlaySoundAsync("move");
+            if (await PlayMoveAsync(round.From, round.To)) await PlaySoundAsync("move");
         });
     }
 }

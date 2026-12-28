@@ -438,7 +438,35 @@ public sealed partial class HomeViewModel
         set => _quietWeis = value ? (_engine.Board, _engine.MoveHistory.Count) : null;
     }
 
-    private async Task PlayMoveAsync(int from, int to)
+    /// <summary>What to tell the player when their last move failed; gone once a move is played.</summary>
+    public string? MoveProblem => _moveProblem is { } p && p.At == _engine.MoveHistory.Count ? p.Text : null;
+    private (string Text, int At)? _moveProblem;
+
+    /// <summary>
+    /// Plays a person's move, however they made it (a click, a button, a drag, by voice). Returns false if the rules
+    /// refused one they had offered: a mistake in the rules, which is logged and must not end the page.
+    /// </summary>
+    private async Task<bool> PlayMoveAsync(int from, int to)
+    {
+        _moveProblem = null;
+        try
+        {
+            await SendMoveAsync(from, to);
+            return true;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+        {
+            _logger.LogError(ex, "{Game}, rule set {Variant}: the move {From} to {To} was offered but failed.", _engine.GameType, _engine.Board.Variant, from, to);
+            SelectedSourceIndex = null;
+            ValidDestinations = null;
+            _moveProblem = ("That move isn't possible now. Try another.", _engine.MoveHistory.Count);
+            Announcement = _moveProblem.Value.Text;
+            NotifyStateChanged();
+            return false;
+        }
+    }
+
+    private async Task SendMoveAsync(int from, int to)
     {
         if (_quietWeis != null)
         {
