@@ -4,6 +4,9 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Hose There?** (2026-12-28). Mend the hose and fight a bakery fire on two screens.
+- [x] **Bill Collector and Let Sleeping Bears Lie** (2026-12-28). Guard the fish bank or stop alarm clocks in a winter burrow on two new double-screen handhelds.
+
 - [x] **Spill the Beans** (2026-12-28). Ride the lifts in a coffee roastery and fill the sacks before the beans spill onto the sleeping walruses.
 
 - [x] **Octopus Ahoy and Pie Noon** (2026-12-28). Repeat harbour signals or play a custard pie duel against the machine or a friend.

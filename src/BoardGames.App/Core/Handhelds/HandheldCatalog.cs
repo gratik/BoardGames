@@ -50,6 +50,9 @@ public static class HandheldCatalog
         new("acorn-alley", "Acorn Alley", "A squirrel’s pinball: two paddles, three toadstools and five acorns to light."),
         new("exact-change", "Exact Change", "Coins on a belt, a queue at the till, and nobody has all day."),
         new("magpies-table", "The Magpie’s Table", "Blackjack for buttons, against a dealer who likes shiny things."),
+        new("hose-there", "Hose There?", "The bakery is on fire. Can you keep the tortoise awake and the water running?"),
+        new("bill-collector", "Bill Collector", "Can a pelican keep a fox with fireworks out of the fish bank?"),
+        new("let-sleeping-bears-lie", "Let Sleeping Bears Lie", "A magpie drops alarm clocks down the burrow. Can a mouse save the bears’ sleep?"),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>

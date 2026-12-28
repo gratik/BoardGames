@@ -113,7 +113,7 @@ Two screens:
 |---|---|---|---|
 | ✓ | Oil Panic (1982) | **Drip Drip Duck** |  |
 |   | Donkey Kong (1982) | none yet | climb, jump and dodge (?) |
-|   | Mickey & Donald (1982) | none yet | hose, pump and leaks |
+| ✓ | Mickey & Donald (1982) | **Hose There?** |  |
 | ✓ | Green House (1982) | **Kettle's On** |  |
 |   | Donkey Kong II (1983) | none yet | keys and chains (?) |
 | ✓ | Mario Bros. (1983) | **Piece of Cake** |  |
@@ -122,8 +122,8 @@ Two screens:
 | ✓ | Pinball (1983) | **Acorn Alley** |  |
 | ✓ | Black Jack (1985) | **The Magpie's Table** | traditional blackjack |
 |   | Squish (1986) | none yet | stay in a moving maze (?) |
-|   | Bomb Sweeper (1987) | none yet | push through a maze to the bombs |
-|   | Safebuster (1988) | none yet | catch the bombs and tip them out |
+| ✓ | Bomb Sweeper (1987) | **Let Sleeping Bears Lie** |  |
+| ✓ | Safebuster (1988) | **Bill Collector** |  |
 | ✓ | Gold Cliff (1988) | **Cheese O'Clock** |  |
 |   | Zelda (1989) | none yet | fight through a dungeon (?) |
 

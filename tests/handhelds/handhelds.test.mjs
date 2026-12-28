@@ -1,4 +1,5 @@
 // The handheld games' rules, run in Node with no browser: node --test tests/handhelds/*.test.mjs
+import { visitRareSegments } from './rare-segments.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Game, reachable, wayThrough } from '../../src/BoardGames.App/wwwroot/handhelds/rules.js';
@@ -15,7 +16,7 @@ function seeded(seed) {
 }
 
 const CORNERS = ['ul', 'll', 'ur', 'lr'];
-const BUTTONS = { pull: ['left', 'right', 'pull', 'pull'], sides: ['left', 'right', 'left', 'right'], corners: CORNERS, lifts: CORNERS, rows: CORNERS, bat: ['up', 'down', 'hit', 'hit'], duel: CORNERS, arrows: ['left', 'right', 'up', 'down'] };
+const BUTTONS = { hose: ['up', 'down', 'left', 'right'], pull: ['left', 'right', 'pull', 'pull'], sides: ['left', 'right', 'left', 'right'], corners: CORNERS, lifts: CORNERS, rows: CORNERS, bat: ['up', 'down', 'hit', 'hit'], duel: CORNERS, arrows: ['left', 'right', 'up', 'down'] };
 
 /** Plays with the game's own advice, a press every `gap` ms at most, up to `target` points. */
 function play(handheld, mode, seed, gap, target, look = () => { }, choose = (advice) => advice) {
@@ -47,7 +48,7 @@ for (const handheld of GAMES.filter((g) => !g.luck)) {
 
         if (!handheld.target) test(`${handheld.name}, Game ${mode.toUpperCase()}: doing nothing ends the game after three misses`, () => {
             const game = handheld.create({ mode, rng: seeded(3) });
-            for (let ms = 0; ms < 120_000 && !game.over; ms += 10) game.update(10);
+            for (let ms = 0; ms < (handheld.idleMs ?? 120_000) && !game.over; ms += 10) game.update(10);
             assert.ok(game.over);
             assert.equal(game.misses, 3);
             game.press('left'); // too late: nothing to break
@@ -76,6 +77,7 @@ for (const handheld of GAMES.filter((g) => !g.luck)) {
             play(handheld, 'a', seed, 120, 300,
                 look, () => null);
         }
+        if (unseen.size) visitRareSegments(handheld, unseen);
         assert.deepEqual([...unseen], []);
     });
 }

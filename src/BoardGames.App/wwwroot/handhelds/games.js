@@ -31,6 +31,9 @@ import spillTheBeans from './games/spill-the-beans.js';
 import acornAlley from './games/acorn-alley.js';
 import exactChange from './games/exact-change.js';
 import magpiesTable from './games/magpies-table.js';
+import hoseThere from './games/hose-there.js';
+import billCollector from './games/bill-collector.js';
+import bears from './games/let-sleeping-bears-lie.js';
 
 export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
@@ -39,4 +42,5 @@ export const GAMES = [
     kettlesOn, popcornNight, cheeseOClock, mindTheCat, snowBusiness,
     freeRange, cupsAndSorcery, octopusAhoy, pieNoon, spillTheBeans,
     acornAlley, exactChange, magpiesTable,
+    hoseThere, billCollector, bears,
 ];
