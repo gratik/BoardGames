@@ -29,6 +29,8 @@ Some originals have a lucky spell at 200 and 500 points for a player without a m
 
 Spill the Beans uses `pad: 'pull'`. The left thumb moves the mole and the right thumb pulls. The arrow keys move and Enter pulls. Space still pauses. Tap the middle third to pull. The game checks the lift route to the handles before sending beans to a full hopper. Each pair of scoops visits both sides in random order.
 
+Bats in the Belfry and Pop Goes the Weasel use `pad: 'jump'` and `pad: 'flap'`. They share the Pull layout. Up, Enter and the middle third work the action button. The first press in a beat chooses the move for that beat.
+
 With `arrows: false`, corners only take direct presses (Q, A, P and L). The memory game sets `memory: true`. It counts three misses across all rows without forgiveness. Tests play whole growing rows in Game A and go to 1,200 in Game B.
 
 Pie Noon sets `pad: 'duel'` and `target: 99`. W and S play the left baker. Up and Down play the right one. Both sides play the left baker in Game A. Each pointer acts on contact. The first choice on each side stands. Early choices take effect together when the signs appear. A simultaneous dodge beats a throw on different numbers. On matching numbers, throws within 32 ms score 1 point each. Two simultaneous mistakes pay both players. A guess before the signs go up scores 2 if it is right and gives away 3 if it is wrong (our own rule: at the ordinary prices, throwing blind every time won every game). Both can reach 99 together for a draw.

@@ -6,7 +6,18 @@ import { beep, muted, setMuted } from './beeps.js';
 import { best, keep } from './scores.js';
 
 // How the buttons are laid out: two sides, or four in the corners, which mean different things in different games.
+function actionPad(action, label) {
+    return {
+        left: [['left', '◀', 'Left'], ['right', '▶', 'Right']],
+        right: [[action, label, label]],
+        keys: { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: action, Enter: action },
+        tap: x => x < 1 / 3 ? 'left' : x > 2 / 3 ? 'right' : action,
+        help: `Move with <kbd>←</kbd> and <kbd>→</kbd>. Press <kbd>↑</kbd> or <kbd>Enter</kbd> to ${action}. Tap the middle third to ${action} or either side to move.`,
+    };
+}
 const PADS = {
+    jump: actionPad('jump', 'Jump'),
+    flap: actionPad('flap', 'Flap'),
     hose: {
         left: [['up', '▲', 'Hedgehog up'], ['down', '▼', 'Hedgehog down']],
         right: [['left', '◀', 'Otter left'], ['right', '▶', 'Otter right']],
@@ -219,7 +230,7 @@ function build() {
     document.documentElement.style.setProperty('--shape', handheld.screens === 2 ? 480 / 612 : handheld.tall ? 300 / 480 : 480 / 300);
     $('.device').classList.toggle('is-tall', handheld.screens === 2 || !!handheld.tall);
     $('.device').classList.toggle('upright', !!handheld.tall);
-    $('.device').classList.toggle('pull', handheld.pad === 'pull');
+    $('.device').classList.toggle('pull', ['pull', 'jump', 'flap'].includes(handheld.pad));
     $('.device').classList.toggle('hose', handheld.pad === 'hose');
     $('#name').textContent = handheld.name;
     $('#tagline').textContent = handheld.tagline;
@@ -297,7 +308,7 @@ function build() {
         }
     });
     addEventListener('keyup', (e) => {
-        if ((e.key === 'Enter' && handheld.pad === 'pull') || e.key.startsWith('Arrow') || e.key.length === 1) for (const pad of document.querySelectorAll('.pad.is-down')) pad.classList.remove('is-down');
+        if ((e.key === 'Enter' && ['pull', 'jump', 'flap'].includes(handheld.pad)) || e.key.startsWith('Arrow') || e.key.length === 1) for (const pad of document.querySelectorAll('.pad.is-down')) pad.classList.remove('is-down');
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') pause(); });
 

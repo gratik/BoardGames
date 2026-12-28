@@ -128,7 +128,7 @@ kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--border); border-radius: 5
 .device.duel ~ .notes .bests { grid-template-columns: 1fr; }
 .device.duel ~ .notes .bests div { flex-wrap: wrap; }
 
-.pull .pad-pull { font: 800 1.3rem var(--font); }
+.pull :is(.pad-pull, .pad-jump, .pad-flap) { font: 800 1.3rem var(--font); }
 .pull #screen { touch-action: none; }
 @media (max-width: 720px) and (orientation: portrait) {
     .device.pull { grid-template-columns: 2fr 1fr; gap: 0.7rem; }

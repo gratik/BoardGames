@@ -104,6 +104,8 @@ One screen:
 | ✓ | Donkey Kong Jr. (1982) | **Free Range** |  |
 | ✓ | Mario's Cement Factory (1983) | **Spill the Beans** |  |
 | ✓ | Tropical Fish (1985) | **Flea Circus** |  |
+| ✓ | Climber (1988) | **Bats in the Belfry** | |
+| ✓ | Balloon Fight (1988) | **Pop Goes the Weasel** | |
 | ✓ | Mario the Juggler (1991) | **Cups and Sorcery** |  |
 
 Two screens:
@@ -143,8 +145,6 @@ Table tops, panoramas and two-player sets, none with a match yet:
 - [ ] **Donkey Kong 3** (1984): two players (?)
 - [ ] **Donkey Kong Hockey** (1984): two players
 - [ ] **Super Mario Bros.** (1986): run and jump
-- [ ] **Climber** (1986): leap up a tower of platforms
-- [ ] **Balloon Fight** (1986): float and burst (?)
 
 ## Tabletops
 

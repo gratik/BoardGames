@@ -44,6 +44,21 @@ export function visitRareSegments(handheld, unseen) {
             }
         }
     }
+    if (handheld.id === 'bats-in-the-belfry' || handheld.id === 'pop-goes-the-weasel') {
+        // Let the prizes pass, and stay in the air until the magpie arrives.
+        let seed = 853;
+        const rng = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+        for (let run = 0; run < 5000 && unseen.size; run++) {
+            const g = handheld.create({ rng });
+            for (let turn = 0; turn < 300 && !g.hold; turn++) {
+                const key = g.prize ? null : run && rng() < .35
+                    ? g.pick([null, 'left', 'right', handheld.pad]) : g.advise();
+                if (key) g.press(key);
+                g.update(g.beatMs());
+                observe(g);
+            }
+        }
+    }
     if (handheld.id === 'wild-goose-chase') {
         // Walk down to the first goose and let it nip.
         for (let x = 0; x < 4; x++) for (const height of [0, .4, .8]) {

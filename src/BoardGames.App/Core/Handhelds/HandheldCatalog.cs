@@ -52,6 +52,8 @@ public static class HandheldCatalog
         new("let-sleeping-bears-lie", "Let Sleeping Bears Lie", "A magpie drops alarm clocks down the burrow. Can a mouse save the bears’ sleep?"),
         new("thar-she-blows", "Thar She Blows", "Can a little whale put out every lantern in the harbour?"),
         new("wild-goose-chase", "Wild Goose Chase", "Help a badger sweep the geese away from the lettuces."),
+        new("bats-in-the-belfry", "Bats in the Belfry", "Can a ferret climb the bell tower before the beetles finish the floors?"),
+        new("pop-goes-the-weasel", "Pop Goes the Weasel", "Help a weasel catch the runaway balloons above the duck pond."),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>
