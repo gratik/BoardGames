@@ -1,5 +1,6 @@
 using static BoardGames.App.Core.Services.TableGame;
 using System.Diagnostics;
+using BoardGames.App.Components.Game.Rendering;
 using Xunit.Abstractions;
 using static BoardGames.App.Core.Services.KalikRules;
 using static BoardGames.App.Core.Services.KalikPhysics;
@@ -16,10 +17,10 @@ public class KalikTests(ITestOutputHelper output)
         return b;
     }
 
-    private static (int Turns, int Shots, Player Winner, double Slowest) Game(int seed, int n, int variant, Difficulty first, Difficulty second, bool replay = false)
+    private static (int Turns, int Shots, Player Winner, double Slowest) Game(int seed, int n, int variant, Difficulty first, Difficulty second, bool replay = false, int[]? picks = null, int? handSeed = null, int[]? stats = null)
     {
-        var rules = new KalikRules(new Random(seed));
-        var b = NewGame(rules, n, variant, LaterFrom + seed);
+        var rules = new KalikRules(new Random(handSeed ?? seed));
+        var b = NewGame(rules, n, variant, RotatingFrom + seed);
         var copy = b.Clone();
         double slowest = 0;
         int turns = 0;
@@ -29,11 +30,26 @@ public class KalikTests(ITestOutputHelper output)
             long start = Stopwatch.GetTimestamp();
             int code = rules.ChooseAiMove(b, p, (int)p % 2 == 1 ? first : second)!.Value;
             int from = code / 10000 - 1, to = code % 10000;
+            if (picks != null && Targets(b) && ((int)p % 2 == 1 ? first : second) == Difficulty.Hard)
+                picks[(from - RackShot) / 100]++;
+            int stage = b.GetCount(StageDistance);
             rules.ExecuteMove(b, from, to, p);
+            if (stats != null)
+            {
+                if (stage == 1 && b.GetCount(StageDistance) == 2) stats[0]++;
+                stats[1] += b.GetCount(LastLot);
+            }
             slowest = Math.Max(slowest, Stopwatch.GetElapsedTime(start).TotalSeconds);
             if (from != -1 && (b.GetCount(Start) == 0 || b.GetCount(Start) == b.GetCount(Shots) || ToAct(b) != p || StageOf(b) == Stage.Over)) turns++;
             if (replay) rules.ExecuteMove(copy, from, to, p);
-            Assert.True(b.GetCount(Shots) <= 3 * n + 6 * n * Goal(b));
+            Assert.True(b.GetCount(Shots) <= (Targets(b) ? 3 * (n + 8) * variant : 3 * n + 6 * n * Goal(b)));
+        }
+        if (stats != null) stats[2] += rules.ScoreOf(b, Player.X) + rules.ScoreOf(b, Player.O);
+        if (Targets(b))
+        {
+            var winner = rules.CheckResult(b).Winner();
+            Assert.True(winner is Player.X or Player.O);
+            Assert.Equal(2, rules.ScoreOf(b, winner));
         }
         if (replay)
         {
@@ -43,10 +59,14 @@ public class KalikTests(ITestOutputHelper output)
         return (turns, b.GetCount(Shots), rules.CheckResult(b).Winner(), slowest);
     }
 
-    [Fact]
-    public async Task EngineRestoresFiveSeatsAndHandMoves()
+    [Theory]
+    [InlineData(0, 5)]
+    [InlineData(3, 6)]
+    [InlineData(4, 6)]
+    [InlineData(5, 6)]
+    public async Task EngineRestoresSeatsAndHandMoves(int variant, int seats)
     {
-        var config = new BoardConfiguration(Size, Size) { Players = 5 };
+        var config = new BoardConfiguration(Size, Size) { Players = seats, Variant = variant };
         var engine = new GameEngine(new AiPlayer([new RandomStrategy(), new WeightedStrategy(), new MinimaxStrategy()]),
             [new TicTacToeRules(), rules], Mock.Of<Microsoft.Extensions.Logging.ILogger<GameEngine>>());
         await engine.StartGame(GameType.Kalik, GameMode.PvP, Difficulty.Hard, config);
@@ -57,6 +77,18 @@ public class KalikTests(ITestOutputHelper output)
             int code = rules.ChooseAiMove(engine.Board, p, Difficulty.Medium)!.Value;
             await engine.HumanMove(code / 10000 - 1, code % 10000);
             Assert.Equal(j + 1, engine.MoveHistory.Count);
+            if (j == 0 && Targets(engine.Board))
+            {
+                var scene = BoardSceneState.Build(engine, new(), [], null);
+                Assert.Equal(variant, scene.Variant);
+                Assert.Equal(seats, scene.Players);
+                foreach (int c in (variant == 3 ? Row : Box).Append(Shooter))
+                {
+                    Assert.Equal("Pawn", scene.Pieces[c]);
+                    Assert.Equal(engine.Board.GetCount(c), scene.Counts[c]);
+                    Assert.NotEmpty(rules.Face(c, Size, engine.Board[c], PieceType.Pawn, scene.Counts[c], true).Text);
+                }
+            }
         }
         var history = engine.MoveHistory.ToArray();
         var before = engine.Board.Clone();
@@ -88,6 +120,34 @@ public class KalikTests(ITestOutputHelper output)
                     });
                 }
         Assert.Equal(1621085633u, hash);
+    }
+
+    [Fact]
+    public void TargetPhysicsHash()
+    {
+        uint hash = 2166136261;
+        foreach (int shift in new[] { 0, 2700 })
+        foreach (bool standing in new[] { true, false })
+        foreach (int start in new[] { 400, 1000, 1600 })
+        foreach (int offset in standing ? new[] { -36, 0, 36 } : new[] { -45, 15, -15, 45 })
+        for (int error = -10; error <= 10; error++)
+        {
+            Bean[] list = standing
+                ? [new(1000,1600), new(1000,1820), new(1000,2040), new(start,300)]
+                : [new(800,3300), new(1200,3300), new(800,3700), new(1200,3700), new(start,300)];
+            foreach (var b in list[..^1]) { b.Upright = standing; b.Y += shift; }
+            int x = standing ? 1000 : offset is -45 or 15 ? 800 : 1200;
+            Run(list, list.Length - 1, x + offset, list[0].Y, 1150, error, () =>
+            {
+                foreach (var b in list)
+                foreach (double value in new[] { b.X, b.Y, b.U, b.V, b.State, b.Hits, b.Upright ? 1 : 0 })
+                {
+                    ulong bits = BitConverter.DoubleToUInt64Bits(value);
+                    for (int k = 0; k < 8; k++) hash = unchecked((hash ^ (byte)(bits >> (8 * k))) * 16777619);
+                }
+            }, 4200);
+        }
+        Assert.Equal(3311928650u, hash);
     }
 
     [Fact]
@@ -125,6 +185,138 @@ public class KalikTests(ITestOutputHelper output)
         b.SetCount(Cell(0) + 2, 2);
         b.SetCount(Cell(1) + 2, 1);
         return b;
+    }
+
+    [Theory]
+    [InlineData(0, 5)]
+    [InlineData(1, 10)]
+    [InlineData(2, 20)]
+    public void SavedHoleDraw(int variant, int goal)
+    {
+        // Original deal 100007 followed by the two recorded clicks (-1,94), (2010,783) throughout.
+        var b = NewGame(rules, 2, variant);
+        for (int j = 0; j < 6 + 12 * goal; j++)
+        {
+            rules.ExecuteMove(b, -1, 94, ToAct(b));
+            rules.ExecuteMove(b, 2010, 783, ToAct(b));
+        }
+        Assert.Equal(6, b.GetCount(Start));
+        Assert.Equal(Pack(300, 300), b.GetCount(Cell(0)));
+        Assert.Equal(Pack(700, 300), b.GetCount(Cell(1)));
+        Assert.Equal(goal - 1, rules.ScoreOf(b, Player.X));
+        Assert.Equal(GameResult.Draw, rules.CheckResult(b));
+    }
+
+    private void Throw(Board b, int choice, int error = 0) =>
+        rules.ExecuteMove(b, RackShot + choice * 100 + 10 + error, TurnCellOf(b), ToAct(b));
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void SecondEditionStillThrowsFromTheLeft(int variant)
+    {
+        var b = NewGame(rules, 5, variant, LaterFrom + 54);
+        Assert.Equal(Player.X, ToAct(b));
+        Assert.Equal(0, b.GetCount(Rotation));
+        Shoot(b, Hole, Soft + 20);
+        Assert.Equal(Player.O, ToAct(b));
+        Assert.Equal(55, b.GetCount(Lots));
+    }
+
+    [Theory]
+    [InlineData(3, 2000, 500)]
+    [InlineData(4, 3000, 800)]
+    public void OnlyLastTieDrawsLots(int variant, int start, int step)
+    {
+        var b = NewGame(rules, 6, variant, RotatingFrom + 1);
+        for (int stage = 1; stage <= 5; stage++)
+        {
+            Assert.Equal(stage, b.GetCount(StageDistance));
+            Assert.Equal(start + step * (stage - 1) + 300, Read(b.GetCount(variant == 3 ? Row[0] : Box[0])).Y);
+            Assert.Equal(stage > 1, rules.DescribePhase(b, ToAct(b))!.Contains("Tie-break from"));
+            // Both sides already have the same unbeatable first-throw clearance.
+            b.SetCount(Best, variant * 10 + variant - 1);
+            b.SetCount(BestOther, b.GetCount(Best));
+            int seats = stage == 1 ? 6 : 2;
+            for (int turn = 0; turn < seats; turn++)
+            {
+                Assert.Equal(turn, b.GetCount(Played));
+                b.SetCount(Attempt, variant - 1);
+                Throw(b, 0);
+            }
+            Assert.Equal(stage == 5 ? 1 : 0, b.GetCount(LastLot));
+        }
+        Assert.Equal(1, rules.ScoreOf(b, Player.X) + rules.ScoreOf(b, Player.O));
+        Assert.Equal(1, b.GetCount(StageDistance));
+    }
+
+    [Fact]
+    public void EvenAllMissesEndWithTwoVictories()
+    {
+        var b = NewGame(rules, 6, 3, RotatingFrom + 10);
+        for (int j = 0; j < 200 && StageOf(b) == Stage.Playing; j++)
+        {
+            if (Read(b.GetCount(Shooter)).X < 1000) Throw(b, 2, -10);
+            else Throw(b, 0, 10);
+            Assert.Equal(0, b.GetCount(Taken));
+        }
+        Assert.Equal(Stage.Over, StageOf(b));
+        var winner = rules.CheckResult(b).Winner();
+        Assert.Equal(2, rules.ScoreOf(b, winner));
+        Assert.Equal(2, rules.ScoreOf(b, (Player)((int)winner + 4)));
+    }
+
+    [Fact]
+    public void RowFallsInSequenceAndOpponentReplies()
+    {
+        var weak = new Bean(1000,1600) { Upright = true };
+        Run([weak, new(1000,300)], 1, 1000, 1510, 0, 0, yard: 4200);
+        Assert.NotEqual(0, weak.Hits);
+        Assert.True(weak.Upright);
+        var b = NewGame(rules, 2, 3, LaterFrom);
+        var first = ToAct(b);
+        Throw(b, 1);
+        Assert.Equal(3, b.GetCount(Taken));
+        Assert.NotEqual(first, ToAct(b));
+        Assert.All(Row, cell => Assert.True(b.GetCount(cell) > 0));
+        for (int j = 0; j < 3; j++) Throw(b, 0, -10);
+        Assert.Equal(1, rules.ScoreOf(b, first));
+        Assert.Equal(first, ToAct(b));
+        Assert.Equal(GameResult.InProgress, rules.CheckResult(b));
+    }
+
+    [Fact]
+    public void SquareFoulRestoresTargetsAndUsesThrow()
+    {
+        var b = NewGame(rules, 2, 4, LaterFrom);
+        Throw(b, 1, -1);
+        Assert.Equal(1, b.GetCount(Foul));
+        Assert.Equal(0, b.GetCount(Cleared));
+        Assert.Equal(1, b.GetCount(Attempt));
+        Throw(b, 0);
+        Assert.Equal(0, b.GetCount(Foul));
+        Assert.Equal(2, b.GetCount(Taken));
+        Assert.Equal(2, Box.Count(i => b.GetCount(i) == 0));
+        Assert.False(rules.IsLegalAction(b, RackShot + 21, TurnCellOf(b), ToAct(b)));
+    }
+
+    [Fact]
+    public void HolePartnersSharePointsButCannotScoreOffEachOther()
+    {
+        var b = NewGame(rules, 4, 5);
+        Assert.True(rules.ArePartners(b, Player.X, (Player)3));
+        Assert.False(rules.ArePartners(NewGame(rules, 4), Player.X, (Player)3));
+        b.SetCount(Pending, 0);
+        b.SetCount(Cell(0), Pack(500, 900));
+        b.SetCount(Cell(2), Pack(1100, 900));
+        b.SetCount(Cell(0) + 2, 2);
+        Shoot(b);
+        Assert.Equal(1, rules.ScoreOf(b, (Player)3));
+        b.SetCount(Cell(0), Pack(500, 900));
+        Shoot(b, Cell(2), Hard + 10);
+        Assert.Equal(1, rules.ScoreOf(b, Player.X));
+        Assert.Equal(Player.O, ToAct(b));
     }
 
     [Fact]
@@ -223,15 +415,89 @@ public class KalikTests(ITestOutputHelper output)
         }
     }
 
+    // Opt in to longer trials with a file path in KALIK_SEATS or KALIK_TRIALS.
+    [Fact]
+    public void MatchTrials()
+    {
+        if (Environment.GetEnvironmentVariable("KALIK_MATCHES") is not { } path) return;
+        foreach (int v in new[] { 3, 4 })
+        foreach (int n in new[] { 2, 4, 6 })
+        foreach (var high in Enum.GetValues<Difficulty>())
+        foreach (var low in Enum.GetValues<Difficulty>().Where(d => d <= high))
+        {
+            int[] stats = new int[3], picks = new int[4];
+            var rng = new Random(987 + n + v * 10);
+            int shots = 0, wins = 0;
+            var pairs = Enumerable.Range(0, 200).Select(_ =>
+            {
+                int deal = rng.Next(RotatingSeeds), hand = rng.Next();
+                double PlayOne(bool swap)
+                {
+                    var g = Game(deal, n, v, swap ? low : high, swap ? high : low, picks: picks, handSeed: hand, stats: stats);
+                    shots += g.Shots;
+                    if (g.Winner == Player.X) wins++;
+                    return g.Winner == (swap ? Player.O : Player.X) ? 1 : 0;
+                }
+                return high == low ? PlayOne(false) : (PlayOne(false) + PlayOne(true)) / 2;
+            }).ToArray();
+            double mean = pairs.Average(), se = Math.Sqrt(pairs.Sum(x => (x - mean) * (x - mean)) / 39800);
+            System.IO.File.AppendAllText(path, $"{v} {n} {high} {low} {mean:F4} {se:F4} {wins} {shots} {string.Join(',', stats)} {string.Join(',', picks)}\n");
+        }
+    }
+
+    [Fact]
+    public void EqualSeats()
+    {
+        if (Environment.GetEnvironmentVariable("KALIK_SEATS") is not { } path) return;
+        foreach (int v in new[] { 3, 4, 5, 0, 1, 2 })
+        foreach (int n in GameCatalog.Get(GameType.Kalik).PlayerCountsFor(v))
+        {
+            var wins = new int[n + 1];
+            var rng = new Random(993);
+            for (int i = 0; i < 2000; i++)
+            {
+                var game = Game(rng.Next(RotatingSeeds), n, v, Difficulty.Hard, Difficulty.Hard, handSeed: rng.Next());
+                wins[(int)game.Winner]++;
+            }
+            System.IO.File.AppendAllText(path, $"{v} {n} {string.Join(',', wins)}\n");
+        }
+    }
+
+    [Fact]
+    public void Trials()
+    {
+        if (Environment.GetEnvironmentVariable("KALIK_TRIALS") is not { } path) return;
+        foreach (int v in new[] { 3, 4, 5, 0, 1, 2 })
+        foreach (int n in GameCatalog.Get(GameType.Kalik).PlayerCountsFor(v))
+        foreach (var (strong, weak) in new[] { (Difficulty.Medium, Difficulty.Easy), (Difficulty.Hard, Difficulty.Medium),
+                     (Difficulty.Hard, Difficulty.Easy), (Difficulty.Hard, Difficulty.Hard) })
+        {
+            int[] picks = new int[4], wins = new int[n + 1];
+            var pairs = Enumerable.Range(0, 200).Select(seed =>
+            {
+                double RunOne(int id, bool swap)
+                {
+                    var game = Game(id, n, v, swap ? weak : strong, swap ? strong : weak, picks: picks);
+                    int w = (int)game.Winner;
+                    wins[w]++;
+                    return w == 0 ? 0.5 : w % 2 == (swap ? 0 : 1) ? 1 : 0;
+                }
+                return (RunOne(seed, false) + RunOne(strong == weak ? seed + 200 : seed, strong != weak)) / 2;
+            }).ToArray();
+            double mean = pairs.Average(), se = Math.Sqrt(pairs.Sum(x => (x - mean) * (x - mean)) / 39800);
+            System.IO.File.AppendAllText(path, $"{v} {n} {strong} {weak} {mean:F4} {se:F4} {string.Join(',', wins)} {string.Join(',', picks)}\n");
+        }
+    }
+
     [Fact]
     public void WholeGamesReplay()
     {
-        var runs = (from n in Enumerable.Range(2, 4)
-                    from variant in Enumerable.Range(0, 3)
+        var runs = (from variant in Enumerable.Range(0, 6)
+                    from n in GameCatalog.Get(GameType.Kalik).PlayerCountsFor(variant)
                     from level in Enum.GetValues<Difficulty>()
                     from seed in Enumerable.Range(0, 5)
                     select Game(seed, n, variant, level, level, true)).OrderBy(r => r.Turns).ToArray();
-        output.WriteLine($"Matrix {runs.Length} turns {runs[89].Turns}/{runs[90].Turns} max {runs.Last().Turns}, shots {runs.OrderBy(r => r.Shots).ElementAt(90).Shots} max {runs.Max(r => r.Shots)}, draws {runs.Count(r => r.Winner == Player.None)}, slowest {runs.Max(r => r.Slowest)}");
+        output.WriteLine($"Matrix {runs.Length} turns {runs[runs.Length / 2 - 1].Turns}/{runs[runs.Length / 2].Turns} max {runs.Last().Turns}, shots {runs.OrderBy(r => r.Shots).ElementAt(runs.Length / 2).Shots} max {runs.Max(r => r.Shots)}, draws {runs.Count(r => r.Winner == Player.None)}, slowest {runs.Max(r => r.Slowest)}");
     }
 
     [Theory]

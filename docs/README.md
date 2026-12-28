@@ -2,6 +2,14 @@
 
 A multi-game board game platform built with **.NET 11** and **Blazor Server**. The app hosts forty-five games behind a shared rules engine, AI system, and UI shell. It evolved from a Tic-Tac-Toe project; legacy naming (`ttt_*` keys, JS globals) remains in places.
 
+## Kalik
+
+The first three rule sets keep the individual hole games to 5, 10 or 20 for two to five players. Standing and Square are matches to two victories for two, four or six players. Hole teams to 10 takes four or six. Partners alternate seats. See [the report notes](nine-countries.md#timor-leste-kalik) and the in-game choices in KalikHelp.
+
+Run `node tests/BoardGames.Tests/Core/kalikHash.mjs` alongside the Kalik tests after changing either physics engine. Set `KALIK_TRIALS` or `KALIK_SEATS` to a fresh output file path for the longer strength or equal-seat trials. The paired trials report the stronger group's share and its standard error across 200 pairs with levels reversed.
+
+See the [Kalik tie-break trials](kalik-trials.md) for round ties, draws by lot, match length and strength by player count.
+
 ## Quick start
 
 ```bash

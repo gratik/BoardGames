@@ -47,6 +47,10 @@ public sealed class HintExplainer(IGameRules rules)
         }
         if (rules is KalikRules kalik)
         {
+            if (KalikRules.Targets(board))
+                return from >= TableGame.DealFrom ? new("Draw the line.", "A draw chooses who starts.") :
+                    new($"Press {KalikRules.ShotName(board, from)}.", board.Variant == 3
+                        ? "Send the front bean into the next one." : "Your shooting bean must finish outside the square.");
             if (from >= TableGame.DealFrom) return new("Draw the line.", "The first throws decide the order.");
             bool hole = from == -1 ? to == KalikRules.Hole : from < KalikRules.Hard;
             string moveText = from == -1 ? hole ? "Tap the hole." : $"Tap player {to / KalikRules.Size - 1}'s bean."

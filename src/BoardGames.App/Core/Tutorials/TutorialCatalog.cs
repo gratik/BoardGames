@@ -534,7 +534,7 @@ public static class TutorialCatalog
         ]),
         new(GameType.Kalik,
         [
-            Say("Each player has one flat bean. The first throws decide who plays first."),
+            Say("In the hole game each player has one flat bean. The first throws decide who plays first."),
             Do("Press Draw the line to set out the beans.", 100007, 783),
             Do("Tap the hole at the far end to aim.", -1, 94),
             Play("Press Throw. Let go when the swinging marble is over the mark."),

@@ -4,6 +4,8 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Kalik, standing and square** (2026-12-28). Play to two victories, with falling beans and shots out of the square. All three models support teams of two or three. Tied rounds go to one thrower per side at up to four longer distances. New individual hole games draw the first thrower as well as settling ties by lot.
+
 - [x] **Kalik, name plates** (2026-12-28) that overlapped when beans lay close together. Each plate now takes the best free place round its bean, clear of the other plates, the beans and the hole, and shows its bean's colour. Over 20,000 made-up crowds of two to five beans near the hole, plates overlapped in 61% before and in 1 now.
 - [x] **Spider's computer thinks faster** (2026-12-28): its look-ahead remembers what it knows of each column, so a Medium move takes about 2 ms instead of 10, with the same play. Winning more four-suit deals stays in the backlog.
 - [x] **Hints and button labels against the rules** (2026-12-28): Copilot compared the texts of 126 games' files with what the rules allow, and random play read the rest. About 45 games said "1 cards" or the like, now worded by one helper (`Counted`) and watched by `RandomPlayTests`. Minesweeper counted mines below zero after too many flags, and the hints of Ur, Chamgonu, Sneezing Dragons, Swings and Roundabouts and Under the Log promised something the rules don't.

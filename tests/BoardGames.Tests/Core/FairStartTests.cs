@@ -50,7 +50,7 @@ public class FairStartTests
         for (int seed = 0; seed < games; seed++)
         {
             var rules = New(kalik, seed);
-            var (b, starter) = Play(rules, SizeOf(kalik), players, LaterFrom + seed, Difficulty.Hard);
+            var (b, starter) = Play(rules, SizeOf(kalik), players, (kalik ? KalikRules.RotatingFrom : LaterFrom) + seed, Difficulty.Hard);
             if (rules.CheckResult(b).Winner() is var w && w != Player.None) wins[(int)w - 1]++;
             starts[(int)starter - 1]++;
         }
@@ -66,8 +66,10 @@ public class FairStartTests
         var rules = New(kalik, 1);
         var b = new Board(new BoardConfiguration(SizeOf(kalik), SizeOf(kalik)) { Players = 2 });
         rules.InitializeBoard(b);
-        Assert.InRange(rules.GetActions(b, Player.X).Single().From, LaterFrom, LaterFrom + LaterSeeds - 1);
-        Assert.True((LaterFrom + LaterSeeds + 1L) * 10000 < int.MaxValue);
-        Assert.False(rules.IsLegalAction(b, LaterFrom + LaterSeeds, TurnCellOf(b), Player.X));
+        int start = kalik ? KalikRules.RotatingFrom : LaterFrom;
+        int end = start + (kalik ? KalikRules.RotatingSeeds : LaterSeeds);
+        Assert.InRange(rules.GetActions(b, Player.X).Single().From, start, end - 1);
+        Assert.True((end + 1L) * 10000 < int.MaxValue);
+        Assert.False(rules.IsLegalAction(b, end, TurnCellOf(b), Player.X));
     }
 }
