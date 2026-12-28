@@ -24,7 +24,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
 - [ ] **Kalik**. Teams of four or five, if the site supports more seats than six.
-- [ ] **Truco**. Add betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
+- [ ] **Truco**. Add betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazil's Mineiro and Gaúcho games. In Truco Paulista, also let partners look at each other's cards before they answer.
 - [ ] **Mus**. Encaje sessions to an agreed number of losses, usually five to ten.
 - [ ] **Orchard Echo**: clues outside the built-in dictionary.
 - [ ] **Firebreak** (2026-12-28). By design, each reveal resolves the whole flare chain before anyone can play another event.
