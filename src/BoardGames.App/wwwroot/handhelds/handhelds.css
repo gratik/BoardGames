@@ -58,6 +58,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 1rem; }
 .keys button:disabled { opacity: 0.45; cursor: default; }
 
 .pads { display: grid; gap: 1.6rem; justify-items: center; }
+/* A tap shows as the button going down, not as the phone's own coloured square. */
+.pad, #screen { -webkit-tap-highlight-color: transparent; }
 .pad {
     width: 92px; height: 92px; border: 0; border-radius: 50%; cursor: pointer;
     background: radial-gradient(circle at 38% 30%, #ffd98a, #f0a93c 62%, #cf8420); color: #5a3503; font-size: 1.7rem; line-height: 1;
