@@ -30,6 +30,13 @@ public sealed record BoardSceneState
     /// <summary>The seat whose view this is (against the computer or online); 1 (X) otherwise. Dominoes seats it nearest the camera.</summary>
     public int Viewer { get; init; } = 1;
 
+    /// <summary>Games that draw only the near seat's cards, or everyone else's too small to use: a board that is passed round turns to whoever is to act.</summary>
+    private static readonly HashSet<GameType> TurnsToMover =
+    [
+        GameType.Picnic, GameType.Landfall, GameType.BranchLines, GameType.BlackthornManor, GameType.SneezingDragons, GameType.Continents, GameType.MarketTown,
+        GameType.Whispers, GameType.FaceFacts, GameType.Hanahuda, GameType.Lapidary, GameType.TileRummy, GameType.Okey101, GameType.RemiEtalat
+    ];
+
     /// <summary>Each player's colour, X first (index = owner − 1).</summary>
     public string[] Colours { get; init; } = [];
 
@@ -198,8 +205,7 @@ public sealed record BoardSceneState
             OColor = view.OColor,
             Players = board.Players,
             Variant = board.Variant,
-            // Where only the near seat's things are drawn, a board that is passed round turns to whoever is to act.
-            Viewer = engine.GameType is GameType.Picnic or GameType.Landfall && engine.Mode == GameMode.PvP ? (int)mover
+            Viewer = TurnsToMover.Contains(engine.GameType) && engine.Mode == GameMode.PvP ? (int)mover
                 : engine.Mode is GameMode.PvC or GameMode.Online && (viewer ?? engine.HumanSide) is var seat && seat != Player.None ? (int)seat : (int)Player.X,
             BeanNames = view.BeanNames,
             Colours = [view.XColor, view.OColor, .. (view.ExtraColours ?? []).Take(Math.Max(0, board.Players - 2))],

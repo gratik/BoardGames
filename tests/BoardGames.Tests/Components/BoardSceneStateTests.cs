@@ -307,14 +307,18 @@ public class BoardSceneStateTests
     [InlineData(GameMode.PvP, Player.P3, 3)]
     [InlineData(GameMode.PvC, Player.P3, 1)]   // the person at the screen, whoever's turn it is
     [InlineData(GameMode.CvC, Player.O, 1)]
-    public void Landfall_TurnsThePassedBoardToWhoeverIsToAct(GameMode mode, Player toAct, int seat)
+    public void AGameThatDrawsOnlyTheNearSeatsCards_TurnsAPassedBoardToWhoeverIsToAct(GameMode mode, Player toAct, int seat)
     {
-        var rules = new LandfallRules(new Random(1));
-        var board = new Board(new BoardConfiguration(LandfallRules.Size, LandfallRules.Size) { Players = 3 });
-        rules.InitializeBoard(board);
-        rules.ExecuteMove(board, LandfallRules.DealFrom + 3, board.CellCount - 1, Player.X);
-        var engine = Engine(rules, board, mode, toAct);
-        engine.Setup(e => e.HumanSide).Returns(Player.X);
-        Assert.Equal(seat, BoardSceneState.Build(engine.Object, new(), [], null).Viewer);
+        foreach (var type in new[] { GameType.Landfall, GameType.BranchLines, GameType.BlackthornManor, GameType.SneezingDragons, GameType.Continents, GameType.MarketTown, GameType.Whispers,
+            GameType.Hanahuda, GameType.Lapidary, GameType.TileRummy, GameType.Okey101, GameType.RemiEtalat })
+        {
+            var entry = GameCatalog.Get(type);
+            var rules = (IGameRules)Activator.CreateInstance(entry.RulesType)!;
+            var board = new Board(new BoardConfiguration(entry.BoardSizeFor(0), entry.BoardSizeFor(0)) { Players = 3 });
+            rules.InitializeBoard(board);
+            var engine = Engine(rules, board, mode, toAct);
+            engine.Setup(e => e.HumanSide).Returns(Player.X);
+            Assert.Equal((type, seat), (type, BoardSceneState.Build(engine.Object, new(), [], null).Viewer));
+        }
     }
 }
