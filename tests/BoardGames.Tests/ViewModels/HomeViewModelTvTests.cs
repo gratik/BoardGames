@@ -66,7 +66,7 @@ public class HomeViewModelTvTests
         await vm.InitializeAsync();
         vm.TvMoveDelayMs = 1;
         vm.TvBetweenGamesMs = 400;
-        vm.TvMoveCap = 60;
+        vm.TvGames = [GameType.TicTacToe, GameType.ConnectFour]; // short, and both can be reviewed
 
         await vm.StartTvAsync();
         await WaitUntilAsync(() => vm.CanReview, 60_000);

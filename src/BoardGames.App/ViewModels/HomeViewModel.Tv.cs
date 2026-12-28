@@ -41,6 +41,9 @@ public sealed partial class HomeViewModel
     /// <summary>For tests: a seeded shuffle, so the order of games is known.</summary>
     internal void SeedTv(int seed) => _tvRandom = new Random(seed);
 
+    /// <summary>For tests: the only games TV may put on (null: every game).</summary>
+    internal IReadOnlyList<GameType>? TvGames { get; set; }
+
     /// <summary>Switches TV on: computer against computer, a different game each time, until stopped.</summary>
     public async Task StartTvAsync()
     {
@@ -94,7 +97,7 @@ public sealed partial class HomeViewModel
     {
         if (_tvLineup.Count == 0)
         {
-            var all = GameCatalog.All.Select(g => g.Type).Where(t => t != SelectedGame || TvGameNumber == 0).ToArray();
+            var all = (TvGames ?? GameCatalog.All.Select(g => g.Type)).Where(t => t != SelectedGame || TvGameNumber == 0).ToArray();
             _tvRandom.Shuffle(all);
             foreach (var t in all) _tvLineup.Enqueue(t);
         }
