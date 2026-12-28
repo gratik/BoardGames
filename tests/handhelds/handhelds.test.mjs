@@ -1,7 +1,7 @@
 // The handheld games' rules, run in Node with no browser: node --test tests/handhelds/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Game, reachable } from '../../src/BoardGames.App/wwwroot/handhelds/rules.js';
+import { Game, reachable, wayThrough } from '../../src/BoardGames.App/wwwroot/handhelds/rules.js';
 import { GAMES } from '../../src/BoardGames.App/wwwroot/handhelds/games.js';
 
 /** A repeatable random number generator, so a failure can be looked into. */
@@ -103,4 +103,11 @@ test('reachable wants room between different places only', () => {
     assert.ok(reachable(coming, [{ at: 7, place: 2 }], 2));
     assert.ok(reachable(coming, [{ at: 6, place: 1 }], 2));
     assert.ok(!reachable(coming, [{ at: 5, place: 1 }], 2));
+});
+
+test('wayThrough finds the first move of a way to the end, or says there is none', () => {
+    const walk = (goal, wall) => ({ moves: [0, -1, 1], step: (at, move) => (at + move === wall ? null : at + move), done: (at) => at === goal, limit: 6 });
+    assert.equal(wayThrough(0, walk(3)), 1);
+    assert.equal(wayThrough(0, walk(-2)), -1);
+    assert.equal(wayThrough(0, walk(3, 2)), undefined);
 });

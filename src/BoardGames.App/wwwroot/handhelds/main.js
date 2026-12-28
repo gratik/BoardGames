@@ -165,7 +165,9 @@ function build() {
     $('.device').classList.toggle('is-tall', handheld.screens === 2);
     $('#name').textContent = handheld.name;
     $('#tagline').textContent = handheld.tagline;
-    $('#about').textContent = `Plays like ${handheld.like.name} (${handheld.like.year}), one of the first LCD pocket games. The name, story and drawings here are our own.`;
+    $('#about').textContent = handheld.like
+        ? `Plays like ${handheld.like.name} (${handheld.like.year}), one of the first LCD pocket games. The name, story and drawings here are our own.`
+        : 'A new game of our own, made for a pocket LCD screen like those of the early 1980s.';
     for (const text of handheld.how) $('#how').append(Object.assign(document.createElement('li'), { textContent: text }));
     for (const mode of ['a', 'b']) {
         $(`#about-${mode}`).textContent = handheld.games[mode];

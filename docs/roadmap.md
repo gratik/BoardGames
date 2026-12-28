@@ -78,7 +78,7 @@ Every game on this list is built; new ideas go here. Our own versions borrow onl
 
 ## Handhelds
 
-Barry, 28 December 2026: our own versions of the old Game & Watch pocket games, "ideally all of them". Flying Lessons came first, and Barry's verdict on it was "a great version", so the rest follow a few at a time. How they are made: [handhelds.md](handhelds.md). Each gets its own name, story and drawings. The list is every different game in the original series (1980 to 1991); re-releases of the same game are left out. The words after each name say how it plays, from Wikipedia's list; check the details of a game before building it, above all those marked with a question mark.
+Barry, 28 December 2026: our own versions of the old Game & Watch pocket games, "ideally all of them". Flying Lessons came first, and Barry's verdict on it was "a great version", so the rest follow a few at a time. How they are made: [handhelds.md](handhelds.md). Each is to be an original game for this kind of screen, with its own name, characters, look and layout, as Low Tide, Seal of Approval and Rainbow's End are. The list below shows what the old series covered, for the kinds of play it had: every different game in the original series (1980 to 1991); re-releases of the same game are left out. The words after each name say how it plays, from Wikipedia's list; check the details of a game before building it, above all those marked with a question mark.
 
 One screen, two or four buttons:
 
