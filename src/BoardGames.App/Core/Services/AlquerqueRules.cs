@@ -39,7 +39,7 @@ public sealed class AlquerqueRules : JumpChainRules
     public AlquerqueRules(Random random) : base(random) { }
 
     // The lines never change. Reuse them across the regular search and
-    // the three-piece table instead of tracing each line at every node.
+    // the endgame search instead of tracing each line at every node.
     private sealed class FixedGraph : IPointGraph
     {
         private readonly int[][] _steps = new int[BoardDimension * BoardDimension][];
@@ -70,113 +70,33 @@ public sealed class AlquerqueRules : JumpChainRules
 
     protected override (int From, int To)? ForcedWin(Board board, Player player)
     {
-        int a = -1, b = -1, lone = -1;
-        foreach (int i in BoardPoints)
-        {
-            if (board[i] == Player.None) continue;
-            if (board[i] != player)
-            {
-                if (lone >= 0) return null;
-                lone = i;
-            }
-            else if (a < 0) a = i;
-            else if (b < 0) b = i;
-            else return null;
-        }
-        if (b < 0 || lone < 0) return null;
-        // Rotate so the pair always advances towards the top.
-        bool rotate = player == Player.O;
-        int Turn(int i) => rotate ? BoardPoints[0] + BoardPoints[^1] - i : i;
-        var result = Endgame.Find(Turn(a), Turn(b), Turn(lone), DrawAfter - Quiet(board));
-
-        return result is { } move ? (Turn(move.From), Turn(move.To)) : null;
+        if (!AlquerqueEndings.CanWin(board)) return null;
+        return WinningMove(board, player, AllMoves(board, player));
     }
 
-    private static readonly int[] BoardPoints = Grid.Points.ToArray();
-
-    // Only the side with two pieces consults this table. A missing proof
-    // leaves the usual search in charge, including all one-on-one play.
-    private static class Endgame
+    // Only complete turns are tabulated. Finish compulsory chains with the
+    // actual rules, including the restriction to the piece that just jumped.
+    private (int From, int To)? WinningMove(Board board, Player player, List<(int From, int To)> moves)
     {
-        private const int Size = BoardDimension * BoardDimension;
-        private static readonly int[][] Up = Enumerable.Range(0, Size).Select(i =>
-            !Grid.IsPoint(i) ? [] : Lines.Neighbours(i).Where(j => Row(j) <= Row(i)).ToArray()).ToArray();
-        private static readonly int[][] Down = Enumerable.Range(0, Size).Select(i =>
-            !Grid.IsPoint(i) ? [] : Lines.Neighbours(i).Where(j => Row(j) >= Row(i)).ToArray()).ToArray();
-        private static readonly int[,] Landing = Landings();
-        private static int[,] Landings()
+        (int, int)? best = null;
+        int shortest = int.MaxValue;
+        foreach (var move in moves)
         {
-            var land = new int[Size, Size];
-            foreach (int i in BoardPoints)
-                foreach (var jump in Lines.Jumps(i)) land[i, jump.Over] = jump.To;
-            return land;
-        }
-
-        // Distance to a win, in moves including the final jump or blockade.
-        // The pair moves first. After each step every legal reply must lead
-        // to a shorter proof. Distances decrease by two, so we can fill in place.
-        // Zero means we have no proof. Fill from short wins to long ones.
-        private static readonly byte[,,] Wins = Solve();
-
-        private static byte[,,] Solve()
-        {
-            var wins = new byte[Size, Size, Size];
-            for (int depth = 1; depth <= DrawAfter; depth += 2)
+            var next = board.Clone();
+            Apply(next, move.From, move.To, player);
+            if (Chaining(next) >= 0)
             {
-                bool changed = false;
-                foreach (int a in BoardPoints)
-                foreach (int b in BoardPoints)
-                {
-                    if (b <= a) continue;
-                    foreach (int lone in BoardPoints)
-                    {
-                        if (lone == a || lone == b || wins[a, b, lone] != 0) continue;
-                        if (CanTake(a, b, lone) || CanTake(b, a, lone) ||
-                            Step(wins, a, b, lone, depth) >= 0 || Step(wins, b, a, lone, depth) >= 0)
-                        {
-                            wins[a, b, lone] = wins[b, a, lone] = (byte)depth;
-                            changed = true;
-                        }
-                    }
-                }
-                if (!changed) break;
+                if (WinningMove(next, player, AllMoves(next, player)) != null) return move;
+                continue;
             }
-            return wins;
+            int reply = AlquerqueEndings.Score(next);
+            if (reply < 0 && -reply < shortest)
+            {
+                shortest = -reply;
+                best = move;
+            }
         }
-
-        internal static (int From, int To)? Find(int a, int b, int lone, int remaining)
-        {
-            int depth = Wins[a, b, lone];
-            if (depth == 0 || depth > remaining || CanTake(a, b, lone) || CanTake(b, a, lone)) return null;
-            int to = Step(Wins, a, b, lone, depth);
-            return to >= 0 ? (a, to) : (b, Step(Wins, b, a, lone, depth));
-        }
-
-        private static bool CanTake(int from, int friend, int enemy) =>
-            Landing[from, enemy] != 0 && Landing[from, enemy] != friend;
-
-        private static int Step(byte[,,] wins, int a, int b, int lone, int depth)
-        {
-            foreach (int to in Up[a])
-                if (to != b && to != lone && Trapped(wins, to, b, lone, depth)) return to;
-            return -1;
-        }
-
-        private static bool Trapped(byte[,,] wins, int a, int b, int lone, int depth)
-        {
-            bool first = CanTake(lone, b, a), second = CanTake(lone, a, b);
-            if (first || second)
-                return depth >= 3 && (!first || Recapture(Landing[lone, a], b)) &&
-                    (!second || Recapture(Landing[lone, b], a));
-            foreach (int to in Down[lone])
-                if (to != a && to != b && (wins[a, b, to] == 0 || wins[a, b, to] > depth - 2)) return false;
-            return true;
-        }
-
-        // A sacrifice works only if the lone piece cannot jump again
-        // and the survivor can take it immediately.
-        private static bool Recapture(int landing, int survivor) =>
-            Landing[landing, survivor] == 0 && Landing[survivor, landing] != 0;
+        return best;
     }
 
     private static int Row(int cell) => cell / BoardDimension;
