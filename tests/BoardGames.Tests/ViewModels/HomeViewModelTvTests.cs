@@ -59,6 +59,36 @@ public class HomeViewModelTvTests
     }
 
     [Fact]
+    public async Task Tv_WaitsForAReview_AndCarriesOnAfterIt()
+    {
+        Timing.LeaveTheTestQueue();
+        var vm = Create(out var engine);
+        await vm.InitializeAsync();
+        vm.TvMoveDelayMs = 1;
+        vm.TvBetweenGamesMs = 400;
+        vm.TvMoveCap = 60;
+
+        await vm.StartTvAsync();
+        await WaitUntilAsync(() => vm.CanReview, 60_000);
+        await vm.StartReviewAsync();
+
+        Assert.True(vm.CvcPaused);
+        Assert.NotNull(vm.Review);
+        int number = vm.TvGameNumber;
+        var history = engine.MoveHistory.ToArray();
+        await Task.Delay(1000); // well past the time between games
+        Assert.Equal(number, vm.TvGameNumber);
+        Assert.Equal(history, engine.MoveHistory);
+
+        vm.ToggleCvcPause();
+        await WaitUntilAsync(() => vm.TvGameNumber >= number + 2, 60_000);
+        Assert.False(vm.CvcPaused);
+        Assert.Null(vm.Review);
+        await vm.StopTvAsync();
+        Assert.False(vm.IsWatchingTv);
+    }
+
+    [Fact]
     public async Task Tv_MovesOnToADifferentGame_AndKeepsTheScore_WithoutCountingAnything()
     {
         Timing.LeaveTheTestQueue();

@@ -104,6 +104,7 @@ public sealed partial class HomeViewModel
     private async Task NextTvGameAsync()
     {
         if (!IsWatchingTv) return;
+        CancelReview();
         var type = NextTvGameType();
         var game = GameCatalog.Get(type);
         SelectedGame = type;

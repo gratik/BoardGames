@@ -85,6 +85,10 @@ public sealed class HighsteadRules : IGameRules, IAiMoveProvider, IPhaseDescribe
         Squares.Where(s => s != c && Math.Abs(s / Size - c / Size) <= 1 && Math.Abs(s % Size - c % Size) <= 1).ToArray())];
 
     public static Step StepOf(Board board) => (Step)board.GetCount(StepCell);
+    /// <summary>The builder has stepped (or built early) and the turn isn't finished.</summary>
+    public static bool MidTurn(Board board) => StepOf(board) is not (Step.Move or Step.Place or Step.Offer or Step.Pick);
+    /// <summary>Whether a look ahead can judge the moves: two sides, their builders on the hill.</summary>
+    public static bool CanLookAhead(Board board) => board.Players == 2 && StepOf(board) is not (Step.Place or Step.Offer or Step.Pick);
     public static int Storeys(Board board, int cell) => board.GetCount(cell);
     /// <summary>The side a player plays for: with four, partners share the builders of the first of them.</summary>
     public static Player SideOf(Board board, Player p) => board.Players == 4 && p > Player.O ? p - 2 : p;

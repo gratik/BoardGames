@@ -303,7 +303,7 @@ public sealed class KharbgaRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
     // the shell (1), first pebble (2) and second pebble (3), in play order.
     public const int ExchangeFrom = 200_000;
     /// <summary>How many positions a computer looks into before it steps.</summary>
-    internal int NodeLimit { get; init; } = 80_000;
+    internal int NodeLimit { get; init; } = 12_000;
 
     private static bool Raised(Board board) => board.GetCount(AgainCell) != 0;
     /// <summary>The side to move has asked for an exchange, or accepted one, and still has to step.</summary>

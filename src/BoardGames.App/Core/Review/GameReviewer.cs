@@ -71,8 +71,8 @@ public sealed class GameReviewer(IGameRules rules)
         // Hidden information.
         GameType.OrchardEcho, GameType.Battleship, GameType.CodeBreaker, GameType.Dominoes, GameType.CrazyEights, GameType.GinRummy, GameType.Cribbage, GameType.Hearts, GameType.Whist, GameType.Spades, GameType.Baloot, GameType.Belot, GameType.Mahjong,
         GameType.KoiKoi, GameType.Hanahuda,
-        // Two moves to a turn (a queen, then its arrow): "a win in two moves" would count half-turns.
-        GameType.Amazons, GameType.Highstead,
+        // Two thousand turns to choose from: all but the last few moves are more than the search can settle.
+        GameType.Amazons,
         // More than two players, or no win until the end (scored).
         GameType.ChineseCheckers, GameType.Go, GameType.Bao, GameType.Omweso,
         // A quiz: the questions decide it.
@@ -88,7 +88,7 @@ public sealed class GameReviewer(IGameRules rules)
     /// search plays like any other move. Other games with buttons aren't reviewed.
     /// </summary>
     private static readonly HashSet<GameType> ActionsUnderstood =
-        [GameType.Janggi, GameType.Shogi, GameType.Fanorona, GameType.Y, GameType.Pegbridge, GameType.Threeways, GameType.Sittuyin, GameType.Senterej, GameType.Kharbga];
+        [GameType.Janggi, GameType.Shogi, GameType.Fanorona, GameType.Y, GameType.Pegbridge, GameType.Threeways, GameType.Sittuyin, GameType.Senterej, GameType.Highstead, GameType.Kharbga];
 
     /// <summary>Whether <paramref name="game"/> can be reviewed (see the class summary).</summary>
     public static bool Supports(GameType game) => !Unsupported.Contains(game)
@@ -126,6 +126,7 @@ public sealed class GameReviewer(IGameRules rules)
     public MoveReview? ReviewMove(int index, Board board, Player mover, (int From, int To) played)
     {
         if (rules is SenterejRules senterej && !senterej.CanLookAhead(board)) return null;
+        if (rules is HighsteadRules && !HighsteadRules.CanLookAhead(board)) return null;
         string playedText = Describe(board, played, mover);
         try
         {
@@ -349,22 +350,21 @@ public sealed class GameReviewer(IGameRules rules)
 
     private List<(int From, int To)> Moves(Board b, Player p)
     {
-        var list = new List<(int, int)>();
+        var list = new List<(int From, int To)>();
         foreach (var f in rules.GetAvailableMoves(b, p))
             foreach (var t in rules.GetValidDestinations(b, f, p)) list.Add((f, t));
         if (rules is IGameActions actions)
             foreach (var a in actions.GetActions(b, p))
                 if (!list.Contains((a.From, a.To))) list.Add((a.From, a.To));
+        // Highstead's button back from the special build: pressed to and fro, a turn would never end.
+        if (rules is HighsteadRules && HighsteadRules.StepOf(b) is HighsteadRules.Step.RoofAny or HighsteadRules.Step.BuildFirst)
+            list.RemoveAll(m => m.From == HighsteadRules.SwitchFrom);
         return list;
     }
 
-    /// <summary>Half-way through a turn of two moves: Yoté's jump, with the second piece still to take, or Kharbga's exchange, with the step still to come.</summary>
-    private bool MidTurn(Board b) => rules.Type switch
-    {
-        GameType.Yote => YoteRules.Remover(b) >= 0,
-        GameType.Kharbga => KharbgaRules.Exchanging(b),
-        _ => false,
-    };
+    /// <summary>Part-way through a turn of several moves: Yoté's jump, with the second piece still to take; Highstead's step, with the building to come; Kharbga's exchange, with the step to come.</summary>
+    private bool MidTurn(Board b) => rules is YoteRules && YoteRules.Remover(b) >= 0 || rules is HighsteadRules && HighsteadRules.MidTurn(b)
+        || rules is KharbgaRules && KharbgaRules.Exchanging(b);
 
     private static Player Other(Player p) => p == Player.X ? Player.O : Player.X;
     private static GameResult WinFor(Player p) => p == Player.X ? GameResult.XWins : GameResult.OWins;
@@ -376,6 +376,22 @@ public sealed class GameReviewer(IGameRules rules)
         var result = rules.CheckResult(b, next);
         if (result != GameResult.InProgress) return (result, next);
         return (result, Moves(b, next).Count > 0 ? next : mover);
+    }
+
+    /// <summary>How many moves a line may look ahead: far more than any real one, and far fewer than the stack holds.</summary>
+    private const int MaxDeep = 150;
+    private int _deep;
+
+    /// <summary>
+    /// Looks one move further. A line needn't end by itself: in Under the Log a side whose opponent can't move may go
+    /// to and fro for ever, and a stack overflow would take the whole site down.
+    /// </summary>
+    private T Deeper<T>(Func<T> look)
+    {
+        if (_deep >= MaxDeep) throw new SearchBudgetExceeded();
+        _deep++;
+        try { return look(); }
+        finally { _deep--; }
     }
 
     private Board Play(Board b, (int From, int To) m, Player p)
@@ -395,7 +411,9 @@ public sealed class GameReviewer(IGameRules rules)
         return result == WinFor(learner) || result == GameResult.InProgress && Wins(after, next, learner, MidTurn(after) ? left : left - 1);
     }
 
-    private bool Wins(Board b, Player mover, Player learner, int left)
+    private bool Wins(Board b, Player mover, Player learner, int left) => Deeper(() => WinsFrom(b, mover, learner, left));
+
+    private bool WinsFrom(Board b, Player mover, Player learner, int left)
     {
         if (mover == learner) return left > 0 && Moves(b, mover).Any(m => WinsWith(b, learner, m, left));
         var replies = Moves(b, mover);
@@ -420,7 +438,7 @@ public sealed class GameReviewer(IGameRules rules)
             // The turn isn't over: it's lost only if every way to finish it is.
             string? threat = null;
             foreach (var second in Moves(after, mover))
-                if ((threat = ThreatAfter(after, mover, second)) is null) break;
+                if ((threat = Deeper(() => ThreatAfter(after, mover, second))) is null) break;
             return threat;
         }
         if (result != GameResult.InProgress || next == mover) return null;
@@ -432,7 +450,7 @@ public sealed class GameReviewer(IGameRules rules)
     private bool WinsThisTurn(Board b, Player p, (int From, int To) m)
     {
         var end = Play(b, m, p);
-        return rules.CheckResult(end, Other(p)) == WinFor(p) || MidTurn(end) && Moves(end, p).Any(second => WinsThisTurn(end, p, second));
+        return rules.CheckResult(end, Other(p)) == WinFor(p) || MidTurn(end) && Moves(end, p).Any(second => Deeper(() => WinsThisTurn(end, p, second)));
     }
 
     private int Score(Board b, Player mover, (int From, int To) m) => rules.HeuristicEvaluate(Play(b, m, mover), mover);

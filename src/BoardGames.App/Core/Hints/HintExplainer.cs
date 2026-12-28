@@ -47,8 +47,10 @@ public sealed class HintExplainer(IGameRules rules)
         rules.ExecuteMove(after, from, to, player);
         string move = button is null ? MoveNotation.Describe(rules, board, after, from, to, player) : $"press {button}";
         var them = player == Player.X ? Player.O : Player.X;
-        // In Senterej's opening rush a turn is several moves: only what this one takes or ends is certain.
-        if (rules is SenterejRules senterej && senterej.InWerera(after) && rules.CheckResult(after, them) == GameResult.InProgress)
+        // Part of a turn (Senterej's opening rush, Highstead's step before it builds): only what this move takes or ends is certain.
+        bool part = rules is SenterejRules senterej && senterej.InWerera(after)
+            || rules is HighsteadRules && (HighsteadRules.MidTurn(after) || !HighsteadRules.CanLookAhead(board));
+        if (part && rules.CheckResult(after, them) == GameResult.InProgress)
             return new HintText(move, ComputersChoice);
         try
         {

@@ -108,6 +108,7 @@ public sealed partial class HomeViewModel
         {
             if (Mode != GameMode.CvC) return;
             _resultPersisted = false;
+            CancelReview();
             _cameraOverlay.Reset(); // the last game's result note goes with it
             await StopConfettiAsync();
             AssignAiNamesIfNeeded();
