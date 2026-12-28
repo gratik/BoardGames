@@ -14,7 +14,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     protected override bool Partners(int players) => players > 2;
     public static readonly string[] Variants = ["Argentina, without Flor", "Argentina, with Flor", "Paraguay, with Flor (to 20)",
         "Argentina, with Flor, best of three games", "Argentina, with Flor and signals", "Argentina, with Flor you may keep quiet",
-        "Brazil, Truco Paulista (to 12)"];
+        "Brazil, Truco Paulista (to 12)", "Brazil, Truco Mineiro (to 12)"];
     public static int Target(CardTable t) => Brazil(t) ? 12 : t.Variant == 2 ? 20 : 30;
     /// <summary>The best of three games: the games won stand in the third and fourth score.</summary>
     private static bool Match(CardTable t) => t.Variant == 3;
@@ -317,8 +317,8 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     protected override string Label(CardTable t, int code) => t.Stage == FlorStage ? FlorLabel(code) : t.Stage == AskStage ? AskLabel(t, code) : code switch
     {
         Signal => PartnerSignals.Label,
-        Accept => t.Stage == ElevenStage ? "Play for 3" : "Accept",
-        Refuse => t.Stage == ElevenStage ? "Give up 1" : "Refuse",
+        Accept => t.Stage == ElevenStage ? $"Play for {Stake(t, 2)}" : "Accept",
+        Refuse => t.Stage == ElevenStage ? $"Give up {Stake(t, 1)}" : "Refuse",
         Raise => Bet(t, t.Numbers[Worth] + (t.Stage == Answer ? 2 : 1)),
         Envido => "Envido",
         Real => "Real envido",
@@ -339,9 +339,9 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         FlorStage => FlorPrompt(t, name),
         AskStage => $"{HandText(t, name)} Did the other side keep a Flor quiet?",
         Answer => $"{Bet(t, t.Numbers[Worth] + 1)} for {Stake(t, t.Numbers[Worth] + 1)}. Your answer?",
-        ElevenStage => "Your side has 11. Play this hand for 3, or give up 1?",
+        ElevenStage => $"Your side has {LastPoint(t)}. Play this hand for {Stake(t, 2)}, or give up {Stake(t, 1)}?",
         Compare => $"{Label(t, t.Numbers[Call])} for {t.Numbers[Offer]}. Your answer?",
-        _ => Iron(t) ? "Both sides have 11, so the cards are played blind. Tap the one that can be played." : MayRaise(t) ? "Tap a card or call." : "Tap a card."
+        _ => Iron(t) ? $"Both sides have {LastPoint(t)}, so the cards are played blind. Tap the one that can be played." : MayRaise(t) ? "Tap a card or call." : "Tap a card."
     };
     protected override string ScoreText(CardTable t, Func<int, string> name) =>
         (t.Players < 6 ? "" : Duel(t) == 0 ? "Redonda · " : $"Pica-pica {Duel(t)} of 3: {string.Join(" against ", Seats(t).Select(name))} · ") +
