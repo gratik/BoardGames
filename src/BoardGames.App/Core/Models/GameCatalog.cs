@@ -318,7 +318,7 @@ public static class GameCatalog
             FirstSide: "White (breaks)", SecondSide: "Black",
             Icon: "🥏", Tagline: "Flick the striker to knock your coins into the corner pockets, then sink the red queen and cover it"),
         new(GameType.Tika, "Tika", typeof(TikaRules), TikaRules.Size,
-            FirstSide: "Red", SecondSide: "Blue", PlayerCounts: [2, 4, 6],
+            FirstSide: "Blue", SecondSide: "Red", PlayerCounts: [2, 4, 6],
             Icon: "🌾", Tagline: "Dash a reed along the ground and win pigs for the longest throw",
             Variants: [new("First to 10", TikaRules.Size), new("First to 20", TikaRules.Size), new("Tikopia (Solomon Islands)", TikaRules.Size)]),
         new(GameType.Kalik, "Kalik", typeof(KalikRules), KalikRules.Size,

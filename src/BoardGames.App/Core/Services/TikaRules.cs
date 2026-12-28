@@ -211,7 +211,7 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships,
         string task = b.GetCount(Reed) == 0 ? "Pick a reed. Fewer knots fly farther." :
             b.GetCount(Aim) == 0 ? "Aim into the breeze." : "Low is safe. Steep flies far but needs a steady hand.";
         string choice = b.GetCount(Reed) == 0 ? "" : $" Your reed has {b.GetCount(b.GetCount(Reed) - 1)} knots.";
-        return $"{(Side(p) == 0 ? "Red" : "Blue")} throws.{choice} {task} {breeze} Red {b.GetCount(Score)}, blue {b.GetCount(Score + 1)}. First to {Goal(b)}.";
+        return $"{(Side(p) == 0 ? "Blue" : "Red")} throws.{choice} {task} {breeze} Blue {b.GetCount(Score)}, red {b.GetCount(Score + 1)}. First to {Goal(b)}.";
     }
 
     public override string Describe(Board before, Board after, int from, int to, Player mover) =>

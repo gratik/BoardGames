@@ -1,7 +1,7 @@
 import { startBoard, speckle, text } from './kit.js';
 import { run } from './tikaPhysics.js';
 
-const colours = ['#bd3021', '#125b9c'];
+const colours = ['#125b9c', '#bd3021'];
 const end = c => c[28] % 2 ? 1 : -1;
 
 function build(B, scene, mats) {
@@ -103,7 +103,7 @@ function place(r, s) {
         knots.forEach((m, j) => m.setEnabled(j < c[i]));
         count(!d && c[i] ? String(c[i]) : '', c[30] === i + 1 ? '#996300' : colours[i >> 2]);
     });
-    b.scores.forEach((show, i) => show((i ? 'Blue ' : 'Red ') + c[24 + i], colours[i]));
+    b.scores.forEach((show, i) => show((i ? 'Red ' : 'Blue ') + c[24 + i], colours[i]));
     b.metres.forEach(({ at, show }) => show(String(at), '#62783a', end(c) * (at - 13)));
     const breeze = ['⇇ Left', '← Left', 'Calm', 'Right →', 'Right ⇉'][c[29]];
     b.wind(c[28] ? (end(c) > 0 ? '↑  ' : '↓  ') + breeze : 'Tika', '#254935');
