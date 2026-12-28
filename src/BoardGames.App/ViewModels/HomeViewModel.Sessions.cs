@@ -155,6 +155,7 @@ public sealed partial class HomeViewModel
             GameType.PegSolitaire => $"{PegSolitaireRules.Pegs(_engine.Board)} pegs left",
             _ => "No moves left"
         },
+        _ when _engine.EncajeLoser() is var loser && loser != Player.None => $"{NameOf(loser)} loses",
         var r when r.IsWin() && PlayOptions.Team(_engine.GameType) =>
             PhaseHint ?? $"{NameOf(r.Winner())} and {NameOf((Player)((int)r.Winner() + 2))} win",
         var r when r.IsWin() => _engine.WinnerNames(NameOf) is var who && who == NameOf(r.Winner()) ? $"{who} wins" : $"{who} win",
@@ -173,6 +174,11 @@ public sealed partial class HomeViewModel
         EndSharedView();
         ShowLobby = false;
         SelectedGame = type;
+        if (type == GameType.Mus)
+        {
+            if (seats is 3 or 5 && variant < 12) variant = 12;
+            if (!game.PlayerCountsFor(variant).Contains(seats)) seats = game.PlayerCountsFor(variant)[0];
+        }
         if (type == GameType.OrchardEcho && seats is 2 or 4 && !game.PlayerCountsFor(variant).Contains(seats))
             variant = seats == 2 ? 1 : 0;
         Variant = variant;
@@ -206,7 +212,7 @@ public sealed partial class HomeViewModel
     }
 
     public Task NextRoundAsync() => LocalSeries is { Last: false } run && _engine.Result != GameResult.InProgress
-        ? StartRoundAsync(run.Next(_engine.Result), false) : Task.CompletedTask;
+        ? StartRoundAsync(run.Next(_engine.Result, _engine.EncajeLoser()), false) : Task.CompletedTask;
 
     private async Task StartRoundAsync(GameNight run, bool swap)
     {
@@ -222,9 +228,9 @@ public sealed partial class HomeViewModel
             Mode = GameMode.PvP;
             SelectedGame = run.Games[run.Round];
             PlayerCount = run.Names.Length;
-            Variant = 0;
+            Variant = SelectedGame == GameType.Mus && PlayerCount is 3 or 5 ? 12 : 0;
             Is3D = false;
-            BoardSize = GameCatalog.Get(SelectedGame).BoardSizeFor(0);
+            BoardSize = GameCatalog.Get(SelectedGame).BoardSizeFor(Variant);
             Clock = null;
         }
         else if (Mode == GameMode.PvC) HumanSide = HumanSide == Player.X ? Player.O : Player.X;

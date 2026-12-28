@@ -79,7 +79,8 @@ public sealed partial class HomeViewModel
             Result: _engine.Result,
             Winner: _engine.Result.Winner() != Player.None ? _engine.WinnerNames(NameOf) : null,
             Reason: _engine.ResultReason);
-        Commentary = rules is KalikRules or TikaRules && !over
+        Commentary = _engine.EncajeLoser() != Player.None ? ResultTitle + "."
+            : rules is KalikRules or TikaRules && !over
             ? $"{NameOf(mover)} {char.ToLowerInvariant(notations[^1][0])}{notations[^1][1..].TrimEnd('.')}."
             : Commentator.Describe(LastFacts, _commentaryRandom);
         RememberPosition();

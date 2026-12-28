@@ -166,6 +166,7 @@
 
     private string StatusText => Solo ? SoloText : Result switch
     {
+        _ when Engine.EncajeLoser() is var loser && loser != Player.None => $"{NameOf(loser)} loses.",
         var r when r.Winner() != Player.None => $"{Engine.WinnerNames(NameOf)} {(Engine.WinnerNames(NameOf) == NameOf(r.Winner()) ? "wins" : "win")}!{Because} 🎉",
         GameResult.SharedWin => $"Everyone wins! {Engine.ResultReason}",
         GameResult.SharedLoss => $"Everyone loses. {Engine.ResultReason}",
@@ -205,6 +206,7 @@
         GameResult.OWins when Solo => Engine.GameType == GameType.PegSolitaire ? "📍" : "🃏",
         GameResult.SharedLoss => "🔥",
         GameResult.SharedWin => "🏆",
+        _ when Engine.EncajeLoser() != Player.None => "🃏",
         var r when r.IsWin() => "🏆",
         GameResult.Draw => "🤝",
         _ => TurnIcon.Glyph

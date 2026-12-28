@@ -350,6 +350,7 @@
     private int LobbyVariant(GameDescriptor g)
     {
         int v = PlayOptions.VariantFor(g,_time);
+        if (v == 0 && _seats is 3 or 5 && g.Type == GameType.Mus) return 12;
         return v == 0 && _seats == 2 && g.Type == GameType.OrchardEcho ? 1 : v;
     }
     private string SeatsText(GameDescriptor g) => g.Solo ? "Solo" : (_seats > 1 ? _seats.ToString() : string.Join(", ",g.SupportedPlayerCounts)) + " players";

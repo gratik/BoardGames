@@ -10,7 +10,7 @@ public sealed partial class MusRules
     private enum Sign { None, FourKings, FourAces, Duples, Medias, ThirtyOne, Kings, Aces, Bad }
     private static bool Signals(CardTable t) => t.Variant is 10 or 11;
     private static int Message(CardTable t, int seat) => PartnerSignals.Message(t.Numbers[Messages], seat);
-    private static bool CanSignal(CardTable t) => Signals(t) && t.Numbers[Enabled] != 0
+    private static bool CanSignal(CardTable t) => !PendingSee(t) && Signals(t) && t.Numbers[Enabled] != 0
         && t.Stage is Ask or Declare or Betting && Message(t, t.Turn) == 0;
 
     private static Sign Fact(Hand h) => h.Pair switch
