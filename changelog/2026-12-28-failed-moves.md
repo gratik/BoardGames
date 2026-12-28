@@ -1,0 +1,1 @@
+- Better: if a button's move ever goes wrong, the game takes it back and carries on, instead of the page having to be reloaded

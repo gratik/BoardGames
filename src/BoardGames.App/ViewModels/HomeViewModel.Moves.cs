@@ -102,7 +102,7 @@ public sealed partial class HomeViewModel
                 var board = _engine.Board;
                 int from = Enumerable.Range(0, board.CellCount).FirstOrDefault(c => assist.HomeFor(board, c) is not null, -1);
                 if (from < 0) break;
-                await PlayMoveAsync(from, assist.HomeFor(board, from)!.Value);
+                if (!await PlayMoveAsync(from, assist.HomeFor(board, from)!.Value)) break;
                 NotifyStateChanged();
                 await Task.Delay(140);
             }
@@ -355,8 +355,7 @@ public sealed partial class HomeViewModel
             action = action with { From = expected.From };
         SelectedSourceIndex = null;
         ValidDestinations = null;
-        await PlayMoveAsync(action.From, action.To);
-        await PlaySoundAsync("move");
+        if (await PlayMoveAsync(action.From, action.To)) await PlaySoundAsync("move");
     }
 
     private bool _steadying;

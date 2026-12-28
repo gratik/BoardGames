@@ -250,14 +250,28 @@ public sealed class GameEngine : IGameEngine
     private async Task ApplyMoveAsync(int from, int to)
     {
         var before = Board.Clone();
-        _currentRules.ExecuteMove(Board, from, to, CurrentPlayer);
-        _moveHistory.Add((from + 1) * 10000 + to);
-        _movers.Add(MoverOf(before, from, to, CurrentPlayer));
-        _notations.Add(MoveNotation.Describe(_currentRules, before, Board, from, to, CurrentPlayer));
-        _positions.Add(Board.Clone());
         var mover = CurrentPlayer;
         var toMove = CurrentPlayer;
-        (Result, ResultReason) = NextTurn(Board, _positions, ref toMove);
+        int played = _moveHistory.Count, positions = _positions.Count;
+        try
+        {
+            _currentRules.ExecuteMove(Board, from, to, CurrentPlayer);
+            _moveHistory.Add((from + 1) * 10000 + to);
+            _movers.Add(MoverOf(before, from, to, CurrentPlayer));
+            _notations.Add(MoveNotation.Describe(_currentRules, before, Board, from, to, CurrentPlayer));
+            _positions.Add(Board.Clone());
+            (Result, ResultReason) = NextTurn(Board, _positions, ref toMove);
+        }
+        catch
+        {
+            // A move that fails leaves no trace, however far it got, so the game can go on.
+            Board = before;
+            _moveHistory.RemoveRange(played, _moveHistory.Count - played);
+            _movers.RemoveRange(played, _movers.Count - played);
+            _notations.RemoveRange(played, _notations.Count - played);
+            _positions.RemoveRange(positions, _positions.Count - positions);
+            throw;
+        }
         CurrentPlayer = toMove;
         if (Result != GameResult.InProgress) Clock?.Stop();
         else Clock?.MoveMade(mover, toMove);
