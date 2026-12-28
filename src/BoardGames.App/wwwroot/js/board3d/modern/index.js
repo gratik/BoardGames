@@ -44,6 +44,7 @@ import mindTheTeeth from './mindTheTeeth.js';
 import grumpyDonkey from './grumpyDonkey.js';
 import rattletrap from './rattletrap.js';
 import marketTown from './marketTown.js';
+import trenteEtQuarante from './trenteEtQuarante.js';
 import branchLines from './branchLines.js';
 import firebreak from './firebreak.js';
 import landfall from './landfall.js';
@@ -86,6 +87,7 @@ export const MODERN = {
     GrumpyDonkey: grumpyDonkey,
     Rattletrap: rattletrap,
     MarketTown: marketTown,
+    TrenteEtQuarante: trenteEtQuarante,
     BranchLines: branchLines,
     Firebreak: firebreak,
     Landfall: landfall,

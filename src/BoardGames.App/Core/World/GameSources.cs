@@ -165,6 +165,7 @@ public static class GameSources
             [GameType.Chkobba] = new("Pagat: Chkobba", "https://pagat.com/fishing/scopa.html#chkobba"),
             [GameType.Tika] = new("R. H. Codrington, The Melanesians (1891), p. 340", "https://en.wikisource.org/wiki/The_Melanesians:_Studies_in_their_Anthropology_and_Folklore/Chapter_17"),
             [GameType.Kalik] = new("Traditional Game Kalik in Timor-Leste", "https://www.traditionalsports.org/images/sports/asia/kalik/Research_Report_EN_-_Traditional_Game_KALIK_in_Timor-Leste.pdf"),
+            [GameType.TrenteEtQuarante] = new("Casino de Monte-Carlo: Trente et quarante, rules of the game", "https://asset.montecarlosbm.com/2018-09/rules-of-game-30-et-40-EN_2.pdf"),
             [GameType.PiDeng] = new("Pi Deng: a family's rules", "https://klaxonklaxoff.github.io/pi-deng.html"),
             [GameType.Casino] = new("Pagat: Casino", "https://pagat.com/fishing/casino.html"),
             [GameType.Durak] = new("Wikipedia: Durak", "https://en.wikipedia.org/wiki/Durak"),

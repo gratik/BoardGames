@@ -28,7 +28,7 @@ public static class PieceVisibility
     /// </summary>
     public static bool HasPrivateInformation(GameType game) => HidesInformation(game)
         && game is not (GameType.Concentration or GameType.Shires or GameType.Timberstack or GameType.SixFeathers
-            or GameType.KnowYourOnions or GameType.Firebreak or GameType.Tilewright or GameType.Smallholding or GameType.LastMarble);
+            or GameType.KnowYourOnions or GameType.Firebreak or GameType.Tilewright or GameType.Smallholding or GameType.LastMarble or GameType.TrenteEtQuarante);
 
     /// <summary>
     /// The same for a position: before anyone holds a card there is nothing to look away from, so the screen needn't be
