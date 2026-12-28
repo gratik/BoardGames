@@ -16,7 +16,7 @@ public class TikaTests(ITestOutputHelper output)
         return b;
     }
 
-    private static (int Turns, Player Winner, double Slowest) Game(int seed, int n, int variant, Difficulty first, Difficulty second, bool replay = false)
+    private static (int Turns, Player Winner, double Slowest) Game(int seed, int n, int variant, Difficulty first, Difficulty second, bool replay = false, Action<Board, int, int>? observe = null, int omit = -1, Player restricted = Player.None)
     {
         var rules = new TikaRules(new Random(seed));
         var b = NewGame(rules, n, variant, -1 - seed);
@@ -27,9 +27,11 @@ public class TikaTests(ITestOutputHelper output)
         {
             var p = ToAct(b);
             long start = Stopwatch.GetTimestamp();
-            int code = rules.ChooseAiMove(b, p, (int)p % 2 == 1 ? first : second)!.Value;
+            int code = p == restricted ? rules.ChooseThrow(b, p, Difficulty.Hard, omit) : rules.ChooseAiMove(b, p, (int)p % 2 == 1 ? first : second)!.Value;
             int from = code / 10000 - 1, to = code % 10000;
+            var before = from >= Throw && observe != null ? b.Clone() : null;
             rules.ExecuteMove(b, from, to, p);
+            if (before != null) observe?.Invoke(before, from, b.GetCount(TikaRules.Range));
             slowest = Math.Max(slowest, Stopwatch.GetElapsedTime(start).TotalSeconds);
             if (from >= Throw) turns++;
             Assert.True(turns <= Limit * 8);
@@ -42,6 +44,131 @@ public class TikaTests(ITestOutputHelper output)
             for (int j = 0; j < b.CellCount; j++) Assert.Equal((b[j], b.GetCount(j)), (copy[j], copy.GetCount(j)));
         }
         return (turns, rules.CheckResult(b).Winner(), slowest);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void StringAndFootOmission(int omit)
+    {
+        var pairs = new List<double>();
+        for (int seed = 0; seed < 1000; seed++)
+        {
+            double ScoreAgainst(Player restricted)
+            {
+                var winner = Game(seed, 2, StringAndFoot, Difficulty.Hard, Difficulty.Hard,
+                    omit: omit, restricted: restricted).Winner;
+                return winner == Player.None ? 0.5 : winner == restricted ? 0 : 1;
+            }
+            pairs.Add((ScoreAgainst(Player.X) + ScoreAgainst(Player.O)) / 2);
+        }
+        double mean = pairs.Average();
+        double se = Math.Sqrt(pairs.Sum(x => Math.Pow(x - mean, 2)) / (pairs.Count * (pairs.Count - 1)));
+        output.WriteLine($"Omit {omit} {mean:F4} SE {se:F4}");
+        Assert.True(mean >= 0.53);
+    }
+
+    [Fact]
+    public void StringAndFootStrengthAndRoundWinners()
+    {
+        const int variant = StringAndFoot;
+        int[] chosen = new int[3], won = new int[3], style = new int[8];
+        int[,] winds = new int[3, 3], knots = new int[8, 3];
+        int best = -1, longest = 1;
+        void Track(Board b, int from, int d)
+        {
+            int i = b.GetCount(Reed) - 1, k = from / 100 - 5;
+            chosen[k]++;
+            knots[b.GetCount(i), k]++;
+            winds[Math.Abs(b.GetCount(Wind) - 2), k]++;
+            style[i] = k;
+            if (d > longest) { best = i; longest = d; }
+            if (b.GetCount(Shots) % 8 == 7)
+            {
+                if (best >= 0) won[style[best]]++;
+                best = -1;
+                longest = 1;
+            }
+        }
+        foreach (var (strong, weak) in new[] { (Difficulty.Hard, Difficulty.Hard), (Difficulty.Medium, Difficulty.Easy), (Difficulty.Hard, Difficulty.Medium), (Difficulty.Hard, Difficulty.Easy) })
+        {
+            int games = strong == weak ? 2000 : 400;
+            var scores = new List<double>();
+            for (int seed = 0; seed < games; seed++)
+            {
+                int n = 2 + seed % 3 * 2;
+                double Credit(Player p, Player seat) => p == Player.None ? 0.5 : p == seat ? 1 : 0;
+                double first = Credit(Game(seed, n, variant, strong, weak, observe: strong == weak ? Track : null).Winner, Player.X);
+                scores.Add(strong == weak ? first : (first + Credit(Game(seed, n, variant, weak, strong).Winner, Player.O)) / 2);
+            }
+            double mean = scores.Average();
+            double se = Math.Sqrt(scores.Sum(x => Math.Pow(x - mean, 2)) / (games * (games - 1)));
+            if (strong == weak) Assert.InRange(mean, 0.46, 0.54);
+            else Assert.True(mean > 0.5 + 2 * se);
+            output.WriteLine($"{strong} {weak} {mean:F4} SE {se:F4}");
+        }
+        for (int k = 3; k <= 7; k++) output.WriteLine($"Knots {k} {knots[k,0]} {knots[k,1]} {knots[k,2]}");
+        for (int k = 0; k < 3; k++) output.WriteLine($"{k} {chosen[k]} {won[k]} wind {winds[0,k]} {winds[1,k]} {winds[2,k]}");
+        Assert.All(chosen, count => Assert.InRange((double)count / chosen.Sum(), 0.1, 0.75));
+        Assert.All(won, count => Assert.InRange((double)count / won.Sum(), 0.1, 0.75));
+    }
+
+    [Theory]
+    [InlineData(0, 3)]
+    [InlineData(1, 3)]
+    [InlineData(2, 1)]
+    public void SavedRoundFromFirstEdition(int variant, int pigs)
+    {
+        var rules = new TikaRules();
+        var b = NewGame(rules, variant: variant, seed: 7);
+        int[] moves = [100, 203, 510, 104, 204, 320, 101, 204, 320, 105, 204, 320,
+                       102, 204, 320, 106, 204, 320, 103, 204, 320, 107, 204, 320];
+        foreach (int move in moves)
+        {
+            Assert.False(rules.IsLegalAction(b, 610, 63, ToAct(b)));
+            rules.ExecuteMove(b, move, 63, ToAct(b));
+            if (b.GetCount(Shots) == 1) Assert.Equal((23191, 3034), (b.GetCount(8), b.GetCount(16)));
+        }
+        Assert.Equal((2, pigs, 0, Player.O), (b.GetCount(Round), b.GetCount(Score), b.GetCount(Score + 1), ToAct(b)));
+    }
+
+    [Fact]
+    public void PartnersShareOneStringEvenOnAMiss()
+    {
+        var rules = new TikaRules();
+        var b = NewGame(rules, 6, StringAndFoot, -7);
+        for (int j = 0; j < 8; j++)
+        {
+            var p = ToAct(b);
+            rules.ExecuteMove(b, rules.GetActions(b, p).First().From, 63, p);
+            rules.ExecuteMove(b, 202, 63, p);
+            Assert.False(rules.IsLegalAction(b, 410, 63, p));
+            Assert.Equal(j < 2, rules.IsLegalAction(b, 610, 63, p));
+            Assert.False(rules.IsLegalAction(b, 721, 63, p));
+            rules.ExecuteMove(b, j < 2 ? 620 : 710, 63, p);
+            if (j < 2) Assert.Equal(1, b.GetCount(TikaRules.Range));
+        }
+        Assert.Equal(2, b.GetCount(Round));
+        Assert.Equal((0, 0), (b.GetCount(Strung), b.GetCount(Strung + 1)));
+    }
+
+    [Fact]
+    public void StringCanOvershootAndFootStartsLow()
+    {
+        var heights = new List<double>();
+        double farthest = 0;
+        Assert.Equal(0, Run(3, 0, 3, 0, 0, frame: (_, z, _) => farthest = z).Z);
+        Assert.True(farthest > 26);
+        Assert.True(Run(7, 0, 3, 0, 0).Z > Run(7, 0, 2, 0, 0).Z);
+        Assert.True(Math.Abs(Run(7, 0, 3, 2, 0).X) > 2);
+        var foot = Run(3, 0, 4, 0, 1, frame: (_, _, h) => heights.Add(h));
+        Assert.All(heights.Take(5), h => Assert.Equal(0, h));
+        Assert.True(heights[5] > 0);
+        var plain = Run(3, 0, 2, 0, 1);
+        Assert.True(foot.X < plain.X && foot.Z < plain.Z);
+        Assert.True(Run(3, 0, 4, 4, 0).Z > 0);
+        Assert.True(Run(7, 0, 4, 0, 0).Z > Run(7, 0, 2, 0, 0).Z);
     }
 
     [Fact]
@@ -172,16 +299,16 @@ public class TikaTests(ITestOutputHelper output)
         }
         for (int e = -10; e <= 10; e++)
             for (int w = -2; w <= 2; w++)
-                for (int p = 0; p < 3; p++)
-                    for (int k = 3; k <= 7; k++) Run(k, -w, p, e, w, (_, z) => z > 22, Frame);
-        Assert.Equal(3552424796u, hash);
+                for (int p = 0; p < 5; p++)
+                    for (int k = 3; k <= 7; k++) Run(k, -w, p, e, w, (_, z) => p < 3 && z > 22, Frame);
+        Assert.Equal(690407551u, hash);
     }
 
     [Fact]
     public void WholeGamesReplay()
     {
         var runs = (from n in new[] { 2, 4, 6 }
-                    from variant in Enumerable.Range(0, 3)
+                    from variant in Enumerable.Range(0, 4)
                     from level in Enum.GetValues<Difficulty>()
                     from seed in Enumerable.Range(0, 5)
                     select Game(seed, n, variant, level, level, true)).OrderBy(r => r.Turns).ToArray();

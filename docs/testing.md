@@ -279,3 +279,15 @@ public class ExampleRulesTests
 ## Global usings
 
 `GlobalUsings.cs` imports common namespaces (Xunit, Moq, core models). New test files inherit these automatically.
+
+## Kalik
+
+The first three rule sets keep the individual hole games to 5, 10 or 20 for two to five players. Standing and Square are matches to two victories for two, four or six players. Hole teams to 10 takes four or six. Partners alternate seats. See [the report notes](nine-countries.md#timor-leste-kalik) and the in-game choices in KalikHelp.
+
+Run `node tests/BoardGames.Tests/Core/kalikHash.mjs` alongside the Kalik tests after changing either physics engine. Set `KALIK_TRIALS` or `KALIK_SEATS` to a fresh output file path for the longer strength or equal-seat trials. The paired trials report the stronger group's share and its standard error across 200 pairs with levels reversed.
+
+See the [Kalik tie-break trials](kalik-trials.md) for round ties, draws by lot, match length and strength by player count.
+
+## Tika
+
+Tika supports 2, 4 or 6 players in First to 10, First to 20, Tikopia (Solomon Islands) and String and foot. The fourth rule set uses cells 41 and 42 for the strung reed in each party. Run `node tests/BoardGames.Tests/Core/tikaHash.mjs` alongside `TikaTests.PhysicsHash` after changing flight calculations.

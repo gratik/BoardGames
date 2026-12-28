@@ -65,6 +65,8 @@ function build(B, scene, mats) {
         };
     }
     board.scores = [sign(5, 2, -5.2, -10), sign(5, 2, 5.2, -10)];
+    board.strings = [-5.6, 5.6].map(x => sign(4, 1.4, x, -12));
+    board.launch = sign(4, 1.5, 5.6, 0);
     board.wind = sign(10, 2.4, 0, 14.6, 0.95); // stands up, to be read from the near end
     // The metres are counted from the end thrown from, so they move over when the parties change ends.
     board.metres = [-2.75, 2.75].flatMap(x => Array.from({ length: 6 }, (_, i) => ({ at: 5 * i, show: sign(1.2, 1, x, 0) })));
@@ -86,7 +88,11 @@ function build(B, scene, mats) {
         cane(-0.94, 0.48, 0.34, colours[i >> 2]);
         const knots = Array.from({ length: 7 }, (_, j) => cane(-0.53 + j * 0.26, 0.1, 0.31, '#673919'));
         const count = sign(1, 1, (i < 4 ? -7.5 : 3.9) + i % 4 * 1.2, -8);
-        return { root, knots, count };
+        const path = Array.from({ length: 65 }, (_, n) => new B.Vector3(
+            0.22 * Math.cos(n * Math.PI / 8), 0.22 * Math.sin(n * Math.PI / 8), -0.82 + n * 0.012));
+        const cord = mesh(B.MeshBuilder.CreateTube('string', { path, radius: 0.065, tessellation: 6 }, scene),
+            root, 0, 0, 0, '#00f5da');
+        return { root, knots, count, cord };
     });
     return board;
 }
@@ -94,15 +100,18 @@ function build(B, scene, mats) {
 function place(r, s) {
     const b = r.board, c = s.counts;
     b.shown = s;
-    b.reeds.forEach(({ root, knots, count }, i) => {
+    b.reeds.forEach(({ root, knots, count, cord }, i) => {
         const d = c[8 + i], x = (i < 4 ? -7.5 : 3.9) + i % 4 * 1.2;
         root.setEnabled(!!c[i] && d !== 1);
+        cord.setEnabled(c[41 + (i >> 2)] === i + 1);
         root.rotation.x = 0;
         root.position.set(d ? (c[16 + i] - 3000) / 1000 : x, 0.15,
             d ? end(c) * (d / 1000 - 13) : -6);
         knots.forEach((m, j) => m.setEnabled(j < c[i]));
         count(!d && c[i] ? String(c[i]) : '', c[30] === i + 1 ? '#996300' : colours[i >> 2]);
     });
+    b.strings.forEach((show, i) => show(s.variant === 3 && c[28] && !c[41 + i] ? 'String' : '', '#00655e'));
+    b.launch('', '#254935');
     b.scores.forEach((show, i) => show((i ? 'Red ' : 'Blue ') + c[24 + i], colours[i]));
     b.metres.forEach(({ at, show }) => show(String(at), '#62783a', end(c) * (at - 13)));
     const breeze = ['⇇ Left', '← Left', 'Calm', 'Right →', 'Right ⇉'][c[29]];
@@ -128,9 +137,12 @@ function sync(r, s) {
         }
         if (!old || !r.gfx.animations || c[33] !== old[33] + 1) return settle();
         const i = c[36], reed = b.reeds[i].root, frames = [];
+        const pitch = Math.floor(c[38] / 100) - 3;
+        b.reeds[i].cord.setEnabled(pitch === 3);
+        if (next.variant === 3) b.launch(['Plain', 'String', 'Foot'][pitch - 2], colours[i >> 2], end(old) > 0 ? -3.5 : 12);
         const stops = (x, z) => b.reeds.some((_, k) => old[8 + k] > 1 &&
             Math.abs(3000 + x * 1000 - old[16 + k]) <= 100 && Math.abs(z * 1000 - old[8 + k]) <= 900);
-        const [x, z] = run(old[i], c[37] - 2, Math.floor(c[38] / 100) - 3, c[38] % 100 - 10, old[29] - 2,
+        const [x, z] = run(old[i], c[37] - 2, pitch, c[38] % 100 - 10, old[29] - 2,
             stops, (x, z, h) => frames.push([x, h + 0.15, end(old) * (z - 13)]));
         // The last fraction of the slide can be shorter than a frame.
         if (z > 0) frames.push([x, 0.15, end(old) * (z - 13)]);
