@@ -9,11 +9,37 @@ const beans = s => Array.from({ length: s.players }, (_, k) => read(s.counts[cel
 const line = (k, n) => bean(1000 + 150 * (2 * k + 1 - n), 300); // round the middle of the line
 const grid = i => bean(i % 28 * 100, 2600 - Math.floor(i / 28) * 100);
 
+const lying = s => beans(s).map((a, k) => at(a.State ? line(k, s.players) : a));
+
 function positions(board, s) {
-    beans(s).forEach((a, k) => {
-        const [x,z] = at(a.State ? line(k, s.players) : a);
-        board.cells.get(cell(k)).pos.set(x, 0, z);
+    lying(s).forEach(([x,z], k) => board.cells.get(cell(k)).pos.set(x, 0, z));
+}
+
+// Where a name plate can lie from its bean, best first.
+const PLATE = [2.85, 0.94];
+const PLACES = [[0,1.1],[0,-1.1],[2.1,0],[-2.1,0],[1.7,1.05],[-1.7,1.05],[1.7,-1.05],[-1.7,-1.05],
+    [0,2.15],[0,-2.15],[2.6,2.1],[-2.6,2.1],[2.6,-2.1],[-2.6,-2.1],[0,3.2],[0,-3.2]];
+
+/** An offset for each bean's name plate, clear of the other plates, the beans and the hole. */
+export function plates(spots) {
+    const shared = (x,z,w,d,a,b,v,u) => Math.max(0,(w+v)/2-Math.abs(x-a)) * Math.max(0,(d+u)/2-Math.abs(z-b));
+    const chosen = spots.map(() => null);
+    // The second round lets the first plates make room for the later ones.
+    for (let round=0; round<2; round++) spots.forEach(([x,z],k) => {
+        let best = Infinity;
+        PLACES.forEach(([dx,dz],i) => {
+            const X=x+dx, Z=z+dz;
+            let cost = i*0.02;
+            if (Math.abs(X)>9.5 || Z>14.6 || Z<-11.6) cost += 50;
+            spots.forEach(([a,b],j) => {
+                cost += 20*shared(X,Z,...PLATE,a,b,1,0.94);
+                if (j!==k && chosen[j]) cost += 40*shared(X,Z,...PLATE,a+chosen[j][0],b+chosen[j][1],PLATE[0]+0.1,PLATE[1]+0.08);
+            });
+            cost += 10*shared(X,Z,...PLATE,0,11.5,1.4,1.4);
+            if (cost<best) { best=cost; chosen[k]=[dx,dz]; }
+        });
     });
+    return chosen;
 }
 
 function build(B, scene, mats, s) {
@@ -89,11 +115,13 @@ function piece(f, kind, owner, variant) {
         nut.material=f.mats.plastic('#5b2515',{gloss:0.86});
         const spot = B.MeshBuilder.CreateSphere('paint',{ diameterX:0.63,diameterY:0.12,diameterZ:0.58 },f.scene);
         spot.parent=root; spot.position.y=0.27; spot.material=f.mats.plastic(f.ownerHex(owner));
-        const label=slab(f,'kalik-name-'+name,{w:2.85,d:0.94,h:0.03,body:'#502c1a',draw(ctx,w,h){
+        const label=slab(f,'kalik-name-'+name+f.ownerHex(owner),{w:PLATE[0],d:PLATE[1],h:0.03,body:'#502c1a',draw(ctx,w,h){
             ctx.fillStyle='#402114'; ctx.fillRect(0,0,w,h);
-            text(ctx,name.slice(0,7),w/2,h/2,Math.min(h*0.8,w/(0.76*Math.min(7,name.length))),'#fff4d8');
+            // The bean's colour, as a plate can lie nearer to another bean.
+            ctx.fillStyle=f.ownerHex(owner); ctx.fillRect(0,0,w*0.07,h);
+            text(ctx,name.slice(0,7),w*0.535,h/2,Math.min(h*0.8,w*0.91/(0.76*Math.min(7,name.length))),'#fff4d8');
         }});
-        label.parent=root; label.position.set(0,0.05,n>2400 ? -1.1 : 1.1);
+        label.parent=root; label.position.set(n[0],0.05,n[1]);
         label.getChildMeshes().forEach(m=>m.isPickable=false);
     } else if (n) {
         const [x,z,ox,oz,target,ex,ez] = n;
@@ -119,7 +147,7 @@ function variant(s,i) {
     if (i!==AIM) {
         const k=Math.floor((i-cell(0))/28);
         const name=s.beanNames?.[k] || 'P'+(k+1);
-        return JSON.stringify(i%28===22 ? ['bean',read(n).Y,name,n] : ['score',n,name]);
+        return JSON.stringify(i%28===22 ? ['bean',plates(lying(s))[k],name,n] : ['score',n,name]);
     }
     if (!n) return '["aim",null]';
     const list=beans(s), k=s.currentPlayer-1, target=(n-1)%28===22;
