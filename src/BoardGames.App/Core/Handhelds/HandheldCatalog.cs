@@ -24,5 +24,8 @@ public static class HandheldCatalog
         new("honey-heist", "Honey Heist", "Tiptoe under the bees, fill your sack at the hive, and get back to the cave."),
         new("beaver-bridge", "Beaver Bridge", "Four gaps, one plank, and sheep that never look down."),
         new("cabbage-patrol", "Cabbage Patrol", "A scarecrow with two brooms against five holes full of moles."),
+        new("drip-drip-duck", "Drip Drip Duck", "The roof leaks, the bucket is small, and a duck in the street wants a bath."),
+        new("piece-of-cake", "Piece of Cake", "A cat, a dog, five belts, and cakes that grow a layer on every one."),
+        new("forty-winks", "Forty Winks", "Four sleeping cats, two sliding shelves and a very leaky roof."),
     ];
 }

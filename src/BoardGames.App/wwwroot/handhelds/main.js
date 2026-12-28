@@ -5,7 +5,7 @@ import { Screen } from './lcd.js';
 import { beep, muted, setMuted } from './beeps.js';
 
 const BEST = 'bg_handhelds_v1'; // { "<game id>": { a: 0, b: 0 } }; bg_ keys are in the progress file
-// How the buttons are laid out: two sides, or four corners (upper and lower, left and right).
+// How the buttons are laid out: two sides, or four in the corners, which mean different things in different games.
 const PADS = {
     sides: {
         left: [['left', '◀', 'Left']],
@@ -13,6 +13,22 @@ const PADS = {
         keys: { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right' },
         tap: (x) => (x < 0.5 ? 'left' : 'right'),
         help: 'Use the two round buttons, tap the left or right half of the screen, or press <kbd>←</kbd> <kbd>→</kbd> (or <kbd>A</kbd> <kbd>D</kbd>).',
+    },
+    // Two workers, one each side, who go up and down.
+    lifts: {
+        left: [['ul', '▲', 'Left one up'], ['ll', '▼', 'Left one down']],
+        right: [['ur', '▲', 'Right one up'], ['lr', '▼', 'Right one down']],
+        keys: { w: 'ul', s: 'll', q: 'ul', a: 'll', ArrowUp: 'ur', ArrowDown: 'lr', p: 'ur', l: 'lr' },
+        tap: (x, y) => (y < 0.5 ? 'u' : 'l') + (x < 0.5 ? 'l' : 'r'),
+        help: 'Use the four round buttons, tap a corner of the screen, or press <kbd>W</kbd> <kbd>S</kbd> for the left one and <kbd>↑</kbd> <kbd>↓</kbd> for the right one.',
+    },
+    // An upper and a lower row that slide left and right.
+    rows: {
+        left: [['ul', '◀', 'Upper row left'], ['ll', '◀', 'Lower row left']],
+        right: [['ur', '▶', 'Upper row right'], ['lr', '▶', 'Lower row right']],
+        keys: { a: 'ul', d: 'ur', ArrowLeft: 'll', ArrowRight: 'lr' },
+        tap: (x, y) => (y < 0.5 ? 'u' : 'l') + (x < 0.5 ? 'l' : 'r'),
+        help: 'Use the four round buttons, tap the left or right of either screen, or press <kbd>A</kbd> <kbd>D</kbd> for the upper row and <kbd>←</kbd> <kbd>→</kbd> for the lower one.',
     },
     corners: {
         left: [['ul', '◤', 'Upper left'], ['ll', '◣', 'Lower left']],
@@ -160,6 +176,8 @@ function pushes(element, action) {
 function build() {
     document.title = `${handheld.name} · Handhelds`;
     document.documentElement.style.setProperty('--plate', handheld.plate);
+    document.documentElement.style.setProperty('--shape', handheld.screens === 2 ? 480 / 612 : 480 / 300);
+    $('.device').classList.toggle('is-tall', handheld.screens === 2);
     $('#name').textContent = handheld.name;
     $('#tagline').textContent = handheld.tagline;
     $('#about').textContent = `Plays like ${handheld.like.name} (${handheld.like.year}), one of the first LCD pocket games. The name, story and drawings here are our own.`;

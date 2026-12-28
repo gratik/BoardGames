@@ -14,7 +14,8 @@ function seeded(seed) {
     };
 }
 
-const BUTTONS = { sides: ['left', 'right', 'left', 'right'], corners: ['ul', 'll', 'ur', 'lr'] };
+const CORNERS = ['ul', 'll', 'ur', 'lr'];
+const BUTTONS = { sides: ['left', 'right', 'left', 'right'], corners: CORNERS, lifts: CORNERS, rows: CORNERS };
 
 /** Plays with the game's own advice, a press every `gap` ms at most, up to `target` points. */
 function play(handheld, mode, seed, gap, target, look = () => { }, choose = (advice) => advice) {

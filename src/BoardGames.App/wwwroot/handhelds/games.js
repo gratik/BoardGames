@@ -6,5 +6,8 @@ import windfall from './games/windfall.js';
 import honeyHeist from './games/honey-heist.js';
 import beaverBridge from './games/beaver-bridge.js';
 import cabbagePatrol from './games/cabbage-patrol.js';
+import dripDripDuck from './games/drip-drip-duck.js';
+import pieceOfCake from './games/piece-of-cake.js';
+import fortyWinks from './games/forty-winks.js';
 
-export const GAMES = [flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol];
+export const GAMES = [flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol, dripDripDuck, pieceOfCake, fortyWinks];
