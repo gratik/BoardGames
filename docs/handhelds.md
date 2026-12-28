@@ -37,6 +37,10 @@ Pie Noon sets `pad: 'duel'` and `target: 99`. W and S play the left baker. Up an
 
 Hose There? uses `pad: 'hose'`. W and S move the hedgehog up and down. The left and right arrows move the otter. The upper screen splits left and right for taps. The lower one splits at its own middle, below the hinge.
 
+## Tall colour screens
+
+Set `tall: true` for one 300 by 480 pane without a hinge. The case uses the same height limits as two screens. The card centres the pane on the plate colour. Draw the tinted bands and a sign for each in `print`. Leave the moving shapes in dark ink.
+
 ## Two screens
 
 `screens: 2` puts a second screen under the first. It is one drawing, 480 by 612: the upper screen is y 0 to 300, the lower one starts at `LOWER` (312), and the hinge covers what lies between.

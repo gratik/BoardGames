@@ -126,14 +126,19 @@ Two screens:
 | ✓ | Gold Cliff (1988) | **Cheese O'Clock** |  |
 |   | Zelda (1989) | none yet | fight through a dungeon (?) |
 
-Table tops, panoramas, colour screens and two-player sets, none with a match yet:
+Colour screens
+
+| | Original | Ours | What kind of play is wanted |
+|---|---|---|---|
+| ✓ | Spitball Sparky (1984) | **Thar She Blows** | |
+| ✓ | Crab Grab (1984) | **Wild Goose Chase** | |
+
+Table tops, panoramas and two-player sets, none with a match yet:
 
 - [ ] **Snoopy** (1983): bat away the notes
 - [ ] **Popeye** (1983): a boxing match on the quay
 - [ ] **Mario's Bombs Away** (1983): carry the bombs past the flames
 - [ ] **Mickey Mouse**, also **Donkey Kong Circus** (1984): juggle on a ball and dodge the torches
-- [ ] **Spitball Sparky** (1984): break the blocks by blowing the ball back up
-- [ ] **Crab Grab** (1984): push the crabs off the screen
 - [ ] **Boxing** (1984): two players
 - [ ] **Donkey Kong 3** (1984): two players (?)
 - [ ] **Donkey Kong Hockey** (1984): two players

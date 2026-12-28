@@ -32,10 +32,12 @@ export class Screen {
             + Object.entries(BARS).map(([bar, d]) => `<g class="seg" data-seg="digit-${i}-${bar}">${ink(d)}</g>`).join('') + '</g>').join('');
         const colon = `<g class="seg" data-seg="colon" transform="translate(${score[0] + 40} ${score[1]})">${ink('M0 8h5v5h-5zM0 18h5v5h-5z')}</g>`;
         const marks = !misses ? '' : [0, 1, 2].map((i) => `<g class="seg" data-seg="miss-${i}" transform="translate(${misses[0] + i * 28} ${misses[1]})">${game.missMark}</g>`).join('');
-        const height = game.screens === 2 ? LOWER + HEIGHT : HEIGHT;
+        // tall turns the single pane upright without adding a hinge.
+        const width = game.tall ? HEIGHT : WIDTH;
+        const height = game.tall ? WIDTH : game.screens === 2 ? LOWER + HEIGHT : HEIGHT;
         const hinge = game.screens === 2 ? `<rect class="hinge" y="${HEIGHT}" width="${WIDTH}" height="${LOWER - HEIGHT}"/>` : '';
-        svg.setAttribute('viewBox', `0 0 ${WIDTH} ${height}`);
-        svg.style.setProperty('aspect-ratio', `${WIDTH} / ${height}`);
+        svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        svg.style.setProperty('aspect-ratio', `${width} / ${height}`);
         // The art is written by hand in games/*.js; nothing from a player or the network goes through here.
         svg.innerHTML = `<g class="print">${print}</g>`
             + Object.entries(segments).map(([id, body]) => `<g class="seg" data-seg="${id}">${body}</g>`).join('') + digits + colon + marks + hinge;

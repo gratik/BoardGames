@@ -31,6 +31,8 @@ import spillTheBeans from './games/spill-the-beans.js';
 import hoseThere from './games/hose-there.js';
 import billCollector from './games/bill-collector.js';
 import bears from './games/let-sleeping-bears-lie.js';
+import whale from './games/thar-she-blows.js';
+import goose from './games/wild-goose-chase.js';
 
 export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
@@ -38,5 +40,5 @@ export const GAMES = [
     dandelionDrop, shortOrder, hippoPost, fleaCircus, jamRaid, goatsToBed,
     kettlesOn, popcornNight, cheeseOClock, mindTheCat, snowBusiness,
     freeRange, cupsAndSorcery, octopusAhoy, pieNoon, spillTheBeans,
-    hoseThere, billCollector, bears,
+    hoseThere, billCollector, bears, whale, goose,
 ];

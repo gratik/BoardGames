@@ -30,6 +30,33 @@ function visitDens(handheld, look) {
 
 export function visitRareSegments(handheld, unseen) {
     const observe = g => { for (const id of [...g.lit(), ...g.missed]) unseen.delete(id); };
+    if (handheld.id === 'thar-she-blows') {
+        for (const roll of [0, .2, .4, .6, .8]) {
+            const g = handheld.create({ rng: () => roll });
+            for (let i = 0; i < 1500 && !g.over; i++) {
+                // Reach the striped plates, then keep aiming at the same place.
+                for (let j = 0; j < 4 && !(g.level >= 3 && g.aim); j++) {
+                    const key = g.advise();
+                    if (key) g.press(key);
+                }
+                g.update(g.beatMs());
+                observe(g);
+            }
+        }
+    }
+    if (handheld.id === 'wild-goose-chase') {
+        // Walk down to the first goose and let it nip.
+        for (let x = 0; x < 4; x++) for (const height of [0, .4, .8]) {
+            let call = 0;
+            const g = handheld.create({ rng: () => call++ % 2 ? height : .99 });
+            while (g.x !== x) g.press(x < g.x ? 'left' : 'right');
+            while (g.y < g.paths[x].head - 1) g.press('down');
+            for (let i = 0; i < 17 && !g.hold; i++) {
+                g.update(g.beatMs());
+                observe(g);
+            }
+        }
+    }
     if (handheld.id === 'let-sleeping-bears-lie') {
         visitDens(handheld, observe);
         for (const route of ['', 'uurrrrururrd']) {

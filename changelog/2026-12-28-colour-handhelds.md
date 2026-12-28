@@ -1,0 +1,1 @@
+- New: Thar She Blows and Wild Goose Chase, two pocket games with tall colour screens

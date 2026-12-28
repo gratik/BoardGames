@@ -216,8 +216,9 @@ function pushes(element, action) {
 function build() {
     document.title = `${handheld.name} · Handhelds`;
     document.documentElement.style.setProperty('--plate', handheld.plate);
-    document.documentElement.style.setProperty('--shape', handheld.screens === 2 ? 480 / 612 : 480 / 300);
-    $('.device').classList.toggle('is-tall', handheld.screens === 2);
+    document.documentElement.style.setProperty('--shape', handheld.screens === 2 ? 480 / 612 : handheld.tall ? 300 / 480 : 480 / 300);
+    $('.device').classList.toggle('is-tall', handheld.screens === 2 || !!handheld.tall);
+    $('.device').classList.toggle('upright', !!handheld.tall);
     $('.device').classList.toggle('pull', handheld.pad === 'pull');
     $('.device').classList.toggle('hose', handheld.pad === 'hose');
     $('#name').textContent = handheld.name;
