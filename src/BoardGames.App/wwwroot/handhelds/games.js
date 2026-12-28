@@ -25,6 +25,7 @@ import cupsAndSorcery from './games/cups-and-sorcery.js';
 import octopusAhoy from './games/octopus-ahoy.js';
 import pieNoon from './games/pie-noon.js';
 import spillTheBeans from './games/spill-the-beans.js';
+import hoseThere from './games/hose-there.js';
 import billCollector from './games/bill-collector.js';
 import bears from './games/let-sleeping-bears-lie.js';
 
@@ -35,5 +36,6 @@ export const GAMES = [
     mindTheCat, snowBusiness,
     freeRange, cupsAndSorcery,
     octopusAhoy, pieNoon, spillTheBeans,
+    hoseThere,
     billCollector, bears,
 ];

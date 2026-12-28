@@ -86,7 +86,6 @@ One screen, two or four buttons:
 Two screens:
 
 - [ ] **Donkey Kong** (1982): climb, jump and dodge (?)
-- [ ] **Mickey & Donald** (1982): hose, pump and leaks
 - [ ] **Green House** (1982): spray the bugs off the flowers
 - [ ] **Donkey Kong II** (1983): keys and chains (?)
 - [ ] **Lifeboat** (1983): rafts under a burning liner

@@ -271,7 +271,7 @@ export default {
     name: 'Let Sleeping Bears Lie',
     tagline: 'A magpie drops alarm clocks down the burrow. Can a mouse save the bears’ sleep?',
     like: { name: 'Bomb Sweeper', year: 1987 },
-    screens: 2, pad: 'arrows', plate: '#754561', freshFrame: true, demoLimit: 1500, idleMs: 125000,
+    screens: 2, pad: 'arrows', plate: '#754561', demoLimit: 1500, idleMs: 125000,
     forgiven: 'Misses are never forgiven.',
     missMark: at(12,15,alarm,'scale(.5)'),
     games: { a: 'The walls move after every ten mazes', b: 'The time falls from 40 seconds to 7' },

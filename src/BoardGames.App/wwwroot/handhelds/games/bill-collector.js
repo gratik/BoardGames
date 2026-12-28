@@ -178,7 +178,7 @@ export default {
     name: 'Bill Collector',
     tagline: 'Can a pelican keep a fox with fireworks out of the fish bank?',
     like: { name: 'Safebuster', year: 1988 },
-    screens: 2, pad: 'sides', plate: '#276675', freshFrame: true,
+    screens: 2, pad: 'sides', plate: '#276675',
     missMark: at(12,15,rocket,'scale(.57)'),
     games: { a: 'Both drains stay open', b: 'The left drain has a lid' },
     how: [
