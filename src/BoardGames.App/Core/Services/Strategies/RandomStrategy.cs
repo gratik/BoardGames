@@ -22,7 +22,7 @@ public sealed class RandomStrategy : IAiStrategy
     /// <inheritdoc/>
     public int ChooseMove(Board board, Player player, IGameRules rules)
     {
-        if (GameCatalog.Cooperative(rules.Type) && rules is IAiMoveProvider crew && crew.ChooseAiMove(board, player, Difficulty) is int teamMove) return teamMove;
+        if (GameCatalog.Cooperative(rules.Type, board.Variant) && rules is IAiMoveProvider crew && crew.ChooseAiMove(board, player, Difficulty) is int teamMove) return teamMove;
         var sources = rules.GetAvailableMoves(board, player)
             .Where(s => rules.GetValidDestinations(board, s, player).Count > 0)
             .ToList();
@@ -39,7 +39,7 @@ public sealed class RandomStrategy : IAiStrategy
     /// <inheritdoc/>
     public IReadOnlyList<AiMoveEvaluation> GetMoveEvaluations(Board board, Player player, IGameRules rules)
     {
-        if (GameCatalog.Cooperative(rules.Type)) return [];
+        if (GameCatalog.Cooperative(rules.Type, board.Variant)) return [];
         var evaluations = new List<AiMoveEvaluation>();
         var sources = rules.GetAvailableMoves(board, player);
         foreach (var from in sources)

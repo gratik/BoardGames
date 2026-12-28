@@ -202,7 +202,7 @@
         </div>
         @if (Local is not null && _pick is { } pick && Shown(pick))
         {
-            var v = PlayOptions.VariantFor(pick,_time);
+            var v = LobbyVariant(pick);
             <div class="pick" role="status">
                 <strong>@pick.Icon @pick.Name · @SeatsText(pick) · about @PlayOptions.Minutes(pick.Type,v) min</strong>
                 <p>@pick.Tagline</p>
@@ -249,7 +249,7 @@
                     <span class="lobby-card-tagline">@game.Tagline</span>
                     @if (Local is not null)
                     {
-                        var choice = Math.Max(0,PlayOptions.VariantFor(game,_time));
+                        var choice = Math.Max(0,LobbyVariant(game));
                         <small class="estimate">@SeatsText(game) · ~@PlayOptions.Minutes(game.Type, choice) min @(choice > 0 ? "· " + game.Variants![choice].Name : "")</small>
                     }
                 </span>
@@ -260,7 +260,7 @@
             </button>
             @if (Local is not null)
             {
-                <button class="learn" aria-label="Teach me @game.Name" @onclick="() => Local.PickTableAsync(game.Type,_seats,Math.Max(0,PlayOptions.VariantFor(game,_time)),true)">Teach me</button>
+                <button class="learn" aria-label="Teach me @game.Name" @onclick="() => Local.PickTableAsync(game.Type,_seats,Math.Max(0,LobbyVariant(game)),true)">Teach me</button>
             }
             @if (OnToggleFavourite.HasDelegate)
             {
@@ -337,13 +337,18 @@
     [Parameter] public BoardGames.App.ViewModels.HomeViewModel? Local { get; set; }
     private int _seats, _time;
     private GameDescriptor? _pick;
+    private int LobbyVariant(GameDescriptor g)
+    {
+        int v = PlayOptions.VariantFor(g,_time);
+        return v == 0 && _seats == 2 && g.Type == GameType.OrchardEcho ? 1 : v;
+    }
     private string SeatsText(GameDescriptor g) => g.Solo ? "Solo" : (_seats > 1 ? _seats.ToString() : string.Join(", ",g.SupportedPlayerCounts)) + " players";
     private bool Fits(GameDescriptor g) => PlayOptions.Fits(g,_seats)
         && (_ease is null || GameTraits.Ease(g.Type) == _ease)
-        && PlayOptions.VariantFor(g,_time) >= 0 && GameCategories.Matches(g,_query);
+        && LobbyVariant(g) >= 0 && GameCategories.Matches(g,_query);
 
     private Task PickAsync(GameDescriptor g) => Local != null && (_seats != 0 || _time != 0)
-        ? Local.PickTableAsync(g.Type,_seats,PlayOptions.VariantFor(g,_time)) : OnPick.InvokeAsync(g.Type);
+        ? Local.PickTableAsync(g.Type,_seats,LobbyVariant(g)) : OnPick.InvokeAsync(g.Type);
     private void Surprise()
     {
         var options = GameCatalog.All.Where(Shown).ToList();

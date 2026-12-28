@@ -678,7 +678,7 @@ public static class TutorialCatalog
         new(GameType.Firebreak,
         [
             Say("Save the country together. Everyone needs the same four containment plans."),
-            Do("Call the crew to the station.", 100007, 323),
+            Do("Call the crew to the station.", FirebreakRules.LimitedDeal + 7, 323),
             Play("Follow a pale road or tap a town card to fly. Use the controls below the table to finish your turn."),
             Say("Tackle towns with three fires first. A fourth spreads fire along every road."),
             Say("Meet and choose Share a card. Bring five matching cards to a station and choose Make a plan. Watch the track above the map for ticks and the remaining supply.")
@@ -703,9 +703,9 @@ public static class TutorialCatalog
         ]),
         new(GameType.OrchardEcho,
         [
-            Say("Seats one and three pick apples. Two and four pick pears."),
+            Say("Two players can find 15 words together in nine turns, or choose ten or eleven. This lesson uses four players. Seats one and three pick apples. Two and four pick pears."),
             Do("Deal the words.", 100007, 143),
-            Say("Only the guides see the fruit. Find a word that connects several apples without pointing to frost."),
+            Say("With two players, your pictures always guide your partner. Here only the guides see the fruit. Find a word that connects several apples without pointing to frost."),
             Play("Enter one clue and the number of apples it suggests. Then pass to your picker."),
             Say("Pick at least once. A leaf ends your turn and frost loses the game. " + Finish),
         ]),
@@ -1453,6 +1453,16 @@ public static class TutorialCatalog
 
     /// <summary>The tutorial for <paramref name="game"/>, if there is one.</summary>
     public static Tutorial? For(GameType game) => Tutorials.GetValueOrDefault(game);
+
+    public static Tutorial OrchardPartners { get; } = new(GameType.OrchardEcho,
+    [
+        Say("Find 15 words together. Your nine apples are for your partner to pick. Three also appear on their side."),
+        Do("Deal the words.", 100007, 143),
+        Play("You guide first. Try launch 1 for rocket. Give one word and a number from 0 to 9.", false),
+        Say("Now follow your partner’s clue. Your pictures still show what your partner should pick. A numbered leaf shows who has already missed there."),
+        Play("Pick a word. After an apple, keep going or stop. A leaf ends the turn. Frost loses the game for both of you."),
+        Say("Once one side has no apples left, only the other guide gives clues. After the final turn, pick without clues or hand over once per pick. A leaf now loses too. Press Finish to play."),
+    ]);
 
     private static bool GuessSubmitted(Services.Interfaces.IGameEngine engine, int movesAtStart) =>
         CodeBreakerRules.ReadHistory(engine.Board).Count > CodeBreakerRules.ReadHistory(engine.GetPositionAfter(movesAtStart).Board).Count;

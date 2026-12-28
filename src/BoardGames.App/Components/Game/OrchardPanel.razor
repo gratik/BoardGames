@@ -3,15 +3,56 @@
 
 @if (TableGame.StageOf(Board) != TableGame.Stage.Undealt)
 {
-    <div class="orchard-score">
-        🍎 Apple @(9 - Found(1)) left · 🍐 Pear @(8 - Found(2)) left
-    </div>
-    @if (CanGive && R.Guide(TableGame.ToAct(Board)) && TableGame.StageOf(Board) == TableGame.Stage.Playing)
+    @if (R.Together(Board))
+    {
+        <div class="orchard-score">
+            @R.Remaining(Board) turns left · @(15 - R.Found(Board)) of 15 words left
+        </div>
+        @if (TableGame.StageOf(Board) == TableGame.Stage.Playing)
+        {
+            @if (R.Guide(Viewer))
+            {
+                @if (R.Giving(Board,Viewer) || TableGame.ToAct(Board) != Viewer)
+                {
+                    <div>You are player @((int)Viewer). Your partner should find these apples and avoid the frost you see.</div>
+                }
+                else
+                {
+                    <div>You are player @((int)Viewer). Follow the clue, not your own pictures. They only show what your partner should pick.</div>
+                }
+                <div>A numbered leaf shows who already picked that word.</div>
+            }
+            @if (R.OnlyGuide(Board) is var guide && guide != Player.None)
+            {
+                <div>Player @((int)guide) stays the guide because all the apples on the other side are found.</div>
+            }
+            @if (R.Last(Board))
+            {
+                <div>There are no more clues. A leaf or frost ends the game for both of you.</div>
+            }
+        }
+        @foreach (var seat in new[] { Player.X, Player.O })
+        {
+            string who = seat == Viewer ? "Your clues" : R.Guide(Viewer) ? "Your partner's clues" : $"Player {(int)seat}'s clues";
+            var clues = string.Join(", ", R.CluesFor(Board,seat));
+            @if (clues.Length > 0)
+            {
+                <div class="clues">@who: @clues</div>
+            }
+        }
+    }
+    else
+    {
+        <div class="orchard-score">
+            🍎 Apple @(9 - Found(1)) left · 🍐 Pear @(8 - Found(2)) left
+        </div>
+    }
+    @if (CanGive && R.Giving(Board,TableGame.ToAct(Board)) && TableGame.StageOf(Board) == TableGame.Stage.Playing)
     {
         <form @onsubmit="Submit" @onsubmit:preventDefault>
             <input aria-label="One word" placeholder="One word" maxlength="16" autocomplete="off" @bind="word" @bind:event="oninput" />
             <select aria-label="Number of words" @bind="number">
-                @for (int n=0;n<=R.Unlimited;n++)
+                @for (int n=0;n<=(R.Together(Board) ? 9 : R.Unlimited);n++)
                 {
                     <option value="@n">@R.Amount(n)</option>
                 }
@@ -26,6 +67,7 @@
 }
 
 @code {
+    [Parameter] public Player Viewer { get; set; }
     [Parameter] public Board Board { get; set; } = default!;
     [Parameter] public bool CanGive { get; set; }
     [Parameter] public EventCallback<GameAction> OnAction { get; set; }
@@ -36,7 +78,7 @@
     private async Task Submit()
     {
         string clue = word.Trim().ToLowerInvariant();
-        invalid = !R.Allowed(Board,clue);
+        invalid = R.Together(Board) && number==R.Unlimited || !R.Allowed(Board,clue);
         if (invalid || !CanGive) return;
         word = "";
         await OnAction.InvokeAsync(R.Clue(clue,number));

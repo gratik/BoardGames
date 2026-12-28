@@ -99,7 +99,7 @@ sealed record Setup(GameDescriptor Game, BoardConfiguration Config)
     public static IEnumerable<Setup> For(GameDescriptor g, bool matrix)
     {
         foreach (int v in Enumerable.Range(0, matrix ? g.Variants?.Count ?? 1 : 1))
-        foreach (int p in matrix ? g.SupportedPlayerCounts : new[] { g.DefaultPlayers })
+        foreach (int p in matrix ? g.PlayerCountsFor(v) : new[] { g.DefaultPlayers })
         {
             if (matrix && g.Type == GameType.TicTacToe)
             {

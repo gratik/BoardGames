@@ -3,6 +3,8 @@ using BoardGames.App.Core.Personalities;
 using BoardGames.App.Core.GamesNight;
 using BoardGames.App.Core.Review;
 using Microsoft.Extensions.Logging.Abstractions;
+using BoardGames.App.Core.Sharing;
+using BoardGames.App.Components.Game;
 using R = BoardGames.App.Core.Services.FirebreakRules;
 
 namespace BoardGames.Tests.Core;
@@ -15,8 +17,122 @@ public class FirebreakTests
     {
         var b = new Board(new BoardConfiguration(R.Size, R.Size) { Players = players, Variant = variant });
         rules.InitializeBoard(b);
-        rules.ExecuteMove(b, R.DealFrom + seed, 323, Player.X);
+        rules.ExecuteMove(b, R.LimitedDeal + seed, 323, Player.X);
         return b;
+    }
+
+    [Theory]
+    [InlineData(GameMode.PvP)]
+    [InlineData(GameMode.Online)]
+    public async Task OriginalRecordingBuildsSevenStations(GameMode mode)
+    {
+        // Recorded before the limit, with the Works lead in seat one.
+        int[] moves = [1000130323, 38, 4040018, 37, 4040017, 4070000, 4070000, 4080000, 4080000,
+            4060000, 4070000, 4070000, 4080000, 4080000, 36, 4040016, 18, 4040008, 4070000, 4070000,
+            4090001, 4080000, 4080000, 4060000, 4070000, 4070000, 4080000, 4080000, 0, 4040000, 1, 4040001];
+        var e = Engine();
+        var saved = new SharedGame { Game = GameType.Firebreak, Size = R.Size, WinLength = R.Size, Moves = moves };
+        var replay = SharedGame.TryRead(mode == GameMode.PvP ? saved.ToFile() : saved.ToLinkCode(), out _)!;
+        await e.RestoreGame(replay.Game, mode, Difficulty.Medium, replay.Configuration, replay.Moves.ToArray());
+        Assert.Equal(moves, e.MoveHistory);
+        Assert.Null(R.StationsLeft(e.Board));
+        Assert.Equal(7, Enumerable.Range(0, 48).Count(i => (e.Board.GetCount(Town(i)) & 4) != 0));
+
+        moves[0] += R.Seeds * 10000;
+        moves[^1] += R.Relocate + 19 * 48;
+        await e.RestoreGame(GameType.Firebreak, mode, Difficulty.Medium, new(R.Size, R.Size), moves);
+        Assert.Equal(moves, e.MoveHistory);
+        Assert.Equal(0, R.StationsLeft(e.Board));
+        Assert.Equal(0, e.Board.GetCount(Town(19)) & 4);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void SixthIsDirectAndSeventhNeedsAStation(int job)
+    {
+        var b = Blank();
+        Assert.Equal(5, R.StationsLeft(b));
+        for (int i = 0; i < 4; i++) b.SetCount(Town(i), 4);
+        b.SetCount(163, job);
+        Hold(b, Player.X, 18, 17);
+        Play(b, -1, Town(18));
+        Play(b, 403, 18);
+        Play(b, -1, Town(17));
+        Assert.False(rules.IsLegalAction(b, 403, 17, Player.X));
+        Assert.Equal(6, rules.GetValidDestinations(b, 403, Player.X).Count);
+        Assert.False(rules.IsLegalAction(b, 403, R.Relocate + 5 * 48 + 17, Player.X));
+        SetHeat(b, 19, 2);
+        Play(b, 403, R.Relocate + 19 * 48 + 17);
+        Assert.Equal(18, b.GetCount(Town(19)));
+        Assert.Equal(12, b.GetCount(Town(17)));
+        Assert.Equal(job == 3 ? Player.X : Player.None, b[125]);
+        Assert.Equal(0, b.GetCount(168));
+        Assert.Equal(0, R.StationsLeft(b));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task CancelStationChoiceSpendsNothing(bool shed)
+    {
+        var b = Blank();
+        for (int i = 0; i < 5; i++) b.SetCount(Town(i), 4);
+        Play(b, -1, Town(18));
+        Hold(b, Player.O, 51);
+        await using var context = new BunitContext();
+        GameAction[] choices = [];
+        var cut = context.Render<FirebreakControls>(p => p
+            .Add(c => c.Actions, rules.GetActions(b, Player.X))
+            .Add(c => c.StationsLeft, R.StationsLeft(b))
+            .Add(c => c.PickStation, (GameAction[] moves) => { choices = moves; })
+            .Add(c => c.Play, (GameAction move) => Play(b, move.From, move.To)));
+        cut.FindAll("button").Single(btn => btn.TextContent.Contains(shed ? "Field shed" : "Move station")).Click();
+        if (shed)
+        {
+            Assert.Equal(43, cut.FindAll("option").Count);
+            cut.Find("select").Change((R.Relocate + 18).ToString());
+            cut.Find("button.btn-primary").Click();
+        }
+        Assert.Equal(6, choices.Length);
+        Assert.All(choices, m => Assert.Equal(18, R.Target(m.To)));
+        cut.Render(p => p.Add(c => c.Picking, true));
+        cut.Find("button").Click();
+        Assert.Empty(choices);
+        Assert.Equal(3, b.GetCount(168));
+        Assert.Equal(Player.O, b[159]);
+        Assert.Equal(0, R.StationsLeft(b));
+    }
+
+    [Fact]
+    public void FieldShedAndComputerRespectFullMap()
+    {
+        var b = Blank();
+        for (int i = 0; i < 4; i++) b.SetCount(Town(i), 4);
+        Hold(b, Player.O, 51);
+        Play(b, 409, 1144 + 4);
+        Hold(b, Player.O, 51);
+        Assert.False(rules.IsLegalAction(b, 409, 1144 + 18, Player.X));
+        int move = R.Relocate + 4 * 48 + 18;
+        Assert.Equal(Player.O, R.EventHolder(b, 409, move));
+        Play(b, 409, move);
+        Assert.Equal(4, b.GetCount(168));
+        Assert.Equal(Player.None, b[159]);
+        Assert.Equal(0, b.GetCount(Town(4)));
+        Assert.Equal(4, b.GetCount(Town(18)));
+        Play(b, -1, Town(10));
+        Hold(b, Player.X, 0, 1, 2, 3, 8);
+        foreach (bool shed in new[] { false, true })
+        {
+            var copy = b.Clone();
+            if (shed) Hold(copy, Player.X, 51);
+            int m = rules.ChooseAiMove(copy, Player.X, Difficulty.Medium)!.Value;
+            Assert.Equal(shed ? 409 : 403, m / 10000 - 1);
+            Play(copy, m / 10000 - 1, m % 10000);
+            Assert.Equal(0, R.StationsLeft(copy));
+            Assert.Equal(4, copy.GetCount(Town(19)) & 4);
+            Assert.Equal(4, copy.GetCount(Town(10)) & 4);
+        }
     }
 
     [Fact]
@@ -30,6 +146,11 @@ public class FirebreakTests
             for (int seed = 0; seed < 10; seed++)
             {
                 var b = Start(players, variant, seed);
+                var fresh = new Board(new BoardConfiguration(R.Size, R.Size) { Players = players, Variant = variant });
+                rules.InitializeBoard(fresh);
+                int deal = rules.ChooseAiMove(fresh, Player.X, level)!.Value;
+                Assert.True(deal / 10000 - 1 >= R.LimitedDeal);
+                Assert.True(rules.GetActions(fresh, Player.X).Single().From >= R.LimitedDeal);
                 for (int i = 0; i < 350 && R.StageOf(b) != R.Stage.Over; i++)
                 {
                     var p = R.ToAct(b);
@@ -369,12 +490,20 @@ public class FirebreakTests
         room.SeatKey(Player.X, "a", "A", "a");
         room.SeatKey(Player.O, "b", "B", "b");
         Assert.True(room.FillWithComputers(Player.X));
-        Assert.True(await room.MoveAsync(Player.X, 100007, 323));
+        Assert.True(await room.MoveAsync(Player.X, R.LimitedDeal + 7, 323));
         Hold(e.Board, Player.O, 48);
         Assert.False(await room.MoveAsync(Player.X, 409, 1000));
         Assert.True(await room.MoveAsync(Player.O, 409, 1000));
         Assert.Equal(Player.O, e.MoveMovers[^1]);
         Assert.Equal(Player.X, e.CurrentPlayer);
+        for (int i = 0; i < 5; i++) e.Board.SetCount(Town(i), 4);
+        Hold(e.Board, Player.O, 51);
+        int relocation = R.Relocate + 18;
+        Assert.False(await room.MoveAsync(Player.X, 409, relocation));
+        Assert.True(await room.MoveAsync(Player.O, 409, relocation));
+        Assert.Equal(Player.O, e.MoveMovers[^1]);
+        Assert.Equal(Player.X, e.CurrentPlayer);
+        Assert.Equal(0, R.StationsLeft(e.Board));
         room.UnseatKey("b");
         Assert.False(await room.MoveAsync(Player.X, 405, 0));
         Assert.Equal(GameResult.InProgress, e.Result);

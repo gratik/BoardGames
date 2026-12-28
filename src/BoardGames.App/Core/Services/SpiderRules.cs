@@ -481,8 +481,9 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
                     int score = next.Score();
                     // Ties go to the shorter path: no shuffling cards about for nothing.
                     if (score > bestScore) { best = next; bestScore = score; }
-                    // Replan once the newly dealt cards become visible.
-                    if (!_multiSuit || m != DealRow) queue.Enqueue((next, depth + 1), -score + depth);
+                    // Replan once the newly dealt cards become visible. With several suits the sooner of two good positions
+                    // comes first, or a long line of small gains uses up the whole search.
+                    if (!_multiSuit || m != DealRow) queue.Enqueue((next, depth + 1), -score + depth * (_multiSuit ? 12 : 1));
                 }
             }
             var path = new List<Move>();
@@ -507,15 +508,20 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
             {
                 var col = _cards[c];
                 score -= _down[c] * 30;
-                if (_multiSuit && _down[c] > 0) score -= 22;
+                // Deep piles weigh more for each card, so that none is left buried to the end; a column with none left is free.
+                if (_multiSuit && _down[c] > 0) score -= 22 + 2 * _down[c] * (_down[c] - 1);
                 // An empty column is a great help, but while rows are left to deal it has to be filled again first.
                 if (col.Length == 0) { score += _stockRows == 0 ? 25 : _multiSuit ? 32 : -15; continue; }
                 // A single movable sequence can recover a space even after a deal.
                 if (_multiSuit && _down[c] == 0 && RunStart(c) == 0) score += 15;
+                int inSuit = 0;
                 for (int i = Math.Max(1, _down[c] + 1); i < col.Length; i++)
                 {
-                    if (col[i] < 0 || col[i - 1] < 0 || Card.Rank(col[i]) != Card.Rank(col[i - 1]) - 1) continue;
-                    score += Card.Suit(col[i]) == Card.Suit(col[i - 1]) ? (_multiSuit ? 18 : 10) : 3;
+                    bool follows = col[i] >= 0 && col[i - 1] >= 0 && Card.Rank(col[i]) == Card.Rank(col[i - 1]) - 1;
+                    inSuit = follows && Card.Suit(col[i]) == Card.Suit(col[i - 1]) ? inSuit + 1 : 0;
+                    if (!follows) continue;
+                    // One long run is worth more than two short ones: only a whole one leaves the table.
+                    score += inSuit == 0 ? 3 : _multiSuit ? 18 + 3 * inSuit : 10;
                 }
                 // A king heading a column has nothing to lose by sitting there.
                 if (_down[c] == 0 && col[0] >= 0 && Card.Rank(col[0]) == 13) score += 4;

@@ -40,6 +40,7 @@ public sealed partial class HomeViewModel
         ShowLobby = false;
         Mode = GameMode.PvC;
         HumanSide = TutorialSession.Learner;
+        if (SelectedGame == GameType.OrchardEcho && Variant > 0) lesson = TutorialCatalog.OrchardPartners;
         var session = new TutorialSession(lesson);
         Tutorial = session;
         _startingTutorial = true;

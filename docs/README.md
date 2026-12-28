@@ -61,6 +61,7 @@ dotnet test tests/BoardGames.Tests
 | Chinese Checkers | `ChineseCheckersRules` | Movement (steps and hop chains), 2, 3, 4 or 6 players | 17×17 grid, 121-hole star |
 | Backgammon | `BackgammonRules` | Roll (encoded move), then one move per die; Nard (Long Nardy) as variant 1, matches to 3, 5 and 7 with the doubling cube as 2–4, Plakoto and Fevga as 5 and 6, matches of tavli (all three in turn) as 7–9 | 6×6 (points, bars, trays, dice cells) |
 | Snakes and Ladders | `SnakesAndLaddersRules` | Roll only (encoded move), 2 to 6 players | 10×10 (squares 1–100; counts are bitmasks of the players on each square) |
+| Orchard Echo | `OrchardEchoRules` | Four players in pairs (variant 0), or two players together in 9, 10 or 11 turns (variants 1 to 3). Find 15 words before frost. | 5×5 words on a 12×12 board. Each partner sees only their own key. |
 | Ludo | `LudoRules` (geometry in `LudoBoard`) | Roll (encoded move), then move one token; a 6 rolls again; 2 to 4 players | 15×15 cross (counts hold each player's tokens as base-5 digits) |
 | Rainbow Trail | `RainbowTrailRules` (deck in `CardDeck`) | Draw a card only (encoded move), 2 to 4 players | 10×10 (cells 0–73 the trail, counts are bitmasks of players; 80–96 the deck, last card and pile) |
 | Knockabout | `KnockaboutRules` (Ludo's `LudoBoard`, deck in `CardDeck`) | Draw a card (encoded move), then move, swap or knock a token by the card's rule; Split Seven can take two moves; 2 to 4 players | 15×15 cross (counts as in Ludo; deck, pile, hand and split cells in the corners) |
