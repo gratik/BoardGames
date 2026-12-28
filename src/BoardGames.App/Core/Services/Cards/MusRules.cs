@@ -22,9 +22,10 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         "Four kings · Single game", "Four kings · Best of three",
         "Eight kings · Juego Real", "Eight kings · Juego Real · Best of three",
         "Four kings · Juego Real", "Four kings · Juego Real · Best of three",
-        "Ten kings · Single game", "Ten kings · Best of three"];
+        "Ten kings · Single game", "Ten kings · Best of three",
+        "Eight kings · Signals · Single game", "Eight kings · Signals · Best of three"];
     private static bool Real(CardTable t) => (t.Variant & 4) != 0;
-    private static bool Four(CardTable t) => (t.Variant & 2) != 0;
+    private static bool Four(CardTable t) => !Signals(t) && (t.Variant & 2) != 0;
     private static bool Match(CardTable t) => (t.Variant & 1) != 0;
 
     public enum Lance { Grande, Chica, Pares, Juego, Punto }
@@ -37,12 +38,12 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         Games = 25, Seed = 26, Bettor = 27, Accepted = 30, Folded = 35, Paid = 40, Won = 45,
         Choice = 50, Sudden = 56, OwnDiscard = 57;
     // Older four-seat moves replaced cards in the next hand. Preserve their seeded replays.
-    protected override int DealVersionSlot(CardTable t) => t.Players == 4 && !Ten(t) ? OwnDiscard : -1;
+    protected override int DealVersionSlot(CardTable t) => t.Players == 4 && !Ten(t) && !Signals(t) ? OwnDiscard : -1;
     private static readonly int[] Deck = [.. Suited(1, 2, 3, 4, 5, 6, 7, 11, 12, 13)];
     public static Lance Round(CardTable t) => (Lance)t.Numbers[RoundAt];
     public static bool Showing(Board board) => CardTable.HasOpenHands(board);
     public static int Mano(CardTable t) => (t.Dealer + 1) % t.Players;
-    protected override bool IsSecretNumber(int number) => number == Seed;
+    protected override bool IsSecretNumber(int number) => number is Seed or Messages or SignalSeed;
     protected override int Winner(CardTable t) => Match(t)
         ? t.Score(2) == 2 ? 0 : t.Score(3) == 2 ? 1 : -1
         : GameWinner(t);
@@ -56,11 +57,13 @@ public sealed partial class MusRules(Random random) : CardRules(random)
             t.SetScore(0, 0);
             t.SetScore(1, 0);
         }
+        if (Signals(t) && (t.Score(0) != 0 || t.Score(1) != 0)) t.Numbers[Enabled] = 1;
         if (t.Players == 4) t.Plates[4] = CardWords.Plate("points");
         else t.Piles[0] = 1; // Centre score panel, leaving all six plates free.
         t.Stock.AddRange(Shuffle(Deck, rng));
         t.Numbers[Seed] = rng.Next(1_000_000);
         for (int i = 0; i < 4 * t.Players; i++) t.Hands[(Mano(t) + i) % t.Players].AddRange(Take(t.Stock, 1));
+        if (Signals(t)) t.Numbers[SignalSeed] = rng.Next(1_000_000);
         t.Stage = Ask;
         t.Turn = Mano(t);
     }
@@ -142,7 +145,10 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         _ => (code % CodeStride - Custom) * 10_000 + code / CodeStride
     };
 
-    public override IReadOnlyList<int> Moves(CardTable t) => t.Stage switch
+    public override IReadOnlyList<int> Moves(CardTable t) =>
+        CanSignal(t) ? [.. OrdinaryMoves(t), Signal] : OrdinaryMoves(t);
+
+    private static IReadOnlyList<int> OrdinaryMoves(CardTable t) => t.Stage switch
     {
         Ask => [Mus, Cut],
         Discard => Enumerable.Range(Draw + 1, 15).ToArray(),
@@ -181,6 +187,11 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     {
         int[] n = t.Numbers;
         int s = t.Turn, r = n[RoundAt];
+        if (code == Signal)
+        {
+            Send(t, s);
+            return;
+        }
         t.Turn = t.Next(s);
         switch (code)
         {
@@ -191,7 +202,8 @@ public sealed partial class MusRules(Random random) : CardRules(random)
                 Start(t, Lance.Grande);
                 return;
             case > Draw and <= Draw + 15:
-                Replace(t, t.Players == 4 && !Ten(t) && n[OwnDiscard] == 0 ? t.Turn : s, code - Draw);
+                if (Signals(t)) n[Messages] &= ~(31 << (5 * s));
+                Replace(t, t.Players == 4 && !Ten(t) && !Signals(t) && n[OwnDiscard] == 0 ? t.Turn : s, code - Draw);
                 if (t.Turn == Mano(t)) t.Stage = Ask;
                 return;
             case >= Reading and <= Reading + 2:
@@ -300,12 +312,13 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     protected override string Label(CardTable t, int code) => code switch
     {
         >= Reading and <= Reading + 2 => ReadingLabel(t, code - Reading),
-        Mus => "Mus", Cut => "No mus", Yes => $"Yes · {Round(t)}", No => $"No · {Round(t)}",
+        Signal => "Signal partner", Mus => "Mus", Cut => "No mus", Yes => $"Yes · {Round(t)}", No => $"No · {Round(t)}",
         Pass => "Pass", Fold => "Fold", See => "See", Ordago => "Órdago",
         Two or Five or >= Custom => (t.Numbers[Stake] == 0 ? "Bet " : "Raise +") + Amount(code),
         _ => $"Discard {BitOperations.PopCount((uint)(code - Draw))}"
     };
     protected override string Tell(CardTable before, CardTable after, int code) =>
+        code == Signal ? SignalNotation(after, before.Turn) :
         before.Stage == Betting ? $"{Round(before)} · {Label(before, code)}" : Label(before, code);
     protected override string Prompt(CardTable t, Func<int, string> name) => t.Stage switch
     {

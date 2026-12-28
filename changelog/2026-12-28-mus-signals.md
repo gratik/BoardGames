@@ -1,0 +1,1 @@
+- New: Mus partners can signal what they hold in two eight-kings games. The other side may catch them.

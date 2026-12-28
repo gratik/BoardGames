@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Mus partner signals** (2026-12-28): Two eight-kings games for four or six players let partners signal after the first hand. The other side catches one signal in four (our choice). Computers signalling whenever they held something good lost stones on Hard (about 4,000 over 20,000 hands), because a caught signal cost more than a private one won. Leaving duples unsignalled brought that close to even (about 500 down on Hard and 230 up on Medium, both within the noise). Hard still beats Medium.
 - [x] **Mus, ten kings and six players** (2026-12-28): Eibar's two jokers, each fixed as a king or an ace when hands open, and two teams of three.
 - [x] **Mus, fresh cards went to the wrong hand** (2026-12-28): a discard replaced the next player's cards. New games are right; games already under way keep the old behaviour so that their moves replay the same.
 - [x] **Hanahuda, cutting and trading** (2026-12-28). Medium at every table and Hard with two or three players cut, deal to the field first and can trade a spare plain. Only the cutter remembers the last card.

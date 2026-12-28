@@ -139,7 +139,7 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData(6)]
     public void AllGamesFinish(int players)
     {
-        Assert.Equal(10, Variants.Length);
+        Assert.Equal(12, Variants.Length);
         foreach (var level in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard })
         for (int variant = 0; variant < Variants.Length; variant++)
         {
@@ -293,6 +293,296 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
             Assert.Equal(Cut, Decide(copy, level, new Random(1)));
             Play(copy, Mus, Mus, Mus, Mus, Mus, Mus);
             Assert.Equal(0, (Decide(copy, level, new Random(1)) - Draw) & 3);
+        }
+    }
+
+    [Theory]
+    [InlineData(4, 10)]
+    [InlineData(6, 10)]
+    [InlineData(4, 11)]
+    [InlineData(6, 11)]
+    public void SignalTrials(int players, int variant)
+    {
+        foreach (var (level, opponent, silent) in new[]
+        {
+            (Difficulty.Medium, Difficulty.Medium, true),
+            (Difficulty.Hard, Difficulty.Hard, true),
+            (Difficulty.Hard, Difficulty.Medium, false)
+        })
+        {
+            int wins = 0, ties = 0, margin = 0;
+            for (int seed = 0; seed < 50; seed++) // 2,500 for the figures in completed.md
+            for (int side = 0; side < 2; side++)
+            {
+                var board = CardTestKit.Board(players, variant);
+                var t = Read(board);
+                t.HandNo = 1;
+                t.SetScore(0, 1);
+                t.SetScore(1, 1);
+                t.Save(board);
+                rules.ExecuteMove(board, CardRules.DealFrom + 70000 + variant * 1000 + seed, CardTable.StockCell, Player.X);
+                t = Read(board);
+                Random[] choices = [new(seed), new(seed)];
+                for (int step = 0; t.Stage != 0; step++)
+                {
+                    Assert.True(step < 500);
+                    int team = t.Turn % 2;
+                    int code = Decide(t, team == side ? level : opponent, choices[team], !silent || team == side);
+                    Assert.Contains(code, rules.Moves(t));
+                    rules.Play(t, code);
+                }
+                int delta = t.Score(side) - t.Score(1 - side);
+                margin += delta;
+                if (delta > 0) wins++;
+                if (delta == 0) ties++;
+            }
+            output.WriteLine($"{players}/{variant} {level} vs {opponent} silent={silent}: {wins} wins, {ties} ties, {margin} net stones");
+        }
+    }
+
+    [Theory]
+    [InlineData("Unseen", true, "Only your side saw your signal")]
+    [InlineData("Caught · Bad", true, "Your signal was caught: bad cards")]
+    [InlineData("Caught · 31", false, "Kira was caught signalling 31")]
+    [InlineData("Duples", false, "Kira signals duples")]
+    public void SignalsReadAsSentences(string label, bool own, string note) =>
+        Assert.Equal(note, SignalNote(label, "Kira", own));
+
+    private Board LaterHand(int players, int variant = 10, int seed = 7)
+    {
+        var board = Arrange(CardTestKit.Board(players, variant), t =>
+        {
+            t.HandNo = 1;
+            t.SetScore(0, 1);
+        });
+        rules.ExecuteMove(board, CardRules.DealFrom + seed, CardTable.StockCell, Player.X);
+        return board;
+    }
+
+    [Theory]
+    [InlineData("3D KS KH KC", "4 kings")]
+    [InlineData("2D AS AH AC", "4 aces")]
+    [InlineData("3D KS AH AC", "Duples")]
+    [InlineData("3D KS KH AC", "Medias")]
+    [InlineData("3D KS QH AC", "31")]
+    [InlineData("3D KS 4H AC", "2 kings")]
+    [InlineData("2D AS KH 4C", "2 aces")]
+    [InlineData("5D 6S KH 4C", "Bad")]
+    public void SignalPriorityAndCatch(string cards, string word)
+    {
+        var results = new HashSet<string>();
+        for (int seed = 0; seed < 40; seed++)
+        {
+            var board = LaterHand(4, seed: seed);
+            var t = Read(board);
+            t.Turn = 0;
+            SetHands(t, cards);
+            t.Save(board);
+            var before = board.Clone();
+            var action = Assert.Single(rules.GetActions(board, Player.X), a => a.Label == "Signal partner");
+            Assert.Equal((CardRules.CodeFrom + Signal, 0), (action.From, action.To));
+            Assert.Empty(rules.GetValidDestinations(board, action.From, Player.O));
+            rules.ExecuteMove(board, action.From, action.To, Player.X);
+            Assert.Equal(0, Read(board).Turn);
+            Assert.DoesNotContain(Signal, rules.Moves(Read(board)));
+            string note = rules.Describe(before, board, action.From, action.To, Player.X)!;
+            results.Add(note);
+            bool caught = note != "Signals to partner";
+            Assert.Equal(new Random(t.Numbers[59]).Next(4) == 0, caught);
+            for (int i = 0; i <= 4; i++)
+            {
+                string label = SignalPlates(board, GameMode.Online, Player.X, (Player)i)![0];
+                Assert.Equal(caught ? $"Caught · {word}" : i == 1 ? "Unseen" : i == 3 ? word : "", label);
+            }
+        }
+        Assert.True(results.SetEquals(["Signals to partner", $"Signal caught · {word}"]));
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(6)]
+    public void SignalsExpireOnOwnDrawAndEachGameStartsQuietly(int players)
+    {
+        for (int v = 0; v < 12; v++)
+        {
+            Assert.DoesNotContain(Signal, rules.Moves(Read(Dealt(rules, players, v))));
+            var t = Read(LaterHand(players, v));
+            if (v < 10)
+            {
+                Assert.DoesNotContain(Signal, rules.Moves(t));
+                Assert.All(t.Numbers[58..], n => Assert.Equal(0, n));
+                continue;
+            }
+            int sender = t.Turn;
+            Play(t, Signal, Mus, Signal, Mus);
+            for (int i = 2; i < players; i++) Play(t, Mus);
+            int next = t.Next(sender);
+            int[] other = [.. t.Hands[next]];
+            int card = t.Stock[^1];
+            Play(t, Draw + 1);
+            Assert.Equal(card, t.Hands[sender][0]);
+            Assert.Equal(other, t.Hands[next]);
+            var board = CardTestKit.Board(players, v);
+            t.Save(board);
+            var labels = SignalPlates(board, GameMode.Online, Player.None, (Player)(next + 1))!;
+            Assert.Empty(labels[sender]);
+            Assert.NotEmpty(labels[next]);
+            for (int i = 1; i < players; i++) Play(t, Draw + 1);
+            Play(t, Signal, Cut, Two, Signal, See);
+            Assert.Equal(Lance.Chica, Round(t));
+            Assert.DoesNotContain(Signal, rules.Moves(t));
+            Play(t, Ordago, See);
+            t.Save(board);
+            Assert.Null(SignalPlates(board, GameMode.Online, Player.None, Player.X));
+            if (v == 11)
+            {
+                rules.ExecuteMove(board, 1007, CardTable.StockCell, (Player)(t.Turn + 1));
+                Assert.DoesNotContain(Signal, rules.Moves(Read(board)));
+                Assert.Null(SignalPlates(board, GameMode.Online, Player.None, Player.X));
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(6)]
+    public async Task OnlyTeammatesReceiveTheSignal(int players)
+    {
+        var e = Engine();
+        await e.StartGame(GameType.Mus, GameMode.Online, Difficulty.Medium, Config with { Variant = 10, Players = players });
+        for (int sender = 0; sender < players; sender++)
+        {
+            var t = Read(LaterHand(players));
+            t.Turn = sender;
+            while (new Random(t.Numbers[59]).Next(4) == 0) t.Numbers[59]++;
+            CardTable SendHand(string cards)
+            {
+                var copy = t.Clone();
+                copy.Hands[sender].Clear();
+                copy.Hands[sender].AddRange(CardTestKit.Pack(cards));
+                Play(copy, Signal);
+                // Hold even the sender's cards constant to isolate the message.
+                copy.Hands[sender].Clear();
+                copy.Hands[sender].AddRange(t.Hands[sender]);
+                Play(copy, Mus);
+                return copy;
+            }
+            var kings = SendHand("KS KH 4D 6C");
+            var aces = SendHand("AS AH 4D 6C");
+            for (int i = -1; i < players; i++)
+            {
+                Player viewer = (Player)(i + 1);
+                bool partner = i >= 0 && i != sender && i % 2 == sender % 2;
+                BoardSceneState Scene(CardTable state)
+                {
+                    state.Save(e.Board);
+                    var scene = BoardSceneState.Build(e, new(), [], null, viewer: viewer);
+                    Assert.Equal(0, scene.Counts[CardTable.NumberStart + 58]);
+                    Assert.Equal(0, scene.Counts[CardTable.NumberStart + 59]);
+                    Assert.Equal(scene.MusSignals, SignalPlates(e.Board, GameMode.PvP, viewer, Player.X));
+                    Assert.Equal(scene.MusSignals, SignalPlates(e.Board, GameMode.PvC, Player.X, viewer));
+                    Assert.Empty(SignalPlates(e.Board, GameMode.PvP, Player.None, viewer)![sender]);
+                    Assert.Empty(SignalPlates(e.Board, GameMode.CvC, viewer, viewer)![sender]);
+                    return scene;
+                }
+                var a = Scene(kings);
+                var b = Scene(aces);
+                Assert.Equal(partner, a.ToJson() != b.ToJson());
+                if (partner)
+                {
+                    Assert.Equal("2 kings", a.MusSignals![sender]);
+                    Assert.Equal("2 aces", b.MusSignals![sender]);
+                }
+                if (i < 0 || partner || i == sender) continue;
+                kings.Turn = aces.Turn = i;
+                foreach (Difficulty level in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard })
+                {
+                    kings.Stage = aces.Stage = Betting;
+                    Assert.Equal(Decide(kings, level, new Random(3)), Decide(aces, level, new Random(3)));
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(4, 10)]
+    [InlineData(6, 11)]
+    public async Task OnlineSignalsReplayWithOneCode(int players, int variant)
+    {
+        var e = Engine();
+        var config = Config with { Players = players, Variant = variant };
+        await e.StartGame(GameType.Mus, GameMode.Online, Difficulty.Medium, config);
+        using var room = new OnlineRoom("MUS", Mock.Of<IServiceScope>(), e, players);
+        for (int i = 1; i <= players; i++) room.SeatKey((Player)i, $"key{i}", $"name{i}", $"tab{i}");
+        Assert.True(await room.MoveAsync(Player.X, 1007, CardTable.StockCell));
+        while (Read(e.Board).Stage != 0)
+        {
+            var t = Read(e.Board);
+            int code = t.Stage == Ask ? Cut : rules.Moves(t)[0];
+            Assert.True(await room.MoveAsync(e.CurrentPlayer, CardRules.CodeFrom + code, 0));
+        }
+        Assert.True(await room.MoveAsync(e.CurrentPlayer, 1019, CardTable.StockCell));
+        var sender = e.CurrentPlayer;
+        Assert.True(await room.MoveAsync(sender, CardRules.CodeFrom + Signal, 0));
+        Assert.Equal(sender, e.CurrentPlayer);
+        Assert.False(await room.MoveAsync(sender, CardRules.CodeFrom + Signal, 0));
+        var moves = e.MoveHistory.ToArray();
+        var numbers = Read(e.Board).Numbers;
+        var notation = e.MoveNotations.Last();
+        await e.RestoreGame(GameType.Mus, GameMode.Online, Difficulty.Medium, config, moves);
+        Assert.Equal(numbers, Read(e.Board).Numbers);
+        Assert.Equal(notation, e.MoveNotations.Last());
+    }
+
+    [Theory]
+    [InlineData(Difficulty.Easy)]
+    [InlineData(Difficulty.Medium)]
+    [InlineData(Difficulty.Hard)]
+    public void ComputersUseHumanSignalsAndCaughtSignals(Difficulty level)
+    {
+        var t = Read(LaterHand(4));
+        t.Turn = 0;
+        t.Dealer = 3;
+        SetHands(t, "KS KH KC 3D", "4S 5H 6S QS", "4D 5C 6D QD", "AC 6H 7C JC");
+        Assert.Equal(Signal, Decide(t, level, new Random(1)));
+        while (new Random(t.Numbers[59]).Next(4) != 0) t.Numbers[59]++;
+        Play(t, Signal, Mus);
+        // Both the opponent who caught four kings and the partner
+        // can reason about it even with the sender's hand removed.
+        t.Hands[0].Clear();
+        Assert.Equal(Mus, Decide(t, level, new Random(1)));
+        Play(t, Mus);
+        Assert.Equal(Cut, Decide(t, level, new Random(1)));
+        var discard = t.Clone();
+        discard.Stage = Discard;
+        Assert.Equal(Draw + 7, Decide(discard, level, new Random(1)));
+        Play(t, Cut, Pass);
+        Assert.Equal(Pass, Decide(t, level, new Random(1)));
+        Play(t, Two);
+        Assert.Contains(Decide(t, level, new Random(1)), new[] { See, Two, Five, Ordago });
+        Play(t, Ordago);
+        Assert.Equal(Fold, Decide(t, level, new Random(1)));
+    }
+
+    [Fact]
+    public async Task LegacyVariantsKeepDealCodesAndSavedPositions()
+    {
+        for (int variant = 0; variant < 10; variant++)
+        {
+            var config = Config with { Variant = variant };
+            var e = Engine();
+            await e.RestoreGame(GameType.Mus, GameMode.PvP, Difficulty.Medium, config,
+                [10080012, 2001020000, 2001080000, 2001090000, 2001070000]);
+            Assert.Equal(5, e.MoveHistory.Count);
+            var t = Read(e.Board);
+            Assert.Equal(7, t.Numbers[30]);
+            Assert.Equal(variant, t.Variant);
+            Assert.DoesNotContain(Signal, rules.Moves(t));
+            var saved = CardTestKit.Board(4, variant);
+            t.Save(saved);
+            Assert.Equal(t.Numbers, Read(saved).Numbers);
+            Assert.Equal(t.Stock, Read(saved).Stock);
+            Assert.Equal(t.Hands, Read(saved).Hands);
         }
     }
 
@@ -605,6 +895,8 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData(7)]
     [InlineData(8, 4)]
     [InlineData(9, 6)]
+    [InlineData(10, 4)]
+    [InlineData(11, 6)]
     public async Task OnlineRoomMasksHandsAndPickedSlotsEvenDuringReplay(int variant, int players = 4)
     {
         var e = Engine();
