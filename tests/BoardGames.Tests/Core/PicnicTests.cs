@@ -406,7 +406,7 @@ public class PicnicTests
     public static TheoryData<int, int, Difficulty> EveryTable()
     {
         var all = new TheoryData<int, int, Difficulty>();
-        foreach (int variant in new[] { 6, 7 }) foreach (int players in P.PlayerCounts) foreach (var level in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard }) all.Add(variant, players, level);
+        foreach (int variant in Enumerable.Range(0, Variants.Length)) foreach (int players in P.PlayerCounts) foreach (var level in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard }) all.Add(variant, players, level);
         return all;
     }
 
@@ -416,9 +416,9 @@ public class PicnicTests
     public void WholeGames_KeepCountOfEveryCard(int variant, int players, Difficulty level)
     {
         int copies = 0, given = 0, thrown = 0;
-        for (int seed = 0; seed < (level == Difficulty.Hard ? 1 : 8); seed++)
+        for (int seed = 0; seed < (level == Difficulty.Hard || variant != 6 && variant != 7 ? 1 : 8); seed++)
         {
-            var rules = new P(new Random(seed));
+            var rules = new P(new Random(seed)) { SimulationCount = 16 };
             var board = new Board(new BoardConfiguration(P.Size, P.Size) { Players = players, Variant = variant });
             rules.InitializeBoard(board);
             rules.ExecuteMove(board, P.DealFrom + seed, board.CellCount - 1, Player.X);
@@ -433,32 +433,29 @@ public class PicnicTests
                     for (int k = 0; k < 2; k++) { int c = board.GetCount(P.PickCell((Player)p, k)); n[c > Copy ? Seconds : c]++; }
                     for (int k = 0; k < P.Room((Player)p); k++) { int c = board.GetCount(P.TableCell((Player)p, k)); n[c > Copy ? Seconds : c]++; if (c > Copy) copies++; }
                 }
+                for (int i = 0; i < 128; i++) n[board.GetCount(Deck + i)]++;
                 n[0] = 0;
                 return n;
             }
-            int[]? inRound = null;
             for (int k = 0; k < 400 && rules.CheckResult(board) == GameResult.InProgress; k++)
             {
                 var p = P.ToAct(board);
                 int move = rules.ChooseAiMove(board, p, level)!.Value;
                 Assert.Contains(move % 10000, rules.GetValidDestinations(board, move / 10000 - 1, p));
                 var before = board.Clone();
-                bool deal = move / 10000 - 1 == P.NextFrom;
                 rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
                 string said = rules.Describe(before, board, move / 10000 - 1, move % 10000, p)!;
                 if (said.Contains("player")) given++;
                 if (said.Contains("put away")) thrown++;
                 var now = Seen();
-                Assert.All(Enumerable.Range(1, P.Kinds), c => Assert.InRange(now[c], 0, pack[c]));
-                if (inRound is not null && !deal) Assert.Equal(inRound, now);
-                inRound = now;
+                if (players == 6) pack = PackForSix(board.GetCount(MenuCell), board.GetCount(RoundCell));
+                Assert.Equal(pack, now);
             }
             Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
-            Assert.Equal(players * P.HandSize(players) * P.Rounds, inRound!.Sum());
         }
         if (level == Difficulty.Hard) return; // one game is too few to count on
         if (variant == 6) Assert.True(copies > 0);
-        else if (players > 2) Assert.True(given > 0 && (thrown > 0 || level != Difficulty.Easy), $"{given} given, {thrown} put away");
+        else if (variant == 7 && players > 2) Assert.True(given > 0 && (thrown > 0 || level != Difficulty.Easy), $"{given} given, {thrown} put away");
     }
 
     /// <summary>A table on the menu with the spoon: everyone's hand, and what lies on the blankets (players' numbers from 1).</summary>
@@ -590,5 +587,226 @@ public class PicnicTests
         Assert.Equal(Sandwich, b.Wanted(0, new int[P.Kinds + 1], [true, true, false]));
         b.Hands[1][0] = Grapes;
         Assert.NotEqual(Sandwich, b.Wanted(0, new int[P.Kinds + 1], [true, true, false]));
+    }
+
+    [Fact]
+    public void SixShareLemonadeAndSkipOccupiedPlaces()
+    {
+        Assert.Equal([6, 4, 2, 0, 0, 0], Laid([ThreeGlasses], [TwoGlasses], [OneGlass], [], [], []).Score());
+        Assert.Equal([3, 3, 2, 0, 0, 0], Laid([ThreeGlasses], [ThreeGlasses], [OneGlass], [], [], []).Score());
+        Assert.Equal([6, 2, 2, 0, 0, 0], Laid([ThreeGlasses], [TwoGlasses], [TwoGlasses], [OneGlass], [], []).Score());
+    }
+
+    [Fact]
+    public void AllSixMenusReturnOrdinaryCardsAndAddOnlySevenFiveThreeDesserts()
+    {
+        Assert.Equal(8, HandSize(6));
+        foreach (int variant in Enumerable.Range(0, Variants.Length))
+        {
+            var rules = new P();
+            var board = new Board(new BoardConfiguration(24, 24) { Players = 6, Variant = variant });
+            rules.InitializeBoard(board);
+            rules.ExecuteMove(board, P.DealFrom + 15, 575, Player.X);
+            int menu = board.GetCount(MenuCell);
+            for (int round = 1; round <= 3; round++)
+            {
+                Assert.Equal(round, board.GetCount(RoundCell));
+                Assert.All(PlayerTurns.InPlay(6), seat => Assert.Equal(8, Hand(board, seat).Count));
+                int[] pack = PackForSix(menu, round);
+                Assert.InRange(pack.Sum(), 48, 128);
+                Assert.Equal(new[] { 7, 12, 15 }[round - 1], pack.Where((_, c) => IsDessert(c)).Sum());
+                for (int c = 1; c <= Kinds; c++)
+                {
+                    if (!IsDessert(c)) Assert.Equal(0, board.GetCount(UsedCell(c)));
+                    Assert.Equal(pack[c], board.GetCount(UsedCell(c)) + Row(board, Deck, 128).Count(x => x == c)
+                        + PlayerTurns.InPlay(6).Sum(seat => Hand(board, seat).Count(x => x == c)));
+                }
+                if (round == 3) break;
+                for (int k = 0; board.GetCount(PauseCell) == 0 && k < 150; k++)
+                {
+                    var seat = P.ToAct(board);
+                    int m = rules.ChooseAiMove(board, seat, Difficulty.Medium)!.Value;
+                    rules.ExecuteMove(board, m / 10000 - 1, m % 10000, seat);
+                }
+                var again = board.Clone();
+                rules.ExecuteMove(board, NextFrom, 0, Player.X);
+                new P().ExecuteMove(again, NextFrom, 0, Player.X);
+                Assert.Equal(Enumerable.Range(0, 576).Select(board.GetCount), Enumerable.Range(0, 576).Select(again.GetCount));
+            }
+        }
+    }
+
+    private static (P, Board) Shopping(int[] x, int[] o, int[] top, params int[] laid)
+    {
+        var rules = new P();
+        var b = new Board(new BoardConfiguration(24, 24) { Players = 2, Variant = 8 });
+        rules.InitializeBoard(b);
+        rules.ExecuteMove(b, P.DealFrom, 575, Player.X);
+        Give(b, Player.X, x);
+        Give(b, Player.O, o);
+        for (int i = 0; i < laid.Length; i++)
+        {
+            b.MakeMove(TableCell(Player.X, i), Player.X, PieceType.Queen);
+            b.SetCount(TableCell(Player.X, i), laid[i]);
+        }
+        for (int i = 0; i < 128; i++) b.SetCount(Deck + i, i < top.Length ? top[^(i + 1)] : 0);
+        b.SetCount(DeckCount, top.Length);
+        return (rules, b);
+    }
+
+    private static void Reveal(P rules, Board board)
+    {
+        rules.ExecuteMove(board, -1, HandCell(Player.X, 0), Player.X);
+        rules.ExecuteMove(board, -1, HandCell(Player.O, 0), Player.O);
+    }
+
+    [Fact]
+    public void ListsResolveInOrderBeforePassingAndShuffleReplays()
+    {
+        var (r, b) = Shopping([ShoppingList, Pie, Pie], [ShoppingList, Cream, Cream],
+            [Gateau, ShoppingList, Pie, Biscuit, Soup, Basket], Cream);
+        Reveal(r, b);
+        Assert.Equal(Player.X, P.ToAct(b));
+        Assert.Equal([Gateau, ShoppingList, Pie, Biscuit], Row(b, Offer, 4));
+        Assert.DoesNotContain(Offer + 1, r.GetValidDestinations(b, -1, Player.X));
+        var before = b.Clone();
+        r.ExecuteMove(b, -1, Offer, Player.X);
+        Assert.Equal("Uses a shopping list", r.Describe(before, b, -1, Offer, Player.X));
+        new P().ExecuteMove(before, -1, Offer, Player.X);
+        Assert.Equal(Row(before, Deck, 128), Row(b, Deck, 128));
+        Assert.Equal([Biscuit, Pie, Basket, Soup, ShoppingList], Row(b, Deck, 128).Order());
+        Assert.Equal(9, Blankets.Worth(Table(b, Player.X)));
+        Assert.Equal(Player.O, P.ToAct(b));
+        Assert.Equal(0, b.GetCount(PassedCell));
+        r.ExecuteMove(b, -1, r.GetValidDestinations(b, -1, Player.O).First(), Player.O);
+        Assert.Equal(1, b.GetCount(PassedCell));
+        Assert.Equal(2, b.GetCount(UsedCell(ShoppingList)));
+    }
+
+    [Fact]
+    public void FinalListStillChoosesAndSpoilsTheLastSoup()
+    {
+        var (r, b) = Shopping([Pie, Soup], [Cream, ShoppingList], [Soup, Basket]);
+        Reveal(r, b);
+        Assert.Equal(0, b.GetCount(PauseCell));
+        Assert.Equal([Offer, Offer + 1], r.GetValidDestinations(b, -1, Player.X));
+        r.ExecuteMove(b, -1, Offer, Player.X);
+        Assert.Equal(2, b.GetCount(UsedCell(Soup)));
+        Assert.Equal(1, b.GetCount(PauseCell));
+        Assert.Equal([Pie], Table(b, Player.X));
+        Assert.Equal([Cream], Table(b, Player.O));
+    }
+
+    [Theory, InlineData(Basket), InlineData(Spoon), InlineData(Seconds)]
+    public void ShoppingWithBasketLaysTheChoice(int card)
+    {
+        var (r, b) = Shopping([ShoppingList, Gateau, Pie], [Pie, Pie, Pie], [card], Basket);
+        r.ExecuteMove(b, UseFrom, 0, Player.X);
+        r.ExecuteMove(b, -1, HandCell(Player.X, 0), Player.X);
+        r.ExecuteMove(b, -1, HandCell(Player.X, 1), Player.X);
+        r.ExecuteMove(b, -1, HandCell(Player.O, 0), Player.O);
+        r.ExecuteMove(b, -1, Offer, Player.X);
+        Assert.Equal([Gateau, card == Seconds ? CopyOf + Gateau : card], Table(b, Player.X));
+        Assert.Contains(Basket, Hand(b, Player.O));
+        Assert.Equal(0, b.GetCount(AskCell));
+    }
+
+    [Fact]
+    public void SpoonCanFetchAListAndItsSoupSpills()
+    {
+        var (r, b) = Shopping([Pie, Pie, Pie], [Soup, ShoppingList, Cream], [Soup], Spoon);
+        Reveal(r, b);
+        r.ExecuteMove(b, AskFrom + ShoppingList, 0, Player.X);
+        Assert.Equal(0, b.GetCount(PassedCell));
+        r.ExecuteMove(b, -1, Offer, Player.X);
+        Assert.Equal(2, b.GetCount(UsedCell(Soup)));
+        Assert.Contains(Spoon, Hand(b, Player.X));
+    }
+
+    [Fact]
+    public void NoEligibleCardEndsTheList()
+    {
+        foreach (int[] top in new int[][] { [], [ShoppingList, ShoppingList] })
+        {
+            var (r, b) = Shopping([ShoppingList, Pie, Pie], [Cream, Pie, Pie], top);
+            Reveal(r, b);
+            Assert.Equal(1, b.GetCount(PassedCell));
+            Assert.Equal(top, Row(b, Deck, 128));
+            Assert.Equal(0, b.GetCount(Offer));
+        }
+    }
+
+    [Theory, InlineData(Difficulty.Easy), InlineData(Difficulty.Medium), InlineData(Difficulty.Hard)]
+    public void ComputersChooseCakeOverSpiltSoupWithoutSeeingOtherHands(Difficulty level)
+    {
+        var (r, b) = Shopping([ShoppingList, Pie, Pie], [Soup, Basket, Basket], [Soup, Gateau, ShoppingList, Biscuit], Cream);
+        Reveal(r, b);
+        int choice = r.ChooseAiMove(b, Player.X, level)!.Value;
+        Assert.Equal(Offer + 1, choice);
+        Give(b, Player.O, Berries, Berries);
+        Assert.Equal(choice, new P().ChooseAiMove(b, Player.X, level));
+    }
+
+    [Fact]
+    public void ASpiltCopyCountsAsOneDiscardedSecondHelping()
+    {
+        var (r, b) = Shopping([ShoppingList, Biscuit], [Soup, Pie], [Seconds], Soup);
+        Reveal(r, b);
+        r.ExecuteMove(b, -1, Offer, Player.X);
+        Assert.Equal(1, b.GetCount(UsedCell(Seconds)));
+        Assert.Equal(1, b.GetCount(UsedCell(Soup)));
+        Assert.Equal([Soup, Pie], Table(b, Player.X));
+    }
+
+    [Fact]
+    public void CopiedUtensilsReturnAsSecondHelpings()
+    {
+        var b = Laid([CopyOf + Basket], [CopyOf + Spoon]);
+        b.Hands = [[Cream, Basket], [Pie, Pie]];
+        Assert.True(b.HasBasket(0));
+        Assert.True(b.HasSpoon(1));
+        b.Hands[0].Clear();
+        b.LayPicks([[Cream, Basket], [Pie]]);
+        Assert.Equal([Seconds], b.Hands[0]);
+        b.Ask(1, Seconds);
+        Assert.Equal([Seconds], b.Hands[0]);
+        Assert.Equal([Pie, CopyOf + Pie], b.Table[1]);
+    }
+
+    [Fact]
+    public void FourListsLeaveEnoughForEveryDealAndChoice()
+    {
+        foreach (int n in PlayerCounts)
+        {
+            int[] pack = PackOf(MenuOf(8, n));
+            Assert.Equal(120, pack.Sum());
+            Assert.Equal(4, pack[ShoppingList]);
+            Assert.True(pack.Sum() - HandSize(n) * n * (n == 6 ? 1 : 3) >= 7);
+        }
+    }
+
+    [Fact]
+    public void PlayedOutListUsesTheBestOfFourAndReturnsTheRest()
+    {
+        var b = Laid([Cream], []);
+        b.Hands = [[Pie, Pie], [Pie, Pie]];
+        List<int> pack = [ShoppingList, Biscuit, Gateau, Cupcake];
+        b.Show([[ShoppingList], [Soup]], pack: pack, rng: new Random(5));
+        Assert.Equal([Cream, Gateau], b.Table[0]);
+        Assert.Equal([Biscuit, Cupcake, ShoppingList], pack.Order());
+        Assert.Equal(8, new P().Rows(24));
+    }
+
+    [Fact]
+    public void HardForgetsASwappedHandUntilItHasHeldItAgain()
+    {
+        var (rules, board) = Shopping([Pie, Pie, Pie, Pie], [Soup, Cream, Pie, Pie], [Biscuit], Spoon);
+        Reveal(rules, board);
+        rules.ExecuteMove(board, AskFrom + Cream, 0, Player.X);
+        var state = new Blankets { N = 2, Passed = 1 };
+        Assert.Equal([false, true], Known(board, state, 1));
+        Assert.Equal([true, true], Known(board, state, 0));
+        state.Passed = 2;
+        Assert.Equal([true, true], Known(board, state, 1));
     }
 }

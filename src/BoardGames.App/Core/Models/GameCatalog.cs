@@ -512,7 +512,7 @@ public static class GameCatalog
             PlayerCounts: SneezingDragonsRules.PlayerCounts,
             Variants: SneezingDragonsRules.Variants.Select(v => new GameVariant(v, SneezingDragonsRules.Size)).ToList()),
         new(GameType.Picnic, "Picnic", typeof(PicnicRules), PicnicRules.Size,
-            Icon: "🧺", Tagline: "Pick a card, pass the rest on, and pack the best picnic in three quick rounds. In the family of Sushi Go!",
+            Icon: "🧺", Tagline: "Pick a card and pass the rest on. Two to six can play across nine menus.",
             PlayerCounts: PicnicRules.PlayerCounts,
             Variants: PicnicRules.Variants.Select(v => new GameVariant(v, PicnicRules.Size)).ToList()),
         new(GameType.Lapidary, "Lapidary", typeof(LapidaryRules), LapidaryRules.Size,
