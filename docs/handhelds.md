@@ -1,6 +1,6 @@
 # Handhelds and tabletops
 
-Our own versions of the pocket LCD games of the 1980s: one player against the clock, two (or four) buttons, three misses. They borrow how a game plays; the names, stories and drawings are ours.
+Our own versions of the pocket LCD games of the 1980s: one player against the clock, two (or four) buttons, three misses. They borrow how a game plays; the names, stories and drawings are ours. Some, such as Low Tide, are new games altogether; those have no `like`.
 
 They are **not** board games to the app. They have no turns, so they are not in `GameCatalog` and have no `IGameRules`. They run wholly in the browser on a plain page of their own (`wwwroot/handhelds/index.html`), outside Blazor, so a dropped connection can't interrupt one. The start screen's **Handhelds & tabletops** tab (`HandheldShelf.razor`) links to them with `target="_top"`, or Blazor's router would take the click.
 
@@ -16,7 +16,7 @@ They are **not** board games to the app. They have no turns, so they are not in 
 
 - **Beats.** Things jump from one printed place to the next every `beatMs()`. `pace(slow, quick)` shortens it with the score and eases off after each hundred. `crowd(few, many)` says how many things may be on the move.
 - **Catching is kind.** A thing that has come down waits a whole beat, and is caught if you are there at any point in it.
-- **Never unfair.** Before anything new sets off, `reachable` checks that everything it will need leaves time to get there from everything already coming. A test plays each game to 1,200 points with a quick player who must never miss.
+- **Never unfair.** Before anything new sets off, `reachable` checks that everything it will need leaves time to get there from everything already coming. Where one thing depends on another (a tilting plank, waves and shells), `wayThrough` searches ahead for a way to do it all with one move a beat instead. A test plays each game to 1,200 points with a quick player who must never miss.
 - **Misses** hold everything still for a second and a half and flash what happened. Three end the game; all are forgiven at 200 and 500.
 - **`advise()`** says which button a good player would press now, or null. The demo behind the clock uses it, and so do the tests.
 - **Every place is a segment.** Everything that can ever show is drawn once and shows faintly when off, so `lit()` just lists ids. Tests check that every id lit is drawn and that everything drawn can show.

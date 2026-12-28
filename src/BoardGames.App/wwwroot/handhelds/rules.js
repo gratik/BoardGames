@@ -104,3 +104,29 @@ export class Game {
 export function reachable(existing, wanted, apart) {
     return wanted.every((w) => existing.every((e) => Math.abs(e.at - w.at) >= (e.place === w.place ? 1 : apart)));
 }
+
+/**
+ * Looks ahead for a way to get everything done with one move a beat, and returns the first move, or undefined
+ * if there is none. `step(state, move)` gives the state a beat later, or null if that would be a miss.
+ */
+export function wayThrough(state, { moves, step, done, limit = 24 }) {
+    let edge = [{ state, first: undefined }];
+    const seen = new Set();
+    for (let beat = 0; beat < limit && edge.length; beat++) {
+        const next = [];
+        for (const { state: from, first } of edge) {
+            for (const move of moves) {
+                const to = step(from, move);
+                if (!to) continue;
+                const way = first === undefined ? move : first;
+                if (done(to)) return way;
+                const key = JSON.stringify(to);
+                if (seen.has(key)) continue;
+                seen.add(key);
+                next.push({ state: to, first: way });
+            }
+        }
+        edge = next;
+    }
+    return undefined;
+}

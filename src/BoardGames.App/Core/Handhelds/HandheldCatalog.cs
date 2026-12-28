@@ -28,6 +28,9 @@ public static class HandheldCatalog
         new("drip-drip-duck", "Drip Drip Duck", "The roof leaks, the bucket is small, and a duck in the street wants a bath."),
         new("piece-of-cake", "Piece of Cake", "A cat, a dog, five belts, and cakes that grow a layer on every one."),
         new("forty-winks", "Forty Winks", "Four sleeping cats, two sliding shelves and a very leaky roof."),
+        new("low-tide", "Low Tide", "Every wave leaves a shell. Be somewhere else, then be there first."),
+        new("seal-of-approval", "Seal of Approval", "A plank on a nose, fish for the pup, and gulls who also drop boots."),
+        new("rainbows-end", "Rainbow’s End", "One sun, one cloud and five flowers with opinions about the weather."),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>

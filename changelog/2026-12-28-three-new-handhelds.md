@@ -1,0 +1,3 @@
+- New: Low Tide, a two-screen handheld: keep a crab out of the waves and beat the gull to the shells they leave
+- New: Seal of Approval, a two-screen handheld: tip the plank so the fish slide to the pup and the boots to the bin
+- New: Rainbow's End, a two-screen handheld: slide the sun and the cloud to the flowers that want them, or both at once for a rainbow
