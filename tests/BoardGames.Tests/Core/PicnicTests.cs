@@ -373,6 +373,35 @@ public class PicnicTests
         Assert.Equal((1, 1), (board.GetCount(P.UsedCell(Pie)), board.GetCount(P.UsedCell(Seconds))));
     }
 
+    /// <summary>Hard plays on when somebody before it has laid a second helping, and isn't told what that copies.</summary>
+    [Fact]
+    public void Hard_PicksAfterASecondHelping()
+    {
+        var rules = new P(new Random(0));
+        var board = new Board(new BoardConfiguration(P.Size, P.Size) { Players = 2, Variant = 6 });
+        rules.InitializeBoard(board);
+        rules.ExecuteMove(board, P.DealFrom, board.CellCount - 1, Player.X);
+        int met = 0;
+        for (int k = 0; k < 400 && rules.CheckResult(board) == GameResult.InProgress; k++)
+        {
+            var p = P.ToAct(board);
+            if (p == Player.O && board.GetCount(P.PickCell(Player.X, 0)) > Copy)
+            {
+                met++;
+                int hard = rules.ChooseAiMove(board, p, Difficulty.Hard)!.Value;
+                Assert.Contains(hard % 10000, rules.GetValidDestinations(board, hard / 10000 - 1, p));
+            }
+            int move = rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value;
+            // The first player copies whenever it can.
+            if (p == Player.X)
+                for (int c = 0; c < P.HandRoom; c++)
+                    if (board.GetCount(P.HandCell(p, c)) == Seconds && rules.GetValidDestinations(board, P.HandCell(p, c), p) is [var copied, ..])
+                        move = (P.HandCell(p, c) + 1) * 10000 + copied;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+        }
+        Assert.True(met > 0);
+    }
+
     /// <summary>Whole games: after every move each card of the pack is somewhere, a copy as the second helping it is.</summary>
     [Theory]
     [InlineData(6, 2, Difficulty.Medium), InlineData(6, 3, Difficulty.Medium), InlineData(6, 5, Difficulty.Medium), InlineData(6, 2, Difficulty.Hard)]

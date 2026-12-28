@@ -1,0 +1,1 @@
+- Better: Orchard Echo refuses clues that are another form of a word on the table, such as "mice" for "mouse".

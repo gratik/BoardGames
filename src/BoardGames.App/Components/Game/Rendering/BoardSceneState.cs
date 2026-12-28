@@ -156,6 +156,7 @@ public sealed record BoardSceneState
             if (hasPointers) pointers[i] = engine.Rules.GetPointers(i);
         }
 
+        bool roles = engine.GameType == GameType.Homeworlds && HomeworldsRules.SecretGame(board);
         var destinations = new SortedSet<int>(view.ValidDestinations ?? []);
         destinations.UnionWith(view.HoveredValidDestinations ?? []);
 
@@ -183,16 +184,16 @@ public sealed record BoardSceneState
             Counts = SendsCounts(engine.GameType)
                 ? Enumerable.Range(0, count).Select(i => secret.Contains(i) ? 0 : board.GetCount(i)).ToArray()
                 : [],
-            Clickable = engine.GameType is GameType.Firebreak or GameType.Hanahuda || engine.GameType.KeepsHandsPrivate() ? [.. clickable.Where(i => i >= 0 && i < count)] : [.. clickable],
+            Clickable = roles || engine.GameType is GameType.Firebreak or GameType.Hanahuda || engine.GameType.KeepsHandsPrivate() ? [.. clickable.Where(i => i >= 0 && i < count)] : [.. clickable],
             ValidDestinations = [.. destinations],
             WinLine = winLine ?? [],
             Fork = [.. view.Fork ?? []],
             Block = [.. view.Block ?? []],
             Draw = [.. view.Draw ?? []],
-            Spotlight = engine.GameType is GameType.Firebreak or GameType.Hanahuda || engine.GameType.KeepsHandsPrivate() ? [.. (view.Spotlight ?? []).Where(i => i >= 0 && i < count)] : [.. view.Spotlight ?? []],
+            Spotlight = roles || engine.GameType is GameType.Firebreak or GameType.Hanahuda || engine.GameType.KeepsHandsPrivate() ? [.. (view.Spotlight ?? []).Where(i => i >= 0 && i < count)] : [.. view.Spotlight ?? []],
             Selected = view.Selected,
             Hint = view.Hint,
-            Heat = BuildHeat(view, board),
+            Heat = roles ? [] : BuildHeat(view, board),
             Perspective = view.Perspective,
             RotationX = view.RotationX,
             RotationZ = view.RotationZ,

@@ -26,7 +26,7 @@ public sealed partial class HomeViewModel
     /// <summary>True when there is a game here worth sharing or saving.
     /// Not while a game with hidden pieces is being played: its moves would show the other side's fleet,
     /// hand or code. Even a finished Mus replay reveals face-down discards through its seeds.</summary>
-    public bool CanShareGame => !_engine.GameType.KeepsHandsPrivate() && _engine.MoveHistory.Count > 0 && Tutorial is null && Puzzle is null
+    public bool CanShareGame => (!SecretHomeworlds || _engine.Result != GameResult.InProgress) && !_engine.GameType.KeepsHandsPrivate() && _engine.MoveHistory.Count > 0 && Tutorial is null && Puzzle is null
         && !((PieceVisibility.HidesInformation(_engine.GameType) || StillConcealing) && _engine.Result == GameResult.InProgress
              && _engine.Mode != GameMode.CvC && SharedView is null);
 

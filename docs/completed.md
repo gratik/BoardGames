@@ -7,9 +7,13 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 - [x] **Picnic, second helpings** (2026-12-27): a card that copies one you laid earlier in the round, and a menu that has it, after the publisher's special order card. It is laid in one move, so the others can't tell before the show.
 - [x] **Rattletrap, the end told too soon** (2026-12-27): the move list, the result line, the tune, the records and the commentary now wait until the marble is down.
 - [x] **Sho with leftover steps** (2026-12-27): a second rule set after Wikipedia's special rules. Killing a side's last stack ends the turn, and what a stack doesn't need to get home moves another.
+- **Orchard Echo** refuses clues that are irregular forms or other spellings of an open word, such as "mice" for "mouse" (`OtherForms`). Only new clues are checked this way, so saved games still replay.
+
 - [x] **A pale strip behind the grass** (2026-12-27): seven games with a lawn had a grey-blue band below the hills. Their haze is green now, and their preview pictures are redrawn.
 - [x] **Know Your Onions, the online buzzer test** (2026-12-27): it failed on a busy PC, as the sped-up show closed the buzzers after two seconds. Now only the opening runs fast.
 - [x] **Picnic, fruit** (2026-12-27): three fruits scored after the last round, and a menu that has them. The publisher's rules don't say what is on each card, so that is the app's choice.
+- **Homeworlds** adds Good vs. Evil for three or four players, with secret roles, public reveals on elimination and shared Good victories. Hard weighs the others' best answers: one Hard among Mediums won 96 of 168 games, where a Medium in the same seats won 149 of 336. Medium is only a little better than Easy (144 of 336 among Easies, against 121 for an Easy).
+
 - [x] **Picnic, crackers in four shapes** (2026-12-27): a set-collecting dish and a menu that has it, after the publisher's rules of the party set. The surprise menu leaves them out, as saved games deal it again.
 - [x] **Turn to Stone's strength tests** (2026-12-27): they count the positions Hard looks into instead of timing it, so a busy PC gives the same result.
 - [x] **Wordweave, anyone may challenge** (2026-12-27): a rule set for three or four where the others are asked about a word before the next player goes on. A wrong challenge out of turn costs the next turn.

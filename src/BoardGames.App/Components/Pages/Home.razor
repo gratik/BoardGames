@@ -370,7 +370,15 @@ else
                     }
                 </div>
             }
-            <GameStatus Outcome="@(ViewModel.Engine.Result != GameResult.InProgress && (ViewModel.IsSolo || PlayOptions.Team(ViewModel.SelectedGame)) ? ViewModel.ResultTitle : null)" Engine="ViewModel.Engine" Held="ViewModel.ResultHeld" Solo="ViewModel.IsSolo" IsAiThinking="@ViewModel.IsAiThinking" PlayerXName="@ViewModel.PlayerXName" PlayerOName="@ViewModel.PlayerOName" PlayerXColor="@ViewModel.PlayerXColor" PlayerOColor="@ViewModel.PlayerOColor" TraditionalStones="@ViewModel.Graphics.TraditionalStones" Players="ViewModel.PlayersInPlay" />
+            <GameStatus RoleBoard="@(ViewModel.SecretHomeworlds ? ViewModel.ReplayBoard ?? ViewModel.Engine.Board : null)"
+                        RoleViewer="@(ViewModel.IsReplaying || ViewModel.SharedView != null ? Player.None : ViewModel.Mode switch
+                        {
+                            GameMode.Online => ViewModel.Seat,
+                            GameMode.PvC => ViewModel.HumanSide,
+                            GameMode.PvP when ViewModel.Engine.Result == GameResult.InProgress => ViewModel.Engine.CurrentPlayer,
+                            _ => Player.None
+                        })"
+                        Outcome="@(ViewModel.Engine.Result != GameResult.InProgress && (ViewModel.IsSolo || PlayOptions.Team(ViewModel.SelectedGame)) ? ViewModel.ResultTitle : null)" Engine="ViewModel.Engine" Held="ViewModel.ResultHeld" Solo="ViewModel.IsSolo" IsAiThinking="@ViewModel.IsAiThinking" PlayerXName="@ViewModel.PlayerXName" PlayerOName="@ViewModel.PlayerOName" PlayerXColor="@ViewModel.PlayerXColor" PlayerOColor="@ViewModel.PlayerOColor" TraditionalStones="@ViewModel.Graphics.TraditionalStones" Players="ViewModel.PlayersInPlay" />
             @if (ViewModel.ActivePersonality is { } persona && ViewModel.Banter is { } banterLine)
             {
                 <p class="banter" aria-live="polite"><span class="banter-face" aria-hidden="true">@persona.Icon</span> <strong>@persona.Name:</strong> “@banterLine”</p>
@@ -387,7 +395,7 @@ else
                     }
                 </div>
             }
-            @if (ViewModel.VoiceSupported && !GameCatalog.IsHosted(ViewModel.SelectedGame) && ViewModel.Mode != GameMode.CvC && ViewModel.SharedView is null)
+            @if (ViewModel.VoiceSupported && !ViewModel.SecretHomeworlds && !GameCatalog.IsHosted(ViewModel.SelectedGame) && ViewModel.Mode != GameMode.CvC && ViewModel.SharedView is null)
             {
                 <div class="voice-bar">
                     <button class="btn btn-sm btn-outline voice-btn @(ViewModel.IsListening ? "is-listening" : "")" @onclick="ViewModel.ListenForMoveAsync"
@@ -603,6 +611,7 @@ else
         <StatsPanel @ref="_statsPanel" ActiveMode="ViewModel.Mode" OnReset="ViewModel.ResetRecordsAsync" />
         <ProgressPanel Progress="ViewModel.ShownProgress" Game="ViewModel.SelectedGame" Expanded="ViewModel.ShowAchievements" OnToggle="ViewModel.ToggleAchievements" OnRewards="ViewModel.ToggleRewards" />
         <MoveHistory History="ViewModel.Engine.MoveHistory"
+                     Outcome="@(ViewModel.SecretHomeworlds && ViewModel.Engine.Result != GameResult.InProgress ? ViewModel.ResultTitle : null)"
                      Game="ViewModel.SelectedGame"
                      Movers="ViewModel.Engine.MoveMovers"
                      HostName="@ViewModel.NameOf(Player.None)"

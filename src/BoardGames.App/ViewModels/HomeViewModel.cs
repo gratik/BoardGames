@@ -58,6 +58,7 @@ public sealed partial class HomeViewModel : IDisposable
     public event Func<Task>? StatsRefreshRequested;
 
     // State properties
+    public bool SecretHomeworlds => _engine.GameType == GameType.Homeworlds && HomeworldsRules.SecretGame(_engine.Board);
     public IGameEngine Engine => _engine;
     public GameMode Mode { get; private set; } = GameMode.PvP;
 
@@ -189,7 +190,7 @@ public sealed partial class HomeViewModel : IDisposable
     private void RefreshAiEvaluations() =>
         // Not where pieces are hidden: the scores come from a search of the real board, secrets and all.
         AiMoveEvaluations = ShowAiVisualization && !IsOnline && _engine.Result == GameResult.InProgress
-            && !Core.Services.PieceVisibility.HidesInformation(_engine.GameType)
+            && !SecretHomeworlds && !Core.Services.PieceVisibility.HidesInformation(_engine.GameType)
             ? _aiPlayer.GetMoveEvaluations(_engine.Board.Clone(), _engine.CurrentPlayer, Difficulty, _engine.Rules)
             : null;
 
@@ -427,7 +428,7 @@ public sealed partial class HomeViewModel : IDisposable
         {
             var dramaticHold = _dramaticWinPending;
             _cvcMoveDelay = Math.Max(CvcMinDelay, (int)(_cvcMoveDelay * CvcDecayFactor));
-            var resultLabel = _engine.Result.IsShared() ? ResultTitle : _engine.Result.IsWin() ? $"{GetPlayerLabel(_engine.Result.Winner())} wins" : "A draw";
+            var resultLabel = SecretHomeworlds || _engine.Result.IsShared() ? ResultTitle : _engine.Result.IsWin() ? $"{GetPlayerLabel(_engine.Result.Winner())} wins" : "A draw";
             _cameraOverlay.SetCueMessage($"{resultLabel}. Next game shortly", NotifyStateChanged);
 
             if (dramaticHold && _engine.Result.IsWin())

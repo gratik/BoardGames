@@ -577,9 +577,9 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     /// </summary>
     private List<int> PlayedOut(Board board, Blankets now, int me)
     {
-        // Undo the secret picks made before this player's: those hands count as whole.
+        // Undo the secret picks made before this player's: those hands count as whole, and what a second helping will copy isn't known.
         now = now.Copy();
-        for (int q = 0; q < now.N; q++) if (q != me) now.Hands[q].AddRange(Picks(board, (Player)(q + 1)));
+        for (int q = 0; q < now.N; q++) if (q != me) now.Hands[q].AddRange(Picks(board, (Player)(q + 1)).Select(c => c > CopyOf ? Seconds : c));
 
         var hand = now.Hands[me];
         var kinds = hand.Distinct().ToList();

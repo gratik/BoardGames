@@ -90,6 +90,7 @@ public sealed partial class HomeViewModel
         var rules = _engine.Rules;
         var side = _engine.CurrentPlayer;
         var list = new List<VoiceCandidate>();
+        if (SecretHomeworlds) return list;
         foreach (var from in rules.GetAvailableMoves(board, side))
             foreach (var to in rules.GetValidDestinations(board, from, side))
             {
