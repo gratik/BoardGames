@@ -53,6 +53,8 @@ public static class HandheldCatalog
         new("hose-there", "Hose There?", "The bakery is on fire. Can you keep the tortoise awake and the water running?"),
         new("bill-collector", "Bill Collector", "Can a pelican keep a fox with fireworks out of the fish bank?"),
         new("let-sleeping-bears-lie", "Let Sleeping Bears Lie", "A magpie drops alarm clocks down the burrow. Can a mouse save the bears’ sleep?"),
+        new("shelf-life", "Shelf Life", "A hungry bookworm, shelves that slide, and librarians with lanterns."),
+        new("odd-socks", "Odd Socks", "A gecko, four moving washing lines, and rain on the way."),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>

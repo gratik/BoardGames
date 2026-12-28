@@ -34,6 +34,8 @@ import magpiesTable from './games/magpies-table.js';
 import hoseThere from './games/hose-there.js';
 import billCollector from './games/bill-collector.js';
 import bears from './games/let-sleeping-bears-lie.js';
+import shelfLife from './games/shelf-life.js';
+import oddSocks from './games/odd-socks.js';
 
 export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
@@ -43,4 +45,5 @@ export const GAMES = [
     freeRange, cupsAndSorcery, octopusAhoy, pieNoon, spillTheBeans,
     acornAlley, exactChange, magpiesTable,
     hoseThere, billCollector, bears,
+    shelfLife, oddSocks,
 ];
