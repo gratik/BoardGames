@@ -130,3 +130,63 @@ test('Lantern Deep: an extra submarine at 1,000 gives four lives in all', () => 
     }
     assert.ok(game.over);
 });
+
+const watch = GAMES.find((g) => g.id === 'frost-watch');
+
+/** A fox alone under a clear, still sky. */
+function still() {
+    const game = watch.create({ rng: () => 0.99 });
+    game.grace = 0;
+    game.beatMs = () => 1e9;
+    return game;
+}
+
+test('Frost Watch: every wisp comes down on a chimney by neighbouring steps', () => {
+    const game = watch.create({ rng: seeded(11) });
+    for (let n = 0; n < 500; n++) {
+        const path = game.way();
+        const end = path[path.length - 1];
+        assert.ok(end.r === 6 && end.c >= 0 && end.c < 9);
+        path.slice(1).forEach((p, i) => assert.ok(Math.abs(p.c - path[i].c) <= 1 && Math.abs(p.r - path[i].r) <= 1 && p.r >= 0, JSON.stringify(path)));
+    }
+});
+
+test('Frost Watch: standing over a frozen chimney thaws it, and a fourth one frozen costs a life', () => {
+    const game = still();
+    game.ice = new Set([4, 7]);
+    for (let ms = 0; ms < 1000; ms += 16) game.update(16);
+    assert.deepEqual([...game.ice], [7]);
+    assert.equal(game.score, 5);
+    game.ice = new Set([0, 1, 7]);
+    game.wisps = [{ path: [{ c: 8, r: 5 }, { c: 8, r: 6 }], i: 0 }];
+    game.beat();
+    assert.equal(game.misses, 1);
+    assert.equal(game.missed.length, 4);
+});
+
+test('Frost Watch: a flare melts the lower sky only, and there are two', () => {
+    const game = still();
+    const at = (r) => ({ path: [{ c: 2, r }], i: 0 });
+    game.wisps = [at(1), at(4), at(5)];
+    game.press('drop');
+    assert.equal(game.wisps.length, 1);
+    assert.equal(game.score, 10);
+    game.flare = 0;
+    game.press('drop');
+    game.flare = 0;
+    game.press('drop');
+    assert.equal(game.flares, 0);
+});
+
+test('Frost Watch: the cloud minds a spark only in its open eye, and dawn follows the fourth', () => {
+    const game = still();
+    game.watch = 2;
+    game.cloud = { c: 4, way: 1, hits: 0, open: false };
+    game.sting({ c: 4, r: 1 });
+    game.cloud.open = true;
+    game.sting({ c: 3, r: 1 });
+    assert.equal(game.cloud.hits, 0);
+    for (let i = 0; i < 4; i++) game.sting({ c: 4, r: 1 });
+    assert.equal(game.nights, 1);
+    assert.equal(game.score, 40 + 50 + 45);
+});

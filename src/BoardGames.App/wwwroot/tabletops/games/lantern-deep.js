@@ -1,4 +1,4 @@
-import { Game } from '../../handhelds/rules.js';
+import { Machine } from '../machine.js';
 import { CYAN, RED, AMBER, GREEN, BLUE, digitPlaces, number } from '../glow.js';
 
 // The sea is 9 columns by 7 rows, row 0 at the top. It scrolls left a column at a time under the submarine,
@@ -12,8 +12,6 @@ const BREATH = 12;
 const LANTERN = 3; // how many columns ahead the lantern reaches in the dark
 const SHOTS = 2;
 const CHARGES = 2;
-const LIVES = 3;
-const EXTRA_AT = 1000;
 const GRACE = 1800;
 
 /** The dive, in stages; after the clam it starts again, faster. `long` is in columns. */
@@ -24,23 +22,17 @@ export const STAGES = [
     { name: 'The clam', long: Infinity },
 ];
 
-class LanternDeep extends Game {
+class LanternDeep extends Machine {
     constructor(options) {
         super(options);
-        this.stick = { dx: 0, dy: 0 };
-        this.firing = false;
         this.stage = 0;
         this.dives = 0;
         this.gone = 0;
         this.air = AIR;
-        this.extra = false;
-        this.timers = {};
         this.sea = Array.from({ length: COLUMNS }, () => ({ floor: 1, roof: 0 }));
         this.sinceBubble = 0;
         this.restart();
     }
-
-    get lives() { return LIVES + (this.extra ? 1 : 0) - this.misses; }
 
     /** After a sub is lost: the same water, with room to start again. */
     restart() {
@@ -54,31 +46,10 @@ class LanternDeep extends Game {
         this.sea.forEach((s, c) => { if (c <= REACH + 1) { s.floor = Math.min(s.floor, 1); s.roof = 0; } });
     }
 
-    // The base class ends a game at three misses; an extra sub moves that on.
-    miss(places) {
-        super.miss(places);
-        if (this.extra && !this.spent && this.misses >= 3) { this.spent = true; this.extra = false; this.misses = 2; }
-    }
-
-    point(n, sound = 'point') {
-        const before = this.score;
-        this.score += n;
-        this.sounds.push(sound);
-        if (before < EXTRA_AT && this.score >= EXTRA_AT) { this.extra = true; this.sounds.push('forgiven'); }
-    }
-
     // A beat is one column of sea.
     beatMs() {
         const slow = this.mode === 'b' ? 440 : 560;
         return Math.max(210, slow / (1 + 0.22 * this.dives + 0.05 * this.stage));
-    }
-
-    every(name, period, ms, act) {
-        this.timers[name] = (this.timers[name] ?? 0) + ms;
-        while (this.timers[name] >= period && this.hold <= 0) {
-            this.timers[name] -= period;
-            act();
-        }
     }
 
     passing(ms) {
@@ -92,15 +63,6 @@ class LanternDeep extends Game {
         this.every('rise', this.beatMs() * 0.8, ms, () => this.rise());
         this.every('swim', this.beatMs() * 0.68, ms, () => this.swim());
         this.every('breathe', 1000, ms, () => this.breathe());
-    }
-
-    /** The joystick, as it is held: each of dx and dy is -1, 0 or 1. */
-    lean(dx, dy) {
-        if (dx === this.stick.dx && dy === this.stick.dy) return;
-        this.stick = { dx, dy };
-        this.timers.steer = 0;
-        if (this.over || this.hold > 0) return;
-        if (dx || dy) this.steer(); // answers at once, then again while held
     }
 
     button(b) {
@@ -368,6 +330,7 @@ export default {
         'In the dark you see rock only by your lantern. A torpedo lights up the way ahead as it goes.',
         'Only a charge from above opens the clam. Take its pearl for 100 points and dive again, faster.',
     ],
+    drops: ['Drop', 'drops a charge'],
     scores: 'Jellyfish 5, or 8 on the way up. Anglerfish 10. Bubble 10. The pearl 100. An extra submarine at 1,000.',
     games: { a: 'Skill 1', b: 'Skill 2' },
     digits: 5,
