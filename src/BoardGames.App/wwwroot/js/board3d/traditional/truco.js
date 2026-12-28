@@ -17,6 +17,7 @@ const cards = cardTable({
     },
 });
 const hand = bigHand(cards, 3, { big: 1.5, gap: 1.78 });
+const STOCK = 12; // its cell on the shared card table
 const STAGE = 1, SCORE = 8, WORTH = 20, OFFER = 24, PAID = 30, PAYEE = 31, BEST = 32, TRICKS = 37, RESULTS = 38, HAND_SIDE = 41, VALUE = 45, FLOR_PAID = 50, FLOR_SIDE = 51, FLOR_SEAT = 52, FLOR_BEST = 53, FLOR_TOLD = 54, FLOR_TOLD_MORE = 59;
 const CALLS = ['Hand', 'Truco', 'Retruco', 'Vale cuatro'];
 
@@ -63,6 +64,10 @@ export default {
         const board = cards.build(B, scene, mats, state);
         board.cells.get(slateCell(state))?.pick.dispose();
         board.spot(slateCell(state), AT, 0.3, W, D);
+        if (six(state)) { // the pack would cover the sign of the player at the far left
+            board.cells.get(STOCK).pick.dispose();
+            board.spot(STOCK, -4.1, -3.1, 1, 1.4);
+        }
         // A side player's sign lies by their hand, clear of the slate and the trick.
         for (let seat = 0; seat < state.players; seat++) {
             const { x, z } = board.cells.get(seat).pos;
