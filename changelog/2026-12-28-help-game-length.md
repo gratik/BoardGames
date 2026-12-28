@@ -1,0 +1,1 @@
+- Better: the help of Mariáš, Zole and Dou Dizhu tells how many deals a game can have, and that of Sprouts, Penny Drops and Tile Rummy explains the rule sets it had left out

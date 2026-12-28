@@ -58,22 +58,26 @@ await Parallel.ForEachAsync(setups, async (setup, _) =>
         }
     }
     int sides = PlayOptions.Team(game.Type) ? 2 : seats.Length;
+    // A crew wins or loses together, so there is no fair share: Easy and Hard are measured against Medium's own rate.
+    bool crew = GameCatalog.Cooperative(game.Type, setup.Config.Variant);
     var b = rows[0];
     if (!game.Solo && b.Finished >= 10)
     {
         if (b.Draws >= Options.DrawLimit * b.Finished && !Expectations.Drawish.ContainsKey(game.Type))
             flags.Add("mostly draws");
-        if (rows.Take(sides).Any(r => r.Wins >= Options.OneSidedLimit * b.Finished) && !Expectations.OneSided.ContainsKey(game.Type))
+        if (!crew && rows.Take(sides).Any(r => r.Wins >= Options.OneSidedLimit * b.Finished) && !Expectations.OneSided.ContainsKey(game.Type))
             flags.Add("one-sided");
+        if (crew && rows.All(r => r.Wins == 0)) flags.Add("the crew never wins");
     }
     foreach (var level in levels.Skip(1))
     {
         var trials = rows.Where(r => r.Level == level).ToList();
         int n = trials.Sum(r => r.Finished);
         if (game.Solo || trials.Any(r => r.Finished < 10)) continue;
-        double fair = 1.0 / sides;
+        double fair = crew ? (double)b.Wins / b.Finished : 1.0 / sides;
         double score = trials.Sum(r => r.Wins + fair * r.Draws) / n;
-        double margin = 2 * Math.Sqrt(fair * (1 - fair) / n);
+        // Medium's rate is itself measured, from fewer games, so its own error counts too.
+        double margin = 2 * Math.Sqrt(fair * (1 - fair) * (1.0 / n + (crew ? 1.0 / b.Finished : 0)));
         if (level == Difficulty.Easy ? score > fair + margin : score < fair - margin && !Expectations.HardNoStronger.ContainsKey(game.Type))
             flags.Add($"{level} scored {score:P1} vs {fair:P1} expected, seeds {options.Seed * 10000}–{options.Seed * 10000 + b.Played - 1}");
     }
@@ -87,7 +91,7 @@ await Parallel.ForEachAsync(setups, async (setup, _) =>
     Console.WriteLine(line);
 });
 var markdown = $"## Computer matches · {setups.Count} configurations · seed {options.Seed} · {flagged} flagged\n\n" +
-    "W/D/L by seat (team results for partners). Solo wins are clears. Progress is the mean final count.\n\n" +
+    "W/D/L by seat (team results for partners, crew results for games won together). Solo wins are clears. Progress is the mean final count.\n\n" +
     "| Game | Results | Slowest | Notes |\n|---|---|---|---|\n" + string.Join("\n", reports.Order()) + "\n";
 if (options.Summary is { } summary) await File.AppendAllTextAsync(summary, markdown);
 Console.WriteLine($"{flagged} flagged in {setups.Count} configurations");
@@ -205,7 +209,8 @@ sealed class Tally(Difficulty level, Player seat)
         Slowest = Math.Max(Slowest, t.Slowest);
         unit = t.Progress.Unit;
         progress += t.Progress.Value;
-        var winner = t.Result.Winner();
+        // A win for a whole crew is a win for every seat in it.
+        var winner = t.Result == GameResult.SharedWin ? seat : t.Result.Winner();
         if (t.Result == GameResult.InProgress) Unfinished++;
         else if (t.Result == GameResult.Draw) Draws++;
         else if (winner == seat || PlayOptions.Team(setup.Game.Type) && (int)winner % 2 == (int)seat % 2) Wins++;
@@ -246,7 +251,9 @@ static class Matchups
 
         // Long Ohvalhu variants can play 100 rounds, each with many individual sowings.
         int cap = game.Type == GameType.Mancala && config.Variant is >= MancalaRules.OhvalhuToTheEnd and < MancalaRules.Anywoli
-            ? MancalaRules.OhvalhuLongestGame * 150 : Options.MoveCap;
+            ? MancalaRules.OhvalhuLongestGame * 150
+            // What one wins the others lose, so a game to 2,500 can swing to and fro for 10,000 moves and more.
+            : game.Type == GameType.Remi ? 20_000 : Options.MoveCap;
         while (engine.Result == GameResult.InProgress && engine.MoveHistory.Count < cap)
         {
             int before = engine.MoveHistory.Count;
