@@ -553,6 +553,10 @@ else
                     {
                         <MusWager @key="ViewModel.Engine.MoveHistory.Count" Board="ViewModel.Engine.Board" Play="ViewModel.PerformActionAsync" />
                     }
+                    @if (ViewModel.CanTypeQuestion)
+                    {
+                        <FaceFactsAsk @key="ViewModel.Engine.MoveHistory.Count" Board="ViewModel.Engine.Board" Asker="ViewModel.Engine.CurrentPlayer" Play="ViewModel.PerformActionAsync" />
+                    }
                     @if (ViewModel.CanChooseDeal)
                     {
                         <form class="deal-picker" @onsubmit="PlayChosenDealAsync">
