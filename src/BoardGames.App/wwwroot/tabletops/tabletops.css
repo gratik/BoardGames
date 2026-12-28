@@ -65,6 +65,14 @@
     .knob { inset: 37px; }
 }
 
+/* A narrow phone: the stick and the buttons shrink to stay on the machine. */
+@media (max-width: 385px) and (orientation: portrait) {
+    .stick { width: 33vw; height: 33vw; }
+    .knob { inset: 25%; }
+    .big { width: 20vw; height: 20vw; }
+    .arcade { gap: 2.5vw; }
+}
+
 /* On its side a phone has no height for a deck below, so the controls go either side of the display. */
 @media (max-height: 480px) and (orientation: landscape) {
     .cabinet { --display: calc((100dvh - 118px) * 1.277); position: relative; max-width: none; }
