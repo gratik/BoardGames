@@ -23,6 +23,8 @@ export class Game {
         /** The segments to flash while the game holds still after a miss. */
         this.missed = [];
         this.hold = 0;
+        /** How much is left of the lucky spell that some games give at 200 and 500 without a miss, in ms. */
+        this.chance = 0;
         this.beats = 0;
         this.sinceBeat = 0;
     }
@@ -40,6 +42,7 @@ export class Game {
             this.sinceBeat = 0;
             return;
         }
+        this.chance = Math.max(0, this.chance - ms);
         this.passing(ms);
         this.sinceBeat += ms;
         const beat = this.beatMs();
@@ -54,6 +57,9 @@ export class Game {
         if (this.over || this.hold > 0) return;
         this.button(button);
     }
+
+    /** How long the lucky spell lasts, for a game that has one. What it does is up to the game, while `chance` is above 0. */
+    get chanceMs() { return 0; }
 
     /** Timers that don't follow the beat. */
     passing() { }
@@ -80,10 +86,11 @@ export class Game {
         const before = this.score;
         this.score += n;
         this.sounds.push(sound);
-        if (this.misses > 0 && FORGIVEN_AT.some((at) => before < at && this.score >= at)) {
-            this.misses = 0;
-            this.sounds.push('forgiven');
-        }
+        if (!FORGIVEN_AT.some((at) => before < at && this.score >= at)) return;
+        if (this.misses === 0 && this.chanceMs === 0) return;
+        if (this.misses === 0) this.chance = this.chanceMs;
+        this.misses = 0;
+        this.sounds.push('forgiven');
     }
 
     /** @param {string[]} segments what to flash @param {number} cost a half miss costs 0.5 */

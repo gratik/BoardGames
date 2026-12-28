@@ -33,10 +33,12 @@ public static class HandheldCatalog
         new("rainbows-end", "Rainbow’s End", "One sun, one cloud and five flowers with opinions about the weather."),
         new("dandelion-drop", "Dandelion Drop", "Mice under dandelion clocks, a frog in a walnut shell and a pond with a pike in it."),
         new("short-order", "Short Order", "One frying pan, breakfast in the air and a heron at the window."),
-        new("hippo-post", "Hippo Post", "Parcels over the river, letters back, and five hippos to step on."),
+        new("hippo-post", "Hippo Post", "Parcels over the river, and five hippos to step on."),
         new("flea-circus", "Flea Circus", "Leaping fleas, two patient dogs and a mouse with a cushion."),
         new("jam-raid", "Jam Raid", "A treehouse full of jam, four ways in, and a rabbit with a watering can."),
-        new("goats-to-bed", "Goats to Bed", "Three bunks, three goats who aren’t tired, and two pillows to stop them."),
+        new("goats-to-bed", "Goats to Bed", "Three bunks, goats who aren’t tired, and two pillows to stop them."),
+        new("mind-the-cat", "Mind the Cat", "A mouse, a fridge full of cheese, and a cat on the shelf who pushes things off."),
+        new("snow-business", "Snow Business", "Three seals, no end of snowballs, and a penguin with a bat."),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>
