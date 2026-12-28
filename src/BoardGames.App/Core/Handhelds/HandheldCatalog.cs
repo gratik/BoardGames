@@ -27,5 +27,7 @@ public static class HandheldCatalog
         new("drip-drip-duck", "Drip Drip Duck", "The roof leaks, the bucket is small, and a duck in the street wants a bath."),
         new("piece-of-cake", "Piece of Cake", "A cat, a dog, five belts, and cakes that grow a layer on every one."),
         new("forty-winks", "Forty Winks", "Four sleeping cats, two sliding shelves and a very leaky roof."),
+        new("dandelion-drop", "Dandelion Drop", "Mice under dandelion clocks, a frog in a walnut shell and a pond with a pike in it."),
+        new("short-order", "Short Order", "One frying pan, breakfast in the air and a heron at the window."),
     ];
 }

@@ -9,5 +9,10 @@ import cabbagePatrol from './games/cabbage-patrol.js';
 import dripDripDuck from './games/drip-drip-duck.js';
 import pieceOfCake from './games/piece-of-cake.js';
 import fortyWinks from './games/forty-winks.js';
+import dandelionDrop from './games/dandelion-drop.js';
+import shortOrder from './games/short-order.js';
 
-export const GAMES = [flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol, dripDripDuck, pieceOfCake, fortyWinks];
+export const GAMES = [
+    flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
+    dripDripDuck, pieceOfCake, fortyWinks, dandelionDrop, shortOrder,
+];
