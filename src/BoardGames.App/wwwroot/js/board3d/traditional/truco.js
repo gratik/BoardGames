@@ -1,6 +1,6 @@
 import { cardTable } from './cards.js';
 import { slab } from '../modern/kit.js';
-import { bigHand, chalk, numbers, CHALK, GOLD, INK } from './slate.js';
+import { bigHand, chalk, numbers, CHALK, GOLD, INK, signalPiece } from './slate.js';
 
 // The Truco table: the shared card table, with your three cards laid out large, the trick on the right, and a slate
 // on the left with both sides' scores, what the hand is worth, the Envido, and who took each trick.
@@ -63,11 +63,24 @@ export default {
         const board = cards.build(B, scene, mats, state);
         board.cells.get(slateCell(state))?.pick.dispose();
         board.spot(slateCell(state), AT, 0.3, W, D);
+        // A side player's sign lies by their hand, clear of the slate and the trick.
+        for (let seat = 0; seat < state.players; seat++) {
+            const { x, z } = board.cells.get(seat).pos;
+            if (Math.abs(z) > 0.1) continue;
+            board.cells.get(seat).pick.dispose();
+            board.spot(seat, Math.sign(x) * 6.1, -2, 1.7, 0.6);
+        }
         hand.spots(board, state);
         return board;
     },
-    variant: (state, i, piece) => i === slateCell(state) ? 'truco|' + JSON.stringify(slate(state)) : hand.variant(state, i, piece),
+    variant: (state, i, piece) => {
+        const label = state.signals?.[i];
+        if (label) return 'signal|' + label + '|' + (state.counts[i] || 0);
+        return i === slateCell(state) ? 'truco|' + JSON.stringify(slate(state)) : hand.variant(state, i, piece);
+    },
     piece(f, piece, owner, variant) {
+        const signal = signalPiece(f, piece, owner, variant);
+        if (signal) return signal;
         if (!variant.startsWith('truco|')) return hand.piece(f, piece, owner, variant);
         const s = JSON.parse(variant.slice(6));
         return slab(f, variant, { w: W, d: D, h: 0.08, body: '#5b3b1e', res: 150, gloss: 0.08, draw: (ctx, w, h) => drawSlate(ctx, w, h, s) });

@@ -12,7 +12,7 @@ public sealed partial class TrucoRules
     protected override IReadOnlyList<int> Candidates(CardTable t, IReadOnlyList<int> moves, Random rng) =>
         [Decide(t, Difficulty.Hard, rng)];
 
-    internal int Decide(CardTable t, Difficulty level, Random rng)
+    internal int Decide(CardTable t, Difficulty level, Random rng, bool signals = true)
     {
         var moves = Moves(t);
         int me = t.Turn, side = me % 2;
@@ -20,10 +20,14 @@ public sealed partial class TrucoRules
         var h = t.Hands[me];
         bool hard = level == Difficulty.Hard, easy = level == Difficulty.Easy;
         if (t.Stage == FlorStage) return DecideFlor(t, moves, easy, rng);
+        // Always tell: signs for some hands only would give those hands away.
+        if (signals && moves.Contains(Signal)) return Signal;
         int need = Target(t) - t.Score(side), danger = Target(t) - t.Score(1 - side);
         if (moves.Contains(Envido) && t.Stage != Compare)
         {
             int value = Points(h[0], h[1], h[2]);
+            foreach (int s in Seats(t))
+                if (Heard(t, s, me) == Sign.StrongEnvido) value = s % 2 == side ? Math.Max(value, 30) : value > 30 ? value : 8;
             if (hard && value >= 32 && (danger < 9 || need < 9)) return Falta;
             if (value >= (easy ? 30 : hard ? 25 : 27)) return hard && value >= 30 ? Real : Envido;
             if (hard && danger > 2 && value < 8 && rng.Next(22) == 0) return Envido;
@@ -98,20 +102,23 @@ public sealed partial class TrucoRules
             {
                 var hand = cards.Slice(3 * s, 3);
                 int value, said = Told(t, Said, s), tries = 0;
+                var sign = s == me ? Sign.None : Heard(t, s, me);
+                bool holds = NeedsCard(sign, hand[..used[s]]);
                 while (true)
                 {
                     int end = left;
                     if (s != me)
                         for (int j = used[s]; j < 3; j++)
                         {
-                            int k = rng.Next(end);
+                            int k = holds && j == used[s] ? PickSign(pool[..end], sign, rng) : rng.Next(end);
                             hand[j] = pool[k];
                             pool[k] = pool[--end];
                             pool[end] = hand[j];
                         }
                     value = Points(hand[0], hand[1], hand[2]);
                     bool fits = said > 0 ? value == said - 1 : leadingSide == s % 2 || value <= spoken;
-                    if (said == 0 || fits && (s + 1 == n[Best] ? value == n[WinningValue] : value <= n[WinningValue]))
+                    if (Fits(sign, hand, used[s], value) &&
+                        (said == 0 || fits && (s + 1 == n[Best] ? value == n[WinningValue] : value <= n[WinningValue])))
                     {
                         left = end;
                         break;

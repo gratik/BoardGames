@@ -13,7 +13,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     protected override bool PlaysWith(int players) => players is 2 or 4 or 6;
     protected override bool Partners(int players) => players > 2;
     public static readonly string[] Variants = ["Argentina, without Flor", "Argentina, with Flor", "Paraguay, with Flor (to 20)",
-        "Argentina, with Flor, best of three games"];
+        "Argentina, with Flor, best of three games", "Argentina, with Flor and signals"];
     public static int Target(CardTable t) => t.Variant == 2 ? 20 : 30;
     /// <summary>The best of three games: the games won stand in the third and fourth score.</summary>
     private static bool Match(CardTable t) => t.Variant == 3;
@@ -93,6 +93,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         t.Stock.AddRange(Shuffle(Deck, rng));
         for (int k = 0; k < 3; k++)
             foreach (int s in Seats(t)) t.Hands[s].AddRange(Take(t.Stock, 1));
+        if (Signals(t)) t.Numbers[SignalSeed] = rng.Next(1_000_000);
         if (t.Variant > 0) OpenFlor(t);
     }
 
@@ -119,6 +120,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         if (t.Stage == DealStage) return [];
         if (t.Stage == FlorStage) return FlorMoves(t);
         List<int> moves = t.Stage == PlayCard ? [.. t.Hands[t.Turn]] : [Accept, Refuse];
+        if (CanSignal(t)) moves.Add(Signal);
         if (t.Stage == Compare)
         {
             // Paraguay's bids are two Envidos and a Real envido. Argentina's go on until the points decide the game anyway.
@@ -130,7 +132,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         }
         if (t.Stage == Answer ? n[Worth] < 3 : n[Worth] == 1 || n[Worth] < 4 && n[Right] == t.Turn % 2)
             moves.Add(Raise);
-        if (n[Paid] == 0 && n[Worth] == 1 && t.Hands[t.Turn].Count == 3 && n[Tricks] == 0)
+        if (EnvidoOpen(t))
             moves.AddRange([Envido, Real, Falta]);
         return moves;
     }
@@ -142,6 +144,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     {
         int[] n = t.Numbers;
         if (t.Stage == FlorStage) { PlayFlor(t, code); return; }
+        if (code == Signal) { Send(t); return; }
         int s = t.Turn, side = s % 2;
         t.Turn = t.Next(s);
         if (code < CardTable.Cards)
@@ -287,6 +290,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     private static string Bet(int amount) => amount switch { 2 => "Truco", 3 => "Retruco", _ => "Vale cuatro" };
     protected override string Label(CardTable t, int code) => t.Stage == FlorStage ? FlorLabel(code) : code switch
     {
+        Signal => PartnerSignals.Label,
         Accept => "Accept",
         Refuse => "Refuse",
         Raise => Bet(t.Numbers[Worth] + (t.Stage == Answer ? 2 : 1)),
@@ -296,6 +300,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         _ => Name(code)
     };
     protected override string Tell(CardTable before, CardTable after, int code) => before.Stage == FlorStage ? TellFlor(after, code) :
+        code == Signal ? SignalNotation(after, before.Turn) :
         code == Accept && before.Stage == Compare ? "Accept · " + string.Join(" · ",
             Seats(after).Select(s =>
             {

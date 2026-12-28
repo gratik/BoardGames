@@ -1,4 +1,4 @@
-import { text, roundRect } from '../modern/kit.js';
+import { slab, text, roundRect } from '../modern/kit.js';
 import { handCell } from './cards.js';
 
 // What the betting card games share: a wooden-framed slate that keeps the score, and your own hand laid out large.
@@ -6,6 +6,26 @@ export const font = 'system-ui, sans-serif', INK = '#22302f', CHALK = '#fffbea',
 
 /** Reads the table's numbers. CardTable folds signed numbers into the counts: evens are positive, odds negative. */
 export const numbers = state => i => { const v = state.counts[375 + i] ?? 0; return v % 2 ? -(v + 1) / 2 : v / 2; };
+
+/** A partner signal plate shared by Mus and Truco. */
+export function signalPiece(f, piece, owner, variant) {
+    if (!variant.startsWith('signal|')) return null;
+    const [, label, call = ''] = variant.split('|');
+    const caught = label.startsWith('Caught');
+    const word = label.replace('Caught · ', '').replace(' kings', 'K').replace(' aces', 'A');
+    return slab(f, variant + owner, { w: 1.76, d: 0.68, h: 0.06, body: INK, res: 160, draw(ctx, w, h) {
+        ctx.fillStyle = caught ? GOLD : CHALK;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = f.ownerHex(owner);
+        ctx.fillRect(0, 0, w * 0.09, h);
+        const note = call === '31' ? 'Yes' : call === '32' ? 'No' : '';
+        // A long sign goes over two lines.
+        const cut = word.length > 10 ? word.lastIndexOf(' ', word.length * 0.6) : -1, lines = cut > 0 ? [word.slice(0, cut), word.slice(cut + 1)] : [word];
+        const size = Math.min(h * (note ? 0.5 : lines[1] ? 0.46 : 0.8), w * (lines[1] ? 1.5 : 1.32) / Math.max(...lines.map(l => l.length)));
+        lines.forEach((l, k) => text(ctx, l, w * 0.54, h * (note ? 0.32 : lines[1] ? 0.29 + k * 0.44 : 0.5), size, INK));
+        if (note) text(ctx, note, w * 0.54, h * 0.78, h * 0.38, INK);
+    } });
+}
 
 /** Drawing for a slate `W` units wide; `partners` puts both players' discs on a side. */
 export function chalk(ctx, w, h, W, colours, partners) {

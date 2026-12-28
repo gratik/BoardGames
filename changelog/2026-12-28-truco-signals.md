@@ -1,0 +1,1 @@
+- New: Truco with secret signals between partners, for four or six players. The other side catches one in four

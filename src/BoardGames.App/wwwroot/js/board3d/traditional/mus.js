@@ -1,6 +1,6 @@
 import { cardTable } from './cards.js';
 import { slab, text } from '../modern/kit.js';
-import { bigHand, chalk, numbers, CHALK, GOLD, INK } from './slate.js';
+import { bigHand, chalk, numbers, CHALK, GOLD, INK, signalPiece } from './slate.js';
 
 // The Mus table: the shared card table, with your four cards laid out large, and a slate in the middle with both
 // sides' scores and a line for each contest: what was bet, who it went to and for how much.
@@ -56,25 +56,13 @@ export default {
         return board;
     },
     variant(state, i, piece) {
-        const label = state.musSignals?.[i];
+        const label = state.signals?.[i];
         if (label) return 'signal|' + label + '|' + (state.counts[i] || 0);
         return i === slateCell(state) ? 'mus|' + JSON.stringify(slate(state)) : hand.variant(state, i, piece);
     },
     piece(f, piece, owner, variant) {
-        if (variant.startsWith('signal|')) {
-            const [, label, call] = variant.split('|');
-            const caught = label.startsWith('Caught');
-            const word = label.replace('Caught · ', '').replace(' kings', 'K').replace(' aces', 'A');
-            return slab(f, variant + owner, { w: 1.76, d: 0.68, h: 0.06, body: INK, res: 160, draw(ctx, w, h) {
-                ctx.fillStyle = caught ? GOLD : CHALK;
-                ctx.fillRect(0, 0, w, h);
-                ctx.fillStyle = f.ownerHex(owner);
-                ctx.fillRect(0, 0, w * 0.09, h);
-                const note = call === '31' ? 'Yes' : call === '32' ? 'No' : '';
-                text(ctx, word, w * 0.54, h * (note ? 0.32 : 0.5), Math.min(h * (note ? 0.5 : 0.8), w * 1.32 / word.length), INK);
-                if (note) text(ctx, note, w * 0.54, h * 0.78, h * 0.38, INK);
-            } });
-        }
+        const signal = signalPiece(f, piece, owner, variant);
+        if (signal) return signal;
         if (!variant.startsWith('mus|')) return hand.piece(f, piece, owner, variant);
         const s = JSON.parse(variant.slice(4));
         return slab(f, variant, { w: W, d: D, h: 0.08, body: '#5b3b1e', res: 150, gloss: 0.08, draw: (ctx, w, h) => drawSlate(ctx, w, h, s) });
