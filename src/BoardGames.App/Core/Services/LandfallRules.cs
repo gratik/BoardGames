@@ -17,7 +17,7 @@ namespace BoardGames.App.Core.Services;
 /// Rows 9 to 12, a player each: goods (0 to 4), how many cards (5), points seen (6), roads, camps and towns left (7 to 9),
 /// watchmen played (10), longest road (11), how many fortune cards (12) and which (13 to 17). Row 13: the bookkeeping.
 /// Row 14: the fortune pack and the cards bought this turn (both secret). Row 17: the trade being talked about, and how many cards
-/// everyone still has to give up. The larger island has the same things in the same order on 24×24 (<see cref="Layout"/>).
+/// everyone still has to give up. Row 18: the open offers. The larger island has the same things in the same order on 24×24 (<see cref="Layout"/>).
 /// </para>
 /// </summary>
 public sealed class LandfallRules(Random random) : TableGame(random)
@@ -48,6 +48,9 @@ public sealed class LandfallRules(Random random) : TableGame(random)
         /// <summary>The trade being talked about, given and wanted, and the one it began with.</summary>
         public int TradeCells => Codes;
         public int OwedCells => Codes + 4;
+        /// <summary>Everyone's open offer, given and wanted, in the last row.</summary>
+        public int StandGive(int q) => Codes + Size + q;
+        public int StandWant(int q) => Codes + Size + 8 + q;
         public int FreshCells => Deck + Map.CardsOf.Sum();
         public int SeedCell => FreshCells + 5;
         public int EdgeCell(int e) => EdgeCells + e;
@@ -66,11 +69,15 @@ public sealed class LandfallRules(Random random) : TableGame(random)
 
     /// <summary>In open trading: asking for offers, making one's own to whoever asked, and offering it.</summary>
     public const int InviteFrom = 10_020, ComposeFrom = 10_021, ProposeFrom = 10_022;
+    /// <summary>In open trading: leaving an offer open, taking it back, and taking someone else's.</summary>
+    public const int LeaveFrom = 10_023, WithdrawFrom = 10_024, TakeUpFrom = 10_025;
 
     public static readonly int[] PlayerCounts = [2, 3, 4], LargePlayers = [5, 6];
-    public const int OpenTrading = 1, LargerIsland = 2;
-    public static readonly string[] Variants = ["The island", "Open trading", "Larger island, for five and six"];
-    public static int SizeFor(int variant) => variant == LargerIsland ? LargeSize : Size;
+    public const int OpenTrading = 1, LargerIsland = 2, LargerIslandPlain = 3;
+    public static readonly string[] Variants = ["The island", "Open trading", "Larger island, for five and six", "Larger island, plain trading"];
+    public static bool IsTradingOpen(int variant) => variant is OpenTrading or LargerIsland;
+    public static bool IsLargerIsland(int variant) => variant is LargerIsland or LargerIslandPlain;
+    public static int SizeFor(int variant) => IsLargerIsland(variant) ? LargeSize : Size;
     public static readonly string[] GoodNames = ["timber", "clay", "wool", "grain", "ore"], LandNames = ["Forest", "Clay pit", "Pasture", "Field", "Hills", "Marsh"], CardNames = ["Watchman", "Good harvest", "Levy", "Road gang", "Landmark"];
 
     public override GameType Type => GameType.Landfall;
@@ -89,10 +96,11 @@ public sealed class LandfallRules(Random random) : TableGame(random)
         int flags = C(at.FlagsCell);
         return new Island
         {
-            Map = at.Map, Open = board.Variant >= OpenTrading, N = all.Count, Turn = C(at.TurnOf), Actor = (int)ToAct(board) - 1, Now = (Phase)C(at.PhaseCell), Step = C(at.StepCell), Hexed = C(at.SmugglerCell) - 1, FreeRoads = C(at.FreeCell), Offers = C(at.OffersCell),
+            Map = at.Map, Open = IsTradingOpen(board.Variant), N = all.Count, Turn = C(at.TurnOf), Actor = (int)ToAct(board) - 1, Now = (Phase)C(at.PhaseCell), Step = C(at.StepCell), Hexed = C(at.SmugglerCell) - 1, FreeRoads = C(at.FreeCell), Offers = C(at.OffersCell),
             LongestBy = C(at.LongestCell) - 1, WatchBy = C(at.WatchCell) - 1, Turns = C(at.TurnsCell), Rolled = (flags & 1) != 0, Played = (flags & 2) != 0, DieA = C(at.DiceCells), DieB = C(at.DiceCells + 1),
             Gives = Decode(C(at.TradeCells)), Wants = Decode(C(at.TradeCells + 1)), FirstGives = Decode(C(at.TradeCells + 2)), FirstWants = Decode(C(at.TradeCells + 3)), OfferTo = C(at.OfferToCell) - 1, Terrain = [.. Row(at.LandCells, at.Map.Lands).Select(x => (x - 1) / 20)], Number = [.. Row(at.LandCells, at.Map.Lands).Select(x => (x - 1) % 20)],
             Harbour = [.. Row(at.HarbourCells, at.Map.Harbours).Select(x => x - 1)], Camp = [.. Enumerable.Range(0, at.Map.Corners).Select(c => board[c] == Player.None ? 0 : (int)board[c] + (board.GetPiece(c) == PieceType.King ? 10 : 0))],
+            StandGives = [.. Enumerable.Range(0, all.Count).Select(q => Decode(C(at.StandGive(q))))], StandWants = [.. Enumerable.Range(0, all.Count).Select(q => Decode(C(at.StandWant(q))))],
             Road = [.. Enumerable.Range(0, at.Map.Edges).Select(e => (int)board[at.EdgeCell(e)])], Hand = [.. all.Select(p => Row(at.GoodCell(p, 0), Goods))], Fortune = [.. all.Select(p => Row(at.CardCell(p, 0), 5))],
             Watch = [.. all.Select(p => C(at.InfoCell(p, 5)))], Owed = Row(at.OwedCells, all.Count), Bank = Row(at.BankCells, Goods), Fresh = Row(at.FreshCells, 5), Pack = [.. Row(Deck, C(at.PackCell)).Select(x => x - 1)]
         };
@@ -119,6 +127,11 @@ public sealed class LandfallRules(Random random) : TableGame(random)
             for (int k = 0; k < 5; k++) Set(board, at.CardCell(p, k), p, g.Now == Phase.Over ? PieceType.Queen : PieceType.Pawn, g.Fortune[i][k]);
             board.SetCount(at.OwedCells + i, g.Owed[i]);
         }
+        for (int q = 0; q < g.N; q++)
+        {
+            board.SetCount(at.StandGive(q), Code(g.StandGives[q]));
+            board.SetCount(at.StandWant(q), Code(g.StandWants[q]));
+        }
         foreach (var (cell, value) in new[] { (at.PhaseCell, (int)g.Now), (at.TurnOf, g.Turn), (at.StepCell, g.Step), (at.SmugglerCell, g.Hexed + 1), (at.FreeCell, g.FreeRoads), (at.OffersCell, g.Offers), (at.LongestCell, g.LongestBy + 1), (at.WatchCell, g.WatchBy + 1), (at.TurnsCell, g.Turns),
             (at.FlagsCell, (g.Rolled ? 1 : 0) + (g.Played ? 2 : 0)), (at.TradeCells, Code(g.Gives)), (at.TradeCells + 1, Code(g.Wants)), (at.TradeCells + 2, Code(g.FirstGives)), (at.TradeCells + 3, Code(g.FirstWants)), (at.OfferToCell, g.OfferTo + 1), (at.GivingCell, 0), (at.WantingCell, 0) }) board.SetCount(cell, value);
         SetTurn(board, (Player)(g.Actor + 1));
@@ -136,7 +149,7 @@ public sealed class LandfallRules(Random random) : TableGame(random)
     {
         var at = Of(board);
         board.SetCount(at.SeedCell, 1 + rng.Next(1_000_000_000));
-        var g = Island.Deal(PlayersIn(board), rng, at.Map, board.Variant >= OpenTrading);
+        var g = Island.Deal(PlayersIn(board), rng, at.Map, IsTradingOpen(board.Variant));
         for (int l = 0; l < at.Map.Lands; l++) Set(board, at.LandCells + l, Player.None, PieceType.Mark, g.Terrain[l] * 20 + g.Number[l] + 1);
         for (int h = 0; h < at.Map.Harbours; h++) Set(board, at.HarbourCells + h, Player.None, PieceType.Mark, g.Harbour[h] + 1);
         Write(board, g);
@@ -224,6 +237,7 @@ public sealed class LandfallRules(Random random) : TableGame(random)
                 break;
             case Phase.Main when picking:
                 if (ForBank(g, basket, wish) is var (from, to)) yield return new GameAction($"Bank: {Some(g.Rate(g.Turn, from), from)} for {Some(1, to)}", BankFrom, 0, Primary: true);
+                if (g.CanLeave(basket, wish)) yield return new GameAction("Leave the offer open", LeaveFrom, 0);
                 if (g.CanSwap(basket, wish))
                 {
                     yield return new GameAction($"Offer {(g.N > 2 ? "everyone" : "them")} {Some(basket)} for {Some(wish)}", OfferFrom, 0);
@@ -246,6 +260,9 @@ public sealed class LandfallRules(Random random) : TableGame(random)
                 }
                 if (g.Has(g.Turn, Cost[3]) && g.Pack.Count > 0) yield return new GameAction("Buy a fortune card", BuyFrom, 0);
                 if (g.CanInvite) yield return new GameAction("Ask for offers", InviteFrom, 0);
+                if (g.StandGives[g.Turn].Sum() > 0) yield return new GameAction("Take back your open offer", WithdrawFrom, 0);
+                for (int q = 0; q < g.N; q++)
+                    if (g.CanTakeUp(q)) yield return new GameAction($"Take {SeatName(q)}’s open offer: give {Some(g.StandWants[q])}, get {Some(g.StandGives[q])}", TakeUpFrom, q);
                 yield return new GameAction("End turn", EndFrom, 0, Primary: true);
                 break;
         }
@@ -301,6 +318,9 @@ public sealed class LandfallRules(Random random) : TableGame(random)
             InviteFrom => new(Kind.Invite),
             ComposeFrom => new(Kind.Compose),
             ProposeFrom => new(Kind.Propose, Code(basket), Code(wish)),
+            LeaveFrom => new(Kind.Leave, Code(basket), Code(wish)),
+            WithdrawFrom => new(Kind.Leave),
+            TakeUpFrom => new(Kind.TakeUp, to),
             OfferFrom => new(Kind.Offer, give, want, many, to - 1),
             MoreFrom => new(Kind.More),
             >= CardFrom => new(Kind.Play, from - CardFrom),
@@ -356,6 +376,8 @@ public sealed class LandfallRules(Random random) : TableGame(random)
             Kind.Bank => Plan(board, player, [Click(at.GoodCell(player, m.A)), Click(at.BankCells + m.B), Encode(BankFrom, 0)]),
             Kind.Compose => Encode(ComposeFrom, 0),
             Kind.Swap => Plan(board, player, [.. Clicks(m), Encode(OfferFrom, 0)]),
+            Kind.Leave => Plan(board, player, [.. Clicks(m), Encode(LeaveFrom, 0)]),
+            Kind.TakeUp => Encode(TakeUpFrom, m.A),
             Kind.Propose => Plan(board, player, [.. Clicks(m), Encode(ProposeFrom, 0)]),
             Kind.Offer => Plan(board, player, [.. Enumerable.Repeat(Click(at.GoodCell(player, m.A)), m.Many), Click(at.BankCells + m.B), Encode(OfferFrom, 0)]),
             _ => Encode(EndFrom, 0)
@@ -407,10 +429,14 @@ public sealed class LandfallRules(Random random) : TableGame(random)
             Phase.Main when basket.Sum() + wish.Sum() > 0 => $"You give {Some(basket)} and want {Some(wish)}. Each click adds one. Click your goods to give them, and goods in the bank to ask for them.",
             Phase.Main when give >= 0 && want < 0 => $"Giving {Some(many, give)}. Click it again to give more, and click the good you want at the top.",
             Phase.Main when give >= 0 => $"{Some(many, give)} for {Some(1, want)}: from the bank or from the others?",
-            Phase.Main => "Build on the ringed places, click one of your goods to trade it, or end your turn.",
+            Phase.Main => "Build on the ringed places, click one of your goods to trade it, or end your turn." + OpenOffers(g, name),
             _ => null
         };
     }
+
+    /// <summary>The offers the others left open, whether or not the player to act can take them.</summary>
+    private static string OpenOffers(Island g, Func<Player, string> name) => string.Concat(Enumerable.Range(0, g.N).Where(q => q != g.Turn && g.StandGives[q].Sum() > 0)
+        .Select(q => $" {name((Player)(q + 1))}’s open offer: {Some(g.StandGives[q])} for {Some(g.StandWants[q])}."));
 
     public override string? Describe(Board before, Board after, int from, int to, Player mover)
     {
@@ -430,6 +456,9 @@ public sealed class LandfallRules(Random random) : TableGame(random)
             case InviteFrom: return "Asks for offers";
             case ComposeFrom: return "Has another idea";
             case ProposeFrom: return $"Would give {Some(basket)} for {Some(wish)}";
+            case LeaveFrom: return $"Leaves an offer open: {Some(basket)} for {Some(wish)}";
+            case WithdrawFrom: return "Takes back the open offer";
+            case TakeUpFrom: return $"Takes {SeatName(to)}’s open offer: {Some(g.StandWants[to])} for {Some(g.StandGives[to])}";
             case BankFrom when ForBank(g, basket, wish) is var (gives, gets): return $"Bank: {Some(g.Rate(g.Turn, gives), gives)} for {Some(1, gets)}";
             case OfferFrom when g.Open: return $"Offers {Some(basket)} for {Some(wish)}";
             case RefuseFrom: return g.Now == Phase.Compose ? "Makes no offer" : "Doesn't trade";

@@ -301,4 +301,20 @@ public class BoardSceneStateTests
             Assert.Equal("A hidden card", rules.Label(PicnicRules.Offer, 24, Player.P6, PieceType.Pawn, 1, false));
         }
     }
+
+    [Theory]
+    [InlineData(GameMode.PvP, Player.O, 2)]    // passed round: whoever is to act
+    [InlineData(GameMode.PvP, Player.P3, 3)]
+    [InlineData(GameMode.PvC, Player.P3, 1)]   // the person at the screen, whoever's turn it is
+    [InlineData(GameMode.CvC, Player.O, 1)]
+    public void Landfall_TurnsThePassedBoardToWhoeverIsToAct(GameMode mode, Player toAct, int seat)
+    {
+        var rules = new LandfallRules(new Random(1));
+        var board = new Board(new BoardConfiguration(LandfallRules.Size, LandfallRules.Size) { Players = 3 });
+        rules.InitializeBoard(board);
+        rules.ExecuteMove(board, LandfallRules.DealFrom + 3, board.CellCount - 1, Player.X);
+        var engine = Engine(rules, board, mode, toAct);
+        engine.Setup(e => e.HumanSide).Returns(Player.X);
+        Assert.Equal(seat, BoardSceneState.Build(engine.Object, new(), [], null).Viewer);
+    }
 }

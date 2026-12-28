@@ -561,7 +561,7 @@ public static class GameCatalog
         new(GameType.Landfall, "Landfall", typeof(LandfallRules), LandfallRules.Size,
             Icon: "⛺", Tagline: "Settle a new island: gather timber, clay, wool, grain and ore, trade, build, and mind the smuggler. In the family of Catan",
             PlayerCounts: LandfallRules.PlayerCounts,
-            Variants: LandfallRules.Variants.Select((v, i) => new GameVariant(v, LandfallRules.SizeFor(i), i == LandfallRules.LargerIsland ? LandfallRules.LargePlayers : null)).ToList()),
+            Variants: LandfallRules.Variants.Select((v, i) => new GameVariant(v, LandfallRules.SizeFor(i), LandfallRules.IsLargerIsland(i) ? LandfallRules.LargePlayers : null)).ToList()),
         new(GameType.Continents, "Continents", typeof(ContinentsRules), ContinentsRules.Size,
             Icon: "🌍", Tagline: "Armies, dice and cards on a map of the world, for up to six. A short game, or on to the last. In the family of Risk",
             PlayerCounts: ContinentsRules.PlayerCounts, Variants: ContinentsRules.Variants.Select(v => new GameVariant(v, ContinentsRules.Size)).ToList()),

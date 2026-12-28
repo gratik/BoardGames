@@ -1,0 +1,3 @@
+- New: In Landfall's open trading you can leave an offer open for the others to take on their turns
+- New: Landfall's larger island has a rule set with plain trading
+- Fixed: Passing one screen round in Landfall, everyone now sees their own goods and fortune cards, not only the first player

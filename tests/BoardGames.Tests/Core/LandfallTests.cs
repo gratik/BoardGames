@@ -210,7 +210,7 @@ public class LandfallTests
         Assert.Equal((Phase.Over, 10), (g.Now, g.Points(0)));
     }
 
-    [Theory, InlineData(2, Difficulty.Medium, 0), InlineData(3, Difficulty.Easy, 0), InlineData(4, Difficulty.Medium, 0), InlineData(3, Difficulty.Medium, 1), InlineData(4, Difficulty.Easy, 1), InlineData(5, Difficulty.Medium, 2), InlineData(6, Difficulty.Easy, 2)]
+    [Theory, InlineData(2, Difficulty.Medium, 0), InlineData(3, Difficulty.Easy, 0), InlineData(4, Difficulty.Medium, 0), InlineData(3, Difficulty.Medium, 1), InlineData(4, Difficulty.Easy, 1), InlineData(5, Difficulty.Medium, 2), InlineData(6, Difficulty.Easy, 2), InlineData(5, Difficulty.Medium, 3), InlineData(6, Difficulty.Easy, 3)]
     public void TheComputersPlayAWholeGame(int players, Difficulty level, int variant)
     {
         for (int seed = 0; seed < 5; seed++)
@@ -355,6 +355,156 @@ public class LandfallTests
         Assert.Contains(rules.GetActions(board, p), a => a.From == R.OfferFrom && !a.Label.Split(" for ")[0].Contains(R.GoodNames[mine[0]]));
     }
 
+    // ── Open offers ─────────────────────────────────────────────────
+
+    private static readonly int[] Timber = [1, 0, 0, 0, 0], Clay = [0, 1, 0, 0, 0], Ore = [0, 0, 0, 0, 1], None = new int[5];
+    private static IslandMove Leave(int[] give, int[] want) => new(Kind.Leave, Code(give), Code(want));
+
+    [Fact]
+    public void AnOfferLeftOpen_CanBeReplacedAndTakenBack()
+    {
+        var g = Started(3, open: true);
+        Give(g, 0, 1, 0, 0, 0, 1);
+        Assert.False(g.CanLeave([2, 0, 0, 0, 0], Clay)); // more than they have
+        Assert.False(g.CanLeave(Timber, None));
+        g.Do(Leave(Timber, Clay), Rng);
+        g.Do(Leave(Ore, Clay), Rng);
+        Assert.Equal([Ore, Clay], new[] { g.StandGives[0], g.StandWants[0] });
+        Assert.Equal((Phase.Main, 0, 0), (g.Now, g.Actor, g.Offers));
+        Assert.False(g.CanTakeUp(0)); // one's own
+        g.Do(new(Kind.Leave), Rng);
+        Assert.Equal([None, None], new[] { g.StandGives[0], g.StandWants[0] });
+    }
+
+    [Fact]
+    public void AnOpenOffer_IsTakenOnSomeoneElsesTurn_UntilItsOwnersNext()
+    {
+        var g = Started(3, open: true);
+        Give(g, 0, 1); Give(g, 1, 0, 0, 1); Give(g, 2, 0, 2);
+        g.Do(Leave(Timber, Clay), Rng);
+        g.Do(new(Kind.End), Rng);
+        Assert.False(g.CanTakeUp(0)); // before the dice
+        g.Now = Phase.Main;
+        Assert.False(g.CanTakeUp(0)); // no clay
+        g.Do(new(Kind.End), Rng);
+        g.Now = Phase.Main;
+        Assert.Contains(new IslandMove(Kind.TakeUp, 0), g.Options());
+        var later = g.Copy();
+
+        g.Do(new(Kind.TakeUp, 0), Rng);
+        Assert.Equal([Clay, [1, 1, 0, 0, 0]], new[] { g.Hand[0], g.Hand[2] });
+        Assert.Equal((Phase.Main, 2, 0, 0), (g.Now, g.Actor, g.Offers, g.StandGives[0].Sum()));
+
+        Assert.Equal(Timber, later.StandGives[0]); // the copy has its own
+        later.Do(new(Kind.End), Rng);
+        Assert.Equal((0, 0), (later.Turn, later.StandGives[0].Sum()));
+    }
+
+    [Fact]
+    public void AnOpenOffer_NeedsTheGoodsStillToBeThere_AndOpenTrading()
+    {
+        var g = Started(2, open: true);
+        Give(g, 0, 1); Give(g, 1, 0, 1);
+        g.Do(Leave(Timber, Clay), Rng);
+        g.Turn = g.Actor = 1;
+        Assert.True(g.CanTakeUp(0));
+        g.Hand[0][0]--; g.Bank[0]++;
+        Assert.False(g.CanTakeUp(0));
+        var plain = Started(2);
+        Give(plain, 0, 1);
+        Assert.False(plain.CanLeave(Timber, Clay));
+    }
+
+    [Fact]
+    public void WhatAnOpenOfferShows_IsKnownToTheOthers()
+    {
+        var g = Started(3, open: true);
+        Give(g, 0, 0, 0, 0, 0, 2); Give(g, 1, 3, 3, 3, 3); Give(g, 2, 1);
+        g.Do(Leave([0, 0, 0, 0, 2], Timber), Rng);
+        for (int seed = 0; seed < 20; seed++) Assert.Equal(2, g.Guessed(2, new Random(seed)).Hand[0][4]);
+    }
+
+    [Theory, InlineData(4, R.OpenTrading), InlineData(6, R.LargerIsland)]
+    public void OpenOffers_AreKeptOnTheGrid_ApartFromEverythingElse(int players, int variant)
+    {
+        var (rules, board) = NewGame(players, 5, variant);
+        var at = R.Of(board);
+        int[] cells = [.. Enumerable.Range(0, players).SelectMany(q => new[] { at.StandGive(q), at.StandWant(q) })];
+        Assert.Equal(2 * players, cells.Distinct().Count());
+        int[] others = [.. Enumerable.Range(0, 4).Select(k => at.TradeCells + k), .. Enumerable.Range(0, 6).Select(k => at.OwedCells + k)];
+        Assert.Empty(cells.Intersect(others));
+        for (int k = 0; k < 40 || rules.Read(board).Now != Phase.Main; k++) Step(rules, board, Difficulty.Easy);
+        int mine = rules.Read(board).Turn; // it goes only when their next turn begins
+        board.SetCount(at.StandGive(mine), Code([0, 0, 0, 0, 1]));
+        board.SetCount(at.StandWant(mine), Code([0, 2, 0, 0, 0]));
+        Step(rules, board, Difficulty.Easy); // writes everything anew
+        var g = rules.Read(board);
+        Assert.Equal([Ore, [0, 2, 0, 0, 0]], new[] { g.StandGives[mine], g.StandWants[mine] });
+        Assert.All(g.Owed, n => Assert.Equal(0, n));
+    }
+
+    private static void Step(R rules, Board board, Difficulty level)
+    {
+        int move = rules.ChooseAiMove(board, R.ToAct(board), level)!.Value;
+        rules.ExecuteMove(board, move / 10000 - 1, move % 10000, R.ToAct(board));
+    }
+
+    [Theory, InlineData(3, R.OpenTrading), InlineData(6, R.LargerIsland)]
+    public void TheComputersLeaveOffersOpen_AndTakeThem(int players, int variant)
+    {
+        int left = 0, taken = 0;
+        for (int seed = 0; seed < 5; seed++)
+        {
+            var (rules, board) = NewGame(players, seed, variant);
+            for (int k = 0; k < 9000 && rules.CheckResult(board) == GameResult.InProgress; k++)
+            {
+                var p = R.ToAct(board);
+                int move = rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value, from = move / 10000 - 1, to = move % 10000;
+                var before = board.Clone();
+                if (from is R.LeaveFrom or R.TakeUpFrom) Assert.Contains(rules.GetActions(board, p), a => a.From == from && a.To == to);
+                rules.ExecuteMove(board, from, to, p);
+                if (from == R.LeaveFrom) { left++; Assert.StartsWith("Leaves an offer open: 1 ", rules.Describe(before, board, from, to, p)); }
+                if (from == R.TakeUpFrom) { taken++; Assert.Contains("open offer: 1 ", rules.Describe(before, board, from, to, p)); }
+            }
+        }
+        Assert.True(left > 20 && taken > 5, $"{left} left, {taken} taken");
+    }
+
+    [Fact]
+    public void ThePlayerToActSeesOpenOffers_AndCanTakeTheirOwnBack()
+    {
+        var (rules, board) = NewGame(3, 7, R.OpenTrading);
+        while (rules.Read(board) is not { Now: Phase.Main, Turn: 1 }) Step(rules, board, Difficulty.Easy);
+        var at = R.Of(board);
+        board.SetCount(at.GivingCell, 0); board.SetCount(at.WantingCell, 0);
+        for (int q = 0; q < 3; q++) { board.SetCount(at.StandGive(q), 0); board.SetCount(at.StandWant(q), 0); }
+        board.SetCount(at.GoodCell(Player.X, 4), 1); board.SetCount(at.GoodCell(Player.O, 1), 1);
+        board.SetCount(at.StandGive(0), Code(Ore)); board.SetCount(at.StandWant(0), Code(Clay));
+        board.SetCount(at.StandGive(1), Code(Clay)); board.SetCount(at.StandWant(1), Code(Timber));
+        Assert.Contains(rules.GetActions(board, Player.O), a => (a.From, a.To, a.Label) == (R.TakeUpFrom, 0, "Take X’s open offer: give 1 clay, get 1 ore"));
+        Assert.Contains("X’s open offer: 1 ore for 1 clay.", rules.DescribePhase(board, Player.O, p => p.ToString()));
+        rules.ExecuteMove(board, R.WithdrawFrom, 0, Player.O);
+        Assert.Equal((0, 1), (rules.Read(board).StandGives[1].Sum(), rules.Read(board).StandGives[0].Sum()));
+        Assert.DoesNotContain(rules.GetActions(board, Player.O), a => a.From == R.WithdrawFrom);
+    }
+
+    [Fact]
+    public void TheComputerCannotTellWhatTheOthersHold()
+    {
+        for (int seed = 0; seed < 60; seed++)
+        {
+            var g = Started(3, open: true);
+            var luck = new Random(seed);
+            for (int q = 0; q < 3; q++) Give(g, q, luck.Next(3), luck.Next(3), luck.Next(3), luck.Next(3), luck.Next(3));
+            // The third player's cards become as many others, which only the bank's piles could tell; those stay as they were.
+            var other = g.Copy();
+            var cards = Enumerable.Range(0, 5).SelectMany(k => Enumerable.Repeat(k, g.Hand[1][k] + g.Hand[2][k])).OrderBy(_ => luck.Next()).ToList();
+            int first = g.Total(1);
+            for (int q = 1; q < 3; q++) other.Hand[q] = [.. Enumerable.Range(0, 5).Select(k => (q == 1 ? cards.Take(first) : cards.Skip(first)).Count(c => c == k))];
+            Assert.Equal(g.Pick(new Random(seed), 0.3), other.Pick(new Random(seed), 0.3));
+        }
+    }
+
     // ── The larger island ───────────────────────────────────────────
 
     [Fact]
@@ -372,6 +522,10 @@ public class LandfallTests
             for (int e = 0; e < m.Edges; e++) Assert.True(m.LandsAt[m.Ends[e].A].Intersect(m.LandsAt[m.Ends[e].B]).Count(l => g.Number[l] is 6 or 8) < 2);
         }
         Assert.Equal([5, 6], GameCatalog.Get(GameType.Landfall).PlayerCountsFor(R.LargerIsland));
+        Assert.Equal([5, 6], GameCatalog.Get(GameType.Landfall).PlayerCountsFor(R.LargerIslandPlain));
+        Assert.Equal(R.LargeSize, R.SizeFor(R.LargerIslandPlain));
+        Assert.False(R.IsTradingOpen(R.LargerIslandPlain));
+        Assert.True(R.IsTradingOpen(R.LargerIsland));
         Assert.Equal([2, 3, 4], GameCatalog.Get(GameType.Landfall).PlayerCountsFor(0));
     }
 

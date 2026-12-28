@@ -647,6 +647,7 @@ Rules that games were first built without (Barry, 2026-12-23: "work on the rule 
 - [x] **Remi pe tablă** (2026-12-27): the grand careu, eight tiles of one number, pays 1,000, and a player with three doubles may call the deal off.
 - [x] **Continents** (2026-12-27): two more rule sets: secret missions, and a long start where regions are claimed and armies placed one at a time, with a choice of how many dice to throw. Any of the best four sets of cards can be handed in.
 - [x] **Branch Lines** (2026-12-27): five can play, and a line can be paid for with more engines than needed.
+- [x] **Landfall** (2026-12-28): with open trading an offer can be left open until your next turn, for the others to take at any moment of theirs, and the larger island can be played with plain trading as a fourth rule set. Only the player to act can press anything on this site, so an open offer stands in for calling out in someone else's turn. Passing one screen round, everyone now sees their own goods.
 - [x] **Landfall** (2026-12-27): whoever is asked for a trade can want one card more, and an offer can be for one player only.
 - [x] **Blackthorn Manor** (2026-12-27): your own marks in the notebook, and a stricter rule set where people block corridors and doors and every card is dealt out.
 - [x] **Grumpy Donkey** (2026-12-27): rule sets for an easy-going or a touchy donkey, and for loading the saddle first.
