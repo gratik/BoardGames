@@ -93,8 +93,6 @@ Two screens:
 - [ ] **Pinball** (1983)
 - [ ] **Black Jack** (1985): a card game, and one of stopping numbers
 - [ ] **Squish** (1986): stay in a moving maze (?)
-- [ ] **Bomb Sweeper** (1987): push through a maze to the bombs
-- [ ] **Safebuster** (1988): catch the bombs and tip them out
 - [ ] **Gold Cliff** (1988): jump up vanishing steps to the key
 - [ ] **Zelda** (1989): fight through a dungeon (?)
 

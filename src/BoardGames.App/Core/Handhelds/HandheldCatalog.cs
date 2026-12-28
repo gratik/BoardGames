@@ -44,6 +44,8 @@ public static class HandheldCatalog
         new("octopus-ahoy", "Octopus Ahoy", "The harbour master has eight arms. Can you keep up with four of them?"),
         new("pie-noon", "Pie Noon", "Two raccoons face off on Bakery Street. Who gets a face full of custard?"),
         new("spill-the-beans", "Spill the Beans", "A mole runs the roastery. Can you fill the sacks without waking the walruses?"),
+        new("bill-collector", "Bill Collector", "Can a pelican keep a fox with fireworks out of the fish bank?"),
+        new("let-sleeping-bears-lie", "Let Sleeping Bears Lie", "A magpie drops alarm clocks down the burrow. Can a mouse save the bears’ sleep?"),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>

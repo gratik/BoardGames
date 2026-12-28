@@ -116,7 +116,7 @@ function showClock() {
 function pause() {
     if (state !== 'playing' && state !== 'paused') return;
     state = state === 'playing' ? 'paused' : 'playing';
-    if (state === 'playing' && (handheld.target || handheld.memory || handheld.pad === 'pull')) lastFrame = performance.now();
+    if (state === 'playing' && (handheld.target || handheld.memory || handheld.pad === 'pull' || handheld.freshFrame)) lastFrame = performance.now();
     say(state === 'paused' ? 'Paused.' : 'Off we go again.');
     refresh();
 }
@@ -174,7 +174,7 @@ function demo(ms) {
     }
     game.update(ms);
     game.sounds.length = 0;
-    if (game.over || game.score >= DEMO_ENDS_AT) game = handheld.create({ mode: 'a' });
+    if (game.over || game.score >= (handheld.demoLimit ?? DEMO_ENDS_AT)) game = handheld.create({ mode: 'a' });
 }
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');

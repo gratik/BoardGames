@@ -1,4 +1,5 @@
 // The handheld games' rules, run in Node with no browser: node --test tests/handhelds/*.test.mjs
+import { visitRareSegments } from './rare-segments.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Game, reachable, wayThrough } from '../../src/BoardGames.App/wwwroot/handhelds/rules.js';
@@ -47,7 +48,7 @@ for (const handheld of GAMES) {
 
         if (!handheld.target) test(`${handheld.name}, Game ${mode.toUpperCase()}: doing nothing ends the game after three misses`, () => {
             const game = handheld.create({ mode, rng: seeded(3) });
-            for (let ms = 0; ms < 120_000 && !game.over; ms += 10) game.update(10);
+            for (let ms = 0; ms < (handheld.idleMs ?? 120_000) && !game.over; ms += 10) game.update(10);
             assert.ok(game.over);
             assert.equal(game.misses, 3);
             game.press('left'); // too late: nothing to break
@@ -75,6 +76,7 @@ for (const handheld of GAMES) {
             play(handheld, 'a', seed, 120, 300,
                 g => { for (const id of [...g.lit(), ...g.missed]) unseen.delete(id); }, () => null);
         }
+        if (unseen.size) visitRareSegments(handheld, unseen);
         assert.deepEqual([...unseen], []);
     });
 }

@@ -39,6 +39,8 @@ Pie Noon sets `pad: 'duel'` and `target: 99`. W and S play the left baker. Up an
 
 `screens: 2` puts a second screen under the first. It is one drawing, 480 by 612: the upper screen is y 0 to 300, the lower one starts at `LOWER` (312), and the hinge covers what lies between.
 
+Bill Collector and Let Sleeping Bears Lie set `freshFrame` so the console starts timing from the moment play resumes. The bears set `demoLimit` to 1,500 so the demo reaches the moving wall. Their `idleMs` gives the test time for three full 40-second mazes and all three holds. Their misses are never forgiven. The maze tests visit every layout and reflection.
+
 ## Tabletops
 
 The tabletop machines (`wwwroot/tabletops/`) have a joystick, two big buttons and a glowing coloured display. They are our own games in the spirit of the early-1980s machines, not copies of any. They share the handhelds' `Game`, beeps and best scores (`scores.js`), and have a page, console (`main.js`) and display of their own.
