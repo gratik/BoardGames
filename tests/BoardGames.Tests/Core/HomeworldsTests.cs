@@ -193,6 +193,113 @@ public class HomeworldsTests
         Assert.Contains(Enumerable.Range(2, H.Systems - 2), s => g.Exists(s) && g.Linked(s, 1) && g.Has(s, 0));
     }
 
+    [Theory, InlineData(Difficulty.Easy), InlineData(Difficulty.Medium), InlineData(Difficulty.Hard)]
+    public void WhenEveryTurnLoses_ItPasses(Difficulty level)
+    {
+        // South's only ship is a large red one at home, with yellow and blue stars there and nothing to trade for.
+        // It can attack nobody, so whatever it does with that ship leaves home empty.
+        var board = new Board(new BoardConfiguration(H.Size, H.Size));
+        var g = new H.Galaxy { Picks = 6, Fresh = 1 };
+        Array.Clear(g.Bank);
+        new byte[] { 12, 5, 11, 1, 10, 0 }.CopyTo(g.Stars, 0);
+        g.Ship(0, 0, H.Kind(H.Red, Large)) = 1;
+        g.Ship(1, 1, H.Kind(H.Green, Large)) = 1;
+        g.Write(board);
+        int move = new H(new Random(1)) { CountOnly = true }.ChooseAiMove(board, Player.X, level)!.Value;
+        Assert.Equal((H.EndFrom, 0), (move / 10000 - 1, move % 10000));
+    }
+
+    [Fact]
+    public void AGameForTwo_IsDrawnAfterFiveHundredTurnsEach()
+    {
+        var (rules, board) = NewGame();
+        // Every turn starts in another position, as the number of a small green ship tells them apart.
+        var starts = Enumerable.Range(0, H.TurnLimit + 1).Select(i =>
+        {
+            var b = board.Clone();
+            b.SetCount(H.ShipCell(2, 0, 0), 1 + i);
+            return b;
+        }).ToList();
+        Assert.Null(rules.CheckHistory(starts[..H.TurnLimit], Player.X));
+        Assert.Equal(GameResult.Draw, rules.CheckHistory(starts, Player.X)!.Value.Result);
+    }
+
+    [Fact]
+    public void HardStagesACatastropheAgainstMixedDefenders()
+    {
+        // Seed 3 after 372 clicks. North already controls the approach at E.
+        // South has two greens and two reds at home and can take a lone arrival.
+        var rules = new H(new Random(1)) { CountOnly = true };
+        var board = new Board(new BoardConfiguration(H.Size, H.Size));
+        var g = new H.Galaxy { Side = 1, Picks = 6, Fresh = 1 };
+        Array.Clear(g.Bank);
+        new byte[] { 12, 5, 11, 1, 3, 0, 11, 0, 3, 0, 10, 0, 1, 0 }.CopyTo(g.Stars, 0);
+        int[][] ships = [[1, 2, 6, 7], [4, 5, 6, 11], [3, 3, 8, 9], [4, 7], [3, 5, 7, 8, 10], [0, 1, 1, 6, 8, 9], [5, 11]];
+        for (int s = 0; s < ships.Length; s++)
+            foreach (int k in ships[s]) g.Ship(s, s is 0 or 5 ? 0 : 1, k)++;
+        g.Write(board);
+        Assert.Equal(36, Pieces(board));
+
+        // Only the length of the earlier history matters. Replay the twelve quiet turns.
+        var history = Enumerable.Repeat(new Board(new BoardConfiguration(H.Size, H.Size)), 372).ToList();
+        history.Add(board.Clone());
+        Move(4, H.Yellow, Small, 3);
+        Rebuild(0);
+        Move(4, H.Green, Medium, 1);
+        Rebuild(5);
+        Move(1, H.Yellow, Medium, 4);
+        Rebuild(0);
+        Move(1, H.Green, Small, 2);
+        Rebuild(5);
+        Rebuild(2, 3);
+        Rebuild(0);
+        Move(1, H.Blue, Large, 2);
+        Rebuild(0);
+        Assert.True(H.Quiet(history));
+        Assert.Equal(0, H.Siege(new H.Galaxy(board), 1));
+        // Either star can be attacked. Start bringing matching ships to E.
+        var staged = board.Clone();
+        for (int i = 0; i < 3 && Turn(staged) == Player.O; i++)
+        {
+            int click = rules.ChooseAiMove(staged, Player.O, Difficulty.Hard, history)!.Value;
+            rules.ExecuteMove(staged, click / 10000 - 1, click % 10000, Player.O);
+        }
+        Assert.Equal(Player.X, Turn(staged));
+        var after = new H.Galaxy(staged);
+        Assert.Equal(2, Math.Max(after.Crowd(6, H.Blue), after.Crowd(6, H.Yellow)));
+
+        // Continue the actual blue attack. Sacrificing a large yellow and
+        // three blues to destroy just one star looks bad on material alone.
+        Move(2, H.Blue, Small, 6);
+        Rebuild(5);
+        Move(4, H.Blue, Medium, 6);
+        Rebuild(5);
+        for (int i = 0; i < 7 && Turn(board) == Player.O; i++)
+            Play(rules.ChooseAiMove(board, Player.O, Difficulty.Hard, history)!.Value);
+        Assert.Equal(Player.X, Turn(board));
+        Assert.Equal(0, board.GetCount(H.StarCell(0, 1)));
+
+        void Move(int from, int colour, int size, int to)
+        {
+            Play((H.ActFrom + H.Yellow + 1) * 10000);
+            Play((H.ShipCell(from, 1, H.Kind(colour, size)) + 1) * 10000 + H.StarCell(to));
+        }
+
+        void Rebuild(int from, int? to = null)
+        {
+            int side = (int)Turn(board) - 1;
+            Play((H.ActFrom + 5) * 10000);
+            Play(H.ShipCell(from, side, H.Kind(H.Green, Small)));
+            Play(H.ShipCell(to ?? from, side, H.Kind(H.Green, from == 5 ? Large : Medium)));
+        }
+
+        void Play(int click)
+        {
+            rules.ExecuteMove(board, click / 10000 - 1, click % 10000, Turn(board));
+            history.Add(board.Clone());
+        }
+    }
+
     [Fact]
     public void Siege_NeedsEnoughMovesToOvercrowdAllDefendersAtOnce()
     {
