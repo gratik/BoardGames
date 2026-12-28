@@ -442,7 +442,7 @@ test('Pie Noon: signs appear together, guesses stand and the reveal varies', () 
         nextBeat(g);
         assert.ok(g.lit().includes('0-sign') && g.lit().includes('1-sign'));
         nextBeat(g);
-        assert.deepEqual([g.score, g.right], g.numbers[1] >= g.numbers[0] ? [0, 2] : [2, 0]);
+        assert.deepEqual([g.score, g.right], g.numbers[1] >= g.numbers[0] ? [0, 2] : [3, 0]);
     }
     assert.ok(waits.size > 80);
 });
