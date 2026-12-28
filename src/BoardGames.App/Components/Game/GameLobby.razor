@@ -109,9 +109,13 @@
     @if (TourProgress is not null)
     {
         <div class="lobby-tabs" role="tablist" aria-label="Start screen">
-            <button role="tab" id="lobby-tab-all" class="lobby-tab @(ShowTour || _showMap || _showTimeline ? null : "is-active")" aria-selected="@(!ShowTour && !_showMap && !_showTimeline)"
+            <button role="tab" id="lobby-tab-all" class="lobby-tab @(ShowingPanel ? null : "is-active")" aria-selected="@(!ShowingPanel)"
                     aria-controls="lobby-all" @onclick="() => ShowPanel(tour: false, map: false, timeline: false)">All games</button>
-            <button role="tab" id="lobby-tab-tour" class="lobby-tab @(ShowTour && !_showMap && !_showTimeline ? "is-active" : null)" aria-selected="@(ShowTour && !_showMap && !_showTimeline)"
+            <button role="tab" id="lobby-tab-handhelds" class="lobby-tab @(_showHandhelds ? "is-active" : null)" aria-selected="@_showHandhelds"
+                    aria-controls="lobby-handhelds" @onclick="() => ShowPanel(tour: false, map: false, timeline: false, handhelds: true)">
+                🕹️ Handhelds
+            </button>
+            <button role="tab" id="lobby-tab-tour" class="lobby-tab @(ShowingTour ? "is-active" : null)" aria-selected="@ShowingTour"
                     aria-controls="lobby-tour" @onclick="() => ShowPanel(tour: true, map: false, timeline: false)">
                 🌍 World tour <span class="lobby-tab-count">@BoardGames.App.Core.Tour.WorldTour.Cleared(TourProgress)/@GameCatalog.All.Count</span>
             </button>
@@ -124,7 +128,13 @@
                 ⏳ Timeline
             </button>
         </div>
-        @if (ShowTour && !_showMap && !_showTimeline)
+        @if (_showHandhelds)
+        {
+            <div id="lobby-handhelds" role="tabpanel" aria-labelledby="lobby-tab-handhelds">
+                <HandheldShelf />
+            </div>
+        }
+        @if (ShowingTour)
         {
             <div id="lobby-tour" role="tabpanel" aria-labelledby="lobby-tab-tour">
                 <WorldTourView Progress="TourProgress" OnPlay="OnTourPlay" OnHistory="OnHistory" />
@@ -144,7 +154,7 @@
         }
     }
 
-    @if (!(TourProgress is not null && (ShowTour || _showMap || _showTimeline)))
+    @if (!(TourProgress is not null && ShowingPanel))
     {
         <div class="lobby-filters">
             <div class="lobby-find">
@@ -225,7 +235,7 @@
 
     @* Kept in the page while the tour shows, so the board stills drawn into it on first render stay.
        Filtered-out cards are hidden rather than removed for the same reason. *@
-    <div class="lobby-grid" id="lobby-all" role="@(TourProgress is null ? null : "tabpanel")" aria-labelledby="@(TourProgress is null ? null : "lobby-tab-all")" hidden="@(TourProgress is not null && (ShowTour || _showMap || _showTimeline))">
+    <div class="lobby-grid" id="lobby-all" role="@(TourProgress is null ? null : "tabpanel")" aria-labelledby="@(TourProgress is null ? null : "lobby-tab-all")" hidden="@(TourProgress is not null && ShowingPanel)">
         @for (int i = 0; i < GameCatalog.All.Count; i++)
         {
             var game = GameCatalog.All[i];
@@ -429,10 +439,17 @@
 
     private bool _showMap;
     private bool _showTimeline;
+    private bool _showHandhelds;
 
-    /// <summary>Switches the start screen between all games, the world tour, the world map and the timeline.</summary>
-    private async Task ShowPanel(bool tour, bool map, bool timeline)
+    private bool ShowingTour => ShowTour && !_showMap && !_showTimeline && !_showHandhelds;
+
+    /// <summary>Whether something other than the grid of games is showing.</summary>
+    private bool ShowingPanel => ShowTour || _showMap || _showTimeline || _showHandhelds;
+
+    /// <summary>Switches the start screen between all games, the handhelds, the world tour, the world map and the timeline.</summary>
+    private async Task ShowPanel(bool tour, bool map, bool timeline, bool handhelds = false)
     {
+        _showHandhelds = handhelds;
         _showMap = map;
         _showTimeline = timeline;
         if (ShowTour != tour) await OnShowTour.InvokeAsync(tour);

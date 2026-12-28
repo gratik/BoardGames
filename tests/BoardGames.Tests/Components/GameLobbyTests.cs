@@ -1,5 +1,6 @@
 using Bunit;
 using BoardGames.App.Components.Game;
+using BoardGames.App.Core.Handhelds;
 using BoardGames.App.Core.Progress;
 using BoardGames.App.Core.Puzzles;
 using BoardGames.App.Core.Tour;
@@ -57,6 +58,23 @@ public class GameLobbyTests : BunitContext
     public void NoTourProgress_NoTabs() => Assert.Empty(Render<GameLobby>().FindAll(".lobby-tab"));
 
     [Fact]
+    public void HandheldsTab_ShowsTheirCards_AsLinksOutOfTheApp()
+    {
+        var cut = Render<GameLobby>(p => p.Add(l => l.TourProgress, PlayerProgress.Empty));
+        Assert.Empty(cut.FindAll(".shelf-card"));
+
+        cut.Find("#lobby-tab-handhelds").Click();
+        var cards = cut.FindAll(".shelf-card");
+        Assert.Equal(HandheldCatalog.All.Count, cards.Count);
+        Assert.All(cards, c => Assert.Equal("_top", c.GetAttribute("target"))); // or Blazor's router would take the click
+        Assert.True(cut.Find(".lobby-grid").HasAttribute("hidden"));
+
+        cut.Find("#lobby-tab-all").Click();
+        Assert.Empty(cut.FindAll(".shelf-card"));
+        Assert.False(cut.Find(".lobby-grid").HasAttribute("hidden"));
+    }
+
+    [Fact]
     public void TourTab_ShowsTheTour_AndKeepsTheGridHidden()
     {
         bool? asked = null;
@@ -64,7 +82,7 @@ public class GameLobbyTests : BunitContext
         Assert.Empty(cut.FindAll(".tour"));
         Assert.False(cut.Find(".lobby-grid").HasAttribute("hidden"));
 
-        cut.FindAll(".lobby-tab")[1].Click();
+        cut.Find("#lobby-tab-tour").Click();
         Assert.True(asked);
 
         cut.Render(p => p.Add(l => l.ShowTour, true));

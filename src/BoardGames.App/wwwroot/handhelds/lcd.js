@@ -1,0 +1,62 @@
+// The LCD: everything that can ever show is drawn once, as SVG, and a game only switches segments on
+// and off. Segments that are off stay faintly visible, as they were on the real thing.
+
+export const WIDTH = 480;
+export const HEIGHT = 300;
+
+// Shapes. Segments are built from ink (dark) and gap (the paper showing through); print is in colour.
+export const ink = (d) => `<path class="ink" d="${d}"/>`;
+export const gap = (d) => `<path class="gap" d="${d}"/>`;
+export const line = (points, width) => `<path class="stroke" stroke-width="${width}" d="M${points.map((p) => p.join(' ')).join('L')}"/>`;
+/** A bent arm or leg through three points. */
+export const limb = ([a, b, c], width) => `<path class="stroke" stroke-width="${width}" d="M${a.join(' ')}Q${b.join(' ')} ${c.join(' ')}"/>`;
+export const ellipse = (x, y, rx, ry, fill) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}"/>`;
+export const path = (d, fill, stroke = '', width = 0) => `<path d="${d}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"` : ''}/>`;
+
+// The seven bars of a digit, in a box 16 by 30.
+const BARS = {
+    a: 'M2 0H14L11 4H5Z', b: 'M16 1V14L12 12V5Z', c: 'M16 16V29L12 25V18Z', d: 'M2 30H14L11 26H5Z',
+    e: 'M0 16V29L4 25V18Z', f: 'M0 1V14L4 12V5Z', g: 'M2 15L5 13H11L14 15 11 17H5Z',
+};
+const DIGITS = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+
+/** The screen of one handheld, inside an svg element. */
+export class Screen {
+    constructor(svg, game) {
+        const { print, segments, score, misses } = game.art();
+        this.svg = svg;
+        this.on = new Set();
+        const digits = [0, 1, 2, 3].map((i) => `<g transform="translate(${score[0] + i * 21 + (i > 1 ? 8 : 0)} ${score[1]})">`
+            + Object.entries(BARS).map(([bar, d]) => `<g class="seg" data-seg="digit-${i}-${bar}">${ink(d)}</g>`).join('') + '</g>').join('');
+        const colon = `<g class="seg" data-seg="colon" transform="translate(${score[0] + 40} ${score[1]})">${ink('M0 8h5v5h-5zM0 18h5v5h-5z')}</g>`;
+        const marks = [0, 1, 2].map((i) => `<g class="seg" data-seg="miss-${i}" transform="translate(${misses[0] + i * 28} ${misses[1]})">${game.missMark}</g>`).join('');
+        svg.setAttribute('viewBox', `0 0 ${WIDTH} ${HEIGHT}`);
+        // The art is written by hand in games/*.js; nothing from a player or the network goes through here.
+        svg.innerHTML = `<g class="print">${print}</g>`
+            + Object.entries(segments).map(([id, body]) => `<g class="seg" data-seg="${id}">${body}</g>`).join('') + digits + colon + marks;
+        this.segments = new Map([...svg.querySelectorAll('.seg')].map((el) => [el.dataset.seg, el]));
+    }
+
+    /** Lights exactly these segments. */
+    show(ids) {
+        const next = new Set(ids);
+        for (const id of this.on) if (!next.has(id)) this.segments.get(id)?.classList.remove('is-on');
+        for (const id of next) if (!this.on.has(id)) this.segments.get(id)?.classList.add('is-on');
+        this.on = next;
+    }
+
+    /** Segments for a number, with no leading noughts. */
+    static number(n) {
+        return bars(String(Math.min(n, 9999)).padStart(4));
+    }
+
+    /** Segments for a time of day. */
+    static clock(now) {
+        const text = String(now.getHours()).padStart(2) + String(now.getMinutes()).padStart(2, '0');
+        return [...bars(text), ...(now.getSeconds() % 2 ? [] : ['colon'])];
+    }
+}
+
+function bars(text) {
+    return [...text].flatMap((c, i) => c === ' ' ? [] : [...DIGITS[+c]].map((bar) => `digit-${i}-${bar}`));
+}

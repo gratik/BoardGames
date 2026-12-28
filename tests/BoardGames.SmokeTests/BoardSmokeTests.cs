@@ -83,6 +83,57 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         Assert.Empty(errors);
     }
 
+    /// <summary>From the start screen to a finished handheld game, with taps and keys, and the best score kept.</summary>
+    [Fact]
+    [Trait("Category", "Smoke")]
+    public async Task Handheld_OpensFromTheStartScreen_AndPlaysOnAPhone()
+    {
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await LaunchInstalledBrowserAsync(playwright);
+        if (browser is null)
+        {
+            Assert.False(Environment.GetEnvironmentVariable("CI") == "true");
+            output.WriteLine("Skipped: browser unavailable.");
+            return;
+        }
+        var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 390, Height = 844 }, HasTouch = true });
+        var errors = new List<string>();
+        page.PageError += (_, e) => errors.Add(e);
+        page.Console += (_, m) => { if (m.Type == "error") errors.Add(m.Text); };
+        await page.GotoAsync(_baseUrl);
+        await page.Locator("#boot-screen").WaitForAsync(new() { State = WaitForSelectorState.Detached });
+        await page.Locator("#lobby-tab-handhelds").ClickAsync();
+        await page.Locator(".shelf-card").First.ClickAsync();
+        await page.Locator("body[data-state=clock] .seg.is-on").First.WaitForAsync();
+        Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"));
+
+        // The blanket starts on the left. A finger on the screen's right half moves it one place, a button and a key back.
+        await page.Locator("#game-a").TapAsync();
+        await page.Locator("[data-seg=blanket-0].is-on").WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        var screen = (await page.Locator("#screen").BoundingBoxAsync())!;
+        await page.Touchscreen.TapAsync(screen.X + screen.Width * 0.8f, screen.Y + screen.Height / 2);
+        await page.Locator("[data-seg=blanket-1].is-on").WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        await page.Locator(".pad-right").TapAsync();
+        await page.Locator("[data-seg=blanket-2].is-on").WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        await page.Keyboard.PressAsync("ArrowLeft");
+        await page.Keyboard.PressAsync("a");
+        await page.Locator("[data-seg=blanket-0].is-on").WaitForAsync(new() { State = WaitForSelectorState.Attached });
+
+        // Space pauses, even just after a button was pressed.
+        await page.Keyboard.PressAsync(" ");
+        await page.Locator("body[data-state=paused]").WaitForAsync();
+        await page.Keyboard.PressAsync(" ");
+        await page.Locator("body[data-state=playing]").WaitForAsync();
+
+        // Left there, it catches first bounces until three owlets have missed their second.
+        await page.Locator("body[data-state=over]").WaitForAsync(new() { Timeout = 60000 });
+        Assert.NotEqual("0", await page.Locator("#best-a").InnerTextAsync());
+        await page.ReloadAsync();
+        await page.Locator("body[data-state=clock] .seg.is-on").First.WaitForAsync();
+        Assert.NotEqual("0", await page.Locator("#best-a").InnerTextAsync());
+        Assert.Empty(errors);
+    }
+
     [Fact]
     [Trait("Category", "Smoke")]
     public async Task HomeworldsPrivateRoleFitsOnAPhone()

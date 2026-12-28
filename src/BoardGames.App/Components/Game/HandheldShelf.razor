@@ -1,0 +1,14 @@
+@using BoardGames.App.Core.Handhelds
+@* The start screen's Handhelds tab: a card for each pocket LCD game. *@
+<p class="shelf-intro">Pocket LCD games in the manner of the early 1980s: two buttons, three misses, and faster all the time.</p>
+<div class="shelf">
+    @foreach (var game in HandheldCatalog.All)
+    {
+        @* target="_top" makes this an ordinary page load: the handhelds are outside Blazor's router. *@
+        <a class="shelf-card" href="@game.Url" target="_top">
+            <img src="@game.Picture" width="640" height="400" loading="lazy" decoding="async" alt="" />
+            <span class="shelf-name">@game.Name</span>
+            <span class="shelf-tagline">@game.Tagline</span>
+        </a>
+    }
+</div>
