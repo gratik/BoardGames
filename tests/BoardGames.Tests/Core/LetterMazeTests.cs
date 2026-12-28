@@ -132,10 +132,11 @@ public class LetterMazeTests
         Assert.Equal(57624, WordList.IndexOf("fracture") + 1);
         Assert.Equal(33096, WordList.IndexOf("craters") + 1);
         Assert.Equal(-1, WordList.IndexOf("colourful"));
-        var british = WordList.British().Where(w => !WordList.Contains(w)).ToList();
-        Assert.Equal(1623, british.Count); // two of the file's words are in the main list
+        var british = WordList.British().Where(w => !w.StartsWith("burqa")).ToList();
+        Assert.Equal(1623, british.Count); // the maze's Q reads Qu, so BURQA and BURQAS can't be spelt
         Assert.Equal(Enumerable.Range(WordList.Count, british.Count), british.Select(w => WordList.IndexOf(w, british: true)).Order());
         Assert.All(british, w => Assert.Equal(w, WordList.At(WordList.IndexOf(w, british: true))));
+        Assert.False(WordList.Contains("burqa", british: true));
         Assert.DoesNotContain("colourful", WordList.Words); // Orchard Echo and Wordweave read this list
     }
 
