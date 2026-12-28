@@ -42,7 +42,7 @@ public sealed class HintExplainer(IGameRules rules)
         {
             string tikaButton = from >= TableGame.DealFrom ? "Share the reeds" :
                 from < TikaRules.Point ? $"{board.GetCount(from - TikaRules.Pick)} knots" :
-                from < TikaRules.Throw ? TikaRules.Directions[from - TikaRules.Point] : TikaRules.Slopes[from / 100 - 3];
+                from < TikaRules.Throw ? TikaRules.Directions[from - TikaRules.Point] : TikaRules.ThrowName(board, from / 100 - 3);
             return new($"Press {tikaButton}.", "Light reeds fly farther. Aim into the wind and release over the mark.");
         }
         if (rules is KalikRules kalik)

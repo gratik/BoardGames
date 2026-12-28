@@ -1,15 +1,16 @@
 // Keep in step with TikaPhysics.cs.
 export function run(knots, aim, pitch, error, wind, stops, frame) {
-    let slope = 0.28 + pitch * 0.17;
-    let speed = (21 - 0.17 * (knots - 3) - 0.045 * error * error) / Math.sqrt(1 + slope * slope);
-    let side = aim * 0.066 + error * (0.017 + pitch * 0.008);
+    let slope = pitch == 4 ? 0.48 : pitch == 3 ? 0.62 : 0.28 + pitch * 0.17;
+    let speed = (pitch == 4 ? 21.20 - 0.005 * (knots - 3) - 0.018 * error * error
+        : (pitch == 3 ? 22.77 : 21) - 0.17 * (knots - 3) - 0.045 * error * error) / Math.sqrt(1 + slope * slope);
+    let side = aim * 0.066 + error * (pitch == 4 ? 0.011 : pitch == 3 ? 0.105 : 0.017 + pitch * 0.008);
     let v = speed / Math.sqrt(1 + side * side);
     let u = side * v;
-    let h = slope, x = -side, z = -1;
+    let h = pitch == 4 ? 0 : slope, x = -side, z = -1;
     for (let i = 0; i < 5; i++) {
         x += side / 5;
         z += 0.2;
-        h -= slope / 5;
+        if (pitch != 4) h -= slope / 5;
         frame?.(x, z, h);
     }
     // One strike. The steeper the dash the higher and farther the reed goes, and the more a poor release turns it.
@@ -24,7 +25,7 @@ export function run(knots, aim, pitch, error, wind, stops, frame) {
         if (flying) {
             h += lift * 0.02;
             lift -= 0.1962;
-            u += wind * 0.024;
+            u += wind * (pitch == 4 ? 0.006 : pitch == 3 ? 0.05 : 0.024);
             v -= 0.012;
             if (h <= 0) {
                 h = 0;

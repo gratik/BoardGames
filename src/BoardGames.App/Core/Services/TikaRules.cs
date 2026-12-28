@@ -16,6 +16,11 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships,
     public const int Pick = 100, Point = 200, Throw = 300, Limit = 20;
     public static readonly string[] Directions = ["Far left", "Left", "Straight", "Right", "Far right"];
     public static readonly string[] Slopes = ["Dash low", "Dash midway", "Dash steeply"];
+    public const int StringAndFoot = 3, Strung = 41; // one cell per party holds its strung reed index plus one
+    private static int[] Pitches(Board b, Player p) => b.Variant != StringAndFoot ? [0, 1, 2] :
+        b.GetCount(Strung + Side(p)) == 0 ? [2, 3, 4] : [2, 4];
+    private static readonly string[] Styles = ["Plain", "With string", "From foot"];
+    public static string ThrowName(Board b, int pitch) => b.Variant == StringAndFoot ? Styles[pitch - 2] : Slopes[pitch];
     private static readonly HandControl Hand = new("drop", "Dash the reed", "Let go over the mark.", 0.3, 2.4, 13, "Straight!", "A little wide.");
     public override GameType Type => GameType.Tika;
     protected override int GridSize => Size;
@@ -70,6 +75,11 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships,
         b.SetCount(Wind, round == 1 ? rng.Next(5) : (b.GetCount(Wind) + rng.Next(1, 5)) % 5);
         b.SetCount(Round, round);
         b.SetCount(Leader, 0);
+        if (b.Variant == StringAndFoot)
+        {
+            b.SetCount(Strung, 0);
+            b.SetCount(Strung + 1, 0);
+        }
         b.SetCount(Starter, first);
         SetTurn(b, (Player)b.GetCount(Next + first));
     }
@@ -90,11 +100,12 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships,
         }
         else
         {
-            for (int i = 0; i < 3; i++) yield return new(Slopes[i], Throw + i * 100, to, Hand: Hand);
+            foreach (int i in Pitches(b, p))
+                yield return new(ThrowName(b, i), Throw + i * 100, to, Hand: i < 3 ? Hand : Hand with { Title = ThrowName(b, i) });
         }
     }
     protected override IEnumerable<int> SkillDestinations(Board b, Player p, int from) =>
-        b.GetCount(Aim) > 0 && from is >= Throw and <= Throw + 220 && from % 100 <= 20 ? [TurnCellOf(b)] : [];
+        b.GetCount(Aim) > 0 && Pitches(b, p).Contains(from / 100 - 3) && from % 100 <= 20 ? [TurnCellOf(b)] : [];
 
     private static int Cast(Board b, int i, int aim, int pitch, int error, bool save = false)
     {
@@ -118,6 +129,7 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships,
         if (from < Throw) { b.SetCount(Aim, from - Point + 1); return; }
         int i = b.GetCount(Reed) - 1, side = Side(p), aim = b.GetCount(Aim) - 3;
         int distance = Cast(b, i, aim, from / 100 - 3, from % 100 - 10, true);
+        if (from / 100 == 6) b.SetCount(Strung + side, i + 1);
         b.SetCount(8 + i, distance);
         b.SetCount(Last, i);
         b.SetCount(Direction, aim + 2);
@@ -156,7 +168,9 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships,
     /// <summary>How often Hard's hand misses by 0 to 4 steps, each way.</summary>
     private static readonly double[] Misses = [0.36, 0.15, 0.1, 0.05, 0.02];
 
-    protected override int Choose(Board b, Player p, Difficulty difficulty)
+    protected override int Choose(Board b, Player p, Difficulty difficulty) => ChooseThrow(b, p, difficulty);
+
+    internal int ChooseThrow(Board b, Player p, Difficulty difficulty, int omit = -1)
     {
         int Move(int from) => Encode(from, TurnCellOf(b));
         int wind = b.GetCount(Wind) - 2, side = Side(p), reed = b.GetCount(Reed) - 1;
@@ -186,6 +200,31 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships,
         int leading = b.GetCount(Leader) - 1;
         bool protect = b.Variant != 2 && leading >= 0 && leading / 4 == side && b.GetCount(leading) > b.GetCount(reed);
         int lead = leading < 0 ? 0 : b.GetCount(8 + leading);
+        var pitches = Pitches(b, p);
+        if (omit >= 0) pitches = pitches.Where(k => k != omit).ToArray();
+        // Approximate the chance that every remaining rival falls short. A light reed
+        // threatens about 23 m, and the other party can use its string just once.
+        double Holds(int distance)
+        {
+            double chance = 1;
+            bool stringLeft = b.GetCount(Strung + 1 - side) == 0;
+            for (int i = (1 - side) * 4; i < (1 - side) * 4 + 4; i++)
+            {
+                if (b.GetCount(8 + i) != 0) continue;
+                int reach = 23200 - 300 * (b.GetCount(i) - 3);
+                chance *= 1 - 0.72 * Math.Clamp((reach + 100 - distance) / 650.0, 0, 1);
+                if (stringLeft && b.GetCount(i) >= 6)
+                {
+                    chance *= distance < 25700 ? 0.72 : 0.95;
+                    stringLeft = false;
+                }
+            }
+            return chance;
+        }
+        bool modern = b.Variant == StringAndFoot;
+        bool saveString = modern && Rack(b, side).Any(i => b.GetCount(i) > b.GetCount(reed));
+        double standing = !modern || leading < 0 ? 0 : leading / 4 == side
+            ? Holds(lead) * b.GetCount(leading) : -b.GetCount(leading);
         // What a throw is worth on average, over the misses a good hand makes. Beating the longest throw is what counts.
         double Quality(int a, int pitch)
         {
@@ -193,22 +232,34 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships,
             for (int e = -4; e <= 4; e++)
             {
                 int d = Cast(b, reed, a, pitch, e);
+                if (modern)
+                {
+                    if (d > Math.Max(1, lead))
+                        sum += (Holds(d) * b.GetCount(reed) - standing) * Misses[Math.Abs(e)];
+                    continue;
+                }
                 if (d == 1) continue;
                 double worth = leading < 0 ? d / 25000.0 : d <= lead ? 0.01 : protect ? -1 : 1 + (d - lead) / 10000.0;
                 sum += worth * Misses[Math.Abs(e)];
             }
+            // Keep the string for a heavier reed when the gain is marginal.
+            if (pitch == 3 && saveString) sum -= 0.5;
             return sum;
         }
+        int simple = b.GetCount(reed) >= 6 && b.GetCount(Strung + side) == 0 ? 3 :
+            Math.Abs(wind) == 2 || b.GetCount(reed) >= 5 ? 4 : 2;
         if (aim == -3)
         {
             int direction = difficulty == Difficulty.Hard ? Enumerable.Range(-2, 5).MaxBy(a =>
-                Enumerable.Range(0, 3).Max(k => Quality(a, k))) : -wind;
+                pitches.Max(k => Quality(a, k))) : modern && simple == 4 ? 0 : -wind;
             return Move(Point + direction + 2);
         }
         // Medium dashes steeply only when nothing less will do, and Easy sees that half the time.
         int slope = difficulty switch
         {
-            Difficulty.Hard => Enumerable.Range(0, 3).MaxBy(k => Quality(aim, k)),
+            Difficulty.Hard => pitches.MaxBy(k => Quality(aim, k)),
+            _ when b.Variant == StringAndFoot => difficulty == Difficulty.Easy ? Random.GetItems(pitches, 1)[0] :
+                simple,
             _ when (difficulty == Difficulty.Medium || Random.Next(2) == 0) && leading >= 0 && leading / 4 != side && Cast(b, reed, aim, 1, 0) <= lead => 2,
             _ => 1
         };
@@ -220,20 +271,29 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships,
     {
         string breeze = new[] { "Wind blows hard left.", "Wind blows left.", "The air is still.", "Wind blows right.", "Wind blows hard right." }[b.GetCount(Wind)];
         string task = b.GetCount(Reed) == 0 ? "Pick a reed. Fewer knots fly farther." :
-            b.GetCount(Aim) == 0 ? "Aim into the breeze." : "Low is safe. Steep flies far but needs a steady hand.";
+            b.GetCount(Aim) == 0 ? "Aim into the breeze." :
+            b.Variant == StringAndFoot ? (b.GetCount(Strung + Side(p)) == 0
+                ? "A string adds speed but can send you out. A foot throw carries heavy reeds well."
+                : "Your string is spent. A foot throw drifts less and suits heavy reeds.") : "Low is safe. Steep flies far but needs a steady hand.";
         string choice = b.GetCount(Reed) == 0 ? "" : $" Your reed has {b.GetCount(b.GetCount(Reed) - 1)} knots.";
-        return $"{(Side(p) == 0 ? "Blue" : "Red")} throws.{choice} {task} {breeze} Blue {b.GetCount(Score)}, red {b.GetCount(Score + 1)}. First to {Goal(b)}.";
+        if (b.Variant == StringAndFoot && b.GetCount(Leader) > 0)
+            choice += $" The best throw is {b.GetCount(7 + b.GetCount(Leader)) / 1000.0:F2} m.";
+        return $"{(Side(p) == 0 ? "Blue" : "Red")} throws.{choice} {task} {breeze} Blue has {b.GetCount(Score)} and red has {b.GetCount(Score + 1)}. The first to {Goal(b)} wins.";
     }
 
     public override string Describe(Board before, Board after, int from, int to, Player mover) =>
         from >= DealFrom ? "Shared the reeds" : from < Point ? $"Chose {before.GetCount(from - Pick)} knots" :
         from < Throw ? $"Aimed {Directions[from - Point].ToLowerInvariant()}" :
-        after.GetCount(Range) == 1 ? "Threw out of bounds" : $"Threw {after.GetCount(Range) / 1000.0:F2} m";
+        (before.Variant == StringAndFoot ? ThrowName(before, from / 100 - 3) : "Threw") +
+        (after.GetCount(Range) == 1 ? " out of bounds" : $" {after.GetCount(Range) / 1000.0:F2} m");
 
     public override int Columns(int size) => 4;
-    public override int Rows(int size) => 2;
+    public override int Rows(int size) => 4;
     public override string Label(int cell, int size, Player owner, PieceType piece, int count, bool visible) =>
-        cell < 8 ? $"{owner}, {count} knots" : "";
+        cell < 8 ? $"{owner}, {count} knots" : Distance(cell, count);
+    private static string Distance(int cell, int count) =>
+        cell >= 16 || count == 0 ? "" : count == 1 ? "Out" : $"{count / 1000.0:F2}";
     public override (string Text, string Class) Face(int cell, int size, Player owner, PieceType piece, int count, bool visible) =>
-        cell < 8 ? (count.ToString(), LookOf(owner)) : ("", "look-off");
+        cell < 8 ? (count.ToString(), LookOf(owner)) :
+        cell < 16 && count > 0 ? (Distance(cell, count), LookOf(cell < 12 ? Player.X : Player.O)) : ("", "look-off");
 }
