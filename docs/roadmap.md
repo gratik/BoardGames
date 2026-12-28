@@ -23,7 +23,6 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
-- [ ] **Trente et quarante**: insuring a bet against 31 après, for a hundredth of it.
 - [ ] **Kalik**. Add matches of several victories for the hole game and teams of four or five if the site supports more seats.
 - [ ] **Truco**. Add betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
 - [ ] **Mus**. Encaje for three or five and a partner raising after a see.

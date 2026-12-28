@@ -1,0 +1,1 @@
+- New: In Trente et quarante you can insure a bet of 100 or more against 31 in both rows.

@@ -24,18 +24,18 @@ public sealed class TrenteTable
     public int N, Most, Deals, Opener, Turn;
     public bool Answering, Over;
     public int[] Purse = [], Change = [], Chip = [];
-    public bool[] Done = [];
+    public bool[] Done = [], Insured = [];
     public int[,] Bet = new int[0, 0], Barred = new int[0, 0];
 
     public static TrenteTable Open(int players, int deals, int opener) => new()
     {
         N = players, Most = deals, Opener = opener, Turn = opener, Purse = [.. Enumerable.Repeat(Start, players)], Change = new int[players], Chip = new int[players],
-        Done = new bool[players], Bet = new int[players, Chances], Barred = new int[players, Chances]
+        Done = new bool[players], Insured = new bool[players], Bet = new int[players, Chances], Barred = new int[players, Chances]
     };
 
     public TrenteTable Copy() => new()
     {
-        N = N, Most = Most, Deals = Deals, Opener = Opener, Turn = Turn, Answering = Answering, Over = Over, Purse = [.. Purse], Change = [.. Change], Chip = [.. Chip], Done = [.. Done],
+        N = N, Most = Most, Deals = Deals, Opener = Opener, Turn = Turn, Answering = Answering, Over = Over, Purse = [.. Purse], Change = [.. Change], Chip = [.. Chip], Done = [.. Done], Insured = [.. Insured],
         Bet = (int[,])Bet.Clone(), Barred = (int[,])Barred.Clone()
     };
 
@@ -44,6 +44,19 @@ public sealed class TrenteTable
     public int Held(int p) => Sum(Barred, p);
     /// <summary>Everything a player has, on the cloth or off it.</summary>
     public int Worth(int p) => Purse[p] + Staked(p) + Held(p);
+
+    /// <summary>What it costs to insure every bet of a hundred or more against 31 twice: a counter for each started hundred.</summary>
+    public int InsurancePremium(int p) => Enumerable.Range(0, Chances).Sum(c => Bet[p, c] >= 100 ? (Bet[p, c] + 99) / 100 : 0);
+    public bool CanInsure(int p) => InsurancePremium(p) is var cost and > 0 && Purse[p] >= cost;
+
+    /// <summary>Pays the premium and stops betting.</summary>
+    public void Insure(int p, Func<Coup> lay)
+    {
+        if (!CanInsure(p)) return;
+        Purse[p] -= InsurancePremium(p);
+        Insured[p] = true;
+        Stop(lay);
+    }
 
     public bool CanBet(int p, int chance, int size) => !Answering && !Over && size <= Purse[p] && Bet[p, chance] + size <= Limit && Bet[p, chance ^ 1] == 0;
     public bool CanStop(int p) => Staked(p) >= Least || Held(p) > 0;
@@ -99,10 +112,10 @@ public sealed class TrenteTable
         Deals++;
         for (int p = 0; p < N; p++)
         {
-            int before = Worth(p);
+            int before = Worth(p) + (Insured[p] ? InsurancePremium(p) : 0);
             for (int c = 0; c < Chances; c++)
             {
-                if (coup.Barred) Barred[p, c] += Bet[p, c];
+                if (coup.Barred && !(Insured[p] && Bet[p, c] >= 100)) Barred[p, c] += Bet[p, c];
                 else if (coup.Void) Purse[p] += Bet[p, c];
                 else
                 {
@@ -114,7 +127,9 @@ public sealed class TrenteTable
             Change[p] = Worth(p) - before;
         }
         Array.Clear(Done);
-        if (coup.Barred && Deals < Most) Answering = true; else NextDeal();
+        Array.Clear(Insured);
+        if (coup.Barred && Deals < Most && Enumerable.Range(0, N).Any(p => Held(p) > 0)) Answering = true;
+        else NextDeal();
     }
 
     private void NextDeal()
