@@ -197,6 +197,7 @@ dotnet test tests/BoardGames.Tests
 | Scopa | `ScopaRules` (on `FishingRules`) | Two to four players; 40 Latin cards; Scopa with the primiera, Escoba where cards make fifteen, napola, an ace that takes all, and Scopone | 25×25 (20×15 shown: calls, table, hands) |
 | Chkobba | `ChkobbaRules` (on `FishingRules`) | Two to four players; Scopa with 40 French cards and a cut card to keep or lay down, queen 8, jack 9, a point for the most sevens, to 21 | 25×25 (20×15 shown: calls, table, hands) |
 | Casino | `CasinoRules` (on `FishingRules`) | Two to four players; captures, sums, single and multiple builds; sweeps, the Samoan match of one deal each and Royal Casino as rule sets | 25×25 (20×15 shown: calls, table, hands) |
+| Mus | `MusRules` (on `CardRules`) | Four or six players in two teams. Four, eight or ten kings, single game or best of three. Juego Real with four or eight kings. | 25×25 (20×15 shown) |
 | Durak | `DurakRules` (on `CardRules`) | Two to six players each for themselves, or two teams; throwing in, passing on and showing a trump; the six of trumps swaps for the turned card | 25×25 (20×15 shown: calls, table, hands) |
 | Zsírozás | `ZsirRules` (on `CardRules`) | Two to four players; 32 German cards; tricks taken by the last matching card or a seven; Sedma, also with wild eights, as rule sets | 25×25 (20×15 shown: calls, table, hands) |
 | Murlan | `MurlanRules` (on `ClimbingRules`) | Four players; 54 cards; singles, pairs, triples, runs of five and fours of a kind; a card given up after each hand | 25×25 (20×15 shown: calls, table, hands) |

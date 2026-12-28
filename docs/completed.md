@@ -4,6 +4,8 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Mus, ten kings and six players** (2026-12-28): Eibar's two jokers, each fixed as a king or an ace when hands open, and two teams of three.
+- [x] **Mus, fresh cards went to the wrong hand** (2026-12-28): a discard replaced the next player's cards. New games are right; games already under way keep the old behaviour so that their moves replay the same.
 - [x] **Reviews that could look ahead for ever** (2026-12-28): in Under the Log a side whose opponent is shut in may move to and fro without end. No line goes past 150 moves now, in any game.
 - [x] **Reviewing a game between computers** (2026-12-28): the next game waits until you press Resume. It used to start during the review, which then showed up on a later game with as many moves.
 - [x] **Game review for Highstead** (2026-12-28), for two players: missed wins and blunders, in both rule sets.
