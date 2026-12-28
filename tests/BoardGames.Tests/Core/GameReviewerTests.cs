@@ -78,7 +78,7 @@ public class GameReviewerTests
     [InlineData(GameType.Go, false)]         // passes, and won on the count
     [InlineData(GameType.Shogi, true)]       // promoting is a button, which the search presses too
     [InlineData(GameType.Mancala, true)]
-    [InlineData(GameType.Senterej, true)]    // the werera's buttons are also moves
+    [InlineData(GameType.Senterej, true)]    // once its opening rush is over
     [InlineData(GameType.Bao, false)]        // a turn of several choices
     [InlineData(GameType.Yote, true)]
     [InlineData(GameType.KnowYourOnions, false)] // a quiz
@@ -317,124 +317,90 @@ public class GameReviewerTests
         Assert.Equal(ReviewVerdict.MissedWin, review.Verdict);
     }
 
-    // ── Senterej ─────────────────────────────────────────────────────
+    // ── Senterej: only once the opening rush, the werera, is over ────
 
-    private static (SenterejRules Rules, Board Board) Senterej()
+    private static readonly SenterejRules Senterej = new();
+
+    /// <summary>A position by piece letters and squares, such as "Ka1 Rd4"; H is a horse.</summary>
+    private static Board SenterejBoard(string x, string o, bool werera = false)
     {
-        var rules = new SenterejRules();
         var board = new Board(new BoardConfiguration(8, 8));
-        rules.InitializeBoard(board);
-        for (int i = 0; i < 64; i++) board.UndoMove(i);
-        return (rules, board);
+        foreach (var (side, pieces) in new[] { (Player.X, x), (Player.O, o) })
+            foreach (var piece in pieces.Split(' '))
+            {
+                board.MakeMove(Sq(piece[1..]), side, piece[0] switch { 'K' => PieceType.King, 'R' => PieceType.Rook, 'H' => PieceType.Knight, _ => PieceType.Pawn });
+                if (piece[0] == 'K') board.SetCount(Sq(piece[1..]), werera ? 1 : 0);
+            }
+        Assert.Equal(werera, Senterej.InWerera(board));
+        return board;
     }
 
-    private static void SenterejPiece(Board board, string square, Player side, PieceType piece)
+    private static MoveReview? ReviewSenterej(Board board, string from, string to) =>
+        new GameReviewer(Senterej) { TimeLimit = Patient }.ReviewMove(0, board, Player.X, (Sq(from), Sq(to)));
+
+    /// <summary>Rh6 mates: the other rook holds the g-file and the king g7 and h7. Taking the horse lets a rook go instead.</summary>
+    [Fact]
+    public void Senterej_AMissedMate_IsAMissedWin_UnlessALastPieceIsBeingCounted()
     {
-        board.MakeMove(Sq(square), side, piece);
-        if (piece == PieceType.King) board.SetCount(Sq(square), 0);
+        var board = SenterejBoard("Kf6 Rg6 Rg1", "Kh8 Ra8 Ha1");
+        Assert.Null(ReviewSenterej(board, "g6", "h6"));
+        var review = ReviewSenterej(board, "g1", "a1")!;
+        Assert.Equal((ReviewVerdict.MissedWin, 1), (review.Verdict, review.WinIn));
+
+        // With one piece left the game may be drawn already by the time of a mate, which only its history tells.
+        Assert.Null(ReviewSenterej(SenterejBoard("Kf6 Rg6 Rg1", "Kh8 Ra8"), "g1", "a1"));
     }
 
     [Fact]
-    public void Senterej_MateInOneMissedAfterWerera_IsAMissedWin()
+    public void Senterej_ARookLeftToBeTaken_IsALoss_ButNotInTheWerera()
     {
-        // K+Q+R is not the lone-piece case: Qg7 is mate against the bare king.
-        var (rules, board) = Senterej();
-        SenterejPiece(board, "f6", Player.X, PieceType.King);
-        SenterejPiece(board, "g6", Player.X, PieceType.Rook);
-        SenterejPiece(board, "g1", Player.X, PieceType.Rook);
-        SenterejPiece(board, "f6", Player.X, PieceType.King);
-        SenterejPiece(board, "h8", Player.O, PieceType.King);
-        SenterejPiece(board, "a8", Player.O, PieceType.Rook);
-        SenterejPiece(board, "a7", Player.O, PieceType.Bishop);
-        var reviewer = new GameReviewer(rules) { TimeLimit = Patient };
-
-        var mate = board.Clone();
-        rules.ExecuteMove(mate, Sq("g6"), Sq("h6"), Player.X);
-        Assert.Equal(GameResult.XWins, rules.CheckResult(mate, Player.O));
-        Assert.Null(reviewer.ReviewMove(0, board, Player.X, (Sq("g6"), Sq("h6"))));
-        var missed = reviewer.ReviewMove(0, board, Player.X, (Sq("g6"), Sq("g7")))!;
-        Assert.Equal((ReviewVerdict.MissedWin, 1), (missed.Verdict, missed.WinIn));
-    }
-
-    [Fact]
-    public void Senterej_SoundMove_GivesNoVerdict()
-    {
-        var (rules, board) = Senterej();
-        SenterejPiece(board, "f1", Player.X, PieceType.King);
-        SenterejPiece(board, "e1", Player.X, PieceType.Rook);
-        SenterejPiece(board, "a1", Player.X, PieceType.Bishop);
-        SenterejPiece(board, "c3", Player.X, PieceType.Knight);
-        SenterejPiece(board, "f8", Player.O, PieceType.King);
-
-        Assert.Null(new GameReviewer(rules) { TimeLimit = Patient }.ReviewMove(0, board, Player.X, (Sq("c3"), Sq("d5"))));
-    }
-
-    [Fact]
-    public void Senterej_DuringWerera_MoveDoneAndTakeBackHaveNoVerdict()
-    {
-        var rules = new SenterejRules();
-        var board = new Board(new BoardConfiguration(8, 8));
-        rules.InitializeBoard(board);
-
-        // This ordinary-looking rook move would be a loss after the rush, but there is no whole-turn verdict here.
-        rules.ExecuteMove(board, Sq("g1"), Sq("f3"), Player.X);
-        var reviewer = new GameReviewer(rules) { TimeLimit = Patient };
-        Assert.Null(reviewer.ReviewMove(0, board, Player.X, (Sq("g1"), Sq("f3"))));
-        Assert.Null(reviewer.ReviewMove(0, board, Player.X, (SenterejRules.DoneFrom, 0)));
-        Assert.Null(reviewer.ReviewMove(0, board, Player.X, (SenterejRules.BackFrom, 0)));
-    }
-
-    [Fact]
-    public void Senterej_LonePieceHistoryCanPreventAFalseWinClaim()
-    {
-        // A lone piece can make the game draw after its seven moves, but the review search gets no history.
-        var (rules, board) = Senterej();
-        SenterejPiece(board, "f6", Player.X, PieceType.King);
-        SenterejPiece(board, "g6", Player.X, PieceType.Queen);
-        SenterejPiece(board, "h8", Player.O, PieceType.King);
-
-        Assert.True(rules.InWerera(board) == false);
-        Assert.Null(new GameReviewer(rules) { TimeLimit = Patient }.ReviewMove(0, board, Player.X, (Sq("g6"), Sq("h7"))));
-    }
-
-    [Fact]
-    public void Senterej_WholeGame_NoWereraVerdicts_EasySlipsMoreThanMedium()
-    {
-        int easy = 0, medium = 0;
-        // One whole fixed-seed game keeps this exhaustive review under 30 seconds.
-        for (int seed = 1; seed <= 1; seed++)
+        const string x = "Ka1 Rd4 Hg1", o = "Kh8 Rh5 Ha5"; // the rook on h5 looks along the fifth row
+        var review = ReviewSenterej(SenterejBoard(x, o), "d4", "d5")!;
+        Assert.Equal((ReviewVerdict.Loss, "a rook"), (review.Verdict, review.Cost));
+        var rush = SenterejBoard(x, o, werera: true);
+        Assert.Null(ReviewSenterej(rush, "d4", "d5"));
+        // Nor for the rush's two buttons.
+        Senterej.ExecuteMove(rush, Sq("d4"), Sq("d3"), Player.X);
+        foreach (int button in new[] { SenterejRules.DoneFrom, SenterejRules.BackFrom })
         {
-            var rules = new SenterejRules(new Random(seed));
-            var board = new Board(new BoardConfiguration(8, 8));
-            rules.InitializeBoard(board);
-            var positions = new List<Board> { board.Clone() };
-            var history = new List<int>();
-            var movers = new List<Player>();
-            var mover = Player.X;
-
-            for (int k = 0; k < 300 && rules.CheckResult(board, mover) == GameResult.InProgress; k++)
-            {
-                int move = rules.ChooseAiMove(board, mover, mover == Player.X ? Difficulty.Medium : Difficulty.Easy, positions)!.Value;
-                history.Add(move);
-                movers.Add(mover);
-                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, mover);
-                positions.Add(board.Clone());
-
-                var other = mover == Player.X ? Player.O : Player.X;
-                if (rules.GetAvailableMoves(board, other).Count == 0 && rules.GetAvailableMoves(board, mover).Count > 0)
-                    continue;
-                mover = other;
-            }
-
-            Assert.NotEmpty(history);
-            var found = new GameReviewer(rules) { TimeLimit = TimeSpan.FromMilliseconds(200) }
-                .Review(history, movers, i => (positions[i], movers[i]));
-            foreach (var review in found)
-            {
-                Assert.False(rules.InWerera(positions[review.MoveIndex]));
-                if (review.Mover == Player.X) medium++; else easy++;
-            }
+            Assert.Contains(Senterej.GetActions(rush, Player.X), a => a.From == button);
+            Assert.Null(new GameReviewer(Senterej) { TimeLimit = Patient }.ReviewMove(1, rush, Player.X, (button, 0)));
         }
+    }
+
+    [Fact]
+    public void Senterej_AMissedCapture_NamesTheHorse()
+    {
+        var board = SenterejBoard("Ka1 Rd4 Hg1", "Kh8 Rb8 Hd7"); // nothing guards d7
+        Assert.Null(ReviewSenterej(board, "d4", "d7"));
+        var review = ReviewSenterej(board, "g1", "h3")!;
+        Assert.Equal((ReviewVerdict.MissedGain, "a horse"), (review.Verdict, review.Cost));
+    }
+
+    /// <summary>The first 80 moves of a game: the rush, where nothing is said, and the play after it.</summary>
+    [Fact]
+    public void Senterej_InARealGame_EasySlipsMoreThanMedium_AndTheWereraIsLeftAlone()
+    {
+        var rules = new SenterejRules(new Random(7));
+        var board = new Board(new BoardConfiguration(8, 8));
+        rules.InitializeBoard(board);
+        List<int> history = [];
+        List<Player> movers = [];
+        List<Board> positions = [board.Clone()];
+        var mover = Player.X;
+        while (history.Count < 80 && rules.CheckResult(board, mover) == GameResult.InProgress)
+        {
+            int move = rules.ChooseAiMove(board, mover, mover == Player.O ? Difficulty.Medium : Difficulty.Easy, positions)!.Value;
+            history.Add(move); movers.Add(mover);
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, mover);
+            positions.Add(board.Clone());
+            var other = mover == Player.X ? Player.O : Player.X;
+            if (rules.GetAvailableMoves(board, other).Count > 0) mover = other; // in the rush a turn is several moves
+        }
+        Assert.True(rules.InWerera(positions[1]) && !rules.InWerera(board));
+        var found = new GameReviewer(rules) { TimeLimit = Patient }.Review(history, movers, i => (positions[i], movers[i]));
+        Assert.DoesNotContain(found, r => rules.InWerera(positions[r.MoveIndex]));
+        int medium = found.Count(r => r.Mover == Player.O), easy = found.Count - medium;
         Assert.True(easy > medium, $"Easy {easy}, Medium {medium}");
     }
 

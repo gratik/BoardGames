@@ -125,14 +125,13 @@ public sealed class GameReviewer(IGameRules rules)
     /// <summary>The verdict on one move, or null if it was fine (or the search couldn't tell in time).</summary>
     public MoveReview? ReviewMove(int index, Board board, Player mover, (int From, int To) played)
     {
-        // Werera moves are parts of one opening turn, so the search has no whole-turn verdict to stand on.
-        if (rules is SenterejRules senterej && senterej.InWerera(board)) return null;
+        if (rules is SenterejRules senterej && !senterej.CanLookAhead(board)) return null;
         string playedText = Describe(board, played, mover);
         try
         {
             // A missed win: a forced win in 1 (or 2) was there, and the move played keeps none.
             Begin(NodeBudget, TimeLimit);
-            for (int k = 1; k <= 2 && _scale?.WonOnCount != true && !(rules is SenterejRules && LoneSenterejPiece(board)); k++)
+            for (int k = 1; k <= 2 && _scale?.WonOnCount != true; k++)
             {
                 _nodes = 0;
                 var win = Moves(board, mover).FirstOrDefault(m => WinsWith(board, mover, m, k), None);
@@ -243,10 +242,7 @@ public sealed class GameReviewer(IGameRules rules)
                 if (better == None) return null;
                 string betterText = Describe(board, better, mover);
                 (_aimDepth, _aim) = (depth, best);
-                if (best >= Decided)
-                    return scale.WonOnCount || rules is SenterejRules && LoneSenterejPiece(board)
-                        ? null
-                        : new MoveReview(index, mover, ReviewVerdict.MissedWin, playedText, betterText);
+                if (best >= Decided) return scale.WonOnCount ? null : new MoveReview(index, mover, ReviewVerdict.MissedWin, playedText, betterText);
                 if (lost) return new MoveReview(index, mover, ReviewVerdict.LetWinSlip, playedText, betterText, threat);
                 if (!scale.Counts) return new MoveReview(index, mover, ReviewVerdict.WorsePosition, playedText, betterText, Cost: scale.Words(best - got));
                 int dropped = Math.Min(best, now) - got, missed = best - Math.Max(got, now);
@@ -360,19 +356,6 @@ public sealed class GameReviewer(IGameRules rules)
             foreach (var a in actions.GetActions(b, p))
                 if (!list.Contains((a.From, a.To))) list.Add((a.From, a.To));
         return list;
-    }
-
-    private static bool LoneSenterejPiece(Board board)
-    {
-        foreach (var side in new[] { Player.X, Player.O })
-        {
-            int pieces = 0;
-            for (int i = 0; i < board.CellCount; i++)
-                if (board[i] == side && board.GetPiece(i) is not (PieceType.King or PieceType.Pawn or PieceType.None))
-                    pieces++;
-            if (pieces == 1) return true;
-        }
-        return false;
     }
 
     /// <summary>Half-way through a turn of two moves: Yoté's jump, with the second piece still to take.</summary>

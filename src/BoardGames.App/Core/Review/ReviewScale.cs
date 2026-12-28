@@ -59,10 +59,7 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         }) { Plain = true },
         // Chess's older relatives, at the worth their own engine gives each piece.
         [GameType.Shatranj] = ChessKin(queen: 180, elephant: 140, "a ferz", "an elephant"),
-        [GameType.Senterej] = ChessKin(queen: 180, elephant: 140, "a ferz", "an elephant") with
-        {
-            When = (r, b, _) => r is SenterejRules senterej && !senterej.InWerera(b),
-        },
+        [GameType.Senterej] = ChessKin(queen: 180, elephant: 140, "a ferz", "an elephant", "a horse"),
         [GameType.Makruk] = ChessKin(queen: 180, elephant: 270, "a met", "a khon"),
         [GameType.Shatar] = ChessKin(queen: 800, elephant: 0, "a bers", ""),
         [GameType.Sittuyin] = ChessKin(queen: 180, elephant: 270, "a general", "an elephant") with { When = (_, b, _) => !SittuyinRules.Placing(b) },
@@ -163,10 +160,10 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
     private static ReviewScale Pieces(Func<IGameRules, Board, Player, int> score, string one, string many, int depth = 2) =>
         new(score, 100, v => Count(v, 100, one, many), depth);
 
-    private static ReviewScale ChessKin(int queen, int elephant, string queenName, string elephantName)
+    private static ReviewScale ChessKin(int queen, int elephant, string queenName, string elephantName, string knightName = "a knight")
     {
         // Names the piece nearest in worth to the difference.
-        List<(int Worth, string Name)> names = [(100, "a pawn"), (queen, queenName), (elephant, elephantName), (350, "a knight"), (600, "a rook")];
+        List<(int Worth, string Name)> names = [(100, "a pawn"), (queen, queenName), (elephant, elephantName), (350, knightName), (600, "a rook")];
         return new(Material(t => t switch
         {
             PieceType.Pawn => 100, PieceType.Rook => 600, PieceType.Knight => 360, PieceType.Bishop => 340, PieceType.Queen => queen, PieceType.Elephant => elephant, _ => 0,
