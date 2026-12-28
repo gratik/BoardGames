@@ -13,7 +13,6 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 - [ ] **Homeworlds, Hard against Hard for two** (found 28 December 2026, after the fix for games that wander): two trial games, one in each of the first two rule sets (rules seed 3), were still going after about 1,200 moves, when the trial stopped. Not looked into: they may end later. Hard against Medium and Medium against Medium do end.
 - [ ] **Online, a watcher who reloads the page** drops out of the room and has to open the invite link again (seen on 28 December 2026 in several games). Players come back to their seats.
-- [ ] **Kalik, name plates** overlap when beans lie close together near the hole (seen on 28 December 2026 with five players).
 
 ## Improvements
 
