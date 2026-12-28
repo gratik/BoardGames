@@ -1893,6 +1893,62 @@ function paintWat(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#b08a5a'], [1, '#7a5a3a']]);
 }
 
+/** Pi Deng: evening on the Mekong in Laos, with limestone hills, a temple whose roofs sweep low, stilt houses and long boats. */
+function paintMekong(ctx) {
+    const r = rng(1560), shore = HORIZON - 58;
+    vgrad(ctx, 0, HORIZON, [[0, '#4f6fa0'], [0.45, '#d79a86'], [0.8, '#f6c98a'], [1, '#fbe2b4']]);
+    glowDot(ctx, 1240, shore - 96, 190, 'rgba(255, 226, 160, 0.85)'); blob(ctx, 1240, shore - 96, 30, 30, '#fff0c8');
+    // Steep, round-topped hills, one row behind the other.
+    for (const [low, high, colour] of [[120, 120, '#a88a9c'], [70, 90, '#75708a'], [34, 50, '#4a5a5c']]) {
+        ctx.fillStyle = colour;
+        for (let x = -60; x < PANO_W + 60; x += 70 + r() * 50) blob(ctx, x, shore, 62 + r() * 44, low + r() * high, colour);
+    }
+    ctx.fillStyle = '#35502f'; ctx.fillRect(0, shore - 16, PANO_W, 20);
+    for (let k = 0; k < 110; k++) blob(ctx, r() * PANO_W, shore - 14 - r() * 10, 16 + r() * 16, 12 + r() * 12, k % 2 ? '#3a5c34' : '#2f4c2c');
+    // The temple: three roofs, each sweeping lower than the last, with gold along the edges and a gilded front.
+    const hx = 640, base = shore + 2;
+    ctx.fillStyle = '#efe4d0'; ctx.fillRect(hx - 92, base - 62, 184, 62);
+    ctx.fillStyle = '#c8922e'; for (const dx of [-70, -28, 14, 56]) ctx.fillRect(hx + dx, base - 54, 14, 54);
+    ctx.fillStyle = '#6e2018'; ctx.fillRect(hx - 9, base - 40, 18, 40);
+    for (const [half, foot, top] of [[150, 40, 128], [116, 74, 158], [82, 108, 190]]) {
+        ctx.beginPath(); ctx.moveTo(hx, base - top);
+        ctx.quadraticCurveTo(hx + half * 0.4, base - foot - 18, hx + half, base - foot); ctx.lineTo(hx - half, base - foot);
+        ctx.quadraticCurveTo(hx - half * 0.4, base - foot - 18, hx, base - top);
+        ctx.fillStyle = '#8c3a28'; ctx.fill(); ctx.strokeStyle = '#e2b045'; ctx.lineWidth = 4; ctx.stroke();
+        for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(hx + s * half, base - foot); ctx.quadraticCurveTo(hx + s * (half + 12), base - foot, hx + s * (half + 14), base - foot - 14); ctx.stroke(); }
+    }
+    ctx.fillStyle = '#e2b045'; for (let k = -2; k <= 2; k++) ctx.fillRect(hx + k * 7 - 1.5, base - 206 + Math.abs(k) * 7, 3, 18);
+    // A golden stupa, square below and drawn up to a point.
+    const sx = 1560;
+    ctx.fillStyle = '#c8922e'; ctx.fillRect(sx - 80, base - 26, 160, 26); ctx.fillStyle = '#d9a63a'; ctx.fillRect(sx - 58, base - 50, 116, 26);
+    ctx.beginPath(); ctx.moveTo(sx - 42, base - 48); ctx.quadraticCurveTo(sx - 40, base - 108, sx - 9, base - 122); ctx.lineTo(sx, base - 210); ctx.lineTo(sx + 9, base - 122); ctx.quadraticCurveTo(sx + 40, base - 108, sx + 42, base - 48); ctx.fill();
+    for (const dx of [-68, -50, 50, 68]) { ctx.beginPath(); ctx.moveTo(sx + dx - 6, base - 26); ctx.lineTo(sx + dx, base - 74); ctx.lineTo(sx + dx + 6, base - 26); ctx.fill(); }
+    // Wooden houses on stilts, with lamps lit.
+    for (const x of [110, 290, 900, 1060, 1360, 1800]) {
+        const wide = 104 + r() * 22, floor = base - 32;
+        ctx.fillStyle = '#4a3220'; for (let k = 0; k < 5; k++) ctx.fillRect(x + 4 + k * (wide - 12) / 4, floor, 5, 40);
+        ctx.fillStyle = '#7a5232'; ctx.fillRect(x, floor - 44, wide, 48);
+        ctx.fillStyle = 'rgba(40, 24, 12, 0.3)'; for (let k = 1; k < 9; k++) ctx.fillRect(x + k * wide / 9, floor - 44, 2, 48);
+        ctx.fillStyle = '#ffd98a'; ctx.fillRect(x + 18, floor - 32, 16, 20); ctx.fillRect(x + wide - 36, floor - 32, 16, 20);
+        ctx.fillStyle = '#5a3a28'; ctx.beginPath(); ctx.moveTo(x - 16, floor - 40); ctx.lineTo(x + wide / 2, floor - 92); ctx.lineTo(x + wide + 16, floor - 40); ctx.fill();
+        glowDot(ctx, x + 26, floor - 22, 40, 'rgba(255, 206, 120, 0.35)');
+    }
+    for (const x of [230, 470, 830, 1210, 1700, 1980]) {
+        const top = base - 130 - r() * 40;
+        ctx.strokeStyle = '#4a3524'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x, base); ctx.quadraticCurveTo(x + 14, (base + top) / 2, x + 6, top); ctx.stroke();
+        ctx.strokeStyle = '#2f5230'; ctx.lineWidth = 6;
+        for (let k = 0; k < 8; k++) { const a = -Math.PI * 1.1 + k / 7 * Math.PI * 1.2; ctx.beginPath(); ctx.moveTo(x + 6, top); ctx.quadraticCurveTo(x + 6 + Math.cos(a) * 32, top + Math.sin(a) * 34 - 8, x + 6 + Math.cos(a) * 58, top + Math.sin(a) * 30 + 16); ctx.stroke(); }
+    }
+    // The river, with the evening light on it, and long boats.
+    vgrad(ctx, shore + 4, HORIZON, [[0, '#d9a678'], [1, '#8f7468']]);
+    for (let k = 0; k < 150; k++) { ctx.fillStyle = k % 3 ? 'rgba(255, 236, 196, 0.35)' : 'rgba(80, 60, 70, 0.25)'; ctx.fillRect(r() * PANO_W, shore + 8 + r() * 46, 20 + r() * 46, 2); }
+    for (const [x, y] of [[420, 26], [980, 38], [1480, 30], [1880, 42]]) {
+        ctx.fillStyle = '#3f2a1c'; ctx.beginPath(); ctx.moveTo(x - 74, shore + y - 8); ctx.quadraticCurveTo(x, shore + y + 14, x + 78, shore + y - 12); ctx.quadraticCurveTo(x, shore + y + 2, x - 74, shore + y - 8); ctx.fill();
+        ctx.fillStyle = '#8a5a34'; ctx.fillRect(x - 26, shore + y - 18, 54, 4); ctx.fillStyle = '#3f2a1c'; for (const dx of [-22, 22]) ctx.fillRect(x + dx, shore + y - 16, 3, 16);
+    }
+    vgrad(ctx, HORIZON, PANO_H, [[0, '#8a6242'], [1, '#5a3e2a']]);
+}
+
 /** Toguz Korgool: a summer pasture (jailoo) below the Tian Shan, with yurts and grazing horses. */
 function paintSteppe(ctx) {
     const r = rng(81);
@@ -3051,6 +3107,7 @@ const ENVIRONMENTS = {
     Scopa: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },
     Chkobba: { pano: paintMajlis, floor: 'rug', nearTiles: 1.5, horizon: 0.44, panoX: 300, fog: '#3a2a1c', sun: '#ffd9a0', hemi: '#ffe6c4', ground: '#4a2a18' },
     Casino: { pano: paintHawaii, floor: 'rakedSand', nearTiles: 1.6, horizon: 0.44, panoX: 200, fog: '#f6d6b4', sun: '#fff0d4', hemi: '#ffeede', ground: '#c8a878' },
+    PiDeng: { pano: paintMekong, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 420, fog: '#f0c49a', sun: '#ffe6c0', hemi: '#ffe8d0', ground: '#7a5638' },
     Durak: { pano: paintLonghall, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 300, fog: '#1c1008', sun: '#ffc98f', hemi: '#ffd9b0', ground: '#1c1008', extras: 'fire' },
     Zsir: { pano: paintTavern, floor: 'darkWood', nearTiles: 1.2, horizon: 0.42, panoX: 520, fog: '#2a1a10', sun: '#ffd7a0', hemi: '#ffe2c0', ground: '#2a1a10', extras: 'fire' },
     Murlan: { pano: paintCountryPub, floor: 'flagstone', nearTiles: 1.4, horizon: 0.44, panoX: 500, fog: '#cdb88a', sun: '#ffe0b0', hemi: '#f6e0c0', ground: '#4a3020' },

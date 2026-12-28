@@ -32,6 +32,7 @@ window.bgAmbience = (function () {
         Scopa: 'room',
         Chkobba: 'shore',
         Casino: 'shore',
+        PiDeng: 'garden',
         Durak: 'fireside',
         Zsir: 'room',
         Murlan: 'room',

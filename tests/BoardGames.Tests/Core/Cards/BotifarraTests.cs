@@ -271,6 +271,33 @@ public class BotifarraTests
     }
 
     [Fact]
+    public void AHandIsWorth72Points_AndNeitherSideIsFavoured()
+    {
+        int first = 0, games = 60;
+        for (int seed = 0; seed < games; seed++)
+        {
+            var rules = new BotifarraRules(new Random(seed));
+            var board = Board(4, 2);
+            rules.InitializeBoard(board);
+            while (rules.CheckResult(board) == GameResult.InProgress)
+            {
+                var before = Read(board);
+                var player = (Player)(before.Turn + 1);
+                int move = rules.ChooseAiMove(board, player, Difficulty.Medium)!.Value;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, player);
+                var after = Read(board);
+                if (before.Stage != TrickRules.PlayStage || after.Stage != CardRules.DealStage) continue;
+                int ours = TrickRules.PointsOf(after, 0) + TrickRules.PointsOf(after, 2), theirs = TrickRules.PointsOf(after, 1) + TrickRules.PointsOf(after, 3);
+                Assert.Equal(72, ours + theirs);
+                Assert.Equal(Math.Max(0, ours - 36) * BotifarraRules.Worth(after), after.Score(0) - before.Score(0));
+                Assert.Equal(Math.Max(0, theirs - 36) * BotifarraRules.Worth(after), after.Score(1) - before.Score(1));
+            }
+            if (rules.CheckResult(board) == Player.X.WinFor()) first++;
+        }
+        Assert.InRange(first, 15, 45);
+    }
+
+    [Fact]
     public void ThreeSeedsFinishAllVariantsWithinAMoveCap()
     {
         for (int variant = 0; variant < 3; variant++)

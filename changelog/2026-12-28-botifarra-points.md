@@ -1,0 +1,1 @@
+- Fixed: Botifarra now counts the point for each trick, so a hand is worth its 72 points. Without it the second side won nearly every match

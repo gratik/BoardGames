@@ -174,5 +174,6 @@ public enum GameType
     Konter,
     Kharbga,
     Kwin,
-    Botifarra
+    Botifarra,
+    PiDeng
 }
