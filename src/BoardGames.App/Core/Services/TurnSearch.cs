@@ -33,7 +33,7 @@ internal static class TurnSearch
     public const int Won = 100_000;
     private const int Infinity = 10_000_000;
 
-    public static TMove Best<TPosition, TMove>(TPosition start, int depth, long limitMs, Random random) where TPosition : ITurnPosition<TPosition, TMove>
+    public static TMove Best<TPosition, TMove>(TPosition start, int depth, long limitMs, Random random, int? nodeLimit = null) where TPosition : ITurnPosition<TPosition, TMove>
     {
         var moves = new List<TMove>(start.Moves());
         if (moves.Count == 1) return moves[0];
@@ -42,7 +42,7 @@ internal static class TurnSearch
         after.Sort((a, b) => a.Value.CompareTo(b.Value)); // equal moves in any order
 
         int sign = start.FirstToMove ? 1 : -1;
-        var search = new Run<TPosition, TMove>(limitMs);
+        var search = new Run<TPosition, TMove>(limitMs, nodeLimit);
         var best = after[0].Move;
         for (int d = 1; d <= depth; d++)
         {
@@ -66,7 +66,7 @@ internal static class TurnSearch
         return best;
     }
 
-    private sealed class Run<TPosition, TMove>(long limitMs) where TPosition : ITurnPosition<TPosition, TMove>
+    private sealed class Run<TPosition, TMove>(long limitMs, int? nodeLimit) where TPosition : ITurnPosition<TPosition, TMove>
     {
         private readonly Stopwatch _clock = Stopwatch.StartNew();
         private int _nodes;
@@ -75,7 +75,8 @@ internal static class TurnSearch
         /// <summary>The position's value for the first side.</summary>
         public int Value(TPosition position, int depth, int alpha, int beta)
         {
-            if ((++_nodes & 127) == 0 && _clock.ElapsedMilliseconds > limitMs) OutOfTime = true;
+            _nodes++;
+            if (nodeLimit is int limit ? _nodes > limit : (_nodes & 127) == 0 && _clock.ElapsedMilliseconds > limitMs) OutOfTime = true;
             if (OutOfTime) return 0;
             if (depth <= 0 || position.IsOver)
             {
