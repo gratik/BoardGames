@@ -62,25 +62,18 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 187 of 196 countries have a game, 9 to go ([world-coverage.md](world-coverage.md)). What is known about each is in the next section.
+- [ ] **Fill the gaps** — 192 of 196 countries have a game, 4 to go ([world-coverage.md](world-coverage.md)). What is known about each is in the next section.
 - [ ] **Dates still to research:** 43 entries have no recorded year, so they sit in the undated group at the end. Searched on 27 December 2026 without a reliable first record: Janggi, Shatar, Mū Tōrere, Morabaraba, Sueca, Briscola (its French parent Brusquembille has rules from 1718), Pyramid, Bulls and Cows. Leads: La Loubère's book on Siam (1691) for Makruk, whose text has not been checked; Richard Jobson (1623) for mancala in West Africa; Skeat (1900) for congkak. Fill in `Year` in `GameOrigins` and the source in `GameSources.Dates`.
 
-## The 9 countries still without a game
+## The 4 countries still without a game
 
-A game counts for every country where it is traditionally played (Barry's choice). A source is needed before a game is built or a country counted.
+A game counts for every country where it is traditionally played (Barry's choice). Where the rules are uncertain, the history page says how sure we are and why (Barry, 28 December 2026). Sources, rules, gaps and suggestions for each: [nine-countries.md](nine-countries.md).
 
-Leads to follow:
-
-- [ ] **Laos**: *pi deng* (red cards), a fishing game to 105 points. One family's rules found (klaxonklaxoff.github.io/pi-deng.html); a second source is needed. Ouk Chatrang covers Cambodia only.
-- [ ] **Chad**: pagat.com names five card games (Arbatchar, Bassara, Challate, Konkane 10, Koss) but has no rules for them. No source found that Dara is played there.
-
-Searched on 27 December 2026 without finding a game with rules that is tied to the country:
-
-- [ ] **Timor-Leste**: *kalik*, shooting beans at a hole or at standing beans, is described by a study for the National University and GIZ (2021) and at traditionalsports.org, but how hits score differs between its five forms and isn't written down in full. None found for Sueca.
-- [ ] **Monaco**: the Comité des Traditions names only the *pignata*, a pot broken blindfold. No source for Briscola, morra or another game.
-- [ ] **Kiribati**: only the ball game *oreano*. Grimble's and Koch's books on the Gilbert Islands aren't online.
-- [ ] **Vanuatu**: sand drawing is an art, not a game with a winner. Nothing on *lafo* or bean games in Futuna, Aniwa or Tanna.
-- [ ] **Micronesia, Marshall Islands, Nauru**: only sports and children's chasing games. Pollex has no disc game for Nukuoro or Kapingamarangi.
+- [ ] **Timor-Leste**: Kalik, shooting beans at a hole and at each other.
+- [ ] **Vanuatu**: Tika, reeds dashed on the ground to fly as far as they can.
+- [ ] **Laos**: Pi deng, a fishing game for red cards.
+- [ ] **Monaco**: Trente et quarante, if Barry is happy with a casino game.
+- [ ] **Kiribati and Nauru** are counted for checkers; their card race for partners comes as a rule set of Knockabout.
 - [ ] **Solomon Islands**: counted for Lafo through Tikopia's *tupe*. Rolf Kuschel's "Games on a Polynesian Outlier Island" (*Journal of the Polynesian Society* 84, 1975) describes Bellona's games in full, but neither bellona.dk nor the journal's site could be reached; a game of its own could come from there.
 
 ## Modern and popular games

@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Five more countries on the map** (2026-12-28): the Marshall Islands, Kiribati, Nauru and Micronesia for checkers with Russian rules, Chad for Dara. The two history pages say how sure we are. Research for all nine: [nine-countries.md](nine-countries.md).
 - [x] **Truco for six players** (2026-12-28): two teams of three in Argentina's rule sets, after pagat.com. Hands for all six take turns with rounds of three duels, in which the shared card table lets four seats sit out (`CardTable.SitOut`).
 - [x] **Truco, longer bidding and matches** (2026-12-28): in Argentina's rule sets Envido and Real envido can be raised again and again, and a fourth rule set plays the best of three games.
 - [x] **Mus partner signals** (2026-12-28): Two eight-kings games for four or six players let partners signal after the first hand. The other side catches one signal in four (our choice). Computers signalling whenever they held something good lost stones on Hard (about 4,000 over 20,000 hands), because a caught signal cost more than a private one won. Leaving duples unsignalled brought that close to even (about 500 down on Hard and 230 up on Medium, both within the noise). Hard still beats Medium.

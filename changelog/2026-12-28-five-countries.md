@@ -1,0 +1,1 @@
+- New: The Marshall Islands, Kiribati, Nauru, Micronesia and Chad are on the world map, for games you can play here. The history of Draughts and Dara tells how sure we are
