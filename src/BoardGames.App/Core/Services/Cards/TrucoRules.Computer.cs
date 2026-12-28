@@ -20,6 +20,7 @@ public sealed partial class TrucoRules
         var h = t.Hands[me];
         bool hard = level == Difficulty.Hard, easy = level == Difficulty.Easy;
         if (t.Stage == FlorStage) return DecideFlor(t, moves, easy, rng);
+        if (moves.Contains(Signal) && ShouldComputerSignal(t, me)) return Signal;
         int need = Target(t) - t.Score(side), danger = Target(t) - t.Score(1 - side);
         if (moves.Contains(Envido) && t.Stage != Compare)
         {
@@ -105,12 +106,26 @@ public sealed partial class TrucoRules
                         for (int j = used[s]; j < 3; j++)
                         {
                             int k = rng.Next(end);
+                            if (j == used[s])
+                            {
+                                var sign = HeardForViewer(t, s, me);
+                                if (sign != TrucoSignal.None)
+                                    for (int p = 0; p < end; p++)
+                                        if (SignForCard(pool[p]) == sign)
+                                        {
+                                            k = p;
+                                            break;
+                                        }
+                            }
                             hand[j] = pool[k];
                             pool[k] = pool[--end];
                             pool[end] = hand[j];
                         }
                     value = Points(hand[0], hand[1], hand[2]);
+                    var heard = HeardForViewer(t, s, me);
+                    bool signalFits = heard == TrucoSignal.None || FitsSignal(t, s, hand, heard);
                     bool fits = said > 0 ? value == said - 1 : leadingSide == s % 2 || value <= spoken;
+                    fits &= signalFits;
                     if (said == 0 || fits && (s + 1 == n[Best] ? value == n[WinningValue] : value <= n[WinningValue]))
                     {
                         left = end;

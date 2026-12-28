@@ -41,6 +41,7 @@ public sealed record BoardSceneState
 
     /// <summary>Only the signal labels visible to this viewer, indexed by sender.</summary>
     public string[]? MusSignals { get; init; }
+    public string[]? Signals { get; init; }
     public string?[]? OrchardWords { get; init; }
     /// <summary>Per-cell quantities (Mancala seeds), otherwise empty.</summary>
     public int[] Counts { get; init; } = [];
@@ -160,7 +161,9 @@ public sealed record BoardSceneState
 
         var signals = engine.GameType == GameType.Mus
             ? MusRules.SignalPlates(board, engine.Mode, toMove.HasValue ? Player.None : activeSeat, viewer ?? engine.HumanSide)
-            : null;
+            : engine.GameType == GameType.Truco
+                ? TrucoRules.SignalPlates(board, engine.Mode, toMove.HasValue ? Player.None : activeSeat, viewer ?? engine.HumanSide)
+                : null;
         if (signals != null)
             for (int s = 0; s < signals.Length; s++)
                 if (signals[s].Length != 0)
@@ -191,6 +194,7 @@ public sealed record BoardSceneState
             Pieces = pieces,
             Pointers = pointers,
             MusSignals = signals,
+            Signals = signals,
             OrchardWords = engine.GameType == GameType.OrchardEcho && TableGame.StageOf(board) != TableGame.Stage.Undealt
                 ? Enumerable.Range(0,count).Select(i => OrchardEchoRules.Tiles.Contains(i) ? OrchardEchoRules.Word(board,i)
                     : i == OrchardEchoRules.ClueCell ? OrchardEchoRules.ClueInPlay(board) : null).ToArray()

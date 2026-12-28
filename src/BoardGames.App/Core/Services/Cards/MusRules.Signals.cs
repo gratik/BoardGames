@@ -53,12 +53,37 @@ public sealed partial class MusRules
         Heard(t, sender, -1) is var fact && fact != Sign.None
             ? $"Signal caught · {Word(fact)}" : "Signals to partner";
 
+    internal static string SignalLabel() => "Signal partner";
+
+    internal static string[] SharedSignalPlates(CardTable t, int viewer, int messages, int caught, Func<int, int> fact, Func<int, string> word)
+    {
+        var labels = new string[t.Players];
+        for (int s = 0; s < t.Players; s++)
+        {
+            int value = (messages >> (5 * s)) & 31;
+            if (value == 0) continue;
+            int sign = fact(value & 15);
+            string text = word(sign);
+            bool partner = viewer >= 0 && viewer != s && viewer % 2 == s % 2;
+            labels[s] = (value & caught) != 0 ? $"Caught · {text}" :
+                s == viewer ? "Unseen" : partner ? text : "";
+        }
+        return labels;
+    }
+
     /// <summary>A signal in a sentence, from the label this viewer may see.</summary>
     internal static string SignalNote(string label, string name, bool own)
     {
         bool caught = label.StartsWith("Caught", StringComparison.Ordinal);
         string word = label[(label.LastIndexOf('·') + 1)..].Trim();
-        word = word switch { "Bad" => "bad cards", "Duples" or "Medias" => word.ToLowerInvariant(), _ => word };
+        word = word switch
+        {
+            "Bad" => "bad cards",
+            "Ace of swords" or "Ace of clubs" or "Good seven" or "Three" or "Two" or "Ace of cups or coins" or "Strong Envido" or "Bad cards"
+                => word.ToLowerInvariant(),
+            "Duples" or "Medias" => word.ToLowerInvariant(),
+            _ => word
+        };
         return caught ? own ? $"Your signal was caught: {word}" : $"{name} was caught signalling {word}"
             : own ? "Only your side saw your signal" : $"{name} signals {word}";
     }
