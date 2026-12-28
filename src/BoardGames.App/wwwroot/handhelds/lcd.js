@@ -44,7 +44,8 @@ export class Screen {
         const digits = [0, 1, 2, 3].map((i) => `<g transform="translate(${score[0] + i * 21 + (i > 1 ? 8 : 0)} ${score[1]})">`
             + Object.entries(BARS).map(([bar, d]) => `<g class="seg" data-seg="digit-${i}-${bar}">${ink(d)}</g>`).join('') + '</g>').join('');
         const colon = `<g class="seg" data-seg="colon" transform="translate(${score[0] + 40} ${score[1]})">${ink('M0 8h5v5h-5zM0 18h5v5h-5z')}</g>`;
-        const marks = [0, 1, 2].map((i) => `<g class="seg" data-seg="miss-${i}" transform="translate(${misses[0] + i * 28} ${misses[1]})">${game.missMark}</g>`).join('');
+        // A game of luck has no misses to mark.
+        const marks = !misses ? '' : [0, 1, 2].map((i) => `<g class="seg" data-seg="miss-${i}" transform="translate(${misses[0] + i * 28} ${misses[1]})">${game.missMark}</g>`).join('');
         const height = game.screens === 2 ? LOWER + HEIGHT : HEIGHT;
         const hinge = game.screens === 2 ? `<rect class="hinge" y="${HEIGHT}" width="${WIDTH}" height="${LOWER - HEIGHT}"/>` : '';
         svg.setAttribute('viewBox', `0 0 ${WIDTH} ${height}`);
