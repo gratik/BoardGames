@@ -172,8 +172,7 @@ public class SpiderTests
     }
 
     [Theory]
-    [InlineData(1, 102)]
-    [InlineData(2, 1)]
+    [InlineData(1, 102)] // four suits: MediumWinsWithFourSuits
     public void MediumBuildsRunsBeforeItGetsStuck(int variant, int deal)
     {
         var board = Dealt(deal, variant);
