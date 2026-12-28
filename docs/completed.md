@@ -9,6 +9,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 - [x] **Firebreak, six stations** (2026-12-28). Rill counts as one. At six, choose a station on the map to move, including for Field shed. Old deals keep unlimited stations. Medium crews on Dry spell won 63, 25 and 7 of 200 games with two, three and four players respectively, both before and after (seeds 0 to 199). No crew reached six, so separate tests cover moving stations.
 
+- [x] **Spider with two and four suits** (2026-12-28): Medium won 23 of 150 four-suit deals (6 before) and 36 of 60 two-suit deals (22 before), on deals it wasn't tuned on. Four suits at Hard: 11 of 60, from 2. It never looks at hidden cards, and one suit plays as before.
 - [x] **Mus, ten kings and six players** (2026-12-28): Eibar's two jokers, each fixed as a king or an ace when hands open, and two teams of three.
 - [x] **Mus, fresh cards went to the wrong hand** (2026-12-28): a discard replaced the next player's cards. New games are right; games already under way keep the old behaviour so that their moves replay the same.
 - [x] **Hanahuda, cutting and trading** (2026-12-28). Medium at every table and Hard with two or three players cut, deal to the field first and can trade a spare plain. Only the cutter remembers the last card.

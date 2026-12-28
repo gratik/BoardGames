@@ -17,6 +17,8 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Game review for the games it still skips** — Go and Amazons aren't reviewed at all (scored at the end, or too many moves to look through), nor Chinese Checkers with more than two players. Amazons was tried on 28 December 2026: an exact search names a mistake in one game of four, so it needs a judge of territory. Highstead, Bao and Omweso get only missed wins and blunders.
 - [ ] **Four-suit Spider** — Medium cleared eight runs on deals 101–120, up from none, but all eight came on one deal. Check more deals and look for ways to uncover the last hidden cards.
 - [ ] **7/10 — Alquerque draws** (2026-12-28). Check endings with four or more pieces, especially three against two. Of 200 games per level, 92 Medium and 118 Hard still drew. Every remaining two-against-one draw was level under best play throughout the final 50 moves. Neither reply to 27→20 showed a missed escape.
+- [ ] **Four-suit Spider** — Medium wins about one deal in seven (23 of 150 on deals 601–750). A bigger search didn't help much (8 of 60 at twice the size), so the next step would be to plan for the row about to be dealt.
+- [ ] **7/10 — Alquerque draws.** After tuning, 23 of 30 Medium games drew on seed 402. Review endgame cycles and the two choices after 27→20. Only add a defensive puzzle if a missed escape is confirmed.
 - [ ] **First playtest.** Give new players three tasks without coaching. Find a short game for three, learn the first turn, then switch games and recover the first one. Record where they hesitate, whether the first move succeeds and whether they choose another round. Use that feedback to revisit the ranking.
 
 ## Rules left out, to add later

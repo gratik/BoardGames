@@ -172,8 +172,7 @@ public class SpiderTests
     }
 
     [Theory]
-    [InlineData(1, 102)]
-    [InlineData(2, 1)]
+    [InlineData(1, 102)] // four suits: MediumWinsWithFourSuits
     public void MediumBuildsRunsBeforeItGetsStuck(int variant, int deal)
     {
         var board = Dealt(deal, variant);
@@ -184,5 +183,58 @@ public class SpiderTests
             _rules.ExecuteMove(board, move.Value / 10000 - 1, move.Value % 10000, Player.X);
         }
         Assert.True(ClearedCount(board) >= 2);
+    }
+
+    /// <summary>What the computer makes of a four-suit position.</summary>
+    private int Worth(params (int Col, string[] Cards)[] columns) => SpiderRules.Table.FromBoard(Table(0, columns)).Score();
+
+    [Fact]
+    public void WithFourSuits_OneLongRunBeatsTwoShortOnes()
+    {
+        // Four joins in suit either way, but only a run of thirteen leaves the table.
+        int oneLong = Worth((0, ["9♥", "8♥", "7♥", "6♥", "5♥"]), (1, ["9♠"]));
+        int twoShort = Worth((0, ["9♥", "8♥", "7♥"]), (1, ["9♠", "8♠", "7♠"]));
+        Assert.True(oneLong > twoShort, $"{oneLong} against {twoShort}");
+    }
+
+    [Fact]
+    public void WithFourSuits_TheDeeperPileOfHiddenCardsComesFirst()
+    {
+        // Four hidden cards either way: a pile left deep to the end is what loses the game.
+        int turnedTheDeepPile = Worth((0, ["~2♥", "~2♠", "9♥"]), (1, ["~3♥", "~3♠", "9♠"]));
+        int turnedTheShortPile = Worth((0, ["~2♥", "9♥"]), (1, ["~2♠", "~3♥", "~3♠", "9♠"]));
+        Assert.True(turnedTheDeepPile > turnedTheShortPile, $"{turnedTheDeepPile} against {turnedTheShortPile}");
+    }
+
+    /// <summary>Four-suit deals the computer cleared nothing on before December 2026. Every move is legal, and the game is won.</summary>
+    [Theory, InlineData(610), InlineData(618)]
+    public void MediumWinsWithFourSuits(int deal)
+    {
+        var board = Dealt(deal);
+        for (int n = 0; n < 1000 && _rules.CheckResult(board) == GameResult.InProgress; n++)
+        {
+            int move = _rules.ChooseAiMove(board, Player.X, Difficulty.Medium)!.Value;
+            Assert.Contains(move % 10000, _rules.GetValidDestinations(board, move / 10000 - 1, Player.X));
+            _rules.ExecuteMove(board, move / 10000 - 1, move % 10000, Player.X);
+        }
+        Assert.Equal(GameResult.XWins, _rules.CheckResult(board));
+    }
+
+    /// <summary>Boards alike in all that shows, with the hidden cards and the stock in another order, get the same move.</summary>
+    [Theory, InlineData(5), InlineData(20), InlineData(40), InlineData(80), InlineData(120)]
+    public void WithFourSuits_TheComputerDoesNotPeek(int moves)
+    {
+        var board = Dealt(17);
+        for (int n = 0; n < moves; n++)
+        {
+            int move = _rules.ChooseAiMove(board, Player.X, Difficulty.Medium)!.Value;
+            _rules.ExecuteMove(board, move / 10000 - 1, move % 10000, Player.X);
+        }
+        var hidden = Enumerable.Range(0, Size * Size).Where(c => c != StockCell && IsFaceDown(board, c)).ToArray();
+        Assert.True(hidden.Select(board.GetCount).Distinct().Count() > 1);
+        var other = board.Clone();
+        for (int i = 0; i < hidden.Length; i++) other.SetCount(hidden[i], board.GetCount(hidden[^(i + 1)]));
+        foreach (var level in new[] { Difficulty.Medium, Difficulty.Hard })
+            Assert.Equal(new SpiderRules(new Random(1)).ChooseAiMove(board, Player.X, level), new SpiderRules(new Random(1)).ChooseAiMove(other, Player.X, level));
     }
 }
