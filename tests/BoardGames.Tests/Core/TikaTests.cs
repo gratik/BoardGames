@@ -12,15 +12,15 @@ public class TikaTests(ITestOutputHelper output)
     {
         var b = new Board(new BoardConfiguration(Size, Size) { Players = players, Variant = variant });
         rules.InitializeBoard(b);
-        rules.ExecuteMove(b, 100000 + seed, TurnCellOf(b), Player.X);
+        rules.ExecuteMove(b, (seed < 0 ? LaterFrom - 1 : DealFrom) + Math.Abs(seed), TurnCellOf(b), Player.X); // below 0: today's deals
         return b;
     }
 
     private static (int Turns, Player Winner, double Slowest) Game(int seed, int n, int variant, Difficulty first, Difficulty second, bool replay = false)
     {
         var rules = new TikaRules(new Random(seed));
-        var b = NewGame(rules, n, variant, seed);
-        var copy = NewGame(new TikaRules(), n, variant, seed);
+        var b = NewGame(rules, n, variant, -1 - seed);
+        var copy = NewGame(new TikaRules(), n, variant, -1 - seed);
         double slowest = 0;
         int turns = 0;
         while (rules.CheckResult(b) == GameResult.InProgress)

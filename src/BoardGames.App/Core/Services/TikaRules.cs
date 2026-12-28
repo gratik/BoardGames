@@ -12,7 +12,7 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships,
 {
     public TikaRules() : this(new Random()) { }
     public const int Size = 8, Score = 24, Next = 26, Round = 28, Wind = 29, Reed = 30, Aim = 31,
-        Leader = 32, Shots = 33, Seed = 34, Starter = 35, Last = 36, Direction = 37, Force = 38, Range = 39;
+        Leader = 32, Shots = 33, Seed = 34, Starter = 35, Last = 36, Direction = 37, Force = 38, Range = 39, Turns = 40;
     public const int Pick = 100, Point = 200, Throw = 300, Limit = 20;
     public static readonly string[] Directions = ["Far left", "Left", "Straight", "Right", "Far right"];
     public static readonly string[] Slopes = ["Dash low", "Dash midway", "Dash steeply"];
@@ -41,7 +41,18 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships,
         b.SetCount(Seed, rng.Next(1000000));
         b.SetCount(Next, 1);
         b.SetCount(Next + 1, 2);
-        Open(b, 0);
+        Open(b, b.GetCount(Turns) == 0 ? 0 : rng.Next(2));
+    }
+
+    // Throwing last in a round is worth something. In the first edition red always began and the losers of a round began the
+    // next, so whoever had that edge kept it. Now a draw decides and the parties take turns. Games saved under the first
+    // edition have the lower deal numbers.
+    protected override int DealMove() => LaterFrom + Random.Next(LaterSeeds);
+    protected override bool IsDeal(int from) => from >= DealFrom && from < LaterFrom + LaterSeeds;
+    protected override void StartDeal(Board b, int from)
+    {
+        b.SetCount(Turns, from >= LaterFrom ? 1 : 0);
+        base.StartDeal(b, from);
     }
 
     private static void Open(Board b, int first)
@@ -135,7 +146,7 @@ public sealed class TikaRules(Random random) : TableGame(random), IPartnerships,
             int winner = best / 4;
             int other = Enumerable.Range(4 * (1 - winner), 4).Max(i => b.GetCount(8 + i));
             int points = b.Variant == 2 ? Enumerable.Range(winner * 4, 4).Count(i => b.GetCount(8 + i) > other) : b.GetCount(best);
-            if (points > 0) first = 1 - winner;
+            if (points > 0 && b.GetCount(Turns) == 0) first = 1 - winner;
             b.SetCount(Score + winner, b.GetCount(Score + winner) + points);
         }
         if (b.GetCount(Round) >= Limit || Math.Max(b.GetCount(Score), b.GetCount(Score + 1)) >= Goal(b)) Finish(b);

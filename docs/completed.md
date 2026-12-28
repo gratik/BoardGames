@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **An even start in Kalik and Tika** (2026-12-28): between equal Hard computers Kalik's first seat won 56% to 59% of the games for two, and Tika's second party 64% to 10 pigs. Kalik settled leftover ties of the opening by seat and put beans back at uneven distances from the hole. A draw now does both. In Tika throwing last is worth something, and the losers of a round had to begin the next, so an edge stayed where it was. Now a draw decides who begins and the parties take turns. Over 1,500 games per line every seat is within about 3 points of an even share. New games have deal numbers of their own (`TableGame.LaterFrom`), so games saved earlier replay as they were played (`FairStartTests`).
 - [x] **A TV mode test that failed now and then** (2026-12-28): `CvcScheduler` wasn't safe when a finished move scheduled the next one while the page stopped the game, so the second to stop it found a timer already thrown away. The two now take turns. A test with 40,000 calls from four threads failed at once before and passes now.
 - [x] **Tika, Vanuatu** (2026-12-28). Two parties throw marked reeds for pigs. Includes games to 10 and 20, Tikopia scoring, a changing breeze, replay and computer players.
 - [x] **Kalik, Timor-Leste** (2026-12-28). Two to five players shoot beans at a hole and each other. Includes the short games to 5 and 10, the reported target of 20, a steady hand, replay and computer players.
