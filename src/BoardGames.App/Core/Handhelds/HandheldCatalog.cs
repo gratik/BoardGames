@@ -48,5 +48,6 @@ public static class HandheldCatalog
     public static IReadOnlyList<Handheld> Tabletops { get; } =
     [
         new("lantern-deep", "Lantern Deep", "A little submarine, a long way down, and everything down there glows.", "tabletops"),
+        new("frost-watch", "Frost Watch", "One fox, nine chimneys and a long, cold night.", "tabletops"),
     ];
 }

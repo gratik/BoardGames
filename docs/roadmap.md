@@ -143,9 +143,8 @@ Table tops, panoramas, colour screens and two-player sets, none with a match yet
 
 ## Tabletops
 
-Barry, 28 December 2026: the tabletop electronic games of the same years, "such as scramble and space invaders", with the glowing displays. Lantern Deep is the first, and Barry asked for more the same evening, wishing for accurate reproductions. We don't copy the old games; we make original ones for the same kinds of play. Each is to be a new game of our own for this kind of machine, with its own name, characters, look and levels, not a copy of one. How they are made: [handhelds.md](handhelds.md). The well-known machines of the time, and the kind of game each points to (check those with a question mark):
+Barry, 28 December 2026: the tabletop electronic games of the same years, "such as scramble and space invaders", with the glowing displays. Lantern Deep (a scrolling dive) and Frost Watch (a fixed shooter) are made, and Barry asked for more the same evening, wishing for accurate reproductions. We don't copy the old games; we make original ones for the same kinds of play. Each is to be a new game of our own for this kind of machine, with its own name, characters, look and levels, not a copy of one. How they are made: [handhelds.md](handhelds.md). The well-known machines of the time, and the kind of game each points to (check those with a question mark):
 
-- [ ] **Astro Wars** (1981) and **Galaxy Invader** (1978): a fixed shooter with rows coming down
 - [ ] **Puck Monster** (1982): a maze with chasers in it
 - [ ] **Tron** (1982): several short contests in one machine
 - [ ] **Caveman** (about 1982): guarding a nest (?)
@@ -156,3 +155,16 @@ Barry, 28 December 2026: the tabletop electronic games of the same years, "such 
 - [ ] **Amidar** (about 1982): painting round boxes (?)
 - [ ] **Gunfighter** (1980): a duel for two players (?)
 - [ ] **Demon Driver** (1978): driving; mechanical rather than electronic
+
+## Vectrex
+
+Barry, 28 December 2026: "Add vectrex games to the backlog". Listed only; nothing is to be built until Barry asks. The Vectrex (1982 to 1984) was a console with a tall black screen of its own that drew in glowing lines. We would make original games for that kind of machine, each with its own name, characters, art, look, levels and sounds, not copies.
+
+What it needs first: a display that draws bright lines with a glow and a slight fade behind anything that moves, a tall picture (about 3 wide by 4 high), a see-through coloured overlay for each game, a small joystick that can be pushed part of the way, and four buttons in a row.
+
+The console's games, from Wikipedia's list, as a guide to the kinds of play. Look up how one plays before designing its counterpart:
+
+- [ ] 1982: Armor Attack, Berzerk, Blitz!, Clean Sweep, Cosmic Chasm, Hyperchase, Mine Storm (built into the console), Rip Off, Scramble, Solar Quest, Space Wars, Star Trek: The Motion Picture, Starhawk
+- [ ] 1983: Bedlam, Fortress of Narzod, Heads Up, Polar Rescue, Pole Position, Spike, Spinball, Star Castle, Web Wars
+- [ ] With a light pen: Art Master (1983), AnimAction and Melody Master (1984). A finger or the mouse could stand in for the pen
+- [ ] With 3D glasses: 3D MineStorm (1983), 3D Crazy Coaster and 3D Narrow Escape (1984)

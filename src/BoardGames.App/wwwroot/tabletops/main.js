@@ -214,6 +214,7 @@ function build() {
     $('#name').textContent = machine.name;
     $('#tagline').textContent = machine.tagline;
     $('#scores').textContent = machine.scores;
+    [$('#drop').textContent, $('#drops').textContent] = machine.drops;
     $('#about').textContent = `Our own game, in the spirit of the tabletop machines of the early 1980s, such as ${machine.like.name} (${machine.like.year}), with their glowing vacuum fluorescent displays.`;
     for (const text of machine.how) $('#how').append(Object.assign(document.createElement('li'), { textContent: text }));
     for (const mode of ['a', 'b']) {
