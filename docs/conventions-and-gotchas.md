@@ -360,6 +360,7 @@ Moves are stored as `(from + 1) * 10000 + to`.
 - A turn is two moves: draw (`from = DrawFrom + card`, `to = HandCell`), then play the card. A card with no move is discarded as it is drawn and the draw passes on
 - Split Seven's first part sets `SplitCell` (steps left × 1000 + the moved token's cell + 1) and keeps the card in hand, so only the mover has moves and the engine keeps the turn with them. A part is only offered if another token can then use the rest
 - Positions are Ludo steps plus `BehindStart` (-2): the square behind a token's start is never reached going forward (tokens turn into their home row first), only by moving back. Forward from it goes to the start; back from the start goes towards the home row
+- The second rule set, Island partners, is in `KnockaboutRules.Island.cs`. Its hands are secret, which `KeepsHandsPrivate(variant)`, `HidesInformation(game, variant)` and `IsVisible(…, variant)` tell; the first rule set hides nothing. The deal carries a number, and every card drawn follows from it (`SeedCell`). Two tokens of a side on a track square are a pair: no other state says so
 - Trade Places offers both "move 11" and "swap" on the same target; moving 11 onto an opponent wins (it knocks them home), so that target is the move, never the swap
 
 ### Chess special moves

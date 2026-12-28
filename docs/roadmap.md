@@ -73,7 +73,6 @@ A game counts for every country where it is traditionally played (Barry's choice
 - [ ] **Vanuatu**: Tika, reeds dashed on the ground to fly as far as they can.
 - [ ] **Laos**: Pi deng, a fishing game for red cards.
 - [ ] **Monaco**: Trente et quarante, if Barry is happy with a casino game.
-- [ ] **Kiribati and Nauru** are counted for checkers; their card race for partners comes as a rule set of Knockabout.
 - [ ] **Solomon Islands**: counted for Lafo through Tikopia's *tupe*. Rolf Kuschel's "Games on a Polynesian Outlier Island" (*Journal of the Polynesian Society* 84, 1975) describes Bellona's games in full, but neither bellona.dk nor the journal's site could be reached; a game of its own could come from there.
 
 ## Modern and popular games

@@ -35,7 +35,7 @@ public sealed partial class HomeViewModel
 
     public void HandleHintRequested()
     {
-        if (Mode != GameMode.PvC || SelectedGame.KeepsHandsPrivate() && _engine.CurrentPlayer != HumanSide || _engine.Result != GameResult.InProgress || !HintsOffered)
+        if (Mode != GameMode.PvC || SelectedGame.KeepsHandsPrivate(Variant) && _engine.CurrentPlayer != HumanSide || _engine.Result != GameResult.InProgress || !HintsOffered)
             return;
 
         // Against an Easy computer the advice still has to be good: Easy plays at random.

@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 
@@ -218,5 +220,39 @@ public class KnockaboutTests
         var history = engine.MoveHistory.ToList();
         await engine.RestoreGame(GameType.Knockabout, GameMode.CvC, difficulty, Config(players), history);
         Assert.Equal(winner, engine.Result.Winner());
+    }
+
+    [Fact]
+    public async Task Variant0_BaselineMovesAndResults()
+    {
+        var ai = new AiPlayer([new RandomStrategy(), new WeightedStrategy(), new MinimaxStrategy()]);
+        foreach (int players in new[] { 2, 3, 4 })
+        {
+            var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var engine = new GameEngine(ai, [new TicTacToeRules(), new KnockaboutRules(new Random(seed))], Mock.Of<ILogger<GameEngine>>());
+                await engine.StartGame(GameType.Knockabout, GameMode.CvC, Difficulty.Medium, Config(players));
+                for (int i = 0; i < 6000 && engine.Result == GameResult.InProgress; i++)
+                    await engine.TriggerAiMove();
+
+                foreach (int move in engine.MoveHistory)
+                {
+                    var bytes = BitConverter.GetBytes(move);
+                    hash.AppendData(bytes);
+                }
+                var result = (int)engine.Result;
+                hash.AppendData(BitConverter.GetBytes(result));
+                hash.AppendData(BitConverter.GetBytes((int)engine.Result.Winner()));
+            }
+            string text = Convert.ToHexString(hash.GetHashAndReset());
+            Console.WriteLine($"KNOCKABOUT_V0_BASELINE {players} {text}");
+            Assert.Equal(players switch
+            {
+                2 => "C704CAED8CBF24AE12294016EA4004EF3B9230868095F4A1321E2CD54E5A6950",
+                3 => "0BAC7258D2C89FAAFED7FF628A027A5F0A2DB6C321621E18888A7A40EEC78F8C",
+                _ => "9ECE4DED9A7509AAA76553F4B36272BB973ED0C3D34097E8FB1A6C89DC52104C"
+            }, text);
+        }
     }
 }

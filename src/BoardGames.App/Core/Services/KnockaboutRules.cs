@@ -24,7 +24,7 @@ namespace BoardGames.App.Core.Services;
 /// A token's progress is a Ludo step (0–50 the track, 51–55 the home row, 56 home), plus -1 for the
 /// base and <see cref="BehindStart"/> for the square just behind its start, which only a backward move reaches.
 /// </summary>
-public sealed class KnockaboutRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions
+public sealed partial class KnockaboutRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMoveNotation, IGameActions, IPartnerships
 {
     public GameType Type => GameType.Knockabout;
 
@@ -43,7 +43,12 @@ public sealed class KnockaboutRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     /// <summary>How far each card moves a token forward (Launch's 1, Trade Places' 11), or 0.</summary>
     private static readonly int[] Forward = [1, 2, 3, 0, 5, 7, 8, 10, 11, 12, 0];
 
-    public static readonly CardDeck Deck = new([1, 2, 3, 4, 5, 15, 16, 17, 18, 19, 20], PileCell, [5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]);
+    private static readonly int[] FullDeck = [5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4];
+    public static readonly CardDeck Deck = new([1, 2, 3, 4, 5, 15, 16, 17, 18, 19, 20], PileCell, FullDeck);
+
+    // Here, not with the island rules, because the bookkeeping cells below need them first.
+    public static readonly int[] PlayedCells = [9, 10, 11, 12, 13, 24, 25, 26, 27, 28, 200];
+    private static readonly int[] HandStarts = [195, 204, 210, 220];
 
     private readonly Random _random;
 
@@ -59,7 +64,8 @@ public sealed class KnockaboutRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     // ── Tokens on cells ─────────────────────────────────────────────
 
     private static readonly int[] Pow5 = [1, 5, 25, 125, 625, 3125];
-    private static readonly HashSet<int> BookCells = [DrawerCell, PileCell, HandCell, SplitCell, .. Deck.CountCells];
+    private static readonly HashSet<int> BookCells = [DrawerCell, PileCell, HandCell, SplitCell, .. Deck.CountCells,
+        SeedCell, LeftCell, .. PlayedCells, .. HandStarts.SelectMany(h => Enumerable.Range(h, HandSize))];
     private static readonly HashSet<int> TrackCells = [.. LudoBoard.Track];
 
     public static int TokensOn(Board board, int cell, Player p) =>
@@ -282,6 +288,7 @@ public sealed class KnockaboutRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     public GameResult CheckResult(Board board, Player playerToMove = Player.None)
     {
+        if (Island(board)) return IslandResult(board);
         if (!IsValidBoard(board)) return GameResult.InProgress;
         int players = Players(board);
         foreach (var p in PlayerTurns.InPlay(players))
@@ -291,6 +298,7 @@ public sealed class KnockaboutRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     public IReadOnlyList<int> GetAvailableMoves(Board board, Player player)
     {
+        if (Island(board)) return IslandSources(board, player);
         if (!IsValidBoard(board) || !InGame(board, player)) return [];
         if (MustDraw(board, player)) return [-1];
         return LegalMoves(board, player).Select(m => m.From).Distinct().ToList();
@@ -298,6 +306,7 @@ public sealed class KnockaboutRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     public IReadOnlyList<int> GetValidDestinations(Board board, int from, Player player)
     {
+        if (Island(board)) return IslandDestinations(board, from, player);
         if (!IsValidBoard(board) || !InGame(board, player)) return [];
         if (MustDraw(board, player))
             return from == -1 ? [PileCell] : IsDraw(from) && Deck.CanDraw(board, from - DrawFrom) ? [HandCell] : [];
@@ -306,6 +315,7 @@ public sealed class KnockaboutRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     public void ExecuteMove(Board board, int from, int to, Player player)
     {
+        if (Island(board)) { IslandPlay(board, from, to, player); return; }
         if (IsDraw(from))
         {
             if (!MustDraw(board, player)) throw new InvalidOperationException("It isn't this player's draw.");
@@ -351,6 +361,7 @@ public sealed class KnockaboutRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
     {
+        if (Island(board)) return IslandChoice(board, player, difficulty);
         if (!IsValidBoard(board)) return null;
         if (MustDraw(board, player)) return EncodeDraw(board);
         var moves = LegalMoves(board, player);
@@ -392,6 +403,7 @@ public sealed class KnockaboutRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     public int HeuristicEvaluate(Board board, Player maximizer)
     {
+        if (Island(board)) return (int)Lead(board, maximizer);
         if (!IsValidBoard(board)) return 0;
         double best = Opponents(board, maximizer).Select(p => Progress(board, p)).DefaultIfEmpty(0).Max();
         return (int)(Progress(board, maximizer) - best);
@@ -412,6 +424,7 @@ public sealed class KnockaboutRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     public string? DescribePhase(Board board, Player toMove)
     {
+        if (Island(board)) return IslandPhase(board, toMove);
         if (!IsValidBoard(board) || !InGame(board, toMove) || CheckResult(board) != GameResult.InProgress) return null;
         if (MustDraw(board, toMove)) return "Draw a card.";
         var (owner, card) = InHand(board);
@@ -432,6 +445,7 @@ public sealed class KnockaboutRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     /// <summary>"Drew Five", "Drew Twelve: no move", "Out onto the start", "12 → 17 ×1", "12 → 8 (back)", "Traded places: 12 ↔ 30", "Knock! out onto 23 ×1".</summary>
     public string? Describe(Board before, Board after, int from, int to, Player mover)
     {
+        if (Island(before)) return IslandNotation(before, after, from, to, mover);
         if (IsDraw(from))
         {
             string drew = $"Drew {CardNames[from - DrawFrom]}";
@@ -453,6 +467,7 @@ public sealed class KnockaboutRules : IGameRules, IAiMoveProvider, IPhaseDescrib
 
     public IReadOnlyList<GameAction> GetActions(Board board, Player player)
     {
+        if (Island(board)) return IslandActions(board, player);
         if (!MustDraw(board, player)) return [];
         int card = Deck.Pick(board, _random);
         return [new GameAction("🃏 Draw a card", DrawFrom + card, HandCell, Primary: true, Cell: PileCell)];

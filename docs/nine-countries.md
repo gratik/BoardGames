@@ -5,7 +5,7 @@ Research of 28 December 2026 for Micronesia, Kiribati, Laos, Monaco, the Marshal
 | Country | Game | Played there | Rules | State |
 |---|---|---|---|---|
 | Marshall Islands | Checkers (*jekab*), Russian rules | Certain | Certain | Counted |
-| Kiribati | The same checkers; also a card race for partners | Certain | Certain; fair | Counted; the race is a rule set of Knockabout, being built |
+| Kiribati | The same checkers; also a card race for partners | Certain | Certain; fair | Counted; the race is Knockabout's rule set "Island partners" |
 | Nauru | The same checkers; probably the race | Certain; likely | Certain; fair | Counted; as above |
 | Micronesia | Checkers | Certain for Kapingamarangi | Good | Counted |
 | Chad | Dara (*sidjé*) | Certain | Board and placing certain, the rest unknown | Counted |

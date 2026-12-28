@@ -29,7 +29,7 @@ const LUDO_SYNC = {
 };
 const KNOCK_SYNC = {
     ...LUDO_SYNC, dice: KNOCK.hand, marker: KNOCK.drawer, maxMove: 12,
-    skip: new Set([KNOCK.pile, KNOCK.split, ...KNOCK.counts]),
+    skip: new Set([KNOCK.pile, KNOCK.split, ...KNOCK.counts, ...KNOCK.played, ...KNOCK.hands.flat()]),
 };
 const PACHISI_SYNC = {
     slots: 8, dice: PACHISI.dice, marker: PACHISI.marker, maxMove: 25, seats: PACHISI.seats, cellAt: PACHISI.cellAt,

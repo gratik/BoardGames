@@ -160,6 +160,8 @@ A square's count holds every token on it as one base-5 digit per player, and `lu
 
 `buildKnockabout` builds Ludo's board (`buildFlat`, `drawLudoBoard` with its `knock` style: a slate board, striped lanes, chevrons round each base and no safe stars) and adds a card tray to the right. Two cells are moved onto the tray: the pile (`knockPile`, a stack with a starburst on its back that shrinks as it is drawn) and the card in hand (`knockCard`, a big number or sign and the card's name). The other bookkeeping cells (`KNOCK`: who draws next, the deck counts and a split in progress) have no piece model, so nothing shows on them. Tokens are Ludo's (`ludoTokens`). `syncCross` animates moves with `KNOCK_SYNC`, which skips the bookkeeping cells: forward moves hop square by square, and backward moves, swaps and knocks fly, with knocked tokens flying home last.
 
+Island partners paint four long arrows on the arms (`drawLudoBoard` with `slides`) and lay each hand of five along the edge of its own corner (`KNOCK.hands`); a card with count 0 is a back.
+
 ## Pachisi
 
 The board is a 19×19 grid (`buildFlat`) painted as an embroidered cloth (`drawPachisiBoard`): deep red velvet with a gold border, the cross of cream squares with a stitched diamond in each, a bold cross on the 12 castle squares, each seat's middle column banded in its colour, and the gold Charkoni with a lotus and every seat's waiting and home spots. `PACHISI` in `boards.js` copies `PachisiBoard.cs`; keep the two in step.

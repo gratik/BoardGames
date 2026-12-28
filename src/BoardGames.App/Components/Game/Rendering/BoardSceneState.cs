@@ -140,20 +140,21 @@ public sealed record BoardSceneState
         var pointers = hasPointers ? new int[count] : [];
 
         var look = CellLooks.For(engine.GameType);
-        var activeSeat = engine.GameType.KeepsHandsPrivate() && (!live || engine.GameType.WaitingForDeal(board))
+        var activeSeat = engine.GameType.KeepsHandsPrivate(board.Variant) && (!live || engine.GameType.WaitingForDeal(board))
             ? Player.None : mover;
         for (int i = 0; i < count; i++)
         {
             var owner = board[i];
             var piece = board.GetPiece(i);
             bool visible = PieceVisibility.IsVisible(engine.GameType, i, owner, piece, engine.Result, engine.Mode,
-                activeSeat, viewer ?? engine.HumanSide);
+                activeSeat, viewer ?? engine.HumanSide, board.Variant);
             bool shown = visible && piece != PieceType.None;
             // A domino in someone else's hand shows its back: its owner and place, never its pips. So does a
             // hidden L'Attaque piece: where it stands, never its rank.
-            bool back = !visible && piece != PieceType.None && look is not null || !visible && engine.GameType is GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.Mahjong or GameType.LAttaque or GameType.Goofspiel && piece != PieceType.None;
+            bool back = !visible && piece != PieceType.None && look is not null || !visible && engine.GameType is GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.Mahjong or GameType.LAttaque or GameType.Goofspiel && piece != PieceType.None
+                || !visible && engine.GameType == GameType.Knockabout && KnockaboutRules.IsIslandHand(i);
             owners[i] = shown || back ? (int)owner : 0;
-            pieces[i] = back && engine.GameType.KeepsHandsPrivate() ? nameof(PieceType.Pawn) : shown || back ? piece.ToString() : string.Empty;
+            pieces[i] = back && look is not null && engine.GameType.KeepsHandsPrivate(board.Variant) ? nameof(PieceType.Pawn) : shown || back ? piece.ToString() : string.Empty;
             if (!visible || look?.IsSecret(i) == true || (engine.GameType == GameType.Dominoes && DominoesRules.IsSecret(i)) || (engine.GameType == GameType.CrazyEights && CrazyEightsRules.IsSecret(i)) || (engine.GameType == GameType.GinRummy && GinRummyRules.IsSecret(i)) || (engine.GameType == GameType.Cribbage && CribbageRules.IsSecret(i)) || (engine.GameType == GameType.Hearts && HeartsRules.IsSecret(i)) || (engine.GameType == GameType.Spades && SpadesRules.IsSecret(i)) || (engine.GameType == GameType.Mahjong && MahjongRules.IsSecret(i)) || (engine.GameType == GameType.Goofspiel && GoofspielRules.IsSecret(i)) || (engine.GameType == GameType.Minesweeper && MinesweeperRules.IsSecret(i, board.Size)) || (engine.GameType == GameType.Concentration && ConcentrationRules.IsSecret(i)) || (engine.GameType == GameType.Shires && ShiresRules.IsSecret(i)) || (engine.GameType == GameType.Timberstack && TimberstackRules.IsSecret(i)) || (engine.GameType == GameType.SixFeathers && SixFeathersRules.IsSecret(i)) || (engine.GameType == GameType.KnowYourOnions && KnowYourOnionsRules.IsSecret(i))) secret.Add(i);
             if (hasPointers) pointers[i] = engine.Rules.GetPointers(i);
         }
@@ -196,13 +197,13 @@ public sealed record BoardSceneState
             Counts = SendsCounts(engine.GameType)
                 ? Enumerable.Range(0, count).Select(i => secret.Contains(i) ? 0 : board.GetCount(i)).ToArray()
                 : [],
-            Clickable = roles || engine.GameType is GameType.Firebreak or GameType.Hanahuda || engine.GameType.KeepsHandsPrivate() ? [.. clickable.Where(i => i >= 0 && i < count)] : [.. clickable],
+            Clickable = roles || engine.GameType is GameType.Firebreak or GameType.Hanahuda || engine.GameType.KeepsHandsPrivate(board.Variant) ? [.. clickable.Where(i => i >= 0 && i < count)] : [.. clickable],
             ValidDestinations = [.. destinations],
             WinLine = winLine ?? [],
             Fork = [.. view.Fork ?? []],
             Block = [.. view.Block ?? []],
             Draw = [.. view.Draw ?? []],
-            Spotlight = roles || engine.GameType is GameType.Firebreak or GameType.Hanahuda || engine.GameType.KeepsHandsPrivate() ? [.. (view.Spotlight ?? []).Where(i => i >= 0 && i < count)] : [.. view.Spotlight ?? []],
+            Spotlight = roles || engine.GameType is GameType.Firebreak or GameType.Hanahuda || engine.GameType.KeepsHandsPrivate(board.Variant) ? [.. (view.Spotlight ?? []).Where(i => i >= 0 && i < count)] : [.. view.Spotlight ?? []],
             Selected = view.Selected,
             Hint = view.Hint,
             Heat = roles ? [] : BuildHeat(view, board),
@@ -288,6 +289,8 @@ public sealed record BoardSceneState
         // Firebreak button sources encode actions, including the secret shuffle seed.
         if (engine.GameType == GameType.Hanahuda && from >= HanahudaRules.EndFrom) return [];
         if (engine.GameType == GameType.Firebreak && from != -1) return [];
+        // So does the deal of Knockabout's island partners.
+        if (engine.GameType == GameType.Knockabout && from is >= KnockaboutRules.DealFrom and < KnockaboutRules.DrawFrom) return [];
         return from >= 0 && from != to ? [from, to] : [to];
     }
 

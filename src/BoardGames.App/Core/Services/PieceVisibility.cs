@@ -19,6 +19,9 @@ public static class PieceVisibility
     public static bool HidesInformation(GameType game) =>
         CellLooks.For(game) is { HidesInformation: true } || game is GameType.Battleship or GameType.CodeBreaker or GameType.Dominoes or GameType.CrazyEights or GameType.GinRummy or GameType.Cribbage or GameType.Hearts or GameType.Whist or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.Mahjong or GameType.LAttaque or GameType.LiarsDice or GameType.Goofspiel or GameType.Concentration or GameType.Shires or GameType.Timberstack or GameType.SixFeathers or GameType.KnowYourOnions;
 
+    /// <summary>The same for a rule set: some have secret hands where the game's others have none.</summary>
+    public static bool HidesInformation(GameType game, int variant) => HidesInformation(game) || game.KeepsHandsPrivate(variant);
+
     /// <summary>
     /// Whether some players may see what others may not (a hand, a fleet), so that sharing one screen means
     /// passing it without looking. The games left out only hide what nobody may see yet: a bag, a deck, an answer.
@@ -31,7 +34,7 @@ public static class PieceVisibility
     /// The same for a position: before anyone holds a card there is nothing to look away from, so the screen needn't be
     /// passed. Only games that say which cells are private can tell.
     /// </summary>
-    public static bool HasPrivateInformation(GameType game, IGameRules rules, Board board) => HasPrivateInformation(game)
+    public static bool HasPrivateInformation(GameType game, IGameRules rules, Board board) => KnockaboutRules.HasHands(game, board) || HasPrivateInformation(game)
         && (rules is IConcealing || CellLooks.For(game) is not { } look
             || Enumerable.Range(0, board.CellCount).Any(i => board.GetPiece(i) is var piece && piece != PieceType.None && look.IsPrivate(i, piece)));
 
@@ -60,9 +63,14 @@ public static class PieceVisibility
         GameResult result,
         GameMode mode,
         Player currentPlayer,
-        Player humanSide = Player.X)
+        Player humanSide = Player.X,
+        int variant = 0)
     {
         if (owner == Player.None) return true;
+        if (game == GameType.Knockabout && variant == KnockaboutRules.IslandVariant)
+            return KnockaboutRules.IsIslandHand(index)
+                ? mode != GameMode.CvC && (mode != GameMode.PvP || result == GameResult.InProgress) && owner == Viewer(mode, currentPlayer, humanSide)
+                : !KnockaboutRules.IsIslandSecret(index);
         // A refused bet can end Mus without a showdown. Only exposed hands
         // (Queens) are public, even in a replay of a finished game.
         if (game.KeepsHandsPrivate() && Cards.CardTable.IsHandCell(index))

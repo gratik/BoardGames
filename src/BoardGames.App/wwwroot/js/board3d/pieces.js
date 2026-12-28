@@ -163,7 +163,7 @@ export class PieceFactory {
             case 'ChineseCheckers': return this.marble(owner);
             case 'Backgammon': return variant.startsWith('cube|') ? this.doublingCube(variant) : piece === 'Hit' ? this.dice(variant) : this.checkerStack(owner, variant);
             case 'SnakesAndLadders': return this.raceTokens(variant);
-            case 'Knockabout': return piece === 'Pawn' ? this.ludoTokens(variant) : piece === 'Hit' ? this.knockCard(variant)
+            case 'Knockabout': return piece === 'Pawn' ? this.ludoTokens(variant) : piece === 'Hit' ? variant === '0' ? this.knockPile('1') : this.knockCard(variant)
                 : piece === 'Mark' && variant.startsWith('pile|') ? this.knockPile(variant.slice(5)) : null;
             case 'RainbowTrail': return piece === 'Pawn' ? this.raceTokens(variant) : piece === 'Hit' ? this.trailCard(variant) : piece === 'Mark' ? this.cardPile(variant) : null;
             case 'Ludo': return piece === 'Hit' ? this.dice(variant) : piece === 'Pawn' ? this.ludoTokens(variant) : null;

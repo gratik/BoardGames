@@ -204,8 +204,8 @@ public static class CellDescription
     {
         if (game == GameType.RainbowTrail && piece == PieceType.Hit && count > 0) return RainbowTrailRules.CardName(count - 1) + " card";
         if (game == GameType.Knockabout && piece == PieceType.Hit && count is > 0 and <= KnockaboutRules.CardKinds)
-            return $"{KnockaboutRules.CardNames[count - 1]}, held by {(owner == Player.X ? "X" : owner == Player.O ? "O" : $"player {(int)owner}")}";
-        if (game == GameType.Knockabout && piece == PieceType.Mark)
+            return $"{(visible ? KnockaboutRules.CardNames[count - 1] : "A card face down")}, held by {(owner == Player.X ? "X" : owner == Player.O ? "O" : $"player {(int)owner}")}";
+        if (game == GameType.Knockabout && piece == PieceType.Mark && visible)
             return count >= 1000 ? $"{count / 1000} steps left" : count > 0 ? (count == 1 ? "1 card" : $"{count} cards")
                 : owner == Player.X ? "X" : owner == Player.O ? "O" : $"player {(int)owner}";
         if (piece == PieceType.Hit) return "hit";

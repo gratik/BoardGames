@@ -60,7 +60,7 @@ public static class StyledMoves
     /// </summary>
     public static int Nudge(Board board, Player player, IGameRules rules, AiStyle style, int? lastMove, int pick, Random random)
     {
-        if (rules is HomeworldsRules && HomeworldsRules.SecretGame(board) || GameCatalog.Cooperative(rules.Type, board.Variant) || rules.Type.KeepsHandsPrivate() || rules.Type == GameType.Hanahuda
+        if (rules is HomeworldsRules && HomeworldsRules.SecretGame(board) || GameCatalog.Cooperative(rules.Type, board.Variant) || rules.Type.KeepsHandsPrivate(board.Variant) || rules.Type == GameType.Hanahuda
             || rules is Cards.JassRules && Cards.JassRules.PrivateWeis(board)) return pick;
         if (style == AiStyle.None) return pick;
         List<int> moves;

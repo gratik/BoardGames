@@ -77,7 +77,9 @@ public sealed record GameVariant(string Name, int BoardSize, IReadOnlyList<int>?
 public static class GameCatalog
 {
     // Even a finished replay could reveal cards the players never showed.
-    public static bool KeepsHandsPrivate(this GameType game) => game is GameType.Mus or GameType.Truco;
+    public static bool KeepsHandsPrivate(this GameType game, int variant = 0) =>
+        game is GameType.Mus or GameType.Truco
+        || game == GameType.Knockabout && variant == KnockaboutRules.IslandVariant;
 
     public static bool WaitingForDeal(this GameType game, Board board) =>
         game.KeepsHandsPrivate() && CardTable.BetweenHands(board);
@@ -163,7 +165,9 @@ public static class GameCatalog
         new(GameType.Knockabout, "Knockabout", typeof(KnockaboutRules), KnockaboutRules.BoardDimension,
             FirstSide: "Draw first", SecondSide: "Draw second",
             Icon: "💥", Tagline: "Race round with cards: go back, split, trade places, knock them home, 2 to 4 players",
-            PlayerCounts: KnockaboutRules.PlayerCounts),
+            PlayerCounts: KnockaboutRules.PlayerCounts,
+            Variants: KnockaboutRules.Variants.Select((v, i) => new GameVariant(v, KnockaboutRules.BoardDimension,
+                i == KnockaboutRules.IslandVariant ? [4] : null)).ToList()),
         new(GameType.Xiangqi, "Xiangqi (Chinese Chess)", typeof(XiangqiRules), PalaceChessRules.Size,
             FirstSide: "Play Red (first)", SecondSide: "Play Black",
             Icon: "帥", Tagline: "Chinese chess across the river: cannons, horses and a general in his palace", ShowsCaptures: true),

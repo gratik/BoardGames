@@ -15,10 +15,10 @@ public sealed partial class HomeViewModel
     private int _branchAt;
     public bool UsedHint { get; private set; }
     public bool CanJumpIn => IsWatchingTv && CvcPaused && !ReplayPlaying && !IsAiThinking && _engine.Result == GameResult.InProgress
-        && PlayerCount == 2 && !IsSolo && !PieceVisibility.HidesInformation(SelectedGame);
+        && PlayerCount == 2 && !IsSolo && !PieceVisibility.HidesInformation(SelectedGame, Variant);
     public bool CanBranch => !IsOnline && !Practice && !IsWatchingTv && Night == null && LocalSeries == null && Gauntlet == null
         && Tutorial == null && Puzzle == null && IsReplaying && !ReplayPlaying && PlayerCount == 2 && !IsSolo
-        && _engine.Result != GameResult.InProgress && !PieceVisibility.HidesInformation(SelectedGame)
+        && _engine.Result != GameResult.InProgress && !PieceVisibility.HidesInformation(SelectedGame, Variant)
         && GameReviewer.Supports(SelectedGame);
     public string? BranchFeedback { get; private set; }
 
