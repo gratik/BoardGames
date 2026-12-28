@@ -705,6 +705,86 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
         return lines;
     }
 
+    // Compare fleets at turn boundaries. Passing and sacrificing a small green
+    // ship only to rebuild it in place both leave the opponent just as isolated.
+    internal static bool Quiet(IReadOnlyList<Board> positions)
+    {
+        const int turns = 12;
+        if (positions.Count <= turns) return false;
+        Span<int> fleet = stackalloc int[2 * Kinds];
+        int starts = 0;
+        for (int i = positions.Count - 1; i >= 0; i--)
+        {
+            var b = positions[i];
+            if (b.GetCount(StateRow * Size + 5) != 1) continue;
+            if (b.GetCount(StateRow * Size + 4) != 6) return false; // still choosing homeworlds
+            for (int k = 0; k < fleet.Length; k++)
+            {
+                int count = 0;
+                for (int s = 0; s < Systems; s++) count += b.GetCount(ShipCell(s, 0, 0) + k);
+                if (starts > 0 && fleet[k] != count) return false;
+                fleet[k] = count;
+            }
+            if (++starts > turns) return true;
+        }
+        return false;
+    }
+
+    // In a full galaxy the only way to reach an isolated home may be to
+    // sacrifice a small yellow ship and discover that very piece as a star.
+    private static int Pressure(Galaxy g, int side, bool siege)
+    {
+        int home = 1 - side, best = 0;
+        for (int s = 0; s < g.Room; s++)
+        {
+            if (!g.Exists(s) || s != home && !g.Linked(s, home)) continue;
+            int size = g.Largest(s, side);
+            if (size < 0) continue;
+            int value = s == home ? 160 : g.HasPower(s, side, Yellow) ? 100 : 35;
+            // Red can take an intercepting ship of equal or smaller size next turn.
+            best = Math.Max(best, value + 20 * size + (g.HasPower(s, side, Red) ? 50 : 0));
+        }
+        return best + (siege ? Siege(g, side) : 0);
+    }
+
+    // A lone large red defender can take an invader each turn. If all defenders
+    // share a colour, bring enough matching ships within one yellow sacrifice
+    // of a catastrophe instead. The sacrifice itself cannot be one of them.
+    internal static int Siege(Galaxy g, int side)
+    {
+        int home = 1 - side, colour = -1;
+        for (int c = 0; c < 4; c++)
+        {
+            if (!g.HasColour(home, home, c)) continue;
+            if (colour >= 0) return 0;
+            colour = c;
+        }
+        if (colour < 0) return 0;
+        int need = 4 - g.Crowd(home, colour);
+        if (need <= 0) return 0;
+        int ready = 0;
+        bool canSacrifice = false, spareYellow = false;
+        for (int s = 0; s < g.Room; s++)
+        {
+            if (!g.Exists(s)) continue;
+            bool linked = g.Linked(s, home);
+            for (int size = 0; size < 3; size++)
+            {
+                if (linked) ready += g.Ship(s, side, Kind(colour, size));
+                if (size + 1 >= need && g.Ship(s, side, Kind(Yellow, size)) > 0)
+                {
+                    canSacrifice = true;
+                    if (!linked || colour != Yellow) spareYellow = true;
+                }
+            }
+        }
+        if (!canSacrifice) return 0;
+        if (!spareYellow) ready--;
+        return 45 * Math.Clamp(ready, 0, need);
+    }
+
+    // Tests can exhaust the usual line counts regardless of machine speed.
+    internal bool CountOnly { get; init; }
     private readonly Dictionary<string, int> _plan = [];
     private static string PlanKey(Galaxy g) => $"{g.Side}{g.Mode}{g.Left}{g.Done}{g.Picks}{g.Fresh}{g.Out}{g.LastOneWins}/{g.Roles}/{g.Revealed}/{Convert.ToHexString(g.Stars)}/{Convert.ToHexString(g.Ships)}";
 
@@ -744,7 +824,8 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
         var turns = Turns(g, g.Roles ? difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => 3, _ => 8 }
             : difficulty == Difficulty.Hard ? 40 : 12);
         // Going back to where the game has been leads to a draw, so whoever stands well, or plays more than one, avoids it.
-        var blocked = g.Roles && positions.Count > 400;
+        bool longGame = positions.Count > 400;
+        var blocked = g.Roles && longGame;
         var been = blocked ? [] : positions.Where(b => b.GetCount(StateRow * Size + 5) == 1).Select(b => PlanKey(new Galaxy(b, publicOnly: true))).ToHashSet();
         if (been.Count > 0 && (!g.Roles || been.Count < 120))
             turns = [.. turns.Select(t =>
@@ -754,11 +835,18 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
                 then.EndTurn();
                 return been.Contains(PlanKey(then)) ? t with { Score = t.Score - 800 } : t;
             })];
+        bool press = g.Sides == 2 && difficulty != Difficulty.Easy && Quiet(positions);
+        int pressure = press ? Pressure(g, g.Side, longGame) : 0;
+        int divisor = press && Standing(g, g.Side) < ShipWorth[2] ? 4 : 1;
+        int Bonus(Galaxy after) => (Pressure(after, g.Side, longGame) - pressure) / divisor;
         int luck = g.Roles ? difficulty switch { Difficulty.Easy => 360, Difficulty.Medium => 125, _ => 8 }
             : difficulty switch { Difficulty.Easy => 260, Difficulty.Medium => 30, _ => 8 };
         // In long, blocked games stop varying equivalent moves and accept repetition.
         if (blocked) luck = 1;
         var order = turns.Select(t => (Line: t, Score: t.Score + _random.Next(luck))).OrderByDescending(t => t.Score).Select(t => t.Line).ToList();
+        // Retain the best ordinary candidates too, so speculative attacks
+        // cannot crowd safe alternatives out of Medium's ten replies.
+        if (press) order = [.. order.Take(3).Concat(order.OrderByDescending(t => t.Score + Bonus(t.G))).Distinct()];
         if (order.Count == 0) return Encode(EndFrom, 0);
         var best = order[0];
         // With secret roles, Hard first keeps a reserve at home and avoids leaving a catastrophe for someone else.
@@ -774,7 +862,7 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
             int bestScore = int.MinValue;
             foreach (var line in order.Take(width))
             {
-                if (clock.ElapsedMilliseconds > ms && bestScore > int.MinValue) break;
+                if (!CountOnly && clock.ElapsedMilliseconds > ms && bestScore > int.MinValue) break;
                 if (line.Score <= -Win) continue;
                 var then = new Galaxy(line.G);
                 then.EndTurn();
@@ -794,8 +882,23 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
                     if (total > bestScore) (best, bestScore) = (line, total);
                     continue;
                 }
-                int answer = Turns(then, difficulty == Difficulty.Hard ? 14 : 6).Max(t => (int?)t.Score) ?? -line.Score;
+                var answers = Turns(then, difficulty == Difficulty.Hard ? 14 : 6);
+                int answer = answers.Max(t => (int?)t.Score) ?? -line.Score;
                 int score = (-3 * answer + line.Score) / 4;
+                // Only pay for a threat that survives the reply. A capture or
+                // catastrophe refuting the attack must still be considered.
+                if (press)
+                {
+                    int gain = Bonus(line.G);
+                    score += gain;
+                    foreach (var reply in answers)
+                    {
+                        int value = (-3 * reply.Score + line.Score) / 4;
+                        // Even removing all pressure cannot make a worse reply matter.
+                        if (value - pressure < score)
+                            score = Math.Min(score, value + Math.Min(gain, Bonus(reply.G)));
+                    }
+                }
                 if (answer >= Win) score = -Win;
                 if (score > bestScore) (best, bestScore) = (line, score);
             }
