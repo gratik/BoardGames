@@ -35,6 +35,8 @@ public static class HandheldCatalog
         new("short-order", "Short Order", "One frying pan, breakfast in the air and a heron at the window."),
         new("hippo-post", "Hippo Post", "Parcels over the river, letters back, and five hippos to step on."),
         new("flea-circus", "Flea Circus", "Leaping fleas, two patient dogs and a mouse with a cushion."),
+        new("jam-raid", "Jam Raid", "A treehouse full of jam, four ways in, and a rabbit with a watering can."),
+        new("goats-to-bed", "Goats to Bed", "Three bunks, three goats who aren’t tired, and two pillows to stop them."),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>

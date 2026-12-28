@@ -84,9 +84,7 @@ One screen, two or four buttons:
 - [ ] **Flagman** (1980): repeat a growing pattern
 - [ ] **Judge** (1980): two players, higher number attacks and lower flees
 - [ ] **Helmet** (1981): dash to the house between falling tools
-- [ ] **Lion** (1981): keep the lions in the cage
 - [ ] **Popeye** (1981): catch what is thrown, dodge the punches
-- [ ] **Fire Attack** (1982): defend the fort on all sides
 - [ ] **Snoopy Tennis** (1982): hit the ball back from three heights
 - [ ] **Donkey Kong Jr.** (1982): climb and grab the key (?)
 - [ ] **Mario's Cement Factory** (1983): lifts and hoppers (?)
