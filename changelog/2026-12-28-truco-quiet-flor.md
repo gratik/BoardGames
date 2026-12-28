@@ -1,0 +1,1 @@
+- New: a Truco rule set where you may keep a Flor quiet. The other side can ask for it at the end of the hand, for 3 points if they are right
