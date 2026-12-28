@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Homeworlds, a larger map on phones** (2026-12-28). On a canvas up to 600 pixels wide the systems lie three or four across, with the bank in a strip along the near edge, so everything is about half as large again. The hint on turning the view is at the top on phones, for every game.
 - [x] **Homeworlds for five and six** (2026-12-28), after Looney Labs: one more set of pyramids a player, in all three rule sets, with two Evil empires of five and three of six. Room for fifteen star systems is our own limit. New games lie on a 41 × 41 grid still counted in rows of 28, so older saves of 28 × 28 go on.
 - [x] **Online, a watcher who reloads the page** (2026-12-28) goes back to watching the same room. The tab remembers that it only watched, so a reload never takes a seat that has come free.
 - [x] **Trente et quarante, insurance** (2026-12-28) against 31 après, by the casino's printed rules: a hundredth of a bet, from 100 up. Insuring as you finish betting, and a whole counter for part of a hundred, are the app's choices. Medium and Hard insure bets of exactly 100 or 200.

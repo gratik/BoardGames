@@ -74,6 +74,11 @@
     pointer-events: none;
 }
 
+@media (max-width: 600px) {
+    /* The board comes down to the near edge: over it there is only sky. */
+    .board-view-hint { top: 0.5rem; bottom: auto; }
+}
+
 /* The DOM grid stays in the page for keyboard + screen readers while the 3D scene is shown. */
 .engine-ready .board-dom,
 .engine-loading .board-dom {

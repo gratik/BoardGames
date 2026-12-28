@@ -1,0 +1,1 @@
+- Better: In Homeworlds the map is much larger on a phone, with the bank along the near edge.
