@@ -119,6 +119,8 @@ public class KharbgaTests
         var rules = new KharbgaRules(new Random(17));
         var board = Battle("x.x.x.x/......./......./......./......./......./o.o.o..");
         int Pick(Player p) => rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value / 10000 - 1;
+        Assert.NotEqual(KharbgaRules.ExchangeFrom, Pick(Player.O)); // it doesn't pester
+        board.SetCount(0, 8);
         Assert.Equal(KharbgaRules.ExchangeFrom, Pick(Player.O));
         board.UndoMove(At(6, 4));
         Raise(rules, board, Player.O);

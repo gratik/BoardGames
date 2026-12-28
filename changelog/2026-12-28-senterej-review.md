@@ -1,0 +1,1 @@
+- New: Senterej games can be reviewed for mistakes, from the end of the opening rush

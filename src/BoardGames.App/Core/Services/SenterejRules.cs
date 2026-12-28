@@ -59,6 +59,12 @@ public sealed class SenterejRules : HeritageChessRules, IGameActions
 
     public bool InWerera(Board board) => Note(board, Player.X) > 0;
 
+    /// <summary>
+    /// Whether the board alone tells what may follow. In the werera a turn is several moves, and how often a side's
+    /// last piece has moved, which draws the game, is only in the game's history.
+    /// </summary>
+    public bool CanLookAhead(Board board) => !InWerera(board) && Snapshot(board) is var s && Pieces(s, 1) != 1 && Pieces(s, -1) != 1;
+
     /// <summary>Nobody counts moves here: the kings' notes are the werera's.</summary>
     public override (int Count, int Limit)? Counting(Board board, Player side) => null;
 

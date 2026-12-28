@@ -302,7 +302,12 @@ public sealed class KharbgaRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
     // An action holds the turn until the step. Counts on occupied holes mark
     // the shell (1), first pebble (2) and second pebble (3), in play order.
     public const int ExchangeFrom = 200_000;
+    /// <summary>How many positions a computer looks into before it steps.</summary>
+    internal int NodeLimit { get; init; } = 80_000;
+
     private static bool Raised(Board board) => board.GetCount(AgainCell) != 0;
+    /// <summary>The side to move has asked for an exchange, or accepted one, and still has to step.</summary>
+    public static bool Exchanging(Board board) => IsValidBoard(board) && Raised(board);
     private static int Offered(Board board, int mark) =>
         Enumerable.Range(board.Size, board.CellCount - board.Size).FirstOrDefault(i => board.GetCount(i) == mark, -1);
 
@@ -384,7 +389,7 @@ public sealed class KharbgaRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
         if (Acting(board, player) is not { } p || p.Moves() is not { Count: > 0 } moves) return null;
         var pick = p.Placing ? new Move(-1, PutDown(p, difficulty))
             : difficulty == Difficulty.Easy && _random.Next(3) == 0 ? moves[_random.Next(moves.Count)]
-            : TurnSearch.Best<Position, Move>(p, difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => 3, _ => 14 }, 600, _random, nodeLimit: 12_000);
+            : TurnSearch.Best<Position, Move>(p, difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => 3, _ => 14 }, 600, _random, nodeLimit: NodeLimit);
 
         if (!p.Placing && p.Chain < 0)
         {
@@ -407,7 +412,7 @@ public sealed class KharbgaRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
                 if (confirm != default) pick = confirm;
             }
             else if (quiet && p.Quiet < QuietLimit - (shell < 0 ? 4 : first < 0 ? 3 : 1) &&
-                (player == Player.O && shell < 0 && !losesShell && SafeAfter(p, pick) ||
+                (player == Player.O && shell < 0 && !losesShell && p.Quiet % 10 >= 8 && SafeAfter(p, pick) || // asked now and then, not at every step
                  player == Player.X && shell >= 0 && wins && CellOf(board.Size, pick.From) != first))
                 return (ExchangeFrom + 1) * 10000 + AgainCell;
         }

@@ -78,8 +78,10 @@ public class GameReviewerTests
     [InlineData(GameType.Go, false)]         // passes, and won on the count
     [InlineData(GameType.Shogi, true)]       // promoting is a button, which the search presses too
     [InlineData(GameType.Mancala, true)]
+    [InlineData(GameType.Senterej, true)]    // once its opening rush is over
     [InlineData(GameType.Bao, false)]        // a turn of several choices
     [InlineData(GameType.Yote, true)]
+    [InlineData(GameType.Kharbga, true)]    // asking for an exchange is part of the turn
     [InlineData(GameType.KnowYourOnions, false)] // a quiz
     public void Supports_OnlyGamesItCanJudge(GameType game, bool supported) => Assert.Equal(supported, GameReviewer.Supports(game));
 
@@ -187,6 +189,29 @@ public class GameReviewerTests
     // ── Yoté: a jump and the second piece it takes are one turn ─────
 
     /// <summary>X to move; squares as the game writes them, a1 at the bottom left.</summary>
+    [Fact]
+    public void Kharbga_AskingForAnExchange_IsReviewedAsPartOfTheTurn()
+    {
+        var rules = new KharbgaRules();
+        var board = new Board(new BoardConfiguration(8, 8));
+        rules.InitializeBoard(board);
+        for (int i = 0; i < board.CellCount; i++) board.UndoMove(i);
+        static int At(int row, int column) => (row + 1) * 8 + column;
+        foreach (int column in new[] { 0, 2, 4 })
+        {
+            board.MakeMove(At(0, column), Player.X, PieceType.Pawn);
+            board.MakeMove(At(6, column), Player.O, PieceType.Pawn);
+        }
+        board.SetCount(KharbgaRules.OpeningCell, 2);
+        var ask = Assert.Single(rules.GetActions(board, Player.O));
+        var reviewer = new GameReviewer(rules) { TimeLimit = Patient };
+        Assert.Null(reviewer.ReviewMove(1, board, Player.O, (ask.From, ask.To))); // no mistake
+
+        rules.ExecuteMove(board, ask.From, ask.To, Player.O);
+        Assert.True(KharbgaRules.Exchanging(board));
+        Assert.Null(reviewer.ReviewMove(2, board, Player.O, (At(6, 0), At(5, 0))));
+    }
+
     private static Board Yote(int xHand, string x, int oHand, string o)
     {
         var board = new Board(new BoardConfiguration(YoteRules.Size, YoteRules.Size));
@@ -235,8 +260,8 @@ public class GameReviewerTests
     [Fact]
     public void Yote_AMissedCapture_IsTwoPieces()
     {
-        // From the edge a3 can't be jumped back, and b3 can walk away.
-        var board = Yote(5, "a3 f1", 5, "b3 e5");
+        // From the edge a3 can't be jumped back, and b3 can walk away. (A second piece of O's on the board could be attacked as well, which is as good.)
+        var board = Yote(5, "a3 f1", 5, "b3");
         var review = ReviewYote(board, "f1", "f2")!;
         Assert.Equal((ReviewVerdict.MissedGain, "2 pieces", "a3×c3"), (review.Verdict, review.Cost, review.Better));
         Assert.Null(ReviewYote(board, "a3", "c3"));
@@ -314,6 +339,93 @@ public class GameReviewerTests
         Assert.NotNull(review);
         Assert.True(review.Solved);
         Assert.Equal(ReviewVerdict.MissedWin, review.Verdict);
+    }
+
+    // ── Senterej: only once the opening rush, the werera, is over ────
+
+    private static readonly SenterejRules Senterej = new();
+
+    /// <summary>A position by piece letters and squares, such as "Ka1 Rd4"; H is a horse.</summary>
+    private static Board SenterejBoard(string x, string o, bool werera = false)
+    {
+        var board = new Board(new BoardConfiguration(8, 8));
+        foreach (var (side, pieces) in new[] { (Player.X, x), (Player.O, o) })
+            foreach (var piece in pieces.Split(' '))
+            {
+                board.MakeMove(Sq(piece[1..]), side, piece[0] switch { 'K' => PieceType.King, 'R' => PieceType.Rook, 'H' => PieceType.Knight, _ => PieceType.Pawn });
+                if (piece[0] == 'K') board.SetCount(Sq(piece[1..]), werera ? 1 : 0);
+            }
+        Assert.Equal(werera, Senterej.InWerera(board));
+        return board;
+    }
+
+    private static MoveReview? ReviewSenterej(Board board, string from, string to) =>
+        new GameReviewer(Senterej) { TimeLimit = Patient }.ReviewMove(0, board, Player.X, (Sq(from), Sq(to)));
+
+    /// <summary>Rh6 mates: the other rook holds the g-file and the king g7 and h7. Taking the horse lets a rook go instead.</summary>
+    [Fact]
+    public void Senterej_AMissedMate_IsAMissedWin_UnlessALastPieceIsBeingCounted()
+    {
+        var board = SenterejBoard("Kf6 Rg6 Rg1", "Kh8 Ra8 Ha1");
+        Assert.Null(ReviewSenterej(board, "g6", "h6"));
+        var review = ReviewSenterej(board, "g1", "a1")!;
+        Assert.Equal((ReviewVerdict.MissedWin, 1), (review.Verdict, review.WinIn));
+
+        // With one piece left the game may be drawn already by the time of a mate, which only its history tells.
+        Assert.Null(ReviewSenterej(SenterejBoard("Kf6 Rg6 Rg1", "Kh8 Ra8"), "g1", "a1"));
+    }
+
+    [Fact]
+    public void Senterej_ARookLeftToBeTaken_IsALoss_ButNotInTheWerera()
+    {
+        const string x = "Ka1 Rd4 Hg1", o = "Kh8 Rh5 Ha5"; // the rook on h5 looks along the fifth row
+        var review = ReviewSenterej(SenterejBoard(x, o), "d4", "d5")!;
+        Assert.Equal((ReviewVerdict.Loss, "a rook"), (review.Verdict, review.Cost));
+        var rush = SenterejBoard(x, o, werera: true);
+        Assert.Null(ReviewSenterej(rush, "d4", "d5"));
+        // Nor for the rush's two buttons.
+        Senterej.ExecuteMove(rush, Sq("d4"), Sq("d3"), Player.X);
+        foreach (int button in new[] { SenterejRules.DoneFrom, SenterejRules.BackFrom })
+        {
+            Assert.Contains(Senterej.GetActions(rush, Player.X), a => a.From == button);
+            Assert.Null(new GameReviewer(Senterej) { TimeLimit = Patient }.ReviewMove(1, rush, Player.X, (button, 0)));
+        }
+    }
+
+    [Fact]
+    public void Senterej_AMissedCapture_NamesTheHorse()
+    {
+        var board = SenterejBoard("Ka1 Rd4 Hg1", "Kh8 Rb8 Hd7"); // nothing guards d7
+        Assert.Null(ReviewSenterej(board, "d4", "d7"));
+        var review = ReviewSenterej(board, "g1", "h3")!;
+        Assert.Equal((ReviewVerdict.MissedGain, "a horse"), (review.Verdict, review.Cost));
+    }
+
+    /// <summary>The first 80 moves of a game: the rush, where nothing is said, and the play after it.</summary>
+    [Fact]
+    public void Senterej_InARealGame_EasySlipsMoreThanMedium_AndTheWereraIsLeftAlone()
+    {
+        var rules = new SenterejRules(new Random(7));
+        var board = new Board(new BoardConfiguration(8, 8));
+        rules.InitializeBoard(board);
+        List<int> history = [];
+        List<Player> movers = [];
+        List<Board> positions = [board.Clone()];
+        var mover = Player.X;
+        while (history.Count < 80 && rules.CheckResult(board, mover) == GameResult.InProgress)
+        {
+            int move = rules.ChooseAiMove(board, mover, mover == Player.O ? Difficulty.Medium : Difficulty.Easy, positions)!.Value;
+            history.Add(move); movers.Add(mover);
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, mover);
+            positions.Add(board.Clone());
+            var other = mover == Player.X ? Player.O : Player.X;
+            if (rules.GetAvailableMoves(board, other).Count > 0) mover = other; // in the rush a turn is several moves
+        }
+        Assert.True(rules.InWerera(positions[1]) && !rules.InWerera(board));
+        var found = new GameReviewer(rules) { TimeLimit = Patient }.Review(history, movers, i => (positions[i], movers[i]));
+        Assert.DoesNotContain(found, r => rules.InWerera(positions[r.MoveIndex]));
+        int medium = found.Count(r => r.Mover == Player.O), easy = found.Count - medium;
+        Assert.True(easy > medium, $"Easy {easy}, Medium {medium}");
     }
 
     [Fact]

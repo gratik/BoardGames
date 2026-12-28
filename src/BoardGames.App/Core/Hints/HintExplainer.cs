@@ -46,11 +46,15 @@ public sealed class HintExplainer(IGameRules rules)
         var after = board.Clone();
         rules.ExecuteMove(after, from, to, player);
         string move = button is null ? MoveNotation.Describe(rules, board, after, from, to, player) : $"press {button}";
+        var them = player == Player.X ? Player.O : Player.X;
+        // In Senterej's opening rush a turn is several moves: only what this one takes or ends is certain.
+        if (rules is SenterejRules senterej && senterej.InWerera(after) && rules.CheckResult(after, them) == GameResult.InProgress)
+            return new HintText(move, ComputersChoice);
         try
         {
             // Some rules only give moves to the side whose turn it is: what the other side threatened can't be seen then.
             return new HintText(move, Reason(board, after, player, inCheck)
-                ?? (Moves(board, player == Player.X ? Player.O : Player.X).Count == 0 ? ComputersChoice : NothingForcing));
+                ?? (Moves(board, them).Count == 0 ? ComputersChoice : NothingForcing));
         }
         catch (OutOfTime)
         {

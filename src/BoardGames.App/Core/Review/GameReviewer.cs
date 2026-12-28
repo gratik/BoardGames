@@ -88,7 +88,7 @@ public sealed class GameReviewer(IGameRules rules)
     /// search plays like any other move. Other games with buttons aren't reviewed.
     /// </summary>
     private static readonly HashSet<GameType> ActionsUnderstood =
-        [GameType.Janggi, GameType.Shogi, GameType.Fanorona, GameType.Y, GameType.Pegbridge, GameType.Threeways, GameType.Sittuyin];
+        [GameType.Janggi, GameType.Shogi, GameType.Fanorona, GameType.Y, GameType.Pegbridge, GameType.Threeways, GameType.Sittuyin, GameType.Senterej, GameType.Kharbga];
 
     /// <summary>Whether <paramref name="game"/> can be reviewed (see the class summary).</summary>
     public static bool Supports(GameType game) => !Unsupported.Contains(game)
@@ -125,6 +125,7 @@ public sealed class GameReviewer(IGameRules rules)
     /// <summary>The verdict on one move, or null if it was fine (or the search couldn't tell in time).</summary>
     public MoveReview? ReviewMove(int index, Board board, Player mover, (int From, int To) played)
     {
+        if (rules is SenterejRules senterej && !senterej.CanLookAhead(board)) return null;
         string playedText = Describe(board, played, mover);
         try
         {
@@ -357,8 +358,13 @@ public sealed class GameReviewer(IGameRules rules)
         return list;
     }
 
-    /// <summary>Half-way through a turn of two moves: Yoté's jump, with the second piece still to take.</summary>
-    private bool MidTurn(Board b) => rules.Type == GameType.Yote && YoteRules.Remover(b) >= 0;
+    /// <summary>Half-way through a turn of two moves: Yoté's jump, with the second piece still to take, or Kharbga's exchange, with the step still to come.</summary>
+    private bool MidTurn(Board b) => rules.Type switch
+    {
+        GameType.Yote => YoteRules.Remover(b) >= 0,
+        GameType.Kharbga => KharbgaRules.Exchanging(b),
+        _ => false,
+    };
 
     private static Player Other(Player p) => p == Player.X ? Player.O : Player.X;
     private static GameResult WinFor(Player p) => p == Player.X ? GameResult.XWins : GameResult.OWins;
