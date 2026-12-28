@@ -342,6 +342,8 @@
         {
             XColor = PlayerXColor,
             OColor = PlayerOColor,
+            BeanNames = Engine.GameType == GameType.Kalik
+                ? PlayerTurns.InPlay(ViewBoard.Players).Select(p => NameOf?.Invoke(p) ?? $"Player {(int)p}").ToArray() : null,
             ExtraColours = ExtraColours,
             Selected = SelectedSourceIndex,
             Hint = HintIndex,

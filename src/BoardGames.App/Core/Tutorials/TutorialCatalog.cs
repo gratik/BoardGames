@@ -523,6 +523,15 @@ public static class TutorialCatalog
             Say("Words are checked for you, so nothing wrong can be played. If you're stuck, take the letters back, swap some, or pass."),
             Say("Using all seven letters at once earns 40 points more. " + Finish),
         ]),
+        new(GameType.Kalik,
+        [
+            Say("Each player has one flat bean. The first throws decide who plays first."),
+            Do("Press Draw the line to set out the beans.", 100007, 783),
+            Do("Tap the hole at the far end to aim.", -1, 94),
+            Play("Press Throw. Let go when the swinging marble is over the mark."),
+            Say("Nearest goes first. Get your first point in the hole before you shoot at other beans."),
+            Say("Tap a bean and shoot hard. Leave at least a foot between the beans. Score and shoot again. Win with a hit. " + Finish),
+        ]),
         new(GameType.Lafo,
         [
             Say("Lafo is played on a long mat. You and the other player pitch five discs each, in turn, from the near end."),

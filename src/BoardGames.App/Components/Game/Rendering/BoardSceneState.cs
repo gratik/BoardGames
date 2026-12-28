@@ -32,6 +32,8 @@ public sealed record BoardSceneState
 
     /// <summary>Each player's colour, X first (index = owner − 1).</summary>
     public string[] Colours { get; init; } = [];
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string[]? BeanNames { get; init; }
 
     /// <summary>Owner per cell (0 = none, 1 = X, 2 = O, 3–6 = players 3–6) after visibility rules.</summary>
     public required int[] Owners { get; init; }
@@ -98,6 +100,7 @@ public sealed record BoardSceneState
     {
         public string XColor { get; init; } = "#1976d2";
         public string OColor { get; init; } = "#d32f2f";
+        public string[]? BeanNames { get; init; }
         /// <summary>Colours of players 3–6, in order, for games with more than two.</summary>
         public IReadOnlyList<string>? ExtraColours { get; init; }
         public int? Selected { get; init; }
@@ -185,6 +188,7 @@ public sealed record BoardSceneState
             Players = board.Players,
             Variant = board.Variant,
             Viewer = engine.Mode is GameMode.PvC or GameMode.Online && (viewer ?? engine.HumanSide) is var seat && seat != Player.None ? (int)seat : (int)Player.X,
+            BeanNames = view.BeanNames,
             Colours = [view.XColor, view.OColor, .. (view.ExtraColours ?? []).Take(Math.Max(0, board.Players - 2))],
             Owners = owners,
             Pieces = pieces,

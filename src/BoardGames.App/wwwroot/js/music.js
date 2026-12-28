@@ -260,6 +260,7 @@ window.bgMusic = (function () {
         EchoCave: 'bells',
         KoiKoi: 'miyako',
         Hanahuda: 'slackkey',
+        Kalik: 'slackkey',
         Lafo: 'slackkey',
         Kwin: 'slackkey',
         FaceFacts: 'lounge',

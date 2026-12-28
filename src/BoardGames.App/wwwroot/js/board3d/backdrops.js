@@ -2312,6 +2312,42 @@ function paintJerid(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#dcb072'], [1, '#b98848']]);
 }
 
+/** Kalik: evening in a swept yard, with ridges beyond the roofs. */
+function paintKalik(ctx) {
+    const r = rng(276);
+    vgrad(ctx, 0, HORIZON, [[0, '#949ebc'], [0.58, '#ffc184'], [1, '#ffde99']]);
+    blob(ctx, 520, HORIZON - 216, 56, 56, '#ffedb7');
+    for (const [layer, colour] of ['#ae7862', '#765d52', '#555338'].entries()) {
+        ctx.fillStyle = colour;
+        ctx.beginPath();
+        ctx.moveTo(0, HORIZON);
+        for (let x = 0; x <= PANO_W + 12; x += 12)
+            ctx.lineTo(x, HORIZON - 165 + 52 * layer + 44 * Math.sin(x / 134 + layer) - r() * 12);
+        ctx.lineTo(PANO_W, HORIZON); ctx.fill();
+    }
+    for (let x = 0; x < PANO_W; x += 20) {
+        const y = HORIZON - 38 - r()*44;
+        blob(ctx, x, y, 42, 46, r() < 0.5 ? '#4f532c' : '#68652e');
+    }
+    for (const x of [180, 940, 1520]) {
+        ctx.fillStyle = '#613a24'; ctx.fillRect(x-132,HORIZON-112,264,112);
+        for (let j=-6; j<=6; j++) {
+            ctx.fillStyle = j<0 ? '#cd8e52' : '#a06538';
+            ctx.fillRect(x+j*20,HORIZON-95,18,95);
+        }
+        ctx.fillStyle = '#362619'; ctx.fillRect(x-23,HORIZON-79,46,79);
+        ctx.beginPath(); ctx.moveTo(x-175,HORIZON-92);
+        ctx.lineTo(x-76,HORIZON-204); ctx.lineTo(x+76,HORIZON-204);
+        ctx.lineTo(x+175,HORIZON-92); ctx.fill();
+        for (let j=-82; j<=82; j++) {
+            ctx.strokeStyle = r()<0.5 ? '#b67a3c' : '#89522c';
+            ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x+j*0.93,HORIZON-205);
+            ctx.lineTo(x+j*2,HORIZON-89+r()*12); ctx.stroke();
+        }
+    }
+    ctx.fillStyle = '#bd7946'; ctx.fillRect(0,HORIZON-12,PANO_W,12);
+}
+
 /** Lafo: a village by a lagoon in Tonga, with thatched houses, palms, small green islands and the reef. */
 function paintVavau(ctx) {
     const r = rng(1773);
@@ -3166,6 +3202,7 @@ const ENVIRONMENTS = {
     PennyDrops: { pano: paintPierArcade, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 450, fog: '#cfe4ef', sun: '#fff4dc', hemi: '#eef6fb', ground: '#7a5a3c' },
     KoiKoi: { pano: paintBlossomViewing, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 300, fog: '#6a5478', sun: '#ffe6d2', hemi: '#e8d4ea', ground: '#5a4a48' },
     Hanahuda: { pano: paintRockIslands, floor: 'planks', nearTiles: 1.3, horizon: 0.44, panoX: 350, fog: '#cfc199', sun: '#fff4dc', hemi: '#ecfaff', ground: '#8a6a48' },
+    Kalik: { pano: paintKalik, floor: 'rakedSand', nearTiles: 1.7, horizon: 0.47, panoX: 140, fog: '#f7c68c', sun: '#ffdb9c', hemi: '#ffebcf', ground: '#c38554' },
     Lafo: { pano: paintVavau, floor: 'rakedSand', nearTiles: 1.5, horizon: 0.44, panoX: 250, fog: '#e4d2a8', sun: '#fff6e0', hemi: '#eef8ff', ground: '#c8b088' },
     MarketTown: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
     BranchLines: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },
