@@ -236,8 +236,8 @@ public class GameReviewerTests
     [Fact]
     public void Yote_AMissedCapture_IsTwoPieces()
     {
-        // From the edge a3 can't be jumped back, and b3 can walk away.
-        var board = Yote(5, "a3 f1", 5, "b3 e5");
+        // From the edge a3 can't be jumped back, and b3 can walk away. (A second piece of O's on the board could be attacked as well, which is as good.)
+        var board = Yote(5, "a3 f1", 5, "b3");
         var review = ReviewYote(board, "f1", "f2")!;
         Assert.Equal((ReviewVerdict.MissedGain, "2 pieces", "a3×c3"), (review.Verdict, review.Cost, review.Better));
         Assert.Null(ReviewYote(board, "a3", "c3"));
