@@ -17,11 +17,13 @@ for (const id of ids) {
     await page.evaluate(async (wanted) => {
         const { GAMES } = await import('/handhelds/games.js');
         const { Screen } = await import('/handhelds/lcd.js');
-        document.body.innerHTML = '<svg id="screen" style="width:1280px;height:800px;border-radius:0"></svg>';
         const game = GAMES.find((g) => g.id === wanted);
+        // Two screens are taller than the picture, so they stand in the middle of the handheld's own colour.
+        document.body.innerHTML = `<div id="picture" style="width:1280px;height:800px;display:grid;place-items:center;background:${game.plate}">
+            <svg id="screen" style="width:auto;height:${game.screens === 2 ? 776 : 800}px;border-radius:0"></svg></div>`;
         new Screen(document.getElementById('screen'), game).show([...Screen.number(147), 'miss-0', ...game.still]);
     }, id);
-    const png = (await page.locator('#screen').screenshot()).toString('base64');
+    const png = (await page.locator('#picture').screenshot()).toString('base64');
     const webp = await page.evaluate(async (data) => {
         const image = new Image();
         image.src = `data:image/png;base64,${data}`;

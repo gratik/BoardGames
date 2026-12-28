@@ -19,7 +19,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 1rem; }
 /* The case: two rubber buttons either side of the faceplate. */
 .device {
     /* As wide as the window allows without pushing the keys under the bottom of it. */
-    --screen: min(100%, calc((100dvh - 215px) * 1.6));
+    --screen: min(100%, calc((100dvh - 215px) * var(--shape, 1.6)));
     display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.1rem;
     padding: 1rem 1.1rem;
     border-radius: 30px;
@@ -42,6 +42,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 1rem; }
 /* The LCD: print is the coloured card behind the glass, segments are what the game switches. */
 .seg { opacity: 0.045; }
 .seg.is-on { opacity: 1; filter: drop-shadow(1.5px 2px 0 rgba(20, 28, 40, 0.16)); }
+/* The strip of case between two screens. */
+.hinge { fill: #23262b; }
 .ink { fill: #1d2430; }
 .gap { fill: #eef0e2; }
 .stroke { fill: none; stroke: #1d2430; stroke-linecap: round; stroke-linejoin: round; }
@@ -97,6 +99,10 @@ kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--border); border-radius: 5
 @media (max-width: 720px) and (orientation: portrait) {
     main { padding: 0.6rem; }
     .device { --screen: 100%; grid-template-columns: 1fr 1fr; padding: 0.7rem 0.7rem 1.2rem; border-radius: 24px; }
+    /* Two screens are tall: they shrink to leave the buttons on the page. */
+    .device.is-tall { --screen: min(100%, calc((100dvh - 325px) * var(--shape))); }
+    .device.is-tall:has(.pad + .pad) { --screen: min(100%, calc((100dvh - 385px) * var(--shape))); }
+    .device.is-tall .pads:has(.pad + .pad) .pad { width: 78px; height: 78px; }
     .face { grid-column: 1 / -1; grid-row: 1; padding: 0.5rem 0.5rem 0.8rem; }
     .pad { width: 116px; height: 116px; font-size: 2rem; }
     .pads:has(.pad + .pad) { gap: 1rem; }
@@ -108,7 +114,7 @@ kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--border); border-radius: 5
 
 /* Phones on their side: little height, so the header and the gaps shrink. */
 @media (max-height: 480px) and (orientation: landscape) {
-    .device { --screen: min(100%, calc((100dvh - 118px) * 1.6)); padding: 0.4rem 0.7rem; gap: 0.7rem; }
+    .device { --screen: min(100%, calc((100dvh - 118px) * var(--shape, 1.6))); padding: 0.4rem 0.7rem; gap: 0.7rem; }
     main { padding: 0.3rem 0.5rem; }
     .pads { gap: 1rem; }
     .top { padding: 0.2rem 0.6rem; }

@@ -1,0 +1,4 @@
+- New: Handhelds with two screens, one above the other
+- New: Drip Drip Duck, a handheld: catch the leaks upstairs and tip them into the duck's bath in the street
+- New: Piece of Cake, a handheld: a cat and a dog pass cakes up five belts to the van
+- New: Forty Winks, a handheld: slide sleeping cats out of the way of the drips

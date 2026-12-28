@@ -77,7 +77,7 @@ Every game on this list is built; new ideas go here. Our own versions borrow onl
 
 ## Handhelds
 
-Barry, 28 December 2026: our own versions of the old Game & Watch pocket games, "ideally all of them". Flying Lessons came first, and Barry's verdict on it was "a great version", so the rest follow a few at a time. The handheld has no second screen yet, so the two-screen games need that first. How they are made: [handhelds.md](handhelds.md). Each gets its own name, story and drawings. The list is every different game in the original series (1980 to 1991); re-releases of the same game are left out. The words after each name say how it plays, from Wikipedia's list; check the details of a game before building it, above all those marked with a question mark.
+Barry, 28 December 2026: our own versions of the old Game & Watch pocket games, "ideally all of them". Flying Lessons came first, and Barry's verdict on it was "a great version", so the rest follow a few at a time. How they are made: [handhelds.md](handhelds.md). Each gets its own name, story and drawings. The list is every different game in the original series (1980 to 1991); re-releases of the same game are left out. The words after each name say how it plays, from Wikipedia's list; check the details of a game before building it, above all those marked with a question mark.
 
 One screen, two or four buttons:
 
@@ -98,13 +98,10 @@ One screen, two or four buttons:
 
 Two screens:
 
-- [ ] **Oil Panic** (1982): catch the drips upstairs, empty the bucket downstairs
 - [ ] **Donkey Kong** (1982): climb, jump and dodge (?)
 - [ ] **Mickey & Donald** (1982): hose, pump and leaks
 - [ ] **Green House** (1982): spray the bugs off the flowers
 - [ ] **Donkey Kong II** (1983): keys and chains (?)
-- [ ] **Mario Bros.** (1983): two workers on a bottling line
-- [ ] **Rain Shower** (1983): keep the washing dry
 - [ ] **Lifeboat** (1983): rafts under a burning liner
 - [ ] **Pinball** (1983)
 - [ ] **Black Jack** (1985): a card game, and one of stopping numbers
