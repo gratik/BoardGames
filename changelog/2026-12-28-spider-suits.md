@@ -1,0 +1,1 @@
+- Better: In Spider with two or four suits the computer clears far more runs
