@@ -93,7 +93,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         t.Stock.AddRange(Shuffle(Deck, rng));
         for (int k = 0; k < 3; k++)
             foreach (int s in Seats(t)) t.Hands[s].AddRange(Take(t.Stock, 1));
-        if (Signals(t) && t.Numbers[SignalMessages] == 0) t.Numbers[SignalSeed] = rng.Next(1_000_000);
+        if (Signals(t)) t.Numbers[SignalSeed] = rng.Next(1_000_000);
         if (t.Variant > 0) OpenFlor(t);
     }
 
@@ -120,6 +120,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         if (t.Stage == DealStage) return [];
         if (t.Stage == FlorStage) return FlorMoves(t);
         List<int> moves = t.Stage == PlayCard ? [.. t.Hands[t.Turn]] : [Accept, Refuse];
+        if (CanSignal(t)) moves.Add(Signal);
         if (t.Stage == Compare)
         {
             // Paraguay's bids are two Envidos and a Real envido. Argentina's go on until the points decide the game anyway.
@@ -131,9 +132,8 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         }
         if (t.Stage == Answer ? n[Worth] < 3 : n[Worth] == 1 || n[Worth] < 4 && n[Right] == t.Turn % 2)
             moves.Add(Raise);
-        if (n[Paid] == 0 && n[Worth] == 1 && t.Hands[t.Turn].Count == 3 && n[Tricks] == 0)
+        if (EnvidoOpen(t))
             moves.AddRange([Envido, Real, Falta]);
-        if (CanSignal(t)) moves.Add(Signal);
         return moves;
     }
 
@@ -144,7 +144,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     {
         int[] n = t.Numbers;
         if (t.Stage == FlorStage) { PlayFlor(t, code); return; }
-        if (code == Signal) { Send(t, t.Turn); return; }
+        if (code == Signal) { Send(t); return; }
         int s = t.Turn, side = s % 2;
         t.Turn = t.Next(s);
         if (code < CardTable.Cards)
@@ -290,7 +290,7 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     private static string Bet(int amount) => amount switch { 2 => "Truco", 3 => "Retruco", _ => "Vale cuatro" };
     protected override string Label(CardTable t, int code) => t.Stage == FlorStage ? FlorLabel(code) : code switch
     {
-        Signal => MusRules.SignalLabel(),
+        Signal => PartnerSignals.Label,
         Accept => "Accept",
         Refuse => "Refuse",
         Raise => Bet(t.Numbers[Worth] + (t.Stage == Answer ? 2 : 1)),

@@ -346,7 +346,7 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData("Caught · 31", false, "Kira was caught signalling 31")]
     [InlineData("Duples", false, "Kira signals duples")]
     public void SignalsReadAsSentences(string label, bool own, string note) =>
-        Assert.Equal(note, SignalNote(label, "Kira", own));
+        Assert.Equal(note, PartnerSignals.Note(label, "Kira", own));
 
     private Board LaterHand(int players, int variant = 10, int seed = 7)
     {
@@ -479,8 +479,8 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
                     var scene = BoardSceneState.Build(e, new(), [], null, viewer: viewer);
                     Assert.Equal(0, scene.Counts[CardTable.NumberStart + 58]);
                     Assert.Equal(0, scene.Counts[CardTable.NumberStart + 59]);
-                    Assert.Equal(scene.MusSignals, SignalPlates(e.Board, GameMode.PvP, viewer, Player.X));
-                    Assert.Equal(scene.MusSignals, SignalPlates(e.Board, GameMode.PvC, Player.X, viewer));
+                    Assert.Equal(scene.Signals, SignalPlates(e.Board, GameMode.PvP, viewer, Player.X));
+                    Assert.Equal(scene.Signals, SignalPlates(e.Board, GameMode.PvC, Player.X, viewer));
                     Assert.Empty(SignalPlates(e.Board, GameMode.PvP, Player.None, viewer)![sender]);
                     Assert.Empty(SignalPlates(e.Board, GameMode.CvC, viewer, viewer)![sender]);
                     return scene;
@@ -490,8 +490,8 @@ public class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
                 Assert.Equal(partner, a.ToJson() != b.ToJson());
                 if (partner)
                 {
-                    Assert.Equal("2 kings", a.MusSignals![sender]);
-                    Assert.Equal("2 aces", b.MusSignals![sender]);
+                    Assert.Equal("2 kings", a.Signals![sender]);
+                    Assert.Equal("2 aces", b.Signals![sender]);
                 }
                 if (i < 0 || partner || i == sender) continue;
                 kings.Turn = aces.Turn = i;

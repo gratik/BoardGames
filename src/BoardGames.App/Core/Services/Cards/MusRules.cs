@@ -312,7 +312,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     protected override string Label(CardTable t, int code) => code switch
     {
         >= Reading and <= Reading + 2 => ReadingLabel(t, code - Reading),
-        Signal => MusRules.SignalLabel(), Mus => "Mus", Cut => "No mus", Yes => $"Yes · {Round(t)}", No => $"No · {Round(t)}",
+        Signal => PartnerSignals.Label, Mus => "Mus", Cut => "No mus", Yes => $"Yes · {Round(t)}", No => $"No · {Round(t)}",
         Pass => "Pass", Fold => "Fold", See => "See", Ordago => "Órdago",
         Two or Five or >= Custom => (t.Numbers[Stake] == 0 ? "Bet " : "Raise +") + Amount(code),
         _ => $"Discard {BitOperations.PopCount((uint)(code - Draw))}"

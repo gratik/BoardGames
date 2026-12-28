@@ -1,165 +1,99 @@
 using System;
-using System.Collections.Generic;
+using System.Linq;
 using BoardGames.App.Core.Models;
 
 namespace BoardGames.App.Core.Services.Cards;
 
 public sealed partial class TrucoRules
 {
-    public const int Signal = 113;
-    private const int SignalMessages = 14, SignalSeed = 15, SignalCaught = 16;
+    public const int Signal = PartnerSignals.Code;
+    // Two of the table's six void numbers, which are cleared for every hand and which Truco has no other use for.
+    private const int Messages = 14, SignalSeed = 15;
 
-    public enum TrucoSignal
+    /// <summary>What a sign says. The cards run from the best to the worst.</summary>
+    internal enum Sign { None, AceOfSwords, AceOfClubs, GoodSeven, Three, Two, AceOfCupsOrCoins, BadCards, StrongEnvido }
+
+    private static bool Signals(CardTable t) => t.Variant == 4;
+
+    private static bool CanSignal(CardTable t) => Signals(t) && Duel(t) == 0 && t.Hands[t.Turn].Count > 0 && t.Stage is PlayCard or Answer or Compare
+        && PartnerSignals.Message(t.Numbers[Messages], t.Turn) == 0;
+
+    /// <summary>Envido can be bet on now.</summary>
+    private static bool EnvidoOpen(CardTable t) =>
+        t.Numbers[Paid] == 0 && t.Numbers[Worth] == 1 && t.Hands[t.Turn].Count == 3 && t.Numbers[Tricks] == 0;
+
+    private static Sign SignOf(int card) => (Card.Rank(card), Card.Suit(card)) switch
     {
-        None, AceOfSwords, AceOfClubs, GoodSeven, Three, Two, AceOfCupsOrCoins, StrongEnvido, BadCards
-    }
+        (1, 0) => Sign.AceOfSwords,
+        (1, 3) => Sign.AceOfClubs,
+        (7, 0 or 2) => Sign.GoodSeven,
+        (3, _) => Sign.Three,
+        (2, _) => Sign.Two,
+        (1, _) => Sign.AceOfCupsOrCoins,
+        _ => Sign.BadCards
+    };
 
-    public static bool Signals(CardTable t) => t.Variant == 4;
-
-    private static int Message(CardTable t, int seat) => (t.Numbers[SignalMessages] >> (5 * seat)) & 31;
-
-    public static TrucoSignal SignalFact(CardTable t, int seat)
-    {
-        int value = Message(t, seat);
-        return value == 0 ? TrucoSignal.None : (TrucoSignal)(value & 15);
-    }
-
-    public static TrucoSignal ChooseSignal(CardTable t, int seat)
+    /// <summary>The true sign for the cards the player to move still holds.</summary>
+    internal static Sign ChooseSignal(CardTable t, int seat)
     {
         var h = t.Hands[seat];
-        if (h.Count > 0 && (t.Stage == PlayCard || t.Stage == Compare) && t.Numbers[Paid] == 0)
-        {
-            int value = h.Count == 3 ? Points(h[0], h[1], h[2]) : 0;
-            if (value >= 30) return TrucoSignal.StrongEnvido;
-        }
-        foreach (int c in h)
-            if (Card.Rank(c) == 1 && Card.Suit(c) == 0) return TrucoSignal.AceOfSwords;
-        foreach (int c in h)
-            if (Card.Rank(c) == 1 && Card.Suit(c) == 3) return TrucoSignal.AceOfClubs;
-        foreach (int c in h)
-            if (Card.Rank(c) == 7 && Card.Suit(c) is 0 or 2) return TrucoSignal.GoodSeven;
-        foreach (int c in h)
-            if (Card.Rank(c) == 3) return TrucoSignal.Three;
-        foreach (int c in h)
-            if (Card.Rank(c) == 2) return TrucoSignal.Two;
-        foreach (int c in h)
-            if (Card.Rank(c) == 1 && Card.Suit(c) is 1 or 2) return TrucoSignal.AceOfCupsOrCoins;
-        foreach (int c in h)
-            if (Rank(c) >= 8) return TrucoSignal.BadCards;
-        return TrucoSignal.BadCards;
+        return (t.Stage == Compare && h.Count == 3 || EnvidoOpen(t)) && Points(h[0], h[1], h[2]) >= 30 ? Sign.StrongEnvido : h.Min(SignOf);
     }
 
-    public static string SignalWord(TrucoSignal sign) => sign switch
+    private static string Word(Sign sign) => sign switch
     {
-        TrucoSignal.AceOfSwords => "Ace of swords",
-        TrucoSignal.AceOfClubs => "Ace of clubs",
-        TrucoSignal.GoodSeven => "Good seven",
-        TrucoSignal.Three => "Three",
-        TrucoSignal.Two => "Two",
-        TrucoSignal.AceOfCupsOrCoins => "Ace of cups or coins",
-        TrucoSignal.StrongEnvido => "Strong Envido",
-        TrucoSignal.BadCards => "Bad cards",
+        Sign.AceOfSwords => "Ace of swords",
+        Sign.AceOfClubs => "Ace of clubs",
+        Sign.GoodSeven => "Good seven",
+        Sign.Three => "Three",
+        Sign.Two => "Two",
+        Sign.AceOfCupsOrCoins => "Ace of cups or coins",
+        Sign.StrongEnvido => "Strong Envido",
+        Sign.BadCards => "Bad cards",
         _ => ""
     };
 
-    private static bool CanSignal(CardTable t)
-    {
-        if (!Signals(t) || t.Players is not (4 or 6) || t.Stage == FlorStage || t.Stage == DealStage) return false;
-        if (t.Players == 6 && Duel(t) > 0) return false;
-        return t.Stage is PlayCard or Answer or Compare && Message(t, t.Turn) == 0;
-    }
-
-    private static bool ShouldComputerSignal(CardTable t, int seat)
-    {
-        var sign = ChooseSignal(t, seat);
-        return sign is TrucoSignal.AceOfSwords or TrucoSignal.AceOfClubs or TrucoSignal.GoodSeven or TrucoSignal.StrongEnvido;
-    }
-
-    private static void Send(CardTable t, int seat)
-    {
-        var rng = new Random(t.Numbers[SignalSeed]);
-        int flag = rng.Next(4) == 0 ? SignalCaught : 0;
-        t.Numbers[SignalSeed] = rng.Next(1_000_000_000);
-        t.Numbers[SignalMessages] |= (flag | (int)ChooseSignal(t, seat)) << (5 * seat);
-    }
-
-    private static TrucoSignal Heard(CardTable t, int sender, int viewer)
-    {
-        int value = Message(t, sender);
-        bool partner = viewer >= 0 && viewer < t.Players && viewer != sender && viewer % 2 == sender % 2;
-        return partner || (value & SignalCaught) != 0 ? (TrucoSignal)(value & 15) : TrucoSignal.None;
-    }
-
-    private static string SignalNotation(CardTable t, int sender)
-    {
-        var sign = Heard(t, sender, -1);
-        return sign != TrucoSignal.None
-            ? $"Signal caught · {SignalWord(sign)}" : "Signals to partner";
-    }
+    private static void Send(CardTable t) => PartnerSignals.Send(t.Numbers, Messages, SignalSeed, t.Turn, (int)ChooseSignal(t, t.Turn));
+    private static Sign Heard(CardTable t, int sender, int viewer) => (Sign)PartnerSignals.Heard(t.Numbers[Messages], sender, viewer);
+    private static string SignalNotation(CardTable t, int sender) => PartnerSignals.Notation(t.Numbers[Messages], sender, s => Word((Sign)s));
 
     internal static string[]? SignalPlates(Board board, GameMode mode, Player current, Player human)
     {
-        if (!Signals(CardTable.Load(board)) || CardTable.BetweenHands(board)) return null;
+        if (board.Variant != 4 || CardTable.BetweenHands(board)) return null;
         var t = CardTable.Load(board);
-        if (t.Numbers[SignalMessages] == 0) return null;
-        int viewer = mode switch
-        {
-            GameMode.PvP => SeatOf(current),
-            GameMode.Online or GameMode.PvC => SeatOf(human),
-            _ => -1
-        };
-        return MusRules.SharedSignalPlates(t, viewer, t.Numbers[SignalMessages], SignalCaught,
-            value => value, sign => SignalWord((TrucoSignal)sign));
+        return PartnerSignals.Plates(t.Numbers[Messages], t.Players, mode, current, human, s => Word((Sign)s));
     }
 
-    private static bool IsCertain(CardTable t, int seat, TrucoSignal sign)
+    protected override bool IsSecretNumber(int number) => number is Messages or SignalSeed;
+
+    // ── What a computer makes of a sign ─────────────────────────────
+
+    /// <summary>The sign's card is still to be dealt, as none of the sender's cards on the table shows it.</summary>
+    private static bool NeedsCard(Sign sign, ReadOnlySpan<int> shown)
     {
-        if (sign == TrucoSignal.StrongEnvido)
-            return t.Numbers[Paid] == 0 && t.Hands[seat].Count == 3 && Points(t.Hands[seat][0], t.Hands[seat][1], t.Hands[seat][2]) >= 30;
-        if (sign == TrucoSignal.BadCards)
-        {
-            int best = 0;
-            foreach (int c in t.Hands[seat]) best = Math.Max(best, Rank(c));
-            return t.Hands[seat].Count > 0 && best < 8;
-        }
-        return t.Hands[seat].Any(c => SignForCard(c) == sign);
+        if (sign is Sign.None or Sign.BadCards or Sign.StrongEnvido) return false;
+        foreach (int c in shown) if (SignOf(c) == sign) return false;
+        return true;
     }
 
-    private static TrucoSignal SignForCard(int c) => (Card.Rank(c), Card.Suit(c)) switch
+    /// <summary>One of the pool's cards with this sign, or any card if it has none.</summary>
+    private static int PickSign(ReadOnlySpan<int> pool, Sign sign, Random rng)
     {
-        (1, 0) => TrucoSignal.AceOfSwords,
-        (1, 3) => TrucoSignal.AceOfClubs,
-        (7, 0) => TrucoSignal.GoodSeven,
-        (7, 2) => TrucoSignal.GoodSeven,
-        (3, _) => TrucoSignal.Three,
-        (2, _) => TrucoSignal.Two,
-        (1, 1) => TrucoSignal.AceOfCupsOrCoins,
-        (1, 2) => TrucoSignal.AceOfCupsOrCoins,
-        _ => TrucoSignal.BadCards
-    };
-
-    private static bool FitsSignal(CardTable t, int seat, IReadOnlyList<int> hand, TrucoSignal sign)
-    {
-        if (!IsCertain(t, seat, sign)) return true;
-        if (sign == TrucoSignal.StrongEnvido)
-            return hand.Count == 3 && Points(hand[0], hand[1], hand[2]) >= 30;
-        if (sign == TrucoSignal.BadCards)
-            return hand.All(c => Rank(c) < 8);
-        return hand.Any(c => SignForCard(c) == sign);
+        int pick = -1, seen = 0;
+        for (int i = 0; i < pool.Length; i++)
+            if (SignOf(pool[i]) == sign && rng.Next(++seen) == 0) pick = i;
+        return pick < 0 ? rng.Next(pool.Length) : pick;
     }
 
-    private static bool FitsSignal(CardTable t, int seat, ReadOnlySpan<int> hand, TrucoSignal sign)
+    /// <summary>
+    /// Whether a dealt hand agrees with a sign, from what everyone can see. The cards after the first <paramref name="shown"/> were
+    /// in hand when the sign was made, so none of them can be better than it. An Envido counts all three.
+    /// </summary>
+    private static bool Fits(Sign sign, ReadOnlySpan<int> hand, int shown, int envido)
     {
-        if (!IsCertain(t, seat, sign)) return true;
-        if (sign == TrucoSignal.StrongEnvido)
-            return hand.Length == 3 && Points(hand[0], hand[1], hand[2]) >= 30;
-        if (sign == TrucoSignal.BadCards)
-            for (int i = 0; i < hand.Length; i++) if (Rank(hand[i]) >= 8) return false;
-        for (int i = 0; i < hand.Length; i++) if (SignForCard(hand[i]) == sign) return true;
-        return sign == TrucoSignal.BadCards;
+        if (sign == Sign.None) return true;
+        if (sign == Sign.StrongEnvido) return envido >= 30;
+        foreach (int c in hand[shown..]) if (SignOf(c) < sign) return false;
+        return !NeedsCard(sign, hand);
     }
-
-    protected override bool IsSecretNumber(int number) => number is SignalMessages or SignalSeed;
-
-    private static TrucoSignal HeardForViewer(CardTable t, int sender, int viewer) => Heard(t, sender, viewer);
 }

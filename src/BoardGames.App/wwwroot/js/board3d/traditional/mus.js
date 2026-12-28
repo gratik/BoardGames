@@ -56,7 +56,7 @@ export default {
         return board;
     },
     variant(state, i, piece) {
-        const label = state.musSignals?.[i];
+        const label = state.signals?.[i];
         if (label) return 'signal|' + label + '|' + (state.counts[i] || 0);
         return i === slateCell(state) ? 'mus|' + JSON.stringify(slate(state)) : hand.variant(state, i, piece);
     },

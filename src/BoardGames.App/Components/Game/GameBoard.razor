@@ -87,7 +87,7 @@
     </div>
 </div>
 
-@if (Engine.GameType == GameType.Mus && MusRules.SignalPlates(ViewBoard, Engine.Mode,
+@if (PartnerSignals.Plates(Engine.GameType, ViewBoard, Engine.Mode,
     ReplayToMove.HasValue ? Player.None : Engine.CurrentPlayer, PlayerSide) is { } signals)
 {
     <div class="d-flex flex-wrap justify-content-center gap-2" aria-live="polite">
@@ -95,7 +95,7 @@
         {
             if (signals[s].Length > 0)
             {
-                <span class="badge rounded-pill text-bg-dark text-wrap">@MusRules.SignalNote(signals[s], NameOf?.Invoke((Player)(s + 1)) ?? $"Player {s + 1}", Engine.Mode != GameMode.CvC && (Player)(s + 1) == (Engine.Mode == GameMode.PvP ? Engine.CurrentPlayer : PlayerSide))</span>
+                <span class="badge rounded-pill text-bg-dark text-wrap">@PartnerSignals.Note(signals[s], NameOf?.Invoke((Player)(s + 1)) ?? $"Player {s + 1}", Engine.Mode != GameMode.CvC && (Player)(s + 1) == (Engine.Mode == GameMode.PvP ? Engine.CurrentPlayer : PlayerSide))</span>
             }
         }
     </div>
