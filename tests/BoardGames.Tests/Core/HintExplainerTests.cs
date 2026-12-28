@@ -176,6 +176,24 @@ public class HintExplainerTests
     }
 
     [Fact]
+    public void Kharbga_AskingForAnExchange_IsNotAnExtraTurn()
+    {
+        var rules = new KharbgaRules(new Random(1));
+        var size = GameCatalog.Get(GameType.Kharbga).BoardSize;
+        var board = new Board(new BoardConfiguration(size, size));
+        rules.InitializeBoard(board);
+        for (int k = 0; k < 200 && rules.GetActions(board, Player.O).Count == 0; k++)
+        {
+            var side = rules.GetAvailableMoves(board, Player.X).Count > 0 ? Player.X : Player.O;
+            int move = rules.ChooseAiMove(board, side, Difficulty.Medium)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, side);
+        }
+        var ask = Assert.Single(rules.GetActions(board, Player.O));
+
+        Assert.Equal(HintExplainer.ComputersChoice, Explain(rules, board, Player.O, ask.From, ask.To).Reason);
+    }
+
+    [Fact]
     public void BaoAndOmweso_MidTurnAndLayoutUseTheComputerChoice()
     {
         var bao = new BaoRules();

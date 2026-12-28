@@ -97,7 +97,7 @@ public sealed class GameReviewer(IGameRules rules)
     /// search plays like any other move. Other games with buttons aren't reviewed.
     /// </summary>
     private static readonly HashSet<GameType> ActionsUnderstood =
-        [GameType.Janggi, GameType.Shogi, GameType.Fanorona, GameType.Y, GameType.Pegbridge, GameType.Threeways, GameType.Sittuyin, GameType.Senterej, GameType.Highstead, GameType.Bao, GameType.Omweso];
+        [GameType.Janggi, GameType.Shogi, GameType.Fanorona, GameType.Y, GameType.Pegbridge, GameType.Threeways, GameType.Sittuyin, GameType.Senterej, GameType.Highstead, GameType.Bao, GameType.Omweso, GameType.Kharbga];
 
     /// <summary>Whether <paramref name="game"/> can be reviewed (see the class summary).</summary>
     public static bool Supports(GameType game) => !Unsupported.Contains(game)
@@ -373,13 +373,14 @@ public sealed class GameReviewer(IGameRules rules)
         return list;
     }
 
-    /// <summary>Part-way through a turn of several moves: Yoté's jump, with the second piece still to take; Highstead's step, with the building to come; a sowing that stops for a choice.</summary>
+    /// <summary>Part-way through a turn of several moves: Yoté's jump, with the second piece still to take; Highstead's step, with the building to come; a sowing that stops for a choice; Kharbga's exchange, with the step to come.</summary>
     private bool MidTurn(Board b) => rules switch
     {
         YoteRules => YoteRules.Remover(b) >= 0,
         HighsteadRules => HighsteadRules.MidTurn(b),
         BaoRules => BaoRules.MidTurn(b),
         OmwesoRules => OmwesoRules.MidTurn(b),
+        KharbgaRules => KharbgaRules.Exchanging(b),
         _ => false,
     };
 

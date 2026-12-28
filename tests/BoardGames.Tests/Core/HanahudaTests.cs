@@ -122,6 +122,85 @@ public class HanahudaTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void HardPartnersStillDealWithoutCuttingAndKeepTheirHand()
+    {
+        var rules = new H(new Random(17));
+        var board = new Board(new BoardConfiguration(H.Size, H.Size) { Players = 4 });
+        rules.InitializeBoard(board);
+        Assert.InRange(rules.ChooseAiMove(board, Player.X, Difficulty.Hard)!.Value / 10000 - 1, H.NoCut, H.NoCut + 9999);
+        var (_, table) = Table([[1, 2, 3], [12], [13], [14]], [5], [15, 16]);
+        table.SetCount(H.Awaited, H.AwaitTrade);
+        Assert.Equal(H.Keep, rules.ChooseAiMove(table, Player.X, Difficulty.Hard)!.Value / 10000 - 1);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void AllTargetsFinishFromAnUndealtPack(int players)
+    {
+        const int seed = 81;
+        foreach (var level in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard })
+        for (int variant = 0; variant < H.Targets.Length; variant++)
+        {
+            // Exercise the full Hard move path with one sampled deal for this sweep.
+            var rules = new H(new Random(seed)) { SimulationDeals = 1 };
+            var board = new Board(new BoardConfiguration(H.Size, H.Size) { Players = players, Variant = variant });
+            rules.InitializeBoard(board);
+            for (int moves = 0; rules.CheckResult(board) == GameResult.InProgress; moves++)
+            {
+                Assert.True(moves < 20_000);
+                Step(rules, board, level);
+            }
+            Assert.True(Totals(board).Max() >= H.Targets[variant]);
+        }
+    }
+
+    [Theory]
+    [InlineData(Difficulty.Medium)]
+    [InlineData(Difficulty.Hard)]
+    public void TradeASparePlainButKeepThePairOnTheField(Difficulty level)
+    {
+        int Choice(int field)
+        {
+            var (rules, board) = Table([[1, 2, 3], [12]], [field], [15, 16]);
+            board.SetCount(H.Awaited, H.AwaitTrade);
+            return rules.ChooseAiMove(board, Player.X, level)!.Value / 10000 - 1;
+        }
+        Assert.Equal(H.Trade + 2, Choice(5));
+        Assert.Equal(H.Keep, Choice(4));
+    }
+
+    [Theory]
+    [InlineData(Difficulty.Medium)]
+    [InlineData(Difficulty.Hard)]
+    public void OnlyTheCutterKnowsTheLastCard(Difficulty level)
+    {
+        var rules = new H(new Random(17));
+        var board = new Board(new BoardConfiguration(H.Size, H.Size) { Players = 2 });
+        rules.InitializeBoard(board);
+        Step(rules, board, level);
+        Assert.Equal(H.AwaitOrder, board.GetCount(H.Awaited));
+        int last = Pack(board)[^1];
+        Step(rules, board, level);
+        while (board.GetCount(H.Awaited) == H.AwaitTrade) Press(rules, board, H.Keep);
+
+        foreach (var p in new[] { Player.X, Player.O })
+        {
+            Assert.Equal(p, TableGame.ToAct(board));
+            Assert.Equal(p == Player.X ? last : 0, H.KnownLast(board, p));
+            int unknown = board.GetCount(H.PackCount) - (p == Player.X ? 1 : 0);
+            var hidden = Enumerable.Range(H.PackStart, unknown)
+                .Concat(Enumerable.Range(0, H.FieldStart).Where(c => board[c] != p && board.GetCount(c) > 0)).ToArray();
+            var other = board.Clone();
+            for (int i = 0; i < hidden.Length; i++) other.SetCount(hidden[i], board.GetCount(hidden[^(i + 1)]));
+            int? Pick(Board b) => new H(new Random(41)) { SimulationDeals = 3 }.ChooseAiMove(b, p, level);
+            Assert.Equal(Pick(board), Pick(other));
+            while (TableGame.ToAct(board) == p) Step(rules, board, Difficulty.Easy);
+        }
+    }
+
+    [Fact]
     public void DecliningCutPreservesLegacyDistribution()
     {
         var (rules, old) = NewGame();
