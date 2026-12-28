@@ -24,23 +24,30 @@ public sealed class PicnicRules(Random random) : TableGame(random)
 {
     public PicnicRules() : this(new Random()) { }
 
-    public const int Size = 24, HandRoom = 10, TableRoom = 16, Rounds = 3, Kinds = 30, PointsZero = 100;
+    public const int Size = 24, HandRoom = 10, TableRoom = 16, Rounds = 3, Kinds = 31, PointsZero = 100;
     public const int RoundCell = 8 * Size, PassedCell = RoundCell + 1, PauseCell = RoundCell + 2, UsedCells = 9 * Size, Deck = 10 * Size;
     private const int BasketCell = RoundCell + 3, DeckCount = RoundCell + 4;
     public const int NextFrom = 10_000, UseFrom = 10_001, BackFrom = 10_002;
+    /// <summary>AskFrom is followed by the kind of card asked for.</summary>
+    public const int KeepFrom = 10_003, AskFrom = 10_100;
+    /// <summary>Who may still use a spoon before the hands go round: a bit for each player, the lowest first.</summary>
+    public const int AskCell = RoundCell + 5;
 
-    public const int Sandwich = 1, Cheese = 2, Berries = 3, OneGlass = 4, TwoGlasses = 5, ThreeGlasses = 6, Biscuit = 7, Cupcake = 8, Gateau = 9, Cream = 10, Pie = 11, Basket = 12, Eggs = 13, Grapes = 14, Olives = 15, Soup = 16, Teapot = 17, Cloth = 18, Lolly = 19, RoundCracker = 20, SquareCracker = 21, TriangleCracker = 22, StarCracker = 23, Melon = 24, Orange = 25, Pineapple = 26, MelonOrange = 27, OrangePineapple = 28, MelonPineapple = 29, Seconds = 30, CopyOf = 32;
+    public const int Sandwich = 1, Cheese = 2, Berries = 3, OneGlass = 4, TwoGlasses = 5, ThreeGlasses = 6, Biscuit = 7, Cupcake = 8, Gateau = 9, Cream = 10, Pie = 11, Basket = 12, Eggs = 13, Grapes = 14, Olives = 15, Soup = 16, Teapot = 17, Cloth = 18, Lolly = 19, RoundCracker = 20, SquareCracker = 21, TriangleCracker = 22, StarCracker = 23, Melon = 24, Orange = 25, Pineapple = 26, MelonOrange = 27, OrangePineapple = 28, MelonPineapple = 29, Seconds = 30, Spoon = 31, CopyOf = 32;
     public const int MenuCell = 3 * Size + 23;
-    private static int Menu(params int[] kinds) => kinds.Sum(k => 1 << k);
+    /// <summary>A kind's place in a menu, which is a set of bits. The spoon has bit 0, as bit 31 would make the count negative.</summary>
+    private static int BitOf(int kind) => 1 << kind % 31;
+    private static bool Has(int menu, int kind) => (menu & BitOf(kind)) != 0;
+    private static int Menu(params int[] kinds) => kinds.Sum(BitOf);
     private static readonly int Always = Menu(OneGlass, TwoGlasses, ThreeGlasses, Biscuit, Cupcake, Gateau);
     /// <summary>The dishes three of which are on a menu, the extras (two), and what counts at the end (one). Keep these fixed: games replay from their seed, and adding crackers here would change old surprise deals.</summary>
     private static readonly int[] Dishes = [Sandwich, Cheese, Berries, Eggs, Grapes, Olives, Soup], Extras = [Cream, Basket, Teapot, Cloth], Desserts = [Pie, Lolly];
-    public static readonly string[] Variants = ["The usual menu", "Eggs, grapes and tea", "Soup, olives and ice lollies", "A surprise menu", "Crackers, berries and olives", "Crackers and fruit", "Second helpings"];
+    public static readonly string[] Variants = ["The usual menu", "Eggs, grapes and tea", "Soup, olives and ice lollies", "A surprise menu", "Crackers, berries and olives", "Crackers and fruit", "Second helpings", "A spoon to share"];
     public static readonly int Usual = Always + Menu(Sandwich, Cheese, Berries, Cream, Basket, Pie);
     private const int Surprise = 3;
     public static readonly int[] PlayerCounts = [2, 3, 4, 5];
-    public static readonly string[] Names = ["", "Sandwich", "Cheese", "Berries", "Lemonade, one glass", "Lemonade, two glasses", "Lemonade, three glasses", "Biscuit", "Cupcake", "Slice of cake", "Cream", "Pie", "Basket", "Boiled egg", "Grapes", "Olives", "Soup", "Teapot", "Checked cloth", "Ice lolly", "Round cracker", "Square cracker", "Three-cornered cracker", "Star cracker", "Melon", "Orange", "Pineapple", "Melon and orange", "Orange and pineapple", "Melon and pineapple", "Second helping"];
-    public static readonly int[] HowMany = [0, 14, 14, 14, 6, 12, 8, 5, 10, 5, 6, 10, 4, 14, 14, 14, 14, 4, 4, 10, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 4];
+    public static readonly string[] Names = ["", "Sandwich", "Cheese", "Berries", "Lemonade, one glass", "Lemonade, two glasses", "Lemonade, three glasses", "Biscuit", "Cupcake", "Slice of cake", "Cream", "Pie", "Basket", "Boiled egg", "Grapes", "Olives", "Soup", "Teapot", "Checked cloth", "Ice lolly", "Round cracker", "Square cracker", "Three-cornered cracker", "Star cracker", "Melon", "Orange", "Pineapple", "Melon and orange", "Orange and pineapple", "Melon and pineapple", "Second helping", "Spoon"];
+    public static readonly int[] HowMany = [0, 14, 14, 14, 6, 12, 8, 5, 10, 5, 6, 10, 4, 14, 14, 14, 14, 4, 4, 10, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 4, 4];
     private static readonly int[] BerryPoints = [0, 1, 3, 6, 10, 15];
 
     public override GameType Type => GameType.Picnic;
@@ -59,7 +66,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     /// <summary>The fruit a player laid in earlier rounds: how many melons, oranges and pineapples, five bits each.</summary>
     public static int FruitCell(Player p) => RoundCell + 17 + (int)p;
     /// <summary>Where the used cards of a kind are counted. Row 9 has room for kinds up to 23.</summary>
-    public static int UsedCell(int kind) => kind == Seconds ? RoundCell + 23 : kind < Size ? UsedCells + kind : RoundCell + 12 + kind - Size;
+    public static int UsedCell(int kind) => kind == Seconds ? RoundCell + 23 : kind == Spoon ? RoundCell + 6 : kind < Size ? UsedCells + kind : RoundCell + 12 + kind - Size;
     /// <summary>The menu a rule set has, or 0 for one that the deal chooses. With two players olives would be worth almost nothing.</summary>
     public static int MenuOf(int variant, int players) => variant switch
     {
@@ -68,17 +75,18 @@ public sealed class PicnicRules(Random random) : TableGame(random)
         4 => Always + Menu(RoundCracker, SquareCracker, TriangleCracker, StarCracker, Berries, players > 2 ? Olives : Grapes, Cream, Teapot, Lolly),
         5 => Always + Menu(Sandwich, RoundCracker, SquareCracker, TriangleCracker, StarCracker, Grapes, Basket, Cloth, Melon, Orange, Pineapple, MelonOrange, OrangePineapple, MelonPineapple),
         6 => Always + Menu(Cheese, Berries, RoundCracker, SquareCracker, TriangleCracker, StarCracker, Cream, Seconds, Pie),
+        7 => Always + Menu(Sandwich, Eggs, Grapes, players > 2 ? Spoon : Basket, Cloth, Pie),
         Surprise => 0,
         _ => Usual,
     };
     private static int ChooseMenu(int players, Random rng)
     {
         int[] dishes = [.. Dishes.Where(d => d != Olives || players > 2)];
-        return Always + Menu([.. Shuffled(dishes.Length, rng).Take(3).Select(k => dishes[k])]) + Menu([.. Shuffled(Extras.Length, rng).Take(2).Select(k => Extras[k])]) + (1 << Desserts[rng.Next(2)]);
+        return Always + Menu([.. Shuffled(dishes.Length, rng).Take(3).Select(k => dishes[k])]) + Menu([.. Shuffled(Extras.Length, rng).Take(2).Select(k => Extras[k])]) + BitOf(Desserts[rng.Next(2)]);
     }
     private static int MenuOn(Board board) => board.GetCount(MenuCell) is var m and > 0 ? m : Usual;
     /// <summary>How many cards of each kind a pack has.</summary>
-    public static int[] PackOf(int menu) => [.. HowMany.Select((n, kind) => (menu >> kind & 1) == 1 ? n : 0)];
+    public static int[] PackOf(int menu) => [.. HowMany.Select((n, kind) => Has(menu, kind) ? n : 0)];
     /// <summary>What a card on a blanket counts as: a second helping is the card it copies.</summary>
     public static int As(int card) => card > CopyOf ? card - CopyOf : card;
     /// <summary>The colour of a card, which is one for all the lemonade, all the cakes, all the crackers and all the fruit.</summary>
@@ -101,7 +109,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
         public int[] Fruit = [];                      // the fruit of earlier rounds, packed
         public int Dessert = Pie;                     // what counts at the end: Pie, Lolly or Melon for fruit
         public int Spilt;                             // soups thrown away, as several were laid in one turn
-        public int Thrown;                            // second helpings with nothing to copy
+        public int Thrown;                            // second helpings with nothing to copy, spoons nobody could answer
 
         public Blankets Copy() => new() { N = N, Passed = Passed, Hands = [.. Hands.Select(h => new List<int>(h))], Table = [.. Table.Select(t => new List<int>(t))], Pies = [.. Pies], Points = [.. Points], Fruit = [.. Fruit], Dessert = Dessert, Spilt = Spilt, Thrown = Thrown };
 
@@ -118,8 +126,8 @@ public sealed class PicnicRules(Random random) : TableGame(random)
             if (card == 0) Thrown++; else Table[p].Add(card);
         }
 
-        /// <summary>Lays everyone's picks (already out of their hands), puts used baskets back and passes the hands to the left. A last card lays itself.</summary>
-        public void Show(IReadOnlyList<IReadOnlyList<int>> picks)
+        /// <summary>Lays everyone's picks and puts used baskets back, before any hands are passed.</summary>
+        public void LayPicks(IReadOnlyList<IReadOnlyList<int>> picks)
         {
             for (int p = 0; p < N; p++)
             {
@@ -127,12 +135,60 @@ public sealed class PicnicRules(Random random) : TableGame(random)
                 foreach (int card in picks[p]) Lay(p, card);
             }
             Spill([.. picks.Select(p => p.Count(c => c == Soup))]);
+        }
+
+        /// <summary>Passes the hands to the left. A last card lays itself.</summary>
+        public void Pass()
+        {
             Hands = [.. Enumerable.Range(0, N).Select(p => Hands[(p + N - 1) % N])];
             Passed++;
             if (Hands[0].Count != 1) return;
             int[] last = [.. Hands.Select(h => h[0] == Soup ? 1 : 0)];
             for (int p = 0; p < N; p++) { Lay(p, Hands[p][0]); Hands[p] = []; }
             Spill(last);
+        }
+
+        /// <summary>A whole turn: the picks, the spoons laid before it, and the pass.</summary>
+        public void Show(IReadOnlyList<IReadOnlyList<int>> picks, Func<int, int>? wanted = null)
+        {
+            int[] asking = [.. Enumerable.Range(0, N).Where(HasSpoon)];
+            LayPicks(picks);
+            foreach (int p in asking) if (wanted?.Invoke(p) is { } card and not 0) Ask(p, card);
+            Pass();
+        }
+
+        public bool HasSpoon(int p) => Table[p].Contains(Spoon);
+
+        /// <summary>The first player to the left with a card in the hand, or -1.</summary>
+        public int GiverOf(int p, int card) => Enumerable.Range(1, N - 1).Select(k => (p + k) % N).FirstOrDefault(q => Hands[q].Contains(card), -1);
+
+        /// <summary>Uses a player's spoon to ask for a card: it is swapped for it, or thrown away if nobody has one.</summary>
+        public void Ask(int p, int card)
+        {
+            Table[p].Remove(Spoon);
+            int giver = GiverOf(p, card);
+            if (giver < 0) { Thrown++; return; }
+            Hands[giver].Remove(card);
+            Hands[giver].Add(Spoon);
+            Table[p].Add(card);
+        }
+
+        /// <summary>
+        /// What a player should ask for, or 0 to keep the spoon. <paramref name="unseen"/> counts the cards of each kind that
+        /// may be in a hand that isn't <paramref name="known"/>.
+        /// </summary>
+        public int Wanted(int p, int[] unseen, bool[] known)
+        {
+            int all = unseen.Sum(), hidden = Enumerable.Range(0, N).Where(q => q != p && !known[q]).Sum(q => Hands[q].Count), best = 0;
+            double top = Hands[p].Count <= 2 ? 0.01 : 3;
+            for (int card = 1; card < Spoon; card++)
+            {
+                bool seen = Enumerable.Range(0, N).Any(q => q != p && known[q] && Hands[q].Contains(card));
+                if (!seen && (unseen[card] <= 0 || hidden == 0)) continue;
+                double worth = Liking(p, card, Table[p]) * (seen ? 1 : 1 - Math.Pow(1 - (double)unseen[card] / all, hidden));
+                if (worth >= top) { best = card; top = worth; }
+            }
+            return best;
         }
 
         /// <summary>Two soups or more laid in the same turn are all thrown away.</summary>
@@ -238,6 +294,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
             double hope = Math.Min(1, left / 6.0);
             switch (card)
             {
+                case Spoon: return 2.5 * hope;
                 case Seconds: return table.Count == 0 ? -3 : table.Select(As).Distinct().Max(copied => Liking(p, copied, table));
                 case Sandwich: return Of(Sandwich) % 2 == 1 ? 5 : 2.6 * hope;
                 case Cheese: return (Of(Cheese) % 3) switch { 2 => 10, 1 => left >= 2 ? 4.2 * hope + 0.5 : 0, _ => left >= 4 ? 3.4 * hope : 0 };
@@ -298,7 +355,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
             N = all.Count, Passed = board.GetCount(PassedCell),
             Hands = [.. all.Select(p => Cards(board, HandCell(p, 0), HandRoom))], Table = [.. all.Select(p => Cards(board, TableCell(p, 0), Room(p)))],
             Pies = [.. all.Select(p => board.GetCount(PiesCell(p)))], Points = [.. all.Select(p => board.GetCount(PointsCell(p)) - PointsZero)],
-            Fruit = [.. all.Select(p => board.GetCount(FruitCell(p)))], Dessert = new[] { Lolly, Melon }.FirstOrDefault(d => (MenuOn(board) >> d & 1) == 1, Pie)
+            Fruit = [.. all.Select(p => board.GetCount(FruitCell(p)))], Dessert = new[] { Lolly, Melon }.FirstOrDefault(d => Has(MenuOn(board), d), Pie)
         };
     }
 
@@ -374,9 +431,36 @@ public sealed class PicnicRules(Random random) : TableGame(random)
 
     private static List<int> Picks(Board board, Player p) => Cards(board, PickCell(p, 0), 2);
 
+    /// <summary>Asks the next player with a spoon, or passes the hands on when nobody is left to ask.</summary>
+    private void GoOn(Board board, Blankets b)
+    {
+        int asking = board.GetCount(AskCell);
+        if (asking != 0)
+        {
+            Write(board, b);
+            SetTurn(board, (Player)(System.Numerics.BitOperations.TrailingZeroCount(asking) + 1));
+            return;
+        }
+        b.Pass();
+        board.SetCount(UsedCells + Soup, board.GetCount(UsedCells + Soup) + b.Spilt);
+        Write(board, b);
+        SetTurn(board, Player.X);
+        if (!b.Done) return;
+
+        int[] gain = b.Score(), pies = board.GetCount(RoundCell) == Rounds ? b.PieScore() : new int[b.N];
+        foreach (var p in Everyone(board))
+        {
+            int i = (int)p - 1;
+            board.SetCount(PointsCell(p), PointsZero + b.Points[i] + gain[i] + pies[i]);
+            Set(board, GainCell(p), p, PieceType.Mark, PointsZero + gain[i] + pies[i]);
+        }
+        if (board.GetCount(RoundCell) == Rounds) Finish(board);
+        else board.SetCount(PauseCell, 1);
+    }
+
     protected override void AddMoves(Board board, Player player, List<(int From, int To)> into)
     {
-        if (Pausing(board)) return;
+        if (Pausing(board) || board.GetCount(AskCell) != 0) return;
         var laid = Enumerable.Range(0, Room(player)).Select(k => TableCell(player, k)).Where(cell => board.GetCount(cell) > 0).ToList();
         for (int k = 0; k < HandRoom; k++)
         {
@@ -389,6 +473,12 @@ public sealed class PicnicRules(Random random) : TableGame(random)
 
     protected override IEnumerable<GameAction> Buttons(Board board, Player player)
     {
+        if (board.GetCount(AskCell) != 0)
+        {
+            yield return new GameAction("Keep the spoon", KeepFrom, 0, Primary: true);
+            for (int kind = 1; kind < Spoon; kind++) if (Has(MenuOn(board), kind)) yield return new GameAction($"Ask for: {Names[kind]}", AskFrom + kind, 0);
+            yield break;
+        }
         if (Pausing(board)) yield return new GameAction("Deal the next round", NextFrom, 0, Primary: true);
         else if (board.GetCount(BasketCell) == 1) yield return new GameAction("Take only one", BackFrom, 0);
         else if (Read(board).HasBasket((int)player - 1)) yield return new GameAction("Use the basket: take two", UseFrom, 0);
@@ -396,6 +486,15 @@ public sealed class PicnicRules(Random random) : TableGame(random)
 
     protected override void Play(Board board, int from, int to, Player player)
     {
+        if (board.GetCount(AskCell) is var asking and not 0)
+        {
+            board.SetCount(AskCell, asking & (asking - 1));
+            var now = Read(board);
+            if (from != KeepFrom) now.Ask((int)player - 1, from - AskFrom);
+            board.SetCount(UsedCell(Spoon), board.GetCount(UsedCell(Spoon)) + now.Thrown);
+            GoOn(board, now);
+            return;
+        }
         switch (from)
         {
             case NextFrom: NewRound(board); return;
@@ -414,22 +513,11 @@ public sealed class PicnicRules(Random random) : TableGame(random)
         if ((int)player < PlayersIn(board)) { SetTurn(board, After(board, player)); return; }
 
         var b = Read(board);
-        b.Show([.. Everyone(board).Select(p => (IReadOnlyList<int>)Picks(board, p))]);
+        // A spoon laid now can't be used yet.
+        board.SetCount(AskCell, Enumerable.Range(0, b.N).Where(b.HasSpoon).Sum(p => 1 << p));
+        b.LayPicks([.. Everyone(board).Select(p => (IReadOnlyList<int>)Picks(board, p))]);
+        GoOn(board, b);
         board.SetCount(UsedCell(Seconds), board.GetCount(UsedCell(Seconds)) + b.Thrown);
-        board.SetCount(UsedCells + Soup, board.GetCount(UsedCells + Soup) + b.Spilt);
-        Write(board, b);
-        SetTurn(board, Player.X);
-        if (!b.Done) return;
-
-        int[] gain = b.Score(), pies = board.GetCount(RoundCell) == Rounds ? b.PieScore() : new int[b.N];
-        foreach (var p in Everyone(board))
-        {
-            int i = (int)p - 1;
-            board.SetCount(PointsCell(p), PointsZero + b.Points[i] + gain[i] + pies[i]);
-            Set(board, GainCell(p), p, PieceType.Mark, PointsZero + gain[i] + pies[i]);
-        }
-        if (board.GetCount(RoundCell) == Rounds) Finish(board);
-        else board.SetCount(PauseCell, 1);
     }
 
     public override int ScoreOf(Board board, Player player) => IsValidBoard(board) ? board.GetCount(PointsCell(player)) - PointsZero : 0;
@@ -443,6 +531,13 @@ public sealed class PicnicRules(Random random) : TableGame(random)
         if (Pausing(board)) return Encode(NextFrom, 0);
         var b = Read(board);
         int me = (int)player - 1;
+        if (board.GetCount(AskCell) != 0)
+        {
+            var known = Known(b, me);
+            // Easy asks for what it likes best, whether or not anybody is likely to have it.
+            int card = difficulty == Difficulty.Easy ? Enumerable.Range(1, Spoon - 1).Where(c => Has(MenuOn(board), c)).MaxBy(c => b.Liking(me, c, b.Table[me])) : b.Wanted(me, Unseen(board, b, known), known);
+            return Encode(card == 0 ? KeepFrom : AskFrom + card, 0);
+        }
         if (Picks(board, player).Count > 0 || board.GetCount(BasketCell) == 1) return Encode(-1, HandCell(player, IndexOf(board, player, b.Hands[me].MaxBy(c => b.Liking(me, c, b.Table[me])))));
         var pick = difficulty switch
         {
@@ -462,6 +557,19 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     }
 
     private static int IndexOf(Board board, Player p, int card) => Enumerable.Range(0, HandRoom).First(k => board.GetCount(HandCell(p, k)) == card);
+
+    /// <summary>Which hands a player knows: its own, and those that came past in one of the passes so far, as everything taken from them since lies open.</summary>
+    private static bool[] Known(Blankets b, int me) => [.. Enumerable.Range(0, b.N).Select(q => q == me || (((b.Passed - (q - me)) % b.N) + b.N) % b.N <= b.Passed)];
+
+    /// <summary>How many cards of each kind may be in the hands that aren't known, or left in the pack.</summary>
+    private static int[] Unseen(Board board, Blankets b, bool[] known)
+    {
+        var left = PackOf(MenuOn(board));
+        for (int c = 1; c <= Kinds; c++) left[c] -= board.GetCount(UsedCell(c));
+        foreach (int c in b.Table.SelectMany(t => t)) left[c > CopyOf ? Seconds : c]--;
+        for (int q = 0; q < b.N; q++) if (known[q]) foreach (int c in b.Hands[q]) left[c]--;
+        return left;
+    }
 
     /// <summary>
     /// Hard: deals the hands it hasn't held at random from the cards it hasn't seen, and plays the round out many times
@@ -483,14 +591,13 @@ public sealed class PicnicRules(Random random) : TableGame(random)
                 .OrderByDescending(o => now.Liking(me, o[0], now.Table[me]) + now.Liking(me, o[1], [.. now.Table[me], o[0]])).Take(8));
         if (options.Count == 1) return options[0];
 
-        var left = PackOf(MenuOn(board));
-        for (int c = 1; c <= Kinds; c++) left[c] -= board.GetCount(UsedCell(c));
-        foreach (int c in now.Table.SelectMany(t => t)) left[c > CopyOf ? Seconds : c]--;
-        // It has held a hand if that came past in one of the passes so far.
-        var known = Enumerable.Range(0, now.N).Select(q => q == me || (((now.Passed - (q - me)) % now.N) + now.N) % now.N <= now.Passed).ToArray();
-        for (int q = 0; q < now.N; q++) if (known[q]) foreach (int c in now.Hands[q]) left[c]--;
+        var known = Known(now, me);
+        int[] left = Unseen(board, now, known);
         var pool = left.SelectMany((n, c) => Enumerable.Repeat(c, Math.Max(0, n))).ToArray();
 
+        // In the rounds it makes up, everybody asks by the odds, not by what the made-up hands hold.
+        int[] spoons = Unseen(board, now, [.. known.Select((_, q) => q == me)]);
+        var nobody = new bool[now.N];
         bool last = board.GetCount(RoundCell) == Rounds;
         var total = new double[options.Count];
         var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -509,7 +616,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
                 {
                     var picks = Enumerable.Range(0, b.N).Select(q => q == me && first ? options[i] : b.Sensible(q, rng, 1.5)).ToList();
                     for (int q = 0; q < b.N; q++) foreach (int c in picks[q]) b.Hands[q].Remove(c > CopyOf ? Seconds : c);
-                    b.Show(picks);
+                    b.Show(picks, p => b.Wanted(p, spoons, nobody));
                 }
                 int[] gain = b.Score(), pies = b.PieScore();
                 double Points(int q) => b.Points[q] + gain[q] + pies[q] * (last ? 1 : 0.6);
@@ -527,10 +634,11 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     protected override string? Hint(Board board, Player player, Func<Player, string> name)
     {
         int round = board.GetCount(RoundCell);
+        if (board.GetCount(AskCell) != 0) return $"{name(player)} may use the spoon before the hands go round: ask for a card, or keep it.";
         if (Pausing(board)) return $"End of round {round}: {string.Join(", ", Everyone(board).Select(p => $"{name(p)} +{board.GetCount(GainCell(p)) - PointsZero}"))}.";
         if (board.GetCount(BasketCell) == 1) return Picks(board, player).Count == 0 ? "Pick two cards. The basket goes back in the hand you pass on." : "Now the second card.";
         return $"Round {round} of {Rounds}: pick a card to keep. The rest go to {name(After(board, player))}."
-            + ((MenuOn(board) >> Seconds & 1) == 1 ? " For a second helping, click it and then the card on your blanket that it copies." : "");
+            + (Has(MenuOn(board), Seconds) ? " For a second helping, click it and then the card on your blanket that it copies." : "");
     }
 
     public override string? Describe(Board before, Board after, int from, int to, Player mover)
@@ -539,9 +647,17 @@ public sealed class PicnicRules(Random random) : TableGame(random)
         if (from >= DealFrom && from < DealFrom + Seeds || from == NextFrom) return "Dealt a round";
         if (from == UseFrom) return "Uses the basket";
         if (from == BackFrom) return "Takes only one";
+        var (was, now) = (Read(before), Read(after));
+        string end = now.Done && !Pausing(before) ? $". The last cards: {string.Join("; ", now.Table.Select(t => t.Count > 0 ? CardName(t[^1]) : "none"))}" : "";
+        if (from == KeepFrom) return "Keeps the spoon" + end;
+        if (from >= AskFrom && from <= AskFrom + Kinds)
+        {
+            int me = (int)mover - 1, giver = was.GiverOf(me, from - AskFrom);
+            return $"Asks for a card with the spoon: {Names[from - AskFrom]}" + (giver < 0 ? ". Nobody has one, and the spoon is put away"
+                : $", from the {new[] { "", "next", "second", "third", "fourth" }[(giver - me + was.N) % was.N]} player{(giver == (me + 1) % was.N ? "" : " to the left")}") + end;
+        }
         if ((int)mover < PlayersIn(before)) return "Picks a card";
         // All the picks are shown now: say what everyone took.
-        var (was, now) = (Read(before), Read(after));
         if (Picks(before, mover).Count == 0 && before.GetCount(BasketCell) == 1) return "Picks a card";
         string spilt = after.GetCount(UsedCells + Soup) > before.GetCount(UsedCells + Soup) ? ". Too many soups at once: they are thrown away" : "";
         return "All show: " + string.Join("; ", Enumerable.Range(0, now.N).Select(p =>
@@ -563,7 +679,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     public override string Label(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
         if (piece == PieceType.None) return "";
-        if (cell == MenuCell) return $"The menu: {string.Join(", ", Enumerable.Range(1, Kinds).Where(k => (count >> k & 1) == 1).Select(k => Names[k].ToLowerInvariant()))}";
+        if (cell == MenuCell) return $"The menu: {string.Join(", ", Enumerable.Range(1, Kinds).Where(k => Has(count, k)).Select(k => Names[k].ToLowerInvariant()))}";
         var (kind, col) = WhatIs(cell);
         return kind switch
         {
@@ -592,5 +708,5 @@ public sealed class PicnicRules(Random random) : TableGame(random)
         return (kind == 'n' && col > 0 ? $"{count - PointsZero}" : kind == 'n' ? $"{count}🥧" : count is > 0 and <= Kinds ? Glyphs[count] : "", LookOf(owner));
     }
 
-    private static readonly string[] Glyphs = ["", "🥪", "🧀", "🍓", "1🍋", "2🍋", "3🍋", "🍪", "🧁", "🍰", "🍦", "🥧", "🧺", "🥚", "🍇", "🫒", "🍲", "🫖", "🏁", "🍡", "●🍘", "■🍘", "▲🍘", "★🍘", "🍉", "🍊", "🍍", "🍉🍊", "🍊🍍", "🍉🍍", "🍽️"];
+    private static readonly string[] Glyphs = ["", "🥪", "🧀", "🍓", "1🍋", "2🍋", "3🍋", "🍪", "🧁", "🍰", "🍦", "🥧", "🧺", "🥚", "🍇", "🫒", "🍲", "🫖", "🏁", "🍡", "●🍘", "■🍘", "▲🍘", "★🍘", "🍉", "🍊", "🍍", "🍉🍊", "🍊🍍", "🍉🍍", "🍽️", "🥄"];
 }

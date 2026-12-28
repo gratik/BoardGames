@@ -244,9 +244,10 @@ public class PicnicTests
             [[50,51],[42,48],[49,67],[49,59],[50,57],[59,46],[76,60],[53,48],[47,36],[57,55]],
             [[52,58],[50,64],[64,65],[53,42],[46,41],[63,65],[65,65],[69,64],[62,76],[55,64]],
             [[56,64],[67,62],[67,74],[53,54],[64,64],[61,57],[67,60],[67,69],[57,54],[55,73]],
-            [[60,54],[51,47],[54,57],[54,57],[63,59],[42,50],[52,53],[58,58],[50,55],[56,53]]
+            [[60,54],[51,47],[54,57],[54,57],[63,59],[42,50],[52,53],[58,58],[50,55],[56,53]],
+            [[60,56],[44,40],[53,64],[47,45],[57,48],[63,61],[68,47],[50,51],[52,49],[46,55]]
         ];
-        for (int variant = 0; variant < 6; variant++)
+        for (int variant = 0; variant < 7; variant++)
         for (int seed = 0; seed < 10; seed++)
         {
             var rules = new P(new Random(seed));
@@ -270,6 +271,7 @@ public class PicnicTests
     [InlineData(4, 2), InlineData(4, 5)]
     [InlineData(5, 2), InlineData(5, 5)]
     [InlineData(6, 2), InlineData(6, 5)]
+    [InlineData(7, 2), InlineData(7, 5)]
     public void EveryMenu_HasCardsEnough_AndIsPlayedToTheEnd(int variant, int players)
     {
         for (int seed = 0; seed < 6; seed++)
@@ -373,14 +375,15 @@ public class PicnicTests
 
     /// <summary>Whole games: after every move each card of the pack is somewhere, a copy as the second helping it is.</summary>
     [Theory]
-    [InlineData(2, Difficulty.Medium), InlineData(3, Difficulty.Medium), InlineData(5, Difficulty.Medium), InlineData(2, Difficulty.Hard)]
-    public void TheSecondHelpings_KeepCountOfEveryCard(int players, Difficulty level)
+    [InlineData(6, 2, Difficulty.Medium), InlineData(6, 3, Difficulty.Medium), InlineData(6, 5, Difficulty.Medium), InlineData(6, 2, Difficulty.Hard)]
+    [InlineData(7, 3, Difficulty.Medium), InlineData(7, 4, Difficulty.Medium), InlineData(7, 5, Difficulty.Easy), InlineData(7, 3, Difficulty.Hard)]
+    public void WholeGames_KeepCountOfEveryCard(int variant, int players, Difficulty level)
     {
-        int copies = 0;
+        int copies = 0, given = 0, thrown = 0;
         for (int seed = 0; seed < (level == Difficulty.Hard ? 1 : 8); seed++)
         {
             var rules = new P(new Random(seed));
-            var board = new Board(new BoardConfiguration(P.Size, P.Size) { Players = players, Variant = 6 });
+            var board = new Board(new BoardConfiguration(P.Size, P.Size) { Players = players, Variant = variant });
             rules.InitializeBoard(board);
             rules.ExecuteMove(board, P.DealFrom + seed, board.CellCount - 1, Player.X);
             int[] pack = P.PackOf(board.GetCount(P.MenuCell));
@@ -403,8 +406,12 @@ public class PicnicTests
                 var p = P.ToAct(board);
                 int move = rules.ChooseAiMove(board, p, level)!.Value;
                 Assert.Contains(move % 10000, rules.GetValidDestinations(board, move / 10000 - 1, p));
+                var before = board.Clone();
                 bool deal = move / 10000 - 1 == P.NextFrom;
                 rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+                string said = rules.Describe(before, board, move / 10000 - 1, move % 10000, p)!;
+                if (said.Contains("player")) given++;
+                if (said.Contains("put away")) thrown++;
                 var now = Seen();
                 Assert.All(Enumerable.Range(1, P.Kinds), c => Assert.InRange(now[c], 0, pack[c]));
                 if (inRound is not null && !deal) Assert.Equal(inRound, now);
@@ -413,6 +420,138 @@ public class PicnicTests
             Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
             Assert.Equal(players * P.HandSize(players) * P.Rounds, inRound!.Sum());
         }
-        Assert.True(copies > 0);
+        if (variant == 6) Assert.True(copies > 0);
+        else if (level != Difficulty.Hard) Assert.True(given > 0 && thrown > 0, $"{given} given, {thrown} put away");
+    }
+
+    /// <summary>A table on the menu with the spoon: everyone's hand, and what lies on the blankets (players' numbers from 1).</summary>
+    private static (P Rules, Board Board) SpoonGame(int[][] hands, params (int Player, int[] Cards)[] laid)
+    {
+        var rules = new P(new Random(1));
+        var board = new Board(new BoardConfiguration(P.Size, P.Size) { Players = hands.Length, Variant = 7 });
+        rules.InitializeBoard(board);
+        rules.ExecuteMove(board, P.DealFrom + 1, board.CellCount - 1, Player.X);
+        for (int p = 1; p <= hands.Length; p++) Give(board, (Player)p, hands[p - 1]);
+        foreach (var (p, cards) in laid)
+            for (int k = 0; k < cards.Length; k++) { board.MakeMove(P.TableCell((Player)p, k), (Player)p, PieceType.Queen); board.SetCount(P.TableCell((Player)p, k), cards[k]); }
+        return (rules, board);
+    }
+
+    /// <summary>Everybody lays the first card of the hand.</summary>
+    private static void AllPick(P rules, Board board)
+    {
+        for (int p = 1; p <= board.Players; p++) rules.ExecuteMove(board, -1, P.HandCell((Player)p, 0), (Player)p);
+    }
+
+    [Fact]
+    public void TheSpoon_TakesACardFromTheFirstToTheLeft()
+    {
+        var (rules, board) = SpoonGame([[Eggs, Grapes, Grapes], [Eggs, TwoGlasses, Grapes], [Eggs, OneGlass, Grapes], [Eggs, OneGlass, Grapes]], (1, [Spoon, Pie]));
+        AllPick(rules, board);
+        Assert.Equal(Player.X, P.ToAct(board));
+        Assert.DoesNotContain(P.AskFrom + Spoon, rules.GetAvailableMoves(board, Player.X));
+        Assert.Empty(rules.GetAvailableMoves(board, Player.O));
+        var before = board.Clone();
+        rules.ExecuteMove(board, P.AskFrom + OneGlass, 0, Player.X);
+        Assert.Equal("Asks for a card with the spoon: Lemonade, one glass, from the second player to the left", rules.Describe(before, board, P.AskFrom + OneGlass, 0, Player.X));
+        Assert.Equal([Pie, Eggs, OneGlass], Table(board, Player.X));
+        // The hands have gone round since: the third player's, with the spoon, is now the fourth's.
+        Assert.Equal([Grapes, Grapes], Hand(board, Player.O));
+        Assert.Equal([TwoGlasses, Grapes], Hand(board, Player.P3));
+        Assert.Equal([Grapes, Spoon], Hand(board, Player.P4).Order());
+        Assert.Equal([OneGlass, Grapes], Hand(board, Player.X));
+    }
+
+    [Fact]
+    public void ASpoonNobodyCanAnswer_IsPutAway()
+    {
+        var (rules, board) = SpoonGame([[Eggs, Pie, Grapes], [Eggs, Grapes, Grapes], [Eggs, Grapes, Grapes]], (1, [Spoon]));
+        AllPick(rules, board);
+        var before = board.Clone();
+        rules.ExecuteMove(board, P.AskFrom + Pie, 0, Player.X); // only the asker has one
+        Assert.Equal("Asks for a card with the spoon: Pie. Nobody has one, and the spoon is put away", rules.Describe(before, board, P.AskFrom + Pie, 0, Player.X));
+        Assert.Equal(1, board.GetCount(P.UsedCell(Spoon)));
+        Assert.Equal([Eggs], Table(board, Player.X));
+        Assert.Equal([Pie, Grapes], Hand(board, Player.O));
+    }
+
+    [Fact]
+    public void Spoons_AreAskedAboutInSeatOrder_OnceATurn_AndNotTheTurnTheyAreLaid()
+    {
+        var (rules, board) = SpoonGame([[Spoon, Grapes, Grapes], [Eggs, Grapes, Pie], [Eggs, Grapes, Grapes]], (2, [Spoon, Spoon]), (3, [Spoon]));
+        AllPick(rules, board);
+        Assert.Equal(Player.O, P.ToAct(board));
+        rules.ExecuteMove(board, P.KeepFrom, 0, Player.O);
+        Assert.Equal(Player.P3, P.ToAct(board));
+        rules.ExecuteMove(board, P.AskFrom + Pie, 0, Player.P3); // from the second player, whose own spoons stay
+        Assert.Equal((0, Player.X), (board.GetCount(P.AskCell), P.ToAct(board)));
+        Assert.Equal(2, Table(board, Player.O).Count(c => c == Spoon));
+        Assert.Equal([Eggs, Pie], Table(board, Player.P3));
+    }
+
+    /// <summary>Everything about it is on the board: another copy of the rules can carry on, as with a saved game or a second room.</summary>
+    [Fact]
+    public void TheQuestion_IsKeptOnTheBoard()
+    {
+        int[][] hands = [[Eggs, Grapes, Grapes], [Eggs, Grapes, Pie], [Eggs, Grapes, Grapes]];
+        var (rules, board) = SpoonGame(hands, (1, [Spoon]), (3, [Spoon]));
+        AllPick(rules, board);
+        var (other, _) = SpoonGame(hands);
+        other.ExecuteMove(board, P.KeepFrom, 0, Player.X);
+        Assert.Equal(Player.P3, P.ToAct(board));
+        new P(new Random(2)).ExecuteMove(board, P.KeepFrom, 0, Player.P3);
+        Assert.Equal(Player.X, P.ToAct(board));
+    }
+
+    [Fact]
+    public void KeepingTheSpoon_ChangesNothingElse()
+    {
+        int[][] hands = [[Eggs, Grapes, Sandwich], [Sandwich, Grapes, Pie], [Pie, Eggs, Cloth]];
+        var (rules, asked) = SpoonGame(hands, (1, [Spoon]));
+        var (_, plain) = SpoonGame(hands, (1, [Eggs]));
+        AllPick(rules, asked); AllPick(rules, plain);
+        rules.ExecuteMove(asked, P.KeepFrom, 0, Player.X);
+        foreach (var p in PlayerTurns.InPlay(3)) Assert.Equal(Hand(plain, p), Hand(asked, p));
+        Assert.Equal(Table(plain, Player.X).Skip(1), Table(asked, Player.X).Skip(1));
+        Assert.Equal(P.ToAct(plain), P.ToAct(asked));
+        Assert.Equal(plain.GetCount(P.PassedCell), asked.GetCount(P.PassedCell));
+    }
+
+    [Fact]
+    public void WithTwoCardsLeft_TheSpoonComesBeforeTheLastCard()
+    {
+        var (rules, board) = SpoonGame([[Eggs, Grapes], [Eggs, Pie], [Eggs, Cloth]], (1, [Spoon]));
+        AllPick(rules, board);
+        Assert.Equal(0, board.GetCount(P.PauseCell));
+        var before = board.Clone();
+        rules.ExecuteMove(board, P.AskFrom + Pie, 0, Player.X);
+        Assert.EndsWith("from the next player. The last cards: Checked cloth; Grapes; Spoon", rules.Describe(before, board, P.AskFrom + Pie, 0, Player.X));
+        Assert.Equal([Eggs, Pie, Cloth], Table(board, Player.X));
+        Assert.Equal([Eggs, Spoon], Table(board, Player.P3)); // what the giver got went round with the hand
+        Assert.Equal(1, board.GetCount(P.PauseCell));
+    }
+
+    [Theory, InlineData(Difficulty.Easy), InlineData(Difficulty.Medium), InlineData(Difficulty.Hard)]
+    public void TheComputer_DoesNotLookIntoHandsItHasNotHeld(Difficulty level)
+    {
+        int Answer(int[] second, int[] third)
+        {
+            var (rules, board) = SpoonGame([[Sandwich, Biscuit, Biscuit, Biscuit], [Eggs, .. second], [Eggs, .. third]], (1, [Spoon]));
+            AllPick(rules, board);
+            return rules.ChooseAiMove(board, Player.X, level)!.Value;
+        }
+        int[] a = [Sandwich, Pie, Cloth], b = [Grapes, Grapes, Eggs], c = [OneGlass, Cupcake, Pie];
+        Assert.Equal(Answer(a, b), Answer(b, a));
+        Assert.Equal(Answer(a, b), Answer(c, b));
+    }
+
+    [Fact]
+    public void TheComputer_AsksForACardItKnowsIsThere()
+    {
+        // One sandwich needs a second. It has held the hand that has one: that came past and went on.
+        var b = new Blankets { N = 3, Passed = 1, Table = [[Spoon, Sandwich], [], []], Hands = [[Biscuit, Biscuit, Biscuit], [Sandwich, Grapes, Grapes], [Grapes, Grapes, Grapes]], Pies = [0, 0, 0], Points = [0, 0, 0], Fruit = [0, 0, 0] };
+        Assert.Equal(Sandwich, b.Wanted(0, new int[P.Kinds + 1], [true, true, false]));
+        b.Hands[1][0] = Grapes;
+        Assert.NotEqual(Sandwich, b.Wanted(0, new int[P.Kinds + 1], [true, true, false]));
     }
 }
