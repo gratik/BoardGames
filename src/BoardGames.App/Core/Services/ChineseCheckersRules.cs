@@ -199,21 +199,26 @@ public sealed class ChineseCheckersRules : IGameRules, IAiMoveProvider
         return (Math.Abs(dq) + Math.Abs(dr) + Math.Abs(dq + dr)) / 2;
     }
 
-    /// <summary>Steps all of <paramref name="p"/>'s marbles still need to reach currently empty goal holes.</summary>
+    /// <summary>
+    /// Steps <paramref name="p"/>'s marbles still need, at the least, to fill the goal: a step takes a marble one row
+    /// on at most, whichever marble ends in which hole, and one out in a side point has to come back as well.
+    /// </summary>
     public static int StepsToGoal(Board board, Player p)
     {
-        if (board.Players != 2 || SeatOf(p, board.Players) < 0) return 0;
-        var goal = GoalOf(p, board.Players);
-        var open = goal.Where(i => board[i] == Player.None).ToArray();
-        int total = 0;
+        int point = (SeatOf(p, board.Players) + 3) % 6, steps = 0;
         foreach (var i in Holes)
-        {
-            if (board[i] != p || goal.Contains(i)) continue;
-            if (open.Length == 0) continue;
-            total += open.Min(h => HexDistance(i, h));
-        }
-        return total;
+            if (board[i] == p) steps += Way[point][i];
+        return steps + GoalRows;
     }
+
+    /// <summary>The rows of a full goal point, counted from the tip: three marbles one row down, and so on.</summary>
+    private static readonly int GoalRows = -Points[0].Sum(h => 8 - Along(0, h));
+
+    /// <summary>For each goal point and hole: rows to the tip, plus the steps sideways it takes to get into the point.</summary>
+    private static readonly int[][] Way = [.. Enumerable.Range(0, 6).Select(point => Enumerable.Range(0, GridSize * GridSize)
+        .Select(i => HoleSet.Contains(i)
+            ? 8 - Along(point, i) + Points[point].Min(h => HexDistance(i, h) - Math.Abs(Along(point, h) - Along(point, i)))
+            : 0).ToArray())];
 
     /// <summary>The first player to fill their goal point, or None.</summary>
     private static Player Winner(Board board) =>

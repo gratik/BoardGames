@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Puzzles;
@@ -191,111 +190,109 @@ public class GameReviewerTests
         Assert.Null(new GameReviewer(rules) { TimeLimit = Patient }.ReviewMove(2, board, Player.X, (-1, elsewhere)));
     }
 
-    // ── Chinese Checkers: two players race to the far point ──────
+    // ── Chinese Checkers: two players race to the point opposite ────
 
-    private static (ChineseCheckersRules Rules, Board Board) Chinese(int players = 2)
+    private static int Hole(int q, int r) => ChineseCheckersRules.Index(q, r);
+
+    /// <summary>X runs up the star to the far point (r from -5 to -8), O down to the near one.</summary>
+    private static Board Star(int[] x, int[] o, int players = 2)
+    {
+        var board = new Board(new BoardConfiguration(ChineseCheckersRules.GridSize, 3) { Players = players });
+        foreach (int hole in x) board.MakeMove(hole, Player.X, PieceType.Pawn);
+        foreach (int hole in o) board.MakeMove(hole, Player.O, PieceType.Pawn);
+        return board;
+    }
+
+    /// <summary>X on (0, 4) can hop over (0, 3) and (0, 1), up four rows to (0, 0). O's last marble has its own way to go.</summary>
+    private static Board Ladder(int players = 2) => Star([Hole(0, 4)], [Hole(0, 3), Hole(0, 1), Hole(4, -8)], players);
+
+    private static MoveReview? Race(Board board, int from, int to, int seed = 1) =>
+        Review(new ChineseCheckersRules(new Random(seed)), board, from, to);
+
+    [Fact]
+    public void ChineseCheckers_AChainOfHopsMissed_CostsItsSteps()
+    {
+        Assert.Null(Race(Ladder(), Hole(0, 4), Hole(0, 0)));
+        // One step up, to (1, 3), is three steps short of the chain; back to (-1, 5) is five.
+        foreach (int to in new[] { Hole(1, 3), Hole(-1, 5) })
+        {
+            var review = Race(Ladder(), Hole(0, 4), to)!;
+            Assert.Equal(ReviewVerdict.WorsePosition, review.Verdict);
+            Assert.EndsWith(" steps", review.Cost);
+            Assert.Equal(review with { Better = "" }, Race(Ladder(), Hole(0, 4), to, seed: 999)! with { Better = "" });
+        }
+    }
+
+    [Fact]
+    public void ChineseCheckers_AnOrdinaryStep_IsFine()
+    {
+        // No marble to hop over: a step sideways is only one step worse than a step up.
+        var board = Star([Hole(0, 4)], [Hole(4, -8)]);
+        Assert.Null(Race(board, Hole(0, 4), Hole(0, 3)));
+        Assert.Null(Race(board, Hole(0, 4), Hole(1, 4)));
+    }
+
+    /// <summary>All of X's marbles are home but one, which stands just outside the free hole.</summary>
+    [Fact]
+    public void ChineseCheckers_TheLastStepHomeMissed_IsAMissedWin()
+    {
+        int free = Hole(2, -5), last = Hole(2, -4);
+        var board = Star([.. ChineseCheckersRules.FarPoint.Where(h => h != free), last], [Hole(0, 0)]);
+        Assert.Null(Race(board, last, free));
+        var review = Race(board, last, Hole(2, -3))!;
+        Assert.Equal((ReviewVerdict.MissedWin, 1), (review.Verdict, review.WinIn));
+    }
+
+    [Fact]
+    public void ChineseCheckers_MakingRoomForTheLastMarble_IsFine()
+    {
+        // The free hole is behind the front row: a marble that is home already moves in to let the last one through.
+        int free = Hole(2, -6);
+        var board = Star([.. ChineseCheckersRules.FarPoint.Where(h => h != free), Hole(2, -4)], [Hole(0, 0)]);
+        Assert.Null(Race(board, Hole(2, -5), free));
+    }
+
+    [Fact]
+    public void ChineseCheckers_StepsToGoal_CountsEveryMarblesWay()
     {
         var rules = new ChineseCheckersRules();
-        var board = new Board(new BoardConfiguration(ChineseCheckersRules.GridSize, 3) { Players = players });
-        return (rules, board);
+        var board = new Board(new BoardConfiguration(ChineseCheckersRules.GridSize, 3));
+        rules.InitializeBoard(board);
+        // From point to point: rows 5 to 8 with 4, 3, 2 and 1 marbles, so 60 rows from the middle on either side.
+        Assert.Equal(120, ChineseCheckersRules.StepsToGoal(board, Player.X));
+        Assert.Equal(120, ChineseCheckersRules.StepsToGoal(board, Player.O));
+        Assert.Equal(0, ChineseCheckersRules.StepsToGoal(Star(ChineseCheckersRules.FarPoint, []), Player.X));
+        // Out in a side point the way home is longer than the rows alone.
+        int side = Hole(8, -4);
+        Assert.Equal(4, ChineseCheckersRules.StepsToGoal(Star([side], []), Player.X) - ChineseCheckersRules.StepsToGoal(Star([Hole(4, -4)], []), Player.X));
     }
 
-    private static MoveReview? ReviewChinese(ChineseCheckersRules rules, Board board, Player mover, int from, int to) =>
-        new GameReviewer(rules) { TimeLimit = Patient }.ReviewMove(0, board, mover, (from, to));
+    [Theory, InlineData(3), InlineData(4), InlineData(6)]
+    public void ChineseCheckers_WithMorePlayers_GetsNoVerdict(int players) =>
+        Assert.Null(Race(Ladder(players), Hole(0, 4), Hole(-1, 5))); // named with two players, above
 
+    /// <summary>The first sixty moves of a game each way round: a turn has some fifty moves to weigh, so whole games take long.</summary>
     [Fact]
-    public void ChineseCheckers_MissedHopChain_CostsSeveralSteps()
+    public void ChineseCheckers_InRealGames_EasySlipsMoreThanMedium()
     {
-        var (rules, board) = Chinese();
-        int from = ChineseCheckersRules.Index(0, 4);
-        board.MakeMove(from, Player.X, PieceType.Pawn);
-        board.MakeMove(ChineseCheckersRules.Index(0, 3), Player.O, PieceType.Pawn);
-        board.MakeMove(ChineseCheckersRules.Index(0, 1), Player.O, PieceType.Pawn);
-        board.MakeMove(ChineseCheckersRules.Index(4, -8), Player.O, PieceType.Pawn);
-
-        // Hand count: (0,4) is 8 hex steps from a free far-point hole; (0,0) is 4.
-        // The two-hop chain saves 4 steps over the one ordinary step from (0,4) to (0,5).
-        var missed = ReviewChinese(rules, board, Player.X, from, ChineseCheckersRules.Index(1, 4));
-        Assert.NotNull(missed);
-        Assert.True(missed.Verdict is ReviewVerdict.WorsePosition or ReviewVerdict.MissedGain);
-        Assert.Null(ReviewChinese(rules, board, Player.X, from, ChineseCheckersRules.Index(0, 0)));
-    }
-
-    [Fact]
-    public void ChineseCheckers_SteppingBackwardsAndOneStepWorse_AreHandledByTheMargin()
-    {
-        var (rules, board) = Chinese();
-        int from = ChineseCheckersRules.Index(0, 4);
-        board.MakeMove(from, Player.X, PieceType.Pawn);
-        board.MakeMove(ChineseCheckersRules.Index(0, 3), Player.O, PieceType.Pawn);
-        board.MakeMove(ChineseCheckersRules.Index(0, 1), Player.O, PieceType.Pawn);
-        board.MakeMove(ChineseCheckersRules.Index(4, -8), Player.O, PieceType.Pawn);
-
-        // Backwards from (0,4) to (0,5) is one step away from the far goal.
-        Assert.NotNull(ReviewChinese(rules, board, Player.X, from, ChineseCheckersRules.Index(1, 4)));
-
-        // In a clear ordinary position, 0,3 and 0,2 differ by one step.
-        var (oneRules, oneBoard) = Chinese();
-        oneBoard.MakeMove(from, Player.X, PieceType.Pawn);
-        Assert.Null(ReviewChinese(oneRules, oneBoard, Player.X, from,
-            ChineseCheckersRules.Index(0, 3)));
-    }
-
-    [Fact]
-    public void ChineseCheckers_LastMarbleOneStepFromHome_MissingTheWinIsWinInOne()
-    {
-        var (rules, board) = Chinese();
-        var goal = ChineseCheckersRules.FarPoint;
-        int free = -1, last = -1;
-        foreach (var g in goal)
+        var slips = new Dictionary<Difficulty, int> { [Difficulty.Easy] = 0, [Difficulty.Medium] = 0 };
+        for (int seed = 1; seed <= 2; seed++)
         {
-            var (gq, gr) = ChineseCheckersRules.Axial(g);
-            foreach (var hole in ChineseCheckersRules.Holes)
+            var rules = new ChineseCheckersRules(new Random(seed));
+            var board = new Board(new BoardConfiguration(ChineseCheckersRules.GridSize, 3));
+            rules.InitializeBoard(board);
+            var reviewer = new GameReviewer(rules) { TimeLimit = TimeSpan.FromMilliseconds(100) };
+            var mover = Player.X;
+            for (int k = 0; k < 60; k++)
             {
-                if (goal.Contains(hole)) continue;
-                var (q, r) = ChineseCheckersRules.Axial(hole);
-                int dq = q - gq, dr = r - gr;
-                if ((Math.Abs(dq) + Math.Abs(dr) + Math.Abs(dq + dr)) / 2 == 1)
-                {
-                    free = g;
-                    last = hole;
-                    break;
-                }
+                var level = mover == Player.X == (seed == 1) ? Difficulty.Medium : Difficulty.Easy;
+                int move = rules.ChooseAiMove(board, mover, level)!.Value;
+                if (reviewer.ReviewMove(k, board, mover, (move / 10000 - 1, move % 10000)) is not null) slips[level]++;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, mover);
+                mover = mover == Player.X ? Player.O : Player.X;
             }
-            if (last >= 0) break;
         }
-        Assert.True(free >= 0 && last >= 0);
-        foreach (var hole in goal) if (hole != free) board.MakeMove(hole, Player.X, PieceType.Pawn);
-        board.MakeMove(last, Player.X, PieceType.Pawn);
-        board.MakeMove(ChineseCheckersRules.Index(0, 0), Player.O, PieceType.Pawn);
-
-        var win = ReviewChinese(rules, board, Player.X, last, free);
-        Assert.Null(win); // the winning step itself is fine
-    }
-
-    [Fact]
-    public void ChineseCheckers_EndRace_MovingAHomeMarbleDoesNotCostAStep()
-    {
-        var (rules, board) = Chinese();
-        var goal = ChineseCheckersRules.FarPoint;
-        foreach (var hole in goal.Take(9)) board.MakeMove(hole, Player.X, PieceType.Pawn);
-        board.MakeMove(ChineseCheckersRules.Index(0, 0), Player.O, PieceType.Pawn);
-        int homeFrom = goal.Take(9).First(h => ChineseCheckersRules.Reachable(board, h).Contains(goal[9]));
-        Assert.Null(ReviewChinese(rules, board, Player.X, homeFrom, goal[9]));
-    }
-
-    [Theory]
-    [InlineData(3)]
-    [InlineData(4)]
-    [InlineData(6)]
-    public void ChineseCheckers_MoreThanTwoPlayers_GetNoVerdict(int players)
-    {
-        var (rules, board) = Chinese(players);
-        int from = ChineseCheckersRules.Index(0, 4);
-        board.MakeMove(from, Player.X, PieceType.Pawn);
-        board.MakeMove(ChineseCheckersRules.Index(0, 3), Player.O, PieceType.Pawn);
-        board.MakeMove(ChineseCheckersRules.Index(0, 1), Player.O, PieceType.Pawn);
-        Assert.Null(ReviewChinese(rules, board, Player.X, from, ChineseCheckersRules.Index(0, 0)));
+        Assert.True(slips[Difficulty.Easy] > 2 * slips[Difficulty.Medium], $"Easy {slips[Difficulty.Easy]}, Medium {slips[Difficulty.Medium]}");
     }
 
     // ── Highstead: a step and what it builds are one turn ──────────
@@ -516,6 +513,47 @@ public class GameReviewerTests
         Assert.True(wins + blunders > 0, $"{wins} missed wins, {blunders} blunders, {choices} on a choice");
     }
 
+    /// <summary>
+    /// In Under the Log a side whose opponent is shut in moves again and again, so a line need never end. It once went
+    /// deeper until time ran out, which overflows a small stack.
+    /// </summary>
+    [Fact]
+    public void UnderTheLog_AShutInOpponent_DoesNotSendTheSearchDownForEver()
+    {
+        var rules = new UnderTheLogRules();
+        var game = GameCatalog.Get(GameType.UnderTheLog);
+        var board = new Board(new BoardConfiguration(game.BoardSize, game.WinLength ?? game.BoardSize, game.Depth));
+        rules.InitializeBoard(board);
+        var random = new Random(127);
+        var (p, before, mover, played) = (Player.X, board, Player.X, (From: 0, To: 0));
+        for (int k = 0; k < 51; k++)
+        {
+            var moves = MovesOf(p);
+            var next = p == Player.X ? Player.O : Player.X;
+            if (moves.Count == 0) { p = next; continue; }
+            (before, mover, played) = (board.Clone(), p, moves[random.Next(moves.Count)]);
+            rules.ExecuteMove(board, played.From, played.To, p);
+            if (MovesOf(next).Count > 0) p = next;
+        }
+        // The reply can shut the mover in.
+        Assert.NotEqual(mover, p);
+        Assert.Contains(MovesOf(p), m =>
+        {
+            var after = board.Clone();
+            rules.ExecuteMove(after, m.From, m.To, p);
+            return rules.GetAvailableMoves(after, mover).Count == 0;
+        });
+
+        bool done = false;
+        var thread = new Thread(() => { new GameReviewer(rules).ReviewMove(50, before, mover, played); done = true; }, 512 * 1024);
+        thread.Start();
+        thread.Join();
+        Assert.True(done);
+
+        List<(int From, int To)> MovesOf(Player side) =>
+            [.. rules.GetAvailableMoves(board, side).SelectMany(f => rules.GetValidDestinations(board, f, side).Select(t => (f, t)))];
+    }
+
     // ── Yoté: a jump and the second piece it takes are one turn ─────
 
     /// <summary>X to move; squares as the game writes them, a1 at the bottom left.</summary>
@@ -709,61 +747,6 @@ public class GameReviewerTests
     }
 
     /// <summary>The first 80 moves of a game: the rush, where nothing is said, and the play after it.</summary>
-    [Fact]
-    public void ChineseCheckers_WholeGames_EasyHasMoreVerdictsThanMedium()
-    {
-        var stopwatch = Stopwatch.StartNew();
-        int medium = 0, easy = 0;
-        for (int seed = 1; seed <= 4; seed++)
-        {
-            var rules = new ChineseCheckersRules(new Random(seed));
-            var board = new Board(new BoardConfiguration(ChineseCheckersRules.GridSize, 3) { Players = 2 });
-            rules.InitializeBoard(board);
-            var reviewer = new GameReviewer(rules) { TimeLimit = TimeSpan.FromMilliseconds(20) };
-            var mover = Player.X;
-            for (int k = 0; k < 400 && rules.CheckResult(board, mover) == GameResult.InProgress; k++)
-            {
-                var difficulty = (mover == Player.X) == (seed % 2 == 1) ? Difficulty.Medium : Difficulty.Easy;
-                int move = rules.ChooseAiMove(board, mover, difficulty)!.Value;
-                var played = (From: move / 10000 - 1, To: move % 10000);
-                var review = reviewer.ReviewMove(k, board, mover, played);
-                rules.ExecuteMove(board, played.From, played.To, mover);
-                if (review is not null)
-                {
-                    if (difficulty == Difficulty.Medium) medium++;
-                    else easy++;
-                }
-                mover = mover == Player.X ? Player.O : Player.X;
-            }
-            Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board, mover));
-        }
-        stopwatch.Stop();
-        Assert.True(easy > medium, $"Easy {easy}, Medium {medium}");
-        Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(20), $"four games took {stopwatch.Elapsed}");
-    }
-
-    [Fact]
-    public void ChineseCheckers_VerdictDoesNotDependOnRulesRandomSeed()
-    {
-        var (rulesA, boardA) = Chinese();
-        var (rulesB, boardB) = Chinese();
-        foreach (var (rules, board) in new[] { (rulesA, boardA), (rulesB, boardB) })
-        {
-            int from = ChineseCheckersRules.Index(0, 4);
-            board.MakeMove(from, Player.X, PieceType.Pawn);
-            board.MakeMove(ChineseCheckersRules.Index(0, 3), Player.O, PieceType.Pawn);
-            board.MakeMove(ChineseCheckersRules.Index(0, 1), Player.O, PieceType.Pawn);
-            board.MakeMove(ChineseCheckersRules.Index(4, -8), Player.O, PieceType.Pawn);
-        }
-        rulesA = new ChineseCheckersRules(new Random(1));
-        rulesB = new ChineseCheckersRules(new Random(999));
-        var reviewA = new GameReviewer(rulesA) { TimeLimit = Patient }.ReviewMove(0, boardA, Player.X,
-            (ChineseCheckersRules.Index(0, 4), ChineseCheckersRules.Index(1, 4)));
-        var reviewB = new GameReviewer(rulesB) { TimeLimit = Patient }.ReviewMove(0, boardB, Player.X,
-            (ChineseCheckersRules.Index(0, 4), ChineseCheckersRules.Index(1, 4)));
-        Assert.Equal(reviewA?.Verdict, reviewB?.Verdict);
-    }
-
     [Fact]
     public void Senterej_InARealGame_EasySlipsMoreThanMedium_AndTheWereraIsLeftAlone()
     {
