@@ -4,6 +4,8 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Thar She Blows and Wild Goose Chase**. Aim a whale’s spout or sweep geese out of a garden on two tall colour handhelds.
+
 - [x] **Hose There?** (2026-12-28). Mend the hose and fight a bakery fire on two screens.
 - [x] **Bill Collector and Let Sleeping Bears Lie** (2026-12-28). Guard the fish bank or stop alarm clocks in a winter burrow on two new double-screen handhelds.
 

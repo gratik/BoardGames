@@ -36,6 +36,8 @@ import billCollector from './games/bill-collector.js';
 import bears from './games/let-sleeping-bears-lie.js';
 import shelfLife from './games/shelf-life.js';
 import oddSocks from './games/odd-socks.js';
+import whale from './games/thar-she-blows.js';
+import goose from './games/wild-goose-chase.js';
 
 export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
@@ -46,4 +48,5 @@ export const GAMES = [
     acornAlley, exactChange, magpiesTable,
     hoseThere, billCollector, bears,
     shelfLife, oddSocks,
+    whale, goose,
 ];

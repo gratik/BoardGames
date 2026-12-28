@@ -146,3 +146,20 @@ kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--border); border-radius: 5
 @media (max-width: 720px) and (orientation: portrait) {
     .device.hose { grid-template-columns: 2fr 3fr; }
 }
+
+/* A tall single pane leaves room for four buttons in one row. */
+@media (max-width: 720px) and (orientation: portrait) {
+    .device.upright, .device.upright:has(.pad + .pad) {
+        --screen: min(100%, calc((100dvh - 280px) * var(--shape)));
+        gap: 0.7rem;
+    }
+    .upright .keys button { padding: 0 0.4rem; }
+    .upright .keys { gap: 0.25rem; }
+    .upright .pads { grid-auto-flow: column; gap: 0.4rem; }
+    .device.upright .pads .pad { width: min(19vw, 78px); height: min(19vw, 78px); }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+    .upright h1 { display: none; }
+    .upright .keys { gap: 0.25rem; }
+    .upright .keys button { min-width: 0; padding: 0 0.5rem; }
+}

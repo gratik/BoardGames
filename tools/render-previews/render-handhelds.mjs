@@ -40,7 +40,7 @@ for (const id of ids.filter(wanted)) {
         const game = GAMES.find((g) => g.id === wanted);
         // Two screens are taller than the picture, so they stand in the middle of the handheld's own colour.
         document.body.innerHTML = `<div id="picture" style="width:1280px;height:800px;display:grid;place-items:center;background:${game.plate}">
-            <svg id="screen" style="width:auto;height:${game.screens === 2 ? 776 : 800}px;border-radius:0"></svg></div>`;
+            <svg id="screen" style="width:auto;height:${game.screens === 2 || game.tall ? 776 : 800}px;border-radius:0"></svg></div>`;
         new Screen(document.getElementById('screen'), game).show([...(game.target ? Screen.duel(42, 38) : [...Screen.number(147), 'miss-0']), ...game.still]);
     }, id);
     await save(id);
