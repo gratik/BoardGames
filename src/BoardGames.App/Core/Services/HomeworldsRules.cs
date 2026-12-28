@@ -71,6 +71,9 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
     private static readonly string[] Empires = ["South", "North", "West", "East"];
     private const int Drawn = 9;
 
+    /// <summary>A game for two ends in a draw after this many turns. Our own rule: the longest trial game that ended took far fewer.</summary>
+    internal const int TurnLimit = 1000;
+
     private static readonly string[] Colours = ["red", "yellow", "green", "blue"];
     private static readonly string[] Sizes = ["small", "medium", "large"];
     private static readonly string[] Deeds = ["Attack", "Move", "Build", "Trade"];
@@ -229,7 +232,7 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
         private static bool Clash(byte a, byte b) => a > 0 && b > 0 && (a - 1) % 3 == (b - 1) % 3;
         public bool Linked(int a, int b) => !Clash(Stars[a * 2], Stars[b * 2]) && !Clash(Stars[a * 2], Stars[b * 2 + 1])
             && !Clash(Stars[a * 2 + 1], Stars[b * 2]) && !Clash(Stars[a * 2 + 1], Stars[b * 2 + 1]);
-        private bool LinkedTo(int a, int kind) => !Clash(Stars[a * 2], (byte)(kind + 1)) && !Clash(Stars[a * 2 + 1], (byte)(kind + 1));
+        internal bool LinkedTo(int a, int kind) => !Clash(Stars[a * 2], (byte)(kind + 1)) && !Clash(Stars[a * 2 + 1], (byte)(kind + 1));
 
         /// <summary>
         /// The moves a colour allows: anywhere with a ship once one has been sacrificed for it, else where the
@@ -517,7 +520,9 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
         if (now.GetCount(StateRow * Size + 5) == 0) return null;
         int seen = 0;
         foreach (var b in positions) if (b[StateRow * Size] == now[StateRow * Size] && Enumerable.Range(0, now.CellCount).All(i => b.GetCount(i) == now.GetCount(i) && b[i] == now[i])) seen++;
-        return seen >= 3 ? (GameResult.Draw, "The same position three times") : null;
+        if (seen >= 3) return (GameResult.Draw, "The same position three times");
+        return now.Players == 2 && positions.Count(b => b.GetCount(StateRow * Size + 5) == 1) > TurnLimit
+            ? (GameResult.Draw, $"No winner after {TurnLimit / 2} turns each") : null;
     }
 
     public int[]? GetWinningLine(Board board) => null;
@@ -632,7 +637,7 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
     private sealed record Line(Galaxy G, int Score, int[] Clicks);
 
     /// <summary>Whole turns for the side to act, each with the clicks that make it. Long sacrifices only follow their most promising parts.</summary>
-    private static List<Line> Turns(Galaxy start, int width)
+    private static List<Line> Turns(Galaxy start, int width, bool assault = false)
     {
         int side = start.Side;
         var lines = new List<Line>();
@@ -663,12 +668,16 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
                     Finish(after, [.. before, Click(ActFrom + c, 0), Click(from, to)]);
                 }
             }
+            bool emptyBank = assault && g.Bank.All(n => n == 0);
             for (int s = 0; s < g.Room; s++) for (int k = 0; k < Kinds; k++)
             {
                 if (g.Ship(s, side, k) == 0) continue;
                 var gone = new Galaxy(g);
                 gone.GiveUp(ShipCell(s, side, k));
                 var ways = new List<Line> { new(gone, 0, [.. before, Click(ActFrom + 4, 0), Click(-1, ShipCell(s, side, k))]) };
+                // A spare ship can be the missing star next turn, even when
+                // there is no useful action to take with the sacrifice.
+                if (emptyBank) Finish(gone, ways[0].Clicks);
                 for (int left = k % 3 + 1; left > 0 && ways.Count > 0; left--)
                 {
                     var next = new List<Line>();
@@ -760,6 +769,12 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
             colour = c;
         }
         if (colour < 0) return 0;
+        return 45 * Ready(g, side, colour);
+    }
+
+    private static int Ready(Galaxy g, int side, int colour)
+    {
+        int home = 1 - side;
         int need = 4 - g.Crowd(home, colour);
         if (need <= 0) return 0;
         int ready = 0;
@@ -780,7 +795,33 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
         }
         if (!canSacrifice) return 0;
         if (!spareYellow) ready--;
-        return 45 * Math.Clamp(ready, 0, need);
+        return Math.Clamp(ready, 0, need);
+    }
+
+    // Against a mixed defence one catastrophe cannot win. With a large
+    // lead we can afford to exchange ships to strip one colour at a time.
+    // Count every remaining guard, so a capture or rebuild in the reply
+    // still matters. Staging a ship is worth less than removing a guard.
+    private static int Assault(Galaxy g, int side)
+    {
+        int home = 1 - side, guards = 0, ready = 0;
+        for (int c = 0; c < 4; c++)
+        {
+            if (g.Crowd(home, c) is 0 or >= 4) continue;
+            for (int k = c * 3; k < c * 3 + 3; k++) guards += g.Ship(home, home, k);
+            ready = Math.Max(ready, Ready(g, side, c));
+        }
+        // Buying a route may cost a large yellow ship. Even releasing a
+        // piece of the missing size is progress if it survives the reply.
+        int access = 0;
+        for (int k = 0; k < Kinds; k++)
+            if (g.Bank[k] > 0 && g.LinkedTo(home, k)) { access = 350; break; }
+        for (int s = 0; s < g.Room; s++)
+            if (g.Exists(s) && g.Linked(s, home) && g.Has(s, side)) { access = 600; break; }
+
+        // Losing a star opens new routes and leaves just one star to destroy.
+        // Three ships and the yellow sacrifice can cost over 1,000 points.
+        return 120 * ready - 360 * guards + access - (g.Stars[home * 2 + 1] != 0 ? 1500 : 0);
     }
 
     // Tests can exhaust the usual line counts regardless of machine speed.
@@ -821,10 +862,12 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
         }
 
         var clock = Stopwatch.StartNew();
-        var turns = Turns(g, g.Roles ? difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => 3, _ => 8 }
-            : difficulty == Difficulty.Hard ? 40 : 12);
-        // Going back to where the game has been leads to a draw, so whoever stands well, or plays more than one, avoids it.
         bool longGame = positions.Count > 400;
+        bool press = g.Sides == 2 && difficulty != Difficulty.Easy && Quiet(positions);
+        bool assault = press && longGame && difficulty == Difficulty.Hard && Standing(g, g.Side) > 3 * ShipWorth[2];
+        var turns = Turns(g, g.Roles ? difficulty switch { Difficulty.Easy => 1, Difficulty.Medium => 3, _ => 8 }
+            : difficulty == Difficulty.Hard ? 40 : 12, assault);
+        // Going back to where the game has been leads to a draw, so whoever stands well, or plays more than one, avoids it.
         var blocked = g.Roles && longGame;
         var been = blocked ? [] : positions.Where(b => b.GetCount(StateRow * Size + 5) == 1).Select(b => PlanKey(new Galaxy(b, publicOnly: true))).ToHashSet();
         if (been.Count > 0 && (!g.Roles || been.Count < 120))
@@ -835,10 +878,10 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
                 then.EndTurn();
                 return been.Contains(PlanKey(then)) ? t with { Score = t.Score - 800 } : t;
             })];
-        bool press = g.Sides == 2 && difficulty != Difficulty.Easy && Quiet(positions);
-        int pressure = press ? Pressure(g, g.Side, longGame) : 0;
+        int Threat(Galaxy position) => assault ? Assault(position, g.Side) : Pressure(position, g.Side, longGame);
+        int pressure = press ? Threat(g) : 0;
         int divisor = press && Standing(g, g.Side) < ShipWorth[2] ? 4 : 1;
-        int Bonus(Galaxy after) => (Pressure(after, g.Side, longGame) - pressure) / divisor;
+        int Bonus(Galaxy after) => (Threat(after) - pressure) / divisor;
         int luck = g.Roles ? difficulty switch { Difficulty.Easy => 360, Difficulty.Medium => 125, _ => 8 }
             : difficulty switch { Difficulty.Easy => 260, Difficulty.Medium => 30, _ => 8 };
         // In long, blocked games stop varying equivalent moves and accept repetition.
@@ -855,11 +898,11 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
             order = [.. order.Take(24).Select(t => t with { Score = t.Score + Safety(t.G, g.Side) }).OrderByDescending(t => t.Score)];
             best = order[0];
         }
+        int bestScore = int.MinValue;
         if (!blocked && (g.Roles ? difficulty == Difficulty.Hard : difficulty != Difficulty.Easy) && best.Score < Win)
         {
             // Judged by the other side's best answer.
             var (width, ms) = g.Roles ? (24, RoleThinkMs) : difficulty == Difficulty.Hard ? (200, 1300) : (10, 500);
-            int bestScore = int.MinValue;
             foreach (var line in order.Take(width))
             {
                 if (!CountOnly && clock.ElapsedMilliseconds > ms && bestScore > int.MinValue) break;
@@ -894,14 +937,22 @@ public sealed class HomeworldsRules : IGameRules, IHistoryAiMoveProvider, IPhase
                     foreach (var reply in answers)
                     {
                         int value = (-3 * reply.Score + line.Score) / 4;
-                        // Even removing all pressure cannot make a worse reply matter.
-                        if (value - pressure < score)
+                        // Ordinary pressure is nonnegative. Assault can go below
+                        // zero, so check every reply when stripping defenders.
+                        if (assault || value - pressure < score)
                             score = Math.Min(score, value + Math.Min(gain, Bonus(reply.G)));
                     }
                 }
                 if (answer >= Win) score = -Win;
                 if (score > bestScore) (best, bestScore) = (line, score);
             }
+        }
+        // When every turn it can see loses, a pass may still hold.
+        if (best.Score <= -Win || g.Sides == 2 && bestScore == -Win)
+        {
+            var then = new Galaxy(g);
+            then.EndTurn();
+            if (then.Won == 0 && (best.Score <= -Win || !Turns(then, 14).Any(t => t.Score >= Win))) return Encode(EndFrom, 0);
         }
         // In a prolonged stalemate, pass instead of cycling through equal trades.
         if (blocked && best.Score <= Standing(g, g.Side)) return Encode(EndFrom, 0);
