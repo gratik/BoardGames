@@ -2312,6 +2312,25 @@ function paintJerid(ctx) {
     vgrad(ctx, HORIZON, PANO_H, [[0, '#dcb072'], [1, '#b98848']]);
 }
 
+function paintTika(ctx) {
+    const r = rng(341);
+    vgrad(ctx, 0, HORIZON, [[0, '#72bbdc'], [0.8, '#ffe5ad'], [1, '#fff3ce']]);
+    blob(ctx, 655, HORIZON - 174, 46, 46, '#fff8cd');
+    ctx.fillStyle = '#578386';
+    ctx.beginPath();
+    for (const [x, y] of [[0, 70], [290, 130], [414, 231], [468, 228], [580, 141], [876, 70]])
+        ctx.lineTo(x, HORIZON - y);
+    ctx.fill();
+    ctx.fillStyle = '#329aab';
+    ctx.fillRect(0, HORIZON - 72, PANO_W, 72);
+    for (let i = 0; i < 410; i++) {
+        ctx.fillStyle = '#ffefc788';
+        ctx.fillRect(r() * PANO_W, HORIZON - 70 + r() * 65, 4 + r() * 26, 2);
+    }
+    for (let x = 0; x < PANO_W; x += 14)
+        blob(ctx, x, HORIZON - r() * 18, 22, 23, r() < 0.5 ? '#537333' : '#71842e');
+}
+
 /** Kalik: evening in a swept yard, with ridges beyond the roofs. */
 function paintKalik(ctx) {
     const r = rng(276);
@@ -3202,6 +3221,7 @@ const ENVIRONMENTS = {
     PennyDrops: { pano: paintPierArcade, floor: 'planks', nearTiles: 1.4, horizon: 0.44, panoX: 450, fog: '#cfe4ef', sun: '#fff4dc', hemi: '#eef6fb', ground: '#7a5a3c' },
     KoiKoi: { pano: paintBlossomViewing, floor: 'tatami', nearTiles: 1.2, horizon: 0.44, panoX: 300, fog: '#6a5478', sun: '#ffe6d2', hemi: '#e8d4ea', ground: '#5a4a48' },
     Hanahuda: { pano: paintRockIslands, floor: 'planks', nearTiles: 1.3, horizon: 0.44, panoX: 350, fog: '#cfc199', sun: '#fff4dc', hemi: '#ecfaff', ground: '#8a6a48' },
+    Tika: { pano: paintTika, floor: 'grass', nearTiles: 1.5, horizon: 0.47, panoX: 440, fog: '#c9e6df', sun: '#ffe2a9', hemi: '#fff4dc', ground: '#699042' },
     Kalik: { pano: paintKalik, floor: 'rakedSand', nearTiles: 1.7, horizon: 0.47, panoX: 140, fog: '#f7c68c', sun: '#ffdb9c', hemi: '#ffebcf', ground: '#c38554' },
     Lafo: { pano: paintVavau, floor: 'rakedSand', nearTiles: 1.5, horizon: 0.44, panoX: 250, fog: '#e4d2a8', sun: '#fff6e0', hemi: '#eef8ff', ground: '#c8b088' },
     MarketTown: { pano: paintStudy, floor: 'darkWood', nearTiles: 1.4, horizon: 0.42, panoX: 250, fog: '#2a1a0e', sun: '#ffe2b8', hemi: '#ffe8cc', ground: '#2a1a10' },

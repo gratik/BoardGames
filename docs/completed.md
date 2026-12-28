@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Tika, Vanuatu** (2026-12-28). Two parties throw marked reeds for pigs. Includes games to 10 and 20, Tikopia scoring, a changing breeze, replay and computer players.
 - [x] **Kalik, Timor-Leste** (2026-12-28). Two to five players shoot beans at a hole and each other. Includes the short games to 5 and 10, the reported target of 20, a steady hand, replay and computer players.
 - [x] **Help pages against the code, 36 games** (2026-12-28), read line by line by Copilot, with each finding checked: Kwin, Konter, Botifarra, Zole, Mariáš, Durak, Murlan, Tiến lên, Remi, Okey, Casino, Scopa, Chkobba, Zsírozás, Skat, Jass, Tarok, Five Hundred, Hearts, Cribbage, Gin Rummy, Crazy Eights, Backgammon, Mancala, Pachisi, Ludo, Yacht, Farkle, Liar's Dice, Dominoes, Tâb, Yut Nori, Nine Men's Morris, Fanorona, Surakarta and Hnefatafl. Nine pages left something out: the targets, lengths and board sizes of the other rule sets, and wild tiles in pairs. Then the rule sets of 62 more games were compared with their help, by Copilot and by a script that looks for each rule set's name: Mariáš, Zole, Dou Dizhu, Sprouts, Penny Drops and Tile Rummy got a line.
 - [x] **Botifarra, trick points** (2026-12-28): the point for each trick was left out, so a hand came to 60 instead of 72 and the second side won 60 of 60 games between equal computers. Found by the weekly computer-against-computer check.

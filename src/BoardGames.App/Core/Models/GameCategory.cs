@@ -128,6 +128,7 @@ public static class GameCategories
 
         [GameType.Carrom] = GameCategory.Skill,
         [GameType.Kalik] = GameCategory.Skill,
+        [GameType.Tika] = GameCategory.Skill,
         [GameType.Lafo] = GameCategory.Skill,
         [GameType.Timberstack] = GameCategory.Skill,
 

@@ -176,5 +176,6 @@ public enum GameType
     Kwin,
     Botifarra,
     PiDeng,
-    Kalik
+    Kalik,
+    Tika
 }
