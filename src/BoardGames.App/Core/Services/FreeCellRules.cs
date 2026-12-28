@@ -557,6 +557,6 @@ public sealed class FreeCellRules : IGameRules, IAiMoveProvider, IMoveNotation, 
         if (!IsValidBoard(board)) return null;
         if (!IsDealt(board)) return "Shuffle and deal the cards to begin.";
         if (CheckResult(board) != GameResult.InProgress) return null;
-        return $"Deal #{DealNumber(board)} · {Home(board)} of 52 cards home · move up to {MaxRun(board, false)} cards at once";
+        return $"Deal #{DealNumber(board)} · {Home(board)} of 52 cards home · move up to {Counted.Of(MaxRun(board, false), "card")} at once";
     }
 }

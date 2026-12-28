@@ -1,0 +1,3 @@
+- Fixed: Hints, buttons and spoken labels in about 45 games say "1 card" instead of "1 cards"
+- Fixed: Minesweeper tells you when you have planted too many flags, instead of counting mines below zero
+- Fixed: The Royal Game of Ur, Chamgonu and Sneezing Dragons no longer hint at a move you can't make

@@ -307,7 +307,7 @@ public sealed class SkatRules(Random random) : SoloRules(random)
     {
         int alone = Declarer(t), gain = t.Numbers[GainAt];
         if (alone < 0) return "Everyone passed.";
-        string took = IsNull(t) ? TricksOf(t, alone) == 0 ? "took no trick" : "took a trick" : $"took {PointsOf(t, alone)} points";
+        string took = IsNull(t) ? TricksOf(t, alone) == 0 ? "took no trick" : "took a trick" : $"took {Counted.Of(PointsOf(t, alone), "point")}";
         string over = gain < 0 && !IsNull(t) && PointsOf(t, alone) >= 61 && t.Numbers[AnnouncedAt] == 0 ? " but had bid too high" : "";
         return $"{name(alone)} played {GameName(Contract(t))}{(t.Numbers[HandAt] == 1 ? " from the hand" : "")} and {took}{over}: {(gain > 0 ? "+" : "−")}{Math.Abs(gain)}.";
     }

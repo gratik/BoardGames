@@ -419,7 +419,7 @@ public sealed class MariasRules(Random random) : SoloRules(random)
     {
         int alone = Declarer(t), units = t.Numbers[GainAt];
         if (t.Numbers[UnplayedAt] == 1) return $"Nobody doubled {name(alone)}'s plain game, so it isn't played: {units} from each of the others.";
-        string took = Plain(t) ? $"took {Count(TricksOf(t, alone), "trick")}" : $"took {Total(t, alone)} points to {Total(t, t.Next(alone))}";
+        string took = Plain(t) ? $"took {Count(TricksOf(t, alone), "trick")}" : $"took {Counted.Of(Total(t, alone), "point")} to {Total(t, t.Next(alone))}";
         return $"{name(alone)} played {ContractWord(t, Contract(t), t.Numbers[ExtrasAt])} and {took}{(t.Numbers[KilledAt] > 0 && ((t.Numbers[ExtrasAt] | AgainstOf(t)) & Seven) == 0 ? ". A quiet seven was beaten in the last trick" : "")}: {(units == 0 ? "nothing changes hands." : $"{Math.Abs(units)} {(units > 0 ? "from" : "to")} each of the others.")}";
     }
 

@@ -640,7 +640,7 @@ public sealed class TurnToStoneRules : IGameRules, IAiMoveProvider, IGameActions
         string news = caught switch { 0 => "", 1 => "Turned to stone! The sisters now turn the other way. ", _ => "Two turned to stone! The sisters now turn the other way. " };
         string score = $"{GoldHome(board, name)} (first to {Target(board.Variant, board.Players)}). ";
         int left = QuietLimit - board.GetCount(QuietCell);
-        string clock = left <= 10 ? $" {left} quiet moves left before the richer gang wins." : "";
+        string clock = left <= 10 ? $" {Counted.Of(left, "quiet move")} left before the richer gang wins." : "";
         return $"{news}{score}Move a thief 1, 2 or 3 spaces: the sisters turn as many notches, to the marks numbered 1, 2 and 3.{clock}";
     }
 

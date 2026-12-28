@@ -50,6 +50,16 @@ public class UrTests
     }
 
     [Fact]
+    public void TheHint_OffersANewPiece_OnlyWhenOneCanStart()
+    {
+        var rules = new UrRules(new Random(1));
+        string Hint(Board board, int n) { rules.ExecuteMove(board, Throw(n), UrRules.DiceCell, Player.X); return rules.DescribePhase(board, Player.X)!; }
+        Assert.Equal("Threw 1. Pick a piece to move 1 square.", Hint(Custom(Player.X, (Player.X, 1)), 1)); // its own piece is in the way
+        Assert.Equal("Threw 2. Pick a piece to move 2 squares, or start a new one.", Hint(Custom(Player.X, (Player.X, 1)), 2));
+        Assert.Equal("Threw 2. Start a new piece.", Hint(Custom(Player.X), 2));
+    }
+
+    [Fact]
     public void Board_Has20Squares_FiveRosettes_AndRoutesThatShareTheMiddleRow()
     {
         var squares = Enumerable.Range(0, N * N).Where(UrRules.IsSquare).ToList();
@@ -82,7 +92,7 @@ public class UrTests
         Assert.Equal(2, UrRules.ThrowInHand(board, Player.X));
         Assert.Equal([UrRules.StartCell(Player.X)], rules.GetAvailableMoves(board, Player.X));
         Assert.Equal([X(2)], rules.GetValidDestinations(board, UrRules.StartCell(Player.X), Player.X));
-        Assert.Equal("Threw 2. Pick a piece to move 2 squares, or start a new one.", rules.DescribePhase(board, Player.X));
+        Assert.Equal("Threw 2. Start a new piece.", rules.DescribePhase(board, Player.X));
         rules.ExecuteMove(board, UrRules.StartCell(Player.X), X(2), Player.X);
         Assert.Equal(6, UrRules.Waiting(board, Player.X));
         Assert.Equal(Player.X, board[X(2)]);

@@ -551,11 +551,11 @@ public sealed class WhispersRules(Random random) : TableGame(random)
         {
             if (owner == Player.None) return "";
             if (col < 3) return !visible ? "A hidden card" : count > 0 ? $"In hand: {Valued(count)}" : "";
-            if (col == 17) return $"{count} rounds won";
+            if (col == 17) return $"{Counted.Of(count, "round")} won";
             if (col == 18) return count == Safe ? "Safe until their next turn" : count == Out ? "Out of this round" : "";
             return count > 0 ? $"Played: {Valued(count)}" : "";
         }
-        if (cell == PackCell) return $"{count} cards in the pack";
+        if (cell == PackCell) return $"{Counted.Of(count, "card")} in the pack";
         if (cell == AsideCell) return "A card laid aside unseen";
         if (row == 5) return count > 0 ? $"Laid aside: {Names[count]}" : "";
         if (row == 6 && count > 0) return Valued(count);

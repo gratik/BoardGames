@@ -288,7 +288,7 @@ public sealed class SurakartaRules : IGameRules, IAiMoveProvider, IPhaseDescribe
     {
         if (!IsValidBoard(board) || Over(board) || ToMove(board) != toMove) return null;
         int quiet = board.GetCount(QuietCell);
-        string clock = quiet >= QuietLimit - 10 ? $" {QuietLimit - quiet} moves left without a capture before the game is decided on pieces." : "";
+        string clock = quiet >= QuietLimit - 10 ? $" {Counted.Of(QuietLimit - quiet, "move")} left without a capture before the game is decided on pieces." : "";
         return "Step one point any way, or capture by riding a circuit round at least one corner loop to the first piece in your way." + clock;
     }
 }

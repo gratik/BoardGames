@@ -326,7 +326,7 @@ public sealed class DaraRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
         int hand = board.GetCount(HandOf(toMove));
         if (hand > 0) return $"Drop a piece on an empty hole ({hand} left). {(board.Variant == Dala ? (hand > Pieces - 2 ? "The four in the middle go first." : "Threes take nothing yet.") : board.Variant == 1 ? "Three in a row is allowed, but takes nothing yet." : "No three in a row yet.")}";
         int left = QuietLimit - board.GetCount(QuietCell);
-        return left <= 20 ? $"Move a piece one hole. {left} moves left without a capture before it's a draw." : $"Move a piece one hole across or up and down. Exactly three in a row takes a piece; four {(board.Variant == Dala ? "takes nothing" : "isn't allowed")}.";
+        return left <= 20 ? $"Move a piece one hole. {Counted.Of(left, "move")} left without a capture before it's a draw." : $"Move a piece one hole across or up and down. Exactly three in a row takes a piece; four {(board.Variant == Dala ? "takes nothing" : "isn't allowed")}.";
     }
 
     int ICellLook.Columns(int size) => Cols;

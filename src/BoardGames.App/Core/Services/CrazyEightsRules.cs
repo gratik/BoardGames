@@ -332,7 +332,7 @@ public sealed class CrazyEightsRules : IGameRules, IAiMoveProvider, IGameActions
         if (!Dealt(board)) return [new GameAction("🃏 Shuffle and deal", DealFrom + _random.Next(Seeds), StockCell, Primary: true, Cell: StockCell)];
         if (ShouldSay(board, SeatOf(player))) return [new GameAction("Say \"last card\"", SayFrom, SaidCell)];
         if (Destinations(board, StockCell, player).FirstOrDefault(-1) is var slot and >= 0)
-            return [new GameAction(Owed(board) is var owed and > 0 ? $"Draw {owed} cards" : "Draw a card", StockCell, slot, Primary: true, Cell: StockCell)];
+            return [new GameAction(Owed(board) is var owed and > 0 ? $"Draw {Counted.Of(owed, "card")}" : "Draw a card", StockCell, slot, Primary: true, Cell: StockCell)];
         if (Destinations(board, PassFrom, player).Any()) return [new GameAction("Pass", PassFrom, PassCell, Primary: true)];
         return [];
     }

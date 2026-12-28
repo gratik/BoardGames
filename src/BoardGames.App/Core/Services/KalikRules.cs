@@ -257,7 +257,7 @@ public sealed class KalikRules(Random random) : TableGame(random), IPacedPlay
     public override int Rows(int size) => 27;
     public override string Label(int cell, int size, Player owner, PieceType piece, int count, bool visible) =>
         cell == Hole ? "Hole" : cell % Size < 21 ? $"Aim at {cell % Size * 10}, {260 - cell / Size * 10} cm" :
-        owner == Player.None ? "" : cell % Size == 22 ? $"Player {(int)owner}'s bean" : $"{count} points";
+        owner == Player.None ? "" : cell % Size == 22 ? $"Player {(int)owner}'s bean" : Counted.Of(count, "point");
     public override (string Text, string Class) Face(int cell, int size, Player owner, PieceType piece, int count, bool visible) =>
         cell == Hole ? ("◎", "look-note") : cell % Size < 21 ? ("", "look-note") : owner == Player.None ? ("", "look-off") :
         (cell % Size == 22 ? "●" : count.ToString(), LookOf(owner));

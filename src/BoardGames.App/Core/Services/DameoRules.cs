@@ -336,7 +336,7 @@ public sealed class DameoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
         {
             0 => "Step a man forward, or click the back man of a line to move the whole line up.",
             1 => "You must take a piece.",
-            _ => $"You must take the most you can: {most} pieces.",
+            _ => $"You must take the most you can: {Counted.Of(most, "piece")}.",
         };
     }
 

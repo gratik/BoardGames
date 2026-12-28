@@ -516,7 +516,7 @@ public sealed class SmallholdingRules(Random random) : TableGame(random)
             return count == Home ? "Home" : count > 0 ? char.ToUpperInvariant(NameOf(count)[0]) + NameOf(count)[1..] : $"Row {at.Row + 1}, column {at.Col + 1}, empty";
         if (cell >= OldLine && cell < OldLine + 8 && count > 0)
             return $"{(cell < NewLine ? "To be laid" : owner == Player.None ? "To choose" : "Chosen")}: {DominoName(count)}";
-        return cell >= PointsCells && cell < PointsCells + 4 && owner != Player.None ? $"{count} points" : "";
+        return cell >= PointsCells && cell < PointsCells + 4 && owner != Player.None ? Counted.Of(count, "point") : "";
     }
 
     public override (string Text, string Class) Face(int cell, int size, Player owner, PieceType piece, int count, bool visible)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Models;
@@ -18,6 +19,9 @@ namespace BoardGames.Tests.Core;
 public class RandomPlayTests
 {
     private const int Moves = 120;
+
+    /// <summary>"1 cards": the words that games count in their hints, buttons and moves.</summary>
+    private static readonly Regex OneOfMany = new(@"(?<![\d.,:+\-−–/$])\b1 (white |black |more |quiet |mullah )?(actions|bags|cards|carriages|goats|marbles|moves|pairs|pieces|points|rows|seeds|threats|tickets|tiles|tricks|turns|wardens|words|coins (?!of)|armies)\b");
 
     public static TheoryData<GameType> Games() => [.. GameCatalog.All.Where(g => !GameCatalog.IsHosted(g.Type)).Select(g => g.Type)];
 
@@ -43,6 +47,8 @@ public class RandomPlayTests
             var (board, player) = (engine.Board, engine.CurrentPlayer);
             var actions = (rules as IGameActions)?.GetActions(board, player) ?? [];
             Assert.All(actions, a => Assert.True(rules.GetValidDestinations(board, a.From, player).Contains(a.To), $"The button {a.Label} does nothing: {at}"));
+            foreach (string? text in actions.Select(a => (string?)a.Label).Append((rules as IPhaseDescriber)?.DescribePhase(board, player)).Append(engine.MoveNotations.LastOrDefault()))
+                Assert.False(text is not null && OneOfMany.IsMatch(text), $"\"{text}\" counts one as many: {at}");
             // In a game with buttons, a click that is one of them has to be known as such, or it fails.
             if (rules is IGameActions && rules.GetAvailableMoves(board, player).Contains(-1))
                 foreach (int cell in rules.GetValidDestinations(board, -1, player).Where(c => actions.All(x => x.Cell != c)).OrderBy(_ => rng.Next()).Take(12))

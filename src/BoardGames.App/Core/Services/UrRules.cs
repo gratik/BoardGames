@@ -305,8 +305,11 @@ public sealed class UrRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IMov
         }
         int n = ThrowInHand(board, toMove);
         if (n <= 0) return null;
-        return $"Threw {n}. Pick a piece to move {n} {(n == 1 ? "square" : "squares")}"
-            + (Waiting(board, toMove) > 0 ? ", or start a new one." : ".");
+        var moves = LegalMoves(board, toMove);
+        string squares = Counted.Of(n, "square");
+        return !moves.Any(m => m.FromStep == 0) ? $"Threw {n}. Pick a piece to move {squares}."
+            : moves.All(m => m.FromStep == 0) ? $"Threw {n}. Start a new piece."
+            : $"Threw {n}. Pick a piece to move {squares}, or start a new one.";
     }
 
     /// <summary>"Threw 3", "Start → 3", "5 → 8, rosette", "6 → 9 ×", "13 → off".</summary>

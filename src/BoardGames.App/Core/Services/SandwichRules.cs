@@ -340,7 +340,7 @@ public abstract class SandwichRules : IGameRules, IAiMoveProvider, IPhaseDescrib
     {
         if (!IsValidBoard(board) || Over(board) || ToMove(board) != toMove) return null;
         int quiet = board.GetCount(QuietCell);
-        string clock = quiet >= QuietLimit - 10 ? $" {QuietLimit - quiet} moves left without a capture before the game is decided on pieces." : "";
+        string clock = quiet >= QuietLimit - 10 ? $" {Counted.Of(QuietLimit - quiet, "move")} left without a capture before the game is decided on pieces." : "";
         return Prompt + clock;
     }
 }

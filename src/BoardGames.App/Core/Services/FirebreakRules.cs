@@ -404,8 +404,8 @@ public sealed partial class FirebreakRules(Random random) : TableGame(random)
     protected override string Hint(Board b, Player p, Func<Player, string> name)
     {
         string state = Cards(b, p).Length > 7 ? "Reduce your hand to seven" : b.GetCount(Charter) != 0 ? "Choose any destination" :
-            b.GetCount(Actions) > 0 ? $"{b.GetCount(Actions)} actions · follow a road or tap a card" :
-            b.GetCount(Draws) > 0 ? $"Draw {b.GetCount(Draws)}" : $"{b.GetCount(Spread)} threats left";
+            b.GetCount(Actions) > 0 ? $"{Counted.Of(b.GetCount(Actions), "action")} · follow a road or tap a card" :
+            b.GetCount(Draws) > 0 ? $"Draw {b.GetCount(Draws)}" : $"{Counted.Of(b.GetCount(Spread), "threat")} left";
         if (b.GetCount(Actions) > 0 && b.GetCount(Charter) == 0 && Cards(b,p).Length <= 7)
             return $"{state}. Roads to {string.Join(", ", Roads(At(b,p)).Select(i => Names[i]))}.";
         return state;

@@ -385,7 +385,7 @@ public sealed class PennyDropsRules(Random random) : TableGame(random), IConceal
         if (IsTurn(cell)) return $"Turn {col + 1} {(col == 0 ? "click" : "clicks")} {(cell / Size == 10 ? "clockwise" : "anticlockwise")}";
         if (owner == Player.None) return "";
         if (cell >= WaitCells)
-            return piece == PieceType.King ? $"Player {(int)owner} has {count} pennies home" : $"Penny {count} of player {(int)owner}, waiting at the top";
+            return piece == PieceType.King ? $"Player {(int)owner} has {Counted.Of(count, "penny", "pennies")} home" : $"Penny {count} of player {(int)owner}, waiting at the top";
         string wheel = $"{WheelNames[cell / Size % W]} wheel of player {(int)owner}";
         if (piece == PieceType.Rook) return $"The {wheel}{(count == 1 ? ", resting" : "")}";
         return $"{(col == 0 ? 12 : col)} o'clock on the {wheel}: {(piece == PieceType.Pawn ? $"penny {count}" : "an empty notch")}";

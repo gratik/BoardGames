@@ -157,7 +157,7 @@ public sealed partial class TrucoRules
     private static string FlorPrompt(CardTable t, Func<int, string> name) => t.Numbers[FlorBet] switch
     {
         Bidding => $"{name(t.Numbers[FlorCaller])} says Contraflor. Your answer?",
-        RestBet => $"{name(t.Numbers[FlorCaller])} says Contraflor al resto: {Target(t) - Math.Max(t.Score(0), t.Score(1))} more points for the best Flor. Your answer?",
+        RestBet => $"{name(t.Numbers[FlorCaller])} says Contraflor al resto: {Counted.Of(Target(t) - Math.Max(t.Score(0), t.Score(1)), "more point")} for the best Flor. Your answer?",
         LastWord => "The other side has a Flor too. Let it stand, or raise?",
         _ when MayHide(t) => $"{(First(t, s => Has(t, FlorSaid, s)) is >= 0 and var s ? $"{name(s)} has a Flor. " : "")}Do you have a Flor? You may keep it quiet.",
         _ when Announced(t, 1 - t.Turn % 2) is >= 0 and var s => $"{name(s)} has a Flor, and so do you. What do you say?",

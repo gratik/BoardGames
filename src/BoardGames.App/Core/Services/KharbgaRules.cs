@@ -508,9 +508,9 @@ public sealed class KharbgaRules : IGameRules, IAiMoveProvider, IPhaseDescriber,
             return $"Move shell {Name(shell, board.Size)} to {(Offered(board, 3) >= 0 ? "finish" : "confirm")} the exchange for two pebbles. Another shell starts a new offer.";
         if (toMove == Player.O && Raised(board)) return "Move a safe shell to offer it for two pebbles.";
         if (toMove == Player.O && GetActions(board, toMove).Count > 0)
-            return $"Step as usual, or ask first to offer a safe shell for two pebbles. {QuietLimit - board.GetCount(QuietCell)} quiet turns left.";
+            return $"Step as usual, or ask first to offer a safe shell for two pebbles. {Counted.Of(QuietLimit - board.GetCount(QuietCell), "quiet turn")} left.";
         int left = QuietLimit - board.GetCount(QuietCell);
-        return left <= 20 ? $"Step to an empty hole. {left} turns left without a capture before the side with more stones wins." : "Step to an empty hole beside a stone. Catch enemy stones between two of yours to take them.";
+        return left <= 20 ? $"Step to an empty hole. {Counted.Of(left, "turn")} left without a capture before the side with more stones wins." : "Step to an empty hole beside a stone. Catch enemy stones between two of yours to take them.";
     }
 
     int ICellLook.Columns(int size) => size - 1;

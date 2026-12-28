@@ -314,6 +314,6 @@ public sealed class PyramidRules : IGameRules, IAiMoveProvider, IMoveNotation, I
         if (!IsDealt(board)) return "Shuffle and deal the cards to begin.";
         if (CheckResult(board) != GameResult.InProgress) return null;
         int pass = PassesUsed(board) + 1;
-        return $"Deal #{DealNumber(board)} · {Left(board)} cards left in the pyramid · pass {pass} of {Passes} through the stock";
+        return $"Deal #{DealNumber(board)} · {Counted.Of(Left(board), "card")} left in the pyramid · pass {pass} of {Passes} through the stock";
     }
 }

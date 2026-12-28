@@ -394,7 +394,7 @@ public sealed class MotleyRules(Random random) : TableGame(random)
     {
         if (OnTable(cell)) return count == 0 ? $"Row {cell / Size + 1}, column {cell % Size + 1}, empty" : $"{NameOf(count % Fresh)}, row {cell / Size + 1}, column {cell % Size + 1}{(count > Fresh ? ", laid this turn" : "")}";
         if (IsHand(cell)) return count == 0 && visible ? "Empty place in a hand" : visible ? $"In hand: {NameOf(count % Fresh)}{(count > Fresh ? ", to be swapped" : "")}" : "A tile in another hand";
-        return cell / Size == PointsRow && owner != Player.None ? $"{count} points" : "";
+        return cell / Size == PointsRow && owner != Player.None ? Counted.Of(count, "point") : "";
     }
 
     public override (string Text, string Class) Face(int cell, int size, Player owner, PieceType piece, int count, bool visible)

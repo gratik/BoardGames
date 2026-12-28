@@ -309,7 +309,7 @@ public sealed class BranchLinesRules(Random random) : TableGame(random)
     // ── Words ───────────────────────────────────────────────────────
 
     public static string LineName(int l) => $"{Cities[Lines[l].A]} to {Cities[Lines[l].B]}";
-    public static string TicketName(int t) => $"{Cities[Tickets[t].A]} to {Cities[Tickets[t].B]}, {Tickets[t].Points} points";
+    public static string TicketName(int t) => $"{Cities[Tickets[t].A]} to {Cities[Tickets[t].B]}, {Counted.Of(Tickets[t].Points, "point")}";
 
     protected override string? Hint(Board board, Player player, Func<Player, string> name)
     {
@@ -319,7 +319,7 @@ public sealed class BranchLinesRules(Random random) : TableGame(random)
         if (board.GetCount(ChosenCell) == Siting) return "Click the town for your station. At the end it lets you use one line of another player's into that town, for your tickets.";
         if (board.GetCount(ChosenCell) is var at and > SitedAt) return $"A station in {Cities[at - SitedAt - 1]}. How do you pay?";
         if (r.Now == Phase.Second) return "One more card. An open engine can't be taken now.";
-        if (board.GetCount(ChosenCell) is var chosen and > 0) return $"{LineName(chosen - 1)}: {Lines[chosen - 1].Length} carriages, {PointsFor[Lines[chosen - 1].Length]} points{(!r.Fuller ? "" : Tunnel[chosen - 1] ? ", through a tunnel: it may cost up to three cards more" : Ferry[chosen - 1] is var f and > 0 ? $", a ferry: {Some(f, 0)} must be among the cards" : "")}. How do you pay?";
+        if (board.GetCount(ChosenCell) is var chosen and > 0) return $"{LineName(chosen - 1)}: {Counted.Of(Lines[chosen - 1].Length, "carriage")}, {Counted.Of(PointsFor[Lines[chosen - 1].Length], "point")}{(!r.Fuller ? "" : Tunnel[chosen - 1] ? ", through a tunnel: it may cost up to three cards more" : Ferry[chosen - 1] is var f and > 0 ? $", a ferry: {Some(f, 0)} must be among the cards" : "")}. How do you pay?";
         return $"{(r.Left >= 0 ? "Last turn! " : "")}Take two cards, build a line{(r.StationsLeft(r.Turn) > 0 ? ", build a station" : "")} or draw new tickets.";
     }
 
@@ -357,10 +357,10 @@ public sealed class BranchLinesRules(Random random) : TableGame(random)
         if (piece == PieceType.Bishop) return $"Station in {Cities[TownAt[cell]]}";
         if (piece == PieceType.None) return TownAt.TryGetValue(cell, out int free) ? Cities[free] : "";
         int col = cell % Size;
-        if (cell / Size == 3) return col < OpenCards ? count > 0 ? $"Open card: {ColourNames[count - 1]}" : "" : col == 5 ? $"The pack, {count} cards" : col == 6 ? $"Tickets, {count} left" : col < 10 ? count > 0 ? $"Turned up for the tunnel: {ColourNames[count - 1]}" : "" : !visible ? "Hidden" : NewTicket(count);
+        if (cell / Size == 3) return col < OpenCards ? count > 0 ? $"Open card: {ColourNames[count - 1]}" : "" : col == 5 ? $"The pack, {Counted.Of(count, "card")}" : col == 6 ? $"Tickets, {count} left" : col < 10 ? count > 0 ? $"Turned up for the tunnel: {ColourNames[count - 1]}" : "" : !visible ? "Hidden" : NewTicket(count);
         if (!visible) return "Hidden";
         if (cell / Size == 8 && (int)owner < 5) return NewTicket(count); // a fifth player's own row otherwise
-        return col switch { <= Colours => $"{ColourNames[col]}: {count}", 9 => $"{count} cards", 10 => $"{count} carriages left", 11 => $"{count} points", 12 => $"{count} tickets", 26 when piece == PieceType.Mark => $"{count} stations left", _ => count > 0 ? $"Ticket: {TicketName(count - 1)}" : "" };
+        return col switch { <= Colours => $"{ColourNames[col]}: {count}", 9 => Counted.Of(count, "card"), 10 => $"{Counted.Of(count, "carriage")} left", 11 => Counted.Of(count, "point"), 12 => Counted.Of(count, "ticket"), 26 when piece == PieceType.Mark => $"{Counted.Of(count, "station")} left", _ => count > 0 ? $"Ticket: {TicketName(count - 1)}" : "" };
     }
 
     public override (string Text, string Class) Face(int cell, int size, Player owner, PieceType piece, int count, bool visible)

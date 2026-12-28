@@ -316,8 +316,8 @@ public sealed class LafoRules(Random random) : TableGame(random)
             return $"Player {(int)OwnerOf(row)}'s disc, " + (count == 0 ? "in hand" : count == Out ? "out" : $"{Metres(DecodePos(count).Y)} along");
         return cell switch
         {
-            XPointsCell => $"Player 1: {count} points",
-            OPointsCell => $"Player 2: {count} points",
+            XPointsCell => $"Player 1: {Counted.Of(count, "point")}",
+            OPointsCell => $"Player 2: {Counted.Of(count, "point")}",
             EndCell => $"End {count}",
             _ => "",
         };

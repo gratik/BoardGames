@@ -857,7 +857,7 @@ public abstract class LaidRummyRules(Random random) : TableGame(random), IPartne
             case UndoTakeFrom: return "Put it back and drew";
             case BackFrom: return "Took it all back";
             case SortFrom: return "Sorted the rack";
-            case LayFrom or HelpFrom: int n = RackOf(before, mover).Count - RackOf(after, mover).Count; return $"Laid down {n} tiles";
+            case LayFrom or HelpFrom: int n = RackOf(before, mover).Count - RackOf(after, mover).Count; return $"Laid down {Counted.Of(n, "tile")}";
             case ThrowFrom or GoOutFrom or >= ComputerThrow:
                 int tile = DiscardAt(after, Thrown(after) - 1);
                 return $"Discarded the {NameOf(before, tile)}{(after.GetCount(OutCell) == (int)mover ? ": out!" : "")}";
@@ -886,7 +886,7 @@ public abstract class LaidRummyRules(Random random) : TableGame(random), IPartne
         if (RackOwner(cell) != Player.None) return !visible ? "A tile on another rack" : count > 0 ? $"On your rack: {Bare(count)}" : "";
         if (cell == TurnedCell) return count > 0 ? $"Turned up: {Bare(count)}" : "";
         if (cell >= Discards && cell < Before) return piece == PieceType.Mark ? $"Discard {cell - Discards + 1}: {Bare(count)}" : "";
-        return cell >= Plates && cell < Plates + 4 && owner != Player.None ? $"Player {(int)owner} has {count} tiles left" : "";
+        return cell >= Plates && cell < Plates + 4 && owner != Player.None ? $"Player {(int)owner} has {Counted.Of(count, "tile")} left" : "";
     }
 
     public override (string Text, string Class) Face(int cell, int size, Player owner, PieceType piece, int count, bool visible)

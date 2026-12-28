@@ -293,7 +293,7 @@ public sealed class ContinentsRules(Random random) : TableGame(random)
         return from switch
         {
             -1 => $"An army to {Names[to]}",
-            RestFrom => $"{g.Left} armies to {Names[Math.Max(0, before.GetCount(PlacedCell) - 1)]}",
+            RestFrom => $"{Counted.Of(g.Left, "army", "armies")} to {Names[Math.Max(0, before.GetCount(PlacedCell) - 1)]}",
             ForMeFrom => "Places the armies",
             DefendFrom => (after.GetCount(DefenceCell) >> (int)mover - 1 & 1) == 1 ? "Will defend with one die" : "Will defend with two dice",
             > DiceFrom and <= DiceFrom + 3 => from == DiceFrom + 1 ? "Will throw 1 die" : $"Will throw up to {from - DiceFrom} dice",
@@ -321,10 +321,10 @@ public sealed class ContinentsRules(Random random) : TableGame(random)
     {
         if (piece == PieceType.None) return cell < Regions ? Names[cell] : "";
         if (cell < Regions) return $"{Names[cell]}, {ContinentNames[Continent[cell]]}, {count} {(count == 1 ? "army" : "armies")}{(owner == Player.None ? count == 0 ? ", free to claim" : ", nobody's" : "")}";
-        if (cell == WorthCell) return $"The next three cards bring {count} armies";
+        if (cell == WorthCell) return $"The next three cards bring {Counted.Of(count, "army", "armies")}";
         if (cell < 3 * Size) return count > 0 ? $"{(cell < DiceCells + 3 ? "Attacker's" : "Defender's")} die: {count}" : "";
         if (!visible) return "Hidden";
-        return (cell % Size) switch { < HandSpots => CardName(count - 1), HandSpots => $"{count} cards", HandSpots + 1 => $"{count} regions", HandSpots + 2 => $"{count} armies", HandSpots + 4 => count > 0 ? $"Secret mission: {MissionText(Missions[count - 1], p => p == owner ? "yourself, so hold 24 regions" : PlayerWord(p))}" : "", _ => $"{count} new armies a turn" };
+        return (cell % Size) switch { < HandSpots => CardName(count - 1), HandSpots => Counted.Of(count, "card"), HandSpots + 1 => Counted.Of(count, "region"), HandSpots + 2 => Counted.Of(count, "army", "armies"), HandSpots + 4 => count > 0 ? $"Secret mission: {MissionText(Missions[count - 1], p => p == owner ? "yourself, so hold 24 regions" : PlayerWord(p))}" : "", _ => $"{count} new armies a turn" };
     }
 
     private static string PlayerWord(Player p) => p switch { Player.X => "X", Player.O => "O", _ => $"player {(int)p}" };

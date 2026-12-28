@@ -366,9 +366,10 @@ public sealed class MinesweeperRules : IGameRules, IAiMoveProvider, IMoveNotatio
         if (!IsDealt(board)) return "Play today's field, the same for everyone, or a new one. An opening is uncovered to start you off.";
         if (CheckResult(board) != GameResult.InProgress) return null;
         int left = Mines(board.Size) - Flags(board);
+        string flags = left < 0 ? $"You have {Counted.Of(-left, "flag")} too many" : $"{Counted.Of(left, "mine")} not flagged";
         return FlagMode(board)
-            ? $"Flagging: click covered squares to plant or lift a flag. {left} mines not flagged."
-            : $"Click a square to uncover it. A number says how many mines touch it. {left} mines not flagged. Click a number whose flags are all down to uncover the rest round it.";
+            ? $"Flagging: click covered squares to plant or lift a flag. {flags}."
+            : $"Click a square to uncover it. A number says how many mines touch it. {flags}. Click a number whose flags are all down to uncover the rest round it.";
     }
 
     public string? DescribeResult(Board board, Func<Player, string> name) =>

@@ -380,15 +380,15 @@ public sealed class LapidaryRules(Random random) : TableGame(random)
         if (piece == PieceType.None) return "";
         if (row == 0) return count > 0 ? $"Patron, 3 points: wants {string.Join(", ", Enumerable.Range(0, Colours).Where(g => Patrons[count - 1][g] > 0).Select(g => $"{Patrons[count - 1][g]} {Gems[g]}"))}" : "";
         if (row == 1) return $"{Gems[col]}: {count} left";
-        if (row <= 4) return col == 0 ? $"Pack of level {5 - row}, {count} cards" : count > 0 ? $"{Named(count - 1)}, for {Price(GemShop.Cards[count - 1])}" : "";
+        if (row <= 4) return col == 0 ? $"Pack of level {5 - row}, {Counted.Of(count, "card")}" : count > 0 ? $"{Named(count - 1)}, for {Price(GemShop.Cards[count - 1])}" : "";
         if (row == 9) return $"{count} {Gems[col]} picked";
         return col switch
         {
             < 6 => $"{count} {Gems[col]}",
             < 11 => $"{count} {Gems[col - 6]} jewellery",
-            11 => $"{count} points",
+            11 => Counted.Of(count, "point"),
             < 15 => !visible ? "A reserved card, unseen" : count > 0 ? $"Reserved: {Named(count - 1)}, for {Price(GemShop.Cards[count - 1])}" : "",
-            _ => $"{count} cards bought"
+            _ => $"{Counted.Of(count, "card")} bought"
         };
     }
 

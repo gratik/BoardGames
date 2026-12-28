@@ -747,7 +747,7 @@ public sealed class OmwesoRules : IGameRules, IAiMoveProvider, IGameActions, IPh
             case Ask.Arrange:
                 return InHand(board, p) == 0
                     ? "All 32 of your seeds are out. Press Ready, or take them back up."
-                    : $"Put out your 32 seeds however you like: click your pits, {At(board, Keep.Batch)} seeds at a time. {InHand(board, p)} left in hand.";
+                    : $"Put out your 32 seeds however you like: click your pits, {Counted.Of(At(board, Keep.Batch), "seed")} at a time. {InHand(board, p)} left in hand.";
             case Ask.Layout: return "Choose how to put out your 32 seeds.";
             case Ask.Clockwise: return seeds + $"You have {lap.Hand} seeds in hand. Sowing them clockwise would capture: turn, or go on?";
             case Ask.Capture: return seeds + "Your last seed can capture the two pits it faces. Take them, or pass and sow on?";

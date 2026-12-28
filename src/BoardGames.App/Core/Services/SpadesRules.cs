@@ -531,7 +531,7 @@ public sealed class SpadesRules : IGameRules, IAiMoveProvider, IGameActions, IPh
     {
         if (!IsValidBoard(board) || Over(board) || ToMove(board) != toMove) return null;
         int seat = SeatOf(toMove), side = SideOf(seat), partner = (seat + 2) % Seats;
-        string scores = $"Score: your side {Score(board, side)} ({Bags(board, side)} bags), theirs {Score(board, 1 - side)} ({Bags(board, 1 - side)} bags). ";
+        string scores = $"Score: your side {Score(board, side)} ({Counted.Of(Bags(board, side), "bag")}), theirs {Score(board, 1 - side)} ({Counted.Of(Bags(board, 1 - side), "bag")}). ";
         switch (StageOf(board))
         {
             case Stage.Deal:

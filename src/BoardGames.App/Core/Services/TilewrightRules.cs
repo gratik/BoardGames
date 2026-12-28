@@ -499,7 +499,7 @@ public sealed class TilewrightRules(Random random) : TableGame(random)
     public override string Label(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
         var part = PartOf(cell);
-        if (part.Part == 'p') return owner == Player.None ? "" : $"{count} points";
+        if (part.Part == 'p') return owner == Player.None ? "" : Counted.Of(count, "point");
         if (part.Part != ' ')
         {
             string where = part.Part switch { 'r' => $"row {part.Row + 1}", 'w' => $"wall, line {part.Row + 1}, column {part.Col + 1}", _ => $"floor, place {part.Col + 1}" };

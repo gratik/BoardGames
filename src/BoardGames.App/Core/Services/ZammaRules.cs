@@ -374,7 +374,7 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
             int most = 1 + p.Step(steps[0].From, steps[0].Over, steps[0].To).Most(steps[0].To);
             return most > 1 ? $"You must take, the way that takes the most: {most} pieces." : "You must take a piece.";
         }
-        return p.Quiet >= QuietLimit - 12 ? $"{QuietLimit - p.Quiet} mullah moves left without a capture before it's a draw."
+        return p.Quiet >= QuietLimit - 12 ? $"{Counted.Of(QuietLimit - p.Quiet, "mullah move")} left without a capture before it's a draw."
             : "Move a man one point forward along a line, straight or diagonally. Mullahs go any distance.";
     }
 
@@ -386,7 +386,7 @@ public sealed class ZammaRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
     {
         if (!IsPoint(cell, size))
             return cell == ChainCell && count > 0 ? $"The piece on {Name(count - 1, size)} must go on taking"
-                : cell == QuietCell && count > 0 ? $"{count} mullah moves without a capture" : "Not a point";
+                : cell == QuietCell && count > 0 ? $"{Counted.Of(count, "mullah move")} without a capture" : "Not a point";
         return $"{Name(cell, size)}, {(count == TakenMark ? "taken: " : "")}{(owner == Player.None ? "empty" : $"{(owner == Player.X ? "black" : "white")} {(piece == PieceType.King ? "mullah" : "man")}")}";
     }
 

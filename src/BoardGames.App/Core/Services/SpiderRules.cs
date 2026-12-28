@@ -562,8 +562,8 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
         if (CheckResult(board) != GameResult.InProgress) return null;
         int rows = StockCount(board) / Columns;
         string stock = rows == 0 ? "the stock is empty"
-            : Enumerable.Range(0, Columns).Any(c => Height(board, c) == 0) ? $"{rows} rows to deal, once every column has a card"
-            : $"{rows} rows left to deal";
+            : Enumerable.Range(0, Columns).Any(c => Height(board, c) == 0) ? $"{Counted.Of(rows, "row")} to deal, once every column has a card"
+            : $"{Counted.Of(rows, "row")} left to deal";
         return $"Deal #{DealNumber(board)} · {ClearedCount(board)} of 8 runs cleared · {stock}";
     }
 }

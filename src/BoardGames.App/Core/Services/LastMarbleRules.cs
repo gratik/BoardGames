@@ -422,7 +422,7 @@ public sealed class LastMarbleRules(Random random) : TableGame(random)
             string under = (a, d) switch { (1, 1) => "open", (0, 0) => "slides not seen", _ => $"across {Word(a)}, down {Word(d)}" };
             return $"{SquareName(cell)}, {(piece == PieceType.Pawn ? $"marble of player {(int)owner}" : "no marble")}, {under}";
         }
-        if (cell >= LeftCells && cell < SlideCells && owner != Player.None) return $"Player {(int)owner} has {count} marbles left";
+        if (cell >= LeftCells && cell < SlideCells && owner != Player.None) return $"Player {(int)owner} has {Counted.Of(count, "marble")} left";
         if (piece == PieceType.Rook) return $"The slide of {NameOf((cell / Size - 8) * N + cell % Size)}, position {count + 1} of 3";
         if (!IsPush(cell)) return "";
         var (slide, back) = PushOf(cell);

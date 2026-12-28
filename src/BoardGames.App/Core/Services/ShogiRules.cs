@@ -520,8 +520,8 @@ public sealed class ShogiRules : IGameRules, IAiMoveProvider, IMoveNotation, IPo
         var (kingIn, pieces, points) = EnteringKing(board, toMove);
         if (kingIn && Declared(board) == Player.None)
             return CanDeclare(board, toMove)
-                ? $"Your king has entered, with {points} points: you can declare a win."
-                : $"Your king has entered. To declare a win you need {PiecesNeeded} other pieces in the far three ranks (you have {pieces}) and {PointsNeeded(toMove)} points (you have {points}).";
+                ? $"Your king has entered, with {Counted.Of(points, "point")}: you can declare a win."
+                : $"Your king has entered. To declare a win you need {PiecesNeeded} other pieces in the far three ranks (you have {pieces}) and {Counted.Of(PointsNeeded(toMove), "point")} (you have {points}).";
         return null;
     }
 

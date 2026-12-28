@@ -112,6 +112,7 @@ public class MorabarabaTests
         Assert.True(ChamgonuRules.IsMarked(board, 21));
         Assert.DoesNotContain(21, rules.GetValidDestinations(board, -1, Player.O));
         Assert.Contains(23, rules.GetValidDestinations(board, -1, Player.O));
+        Assert.Contains("isn't marked", rules.DescribePhase(board, Player.O));
     }
 
     [Theory]

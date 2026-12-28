@@ -365,14 +365,14 @@ public sealed class SneezingDragonsRules(Random random) : TableGame(random)
         {
             case Phase.React: return $"{Said(d, name)}{(d.Noped ? ", and was told Nuh-uh" : "")}. {(d.Options().Count > 1 ? $"Do you say Nuh-uh{(d.Noped ? " to that" : "")}?" : "You have no Nuh-uh to say, but nobody else knows.")}";
             case Phase.Give: return $"{name((Player)(d.Turn + 1))} says Pretty Please. Click the card you'll give away.";
-            case Phase.Order: return d.Placed == 0 ? "Which of the three is to be drawn first? Click it in what you know of the pack." : "And which of the others comes next?";
-            case Phase.Tuck when d.Tucking == Flu: return "The dragon with flu! It does nothing the first time. Where in the pack do you put it back, face up? Nobody will be told where, but no hanky helps whoever draws it next.";
+            case Phase.Order: return d.Placed == 0 ? $"Which of the {(d.Pack.Count == 2 ? "two" : "three")} is to be drawn first? Click it in what you know of the pack." : "And which comes next?";
+            case Phase.Tuck when d.Tucking == Flu: return "The dragon with flu! It does nothing the first time. Where in the pack do you put it back, face up? Nobody will be told where, though on top everyone sees it, and no hanky helps whoever draws it next.";
             case Phase.Tuck: return "A dragon! You caught the sneeze in a hanky. Where in the pack do you tuck the dragon back in? Nobody else will know.";
         }
         if (board.GetCount(NameForCell) is var naming and > 0) return naming == FromDiscards ? "Which discard do you want? Click it in the row of cards." : "Which card do you ask for? Click it in the row of cards.";
         var picked = PickedKinds(board, player);
         if (picked.Count == 0)
-            return $"{(d.Owed > 1 ? $"You have {d.Owed} turns to take. " : "")}Click cards to play them, or draw. {d.DragonsLeft} dragon{(d.DragonsLeft == 1 ? "" : "s")} in {d.Pack.Count} cards{(!d.Pack.Any(k => k is Flu or FluUp) ? "" : d.Pack[^1] == FluUp ? ", and the dragon with flu is on top" : d.Pack.Contains(FluUp) ? ", and one with flu, face up" : ", and one with flu")}.";
+            return $"{(d.Owed > 1 ? $"You have {d.Owed} turns to take. " : "")}Click cards to play them, or draw. {Counted.Of(d.DragonsLeft, "dragon")} in {Counted.Of(d.Pack.Count, "card")}{(!d.Pack.Any(k => k is Flu or FluUp) ? "" : d.Pack[^1] == FluUp ? ", and the dragon with flu is on top" : d.Pack.Contains(FluUp) ? ", and one with flu, face up" : ", and one with flu")}.";
         if (picked is [Please]) return "Click the player who is to give you a card.";
         if (picked is [Point]) return "Click the player who is to take two turns.";
         if (Alike(picked)) return picked.Count == 2 ? "Two alike: click a player to steal a card from." : "Three alike: click a player, then name the card you want.";
@@ -413,12 +413,12 @@ public sealed class SneezingDragonsRules(Random random) : TableGame(random)
     public override string Label(int cell, int size, Player owner, PieceType piece, int count, bool visible)
     {
         if (IsHand(cell)) return count == 0 && visible ? "" : !visible ? (owner == Player.None ? "" : "A hidden card") : $"In hand: {Names[count % Picked]}{(count > Picked ? ", picked" : "")}";
-        if (cell == PackCell) return $"The pack, {count} cards";
+        if (cell == PackCell) return $"The pack, {Counted.Of(count, "card")}";
         if (cell == TopCell) return count > 0 ? $"Last discard: {Names[count]}" : "";
         if (cell == FaceUpCell) return count > 0 ? "On top of the pack: the dragon with flu" : "";
         if (cell == OwedCell) return count > 1 ? $"{count} turns to take" : "";
         if (cell / Size == 6) return visible && count > 0 ? $"{Names[count]} is number {(cell - KnownCells) % Memory + 1} in the pack" : "";
-        if (cell / Size == 7) return owner == Player.None ? "" : count == OutMark ? "Out" : $"{count} cards in hand";
+        if (cell / Size == 7) return owner == Player.None ? "" : count == OutMark ? "Out" : $"{Counted.Of(count, "card")} in hand";
         return cell / Size == 8 && count > 0 ? Names[count] : "";
     }
 

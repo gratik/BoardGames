@@ -307,7 +307,7 @@ public sealed class JanggiRules : PalaceChessRules, IGameActions
     {
         var (x, o) = PalaceChess.JanggiScore(s);
         double han = o + PalaceChess.JanggiBonus;
-        return (x > han ? GameResult.XWins : GameResult.OWins, FormattableString.Invariant($"{why}: Cho {x} points, Han {han}"));
+        return (x > han ? GameResult.XWins : GameResult.OWins, FormattableString.Invariant($"{why}: Cho {Counted.Of(x, "point")}, Han {han}"));
     }
 
     protected override string Letter(PieceType piece) => piece switch

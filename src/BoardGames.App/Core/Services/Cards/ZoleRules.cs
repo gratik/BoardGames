@@ -191,7 +191,7 @@ public sealed class ZoleRules(Random random) : SoloRules(random)
         int alone = Declarer(t), n = t.Numbers[GainAt];
         if (alone < 0 && WithPools(t)) return "Everyone passed: a common pool goes in the middle.";
         if (alone < 0) return $"Everyone passed. {name(n)} took the most tricks and pays 2 to each of the others.";
-        string took = Conceded(t) ? t.Numbers[OfferedAt] > 0 && n > 0 ? "won when the others gave up" : "gave up" : Contract(t) == Small ? TricksOf(t, alone) == 0 ? "took no trick" : "took a trick" : $"took {PointsOf(t, alone)} points";
+        string took = Conceded(t) ? t.Numbers[OfferedAt] > 0 && n > 0 ? "won when the others gave up" : "gave up" : Contract(t) == Small ? TricksOf(t, alone) == 0 ? "took no trick" : "took a trick" : $"took {Counted.Of(PointsOf(t, alone), "point")}";
         return $"{name(alone)} played {Word(Contract(t))} and {took}: {Math.Abs(n)} {(n > 0 ? "from" : "to")} each of the others.{PoolText(t, name)}";
     }
 

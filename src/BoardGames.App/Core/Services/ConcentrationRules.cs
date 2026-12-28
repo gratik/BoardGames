@@ -236,7 +236,7 @@ public sealed class ConcentrationRules : IGameRules, IAiMoveProvider, IPhaseDesc
     {
         if (!CanAct(board, toMove)) return null;
         if (!Dealt(board)) return "Shuffle the cards and lay them out face down.";
-        string left = $"{Left(board) / 2} pairs left.";
+        string left = $"{Counted.Of(Left(board) / 2, "pair")} left.";
         if (board.GetCount(TurnCell) == 2) return $"Turn over a second card. A pair is the same rank and colour. {left}";
         return board[LastPairCell] == toMove && board.GetPiece(LastPairCell) != PieceType.None
             ? $"A pair! Go again: turn over a card. {left}"

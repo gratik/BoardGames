@@ -940,8 +940,8 @@ public sealed class PicnicRules(Random random) : TableGame(random)
             'h' => !visible ? "A hidden card" : count > 0 ? $"{(col < HandRoom ? "In hand" : "Picked")}: {CardName(count)}" : "",
             't' => count > 0 ? $"On the blanket: {CardName(count)}" : "",
             _ when col == 0 => $"{count} pies, lollies or fruit cards from earlier rounds",
-            _ when col == 1 => $"{count - PointsZero} points",
-            _ => $"{count - PointsZero} points this round"
+            _ when col == 1 => Counted.Of(count - PointsZero, "point"),
+            _ => $"{Counted.Of(count - PointsZero, "point")} this round"
         };
     }
 

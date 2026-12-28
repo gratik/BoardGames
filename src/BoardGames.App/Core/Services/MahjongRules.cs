@@ -989,7 +989,7 @@ public sealed class MahjongRules : IGameRules, IAiMoveProvider, IGameActions, IP
         string name(int s) => playerName(PlayerAt(s));
         if (!IsValidBoard(board) || Over(board) || ToMove(board) != toMove) return null;
         int seat = SeatOf(toMove);
-        string where = $"{WindWords[RoundWind(board)]} round; you're {WindWords[SeatWind(board, seat)]}. {WallLeft(board)} tiles in the wall."
+        string where = $"{WindWords[RoundWind(board)]} round; you're {WindWords[SeatWind(board, seat)]}. {Counted.Of(WallLeft(board), "tile")} in the wall."
             + (Streak(board) is int kept and > 0 ? $" The dealer has kept the deal {(kept == 1 ? "once" : kept == 2 ? "twice" : $"{kept} times")}, so wins and loses ×{2 + kept}." : "");
         switch (StageOf(board))
         {

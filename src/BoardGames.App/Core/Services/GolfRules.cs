@@ -367,7 +367,7 @@ public sealed class GolfRules : IGameRules, IAiMoveProvider, IMoveNotation, IGam
     {
         if (!IsValidBoard(board)) return null;
         if (!IsDealt(board)) return "Shuffle and deal the cards to begin.";
-        if (CheckResult(board) != GameResult.InProgress) return $"{Left(board)} cards left in the columns";
-        return $"Deal #{DealNumber(board)} · {Left(board)} cards left in the columns · {StockCount(board)} in the stock";
+        if (CheckResult(board) != GameResult.InProgress) return $"{Counted.Of(Left(board), "card")} left in the columns";
+        return $"Deal #{DealNumber(board)} · {Counted.Of(Left(board), "card")} left in the columns · {StockCount(board)} in the stock";
     }
 }

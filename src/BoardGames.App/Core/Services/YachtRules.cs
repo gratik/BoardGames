@@ -526,7 +526,7 @@ public sealed class YachtRules : IGameRules, IAiMoveProvider, IPhaseDescriber, I
         if (!CanAct(board, toMove)) return null;
         int used = RollsUsed(board);
         int turn = Scorable(board.Size).Count - OpenBoxes(board, toMove).Count() + 1;
-        string where = $"Turn {turn} of {Scorable(board.Size).Count}, {Total(board, toMove)} points so far.";
+        string where = $"Turn {turn} of {Scorable(board.Size).Count}, {Counted.Of(Total(board, toMove), "point")} so far.";
         return used switch
         {
             0 => $"Roll the dice. {where}",

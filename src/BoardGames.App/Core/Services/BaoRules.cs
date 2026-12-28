@@ -394,9 +394,9 @@ public sealed class BaoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IGa
             Wait.Direction => s.Pit == Nyumba && s.House[s.Mover]
                 ? "No capture: your nyumba pays its tax. Click the pit beside it to sow 2 seeds that way."
                 : "No capture: click the pit next to it on the side you want to sow towards.",
-            Wait.Kichwa => $"You captured {s.Carry} seeds: click a kichwa (an end pit of your inner row) to sow them from.",
+            Wait.Kichwa => $"You captured {Counted.Of(s.Carry, "seed")}: click a kichwa (an end pit of your inner row) to sow them from.",
             Wait.Safari => "Your sowing reached your nyumba: sow on from it (safari) or stop there?",
-            _ when Namua(s) => $"Namua: {s.Hand[s.Mover]} seeds in hand. Put one into an occupied pit of your inner row; a pit facing seeds captures (and must, if one can).",
+            _ when Namua(s) => $"Namua: {Counted.Of(s.Hand[s.Mover], "seed")} in hand. Put one into an occupied pit of your inner row; a pit facing seeds captures (and must, if one can).",
             _ => "Mtaji: lift a pit of 2 or more and sow it: pick the pit, then the pit next to it in the direction to go. Captures come first.",
         };
     }

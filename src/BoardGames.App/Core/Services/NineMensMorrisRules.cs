@@ -327,7 +327,7 @@ public class NineMensMorrisRules : IGameRules, IAiMoveProvider, IPhaseDescriber
         if (MustRemove(board) == toMove)
             return $"{MillWord} {RemovePrompt}";
         if (IsPlacing(board, toMove))
-            return $"Place {ManWord} on any empty point ({Hand(board, toMove)} left in hand).";
+            return $"Place {ManWord} on any empty point{(Points.Any(p => board[p] == Player.None && !Placeable(board, p)) ? " that isn't marked" : "")} ({Hand(board, toMove)} left in hand).";
         if (CanFly(board, toMove))
             return $"You're down to three {PluralWord}: they can fly to any empty point.";
         return null;

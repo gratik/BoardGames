@@ -221,7 +221,7 @@ public sealed class YoteRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IM
         if (!IsValidBoard(board) || Over(board) || ToMove(board) != toMove) return null;
         if (Remover(board) >= 0) return "Capture! Now take a second piece: pick any enemy piece on the board, or their hand to take one from it.";
         int quiet = board.GetCount(QuietCell);
-        string clock = quiet >= QuietLimit - 10 ? $" {QuietLimit - quiet} moves left without a capture before the game is decided on pieces." : "";
+        string clock = quiet >= QuietLimit - 10 ? $" {Counted.Of(QuietLimit - quiet, "move")} left without a capture before the game is decided on pieces." : "";
         string place = InHand(board, toMove) > 0 ? "Place a piece from your hand, or move" : "Move";
         return $"{place} a piece one square across or up and down. Jump an enemy next to you to capture it, and take a second piece too." + clock;
     }

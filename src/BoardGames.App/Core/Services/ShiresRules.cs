@@ -669,7 +669,7 @@ public sealed class ShiresRules : IGameRules, IAiMoveProvider, IPhaseDescriber, 
     public string? DescribePhase(Board board, Player toMove, Func<Player, string> name)
     {
         if (!CanAct(board, toMove)) return null;
-        string left = $"{TilesLeft(board)} tiles left; you have {WardensLeft(board, toMove)} wardens.";
+        string left = $"{Counted.Of(TilesLeft(board), "tile")} left; you have {Counted.Of(WardensLeft(board, toMove), "warden")}.";
         return StepOf(board) switch
         {
             Step.Deal => "Shuffle the tiles. The first tile is already in the middle.",

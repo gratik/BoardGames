@@ -213,7 +213,7 @@ public sealed class TileRummyRules(Random random) : TableGame(random), ITimedRou
             if (Trouble(board, player) is null) yield return new GameAction("End turn", DoneFrom, 0, Primary: true);
             yield return new GameAction("Put it all back", BackFrom, 0);
         }
-        else yield return new GameAction(InPool(board) > 0 ? "Draw a tile" : "Pass", DrawFrom, 0);
+        else yield return new GameAction(InPool(board) > 0 && RackOf(board, player).Count < RackSize ? "Draw a tile" : "Pass", DrawFrom, 0);
         yield return new GameAction(board.GetCount(SortCells + (int)player - 1) == 1 ? "Sort by colour" : "Sort by number", SortFrom, 0);
     }
 
@@ -468,7 +468,7 @@ public sealed class TileRummyRules(Random random) : TableGame(random), ITimedRou
     {
         if (OnTable(cell)) return count > 0 ? $"{NameOf(count)}, row {cell / Size + 1}, place {cell % Size + 1}" : $"Row {cell / Size + 1}, place {cell % Size + 1}, empty";
         if (RackOwner(cell) != Player.None) return !visible ? "A tile on another rack" : count > 0 ? $"On your rack: {NameOf(count)}" : "";
-        return cell >= Plates && cell < Plates + 4 && owner != Player.None ? $"{count} tiles left" : "";
+        return cell >= Plates && cell < Plates + 4 && owner != Player.None ? $"{Counted.Of(count, "tile")} left" : "";
     }
 
     public override (string Text, string Class) Face(int cell, int size, Player owner, PieceType piece, int count, bool visible)

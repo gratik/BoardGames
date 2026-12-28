@@ -50,6 +50,18 @@ public class MinesweeperTests
     }
 
     [Fact]
+    public void TheHint_CountsTheFlags_AlsoOneTooMany()
+    {
+        var (rules, board) = NewGame();
+        string Hint() => rules.DescribePhase(board, Player.X)!;
+        var covered = M.Field(board.Size).Where(c => M.IsCovered(board, c)).Take(11).ToList();
+        foreach (int c in covered.Take(9)) rules.ExecuteMove(board, M.FlagFrom + 1, c, Player.X);
+        Assert.Contains("1 mine not flagged", Hint());
+        foreach (int c in covered.Skip(9)) rules.ExecuteMove(board, M.FlagFrom + 1, c, Player.X);
+        Assert.Contains("You have 1 flag too many", Hint());
+    }
+
+    [Fact]
     public void Flags_ProtectASquare_AndChordsClearRoundANumber()
     {
         var (rules, board) = NewGame();

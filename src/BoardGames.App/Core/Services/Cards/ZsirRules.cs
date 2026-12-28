@@ -237,7 +237,7 @@ public sealed class ZsirRules(Random random) : CardRules(random)
         if (code == Stop || after.Numbers[FinishedAt] == 1)
         {
             int points = OnTable(after);
-            text += $"; {Seat(Taker(after))} takes it{(points > 0 ? $" ({points} points)" : "")}";
+            text += $"; {Seat(Taker(after))} takes it{(points > 0 ? $" ({Counted.Of(points, "point")})" : "")}";
         }
         return text;
     }
@@ -249,8 +249,8 @@ public sealed class ZsirRules(Random random) : CardRules(random)
     protected override string HandText(CardTable t, Func<int, string> name)
     {
         int all = Sedma(t) ? 90 : 80;
-        if (Winners(t) is not [var won]) return Winners(t).Count == 0 ? $"All three took {Points(t, 0)} points: nobody scores." : $"{name(Winners(t)[0])} and {name(Winners(t)[1])} took {Points(t, Winners(t)[0])} points each of {all}: +1 for both.";
-        return $"{SideName(t, won, name)} took {Points(t, won)} points of {all}{(Stakes(t) switch { 3 => " and every trick", 2 => ", all there are", _ => "" })}: +{Stakes(t)}.";
+        if (Winners(t) is not [var won]) return Winners(t).Count == 0 ? $"All three took {Counted.Of(Points(t, 0), "point")}: nobody scores." : $"{name(Winners(t)[0])} and {name(Winners(t)[1])} took {Counted.Of(Points(t, Winners(t)[0]), "point")} each of {all}: +1 for both.";
+        return $"{SideName(t, won, name)} took {Counted.Of(Points(t, won), "point")} of {all}{(Stakes(t) switch { 3 => " and every trick", 2 => ", all there are", _ => "" })}: +{Stakes(t)}.";
     }
 
     protected override string ScoreText(CardTable t, Func<int, string> name) => $"{string.Join(", ", Enumerable.Range(0, Sides(t)).Select(s => $"{SideName(t, s, name)} {t.Score(s)}"))}, to {Target(t)}.";

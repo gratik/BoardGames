@@ -808,7 +808,7 @@ public sealed class SwingsAndRoundaboutsRules : IGameRules, IAiMoveProvider, IPh
         string purse = $"You have {Money(Purse(board, toMove))}" + (Loans(board, toMove) > 0 ? $" and owe {Money(LoanSize * Loans(board, toMove))}." : ".");
         return PhaseOf(board) switch
         {
-            Phase.Start => $"School's out. University is the longer road and starts with {Money(LoanSize * StudentLoans)} of loans, but the jobs pay more. Or start earning now.",
+            Phase.Start => $"School's out. University is the longer road and starts with {Money(LoanSize * StudentLoans)} of loans, but most of its jobs pay more. Or start earning now.",
             Phase.Job => "Two jobs are going. Which will you have?",
             Phase.Love => $"Settle down: a wedding costs {Money(Wedding)}, every other player gives {Money(Gift)}, and your partner earns {Money(PartnerWage)} each pay day. Or stay footloose, and every spin takes you one space further.",
             Phase.Home => $"Somewhere to live. A home sells for more when you retire: {string.Join(", ", Homes.Skip(1).Select(h => $"{h.Name.ToLowerInvariant()} {Money(h.Worth)}"))}. Bigger homes cost more to mend. {purse}",

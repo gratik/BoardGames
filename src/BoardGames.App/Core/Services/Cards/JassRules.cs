@@ -520,7 +520,7 @@ public sealed class JassRules(Random random) : TrickRules(random)
 
     protected override string TellCall(CardTable before, CardTable after, int code)
     {
-        if (before.Stage == PredictStage) return code < Units ? "thinks about it" : $"says {Said(after, before.Turn)} points";
+        if (before.Stage == PredictStage) return code < Units ? "thinks about it" : $"says {Counted.Of(Said(after, before.Turn), "point")}";
         if (before.Stage == BidStage) return code == Pass ? "passes" : code == Double ? "doubles" : $"bids {Bids[code - Bid]}";
         if (before.Variant == Coiffeur) return code == Push ? "passes" : code >= Joker ? $"plays a joker (×{after.Numbers[RowAt]}): {ContractWord(Contract(after))}" : $"names {ContractWord(code - NameGame)} (×{after.Numbers[RowAt]})";
         if (code == Push) return "pushes the choice to their partner";
@@ -532,7 +532,7 @@ public sealed class JassRules(Random random) : TrickRules(random)
     {
         if (Contract(t) < 0) return "Everyone passed.";
         if (t.Variant == Differenzler) return $"Said and took: {string.Join(", ", Enumerable.Range(0, 4).Select(s => $"{name(s)} {Said(t, s)} and {PointsOf(t, s)}"))}.";
-        string sides = $"{Capital(ContractWord(Contract(t)))}: {name(0)} and {name(2)} took {Total(t, 0)} points, {name(1)} and {name(3)} {Total(t, 1)}.";
+        string sides = $"{Capital(ContractWord(Contract(t)))}: {name(0)} and {name(2)} took {Counted.Of(Total(t, 0), "point")}, {name(1)} and {name(3)} {Total(t, 1)}.";
         if (t.Variant == Coiffeur) return $"{sides} {name(t.Numbers[NamedByAt])}'s side scores {Total(t, t.Numbers[NamedByAt] % 2) / 10} × {t.Numbers[RowAt]} = {t.Numbers[GainAt]}.";
         if (t.Variant == Sidi)
         {
@@ -541,7 +541,7 @@ public sealed class JassRules(Random random) : TrickRules(random)
             sides += $" {name(t.Numbers[BidderAt] - 1)} bid {BidOf(t)}{(t.Numbers[DoubledAt] == 1 ? ", doubled," : "")} and {(made ? "made it" : "fell short")}: {BidOf(t) << t.Numbers[DoubledAt]} more for {(made ? "them" : "the other side")}.";
             return t.Numbers[WeisAt] > 0 ? $"{sides} Weis: {t.Numbers[WeisAt]} for {name(t.Numbers[WeisSeatAt] - 1)}'s side." : sides;
         }
-        string text = $"{Capital(ContractWord(Contract(t)))}: {name(0)} and {name(2)} took {SidePoints(t, 0)} points, {name(1)} and {name(3)} {SidePoints(t, 1)}{(Times(t, Contract(t)) > 1 ? $", counted {Times(t, Contract(t))} times" : "")}.";
+        string text = $"{Capital(ContractWord(Contract(t)))}: {name(0)} and {name(2)} took {Counted.Of(SidePoints(t, 0), "point")}, {name(1)} and {name(3)} {SidePoints(t, 1)}{(Times(t, Contract(t)) > 1 ? $", counted {Times(t, Contract(t))} times" : "")}.";
         if (t.Numbers[WeisAt] > 0) text += $" Weis: {t.Numbers[WeisAt]} for {name(t.Numbers[WeisSeatAt] - 1)}'s side.";
         if (t.Numbers[StockAt] > 0) text += $" Stöck for {name(t.Numbers[StockAt] - 1)}.";
         if (t.Hands.Any(h => h.Count > 0)) text += " The target is reached, so the hand stops here.";

@@ -245,7 +245,7 @@ public sealed class MarketTownRules(Random random) : TableGame(random)
         if (row < 4) return !visible ? "A hidden card" : count > 0 ? $"In hand: {Names[count]}" : "";
         if (row == 8) return $"{count} left in this pile";
         if (row == 4 && col >= 10) return $"In play: {count} {Names[col - 10]}";
-        return col switch { 0 => $"{count} cards in the pack", 1 => $"{count} discards", 2 => count > 0 ? $"Last discard: {Names[count]}" : "", 3 => $"{count} points", 4 => $"{Some(count, "turn")} taken", _ => $"{count} in hand" };
+        return col switch { 0 => $"{Counted.Of(count, "card")} in the pack", 1 => Counted.Of(count, "discard"), 2 => count > 0 ? $"Last discard: {Names[count]}" : "", 3 => Counted.Of(count, "point"), 4 => $"{Some(count, "turn")} taken", _ => $"{count} in hand" };
     }
 
     public override (string Text, string Class) Face(int cell, int size, Player owner, PieceType piece, int count, bool visible) =>

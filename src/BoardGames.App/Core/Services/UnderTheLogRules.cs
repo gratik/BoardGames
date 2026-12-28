@@ -621,7 +621,7 @@ public sealed class UnderTheLogRules : IGameRules, IAiMoveProvider, IPhaseDescri
         if (p.SnailAt[side] < 0) return p.Placed[side] == 3 ? "Your fourth tile must be the snail. It has to touch your own tiles only." : "Place a tile where it touches your own tiles only. Nothing can move until your snail is out.";
         string roll = "";
         p.FindPins();
-        p.RollMoves(side, (from, _) => { if (board[from] != toMove) roll = " Your pillbug can roll a tile of theirs over its back: click that tile."; });
+        p.RollMoves(side, (from, _) => { if (board[from] != toMove) roll = " One of your tiles can roll a tile of theirs over its back: click that tile."; });
         return p.Hemmed(side) switch
         {
             5 => "Your snail has one side free! Place a tile, or move one.",

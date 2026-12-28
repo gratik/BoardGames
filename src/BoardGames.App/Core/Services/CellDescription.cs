@@ -473,7 +473,7 @@ public static class CellDescription
             return $"{Seat((index - MahjongRules.MeldStart) / MahjongRules.MeldSlots)}'s sets on the table, {Tile(count)}";
         if (MahjongRules.IsFlowerCell(index))
             return $"{Seat((index - MahjongRules.FlowerStart) / MahjongRules.FlowerSlots)}'s flowers and seasons, {Tile(count)}";
-        return index == MahjongRules.WallCell ? $"The wall: {count} tiles left" : "Off the table";
+        return index == MahjongRules.WallCell ? $"The wall: {Counted.Of(count, "tile")} left" : "Off the table";
     }
 
     /// <summary>Hearts: the hands (face down unless they're yours), the trick, the tricks won and the pass spot.</summary>
@@ -736,7 +736,7 @@ public static class CellDescription
                     HareAndHoundsRules.TurnCell => count == 1 ? "Hare to move" : "Hounds to move",
                     HareAndHoundsRules.StallCell when count > 0 => count == 1
                         ? "Hounds: 1 move straight up or down"
-                        : $"Hounds: {count} moves in a row straight up or down ({HareAndHoundsRules.StallLimit} lets the hare win)",
+                        : $"Hounds: {Counted.Of(count, "move")} in a row straight up or down ({HareAndHoundsRules.StallLimit} lets the hare win)",
                     _ => "Not a point",
                 };
             case GameType.Surakarta when size == SurakartaRules.Size && !SurakartaRules.IsPoint(index):
@@ -1301,7 +1301,7 @@ public static class CellDescription
                 return $"{who} rolls next";
             case BackgammonRules.HeadCell:
                 return count == 1 ? $"{who} may take 1 more checker from the head this turn"
-                    : $"{who} may take {count} more checkers from the head this turn";
+                    : $"{who} may take {Counted.Of(count, "more checker")} from the head this turn";
             default:
                 return null;
         }
@@ -1333,7 +1333,7 @@ public static class CellDescription
     /// <summary>"Column 3, card 4, seven of hearts", "Free cell 2, empty", "Hearts foundation, up to the three".</summary>
     private static string FreeCellCell(int index, Player owner, int count)
     {
-        if (index == FreeCellRules.PackCell && count >= FreeCellRules.FaceDown) return $"The pack, {count - FreeCellRules.FaceDown} cards face down";
+        if (index == FreeCellRules.PackCell && count >= FreeCellRules.FaceDown) return $"The pack, {Counted.Of(count - FreeCellRules.FaceDown, "card")} face down";
         if (FreeCellRules.IsFreeCell(index))
             return $"Free cell {index + 1}, {(owner == Player.None ? "empty" : Card.Words(count - 1))}";
         if (FreeCellRules.IsFoundation(index))
@@ -1368,7 +1368,7 @@ public static class CellDescription
         if (index == PyramidRules.StockCell)
         {
             int n = Math.Max(0, count - PyramidRules.FaceDown);
-            return n == Card.Count ? "The pack, 52 cards face down" : $"Stock, {n} cards";
+            return n == Card.Count ? "The pack, 52 cards face down" : $"Stock, {Counted.Of(n, "card")}";
         }
         string what = owner == Player.None ? "empty" : Card.Words(count - 1);
         if (index == PyramidRules.WasteCell) return $"Waste, {what}";
@@ -1385,7 +1385,7 @@ public static class CellDescription
         if (index == GolfRules.StockCell)
         {
             int n = Math.Max(0, count - GolfRules.FaceDown);
-            return n == Card.Count ? "The pack, 52 cards face down" : $"Stock, {n} cards";
+            return n == Card.Count ? "The pack, 52 cards face down" : $"Stock, {Counted.Of(n, "card")}";
         }
         if (index == GolfRules.FoundationCell) return owner == Player.None ? "Foundation, empty" : $"Foundation, {Card.Words(count - 1)}";
         if (!GolfRules.IsTableau(index)) return "Empty space";

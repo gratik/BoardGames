@@ -548,7 +548,7 @@ public sealed class LetterMazeRules : IGameRules, IAiMoveProvider, IPhaseDescrib
         if (IsTimed(before) && !IsDeal(from))
         {
             // The move list is open to everyone, so it never names a word until the lists are compared.
-            if (from >= ListFrom && from < ListFrom + 3 * ListSeeds) return $"Wrote down {ListOf(after, mover).Count()} words";
+            if (from >= ListFrom && from < ListFrom + 3 * ListSeeds) return $"Wrote down {Counted.Of(ListOf(after, mover).Count(), "word")}";
             return from == PlayFrom ? after.GetPiece(LastCell) == PieceType.Mark ? "Wrote down a word" : "Tried something that isn't a word" : from == ClearFrom ? "Cleared the word" : "Traced a letter";
         }
         if (from == PassFrom) return "Passed";

@@ -571,9 +571,9 @@ public sealed class GinRummyRules : IGameRules, IAiMoveProvider, IGameActions, I
         int knock = board.GetCount(KnockerDeadwoodCell), defend = board.GetCount(DefenderDeadwoodCell), points = board.GetCount(PointsCell);
         return OutcomeOf(board) switch
         {
-            Outcome.Gin => $"{name(PlayerAt(knocker))} goes gin against {defend} deadwood: {points} points.",
-            Outcome.Knock => $"{name(PlayerAt(knocker))} knocks with {knock} against {defend}: {points} points.",
-            Outcome.Undercut => $"{name(PlayerAt(knocker))} knocks with {knock}, but {name(PlayerAt(1 - knocker))} has {defend}: undercut, {points} points.",
+            Outcome.Gin => $"{name(PlayerAt(knocker))} goes gin against {defend} deadwood: {Counted.Of(points, "point")}.",
+            Outcome.Knock => $"{name(PlayerAt(knocker))} knocks with {knock} against {defend}: {Counted.Of(points, "point")}.",
+            Outcome.Undercut => $"{name(PlayerAt(knocker))} knocks with {knock}, but {name(PlayerAt(1 - knocker))} has {defend}: undercut, {Counted.Of(points, "point")}.",
             Outcome.Void => "Only two cards left in the stock: the hand is void.",
             _ => null,
         };

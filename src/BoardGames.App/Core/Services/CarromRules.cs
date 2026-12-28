@@ -534,7 +534,7 @@ public sealed class CarromRules : IGameRules, IAiMoveProvider, IPhaseDescriber, 
             result.HasFlag(Outcome.QueenReturned) ? "The queen wasn't covered and is back in the centre. " :
             result.HasFlag(Outcome.Again) ? "Shoot again. " : "";
         string colour = toMove == Player.X ? "white" : "black";
-        string left = $"{Left(board, toMove)} {colour} coins left";
+        string left = $"{Counted.Of(Left(board, toMove), colour + " coin")} left";
         if (!StrikerClear(board)) return $"{news}Move the striker along your baseline: it's sitting on a coin.";
         return Aim(board) is null
             ? $"{news}Click your baseline to place the striker, then click a coin or a spot to aim. {left}."

@@ -299,7 +299,7 @@ public sealed class BriscolaRules(Random random) : TrickRules(random)
     {
         if (Five(t)) return CalledPrompt(t, name);
         string left = t.Stock.Count > 0 ? $"{Count(t.Stock.Count + 1, "card")} to draw." : "No cards left to draw.";
-        return $"The briscola is {SuitName(t, Trumps(t))}. You have {SidePoints(t, t.Turn)} points. {left} {(t.TrickCount == 0 || t.TrickCount == t.Players ? "Your lead: play any card." : "Play any card.")}{(t.PartnersShow ? " You and your partner can see each other's cards." : "")}";
+        return $"The briscola is {SuitName(t, Trumps(t))}. You have {Counted.Of(SidePoints(t, t.Turn), "point")}. {left} {(t.TrickCount == 0 || t.TrickCount == t.Players ? "Your lead: play any card." : "Play any card.")}{(t.PartnersShow ? " You and your partner can see each other's cards." : "")}";
     }
 
     private string CalledPrompt(CardTable t, Func<int, string> name)

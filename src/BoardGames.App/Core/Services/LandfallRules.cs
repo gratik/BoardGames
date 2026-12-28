@@ -466,7 +466,7 @@ public sealed class LandfallRules(Random random) : TableGame(random)
         if (IsLand(at, cell)) return (count - 1) % 20 is var n && n == 0 ? "Marsh, gives nothing" : $"{LandNames[(count - 1) / 20]}, {n}";
         if (cell / size == at.BankCells / size) return col switch { < 5 => $"Bank: {count} {GoodNames[col]}", 5 => $"Fortune cards, {count} left", < 8 => $"Die: {count}", _ => count == 6 ? "Harbour, three for one" : $"Harbour, two {GoodNames[count - 1]} for one" };
         if (!visible) return "Hidden";
-        return col switch { < 5 => Some(count, col), 5 => $"{count} cards", 6 => $"{count} points", 7 => $"{count} roads left", 8 => $"{count} camps left", 9 => $"{count} towns left", 10 => $"{count} watchmen played", 11 => $"Longest road {count}", 12 => $"{count} fortune cards", _ => $"{CardNames[col - 13]}: {count}" };
+        return col switch { < 5 => Some(count, col), 5 => Counted.Of(count, "card"), 6 => Counted.Of(count, "point"), 7 => $"{Counted.Of(count, "road")} left", 8 => $"{Counted.Of(count, "camp")} left", 9 => $"{Counted.Of(count, "town")} left", 10 => $"{Counted.Of(count, "watchman", "watchmen")} played", 11 => $"Longest road {count}", 12 => Counted.Of(count, "fortune card"), _ => $"{CardNames[col - 13]}: {count}" };
     }
 
     private static bool IsLand(Layout at, int cell) => cell >= at.LandCells && cell < at.LandCells + at.Map.Lands;
