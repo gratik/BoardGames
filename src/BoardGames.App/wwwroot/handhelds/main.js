@@ -38,6 +38,14 @@ const PADS = {
         tap: (x, y) => (x >= 0.5 ? 'hit' : y < 0.5 ? 'up' : 'down'),
         help: 'Use the round buttons, tap the left of the screen high or low to climb and the right to swing, or press <kbd>↑</kbd> <kbd>↓</kbd> and the space bar.',
     },
+    // One player who goes every way: along the floors, and up and down.
+    arrows: {
+        left: [['left', '◀', 'Left'], ['down', '▼', 'Down']],
+        right: [['up', '▲', 'Up'], ['right', '▶', 'Right']],
+        keys: { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down' },
+        tap: (x, y) => (y < 0.3 ? 'up' : y > 0.8 ? 'down' : x < 0.5 ? 'left' : 'right'),
+        help: 'Use the four round buttons, tap the top, bottom, left or right of the screen, or press the arrow keys (or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>).',
+    },
     corners: {
         left: [['ul', '◤', 'Upper left'], ['ll', '◣', 'Lower left']],
         right: [['ur', '◥', 'Upper right'], ['lr', '◢', 'Lower right']],
@@ -186,6 +194,7 @@ function build() {
     $('#screen').setAttribute('aria-label', `${handheld.name}, the game's screen`);
 
     $('#controls').innerHTML = pads.help; // our own text, above
+    if (handheld.forgiven) $('#forgiven').textContent = handheld.forgiven;
     $('#space-pauses').hidden = ' ' in pads.keys;
     for (const side of ['left', 'right']) {
         for (const [button, sign, label] of pads[side]) {

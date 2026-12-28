@@ -15,7 +15,7 @@ function seeded(seed) {
 }
 
 const CORNERS = ['ul', 'll', 'ur', 'lr'];
-const BUTTONS = { sides: ['left', 'right', 'left', 'right'], corners: CORNERS, lifts: CORNERS, rows: CORNERS, bat: ['up', 'down', 'hit', 'hit'] };
+const BUTTONS = { sides: ['left', 'right', 'left', 'right'], corners: CORNERS, lifts: CORNERS, rows: CORNERS, bat: ['up', 'down', 'hit', 'hit'], arrows: ['left', 'right', 'up', 'down'] };
 
 /** Plays with the game's own advice, a press every `gap` ms at most, up to `target` points. */
 function play(handheld, mode, seed, gap, target, look = () => { }, choose = (advice) => advice) {
@@ -64,7 +64,8 @@ for (const handheld of GAMES) {
         const unseen = new Set(Object.keys(handheld.art().segments));
         for (let seed = 1; seed <= 60 && unseen.size > 0; seed++) {
             const chance = seeded(seed * 7919);
-            const careless = (advice) => (chance() < 0.7 ? advice : BUTTONS[handheld.pad ?? 'sides'][Math.floor(chance() * 4)]);
+            const care = seed % 4 === 0 ? 0.98 : 0.7; // some things only show to a player who gets far
+            const careless = (advice) => (chance() < care ? advice : BUTTONS[handheld.pad ?? 'sides'][Math.floor(chance() * 4)]);
             play(handheld, seed % 2 ? 'a' : 'b', seed, 150 * (1 + seed % 4), 300,
                 (g) => { for (const id of [...g.lit(), ...g.missed]) unseen.delete(id); }, careless);
         }
@@ -449,5 +450,168 @@ test('Flea Circus: one way in Game A, both ways in Game B, and always right acro
         const ways = new Set();
         for (let i = 0; i < 100; i++) ways.add(game.route(game.side()).map((s) => s.place).filter((p) => p !== undefined).join(''));
         assert.deepEqual([...ways].sort(), mode === 'a' ? ['012'] : ['012', '210']);
+    }
+});
+
+/** A chick somewhere in the barn, with nothing on its way unless given. */
+function chick(where, mode = 'a') {
+    const game = named('free-range', mode);
+    game.next = [999, 999];
+    game.batIn = 999;
+    return Object.assign(game, where);
+}
+
+test('Free Range: 1 for a rat that passes under a jump or a rope, and a miss on the ground', () => {
+    for (const [place, up] of [[2, true], [3, true], [2, false]]) {
+        const game = chick({ place, rats: [{ floor: 0, place: place + 1 }] });
+        if (up) game.press('up');
+        for (let ms = 0; ms < 2500; ms += 10) game.update(10);
+        assert.deepEqual([game.score, game.misses], up ? [1, 0] : [0, 1], `at ${place}`);
+    }
+    const stepped = chick({ place: 2, rats: [{ floor: 0, place: 3 }] });
+    stepped.press('right');
+    assert.deepEqual([stepped.misses, stepped.missed], [1, ['chick-l-3', 'rat-l-3']]);
+});
+
+test('Free Range: a press right after a rat steps up is soon enough, and so is one just before it comes', () => {
+    for (const wait of [10, 400, 780]) {
+        const game = chick({ place: 0, rats: [{ floor: 0, place: 2 }] });
+        for (let ms = 0; ms < 800 + wait; ms += 10) game.update(10);
+        game.press('up');
+        for (let ms = 0; ms < 3000; ms += 10) game.update(10);
+        assert.deepEqual([game.score, game.misses], [1, 0], `${wait} ms late`);
+    }
+});
+
+test('Free Range: a bat hits a chick in the air and flies over one on the ground', () => {
+    for (const up of [true, false]) {
+        const game = chick({ place: 1, bats: [2] });
+        if (up) game.press('up');
+        game.beat();
+        assert.equal(game.misses, up ? 1 : 0);
+    }
+});
+
+test('Free Range: the apple scores 3, 6 and 9 on its way down, and hangs again for the next chick', () => {
+    const fall = (rats, bats, beats) => {
+        const game = chick({ floor: 1, place: 2, rats, bats });
+        game.press('up');
+        for (let i = 0; i < beats; i++) game.beat();
+        return game;
+    };
+    assert.equal(fall([], [3], 1).score, 6);
+    assert.equal(fall([{ floor: 0, place: 4 }], [], 2).score, 9);
+    const upper = fall([{ floor: 1, place: 1 }], [], 1);
+    assert.deepEqual([upper.score, upper.rats.length, upper.misses], [3, 0, 0]);
+    assert.equal(fall([], [], 3).apple, 0);
+    upper.newChick();
+    assert.equal(upper.apple, 4);
+});
+
+test('Free Range: the key only when it is close, 20 to 5 for how long it took, and nothing past the edge', () => {
+    for (const [took, points] of [[5000, 20], [19_000, 12], [60_000, 5]]) {
+        const game = chick({ floor: 1, place: 0, swing: 2, took });
+        game.press('up');
+        assert.deepEqual([game.score, game.open], [points, 1]);
+        for (let ms = 0; ms < 1000; ms += 10) game.update(10);
+        assert.deepEqual([game.floor, game.place, game.lit().includes('lock-0')], [0, 0, false]);
+    }
+    for (const [swing, button] of [[0, 'up'], [1, 'up'], [3, 'up'], [2, 'left']]) {
+        const game = chick({ floor: 1, place: 0, swing });
+        game.press(button);
+        assert.deepEqual([game.misses, game.missed], [1, ['splat']]);
+    }
+});
+
+test('Free Range: the fourth lock frees the hen for 20 more, and a miss does not close the others', () => {
+    const game = chick({ floor: 1, place: 0, swing: 2, open: 3 });
+    game.press('up');
+    assert.equal(game.score, 40);
+    assert.ok(game.lit().includes('hen-out') && !game.lit().includes('hen-in'));
+    for (let ms = 0; ms < 2500; ms += 10) game.update(10);
+    assert.deepEqual([game.open, game.lit().includes('hen-in')], [0, true]);
+    game.open = 2;
+    game.miss(['splat']);
+    for (let ms = 0; ms < 2000; ms += 10) game.update(10);
+    assert.equal(game.open, 2);
+});
+
+test('Free Range: points count double from 300 without a miss, until the next one', () => {
+    const game = chick({});
+    game.point(299);
+    game.point();
+    game.point();
+    assert.equal(game.score, 302);
+    game.miss(['splat']);
+    for (let ms = 0; ms < 2000; ms += 10) game.update(10);
+    game.point();
+    assert.equal(game.score, 303);
+    const missed = chick({ misses: 1 });
+    missed.point(300);
+    missed.point();
+    assert.deepEqual([missed.score, missed.misses], [301, 0]);
+});
+
+test('Free Range: everything on a floor keeps three places apart, and nothing comes in on top of the chick', () => {
+    const bats = {};
+    for (const mode of ['a', 'b']) {
+        bats[mode] = 0;
+        for (let seed = 1; seed <= 20; seed++) {
+            let old = [];
+            play(GAMES.find((g) => g.id === 'free-range'), mode, seed, 120, 600, (g) => {
+                for (const line of [[...g.rats.filter((r) => r.floor === 0).map((r) => r.place), ...g.bats], g.rats.filter((r) => r.floor === 1).map((r) => r.place)]) {
+                    line.sort();
+                    assert.ok(line.every((p, i) => i === 0 || p - line[i - 1] >= 3), line.join());
+                }
+                for (const r of g.rats.filter((x) => !old.includes(x))) assert.ok(g.up === 'key' || r.floor !== g.floor || r.place !== g.place);
+                if (g.bats.includes(4) && !old.includes('bat')) bats[mode]++;
+                old = [...g.rats, ...(g.bats.includes(4) ? ['bat'] : [])];
+            });
+        }
+    }
+    assert.ok(bats.b > bats.a);
+});
+
+test('Cups and Sorcery: 1 or 10 a catch, and more to juggle after 5, 15 and 25', () => {
+    for (const mode of ['a', 'b']) {
+        const game = named('cups-and-sorcery', mode);
+        const worth = mode === 'b' ? 10 : 1;
+        game.things = [{ arc: 0, step: 0, way: -1, caught: false }];
+        game.press('left');
+        game.press('right');
+        game.press('left');
+        assert.deepEqual([game.score, game.things[0].way], [worth, 1]);
+        for (const [caught, things] of [[4, 1], [5, 2], [14, 2], [15, 3], [24, 3], [25, mode === 'b' ? 4 : 3]]) {
+            game.score = caught * worth;
+            game.restart();
+            for (let i = 0; i < 6; i++) game.join();
+            assert.equal(game.things.length, things, `Game ${mode} after ${caught}`);
+        }
+    }
+});
+
+test('Cups and Sorcery: the raven and the cat catch cups in Game B only, and give them back', () => {
+    for (const mode of ['a', 'b']) {
+        const by = new Set();
+        let returned = 0;
+        for (let seed = 1; seed <= 5; seed++) {
+            let held = null;
+            play(GAMES.find((g) => g.id === 'cups-and-sorcery'), mode, seed, 120, 1200, (g) => {
+                if (g.held) { by.add(g.held.by); assert.equal(g.held.cup.arc, 0); assert.ok(g.lit().includes(`${g.held.by}-cup`)); }
+                if (held && !g.held) returned++;
+                held = g.held;
+            });
+        }
+        assert.deepEqual([...by].sort(), mode === 'b' ? ['cat', 'raven'] : []);
+        assert.equal(returned > 10, mode === 'b');
+    }
+});
+
+test('Cups and Sorcery: misses are forgiven at 300, and at 3,000 in Game B', () => {
+    for (const [mode, score, left] of [['a', 200, 2], ['a', 300, 0], ['b', 500, 2], ['b', 3000, 0]]) {
+        const game = named('cups-and-sorcery', mode);
+        game.misses = 2;
+        game.point(score);
+        assert.equal(game.misses, left);
     }
 });

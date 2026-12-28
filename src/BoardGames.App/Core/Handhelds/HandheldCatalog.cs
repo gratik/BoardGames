@@ -39,6 +39,8 @@ public static class HandheldCatalog
         new("goats-to-bed", "Goats to Bed", "Three bunks, goats who aren’t tired, and two pillows to stop them."),
         new("mind-the-cat", "Mind the Cat", "A mouse, a fridge full of cheese, and a cat on the shelf who pushes things off."),
         new("snow-business", "Snow Business", "Three seals, no end of snowballs, and a penguin with a bat."),
+        new("free-range", "Free Range", "A barn, a hen behind four locks, and a chick who can climb."),
+        new("cups-and-sorcery", "Cups and Sorcery", "A newt, a pointed hat, and three things that mustn’t be dropped."),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>
