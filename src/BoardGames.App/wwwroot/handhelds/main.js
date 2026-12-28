@@ -7,6 +7,13 @@ import { best, keep } from './scores.js';
 
 // How the buttons are laid out: two sides, or four in the corners, which mean different things in different games.
 const PADS = {
+    pull: {
+        left: [['left', '◀', 'Left'], ['right', '▶', 'Right']],
+        right: [['pull', 'Pull', 'Pull the handle']],
+        keys: { ArrowLeft: 'left', ArrowRight: 'right', Enter: 'pull' },
+        tap: x => x < 1 / 3 ? 'left' : x > 2 / 3 ? 'right' : 'pull',
+        help: 'Move with <kbd>←</kbd> and <kbd>→</kbd>. Press <kbd>Enter</kbd> to pull. Tap the left or right third of the screen to move or the middle to pull.',
+    },
     sides: {
         left: [['left', '◀', 'Left']],
         right: [['right', '▶', 'Right']],
@@ -30,6 +37,13 @@ const PADS = {
         tap: (x, y) => (y < 0.5 ? 'u' : 'l') + (x < 0.5 ? 'l' : 'r'),
         help: 'Use the four round buttons, tap the left or right of either screen, or press <kbd>A</kbd> <kbd>D</kbd> for the upper row and <kbd>←</kbd> <kbd>→</kbd> for the lower one.',
     },
+    duel: {
+        left: [['ul', 'Throw', 'Left baker throws'], ['ll', 'Duck', 'Left baker ducks']],
+        right: [['ur', 'Throw', 'Right baker throws'], ['lr', 'Duck', 'Right baker ducks']],
+        keys: { w: 'ul', s: 'll', ArrowUp: 'ur', ArrowDown: 'lr' },
+        tap: (x, y) => (y < 0.5 ? 'u' : 'l') + (x < 0.5 ? 'l' : 'r'),
+        help: 'Use <kbd>W</kbd> to throw and <kbd>S</kbd> to duck on the left. Use <kbd>↑</kbd> and <kbd>↓</kbd> on the right. Tap the top or bottom of your half of the screen. In Game A either side works for you.',
+    },
     // One player who goes up and down, and a swing.
     bat: {
         left: [['up', '▲', 'Up'], ['down', '▼', 'Down']],
@@ -38,12 +52,20 @@ const PADS = {
         tap: (x, y) => (x >= 0.5 ? 'hit' : y < 0.5 ? 'up' : 'down'),
         help: 'Use the round buttons, tap the left of the screen high or low to climb and the right to swing, or press <kbd>↑</kbd> <kbd>↓</kbd> and the space bar.',
     },
+    // One player who goes every way: along the floors, and up and down.
+    arrows: {
+        left: [['left', '◀', 'Left'], ['down', '▼', 'Down']],
+        right: [['up', '▲', 'Up'], ['right', '▶', 'Right']],
+        keys: { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down' },
+        tap: (x, y) => (y < 0.3 ? 'up' : y > 0.8 ? 'down' : x < 0.5 ? 'left' : 'right'),
+        help: 'Use the four round buttons, tap the top, bottom, left or right of the screen, or press the arrow keys (or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>).',
+    },
     corners: {
         left: [['ul', '◤', 'Upper left'], ['ll', '◣', 'Lower left']],
         right: [['ur', '◥', 'Upper right'], ['lr', '◢', 'Lower right']],
         keys: { q: 'ul', a: 'll', p: 'ur', l: 'lr' },
         tap: (x, y) => (y < 0.5 ? 'u' : 'l') + (x < 0.5 ? 'l' : 'r'),
-        help: 'Use the four round buttons, tap a corner of the screen, or press <kbd>Q</kbd> <kbd>A</kbd> on the left and <kbd>P</kbd> <kbd>L</kbd> on the right. The arrow keys work too, changing side or height.',
+        help: 'Use the four round buttons, tap a corner of the screen, or press <kbd>Q</kbd> <kbd>A</kbd> on the left and <kbd>P</kbd> <kbd>L</kbd> on the right.',
     },
 };
 const DEMO_ENDS_AT = 60;
@@ -94,31 +116,48 @@ function showClock() {
 function pause() {
     if (state !== 'playing' && state !== 'paused') return;
     state = state === 'playing' ? 'paused' : 'playing';
+    if (state === 'playing' && (handheld.target || handheld.memory || handheld.pad === 'pull')) lastFrame = performance.now();
     say(state === 'paused' ? 'Paused.' : 'Off we go again.');
     refresh();
 }
 
 function finish() {
     state = 'over';
-    const record = keep(handheld.id, lastMode, game.score);
+    const record = game.record !== null && keep(handheld.id, lastMode, game.record);
+    if (handheld.target) {
+        const winner = game.score === game.right ? 'It is a draw.' : game.score > game.right
+            ? 'The left baker wins.' : 'The right baker wins.';
+        say(winner + (record ? ' Your best winning margin yet!' : ''));
+        refresh();
+        return;
+    }
     say(`Game over: ${game.score} ${game.score === 1 ? 'point' : 'points'}${record ? ', your best yet!' : '.'} Press Game ${lastMode.toUpperCase()} to play again.`);
     refresh();
 }
 
 /** The button a key stands for. With four corners, an arrow changes the side or the height and keeps the other. */
 function buttonFor(key) {
-    if (handheld.pad !== 'corners' || !key.startsWith('Arrow')) return pads.keys[key];
+    if (handheld.arrows === false || handheld.pad !== 'corners' || !key.startsWith('Arrow')) return pads.keys[key];
     const [height, side] = game.corner;
     return { ArrowUp: `u${side}`, ArrowDown: `l${side}`, ArrowLeft: `${height}l`, ArrowRight: `${height}r` }[key];
 }
 
 function press(button) {
-    if (state === 'playing') { game.press(button); draw(); }
+    if (state !== 'playing') return;
+    // Two presses between frames can still be in a definite order.
+    if (handheld.target && game.phase === 'up') {
+        const now = performance.now();
+        game.update(Math.max(0, Math.min(now - lastFrame, 100)));
+        lastFrame = now;
+    }
+    game.press(button);
+    draw();
 }
 
 function draw() {
     const blink = state === 'playing' && game.chance > 0 && Math.floor(game.chance / 250) % 2 === 0;
-    const lit = state === 'clock' ? Screen.clock(new Date()) : blink ? [] : Screen.number(game.score);
+    const lit = state === 'clock' ? Screen.clock(new Date()) : blink ? [] : handheld.target
+        ? Screen.duel(game.score, game.right) : Screen.number(game.score);
     const flash = game.hold > 0 && Math.floor(game.hold / 190) % 2 === 0;
     lit.push(...game.lit(), ...(game.over || flash ? game.missed : []));
     if (state !== 'clock') for (let i = 0; i < Math.ceil(game.misses); i++) lit.push(`miss-${i}`);
@@ -141,7 +180,7 @@ function demo(ms) {
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 function frame(now) {
-    const ms = Math.min(now - lastFrame, 100); // a stalled page slows the game down rather than skipping beats
+    const ms = Math.max(0, Math.min(now - lastFrame, 100)); // a stalled page slows the game down rather than skipping beats
     lastFrame = now;
     if (state === 'playing') {
         game.update(ms);
@@ -172,6 +211,7 @@ function build() {
     document.documentElement.style.setProperty('--plate', handheld.plate);
     document.documentElement.style.setProperty('--shape', handheld.screens === 2 ? 480 / 612 : 480 / 300);
     $('.device').classList.toggle('is-tall', handheld.screens === 2);
+    $('.device').classList.toggle('pull', handheld.pad === 'pull');
     $('#name').textContent = handheld.name;
     $('#tagline').textContent = handheld.tagline;
     $('#about').textContent = handheld.like
@@ -186,6 +226,15 @@ function build() {
     $('#screen').setAttribute('aria-label', `${handheld.name}, the game's screen`);
 
     $('#controls').innerHTML = pads.help; // our own text, above
+    if (handheld.pad === 'corners' && handheld.arrows !== false)
+        $('#controls').append(' The arrow keys work too, changing side or height.');
+    if (handheld.target || handheld.memory) $('#forgiven').hidden = true;
+    if (handheld.target) {
+        $('.device').classList.add('duel');
+        $('#best-a').parentElement.firstChild.textContent = 'Best winning margin ';
+        $('#best-b').parentElement.hidden = true;
+    }
+    if (handheld.forgiven) $('#forgiven').textContent = handheld.forgiven;
     $('#space-pauses').hidden = ' ' in pads.keys;
     for (const side of ['left', 'right']) {
         for (const [button, sign, label] of pads[side]) {
@@ -239,7 +288,7 @@ function build() {
         }
     });
     addEventListener('keyup', (e) => {
-        if (e.key.startsWith('Arrow') || e.key.length === 1) for (const pad of document.querySelectorAll('.pad.is-down')) pad.classList.remove('is-down');
+        if ((e.key === 'Enter' && handheld.pad === 'pull') || e.key.startsWith('Arrow') || e.key.length === 1) for (const pad of document.querySelectorAll('.pad.is-down')) pad.classList.remove('is-down');
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') pause(); });
 

@@ -23,10 +23,16 @@ import popcornNight from './games/popcorn-night.js';
 import cheeseOClock from './games/cheese-oclock.js';
 import mindTheCat from './games/mind-the-cat.js';
 import snowBusiness from './games/snow-business.js';
+import freeRange from './games/free-range.js';
+import cupsAndSorcery from './games/cups-and-sorcery.js';
+import octopusAhoy from './games/octopus-ahoy.js';
+import pieNoon from './games/pie-noon.js';
+import spillTheBeans from './games/spill-the-beans.js';
 
 export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
     dripDripDuck, pieceOfCake, fortyWinks, lowTide, sealOfApproval, rainbowsEnd,
     dandelionDrop, shortOrder, hippoPost, fleaCircus, jamRaid, goatsToBed,
     kettlesOn, popcornNight, cheeseOClock, mindTheCat, snowBusiness,
+    freeRange, cupsAndSorcery, octopusAhoy, pieNoon, spillTheBeans,
 ];
