@@ -1,1 +1,2 @@
 - Better: the help of Murlan, Tiến lên, Okey, Scopa, Chkobba, Skat and Tarok now tells how long each rule set lasts, and Okey's and Remi's that a wild tile can complete a pair
+- Better: the help of Tâb tells which board sizes there are
