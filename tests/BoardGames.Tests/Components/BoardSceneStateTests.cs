@@ -239,4 +239,36 @@ public class BoardSceneStateTests
         var chess = BoardSceneState.Preview(GameCatalog.Get(GameType.Chess));
         Assert.Equal(32, chess.Pieces.Count(p => p.Length > 0));
     }
+
+    [Fact]
+    public void PicnicHidesDealShuffleAndShoppingChoices()
+    {
+        var rules = new PicnicRules();
+        var board = new Board(new BoardConfiguration(24, 24) { Players = 6, Variant = 8 });
+        rules.InitializeBoard(board);
+        int deal = PicnicRules.DealFrom + 271;
+        rules.ExecuteMove(board, deal, 575, Player.X);
+        for (int i = 0; i < 4; i++)
+        {
+            board.MakeMove(PicnicRules.Offer + i, Player.P6, PieceType.Pawn);
+            board.SetCount(PicnicRules.Offer + i, i + 1);
+        }
+        foreach (var mode in new[] { GameMode.Online, GameMode.PvP, GameMode.PvC, GameMode.CvC })
+        foreach (var seat in new[] { Player.P6, Player.X, Player.None })
+        {
+            var engine = Engine(rules, board, mode, Player.P6);
+            engine.Setup(e => e.MoveHistory).Returns([(deal + 1) * 10000 + 575]);
+            var scene = BoardSceneState.Build(engine.Object, new() { Hint = PicnicRules.Offer },
+                [deal, PicnicRules.Offer], null, viewer: seat);
+            bool choosing = mode == GameMode.PvP || mode != GameMode.CvC && seat == Player.P6;
+            Assert.Empty(scene.LastMove);
+            Assert.DoesNotContain(deal, scene.Clickable);
+            Assert.Equal(choosing, scene.Clickable.Contains(PicnicRules.Offer));
+            Assert.Equal(choosing, scene.Hint.HasValue);
+            Assert.Equal(0, scene.Counts[PicnicRules.ShuffleCell]);
+            Assert.All(scene.Counts.Skip(PicnicRules.Deck).Take(128), n => Assert.Equal(0, n));
+            for (int i = 0; i < 4; i++) Assert.Equal(choosing ? i + 1 : 0, scene.Counts[PicnicRules.Offer + i]);
+            Assert.Equal("A hidden card", rules.Label(PicnicRules.Offer, 24, Player.P6, PieceType.Pawn, 1, false));
+        }
+    }
 }

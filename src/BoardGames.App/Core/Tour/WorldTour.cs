@@ -350,7 +350,7 @@ public static class WorldTour
             new(GameType.SneezingDragons, "United States", "2015",
                 "A card game of nerve in the family of Exploding Kittens, which had more backers on Kickstarter than any project before it."),
             new(GameType.Picnic, "Australia", "2013",
-                "A quick game of picking one card and passing the rest on, in the family of Sushi Go! by the Australian designer Phil Walker-Harding."),
+                "Two to six players pick a card and pass the rest on. Our nine menus draw on a game by Australian designer Phil Walker-Harding."),
             new(GameType.Lapidary, "France", "2014",
                 "A race to build up a jeweller's shop, in the family of Splendor by the French designer Marc André."),
             new(GameType.Rattletrap, "United States", "1963",

@@ -4,6 +4,8 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Picnic** (2026-12-28): six players get eight cards each, a fresh shuffle and three lemonade prizes. The ninth menu adds a private choice of four cards with a shopping list. The scene now hides the deal seed.
+
 - [x] **Island partners, the card race of Kiribati** (2026-12-28): Knockabout's second rule set, for two pairs with five secret cards each. Tokens of a side join and move as one until a seven parts them, and slides work for everybody. The main rules are sourced, the rest are our own choices, named in the help. Over 300 games Hard beats Easy in 90% and Medium in 55%.
 - [x] **Five more countries on the map** (2026-12-28): the Marshall Islands, Kiribati, Nauru and Micronesia for checkers with Russian rules, Chad for Dara. The two history pages say how sure we are. Research for all nine: [nine-countries.md](nine-countries.md).
 - [x] **Okey and Remi pe tablă, Easy computers** (2026-12-28): Easy chose every move by chance, so nobody finished a hand: 12 of 12 Okey games with four players were still going after 20,000 moves. Now it draws and finishes like Medium and throws a careless tile half the time. All 72 trial games ended, with a median of 1,369 moves in Okey for four from 20 points (Medium 611). One Medium player won 36 of 40 games against three Easy ones, and 40 of 40 against one in Okey and in Remi. Okey 101 and Remi etalat were already fine: Easy's longest of 240 games took 992 moves.

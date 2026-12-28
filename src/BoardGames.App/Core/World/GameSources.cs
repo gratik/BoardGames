@@ -178,7 +178,7 @@ public static class GameSources
             [GameType.Wordweave] = new("Wikipedia: Scrabble", "https://en.wikipedia.org/wiki/Scrabble"),
             [GameType.Whispers] = new("Wikipedia: Love Letter", "https://en.wikipedia.org/wiki/Love_Letter_(card_game)"),
             [GameType.SneezingDragons] = new("Wikipedia: Exploding Kittens", "https://en.wikipedia.org/wiki/Exploding_Kittens"),
-            [GameType.Picnic] = new("Wikipedia: Sushi Go!", "https://en.wikipedia.org/wiki/Sushi_Go!"),
+            [GameType.Picnic] = new("Wikipedia on the original card game", "https://en.wikipedia.org/wiki/Sushi_Go!"),
             [GameType.Lapidary] = new("Wikipedia: Splendor (game)", "https://en.wikipedia.org/wiki/Splendor_(game)"),
             [GameType.YutNori] = new("Elliott Avedon Museum: Nyout", "https://healthy.uwaterloo.ca/museum/VirtualExhibits/Nyout/yoot.html"),
             [GameType.Sho] = new("Mandala Texts: Yam, a dice game (Bhutan)", "https://texts.mandala.library.virginia.edu/book_pubreader/40941"),
