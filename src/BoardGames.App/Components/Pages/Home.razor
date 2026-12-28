@@ -449,6 +449,7 @@ else
             @if (ViewModel.Engine.GameType == GameType.OrchardEcho)
             {
                 <OrchardPanel Board="ViewModel.ReplayBoard ?? ViewModel.Engine.Board"
+                              Viewer="@(ViewModel.Mode switch { GameMode.PvP => ViewModel.Engine.CurrentPlayer, GameMode.CvC => Player.None, _ => ViewModel.ViewerSide })"
                               CanGive="@ViewModel.CanGiveOrchardClue" OnAction="ViewModel.PerformActionAsync" />
             }
             @if (ViewModel.SelectedGame == GameType.SwingsAndRoundabouts && ViewModel.Engine.GameType == GameType.SwingsAndRoundabouts)

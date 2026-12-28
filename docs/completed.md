@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Orchard Echo for two** (2026-12-28): partners find 15 words together in 9, 10 or 11 turns, each seeing only their own side of the key. The partner can be a computer.
 - [x] **Reviews that could look ahead for ever** (2026-12-28): in Under the Log a side whose opponent is shut in may move to and fro without end. No line goes past 150 moves now, in any game.
 - [x] **Game review for Bao and Omweso** (2026-12-28), in every rule set: missed wins and blunders. A turn that stops for a choice counts as one.
 - [x] **Reviewing a game between computers** (2026-12-28): the next game waits until you press Resume. It used to start during the review, which then showed up on a later game with as many moves.

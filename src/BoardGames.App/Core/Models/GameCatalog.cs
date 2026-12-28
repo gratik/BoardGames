@@ -82,6 +82,9 @@ public static class GameCatalog
     public static bool WaitingForDeal(this GameType game, Board board) =>
         game.KeepsHandsPrivate() && CardTable.BetweenHands(board);
 
+    public static bool Cooperative(GameType game, int variant) =>
+        Cooperative(game) || game == GameType.OrchardEcho && variant is >= 1 and <= 3;
+
     public static bool Cooperative(GameType game) => game == GameType.Firebreak;
     public static IReadOnlyList<GameDescriptor> All { get; } =
     [
@@ -547,7 +550,9 @@ public static class GameCatalog
             Icon: "🌍", Tagline: "Armies, dice and cards on a map of the world, for up to six. A short game, or on to the last. In the family of Risk",
             PlayerCounts: ContinentsRules.PlayerCounts, Variants: ContinentsRules.Variants.Select(v => new GameVariant(v, ContinentsRules.Size)).ToList()),
         new(GameType.OrchardEcho, "Orchard Echo", typeof(OrchardEchoRules), OrchardEchoRules.Size,
-            FirstSide: "Apple guide", SecondSide: "Pear guide", PlayerCounts: [4],
+            FirstSide: "First guide", SecondSide: "Second guide", PlayerCounts: [2,4], UsualPlayers: 4,
+            Variants: [new("Two pairs", 12, [4]), new("Together in 9 turns", 12, [2]),
+                new("Together in 10 turns", 12, [2]), new("Together in 11 turns", 12, [2])],
             Icon: "🍎", Tagline: "One word to guide your partner to the harvest. Steer clear of frost!"),
         new(GameType.BlackthornManor, "Blackthorn Manor", typeof(BlackthornManorRules), BlackthornManorRules.Size,
             Icon: "🔍", Tagline: "The emerald is gone! Who took it, what is it hidden in, and in which room? Walk, ask and work it out. In the family of Cluedo",

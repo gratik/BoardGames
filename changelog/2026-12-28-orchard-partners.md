@@ -1,0 +1,1 @@
+- New: Two players can find 15 words together in Orchard Echo. Play with a friend or the computer in 9, 10 or 11 turns.
