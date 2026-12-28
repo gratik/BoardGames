@@ -296,7 +296,7 @@ public class TrucoHiddenFlorTests
             rules.ExecuteMove(board, CardRules.DealFrom + seed + 1000, CardTable.StockCell, (Player)(t.Turn + 1));
             t = Read(board);
             Assert.Equal(1, t.Score(4));
-            bool flor = t.Hands.Any(IsFlor);
+            bool flor = t.Hands.Any(h => IsFlor(t, [.. h]));
             Assert.Equal(flor ? FlorStage : PlayCard, t.Stage);
             if (!flor) continue;
             duels++;
@@ -381,7 +381,7 @@ public class TrucoHiddenFlorTests
                     }
                     int code = rules.Decide(t, level, luck);
                     Assert.Contains(code, rules.Moves(t));
-                    if (code == Quiet && IsFlor(t.Hands[t.Turn])) kept++;
+                    if (code == Quiet && IsFlor(t, [.. t.Hands[t.Turn]])) kept++;
                     int mine = t.Score(t.Turn % 2), side = t.Turn % 2;
                     rules.Play(t, code);
                     if (code >= AskFor) { if (t.Score(side) == mine + 3) right++; else wrong++; }

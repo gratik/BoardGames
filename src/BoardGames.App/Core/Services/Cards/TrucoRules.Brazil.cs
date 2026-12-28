@@ -34,10 +34,10 @@ public sealed partial class TrucoRules
     /// <summary>The rank of the trumps: the one above the vira, and after the three comes the four.</summary>
     internal static int TrumpRank(CardTable t) => Upward[(Array.IndexOf(Upward, Card.Rank(t.Turned)) + 1) % Upward.Length];
 
-    /// <summary>How high a card counts in this rule set; on the same scale for all, from 1 to 14.</summary>
+    /// <summary>How high a card counts in this rule set; from 1 to 14, and Uruguay's piezas above that.</summary>
     internal static int Rank(CardTable t, int card)
     {
-        if (!Brazil(t)) return Rank(card);
+        if (!Brazil(t)) return Pieza(t, card) is >= 0 and var p ? 19 - p : Rank(card);
         int rank = Card.Rank(card), plain = Array.IndexOf(Upward, rank) + 1;
         if (Mineiro(t)) return (rank, Card.Suit(card)) switch { (4, 3) => 14, (7, 1) => 13, (1, 0) => 12, (7, 2) => 11, _ => plain };
         if (rank != TrumpRank(t)) return plain;

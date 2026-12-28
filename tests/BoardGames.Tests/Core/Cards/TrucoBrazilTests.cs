@@ -250,6 +250,8 @@ public class TrucoBrazilTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData(Brazil, Difficulty.Medium, Difficulty.Easy)]
     [InlineData(Mineiro, Difficulty.Hard, Difficulty.Medium)]
     [InlineData(Mineiro, Difficulty.Medium, Difficulty.Easy)]
+    [InlineData(8, Difficulty.Hard, Difficulty.Medium)]
+    [InlineData(8, Difficulty.Medium, Difficulty.Easy)]
     public void TheStrongerLevelWins(int variant, Difficulty strong, Difficulty weak)
     {
         const int Games = 4000;
@@ -273,7 +275,7 @@ public class TrucoBrazilTests(Xunit.Abstractions.ITestOutputHelper output)
                 own.Play(t, own.Decide(t, t.Turn == side ? strong : weak, new Random(luck.Next())));
                 t.Save(board);
             }
-            if (Read(board).Score(side) >= 12) Interlocked.Increment(ref won);
+            if (Read(board) is var end && end.Score(side) >= Target(end)) Interlocked.Increment(ref won);
         });
         output.WriteLine($"{variant}: {strong} beat {weak} in {won} of {Games}");
         Assert.True(won > Games * (variant == Mineiro ? 0.51 : 0.52), $"{won} of {Games}"); // Mineiro takes fewer hands, so luck counts for more

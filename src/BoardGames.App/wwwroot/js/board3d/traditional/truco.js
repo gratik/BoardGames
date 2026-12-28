@@ -11,7 +11,8 @@ const cards = cardTable({
     name: 'truco', pack: 'Latin', hand: 3, mirror: true, middle: true, stock: [-5, 2.9], turned: [1.45, -1.95], slots: state => proofAt(state) + 3,
     table(k, state, trick) {
         const p = proofAt(state);
-        if (k >= p) return [1.75 + (k - p) * 1.15, -2.75]; // the cards that prove a winning Envido (two) or Flor (three)
+        // The cards that prove a winning Envido (two) or Flor (three), in Uruguay's game clear of the turned-up card.
+        if (k >= p) return [(state.variant === 8 ? 2.6 : 1.75) + (k - p) * 1.15, -2.75];
         const [x, z, yaw] = trick(k, state);
         return six(state) && z > 1 ? [x * 0.4 + 2.95, 1.85, yaw] : [x * 1.05 + 2.95, z + 0.45, yaw]; // three share the far side
     },
@@ -36,14 +37,14 @@ function slate(state) {
         : stage === 3 ? ['', `For ${n(OFFER)}?`, -1, 1] : ['', '', -1, 0];
     const mineiro = state.variant === 7, brazil = mineiro || state.variant === 6, up = state.counts[TURNED] ?? 0, calls = brazil ? BRAZIL : CALLS;
     const points = k => (brazil ? (mineiro ? MINEIRO_STAKES : PAULISTA_STAKES)[k - 1] : k);
-    return { brazil, trumps: mineiro ? 'fixed' : up ? TRUMPS[(up - 1) % 13 + 1] : '', score: [n(SCORE), n(SCORE + 1)], partners: six(state) ? 3 : state.players === 4, colours: (state.colours ?? []).slice(0, state.players ?? 4),
+    return { brazil, target: { 2: 20, 6: 12, 7: 12, 8: 40 }[state.variant] ?? 30, trumps: mineiro ? 'fixed' : up ? TRUMPS[(up - 1) % 13 + 1] : '', score: [n(SCORE), n(SCORE + 1)], partners: six(state) ? 3 : state.players === 4, colours: (state.colours ?? []).slice(0, state.players ?? 4),
         stake: [calls[Math.max(0, worth - 1 + asked)], !worth ? '' : asked ? `For ${points(worth + 1)}?` : n(HAND_SIDE) ? `+${points(worth)}` : `${points(worth)}`, n(HAND_SIDE) - 1, asked],
         side: n(FLOR_PAID) || stage === 4 ? 'Flor' : 'Envido', envido, tricks: [0, 1, 2].map(k => k < n(TRICKS) ? n(RESULTS + k) : -1) };
 }
 
 function drawSlate(ctx, w, h, s) {
     const c = chalk(ctx, w, h, W, s.colours, s.partners);
-    c.frame(); c.scores(s.score, 30);
+    c.frame(); c.scores(s.score, s.target);
     const row = (y, name, middle, note, side, live) => {
         const ink = live ? INK : note ? CHALK : 'rgba(255,251,234,0.5)';
         if (live) c.panel(0.3, y - 0.36, W - 0.6, 0.72, GOLD, 0.1);

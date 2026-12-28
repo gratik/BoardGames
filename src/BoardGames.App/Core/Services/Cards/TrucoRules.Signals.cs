@@ -37,7 +37,7 @@ public sealed partial class TrucoRules
     internal static Sign ChooseSignal(CardTable t, int seat)
     {
         var h = t.Hands[seat];
-        return (t.Stage == Compare && h.Count == 3 || EnvidoOpen(t)) && Points(h[0], h[1], h[2]) >= 30 ? Sign.StrongEnvido : h.Min(SignOf);
+        return (t.Stage == Compare && h.Count == 3 || EnvidoOpen(t)) && Points(t, h[0], h[1], h[2]) >= 30 ? Sign.StrongEnvido : h.Min(SignOf);
     }
 
     private static string Word(Sign sign) => sign switch
