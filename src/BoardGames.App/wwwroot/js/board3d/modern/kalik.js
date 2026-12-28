@@ -157,7 +157,7 @@ function build(B, scene, mats, s) {
 }
 
 function piece(f, kind, owner, variant) {
-    const B = f.B, [type, n, name, width, active] = JSON.parse(variant);
+    const B = f.B, [type, n, name, width, active, victories] = JSON.parse(variant);
     if (type === 'status') {
         return slab(f,variant,{w:19,d:2.2,h:0.04,body:'#502c1a',draw(ctx,w,h){
             ctx.fillStyle='#402114'; ctx.fillRect(0,0,w,h);
@@ -171,6 +171,12 @@ function piece(f, kind, owner, variant) {
             ctx.fillStyle=active ? "#ffe064" : colour; ctx.fillRect(0,0,w,h*0.12);
             text(ctx,name.slice(0,9),w/2,h*0.38,Math.min(h*0.34,w/(0.76*Math.min(9,name.length))),'#ffebca');
             text(ctx,String(n),w/2,h*0.76,h*0.45,'#fff');
+            // A match: a light to the right of the points for each of the two victories.
+            if (victories!==undefined) for (let j=0; j<2; j++) {
+                ctx.beginPath(); ctx.arc(w*0.86,h*(0.87-j*0.22),h*0.075,0,Math.PI*2);
+                ctx.fillStyle=j<victories ? '#ffe064' : '#2a1610'; ctx.fill();
+                ctx.lineWidth=h*0.015; ctx.strokeStyle='#ffe064'; ctx.stroke();
+            }
         }});
     }
     const root = f.root('kalik-'+type);
@@ -238,7 +244,7 @@ function variant(s,i) {
     if (i!==AIM) {
         const k=Math.floor((i-cell(0))/28);
         const name=(s.beanNames?.[k] || "P"+(k+1)).replace(/^Player (\d)$/,"P$1");
-        return JSON.stringify(i%28===22 ? ['bean',plates(lying(s))[k],name,n] : ['score',n,(s.variant>=3 ? (k%2 ? 'B ' : 'A ') : '')+name,Math.min(4.1,21.5/s.players-0.15),k===s.currentPlayer-1]);
+        return JSON.stringify(i%28===22 ? ['bean',plates(lying(s))[k],name,n] : ['score',n,(s.variant>=3 && s.variant<6 ? (k%2 ? 'B ' : 'A ') : '')+name,Math.min(4.1,21.5/s.players-0.15),k===s.currentPlayer-1,...(s.variant===6 ? [s.counts[246+k]] : [])]);
     }
     if (!n) return '["aim",null]';
     const list=beans(s), k=s.currentPlayer-1, target=(n-1)%28===22;

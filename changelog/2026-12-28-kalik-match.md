@@ -1,0 +1,1 @@
+- New: Kalik has a match at the hole for two to five players: win two games to 5 before anyone else does.
