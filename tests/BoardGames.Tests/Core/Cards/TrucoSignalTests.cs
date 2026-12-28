@@ -114,6 +114,13 @@ public class TrucoSignalTests(ITestOutputHelper output)
 
     private static bool Catalogued(int variant, int players) => GameCatalog.Get(GameType.Truco).PlayerCountsFor(variant)!.Contains(players);
 
+    [Theory]
+    [InlineData("Ace of cups or coins", "Kira signals the ace of cups or coins")]
+    [InlineData("Good seven", "Kira signals a good seven")]
+    [InlineData("Caught · Strong Envido", "Kira was caught signalling a strong Envido")]
+    [InlineData("Bad cards", "Kira signals bad cards")]
+    public void SignsReadAsSentences(string label, string note) => Assert.Equal(note, PartnerSignals.Note(label, "Kira", own: false));
+
     [Fact]
     public void FourOrSixPlay() => Assert.Equal([4, 6], GameCatalog.Get(GameType.Truco).PlayerCountsFor(4)!);
 

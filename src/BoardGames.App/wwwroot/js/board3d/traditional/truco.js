@@ -63,6 +63,13 @@ export default {
         const board = cards.build(B, scene, mats, state);
         board.cells.get(slateCell(state))?.pick.dispose();
         board.spot(slateCell(state), AT, 0.3, W, D);
+        // A side player's sign lies by their hand, clear of the slate and the trick.
+        for (let seat = 0; seat < state.players; seat++) {
+            const { x, z } = board.cells.get(seat).pos;
+            if (Math.abs(z) > 0.1) continue;
+            board.cells.get(seat).pick.dispose();
+            board.spot(seat, Math.sign(x) * 6.1, -2, 1.7, 0.6);
+        }
         hand.spots(board, state);
         return board;
     },

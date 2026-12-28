@@ -19,7 +19,10 @@ export function signalPiece(f, piece, owner, variant) {
         ctx.fillStyle = f.ownerHex(owner);
         ctx.fillRect(0, 0, w * 0.09, h);
         const note = call === '31' ? 'Yes' : call === '32' ? 'No' : '';
-        text(ctx, word, w * 0.54, h * (note ? 0.32 : 0.5), Math.min(h * (note ? 0.5 : 0.8), w * 1.32 / word.length), INK);
+        // A long sign goes over two lines.
+        const cut = word.length > 10 ? word.lastIndexOf(' ', word.length * 0.6) : -1, lines = cut > 0 ? [word.slice(0, cut), word.slice(cut + 1)] : [word];
+        const size = Math.min(h * (note ? 0.5 : lines[1] ? 0.46 : 0.8), w * (lines[1] ? 1.5 : 1.32) / Math.max(...lines.map(l => l.length)));
+        lines.forEach((l, k) => text(ctx, l, w * 0.54, h * (note ? 0.32 : lines[1] ? 0.29 + k * 0.44 : 0.5), size, INK));
         if (note) text(ctx, note, w * 0.54, h * 0.78, h * 0.38, INK);
     } });
 }

@@ -67,7 +67,13 @@ internal static class PartnerSignals
     {
         bool caught = label.StartsWith("Caught", StringComparison.Ordinal);
         string word = label[(label.LastIndexOf('·') + 1)..].Trim();
-        word = word == "Bad" ? "bad cards" : char.ToLowerInvariant(word[0]) + word[1..];
+        word = word switch
+        {
+            "Bad" => "bad cards",
+            "Three" or "Two" or "Good seven" or "Strong Envido" => "a " + char.ToLowerInvariant(word[0]) + word[1..],
+            _ when word.StartsWith("Ace", StringComparison.Ordinal) => "the a" + word[1..],
+            _ => char.ToLowerInvariant(word[0]) + word[1..]
+        };
         return caught ? own ? $"Your signal was caught: {word}" : $"{name} was caught signalling {word}"
             : own ? "Only your side saw your signal" : $"{name} signals {word}";
     }
