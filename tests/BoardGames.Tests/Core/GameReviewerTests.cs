@@ -79,7 +79,8 @@ public class GameReviewerTests
     [InlineData(GameType.Shogi, true)]       // promoting is a button, which the search presses too
     [InlineData(GameType.Mancala, true)]
     [InlineData(GameType.Senterej, true)]    // once its opening rush is over
-    [InlineData(GameType.Bao, false)]        // a turn of several choices
+    [InlineData(GameType.Bao, true)]
+    [InlineData(GameType.Omweso, true)]
     [InlineData(GameType.Yote, true)]
     [InlineData(GameType.Highstead, true)]
     [InlineData(GameType.Amazons, false)]    // too many turns to look through
@@ -105,7 +106,7 @@ public class GameReviewerTests
     public void EveryReviewedGame_HasAScale_ThatIsZeroSum(GameType type)
     {
         var scale = ReviewScale.For(type);
-        if (type == GameType.Highstead) { Assert.Null(scale); return; } // only wins and blunders: height alone says little
+        if (type is GameType.Highstead or GameType.Bao or GameType.Omweso) { Assert.Null(scale); return; } // only wins and blunders: height or seeds alone say little
         Assert.NotNull(scale); // a new two-player game needs an entry in ReviewScale
         Assert.True(scale.Margin > 0);
 
@@ -336,6 +337,124 @@ public class GameReviewerTests
 
         List<(int From, int To)> MovesOf(Player side) =>
             [.. rules.GetAvailableMoves(board, side).SelectMany(f => rules.GetValidDestinations(board, f, side).Select(t => (f, t)))];
+    }
+
+    [Fact]
+    public void LongGames_GetLessTimeAMove()
+    {
+        var reviewer = new GameReviewer(new OmwesoRules());
+        Assert.Equal(TimeSpan.FromSeconds(1), reviewer.LimitFor(0));
+        Assert.Equal(TimeSpan.FromSeconds(1), reviewer.LimitFor(120));
+        Assert.Equal(TimeSpan.FromSeconds(0.3), reviewer.LimitFor(400));
+    }
+
+    // ── Bao and Omweso: a sowing that stops for a choice is one turn ──
+
+    /// <summary>A game of Omweso with these seeds only, by the player's own pits (0 to 7 the inner row from the right, 8 to 15 the outer row from the left).</summary>
+    private static Board Omweso((int Pit, int Seeds)[] x, (int Pit, int Seeds)[] o)
+    {
+        var (_, board) = Opening(GameType.Omweso);
+        for (int p = 0; p < 2; p++)
+        {
+            for (int k = 0; k < 16; k++) board.SetCount(OmwesoRules.CellOf(p, k), 0);
+            foreach (var (pit, seeds) in p == 0 ? x : o) board.SetCount(OmwesoRules.CellOf(p, pit), seeds);
+        }
+        return board;
+    }
+
+    private static MoveReview? Sow(Board board, int pit) =>
+        Review(new OmwesoRules(), board, OmwesoRules.CellOf(0, pit), OmwesoRules.CellOf(0, pit + 1));
+
+    [Fact]
+    public void Omweso_ACaptureThatLeavesNothingToSow_IsAMissedWin()
+    {
+        // Pit 2 ends in pit 4, which is occupied and faces all that O has. Pit 10 just moves along the outer row.
+        var board = Omweso([(2, 2), (4, 1), (10, 2)], [(3, 2), (12, 3)]);
+        Assert.Null(Sow(board, 2));
+        var review = Sow(board, 10)!;
+        Assert.Equal((ReviewVerdict.MissedWin, 1), (review.Verdict, review.WinIn));
+    }
+
+    [Fact]
+    public void Omweso_LeavingOnlySingleSeedsBehind_IsABlunder()
+    {
+        // O is about to take pits 3 and 12. Sowing either of them gets away; sowing pit 6 leaves only single seeds beside them, which can't be sown. O's other seeds only keep it from running out.
+        var board = Omweso([(3, 2), (12, 2), (6, 2)], [(2, 2), (4, 1), (9, 4), (14, 3)]);
+        Assert.Null(Sow(board, 3));
+        Assert.Equal(ReviewVerdict.Blunder, Sow(board, 6)!.Verdict);
+    }
+
+    [Fact]
+    public void Omweso_LayingOutTheSeeds_GetsNoVerdict()
+    {
+        var rules = new OmwesoRules();
+        var board = new Board(new BoardConfiguration(OmwesoRules.Size, OmwesoRules.Size) { Variant = 6 });
+        rules.InitializeBoard(board);
+        Assert.False(OmwesoRules.CanLookAhead(board));
+        Assert.All(rules.GetActions(board, Player.X), a => Assert.Null(Review(rules, board, a.From, a.To)));
+    }
+
+    /// <summary>
+    /// The last positions of real games, every move and button in them: a win at once is never overlooked or made up, and
+    /// neither is a blunder, by a search of the test's own over whole turns. Every turn ends, so the search does too.
+    /// </summary>
+    [Theory, InlineData(GameType.Bao, 0), InlineData(GameType.Omweso, 0), InlineData(GameType.Omweso, 5), InlineData(GameType.Omweso, 6), InlineData(GameType.Omweso, 7), InlineData(GameType.Omweso, 12)]
+    public void SowingGames_VerdictsAgreeWithAFullLook(GameType type, int variant)
+    {
+        int wins = 0, blunders = 0, choices = 0;
+        for (int seed = 1; seed <= 4; seed++)
+        {
+            IGameRules rules = type == GameType.Bao ? new BaoRules(new Random(seed)) : new OmwesoRules(new Random(seed));
+            var ai = (IAiMoveProvider)rules;
+            int size = type == GameType.Bao ? BaoRules.Size : OmwesoRules.Games[variant].GridSize;
+            var board = new Board(new BoardConfiguration(size, size) { Variant = variant });
+            rules.InitializeBoard(board);
+            List<(Board Board, Player Mover)> game = [];
+            var mover = Player.X;
+            for (int k = 0; k < 900 && rules.CheckResult(board, mover) == GameResult.InProgress; k++)
+            {
+                if (Moves(board, mover).Count == 0) mover = Other(mover);
+                game.Add((board.Clone(), mover));
+                int move = ai.ChooseAiMove(board, mover, Difficulty.Easy)!.Value;
+                rules.ExecuteMove(board, move / 10000 - 1, move % 10000, mover);
+            }
+            foreach (var (at, me) in game.TakeLast(10))
+            {
+                if (type == GameType.Omweso && !OmwesoRules.CanLookAhead(at)) continue;
+                var moves = Moves(at, me);
+                var after = moves.Select(m => Play(at, m, me)).ToList();
+                bool canWin = after.Any(b => WinsTurn(b, me));
+                var lost = after.Select(b => Loses(b, me)).ToList();
+                for (int m = 0; m < moves.Count; m++)
+                {
+                    var review = Review(rules, at, moves[m].From, moves[m].To, me);
+                    string where = $"seed {seed}, {moves[m]}: {review}";
+                    Assert.True(canWin == (review?.WinIn == 1) || canWin && review is null, where);
+                    Assert.True(review?.Verdict != ReviewVerdict.Blunder || lost[m] && lost.Contains(false), where);
+                    Assert.True(!lost[m] || !lost.Contains(false) || review is not null, where);
+                    if (review?.WinIn == 1) wins++;
+                    if (review?.Verdict == ReviewVerdict.Blunder) blunders++;
+                    if (review is not null && Mid(at)) choices++;
+                }
+            }
+
+            static Player Other(Player p) => p == Player.X ? Player.O : Player.X;
+            bool Mid(Board b) => type == GameType.Bao ? BaoRules.MidTurn(b) : OmwesoRules.MidTurn(b);
+            bool Won(Board b, Player p) => rules.CheckResult(b, Other(p)) == (p == Player.X ? GameResult.XWins : GameResult.OWins);
+            bool WinsTurn(Board b, Player p) => Won(b, p) || Mid(b) && Moves(b, p).Any(m => WinsTurn(Play(b, m, p), p));
+            // Every way to finish the turn lets the other side win in one turn.
+            bool Loses(Board b, Player p) => rules.CheckResult(b, Other(p)) == GameResult.InProgress
+                && (Mid(b) && Moves(b, p) is { Count: > 0 } rest ? rest.All(m => Loses(Play(b, m, p), p)) : Moves(b, Other(p)).Any(m => WinsTurn(Play(b, m, Other(p)), Other(p))));
+            Board Play(Board b, (int From, int To) m, Player p)
+            {
+                var end = b.Clone();
+                rules.ExecuteMove(end, m.From, m.To, p);
+                return end;
+            }
+            List<(int From, int To)> Moves(Board b, Player p) =>
+                [.. rules.GetAvailableMoves(b, p).SelectMany(f => rules.GetValidDestinations(b, f, p).Select(t => (f, t))).Union(((IGameActions)rules).GetActions(b, p).Select(a => (a.From, a.To)))];
+        }
+        Assert.True(wins + blunders > 0, $"{wins} missed wins, {blunders} blunders, {choices} on a choice");
     }
 
     // ── Yoté: a jump and the second piece it takes are one turn ─────

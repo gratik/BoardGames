@@ -1,0 +1,2 @@
+- New: Bao and Omweso games can be reviewed for missed wins and blunders
+- Better: Reviews of very long games finish sooner

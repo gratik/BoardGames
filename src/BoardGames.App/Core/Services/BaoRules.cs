@@ -51,6 +51,9 @@ public sealed class BaoRules : IGameRules, IAiMoveProvider, IPhaseDescriber, IGa
     public BaoRules() : this(new Random()) { }
     public BaoRules(Random random) => _random = random;
 
+    /// <summary>The sowing has stopped for the player's choice: a direction, a kichwa, or whether to go on from the nyumba. Each comes at most once a turn.</summary>
+    public static bool MidTurn(Board board) => board.GetCount(PendingCell) != (int)Wait.None;
+
     private static bool IsValidBoard(Board board) => board.Size == Size && board.Depth == 1;
 
     // ── Pits ────────────────────────────────────────────────────────
