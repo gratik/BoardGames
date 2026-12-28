@@ -23,7 +23,7 @@ dotnet test tests/BoardGames.Tests
 | [Architecture](architecture.md) | Layers, data flow, DI, and design patterns |
 | [Project structure](project-structure.md) | Solution layout, key files, and folders |
 | [Adding a game](adding-a-game.md) | **Step-by-step guide** to implement and wire up a new game |
-| [Handhelds](handhelds.md) | The pocket LCD games: how they work and how to add one |
+| [Handhelds and tabletops](handhelds.md) | The pocket LCD games and the glowing tabletop machines: how they work and how to add one |
 | [Game engine & moves](game-engine-and-moves.md) | Turn flow, move encoding, undo, game modes, CvC |
 | [AI system](ai-system.md) | Strategies, difficulty, heuristics, hints |
 | [UI & components](ui-and-components.md) | Blazor components, ViewModel binding, rendering |

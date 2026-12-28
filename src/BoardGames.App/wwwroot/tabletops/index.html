@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tabletops</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <meta name="theme-color" content="#10131e">
+    <link rel="stylesheet" href="/app.css">
+    <link rel="stylesheet" href="../handhelds/handhelds.css">
+    <link rel="stylesheet" href="tabletops.css">
+    <script src="/js/localStorage.js"></script>
+    <script type="module" src="main.js"></script>
+</head>
+<body data-state="demo">
+    <header class="top">
+        <a class="back" href="/">← All games</a>
+        <button type="button" class="top-button" id="sound">Sound</button>
+    </header>
+
+    <main>
+        <section class="cabinet" aria-label="The machine">
+            <div class="hood">
+                <h1 id="name">Tabletops</h1>
+                <div class="window"><canvas id="screen" role="img"></canvas></div>
+            </div>
+            <div class="deck">
+                <div class="stick" id="stick" aria-hidden="true"><span class="knob" id="knob"></span></div>
+                <div class="keys">
+                    <button type="button" id="game-a">Skill 1</button>
+                    <button type="button" id="game-b">Skill 2</button>
+                    <button type="button" id="pause" disabled>Pause</button>
+                </div>
+                <div class="arcade">
+                    <button type="button" class="big drop" id="drop">Drop</button>
+                    <button type="button" class="big fire" id="fire">Fire</button>
+                </div>
+            </div>
+        </section>
+
+        <p id="status" role="status"></p>
+
+        <section class="notes">
+            <p id="tagline" class="tagline"></p>
+            <dl class="bests">
+                <div><dt id="label-a">Skill 1</dt><dd>Best <strong id="best-a">0</strong></dd></div>
+                <div><dt id="label-b">Skill 2</dt><dd>Best <strong id="best-b">0</strong></dd></div>
+            </dl>
+            <h2>How to play</h2>
+            <ul id="how"></ul>
+            <p id="scores"></p>
+            <p class="controls">Lean the joystick with a finger or the mouse, or use the arrow keys (or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>).
+                <kbd>Space</kbd> fires, and keeps firing while you hold it. <kbd>X</kbd> or <kbd>Enter</kbd> drops a charge.
+                <kbd>1</kbd> and <kbd>2</kbd> start a game and <kbd>P</kbd> pauses.</p>
+            <p id="about" class="about"></p>
+        </section>
+    </main>
+    <noscript>The tabletops need JavaScript.</noscript>
+</body>
+</html>

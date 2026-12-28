@@ -13,16 +13,8 @@ const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 await page.goto(`${site}/handhelds/index.html`);
 const ids = await page.evaluate(async () => (await import('/handhelds/games.js')).GAMES.map((g) => g.id));
-for (const id of ids) {
-    await page.evaluate(async (wanted) => {
-        const { GAMES } = await import('/handhelds/games.js');
-        const { Screen } = await import('/handhelds/lcd.js');
-        const game = GAMES.find((g) => g.id === wanted);
-        // Two screens are taller than the picture, so they stand in the middle of the handheld's own colour.
-        document.body.innerHTML = `<div id="picture" style="width:1280px;height:800px;display:grid;place-items:center;background:${game.plate}">
-            <svg id="screen" style="width:auto;height:${game.screens === 2 ? 776 : 800}px;border-radius:0"></svg></div>`;
-        new Screen(document.getElementById('screen'), game).show([...Screen.number(147), 'miss-0', ...game.still]);
-    }, id);
+/** Saves what is in #picture as the game's card. */
+async function save(id) {
     const png = (await page.locator('#picture').screenshot()).toString('base64');
     const webp = await page.evaluate(async (data) => {
         const image = new Image();
@@ -36,5 +28,32 @@ for (const id of ids) {
     }, png);
     await writeFile(`${OUT}${id}.webp`, Buffer.from(webp, 'base64'));
     console.log(id);
+}
+
+for (const id of ids) {
+    await page.evaluate(async (wanted) => {
+        const { GAMES } = await import('/handhelds/games.js');
+        const { Screen } = await import('/handhelds/lcd.js');
+        const game = GAMES.find((g) => g.id === wanted);
+        // Two screens are taller than the picture, so they stand in the middle of the handheld's own colour.
+        document.body.innerHTML = `<div id="picture" style="width:1280px;height:800px;display:grid;place-items:center;background:${game.plate}">
+            <svg id="screen" style="width:auto;height:${game.screens === 2 ? 776 : 800}px;border-radius:0"></svg></div>`;
+        new Screen(document.getElementById('screen'), game).show([...Screen.number(147), 'miss-0', ...game.still]);
+    }, id);
+    await save(id);
+}
+
+// The tabletops: their glowing display, filling the picture.
+await page.goto(`${site}/tabletops/index.html`);
+const tables = await page.evaluate(async () => (await import('/tabletops/games.js')).GAMES.map((g) => g.id));
+for (const id of tables) {
+    await page.evaluate(async (wanted) => {
+        const { GAMES } = await import('/tabletops/games.js');
+        const { Glow } = await import('/tabletops/glow.js');
+        document.body.innerHTML = '<div id="picture" style="width:1280px;height:800px;display:grid;place-items:center;background:#07090b"><canvas id="screen" style="width:1000px;height:783px"></canvas></div>';
+        const game = GAMES.find((g) => g.id === wanted);
+        new Glow(document.getElementById('screen'), game.places()).show([...game.number(1470), ...game.still]);
+    }, id);
+    await save(id);
 }
 await browser.close();
