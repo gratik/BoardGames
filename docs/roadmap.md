@@ -5,11 +5,15 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 - When an item is finished, move it to `completed.md` in the same commit, with the date and a line on how it was done.
 - Every update players can notice also adds a file to [`changelog/`](../changelog/README.md) in the same commit.
 - Bugs and niggles found in passing go in straight away under *Bugs and niggles*, with when and how they were found, so they are not lost.
-- Barry gave the go-ahead for everything listed here on 27 December 2026. Ask before building a game that is not on the list.
+- Barry gave the go-ahead for everything listed here on 27 December 2026. Ask before building a game that is not on the list. On 28 December 2026 Barry asked for work to stop once the pieces under way were live, so ask before starting on anything here.
 
 ## Bugs and niggles
 
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
+
+- [ ] **Homeworlds, Hard against Hard for two** (found 28 December 2026, after the fix for games that wander): two trial games, one in each of the first two rule sets (rules seed 3), were still going after about 1,200 moves, when the trial stopped. Not looked into: they may end later. Hard against Medium and Medium against Medium do end.
+- [ ] **Online, a watcher who reloads the page** drops out of the room and has to open the invite link again (seen on 28 December 2026 in several games). Players come back to their seats.
+- [ ] **Kalik, name plates** overlap when beans lie close together near the hole (seen on 28 December 2026 with five players).
 
 ## Improvements
 
