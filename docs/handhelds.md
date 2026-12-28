@@ -37,9 +37,13 @@ Pie Noon sets `pad: 'duel'` and `target: 99`. W and S play the left baker. Up an
 
 A card table (`pad: 'cards'`) has buttons with words on them. A game that turns on luck says `luck: true`: it has no misses, and the tests for quick players leave it out, so it needs tests of its own.
 
+Hose There? uses `pad: 'hose'`. W and S move the hedgehog up and down. The left and right arrows move the otter. The upper screen splits left and right for taps. The lower one splits at its own middle, below the hinge.
+
 ## Two screens
 
 `screens: 2` puts a second screen under the first. It is one drawing, 480 by 612: the upper screen is y 0 to 300, the lower one starts at `LOWER` (312), and the hinge covers what lies between.
+
+Bill Collector and Let Sleeping Bears Lie set `freshFrame` so the console starts timing from the moment play resumes. The bears set `demoLimit` to 1,500 so the demo reaches the moving wall. Their `idleMs` gives the test time for three full 40-second mazes and all three holds. Their misses are never forgiven. The maze tests visit every layout and reflection.
 
 ## Tabletops
 

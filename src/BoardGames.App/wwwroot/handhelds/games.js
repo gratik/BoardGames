@@ -21,9 +21,6 @@ import goatsToBed from './games/goats-to-bed.js';
 import kettlesOn from './games/kettles-on.js';
 import popcornNight from './games/popcorn-night.js';
 import cheeseOClock from './games/cheese-oclock.js';
-import acornAlley from './games/acorn-alley.js';
-import exactChange from './games/exact-change.js';
-import magpiesTable from './games/magpies-table.js';
 import mindTheCat from './games/mind-the-cat.js';
 import snowBusiness from './games/snow-business.js';
 import freeRange from './games/free-range.js';
@@ -31,6 +28,12 @@ import cupsAndSorcery from './games/cups-and-sorcery.js';
 import octopusAhoy from './games/octopus-ahoy.js';
 import pieNoon from './games/pie-noon.js';
 import spillTheBeans from './games/spill-the-beans.js';
+import acornAlley from './games/acorn-alley.js';
+import exactChange from './games/exact-change.js';
+import magpiesTable from './games/magpies-table.js';
+import hoseThere from './games/hose-there.js';
+import billCollector from './games/bill-collector.js';
+import bears from './games/let-sleeping-bears-lie.js';
 import shelfLife from './games/shelf-life.js';
 import oddSocks from './games/odd-socks.js';
 import hushTheBells from './games/hush-the-bells.js';
@@ -40,7 +43,9 @@ export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
     dripDripDuck, pieceOfCake, fortyWinks, lowTide, sealOfApproval, rainbowsEnd,
     dandelionDrop, shortOrder, hippoPost, fleaCircus, jamRaid, goatsToBed,
-    kettlesOn, popcornNight, cheeseOClock, acornAlley, exactChange, magpiesTable, mindTheCat, snowBusiness,
-    freeRange, cupsAndSorcery, octopusAhoy, pieNoon, spillTheBeans, shelfLife, oddSocks,
-    hushTheBells, homeByDark,
+    kettlesOn, popcornNight, cheeseOClock, mindTheCat, snowBusiness,
+    freeRange, cupsAndSorcery, octopusAhoy, pieNoon, spillTheBeans,
+    acornAlley, exactChange, magpiesTable,
+    hoseThere, billCollector, bears,
+    shelfLife, oddSocks, hushTheBells, homeByDark,
 ];

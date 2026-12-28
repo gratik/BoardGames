@@ -430,7 +430,7 @@ public sealed partial class HomeViewModel : IDisposable
         {
             var dramaticHold = _dramaticWinPending;
             _cvcMoveDelay = Math.Max(CvcMinDelay, (int)(_cvcMoveDelay * CvcDecayFactor));
-            var resultLabel = SecretHomeworlds || _engine.Result.IsShared() ? ResultTitle : _engine.Result.IsWin() ? $"{GetPlayerLabel(_engine.Result.Winner())} wins" : "A draw";
+            var resultLabel = SecretHomeworlds || _engine.Result.IsShared() || _engine.EncajeLoser() != Player.None ? ResultTitle : _engine.Result.IsWin() ? $"{GetPlayerLabel(_engine.Result.Winner())} wins" : "A draw";
             _cameraOverlay.SetCueMessage($"{resultLabel}. Next game shortly", NotifyStateChanged);
 
             if (dramaticHold && _engine.Result.IsWin())
@@ -446,7 +446,9 @@ public sealed partial class HomeViewModel : IDisposable
         if (SharedView is not null) return; // someone else's finished game, opened to look at: nothing to celebrate
         if (_engine.Result.IsWin())
         {
-            await PlaySoundAsync(ResultSound());
+            string sound = ResultSound();
+            await PlaySoundAsync(sound);
+            if (sound == "loss" && _engine.EncajeLoser() != Player.None) return; // nobody won, and you lost
             if (!Graphics.ReduceMotion && !(IsSolo && _engine.Result == GameResult.OWins))
             {
                 await _js.TryInvokeVoidAsync("tttEffects.triggerConfetti");

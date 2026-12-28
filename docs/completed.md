@@ -4,9 +4,13 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Hose There?** (2026-12-28). Mend the hose and fight a bakery fire on two screens.
+- [x] **Bill Collector and Let Sleeping Bears Lie** (2026-12-28). Guard the fish bank or stop alarm clocks in a winter burrow on two new double-screen handhelds.
+
 - [x] **Spill the Beans** (2026-12-28). Ride the lifts in a coffee roastery and fill the sacks before the beans spill onto the sleeping walruses.
 
 - [x] **Octopus Ahoy and Pie Noon** (2026-12-28). Repeat harbour signals or play a custard pie duel against the machine or a friend.
+- [x] **Mus** (2026-12-28). Partners can raise after a see in new games. Encaje adds both deals for three or five, with individual stakes and one loser. See the [computer trials](mus-trials.md).
 
 - [x] **Kalik, a match at the hole** (2026-12-28), from the report's own rule: a game won is a victory, and the most victories win. Here each game goes to 5 and two victories are enough, for two to five players. The place that throws first moves on each game.
 - [x] **Game review, Chinese Checkers with three or more players** (2026-12-28). It looks at your own way home over two turns: a missed win, or a move at least three steps behind the best one both at once and a turn later, unless it held a rival up by as much. In 18 test games Easy was marked in 62 of 1,165 moves, Medium and Hard never.
@@ -42,6 +46,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 - [x] **Botifarra, trick points** (2026-12-28): the point for each trick was left out, so a hand came to 60 instead of 72 and the second side won 60 of 60 games between equal computers. Found by the weekly computer-against-computer check.
 - [x] **Firebreak in the weekly computer matches** (2026-12-28): the check reported that crews lost all 100 games of Morning mist with two players. It counted only a single player's win, so a win by the whole crew went down as a loss. Counted properly, over 100 games a Medium pair won 46, a pair with one Hard player 58 or 59 and a pair with one Easy player 25 or 29. The rules and the computers are unchanged.
 - [x] **Liar's Dice and Tumbleweed could stop in the middle** (2026-12-28): found by the weekly computer matches. When only a button was left (calling the highest possible bid, or passing with nowhere to place), the engine thought the player had no move and gave the turn back to the other side, who couldn't act. Both games now list the button's move. A trial of random play through every game, rule set and number of players found no other game that stops this way.
+- [x] **Truco Mineiro, from Brazil** (2026-12-28): an eighth rule set, on Paulista's code (`TrucoRules.Brazil.cs`): four fixed trumps, hands worth 2, 4, 8, 10 or 12, and the choice to play or give up at 10. Pagat and Portuguese Wikipedia differ on the points; the help says which we chose. In 4,000 trial games for two Hard beat Medium in only 52% and Medium beat Easy in 59%: games are short, so luck counts for more, and other settings for Hard did no better.
 - [x] **Truco Paulista, from Brazil** (2026-12-28): a seventh rule set, after pagat.com (`TrucoRules.Brazil.cs`), to 12 points with a turned-up card that makes the trumps and hands worth 1, 3, 6, 9 or 12. It shares Truco's betting. The help names the gaps in the source that we filled. In 4,000 trial games for two Hard beat Medium in about 54% and Medium beat Easy in 64%.
 - [x] **Truco, a Flor you may keep quiet** (2026-12-28): a sixth rule set, after pagat.com (`TrucoRules.HiddenFlor.cs`). Everyone is asked before the first card, and at the end of the hand opponents may ask for a Flor, for 3 points or 1. What pagat leaves open is named in the help as our choice.
 - [x] **Island partners, the card race of Kiribati** (2026-12-28): Knockabout's second rule set, for two pairs with five secret cards each. Tokens of a side join and move as one until a seven parts them, and slides work for everybody. The main rules are sourced, the rest are our own choices, named in the help. Over 300 games Hard beats Easy in 90% and Medium in 55%.

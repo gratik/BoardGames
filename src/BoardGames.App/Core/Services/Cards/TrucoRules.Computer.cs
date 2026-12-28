@@ -19,7 +19,7 @@ public sealed partial class TrucoRules
         int[] n = t.Numbers;
         var h = t.Hands[me];
         bool hard = level == Difficulty.Hard, easy = level == Difficulty.Easy;
-        bool brazil = Brazil(t); // each raise costs three points there, so Hard is choosier
+        bool brazil = Brazil(t); // each raise costs two to four points there, so Hard is choosier
         if (t.Stage == FlorStage) return DecideFlor(t, moves, easy, rng);
         if (t.Stage == AskStage) return DecideAsk(t, moves, easy, rng);
         if (t.Stage == ElevenStage) return DecideEleven(t, easy, hard, rng);

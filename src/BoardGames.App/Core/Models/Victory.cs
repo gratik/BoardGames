@@ -9,8 +9,15 @@ namespace BoardGames.App.Core.Models;
 /// <summary>Who has won a finished game, partners included.</summary>
 public static class Victory
 {
+    public static Player EncajeLoser(this IGameEngine engine) =>
+        engine.GameType == GameType.Mus && engine.Result.IsWin()
+            ? Services.Cards.MusRules.EncajeLoser(engine.Board) : Player.None;
+
     /// <summary>Whether this player won, alone, with a partner or with everybody.</summary>
-    public static bool WonBy(this IGameEngine engine, Player side) => engine.Result.WonBy(side)
+    public static bool WonBy(this IGameEngine engine, Player side) =>
+        engine.EncajeLoser() is var loser && loser != Player.None
+        ? side != loser && PlayerTurns.InPlay(engine.Board.Players).Contains(side)
+        : engine.Result.WonBy(side)
         || side != Player.None && engine.Result.Winner() is var winner && winner != Player.None && Together(engine, winner, side);
 
     /// <summary>The names of the winner and any partners: "Ann" or "Ann and Bo".</summary>

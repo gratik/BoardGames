@@ -1,0 +1,2 @@
+- New: Bill Collector, a pocket game where a pelican guards the fish bank
+- New: Let Sleeping Bears Lie, a race through a maze to silence an alarm clock

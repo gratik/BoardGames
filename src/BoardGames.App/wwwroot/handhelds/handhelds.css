@@ -140,3 +140,9 @@ kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--border); border-radius: 5
     .pull #pads-left { grid-template-columns: repeat(2, min(10vw, 78px)); gap: 0.5rem; }
     .pull #pads-left .pad { width: min(10vw, 78px); height: min(10vw, 78px); }
 }
+
+/* One climbs and one runs: left and right belong side by side. */
+.hose #pads-right { grid-template-columns: repeat(2, auto); gap: 0.5rem; }
+@media (max-width: 720px) and (orientation: portrait) {
+    .device.hose { grid-template-columns: 2fr 3fr; }
+}

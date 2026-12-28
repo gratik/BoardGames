@@ -7,6 +7,13 @@ import { best, keep } from './scores.js';
 
 // How the buttons are laid out: two sides, or four in the corners, which mean different things in different games.
 const PADS = {
+    hose: {
+        left: [['up', '▲', 'Hedgehog up'], ['down', '▼', 'Hedgehog down']],
+        right: [['left', '◀', 'Otter left'], ['right', '▶', 'Otter right']],
+        keys: { w: 'up', s: 'down', ArrowLeft: 'left', ArrowRight: 'right' },
+        tap: (x, y) => y < 0.5 ? (x < 0.5 ? 'left' : 'right') : (y < 462 / 612 ? 'up' : 'down'),
+        help: 'Move the hedgehog with <kbd>W</kbd> and <kbd>S</kbd> or tap high or low on the lower screen. Move the otter with <kbd>←</kbd> and <kbd>→</kbd> or tap left or right on the upper screen.',
+    },
     pull: {
         left: [['left', '◀', 'Left'], ['right', '▶', 'Right']],
         right: [['pull', 'Pull', 'Pull the handle']],
@@ -124,7 +131,7 @@ function showClock() {
 function pause() {
     if (state !== 'playing' && state !== 'paused') return;
     state = state === 'playing' ? 'paused' : 'playing';
-    if (state === 'playing' && (handheld.target || handheld.memory || handheld.pad === 'pull')) lastFrame = performance.now();
+    if (state === 'playing') lastFrame = performance.now(); // the time spent paused doesn't count
     say(state === 'paused' ? 'Paused.' : 'Off we go again.');
     refresh();
 }
@@ -182,7 +189,7 @@ function demo(ms) {
     }
     game.update(ms);
     game.sounds.length = 0;
-    if (game.over || (game.score >= DEMO_ENDS_AT && !handheld.luck)) game = handheld.create({ mode: 'a' });
+    if (game.over || (game.score >= (handheld.demoLimit ?? DEMO_ENDS_AT) && !handheld.luck)) game = handheld.create({ mode: 'a' });
 }
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -220,6 +227,7 @@ function build() {
     document.documentElement.style.setProperty('--shape', handheld.screens === 2 ? 480 / 612 : 480 / 300);
     $('.device').classList.toggle('is-tall', handheld.screens === 2);
     $('.device').classList.toggle('pull', handheld.pad === 'pull');
+    $('.device').classList.toggle('hose', handheld.pad === 'hose');
     $('#name').textContent = handheld.name;
     $('#tagline').textContent = handheld.tagline;
     $('#about').textContent = handheld.about ?? (handheld.like

@@ -20,8 +20,9 @@ const hand = bigHand(cards, 3, { big: 1.5, gap: 1.78 });
 const STOCK = 12, TURNED = 13; // their cells on the shared card table
 const STAGE = 1, SCORE = 8, WORTH = 20, OFFER = 24, PAID = 30, PAYEE = 31, BEST = 32, TRICKS = 37, RESULTS = 38, HAND_SIDE = 41, VALUE = 45, FLOR_PAID = 50, FLOR_SIDE = 51, FLOR_SEAT = 52, FLOR_BEST = 53, FLOR_TOLD = 54, FLOR_TOLD_MORE = 59;
 const CALLS = ['Hand', 'Truco', 'Retruco', 'Vale cuatro'];
-// Brazil's game turns a card up: the next rank is trumps. Its calls are worth more.
-const BRAZIL = ['Hand', 'Truco', 'Seis', 'Nove', 'Doze'], STAKES = [1, 3, 6, 9, 12];
+// Brazil's calls are worth more. In Truco Paulista a card is turned up, and the next rank is trumps.
+const BRAZIL = ['Hand', 'Truco', 'Seis', 'Nove', 'Doze'];
+const PAULISTA_STAKES = [1, 3, 6, 9, 12], MINEIRO_STAKES = [2, 4, 8, 10, 12];
 const TRUMPS = { 4: 'fives', 5: 'sixes', 6: 'sevens', 7: 'horses', 12: 'pages', 11: 'kings', 13: 'aces', 1: 'twos', 2: 'threes', 3: 'fours' };
 
 /** Everything on the slate. */
@@ -33,8 +34,9 @@ function slate(state) {
     const envido = n(FLOR_PAID) ? [told ? `${n(FLOR_BEST)}` : '', `+${n(FLOR_PAID)}`, n(FLOR_SIDE) - 1, 0] : stage === 4 ? ['', '…', -1, 1]
         : n(PAID) > 0 ? [n(BEST) ? `${n(VALUE)}` : '', `+${n(PAID)}`, n(PAYEE) - 1, 0]
         : stage === 3 ? ['', `For ${n(OFFER)}?`, -1, 1] : ['', '', -1, 0];
-    const brazil = state.variant === 6, up = state.counts[TURNED] ?? 0, calls = brazil ? BRAZIL : CALLS, points = k => (brazil ? STAKES[k - 1] : k);
-    return { brazil, trumps: up ? TRUMPS[(up - 1) % 13 + 1] : '', score: [n(SCORE), n(SCORE + 1)], partners: six(state) ? 3 : state.players === 4, colours: (state.colours ?? []).slice(0, state.players ?? 4),
+    const mineiro = state.variant === 7, brazil = mineiro || state.variant === 6, up = state.counts[TURNED] ?? 0, calls = brazil ? BRAZIL : CALLS;
+    const points = k => (brazil ? (mineiro ? MINEIRO_STAKES : PAULISTA_STAKES)[k - 1] : k);
+    return { brazil, trumps: mineiro ? 'fixed' : up ? TRUMPS[(up - 1) % 13 + 1] : '', score: [n(SCORE), n(SCORE + 1)], partners: six(state) ? 3 : state.players === 4, colours: (state.colours ?? []).slice(0, state.players ?? 4),
         stake: [calls[Math.max(0, worth - 1 + asked)], !worth ? '' : asked ? `For ${points(worth + 1)}?` : n(HAND_SIDE) ? `+${points(worth)}` : `${points(worth)}`, n(HAND_SIDE) - 1, asked],
         side: n(FLOR_PAID) || stage === 4 ? 'Flor' : 'Envido', envido, tricks: [0, 1, 2].map(k => k < n(TRICKS) ? n(RESULTS + k) : -1) };
 }
@@ -83,10 +85,11 @@ export default {
         hand.spots(board, state);
         return board;
     },
-    /** At 11 all in Brazil's game only one card can be played, whatever it is: a gold edge shows which. */
+    /** At 11 all in Truco Paulista, or 10 all in Mineiro, only one card can be played, whatever it is: a gold edge shows which. */
     invite(r, i, state) {
         const n = numbers(state);
-        if (state.variant !== 6 || n(SCORE) !== 11 || n(SCORE + 1) !== 11 || i < TURNED + 1) return;
+        const last = { 6: 11, 7: 10 }[state.variant];
+        if (!last || n(SCORE) !== last || n(SCORE + 1) !== last || i < TURNED + 1) return;
         const edge = r.B.MeshBuilder.CreateGround('truco-only-card', { width: 1.78, height: 2.5 }, r.scene);
         edge.position.copyFrom(r.cellPos(i));
         edge.position.y += 0.01;

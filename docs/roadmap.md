@@ -25,8 +25,8 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 - [ ] **The Magpie's Table** (blackjack on the handheld): splitting pairs, and insurance against the dealer's ace.
 - [ ] **Kalik**. Teams of four or five, if the site supports more seats than six.
-- [ ] **Truco**. Add betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazil's Mineiro and Gaúcho games. In Truco Paulista, also let partners look at each other's cards before they answer.
-- [ ] **Mus**. Encaje for three or five and a partner raising after a see.
+- [ ] **Truco**. Add betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazil's Gaúcho game. In Truco Paulista, also let partners look at each other's cards before they answer. In Truco Mineiro, add sending back the first cards dealt, cards played face down, and Truco as a bet on a single trick.
+- [ ] **Mus**. Encaje sessions to an agreed number of losses, usually five to ten.
 - [ ] **Orchard Echo**: clues outside the built-in dictionary.
 - [ ] **Firebreak** (2026-12-28). By design, each reveal resolves the whole flare chain before anyone can play another event.
 - [ ] **Belot**: the Serbian habits where they differ from the Croatian ones (looked for on 23 December 2026: no reliable written source found). No Croatian source was found for scoring kontra either, so it follows the Bulgarian way: check it with a player.
@@ -113,7 +113,7 @@ Two screens:
 |---|---|---|---|
 | ✓ | Oil Panic (1982) | **Drip Drip Duck** |  |
 | ✓ | Donkey Kong (1982) | **Odd Socks** |  |
-|   | Mickey & Donald (1982) | none yet | hose, pump and leaks |
+| ✓ | Mickey & Donald (1982) | **Hose There?** |  |
 | ✓ | Green House (1982) | **Kettle's On** |  |
 | ✓ | Donkey Kong II (1983) | **Hush the Bells** |  |
 | ✓ | Mario Bros. (1983) | **Piece of Cake** |  |
@@ -122,8 +122,8 @@ Two screens:
 | ✓ | Pinball (1983) | **Acorn Alley** |  |
 | ✓ | Black Jack (1985) | **The Magpie's Table** | traditional blackjack |
 | ✓ | Squish (1986) | **Shelf Life** |  |
-|   | Bomb Sweeper (1987) | none yet | push through a maze to the bombs |
-|   | Safebuster (1988) | none yet | catch the bombs and tip them out |
+| ✓ | Bomb Sweeper (1987) | **Let Sleeping Bears Lie** |  |
+| ✓ | Safebuster (1988) | **Bill Collector** |  |
 | ✓ | Gold Cliff (1988) | **Cheese O'Clock** |  |
 | ✓ | Zelda (1989) | **Home by Dark** |  |
 

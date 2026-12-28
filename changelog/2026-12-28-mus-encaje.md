@@ -1,0 +1,2 @@
+- New: Play Encaje in Mus with three or five players, with a draw or one discard
+- Better: Raise after a partner sees a bet in new games of Mus

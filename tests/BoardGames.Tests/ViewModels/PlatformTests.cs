@@ -3,6 +3,7 @@ using BoardGames.App.Core.GamesNight;
 using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Progress;
 using BoardGames.App.Core.Services.Interfaces;
+using BoardGames.App.Core.Services.Cards;
 using BoardGames.App.Core.Services.Strategies;
 using BoardGames.App.ViewModels;
 using BoardGames.Tests.Infrastructure;
@@ -21,6 +22,35 @@ public class PlatformTests
         var engine = new GameEngine(ai, rules, Mock.Of<ILogger<GameEngine>>());
         return new HomeViewModel(engine, ai, stats ?? Mock.Of<IStatsService>(), _browser.Storage, _browser,
             Mock.Of<ILogger<HomeViewModel>>(), Mock.Of<ILogger<CvcScheduler>>(), Mock.Of<ILogger<CameraOverlayManager>>(), progress: progress);
+    }
+
+    [Fact]
+    public async Task EncajeCreditsAnotherSurvivorAndSelectsTheRightLocalTable()
+    {
+        var stats = new Mock<IStatsService>();
+        using var vm = Create(stats.Object);
+        await vm.InitializeAsync();
+        await vm.StartLocalSeriesAsync(["Ana", "Bo", "Carla"], [GameType.Mus, GameType.Mus, GameType.Mus]);
+        Assert.Equal(12, vm.Variant);
+        Assert.Equal(3, vm.Engine.Board.Players);
+        var rules = new MusRules(new Random(813));
+        var board = new Board(vm.Engine.CurrentConfiguration);
+        List<int> moves = [];
+        while (rules.CheckResult(board) == GameResult.InProgress)
+        {
+            Assert.True(moves.Count < 2000);
+            var player = (Player)(CardTable.Load(board).Turn + 1);
+            int move = rules.ChooseAiMove(board, player, Difficulty.Hard)!.Value;
+            moves.Add(move);
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, player);
+        }
+        var loser = MusRules.EncajeLoser(board);
+        var survivor = PlayerTurns.InPlay(3).Single(p => p != loser && p != rules.CheckResult(board).Winner());
+        await vm.PickTableAsync(GameType.Mus, 3, 12, againstComputer: true);
+        await vm.HandleHumanSideChangedAsync(survivor);
+        await vm.Engine.RestoreGame(GameType.Mus, GameMode.PvC, Difficulty.Hard, vm.Engine.CurrentConfiguration, moves);
+        Assert.Equal($"{vm.NameOf(loser)} loses", vm.ResultTitle);
+        stats.Verify(x => x.IncrementWinAsync(GameMode.PvC), Times.Once);
     }
 
     [Fact]
