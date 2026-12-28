@@ -1,0 +1,1 @@
+- Better: Spider's computer finds its moves about five times faster

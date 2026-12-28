@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Spider's computer thinks faster** (2026-12-28): its look-ahead remembers what it knows of each column, so a Medium move takes about 2 ms instead of 10, with the same play. Winning more four-suit deals stays in the backlog.
 - [x] **Hints and button labels against the rules** (2026-12-28): Copilot compared the texts of 126 games' files with what the rules allow, and random play read the rest. About 45 games said "1 cards" or the like, now worded by one helper (`Counted`) and watched by `RandomPlayTests`. Minesweeper counted mines below zero after too many flags, and the hints of Ur, Chamgonu, Sneezing Dragons, Swings and Roundabouts and Under the Log promised something the rules don't.
 - [x] **Homeworlds computers that wander** (2026-12-28). With seed 10001, Hard as North kept passing while Medium moved ships for 3,000 moves. The bank was empty and no star led to North. After 12 quiet turns in a game for two, Medium and Hard now look for a route that holds up against the reply. South can sacrifice a small yellow ship and use it as the missing star.
 - [x] **Random moves through every game** (2026-12-28): every rule set of every game but the quiz show, played by random clicks and buttons (`RandomPlayTests`). A click was offered that failed with an error and did nothing in Yacht, Mahjong Solitaire, The Landlord's Game and Swings and Roundabouts. All fixed.

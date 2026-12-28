@@ -2,7 +2,6 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Models;
 
@@ -280,10 +279,10 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
     // ── The computer ────────────────────────────────────────────────
 
     /// <summary>Positions the computer has already played through, so it doesn't go round in circles.</summary>
-    private readonly ConcurrentDictionary<string, byte> Seen = new();
+    private readonly ConcurrentDictionary<ulong, byte> Seen = new();
 
     /// <summary>Plans under way: a position to the next move of the plan made from it, so a plan is seen through.</summary>
-    private readonly ConcurrentDictionary<string, Table.Move> Plans = new();
+    private readonly ConcurrentDictionary<ulong, Table.Move> Plans = new();
 
     public int? ChooseAiMove(Board board, Player player, Difficulty difficulty)
     {
@@ -357,12 +356,10 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
     {
         internal readonly record struct Move(int From, int Depth, int To); // columns; Depth: the first card moved
 
-        private readonly int[][] _cards;   // each column's cards, top of the table first
-        private readonly int[] _down;      // how many of each column's cards are face down
+        private readonly Column[] _cols;
         private readonly int _cleared;
         private readonly bool _multiSuit;
         private readonly int _stockRows;
-        private string? _key;
 
         /// <summary>A deal from the stock, as a look-ahead move: the new cards are unknown until they land.</summary>
         public static readonly Move DealRow = new(-1, 0, -1);
@@ -370,53 +367,89 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
         /// <summary>What dealing a row is worth: it brings new cards, but covers every column.</summary>
         private int DealWorth => _multiSuit ? 1 : 8;
 
-        private Table(int[][] cards, int[] down, int cleared, int stockRows, bool multiSuit) { _multiSuit = multiSuit; _cards = cards; _down = down; _cleared = cleared; _stockRows = stockRows; }
+        /// <summary>One column, with what the look-ahead asks of it again and again worked out once.</summary>
+        private sealed class Column
+        {
+            public readonly int[] Cards;     // top of the table first; -1 for one that can't be seen
+            public readonly int Down;        // how many are face down
+            public readonly int RunStart;    // where the run in suit at its end begins
+            public readonly int Worth;       // its part of the score; an empty column's depends on the stock
+            public readonly ulong Hash;      // of the cards face up and the number face down
 
-        public bool HasEmptyColumn => _cards.Any(c => c.Length == 0);
+            public Column(int[] cards, int down, bool multiSuit)
+            {
+                Cards = cards;
+                Down = down;
+                int i = cards.Length - 1;
+                while (i > down && InSuit(cards[i], cards[i - 1])) i--;
+                RunStart = i;
+                ulong h = Mix((ulong)down + 1);
+                for (int k = down; k < cards.Length; k++) h = Mix(h ^ (ulong)(cards[k] + 2));
+                Hash = h;
+                Worth = cards.Length == 0 ? 0 : ScoreOf(this, multiSuit);
+            }
+        }
+
+        private static ulong Mix(ulong x)
+        {
+            x += 0x9E3779B97F4A7C15;
+            x = (x ^ x >> 30) * 0xBF58476D1CE4E5B9;
+            x = (x ^ x >> 27) * 0x94D049BB133111EB;
+            return x ^ x >> 31;
+        }
+
+        private Table(Column[] cols, int cleared, int stockRows, bool multiSuit)
+        {
+            _cols = cols;
+            _cleared = cleared;
+            _stockRows = stockRows;
+            _multiSuit = multiSuit;
+            ulong rest = Mix((ulong)(cleared * 16 + stockRows)), key = rest, shape = rest;
+            foreach (var col in cols)
+            {
+                key = Mix(key ^ col.Hash);
+                shape += col.Hash;
+            }
+            Key = key;
+            Shape = shape;
+        }
+
+        public bool HasEmptyColumn => _cols.Any(c => c.Cards.Length == 0);
 
         public static Table FromBoard(Board board)
         {
-            var cards = new int[Columns][];
-            var down = new int[Columns];
+            var cols = new Column[Columns];
+            bool multiSuit = SuitCount(board) > 1;
             for (int c = 0; c < Columns; c++)
             {
                 int h = Height(board, c);
-                cards[c] = Enumerable.Range(0, h).Select(d => IsFaceDown(board, Tableau(c, d)) ? -1 : CardAt(board, Tableau(c, d))).ToArray();
-                down[c] = Enumerable.Range(0, h).Count(d => IsFaceDown(board, Tableau(c, d)));
+                cols[c] = new Column(Enumerable.Range(0, h).Select(d => IsFaceDown(board, Tableau(c, d)) ? -1 : CardAt(board, Tableau(c, d))).ToArray(),
+                    Enumerable.Range(0, h).Count(d => IsFaceDown(board, Tableau(c, d))), multiSuit);
             }
-            return new Table(cards, down, ClearedCount(board), StockCount(board) / Columns, SuitCount(board) > 1);
+            return new Table(cols, ClearedCount(board), StockCount(board) / Columns, multiSuit);
         }
 
-        public string Key => _key ??= string.Join('|', ColumnKeys()) + "#" + _cleared + "#" + _stockRows;
+        /// <summary>Stands for this position (a hash).</summary>
+        public ulong Key { get; }
 
         /// <summary>The same position whatever order the columns are in.</summary>
-        public string Shape => string.Join('|', ColumnKeys().OrderBy(c => c, StringComparer.Ordinal)) + "#" + _cleared + "#" + _stockRows;
-
-        private IEnumerable<string> ColumnKeys() => _cards.Select((col, c) => _down[c] + ":" + new string(col.Skip(_down[c]).Select(x => (char)(x + 66)).ToArray()));
+        public ulong Shape { get; }
 
         private static bool InSuit(int card, int above) => card >= 0 && above >= 0 && Card.Suit(card) == Card.Suit(above) && Card.Rank(card) == Card.Rank(above) - 1;
-
-        private int RunStart(int c)
-        {
-            var col = _cards[c];
-            int i = col.Length - 1;
-            while (i > _down[c] && InSuit(col[i], col[i - 1])) i--;
-            return i;
-        }
 
         public IEnumerable<Move> Moves()
         {
             for (int c = 0; c < Columns; c++)
             {
-                var col = _cards[c];
+                var col = _cols[c].Cards;
                 if (col.Length == 0 || col[^1] < 0) continue; // a card only just turned over: the look-ahead doesn't know it
-                for (int d = RunStart(c); d < col.Length; d++)
+                for (int d = _cols[c].RunStart; d < col.Length; d++)
                 {
                     bool emptyDone = false;
                     for (int t = 0; t < Columns; t++)
                     {
                         if (t == c) continue;
-                        var target = _cards[t];
+                        var target = _cols[t].Cards;
                         if (target.Length == 0)
                         {
                             // Moving a whole column into an empty one gains nothing.
@@ -427,43 +460,37 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
                     }
                 }
             }
-            if (_stockRows > 0 && _cards.All(c => c.Length > 0 && c.Length < Depth)) yield return DealRow;
+            if (_stockRows > 0 && _cols.All(c => c.Cards.Length > 0 && c.Cards.Length < Depth)) yield return DealRow;
         }
 
         public Table After(Move m)
         {
             if (m == DealRow)
-                return new Table(_cards.Select(c => (int[])[.. c, -1]).ToArray(), (int[])_down.Clone(), _cleared, _stockRows - 1, _multiSuit);
-            var cards = (int[][])_cards.Clone();
-            var down = (int[])_down.Clone();
+                return new Table([.. _cols.Select(c => new Column([.. c.Cards, -1], c.Down, _multiSuit))], _cleared, _stockRows - 1, _multiSuit);
+            var cols = (Column[])_cols.Clone();
             int cleared = _cleared;
-            var lifted = cards[m.From][m.Depth..];
-            cards[m.From] = cards[m.From][..m.Depth];
-            if (down[m.From] >= cards[m.From].Length) down[m.From] = Math.Max(0, cards[m.From].Length - 1);
-            cards[m.To] = [.. cards[m.To], .. lifted];
-            var to = cards[m.To];
-            if (to.Length >= 13 && to[^13] >= 0 && Card.Rank(to[^13]) == 13 && to.Length - 13 >= down[m.To])
-            {
-                bool run = true;
-                for (int i = to.Length - 12; i < to.Length && run; i++) run = InSuit(to[i], to[i - 1]);
-                if (run)
-                {
-                    cards[m.To] = to[..^13];
-                    if (down[m.To] >= cards[m.To].Length) down[m.To] = Math.Max(0, cards[m.To].Length - 1);
-                    cleared++;
-                }
-            }
-            return new Table(cards, down, cleared, _stockRows, _multiSuit);
+            var source = _cols[m.From];
+            cols[m.From] = Uncovered(source.Cards[..m.Depth], source.Down);
+            int[] to = [.. _cols[m.To].Cards, .. source.Cards[m.Depth..]];
+            int down = _cols[m.To].Down;
+            bool run = to.Length >= 13 && to[^13] >= 0 && Card.Rank(to[^13]) == 13 && to.Length - 13 >= down;
+            for (int i = to.Length - 12; i < to.Length && run; i++) run = InSuit(to[i], to[i - 1]);
+            if (run) cleared++;
+            cols[m.To] = run ? Uncovered(to[..^13], down) : new Column(to, down, _multiSuit);
+            return new Table(cols, cleared, _stockRows, _multiSuit);
+
+            // A face-down card left at the end turns over.
+            Column Uncovered(int[] cards, int hidden) => new(cards, hidden >= cards.Length ? Math.Max(0, cards.Length - 1) : hidden, _multiSuit);
         }
 
         /// <summary>
         /// Looks up to <paramref name="budget"/> positions ahead (without dealing from the stock) for the best
         /// one reachable, skipping positions in <paramref name="avoid"/>. Returns the moves there, and its score.
         /// </summary>
-        public (List<Move> Path, int Score) Search(int budget, Func<string, bool> avoid)
+        public (List<Move> Path, int Score) Search(int budget, Func<ulong, bool> avoid)
         {
-            var parents = new Dictionary<string, (Table? Parent, Move Move)> { [Key] = (null, default) };
-            var shapes = new HashSet<string> { Shape };
+            var parents = new Dictionary<ulong, (Table? Parent, Move Move)> { [Key] = (null, default) };
+            var shapes = new HashSet<ulong> { Shape };
             var queue = new PriorityQueue<(Table Table, int Depth), int>();
             queue.Enqueue((this, 0), -Score());
             Table best = this;
@@ -496,7 +523,7 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
         {
             if (m == DealRow) return (StockCell, DealRowCell);
             int from = Tableau(m.From, m.Depth);
-            int to = _cards[m.To].Length == 0 ? Tableau(m.To, 0) : Tableau(m.To, _cards[m.To].Length - 1);
+            int to = _cols[m.To].Cards.Length == 0 ? Tableau(m.To, 0) : Tableau(m.To, _cols[m.To].Cards.Length - 1);
             return (from, to);
         }
 
@@ -504,28 +531,31 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
         public int Score()
         {
             int score = _cleared * 400 - _stockRows * DealWorth;
-            for (int c = 0; c < Columns; c++)
+            // An empty column is a great help, but while rows are left to deal it has to be filled again first.
+            int empty = _stockRows == 0 ? 25 : _multiSuit ? 32 : -15;
+            foreach (var col in _cols) score += col.Cards.Length == 0 ? empty : col.Worth;
+            return score;
+        }
+
+        private static int ScoreOf(Column column, bool multiSuit)
+        {
+            var col = column.Cards;
+            int down = column.Down, score = -down * 30;
+            // Deep piles weigh more for each card, so that none is left buried to the end; a column with none left is free.
+            if (multiSuit && down > 0) score -= 22 + 2 * down * (down - 1);
+            // A single movable sequence can recover a space even after a deal.
+            if (multiSuit && down == 0 && column.RunStart == 0) score += 15;
+            int inSuit = 0;
+            for (int i = down + 1; i < col.Length; i++)
             {
-                var col = _cards[c];
-                score -= _down[c] * 30;
-                // Deep piles weigh more for each card, so that none is left buried to the end; a column with none left is free.
-                if (_multiSuit && _down[c] > 0) score -= 22 + 2 * _down[c] * (_down[c] - 1);
-                // An empty column is a great help, but while rows are left to deal it has to be filled again first.
-                if (col.Length == 0) { score += _stockRows == 0 ? 25 : _multiSuit ? 32 : -15; continue; }
-                // A single movable sequence can recover a space even after a deal.
-                if (_multiSuit && _down[c] == 0 && RunStart(c) == 0) score += 15;
-                int inSuit = 0;
-                for (int i = Math.Max(1, _down[c] + 1); i < col.Length; i++)
-                {
-                    bool follows = col[i] >= 0 && col[i - 1] >= 0 && Card.Rank(col[i]) == Card.Rank(col[i - 1]) - 1;
-                    inSuit = follows && Card.Suit(col[i]) == Card.Suit(col[i - 1]) ? inSuit + 1 : 0;
-                    if (!follows) continue;
-                    // One long run is worth more than two short ones: only a whole one leaves the table.
-                    score += inSuit == 0 ? 3 : _multiSuit ? 18 + 3 * inSuit : 10;
-                }
-                // A king heading a column has nothing to lose by sitting there.
-                if (_down[c] == 0 && col[0] >= 0 && Card.Rank(col[0]) == 13) score += 4;
+                bool follows = col[i] >= 0 && col[i - 1] >= 0 && Card.Rank(col[i]) == Card.Rank(col[i - 1]) - 1;
+                inSuit = follows && Card.Suit(col[i]) == Card.Suit(col[i - 1]) ? inSuit + 1 : 0;
+                if (!follows) continue;
+                // One long run is worth more than two short ones: only a whole one leaves the table.
+                score += inSuit == 0 ? 3 : multiSuit ? 18 + 3 * inSuit : 10;
             }
+            // A king heading a column has nothing to lose by sitting there.
+            if (down == 0 && col[0] >= 0 && Card.Rank(col[0]) == 13) score += 4;
             return score;
         }
     }
