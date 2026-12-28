@@ -5,6 +5,10 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 ## 2026-12-28
 
 - [x] **Orchard Echo for two** (2026-12-28): partners find 15 words together in 9, 10 or 11 turns, each seeing only their own side of the key. The partner can be a computer.
+- [x] **Alquerque, two against one** (2026-12-28). Medium and Hard now use a table of forced wins and reuse the board connections. Kolowis keeps its search. On seeds 301, 402, 502 and 731 (50 games each), draws fell from 133 to 92 on Medium and 148 to 118 on Hard. All but one old draw per level repeated a position. Of 77 and 70 two-against-one draws, 36 and 24 already had a forced win at the start of the last 50 moves. With seats swapped on the first 25 seeds of each batch, new against old won/lost/drew 57/39/104 and 36/25/139. After 27→20, forcing 13→27 gave O 162 Medium and 172 Hard wins in 200 each. Forcing 15→27 gave 156 and 164. The rest drew, so no defensive puzzle.
+
+- [x] **Firebreak, six stations** (2026-12-28). Rill counts as one. At six, choose a station on the map to move, including for Field shed. Old deals keep unlimited stations. Medium crews on Dry spell won 63, 25 and 7 of 200 games with two, three and four players respectively, both before and after (seeds 0 to 199). No crew reached six, so separate tests cover moving stations.
+
 - [x] **Mus, ten kings and six players** (2026-12-28): Eibar's two jokers, each fixed as a king or an ace when hands open, and two teams of three.
 - [x] **Mus, fresh cards went to the wrong hand** (2026-12-28): a discard replaced the next player's cards. New games are right; games already under way keep the old behaviour so that their moves replay the same.
 - [x] **Hanahuda, cutting and trading** (2026-12-28). Medium at every table and Hard with two or three players cut, deal to the field first and can trade a spare plain. Only the cutter remembers the last card.

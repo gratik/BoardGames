@@ -1,11 +1,24 @@
 @using BoardGames.App.Core.Services
 <div class="crew-controls">
-    @if (step is null)
+    @if (StationsLeft is int left)
+    {
+        <span>@(left == 0 ? "All six stations are in use." : left == 1 ? "One station is left." : $"{left} stations are left.")</span>
+    }
+    @if (Picking)
+    {
+        <strong>Tap the station to move on the map.</strong>
+        <button class="btn btn-sm btn-outline" @onclick="Cancel">Cancel</button>
+    }
+    else if (step is null)
     {
         @foreach (var group in Actions.GroupBy(Group))
         {
             var action = group.First();
-            if (group.Key == action.Label)
+            if (action.From == 403 && action.To >= FirebreakRules.Relocate)
+            {
+                <button class="btn btn-sm btn-outline" @onclick="() => PickStation.InvokeAsync(group.ToArray())">Move station</button>
+            }
+            else if (group.Key == action.Label)
             {
                 <button class="btn btn-sm @(action.Primary ? "btn-primary" : "btn-outline")" @onclick="() => Play.InvokeAsync(action)">@action.Label</button>
             }
@@ -18,18 +31,19 @@
     else
     {
         <strong>@(step == "Make a plan" ? "Choose the cards to spend" : step)</strong>
-        <button class="btn btn-sm btn-outline" @onclick="() => { step = null; target = -1; }">Cancel</button>
+        <button class="btn btn-sm btn-outline" @onclick="Cancel">Cancel</button>
         var choices = Actions.Where(a => Group(a) == step).ToArray();
         @if (choices.FirstOrDefault() is { From: 409 })
         {
+            bool move = choices[0].To >= FirebreakRules.Relocate;
             <select aria-label="Event town" @bind="target">
                 <option value="-1">Choose a town</option>
-                @foreach (var choice in choices.OrderBy(a => a.Label))
+                @foreach (var choice in choices.DistinctBy(a => FirebreakRules.Target(a.To)).OrderBy(a => a.Label))
                 {
-                    <option value="@choice.To">@choice.Label.Split(" → ")[^1]</option>
+                    <option value="@choice.To">@choice.Label.Split(" → ")[1]</option>
                 }
             </select>
-            <button class="btn btn-sm btn-primary" disabled="@(target < 0)" @onclick="() => Play.InvokeAsync(choices.Single(a => a.To == target))">Play event</button>
+            <button class="btn btn-sm btn-primary" disabled="@(target < 0)" @onclick="() => Confirm(choices, move)">@(move ? "Choose a station" : "Play event")</button>
         }
         else
         {
@@ -53,6 +67,21 @@
     [Parameter] public IReadOnlyList<GameAction> Actions { get; set; } = [];
     [Parameter] public EventCallback<GameAction> Play { get; set; }
     [Parameter] public string Report { get; set; } = "";
+    [Parameter] public int? StationsLeft { get; set; }
+    [Parameter] public bool Picking { get; set; }
+    [Parameter] public EventCallback<GameAction[]> PickStation { get; set; }
+
+    private Task Cancel()
+    {
+        step = null;
+        target = -1;
+        return PickStation.InvokeAsync([]);
+    }
+
+    private Task Confirm(GameAction[] choices, bool move) => move
+        ? PickStation.InvokeAsync(choices.Where(a => FirebreakRules.Target(a.To) == FirebreakRules.Target(target)).ToArray())
+        : Play.InvokeAsync(choices.Single(a => a.To == target));
+
     private int target = -1;
     // Only the confirmed choice is a move. The parent keys this menu by move
     // count so a replay, undo or another seat's event clears a pending choice.
@@ -64,6 +93,7 @@
         >= 420 => "Share a card",
         400 => "Fly by card",
         402 => "Station shuttle",
+        403 when a.To >= FirebreakRules.Relocate => "Move station",
         409 when a.To >= 1000 => a.Label.Split(" → ")[0],
         _ => a.Label
     };
