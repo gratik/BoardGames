@@ -91,4 +91,18 @@ public class CvcSchedulerTests
         await Settle();
         Assert.Equal(1, runs);
     }
+
+    [Fact]
+    public void ManyCallersAtOnce_NeverTripOverEachOther()
+    {
+        // A move that schedules the next one while the page stops the game: the second to cancel found a disposed source.
+        var scheduler = new CvcScheduler();
+        var failure = Record.Exception(() => Parallel.For(0, 40_000, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
+        {
+            if (i % 2 == 0) scheduler.Schedule(60_000, () => Task.CompletedTask);
+            else scheduler.Cancel();
+        }));
+        scheduler.Cancel();
+        Assert.Null(failure);
+    }
 }
