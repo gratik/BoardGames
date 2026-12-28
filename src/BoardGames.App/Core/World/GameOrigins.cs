@@ -95,6 +95,7 @@ public static class GameOrigins
         O(GameType.NineMensMorris, "Rome to medieval England", "Over 2,000 years", -100, "IT", "IT GB IE FR DE NL BE AT CH DK SE NO ES"),
         O(GameType.Concentration, "Britain", "Early 1900s", 1900, "GB"),
         O(GameType.PegSolitaire, "France", "1697", 1697, "FR", exact: true),
+        O(GameType.TrenteEtQuarante, "France", "By 1694", 1694, "FR", played: "MC IT"),
         O(GameType.Farkle, "France and North America", "1700s", 1750, "FR US", "FR US CA"),
         O(GameType.ShutTheBox, "England", "Pubs of the 1960s", 1960, "GB", "GB FR US"),
         O(GameType.LAttaque, "France", "1909", 1909, "FR", exact: true),

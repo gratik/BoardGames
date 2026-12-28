@@ -33,6 +33,7 @@ window.bgAmbience = (function () {
         Chkobba: 'shore',
         Casino: 'shore',
         PiDeng: 'garden',
+        TrenteEtQuarante: 'room',
         Durak: 'fireside',
         Zsir: 'room',
         Murlan: 'room',

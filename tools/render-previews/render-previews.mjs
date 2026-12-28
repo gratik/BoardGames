@@ -20,7 +20,7 @@ const WIDTH = 640, HEIGHT = 360;
 const DEALT = new Set(['Kharbga', 'Firebreak', 'Hanahuda', 'Lafo', 'Tika', 'KoiKoi', 'EchoCave', 'OrchardEcho', 'Muddle', 'BlackthornManor', 'Continents', 'Landfall', 'BranchLines', 'MarketTown',
     'Picnic', 'SneezingDragons', 'Whispers', 'Wordweave', 'TileRummy', 'Okey101', 'RemiEtalat', 'Tilewright', 'Smallholding', 'Motley', 'Lapidary', 'Sueca', 'Konter', 'Botifarra', 'Kwin',
     'Mus', 'Truco', 'Tarneeb', 'Briscola', 'Zole', 'Skat', 'Marias', 'Jass', 'FiveHundred', 'Tarok', 'Scopa', 'Chkobba',
-    'Casino', 'PiDeng', 'Durak', 'Zsir', 'Murlan', 'TienLen', 'DouDizhu', 'Cornerstones', 'Highstead', 'Timberstack', 'TurnToStone',
+    'Casino', 'PiDeng', 'TrenteEtQuarante', 'Durak', 'Zsir', 'Murlan', 'TienLen', 'DouDizhu', 'Cornerstones', 'Highstead', 'Timberstack', 'TurnToStone',
     'Okey', 'Remi', 'YutNori', 'Sho', 'Tab', 'Dominoes', 'Klondike', 'FreeCell', 'Spider', 'Pyramid',
     'Golf', 'CrazyEights', 'GinRummy', 'Cribbage', 'Hearts', 'Whist', 'Mahjong', 'MahjongSolitaire', 'Yacht', 'Fourfold',
     'Sprouts',

@@ -1369,6 +1369,15 @@ public static class TutorialCatalog
             Say("Each time, the pile turns up a card that takes one too. If it has a choice, you make it."),
             Say("Only red cards score: numbers their number, court cards 10, an ace 20, or 30 with a red nine. The higher total wins. " + Finish),
         ]),
+        new(GameType.TrenteEtQuarante,
+        [
+            Say("Two rows of cards are laid, one for Black and one for Red, each until it comes to more than 30. The lower row wins, and you bet on which it will be."),
+            Do("First open the table: press the button.", 100007, 899),
+            Do("Rouge is a bet on Red's row, Noir on Black's. Click Rouge to put ten counters on it.", -1, 60),
+            Say("Couleur wins if the very first card has the colour of the winning row, and Inverse if it hasn't. You may bet on one of these as well."),
+            Do("Press Done. When everybody has bet, the cards are laid.", 10020, 0),
+            Say("If both rows come to 31, all bets are barred: take half back, or wait for the next deal. The most counters after the last deal wins. " + Finish),
+        ]),
         new(GameType.Durak,
         [
             Say("Get rid of your cards. The last player holding any is the fool."),

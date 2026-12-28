@@ -1,0 +1,1 @@
+- New: Trente et quarante, the card game of Monte Carlo's casino, for two to four and for counters only. Every country on the world map now has a game

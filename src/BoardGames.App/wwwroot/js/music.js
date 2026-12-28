@@ -228,6 +228,7 @@ window.bgMusic = (function () {
         Chkobba: 'andalus',
         Casino: 'ragtime',
         PiDeng: 'gamelan',
+        TrenteEtQuarante: 'ragtime',
         Durak: 'polder',
         Zsir: 'polder',
         Murlan: 'andalus',

@@ -169,6 +169,8 @@ public static class WorldTour
                 "Also called Pelmanism, after the Pelman Institute, a London school of memory training whose adverts were everywhere before the First World War."),
             new(GameType.PegSolitaire, "France", "1697",
                 "A puzzle of Louis XIV's court: a 1697 engraving shows the Princess of Soubise with the board beside her, and a Paris magazine printed its rules that year."),
+            new(GameType.TrenteEtQuarante, "France and Monaco", "By 1694",
+                "Two rows of cards and a bet on the lower one. The casino of Monte Carlo still publishes its rules; here it is played for counters only."),
             new(GameType.Farkle, "France and North America", "1700s",
                 "A folk dice game of many names (Dix Mille, Ten Thousand, Zilch, Greed); dice and rules for it were dug up at Fort de Chartres, a French fort in Illinois."),
             new(GameType.ShutTheBox, "England", "Pubs of the 1960s",

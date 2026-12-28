@@ -11,7 +11,7 @@ Research of 28 December 2026 for Micronesia, Kiribati, Laos, Monaco, the Marshal
 | Chad | Dara (*sidjé*) | Certain | Board and placing certain, the rest unknown | Counted |
 | Timor-Leste | Kalik | Certain | Good | Built, hole model for individuals |
 | Vanuatu | Tika | Certain | Core certain, details missing | Built for two parties |
-| Monaco | Trente et quarante | Certain, as a casino game | Certain | Waits for Barry's answer |
+| Monaco | Trente et quarante | Certain, as a casino game | Certain | Built, for counters only |
 | Laos | Pi deng | One family's account | Fair | Built, as Pi Deng |
 
 "Certain" means that a source we read says so in plain words.
@@ -66,7 +66,7 @@ Suggested, to be called our choice: three or four reeds each, thrown in turn; on
 
 ## Monaco: Trente et quarante
 
-**Don't build before Barry has answered**: it is a French casino game, not a folk game of Monaco. No game of Monaco's own was found; the Comité des Traditions names only the *pignata*.
+Built on 28 December 2026, after Barry said yes to a casino game with play chips only. It is a French casino game, not a folk game of Monaco. No game of Monaco's own was found; the Comité des Traditions names only the *pignata*.
 
 **Source:** the casino's own rules: <https://asset.montecarlosbm.com/2018-09/rules-of-game-30-et-40-EN_2.pdf>.
 
@@ -76,7 +76,7 @@ Suggested, to be called our choice: three or four reeds each, thrown in turn; on
 4. Equal totals: nobody wins or loses, except at 31 each (*31 après*). Then bets are barred: the player takes back half, or waits for the next deal, and a bet that wins is set free.
 5. Bets can be insured against 31 après for 1% of the bet, from 100 euros.
 
-Not in the source: what happens if a barred bet meets a second 31 après (our choice needed). Play for counters only, never money.
+Not in the source: what happens if a barred bet meets a second 31 après; in our game its owner chooses again. Ours is played for counters only, never money. The first card of all decides Couleur and Inverse, as the casino prints it; Wikipedia goes by the first card of the winning row.
 
 ## Laos: Pi deng
 
