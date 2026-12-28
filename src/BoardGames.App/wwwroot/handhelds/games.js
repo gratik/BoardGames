@@ -12,5 +12,11 @@ import fortyWinks from './games/forty-winks.js';
 import lowTide from './games/low-tide.js';
 import sealOfApproval from './games/seal-of-approval.js';
 import rainbowsEnd from './games/rainbows-end.js';
+import dandelionDrop from './games/dandelion-drop.js';
+import shortOrder from './games/short-order.js';
 
-export const GAMES = [flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol, dripDripDuck, pieceOfCake, fortyWinks, lowTide, sealOfApproval, rainbowsEnd];
+export const GAMES = [
+    flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
+    dripDripDuck, pieceOfCake, fortyWinks, lowTide, sealOfApproval, rainbowsEnd,
+    dandelionDrop, shortOrder,
+];

@@ -31,6 +31,8 @@ public static class HandheldCatalog
         new("low-tide", "Low Tide", "Every wave leaves a shell. Be somewhere else, then be there first."),
         new("seal-of-approval", "Seal of Approval", "A plank on a nose, fish for the pup, and gulls who also drop boots."),
         new("rainbows-end", "Rainbow’s End", "One sun, one cloud and five flowers with opinions about the weather."),
+        new("dandelion-drop", "Dandelion Drop", "Mice under dandelion clocks, a frog in a walnut shell and a pond with a pike in it."),
+        new("short-order", "Short Order", "One frying pan, breakfast in the air and a heron at the window."),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>

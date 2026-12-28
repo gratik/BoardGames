@@ -85,9 +85,7 @@ One screen, two or four buttons:
 - [ ] **Judge** (1980): two players, higher number attacks and lower flees
 - [ ] **Helmet** (1981): dash to the house between falling tools
 - [ ] **Lion** (1981): keep the lions in the cage
-- [ ] **Parachute** (1981): catch the jumpers in the boat
 - [ ] **Popeye** (1981): catch what is thrown, dodge the punches
-- [ ] **Chef** (1981): keep the food flipping
 - [ ] **Turtle Bridge** (1982): cross on diving turtles
 - [ ] **Fire Attack** (1982): defend the fort on all sides
 - [ ] **Snoopy Tennis** (1982): hit the ball back from three heights
