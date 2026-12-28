@@ -1,0 +1,1 @@
+- New: Yoté games can be reviewed for mistakes after they finish

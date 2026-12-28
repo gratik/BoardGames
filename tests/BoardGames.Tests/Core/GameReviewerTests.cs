@@ -79,6 +79,7 @@ public class GameReviewerTests
     [InlineData(GameType.Shogi, true)]       // promoting is a button, which the search presses too
     [InlineData(GameType.Mancala, true)]
     [InlineData(GameType.Bao, false)]        // a turn of several choices
+    [InlineData(GameType.Yote, true)]
     [InlineData(GameType.KnowYourOnions, false)] // a quiz
     public void Supports_OnlyGamesItCanJudge(GameType game, bool supported) => Assert.Equal(supported, GameReviewer.Supports(game));
 
@@ -181,6 +182,121 @@ public class GameReviewerTests
         Assert.Equal("a box", review.Cost);
         var elsewhere = rules.GetValidDestinations(board, -1, Player.X).Last();
         Assert.Null(new GameReviewer(rules) { TimeLimit = Patient }.ReviewMove(2, board, Player.X, (-1, elsewhere)));
+    }
+
+    // ── Yoté: a jump and the second piece it takes are one turn ─────
+
+    /// <summary>X to move; squares as the game writes them, a1 at the bottom left.</summary>
+    private static Board Yote(int xHand, string x, int oHand, string o)
+    {
+        var board = new Board(new BoardConfiguration(YoteRules.Size, YoteRules.Size));
+        foreach (var (p, hand, squares) in new[] { (Player.X, xHand, x), (Player.O, oHand, o) })
+        {
+            if (hand > 0) { board.MakeMove(YoteRules.HandOf(p), p, PieceType.Pawn); board.SetCount(YoteRules.HandOf(p), hand); }
+            foreach (var square in squares.Split(' ')) board.MakeMove(YoteSq(square), p, PieceType.Pawn);
+        }
+        return board;
+    }
+
+    private static int YoteSq(string square) => YoteRules.Cell('5' - square[1], square[0] - 'a');
+
+    private static MoveReview? ReviewYote(Board board, int from, int to) =>
+        new GameReviewer(new YoteRules()) { TimeLimit = Patient }.ReviewMove(0, board, Player.X, (from, to));
+
+    private static MoveReview? ReviewYote(Board board, string from, string to) => ReviewYote(board, YoteSq(from), YoteSq(to));
+
+    [Fact]
+    public void Yote_TheFirstPiecePlaced_IsNoMistake()
+    {
+        var board = new Board(new BoardConfiguration(YoteRules.Size, YoteRules.Size));
+        new YoteRules().InitializeBoard(board);
+        Assert.Null(ReviewYote(board, YoteRules.HandX, YoteSq("c3")));
+    }
+
+    [Fact]
+    public void Yote_AJumpAndItsSecondPiece_WinInOneTurn()
+    {
+        // a3 jumps b3 and takes e5, the last two.
+        var board = Yote(5, "a3 f1", 0, "b3 e5");
+        Assert.Null(ReviewYote(board, "a3", "c3"));
+        var review = ReviewYote(board, "a3", "a4")!;
+        Assert.Equal((ReviewVerdict.MissedWin, 1, "a3×c3"), (review.Verdict, review.WinIn, review.Better));
+    }
+
+    [Fact]
+    public void Yote_TwoWholeCaptures_WinInTwoTurns()
+    {
+        // Three edge pieces can each jump, and none can be jumped. Two of the four go now; one of the other two moves away, and the last jump takes both.
+        var board = Yote(5, "a5 a3 f1", 0, "b5 b3 e1 f3");
+        var review = ReviewYote(board, YoteRules.HandX, YoteSq("d4"))!;
+        Assert.Equal((ReviewVerdict.MissedWin, 2), (review.Verdict, review.WinIn));
+    }
+
+    [Fact]
+    public void Yote_AMissedCapture_IsTwoPieces()
+    {
+        // From the edge a3 can't be jumped back, and b3 can walk away.
+        var board = Yote(5, "a3 f1", 5, "b3 e5");
+        var review = ReviewYote(board, "f1", "f2")!;
+        Assert.Equal((ReviewVerdict.MissedGain, "2 pieces", "a3×c3"), (review.Verdict, review.Cost, review.Better));
+        Assert.Null(ReviewYote(board, "a3", "c3"));
+    }
+
+    [Fact]
+    public void Yote_StandingWhereItCanBeJumped_LosesTwoPieces()
+    {
+        var review = ReviewYote(Yote(5, "c3", 5, "e3"), "c3", "d3")!;
+        Assert.Equal((ReviewVerdict.Loss, "2 pieces"), (review.Verdict, review.Cost));
+    }
+
+    [Fact]
+    public void Yote_AReplyThatWinsWithItsSecondPiece_IsABlunder()
+    {
+        // e3 jumps d3 and takes the last one from the hand.
+        var review = ReviewYote(Yote(1, "c3", 5, "e3"), "c3", "d3")!;
+        Assert.Equal((ReviewVerdict.Blunder, "e3×c3"), (review.Verdict, review.Threat));
+    }
+
+    [Fact]
+    public void Yote_TheSecondPiece_IsJudgedToo()
+    {
+        // e1 is about to jump d1 (f1 stops d1 from jumping it), so it is the one to take.
+        var board = Yote(5, "a3 d1", 5, "b3 e1 f1");
+        Assert.Null(ReviewYote(board, "a3", "c3"));
+        new YoteRules().ExecuteMove(board, YoteSq("a3"), YoteSq("c3"), Player.X);
+        Assert.Null(ReviewYote(board, "c3", "e1"));
+        var review = ReviewYote(board, YoteSq("c3"), YoteRules.HandO)!;
+        Assert.Equal((ReviewVerdict.Loss, "2 pieces", "and e1"), (review.Verdict, review.Cost, review.Better));
+    }
+
+    [Fact]
+    public void Yote_AnEvenExchange_IsNoMistake()
+    {
+        // d3 and c4 both guard c3: the jump takes one of them, and the other jumps back.
+        var board = Yote(5, "a3", 5, "b3 d3 c4");
+        Assert.Null(ReviewYote(board, "a3", "c3"));
+    }
+
+    [Theory, InlineData(1), InlineData(2), InlineData(3)]
+    public void Yote_WholeGames_EasySlipsMoreThanMedium(int seed)
+    {
+        var rules = new YoteRules(new Random(seed));
+        var board = new Board(new BoardConfiguration(YoteRules.Size, YoteRules.Size));
+        rules.InitializeBoard(board);
+        List<int> history = [];
+        List<Player> movers = [];
+        List<Board> positions = [];
+        for (int k = 0; k < 300 && rules.CheckResult(board) == GameResult.InProgress; k++)
+        {
+            var mover = YoteRules.ToMove(board);
+            int move = rules.ChooseAiMove(board, mover, mover == Player.X ? Difficulty.Medium : Difficulty.Easy)!.Value;
+            positions.Add(board.Clone()); history.Add(move); movers.Add(mover);
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, mover);
+        }
+        Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
+        var found = new GameReviewer(rules) { TimeLimit = Patient }.Review(history, movers, i => (positions[i], movers[i]));
+        int medium = found.Count(r => r.Mover == Player.X), easy = found.Count - medium;
+        Assert.True(easy > medium, $"Easy {easy}, Medium {medium}");
     }
 
     [Fact]

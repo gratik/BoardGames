@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Game review for Yoté** (2026-12-28): a jump and the second piece it takes count as one turn, and the choice of second piece is judged as well.
 - [x] **Picnic, the spoon** (2026-12-28): it asks the others for a card, after the publisher's rules, with a menu that has it. Which exact card and whose spoon goes first are the app's choices.
 
 ## 2026-12-27

@@ -108,6 +108,7 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         [GameType.Kolowis] = Pieces(Material(_ => 100), "a piece", "pieces", 3),
         [GameType.Fanorona] = Pieces(Material(_ => 100), "a piece", "pieces"),
         [GameType.Surakarta] = Pieces((_, b, p) => 100 * (SurakartaRules.Pieces(b, p) - SurakartaRules.Pieces(b, Other(p))), "a piece", "pieces"),
+        [GameType.Yote] = Pieces(YotePieces, "a piece", "pieces", 3),
         [GameType.HasamiShogi] = Pieces(SandwichMen, "a piece", "pieces"),
         [GameType.MakYek] = Pieces(SandwichMen, "a piece", "pieces"),
         [GameType.Overboard] = Pieces((_, b, p) => 100 * (OverboardRules.Lost(b, Other(p)) - OverboardRules.Lost(b, p)), "a marble", "marbles"),
@@ -150,6 +151,10 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         [GameType.Threeways] = ForcedOnly(4),
         [GameType.Sprouts] = ForcedOnly(4),
     };
+
+    /// <summary>Pieces on the board and in hand. After a jump the second piece counts as taken already: it can't be refused.</summary>
+    private static int YotePieces(IGameRules rules, Board b, Player p) =>
+        100 * (YoteRules.Total(b, p) - YoteRules.Total(b, Other(p)) + (YoteRules.Remover(b) < 0 ? 0 : YoteRules.ToMove(b) == p ? 1 : -1));
 
     private static ReviewScale Pieces(Func<IGameRules, Board, Player, int> score, string one, string many, int depth = 2) =>
         new(score, 100, v => Count(v, 100, one, many), depth);

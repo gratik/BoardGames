@@ -71,9 +71,8 @@ public sealed class GameReviewer(IGameRules rules)
         // Hidden information.
         GameType.OrchardEcho, GameType.Battleship, GameType.CodeBreaker, GameType.Dominoes, GameType.CrazyEights, GameType.GinRummy, GameType.Cribbage, GameType.Hearts, GameType.Whist, GameType.Spades, GameType.Baloot, GameType.Belot, GameType.Mahjong,
         GameType.KoiKoi, GameType.Hanahuda,
-        // Two moves to a turn (a queen, then its arrow; a jump, then the second piece taken):
-        // "a win in two moves" would count half-turns.
-        GameType.Amazons, GameType.Yote, GameType.Highstead,
+        // Two moves to a turn (a queen, then its arrow): "a win in two moves" would count half-turns.
+        GameType.Amazons, GameType.Highstead,
         // More than two players, or no win until the end (scored).
         GameType.ChineseCheckers, GameType.Go, GameType.Bao, GameType.Omweso,
         // A quiz: the questions decide it.
@@ -311,7 +310,7 @@ public sealed class GameReviewer(IGameRules rules)
         var children = moves.Select(m => (Move: m, After: Play(b, m, next))).Select(m => (m.Move, m.After, Score: scale.Score(rules, m.After, me)));
         List<((int From, int To) Move, Board After, int Score)> line;
         int best = mine ? -Everything : Everything;
-        if (depth <= 0)
+        if (depth <= 0 && !MidTurn(b))
         {
             var all = children.ToList();
             line = all.Where(c => mine ? c.Score >= still + scale.Margin : c.Score <= still - scale.Margin).ToList();
@@ -358,6 +357,9 @@ public sealed class GameReviewer(IGameRules rules)
         return list;
     }
 
+    /// <summary>Half-way through a turn of two moves: Yoté's jump, with the second piece still to take.</summary>
+    private bool MidTurn(Board b) => rules.Type == GameType.Yote && YoteRules.Remover(b) >= 0;
+
     private static Player Other(Player p) => p == Player.X ? Player.O : Player.X;
     private static GameResult WinFor(Player p) => p == Player.X ? GameResult.XWins : GameResult.OWins;
 
@@ -379,12 +381,12 @@ public sealed class GameReviewer(IGameRules rules)
         return copy;
     }
 
-    /// <summary>Whether playing <paramref name="m"/> forces a win within <paramref name="left"/> of the learner's moves.</summary>
+    /// <summary>Whether playing <paramref name="m"/> forces a win within <paramref name="left"/> of the learner's turns.</summary>
     private bool WinsWith(Board b, Player learner, (int From, int To) m, int left)
     {
         var after = Play(b, m, learner);
         var (result, next) = After(after, learner);
-        return result == WinFor(learner) || result == GameResult.InProgress && Wins(after, next, learner, left - 1);
+        return result == WinFor(learner) || result == GameResult.InProgress && Wins(after, next, learner, MidTurn(after) ? left : left - 1);
     }
 
     private bool Wins(Board b, Player mover, Player learner, int left)
@@ -407,13 +409,24 @@ public sealed class GameReviewer(IGameRules rules)
     {
         var after = Play(b, m, mover);
         var (result, next) = After(after, mover);
+        if (MidTurn(after))
+        {
+            // The turn isn't over: it's lost only if every way to finish it is.
+            string? threat = null;
+            foreach (var second in Moves(after, mover))
+                if ((threat = ThreatAfter(after, mover, second)) is null) break;
+            return threat;
+        }
         if (result != GameResult.InProgress || next == mover) return null;
         foreach (var reply in Moves(after, next))
-        {
-            var end = Play(after, reply, next);
-            if (rules.CheckResult(end, mover) == WinFor(next)) return Describe(after, reply, next);
-        }
+            if (WinsThisTurn(after, next, reply)) return Describe(after, reply, next);
         return null;
+    }
+
+    private bool WinsThisTurn(Board b, Player p, (int From, int To) m)
+    {
+        var end = Play(b, m, p);
+        return rules.CheckResult(end, Other(p)) == WinFor(p) || MidTurn(end) && Moves(end, p).Any(second => WinsThisTurn(end, p, second));
     }
 
     private int Score(Board b, Player mover, (int From, int To) m) => rules.HeuristicEvaluate(Play(b, m, mover), mover);
