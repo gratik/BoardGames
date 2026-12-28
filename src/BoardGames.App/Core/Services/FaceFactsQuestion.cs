@@ -75,6 +75,8 @@ public readonly record struct FaceFactsQuestion(int First, bool NotFirst = false
         Eyes = Start("(blue|brown) eye[sd]|eyes(?: are)?( not)? (blue|brown)"), Nose = Start("(big|large|small) nose|nose(?: is)?( not)? (big|large|small)"),
         Letter = Start("(?:(?:first letter|initial)(?: of (?:their|his|her|the) name)?(?: is)?( not)?|name( not)? (?:begins?|starts?) with)(?: the letter)? ([a-z])(?: or ([a-z])$)?"),
         AsksIfNot = new("^(?:dont|doesnt|isnt|arent|havent|hasnt) (?:they|he|she|it|the|their|his|her)\\b");
+    /// <summary>A second question in full after the "or", which a "not" in the first can't reach.</summary>
+    private static readonly Regex AsksAgain = new("\\bor (?:do|does|are|is) (?:they|he|she|it|the|their|his|her)\\b");
     private static int? Tinted(Group word) => word.Success ? Hair[word.Value] : null;
     private static Regex Start(string words) => new($@"\G(?:{words})(?![a-z0-9])", RegexOptions.CultureInvariant);
 
@@ -147,7 +149,7 @@ public readonly record struct FaceFactsQuestion(int First, bool NotFirst = false
             : not || lastJoin.Length > 0 ? "Something is missing at the end."
             : neither != (join == "nor") ? "Say \"neither\" with \"nor\", such as \"neither a hat nor glasses\"."
             : facts.Count == 2 && facts[0].Fact == facts[1].Fact ? "That asks about the same thing twice."
-            : join == "or" && facts[0].Said && !facts[1].Said ? "Say \"no\" or \"not\" with each thing, so that I know which you mean."
+            : join == "or" && facts[0].Said && !facts[1].Said && !AsksAgain.IsMatch(s) ? "Say \"no\" or \"not\" with each thing, so that I know which you mean."
             : "");
         if (problem.Length > 0) return null;
         return facts.Count == 1 ? new(facts[0].Fact, !facts[0].Is) : new(facts[0].Fact, !facts[0].Is, facts[1].Fact, !facts[1].Is, join != "or");

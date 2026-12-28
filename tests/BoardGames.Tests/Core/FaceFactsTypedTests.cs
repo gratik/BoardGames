@@ -172,8 +172,6 @@ public class FaceFactsTypedTests
         for (int code = 0; code < Q.Codes; code++)
         {
             var q = Q.FromCode(code);
-            // "Not this, or that" is refused when typed, since it is mostly meant otherwise.
-            if (q is { NotFirst: true, NotSecond: false, Both: false, Second: >= 0 }) continue;
             Assert.Equal(q, Q.TryRead(q.Words, out _));
         }
     }
