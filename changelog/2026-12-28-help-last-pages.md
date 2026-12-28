@@ -1,0 +1,4 @@
+- Fixed: in Ouk Chatrang a position no longer counts as repeated if the king could still leap the first time and can't now
+- Better: Motley's help tells what happens when the bag runs low and when everyone passes, and Mind the Teeth's how the Hard computer thinks with three or four players
+- Fixed: the help of Take the Brain said that Brains ignore the arrows; they follow them, as the lesson says, and a Ninny is only promoted if you have lost a Numskull
+- Better: small corrections to the help of Tic-Tac-Toe, Focus, Hedgerow, Chamgonu and Senterej

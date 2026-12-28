@@ -576,11 +576,13 @@ public static class TutorialCatalog
         ]),
         new(GameType.Picnic,
         [
-            Say("Everyone holds a hand of food. You all pick one card in secret, show them together, and pass the rest on to the next player. The chart in the middle says what each thing is worth."),
+            Say("Two to six can play. Everyone holds a hand of food. You all pick one card in secret, show them together, and pass the rest on to the next player. The chart in the middle says what each thing is worth."),
             Do("First deal the cards: press the button.", 100007, 575),
             Play("Click the card you want to keep. The others pick too, all the picks are laid on the blankets, and you get a new hand with one card fewer."),
             Say("Some things only count in sets: two sandwiches, three pieces of cheese. Others are a race, like the lemonade. Watch what the others collect."),
             Say("Pies count only after the third round: most pies gain six points, fewest lose six. With two players, nobody loses any."),
+            Say("With six players you get eight cards each. The pack is shuffled each round. The top three lemonade scores earn six, four and two points."),
+            Say("There are nine menus. On the Shopping list menu, a list lets you choose one of four cards in secret. The others go back."),
             Say("There are three rounds, and the most points win. " + Finish),
         ]),
         new(GameType.Lapidary,
@@ -831,7 +833,7 @@ public static class TutorialCatalog
         ]),
         new(GameType.Focus,
         [
-            Say("You play Red and move first. Every square starts with one piece; a stack belongs to whoever's piece is on top."),
+            Say("You play Red and move first. The middle 6×6 squares start with one piece each; a stack belongs to whoever's piece is on top."),
             Play("Pick one of your pieces and move it one square onto a neighbouring piece: it goes on top, so you now control a stack of two."),
             Say("A stack moves as many squares as pieces you take off its top: two pieces go two squares. Over five high, the bottom pieces come off: yours to your reserve, Green's captured."),
             Play("Make another move. A reserve piece, once you have one, can be dropped on any square instead."),

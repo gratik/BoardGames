@@ -35,7 +35,7 @@ public sealed partial class HomeViewModel
 
     public void HandleHintRequested()
     {
-        if (Mode != GameMode.PvC || SelectedGame.KeepsHandsPrivate(Variant) && _engine.CurrentPlayer != HumanSide || _engine.Result != GameResult.InProgress || !HintsOffered)
+        if (Mode != GameMode.PvC || (SelectedGame == GameType.Picnic || SelectedGame.KeepsHandsPrivate(Variant)) && _engine.CurrentPlayer != HumanSide || _engine.Result != GameResult.InProgress || !HintsOffered)
             return;
 
         // Against an Easy computer the advice still has to be good: Easy plays at random.
@@ -45,7 +45,9 @@ public sealed partial class HomeViewModel
         var (from, to) = (move / 10000 - 1, move % 10000);
         HintIndex = SelectedGame == GameType.Firebreak && from != -1 ? FirebreakRules.TurnCellOf(board) : SelectedGame == GameType.Picnic && from >= 0 && from < board.CellCount ? from : to % board.CellCount;
         _hintFrom = from >= 0 && from < board.CellCount && from != HintIndex ? from : null;
-        (HintMove, HintExplanation) = new HintExplainer(_engine.Rules).Explain(board, player, from, to, InCheck);
+        (HintMove, HintExplanation) = SelectedGame == GameType.Picnic && to is >= PicnicRules.Offer and < PicnicRules.Offer + 4
+            ? new HintText("Choose the marked card.", "The others go back.")
+            : new HintExplainer(_engine.Rules).Explain(board, player, from, to, InCheck);
         UsedHint = true;
         NotifyStateChanged();
     }

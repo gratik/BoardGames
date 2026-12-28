@@ -66,6 +66,9 @@ public static class PieceVisibility
         Player humanSide = Player.X,
         int variant = 0)
     {
+        if (game == GameType.Picnic && index is >= PicnicRules.Offer and < PicnicRules.Offer + 4)
+            return owner != Player.None && mode != GameMode.CvC && owner == Viewer(mode, currentPlayer, humanSide)
+                && (mode != GameMode.PvP || result == GameResult.InProgress);
         if (owner == Player.None) return true;
         if (game == GameType.Knockabout && variant == KnockaboutRules.IslandVariant)
             return KnockaboutRules.IsIslandHand(index)
