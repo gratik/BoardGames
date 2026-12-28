@@ -35,6 +35,9 @@ public class TrucoMineiroTests
     }
 
     [Fact]
+    public void TwoOrFourPlay() => Assert.Equal([2, 4], GameCatalog.Get(GameType.Truco).PlayerCountsFor(Mineiro)!);
+
+    [Fact]
     public void TheWholeCardOrderIsFixed()
     {
         var t = Deal();
