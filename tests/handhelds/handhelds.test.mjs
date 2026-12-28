@@ -266,3 +266,66 @@ test('Flea Circus: straight across in Game A, from both sides and back again in 
     assert.deepEqual([...seen.a], ['012']);
     for (const way of ['012', '210', '0', '2', '010', '212', '01212']) assert.ok(seen.b.has(way), way);
 });
+
+test('Jam Raid: the last step scores 2, the one before 1, and in Game B that one comes back', () => {
+    for (const mode of ['a', 'b']) {
+        const game = named('jam-raid', mode, 1);
+        game.raiders = [{ corner: 'ul', step: 3 }, { corner: 'lr', step: 3 }, { corner: 'll', step: 2 }];
+        game.press('ul');
+        assert.equal(game.score, 2);
+        game.press('ll');
+        assert.equal(game.score, 2, 'two steps off is out of reach');
+        game.press('lr');
+        assert.equal(game.score, mode === 'a' ? 3 : 2);
+        const back = game.raiders.find((r) => r.corner === 'lr');
+        assert.ok(mode === 'a' ? !back : back.step < 3);
+        assert.equal(game.water, 0);
+        game.raiders.push({ corner: 'ur', step: 3 });
+        game.press('ur');
+        assert.ok(game.raiders.some((r) => r.corner === 'ur'), 'an empty can wets nobody');
+    }
+});
+
+test('Jam Raid: a raider still on the last step at the beat takes a jar', () => {
+    const game = named('jam-raid', 'a', 1);
+    game.raiders = [{ corner: 'ur', step: 3 }];
+    game.update(2000);
+    assert.equal(game.misses, 1);
+    assert.deepEqual(game.missed, ['raider-ur-3', 'jar-ur']);
+});
+
+test('Goats to Bed: goats go end to end in Game A, and some turn halfway in Game B', () => {
+    for (const mode of ['a', 'b']) {
+        let halfway = 0;
+        for (let seed = 1; seed <= 40; seed++) {
+            const game = named('goats-to-bed', mode, seed);
+            const setOff = game.setOff.bind(game);
+            game.setOff = (goat) => {
+                const from = goat.path[0];
+                setOff(goat);
+                if (!goat.bed && goat.path.at(-1) === from) halfway++;
+                assert.ok(goat.path.every((c, k) => Math.abs(c - (goat.path[k - 1] ?? from)) <= 1), 'no jumps');
+            };
+            for (let ms = 0; ms < 60_000 && !game.over; ms += 10) {
+                game.update(10);
+                const advice = game.advise();
+                if (advice && ms % 150 === 0) game.press(advice);
+            }
+        }
+        assert.equal(halfway > 0, mode === 'b');
+    }
+});
+
+test('Goats to Bed: a tired goat lies down for 5, and no pillow is a miss', () => {
+    const game = named('goats-to-bed', 'a', 1);
+    game.goats = [{ row: 0, path: [0], turns: 1, safe: false }];
+    game.rest = 99;
+    game.turnBack();
+    assert.equal(game.score, 1);
+    for (let k = 0; k < 2; k++) game.beat();
+    assert.equal(game.score, 6);
+    assert.ok(game.lit().includes('asleep-0') && game.goats.length === 0);
+    game.goats = [{ row: 2, path: [4], turns: 3, safe: false }];
+    game.beat();
+    assert.deepEqual([game.misses, game.missed], [1, ['out-r-2']]);
+});

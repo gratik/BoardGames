@@ -13,8 +13,11 @@ import dandelionDrop from './games/dandelion-drop.js';
 import shortOrder from './games/short-order.js';
 import hippoPost from './games/hippo-post.js';
 import fleaCircus from './games/flea-circus.js';
+import jamRaid from './games/jam-raid.js';
+import goatsToBed from './games/goats-to-bed.js';
 
 export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
     dripDripDuck, pieceOfCake, fortyWinks, dandelionDrop, shortOrder, hippoPost, fleaCircus,
+    jamRaid, goatsToBed,
 ];

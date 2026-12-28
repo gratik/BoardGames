@@ -1,0 +1,2 @@
+- New: Jam Raid, a handheld: a rabbit with a watering can guards the jam in the treehouse
+- New: Goats to Bed, a handheld: turn three lively goats back with a pillow until they fall asleep
