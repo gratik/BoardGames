@@ -274,11 +274,12 @@ public class OrchardPartnersTests(Xunit.Abstractions.ITestOutputHelper output)
         for (int seed=0;seed<40;seed++)
         {
             var b=Deal(seed);
-            while (rules.CheckResult(b)==GameResult.InProgress)
+            for (int turn=0;turn<9;turn++)
             {
-                var p=R.ToAct(b);
-                int a=rules.ChooseAiMove(b,p,Difficulty.Medium)!.Value;
+                int a=rules.ChooseAiMove(b,R.ToAct(b),Difficulty.Medium)!.Value;
                 Move(b,a/10000-1,a%10000);
+                // The partner misses every time, so every clue stays open.
+                Move(b,-1,rules.GetValidDestinations(b,-1,R.ToAct(b)).First(i => Pair(b,i)==33));
             }
             foreach (var p in new[]{Player.X,Player.O})
             {
