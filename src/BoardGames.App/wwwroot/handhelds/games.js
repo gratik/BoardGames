@@ -14,9 +14,11 @@ import sealOfApproval from './games/seal-of-approval.js';
 import rainbowsEnd from './games/rainbows-end.js';
 import dandelionDrop from './games/dandelion-drop.js';
 import shortOrder from './games/short-order.js';
+import hippoPost from './games/hippo-post.js';
+import fleaCircus from './games/flea-circus.js';
 
 export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
     dripDripDuck, pieceOfCake, fortyWinks, lowTide, sealOfApproval, rainbowsEnd,
-    dandelionDrop, shortOrder,
+    dandelionDrop, shortOrder, hippoPost, fleaCircus,
 ];

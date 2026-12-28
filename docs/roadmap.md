@@ -86,12 +86,10 @@ One screen, two or four buttons:
 - [ ] **Helmet** (1981): dash to the house between falling tools
 - [ ] **Lion** (1981): keep the lions in the cage
 - [ ] **Popeye** (1981): catch what is thrown, dodge the punches
-- [ ] **Turtle Bridge** (1982): cross on diving turtles
 - [ ] **Fire Attack** (1982): defend the fort on all sides
 - [ ] **Snoopy Tennis** (1982): hit the ball back from three heights
 - [ ] **Donkey Kong Jr.** (1982): climb and grab the key (?)
 - [ ] **Mario's Cement Factory** (1983): lifts and hoppers (?)
-- [ ] **Tropical Fish** (1985): bounce the fish across to the other tank
 - [ ] **Mario the Juggler** (1991): Ball with more to juggle
 
 Two screens:

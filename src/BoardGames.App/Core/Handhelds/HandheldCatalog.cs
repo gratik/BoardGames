@@ -33,6 +33,8 @@ public static class HandheldCatalog
         new("rainbows-end", "Rainbow’s End", "One sun, one cloud and five flowers with opinions about the weather."),
         new("dandelion-drop", "Dandelion Drop", "Mice under dandelion clocks, a frog in a walnut shell and a pond with a pike in it."),
         new("short-order", "Short Order", "One frying pan, breakfast in the air and a heron at the window."),
+        new("hippo-post", "Hippo Post", "Parcels over the river, letters back, and five hippos to step on."),
+        new("flea-circus", "Flea Circus", "Leaping fleas, two patient dogs and a mouse with a cushion."),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>
