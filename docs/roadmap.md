@@ -81,11 +81,7 @@ Barry, 28 December 2026: our own versions of the old Game & Watch pocket games, 
 
 One screen, two or four buttons:
 
-- [ ] **Helmet** (1981): dash to the house between falling tools
 - [ ] **Popeye** (1981): catch what is thrown, dodge the punches
-- [ ] **Snoopy Tennis** (1982): hit the ball back from three heights
-- [ ] **Donkey Kong Jr.** (1982): climb and grab the key (?)
-- [ ] **Mario the Juggler** (1991): Ball with more to juggle
 
 Two screens:
 

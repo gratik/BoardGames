@@ -1,0 +1,4 @@
+- New: Mind the Cat, a handheld like Helmet: dash to the fridge while the cat pushes things off the shelf
+- New: Snow Business, a handheld like Snoopy Tennis: a penguin bats snowballs back at three seals
+- Better: Hippo Post, Flea Circus, Jam Raid and Goats to Bed now play the way the old handhelds they are like did
+- New: some handhelds have a lucky spell at 200 and 500 points if you have no misses

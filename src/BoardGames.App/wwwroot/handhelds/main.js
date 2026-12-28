@@ -44,6 +44,22 @@ const PADS = {
         tap: (x, y) => (y < 0.5 ? 'u' : 'l') + (x < 0.5 ? 'l' : 'r'),
         help: 'Use <kbd>W</kbd> to throw and <kbd>S</kbd> to duck on the left. Use <kbd>↑</kbd> and <kbd>↓</kbd> on the right. Tap the top or bottom of your half of the screen. In Game A either side works for you.',
     },
+    // One player who goes up and down, and a swing.
+    bat: {
+        left: [['up', '▲', 'Up'], ['down', '▼', 'Down']],
+        right: [['hit', '●', 'Swing']],
+        keys: { ArrowUp: 'up', ArrowDown: 'down', w: 'up', s: 'down', ' ': 'hit', Enter: 'hit', ArrowRight: 'hit' },
+        tap: (x, y) => (x >= 0.5 ? 'hit' : y < 0.5 ? 'up' : 'down'),
+        help: 'Use the round buttons, tap the left of the screen high or low to climb and the right to swing, or press <kbd>↑</kbd> <kbd>↓</kbd> and the space bar.',
+    },
+    // One player who goes every way: along the floors, and up and down.
+    arrows: {
+        left: [['left', '◀', 'Left'], ['down', '▼', 'Down']],
+        right: [['up', '▲', 'Up'], ['right', '▶', 'Right']],
+        keys: { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down' },
+        tap: (x, y) => (y < 0.3 ? 'up' : y > 0.8 ? 'down' : x < 0.5 ? 'left' : 'right'),
+        help: 'Use the four round buttons, tap the top, bottom, left or right of the screen, or press the arrow keys (or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>).',
+    },
     corners: {
         left: [['ul', '◤', 'Upper left'], ['ll', '◣', 'Lower left']],
         right: [['ur', '◥', 'Upper right'], ['lr', '◢', 'Lower right']],
@@ -139,7 +155,8 @@ function press(button) {
 }
 
 function draw() {
-    const lit = state === 'clock' ? Screen.clock(new Date()) : handheld.target
+    const blink = state === 'playing' && game.chance > 0 && Math.floor(game.chance / 250) % 2 === 0;
+    const lit = state === 'clock' ? Screen.clock(new Date()) : blink ? [] : handheld.target
         ? Screen.duel(game.score, game.right) : Screen.number(game.score);
     const flash = game.hold > 0 && Math.floor(game.hold / 190) % 2 === 0;
     lit.push(...game.lit(), ...(game.over || flash ? game.missed : []));
@@ -208,7 +225,7 @@ function build() {
     screen = new Screen($('#screen'), handheld);
     $('#screen').setAttribute('aria-label', `${handheld.name}, the game's screen`);
 
-    $('#controls').innerHTML = pads.help;
+    $('#controls').innerHTML = pads.help; // our own text, above
     if (handheld.pad === 'corners' && handheld.arrows !== false)
         $('#controls').append(' The arrow keys work too, changing side or height.');
     if (handheld.target || handheld.memory) $('#forgiven').hidden = true;
@@ -217,6 +234,8 @@ function build() {
         $('#best-a').parentElement.firstChild.textContent = 'Best winning margin ';
         $('#best-b').parentElement.hidden = true;
     }
+    if (handheld.forgiven) $('#forgiven').textContent = handheld.forgiven;
+    $('#space-pauses').hidden = ' ' in pads.keys;
     for (const side of ['left', 'right']) {
         for (const [button, sign, label] of pads[side]) {
             const pad = Object.assign(document.createElement('button'), { type: 'button', className: `pad pad-${button}`, textContent: sign });
@@ -250,9 +269,11 @@ function build() {
     addEventListener('keydown', (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-        const button = buttonFor(key);
+        const alsoPresses = key === ' ' || key === 'Enter'; // a swing while playing, and otherwise what they do anywhere
+        const button = alsoPresses && state !== 'playing' ? undefined : buttonFor(key);
         if (button) {
             if (state === 'playing') e.preventDefault();
+            if (alsoPresses && e.target.closest('button, a, summary')) e.target.blur();
             if (!e.repeat) {
                 press(button);
                 document.querySelector(`.pad[data-press=${button}]`)?.classList.add('is-down');

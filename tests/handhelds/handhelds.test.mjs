@@ -15,7 +15,7 @@ function seeded(seed) {
 }
 
 const CORNERS = ['ul', 'll', 'ur', 'lr'];
-const BUTTONS = { pull: ['left', 'right', 'pull', 'pull'], sides: ['left', 'right', 'left', 'right'], corners: CORNERS, lifts: CORNERS, rows: CORNERS, duel: CORNERS };
+const BUTTONS = { pull: ['left', 'right', 'pull', 'pull'], sides: ['left', 'right', 'left', 'right'], corners: CORNERS, lifts: CORNERS, rows: CORNERS, bat: ['up', 'down', 'hit', 'hit'], duel: CORNERS, arrows: ['left', 'right', 'up', 'down'] };
 
 /** Plays with the game's own advice, a press every `gap` ms at most, up to `target` points. */
 function play(handheld, mode, seed, gap, target, look = () => { }, choose = (advice) => advice) {
@@ -65,7 +65,8 @@ for (const handheld of GAMES) {
         const unseen = new Set(Object.keys(handheld.art().segments));
         for (let seed = 1; seed <= 60 && unseen.size > 0; seed++) {
             const chance = seeded(seed * 7919);
-            const careless = (advice) => (chance() < 0.7 ? advice : BUTTONS[handheld.pad ?? 'sides'][Math.floor(chance() * 4)]);
+            const care = seed % 4 === 0 ? 0.98 : 0.7; // some things only show to a player who gets far
+            const careless = (advice) => (chance() < care ? advice : BUTTONS[handheld.pad ?? 'sides'][Math.floor(chance() * 4)]);
             play(handheld, seed % 2 ? 'a' : 'b', seed, 150 * (1 + seed % 4), handheld.memory && seed % 2 ? 12 : 300,
                 (g) => { for (const id of [...g.lit(), ...g.missed]) unseen.delete(id); }, careless);
         }
@@ -212,31 +213,6 @@ test('Hippo Post: a gulping hippo still carries you, one under the water does no
     }
 });
 
-test('Hippo Post: 8 points each way, and nothing for going to and fro', () => {
-    const game = named('hippo-post');
-    for (const b of ['right', 'left', 'right', 'right', 'left', 'right']) game.press(b);
-    assert.equal(game.score, 2);
-    for (let i = 0; i < 4; i++) game.press('right');
-    assert.equal(game.score, 8);
-    assert.ok(game.lit().includes('letters-6'));
-    for (let i = 0; i < 6; i++) game.press('left');
-    assert.equal(game.score, 16);
-});
-
-test('Hippo Post: a hippo ducks only when there was somewhere to step to', () => {
-    const duck = (left, right, here) => {
-        const game = named('hippo-post');
-        game.place = 2;
-        game.here = here;
-        [game.hippos[1].at, game.hippos[2].at, game.hippos[3].at] = [left, 3, right];
-        game.beat();
-        return game.misses;
-    };
-    assert.equal(duck(-1, 4, 1000), 1);
-    assert.equal(duck(-1, 4, 100), 0); // only just stepped on
-    assert.equal(duck(3, 4, 1000), 0); // nowhere to go
-});
-
 test('Hippo Post: in Game A the middle hippo keeps still for a player who keeps moving', () => {
     for (const mode of ['a', 'b']) {
         let ducked = false;
@@ -247,12 +223,221 @@ test('Hippo Post: in Game A the middle hippo keeps still for a player who keeps 
     }
 });
 
-test('Flea Circus: a cushion in place bounces a flea once, and so does one that comes in time', () => {
+test('a lucky spell comes at 200 and 500 without a miss, and with misses they are forgiven', () => {
+    for (const id of ['jam-raid', 'snow-business', 'hippo-post']) {
+        const game = named(id, 'a', 1);
+        game.point(200);
+        assert.ok(game.chance >= 30_000);
+        game.update(100);
+        assert.equal(game.chance, game.chanceMs - 100);
+        const other = named(id, 'a', 1);
+        other.misses = 2;
+        other.point(200);
+        assert.deepEqual([other.misses, other.chance], [0, 0]);
+    }
+});
+
+test('Jam Raid: 2 for a raider on the last step, 5 in the lucky spell, and nothing any sooner', () => {
+    const game = named('jam-raid', 'b', 1);
+    game.raiders = [{ corner: 'ul', step: 3 }, { corner: 'lr', step: 3 }, { corner: 'll', step: 4 }];
+    game.press('ul');
+    game.press('lr');
+    assert.deepEqual([game.score, game.raiders.length], [2, 2]);
+    game.chance = 1000;
+    game.press('ll');
+    assert.equal(game.score, 7);
+    game.raiders = [{ corner: 'ur', step: 3 }];
+    game.update(2000);
+    assert.deepEqual([game.misses, game.missed], [1, ['raider-ur-3', 'jar-ur']]);
+});
+
+test('Jam Raid: three corners in Game A, others after a miss, and all four in Game B', () => {
+    for (const mode of ['a', 'b']) {
+        const quiet = new Set();
+        for (let seed = 1; seed <= 20; seed++) {
+            const game = named('jam-raid', mode, seed);
+            for (let life = 0; life < 2; life++) {
+                const seen = new Set();
+                for (let k = 0; k < 400; k++) {
+                    game.arrive();
+                    for (const r of game.raiders) seen.add(r.corner);
+                    game.raiders = [];
+                }
+                assert.equal(seen.size, mode === 'a' ? 3 : 4);
+                const before = game.quiet;
+                game.restart();
+                quiet.add(game.quiet);
+                if (mode === 'a') assert.notEqual(game.quiet, before);
+            }
+        }
+        assert.equal(quiet.size, mode === 'a' ? 4 : 1);
+    }
+});
+
+test('Goats to Bed: two goats or three, who climb, pretend and take every way out', () => {
+    for (const mode of ['a', 'b']) {
+        const exits = new Set();
+        let climbs = 0;
+        let pretends = 0;
+        for (let seed = 1; seed <= 40; seed++) {
+            const game = named('goats-to-bed', mode, seed);
+            for (let ms = 0; ms < 60_000 && !game.over; ms += 10) {
+                const before = game.goats.map((g) => g.path);
+                game.update(10);
+                assert.equal(game.goats.length, (mode === 'a' ? 2 : 3) - (game.missed.length ? 1 : 0));
+                for (const { path } of game.goats.filter((g) => !before.includes(g.path))) {
+                    exits.add(`${path.at(-1).r}-${path.at(-1).c}`);
+                    climbs += path.some((p) => p.r !== path[0].r);
+                    pretends += path.filter((p, k) => k > 0 && k < path.length - 1 && [1, 3].includes(p.c) && path[k - 1].c === path[k + 1].c).length;
+                    assert.ok(path.every((p, k) => k === 0 || Math.abs(p.r - path[k - 1].r) + Math.abs(p.c - path[k - 1].c) <= 1), 'no jumps');
+                }
+                const advice = game.advise();
+                if (advice && ms % 150 === 0) game.press(advice);
+            }
+        }
+        assert.equal(exits.size, 6);
+        assert.ok(climbs > 20 && pretends > 20);
+    }
+});
+
+test('Goats to Bed: 2 for a pillow in time, and no pillow is a miss', () => {
+    const game = named('goats-to-bed', 'a', 1);
+    game.goats = [{ path: [{ r: 1, c: 0 }], safe: false }];
+    game.press('ul');
+    assert.equal(game.score, 2);
+    game.goats = [{ path: [{ r: 2, c: 4 }], safe: false }];
+    game.beat();
+    assert.deepEqual([game.misses, game.missed], [1, ['out-r-2']]);
+});
+
+test('Mind the Cat: 5 for the fridge, only while it is open, and no way back into the hole', () => {
+    const game = named('mind-the-cat', 'a', 1);
+    game.press('right');
+    game.press('left');
+    assert.equal(game.mouse, 1);
+    game.mouse = 5;
+    game.open = false;
+    game.press('right');
+    assert.deepEqual([game.mouse, game.score], [5, 0]);
+    game.open = true;
+    game.press('right');
+    assert.deepEqual([game.mouse, game.score], [6, 5]);
+    game.passing(1000);
+    assert.equal(game.mouse, 0);
+});
+
+test('Mind the Cat: every third thing on the floor scores 1, and Game B is harder', () => {
+    const shut = {};
+    for (const mode of ['a', 'b']) {
+        const game = named('mind-the-cat', mode, 3);
+        let landed = 0;
+        shut[mode] = 0;
+        for (let k = 0; k < 3000; k++) {
+            game.beat();
+            game.hold = 0;
+            assert.ok(game.things.every((t, i) => game.things.every((u, j) => i === j || t.row !== u.row)), 'one lands at a time');
+            if (game.broken) landed++;
+            if (!game.open) shut[mode]++;
+        }
+        assert.ok(landed > 500);
+        assert.equal(game.score, Math.floor(landed / 3));
+    }
+    assert.ok(shut.b > shut.a * 1.2);
+    assert.ok(named('mind-the-cat', 'b', 1).beatMs() < named('mind-the-cat', 'a', 1).beatMs());
+});
+
+test('Snow Business: 2 for a ball, 3 for one the fox sent, and it comes twice as fast', () => {
+    const game = named('snow-business', 'a', 1);
+    game.rest = game.foxFor = 999;
+    game.fox = 1;
+    game.balls = [{ row: 1, step: 5, speed: 1 }];
+    game.press('hit');
+    assert.equal(game.score, 2);
+    let beats = 0;
+    while (game.balls.length === 0) { game.beat(); assert.ok(++beats < 10); }
+    beats = 0;
+    while (game.balls[0].step < 5) { game.beat(); beats++; }
+    assert.equal(beats, 3);
+    game.press('hit');
+    assert.equal(game.score, 5);
+    game.fox = -1;
+    for (let k = 0; k < 10; k++) game.beat();
+    assert.deepEqual([game.balls.length, game.back.length], [0, 0], 'nobody sends that one back');
+    game.chance = 1000;
+    game.balls = [{ row: 1, step: 5, speed: 1 }];
+    game.press('hit');
+    assert.equal(game.score, 10);
+});
+
+test('Snow Business: a swing at nothing holds you up, and a hit does not', () => {
+    const game = named('snow-business', 'a', 1);
+    game.press('hit');
+    game.passing(300);
+    game.press('up');
+    assert.equal(game.row, 1);
+    game.passing(200);
+    game.press('up');
+    assert.equal(game.row, 2);
+    game.balls = [{ row: 2, step: 5, speed: 1 }];
+    game.press('hit');
+    game.press('down');
+    assert.equal(game.row, 1);
+});
+
+test('Hippo Post: 3 for a parcel, only while the friend is there, and no going back with it', () => {
+    const game = named('hippo-post');
+    for (const b of ['right', 'left']) game.press(b);
+    assert.equal(game.place, 1);
+    for (let i = 0; i < 5; i++) game.press('right');
+    assert.deepEqual([game.place, game.score], [5, 0]);
+    game.friend = true;
+    assert.ok(game.lit().includes('friend'));
+    game.press('right');
+    assert.deepEqual([game.place, game.score, game.hasParcel], [6, 3, false]);
+});
+
+test('Hippo Post: the way back scores 12 if quick, 2 if slow, and the next parcel is ready', () => {
+    for (const [ms, points] of [[1000, 12], [7000, 7], [30_000, 2]]) {
+        const game = named('hippo-post');
+        Object.assign(game, { place: 6, hasParcel: false, returnMs: ms });
+        for (let i = 0; i < 6; i++) game.press('left');
+        assert.deepEqual([game.score, game.place, game.hasParcel], [points, 0, true]);
+    }
+});
+
+test('Hippo Post: a hippo ducks only when there was somewhere to step to', () => {
+    const duck = (place, left, right, here, friend = false) => {
+        const game = named('hippo-post');
+        Object.assign(game, { place, here, friend });
+        game.hippos[place].at = 3;
+        if (place > 1) game.hippos[place - 1].at = left;
+        if (place < 5) game.hippos[place + 1].at = right;
+        game.beat();
+        return game.misses;
+    };
+    assert.equal(duck(2, -1, 4, 1000), 1);
+    assert.equal(duck(2, -1, 4, 100), 0); // only just stepped on
+    assert.equal(duck(2, 3, 4, 1000), 0); // nowhere to go
+    assert.equal(duck(5, 4, null, 1000), 0); // nor here, while nobody takes the parcel
+    assert.equal(duck(5, 4, null, 1000, true), 1);
+    assert.equal(duck(1, null, 4, 1000), 0); // nor back to the bank with it
+});
+
+test('Hippo Post: no new weed in the lucky spell', () => {
+    for (const chance of [0, 1000]) {
+        const game = named('hippo-post', 'b');
+        game.chance = chance;
+        for (let i = 0; i < 20; i++) game.weed();
+        assert.equal(game.hippos.some((h) => h.at >= 0 && h.at !== null), chance === 0);
+    }
+});
+
+test('Flea Circus: 1 for each bounce, even a late one, and 1 for getting across', () => {
     for (const from of [1, 2]) {
         const game = named('flea-circus');
         game.cushion = from;
         game.rest = 99;
-        game.fleas = [{ path: [{ id: 'flea-1-low-2' }, { id: 'land-1', place: 1 }, { id: 'flea-2-low-0' }], step: 0, caught: false }];
+        game.fleas = [{ path: [{ id: 'flea-1-2' }, { id: 'land-1', place: 1 }, { id: 'flea-2-0' }], step: 0, caught: false }];
         game.beat();
         if (from === 2) { assert.equal(game.score, 0); game.press('left'); }
         game.press('left');
@@ -260,87 +445,181 @@ test('Flea Circus: a cushion in place bounces a flea once, and so does one that 
         assert.equal(game.score, 1);
         game.beat();
         assert.equal(game.misses, 0);
-        game.beat(); // home
-        assert.deepEqual([game.score, game.fleas.length], [3, 0]);
+        game.beat();
+        assert.deepEqual([game.score, game.fleas.length], [2, 0]);
     }
 });
 
-test('Flea Circus: straight across in Game A, from both sides and back again in Game B', () => {
-    const seen = { a: new Set(), b: new Set() };
+test('Flea Circus: one way in Game A, both ways in Game B, and always right across', () => {
     for (const mode of ['a', 'b']) {
         const game = named('flea-circus', mode);
-        for (let i = 0; i < 500; i++) {
-            const from = game.side();
-            const places = game.route(from).filter((s) => s.place !== undefined).map((s) => s.place);
-            assert.ok(places.length <= 7 && places.every((p, k) => k === 0 || Math.abs(p - places[k - 1]) === 1));
-            seen[mode].add(places.join(''));
+        const ways = new Set();
+        for (let i = 0; i < 100; i++) ways.add(game.route(game.side()).map((s) => s.place).filter((p) => p !== undefined).join(''));
+        assert.deepEqual([...ways].sort(), mode === 'a' ? ['012'] : ['012', '210']);
+    }
+});
+
+/** A chick somewhere in the barn, with nothing on its way unless given. */
+function chick(where, mode = 'a') {
+    const game = named('free-range', mode);
+    game.next = [999, 999];
+    game.batIn = 999;
+    return Object.assign(game, where);
+}
+
+test('Free Range: 1 for a rat that passes under a jump or a rope, and a miss on the ground', () => {
+    for (const [place, up] of [[2, true], [3, true], [2, false]]) {
+        const game = chick({ place, rats: [{ floor: 0, place: place + 1 }] });
+        if (up) game.press('up');
+        for (let ms = 0; ms < 2500; ms += 10) game.update(10);
+        assert.deepEqual([game.score, game.misses], up ? [1, 0] : [0, 1], `at ${place}`);
+    }
+    const stepped = chick({ place: 2, rats: [{ floor: 0, place: 3 }] });
+    stepped.press('right');
+    assert.deepEqual([stepped.misses, stepped.missed], [1, ['chick-l-3', 'rat-l-3']]);
+});
+
+test('Free Range: a press right after a rat steps up is soon enough, and so is one just before it comes', () => {
+    for (const wait of [10, 400, 780]) {
+        const game = chick({ place: 0, rats: [{ floor: 0, place: 2 }] });
+        for (let ms = 0; ms < 800 + wait; ms += 10) game.update(10);
+        game.press('up');
+        for (let ms = 0; ms < 3000; ms += 10) game.update(10);
+        assert.deepEqual([game.score, game.misses], [1, 0], `${wait} ms late`);
+    }
+});
+
+test('Free Range: a bat hits a chick in the air and flies over one on the ground', () => {
+    for (const up of [true, false]) {
+        const game = chick({ place: 1, bats: [2] });
+        if (up) game.press('up');
+        game.beat();
+        assert.equal(game.misses, up ? 1 : 0);
+    }
+});
+
+test('Free Range: the apple scores 3, 6 and 9 on its way down, and hangs again for the next chick', () => {
+    const fall = (rats, bats, beats) => {
+        const game = chick({ floor: 1, place: 2, rats, bats });
+        game.press('up');
+        for (let i = 0; i < beats; i++) game.beat();
+        return game;
+    };
+    assert.equal(fall([], [3], 1).score, 6);
+    assert.equal(fall([{ floor: 0, place: 4 }], [], 2).score, 9);
+    const upper = fall([{ floor: 1, place: 1 }], [], 1);
+    assert.deepEqual([upper.score, upper.rats.length, upper.misses], [3, 0, 0]);
+    assert.equal(fall([], [], 3).apple, 0);
+    upper.newChick();
+    assert.equal(upper.apple, 4);
+});
+
+test('Free Range: the key only when it is close, 20 to 5 for how long it took, and nothing past the edge', () => {
+    for (const [took, points] of [[5000, 20], [19_000, 12], [60_000, 5]]) {
+        const game = chick({ floor: 1, place: 0, swing: 2, took });
+        game.press('up');
+        assert.deepEqual([game.score, game.open], [points, 1]);
+        for (let ms = 0; ms < 1000; ms += 10) game.update(10);
+        assert.deepEqual([game.floor, game.place, game.lit().includes('lock-0')], [0, 0, false]);
+    }
+    for (const [swing, button] of [[0, 'up'], [1, 'up'], [3, 'up'], [2, 'left']]) {
+        const game = chick({ floor: 1, place: 0, swing });
+        game.press(button);
+        assert.deepEqual([game.misses, game.missed], [1, ['splat']]);
+    }
+});
+
+test('Free Range: the fourth lock frees the hen for 20 more, and a miss does not close the others', () => {
+    const game = chick({ floor: 1, place: 0, swing: 2, open: 3 });
+    game.press('up');
+    assert.equal(game.score, 40);
+    assert.ok(game.lit().includes('hen-out') && !game.lit().includes('hen-in'));
+    for (let ms = 0; ms < 2500; ms += 10) game.update(10);
+    assert.deepEqual([game.open, game.lit().includes('hen-in')], [0, true]);
+    game.open = 2;
+    game.miss(['splat']);
+    for (let ms = 0; ms < 2000; ms += 10) game.update(10);
+    assert.equal(game.open, 2);
+});
+
+test('Free Range: points count double from 300 without a miss, until the next one', () => {
+    const game = chick({});
+    game.point(299);
+    game.point();
+    game.point();
+    assert.equal(game.score, 302);
+    game.miss(['splat']);
+    for (let ms = 0; ms < 2000; ms += 10) game.update(10);
+    game.point();
+    assert.equal(game.score, 303);
+    const missed = chick({ misses: 1 });
+    missed.point(300);
+    missed.point();
+    assert.deepEqual([missed.score, missed.misses], [301, 0]);
+});
+
+test('Free Range: everything on a floor keeps three places apart, and nothing comes in on top of the chick', () => {
+    const bats = {};
+    for (const mode of ['a', 'b']) {
+        bats[mode] = 0;
+        for (let seed = 1; seed <= 20; seed++) {
+            let old = [];
+            play(GAMES.find((g) => g.id === 'free-range'), mode, seed, 120, 600, (g) => {
+                for (const line of [[...g.rats.filter((r) => r.floor === 0).map((r) => r.place), ...g.bats], g.rats.filter((r) => r.floor === 1).map((r) => r.place)]) {
+                    line.sort();
+                    assert.ok(line.every((p, i) => i === 0 || p - line[i - 1] >= 3), line.join());
+                }
+                for (const r of g.rats.filter((x) => !old.includes(x))) assert.ok(g.up === 'key' || r.floor !== g.floor || r.place !== g.place);
+                if (g.bats.includes(4) && !old.includes('bat')) bats[mode]++;
+                old = [...g.rats, ...(g.bats.includes(4) ? ['bat'] : [])];
+            });
         }
     }
-    assert.deepEqual([...seen.a], ['012']);
-    for (const way of ['012', '210', '0', '2', '010', '212', '01212']) assert.ok(seen.b.has(way), way);
+    assert.ok(bats.b > bats.a);
 });
 
-test('Jam Raid: the last step scores 2, the one before 1, and in Game B that one comes back', () => {
+test('Cups and Sorcery: 1 or 10 a catch, and more to juggle after 5, 15 and 25', () => {
     for (const mode of ['a', 'b']) {
-        const game = named('jam-raid', mode, 1);
-        game.raiders = [{ corner: 'ul', step: 3 }, { corner: 'lr', step: 3 }, { corner: 'll', step: 2 }];
-        game.press('ul');
-        assert.equal(game.score, 2);
-        game.press('ll');
-        assert.equal(game.score, 2, 'two steps off is out of reach');
-        game.press('lr');
-        assert.equal(game.score, mode === 'a' ? 3 : 2);
-        const back = game.raiders.find((r) => r.corner === 'lr');
-        assert.ok(mode === 'a' ? !back : back.step < 3);
-        assert.equal(game.water, 0);
-        game.raiders.push({ corner: 'ur', step: 3 });
-        game.press('ur');
-        assert.ok(game.raiders.some((r) => r.corner === 'ur'), 'an empty can wets nobody');
-    }
-});
-
-test('Jam Raid: a raider still on the last step at the beat takes a jar', () => {
-    const game = named('jam-raid', 'a', 1);
-    game.raiders = [{ corner: 'ur', step: 3 }];
-    game.update(2000);
-    assert.equal(game.misses, 1);
-    assert.deepEqual(game.missed, ['raider-ur-3', 'jar-ur']);
-});
-
-test('Goats to Bed: goats go end to end in Game A, and some turn halfway in Game B', () => {
-    for (const mode of ['a', 'b']) {
-        let halfway = 0;
-        for (let seed = 1; seed <= 40; seed++) {
-            const game = named('goats-to-bed', mode, seed);
-            const setOff = game.setOff.bind(game);
-            game.setOff = (goat) => {
-                const from = goat.path[0];
-                setOff(goat);
-                if (!goat.bed && goat.path.at(-1) === from) halfway++;
-                assert.ok(goat.path.every((c, k) => Math.abs(c - (goat.path[k - 1] ?? from)) <= 1), 'no jumps');
-            };
-            for (let ms = 0; ms < 60_000 && !game.over; ms += 10) {
-                game.update(10);
-                const advice = game.advise();
-                if (advice && ms % 150 === 0) game.press(advice);
-            }
+        const game = named('cups-and-sorcery', mode);
+        const worth = mode === 'b' ? 10 : 1;
+        game.things = [{ arc: 0, step: 0, way: -1, caught: false }];
+        game.press('left');
+        game.press('right');
+        game.press('left');
+        assert.deepEqual([game.score, game.things[0].way], [worth, 1]);
+        for (const [caught, things] of [[4, 1], [5, 2], [14, 2], [15, 3], [24, 3], [25, mode === 'b' ? 4 : 3]]) {
+            game.score = caught * worth;
+            game.restart();
+            for (let i = 0; i < 6; i++) game.join();
+            assert.equal(game.things.length, things, `Game ${mode} after ${caught}`);
         }
-        assert.equal(halfway > 0, mode === 'b');
     }
 });
 
-test('Goats to Bed: a tired goat lies down for 5, and no pillow is a miss', () => {
-    const game = named('goats-to-bed', 'a', 1);
-    game.goats = [{ row: 0, path: [0], turns: 1, safe: false }];
-    game.rest = 99;
-    game.turnBack();
-    assert.equal(game.score, 1);
-    for (let k = 0; k < 2; k++) game.beat();
-    assert.equal(game.score, 6);
-    assert.ok(game.lit().includes('asleep-0') && game.goats.length === 0);
-    game.goats = [{ row: 2, path: [4], turns: 3, safe: false }];
-    game.beat();
-    assert.deepEqual([game.misses, game.missed], [1, ['out-r-2']]);
+test('Cups and Sorcery: the raven and the cat catch cups in Game B only, and give them back', () => {
+    for (const mode of ['a', 'b']) {
+        const by = new Set();
+        let returned = 0;
+        for (let seed = 1; seed <= 5; seed++) {
+            let held = null;
+            play(GAMES.find((g) => g.id === 'cups-and-sorcery'), mode, seed, 120, 1200, (g) => {
+                if (g.held) { by.add(g.held.by); assert.equal(g.held.cup.arc, 0); assert.ok(g.lit().includes(`${g.held.by}-cup`)); }
+                if (held && !g.held) returned++;
+                held = g.held;
+            });
+        }
+        assert.deepEqual([...by].sort(), mode === 'b' ? ['cat', 'raven'] : []);
+        assert.equal(returned > 10, mode === 'b');
+    }
+});
+
+test('Cups and Sorcery: misses are forgiven at 300, and at 3,000 in Game B', () => {
+    for (const [mode, score, left] of [['a', 200, 2], ['a', 300, 0], ['b', 500, 2], ['b', 3000, 0]]) {
+        const game = named('cups-and-sorcery', mode);
+        game.misses = 2;
+        game.point(score);
+        assert.equal(game.misses, left);
+    }
 });
 
 const nextBeat = game => game.update(game.beatMs() - game.sinceBeat);
