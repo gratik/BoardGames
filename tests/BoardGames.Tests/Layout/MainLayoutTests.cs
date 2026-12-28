@@ -163,15 +163,17 @@ public class MainLayoutTests : BunitContext
         var cut = Render<MainLayout>();
         var viewModel = Services.GetRequiredService<HomeViewModel>();
 
+        // Found and clicked in one go: a game that is starting can redraw the page in between.
+        void Click(Func<AngleSharp.Dom.IElement> find) => cut.InvokeAsync(() => find().Click()).GetAwaiter().GetResult();
         void PickGame(string name)
         {
-            cut.Find(".game-picker-button").Click();
-            cut.FindAll(".game-picker-menu [role=menuitemradio]").First(i => i.TextContent.Contains(name)).Click();
-            cut.Find(".start-choice[data-choice=Computer]").Click(); // asked the first time each game is opened
+            Click(() => cut.Find(".game-picker-button"));
+            Click(() => cut.FindAll(".game-picker-menu [role=menuitemradio]").First(i => i.TextContent.Contains(name)));
+            Click(() => cut.Find(".start-choice[data-choice=Computer]")); // asked the first time each game is opened
         }
         string OpenHelp()
         {
-            cut.FindAll(".header-actions .btn-icon").Last().Click();
+            Click(() => cut.FindAll(".header-actions .btn-icon").Last());
             return cut.WaitForElement(".game-list li.active .game-list-name").TextContent.Trim();
         }
 
@@ -179,8 +181,8 @@ public class MainLayoutTests : BunitContext
         Assert.Equal("Chess", OpenHelp());
 
         // Browsing another game's rules, closing, then switching game: Help follows the new game.
-        cut.FindAll(".game-list li").First(li => li.QuerySelector(".game-list-name")?.TextContent.Trim() == "Backgammon").Click();
-        cut.Find(".btn-close").Click();
+        Click(() => cut.FindAll(".game-list li").First(li => li.QuerySelector(".game-list-name")?.TextContent.Trim() == "Backgammon"));
+        Click(() => cut.Find(".btn-close"));
         Assert.False(viewModel.ShowHelp);
         PickGame("Reversi");
         Assert.Equal("Reversi", OpenHelp());
