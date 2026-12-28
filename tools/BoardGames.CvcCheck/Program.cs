@@ -251,7 +251,9 @@ static class Matchups
 
         // Long Ohvalhu variants can play 100 rounds, each with many individual sowings.
         int cap = game.Type == GameType.Mancala && config.Variant is >= MancalaRules.OhvalhuToTheEnd and < MancalaRules.Anywoli
-            ? MancalaRules.OhvalhuLongestGame * 150 : Options.MoveCap;
+            ? MancalaRules.OhvalhuLongestGame * 150
+            // What one wins the others lose, so a game to 2,500 can swing to and fro for 10,000 moves and more.
+            : game.Type == GameType.Remi ? 20_000 : Options.MoveCap;
         while (engine.Result == GameResult.InProgress && engine.MoveHistory.Count < cap)
         {
             int before = engine.MoveHistory.Count;
