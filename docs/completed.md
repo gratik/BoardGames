@@ -6,6 +6,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 - [x] **Hanahuda, cutting and trading** (2026-12-28). Medium at every table and Hard with two or three players cut, deal to the field first and can trade a spare plain. Only the cutter remembers the last card.
 - [x] **Kharbga, exchanging stones** (2026-12-28). On either board the defender can offer a shell for two pebbles. Both players confirm by moving the marked stones, and the computers can ask and answer.
+- [x] **Game review for Chinese Checkers** (2026-12-28), for two players: missed wins, blunders and moves that leave you three steps or more behind a better one, such as a chain of hops.
 - [x] **Reviews that could look ahead for ever** (2026-12-28): in Under the Log a side whose opponent is shut in may move to and fro without end. No line goes past 150 moves now, in any game.
 - [x] **Game review for Bao and Omweso** (2026-12-28), in every rule set: missed wins and blunders. A turn that stops for a choice counts as one.
 - [x] **Reviewing a game between computers** (2026-12-28): the next game waits until you press Resume. It used to start during the review, which then showed up on a later game with as many moves.

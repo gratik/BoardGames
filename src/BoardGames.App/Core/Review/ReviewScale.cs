@@ -131,6 +131,8 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         [GameType.Hex] = new((_, b, p) => Gap(HexRules.Distance(b, p), HexRules.Distance(b, Other(p))), 200, StonesBehind) { Counts = false },
         [GameType.Y] = new((_, b, p) => Gap(YRules.Distance(b, p), YRules.Distance(b, Other(p))), 200, StonesBehind) { Counts = false },
         [GameType.Pegbridge] = new((_, b, p) => Gap(PegbridgeRules.Distance(b, p), PegbridgeRules.Distance(b, Other(p))), 200, StonesBehind) { Counts = false },
+        // The choice between ordinary steps isn't worth a word: a good chain of hops that was there is.
+        [GameType.ChineseCheckers] = new((_, b, p) => 100 * (ChineseCheckersRules.StepsToGoal(b, Other(p)) - ChineseCheckersRules.StepsToGoal(b, p)), 300, v => Count(v, 100, "a step", "steps")) { Counts = false },
 
         // Position is all there is: the rules' own score, and only a clear difference.
         [GameType.Othello] = Position(50) with { WonOnCount = true },

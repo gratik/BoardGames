@@ -1,0 +1,1 @@
+- New: Chinese Checkers games between two players can be reviewed for missed wins, blunders and missed chains of hops
