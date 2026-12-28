@@ -1,0 +1,1 @@
+- New: Face Facts has a rule set where you type your own questions, such as "Do they have red hair and no beard?"

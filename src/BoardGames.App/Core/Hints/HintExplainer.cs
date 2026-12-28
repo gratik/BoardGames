@@ -62,6 +62,8 @@ public sealed class HintExplainer(IGameRules rules)
         }
         if (rules is FirebreakRules crew && from == -1)
             return new HintText(crew.Describe(board, board, from, to, player), "Move towards the next crew task.");
+        if (rules is FaceFactsRules && board.Variant == FaceFactsRules.Typed && FaceFactsQuestion.IsCode(from - FaceFactsRules.TypeFrom))
+            return new($"type \"{FaceFactsQuestion.FromCode(from - FaceFactsRules.TypeFrom).Words}\"", ComputersChoice);
         if (!GameReviewer.Supports(rules.Type))
             return new HintText(button is null ? null : $"press {button}", ComputersChoice);
 

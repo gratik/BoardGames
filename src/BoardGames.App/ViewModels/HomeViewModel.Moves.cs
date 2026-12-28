@@ -326,6 +326,10 @@ public sealed partial class HomeViewModel
 
     public bool CanGiveOrchardClue => Mode != GameMode.CvC && !IsAiTurn && !InputLocked && _engine.Result == GameResult.InProgress;
 
+    /// <summary>Whether a Face Facts question can be typed now, by whoever is at the screen.</summary>
+    public bool CanTypeQuestion => SelectedGame == GameType.FaceFacts && Mode != GameMode.CvC && !IsAiTurn && !InputLocked && !HandOff
+        && _engine.Result == GameResult.InProgress && FaceFactsRules.MayType(_engine.Board);
+
     /// <summary>Plays an action's move, if it is still legal (the button may be from an older render).</summary>
     public async Task PerformActionAsync(GameAction action)
     {

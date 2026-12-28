@@ -26,10 +26,12 @@ public sealed class FaceFactsRules(Random random) : TableGame(random)
     public const int HiddenCells = 2 * Size, QuestionCells = 3 * Size, AskedCell = 4 * Size, AnswerCell = AskedCell + 1, AskerCell = AskedCell + 2, PickedCell = AskedCell + 3, WinnerCell = AskedCell + 4, OwnCells = AskedCell + 5,
         FirstCell = AskedCell + 7, SecondCell = AskedCell + 8, BetweenCell = AskedCell + 9, LeftCells = 5 * Size, RoundCells = LeftCells + 2;
     public const int NameFrom = 5_000, AskFrom = 5_001, RoundsToWin = 3;
+    /// <summary>The rule set where questions may be typed, and the encoded "from" of asking one: + the question's code.</summary>
+    public const int Typed = 4, TypeFrom = 10_000;
     /// <summary>Encoded "from" of dealing the next round of a match: + a seed.</summary>
     private const int NextFrom = 200_000, NextSeeds = 10_000;
 
-    public static readonly string[] Variants = ["One guess only", "A wrong guess costs a turn", "First to win three rounds", "A question may join two facts"];
+    public static readonly string[] Variants = ["One guess only", "A wrong guess costs a turn", "First to win three rounds", "A question may join two facts", "Type your own questions"];
 
     private static readonly string[] Names =
         ["Ada", "Bram", "Cleo", "Dev", "Elsa", "Finn", "Gita", "Hugo", "Iris", "Jonah", "Kofi", "Lena", "Milo", "Nora", "Otis", "Priya", "Quinn", "Rosa", "Sami", "Tess", "Umar", "Vera", "Wilf", "Xena", "Yuki", "Zack"];
@@ -58,6 +60,7 @@ public sealed class FaceFactsRules(Random random) : TableGame(random)
     /// <summary>A person is a number: a bit for each question it fits, then two bits of skin tone and five of name.</summary>
     public static bool Has(int person, int question) => (person >> question & 1) != 0;
     public static string NameOf(int person) => Names[person >> Questions + 2 & 31];
+    internal static string Asked(int question) => Facts[question].Asked;
     private static string Look(int person) => string.Join(", ", Enumerable.Range(0, Questions).Where(q => Has(person, q)).Select(q => Facts[q].Is));
 
     public static int[] Cast(Random rng)
@@ -150,8 +153,20 @@ public sealed class FaceFactsRules(Random random) : TableGame(random)
         if (board.GetCount(FirstCell) is var first and > 0) yield return new GameAction("Ask only that", AskFrom, QuestionCell(first - 1), Primary: true);
     }
 
-    protected override bool AllowsHidden(Board board, Player player, int from, int to) =>
-        IsBetween(board) && from >= NextFrom && from < NextFrom + NextSeeds && to == TurnCellOf(board);
+    protected override bool AllowsHidden(Board board, Player player, int from, int to) => to == TurnCellOf(board)
+        && (IsBetween(board) ? from >= NextFrom && from < NextFrom + NextSeeds
+            : FaceFactsQuestion.IsCode(from - TypeFrom) && WhyNot(board, player, FaceFactsQuestion.FromCode(from - TypeFrom)) is null);
+
+    public static bool MayType(Board board) => board.Variant == Typed && StageOf(board) == Stage.Playing;
+
+    /// <summary>Why a typed question can't be asked now, or null if it can.</summary>
+    public static string? WhyNot(Board board, Player player, FaceFactsQuestion question)
+    {
+        if (!MayType(board)) return "Questions can't be typed now.";
+        var up = Standing(board, player);
+        int yes = up.Count(c => question.Fits(board.GetCount(c)));
+        return yes > 0 && yes < up.Count ? null : $"That's {(yes > 0 ? "true" : "false")} of everyone still standing, so it would tell you nothing.";
+    }
 
     protected override void Play(Board board, int from, int to, Player player)
     {
@@ -163,6 +178,16 @@ public sealed class FaceFactsRules(Random random) : TableGame(random)
             return;
         }
         if (from == NameFrom) { NamePerson(board, to, player); return; }
+        if (from >= TypeFrom)
+        {
+            var question = FaceFactsQuestion.FromCode(from - TypeFrom);
+            bool so = Answer(board, player, question.Fits);
+            board.SetCount(AskedCell, TypedAt + question.Code);
+            board.SetCount(SecondCell, 0);
+            board.SetCount(OwnCells + (int)player - 1, TypedAt + 2 * question.Code + (so ? 1 : 0));
+            Pass(board, player);
+            return;
+        }
         if (to < 2 * Size) { board.SetCount(PickedCell, to + 1); board.SetCount(FirstCell, 0); return; }
         int q = to - QuestionCells, first = board.GetCount(FirstCell) - 1, second = q;
         if (Joins(board) && from == -1)
@@ -175,13 +200,20 @@ public sealed class FaceFactsRules(Random random) : TableGame(random)
             }
             q = first;
         }
-        bool yes = Fits(board.GetCount(HiddenCell(Other(player))), q, second);
-        foreach (int c in Standing(board, player)) if (Fits(board.GetCount(c), q, second) != yes) board.MakeMove(c, player, PieceType.Miss);
+        bool yes = Answer(board, player, person => Fits(person, q, second));
         board.SetCount(AskedCell, q + 1);
         board.SetCount(SecondCell, second == q ? 0 : second + 1);
-        board.SetCount(AnswerCell, yes ? 1 : 2);
         board.SetCount(OwnCells + (int)player - 1, 2 * (q + OwnSecond * (second == q ? 0 : second + 1)) + (yes ? 2 : 1));
         Pass(board, player);
+    }
+
+    /// <summary>Answers a question truly, and drops everyone it rules out.</summary>
+    private static bool Answer(Board board, Player player, Func<int, bool> fits)
+    {
+        bool yes = fits(board.GetCount(HiddenCell(Other(player))));
+        foreach (int c in Standing(board, player)) if (fits(board.GetCount(c)) != yes) board.MakeMove(c, player, PieceType.Miss);
+        board.SetCount(AnswerCell, yes ? 1 : 2);
+        return yes;
     }
 
     private void NamePerson(Board board, int cell, Player player)
@@ -265,10 +297,12 @@ public sealed class FaceFactsRules(Random random) : TableGame(random)
         var asks = (from q in Enumerable.Range(0, Questions)
                     from second in Joins(board) ? Enumerable.Range(q, Questions - q) : [q]
                     where second == q ? Tells(board, up, q, q) : Tells(board, up, q, q) && Adds(board, up, q, second)
-                    select (First: q, Second: second, Yes: up.Count(c => Fits(board.GetCount(c), q, second)))).ToList();
+                    select (First: q, Second: second, Yes: up.Count(c => Fits(board.GetCount(c), q, second)), Code: -1)).ToList();
+        if (board.Variant == Typed && difficulty != Difficulty.Easy) asks.AddRange(ToType(board, up));
         int Name() { int c = up[Random.Next(n)]; return Plan(board, player, board.GetCount(PickedCell) - 1 == c ? [Encode(NameFrom, c)] : [Encode(-1, c), Encode(NameFrom, c)]); }
-        int AskAbout((int First, int Second, int Yes) a)
+        int AskAbout((int First, int Second, int Yes, int Code) a)
         {
+            if (a.Code >= 0) return Encode(TypeFrom + a.Code, TurnCellOf(board));
             if (!Joins(board)) return Encode(-1, QuestionCell(a.First));
             var clicks = new List<int>();
             int begun = board.GetCount(FirstCell) - 1;
@@ -285,10 +319,29 @@ public sealed class FaceFactsRules(Random random) : TableGame(random)
         return Guess(v, n, m, oneGuess) > Ask(v, n, m, best.Yes) ? Name() : AskAbout(best);
     }
 
+    /// <summary>Every question worth typing: a fact with "not" adds nothing alone, so two facts, each perhaps with one, joined either way.</summary>
+    private static IEnumerable<(int First, int Second, int Yes, int Code)> ToType(Board board, List<int> up)
+    {
+        int[] people = [.. up.Select(board.GetCount)];
+        for (int first = 0; first < Questions; first++)
+            for (int second = first + 1; second < Questions; second++)
+                for (int k = 0; k < 8; k++)
+                {
+                    var question = new FaceFactsQuestion(first, (k & 1) != 0, second, (k & 2) != 0, (k & 4) != 0);
+                    int yes = people.Count(question.Fits);
+                    if (yes > 0 && yes < people.Length) yield return (first, second, yes, question.Code);
+                }
+    }
+
     // ── Words ───────────────────────────────────────────────────────
 
     /// <summary>A second fact is kept with the first in a player's own last answer, this many times over.</summary>
     private const int OwnSecond = 32;
+
+    /// <summary>From here on, a last question on the grid is a typed one: its code, and in a player's own last answer twice that and 1 for yes.</summary>
+    private const int TypedAt = 10_000;
+    private static string LastWords(Board board) => board.GetCount(AskedCell) is var asked && asked >= TypedAt ? FaceFactsQuestion.FromCode(asked - TypedAt).Words : Words(asked - 1, board.GetCount(SecondCell));
+    private static string OwnWords(int own) => own >= TypedAt ? FaceFactsQuestion.FromCode((own - TypedAt) / 2).Words : Words((own - 1) / 2 % OwnSecond, (own - 1) / 2 / OwnSecond);
 
     /// <summary>A question as it is asked; the second fact is a number from 1, or 0 for none.</summary>
     private static string Words(int q, int second) => second == 0 ? Facts[q].Asked
@@ -301,16 +354,16 @@ public sealed class FaceFactsRules(Random random) : TableGame(random)
         if (board.GetCount(AskedCell) is var asked and > 0)
         {
             var asker = (Player)board.GetCount(AskerCell);
-            last = asked > Questions ? $"{name(asker)} named the wrong person. " : $"{name(asker)} asked: {Words(asked - 1, board.GetCount(SecondCell))} {(board.GetCount(AnswerCell) == 1 ? "Yes" : "No")}. ";
+            last = asked == Questions + 1 ? $"{name(asker)} named the wrong person. " : $"{name(asker)} asked: {LastWords(board)} {(board.GetCount(AnswerCell) == 1 ? "Yes" : "No")}. ";
         }
         if (board.GetCount(PickedCell) is var picked and > 0)
             return $"Is it {NameOf(board.GetCount(picked - 1))}? Press the button to say so{(!OneGuess(board) ? "" : IsMatch(board) ? ", but if you're wrong you lose the round" : ", but if you're wrong you lose")}, or ask a question instead.";
         if (board.GetCount(FirstCell) is var first and > 0)
             return $"{Facts[first - 1].Asked} Click another fact to ask if either is true, press the button to ask only that, or click it again to put it back.";
         // Their own last answer too: the other player's question has come since.
-        if (board.GetCount(OwnCells + (int)player - 1) is var own and > 0) last = $"The answer to \"{Words((own - 1) / 2 % OwnSecond, (own - 1) / 2 / OwnSecond)}\" was {(own % 2 == 0 ? "yes" : "no")}. " + last;
+        if (board.GetCount(OwnCells + (int)player - 1) is var own and > 0) last = $"The answer to \"{OwnWords(own)}\" was {(own % 2 == (own >= TypedAt ? 1 : 0) ? "yes" : "no")}. " + last;
         int n = Standing(board, player).Count;
-        return last + (n == 1 ? "Only one is left standing: click them to name them." : $"Click a question to ask it, or a person in your frame to name them. {n} still standing.");
+        return last + (n == 1 ? "Only one is left standing: click them to name them." : $"Click a question to ask it, {(MayType(board) ? "type one of your own, " : "")}or click a person in your frame to name them. {n} still standing.");
     }
 
     public override string? Describe(Board before, Board after, int from, int to, Player mover)
@@ -323,7 +376,7 @@ public sealed class FaceFactsRules(Random random) : TableGame(random)
         if (to < 2 * Size) return $"Thinking of {NameOf(before.GetCount(to))}";
         if (after.GetCount(FirstCell) != before.GetCount(FirstCell) && ToAct(after) == mover) return $"Thinking of asking: {Facts[to - QuestionCells].Card.ToLowerInvariant()}";
         int down = Standing(before, mover).Count - Standing(after, mover).Count;
-        return $"{Words(after.GetCount(AskedCell) - 1, after.GetCount(SecondCell))} {(yes ? "Yes" : "No")}, {down} ruled out";
+        return $"{LastWords(after)} {(yes ? "Yes" : "No")}, {down} ruled out";
     }
 
     // ── How the cells look ──────────────────────────────────────────

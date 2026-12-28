@@ -1,0 +1,24 @@
+@* Face Facts: a box to type a question in, which says how it is understood before it is asked. *@
+@using BoardGames.App.Core.Services
+<form class="face-ask" @onsubmit="AskAsync">
+    <input type="text" maxlength="120" @bind="_text" @bind:event="oninput" placeholder="Do they wear glasses or a hat?" aria-label="Type a question" aria-describedby="face-ask-reading" autocomplete="off" />
+    <button type="submit" class="btn btn-sm btn-primary" disabled="@(Reading.Question is null)">Ask</button>
+    @if (_text.Trim().Length > 0)
+    {
+        <span id="face-ask-reading" class="face-ask-reading">@Reading.Says</span>
+    }
+</form>
+
+@code {
+    [Parameter] public Board Board { get; set; } = default!;
+    [Parameter] public Player Asker { get; set; }
+    [Parameter] public EventCallback<GameAction> Play { get; set; }
+    private string _text = "";
+
+    /// <summary>The question if it can be asked, and either how it is understood or what is wrong with it.</summary>
+    private (FaceFactsQuestion? Question, string Says) Reading => FaceFactsQuestion.TryRead(_text, out string problem) is not { } question ? (null, problem)
+        : FaceFactsRules.WhyNot(Board, Asker, question) is { } why ? (null, $"{question.Words} {why}") : (question, $"You ask: {question.Words}");
+
+    private Task AskAsync() => Reading.Question is { } question
+        ? Play.InvokeAsync(new GameAction("Ask", FaceFactsRules.TypeFrom + question.Code, FaceFactsRules.TurnCellOf(Board))) : Task.CompletedTask;
+}
