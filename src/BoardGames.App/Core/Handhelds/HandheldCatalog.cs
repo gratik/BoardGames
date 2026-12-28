@@ -40,6 +40,8 @@ public static class HandheldCatalog
         new("kettles-on", "Kettle’s On", "Four kettles, two floors, one butler, and nobody likes it when they whistle."),
         new("popcorn-night", "Popcorn Night", "The pan has no lid, the film has started, and two hamsters have a bowl each."),
         new("cheese-oclock", "Cheese O’Clock", "A vole, a tall clock, and cogs that won’t stay still."),
+        new("acorn-alley", "Acorn Alley", "A squirrel’s pinball: two paddles, three toadstools and five acorns to light."),
+        new("exact-change", "Exact Change", "Coins on a belt, a queue at the till, and nobody has all day."),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>

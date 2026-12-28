@@ -118,8 +118,8 @@ Two screens:
 | ✓ | Mario Bros. (1983) | **Piece of Cake** |  |
 | ✓ | Rain Shower (1983) | **Forty Winks** |  |
 | ✓ | Lifeboat (1983) | **Popcorn Night** |  |
-|   | Pinball (1983) | none yet |  |
-|   | Black Jack (1985) | none yet | a card game, and one of stopping numbers |
+| ✓ | Pinball (1983) | **Acorn Alley** |  |
+| ✓ | Black Jack (1985) | **Exact Change** |  |
 |   | Squish (1986) | none yet | stay in a moving maze (?) |
 |   | Bomb Sweeper (1987) | none yet | push through a maze to the bombs |
 |   | Safebuster (1988) | none yet | catch the bombs and tip them out |
