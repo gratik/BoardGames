@@ -106,6 +106,21 @@ public class HintExplainerTests
         }
     }
 
+    /// <summary>Yoté gives no moves out of turn, so a hint can't say that nothing is at stake there.</summary>
+    [Fact]
+    public void Yote_AJumpTakesTwo_AndAQuietMoveClaimsNothing()
+    {
+        var rules = new YoteRules();
+        var board = new Board(new BoardConfiguration(YoteRules.Size, YoteRules.Size));
+        rules.InitializeBoard(board);
+        int a3 = YoteRules.Cell(2, 0), b3 = YoteRules.Cell(2, 1), c3 = YoteRules.Cell(2, 2);
+        rules.ExecuteMove(board, YoteRules.HandX, a3, Player.X);
+        rules.ExecuteMove(board, YoteRules.HandO, b3, Player.O);
+        HintText Hint(int from, int to) => new HintExplainer(rules) { TimeLimit = TimeSpan.FromMinutes(1) }.Explain(board, Player.X, from, to);
+        Assert.Equal("This takes 2 pieces.", Hint(a3, c3).Reason);
+        Assert.Equal(HintExplainer.ComputersChoice, Hint(YoteRules.HandX, YoteRules.Cell(4, 5)).Reason);
+    }
+
     private static Board Empty(ChessRules rules)
     {
         var board = new Board(new BoardConfiguration(8, 8));

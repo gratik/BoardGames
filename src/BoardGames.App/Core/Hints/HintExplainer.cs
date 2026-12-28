@@ -48,7 +48,9 @@ public sealed class HintExplainer(IGameRules rules)
         string move = button is null ? MoveNotation.Describe(rules, board, after, from, to, player) : $"press {button}";
         try
         {
-            return new HintText(move, Reason(board, after, player, inCheck) ?? NothingForcing);
+            // Some rules only give moves to the side whose turn it is: what the other side threatened can't be seen then.
+            return new HintText(move, Reason(board, after, player, inCheck)
+                ?? (Moves(board, player == Player.X ? Player.O : Player.X).Count == 0 ? ComputersChoice : NothingForcing));
         }
         catch (OutOfTime)
         {
