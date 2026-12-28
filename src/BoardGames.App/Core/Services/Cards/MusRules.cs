@@ -367,7 +367,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         _ when Encaje(t) => CurrentBet(t) == 0
             ? Maximum(t) < 2 ? $"{Round(t)} · With one stone you can only pass." : $"{Round(t)} · Pass or bet."
             :
-            $"{Round(t)} · {name(t.Numbers[Bettor])} bet {CurrentBet(t)}. Fold or see" + (Maximum(t) >= 2 ? ", or raise." : "."),
+            $"{Round(t)} · {name(t.Numbers[Bettor])} bet {CurrentBet(t)}. " + (Maximum(t) >= 2 ? "Fold, see or raise." : "Fold or see."),
         _ => $"{Round(t)} · {Stakes(t)} · " + (t.Numbers[Stake] == 0 ? "Pass or bet." :
             PendingSee(t) ? "Your partner has seen the bet. Let it stand or raise." :
             t.Numbers[Second] == t.Players / 2 - 1 ? "You have the last word for your team." :

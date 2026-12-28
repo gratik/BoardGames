@@ -446,7 +446,9 @@ public sealed partial class HomeViewModel : IDisposable
         if (SharedView is not null) return; // someone else's finished game, opened to look at: nothing to celebrate
         if (_engine.Result.IsWin())
         {
-            await PlaySoundAsync(ResultSound());
+            string sound = ResultSound();
+            await PlaySoundAsync(sound);
+            if (sound == "loss" && _engine.EncajeLoser() != Player.None) return; // nobody won, and you lost
             if (!Graphics.ReduceMotion && !(IsSolo && _engine.Result == GameResult.OWins))
             {
                 await _js.TryInvokeVoidAsync("tttEffects.triggerConfetti");

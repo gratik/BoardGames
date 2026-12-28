@@ -206,6 +206,7 @@
         GameResult.OWins when Solo => Engine.GameType == GameType.PegSolitaire ? "📍" : "🃏",
         GameResult.SharedLoss => "🔥",
         GameResult.SharedWin => "🏆",
+        _ when Engine.EncajeLoser() != Player.None => "🃏",
         var r when r.IsWin() => "🏆",
         GameResult.Draw => "🤝",
         _ => TurnIcon.Glyph
