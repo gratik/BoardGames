@@ -95,7 +95,8 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
     /// <summary>The same for a table, where the rule set decides.</summary>
     protected virtual bool Partners(CardTable t) => Partners(t.Players);
     /// <summary>The names of the side that has won, for a side of partners.</summary>
-    protected virtual string SideNames(CardTable t, int seat, Func<int, string> name) => $"{name(seat)} and {name(seat + 2)}";
+    protected virtual string SideNames(CardTable t, int seat, Func<int, string> name) =>
+        t.Players == 6 ? $"{name(seat)}, {name(seat + 2)} and {name(seat + 4)}" : $"{name(seat)} and {name(seat + 2)}";
     protected virtual string DealLabel => "🃏 Shuffle and deal";
     /// <summary>How a cell of the table reads, when the game knows better than "on the table".</summary>
     protected virtual string? TableWord(int slot) => null;

@@ -76,7 +76,7 @@ public sealed partial class TrucoRules
     // Draw without replacement, rejecting contradictions and weighting voluntary calls.
     private static double Estimate(CardTable t, Random rng, int samples, bool compare)
     {
-        Span<int> cards = stackalloc int[12], used = stackalloc int[4], pool = stackalloc int[40];
+        Span<int> cards = stackalloc int[3 * CardTable.MaxSeats], used = stackalloc int[CardTable.MaxSeats], pool = stackalloc int[40];
         used.Clear();
         int me = t.Turn, size = 0;
         int[] n = t.Numbers;
@@ -88,16 +88,16 @@ public sealed partial class TrucoRules
         }
         int at = 3 * me + used[me];
         foreach (int c in t.Hands[me]) cards[at++] = c;
+        int[] seats = [.. Seats(t)];
         double wins = 0, total = 0;
         for (int attempt = 0, count = 0; attempt < samples * 4 && count < samples; attempt++)
         {
             int left = size, best = -1, winner = -1, spoken = -1, leadingSide = -1;
             double weight = 1;
-            for (int i = 1; i <= t.Players; i++)
+            foreach (int s in seats)
             {
-                int s = (t.Dealer + i) % t.Players;
                 var hand = cards.Slice(3 * s, 3);
-                int value, tries = 0;
+                int value, said = Told(t, Said, s), tries = 0;
                 while (true)
                 {
                     int end = left;
@@ -110,7 +110,6 @@ public sealed partial class TrucoRules
                             pool[end] = hand[j];
                         }
                     value = Points(hand[0], hand[1], hand[2]);
-                    int said = n[Said + s];
                     bool fits = said > 0 ? value == said - 1 : leadingSide == s % 2 || value <= spoken;
                     if (said == 0 || fits && (s + 1 == n[Best] ? value == n[WinningValue] : value <= n[WinningValue]))
                     {
@@ -120,7 +119,7 @@ public sealed partial class TrucoRules
                     if (++tries == 80) { weight = 0; break; }
                 }
                 if (weight == 0) break;
-                if (n[Said + s] > 0) { spoken = value; leadingSide = s % 2; }
+                if (said > 0) { spoken = value; leadingSide = s % 2; }
                 if (value > best) { best = value; winner = s; }
                 if (s == me) continue;
                 if ((n[Bidders] & (1 << s)) != 0 && value < 25) weight *= .18;
@@ -143,9 +142,8 @@ public sealed partial class TrucoRules
         for (int k = t.Numbers[Tricks]; k < 3; k++)
         {
             int high = 0, winner = -1, next = lead;
-            for (int i = 0; i < t.Players; i++)
+            for (int i = t.TrickSize, s = lead; i > 0; i--, s = t.Next(s))
             {
-                int s = (lead + i) % t.Players;
                 var h = cards.Slice(3 * s, 3);
                 int pick = k;
                 if (used[s] <= k)

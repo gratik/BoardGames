@@ -312,6 +312,9 @@ public class TrucoRulesTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData(4, Difficulty.Easy)]
     [InlineData(4, Difficulty.Medium)]
     [InlineData(4, Difficulty.Hard)]
+    [InlineData(6, Difficulty.Easy)]
+    [InlineData(6, Difficulty.Medium)]
+    [InlineData(6, Difficulty.Hard)]
     public async Task SeededGames(int seats, Difficulty level)
     {
         var e = Engine();
@@ -346,6 +349,15 @@ public class TrucoRulesTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData(4, 1, Difficulty.Hard)]
     [InlineData(4, 2, Difficulty.Hard)]
     [InlineData(4, 3, Difficulty.Hard)]
+    [InlineData(6, 0, Difficulty.Easy)]
+    [InlineData(6, 1, Difficulty.Easy)]
+    [InlineData(6, 3, Difficulty.Easy)]
+    [InlineData(6, 0, Difficulty.Medium)]
+    [InlineData(6, 1, Difficulty.Medium)]
+    [InlineData(6, 3, Difficulty.Medium)]
+    [InlineData(6, 0, Difficulty.Hard)]
+    [InlineData(6, 1, Difficulty.Hard)]
+    [InlineData(6, 3, Difficulty.Hard)]
     public void WholeComputerMatches(int seats, int variant, Difficulty level)
     {
         for (int seed = 0; seed < 10; seed++)

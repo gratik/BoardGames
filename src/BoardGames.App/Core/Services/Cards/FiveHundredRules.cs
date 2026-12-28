@@ -58,7 +58,7 @@ public sealed class FiveHundredRules(Random random) : SoloRules(random)
     public override void InitializeBoard(Board board) { if (board.Players == 2) CardTable.Double(board); }
     protected override int NextDealer(CardTable t) => t.Doubled ? 1 - t.Dealer : base.NextDealer(t);
     protected override bool Partners(int players) => players % 2 == 0;
-    protected override string SideNames(CardTable t, int seat, Func<int, string> name) => t.Doubled ? name(seat) : t.Players == 6 ? $"{name(seat)}, {name(seat + 2)} and {name(seat + 4)}" : base.SideNames(t, seat, name);
+    protected override string SideNames(CardTable t, int seat, Func<int, string> name) => t.Doubled ? name(seat) : base.SideNames(t, seat, name);
     protected override IReadOnlyList<int> PackCards => Every;
     public override int Deals(CardTable t) => int.MaxValue;
     protected override int TalonSize => 3;

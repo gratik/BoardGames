@@ -104,9 +104,23 @@ public sealed class CardTable
     public int Aside { get => Numbers[AsideAt] % 10 - 1; set => Numbers[AsideAt] = value + 1; }
     /// <summary>With three to a side, both partners of a lone player lie down.</summary>
     public void SetAside(int seat, int other) => Numbers[AsideAt] = seat + 1 + (other + 1) * 10;
-    public bool IsAside(int seat) => Numbers[AsideAt] is var n && n > 0 && (n % 10 == seat + 1 || n / 10 == seat + 1);
+    /// <summary>These seats take no part in the hand; a digit each.</summary>
+    public void SitOut(IEnumerable<int> seats) => Numbers[AsideAt] = seats.Aggregate(0, (n, s) => n * 10 + s + 1);
+    public bool IsAside(int seat)
+    {
+        for (int n = Numbers[AsideAt]; n > 0; n /= 10) if (n % 10 == seat + 1) return true;
+        return false;
+    }
     /// <summary>How many cards make a trick.</summary>
-    public int TrickSize => Players - (Numbers[AsideAt] == 0 ? 0 : Numbers[AsideAt] < 10 ? 1 : 2);
+    public int TrickSize
+    {
+        get
+        {
+            int size = Players;
+            for (int n = Numbers[AsideAt]; n > 0; n /= 10) size--;
+            return size;
+        }
+    }
     /// <summary>Whether the trick on the table is finished.</summary>
     public bool TrickFull => TrickCount == TrickSize;
 

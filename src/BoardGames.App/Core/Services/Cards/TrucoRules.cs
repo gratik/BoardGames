@@ -10,8 +10,8 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     public TrucoRules() : this(new Random()) { }
     public override GameType Type => GameType.Truco;
     public override Pack Pack => Pack.Latin;
-    protected override bool PlaysWith(int players) => players is 2 or 4;
-    protected override bool Partners(int players) => players == 4;
+    protected override bool PlaysWith(int players) => players is 2 or 4 or 6;
+    protected override bool Partners(int players) => players > 2;
     public static readonly string[] Variants = ["Argentina, without Flor", "Argentina, with Flor", "Paraguay, with Flor (to 20)",
         "Argentina, with Flor, best of three games"];
     public static int Target(CardTable t) => t.Variant == 2 ? 20 : 30;
@@ -31,10 +31,55 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         Previous = 25, Call = 26, ReturnStage = 27, ReturnSeat = 28, Other = 29,
         Paid = 30, Payee = 31, Best = 32, Said = 33, Tricks = 37, Results = 38,
         HandSide = 41, Bidders = 42, Challengers = 43, Passed = 44, WinningValue = 45;
+    // What the fifth and sixth seat said shares a place, as only two are left.
+    internal const int SaidMore = 58, FlorToldMore = 59;
     private static readonly int[] Deck = [.. Suited(1, 2, 3, 4, 5, 6, 7, 11, 12, 13)];
+
+    // ── Six players ─────────────────────────────────────────────────
+    //
+    // Deals for all (redonda) take turns with rounds of three duels (pica-pica), until a side has 25 points.
+
+    /// <summary>The score that keeps which duel this is, 1 to 3, or 0 when everyone plays. Scores outlast the hand.</summary>
+    private const int DuelAt = 4;
+    private const int LastRoundFrom = 25;
+    internal static int Duel(CardTable t) => t.Score(DuelAt);
+
+    /// <summary>The seats in play, from the mano.</summary>
+    private static IEnumerable<int> Seats(CardTable t)
+    {
+        for (int i = t.TrickSize, s = t.Next(t.Dealer); i > 0; i--, s = t.Next(s)) yield return s;
+    }
+
+    protected override int NextDealer(CardTable t) =>
+        Duel(t) is 1 or 2 && GameWinner(t) < 0 ? t.Dealer : (t.Dealer + 1) % t.Players;
+
+    private static void SeatSix(CardTable t, bool newGame)
+    {
+        int last = Duel(t);
+        int duel = newGame ? 0 : last > 0 ? (last + 1) % 4 : Math.Max(t.Score(0), t.Score(1)) < LastRoundFrom ? 1 : 0;
+        t.SetScore(DuelAt, duel);
+        // The first pair after the dealer, the next, and last the dealer with the player opposite.
+        if (duel > 0) t.SitOut(Enumerable.Range(0, 6).Where(s => (s - t.Dealer - duel + 9) % 3 != 0));
+    }
+
+    /// <summary>What a seat told of its Envido or Flor.</summary>
+    internal static int Told(CardTable t, int at, int seat)
+    {
+        if (seat < 4) return t.Numbers[at + seat];
+        int more = t.Numbers[at == Said ? SaidMore : FlorToldMore];
+        return (seat == 4 ? more % 100 : more / 100) is var v && v == 99 ? -1 : v;
+    }
+    private static void SetTold(CardTable t, int at, int seat, int value)
+    {
+        if (seat < 4) t.Numbers[at + seat] = value;
+        else t.Numbers[at == Said ? SaidMore : FlorToldMore] += (value < 0 ? 99 : value) * (seat == 4 ? 1 : 100);
+    }
+    /// <summary>Where the cards that prove an Envido or Flor lie, beside the trick.</summary>
+    private static int Proof(CardTable t) => t.Players == 6 ? 6 : 4;
 
     protected override void DealHand(CardTable t, Random rng)
     {
+        if (t.Players == 6) SeatSix(t, t.HandNo == 1 || GameWinner(t) >= 0);
         if (Match(t) && GameWinner(t) >= 0)
         {
             t.SetScore(0, 0);
@@ -43,10 +88,11 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         t.Stage = PlayCard;
         t.Turn = t.Leader = t.Next(t.Dealer);
         t.Numbers[Worth] = 1;
-        t.Plates[4] = CardWords.Plate("points");
+        if (t.Players == 6) t.Piles[0] = 1; // the slate, as all six plates belong to seats
+        else t.Plates[4] = CardWords.Plate("points");
         t.Stock.AddRange(Shuffle(Deck, rng));
-        for (int i = 0; i < 3 * t.Players; i++)
-            t.Hands[(t.Leader + i) % t.Players].AddRange(Take(t.Stock, 1));
+        for (int k = 0; k < 3; k++)
+            foreach (int s in Seats(t)) t.Hands[s].AddRange(Take(t.Stock, 1));
         if (t.Variant > 0) OpenFlor(t);
     }
 
@@ -104,9 +150,9 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
             Lay(t, s, code);
             return;
         }
-        if (code == Refuse && t.Players == 4 && n[t.Stage == Compare ? Other : Second]++ == 0)
+        if (code == Refuse && t.TrickSize > 2 && n[t.Stage == Compare ? Other : Second]++ < t.TrickSize / 2 - 1)
         {
-            t.Turn = (s + 2) % 4;
+            t.Turn = (s + 2) % t.Players;
             return;
         }
         if (code >= Envido)
@@ -159,17 +205,16 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     private static int Announce(CardTable t)
     {
         int best = -1, winner = -1, spoken = -1, leadingSide = -1;
-        for (int i = 1; i <= t.Players; i++)
+        foreach (int s in Seats(t))
         {
-            int s = (t.Dealer + i) % t.Players;
             var h = t.Hands[s];
             int p = Points(h[0], h[1], h.Count == 3 ? h[2] : t.Table[s]);
-            t.Numbers[Said + s] = -1;
-            if (leadingSide != s % 2 && p > spoken)
+            bool speaks = leadingSide != s % 2 && p > spoken;
+            SetTold(t, Said, s, speaks ? p + 1 : -1);
+            if (speaks)
             {
                 spoken = p;
                 leadingSide = s % 2;
-                t.Numbers[Said + s] = p + 1;
             }
             if (p > best) { best = p; winner = s; }
         }
@@ -201,11 +246,11 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
             int a = cards[i], b = cards[(i + 1) % 3];
             if (value < 20 ? Pip(a) != value : Pair(a, b) != value) continue;
             if (t.Table[s] == a || value >= 20 && t.Table[s] == b) t.Table[s] = -1;
-            t.Table[4] = a;
+            t.Table[Proof(t)] = a;
             t.Hands[s].Remove(a);
             if (value >= 20)
             {
-                t.Table[5] = b;
+                t.Table[Proof(t) + 1] = b;
                 t.Hands[s].Remove(b);
             }
             break;
@@ -252,10 +297,9 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
     };
     protected override string Tell(CardTable before, CardTable after, int code) => before.Stage == FlorStage ? TellFlor(after, code) :
         code == Accept && before.Stage == Compare ? "Accept · " + string.Join(" · ",
-            Enumerable.Range(1, after.Players).Select(i =>
+            Seats(after).Select(s =>
             {
-                int s = (after.Dealer + i) % after.Players;
-                int v = after.Numbers[Said + s];
+                int v = Told(after, Said, s);
                 return $"{Seat(s)} {(v < 0 ? "good" : (v - 1).ToString())}";
             })) + $" · {Seat(after.Numbers[Best] - 1)} wins with {after.Numbers[WinningValue]}" : Label(before, code);
     protected override string Prompt(CardTable t, Func<int, string> name) => t.Stage switch
@@ -266,12 +310,13 @@ public sealed partial class TrucoRules(Random random) : CardRules(random)
         _ => "Tap a card or call."
     };
     protected override string ScoreText(CardTable t, Func<int, string> name) =>
+        (t.Players < 6 ? "" : Duel(t) == 0 ? "Redonda · " : $"Pica-pica {Duel(t)} of 3: {string.Join(" against ", Seats(t).Select(name))} · ") +
         (Match(t) ? $"{t.Score(2)}–{t.Score(3)} in games · " : "") +
         $"{t.Score(0)}–{t.Score(1)} · Hand {t.Numbers[Worth]}.";
     protected override string HandText(CardTable t, Func<int, string> name) =>
         FlorText(t, name) + (t.Numbers[HandSide] == 0 ? t.Numbers[FlorPaid] > 0 ? "That decided the game." : "Envido decided the game." :
-        t.Players == 4 ? $"{SideNames(t, t.Numbers[HandSide] - 1, name)} win {t.Numbers[Worth]}." :
-        $"{name(t.Numbers[HandSide] - 1)} wins {t.Numbers[Worth]}.");
+        t.TrickSize > 2 ? $"{SideNames(t, t.Numbers[HandSide] - 1, name)} win {t.Numbers[Worth]}." :
+        $"{name(Seats(t).First(s => s % 2 == t.Numbers[HandSide] - 1))} wins {t.Numbers[Worth]}.");
     private static string FlorText(CardTable t, Func<int, string> name) =>
         t.Numbers[FlorPaid] > 0 ? $"{name(t.Numbers[FlorSeat] - 1)}’s Flor of {t.Numbers[FlorBest]} scored {t.Numbers[FlorPaid]}. " : "";
 }

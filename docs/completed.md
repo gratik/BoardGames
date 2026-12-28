@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-28
 
+- [x] **Truco for six players** (2026-12-28): two teams of three in Argentina's rule sets, after pagat.com. Hands for all six take turns with rounds of three duels, in which the shared card table lets four seats sit out (`CardTable.SitOut`).
 - [x] **Truco, longer bidding and matches** (2026-12-28): in Argentina's rule sets Envido and Real envido can be raised again and again, and a fourth rule set plays the best of three games.
 - [x] **Mus partner signals** (2026-12-28): Two eight-kings games for four or six players let partners signal after the first hand. The other side catches one signal in four (our choice). Computers signalling whenever they held something good lost stones on Hard (about 4,000 over 20,000 hands), because a caught signal cost more than a private one won. Leaving duples unsignalled brought that close to even (about 500 down on Hard and 230 up on Medium, both within the noise). Hard still beats Medium.
 - [x] **Orchard Echo for two** (2026-12-28): partners find 15 words together in 9, 10 or 11 turns, each seeing only their own side of the key. The partner can be a computer.

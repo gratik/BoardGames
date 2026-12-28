@@ -41,7 +41,6 @@ public sealed class DurakRules(Random random) : CardRules(random)
     /// <summary>Whether the seats play in two teams, every other seat together.</summary>
     private static bool Teams(CardTable t) => t.Variant == 3 && t.Players is (4 or 6);
     protected override bool Partners(CardTable t) => Teams(t);
-    protected override string SideNames(CardTable t, int seat, Func<int, string> name) => t.Players == 6 ? $"{name(seat)}, {name(seat + 2)} and {name(seat + 4)}" : base.SideNames(t, seat, name);
 
     public static int Trumps(CardTable t) => t.Numbers[TrumpAt];
     public static int Attacker(CardTable t) => t.Numbers[AttackerAt];

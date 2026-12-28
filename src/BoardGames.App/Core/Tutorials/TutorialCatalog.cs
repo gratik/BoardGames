@@ -1213,7 +1213,7 @@ public static class TutorialCatalog
         ]),
         new(GameType.Truco,
         [
-            Say("Race to 30. With four players your partner sits opposite."),
+            Say("Race to 30. With four or six players, odd seats play against even seats."),
             Play("Deal three each. Play goes to the right."),
             Say("Call Envido before playing to bet on your two best cards of one suit."),
             Play("Tap any card or make a call. The ace of swords beats everything."),

@@ -166,6 +166,8 @@ public class TrucoFlorTests
     [InlineData(1, 4)]
     [InlineData(2, 2)]
     [InlineData(2, 4)]
+    [InlineData(0, 6)]
+    [InlineData(1, 6)]
     public void MediumBeatsEasyWithFlor(int variant, int players)
     {
         int won = Enumerable.Range(0, 200).Count(g => Game(g, variant, players, g % 2 == 0 ? Difficulty.Medium : Difficulty.Easy, g % 2 == 0 ? Difficulty.Easy : Difficulty.Medium) == g % 2);

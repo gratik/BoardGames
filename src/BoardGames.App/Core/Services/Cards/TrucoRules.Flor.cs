@@ -96,7 +96,7 @@ public sealed partial class TrucoRules
             int s = (t.Dealer + i) % t.Players;
             if (!Has(t, FlorHolders, s)) continue;
             int value = FlorValue(t.Hands[s]);
-            t.Numbers[FlorTold + s] = value > best ? value + 1 : -1;
+            SetTold(t, FlorTold, s, value > best ? value + 1 : -1);
             if (value > best) (best, bestSeat) = (value, s);
         }
         return bestSeat;
@@ -126,7 +126,7 @@ public sealed partial class TrucoRules
         int s = t.Numbers[FlorSeat] - 1;
         var cards = t.Hands[s].Concat(Deck.Where(c => t.Where[c] == s + 1)).ToArray();
         if (cards.Contains(t.Table[s])) t.Table[s] = -1;
-        for (int k = 0; k < cards.Length; k++) t.Table[4 + k] = cards[k];
+        for (int k = 0; k < cards.Length; k++) t.Table[Proof(t) + k] = cards[k];
         t.Hands[s].Clear();
     }
 
@@ -144,8 +144,8 @@ public sealed partial class TrucoRules
     {
         string said = FlorLabel(code).Split(" (")[0];
         if (after.Numbers[FlorPaid] == 0) return said;
-        var told = Enumerable.Range(1, after.Players).Select(i => (after.Dealer + i) % after.Players).Where(s => after.Numbers[FlorTold + s] != 0)
-            .Select(s => $"{Seat(s)} {(after.Numbers[FlorTold + s] < 0 ? "good" : $"{after.Numbers[FlorTold + s] - 1}")}");
+        var told = Seats(after).Select(s => (Seat: s, Told: Told(after, FlorTold, s))).Where(x => x.Told != 0)
+            .Select(x => $"{Seat(x.Seat)} {(x.Told < 0 ? "good" : $"{x.Told - 1}")}");
         return string.Join(" · ", [said, .. told, $"{Seat(after.Numbers[FlorSeat] - 1)} scores {after.Numbers[FlorPaid]}"]);
     }
 
