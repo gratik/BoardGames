@@ -169,16 +169,18 @@ public sealed record BoardSceneState
                 }
 
         bool roles = engine.GameType == GameType.Homeworlds && HomeworldsRules.SecretGame(board);
-        // Picnic actions include a private deal seed. A list also marks which of four cards are playable.
+        // A shopping list marks which of four cards are playable, which is for the chooser alone.
         bool picnic = engine.GameType == GameType.Picnic;
         bool privateTurn = picnic && (engine.Mode is GameMode.Online or GameMode.PvC && (viewer ?? engine.HumanSide) != mover
             || engine.Mode == GameMode.CvC || !live);
-        if (picnic) clickable = privateTurn ? [] : [.. clickable.Where(i => i >= 0 && i < count)];
-        var destinations = new SortedSet<int>(view.ValidDestinations ?? []);
-        destinations.UnionWith(view.HoveredValidDestinations ?? []);
+        // A button's move is a number beyond the board, and for a deal it holds the seed that decides every hidden card:
+        // only cells of the board may reach the browser.
+        int[] OnBoard(IEnumerable<int>? cells) => [.. (cells ?? []).Where(i => i >= 0 && i < count)];
+        clickable = privateTurn ? [] : OnBoard(clickable);
+        var destinations = new SortedSet<int>(OnBoard(view.ValidDestinations));
+        destinations.UnionWith(OnBoard(view.HoveredValidDestinations));
 
         if (privateTurn) destinations.Clear();
-        else if (picnic) destinations.RemoveWhere(i => i < 0 || i >= count);
         return new BoardSceneState
         {
             Game = engine.GameType.ToString(),
@@ -205,15 +207,15 @@ public sealed record BoardSceneState
             Counts = SendsCounts(engine.GameType)
                 ? Enumerable.Range(0, count).Select(i => secret.Contains(i) ? 0 : board.GetCount(i)).ToArray()
                 : [],
-            Clickable = roles || engine.GameType is GameType.Firebreak or GameType.Hanahuda || engine.GameType.KeepsHandsPrivate(board.Variant) ? [.. clickable.Where(i => i >= 0 && i < count)] : [.. clickable],
+            Clickable = [.. clickable],
             ValidDestinations = [.. destinations],
             WinLine = winLine ?? [],
             Fork = [.. view.Fork ?? []],
             Block = [.. view.Block ?? []],
             Draw = [.. view.Draw ?? []],
-            Spotlight = privateTurn ? [] : picnic || roles || engine.GameType is GameType.Firebreak or GameType.Hanahuda || engine.GameType.KeepsHandsPrivate(board.Variant) ? [.. (view.Spotlight ?? []).Where(i => i >= 0 && i < count)] : [.. view.Spotlight ?? []],
+            Spotlight = privateTurn ? [] : OnBoard(view.Spotlight),
             Selected = privateTurn ? null : view.Selected,
-            Hint = privateTurn ? null : view.Hint,
+            Hint = privateTurn || view.Hint >= count ? null : view.Hint,
             Heat = roles ? [] : BuildHeat(view, board),
             Perspective = view.Perspective,
             RotationX = view.RotationX,
@@ -222,8 +224,8 @@ public sealed record BoardSceneState
             ResetAnim = view.ResetAnim,
             Ghost = live ? BuildGhost(engine, view, clickable) : [],
             Graphics = view.Graphics,
-            LastMove = concealed ? [] : live ? LastMoveCells(engine, engine.MoveHistory?.Count ?? 0)
-                : movesPlayed is int played ? LastMoveCells(engine, played) : [],
+            LastMove = concealed ? [] : OnBoard(live ? LastMoveCells(engine, engine.MoveHistory?.Count ?? 0)
+                : movesPlayed is int played ? LastMoveCells(engine, played) : []),
             Captured = live ? BuildCaptured(CapturedPieces.Of(engine))
                 : movesPlayed is not null ? BuildCaptured(CapturedPieces.At(engine, real)) : [],
             Territory = engine.GameType == GameType.Go && engine.Result != GameResult.InProgress

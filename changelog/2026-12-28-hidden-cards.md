@@ -1,0 +1,1 @@
+- Fixed: in about 50 card and tile games the browser got a number from which hidden cards could be worked out. No game sends it any more

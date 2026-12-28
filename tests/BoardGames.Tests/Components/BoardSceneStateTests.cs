@@ -186,6 +186,36 @@ public class BoardSceneStateTests
         Assert.Empty(BoardSceneState.Build(engine.Object, new(), [], null, board: new Board()).LastMove);
     }
 
+    /// <summary>A button's move is a number beyond the board. In a deal it is the seed, from which every hidden card could be worked out.</summary>
+    [Fact]
+    public void OnlyCellsOfTheBoard_ReachTheBrowser_InEveryGame()
+    {
+        int beyond = 0;
+        foreach (var game in GameCatalog.All)
+        {
+            var rules = (IGameRules)Activator.CreateInstance(game.RulesType)!;
+            var board = new Board(new BoardConfiguration(game.BoardSize, game.WinLength ?? game.BoardSize, game.Depth) { Players = game.PlayerCountsFor(0).Max() });
+            rules.InitializeBoard(board);
+            List<int> available = [.. rules.GetAvailableMoves(board, Player.X)];
+            var moves = available.SelectMany(from => rules.GetValidDestinations(board, from, Player.X).Select(to => (From: from, To: to))).ToList();
+            if (rules is IGameActions actions) moves.AddRange(actions.GetActions(board, Player.X).Select(a => (a.From, a.To)));
+            foreach (var (from, to) in moves.DistinctBy(m => m.From))
+            {
+                var engine = Engine(rules, board, GameMode.Online, Player.X);
+                engine.Setup(e => e.MoveHistory).Returns([(from + 1) * 10000 + to]);
+                var view = new BoardSceneState.ViewOptions { Hint = from, Spotlight = [from, to], ValidDestinations = [from], HoveredValidDestinations = [to] };
+                foreach (var viewer in new[] { Player.None, Player.X, Player.O })
+                {
+                    var state = BoardSceneState.Build(engine.Object, view, [from, .. available], null, viewer: viewer);
+                    int[] sent = [.. state.LastMove, .. state.Clickable, .. state.ValidDestinations, .. state.Spotlight, state.Hint ?? 0];
+                    Assert.True(sent.All(i => i < board.CellCount), $"{game.Type}: {sent.Max()} was sent after {from} → {to}");
+                }
+                if (from >= board.CellCount) beyond++;
+            }
+        }
+        Assert.True(beyond > 50); // most card games deal this way
+    }
+
     [Fact]
     public void Captured_ListsEachLostPiece_ForCaptureGames()
     {
