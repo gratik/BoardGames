@@ -83,6 +83,15 @@ export default {
         hand.spots(board, state);
         return board;
     },
+    /** At 11 all in Brazil's game only one card can be played, whatever it is: a gold edge shows which. */
+    invite(r, i, state) {
+        const n = numbers(state);
+        if (state.variant !== 6 || n(SCORE) !== 11 || n(SCORE + 1) !== 11 || i < TURNED + 1) return;
+        const edge = r.B.MeshBuilder.CreateGround('truco-only-card', { width: 1.78, height: 2.5 }, r.scene);
+        edge.position.copyFrom(r.cellPos(i));
+        edge.position.y += 0.01;
+        r.addMarker(edge, GOLD, 0.95, true);
+    },
     variant: (state, i, piece) => {
         const label = state.signals?.[i];
         if (label) return 'signal|' + label + '|' + (state.counts[i] || 0);
