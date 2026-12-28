@@ -1,0 +1,1 @@
+- New: Homeworlds seats five or six star empires, in all three rule sets. Northwest and Southeast join the map

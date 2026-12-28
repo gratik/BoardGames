@@ -1,25 +1,41 @@
 // Homeworlds: a dark table of star systems. Stars stand up, ships lie down pointing away from their owner.
 // Systems, kinds and cells must match HomeworldsRules (colour × 3 + size; two stars, then 12 + 12 ships a row).
 // With three or four empires there are twelve systems in a 4 × 3 table, and West's and East's ships start in row 17.
+// With five or six there are fifteen again, on a wider table. What has no room above lies from row 28: two rows a system,
+// West and East in the first, Northwest and Southeast in the second. A row is 28 cells, however large the board is.
 import { startBoard, text, swapPieces, hop, flatText } from './kit.js';
 
 const N = 28, SYSTEMS = 15, BANK = 15, W = 17.4, D = 8.4, RW = 2.9, RH = 2.65, LEFT = -W / 2 + 0.25;
 const HEX = ['#e8402f', '#ffdc3c', '#35b45a', '#2f86ee'], WORDS = ['attack', 'move', 'build', 'trade'];
 // Where each system lies, as column and row of a 5 × 3 table: the homeworlds in the middle of the near and far rows.
 const SPOTS = [[2, 2], [2, 0], [2, 1], [1, 1], [3, 1], [0, 1], [4, 1], [1, 0], [3, 0], [1, 2], [3, 2], [0, 0], [4, 0], [0, 2], [4, 2]];
-const CROWD = [[1, 2], [2, 0], [0, 1], [3, 1], [1, 1], [2, 1], [0, 0], [3, 0], [1, 0], [0, 2], [2, 2], [3, 2]], CW = 3.62, MORE = 17 * N;
-const NAMES = ['south', 'north', 'west', 'east'];
-const many = s => (s.players ?? 2) > 2, isMore = i => i >= MORE && i < MORE + CROWD.length * 24;
-const centre = (s, big) => big ? [LEFT + CW * (CROWD[s][0] + 0.5), RH * (1 - CROWD[s][1])] : [LEFT + RW * (SPOTS[s][0] + 0.5), RH * (1 - SPOTS[s][1])];
-const shipKind = i => isMore(i) ? (i - MORE) % 12 : (i % N - 2) % 12, isShip = i => isMore(i) || i < SYSTEMS * N && i % N >= 2;
+const CROWD = [[1, 2], [2, 0], [0, 1], [3, 1], [1, 1], [2, 1], [0, 0], [3, 0], [1, 0], [0, 2], [2, 2], [3, 2]], CW = 3.62, MORE = 17 * N, FAR = 28 * N;
+// Five and six: Northwest and Southeast have two of the corners, and the ships lie in six blocks round each star.
+const WIDE = [[2, 2], [2, 0], [0, 1], [4, 1], [0, 0], [4, 2], [2, 1], [1, 1], [3, 1], [1, 0], [3, 0], [1, 2], [3, 2], [4, 0], [0, 2]];
+const BLOCKS = [[0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]], SHORT = ['S', 'N', 'W', 'E', 'NW', 'SE'];
+const NAMES = ['south', 'north', 'west', 'east', 'northwest', 'southeast'];
+// Which way a lying ship points, away from its owner: a turn about the upright, from pointing north.
+const YAW = [0, Math.PI, Math.PI / 2, -Math.PI / 2, Math.PI * 3 / 4, -Math.PI / 4];
+const TWO = { spots: SPOTS, w: W, d: D, cw: RW, rh: RH, two: true }, FOUR = { spots: CROWD, w: W, d: D, cw: CW, rh: RH };
+const SIX = { spots: WIDE, w: 22.6, d: 9.2, cw: 3.92, rh: 2.95, six: true };
+const layout = s => (s.players ?? 2) > 4 ? SIX : (s.players ?? 2) > 2 ? FOUR : TWO;
+const isFar = i => i >= FAR && i < FAR + SYSTEMS * 2 * N && i % N >= 2 && i % N < 26, isMore = i => i >= MORE && i < MORE + CROWD.length * 24;
+const centre = (s, L) => [-L.w / 2 + 0.25 + L.cw * (L.spots[s][0] + 0.5), L.rh * (1 - L.spots[s][1])];
+const shipKind = i => isMore(i) ? (i - MORE) % 12 : (i % N - 2) % 12, isShip = i => isFar(i) || isMore(i) || i < SYSTEMS * N && i % N >= 2;
 const inBank = i => i >= BANK * N && i < BANK * N + 12;
-const sideOf = i => isMore(i) ? 2 + Math.floor((i - MORE) / 12) % 2 : Math.floor((i % N - 2) / 12);
+const systemOf = i => isFar(i) ? Math.floor((i - FAR) / (2 * N)) : isMore(i) ? Math.floor((i - MORE) / 24) : Math.floor(i / N);
+const sideOf = i => isFar(i) ? 2 + Math.floor((i - FAR) / N) % 2 * 2 + Math.floor((i % N - 2) / 12) : isMore(i) ? 2 + Math.floor((i - MORE) / 12) % 2 : Math.floor((i % N - 2) / 12);
 
-function place(i, big) {
-    if (inBank(i)) { const k = i % N; return [W / 2 - 2.35 + Math.floor(k / 3) * 0.66, 2.3 - (k % 3) * 1.75]; }
-    const [x, z] = centre(isMore(i) ? Math.floor((i - MORE) / 24) : Math.floor(i / N), big);
+function place(i, L) {
+    if (inBank(i)) { const k = i % N; return [L.w / 2 - 2.35 + Math.floor(k / 3) * 0.66, 2.3 - (k % 3) * 1.75]; }
+    const [x, z] = centre(systemOf(i), L);
     if (!isShip(i)) return [x + (i % N ? 0.3 : -0.3), z];
-    if (big) {
+    if (L.six) {
+        // A block a side, its colours beside each other and its sizes behind each other, small ones nearest the star.
+        const k = shipKind(i), [bx, bz] = BLOCKS[sideOf(i)];
+        return [x + bx * 1.25 + (Math.floor(k / 3) - 1.5) * 0.3, z + bz * (0.48 + k % 3 * 0.34)];
+    }
+    if (!L.two) {
         // A side's colours beside each other, and its sizes one behind the other, small ones in front.
         const k = shipKind(i), across = (Math.floor(k / 3) - 1.5) * 0.4, out = k % 3 * 0.3;
         return [[x + across, z - 0.5 - out], [x + across, z + 0.5 + out], [x - 0.86 - out * 1.1, z + across], [x + 0.86 + out * 1.1, z + across]][sideOf(i)];
@@ -30,7 +46,7 @@ function place(i, big) {
 }
 
 function build(B, scene, mats, state) {
-    const big = many(state), systems = big ? CROWD.length : SYSTEMS, homes = big ? state.players : 2, width = big ? CW : RW;
+    const L = layout(state), { w: W, d: D, cw: width, rh: RH } = L, big = !L.two, systems = L.spots.length, homes = big ? state.players : 2;
     const board = startBoard(B, scene, mats, {
         name: `homeworlds-${homes}`, w: W, d: D, res: 80, wood: ['#23262e', '#0f1116', 61], thick: 0.35, beta: 0.5, gloss: 0.3,
         draw: (ctx, px, res) => {
@@ -41,12 +57,18 @@ function build(B, scene, mats, state) {
             }
             for (let k = 0; k < 900; k++) { ctx.fillStyle = `rgba(255,255,255,${0.15 + (k % 7) / 10})`; const q = k % 23 === 0 ? 3 : 1.4; ctx.fillRect((k * 7919) % (W * res), (k * 104729) % (D * res), q, q); }
             for (let s = 0; s < systems; s++) {
-                const [x, y] = px(...centre(s, big)), home = s < homes;
+                const [x, y] = px(...centre(s, L)), home = s < homes;
                 ctx.strokeStyle = home ? 'rgba(255, 214, 120, 0.55)' : 'rgba(150, 180, 255, 0.2)'; ctx.lineWidth = home ? 3 : 2;
                 ctx.strokeRect(x - width * res / 2 + 6, y - RH * res / 2 + 6, width * res - 12, RH * res - 12);
-                if (big) text(ctx, home ? NAMES[s].toUpperCase() : 'ABCDEFGHIJKLM'[s - 2], x - width * res * 0.36, y - RH * res * 0.4, home ? 15 : 20, home ? 'rgba(255, 214, 120, 0.8)' : 'rgba(170, 195, 255, 0.45)');
+                if (L.six) { if (!home) text(ctx, 'ABCDEFGHIJKLM'[s - 2], x - width * res * 0.2, y, 24, 'rgba(170, 195, 255, 0.55)'); }
+                else if (big) text(ctx, home ? NAMES[s].toUpperCase() : 'ABCDEFGHIJKLM'[s - 2], x - width * res * 0.36, y - RH * res * 0.4, home ? 15 : 20, home ? 'rgba(255, 214, 120, 0.8)' : 'rgba(170, 195, 255, 0.45)');
                 else if (home) text(ctx, s ? 'NORTH' : 'SOUTH', x + RW * res * 0.36, y, 15, 'rgba(255, 214, 120, 0.8)');
                 else text(ctx, 'ABCDEFGHIJKLM'[s - 2], x + RW * res * 0.42, y, 20, 'rgba(170, 195, 255, 0.45)');
+            }
+            for (let s = 0; L.six && s < systems; s++) for (let side = 0; side < homes; side++) {
+                // Whose block is whose: in the gap beside the star, or by the edge for the two in the middle.
+                const [x, z] = centre(s, L), [bx, bz] = BLOCKS[side], [tx, ty] = px(x + bx * 1.4, z + bz * (bx ? 0.17 : 1.37)), own = s === side;
+                text(ctx, own ? NAMES[side].toUpperCase() : SHORT[side], tx, ty, !own ? 19 : side > 3 ? 14 : 17, own ? 'rgba(255, 214, 120, 0.95)' : 'rgba(170, 195, 255, 0.6)');
             }
             const [bx, by] = px(W / 2 - 2.7, D / 2 - 0.2);
             ctx.fillStyle = 'rgba(150, 180, 255, 0.09)'; ctx.fillRect(bx, by, 2.6 * res, (D - 0.4) * res);
@@ -54,10 +76,12 @@ function build(B, scene, mats, state) {
             const [tx, ty] = px(W / 2 - 1.36, -D / 2 + 0.55); text(ctx, 'BANK', tx, ty, 22, 'rgba(200, 215, 255, 0.7)');
         },
     });
-    for (let i = 0; big && i < systems * N; i++) if (i % N < 26) board.spot(i, ...place(i, big), isShip(i) ? 0.38 : 0.56, isShip(i) ? 0.38 : 0.56);
-    for (let i = MORE; big && i < MORE + systems * 24; i++) if (sideOf(i) < homes) board.spot(i, ...place(i, big), 0.38, 0.38);
-    for (let i = big ? BANK * N : 0; i < (BANK + 1) * N; i++) {
-        if (i >= BANK * N ? i % N < 12 : i % N < 26) board.spot(i, ...place(i, big), i >= BANK * N ? 0.6 : isShip(i) ? 0.42 : 0.56, i >= BANK * N ? 1.2 : isShip(i) ? 0.48 : 0.56);
+    for (let i = 0; i < FAR + SYSTEMS * 2 * N; i++) {
+        if (inBank(i)) { board.spot(i, ...place(i, L), 0.6, 1.2); continue; }
+        if (!isShip(i) ? i >= SYSTEMS * N || i % N > 1 : i % N > 25 && !isMore(i)) continue;
+        // West and East lie from row 28 only at the last three systems.
+        if (systemOf(i) >= systems || isShip(i) && (sideOf(i) >= homes || isFar(i) && sideOf(i) < 4 && systemOf(i) < CROWD.length)) continue;
+        board.spot(i, ...place(i, L), !isShip(i) ? 0.56 : L.six ? 0.3 : big ? 0.38 : 0.42, !isShip(i) ? 0.56 : L.six ? 0.34 : big ? 0.38 : 0.48);
     }
     return board;
 }
@@ -72,16 +96,15 @@ function pyramid(f, parent, kind, scale = 1) {
 }
 
 function piece(f, kind, owner, variant) {
-    const [k, a, b] = variant.split('|'), n = +b, root = f.root(`home-${variant}`);
+    const [k, a, b, six] = variant.split('|'), n = +b, root = f.root(`home-${variant}`);
     if (k === 'star' || k === 'bank') {
         const { p, h } = pyramid(f, root, +a, k === 'star' ? 1.6 : 1.1);
         p.rotation.y = Math.PI / 4; p.position.y = h / 2;
     } else {
         for (let q = 0; q < Math.min(n, 4); q++) { // lying down, one behind the other
-            const { p, w } = pyramid(f, root, +a, 1.12);
+            const { p, w } = pyramid(f, root, +a, six ? 0.86 : 1.12);
             // Lying down, the point away from the owner.
-            const side = NAMES.indexOf(k);
-            p.rotation.set(side === 0 ? Math.PI / 2 : side === 1 ? -Math.PI / 2 : 0, 0, side === 2 ? -Math.PI / 2 : side === 3 ? Math.PI / 2 : 0);
+            p.rotation.set(Math.PI / 2, YAW[NAMES.indexOf(k)], 0);
             p.rotationQuaternion = null;
             p.position.set(q * 0.05, w / 2 + q * w * 0.8, 0);
         }
@@ -113,7 +136,7 @@ export default {
     variant(state, i) {
         const n = state.counts[i] ?? 0;
         if (inBank(i)) return `bank|${i % N}|${n}`;
-        return isShip(i) ? `${NAMES[sideOf(i)]}|${shipKind(i)}|${n}` : `star|${n - 1}`;
+        return isShip(i) ? `${NAMES[sideOf(i)]}|${shipKind(i)}|${n}${layout(state).six ? '|6' : ''}` : `star|${n - 1}`;
     },
     mark(r, i) { r.ring(i, '#ffffff', inBank(i) ? 0.56 : 0.46, 0.03, true); },
 };

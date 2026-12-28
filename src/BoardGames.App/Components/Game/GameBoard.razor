@@ -61,7 +61,7 @@
                             // Append just the sixth hand and blanket. Shopping choices have their own buttons.
                             bool sixth = Engine.GameType == GameType.Picnic && row >= 8;
                             var index = sixth ? PicnicRules.Sixth + (row - 8) * Columns + col
-                                : currentLayer * Engine.Board.Size * Engine.Board.Size + row * Engine.Board.Size + col;
+                                : currentLayer * Engine.Board.Size * Engine.Board.Size + CellAt(row, col);
                             if (sixth && index > PicnicRules.GainCell(Player.P6)) break;
                             var resetClass = ShowResetAnim && ViewBoard[index] == Player.None ? "cell-reset" : string.Empty;
                             if (Flat && Chequered && (row + col) % 2 == 1) resetClass += " cell-dark"; // printed: the dark squares
@@ -246,7 +246,10 @@
 
     private string BoardGridStyle => $"grid-template-columns: repeat({Columns}, 1fr);";
 
-    private int DisplayRows => Engine.GameType == GameType.Picnic && ViewBoard.Players == 6 ? 10 : BoardShape.Rows(Engine.GameType, Engine.Board.Size);
+    private int DisplayRows => Engine.GameType == GameType.Picnic && ViewBoard.Players == 6
+        ? 10 : CellLooks.For(Engine.GameType)?.RowsOf(ViewBoard) ?? BoardShape.Rows(Engine.GameType, Engine.Board.Size);
+
+    private int CellAt(int row, int col) => CellLooks.For(Engine.GameType)?.CellAt(row, col, Engine.Board.Size) ?? row * Engine.Board.Size + col;
 
     /// <summary>Columns in play (Take the Brain leaves the grid's last column unused).</summary>
     private int Columns => BoardShape.Columns(Engine.GameType, Engine.Board.Size);
@@ -283,7 +286,7 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        await JSRuntime.TryInvokeVoidAsync("tttNavigation.init", _boardContainer, Engine.Board.Size, Engine.Board.Depth, Columns);
+        await JSRuntime.TryInvokeVoidAsync("tttNavigation.init", _boardContainer, CellAt(1, 0), Engine.Board.Depth, Columns);
 
         if (firstRender && !_navInitialised)
         {
