@@ -16,11 +16,11 @@ export const ellipse = (x, y, rx, ry, fill) => `<ellipse cx="${x}" cy="${y}" rx=
 export const path = (d, fill, stroke = '', width = 0) => `<path d="${d}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"` : ''}/>`;
 
 // The seven bars of a digit, in a box 16 by 30.
-const BARS = {
+export const BARS = {
     a: 'M2 0H14L11 4H5Z', b: 'M16 1V14L12 12V5Z', c: 'M16 16V29L12 25V18Z', d: 'M2 30H14L11 26H5Z',
     e: 'M0 16V29L4 25V18Z', f: 'M0 1V14L4 12V5Z', g: 'M2 15L5 13H11L14 15 11 17H5Z',
 };
-const DIGITS = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+export const DIGITS = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
 
 /** The screen of one handheld, inside an svg element. */
 export class Screen {
@@ -31,7 +31,7 @@ export class Screen {
         const digits = [0, 1, 2, 3].map((i) => `<g transform="translate(${score[0] + i * 21 + (i > 1 ? 8 : 0)} ${score[1]})">`
             + Object.entries(BARS).map(([bar, d]) => `<g class="seg" data-seg="digit-${i}-${bar}">${ink(d)}</g>`).join('') + '</g>').join('');
         const colon = `<g class="seg" data-seg="colon" transform="translate(${score[0] + 40} ${score[1]})">${ink('M0 8h5v5h-5zM0 18h5v5h-5z')}</g>`;
-        const marks = [0, 1, 2].map((i) => `<g class="seg" data-seg="miss-${i}" transform="translate(${misses[0] + i * 28} ${misses[1]})">${game.missMark}</g>`).join('');
+        const marks = !misses ? '' : [0, 1, 2].map((i) => `<g class="seg" data-seg="miss-${i}" transform="translate(${misses[0] + i * 28} ${misses[1]})">${game.missMark}</g>`).join('');
         const height = game.screens === 2 ? LOWER + HEIGHT : HEIGHT;
         const hinge = game.screens === 2 ? `<rect class="hinge" y="${HEIGHT}" width="${WIDTH}" height="${LOWER - HEIGHT}"/>` : '';
         svg.setAttribute('viewBox', `0 0 ${WIDTH} ${height}`);
@@ -53,6 +53,10 @@ export class Screen {
     /** Segments for a number, with no leading noughts. */
     static number(n) {
         return bars(String(Math.min(n, 9999)).padStart(4));
+    }
+
+    static duel(left, right) {
+        return bars(String(left).padStart(2, '0') + String(right).padStart(2, '0'));
     }
 
     /** Segments for a time of day. */

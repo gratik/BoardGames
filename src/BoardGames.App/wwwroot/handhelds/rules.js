@@ -27,6 +27,8 @@ export class Game {
         this.sinceBeat = 0;
     }
 
+    get record() { return this.score; }
+
     /** Moves time on. Called for every frame drawn. */
     update(ms) {
         if (this.over) return;

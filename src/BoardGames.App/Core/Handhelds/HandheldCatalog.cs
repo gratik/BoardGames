@@ -12,8 +12,8 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
 }
 
 /// <summary>
-/// The handheld games. They are for one player against the clock and run wholly in the browser, so they are not
-/// in <see cref="Models.GameCatalog"/>: they have no turns, no board and no computer player.
+/// The handheld games. They run wholly in the browser, so they are not
+/// in <see cref="Models.GameCatalog"/>: they have no board or turns.
 /// </summary>
 public static class HandheldCatalog
 {
@@ -37,6 +37,8 @@ public static class HandheldCatalog
         new("flea-circus", "Flea Circus", "Leaping fleas, two patient dogs and a mouse with a cushion."),
         new("jam-raid", "Jam Raid", "A treehouse full of jam, four ways in, and a rabbit with a watering can."),
         new("goats-to-bed", "Goats to Bed", "Three bunks, three goats who aren’t tired, and two pillows to stop them."),
+        new("octopus-ahoy", "Octopus Ahoy", "The harbour master has eight arms. Can you keep up with four of them?"),
+        new("pie-noon", "Pie Noon", "Two raccoons face off on Bakery Street. Who gets a face full of custard?"),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>

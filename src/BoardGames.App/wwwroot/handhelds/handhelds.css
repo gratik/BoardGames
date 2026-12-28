@@ -122,3 +122,8 @@ kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--border); border-radius: 5
     .face h1 { display: none; }
     .keys button { min-height: 34px; }
 }
+
+.duel .pad { font: 800 1.1rem var(--font); }
+.duel #screen { touch-action: none; }
+.device.duel ~ .notes .bests { grid-template-columns: 1fr; }
+.device.duel ~ .notes .bests div { flex-wrap: wrap; }

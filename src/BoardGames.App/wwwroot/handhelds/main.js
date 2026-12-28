@@ -30,12 +30,19 @@ const PADS = {
         tap: (x, y) => (y < 0.5 ? 'u' : 'l') + (x < 0.5 ? 'l' : 'r'),
         help: 'Use the four round buttons, tap the left or right of either screen, or press <kbd>A</kbd> <kbd>D</kbd> for the upper row and <kbd>←</kbd> <kbd>→</kbd> for the lower one.',
     },
+    duel: {
+        left: [['ul', 'Throw', 'Left baker throws'], ['ll', 'Duck', 'Left baker ducks']],
+        right: [['ur', 'Throw', 'Right baker throws'], ['lr', 'Duck', 'Right baker ducks']],
+        keys: { w: 'ul', s: 'll', ArrowUp: 'ur', ArrowDown: 'lr' },
+        tap: (x, y) => (y < 0.5 ? 'u' : 'l') + (x < 0.5 ? 'l' : 'r'),
+        help: 'Use <kbd>W</kbd> to throw and <kbd>S</kbd> to duck on the left. Use <kbd>↑</kbd> and <kbd>↓</kbd> on the right. Tap the top or bottom of your half of the screen. In Game A either side works for you.',
+    },
     corners: {
         left: [['ul', '◤', 'Upper left'], ['ll', '◣', 'Lower left']],
         right: [['ur', '◥', 'Upper right'], ['lr', '◢', 'Lower right']],
         keys: { q: 'ul', a: 'll', p: 'ur', l: 'lr' },
         tap: (x, y) => (y < 0.5 ? 'u' : 'l') + (x < 0.5 ? 'l' : 'r'),
-        help: 'Use the four round buttons, tap a corner of the screen, or press <kbd>Q</kbd> <kbd>A</kbd> on the left and <kbd>P</kbd> <kbd>L</kbd> on the right. The arrow keys work too, changing side or height.',
+        help: 'Use the four round buttons, tap a corner of the screen, or press <kbd>Q</kbd> <kbd>A</kbd> on the left and <kbd>P</kbd> <kbd>L</kbd> on the right.',
     },
 };
 const DEMO_ENDS_AT = 60;
@@ -86,30 +93,47 @@ function showClock() {
 function pause() {
     if (state !== 'playing' && state !== 'paused') return;
     state = state === 'playing' ? 'paused' : 'playing';
+    if (state === 'playing' && (handheld.target || handheld.memory)) lastFrame = performance.now();
     say(state === 'paused' ? 'Paused.' : 'Off we go again.');
     refresh();
 }
 
 function finish() {
     state = 'over';
-    const record = keep(handheld.id, lastMode, game.score);
+    const record = game.record !== null && keep(handheld.id, lastMode, game.record);
+    if (handheld.target) {
+        const winner = game.score === game.right ? 'It is a draw.' : game.score > game.right
+            ? 'The left baker wins.' : 'The right baker wins.';
+        say(winner + (record ? ' Your best winning margin yet!' : ''));
+        refresh();
+        return;
+    }
     say(`Game over: ${game.score} ${game.score === 1 ? 'point' : 'points'}${record ? ', your best yet!' : '.'} Press Game ${lastMode.toUpperCase()} to play again.`);
     refresh();
 }
 
 /** The button a key stands for. With four corners, an arrow changes the side or the height and keeps the other. */
 function buttonFor(key) {
-    if (handheld.pad !== 'corners' || !key.startsWith('Arrow')) return pads.keys[key];
+    if (handheld.arrows === false || handheld.pad !== 'corners' || !key.startsWith('Arrow')) return pads.keys[key];
     const [height, side] = game.corner;
     return { ArrowUp: `u${side}`, ArrowDown: `l${side}`, ArrowLeft: `${height}l`, ArrowRight: `${height}r` }[key];
 }
 
 function press(button) {
-    if (state === 'playing') { game.press(button); draw(); }
+    if (state !== 'playing') return;
+    // Two presses between frames can still be in a definite order.
+    if (handheld.target && game.phase === 'up') {
+        const now = performance.now();
+        game.update(Math.max(0, Math.min(now - lastFrame, 100)));
+        lastFrame = now;
+    }
+    game.press(button);
+    draw();
 }
 
 function draw() {
-    const lit = state === 'clock' ? Screen.clock(new Date()) : Screen.number(game.score);
+    const lit = state === 'clock' ? Screen.clock(new Date()) : handheld.target
+        ? Screen.duel(game.score, game.right) : Screen.number(game.score);
     const flash = game.hold > 0 && Math.floor(game.hold / 190) % 2 === 0;
     lit.push(...game.lit(), ...(game.over || flash ? game.missed : []));
     if (state !== 'clock') for (let i = 0; i < Math.ceil(game.misses); i++) lit.push(`miss-${i}`);
@@ -132,7 +156,7 @@ function demo(ms) {
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 function frame(now) {
-    const ms = Math.min(now - lastFrame, 100); // a stalled page slows the game down rather than skipping beats
+    const ms = Math.max(0, Math.min(now - lastFrame, 100)); // a stalled page slows the game down rather than skipping beats
     lastFrame = now;
     if (state === 'playing') {
         game.update(ms);
@@ -176,7 +200,15 @@ function build() {
     screen = new Screen($('#screen'), handheld);
     $('#screen').setAttribute('aria-label', `${handheld.name}, the game's screen`);
 
-    $('#controls').innerHTML = pads.help; // our own text, above
+    $('#controls').innerHTML = pads.help;
+    if (handheld.pad === 'corners' && handheld.arrows !== false)
+        $('#controls').append(' The arrow keys work too, changing side or height.');
+    if (handheld.target || handheld.memory) $('#forgiven').hidden = true;
+    if (handheld.target) {
+        $('.device').classList.add('duel');
+        $('#best-a').parentElement.firstChild.textContent = 'Best winning margin ';
+        $('#best-b').parentElement.hidden = true;
+    }
     for (const side of ['left', 'right']) {
         for (const [button, sign, label] of pads[side]) {
             const pad = Object.assign(document.createElement('button'), { type: 'button', className: `pad pad-${button}`, textContent: sign });
