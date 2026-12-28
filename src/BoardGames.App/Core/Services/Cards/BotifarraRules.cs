@@ -42,6 +42,8 @@ public sealed class BotifarraRules(Random random) : TrickRules(random)
     public override int Strength(CardTable t, int card) => Card.Rank(card) switch { 9 => 15, 1 => 14, var rank => rank };
 
     public override int Points(CardTable t, int card) => CardPoints(card);
+    /// <summary>The cards make 60 points, and the twelve tricks the other 12.</summary>
+    protected override int PointsPerTrick => 1;
     public static int CardPoints(int card) => Card.Rank(card) switch
     {
         9 => 5,

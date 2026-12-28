@@ -32,6 +32,7 @@ export const TRADITIONAL = {
     Scopa: tables.scopa,
     Chkobba: tables.chkobba,
     Casino: tables.casino,
+    PiDeng: tables.piDeng,
     Durak: tables.durak,
     Zsir: tables.zsir,
     Murlan: tables.murlan,

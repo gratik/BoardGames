@@ -165,6 +165,7 @@ public static class GameTraits
         [GameType.Zsir] = (GameLength.Quick, GameEase.Easy),
         [GameType.Durak] = (GameLength.Quick, GameEase.Some),
         [GameType.Casino] = (GameLength.Medium, GameEase.Some),
+        [GameType.PiDeng] = (GameLength.Quick, GameEase.Some),
         [GameType.Chkobba] = (GameLength.Medium, GameEase.Some),
         [GameType.Scopa] = (GameLength.Medium, GameEase.Some),
         [GameType.UnderTheLog] = (GameLength.Medium, GameEase.Some),
