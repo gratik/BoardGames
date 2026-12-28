@@ -1344,6 +1344,13 @@ public static class TutorialCatalog
             Play("If you have a build waiting, you must take something or build again."),
             Say("Most cards, most spades, the aces, the 10 of diamonds and the 2 of spades score. " + Finish),
         ]),
+        new(GameType.PiDeng,
+        [
+            Say("Fish for red cards. A card from ace to nine takes one that makes ten with it: a 7 takes a 3. Tens, jacks, queens and kings take their own kind."),
+            Play("Shuffle and deal, then play a card onto one it matches. If it matches nothing, it stays on the table."),
+            Say("Each time, the pile turns up a card that takes one too. If it has a choice, you make it."),
+            Say("Only red cards score: numbers their number, court cards 10, an ace 20, or 30 with a red nine. The higher total wins. " + Finish),
+        ]),
         new(GameType.Durak,
         [
             Say("Get rid of your cards. The last player holding any is the fool."),

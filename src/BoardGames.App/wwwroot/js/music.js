@@ -227,6 +227,7 @@ window.bgMusic = (function () {
         Scopa: 'polder',
         Chkobba: 'andalus',
         Casino: 'ragtime',
+        PiDeng: 'gamelan',
         Durak: 'polder',
         Zsir: 'polder',
         Murlan: 'andalus',

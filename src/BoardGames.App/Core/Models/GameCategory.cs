@@ -168,6 +168,7 @@ public static class GameCategories
         [GameType.Scopa] = GameCategory.CardsAndTiles,
         [GameType.Chkobba] = GameCategory.CardsAndTiles,
         [GameType.Casino] = GameCategory.CardsAndTiles,
+        [GameType.PiDeng] = GameCategory.CardsAndTiles,
         [GameType.Durak] = GameCategory.CardsAndTiles,
         [GameType.Zsir] = GameCategory.CardsAndTiles,
         [GameType.Murlan] = GameCategory.CardsAndTiles,

@@ -18,7 +18,7 @@ public abstract class TrickRules(Random random) : CardRules(random)
 
     /// <summary>The tricks a seat has won this hand.</summary>
     public static int TricksOf(CardTable t, int seat) => t.Numbers[TricksAt + seat];
-    /// <summary>The card points a seat has won this hand.</summary>
+    /// <summary>The points a seat has won in tricks this hand.</summary>
     public static int PointsOf(CardTable t, int seat) => t.Numbers[PointsAt + seat];
 
     /// <summary>The trump suit, or −1.</summary>
@@ -27,8 +27,10 @@ public abstract class TrickRules(Random random) : CardRules(random)
     public abstract int Strength(CardTable t, int card);
     /// <summary>What a card is worth to whoever wins it.</summary>
     public virtual int Points(CardTable t, int card) => 0;
+    /// <summary>What the rules give for winning a trick, beside its cards.</summary>
+    protected virtual int PointsPerTrick => 0;
     /// <summary>What the trick itself is worth to the computer, beside its cards.</summary>
-    protected virtual double TrickWorth(CardTable t) => 0;
+    protected virtual double TrickWorth(CardTable t) => PointsPerTrick;
     /// <summary>Whether two seats play together this hand.</summary>
     protected virtual bool Together(CardTable t, int a, int b) => a == b || Partners(t) && a % 2 == b % 2;
     /// <summary>What happens after a trick (drawing cards, a bonus); the hand goes on.</summary>
@@ -108,6 +110,7 @@ public abstract class TrickRules(Random random) : CardRules(random)
         var trick = t.Trick();
         int winner = Taker(t, trick);
         t.Numbers[TricksAt + winner]++;
+        t.Numbers[PointsAt + winner] += PointsPerTrick;
         foreach (var (_, card) in trick) { t.Numbers[PointsAt + winner] += Points(t, card); t.Where[card] = winner + 1; }
         t.Piles[winner]++;
         t.Turn = winner;
@@ -128,7 +131,7 @@ public abstract class TrickRules(Random random) : CardRules(random)
         if (after.TrickFull)
         {
             var trick = after.Trick();
-            int winner = Taker(before, trick), points = trick.Sum(x => Points(before, x.Card));
+            int winner = Taker(before, trick), points = trick.Sum(x => Points(before, x.Card)) + PointsPerTrick;
             text += $"; {Seat(after.Person(winner))} takes the trick{(points > 0 ? $" ({PointWord(points)})" : "")}";
         }
         return text;

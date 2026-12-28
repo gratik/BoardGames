@@ -38,6 +38,13 @@ export const casino = cardTable({
     pattern: band(46, (ctx, k) => { ctx.fillStyle = k % 2 ? '#6b3a1c' : '#d8b67c'; for (let p = 0; p < 4; p++) { ctx.save(); ctx.rotate(p * Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(7, -14); ctx.lineTo(-7, -14); ctx.fill(); ctx.restore(); } }),
 });
 
+// Laos: deep red with a gold chain of leaves. The turned card lies by the pile while its player chooses.
+export const piDeng = cardTable({
+    name: 'pideng', hand: 10, mirror: true, cloth: '#5a1111', border: '#d6b15a',
+    wood: ['#7a4a25', '#3d2010'], ...fishing, perRow: 10, turned: [-4.6, -0.35],
+    pattern: band(48, ctx => { ctx.strokeStyle = '#d6b15a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-16, 0); ctx.quadraticCurveTo(0, -18, 16, 0); ctx.quadraticCurveTo(0, 18, -16, 0); ctx.stroke(); }),
+});
+
 // A dacha's oilcloth, with khokhloma berries. A card that beats another lies across its corner.
 export const durak = cardTable({
     name: 'durak', hand: 30, perRow: 12, slots: 12, cloth: '#1d3b36', border: '#d9a83a', wood: ['#9a6a3c', '#4e3018'], stock: [-4.6, 1.25], turned: [-4.6, 2.35],

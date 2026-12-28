@@ -7,9 +7,9 @@ using BoardGames.App.Core.Models;
 namespace BoardGames.App.Core.Services;
 
 /// <summary>
-/// Picnic: a quick game of picking a card and passing the rest on, for 2 to 6.
+/// Picnic: a quick game of picking a card and passing the rest on, for 2 to 6, in the manner of Sushi Go!.
 /// Everyone picks in secret, all picks are shown together, and the hands go round to the left. Three rounds.
-/// All menus have lemonade, cakes and a dessert. The first menu is the plain game.
+/// Every menu has lemonade, cakes, dishes and extras of its own and something for the end, in the manner of Sushi Go Party!. The first menu is the plain game.
 /// <para>
 /// 24×24 grid. Rows 0 to 3: the hands (columns 0 to 9) and what is picked but not yet shown (10 and 11).
 /// Rows 4 to 7: what each player has on their blanket, in order (columns 0 to 15), then the pies (18), points (19)

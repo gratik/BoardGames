@@ -111,6 +111,8 @@ public static class WorldTour
                 "A simple game played with shogi pieces: hasami means 'pinching', which is how pieces are taken."),
             new(GameType.Gomoku, "Japan", "Named in the late 1800s",
                 "Five in a row with Go stones, on a Go board. The capturing rule is from Ninuki-renju."),
+            new(GameType.PiDeng, "Laos", "Family tradition",
+                "A family's fishing game whose name is Lao for red card. Make ten, turn a card, and hope for an ace with a red nine."),
             new(GameType.Makruk, "Thailand and Cambodia", "Traditional",
                 "Thailand's own chess, where the pawns were cowrie shells. The Cambodian form, ouk chatrang, is older than the carvings of chess players at Angkor."),
             new(GameType.Shatar, "Mongolia", "Traditional",
