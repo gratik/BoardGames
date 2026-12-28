@@ -57,7 +57,11 @@ public sealed partial class HomeViewModel
         {
             // In a puzzle the computer plays the reply that spoils a wrong move, when there is one.
             if (Puzzle?.Defend(_engine) is { } defence) await _engine.HumanMove(defence.From, defence.To);
-            else await _engine.TriggerAiMove();
+            else if (!await _engine.TakeComputerTurn())
+            {
+                Announcement = MoveProblem;
+                if (IsWatchingTv) ScheduleNextTvGame("The computer couldn't move: moved on");
+            }
         }
         finally
         {

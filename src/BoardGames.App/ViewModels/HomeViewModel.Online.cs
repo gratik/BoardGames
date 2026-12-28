@@ -365,6 +365,7 @@ public sealed partial class HomeViewModel
         // A rematch swaps sides: follow this player to their new seat.
         if (Room is { } room && Seat != Player.None && room.SeatOf(_clientId) is var seat and not Player.None) Seat = seat;
         SyncOnlineNames();
+        if (_engine.ComputerStuck) Announcement = MoveProblem;
         NotifyStateChanged();
         if (OpponentAwaySince is not null) _ = TickGraceAsync();
     }
@@ -438,8 +439,10 @@ public sealed partial class HomeViewModel
         set => _quietWeis = value ? (_engine.Board, _engine.MoveHistory.Count) : null;
     }
 
-    /// <summary>What to tell the player when their last move failed; gone once a move is played.</summary>
-    public string? MoveProblem => _moveProblem is { } p && p.At == _engine.MoveHistory.Count ? p.Text : null;
+    /// <summary>What to tell the player when their last move failed, or the computer can't move; gone once a move is played.</summary>
+    public string? MoveProblem => _engine.ComputerStuck
+        ? _engine.CanUndo && !IsOnline && Tutorial is null && Puzzle is null ? "The computer can't move. Undo or start a new game." : "The computer can't move. Start a new game."
+        : _moveProblem is { } p && p.At == _engine.MoveHistory.Count ? p.Text : null;
     private (string Text, int At)? _moveProblem;
 
     /// <summary>

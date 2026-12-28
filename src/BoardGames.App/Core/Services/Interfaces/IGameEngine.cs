@@ -95,6 +95,15 @@ public interface IGameEngine
     /// </summary>
     Task TriggerAiMove();
 
+    /// <summary>
+    /// The computer's turn in a game people are playing: as <see cref="TriggerAiMove"/>, but if its move fails, that is
+    /// logged as an error and it plays another one, so the game doesn't stop. False if nothing could be played.
+    /// </summary>
+    Task<bool> TakeComputerTurn();
+
+    /// <summary>The computer is to move here, and none of its moves worked.</summary>
+    bool ComputerStuck { get; }
+
     /// <summary>Gets valid destination indices for the current player from the given source.</summary>
     IReadOnlyList<int> GetValidDestinations(int from);
 

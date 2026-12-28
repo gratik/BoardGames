@@ -1,0 +1,1 @@
+- Better: if the computer's move ever goes wrong, it plays another one instead of the game just stopping

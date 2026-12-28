@@ -793,7 +793,7 @@ public sealed class OnlineRoom : IDisposable
 
     private bool ComputerToMove()
     {
-        if (IsDisposed || Engine.Result != GameResult.InProgress || !IsFull || Engine.Rules is IHostedPlay) return false;
+        if (IsDisposed || Engine.Result != GameResult.InProgress || !IsFull || Engine.Rules is IHostedPlay || Engine.ComputerStuck) return false;
         return IsComputer(Engine.CurrentPlayer) && !WaitingAtShowdown;
     }
 
@@ -819,7 +819,7 @@ public sealed class OnlineRoom : IDisposable
                 {
                     if (!ComputerToMove()) break;
                     _updated = DateTime.UtcNow;
-                    await Engine.TriggerAiMove();
+                    if (!await Engine.TakeComputerTurn()) SeatsChanged?.Invoke(); // so that everyone at the table is told
                 }
                 finally { if (!IsDisposed) _lock.Release(); }
             }
