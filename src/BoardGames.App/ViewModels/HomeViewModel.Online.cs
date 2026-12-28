@@ -455,6 +455,7 @@ public sealed partial class HomeViewModel
     private async Task<bool> PlayMoveAsync(int from, int to)
     {
         _moveProblem = null;
+        (HintIndex, HintExplanation) = (null, null); // a button takes the hint away, as a tap on the board does
         try
         {
             await SendMoveAsync(from, to);

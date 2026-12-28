@@ -1,0 +1,1 @@
+- Fixed: a hint now goes away when you play with a button.

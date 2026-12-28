@@ -164,10 +164,11 @@ public class TrucoMineiroTests
                     int seed = luck.Next();
                     int code = rules.Decide(t, level, new Random(seed));
                     Assert.Contains(code, rules.Moves(t));
+                    bool Known(int seat) => (seat + t.Turn) % 2 == 0 && KnowsPartner(t, t.Turn); // looked at
                     var other = t.Clone();
-                    var hidden = CardRules.Shuffle(Enumerable.Range(0, players).Where(s => s != t.Turn).SelectMany(s => t.Hands[s]).Concat(t.Stock), luck);
+                    var hidden = CardRules.Shuffle(Enumerable.Range(0, players).Where(s => s != t.Turn && !Known(s)).SelectMany(s => t.Hands[s]).Concat(t.Stock), luck);
                     for (int s = 0; s < players; s++)
-                        if (s != t.Turn)
+                        if (s != t.Turn && !Known(s))
                             for (int k = 0; k < other.Hands[s].Count; k++)
                             {
                                 other.Hands[s][k] = hidden[^1];

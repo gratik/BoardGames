@@ -1,0 +1,3 @@
+- New: a second Truco Mineiro. Send back your first cards, play a card face down, and bet on a single trick.
+- New: in Brazil's Truco, partners see each other's cards while their side decides.
+- Better: Truco's computer players judge the cards on the table better.

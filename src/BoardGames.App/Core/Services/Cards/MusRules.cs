@@ -13,7 +13,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     public override Pack Pack => Pack.Latin;
     protected override bool PlaysWith(int players) => players is >= 3 and <= 6;
     protected override bool Valid(Board board) => base.Valid(board) && (uint)board.Variant < Variants.Length &&
-        (board.Variant is 12 or 13 ? board.Players is 3 or 5 : board.Players is 4 or 6);
+        (board.Variant >= FirstEncaje ? board.Players is 3 or 5 : board.Players is 4 or 6);
     protected override bool Partners(int players) => players is 4 or 6;
 
     protected override string SideNames(CardTable t, int seat, Func<int, string> name) =>
@@ -26,9 +26,10 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         "Four kings · Juego Real", "Four kings · Juego Real · Best of three",
         "Ten kings · Single game", "Ten kings · Best of three",
         "Eight kings · Signals · Single game", "Eight kings · Signals · Best of three",
-        "Encaje · Four cards with mus", "Encaje · Five cards without mus"];
+        "Encaje · Four cards with mus", "Encaje · Five cards without mus",
+        "Encaje · Four cards · Until someone has lost five games", "Encaje · Five cards · Until someone has lost five games"];
     private static bool Real(CardTable t) => !Encaje(t) && (t.Variant & 4) != 0;
-    private static bool Four(CardTable t) => !Signals(t) && (t.Variant & 2) != 0;
+    private static bool Four(CardTable t) => !Encaje(t) && !Signals(t) && (t.Variant & 2) != 0;
     private static bool Match(CardTable t) => (t.Variant & 1) != 0;
 
     public enum Lance { Grande, Chica, Pares, Juego, Punto }
@@ -189,7 +190,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
         _ => []
     };
 
-    protected override bool SinglePick(CardTable t) => t.Variant == 13;
+    protected override bool SinglePick(CardTable t) => FiveCards(t);
     protected override bool Picks(CardTable t) => t.Stage == Discard;
     protected override IReadOnlyList<int>? CardsOf(CardTable t, int code) => code is > Draw and <= Draw + 16
         ? t.Hands[t.Turn].Where((_, k) => ((code - Draw) & (1 << k)) != 0).ToArray() : null;
@@ -361,7 +362,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
     {
         Choose => "Is your joker a king or an ace? One answer counts for every contest.",
         Ask => "Ask to draw or stop mus." + (Ten(t) ? " The jacks of cups and coins are jokers." : ""),
-        Discard when t.Variant == 13 => "Tap one card to discard face down.",
+        Discard when FiveCards(t) => "Tap one card to discard face down.",
         Discard => "Tap one to four cards to discard.",
         Declare => $"{Round(t)} · Declare your hand.",
         _ when Encaje(t) => CurrentBet(t) == 0
@@ -375,7 +376,7 @@ public sealed partial class MusRules(Random random) : CardRules(random)
             t.Numbers[Stake] < 0 ? "Fold or see for the game." : "Fold, see or raise.")
     };
     protected override string ScoreText(CardTable t, Func<int, string> name) =>
-        Encaje(t) ? $"The pot holds {Count(Pot(t), "stone")}." :
+        Encaje(t) ? $"{(t.Stage == DealStage ? "" : LossesText(t, name))}The pot holds {Count(Pot(t), "stone")}." :
         (Match(t) ? $"Games {t.Score(2)}–{t.Score(3)} · " : "") +
         $"{t.Score(0)}–{t.Score(1)} · " +
         (Match(t) && GameWinner(t) >= 0 && Winner(t) < 0

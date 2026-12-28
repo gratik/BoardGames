@@ -141,7 +141,7 @@ public partial class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData(5)]
     public void AllGamesFinish(int players)
     {
-        Assert.Equal(14, Variants.Length);
+        Assert.Equal(16, Variants.Length);
         foreach (var level in new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard })
         for (int variant = 0; variant < Variants.Length; variant++)
         {
@@ -149,7 +149,7 @@ public partial class MusRulesTests(Xunit.Abstractions.ITestOutputHelper output)
             var board = CardTestKit.Board(players, variant);
             for (int step = 0; rules.CheckResult(board) == GameResult.InProgress; step++)
             {
-                Assert.True(step < 4000, $"{players} seats, {variant}, {level}");
+                Assert.True(step < (variant < 14 ? 4000 : 84_000), $"{players} seats, {variant}, {level}"); // a session can take 21 games
                 Player who = (Player)(Read(board).Turn + 1);
                 int move = rules.ChooseAiMove(board, who, level)!.Value;
                 rules.ExecuteMove(board, move / 10000 - 1, move % 10000, who);
