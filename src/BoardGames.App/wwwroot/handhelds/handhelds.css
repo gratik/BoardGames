@@ -68,6 +68,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 1rem; }
     box-shadow: 0 6px 0 #8f5a12, 0 10px 16px rgba(0, 0, 0, 0.35);
     touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
+.pad.pad-word { font: 800 0.95rem var(--font); }
 .pad.is-down { transform: translateY(4px); box-shadow: 0 2px 0 #8f5a12, 0 4px 8px rgba(0, 0, 0, 0.35); }
 :is(.pad, .keys button, .back, .top-button):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .keys button:focus-visible { outline-color: #2b2a26; }

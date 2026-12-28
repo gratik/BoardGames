@@ -49,6 +49,7 @@ public static class HandheldCatalog
         new("spill-the-beans", "Spill the Beans", "A mole runs the roastery. Can you fill the sacks without waking the walruses?"),
         new("acorn-alley", "Acorn Alley", "A squirrel’s pinball: two paddles, three toadstools and five acorns to light."),
         new("exact-change", "Exact Change", "Coins on a belt, a queue at the till, and nobody has all day."),
+        new("magpies-table", "The Magpie’s Table", "Blackjack for buttons, against a dealer who likes shiny things."),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>

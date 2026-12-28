@@ -30,6 +30,7 @@ import pieNoon from './games/pie-noon.js';
 import spillTheBeans from './games/spill-the-beans.js';
 import acornAlley from './games/acorn-alley.js';
 import exactChange from './games/exact-change.js';
+import magpiesTable from './games/magpies-table.js';
 
 export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
@@ -37,5 +38,5 @@ export const GAMES = [
     dandelionDrop, shortOrder, hippoPost, fleaCircus, jamRaid, goatsToBed,
     kettlesOn, popcornNight, cheeseOClock, mindTheCat, snowBusiness,
     freeRange, cupsAndSorcery, octopusAhoy, pieNoon, spillTheBeans,
-    acornAlley, exactChange,
+    acornAlley, exactChange, magpiesTable,
 ];

@@ -23,6 +23,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
+- [ ] **The Magpie's Table** (blackjack on the handheld): splitting pairs, and insurance against the dealer's ace.
 - [ ] **Kalik**. Teams of four or five, if the site supports more seats than six.
 - [ ] **Truco**. Add betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazil's Gaúcho game. In Truco Paulista, also let partners look at each other's cards before they answer. In Truco Mineiro, add sending back the first cards dealt, cards played face down, and Truco as a bet on a single trick.
 - [ ] **Mus**. Encaje sessions to an agreed number of losses, usually five to ten.
@@ -79,7 +80,7 @@ Every game on this list is built; new ideas go here. Our own versions borrow onl
 
 Barry, 28 December 2026: our own versions of the old Game & Watch pocket games, "ideally all of them", and later the same day, asked whether new games in the old style would do or whether there should be one for each original: "The originals ideally". So the aim is one game of ours for every original. Each is an original game that gives the same kind of play, with its own name, characters, art, sounds, layout and levels, never a copy. How they are made: [handhelds.md](handhelds.md).
 
-The lists are the different games of the series (1980 to 1991); re-releases are left out. The notes on how one plays are from Wikipedia's list; check them before designing, above all those marked with a question mark. Low Tide, Seal of Approval and Rainbow's End are extras that answer to none of them.
+The lists are the different games of the series (1980 to 1991); re-releases are left out. The notes on how one plays are from Wikipedia's list; check them before designing, above all those marked with a question mark. Low Tide, Seal of Approval, Rainbow's End and Exact Change are extras that answer to none of them.
 
 One screen:
 
@@ -119,7 +120,7 @@ Two screens:
 | ✓ | Rain Shower (1983) | **Forty Winks** |  |
 | ✓ | Lifeboat (1983) | **Popcorn Night** |  |
 | ✓ | Pinball (1983) | **Acorn Alley** |  |
-| ✓ | Black Jack (1985) | **Exact Change** |  |
+| ✓ | Black Jack (1985) | **The Magpie's Table** | traditional blackjack |
 |   | Squish (1986) | none yet | stay in a moving maze (?) |
 |   | Bomb Sweeper (1987) | none yet | push through a maze to the bombs |
 |   | Safebuster (1988) | none yet | catch the bombs and tip them out |

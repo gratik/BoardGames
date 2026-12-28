@@ -35,6 +35,8 @@ Pie Noon sets `pad: 'duel'` and `target: 99`. W and S play the left baker. Up an
 
 `Screen.duel` gives each baker two clock digits. Omit `misses` from the drawing to leave out the marks. The game ends at the target. Tests check the race instead of three misses. `Game.record` normally returns the score. Pie Noon returns the winning margin for a solo win and null otherwise.
 
+A card table (`pad: 'cards'`) has buttons with words on them. A game that turns on luck says `luck: true`: it has no misses, and the tests for quick players leave it out, so it needs tests of its own.
+
 ## Two screens
 
 `screens: 2` puts a second screen under the first. It is one drawing, 480 by 612: the upper screen is y 0 to 300, the lower one starts at `LOWER` (312), and the hinge covers what lies between.

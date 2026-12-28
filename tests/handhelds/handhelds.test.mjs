@@ -33,7 +33,7 @@ function play(handheld, mode, seed, gap, target, look = () => { }, choose = (adv
     return game;
 }
 
-for (const handheld of GAMES) {
+for (const handheld of GAMES.filter((g) => !g.luck)) {
     for (const mode of ['a', 'b']) {
         const target = handheld.target ?? (handheld.memory && mode === 'a' ? 60 : 1200);
         test(`${handheld.name}, Game ${mode.toUpperCase()}: a quick player never has to miss`, () => {
