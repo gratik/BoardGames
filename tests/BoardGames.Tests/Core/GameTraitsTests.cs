@@ -14,6 +14,9 @@ public class GameTraitsTests
     [InlineData(GameType.Chess, 2, true)]
     [InlineData(GameType.Chess, 4, false)]
     [InlineData(GameType.Chess, 1, false)]
+    [InlineData(GameType.OrchardEcho, 2, true)]
+    [InlineData(GameType.OrchardEcho, 3, false)]
+    [InlineData(GameType.OrchardEcho, 4, true)]
     [InlineData(GameType.Hearts, 4, true)]
     [InlineData(GameType.Hearts, 2, false)]
     [InlineData(GameType.ChineseCheckers, 6, true)]
@@ -32,6 +35,7 @@ public class GameTraitsTests
 
     [Theory]
     [InlineData(GameType.Klondike, "1 player")]
+    [InlineData(GameType.OrchardEcho, "2 or 4 players")]
     [InlineData(GameType.Chess, "2 players")]
     [InlineData(GameType.Hearts, "4 players")]
     [InlineData(GameType.Ludo, "2 to 4 players")]

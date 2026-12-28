@@ -147,7 +147,7 @@ else
         _emptyCounters = Math.Clamp((cellsInPlay + _players - 1) / _players, 4, 30);
     }
 
-    private string PlayersText => _game!.SupportedPlayerCounts.Count == 1
+    private string PlayersText => _game!.Type == GameType.OrchardEcho ? "2 or 4 players" : _game.SupportedPlayerCounts.Count == 1
         ? $"{_game.SupportedPlayerCounts[0]} players"
         : $"{_game.SupportedPlayerCounts.Min()} to {_game.SupportedPlayerCounts.Max()} players";
 

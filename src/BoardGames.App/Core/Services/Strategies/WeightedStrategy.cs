@@ -23,7 +23,7 @@ public sealed class WeightedStrategy : IAiStrategy
     /// <inheritdoc/>
     public int ChooseMove(Board board, Player player, IGameRules rules)
     {
-        if (GameCatalog.Cooperative(rules.Type) && rules is IAiMoveProvider crew && crew.ChooseAiMove(board, player, Difficulty) is int teamMove) return teamMove;
+        if (GameCatalog.Cooperative(rules.Type, board.Variant) && rules is IAiMoveProvider crew && crew.ChooseAiMove(board, player, Difficulty) is int teamMove) return teamMove;
         // 1–2. Win, or block
         if (WinOrBlock(board, player, rules) is int forced) return forced;
 
@@ -44,7 +44,7 @@ public sealed class WeightedStrategy : IAiStrategy
     /// <summary>A move that wins now, or else a legal reply removing every immediate loss; null if neither.</summary>
     public static int? WinOrBlock(Board board, Player player, IGameRules rules)
     {
-        if (GameCatalog.Cooperative(rules.Type)) return null;
+        if (GameCatalog.Cooperative(rules.Type, board.Variant)) return null;
         var opponent = player == Player.X ? Player.O : Player.X;
 
         // 1. Win immediately
@@ -79,7 +79,7 @@ public sealed class WeightedStrategy : IAiStrategy
     /// <inheritdoc/>
     public IReadOnlyList<AiMoveEvaluation> GetMoveEvaluations(Board board, Player player, IGameRules rules)
     {
-        if (GameCatalog.Cooperative(rules.Type)) return [];
+        if (GameCatalog.Cooperative(rules.Type, board.Variant)) return [];
         var evaluations = new List<AiMoveEvaluation>();
         var opponent = player == Player.X ? Player.O : Player.X;
         bool threatened = board.Players == 2 && FindWinningMove(board, opponent, rules) != null;
@@ -114,7 +114,7 @@ public sealed class WeightedStrategy : IAiStrategy
     /// <summary>A move that wins for <paramref name="player"/> straight away, if there is one.</summary>
     public static int? FindWinningMove(Board board, Player player, IGameRules rules)
     {
-        if (GameCatalog.Cooperative(rules.Type)) return null;
+        if (GameCatalog.Cooperative(rules.Type, board.Variant)) return null;
         var sources = rules.GetAvailableMoves(board, player);
         foreach (var from in sources)
         {

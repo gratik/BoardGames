@@ -58,6 +58,7 @@ public sealed partial class OrchardEchoRules
 
     protected override int Choose(Board b, Player p, Difficulty difficulty)
     {
+        if (Together(b)) return PartnerChoice(SeenBy(b,p),p,difficulty);
         if (!Guide(p)) return Pick(SeenBy(b,Player.None),difficulty);
         var open = Open(b).ToArray();
         int team = (int)p;

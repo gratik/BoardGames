@@ -186,11 +186,13 @@ public sealed partial class HomeViewModel
             var outcome = _engine.Result == GameResult.Draw ? Outcome.Draw : _engine.WonBy(reference) ? Outcome.Win : Outcome.Loss;
             // A solved deal is no win over the computer, whatever the hint level: no "beat it on Hard" credit.
             int? before = Progress.RecordFor(SelectedGame).Rating;
-            var earned = await _progress.RecordGameAsync(SelectedGame, outcome, _engine.MoveHistory.Count, IsSolo ? Difficulty.Medium : Difficulty, Mode);
+            var earned = _engine.Result.IsShared() && SelectedGame == GameType.OrchardEcho
+                ? await _progress.RecordSharedGameAsync(SelectedGame, outcome, _engine.MoveHistory.Count, Mode)
+                : await _progress.RecordGameAsync(SelectedGame, outcome, _engine.MoveHistory.Count, IsSolo ? Difficulty.Medium : Difficulty, Mode);
             await RefreshProgressAsync();
             var record = Progress.RecordFor(SelectedGame);
             // Only a game that was rated moves it (not online, not patience).
-            LastRating = record.Rating is int after && record.RatedGames > 0 && (before is null || Mode == GameMode.PvC)
+            LastRating = !_engine.Result.IsShared() && record.Rating is int after && record.RatedGames > 0 && (before is null || Mode == GameMode.PvC)
                 ? new RatingChange(SelectedGame, _engine.MoveHistory.Count, after, after - (before ?? Core.Progress.Rating.Start))
                 : null;
             await AnnounceAsync(earned);

@@ -18,17 +18,17 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
     public override int Columns(int size) => 5;
     public override int Rows(int size) => 5;
     public override bool HidesInformation => true;
-    public override bool IsSecret(int cell) => cell >= Key && cell < Key + 25;
+    public override bool IsSecret(int cell) => cell >= Key && cell < Key + 25 || cell >= SecondKey && cell < SecondKey + 25;
     public static bool Guide(Player p) => p is Player.X or Player.O;
     private static Player Team(Player p) => p is Player.X or Player.P3 ? Player.X : Player.O;
     private static Player Other(Player p) => Team(p) == Player.X ? Player.O : Player.X;
     private static int Colour(Board b, int i) => b.GetCount(Key + i / Size * 5 + i % Size);
     public static string Word(Board b, int i) => Words[b.GetCount(i) % 1000 - 1];
-    private static IEnumerable<int> Open(Board b) => Tiles.Where(i => b.GetCount(i) < 1000);
+    private static IEnumerable<int> Open(Board b) => Tiles.Where(i => Together(b) ? b.GetPiece(i) != PieceType.Queen : b.GetCount(i) < 1000);
     public static int TurnCount(Board b) => b.GetCount(Turns);
     private static int Current(Board b) => Log + 2 * (TurnCount(b) - 1);
     /// <summary>The clue in play, or null before the first. Everyone hears it.</summary>
-    public static string? ClueInPlay(Board b) => TurnCount(b) == 0 ? null : WordList.Words[b.GetCount(Current(b))];
+    public static string? ClueInPlay(Board b) => TurnCount(b) == 0 || Together(b) && !Picking(b) ? null : WordList.Words[b.GetCount(Current(b))];
     public const int ClueCell = Number;
     public static string Mark(int k) => k switch { 1 => "Apple", 2 => "Pear", 3 => "Leaf", 4 => "Frost", _ => "" };
 
@@ -39,6 +39,13 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
         for (int j = 0; j < 25; j++)
         {
             Set(b, Tiles[j], Player.None, PieceType.Mark, words[j] + 1);
+            if (Together(b))
+            {
+                int pair = Pairs[key[j]];
+                b.SetCount(Key+j, pair / 10);
+                b.SetCount(SecondKey+j, pair % 10);
+                continue;
+            }
             b.SetCount(Key + j, key[j] switch { < 9 => 1, < 17 => 2, < 24 => 3, _ => 4 });
         }
     }
@@ -47,6 +54,7 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
     public Board SeenBy(Board board, Player viewer)
     {
         var copy = board.Clone();
+        if (Together(board)) return PartnerView(board, copy, viewer);
         if (Guide(viewer) && StageOf(board) == Stage.Playing)
             foreach (int i in Open(board)) copy.SetCount(i, board.GetCount(i) + Colour(board,i) * 1000);
         for (int j = 0; j < 25; j++) copy.SetCount(Key+j, 0);
@@ -100,27 +108,28 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
     private static int Id(int from, int to) => (from - 1000) * 10 + to / 11;
     protected override IEnumerable<int> SkillDestinations(Board b, Player p, int from)
     {
-        if (!Guide(p) || from < 1000 || from >= Stop) yield break;
+        if (!Giving(b,p) || from < 1000 || from >= Stop) yield break;
         for (int d = 0; d < 110; d += 11)
-            if (Id(from,d) < WordList.Count && Legal(b, WordList.Words[Id(from,d)]))
-                for (int n = 0; n <= Unlimited; n++) yield return d+n;
+            if (Id(from,d) < WordList.Count && (Together(b) ? Allowed(b, WordList.Words[Id(from,d)]) : Legal(b, WordList.Words[Id(from,d)])))
+                for (int n = 0; n <= (Together(b) ? 9 : Unlimited); n++) yield return d+n;
     }
     protected override void AddMoves(Board b, Player p, List<(int From, int To)> into)
     {
-        if (Guide(p))
+        if (Giving(b,p))
         {
             // Representative legal move for turn discovery. The form accepts the entire dictionary.
             var a = Clue(WordList.Words.First(w => Allowed(b,w)),1);
             into.Add((a.From,a.To));
         }
-        else foreach (int i in Open(b)) into.Add((-1,i));
+        else foreach (int i in Choices(b,p)) into.Add((-1,i));
     }
     protected override IEnumerable<GameAction> Buttons(Board b, Player p) =>
-        !Guide(p) && b.GetCount(Guesses) > 0 ? [new("Stop",Stop,0)] : [];
+        Together(b) ? PartnerButtons(b) : !Guide(p) && b.GetCount(Guesses) > 0 ? [new("Stop",Stop,0)] : [];
 
     protected override void Play(Board b, int from, int to, Player p)
     {
-        if (Guide(p))
+        if (Together(b)) { PartnerMove(b,from,to,p); return; }
+        if (Giving(b,p))
         {
             b.SetCount(Turns, TurnCount(b)+1);
             b.SetCount(Current(b), Id(from,to));
@@ -153,21 +162,25 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
         SetTurn(b,Other(p));
     }
 
-    public override int ScoreOf(Board b, Player p) => Tiles.Count(i => b.GetCount(i)/1000 == (int)Team(p));
-    public override GameResult CheckResult(Board board, Player playerToMove = Player.None) =>
-        IsValidBoard(board) && StageOf(board)==Stage.Over ? ((Player)board.GetCount(Winner)).WinFor() : GameResult.InProgress;
+    public override int ScoreOf(Board b, Player p) => Together(b) ? Found(b) : Tiles.Count(i => b.GetCount(i)/1000 == (int)Team(p));
+    public override GameResult CheckResult(Board board, Player playerToMove = Player.None)
+    {
+        if (!IsValidBoard(board) || StageOf(board)!=Stage.Over) return GameResult.InProgress;
+        if (Together(board)) return Found(board)==15 ? GameResult.SharedWin : GameResult.SharedLoss;
+        return ((Player)board.GetCount(Winner)).WinFor();
+    }
     public override string? DescribeResult(Board b, Func<Player,string> name) =>
-        CheckResult(b) == GameResult.InProgress ? null : $"{name((Player)b.GetCount(Winner))} and {name((Player)(b.GetCount(Winner)+2))} win";
+        CheckResult(b) == GameResult.InProgress ? null : Together(b) ? PartnerResult(b) : $"{name((Player)b.GetCount(Winner))} and {name((Player)(b.GetCount(Winner)+2))} win";
     public static string Amount(int n) => n == Unlimited ? "∞" : n.ToString();
     protected override string Hint(Board b, Player p, Func<Player,string> name) =>
-        Guide(p) ? $"Give one clue for {Mark((int)p)}." :
+        Together(b) ? PartnerHint(b,p,name) : Guide(p) ? $"Give one clue for {Mark((int)p)}." :
         $"{Mark((int)Team(p))} · {WordList.Words[b.GetCount(Current(b))]} {Amount(b.GetCount(Number))} · Tap a word" +
         (b.GetCount(Guesses)>0 ? " or stop." : ".");
     public override string Describe(Board before, Board after, int from, int to, Player mover) =>
-        from >= DealFrom ? "Dealt the orchard" : from == Stop ? "Stopped" : from == -1 ?
+        from >= DealFrom ? "Dealt the orchard" : Together(after) ? PartnerDescription(after,from,to,mover) : from == Stop ? "Stopped" : from == -1 ?
         $"{Word(after,to)} · {Mark(after.GetCount(to)/1000)}" : $"{WordList.Words[Id(from,to)]} {Amount(to%11)}";
     public override string Label(int cell,int size,Player owner,PieceType piece,int count,bool visible) =>
-        !Tiles.Contains(cell) || count == 0 ? "" : $"{Words[count%1000-1]} {Mark(count/1000)} {(piece==PieceType.Queen ? "picked" : "")}".Trim();
+        !Tiles.Contains(cell) || count == 0 ? "" : $"{Words[count%1000-1]} {Mark(count/1000%10) + LeafLabel(count)} {(piece==PieceType.Queen ? "picked" : "")}".Trim();
     public override (string Text,string Class) Face(int cell,int size,Player owner,PieceType piece,int count,bool visible) =>
-        !Tiles.Contains(cell) || count == 0 ? ("","") : (Words[count%1000-1], $"orchard fruit-{count/1000} {(piece==PieceType.Queen ? "picked" : "")}");
+        !Tiles.Contains(cell) || count == 0 ? ("","") : (Words[count%1000-1], $"orchard fruit-{count/1000%10} {(piece==PieceType.Queen ? "picked" : "")}");
 }

@@ -56,7 +56,7 @@ function fit(ctx, s, x, y, maxW, size, colour, opts = {}) {
     text(ctx, s, x, y, Math.min(size, size * maxW / Math.max(1, ctx.measureText(s).width)), colour, { font, ...opts });
 }
 
-function tag(ctx, w, h, word, kind, picked) {
+function tag(ctx, w, h, word, kind, picked, leaves) {
     const k = KINDS[kind];
     ctx.fillStyle = picked ? k.card : TAG; ctx.fillRect(0, 0, w, h);
     if (picked) {
@@ -73,6 +73,10 @@ function tag(ctx, w, h, word, kind, picked) {
         roundRect(ctx, h * 0.07, h * 0.07, w - h * 0.14, h - h * 0.14, h * 0.1); ctx.stroke();
         fit(ctx, word, w / 2, h * 0.52, w * 0.84, h * 0.33, '#21190e');
     }
+    if (leaves) {
+        draw(ctx, 3, w * 0.2, h * 0.74, h * 0.12, true);
+        fit(ctx, leaves === 3 ? '1+2' : String(leaves), w * 0.74, h * 0.74, w * 0.26, h * 0.25, '#543112');
+    }
 }
 
 /** The sign: apples left, the clue in play, pears left. All of it is public. */
@@ -81,7 +85,11 @@ function sign(r, s) {
     const n = s.counts[NUMBER], clue = s.orchardWords?.[NUMBER];
     const team = s.counts[TURNS] ? 2 - s.counts[TURNS] % 2 : 0;
     const middle = clue ? `${clue}  ${n === 10 ? '∞' : n}` : s.orchardWords ? 'Orchard Echo' : '';
-    const apples = 9 - found(1), pears = 8 - found(2), key = [middle, team, apples, pears, s.orchardWords ? 1 : 0].join('|');
+    const together = s.players === 2 && s.variant > 0;
+    const role = s.counts[136] === 2 ? 'Last picks' : clue ? 'Pick' : 'Give a clue';
+    const turn = together ? (s.counts[143] === 2 ? 'Game over' : `Player ${s.currentPlayer} · ${role}`) : '';
+    const left = together ? 8 + s.variant - s.counts[TURNS] : 0;
+    const apples = 9 - found(1), pears = 8 - found(2), key = [middle, team, apples, pears, turn, left, s.orchardWords ? 1 : 0].join('|');
     if (r.orchardSign && !r.orchardSign.isDisposed() && r.orchardSign.parent === r.board.root && r.orchardSign.metadata.key === key) return;
     r.orchardSign?.dispose(false, false);
     const m = r.B.MeshBuilder.CreateGround('orchard-sign', { width: W - 0.5, height: 1.16 }, r.scene);
@@ -91,6 +99,15 @@ function sign(r, s) {
         ctx.strokeStyle = 'rgba(40,22,8,0.35)'; ctx.lineWidth = 2;
         for (let y = 12; y < h; y += 17) { ctx.beginPath(); ctx.moveTo(0, y); ctx.bezierCurveTo(w * 0.3, y + 6, w * 0.6, y - 6, w, y + 3); ctx.stroke(); }
         if (!s.orchardWords) return;
+        if (together) {
+            fit(ctx, `${left} turns left`, w * .22, h * .27, w * .4, h * .37, TAG);
+            fit(ctx, `${15 - found(1)} of 15 left`, w * .22, h * .74, w * .4, h * .37, TAG);
+            ctx.fillStyle = TAG;
+            roundRect(ctx, w * .45, h * .06, w * .54, h * .88, 12); ctx.fill();
+            fit(ctx, turn, w * .72, clue ? h * .28 : h * .5, w * .51, h * .36, '#543112');
+            if (clue) fit(ctx, middle, w * .72, h * .72, w * .51, h * .4, '#21190e');
+            return;
+        }
         draw(ctx, 1, h * 0.55, h * 0.52, h * 0.32); text(ctx, `${apples}`, h * 1.25, h * 0.54, h * 0.56, '#fff', { font });
         draw(ctx, 2, w - h * 0.55, h * 0.52, h * 0.32); text(ctx, `${pears}`, w - h * 1.25, h * 0.54, h * 0.56, '#fff', { font });
         const x0 = h * 1.85, pw = w - h * 3.7;
@@ -122,15 +139,15 @@ export default {
     },
     variant(s, i) {
         const word = s.orchardWords?.[i];
-        return i < 60 && word ? [word, Math.floor(s.counts[i] / 1000), s.pieces[i] === 'Queen' ? 1 : 0].join('|') : 'none';
+        return i < 60 && word ? [word, Math.floor(s.counts[i] / 1000) % 10, Math.floor(s.counts[i] / 10000), s.pieces[i] === 'Queen' ? 1 : 0].join('|') : 'none';
     },
     piece(f, kind, owner, variant) {
         const root = f.root('orchard');
         if (variant === 'none') return root;
-        const [word, colour, picked] = variant.split('|');
+        const [word, colour, leaves, picked] = variant.split('|');
         slab(f, 'orchard-' + variant, {
             w: TILE_W, d: TILE_D, h: 0.09, body: +picked ? KINDS[colour].card : TAG, gloss: 0.12,
-            draw: (ctx, w, h) => tag(ctx, w, h, word, +colour, +picked)
+            draw: (ctx, w, h) => tag(ctx, w, h, word, +colour, +picked, +leaves)
         }).parent = root;
         return root;
     },
