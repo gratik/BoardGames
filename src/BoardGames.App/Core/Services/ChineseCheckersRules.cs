@@ -199,6 +199,35 @@ public sealed class ChineseCheckersRules : IGameRules, IAiMoveProvider
         return (Math.Abs(dq) + Math.Abs(dr) + Math.Abs(dq + dr)) / 2;
     }
 
+    /// <summary>
+    /// Steps <paramref name="p"/>'s marbles still need, at the least, to fill the goal: a step takes a marble one row
+    /// on at most, whichever marble ends in which hole, and one out in a side point has to come back as well.
+    /// </summary>
+    public static int StepsToGoal(Board board, Player p)
+    {
+        int point = (SeatOf(p, board.Players) + 3) % 6, steps = 0;
+        foreach (var i in Holes)
+            if (board[i] == p) steps += Way[point][i];
+        return steps + GoalRows;
+    }
+
+    /// <summary>
+    /// Whether, between two players, <paramref name="p"/> might win within two of their turns. False only when it's
+    /// impossible: their two moves and the reply between them fill three goal holes at most, and shutting in ten
+    /// marbles takes eleven others.
+    /// </summary>
+    public static bool MayWinSoon(Board board, Player p) =>
+        GoalOf(p).Count(i => board[i] == Player.None) <= 3 || Holes.Count(i => board[i] != Player.None) < 20;
+
+    /// <summary>The rows of a full goal point, counted from the tip: three marbles one row down, and so on.</summary>
+    private static readonly int GoalRows = -Points[0].Sum(h => 8 - Along(0, h));
+
+    /// <summary>For each goal point and hole: rows to the tip, plus the steps sideways it takes to get into the point.</summary>
+    private static readonly int[][] Way = [.. Enumerable.Range(0, 6).Select(point => Enumerable.Range(0, GridSize * GridSize)
+        .Select(i => HoleSet.Contains(i)
+            ? 8 - Along(point, i) + Points[point].Min(h => HexDistance(i, h) - Math.Abs(Along(point, h) - Along(point, i)))
+            : 0).ToArray())];
+
     /// <summary>The first player to fill their goal point, or None.</summary>
     private static Player Winner(Board board) =>
         PlayerTurns.InPlay(board.Players).FirstOrDefault(p => HasWon(board, p));

@@ -194,6 +194,41 @@ public class HintExplainerTests
     }
 
     [Fact]
+    public void ChineseCheckers_TwoPlayerHintNamesTheTrueStepGain()
+    {
+        var rules = new ChineseCheckersRules();
+        var board = new Board(new BoardConfiguration(ChineseCheckersRules.GridSize, 3) { Players = 2 });
+        int from = ChineseCheckersRules.Index(0, 4);
+        int to = ChineseCheckersRules.Index(0, 0);
+        board.MakeMove(from, Player.X, PieceType.Pawn);
+        board.MakeMove(ChineseCheckersRules.Index(0, 3), Player.O, PieceType.Pawn);
+        board.MakeMove(ChineseCheckersRules.Index(0, 1), Player.O, PieceType.Pawn);
+        board.MakeMove(ChineseCheckersRules.Index(4, -8), Player.O, PieceType.Pawn);
+
+        int before = ChineseCheckersRules.StepsToGoal(board, Player.X);
+        var after = board.Clone();
+        rules.ExecuteMove(after, from, to, Player.X);
+        int gain = before - ChineseCheckersRules.StepsToGoal(after, Player.X);
+
+        Assert.Equal($"This gains {gain} steps.", Explain(rules, board, Player.X, from, to).Reason);
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(6)]
+    public void ChineseCheckers_MultiPlayerHintsUseTheComputerChoice(int players)
+    {
+        var rules = new ChineseCheckersRules();
+        var board = new Board(new BoardConfiguration(ChineseCheckersRules.GridSize, 3) { Players = players });
+        int from = ChineseCheckersRules.Index(0, 4);
+        board.MakeMove(from, Player.X, PieceType.Pawn);
+
+        Assert.Equal(HintExplainer.ComputersChoice,
+            Explain(rules, board, Player.X, from, ChineseCheckersRules.Index(0, 3)).Reason);
+    }
+
+    [Fact]
     public void BaoAndOmweso_MidTurnAndLayoutUseTheComputerChoice()
     {
         var bao = new BaoRules();

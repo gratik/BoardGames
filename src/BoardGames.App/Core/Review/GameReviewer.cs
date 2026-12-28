@@ -82,8 +82,8 @@ public sealed class GameReviewer(IGameRules rules)
         GameType.KoiKoi, GameType.Hanahuda,
         // Two thousand turns to choose from: all but the last few moves are more than the search can settle.
         GameType.Amazons,
-        // More than two players, or no win until the end (scored).
-        GameType.ChineseCheckers, GameType.Go,
+        // No win until the end (scored).
+        GameType.Go,
         // A quiz: the questions decide it.
         GameType.KnowYourOnions,
         // Hidden crystals: what was a good call depends on what nobody could see.
@@ -135,6 +135,7 @@ public sealed class GameReviewer(IGameRules rules)
     /// <summary>The verdict on one move, or null if it was fine (or the search couldn't tell in time).</summary>
     public MoveReview? ReviewMove(int index, Board board, Player mover, (int From, int To) played)
     {
+        if (board.Players != 2) return null;
         if (rules is SenterejRules senterej && !senterej.CanLookAhead(board)) return null;
         if (rules is HighsteadRules && !HighsteadRules.CanLookAhead(board)) return null;
         if (rules is OmwesoRules && !OmwesoRules.CanLookAhead(board)) return null;
@@ -143,7 +144,7 @@ public sealed class GameReviewer(IGameRules rules)
         {
             // A missed win: a forced win in 1 (or 2) was there, and the move played keeps none.
             Begin(NodeBudget, Limit);
-            for (int k = 1; k <= 2 && _scale?.WonOnCount != true; k++)
+            for (int k = 1; k <= 2 && _scale?.WonOnCount != true && MayWinSoon(board, mover); k++)
             {
                 _nodes = 0;
                 var win = Moves(board, mover).FirstOrDefault(m => WinsWith(board, mover, m, k), None);
@@ -162,7 +163,7 @@ public sealed class GameReviewer(IGameRules rules)
         {
             // A blunder: after the move the other side wins at once, though another move would have stopped that.
             Begin(NodeBudget, Limit / 2);
-            if (ThreatAfter(board, mover, played) is { } threat)
+            if (MayWinSoon(board, Other(mover)) && ThreatAfter(board, mover, played) is { } threat)
             {
                 var safe = Moves(board, mover).Where(m => m != played && ThreatAfter(board, mover, m) is null)
                     .OrderByDescending(m => Score(board, mover, m)).FirstOrDefault(None);
@@ -383,6 +384,9 @@ public sealed class GameReviewer(IGameRules rules)
         KharbgaRules => KharbgaRules.Exchanging(b),
         _ => false,
     };
+
+    /// <summary>False when a win for <paramref name="p"/> is too far off to look for, which saves the whole search.</summary>
+    private bool MayWinSoon(Board b, Player p) => rules is not ChineseCheckersRules || ChineseCheckersRules.MayWinSoon(b, p);
 
     private static Player Other(Player p) => p == Player.X ? Player.O : Player.X;
     private static GameResult WinFor(Player p) => p == Player.X ? GameResult.XWins : GameResult.OWins;
