@@ -2,16 +2,16 @@
 import { startBoard, speckle, slab, plate, flatText, swapPieces, flyIn, backPattern, roundRect, text, wrap } from './kit.js';
 
 const N = 24, MENU = 3 * N + 23, ZERO = 100, W = 20.4, D = 16.4;
-const NAMES = ['', 'Sandwich', 'Cheese', 'Berries', 'Lemonade', 'Lemonade', 'Lemonade', 'Biscuit', 'Cupcake', 'Slice of cake', 'Cream', 'Pie', 'Basket', 'Boiled egg', 'Grapes', 'Olives', 'Soup', 'Teapot', 'Checked cloth', 'Ice lolly', 'Cracker', 'Cracker', 'Cracker', 'Cracker', 'Melon', 'Orange', 'Pineapple', 'Fruit', 'Fruit', 'Fruit', 'Second helping'];
-const DOES = ['', 'Two: 5', 'Three: 10', '1  3  6  10  15', 'Most: 6. Next: 3', 'Most: 6. Next: 3', 'Most: 6. Next: 3', '1 point', '2 points', '3 points', 'Next cake × 3', 'Counts at the end', 'Later: take two', 'One: −3. More: 7', '1: 2.  2: 6.  3: 0', '1 for each other', '3, if alone', '1 a card, one colour', 'Most colours: 4', 'At the end: 4 = 12', ...Array(4).fill('1  4  9  16'), ...Array(6).fill('At the end'), 'Copies a card'];
-const ART = ['', '🥪', '🧀', '🍓', '🍋', '🍋', '🍋', '🍪', '🧁', '🍰', '🍦', '🥧', '🧺', '🥚', '🍇', '🫒', '🍲', '🫖', '🏁', '🍡', '🍘', '🍘', '🍘', '🍘', '🍉', '🍊', '🍍', '🍉🍊', '🍊🍍', '🍉🍍', '🍽️'];
+const NAMES = ['', 'Sandwich', 'Cheese', 'Berries', 'Lemonade', 'Lemonade', 'Lemonade', 'Biscuit', 'Cupcake', 'Slice of cake', 'Cream', 'Pie', 'Basket', 'Boiled egg', 'Grapes', 'Olives', 'Soup', 'Teapot', 'Checked cloth', 'Ice lolly', 'Cracker', 'Cracker', 'Cracker', 'Cracker', 'Melon', 'Orange', 'Pineapple', 'Fruit', 'Fruit', 'Fruit', 'Second helping', 'Spoon'];
+const DOES = ['', 'Two: 5', 'Three: 10', '1  3  6  10  15', 'Most: 6. Next: 3', 'Most: 6. Next: 3', 'Most: 6. Next: 3', '1 point', '2 points', '3 points', 'Next cake × 3', 'Counts at the end', 'Later: take two', 'One: −3. More: 7', '1: 2.  2: 6.  3: 0', '1 for each other', '3, if alone', '1 a card, one colour', 'Most colours: 4', 'At the end: 4 = 12', ...Array(4).fill('1  4  9  16'), ...Array(6).fill('At the end'), 'Copies a card', 'Ask for a card'];
+const ART = ['', '🥪', '🧀', '🍓', '🍋', '🍋', '🍋', '🍪', '🧁', '🍰', '🍦', '🥧', '🧺', '🥚', '🍇', '🫒', '🍲', '🫖', '🏁', '🍡', '🍘', '🍘', '🍘', '🍘', '🍉', '🍊', '🍍', '🍉🍊', '🍊🍍', '🍉🍍', '🍽️', '🥄'];
 // A second helping laid as a copy: this much and the card it counts as.
 const COPY = 32;
-const COLOURS = ['', '#3f7fa8', '#d59a1c', '#b8405e', '#6f9c2f', '#6f9c2f', '#6f9c2f', '#a8703d', '#a05aa8', '#7a4632', '#4f9a94', '#c0662c', '#6b5a3a', '#c79a4b', '#6a4a9c', '#77803a', '#c25a3a', '#3f7d8c', '#b03a3a', '#d0568c', ...Array(4).fill('#8a6a2f'), ...Array(6).fill('#c8574a'), '#4d6a8a'];
+const COLOURS = ['', '#3f7fa8', '#d59a1c', '#b8405e', '#6f9c2f', '#6f9c2f', '#6f9c2f', '#a8703d', '#a05aa8', '#7a4632', '#4f9a94', '#c0662c', '#6b5a3a', '#c79a4b', '#6a4a9c', '#77803a', '#c25a3a', '#3f7d8c', '#b03a3a', '#d0568c', ...Array(4).fill('#8a6a2f'), ...Array(6).fill('#c8574a'), '#4d6a8a', '#7d6f9c'];
 const CHART = [[1, 'Sandwich', 'every two: 5'], [2, 'Cheese', 'every three: 10'], [3, 'Berries', '1, 3, 6, 10, 15'], [4, 'Lemonade', 'most glasses 6, second 3'], [8, 'Cakes', '1, 2 or 3 as shown'], [10, 'Cream', 'the next cake counts three times'],
     [11, 'Pie', 'after three rounds: most +6, fewest −6'], [12, 'Basket', 'later on, swap it for a second card'], [13, 'Boiled eggs', 'only one: −3; two or more: 7'], [14, 'Grapes', '1: 2 points; 2: 6; 3 or more: 0'], [15, 'Olives', 'each 1 for every other player with olives'],
     [16, 'Soup', '3, but thrown away if two are laid at once'], [17, 'Teapot', '1 for each card of your commonest colour'], [18, 'Checked cloth', '4 if nobody has more colours'], [19, 'Ice lolly', 'after three rounds: every four 12'], [20, 'Crackers', 'different shapes: 1, 4, 9, 16'],
-    [24, 'Fruit', 'at the end, for each of three: −2, 0, 1, 3, 6, 10'], [30, 'Second helping', 'counts as a card you laid this round']];
+    [24, 'Fruit', 'at the end, for each of three: −2, 0, 1, 3, 6, 10'], [30, 'Second helping', 'counts as a card you laid this round'], [31, 'Spoon', 'later on, ask the others for a card']];
 
 /** What counts at the end, for one and for more. */
 const ENDS = { pies: ['pie', 'pies'], lollies: ['lolly', 'lollies'], fruit: ['fruit card', 'fruit cards'] };
@@ -77,7 +77,7 @@ function build(B, scene, mats, s) {
 function drawMenu(ctx, menu, w, h) {
     const res = w / 19.8;
     ctx.fillStyle = '#fcf4de'; ctx.fillRect(0, 0, w, h);
-    CHART.filter(([c]) => menu >> c & 1).forEach(([c, name, does], k) => {
+    CHART.filter(([c]) => menu >> c % 31 & 1).forEach(([c, name, does], k) => {
         const cx = w / 2 + (k - 3.5) * 2.46 * res, cy = h / 2;
         ctx.fillStyle = '#000'; ctx.font = `${0.72 * res}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (c === 20) drawCracker(ctx, 3, cx, cy - 0.78 * res, res / 80); else ctx.fillText(ART[c], cx, cy - 0.78 * res);
         text(ctx, name, cx, cy - 0.12 * res, 0.32 * res, COLOURS[c]);

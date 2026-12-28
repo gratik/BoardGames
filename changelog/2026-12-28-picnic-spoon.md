@@ -1,0 +1,1 @@
+- New: Picnic has a menu with a spoon, which lets you ask the other players for a card

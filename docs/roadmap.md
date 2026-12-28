@@ -44,7 +44,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - [ ] **Hanahuda**: the computers never cut the pack or trade a card of a month they hold three of.
 - [ ] **Homeworlds**: five or more players.
 - [ ] **Wordweave**: word lists in other languages; the British spellings in Letter Maze too (its saved games store places in the list).
-- [ ] **Picnic**: from the party set: the spoon and the menu card, and tables of six to eight. One pack lasts all three rounds, where the party set shuffles afresh each round.
+- [ ] **Picnic**: from the party set: the menu card, and tables of six to eight. One pack lasts all three rounds, where the party set shuffles afresh each round.
 - [ ] **Sho**: six players, and the names and calls for the numbers. The page on yam couldn't be read on 27 December 2026, and Wikipedia has neither.
 - [ ] **Anywoli**: a player with no seeds misses a turn, and repeated positions end the game. Both are the app's choice, as the source doesn't say.
 - [ ] **Dala**: the source leaves open what two threes in one move take; the app takes one piece.

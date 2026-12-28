@@ -2,6 +2,10 @@
 
 What has been built, fixed or closed, moved here from the [backlog](roadmap.md) on 2026-12-23. Sections keep the numbers they had there, so older notes that name a section still make sense. When a backlog item is finished, move it here with the date and a line on how it was done.
 
+## 2026-12-28
+
+- [x] **Picnic, the spoon** (2026-12-28): it asks the others for a card, after the publisher's rules, with a menu that has it. Which exact card and whose spoon goes first are the app's choices.
+
 ## 2026-12-27
 
 - [x] **Picnic, second helpings** (2026-12-27): a card that copies one you laid earlier in the round, and a menu that has it, after the publisher's special order card. It is laid in one move, so the others can't tell before the show.
