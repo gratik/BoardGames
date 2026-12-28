@@ -22,6 +22,19 @@ export const BARS = {
 };
 export const DIGITS = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
 
+/** Segments for a small number of a game's own, somewhere on its screen; numberLit says which to light. */
+export function numberSegments(name, x, y, count) {
+    return Object.fromEntries(Array.from({ length: count }, (_, i) => Object.entries(BARS)
+        .map(([bar, d]) => [`${name}-${i}-${bar}`, `<g transform="translate(${x + i * 21} ${y})">${ink(d)}</g>`])).flat());
+}
+
+export function numberLit(name, n, count) {
+    return [...String(n).padStart(count)].flatMap((c, i) => (c === ' ' ? [] : [...DIGITS[+c]].map((bar) => `${name}-${i}-${bar}`)));
+}
+
+/** A figure cut out of something dark, about 16 by 30 before it is scaled. */
+export const figure = (n) => [...DIGITS[n]].map((bar) => gap(BARS[bar])).join('');
+
 /** The screen of one handheld, inside an svg element. */
 export class Screen {
     constructor(svg, game) {
