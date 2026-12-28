@@ -30,11 +30,9 @@ public class SpiderTests
     }
 
     /// <summary>A dealt board with every column cleared, then laid out as the test wants (a leading ~ means face down).</summary>
-    private Board Table(int stockRows, params (int Col, string[] Cards)[] columns) => Table(stockRows, 2, columns);
-
-    private Board Table(int stockRows, int variant, params (int Col, string[] Cards)[] columns)
+    private Board Table(int stockRows, params (int Col, string[] Cards)[] columns)
     {
-        var board = Dealt(1, variant);
+        var board = Dealt(1);
         for (int cell = 0; cell < Size * Size; cell++)
             if (IsTableau(cell)) { board.UndoMove(cell); board.SetCount(cell, 0); }
         foreach (var (col, cards) in columns)
@@ -201,9 +199,9 @@ public class SpiderTests
     }
 
     [Fact]
-    public void WithFourSuits_TheShorterPileOfHiddenCardsComesFirst()
+    public void WithFourSuits_TheDeeperPileOfHiddenCardsComesFirst()
     {
-        // Four hidden cards either way: with one and three left a column is nearly free, with two and two neither is.
+        // Four hidden cards either way: a pile left deep to the end is what loses the game.
         int turnedTheDeepPile = Worth((0, ["~2♥", "~2♠", "9♥"]), (1, ["~3♥", "~3♠", "9♠"]));
         int turnedTheShortPile = Worth((0, ["~2♥", "9♥"]), (1, ["~2♠", "~3♥", "~3♠", "9♠"]));
         Assert.True(turnedTheDeepPile > turnedTheShortPile, $"{turnedTheDeepPile} against {turnedTheShortPile}");

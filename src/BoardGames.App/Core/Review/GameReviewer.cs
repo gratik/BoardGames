@@ -97,7 +97,7 @@ public sealed class GameReviewer(IGameRules rules)
     /// search plays like any other move. Other games with buttons aren't reviewed.
     /// </summary>
     private static readonly HashSet<GameType> ActionsUnderstood =
-        [GameType.Janggi, GameType.Shogi, GameType.Fanorona, GameType.Y, GameType.Pegbridge, GameType.Threeways, GameType.Sittuyin, GameType.Senterej, GameType.Highstead, GameType.Bao, GameType.Omweso];
+        [GameType.Janggi, GameType.Shogi, GameType.Fanorona, GameType.Y, GameType.Pegbridge, GameType.Threeways, GameType.Sittuyin, GameType.Senterej, GameType.Highstead, GameType.Bao, GameType.Omweso, GameType.Kharbga];
 
     /// <summary>Whether <paramref name="game"/> can be reviewed (see the class summary).</summary>
     public static bool Supports(GameType game) => !Unsupported.Contains(game)
@@ -144,7 +144,7 @@ public sealed class GameReviewer(IGameRules rules)
         {
             // A missed win: a forced win in 1 (or 2) was there, and the move played keeps none.
             Begin(NodeBudget, Limit);
-            for (int k = 1; k <= 2 && _scale?.WonOnCount != true; k++)
+            for (int k = 1; k <= 2 && _scale?.WonOnCount != true && MayWinSoon(board, mover); k++)
             {
                 _nodes = 0;
                 var win = Moves(board, mover).FirstOrDefault(m => WinsWith(board, mover, m, k), None);
@@ -163,7 +163,7 @@ public sealed class GameReviewer(IGameRules rules)
         {
             // A blunder: after the move the other side wins at once, though another move would have stopped that.
             Begin(NodeBudget, Limit / 2);
-            if (ThreatAfter(board, mover, played) is { } threat)
+            if (MayWinSoon(board, Other(mover)) && ThreatAfter(board, mover, played) is { } threat)
             {
                 var safe = Moves(board, mover).Where(m => m != played && ThreatAfter(board, mover, m) is null)
                     .OrderByDescending(m => Score(board, mover, m)).FirstOrDefault(None);
@@ -374,15 +374,19 @@ public sealed class GameReviewer(IGameRules rules)
         return list;
     }
 
-    /// <summary>Part-way through a turn of several moves: Yoté's jump, with the second piece still to take; Highstead's step, with the building to come; a sowing that stops for a choice.</summary>
+    /// <summary>Part-way through a turn of several moves: Yoté's jump, with the second piece still to take; Highstead's step, with the building to come; a sowing that stops for a choice; Kharbga's exchange, with the step to come.</summary>
     private bool MidTurn(Board b) => rules switch
     {
         YoteRules => YoteRules.Remover(b) >= 0,
         HighsteadRules => HighsteadRules.MidTurn(b),
         BaoRules => BaoRules.MidTurn(b),
         OmwesoRules => OmwesoRules.MidTurn(b),
+        KharbgaRules => KharbgaRules.Exchanging(b),
         _ => false,
     };
+
+    /// <summary>False when a win for <paramref name="p"/> is too far off to look for, which saves the whole search.</summary>
+    private bool MayWinSoon(Board b, Player p) => rules is not ChineseCheckersRules || ChineseCheckersRules.MayWinSoon(b, p);
 
     private static Player Other(Player p) => p == Player.X ? Player.O : Player.X;
     private static GameResult WinFor(Player p) => p == Player.X ? GameResult.XWins : GameResult.OWins;

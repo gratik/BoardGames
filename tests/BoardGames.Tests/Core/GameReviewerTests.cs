@@ -82,6 +82,7 @@ public class GameReviewerTests
     [InlineData(GameType.Bao, true)]
     [InlineData(GameType.Omweso, true)]
     [InlineData(GameType.Yote, true)]
+    [InlineData(GameType.Kharbga, true)]    // asking for an exchange is part of the turn
     [InlineData(GameType.Highstead, true)]
     [InlineData(GameType.ChineseCheckers, true)]
     [InlineData(GameType.Amazons, false)]    // too many turns to look through
@@ -566,6 +567,29 @@ public class GameReviewerTests
     // ── Yoté: a jump and the second piece it takes are one turn ─────
 
     /// <summary>X to move; squares as the game writes them, a1 at the bottom left.</summary>
+    [Fact]
+    public void Kharbga_AskingForAnExchange_IsReviewedAsPartOfTheTurn()
+    {
+        var rules = new KharbgaRules();
+        var board = new Board(new BoardConfiguration(8, 8));
+        rules.InitializeBoard(board);
+        for (int i = 0; i < board.CellCount; i++) board.UndoMove(i);
+        static int At(int row, int column) => (row + 1) * 8 + column;
+        foreach (int column in new[] { 0, 2, 4 })
+        {
+            board.MakeMove(At(0, column), Player.X, PieceType.Pawn);
+            board.MakeMove(At(6, column), Player.O, PieceType.Pawn);
+        }
+        board.SetCount(KharbgaRules.OpeningCell, 2);
+        var ask = Assert.Single(rules.GetActions(board, Player.O));
+        var reviewer = new GameReviewer(rules) { TimeLimit = Patient };
+        Assert.Null(reviewer.ReviewMove(1, board, Player.O, (ask.From, ask.To))); // no mistake
+
+        rules.ExecuteMove(board, ask.From, ask.To, Player.O);
+        Assert.True(KharbgaRules.Exchanging(board));
+        Assert.Null(reviewer.ReviewMove(2, board, Player.O, (At(6, 0), At(5, 0))));
+    }
+
     private static Board Yote(int xHand, string x, int oHand, string o)
     {
         var board = new Board(new BoardConfiguration(YoteRules.Size, YoteRules.Size));

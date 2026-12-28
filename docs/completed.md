@@ -5,6 +5,10 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 ## 2026-12-28
 
 - [x] **Spider with two and four suits** (2026-12-28): Medium won 23 of 150 four-suit deals (6 before) and 36 of 60 two-suit deals (22 before), on deals it wasn't tuned on. Four suits at Hard: 11 of 60, from 2. It never looks at hidden cards, and one suit plays as before.
+- [x] **Mus, ten kings and six players** (2026-12-28): Eibar's two jokers, each fixed as a king or an ace when hands open, and two teams of three.
+- [x] **Mus, fresh cards went to the wrong hand** (2026-12-28): a discard replaced the next player's cards. New games are right; games already under way keep the old behaviour so that their moves replay the same.
+- [x] **Hanahuda, cutting and trading** (2026-12-28). Medium at every table and Hard with two or three players cut, deal to the field first and can trade a spare plain. Only the cutter remembers the last card.
+- [x] **Kharbga, exchanging stones** (2026-12-28). On either board the defender can offer a shell for two pebbles. Both players confirm by moving the marked stones, and the computers can ask and answer.
 - [x] **Game review for Chinese Checkers** (2026-12-28), for two players: missed wins, blunders and moves that leave you three steps or more behind a better one, such as a chain of hops.
 - [x] **Reviews that could look ahead for ever** (2026-12-28): in Under the Log a side whose opponent is shut in may move to and fro without end. No line goes past 150 moves now, in any game.
 - [x] **Game review for Bao and Omweso** (2026-12-28), in every rule set: missed wins and blunders. A turn that stops for a choice counts as one.

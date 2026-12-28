@@ -508,7 +508,7 @@ public sealed class SpiderRules : IGameRules, IAiMoveProvider, IMoveNotation, IG
             {
                 var col = _cards[c];
                 score -= _down[c] * 30;
-                // The last cards of a column come first: each one left weighs more than the one before.
+                // Deep piles weigh more for each card, so that none is left buried to the end; a column with none left is free.
                 if (_multiSuit && _down[c] > 0) score -= 22 + 2 * _down[c] * (_down[c] - 1);
                 // An empty column is a great help, but while rows are left to deal it has to be filled again first.
                 if (col.Length == 0) { score += _stockRows == 0 ? 25 : _multiSuit ? 32 : -15; continue; }

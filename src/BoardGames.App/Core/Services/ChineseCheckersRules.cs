@@ -211,6 +211,14 @@ public sealed class ChineseCheckersRules : IGameRules, IAiMoveProvider
         return steps + GoalRows;
     }
 
+    /// <summary>
+    /// Whether, between two players, <paramref name="p"/> might win within two of their turns. False only when it's
+    /// impossible: their two moves and the reply between them fill three goal holes at most, and shutting in ten
+    /// marbles takes eleven others.
+    /// </summary>
+    public static bool MayWinSoon(Board board, Player p) =>
+        GoalOf(p).Count(i => board[i] == Player.None) <= 3 || Holes.Count(i => board[i] != Player.None) < 20;
+
     /// <summary>The rows of a full goal point, counted from the tip: three marbles one row down, and so on.</summary>
     private static readonly int GoalRows = -Points[0].Sum(h => 8 - Along(0, h));
 
