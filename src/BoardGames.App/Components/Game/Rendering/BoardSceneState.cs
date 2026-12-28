@@ -39,8 +39,10 @@ public sealed record BoardSceneState
     /// <summary><see cref="PieceType"/> name per cell, or empty string when nothing is shown.</summary>
     public required string[] Pieces { get; init; }
 
-    /// <summary>Per-cell quantities (Mancala seeds), otherwise empty.</summary>
+    /// <summary>Only the signal labels visible to this viewer, indexed by sender.</summary>
+    public string[]? MusSignals { get; init; }
     public string?[]? OrchardWords { get; init; }
+    /// <summary>Per-cell quantities (Mancala seeds), otherwise empty.</summary>
     public int[] Counts { get; init; } = [];
 
     /// <summary>Direction pointer bit-masks per cell (Take the Brain only, otherwise empty).</summary>
@@ -156,6 +158,17 @@ public sealed record BoardSceneState
             if (hasPointers) pointers[i] = engine.Rules.GetPointers(i);
         }
 
+        var signals = engine.GameType == GameType.Mus
+            ? MusRules.SignalPlates(board, engine.Mode, toMove.HasValue ? Player.None : activeSeat, viewer ?? engine.HumanSide)
+            : null;
+        if (signals != null)
+            for (int s = 0; s < signals.Length; s++)
+                if (signals[s].Length != 0)
+                {
+                    owners[s] = s + 1;
+                    pieces[s] = nameof(PieceType.Mark);
+                }
+
         bool roles = engine.GameType == GameType.Homeworlds && HomeworldsRules.SecretGame(board);
         var destinations = new SortedSet<int>(view.ValidDestinations ?? []);
         destinations.UnionWith(view.HoveredValidDestinations ?? []);
@@ -177,6 +190,7 @@ public sealed record BoardSceneState
             Owners = owners,
             Pieces = pieces,
             Pointers = pointers,
+            MusSignals = signals,
             OrchardWords = engine.GameType == GameType.OrchardEcho && TableGame.StageOf(board) != TableGame.Stage.Undealt
                 ? Enumerable.Range(0,count).Select(i => OrchardEchoRules.Tiles.Contains(i) ? OrchardEchoRules.Word(board,i)
                     : i == OrchardEchoRules.ClueCell ? OrchardEchoRules.ClueInPlay(board) : null).ToArray()

@@ -24,7 +24,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
 - [ ] **Truco**. Add partner signals, six players, asking for a Flor someone kept quiet, betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
-- [ ] **Mus**. Partner signals, Encaje for three or five and a partner raising after a see.
+- [ ] **Mus**. Encaje for three or five and a partner raising after a see.
 - [ ] **Orchard Echo**: clues outside the built-in dictionary.
 - [ ] **Firebreak** (2026-12-28). By design, each reveal resolves the whole flare chain before anyone can play another event.
 - [ ] **Belot**: the Serbian habits where they differ from the Croatian ones (looked for on 23 December 2026: no reliable written source found). No Croatian source was found for scoring kontra either, so it follows the Bulgarian way: check it with a player.

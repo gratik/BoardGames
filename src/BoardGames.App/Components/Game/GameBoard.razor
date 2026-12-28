@@ -87,6 +87,20 @@
     </div>
 </div>
 
+@if (Engine.GameType == GameType.Mus && MusRules.SignalPlates(ViewBoard, Engine.Mode,
+    ReplayToMove.HasValue ? Player.None : Engine.CurrentPlayer, PlayerSide) is { } signals)
+{
+    <div class="d-flex flex-wrap justify-content-center gap-2" aria-live="polite">
+        @for (int s = 0; s < signals.Length; s++)
+        {
+            if (signals[s].Length > 0)
+            {
+                <span class="badge rounded-pill text-bg-dark text-wrap">@MusRules.SignalNote(signals[s], NameOf?.Invoke((Player)(s + 1)) ?? $"Player {s + 1}", Engine.Mode != GameMode.CvC && (Player)(s + 1) == (Engine.Mode == GameMode.PvP ? Engine.CurrentPlayer : PlayerSide))</span>
+            }
+        }
+    </div>
+}
+
 @if (Engine.GameType == GameType.DouDizhu && ViewBoard.Players == 4 && IsHumanTurn())
 {
     <div class="dou-hand">
@@ -133,6 +147,7 @@
     [Parameter] public IReadOnlyList<string>? ExtraColours { get; set; }
     [Parameter] public int? HintIndex { get; set; }
     [Parameter] public int? SelectedSourceIndex { get; set; }
+    [Parameter] public Func<Player, string>? NameOf { get; set; }
     [Parameter] public IReadOnlyList<int>? MapChoices { get; set; }
     [Parameter] public IReadOnlyList<int>? ValidDestinations { get; set; }
     [Parameter] public IReadOnlyList<int>? ForkCells { get; set; }
