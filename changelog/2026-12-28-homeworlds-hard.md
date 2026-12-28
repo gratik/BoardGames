@@ -1,0 +1,3 @@
+- Better: In long two-player Homeworlds games, a Hard computer with a big lead is more willing to sacrifice ships to reach your homeworld and destroy its stars
+- Better: Homeworlds for two is a draw after 500 turns each, so that a game always ends
+- Fixed: Homeworlds computers no longer give up their last ship at home when they could pass

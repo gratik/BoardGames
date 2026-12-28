@@ -336,7 +336,7 @@ public class PlatformTests
     [Fact]
     public void PassingTheDeviceIsOnlyForGamesWithSomethingPrivate()
     {
-        foreach (var g in new[] { GameType.KnowYourOnions, GameType.Tilewright, GameType.Smallholding, GameType.LastMarble })
+        foreach (var g in new[] { GameType.KnowYourOnions, GameType.Tilewright, GameType.Smallholding, GameType.LastMarble, GameType.TrenteEtQuarante })
             Assert.False(PieceVisibility.HasPrivateInformation(g), g.ToString());
         foreach (var g in new[] { GameType.Battleship, GameType.Hearts, GameType.Lapidary, GameType.Continents, GameType.FaceFacts })
             Assert.True(PieceVisibility.HasPrivateInformation(g), g.ToString());

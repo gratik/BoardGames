@@ -683,6 +683,10 @@ window.tttSound = (function () {
             voice: 'bell', tune: 'pentatonic', root: 65, beat: 0.11,
             land: () => { noise(0.03, { freq: 2600, q: 2, gain: 0.26 }); noise(0.05, { freq: 620, q: 0.8, gain: 0.1, delay: 0.01 }); },
         },
+        TrenteEtQuarante: {
+            voice: 'bell', tune: 'major', root: 67, beat: 0.11,
+            land: () => { noise(0.03, { freq: 2600, q: 2, gain: 0.26 }); noise(0.05, { freq: 620, q: 0.8, gain: 0.1, delay: 0.01 }); },
+        },
         Durak: {
             voice: 'accordion', tune: 'minor', root: 57, beat: 0.11,
             land: () => { noise(0.03, { freq: 2400, q: 2, gain: 0.26 }); noise(0.05, { freq: 620, q: 0.8, gain: 0.1, delay: 0.01 }); },

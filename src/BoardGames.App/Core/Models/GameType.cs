@@ -177,5 +177,6 @@ public enum GameType
     Botifarra,
     PiDeng,
     Kalik,
-    Tika
+    Tika,
+    TrenteEtQuarante
 }

@@ -5,20 +5,18 @@ What is left to work on. Finished work is in [completed.md](completed.md).
 - When an item is finished, move it to `completed.md` in the same commit, with the date and a line on how it was done.
 - Every update players can notice also adds a file to [`changelog/`](../changelog/README.md) in the same commit.
 - Bugs and niggles found in passing go in straight away under *Bugs and niggles*, with when and how they were found, so they are not lost.
-- Barry gave the go-ahead for everything listed here on 27 December 2026. Ask before building a game that is not on the list. On 28 December 2026 Barry asked for work to stop once the pieces under way were live, so ask before starting on anything here.
+- Barry gave the go-ahead for everything listed here on 27 December 2026. Ask before building a game that is not on the list.
 
 ## Bugs and niggles
 
 The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixes and trial results](backlog-handoff.md) include the new 249th configuration. Add new bugs here with the date and reproduction steps.
 
-- [ ] **Homeworlds, Hard against Hard for two** (found 28 December 2026, after the fix for games that wander): two trial games, one in each of the first two rule sets (rules seed 3), were still going after about 1,200 moves, when the trial stopped. Not looked into: they may end later. Hard against Medium and Medium against Medium do end.
 - [ ] **Online, a watcher who reloads the page** drops out of the room and has to open the invite link again (seen on 28 December 2026 in several games). Players come back to their seats.
 
 ## Improvements
 
 - [ ] **Game review: position in the piece games** — Chess, Xiangqi, Janggi, Shogi, Draughts and the other capturing games are weighed on pieces alone, so a move that only weakens the position (a broken king's shelter, a bad pawn structure) isn't mentioned. Each would need its own judge of position, checked against a strong engine.
 - [ ] **Game review for the games it still skips** — Go and Amazons aren't reviewed at all (scored at the end, or too many moves to look through), nor Chinese Checkers with more than two players. Amazons was tried on 28 December 2026: an exact search names a mistake in one game of four, so it needs a judge of territory. Highstead, Bao and Omweso get only missed wins and blunders.
-- [ ] **7/10 — Alquerque draws** (2026-12-28). Check endings with four or more pieces, especially three against two. Of 200 games per level, 92 Medium and 118 Hard still drew. Every remaining two-against-one draw was level under best play throughout the final 50 moves. Neither reply to 27→20 showed a missed escape.
 - [ ] **Four-suit Spider** — Medium wins about one deal in eight (504 of 4,000 on deals 30001–34000). What didn't help enough: twice the search (8 of 60), and on 28 December 2026 tuning every weight of its judgement by trial (532 of the same 4,000, no more than chance). Weighing cards that lie in the wrong place made it worse. Its look-ahead is about five times faster since then, so the next step would be to use that time to try several guesses at the row about to be dealt.
 - [ ] **First playtest.** Give new players three tasks without coaching. Find a short game for three, learn the first turn, then switch games and recover the first one. Record where they hesitate, whether the first move succeeds and whether they choose another round. Use that feedback to revisit the ranking.
 
@@ -26,6 +24,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
+- [ ] **Trente et quarante**: insuring a bet against 31 après, for a hundredth of it.
 - [ ] **Kalik**. Add the standing model with three beans on edge, the square model, two against two, larger teams and counting several victories.
 - [ ] **Truco**. Add betting on Flor and Envido together, the Uruguayan form with a turned-up *muestra* and Brazilian forms.
 - [ ] **Mus**. Encaje for three or five and a partner raising after a see.
@@ -67,15 +66,13 @@ Not listed above: the move limits many games use so that a game always ends (for
 
 The aim (Barry, 2026-12-20): a world map with at least one game in every country, then a timeline of when each game was made or first recorded. Both views are built; what is left is the data and the games.
 
-- [ ] **Fill the gaps** — 195 of 196 countries have a game, 1 to go ([world-coverage.md](world-coverage.md)). What is known about each is in the next section.
 - [ ] **Coverage checks**. Detect stale counts when origins change. Before Kalik the generated list missed one game for Spain and one country by origin.
 - [ ] **Dates still to research:** 43 entries have no recorded year, so they sit in the undated group at the end. Searched on 27 December 2026 without a reliable first record: Janggi, Shatar, Mū Tōrere, Morabaraba, Sueca, Briscola (its French parent Brusquembille has rules from 1718), Pyramid, Bulls and Cows. Leads: La Loubère's book on Siam (1691) for Makruk, whose text has not been checked; Richard Jobson (1623) for mancala in West Africa; Skeat (1900) for congkak. Fill in `Year` in `GameOrigins` and the source in `GameSources.Dates`.
 
-## The last country without a game
+## Countries whose game could be better
 
 A game counts for every country where it is traditionally played (Barry's choice). Where the rules are uncertain, the history page says how sure we are and why (Barry, 28 December 2026). Sources, rules, gaps and suggestions for each: [nine-countries.md](nine-countries.md).
 
-- [ ] **Monaco**: Trente et quarante, if Barry is happy with a casino game.
 - [ ] **Solomon Islands**: counted for Lafo through Tikopia's *tupe*. Rolf Kuschel's "Games on a Polynesian Outlier Island" (*Journal of the Polynesian Society* 84, 1975) describes Bellona's games in full, but neither bellona.dk nor the journal's site could be reached; a game of its own could come from there.
 
 ## Modern and popular games

@@ -112,7 +112,7 @@ public abstract class JumpChainRules : IGameRules, IAiMoveProvider, IPhaseDescri
         Apply(board, from, to, player);
     }
 
-    private void Apply(Board board, int from, int to, Player player)
+    protected void Apply(Board board, int from, int to, Player player)
     {
         int over = Graph.Neighbours(from).Contains(to) ? -1 : Graph.Jumps(from).First(j => j.To == to).Over;
         board.UndoMove(from);
@@ -206,7 +206,7 @@ public abstract class JumpChainRules : IGameRules, IAiMoveProvider, IPhaseDescri
 
     private static int Encode((int From, int To) m) => (m.From + 1) * 10000 + m.To;
 
-    private List<(int From, int To)> AllMoves(Board board, Player p)
+    protected List<(int From, int To)> AllMoves(Board board, Player p)
     {
         if (ToMove(board) != p || Quiet(board) >= DrawAfterMoves) return [];
         int chain = Chaining(board);

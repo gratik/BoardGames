@@ -139,6 +139,34 @@ public class AlquerqueTests
         Check(board, 19);
     }
 
+    [Theory]
+    [InlineData(Difficulty.Medium, false)]
+    [InlineData(Difficulty.Hard, true)]
+    public void ThreeAgainstTwo_OnlyOneMoveKeepsTheWin(Difficulty level, bool rotate)
+    {
+        // Both levels played a2-a3 on seed 5020010. Only a2-b2 works.
+        var (rules, board) = rotate
+            ? Position(["c1", "a5"], ["a1", "e4", "e5"], true)
+            : Position(["e5", "a2", "a1"], ["c5", "e1"]);
+        var side = AlquerqueRules.ToMove(board);
+        board.SetCount(AlquerqueRules.QuietCell, 35);
+        Assert.Equal(0, AlquerqueEndings.Score(board));
+        board.SetCount(AlquerqueRules.QuietCell, 34);
+        Assert.Equal(17, AlquerqueEndings.Score(board));
+        int move = rules.ChooseAiMove(board, side, level)!.Value;
+        Assert.Equal(rotate ? (At("e4"), At("d4")) : (At("a2"), At("b2")), (move / 10000 - 1, move % 10000));
+    }
+
+    [Fact]
+    public void MidChain_ChoosesTheJumpThatLeavesAWinningPair()
+    {
+        // Medium seed 3010048. Jumping to c3 instead allows a draw.
+        var (rules, board) = Position(["a3", "e3"], ["d3", "e2"]);
+        board.SetCount(AlquerqueRules.ChainCell, At("e3") + 1);
+        int move = rules.ChooseAiMove(board, Player.X, Difficulty.Medium)!.Value;
+        Assert.Equal((At("e3"), At("e1")), (move / 10000 - 1, move % 10000));
+    }
+
     [Fact]
     public void Ai_TakesTheLongerChain()
     {

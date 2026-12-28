@@ -1,0 +1,1 @@
+- Better: Medium and Hard spot forced wins in Alquerque with up to five pieces left

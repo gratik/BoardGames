@@ -171,6 +171,7 @@ public static class GameCategories
         [GameType.Chkobba] = GameCategory.CardsAndTiles,
         [GameType.Casino] = GameCategory.CardsAndTiles,
         [GameType.PiDeng] = GameCategory.CardsAndTiles,
+        [GameType.TrenteEtQuarante] = GameCategory.CardsAndTiles,
         [GameType.Durak] = GameCategory.CardsAndTiles,
         [GameType.Zsir] = GameCategory.CardsAndTiles,
         [GameType.Murlan] = GameCategory.CardsAndTiles,

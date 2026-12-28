@@ -168,6 +168,7 @@ public static class GameTraits
         [GameType.Durak] = (GameLength.Quick, GameEase.Some),
         [GameType.Casino] = (GameLength.Medium, GameEase.Some),
         [GameType.PiDeng] = (GameLength.Quick, GameEase.Some),
+        [GameType.TrenteEtQuarante] = (GameLength.Quick, GameEase.Easy),
         [GameType.Chkobba] = (GameLength.Medium, GameEase.Some),
         [GameType.Scopa] = (GameLength.Medium, GameEase.Some),
         [GameType.UnderTheLog] = (GameLength.Medium, GameEase.Some),
