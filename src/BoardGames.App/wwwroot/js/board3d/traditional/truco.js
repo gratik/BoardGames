@@ -8,7 +8,7 @@ const W = 4.6, D = 4.5, AT = -1.95;
 // With six players the trick needs slots 4 and 5, and every plate is a seat's: the proof and the slate move up.
 const six = state => state.players === 6, proofAt = state => six(state) ? 6 : 4, slateCell = proofAt;
 const cards = cardTable({
-    name: 'truco', pack: 'Latin', hand: 3, mirror: true, middle: true, stock: [-5, 2.9], slots: state => proofAt(state) + 3,
+    name: 'truco', pack: 'Latin', hand: 3, mirror: true, middle: true, stock: [-5, 2.9], turned: [1.45, -1.95], slots: state => proofAt(state) + 3,
     table(k, state, trick) {
         const p = proofAt(state);
         if (k >= p) return [1.75 + (k - p) * 1.15, -2.75]; // the cards that prove a winning Envido (two) or Flor (three)
@@ -17,9 +17,12 @@ const cards = cardTable({
     },
 });
 const hand = bigHand(cards, 3, { big: 1.5, gap: 1.78 });
-const STOCK = 12; // its cell on the shared card table
+const STOCK = 12, TURNED = 13; // their cells on the shared card table
 const STAGE = 1, SCORE = 8, WORTH = 20, OFFER = 24, PAID = 30, PAYEE = 31, BEST = 32, TRICKS = 37, RESULTS = 38, HAND_SIDE = 41, VALUE = 45, FLOR_PAID = 50, FLOR_SIDE = 51, FLOR_SEAT = 52, FLOR_BEST = 53, FLOR_TOLD = 54, FLOR_TOLD_MORE = 59;
 const CALLS = ['Hand', 'Truco', 'Retruco', 'Vale cuatro'];
+// Brazil's game turns a card up: the next rank is trumps. Its calls are worth more.
+const BRAZIL = ['Hand', 'Truco', 'Seis', 'Nove', 'Doze'], STAKES = [1, 3, 6, 9, 12];
+const TRUMPS = { 4: 'fives', 5: 'sixes', 6: 'sevens', 7: 'horses', 12: 'pages', 11: 'kings', 13: 'aces', 1: 'twos', 2: 'threes', 3: 'fours' };
 
 /** Everything on the slate. */
 function slate(state) {
@@ -30,8 +33,9 @@ function slate(state) {
     const envido = n(FLOR_PAID) ? [told ? `${n(FLOR_BEST)}` : '', `+${n(FLOR_PAID)}`, n(FLOR_SIDE) - 1, 0] : stage === 4 ? ['', '…', -1, 1]
         : n(PAID) > 0 ? [n(BEST) ? `${n(VALUE)}` : '', `+${n(PAID)}`, n(PAYEE) - 1, 0]
         : stage === 3 ? ['', `For ${n(OFFER)}?`, -1, 1] : ['', '', -1, 0];
-    return { score: [n(SCORE), n(SCORE + 1)], partners: six(state) ? 3 : state.players === 4, colours: (state.colours ?? []).slice(0, state.players ?? 4),
-        stake: [CALLS[Math.max(0, worth - 1 + asked)], !worth ? '' : asked ? `For ${worth + 1}?` : n(HAND_SIDE) ? `+${worth}` : `${worth}`, n(HAND_SIDE) - 1, asked],
+    const brazil = state.variant === 6, up = state.counts[TURNED] ?? 0, calls = brazil ? BRAZIL : CALLS, points = k => (brazil ? STAKES[k - 1] : k);
+    return { brazil, trumps: up ? TRUMPS[(up - 1) % 13 + 1] : '', score: [n(SCORE), n(SCORE + 1)], partners: six(state) ? 3 : state.players === 4, colours: (state.colours ?? []).slice(0, state.players ?? 4),
+        stake: [calls[Math.max(0, worth - 1 + asked)], !worth ? '' : asked ? `For ${points(worth + 1)}?` : n(HAND_SIDE) ? `+${points(worth)}` : `${points(worth)}`, n(HAND_SIDE) - 1, asked],
         side: n(FLOR_PAID) || stage === 4 ? 'Flor' : 'Envido', envido, tricks: [0, 1, 2].map(k => k < n(TRICKS) ? n(RESULTS + k) : -1) };
 }
 
@@ -48,7 +52,8 @@ function drawSlate(ctx, w, h, s) {
     };
     const [stake, worth, winner, asked] = s.stake, [value, paid, payee, open] = s.envido;
     row(1.85, stake, '', worth, winner, asked);
-    row(2.7, s.side, value, paid, payee, open);
+    if (s.brazil) row(2.7, 'Trumps', '', s.trumps, -1, 0);
+    else row(2.7, s.side, value, paid, payee, open);
     c.say('Tricks', 0.4, 3.77, 0.44, s.tricks[0] < 0 ? 'rgba(255,251,234,0.5)' : CHALK, { align: 'left' });
     s.tricks.forEach((side, k) => {
         const x = 2.3 + k * 0.82;
