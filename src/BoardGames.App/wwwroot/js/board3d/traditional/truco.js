@@ -7,8 +7,10 @@ import { bigHand, chalk, numbers, CHALK, GOLD, INK, signalPiece } from './slate.
 const W = 4.6, D = 4.5, AT = -1.95;
 // With six players the trick needs slots 4 and 5, and every plate is a seat's: the proof and the slate move up.
 const six = state => state.players === 6, proofAt = state => six(state) ? 6 : 4, slateCell = proofAt;
+// With three, the player who is alone gets a fourth card and puts one back.
+const three = state => state.players === 3, held = state => three(state) ? 4 : 3;
 const cards = cardTable({
-    name: 'truco', pack: 'Latin', hand: 3, mirror: true, middle: true, stock: [-5, 2.9], turned: [1.45, -1.95], slots: state => proofAt(state) + 3,
+    name: 'truco', pack: 'Latin', hand: held, mirror: true, middle: true, stock: [-5, 2.9], turned: [1.45, -1.95], slots: state => proofAt(state) + 3,
     table(k, state, trick) {
         const p = proofAt(state);
         // The cards that prove a winning Envido (two) or Flor (three), in Uruguay's game clear of the turned-up card.
@@ -17,9 +19,9 @@ const cards = cardTable({
         return six(state) && z > 1 ? [x * 0.4 + 2.95, 1.85, yaw] : [x * 1.05 + 2.95, z + 0.45, yaw]; // three share the far side
     },
 });
-const hand = bigHand(cards, 3, { big: 1.5, gap: 1.78 });
+const hand = bigHand(cards, held, { big: 1.5, gap: 1.78, centred: 3 });
 const STOCK = 12, TURNED = 13; // their cells on the shared card table
-const STAGE = 1, SCORE = 8, WORTH = 20, OFFER = 24, PAID = 30, PAYEE = 31, BEST = 32, TRICKS = 37, RESULTS = 38, HAND_SIDE = 41, VALUE = 45, FLOR_PAID = 50, FLOR_SIDE = 51, FLOR_SEAT = 52, FLOR_BEST = 53, FLOR_TOLD = 54, FLOR_TOLD_MORE = 59;
+const STAGE = 1, DEALER = 2, SCORE = 8, WORTH = 20, OFFER = 24, PAID = 30, PAYEE = 31, BEST = 32, TRICKS = 37, RESULTS = 38, HAND_SIDE = 41, VALUE = 45, FLOR_PAID = 50, FLOR_SIDE = 51, FLOR_SEAT = 52, FLOR_BEST = 53, FLOR_TOLD = 54, FLOR_TOLD_MORE = 59;
 const FACE_DOWN = 100; // a card played face down
 const CALLS = ['Hand', 'Truco', 'Retruco', 'Vale cuatro'];
 // Brazil's calls are worth more. In Truco Paulista a card is turned up, and the next rank is trumps.
@@ -38,21 +40,36 @@ function slate(state) {
         : stage === 3 ? ['', `For ${n(OFFER)}?`, -1, 1] : ['', '', -1, 0];
     const old = state.variant === 9, mineiro = state.variant === 7, brazil = old || mineiro || state.variant === 6, up = state.counts[TURNED] ?? 0, calls = brazil ? BRAZIL : CALLS;
     const points = k => (brazil ? (mineiro ? MINEIRO_STAKES : PAULISTA_STAKES)[k - 1] : k);
-    return { brazil, target: { 2: 20, 6: 12, 7: 12, 8: 40, 9: 12 }[state.variant] ?? 30, onTrick: old && worth > 1 && !n(HAND_SIDE) && Math.max(n(SCORE), n(SCORE + 1)) < 11, trumps: mineiro || old ? 'fixed' : up ? TRUMPS[(up - 1) % 13 + 1] : '', score: [n(SCORE), n(SCORE + 1)], partners: six(state) ? 3 : state.players === 4, colours: (state.colours ?? []).slice(0, state.players ?? 4),
+    return { brazil, target: { 2: 20, 6: 12, 7: 12, 8: 40, 9: 12 }[state.variant] ?? 30, onTrick: old && worth > 1 && !n(HAND_SIDE) && Math.max(n(SCORE), n(SCORE + 1)) < 11, trumps: mineiro || old ? 'fixed' : up ? TRUMPS[(up - 1) % 13 + 1] : '', score: (three(state) ? [0, 1, 2] : [0, 1]).map(k => n(SCORE + k)), alone: three(state) ? (n(DEALER) + 1) % 3 : -1, partners: six(state) ? 3 : state.players === 4, colours: (state.colours ?? []).slice(0, state.players ?? 4),
         stake: [calls[Math.max(0, worth - 1 + asked)], !worth ? '' : asked ? `For ${points(worth + 1)}?` : n(HAND_SIDE) ? `+${points(worth)}` : `${points(worth)}`, n(HAND_SIDE) - 1, asked],
         side: n(FLOR_PAID) || stage === 4 ? 'Flor' : 'Envido', envido, tricks: [0, 1, 2].map(k => k < n(TRICKS) ? n(RESULTS + k) : -1) };
 }
 
+/** Three scores side by side: first the player who is alone, on gold, then the pair. */
+function threeScores(c, s) {
+    [0, 1, 2].forEach(k => {
+        const seat = (s.alone + k) % 3, x = [0.25, 1.77, 3.1][k], w = 1.27, ink = k ? GOLD : INK;
+        c.panel(x, 0.32, w, 0.98, k ? 'rgba(255,251,234,0.09)' : GOLD);
+        c.dot(seat, x + 0.25, 0.81, 0.18);
+        c.say(`${s.score[seat]}`, x + w - 0.1, 0.84, 0.5, ink, { align: 'right' });
+    });
+    c.say('v', 1.645, 0.82, 0.26, CHALK);
+}
+
 function drawSlate(ctx, w, h, s) {
     const c = chalk(ctx, w, h, W, s.colours, s.partners);
-    c.frame(); c.scores(s.score, s.target);
+    c.frame();
+    if (s.alone < 0) c.scores(s.score, s.target); else threeScores(c, s);
+    // With three, side 0 is whoever is alone and side 1 the other two.
+    const mark = (side, x, y, r) => s.alone < 0 ? c.side(side, x, y, r) : side === 0 ? c.dot(s.alone, x, y, r * 1.2)
+        : [1, 2].forEach(k => c.dot((s.alone + k) % 3, x + (2 * k - 3) * r * 1.05, y, r));
     const row = (y, name, middle, note, side, live) => {
         const ink = live ? INK : note ? CHALK : 'rgba(255,251,234,0.5)';
         if (live) c.panel(0.3, y - 0.36, W - 0.6, 0.72, GOLD, 0.1);
         c.say(name, 0.4, y + 0.02, 0.44, ink, { align: 'left' });
         if (middle) c.say(middle, 2.42, y + 0.02, 0.46, GOLD);
         c.say(note, W - 0.4, y + 0.02, 0.44, ink, { align: 'right' });
-        if (side >= 0) c.side(side, 3.2, y, s.partners === 3 ? 0.145 : 0.17);
+        if (side >= 0) mark(side, 3.2, y, s.partners === 3 ? 0.145 : 0.17);
     };
     const [stake, worth, winner, asked] = s.stake, [value, paid, payee, open] = s.envido;
     row(1.85, stake, '', worth, winner, asked);
@@ -62,7 +79,7 @@ function drawSlate(ctx, w, h, s) {
     s.tricks.forEach((side, k) => {
         const x = 2.3 + k * 0.82;
         c.panel(x - 0.37, 3.4, 0.74, 0.76, 'rgba(255,251,234,0.09)', 0.1);
-        if (side > 0) c.side(side - 1, x, 3.78, s.partners === 3 ? 0.145 : s.partners ? 0.165 : 0.27);
+        if (side > 0) mark(side - 1, x, 3.78, s.partners === 3 ? 0.145 : s.partners || s.alone >= 0 ? 0.165 : 0.27);
         else if (side === 0) c.say('Tie', x, 3.8, 0.32, CHALK);
     });
 }

@@ -15,27 +15,30 @@ public sealed partial class TrucoRules
     internal int Decide(CardTable t, Difficulty level, Random rng, bool signals = true)
     {
         var moves = Moves(t);
-        int me = t.Turn, side = me % 2;
+        int me = t.Turn, side = SideOf(t, me);
         int[] n = t.Numbers;
         var h = t.Hands[me];
         bool hard = level == Difficulty.Hard, easy = level == Difficulty.Easy;
         // Each raise costs two to four points in Brazil, and in Uruguay strong cards are common, so there Hard is choosier.
         bool uruguay = Uruguay(t), careful = Brazil(t) || uruguay;
+        // With three, whoever plays alone does best to call Truco sooner and Envido later, and bluffs don't pay.
+        bool trio = Trio(t), alone = trio && side == 0;
         if (t.Stage == FlorStage) return DecideFlor(t, moves, easy, rng);
         if (t.Stage == AskStage) return DecideAsk(t, moves, easy, rng);
         if (t.Stage == ElevenStage) return DecideEleven(t, easy, hard, rng);
         if (Iron(t)) return moves[0];
+        if (t.Stage == DiscardStage) return DecideDiscard(t, easy);
         if (t.Stage == RejectStage) return DecideReject(t, moves, level, rng);
         // Always tell: signs for some hands only would give those hands away.
         if (signals && moves.Contains(Signal)) return Signal;
-        int need = Target(t) - t.Score(side), danger = Target(t) - t.Score(1 - side);
+        int need = Math.Max(1, Target(t) - t.Score(Trio(t) ? me : side)), danger = Math.Max(1, Target(t) - SideScore(t, 1 - side));
         if (moves.Contains(Envido) && t.Stage != Compare)
         {
             int value = Points(t, h[0], h[1], h[2]) - Extra(t);
             foreach (int s in Seats(t))
                 if (Heard(t, s, me) == Sign.StrongEnvido) value = s % 2 == side ? Math.Max(value, 30) : value > 30 ? value : 8;
             if (hard && value >= 32 && (danger < 9 || need < 9)) return Falta;
-            if (value >= (easy ? 30 : hard ? uruguay ? 22 : 25 : 27)) return hard && value >= 30 ? Real : Envido;
+            if (value >= (easy ? 30 : hard ? alone ? 27 : uruguay ? 22 : 25 : 27)) return hard && value >= 30 ? Real : Envido;
             if (hard && !uruguay && danger > 2 && value < 8 && rng.Next(22) == 0) return Envido;
         }
         bool compare = t.Stage == Compare;
@@ -48,19 +51,19 @@ public sealed partial class TrucoRules
             {
                 // Refusal loses cost for certain. Compare with the capped gain/loss of seeing.
                 double gain = Math.Min(need, stake), loss = Math.Min(danger, stake);
-                double margin = easy ? .28 : hard ? careful ? .08 : .02 : .14;
+                double margin = easy ? .28 : hard ? trio ? .14 : careful ? .08 : .02 : .14;
                 if (!(hard && danger <= cost) && (p - margin) * (gain + loss) < loss - cost) return Refuse;
                 if (compare)
                 {
                     if (hard && p > .91 && moves.Contains(Falta) && Amount(t, Falta) > stake) return Falta;
-                    if (!easy && p > (hard ? uruguay ? .75 : .68 : .84) && moves.Contains(Real) && need > stake) return Real;
+                    if (!easy && p > (hard ? alone ? .84 : uruguay ? .75 : .68 : .84) && moves.Contains(Real) && need > stake) return Real;
                     if (!easy && p > .6 && moves.Contains(Envido) && need > stake) return Envido;
                     return Accept;
                 }
             }
             if (moves.Contains(Raise) && need > (t.Stage == Answer ? stake : cost) &&
-                (p > (easy ? .88 : hard ? careful ? .8 : .59 : .73) ||
-                 hard && danger > stake && p < .32 && rng.Next(careful ? 60 : 15) == 0)) return Raise;
+                (p > (easy ? .88 : hard ? alone ? .65 : careful ? .8 : .59 : .73) ||
+                 hard && danger > stake && p < .32 && !trio && rng.Next(careful ? 60 : 15) == 0)) return Raise;
             if (t.Stage == Answer) return Accept;
         }
         if (easy) return h[rng.Next(h.Count)];
@@ -68,8 +71,8 @@ public sealed partial class TrucoRules
         if (!t.TrickFull)
             foreach (var (s, c) in t.Trick())
             {
-                if (Value(c) > high) { high = Value(c); bestSide = s % 2; }
-                else if (Value(c) == high && bestSide != s % 2) bestSide = -1;
+                if (Value(c) > high) { high = Value(c); bestSide = SideOf(t, s); }
+                else if (Value(c) == high && bestSide != SideOf(t, s)) bestSide = -1;
             }
         if (high == 0) return h.MaxBy(Value);
         bool bet = BetOn(t);
@@ -144,7 +147,7 @@ public sealed partial class TrucoRules
                             pool[end] = hand[j];
                         }
                     value = Points(t, hand[0], hand[1], hand[2]);
-                    bool fits = said > 0 ? value == said - 1 : leadingSide == s % 2 || value <= spoken;
+                    bool fits = said > 0 ? value == said - 1 : leadingSide == SideOf(t, s) || value <= spoken;
                     if (Fits(sign, hand, used[s], value) && (s == me || FitsFlor(t, s, hand)) &&
                         (said == 0 || fits && (s + 1 == n[Best] ? value == n[WinningValue] : value <= n[WinningValue])))
                     {
@@ -154,7 +157,7 @@ public sealed partial class TrucoRules
                     if (++tries == 80) { weight = 0; break; }
                 }
                 if (weight == 0) break;
-                if (said > 0) { spoken = value; leadingSide = s % 2; }
+                if (said > 0) { spoken = value; leadingSide = SideOf(t, s); }
                 if (value > best) { best = value; winner = s; }
                 if (s == me) continue;
                 if ((n[Bidders] & (1 << s)) != 0 && value < 25 + Extra(t)) weight *= .18;
@@ -164,8 +167,8 @@ public sealed partial class TrucoRules
             if (weight == 0 || n[Best] != 0 && winner + 1 != n[Best]) continue;
             count++;
             total += weight;
-            int side = compare ? winner % 2 : Forecast(t, cards, used);
-            if (side == me % 2) wins += weight;
+            int side = compare ? SideOf(t, winner) : Forecast(t, cards, used);
+            if (side == SideOf(t, me)) wins += weight;
             else if (side < 0) wins += weight / 2;
         }
         return total == 0 ? .5 : wins / total;
@@ -187,14 +190,14 @@ public sealed partial class TrucoRules
                     for (int j = k + 1; j < 3; j++)
                     {
                         int a = Rank(t, h[pick]), b = Rank(t, h[j]);
-                        bool change = high == 0 ? b > a : winner == s % 2 ? b < a :
+                        bool change = high == 0 ? b > a : winner == SideOf(t, s) ? b < a :
                             (a > high) != (b > high) ? b > high : b < a;
                         if (change) pick = j;
                     }
                 (h[k], h[pick]) = (h[pick], h[k]);
                 int rank = Rank(t, h[k]);
-                if (rank > high) { high = rank; winner = s % 2; next = s; }
-                else if (rank == high && winner != s % 2) winner = -1;
+                if (rank > high) { high = rank; winner = SideOf(t, s); next = s; }
+                else if (rank == high && winner != SideOf(t, s)) winner = -1;
             }
             if (bet)
             {
@@ -210,6 +213,6 @@ public sealed partial class TrucoRules
                 if (first >= 0) return first;
             }
         }
-        return Brazil(t) ? -1 : t.Next(t.Dealer) % 2;
+        return Brazil(t) ? -1 : SideOf(t, Mano(t));
     }
 }

@@ -61,19 +61,21 @@ export function chalk(ctx, w, h, W, colours, partners) {
     return { dot, side, say, panel, frame, scores };
 }
 
-const mine = (state, i, size) => { const k = i - handCell((state.viewer ?? 1) - 1, 0); return k >= 0 && k < size; };
+const sizeOf = (size, state) => typeof size === 'function' ? size(state) : size;
+const mine = (state, i, of) => { const size = sizeOf(of, state), k = i - handCell((state.viewer ?? 1) - 1, 0); return k >= 0 && k < size; };
 
-/** Lays the near hand out large and side by side, so it can be read and tapped on a phone. */
-export function bigHand(cards, size, { big = 1.42, gap = 1.68, z = -4.6 } = {}) {
+/** Lays the near hand out large and side by side, so it can be read and tapped on a phone. centred: how many cards sit in the middle, if a hand is mostly smaller than its room. */
+export function bigHand(cards, of, { big = 1.42, gap = 1.68, z = -4.6, centred = 0 } = {}) {
     return {
         spots(board, state) {
+            const size = sizeOf(of, state);
             for (let k = 0; k < size; k++) {
                 const i = handCell((state.viewer ?? 1) - 1, k);
                 board.cells.get(i)?.pick.dispose();
-                board.spot(i, (k - (size - 1) / 2) * gap, z, gap - 0.08, 1.52 * big);
+                board.spot(i, (k - ((centred || size) - 1) / 2) * gap, z, gap - 0.08, 1.52 * big);
             }
         },
-        variant: (state, i, piece) => cards.variant(state, i, piece) + (mine(state, i, size) ? '#mine' : ''),
+        variant: (state, i, piece) => cards.variant(state, i, piece) + (mine(state, i, of) ? '#mine' : ''),
         piece(f, piece, owner, variant) {
             const near = variant.endsWith('#mine'), node = cards.piece(f, piece, owner, near ? variant.slice(0, -5) : variant);
             if (!near || !node) return node;

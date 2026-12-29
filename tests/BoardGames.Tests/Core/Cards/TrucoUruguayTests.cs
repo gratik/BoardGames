@@ -44,9 +44,9 @@ public class TrucoUruguayTests
     }
 
     [Fact]
-    public void TwoOrFourPlay_AndOneCardIsTurnedUp()
+    public void TwoToFourPlay_AndOneCardIsTurnedUp()
     {
-        Assert.Equal([2, 4], GameCatalog.Get(GameType.Truco).PlayerCountsFor(Uruguay)!);
+        Assert.Equal([2, 3, 4], GameCatalog.Get(GameType.Truco).PlayerCountsFor(Uruguay)!);
         var t = Read(Dealt(rules, 4, Uruguay));
         Assert.True(t.Turned >= 0);
         Assert.Equal(39, t.Hands.SelectMany(h => h).Concat(t.Stock).Where(c => c != t.Turned).Distinct().Count());

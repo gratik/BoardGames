@@ -1,0 +1,1 @@
+- New: play Uruguay's Truco with three. One player has an extra card and plays alone against the other two.

@@ -25,7 +25,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 - [ ] **The Magpie's Table** (blackjack on the handheld): splitting pairs, and insurance against the dealer's ace.
 - [ ] **Kalik**. Teams of four or five, if the site supports more seats than six.
-- [ ] **Truco**. Add Uruguay's game for three. In Brazil's games, the penalties for calling when it isn't allowed and for talking about your cards.
+- [ ] **Truco**. In Uruguay's game for three, signals between the partners. In Brazil's games, the penalties for calling when it isn't allowed and for talking about your cards.
 - [ ] **Orchard Echo**: clues outside the built-in dictionary.
 - [ ] **Firebreak** (2026-12-28). By design, each reveal resolves the whole flare chain before anyone can play another event.
 - [ ] **Belot**: the Serbian habits where they differ from the Croatian ones (looked for on 23 December 2026: no reliable written source found). No Croatian source was found for scoring kontra either, so it follows the Bulgarian way: check it with a player.
