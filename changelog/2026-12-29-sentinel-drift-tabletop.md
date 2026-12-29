@@ -1,0 +1,1 @@
+- New: Sentinel Drift, a new tabletop rescue shooter where you patrol both ways, recover stranded crew and fend off raiders
