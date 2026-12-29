@@ -8,6 +8,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 - [x] **GameCatalog modularization finished**. `GameCatalog.All` is now a short ordered composition of themed helper slices, with the remaining inline descriptor blocks moved into dedicated partial files. This closes the monolith-splitting backlog issue.
 - [x] **Firefox F-7 tabletop counterpart**. A new cockpit-style tabletop machine with climb and dive controls, sustained fire, fuel management and an emergency afterburner, listed in the tabletop shelf.
 - [x] **Sky Raid tabletop counterpart**. A new height-changing scrolling shooter tabletop inspired by early isometric shooters, with tower lanes, enemy waves and short-range pulse clears.
+- [x] **Rivet Run tabletop counterpart**. A new climbing-and-dodging tabletop game with ladder routes, rolling hazards, throwable tools and panic-clearing alarms.
 
 ## 2026-12-28
 

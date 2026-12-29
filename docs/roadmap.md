@@ -75,7 +75,6 @@ Barry, 28 December 2026: the tabletop electronic games of the same years, "such 
 - [ ] [#60](https://github.com/gratik/BoardGames/issues/60) **Puck Monster** (1982): a maze with chasers in it
 - [ ] [#61](https://github.com/gratik/BoardGames/issues/61) **Tron** (1982): several short contests in one machine
 - [ ] [#62](https://github.com/gratik/BoardGames/issues/62) **Caveman** (about 1982): guarding a nest (?)
-- [ ] [#65](https://github.com/gratik/BoardGames/issues/65) **Crazy Kong** (about 1982): climbing and jumping (?)
 - [ ] [#66](https://github.com/gratik/BoardGames/issues/66) **Defender** (about 1982): scrolling both ways, and rescues (?)
 - [ ] [#67](https://github.com/gratik/BoardGames/issues/67) **Amidar** (about 1982): painting round boxes (?)
 - [ ] [#68](https://github.com/gratik/BoardGames/issues/68) **Gunfighter** (1980): a duel for two players (?)
