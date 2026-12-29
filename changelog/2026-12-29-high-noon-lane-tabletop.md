@@ -1,0 +1,1 @@
+- New: High Noon Lane, a new tabletop duel shooter where you sidestep down the street, outdraw sharpshooters and roll through crossfire

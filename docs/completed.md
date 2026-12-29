@@ -11,6 +11,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 - [x] **Rivet Run tabletop counterpart**. A new climbing-and-dodging tabletop game with ladder routes, rolling hazards, throwable tools and panic-clearing alarms.
 - [x] **Sentinel Drift tabletop counterpart**. A new bidirectional patrol-and-rescue tabletop game with civilian pickups, edge drop-offs and pulse clears.
 - [x] **Circuit Trace tabletop counterpart**. A new paint-the-grid tabletop game with perimeter sentries, square-completion bonuses and emergency zap clears.
+- [x] **High Noon Lane tabletop counterpart**. A new duel-style tabletop lane shooter with sidesteps, sharpshooters and short dodge-roll clears.
 
 ## 2026-12-28
 
