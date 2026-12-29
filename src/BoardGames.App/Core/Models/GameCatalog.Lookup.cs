@@ -7,7 +7,10 @@ namespace BoardGames.App.Core.Models;
 
 public static partial class GameCatalog
 {
-    private static readonly Lazy<Dictionary<GameType, GameDescriptor>> ByType = new(() => All.ToDictionary(g => g.Type));
+    private static readonly Lazy<Dictionary<GameType, GameDescriptor>> ByType = new(CreateByType);
+
+    private static Dictionary<GameType, GameDescriptor> CreateByType() =>
+        All?.ToDictionary(g => g.Type) ?? throw new InvalidOperationException("Game catalog is not initialized.");
 
     public static GameDescriptor Get(GameType game) =>
         ByType.Value.TryGetValue(game, out var descriptor) ? descriptor : throw new ArgumentOutOfRangeException(nameof(game), game, "Not in the game catalog.");
