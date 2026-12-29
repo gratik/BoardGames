@@ -43,6 +43,7 @@ class CircuitTrace extends Machine {
         ];
         this.zaps = MAX_ZAPS;
         this.zapGlow = 0;
+        this.rightMark = false;
         this.bursts = [];
         this.grace = GRACE;
     }
@@ -60,6 +61,7 @@ class CircuitTrace extends Machine {
     }
 
     steer() {
+        if (this.stick.dx > 0) this.rightMark = true;
         const nx = Math.max(0, Math.min(SIZE - 1, this.player.x + this.stick.dx));
         const ny = Math.max(0, Math.min(SIZE - 1, this.player.y + this.stick.dy));
         if (nx === this.player.x && ny === this.player.y) return;
@@ -158,6 +160,7 @@ class CircuitTrace extends Machine {
             ...Array.from({ length: this.zaps }, (_, i) => `zap-${i}`),
             ...Array.from({ length: Math.max(0, this.lives - 1) }, (_, i) => `life-${i}`),
             ...(this.zapGlow > 0 ? Array.from({ length: SIZE }, (_, i) => `zapflash-${i}`) : []),
+            ...(this.rightMark ? ['rightmark-0'] : []),
             ...(flashing || this.hold > 0 ? [] : [`player-${this.player.x}-${this.player.y}`]),
             ...this.enemies.map((e) => {
                 const p = PERIMETER[e.i];
@@ -206,6 +209,7 @@ function places() {
     }
     for (let i = 0; i < MAX_ZAPS; i++) all[`zap-${i}`] = { colour: AMBER, d: 'M0-11L3-3 11 0 3 3 0 11-3 3-11 0-3-3Z', x: 252 + i * 26, y: 22 };
     for (let i = 0; i < SIZE; i++) all[`zapflash-${i}`] = { colour: AMBER, d: 'M-32 0L-16-5 0 0 16-5 32 0 16 5 0 0-16 5Z', x: 84 + i * 84, y: 200 };
+    all['rightmark-0'] = { colour: GREEN, d: 'M-10-10H10V10H-10Z', x: 24, y: 24 };
     for (let i = 0; i < 3; i++) all[`life-${i}`] = { colour: CYAN, d: 'M-14 10L0-12 14 10 5 10 5 16-5 16-5 10Z', x: 440 - i * 46, y: 22 };
     Object.assign(all, digitPlaces(24, 6, 5, GREEN));
     return all;

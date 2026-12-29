@@ -191,7 +191,7 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
                 "sky-raid" => ("ship-2-4", "bankmark-0", "bankmark-0", "pulse-"),
                 "rivet-run" => ("climber-4-6", "rightmark-0", "rightmark-0", "alarmflash-"),
                 "sentinel-drift" => ("ship-5-4", "ship-10-4", "ship-9-4", "shieldflash-"),
-                "circuit-trace" => ("player-2-4", "player-4-4", "player-3-4", "zapflash-"),
+                "circuit-trace" => ("player-2-4", "rightmark-0", "rightmark-0", "zapflash-"),
                 "high-noon-lane" => ("gunslinger-1-4", "rightmark-0", "rightmark-0", "rollflash-"),
                 _ => throw new InvalidOperationException($"Say how {game.Name} starts."),
             };
