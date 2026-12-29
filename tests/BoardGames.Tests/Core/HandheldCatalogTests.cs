@@ -1,4 +1,5 @@
 using System.IO;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using BoardGames.App.Core.Handhelds;
 
@@ -35,5 +36,22 @@ public class HandheldCatalogTests
         Assert.Equal(HandheldCatalog.All.Select(g => g.Id), Listed("handhelds"));
         Assert.Equal(HandheldCatalog.Tabletops.Select(g => g.Id), Listed("tabletops"));
         Assert.Equal(HandheldCatalog.Vectrex.Select(g => g.Id), Listed("vectrex"));
+    }
+
+    [Fact]
+    public void TabletopPreviews_AreDistinctPerGame()
+    {
+        static string Hash(string path)
+        {
+            using var sha = SHA256.Create();
+            return Convert.ToHexString(sha.ComputeHash(File.ReadAllBytes(path)));
+        }
+
+        var previews = HandheldCatalog.Tabletops
+            .Select(g => (g.Id, Path: Path.Combine(WebRoot(), g.Picture)))
+            .ToList();
+        var byHash = previews.GroupBy(x => Hash(x.Path)).ToList();
+        var duplicates = byHash.Where(g => g.Count() > 1).Select(g => string.Join(", ", g.Select(x => x.Id))).ToList();
+        Assert.True(duplicates.Count == 0, $"Duplicate tabletop previews: {string.Join(" | ", duplicates)}");
     }
 }
