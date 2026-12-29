@@ -1,0 +1,1 @@
+- Fixed: Online room create and join requests are now rate-limited per browser session, with clearer feedback when too many attempts are made quickly

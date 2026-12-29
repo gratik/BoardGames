@@ -1,6 +1,6 @@
 # BoardGames — Developer Documentation
 
-A multi-game board game platform built with **.NET 11** and **Blazor Server**. The app hosts forty-five games behind a shared rules engine, AI system, and UI shell. It evolved from a Tic-Tac-Toe project; legacy naming (`ttt_*` keys, JS globals) remains in places.
+A multi-game board game platform built with **.NET 11** and **Blazor Server**. The app hosts about **176 catalog games** behind a shared rules engine, AI system, and UI shell, plus separate handheld/tabletop/vector-console pages. It evolved from a Tic-Tac-Toe project; legacy naming (`ttt_*` keys, JS globals) remains in places.
 
 ## Quick start
 

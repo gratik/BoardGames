@@ -175,7 +175,14 @@ public sealed partial class HomeViewModel
             return;
         }
         LeaveRoom();
-        var room = _rooms.Join(code, _clientId, "Guest", _connectionId);
+        OnlineRoom? room;
+        try { room = _rooms.Join(code, _clientId, "Guest", _connectionId); }
+        catch (RoomLimitException ex)
+        {
+            OnlineError = ex.Message;
+            NotifyStateChanged();
+            return;
+        }
         if (room is null)
         {
             _wrongCodes++;

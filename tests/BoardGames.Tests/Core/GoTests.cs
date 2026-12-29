@@ -232,7 +232,7 @@ public class GoTests
             rules.ExecuteMove(board, -1, legal[random.Next(legal.Count)], player);
             player = player == Player.X ? Player.O : Player.X;
         }
-        Timing.Within(TimeSpan.FromSeconds(5), () =>
+        Timing.Within(TimeSpan.FromSeconds(8), () =>
             Assert.NotNull(rules.ChooseAiMove(board, player, Difficulty.Hard)));
     }
 

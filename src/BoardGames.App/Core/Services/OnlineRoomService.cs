@@ -40,6 +40,7 @@ public sealed class OnlineRoomService
     private readonly ILogger _logger;
     private readonly ConcurrentDictionary<string, OnlineRoom> _rooms = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, Task> _saving = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, ConcurrentQueue<DateTime>> _limits = new(StringComparer.Ordinal);
     private readonly object _createLock = new();
     private readonly SemaphoreSlim _matching = new(1, 1);
 
@@ -65,6 +66,12 @@ public sealed class OnlineRoomService
     /// <summary>The most rooms one player may be hosting at once.</summary>
     public int MaxRoomsPerClient { get; init; } = 3;
 
+    /// <summary>Create/quick-match requests one browser may make each minute.</summary>
+    public int MaxCreatesPerMinute { get; init; } = 12;
+
+    /// <summary>Join-by-code requests one browser may make each minute.</summary>
+    public int MaxJoinsPerMinute { get; init; } = 40;
+
     /// <summary>
     /// Creates a room with a seat for each of <c>config.Players</c>, seats the host first and starts the
     /// chosen game. <paramref name="difficulty"/> is how well computers play if the host gives them seats.
@@ -75,6 +82,11 @@ public sealed class OnlineRoomService
     {
         if (GameCatalog.IsSolo(game)) throw new RoomLimitException($"{GameCatalog.DisplayName(game)} is played alone, so it can't be played online.");
         string key = RoomSnapshot.ClientKey(clientId);
+        if (!AllowRate(key, "create", MaxCreatesPerMinute, TimeSpan.FromMinutes(1)))
+        {
+            _logger.LogWarning("Rate-limited room creation for client key {ClientKey}.", key);
+            throw new RoomLimitException("Too many room requests in a short time. Wait a minute and try again.");
+        }
         OnlineRoom room;
         lock (_createLock)
         {
@@ -91,6 +103,7 @@ public sealed class OnlineRoomService
             _rooms[code] = room;
         }
         await room.RestartAsync(game, config);
+        _logger.LogInformation("Room {Code} created for game {Game} with {Players} seats.", room.Code, game, config.Players);
         Watch(room);
         SaveSoon(room);
         return room;
@@ -102,15 +115,31 @@ public sealed class OnlineRoomService
     /// </summary>
     public OnlineRoom? Join(string code, string clientId, string name, string? connection = null)
     {
-        if (!_rooms.TryGetValue(code.Trim(), out var room)) return null;
-        connection ??= clientId;
         string key = RoomSnapshot.ClientKey(clientId);
+        if (!AllowRate(key, "join", MaxJoinsPerMinute, TimeSpan.FromMinutes(1)))
+        {
+            _logger.LogWarning("Rate-limited room join for client key {ClientKey}.", key);
+            throw new RoomLimitException("Too many join attempts in a short time. Wait a minute and try again.");
+        }
+        code = code.Trim();
+        if (!_rooms.TryGetValue(code, out var room))
+        {
+            _logger.LogInformation("Join failed for unknown room code {Code}.", code);
+            return null;
+        }
+        connection ??= clientId;
         if (room.SeatOfKey(key) != Player.None)
         {
             room.ReturnKey(key, connection);
+            _logger.LogInformation("Client rejoined room {Code}.", room.Code);
             return room;
         }
-        if (room.TakeSeat(key, seat => seat == Player.O ? name : $"{name} {(int)seat - 1}", connection) == Player.None) room.AddSpectator(connection);
+        if (room.TakeSeat(key, seat => seat == Player.O ? name : $"{name} {(int)seat - 1}", connection) == Player.None)
+        {
+            room.AddSpectator(connection);
+            _logger.LogInformation("Client joined room {Code} as spectator.", room.Code);
+        }
+        else _logger.LogInformation("Client joined room {Code} as player.", room.Code);
         return room;
     }
 
@@ -126,6 +155,11 @@ public sealed class OnlineRoomService
         Difficulty difficulty = Difficulty.Medium)
     {
         string key = RoomSnapshot.ClientKey(clientId);
+        if (!AllowRate(key, "create", MaxCreatesPerMinute, TimeSpan.FromMinutes(1)))
+        {
+            _logger.LogWarning("Rate-limited quick-match request for client key {ClientKey}.", key);
+            throw new RoomLimitException("Too many room requests in a short time. Wait a minute and try again.");
+        }
         await _matching.WaitAsync();
         try
         {
@@ -193,6 +227,7 @@ public sealed class OnlineRoomService
     {
         room.RemoveSpectator(connection ?? clientId);
         room.UnseatKey(RoomSnapshot.ClientKey(clientId));
+        _logger.LogInformation("Client left room {Code}.", room.Code);
         CloseIfEmpty(room);
     }
 
@@ -206,9 +241,11 @@ public sealed class OnlineRoomService
         string key = RoomSnapshot.ClientKey(clientId);
         if (!room.MarkAway(key, connection, ReconnectGrace))
         {
+            _logger.LogInformation("Client disconnected from room {Code}; seat freed immediately.", room.Code);
             CloseIfEmpty(room);
             return;
         }
+        _logger.LogInformation("Client disconnected from room {Code}; seat held for {Seconds}s.", room.Code, ReconnectGrace.TotalSeconds);
         _ = ExpireAsync(room, key, ReconnectGrace);
     }
 
@@ -226,6 +263,7 @@ public sealed class OnlineRoomService
     {
         if (room.IsEmpty && _rooms.TryRemove(room.Code, out _))
         {
+            _logger.LogInformation("Room {Code} closed (empty).", room.Code);
             room.Dispose();
             Chain(room.Code, () => _store.DeleteAsync(room.Code));
         }
@@ -338,6 +376,16 @@ public sealed class OnlineRoomService
         Watch(room);
         foreach (var key in room.SeatedKeys())
             _ = ExpireAsync(room, key, RestoredGrace);
+        return true;
+    }
+
+    private bool AllowRate(string key, string action, int max, TimeSpan window)
+    {
+        var queue = _limits.GetOrAdd($"{action}:{key}", _ => new ConcurrentQueue<DateTime>());
+        var now = DateTime.UtcNow;
+        while (queue.TryPeek(out var first) && now - first > window) queue.TryDequeue(out _);
+        if (queue.Count >= max) return false;
+        queue.Enqueue(now);
         return true;
     }
 }
