@@ -76,18 +76,6 @@ public sealed record GameVariant(string Name, int BoardSize, IReadOnlyList<int>?
 /// </summary>
 public static partial class GameCatalog
 {
-    // Even a finished replay could reveal cards the players never showed.
-    public static bool KeepsHandsPrivate(this GameType game, int variant = 0) =>
-        game is GameType.Mus or GameType.Truco
-        || game == GameType.Knockabout && variant == KnockaboutRules.IslandVariant;
-
-    public static bool WaitingForDeal(this GameType game, Board board) =>
-        game.KeepsHandsPrivate() && CardTable.BetweenHands(board);
-
-    public static bool Cooperative(GameType game, int variant) =>
-        Cooperative(game) || game == GameType.OrchardEcho && variant is >= 1 and <= 3;
-
-    public static bool Cooperative(GameType game) => game == GameType.Firebreak;
     public static IReadOnlyList<GameDescriptor> All { get; } =
     [
         new(GameType.TicTacToe, "Tic-Tac-Toe", typeof(TicTacToeRules), 3, Adjustable: true,
