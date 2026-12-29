@@ -2,6 +2,13 @@
 
 Work in the current working tree. Earlier platform improvements are mixed with this pass, including untracked files. Preserve them. Follow [roadmap](roadmap.md) in descending score and move finished items into [completed](completed.md). The quiz and deferred expansions are separate from this bug pass.
 
+## 2026-12-29 backlog status update
+
+- GitHub issue **#6** (*Modularize monolith / GameCatalog*) is now completed in code: `GameCatalog.All` is composed from themed helper slices, with the remaining inline descriptor groups extracted into partial files.
+- Remaining open backlog issues are:
+  - **#10** (*Deepen Medium AI beyond win → block → random*) — next actionable item.
+  - **#5** (*Split HomeViewModel god object*) — intentionally skipped for now by request.
+
 ## Verification
 
 - Run `dotnet test tests/BoardGames.Tests -c Release` with `$env:DOTNET_PROCESSOR_COUNT=4`.

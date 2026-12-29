@@ -5,6 +5,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 ## 2026-12-29
 
 - [x] **Star Sapper, the first vector-console game**. A Mine Storm-inspired mine-clearing game with a tall phosphor screen, analogue stick, four buttons, inertial flight and splitting mines. Its own title and line art replace the reference game's assets.
+- [x] **GameCatalog modularization finished**. `GameCatalog.All` is now a short ordered composition of themed helper slices, with the remaining inline descriptor blocks moved into dedicated partial files. This closes the monolith-splitting backlog issue.
 
 ## 2026-12-28
 
