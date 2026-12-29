@@ -59,4 +59,29 @@ for (const id of tables.filter(wanted)) {
     }, id);
     await save(id);
 }
+
+// Vector games: the live canvas has a tall 3:4 phosphor screen.
+await page.goto(`${site}/vectrex/index.html`);
+const vectors = await page.evaluate(async () => (await import('/vectrex/games.js')).GAMES.map((g) => g.id));
+for (const id of vectors.filter(wanted)) {
+    await page.goto(`${site}/vectrex/index.html?game=${id}`);
+    await page.waitForFunction(() => document.body.dataset.state === 'demo');
+    const png = (await page.locator('.screen-bezel').screenshot()).toString('base64');
+    const webp = await page.evaluate(async (data) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const canvas = Object.assign(document.createElement('canvas'), { width: 640, height: 400 });
+        const pen = canvas.getContext('2d');
+        pen.fillStyle = '#101214';
+        pen.fillRect(0, 0, 640, 400);
+        pen.imageSmoothingQuality = 'high';
+        const width = 300;
+        const height = 400;
+        pen.drawImage(image, 170, 0, width, height);
+        return canvas.toDataURL('image/webp', 0.85).split(',')[1];
+    }, png);
+    await writeFile(`${OUT}${id}.webp`, Buffer.from(webp, 'base64'));
+    console.log(id);
+}
 await browser.close();

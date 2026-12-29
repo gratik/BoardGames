@@ -61,6 +61,18 @@ The tabletop machines (`wwwroot/tabletops/`) have a joystick, two big buttons an
 - **`advise()`** returns `{ dx, dy, drop }`. The machine plays itself with it until someone presses a skill button.
 - `tests/handhelds/tabletops.test.mjs` plays every game listed in `tabletops/games.js`; `HandheldCatalog.Tabletops` lists them for the start screen.
 
+## Vectrex-style vector games
+
+The vector console (`wwwroot/vectrex/`) is a separate plain page with a tall 3:4 canvas. `vector.js` draws
+every frame from lines, with a short phosphor fade, glow and a translucent colour overlay. The stick is
+analogue, and the deck has the console's four buttons in a row. Its games use `star-sapper.js` as the first
+example: continuous physics and browser-free rules in `games/`, with `main.js` handling controls, demo play,
+pause, sound and best scores.
+
+Each release is an original game in the style of a Vectrex game. It may closely follow the play and controls,
+but not copy the original's name, art, characters or code. `HandheldCatalog.Vectrex` lists the cards in the
+same order as `vectrex/games.js`. The shared `render-handhelds.mjs` script makes their 640 by 400 previews.
+
 ## Adding a handheld
 
 1. `games/your-game.js`, as `flying-lessons.js` (or `beaver-bridge.js` for four corners): a class with `beatMs`, `beat`, `button`, `restart`, `lit` and `advise`, an `art()` and the facts (name, plate colour, how to play, `still` for the card's picture).

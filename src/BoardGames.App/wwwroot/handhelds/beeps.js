@@ -1,4 +1,4 @@
-// The little piezo speaker of the handhelds and the tabletops: one square-wave voice, no audio files. It follows the app's own sound
+// The little square-wave speaker of the handhelds and consoles: one voice, no audio files. It follows the app's own sound
 // settings (the header's Mute, and Effects and its volume in the sound bar).
 const TUNES = {
     ul: [[510, 125]],

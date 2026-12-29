@@ -1,4 +1,4 @@
-// Best scores for the handhelds and the tabletops, kept in this browser: { "<game id>": { a: 0, b: 0 } }.
+// Best scores for the handhelds and consoles, kept in this browser: { "<game id>": { a: 0, b: 0 } }.
 // Keys that start bg_ are in the progress file, so they move to a new device with the rest.
 const KEY = 'bg_handhelds_v1';
 

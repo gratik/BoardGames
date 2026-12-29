@@ -2,7 +2,7 @@ namespace BoardGames.App.Core.Handhelds;
 
 /// <summary>One of the electronic games, as its card on the start screen shows it.</summary>
 /// <param name="Id">The name of its script in <c>wwwroot/{Folder}/games</c> and of its picture.</param>
-/// <param name="Folder">Which kind of machine it is, and so which page plays it: <c>handhelds</c> or <c>tabletops</c>.</param>
+/// <param name="Folder">Which kind of machine it is, and so which page plays it: <c>handhelds</c>, <c>tabletops</c> or <c>vectrex</c>.</param>
 public sealed record Handheld(string Id, string Name, string Tagline, string Folder = "handhelds")
 {
     /// <summary>Its page. A plain page of its own, outside Blazor, so it plays on when the connection drops.</summary>
@@ -68,5 +68,11 @@ public static class HandheldCatalog
     [
         new("lantern-deep", "Lantern Deep", "A little submarine, a long way down, and everything down there glows.", "tabletops"),
         new("frost-watch", "Frost Watch", "One fox, nine chimneys and a long, cold night.", "tabletops"),
+    ];
+
+    /// <summary>The tall-screen vector games, with an analogue stick and four buttons in a row.</summary>
+    public static IReadOnlyList<Handheld> Vectrex { get; } =
+    [
+        new("star-sapper", "Star Sapper", "One survey ship, four iron stars, and a lane that will not clear itself.", "vectrex"),
     ];
 }

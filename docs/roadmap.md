@@ -167,7 +167,7 @@ What it needs first: a display that draws bright lines with a glow and a slight 
 
 The console's games, from Wikipedia's list, as a guide to the kinds of play. Look up how one plays before designing its counterpart:
 
-- [ ] 1982: Armor Attack, Berzerk, Blitz!, Clean Sweep, Cosmic Chasm, Hyperchase, Mine Storm (built into the console), Rip Off, Scramble, Solar Quest, Space Wars, Star Trek: The Motion Picture, Starhawk
+- [ ] 1982: Armor Attack, Berzerk, Blitz!, Clean Sweep, Cosmic Chasm, Hyperchase, Rip Off, Scramble, Solar Quest, Space Wars, Star Trek: The Motion Picture, Starhawk
 - [ ] 1983: Bedlam, Fortress of Narzod, Heads Up, Polar Rescue, Pole Position, Spike, Spinball, Star Castle, Web Wars
 - [ ] With a light pen: Art Master (1983), AnimAction and Melody Master (1984). A finger or the mouse could stand in for the pen
 - [ ] With 3D glasses: 3D MineStorm (1983), 3D Crazy Coaster and 3D Narrow Escape (1984)

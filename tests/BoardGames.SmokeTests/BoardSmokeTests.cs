@@ -168,6 +168,7 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             output.WriteLine("Skipped: browser unavailable.");
             return;
         }
+
         var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 390, Height = 844 }, HasTouch = true });
         var errors = new List<string>();
         page.PageError += (_, e) => errors.Add(e);
@@ -202,6 +203,39 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             await page.Keyboard.PressAsync("p");
             await page.Locator("body[data-state=paused]").WaitForAsync();
         }
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    [Trait("Category", "Smoke")]
+    public async Task Vectrex_PlaysOnAPhone()
+    {
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await LaunchInstalledBrowserAsync(playwright);
+        if (browser is null)
+        {
+            Assert.False(Environment.GetEnvironmentVariable("CI") == "true");
+            output.WriteLine("Skipped: browser unavailable.");
+            return;
+        }
+        var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = 390, Height = 844 }, HasTouch = true });
+        var errors = new List<string>();
+        page.PageError += (_, e) => errors.Add(e);
+        page.Console += (_, m) => { if (m.Type == "error") errors.Add(m.Text); };
+        var game = BoardGames.App.Core.Handhelds.HandheldCatalog.Vectrex[0];
+        await page.GotoAsync($"{_baseUrl}/{game.Url}");
+        await page.Locator("body[data-state=demo][data-vector]").WaitForAsync();
+        Assert.Equal(game.Name, await page.Locator("#name").InnerTextAsync());
+        Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"), game.Name);
+        await page.Locator("#game-a").TapAsync();
+        await page.Locator("body[data-state=playing]").WaitForAsync();
+        var before = await page.Locator("body").GetAttributeAsync("data-vector");
+        await page.Locator("#button-3").DispatchEventAsync("pointerdown", new { pointerId = 1, pointerType = "touch" });
+        await Task.Delay(250);
+        await page.Locator("#button-3").DispatchEventAsync("pointerup", new { pointerId = 1, pointerType = "touch" });
+        Assert.NotEqual(before, await page.Locator("body").GetAttributeAsync("data-vector"));
+        await page.Locator("#pause").TapAsync();
+        await page.Locator("body[data-state=paused]").WaitForAsync();
         Assert.Empty(errors);
     }
 

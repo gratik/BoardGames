@@ -2,6 +2,10 @@
 
 What has been built, fixed or closed, moved here from the [backlog](roadmap.md) on 2026-12-23. Sections keep the numbers they had there, so older notes that name a section still make sense. When a backlog item is finished, move it here with the date and a line on how it was done.
 
+## 2026-12-29
+
+- [x] **Star Sapper, the first vector-console game**. A Mine Storm-inspired mine-clearing game with a tall phosphor screen, analogue stick, four buttons, inertial flight and splitting mines. Its own title and line art replace the reference game's assets.
+
 ## 2026-12-28
 
 - [x] **Bats in the Belfry and Pop Goes the Weasel**. Climb a bell tower or gather balloons above a duck pond on two wide handhelds.
