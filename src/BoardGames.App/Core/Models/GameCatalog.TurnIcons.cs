@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using BoardGames.App.Core.Services;
 
 namespace BoardGames.App.Core.Models;
@@ -70,5 +67,4 @@ public static partial class GameCatalog
             _ => ("●", true), // Connect Four, Reversi, Nine Men's Morris, Chinese Checkers
         };
     }
-
 }
