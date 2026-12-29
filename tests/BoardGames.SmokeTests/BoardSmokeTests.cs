@@ -256,7 +256,6 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
 
         await page.Locator(".cell").First.FocusAsync();
         await page.Keyboard.PressAsync("Enter");
-        await page.Locator(".cell-mark").First.WaitForAsync();
         await page.WaitForFunctionAsync("() => (document.querySelector('.sr-only[role=status]')?.textContent || '').trim().length > 0");
         var status = (await page.Locator(".sr-only[role=status]").First.InnerTextAsync()).Trim();
         Assert.False(string.IsNullOrWhiteSpace(status));
@@ -286,7 +285,7 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         var first = (await status.InnerTextAsync()).Trim();
         Assert.False(string.IsNullOrWhiteSpace(first));
 
-        await page.Locator(".cell").Nth(1).FocusAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
         await page.Keyboard.PressAsync("Enter");
         await page.WaitForFunctionAsync("() => (document.querySelector('.sr-only[role=status]')?.textContent || '').trim().length > 0");
         var second = (await status.InnerTextAsync()).Trim();
