@@ -353,7 +353,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
         if (CardTable.IsTableCell(cell))
         {
             string place = owner != Player.None && CardTable.TableSlot(cell) is var slot and < 4 && slot % 2 == SeatOf(owner) && slot != SeatOf(owner) ? $"played from {who}'s face-up cards" : TableWord(CardTable.TableSlot(cell)) ?? "on the table";
-            return count > 0 ? $"{Name(count - 1)}, {place}" : $"Empty, {place}";
+            return count == CardTable.FaceDown + 1 && Type == GameType.Truco ? $"A card face down, {place}" : count > 0 ? $"{Name(count - 1)}, {place}" : $"Empty, {place}";
         }
         if (!CardTable.IsHandCell(cell) || piece == PieceType.None) return "Empty";
         if (visible && owner != Player.None && CardTable.HandSeat(cell) != SeatOf(owner)) return $"{Name(count - 1)}, face up before {who}{(piece == PieceType.Bishop ? ", on a face-down card" : "")}";
@@ -365,7 +365,7 @@ public abstract class CardRules(Random random) : IGameRules, IAiMoveProvider, IG
         if (piece == PieceType.None) return ("", "");
         if (CardTable.IsPlate(cell)) return (CardWords.PlateText(count, Pack), "look-tile");
         if (CardTable.IsPile(cell) || cell == CardTable.StockCell) return ($"{count}", "playing-card card-back");
-        if (!visible) return ("", "playing-card card-back");
+        if (!visible || Type == GameType.Truco && count == CardTable.FaceDown + 1) return ("", "playing-card card-back");
         var (text, look) = CardWords.Face(Pack, FaceId(count - 1));
         return (piece == PieceType.King ? $"▲{text}" : text, look);
     }

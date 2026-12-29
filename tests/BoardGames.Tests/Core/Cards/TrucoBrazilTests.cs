@@ -229,10 +229,11 @@ public class TrucoBrazilTests(Xunit.Abstractions.ITestOutputHelper output)
                     int code = rules.Decide(t, level, new Random(seed));
                     Assert.Contains(code, rules.Moves(t));
 
+                    bool Known(int seat) => (seat + t.Turn) % 2 == 0 && KnowsPartner(t, t.Turn); // looked at
                     var other = t.Clone(); // the same to the player to move, but the other hands are different
-                    var hidden = CardRules.Shuffle(Enumerable.Range(0, players).Where(s => s != t.Turn).SelectMany(s => t.Hands[s]).Concat(t.Stock), luck);
+                    var hidden = CardRules.Shuffle(Enumerable.Range(0, players).Where(s => s != t.Turn && !Known(s)).SelectMany(s => t.Hands[s]).Concat(t.Stock), luck);
                     for (int s = 0; s < players; s++)
-                        if (s != t.Turn)
+                        if (s != t.Turn && !Known(s))
                             for (int k = 0; k < other.Hands[s].Count; k++) { other.Hands[s][k] = hidden[^1]; hidden.RemoveAt(hidden.Count - 1); }
                     for (int k = 0; k < other.Stock.Count; k++) other.Stock[k] = hidden[k];
                     Assert.Equal(code, rules.Decide(other, level, new Random(seed)));

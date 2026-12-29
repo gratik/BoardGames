@@ -38,16 +38,16 @@ public class TrucoHiddenFlorTests
         return hash;
     }
 
-    /// <summary>The figures come from the code as it was before this rule set.</summary>
+    /// <summary>The figures come from the code as it was before this rule set. The computer picks two moves in three, so a better computer changes them (28 December 2026).</summary>
     [Theory]
-    [InlineData(0, 2, 2282759914u)]
-    [InlineData(0, 4, 2647112518u)]
-    [InlineData(1, 2, 3534670766u)]
-    [InlineData(1, 4, 2962538253u)]
-    [InlineData(1, 6, 1321801746u)]
-    [InlineData(2, 4, 2527906950u)]
-    [InlineData(3, 2, 2470758382u)]
-    [InlineData(4, 4, 1228176883u)]
+    [InlineData(0, 2, 1690848721u)]
+    [InlineData(0, 4, 577815336u)]
+    [InlineData(1, 2, 239178020u)]
+    [InlineData(1, 4, 403925526u)]
+    [InlineData(1, 6, 3445442180u)]
+    [InlineData(2, 4, 607416440u)]
+    [InlineData(3, 2, 2826204142u)]
+    [InlineData(4, 4, 1443267485u)]
     public void TheOtherRuleSetsPlayAsBefore(int variant, int players, uint trace) => Assert.Equal(trace, Trace(variant, players));
 
     private const string None = "4S 5H 7D", Low = "KC QC 4C", High = "5S 6S 7S"; // worth 24 and 38

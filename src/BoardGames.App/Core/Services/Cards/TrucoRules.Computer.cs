@@ -25,6 +25,7 @@ public sealed partial class TrucoRules
         if (t.Stage == AskStage) return DecideAsk(t, moves, easy, rng);
         if (t.Stage == ElevenStage) return DecideEleven(t, easy, hard, rng);
         if (Iron(t)) return moves[0];
+        if (t.Stage == RejectStage) return DecideReject(t, moves, level, rng);
         // Always tell: signs for some hands only would give those hands away.
         if (signals && moves.Contains(Signal)) return Signal;
         int need = Target(t) - t.Score(side), danger = Target(t) - t.Score(1 - side);
@@ -71,15 +72,24 @@ public sealed partial class TrucoRules
                 else if (Value(c) == high && bestSide != s % 2) bestSide = -1;
             }
         if (high == 0) return h.MaxBy(Value);
-        if (hard && bestSide == side) return h.MinBy(Value);
+        bool bet = BetOn(t);
+        if (bet && !easy && h.Max(Value) is var top && top > high && bestSide != side)
+            return t.TrickCount == t.TrickSize - 1 ? h.Where(c => Value(c) > high).MinBy(Value) : h.MaxBy(Value); // this trick is all that counts
+        if (hard && bestSide == side) return Throw();
         int win = -1;
         foreach (int c in h)
             if (Value(c) > high && (win < 0 || Value(c) < Value(win))) win = c;
         if (win >= 0) return hard ? win : h.MaxBy(Value);
-        if (hard && n[Results] == side + 1)
+        // A tie keeps the lead of who won the first trick. With a bet on, it is better than losing unless it costs the hand.
+        if (hard && (bet ? !TiesWithEarlier(t, high) || n[Right] == side : n[Results] == side + 1))
             foreach (int c in h) if (Value(c) == high) return c;
-        return h.MinBy(Value);
-    
+        return Throw();
+
+        int Throw()
+        {
+            int card = h.MinBy(Value);
+            return hard && h.Count > 1 && moves.Contains(FaceDownFrom + card) ? FaceDownFrom + card : card;
+        }
         int Value(int c) => Rank(t, c);
     }
 
@@ -94,16 +104,23 @@ public sealed partial class TrucoRules
         used.Clear();
         int me = t.Turn, size = 0;
         int[] n = t.Numbers;
+        int[] seats = [.. Seats(t)];
+        int partner = KnowsPartner(t, me) ? (me + 2) % 4 : -1;
         foreach (int c in Deck)
         {
-            if (c == t.Turned) continue;
+            if (c == t.Turned || t.Where[c] == CardTable.Gone) continue;
             int s = t.Where[c] - 1;
-            if (s >= 0) cards[3 * s + used[s]++] = c;
-            else if (!t.Hands[me].Contains(c)) pool[size++] = c;
+            if (s >= 0) { if (t.TrickFull || t.Table[s] != c) cards[3 * s + used[s]++] = c; }
+            else if (!t.Hands[me].Contains(c) && (partner < 0 || !t.Hands[partner].Contains(c))) pool[size++] = c;
         }
-        int at = 3 * me + used[me];
-        foreach (int c in t.Hands[me]) cards[at++] = c;
-        int[] seats = [.. Seats(t)];
+        // Cards played face down fill the places that are left.
+        if (OldMineiro(t))
+            foreach (int s in seats) while (used[s] < n[Tricks]) cards[3 * s + used[s]++] = CardTable.FaceDown;
+        // A card of the trick being played comes after those of the tricks before it.
+        if (!t.TrickFull) foreach (var (s, c) in t.Trick()) cards[3 * s + used[s]++] = c;
+        foreach (int s in seats)
+            if (s == me || s == partner)
+                for (int k = 0; k < t.Hands[s].Count; k++) cards[3 * s + used[s] + k] = t.Hands[s][k];
         double wins = 0, total = 0, doubt = Brazil(t) && samples >= 32 ? .1 : .3; // that a caller holds little
         for (int attempt = 0, count = 0; attempt < samples * 4 && count < samples; attempt++)
         {
@@ -118,7 +135,7 @@ public sealed partial class TrucoRules
                 while (true)
                 {
                     int end = left;
-                    if (s != me)
+                    if (s != me && s != partner)
                         for (int j = used[s]; j < 3; j++)
                         {
                             int k = holds && j == used[s] ? PickSign(pool[..end], sign, rng) : rng.Next(end);
@@ -157,6 +174,7 @@ public sealed partial class TrucoRules
     // Play the remaining tricks with a high lead and the cheapest winning response.
     private static int Forecast(CardTable t, Span<int> cards, ReadOnlySpan<int> used)
     {
+        bool bet = OldMineiro(t) && MayRaise(t) && (t.Stage is Answer or PlayCard); // the question is always who wins one trick
         int lead = t.Leader, first = t.Numbers[Results] - 1;
         for (int k = t.Numbers[Tricks]; k < 3; k++)
         {
@@ -177,6 +195,12 @@ public sealed partial class TrucoRules
                 int rank = Rank(t, h[k]);
                 if (rank > high) { high = rank; winner = s % 2; next = s; }
                 else if (rank == high && winner != s % 2) winner = -1;
+            }
+            if (bet)
+            {
+                if (winner >= 0) return winner;
+                if (k == t.Numbers[Tricks] && TiesWithEarlier(t, high)) return t.Stage == Answer ? t.Turn % 2 : 1 - t.Turn % 2;
+                continue;
             }
             if (winner >= 0) lead = next;
             if (k == 0) first = winner;

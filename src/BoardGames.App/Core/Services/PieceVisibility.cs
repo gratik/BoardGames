@@ -79,6 +79,9 @@ public static class PieceVisibility
         if (game.KeepsHandsPrivate() && Cards.CardTable.IsHandCell(index))
         {
             if (piece == PieceType.Queen) return true;
+            // Partners who may look at each other's cards (Truco) see both hands.
+            if (piece == PieceType.Rook && owner != Player.None && Math.Abs(owner - (mode == GameMode.PvP ? currentPlayer : humanSide)) == 2)
+                return mode != GameMode.CvC && result == GameResult.InProgress && (mode == GameMode.PvP ? currentPlayer : humanSide) != Player.None;
             return mode switch
             {
                 GameMode.PvP => result == GameResult.InProgress && owner == currentPlayer,

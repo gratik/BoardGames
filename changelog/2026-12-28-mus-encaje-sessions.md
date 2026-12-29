@@ -1,0 +1,1 @@
+- New: play Encaje in Mus until someone has lost five games.

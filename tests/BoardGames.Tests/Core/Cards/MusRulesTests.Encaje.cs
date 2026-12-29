@@ -80,7 +80,7 @@ public partial class MusRulesTests
     public void DealChoicesAndCounts()
     {
         var descriptor = GameCatalog.Get(GameType.Mus);
-        for (int v = 0; v < 14; v++)
+        for (int v = 0; v < 16; v++)
         {
             Assert.Equal(v < 12 ? new[] { 4, 6 } : new[] { 3, 5 }, descriptor.PlayerCountsFor(v));
             for (int p = 3; p <= 6; p++)
@@ -197,7 +197,7 @@ public partial class MusRulesTests
     [Fact]
     public void EncajeComputerUsesOnlyItsCardsAndPublicBets()
     {
-        foreach (int v in new[] { 12, 13 })
+        foreach (int v in new[] { 12, 13, 14, 15 })
         {
             var t = Read(Dealt(rules, 5, v));
             for (int step = 0; t.Stage != 0 && step < 80; step++)
@@ -230,5 +230,95 @@ public partial class MusRulesTests
         Assert.Equal(2m, next.Scores.Sum());
         Assert.Equal(0m, next.Scores[run.Person((int)e.EncajeLoser() - 1)]);
         foreach (var p in PlayerTurns.InPlay(3)) Assert.Equal(p != e.EncajeLoser(), e.WonBy(p));
+    }
+
+    /// <summary>Plays the hand so that only this seat has stones left: one other seat has a single stone, and sheds it.</summary>
+    private void LoseGame(CardTable t, int last)
+    {
+        int other = last == 0 ? 1 : 0;
+        for (int s = 0; s < t.Players; s++) t.SetScore(s, s == last ? 15 : s == other ? 1 : 0);
+        SetHands(t, Enumerable.Range(0, t.Players).Select(s => s == other ? "KS QH JD AC" : "4S 5S 6S 7S").ToArray());
+        if (t.Stage == Ask) Play(t, Cut);
+        while (t.Stage != 0) Play(t, rules.Moves(t)[0]);
+        Assert.Equal(1, Enumerable.Range(0, t.Players).Count(s => t.Score(s) > 0));
+    }
+
+    [Theory]
+    [InlineData(3, 14)]
+    [InlineData(5, 14)]
+    public void ASessionGoesOnUntilSomebodyHasLostFive(int players, int variant)
+    {
+        var t = Read(Dealt(rules, players, variant));
+        var board = CardTestKit.Board(players, variant);
+        int[] lost = new int[players];
+        foreach (int loser in new[] { 1, 0, 1, 1, 0, 2, 1, 0, 1 })
+        {
+            Assert.Equal(Enumerable.Repeat(15, players), Enumerable.Range(0, players).Select(t.Score));
+            Assert.Equal(0, t.Score(5) % 10); // nobody is out yet
+            Assert.All(t.Hands, h => Assert.Equal(4, h.Count));
+            LoseGame(t, loser);
+            lost[loser]++;
+            Assert.Equal(lost, Enumerable.Range(0, players).Select(s => Losses(t, s)));
+            t.Save(board);
+            t = Read(board);
+            Assert.Equal(lost, Enumerable.Range(0, players).Select(s => Losses(t, s)));
+            Assert.Contains($"Games lost: X {lost[0]}, O {lost[1]}", rules.DescribePhase(board, (Player)(t.Turn + 1)) ?? rules.DescribeResult(board, p => p == Player.X ? "X" : p == Player.O ? "O" : "P"));
+            if (lost[loser] == 5) break;
+            Assert.Equal(GameResult.InProgress, rules.CheckResult(board));
+            Assert.Equal(Player.None, EncajeLoser(board));
+            Assert.Equal((t.Dealer + 1) % players, t.Turn); // everyone is back, so nobody is passed over
+            rules.DealFromSeed(t, 11);
+        }
+        Assert.True(rules.CheckResult(board).IsWin());
+        Assert.Equal(Player.O, EncajeLoser(board));
+        Assert.NotEqual(Player.O, rules.CheckResult(board).Winner());
+        Assert.StartsWith("PlayerO has lost 5 games and loses the session.", rules.DescribeResult(board, p => "Player" + p));
+        Assert.Empty(rules.GetActions(board, (Player)(t.Turn + 1)));
+    }
+
+    [Fact]
+    public void ASingleGameKeepsNoLosses_AndTheSessionsHaveEightKings()
+    {
+        var t = Read(Dealt(rules, 3, 12));
+        LoseGame(t, 2);
+        Assert.InRange(t.Score(5), 1, 2);
+        foreach (int v in new[] { 14, 15 })
+        {
+            t = Read(Dealt(rules, 3, v));
+            SetHands(t, "3S QH JD AC", "4S 5S 6S 7S", "4H 5H 6H 7H");
+            var twin = Read(Dealt(rules, 3, 12));
+            SetHands(twin, "3S QH JD AC", "4S 5S 6S 7S", "4H 5H 6H 7H");
+            Assert.Equal(Holding(twin, 0), Holding(t, 0)); // a three is a king
+        }
+    }
+
+    [Theory]
+    [InlineData(3, 14)]
+    [InlineData(5, 14)]
+    [InlineData(3, 15)]
+    [InlineData(5, 15)]
+    public void ComputersFinishWholeSessions(int players, int variant)
+    {
+        foreach (var level in Enum.GetValues<Difficulty>())
+            for (int game = 0; game < 4; game++)
+            {
+                var luck = new Random(game * 31 + players);
+                var t = Read(Dealt(rules, players, variant, game));
+                var board = CardTestKit.Board(players, variant);
+                int games = 0;
+                for (int steps = 0; ; steps++)
+                {
+                    Assert.True(steps < 60_000, $"{level} doesn't end");
+                    if (t.Stage != 0) { rules.Play(t, Decide(t, level, luck)); continue; }
+                    int total = Enumerable.Range(0, players).Sum(s => Losses(t, s));
+                    Assert.InRange(total - games, 0, 1);
+                    games = total;
+                    t.Save(board);
+                    if (rules.CheckResult(board) != GameResult.InProgress) break;
+                    rules.DealFromSeed(t, luck.Next(CardRules.Seeds));
+                }
+                Assert.InRange(games, 5, 4 * players + 1);
+                Assert.Equal(5, Losses(t, (int)EncajeLoser(board) - 1));
+            }
     }
 }

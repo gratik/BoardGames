@@ -11,7 +11,18 @@ public sealed partial class MusRules
     // Encaje has its own layout in the game-specific part of CardTable.
     // A contest keeps its entrants and pot until all four contests are over.
     private const int Entrants = 60, Pots = 65, Waiting = 70, PriorBettor = 71, FirstOutScore = 5;
-    private static bool Encaje(CardTable t) => t.Variant is 12 or 13;
+    private const int FirstEncaje = 12;
+    private static bool Encaje(CardTable t) => t.Variant >= FirstEncaje;
+    private static bool FiveCards(CardTable t) => t.Variant is 13 or 15;
+
+    // A session goes on until somebody has lost five games. The place that keeps who was out first
+    // also keeps the losses, a digit for each seat.
+    internal const int SessionLosses = 5;
+    private static bool Session(CardTable t) => t.Variant >= 14;
+    private static readonly int[] LossDigits = [10, 100, 1_000, 10_000, 100_000];
+    internal static int Losses(CardTable t, int seat) => t.Score(FirstOutScore) / LossDigits[seat] % 10;
+    private static int FirstOut(CardTable t) => t.Score(FirstOutScore) % 10;
+    private static bool GameOver(CardTable t) => t.HandNo > 0 && int.IsPow2(Living(t));
     private static int Pot(CardTable t) => t.Numbers[Pots] + t.Numbers[Pots + 1] + t.Numbers[Pots + 2]
         + t.Numbers[Pots + 3] + t.Numbers[Pots + 4];
     private static int Living(CardTable t)
@@ -32,41 +43,51 @@ public sealed partial class MusRules
         throw new InvalidOperationException("No player can answer.");
     }
 
-    private static int EncajeWinner(CardTable t) => t.HandNo == 0 || !int.IsPow2(Living(t))
-        ? -1 : t.Score(FirstOutScore) - 1;
+    /// <summary>The first one out, or in a session the one with the fewest losses; everyone but the loser is credited.</summary>
+    private static int EncajeWinner(CardTable t) => LoserOf(t) < 0 ? -1 : !Session(t) ? FirstOut(t) - 1
+        : Enumerable.Range(0, t.Players).MinBy(s => Losses(t, s));
+
+    /// <summary>Who has lost the game, or the session, or −1.</summary>
+    private static int LoserOf(CardTable t) => Session(t)
+        ? Enumerable.Range(0, t.Players).FirstOrDefault(s => Losses(t, s) == SessionLosses, -1)
+        : GameOver(t) ? After(t, t.Dealer, Living(t)) : -1;
 
     public static Player EncajeLoser(Board board)
     {
-        if (board.Variant is not (12 or 13)) return Player.None;
+        if (board.Variant < FirstEncaje) return Player.None;
         var t = CardTable.Load(board);
-        return t.Stage == DealStage && EncajeWinner(t) >= 0
-            ? (Player)(After(t, t.Dealer, Living(t)) + 1) : Player.None;
+        return t.Stage == DealStage ? (Player)(LoserOf(t) + 1) : Player.None;
     }
 
     public override string? DescribeResult(Board board, Func<Player, string> name)
     {
-        if (board.Variant < 12) return base.DescribeResult(board, name);
+        if (board.Variant < FirstEncaje) return base.DescribeResult(board, name);
         if (CheckResult(board) == GameResult.InProgress) return null;
         var t = CardTable.Load(board);
-        int loser = After(t, t.Dealer, Living(t));
+        int loser = LoserOf(t);
+        string N(int seat) => name((Player)(seat + 1));
+        if (Session(t)) return $"{N(loser)} has lost {SessionLosses} games and loses the session. {LossesText(t, N)}".Trim();
         return $"{name((Player)(loser + 1))} loses with {Count(t.Score(loser), "stone")}.";
     }
 
     private static void DealEncaje(CardTable t, Random rng)
     {
-        if (t.HandNo == 1)
+        if (t.HandNo == 1 || Session(t) && GameOver(t)) // a new game
+        {
             for (int s = 0; s < t.Players; s++) t.SetScore(s, 15);
+            t.AddScore(FirstOutScore, -FirstOut(t));
+        }
         t.SitOut(Enumerable.Range(0, t.Players).Where(s => t.Score(s) == 0));
         t.Stock.AddRange(Shuffle(Deck, rng));
         t.Numbers[Seed] = rng.Next(1_000_000);
         int seat = Mano(t);
-        for (int i = 0; i < (t.Variant == 13 ? 5 : 4) * t.TrickSize; i++)
+        for (int i = 0; i < (FiveCards(t) ? 5 : 4) * t.TrickSize; i++)
         {
             t.Hands[seat].AddRange(Take(t.Stock, 1));
             seat = t.Next(seat);
         }
         t.Turn = Mano(t);
-        t.Stage = t.Variant == 13 ? Discard : Ask;
+        t.Stage = FiveCards(t) ? Discard : Ask;
         StonePlates(t);
     }
 
@@ -87,7 +108,7 @@ public sealed partial class MusRules
 
     private static IReadOnlyList<int> EncajeMoves(CardTable t)
     {
-        if (t.Stage == Discard && t.Variant == 13) return [Draw + 1, Draw + 2, Draw + 4, Draw + 8, Draw + 16];
+        if (t.Stage == Discard && FiveCards(t)) return [Draw + 1, Draw + 2, Draw + 4, Draw + 8, Draw + 16];
         if (t.Stage != Betting) return OrdinaryMoves(t);
         List<int> moves = CurrentBet(t) == 0 ? [Pass] : [Fold, See];
         if (Maximum(t) >= 2) moves.Add(Two);
@@ -108,10 +129,10 @@ public sealed partial class MusRules
             }
             if (code != Cut)
             {
-                if (t.Variant == 13) t.Hands[s].RemoveAt(BitOperations.TrailingZeroCount(code - Draw));
+                if (FiveCards(t)) t.Hands[s].RemoveAt(BitOperations.TrailingZeroCount(code - Draw));
                 else Replace(t, s, code - Draw);
                 if (t.Turn != Mano(t)) return;
-                if (t.Variant == 12) { t.Stage = Ask; return; }
+                if (!FiveCards(t)) { t.Stage = Ask; return; }
             }
             BeginContest(t, Lance.Grande);
         }
@@ -228,12 +249,19 @@ public sealed partial class MusRules
         // If everyone went out together the last seat in mano order keeps one.
         if (Living(t) == 0) t.SetScore(t.Dealer, 1);
         int outMask = ((1 << t.Players) - 1) & ~Living(t);
-        if (outMask != 0 && t.Score(FirstOutScore) == 0)
-            t.SetScore(FirstOutScore, After(t, t.Dealer, outMask) + 1);
-        t.SitOut(Enumerable.Range(0, t.Players).Where(s => t.Score(s) == 0));
+        if (outMask != 0 && FirstOut(t) == 0)
+            t.AddScore(FirstOutScore, After(t, t.Dealer, outMask) + 1);
+        // After a game of a session everyone is back in, so the next player on the right deals.
+        bool next = Session(t) && GameOver(t);
+        if (next) t.AddScore(FirstOutScore, LossDigits[After(t, t.Dealer, Living(t))]);
+        t.SitOut(Enumerable.Range(0, t.Players).Where(s => !next && t.Score(s) == 0));
         t.Turn = t.Next(t.Dealer);
     }
 
+    private static string LossesText(CardTable t, Func<int, string> name) => !Session(t) ? "" :
+        $"Games lost: {string.Join(", ", Enumerable.Range(0, t.Players).Select(s => $"{name(s)} {Losses(t, s)}"))}. ";
+
     private static string EncajeSummary(CardTable t, Func<int, string> name) =>
+        Session(t) && GameOver(t) ? $"{name(After(t, t.Dealer, Living(t)))} loses this game. {LossesText(t, name)}" :
         string.Join(" · ", Enumerable.Range(0, t.Players).Select(s => $"{name(s)} {Count(t.Score(s), "stone")}"));
 }

@@ -20,6 +20,7 @@ const cards = cardTable({
 const hand = bigHand(cards, 3, { big: 1.5, gap: 1.78 });
 const STOCK = 12, TURNED = 13; // their cells on the shared card table
 const STAGE = 1, SCORE = 8, WORTH = 20, OFFER = 24, PAID = 30, PAYEE = 31, BEST = 32, TRICKS = 37, RESULTS = 38, HAND_SIDE = 41, VALUE = 45, FLOR_PAID = 50, FLOR_SIDE = 51, FLOR_SEAT = 52, FLOR_BEST = 53, FLOR_TOLD = 54, FLOR_TOLD_MORE = 59;
+const FACE_DOWN = 100; // a card played face down
 const CALLS = ['Hand', 'Truco', 'Retruco', 'Vale cuatro'];
 // Brazil's calls are worth more. In Truco Paulista a card is turned up, and the next rank is trumps.
 const BRAZIL = ['Hand', 'Truco', 'Seis', 'Nove', 'Doze'];
@@ -35,9 +36,9 @@ function slate(state) {
     const envido = n(FLOR_PAID) ? [told ? `${n(FLOR_BEST)}` : '', `+${n(FLOR_PAID)}`, n(FLOR_SIDE) - 1, 0] : stage === 4 ? ['', '…', -1, 1]
         : n(PAID) > 0 ? [n(BEST) ? `${n(VALUE)}` : '', `+${n(PAID)}`, n(PAYEE) - 1, 0]
         : stage === 3 ? ['', `For ${n(OFFER)}?`, -1, 1] : ['', '', -1, 0];
-    const mineiro = state.variant === 7, brazil = mineiro || state.variant === 6, up = state.counts[TURNED] ?? 0, calls = brazil ? BRAZIL : CALLS;
+    const old = state.variant === 9, mineiro = state.variant === 7, brazil = old || mineiro || state.variant === 6, up = state.counts[TURNED] ?? 0, calls = brazil ? BRAZIL : CALLS;
     const points = k => (brazil ? (mineiro ? MINEIRO_STAKES : PAULISTA_STAKES)[k - 1] : k);
-    return { brazil, target: { 2: 20, 6: 12, 7: 12, 8: 40 }[state.variant] ?? 30, trumps: mineiro ? 'fixed' : up ? TRUMPS[(up - 1) % 13 + 1] : '', score: [n(SCORE), n(SCORE + 1)], partners: six(state) ? 3 : state.players === 4, colours: (state.colours ?? []).slice(0, state.players ?? 4),
+    return { brazil, target: { 2: 20, 6: 12, 7: 12, 8: 40, 9: 12 }[state.variant] ?? 30, onTrick: old && worth > 1 && !n(HAND_SIDE) && Math.max(n(SCORE), n(SCORE + 1)) < 11, trumps: mineiro || old ? 'fixed' : up ? TRUMPS[(up - 1) % 13 + 1] : '', score: [n(SCORE), n(SCORE + 1)], partners: six(state) ? 3 : state.players === 4, colours: (state.colours ?? []).slice(0, state.players ?? 4),
         stake: [calls[Math.max(0, worth - 1 + asked)], !worth ? '' : asked ? `For ${points(worth + 1)}?` : n(HAND_SIDE) ? `+${points(worth)}` : `${points(worth)}`, n(HAND_SIDE) - 1, asked],
         side: n(FLOR_PAID) || stage === 4 ? 'Flor' : 'Envido', envido, tricks: [0, 1, 2].map(k => k < n(TRICKS) ? n(RESULTS + k) : -1) };
 }
@@ -55,7 +56,7 @@ function drawSlate(ctx, w, h, s) {
     };
     const [stake, worth, winner, asked] = s.stake, [value, paid, payee, open] = s.envido;
     row(1.85, stake, '', worth, winner, asked);
-    if (s.brazil) row(2.7, 'Trumps', '', s.trumps, -1, 0);
+    if (s.brazil) row(2.7, s.onTrick ? 'Bet on' : 'Trumps', '', s.onTrick ? 'this trick' : s.trumps, -1, s.onTrick);
     else row(2.7, s.side, value, paid, payee, open);
     c.say('Tricks', 0.4, 3.77, 0.44, s.tricks[0] < 0 ? 'rgba(255,251,234,0.5)' : CHALK, { align: 'left' });
     s.tricks.forEach((side, k) => {
@@ -89,7 +90,7 @@ export default {
     /** At 11 all in Truco Paulista, or 10 all in Mineiro, only one card can be played, whatever it is: a gold edge shows which. */
     invite(r, i, state) {
         const n = numbers(state);
-        const last = { 6: 11, 7: 10 }[state.variant];
+        const last = { 6: 11, 7: 10, 9: 11 }[state.variant];
         if (!last || n(SCORE) !== last || n(SCORE + 1) !== last || i < TURNED + 1) return;
         const edge = r.B.MeshBuilder.CreateGround('truco-only-card', { width: 1.78, height: 2.5 }, r.scene);
         edge.position.copyFrom(r.cellPos(i));
@@ -97,6 +98,7 @@ export default {
         r.addMarker(edge, GOLD, 0.95, true);
     },
     variant: (state, i, piece) => {
+        if (state.counts[i] === FACE_DOWN) state = { ...state, counts: { ...state.counts, [i]: 0 } }; // a back
         const label = state.signals?.[i];
         if (label) return 'signal|' + label + '|' + (state.counts[i] || 0);
         return i === slateCell(state) ? 'truco|' + JSON.stringify(slate(state)) : hand.variant(state, i, piece);

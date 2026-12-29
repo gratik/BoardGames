@@ -26,6 +26,8 @@ public sealed class CardTable
     public const int InHand = 10;
     /// <summary>Marks a card as out of the hand's play, taken by nobody.</summary>
     public const int Gone = 9;
+    /// <summary>Lies in <see cref="Table"/> for a card played face down. Which one it was nobody sees: it goes under the stock.</summary>
+    public const int FaceDown = 99;
 
     private const int TurnAt = 0, StageAt = 1, DealerAt = 2, HandNoAt = 3, LeaderAt = 4, CountAt = 5, OpenAt = 6, AsideAt = 7, ScoreAt = 8, VoidAt = 14;
     /// <summary>The first number free for a game's own use, in <see cref="Numbers"/>. Trick games keep theirs from Free + 26 on.</summary>
@@ -94,8 +96,12 @@ public sealed class CardTable
     /// <summary>Whether partners have shown each other their hands (the seats opposite).</summary>
     public bool PartnersShow { get => (Open >> 8 & 1) == 1; set => Open = value ? Open | 256 : Open & ~256; }
 
+    /// <summary>Shows only one side's partners each other's hands (0 or 1), or with −1 nobody's.</summary>
+    public void ShowSide(int side) => Open = side < 0 ? 0 : 512 << side;
+    private bool Shows(int seat) => PartnersShow || (Open >> 9 + seat % 2 & 1) == 1;
+
     /// <summary>Whether one seat may look at another's hand.</summary>
-    public bool Sees(int seat, int other) => Person(seat) == Person(other) || (Open >> other & 1) == 1 || PartnersShow && (seat + 2) % Players == other;
+    public bool Sees(int seat, int other) => Person(seat) == Person(other) || (Open >> other & 1) == 1 || Shows(seat) && (seat + 2) % Players == other;
 
     public int Score(int side) => Numbers[ScoreAt + side];
     public void AddScore(int side, int points) => Numbers[ScoreAt + side] += points;
@@ -248,7 +254,7 @@ public sealed class CardTable
         for (int s = 0; s < Players; s++)
             for (int k = 0; k < HandSlots; k++)
                 Put(board, HandCell(s, k), k < Hands[s].Count ? Hands[s][k] + 1 : 0, (Player)(Person(s) + 1),
-                    k < Hands[s].Count && Picked.Contains(Hands[s][k]) ? PieceType.King : k < Hands[s].Count && Covering.Contains(Hands[s][k]) ? PieceType.Bishop : (Open >> s & 1) == 1 ? PieceType.Queen : PartnersShow ? PieceType.Rook : PieceType.Pawn);
+                    k < Hands[s].Count && Picked.Contains(Hands[s][k]) ? PieceType.King : k < Hands[s].Count && Covering.Contains(Hands[s][k]) ? PieceType.Bishop : (Open >> s & 1) == 1 ? PieceType.Queen : Shows(s) ? PieceType.Rook : PieceType.Pawn);
     }
 
     private static void Put(Board board, int cell, int count, Player owner, PieceType piece = PieceType.Pawn)

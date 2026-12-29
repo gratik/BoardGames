@@ -351,6 +351,19 @@ public class HomeViewModelTests
     }
 
     [Fact]
+    public async Task AButtonTakesTheHintAway()
+    {
+        var vm = CreateViewModel(CreateEngine());
+        await vm.HandleModeChangedAsync(GameMode.PvC);
+        await vm.HandleGameTypeChangedAsync(GameType.FreeCell);
+        vm.HandleHintRequested();
+        Assert.NotNull(vm.HintIndex);
+        await vm.PerformActionAsync(vm.Actions.First(a => a.Primary));
+        Assert.Null(vm.HintIndex);
+        Assert.Null(vm.HintExplanation);
+    }
+
+    [Fact]
     public async Task HandleHoverStart_SetsHoveredValidDestinations()
     {
         // Arrange

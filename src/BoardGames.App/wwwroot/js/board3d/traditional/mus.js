@@ -4,9 +4,10 @@ import { bigHand, chalk, numbers, CHALK, GOLD, INK, signalPiece } from './slate.
 
 // The Mus table: the shared card table, with your four cards laid out large, and a slate in the middle with both
 // sides' scores and a line for each contest: what was bet, who it went to and for how much.
-const cards = cardTable({ name: 'mus', pack: 'Latin', hand: state => state.variant === 13 ? 5 : 4, mirror: true, middle: true, stock: [-5, -2.85] });
+const fiveCards = state => state.variant === 13 || state.variant === 15;
+const cards = cardTable({ name: 'mus', pack: 'Latin', hand: state => fiveCards(state) ? 5 : 4, mirror: true, middle: true, stock: [-5, -2.85] });
 const four = bigHand(cards, 4), five = bigHand(cards, 5, { big: 1.42, gap: 1.52 });
-const hand = state => state.variant === 13 ? five : four;
+const hand = state => fiveCards(state) ? five : four;
 const slateCell = state => state.variant >= 12 ? 5 : state.players === 6 ? 6 : 4, W = 7.4, D = 4.7;
 const STAGE = 1, DEALER = 2, SCORE = 8, ROUND = 20, STAKE = 21, BETTOR = 27, ACCEPTED = 30, PAID = 40, WON = 45;
 const NAMES = ['Grande', 'Chica', 'Pares', 'Juego', 'Punto'];
@@ -19,7 +20,9 @@ function slate(state) {
         const seats = Array.from({ length: state.players }, (_, i) => n(SCORE + i));
         const start = (n(DEALER) + 1) % seats.length;
         const mano = seats.map((_, i) => (start + i) % seats.length).find(i => seats[i]);
-        return { seats, pots, mano, colours: state.colours, rows: [0, 1, 2, round === 4 ? 4 : 3].map(r => {
+        // In a session a digit for each seat counts the games it has lost.
+        const lost = state.variant >= 14 ? seats.map((_, i) => Math.floor(n(SCORE + 5) / 10 ** (i + 1)) % 10) : null;
+        return { seats, lost, pots, mano, colours: state.colours, rows: [0, 1, 2, round === 4 ? 4 : 3].map(r => {
             const live = contests && round === r;
             const note = live ? stage === 3 ? 'Have it?' : n(STAKE) ? 'Bet ' + n(STAKE) : 'Open'
                 : n(WON + r) ? 'Best' : pots[r] ? 'Pot ' + pots[r] : n(35 + r) ? 'Folded' : contests && r < round ? 'No bet' : '';
@@ -43,8 +46,13 @@ function drawSlate(ctx, w, h, s) {
     const c = chalk(ctx, w, h, W, s.colours ?? [], s.seats ? false : s.colours.length === 6 ? 3 : true);
     c.frame();
     if (s.seats) {
-        c.say('Stones', 0.55, 0.8, 0.48, CHALK, { align: 'left' });
-        c.say('Pot ' + s.pots.reduce((a, b) => a + b, 0), W - 0.55, 0.8, 0.65, GOLD, { align: 'right' });
+        c.say(s.lost ? 'Lost' : 'Stones', 0.55, 0.8, 0.48, CHALK, { align: 'left' });
+        const many = s.lost && s.seats.length > 3, step = many ? 0.69 : 0.72; // room for the pot beside five seats
+        s.lost?.forEach((games, i) => {
+            c.dot(i, 1.86 + i * step, 0.79, 0.15);
+            c.say(String(games), 2.2 + i * step, 0.81, many ? 0.42 : 0.46, games === Math.max(...s.lost) && games ? GOLD : CHALK);
+        });
+        c.say('Pot ' + s.pots.reduce((a, b) => a + b, 0), W - 0.55, 0.8, many ? 0.5 : 0.65, GOLD, { align: 'right' });
     } else c.scores(s.score, 40);
     s.rows.forEach(([name, note, side, live], r) => {
         const y = 1.72 + r * 0.6, ink = live ? INK : note ? CHALK : 'rgba(255,251,234,0.5)';
