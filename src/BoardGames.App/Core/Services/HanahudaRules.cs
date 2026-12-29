@@ -418,9 +418,9 @@ public sealed class HanahudaRules(Random random) : TableGame(random)
 
     // ── The computer. It looks only at its own hand, the field, what was taken and how many cards the others hold ────
 
-    // In paired trials Hard gained at two and three seats only.
+    // Medium and Hard both use the cut-and-trade flow; Easy keeps the simpler legacy deal.
     private static bool CutAndTrade(Board board, Difficulty level) =>
-        level == Difficulty.Medium || level == Difficulty.Hard && board.Players != 4;
+        level is Difficulty.Medium or Difficulty.Hard;
 
     protected override int ComputerDeal(Board board, Difficulty difficulty) =>
         CutAndTrade(board, difficulty) ? Cut + Random.Next(10_000) : DealMove();

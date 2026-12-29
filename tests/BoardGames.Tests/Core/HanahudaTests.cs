@@ -122,15 +122,15 @@ public class HanahudaTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void HardPartnersStillDealWithoutCuttingAndKeepTheirHand()
+    public void HardPartnersCutAndTradeLikeMedium()
     {
         var rules = new H(new Random(17));
         var board = new Board(new BoardConfiguration(H.Size, H.Size) { Players = 4 });
         rules.InitializeBoard(board);
-        Assert.InRange(rules.ChooseAiMove(board, Player.X, Difficulty.Hard)!.Value / 10000 - 1, H.NoCut, H.NoCut + 9999);
+        Assert.InRange(rules.ChooseAiMove(board, Player.X, Difficulty.Hard)!.Value / 10000 - 1, H.Cut, H.Cut + 9999);
         var (_, table) = Table([[1, 2, 3], [12], [13], [14]], [5], [15, 16]);
         table.SetCount(H.Awaited, H.AwaitTrade);
-        Assert.Equal(H.Keep, rules.ChooseAiMove(table, Player.X, Difficulty.Hard)!.Value / 10000 - 1);
+        Assert.Equal(H.Trade + 2, rules.ChooseAiMove(table, Player.X, Difficulty.Hard)!.Value / 10000 - 1);
     }
 
     [Theory]
