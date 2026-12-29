@@ -69,6 +69,7 @@ public static class HandheldCatalog
         new("lantern-deep", "Lantern Deep", "A little submarine, a long way down, and everything down there glows.", "tabletops"),
         new("frost-watch", "Frost Watch", "One fox, nine chimneys and a long, cold night.", "tabletops"),
         new("firefox-f7", "Firefox F-7", "A cockpit full of warning lights and a sky full of trouble.", "tabletops"),
+        new("sky-raid", "Sky Raid", "A slanted skyline, stacked towers, and nowhere safe for long.", "tabletops"),
     ];
 
     /// <summary>The tall-screen vector games, with an analogue stick and four buttons in a row.</summary>
