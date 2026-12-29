@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using System.Linq;
+using BoardGames.App.Core.Services;
+using BoardGames.App.Core.Services.Cards;
+
+namespace BoardGames.App.Core.Models;
+
+public static partial class GameCatalog
+{
+    private static IReadOnlyList<GameDescriptor> ConnectionAndRegionalGames() =>
+    [
+        new(GameType.Nim, "Nim", typeof(NimRules), NimRules.Size,
+            FirstSide: "Take first", SecondSide: "Take second",
+            Icon: "🪵", Tagline: "Take any number of matches from one heap; don't be the one left with the last. There's a formula to never lose",
+            Variants: NimRules.Variants.Select(v => new GameVariant(v, NimRules.Size)).ToList()),
+        new(GameType.Pegbridge, "Pegbridge", typeof(PegbridgeRules), PegbridgeRules.Size,
+            FirstSide: "Red (moves first)", SecondSide: "Black",
+            Icon: "📌", Tagline: "Pegs link up a knight's move apart: bridge your two edges, and don't let links cross"),
+        new(GameType.Threeways, "Threeways", typeof(ThreewaysRules), ThreewaysRules.Size,
+            FirstSide: "Amber (moves first)", SecondSide: "Jade",
+            Icon: "💠", Tagline: "Win with a ring, a bridge between two corners, or a fork joining three sides"),
+        new(GameType.Y, "Y", typeof(YRules), YRules.Side,
+            FirstSide: "Black (moves first)", SecondSide: "White",
+            Icon: "🔺", Tagline: "Join all three sides of a triangle of hexagons with one group"),
+        new(GameType.Overboard, "Overboard", typeof(OverboardRules), OverboardRules.Size,
+            FirstSide: "Copper (moves first)", SecondSide: "Steel", ShowsCaptures: true,
+            Icon: "🔘", Tagline: "Shove lines of marbles across a hexagonal tray: push five of your opponent's over the edge"),
+        new(GameType.LAttaque, "L'Attaque", typeof(LAttaqueRules), LAttaqueRules.Size,
+            FirstSide: "Red (moves first)", SecondSide: "Blue",
+            Icon: "🎖️", Tagline: "Hermance Edan's 1909 battle of hidden ranks, the game Stratego copied: find and take the enemy Flag"),
+        new(GameType.Outbreak, "Outbreak", typeof(OutbreakRules), OutbreakRules.Size,
+            FirstSide: "Green (moves first)", SecondSide: "Purple",
+            Icon: "🦠", Tagline: "Grow or jump across a 7×7 dish, turning every enemy next to where you land: the arcade game of 1990, on a board"),
+        new(GameType.Shatranj, "Shatranj", typeof(ShatranjRules), 8,
+            FirstSide: "White (moves first)", SecondSide: "Black", ShowsCaptures: true,
+            Icon: "♛", Tagline: "The chess of Baghdad and Persia: a weak ferz, leaping elephants, and a bare king loses"),
+        new(GameType.Makruk, "Makruk", typeof(MakrukRules), 8,
+            FirstSide: "White (moves first)", SecondSide: "Black", ShowsCaptures: true,
+            Icon: "🐚", Tagline: "Thai chess, played at home more than chess itself, and its Cambodian sister Ouk Chatrang. Cowrie pawns, and a count that saves the loser",
+            Variants: MakrukRules.Variants.Select(v => new GameVariant(v, 8)).ToList()),
+        new(GameType.Senterej, "Senterej", typeof(SenterejRules), 8,
+            FirstSide: "White (moves first)", SecondSide: "Black", ShowsCaptures: true,
+            Icon: "🦁", Tagline: "Ethiopian chess with a flying start: both armies rush into place until the first capture"),
+        new(GameType.Shatar, "Shatar", typeof(ShatarRules), 8,
+            FirstSide: "White (moves first)", SecondSide: "Black", ShowsCaptures: true,
+            Icon: "🐪", Tagline: "Mongolian chess: camels, carts and a snow leopard, and a mate only counts if you give the right kind of check",
+            Variants: ShatarRules.Variants.Select(v => new GameVariant(v, 8)).ToList()),
+        new(GameType.Sittuyin, "Sittuyin", typeof(SittuyinRules), SittuyinRules.Size,
+            FirstSide: "Red (moves first)", SecondSide: "Black", ShowsCaptures: true,
+            Icon: "🐘", Tagline: "Burmese chess: only the pawns start on the board, and you place your own army behind them",
+            Variants: SittuyinRules.Variants.Select(v => new GameVariant(v, SittuyinRules.Size)).ToList()),
+        new(GameType.Shax, "Shax", typeof(ShaxRules), NineMensMorrisRules.BoardDimension,
+            FirstSide: "Dark", SecondSide: "Light", ShowsCaptures: true,
+            Icon: "🐫", Tagline: "The Somali morris: fill the board first, then whoever made the first line opens it"),
+        new(GameType.Dara, "Dara", typeof(DaraRules), DaraRules.Size,
+            FirstSide: "Nuts", SecondSide: "Sticks", ShowsCaptures: true,
+            Icon: "🌴", Tagline: "Drop twelve pieces in the sand, then slide them into lines of exactly three",
+            Variants: DaraRules.Variants.Select((v, i) => new GameVariant(v, DaraRules.SizeFor(i))).ToList()),
+        new(GameType.Kharbga, "Kharbga", typeof(KharbgaRules), KharbgaRules.Size,
+            FirstSide: "Pebbles (attacker)", SecondSide: "Shells", ShowsCaptures: true,
+            Icon: "🐕", Tagline: "Fill the sand with 24 stones each, all but the middle, then surround the enemy one by one",
+            Variants: KharbgaRules.Variants.Select((v, i) => new GameVariant(v, KharbgaRules.SizeFor(i))).ToList()),
+        new(GameType.Zamma, "Zamma", typeof(ZammaRules), ZammaRules.Size,
+            FirstSide: "Black (moves first)", SecondSide: "White", ShowsCaptures: true,
+            Icon: "🏜️", Tagline: "Forty pieces each and one empty point: the great draughts of the Mauritanian desert",
+            Variants: ZammaRules.Variants.Select((v, i) => new GameVariant(v, ZammaRules.SizeOf(i))).ToList()),
+        new(GameType.Sueca, "Sueca", typeof(SuecaRules), CardRules.Size,
+            FirstSide: "First dealer", SecondSide: "Second seat",
+            Icon: "🃏", Tagline: "Portugal's favourite trick game: the seven beats the king, and four games win the rubber",
+            PlayerCounts: SuecaRules.PlayerCounts),
+    ];
+}

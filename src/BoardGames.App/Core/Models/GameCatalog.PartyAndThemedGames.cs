@@ -1,0 +1,68 @@
+using System.Collections.Generic;
+using System.Linq;
+using BoardGames.App.Core.Services;
+
+namespace BoardGames.App.Core.Models;
+
+public static partial class GameCatalog
+{
+    private static IReadOnlyList<GameDescriptor> PartyAndThemedGames() =>
+    [
+        new(GameType.Lapidary, "Lapidary", typeof(LapidaryRules), LapidaryRules.Size,
+            Icon: "💎", Tagline: "Collect gems, make jewellery that pays for better jewellery, and be first to fifteen points. In the family of Splendor",
+            PlayerCounts: LapidaryRules.PlayerCounts),
+        new(GameType.LastMarble, "Last Marble Standing", typeof(LastMarbleRules), LastMarbleRules.Size,
+            Icon: "🕳️", Tagline: "Push a slide, open a hole, and watch somebody's marble drop. Be the last with one on the board. In the family of Stay Alive",
+            PlayerCounts: LastMarbleRules.PlayerCounts,
+            Variants: LastMarbleRules.Variants.Select(v => new GameVariant(v, LastMarbleRules.Size)).ToList()),
+        new(GameType.PennyDrops, "The Penny Drops", typeof(PennyDropsRules), PennyDropsRules.Size,
+            Icon: "🪙", Tagline: "Turn the wheels and drop your pennies to the bottom first. But the same wheels turn on the other side too. In the family of Downfall",
+            Variants: PennyDropsRules.Variants.Select((v, i) => new GameVariant(v, PennyDropsRules.Size, i == 6 ? [2, 4] : null)).ToList()),
+        new(GameType.FaceFacts, "Face Facts", typeof(FaceFactsRules), FaceFactsRules.Size,
+            Icon: "🧐", Tagline: "Glasses? A beard? A hat? Ask yes-or-no questions to find who the other player is hiding, with a new cast every game. In the family of Guess Who",
+            Variants: FaceFactsRules.Variants.Select(v => new GameVariant(v, FaceFactsRules.Size)).ToList()),
+        new(GameType.Clatter, "Clatter", typeof(ClatterRules), ClatterRules.Size,
+            Icon: "🥢", Tagline: "Pull the sticks out of a tube of marbles one by one, and catch as few as you can. In the family of KerPlunk",
+            PlayerCounts: ClatterRules.PlayerCounts,
+            Variants: ClatterRules.Variants.Select(v => new GameVariant(v, ClatterRules.Size)).ToList()),
+        new(GameType.MindTheTeeth, "Mind the Teeth", typeof(MindTheTeethRules), MindTheTeethRules.Size,
+            Icon: "🦈", Tagline: "Hook the junk out of a shark's mouth with a steady hand, before the jaw is light enough to snap. In the family of the 1975 Jaws game",
+            PlayerCounts: MindTheTeethRules.PlayerCounts),
+        new(GameType.GrumpyDonkey, "Grumpy Donkey", typeof(GrumpyDonkeyRules), GrumpyDonkeyRules.Size,
+            Icon: "🫏", Tagline: "Load a beach donkey, gently and evenly, and leave the next player the thing that makes it buck. In the family of Buckaroo",
+            PlayerCounts: GrumpyDonkeyRules.PlayerCounts,
+            Variants: GrumpyDonkeyRules.Variants.Select(v => new GameVariant(v, GrumpyDonkeyRules.Size)).ToList()),
+        new(GameType.Rattletrap, "Rattletrap", typeof(RattletrapRules), RattletrapRules.Size,
+            Icon: "🐭", Tagline: "Mice after cheese, under a wall of planks, springs and windmills that everyone rebuilds as they go. Let a marble go and see whose cage falls. In the family of Mouse Trap",
+            PlayerCounts: RattletrapRules.PlayerCounts,
+            Variants: RattletrapRules.Variants.Select(v => new GameVariant(v, RattletrapRules.Size)).ToList()),
+        new(GameType.MarketTown, "Market Town", typeof(MarketTownRules), MarketTownRules.Size,
+            Icon: "🏘️", Tagline: "Everyone starts with the same ten poor cards. Buy better ones, and make a pack that wins castles. In the family of Dominion",
+            PlayerCounts: MarketTownRules.PlayerCounts,
+            Variants: MarketTownRules.Variants.Select(v => new GameVariant(v, MarketTownRules.Size)).ToList()),
+        new(GameType.BranchLines, "Branch Lines", typeof(BranchLinesRules), BranchLinesRules.Size,
+            Icon: "🚂", Tagline: "Collect cards, build railways across Great Britain and join the towns on your secret tickets. In the family of Ticket to Ride",
+            PlayerCounts: BranchLinesRules.PlayerCounts,
+            Variants: BranchLinesRules.Variants.Select(v => new GameVariant(v, BranchLinesRules.Size)).ToList()),
+        new(GameType.Firebreak, "Firebreak", typeof(FirebreakRules), FirebreakRules.Size,
+            Icon: "🔥", Tagline: "Join a wildfire crew and contain four kinds of fire together.",
+            PlayerCounts: [2, 3, 4], Variants: new[] { "Morning mist", "Dry spell", "Gale warning" }.Select(v => new GameVariant(v, FirebreakRules.Size)).ToList()),
+        new(GameType.Landfall, "Landfall", typeof(LandfallRules), LandfallRules.Size,
+            Icon: "⛺", Tagline: "Settle a new island: gather timber, clay, wool, grain and ore, trade, build, and mind the smuggler. In the family of Catan",
+            PlayerCounts: LandfallRules.PlayerCounts,
+            Variants: LandfallRules.Variants.Select((v, i) => new GameVariant(v, LandfallRules.SizeFor(i), LandfallRules.IsLargerIsland(i) ? LandfallRules.LargePlayers : null)).ToList()),
+        new(GameType.Continents, "Continents", typeof(ContinentsRules), ContinentsRules.Size,
+            Icon: "🌍", Tagline: "Armies, dice and cards on a map of the world, for up to six. A short game, or on to the last. In the family of Risk",
+            PlayerCounts: ContinentsRules.PlayerCounts,
+            Variants: ContinentsRules.Variants.Select(v => new GameVariant(v, ContinentsRules.Size)).ToList()),
+        new(GameType.OrchardEcho, "Orchard Echo", typeof(OrchardEchoRules), OrchardEchoRules.Size,
+            FirstSide: "First guide", SecondSide: "Second guide", PlayerCounts: [2, 4], UsualPlayers: 4,
+            Variants: [new("Two pairs", 12, [4]), new("Together in 9 turns", 12, [2]),
+                new("Together in 10 turns", 12, [2]), new("Together in 11 turns", 12, [2])],
+            Icon: "🍎", Tagline: "One word to guide your partner to the harvest. Steer clear of frost!"),
+        new(GameType.BlackthornManor, "Blackthorn Manor", typeof(BlackthornManorRules), BlackthornManorRules.Size,
+            Icon: "🔍", Tagline: "The emerald is gone! Who took it, what is it hidden in, and in which room? Walk, ask and work it out. In the family of Cluedo",
+            PlayerCounts: BlackthornManorRules.PlayerCounts,
+            Variants: BlackthornManorRules.Variants.Select(v => new GameVariant(v, BlackthornManorRules.Size)).ToList()),
+    ];
+}
