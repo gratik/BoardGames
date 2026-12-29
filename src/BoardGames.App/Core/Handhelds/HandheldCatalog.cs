@@ -73,6 +73,7 @@ public static class HandheldCatalog
         new("rivet-run", "Rivet Run", "Climb the girders, dodge the barrels, ring the beacon, and start again faster.", "tabletops"),
         new("sentinel-drift", "Sentinel Drift", "Patrol both ways, pick up stranded crew, and keep the raiders from carrying them off.", "tabletops"),
         new("circuit-trace", "Circuit Trace", "Paint the whole grid while the sentries sweep the wires.", "tabletops"),
+        new("high-noon-lane", "High Noon Lane", "Sidestep, fire first, and outlast the saloon-line shootout.", "tabletops"),
     ];
 
     /// <summary>The tall-screen vector games, with an analogue stick and four buttons in a row.</summary>
