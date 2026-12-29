@@ -417,7 +417,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
         public static List<int> Order(int a, int b) => b == Cream && a is >= Biscuit and <= Gateau ? [b, a] : [a, b];
     }
 
-    private Blankets Read(Board board)
+    internal Blankets Read(Board board)
     {
         var all = Everyone(board);
         return new Blankets
@@ -466,9 +466,25 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     protected override void Deal(Board board, Random rng)
     {
         if (MenuOf(board.Variant, PlayersIn(board)) == 0) Set(board, MenuCell, Player.None, PieceType.Mark, ChooseMenu(PlayersIn(board), rng));
-        if (PlayersIn(board) == 6 || board.Variant == 8) board.SetCount(ShuffleCell, rng.Next());
-        if (PlayersIn(board) != 6) Shuffle(board, rng, Expand(PackOf(MenuOn(board))));
+        if (Fresh(board) || board.Variant == 8) board.SetCount(ShuffleCell, rng.Next());
+        if (!Fresh(board)) Shuffle(board, rng, Expand(PackOf(MenuOn(board))));
         NewRound(board);
+    }
+
+    /// <summary>Whether all the cards are shuffled again for every round. The plain game has one pack for all three.</summary>
+    private static bool Fresh(Board board) => Math.Clamp(board.Players, 2, 6) == 6 || board.GetCount(FreshCell) == 1;
+
+    protected override IReadOnlyList<GameAction> DealActions(Board board) =>
+        [new GameAction(DealLabel, DealMove(board), TurnCellOf(board), Primary: true)];
+    protected override int ComputerDeal(Board board, Difficulty difficulty) => DealMove(board);
+    /// <summary>Party menus used to have one pack for all three rounds too, and games saved then still replay that way.</summary>
+    private int DealMove(Board board) => board.Variant > 0 && PlayersIn(board) < 6 ? LaterFrom + Random.Next(LaterSeeds) : DealMove();
+    protected override bool IsDeal(int from) => from >= DealFrom && from < LaterFrom + LaterSeeds;
+
+    protected override void StartDeal(Board board, int from)
+    {
+        if (from >= LaterFrom && board.Variant > 0 && PlayersIn(board) < 6) board.SetCount(FreshCell, 1);
+        base.StartDeal(board, from);
     }
 
     private static int[] Expand(int[] pack) => [.. pack.SelectMany((count, kind) => Enumerable.Repeat(kind, count))];
@@ -488,10 +504,10 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     }
 
     // Cumulative supplies. Undealt desserts stay available, and only real dessert cards are withheld.
-    public static int[] PackForSix(int menu, int round)
+    public static int[] PackForRound(int menu, int round, int players)
     {
         var pack = PackOf(menu);
-        int total = round switch { 1 => 7, 2 => 12, _ => 15 };
+        int total = (players == 6 ? new[] { 7, 12, 15 } : [5, 8, 10])[Math.Clamp(round, 1, Rounds) - 1];
         if (Has(menu, Melon))
             for (int i = 0; i < 6; i++) pack[Melon + i] = (total + 5 - i) / 6;
         else pack[Has(menu, Pie) ? Pie : Lolly] = total;
@@ -501,9 +517,10 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     private void NewRound(Board board)
     {
         var b = Read(board);
-        if (b.N == 6)
+        bool fresh = Fresh(board);
+        if (fresh)
         {
-            var pack = PackForSix(MenuOn(board), board.GetCount(RoundCell) + 1);
+            var pack = PackForRound(MenuOn(board), board.GetCount(RoundCell) + 1, b.N);
             for (int c = 1; c <= Kinds; c++)
             {
                 if (IsDessert(c)) pack[c] -= board.GetCount(UsedCell(c)) + b.Table.Sum(t => t.Count(x => x == c));
@@ -517,7 +534,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
             foreach (int c in b.Table[p])
             {
                 int card = c > CopyOf ? Seconds : c;
-                if (b.N != 6 || IsDessert(card)) board.SetCount(UsedCell(card), board.GetCount(UsedCell(card)) + 1);
+                if (!fresh || IsDessert(card)) board.SetCount(UsedCell(card), board.GetCount(UsedCell(card)) + 1);
                 if (IsDessert(c)) b.Pies[p]++;
             }
             Set(board, PiesCell((Player)(p + 1)), (Player)(p + 1), PieceType.Mark, b.Pies[p]);
@@ -790,6 +807,8 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     // One nibble per original hand. After an exchange trust it only once held again.
     // On the old spoon menu both the requested card and the returned spoon are public.
     private const int ChangedHands = 408;
+    /// <summary>1 in a game whose rounds each have a fresh pack, as in the party set. Six players always have one.</summary>
+    public const int FreshCell = 409;
     internal static bool[] Known(Board board, Blankets b, int me)
     {
         var known = new bool[b.N];
@@ -804,9 +823,9 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     }
 
     /// <summary>How many cards of each kind may be in the hands that aren't known, or left in the pack.</summary>
-    private static int[] Unseen(Board board, Blankets b, bool[] known)
+    internal static int[] Unseen(Board board, Blankets b, bool[] known)
     {
-        var left = b.N == 6 ? PackForSix(MenuOn(board), board.GetCount(RoundCell)) : PackOf(MenuOn(board));
+        var left = Fresh(board) ? PackForRound(MenuOn(board), board.GetCount(RoundCell), b.N) : PackOf(MenuOn(board));
         for (int c = 1; c <= Kinds; c++) left[c] -= board.GetCount(UsedCell(c));
         foreach (int c in b.Table.SelectMany(t => t)) left[c > CopyOf ? Seconds : c]--;
         for (int q = 0; q < b.N; q++) if (known[q]) foreach (int c in b.Hands[q]) left[c]--;
@@ -896,7 +915,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     public override string? Describe(Board before, Board after, int from, int to, Player mover)
     {
         if (!IsValidBoard(before)) return null;
-        if (from >= DealFrom && from < DealFrom + Seeds || from == NextFrom) return "Dealt a round";
+        if (from >= DealFrom && from < LaterFrom + LaterSeeds || from == NextFrom) return "Dealt a round";
         if (Choosing(before)) return "Uses a shopping list";
         if (from == UseFrom) return "Uses the basket";
         if (from == BackFrom) return "Takes only one";

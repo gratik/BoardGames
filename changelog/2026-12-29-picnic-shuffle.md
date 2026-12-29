@@ -1,0 +1,1 @@
+- Better: Picnic shuffles all the cards again for every round on the party menus, so a dish that was used up can come back.

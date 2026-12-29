@@ -2,6 +2,10 @@
 
 What has been built, fixed or closed, moved here from the [backlog](roadmap.md) on 2026-12-23. Sections keep the numbers they had there, so older notes that name a section still make sense. When a backlog item is finished, move it here with the date and a line on how it was done.
 
+## 2026-12-29
+
+- [x] **Picnic, a fresh pack every round** (2026-12-29): with two to five players the party menus shuffle all the cards again for each round, with five, three and two desserts added, after the party set's rules. The plain game keeps one pack for all three. Newer deals have numbers of their own, so saved games replay as they were played.
+
 ## 2026-12-28
 
 - [x] **Bats in the Belfry and Pop Goes the Weasel**. Climb a bell tower or gather balloons above a duck pond on two wide handhelds.

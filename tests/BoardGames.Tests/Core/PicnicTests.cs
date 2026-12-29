@@ -40,6 +40,121 @@ public class PicnicTests
         Assert.True(rules.IsSecret(P.Deck) && rules.IsPrivate(P.HandCell(Player.X, 0), PieceType.Pawn) && rules.IsPrivate(P.PickCell(Player.X, 0), PieceType.Pawn) && !rules.IsPrivate(P.TableCell(Player.X, 0), PieceType.Queen));
     }
 
+    private static Board Undealt(int variant, int players)
+    {
+        var board = new Board(new BoardConfiguration(P.Size, P.Size) { Players = players, Variant = variant });
+        new P().InitializeBoard(board);
+        return board;
+    }
+
+    /// <summary>Plays with the computer until the round, or the game, is over.</summary>
+    private static void PlayRound(P rules, Board board, Difficulty level = Difficulty.Medium)
+    {
+        for (int k = 0; board.GetCount(P.PauseCell) == 0 && rules.CheckResult(board) == GameResult.InProgress; k++)
+        {
+            Assert.True(k < 200);
+            var p = P.ToAct(board);
+            int move = rules.ChooseAiMove(board, p, level)!.Value;
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+        }
+    }
+
+    [Fact]
+    public void NewDealsOfThePartyMenus_AreNumberedApart()
+    {
+        for (int variant = 0; variant < Variants.Length; variant++)
+            foreach (int players in PlayerCounts)
+            {
+                var rules = new P(new Random(variant));
+                var board = Undealt(variant, players);
+                bool party = variant > 0 && players < 6;
+                int button = Assert.Single(rules.GetActions(board, Player.X)).From, computer = rules.ChooseAiMove(board, Player.X, Difficulty.Easy)!.Value / 10000 - 1;
+                foreach (int from in new[] { button, computer })
+                {
+                    if (party) Assert.InRange(from, 190_000, 209_999); else Assert.InRange(from, 100_000, 189_999);
+                    Assert.Equal([575], rules.GetValidDestinations(board, from, Player.X));
+                }
+                Assert.Empty(rules.GetValidDestinations(board, 99_999, Player.X));
+                Assert.Empty(rules.GetValidDestinations(board, 210_000, Player.X));
+                rules.ExecuteMove(board, button, 575, Player.X);
+                Assert.Equal(party ? 1 : 0, board.GetCount(P.FreshCell));
+            }
+    }
+
+    [Theory]
+    [InlineData(1, 100_000, false), InlineData(1, 190_000, true)]
+    [InlineData(5, 100_000, false), InlineData(5, 190_000, true)]
+    [InlineData(8, 100_000, false), InlineData(8, 190_000, true)]
+    [InlineData(0, 100_000, false), InlineData(0, 190_000, false)]
+    public void OnlyNewPartyDeals_BringTheUsedCardsBack(int variant, int deals, bool back)
+    {
+        foreach (int players in new[] { 2, 3, 4, 5 })
+        {
+            var rules = new P(new Random(1));
+            var board = Undealt(variant, players);
+            rules.ExecuteMove(board, deals + 3, 575, Player.X);
+            // Cards in the hands and the pack at the start of each round, and those kept for the end.
+            List<int> InPlay() => [.. Row(board, Deck, 128), .. PlayerTurns.InPlay(players).SelectMany(p => Hand(board, p))];
+            var first = InPlay();
+            int plain = first.Count(c => !IsDessert(c)), kept = 0;
+            for (int round = 1; ; round++)
+            {
+                var now = InPlay();
+                int used = Enumerable.Range(1, P.Kinds).Where(c => !IsDessert(c)).Sum(c => board.GetCount(P.UsedCell(c)));
+                Assert.Equal(plain - used, now.Count(c => !IsDessert(c)));
+                // A shopping list lays a card more than was dealt.
+                if (back) Assert.Equal(0, used); else Assert.True(used >= (round - 1) * players * HandSize(players) - kept);
+                if (back) Assert.Equal(new[] { 5, 8, 10 }[round - 1], now.Count(IsDessert) + kept);
+                if (round == 3) break;
+                PlayRound(rules, board);
+                kept += PlayerTurns.InPlay(players).SelectMany(p => Table(board, p)).Count(c => IsDessert(c) && c < Copy);
+                rules.ExecuteMove(board, P.NextFrom, 0, Player.X);
+            }
+        }
+    }
+
+    [Theory, InlineData(3, 3), InlineData(7, 4), InlineData(8, 2), InlineData(8, 5)]
+    public void ANewDealReplaysTheSame(int variant, int players)
+    {
+        var rules = new P(new Random(3));
+        var board = Undealt(variant, players);
+        var moves = new List<(int From, int To, Player By)> { (P.LaterFrom + 123, 575, Player.X) };
+        rules.ExecuteMove(board, P.LaterFrom + 123, 575, Player.X);
+        while (rules.CheckResult(board) == GameResult.InProgress)
+        {
+            Assert.True(moves.Count < 500);
+            var p = P.ToAct(board);
+            int move = rules.ChooseAiMove(board, p, Difficulty.Medium)!.Value;
+            moves.Add((move / 10000 - 1, move % 10000, p));
+            rules.ExecuteMove(board, move / 10000 - 1, move % 10000, p);
+        }
+        var again = Undealt(variant, players);
+        var others = new P(new Random(91));
+        foreach (var (from, to, by) in moves) others.ExecuteMove(again, from, to, by);
+        Assert.Equal(Enumerable.Range(0, 576).Select(i => (board[i], board.GetCount(i))), Enumerable.Range(0, 576).Select(i => (again[i], again.GetCount(i))));
+        Assert.Equal(1, board.GetCount(P.FreshCell));
+        Assert.True(rules.IsSecret(P.ShuffleCell));
+    }
+
+    [Theory, InlineData(Difficulty.Easy), InlineData(Difficulty.Medium), InlineData(Difficulty.Hard)]
+    public void InALaterRound_TheComputerDoesNotKnowTheNewCards(Difficulty level)
+    {
+        foreach (int variant in new[] { 1, 2, 5, 6, 8 })
+        {
+            var rules = new P(new Random(1)) { SimulationCount = 12 };
+            var board = Undealt(variant, 3);
+            rules.ExecuteMove(board, P.LaterFrom + variant, 575, Player.X);
+            PlayRound(rules, board);
+            rules.ExecuteMove(board, P.NextFrom, 0, Player.X);
+            var other = board.Clone();
+            int[] hidden = [.. Enumerable.Range(0, HandSize(3)).SelectMany(k => new[] { P.HandCell(Player.O, k), P.HandCell(Player.P3, k) }), .. Enumerable.Range(Deck, board.GetCount(P.DeckCount))];
+            for (int i = 0; i < hidden.Length; i++) other.SetCount(hidden[i], board.GetCount(hidden[^(i + 1)]));
+            other.SetCount(P.ShuffleCell, 77);
+            Assert.NotEqual(Hand(board, Player.O), Hand(other, Player.O));
+            Assert.Equal(new P(new Random(5)) { SimulationCount = 12 }.ChooseAiMove(board, Player.X, level), new P(new Random(5)) { SimulationCount = 12 }.ChooseAiMove(other, Player.X, level));
+        }
+    }
+
     [Fact]
     public void PicksStayHidden_UntilAllHavePicked_ThenHandsGoRound()
     {
@@ -416,12 +531,13 @@ public class PicnicTests
     public void WholeGames_KeepCountOfEveryCard(int variant, int players, Difficulty level)
     {
         int copies = 0, given = 0, thrown = 0;
+        foreach (int deals in variant > 0 && players < 6 ? new[] { P.DealFrom, P.LaterFrom } : [P.DealFrom])
         for (int seed = 0; seed < (level == Difficulty.Hard || variant != 6 && variant != 7 ? 1 : 8); seed++)
         {
             var rules = new P(new Random(seed)) { SimulationCount = 16 };
             var board = new Board(new BoardConfiguration(P.Size, P.Size) { Players = players, Variant = variant });
             rules.InitializeBoard(board);
-            rules.ExecuteMove(board, P.DealFrom + seed, board.CellCount - 1, Player.X);
+            rules.ExecuteMove(board, deals + seed, board.CellCount - 1, Player.X);
             int[] pack = P.PackOf(board.GetCount(P.MenuCell));
             int[] Seen()
             {
@@ -448,8 +564,13 @@ public class PicnicTests
                 if (said.Contains("player")) given++;
                 if (said.Contains("put away")) thrown++;
                 var now = Seen();
-                if (players == 6) pack = PackForSix(board.GetCount(MenuCell), board.GetCount(RoundCell));
+                if (players == 6 || deals == P.LaterFrom) pack = PackForRound(board.GetCount(MenuCell), board.GetCount(RoundCell), players);
                 Assert.Equal(pack, now);
+                // What the computer takes to be out of sight is just that.
+                var state = rules.Read(board);
+                int[] unseen = Unseen(board, state, new bool[players]), hidden = new int[P.Kinds + 1];
+                foreach (int c in PlayerTurns.InPlay(players).SelectMany(q => Hand(board, q).Concat(Row(board, P.PickCell(q, 0), 2))).Concat(Row(board, Deck, 128))) hidden[c > Copy ? Seconds : c]++;
+                Assert.Equal(hidden, unseen);
             }
             Assert.NotEqual(GameResult.InProgress, rules.CheckResult(board));
         }
@@ -612,7 +733,7 @@ public class PicnicTests
             {
                 Assert.Equal(round, board.GetCount(RoundCell));
                 Assert.All(PlayerTurns.InPlay(6), seat => Assert.Equal(8, Hand(board, seat).Count));
-                int[] pack = PackForSix(menu, round);
+                int[] pack = PackForRound(menu, round, 6);
                 Assert.InRange(pack.Sum(), 48, 128);
                 Assert.Equal(new[] { 7, 12, 15 }[round - 1], pack.Where((_, c) => IsDessert(c)).Sum());
                 for (int c = 1; c <= Kinds; c++)
@@ -782,6 +903,7 @@ public class PicnicTests
             Assert.Equal(120, pack.Sum());
             Assert.Equal(4, pack[ShoppingList]);
             Assert.True(pack.Sum() - HandSize(n) * n * (n == 6 ? 1 : 3) >= 7);
+            Assert.True(PackForRound(MenuOf(8, n), 1, n).Sum() - HandSize(n) * n >= 7);
         }
     }
 
