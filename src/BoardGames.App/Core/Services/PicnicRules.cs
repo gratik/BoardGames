@@ -105,7 +105,10 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     /// <summary>What fruit a card shows, packed as in <see cref="FruitCell"/>, so that cards can be added up.</summary>
     public static int FruitOn(int card) => As(card) switch { Melon => 1, Orange => 1 << 5, Pineapple => 1 << 10, MelonOrange => 1 + (1 << 5), OrangePineapple => (1 << 5) + (1 << 10), MelonPineapple => 1 + (1 << 10), _ => 0 };
 
+    /// <summary>How many cards each player is dealt in the plain game, with six players, and in party games saved before 29 December 2026.</summary>
     public static int HandSize(int players) => players == 6 ? 8 : 12 - players;
+    /// <summary>How many cards each player is dealt in this game.</summary>
+    public static int HandSize(Board board) => board.GetCount(FreshCell) == 2 ? board.Players > 3 ? 9 : 10 : HandSize(Math.Clamp(board.Players, 2, 6));
     private static bool Pausing(Board board) => board.GetCount(PauseCell) == 1;
 
     // ── A round, for the rules and the computer alike ───────────────
@@ -472,18 +475,22 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     }
 
     /// <summary>Whether all the cards are shuffled again for every round. The plain game has one pack for all three.</summary>
-    private static bool Fresh(Board board) => Math.Clamp(board.Players, 2, 6) == 6 || board.GetCount(FreshCell) == 1;
+    private static bool Fresh(Board board) => Math.Clamp(board.Players, 2, 6) == 6 || board.GetCount(FreshCell) > 0;
 
     protected override IReadOnlyList<GameAction> DealActions(Board board) =>
         [new GameAction(DealLabel, DealMove(board), TurnCellOf(board), Primary: true)];
     protected override int ComputerDeal(Board board, Difficulty difficulty) => DealMove(board);
-    /// <summary>Party menus used to have one pack for all three rounds too, and games saved then still replay that way.</summary>
-    private int DealMove(Board board) => board.Variant > 0 && PlayersIn(board) < 6 ? LaterFrom + Random.Next(LaterSeeds) : DealMove();
-    protected override bool IsDeal(int from) => from >= DealFrom && from < LaterFrom + LaterSeeds;
+    /// <summary>
+    /// Deals of the party menus from here up have the party set's hands too. Those from LaterFrom have only the fresh pack, and
+    /// older ones one pack for all three rounds: games saved then still replay as they were played. An encoded move leaves room for no more seeds.
+    /// </summary>
+    public const int PartyFrom = LaterFrom + LaterSeeds, PartySeeds = 4_500;
+    private int DealMove(Board board) => board.Variant > 0 && PlayersIn(board) < 6 ? PartyFrom + Random.Next(PartySeeds) : DealMove();
+    protected override bool IsDeal(int from) => from >= DealFrom && from < PartyFrom + PartySeeds;
 
     protected override void StartDeal(Board board, int from)
     {
-        if (from >= LaterFrom && board.Variant > 0 && PlayersIn(board) < 6) board.SetCount(FreshCell, 1);
+        if (from >= LaterFrom && board.Variant > 0 && PlayersIn(board) < 6) board.SetCount(FreshCell, from >= PartyFrom ? 2 : 1);
         base.StartDeal(board, from);
     }
 
@@ -541,7 +548,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
             board.SetCount(FruitCell((Player)(p + 1)), b.Fruit[p] + b.Table[p].Sum(FruitOn));
             board.UndoMove(GainCell((Player)(p + 1)));
             b.Table[p] = [];
-            for (int k = 0; k < HandSize(b.N); k++) { b.Hands[p].Add(board.GetCount(Deck + --left)); board.SetCount(Deck + left, 0); }
+            for (int k = 0; k < HandSize(board); k++) { b.Hands[p].Add(board.GetCount(Deck + --left)); board.SetCount(Deck + left, 0); }
         }
         board.SetCount(ChangedHands, 0);
         b.Passed = 0;
@@ -807,7 +814,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     // One nibble per original hand. After an exchange trust it only once held again.
     // On the old spoon menu both the requested card and the returned spoon are public.
     private const int ChangedHands = 408;
-    /// <summary>1 in a game whose rounds each have a fresh pack, as in the party set. Six players always have one.</summary>
+    /// <summary>1 in a game whose rounds each have a fresh pack, as in the party set, and 2 if the hands are the party set's too. Six players always have both.</summary>
     public const int FreshCell = 409;
     internal static bool[] Known(Board board, Blankets b, int me)
     {
@@ -915,7 +922,7 @@ public sealed class PicnicRules(Random random) : TableGame(random)
     public override string? Describe(Board before, Board after, int from, int to, Player mover)
     {
         if (!IsValidBoard(before)) return null;
-        if (from >= DealFrom && from < LaterFrom + LaterSeeds || from == NextFrom) return "Dealt a round";
+        if (IsDeal(from) || from == NextFrom) return "Dealt a round";
         if (Choosing(before)) return "Uses a shopping list";
         if (from == UseFrom) return "Uses the basket";
         if (from == BackFrom) return "Takes only one";

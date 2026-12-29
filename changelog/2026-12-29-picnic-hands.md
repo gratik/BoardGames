@@ -1,0 +1,1 @@
+- Better: Picnic deals bigger hands to three, four and five players on the party menus.

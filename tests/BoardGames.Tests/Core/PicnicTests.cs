@@ -71,21 +71,24 @@ public class PicnicTests
                 int button = Assert.Single(rules.GetActions(board, Player.X)).From, computer = rules.ChooseAiMove(board, Player.X, Difficulty.Easy)!.Value / 10000 - 1;
                 foreach (int from in new[] { button, computer })
                 {
-                    if (party) Assert.InRange(from, 190_000, 209_999); else Assert.InRange(from, 100_000, 189_999);
+                    if (party) Assert.InRange(from, 210_000, 214_499); else Assert.InRange(from, 100_000, 189_999);
                     Assert.Equal([575], rules.GetValidDestinations(board, from, Player.X));
                 }
                 Assert.Empty(rules.GetValidDestinations(board, 99_999, Player.X));
-                Assert.Empty(rules.GetValidDestinations(board, 210_000, Player.X));
+                Assert.Empty(rules.GetValidDestinations(board, 214_500, Player.X));
                 rules.ExecuteMove(board, button, 575, Player.X);
-                Assert.Equal(party ? 1 : 0, board.GetCount(P.FreshCell));
+                Assert.Equal(party ? 2 : 0, board.GetCount(P.FreshCell));
+                Assert.Equal((party ? new[] { 10, 10, 9, 9 } : [10, 9, 8, 7, 8])[players - 2], Hand(board, Player.X).Count);
+                Assert.All(PlayerTurns.InPlay(players), p => Assert.Equal(Hand(board, Player.X).Count, Hand(board, p).Count));
+                Assert.InRange((214_499 + 1) * 10_000L + 575, 0, int.MaxValue);
             }
     }
 
     [Theory]
-    [InlineData(1, 100_000, false), InlineData(1, 190_000, true)]
-    [InlineData(5, 100_000, false), InlineData(5, 190_000, true)]
-    [InlineData(8, 100_000, false), InlineData(8, 190_000, true)]
-    [InlineData(0, 100_000, false), InlineData(0, 190_000, false)]
+    [InlineData(1, 100_000, false), InlineData(1, 190_000, true), InlineData(1, 210_000, true)]
+    [InlineData(5, 100_000, false), InlineData(5, 190_000, true), InlineData(5, 210_000, true)]
+    [InlineData(8, 100_000, false), InlineData(8, 190_000, true), InlineData(8, 210_000, true)]
+    [InlineData(0, 100_000, false), InlineData(0, 190_000, false), InlineData(0, 210_000, false)]
     public void OnlyNewPartyDeals_BringTheUsedCardsBack(int variant, int deals, bool back)
     {
         foreach (int players in new[] { 2, 3, 4, 5 })
@@ -97,6 +100,7 @@ public class PicnicTests
             List<int> InPlay() => [.. Row(board, Deck, 128), .. PlayerTurns.InPlay(players).SelectMany(p => Hand(board, p))];
             var first = InPlay();
             int plain = first.Count(c => !IsDessert(c)), kept = 0;
+            Assert.Equal((deals == 210_000 && variant > 0 ? new[] { 10, 10, 9, 9 } : [10, 9, 8, 7])[players - 2], Hand(board, Player.X).Count);
             for (int round = 1; ; round++)
             {
                 var now = InPlay();
@@ -113,13 +117,13 @@ public class PicnicTests
         }
     }
 
-    [Theory, InlineData(3, 3), InlineData(7, 4), InlineData(8, 2), InlineData(8, 5)]
-    public void ANewDealReplaysTheSame(int variant, int players)
+    [Theory, InlineData(3, 3, 190_123), InlineData(7, 4, 210_123), InlineData(8, 2, 210_123), InlineData(8, 5, 190_123), InlineData(8, 5, 210_123)]
+    public void ANewDealReplaysTheSame(int variant, int players, int deal)
     {
         var rules = new P(new Random(3));
         var board = Undealt(variant, players);
-        var moves = new List<(int From, int To, Player By)> { (P.LaterFrom + 123, 575, Player.X) };
-        rules.ExecuteMove(board, P.LaterFrom + 123, 575, Player.X);
+        var moves = new List<(int From, int To, Player By)> { (deal, 575, Player.X) };
+        rules.ExecuteMove(board, deal, 575, Player.X);
         while (rules.CheckResult(board) == GameResult.InProgress)
         {
             Assert.True(moves.Count < 500);
@@ -132,7 +136,7 @@ public class PicnicTests
         var others = new P(new Random(91));
         foreach (var (from, to, by) in moves) others.ExecuteMove(again, from, to, by);
         Assert.Equal(Enumerable.Range(0, 576).Select(i => (board[i], board.GetCount(i))), Enumerable.Range(0, 576).Select(i => (again[i], again.GetCount(i))));
-        Assert.Equal(1, board.GetCount(P.FreshCell));
+        Assert.Equal(deal >= 210_000 ? 2 : 1, board.GetCount(P.FreshCell));
         Assert.True(rules.IsSecret(P.ShuffleCell));
     }
 
@@ -143,11 +147,11 @@ public class PicnicTests
         {
             var rules = new P(new Random(1)) { SimulationCount = 12 };
             var board = Undealt(variant, 3);
-            rules.ExecuteMove(board, P.LaterFrom + variant, 575, Player.X);
+            rules.ExecuteMove(board, P.PartyFrom + variant, 575, Player.X);
             PlayRound(rules, board);
             rules.ExecuteMove(board, P.NextFrom, 0, Player.X);
             var other = board.Clone();
-            int[] hidden = [.. Enumerable.Range(0, HandSize(3)).SelectMany(k => new[] { P.HandCell(Player.O, k), P.HandCell(Player.P3, k) }), .. Enumerable.Range(Deck, board.GetCount(P.DeckCount))];
+            int[] hidden = [.. Enumerable.Range(0, HandSize(board)).SelectMany(k => new[] { P.HandCell(Player.O, k), P.HandCell(Player.P3, k) }), .. Enumerable.Range(Deck, board.GetCount(P.DeckCount))];
             for (int i = 0; i < hidden.Length; i++) other.SetCount(hidden[i], board.GetCount(hidden[^(i + 1)]));
             other.SetCount(P.ShuffleCell, 77);
             Assert.NotEqual(Hand(board, Player.O), Hand(other, Player.O));
@@ -531,7 +535,7 @@ public class PicnicTests
     public void WholeGames_KeepCountOfEveryCard(int variant, int players, Difficulty level)
     {
         int copies = 0, given = 0, thrown = 0;
-        foreach (int deals in variant > 0 && players < 6 ? new[] { P.DealFrom, P.LaterFrom } : [P.DealFrom])
+        foreach (int deals in variant > 0 && players < 6 ? new[] { P.DealFrom, P.LaterFrom, P.PartyFrom } : [P.DealFrom])
         for (int seed = 0; seed < (level == Difficulty.Hard || variant != 6 && variant != 7 ? 1 : 8); seed++)
         {
             var rules = new P(new Random(seed)) { SimulationCount = 16 };
@@ -564,7 +568,7 @@ public class PicnicTests
                 if (said.Contains("player")) given++;
                 if (said.Contains("put away")) thrown++;
                 var now = Seen();
-                if (players == 6 || deals == P.LaterFrom) pack = PackForRound(board.GetCount(MenuCell), board.GetCount(RoundCell), players);
+                if (players == 6 || deals >= P.LaterFrom) pack = PackForRound(board.GetCount(MenuCell), board.GetCount(RoundCell), players);
                 Assert.Equal(pack, now);
                 // What the computer takes to be out of sight is just that.
                 var state = rules.Read(board);
@@ -903,7 +907,15 @@ public class PicnicTests
             Assert.Equal(120, pack.Sum());
             Assert.Equal(4, pack[ShoppingList]);
             Assert.True(pack.Sum() - HandSize(n) * n * (n == 6 ? 1 : 3) >= 7);
-            Assert.True(PackForRound(MenuOf(8, n), 1, n).Sum() - HandSize(n) * n >= 7);
+            Assert.True(PackForRound(MenuOf(8, n), 1, n).Sum() - 10 * n >= 7);
+        }
+        // Every party menu has cards enough for the biggest hands, the surprise one whatever it holds.
+        for (int variant = 1; variant < Variants.Length; variant++) foreach (int n in PlayerCounts.Where(n => n < 6)) for (int seed = 0; seed < 40; seed++)
+        {
+            var board = Undealt(variant, n);
+            new P().ExecuteMove(board, P.PartyFrom + seed, 575, Player.X);
+            Assert.True(PackForRound(board.GetCount(MenuCell), 1, n).Sum() >= HandSize(board) * n);
+            Assert.Equal(HandSize(board) * n, PlayerTurns.InPlay(n).Sum(p => Hand(board, p).Count));
         }
     }
 

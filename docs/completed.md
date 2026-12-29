@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-29
 
+- [x] **Picnic, the party set's hands** (2026-12-29): on the party menus three players get 10 cards each, and four or five get 9. The plain game keeps its own hands, and saved games replay as they were played.
 - [x] **Picnic, a fresh pack every round** (2026-12-29): with two to five players the party menus shuffle all the cards again for each round, with five, three and two desserts added, after the party set's rules. The plain game keeps one pack for all three. Newer deals have numbers of their own, so saved games replay as they were played.
 
 ## 2026-12-28
