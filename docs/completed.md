@@ -10,6 +10,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 - [x] **Sky Raid tabletop counterpart**. A new height-changing scrolling shooter tabletop inspired by early isometric shooters, with tower lanes, enemy waves and short-range pulse clears.
 - [x] **Rivet Run tabletop counterpart**. A new climbing-and-dodging tabletop game with ladder routes, rolling hazards, throwable tools and panic-clearing alarms.
 - [x] **Sentinel Drift tabletop counterpart**. A new bidirectional patrol-and-rescue tabletop game with civilian pickups, edge drop-offs and pulse clears.
+- [x] **Circuit Trace tabletop counterpart**. A new paint-the-grid tabletop game with perimeter sentries, square-completion bonuses and emergency zap clears.
 
 ## 2026-12-28
 

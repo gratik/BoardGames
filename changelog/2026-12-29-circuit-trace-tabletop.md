@@ -1,0 +1,1 @@
+- New: Circuit Trace, a new tabletop grid chaser where you paint wire loops, close squares for bonuses and zap nearby sentries
