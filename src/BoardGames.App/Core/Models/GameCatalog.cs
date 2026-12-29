@@ -765,22 +765,4 @@ public static partial class GameCatalog
             Variants: RemiEtalatRules.Variants.Select(v => new GameVariant(v, LaidRummyRules.Size)).ToList()),
     ];
 
-    private static readonly Dictionary<GameType, GameDescriptor> ByType = All.ToDictionary(g => g.Type);
-
-    public static GameDescriptor Get(GameType game) =>
-        ByType.TryGetValue(game, out var descriptor) ? descriptor : throw new ArgumentOutOfRangeException(nameof(game), game, "Not in the game catalog.");
-
-    public static string DisplayName(GameType game) => ByType.TryGetValue(game, out var d) ? d.Name : game.ToString();
-
-    /// <summary>Whether the status bar should show each side's captured pieces.</summary>
-    public static bool ShowsCaptures(GameType game) => ByType.TryGetValue(game, out var d) && d.ShowsCaptures;
-
-    /// <summary>A show run by a host against the clock, where anyone may act at any moment.</summary>
-    public static bool IsHosted(GameType game) => ByType.TryGetValue(game, out var d) && typeof(IHostedPlay).IsAssignableFrom(d.RulesType);
-
-    /// <summary>Whether the game is played alone (patience).</summary>
-    public static bool IsSolo(GameType game) => ByType.TryGetValue(game, out var d) && d.Solo;
-
-    public static bool IsOnlinePlayable(GameType game) => ByType.TryGetValue(game, out var d) && d.Online;
-
 }
