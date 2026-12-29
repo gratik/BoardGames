@@ -31,6 +31,7 @@ class RivetRun extends Machine {
         this.bursts = [];
         this.grace = GRACE;
         this.alarmGlow = 0;
+        this.rightMark = false;
         this.reload = 0;
         this.charges = CHARGES;
     }
@@ -57,6 +58,7 @@ class RivetRun extends Machine {
     }
 
     steer() {
+        if (this.stick.dx > 0) this.rightMark = true;
         if (this.stick.dx) this.climber.c = Math.max(0, Math.min(COLUMNS - 1, this.climber.c + this.stick.dx));
         if (this.stick.dy < 0) this.climbUp();
         if (this.stick.dy > 0) this.climbDown();
@@ -173,6 +175,7 @@ class RivetRun extends Machine {
             ...PLATFORM_ROWS.flatMap((r) => Array.from({ length: COLUMNS }, (_, c) => `girder-${c}-${r}`)),
             ...LADDERS.flatMap((l) => [`ladder-${l.c}-${l.from}`, `ladder-${l.c}-${l.to}`]),
             ...(this.alarmGlow > 0 ? Array.from({ length: COLUMNS }, (_, c) => `alarmflash-${c}`) : []),
+            ...(this.rightMark ? ['rightmark-0'] : []),
             ...Array.from({ length: this.charges }, (_, i) => `charge-${i}`),
             ...Array.from({ length: Math.max(0, this.lives - 1) }, (_, i) => `life-${i}`),
             ...(flashing || this.hold > 0 ? [] : [`climber-${this.climber.c}-${this.climber.r}`]),
@@ -221,6 +224,7 @@ function places() {
     }
     Object.assign(all, digitPlaces(24, 6, 5, GREEN));
     for (let i = 0; i < CHARGES; i++) all[`charge-${i}`] = { colour: AMBER, d: 'M0-11L3-3 11 0 3 3 0 11-3 3-11 0-3-3Z', x: 252 + i * 26, y: 22 };
+    all['rightmark-0'] = { colour: GREEN, d: 'M-10-10H10V10H-10Z', x: 24, y: 24 };
     for (let i = 0; i < 3; i++) all[`life-${i}`] = {
         colour: CYAN,
         d: 'M-13 12H-7V-2H-11V-12H-3V-4H3V-12H11V-2H7V12H13V16H-13ZM-4-16a4 4 0 1 0 8 0 4 4 0 1 0-8 0Z',
