@@ -191,6 +191,7 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
                 "sky-raid" => ("ship-2-4", "ship-8-4", "ship-8-4", "pulse-"),
                 "rivet-run" => ("climber-4-6", "climber-8-6", "climber-8-6", "alarmflash-"),
                 "sentinel-drift" => ("ship-5-4", "ship-10-4", "ship-9-4", "shieldflash-"),
+                "circuit-trace" => ("player-2-4", "player-4-4", "player-3-4", "zapflash-"),
                 _ => throw new InvalidOperationException($"Say how {game.Name} starts."),
             };
             await page.Locator($"body[data-state=playing][data-lit~={start}]").WaitForAsync();

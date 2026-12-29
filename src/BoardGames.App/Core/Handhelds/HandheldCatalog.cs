@@ -72,6 +72,7 @@ public static class HandheldCatalog
         new("sky-raid", "Sky Raid", "A slanted skyline, stacked towers, and nowhere safe for long.", "tabletops"),
         new("rivet-run", "Rivet Run", "Climb the girders, dodge the barrels, ring the beacon, and start again faster.", "tabletops"),
         new("sentinel-drift", "Sentinel Drift", "Patrol both ways, pick up stranded crew, and keep the raiders from carrying them off.", "tabletops"),
+        new("circuit-trace", "Circuit Trace", "Paint the whole grid while the sentries sweep the wires.", "tabletops"),
     ];
 
     /// <summary>The tall-screen vector games, with an analogue stick and four buttons in a row.</summary>
