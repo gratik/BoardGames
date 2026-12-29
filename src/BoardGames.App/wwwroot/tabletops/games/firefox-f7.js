@@ -25,6 +25,7 @@ class FirefoxF7 extends Machine {
         this.missiles = [];
         this.bursts = [];
         this.boost = MAX_BOOST;
+        this.boostGlow = 0;
         this.fuel = FUEL_MAX;
         this.grace = SHIELD_MS;
         this.reload = 0;
@@ -37,6 +38,7 @@ class FirefoxF7 extends Machine {
 
     passing(ms) {
         this.grace = Math.max(0, this.grace - ms);
+        this.boostGlow = Math.max(0, this.boostGlow - ms);
         this.reload = Math.max(0, this.reload - ms);
         this.bursts = this.bursts.map((b) => ({ ...b, left: b.left - ms })).filter((b) => b.left > 0);
         if (this.firing) this.fire();
@@ -67,6 +69,7 @@ class FirefoxF7 extends Machine {
     afterburn() {
         if (this.boost <= 0) return;
         this.boost--;
+        this.boostGlow = 260;
         this.sounds.push('stage');
         const near = (t) => t.r >= this.ship.r - 2 && Math.abs(t.c - this.ship.c) <= 2;
         const caught = this.enemies.filter(near);
@@ -154,6 +157,7 @@ class FirefoxF7 extends Machine {
         return [
             ...Array.from({ length: COLUMNS }, (_, c) => `horizon-${c}`),
             ...Array.from({ length: Math.ceil(this.fuel / FUEL_MAX * 10) }, (_, i) => `fuel-${i}`),
+            ...(this.boostGlow > 0 ? Array.from({ length: COLUMNS }, (_, c) => `boostflash-${c}`) : []),
             ...Array.from({ length: this.boost }, (_, i) => `boost-${i}`),
             ...Array.from({ length: Math.max(0, this.lives - 1) }, (_, i) => `life-${i}`),
             ...(flashing || this.hold > 0 ? [] : [`ship-${this.ship.c}-${this.ship.r}`]),
@@ -220,6 +224,7 @@ function places() {
             all[`missile-${c}-${r}`] = { colour: SHAPES.missile[0], d: SHAPES.missile[1], x, y };
             all[`burst-${c}-${r}`] = { colour: SHAPES.burst[0], d: SHAPES.burst[1], x, y };
             if (r === 2) all[`horizon-${c}`] = { colour: SHAPES.horizon[0], d: SHAPES.horizon[1], x, y: y + 8 };
+            all[`boostflash-${c}`] = { colour: AMBER, d: 'M-20 0L-10-4 0 0 10-4 20 0 10 4 0 0-10 4Z', x, y: 205 };
         }
     }
     Object.assign(all, digitPlaces(24, 6, 5, GREEN));

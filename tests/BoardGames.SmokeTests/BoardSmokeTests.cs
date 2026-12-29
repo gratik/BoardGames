@@ -187,6 +187,7 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             {
                 "lantern-deep" => ("sub-1-2", "sub-3-2", "sub-2-2", "charge-"),
                 "frost-watch" => ("fox-4", "fox-8", "fox-7", "glare-"),
+                "firefox-f7" => ("ship-4-5", "ship-8-5", "ship-7-5", "boostflash-"),
                 _ => throw new InvalidOperationException($"Say how {game.Name} starts."),
             };
             await page.Locator($"body[data-state=playing][data-lit~={start}]").WaitForAsync();
