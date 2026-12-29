@@ -5,5 +5,6 @@ import frostWatch from './games/frost-watch.js';
 import firefoxF7 from './games/firefox-f7.js';
 import skyRaid from './games/sky-raid.js';
 import rivetRun from './games/rivet-run.js';
+import sentinelDrift from './games/sentinel-drift.js';
 
-export const GAMES = [lanternDeep, frostWatch, firefoxF7, skyRaid, rivetRun];
+export const GAMES = [lanternDeep, frostWatch, firefoxF7, skyRaid, rivetRun, sentinelDrift];
