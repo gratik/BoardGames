@@ -26,8 +26,6 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 - Moved to GitHub issues on 2026-12-29 (one issue per rule):
   - [#13](https://github.com/gratik/BoardGames/issues/13): **Kalik**. Teams of four or five, if the site supports more seats than six.
   - [#14](https://github.com/gratik/BoardGames/issues/14): **Truco**. Add Uruguay's game for three. In Brazil's games, the penalties for calling when it isn't allowed and for talking about your cards.
-  - [#15](https://github.com/gratik/BoardGames/issues/15): **Orchard Echo**: clues outside the built-in dictionary.
-  - [#16](https://github.com/gratik/BoardGames/issues/16): **Firebreak** (2026-12-28). By design, each reveal resolves the whole flare chain before anyone can play another event.
   - [#17](https://github.com/gratik/BoardGames/issues/17): **Belot**: the Serbian habits where they differ from the Croatian ones (looked for on 23 December 2026: no reliable written source found). No Croatian source was found for scoring kontra either, so it follows the Bulgarian way: check it with a player.
   - [#18](https://github.com/gratik/BoardGames/issues/18): **Botifarra**: the duplicate scoring of championships, where several tables play the same hands.
   - [#19](https://github.com/gratik/BoardGames/issues/19): **Pi deng** for three players: our source says it exists, but not how the cards are dealt.
@@ -42,7 +40,6 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
   - [#28](https://github.com/gratik/BoardGames/issues/28): **Durak**: with three or more players the first one out counts as the winner, and a trump may be shown once a round: both are the app's choices.
   - [#29](https://github.com/gratik/BoardGames/issues/29): **Murlan**: two or three players: the source found is for four only.
   - [#30](https://github.com/gratik/BoardGames/issues/30): **Tiến lên**: the northern rules (looked for on 27 December 2026: no reliable written source found). 3, 2 and 1 points are the app's choice; at the table the loser pays the others.
-  - [#31](https://github.com/gratik/BoardGames/issues/31): **Hanahuda**. Hard with four players still deals without cutting and keeps its hand. Cutting and trading won 198 of 400 partnership games against the old policy (28 December 2026, seeds 1–200 with seats swapped). Easy keeps the old policy throughout.
   - [#32](https://github.com/gratik/BoardGames/issues/32): **Wordweave**: word lists in other languages.
   - [#33](https://github.com/gratik/BoardGames/issues/33): **Picnic**: tables of seven and eight, as the whole site stops at six players. With two to five players one pack lasts all three rounds, where the party set shuffles afresh each round.
   - [#34](https://github.com/gratik/BoardGames/issues/34): **Sho**: six players, and the names and calls for the numbers. The page on yam couldn't be read on 27 December 2026, and Wikipedia has neither.
