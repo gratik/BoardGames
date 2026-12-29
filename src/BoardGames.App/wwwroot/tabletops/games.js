@@ -2,5 +2,6 @@
 // Core/Handhelds/HandheldCatalog.cs; HandheldCatalogTests checks that the two agree.
 import lanternDeep from './games/lantern-deep.js';
 import frostWatch from './games/frost-watch.js';
+import firefoxF7 from './games/firefox-f7.js';
 
-export const GAMES = [lanternDeep, frostWatch];
+export const GAMES = [lanternDeep, frostWatch, firefoxF7];

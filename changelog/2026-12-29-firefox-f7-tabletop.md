@@ -1,0 +1,1 @@
+- New: Firefox F-7, a new tabletop cockpit flying game with two skill levels, fuel pressure and emergency afterburner boosts
