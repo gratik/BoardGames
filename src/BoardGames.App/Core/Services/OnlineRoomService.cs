@@ -78,7 +78,7 @@ public sealed class OnlineRoomService
     /// </summary>
     /// <exception cref="RoomLimitException">Too many rooms are open, or this player hosts too many.</exception>
     public async Task<OnlineRoom> CreateAsync(string clientId, string hostName, GameType game, BoardConfiguration config, string? connection = null,
-        Difficulty difficulty = Difficulty.Medium)
+        Difficulty difficulty = Difficulty.Medium, string? pin = null)
     {
         if (GameCatalog.IsSolo(game)) throw new RoomLimitException($"{GameCatalog.DisplayName(game)} is played alone, so it can't be played online.");
         string key = RoomSnapshot.ClientKey(clientId);
@@ -98,7 +98,7 @@ public sealed class OnlineRoomService
             while (_rooms.ContainsKey(code));
 
             var scope = _scopes.CreateScope();
-            room = new OnlineRoom(code, scope, scope.ServiceProvider.GetRequiredService<IGameEngine>(), config.Players, difficulty);
+            room = new OnlineRoom(code, scope, scope.ServiceProvider.GetRequiredService<IGameEngine>(), config.Players, difficulty, RoomSnapshot.PinKey(pin));
             room.SeatKey(Player.X, key, hostName, connection ?? clientId);
             _rooms[code] = room;
         }
@@ -113,7 +113,7 @@ public sealed class OnlineRoomService
     /// Enters a room by code: back into your own seat if you hold one, else a free seat (or one a
     /// computer is playing, which you take over), else as a spectator. Returns null only for an unknown code.
     /// </summary>
-    public OnlineRoom? Join(string code, string clientId, string name, string? connection = null)
+    public OnlineRoom? Join(string code, string clientId, string name, string? connection = null, string? pin = null)
     {
         string key = RoomSnapshot.ClientKey(clientId);
         if (!AllowRate(key, "join", MaxJoinsPerMinute, TimeSpan.FromMinutes(1)))
@@ -133,6 +133,11 @@ public sealed class OnlineRoomService
             room.ReturnKey(key, connection);
             _logger.LogInformation("Client rejoined room {Code}.", room.Code);
             return room;
+        }
+        if (room.IsProtected && !room.AcceptsPin(pin))
+        {
+            _logger.LogInformation("Join refused for protected room {Code}: wrong or missing PIN.", room.Code);
+            throw new RoomLimitException("That room is protected. Enter the room PIN.");
         }
         if (room.TakeSeat(key, seat => seat == Player.O ? name : $"{name} {(int)seat - 1}", connection) == Player.None)
         {
@@ -352,7 +357,7 @@ public sealed class OnlineRoomService
         if (seats.All(s => s.Key is null)) return false;
         var difficulty = Enum.TryParse<Difficulty>(saved.Difficulty, out var d) ? d : Difficulty.Medium;
         var scope = _scopes.CreateScope();
-        var room = new OnlineRoom(saved.Code, scope, scope.ServiceProvider.GetRequiredService<IGameEngine>(), config.Players, difficulty);
+        var room = new OnlineRoom(saved.Code, scope, scope.ServiceProvider.GetRequiredService<IGameEngine>(), config.Players, difficulty, saved.PinHash);
         try
         {
             // Each move goes through the same check as live play, so a damaged or altered save can't set up an illegal position.
@@ -432,6 +437,7 @@ public sealed class OnlineRoom : IDisposable
     }
 
     private readonly IServiceScope _scope;
+    private readonly string? _pinHash;
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly object _seatLock = new();
     private Dictionary<Player, SeatState> _seats = [];
@@ -441,10 +447,11 @@ public sealed class OnlineRoom : IDisposable
     private DateTime _updated = DateTime.UtcNow;
     private int _computerRunning;
 
-    internal OnlineRoom(string code, IServiceScope scope, IGameEngine engine, int players = 2, Difficulty difficulty = Difficulty.Medium)
+    internal OnlineRoom(string code, IServiceScope scope, IGameEngine engine, int players = 2, Difficulty difficulty = Difficulty.Medium, string? pinHash = null)
     {
         Code = code;
         _scope = scope;
+        _pinHash = pinHash;
         Engine = engine;
         Difficulty = difficulty;
         ResizeSeats(players);
@@ -472,6 +479,9 @@ public sealed class OnlineRoom : IDisposable
     }
 
     public string Code { get; }
+    public bool IsProtected => _pinHash is not null;
+
+    internal bool AcceptsPin(string? pin) => _pinHash is null || RoomSnapshot.PinKey(pin) == _pinHash;
 
     /// <summary>True when the room was opened by a quick match: anyone may be given a free seat, without the code.</summary>
     public bool IsOpen { get; internal set; }
@@ -724,6 +734,7 @@ public sealed class OnlineRoom : IDisposable
                 Variant = config.Variant,
                 Clock = config.Clock?.Name,
                 Difficulty = Difficulty.ToString(),
+                PinHash = _pinHash,
                 Moves = [.. Engine.MoveHistory],
                 XKey = _seats.GetValueOrDefault(Player.X)?.Key,
                 OKey = _seats.GetValueOrDefault(Player.O)?.Key,

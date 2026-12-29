@@ -50,6 +50,21 @@ public class OnlineAndReplayTests
     }
 
     [Fact]
+    public async Task ProtectedRoom_RequiresPinForNewJoiners()
+    {
+        var rooms = CreateRooms();
+        var room = await rooms.CreateAsync("host", "Host", GameType.TicTacToe, TicTacToe, pin: "2468");
+
+        var missing = Assert.Throws<RoomLimitException>(() => rooms.Join(room.Code, "guest", "Guest"));
+        Assert.Contains("protected", missing.Message);
+        var wrong = Assert.Throws<RoomLimitException>(() => rooms.Join(room.Code, "guest", "Guest", pin: "0000"));
+        Assert.Contains("protected", wrong.Message);
+
+        Assert.Same(room, rooms.Join(room.Code, "guest", "Guest", pin: "2468"));
+        Assert.Equal(Player.O, room.SeatOf("guest"));
+    }
+
+    [Fact]
     public async Task DroppedPlayer_KeepsTheirSeat_AndCanRejoin()
     {
         var rooms = CreateRooms();

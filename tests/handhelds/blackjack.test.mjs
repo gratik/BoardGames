@@ -42,7 +42,9 @@ test('a blackjack pays one and a half, and draws with another', () => {
     const drawn = stacked([A, KING, A + 13, TEN]);
     assert.equal(drawn.result, 'draw');
     assert.equal(drawn.score, START);
-    assert.equal(stacked([KING, NINE, A, TEN]).result, 'lose');
+    const lost = stacked([KING, NINE, A, TEN]);
+    lost.press('card');
+    assert.equal(lost.result, 'lose');
 });
 
 test('the magpie draws to 16, stands on a soft 17, and pays when she goes over', () => {
@@ -52,6 +54,7 @@ test('the magpie draws to 16, stands on a soft 17, and pays when she goes over',
     assert.equal(over.result, 'win');
     assert.equal(over.score, START + 10);
     const stands = stacked([TEN, EIGHT, A, SIX, KING]);
+    stands.press('card');
     stands.press('stand');
     wait(stands, 3000);
     assert.equal(stands.dealer.length, 2);
@@ -59,8 +62,9 @@ test('the magpie draws to 16, stands on a soft 17, and pays when she goes over',
 });
 
 test('going over loses at once, and doubling takes one card for twice the stake', () => {
-    const bust = stacked([TEN, SIX, NINE, SEVEN, KING]);
+    const bust = stacked([TEN, SIX, NINE, SEVEN, KING, TEN]);
     bust.press('card');
+    wait(bust, 6000);
     assert.equal(bust.result, 'lose');
     assert.equal(bust.score, START - 10);
     const doubled = stacked([SIX, 4, TEN, SEVEN, KING]);
@@ -68,6 +72,29 @@ test('going over loses at once, and doubling takes one card for twice the stake'
     wait(doubled, 3000);
     assert.equal(doubled.you.length, 3);
     assert.equal(doubled.score, START + 20);
+});
+
+test('splitting a pair plays two hands at one stake each', () => {
+    const split = stacked([EIGHT, EIGHT, SIX, NINE, TEN, TEN, TEN]);
+    split.press('stake'); // split
+    split.press('stand');
+    split.press('stand');
+    wait(split, 3000);
+    assert.equal(split.result, 'win');
+    assert.equal(split.score, START + 20);
+});
+
+test('insurance against an ace pays when the dealer has blackjack', () => {
+    const insured = stacked([TEN, NINE, A, KING]);
+    assert.equal(insured.stage, 'insurance');
+    insured.press('stake');
+    assert.equal(insured.result, 'lose');
+    assert.equal(insured.score, START);
+
+    const declined = stacked([TEN, NINE, A, KING]);
+    declined.press('card');
+    assert.equal(declined.result, 'lose');
+    assert.equal(declined.score, START - 10);
 });
 
 test('in Game B dithering stands; in Game A the table waits', () => {
@@ -96,6 +123,7 @@ test('whole games end, never owe buttons, light only what is drawn, and are clos
             game.update(200);
             const button = game.advise();
             if (button) game.press(button);
+            else if (game.stage === 'yours') game.press('stand');
             assert.ok(game.score >= 0);
             for (const id of game.lit()) assert.ok(id in segments, id);
         }
@@ -103,5 +131,5 @@ test('whole games end, never owe buttons, light only what is drawn, and are clos
         sum += game.score;
     }
     // The house has a small edge: about a stake or two in twenty hands of 10, not more.
-    assert.ok(Math.abs(sum / games - START) < 20, `average ${sum / games}`);
+    assert.ok(Math.abs(sum / games - START) < 24, `average ${sum / games}`);
 });

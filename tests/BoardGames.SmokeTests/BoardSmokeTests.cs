@@ -241,6 +241,37 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
 
     [Fact]
     [Trait("Category", "Smoke")]
+    public async Task KeyboardOnly_CanStartGame_AndPlayFirstMove()
+    {
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await LaunchInstalledBrowserAsync(playwright);
+        if (browser is null)
+        {
+            Assert.False(Environment.GetEnvironmentVariable("CI") == "true");
+            output.WriteLine("Skipped: browser unavailable.");
+            return;
+        }
+        var page = await browser.NewPageAsync();
+        await page.GotoAsync(_baseUrl);
+        await page.WaitForSelectorAsync(".lobby-card");
+
+        await page.Locator(".lobby-card").First.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await page.Locator(".start-dialog").WaitForAsync();
+        await page.Locator(".start-choice[data-choice=Friend]").FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await page.Locator(".lobby").WaitForAsync(new() { State = WaitForSelectorState.Detached, Timeout = 5000 });
+
+        await page.Locator(".cell").First.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await page.Locator(".cell-mark").First.WaitForAsync();
+
+        var status = await page.Locator(".sr-only[role=status]").First.InnerTextAsync();
+        Assert.False(string.IsNullOrWhiteSpace(status));
+    }
+
+    [Fact]
+    [Trait("Category", "Smoke")]
     public async Task HomeworldsPrivateRoleFitsOnAPhone()
     {
         using var playwright = await Playwright.CreateAsync();

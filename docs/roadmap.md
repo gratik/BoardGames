@@ -24,7 +24,6 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
 - Moved to GitHub issues on 2026-12-29 (one issue per rule):
-  - [#12](https://github.com/gratik/BoardGames/issues/12): **The Magpie's Table** (blackjack on the handheld): splitting pairs, and insurance against the dealer's ace.
   - [#13](https://github.com/gratik/BoardGames/issues/13): **Kalik**. Teams of four or five, if the site supports more seats than six.
   - [#14](https://github.com/gratik/BoardGames/issues/14): **Truco**. Add Uruguay's game for three. In Brazil's games, the penalties for calling when it isn't allowed and for talking about your cards.
   - [#15](https://github.com/gratik/BoardGames/issues/15): **Orchard Echo**: clues outside the built-in dictionary.

@@ -25,7 +25,13 @@ export class MagpiesTable extends Game {
         this.stake = STAKES[0];
         this.hand = 0;
         this.you = [];
+        this.split = [];
+        this.finished = [];
         this.dealer = [];
+        this.insured = false;
+        this.insurance = 0;
+        this.splitAces = false;
+        this.splitActive = false;
         /** 'stake' between hands, 'yours' while you choose, 'hers' while the magpie draws. */
         this.stage = 'stake';
         this.result = null;
@@ -54,10 +60,14 @@ export class MagpiesTable extends Game {
         if (this.stage === 'stake') {
             if (b === 'card') this.deal();
             if (b === 'stake') this.raise();
+        } else if (this.stage === 'insurance') {
+            if (b === 'stake') this.takeInsurance();
+            if (b === 'card' || b === 'stand' || b === 'double') this.afterInsurance(false);
         } else if (this.stage === 'yours') {
             if (b === 'card') this.draw();
             if (b === 'stand') this.stand();
             if (b === 'double') this.double();
+            if (b === 'stake') this.splitPair();
         }
     }
 
@@ -74,34 +84,82 @@ export class MagpiesTable extends Game {
         this.bet = this.stake;
         this.score -= this.bet;
         this.you = [this.pack.pop(), this.pack.pop()];
+        this.split = [];
+        this.finished = [];
+        this.splitAces = false;
+        this.splitActive = false;
+        this.insured = false;
+        this.insurance = 0;
         this.dealer = [this.pack.pop(), this.pack.pop()];
         this.result = null;
         this.stage = 'yours';
         this.left = HURRY;
         this.sounds.push('drop');
-        // She looks at her card first, so nobody doubles against a blackjack.
-        if (natural(this.you) || natural(this.dealer)) this.settle();
+        if (natural(this.you)) this.settle();
+        else if (this.dealer[0] % 13 === 0) this.stage = 'insurance';
+        else if (natural(this.dealer)) this.settle();
     }
 
     draw() {
         this.you.push(this.pack.pop());
         this.left = HURRY;
         this.sounds.push('tick');
+        if (this.splitAces && this.you.length >= 2) { this.stand(); return; }
         const { points } = total(this.you);
-        if (points > 21) this.settle();
+        if (points > 21) this.stand();
         else if (points === 21) this.stand();
     }
 
     /** Twice the stake, one more card and no more. */
     double() {
-        if (this.you.length !== 2 || this.score < this.bet) return;
+        if (this.splitActive || this.you.length !== 2 || this.score < this.bet) return;
         this.score -= this.bet;
         this.bet *= 2;
         this.draw();
         if (this.stage === 'yours') this.stand();
     }
 
+    canSplit() {
+        return this.split.length === 0 && this.you.length === 2 && this.score >= this.bet && this.you[0] % 13 === this.you[1] % 13;
+    }
+
+    splitPair() {
+        if (!this.canSplit()) return;
+        this.score -= this.bet;
+        this.sounds.push('stage');
+        const [left, right] = this.you;
+        this.splitAces = left % 13 === 0;
+        this.splitActive = true;
+        this.you = [left, this.pack.pop()];
+        this.split = [[right, this.pack.pop()]];
+        this.left = HURRY;
+        if (this.splitAces) this.stand();
+    }
+
+    takeInsurance() {
+        const stake = Math.floor(this.bet / 2);
+        if (stake <= 0 || this.score < stake || this.insured) return;
+        this.score -= stake;
+        this.insurance = stake;
+        this.insured = true;
+        this.sounds.push('tick');
+        this.afterInsurance(true);
+    }
+
+    afterInsurance() {
+        if (natural(this.dealer)) { this.settle(); return; }
+        this.stage = 'yours';
+        this.left = HURRY;
+    }
+
     stand() {
+        if (this.split.length > 0) {
+            this.finished.push([...this.you]);
+            this.you = this.split.shift();
+            this.left = HURRY;
+            this.sounds.push('tick');
+            return;
+        }
         this.stage = 'hers';
         this.sinceBeat = 0;
     }
@@ -115,13 +173,23 @@ export class MagpiesTable extends Game {
     }
 
     settle() {
-        const [you, her] = [total(this.you).points, total(this.dealer).points];
-        const [mine, hers] = [natural(this.you), natural(this.dealer)];
+        const hands = [...this.finished, this.you];
+        const her = total(this.dealer).points;
+        const hers = natural(this.dealer);
+        let back = 0;
+        let blackjacks = 0;
         this.stage = 'stake';
-        if (mine && !hers) this.pay('blackjack', this.bet * 2.5);
-        else if (you > 21 || (hers && !mine) || (her <= 21 && her > you)) this.pay('lose', 0);
-        else if (you === her) this.pay('draw', this.bet);
-        else this.pay('win', this.bet * 2);
+        if (this.insured && hers) this.score += this.insurance * 3;
+        for (const hand of hands) {
+            const you = total(hand).points;
+            const mine = !this.splitActive && hand.length === 2 && natural(hand);
+            if (mine && !hers) { back += this.bet * 2.5; blackjacks++; }
+            else if (you > 21 || (hers && !mine) || (her <= 21 && her > you)) back += 0;
+            else if (you === her) back += this.bet;
+            else back += this.bet * 2;
+        }
+        const wager = this.bet * hands.length;
+        this.pay(blackjacks > 0 && hands.length === 1 ? 'blackjack' : back > wager ? 'win' : back < wager ? 'lose' : 'draw', back);
         if (this.stake > this.score) this.stake = STAKES[0];
         if (this.hand >= HANDS || this.score < STAKES[0]) { this.over = true; this.sounds.push('over'); }
     }
@@ -144,7 +212,7 @@ export class MagpiesTable extends Game {
             ...(this.dealer.length ? numberLit('her-total', total(hidden ? this.dealer.slice(0, 1) : this.dealer).points, 2) : []),
             ...(this.you.length ? numberLit('you-total', total(this.you).points, 2) : []),
             ...numberLit('stake', this.stage === 'stake' ? this.stake : this.bet, 3), ...numberLit('hand', Math.max(1, this.hand), 2),
-            ...(this.result ? [this.result] : this.stage === 'yours' && blink ? ['choose'] : []),
+            ...(this.result ? [this.result] : this.stage === 'insurance' ? ['insurance'] : this.stage === 'yours' && blink ? ['choose'] : []),
             this.result === 'lose' ? 'magpie-pleased' : 'magpie',
         ];
     }
@@ -152,10 +220,12 @@ export class MagpiesTable extends Game {
     /** What a careful player would do: for the machine playing itself. */
     advise() {
         if (this.stage === 'stake') return 'card';
+        if (this.stage === 'insurance') return 'card';
         if (this.stage !== 'yours') return null;
         const { points, soft } = total(this.you);
         const up = total(this.dealer.slice(0, 1)).points;
-        const canDouble = this.you.length === 2 && this.score >= this.bet;
+        const canDouble = !this.splitActive && this.you.length === 2 && this.score >= this.bet;
+        if (this.canSplit() && (this.you[0] % 13 === 0 || this.you[0] % 13 === 7)) return 'stake';
         if (canDouble && !soft && (points === 11 || (points === 10 && up < 10))) return 'double';
         if (soft) return points >= 19 || (points === 18 && up < 9) ? 'stand' : 'card';
         if (points >= 17) return 'stand';
@@ -200,6 +270,7 @@ function art() {
     segments.lose = word(210, LOWER + 200, 'SHE WINS');
     segments.draw = word(210, LOWER + 200, 'A DRAW');
     segments.choose = word(210, LOWER + 200, 'YOUR TURN');
+    segments.insurance = word(210, LOWER + 200, 'INSURANCE?');
 
     const g = LOWER;
     const label = (lx, ly, text) => `<text x="${lx}" y="${ly}" font-size="13" font-weight="700" fill="#f3ead2" text-anchor="middle" font-family="var(--font)">${text}</text>`;
@@ -238,7 +309,8 @@ export default {
         'Double doubles the stake for exactly one more card, on your first two cards only.',
         'The magpie draws to 16 and stands on every 17. A win pays the stake, and an ace with a ten or a court card, dealt straight off, pays one and a half times. A draw gives the stake back.',
         'In Game B you have ten seconds for each choice, or you stand.',
-        'Splitting pairs and insurance are left out.',
+        'If your first two cards match in rank, Stake splits them into two hands with a second stake.',
+        'If her first card is an ace, Stake buys insurance for half your stake before you play.',
     ],
     games: { a: 'Take your time', b: 'Ten seconds to choose' },
     still: ['magpie', 'her-card-0', 'her-rank-0-9', 'her-suit-0-0', 'her-card-1', 'her-back-1', 'you-card-0', 'you-rank-0-0', 'you-suit-0-1', 'you-card-1', 'you-rank-1-6', 'you-suit-1-3',

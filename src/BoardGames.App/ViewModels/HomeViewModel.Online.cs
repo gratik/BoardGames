@@ -91,12 +91,12 @@ public sealed partial class HomeViewModel
     public IReadOnlyList<RoomReaction> Reactions => [.. _reactions];
 
     /// <summary>Creates a room for the selected game and seats this player as X.</summary>
-    public async Task CreateRoomAsync()
+    public async Task CreateRoomAsync(string? pin = null)
     {
         if (_rooms is null) return;
         LeaveRoom();
         OnlineRoom room;
-        try { room = await _rooms.CreateAsync(_clientId, "Host", SelectedGame, BoardConfig, _connectionId, Difficulty); }
+        try { room = await _rooms.CreateAsync(_clientId, "Host", SelectedGame, BoardConfig, _connectionId, Difficulty, pin); }
         catch (RoomLimitException ex)
         {
             OnlineError = ex.Message;
@@ -165,7 +165,7 @@ public sealed partial class HomeViewModel
     }
 
     /// <summary>Joins a friend's room by its code (to play if a seat is free, otherwise to watch).</summary>
-    public async Task JoinRoomAsync(string? code)
+    public async Task JoinRoomAsync(string? code, string? pin = null)
     {
         if (_rooms is null || string.IsNullOrWhiteSpace(code)) return;
         if (_wrongCodes >= FreeWrongCodes && DateTime.UtcNow - _lastWrongCode < CodeGuessWait)
@@ -176,7 +176,7 @@ public sealed partial class HomeViewModel
         }
         LeaveRoom();
         OnlineRoom? room;
-        try { room = _rooms.Join(code, _clientId, "Guest", _connectionId); }
+        try { room = _rooms.Join(code, _clientId, "Guest", _connectionId, pin); }
         catch (RoomLimitException ex)
         {
             OnlineError = ex.Message;

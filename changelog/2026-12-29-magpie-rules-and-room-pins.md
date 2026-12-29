@@ -1,0 +1,2 @@
+- Added: The Magpie’s Table now supports pair splitting and insurance against the dealer’s ace, matching the documented handheld rules
+- Added: Online rooms can now be protected with an optional PIN, and joining a protected room now requires the correct PIN

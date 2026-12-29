@@ -39,6 +39,7 @@ public sealed record RoomSnapshot
 
     /// <summary>How well computers in the room play.</summary>
     public string? Difficulty { get; init; }
+    public string? PinHash { get; init; }
 
     /// <summary>Every seat (version 2 on); older saves have only <see cref="XKey"/> and <see cref="OKey"/>.</summary>
     public List<SeatSnapshot>? Seats { get; init; }
@@ -62,6 +63,14 @@ public sealed record RoomSnapshot
     /// <summary>The stored form of a browser's client id: its SHA-256, in hex.</summary>
     public static string ClientKey(string clientId) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(clientId)));
+
+    /// <summary>A room PIN as saved: SHA-256 hash in hex, or null when no PIN protects the room.</summary>
+    public static string? PinKey(string? pin)
+    {
+        if (string.IsNullOrWhiteSpace(pin)) return null;
+        var clean = pin.Trim();
+        return clean.Length == 0 ? null : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(clean)));
+    }
 
     /// <summary>The board settings, or null if they no longer make a valid board (a game changed since).</summary>
     public BoardConfiguration? Configuration()
