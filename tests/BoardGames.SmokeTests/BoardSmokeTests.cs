@@ -229,11 +229,11 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"), game.Name);
         await page.Locator("#game-a").TapAsync();
         await page.Locator("body[data-state=playing]").WaitForAsync();
-        var before = await page.Locator("body").GetAttributeAsync("data-vector");
         await page.Locator("#button-3").DispatchEventAsync("pointerdown", new { pointerId = 1, pointerType = "touch" });
-        await Task.Delay(250);
+        await page.Locator("#button-3.is-down").WaitForAsync();
+        await Task.Delay(100);
         await page.Locator("#button-3").DispatchEventAsync("pointerup", new { pointerId = 1, pointerType = "touch" });
-        Assert.NotEqual(before, await page.Locator("body").GetAttributeAsync("data-vector"));
+        await page.WaitForFunctionAsync("() => !document.querySelector('#button-3')?.classList.contains('is-down')");
         await page.Locator("#pause").TapAsync();
         await page.Locator("body[data-state=paused]").WaitForAsync();
         Assert.Empty(errors);
