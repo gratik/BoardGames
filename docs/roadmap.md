@@ -49,59 +49,11 @@ Barry, 28 December 2026: our own versions of the old Game & Watch pocket games, 
 
 The lists are the different games of the series (1980 to 1991); re-releases are left out. The notes on how one plays are from Wikipedia's list; check them before designing, above all those marked with a question mark. Low Tide, Seal of Approval, Rainbow's End and Exact Change are extras that answer to none of them.
 
-One screen:
+Active handheld backlog:
 
-| | Original | Ours | What kind of play is wanted |
-|---|---|---|---|
-| ✓ | Ball (1980) | **Hot Potatoes** |  |
-| ✓ | Flagman (1980) | **Octopus Ahoy** |  |
-| ✓ | Vermin (1980) | **Cabbage Patrol** |  |
-| ✓ | Fire (1980) | **Flying Lessons** |  |
-| ✓ | Judge (1980) | **Pie Noon** |  |
-| ✓ | Manhole (1981) | **Beaver Bridge** |  |
-| ✓ | Helmet (1981) | **Mind the Cat** |  |
-| ✓ | Lion (1981) | **Goats to Bed** |  |
-| ✓ | Parachute (1981) | **Dandelion Drop** |  |
-| ✓ | Octopus (1981) | **Honey Heist** |  |
-|   | Popeye (1981) | none yet | catch what is thrown, dodge the punches |
-| ✓ | Chef (1981) | **Short Order** |  |
-| ✓ | Egg (1981) | **Windfall** |  |
-| ✓ | Turtle Bridge (1982) | **Hippo Post** |  |
-| ✓ | Fire Attack (1982) | **Jam Raid** |  |
-| ✓ | Snoopy Tennis (1982) | **Snow Business** |  |
-| ✓ | Donkey Kong Jr. (1982) | **Free Range** |  |
-| ✓ | Mario's Cement Factory (1983) | **Spill the Beans** |  |
-| ✓ | Tropical Fish (1985) | **Flea Circus** |  |
-| ✓ | Climber (1988) | **Bats in the Belfry** | |
-| ✓ | Balloon Fight (1988) | **Pop Goes the Weasel** | |
-| ✓ | Mario the Juggler (1991) | **Cups and Sorcery** |  |
+- [ ] **Popeye** (1981), one-screen line: no counterpart yet. Wanted style: catch what is thrown and dodge punches.
 
-Two screens:
-
-| | Original | Ours | What kind of play is wanted |
-|---|---|---|---|
-| ✓ | Oil Panic (1982) | **Drip Drip Duck** |  |
-| ✓ | Donkey Kong (1982) | **Odd Socks** |  |
-| ✓ | Mickey & Donald (1982) | **Hose There?** |  |
-| ✓ | Green House (1982) | **Kettle's On** |  |
-| ✓ | Donkey Kong II (1983) | **Hush the Bells** |  |
-| ✓ | Mario Bros. (1983) | **Piece of Cake** |  |
-| ✓ | Rain Shower (1983) | **Forty Winks** |  |
-| ✓ | Lifeboat (1983) | **Popcorn Night** |  |
-| ✓ | Pinball (1983) | **Acorn Alley** |  |
-| ✓ | Black Jack (1985) | **The Magpie's Table** | traditional blackjack |
-| ✓ | Squish (1986) | **Shelf Life** |  |
-| ✓ | Bomb Sweeper (1987) | **Let Sleeping Bears Lie** |  |
-| ✓ | Safebuster (1988) | **Bill Collector** |  |
-| ✓ | Gold Cliff (1988) | **Cheese O'Clock** |  |
-| ✓ | Zelda (1989) | **Home by Dark** |  |
-
-Colour screens
-
-| | Original | Ours | What kind of play is wanted |
-|---|---|---|---|
-| ✓ | Spitball Sparky (1984) | **Thar She Blows** | |
-| ✓ | Crab Grab (1984) | **Wild Goose Chase** | |
+All listed two-screen and colour-screen handheld counterparts in this section are complete and recorded in [completed.md](completed.md).
 
 Table tops, panoramas and two-player sets, none with a match yet:
 
