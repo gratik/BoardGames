@@ -1,0 +1,1 @@
+- Fixed: tabletop game preview cards no longer reuse the same image; each tabletop entry now shows a distinct preview

@@ -12,6 +12,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 - [x] **Sentinel Drift tabletop counterpart**. A new bidirectional patrol-and-rescue tabletop game with civilian pickups, edge drop-offs and pulse clears.
 - [x] **Circuit Trace tabletop counterpart**. A new paint-the-grid tabletop game with perimeter sentries, square-completion bonuses and emergency zap clears.
 - [x] **High Noon Lane tabletop counterpart**. A new duel-style tabletop lane shooter with sidesteps, sharpshooters and short dodge-roll clears.
+- [x] **Distinct tabletop preview cards**. Tabletop preview images are now distinct per game rather than duplicated placeholders, and a catalog test now fails if two tabletop games share the same preview file content.
 
 ## 2026-12-28
 
