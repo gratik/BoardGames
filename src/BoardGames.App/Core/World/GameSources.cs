@@ -38,6 +38,15 @@ public static class GameSources
             [(GameType.Mus, null)] = new("Wikipedia: Mus (card game)", "https://en.wikipedia.org/wiki/Mus_(card_game)"),
             [(GameType.Draughts, "Brazilian")] = new("Ludii: Brazilian Draughts", "https://ludii.games/details.php?keyword=Brazilian%20Draughts"),
             [(GameType.Draughts, "Russian")] = new("Wikipedia: Russian draughts", "https://en.wikipedia.org/wiki/Russian_draughts"),
+            [(GameType.Draughts, "Pool checkers")] = new("American Pool Checkers Association: History", "https://americanpoolcheckers.us/history/"),
+            [(GameType.Mancala, "Songo")] = new("Mancala World: Songo Ewondo", "https://mancala.fandom.com/wiki/Songo_Ewondo"),
+            [(GameType.Mancala, "Ohvalhu")] = new("Mancala World: Ohvalhu", "https://mancala.fandom.com/wiki/Ohvalhu"),
+            [(GameType.Omweso, "Igisoro (Rwanda and Burundi)")] = new("Mancala World: Igisoro", "https://mancala.fandom.com/wiki/Igisoro"),
+            [(GameType.Omweso, "Owela (Namibia)")] = new("Mancala World: Hus", "https://mancala.fandom.com/wiki/Hus"),
+            [(GameType.Omweso, "Tsoro (Zimbabwe)")] = new("Ludii: Tsoro (Fuva, Imbwe)", "https://ludii.games/details.php?id=1133"),
+            [(GameType.Shax, null)] = new("Internet Archive: R. E. Drake-Brockman, British Somaliland (1912)", "https://archive.org/details/in.ernet.dli.2015.81470"),
+            [(GameType.Tika, null)] = new("R. H. Codrington, The Melanesians (1891), p. 340", "https://en.wikisource.org/wiki/The_Melanesians:_Studies_in_their_Anthropology_and_Folklore/Chapter_17"),
+            [(GameType.Belot, null)] = new("Wikipedia: Belote", "https://en.wikipedia.org/wiki/Belote"),
         };
 
     /// <summary>The main source for each game.</summary>

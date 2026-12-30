@@ -2,6 +2,10 @@
 
 What has been built, fixed or closed, moved here from the [backlog](roadmap.md) on 2026-12-23. Sections keep the numbers they had there, so older notes that name a section still make sense. When a backlog item is finished, move it here with the date and a line on how it was done.
 
+## 2026-12-30
+
+- [x] **Nine more years on the timeline** (2026-12-30, partial progress on [#97](https://github.com/gratik/BoardGames/issues/97)), each with its source: Owela (1855, Krönlein), Tika (1891, Codrington), Ohvalhu (1894, Culin), Igisoro (1903, van der Burgt), Songo (1907, Tessmann), Shax (1912, Drake-Brockman), Belot (1921, French Belote rules), Pool checkers (1961, APCA) and Tsoro (1964, Matthews).
+
 ## 2026-12-29
 
 - [x] **Star Sapper, the first vector-console game**. A Mine Storm-inspired mine-clearing game with a tall phosphor screen, analogue stick, four buttons, inertial flight and splitting mines. Its own title and line art replace the reference game's assets.
