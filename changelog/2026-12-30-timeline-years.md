@@ -1,1 +1,1 @@
-- Timeline: first recorded dates and sources added for Owela (1855), Tika (1891), Ohvalhu (1894), Igisoro (1903), Songo (1907), Shax (1912), Belot (1921), Pool checkers (1961) and Tsoro (1964), reducing the undated group from 43 to 34 entries.
+- Better: Nine more games have a place on the timeline: Owela, Tika, Ohvalhu, Igisoro, Songo, Shax, Belot, Pool checkers and Tsoro.
