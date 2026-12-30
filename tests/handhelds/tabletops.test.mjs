@@ -361,3 +361,16 @@ test('Redline Run refills fuel from green cells and rams traffic under shield', 
     assert.equal(game.cars.length, 0);
     assert.equal(game.score, 180);
 });
+
+test('Egg Guard bonks adjacent dinosaurs and clears the screen on flare', () => {
+    const game = GAMES.find(m => m.id === 'egg-guard').create({ mode: 'a', rng: seeded(3) });
+    game.dinos = [{ x: 2, y: 2, kind: 'dino' }, { x: 0, y: 0, kind: 'bird' }];
+    game.press('fire');
+    assert.equal(game.score, 120);
+    assert.equal(game.dinos.length, 1);
+
+    game.press('drop');
+    assert.equal(game.flares, 1);
+    assert.equal(game.dinos.length, 0);
+    assert.equal(game.score, 200);
+});

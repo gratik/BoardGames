@@ -10,5 +10,6 @@ import circuitTrace from './games/circuit-trace.js';
 import highNoonLane from './games/high-noon-lane.js';
 import munchVault from './games/munch-vault.js';
 import redlineRun from './games/redline-run.js';
+import eggGuard from './games/egg-guard.js';
 
-export const GAMES = [lanternDeep, frostWatch, firefoxF7, skyRaid, rivetRun, sentinelDrift, circuitTrace, highNoonLane, munchVault, redlineRun];
+export const GAMES = [lanternDeep, frostWatch, firefoxF7, skyRaid, rivetRun, sentinelDrift, circuitTrace, highNoonLane, munchVault, redlineRun, eggGuard];
