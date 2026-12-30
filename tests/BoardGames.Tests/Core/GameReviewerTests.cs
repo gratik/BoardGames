@@ -52,6 +52,50 @@ public class GameReviewerTests
     }
 
     [Fact]
+    public void Chess_ReviewScale_ValuesCenterAndKingShelter()
+    {
+        var scale = ReviewScale.For(GameType.Chess)!;
+        var rules = new ChessRules();
+
+        var rim = new Board(new BoardConfiguration(8, 8));
+        rim.MakeMove(Sq("a3"), Player.X, PieceType.Knight);
+        rim.MakeMove(Sq("h6"), Player.O, PieceType.Knight);
+        rim.MakeMove(Sq("e1"), Player.X, PieceType.King);
+        rim.MakeMove(Sq("e8"), Player.O, PieceType.King);
+
+        var center = rim.Clone();
+        center.MakeMove(Sq("a3"), Player.None, PieceType.None);
+        center.MakeMove(Sq("d4"), Player.X, PieceType.Knight);
+
+        Assert.True(scale.Score(rules, center, Player.X) > scale.Score(rules, rim, Player.X));
+        Assert.Equal(-scale.Score(rules, center, Player.X), scale.Score(rules, center, Player.O));
+
+        var sheltered = rim.Clone();
+        sheltered.MakeMove(Sq("d2"), Player.X, PieceType.Pawn);
+        sheltered.MakeMove(Sq("e2"), Player.X, PieceType.Pawn);
+        sheltered.MakeMove(Sq("f2"), Player.X, PieceType.Pawn);
+        Assert.True(scale.Score(rules, sheltered, Player.X) > scale.Score(rules, rim, Player.X));
+    }
+
+    [Fact]
+    public void Draughts_ReviewScale_ValuesAdvancementAndBackRow()
+    {
+        var scale = ReviewScale.For(GameType.Draughts)!;
+        var rules = new DraughtsRules();
+
+        var b = new Board(new BoardConfiguration(8, 8));
+        b.MakeMove(5 * 8 + 2, Player.X, PieceType.Pawn);
+        b.MakeMove(2 * 8 + 5, Player.O, PieceType.Pawn);
+
+        var advanced = new Board(new BoardConfiguration(8, 8));
+        advanced.MakeMove(2 * 8 + 3, Player.X, PieceType.Pawn);
+        advanced.MakeMove(2 * 8 + 5, Player.O, PieceType.Pawn);
+
+        Assert.True(scale.Score(rules, advanced, Player.X) > scale.Score(rules, b, Player.X));
+        Assert.Equal(-scale.Score(rules, advanced, Player.X), scale.Score(rules, advanced, Player.O));
+    }
+
+    [Fact]
     public void ReviewScale_CoversHighsteadBaoAndOmweso()
     {
         Assert.NotNull(ReviewScale.For(GameType.Highstead));

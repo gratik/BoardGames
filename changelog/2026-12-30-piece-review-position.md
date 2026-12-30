@@ -1,0 +1,1 @@
+- Better: Game review in Chess and Draughts now also weighs positional factors such as piece centralisation, pawn advancement, king shelter and guarding the back row.

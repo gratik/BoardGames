@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-30
 
+- [x] **Positional review for Chess and Draughts** (2026-12-30, partial progress on [#46](https://github.com/gratik/BoardGames/issues/46)). Added zero-sum positional terms to `ReviewScale` for Chess (centralisation, pawn advancement, 7th-rank rooks, king shelter/exposure) and Draughts (advancement, edge safety, back-row guard), covered by `GameReviewerTests`.
 - [x] **Game review scales for Highstead, Bao and Omweso** (2026-12-30, partial progress on [#47](https://github.com/gratik/BoardGames/issues/47)). Added zero-sum `ReviewScale` entries (with `CanLookAhead` guards for Highstead and Omweso) so every currently reviewed game has a scale in `GameReviewerTests`.
 - [x] **Medium AI beyond win → block → random** (2026-12-30, [#10](https://github.com/gratik/BoardGames/issues/10)). `WeightedStrategy` now scores legal moves with each game's `HeuristicEvaluate` (within a move budget, skipping private-hand games), filters out immediate blunders when a safe move exists, and selects from the top tier with slight top-2 variety so self-play stays non-deterministic. Verified across 13 games with `BoardGames.CvcCheck` (0 flagged).
 - [x] **HomeViewModel split into focused services** (2026-12-30, [#5](https://github.com/gratik/BoardGames/issues/5)). Extracted `OnlineSession`, `MoveInteraction`, and `PersistenceCoordinator` from `HomeViewModel` while keeping `HomeViewModel` as a thin façade (`f90205d5`, `31bdd48a`).

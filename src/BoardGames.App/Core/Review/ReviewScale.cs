@@ -48,14 +48,11 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
 
     private static readonly Dictionary<GameType, ReviewScale> Scales = new()
     {
-        // Pieces of different worth.
-        [GameType.Chess] = new(Material(t => t switch
-        {
-            PieceType.Pawn => 100, PieceType.Knight => 320, PieceType.Bishop => 330, PieceType.Rook => 500, PieceType.Queen => 900, _ => 0,
-        }), 90, v => v switch
+        // Pieces of different worth, plus lightweight positional terms for review.
+        [GameType.Chess] = new(ChessReviewScore, 90, v => v switch
         {
             >= 1050 => "more than a queen", >= 800 => "a queen", >= 450 => "a rook", >= 280 => "a knight or bishop",
-            >= 180 => "two pawns", >= 130 => "a rook for a knight or bishop", _ => "a pawn",
+            >= 180 => "two pawns", >= 130 => "a rook for a knight or bishop", >= 85 => "a pawn", _ => "positional edge",
         }) { Plain = true },
         // Chess's older relatives, at the worth their own engine gives each piece.
         [GameType.Shatranj] = ChessKin(queen: 180, elephant: 140, "a ferz", "an elephant"),
@@ -84,7 +81,7 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         }),
         [GameType.TakeTheBrain] = new(Material(t => t switch { PieceType.Numskull => 100, PieceType.Ninny => 25, _ => 0 }), 25,
             v => v >= 85 ? Count(v, 100, "a numskull", "numskulls") : Count(v, 25, "a ninny", "ninnies")) { Plain = true },
-        [GameType.Draughts] = new(DraughtsMaterial, 90, v => v >= 230 ? "a king or more" : v >= 130 ? "a king" : "a man", 3),
+        [GameType.Draughts] = new(DraughtsReviewScore, 90, v => v >= 230 ? "a king or more" : v >= 130 ? "a king" : v >= 85 ? "a man" : "positional edge", 3),
         [GameType.Dameo] = new(Material(t => t == PieceType.King ? 350 : 100), 90, v => v >= 330 ? "a king or more" : v >= 230 && v < 270 ? "a king for a man" : Count(v, 100, "a man", "men")),
         [GameType.Lasca] = new(LascaMaterial, 90, v => v >= 350 ? "several pieces" : Count(v, 140, "a piece", "pieces"), 3),
         [GameType.Camelot] = new(Material(t => t == PieceType.Knight ? 150 : 100), 90, v => v is >= 130 and < 180 ? "a knight" : Count(v, 110, "a piece", "pieces")),
@@ -203,15 +200,72 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         return score;
     };
 
-    private static int DraughtsMaterial(IGameRules rules, Board board, Player me)
+    private static int ChessReviewScore(IGameRules rules, Board board, Player me)
     {
         int score = 0;
         for (int i = 0; i < board.CellCount; i++)
         {
+            var owner = board[i];
+            if (owner == Player.None) continue;
+            var piece = board.GetPiece(i);
+            if (piece == PieceType.None) continue;
+
+            int row = i / 8, col = i % 8;
+            int rank = owner == Player.X ? 7 - row : row; // 0 on home rank, 7 on promotion rank
+            int centerDist = Math.Abs(col - 3) + Math.Abs(col - 4) + Math.Abs(row - 3) + Math.Abs(row - 4); // 2 in the 4 central squares
+
+            int value = piece switch
+            {
+                PieceType.Pawn => 100 + rank * 3 + (col is 3 or 4 && rank is 2 or 3 or 4 ? 12 : 0),
+                PieceType.Knight => 320 + (12 - centerDist) * 2,
+                PieceType.Bishop => 330 + (10 - centerDist),
+                PieceType.Rook => 500 + (rank == 6 ? 12 : 0),
+                PieceType.Queen => 900,
+                PieceType.King => KingSafety(board, owner, row, col, rank),
+                _ => 0,
+            };
+            score += owner == me ? value : -value;
+        }
+        return score;
+    }
+
+    private static int KingSafety(Board board, Player owner, int row, int col, int rank)
+    {
+        // Reward pawns sheltering a king on its back two ranks and penalise an exposed, wandered king.
+        int shelter = 0;
+        if (rank <= 1)
+        {
+            int aheadRow = owner == Player.X ? row - 1 : row + 1;
+            if (aheadRow is >= 0 and < 8)
+            {
+                for (int dc = -1; dc <= 1; dc++)
+                {
+                    int c = col + dc;
+                    if (c is >= 0 and < 8 && board[aheadRow * 8 + c] == owner && board.GetPiece(aheadRow * 8 + c) == PieceType.Pawn)
+                        shelter += 8;
+                }
+            }
+        }
+        else if (rank >= 3)
+        {
+            shelter -= (rank - 2) * 10;
+        }
+        return shelter;
+    }
+
+    private static int DraughtsReviewScore(IGameRules rules, Board board, Player me)
+    {
+        int n = board.Size, score = 0;
+        for (int i = 0; i < board.CellCount; i++)
+        {
+            var owner = board[i];
             // A piece already jumped stays on the board, marked, until the capture is finished.
-            if (board[i] == Player.None || DraughtsRules.IsTaken(board, i)) continue;
-            int v = board.GetPiece(i) == PieceType.King ? 250 : 100;
-            score += board[i] == me ? v : -v;
+            if (owner == Player.None || DraughtsRules.IsTaken(board, i)) continue;
+            bool king = board.GetPiece(i) == PieceType.King;
+            int r = i / n, c = i % n;
+            int advance = owner == Player.X ? n - 1 - r : r;
+            int value = king ? 250 : 100 + advance * 2 + (c == 0 || c == n - 1 ? 3 : 0) + (advance == 0 ? 5 : 0);
+            score += owner == me ? value : -value;
         }
         return score;
     }
