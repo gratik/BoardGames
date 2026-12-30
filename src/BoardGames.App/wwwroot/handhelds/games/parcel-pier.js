@@ -204,7 +204,7 @@ function springGlove(side, extended) {
 }
 
 function splash(x) {
-    return ink(`M${x - 24} 266C${x - 18} 252 ${x - 10} 258 ${x - 6} 244 ${x} 256 ${x + 6} 244 ${x + 10} 258 ${x + 18} 252 ${x + 24} 266Z`)
+    return ink(`M${x - 24} 266C${x - 18} 252 ${x - 10} 258 ${x - 6} 244 ${x} 256 ${x + 6} 244 ${x + 10} 258Q${x + 18} 252 ${x + 24} 266Z`)
         + gap(`M${x - 10} 262h20v3h-20z`);
 }
 
