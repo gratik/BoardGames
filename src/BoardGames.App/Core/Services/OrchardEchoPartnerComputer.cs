@@ -90,11 +90,14 @@ public sealed partial class OrchardEchoRules
     };
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string,int[]> PartnerWeights = new();
-    private static int[] Weights(string clue) => PartnerWeights.GetOrAdd(clue, static c =>
+    private static int[] Weights(string clue) => WordList.Contains(clue)
+        ? PartnerWeights.GetOrAdd(clue, CalculateWeights) : CalculateWeights(clue);
+
+    private static int[] CalculateWeights(string c)
     {
         var tags = Themes.GetValueOrDefault(c)?.Split(' ');
         return [.. Words.Select(w => Math.Max(tags!=null && (tags.Contains(w) || tags.Any(Links[w].ContainsKey)) ? 5 : 0,Affinity(w,c)))];
-    });
+    }
 
     private static int PartnerChoice(Board view,Player p,Difficulty level)
     {
@@ -116,7 +119,7 @@ public sealed partial class OrchardEchoRules
                 if (choices.Any(i => ColourOf(i)==4 && Weight(weights,i)>=Enough)) continue;
                 int[] hits = [.. choices.Where(i => ColourOf(i)==1 && Weight(weights,i)>=Enough && Weight(weights,i)>danger)];
                 int score = hits.Length*20 + hits.Select(i => Weight(weights,i)).DefaultIfEmpty().Max() - danger - (given.Contains(clue) ? 1000 : 0);
-                if (hits.Length==0 || score<=best || !Allowed(view,clue)) continue;
+                if (hits.Length==0 || score<=best || !WordList.Contains(clue) || !Allowed(view,clue)) continue;
                 action = Clue(clue,hits.Length);
                 best = score;
             }

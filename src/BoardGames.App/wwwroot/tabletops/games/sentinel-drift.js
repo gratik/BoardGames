@@ -8,22 +8,23 @@ const HIGH = 6;
 const MAX_SHOTS = 2;
 const MAX_PULSE = 2;
 const SAFE_LEFT = 0;
-const SAFE_RIGHT = COLUMNS - 1;
+const SAFE_RIGHT = 20;
 const LOSE_LIMIT = 5;
 
 class SentinelDrift extends Machine {
     constructor(options) {
         super(options);
         this.waves = 0;
-        this.lost = 0;
         this.restart();
     }
 
     restart() {
+        this.offset = 0;
+        this.lost = 0;
         this.ship = { c: 5, r: 4 };
         this.shots = [];
         this.enemies = [];
-        this.civilians = [2, 5, 8].map((c) => ({ c }));
+        this.civilians = [2, 5, 8, 13, 18].map((c) => ({ c }));
         this.carry = null;
         this.bursts = [];
         this.pulse = MAX_PULSE;
@@ -48,7 +49,8 @@ class SentinelDrift extends Machine {
     }
 
     steer() {
-        this.ship.c = Math.max(0, Math.min(COLUMNS - 1, this.ship.c + this.stick.dx));
+        this.ship.c = Math.max(0, Math.min(SAFE_RIGHT, this.ship.c + this.stick.dx));
+        this.offset = Math.max(this.ship.c - COLUMNS + 1, Math.min(this.offset, this.ship.c));
         this.ship.r = Math.max(LOW, Math.min(HIGH, this.ship.r + this.stick.dy));
         this.pickOrDrop();
         this.collide();
@@ -118,8 +120,8 @@ class SentinelDrift extends Machine {
                 }
             } else {
                 if (e.r > LOW) e.r--;
-                e.c += e.c < Math.floor(COLUMNS / 2) ? -1 : 1;
-                e.c = Math.max(0, Math.min(COLUMNS - 1, e.c));
+                e.c += e.c < SAFE_RIGHT / 2 ? -1 : 1;
+                e.c = Math.max(0, Math.min(SAFE_RIGHT, e.c));
                 if (e.r === LOW && (e.c === SAFE_LEFT || e.c === SAFE_RIGHT)) {
                     this.lost++;
                     e.done = true;
@@ -127,18 +129,18 @@ class SentinelDrift extends Machine {
             }
         }
         this.enemies = this.enemies.filter((e) => !e.done);
-        if (this.lost >= LOSE_LIMIT) this.miss([`loss-${this.ship.c}`]);
+        if (this.lost >= LOSE_LIMIT) this.miss([`loss-${LOSE_LIMIT - 1}`]);
     }
 
     spawn() {
         const cap = Math.min(8, 3 + Math.floor(this.waves) + (this.mode === 'b' ? 1 : 0));
         while (this.enemies.length < cap && this.rng() < 0.68) {
-            const c = Math.floor(this.rng() * COLUMNS);
+            const c = Math.floor(this.rng() * (SAFE_RIGHT + 1));
             if (this.enemies.some((e) => e.c === c && e.r <= 1)) break;
             this.enemies.push({ c, r: 0, carry: false });
         }
         if (this.civilians.length < 2 && this.rng() < 0.4) {
-            const c = 1 + Math.floor(this.rng() * (COLUMNS - 2));
+            const c = 1 + Math.floor(this.rng() * (SAFE_RIGHT - 1));
             if (!this.civilians.some((x) => x.c === c)) this.civilians.push({ c });
         }
     }
@@ -163,25 +165,28 @@ class SentinelDrift extends Machine {
         if (this.grace > 0 || this.hold > 0) return;
         const hit = this.enemies.some((e) => e.c === this.ship.c && e.r === this.ship.r);
         if (!hit) return;
-        this.miss([`burst-${this.ship.c}-${this.ship.r}`]);
+        this.miss([`burst-${this.ship.c - this.offset}-${this.ship.r}`]);
     }
 
     burst(c, r) { this.bursts.push({ c, r, left: 250 }); }
 
     lit() {
+        const visible = ({ c }) => c >= this.offset && c < this.offset + COLUMNS;
         const flashing = this.grace > 0 && Math.floor(this.grace / 120) % 2 === 1;
         return [
+            ...(this.offset === 0 ? ['west'] : []),
+            ...(this.offset === SAFE_RIGHT - COLUMNS + 1 ? ['east'] : []),
             ...Array.from({ length: COLUMNS }, (_, c) => `horizon-${c}`),
             ...Array.from({ length: this.pulse }, (_, i) => `pulse-${i}`),
             ...Array.from({ length: Math.max(0, this.lives - 1) }, (_, i) => `life-${i}`),
             ...Array.from({ length: Math.min(this.lost, LOSE_LIMIT) }, (_, i) => `loss-${i}`),
             ...(this.pulseGlow > 0 ? Array.from({ length: COLUMNS }, (_, c) => `shieldflash-${c}`) : []),
-            ...(flashing || this.hold > 0 ? [] : [`ship-${this.ship.c}-${this.ship.r}`]),
-            ...(this.carry ? [`carry-${this.ship.c}-${Math.min(HIGH, this.ship.r + 1)}`] : []),
-            ...this.civilians.map((x) => `civilian-${x.c}-${HIGH}`),
-            ...this.enemies.map((e) => `enemy-${e.c}-${e.r}-${e.carry ? 'carry' : 'hunt'}`),
-            ...this.shots.filter((s) => s.r >= 0).map((s) => `shot-${s.c}-${s.r}`),
-            ...this.bursts.map((b) => `burst-${b.c}-${b.r}`),
+            ...(flashing || this.hold > 0 ? [] : [`ship-${this.ship.c - this.offset}-${this.ship.r}`]),
+            ...(this.carry ? [`carry-${this.ship.c - this.offset}-${Math.min(HIGH, this.ship.r + 1)}`] : []),
+            ...this.civilians.filter(visible).map((x) => `civilian-${x.c - this.offset}-${HIGH}`),
+            ...this.enemies.filter(visible).map((e) => `enemy-${e.c - this.offset}-${e.r}-${e.carry ? 'carry' : 'hunt'}`),
+            ...this.shots.filter(visible).filter((s) => s.r >= 0).map((s) => `shot-${s.c - this.offset}-${s.r}`),
+            ...this.bursts.filter(visible).map((b) => `burst-${b.c - this.offset}-${b.r}`),
         ];
     }
 
@@ -190,7 +195,7 @@ class SentinelDrift extends Machine {
         if (danger >= 3 && this.pulse > 0) return { dx: 0, dy: 0, drop: true };
 
         const target = this.carry
-            ? { c: this.ship.c < Math.floor(COLUMNS / 2) ? SAFE_LEFT : SAFE_RIGHT, r: LOW }
+            ? { c: this.ship.c < SAFE_RIGHT / 2 ? SAFE_LEFT : SAFE_RIGHT, r: LOW }
             : this.civilians.reduce((best, c) => (!best || Math.abs(c.c - this.ship.c) < Math.abs(best.c - this.ship.c) ? { c: c.c, r: HIGH } : best), null);
         if (!target) return { dx: 0, dy: 0, drop: false };
         const dx = Math.sign(target.c - this.ship.c);
@@ -200,7 +205,10 @@ class SentinelDrift extends Machine {
 }
 
 function places() {
-    const all = {};
+    const all = {
+        west: { colour: GREEN, d: 'M0-14H6V14H0Z', x: 10, y: 62 + LOW * 42 },
+        east: { colour: GREEN, d: 'M0-14H6V14H0Z', x: 472, y: 62 + LOW * 42 },
+    };
     for (let c = 0; c < COLUMNS; c++) {
         for (let r = 0; r < ROWS; r++) {
             const x = 36 + c * 42;
@@ -218,7 +226,7 @@ function places() {
     }
     Object.assign(all, digitPlaces(24, 6, 5, GREEN));
     for (let i = 0; i < MAX_PULSE; i++) all[`pulse-${i}`] = { colour: AMBER, d: 'M0-11L3-3 11 0 3 3 0 11-3 3-11 0-3-3Z', x: 252 + i * 26, y: 22 };
-    for (let i = 0; i < LOSE_LIMIT; i++) all[`loss-${i}`] = { colour: RED, d: 'M-16-3H16V3H-16Z', x: 32 + i * 24, y: 22 };
+    for (let i = 0; i < LOSE_LIMIT; i++) all[`loss-${i}`] = { colour: RED, d: 'M-6-3H6V3H-6Z', x: 150 + i * 18, y: 22 };
     for (let i = 0; i < 3; i++) all[`life-${i}`] = { colour: CYAN, d: 'M-17 10L-12 1-9-5-3-10H3L9-5 12 1 17 10 8 8 0 15-8 8ZM-3-3a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z', x: 440 - i * 46, y: 22 };
     return all;
 }
@@ -231,7 +239,7 @@ export default {
     how: [
         'Steer with the joystick in all four directions across the patrol band.',
         'Hold Fire to shoot raiders. Raiders carrying civilians are worth more points.',
-        'Touch a civilian on the lower lane to pick them up, then ferry them to either safe edge.',
+        'Touch a civilian on the lower lane to pick them up, then ferry them to a green beacon on the upper flight lane. Fly past the screen edge to scroll in either direction.',
         'Use Pulse to clear nearby raiders in emergencies. You get two each life.',
         'Lose too many civilians and you lose a life. You start with three lives, plus one extra at 1,000 points.',
     ],

@@ -156,7 +156,7 @@ public sealed partial class HomeViewModel
             _ => "No moves left"
         },
         _ when _engine.EncajeLoser() is var loser && loser != Player.None => $"{NameOf(loser)} loses",
-        var r when r.IsWin() && PlayOptions.Team(_engine.GameType) =>
+        var r when r.IsWin() && PlayOptions.Team(_engine.GameType, _engine.Board.Players) =>
             PhaseHint ?? $"{NameOf(r.Winner())} and {NameOf((Player)((int)r.Winner() + 2))} win",
         var r when r.IsWin() => _engine.WinnerNames(NameOf) is var who && who == NameOf(r.Winner()) ? $"{who} wins" : $"{who} win",
         _ => ""

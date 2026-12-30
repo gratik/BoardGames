@@ -12,6 +12,23 @@ namespace BoardGames.Tests.Core;
 /// <summary>Hanahuda: the sets, taking, partners, ending a round early, the target and the computer.</summary>
 public class HanahudaTests(ITestOutputHelper output)
 {
+    [Theory]
+    [InlineData(2, false)]
+    [InlineData(3, false)]
+    [InlineData(4, true)]
+    public void OnlyFourPlayersShareVictory(int seats, bool partners)
+    {
+        var engine = new Mock<IGameEngine>();
+        engine.SetupGet(e => e.Board).Returns(NewGame(seats).Board);
+        engine.SetupGet(e => e.GameType).Returns(GameType.Hanahuda);
+        engine.SetupGet(e => e.Result).Returns(GameResult.XWins);
+        Assert.Equal(partners, engine.Object.WonBy(Player.P3));
+        Assert.False(engine.Object.WonBy(Player.O));
+        Assert.Equal(partners ? "1 and 3" : "1", engine.Object.WinnerNames(p => ((int)p).ToString()));
+        Assert.Equal(partners, PlayOptions.Team(GameType.Hanahuda, seats));
+        Assert.Equal(!partners, PlayOptions.NightGame(GameCatalog.Get(GameType.Hanahuda), seats));
+    }
+
     private const Player P3 = (Player)3, P4 = (Player)4;
 
     private static (H Rules, Board Board) NewGame(int players = 2, int variant = 0, int seed = 7, int random = 1)

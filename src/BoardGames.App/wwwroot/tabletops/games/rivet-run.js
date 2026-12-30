@@ -30,6 +30,8 @@ class RivetRun extends Machine {
         this.wrenches = [];
         this.bursts = [];
         this.grace = GRACE;
+        this.jump = 0;
+        this.upHeld = false;
         this.alarmGlow = 0;
         this.reload = 0;
         this.charges = CHARGES;
@@ -40,7 +42,17 @@ class RivetRun extends Machine {
         return Math.max(130, base - this.round * 10);
     }
 
+    lean(dx, dy) {
+        if (dy >= 0) this.upHeld = false;
+        super.lean(dx, dy);
+    }
+
     passing(ms) {
+        if (this.jump > 0) {
+            this.jump = Math.max(0, this.jump - ms);
+            if (!this.jump) this.collide();
+            if (this.hold) return;
+        }
         this.grace = Math.max(0, this.grace - ms);
         this.alarmGlow = Math.max(0, this.alarmGlow - ms);
         this.reload = Math.max(0, this.reload - ms);
@@ -58,7 +70,11 @@ class RivetRun extends Machine {
 
     steer() {
         if (this.stick.dx) this.climber.c = Math.max(0, Math.min(COLUMNS - 1, this.climber.c + this.stick.dx));
-        if (this.stick.dy < 0) this.climbUp();
+        if (this.jump) return;
+        if (this.stick.dy < 0 && !this.upHeld) {
+            this.upHeld = true;
+            this.climbUp();
+        }
         if (this.stick.dy > 0) this.climbDown();
         this.collide();
     }
@@ -66,6 +82,7 @@ class RivetRun extends Machine {
     climbUp() {
         const ladder = LADDER_AT.get(`${this.climber.c}:${this.climber.r}`);
         if (ladder) this.climber.r = ladder.to;
+        else if (this.climber.r > 0) this.jump = 420;
     }
 
     climbDown() {
@@ -123,9 +140,9 @@ class RivetRun extends Machine {
     moveBarrels() {
         for (const b of this.barrels) {
             if (this.rng() < 0.35) {
-                const down = LADDER_AT.get(`${b.c}:${b.r}`);
+                const down = LADDER_DOWN.get(`${b.c}:${b.r}`);
                 if (down) {
-                    b.r = down.to;
+                    b.r = down.from;
                     b.dir *= -1;
                     continue;
                 }
@@ -158,7 +175,7 @@ class RivetRun extends Machine {
     }
 
     collide() {
-        if (this.grace > 0 || this.hold > 0) return;
+        if (this.jump || this.grace > 0 || this.hold > 0) return;
         if (!this.barrels.some((b) => b.c === this.climber.c && b.r === this.climber.r)) return;
         this.miss([`burst-${this.climber.c}-${this.climber.r}`]);
     }
@@ -175,7 +192,7 @@ class RivetRun extends Machine {
             ...(this.alarmGlow > 0 ? Array.from({ length: COLUMNS }, (_, c) => `alarmflash-${c}`) : []),
             ...Array.from({ length: this.charges }, (_, i) => `charge-${i}`),
             ...Array.from({ length: Math.max(0, this.lives - 1) }, (_, i) => `life-${i}`),
-            ...(flashing || this.hold > 0 ? [] : [`climber-${this.climber.c}-${this.climber.r}`]),
+            ...(flashing || this.hold > 0 ? [] : [`climber-${this.climber.c}-${this.climber.r - (this.jump ? 1 : 0)}`]),
             ...this.barrels.map((b) => `barrel-${b.c}-${b.r}`),
             ...this.wrenches.filter((w) => w.r >= 0).map((w) => `wrench-${w.c}-${w.r}`),
             ...this.bursts.map((b) => `burst-${b.c}-${b.r}`),
@@ -236,7 +253,7 @@ export default {
     tagline: 'Climb the girders, dodge the barrels, ring the beacon, and start again faster.',
     like: { name: 'Crazy Kong', year: 1982 },
     how: [
-        'Use the joystick to move along girders. Push up or down on marked ladders to climb between levels.',
+        'Use the joystick to move along girders. Push up or down on marked ladders to climb between levels. Tap up away from a ladder on the lower girders to jump over barrels.',
         'Hold Fire to throw wrenches up the screen. A hit knocks out a barrel.',
         'Press Alarm to clear nearby danger. You get two alarms each life.',
         'Reach the top beacon to score a stage bonus and reset for a faster round.',

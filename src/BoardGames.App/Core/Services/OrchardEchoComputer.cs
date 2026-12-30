@@ -67,7 +67,7 @@ public sealed partial class OrchardEchoRules
             : open.Where(i => Colour(b,i)==team).SelectMany(i => Links[Word(b,i)].Keys).Distinct();
         double best = double.NegativeInfinity;
         GameAction? choice = null;
-        foreach (string clue in candidates.Where(c => Allowed(b,c)))
+        foreach (string clue in candidates.Where(c => WordList.Contains(c) && Allowed(b,c)))
         {
             int[] suits = Suits.GetOrAdd(clue, static c => [.. Words.Select(w => Affinity(w,c))]);
             var linked = open.Select(i => (Colour: Colour(b,i), Weight: suits[b.GetCount(i)-1])).Where(x => x.Weight>0).ToArray();
@@ -108,12 +108,12 @@ public sealed partial class OrchardEchoRules
         foreach (int i in Open(view))
         {
             string word = Word(view,i);
-            int now = Affinity(word,WordList.Words[view.GetCount(Current(view))]);
+            int now = Affinity(word,ClueAt(view, Current(view)));
             int score = n == 0 ? -now : guesses < n ? now : 0;
             if (level is Difficulty.Hard) // only Hard goes back to an earlier clue with words still to find
                 for (int j = Current(view)-4; j >= Log; j -= 4)
                     if (view.GetCount(j+1)>0)
-                        score = Math.Max(score, Affinity(word,WordList.Words[view.GetCount(j)])-2);
+                        score = Math.Max(score, Affinity(word,ClueAt(view, j))-2);
             if (target < 0 || score > best) (target,best) = (i,score);
         }
         return guesses > 0 && best < Enough ? Encode(Stop,0) : Encode(-1,target);

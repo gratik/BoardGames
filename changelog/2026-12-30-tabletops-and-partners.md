@@ -1,0 +1,5 @@
+- New: Play High Noon Lane against a friend on one keyboard or touchscreen. First to three hits wins.
+- Better: Fly in both directions through a wider Sentinel Drift rescue zone and look for green landing beacons.
+- Fixed: Jump over barrels in Rivet Run. Barrels now roll down ladders.
+- Fixed: Both winning partners get credit in four-player Hanahuda.
+- New: Give Orchard Echo clues outside the dictionary using 3 to 16 letters.

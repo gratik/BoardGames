@@ -57,7 +57,7 @@ await Parallel.ForEachAsync(setups, async (setup, _) =>
             break;
         }
     }
-    int sides = PlayOptions.Team(game.Type) ? 2 : seats.Length;
+    int sides = PlayOptions.Team(game.Type, seats.Length) ? 2 : seats.Length;
     // A crew wins or loses together, so there is no fair share: Easy and Hard are measured against Medium's own rate.
     bool crew = GameCatalog.Cooperative(game.Type, setup.Config.Variant);
     var b = rows[0];
@@ -213,7 +213,8 @@ sealed class Tally(Difficulty level, Player seat)
         var winner = t.Result == GameResult.SharedWin ? seat : t.Result.Winner();
         if (t.Result == GameResult.InProgress) Unfinished++;
         else if (t.Result == GameResult.Draw) Draws++;
-        else if (winner == seat || PlayOptions.Team(setup.Game.Type) && (int)winner % 2 == (int)seat % 2) Wins++;
+        else if (winner != Player.None && (winner == seat ||
+            PlayOptions.Team(setup.Game.Type, setup.Config.Players) && (int)winner % 2 == (int)seat % 2)) Wins++;
     }
 
     public override string ToString() =>

@@ -83,3 +83,24 @@
     .arcade { position: absolute; right: 14px; bottom: 60px; gap: 0.5rem; }
     .big { width: 72px; height: 72px; }
 }
+
+.duelist, [data-duel] .deck .stick, [data-duel] .deck .arcade { display: none; }
+[data-duel] .deck { grid-template-columns: 1fr; gap: .6rem; }
+[data-duel] .duelist {
+    display: grid;
+    grid-template-columns: 4rem repeat(3, 1fr);
+    align-items: center;
+    gap: .5rem;
+    color: #5ff5e4;
+}
+[data-duel] .duelist + .duelist { color: #ffca62; }
+.duelist button {
+    min-height: 44px;
+    border-radius: 12px;
+    color: #17191b;
+    background-color: #5ff5e4;
+    touch-action: none;
+    font: bold 1.2rem system-ui;
+}
+.duelist + .duelist button { background-color: #ffca62; }
+.duelist button:active { transform: translateY(2px); }

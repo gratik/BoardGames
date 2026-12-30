@@ -47,7 +47,7 @@ public sealed partial class OrchardEchoRules
     private static IEnumerable<(int Cell, Player Picker, string Word, int Number)> History(Board b)
     {
         for (int j=Log;j<=Current(b);j+=2)
-            yield return (j,(Player)(b.GetCount(j+1)/10%10),WordList.Words[b.GetCount(j)],b.GetCount(j+1)%10);
+            yield return (j,(Player)(b.GetCount(j+1)/10%10),ClueAt(b, j),b.GetCount(j+1)%10);
     }
 
     public static IEnumerable<string> CluesFor(Board b, Player p) =>
@@ -64,7 +64,7 @@ public sealed partial class OrchardEchoRules
         if (Giving(b,p))
         {
             b.SetCount(Turns,TurnCount(b)+1);
-            b.SetCount(Current(b),Id(from,to));
+            RecordClue(b, from, to);
             b.SetCount(Current(b)+1,10*(int)other+to%11);
             b.SetCount(Number,to%11);
             b.SetCount(Guesses,0);

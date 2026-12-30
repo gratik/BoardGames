@@ -3,7 +3,8 @@ namespace BoardGames.App.Core.Models;
 /// <summary>Editorial play-time bands, in minutes. These are estimates for a casual table.</summary>
 public static class PlayOptions
 {
-    public static bool Team(GameType game) => game is GameType.Whist or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.OrchardEcho;
+    public static bool Team(GameType game, int seats) => game is GameType.Whist or GameType.Spades or GameType.Baloot or GameType.Belot or GameType.OrchardEcho
+        || game == GameType.Hanahuda && seats == 4;
     public static bool Fits(GameDescriptor g, int seats) => seats == 0 || (g.Solo ? seats == 1 : g.SupportedPlayerCounts.Contains(seats));
     public static bool Simple(GameType g) => g is GameType.TicTacToe or GameType.ConnectFour or GameType.Othello
         or GameType.Concentration or GameType.Nim or GameType.SnakesAndLadders or GameType.Goose or GameType.Ludo
@@ -30,7 +31,7 @@ public static class PlayOptions
         Enumerable.Range(0, g.Variants?.Count ?? 1).FirstOrDefault(v => Minutes(g.Type, v) <= minutes, -1);
 
     public static bool NightGame(GameDescriptor g, int seats) =>
-        !g.Solo && !GameCatalog.IsHosted(g.Type) && Fits(g, seats) && !Team(g.Type) && g.Type != GameType.CodeBreaker && !GameCatalog.Cooperative(g.Type);
+        !g.Solo && !GameCatalog.IsHosted(g.Type) && Fits(g, seats) && !Team(g.Type, seats) && g.Type != GameType.CodeBreaker && !GameCatalog.Cooperative(g.Type);
 }
 
 /// <summary>Points follow people as seats rotate. A drawn round is shared equally.</summary>

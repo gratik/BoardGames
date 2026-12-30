@@ -29,6 +29,28 @@ public class OrchardEchoTests(Xunit.Abstractions.ITestOutputHelper output)
         rules.ExecuteMove(b,a.From,a.To,R.ToAct(b));
     }
 
+    [Theory]
+    [InlineData(4, 0, "quorvex")]
+    [InlineData(2, 1, "quorvexquorvexzz")]
+    public async Task CustomCluesSurviveReplay(int seats, int variant, string word)
+    {
+        var config = new BoardConfiguration(R.Size, R.Size) { Players = seats, Variant = variant };
+        var e = new GameEngine(Mock.Of<IAiPlayer>(), [new TicTacToeRules(), rules], NullLogger<GameEngine>.Instance);
+        await e.StartGame(rules.Type, GameMode.PvP, Difficulty.Hard, config);
+        await e.HumanMove(R.DealFrom + 7, 143);
+        Assert.False(WordList.Contains(word));
+        foreach (var action in R.ClueMoves(word, 2))
+        {
+            Assert.Equal(0, R.TurnCount(e.Board));
+            await e.HumanMove(action.From, action.To);
+        }
+        Assert.Equal(1, R.TurnCount(e.Board));
+        Assert.Equal(word, R.ClueInPlay(e.Board.Clone()));
+        await e.RestoreGame(rules.Type, GameMode.Online, Difficulty.Hard, config, e.MoveHistory.ToArray());
+        Assert.Equal(word, R.ClueInPlay(e.Board));
+        if (seats == 2) Assert.Contains(word + " 2", R.CluesFor(e.Board, e.CurrentPlayer));
+    }
+
     [Fact]
     public void Vocabulary()
     {

@@ -173,6 +173,15 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         var errors = new List<string>();
         page.PageError += (_, e) => errors.Add(e);
         page.Console += (_, m) => { if (m.Type == "error") errors.Add(m.Text); };
+        await page.Clock.InstallAsync();
+        async Task ExpectSprite(string sprite)
+        {
+            // During the initial shield the sprite blinks off for 120 ms.
+            var visible = page.Locator($"body[data-state=playing][data-lit~={sprite}]");
+            for (int i = 0; i < 12 && !await visible.IsVisibleAsync(); i++)
+                await page.Clock.RunForAsync(16);
+            Assert.True(await visible.IsVisibleAsync(), $"Expected {sprite}, saw {await page.Locator("body").GetAttributeAsync("data-lit")}");
+        }
         foreach (var game in BoardGames.App.Core.Handhelds.HandheldCatalog.Tabletops)
         {
             await page.GotoAsync($"{_baseUrl}/{game.Url}");
@@ -180,8 +189,12 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             Assert.Equal(game.Name, await page.Locator("#name").InnerTextAsync());
             Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"), game.Name);
 
+            // Keep the 120 ms key repeat independent of the speed of the CI browser.
+            var now = await page.EvaluateAsync<long>("Date.now()");
+            await page.Clock.PauseAtAsync(DateTimeOffset.FromUnixTimeMilliseconds(now + 1000).UtcDateTime);
             // The joystick, leant to the right, moves the player; a key brings it back.
             await page.Locator("#game-a").TapAsync();
+            await page.Clock.RunForAsync(32);
             // Where the player starts, as far right as they go, one step back, and what the second button lights.
             var (start, right, back, second) = game.Id switch
             {
@@ -195,19 +208,32 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
                 "high-noon-lane" => ("gunslinger-1-4", "gunslinger-8-4", "gunslinger-7-4", "rollflash-"),
                 _ => throw new InvalidOperationException($"Say how {game.Name} starts."),
             };
-            await page.Locator($"body[data-state=playing][data-lit~={start}]").WaitForAsync();
+            await ExpectSprite(start);
             var stick = (await page.Locator("#stick").BoundingBoxAsync())!;
             await page.Mouse.MoveAsync(stick.X + stick.Width / 2, stick.Y + stick.Height / 2);
             await page.Mouse.DownAsync();
             await page.Mouse.MoveAsync(stick.X + stick.Width * 0.9f, stick.Y + stick.Height / 2);
-            await page.Locator($"body[data-lit~={right}]").WaitForAsync();
+            await page.Clock.RunForAsync(1056);
+            await ExpectSprite(right);
             await page.Mouse.UpAsync();
             await page.Keyboard.PressAsync("ArrowLeft");
-            await page.Locator($"body[data-lit~={back}]").WaitForAsync();
+            await page.Clock.RunForAsync(32);
+            await ExpectSprite(back);
             await page.Locator("#drop").TapAsync();
+            await page.Clock.RunForAsync(32);
             await page.Locator($"body[data-lit*={second}]").WaitForAsync();
             await page.Keyboard.PressAsync("p");
             await page.Locator("body[data-state=paused]").WaitForAsync();
+            if (game.Id == "high-noon-lane")
+            {
+                await page.Locator("#game-duel").TapAsync();
+                await page.Keyboard.PressAsync("ArrowRight");
+                await page.Locator("[data-action=left2]").TapAsync();
+                await page.Clock.RunForAsync(32);
+                await page.Locator("body[data-lit~=gunslinger-2-4][data-lit~=bandit-6-0]").WaitForAsync();
+                Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"));
+            }
+            await page.Clock.ResumeAsync();
         }
         Assert.Empty(errors);
     }

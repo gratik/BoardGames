@@ -26,10 +26,10 @@ public static class Victory
 
     private static IEnumerable<Player> Winners(IGameEngine engine) =>
         engine.Result.Winner() is var w && w == Player.None ? []
-        : !PlayOptions.Team(engine.GameType) && engine.Rules is not IPartnerships ? [w]
+        : engine.Board is null || !PlayOptions.Team(engine.GameType, engine.Board.Players) && engine.Rules is not IPartnerships ? [w]
         : PlayerTurns.InPlay(engine.Board.Players).Where(p => WonBy(engine, p));
 
     private static bool Together(IGameEngine engine, Player a, Player b) =>
-        PlayOptions.Team(engine.GameType) ? (int)a % 2 == (int)b % 2
+        engine.Board is null ? false : PlayOptions.Team(engine.GameType, engine.Board.Players) ? (int)a % 2 == (int)b % 2
         : engine.Rules is IPartnerships partners && partners.ArePartners(engine.Board, a, b);
 }

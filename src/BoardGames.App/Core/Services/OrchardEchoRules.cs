@@ -28,7 +28,7 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
     public static int TurnCount(Board b) => b.GetCount(Turns);
     private static int Current(Board b) => Log + 2 * (TurnCount(b) - 1);
     /// <summary>The clue in play, or null before the first. Everyone hears it.</summary>
-    public static string? ClueInPlay(Board b) => TurnCount(b) == 0 || Together(b) && !Picking(b) ? null : WordList.Words[b.GetCount(Current(b))];
+    public static string? ClueInPlay(Board b) => TurnCount(b) == 0 || Together(b) && !Picking(b) ? null : ClueAt(b, Current(b));
     public const int ClueCell = Number;
     public static string Mark(int k) => k switch { 1 => "Apple", 2 => "Pear", 3 => "Leaf", 4 => "Frost", _ => "" };
 
@@ -54,6 +54,7 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
     public Board SeenBy(Board board, Player viewer)
     {
         var copy = board.Clone();
+        copy.SetText(Number, ""); // unsubmitted clue fragments stay private
         if (Together(board)) return PartnerView(board, copy, viewer);
         if (Guide(viewer) && StageOf(board) == Stage.Playing)
             foreach (int i in Open(board)) copy.SetCount(i, board.GetCount(i) + Colour(board,i) * 1000);
@@ -92,7 +93,7 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
     public static bool Allowed(Board b, string clue) =>
         Legal(b, clue) && !Open(b).Any(i => OtherForms.TryGetValue(Word(b, i), out var forms) && forms.Contains(clue));
 
-    public static bool Legal(Board b, string clue) => WordList.Contains(clue) && !Open(b).Any(i =>
+    public static bool Legal(Board b, string clue) => IsWord(clue) && !Open(b).Any(i =>
     {
         string w = Word(b,i);
         return w.Contains(clue, StringComparison.Ordinal) || clue.Contains(w, StringComparison.Ordinal) || Root(w) == Root(clue);
@@ -108,7 +109,13 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
     private static int Id(int from, int to) => (from - 1000) * 10 + to / 11;
     protected override IEnumerable<int> SkillDestinations(Board b, Player p, int from)
     {
-        if (!Giving(b,p) || from < 1000 || from >= Stop) yield break;
+        if (!Giving(b,p)) yield break;
+        if (from >= StartWord)
+        {
+            foreach (int destination in CustomDestinations(b, from)) yield return destination;
+            yield break;
+        }
+        if (from < 1000 || from >= Stop) yield break;
         for (int d = 0; d < 110; d += 11)
             if (Id(from,d) < WordList.Count && (Together(b) ? Allowed(b, WordList.Words[Id(from,d)]) : Legal(b, WordList.Words[Id(from,d)])))
                 for (int n = 0; n <= (Together(b) ? 9 : Unlimited); n++) yield return d+n;
@@ -128,11 +135,16 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
 
     protected override void Play(Board b, int from, int to, Player p)
     {
+        if (from is >= StartWord and < SubmitWord)
+        {
+            b.SetText(Number, Draft(b, from, to));
+            return;
+        }
         if (Together(b)) { PartnerMove(b,from,to,p); return; }
         if (Giving(b,p))
         {
             b.SetCount(Turns, TurnCount(b)+1);
-            b.SetCount(Current(b), Id(from,to));
+            RecordClue(b, from, to);
             b.SetCount(Current(b)+1, to%11);
             b.SetCount(Number,to%11);
             b.SetCount(Guesses,0);
@@ -174,10 +186,12 @@ public sealed partial class OrchardEchoRules(Random random) : TableGame(random),
     public static string Amount(int n) => n == Unlimited ? "∞" : n.ToString();
     protected override string Hint(Board b, Player p, Func<Player,string> name) =>
         Together(b) ? PartnerHint(b,p,name) : Guide(p) ? $"Give one clue for {Mark((int)p)}." :
-        $"{Mark((int)Team(p))} · {WordList.Words[b.GetCount(Current(b))]} {Amount(b.GetCount(Number))} · Tap a word" +
+        $"{Mark((int)Team(p))} · {ClueAt(b, Current(b))} {Amount(b.GetCount(Number))} · Tap a word" +
         (b.GetCount(Guesses)>0 ? " or stop." : ".");
     public override string Describe(Board before, Board after, int from, int to, Player mover) =>
-        from >= DealFrom ? "Dealt the orchard" : Together(after) ? PartnerDescription(after,from,to,mover) : from == Stop ? "Stopped" : from == -1 ?
+        from >= DealFrom ? "Dealt the orchard" :
+        from is >= StartWord and < SubmitWord ? "Writing a clue" :
+        from is >= SubmitWord and <= SubmitWord + 16 ? $"{ClueInPlay(after)} {Amount(to)}" : Together(after) ? PartnerDescription(after,from,to,mover) : from == Stop ? "Stopped" : from == -1 ?
         $"{Word(after,to)} · {Mark(after.GetCount(to)/1000)}" : $"{WordList.Words[Id(from,to)]} {Amount(to%11)}";
     public override string Label(int cell,int size,Player owner,PieceType piece,int count,bool visible) =>
         !Tiles.Contains(cell) || count == 0 ? "" : $"{Words[count%1000-1]} {Mark(count/1000%10) + LeafLabel(count)} {(piece==PieceType.Queen ? "picked" : "")}".Trim();

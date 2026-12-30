@@ -61,7 +61,7 @@
         </form>
         @if (invalid)
         {
-            <div role="alert">Use a dictionary word that isn't an open word, part of one or another form of one.</div>
+            <div role="alert">Use one word of 3 to 16 letters (A–Z) that isn't an open word, part of one or another form of one.</div>
         }
     }
 }
@@ -73,15 +73,21 @@
     [Parameter] public EventCallback<GameAction> OnAction { get; set; }
     private int number = 1;
     private string word = "";
-    private bool invalid;
+    private bool invalid, submitting;
     private int Found(int k) => R.Tiles.Count(i => Board.GetPiece(i)==PieceType.Queen && Board.GetCount(i)/1000==k);
     private async Task Submit()
     {
         string clue = word.Trim().ToLowerInvariant();
         invalid = R.Together(Board) && number==R.Unlimited || !R.Allowed(Board,clue);
-        if (invalid || !CanGive) return;
-        word = "";
-        await OnAction.InvokeAsync(R.Clue(clue,number));
-        number = 1;
+        if (invalid || !CanGive || submitting) return;
+        submitting = true;
+        try
+        {
+            foreach (var action in R.ClueMoves(clue, number))
+                await OnAction.InvokeAsync(action);
+            word = "";
+            number = 1;
+        }
+        finally { submitting = false; }
     }
 }

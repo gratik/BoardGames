@@ -381,7 +381,7 @@ else
                             GameMode.PvP when ViewModel.Engine.Result == GameResult.InProgress => ViewModel.Engine.CurrentPlayer,
                             _ => Player.None
                         })"
-                        Outcome="@(ViewModel.Engine.Result != GameResult.InProgress && (ViewModel.IsSolo || PlayOptions.Team(ViewModel.SelectedGame)) ? ViewModel.ResultTitle : null)" Engine="ViewModel.Engine" Held="ViewModel.ResultHeld" Solo="ViewModel.IsSolo" IsAiThinking="@ViewModel.IsAiThinking" PlayerXName="@ViewModel.PlayerXName" PlayerOName="@ViewModel.PlayerOName" PlayerXColor="@ViewModel.PlayerXColor" PlayerOColor="@ViewModel.PlayerOColor" TraditionalStones="@ViewModel.Graphics.TraditionalStones" Players="ViewModel.PlayersInPlay" />
+                        Outcome="@(ViewModel.Engine.Result != GameResult.InProgress && (ViewModel.IsSolo || PlayOptions.Team(ViewModel.SelectedGame, ViewModel.Engine.Board.Players)) ? ViewModel.ResultTitle : null)" Engine="ViewModel.Engine" Held="ViewModel.ResultHeld" Solo="ViewModel.IsSolo" IsAiThinking="@ViewModel.IsAiThinking" PlayerXName="@ViewModel.PlayerXName" PlayerOName="@ViewModel.PlayerOName" PlayerXColor="@ViewModel.PlayerXColor" PlayerOColor="@ViewModel.PlayerOColor" TraditionalStones="@ViewModel.Graphics.TraditionalStones" Players="ViewModel.PlayersInPlay" />
             @if (ViewModel.ActivePersonality is { } persona && ViewModel.Banter is { } banterLine)
             {
                 <p class="banter" aria-live="polite"><span class="banter-face" aria-hidden="true">@persona.Icon</span> <strong>@persona.Name:</strong> “@banterLine”</p>

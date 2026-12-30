@@ -15,6 +15,12 @@ public sealed class Board
     private readonly PieceType[] _pieces;
     private readonly int[] _counts;
     private ImmutableHashSet<string> _seen = [];
+    private ImmutableDictionary<int, string> _text = ImmutableDictionary<int, string>.Empty;
+
+    // Free-text table entries are rebuilt from moves and shared immutably by snapshots.
+    internal string TextAt(int cell) => _text.GetValueOrDefault(cell, "");
+    internal void SetText(int cell, string text) =>
+        _text = text.Length == 0 ? _text.Remove(cell) : _text.SetItem(cell, text);
 
     /// <summary>Initialises an empty board with the default 3×3 configuration.</summary>
     public Board() : this(BoardConfiguration.Default)
@@ -124,7 +130,7 @@ public sealed class Board
     }
 
     /// <summary>Creates a deep copy of this board.</summary>
-    public Board Clone() => new(_cells, _pieces, _counts, Size, Depth, WinLength, Players, Variant, Komi) { _seen = _seen };
+    public Board Clone() => new(_cells, _pieces, _counts, Size, Depth, WinLength, Players, Variant, Komi) { _seen = _seen, _text = _text };
 
     // Positions the game has been through, for rules that forbid going back to one (Bagh Chal). Rebuilt
     // with everything else when the moves are replayed.

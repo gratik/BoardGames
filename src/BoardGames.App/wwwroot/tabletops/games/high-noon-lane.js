@@ -200,12 +200,97 @@ function places() {
     return all;
 }
 
+class Duel extends Machine {
+    constructor(options) {
+        super(options);
+        this.points = [0, 0];
+        this.held = new Set();
+        this.resetRound();
+    }
+
+    resetRound() {
+        this.columns = [1, 7];
+        this.shots = [];
+        this.reload = [0, 0];
+        this.rest = 0;
+        this.timers = {};
+    }
+
+    get message() {
+        const [a, b] = this.points;
+        return 'Blue ' + a + ' / Gold ' + b + (this.over
+            ? (a > b ? ' — Blue wins!' : ' — Gold wins!')
+            : this.rest && this.tie ? ' — Draw, replay the round.' : ' — First to 3');
+    }
+
+    control(action, down) {
+        if (!down) return this.held.delete(action);
+        if (this.held.has(action) || this.over) return;
+        this.held.add(action);
+        if (this.rest) return;
+        const i = Number(action.at(-1)) - 1;
+        if (action.startsWith('fire')) this.fire(i);
+        else {
+            this.move(i);
+            this.timers['step' + i] = 0;
+        }
+    }
+
+    move(i) {
+        const dx = Number(this.held.has('right' + (i + 1))) - Number(this.held.has('left' + (i + 1)));
+        this.columns[i] = Math.max(0, Math.min(COLUMNS - 1, this.columns[i] + dx));
+    }
+
+    fire(i) {
+        if (this.reload[i]) return;
+        this.reload[i] = 480;
+        this.shots.push({ i, c: this.columns[i], r: i ? 0 : FLOOR, age: 0 });
+        this.sounds.push('shot');
+    }
+
+    update(ms) {
+        if (this.over) return;
+        if (this.rest) {
+            this.rest -= ms;
+            if (this.rest <= 0) this.resetRound();
+            return;
+        }
+        for (const i of [0, 1]) {
+            this.every('step' + i, 140, ms, () => this.move(i));
+            this.reload[i] = Math.max(0, this.reload[i] - ms);
+            if (this.held.has('fire' + (i + 1))) this.fire(i);
+        }
+        // Resolve both lanes together so simultaneous hits never favour the first player.
+        const hits = new Set();
+        this.shots = this.shots.filter(s => {
+            s.age += ms;
+            const steps = Math.floor(s.age / 90);
+            s.r = s.i ? steps : FLOOR - steps;
+            if (steps < FLOOR) return true;
+            if (this.columns[1 - s.i] === s.c) hits.add(s.i);
+            return false;
+        });
+        if (!hits.size) return;
+        this.tie = hits.size === 2;
+        if (!this.tie) for (const i of hits) this.points[i]++;
+        this.rest = 800;
+        this.over = this.points.includes(3);
+        this.sounds.push(this.over ? 'over' : 'point');
+    }
+
+    lit() {
+        return [`gunslinger-${this.columns[0]}-${FLOOR}`, `bandit-${this.columns[1]}-0`,
+            ...this.shots.map(s => `${s.i ? 'enemyshot' : 'shot'}-${s.c}-${s.r}`)];
+    }
+}
+
 export default {
     id: 'high-noon-lane',
     name: 'High Noon Lane',
     tagline: 'Sidestep, fire first, and outlast the saloon-line shootout.',
     like: { name: 'Gunfighter', year: 1980 },
     how: [
+        'Duel is for two players on one device. Blue uses the arrows and Space, Gold uses A, D and F. First to three hits wins. Simultaneous hits draw the round.',
         'Move left and right with the joystick across the street.',
         'Hold Fire to shoot up the lane. Sharpshooters are worth more than bandits.',
         'Press Roll for a quick dodge that clears nearby incoming shots. You get two each life.',
@@ -214,11 +299,11 @@ export default {
     ],
     drops: ['Roll', 'dodges and clears nearby shots'],
     scores: 'Survival 90 each beat. Bandit 60. Sharpshooter 90. Roll clear 45. Extra life at 1,000.',
-    games: { a: 'Skill 1', b: 'Skill 2' },
+    games: { a: 'Skill 1', b: 'Skill 2', duel: 'Duel' },
     digits: 5,
     number: (n) => number(n, 5),
     still: ['gunslinger-1-4', 'bandit-3-1', 'sharpshooter-6-1', 'shot-1-3', 'enemyshot-5-3', 'burst-4-2',
         ...Array.from({ length: COLUMNS }, (_, c) => `lane-${c}`), 'roll-0', 'roll-1', 'life-0', 'life-1'],
-    create: (options) => new HighNoonLane(options),
+    create: (options) => options.mode === 'duel' ? new Duel(options) : new HighNoonLane(options),
     places,
 };

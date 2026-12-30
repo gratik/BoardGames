@@ -30,6 +30,8 @@ function say(text) { $('#status').textContent = text; }
 
 function refresh() {
     document.body.dataset.state = state;
+    document.body.toggleAttribute('data-duel', game.mode === 'duel');
+    $('#game-duel').setAttribute('aria-pressed', String(game.mode === 'duel'));
     for (const mode of ['a', 'b']) {
         $(`#best-${mode}`).textContent = best(machine.id, mode);
         $(`#game-${mode}`).setAttribute('aria-pressed', String(state !== 'demo' && lastMode === mode));
@@ -42,6 +44,7 @@ function refresh() {
 
 function letGo() {
     held.clear();
+    game?.held?.clear();
     game?.lean(0, 0);
     if (game) game.firing = false;
     knob(0, 0);
@@ -75,6 +78,11 @@ function pause() {
 
 function finish() {
     state = 'over';
+    if (game.mode === 'duel') {
+        say(game.message);
+        refresh();
+        return;
+    }
     const record = keep(machine.id, lastMode, game.score);
     say(`Game over: ${game.score} points${record ? ', your best yet!' : '.'} Press ${machine.games[lastMode]} to play again.`);
     refresh();
@@ -101,7 +109,9 @@ function showOff(ms) {
 
 function draw() {
     const flash = game.hold > 0 && Math.floor(game.hold / 150) % 2 === 0;
-    const lit = [...machine.number(game.score), ...game.lit(), ...(game.over || flash ? game.missed : [])];
+    const duel = game.mode === 'duel';
+    if (duel && state === 'playing' && $('#status').textContent !== game.message) say(game.message);
+    const lit = [...(duel ? [] : machine.number(game.score)), ...game.lit(), ...(game.over || flash ? game.missed : [])];
     display.show(lit);
     document.body.dataset.lit = lit.join(' '); // a canvas can't be asked what it shows; the browser test asks here
 }
@@ -133,7 +143,7 @@ function joystick() {
         const far = Math.hypot(x, y);
         const most = box.width * 0.27;
         const way = (n) => (far > box.width * 0.11 && Math.abs(n) > far * 0.42 ? Math.sign(n) : 0);
-        if (state === 'playing') game.lean(way(x), way(y));
+        if (state === 'playing' && game.mode !== 'duel') game.lean(way(x), way(y));
         if (far > most) { x *= most / far; y *= most / far; }
         knob(x, y);
     };
@@ -173,6 +183,9 @@ function bigButton(button) {
 }
 
 function keys() {
+    const actions = new Map(Object.entries({
+        ArrowLeft: 'left1', ArrowRight: 'right1', ' ': 'fire1', a: 'left2', d: 'right2', f: 'fire2',
+    }));
     const steer = () => {
         const sum = (i) => Math.sign([...held].reduce((n, key) => n + STEER[key][i], 0));
         const [dx, dy] = [sum(0), sum(1)];
@@ -184,7 +197,11 @@ function keys() {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const key = named(e);
         const onButton = e.target.closest('button, a');
-        if (state === 'playing' && key in STEER) {
+        if (state === 'playing' && game.mode === 'duel' && (key in STEER || actions.has(key) || DROP.includes(key))) {
+            if (onButton && (key === ' ' || key === 'Enter')) return;
+            e.preventDefault();
+            if (!e.repeat && actions.has(key)) game.control(actions.get(key), true);
+        } else if (state === 'playing' && key in STEER) {
             e.preventDefault();
             if (!e.repeat) { held.add(key); steer(); }
         } else if (FIRE.includes(key) || DROP.includes(key)) {
@@ -202,6 +219,10 @@ function keys() {
     });
     addEventListener('keyup', (e) => {
         const key = named(e);
+        if (game.mode === 'duel') {
+            if (actions.has(key)) game.control(actions.get(key), false);
+            return;
+        }
         if (held.delete(key)) steer();
         if (FIRE.includes(key)) press('fire', false);
         if (DROP.includes(key)) press('drop', false);
@@ -220,6 +241,25 @@ function build() {
     for (const mode of ['a', 'b']) {
         $(`#label-${mode}`).textContent = $(`#game-${mode}`).textContent = machine.games[mode];
         $(`#game-${mode}`).addEventListener('click', () => start(mode));
+    }
+    if (machine.games.duel) {
+        $('#game-duel').hidden = false;
+        $('#game-duel').addEventListener('click', () => start('duel'));
+        for (const button of document.querySelectorAll('.duelist button')) {
+            const input = down => {
+                if (state === 'playing' && game.mode === 'duel') game.control(button.dataset.action, down);
+            };
+            button.addEventListener('pointerdown', e => {
+                e.preventDefault();
+                button.setPointerCapture(e.pointerId);
+                input(true);
+            });
+            for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
+                button.addEventListener(event, () => input(false));
+            button.addEventListener('click', e => {
+                if (!e.detail) { input(true); input(false); }
+            });
+        }
     }
     const canvas = $('#screen');
     canvas.setAttribute('aria-label', `${machine.name}, the game's display`);

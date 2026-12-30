@@ -41,8 +41,10 @@ public class OnlineTableTests
         Assert.True(await room.MoveAsync(seat, move / 10000 - 1, move % 10000));
     }
 
-    [Fact]
-    public async Task OrchardPartnersSeeOnlyTheirOwnKeyThroughoutAnOnlineTurn()
+    [Theory]
+    [InlineData("harmony")]
+    [InlineData("quorvex")]
+    public async Task OrchardPartnersSeeOnlyTheirOwnKeyThroughoutAnOnlineTurn(string word)
     {
         var rooms = new OnlineRoomService(Scopes());
         var config = new BoardConfiguration(12,12) { Players = 2, Variant = 1 };
@@ -51,16 +53,19 @@ public class OnlineTableTests
         rooms.Join(room.Code, "cat", "Cat", "c");
         Assert.Equal(Player.None, room.SeatOf("cat"));
         Assert.True(await room.MoveAsync(Player.X, TableGame.DealFrom, 143));
-        var clue = OrchardEchoRules.Clue("harmony", 2);
-        Assert.False(await room.MoveAsync(Player.O, clue.From, clue.To));
-        Assert.True(await room.MoveAsync(Player.X, clue.From, clue.To));
+        foreach (var clue in OrchardEchoRules.ClueMoves(word, 2))
+        {
+            Assert.Null(OrchardEchoRules.ClueInPlay(room.Engine.Board));
+            Assert.False(await room.MoveAsync(Player.O, clue.From, clue.To));
+            Assert.True(await room.MoveAsync(Player.X, clue.From, clue.To));
+        }
         var b = room.Engine.Board;
         foreach (var id in new[] { "ann", "bob", "cat" })
         {
             var viewer = room.SeatOf(id);
             var scene = BoardSceneState.Build(room.Engine, new(), [], null, viewer: viewer);
             Assert.Empty(scene.LastMove);
-            Assert.Equal("harmony", scene.OrchardWords![85]);
+            Assert.Equal(word, scene.OrchardWords![85]);
             for (int j=0;j<25;j++)
             {
                 Assert.Equal(0,scene.Counts[60+j]);

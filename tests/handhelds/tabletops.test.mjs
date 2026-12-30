@@ -240,3 +240,65 @@ test('Frost Watch: the cloud minds a spark only in its open eye, and dawn follow
     assert.equal(game.nights, 1);
     assert.equal(game.score, 40 + 50 + 45);
 });
+
+test('Rivet Run jumps once per press, lands on barrels and lets them descend ladders', () => {
+    const game = GAMES.find(m => m.id === 'rivet-run').create({ rng: () => 0 });
+    game.grace = 0;
+    game.barrels = [{ c: 4, r: 6, dir: 1 }, { c: 7, r: 2, dir: 1 }];
+    game.lean(0, -1);
+    assert.ok(game.lit().includes('climber-4-5'));
+    game.passing(400);
+    assert.equal(game.misses, 0);
+    game.passing(20);
+    assert.equal(game.misses, 1);
+    game.moveBarrels();
+    assert.equal(game.barrels[1].r, 4);
+});
+
+test('Sentinel Drift scrolls in both directions and only delivers at a world edge', () => {
+    const game = GAMES.find(m => m.id === 'sentinel-drift').create({});
+    game.lean(0, 1);
+    game.steer();
+    assert.ok(game.carry);
+    game.lean(0, -1);
+    game.steer();
+    game.steer();
+    game.lean(1, 0);
+    for (let i = 0; i < 4; i++) game.steer();
+    assert.ok(game.carry);
+    assert.ok(!game.lit().includes('east'));
+    for (let i = 0; i < 10; i++) game.steer();
+    assert.ok(game.lit().includes('east'));
+    assert.equal(game.carry, null);
+    assert.ok(game.lit().includes('civilian-8-6'));
+    game.lean(-1, 0);
+    for (let i = 0; i < 19; i++) game.steer();
+    assert.ok(game.lit().includes('west'));
+    assert.ok(game.lit().includes('civilian-2-6'));
+});
+
+test('High Noon Lane settles simultaneous hits together and ends on the third point', () => {
+    const game = GAMES.find(m => m.id === 'high-noon-lane').create({ mode: 'duel' });
+    const tap = key => { game.control(key, true); game.control(key, false); };
+    for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 6; j++) tap('left2');
+        tap('fire1');
+        if (!i) tap('fire2');
+        game.update(360);
+        assert.deepEqual(game.points, [i, 0]);
+        assert.equal(game.over, i === 3);
+        game.update(800);
+    }
+});
+
+test('High Noon Lane lets Gold dodge and hit Blue while both fire', () => {
+    const game = GAMES.find(m => m.id === 'high-noon-lane').create({ mode: 'duel' });
+    game.control('left2', true);
+    game.update(700);
+    game.control('left2', false);
+    game.control('fire1', true);
+    game.control('fire2', true);
+    game.control('right2', true);
+    game.update(360);
+    assert.deepEqual(game.points, [0, 1]);
+});
