@@ -84,8 +84,22 @@ public partial class HomeViewModel
     /// <summary>Starts the game in question the chosen way.</summary>
     public async Task StartAsync(StartChoice choice)
     {
-        if (Starting is not { } type) return;
+        if (Starting is not { } type || _openingGame) return;
+        _openingGame = true;
         Starting = null;
+        try { await OpenGameAsync(type, choice); }
+        finally
+        {
+            _openingGame = false;
+            NotifyStateChanged();
+        }
+    }
+
+    // The old board can become visible while settings are being saved and the new game is resetting.
+    private bool _openingGame;
+
+    private async Task OpenGameAsync(GameType type, StartChoice choice)
+    {
         if (_met.Add(type)) await _storage.WriteJsonAsync(MetKey, _met.Select(g => g.ToString()).ToList());
         await NoteRecentAsync(type);
         SelectGame(type);

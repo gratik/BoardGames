@@ -16,7 +16,10 @@ public sealed partial class HomeViewModel : IDisposable
     private IGameEngine _engine;              // the live engine: local, or the online room's
     private readonly IGameEngine _localEngine;
     private readonly OnlineRoomService? _rooms;
-    private string _clientId = Guid.NewGuid().ToString("N"); // replaced by the browser's stored id on load
+    private readonly OnlineSession _online;
+    private readonly MoveInteraction _moves;
+    private readonly PersistenceCoordinator _persistence;
+    private string _clientId => _online.ClientId;
     private readonly string _connectionId = Guid.NewGuid().ToString("N"); // this page load
     private readonly IAiPlayer _aiPlayer;
     private readonly IStatsService _statsService;
@@ -49,9 +52,20 @@ public sealed partial class HomeViewModel : IDisposable
         _logger = logger;
         _cvcScheduler = new CvcScheduler(cvcLogger);
         _cameraOverlay = new CameraOverlayManager(cameraLogger);
+        _online = new OnlineSession(
+            rooms,
+            storage,
+            js,
+            Guid.NewGuid().ToString("N"),
+            _connectionId,
+            DelayAsync,
+            _lifetime.Token,
+            NotifyStateChanged);
+        _moves = new MoveInteraction(js);
+        _persistence = new PersistenceCoordinator(storage, statsService, progress);
 
         _engine.GameStateChanged += OnLocalStateChanged;
-        if (_rooms is not null) _rooms.WaitingChanged += OnWaitingChanged;
+        _online.SubscribeWaiting(OnWaitingChanged);
     }
 
     public event Action? StateChanged;
@@ -590,13 +604,8 @@ public sealed partial class HomeViewModel : IDisposable
     public void Dispose()
     {
         _lifetime.Cancel(); // stops replay, step play, reactions and countdowns, and refuses dispatched work
-        if (_rooms is not null) _rooms.WaitingChanged -= OnWaitingChanged;
-        // The page went away without leaving: hold the seat so a refresh or reconnect can rejoin.
-        if (Room is { } room)
-        {
-            DetachRoom();
-            _rooms?.Disconnect(room, _clientId, _connectionId);
-        }
+        _online.Dispose();
+        _engine = _localEngine;
         _engine.GameStateChanged -= OnLocalStateChanged;
         _cvcScheduler.Dispose();
         _cameraOverlay.Dispose();

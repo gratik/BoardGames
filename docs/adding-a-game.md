@@ -186,7 +186,7 @@ Reuse `PieceType` enum values where possible (`Mark`, `Pawn`, `King`, etc.). Add
 
 ## Step 4: Add it to the game catalog
 
-`Core/Models/GameCatalog.cs` is the registry. One entry describes the game to the rest of the app:
+`Core/Models/GameCatalog.All.cs` lists the game families in menu order. Add a descriptor in the corresponding family file, such as `GameCatalog.ClassicBoardGames.cs`. Each game appears once. The following entry describes the game to the rest of the app.
 
 ```csharp
 new(GameType.YourGame, "Your Game", typeof(YourGameRules), BoardSize: 8),

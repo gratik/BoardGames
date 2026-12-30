@@ -1,28 +1,26 @@
 using BoardGames.App.Core.Personalities;
 using Microsoft.Extensions.Logging;
-using Microsoft.JSInterop;
-
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
-using BoardGames.App.Core.Services.Interfaces;
-using BoardGames.App.Core.Tutorials;
-using BoardGames.App.Core.Puzzles;
 using BoardGames.App.Core.Progress;
-using System.Text.Json;
 
 namespace BoardGames.App.ViewModels;
 
 public sealed partial class HomeViewModel
 {
-    // ── Saving and loading (game, player prefs, results) ────────────
+    // ── Saving and loading (delegated to PersistenceCoordinator) ─────
 
-    private bool _resultPersisted;
+    private bool _resultPersisted
+    {
+        get => _persistence.ResultPersisted;
+        set => _persistence.ResultPersisted = value;
+    }
 
     private record GameState(GameType GameType, GameMode Mode, Difficulty Difficulty, int Size, int WinLength, int Depth, List<int> History, bool IsPerspective = false, int RotX = 45, int RotZ = -35, int Spacing = -140, Player HumanSide = Player.X, int Players = 2, int Variant = 0, string? Clock = null, long ClockXMs = 0, long ClockOMs = 0, bool Counted = false, string? RetryNote = null, string? Personality = null, bool MatchLevel = false,
         Guid Id = default, DateTimeOffset Saved = default, GameNight? LocalSeries = null, string[]? Names = null, bool UsedHint = false, string? PreferredClock = null, double? Komi = null);
 
-    private const string PlayerPrefsKey = "ttt_player_prefs";
-    private const string GameStateKey = "ttt_game_state";
+    private const string PlayerPrefsKey = PersistenceCoordinator.PlayerPrefsKey;
+    private const string GameStateKey = PersistenceCoordinator.GameStateKey;
 
     public async Task SavePlayerPrefsAsync()
     {
@@ -35,7 +33,7 @@ public sealed partial class HomeViewModel
         if (_customNames.TryGetValue(Player.O, out var oName)) prefs["_playerOName"] = oName;
         foreach (var (side, name) in _customNames.Where(n => n.Key >= Player.P3)) prefs[$"_player{(int)side}Name"] = name;
         foreach (var (side, colour) in _extraColours) prefs[$"_player{(int)side}Color"] = colour;
-        await _storage.WriteJsonAsync(PlayerPrefsKey, prefs);
+        await _persistence.SavePlayerPrefsAsync(prefs);
     }
 
     private async Task SaveGameStateAsync()
@@ -66,13 +64,13 @@ public sealed partial class HomeViewModel
             RetryNote,
             Personality?.Id,
             MatchLevel, _saveId, DateTimeOffset.UtcNow, LocalSeries, PlayersInPlay.Select(p => p.Name).ToArray(), UsedHint, Clock?.Name, _engine.Board.Komi);
-        await _storage.WriteJsonAsync(GameStateKey, state);
+        await _persistence.SaveGameStateAsync(state);
         await UpdateShelfAsync(state);
     }
 
     private async Task<bool> LoadGameStateAsync(GameState? selected = null)
     {
-        var state = selected ?? await _storage.GetJsonAsync<GameState>(GameStateKey);
+        var state = selected ?? await _persistence.LoadGameStateAsync<GameState>();
         if (state?.History is null) return false;
         try
         {
@@ -113,7 +111,7 @@ public sealed partial class HomeViewModel
             if (state.Id == Guid.Empty)
             {
                 var migrated = state with { Id = _saveId, Saved = DateTimeOffset.UtcNow };
-                await _storage.WriteJsonAsync(GameStateKey, migrated);
+                await _persistence.SaveGameStateAsync(migrated);
                 await UpdateShelfAsync(migrated);
             }
             RetryNote = state.Counted ? state.RetryNote : null;
@@ -136,7 +134,7 @@ public sealed partial class HomeViewModel
 
     public async Task LoadPlayerPrefsAsync()
     {
-        if (await _storage.GetJsonAsync<Dictionary<string, string>>(PlayerPrefsKey) is { } prefs)
+        if (await _persistence.LoadPlayerPrefsAsync() is { } prefs)
         {
             if (prefs.TryGetValue("_playerXName", out var xName) && !IsOldDefaultName(xName)) PlayerXName = _customNames[Player.X] = xName;
             if (prefs.TryGetValue("_playerOName", out var oName) && !IsOldDefaultName(oName)) PlayerOName = _customNames[Player.O] = oName;
@@ -155,48 +153,28 @@ public sealed partial class HomeViewModel
     public sealed record RatingChange(GameType Game, int Moves, int Rating, int Change);
 
     /// <summary>The rating change from the last game counted, if it rated one.</summary>
-    public RatingChange? LastRating { get; private set; }
+    public RatingChange? LastRating => _persistence.LastRating;
 
     /// <summary>The rating change to show for the game on the board, if it was just rated.</summary>
     public RatingChange? RatingForResult => LastRating is { } r && r.Game == SelectedGame && r.Moves == _engine.MoveHistory.Count
         && _engine.Result != GameResult.InProgress && Mode == GameMode.PvC ? r : null;
 
-    private async Task PersistResultAsync()
-    {
-        if (_resultPersisted || Practice) return;
-        _resultPersisted = true;
-        if (Tutorial is not null || Puzzle is not null) return; // practice games don't count
-        if (Mode == GameMode.Online && Seat == Player.None) return; // spectators only watch
-        // PvC stats are from the human's point of view; PvP/CvC keep X as the reference side.
-        var reference = Mode == GameMode.PvC ? HumanSide : Mode == GameMode.Online ? Seat : Player.X;
-        // Patience isn't played against anyone, so it stays out of the vs-computer tallies; its own record (below) keeps the deals solved.
-        if (!IsSolo && !(Mode == GameMode.CvC && _engine.Result.IsShared()))
-        switch (_engine.Result)
-        {
-            case GameResult.Draw: await _statsService.IncrementDrawAsync(Mode); break;
-            case GameResult.SharedLoss: await _statsService.IncrementLossAsync(Mode); break;
-            case GameResult.SharedWin:
-            case var _ when _engine.WonBy(reference): await _statsService.IncrementWinAsync(Mode); break;
-            case var r when r.IsWin(): await _statsService.IncrementLossAsync(Mode); break;
-        }
-
-        // A local crew shares one browser record. Online, each seated person records the result.
-        if (_progress is not null && (Mode is GameMode.PvC or GameMode.Online || Mode == GameMode.PvP && _engine.Result.IsShared()))
-        {
-            var outcome = _engine.Result == GameResult.Draw ? Outcome.Draw : _engine.WonBy(reference) ? Outcome.Win : Outcome.Loss;
-            // A solved deal is no win over the computer, whatever the hint level: no "beat it on Hard" credit.
-            int? before = Progress.RecordFor(SelectedGame).Rating;
-            var earned = _engine.Result.IsShared() && SelectedGame == GameType.OrchardEcho
-                ? await _progress.RecordSharedGameAsync(SelectedGame, outcome, _engine.MoveHistory.Count, Mode)
-                : await _progress.RecordGameAsync(SelectedGame, outcome, _engine.MoveHistory.Count, IsSolo ? Difficulty.Medium : Difficulty, Mode);
-            await RefreshProgressAsync();
-            var record = Progress.RecordFor(SelectedGame);
-            // Only a game that was rated moves it (not online, not patience).
-            LastRating = !_engine.Result.IsShared() && record.Rating is int after && record.RatedGames > 0 && (before is null || Mode == GameMode.PvC)
-                ? new RatingChange(SelectedGame, _engine.MoveHistory.Count, after, after - (before ?? Core.Progress.Rating.Start))
-                : null;
-            await AnnounceAsync(earned);
-            if (PlayingRival is { } rival) await AnnounceAsync(await _progress.RecordRivalAsync(rival.Id, SelectedGame, outcome));
-        }
-    }
+    private Task PersistResultAsync() =>
+        _persistence.PersistResultAsync(
+            _engine,
+            SelectedGame,
+            Mode,
+            Difficulty,
+            HumanSide,
+            Seat,
+            IsSolo,
+            Practice || Tutorial is not null || Puzzle is not null,
+            Progress,
+            PlayingRival?.Id,
+            async () =>
+            {
+                await RefreshProgressAsync();
+                return Progress;
+            },
+            AnnounceAsync);
 }

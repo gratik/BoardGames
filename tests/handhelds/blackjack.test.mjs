@@ -64,7 +64,8 @@ test('the magpie draws to 16, stands on a soft 17, and pays when she goes over',
 test('going over loses at once, and doubling takes one card for twice the stake', () => {
     const bust = stacked([TEN, SIX, NINE, SEVEN, KING, TEN]);
     bust.press('card');
-    wait(bust, 6000);
+    assert.equal(bust.stage, 'stake');
+    assert.equal(bust.dealer.length, 2);
     assert.equal(bust.result, 'lose');
     assert.equal(bust.score, START - 10);
     const doubled = stacked([SIX, 4, TEN, SEVEN, KING]);
@@ -72,6 +73,25 @@ test('going over loses at once, and doubling takes one card for twice the stake'
     wait(doubled, 3000);
     assert.equal(doubled.you.length, 3);
     assert.equal(doubled.score, START + 20);
+});
+
+test('the dealer skips drawing only when both split hands bust', () => {
+    const both = stacked([EIGHT, EIGHT, SIX, NINE, TEN, TEN, KING, KING]);
+    both.press('stake');
+    both.press('card');
+    assert.equal(both.stage, 'yours');
+    both.press('card');
+    assert.equal(both.stage, 'stake');
+    assert.equal(both.score, START - 20);
+    assert.equal(both.dealer.length, 2);
+
+    const one = stacked([EIGHT, EIGHT, SIX, NINE, TEN, TEN, KING, KING]);
+    one.press('stake');
+    one.press('stand');
+    one.press('card');
+    wait(one, 3000);
+    assert.equal(one.dealer.length, 3);
+    assert.equal(one.score, START);
 });
 
 test('splitting a pair plays two hands at one stake each', () => {

@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/BoardGames.App/BoardGames.App.csproj" />
+    <ProjectReference Include="../../src/BoardGames.Core/BoardGames.Core.csproj" />
   </ItemGroup>
 
 </Project>

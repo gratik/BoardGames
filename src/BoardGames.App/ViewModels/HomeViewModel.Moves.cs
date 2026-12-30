@@ -1,27 +1,45 @@
 using Microsoft.Extensions.Logging;
-using Microsoft.JSInterop;
 using BoardGames.App.Core.Interfaces;
 using BoardGames.App.Core.Models;
 using BoardGames.App.Core.Services;
 using BoardGames.App.Core.Services.Interfaces;
-using BoardGames.App.Core.Tutorials;
-using BoardGames.App.Core.Puzzles;
-using BoardGames.App.Core.Progress;
-using System.Text.Json;
 
 namespace BoardGames.App.ViewModels;
 
 public sealed partial class HomeViewModel
 {
-    // ── Human moves: selection, hover, promotion, actions, undo ─────
+    // ── Human moves (selection, hover, promotion, auto-finish, steady hand delegated to MoveInteraction) ──
 
-    public int? SelectedSourceIndex { get; private set; }
-    public IReadOnlyList<int>? ValidDestinations { get; private set; }
-    public int? HoveredIndex { get; private set; }
-    public IReadOnlyList<int>? HoveredValidDestinations { get; private set; }
+    public int? SelectedSourceIndex
+    {
+        get => _moves.SelectedSourceIndex;
+        private set => _moves.SelectedSourceIndex = value;
+    }
+
+    public IReadOnlyList<int>? ValidDestinations
+    {
+        get => _moves.ValidDestinations;
+        private set => _moves.ValidDestinations = value;
+    }
+
+    public int? HoveredIndex
+    {
+        get => _moves.HoveredIndex;
+        private set => _moves.HoveredIndex = value;
+    }
+
+    public IReadOnlyList<int>? HoveredValidDestinations
+    {
+        get => _moves.HoveredValidDestinations;
+        private set => _moves.HoveredValidDestinations = value;
+    }
 
     /// <summary>A chess pawn move to the last rank waiting for the player to pick a piece.</summary>
-    public (int From, int To)? PendingPromotion { get; private set; }
+    public (int From, int To)? PendingPromotion
+    {
+        get => _moves.PendingPromotion;
+        private set => _moves.PendingPromotion = value;
+    }
 
     public async Task PromoteAsync(PieceType piece)
     {
@@ -39,17 +57,15 @@ public sealed partial class HomeViewModel
 
     /// <summary>Destinations that are real cells (chess under-promotions are encoded beyond the board).</summary>
     private IReadOnlyList<int> OnBoard(IReadOnlyList<int> destinations) =>
-        destinations.Where(d => d < _engine.Board.CellCount).ToList();
+        MoveInteraction.OnBoard(_engine, destinations);
 
     // ── Patience: drag, double-click home, finish ─────────────────────
 
     private IPatienceAssist? Assist => GameCatalog.IsSolo(SelectedGame) && !IsOnline ? _engine.Rules as IPatienceAssist : null;
 
-    private bool _finishing;
-
     /// <summary>Whether a Finish button should show: the deal can no longer be lost.</summary>
     public bool CanAutoFinish =>
-        !_finishing && Mode != GameMode.CvC && !InputLocked && Tutorial is null && _engine.Result == GameResult.InProgress
+        !_moves.IsFinishing && Mode != GameMode.CvC && !InputLocked && Tutorial is null && _engine.Result == GameResult.InProgress
         && Assist?.CanFinish(_engine.Board) == true;
 
     /// <summary>Patience deals are numbered 1 to <see cref="KlondikeRules.MaxDeal"/>; the number is part of the deal move.</summary>
@@ -69,8 +85,7 @@ public sealed partial class HomeViewModel
     public async Task HandleDragMoveAsync(int from, int to)
     {
         if (from == to) return;
-        SelectedSourceIndex = null;
-        ValidDestinations = null;
+        _moves.ClearSelection();
         await HandleHumanMoveAsync(from);
         if (SelectedSourceIndex == from) await HandleHumanMoveAsync(to);
     }
@@ -80,8 +95,7 @@ public sealed partial class HomeViewModel
     {
         if (_engine.Result != GameResult.InProgress || Mode == GameMode.CvC || IsAiTurn || InputLocked) return;
         if (Assist?.HomeFor(_engine.Board, index) is not int to) return;
-        SelectedSourceIndex = null;
-        ValidDestinations = null;
+        _moves.ClearSelection();
         int before = _engine.MoveHistory.Count;
         await PlayMoveAsync(index, to);
         if (_engine.MoveHistory.Count != before) await PlaySoundAsync("move");
@@ -89,30 +103,10 @@ public sealed partial class HomeViewModel
     }
 
     /// <summary>Plays every card left home, one at a time so it can be watched.</summary>
-    public async Task AutoFinishAsync()
-    {
-        if (!CanAutoFinish) return;
-        _finishing = true;
-        SelectedSourceIndex = null;
-        ValidDestinations = null;
-        try
-        {
-            while (_engine.Result == GameResult.InProgress && Assist is { } assist)
-            {
-                var board = _engine.Board;
-                int from = Enumerable.Range(0, board.CellCount).FirstOrDefault(c => assist.HomeFor(board, c) is not null, -1);
-                if (from < 0) break;
-                if (!await PlayMoveAsync(from, assist.HomeFor(board, from)!.Value)) break;
-                NotifyStateChanged();
-                await Task.Delay(140);
-            }
-        }
-        finally
-        {
-            _finishing = false;
-            NotifyStateChanged();
-        }
-    }
+    public Task AutoFinishAsync() =>
+        !CanAutoFinish || Assist is not { } assist
+            ? Task.CompletedTask
+            : _moves.AutoFinishAsync(_engine, assist, PlayMoveAsync, NotifyStateChanged);
 
     public async Task HandleHumanMoveAsync(int index)
     {
@@ -122,8 +116,7 @@ public sealed partial class HomeViewModel
         HintIndex = null;
         HintExplanation = null;
         AiMoveEvaluations = null;
-        HoveredIndex = null;
-        HoveredValidDestinations = null;
+        _moves.ClearHover();
 
         var availableMoves = _engine.GetAvailableMoves();
         int movesBefore = _engine.MoveHistory.Count;
@@ -144,8 +137,7 @@ public sealed partial class HomeViewModel
         else if (availableMoves.Contains(-1) && !(SelectedGame == GameType.Picnic
             && (availableMoves.Contains(index) || SelectedSourceIndex is { } card && _engine.GetValidDestinations(card).Contains(index))))
         {
-            SelectedSourceIndex = null;
-            ValidDestinations = null;
+            _moves.ClearSelection();
             await PlayMoveAsync(-1, index);
         }
         else // Movement games
@@ -168,8 +160,7 @@ public sealed partial class HomeViewModel
                 if (_engine.GameType == GameType.Chess && destinations.Contains(index + ChessRules.PromotionStride))
                 {
                     PendingPromotion = (SelectedSourceIndex.Value, index);
-                    SelectedSourceIndex = null;
-                    ValidDestinations = null;
+                    _moves.ClearSelection();
                     NotifyStateChanged();
                     return;
                 }
@@ -177,9 +168,8 @@ public sealed partial class HomeViewModel
                 {
                     var mover = _engine.CurrentPlayer;
                     await PlayMoveAsync(SelectedSourceIndex.Value, index);
-                    SelectedSourceIndex = null;
-                    ValidDestinations = null;
-                    KeepSelectedIfItMustGoOn(index, mover);
+                    _moves.ClearSelection();
+                    _moves.KeepSelectedIfItMustGoOn(_engine, index, mover, IsAiTurn);
                 }
                 else
                 {
@@ -192,8 +182,7 @@ public sealed partial class HomeViewModel
                     }
                     else
                     {
-                        SelectedSourceIndex = null;
-                        ValidDestinations = null;
+                        _moves.ClearSelection();
                     }
                     NotifyStateChanged();
                     return;
@@ -215,53 +204,19 @@ public sealed partial class HomeViewModel
         // (turns don't always alternate: passes, multi-click Code Breaker guesses, ...).
     }
 
-    /// <summary>
-    /// When the piece just moved is the only one that may move next, in the same turn (an Amazons queen
-    /// firing its arrow, a chain of jumps), keep it selected so the next click is just the destination.
-    /// </summary>
-    private void KeepSelectedIfItMustGoOn(int movedTo, Player mover)
-    {
-        if (_engine.Result != GameResult.InProgress || _engine.CurrentPlayer != mover || IsAiTurn) return;
-        // Codes beyond the board are buttons ("Stay here and build"), which can still be pressed.
-        if (_engine.GetAvailableMoves().Where(m => m < _engine.Board.CellCount).ToList() is not [var only] || only != movedTo) return;
-        SelectedSourceIndex = movedTo;
-        ValidDestinations = OnBoard(_engine.GetValidDestinations(movedTo));
-    }
-
     public void HandleHoverStart(int index)
     {
         if (_engine.Result != GameResult.InProgress || Mode == GameMode.CvC) return;
         if (IsAiTurn || InputLocked || Show is not null) return;
 
-        HoveredIndex = index;
-        var availableMoves = _engine.GetAvailableMoves() ?? Array.Empty<int>();
-        
-        if (!availableMoves.Contains(-1)) // Movement game
-        {
-             if (availableMoves.Contains(index))
-             {
-                 HoveredValidDestinations = OnBoard(_engine.GetValidDestinations(index));
-             }
-             else
-             {
-                 HoveredValidDestinations = null;
-             }
-        }
-        else // Placement game
-        {
-            var destinations = _engine.GetValidDestinations(-1);
-            HoveredValidDestinations = destinations.Contains(index)
-                ? new List<int> { index }
-                : null;
-        }
+        _moves.UpdateHover(_engine, index);
         NotifyStateChanged();
     }
 
     public void HandleHoverEnd()
     {
         if (HoveredIndex == null) return;
-        HoveredIndex = null;
-        HoveredValidDestinations = null;
+        _moves.ClearHover();
         NotifyStateChanged();
     }
 
@@ -278,15 +233,15 @@ public sealed partial class HomeViewModel
     /// Once the game is over, how it was decided, where the rules say more than the winner (Gin Rummy's score).
     public string? PhaseHint =>
         _engine.Result != GameResult.InProgress
-            ? (_engine.Rules as BoardGames.App.Core.Interfaces.IPhaseDescriber)?.DescribeResult(_engine.Board, NameOf)
+            ? (_engine.Rules as IPhaseDescriber)?.DescribeResult(_engine.Board, NameOf)
         : !IsReplaying && _engine.Rules is FirebreakRules crew ? crew.DescribePhase(_engine.Board, _engine.CurrentPlayer, NameOf)
         : Mode != GameMode.CvC && !IsAiTurn && !InputLocked
-            ? (_engine.Rules as BoardGames.App.Core.Interfaces.IPhaseDescriber)?.DescribePhase(_engine.Board, _engine.CurrentPlayer, NameOf)
+            ? (_engine.Rules as IPhaseDescriber)?.DescribePhase(_engine.Board, _engine.CurrentPlayer, NameOf)
             : null;
 
     /// <summary>
     /// Buttons the rules offer the human right now (Pass, Roll dice, Random fleet…), from
-    /// <see cref="BoardGames.App.Core.Interfaces.IGameActions"/>. Empty while the computer is to move.
+    /// <see cref="IGameActions"/>. Empty while the computer is to move.
     /// </summary>
     public IReadOnlyList<GameAction> Actions =>
         _engine.Rules is HanahudaRules && Tutorial?.Step.Expect is { From: >= HanahudaRules.NoCut } deal && !InputLocked
@@ -295,7 +250,7 @@ public sealed partial class HomeViewModel
         && (!IsOnline || Room is { IsFull: true } && Seat != Player.None) && !TutorialBusy
             ? crew.GetActions(_engine.Board, _engine.CurrentPlayer).Where(CanUseCrewAction).ToArray()
         : Mode != GameMode.CvC && !IsAiTurn && !InputLocked && _engine.Result == GameResult.InProgress
-        && _engine.Rules is BoardGames.App.Core.Interfaces.IGameActions provider
+        && _engine.Rules is IGameActions provider
             ? provider.GetActions(_engine.Board, _engine.CurrentPlayer)
             : [];
 
@@ -342,13 +297,9 @@ public sealed partial class HomeViewModel
         if (!_engine.GetValidDestinations(action.From).Contains(action.To)) return;
         if ((action.Hand ?? (action.Steady is double tight ? TimberstackRules.Hand(tight) : null)) is { } hand)
         {
-            if (_steadying) return;
-            int pushes;
-            _steadying = true;
-            try { pushes = await SteadyHandAsync(hand); }
-            finally { _steadying = false; }
-            if (pushes < 0) return; // let go
-            action = action with { From = action.From + pushes, Steady = null, Hand = null };
+            var pushes = await _moves.RunSteadyHandAsync(hand);
+            if (pushes is null or < 0) return; // already running or let go
+            action = action with { From = action.From + pushes.Value, Steady = null, Hand = null };
             // The game may have moved on while the control was up (a resign, a new game).
             if (Mode == GameMode.CvC || IsAiTurn || _engine.Result != GameResult.InProgress) return;
             if (!_engine.GetValidDestinations(action.From).Contains(action.To)) return;
@@ -357,34 +308,7 @@ public sealed partial class HomeViewModel
         if (Tutorial?.Step.Expect is { } expected && expected.From >= _engine.Board.CellCount && expected.To == action.To
             && Actions.Count == 1 && _engine.GetValidDestinations(expected.From).Contains(expected.To))
             action = action with { From = expected.From };
-        SelectedSourceIndex = null;
-        ValidDestinations = null;
+        _moves.ClearSelection();
         if (await PlayMoveAsync(action.From, action.To)) await PlaySoundAsync("move");
-    }
-
-    private bool _steadying;
-
-    /// <summary>
-    /// Runs a steady-hand control (wwwroot/js/steady.js). Returns its result (see <see cref="HandControl"/>),
-    /// or -1 if the player let go. Where the control can't run, a middling one.
-    /// </summary>
-    private async Task<int> SteadyHandAsync(HandControl hand)
-    {
-        try
-        {
-            return await _js.InvokeAsync<int>(hand.Kind switch { "lower" => "bgSteady.lower", "drop" => "bgSteady.drop", _ => "bgSteady.run" }, TimeSpan.FromMinutes(10), new
-            {
-                title = hand.Title,
-                zone = hand.Zone,
-                swing = hand.Speed,
-                feel = hand.Feel,
-                good = hand.Good,
-                bad = hand.Bad,
-            });
-        }
-        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException or InvalidOperationException)
-        {
-            return hand.Plain;
-        }
     }
 }

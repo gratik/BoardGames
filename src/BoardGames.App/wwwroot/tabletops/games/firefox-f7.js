@@ -241,7 +241,7 @@ export default {
     like: { name: 'Firefox F-7', year: 1983 },
     how: [
         'Steer with the joystick. You can climb and dive as well as bank left and right.',
-        'Hold Fire to keep shooting. Drones score 9, ace fighters score 14.',
+        'Hold Fire to keep shooting. Ace fighters are worth more than drones.',
         'Use Boost to burn out nearby targets and missiles in a pinch. You only get two each life.',
         'Your fuel bar drains steadily. Running dry costs a life, then the tank refills.',
         'You start with three lives, plus one extra at 1,000 points.',

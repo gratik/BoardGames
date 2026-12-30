@@ -7,6 +7,7 @@ BoardGames/
 ├── BoardGames.slnx              # Solution file
 ├── docs/                        # Developer documentation (this folder)
 ├── src/
+│   ├── BoardGames.Core/         # Engine project, compiling the linked BoardGames.App/Core sources
 │   └── BoardGames.App/          # Main Blazor web application
 ├── tests/
 │   ├── BoardGames.Tests/        # xUnit + bUnit tests
@@ -204,7 +205,7 @@ REFERENCE/
 
 | Task | Files to open first |
 |------|---------------------|
-| Add a game | `IGameRules.cs`, similar rules class, `GameType.cs`, `Core/Models/GameCatalog.cs`, `Components/Help/` |
+| Add a game | `IGameRules.cs`, similar rules class, `GameType.cs`, `Core/Models/GameCatalog.All.cs and its family files`, `Components/Help/` |
 | Fix turn logic | `GameEngine.cs`, relevant `*Rules.cs` |
 | Fix AI | `AiPlayer.cs`, `Strategies/*`, rules `HeuristicEvaluate` |
 | Fix CvC loop | `HomeViewModel.cs` (`OnGameStateChanged`), `HomeViewModel.Computer.cs`, `CvcScheduler.cs` |

@@ -568,7 +568,8 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         }
         await friend.PressAsync("Enter");
         await page.Locator(".lobby").WaitForAsync(new() { State = WaitForSelectorState.Detached });
-        await page.Locator(".cell[tabindex='0']").WaitForAsync();
+        // The lobby detaches before the previous board finishes resetting.
+        await page.Locator(".cell[tabindex='0'][aria-disabled='false']:not(.cell-reset)").WaitForAsync();
     }
 
     private async Task<IBrowser?> LaunchInstalledBrowserAsync(IPlaywright playwright)

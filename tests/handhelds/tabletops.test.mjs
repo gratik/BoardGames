@@ -302,3 +302,15 @@ test('High Noon Lane lets Gold dodge and hit Blue while both fire', () => {
     game.update(360);
     assert.deepEqual(game.points, [0, 1]);
 });
+
+test('Sky Raid pulse scores mines and aircraft without removing towers', () => {
+    const game = GAMES.find(m => m.id === 'sky-raid').create({});
+    const { c, r } = game.ship;
+    game.mines = [{ c, r, kind: 'mine' }];
+    game.enemies = [{ c, r, kind: 'ace' }, { c: c + 1, r, kind: 'drone' }];
+    game.structures = [{ c, top: r, bottom: r + 1 }];
+    game.press('drop');
+    assert.equal(game.score, 50 + 70 + 50);
+    assert.equal(game.mines.length + game.enemies.length, 0);
+    assert.equal(game.structures.length, 1);
+});

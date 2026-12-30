@@ -1,0 +1,4 @@
+- Fixed: Opening a protected room link keeps the room code ready and prompts for the PIN. PINs are hidden while you type.
+- Fixed: At the Magpie’s Table the dealer skips drawing when all your hands are over 21.
+- Fixed: The scoring guides for Sky Raid, Firefox F-7 and Sentinel Drift now match the points awarded in play.
+- Fixed: The board waits until a new game is ready before accepting your first move.

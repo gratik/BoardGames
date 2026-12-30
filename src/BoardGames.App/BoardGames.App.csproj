@@ -18,21 +18,8 @@
     <InternalsVisibleTo Include="BoardGames.Tests" />
   </ItemGroup>
 
-  <!-- Letter Maze's word list: ENABLE (public domain), 3 to 16 letters, with offensive words taken out. -->
   <ItemGroup>
-    <EmbeddedResource Include="Core\Words\orchard.txt" LogicalName="BoardGames.Orchard.txt" />
-    <EmbeddedResource Include="Core\Words\orchard-near.txt" LogicalName="BoardGames.OrchardNear.txt" />
-    <EmbeddedResource Include="Core\Words\words.txt.gz" LogicalName="BoardGames.Words.gz" />
-    <EmbeddedResource Include="Core\Words\british.txt" LogicalName="BoardGames.British.txt" />
-    <EmbeddedResource Include="Core\Quiz\onions.txt" LogicalName="BoardGames.Onions.txt" />
-    <EmbeddedResource Include="Core\Quiz\questions.tsv" LogicalName="BoardGames.Questions.tsv" />
-    <EmbeddedResource Include="Core\Services\Alquerque.br" LogicalName="BoardGames.Alquerque.br" />
-    <EmbeddedResource Include="Core\World\world-map.json.gz" LogicalName="BoardGames.WorldMap.gz" />
+    <Compile Remove="Core\**\*.cs" />
+    <ProjectReference Include="..\BoardGames.Core\BoardGames.Core.csproj" />
   </ItemGroup>
-
-  <!-- What's new on the site: a file for each update (see changelog/README.md). -->
-  <ItemGroup>
-    <EmbeddedResource Include="..\..\changelog\*.md" Exclude="..\..\changelog\README.md" LogicalName="BoardGames.Changelog/%(Filename)" />
-  </ItemGroup>
-
 </Project>

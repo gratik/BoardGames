@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/BoardGames.Core/BoardGames.Core.csproj" />
     <Project Path="src/BoardGames.App/BoardGames.App.csproj" />
   </Folder>
   <Folder Name="/tests/">

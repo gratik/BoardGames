@@ -108,8 +108,7 @@ export class MagpiesTable extends Game {
         this.left = HURRY;
         this.sounds.push('tick');
         const { points } = total(this.you);
-        if (points > 21) this.stand();
-        else if (points === 21) this.stand();
+        if (points >= 21) this.stand();
     }
 
     /** Twice the stake, one more card and no more. */
@@ -161,6 +160,11 @@ export class MagpiesTable extends Game {
             this.left = HURRY;
             this.sounds.push('tick');
             if (!this.splitAces && total(this.you).points < 21) return;
+        }
+        // The dealer only draws if at least one hand can still win.
+        if (total(this.you).points > 21 && this.finished.every(hand => total(hand).points > 21)) {
+            this.settle();
+            return;
         }
         this.stage = 'hers';
         this.sinceBeat = 0;

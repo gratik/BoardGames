@@ -2,6 +2,8 @@
 
 ## Overview
 
+`BoardGames.Core` builds the game engine, catalog, rules and shared services with the standard .NET SDK. The web host and command-line tools reference that assembly. Core has no dependency on Blazor or the host. Its sources still live under `src/BoardGames.App/Core/` and retain the `BoardGames.App.Core` namespace. The web project excludes these files from compilation. Add any embedded game data to `src/BoardGames.Core/BoardGames.Core.csproj` so the rules can load it in both the host and the tools.
+
 BoardGames uses a layered, plugin-based architecture. Game-specific logic lives in `IGameRules` implementations; shared orchestration lives in `GameEngine` and `HomeViewModel`.
 
 ```

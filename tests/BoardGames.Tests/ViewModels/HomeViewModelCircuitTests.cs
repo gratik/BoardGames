@@ -181,6 +181,40 @@ public class HomeViewModelCircuitTests
     }
 
     [Fact]
+    public async Task ResetIgnoresInputUntilTheNewBoardIsReady()
+    {
+        var vm = NewViewModel();
+        await vm.StartNewGameAsync();
+        var reset = vm.StartNewGameAsync();
+        Assert.True(vm.ShowResetAnim);
+        Assert.True(vm.InputLocked);
+        await vm.HandleHumanMoveAsync(0);
+        Assert.Empty(vm.Engine.MoveHistory);
+        await reset;
+        Assert.False(vm.InputLocked);
+        await vm.HandleHumanMoveAsync(0);
+        Assert.Single(vm.Engine.MoveHistory);
+    }
+
+    [Fact]
+    public async Task ProtectedInvite_PromptsForPinAndLetsGuestRetry()
+    {
+        var rooms = NewRooms();
+        var host = NewViewModel(rooms: rooms);
+        var guest = NewViewModel(rooms: rooms);
+        await host.HandleModeChangedAsync(GameMode.Online);
+        await host.CreateRoomAsync("2468");
+        string code = host.Room!.Code;
+        await guest.JoinFromLinkAsync(code);
+        Assert.Null(guest.Room);
+        Assert.Contains("PIN", guest.OnlineError);
+        Assert.False(guest.ShowLobby);
+        await guest.JoinRoomAsync(code, "2468");
+        Assert.Same(host.Room, guest.Room);
+        Assert.Equal(Player.O, guest.Seat);
+    }
+
+    [Fact]
     public async Task InviteLink_OpensTheRoom_AndAnExpiredOneSaysSo()
     {
         var rooms = NewRooms();
