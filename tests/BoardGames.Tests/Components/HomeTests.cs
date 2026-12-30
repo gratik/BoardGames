@@ -91,7 +91,9 @@ public class HomeTests : BunitContext
         var (engine, _) = SetupServices();
         var cut = Render<Home>();
         cut.Find("button.lobby-card.is-current").Click(); // leave the start screen
-        cut.InvokeAsync(() => Services.GetRequiredService<HomeViewModel>().StartAsync(StartChoice.Friend)); // the layout's start dialog
+        var viewModel = Services.GetRequiredService<HomeViewModel>();
+        cut.InvokeAsync(() => viewModel.StartAsync(StartChoice.Friend)); // the layout's start dialog
+        cut.WaitForAssertion(() => Assert.False(viewModel.InputLocked), TimeSpan.FromSeconds(5));
 
         cut.FindAll("button.cell")[4].Click();
 
