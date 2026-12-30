@@ -81,10 +81,6 @@ public sealed class GameReviewer(IGameRules rules)
         // Hidden information.
         GameType.OrchardEcho, GameType.Battleship, GameType.CodeBreaker, GameType.Dominoes, GameType.CrazyEights, GameType.GinRummy, GameType.Cribbage, GameType.Hearts, GameType.Whist, GameType.Spades, GameType.Baloot, GameType.Belot, GameType.Mahjong,
         GameType.KoiKoi, GameType.Hanahuda,
-        // Two thousand turns to choose from: all but the last few moves are more than the search can settle.
-        GameType.Amazons,
-        // No win until the end (scored).
-        GameType.Go,
         // A quiz: the questions decide it.
         GameType.KnowYourOnions,
         // Hidden crystals: what was a good call depends on what nobody could see.
@@ -98,7 +94,7 @@ public sealed class GameReviewer(IGameRules rules)
     /// search plays like any other move. Other games with buttons aren't reviewed.
     /// </summary>
     private static readonly HashSet<GameType> ActionsUnderstood =
-        [GameType.Janggi, GameType.Shogi, GameType.Fanorona, GameType.Y, GameType.Pegbridge, GameType.Threeways, GameType.Sittuyin, GameType.Senterej, GameType.Highstead, GameType.Bao, GameType.Omweso, GameType.Kharbga];
+        [GameType.Janggi, GameType.Shogi, GameType.Fanorona, GameType.Y, GameType.Pegbridge, GameType.Threeways, GameType.Sittuyin, GameType.Senterej, GameType.Highstead, GameType.Bao, GameType.Omweso, GameType.Kharbga, GameType.Go];
 
     /// <summary>Whether <paramref name="game"/> can be reviewed (see the class summary).</summary>
     public static bool Supports(GameType game) => !Unsupported.Contains(game)
@@ -428,11 +424,18 @@ public sealed class GameReviewer(IGameRules rules)
         BaoRules => BaoRules.MidTurn(b),
         OmwesoRules => OmwesoRules.MidTurn(b),
         KharbgaRules => KharbgaRules.Exchanging(b),
+        AmazonsRules => AmazonsRules.Firing(b) >= 0,
         _ => false,
     };
 
     /// <summary>False when a win for <paramref name="p"/> is too far off to look for, which saves the whole search.</summary>
-    private bool MayWinSoon(Board b, Player p) => rules is not ChineseCheckersRules || ChineseCheckersRules.MayWinSoon(b, p);
+    private bool MayWinSoon(Board b, Player p) => rules switch
+    {
+        ChineseCheckersRules => ChineseCheckersRules.MayWinSoon(b, p),
+        GoRules => GoRules.Passes(b) >= 1,
+        AmazonsRules => false,
+        _ => true,
+    };
 
     private static Player Other(Player p) => p == Player.X ? Player.O : Player.X;
     private static GameResult WinFor(Player p) => p == Player.X ? GameResult.XWins : GameResult.OWins;

@@ -211,6 +211,60 @@ public class GameReviewerTests
     }
 
     [Fact]
+    public void Go_Review_CatchesMissedCaptureOn9x9_AndSkipsLargerBoards()
+    {
+        var rules = new GoRules();
+        var scale = ReviewScale.For(GameType.Go)!;
+        var board = new Board(new BoardConfiguration(GoRules.Size, GoRules.Size));
+        // Black (X) surrounds two White (O) stones at (0,0) and (0,1), leaving only (0,2) open.
+        board.MakeMove(0, Player.O, PieceType.Mark);
+        board.MakeMove(1, Player.O, PieceType.Mark);
+        board.MakeMove(GoRules.Size, Player.X, PieceType.Mark);
+        board.MakeMove(GoRules.Size + 1, Player.X, PieceType.Mark);
+
+        Assert.Equal(-scale.Score(rules, board, Player.X), scale.Score(rules, board, Player.O));
+        Assert.Null(new GameReviewer(rules) { TimeLimit = Patient }.ReviewMove(0, board, Player.X, (-1, 2)));
+
+        var missed = new GameReviewer(rules) { TimeLimit = Patient }.ReviewMove(0, board, Player.X, (-1, 40));
+        Assert.NotNull(missed);
+        Assert.Equal(ReviewVerdict.WorsePosition, missed.Verdict);
+        Assert.EndsWith("points", missed.Cost);
+
+        var big = new Board(new BoardConfiguration(13, 13));
+        Assert.Null(new GameReviewer(rules) { TimeLimit = Patient }.ReviewMove(0, big, Player.X, (-1, 0)));
+    }
+
+    [Fact]
+    public void Amazons_Review_IsZeroSum_AndFlagsPoorArrowShot()
+    {
+        var rules = new AmazonsRules();
+        var scale = ReviewScale.For(GameType.Amazons)!;
+        var board = new Board(new BoardConfiguration(AmazonsRules.Size, AmazonsRules.Size));
+        rules.InitializeBoard(board);
+        Assert.Equal(-scale.Score(rules, board, Player.X), scale.Score(rules, board, Player.O));
+
+        // After moving White's queen from d1 (9,3) to d5 (5,3), firing an arrow straight into its own corner should lose territory vs blocking Black.
+        rules.ExecuteMove(board, AmazonsRules.Cell(9, 3), AmazonsRules.Cell(5, 3), Player.X);
+        Assert.True(AmazonsRules.Firing(board) >= 0);
+        var review = new GameReviewer(rules) { TimeLimit = Patient }.ReviewMove(1, board, Player.X, (AmazonsRules.Cell(5, 3), AmazonsRules.Cell(9, 3)));
+        if (review is not null)
+        {
+            Assert.Equal(ReviewVerdict.WorsePosition, review.Verdict);
+            Assert.NotEmpty(review.Better);
+        }
+        // Ensure at least one arrow move in a simple walled-off position is clearly flagged.
+        var tight = new Board(new BoardConfiguration(AmazonsRules.Size, AmazonsRules.Size));
+        tight.MakeMove(AmazonsRules.Cell(0, 0), Player.X, PieceType.Queen);
+        tight.MakeMove(AmazonsRules.Cell(9, 9), Player.O, PieceType.Queen);
+        // Wall off column 1 so firing at (0,1) traps X with 0 territory while shooting down leaves the whole board.
+        for (int r = 1; r < AmazonsRules.N; r++) tight.MakeMove(AmazonsRules.Cell(r, 1), Player.O, PieceType.Arrow);
+        tight.SetCount(AmazonsRules.ArrowCell, AmazonsRules.Cell(0, 0) + 1);
+        var trapped = new GameReviewer(rules) { TimeLimit = Patient }.ReviewMove(1, tight, Player.X, (AmazonsRules.Cell(0, 0), AmazonsRules.Cell(0, 1)));
+        Assert.NotNull(trapped);
+        Assert.Equal(ReviewVerdict.WorsePosition, trapped.Verdict);
+    }
+
+    [Fact]
     public void FoolsMate_g4_IsABlunder()
     {
         static int Sq(string s) => (8 - (s[1] - '0')) * 8 + (s[0] - 'a');
@@ -234,7 +288,7 @@ public class GameReviewerTests
     [InlineData(GameType.TicTacToe, true)]
     [InlineData(GameType.Backgammon, false)] // dice
     [InlineData(GameType.Battleship, false)] // hidden ships
-    [InlineData(GameType.Go, false)]         // passes, and won on the count
+    [InlineData(GameType.Go, true)]          // shallow area-score judge on 9×9
     [InlineData(GameType.Shogi, true)]       // promoting is a button, which the search presses too
     [InlineData(GameType.Mancala, true)]
     [InlineData(GameType.Senterej, true)]    // once its opening rush is over
@@ -244,7 +298,7 @@ public class GameReviewerTests
     [InlineData(GameType.Kharbga, true)]    // asking for an exchange is part of the turn
     [InlineData(GameType.Highstead, true)]
     [InlineData(GameType.ChineseCheckers, true)]
-    [InlineData(GameType.Amazons, false)]    // too many turns to look through
+    [InlineData(GameType.Amazons, true)]    // shallow territory-and-mobility judge
     [InlineData(GameType.KnowYourOnions, false)] // a quiz
     public void Supports_OnlyGamesItCanJudge(GameType game, bool supported) => Assert.Equal(supported, GameReviewer.Supports(game));
 

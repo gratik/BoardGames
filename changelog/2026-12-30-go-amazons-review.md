@@ -1,0 +1,1 @@
+- Better: Game review now covers 9×9 Go (flagging clear area-score swings such as missed captures) and Amazons (flagging clear drops in territory and queen mobility).

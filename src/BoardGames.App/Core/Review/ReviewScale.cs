@@ -117,6 +117,8 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         [GameType.Mancala] = new(SeedsBanked, 400, v => Count(v, 100, "a seed", "seeds"), 4) { Counts = false, WonOnCount = true },
         [GameType.ToguzKorgool] = new(SeedsBanked, 800, v => Count(v, 100, "a seed", "seeds"), 4) { Counts = false, WonOnCount = true },
         [GameType.Omweso] = new((_, b, p) => 100 * (OmwesoRules.Seeds(b, p == Player.X ? 0 : 1) - OmwesoRules.Seeds(b, p == Player.X ? 1 : 0)), 300, v => Count(v, 100, "a seed", "seeds"), 2) { Counts = false, When = (_, b, _) => OmwesoRules.CanLookAhead(b) },
+        [GameType.Go] = new((r, b, p) => r.HeuristicEvaluate(b, p), 4, v => Count(v, 1, "a point", "points"), 0) { Counts = false, WonOnCount = true, When = (_, b, _) => b.Size == GoRules.Size },
+        [GameType.Amazons] = new((r, b, p) => r.HeuristicEvaluate(b, p), 40, v => v >= 1000 ? "" : Count(v, 10, "a square of territory", "squares of territory"), 0) { Counts = false },
         [GameType.Bao] = new((r, b, p) => r.HeuristicEvaluate(b, p), 300, _ => "", 2) { Counts = false },
         [GameType.Highstead] = new((r, b, p) => r.HeuristicEvaluate(b, p), 120, _ => "", 2) { Counts = false, When = (_, b, _) => HighsteadRules.CanLookAhead(b) },
 
