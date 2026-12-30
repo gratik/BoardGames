@@ -5,14 +5,9 @@ const SIZE = 5;
 const MAX_ZAPS = 2;
 const ZAP_MS = 260;
 const GRACE = 1200;
+const WIRE_LIMIT = 15000;
 
-const ROUTE = [
-    { x: 0, y: 4 }, { x: 1, y: 4 }, { x: 2, y: 4 }, { x: 3, y: 4 }, { x: 4, y: 4 },
-    { x: 4, y: 3 }, { x: 3, y: 3 }, { x: 2, y: 3 }, { x: 1, y: 3 }, { x: 0, y: 3 },
-    { x: 0, y: 2 }, { x: 1, y: 2 }, { x: 2, y: 2 }, { x: 3, y: 2 }, { x: 4, y: 2 },
-    { x: 4, y: 1 }, { x: 3, y: 1 }, { x: 2, y: 1 }, { x: 1, y: 1 }, { x: 0, y: 1 },
-    { x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }, { x: 3, y: 0 }, { x: 4, y: 0 },
-];
+const STEPS = [{ dx: 1, dy: 0 }, { dx: -1, dy: 0 }, { dx: 0, dy: -1 }, { dx: 0, dy: 1 }];
 
 const PERIMETER = [
     { x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }, { x: 3, y: 0 }, { x: 4, y: 0 },
@@ -43,7 +38,7 @@ class CircuitTrace extends Machine {
         ];
         this.zaps = MAX_ZAPS;
         this.zapGlow = 0;
-        this.rightMark = false;
+        this.wireTime = WIRE_LIMIT;
         this.bursts = [];
         this.grace = GRACE;
     }
@@ -54,6 +49,11 @@ class CircuitTrace extends Machine {
     }
 
     passing(ms) {
+        this.wireTime -= ms;
+        if (this.wireTime <= 0) {
+            this.miss([`burst-${this.player.x}-${this.player.y}`]);
+            return;
+        }
         this.grace = Math.max(0, this.grace - ms);
         this.zapGlow = Math.max(0, this.zapGlow - ms);
         this.bursts = this.bursts.map((b) => ({ ...b, left: b.left - ms })).filter((b) => b.left > 0);
@@ -61,16 +61,17 @@ class CircuitTrace extends Machine {
     }
 
     steer() {
-        if (this.stick.dx > 0) this.rightMark = true;
         const nx = Math.max(0, Math.min(SIZE - 1, this.player.x + this.stick.dx));
-        const ny = Math.max(0, Math.min(SIZE - 1, this.player.y + this.stick.dy));
+        // Diagonal stick input must still follow a printed wire.
+        const ny = nx !== this.player.x ? this.player.y : Math.max(0, Math.min(SIZE - 1, this.player.y + this.stick.dy));
         if (nx === this.player.x && ny === this.player.y) return;
         const from = { ...this.player };
         this.player = { x: nx, y: ny };
         const id = edgeId(from, this.player);
         if (!this.claimed.has(id)) {
             this.claimed.add(id);
-            this.point(20);
+            this.wireTime = WIRE_LIMIT;
+            this.point(100);
             this.completeBoxesAround(from, this.player);
         }
         this.collide();
@@ -117,7 +118,7 @@ class CircuitTrace extends Machine {
     }
 
     beat() {
-        this.point(80, 'point');
+        if (this.hold > 0) return;
         for (const e of this.enemies) {
             e.i = (e.i + e.dir + PERIMETER.length) % PERIMETER.length;
             if (this.rng() < 0.15) e.dir *= -1;
@@ -155,12 +156,12 @@ class CircuitTrace extends Machine {
         const flashing = this.grace > 0 && Math.floor(this.grace / 120) % 2 === 1;
         return [
             ...Array.from({ length: SIZE }, (_, x) => Array.from({ length: SIZE }, (_, y) => `grid-${x}-${y}`)).flat(),
-            ...Array.from(this.claimed).map((e) => e),
+            ...this.claimed,
+            ...Array.from({ length: Math.max(0, Math.ceil(this.wireTime / 1000)) }, (_, i) => `time-${i}`),
             ...Array.from(this.boxes).map((b) => b),
             ...Array.from({ length: this.zaps }, (_, i) => `zap-${i}`),
             ...Array.from({ length: Math.max(0, this.lives - 1) }, (_, i) => `life-${i}`),
             ...(this.zapGlow > 0 ? Array.from({ length: SIZE }, (_, i) => `zapflash-${i}`) : []),
-            ...(this.rightMark ? ['rightmark-0'] : []),
             ...(flashing || this.hold > 0 ? [] : [`player-${this.player.x}-${this.player.y}`]),
             ...this.enemies.map((e) => {
                 const p = PERIMETER[e.i];
@@ -177,11 +178,23 @@ class CircuitTrace extends Machine {
         }).length;
         if (danger >= 3 && this.zaps > 0) return { dx: 0, dy: 0, drop: true };
 
-        const i = ROUTE.findIndex((p) => p.x === this.player.x && p.y === this.player.y);
-        const next = ROUTE[(i + 1 + ROUTE.length) % ROUTE.length];
-        if (!next) return { dx: 0, dy: 0, drop: false };
-        if (next.x !== this.player.x) return { dx: Math.sign(next.x - this.player.x), dy: 0, drop: false };
-        if (next.y !== this.player.y) return { dx: 0, dy: Math.sign(next.y - this.player.y), drop: false };
+        // Follow the shortest path to an unclaimed wire, including vertical wires
+        // between completed rows. The old fixed route could never close every box.
+        const queue = [{ at: this.player, first: null }];
+        const seen = new Set([this.player.y * SIZE + this.player.x]);
+        for (const { at, first } of queue) {
+            for (const step of STEPS) {
+                const x = at.x + step.dx, y = at.y + step.dy;
+                if (x < 0 || x >= SIZE || y < 0 || y >= SIZE) continue;
+                const next = { x, y };
+                const move = first ?? step;
+                if (!this.claimed.has(edgeId(at, next))) return { ...move, drop: false };
+                const key = y * SIZE + x;
+                if (seen.has(key)) continue;
+                seen.add(key);
+                queue.push({ at: next, first: move });
+            }
+        }
         return { dx: 0, dy: 0, drop: false };
     }
 }
@@ -197,19 +210,21 @@ function places() {
             all[`burst-${x}-${y}`] = { colour: AMBER, d: 'M0-16L4-6 13-9 9 0 16 4 7 6 9 15 0 11-9 15-7 6-16 4-9 0-13-9-4-6Z', x: px, y: py };
             all[`grid-${x}-${y}`] = { colour: BLUE, d: 'M-2-2H2V2H-2Z', x: px, y: py };
             if (x < SIZE - 1) {
-                all[`edge-${x}-${y}-${x + 1}-${y}`] = { colour: GREEN, d: 'M-38 0H38', x: px + 42, y: py };
+                all[`edge-${x}-${y}-${x + 1}-${y}`] = { colour: GREEN, d: 'M-38-2H38V2H-38Z', x: px + 42, y: py };
             }
             if (y < SIZE - 1) {
-                all[`edge-${x}-${y}-${x}-${y + 1}`] = { colour: GREEN, d: 'M0-30V30', x: px, y: py + 36 };
+                all[`edge-${x}-${y}-${x}-${y + 1}`] = { colour: GREEN, d: 'M-2-30H2V30H-2Z', x: px, y: py + 36 };
             }
             if (x < SIZE - 1 && y < SIZE - 1) {
                 all[`box-${x}-${y}`] = { colour: AMBER, d: 'M-32-24H32V24H-32Z', x: px + 42, y: py + 36 };
             }
         }
     }
+    for (let i = 0; i < WIRE_LIMIT / 1000; i++) {
+        all[`time-${i}`] = { colour: i < 3 ? RED : AMBER, d: 'M-4-6H4V6H-4Z', x: 40, y: 342 - i * 20 };
+    }
     for (let i = 0; i < MAX_ZAPS; i++) all[`zap-${i}`] = { colour: AMBER, d: 'M0-11L3-3 11 0 3 3 0 11-3 3-11 0-3-3Z', x: 252 + i * 26, y: 22 };
     for (let i = 0; i < SIZE; i++) all[`zapflash-${i}`] = { colour: AMBER, d: 'M-32 0L-16-5 0 0 16-5 32 0 16 5 0 0-16 5Z', x: 84 + i * 84, y: 200 };
-    all['rightmark-0'] = { colour: GREEN, d: 'M-10-10H10V10H-10Z', x: 24, y: 24 };
     for (let i = 0; i < 3; i++) all[`life-${i}`] = { colour: CYAN, d: 'M-14 10L0-12 14 10 5 10 5 16-5 16-5 10Z', x: 440 - i * 46, y: 22 };
     Object.assign(all, digitPlaces(24, 6, 5, GREEN));
     return all;
@@ -222,13 +237,13 @@ export default {
     like: { name: 'Amidar', year: 1982 },
     how: [
         'Use the joystick to move along the grid and claim each wire you cross.',
-        'Every wire segment scores. Closing all four sides of a square lights it for a bonus.',
+        'Claim a new wire before the 15-second bar on the left runs out or lose a life. Closing all four sides of a square lights it for a bonus.',
         'Sentries patrol the perimeter. Don’t let them touch your marker.',
         'Press Zap to clear nearby sentries. You get two each life.',
         'Fill every square to clear the board and start a faster round. You start with three lives, plus one extra at 1,000 points.',
     ],
     drops: ['Zap', 'clears nearby sentries'],
-    scores: 'Survival 80 each beat. New wire 20. Closed square 180. Zap clear 80. Full grid 320 plus 30 more each round. Extra life at 1,000.',
+    scores: 'New wire 100. Closed square 180. Zap clear 80. Full grid 320 plus 30 more each round. Extra life at 1,000.',
     games: { a: 'Skill 1', b: 'Skill 2' },
     digits: 5,
     number: (n) => number(n, 5),

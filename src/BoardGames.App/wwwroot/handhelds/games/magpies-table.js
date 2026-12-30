@@ -41,9 +41,12 @@ export class MagpiesTable extends Game {
     beatMs() { return 620; }
 
     passing(ms) {
-        if (this.mode !== 'b' || this.stage !== 'yours') return;
+        if (this.mode !== 'b' || !['yours', 'insurance'].includes(this.stage)) return;
         this.left -= ms;
-        if (this.left <= 0) this.stand();
+        if (this.left <= 0) {
+            if (this.stage === 'insurance') this.afterInsurance();
+            else this.stand();
+        }
     }
 
     /** A whole pack in a fair order. */
@@ -62,7 +65,7 @@ export class MagpiesTable extends Game {
             if (b === 'stake') this.raise();
         } else if (this.stage === 'insurance') {
             if (b === 'stake') this.takeInsurance();
-            if (b === 'card' || b === 'stand' || b === 'double') this.afterInsurance(false);
+            if (b === 'card' || b === 'stand' || b === 'double') this.afterInsurance();
         } else if (this.stage === 'yours') {
             if (b === 'card') this.draw();
             if (b === 'stand') this.stand();
@@ -104,7 +107,6 @@ export class MagpiesTable extends Game {
         this.you.push(this.pack.pop());
         this.left = HURRY;
         this.sounds.push('tick');
-        if (this.splitAces && this.you.length >= 2) { this.stand(); return; }
         const { points } = total(this.you);
         if (points > 21) this.stand();
         else if (points === 21) this.stand();
@@ -120,7 +122,7 @@ export class MagpiesTable extends Game {
     }
 
     canSplit() {
-        return this.split.length === 0 && this.you.length === 2 && this.score >= this.bet && this.you[0] % 13 === this.you[1] % 13;
+        return !this.splitActive && this.you.length === 2 && this.score >= this.bet && this.you[0] % 13 === this.you[1] % 13;
     }
 
     splitPair() {
@@ -133,7 +135,7 @@ export class MagpiesTable extends Game {
         this.you = [left, this.pack.pop()];
         this.split = [[right, this.pack.pop()]];
         this.left = HURRY;
-        if (this.splitAces) this.stand();
+        if (this.splitAces || total(this.you).points === 21) this.stand();
     }
 
     takeInsurance() {
@@ -143,7 +145,7 @@ export class MagpiesTable extends Game {
         this.insurance = stake;
         this.insured = true;
         this.sounds.push('tick');
-        this.afterInsurance(true);
+        this.afterInsurance();
     }
 
     afterInsurance() {
@@ -158,7 +160,7 @@ export class MagpiesTable extends Game {
             this.you = this.split.shift();
             this.left = HURRY;
             this.sounds.push('tick');
-            return;
+            if (!this.splitAces && total(this.you).points < 21) return;
         }
         this.stage = 'hers';
         this.sinceBeat = 0;
@@ -201,7 +203,7 @@ export class MagpiesTable extends Game {
     }
 
     lit() {
-        const hidden = this.stage === 'yours';
+        const hidden = this.stage === 'yours' || this.stage === 'insurance';
         // A long hand slides along: the last few cards show, and the total counts them all.
         const show = (who, cards) => cards.slice(-SLOTS).flatMap((c, i) => (who === 'her' && hidden && i === 1
             ? [`her-card-${i}`, `her-back-${i}`]
@@ -309,8 +311,8 @@ export default {
         'Double doubles the stake for exactly one more card, on your first two cards only.',
         'The magpie draws to 16 and stands on every 17. A win pays the stake, and an ace with a ten or a court card, dealt straight off, pays one and a half times. A draw gives the stake back.',
         'In Game B you have ten seconds for each choice, or you stand.',
-        'If your first two cards match in rank, Stake splits them into two hands with a second stake.',
-        'If her first card is an ace, Stake buys insurance for half your stake before you play.',
+        'Stake splits a matching pair once. Each hand costs the original stake. Split aces get one more card each. Split hands cannot double, and 21 pays as an ordinary win.',
+        'When offered insurance, press Stake to bet half your stake that the dealer has blackjack. It pays 2 to 1. Any other button declines. Game B declines after ten seconds.',
     ],
     games: { a: 'Take your time', b: 'Ten seconds to choose' },
     still: ['magpie', 'her-card-0', 'her-rank-0-9', 'her-suit-0-0', 'her-card-1', 'her-back-1', 'you-card-0', 'you-rank-0-0', 'you-suit-0-1', 'you-card-1', 'you-rank-1-6', 'you-suit-1-3',

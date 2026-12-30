@@ -188,11 +188,11 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
                 "lantern-deep" => ("sub-1-2", "sub-3-2", "sub-2-2", "charge-"),
                 "frost-watch" => ("fox-4", "fox-8", "fox-7", "glare-"),
                 "firefox-f7" => ("ship-4-5", "ship-8-5", "ship-7-5", "boostflash-"),
-                "sky-raid" => ("ship-2-4", "bankmark-0", "bankmark-0", "pulse-"),
-                "rivet-run" => ("climber-4-6", "rightmark-0", "rightmark-0", "alarmflash-"),
+                "sky-raid" => ("ship-2-4", "ship-8-4", "ship-7-4", "pulse-0"),
+                "rivet-run" => ("climber-4-6", "climber-8-6", "climber-7-6", "alarmflash-"),
                 "sentinel-drift" => ("ship-5-4", "ship-10-4", "ship-9-4", "shieldflash-"),
-                "circuit-trace" => ("player-2-4", "rightmark-0", "rightmark-0", "zapflash-"),
-                "high-noon-lane" => ("gunslinger-1-4", "rightmark-0", "rightmark-0", "rollflash-"),
+                "circuit-trace" => ("player-2-4", "player-4-4", "player-3-4", "zapflash-"),
+                "high-noon-lane" => ("gunslinger-1-4", "gunslinger-8-4", "gunslinger-7-4", "rollflash-"),
                 _ => throw new InvalidOperationException($"Say how {game.Name} starts."),
             };
             await page.Locator($"body[data-state=playing][data-lit~={start}]").WaitForAsync();
@@ -235,9 +235,11 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"), game.Name);
         await page.Locator("#game-a").TapAsync();
         await page.Locator("body[data-state=playing]").WaitForAsync();
+        const string position = "document.body.dataset.vector.split(':').slice(3, 5).join(':')";
+        var before = await page.EvaluateAsync<string>("() => " + position);
         await page.Locator("#button-3").DispatchEventAsync("pointerdown", new { pointerId = 1, pointerType = "touch" });
         await page.Locator("#button-3.is-down").WaitForAsync();
-        await Task.Delay(100);
+        await page.WaitForFunctionAsync("before => " + position + " !== before", before);
         await page.Locator("#button-3").DispatchEventAsync("pointerup", new { pointerId = 1, pointerType = "touch" });
         await page.WaitForFunctionAsync("() => !document.querySelector('#button-3')?.classList.contains('is-down')");
         await page.Locator("#pause").TapAsync();
@@ -260,8 +262,10 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         var page = await browser.NewPageAsync();
         await OpenBoardForKeyboardAsync(page);
 
-        await page.Locator(".cell").First.FocusAsync();
+        var cell = page.Locator(".cell").First;
+        await cell.FocusAsync();
         await page.Keyboard.PressAsync("Enter");
+        await Assertions.Expect(cell).ToHaveAttributeAsync("aria-disabled", "true");
         await page.WaitForFunctionAsync("() => (document.querySelector('.sr-only[role=status]')?.textContent || '').trim().length > 0");
         var status = (await page.Locator(".sr-only[role=status]").First.InnerTextAsync()).Trim();
         Assert.False(string.IsNullOrWhiteSpace(status));
@@ -285,15 +289,21 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
 
         var status = page.Locator(".sr-only[role=status]").First;
         await status.WaitForAsync();
-        await page.Locator(".cell").First.FocusAsync();
+        var cell = page.Locator(".cell").First;
+        await cell.FocusAsync();
         await page.Keyboard.PressAsync("Enter");
+        await Assertions.Expect(cell).ToHaveAttributeAsync("aria-disabled", "true");
         await page.WaitForFunctionAsync("() => (document.querySelector('.sr-only[role=status]')?.textContent || '').trim().length > 0");
         var first = (await status.InnerTextAsync()).Trim();
         Assert.False(string.IsNullOrWhiteSpace(first));
 
         await page.Keyboard.PressAsync("ArrowRight");
+        var next = page.Locator(".cell").Nth(1);
+        await Assertions.Expect(next).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Enter");
+        await Assertions.Expect(next).ToHaveAttributeAsync("aria-disabled", "true");
         await page.WaitForFunctionAsync("() => (document.querySelector('.sr-only[role=status]')?.textContent || '').trim().length > 0");
+        await Assertions.Expect(status).Not.ToHaveTextAsync(first);
         var second = (await status.InnerTextAsync()).Trim();
         Assert.False(string.IsNullOrWhiteSpace(second));
     }
@@ -519,36 +529,20 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
     private async Task OpenBoardForKeyboardAsync(IPage page)
     {
         await page.GotoAsync(_baseUrl);
-        await page.WaitForFunctionAsync("() => !!document.body");
-        if (await page.Locator(".cell").First.IsVisibleAsync()) return;
-
+        // The initial grid is prerendered and cannot accept input. A fresh browser
+        // opens the lobby once connected, then the first card offers a local game.
+        var card = page.Locator(".lobby-card").First;
         var friend = page.Locator(".start-choice[data-choice=Friend]");
-        if (await friend.First.IsVisibleAsync())
+        await card.WaitForAsync();
+        for (int attempt = 0; attempt < 5 && !await friend.IsVisibleAsync(); attempt++)
         {
-            await friend.First.FocusAsync();
-            await page.Keyboard.PressAsync("Enter");
-            await page.Locator(".cell").First.WaitForAsync();
-            return;
+            await card.PressAsync("Enter");
+            try { await friend.WaitForAsync(new() { Timeout = 1500 }); }
+            catch (TimeoutException) when (attempt < 4) { }
         }
-
-        var cards = page.Locator(".lobby-card");
-        if (await cards.First.IsVisibleAsync())
-        {
-            await cards.First.FocusAsync();
-            await page.Keyboard.PressAsync("Enter");
-            await page.Locator(".start-dialog").WaitForAsync();
-            await friend.First.FocusAsync();
-            await page.Keyboard.PressAsync("Enter");
-            await page.Locator(".lobby").WaitForAsync(new() { State = WaitForSelectorState.Detached, Timeout = 5000 });
-            await page.Locator(".cell").First.WaitForAsync();
-            return;
-        }
-
-        await OpenGamePickerAsync(page);
-        var item = page.Locator(".game-picker-menu [role=menuitemradio]").First;
-        await PickNewGameAsync(page, item, "first game");
-        await friend.First.ClickAsync();
-        await page.Locator(".cell").First.WaitForAsync();
+        await friend.PressAsync("Enter");
+        await page.Locator(".lobby").WaitForAsync(new() { State = WaitForSelectorState.Detached });
+        await page.Locator(".cell[tabindex='0']").WaitForAsync();
     }
 
     private async Task<IBrowser?> LaunchInstalledBrowserAsync(IPlaywright playwright)

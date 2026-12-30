@@ -23,7 +23,6 @@ class HighNoonLane extends Machine {
         this.bursts = [];
         this.rolls = MAX_ROLLS;
         this.rollGlow = 0;
-        this.rightMark = false;
         this.grace = SHIELD_MS;
         this.reload = 0;
     }
@@ -45,7 +44,6 @@ class HighNoonLane extends Machine {
     }
 
     steer() {
-        if (this.stick.dx > 0) this.rightMark = true;
         this.gunslinger.c = Math.max(0, Math.min(COLUMNS - 1, this.gunslinger.c + this.stick.dx));
         this.collide();
     }
@@ -145,7 +143,6 @@ class HighNoonLane extends Machine {
         return [
             ...Array.from({ length: COLUMNS }, (_, c) => `lane-${c}`),
             ...(this.rollGlow > 0 ? Array.from({ length: COLUMNS }, (_, c) => `rollflash-${c}`) : []),
-            ...(this.rightMark ? ['rightmark-0'] : []),
             ...Array.from({ length: this.rolls }, (_, i) => `roll-${i}`),
             ...Array.from({ length: Math.max(0, this.lives - 1) }, (_, i) => `life-${i}`),
             ...(flashing || this.hold > 0 ? [] : [`gunslinger-${this.gunslinger.c}-${this.gunslinger.r}`]),
@@ -189,17 +186,16 @@ function places() {
             const y = 62 + r * 52;
             all[`gunslinger-${c}-${r}`] = { colour: CYAN, d: 'M-12 12H-6V2H-10V-8H-3V-2H3V-8H10V2H6V12H12V16H-12ZM-3-12a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z', x, y };
             all[`bandit-${c}-${r}`] = { colour: AMBER, d: 'M-12-3L-6-12H6L12-3V8H-12Z', x, y };
-            all[`sharpshooter-${c}-${r}`] = { colour: RED, d: 'M-12-3L-6-12H6L12-3V8H-12ZM-14 3H14', x, y };
+            all[`sharpshooter-${c}-${r}`] = { colour: RED, d: 'M-12-3L-6-12H6L12-3V8H-12ZM-14 2H14V5H-14Z', x, y };
             all[`shot-${c}-${r}`] = { colour: GREEN, d: 'M-2-8H2V8H-2Z', x, y };
             all[`enemyshot-${c}-${r}`] = { colour: RED, d: 'M-2-8H2V8H-2Z', x, y };
             all[`burst-${c}-${r}`] = { colour: AMBER, d: 'M0-16L4-6 13-9 9 0 16 4 7 6 9 15 0 11-9 15-7 6-16 4-9 0-13-9-4-6Z', x, y };
-            if (r === FLOOR - 1) all[`lane-${c}`] = { colour: BLUE, d: 'M-20 0H20', x, y: y + 22 };
+            if (r === FLOOR - 1) all[`lane-${c}`] = { colour: BLUE, d: 'M-20-1H20V1H-20Z', x, y: y + 22 };
             all[`rollflash-${c}`] = { colour: AMBER, d: 'M-20 0L-10-4 0 0 10-4 20 0 10 4 0 0-10 4Z', x, y: 205 };
         }
     }
     Object.assign(all, digitPlaces(24, 6, 5, GREEN));
     for (let i = 0; i < MAX_ROLLS; i++) all[`roll-${i}`] = { colour: AMBER, d: 'M0-11L3-3 11 0 3 3 0 11-3 3-11 0-3-3Z', x: 252 + i * 26, y: 22 };
-    all['rightmark-0'] = { colour: GREEN, d: 'M-10-10H10V10H-10Z', x: 24, y: 24 };
     for (let i = 0; i < 3; i++) all[`life-${i}`] = { colour: CYAN, d: 'M-12 12H-6V2H-10V-8H-3V-2H3V-8H10V2H6V12H12V16H-12ZM-3-12a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z', x: 440 - i * 46, y: 22 };
     return all;
 }

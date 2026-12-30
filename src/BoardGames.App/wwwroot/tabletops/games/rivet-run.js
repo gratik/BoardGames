@@ -31,7 +31,6 @@ class RivetRun extends Machine {
         this.bursts = [];
         this.grace = GRACE;
         this.alarmGlow = 0;
-        this.rightMark = false;
         this.reload = 0;
         this.charges = CHARGES;
     }
@@ -58,7 +57,6 @@ class RivetRun extends Machine {
     }
 
     steer() {
-        if (this.stick.dx > 0) this.rightMark = true;
         if (this.stick.dx) this.climber.c = Math.max(0, Math.min(COLUMNS - 1, this.climber.c + this.stick.dx));
         if (this.stick.dy < 0) this.climbUp();
         if (this.stick.dy > 0) this.climbDown();
@@ -175,7 +173,6 @@ class RivetRun extends Machine {
             ...PLATFORM_ROWS.flatMap((r) => Array.from({ length: COLUMNS }, (_, c) => `girder-${c}-${r}`)),
             ...LADDERS.flatMap((l) => [`ladder-${l.c}-${l.from}`, `ladder-${l.c}-${l.to}`]),
             ...(this.alarmGlow > 0 ? Array.from({ length: COLUMNS }, (_, c) => `alarmflash-${c}`) : []),
-            ...(this.rightMark ? ['rightmark-0'] : []),
             ...Array.from({ length: this.charges }, (_, i) => `charge-${i}`),
             ...Array.from({ length: Math.max(0, this.lives - 1) }, (_, i) => `life-${i}`),
             ...(flashing || this.hold > 0 ? [] : [`climber-${this.climber.c}-${this.climber.r}`]),
@@ -211,7 +208,7 @@ function places() {
             all[`barrel-${c}-${r}`] = { colour: RED, d: 'M0-12C8-12 12-6 12 0S8 12 0 12-12 6-12 0-8-12 0-12ZM-4 0a2.500 2.500 0 1 0 5 0 2.500 2.500 0 1 0-5 0Z', x, y };
             all[`wrench-${c}-${r}`] = { colour: GREEN, d: 'M-3-10H3V10H-3Z', x, y };
             all[`burst-${c}-${r}`] = { colour: AMBER, d: 'M0-16L4-6 13-9 9 0 16 4 7 6 9 15 0 11-9 15-7 6-16 4-9 0-13-9-4-6Z', x, y };
-            all[`girder-${c}-${r}`] = { colour: BLUE, d: 'M-22 0H22', x, y: y + 16 };
+            all[`girder-${c}-${r}`] = { colour: BLUE, d: 'M-22-2H22V2H-22Z', x, y: y + 16 };
             all[`alarmflash-${c}`] = { colour: AMBER, d: 'M-18 0L-9-4 0 0 9-4 18 0 9 4 0 0-9 4Z', x, y: 198 };
         }
     }
@@ -219,12 +216,11 @@ function places() {
         const x = 48 + l.c * 48;
         for (const r of [l.from, l.to]) {
             const y = 52 + r * 42;
-            all[`ladder-${l.c}-${r}`] = { colour: GREEN, d: 'M-3-20H3V20H-3ZM-10-10H10M-10 0H10M-10 10H10', x, y: y - 20 };
+            all[`ladder-${l.c}-${r}`] = { colour: GREEN, d: 'M-10-20H10V20H-10ZM-7-20H7V-12H-7ZM-7-8H7V-2H-7ZM-7 2H7V8H-7ZM-7 12H7V20H-7Z', x, y: y - 20 };
         }
     }
     Object.assign(all, digitPlaces(24, 6, 5, GREEN));
     for (let i = 0; i < CHARGES; i++) all[`charge-${i}`] = { colour: AMBER, d: 'M0-11L3-3 11 0 3 3 0 11-3 3-11 0-3-3Z', x: 252 + i * 26, y: 22 };
-    all['rightmark-0'] = { colour: GREEN, d: 'M-10-10H10V10H-10Z', x: 24, y: 24 };
     for (let i = 0; i < 3; i++) all[`life-${i}`] = {
         colour: CYAN,
         d: 'M-13 12H-7V-2H-11V-12H-3V-4H3V-12H11V-2H7V12H13V16H-13ZM-4-16a4 4 0 1 0 8 0 4 4 0 1 0-8 0Z',

@@ -25,7 +25,6 @@ class SkyRaid extends Machine {
         this.bursts = [];
         this.pulses = MAX_PULSES;
         this.pulseGlow = 0;
-        this.bankMark = false;
         this.grace = SHIELD_MS;
         this.reload = 0;
     }
@@ -52,7 +51,6 @@ class SkyRaid extends Machine {
     }
 
     steer() {
-        if (this.stick.dx > 0) this.bankMark = true;
         this.ship.c = Math.max(0, Math.min(COLUMNS - 1, this.ship.c + this.stick.dx));
         this.ship.r = Math.max(LOW, Math.min(HIGH, this.ship.r + this.stick.dy));
         this.collide();
@@ -160,7 +158,6 @@ class SkyRaid extends Machine {
         return [
             ...Array.from({ length: COLUMNS }, (_, c) => `lane-${c}`),
             ...(this.pulseGlow > 0 ? Array.from({ length: COLUMNS }, (_, c) => `pulse-${c}`) : []),
-            ...(this.bankMark ? ['bankmark-0'] : []),
             ...Array.from({ length: this.pulses }, (_, i) => `pulse-charge-${i}`),
             ...Array.from({ length: Math.max(0, this.lives - 1) }, (_, i) => `life-${i}`),
             ...(flashing || this.hold > 0 ? [] : [`ship-${this.ship.c}-${this.ship.r}`]),
@@ -235,7 +232,6 @@ function places() {
     }
     Object.assign(all, digitPlaces(24, 6, 5, GREEN));
     for (let i = 0; i < MAX_PULSES; i++) all[`pulse-charge-${i}`] = { colour: AMBER, d: 'M0-11L3-3 11 0 3 3 0 11-3 3-11 0-3-3Z', x: 252 + i * 26, y: 22 };
-    all['bankmark-0'] = { colour: GREEN, d: 'M-10-10H10V10H-10Z', x: 24, y: 24 };
     for (let i = 0; i < 3; i++) all[`life-${i}`] = { colour: CYAN, d: SHAPES.ship[1], x: 440 - i * 46, y: 22 };
     return all;
 }

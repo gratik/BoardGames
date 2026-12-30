@@ -212,7 +212,7 @@ function places() {
             all[`burst-${c}-${r}`] = { colour: AMBER, d: 'M0-16L4-6 13-9 9 0 16 4 7 6 9 15 0 11-9 15-7 6-16 4-9 0-13-9-4-6Z', x, y };
             all[`civilian-${c}-${r}`] = { colour: GREEN, d: 'M-4-8H4V8H-4ZM-6 9H6V14H-6Z', x, y };
             all[`carry-${c}-${r}`] = { colour: GREEN, d: 'M-4-8H4V8H-4Z', x, y };
-            if (r === 2) all[`horizon-${c}`] = { colour: BLUE, d: 'M-20 0H20', x, y: y + 8 };
+            if (r === 2) all[`horizon-${c}`] = { colour: BLUE, d: 'M-20-1H20V1H-20Z', x, y: y + 8 };
             all[`shieldflash-${c}`] = { colour: AMBER, d: 'M-18 0L-9-4 0 0 9-4 18 0 9 4 0 0-9 4Z', x, y: 205 };
         }
     }

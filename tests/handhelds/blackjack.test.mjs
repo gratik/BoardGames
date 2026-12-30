@@ -97,6 +97,39 @@ test('insurance against an ace pays when the dealer has blackjack', () => {
     assert.equal(declined.score, START - 10);
 });
 
+test('insurance shows only the ace and Game B declines after ten seconds', () => {
+    const insured = stacked([TEN, NINE, A, KING], 'b');
+    const other = stacked([TEN, NINE, A, SIX], 'b');
+    assert.deepEqual(insured.lit(), other.lit());
+    assert.ok(insured.lit().includes('her-back-1'));
+    wait(insured, 11000);
+    assert.equal(insured.score, START - 10);
+    assert.equal(insured.stage, 'stake');
+    wait(other, 11000);
+    assert.equal(other.stage, 'yours');
+    assert.equal(other.insured, false);
+});
+
+test('both split aces receive one card only, and a split 21 pays even money', () => {
+    const game = stacked([A, A + 13, TEN, SEVEN, KING, EIGHT]);
+    game.press('stake');
+    assert.equal(game.stage, 'hers');
+    game.press('card');
+    assert.deepEqual(game.finished, [[A, KING]]);
+    assert.deepEqual(game.you, [A + 13, EIGHT]);
+    wait(game, 2000);
+    assert.equal(game.score, START + 20);
+});
+
+test('a second matching hand cannot split again', () => {
+    const game = stacked([EIGHT, EIGHT + 13, TEN, SEVEN, SIX, EIGHT + 26]);
+    game.press('stake');
+    game.press('stand');
+    game.press('stake');
+    assert.equal(game.score, START - 20);
+    assert.equal(game.finished.length, 1);
+});
+
 test('in Game B dithering stands; in Game A the table waits', () => {
     const quick = stacked([TEN, SIX, TEN + 13, SEVEN], 'b');
     wait(quick, 13_000);

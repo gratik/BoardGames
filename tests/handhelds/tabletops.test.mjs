@@ -30,6 +30,52 @@ function play(machine, mode, seed, gap, minutes, look = () => { }) {
     return game;
 }
 
+test('Circuit Trace: parking inside or retracing one wire cannot farm points', () => {
+    const machine = GAMES.find(m => m.id === 'circuit-trace');
+    for (const mode of ['a', 'b']) {
+        const game = machine.create({ mode, rng: seeded(3) });
+        game.lean(0, -1);
+        game.lean(0, 0);
+        assert.equal(game.score, 100);
+        for (let i = 0; i < 140; i++) game.update(100);
+        assert.equal(game.score, 100);
+        assert.equal(game.misses, 0);
+        game.lean(1, 0);
+        game.lean(0, 0);
+        for (let i = 0; i < 140; i++) game.update(100);
+        assert.equal(game.misses, 0);
+        game.lean(-1, 0);
+        game.lean(0, 0);
+        for (let i = 0; i < 10; i++) game.update(100);
+        assert.equal(game.misses, 1);
+        assert.equal(game.score, 200);
+    }
+});
+
+test('Circuit Trace: a diagonal input only claims a drawn wire', () => {
+    const machine = GAMES.find(m => m.id === 'circuit-trace');
+    const game = machine.create({ mode: 'a' });
+    game.lean(1, -1);
+    assert.equal(game.claimed.size, 1);
+    const [wire] = game.claimed;
+    assert.ok(machine.places()[wire]);
+});
+
+test('Circuit Trace: advice can finish every square and refresh the timer', () => {
+    const game = GAMES.find(m => m.id === 'circuit-trace').create({ mode: 'a', rng: seeded(3) });
+    game.enemies = [];
+    for (let i = 0; i < 100 && game.boxes.size < 16; i++) {
+        const { dx, dy } = game.advise();
+        game.lean(dx, dy);
+        game.lean(0, 0);
+    }
+    assert.equal(game.boxes.size, 16);
+    game.beat();
+    assert.equal(game.round, 1);
+    assert.equal(game.claimed.size, 0);
+    assert.ok(game.lit().includes('time-14'));
+});
+
 for (const machine of GAMES) {
     for (const mode of ['a', 'b']) {
         test(`${machine.name}, ${machine.games[mode]}: a quick player gets well past the first dive`, () => {
@@ -47,6 +93,10 @@ for (const machine of GAMES) {
 
     test(`${machine.name}: everything it lights is drawn`, () => {
         const places = machine.places();
+        // The glow renderer fills paths, so a horizontal or vertical line alone is invisible.
+        for (const [id, place] of Object.entries(places)) {
+            assert.doesNotMatch(place.d, /^M[-\d. ]+[HV][-\d.]+Z?$/i, id);
+        }
         const lit = new Set([...machine.still, ...machine.number(12345)]);
         for (let seed = 1; seed <= 4; seed++) play(machine, 'b', seed, 48, 5, (g) => { for (const id of [...g.lit(), ...g.missed]) lit.add(id); });
         assert.deepEqual([...lit].filter((id) => !(id in places)), []);

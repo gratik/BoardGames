@@ -208,7 +208,7 @@ const SHAPES = {
     shot: [GREEN, 'M-2-8H2V8H-2Z'],
     missile: [RED, 'M-4-7H4L2 7H-2Z'],
     burst: [AMBER, 'M0-16L4-6 13-9 9 0 16 4 7 6 9 15 0 11-9 15-7 6-16 4-9 0-13-9-4-6Z'],
-    horizon: [BLUE, 'M-24 0H24'],
+    horizon: [BLUE, 'M-24-1H24V1H-24Z'],
 };
 
 function places() {

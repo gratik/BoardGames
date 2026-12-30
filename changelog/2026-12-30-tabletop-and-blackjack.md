@@ -1,0 +1,4 @@
+- Fixed: The Magpie's Table keeps the dealer's card hidden during insurance and deals one more card to each split ace.
+- Better: Circuit Trace pays 100 points per new wire. Claim another within 15 seconds to keep your life.
+- Fixed: Moving right no longer leaves a square lit in the corner of four tabletop games.
+- Fixed: Wires, girders, ladders, lane markings and the horizon now light up on tabletop screens.
