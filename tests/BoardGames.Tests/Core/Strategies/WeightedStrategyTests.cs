@@ -54,6 +54,42 @@ public class WeightedStrategyTests
         Assert.Equal(2, move % 10000); // should win, not block
     }
 
+    [Fact]
+    public void ChooseMove_PrefersHigherHeuristic_WhenNoImmediateWinOrBlock()
+    {
+        var board = new Board();
+        // Empty 3×3 Tic-Tac-Toe board: center (4) has the best heuristic value (4 winning lines),
+        // corners (0,2,6,8) are second (3 lines), edges (1,3,5,7) are worst (2 lines).
+        int centerPicks = 0;
+        for (int seed = 0; seed < 40; seed++)
+        {
+            var strategy = new WeightedStrategy(new Random(seed));
+            int to = strategy.ChooseMove(board, Player.X, _rules) % 10000;
+            Assert.NotEqual(1, to);
+            Assert.NotEqual(3, to);
+            Assert.NotEqual(5, to);
+            Assert.NotEqual(7, to);
+            if (to == 4) centerPicks++;
+        }
+        Assert.True(centerPicks >= 20, $"Expected center to be picked most of the time, got {centerPicks}/40.");
+    }
+
+    [Fact]
+    public void ChooseMove_AvoidsImmediateBlunder_WhenSafeMoveExists()
+    {
+        var board = new Board();
+        // X is on 0, O is on 2. Medium picks a legal, high-scoring safe move.
+        board.MakeMove(0, Player.X, PieceType.Mark);
+        board.MakeMove(2, Player.O, PieceType.Mark);
+
+        var strategy = new WeightedStrategy(new Random(42));
+        int move = strategy.ChooseMove(board, Player.X, _rules);
+        int to = move % 10000;
+        Assert.Contains(to, _rules.GetValidDestinations(board, -1, Player.X));
+        // Best heuristic move takes center (4) or a strong corner.
+        Assert.Equal(4, to);
+    }
+
     [Theory]
     [InlineData(GameType.Othello)]
     [InlineData(GameType.Chess)]

@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-30
 
+- [x] **Medium AI beyond win → block → random** (2026-12-30, [#10](https://github.com/gratik/BoardGames/issues/10)). `WeightedStrategy` now scores legal moves with each game's `HeuristicEvaluate` (within a move budget, skipping private-hand games), filters out immediate blunders when a safe move exists, and selects from the top tier with slight top-2 variety so self-play stays non-deterministic. Verified across 13 games with `BoardGames.CvcCheck` (0 flagged).
 - [x] **HomeViewModel split into focused services** (2026-12-30, [#5](https://github.com/gratik/BoardGames/issues/5)). Extracted `OnlineSession`, `MoveInteraction`, and `PersistenceCoordinator` from `HomeViewModel` while keeping `HomeViewModel` as a thin façade (`f90205d5`, `31bdd48a`).
 - [x] **`BoardGames.Core` extracted** (2026-12-30, [#6](https://github.com/gratik/BoardGames/issues/6)). Moved core engine/catalog/rules compilation and embedded data/changelogs into a Blazor-free `BoardGames.Core` project referenced by `BoardGames.App` and the CLI tools, covered by `CoreAssemblyTests` (`f90205d5`).
 - [x] **Protected room invites, reset input locking, Magpie's Table & tabletop scoring docs** (2026-12-30). Protected invite links keep the room code ready and prompt for a hidden PIN; input stays locked while a new game opens/resets; Magpie's Table skips dealer draw when all hands bust; Sky Raid, Firefox F-7 and Sentinel Drift help text match actual scoring (`f90205d5`, `31bdd48a`).

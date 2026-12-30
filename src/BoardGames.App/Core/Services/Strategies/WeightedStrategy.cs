@@ -8,10 +8,13 @@ namespace BoardGames.App.Core.Services.Strategies;
 
 /// <summary>
 /// Medium AI strategy — wins immediately if possible, blocks opponent wins,
-/// otherwise falls back to a random move.
+/// otherwise scores legal moves with the game's heuristic (skipping immediate
+/// blunders where affordable) and picks from the strongest tier.
 /// </summary>
 public sealed class WeightedStrategy : IAiStrategy
 {
+    private const int HeuristicMoveBudget = 80;
+    private const int SafetyCheckBudget = 40;
     private readonly Random _random;
 
     /// <summary>Initialises a new instance with an optional <see cref="Random"/> source.</summary>
@@ -27,19 +30,68 @@ public sealed class WeightedStrategy : IAiStrategy
         // 1–2. Win, or block
         if (WinOrBlock(board, player, rules) is int forced) return forced;
 
-        // 3. Random fallback
-        var sources = rules.GetAvailableMoves(board, player)
-            .Where(s => rules.GetValidDestinations(board, s, player).Count > 0)
-            .ToList();
+        var moves = (from source in rules.GetAvailableMoves(board, player)
+                     from target in rules.GetValidDestinations(board, source, player)
+                     select (source, target)).ToList();
 
-        if (sources.Count == 0)
+        if (moves.Count == 0)
             throw new InvalidOperationException("No available moves.");
 
-        int from = sources[_random.Next(sources.Count)];
-        var dests = rules.GetValidDestinations(board, from, player);
-        int to = dests[_random.Next(dests.Count)];
-        return (from + 1) * 10000 + to;
+        if (moves.Count == 1)
+            return Encode(moves[0].source, moves[0].target);
+
+        // 3. Score candidate moves using the game's own heuristic (and avoid handing
+        //    a two-player opponent an immediate win when another move is safe).
+        if (moves.Count <= HeuristicMoveBudget && !rules.Type.KeepsHandsPrivate(board.Variant))
+        {
+            var opponent = player.Next(board.Players);
+            bool checkSafety = board.Players == 2 && moves.Count <= SafetyCheckBudget;
+            var scored = new List<(int Move, int Score, bool Safe)>(moves.Count);
+            foreach (var (source, target) in moves)
+            {
+                var after = board.Clone();
+                rules.ExecuteMove(after, source, target, player);
+                var result = rules.CheckResult(after, opponent);
+                int score = result == player.WinFor() ? int.MaxValue
+                    : result == opponent.WinFor() ? int.MinValue
+                    : rules.HeuristicEvaluate(after, player);
+                bool safe = !checkSafety || result != opponent.WinFor()
+                    && (result != GameResult.InProgress || FindWinningMove(after, opponent, rules) is null);
+                scored.Add((Encode(source, target), score, safe));
+            }
+
+            // Avoid immediate blunders when at least one safe move exists.
+            var candidates = checkSafety && scored.Any(s => s.Safe)
+                ? scored.Where(s => s.Safe).ToList()
+                : scored;
+
+            // Prefer the strongest heuristic tier (top few moves within a small
+            // margin of the best) so Medium plays purposefully without collapsing
+            // into deterministic mirror/first-player loops in self-play.
+            int bestScore = candidates.Max(s => s.Score);
+            var distinct = candidates.Select(s => s.Score).Distinct().Count();
+            if (distinct > 1)
+            {
+                var ordered = candidates.OrderByDescending(s => s.Score).ToList();
+                var top = ordered.Where(s => s.Score == bestScore).ToList();
+                if (top.Count == 1 && ordered.Count >= 3 && ordered[1].Score > int.MinValue)
+                {
+                    // Pick the best move most of the time, with occasional variety among the top 2.
+                    if (_random.Next(4) == 0)
+                        return ordered[1].Move;
+                }
+                return top[_random.Next(top.Count)].Move;
+            }
+            if (checkSafety && candidates.Count < scored.Count)
+                return candidates[_random.Next(candidates.Count)].Move;
+        }
+
+        // 4. Random fallback (e.g. flat heuristic or very large branching factor)
+        var pick = moves[_random.Next(moves.Count)];
+        return Encode(pick.source, pick.target);
     }
+
+    private static int Encode(int from, int to) => (from + 1) * 10000 + to;
 
     /// <summary>A move that wins now, or else a legal reply removing every immediate loss; null if neither.</summary>
     public static int? WinOrBlock(Board board, Player player, IGameRules rules)
