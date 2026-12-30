@@ -1,0 +1,1 @@
+- New: Parcel Pier, a new catch-and-dodge handheld game on the Handhelds & tabletops shelf. Move a puffin along three pier posts to catch letters, parcels and bouquets tossed from the cottage balcony while dodging spring-loaded boxing gloves from the side shutters.

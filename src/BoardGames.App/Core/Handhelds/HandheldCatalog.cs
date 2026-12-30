@@ -61,6 +61,7 @@ public static class HandheldCatalog
         new("home-by-dark", "Home by Dark", "A hedgehog, three lost hoglets, six clearings and a fox."),
         new("bats-in-the-belfry", "Bats in the Belfry", "Can a ferret climb the bell tower before the beetles finish the floors?"),
         new("pop-goes-the-weasel", "Pop Goes the Weasel", "Help a weasel catch the runaway balloons above the duck pond."),
+        new("parcel-pier", "Parcel Pier", "A puffin catches letters from the cottage balcony—mind the spring-loaded glove!"),
     ];
 
     /// <summary>The tabletop machines, with joysticks and glowing displays.</summary>

@@ -42,6 +42,7 @@ import hushTheBells from './games/hush-the-bells.js';
 import homeByDark from './games/home-by-dark.js';
 import bats from './games/bats-in-the-belfry.js';
 import pop from './games/pop-goes-the-weasel.js';
+import parcelPier from './games/parcel-pier.js';
 
 export const GAMES = [
     flyingLessons, hotPotatoes, windfall, honeyHeist, beaverBridge, cabbagePatrol,
@@ -54,5 +55,5 @@ export const GAMES = [
     shelfLife, oddSocks,
     whale, goose,
     hushTheBells, homeByDark,
-    bats, pop,
+    bats, pop, parcelPier,
 ];

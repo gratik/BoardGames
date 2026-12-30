@@ -50,9 +50,7 @@ The lists are the different games of the series (1980 to 1991); re-releases are 
 
 Active handheld backlog:
 
-- [ ] [#50](https://github.com/gratik/BoardGames/issues/50) **Popeye** (1981), one-screen line: no counterpart yet. Wanted style: catch what is thrown and dodge punches.
-
-All listed two-screen and colour-screen handheld counterparts in this section are complete and recorded in [completed.md](completed.md).
+All listed one-screen, two-screen and colour-screen handheld counterparts in this section are complete and recorded in [completed.md](completed.md).
 
 Table tops, panoramas and two-player sets, none with a match yet:
 
