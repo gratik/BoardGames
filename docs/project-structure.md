@@ -23,15 +23,18 @@ BoardGames.App/
 ├── Program.cs                   # DI registration, middleware pipeline
 ├── ViewModels/
 │   ├── HomeViewModel.cs         # Central UI orchestrator (partial class): game flow, new game, game options
-│   ├── HomeViewModel.Moves.cs   # Human moves: selection, hover, promotion, actions, undo
+│   ├── OnlineSession.cs         # Online room state, create/join/match/rejoin, invites, reactions, grace timer
+│   ├── MoveInteraction.cs       # Selection, hover preview, chess promotion, auto-finish, steady-hand control
+│   ├── PersistenceCoordinator.cs # Browser storage I/O for prefs/saves, result persistence, ratings
+│   ├── HomeViewModel.Moves.cs   # Thin façade over MoveInteraction plus move/action dispatch and undo
 │   ├── HomeViewModel.Computer.cs # Computer moves and the CvC loop (camera cues, fork flash)
 │   ├── HomeViewModel.Hints.cs   # Hints and Tic-Tac-Toe fork/block highlights
 │   ├── HomeViewModel.Players.cs # Player names, colours, seats, computer names
 │   ├── HomeViewModel.Settings.cs # Sound, help, perspective and graphics settings
-│   ├── HomeViewModel.Persistence.cs # Saving and loading the game, player prefs and results
+│   ├── HomeViewModel.Persistence.cs # Thin façade over PersistenceCoordinator for saves/prefs/results
 │   ├── HomeViewModel.Circuit.cs # The circuit's dispatcher (UseDispatcher, DispatchAsync) and lifetime token
 │   ├── HomeViewModel.Announcements.cs # Screen-reader announcements
-│   ├── HomeViewModel.Online.cs  # Online rooms: join, rejoin, reactions, away countdown
+│   ├── HomeViewModel.Online.cs  # Thin façade over OnlineSession plus room-to-UI sync and move sending
 │   ├── HomeViewModel.Tutorials.cs
 │   ├── HomeViewModel.Puzzles.cs # Puzzles and the daily puzzle
 │   ├── HomeViewModel.Review.cs  # Reviewing a finished game (off the circuit)

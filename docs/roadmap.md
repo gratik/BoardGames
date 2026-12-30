@@ -24,8 +24,7 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 **Standing rule (Barry, 2026-12-20): whenever a game is built or changed with a rule left out or simplified, add a line here in the same commit**, and say so in the game's help.
 
-- Rules left out were tracked in GitHub issues on 2026-12-29 (one issue per rule).
-- Those issue-tracked items are now closed; no active "rules left out" item is currently in this roadmap section.
+- Rules left out were tracked in GitHub issues on 2026-12-29 (one issue per rule): 25 remain open as of 2026-12-30 (`#13`, `#14`, `#17`–`#26`, `#29`–`#30`, `#32`–`#42`).
 Not listed above: the move limits many games use so that a game always ends (for example "50 moves without a capture is a draw"). These are additions rather than skipped rules, and each game's help marks them as the app's rule.
 
 ## World map and timeline

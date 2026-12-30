@@ -4,6 +4,9 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-30
 
+- [x] **HomeViewModel split into focused services** (2026-12-30, [#5](https://github.com/gratik/BoardGames/issues/5)). Extracted `OnlineSession`, `MoveInteraction`, and `PersistenceCoordinator` from `HomeViewModel` while keeping `HomeViewModel` as a thin façade (`f90205d5`, `31bdd48a`).
+- [x] **`BoardGames.Core` extracted** (2026-12-30, [#6](https://github.com/gratik/BoardGames/issues/6)). Moved core engine/catalog/rules compilation and embedded data/changelogs into a Blazor-free `BoardGames.Core` project referenced by `BoardGames.App` and the CLI tools, covered by `CoreAssemblyTests` (`f90205d5`).
+- [x] **Protected room invites, reset input locking, Magpie's Table & tabletop scoring docs** (2026-12-30). Protected invite links keep the room code ready and prompt for a hidden PIN; input stays locked while a new game opens/resets; Magpie's Table skips dealer draw when all hands bust; Sky Raid, Firefox F-7 and Sentinel Drift help text match actual scoring (`f90205d5`, `31bdd48a`).
 - [x] **Nine more years on the timeline** (2026-12-30, partial progress on [#97](https://github.com/gratik/BoardGames/issues/97)), each with its source: Owela (1855, Krönlein), Tika (1891, Codrington), Ohvalhu (1894, Culin), Igisoro (1903, van der Burgt), Songo (1907, Tessmann), Shax (1912, Drake-Brockman), Belot (1921, French Belote rules), Pool checkers (1961, APCA) and Tsoro (1964, Matthews).
 
 ## 2026-12-29
