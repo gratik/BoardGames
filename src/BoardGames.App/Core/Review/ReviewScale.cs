@@ -60,24 +60,18 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         [GameType.Makruk] = ChessKin(queen: 180, elephant: 270, "a met", "a khon"),
         [GameType.Shatar] = ChessKin(queen: 800, elephant: 0, "a bers", ""),
         [GameType.Sittuyin] = ChessKin(queen: 180, elephant: 270, "a general", "an elephant") with { When = (_, b, _) => !SittuyinRules.Placing(b) },
-        [GameType.Xiangqi] = new(Material(t => t switch
+        [GameType.Xiangqi] = new(XiangqiReviewScore, 90, v => v switch
         {
-            PieceType.Rook => 900, PieceType.Cannon => 450, PieceType.Knight => 400, PieceType.Elephant or PieceType.Advisor => 200, PieceType.Pawn => 100, _ => 0,
-        }), 90, v => v switch
-        {
-            >= 1050 => "more than a chariot", >= 750 => "a chariot", >= 330 => "a horse or cannon", >= 180 => "an advisor or elephant", _ => "a soldier",
+            >= 1050 => "more than a chariot", >= 750 => "a chariot", >= 330 => "a horse or cannon", >= 180 => "an advisor or elephant", >= 85 => "a soldier", _ => "positional edge",
         }) { Plain = true },
-        [GameType.Janggi] = new(Material(t => t switch
+        [GameType.Janggi] = new(JanggiReviewScore, 180, v => v switch
         {
-            PieceType.Rook => 1300, PieceType.Cannon => 700, PieceType.Knight => 500, PieceType.Elephant => 300, PieceType.Advisor => 300, PieceType.Pawn => 200, _ => 0,
-        }), 180, v => v switch
-        {
-            >= 1500 => "more than a chariot", >= 1000 => "a chariot", >= 600 => "a cannon", >= 400 => "a horse", >= 260 => "an elephant or guard", _ => "a soldier",
+            >= 1500 => "more than a chariot", >= 1000 => "a chariot", >= 600 => "a cannon", >= 400 => "a horse", >= 260 => "an elephant or guard", >= 150 => "a soldier", _ => "positional edge",
         }) { Plain = true },
-        // Its own score is nearly all material, pieces in hand included; the margin is above everything else in it.
+        // Its own score is nearly all material, pieces in hand included; keep the margin above noise while surfacing positional swings too.
         [GameType.Shogi] = new((r, b, p) => r.HeuristicEvaluate(b, p), 260, v => v switch
         {
-            >= 1100 => "a rook or bishop, or more", >= 700 => "a rook or bishop", >= 420 => "a gold or silver", _ => "a knight or lance",
+            >= 1100 => "a rook or bishop, or more", >= 700 => "a rook or bishop", >= 420 => "a gold or silver", >= 180 => "a knight or lance", _ => "positional edge",
         }),
         [GameType.TakeTheBrain] = new(Material(t => t switch { PieceType.Numskull => 100, PieceType.Ninny => 25, _ => 0 }), 25,
             v => v >= 85 ? Count(v, 100, "a numskull", "numskulls") : Count(v, 25, "a ninny", "ninnies")) { Plain = true },
@@ -251,6 +245,52 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
             shelter -= (rank - 2) * 10;
         }
         return shelter;
+    }
+
+    private static int XiangqiReviewScore(IGameRules rules, Board board, Player me) =>
+        PalaceChessReviewScore(board, me, janggi: false);
+
+    private static int JanggiReviewScore(IGameRules rules, Board board, Player me) =>
+        PalaceChessReviewScore(board, me, janggi: true);
+
+    private static int PalaceChessReviewScore(Board board, Player me, bool janggi)
+    {
+        int size = board.Size, score = 0;
+        for (int i = 0; i < board.CellCount; i++)
+        {
+            var owner = board[i];
+            if (owner == Player.None) continue;
+            var piece = board.GetPiece(i);
+            if (piece == PieceType.None) continue;
+
+            int row = i / size, col = i % size;
+            if (col >= 9) continue; // 9×10 board stored inside a 10×10 grid
+            int rank = owner == Player.X ? 9 - row : row; // 0 on home back rank, 9 on far back rank
+            int centerFileDist = Math.Abs(col - 4); // 0 on the central file
+
+            int value = janggi
+                ? piece switch
+                {
+                    PieceType.Rook => 1300 + (rank is >= 5 and <= 8 ? 20 : 0) + (4 - centerFileDist) * 3,
+                    PieceType.Cannon => 700 + (4 - centerFileDist) * 4,
+                    PieceType.Knight => 500 + (4 - centerFileDist) * 5 + (rank is >= 3 and <= 7 ? 12 : 0),
+                    PieceType.Elephant => 300 + (4 - centerFileDist) * 3,
+                    PieceType.Advisor => 300,
+                    PieceType.Pawn => 200 + rank * 10 + (4 - centerFileDist) * 4,
+                    _ => 0,
+                }
+                : piece switch
+                {
+                    PieceType.Rook => 900 + (rank is >= 6 and <= 8 ? 25 : 0) + (4 - centerFileDist) * 3,
+                    PieceType.Cannon => 450 + (col == 4 ? 15 : 0),
+                    PieceType.Knight => 400 + (4 - centerFileDist) * 6 + (rank >= 4 ? 12 : 0),
+                    PieceType.Elephant or PieceType.Advisor => 200,
+                    PieceType.Pawn => (rank >= 5 ? 160 : 100) + rank * 6 + (rank >= 5 ? (4 - centerFileDist) * 6 : 0),
+                    _ => 0,
+                };
+            score += owner == me ? value : -value;
+        }
+        return score;
     }
 
     private static int DraughtsReviewScore(IGameRules rules, Board board, Player me)

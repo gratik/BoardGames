@@ -1,0 +1,1 @@
+- Better: Game review in Xiangqi, Janggi and Shogi now also notes positional swings such as crossed-river soldiers, centralised horses and cannons, and active chariots.

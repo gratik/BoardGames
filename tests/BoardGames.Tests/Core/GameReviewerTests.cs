@@ -96,6 +96,36 @@ public class GameReviewerTests
     }
 
     [Fact]
+    public void XiangqiAndJanggi_ReviewScale_ValueAdvancementAndCentralisation()
+    {
+        var xScale = ReviewScale.For(GameType.Xiangqi)!;
+        var xRules = new XiangqiRules();
+        var xBack = new Board(new BoardConfiguration(PalaceChessRules.Size, PalaceChessRules.Size));
+        xBack.MakeMove(6 * PalaceChessRules.Size + 0, Player.X, PieceType.Pawn);
+        xBack.MakeMove(3 * PalaceChessRules.Size + 8, Player.O, PieceType.Pawn);
+
+        var xCrossed = new Board(new BoardConfiguration(PalaceChessRules.Size, PalaceChessRules.Size));
+        xCrossed.MakeMove(4 * PalaceChessRules.Size + 4, Player.X, PieceType.Pawn);
+        xCrossed.MakeMove(3 * PalaceChessRules.Size + 8, Player.O, PieceType.Pawn);
+
+        Assert.True(xScale.Score(xRules, xCrossed, Player.X) > xScale.Score(xRules, xBack, Player.X));
+        Assert.Equal(-xScale.Score(xRules, xCrossed, Player.X), xScale.Score(xRules, xCrossed, Player.O));
+
+        var jScale = ReviewScale.For(GameType.Janggi)!;
+        var jRules = new JanggiRules();
+        var jRim = new Board(new BoardConfiguration(PalaceChessRules.Size, PalaceChessRules.Size));
+        jRim.MakeMove(9 * PalaceChessRules.Size + 0, Player.X, PieceType.Knight);
+        jRim.MakeMove(0 * PalaceChessRules.Size + 8, Player.O, PieceType.Knight);
+
+        var jCenter = new Board(new BoardConfiguration(PalaceChessRules.Size, PalaceChessRules.Size));
+        jCenter.MakeMove(5 * PalaceChessRules.Size + 4, Player.X, PieceType.Knight);
+        jCenter.MakeMove(0 * PalaceChessRules.Size + 8, Player.O, PieceType.Knight);
+
+        Assert.True(jScale.Score(jRules, jCenter, Player.X) > jScale.Score(jRules, jRim, Player.X));
+        Assert.Equal(-jScale.Score(jRules, jCenter, Player.X), jScale.Score(jRules, jCenter, Player.O));
+    }
+
+    [Fact]
     public void ReviewScale_CoversHighsteadBaoAndOmweso()
     {
         Assert.NotNull(ReviewScale.For(GameType.Highstead));
