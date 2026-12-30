@@ -76,9 +76,9 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         [GameType.TakeTheBrain] = new(Material(t => t switch { PieceType.Numskull => 100, PieceType.Ninny => 25, _ => 0 }), 25,
             v => v >= 85 ? Count(v, 100, "a numskull", "numskulls") : Count(v, 25, "a ninny", "ninnies")) { Plain = true },
         [GameType.Draughts] = new(DraughtsReviewScore, 90, v => v >= 230 ? "a king or more" : v >= 130 ? "a king" : v >= 85 ? "a man" : "positional edge", 3),
-        [GameType.Dameo] = new(Material(t => t == PieceType.King ? 350 : 100), 90, v => v >= 330 ? "a king or more" : v >= 230 && v < 270 ? "a king for a man" : Count(v, 100, "a man", "men")),
-        [GameType.Lasca] = new(LascaMaterial, 90, v => v >= 350 ? "several pieces" : Count(v, 140, "a piece", "pieces"), 3),
-        [GameType.Camelot] = new(Material(t => t == PieceType.Knight ? 150 : 100), 90, v => v is >= 130 and < 180 ? "a knight" : Count(v, 110, "a piece", "pieces")),
+        [GameType.Dameo] = new(DameoReviewScore, 90, v => v >= 330 ? "a king or more" : v >= 230 && v < 270 ? "a king for a man" : v >= 85 ? Count(v, 100, "a man", "men") : "positional edge"),
+        [GameType.Lasca] = new(LascaReviewScore, 90, v => v >= 350 ? "several pieces" : v >= 85 ? Count(v, 140, "a piece", "pieces") : "positional edge", 3),
+        [GameType.Camelot] = new(CamelotReviewScore, 90, v => v is >= 130 and < 180 ? "a knight" : v >= 85 ? Count(v, 110, "a piece", "pieces") : "positional edge"),
 
         // The aim is to take the sides of the other snail; one more or less comes and goes, two is worth a word.
         [GameType.UnderTheLog] = new((_, b, p) => UnderTheLogRules.SidesTaken(b, Other(p)) - UnderTheLogRules.SidesTaken(b, p), 2, v => $"{v} sides of a snail") { Counts = false },
@@ -92,7 +92,7 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         [GameType.Shax] = Pieces(MorrisMen, "a man", "men"),
         [GameType.Dara] = Pieces((_, b, p) => 100 * (DaraRules.Total(b, p) - DaraRules.Total(b, Other(p))), "a piece", "pieces"),
         [GameType.Kharbga] = Pieces((_, b, p) => 100 * (KharbgaRules.Total(b, p) - KharbgaRules.Total(b, Other(p))), "a stone", "stones"),
-        [GameType.Zamma] = new(Material(t => t == PieceType.King ? 400 : 100), 90, v => v is >= 330 and < 480 ? "a mullah" : Count(v, 100, "a man", "men"), 3),
+        [GameType.Zamma] = new(ZammaReviewScore, 90, v => v is >= 330 and < 480 ? "a mullah" : v >= 85 ? Count(v, 100, "a man", "men") : "positional edge", 3),
         [GameType.FoxAndGeese] = Pieces((_, b, p) => FoxAndGeeseRules.GeeseLeft(b) * (p == FoxAndGeeseRules.Geese ? 100 : -100), "a goose", "geese"),
         [GameType.BaghChal] = Pieces(Goats, "a goat", "goats"),
         [GameType.AaduPuli] = Pieces(Goats, "a goat", "goats"),
@@ -158,12 +158,40 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
 
     private static ReviewScale ChessKin(int queen, int elephant, string queenName, string elephantName, string knightName = "a knight")
     {
-        // Names the piece nearest in worth to the difference.
+        // Names the piece nearest in worth to the difference, plus lightweight centralisation and advancement.
         List<(int Worth, string Name)> names = [(100, "a pawn"), (queen, queenName), (elephant, elephantName), (350, knightName), (600, "a rook")];
-        return new(Material(t => t switch
+        return new((rules, board, me) =>
         {
-            PieceType.Pawn => 100, PieceType.Rook => 600, PieceType.Knight => 360, PieceType.Bishop => 340, PieceType.Queen => queen, PieceType.Elephant => elephant, _ => 0,
-        }), 90, v => v >= 950 ? "several pieces" : names.Where(n => n.Name.Length > 0).MinBy(n => Math.Abs(n.Worth - v)).Name) { Plain = true };
+            if (rules is not HeritageChessRules chess) return 0;
+            int score = 0;
+            for (int i = 0; i < board.CellCount; i++)
+            {
+                int sq = chess.Square(i);
+                if (sq < 0) continue;
+                var owner = board[i];
+                if (owner == Player.None) continue;
+                var piece = board.GetPiece(i);
+                if (piece == PieceType.None) continue;
+
+                int row = sq / 8, col = sq % 8;
+                int rank = owner == Player.X ? 7 - row : row;
+                int centerDist = Math.Abs(col * 2 - 7) + Math.Abs(row * 2 - 7);
+                int centerBonus = (14 - centerDist) * 2 / 7;
+
+                int value = piece switch
+                {
+                    PieceType.Pawn => 100 + rank * 3,
+                    PieceType.Rook => 600 + (rank >= 6 ? 12 : 0),
+                    PieceType.Knight => 360 + centerBonus * 4,
+                    PieceType.Bishop => 340 + centerBonus * 2,
+                    PieceType.Queen => queen + centerBonus * 2,
+                    PieceType.Elephant => elephant + centerBonus,
+                    _ => 0,
+                };
+                score += owner == me ? value : -value;
+            }
+            return score;
+        }, 90, v => v < 85 ? "positional edge" : v >= 950 ? "several pieces" : names.Where(n => n.Name.Length > 0).MinBy(n => Math.Abs(n.Worth - v)).Name) { Plain = true };
     }
 
     private static ReviewScale Position(int margin) => new((r, b, p) => r.HeuristicEvaluate(b, p), margin, _ => "") { Counts = false };
@@ -310,14 +338,72 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         return score;
     }
 
-    private static int LascaMaterial(IGameRules rules, Board board, Player me)
+    private static int DameoReviewScore(IGameRules rules, Board board, Player me)
     {
         int score = 0;
+        for (int i = 0; i < board.CellCount; i++)
+        {
+            if (!DameoRules.IsSquare(i)) continue;
+            var owner = board[i];
+            if (owner == Player.None) continue;
+            var piece = board.GetPiece(i);
+            if (piece == PieceType.None) continue;
+            int r = i / DameoRules.Size, c = i % DameoRules.Size;
+            int advance = owner == Player.X ? DameoRules.Side - 1 - r : r;
+            int value = piece == PieceType.King ? 350 : 100 + advance * 2 + (c == 0 || c == DameoRules.Side - 1 ? 3 : 0) + (advance == 0 ? 5 : 0);
+            score += owner == me ? value : -value;
+        }
+        return score;
+    }
+
+    private static int ZammaReviewScore(IGameRules rules, Board board, Player me)
+    {
+        int size = board.Size, n = size - 1, score = 0;
+        for (int i = 0; i < board.CellCount; i++)
+        {
+            if (!ZammaRules.IsPoint(i, size)) continue;
+            var owner = board[i];
+            if (owner == Player.None) continue;
+            var piece = board.GetPiece(i);
+            if (piece == PieceType.None) continue;
+            int r = i / size - 1, c = i % size;
+            int advance = owner == Player.X ? n - 1 - r : r;
+            int value = piece == PieceType.King ? 400 : 100 + advance * 2 + (c == 0 || c == n - 1 ? 2 : 0) + (advance == 0 ? 4 : 0);
+            score += owner == me ? value : -value;
+        }
+        return score;
+    }
+
+    private static int CamelotReviewScore(IGameRules rules, Board board, Player me)
+    {
+        int score = 0;
+        for (int i = 0; i < board.CellCount; i++)
+        {
+            if (!CamelotRules.IsSquare(i)) continue;
+            var owner = board[i];
+            if (owner == Player.None) continue;
+            var piece = board.GetPiece(i);
+            if (piece == PieceType.None) continue;
+            int r = i / CamelotRules.Size, c = i % CamelotRules.Size;
+            int advance = owner == Player.X ? CamelotRules.Ranks - 1 - r : r;
+            int centerBonus = Math.Max(0, 6 - Math.Abs(c * 2 - (CamelotRules.Columns - 1)));
+            int value = (piece == PieceType.Knight ? 150 : 100) + advance * 2 + centerBonus;
+            score += owner == me ? value : -value;
+        }
+        return score;
+    }
+
+    private static int LascaReviewScore(IGameRules rules, Board board, Player me)
+    {
+        int n = board.Size, score = 0;
         for (int i = 0; i < board.CellCount; i += 2)
         {
-            if (LascaRules.ColumnAt(board, i) is not { } c) continue;
-            int v = 100 * c.Own + (c.CommanderIsOfficer ? 100 : 0) + 40 * c.Prisoners; // prisoners are out of play, not gone
-            score += c.Top == me ? v : -v;
+            if (LascaRules.ColumnAt(board, i) is not { } col) continue;
+            int r = i / n, c = i % n;
+            int advance = col.Top == Player.X ? n - 1 - r : r;
+            int posBonus = col.CommanderIsOfficer ? 0 : advance * 2 + (c == 0 || c == n - 1 ? 2 : 0);
+            int v = 100 * col.Own + (col.CommanderIsOfficer ? 100 : 0) + 40 * col.Prisoners + posBonus; // prisoners are out of play, not gone
+            score += col.Top == me ? v : -v;
         }
         return score;
     }

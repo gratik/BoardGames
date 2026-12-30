@@ -126,6 +126,83 @@ public class GameReviewerTests
     }
 
     [Fact]
+    public void OtherPieceGames_ReviewScale_ValuePositionAndStayZeroSum()
+    {
+        // Dameo: ignores bookkeeping cells and rewards advancing men.
+        var dScale = ReviewScale.For(GameType.Dameo)!;
+        var dRules = new DameoRules();
+        var dBack = new Board(new BoardConfiguration(DameoRules.Size, DameoRules.Size));
+        dBack.MakeMove(DameoRules.Cell(5, 3), Player.X, PieceType.Pawn);
+        dBack.MakeMove(DameoRules.Cell(2, 4), Player.O, PieceType.Pawn);
+        var dFwd = new Board(new BoardConfiguration(DameoRules.Size, DameoRules.Size));
+        dFwd.MakeMove(DameoRules.Cell(2, 3), Player.X, PieceType.Pawn);
+        dFwd.MakeMove(DameoRules.Cell(2, 4), Player.O, PieceType.Pawn);
+        Assert.True(dScale.Score(dRules, dFwd, Player.X) > dScale.Score(dRules, dBack, Player.X));
+        Assert.Equal(-dScale.Score(dRules, dFwd, Player.X), dScale.Score(dRules, dFwd, Player.O));
+
+        // Lasca: rewards advancing a non-officer column.
+        var lScale = ReviewScale.For(GameType.Lasca)!;
+        var lRules = new LascaRules();
+        var lBack = new Board(new BoardConfiguration(LascaRules.Size, LascaRules.Size));
+        LascaRules.Set(lBack, 4 * LascaRules.Size + 2, new LascaColumn(Player.X, 1, 0, 0, 0));
+        LascaRules.Set(lBack, 2 * LascaRules.Size + 4, new LascaColumn(Player.O, 1, 0, 0, 0));
+        var lFwd = new Board(new BoardConfiguration(LascaRules.Size, LascaRules.Size));
+        LascaRules.Set(lFwd, 2 * LascaRules.Size + 2, new LascaColumn(Player.X, 1, 0, 0, 0));
+        LascaRules.Set(lFwd, 2 * LascaRules.Size + 4, new LascaColumn(Player.O, 1, 0, 0, 0));
+        Assert.True(lScale.Score(lRules, lFwd, Player.X) > lScale.Score(lRules, lBack, Player.X));
+        Assert.Equal(-lScale.Score(lRules, lFwd, Player.X), lScale.Score(lRules, lFwd, Player.O));
+
+        // Camelot: rewards advancing and centralising within the 12 playable files.
+        var cScale = ReviewScale.For(GameType.Camelot)!;
+        var cRules = new CamelotRules();
+        var cRim = new Board(new BoardConfiguration(CamelotRules.Size, CamelotRules.Size));
+        cRim.MakeMove(CamelotRules.Cell(0, 6), Player.X, PieceType.Knight);
+        cRim.MakeMove(CamelotRules.Cell(11, 11), Player.O, PieceType.Knight);
+        var cCenter = new Board(new BoardConfiguration(CamelotRules.Size, CamelotRules.Size));
+        cCenter.MakeMove(CamelotRules.Cell(5, 10), Player.X, PieceType.Knight);
+        cCenter.MakeMove(CamelotRules.Cell(11, 11), Player.O, PieceType.Knight);
+        Assert.True(cScale.Score(cRules, cCenter, Player.X) > cScale.Score(cRules, cRim, Player.X));
+        Assert.Equal(-cScale.Score(cRules, cCenter, Player.X), cScale.Score(cRules, cCenter, Player.O));
+
+        // Zamma: rewards advancing men on playable points.
+        var zScale = ReviewScale.For(GameType.Zamma)!;
+        var zRules = new ZammaRules();
+        var zBack = new Board(new BoardConfiguration(ZammaRules.Size, ZammaRules.Size));
+        zBack.MakeMove(ZammaRules.Cell(6, 4), Player.X, PieceType.Pawn);
+        zBack.MakeMove(ZammaRules.Cell(2, 4), Player.O, PieceType.Pawn);
+        var zFwd = new Board(new BoardConfiguration(ZammaRules.Size, ZammaRules.Size));
+        zFwd.MakeMove(ZammaRules.Cell(2, 2), Player.X, PieceType.Pawn);
+        zFwd.MakeMove(ZammaRules.Cell(2, 4), Player.O, PieceType.Pawn);
+        Assert.True(zScale.Score(zRules, zFwd, Player.X) > zScale.Score(zRules, zBack, Player.X));
+        Assert.Equal(-zScale.Score(zRules, zFwd, Player.X), zScale.Score(zRules, zFwd, Player.O));
+
+        // Shatranj (ChessKin): rewards centralising a knight.
+        var sScale = ReviewScale.For(GameType.Shatranj)!;
+        var sRules = new ShatranjRules();
+        var sRim = new Board(new BoardConfiguration(8, 8));
+        sRim.MakeMove(Sq("a3"), Player.X, PieceType.Knight);
+        sRim.MakeMove(Sq("h6"), Player.O, PieceType.Knight);
+        var sCenter = new Board(new BoardConfiguration(8, 8));
+        sCenter.MakeMove(Sq("d4"), Player.X, PieceType.Knight);
+        sCenter.MakeMove(Sq("h6"), Player.O, PieceType.Knight);
+        Assert.True(sScale.Score(sRules, sCenter, Player.X) > sScale.Score(sRules, sRim, Player.X));
+        Assert.Equal(-sScale.Score(sRules, sCenter, Player.X), sScale.Score(sRules, sCenter, Player.O));
+
+        // Sittuyin (10x10 HeritageChessRules): ignores hand rows and rewards centralising.
+        var sitScale = ReviewScale.For(GameType.Sittuyin)!;
+        var sitRules = new SittuyinRules();
+        var sitRim = new Board(new BoardConfiguration(SittuyinRules.Size, SittuyinRules.Size));
+        sitRim.MakeMove(sitRules.Cell(Sq("a3")), Player.X, PieceType.Knight);
+        sitRim.MakeMove(sitRules.Cell(Sq("h6")), Player.O, PieceType.Knight);
+        sitRim.MakeMove(SittuyinRules.HandCell(Player.X, 0), Player.X, PieceType.Rook); // ignored
+        var sitCenter = new Board(new BoardConfiguration(SittuyinRules.Size, SittuyinRules.Size));
+        sitCenter.MakeMove(sitRules.Cell(Sq("d4")), Player.X, PieceType.Knight);
+        sitCenter.MakeMove(sitRules.Cell(Sq("h6")), Player.O, PieceType.Knight);
+        Assert.True(sitScale.Score(sitRules, sitCenter, Player.X) > sitScale.Score(sitRules, sitRim, Player.X));
+        Assert.Equal(-sitScale.Score(sitRules, sitCenter, Player.X), sitScale.Score(sitRules, sitCenter, Player.O));
+    }
+
+    [Fact]
     public void ReviewScale_CoversHighsteadBaoAndOmweso()
     {
         Assert.NotNull(ReviewScale.For(GameType.Highstead));

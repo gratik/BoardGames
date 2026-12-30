@@ -1,0 +1,1 @@
+- Better: Game review now also weighs piece position (advancement, centralisation, and edge or back-row safety) in Dameo, Lasca, Camelot, Zamma, Shatranj, Senterej, Makruk, Shatar and Sittuyin, with positional-edge wording when a swing is smaller than a piece.
