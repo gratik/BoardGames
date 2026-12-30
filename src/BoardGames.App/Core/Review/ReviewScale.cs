@@ -125,6 +125,9 @@ public sealed record ReviewScale(Func<IGameRules, Board, Player, int> Score, int
         },
         [GameType.Mancala] = new(SeedsBanked, 400, v => Count(v, 100, "a seed", "seeds"), 4) { Counts = false, WonOnCount = true },
         [GameType.ToguzKorgool] = new(SeedsBanked, 800, v => Count(v, 100, "a seed", "seeds"), 4) { Counts = false, WonOnCount = true },
+        [GameType.Omweso] = new((_, b, p) => 100 * (OmwesoRules.Seeds(b, p == Player.X ? 0 : 1) - OmwesoRules.Seeds(b, p == Player.X ? 1 : 0)), 300, v => Count(v, 100, "a seed", "seeds"), 2) { Counts = false, When = (_, b, _) => OmwesoRules.CanLookAhead(b) },
+        [GameType.Bao] = new((r, b, p) => r.HeuristicEvaluate(b, p), 300, _ => "", 2) { Counts = false },
+        [GameType.Highstead] = new((r, b, p) => r.HeuristicEvaluate(b, p), 120, _ => "", 2) { Counts = false, When = (_, b, _) => HighsteadRules.CanLookAhead(b) },
 
         // Races and connections: how much further one side has to go than the other.
         [GameType.Hedgerow] = new((r, b, p) => r.HeuristicEvaluate(b, p), 200, v => Count(v, 100, "a step in the race", "steps in the race")) { Counts = false },

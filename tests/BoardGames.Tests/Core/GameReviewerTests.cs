@@ -52,6 +52,14 @@ public class GameReviewerTests
     }
 
     [Fact]
+    public void ReviewScale_CoversHighsteadBaoAndOmweso()
+    {
+        Assert.NotNull(ReviewScale.For(GameType.Highstead));
+        Assert.NotNull(ReviewScale.For(GameType.Bao));
+        Assert.NotNull(ReviewScale.For(GameType.Omweso));
+    }
+
+    [Fact]
     public void FoolsMate_g4_IsABlunder()
     {
         static int Sq(string s) => (8 - (s[1] - '0')) * 8 + (s[0] - 'a');
@@ -108,7 +116,6 @@ public class GameReviewerTests
     public void EveryReviewedGame_HasAScale_ThatIsZeroSum(GameType type)
     {
         var scale = ReviewScale.For(type);
-        if (type is GameType.Highstead or GameType.Bao or GameType.Omweso) { Assert.Null(scale); return; } // only wins and blunders: height or seeds alone say little
         Assert.NotNull(scale); // a new two-player game needs an entry in ReviewScale
         Assert.True(scale.Margin > 0);
 

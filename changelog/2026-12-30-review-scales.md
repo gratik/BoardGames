@@ -1,0 +1,1 @@
+- Better: Game review now also flags seed and positional mistakes in Highstead, Bao and Omweso, not only missed wins and blunders.
