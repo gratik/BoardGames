@@ -206,6 +206,7 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
                 "sentinel-drift" => ("ship-5-4", "ship-10-4", "ship-9-4", "shieldflash-"),
                 "circuit-trace" => ("player-2-4", "player-4-4", "player-3-4", "zapflash-"),
                 "high-noon-lane" => ("gunslinger-1-4", "gunslinger-8-4", "gunslinger-7-4", "rollflash-"),
+                "munch-vault" => ("p-3-4-0", "p-6-4-c", "p-5-4-1", "scared-"),
                 _ => throw new InvalidOperationException($"Say how {game.Name} starts."),
             };
             await ExpectSprite(start);

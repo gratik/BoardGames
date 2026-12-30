@@ -75,6 +75,7 @@ public static class HandheldCatalog
         new("sentinel-drift", "Sentinel Drift", "Patrol both ways, pick up stranded crew, and keep the raiders from carrying them off.", "tabletops"),
         new("circuit-trace", "Circuit Trace", "Paint the whole grid while the sentries sweep the wires.", "tabletops"),
         new("high-noon-lane", "High Noon Lane", "Sidestep, fire first, and outlast the saloon-line shootout.", "tabletops"),
+        new("munch-vault", "Munch Vault", "Sweep the glowing maze, gulp the pellets, and flip the chasers before they corner you.", "tabletops"),
     ];
 
     /// <summary>The tall-screen vector games, with an analogue stick and four buttons in a row.</summary>

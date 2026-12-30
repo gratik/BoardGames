@@ -314,3 +314,33 @@ test('Sky Raid pulse scores mines and aircraft without removing towers', () => {
     assert.equal(game.mines.length + game.enemies.length, 0);
     assert.equal(game.structures.length, 1);
 });
+
+test('Munch Vault wraps through the middle tunnel, flips chasers on berries, and freezes on pulse', () => {
+    const game = GAMES.find(m => m.id === 'munch-vault').create({ mode: 'a', rng: seeded(2) });
+    // Warp left from (0,2) to (6,2)
+    game.player = { x: 0, y: 2 };
+    game.lean(-1, 0);
+    game.lean(0, 0);
+    assert.deepEqual(game.player, { x: 6, y: 2 });
+
+    // Eat berry at (6,0) via stepping up from (6,1), then eat a chaser
+    game.player = { x: 6, y: 1 };
+    game.lean(0, -1);
+    game.lean(0, 0);
+    assert.ok(game.power > 0);
+    const before = game.score;
+    game.chasers = [{ x: 5, y: 0, wait: 0 }];
+    game.lean(-1, 0);
+    game.lean(0, 0);
+    assert.equal(game.score - before, 300); // 50 pellet + 250 chaser
+    assert.equal(game.chasers[0].wait, 4);
+
+    // Pulse freezes chasers and spends one charge
+    game.power = 0;
+    game.chasers = [{ x: 2, y: 2, wait: 0 }];
+    game.press('drop');
+    assert.equal(game.pulses, 1);
+    assert.ok(game.freeze > 0);
+    game.beat();
+    assert.deepEqual({ x: game.chasers[0].x, y: game.chasers[0].y }, { x: 2, y: 2 });
+});

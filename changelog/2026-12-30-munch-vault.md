@@ -1,0 +1,1 @@
+- New: Munch Vault, a glowing maze-with-chasers tabletop game on the Handhelds & tabletops shelf. Wrap through the side tunnel, gulp pellets and amber berries to flip the chasers cyan, and trigger a Pulse to freeze them when cornered.

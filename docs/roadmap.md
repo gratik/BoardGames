@@ -68,7 +68,6 @@ Table tops, panoramas and two-player sets, none with a match yet:
 
 Barry, 28 December 2026: the tabletop electronic games of the same years, "such as scramble and space invaders", with the glowing displays. Lantern Deep (a scrolling dive) and Frost Watch (a fixed shooter) are made, and Barry asked for more the same evening, wishing for accurate reproductions. We don't copy the old games; we make original ones for the same kinds of play. Each is to be a new game of our own for this kind of machine, with its own name, characters, look and levels, not a copy of one. How they are made: [handhelds.md](handhelds.md). The well-known machines of the time, and the kind of game each points to (check those with a question mark):
 
-- [ ] [#60](https://github.com/gratik/BoardGames/issues/60) **Puck Monster** (1982): a maze with chasers in it
 - [ ] [#61](https://github.com/gratik/BoardGames/issues/61) **Tron** (1982): several short contests in one machine
 - [ ] [#62](https://github.com/gratik/BoardGames/issues/62) **Caveman** (about 1982): guarding a nest (?)
 - [ ] [#69](https://github.com/gratik/BoardGames/issues/69) **Demon Driver** (1978): driving; mechanical rather than electronic
