@@ -76,6 +76,7 @@ public static class HandheldCatalog
         new("circuit-trace", "Circuit Trace", "Paint the whole grid while the sentries sweep the wires.", "tabletops"),
         new("high-noon-lane", "High Noon Lane", "Sidestep, fire first, and outlast the saloon-line shootout.", "tabletops"),
         new("munch-vault", "Munch Vault", "Sweep the glowing maze, gulp the pellets, and flip the chasers before they corner you.", "tabletops"),
+        new("redline-run", "Redline Run", "Weave through the midnight traffic, scoop fuel cells, and pop your bumper shield.", "tabletops"),
     ];
 
     /// <summary>The tall-screen vector games, with an analogue stick and four buttons in a row.</summary>

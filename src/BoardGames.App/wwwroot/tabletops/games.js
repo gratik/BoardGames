@@ -9,5 +9,6 @@ import sentinelDrift from './games/sentinel-drift.js';
 import circuitTrace from './games/circuit-trace.js';
 import highNoonLane from './games/high-noon-lane.js';
 import munchVault from './games/munch-vault.js';
+import redlineRun from './games/redline-run.js';
 
-export const GAMES = [lanternDeep, frostWatch, firefoxF7, skyRaid, rivetRun, sentinelDrift, circuitTrace, highNoonLane, munchVault];
+export const GAMES = [lanternDeep, frostWatch, firefoxF7, skyRaid, rivetRun, sentinelDrift, circuitTrace, highNoonLane, munchVault, redlineRun];

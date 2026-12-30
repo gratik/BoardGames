@@ -344,3 +344,20 @@ test('Munch Vault wraps through the middle tunnel, flips chasers on berries, and
     game.beat();
     assert.deepEqual({ x: game.chasers[0].x, y: game.chasers[0].y }, { x: 2, y: 2 });
 });
+
+test('Redline Run refills fuel from green cells and rams traffic under shield', () => {
+    const game = GAMES.find(m => m.id === 'redline-run').create({ mode: 'a', rng: seeded(5) });
+    game.fuel = 4;
+    game.fuelCells = [{ lane: 3, row: 5 }];
+    game.lean(1, 0);
+    game.lean(0, 0);
+    assert.equal(game.fuel, 10);
+    assert.equal(game.score, 100);
+
+    game.press('drop');
+    assert.equal(game.shields, 1);
+    game.cars = [{ lane: 3, row: 5, kind: 'car' }];
+    game.checkCollide();
+    assert.equal(game.cars.length, 0);
+    assert.equal(game.score, 180);
+});

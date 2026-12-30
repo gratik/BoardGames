@@ -70,7 +70,6 @@ Barry, 28 December 2026: the tabletop electronic games of the same years, "such 
 
 - [ ] [#61](https://github.com/gratik/BoardGames/issues/61) **Tron** (1982): several short contests in one machine
 - [ ] [#62](https://github.com/gratik/BoardGames/issues/62) **Caveman** (about 1982): guarding a nest (?)
-- [ ] [#69](https://github.com/gratik/BoardGames/issues/69) **Demon Driver** (1978): driving; mechanical rather than electronic
 
 ## Vectrex
 
