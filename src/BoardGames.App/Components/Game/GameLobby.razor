@@ -134,6 +134,10 @@
                                 @onclick='() => JumpArcade("classics")'>
                             <b>WLD</b><span>@HandheldCatalog.Classics.Count</span>
                         </button>
+                        <button type="button" class="counter-btn counter-sports @(_arcadeFilter == "sports" ? "is-active" : null)"
+                                @onclick='() => JumpArcade("sports")'>
+                            <b>SPT</b><span>@HandheldCatalog.Sports.Count</span>
+                        </button>
                     </div>
                 </div>
 
@@ -326,6 +330,10 @@
                             @onclick='() => ToggleArcadeFilter("classics")'>
                         World classics <span class="lobby-chip-count">@HandheldCatalog.Classics.Count(FitsArcade)</span>
                     </button>
+                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "sports" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "sports" ? "true" : "false")"
+                            @onclick='() => ToggleArcadeFilter("sports")'>
+                        Mini-sports <span class="lobby-chip-count">@HandheldCatalog.Sports.Count(FitsArcade)</span>
+                    </button>
                 </div>
             </div>
 
@@ -416,7 +424,7 @@
                     <a class="lobby-card lobby-card-arcade" href="@arcade.Url" target="@(OnPickArcade.HasDelegate ? null : "_top")"
                        @onclick="() => OpenArcadeAsync(arcade)"
                        @onclick:preventDefault="OnPickArcade.HasDelegate"
-                       style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : arcade.Folder == "electromech" ? 28 : arcade.Folder == "logic" ? 185 : arcade.Folder == "parlour" ? 44 : arcade.Folder == "paper" ? 205 : arcade.Folder == "synth" ? 315 : arcade.Folder == "classics" ? 18 : 38)"
+                       style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : arcade.Folder == "electromech" ? 28 : arcade.Folder == "logic" ? 185 : arcade.Folder == "parlour" ? 44 : arcade.Folder == "paper" ? 205 : arcade.Folder == "synth" ? 315 : arcade.Folder == "classics" ? 18 : arcade.Folder == "sports" ? 128 : 38)"
                        aria-label="@($"Play {arcade.Name} ({arcade.KindLabel})")">
                         <span class="lobby-card-art" aria-hidden="true">
                             <img class="lobby-card-preview" src="@arcade.Picture" loading="lazy" decoding="async" alt="" />

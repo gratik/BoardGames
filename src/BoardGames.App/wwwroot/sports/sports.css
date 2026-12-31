@@ -1,0 +1,47 @@
+/* Retro stadium turf, oak rail, scoreboard brass & cream Mini-Sports shell. */
+:root {
+    --sp-turf: #1e4d33;
+    --sp-brass: #e0b354;
+    --sp-cream: #f6efe0;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #244a34 0%, #0d1d14 75%);
+    color: var(--sp-cream);
+    font-family: var(--font, system-ui, sans-serif);
+}
+
+.sp-shell {
+    width: min(100%, 580px);
+    margin: 0 auto;
+    padding: 0.9rem;
+    border-radius: 20px;
+    border: 3px solid var(--sp-brass);
+    background: linear-gradient(180deg, #1b432c 0%, #102619 100%);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 175, 0.3);
+}
+
+.sp-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+.sp-head h1 { margin: 0; font: 800 1.4rem Georgia, serif; color: #ffe9a8; }
+.sp-stats { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.sp-pill {
+    padding: 0.22rem 0.55rem; border-radius: 999px; border: 1px solid #9e7525; background: #0c1d13;
+    color: #ffe9a8; font: 700 0.74rem ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.sp-modes { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.65rem; }
+.sp-btn {
+    border: 1px solid var(--sp-brass); border-radius: 8px; padding: 0.36rem 0.85rem;
+    background: #1a3b28; color: var(--sp-cream); font: 700 0.76rem ui-monospace, monospace; cursor: pointer;
+}
+.sp-btn:hover { background: #26553a; }
+.sp-btn[aria-pressed="true"], .sp-btn.primary { background: linear-gradient(180deg, #ffe299, #cf9829); color: #261404; }
+
+.sp-stage { border-radius: 14px; border: 3px solid var(--sp-brass); overflow: hidden; background: #0c1a12; touch-action: none; }
+.sp-stage canvas { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; cursor: crosshair; }
+.sp-status {
+    text-align: center; min-height: 1.4em; margin: 0.7rem 0 0;
+    font: 700 0.86rem ui-monospace, monospace; color: #ffe9a8;
+}

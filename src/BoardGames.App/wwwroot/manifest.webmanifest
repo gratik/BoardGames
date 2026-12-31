@@ -1,7 +1,7 @@
 {
   "name": "Board Games OS",
   "short_name": "Board Games",
-  "description": "303 classic board, card, dice, handheld, tabletop, vector, 3D electromechanical, logic, parlour, paper, synth, and world classic games in one retro OS.",
+  "description": "308 classic board, card, dice, handheld, tabletop, vector, 3D electromechanical, logic, parlour, paper, synth, world classic, and mini-sport games in one retro OS.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -19,7 +19,8 @@
     { "name": "Parlour & Pub", "short_name": "Parlour", "url": "/parlour/" },
     { "name": "Pen & Paper", "short_name": "Paper", "url": "/paper/" },
     { "name": "Synth & Rhythm", "short_name": "Synth", "url": "/synth/" },
-    { "name": "World Classics", "short_name": "Classics", "url": "/classics/" }
+    { "name": "World Classics", "short_name": "Classics", "url": "/classics/" },
+    { "name": "Mini-Sports", "short_name": "Sports", "url": "/sports/" }
   ],
   "icons": [
     { "src": "/images/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

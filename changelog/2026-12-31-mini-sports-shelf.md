@@ -1,0 +1,1 @@
+- New: Added the **Pub & Boardwalk Mini-Sports** shelf (`/sports/`) with **Table Golf**, **Pub Darts**, **Diner Skittles**, **Ring Toss**, and **Derby Hooves**, plus `/sitemap.xml` entries for all 10 standalone shelves — reaching **308 games** (#205–#209)!

@@ -83,6 +83,7 @@ public static class ArcadeGuideCatalog
         var h = HandheldCatalog.Every.FirstOrDefault(x => x.Id == id);
         return h?.Folder switch
         {
+            "sports" => ["Drag back and release to putt, bowl, or toss rings — or click/Space directly for darts and derby sprints.", "Switch Mode A / Mode B for alternate rounds, lengths, or tracks."],
             "classics" => ["Click pieces, pits, or drag-and-release boules to take your turn.", "Choose vs AI or 2P Local mode from the top buttons.", "Click New Match anytime for a fresh board."],
             "synth" => ["Turn Sound on to enjoy Web Audio chimes, drums, Morse tones, and synth chords.", "Tap pads, step toggles, telegraph keys, or piano keys directly.", "Switch Mode A / Mode B for presets, tempos, or waveforms."],
             "paper" => ["Click dots, island spans, grid lines, or squares to mark your graph-paper sheet.", "Use Hint when available to reveal a single correct ink mark.", "Switch Mode A / Mode B for AI vs 2P or alternate puzzle sizes."],
@@ -171,6 +172,28 @@ public static class ArcadeGuideCatalog
                 "Invented in 1972 by a trio of Brunswick Billiards engineers in Muskegon, Michigan, air hockey used a quiet blower pushing air through hundreds of tiny deck perforations so a flat puck floated nearly frictionlessly between hand mallets.",
                 "Bank shots across the cushioned air table past the AI or a local friend—first to 7 goals wins.",
                 ["← / → or pointer controls Player 1 (bottom green mallet).", "In 2P Local mode, A / D controls Player 2 (top red mallet).", "Use angled side-rail bank shots to beat the defending striker."]),
+
+            // ── 5 Pub & Boardwalk Mini-Sports ────────────────────────────────
+            Build("table-golf", "Miniature Golf", 1926, "Pub & Boardwalk Mini-Sports", "Garnet Carter & Classic Felt Greens",
+                "Popularized in the late 1920s along resort boardwalks and garden rooftops, miniature golf distilled bank-shot geometry and spinning windmill timing into bite-sized felt holes.",
+                "Sink the golf ball across three felt holes in as few strokes as possible.",
+                ["Drag back and release anywhere on the green to putt.", "Bank off the oak rails to slip around center walls and windmill blades."]),
+            Build("pub-darts", "British Pub Darts", 1896, "Pub & Boardwalk Mini-Sports", "Brian Gamlin (Lancashire, 1896)",
+                "Standardized in 1896 by Lancashire carpenter Brian Gamlin, the numbered 20-sector bristle dartboard places high and low numbers side-by-side to reward precision triple-20s and clean 301 checkouts.",
+                "Score high in 9 darts or count down cleanly from 301 to zero.",
+                ["Aim over the sisal board and click/Space to throw.", "Center red bullseye = 50, outer green = 25, inner thin ring = 3×, outer = 2×."]),
+            Build("diner-skittles", "Ten-Pin Bowling", 1895, "Pub & Boardwalk Mini-Sports", "American Bowling Congress (1895)",
+                "Codified in 1895 on maple hardwood lanes, ten-pin bowling turned the satisfying chain-reaction clatter of falling pins into an evergreen parlour and diner-alley classic.",
+                "Roll the ball into the pocket to scatter all 10 pins for Strike bonuses.",
+                ["Drag back from the bottom line and release to bowl.", "Clear all 10 pins in one frame for a +100 Strike bonus!"]),
+            Build("ring-toss", "Boardwalk Ring Toss", 1910, "Pub & Boardwalk Mini-Sports", "Seaside Fairground Booths",
+                "A timeless wooden midway staple from the early 1900s, ring toss pairs gentle parabolic judgment with the crisp clink of a braided rope ring settling cleanly around a brass peg.",
+                "Arc braided rope rings onto numbered pegs to reach the highest score.",
+                ["Drag back and release to lob a ring through the air.", "Back center peg pays +250!"]),
+            Build("derby-hooves", "Boardwalk Horse Derby", 1930, "Pub & Boardwalk Mini-Sports", "Mechanical Carnival Slot Tracks",
+                "Mechanical horse-derby counters dominated 1930s seaside arcades and amusement piers, racing painted tin horses along brass-railed slots toward a ringing finish bell.",
+                "Tap briskly to drive your blue tin racer across the checkered line before rivals.",
+                ["Click/tap rapidly or press Space to gallop forward."]),
 
             // ── 5 World Classics & Abstracts ─────────────────────────────────
             Build("whitewash-towers", "Santorini", 2016, "World Classics & Abstracts", "Gordon Hamilton (Roxley, 2004/2016)",

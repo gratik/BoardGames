@@ -24,6 +24,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "paper" => "Paper",
         "synth" => "Synth",
         "classics" => "World",
+        "sports" => "Sport",
         _ => "LCD",
     };
 
@@ -38,6 +39,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "paper" => "Pen & paper",
         "synth" => "Synth & rhythm",
         "classics" => "World classic",
+        "sports" => "Mini-sport",
         _ => "Handheld",
     };
 
@@ -56,6 +58,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
             "paper" => "paper pen graph roll write sheet puzzle sketch",
             "synth" => "synth rhythm music drum morse memory chord metronome beat audio",
             "classics" => "world classic classics abstract santorini tafl brandubh congkak mancala boule petanque slide ring",
+            "sports" => "sport sports mini golf darts bowling skittles ring toss derby horse race",
             _ => "handheld lcd pocket arcade",
         };
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
@@ -267,7 +270,17 @@ public static class HandheldCatalog
         new("slide-ring", "Slide Ring", "Slide rows of marbles one step across the carved ring to shove your rival off the edge!", "classics"),
     ];
 
-    /// <summary>All electronic games across handhelds, tabletops, Vectrex vector consoles, electromechanical cabinets, word &amp; logic solitaires, parlour dexterity tables, pen-and-paper sheets, pocket synth toys, and world classics.</summary>
+    /// <summary>Pub &amp; boardwalk mini-sports (Table Golf, Pub Darts, Diner Skittles, Ring Toss, Derby Hooves).</summary>
+    public static IReadOnlyList<Handheld> Sports { get; } =
+    [
+        new("table-golf", "Table Golf", "Bank putts around oak rails and spinning windmill slats across three felt holes.", "sports"),
+        new("pub-darts", "Pub Darts", "Aim steady across the sisal bristle board for triple-20s and double bullseyes!", "sports"),
+        new("diner-skittles", "Diner Skittles", "Roll a glossy bowling ball up the maple lane to shatter ten wooden pins for strikes!", "sports"),
+        new("ring-toss", "Ring Toss", "Arc braided rope rings onto numbered carnival pegs — land the rear 250 peg!", "sports"),
+        new("derby-hooves", "Derby Hooves", "Tap briskly in rhythm to drive your mechanical tin racer past three rivals to the brass bell!", "sports"),
+    ];
+
+    /// <summary>All electronic games across handhelds, tabletops, Vectrex vector consoles, electromechanical cabinets, word &amp; logic solitaires, parlour dexterity tables, pen-and-paper sheets, pocket synth toys, world classics, and mini-sports.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper, .. Synth, .. Classics, .. Sports];
 }
