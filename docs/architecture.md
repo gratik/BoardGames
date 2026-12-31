@@ -217,11 +217,12 @@ See [Adding a game](adding-a-game.md) for the full extension workflow.
 The application now presents **268 games** inside a single unified lobby (`GameLobby.razor`) and **80s/90s Retro Tech OS** chrome:
 
 - **Board, card, and dice games (`176`):** `GameCatalog.All`, rendered by Babylon.js 9 (`GameBoard.razor`) with an accessible DOM grid fallback.
-- **Electronic arcade shelves (`92`):** `HandheldCatalog.Every` aggregates three standalone HTML/Canvas/SVG game hubs (`wwwroot/handhelds/`, `wwwroot/tabletops/`, `wwwroot/vectrex/`):
+- **Electronic arcade shelves (`102`):** `HandheldCatalog.Every` aggregates four standalone HTML/Canvas/SVG game hubs (`wwwroot/handhelds/`, `wwwroot/tabletops/`, `wwwroot/vectrex/`, `wwwroot/electromech/`):
   - **LCD Handhelds (`43`):** `HandheldCatalog.All`
   - **VFD Tabletops (`21`):** `HandheldCatalog.Tabletops`
   - **Vectrex CRT Vector (`28`):** `HandheldCatalog.Vectrex`
-  - Five electronic games support local 2-player Duel mode (`HandheldCatalog.DuelIds`).
+  - **Electromechanical & Coin-Op (`10`):** `HandheldCatalog.Electromech`
+  - Six electronic games support local 2-player Duel mode (`HandheldCatalog.DuelIds`: `pie-noon`, `high-noon-lane`, `corner-clash`, `mist-match`, `rink-rivals`, `air-track`).
 - **Cabinet wrapper (`ArcadeCabinet.razor`):** Opens standalone arcade games inside the main Blazor shell via a sandboxed iframe (`?embed=1` hides duplicate inner back links while keeping audio controls). Supports `Alt+B`/`[`/`]`/`R` shortcuts, shelf index display (`X / N`), zero-copy random switching, focus-on-open, CRT scanline shimmer placeholder, and shareable `/?arcade=<id>` links (`HomeViewModel.OpenArcadeById`).
 - **Command Palette (`CommandPalette.razor` + `js/commandPalette.js`):** Global `Ctrl+K` / `Cmd+K` / `/` launcher using multi-token ranking across all 268 games and app commands (`New Game`, `Undo Move`, `Open Game Settings`, `Print and Play`, `Daily Puzzle`, `World Map`, `Timeline`, `CvC TV`, `Theme`, `Mute`, arcade shelf jumps, and `GraphicsQuality` switches).
 - **Slide-over Settings drawer (`MainLayout.razor`):** Keeps the top bar slim while consolidating Mode, Players, Rules, Clock, Side, Opponent/Personalities, Board Size, `3D graphics` quality selector (with live `Active:` badge and `Reset` to Automatic), 3D/Perspective options, Accent colour, and mobile `Theme`/`Mute` quick buttons. Supports `Escape`-to-close.

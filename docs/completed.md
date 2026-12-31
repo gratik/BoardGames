@@ -818,3 +818,9 @@ Our own versions of five family games of the 1960s and 70s, each with its own na
 - Implemented Batch 1 (`273` total games across the app): **Skee-Roll** (`#174`), **Pachinko** (`#175`), **Bumper Table** (`#176`), **Claw Crane** (`#177`), and **Mole Patrol** (`#178`).
 - Integrated `HandheldCatalog.Electromech` into `GameLobby` (`EM` counter tile + filter chip + card badge), `ArcadeCabinet`, `CommandPalette`, `MainLayout`, `/sitemap.xml`, `manifest.webmanifest`, `contracts.test.mjs`, `electromech.test.mjs`, and `HandheldCatalogTests` (97 unique arcade previews verified).
 - Expanded the backlog with 5 more Electromechanical titles (`#184`–`#188`: **Penny Pusher**, **Bagatelle Brass**, **Fortune Wheel**, **Gallery Shot**, **Air Track**).
+
+
+## 2026-12-31 — Electromechanical & Coin-Op Arcade Batch 2 (`#184`–`#188`)
+
+- Completed the remaining 5 Electromechanical cabinets (**278** total games across the app, **102** arcade titles with distinct verified WebP previews): **Penny Pusher** (`#184`), **Bagatelle Brass** (`#185`), **Fortune Wheel** (`#186`), **Gallery Shot** (`#187`), and **Air Track** (`#188`, with local 2P Duel support added to `HandheldCatalog.DuelIds`).
+- Added headless simulation unit tests for all 10 electromechanical games in `tests/handhelds/electromech.test.mjs`, updated `HandheldCatalogTests` and `GameLobbyTests`, and synced `App.razor`, `CommandPalette.razor`, `manifest.webmanifest`, `README.md`, `docs/architecture.md`, and `docs/roadmap.md`.

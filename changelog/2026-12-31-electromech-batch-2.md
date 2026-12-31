@@ -1,0 +1,2 @@
+- New: Five more electromechanical & coin-op cabinets completing the 10-game `EM` shelf: Penny Pusher, Bagatelle Brass, Fortune Wheel, Gallery Shot, and Air Track (1P vs AI & 2P local Duel).
+- Better: Unified catalog count updated to 278 games (176 board/card/dice + 102 electronic arcade titles) with distinct WebP previews and full JS/C# test coverage.

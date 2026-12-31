@@ -197,6 +197,11 @@ function setup() {
             game.whack(Number(k) - 1);
             return;
         }
+        if (state === 'playing' && machine.id === 'air-track' && (k === 'a' || k === 'd')) {
+            e.preventDefault();
+            game?.hold(k === 'a' ? 'p2left' : 'p2right', true);
+            return;
+        }
         if (k === 'arrowleft' || k === 'a' || k === 'z') { e.preventDefault(); game?.hold('left', true); $('#btn-left').classList.add('is-down'); }
         if (k === 'arrowright' || k === 'd' || k === '/') { e.preventDefault(); game?.hold('right', true); $('#btn-right').classList.add('is-down'); }
         if (k === ' ' || k === 'arrowup' || k === 'w') {
@@ -209,6 +214,10 @@ function setup() {
     });
     window.addEventListener('keyup', (e) => {
         const k = e.key.toLowerCase();
+        if (machine.id === 'air-track' && (k === 'a' || k === 'd')) {
+            game?.hold(k === 'a' ? 'p2left' : 'p2right', false);
+            return;
+        }
         if (k === 'arrowleft' || k === 'a' || k === 'z') { game?.hold('left', false); $('#btn-left').classList.remove('is-down'); }
         if (k === 'arrowright' || k === 'd' || k === '/') { game?.hold('right', false); $('#btn-right').classList.remove('is-down'); }
         if (k === ' ' || k === 'arrowup' || k === 'w') { game?.hold('fire', false); $('#btn-fire').classList.remove('is-down'); }

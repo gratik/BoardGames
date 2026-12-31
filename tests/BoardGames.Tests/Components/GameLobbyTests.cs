@@ -189,7 +189,7 @@ public class GameLobbyTests : BunitContext
         Assert.All(BoardGames.App.Core.Handhelds.HandheldCatalog.DuelIds, id =>
             Assert.Contains(cut.FindAll(".lobby-card-wrap-arcade").Where(c => !c.HasAttribute("hidden")),
                 w => w.InnerHtml.Contains($"game={id}")));
-        Assert.Equal(5, cut.FindAll(".lobby-card-wrap-arcade").Count(c => !c.HasAttribute("hidden")));
+        Assert.Equal(BoardGames.App.Core.Handhelds.HandheldCatalog.DuelIds.Count, cut.FindAll(".lobby-card-wrap-arcade").Count(c => !c.HasAttribute("hidden")));
 
         cut.Find(".lobby-search input").Input("apex highway");
         cut.Find(".lobby-trait").Change("0");

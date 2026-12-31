@@ -1,6 +1,6 @@
 # BoardGames OS
 
-A collection of **273 classic board, card, dice, LCD handheld, VFD tabletop, Vectrex-style vector, and electromechanical arcade games** built with **.NET 11**, **Blazor Server**, and **Babylon.js 9**.
+A collection of **278 classic board, card, dice, LCD handheld, VFD tabletop, Vectrex-style vector, and electromechanical arcade games** built with **.NET 11**, **Blazor Server**, and **Babylon.js 9**.
 
 ## Run locally
 
@@ -12,12 +12,12 @@ Then open the URL printed in the terminal.
 
 ## Highlights
 
-- **273 integrated games in one unified lobby:**
+- **278 integrated games in one unified lobby:**
   - **176** board, card, and dice games (`GameCatalog.All`)
   - **43** LCD handheld games (`HandheldCatalog.All`)
   - **21** glowing VFD tabletop games (`HandheldCatalog.Tabletops`)
   - **28** Vectrex-style CRT vector console games (`HandheldCatalog.Vectrex`)
-  - **5** Electromechanical & coin-op cabinets (`HandheldCatalog.Electromech`)
+  - **10** Electromechanical & coin-op cabinets (`HandheldCatalog.Electromech`)
 - **80s/90s Retro Tech OS shell:** Putty-beige light & graphite-phosphor dark themes, Bento Command Deck, Era Ribbon (`Ancient` → `1990+`), global Command Palette (`Ctrl+K` / `Cmd+K` / `/`), unified `ArcadeCabinet` wrapper (`/?arcade=<id>`), slide-over `#settings-drawer`, and sticky mobile thumb bar.
 - **Photorealistic 3D PBR with automatic fallback:** Zero-download procedural studio HDR environment, tangent-space wood/marble/slate/shell normal & roughness maps, clearcoat, velvet felt sheen, ACES Filmic tone mapping, vignette, FXAA/sharpen, and automatic capability-based fallback (`Automatic`, `Photorealistic 3D`, `Standard 3D`, `Simple 3D (fast)`).
 - **Online multiplayer & sharing:** Rooms with PINs, invite links (`/?room=`), quick match, spectator support, games nights, clocks, PGN/SGF import/export, and printable boards (`/print/{game}`).
