@@ -70,3 +70,43 @@ What it needs first: a display that draws bright lines with a glow and a slight 
 The console's games, from Wikipedia's list, as a guide to the kinds of play. Look up how one plays before designing its counterpart:
 
 All 28 Vectrex-style vector console titles are complete and recorded in [completed.md](completed.md).
+
+
+## Proposed New Categories & Games (Awaiting Go-Ahead)
+
+Added on 2026-12-31 for consideration; **nothing here is to be built until approved** (see standing rule at the top of this file). Modern-inspired entries use original names, art, layouts, and sounds.
+
+### Parlour Dexterity & Pub Games *(3D physics showcase for Photorealistic 3D PBR)*
+- [ ] [#159](https://github.com/gratik/BoardGames/issues/159) **Crokinole** — Circular waxed-maple disc-flicking table with brass pegs, recessed trough, and 20-point hole.
+- [ ] [#160](https://github.com/gratik/BoardGames/issues/160) **Shove Ha'penny** — Traditional British pub slate bed with incised horizontal scoring lanes.
+- [ ] [#161](https://github.com/gratik/BoardGames/issues/161) **Tabletop Shuffleboard** — Waxed butcher-block table with weighted chrome/brass pucks and side gutters.
+- [ ] [#162](https://github.com/gratik/BoardGames/issues/162) **Kubb** — Nordic throwing game (dowels, kubbs, and central king) adapted to a sunlit courtyard table.
+- [ ] [#163](https://github.com/gratik/BoardGames/issues/163) **Tiddlywinks** — Felt-mat cup-and-squidger disc flicking with pot shots and squops.
+
+### Pen-and-Paper & Roll-and-Write *(fast, tactile, ideal for `/print/{game}`)*
+- [ ] [#164](https://github.com/gratik/BoardGames/issues/164) **Paper Soccer** — Grid ball-path duel rebounding off drawn lines and borders for bonus turns.
+- [ ] [#165](https://github.com/gratik/BoardGames/issues/165) **Bridges (Hashiwokakero)** — Connect numbered islands with single or double bridges into one graph.
+- [ ] [#166](https://github.com/gratik/BoardGames/issues/166) **Loop (Slitherlink)** — Single closed loop around numbered edge clues with zero crossings.
+- [ ] [#167](https://github.com/gratik/BoardGames/issues/167) **Star Grid** *(Star Battle-style)* — Place N stars per row, column, and region without touching.
+- [ ] [#168](https://github.com/gratik/BoardGames/issues/168) **Creek Crossing** *(original roll-and-write)* — Dice-drafting valley & bridge sketch game.
+
+### Word & Logic Solitaires *(fits the Retro Tech OS shell natively)*
+- [ ] [#169](https://github.com/gratik/BoardGames/issues/169) **Hangman** — Classic word guessing with topic packs, hints, and optional 2P word-setting.
+- [ ] [#170](https://github.com/gratik/BoardGames/issues/170) **Anagrams & Jumble** — Letter-unscrambling ladder with zen/timed modes, streaks, and daily puzzles.
+- [ ] [#171](https://github.com/gratik/BoardGames/issues/171) **Sudoku (6×6 & 9×9)** — Unique-solution grids with pencil marks, conflict highlighting, and hints.
+- [ ] [#172](https://github.com/gratik/BoardGames/issues/172) **Kakuro** — Cross-sum logic grid combining crossword clues with unique digits.
+- [ ] [#173](https://github.com/gratik/BoardGames/issues/173) **Pipe Circuit** *(original rotating-tile logic)* — Rotate copper/phosphor segments until every node lights up.
+
+### Electromechanical & Coin-Op Arcade *(new standalone cabinet shelf)*
+- [ ] [#174](https://github.com/gratik/BoardGames/issues/174) **Skee-Roll** — 1909 curved-ramp alley roller with concentric scoring rings.
+- [ ] [#175](https://github.com/gratik/BoardGames/issues/175) **Pachinko** — Vertical glass-front brass-pin cabinet with tulip catchers and jackpot chute.
+- [ ] [#176](https://github.com/gratik/BoardGames/issues/176) **Bumper Table** *(1960s chime-reel pinball)* — Original dual-flipper electromechanical cabinet with bumpers, drop targets, and chime reels.
+- [ ] [#177](https://github.com/gratik/BoardGames/issues/177) **Claw Crane** — Original two-axis timing crane with swaying prizes and skill-based grip window.
+- [ ] [#178](https://github.com/gratik/BoardGames/issues/178) **Mole Patrol** — Original escalating pop-up target cabinet with golden bonus targets.
+
+### World Classics & Abstracts *(broadening global traditions & modern strategy)*
+- [ ] [#179](https://github.com/gratik/BoardGames/issues/179) **Whitewash Towers** *(cliffside builder)* — Original 3D abstract inspired by Santorini with 3-tier plaster towers and optional builder powers.
+- [ ] [#180](https://github.com/gratik/BoardGames/issues/180) **Brandubh & Ard Rí** — Traditional Irish (7×7) and Scottish tafl variants complementing Hnefatafl.
+- [ ] [#181](https://github.com/gratik/BoardGames/issues/181) **Congkak** — Traditional Malaysia/Indonesia/Singapore boat-shaped mancala with continuous relay-lap sowing.
+- [ ] [#182](https://github.com/gratik/BoardGames/issues/182) **Boule Alley** *(mini Pétanque / Bocce)* — Closest-to-the-jack gravel courtyard table with 3D physics.
+- [ ] [#183](https://github.com/gratik/BoardGames/issues/183) **Slide Ring** *(hex marble-pushing abstract)* — Original hexagonal abstract pushing rows from the rim to eject opponents and clear runs of 4.
