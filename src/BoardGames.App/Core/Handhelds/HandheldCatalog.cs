@@ -185,7 +185,7 @@ public static class HandheldCatalog
         new("skee-roll", "Skee-Roll", "Roll wooden balls up the curved alley into concentric brass rings and corner 100 cups.", "electromech"),
         new("pachinko", "Pachinko", "Dial the spring tension and fire steel marbles through a forest of brass pins into the tulip jackpot.", "electromech"),
         new("bumper-table", "Bumper Table", "Work twin electromechanical flippers, light pop bumpers, drop targets, and ring the brass chime reels.", "electromech"),
-        new("claw-crane", "Claw Crane", "Line up the overhead brass gantry, drop the swinging claw, and carry prizes to the drop chute.", "electromech"),
+        new("claw-crane", "Claw Crane", "True 3D glass crane cabinet: steer X & Y rails, drop the articulated claw, and win 3D plush prizes!", "electromech"),
         new("mole-patrol", "Mole Patrol", "Whack brass-collar moles as the cam speeds up—bonk golden moles and dodge red bobbers!", "electromech"),
         new("penny-pusher", "Penny Pusher", "Two-tier British 2p falls: beat the cash target before your starting bag runs out.", "electromech"),
         new("bagatelle-brass", "Bagatelle Brass", "Pull the spring plunger and bank glass marbles around the arch into numbered brass scoring cups.", "electromech"),

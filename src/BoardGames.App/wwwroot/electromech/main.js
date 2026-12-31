@@ -23,6 +23,7 @@ let bulbClock = 0;
 let lastScore = -1;
 let shake = 0;
 let sparks = [];
+let claw3d = null;
 
 function spawnSparks(count = 10, color = '#ffe599') {
     const cx = canvas.width * (0.28 + Math.random() * 0.44);
@@ -157,14 +158,25 @@ function frame(ts) {
             game.tick(dt * 0.45);
             game.sounds.length = 0;
         }
-        ctx.save();
-        if (shake > 0.2) {
-            ctx.translate((Math.random() - 0.5) * shake * 2, (Math.random() - 0.5) * shake * 2);
+        if (claw3d) {
+            claw3d.render(game);
+            const fl = $('#flash-3d');
+            if (game.flash > 0 && game.flashText) {
+                fl.textContent = game.flashText;
+                fl.hidden = false;
+            } else {
+                fl.hidden = true;
+            }
+        } else {
+            ctx.save();
+            if (shake > 0.2) {
+                ctx.translate((Math.random() - 0.5) * shake * 2, (Math.random() - 0.5) * shake * 2);
+            }
+            game.draw(ctx, canvas.width, canvas.height);
+            drawSparks();
+            drawGlassSheen(ctx, canvas.width, canvas.height);
+            ctx.restore();
         }
-        game.draw(ctx, canvas.width, canvas.height);
-        drawSparks();
-        drawGlassSheen(ctx, canvas.width, canvas.height);
-        ctx.restore();
     }
     requestAnimationFrame(frame);
 }
@@ -218,6 +230,35 @@ function setup() {
     bindButton('#btn-fire', 'fire');
     bindButton('#btn-right', 'right');
 
+    // Dedicated X/Y + glowing red DROP arcade deck for Claw Crane (with real 3D Babylon.js view)
+    if (machine.hasXY) {
+        $('.em-cabinet').dataset.theme = 'marwey';
+        $('#xy-pad').hidden = false;
+        $('#std-pad').hidden = true;
+        bindButton('#btn-up', 'up');
+        bindButton('#btn-down', 'down');
+        bindButton('#btn-left-xy', 'left');
+        bindButton('#btn-right-xy', 'right');
+        bindButton('#btn-drop-xy', 'fire');
+    }
+
+    if (machine.is3D && machine.id === 'claw-crane') {
+        import('./claw3d.js')
+            .then((m) => m.mountClaw3D($('.em-bezel')))
+            .then((renderer) => {
+                claw3d = renderer;
+                canvas.hidden = true;
+                window.dispatchEvent(new Event('resize'));
+                const camBtn = $('#btn-cam');
+                camBtn.hidden = false;
+                camBtn.textContent = `🎥 ${claw3d.cameraName}`;
+                camBtn.addEventListener('click', () => {
+                    camBtn.textContent = `🎥 ${claw3d.cycleCamera()}`;
+                });
+            })
+            .catch(() => { /* Graceful 2D fallback if WebGL is unavailable */ });
+    }
+
     const pointCoords = (e) => {
         const r = canvas.getBoundingClientRect();
         return [
@@ -258,6 +299,24 @@ function setup() {
             game?.hold(k === 'a' ? 'p2left' : 'p2right', true);
             return;
         }
+        if (k === 'v' && claw3d) {
+            $('#btn-cam').textContent = `🎥 ${claw3d.cycleCamera()}`;
+            return;
+        }
+        if (machine.hasXY) {
+            if (k === 'arrowleft' || k === 'a') { e.preventDefault(); game?.hold('left', true); $('#btn-left-xy').classList.add('is-down'); return; }
+            if (k === 'arrowright' || k === 'd') { e.preventDefault(); game?.hold('right', true); $('#btn-right-xy').classList.add('is-down'); return; }
+            if (k === 'arrowup' || k === 'w') { e.preventDefault(); game?.hold('up', true); $('#btn-up').classList.add('is-down'); return; }
+            if (k === 'arrowdown' || k === 's') { e.preventDefault(); game?.hold('down', true); $('#btn-down').classList.add('is-down'); return; }
+            if (k === ' ' || k === 'enter') {
+                e.preventDefault();
+                if (state === 'demo') { start('a'); return; }
+                if (state === 'over') { start(mode); return; }
+                game?.hold('fire', true);
+                $('#btn-drop-xy').classList.add('is-down');
+                return;
+            }
+        }
         if (k === 'arrowleft' || k === 'a' || k === 'z') { e.preventDefault(); game?.hold('left', true); $('#btn-left').classList.add('is-down'); }
         if (k === 'arrowright' || k === 'd' || k === '/') { e.preventDefault(); game?.hold('right', true); $('#btn-right').classList.add('is-down'); }
         if (k === ' ' || k === 'arrowup' || k === 'w') {
@@ -273,6 +332,13 @@ function setup() {
         if (machine.id === 'air-track' && (k === 'a' || k === 'd')) {
             game?.hold(k === 'a' ? 'p2left' : 'p2right', false);
             return;
+        }
+        if (machine.hasXY) {
+            if (k === 'arrowleft' || k === 'a') { game?.hold('left', false); $('#btn-left-xy').classList.remove('is-down'); return; }
+            if (k === 'arrowright' || k === 'd') { game?.hold('right', false); $('#btn-right-xy').classList.remove('is-down'); return; }
+            if (k === 'arrowup' || k === 'w') { game?.hold('up', false); $('#btn-up').classList.remove('is-down'); return; }
+            if (k === 'arrowdown' || k === 's') { game?.hold('down', false); $('#btn-down').classList.remove('is-down'); return; }
+            if (k === ' ' || k === 'enter') { game?.hold('fire', false); $('#btn-drop-xy').classList.remove('is-down'); return; }
         }
         if (k === 'arrowleft' || k === 'a' || k === 'z') { game?.hold('left', false); $('#btn-left').classList.remove('is-down'); }
         if (k === 'arrowright' || k === 'd' || k === '/') { game?.hold('right', false); $('#btn-right').classList.remove('is-down'); }

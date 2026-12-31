@@ -46,6 +46,8 @@
 
             <div class="em-bezel">
                 <canvas id="screen" width="480" height="600" role="img"></canvas>
+                <div class="em-3d-flash" id="flash-3d" aria-live="polite" hidden></div>
+                <button type="button" class="em-cam-toggle" id="btn-cam" hidden>🎥 Front 3/4</button>
                 <div class="em-glass" aria-hidden="true"></div>
             </div>
 
@@ -55,7 +57,14 @@
                     <button type="button" class="em-btn" id="game-b">Bonus</button>
                     <button type="button" class="em-btn" id="pause" disabled>Pause</button>
                 </div>
-                <div class="em-action-row">
+                <div class="em-xy-row" id="xy-pad" hidden>
+                    <button type="button" class="em-action em-xy-up" id="btn-up">▲ Y Back</button>
+                    <button type="button" class="em-action em-xy-left" id="btn-left-xy">◀ X</button>
+                    <button type="button" class="em-action em-action-drop" id="btn-drop-xy">DROP</button>
+                    <button type="button" class="em-action em-xy-right" id="btn-right-xy">X ▶</button>
+                    <button type="button" class="em-action em-xy-down" id="btn-down">▼ Y Front</button>
+                </div>
+                <div class="em-action-row" id="std-pad">
                     <button type="button" class="em-action" id="btn-left">◀ Left</button>
                     <button type="button" class="em-action em-action-gold" id="btn-fire">Launch</button>
                     <button type="button" class="em-action" id="btn-right">Right ▶</button>

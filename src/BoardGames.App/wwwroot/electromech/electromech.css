@@ -156,6 +156,13 @@ body {
     aspect-ratio: 4 / 5;
     cursor: crosshair;
 }
+.em-bezel canvas[hidden],
+.em-action-row[hidden],
+.em-xy-row[hidden],
+.em-cam-toggle[hidden],
+.em-3d-flash[hidden] {
+    display: none !important;
+}
 
 .em-glass {
     position: absolute;
@@ -276,4 +283,121 @@ html.is-embed .em-cabinet {
     .em-cabinet { padding: 0.65rem; border-radius: 14px; }
     .em-drum { width: 1.12rem; height: 1.65rem; font-size: 1rem; }
     .em-action { min-height: 2.8rem; font-size: 0.74rem; }
+}
+
+/* ── Modern Illuminated Blue/White Marwey 3D Claw Machine Shell ─────── */
+.em-cabinet[data-theme="marwey"] {
+    border-color: #60a5fa;
+    background:
+        linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 42%, #0f172a 100%);
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.7),
+        0 0 28px rgba(59, 130, 246, 0.34),
+        inset 0 2px 0 rgba(191, 219, 254, 0.55);
+}
+.em-cabinet[data-theme="marwey"] .em-marquee {
+    border-color: #93c5fd;
+    background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+}
+.em-cabinet[data-theme="marwey"] .em-marquee h1 {
+    color: #ffffff;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: 0.14em;
+    text-shadow: 0 2px 10px rgba(191, 219, 254, 0.7);
+}
+.em-cabinet[data-theme="marwey"] .em-bulbs i.lit {
+    background: #dbeafe;
+    box-shadow: 0 0 8px #60a5fa, 0 0 16px #3b82f6;
+}
+.em-cabinet[data-theme="marwey"] .em-reels {
+    border-color: #60a5fa;
+    background: #0b1428;
+}
+.em-cabinet[data-theme="marwey"] .em-reel-label { color: #93c5fd; }
+.em-cabinet[data-theme="marwey"] .em-stat-pill {
+    border-color: #60a5fa;
+    background: #0f1f40;
+    color: #e0f2fe;
+}
+.em-cabinet[data-theme="marwey"] .em-bezel {
+    border-color: #93c5fd;
+    background: #0c162d;
+}
+.claw3d-canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+}
+.em-cam-toggle {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 4;
+    border: 2px solid #93c5fd;
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    font: 800 0.72rem ui-monospace, monospace;
+    color: #eff6ff;
+    background: rgba(15, 23, 42, 0.78);
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+}
+.em-cam-toggle:hover { background: rgba(29, 78, 216, 0.92); }
+
+.em-3d-flash {
+    position: absolute;
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    padding: 0.38rem 0.85rem;
+    border-radius: 999px;
+    border: 2px solid #fde68a;
+    background: rgba(15, 23, 42, 0.86);
+    color: #fef08a;
+    font: 800 0.88rem Georgia, serif;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* Real 4-way X/Y gantry buttons + central glowing red DROP button */
+.em-xy-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+        ". up ."
+        "left drop right"
+        ". down .";
+    gap: 0.4rem;
+    align-items: center;
+}
+.em-xy-row[hidden] { display: none; }
+.em-xy-up { grid-area: up; }
+.em-xy-left { grid-area: left; }
+.em-xy-right { grid-area: right; }
+.em-xy-down { grid-area: down; }
+.em-xy-row .em-action {
+    border-color: #bfdbfe;
+    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 0 #1e3a8a, inset 0 1px 0 rgba(255,255,255,0.4);
+    min-height: 2.65rem;
+    font-size: 0.78rem;
+}
+.em-xy-row .em-action-drop {
+    grid-area: drop;
+    min-height: 3.35rem;
+    border-color: #fef08a;
+    background: radial-gradient(circle at 35% 30%, #ff8a7a 0%, #dc2626 62%, #7f1d1d 100%);
+    box-shadow: 0 5px 0 #450a0a, 0 0 18px rgba(239, 68, 68, 0.55), inset 0 2px 3px rgba(255,255,255,0.4);
+    font-size: 0.95rem;
+}
+.em-cabinet[data-theme="marwey"] .em-btn {
+    border-color: #93c5fd;
+    background: linear-gradient(180deg, #1e40af 0%, #172554 100%);
+}
+.em-cabinet[data-theme="marwey"] .em-btn[aria-pressed="true"] {
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    color: #082f49;
 }

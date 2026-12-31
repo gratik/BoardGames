@@ -54,16 +54,24 @@ test('bumper-table plunges, flips, scores, and tracks multiplier', () => {
     assert.equal(g.ballsLeft <= 3, true);
 });
 
-test('claw-crane drops tongs, returns to chute, and spends tokens', () => {
+test('claw-crane steers in X/Y depth, grabs 3D plush prizes, and delivers to chute', () => {
     const g = byId('claw-crane').create({ mode: 'a', rng: deterministicRng(11) });
-    assert.equal(g.tokens, 5);
-    // Aim directly over the first prize and drop.
+    assert.equal(g.tokens, 6);
+    const startX = g.x;
+    const startZ = g.z;
+    g.hold('right', true); g.hold('up', true); g.tick(0.2); g.hold('right', false); g.hold('up', false);
+    assert.ok(g.x > startX, 'X right control must move gantry right');
+    assert.ok(g.z < startZ, 'Y back control must move gantry toward back wall');
+
+    // Aim directly over the first prize in BOTH X and Z depth and drop.
     g.x = g.prizes[0].x;
+    g.z = g.prizes[0].z;
     g.press('fire');
     assert.equal(g.phase, 'drop');
-    assert.equal(g.tokens, 4);
-    for (let t = 0; t < 350 && g.phase !== 'aim'; t++) g.tick(0.02);
-    assert.ok(g.score > 0, 'Centered drop over first prize should score');
+    assert.equal(g.tokens, 5);
+    for (let t = 0; t < 450 && g.phase !== 'aim'; t++) g.tick(0.02);
+    assert.ok(g.score > 0, 'Centered X/Y drop over first prize should score');
+    assert.equal(g.wonPrizes.length, 1);
 });
 
 test('mole-patrol spawns moles, scores whacks, and ends on 45s rush', () => {
