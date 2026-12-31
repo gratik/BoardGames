@@ -4,6 +4,7 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-31
 
+- [x] **Four more years on the timeline** (2026-12-31, partial progress on [#97](https://github.com/gratik/BoardGames/issues/97)), each with its source: Pyramid (1949, Morehead and Mott-Smith), Zamma (1952, H. J. R. Murray), Yoté (1955, Charles Béart), and Bulls and Cows (1968, Frank King's *MOO* on Cambridge Titan). Updated `GameOrigins`, `GameSources`, and matching history pages; 30 undated entries remain.
 - [x] **Pipe Leap tabletop counterpart** (2026-12-31, [#59](https://github.com/gratik/BoardGames/issues/59)). Original glowing VFD side-scrolling run-and-jump game (`wwwroot/tabletops/games/pipe-leap.js`) with blue pipes, red shells, floating amber coins, and Dash smashes.
 - [x] **Rink Rivals tabletop counterpart** (2026-12-31, [#58](https://github.com/gratik/BoardGames/issues/58)). Original glowing VFD ice-rink shootout (`wwwroot/tabletops/games/rink-rivals.js`) with puck angles, slap-shot returns, rival goalie, and crease Walls.
 - [x] **Mist Match tabletop counterpart** (2026-12-31, [#57](https://github.com/gratik/BoardGames/issues/57)). Original glowing VFD greenhouse sprayer duel (`wwwroot/tabletops/games/mist-match.js`) with swarming amber bees, mist shots, and Fan clears.

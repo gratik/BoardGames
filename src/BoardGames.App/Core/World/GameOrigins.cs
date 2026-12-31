@@ -53,7 +53,7 @@ public static class GameOrigins
         O(GameType.Omweso, "DR Congo", "Newer; described in 1952", 1952, "CD", "CD CF", exact: true, variant: "Mangola (DR Congo and the Central African Republic)"),
         O(GameType.Omweso, "Zambia and Malawi (the Angoni)", "Recorded in 1913", 1913, "ZM MW", variant: "Nsolo (Zambia and Malawi)"),
         O(GameType.Morabaraba, "South Africa", "Traditional", null, "ZA", "ZA LS BW SZ"),
-        O(GameType.Yote, "West Africa", "Traditional", null, "SN", "SN GM"),
+        O(GameType.Yote, "West Africa", "Recorded by 1955", 1955, "SN", "SN GM"),
         O(GameType.Fanorona, "Madagascar", "Traditional; described in 1886", 1886, "MG", exact: true),
 
         // South and Central Asia
@@ -126,7 +126,7 @@ public static class GameOrigins
         O(GameType.Dara, "Nigeria, Niger and Burkina Faso", "By the 1800s", 1850, "NG NE", "NG NE BF TD"),
         O(GameType.Dara, "Sudan (the Baggara)", "Recorded in 1925", 1925, "SD", variant: "Dala (Sudan)"),
         O(GameType.Kharbga, "Tunisia, Libya and Algeria", "Traditional", null, "TN LY DZ"),
-        O(GameType.Zamma, "Mauritania", "Traditional", null, "MR"),
+        O(GameType.Zamma, "Mauritania", "Recorded by 1952", 1952, "MR"),
         O(GameType.Sueca, "Portugal", "Traditional", null, "PT", "PT BR AO MZ"),
         O(GameType.Mus, "Basque Country, Spain", "In a dictionary of 1745", 1745, "ES", "ES"),
         O(GameType.Truco, "Argentina", "Traditional", null, "AR", "AR"),
@@ -170,10 +170,10 @@ public static class GameOrigins
         O(GameType.Nim, "Cambridge, Massachusetts", "1901", 1901, "US", exact: true),
         O(GameType.DotsAndBoxes, "France", "1889", 1889, "FR", exact: true),
         O(GameType.Battleship, "Pencil and paper", "Early 1900s", 1910, ""),
-        O(GameType.CodeBreaker, "Pencil and paper", "Traditional", null, ""),
+        O(GameType.CodeBreaker, "Pencil and paper", "MOO on Titan by 1968", 1968, ""),
 
         // Patience
-        O(GameType.Pyramid, "A pack of cards", "Traditional", null, ""),
+        O(GameType.Pyramid, "A pack of cards", "Rules in print by 1949", 1949, ""),
         O(GameType.Golf, "A pack of cards", "In print by 1905", 1905, ""),
         O(GameType.Klondike, "United States", "1907", 1907, "US", exact: true),
         O(GameType.Spider, "United States", "1949", 1949, "US", exact: true),

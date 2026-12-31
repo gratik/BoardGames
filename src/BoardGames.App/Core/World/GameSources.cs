@@ -225,7 +225,8 @@ public static class GameSources
             [GameType.KoiKoi] = new("Wikipedia: Hanafuda", "https://en.wikipedia.org/wiki/Hanafuda"),
             [GameType.Kharbga] = new("Al Jazeera: Kharbga in Tunisia (in Arabic, 2022)", "https://www.aljazeera.net/lifestyle/2022/10/28/%D9%84%D8%B9%D8%A8%D8%A9-%D8%A7%D9%84%D8%AE%D8%B1%D8%A8%D9%82%D8%A9-%D9%81%D9%8A-%D8%AA%D9%88%D9%86%D8%B3-%D9%85%D9%84%D8%A7%D8%B0-%D9%83%D8%A8%D8%A7%D8%B1-%D8%A7%D9%84%D8%B3%D9%86"),
             [GameType.Lafo] = new("Te Papa: Game of Lafo, Vavau", "https://collections.tepapa.govt.nz/object/211353"),
-            [GameType.Hanahuda] = new("Palauan Language Online: Palauan Hanahuda", "https://tekinged.com/hanahuda/")
+            [GameType.Hanahuda] = new("Palauan Language Online: Palauan Hanahuda", "https://tekinged.com/hanahuda/"),
+            [GameType.CodeBreaker] = new("Wikipedia: Bulls and cows", "https://en.wikipedia.org/wiki/Bulls_and_cows")
         };
 
     /// <summary>The games whose history page has no source for where or when they began.</summary>
@@ -234,8 +235,6 @@ public static class GameSources
         {
             // Its page says little of its history is recorded and lists no published history.
             GameType.TakeTheBrain,
-            // Bulls and Cows has no recorded origin, and the listed Mastermind page does not back the pencil game.
-            GameType.CodeBreaker,
             // The Gorgons page is about myth, not about this invented game or a source for its origin.
             GameType.TurnToStone
         };
