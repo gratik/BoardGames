@@ -47,6 +47,7 @@ public static class GameSources
             [(GameType.Shax, null)] = new("Internet Archive: R. E. Drake-Brockman, British Somaliland (1912)", "https://archive.org/details/in.ernet.dli.2015.81470"),
             [(GameType.Tika, null)] = new("R. H. Codrington, The Melanesians (1891), p. 340", "https://en.wikisource.org/wiki/The_Melanesians:_Studies_in_their_Anthropology_and_Folklore/Chapter_17"),
             [(GameType.Belot, null)] = new("Wikipedia: Belote", "https://en.wikipedia.org/wiki/Belote"),
+            [(GameType.Kharbga, null)] = new("Wikipedia: Kharbga", "https://en.wikipedia.org/wiki/Kharbga"),
         };
 
     /// <summary>The main source for each game.</summary>

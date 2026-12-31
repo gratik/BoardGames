@@ -1,0 +1,1 @@
+- Better: Added sourced timeline dates for Mū Tōrere (1925, Elsdon Best) and Kharbga (1944, Jean Quéméneur), reducing undated entries from 30 to 28 (#97).
