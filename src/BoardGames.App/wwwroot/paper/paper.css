@@ -1,0 +1,141 @@
+/* Crisp graph-paper pad with fountain-pen ink, wooden ruler accents, and warm desk shadow. */
+:root {
+    --pp-paper: #faf4e6;
+    --pp-grid: #c9d9eb;
+    --pp-margin: #e8a59c;
+    --pp-ink: #1e3252;
+    --pp-red: #b42318;
+    --pp-green: #166534;
+    --pp-amber: #b45309;
+    --pp-desk: #3a2d22;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #524030 0%, #241b14 75%);
+    color: var(--pp-ink);
+    font-family: var(--font, system-ui, sans-serif);
+}
+
+.pp-sheet {
+    width: min(100%, 600px);
+    margin: 0 auto;
+    padding: 1rem 1.05rem 1.1rem;
+    border-radius: 10px;
+    border: 2px solid #d5c7a8;
+    background:
+        linear-gradient(90deg, transparent 30px, var(--pp-margin) 30px, var(--pp-margin) 32px, transparent 32px),
+        repeating-linear-gradient(0deg, transparent, transparent 23px, var(--pp-grid) 23px, var(--pp-grid) 24px),
+        repeating-linear-gradient(90deg, transparent, transparent 23px, var(--pp-grid) 23px, var(--pp-grid) 24px),
+        var(--pp-paper);
+    box-shadow: 0 22px 52px rgba(0, 0, 0, 0.55), 0 4px 0 #ebe1c9, 0 8px 0 #d5c7a8;
+}
+
+.pp-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+    padding-left: 1.4rem;
+}
+
+.pp-head h1 {
+    margin: 0;
+    font: 800 1.45rem Georgia, 'Times New Roman', serif;
+    color: var(--pp-ink);
+}
+
+.pp-stats { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.pp-pill {
+    padding: 0.22rem 0.55rem;
+    border-radius: 6px;
+    border: 1.5px solid var(--pp-ink);
+    background: rgba(255, 252, 244, 0.92);
+    color: var(--pp-ink);
+    font: 700 0.74rem ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.pp-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+    padding-left: 1.4rem;
+}
+
+.pp-btn {
+    border: 1.5px solid var(--pp-ink);
+    border-radius: 6px;
+    padding: 0.36rem 0.8rem;
+    background: #fffdf6;
+    color: var(--pp-ink);
+    font: 700 0.76rem ui-monospace, SFMono-Regular, Consolas, monospace;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(30, 50, 82, 0.25);
+}
+.pp-btn:hover { background: #eef4fb; }
+.pp-btn[aria-pressed="true"],
+.pp-btn.primary {
+    background: var(--pp-ink);
+    color: #faf4e6;
+}
+.pp-btn[hidden] { display: none !important; }
+
+.pp-stage {
+    display: grid;
+    place-items: center;
+    padding: 0.5rem;
+    border-radius: 8px;
+    border: 1.5px solid rgba(30, 50, 82, 0.22);
+    background: rgba(255, 252, 245, 0.88);
+    touch-action: manipulation;
+}
+
+.pp-stage canvas,
+.pp-stage svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.pp-status {
+    text-align: center;
+    min-height: 1.4em;
+    margin: 0.75rem 0 0;
+    padding-left: 1.4rem;
+    font: 700 0.88rem ui-monospace, SFMono-Regular, Consolas, monospace;
+    color: var(--pp-ink);
+}
+
+/* Creek Crossing dice buttons */
+.cc-wrap { width: 100%; display: grid; gap: 0.75rem; }
+.cc-dice { display: flex; justify-content: center; gap: 0.7rem; flex-wrap: wrap; }
+.cc-die {
+    width: 58px; height: 58px; border-radius: 10px;
+    border: 2.5px solid var(--pp-ink);
+    background: #fffef9;
+    font: 800 1.5rem Georgia, serif;
+    color: var(--pp-ink);
+    cursor: pointer;
+    box-shadow: 0 3px 0 #1e3252;
+}
+.cc-die.is-sel { background: #fef3c7; border-color: var(--pp-amber); color: var(--pp-amber); transform: translateY(-2px); }
+.cc-die:disabled { opacity: 0.45; cursor: not-allowed; }
+.cc-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.3rem; }
+.cc-cell {
+    aspect-ratio: 1 / 1; border-radius: 6px;
+    border: 1.5px solid rgba(30, 50, 82, 0.35);
+    background: #f0f6fc;
+    font: 800 0.9rem ui-monospace, monospace;
+    color: var(--pp-ink);
+    cursor: pointer;
+}
+.cc-cell.is-creek { background: #bfdbfe; border-color: #2563eb; }
+.cc-cell.is-bridge { background: #d9a05b; border-color: #78350f; color: #fff; }
+.cc-cell.is-stone { background: #bbf7d0; border-color: #15803d; color: #14532d; }
+.cc-cell.is-bank { background: #fef3c7; border-color: #b45309; }
+.notes { color: #f5edd9; }
+.notes h2 { color: #ffe9a8; }

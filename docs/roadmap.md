@@ -76,19 +76,11 @@ All 28 Vectrex-style vector console titles are complete and recorded in [complet
 
 Added on 2026-12-31 for consideration; **nothing here is to be built until approved** (see standing rule at the top of this file). Modern-inspired entries use original names, art, layouts, and sounds.
 
-### Parlour Dexterity & Pub Games *(3D physics showcase for Photorealistic 3D PBR)*
-- [ ] [#159](https://github.com/gratik/BoardGames/issues/159) **Crokinole** — Circular waxed-maple disc-flicking table with brass pegs, recessed trough, and 20-point hole.
-- [ ] [#160](https://github.com/gratik/BoardGames/issues/160) **Shove Ha'penny** — Traditional British pub slate bed with incised horizontal scoring lanes.
-- [ ] [#161](https://github.com/gratik/BoardGames/issues/161) **Tabletop Shuffleboard** — Waxed butcher-block table with weighted chrome/brass pucks and side gutters.
-- [ ] [#162](https://github.com/gratik/BoardGames/issues/162) **Kubb** — Nordic throwing game (dowels, kubbs, and central king) adapted to a sunlit courtyard table.
-- [ ] [#163](https://github.com/gratik/BoardGames/issues/163) **Tiddlywinks** — Felt-mat cup-and-squidger disc flicking with pot shots and squops.
+### Parlour Dexterity & Pub Games *(new standalone table shelf: `wwwroot/parlour/`)*
+All 5 Parlour Dexterity & Pub Games (`#159`–`#163`) are **complete** and recorded in [completed.md](completed.md).
 
-### Pen-and-Paper & Roll-and-Write *(fast, tactile, ideal for `/print/{game}`)*
-- [ ] [#164](https://github.com/gratik/BoardGames/issues/164) **Paper Soccer** — Grid ball-path duel rebounding off drawn lines and borders for bonus turns.
-- [ ] [#165](https://github.com/gratik/BoardGames/issues/165) **Bridges (Hashiwokakero)** — Connect numbered islands with single or double bridges into one graph.
-- [ ] [#166](https://github.com/gratik/BoardGames/issues/166) **Loop (Slitherlink)** — Single closed loop around numbered edge clues with zero crossings.
-- [ ] [#167](https://github.com/gratik/BoardGames/issues/167) **Star Grid** *(Star Battle-style)* — Place N stars per row, column, and region without touching.
-- [ ] [#168](https://github.com/gratik/BoardGames/issues/168) **Creek Crossing** *(original roll-and-write)* — Dice-drafting valley & bridge sketch game.
+### Pen-and-Paper & Roll-and-Write *(new standalone graph-paper shelf: `wwwroot/paper/`)*
+All 5 Pen-and-Paper & Roll-and-Write sheets (`#164`–`#168`) are **complete** and recorded in [completed.md](completed.md).
 
 ### Word & Logic Solitaires *(new standalone desk-utility shelf: `wwwroot/logic/`)*
 All 5 Word & Logic Solitaires (`#169`–`#173`) are **complete** and recorded in [completed.md](completed.md).

@@ -20,6 +20,8 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "vectrex" => "Vector",
         "electromech" => "EM",
         "logic" => "Logic",
+        "parlour" => "Pub",
+        "paper" => "Paper",
         _ => "LCD",
     };
 
@@ -30,6 +32,8 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "vectrex" => "Vector console",
         "electromech" => "Electromechanical",
         "logic" => "Word & logic",
+        "parlour" => "Parlour dexterity",
+        "paper" => "Pen & paper",
         _ => "Handheld",
     };
 
@@ -43,6 +47,9 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
             "tabletops" => "tabletop vfd arcade",
             "vectrex" => "vectrex vector console arcade",
             "electromech" => "electromechanical coin-op cabinet pinball brass arcade",
+            "logic" => "word logic solitaire puzzle desk",
+            "parlour" => "parlour pub table dexterity flick slide toss",
+            "paper" => "paper pen graph roll write sheet puzzle sketch",
             _ => "handheld lcd pocket arcade",
         };
         string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
@@ -73,6 +80,9 @@ public static class HandheldCatalog
         "mist-match",
         "rink-rivals",
         "air-track",
+        "crokinole",
+        "table-shuffleboard",
+        "paper-soccer",
     };
 
     public static IReadOnlyList<Handheld> All { get; } =
@@ -206,7 +216,27 @@ public static class HandheldCatalog
         new("pipe-circuit", "Pipe Circuit", "Rotate phosphor copper segments until every terminal lights up from the central power core.", "logic"),
     ];
 
-    /// <summary>All electronic games across handhelds, tabletops, Vectrex vector consoles, electromechanical cabinets, and word &amp; logic solitaires.</summary>
+    /// <summary>Parlour dexterity &amp; pub tables (Crokinole, Shove Ha’penny, Tabletop Shuffleboard, Kubb Table, Tiddlywinks).</summary>
+    public static IReadOnlyList<Handheld> Parlour { get; } =
+    [
+        new("crokinole", "Crokinole", "Flick waxed wooden discs past eight brass pegs into the center 20-point hole.", "parlour"),
+        new("shove-hapenny", "Shove Ha’penny", "Slide gleaming brass ha’pennies cleanly inside incised pub slate beds — fill all nine to win.", "parlour"),
+        new("table-shuffleboard", "Tabletop Shuffleboard", "Slide weighted chrome pucks along the waxed maple alley into the 1–2–3–4 hanger zone.", "parlour"),
+        new("kubb-table", "Kubb Table", "Toss birch batons to topple all five baseline kubbs, then fell the red-crowned King.", "parlour"),
+        new("tiddlywinks", "Tiddlywinks", "Flick coloured winks across green baize into the central ivory cup with your squidger.", "parlour"),
+    ];
+
+    /// <summary>Pen-and-paper &amp; roll-and-write sheets (Paper Soccer, Bridges/Hashi, Slitherlink, Star Grid, Creek Crossing).</summary>
+    public static IReadOnlyList<Handheld> Paper { get; } =
+    [
+        new("paper-soccer", "Paper Soccer", "Draw ball passes across graph paper — rebound off walls and lines to keep your turn!", "paper"),
+        new("bridges", "Bridges (Hashi)", "Link numbered islands with single or double bridges until every island matches in one network.", "paper"),
+        new("slitherlink", "Loop (Slitherlink)", "Click grid segments to trace one closed ink loop satisfying every cell number.", "paper"),
+        new("star-grid", "Star Grid", "Place one star in every row, column, and shaded region — no two stars may touch.", "paper"),
+        new("creek-crossing", "Creek Crossing", "Roll wooden dice each round to sketch bridge planks and stepping stones across the creek.", "paper"),
+    ];
+
+    /// <summary>All electronic games across handhelds, tabletops, Vectrex vector consoles, electromechanical cabinets, word &amp; logic solitaires, parlour dexterity tables, and pen-and-paper sheets.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic, .. Parlour, .. Paper];
 }

@@ -1,0 +1,98 @@
+/* Warm varnished oak, brass & slate Parlour Dexterity & Pub Games table shell. */
+:root {
+    --pl-oak: #54321c;
+    --pl-dark: #21140c;
+    --pl-brass: #d9ad4f;
+    --pl-cream: #f5edd9;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #2f2014 0%, #140e0a 72%);
+    color: var(--pl-cream);
+    font-family: var(--font, system-ui, sans-serif);
+}
+
+.pl-shell {
+    width: min(100%, 580px);
+    margin: 0 auto;
+    padding: 0.9rem;
+    border-radius: 20px;
+    border: 3px solid var(--pl-brass);
+    background: linear-gradient(180deg, #4b2d19 0%, #2b180c 100%);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 175, 0.35);
+}
+
+.pl-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+}
+
+.pl-head h1 {
+    margin: 0;
+    font: 800 1.4rem Georgia, serif;
+    color: #ffe9a8;
+    letter-spacing: 0.04em;
+}
+
+.pl-stats { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.pl-pill {
+    padding: 0.22rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid #8a6620;
+    background: #1a1008;
+    color: #ffe9a8;
+    font: 700 0.74rem ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.pl-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.65rem;
+}
+
+.pl-btn {
+    border: 1px solid var(--pl-brass);
+    border-radius: 8px;
+    padding: 0.38rem 0.85rem;
+    background: #3a2212;
+    color: var(--pl-cream);
+    font: 700 0.78rem ui-monospace, SFMono-Regular, Consolas, monospace;
+    cursor: pointer;
+}
+.pl-btn:hover { background: #4f2f1a; }
+.pl-btn[aria-pressed="true"],
+.pl-btn.primary {
+    background: linear-gradient(180deg, #ffe299, #cf9829);
+    color: #261404;
+}
+
+.pl-stage {
+    border-radius: 14px;
+    border: 3px solid var(--pl-brass);
+    overflow: hidden;
+    background: #140d08;
+    touch-action: none;
+}
+
+.pl-stage canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    cursor: crosshair;
+}
+
+.pl-status {
+    text-align: center;
+    min-height: 1.4em;
+    margin: 0.7rem 0 0;
+    font: 700 0.88rem ui-monospace, SFMono-Regular, Consolas, monospace;
+    color: #ffe9a8;
+}

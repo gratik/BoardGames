@@ -1,0 +1,2 @@
+- New: Added the **Parlour Dexterity & Pub Games** shelf (`/parlour/`) with **Crokinole**, **Shove Ha’penny**, **Tabletop Shuffleboard**, **Kubb Table**, and **Tiddlywinks**, complete with history guides, 2P modes, and live previews (#159–#163).
+- New: Added the **Pen-and-Paper & Roll-and-Write** shelf (`/paper/`) with **Paper Soccer**, **Bridges (Hashi)**, **Loop (Slitherlink)**, **Star Grid**, and **Creek Crossing** on a graph-paper sheet with ink hints, verified puzzle solvers, and live previews (#164–#168).
