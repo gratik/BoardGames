@@ -141,77 +141,118 @@ export const GAME = {
                 }
             },
             draw(ctx) {
-                drawCabinetWell(ctx, W, H, '#322645', '#171122');
+                // Brightly lit vintage glass-case carnival claw machine (red, aluminum & mirror-tile back)
+                const wall = ctx.createLinearGradient(0, 0, 0, H);
+                wall.addColorStop(0, '#eef4fb'); wall.addColorStop(0.7, '#b8cde0'); wall.addColorStop(1, '#4a647c');
+                ctx.fillStyle = wall; ctx.fillRect(0, 0, W, H);
 
-                // Recessed mirror back panel
-                ctx.fillStyle = 'rgba(255,235,190,0.04)';
-                ctx.fillRect(36, 92, W - 72, 340);
+                // Subtle vertical mirror panels & bright cabinet interior ceiling bulbs
+                for (let mx = 36; mx < W - 36; mx += 68) {
+                    ctx.fillStyle = ((mx / 68) | 0) % 2 === 0 ? 'rgba(255,255,255,0.18)' : 'rgba(100,130,165,0.08)';
+                    ctx.fillRect(mx, 56, 68, 430);
+                }
 
-                // Overhead brass gantry rail & carriage
-                const rail = ctx.createLinearGradient(0, 58, 0, 76);
-                rail.addColorStop(0, '#fff2c2');
-                rail.addColorStop(0.5, '#c89b44');
-                rail.addColorStop(1, '#5e410d');
-                ctx.fillStyle = rail;
-                ctx.fillRect(24, 62, W - 48, 14);
-                ctx.fillStyle = '#f3d280';
-                ctx.fillRect(this.x - 18, 54, 36, 28);
-                ctx.strokeStyle = '#3b2314';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(this.x - 18, 54, 36, 28);
+                // Brushed aluminum vertical cabinet corner rails
+                ctx.fillStyle = '#c82b23'; ctx.fillRect(0, 0, 20, H); ctx.fillRect(W - 20, 0, 20, H);
+                ctx.fillStyle = '#d1d8e0'; ctx.fillRect(18, 0, 8, H); ctx.fillRect(W - 26, 0, 8, H);
 
-                // Deep 3D left drop chute
-                ctx.fillStyle = '#090604';
-                ctx.fillRect(28, 438, 96, 140);
-                ctx.strokeStyle = '#d4a64a';
-                ctx.lineWidth = 4;
-                ctx.strokeRect(28, 438, 96, 140);
-                ctx.fillStyle = '#ffe9a8';
-                ctx.font = 'bold 12px ui-monospace, monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText('CHUTE', 76, 464);
+                // Illuminated red carnival marquee header
+                ctx.fillStyle = '#b42318'; ctx.fillRect(0, 0, W, 48);
+                ctx.strokeStyle = '#ffe184'; ctx.lineWidth = 3; ctx.strokeRect(2, 2, W - 4, 44);
+                ctx.fillStyle = '#fff5cf'; ctx.font = 'bold 16px Georgia, serif'; ctx.textAlign = 'center';
+                ctx.fillText('★  PRIZE CRANE · EVERY PLAY WINS?  ★', W / 2, 29);
 
-                // Bevelled prize pit bed
-                const pit = ctx.createLinearGradient(0, 530, 0, 580);
-                pit.addColorStop(0, '#7c4526');
-                pit.addColorStop(1, '#30190c');
-                ctx.fillStyle = pit;
-                ctx.fillRect(128, 534, W - 150, 46);
-
-                ctx.strokeStyle = '#e2e8f0';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.moveTo(this.x, 80);
-                ctx.lineTo(this.x + this.sway * 0.4, this.y);
+                // Industrial overhead I-beam X/Y gantry trolley with coiled power cable
+                const rail = ctx.createLinearGradient(0, 56, 0, 74);
+                rail.addColorStop(0, '#f1f5f9'); rail.addColorStop(0.5, '#94a3b8'); rail.addColorStop(1, '#334155');
+                ctx.fillStyle = rail; ctx.fillRect(24, 58, W - 48, 14);
+                // Coiled cable from left corner to trolley
+                ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(32, 65);
+                for (let cx0 = 36; cx0 < this.x - 18; cx0 += 12) ctx.quadraticCurveTo(cx0 + 6, 78, cx0 + 12, 65);
                 ctx.stroke();
 
+                // Winch carriage block
+                ctx.fillStyle = '#dc2626'; ctx.fillRect(this.x - 22, 50, 44, 28);
+                ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.strokeRect(this.x - 22, 50, 44, 28);
+                ctx.fillStyle = '#facc15'; ctx.fillRect(this.x - 8, 56, 16, 12);
+
+                // Clear glass-walled left drop chute box with red hinged flap door
+                ctx.fillStyle = 'rgba(20, 28, 38, 0.85)'; ctx.fillRect(28, 434, 98, 148);
+                ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 4; ctx.strokeRect(28, 434, 98, 148);
+                ctx.fillStyle = '#dc2626'; ctx.fillRect(36, 488, 82, 82);
+                ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; ctx.strokeRect(36, 488, 82, 82);
+                ctx.fillStyle = '#fff5cf'; ctx.font = 'bold 12px ui-monospace, monospace';
+                ctx.fillText('PRIZE', 77, 522); ctx.fillText('CHUTE', 77, 540);
+
+                // Red & cream quilted prize pit floor deck
+                const pit = ctx.createLinearGradient(0, 466, 0, 586);
+                pit.addColorStop(0, '#c2925a'); pit.addColorStop(0.5, '#996b38'); pit.addColorStop(1, '#5e3b1b');
+                ctx.fillStyle = pit; ctx.fillRect(128, 472, W - 154, 112);
+                ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; ctx.strokeRect(128, 472, W - 154, 112);
+
+                // Braided steel drop cable
                 const cx = this.x + this.sway * 0.4;
-                const spread = this.phase === 'drop' ? 24 : this.grabbed ? 14 : 20;
-                ctx.strokeStyle = '#f3d280';
-                ctx.lineWidth = 5;
-                ctx.lineCap = 'round';
-                ctx.beginPath();
-                ctx.moveTo(cx, this.y);
-                ctx.lineTo(cx - spread, this.y + 22);
-                ctx.lineTo(cx - spread * 0.55, this.y + 38);
-                ctx.moveTo(cx, this.y);
-                ctx.lineTo(cx + spread, this.y + 22);
-                ctx.lineTo(cx + spread * 0.55, this.y + 38);
-                ctx.stroke();
+                ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(this.x, 78); ctx.lineTo(cx, this.y); ctx.stroke();
 
+                // Articulated 3-prong chrome claw actuator
+                const spread = this.phase === 'drop' ? 25 : this.grabbed ? 14 : 20;
+                ctx.strokeStyle = '#475569'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(cx, this.y + 4); ctx.lineTo(cx - spread, this.y + 24); ctx.lineTo(cx - spread * 0.52, this.y + 40);
+                ctx.moveTo(cx, this.y + 4); ctx.lineTo(cx + spread, this.y + 24); ctx.lineTo(cx + spread * 0.52, this.y + 40);
+                ctx.stroke();
+                ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(cx, this.y + 4); ctx.lineTo(cx - spread, this.y + 24); ctx.lineTo(cx - spread * 0.52, this.y + 40);
+                ctx.moveTo(cx, this.y + 4); ctx.lineTo(cx + spread, this.y + 24); ctx.lineTo(cx + spread * 0.52, this.y + 40);
+                ctx.stroke();
+                drawSphere3D(ctx, cx, this.y, 9, '#ffffff', '#94a3b8', '#1e293b', 0.4);
+
+                // Recognizable drawn miniature arcade prizes (teddy bear, gold star, tin robot, ruby gem)
                 for (const p of this.prizes) {
-                    drawSphere3D(ctx, p.x, p.y, p.r, '#fff6df', p.color, '#241208', 1.1);
-                    ctx.fillStyle = '#1b110b';
-                    ctx.font = 'bold 10px ui-monospace, monospace';
-                    ctx.fillText(p.label, p.x, p.y + 3);
+                    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+                    ctx.beginPath(); ctx.ellipse(p.x, p.y + p.r - 2, p.r * 0.9, p.r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
+                    if (p.label === 'BEAR') {
+                        ctx.fillStyle = '#9c5a2b';
+                        ctx.beginPath(); ctx.arc(p.x - 13, p.y - 12, 8, 0, Math.PI * 2); ctx.arc(p.x + 13, p.y - 12, 8, 0, Math.PI * 2); ctx.fill();
+                        drawSphere3D(ctx, p.x, p.y, 19, '#e0a976', '#b36b38', '#5e3112', 0);
+                        ctx.fillStyle = '#f3d7b6'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 5, 9, 7, 0, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = '#1e130c'; ctx.beginPath(); ctx.arc(p.x - 6, p.y - 4, 2.3, 0, Math.PI * 2); ctx.arc(p.x + 6, p.y - 4, 2.3, 0, Math.PI * 2); ctx.arc(p.x, p.y + 2, 2.6, 0, Math.PI * 2); ctx.fill();
+                    } else if (p.label === 'STAR') {
+                        ctx.fillStyle = '#f5c242'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        for (let i = 0; i < 10; i++) {
+                            const r0 = i % 2 === 0 ? 21 : 9;
+                            const a0 = -Math.PI / 2 + (i * Math.PI) / 5;
+                            if (i === 0) ctx.moveTo(p.x + Math.cos(a0) * r0, p.y + Math.sin(a0) * r0);
+                            else ctx.lineTo(p.x + Math.cos(a0) * r0, p.y + Math.sin(a0) * r0);
+                        }
+                        ctx.closePath(); ctx.fill(); ctx.stroke();
+                    } else if (p.label === 'BOT') {
+                        ctx.fillStyle = '#3b82f6'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.roundRect(p.x - 16, p.y - 16, 32, 30, 5); ctx.fill(); ctx.stroke();
+                        ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(p.x, p.y - 16); ctx.lineTo(p.x, p.y - 25); ctx.stroke();
+                        drawSphere3D(ctx, p.x, p.y - 26, 3.5, '#fecaca', '#ef4444', '#7f1d1d', 0);
+                        ctx.fillStyle = '#e0f2fe'; ctx.fillRect(p.x - 10, p.y - 8, 20, 9);
+                        ctx.fillStyle = '#0f172a'; ctx.fillRect(p.x - 7, p.y - 5, 4, 4); ctx.fillRect(p.x + 3, p.y - 5, 4, 4);
+                    } else {
+                        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y - 19); ctx.lineTo(p.x + 16, p.y - 5); ctx.lineTo(p.x + 10, p.y + 15);
+                        ctx.lineTo(p.x - 10, p.y + 15); ctx.lineTo(p.x - 16, p.y - 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = 'rgba(255,220,220,0.6)';
+                        ctx.beginPath(); ctx.moveTo(p.x, p.y - 14); ctx.lineTo(p.x + 8, p.y - 4); ctx.lineTo(p.x - 4, p.y + 2); ctx.closePath(); ctx.fill();
+                    }
                 }
 
                 if (this.flash > 0) {
-                    ctx.fillStyle = '#ffe9a8';
+                    ctx.fillStyle = '#7f1d1d';
                     ctx.font = 'bold 22px Georgia, serif';
                     ctx.fillText(this.flashText, 240, 150);
                 }
-                drawCornerRivets(ctx, W, H, 18);
+                drawCornerRivets(ctx, W, H, 14);
             },
         };
         return g;

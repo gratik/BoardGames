@@ -114,16 +114,35 @@ export const GAME = {
                 }
             },
             draw(ctx) {
-                drawCabinetWell(ctx, W, H, '#441624', '#18080e');
+                // Vintage 1880s Big Six carnival midway curtain booth with glowing string bulbs
+                drawCabinetWell(ctx, W, H, '#4d141c', '#1c0609');
+                for (let sx = 0; sx < W; sx += 44) {
+                    ctx.fillStyle = ((sx / 44) | 0) % 2 === 0 ? 'rgba(140,28,36,0.34)' : 'rgba(20,5,8,0.28)';
+                    ctx.fillRect(sx, 0, 44, H);
+                }
+                for (let bx = 34; bx <= W - 34; bx += 52) {
+                    ctx.fillStyle = 'rgba(255,224,130,0.28)';
+                    ctx.beginPath(); ctx.arc(bx, 34, 10, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fff3b0';
+                    ctx.beginPath(); ctx.arc(bx, 34, 4.5, 0, Math.PI * 2); ctx.fill();
+                }
 
                 const cx = 240, cy = 290, r = 192;
                 const slice = (Math.PI * 2) / WEDGES.length;
 
-                // Cast shadow behind heavy wooden wheel
+                // Heavy walnut A-frame carnival pedestal stand behind the wheel
+                ctx.fillStyle = '#361e10';
+                ctx.beginPath(); ctx.moveTo(cx - 32, cy); ctx.lineTo(cx - 115, 588); ctx.lineTo(cx - 72, 588); ctx.lineTo(cx - 10, cy + 40); ctx.closePath(); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(cx + 32, cy); ctx.lineTo(cx + 115, 588); ctx.lineTo(cx + 72, 588); ctx.lineTo(cx + 10, cy + 40); ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = '#c89b44'; ctx.lineWidth = 2;
+                ctx.strokeRect(cx - 122, 578, 244, 12);
+
+                // Cast shadow & carved dark-wood outer rim ring
                 ctx.fillStyle = 'rgba(0,0,0,0.58)';
-                ctx.beginPath();
-                ctx.arc(cx + 4, cy + 12, r + 6, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.beginPath(); ctx.arc(cx + 4, cy + 12, r + 10, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#29150b';
+                ctx.beginPath(); ctx.arc(cx, cy, r + 8, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#d9ad4f'; ctx.lineWidth = 3; ctx.stroke();
 
                 ctx.save();
                 ctx.translate(cx, cy);
@@ -133,65 +152,56 @@ export const GAME = {
                     const w = WEDGES[i];
                     const a0 = i * slice;
                     ctx.fillStyle = w.color;
-                    ctx.beginPath();
-                    ctx.moveTo(0, 0);
-                    ctx.arc(0, 0, r, a0, a0 + slice);
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.strokeStyle = '#f3d280';
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, a0, a0 + slice); ctx.closePath(); ctx.fill();
+                    // Gold leaf pinstriping borders & alternating inner accent band
+                    ctx.strokeStyle = '#f3d280'; ctx.lineWidth = 2.5; ctx.stroke();
+                    ctx.strokeStyle = 'rgba(255,244,200,0.32)'; ctx.lineWidth = 6;
+                    ctx.beginPath(); ctx.arc(0, 0, r - 12, a0 + 0.04, a0 + slice - 0.04); ctx.stroke();
 
                     ctx.save();
                     ctx.rotate(a0 + slice / 2);
                     ctx.fillStyle = w.jackpot ? '#241405' : '#fff6df';
-                    ctx.font = 'bold 20px ui-monospace, monospace';
-                    ctx.textAlign = 'right';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText(w.label, r - 22, 0);
+                    ctx.font = 'bold 20px Georgia, serif';
+                    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+                    ctx.fillText(w.label, r - 26, 0);
                     ctx.restore();
 
-                    drawBrassPost(ctx, Math.cos(a0) * (r - 2), Math.sin(a0) * (r - 2), 6);
+                    drawBrassPost(ctx, Math.cos(a0) * (r - 2), Math.sin(a0) * (r - 2), 6.5);
                 }
 
-                // Overhead 3D rim gloss
+                // Overhead 3D lacquer gloss
                 const sheen = ctx.createRadialGradient(-40, -60, 12, 0, 0, r);
-                sheen.addColorStop(0, 'rgba(255,250,225,0.20)');
+                sheen.addColorStop(0, 'rgba(255,250,225,0.22)');
                 sheen.addColorStop(0.6, 'rgba(0,0,0,0)');
-                sheen.addColorStop(1, 'rgba(0,0,0,0.32)');
+                sheen.addColorStop(1, 'rgba(0,0,0,0.34)');
                 ctx.fillStyle = sheen;
-                ctx.beginPath();
-                ctx.arc(0, 0, r, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
 
-                drawBrassPost(ctx, 0, 0, 35);
-                ctx.fillStyle = '#241405';
-                ctx.font = 'bold 18px ui-monospace, monospace';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
+                // Ornate cast-brass hub rosette
+                drawBrassPost(ctx, 0, 0, 38);
+                ctx.strokeStyle = '#4a2f08'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(0, 0, 29, 0, Math.PI * 2); ctx.stroke();
+                ctx.fillStyle = '#241405'; ctx.font = 'bold 18px ui-monospace, monospace';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.fillText(`${this.mult}×`, 0, 1);
                 ctx.restore();
 
+                // Classic bolted black-leather tapered flapper clapper at 12 o'clock
                 ctx.save();
-                ctx.translate(cx, cy - r - 10);
+                ctx.translate(cx, cy - r - 12);
                 ctx.rotate(-this.flapperKick * 0.45);
-                ctx.fillStyle = '#f5cb5c';
-                ctx.beginPath();
-                ctx.moveTo(-14, -14);
-                ctx.lineTo(14, -14);
-                ctx.lineTo(0, 34);
-                ctx.closePath();
+                ctx.fillStyle = '#1b1411';
+                ctx.beginPath(); ctx.moveTo(-12, -14); ctx.lineTo(12, -14); ctx.lineTo(4, 34); ctx.lineTo(-4, 34); ctx.closePath();
                 ctx.fill();
-                ctx.strokeStyle = '#3b2314';
-                ctx.lineWidth = 3;
-                ctx.stroke();
+                ctx.strokeStyle = '#d9ad4f'; ctx.lineWidth = 2.5; ctx.stroke();
+                drawBrassPost(ctx, 0, -6, 6);
                 ctx.restore();
 
                 ctx.fillStyle = '#ffe9a8';
-                ctx.font = 'bold 24px Georgia, serif';
+                ctx.font = 'bold 23px Georgia, serif';
                 ctx.textAlign = 'center';
-                if (this.flash > 0) ctx.fillText(this.flashText, 240, 540);
-                else ctx.fillText(this.spinning ? 'ROUND AND ROUND…' : 'PRESS SPIN!', 240, 540);
+                if (this.flash > 0) ctx.fillText(this.flashText, 240, 536);
+                else ctx.fillText(this.spinning ? 'ROUND AND ROUND…' : 'SPIN THE BIG SIX!', 240, 536);
                 drawCornerRivets(ctx, W, H, 18);
             },
         };

@@ -134,70 +134,96 @@ export const GAME = {
                 }
             },
             draw(ctx) {
-                drawBaize(ctx, 0, 0, W, H, '#326d3d', '#142d1a');
+                // Bright vintage TOGO Whac-A-Mole green laminate deck framed in carnival yellow/red T-molding
+                const deck = ctx.createLinearGradient(0, 100, 0, H);
+                deck.addColorStop(0, '#4ca14e'); deck.addColorStop(0.55, '#337a3b'); deck.addColorStop(1, '#1d4d24');
+                ctx.fillStyle = deck; ctx.fillRect(0, 0, W, H);
+                // Subtle molded wood-laminate T-molding rim
+                ctx.strokeStyle = '#facc15'; ctx.lineWidth = 14; ctx.strokeRect(7, 7, W - 14, H - 14);
+                ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 4; ctx.strokeRect(14, 14, W - 28, H - 28);
 
-                ctx.fillStyle = '#3b2314';
-                ctx.fillRect(28, 34, W - 56, 62);
-                ctx.strokeStyle = '#e5be65';
-                ctx.lineWidth = 3;
-                ctx.strokeRect(28, 34, W - 56, 62);
-                ctx.fillStyle = '#ffe9a8';
-                ctx.font = 'bold 20px ui-monospace, monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText(this.combo >= 2 ? `COMBO ×${this.combo}!` : 'TAP HOLES OR KEYS 1–9', 240, 72);
+                // Raised vintage red/yellow carnival marquee headboard
+                ctx.fillStyle = '#b91c1c'; ctx.fillRect(22, 24, W - 44, 72);
+                ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.strokeRect(22, 24, W - 44, 72);
+                for (let lx = 36; lx <= W - 36; lx += 34) {
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath(); ctx.arc(lx, 34, 4, 0, Math.PI * 2); ctx.arc(lx, 86, 4, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.fillStyle = '#fff5cf'; ctx.font = 'bold 20px Georgia, serif'; ctx.textAlign = 'center';
+                ctx.fillText(this.combo >= 2 ? `COMBO ×${this.combo}!` : 'MOLE PATROL', 240, 67);
 
                 for (let i = 0; i < HOLES.length; i++) {
                     const pos = HOLES[i];
                     const h = this.holes[i];
 
-                    ctx.fillStyle = 'rgba(0,0,0,0.42)';
-                    ctx.beginPath();
-                    ctx.ellipse(pos.x + 3, pos.y + 24, 48, 25, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = '#0c0805';
-                    ctx.beginPath();
-                    ctx.ellipse(pos.x, pos.y + 18, 44, 24, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = i === this.cursor ? '#fff0b8' : '#d4a64a';
-                    ctx.lineWidth = i === this.cursor ? 5 : 4;
-                    ctx.stroke();
+                    // Thick molded black rubber pop-up collar & recessed hole shaft
+                    ctx.fillStyle = 'rgba(0,0,0,0.44)';
+                    ctx.beginPath(); ctx.ellipse(pos.x + 2, pos.y + 24, 51, 27, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#27272a';
+                    ctx.beginPath(); ctx.ellipse(pos.x, pos.y + 18, 49, 26, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = i === this.cursor ? '#fde047' : '#52525b';
+                    ctx.lineWidth = i === this.cursor ? 4 : 3; ctx.stroke();
+                    ctx.fillStyle = '#09090b';
+                    ctx.beginPath(); ctx.ellipse(pos.x, pos.y + 18, 39, 19, 0, 0, Math.PI * 2); ctx.fill();
 
                     if (h.kind !== 'none' && !h.hit) {
-                        const topCol = h.kind === 'gold' ? '#fff3b8' : h.kind === 'decoy' ? '#ffb3a6' : '#c99057';
-                        const botCol = h.kind === 'gold' ? '#c99219' : h.kind === 'decoy' ? '#8c1d13' : '#523015';
-                        const mg = ctx.createLinearGradient(pos.x - 28, pos.y - 30, pos.x + 28, pos.y + 26);
-                        mg.addColorStop(0, topCol);
-                        mg.addColorStop(1, botCol);
+                        const isGold = h.kind === 'gold';
+                        const isDecoy = h.kind === 'decoy';
+                        // Cute rounded cartoonish mole popping out of collar
+                        const mg = ctx.createLinearGradient(pos.x - 28, pos.y - 34, pos.x + 28, pos.y + 24);
+                        mg.addColorStop(0, isGold ? '#fff3a1' : isDecoy ? '#fca5a5' : '#c48349');
+                        mg.addColorStop(1, isGold ? '#c98a0c' : isDecoy ? '#991b1b' : '#5c3416');
                         ctx.fillStyle = mg;
-                        ctx.beginPath();
-                        ctx.roundRect(pos.x - 28, pos.y - 30, 56, 56, [28, 28, 8, 8]);
-                        ctx.fill();
-                        ctx.strokeStyle = '#fff3cf';
-                        ctx.lineWidth = 2;
-                        ctx.stroke();
-                        ctx.fillStyle = '#1b110b';
-                        ctx.beginPath();
-                        ctx.arc(pos.x - 10, pos.y - 10, 4, 0, Math.PI * 2);
-                        ctx.arc(pos.x + 10, pos.y - 10, 4, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.fillStyle = h.kind === 'decoy' ? '#ffe0d9' : '#f3b6b6';
-                        ctx.beginPath();
-                        ctx.ellipse(pos.x, pos.y + 3, 7, 5, 0, 0, Math.PI * 2);
-                        ctx.fill();
+                        ctx.beginPath(); ctx.roundRect(pos.x - 29, pos.y - 32, 58, 56, [30, 30, 10, 10]); ctx.fill();
+                        ctx.strokeStyle = isGold ? '#fef08a' : '#2a1608'; ctx.lineWidth = 2.5; ctx.stroke();
+
+                        // Helmet / Crown / Red Decoy Cap
+                        if (isGold) {
+                            ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
+                            ctx.beginPath(); ctx.moveTo(pos.x - 16, pos.y - 26); ctx.lineTo(pos.x - 12, pos.y - 44);
+                            ctx.lineTo(pos.x, pos.y - 32); ctx.lineTo(pos.x + 12, pos.y - 44); ctx.lineTo(pos.x + 16, pos.y - 26); ctx.closePath();
+                            ctx.fill(); ctx.stroke();
+                        } else if (!isDecoy) {
+                            // Classic yellow carnival hard-hat!
+                            ctx.fillStyle = '#facc15';
+                            ctx.beginPath(); ctx.arc(pos.x, pos.y - 24, 24, Math.PI, 0, false); ctx.closePath(); ctx.fill();
+                            ctx.fillRect(pos.x - 28, pos.y - 26, 56, 6);
+                        }
+
+                        // Expressive face (X eyes on decoy, bright eyes + snout + teeth on moles)
+                        if (isDecoy) {
+                            ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+                            ctx.beginPath();
+                            ctx.moveTo(pos.x - 14, pos.y - 14); ctx.lineTo(pos.x - 6, pos.y - 6);
+                            ctx.moveTo(pos.x - 6, pos.y - 14); ctx.lineTo(pos.x - 14, pos.y - 6);
+                            ctx.moveTo(pos.x + 6, pos.y - 14); ctx.lineTo(pos.x + 14, pos.y - 6);
+                            ctx.moveTo(pos.x + 14, pos.y - 14); ctx.lineTo(pos.x + 6, pos.y - 6);
+                            ctx.stroke();
+                            ctx.fillStyle = '#fff'; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.fillText('SKIP!', pos.x, pos.y + 10);
+                        } else {
+                            ctx.fillStyle = '#1b110b';
+                            ctx.beginPath(); ctx.arc(pos.x - 11, pos.y - 10, 4, 0, Math.PI * 2); ctx.arc(pos.x + 11, pos.y - 10, 4, 0, Math.PI * 2); ctx.fill();
+                            ctx.fillStyle = '#f9a8d4';
+                            ctx.beginPath(); ctx.ellipse(pos.x, pos.y + 1, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
+                            ctx.fillStyle = '#fff';
+                            ctx.fillRect(pos.x - 5, pos.y + 8, 4, 5); ctx.fillRect(pos.x + 1, pos.y + 8, 4, 5);
+                        }
                     }
 
-                    ctx.fillStyle = 'rgba(255,233,168,0.7)';
-                    ctx.font = 'bold 12px ui-monospace, monospace';
-                    ctx.fillText(String(i + 1), pos.x, pos.y + 58);
+                    // Small brass number plate below each hole
+                    ctx.fillStyle = '#27272a'; ctx.fillRect(pos.x - 12, pos.y + 49, 24, 17);
+                    ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px ui-monospace, monospace';
+                    ctx.fillText(String(i + 1), pos.x, pos.y + 61);
                 }
 
+                // Cushioned red rubber carnival mallet impact!
                 if (this.malletFlash) {
                     const p = HOLES[this.malletFlash.index];
-                    ctx.strokeStyle = '#fff5b8';
-                    ctx.lineWidth = 6;
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, 44, 0, Math.PI * 2);
-                    ctx.stroke();
+                    ctx.save(); ctx.translate(p.x, p.y - 6); ctx.rotate(-0.35);
+                    ctx.fillStyle = '#d97706'; ctx.fillRect(-5, 0, 10, 56);
+                    ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.roundRect(-28, -22, 56, 30, 8); ctx.fill(); ctx.stroke();
+                    ctx.restore();
                 }
                 drawCornerRivets(ctx, W, H, 18);
             },

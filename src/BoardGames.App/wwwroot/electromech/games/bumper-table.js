@@ -1,5 +1,5 @@
 // Bumper Table (#176): 1960s electromechanical chime-reel pinball with twin flippers,
-import { drawCabinetWell, drawBumper3D, drawSphere3D, drawCornerRivets } from '../stage3d.js';
+import { drawCabinetWell, drawBumper3D, drawBrassPost, drawSphere3D, drawCornerRivets } from '../stage3d.js';
 // three glowing pop bumpers, drop targets and bonus multiplier.
 const W = 480;
 const H = 600;
@@ -197,70 +197,109 @@ export const GAME = {
                 }
             },
             draw(ctx) {
-                drawCabinetWell(ctx, W, H, '#24416b', '#13223b');
+                // Silk-screened 1960s Gottlieb lacquered maple playfield (cream, royal blue, canary yellow & cherry red)
+                const pf = ctx.createLinearGradient(0, 0, 0, H);
+                pf.addColorStop(0, '#f5edd7');
+                pf.addColorStop(0.55, '#ede0be');
+                pf.addColorStop(1, '#d9c496');
+                ctx.fillStyle = pf;
+                ctx.fillRect(0, 0, W, H);
 
-                // Painted art-deco playfield chevrons
-                ctx.strokeStyle = 'rgba(243,210,128,0.18)';
-                ctx.lineWidth = 3;
-                ctx.strokeRect(24, 24, W - 48, H - 48);
-                ctx.beginPath();
-                ctx.moveTo(240, 140); ctx.lineTo(110, 390);
-                ctx.moveTo(240, 140); ctx.lineTo(370, 390);
-                ctx.stroke();
+                // Bold Roy Parker mid-century starburst rays behind pop bumpers
+                ctx.save();
+                ctx.translate(240, 215);
+                for (let i = 0; i < 12; i++) {
+                    const a0 = (i / 12) * Math.PI * 2;
+                    ctx.fillStyle = i % 2 === 0 ? 'rgba(29, 78, 158, 0.19)' : 'rgba(214, 48, 42, 0.15)';
+                    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 290, a0, a0 + Math.PI / 12); ctx.closePath(); ctx.fill();
+                }
+                ctx.restore();
 
-                ctx.fillStyle = '#ffe9a8';
-                ctx.font = 'bold 18px ui-monospace, monospace';
+                // Classic brushed stainless-steel side rails clamping the glass
+                ctx.strokeStyle = '#9aa3ad'; ctx.lineWidth = 18;
+                ctx.strokeRect(9, 9, W - 18, H - 18);
+                ctx.strokeStyle = '#eef2f6'; ctx.lineWidth = 3;
+                ctx.strokeRect(16, 16, W - 32, H - 32);
+
+                // Painted blue & red arch framing upper drop-target bank
+                ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 6;
+                ctx.beginPath(); ctx.arc(240, 215, 162, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+
+                // Mid-century lit bonus multiplier inserts (2×–5×)
                 ctx.textAlign = 'center';
-                ctx.fillText(`BONUS ${this.mult}×`, 240, 390);
+                ctx.textBaseline = 'middle';
+                for (const [idx, m] of [[0, 2], [1, 3], [2, 4], [3, 5]]) {
+                    const ix = 165 + idx * 50;
+                    const iy = 382;
+                    const lit = this.mult >= m;
+                    ctx.fillStyle = lit ? '#ffdf6b' : '#b8a98a';
+                    ctx.beginPath();
+                    ctx.moveTo(ix, iy - 16); ctx.lineTo(ix + 16, iy); ctx.lineTo(ix, iy + 16); ctx.lineTo(ix - 16, iy); ctx.closePath();
+                    ctx.fill();
+                    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+                    ctx.fillStyle = lit ? '#7c1d12' : '#4a4031';
+                    ctx.font = 'bold 12px ui-monospace, monospace';
+                    ctx.fillText(`${m}×`, ix, iy + 1);
+                }
 
-                // Drop targets with 3D cast shadows
+                // Drop targets with crisp crimson frames & cast shadows
                 for (let i = 0; i < 3; i++) {
                     const tx = 148 + i * 92;
-                    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+                    ctx.fillStyle = 'rgba(0,0,0,0.32)';
                     ctx.fillRect(tx - 22, 87, 48, 18);
-                    ctx.fillStyle = this.targets[i] ? '#f3cb60' : 'rgba(255,255,255,0.12)';
+                    ctx.fillStyle = this.targets[i] ? '#f5b82e' : 'rgba(60,50,40,0.22)';
                     ctx.fillRect(tx - 24, 82, 48, 18);
-                    ctx.strokeStyle = '#fff5d4';
-                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#8f1d14'; ctx.lineWidth = 2.5;
                     ctx.strokeRect(tx - 24, 82, 48, 18);
                 }
 
-                // Multi-ring 3D pop bumpers
+                // Active Gottlieb pop bumpers with chrome skirts & vibrant plastic caps
                 for (let i = 0; i < BUMPERS.length; i++) {
                     const bmp = BUMPERS[i];
                     drawBumper3D(ctx, bmp.x, bmp.y, bmp.r, bmp.color, String(bmp.pts), this.bumperFlash[i]);
                 }
 
-                // Bevelled brass drain guide rails
-                ctx.lineCap = 'round';
-                ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-                ctx.lineWidth = 14;
-                ctx.beginPath();
-                ctx.moveTo(32, 417); ctx.lineTo(136, 517);
-                ctx.moveTo(452, 417); ctx.lineTo(348, 517);
-                ctx.stroke();
-                ctx.strokeStyle = '#e0b355';
-                ctx.lineWidth = 10;
-                ctx.beginPath();
-                ctx.moveTo(30, 412); ctx.lineTo(134, 512);
-                ctx.moveTo(450, 412); ctx.lineTo(346, 512);
-                ctx.stroke();
+                // Iconic triangular rubber-banded slingshots above both flippers
+                for (const side of [-1, 1]) {
+                    const sx = side < 0 ? 52 : W - 52;
+                    ctx.fillStyle = '#c8342b';
+                    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 6; ctx.lineJoin = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(sx, 398);
+                    ctx.lineTo(sx, 472);
+                    ctx.lineTo(sx - side * 58, 466);
+                    ctx.closePath(); ctx.fill(); ctx.stroke();
+                    drawBrassPost(ctx, sx, 398, 5);
+                    drawBrassPost(ctx, sx, 472, 5);
+                    drawBrassPost(ctx, sx - side * 58, 466, 5);
+                }
 
+                // Classic stamped red-and-cream metal lower apron with instruction plates
+                ctx.fillStyle = '#b42318';
+                ctx.beginPath(); ctx.moveTo(18, 492); ctx.lineTo(148, 540); ctx.lineTo(148, 582); ctx.lineTo(18, 582); ctx.closePath(); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(W - 18, 492); ctx.lineTo(W - 148, 540); ctx.lineTo(W - 148, 582); ctx.lineTo(W - 18, 582); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#f8f0dc';
+                ctx.fillRect(32, 534, 88, 34); ctx.fillRect(W - 120, 534, 88, 34);
+                ctx.fillStyle = '#1f2937'; ctx.font = 'bold 9px ui-monospace, monospace';
+                ctx.fillText('5¢ PER PLAY', 76, 547); ctx.fillText('3 BALLS', 76, 559);
+                ctx.fillText('CLEAR BANK', W - 76, 547); ctx.fillText('+BONUS ×', W - 76, 559);
+
+                // Bevelled steel & red-rubber drain guide rails
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = 'rgba(0,0,0,0.32)'; ctx.lineWidth = 14;
+                ctx.beginPath(); ctx.moveTo(32, 417); ctx.lineTo(136, 517); ctx.moveTo(452, 417); ctx.lineTo(348, 517); ctx.stroke();
+                ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 10;
+                ctx.beginPath(); ctx.moveTo(30, 412); ctx.lineTo(134, 512); ctx.moveTo(450, 412); ctx.lineTo(346, 512); ctx.stroke();
+
+                // Authentic cream plastic flippers wrapped in bright cherry-red rubber bands
                 const drawFlip = (px, py, len, ang) => {
-                    ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-                    ctx.lineWidth = 18;
-                    ctx.lineCap = 'round';
-                    ctx.beginPath();
-                    ctx.moveTo(px + 2, py + 6);
-                    ctx.lineTo(px + Math.cos(ang) * len + 2, py + Math.sin(ang) * len + 6);
-                    ctx.stroke();
-                    ctx.strokeStyle = '#f8ecd0';
-                    ctx.lineWidth = 16;
-                    ctx.beginPath();
-                    ctx.moveTo(px, py);
-                    ctx.lineTo(px + Math.cos(ang) * len, py + Math.sin(ang) * len);
-                    ctx.stroke();
-                    drawSphere3D(ctx, px, py, 9, '#ffd0c7', '#b42a22', '#4c0d09', 0.4);
+                    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 19; ctx.lineCap = 'round';
+                    ctx.beginPath(); ctx.moveTo(px + 2, py + 5); ctx.lineTo(px + Math.cos(ang) * len + 2, py + Math.sin(ang) * len + 5); ctx.stroke();
+                    ctx.strokeStyle = '#c82920'; ctx.lineWidth = 18;
+                    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(ang) * len, py + Math.sin(ang) * len); ctx.stroke();
+                    ctx.strokeStyle = '#fbf6e9'; ctx.lineWidth = 11;
+                    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(ang) * len, py + Math.sin(ang) * len); ctx.stroke();
+                    drawSphere3D(ctx, px, py, 8.5, '#ffd0c7', '#b42a22', '#4c0d09', 0.4);
                 };
                 drawFlip(134, 512, 92, this.leftAngle);
                 drawFlip(346, 512, 92, this.rightAngle);
@@ -268,9 +307,9 @@ export const GAME = {
                 if (this.ball) {
                     drawSphere3D(ctx, this.ball.x, this.ball.y, this.ball.r, '#ffffff', '#dbe4ee', '#1e293b', 1.4);
                 } else if (!this.over) {
-                    ctx.fillStyle = '#ffe9a8';
-                    ctx.font = 'bold 16px ui-monospace, monospace';
-                    ctx.fillText('PRESS PLUNGE', 240, 445);
+                    ctx.fillStyle = '#7c1d12';
+                    ctx.font = 'bold 15px ui-monospace, monospace';
+                    ctx.fillText('PRESS PLUNGE', 240, 452);
                 }
                 drawCornerRivets(ctx, W, H, 18);
             },

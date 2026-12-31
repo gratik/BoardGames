@@ -174,85 +174,112 @@ export const GAME = {
                 }
             },
             draw(ctx) {
-                drawBaize(ctx, 0, 0, W, H, '#256e52', '#0b221a');
+                // Authentic 1960s/70s Japanese Showa lithographed wood cel playfield (cream, vermilion, jade & gold)
+                const cel = ctx.createLinearGradient(0, 0, 0, H);
+                cel.addColorStop(0, '#f4ebd4');
+                cel.addColorStop(0.45, '#e8d7b3');
+                cel.addColorStop(1, '#d4b886');
+                ctx.fillStyle = cel;
+                ctx.fillRect(0, 0, W, H);
 
-                ctx.strokeStyle = '#d4a64a';
-                ctx.lineWidth = 7;
+                // Vintage lacquered dark wood outer cabinet bezel
+                ctx.strokeStyle = '#3d1e12'; ctx.lineWidth = 24;
+                ctx.strokeRect(0, 0, W, H);
+
+                // Decorative mid-century Showa rising sunburst & circular flower medallion behind the center tulip
+                ctx.save();
                 ctx.beginPath();
-                ctx.arc(240, 250, 212, Math.PI, 0, false);
-                ctx.lineTo(W - 14, 570);
-                ctx.lineTo(28, 570);
-                ctx.closePath();
-                ctx.stroke();
-
+                ctx.arc(240, 250, 208, Math.PI, 0, false);
+                ctx.lineTo(W - 16, 568); ctx.lineTo(28, 568); ctx.closePath();
+                ctx.clip();
                 ctx.save();
                 ctx.translate(240, 318);
-                ctx.strokeStyle = 'rgba(243,210,128,0.14)';
-                ctx.lineWidth = 8;
-                for (let i = 0; i < 12; i++) {
-                    const a = (i / 12) * Math.PI * 2;
-                    ctx.beginPath();
-                    ctx.moveTo(0, 0);
-                    ctx.lineTo(Math.cos(a) * 190, Math.sin(a) * 190);
-                    ctx.stroke();
+                for (let i = 0; i < 16; i++) {
+                    const a0 = (i / 16) * Math.PI * 2;
+                    ctx.fillStyle = i % 2 === 0 ? 'rgba(196, 46, 38, 0.22)' : 'rgba(28, 118, 98, 0.14)';
+                    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 320, a0, a0 + Math.PI / 16); ctx.closePath(); ctx.fill();
+                }
+                // Stylized concentric gold medallion rings
+                ctx.strokeStyle = '#b9362c'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, 128, 0, Math.PI * 2); ctx.stroke();
+                ctx.strokeStyle = '#1e7660'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.stroke();
+                ctx.restore();
+                // Stylized wave arcs near bottom pockets
+                for (let wx = 40; wx < W; wx += 72) {
+                    ctx.strokeStyle = 'rgba(28, 92, 110, 0.25)'; ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.arc(wx, 540, 44, Math.PI, 0, false); ctx.stroke();
                 }
                 ctx.restore();
 
-                for (const pin of PINS) drawBrassPost(ctx, pin.x, pin.y, pin.r);
+                // Iconic brushed chrome arched ball-shooter rail framing the playfield
+                ctx.strokeStyle = '#8b95a1'; ctx.lineWidth = 9;
+                ctx.beginPath();
+                ctx.arc(240, 250, 212, Math.PI, 0, false);
+                ctx.lineTo(W - 14, 570); ctx.lineTo(28, 570); ctx.closePath(); ctx.stroke();
+                ctx.strokeStyle = '#eef2f7'; ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(240, 250, 212, Math.PI, 0, false);
+                ctx.lineTo(W - 14, 570); ctx.lineTo(28, 570); ctx.closePath(); ctx.stroke();
 
+                // Hand-hammered brass nail forest with contact shadows
+                for (const pin of PINS) {
+                    ctx.fillStyle = 'rgba(58,28,12,0.34)';
+                    ctx.beginPath(); ctx.ellipse(pin.x + 2, pin.y + 4, pin.r, pin.r * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+                    drawBrassPost(ctx, pin.x, pin.y, pin.r);
+                }
+
+                // Authentic chrome-and-enamel mechanical Tulip Catcher (petals hinge open/shut!)
                 const tulip = POCKETS[2];
-                const wing = this.tulipOpen ? 24 : 11;
-                ctx.fillStyle = 'rgba(0,0,0,0.45)';
+                const wing = this.tulipOpen ? 26 : 11;
+                ctx.fillStyle = 'rgba(0,0,0,0.42)';
+                ctx.beginPath(); ctx.arc(tulip.x + 2, tulip.y + 8, 22, 0, Math.PI * 2); ctx.fill();
+                // Hinged chrome outer flower petals
+                ctx.fillStyle = '#d5dce3';
+                ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.moveTo(tulip.x - wing + 3, tulip.y - 14);
-                ctx.lineTo(tulip.x - 7, tulip.y + 22);
-                ctx.lineTo(tulip.x + 13, tulip.y + 22);
-                ctx.lineTo(tulip.x + wing + 3, tulip.y - 14);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.fillStyle = this.tulipOpen ? '#f3cb60' : '#b42a22';
+                ctx.moveTo(tulip.x - wing, tulip.y - 20);
+                ctx.quadraticCurveTo(tulip.x - wing - 6, tulip.y + 6, tulip.x - 10, tulip.y + 22);
+                ctx.lineTo(tulip.x + 10, tulip.y + 22);
+                ctx.quadraticCurveTo(tulip.x + wing + 6, tulip.y + 6, tulip.x + wing, tulip.y - 20);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+                // Red enamel inner cup
+                ctx.fillStyle = this.tulipOpen ? '#d63329' : '#7f1d1d';
                 ctx.beginPath();
-                ctx.moveTo(tulip.x - wing, tulip.y - 18);
-                ctx.lineTo(tulip.x - 10, tulip.y + 18);
-                ctx.lineTo(tulip.x + 10, tulip.y + 18);
-                ctx.lineTo(tulip.x + wing, tulip.y - 18);
-                ctx.closePath();
-                ctx.fill();
-                ctx.strokeStyle = '#fff3c4';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-                ctx.fillStyle = '#21130b';
-                ctx.font = 'bold 10px ui-monospace, monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText('250', tulip.x, tulip.y + 4);
+                ctx.moveTo(tulip.x - wing * 0.72, tulip.y - 16);
+                ctx.lineTo(tulip.x - 7, tulip.y + 16);
+                ctx.lineTo(tulip.x + 7, tulip.y + 16);
+                ctx.lineTo(tulip.x + wing * 0.72, tulip.y - 16);
+                ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#fff5cc';
+                ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center';
+                ctx.fillText('250', tulip.x, tulip.y + 2);
 
+                // Vintage stamped chrome & enamel lower scoring pockets
                 for (const p of POCKETS) {
                     if (p.tulip) continue;
-                    ctx.fillStyle = 'rgba(0,0,0,0.5)';
-                    ctx.fillRect(p.x - p.w / 2 + 2, p.y - 6, p.w, 34);
+                    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+                    ctx.beginPath(); ctx.roundRect(p.x - p.w / 2 + 2, p.y - 6, p.w, 34, 8); ctx.fill();
                     ctx.fillStyle = p.color;
-                    ctx.fillRect(p.x - p.w / 2, p.y - 10, p.w, 34);
-                    ctx.strokeStyle = '#f3d280';
-                    ctx.lineWidth = 2.5;
-                    ctx.strokeRect(p.x - p.w / 2, p.y - 10, p.w, 34);
+                    ctx.beginPath(); ctx.roundRect(p.x - p.w / 2, p.y - 10, p.w, 34, 8); ctx.fill();
+                    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3; ctx.stroke();
                     ctx.fillStyle = '#fff8e2';
                     ctx.font = 'bold 14px ui-monospace, monospace';
                     ctx.fillText(p.label, p.x, p.y + 12);
                 }
 
-                ctx.fillStyle = 'rgba(0,0,0,0.55)';
-                ctx.fillRect(W - 36, 460, 16, 100);
+                // Brushed aluminum shooter channel & spring tension gauge on right
+                ctx.fillStyle = '#1e293b'; ctx.fillRect(W - 38, 458, 20, 106);
+                ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.strokeRect(W - 38, 458, 20, 106);
                 ctx.fillStyle = '#f3cb60';
-                const h = this.tension * 96;
-                ctx.fillRect(W - 34, 558 - h, 12, h);
+                const h = this.tension * 98;
+                ctx.fillRect(W - 35, 560 - h, 14, h);
 
+                // Mirror-bright 8.5mm chrome steel pachinko bearings
                 for (const b of this.balls) {
-                    drawSphere3D(ctx, b.x, b.y, b.r, '#ffffff', '#cbd5e1', '#1e293b', 1.25);
+                    drawSphere3D(ctx, b.x, b.y, b.r, '#ffffff', '#dbe4ee', '#334155', 1.15);
                 }
 
                 if (this.flash > 0) {
-                    ctx.fillStyle = '#ffe9a8';
+                    ctx.fillStyle = '#8f1d16';
                     ctx.font = 'bold 26px Georgia, serif';
                     ctx.textAlign = 'center';
                     ctx.fillText(this.flashText, 240, 102);

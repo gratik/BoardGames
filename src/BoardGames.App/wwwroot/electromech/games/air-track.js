@@ -144,59 +144,60 @@ export const GAME = {
                 this.hitPaddle(this.p2x, 72, 28);
             },
             draw(ctx) {
+                // Authentic 1972 Brunswick glacier-white laminated acrylic rink surface
                 const bg = ctx.createLinearGradient(0, 0, 0, H);
-                bg.addColorStop(0, '#c8dff9');
-                bg.addColorStop(0.5, '#f2f8ff');
-                bg.addColorStop(1, '#c8dff9');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
+                bg.addColorStop(0, '#ddebf9'); bg.addColorStop(0.5, '#f8fbff'); bg.addColorStop(1, '#ddebf9');
+                ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
-                // Subtle air-jet perforation dots
-                ctx.fillStyle = 'rgba(30,58,95,0.08)';
-                for (let y = 44; y < H - 40; y += 26) {
-                    for (let x = 44; x < W - 40; x += 26) {
-                        ctx.fillRect(x, y, 2, 2);
-                    }
+                // Real perforated blower air-jet pinhole grid
+                ctx.fillStyle = 'rgba(30,58,95,0.11)';
+                for (let y = 40; y < H - 36; y += 18) {
+                    for (let x = 40; x < W - 36; x += 18) ctx.fillRect(x, y, 1.8, 1.8);
                 }
 
-                // Brushed aluminum/navy bevelled rails
-                ctx.strokeStyle = '#1e3a5f';
-                ctx.lineWidth = 14;
-                ctx.strokeRect(20, 18, W - 40, H - 36);
-                ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(27, 25, W - 54, H - 50);
+                // Classic crimson-red & royal-blue Brunswick rink markings & goal creases
+                ctx.strokeStyle = 'rgba(185, 28, 28, 0.72)'; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(26, H / 2); ctx.lineTo(W - 26, H / 2); ctx.stroke();
+                ctx.strokeStyle = 'rgba(29, 78, 216, 0.62)'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(26, H * 0.28); ctx.lineTo(W - 26, H * 0.28); ctx.moveTo(26, H * 0.72); ctx.lineTo(W - 26, H * 0.72); ctx.stroke();
+                ctx.strokeStyle = 'rgba(185, 28, 28, 0.6)'; ctx.lineWidth = 3.5;
+                ctx.beginPath(); ctx.arc(240, H / 2, 58, 0, Math.PI * 2); ctx.stroke();
+                // Goal creases
+                ctx.beginPath(); ctx.arc(240, 26, GOAL_HALF - 4, 0, Math.PI, false); ctx.stroke();
+                ctx.beginPath(); ctx.arc(240, H - 26, GOAL_HALF - 4, Math.PI, 0, false); ctx.stroke();
 
-                ctx.fillStyle = '#090f1d';
-                ctx.fillRect(240 - GOAL_HALF, 10, GOAL_HALF * 2, 18);
-                ctx.fillRect(240 - GOAL_HALF, H - 28, GOAL_HALF * 2, 18);
+                // Anodized brushed aluminum side rails with matte-black corner bumper caps
+                ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 18; ctx.strokeRect(18, 16, W - 36, H - 32);
+                ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 3; ctx.strokeRect(23, 21, W - 46, H - 42);
+                ctx.fillStyle = '#0f172a';
+                for (const [cx0, cy0] of [[6, 4], [W - 40, 4], [6, H - 34], [W - 40, H - 34]]) ctx.fillRect(cx0, cy0, 34, 30);
 
-                ctx.strokeStyle = 'rgba(180,42,34,0.48)';
-                ctx.lineWidth = 4;
-                ctx.beginPath();
-                ctx.moveTo(26, H / 2); ctx.lineTo(W - 26, H / 2);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(240, H / 2, 58, 0, Math.PI * 2);
-                ctx.stroke();
+                // Recessed dark puck-return goal slots framed in red trim
+                ctx.fillStyle = '#05080f';
+                ctx.fillRect(240 - GOAL_HALF, 6, GOAL_HALF * 2, 22);
+                ctx.fillRect(240 - GOAL_HALF, H - 28, GOAL_HALF * 2, 22);
+                ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3;
+                ctx.strokeRect(240 - GOAL_HALF, 6, GOAL_HALF * 2, 22);
+                ctx.strokeRect(240 - GOAL_HALF, H - 28, GOAL_HALF * 2, 22);
 
-                const drawMallet = (x, y, col, hi) => {
-                    drawSphere3D(ctx, x, y, 28, hi, col, '#18100d', 1.1);
-                    drawSphere3D(ctx, x, y, 12, '#fff9e6', '#f3e5c0', '#8c6d2c', 0.5);
+                // Ergonomic ridged wide-brim arcade striker mallets
+                const drawMallet = (x, y, bodyCol, hiCol, rimCol) => {
+                    drawSphere3D(ctx, x, y, 28, hiCol, bodyCol, '#111827', 1.1);
+                    ctx.strokeStyle = rimCol; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2); ctx.stroke();
+                    drawSphere3D(ctx, x, y, 11, '#fff9e6', '#e2e8f0', '#475569', 0.4);
                 };
-                drawMallet(this.p2x, 72, '#b42a22', '#ff8a7a');
-                drawMallet(this.p1x, H - 72, '#1c6b4e', '#74d6ad');
+                drawMallet(this.p2x, 72, '#dc2626', '#fca5a5', '#fef2f2');
+                drawMallet(this.p1x, H - 72, '#16a34a', '#86efac', '#f0fdf4');
 
-                drawSphere3D(ctx, this.puck.x, this.puck.y, this.puck.r, '#475569', '#0f172a', '#020617', 0.9);
-                ctx.strokeStyle = '#f3cb60';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.arc(this.puck.x, this.puck.y, this.puck.r, 0, Math.PI * 2);
-                ctx.stroke();
+                // Classic glossy crimson-red arcade air-hockey puck
+                drawSphere3D(ctx, this.puck.x, this.puck.y, this.puck.r, '#fca5a5', '#dc2626', '#7f1d1d', 0.9);
+                ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.8;
+                ctx.beginPath(); ctx.arc(this.puck.x, this.puck.y, this.puck.r - 4, 0, Math.PI * 2); ctx.stroke();
 
                 if (this.flash > 0) {
-                    ctx.fillStyle = '#b42a22';
-                    ctx.font = 'bold 22px ui-monospace, monospace';
+                    ctx.fillStyle = '#b91c1c';
+                    ctx.font = 'bold 24px ui-monospace, monospace';
                     ctx.textAlign = 'center';
                     ctx.fillText(this.flashText, 240, H / 2);
                 }

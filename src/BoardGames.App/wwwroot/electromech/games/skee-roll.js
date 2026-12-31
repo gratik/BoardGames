@@ -140,106 +140,121 @@ export const GAME = {
                 }
             },
             draw(ctx) {
-                drawCabinetWell(ctx, W, H, '#3a2212', '#1f1209');
-                // Varnished maple alley planks (with subtle 3D perspective side walls)
-                drawWoodPlanks(ctx, 64, 360, W - 128, H - 360, '#85532a', '#4f2e14');
+                drawCabinetWell(ctx, W, H, '#2e1a0e', '#170d06');
 
-                // Side wooden rails with brass edge caps
-                ctx.fillStyle = '#2d180b';
-                ctx.fillRect(0, 0, 62, H);
-                ctx.fillRect(W - 62, 0, 62, H);
-                ctx.strokeStyle = '#e6be67';
-                ctx.lineWidth = 4;
-                ctx.beginPath();
-                ctx.moveTo(62, 0); ctx.lineTo(62, H);
-                ctx.moveTo(W - 62, 0); ctx.lineTo(W - 62, H);
-                ctx.stroke();
+                // Classic vintage varnished oak side cabinet cheeks
+                const wallGrad = ctx.createLinearGradient(0, 0, 62, 0);
+                wallGrad.addColorStop(0, '#361b0c'); wallGrad.addColorStop(0.65, '#633519'); wallGrad.addColorStop(1, '#261207');
+                ctx.fillStyle = wallGrad; ctx.fillRect(0, 0, 62, H);
+                ctx.fillStyle = wallGrad; ctx.fillRect(W - 62, 0, 62, H);
 
-                // Recessed corkboard target box with 3D inner lip
-                ctx.fillStyle = '#130b07';
-                ctx.beginPath();
-                ctx.roundRect(70, 58, W - 140, 300, 26);
-                ctx.fill();
-                ctx.strokeStyle = '#d4a64a';
-                ctx.lineWidth = 5;
-                ctx.stroke();
-                const pitGlow = ctx.createRadialGradient(240, 190, 24, 240, 210, 180);
-                pitGlow.addColorStop(0, 'rgba(255,220,150,0.12)');
-                pitGlow.addColorStop(1, 'rgba(0,0,0,0.65)');
-                ctx.fillStyle = pitGlow;
-                ctx.fill();
-
-                for (const rad of [138, 104, 70, 38]) {
-                    ctx.strokeStyle = 'rgba(243,210,128,0.34)';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.arc(240, 224, rad, 0, Math.PI * 2);
-                    ctx.stroke();
+                // Side gravity ball-return track on the right rail showing dark resin balls waiting
+                ctx.fillStyle = '#0e0704';
+                ctx.fillRect(W - 44, 378, 28, 174);
+                ctx.strokeStyle = '#c89b44'; ctx.lineWidth = 2;
+                ctx.strokeRect(W - 44, 378, 28, 174);
+                for (let i = 0; i < Math.min(5, Math.max(0, this.ballsLeft - 1)); i++) {
+                    drawSphere3D(ctx, W - 30, 536 - i * 27, 10, '#784830', '#381e12', '#140905', 0.4);
                 }
 
-                // 3D beveled brass cups
+                // Brushed steel lane guard rails
+                ctx.strokeStyle = '#c9d1da'; ctx.lineWidth = 5;
+                ctx.beginPath(); ctx.moveTo(62, 358); ctx.lineTo(62, H); ctx.moveTo(W - 62, 358); ctx.lineTo(W - 62, H); ctx.stroke();
+
+                // Perspective-tapered hard maple alley planks with inlaid dark-oak lane chevrons
+                drawWoodPlanks(ctx, 64, 368, W - 128, H - 368, '#b57b42', '#7d4d22');
+                ctx.strokeStyle = 'rgba(72,38,14,0.34)'; ctx.lineWidth = 3;
+                for (const ay of [430, 470, 510]) {
+                    ctx.beginPath(); ctx.moveTo(212, ay + 12); ctx.lineTo(240, ay - 6); ctx.lineTo(268, ay + 12); ctx.stroke();
+                }
+
+                // Speckled genuine cork jump ramp ("ski hump") right before target hood
+                const cork = ctx.createLinearGradient(0, 344, 0, 378);
+                cork.addColorStop(0, '#4f351f'); cork.addColorStop(0.35, '#9c6e42'); cork.addColorStop(0.75, '#7a512c'); cork.addColorStop(1, '#3b2412');
+                ctx.fillStyle = cork;
+                ctx.fillRect(62, 346, W - 124, 32);
+                ctx.fillStyle = 'rgba(42,20,8,0.28)';
+                for (let x = 70; x < W - 70; x += 11) {
+                    for (let y = 350; y < 375; y += 7) ctx.fillRect(x + ((y * 3) % 5), y, 2, 2);
+                }
+                ctx.strokeStyle = '#e5be67'; ctx.lineWidth = 2;
+                ctx.strokeRect(62, 346, W - 124, 32);
+
+                // Vintage crimson & cream arched target hood scoreboard
+                ctx.fillStyle = '#7c1c16';
+                ctx.beginPath(); ctx.roundRect(68, 42, W - 136, 308, [120, 120, 8, 8]); ctx.fill();
+                ctx.strokeStyle = '#e6be67'; ctx.lineWidth = 5; ctx.stroke();
+
+                // Cream inner target face with classic concentric red & cream raised scoring rings
+                ctx.fillStyle = '#f4ead2';
+                ctx.beginPath(); ctx.roundRect(80, 74, W - 160, 268, [110, 110, 6, 6]); ctx.fill();
+                ctx.strokeStyle = '#7c1c16'; ctx.lineWidth = 4; ctx.stroke();
+
+                for (const [rad, col] of [[126, '#8f221b'], [94, '#b82d23'], [62, '#8f221b'], [32, '#b82d23']]) {
+                    ctx.strokeStyle = col; ctx.lineWidth = 7;
+                    ctx.beginPath(); ctx.arc(240, 224, rad, 0, Math.PI * 2); ctx.stroke();
+                }
+
+                // Classic arched marquee header on target hood
+                ctx.fillStyle = '#ffe9a8';
+                ctx.font = 'bold 14px Georgia, serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('★  BOARDWALK SKEE-ROLL  ★', 240, 60);
+
+                // Recessed wooden/metal scoring pockets with funnel lips
                 for (const cup of CUPS) {
                     const hit = this.flashTimer > 0 && this.lastHit?.x === cup.x && this.lastHit?.y === cup.y;
-                    ctx.fillStyle = 'rgba(0,0,0,0.7)';
-                    ctx.beginPath();
-                    ctx.arc(cup.x + 2, cup.y + 4, cup.r + 3, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = hit ? '#fff4c2' : '#080503';
-                    ctx.beginPath();
-                    ctx.arc(cup.x, cup.y, cup.r, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = hit ? '#ffffff' : cup.color;
-                    ctx.lineWidth = hit ? 6 : 4;
-                    ctx.stroke();
-                    ctx.fillStyle = hit ? '#2a180d' : cup.color;
-                    ctx.font = 'bold 14px ui-monospace, monospace';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+                    ctx.beginPath(); ctx.arc(cup.x + 2, cup.y + 4, cup.r + 5, 0, Math.PI * 2); ctx.fill();
+                    // Cream painted collar
+                    ctx.fillStyle = hit ? '#fff7c2' : '#d8c398';
+                    ctx.beginPath(); ctx.arc(cup.x, cup.y, cup.r + 4, 0, Math.PI * 2); ctx.fill();
+                    // Deep pocket well
+                    ctx.fillStyle = hit ? '#ffe680' : '#120905';
+                    ctx.beginPath(); ctx.arc(cup.x, cup.y, cup.r - 1, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = hit ? '#fff' : cup.color; ctx.lineWidth = 3.5; ctx.stroke();
+                    ctx.fillStyle = hit ? '#261408' : '#fff5d6';
+                    ctx.font = 'bold 13px ui-monospace, monospace';
                     ctx.fillText(String(cup.pts), cup.x, cup.y);
                 }
 
-                // Bevelled brass jump ramp
-                const ramp = ctx.createLinearGradient(0, 358, 0, 378);
-                ramp.addColorStop(0, '#fff0ba');
-                ramp.addColorStop(0.5, '#c89b44');
-                ramp.addColorStop(1, '#5e410d');
-                ctx.fillStyle = ramp;
-                ctx.fillRect(62, 360, W - 124, 16);
+                // Iconic protective vintage wire-mesh cage bars arched over the target hood
+                ctx.strokeStyle = 'rgba(20, 24, 30, 0.28)'; ctx.lineWidth = 2;
+                for (let gx = 98; gx <= W - 98; gx += 36) {
+                    ctx.beginPath(); ctx.moveTo(gx, 76); ctx.lineTo(gx, 344); ctx.stroke();
+                }
+                for (let gy = 112; gy <= 320; gy += 52) {
+                    ctx.beginPath(); ctx.moveTo(80, gy); ctx.lineTo(W - 80, gy); ctx.stroke();
+                }
 
                 if (!this.ball && !this.over) {
-                    ctx.strokeStyle = 'rgba(243,210,128,0.45)';
-                    ctx.lineWidth = 2;
-                    ctx.setLineDash([7, 7]);
-                    ctx.beginPath();
-                    ctx.moveTo(this.aimX, 536);
-                    ctx.lineTo(this.aimX + (this.aimX - 240) * 0.6, 130);
-                    ctx.stroke();
+                    ctx.strokeStyle = 'rgba(255,240,180,0.5)'; ctx.lineWidth = 2; ctx.setLineDash([7, 7]);
+                    ctx.beginPath(); ctx.moveTo(this.aimX, 536); ctx.lineTo(this.aimX + (this.aimX - 240) * 0.6, 130); ctx.stroke();
                     ctx.setLineDash([]);
-                    drawSphere3D(ctx, this.aimX, 536, 14, '#fff5cf', '#c98e46', '#4a290c', 1.2);
+                    // Classic dark walnut-brown phenolic resin Skee-Ball
+                    drawSphere3D(ctx, this.aimX, 536, 14, '#9b6344', '#4a2614', '#1a0a04', 1.2);
                 }
 
                 if (this.ball) {
                     const b = this.ball;
                     const scale = 0.72 + (b.y / H) * 0.35;
-                    drawSphere3D(ctx, b.x, b.y, 14 * scale, '#fff5cf', '#d49a4e', '#4a290c', 1.5);
+                    drawSphere3D(ctx, b.x, b.y, 14 * scale, '#9b6344', '#4a2614', '#1a0a04', 1.5);
                 }
 
-                ctx.fillStyle = 'rgba(0,0,0,0.6)';
-                ctx.fillRect(88, 566, W - 176, 14);
+                // Brass power meter mounted in front apron
+                ctx.fillStyle = 'rgba(0,0,0,0.68)'; ctx.fillRect(88, 566, W - 176, 14);
+                ctx.strokeStyle = '#c89b44'; ctx.lineWidth = 1.5; ctx.strokeRect(88, 566, W - 176, 14);
                 const pGrad = ctx.createLinearGradient(88, 0, W - 88, 0);
-                pGrad.addColorStop(0, '#34b57c');
-                pGrad.addColorStop(0.65, '#f0be4d');
-                pGrad.addColorStop(1, '#d84b36');
-                ctx.fillStyle = pGrad;
-                ctx.fillRect(90, 568, (W - 180) * this.power, 10);
+                pGrad.addColorStop(0, '#34b57c'); pGrad.addColorStop(0.65, '#f0be4d'); pGrad.addColorStop(1, '#d84b36');
+                ctx.fillStyle = pGrad; ctx.fillRect(90, 568, (W - 180) * this.power, 10);
 
                 if (this.flashTimer > 0 && this.lastHit) {
                     ctx.fillStyle = '#ffe9a8';
                     ctx.font = 'bold 28px Georgia, serif';
-                    ctx.textAlign = 'center';
                     ctx.fillText(`+${this.lastHit.pts}!`, 240, 420);
                 }
-                drawCornerRivets(ctx, W, H, 18);
+                drawCornerRivets(ctx, W, H, 16);
             },
         };
         return g;

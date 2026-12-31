@@ -164,46 +164,64 @@ export const GAME = {
                 }
             },
             draw(ctx) {
-                drawCabinetWell(ctx, W, H, '#6a281d', '#33120c');
+                // Heirloom 19th-century oak bentwood Corinthian Bagatelle frame over antique green baize
+                const oak = ctx.createLinearGradient(0, 0, W, H);
+                oak.addColorStop(0, '#8f592c'); oak.addColorStop(0.5, '#663a19'); oak.addColorStop(1, '#3e200b');
+                ctx.fillStyle = oak; ctx.fillRect(0, 0, W, H);
 
-                ctx.strokeStyle = '#e0b355';
-                ctx.lineWidth = 7;
+                // Green billiard-felt playing bed inside bentwood arch
+                ctx.save();
                 ctx.beginPath();
                 ctx.arc(240, 230, 198, Math.PI, 0, false);
-                ctx.lineTo(W - 26, 560);
-                ctx.lineTo(38, 560);
-                ctx.closePath();
-                ctx.stroke();
+                ctx.lineTo(W - 28, 558); ctx.lineTo(38, 558); ctx.closePath();
+                const felt = ctx.createRadialGradient(240, 240, 28, 240, 320, 320);
+                felt.addColorStop(0, '#2a6f49'); felt.addColorStop(0.7, '#194a30'); felt.addColorStop(1, '#0e2c1c');
+                ctx.fillStyle = felt; ctx.fill();
+                ctx.clip();
+                // Fine inlaid gold parlour border lines
+                ctx.strokeStyle = 'rgba(243, 210, 128, 0.34)'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(240, 230, 178, Math.PI, 0, false); ctx.stroke();
+                ctx.restore();
 
+                // Outer double bent-brass arch rail
+                ctx.strokeStyle = '#d9ad4f'; ctx.lineWidth = 7;
+                ctx.beginPath(); ctx.arc(240, 230, 198, Math.PI, 0, false);
+                ctx.lineTo(W - 28, 558); ctx.lineTo(38, 558); ctx.closePath(); ctx.stroke();
+
+                // Right-side launch alley divider with coiled brass plunger spring
+                ctx.strokeStyle = '#e5be67'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(W - 64, 240); ctx.lineTo(W - 64, 558); ctx.stroke();
+                ctx.strokeStyle = '#c89b44'; ctx.lineWidth = 2;
+                for (let sy = 532; sy < 562; sy += 6) {
+                    ctx.beginPath(); ctx.moveTo(W - 55, sy); ctx.lineTo(W - 37, sy + 3); ctx.stroke();
+                }
+                ctx.fillStyle = '#5c2a12'; ctx.fillRect(W - 56, 560, 20, 14);
+
+                // Ivory-inlaid numbered scoring cups with curved brass horseshoe wire guards
                 for (const cup of CUPS) {
-                    ctx.fillStyle = 'rgba(0,0,0,0.55)';
-                    ctx.beginPath();
-                    ctx.arc(cup.x + 2, cup.y + 4, cup.r + 3, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = '#140906';
-                    ctx.beginPath();
-                    ctx.arc(cup.x, cup.y, cup.r, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = cup.color;
-                    ctx.lineWidth = 4;
-                    ctx.stroke();
-                    ctx.fillStyle = cup.color;
-                    ctx.font = 'bold 12px ui-monospace, monospace';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
+                    ctx.strokeStyle = '#d9ad4f'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.arc(cup.x, cup.y, cup.r + 7, 0.15, Math.PI - 0.15, false); ctx.stroke();
+                    ctx.fillStyle = 'rgba(0,0,0,0.48)';
+                    ctx.beginPath(); ctx.arc(cup.x + 2, cup.y + 4, cup.r + 2, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#0c1f14';
+                    ctx.beginPath(); ctx.arc(cup.x, cup.y, cup.r, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = '#f5edd6'; ctx.lineWidth = 3; ctx.stroke();
+                    ctx.fillStyle = '#fde68a';
+                    ctx.font = 'bold 12px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                     ctx.fillText(cup.label, cup.x, cup.y);
                 }
 
+                // Hand-set brass pin forest
                 for (const n of NAILS) drawBrassPost(ctx, n.x, n.y, 6);
 
-                ctx.fillStyle = 'rgba(0,0,0,0.55)';
-                ctx.fillRect(88, 566, W - 176, 14);
-                ctx.fillStyle = '#f3cb60';
-                ctx.fillRect(90, 568, (W - 180) * this.power, 10);
+                // Plunger tension bar embedded in oak frame
+                ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(88, 568, W - 188, 14);
+                ctx.fillStyle = '#f3cb60'; ctx.fillRect(90, 570, (W - 192) * this.power, 10);
 
+                // Cobalt-swirl glass shooter marble / steel bearing
                 const mx = this.ball ? this.ball.x : W - 46;
-                const my = this.ball ? this.ball.y : 525;
-                drawSphere3D(ctx, mx, my, 10.5, '#f0f9ff', '#60a5fa', '#1e3a8a', 1.3);
+                const my = this.ball ? this.ball.y : 520;
+                drawSphere3D(ctx, mx, my, 10.5, '#f0f9ff', '#3b82f6', '#1e3a8a', 1.3);
 
                 if (this.flash > 0) {
                     ctx.fillStyle = '#ffe9a8';
