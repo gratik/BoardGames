@@ -17,5 +17,9 @@ import quayBout from './games/quay-bout.js';
 import fuseSprint from './games/fuse-sprint.js';
 import juggleRing from './games/juggle-ring.js';
 import barrelTop from './games/barrel-top.js';
+import cornerClash from './games/corner-clash.js';
+import mistMatch from './games/mist-match.js';
+import rinkRivals from './games/rink-rivals.js';
+import pipeLeap from './games/pipe-leap.js';
 
-export const GAMES = [lanternDeep, frostWatch, firefoxF7, skyRaid, rivetRun, sentinelDrift, circuitTrace, highNoonLane, munchVault, redlineRun, eggGuard, gridTrio, trebleTrouble, quayBout, fuseSprint, juggleRing, barrelTop];
+export const GAMES = [lanternDeep, frostWatch, firefoxF7, skyRaid, rivetRun, sentinelDrift, circuitTrace, highNoonLane, munchVault, redlineRun, eggGuard, gridTrio, trebleTrouble, quayBout, fuseSprint, juggleRing, barrelTop, cornerClash, mistMatch, rinkRivals, pipeLeap];

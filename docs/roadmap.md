@@ -52,12 +52,7 @@ Active handheld backlog:
 
 All listed one-screen, two-screen and colour-screen handheld counterparts in this section are complete and recorded in [completed.md](completed.md).
 
-Table tops, panoramas and two-player sets, remaining backlog:
-
-- [ ] [#56](https://github.com/gratik/BoardGames/issues/56) **Boxing** (1984): two players
-- [ ] [#57](https://github.com/gratik/BoardGames/issues/57) **Donkey Kong 3** (1984): two players (?)
-- [ ] [#58](https://github.com/gratik/BoardGames/issues/58) **Donkey Kong Hockey** (1984): two players
-- [ ] [#59](https://github.com/gratik/BoardGames/issues/59) **Super Mario Bros.** (1986): run and jump
+All listed handheld, panorama, two-player and electronic tabletop counterparts in this section are complete and recorded in [completed.md](completed.md).
 
 ## Tabletops
 

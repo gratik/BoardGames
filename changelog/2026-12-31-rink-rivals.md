@@ -1,0 +1,1 @@
+- New: Rink Rivals, a glowing ice-rink shootout tabletop game on the Handhelds & tabletops shelf. Guard your crease, angle slap shots past the red goalie, and raise a brief ice Wall.

@@ -4,6 +4,10 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-31
 
+- [x] **Pipe Leap tabletop counterpart** (2026-12-31, [#59](https://github.com/gratik/BoardGames/issues/59)). Original glowing VFD side-scrolling run-and-jump game (`wwwroot/tabletops/games/pipe-leap.js`) with blue pipes, red shells, floating amber coins, and Dash smashes.
+- [x] **Rink Rivals tabletop counterpart** (2026-12-31, [#58](https://github.com/gratik/BoardGames/issues/58)). Original glowing VFD ice-rink shootout (`wwwroot/tabletops/games/rink-rivals.js`) with puck angles, slap-shot returns, rival goalie, and crease Walls.
+- [x] **Mist Match tabletop counterpart** (2026-12-31, [#57](https://github.com/gratik/BoardGames/issues/57)). Original glowing VFD greenhouse sprayer duel (`wwwroot/tabletops/games/mist-match.js`) with swarming amber bees, mist shots, and Fan clears.
+- [x] **Corner Clash tabletop counterpart** (2026-12-31, [#56](https://github.com/gratik/BoardGames/issues/56)). Original glowing VFD split-ring boxing duel (`wwwroot/tabletops/games/corner-clash.js`) with telegraphed punches, double-damage counters, and Guard shields.
 - [x] **Barrel Top tabletop counterpart** (2026-12-31, [#55](https://github.com/gratik/BoardGames/issues/55)). Original glowing VFD big-top barrel balancing game (`wwwroot/tabletops/games/barrel-top.js`) with green melons, red fireballs, stomp counters, and tent-clearing roars.
 - [x] **Juggle Ring tabletop counterpart** (2026-12-31, [#54](https://github.com/gratik/BoardGames/issues/54)). Original glowing VFD rolling-ball juggling game (`wwwroot/tabletops/games/juggle-ring.js`) with amber fruit, red torches, wide catches, and Spin clears.
 - [x] **Fuse Sprint tabletop counterpart** (2026-12-31, [#53](https://github.com/gratik/BoardGames/issues/53)). Original glowing VFD crate-carrying game (`wwwroot/tabletops/games/fuse-sprint.js`) across two boardwalk levels with falling sparks and Douse clears.

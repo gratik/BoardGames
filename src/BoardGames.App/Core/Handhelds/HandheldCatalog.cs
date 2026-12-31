@@ -84,6 +84,10 @@ public static class HandheldCatalog
         new("fuse-sprint", "Fuse Sprint", "Carry glowing crates past falling sparks from the green depot to the amber chute.", "tabletops"),
         new("juggle-ring", "Juggle Ring", "Balance on the rolling ball, catch falling fruit, and dodge the red torches.", "tabletops"),
         new("barrel-top", "Barrel Top", "Hold your balance on the rolling barrel, catch green melons, and stomp red fireballs.", "tabletops"),
+        new("corner-clash", "Corner Clash", "Slip past rival punches, guard the counter, and claim the glowing ring.", "tabletops"),
+        new("mist-match", "Mist Match", "Spray back the greenhouse bees and out-duel the rival across the canopy.", "tabletops"),
+        new("rink-rivals", "Rink Rivals", "Guard the glowing blue crease, angle slap shots, and beat the red goalie.", "tabletops"),
+        new("pipe-leap", "Pipe Leap", "Run, leap over pipes and red shells, scoop amber coins, and trigger your Dash.", "tabletops"),
     ];
 
     /// <summary>The tall-screen vector games, with an analogue stick and four buttons in a row.</summary>

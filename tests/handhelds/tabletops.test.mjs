@@ -454,3 +454,52 @@ test('Barrel Top stomps nearby fireballs and clears the tent with Roar', () => {
     assert.equal(game.embers.length, 0);
     assert.equal(game.score, 170);
 });
+
+test('Corner Clash counters windups and raises Guard shield', () => {
+    const game = GAMES.find(m => m.id === 'corner-clash').create({ mode: 'a', rng: seeded(5) });
+    game.foeX = 2;
+    game.foeWind = true;
+    game.press('fire');
+    assert.equal(game.score, 210);
+    game.press('drop');
+    assert.equal(game.guards, 1);
+    assert.ok(game.guardTime > 0);
+});
+
+test('Mist Match sprays bees and clears the canopy with Fan', () => {
+    const game = GAMES.find(m => m.id === 'mist-match').create({ mode: 'a', rng: seeded(6) });
+    game.bees = [{ x: 2, y: 2 }, { x: 5, y: 1 }];
+    game.mists = [{ x: 2, y: 3 }];
+    game.moveMist();
+    assert.equal(game.score, 100);
+    game.press('drop');
+    assert.equal(game.fans, 1);
+    assert.equal(game.bees.length, 0);
+    assert.equal(game.score, 180);
+});
+
+test('Rink Rivals scores goals past the rival and raises a crease Wall', () => {
+    const game = GAMES.find(m => m.id === 'rink-rivals').create({ mode: 'a', rng: seeded(7) });
+    game.foeX = 0;
+    game.puck = { x: 5, y: 1, dx: 1, dy: -1 };
+    game.beat();
+    assert.equal(game.goals, 1);
+    assert.equal(game.score, 220);
+    game.press('drop');
+    assert.equal(game.walls, 1);
+    assert.ok(game.wallTime > 0);
+});
+
+test('Pipe Leap collects coins on jump and smashes hazards under Dash', () => {
+    const game = GAMES.find(m => m.id === 'pipe-leap').create({ mode: 'a', rng: seeded(8) });
+    game.coins = [{ x: 1, y: 2 }];
+    game.press('fire');
+    assert.equal(game.y, 2);
+    assert.equal(game.score, 90);
+    game.y = 3;
+    game.hazards = [{ x: 1, y: 3, kind: 'pipe' }];
+    game.press('drop');
+    game.checkCollide();
+    assert.equal(game.hazards.length, 0);
+    assert.equal(game.score, 190);
+});
