@@ -185,7 +185,7 @@
 
 .counter-grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
     gap: 0.35rem;
 }
 .counter-btn {
@@ -455,6 +455,14 @@
 .lobby-format-tabletops { background: rgba(15, 32, 64, 0.9); border-color: rgba(118, 210, 255, 0.5); color: #8ad8ff; }
 .lobby-format-handhelds { background: rgba(66, 46, 14, 0.9); border-color: rgba(255, 218, 128, 0.5); color: #ffe094; }
 .lobby-format-electromech { background: rgba(69, 39, 17, 0.94); border-color: rgba(212, 166, 74, 0.7); color: #f7d98e; }
+.lobby-format-logic { background: rgba(14, 48, 62, 0.92); border-color: rgba(103, 232, 249, 0.55); color: #a5f3fc; }
+.lobby-format-parlour { background: rgba(58, 34, 18, 0.92); border-color: rgba(234, 179, 8, 0.65); color: #fef08a; }
+.lobby-format-paper { background: rgba(30, 50, 82, 0.92); border-color: rgba(250, 244, 230, 0.6); color: #faf4e6; }
+.lobby-format-synth { background: rgba(74, 22, 62, 0.92); border-color: rgba(244, 114, 182, 0.6); color: #fbcfe8; }
+.lobby-format-classics { background: rgba(84, 34, 18, 0.92); border-color: rgba(251, 191, 36, 0.6); color: #fde68a; }
+.lobby-format-sports { background: rgba(16, 62, 38, 0.92); border-color: rgba(134, 239, 172, 0.55); color: #bbf7d0; }
+.lobby-format-puzzles { background: rgba(46, 26, 84, 0.92); border-color: rgba(196, 181, 253, 0.55); color: #ddd6fe; }
+.lobby-format-micro { background: rgba(11, 40, 18, 0.94); border-color: rgba(74, 222, 128, 0.65); color: #86efac; }
 .lobby-format-crd { background: rgba(68, 22, 34, 0.86); border-color: rgba(255, 142, 168, 0.45); color: #ffd0dc; }
 
 .lobby-card-body { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.68rem 0.82rem 0.8rem; }

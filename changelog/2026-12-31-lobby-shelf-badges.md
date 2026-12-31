@@ -1,0 +1,1 @@
+- Better: Added distinct colour-coded format badges for all 8 new shelves (`Logic`, `Pub`, `Paper`, `Synth`, `World`, `Sport`, `Brain`, `8-Bit`) and made the Bento counter grid auto-fit cleanly across desktop and mobile.
