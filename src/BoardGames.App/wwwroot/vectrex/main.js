@@ -46,7 +46,7 @@ function start(next) {
     state = 'playing';
     letGo();
     beep('start');
-    say(`${machine.games[mode]}. Clear the lane.`);
+    say(`${machine.games[mode]}. ${machine.prompt ?? 'Clear the lane.'}`);
     refresh();
 }
 
@@ -163,11 +163,17 @@ function keyControls() {
 function frame(now) {
     const ms = Math.min(50, now - lastFrame);
     lastFrame = now;
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (state === 'playing') {
-        game.update(ms);
+        if (!reduceMotion && game.hitStop > 0) {
+            game.hitStop = Math.max(0, game.hitStop - ms);
+            if (game.shakeTimer > 0) game.shakeTimer = Math.max(0, game.shakeTimer - ms);
+        } else {
+            game.update(ms);
+        }
         for (const sound of game.sounds.splice(0)) beep(sound);
         if (game.over) finish();
-    } else if (state === 'demo' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    } else if (state === 'demo' && !reduceMotion) {
         demoFor += ms;
         const advice = game.advise();
         game.lean(advice.x ?? advice.rotate ?? 0, advice.y ?? 0);
@@ -189,9 +195,20 @@ function build() {
     $('#tagline').textContent = machine.tagline;
     $('#scores').textContent = machine.scores;
     $('#about').textContent = `Our own game in the style of the early-1980s vector console, after ${machine.like.name} (${machine.like.year}). Its tall phosphor display, four-button controller and analogue stick are drawn in the browser.`;
+    const labels = machine.buttons ?? ['Start', 'Warp', 'Thrust', 'Fire'];
+    labels.forEach((label, i) => {
+        const span = $(`#button-${i + 1} span`);
+        if (span) span.textContent = label;
+    });
     if (machine.overlay) {
-        const screen = $('#screen');
-        if (screen) screen.style.boxShadow = `inset 0 0 0 2000px ${machine.overlay}`;
+        const overlay = $('.overlay');
+        if (overlay) {
+            const rgb = machine.overlay.match(/\d+/g)?.slice(0, 3) ?? [168, 255, 210];
+            const mix = (k) => `rgb(${rgb.map((n) => Math.round(255 - (255 - Number(n)) * k)).join(', ')})`;
+            overlay.style.background =
+                `linear-gradient(180deg, ${mix(0.92)} 0 15%, ${mix(0.55)} 15% 85%, ${mix(0.92)} 85% 100%)`;
+            overlay.style.boxShadow = `inset 0 0 0 2px ${mix(0.35)}`;
+        }
     }
     for (const text of machine.how) $('#how').append(Object.assign(document.createElement('li'), { textContent: text }));
     for (const level of ['a', 'b']) {

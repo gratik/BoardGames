@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, VectorGame, clamp, dist, drawBox, drawRing, drawHud } from '../arcade.js';
+import { WIDTH, HEIGHT, VectorGame, clamp, dist, drawBox, drawRing, drawHud, isBlinking } from '../arcade.js';
 
 export class VaultSweeper extends VectorGame {
     constructor(opts) { super(opts); this.restart(); }
@@ -72,7 +72,7 @@ export class VaultSweeper extends VectorGame {
         v.text('BANK', WIDTH / 2, HEIGHT - 44, 9, 'center');
         for (const c of this.coins) drawRing(v, c.x, c.y, 4, 6, 0, 0.9);
         for (const t of this.thieves) drawBox(v, t.x, t.y, 16, 16, 1.1);
-        if (!(this.invulnerable > 0 && Math.floor(this.invulnerable / 100) % 2)) {
+        if (!isBlinking(this)) {
             drawRing(v, this.x, this.y, 10, 8, this.elapsed / 140, 1.15);
             if (this.carrying > 0) v.text(String(this.carrying), this.x, this.y + 4, 8, 'center');
         }
@@ -85,7 +85,9 @@ export default {
     id: 'vault-sweeper', name: 'Vault Sweeper',
     tagline: 'Vacuum coins off the vault floor and bank them before the thieves close in.',
     like: { name: 'Clean Sweep', year: 1982 },
-    overlay: 'rgba(125, 255, 212, 0.08)',
+    overlay: 'rgba(125, 255, 212, 0.14)',
+    buttons: ['Start', 'Bank', 'Move', 'Hold'],
+    prompt: 'Sweep the vault.',
     games: { a: 'Sweep', b: 'Rush' },
     how: ['Move with the stick to scoop coins.', 'Bring coins to the BANK chute at the bottom (or press Button 2 to quick-bank).', 'Avoid the square thieves.'],
     scores: 'Coin 40. Banked 60 each. Vault cleared 400. Extra life at 10,000.',

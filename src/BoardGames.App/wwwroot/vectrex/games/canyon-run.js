@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, VectorGame, clamp, dist, drawBox, drawHud } from '../arcade.js';
+import { WIDTH, HEIGHT, VectorGame, clamp, dist, drawBox, drawHud, isBlinking } from '../arcade.js';
 
 export class CanyonRun extends VectorGame {
     constructor(opts) { super(opts); this.restart(); }
@@ -89,7 +89,7 @@ export class CanyonRun extends VectorGame {
         }
         for (const b of this.bullets) v.stroke([[b.x - 4, b.y], [b.x + 4, b.y]], false, 1);
         for (const b of this.bombs) v.stroke([[b.x - 2, b.y - 2], [b.x + 2, b.y + 2]], false, 1);
-        if (!(this.invulnerable > 0 && Math.floor(this.invulnerable / 100) % 2)) {
+        if (!isBlinking(this)) {
             v.stroke([[this.x - 10, this.y - 6], [this.x + 14, this.y], [this.x - 10, this.y + 6], [this.x - 6, this.y]], true, 1.15);
         }
         this.drawBursts(v);
@@ -101,7 +101,9 @@ export default {
     id: 'canyon-run', name: 'Canyon Run',
     tagline: 'Skim the glowing cavern, bomb fuel depots, and blast launching rockets.',
     like: { name: 'Scramble', year: 1982 },
-    overlay: 'rgba(255, 160, 122, 0.08)',
+    overlay: 'rgba(255, 160, 122, 0.14)',
+    buttons: ['Start', 'Bomb', 'Fly', 'Fire'],
+    prompt: 'Watch your fuel.',
     games: { a: 'Patrol', b: 'Gauntlet' },
     how: ['Fly with the stick.', 'Button 4 fires forward lasers; Button 2 drops bombs onto fuel tanks and rockets.', 'Keep your fuel topped up by hitting F depots.'],
     scores: 'Rocket 80. Saucer 120. Fuel depot 150. Extra life at 10,000.',

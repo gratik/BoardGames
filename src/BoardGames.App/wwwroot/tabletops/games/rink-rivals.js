@@ -195,12 +195,121 @@ function places() {
     return all;
 }
 
+class RinkRivalsDuel extends Machine {
+    constructor(options) {
+        super(options);
+        this.points = [0, 0];
+        this.held = new Set();
+        this.resetRound(1);
+    }
+
+    resetRound(dy = 1) {
+        this.pos = [3, 3];
+        this.slap = [0, 0];
+        this.puck = { x: 3, y: dy > 0 ? 1 : ROWS - 2, dx: this.rng() < 0.5 ? -1 : 1, dy };
+        this.stepCd = 320;
+        this.bursts = [];
+        this.rest = 0;
+        this.tie = false;
+        this.timers = {};
+    }
+
+    get message() {
+        const [a, b] = this.points;
+        return 'Blue ' + a + ' / Gold ' + b + (this.over
+            ? (a > b ? ' — Blue wins!' : ' — Gold wins!')
+            : this.rest ? ' — Goal!' : ' — First to 3');
+    }
+
+    control(action, down) {
+        if (!down) return this.held.delete(action);
+        if (this.held.has(action) || this.over) return;
+        this.held.add(action);
+        if (this.rest) return;
+        const i = Number(action.at(-1)) - 1;
+        if (action.startsWith('fire')) {
+            this.slap[i] = 180;
+            this.sounds.push('shot');
+        } else {
+            this.move(i);
+            this.timers['step' + i] = 0;
+        }
+    }
+
+    move(i) {
+        const dx = Number(this.held.has('right' + (i + 1))) - Number(this.held.has('left' + (i + 1)));
+        this.pos[i] = Math.max(0, Math.min(LANES - 1, this.pos[i] + dx));
+    }
+
+    update(ms) {
+        if (this.over) return;
+        this.bursts = this.bursts.map((b) => ({ ...b, left: b.left - ms })).filter((b) => b.left > 0);
+        if (this.rest) {
+            this.rest -= ms;
+            if (this.rest <= 0) this.resetRound(this.serveDir ?? 1);
+            return;
+        }
+        for (const i of [0, 1]) {
+            this.every('step' + i, 120, ms, () => this.move(i));
+            this.slap[i] = Math.max(0, this.slap[i] - ms);
+        }
+        this.stepCd -= ms;
+        if (this.stepCd > 0) return;
+        this.stepCd = 320;
+        let nx = this.puck.x + this.puck.dx;
+        if (nx < 0 || nx >= LANES) { this.puck.dx *= -1; nx = this.puck.x + this.puck.dx; }
+        const ny = this.puck.y + this.puck.dy;
+        if (ny <= 0) {
+            if (Math.abs(nx - this.pos[1]) <= 1) {
+                this.puck = { x: nx, y: 1, dx: nx < this.pos[1] ? -1 : nx > this.pos[1] ? 1 : this.puck.dx, dy: 1 };
+                this.sounds.push('point');
+            } else {
+                this.points[0]++;
+                this.bursts.push({ x: nx, y: 0, left: 450 });
+                this.serveDir = 1;
+                this.rest = 800;
+                this.over = this.points.includes(3);
+                this.sounds.push(this.over ? 'over' : 'fanfare');
+            }
+            return;
+        }
+        if (ny >= ROWS - 1) {
+            if (Math.abs(nx - this.pos[0]) <= 1) {
+                this.puck = { x: nx, y: ROWS - 2, dx: nx < this.pos[0] ? -1 : nx > this.pos[0] ? 1 : this.puck.dx, dy: -1 };
+                this.sounds.push('point');
+            } else {
+                this.points[1]++;
+                this.bursts.push({ x: nx, y: ROWS - 1, left: 450 });
+                this.serveDir = -1;
+                this.rest = 800;
+                this.over = this.points.includes(3);
+                this.sounds.push(this.over ? 'over' : 'fanfare');
+            }
+            return;
+        }
+        this.puck.x = nx;
+        this.puck.y = ny;
+    }
+
+    lit() {
+        return [
+            'rink-top', 'rink-mid', 'rink-bot',
+            `skater-${this.pos[0]}`,
+            `foe-${this.pos[1]}`,
+            ...(this.slap[0] > 0 ? [`slap-${this.pos[0]}`] : []),
+            `puck-${this.puck.x}-${this.puck.y}`,
+            ...this.bursts.map((b) => `burst-${b.x}-${b.y}`),
+        ];
+    }
+}
+
 export default {
     id: 'rink-rivals',
     name: 'Rink Rivals',
     tagline: 'Guard the glowing blue crease, angle slap shots, and beat the red goalie.',
     like: { name: 'Donkey Kong Hockey', year: 1984 },
     how: [
+        'Duel is for two players on one device. Blue uses the arrows and Space; Gold uses A, D and F. First to three goals wins.',
         'Use the joystick left and right to skate across your goal crease.',
         'Block the glowing amber puck and fire it back past the red rival at the top.',
         'Press Fire for a sharp slap shot bonus when the puck is close.',
@@ -209,7 +318,7 @@ export default {
     ],
     drops: ['Wall', 'blocks your goal crease briefly'],
     scores: 'Save 80. Slap return 110. Goal scored 220. Extra life at 1,000.',
-    games: { a: 'Skill 1', b: 'Skill 2' },
+    games: { a: 'Skill 1', b: 'Skill 2', duel: 'Duel' },
     digits: 5,
     number: (n) => number(n, 5),
     still: [
@@ -217,6 +326,6 @@ export default {
         'skater-2', 'foe-3', 'puck-4-2',
         'wallpip-0', 'wallpip-1', 'life-0', 'life-1',
     ],
-    create: (options) => new RinkRivals(options),
+    create: (options) => options.mode === 'duel' ? new RinkRivalsDuel(options) : new RinkRivals(options),
     places,
 };

@@ -503,3 +503,42 @@ test('Pipe Leap collects coins on jump and smashes hazards under Dash', () => {
     assert.equal(game.hazards.length, 0);
     assert.equal(game.score, 190);
 });
+
+test('Corner Clash duel awards simultaneous draw and single hits up to 3', () => {
+    const game = GAMES.find(m => m.id === 'corner-clash').create({ mode: 'duel' });
+    const tap = (k) => { game.control(k, true); game.control(k, false); };
+    tap('right1'); tap('right1'); // Blue to lane 3 (Gold at 3)
+    tap('fire1'); tap('fire2');
+    game.update(16);
+    assert.equal(game.tie, true);
+    assert.deepEqual(game.points, [0, 0]);
+    game.update(800);
+    tap('right1'); tap('right1');
+    tap('fire1');
+    game.update(16);
+    assert.deepEqual(game.points, [1, 0]);
+});
+
+test('Mist Match duel resolves simultaneous shots as a draw and scores direct hits', () => {
+    const game = GAMES.find(m => m.id === 'mist-match').create({ mode: 'duel' });
+    const tap = (k) => { game.control(k, true); game.control(k, false); };
+    tap('right1'); tap('right1'); // Blue to lane 4 (Gold at 4)
+    tap('fire1'); tap('fire2');
+    game.update(360);
+    assert.equal(game.tie, true);
+    assert.deepEqual(game.points, [0, 0]);
+    game.update(800);
+    tap('right1'); tap('right1');
+    tap('fire1');
+    game.update(360);
+    assert.deepEqual(game.points, [1, 0]);
+});
+
+test('Rink Rivals duel scores goals when a player misses the crease and ends at 3', () => {
+    const game = GAMES.find(m => m.id === 'rink-rivals').create({ mode: 'duel', rng: seeded(2) });
+    game.pos[1] = 0;
+    game.puck = { x: 5, y: 1, dx: 1, dy: -1 };
+    game.update(320);
+    assert.deepEqual(game.points, [1, 0]);
+    assert.ok(game.lit().includes('burst-6-0'));
+});

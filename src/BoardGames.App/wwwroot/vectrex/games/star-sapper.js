@@ -308,6 +308,8 @@ export default {
     name: 'Star Sapper',
     tagline: 'One survey ship, four iron stars, and a lane that will not clear itself.',
     like: { name: 'Mine Storm', year: 1982 },
+    buttons: ['Start', 'Warp', 'Thrust', 'Fire'],
+    prompt: 'Clear the lane.',
     games: { a: 'Patrol', b: 'Storm' },
     how: [
         'Turn with the analogue stick. Button 3, or the up side of the stick, thrusts; inertia carries on after you let go.',

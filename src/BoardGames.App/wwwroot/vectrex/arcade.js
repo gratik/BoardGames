@@ -29,15 +29,15 @@ export function drawBurst(v, x, y, progress, radius = 16) {
 }
 
 export function drawHud(v, game, state, rightLabel = null, overText = 'GAME OVER') {
-    v.text(String(game.score).padStart(6, '0'), 18, 24, 12);
+    v.text(String(game.score).padStart(6, '0'), 28, 30, 11);
     const label = rightLabel ?? `LV ${game.field}`;
-    v.text(label, WIDTH - 18, 24, 10, 'right');
+    v.text(label, WIDTH - 28, 30, 10, 'right');
     for (let i = 0; i < Math.max(0, Math.min(6, game.lives)); i++) {
-        v.at(20 + i * 14, HEIGHT - 20, -Math.PI / 2, () =>
+        v.at(30 + i * 14, HEIGHT - 26, -Math.PI / 2, () =>
             v.stroke([[6, 0], [-4, -4], [-2, 0], [-4, 4], [6, 0]], false, 0.8));
     }
     if (game.specialCd > 0) {
-        v.text(`B2 ${Math.ceil(game.specialCd / 1000)}`, WIDTH - 18, HEIGHT - 16, 9, 'right');
+        v.text(`B2 ${Math.ceil(game.specialCd / 1000)}`, WIDTH - 28, HEIGHT - 22, 9, 'right');
     }
     if (game.over) {
         v.text(overText, WIDTH / 2, HEIGHT / 2 - 12, 18, 'center');
@@ -46,6 +46,10 @@ export function drawHud(v, game, state, rightLabel = null, overText = 'GAME OVER
         v.text('PAUSED', WIDTH / 2, HEIGHT / 2, 18, 'center');
     }
 }
+
+/** Returns true when a newly spawned player should blink off (never on frame 1 previews). */
+export const isBlinking = (game) =>
+    game.invulnerable > 0 && game.elapsed > 150 && Math.floor(game.invulnerable / 100) % 2 === 1;
 
 /** Shared base for original vector-console games: browser-free rules, sounds, lives, and demo AI hooks. */
 export class VectorGame {
@@ -69,6 +73,9 @@ export class VectorGame {
         this.invulnerable = 1200;
         this.elapsed = 0;
         this.bursts = [];
+        this.shake = 0;
+        this.shakeTimer = 0;
+        this.hitStop = 0;
         this.x = WIDTH / 2;
         this.y = HEIGHT / 2;
         this.angle = -Math.PI / 2;
@@ -85,13 +92,21 @@ export class VectorGame {
         }
     }
 
+    triggerShake(amount = 4, ms = 160) {
+        if (amount >= this.shake || this.shakeTimer <= 0) this.shake = amount;
+        this.shakeTimer = Math.max(this.shakeTimer, ms);
+    }
+
     explode(x, y) {
         this.bursts.push({ x, y, life: 260, max: 260 });
+        this.triggerShake(3.2, 140);
         this.sounds.push('rattle');
     }
 
     loseLife(onRespawn) {
         this.explode(this.x, this.y);
+        this.triggerShake(6.5, 260);
+        this.hitStop = Math.max(this.hitStop, 55);
         this.lives--;
         this.sounds.push('miss');
         if (this.lives <= 0) {
@@ -126,6 +141,8 @@ export class VectorGame {
         this.reload = Math.max(0, this.reload - ms);
         this.specialCd = Math.max(0, this.specialCd - ms);
         this.invulnerable = Math.max(0, this.invulnerable - ms);
+        this.shakeTimer = Math.max(0, this.shakeTimer - ms);
+        if (this.shakeTimer <= 0) this.shake = 0;
         this.bursts = this.bursts.map((b) => ({ ...b, life: b.life - ms })).filter((b) => b.life > 0);
     }
 

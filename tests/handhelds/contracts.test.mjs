@@ -1,0 +1,124 @@
+// Fast contract and SVG path validation across every handheld, tabletop, and Vectrex cartridge.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { GAMES as HANDHELDS } from '../../src/BoardGames.App/wwwroot/handhelds/games.js';
+import { GAMES as TABLETOPS } from '../../src/BoardGames.App/wwwroot/tabletops/games.js';
+import { GAMES as VECTREX } from '../../src/BoardGames.App/wwwroot/vectrex/games.js';
+
+const CMD_ARITY = {
+    M: 2, L: 2, T: 2,
+    H: 1, V: 1,
+    C: 6,
+    S: 4, Q: 4,
+    A: 7,
+    Z: 0,
+};
+
+/** Validates SVG path `d` syntax and command argument counts without a browser. */
+function validatePathData(d, context) {
+    assert.equal(typeof d, 'string', `${context}: path d must be a string`);
+    const tokens = d.match(/[a-zA-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g);
+    assert.ok(tokens && tokens.length > 0, `${context}: empty path data`);
+    let i = 0;
+    let cmd = null;
+    while (i < tokens.length) {
+        if (/^[a-zA-Z]$/.test(tokens[i])) {
+            cmd = tokens[i++];
+            const upper = cmd.toUpperCase();
+            assert.ok(upper in CMD_ARITY, `${context}: unknown SVG command "${cmd}" in "${d}"`);
+            const arity = CMD_ARITY[upper];
+            if (arity === 0) continue;
+            let count = 0;
+            while (i < tokens.length && !/^[a-zA-Z]$/.test(tokens[i])) {
+                assert.ok(Number.isFinite(Number(tokens[i])), `${context}: non-numeric token "${tokens[i]}"`);
+                i++;
+                count++;
+            }
+            assert.ok(count > 0 && count % arity === 0, `${context}: command "${cmd}" expects multiples of ${arity} numbers, got ${count} in "${d}"`);
+        } else {
+            assert.fail(`${context}: unexpected token "${tokens[i]}" before command in "${d}"`);
+        }
+    }
+}
+
+function validateSvgMarkup(svg, context) {
+    if (!svg) return;
+    assert.equal(typeof svg, 'string', `${context}: SVG markup must be a string`);
+    for (const match of svg.matchAll(/\bd="([^"]*)"/g)) {
+        validatePathData(match[1], context);
+    }
+}
+
+function assertUniqueIds(games, label) {
+    const seen = new Set();
+    for (const g of games) {
+        assert.ok(g.id && typeof g.id === 'string', `${label}: missing id`);
+        assert.ok(!seen.has(g.id), `${label}: duplicate id "${g.id}"`);
+        seen.add(g.id);
+    }
+}
+
+test('handhelds satisfy metadata contracts and have valid SVG paths', () => {
+    assert.ok(HANDHELDS.length > 0);
+    assertUniqueIds(HANDHELDS, 'handhelds');
+    for (const g of HANDHELDS) {
+        assert.ok(g.name && g.tagline, g.id);
+        assert.ok(g.games?.a && g.games?.b, `${g.id}: missing games.a / games.b`);
+        assert.ok(Array.isArray(g.how) && g.how.length > 0, `${g.id}: missing how[]`);
+        assert.ok(Array.isArray(g.still), `${g.id}: missing still[]`);
+        assert.equal(typeof g.create, 'function', `${g.id}: missing create()`);
+        assert.equal(typeof g.art, 'function', `${g.id}: missing art()`);
+        const art = g.art();
+        validateSvgMarkup(art.print, `${g.id}:print`);
+        assert.ok(art.segments && typeof art.segments === 'object', `${g.id}: missing art.segments`);
+        for (const [segId, markup] of Object.entries(art.segments)) {
+            validateSvgMarkup(markup, `${g.id}:seg:${segId}`);
+        }
+    }
+});
+
+test('tabletops satisfy metadata contracts and have valid SVG paths', () => {
+    assert.ok(TABLETOPS.length > 0);
+    assertUniqueIds(TABLETOPS, 'tabletops');
+    for (const g of TABLETOPS) {
+        assert.ok(g.name && g.tagline && g.scores, g.id);
+        assert.ok(g.like?.name && Number.isInteger(g.like?.year), `${g.id}: missing like`);
+        assert.ok(g.games?.a && g.games?.b, `${g.id}: missing games.a / games.b`);
+        assert.ok(Array.isArray(g.how) && g.how.length > 0, `${g.id}: missing how[]`);
+        assert.ok(Array.isArray(g.drops) && g.drops.length === 2, `${g.id}: drops must have 2 entries`);
+        assert.ok(Array.isArray(g.still) && g.still.length > 0, `${g.id}: missing still[]`);
+        assert.equal(typeof g.number, 'function', `${g.id}: missing number()`);
+        assert.equal(typeof g.places, 'function', `${g.id}: missing places()`);
+        assert.equal(typeof g.create, 'function', `${g.id}: missing create()`);
+        const places = g.places();
+        for (const [placeId, place] of Object.entries(places)) {
+            validatePathData(place.d, `${g.id}:place:${placeId}`);
+        }
+        if (g.games.duel) {
+            const duel = g.create({ mode: 'duel', rng: () => 0.5 });
+            assert.equal(typeof duel.control, 'function', `${g.id}: duel missing control()`);
+            assert.equal(typeof duel.message, 'string', `${g.id}: duel missing message`);
+        }
+    }
+});
+
+test('vectrex cartridges satisfy metadata contracts', () => {
+    assert.ok(VECTREX.length > 0);
+    assertUniqueIds(VECTREX, 'vectrex');
+    for (const g of VECTREX) {
+        assert.ok(g.name && g.tagline && g.scores, g.id);
+        assert.ok(g.like?.name && Number.isInteger(g.like?.year), `${g.id}: missing like`);
+        assert.ok(g.games?.a && g.games?.b, `${g.id}: missing games.a / games.b`);
+        assert.ok(Array.isArray(g.how) && g.how.length > 0, `${g.id}: missing how[]`);
+        assert.equal(typeof g.create, 'function', `${g.id}: missing create()`);
+        if (g.buttons !== undefined) {
+            assert.ok(Array.isArray(g.buttons) && g.buttons.length === 4 && g.buttons.every((b) => typeof b === 'string' && b.length > 0), `${g.id}: buttons must have 4 labels`);
+        }
+        if (g.prompt !== undefined) {
+            assert.ok(typeof g.prompt === 'string' && g.prompt.length > 0, `${g.id}: prompt must be non-empty string`);
+        }
+        if (g.overlay !== undefined) {
+            assert.ok(typeof g.overlay === 'string' && g.overlay.length > 0, `${g.id}: overlay must be non-empty string`);
+        }
+    }
+});

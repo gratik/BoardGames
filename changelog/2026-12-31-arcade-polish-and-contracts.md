@@ -1,0 +1,6 @@
+- New: Added optional local two-player Duel mode (arrow keys + Space vs A/D + F, plus split touch controls) to Corner Clash, Mist Match, and Rink Rivals (#102).
+- New: Added fast metadata contract and SVG path command-arity validation tests covering every handheld, tabletop, and Vectrex cartridge in `tests/handhelds/contracts.test.mjs` (#100).
+- Better: Expanded `Vectrex_PlaysOnAPhone` smoke coverage to verify every Vectrex cartridge loads, displays all four button labels, accepts input, pauses, and fits a phone viewport without errors (#100).
+- Better: Added per-cartridge Vectrex button labels, start prompts, translucent acetate color overlays (using `multiply` blend so the CRT stays deep black), subtle explosion/damage screen shake and hit-stop, wider HUD bezel padding, and fixed frame-1 invulnerability blinking so preview renders always show the player sprite (#101).
+- Fixed: Cleared lingering `shadowBlur` in `vectrex/vector.js`'s `clear()` so phosphor glow no longer washes out the black CRT background across frames (#101).
+- Better: Added a 3-attempt retry loop with backoff around GHCR container publishing in CI and documented `ASPNETCORE_ENVIRONMENT=Development` for preview rendering (#103).

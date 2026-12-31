@@ -35,6 +35,7 @@
 
 .screen-bezel {
     position: relative;
+    isolation: isolate;
     width: var(--display);
     margin: 1rem auto;
     padding: clamp(10px, 2vw, 22px);
@@ -55,10 +56,8 @@
 .glass, .overlay { position: absolute; inset: clamp(10px, 2vw, 22px); pointer-events: none; border-radius: 18% / 13%; }
 .overlay {
     z-index: 1;
-    background:
-        linear-gradient(180deg, transparent 0 9%, #f6b54d10 9% 20%, transparent 20% 55%, #7c4dff09 55% 74%, transparent 74%),
-        radial-gradient(ellipse at 50% 55%, #8b5cff0d, transparent 62%);
-    mix-blend-mode: screen;
+    background: transparent;
+    mix-blend-mode: multiply;
 }
 .glass {
     z-index: 2;

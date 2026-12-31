@@ -180,12 +180,101 @@ function places() {
     return all;
 }
 
+class MistMatchDuel extends Machine {
+    constructor(options) {
+        super(options);
+        this.points = [0, 0];
+        this.held = new Set();
+        this.resetRound();
+    }
+
+    resetRound() {
+        this.pos = [2, 4];
+        this.shots = [];
+        this.reload = [0, 0];
+        this.bursts = [];
+        this.rest = 0;
+        this.tie = false;
+        this.timers = {};
+    }
+
+    get message() {
+        const [a, b] = this.points;
+        return 'Blue ' + a + ' / Gold ' + b + (this.over
+            ? (a > b ? ' — Blue wins!' : ' — Gold wins!')
+            : this.rest && this.tie ? ' — Draw, replay the round.' : ' — First to 3');
+    }
+
+    control(action, down) {
+        if (!down) return this.held.delete(action);
+        if (this.held.has(action) || this.over) return;
+        this.held.add(action);
+        if (this.rest) return;
+        const i = Number(action.at(-1)) - 1;
+        if (action.startsWith('fire')) this.fire(i);
+        else { this.move(i); this.timers['step' + i] = 0; }
+    }
+
+    move(i) {
+        const dx = Number(this.held.has('right' + (i + 1))) - Number(this.held.has('left' + (i + 1)));
+        this.pos[i] = Math.max(0, Math.min(LANES - 1, this.pos[i] + dx));
+    }
+
+    fire(i) {
+        if (this.reload[i] > 0) return;
+        this.reload[i] = 440;
+        this.shots.push({ i, x: this.pos[i], y: i ? 0 : ROWS - 1, age: 0 });
+        this.sounds.push('shot');
+    }
+
+    update(ms) {
+        if (this.over) return;
+        this.bursts = this.bursts.map((b) => ({ ...b, left: b.left - ms })).filter((b) => b.left > 0);
+        if (this.rest) {
+            this.rest -= ms;
+            if (this.rest <= 0) this.resetRound();
+            return;
+        }
+        for (const i of [0, 1]) {
+            this.every('step' + i, 130, ms, () => this.move(i));
+            this.reload[i] = Math.max(0, this.reload[i] - ms);
+            if (this.held.has('fire' + (i + 1))) this.fire(i);
+        }
+        const hits = new Set();
+        this.shots = this.shots.filter((s) => {
+            s.age += ms;
+            const steps = Math.floor(s.age / 90);
+            s.y = s.i ? steps : ROWS - 1 - steps;
+            if (steps < ROWS - 1) return true;
+            if (this.pos[1 - s.i] === s.x) hits.add(s.i);
+            return false;
+        });
+        if (!hits.size) return;
+        this.tie = hits.size === 2;
+        if (!this.tie) for (const i of hits) this.points[i]++;
+        this.rest = 800;
+        this.over = this.points.includes(3);
+        this.sounds.push(this.over ? 'over' : 'home');
+    }
+
+    lit() {
+        return [
+            'bench',
+            `sprayer-${this.pos[0]}`,
+            `rival-${this.pos[1]}`,
+            ...this.shots.map((s) => `${s.i ? 'bee' : 'mist'}-${s.x}-${s.y}`),
+            ...this.bursts.map((b) => `burst-${b.x}-${b.y}`),
+        ];
+    }
+}
+
 export default {
     id: 'mist-match',
     name: 'Mist Match',
     tagline: 'Spray back the greenhouse bees and out-duel the rival across the canopy.',
     like: { name: 'Donkey Kong 3', year: 1984 },
     how: [
+        'Duel is for two players on one device. Blue uses the arrows and Space; Gold uses A, D and F. First to three hits wins. Simultaneous hits draw the round.',
         'Use the joystick left and right to line up your cyan sprayer below incoming amber bees.',
         'Press Fire to send green mist clouds up to clear bees and tag the red rival sprayer.',
         'Don’t let a bee reach the bottom bench.',
@@ -194,7 +283,7 @@ export default {
     ],
     drops: ['Fan', 'clears every bee on screen'],
     scores: 'Bee cleared 100. Rival hit 160. Fan clear 80 each. Wave bonus 280. Extra life at 1,000.',
-    games: { a: 'Skill 1', b: 'Skill 2' },
+    games: { a: 'Skill 1', b: 'Skill 2', duel: 'Duel' },
     digits: 5,
     number: (n) => number(n, 5),
     still: [
@@ -202,6 +291,6 @@ export default {
         'bee-2-1', 'bee-4-2', 'bee-5-1', 'mist-2-2',
         'can-0', 'can-1', 'life-0', 'life-1',
     ],
-    create: (options) => new MistMatch(options),
+    create: (options) => options.mode === 'duel' ? new MistMatchDuel(options) : new MistMatch(options),
     places,
 };

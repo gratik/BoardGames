@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, VectorGame, wrap, dist, drawBox, drawRing, drawHud } from '../arcade.js';
+import { WIDTH, HEIGHT, VectorGame, wrap, dist, drawBox, drawRing, drawHud, isBlinking } from '../arcade.js';
 
 export class FuelConvoy extends VectorGame {
     constructor(opts) { super(opts); this.restart(); }
@@ -103,7 +103,7 @@ export class FuelConvoy extends VectorGame {
             if (r.carrying) v.stroke([[r.x, r.y], [r.carrying.x, r.carrying.y]], false, 0.7);
         }
         for (const b of this.bullets) v.stroke([[b.x - 3, b.y], [b.x + 3, b.y]], false, 1);
-        if (!(this.invulnerable > 0 && Math.floor(this.invulnerable / 100) % 2)) {
+        if (!isBlinking(this)) {
             v.at(this.x, this.y, this.angle, () => v.stroke([[11, 0], [-7, -7], [-3, 0], [-7, 7]], true, 1.15));
         }
         this.drawBursts(v);
@@ -115,7 +115,9 @@ export default {
     id: 'fuel-convoy', name: 'Fuel Convoy',
     tagline: 'Guard six center fuel canisters before towing raiders drag them away.',
     like: { name: 'Rip Off', year: 1982 },
-    overlay: 'rgba(102, 168, 255, 0.08)',
+    overlay: 'rgba(102, 168, 255, 0.14)',
+    buttons: ['Start', 'Snap', 'Thrust', 'Fire'],
+    prompt: 'Protect the fuel.',
     games: { a: 'Defend', b: 'Swarm' },
     how: ['Turn with the stick, thrust with Button 3 or Up, fire with Button 4.', 'Button 2 cuts every active tow line.', 'Losing all six fuel canisters ends the run.'],
     scores: 'Raider 160. Wave cleared 300. Extra life at 10,000.',

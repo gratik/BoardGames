@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, VectorGame, clamp, dist, drawRing, drawHud } from '../arcade.js';
+import { WIDTH, HEIGHT, VectorGame, clamp, dist, drawRing, drawHud, isBlinking } from '../arcade.js';
 
 const WALLS = [
     [100, 120, 100, 220], [260, 120, 260, 220],
@@ -124,7 +124,7 @@ export class MazeGuard extends VectorGame {
         drawRing(v, this.orb.x, this.orb.y, 9, 8, this.elapsed / 120, 1.1);
         for (const b of this.bullets) v.stroke([[b.x - 3, b.y], [b.x + 3, b.y]], false, 1);
         for (const b of this.es) drawRing(v, b.x, b.y, 2.5, 4, 0, 0.9);
-        if (!(this.invulnerable > 0 && Math.floor(this.invulnerable / 100) % 2)) {
+        if (!isBlinking(this)) {
             v.stroke([[this.x, this.y - 10], [this.x + 7, this.y + 8], [this.x, this.y + 3], [this.x - 7, this.y + 8]], true, 1.15);
         }
         this.drawBursts(v);
@@ -136,7 +136,9 @@ export default {
     id: 'maze-guard', name: 'Maze Guard',
     tagline: 'Outshoot patrol robots inside electrified rooms and evade the bouncing sentry orb.',
     like: { name: 'Berzerk', year: 1982 },
-    overlay: 'rgba(86, 240, 255, 0.08)',
+    overlay: 'rgba(86, 240, 255, 0.14)',
+    buttons: ['Start', 'Clear', 'Move', 'Fire'],
+    prompt: 'Clear the room.',
     games: { a: 'Room 1', b: 'Alert' },
     how: ['Move with the stick; avoid the electrified walls.', 'Button 4 fires in your facing direction.', 'Button 2 clears enemy bolts.'],
     scores: 'Robot 150. Room cleared 350. Extra life at 10,000.',

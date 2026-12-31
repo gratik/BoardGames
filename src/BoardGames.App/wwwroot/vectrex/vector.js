@@ -30,6 +30,8 @@ export class Vector {
     clear(full = false) {
         const { pen } = this;
         pen.setTransform(1, 0, 0, 1, 0, 0);
+        pen.shadowBlur = 0;
+        pen.shadowColor = 'transparent';
         pen.fillStyle = full ? '#010604' : '#01060458';
         pen.fillRect(0, 0, this.canvas.width, this.canvas.height);
     }
@@ -99,7 +101,10 @@ export class Vector {
     show(game, state) {
         this.clear();
         const { pen } = this;
-        pen.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+        const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const sxShake = !reduceMotion && game.shakeTimer > 0 ? (Math.random() - 0.5) * game.shake * 2 : 0;
+        const syShake = !reduceMotion && game.shakeTimer > 0 ? (Math.random() - 0.5) * game.shake * 2 : 0;
+        pen.setTransform(this.scale, 0, 0, this.scale, sxShake * this.scale, syShake * this.scale);
         pen.lineJoin = 'round';
         pen.lineCap = 'round';
 
@@ -133,7 +138,8 @@ export class Vector {
             });
             this.stroke(points, false, .9);
         }
-        this.ship(game.ship, game.thrustHeld || game.stickThrust > 0, game.invulnerable > 0 && Math.floor(game.invulnerable / 100) % 2);
+        const shipBlinking = game.invulnerable > 0 && game.elapsed > 150 && Math.floor(game.invulnerable / 100) % 2 === 1;
+        this.ship(game.ship, game.thrustHeld || game.stickThrust > 0, shipBlinking);
 
         this.text(String(game.score).padStart(6, '0'), 18, 24, 12);
         this.text(`FIELD ${game.field}`, WIDTH - 18, 24, 10, 'right');

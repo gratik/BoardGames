@@ -105,10 +105,22 @@ jobs:
           SDK_CONTAINER_REGISTRY_PWORD: ${{ secrets.GITHUB_TOKEN }}
         run: |
           owner="${GITHUB_REPOSITORY_OWNER,,}"
-          dotnet publish src/BoardGames.App -c Release -t:PublishContainer \
-            -p:ContainerRegistry=ghcr.io \
-            -p:ContainerRepository="$owner/boardgames" \
-            -p:ContainerImageTags='"${{ github.sha }};latest"'
+          for attempt in 1 2 3; do
+            echo "Publishing container image (attempt $attempt/3)..."
+            if dotnet publish src/BoardGames.App -c Release -t:PublishContainer \
+              -p:ContainerRegistry=ghcr.io \
+              -p:ContainerRepository="$owner/boardgames" \
+              -p:ContainerImageTags='"${{ github.sha }};latest"'; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              wait=$((attempt * 10))
+              echo "::warning::Container publish attempt $attempt failed; retrying in ${wait}s..."
+              sleep "$wait"
+            fi
+          done
+          echo "::error::Container publish failed after 3 attempts"
+          exit 1
 
       - uses: azure/login@v3
         with:

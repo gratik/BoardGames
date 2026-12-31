@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, VectorGame, wrap, dist, drawRing, drawHud } from '../arcade.js';
+import { WIDTH, HEIGHT, VectorGame, wrap, dist, drawRing, drawHud, isBlinking } from '../arcade.js';
 
 export class SunDrift extends VectorGame {
     constructor(opts) { super(opts); this.restart(); }
@@ -84,7 +84,7 @@ export class SunDrift extends VectorGame {
         for (const p of this.pods) drawRing(v, p.x, p.y, 7, 4, this.elapsed / 180, 1);
         for (const f of this.foes) v.stroke([[f.x - 10, f.y - 6], [f.x + 10, f.y], [f.x - 10, f.y + 6]], true, 1);
         for (const b of this.bullets) v.stroke([[b.x - 2, b.y], [b.x + 2, b.y]], false, 1);
-        if (!(this.invulnerable > 0 && Math.floor(this.invulnerable / 100) % 2)) {
+        if (!isBlinking(this)) {
             v.at(this.x, this.y, this.angle, () => v.stroke([[10, 0], [-7, -6], [-3, 0], [-7, 6]], true, 1.15));
         }
         this.drawBursts(v);
@@ -96,7 +96,9 @@ export default {
     id: 'sun-drift', name: 'Sun Drift',
     tagline: 'Orbit a glowing star, rescue stranded pods, and clear hostile fighters.',
     like: { name: 'Solar Quest', year: 1982 },
-    overlay: 'rgba(255, 216, 89, 0.08)',
+    overlay: 'rgba(255, 216, 89, 0.14)',
+    buttons: ['Start', 'Nova', 'Thrust', 'Fire'],
+    prompt: 'Clear the orbit.',
     games: { a: 'Orbit', b: 'Flare' },
     how: ['Turn with the stick, thrust with Button 3 or Up, fire with Button 4.', 'Button 2 fires a close-range nova pulse.', 'Stay clear of the central star while rescuing every diamond pod.'],
     scores: 'Fighter 160. Pod rescued 300. Wave cleared 400. Extra life at 10,000.',

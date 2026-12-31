@@ -237,14 +237,24 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
             await page.Locator($"body[data-lit*={second}]").WaitForAsync();
             await page.Keyboard.PressAsync("p");
             await page.Locator("body[data-state=paused]").WaitForAsync();
-            if (game.Id == "high-noon-lane")
+            if (game.Id is "high-noon-lane" or "corner-clash" or "mist-match" or "rink-rivals")
             {
                 await page.Locator("#game-duel").TapAsync();
-                await page.Keyboard.PressAsync("ArrowRight");
-                await page.Locator("[data-action=left2]").TapAsync();
-                await page.Clock.RunForAsync(32);
-                await page.Locator("body[data-lit~=gunslinger-2-4][data-lit~=bandit-6-0]").WaitForAsync();
-                Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"));
+                await page.Locator("body[data-duel]").WaitForAsync();
+                if (game.Id == "high-noon-lane")
+                {
+                    await page.Keyboard.PressAsync("ArrowRight");
+                    await page.Locator("[data-action=left2]").TapAsync();
+                    await page.Clock.RunForAsync(32);
+                    await page.Locator("body[data-lit~=gunslinger-2-4][data-lit~=bandit-6-0]").WaitForAsync();
+                }
+                else
+                {
+                    await page.Keyboard.PressAsync("ArrowRight");
+                    await page.Locator("[data-action=left2]").TapAsync();
+                    await page.Clock.RunForAsync(32);
+                }
+                Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"), $"{game.Name} duel");
             }
             await page.Clock.ResumeAsync();
         }
@@ -267,22 +277,39 @@ public sealed class BoardSmokeTests(ITestOutputHelper output) : IAsyncLifetime
         var errors = new List<string>();
         page.PageError += (_, e) => errors.Add(e);
         page.Console += (_, m) => { if (m.Type == "error") errors.Add(m.Text); };
-        var game = BoardGames.App.Core.Handhelds.HandheldCatalog.Vectrex[0];
-        await page.GotoAsync($"{_baseUrl}/{game.Url}");
-        await page.Locator("body[data-state=demo][data-vector]").WaitForAsync();
-        Assert.Equal(game.Name, await page.Locator("#name").InnerTextAsync());
-        Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"), game.Name);
-        await page.Locator("#game-a").TapAsync();
-        await page.Locator("body[data-state=playing]").WaitForAsync();
-        const string position = "document.body.dataset.vector.split(':').slice(3, 5).join(':')";
-        var before = await page.EvaluateAsync<string>("() => " + position);
-        await page.Locator("#button-3").DispatchEventAsync("pointerdown", new { pointerId = 1, pointerType = "touch" });
-        await page.Locator("#button-3.is-down").WaitForAsync();
-        await page.WaitForFunctionAsync("before => " + position + " !== before", before);
-        await page.Locator("#button-3").DispatchEventAsync("pointerup", new { pointerId = 1, pointerType = "touch" });
-        await page.WaitForFunctionAsync("() => !document.querySelector('#button-3')?.classList.contains('is-down')");
-        await page.Locator("#pause").TapAsync();
-        await page.Locator("body[data-state=paused]").WaitForAsync();
+        foreach (var game in BoardGames.App.Core.Handhelds.HandheldCatalog.Vectrex)
+        {
+            await page.GotoAsync($"{_baseUrl}/{game.Url}");
+            await page.Locator("body[data-state=demo][data-vector]").WaitForAsync();
+            Assert.Equal(game.Name, await page.Locator("#name").InnerTextAsync());
+            Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= innerWidth"), game.Name);
+            for (int b = 1; b <= 4; b++)
+            {
+                var label = (await page.Locator($"#button-{b} span").InnerTextAsync()).Trim();
+                Assert.False(string.IsNullOrWhiteSpace(label), $"{game.Name}: button {b} label is empty");
+            }
+            await page.Locator("#game-a").TapAsync();
+            await page.Locator("body[data-state=playing]").WaitForAsync();
+            if (game.Id == "star-sapper")
+            {
+                const string position = "document.body.dataset.vector.split(':').slice(3, 5).join(':')";
+                var before = await page.EvaluateAsync<string>("() => " + position);
+                await page.Locator("#button-3").DispatchEventAsync("pointerdown", new { pointerId = 1, pointerType = "touch" });
+                await page.Locator("#button-3.is-down").WaitForAsync();
+                await page.WaitForFunctionAsync("before => " + position + " !== before", before);
+                await page.Locator("#button-3").DispatchEventAsync("pointerup", new { pointerId = 1, pointerType = "touch" });
+                await page.WaitForFunctionAsync("() => !document.querySelector('#button-3')?.classList.contains('is-down')");
+            }
+            else
+            {
+                await page.Locator("#button-4").DispatchEventAsync("pointerdown", new { pointerId = 1, pointerType = "touch" });
+                await page.Locator("#button-4.is-down").WaitForAsync();
+                await page.WaitForTimeoutAsync(80);
+                await page.Locator("#button-4").DispatchEventAsync("pointerup", new { pointerId = 1, pointerType = "touch" });
+            }
+            await page.Locator("#pause").TapAsync();
+            await page.Locator("body[data-state=paused]").WaitForAsync();
+        }
         Assert.Empty(errors);
     }
 

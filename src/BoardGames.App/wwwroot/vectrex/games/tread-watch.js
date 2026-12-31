@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, VectorGame, clamp, wrap, dist, drawBox, drawRing, drawHud } from '../arcade.js';
+import { WIDTH, HEIGHT, VectorGame, clamp, wrap, dist, drawBox, drawRing, drawHud, isBlinking } from '../arcade.js';
 
 const BLOCKS = [
     { x: 95, y: 150, w: 56, h: 36 },
@@ -118,7 +118,7 @@ export class TreadWatch extends VectorGame {
         }
         for (const b of this.bullets) v.stroke([[b.x - 3, b.y], [b.x + 3, b.y]], false, 1);
         for (const b of this.es) drawRing(v, b.x, b.y, 3, 4, 0, 0.9);
-        if (!(this.invulnerable > 0 && Math.floor(this.invulnerable / 100) % 2)) {
+        if (!isBlinking(this)) {
             v.at(this.x, this.y, this.angle, () => {
                 v.stroke([[-9, -7], [8, -7], [8, 7], [-9, 7], [-9, -7]], true, 1.15);
                 v.stroke([[0, 0], [15, 0]], false, 1.15);
@@ -133,7 +133,9 @@ export default {
     id: 'tread-watch', name: 'Tread Watch',
     tagline: 'Outflank raiding jeeps and gunships between glowing town blocks.',
     like: { name: 'Armor Attack', year: 1982 },
-    overlay: 'rgba(255, 179, 71, 0.08)',
+    overlay: 'rgba(255, 179, 71, 0.14)',
+    buttons: ['Start', 'Clear', 'Drive', 'Fire'],
+    prompt: 'Hold the blocks.',
     games: { a: 'Skirmish', b: 'Siege' },
     how: ['Turn with the stick and hold Button 3 or Up to drive.', 'Button 4 fires straight ahead.', 'Button 2 clears incoming enemy shells.'],
     scores: 'Jeep 200. Gunship 400. Wave cleared 300. Bonus tank at 10,000.',

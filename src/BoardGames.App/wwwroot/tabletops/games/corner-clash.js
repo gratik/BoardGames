@@ -168,12 +168,98 @@ function places() {
     return all;
 }
 
+class CornerClashDuel extends Machine {
+    constructor(options) {
+        super(options);
+        this.points = [0, 0];
+        this.held = new Set();
+        this.resetRound();
+    }
+
+    resetRound() {
+        this.pos = [1, 3];
+        this.reload = [0, 0];
+        this.strike = [0, 0];
+        this.bursts = [];
+        this.rest = 0;
+        this.tie = false;
+        this.timers = {};
+    }
+
+    get message() {
+        const [a, b] = this.points;
+        return 'Blue ' + a + ' / Gold ' + b + (this.over
+            ? (a > b ? ' — Blue wins!' : ' — Gold wins!')
+            : this.rest && this.tie ? ' — Double hit, replay the round.' : ' — First to 3');
+    }
+
+    control(action, down) {
+        if (!down) return this.held.delete(action);
+        if (this.held.has(action) || this.over) return;
+        this.held.add(action);
+        if (this.rest) return;
+        const i = Number(action.at(-1)) - 1;
+        if (action.startsWith('fire')) this.swing(i);
+        else { this.move(i); this.timers['step' + i] = 0; }
+    }
+
+    move(i) {
+        const dx = Number(this.held.has('right' + (i + 1))) - Number(this.held.has('left' + (i + 1)));
+        this.pos[i] = Math.max(0, Math.min(LANES - 1, this.pos[i] + dx));
+    }
+
+    swing(i) {
+        if (this.reload[i] > 0) return;
+        this.reload[i] = 420;
+        this.strike[i] = 170;
+        this.sounds.push('shot');
+    }
+
+    update(ms) {
+        if (this.over) return;
+        this.bursts = this.bursts.map((b) => ({ ...b, left: b.left - ms })).filter((b) => b.left > 0);
+        if (this.rest) {
+            this.rest -= ms;
+            if (this.rest <= 0) this.resetRound();
+            return;
+        }
+        for (const i of [0, 1]) {
+            this.every('step' + i, 130, ms, () => this.move(i));
+            this.reload[i] = Math.max(0, this.reload[i] - ms);
+            this.strike[i] = Math.max(0, this.strike[i] - ms);
+            if (this.held.has('fire' + (i + 1))) this.swing(i);
+        }
+        const hits = new Set();
+        if (this.strike[0] > 0 && this.pos[0] === this.pos[1]) hits.add(0);
+        if (this.strike[1] > 0 && this.pos[1] === this.pos[0]) hits.add(1);
+        if (!hits.size) return;
+        this.tie = hits.size === 2;
+        if (!this.tie) for (const i of hits) this.points[i]++;
+        this.bursts.push({ x: this.pos[hits.has(0) ? 1 : 0], y: hits.has(0) ? 0 : 1, left: 450 });
+        this.rest = 800;
+        this.over = this.points.includes(3);
+        this.sounds.push(this.over ? 'over' : 'home');
+    }
+
+    lit() {
+        return [
+            'ring',
+            `p1-${this.pos[0]}`,
+            `p2-${this.pos[1]}`,
+            ...(this.strike[0] > 0 ? [`hit-${this.pos[0]}`] : []),
+            ...(this.strike[1] > 0 ? [`swing-${this.pos[1]}`] : []),
+            ...this.bursts.map((b) => `burst-${b.x}-${b.y}`),
+        ];
+    }
+}
+
 export default {
     id: 'corner-clash',
     name: 'Corner Clash',
     tagline: 'Slip past rival punches, guard the counter, and claim the glowing ring.',
     like: { name: 'Boxing', year: 1984 },
     how: [
+        'Duel is for two players on one device. Blue uses the arrows and Space; Gold uses A, D and F. First to three hits wins. Simultaneous hits draw the round.',
         'Use the joystick left and right to circle the ring.',
         'Step aside from the amber windup before the red punch lands.',
         'Press Fire to throw a fast green jab; landing it during a windup scores a double-damage counter.',
@@ -182,7 +268,7 @@ export default {
     ],
     drops: ['Guard', 'shields against punches'],
     scores: 'Jab 120. Counter 210. Knockout 420+. Extra life at 1,000.',
-    games: { a: 'Skill 1', b: 'Skill 2' },
+    games: { a: 'Skill 1', b: 'Skill 2', duel: 'Duel' },
     digits: 5,
     number: (n) => number(n, 5),
     still: [
@@ -190,6 +276,6 @@ export default {
         'hp-0', 'hp-1', 'hp-2', 'hp-3', 'hp-4',
         'shieldpip-0', 'shieldpip-1', 'life-0', 'life-1',
     ],
-    create: (options) => new CornerClash(options),
+    create: (options) => options.mode === 'duel' ? new CornerClashDuel(options) : new CornerClash(options),
     places,
 };

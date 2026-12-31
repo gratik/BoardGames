@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, VectorGame, clamp, drawBox, drawHud } from '../arcade.js';
+import { WIDTH, HEIGHT, VectorGame, clamp, drawBox, drawHud, isBlinking } from '../arcade.js';
 
 export class ApexVector extends VectorGame {
     constructor(opts) { super(opts); this.restart(); }
@@ -63,7 +63,7 @@ export class ApexVector extends VectorGame {
             drawBox(v, sx, sy, 10 + p * 34, 8 + p * 24, 1);
         }
         const px = WIDTH / 2 + this.x * 130;
-        if (!(this.invulnerable > 0 && Math.floor(this.invulnerable / 100) % 2)) {
+        if (!isBlinking(this)) {
             drawBox(v, px, this.y, 44, 24, 1.2);
             v.stroke([[px - 18, this.y - 12], [px - 12, this.y - 22], [px + 12, this.y - 22], [px + 18, this.y - 12]], false, 1);
         }
@@ -76,7 +76,9 @@ export default {
     id: 'apex-vector', name: 'Apex Vector',
     tagline: 'Race down a glowing vector highway and weave through oncoming traffic.',
     like: { name: 'Hyperchase', year: 1982 },
-    overlay: 'rgba(77, 232, 255, 0.08)',
+    overlay: 'rgba(77, 232, 255, 0.14)',
+    buttons: ['Start', 'Brake', 'Gas', 'Boost'],
+    prompt: 'Hit the apex.',
     games: { a: 'Cruise', b: 'Grand Prix' },
     how: ['Steer left and right with the stick.', 'Hold Button 3 or Up to accelerate.', 'Button 2 brakes sharply into tight gaps.'],
     scores: 'Car passed 60. Distance bonus every stretch. Extra life at 10,000.',

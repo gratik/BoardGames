@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, VectorGame, clamp, dist, drawBox, drawRing, drawHud } from '../arcade.js';
+import { WIDTH, HEIGHT, VectorGame, clamp, dist, drawBox, drawRing, drawHud, isBlinking } from '../arcade.js';
 
 export class IronYard extends VectorGame {
     constructor(opts) { super(opts); this.restart(); }
@@ -69,7 +69,7 @@ export class IronYard extends VectorGame {
             drawBox(v, d.x, d.y, 18, 18, 1);
             v.stroke([[d.x - 10, d.y - 9], [d.x + 10, d.y + 9]], false, 0.7);
         }
-        if (!(this.invulnerable > 0 && Math.floor(this.invulnerable / 100) % 2)) {
+        if (!isBlinking(this)) {
             drawRing(v, this.x, this.y, 10, 6, this.elapsed / 150, 1.15);
             v.stroke([[this.x, this.y - 14], [this.x, this.y + 14]], false, 1);
         }
@@ -82,7 +82,9 @@ export default {
     id: 'iron-yard', name: 'Iron Yard',
     tagline: 'Weave past rushing tacklers and break through for a hundred-yard touchdown.',
     like: { name: 'Blitz!', year: 1982 },
-    overlay: 'rgba(107, 255, 149, 0.08)',
+    overlay: 'rgba(107, 255, 149, 0.14)',
+    buttons: ['Start', 'Dash', 'Run', 'Dash'],
+    prompt: 'Reach the end zone.',
     games: { a: 'Kickoff', b: 'Pro' },
     how: ['Dodge tacklers with the stick.', 'Button 4 or Button 2 dashes forward.', 'Reach 100 yards for a touchdown bonus.'],
     scores: '10 yards passed 50. Touchdown 500. Extra life at 10,000.',

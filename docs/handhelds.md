@@ -77,6 +77,11 @@ same order as `vectrex/games.js`. The shared `render-handhelds.mjs` script makes
 
 1. `games/your-game.js`, as `flying-lessons.js` (or `beaver-bridge.js` for four corners): a class with `beatMs`, `beat`, `button`, `restart`, `lit` and `advise`, an `art()` and the facts (name, plate colour, how to play, `still` for the card's picture).
 2. Add it to `games.js` and, in the same order, to `Core/Handhelds/HandheldCatalog.cs` with the same words.
-3. Picture: run the app, then `tools/render-previews/render-handhelds.mjs`.
-4. `node --test tests/handhelds/*.test.mjs`. It covers every game listed. Then try it by hand on a phone.
+3. Picture: run the app in Development mode (so static assets aren't fingerprinted and dynamic `import('/handhelds/games.js')` resolves), then run `tools/render-previews/render-handhelds.mjs`. For example in PowerShell:
+   ```powershell
+   $env:ASPNETCORE_ENVIRONMENT = "Development"
+   node tools/render-previews/render-handhelds.mjs
+   ```
+   Outputs are written to `src/BoardGames.App/wwwroot/images/previews/handhelds/<id>.webp` (shared by handhelds, tabletops, and Vectrex).
+4. `node --test tests/handhelds/*.test.mjs`. It covers every game listed, including metadata contracts and SVG path validation. Then try it by hand on a phone.
 5. A changelog file, and move it from the backlog to `completed.md`.

@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, VectorGame, clamp, dist, drawBox, drawRing, drawHud } from '../arcade.js';
+import { WIDTH, HEIGHT, VectorGame, clamp, dist, drawBox, drawRing, drawHud, isBlinking } from '../arcade.js';
 
 export class ReactorCore extends VectorGame {
     constructor(opts) { super(opts); this.restart(); }
@@ -85,7 +85,7 @@ export class ReactorCore extends VectorGame {
         if (this.armed) v.text(`OUT ${Math.ceil(this.fuse / 1000)}`, WIDTH / 2, HEIGHT / 2 + 4, 10, 'center');
         for (const g of this.guards) drawBox(v, g.x, g.y, 16, 16, 1);
         for (const b of this.bullets) v.stroke([[b.x - 3, b.y], [b.x + 3, b.y]], false, 1);
-        if (!(this.invulnerable > 0 && Math.floor(this.invulnerable / 100) % 2)) {
+        if (!isBlinking(this)) {
             v.at(this.x, this.y, this.angle, () => v.stroke([[10, 0], [-8, -6], [-4, 0], [-8, 6]], true, 1.15));
         }
         this.drawBursts(v);
@@ -97,7 +97,9 @@ export default {
     id: 'reactor-core', name: 'Reactor Core',
     tagline: 'Fight into the core chamber, arm the charge, and escape before detonation.',
     like: { name: 'Cosmic Chasm', year: 1982 },
-    overlay: 'rgba(255, 126, 103, 0.08)',
+    overlay: 'rgba(255, 126, 103, 0.14)',
+    buttons: ['Start', 'Arm', 'Thrust', 'Fire'],
+    prompt: 'Arm the core.',
     games: { a: 'Breach', b: 'Overload' },
     how: ['Turn with the stick and thrust with Button 3 or Up.', 'Button 4 destroys chamber guards.', 'Fly into the core (or press Button 2) to arm it, then reach the bottom exit before time expires.'],
     scores: 'Guard 180. Core armed 250. Escape 600. Extra life at 10,000.',
