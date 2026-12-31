@@ -1,0 +1,249 @@
+/* Retro Tech OS Word & Logic Solitaires desk-utility shell. */
+:root {
+    --lg-panel: #161b28;
+    --lg-card: #1d2436;
+    --lg-border: #334155;
+    --lg-accent: #5ff5e4;
+    --lg-amber: #fbbf24;
+    --lg-danger: #f87171;
+    --lg-text: #eef2ff;
+    --lg-muted: #94a3b8;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #1b2438 0%, #0d111a 74%);
+    color: var(--lg-text);
+    font-family: var(--font, system-ui, sans-serif);
+}
+
+.lg-shell {
+    width: min(100%, 640px);
+    margin: 0 auto;
+    padding: 1rem;
+    border-radius: 18px;
+    border: 2px solid #3f4f6b;
+    background: linear-gradient(180deg, #1d2536 0%, #131824 100%);
+    box-shadow: 0 22px 52px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.lg-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--lg-border);
+}
+
+.lg-head h1 {
+    margin: 0;
+    font: 800 1.35rem var(--font-display, system-ui, sans-serif);
+    color: var(--lg-accent);
+    letter-spacing: 0.04em;
+}
+
+.lg-stats {
+    display: flex;
+    gap: 0.5rem;
+    font: 700 0.78rem ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.lg-pill {
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--lg-border);
+    background: #0f1420;
+    color: var(--lg-amber);
+}
+
+.lg-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0.75rem 0;
+}
+
+.lg-btn {
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 0.42rem 0.85rem;
+    background: #232d42;
+    color: var(--lg-text);
+    font: 700 0.8rem ui-monospace, SFMono-Regular, Consolas, monospace;
+    cursor: pointer;
+}
+.lg-btn:hover:not(:disabled) { background: #2f3c57; }
+.lg-btn[aria-pressed="true"],
+.lg-btn.primary {
+    background: var(--lg-accent);
+    color: #071b1a;
+    border-color: var(--lg-accent);
+}
+.lg-btn:disabled { opacity: 0.45; cursor: default; }
+
+.lg-stage {
+    min-height: 320px;
+    padding: 0.9rem;
+    border-radius: 12px;
+    border: 1px solid var(--lg-border);
+    background: #0f1420;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.75rem;
+}
+
+.lg-status {
+    text-align: center;
+    margin: 0.75rem 0 0;
+    min-height: 1.4em;
+    font: 700 0.9rem ui-monospace, SFMono-Regular, Consolas, monospace;
+    color: var(--lg-amber);
+}
+
+/* Word games */
+.lg-word-slots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    font: 800 1.65rem ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.lg-slot {
+    width: 2rem;
+    height: 2.5rem;
+    display: grid;
+    place-items: center;
+    border-bottom: 3px solid var(--lg-accent);
+    background: rgba(95, 245, 228, 0.06);
+    border-radius: 6px 6px 0 0;
+}
+.lg-kbd {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(34px, 1fr));
+    width: 100%;
+    gap: 0.3rem;
+}
+.lg-key {
+    min-height: 36px;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    background: #1e293b;
+    color: #f8fafc;
+    font: 800 0.85rem ui-monospace, SFMono-Regular, Consolas, monospace;
+    cursor: pointer;
+}
+.lg-key:hover:not(:disabled) { background: #334155; }
+.lg-key.hit { background: #14532d; border-color: #22c55e; color: #bbf7d0; }
+.lg-key.miss { background: #450a0a; border-color: #7f1d1d; color: #fca5a5; opacity: 0.55; }
+.lg-key:disabled { cursor: default; }
+
+/* Anagram tiles */
+.lg-tile-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
+.lg-tile {
+    width: 2.6rem;
+    height: 2.6rem;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    border: 2px solid var(--lg-amber);
+    background: linear-gradient(180deg, #fef3c7, #d97706);
+    color: #291503;
+    font: 900 1.25rem ui-monospace, SFMono-Regular, Consolas, monospace;
+    cursor: pointer;
+}
+.lg-tile.used { opacity: 0.28; }
+.lg-input {
+    padding: 0.5rem 0.8rem;
+    border-radius: 8px;
+    border: 2px solid var(--lg-border);
+    background: #0b0f18;
+    color: #fff;
+    font: 800 1.15rem ui-monospace, SFMono-Regular, Consolas, monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    text-align: center;
+    width: min(100%, 260px);
+}
+
+/* Sudoku & Kakuro grids */
+.lg-grid {
+    display: grid;
+    gap: 1px;
+    background: #475569;
+    border: 3px solid var(--lg-accent);
+    border-radius: 8px;
+    overflow: hidden;
+    user-select: none;
+}
+.lg-cell {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    padding: 0;
+    background: #131a29;
+    color: #e2e8f0;
+    font: 800 1.05rem ui-monospace, SFMono-Regular, Consolas, monospace;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+.lg-cell.given { background: #1e293b; color: #93c5fd; cursor: default; }
+.lg-cell.selected { background: #1f4f5c; box-shadow: inset 0 0 0 2px var(--lg-accent); }
+.lg-cell.bad { background: #5c1919; color: #fecaca; }
+.lg-cell.clue {
+    background: #0b0f18;
+    color: #fbbf24;
+    font-size: 0.62rem;
+    line-height: 1;
+    cursor: default;
+    position: relative;
+}
+.lg-cell.box-r { border-right: 2px solid #94a3b8; }
+.lg-cell.box-b { border-bottom: 2px solid #94a3b8; }
+.lg-numpad {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem;
+}
+.lg-numpad button {
+    min-width: 38px;
+    min-height: 38px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #f8fafc;
+    font: 800 0.95rem ui-monospace, SFMono-Regular, Consolas, monospace;
+    cursor: pointer;
+}
+.lg-numpad button:hover { background: #334155; }
+
+/* Pipe Circuit */
+.lg-pipes {
+    display: grid;
+    gap: 2px;
+    padding: 6px;
+    border-radius: 10px;
+    border: 2px solid #334155;
+    background: #0b1019;
+}
+.lg-pipe-btn {
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 1px solid #1e293b;
+    border-radius: 6px;
+    background: #111827;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+.lg-pipe-btn svg { width: 100%; height: 100%; }
+
+@media (max-width: 480px) {
+    .lg-cell { width: 32px; height: 32px; font-size: 0.9rem; }
+    .lg-pipe-btn { width: 42px; height: 42px; }
+}

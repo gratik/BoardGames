@@ -17,6 +17,7 @@ export const GAME = {
     tagline: 'Work twin electromechanical flippers, light pop bumpers, drop targets, and ring the brass chime reels.',
     games: { a: '3-Ball', b: '2x Bonus' },
     labels: { left: 'Left Flip', fire: 'Plunge', right: 'Right Flip' },
+    is3D: true,
     how: [
         'Press Launch / Space to plunge the steel ball onto the table.',
         'Work Left (← / Z) and Right (→ / /) flippers to keep the ball alive.',

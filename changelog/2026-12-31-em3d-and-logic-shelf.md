@@ -1,0 +1,2 @@
+- New: Added the **Word & Logic Solitaires** shelf (`wwwroot/logic/`) with 5 games — **Hangman**, **Anagrams & Jumble**, **Sudoku (6×6 & 9×9)**, **Kakuro**, and **Pipe Circuit** — integrated into the unified lobby, Command Palette, Arcade Cabinet, and manual/history guides (**283 games total**).
+- New: Upgraded **Skee-Roll**, **Bumper Table**, and **Air Track** to full 3D Babylon.js WebGL (`skee3d.js`, `bumper3d.js`, `airtrack3d.js`) with 3 camera views each (`V` key or camera pill), bezel-level pointer forwarding, automatic 2D fallback, and refreshed live 3D previews.

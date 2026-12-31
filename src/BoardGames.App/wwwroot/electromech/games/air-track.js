@@ -11,6 +11,7 @@ export const GAME = {
     tagline: 'Slide your brass mallet across the cushion table, bank shots past the AI or a friend, first to 7.',
     games: { a: 'vs AI', b: '2P Local' },
     labels: { left: '◀ Slide', fire: 'Serve', right: 'Slide ▶' },
+    is3D: true,
     how: [
         'Defend the lower goal slot against the fast-gliding puck.',
         'Move with Left/Right (or mouse/touch) and smash bank shots past the upper striker!',

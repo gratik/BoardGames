@@ -114,6 +114,10 @@
                                 @onclick='() => JumpArcade("electromech")'>
                             <b>EM</b><span>@HandheldCatalog.Electromech.Count</span>
                         </button>
+                        <button type="button" class="counter-btn counter-logic @(_arcadeFilter == "logic" ? "is-active" : null)"
+                                @onclick='() => JumpArcade("logic")'>
+                            <b>LOG</b><span>@HandheldCatalog.Logic.Count</span>
+                        </button>
                     </div>
                 </div>
 
@@ -286,6 +290,10 @@
                             @onclick='() => ToggleArcadeFilter("electromech")'>
                         Electromech <span class="lobby-chip-count">@HandheldCatalog.Electromech.Count(FitsArcade)</span>
                     </button>
+                    <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "logic" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "logic" ? "true" : "false")"
+                            @onclick='() => ToggleArcadeFilter("logic")'>
+                        Word &amp; logic <span class="lobby-chip-count">@HandheldCatalog.Logic.Count(FitsArcade)</span>
+                    </button>
                 </div>
             </div>
 
@@ -376,7 +384,7 @@
                     <a class="lobby-card lobby-card-arcade" href="@arcade.Url" target="@(OnPickArcade.HasDelegate ? null : "_top")"
                        @onclick="() => OpenArcadeAsync(arcade)"
                        @onclick:preventDefault="OnPickArcade.HasDelegate"
-                       style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : arcade.Folder == "electromech" ? 28 : 38)"
+                       style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : arcade.Folder == "electromech" ? 28 : arcade.Folder == "logic" ? 185 : 38)"
                        aria-label="@($"Play {arcade.Name} ({arcade.KindLabel})")">
                         <span class="lobby-card-art" aria-hidden="true">
                             <img class="lobby-card-preview" src="@arcade.Picture" loading="lazy" decoding="async" alt="" />

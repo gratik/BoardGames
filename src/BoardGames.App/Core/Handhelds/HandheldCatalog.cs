@@ -19,6 +19,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "tabletops" => "VFD",
         "vectrex" => "Vector",
         "electromech" => "EM",
+        "logic" => "Logic",
         _ => "LCD",
     };
 
@@ -28,6 +29,7 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
         "tabletops" => "Tabletop",
         "vectrex" => "Vector console",
         "electromech" => "Electromechanical",
+        "logic" => "Word & logic",
         _ => "Handheld",
     };
 
@@ -194,7 +196,17 @@ public static class HandheldCatalog
         new("air-track", "Air Track", "Slide your brass mallet across the cushion table, bank shots past the AI or a friend, first to 7.", "electromech"),
     ];
 
-    /// <summary>All electronic games across handhelds, tabletops, Vectrex vector consoles, and electromechanical cabinets.</summary>
+    /// <summary>Word &amp; logic desk solitaires (Hangman, Anagrams, Sudoku, Kakuro, Pipe Circuit).</summary>
+    public static IReadOnlyList<Handheld> Logic { get; } =
+    [
+        new("hangman", "Hangman", "Guess the hidden word before the chalk figure completes across five curated topic packs.", "logic"),
+        new("anagrams", "Anagrams & Jumble", "Unscramble brass letter tiles to solve quick word clues and build your streak.", "logic"),
+        new("sudoku", "Sudoku", "Fill every row, column, and sub-box with unique digits — choose 6×6 Quick or 9×9 Classic.", "logic"),
+        new("kakuro", "Kakuro", "Fill every row and column using digits 1–9 with no repeats to hit every amber sum clue.", "logic"),
+        new("pipe-circuit", "Pipe Circuit", "Rotate phosphor copper segments until every terminal lights up from the central power core.", "logic"),
+    ];
+
+    /// <summary>All electronic games across handhelds, tabletops, Vectrex vector consoles, electromechanical cabinets, and word &amp; logic solitaires.</summary>
     public static IReadOnlyList<Handheld> Every { get; } =
-        [.. All, .. Tabletops, .. Vectrex, .. Electromech];
+        [.. All, .. Tabletops, .. Vectrex, .. Electromech, .. Logic];
 }

@@ -168,6 +168,28 @@ public static class ArcadeGuideCatalog
                 "Bank shots across the cushioned air table past the AI or a local friend—first to 7 goals wins.",
                 ["← / → or pointer controls Player 1 (bottom green mallet).", "In 2P Local mode, A / D controls Player 2 (top red mallet).", "Use angled side-rail bank shots to beat the defending striker."]),
 
+            // ── 5 Word & Logic Solitaires ────────────────────────────────────
+            Build("hangman", "Hangman", 1894, "Word & Logic Solitaires", "Traditional Parlour Game (Victorian Britain)",
+                "First documented in Alice Bertha Gomme's 1894 *Traditional Games of England, Scotland, and Ireland* under 'Birds, Beasts and Fishes', Hangman turned simple letter deduction into a timeless pocket and classroom classic.",
+                "Deduce the hidden word across five topic packs before running out of tries.",
+                ["Click/tap letters on the A–Z keyboard or type directly.", "Use Hint to reveal one hidden letter."]),
+            Build("anagrams", "Word Jumble", 1954, "Word & Logic Solitaires", "Martin Naydel (Newspaper Syndicate, 1954)",
+                "While anagrams date back to ancient Greece, the daily scrambled-word newspaper puzzle was formalized by comic artist Martin Naydel in 1954 as *Scramble* (later *Jumble*), pairing scrambled tiles with quick wit clues.",
+                "Rearrange the golden letter tiles to uncover the hidden word.",
+                ["Tap tiles or type your guess directly.", "Press Enter or Check to submit; Shuffle rearranges tiles."]),
+            Build("sudoku", "Number Place / Sudoku", 1979, "Word & Logic Solitaires", "Howard Garns (Dell Magazines, 1979)",
+                "Invented in 1979 by retired Indiana architect Howard Garns as *Number Place* in Dell Pencil Puzzles & Word Games, the 9×9 Latin-square logic puzzle exploded worldwide after Nikoli named it *Sudoku* in 1984 Japan.",
+                "Fill every row, column, and sub-box with unique digits 1–6 or 1–9.",
+                ["Click an empty square, then press digits 1–9.", "Duplicate conflicts highlight red immediately; Backspace clears."]),
+            Build("kakuro", "Cross Sums / Kakuro", 1950, "Word & Logic Solitaires", "Jacob E. Orleans (Dell Magazines, c. 1950)",
+                "Appearing in Dell Magazines around 1950 as *Cross Sums* and popularized in Japan by Nikoli under the name *Kakuro*, this arithmetic crossword challenges players to hit exact row and column sums with zero repeated digits.",
+                "Match every amber row and column clue using unique digits.",
+                ["Click any blank square and press digits 1–9.", "Red highlights mark duplicate digits inside the same run."]),
+            Build("pipe-circuit", "Netwalk / Pipe Logic", 1996, "Word & Logic Solitaires", "Classic Terminal Logic Puzzle (1996)",
+                "Popularized on 1990s desktop UNIX/Linux terminals as *Netwalk* and *Pipe Mania* variants, rotating spanning-tree tile puzzles turn pure graph connectivity into crisp, tactile spatial deduction.",
+                "Rotate copper pipe tiles until every square on the board lights up from the central power core.",
+                ["Click/tap any tile to rotate it 90° clockwise.", "Connected tiles glow bright cyan-emerald; Hint snaps one tile."]),
+
             // ── 43 LCD Handhelds (Game & Watch era + extras) ─────────────────
             Build("flying-lessons", "Fire", 1980, "LCD Handheld · Silver/Wide Screen", "Nintendo (Gunpei Yokoi)",
                 "Originally released in July 1980 as part of Nintendo's pioneering Game & Watch Silver series, Fire challenged players to bounce falling residents from a burning building into an ambulance across three beats. Its tight timing formula defined pocket LCD gaming.",

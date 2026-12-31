@@ -15,9 +15,6 @@ The [24 December review](rules-review-2026-12-24.md) covered 96 games. The [fixe
 
 ## Improvements
 
-- [ ] [#190](https://github.com/gratik/BoardGames/issues/190) **3D Babylon.js Skee-Roll alley cabinet** — Full 3D boardwalk alley roller with perspective maple lane, cork hump, recessed target hood pockets, wire cage, and rolling resin balls.
-- [ ] [#191](https://github.com/gratik/BoardGames/issues/191) **3D Babylon.js Bumper Table pinball** — Full 3D 1960s Gottlieb EM pinball table with tilted glass, stainless rails, domed pop bumpers, slingshots, and cream/red flippers.
-- [ ] [#192](https://github.com/gratik/BoardGames/issues/192) **3D Babylon.js Air Track hockey table** — Full 3D 1972 Brunswick air hockey table with aluminum rails, black corner caps, perforated ice deck, ridged mallets, and crimson puck.
 - [ ] [#48](https://github.com/gratik/BoardGames/issues/48) **Four-suit Spider** — Medium wins about one deal in eight (504 of 4,000 on deals 30001–34000). What didn't help enough: twice the search (8 of 60), and on 28 December 2026 tuning every weight of its judgement by trial (532 of the same 4,000, no more than chance). Weighing cards that lie in the wrong place made it worse. A paired Medium trial on four-suit deals 600–679 on 30 December rejected doubling the completed-run reward from 400 to 800 (wins 15 → 14, runs 142 → 138). On 31 December 2026 a paired 400-deal trial (`600–999`) tested a common-random-numbers 6-sample pre-deal rollout (no hidden-card peeking) and rejected it: wins fell from 54 to 48 and runs cleared from 516 to 464 (experiment reverted).
 - [ ] [#49](https://github.com/gratik/BoardGames/issues/49) **First playtest.** Give new players three tasks without coaching. Find a short game for three, learn the first turn, then switch games and recover the first one. Record where they hesitate, whether the first move succeeds and whether they choose another round. Use that feedback to revisit the ranking. Printable facilitator sheet: [playtest-sheet.md](playtest-sheet.md).
 - All 54 suite polish, security, SEO/PWA, Command Palette, Arcade Cabinet, UI/accessibility, 3D PBR, testing, and documentation improvements recorded on 2026-12-31 ([`#105`–`#158`](https://github.com/gratik/BoardGames/issues?q=is%3Aissue+in%3Atitle+%5BBacklog%5D)) are complete and recorded in [completed.md](completed.md).
@@ -93,12 +90,8 @@ Added on 2026-12-31 for consideration; **nothing here is to be built until appro
 - [ ] [#167](https://github.com/gratik/BoardGames/issues/167) **Star Grid** *(Star Battle-style)* — Place N stars per row, column, and region without touching.
 - [ ] [#168](https://github.com/gratik/BoardGames/issues/168) **Creek Crossing** *(original roll-and-write)* — Dice-drafting valley & bridge sketch game.
 
-### Word & Logic Solitaires *(fits the Retro Tech OS shell natively)*
-- [ ] [#169](https://github.com/gratik/BoardGames/issues/169) **Hangman** — Classic word guessing with topic packs, hints, and optional 2P word-setting.
-- [ ] [#170](https://github.com/gratik/BoardGames/issues/170) **Anagrams & Jumble** — Letter-unscrambling ladder with zen/timed modes, streaks, and daily puzzles.
-- [ ] [#171](https://github.com/gratik/BoardGames/issues/171) **Sudoku (6×6 & 9×9)** — Unique-solution grids with pencil marks, conflict highlighting, and hints.
-- [ ] [#172](https://github.com/gratik/BoardGames/issues/172) **Kakuro** — Cross-sum logic grid combining crossword clues with unique digits.
-- [ ] [#173](https://github.com/gratik/BoardGames/issues/173) **Pipe Circuit** *(original rotating-tile logic)* — Rotate copper/phosphor segments until every node lights up.
+### Word & Logic Solitaires *(new standalone desk-utility shelf: `wwwroot/logic/`)*
+All 5 Word & Logic Solitaires (`#169`–`#173`) are **complete** and recorded in [completed.md](completed.md).
 
 ### Electromechanical & Coin-Op Arcade *(new standalone cabinet shelf: `wwwroot/electromech/`)*
 All 10 electromechanical & coin-op cabinets (`#174`–`#178` and `#184`–`#188`) are **complete** and recorded in [completed.md](completed.md).

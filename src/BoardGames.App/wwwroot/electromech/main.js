@@ -248,38 +248,47 @@ function setup() {
         bindButton('#btn-drop-xy', 'fire');
     }
 
-    if (machine.is3D && (machine.id === 'claw-crane' || machine.id === 'penny-pusher')) {
-        const loader = machine.id === 'penny-pusher'
-            ? import('./penny3d.js').then((m) => m.mountPenny3D($('.em-bezel')))
-            : import('./claw3d.js').then((m) => m.mountClaw3D($('.em-bezel')));
-        loader
-            .then((renderer) => {
-                claw3d = renderer;
-                canvas.hidden = true;
-                window.dispatchEvent(new Event('resize'));
-                const camBtn = $('#btn-cam');
-                camBtn.hidden = false;
-                camBtn.textContent = `🎥 ${claw3d.cameraName}`;
-                camBtn.addEventListener('click', () => {
-                    camBtn.textContent = `🎥 ${claw3d.cycleCamera()}`;
-                });
-            })
-            .catch(() => { /* Graceful 2D fallback if WebGL is unavailable */ });
+    if (machine.is3D) {
+        const loaders = {
+            'claw-crane': () => import('./claw3d.js').then((m) => m.mountClaw3D($('.em-bezel'))),
+            'penny-pusher': () => import('./penny3d.js').then((m) => m.mountPenny3D($('.em-bezel'))),
+            'skee-roll': () => import('./skee3d.js').then((m) => m.mountSkee3D($('.em-bezel'))),
+            'bumper-table': () => import('./bumper3d.js').then((m) => m.mountBumper3D($('.em-bezel'))),
+            'air-track': () => import('./airtrack3d.js').then((m) => m.mountAirTrack3D($('.em-bezel'))),
+        };
+        const loader = loaders[machine.id]?.();
+        if (loader) {
+            loader
+                .then((renderer) => {
+                    claw3d = renderer;
+                    canvas.hidden = true;
+                    window.dispatchEvent(new Event('resize'));
+                    const camBtn = $('#btn-cam');
+                    camBtn.hidden = false;
+                    camBtn.textContent = `🎥 ${claw3d.cameraName}`;
+                    camBtn.addEventListener('click', () => {
+                        camBtn.textContent = `🎥 ${claw3d.cycleCamera()}`;
+                    });
+                })
+                .catch(() => { /* Graceful 2D fallback if WebGL is unavailable */ });
+        }
     }
 
+    const bezel = $('.em-bezel');
     const pointCoords = (e) => {
-        const r = canvas.getBoundingClientRect();
+        const r = bezel.getBoundingClientRect();
         return [
             Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)),
             Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)),
         ];
     };
-    canvas.addEventListener('pointermove', (e) => {
-        if (state !== 'playing') return;
+    bezel.addEventListener('pointermove', (e) => {
+        if (state !== 'playing' || e.target.closest('button')) return;
         const [nx, ny] = pointCoords(e);
         game?.pointer?.(nx, ny, e.buttons > 0, 'move');
     });
-    canvas.addEventListener('pointerdown', (e) => {
+    bezel.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
         e.preventDefault();
         if (state === 'demo') { start('a'); return; }
         if (state === 'over') { start(mode); return; }
@@ -287,8 +296,8 @@ function setup() {
         const [nx, ny] = pointCoords(e);
         game?.pointer?.(nx, ny, true, 'down');
     });
-    canvas.addEventListener('pointerup', (e) => {
-        if (state !== 'playing') return;
+    bezel.addEventListener('pointerup', (e) => {
+        if (state !== 'playing' || e.target.closest('button')) return;
         const [nx, ny] = pointCoords(e);
         game?.pointer?.(nx, ny, false, 'up');
     });

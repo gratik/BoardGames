@@ -19,6 +19,7 @@ export const GAME = {
     tagline: 'Roll wooden balls up the curved alley into concentric brass rings and corner 100 cups.',
     games: { a: '9-Ball', b: '60s Rush' },
     labels: { left: 'Aim ◀', fire: 'Hold & Roll', right: 'Aim ▶' },
+    is3D: true,
     how: [
         'Aim across the lane with Left/Right or by moving over the alley.',
         'Hold Launch (or Space / mouse button) to build ramp power, then release to roll.',
