@@ -172,7 +172,29 @@ public class GameLobbyTests : BunitContext
         Assert.Equal(pool.Count, Showing());
 
         cut.Find(".lobby-clear").Click();
-        Assert.Equal(GameCatalog.All.Count, Showing());
+        Assert.Equal(GameCatalog.All.Count + BoardGames.App.Core.Handhelds.HandheldCatalog.Every.Count, Showing());
+    }
+
+    [Fact]
+    public void UnifiedSearchAndArcadeChips_FilterBoardAndElectronicGamesTogether()
+    {
+        var cut = Render<GameLobby>();
+        int Showing() => cut.FindAll(".lobby-card-wrap").Count(c => !c.HasAttribute("hidden"));
+
+        cut.FindAll(".lobby-chip").Single(c => c.TextContent.Trim().StartsWith("Vector console")).Click();
+        Assert.Equal(BoardGames.App.Core.Handhelds.HandheldCatalog.Vectrex.Count, Showing());
+
+        cut.FindAll(".lobby-chip").Single(c => c.TextContent.Trim().StartsWith("All ")).Click();
+        cut.Find(".lobby-trait").Change("2");
+        Assert.All(BoardGames.App.Core.Handhelds.HandheldCatalog.DuelIds, id =>
+            Assert.Contains(cut.FindAll(".lobby-card-wrap-arcade").Where(c => !c.HasAttribute("hidden")),
+                w => w.InnerHtml.Contains($"game={id}")));
+        Assert.Equal(5, cut.FindAll(".lobby-card-wrap-arcade").Count(c => !c.HasAttribute("hidden")));
+
+        cut.Find(".lobby-search input").Input("apex highway");
+        cut.Find(".lobby-trait").Change("0");
+        Assert.Equal(1, Showing());
+        Assert.Contains("Apex Vector", cut.Find(".lobby-card-wrap:not([hidden]) .lobby-card-name").TextContent);
     }
 
     [Fact]

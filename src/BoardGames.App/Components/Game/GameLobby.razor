@@ -1,11 +1,12 @@
 @using BoardGames.App.Components.Game.Rendering
+@using BoardGames.App.Core.Handhelds
 @using BoardGames.App.Core.Personalities
 @* The start screen: a card for every game in the catalog. The current game's card says
    "Continue" when it has moves to come back to. *@
 <section class="lobby" aria-labelledby="lobby-title">
     <header class="lobby-hero">
         <h1 id="lobby-title" class="lobby-title">Pick a game</h1>
-        <p class="lobby-subtitle">@GameCatalog.All.Count board and card games, against the computer or a friend.</p>
+        <p class="lobby-subtitle">@TotalCount games to play: @GameCatalog.All.Count board &amp; card games plus @HandheldCatalog.Every.Count handheld, tabletop &amp; vector games.</p>
     </header>
 
     @* One short row, so the games themselves show without scrolling. *@
@@ -160,12 +161,12 @@
             <div class="lobby-find">
             <label class="lobby-search">
                 <Icon Name="search" Size="18" />
-                <input type="search" placeholder="@($"Search {GameCatalog.All.Count} games")" aria-label="Search games"
+                <input type="search" placeholder="@($"Search {TotalCount} games")" aria-label="Search games"
                        @bind="_query" @bind:event="oninput" />
             </label>
             @if (OnSurprise.HasDelegate)
             {
-                <button class="lobby-surprise" disabled="@(!GameCatalog.All.Any(Shown))" @onclick="SurpriseAsync"
+                <button class="lobby-surprise" disabled="@(ShownCount == 0)" @onclick="SurpriseAsync"
                         title="Pick a game for me, from the ones showing">🎲 Surprise me</button>
             }
             </div>
@@ -194,23 +195,44 @@
                 </select>
                 @if (Filtered)
                 {
-                    <button class="lobby-clear" @onclick="ClearFilters">Clear · @GameCatalog.All.Count(Shown) @(GameCatalog.All.Count(Shown) == 1 ? "game" : "games")</button>
+                    <button class="lobby-clear" @onclick="ClearFilters">Clear · @ShownCount @(ShownCount == 1 ? "game" : "games")</button>
                 }
             </div>
             <div class="lobby-chips" role="group" aria-label="Kinds of game">
-                <button class="lobby-chip @(_category is null ? "is-active" : null)" aria-pressed="@(_category is null ? "true" : "false")"
-                        @onclick="() => _category = null">All</button>
+                <button class="lobby-chip @(_category is null && _arcadeFilter is null ? "is-active" : null)" aria-pressed="@(_category is null && _arcadeFilter is null ? "true" : "false")"
+                        @onclick="() => { _category = null; _arcadeFilter = null; _arcadePick = null; }">All <span class="lobby-chip-count">@TotalMatchingCount</span></button>
                 @foreach (var category in GameCategories.All)
                 {
                     var kind = category;
                     <button class="lobby-chip @(_category == kind ? "is-active" : null)" aria-pressed="@(_category == kind ? "true" : "false")"
-                            @onclick="() => _category = _category == kind ? null : kind">
+                            @onclick="() => { _arcadeFilter = null; _arcadePick = null; _category = _category == kind ? null : kind; }">
                         @GameCategories.Name(kind) <span class="lobby-chip-count">@GameCatalog.All.Count(g => GameCategories.For(g.Type) == kind && Fits(g))</span>
                     </button>
                 }
+                <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "handhelds" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "handhelds" ? "true" : "false")"
+                        @onclick='() => ToggleArcadeFilter("handhelds")'>
+                    Handhelds <span class="lobby-chip-count">@HandheldCatalog.All.Count(FitsArcade)</span>
+                </button>
+                <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "tabletops" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "tabletops" ? "true" : "false")"
+                        @onclick='() => ToggleArcadeFilter("tabletops")'>
+                    Tabletops <span class="lobby-chip-count">@HandheldCatalog.Tabletops.Count(FitsArcade)</span>
+                </button>
+                <button class="lobby-chip lobby-chip-arcade @(_arcadeFilter == "vectrex" ? "is-active" : null)" aria-pressed="@(_arcadeFilter == "vectrex" ? "true" : "false")"
+                        @onclick='() => ToggleArcadeFilter("vectrex")'>
+                    Vector console <span class="lobby-chip-count">@HandheldCatalog.Vectrex.Count(FitsArcade)</span>
+                </button>
             </div>
         </div>
-        @if (Local is not null && _pick is { } pick && Shown(pick))
+        @if (_arcadePick is { } arcadePick && ShownArcade(arcadePick))
+        {
+            <div class="pick" role="status">
+                <strong>@arcadePick.Name · @(arcadePick.SupportsTwoPlayers ? "1–2 players" : "Solo") · about 5 min · @arcadePick.KindLabel</strong>
+                <p>@arcadePick.Tagline</p>
+                <a class="btn btn-primary btn-sm" href="@arcadePick.Url" target="_top">Play</a>
+                <button class="btn btn-ghost btn-sm" @onclick="SurpriseArcade">Pick again</button>
+            </div>
+        }
+        else if (Local is not null && _pick is { } pick && Shown(pick))
         {
             var v = LobbyVariant(pick);
             <div class="pick" role="status">
@@ -226,7 +248,7 @@
                 <button class="btn btn-ghost btn-sm" @onclick="Surprise">Pick again</button>
             </div>
         }
-        @if (!GameCatalog.All.Any(Shown))
+        @if (ShownCount == 0)
         {
             <p class="lobby-no-match" role="status">No games match@(_query.Length > 0 ? $" “{_query}” with these choices" : " all of these choices").
                 <button class="btn btn-link" @onclick="ClearFilters">Show all games</button></p>
@@ -287,6 +309,25 @@
             }
             </div>
         }
+        @foreach (var arcade in HandheldCatalog.Every)
+        {
+            bool shown = ShownArcade(arcade);
+            <div class="lobby-card-wrap lobby-card-wrap-arcade" hidden="@(!shown)">
+                <a class="lobby-card lobby-card-arcade" href="@arcade.Url" target="_top"
+                   style="--card-hue:@(arcade.Folder == "vectrex" ? 150 : arcade.Folder == "tabletops" ? 215 : 38)"
+                   aria-label="@($"Play {arcade.Name} ({arcade.KindLabel})")">
+                    <span class="lobby-card-art" aria-hidden="true">
+                        <img class="lobby-card-preview" src="@arcade.Picture" loading="lazy" decoding="async" alt="" />
+                        <span class="lobby-format-badge lobby-format-@arcade.Folder">@arcade.BadgeLabel</span>
+                    </span>
+                    <span class="lobby-card-body">
+                        <span class="lobby-card-name">@arcade.Name</span>
+                        <span class="lobby-card-tagline">@arcade.Tagline</span>
+                        <small class="estimate">@(arcade.SupportsTwoPlayers ? "1–2 players" : "Solo") · ~5 min · @arcade.KindLabel</small>
+                    </span>
+                </a>
+            </div>
+        }
     </div>
 
     @if (ShowTransfer)
@@ -326,20 +367,52 @@
 
     private string _query = "";
     private GameCategory? _category;
+    private string? _arcadeFilter;
 
     private GameEase? _ease;
 
+    private int TotalCount => GameCatalog.All.Count + HandheldCatalog.Every.Count;
+    private int TotalMatchingCount => GameCatalog.All.Count(Fits) + HandheldCatalog.Every.Count(FitsArcade);
+    private int ShownCount => GameCatalog.All.Count(Shown) + HandheldCatalog.Every.Count(ShownArcade);
+
     private bool Shown(GameDescriptor game) =>
-        (_category is null || GameCategories.For(game.Type) == _category)
+        _arcadeFilter is null
+        && (_category is null || GameCategories.For(game.Type) == _category)
         && Fits(game);
 
-    private bool Filtered => _seats != 0 || _time != 0 || _query.Length > 0 || _category is not null || _ease is not null;
+    private bool FitsArcade(Handheld h) =>
+        (_seats == 0 || _seats == 1 || (_seats == 2 && h.SupportsTwoPlayers))
+        && (_ease is null || _ease == GameEase.Easy)
+        && h.Matches(_query);
+
+    private bool ShownArcade(Handheld h) =>
+        _category is null
+        && (_arcadeFilter is null || h.Folder == _arcadeFilter)
+        && FitsArcade(h);
+
+    private bool Filtered => _seats != 0 || _time != 0 || _query.Length > 0 || _category is not null || _arcadeFilter is not null || _ease is not null;
+
+    private void ToggleArcadeFilter(string folder)
+    {
+        _category = null;
+        _pick = null;
+        _arcadePick = null;
+        _arcadeFilter = _arcadeFilter == folder ? null : folder;
+    }
 
     /// <summary>With a group size or time chosen, the suggestion shows here, set up to fit them; otherwise the start dialog offers it.</summary>
     private Task SurpriseAsync()
     {
+        var boardOptions = GameCatalog.All.Where(Shown).ToList();
+        var arcadeOptions = HandheldCatalog.Every.Where(ShownArcade).ToList();
+        if (boardOptions.Count == 0 && arcadeOptions.Count > 0)
+        {
+            SurpriseArcade();
+            return Task.CompletedTask;
+        }
+        _arcadePick = null;
         if (Local is null || (_seats == 0 && _time == 0))
-            return OnSurprise.InvokeAsync(GameCatalog.All.Where(Shown).Select(g => g.Type).ToList());
+            return OnSurprise.InvokeAsync(boardOptions.Select(g => g.Type).ToList());
         Surprise();
         return Task.CompletedTask;
     }
@@ -347,6 +420,7 @@
     [Parameter] public BoardGames.App.ViewModels.HomeViewModel? Local { get; set; }
     private int _seats, _time;
     private GameDescriptor? _pick;
+    private Handheld? _arcadePick;
     private int LobbyVariant(GameDescriptor g)
     {
         int v = PlayOptions.VariantFor(g,_time);
@@ -362,9 +436,18 @@
         ? Local.PickTableAsync(g.Type,_seats,LobbyVariant(g)) : OnPick.InvokeAsync(g.Type);
     private void Surprise()
     {
+        _arcadePick = null;
         var options = GameCatalog.All.Where(Shown).ToList();
         if (options.Count > 1 && _pick != null) options.Remove(_pick);
         if (options.Count > 0) _pick = options[Random.Shared.Next(options.Count)];
+    }
+
+    private void SurpriseArcade()
+    {
+        _pick = null;
+        var options = HandheldCatalog.Every.Where(ShownArcade).ToList();
+        if (options.Count > 1 && _arcadePick != null) options.Remove(_arcadePick);
+        if (options.Count > 0) _arcadePick = options[Random.Shared.Next(options.Count)];
     }
 
 
@@ -372,9 +455,11 @@
     {
         _query = "";
         _category = null;
+        _arcadeFilter = null;
         _ease = null;
         _seats = _time = 0;
         _pick = null;
+        _arcadePick = null;
     }
 
     [Inject] private IServiceProvider Services { get; set; } = default!;

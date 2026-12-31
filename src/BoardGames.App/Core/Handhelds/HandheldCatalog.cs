@@ -9,6 +9,48 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
     public string Url => $"{Folder}/index.html?game={Id}";
 
     public string Picture => $"images/previews/handhelds/{Id}.webp";
+
+    /// <summary>Whether two people can play locally in Duel mode.</summary>
+    public bool SupportsTwoPlayers => HandheldCatalog.DuelIds.Contains(Id);
+
+    /// <summary>Short badge shown on cards in the unified lobby.</summary>
+    public string BadgeLabel => Folder switch
+    {
+        "tabletops" => "VFD",
+        "vectrex" => "Vector",
+        _ => "LCD",
+    };
+
+    /// <summary>Human-readable machine family label.</summary>
+    public string KindLabel => Folder switch
+    {
+        "tabletops" => "Tabletop",
+        "vectrex" => "Vector console",
+        _ => "Handheld",
+    };
+
+    /// <summary>Search across name, tagline, machine family, and helpful keywords (case/accent insensitive).</summary>
+    public bool Matches(string? query)
+    {
+        if (string.IsNullOrWhiteSpace(query)) return true;
+        string extra = SupportsTwoPlayers ? "2 player duel versus" : "solo";
+        string keywords = Folder switch
+        {
+            "tabletops" => "tabletop vfd arcade",
+            "vectrex" => "vectrex vector console arcade",
+            _ => "handheld lcd pocket arcade",
+        };
+        string haystack = Fold($"{Name} {Tagline} {KindLabel} {BadgeLabel} {keywords} {extra}");
+        return query.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .All(word => haystack.Contains(Fold(word), StringComparison.Ordinal));
+    }
+
+    private static string Fold(string text)
+    {
+        var decomposed = text.Normalize(System.Text.NormalizationForm.FormD);
+        var kept = decomposed.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark);
+        return new string(kept.ToArray()).ToLowerInvariant();
+    }
 }
 
 /// <summary>
@@ -17,6 +59,16 @@ public sealed record Handheld(string Id, string Name, string Tagline, string Fol
 /// </summary>
 public static class HandheldCatalog
 {
+    /// <summary>Electronic games that include a local two-player Duel mode.</summary>
+    public static IReadOnlySet<string> DuelIds { get; } = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "pie-noon",
+        "high-noon-lane",
+        "corner-clash",
+        "mist-match",
+        "rink-rivals",
+    };
+
     public static IReadOnlyList<Handheld> All { get; } =
     [
         new("flying-lessons", "Flying Lessons", "Two badgers, one blanket and a nest full of owlets who can’t fly yet."),
@@ -122,4 +174,8 @@ public static class HandheldCatalog
         new("rail-rush", "Rail Rush", "Bank down twin stereo coaster rails and duck beneath overhead steel beams.", "vectrex"),
         new("trench-escape", "Trench Escape", "Thread a spinning hexagonal shaft and shatter closing bulkhead gates.", "vectrex"),
     ];
+
+    /// <summary>All electronic games across handhelds, tabletops, and Vectrex-style vector consoles.</summary>
+    public static IReadOnlyList<Handheld> Every { get; } =
+        [.. All, .. Tabletops, .. Vectrex];
 }

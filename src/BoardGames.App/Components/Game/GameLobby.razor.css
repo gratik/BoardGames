@@ -159,6 +159,38 @@
     color: var(--text-secondary);
 }
 
+.lobby-card-arcade {
+    text-decoration: none;
+}
+
+.lobby-format-badge {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.55rem;
+    z-index: 1;
+    padding: 0.16rem 0.52rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(10, 14, 24, 0.72);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+.lobby-format-vectrex { background: rgba(12, 54, 42, 0.82); border-color: rgba(112, 255, 198, 0.48); color: #a8ffd2; }
+.lobby-format-tabletops { background: rgba(15, 28, 56, 0.84); border-color: rgba(118, 210, 255, 0.48); color: #a6e3ff; }
+.lobby-format-handhelds { background: rgba(58, 42, 16, 0.82); border-color: rgba(255, 218, 128, 0.48); color: #ffe9ad; }
+
+.lobby-chip-arcade {
+    border-style: dashed;
+}
+.lobby-chip-arcade.is-active {
+    border-style: solid;
+}
+
 .lobby-badge {
     position: absolute;
     top: 0.6rem;

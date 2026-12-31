@@ -56,4 +56,15 @@ public class HandheldCatalogTests
         var duplicates = byHash.Where(g => g.Count() > 1).Select(g => string.Join(", ", g.Select(x => x.Item1))).ToList();
         Assert.True(duplicates.Count == 0, $"Duplicate arcade previews: {string.Join(" | ", duplicates)}");
     }
+
+    [Fact]
+    public void UnifiedCatalogSearch_AndDuelMetadata_AreAccurate()
+    {
+        Assert.Equal(HandheldCatalog.All.Count + HandheldCatalog.Tabletops.Count + HandheldCatalog.Vectrex.Count, HandheldCatalog.Every.Count);
+        var duels = HandheldCatalog.Every.Where(g => g.SupportsTwoPlayers).Select(g => g.Id).OrderBy(x => x).ToArray();
+        Assert.Equal(["corner-clash", "high-noon-lane", "mist-match", "pie-noon", "rink-rivals"], duels);
+        Assert.Contains(HandheldCatalog.Every, g => g.Id == "apex-vector" && g.Matches("vectrex race"));
+        Assert.Contains(HandheldCatalog.Every, g => g.Id == "pie-noon" && g.Matches("duel"));
+        Assert.DoesNotContain(HandheldCatalog.Every, g => g.Id == "star-sapper" && g.Matches("handheld"));
+    }
 }

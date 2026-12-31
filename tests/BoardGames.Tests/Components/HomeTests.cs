@@ -126,7 +126,7 @@ public class HomeTests : BunitContext
         SetupServices();
         var cut = Render<Home>();
 
-        Assert.Equal(GameCatalog.All.Count, cut.FindAll(".lobby-card").Count);
+        Assert.Equal(GameCatalog.All.Count + BoardGames.App.Core.Handhelds.HandheldCatalog.Every.Count, cut.FindAll(".lobby-card").Count);
         Assert.Empty(cut.FindAll("button.cell"));
         Assert.Empty(cut.FindAll(".lobby-badge"));
     }
