@@ -187,7 +187,7 @@ public static class HandheldCatalog
         new("bumper-table", "Bumper Table", "Work twin electromechanical flippers, light pop bumpers, drop targets, and ring the brass chime reels.", "electromech"),
         new("claw-crane", "Claw Crane", "Line up the overhead brass gantry, drop the swinging claw, and carry prizes to the drop chute.", "electromech"),
         new("mole-patrol", "Mole Patrol", "Whack brass-collar moles as the cam speeds up—bonk golden moles and dodge red bobbers!", "electromech"),
-        new("penny-pusher", "Penny Pusher", "Time brass coin drops behind the moving pusher shelf and cascade prize discs over the ledge.", "electromech"),
+        new("penny-pusher", "Penny Pusher", "Two-tier British 2p falls: beat the cash target before your starting bag runs out.", "electromech"),
         new("bagatelle-brass", "Bagatelle Brass", "Pull the spring plunger and bank glass marbles around the arch into numbered brass scoring cups.", "electromech"),
         new("fortune-wheel", "Fortune Wheel", "Spin the weighted brass-peg wheel past the leather flapper and build your jackpot multiplier.", "electromech"),
         new("gallery-shot", "Gallery Shot", "Track moving tin ducks, spinning bullseyes, and the hinged brass bell across the 1950s gallery.", "electromech"),

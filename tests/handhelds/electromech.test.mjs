@@ -77,15 +77,49 @@ test('mole-patrol spawns moles, scores whacks, and ends on 45s rush', () => {
     assert.equal(g.over, true);
 });
 
-test('penny-pusher drops coins, nudges shelf, and ends after payout cycle', () => {
+test('penny-pusher uses two tiers, contact-only pushing, side loss slots, and bag target', () => {
     const g = byId('penny-pusher').create({ mode: 'a', rng: deterministicRng(13) });
-    assert.equal(g.coinsLeft, 20);
+    assert.equal(g.bag, 25);
+    assert.equal(g.coinsLeft, 25);
+    assert.equal(g.targetPence, 100);
+    assert.ok(g.deck.some((c) => c.tier === 'upper'), 'Must have upper reciprocating tier');
+    assert.ok(g.deck.some((c) => c.tier === 'lower'), 'Must have lower stationary tier');
+
+    // Dropping a coin enters the top pegboard chute ('fall') and deducts from bag.
     g.press('fire');
-    assert.equal(g.coinsLeft, 19);
-    const startLen = g.deck.length;
-    assert.ok(startLen >= 26);
-    for (let t = 0; t < 200; t++) g.tick(0.02);
-    assert.ok(g.score >= 0);
+    assert.equal(g.bag, 24);
+    assert.ok(g.deck.some((c) => c.tier === 'fall'), 'Dropped coin must fall down top chute');
+
+    // Verify ZERO ghost pushing: isolate one lower-tier coin far in front of the shelf lip.
+    const isolated = { id: 9999, x: 240, y: 420, r: 13.5, kind: 'copper', pts: 5, tier: 'lower', vx: 0, vy: 0, angle: 0, tone: 0 };
+    g.deck = [isolated];
+    g.shelfPhase = 0; // moving forward from mid (272 -> 312); coin back edge is at 406.5 (94px clear!)
+    g.shelfY = 272;
+    g.tick(0.04);
+    assert.equal(isolated.y, 420, 'Pusher must NOT move a coin without physically touching it');
+
+    // Verify REAL physical contact pushing: coin touching the advancing shelf lip moves with it.
+    const touching = { id: 10000, x: 240, y: g.shelfY + 10, r: 13.5, kind: 'copper', pts: 5, tier: 'lower', vx: 0, vy: 0, angle: 0, tone: 0 };
+    g.deck = [touching];
+    g.tick(0.04);
+    assert.ok(touching.y >= g.shelfY + touching.r - 0.01, 'Touching coin must be pushed flush with shelf lip');
+
+    // Verify side house loss slots discard coins without scoring.
+    g.deck = [{ id: 10001, x: 40, y: 430, r: 13.5, kind: 'copper', pts: 5, tier: 'lower', vx: 0, vy: 0, angle: 0, tone: 0 }];
+    g.tick(0.02);
+    assert.equal(g.lostCount, 1);
+    assert.equal(g.wonPence, 0);
+
+    // Verify payout ledge scores & triggers targetMet.
+    g.deck = [
+        { id: 10002, x: 240, y: 505, r: 16, kind: 'prize', pts: 50, tier: 'lower', vx: 0, vy: 0, angle: 0, tone: 0 },
+        { id: 10003, x: 280, y: 505, r: 16, kind: 'prize', pts: 50, tier: 'lower', vx: 0, vy: 0, angle: 0, tone: 0 },
+    ];
+    g.tick(0.02);
+    assert.equal(g.wonPence, 100);
+    assert.equal(g.score, 100);
+    assert.equal(g.targetMet, true);
+    assert.equal(g.bag, 30, 'Two ruby prizes must refund +6 bonus bag coins');
 });
 
 test('bagatelle-brass plunges marbles and resolves all 9 marbles', () => {
