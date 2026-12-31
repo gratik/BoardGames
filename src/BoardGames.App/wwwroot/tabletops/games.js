@@ -14,5 +14,8 @@ import eggGuard from './games/egg-guard.js';
 import gridTrio from './games/grid-trio.js';
 import trebleTrouble from './games/treble-trouble.js';
 import quayBout from './games/quay-bout.js';
+import fuseSprint from './games/fuse-sprint.js';
+import juggleRing from './games/juggle-ring.js';
+import barrelTop from './games/barrel-top.js';
 
-export const GAMES = [lanternDeep, frostWatch, firefoxF7, skyRaid, rivetRun, sentinelDrift, circuitTrace, highNoonLane, munchVault, redlineRun, eggGuard, gridTrio, trebleTrouble, quayBout];
+export const GAMES = [lanternDeep, frostWatch, firefoxF7, skyRaid, rivetRun, sentinelDrift, circuitTrace, highNoonLane, munchVault, redlineRun, eggGuard, gridTrio, trebleTrouble, quayBout, fuseSprint, juggleRing, barrelTop];

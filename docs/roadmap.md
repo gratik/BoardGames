@@ -54,9 +54,6 @@ All listed one-screen, two-screen and colour-screen handheld counterparts in thi
 
 Table tops, panoramas and two-player sets, remaining backlog:
 
-- [ ] [#53](https://github.com/gratik/BoardGames/issues/53) **Mario's Bombs Away** (1983): carry the bombs past the flames
-- [ ] [#54](https://github.com/gratik/BoardGames/issues/54) **Mickey Mouse** (1984): juggle on a ball and dodge the torches
-- [ ] [#55](https://github.com/gratik/BoardGames/issues/55) **Donkey Kong Circus** (1984): juggle on a ball and dodge the torches
 - [ ] [#56](https://github.com/gratik/BoardGames/issues/56) **Boxing** (1984): two players
 - [ ] [#57](https://github.com/gratik/BoardGames/issues/57) **Donkey Kong 3** (1984): two players (?)
 - [ ] [#58](https://github.com/gratik/BoardGames/issues/58) **Donkey Kong Hockey** (1984): two players

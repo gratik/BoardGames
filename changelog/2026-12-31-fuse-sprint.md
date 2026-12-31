@@ -1,0 +1,1 @@
+- New: Fuse Sprint, a crate-carrying tabletop game on the Handhelds & tabletops shelf. Run crates from the green depot to the amber chute across two boardwalk levels while dodging falling sparks and splashing them away with Douse.

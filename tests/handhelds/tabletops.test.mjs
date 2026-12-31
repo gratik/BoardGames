@@ -417,3 +417,40 @@ test('Quay Bout scores double on windup counters and knocks out the brute', () =
     game.press('drop');
     assert.ok(game.flurryTime > 0);
 });
+
+test('Fuse Sprint delivers crates across the boardwalk and clears sparks with Douse', () => {
+    const game = GAMES.find(m => m.id === 'fuse-sprint').create({ mode: 'a', rng: seeded(2) });
+    game.x = 5;
+    game.lean(1, 0);
+    game.lean(0, 0);
+    assert.equal(game.carrying, false);
+    assert.equal(game.score, 180);
+    game.sparks = [{ x: 2, y: 1 }, { x: 4, y: 2 }];
+    game.press('drop');
+    assert.equal(game.douses, 1);
+    assert.equal(game.sparks.length, 0);
+    assert.equal(game.score, 300);
+});
+
+test('Juggle Ring catches fruit and clears red torches with Spin', () => {
+    const game = GAMES.find(m => m.id === 'juggle-ring').create({ mode: 'a', rng: seeded(3) });
+    game.items = [{ x: 3, y: 3, kind: 'fruit' }, { x: 1, y: 2, kind: 'torch' }];
+    game.press('fire');
+    assert.equal(game.score, 130);
+    game.press('drop');
+    assert.equal(game.spins, 1);
+    assert.equal(game.items.length, 0);
+    assert.equal(game.score, 200);
+});
+
+test('Barrel Top stomps nearby fireballs and clears the tent with Roar', () => {
+    const game = GAMES.find(m => m.id === 'barrel-top').create({ mode: 'a', rng: seeded(4) });
+    game.embers = [{ x: 3, y: 3 }, { x: 0, y: 1 }];
+    game.press('fire');
+    assert.equal(game.score, 90);
+    assert.equal(game.embers.length, 1);
+    game.press('drop');
+    assert.equal(game.roars, 1);
+    assert.equal(game.embers.length, 0);
+    assert.equal(game.score, 170);
+});

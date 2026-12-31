@@ -4,6 +4,9 @@ What has been built, fixed or closed, moved here from the [backlog](roadmap.md) 
 
 ## 2026-12-31
 
+- [x] **Barrel Top tabletop counterpart** (2026-12-31, [#55](https://github.com/gratik/BoardGames/issues/55)). Original glowing VFD big-top barrel balancing game (`wwwroot/tabletops/games/barrel-top.js`) with green melons, red fireballs, stomp counters, and tent-clearing roars.
+- [x] **Juggle Ring tabletop counterpart** (2026-12-31, [#54](https://github.com/gratik/BoardGames/issues/54)). Original glowing VFD rolling-ball juggling game (`wwwroot/tabletops/games/juggle-ring.js`) with amber fruit, red torches, wide catches, and Spin clears.
+- [x] **Fuse Sprint tabletop counterpart** (2026-12-31, [#53](https://github.com/gratik/BoardGames/issues/53)). Original glowing VFD crate-carrying game (`wwwroot/tabletops/games/fuse-sprint.js`) across two boardwalk levels with falling sparks and Douse clears.
 - [x] **Quay Bout tabletop counterpart** (2026-12-31, [#52](https://github.com/gratik/BoardGames/issues/52)). Original glowing VFD harbour-quay boxing game (`wwwroot/tabletops/games/quay-bout.js`) with telegraphed haymakers, windup counters, KO rounds, and Flurry power shields.
 - [x] **Treble Trouble tabletop counterpart** (2026-12-31, [#51](https://github.com/gratik/BoardGames/issues/51)). Original glowing VFD musical stave game (`wwwroot/tabletops/games/treble-trouble.js`) with falling notes and sharps, wide bats, and Chord screen clears.
 - [x] **Grid Trio tabletop counterpart** (2026-12-31, [#61](https://github.com/gratik/BoardGames/issues/61)). Original glowing VFD three-contest tabletop game (`wwwroot/tabletops/games/grid-trio.js`) rotating between light-trail survival, roaming tanks, and a cycling-shield core breach, completing the electronic tabletop shelf backlog.

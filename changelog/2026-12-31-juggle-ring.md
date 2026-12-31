@@ -1,0 +1,1 @@
+- New: Juggle Ring, a rolling-ball circus tabletop game on the Handhelds & tabletops shelf. Catch falling amber fruit, dodge red torches, and trigger Spin to sweep every torch off the screen.
