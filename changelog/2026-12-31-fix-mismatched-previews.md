@@ -1,0 +1,2 @@
+- Fixed: Re-rendered six tabletop preview cards (`high-noon-lane`, `firefox-f7`, `rivet-run`, `sky-raid`, `sentinel-drift`, `circuit-trace`) that had mistakenly been copies of handheld LCD screenshots, and refreshed all 92 handheld, tabletop, and Vectrex preview images directly from their live game code.
+- Better: Strengthened `HandheldCatalogTests` to check preview image uniqueness across all three shelves (handhelds, tabletops, and Vectrex) together rather than only comparing tabletops to each other.

@@ -39,7 +39,7 @@ public class HandheldCatalogTests
     }
 
     [Fact]
-    public void TabletopPreviews_AreDistinctPerGame()
+    public void AllArcadePreviews_AreDistinctAcrossAllShelves()
     {
         static string Hash(string path)
         {
@@ -47,11 +47,13 @@ public class HandheldCatalogTests
             return Convert.ToHexString(sha.ComputeHash(File.ReadAllBytes(path)));
         }
 
-        var previews = HandheldCatalog.Tabletops
-            .Select(g => (g.Id, Path: Path.Combine(WebRoot(), g.Picture)))
+        var previews = HandheldCatalog.All
+            .Concat(HandheldCatalog.Tabletops)
+            .Concat(HandheldCatalog.Vectrex)
+            .Select(g => ($"{g.Folder}/{g.Id}", Path: Path.Combine(WebRoot(), g.Picture)))
             .ToList();
         var byHash = previews.GroupBy(x => Hash(x.Path)).ToList();
-        var duplicates = byHash.Where(g => g.Count() > 1).Select(g => string.Join(", ", g.Select(x => x.Id))).ToList();
-        Assert.True(duplicates.Count == 0, $"Duplicate tabletop previews: {string.Join(" | ", duplicates)}");
+        var duplicates = byHash.Where(g => g.Count() > 1).Select(g => string.Join(", ", g.Select(x => x.Item1))).ToList();
+        Assert.True(duplicates.Count == 0, $"Duplicate arcade previews: {string.Join(" | ", duplicates)}");
     }
 }
