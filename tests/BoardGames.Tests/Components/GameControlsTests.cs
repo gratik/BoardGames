@@ -62,6 +62,21 @@ public class GameControlsTests : BunitContext
     }
 
     [Fact]
+    public void QualitySelect_OffersEveryTier_AndReportsTheChoice()
+    {
+        GraphicsSettings? changed = null;
+        var cut = Render<GameControls>(p => p
+            .Add(c => c.Graphics, new GraphicsSettings())
+            .Add(c => c.OnGraphicsChanged, (GraphicsSettings g) => changed = g));
+
+        var select = cut.Find(".quality-tier-select");
+        Assert.Equal(GraphicsQuality.All.Count, select.QuerySelectorAll("option").Length);
+        select.Change(GraphicsQuality.Photo);
+
+        Assert.Equal(GraphicsQuality.Photo, changed?.Quality);
+    }
+
+    [Fact]
     public void ExtraPlayers_HaveTheirOwnNameAndColourEditors()
     {
         PlayerInfo? changed = null;

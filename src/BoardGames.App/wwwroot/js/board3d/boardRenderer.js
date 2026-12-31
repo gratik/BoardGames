@@ -21,6 +21,7 @@ import { landingMethods } from './landing.js';
 import { markerMethods } from './markers.js';
 import { cameraMethods } from './camera.js';
 import { autoQualityMethods } from './autoQuality.js';
+import { detectCapabilities, QUALITY_TIERS } from './capabilities.js';
 
 // How syncCross reads each cross-shaped race board.
 const LUDO_SYNC = {
@@ -208,6 +209,8 @@ class BoardRenderer {
         this.domGrid?.removeEventListener('focusout', this.onFocusOut);
         if (this.engine) {
             this.engine.stopRenderLoop();
+            this.disposeQuality?.();
+            this.mats?.dispose();
             this.scene?.dispose();
             this.engine.dispose();
         }
@@ -219,10 +222,11 @@ class BoardRenderer {
     init() {
         const B = this.B;
         const engine = (this.engine = new B.Engine(this.canvas, true, { stencil: true, antialias: true, preserveDrawingBuffer: !!this.keepPixels }, true));
+        this.caps = detectCapabilities(engine);
         const scene = (this.scene = new B.Scene(engine));
         scene.clearColor = new B.Color4(0, 0, 0, 0); // let the page/card background show through
         scene.ambientColor = new B.Color3(0.25, 0.25, 0.28);
-        this.mats = new MaterialLibrary(B, scene);
+        this.mats = new MaterialLibrary(B, scene, { maxAnisotropy: this.caps.maxAnisotropy });
         this.tweens = new Tweens();
 
         const cam = (this.camera = new B.ArcRotateCamera('cam', -Math.PI / 2, 0.8, 14, B.Vector3.Zero(), scene));
@@ -245,7 +249,7 @@ class BoardRenderer {
         const sun = (this.sun = new B.DirectionalLight('sun', new B.Vector3(-0.45, -1, 0.6), scene));
         sun.position = new B.Vector3(9, 18, -12);
         sun.intensity = 0.95;
-        const rim = new B.DirectionalLight('rim', new B.Vector3(0.5, -0.6, -0.8), scene);
+        const rim = (this.rim = new B.DirectionalLight('rim', new B.Vector3(0.5, -0.6, -0.8), scene));
         rim.intensity = 0.22;
 
         const sg = (this.shadows = new B.ShadowGenerator(2048, sun));
@@ -327,9 +331,11 @@ class BoardRenderer {
         const prev = this.state;
         this.state = state;
         this.gfx = { backgrounds: true, shadows: true, effects: true, animations: true, highQuality: false, traditionalStones: true,
-            palette: 'standard', reduceMotion: false, autoQuality: true, boardLook: '', pieceLook: '', place: '', ...(state.graphics ?? {}) };
+            palette: 'standard', reduceMotion: false, autoQuality: true, quality: QUALITY_TIERS.AUTO, boardLook: '', pieceLook: '', place: '', ...(state.graphics ?? {}) };
         // Measure the frame rate afresh for each game (and when automatic quality is switched on).
         if (!prev || prev.game !== state.game || (this.gfx.autoQuality && !prev.graphics?.autoQuality)) this.resetAutoQuality();
+        const matFlipped = this.syncTier();
+        if (matFlipped) this.layoutKey = null;
         if (!this.preview && (!prev || prev.game !== state.game)) {
             window.tttSound?.setGame(state.game);
             window.bgMusic?.set(state.game); // the game's music (music.js has its own switch and follows Mute)
@@ -337,7 +343,7 @@ class BoardRenderer {
         Object.assign(COLOURS, PALETTES[this.gfx.palette] ?? PALETTES.standard);
         if (this.gfx.reduceMotion) this.gfx.effects = false; // no drifting particles or bursts
         this.tweens.speed = this.gfx.reduceMotion ? 3 : 1;
-        this.sun.shadowEnabled = this.gfx.shadows;
+        this.sun.shadowEnabled = this.gfx.shadows && this.activeTier !== QUALITY_TIERS.SIMPLE;
         this.clickable = new Set(state.clickable);
         const now = performance.now();
         // Fast CvC games get snappier animations so the board never lags the engine.

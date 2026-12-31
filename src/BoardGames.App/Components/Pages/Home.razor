@@ -458,6 +458,7 @@ else
                        PerspectiveSpacing="ViewModel.PerspectiveSpacing"
                        Graphics="ViewModel.Graphics"
                        OnQualityLowered="ViewModel.LowerGraphicsAsync"
+                       OnQualityTierChanged="t => ViewModel.SetActiveQualityTier(t.Tier, t.Reason)"
                        ReplayBoard="ViewModel.ReplayBoard"
                        ReplayToMove="ViewModel.ReplayToMove"
                        ReplayMoveCount="ViewModel.ReplayIndex"

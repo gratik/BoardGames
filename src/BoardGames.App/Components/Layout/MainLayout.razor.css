@@ -122,6 +122,15 @@
 
 .drawer-accent { flex-direction: row; align-items: center; justify-content: space-between; }
 
+.drawer-hint {
+    font-family: var(--font);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-muted);
+}
+
 /* Micro-interaction: mute button bounce */
 .mute-bounce {
     animation: mute-bounce 0.35s cubic-bezier(0.4,0,0.2,1);

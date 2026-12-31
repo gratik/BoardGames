@@ -437,7 +437,23 @@ public class HomeViewModelTests
     {
         var old = System.Text.Json.JsonSerializer.Deserialize<GraphicsSettings>("{\"Backgrounds\":true,\"Shadows\":false}");
         Assert.True(old!.AutoQuality);
+        Assert.Equal(GraphicsQuality.Auto, old.Quality);
         Assert.False(old.Shadows);
+    }
+
+    [Fact]
+    public async Task LowerGraphics_StepsQualityDown_ToStandardThenSimple()
+    {
+        var vm = CreateViewModel(CreateEngine());
+        await vm.SetGraphicsAsync(new GraphicsSettings(Quality: GraphicsQuality.Photo));
+
+        await vm.LowerGraphicsAsync("quality:standard");
+        Assert.Equal(GraphicsQuality.Standard, vm.Graphics.Quality);
+        Assert.Contains("photorealistic 3D", vm.QualityNotice);
+
+        await vm.LowerGraphicsAsync("quality:simple");
+        Assert.Equal(GraphicsQuality.Simple, vm.Graphics.Quality);
+        Assert.Contains("standard 3D", vm.QualityNotice);
     }
 
     private GameEngine CreateStarEngine()

@@ -16,6 +16,7 @@ namespace BoardGames.App.Core.Models;
 /// <param name="BoardLook">A wood for the boards, earned as a reward (<see cref="Progress.RewardCatalog"/>); empty for each game's own.</param>
 /// <param name="PieceLook">What the pieces are made of, earned likewise.</param>
 /// <param name="Place">The place behind the board, earned likewise.</param>
+/// <param name="Quality">3D rendering tier: <see cref="GraphicsQuality.Auto"/>, <see cref="GraphicsQuality.Photo"/>, <see cref="GraphicsQuality.Standard"/> or <see cref="GraphicsQuality.Simple"/>.</param>
 public sealed record GraphicsSettings(
     bool Backgrounds = true,
     bool Shadows = true,
@@ -29,7 +30,33 @@ public sealed record GraphicsSettings(
     bool Commentary = false,
     string BoardLook = "",
     string PieceLook = "",
-    string Place = "");
+    string Place = "",
+    string Quality = GraphicsQuality.Auto);
+
+/// <summary>3D rendering quality tiers, from photorealistic PBR down to a fast fallback.</summary>
+public static class GraphicsQuality
+{
+    public const string Auto = "auto";
+    public const string Photo = "photo";
+    public const string Standard = "standard";
+    public const string Simple = "simple";
+
+    public static readonly IReadOnlyList<(string Id, string Label)> All =
+    [
+        (Auto, "Automatic (best for device)"),
+        (Photo, "Photorealistic 3D"),
+        (Standard, "Standard 3D"),
+        (Simple, "Simple 3D (fast fallback)"),
+    ];
+
+    public static string Label(string id) => id switch
+    {
+        Photo => "Photorealistic 3D",
+        Standard => "Standard 3D",
+        Simple => "Simple 3D (fast)",
+        _ => "Automatic",
+    };
+}
 
 /// <summary>The colour sets for board markers and the matching default player colours.</summary>
 public static class Palettes

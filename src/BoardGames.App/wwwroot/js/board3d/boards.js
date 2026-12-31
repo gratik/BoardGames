@@ -4999,7 +4999,8 @@ function buildFocus(B, scene, mats, state) {
         ctx.strokeStyle = 'rgba(120, 40, 30, 0.5)'; ctx.lineWidth = 6;
         ctx.strokeRect(res, res, 6 * res, 6 * res);
     }, { alpha: true, gloss: 0.3 });
-    face.material.diffuseTexture && (face.material.diffuseTexture.hasAlpha = true);
+    const focusTex = face.material.albedoTexture ?? face.material.diffuseTexture;
+    if (focusTex) focusTex.hasAlpha = true;
     face.receiveShadows = true; face.isPickable = false; face.parent = root;
     // Felt-lined trays in the two cut corners for the reserves and captures.
     for (const [i, hex] of [[56, '#5a1a16'], [57, '#1d3a26'], [7, '#1d3a26'], [6, '#5a1a16']]) {

@@ -184,6 +184,20 @@
                     </label>
                 }
 
+                <label class="drawer-field">
+                    <span>3D graphics</span>
+                    <select class="select-sm quality-tier-select" value="@ViewModel.Graphics.Quality" @onchange="HandleQualityChange" title="3D graphics quality">
+                        @foreach (var (id, label) in GraphicsQuality.All)
+                        {
+                            <option value="@id">@label</option>
+                        }
+                    </select>
+                    @if (!string.IsNullOrEmpty(ViewModel.ActiveQualityTier))
+                    {
+                        <small class="drawer-hint">Active: @GraphicsQuality.Label(ViewModel.ActiveQualityTier)@(string.IsNullOrEmpty(ViewModel.ActiveQualityReason) ? "" : $" ({ViewModel.ActiveQualityReason})")</small>
+                    }
+                </label>
+
                 @if (ViewModel.Is3DSupported)
                 {
                     <label class="drawer-toggle">
@@ -324,6 +338,12 @@
             await ViewModel.Handle3DToggledAsync(b);
         else if (e.Value is string s && bool.TryParse(s, out var parsed))
             await ViewModel.Handle3DToggledAsync(parsed);
+    }
+
+    private async Task HandleQualityChange(ChangeEventArgs e)
+    {
+        var quality = e.Value?.ToString() ?? GraphicsQuality.Auto;
+        await ViewModel.SetGraphicsAsync(ViewModel.Graphics with { Quality = quality });
     }
 
     private void HandlePerspectiveToggled(ChangeEventArgs e)

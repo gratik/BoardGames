@@ -45,6 +45,14 @@
 
                 <div class="graphics-settings" role="group" aria-label="3D graphics">
                     <div class="player-label">3D graphics</div>
+                    <label class="select-label">Quality
+                        <select class="quality-tier-select" value="@Graphics.Quality" @onchange="e => SetGraphics(Graphics with { Quality = e.Value?.ToString() ?? GraphicsQuality.Auto })">
+                            @foreach (var (id, label) in GraphicsQuality.All)
+                            {
+                                <option value="@id">@label</option>
+                            }
+                        </select>
+                    </label>
                     <label class="checkbox-label"><input type="checkbox" checked="@Graphics.Backgrounds" @onchange="e => SetGraphics(Graphics with { Backgrounds = IsOn(e) })" /> Backgrounds</label>
                     <label class="checkbox-label"><input type="checkbox" checked="@Graphics.Shadows" @onchange="e => SetGraphics(Graphics with { Shadows = IsOn(e) })" /> Shadows</label>
                     <label class="checkbox-label"><input type="checkbox" checked="@Graphics.Effects" @onchange="e => SetGraphics(Graphics with { Effects = IsOn(e) })" /> Particles &amp; effects</label>

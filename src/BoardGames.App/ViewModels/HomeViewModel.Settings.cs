@@ -118,9 +118,23 @@ public sealed partial class HomeViewModel
     /// <summary>Shown for a few seconds after automatic quality turned something off.</summary>
     public string? QualityNotice { get; private set; }
 
+    /// <summary>The 3D quality tier currently active in the renderer (photo, standard, or simple).</summary>
+    public string ActiveQualityTier { get; private set; } = "";
+
+    /// <summary>Why automatic detection picked <see cref="ActiveQualityTier"/>, when applicable.</summary>
+    public string ActiveQualityReason { get; private set; } = "";
+
+    public void SetActiveQualityTier(string tier, string reason)
+    {
+        if (ActiveQualityTier == tier && ActiveQualityReason == reason) return;
+        ActiveQualityTier = tier;
+        ActiveQualityReason = reason;
+        NotifyStateChanged();
+    }
+
     /// <summary>
     /// The renderer measured a low frame rate and turned <paramref name="step"/> off
-    /// (<c>highQuality</c>, <c>effects</c> or <c>shadows</c>): save it and say so.
+    /// (<c>highQuality</c>, <c>effects</c>, <c>shadows</c>, <c>quality:standard</c> or <c>quality:simple</c>): save it and say so.
     /// </summary>
     public async Task LowerGraphicsAsync(string step)
     {
@@ -128,8 +142,10 @@ public sealed partial class HomeViewModel
         var (next, what) = step switch
         {
             "highQuality" when Graphics.HighQuality => (Graphics with { HighQuality = false }, "high quality"),
+            "quality:standard" when Graphics.Quality != GraphicsQuality.Standard => (Graphics with { Quality = GraphicsQuality.Standard }, "photorealistic 3D"),
             "effects" when Graphics.Effects => (Graphics with { Effects = false }, "particles and effects"),
             "shadows" when Graphics.Shadows => (Graphics with { Shadows = false }, "shadows"),
+            "quality:simple" when Graphics.Quality != GraphicsQuality.Simple => (Graphics with { Quality = GraphicsQuality.Simple }, "standard 3D"),
             _ => ((GraphicsSettings?)null, ""),
         };
         if (next is null) return;
