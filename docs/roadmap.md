@@ -69,15 +69,6 @@ What it needs first: a display that draws bright lines with a glow and a slight 
 
 The console's games, from Wikipedia's list, as a guide to the kinds of play. Look up how one plays before designing its counterpart:
 
-- [ ] [#79](https://github.com/gratik/BoardGames/issues/79) Space Wars (1982)
-- [ ] [#80](https://github.com/gratik/BoardGames/issues/80) Star Trek: The Motion Picture (1982)
-- [ ] [#81](https://github.com/gratik/BoardGames/issues/81) Starhawk (1982)
-- [ ] [#82](https://github.com/gratik/BoardGames/issues/82) Bedlam (1983)
-- [ ] [#83](https://github.com/gratik/BoardGames/issues/83) Fortress of Narzod (1983)
-- [ ] [#84](https://github.com/gratik/BoardGames/issues/84) Heads Up (1983)
-- [ ] [#85](https://github.com/gratik/BoardGames/issues/85) Polar Rescue (1983)
-- [ ] [#86](https://github.com/gratik/BoardGames/issues/86) Pole Position (1983)
-- [ ] [#87](https://github.com/gratik/BoardGames/issues/87) Spike (1983)
 - [ ] [#88](https://github.com/gratik/BoardGames/issues/88) Spinball (1983)
 - [ ] [#89](https://github.com/gratik/BoardGames/issues/89) Star Castle (1983)
 - [ ] [#90](https://github.com/gratik/BoardGames/issues/90) Web Wars (1983)

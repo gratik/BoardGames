@@ -9,6 +9,15 @@ import apexVector from './games/apex-vector.js';
 import fuelConvoy from './games/fuel-convoy.js';
 import canyonRun from './games/canyon-run.js';
 import sunDrift from './games/sun-drift.js';
+import gravityWell from './games/gravity-well.js';
+import sectorCommand from './games/sector-command.js';
+import trenchHawk from './games/trench-hawk.js';
+import prismCore from './games/prism-core.js';
+import citadelClimb from './games/citadel-climb.js';
+import pitchKeeper from './games/pitch-keeper.js';
+import iceSub from './games/ice-sub.js';
+import circuitGt from './games/circuit-gt.js';
+import echoTower from './games/echo-tower.js';
 
 export const GAMES = [
     starSapper,
@@ -21,4 +30,13 @@ export const GAMES = [
     fuelConvoy,
     canyonRun,
     sunDrift,
+    gravityWell,
+    sectorCommand,
+    trenchHawk,
+    prismCore,
+    citadelClimb,
+    pitchKeeper,
+    iceSub,
+    circuitGt,
+    echoTower,
 ];

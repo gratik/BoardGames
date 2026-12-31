@@ -103,5 +103,14 @@ public static class HandheldCatalog
         new("fuel-convoy", "Fuel Convoy", "Guard six center fuel canisters before towing raiders drag them away.", "vectrex"),
         new("canyon-run", "Canyon Run", "Skim the glowing cavern, bomb fuel depots, and blast launching rockets.", "vectrex"),
         new("sun-drift", "Sun Drift", "Orbit a glowing star, rescue stranded pods, and clear hostile fighters.", "vectrex"),
+        new("gravity-well", "Gravity Well", "Orbit the central star and outshoot a rival fighter across shifting gravity.", "vectrex"),
+        new("sector-command", "Sector Command", "Lock the bridge reticle onto closing raiders and defend every sector.", "vectrex"),
+        new("trench-hawk", "Trench Hawk", "Fly deep into the canyon trench and pick off incoming wing-fighters.", "vectrex"),
+        new("prism-core", "Prism Core", "Defend the central prism against geometric waves converging from every angle.", "vectrex"),
+        new("citadel-climb", "Citadel Climb", "Ricochet bolts up the citadel walls and topple the summit keeper.", "vectrex"),
+        new("pitch-keeper", "Pitch Keeper", "Outrun defenders and drive shots past the keeper on a glowing pitch.", "vectrex"),
+        new("ice-sub", "Ice Sub", "Navigate drifting pack ice, ping stranded divers, and torpedo mines.", "vectrex"),
+        new("circuit-gt", "Circuit GT", "Hold curving apexes, shift into high gear, and pass rival racers.", "vectrex"),
+        new("echo-tower", "Echo Tower", "Climb glowing bridge tiers, leap past sentries, and free your friend.", "vectrex"),
     ];
 }

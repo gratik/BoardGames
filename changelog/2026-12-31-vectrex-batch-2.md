@@ -1,0 +1,1 @@
+- New: Added 9 original Vectrex-style games (Batch 2): Gravity Well (#79), Sector Command (#80), Trench Hawk (#81), Prism Core (#82), Citadel Climb (#83), Pitch Keeper (#84), Ice Sub (#85), Circuit GT (#86), and Echo Tower (#87), each with custom acetate overlay tints, button labels, start prompts, and phosphor previews.
