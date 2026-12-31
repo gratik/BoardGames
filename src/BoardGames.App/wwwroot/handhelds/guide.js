@@ -4,7 +4,7 @@
 let styleLoaded = false;
 
 function ensureStyle() {
-    if (styleLoaded || typeof document === 'undefined') return;
+    if (styleLoaded || typeof document === 'undefined' || !document.head?.appendChild) return;
     styleLoaded = true;
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -23,7 +23,7 @@ function el(tag, attrs = {}, text = '') {
 }
 
 export async function mountArcadeGuide(id, host) {
-    if (!id || !host || typeof fetch !== 'function') return;
+    if (!id || !host || typeof host.appendChild !== 'function' || typeof host.querySelector !== 'function' || typeof fetch !== 'function') return;
     ensureStyle();
     let data;
     try {
